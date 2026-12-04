@@ -152,7 +152,7 @@ bool is_ipl_updated(void *buf, u32 size, const char *path, bool force)
 	return true;
 }
 
-static void _launch_payload(char *path, bool update, bool clear_screen)
+static void _launch_payload_ex(char *path, bool update, bool clear_screen, const char *machine)
 {
 	if (clear_screen)
 		gfx_clear_grey(0x1B);
@@ -178,6 +178,14 @@ static void _launch_payload(char *path, bool update, bool clear_screen)
 		gfx_con.mute = false;
 		EPRINTF("Payload is too big!");
 
+		goto out;
+	}
+
+	// Patch only a compatible launcher image in RAM; never modify its SD file.
+	if (machine && (update || !skr_handoff_patch(buf, size, machine)))
+	{
+		gfx_con.mute = false;
+		EPRINTF("Skrillex launcher has no valid V1 handoff slot!");
 		goto out;
 	}
 
@@ -218,8 +226,13 @@ out:
 	}
 }
 
+static void _launch_payload(char *path, bool update, bool clear_screen)
+{
+	_launch_payload_ex(path, update, clear_screen, NULL);
+}
+
 /* Route opt-in entries before any native HOS/L4T or emuMMC setup. */
-static enum skr_route _skrillex_route(ini_sec_t *cfg, char **path)
+static enum skr_route _skrillex_route(ini_sec_t *cfg, char **path, const char **machine)
 {
 	struct skr_entry entry = {0};
 	if (!cfg)
@@ -228,7 +241,10 @@ static enum skr_route _skrillex_route(ini_sec_t *cfg, char **path)
 		skr_entry_add(&entry, kv->key, kv->val);
 	enum skr_route route = skr_entry_route(&entry);
 	if (route == SKR_PAYLOAD)
-		*path = (char *)entry.path;
+	{
+		*path = (char *)skr_entry_payload(&entry);
+		*machine = entry.machine;
+	}
 	else if (route == SKR_INVALID)
 	{
 		gfx_con.mute = false;
@@ -321,6 +337,7 @@ static void _launch_ini_list()
 {
 	u8 max_entries = 61;
 	char *special_path = NULL;
+	const char *machine_path = NULL;
 	char *emummc_path  = NULL;
 	ment_t *ments      = NULL;
 	ini_sec_t *cfg_sec = NULL;
@@ -376,7 +393,7 @@ static void _launch_ini_list()
 
 		cfg_sec = (ini_sec_t *)tui_do_menu(&menu);
 
-		enum skr_route skr = _skrillex_route(cfg_sec, &special_path);
+		enum skr_route skr = _skrillex_route(cfg_sec, &special_path, &machine_path);
 		if (skr == SKR_INVALID)
 			goto out;
 		if (skr == SKR_NATIVE)
@@ -417,7 +434,7 @@ parse_failed:
 	{
 		// Try to launch Payload or L4T.
 		if (special_path != (char *)-1)
-			_launch_payload(special_path, false, true);
+			_launch_payload_ex(special_path, false, true, machine_path);
 		else
 		{
 			u32 entry_idx = 0;
@@ -454,6 +471,7 @@ static void _launch_config()
 {
 	u8 max_entries = 61;
 	char *special_path = NULL;
+	const char *machine_path = NULL;
 	char *emummc_path  = NULL;
 
 	ment_t *ments      = NULL;
@@ -525,7 +543,7 @@ static void _launch_config()
 
 	cfg_sec = (ini_sec_t *)tui_do_menu(&menu);
 
-	enum skr_route skr = _skrillex_route(cfg_sec, &special_path);
+	enum skr_route skr = _skrillex_route(cfg_sec, &special_path, &machine_path);
 	if (skr == SKR_INVALID)
 		goto out;
 	if (skr == SKR_NATIVE)
@@ -566,7 +584,7 @@ parse_failed:
 	{
 		// Try to launch Payload or L4T.
 		if (special_path != (char *)-1)
-			_launch_payload(special_path, false, true);
+			_launch_payload_ex(special_path, false, true, machine_path);
 		else
 		{
 			u32 entry_idx = 0;
@@ -908,7 +926,8 @@ skip_list:
 
 	// Check if entry is payload or l4t special case.
 	char *special_path = NULL;
-	enum skr_route skr = _skrillex_route(cfg_sec, &special_path);
+	const char *machine_path = NULL;
+	enum skr_route skr = _skrillex_route(cfg_sec, &special_path, &machine_path);
 	if (skr == SKR_INVALID)
 	{
 		gfx_printf("\nPress any key...\n");
@@ -1005,7 +1024,7 @@ skip_list:
 	{
 		// Try to launch Payload or L4T.
 		if (special_path != (char *)-1)
-			_launch_payload(special_path, false, false);
+			_launch_payload_ex(special_path, false, false, machine_path);
 		else
 			launch_l4t(cfg_sec, h_cfg.autoboot, h_cfg.autoboot_list, h_cfg.t210b01);
 		goto error;
