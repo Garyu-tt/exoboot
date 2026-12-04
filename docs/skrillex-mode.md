@@ -26,3 +26,31 @@ The same routing is used by main and extra INI menus and auto launch
 (including the existing Nyx return-to-bootloader launch flow).
 No new storage writes, physical disk passthrough or changes to HOS trust policy.
 Host parser regression is not a Switch firmware build or hardware boot test.
+
+## Stage 2: shared launcher and machine descriptor
+
+```ini
+[Arch x86-64]
+skrillex=1
+skrillex_machine=skrillex/machines/arch.ini
+id=arch
+
+[Windows x86-64]
+skrillex=1
+skrillex_machine=skrillex/machines/windows.ini
+id=win
+```
+
+Both default to `bootloader/payloads/skrillex/runtime.bin`. An explicit
+`skrillex_payload` can override this path; old payload-only entries remain
+supported. With `skrillex_machine`, the image must contain a V1 slot in its
+last 144 bytes, reserved by the launcher linker: bytes 0–7 ASCII `SKRHAND1`,
+8–11 little-endian version 1, 12–15 zero length, 16–143 zero path buffer.
+Exoboot validates the entire blank slot and copies the selected machine path
+into the loaded image before the existing relocation. The path length excludes
+NUL, is little-endian, and remaining bytes stay zero. The payload must have
+code before the trailer. Launcher code uses its linker-defined trailer symbol,
+not an assumed physical address. No SD writes. The parser rejects paths outside
+`skrillex/machines/<simple-name>.ini`, stale slots, duplicates and mixed native
+options. This ABI only identifies the machine file: reading its contents,
+starting the AArch64 runtime, firmware and disk/ISO support remain unimplemented.
