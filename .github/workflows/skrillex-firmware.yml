@@ -1,0 +1,51 @@
+name: Skrillex firmware and wire gate
+on:
+  push:
+    branches: ['ci/skrillex-*', 'feature/skrillex-*']
+  pull_request:
+    branches: ['master', 'feature/skrillex-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wire:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: exoboot
+      - uses: actions/checkout@v4
+        with:
+          repository: Garyu-tt/skrillex
+          ref: 4c0cd20f48f18ae1f24ddd89e45b9fe82fcc8c51
+          path: skrillex
+          persist-credentials: false
+      - name: Exercise real producer and receiver together
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I skrillex/include exoboot/tests/skrillex_wire.c skrillex/source/exoboot_handoff.c -o /tmp/wire
+          /tmp/wire
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build actual BPMP and Nyx firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$DEVKITARM/bin:$PATH"
+          arm-none-eabi-gcc --version
+          make -j2
+          test -s output/hekate.bin
+          test -s output/hekate_unc.bin
+          test "$(wc -c < output/hekate.bin)" -le 126296
+          test "$(wc -c < output/hekate_unc.bin)" -le 140288
+          sha256sum output/hekate*.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exoboot-experimental-firmware
+          path: output/
+          if-no-files-found: error
