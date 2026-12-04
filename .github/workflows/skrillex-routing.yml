@@ -1,0 +1,10 @@
+name: Skrillex entry routing
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host-routing:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cc -std=c11 -Wall -Wextra -Werror -pedantic tests/skrillex_route.c -o /tmp/skrillex_route && /tmp/skrillex_route

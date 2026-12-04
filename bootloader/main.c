@@ -22,6 +22,7 @@
 #include <bdk.h>
 
 #include "config.h"
+#include "skrillex_route.h"
 #include "gfx/logos.h"
 #include "gfx/tui.h"
 #include "hos/hos.h"
@@ -217,6 +218,25 @@ out:
 	}
 }
 
+/* Route opt-in entries before any native HOS/L4T or emuMMC setup. */
+static enum skr_route _skrillex_route(ini_sec_t *cfg, char **path)
+{
+	struct skr_entry entry = {0};
+	if (!cfg)
+		return SKR_NATIVE;
+	LIST_FOREACH_ENTRY(ini_kv_t, kv, &cfg->kvs, link)
+		skr_entry_add(&entry, kv->key, kv->val);
+	enum skr_route route = skr_entry_route(&entry);
+	if (route == SKR_PAYLOAD)
+		*path = (char *)entry.path;
+	else if (route == SKR_INVALID)
+	{
+		gfx_con.mute = false;
+		EPRINTF("Invalid Skrillex entry; native launch refused.");
+	}
+	return route;
+}
+
 static void _launch_payloads()
 {
 	u8 max_entries = 61;
@@ -356,7 +376,11 @@ static void _launch_ini_list()
 
 		cfg_sec = (ini_sec_t *)tui_do_menu(&menu);
 
-		special_path = ini_check_special_section(cfg_sec);
+		enum skr_route skr = _skrillex_route(cfg_sec, &special_path);
+		if (skr == SKR_INVALID)
+			goto out;
+		if (skr == SKR_NATIVE)
+			special_path = ini_check_special_section(cfg_sec);
 
 		if (cfg_sec && !special_path)
 		{
@@ -501,7 +525,11 @@ static void _launch_config()
 
 	cfg_sec = (ini_sec_t *)tui_do_menu(&menu);
 
-	special_path = ini_check_special_section(cfg_sec);
+	enum skr_route skr = _skrillex_route(cfg_sec, &special_path);
+	if (skr == SKR_INVALID)
+		goto out;
+	if (skr == SKR_NATIVE)
+		special_path = ini_check_special_section(cfg_sec);
 
 	if (cfg_sec && !special_path)
 	{
@@ -879,7 +907,16 @@ skip_list:
 		goto out; // No configurations or auto boot is disabled.
 
 	// Check if entry is payload or l4t special case.
-	char *special_path = ini_check_special_section(cfg_sec);
+	char *special_path = NULL;
+	enum skr_route skr = _skrillex_route(cfg_sec, &special_path);
+	if (skr == SKR_INVALID)
+	{
+		gfx_printf("\nPress any key...\n");
+		btn_wait();
+		goto out;
+	}
+	if (skr == SKR_NATIVE)
+		special_path = ini_check_special_section(cfg_sec);
 
 	if ((!(b_cfg.boot_cfg & BOOT_CFG_FROM_LAUNCH) && boot_wait) || // Conditional for HOS/Payload.
 		(special_path && special_path == (char *)-1))              // Always show for L4T.
