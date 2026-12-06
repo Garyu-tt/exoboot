@@ -52,6 +52,11 @@ jobs:
           import re
           log=open('/tmp/linux-probe.log').read()
           m=re.search(r'^LINUX_EFI_STOP .*retired=(\d+)',log,re.M)
-          assert m and int(m.group(1))>700339, "Linux must cross the previous register-index memory BT boundary"
+          assert m and int(m.group(1))>=700362, "Diagnostic changes must preserve the last verified instruction depth"
+          assert re.search(r'^LINUX_EFI_CPUID ',log,re.M), "Missing CPUID evidence"
+          traces=re.findall(r'^LINUX_EFI_INSN rip=([0-9a-f]+) next=([0-9a-f]+) ',log,re.M)
+          assert traces, "Missing instruction-level evidence"
+          if re.search(r'^LINUX_EFI_STOP stage=outside_image rip=0 ',log,re.M):
+              assert traces[-1][1]=='0', "Missing last retired transition to null"
           PY
           echo 'Diagnostic completed; this is NOT a Linux boot PASS'
