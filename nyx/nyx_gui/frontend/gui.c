@@ -29,6 +29,9 @@
 
 #include "../config.h"
 #include <libs/fatfs/ff.h>
+#include "../../../exoboot/storage/fatfs_raw.h"
+#include "../../../exoboot/storage/image_path.h"
+#include "../../../exoboot/storage/iso9660.h"
 
 extern volatile boot_cfg_t *b_cfg;
 extern volatile nyx_storage_t *nyx_str;
@@ -2052,6 +2055,81 @@ static lv_res_t _exo_dashboard_hardware(lv_obj_t *btn)
 	return LV_RES_INV;
 }
 
+/* Read-only, bounded media inventory. Never auto-boot or create files.
+ * Existing emuMMC tools remain a separate native workflow. */
+static lv_res_t _exo_dashboard_iso(lv_obj_t *btn)
+{
+	(void)btn;
+	_exo_dashboard_dismiss();
+	lv_obj_t *win = nyx_create_standard_window("Exoboot | ISO inventory", NULL);
+	lv_obj_t *label = lv_label_create(win, NULL);
+	lv_label_set_static_text(label, "Read-only ISO inventory: exoboot/iso/ (first 8 matches, up to 128 entries)");
+	lv_obj_set_pos(label, 24, 8);
+	bool mounted_here = !sd_get_card_mounted();
+	if (mounted_here && sd_mount())
+	{
+		lv_label_set_static_text(label, "SD mount failed. No images inspected.");
+		return LV_RES_INV;
+	}
+	DIR dir;
+	FILINFO info;
+	FIL file;
+	static unsigned char scratch[EXO_ISO_SECTOR] __attribute__((aligned(64)));
+	unsigned shown = 0;
+	FRESULT fr = f_opendir(&dir, "exoboot/iso");
+	if (fr != FR_OK)
+	{
+		lv_label_set_static_text(label, "Cannot open exoboot/iso/. Create the folder on a computer and add ISO files.");
+		goto done;
+	}
+	for (unsigned i = 0; i < 128 && shown < 8; i++)
+	{
+		fr = f_readdir(&dir, &info);
+		if (fr != FR_OK || !info.fname[0])
+			break;
+		if (info.fattrib & (AM_DIR | AM_VOL))
+			continue;
+		size_t n = strlen(info.fname);
+		char path[82] = "exoboot/iso/";
+		if (n > 68)
+			continue;
+		memcpy(path + 12, info.fname, n + 1);
+		if (exo_image_path(path) != EXO_IMAGE_ISO)
+			continue;
+		const char *status = "Open failed";
+		struct exo_iso_info iso = {0};
+		if (f_open(&file, path, FA_READ | FA_OPEN_EXISTING) == FR_OK)
+		{
+			struct exo_fatfs_raw raw;
+			struct exo_block block;
+			int rc = exo_raw_attach(&raw, &block, &file, EXO_ISO_SECTOR, 0);
+			if (!rc)
+				rc = exo_iso_inspect(&block, scratch, sizeof scratch, &iso);
+			if (f_close(&file) != FR_OK)
+				status = "Close failed";
+			else if (!rc)
+				status = iso.boot_record_present ? "ISO9660 / El Torito marker" : "ISO9660 / no El Torito marker";
+			else
+				status = "Invalid, unsupported or unreadable ISO";
+		}
+		char line[160];
+		s_printf(line, "%s  |  %s", info.fname, status);
+		lv_obj_t *entry = lv_label_create(win, NULL);
+		lv_label_set_text(entry, line);
+		lv_obj_set_pos(entry, 24, 56 + shown * 52);
+		shown++;
+	}
+	FRESULT close_result = f_closedir(&dir);
+	if (fr != FR_OK || close_result != FR_OK)
+		lv_label_set_static_text(label, "Directory read/close error. Results may be incomplete.");
+	else if (!shown)
+		lv_label_set_static_text(label, "No supported ISO names found in the bounded scan.");
+done:
+	if (mounted_here)
+		sd_unmount();
+	return LV_RES_INV;
+}
+
 static void _exo_dashboard_card(lv_obj_t *win, int x, int y,
 	const char *title, const char *subtitle, lv_action_t action)
 {
@@ -2101,10 +2179,17 @@ static lv_res_t _exo_dashboard_open(lv_obj_t *btn)
 	_exo_dashboard_card(win, 430, 278, "Tools", "Existing Nyx tools", _exo_dashboard_tools);
 	_exo_dashboard_card(win, 812, 278, "Classic Nyx", "Return to original interface", _exo_dashboard_close);
 
+	lv_obj_t *iso_btn = lv_btn_create(win, NULL);
+	lv_btn_set_fit(iso_btn, false, false);
+	lv_obj_set_size(iso_btn, 240, 46);
+	lv_obj_set_pos(iso_btn, 48, 458);
+	lv_btn_set_action(iso_btn, LV_BTN_ACTION_CLICK, _exo_dashboard_iso);
+	lv_obj_t *iso_label = lv_label_create(iso_btn, NULL);
+	lv_label_set_static_text(iso_label, "Inspect ISO");
 	lv_obj_t *foot = lv_label_create(win, NULL);
 	lv_obj_set_style(foot, &hint_small_style_white);
-	lv_label_set_static_text(foot, "ISO install, virtual disks and USB remote control are not connected to this preview.");
-	lv_obj_set_pos(foot, 48, 480);
+	lv_label_set_static_text(foot, "Read-only inventory. ISO install, virtual disks and USB remote are not available.");
+	lv_obj_set_pos(foot, 310, 472);
 	return LV_RES_OK;
 }
 
