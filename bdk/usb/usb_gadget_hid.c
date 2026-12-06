@@ -430,6 +430,7 @@ static int _hid_runtime_edci(usb_ctxt_t *usbs, u32 polling_time, u32 report_size
 	u32 last_maintenance = get_tmr_ms();
 	bool stopping = false;
 	bool notified = false;
+	bool cancel_requested = false;
 	int result = 0;
 
 	for (;;)
@@ -470,6 +471,8 @@ static int _hid_runtime_edci(usb_ctxt_t *usbs, u32 polling_time, u32 report_size
 			uint32_t actual;
 			if (exo_runtime_take_result(&rt, &terminal, &actual))
 			{
+				cancel_requested = false;
+				notified = false;
 				if (terminal == EXO_XFER_COMPLETE && actual != report_size)
 				{
 					result = 1;
@@ -479,8 +482,8 @@ static int _hid_runtime_edci(usb_ctxt_t *usbs, u32 polling_time, u32 report_size
 		}
 		else
 		{
-			if (stopping && rt.stage == EXO_RT_POLL)
-				exo_runtime_request_cancel(&rt);
+			if (stopping && !cancel_requested && rt.stage == EXO_RT_POLL)
+				cancel_requested = exo_runtime_request_cancel(&rt);
 			exo_runtime_step(&rt);
 			if ((rt.stage == EXO_RT_HELD || rt.stage == EXO_RT_CANCEL) && !notified)
 			{
@@ -559,7 +562,9 @@ int usb_device_gadget_hid(usb_ctxt_t *usbs)
 		goto error;
 
 	exo_usb_running(&exo_usb_gadget_session, owner);
-	usbs->set_text(usbs->label, "#C7EA46 Status:# Started HID emulation");
+	usbs->set_text(usbs->label, owner == EXO_USB_EDCI_EXPERIMENT ?
+		"#C7EA46 Status:# Experimental EDCI HID (VOL+ and VOL- to stop)" :
+		"#C7EA46 Status:# Started HID emulation");
 
 #ifdef EXO_USB_EDCI_HID_RUNTIME_TEST
 	if (owner == EXO_USB_EDCI_EXPERIMENT)
