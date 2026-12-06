@@ -1,0 +1,12 @@
+name: Exoboot USB host snapshot
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tests/test_exoboot_usb_snapshot.py
