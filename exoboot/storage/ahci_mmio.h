@@ -132,7 +132,8 @@ static inline int exo_hba_write(struct exo_hba *h,const struct exo_pci_ahci *pci
     case 0x114:h->pie=v&EXO_PX_EVENTS;break;
     case 0x118:h->cmd=v&(EXO_PX_ST|EXO_PX_FRE);break;
     case 0x130:h->serr&=~v;break;
-    case 0x138:if(v&~1u){h->pis|=EXO_PX_HBFS;return -1;}
+    case 0x138:/* Accepted MMIO transaction, device reports error via port status. */
+        if(v&~1u){h->pis|=EXO_PX_HBFS;return 0;}
         if(v&1)exo_hba_issue(h,pci);
         break;
     default:break;
