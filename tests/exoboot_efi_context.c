@@ -36,6 +36,19 @@ int main(void)
     cpu.rcx=1;cpu.rdx=BASE+0xa00;cpu.r8=BASE+0xa20;
     assert(exo_efi_context_step(&c,&cpu)==1&&!cpu.rax);
     assert(exo_pe_u64(ram+0xa20)==BASE+0x540);
+    /* Exercise the published wide trap, including stack arguments. */
+    uint64_t open=exo_pe_u64(ram+0x200+24+8*EXO_EFI_BS_OPEN_PROTOCOL);
+    assert(open==BASE+0x1c00);
+    cpu.rip=open;cpu.rsp=sp;cpu.rcx=1;cpu.rdx=BASE+0xa00;
+    cpu.r8=BASE+0xa28;cpu.r9=1;
+    assert(!exo_efi_call_put(&c.services.memory,sp+40,0,8));
+    assert(!exo_efi_call_put(&c.services.memory,sp+48,2,8));
+    assert(exo_efi_context_step(&c,&cpu)==1&&!cpu.rax&&exo_pe_u64(ram+0xa28)==BASE+0x540);
+    cpu.rip=open;cpu.rsp=sp;cpu.r9=999;
+    assert(exo_efi_context_step(&c,&cpu)==1&&cpu.rax==EXO_EFI_INVALID);
+    cpu.rip=open;cpu.rsp=sp;cpu.r9=1;
+    assert(!exo_efi_call_put(&c.services.memory,sp+48,0x10,8));
+    assert(exo_efi_context_step(&c,&cpu)==1&&cpu.rax==EXO_EFI_UNSUPPORTED);
     ram[0xa40]='O';ram[0xa42]='K';
     cpu.rip=exo_pe_u64(ram+0x608);cpu.rsp=sp;cpu.rcx=BASE+0x600;cpu.rdx=BASE+0xa40;
     assert(exo_efi_context_step(&c,&cpu)==1&&!cpu.rax&&c.text.cells[0]=='O'&&c.text.cells[1]=='K');

@@ -18,7 +18,9 @@ static inline int exo_context_media_bind(struct exo_efi_context *c,
 {
     if(!c||!c->active||c->memory.exited||!d||(!disk&&!iso)||!scratch)return -1;
     /* Only one binding per context, before guest execution. */
-    if(c->traps.count!=9||c->services.protocol_count!=3)return -1;
+    if(c->services.protocol_count!=3||
+       exo_efi_method_find(&c->traps,c->region.base+0x1900)||
+       exo_efi_method_find(&c->traps,c->region.base+0x1940))return -1;
     memset(d,0,sizeof *d);
     if((disk&&exo_media_attach(&d->bus,0,disk))||
        (iso&&exo_media_attach(&d->bus,1,iso)))return -1;
