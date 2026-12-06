@@ -1,0 +1,39 @@
+# Skrillex runtime integration audit R17 (#7, #9)
+Inspected Garyu-tt/skrillex branch codex/linux-system-next:
+- include/skrillex/machine.h: checked physical RAM/MMIO map, max 32
+  regions, MMIO callbacks use relative offsets and return nonzero for
+  success; rejected callbacks must not mutate device state or read output.
+- include/skrillex/x64_pci_config.h: existing empty CF8/CFC implementation
+  is not a populated PCI bus. Disabled/unclaimed cycles return UNMAPPED.
+- include/skrillex/x64_lapic.h: fixed edge only, no level-triggered input.
+- docs/machine.md: prepared AMD64 system mode with VirtIO-MMIO, page
+  tables, IDT and fixed-edge xAPIC; reset/firmware boot and level routing
+  still listed as missing. This branch is not the default branch.
+- feature/exoboot-handoff-receiver has the separate SKRHAND1 parser;
+  source/exoboot_handoff.c was absent on codex/linux-system-next.
+
+## Required integration work
+1. Align MMIO relative offset and little-endian byte-buffer conventions
+   and status mapping. A device error signaled in port status is a
+   successful bus transaction; a rejected transaction cannot mutate state.
+   R17 corrects this distinction for unsupported command-slot writes.
+2. Map only owned RAM regions and reserve a dedicated PCI BAR; exclude
+   MMIO from DMA spans. Freeze guest execution and RAM mappings for each
+   synchronous command. Runtime must handle native-code cache invalidation
+   after device writes, including DMA caused by port accesses if applicable.
+3. Combine PCI config routing with existing devices, respect UNMAPPED
+   for unclaimed cycles and define BDF allocation. Do not map an AHCI
+   function over VirtIO or local APIC.
+4. Implement genuine level-triggered routing and EOI/reassert behavior.
+   Do not substitute edge-only LAPIC raise for INTx.
+5. Resolve source licensing before direct compilation/linking: Exoboot
+   modules are currently marked GPL-2.0-only; Skrillex branch is
+   GPL-3.0-or-later. Obtain appropriate permission or use a genuinely
+   separate interoperable implementation with compatible licensing.
+   No source copied or relicensed in this audit.
+6. Join the handoff receiver with the selected system branch and validate
+   a synthetic guest through PCI discovery, MMIO, disk/ISO and interrupt.
+   Only then attempt firmware/installer boot. No real guest boot claimed.
+
+These observations refer to inspected branch files, not a verified
+combined build. No Skrillex source changes in this PR.
