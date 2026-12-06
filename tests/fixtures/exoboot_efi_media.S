@@ -24,7 +24,8 @@ efi_main:
     test %rax,%rax
     jne fail
     lea buffer(%rip),%rax
-    cmpb $0x5a,(%rax)
+    mov (%rax),%eax
+    cmp $0x5a5a5a5a,%eax
     jne fail
     mov 56(%rsp),%rax
     mov $4,%ecx
@@ -44,7 +45,8 @@ efi_main:
     test %rax,%rax
     jne fail
     lea buffer(%rip),%rax
-    cmpb $0x6b,(%rax)
+    mov (%rax),%eax
+    cmp $0x6b6b6b6b,%eax
     jne fail
     xor %eax,%eax
     add $72,%rsp
