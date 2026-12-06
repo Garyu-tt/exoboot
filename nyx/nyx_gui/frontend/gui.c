@@ -89,6 +89,7 @@ typedef struct _jc_lv_driver_t
 	u32 dpad_time;
 	lv_obj_t *dpad_focus; /* Identity only; validate with live hit testing before use. */
 	bool dpad_block_press;
+	bool back_held;
 } jc_lv_driver_t;
 
 static jc_lv_driver_t jc_drv_ctx;
@@ -489,6 +490,24 @@ static lv_obj_t *_exo_live_hit(int x, int y)
 	return hit ? hit : _exo_hit(lv_scr_act(), x, y);
 }
 
+/* Resolve a remembered close button only through the current object tree.
+ * A modal or disabled window must not be bypassed by the physical B key. */
+static lv_obj_t *_exo_find_live(lv_obj_t *root, const lv_obj_t *target)
+{
+	if (lv_obj_get_hidden(root))
+		return NULL;
+	if (root == target)
+		return root;
+	for (lv_obj_t *child = lv_obj_get_child(root, NULL); child;
+	     child = lv_obj_get_child(root, child))
+	{
+		lv_obj_t *found = _exo_find_live(child, target);
+		if (found)
+			return found;
+	}
+	return NULL;
+}
+
 static bool _exo_selectable(lv_obj_t *obj)
 {
 	if (!obj || !lv_obj_get_click(obj))
@@ -592,6 +611,7 @@ static bool _jc_virt_mouse_read(lv_indev_data_t *data)
 		jc_drv_ctx.dpad_previous = 0;
 		jc_drv_ctx.dpad_focus = NULL;
 		jc_drv_ctx.dpad_block_press = false;
+		jc_drv_ctx.back_held = false;
 		data->state = LV_INDEV_STATE_REL;
 		return false;
 	}
@@ -835,12 +855,24 @@ console:
 			data->state = LV_INDEV_STATE_REL; // Ensure that no clicks are allowed.
 	}
 
-	if (jc_pad->b && close_btn)
+	if (jc_pad->b && !jc_drv_ctx.back_held && close_btn && !confirm)
 	{
-		lv_action_t close_btn_action = lv_btn_get_action(close_btn, LV_BTN_ACTION_CLICK);
-		close_btn_action(close_btn);
-		close_btn = NULL;
+		lv_obj_t *target = _exo_find_live(lv_scr_act(), close_btn);
+		if (target && _exo_selectable(target))
+		{
+			lv_area_t a;
+			lv_obj_get_coords(target, &a);
+			int x = (a.x1 + a.x2) / 2, y = (a.y1 + a.y2) / 2;
+			if (_exo_live_hit(x, y) == target)
+			{
+				lv_action_t action = lv_btn_get_action(target, LV_BTN_ACTION_CLICK);
+				jc_drv_ctx.dpad_focus = NULL;
+				data->state = LV_INDEV_STATE_REL;
+				action(target);
+			}
+		}
 	}
+	jc_drv_ctx.back_held = jc_pad->b;
 
 	return false; // No buffering so no more data read.
 }
