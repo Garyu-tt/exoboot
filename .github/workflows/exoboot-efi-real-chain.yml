@@ -1,0 +1,29 @@
+name: Exoboot EFI real media chain
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y dosfstools mtools xorriso gcc-mingw-w64-x86-64
+          cc -std=gnu11 -Wall -Wextra -Werror tests/exoboot_efi_real_chain.c -o /tmp/exo-chain
+          printf '.text\n.globl efi_main\nefi_main:\n xor %%eax,%%eax\n ret\n' >/tmp/efi.S
+          x86_64-w64-mingw32-gcc -nostdlib -Wl,--subsystem,10,--entry,efi_main,--image-base,0x400000,--file-alignment,512,--section-alignment,4096 -o /tmp/BOOTX64.EFI /tmp/efi.S
+          for bits in 12 16 32; do
+            case $bits in 12) size=1440K;; 16) size=16M;; 32) size=64M;; esac
+            truncate -s "$size" /tmp/fat$bits.img
+            mkfs.fat -F "$bits" -s 1 /tmp/fat$bits.img
+            mmd -i /tmp/fat$bits.img ::/EFI ::/EFI/BOOT
+            mcopy -i /tmp/fat$bits.img /tmp/BOOTX64.EFI ::/EFI/BOOT/BOOTX64.EFI
+            /tmp/exo-chain fat /tmp/fat$bits.img /tmp/BOOTX64.EFI "$bits"
+          done
+          mkdir -p /tmp/isotree
+          cp /tmp/fat12.img /tmp/isotree/efiboot.img
+          xorriso -as mkisofs -e efiboot.img -no-emul-boot -o /tmp/boot.iso /tmp/isotree
+          /tmp/exo-chain iso /tmp/boot.iso /tmp/BOOTX64.EFI 12
