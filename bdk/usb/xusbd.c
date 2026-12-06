@@ -1930,7 +1930,8 @@ static int _xusb_ep_operation(u32 tries)
 		{
 		case XUSB_TRB_TRANSFER:
 			res = _xusb_handle_transfer_event((transfer_event_trb_t *)event_trb);
-			if (xdci_transfer.state == EXO_XFER_PENDING)
+			if (xdci_transfer.state == EXO_XFER_PENDING ||
+			    xdci_transfer.state == EXO_XFER_CANCEL_REQUIRED)
 			{
 				const transfer_event_trb_t *t = (const transfer_event_trb_t *)event_trb;
 				u32 ep = xdci_direction == USB_DIR_IN ? USB_EP_BULK_IN : USB_EP_BULK_OUT;
@@ -1950,9 +1951,15 @@ static int _xusb_ep_operation(u32 tries)
 			}
 			break;
 		case XUSB_TRB_PORT_CHANGE:
+			if (xdci_transfer.state == EXO_XFER_PENDING ||
+			    xdci_transfer.state == EXO_XFER_CANCEL_REQUIRED)
+				xdci_fault = true; // No proof of stable configuration across port events.
 			res = _xusb_handle_port_change();
 			break;
 		case XUSB_TRB_SETUP:
+			if (xdci_transfer.state == EXO_XFER_PENDING ||
+			    xdci_transfer.state == EXO_XFER_CANCEL_REQUIRED)
+				xdci_fault = true; // Control request may change endpoint ownership.
 			setup_event_trb = (setup_event_trb_t *)event_trb;
 			memcpy(&setup_event, &setup_event_trb->ctrl_setup_data, sizeof(usb_ctrl_setup_t));
 			usbd_xotg->ctrl_seq_num = setup_event_trb->ctrl_seq_num;
@@ -2302,36 +2309,53 @@ int exo_xdci_start(usb_dir_t direction, void *buffer, uint32_t length, uint32_t 
 	usbd_xotg->tx_bytes[direction] = length;
 	usbd_xotg->tx_count[direction] = 1;
 	if (_xusb_issue_normal_trb(buffer, length, direction))
+	{
+		xdci_fault = true;
 		exo_xfer_cancel(&xdci_transfer);
+	}
 	return 1;
 }
 
 enum exo_xfer_state exo_xdci_poll(void)
 {
-	if (xdci_transfer.state != EXO_XFER_PENDING)
+	if (xdci_transfer.state != EXO_XFER_PENDING &&
+	    xdci_transfer.state != EXO_XFER_CANCEL_REQUIRED)
 		return xdci_transfer.state;
 	if (!_exo_xdci_owned() || usbd_xotg->device_state != XUSB_CONFIGURED)
+	{
+		xdci_fault = true;
 		return exo_xfer_poll(&xdci_transfer, EXO_XFER_FAULT, 0, get_tmr_ms());
+	}
 	int rc = _xusb_ep_operation(1);
 	u32 now = get_tmr_ms();
-	if (xdci_fault || (rc && rc != USB_ERROR_TIMEOUT) ||
+	if ((rc && rc != USB_ERROR_TIMEOUT) ||
 	    usbd_xotg->device_state != XUSB_CONFIGURED)
+		xdci_fault = true;
+	if (xdci_fault)
 		return exo_xfer_poll(&xdci_transfer, EXO_XFER_FAULT, 0, now);
 	if (!xdci_completion_seen)
 		return exo_xfer_poll(&xdci_transfer, EXO_XFER_BUSY, 0, now);
 	if (usbd_xotg->tx_count[xdci_direction] ||
 	    xdci_residue > xdci_transfer.requested)
+	{
+		xdci_fault = true;
 		return exo_xfer_poll(&xdci_transfer, EXO_XFER_FAULT, 0, now);
+	}
 	if (xdci_direction == USB_DIR_OUT)
 		bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY, false);
+	/* A matching natural completion can drain a cancelled transaction.
+	 * Never acknowledge a forced halt, timeout alone or a fault. */
+	if (xdci_transfer.state == EXO_XFER_CANCEL_REQUIRED)
+	{
+		exo_xfer_cancel_ack(&xdci_transfer, 1);
+		return xdci_transfer.state;
+	}
 	return exo_xfer_poll(&xdci_transfer, EXO_XFER_DONE,
 	                     xdci_transfer.requested - xdci_residue, now);
 }
 
 int exo_xdci_cancel(void)
 {
-	/* Request only: the inherited halt/disable paths do not establish
-	 * DMA quiescence. Never acknowledge cancellation or release here. */
 	return _exo_xdci_owned() && exo_xfer_cancel(&xdci_transfer);
 }
 
