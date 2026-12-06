@@ -1,0 +1,14 @@
+name: Exoboot EFI guest memory calls
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_efi_memory_call.c -o /tmp/exo-call
+          /tmp/exo-call
