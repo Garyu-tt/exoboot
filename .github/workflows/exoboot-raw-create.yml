@@ -1,0 +1,14 @@
+name: Exoboot RAW creation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cc -std=gnu11 -Wall -Wextra -Werror -Ibdk -DFFCFG_INC='"../bootloader/libs/fatfs/ffconf.h"' -fsanitize=undefined tests/exoboot_raw_create.c -o /tmp/exo-create
+          /tmp/exo-create
