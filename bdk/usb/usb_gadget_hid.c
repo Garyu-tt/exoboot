@@ -387,6 +387,31 @@ static bool _hid_poll_touch(usb_ctxt_t *usbs)
 	return false;
 }
 
+/* One HID report service interval. Existing blocking transport and
+ * timing remain intact until the low-level endpoint API is qualified. */
+static bool _hid_service_step(usb_ctxt_t *usbs, u32 polling_time, u32 *last_maintenance)
+{
+	u32 timer = get_tmr_us();
+	if (usb_ops.usb_device_get_suspended())
+		return false;
+
+	usb_ops.usbd_handle_ep0_ctrl_setup(&usbs->idle);
+	if (usbs->type == USB_HID_GAMEPAD ? _hid_poll_jc(usbs) : _hid_poll_touch(usbs))
+		return false;
+
+	timer = get_tmr_us() - timer;
+	if (timer < polling_time)
+		usleep(polling_time - timer);
+
+	u32 now = get_tmr_ms();
+	if ((u32)(now - *last_maintenance) >= 5000)
+	{
+		usbs->system_maintenance(true);
+		*last_maintenance = get_tmr_ms();
+	}
+	return true;
+}
+
 int usb_device_gadget_hid(usb_ctxt_t *usbs)
 {
 	if (!exo_usb_acquire(&exo_usb_gadget_session, EXO_USB_HID))
@@ -444,41 +469,9 @@ int usb_device_gadget_hid(usb_ctxt_t *usbs)
 	exo_usb_running(&exo_usb_gadget_session, EXO_USB_HID);
 	usbs->set_text(usbs->label, "#C7EA46 Status:# Started HID emulation");
 
-	u32 timer_sys = get_tmr_ms() + 5000;
-	while (true)
-	{
-		u32 timer = get_tmr_us();
-
-		// Check for suspended USB in case the cable was pulled.
-		if (usb_ops.usb_device_get_suspended())
-			break; // Disconnected.
-
-		// Handle control endpoint.
-		usb_ops.usbd_handle_ep0_ctrl_setup(&usbs->idle);
-
-		// Parse input device.
-		if (usbs->type == USB_HID_GAMEPAD)
-		{
-			if (_hid_poll_jc(usbs))
-				break;
-		}
-		else
-		{
-			if (_hid_poll_touch(usbs))
-				break;
-		}
-
-		// Wait max gadget timing.
-		timer = get_tmr_us() - timer;
-		if (timer < polling_time)
-			usleep(polling_time - timer);
-
-		if (timer_sys < get_tmr_ms())
-		{
-			usbs->system_maintenance(true);
-			timer_sys = get_tmr_ms() + 5000;
-		}
-	}
+	u32 timer_sys = get_tmr_ms();
+	while (_hid_service_step(usbs, polling_time, &timer_sys))
+		;
 
 	usbs->set_text(usbs->label, "#C7EA46 Status:# HID ended");
 	goto exit;
