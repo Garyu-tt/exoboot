@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Garyu-tt/skrillex
-          ref: c433a1f3e0b3a9ed100de0e15a684b3a7be4c32c
+          ref: d79b940b669d0c98011df7f3dc945770e765c051
           path: _skr
           persist-credentials: false
       - run: |
@@ -52,6 +52,6 @@ jobs:
           import re
           log=open('/tmp/linux-probe.log').read()
           m=re.search(r'^LINUX_EFI_STOP .*retired=(\d+)',log,re.M)
-          assert m and int(m.group(1))>700273, "Linux must cross the previous POPFQ ID boundary"
+          assert m and int(m.group(1))>700339, "Linux must cross the previous register-index memory BT boundary"
           PY
           echo 'Diagnostic completed; this is NOT a Linux boot PASS'
