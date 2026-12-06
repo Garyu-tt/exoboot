@@ -8,7 +8,8 @@
 #define BASE UINT64_C(0x100000)
 #define RAM_BYTES (384u*1024u*1024u)
 #define TABLE UINT64_C(0x40000000)
-#define LIMIT 4096u
+#define LIMIT 1000000u
+#define TRACE_COUNT 16u
 static unsigned char tables[3*4096];
 static struct exo_efi_context context;
 static SkrMachine machine;
@@ -63,11 +64,13 @@ static int probe(unsigned char *file,size_t n)
     SkrX64SystemState cpu={.rflags=2,.defined_flags=SKR_X64_SYSTEM_DEFINED_FLAGS};
     to_cpu(&cpu,&context.initial);
     unsigned steps=0,calls=0;
+    uint64_t recent[TRACE_COUNT]={0};
     for(unsigned i=0;i<LIMIT;i++){
         struct exo_efi_amd64_regs regs;from_cpu(&cpu,&regs);
         if((cpu.cr3_loaded&&cpu.cr3!=TABLE)||context.memory.exited){
             printf("LINUX_EFI_STOP stage=address_space_or_exit retired=%u calls=%u\n",steps,calls);break;
         }
+        uint64_t target=regs.rip;
         int rc=exo_efi_context_step(&context,&regs);
         if(rc<0||rc==2){
             printf("LINUX_EFI_STOP stage=%s rip=%llx status=%llx retired=%u calls=%u\n",
@@ -76,13 +79,14 @@ static int probe(unsigned char *file,size_t n)
         }
         if(rc==1){
             calls++;to_cpu(&cpu,&regs);
-            printf("LINUX_EFI_SERVICE rip=%llx status=%llx\n",
-                (unsigned long long)regs.rip,(unsigned long long)regs.rax);
+            printf("LINUX_EFI_SERVICE target=%llx return=%llx status=%llx retired=%u\n",
+                (unsigned long long)target,(unsigned long long)regs.rip,(unsigned long long)regs.rax,steps);
         }else{
             if(cpu.rip<context.image_base||cpu.rip-context.image_base>=context.image_bytes){
                 printf("LINUX_EFI_STOP stage=outside_image rip=%llx retired=%u calls=%u\n",
                     (unsigned long long)cpu.rip,steps,calls);break;
             }
+            recent[steps%TRACE_COUNT]=cpu.rip;
             SkrX64RunResult result;
             SkrX64RunStatus status=skr_x64_run_system(&machine,&paging,&sys,BASE,RAM_BYTES,&cpu,1,SKR_X64_RUN_REFERENCE,&result);
             if(status!=SKR_X64_RUN_BUDGET_EXHAUSTED||result.instructions!=1){
@@ -90,8 +94,24 @@ static int probe(unsigned char *file,size_t n)
                     skr_x64_run_status_name(status),(unsigned long long)cpu.rip,result.stop_opcode,steps,calls);break;
             }
             steps++;
+            if(steps%100000==0)printf("LINUX_EFI_PROGRESS retired=%u rip=%llx calls=%u\n",steps,(unsigned long long)cpu.rip,calls);
         }
         if(i==LIMIT-1)printf("LINUX_EFI_STOP stage=budget retired=%u calls=%u\n",steps,calls);
+    }
+    unsigned count=steps<TRACE_COUNT?steps:TRACE_COUNT;
+    for(unsigned i=0;i<count;i++){
+        uint64_t pc=recent[(steps-count+i)%TRACE_COUNT];
+        printf("LINUX_EFI_TRACE rip=%llx rva=%llx\n",(unsigned long long)pc,(unsigned long long)(pc-context.image_base));
+    }
+    printf("LINUX_EFI_FINAL rip=%llx rsp=%llx rax=%llx rcx=%llx rdx=%llx rflags=%llx\n",
+        (unsigned long long)cpu.rip,(unsigned long long)cpu.registers[4],
+        (unsigned long long)cpu.registers[0],(unsigned long long)cpu.registers[1],
+        (unsigned long long)cpu.registers[2],(unsigned long long)cpu.rflags);
+    if(cpu.rip>=context.image_base&&cpu.rip-context.image_base<context.image_bytes){
+        size_t off=(size_t)(cpu.rip-BASE),remain=(size_t)(context.image_bytes-(cpu.rip-context.image_base));
+        printf("LINUX_EFI_STOP_BYTES ");
+        for(size_t j=0;j<15&&j<remain;j++)printf("%02x",ram[off+j]);
+        puts("");
     }
     free(ram);return 0;
 }
