@@ -34,5 +34,11 @@ int main(void)
     setup();le(file+1544,0x3000,2);assert(exo_efi_map(file,sizeof file,EXO_PE_X64,0x500000,image,sizeof image,&entry)==-1);
     setup();assert(exo_efi_map(file,sizeof file,EXO_PE_X64,0x500000,image,4096,&entry)==-1);
     setup();le(file+88+120,8192,4);assert(exo_efi_map(file,sizeof file,EXO_PE_X64,0x400000,image,sizeof image,&entry)==-1);
+    setup();le(file+88+120,8192+32,4);le(file+88+124,24,4);
+    assert(!exo_efi_map(file,sizeof file,EXO_PE_X64,0x400000,image,sizeof image,&entry));
+    file[1024+32]=1;
+    assert(exo_efi_map(file,sizeof file,EXO_PE_X64,0x400000,image,sizeof image,&entry)==-1);
+    file[1024+32]=0;le(file+88+120,8192+500,4);
+    assert(exo_efi_map(file,sizeof file,EXO_PE_X64,0x400000,image,sizeof image,&entry)==-1);
     puts("EFI PE staging and DIR64 relocation PASS");return 0;
 }
