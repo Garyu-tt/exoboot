@@ -1999,6 +1999,115 @@ failed_sd_mount:
 	return LV_RES_OK;
 }
 
+/* Optional Exoboot dashboard. Existing Nyx tabs and callbacks remain the
+ * owners of all native operations. No experimental service is marked ready. */
+static lv_obj_t *exo_dashboard, *exo_tabview;
+
+static void _exo_dashboard_dismiss(void)
+{
+	if (!exo_dashboard)
+		return;
+	lv_obj_t *win = exo_dashboard;
+	exo_dashboard = NULL;
+	close_btn = NULL;
+	lv_obj_del(win);
+}
+
+static lv_res_t _exo_dashboard_close(lv_obj_t *btn)
+{
+	(void)btn;
+	_exo_dashboard_dismiss();
+	return LV_RES_INV;
+}
+
+static lv_res_t _exo_dashboard_systems(lv_obj_t *btn)
+{
+	(void)btn;
+	_exo_dashboard_dismiss();
+	_create_window_home_launch(NULL);
+	return LV_RES_INV;
+}
+
+static lv_res_t _exo_dashboard_images(lv_obj_t *btn)
+{
+	(void)btn;
+	_exo_dashboard_dismiss();
+	create_win_emummc_tools(NULL);
+	return LV_RES_INV;
+}
+
+static lv_res_t _exo_dashboard_tools(lv_obj_t *btn)
+{
+	(void)btn;
+	_exo_dashboard_dismiss();
+	lv_tabview_set_tab_act(exo_tabview, 2, false);
+	return LV_RES_INV;
+}
+
+static lv_res_t _exo_dashboard_hardware(lv_obj_t *btn)
+{
+	(void)btn;
+	_exo_dashboard_dismiss();
+	lv_tabview_set_tab_act(exo_tabview, 3, false);
+	return LV_RES_INV;
+}
+
+static void _exo_dashboard_card(lv_obj_t *win, int x, int y,
+	const char *title, const char *subtitle, lv_action_t action)
+{
+	lv_obj_t *card;
+	if (action)
+	{
+		card = lv_btn_create(win, NULL);
+		lv_btn_set_fit(card, false, false);
+		lv_btn_set_layout(card, LV_LAYOUT_OFF);
+		lv_btn_set_action(card, LV_BTN_ACTION_CLICK, action);
+	}
+	else
+	{
+		card = lv_cont_create(win, NULL);
+		lv_cont_set_fit(card, false, false);
+		lv_cont_set_layout(card, LV_LAYOUT_OFF);
+		lv_obj_set_click(card, false);
+	}
+	lv_obj_set_size(card, 356, 168);
+	lv_obj_set_pos(card, x, y);
+	lv_obj_t *heading = lv_label_create(card, NULL);
+	lv_label_set_static_text(heading, title);
+	lv_obj_align(heading, NULL, LV_ALIGN_CENTER, 0, -26);
+	lv_obj_t *detail = lv_label_create(card, NULL);
+	lv_obj_set_style(detail, &hint_small_style_white);
+	lv_label_set_static_text(detail, subtitle);
+	lv_obj_align(detail, NULL, LV_ALIGN_CENTER, 0, 28);
+}
+
+static lv_res_t _exo_dashboard_open(lv_obj_t *btn)
+{
+	(void)btn;
+	if (exo_dashboard || !exo_tabview)
+		return LV_RES_OK;
+	exo_dashboard = nyx_create_standard_window("Exoboot | Preview", _exo_dashboard_close);
+	lv_obj_t *win = exo_dashboard;
+	lv_cont_set_fit(lv_page_get_scrl(lv_win_get_content(win)), false, false);
+	lv_page_set_scrl_height(lv_win_get_content(win), 560);
+	lv_obj_t *intro = lv_label_create(win, NULL);
+	lv_label_set_static_text(intro, "EXOBOOT  /  Native services available - virtual services in development");
+	lv_obj_set_pos(intro, 48, 20);
+
+	_exo_dashboard_card(win, 48, 84, "Systems", "Open existing boot entries", _exo_dashboard_systems);
+	_exo_dashboard_card(win, 430, 84, "Images", "Legacy emuMMC manager", _exo_dashboard_images);
+	_exo_dashboard_card(win, 812, 84, "Hardware", "Console information", _exo_dashboard_hardware);
+	_exo_dashboard_card(win, 48, 278, "Skrillex", "VM controls: not available yet", NULL);
+	_exo_dashboard_card(win, 430, 278, "Tools", "Existing Nyx tools", _exo_dashboard_tools);
+	_exo_dashboard_card(win, 812, 278, "Classic Nyx", "Return to original interface", _exo_dashboard_close);
+
+	lv_obj_t *foot = lv_label_create(win, NULL);
+	lv_obj_set_style(foot, &hint_small_style_white);
+	lv_label_set_static_text(foot, "ISO install, virtual disks and USB remote control are not connected to this preview.");
+	lv_obj_set_pos(foot, 48, 480);
+	return LV_RES_OK;
+}
+
 static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 {
 	lv_page_set_scrl_layout(parent, LV_LAYOUT_OFF);
@@ -2074,6 +2183,11 @@ static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 	// 	lv_btn_set_style(btn_quick_launch, LV_BTN_STYLE_PR, &btn_transp_pr);
 	// 	lv_btn_set_style(btn_quick_launch, LV_BTN_STYLE_INA, &btn_transp_ina);
 	// }
+
+	// Additive preview; do not change the original home controls or defaults.
+	lv_obj_t *btn_exoboot = lv_btn_create(parent, NULL);
+	_create_text_button(th, NULL, btn_exoboot, "Exoboot Preview", _exo_dashboard_open);
+	lv_obj_set_pos(btn_exoboot, 343, 448);
 
 	lv_obj_t *btn_nyx_options = lv_btn_create(parent, NULL);
 	_create_text_button(th, NULL, btn_nyx_options, SYMBOL_SETTINGS" Nyx Settings", NULL);
@@ -2399,6 +2513,8 @@ static void _nyx_main_menu(lv_theme_t * th)
 
 	// Add tabview page to screen.
 	lv_obj_t *tv = lv_tabview_create(scr, NULL);
+	exo_tabview = tv;
+	exo_dashboard = NULL;
 	if (hekate_bg)
 	{
 		lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BTN_PR, &tabview_btn_pr);
