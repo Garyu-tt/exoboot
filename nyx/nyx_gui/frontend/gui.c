@@ -31,7 +31,7 @@
 #include <libs/fatfs/ff.h>
 #include "../../../exoboot/storage/fatfs_raw.h"
 #include "../../../exoboot/storage/image_path.h"
-#include "../../../exoboot/storage/iso9660.h"
+#include "../../../exoboot/storage/el_torito.h"
 
 extern volatile boot_cfg_t *b_cfg;
 extern volatile nyx_storage_t *nyx_str;
@@ -2057,13 +2057,14 @@ static lv_res_t _exo_dashboard_hardware(lv_obj_t *btn)
 
 /* Read-only, bounded media inventory. Never auto-boot or create files.
  * Existing emuMMC tools remain a separate native workflow. */
-static lv_res_t _exo_dashboard_iso(lv_obj_t *btn)
+static lv_res_t _exo_media_inventory(int optical)
 {
-	(void)btn;
 	_exo_dashboard_dismiss();
-	lv_obj_t *win = nyx_create_standard_window("Exoboot | ISO inventory", NULL);
+	lv_obj_t *win = nyx_create_standard_window(optical ? "Exoboot | ISO inventory" : "Exoboot | Virtual disk inventory", NULL);
 	lv_obj_t *label = lv_label_create(win, NULL);
-	lv_label_set_static_text(label, "Read-only ISO inventory: exoboot/iso/ (first 8 matches, up to 128 entries)");
+	lv_label_set_static_text(label, optical ?
+		"Read-only ISO inventory: exoboot/iso/ (first 8 matches, up to 128 entries)" :
+		"Read-only disk inventory: exoboot/disks/ (first 8 matches, up to 128 entries)");
 	lv_obj_set_pos(label, 24, 8);
 	bool mounted_here = !sd_get_card_mounted();
 	if (mounted_here && sd_mount())
@@ -2076,10 +2077,11 @@ static lv_res_t _exo_dashboard_iso(lv_obj_t *btn)
 	FIL file;
 	static unsigned char scratch[EXO_ISO_SECTOR] __attribute__((aligned(64)));
 	unsigned shown = 0;
-	FRESULT fr = f_opendir(&dir, "exoboot/iso");
+	const char *directory = optical ? "exoboot/iso" : "exoboot/disks";
+	FRESULT fr = f_opendir(&dir, directory);
 	if (fr != FR_OK)
 	{
-		lv_label_set_static_text(label, "Cannot open exoboot/iso/. Create the folder on a computer and add ISO files.");
+		lv_label_set_static_text(label, "Cannot open image directory. Create it on a computer and add images.");
 		goto done;
 	}
 	for (unsigned i = 0; i < 128 && shown < 8; i++)
@@ -2090,44 +2092,82 @@ static lv_res_t _exo_dashboard_iso(lv_obj_t *btn)
 		if (info.fattrib & (AM_DIR | AM_VOL))
 			continue;
 		size_t n = strlen(info.fname);
-		char path[82] = "exoboot/iso/";
-		if (n > 68)
+		char path[96];
+		if (n > 70)
 			continue;
-		memcpy(path + 12, info.fname, n + 1);
-		if (exo_image_path(path) != EXO_IMAGE_ISO)
+		s_printf(path, "%s/%s", directory, info.fname);
+		enum exo_image_kind kind = exo_image_path(path);
+		if (!kind || (optical && kind != EXO_IMAGE_ISO))
 			continue;
 		const char *status = "Open failed";
-		struct exo_iso_info iso = {0};
-		if (f_open(&file, path, FA_READ | FA_OPEN_EXISTING) == FR_OK)
+		unsigned long mib = (unsigned long)((uint64_t)info.fsize >> 20);
+		if (kind == EXO_IMAGE_QCOW2 || kind == EXO_IMAGE_VHDX)
+			status = "Recognized extension / backend not implemented";
+		else if (f_open(&file, path, FA_READ | FA_OPEN_EXISTING) == FR_OK)
 		{
 			struct exo_fatfs_raw raw;
 			struct exo_block block;
-			int rc = exo_raw_attach(&raw, &block, &file, EXO_ISO_SECTOR, 0);
-			if (!rc)
+			int rc = exo_raw_attach(&raw, &block, &file, optical ? EXO_ISO_SECTOR : 512, 0);
+			if (!rc && optical)
+			{
+				struct exo_iso_info iso = {0};
 				rc = exo_iso_inspect(&block, scratch, sizeof scratch, &iso);
+				if (!rc && iso.boot_record_present)
+				{
+					struct exo_et_catalog cat = {0};
+					int et = exo_et_inspect(&block, scratch, sizeof scratch, &cat);
+					unsigned bios = 0, efi = 0;
+					if (!et)
+					{
+						for (unsigned j = 0; j < cat.count; j++)
+						{
+							bios |= cat.entries[j].platform == EXO_ET_BIOS;
+							efi |= cat.entries[j].platform == EXO_ET_EFI;
+						}
+						status = bios && efi ? "Catalog: BIOS + EFI entries" :
+							efi ? "Catalog: EFI entry" : bios ? "Catalog: BIOS entry" : "Catalog: no supported entries";
+					}
+					else
+						status = "El Torito marker / catalog invalid or unsupported";
+				}
+				else if (!rc)
+					status = "ISO9660 / no El Torito marker";
+			}
+			else if (!rc)
+				status = "RAW geometry valid / read-only attachment";
+			if (rc)
+				status = "Invalid, unsupported or unreadable image";
 			if (f_close(&file) != FR_OK)
 				status = "Close failed";
-			else if (!rc)
-				status = iso.boot_record_present ? "ISO9660 / El Torito marker" : "ISO9660 / no El Torito marker";
-			else
-				status = "Invalid, unsupported or unreadable ISO";
 		}
-		char line[160];
-		s_printf(line, "%s  |  %s", info.fname, status);
+		char line[200];
+		s_printf(line, "%s  |  %u MiB\n%s", info.fname, (u32)mib, status);
 		lv_obj_t *entry = lv_label_create(win, NULL);
 		lv_label_set_text(entry, line);
-		lv_obj_set_pos(entry, 24, 56 + shown * 52);
+		lv_obj_set_pos(entry, 24, 48 + shown * 62);
 		shown++;
 	}
 	FRESULT close_result = f_closedir(&dir);
 	if (fr != FR_OK || close_result != FR_OK)
 		lv_label_set_static_text(label, "Directory read/close error. Results may be incomplete.");
 	else if (!shown)
-		lv_label_set_static_text(label, "No supported ISO names found in the bounded scan.");
+		lv_label_set_static_text(label, "No supported image names found in the bounded scan.");
 done:
 	if (mounted_here)
 		sd_unmount();
 	return LV_RES_INV;
+}
+
+static lv_res_t _exo_dashboard_iso(lv_obj_t *btn)
+{
+	(void)btn;
+	return _exo_media_inventory(1);
+}
+
+static lv_res_t _exo_dashboard_disks(lv_obj_t *btn)
+{
+	(void)btn;
+	return _exo_media_inventory(0);
 }
 
 static void _exo_dashboard_card(lv_obj_t *win, int x, int y,
@@ -2186,10 +2226,17 @@ static lv_res_t _exo_dashboard_open(lv_obj_t *btn)
 	lv_btn_set_action(iso_btn, LV_BTN_ACTION_CLICK, _exo_dashboard_iso);
 	lv_obj_t *iso_label = lv_label_create(iso_btn, NULL);
 	lv_label_set_static_text(iso_label, "Inspect ISO");
+	lv_obj_t *disk_btn = lv_btn_create(win, NULL);
+	lv_btn_set_fit(disk_btn, false, false);
+	lv_obj_set_size(disk_btn, 240, 46);
+	lv_obj_set_pos(disk_btn, 310, 458);
+	lv_btn_set_action(disk_btn, LV_BTN_ACTION_CLICK, _exo_dashboard_disks);
+	lv_obj_t *disk_label = lv_label_create(disk_btn, NULL);
+	lv_label_set_static_text(disk_label, "Inspect disks");
 	lv_obj_t *foot = lv_label_create(win, NULL);
 	lv_obj_set_style(foot, &hint_small_style_white);
-	lv_label_set_static_text(foot, "Read-only inventory. ISO install, virtual disks and USB remote are not available.");
-	lv_obj_set_pos(foot, 310, 472);
+	lv_label_set_static_text(foot, "Read-only inventory. Catalog entries are not proof of bootability.");
+	lv_obj_set_pos(foot, 48, 522);
 	return LV_RES_OK;
 }
 
