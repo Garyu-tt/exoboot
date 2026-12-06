@@ -94,6 +94,7 @@ static inline uint64_t exo_efi_memory_dispatch(struct exo_efi_memory_call *c,
         size_t i=0;while(i<EXO_EFI_MAP_LIMIT&&c->owned[i].pages)i++;
         if(i==EXO_EFI_MAP_LIMIT)return EXO_EFI_NO_RESOURCES;
         int rc=a[0]==2?exo_efi_allocate_at(c->memory,base,a[2],(unsigned)a[1]):
+            a[0]==1?exo_efi_allocate_max(c->memory,a[2],(unsigned)a[1],base,&base):
             exo_efi_allocate_any(c->memory,a[2],(unsigned)a[1],&base);
         if(rc)return a[0]==2?EXO_EFI_NOT_FOUND:EXO_EFI_NO_RESOURCES;
         c->owned[i]=(struct exo_efi_owned){base,a[2]};
