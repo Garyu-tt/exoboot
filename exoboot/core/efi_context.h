@@ -26,9 +26,9 @@ struct exo_efi_context {
     uint64_t system,boot,trap_base,image_base,image_bytes,stack_base,return_trap;
     unsigned active;
 };
-static inline int exo_efi_context_init(struct exo_efi_context *c,void *ram,size_t bytes,
+static inline int exo_efi_context_init_policy(struct exo_efi_context *c,void *ram,size_t bytes,
     uint64_t base,const void *file,size_t file_bytes,void *staging,size_t staging_bytes,
-    const unsigned char device_guid[16])
+    const unsigned char device_guid[16],unsigned trusted_pic)
 {
     if(!c||!ram||!file||!staging||!device_guid||!base||base%4096||
        bytes<EXO_EFI_CONTEXT_MIN_RAM||bytes%4096||bytes>UINT64_MAX-base||
@@ -50,7 +50,7 @@ static inline int exo_efi_context_init(struct exo_efi_context *c,void *ram,size_
         if(exo_efi_allocate_any(&c->memory,q.image_size/4096,EXO_EFI_LOADER_CODE,&c->image_base))return -1;
     }
     uint64_t entry;
-    if(exo_efi_map(file,file_bytes,EXO_PE_X64,c->image_base,staging,staging_bytes,&entry)||
+    if(exo_efi_map_policy(file,file_bytes,EXO_PE_X64,c->image_base,staging,staging_bytes,&entry,trusted_pic)||
        exo_efi_services_init(&c->services,&c->memory,&c->guest,EXO_EFI_CONTEXT_IMAGE_HANDLE))return -1;
     /* Prepare all metadata before writing. Fixed offsets within the
      * four reserved pages; trap cells have no executable backing. */
@@ -96,6 +96,10 @@ static inline int exo_efi_context_init(struct exo_efi_context *c,void *ram,size_
     c->initial=(struct exo_efi_amd64_regs){entry,rsp,0,EXO_EFI_CONTEXT_IMAGE_HANDLE,c->system,0,0};
     c->active=1;return 0;
 }
+static inline int exo_efi_context_init(struct exo_efi_context *c,void *ram,size_t bytes,
+    uint64_t base,const void *file,size_t file_bytes,void *staging,size_t staging_bytes,
+    const unsigned char device_guid[16])
+{return exo_efi_context_init_policy(c,ram,bytes,base,file,file_bytes,staging,staging_bytes,device_guid,0);}
 /* 2 = image returned to sentinel; 1 = service handled; 0 = normal CPU
  * instruction; -1 = invalid trap. Runtime must own actual CPU state.
  * The return sentinel terminates this single-image experiment. */
