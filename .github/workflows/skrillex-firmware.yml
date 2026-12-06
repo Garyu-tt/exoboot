@@ -21,6 +21,7 @@ jobs:
           ref: 56ff45932c70bad14da076b6cfdf31323f671e40
           path: skrillex
           persist-credentials: false
+      # Verify the receiver license as well as the wire ABI.
       - name: Exercise real producer and receiver together
         run: |
           test -s skrillex/LICENSES/GPL-2.0.txt
