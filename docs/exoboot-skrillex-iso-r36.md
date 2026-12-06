@@ -1,0 +1,2 @@
+# ISO to Skrillex execution R36
+The trusted PE fixture is packaged into a real FAT12 El Torito EFI image and ISO. The runner reads the catalog, attaches the embedded boot volume, extracts BOOTX64.EFI and executes it through the same Exoboot/Skrillex context on host reference and native AArch64 under QEMU. Reject an invalid ISO. Retain the direct PE regression. No external OS image, guest-visible disk protocol, physical Switch launch or arbitrary image support is claimed. Media is read-only; the runner closes it after extraction. CI must pass before claiming this full chain.

@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-mingw-w64-x86-64 gcc-aarch64-linux-gnu qemu-user
+          sudo apt-get install -y gcc-mingw-w64-x86-64 gcc-aarch64-linux-gnu qemu-user dosfstools mtools xorriso
           x86_64-w64-mingw32-gcc -nostdlib -Wl,--subsystem,10,--entry,efi_main,--image-base,0x200000,--file-alignment,512,--section-alignment,4096 -o /tmp/BOOTX64.EFI tests/fixtures/exoboot_efi_exec.S
           python3 _skr/tools/amd64_license_closure.py > /tmp/closure.json
           python3 - <<'PY'
@@ -33,5 +33,15 @@ jobs:
           sources=("${sources[@]/#/_skr/}")
           cc -std=c11 -O2 -Wall -Wextra -Werror -I_skr/include tests/exoboot_efi_skrillex.c "${sources[@]}" -lm -o /tmp/exo-skr
           /tmp/exo-skr /tmp/BOOTX64.EFI
+          mkdir -p /tmp/isotree
+          truncate -s 1440K /tmp/isotree/efiboot.img
+          mkfs.fat -F 12 -s 1 /tmp/isotree/efiboot.img
+          mmd -i /tmp/isotree/efiboot.img ::/EFI ::/EFI/BOOT
+          mcopy -i /tmp/isotree/efiboot.img /tmp/BOOTX64.EFI ::/EFI/BOOT/BOOTX64.EFI
+          xorriso -as mkisofs -e efiboot.img -no-emul-boot -o /tmp/boot.iso /tmp/isotree
+          /tmp/exo-skr --iso /tmp/boot.iso
+          truncate -s 32768 /tmp/invalid.iso
+          if /tmp/exo-skr --iso /tmp/invalid.iso; then exit 1; fi
           aarch64-linux-gnu-gcc -static -std=c11 -O2 -Wall -Wextra -Werror -I_skr/include tests/exoboot_efi_skrillex.c "${sources[@]}" -lm -o /tmp/exo-skr-arm64
           qemu-aarch64 /tmp/exo-skr-arm64 /tmp/BOOTX64.EFI native
+          qemu-aarch64 /tmp/exo-skr-arm64 --iso /tmp/boot.iso native
