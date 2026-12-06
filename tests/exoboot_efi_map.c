@@ -40,5 +40,14 @@ int main(void)
     assert(exo_efi_map(file,sizeof file,EXO_PE_X64,0x400000,image,sizeof image,&entry)==-1);
     file[1024+32]=0;le(file+88+120,8192+500,4);
     assert(exo_efi_map(file,sizeof file,EXO_PE_X64,0x400000,image,sizeof image,&entry)==-1);
-    puts("EFI PE staging and DIR64 relocation PASS");return 0;
+    setup();le(file+88+24,0,4);le(file+88+152,0,4);le(file+88+156,0,4);
+    assert(exo_efi_map(file,sizeof file,EXO_PE_X64,0x500000,image,sizeof image,&entry)==-1);
+    assert(!exo_efi_map_policy(file,sizeof file,EXO_PE_X64,0x500000,image,sizeof image,&entry,1));
+    assert(entry==0x501000&&image[4096]==0xc3&&exo_pe_u64(image+8192)==0x401234);
+    assert(exo_efi_map_policy(file,sizeof file,EXO_PE_X64,0x500000,image,sizeof image,&entry,2)==-1);
+    le(file+68+18,3,2);
+    assert(exo_efi_map_policy(file,sizeof file,EXO_PE_X64,0x500000,image,sizeof image,&entry,1)==-1);
+    le(file+68+18,2,2);le(file+88+24,0x400000,4);
+    assert(exo_efi_map_policy(file,sizeof file,EXO_PE_X64,0x500000,image,sizeof image,&entry,1)==-1);
+    puts("EFI PE staging, DIR64 relocation and explicit PIC policy PASS");return 0;
 }
