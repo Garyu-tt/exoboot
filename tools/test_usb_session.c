@@ -27,5 +27,10 @@ int main(void)
     assert(exo_usb_running(&s, EXO_USB_EDCI_EXPERIMENT));
     assert(exo_usb_stopping(&s, EXO_USB_EDCI_EXPERIMENT));
     assert(exo_usb_release(&s, EXO_USB_EDCI_EXPERIMENT));
+    assert(exo_usb_acquire(&s, EXO_USB_XDCI_EXPERIMENT));
+    assert(!exo_usb_acquire(&s, EXO_USB_EDCI_EXPERIMENT));
+    assert(exo_usb_running(&s, EXO_USB_XDCI_EXPERIMENT));
+    assert(exo_usb_stopping(&s, EXO_USB_XDCI_EXPERIMENT));
+    assert(exo_usb_release(&s, EXO_USB_XDCI_EXPERIMENT));
     return 0;
 }
