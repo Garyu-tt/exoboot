@@ -2,6 +2,7 @@
 #ifndef EXO_EFI_POOL_PROTOCOL_H
 #define EXO_EFI_POOL_PROTOCOL_H
 #include "efi_memory_call.h"
+#include "efi_util.h"
 #define EXO_EFI_PROTOCOL_LIMIT 64u
 struct exo_efi_protocol_entry {
     uint64_t handle,interface;
@@ -102,6 +103,7 @@ static inline uint64_t exo_efi_services_dispatch(void *ctx,unsigned slot,const u
     case 6:return exo_efi_pool_free(s,a[0]);
     case 16:return exo_efi_protocol_lookup(s,0,a);
     case 37:return exo_efi_protocol_lookup(s,1,a);
+    case 40:case 41:case 42:return exo_efi_util_dispatch(&s->memory,slot,a);
     default:return exo_efi_memory_dispatch(&s->memory,slot,a);
     }
 }
