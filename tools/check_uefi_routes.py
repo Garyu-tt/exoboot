@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Source-level route inventory, not a firmware or hardware execution test."""
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+FRONT = ROOT / "nyx/nyx_gui/frontend"
+ROUTES = {
+    "gui.c": (
+        "_uefi_boot_manager", "_uefi_more_entries", "_create_mbox_payloads",
+        "_uefi_setup", "_uefi_hardware", "_uefi_tools", "_uefi_iso",
+        "_uefi_disks", "create_win_emummc_tools", "create_win_nyx_options",
+        "_exo_save_frame", "_create_mbox_reload", "_create_mbox_reboot",
+        "_create_mbox_poweroff", "_uefi_virtual_platform",
+    ),
+    "gui_tools.c": (
+        "create_window_backup_tool", "create_window_restore_tool",
+        "create_window_sd_partition_manager", "create_window_emmc_partition_manager",
+        "_create_window_usb_tools", "_create_window_unset_abit_tool",
+        "_create_mbox_fix_touchscreen", "_create_mbox_autorcm_status",
+        "_create_window_dump_pk12_tool",
+    ),
+    "gui_info.c": (
+        "_create_window_bootrom_info_status", "_create_mbox_lockpick",
+        "_create_window_hw_info_status", "_kfuse_dump_window_action",
+        "_create_window_emmc_info_status", "_create_window_sdcard_info_status",
+        "_create_window_battery_status",
+    ),
+    "gui_options.c": (
+        "_autoboot_hide_delay_action", "_autoboot_delay_action",
+        "auto_nogc_toggle", "auto_hos_poweroff_toggle",
+        "_slider_brightness_action", "_update_r2p_action", "create_win_nyx_options",
+    ),
+}
+
+
+class FirmwareRoutes(unittest.TestCase):
+    def test_native_route_references(self):
+        for file, callbacks in ROUTES.items():
+            source = (FRONT / file).read_text()
+            for callback in callbacks:
+                with self.subTest(file=file, callback=callback):
+                    self.assertRegex(source, r",\s*" + re.escape(callback) + r"\s*[})]")
+
+    def test_explicit_backup_restore_modes(self):
+        source = (FRONT / "gui_emmc_tools.c").read_text()
+        for mode, value in (("backup", "false"), ("restore", "true")):
+            self.assertRegex(source, r"create_window_" + mode +
+                             r"_tool\([^)]*\)\s*\{[^}]*return _open_backup_restore\(" +
+                             value + r"\);")
+        self.assertNotIn("create_window_backup_restore_tool", source)
+
+    def test_guest_execution_not_exposed(self):
+        source = (FRONT / "gui.c").read_text()
+        self.assertRegex(source, r'"Skrillex Guest Execution",\s*"[^"]+",\s*NULL\)')
+        self.assertIn("lv_obj_set_click(guest, false);", source)
+        self.assertIn("lv_btn_set_state(guest, LV_BTN_STATE_INA);", source)
+        self.assertNotIn("exo_dashboard", source)
+
+    def test_separate_boot_channels(self):
+        source = (ROOT / "bootloader/main.c").read_text()
+        for path in ("bootloader/exoboot-update.bin", "bootloader/sys/exoboot-nyx.bin"):
+            self.assertIn('"' + path + '"', source)
+        for path in ("bootloader/update.bin", "bootloader/sys/nyx.bin"):
+            self.assertNotIn('"' + path + '"', source)
+
+
+if __name__ == "__main__":
+    print("Checking", sum(map(len, ROUTES.values())), "source-level route references")
+    unittest.main()
