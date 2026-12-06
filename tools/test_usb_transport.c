@@ -1,0 +1,84 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#include <usb/usb_runtime.h>
+
+struct exo_usb_session exo_usb_gadget_session;
+static struct exo_usb_transfer edci, xdci;
+static unsigned edci_calls, xdci_calls;
+
+#define MOCK(prefix, record, calls) \
+int exo_##prefix##_start(usb_dir_t d, void *b, uint32_t n, uint32_t ms) \
+{ (void)d; ++calls; return exo_xfer_start(&record, b, n, 0, ms); } \
+enum exo_xfer_state exo_##prefix##_poll(void) { return record.state; } \
+int exo_##prefix##_cancel(void) { return exo_xfer_cancel(&record); } \
+int exo_##prefix##_finish(uint32_t *n) { return exo_xfer_finish(&record, n); }
+MOCK(edci, edci, edci_calls)
+MOCK(xdci, xdci, xdci_calls)
+
+int main(void)
+{
+    unsigned char buffer[64];
+    struct exo_usb_transport t = {0};
+    enum exo_xfer_state state = EXO_XFER_PENDING;
+    uint32_t actual = 99;
+    assert(!exo_transport_start(&t, USB_DIR_IN, buffer, 64, 10));
+    assert(exo_usb_acquire(&exo_usb_gadget_session, EXO_USB_EDCI_EXPERIMENT));
+    assert(exo_usb_running(&exo_usb_gadget_session, EXO_USB_EDCI_EXPERIMENT));
+    assert(exo_transport_start(&t, USB_DIR_IN, buffer, 64, 10));
+    assert(edci_calls == 1 && !xdci_calls);
+    assert(!exo_transport_start(&t, USB_DIR_OUT, buffer, 64, 10));
+    struct exo_usb_transport copy = t;
+    assert(!exo_transport_poll(&copy, &state));
+    assert(!exo_usb_stopping(&exo_usb_gadget_session, EXO_USB_EDCI_EXPERIMENT));
+    assert(exo_transport_poll(&t, &state) && state == EXO_XFER_PENDING);
+    assert(!exo_transport_finish(&t, &actual));
+    assert(exo_xfer_poll(&edci, EXO_XFER_DONE, 32, 1) == EXO_XFER_COMPLETE);
+    assert(exo_transport_finish(&t, &actual) && actual == 32);
+    assert(exo_usb_stopping(&exo_usb_gadget_session, EXO_USB_EDCI_EXPERIMENT));
+    assert(exo_usb_release(&exo_usb_gadget_session, EXO_USB_EDCI_EXPERIMENT));
+    assert(exo_usb_acquire(&exo_usb_gadget_session, EXO_USB_XDCI_EXPERIMENT));
+    assert(exo_usb_running(&exo_usb_gadget_session, EXO_USB_XDCI_EXPERIMENT));
+    assert(exo_transport_start(&t, USB_DIR_OUT, buffer, 64, 10));
+    assert(xdci_calls == 1 && edci_calls == 1);
+    assert(exo_transport_cancel(&t));
+    assert(exo_transport_poll(&t, &state) && state == EXO_XFER_CANCEL_REQUIRED);
+    assert(!exo_transport_finish(&t, &actual));
+    /* Simulate lost lease; the context stays pinned, never switches backend. */
+    exo_usb_gadget_session.owner = EXO_USB_EDCI_EXPERIMENT;
+    assert(!exo_transport_poll(&t, &state) && state == EXO_XFER_CANCEL_REQUIRED);
+    assert(!exo_transport_finish(&t, &actual));
+    assert(t.owner == EXO_USB_XDCI_EXPERIMENT && xdci.buffer == buffer);
+    exo_usb_gadget_session.owner = EXO_USB_XDCI_EXPERIMENT;
+    assert(exo_xfer_cancel_ack(&xdci, 1));
+    assert(exo_transport_finish(&t, &actual) && !actual);
+    assert(t.owner == EXO_USB_NONE);
+    assert(!exo_usb_gadget_session.transfer_pin);
+
+    struct exo_usb_runtime rt = {0};
+    assert(exo_runtime_submit(&rt, USB_DIR_OUT, buffer, 64, 10));
+    assert(!exo_runtime_submit(&rt, USB_DIR_OUT, buffer, 64, 10));
+    assert(exo_runtime_step(&rt) == EXO_RT_POLL);
+    assert(exo_runtime_request_cancel(&rt));
+    assert(exo_runtime_step(&rt) == EXO_RT_POLL);
+    assert(exo_runtime_step(&rt) == EXO_RT_POLL);
+    assert(!exo_runtime_take_result(&rt, &state, &actual));
+    assert(!exo_usb_stopping(&exo_usb_gadget_session, EXO_USB_XDCI_EXPERIMENT));
+    assert(exo_xfer_cancel_ack(&xdci, 1));
+    assert(exo_runtime_step(&rt) == EXO_RT_FINISH);
+    assert(exo_runtime_step(&rt) == EXO_RT_RESULT);
+    assert(exo_runtime_take_result(&rt, &state, &actual));
+    assert(state == EXO_XFER_CANCELLED && actual == 0);
+    assert(rt.stage == EXO_RT_IDLE);
+    assert(exo_runtime_submit(&rt, USB_DIR_IN, buffer, 64, 10));
+    assert(exo_xfer_poll(&xdci, EXO_XFER_DONE, 16, 1) == EXO_XFER_COMPLETE);
+    assert(exo_runtime_step(&rt) == EXO_RT_FINISH);
+    assert(exo_runtime_step(&rt) == EXO_RT_RESULT);
+    assert(exo_runtime_take_result(&rt, &state, &actual));
+    assert(state == EXO_XFER_COMPLETE && actual == 16);
+    assert(exo_runtime_submit(&rt, USB_DIR_IN, buffer, 64, 10));
+    exo_usb_gadget_session.owner = EXO_USB_EDCI_EXPERIMENT;
+    assert(exo_runtime_step(&rt) == EXO_RT_HELD);
+    assert(!exo_runtime_take_result(&rt, &state, &actual));
+    assert(exo_usb_gadget_session.transfer_pin == &rt.transport);
+    assert(!exo_runtime_submit(&rt, USB_DIR_IN, buffer, 64, 10));
+    return 0;
+}

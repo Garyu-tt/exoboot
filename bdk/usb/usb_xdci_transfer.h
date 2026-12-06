@@ -7,7 +7,8 @@
 /* T210B01 only, caller owns configured controller under XDCI_EXPERIMENT.
  * No production callers. Never use legacy EP1 ops concurrently.
  * A cancellation request does NOT stop DMA. Until verified cancellation
- * is implemented, CANCEL_REQUIRED retains ownership and the buffer.
+ * is implemented, CANCEL_REQUIRED retains ownership and the buffer
+ * unless polling confirms a matching natural completion without faults.
  * No teardown, reuse, reconfigure or OS handoff is allowed in that state. */
 int exo_xdci_start(usb_dir_t direction, void *buffer, uint32_t length, uint32_t budget_ms);
 enum exo_xfer_state exo_xdci_poll(void);

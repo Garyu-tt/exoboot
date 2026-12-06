@@ -85,6 +85,10 @@ CUSTOMDEFINES += -DGFX_INC=$(GFX_INC) -DFFCFG_INC=$(FFCFG_INC)
 # LvGL UART LOG.
 #CUSTOMDEFINES += -DDEBUG_UART_LV_LOG
 
+ifeq ($(EXO_USB_EDCI_HID_RUNTIME_TEST),1)
+CUSTOMDEFINES += -DEXO_USB_EDCI_HID_RUNTIME_TEST
+endif
+
 #TODO: Considering reinstating some of these when pointer warnings have been fixed.
 WARNINGS := -Wall -Wsign-compare -Wtype-limits -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow
 #-fno-delete-null-pointer-checks
