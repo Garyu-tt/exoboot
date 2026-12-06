@@ -1720,16 +1720,7 @@ static lv_res_t _win_launch_close_action(lv_obj_t *btn)
 
 static lv_obj_t *create_window_launch(const char *win_title)
 {
-	static lv_style_t bg;
-	lv_style_copy(&bg, &lv_style_plain);
-	bg.body.main_color = LV_COLOR_HEX(0x101E30);
-	bg.body.grad_color = bg.body.main_color;
-	lv_obj_t *win = lv_win_create(lv_scr_act(), NULL);
-	lv_win_set_title(win, win_title);
-	lv_obj_set_size(win, LV_HOR_RES, LV_VER_RES);
-	lv_win_set_style(win, LV_WIN_STYLE_BG, &bg);
-	close_btn = lv_win_add_btn(win, NULL, SYMBOL_CLOSE" Close", _win_launch_close_action);
-	return win;
+	return nyx_create_standard_window(win_title, _win_launch_close_action);
 }
 
 static lv_res_t _launch_action(lv_obj_t *btn)
@@ -1779,15 +1770,15 @@ static u32 _boot_list_source(lv_obj_t *win, bool more_cfg, u32 count, u32 limit)
 
 	static lv_style_t normal, pressed;
 	lv_style_copy(&normal, lv_theme_get_current()->btn.rel);
-	normal.body.main_color = LV_COLOR_HEX(0x162C43);
+	normal.body.main_color = lv_theme_get_current()->btn.rel->body.main_color;
 	normal.body.grad_color = normal.body.main_color;
 	normal.body.radius = 0;
 	normal.body.border.width = 1;
-	normal.body.border.color = LV_COLOR_HEX(0x456987);
+	normal.body.border.color = lv_theme_get_current()->btn.rel->body.border.color;
 	normal.body.shadow.width = 0;
 	normal.text.color = LV_COLOR_HEX(0xF2F7FF);
 	lv_style_copy(&pressed, &normal);
-	pressed.body.main_color = LV_COLOR_HEX(0x245B87);
+	pressed.body.main_color = lv_theme_get_current()->btn.pr->body.main_color;
 	pressed.body.grad_color = pressed.body.main_color;
 
 	u32 idx = 1;
@@ -2042,19 +2033,19 @@ void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 	lv_page_set_scrl_fit(parent, false, false);
 	lv_page_set_scrl_height(parent, 592);
 	lv_style_copy(&exo_normal, th->btn.rel);
-	exo_normal.body.main_color = LV_COLOR_HEX(0x162C43);
+	exo_normal.body.main_color = lv_theme_get_current()->btn.rel->body.main_color;
 	exo_normal.body.grad_color = exo_normal.body.main_color;
 	exo_normal.body.radius = 0;
 	exo_normal.body.border.width = 1;
-	exo_normal.body.border.color = LV_COLOR_HEX(0x456987);
+	exo_normal.body.border.color = lv_theme_get_current()->btn.rel->body.border.color;
 	exo_normal.body.shadow.width = 0;
 	exo_normal.body.opa = LV_OPA_COVER;
 	exo_normal.text.color = LV_COLOR_HEX(0xF2F7FF);
 	lv_style_copy(&exo_pressed, &exo_normal);
-	exo_pressed.body.main_color = LV_COLOR_HEX(0x245B87);
+	exo_pressed.body.main_color = lv_theme_get_current()->btn.pr->body.main_color;
 	exo_pressed.body.grad_color = exo_pressed.body.main_color;
 	exo_pressed.body.border.width = 3;
-	exo_pressed.body.border.color = LV_COLOR_HEX(0x8ED5FF);
+	exo_pressed.body.border.color = lv_theme_get_current()->btn.pr->body.border.color;
 	lv_style_copy(&exo_disabled, &exo_normal);
 	exo_disabled.body.main_color = LV_COLOR_HEX(0x30363D);
 	exo_disabled.body.grad_color = exo_disabled.body.main_color;
