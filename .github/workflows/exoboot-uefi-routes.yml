@@ -1,0 +1,22 @@
+name: Exoboot UEFI route preservation
+on:
+  push:
+    paths:
+      - 'nyx/nyx_gui/frontend/**'
+      - 'bootloader/main.c'
+      - 'tools/check_uefi_routes.py'
+      - '.github/workflows/exoboot-uefi-routes.yml'
+  pull_request:
+    paths:
+      - 'nyx/nyx_gui/frontend/**'
+      - 'bootloader/main.c'
+      - 'tools/check_uefi_routes.py'
+      - '.github/workflows/exoboot-uefi-routes.yml'
+permissions:
+  contents: read
+jobs:
+  route-inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/check_uefi_routes.py

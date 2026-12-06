@@ -274,13 +274,10 @@ static lv_res_t _emmc_backup_buttons_raw_toggle(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
-lv_res_t create_window_backup_restore_tool(lv_obj_t *btn)
+static lv_res_t _open_backup_restore(bool restore)
 {
 	lv_obj_t *win;
-
-	emmc_btn_ctxt.restore = false;
-	if (strcmp(lv_label_get_text(lv_obj_get_child(btn, NULL)), SYMBOL_UPLOAD"  Backup eMMC"))
-		emmc_btn_ctxt.restore = true;
+	emmc_btn_ctxt.restore = restore;
 
 	if (!emmc_btn_ctxt.restore)
 		win = nyx_create_standard_window(SYMBOL_SD" Backup", NULL);
@@ -466,4 +463,16 @@ lv_res_t create_window_backup_restore_tool(lv_obj_t *btn)
 	emmc_btn_ctxt.raw_emummc = false;
 
 	return LV_RES_OK;
+}
+
+lv_res_t create_window_backup_tool(lv_obj_t *btn)
+{
+	(void)btn;
+	return _open_backup_restore(false);
+}
+
+lv_res_t create_window_restore_tool(lv_obj_t *btn)
+{
+	(void)btn;
+	return _open_backup_restore(true);
 }

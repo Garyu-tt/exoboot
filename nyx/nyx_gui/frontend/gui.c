@@ -85,6 +85,10 @@ typedef struct _jc_lv_driver_t
 	u32 cursor_timeout;
 	bool cursor_hidden;
 	u32 console_timeout;
+	u32 dpad_previous;
+	u32 dpad_time;
+	lv_obj_t *dpad_focus; /* Identity only; validate with live hit testing before use. */
+	bool dpad_block_press;
 } jc_lv_driver_t;
 
 static jc_lv_driver_t jc_drv_ctx;
@@ -459,6 +463,125 @@ static bool _fts_touch_read(lv_indev_data_t *data)
 	return false; // No buffering so no more data read.
 }
 
+/* Match LVGL pointer hit testing, including modal occlusion. Never call
+ * a focused action directly: the pointer driver owns press/release. */
+static lv_obj_t *_exo_hit(lv_obj_t *obj, int x, int y)
+{
+	lv_area_t a;
+	if (lv_obj_get_hidden(obj))
+		return NULL;
+	lv_obj_get_coords(obj, &a);
+	if (x < a.x1 || x > a.x2 || y < a.y1 || y > a.y2)
+		return NULL;
+	for (lv_obj_t *child = lv_obj_get_child(obj, NULL); child;
+	     child = lv_obj_get_child(obj, child))
+	{
+		lv_obj_t *hit = _exo_hit(child, x, y);
+		if (hit)
+			return hit;
+	}
+	return lv_obj_get_click(obj) ? obj : NULL;
+}
+
+static lv_obj_t *_exo_live_hit(int x, int y)
+{
+	lv_obj_t *hit = _exo_hit(lv_layer_top(), x, y);
+	return hit ? hit : _exo_hit(lv_scr_act(), x, y);
+}
+
+static bool _exo_selectable(lv_obj_t *obj)
+{
+	if (!obj || !lv_obj_get_click(obj))
+		return false;
+	lv_obj_type_t type;
+	lv_obj_get_type(obj, &type);
+	for (unsigned i = 0; i < LV_MAX_ANCESTOR_NUM && type.type[i]; i++)
+		if (!strcmp(type.type[i], "lv_btn"))
+			return lv_btn_get_state(obj) != LV_BTN_STATE_INA &&
+			       lv_btn_get_action(obj, LV_BTN_ACTION_CLICK);
+	return false;
+}
+
+typedef struct {
+	int x, y, dx, dy;
+	int score, next_x, next_y;
+	lv_obj_t *current, *next;
+} exo_focus_search_t;
+
+static void _exo_find_focus(lv_obj_t *obj, exo_focus_search_t *q)
+{
+	if (lv_obj_get_hidden(obj))
+		return;
+	if (obj != q->current && _exo_selectable(obj))
+	{
+		lv_area_t a;
+		lv_obj_get_coords(obj, &a);
+		int x = (a.x1 + a.x2) / 2, y = (a.y1 + a.y2) / 2;
+		int vx = x - q->x, vy = y - q->y;
+		int forward = vx * q->dx + vy * q->dy;
+		int cross = vx * q->dy - vy * q->dx;
+		if (cross < 0) cross = -cross;
+		if (forward > 0 && x >= 0 && x < LV_HOR_RES &&
+		    y >= 0 && y < LV_VER_RES)
+		{
+			int score = forward + 4 * cross;
+			if (score < q->score && _exo_live_hit(x, y) == obj)
+			{
+				q->score = score;
+				q->next = obj;
+				q->next_x = x;
+				q->next_y = y;
+			}
+		}
+	}
+	for (lv_obj_t *child = lv_obj_get_child(obj, NULL); child;
+	     child = lv_obj_get_child(obj, child))
+		_exo_find_focus(child, q);
+}
+
+static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
+{
+	u32 direction = pad->buttons & JC_BTNS_DIRECTION_PAD;
+	u32 now = get_tmr_ms();
+	bool changed = direction != jc_drv_ctx.dpad_previous;
+	jc_drv_ctx.dpad_previous = direction;
+	if (!direction || pad->a || pad->zl || pad->zr || pad->b)
+		return false;
+	if (!changed && (u32)(now - jc_drv_ctx.dpad_time) < 150)
+		return false;
+	jc_drv_ctx.dpad_time = now;
+	int dx = (int)pad->right - (int)pad->left;
+	int dy = (int)pad->down - (int)pad->up;
+	if (dx && dy) dy = 0;
+	if (!dx && !dy) return false;
+	exo_focus_search_t q = {
+		.x = jc_drv_ctx.pos_x, .y = jc_drv_ctx.pos_y,
+		.dx = dx, .dy = dy, .score = 0x7FFFFFFF,
+		.current = _exo_live_hit(jc_drv_ctx.pos_x, jc_drv_ctx.pos_y)
+	};
+	_exo_find_focus(lv_layer_top(), &q);
+	_exo_find_focus(lv_scr_act(), &q);
+	if (q.next)
+	{
+		jc_drv_ctx.pos_x = q.next_x;
+		jc_drv_ctx.pos_y = q.next_y;
+		jc_drv_ctx.dpad_focus = q.next;
+	}
+	else if (_exo_selectable(q.current))
+	{
+		/* Stop at an edge rather than jumping into a different control. */
+		jc_drv_ctx.dpad_focus = q.current;
+	}
+	else
+	{
+		/* Legacy sliders, lists and dialogs retain pointer movement. */
+		jc_drv_ctx.dpad_focus = NULL;
+		jc_drv_ctx.pos_x += dx * 64;
+		jc_drv_ctx.pos_y += dy * 48;
+	}
+	return true;
+}
+
 static bool _jc_virt_mouse_read(lv_indev_data_t *data)
 {
 	// Poll Joy-Con.
@@ -466,6 +589,9 @@ static bool _jc_virt_mouse_read(lv_indev_data_t *data)
 
 	if (!jc_pad)
 	{
+		jc_drv_ctx.dpad_previous = 0;
+		jc_drv_ctx.dpad_focus = NULL;
+		jc_drv_ctx.dpad_block_press = false;
 		data->state = LV_INDEV_STATE_REL;
 		return false;
 	}
@@ -583,6 +709,7 @@ console:
 	}
 
 	// Calculate new cursor position.
+	int old_x = jc_drv_ctx.pos_x, old_y = jc_drv_ctx.pos_y;
 	if (!n_cfg.jc_force_right)
 	{
 		// Left stick X.
@@ -644,6 +771,10 @@ console:
 		}
 	}
 
+	if (old_x != jc_drv_ctx.pos_x || old_y != jc_drv_ctx.pos_y)
+		jc_drv_ctx.dpad_focus = NULL;
+	bool dpad_moved = _exo_dpad_move(jc_pad);
+
 	// Ensure value inside screen limits.
 	if (jc_drv_ctx.pos_x < 0)
 		jc_drv_ctx.pos_x = 0;
@@ -655,12 +786,26 @@ console:
 	else if (jc_drv_ctx.pos_y > 719)
 		jc_drv_ctx.pos_y = 719;
 
+	/* A modal or tab may replace a previously focused object. Don't send
+	 * a held confirm press to a different target. */
+	bool confirm = jc_pad->a || jc_pad->zl || jc_pad->zr;
+	if (jc_drv_ctx.dpad_focus &&
+	    _exo_live_hit(jc_drv_ctx.pos_x, jc_drv_ctx.pos_y) != jc_drv_ctx.dpad_focus)
+	{
+		jc_drv_ctx.dpad_focus = NULL;
+		jc_drv_ctx.dpad_block_press = confirm;
+	}
+	if (!confirm)
+		jc_drv_ctx.dpad_block_press = false;
+	if (jc_drv_ctx.dpad_block_press)
+		data->state = LV_INDEV_STATE_REL;
+
 	// Set cursor position.
 	data->point.x = jc_drv_ctx.pos_x;
 	data->point.y = jc_drv_ctx.pos_y;
 
 	// Auto hide cursor.
-	if (jc_drv_ctx.pos_x != jc_drv_ctx.pos_last_x || jc_drv_ctx.pos_y != jc_drv_ctx.pos_last_y)
+	if (dpad_moved || jc_drv_ctx.dpad_focus || jc_drv_ctx.pos_x != jc_drv_ctx.pos_last_x || jc_drv_ctx.pos_y != jc_drv_ctx.pos_last_y)
 	{
 		jc_drv_ctx.pos_last_x = jc_drv_ctx.pos_x;
 		jc_drv_ctx.pos_last_y = jc_drv_ctx.pos_y;
@@ -1557,16 +1702,6 @@ out_end:
 
 	return LV_RES_OK;
 }
-typedef struct _launch_menu_entries_t
-{
-	lv_obj_t *btn[20];
-	lv_obj_t *label[20];
-} launch_menu_entries_t;
-
-static launch_menu_entries_t launch_ctxt;
-static lv_obj_t *launch_bg = NULL;
-static bool launch_bg_done = false;
-
 static lv_res_t _launch_more_cfg_action(lv_obj_t *btn)
 {
 	lv_btn_ext_t *ext = lv_obj_get_ext_attr(btn);
@@ -1576,80 +1711,16 @@ static lv_res_t _launch_more_cfg_action(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
-static lv_res_t _win_launch_close_action(lv_obj_t * btn)
+static lv_res_t _win_launch_close_action(lv_obj_t *btn)
 {
-	// Cleanup icons.
-	for (u32 i = 0; i < (n_cfg.entries_5_col ? 10 : 8); i++)
-	{
-		lv_obj_t *btns = launch_ctxt.btn[i];
-		lv_btn_ext_t *ext = lv_obj_get_ext_attr(btns);
-		if (ext->idx)
-		{
-			// This gets latest object, which is the button overlay. So iterate 2 times.
-			lv_obj_t * img = lv_obj_get_child(btns, NULL);
-			img = lv_obj_get_child(btns, img);
-
-			lv_img_dsc_t *src = (lv_img_dsc_t *)lv_img_get_src(img);
-
-			// Avoid freeing base icons.
-			if ((src != icon_switch) && (src != icon_payload))
-				free(src);
-		}
-	}
-
-	lv_obj_t * win = lv_win_get_from_btn(btn);
-
-	lv_obj_del(win);
-
-	if (n_cfg.home_screen && !launch_bg_done && hekate_bg)
-	{
-		lv_obj_set_opa_scale_enable(launch_bg, true);
-		lv_obj_set_opa_scale(launch_bg, LV_OPA_TRANSP);
-		//if (launch_bg)
-		//	lv_obj_del(launch_bg); //! TODO: Find why it hangs.
-		launch_bg_done = true;
-	}
-
+	lv_obj_del(lv_win_get_from_btn(btn));
 	close_btn = NULL;
-
 	return LV_RES_INV;
 }
 
 static lv_obj_t *create_window_launch(const char *win_title)
 {
-	static lv_style_t win_bg_style, win_header;
-
-	lv_style_copy(&win_bg_style, &lv_style_plain);
-	win_bg_style.body.main_color = lv_theme_get_current()->bg->body.main_color;
-	win_bg_style.body.grad_color = win_bg_style.body.main_color;
-
-	if (n_cfg.home_screen && !launch_bg_done && hekate_bg)
-	{
-		lv_obj_t *img = lv_img_create(lv_scr_act(), NULL);
-		lv_img_set_src(img, hekate_bg);
-
-		launch_bg = img;
-	}
-
-	lv_obj_t *win = lv_win_create(lv_scr_act(), NULL);
-	lv_win_set_title(win, win_title);
-
-	lv_obj_set_size(win, LV_HOR_RES, LV_VER_RES);
-
-	if (n_cfg.home_screen && !launch_bg_done && hekate_bg)
-	{
-		lv_style_copy(&win_header, lv_theme_get_current()->win.header);
-		win_header.body.opa = LV_OPA_TRANSP;
-
-		win_bg_style.body.opa = LV_OPA_TRANSP;
-		lv_win_set_style(win, LV_WIN_STYLE_HEADER, &win_header);
-	}
-
-	lv_win_set_style(win, LV_WIN_STYLE_BG, &win_bg_style);
-
-	close_btn = lv_win_add_btn(win, NULL, SYMBOL_CLOSE" Close", _win_launch_close_action);
-
-	return win;
+	return nyx_create_standard_window(win_title, _win_launch_close_action);
 }
 
 static lv_res_t _launch_action(lv_obj_t *btn)
@@ -1685,456 +1756,122 @@ static lv_res_t logs_onoff_toggle(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
-typedef struct _launch_button_pos_t
+/* The same choice order and source-local indices used by native _launch_hos.
+ * No icon filename or visible label can affect the selected boot entry. */
+static u32 _boot_list_source(lv_obj_t *win, bool more_cfg, u32 count, u32 limit)
 {
-	u16 btn_x;
-	u16 btn_y;
-	u16 lbl_x;
-	u16 lbl_y;
-} launch_button_pos_t;
-
-static const launch_button_pos_t launch_button_pos8[8] = {
-	// First row.
-	{  19,  36,   0, 245 },
-	{ 340,  36, 321, 245 },
-	{ 661,  36, 642, 245 },
-	{ 982,  36, 963, 245 },
-	// Second row.
-	{  19, 313,   0, 522 },
-	{ 340, 313, 321, 522 },
-	{ 661, 313, 642, 522 },
-	{ 982, 313, 963, 522 }
-};
-
-static const launch_button_pos_t launch_button_pos10[10] = {
-	// First row.
-	{ 19, 36,  0,  245},
-	{260, 36, 241, 245},
-	{501, 36, 482, 245},
-	{742, 36, 723, 245},
-	{983, 36, 964, 245},
-	// Second row.
-	{ 19, 313,   0, 522},
-	{260, 313, 241, 522},
-	{501, 313, 482, 522},
-	{742, 313, 723, 522},
-	{983, 313, 964, 522}
-};
-
-static lv_res_t _create_window_home_launch(lv_obj_t *btn)
-{
-	const u32 max_entries = n_cfg.entries_5_col ? 10 : 8;
-	const launch_button_pos_t *launch_button_pos = n_cfg.entries_5_col ? launch_button_pos10 : launch_button_pos8;
-
-	char *icon_path;
-
-	static lv_style_t btn_home_noborder_rel;
-	lv_style_copy(&btn_home_noborder_rel, lv_theme_get_current()->btn.rel);
-	btn_home_noborder_rel.body.opa = LV_OPA_0;
-	btn_home_noborder_rel.body.border.width = 4;
-	btn_home_noborder_rel.body.border.opa = LV_OPA_0;
-
-	static lv_style_t btn_home_transp_rel;
-	lv_style_copy(&btn_home_transp_rel, lv_theme_get_current()->btn.rel);
-	btn_home_transp_rel.body.opa = LV_OPA_0;
-	btn_home_transp_rel.body.border.width = 4;
-
-	static lv_style_t btn_home_transp_pr;
-	lv_style_copy(&btn_home_transp_pr, lv_theme_get_current()->btn.pr);
-	btn_home_transp_pr.body.main_color = LV_COLOR_HEX(0xFFFFFF);
-	btn_home_transp_pr.body.grad_color = btn_home_transp_pr.body.main_color;
-	btn_home_transp_pr.body.opa = LV_OPA_30;
-
-	static lv_style_t btn_label_home_transp;
-	lv_style_copy(&btn_label_home_transp, lv_theme_get_current()->cont);
-	btn_label_home_transp.body.opa = LV_OPA_TRANSP;
-
-	lv_obj_t *win;
-
-	bool more_cfg = false;
-	bool combined_cfg = false;
-	if (btn)
+	LIST_INIT(sections);
+	const char *path = more_cfg ? "bootloader/ini" : "bootloader/hekate_ipl.ini";
+	if (ini_parse(&sections, path, more_cfg))
 	{
-		if (strcmp(lv_label_get_text(lv_obj_get_child(btn, NULL)) + 8,"Launch#"))
-			more_cfg = true;
-	}
-	else
-	{
-		switch (n_cfg.home_screen)
-		{
-		case 1: // All configs.
-			combined_cfg = true;
-			break;
-		case 3: // More configs
-			more_cfg = true;
-			break;
-		}
+		ini_free(&sections);
+		return count;
 	}
 
-	if (!btn)
-		win = create_window_launch(SYMBOL_GPS" Exoboot - Launch");
-	else if (!more_cfg)
-		win = create_window_launch(SYMBOL_GPS" Launch");
-	else
-		win = create_window_launch(SYMBOL_GPS" More Configurations");
+	static lv_style_t normal, pressed;
+	lv_style_copy(&normal, lv_theme_get_current()->btn.rel);
+	normal.body.main_color = lv_theme_get_current()->btn.rel->body.main_color;
+	normal.body.grad_color = normal.body.main_color;
+	normal.body.radius = 0;
+	normal.body.border.width = 1;
+	normal.body.border.color = lv_theme_get_current()->btn.rel->body.border.color;
+	normal.body.shadow.width = 0;
+	normal.text.color = LV_COLOR_HEX(0xF2F7FF);
+	lv_style_copy(&pressed, &normal);
+	pressed.body.main_color = lv_theme_get_current()->btn.pr->body.main_color;
+	pressed.body.grad_color = pressed.body.main_color;
 
+	u32 idx = 1;
+	LIST_FOREACH_ENTRY(ini_sec_t, sec, &sections, link)
+	{
+		if (sec->type != INI_CHOICE || !sec->name || !strcmp(sec->name, "config"))
+			continue;
+		if (count >= limit)
+			break;
+		bool payload = false;
+		LIST_FOREACH_ENTRY(ini_kv_t, kv, &sec->kvs, link)
+			if (!strcmp(kv->key, "payload"))
+				payload = true;
+
+		lv_obj_t *button = lv_btn_create(win, NULL);
+		lv_btn_set_fit(button, false, false);
+		lv_btn_set_layout(button, LV_LAYOUT_OFF);
+		lv_btn_set_style(button, LV_BTN_STYLE_REL, &normal);
+		lv_btn_set_style(button, LV_BTN_STYLE_PR, &pressed);
+		lv_obj_set_size(button, 1160, 47);
+		lv_obj_set_pos(button, 40, 12 + count * 52);
+		lv_btn_ext_t *ext = lv_obj_get_ext_attr(button);
+		ext->idx = idx++;
+		lv_btn_set_action(button, LV_BTN_ACTION_CLICK,
+		                  more_cfg ? _launch_more_cfg_action : _launch_action);
+		lv_obj_t *name = lv_label_create(button, NULL);
+		lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
+		lv_obj_set_width(name, 790);
+		lv_label_set_text(name, sec->name);
+		lv_obj_align(name, NULL, LV_ALIGN_IN_LEFT_MID, 18, 0);
+		lv_obj_t *source = lv_label_create(button, NULL);
+		lv_label_set_static_text(source, more_cfg ?
+			(payload ? "Additional / Payload" : "Additional / System") :
+			(payload ? "Main / Payload" : "Main / System"));
+		lv_obj_align(source, NULL, LV_ALIGN_IN_RIGHT_MID, -18, 0);
+		count++;
+	}
+	ini_free(&sections);
+	return count;
+}
+
+static lv_res_t _open_boot_entries(bool more_cfg, bool combined_cfg, bool default_mode)
+{
+	lv_obj_t *win = create_window_launch(default_mode ? "Exoboot - Boot Manager" :
+	                                    more_cfg ? "Additional Boot Entries" : "Boot Manager");
 	lv_win_add_btn(win, NULL, SYMBOL_LIST" Logs #D0D0D0 OFF#", logs_onoff_toggle);
 	launch_logs_enable = false;
-
 	lv_cont_set_fit(lv_page_get_scrl(lv_win_get_content(win)), false, false);
 	lv_page_set_scrl_height(lv_win_get_content(win), 572);
-
-	lv_btn_ext_t * ext;
-	lv_obj_t *btn_boot_entry;
-	lv_obj_t *boot_entry_lbl_cont;
-	lv_obj_t *boot_entry_label;
-	bool no_boot_entries = false;
-
-	// Create Boot Entry buttons.
-	// Buttons are 200 x 200 with 4 pixel borders.
-	// Icons must be <= 192 x 192.
-	// Create first Button.
-	btn_boot_entry = lv_btn_create(win, NULL);
-	launch_ctxt.btn[0] = btn_boot_entry;
-	lv_obj_set_size(btn_boot_entry, 200, 200);
-	lv_obj_set_pos(btn_boot_entry, launch_button_pos[0].btn_x, launch_button_pos[0].btn_y);
-	lv_obj_set_opa_scale(btn_boot_entry, LV_OPA_0);
-	lv_obj_set_opa_scale_enable(btn_boot_entry, true);
-	lv_btn_set_layout(btn_boot_entry, LV_LAYOUT_OFF);
-
-	boot_entry_lbl_cont = lv_cont_create(win, NULL);
-	boot_entry_label = lv_label_create(boot_entry_lbl_cont, NULL);
-	lv_obj_set_style(boot_entry_label, &hint_small_style_white);
-	lv_label_set_text(boot_entry_label, "");
-	launch_ctxt.label[0] = boot_entry_label;
-
-	lv_cont_set_fit(boot_entry_lbl_cont, false, false);
-	lv_cont_set_layout(boot_entry_lbl_cont, LV_LAYOUT_CENTER);
-	lv_obj_set_size(boot_entry_lbl_cont, 238, 20);
-	lv_obj_set_pos(boot_entry_lbl_cont, launch_button_pos[0].lbl_x, launch_button_pos[0].lbl_y);
-	lv_obj_set_style(boot_entry_lbl_cont, &btn_label_home_transp);
-
-	// Create the rest of the buttons.
-	for (u32 btn_idx = 1; btn_idx < (n_cfg.entries_5_col ? 10 : 8); btn_idx++)
+	u32 count = 0;
+	u32 limit = n_cfg.entries_5_col ? 10 : 8;
+	bool mount_failed = sd_mount();
+	if (!mount_failed)
 	{
-		btn_boot_entry = lv_btn_create(win, btn_boot_entry);
-		launch_ctxt.btn[btn_idx] = btn_boot_entry;
-		lv_obj_set_pos(btn_boot_entry, launch_button_pos[btn_idx].btn_x, launch_button_pos[btn_idx].btn_y);
-
-		boot_entry_lbl_cont = lv_cont_create(win, boot_entry_lbl_cont);
-		boot_entry_label = lv_label_create(boot_entry_lbl_cont, boot_entry_label);
-		lv_obj_set_pos(boot_entry_lbl_cont, launch_button_pos[btn_idx].lbl_x, launch_button_pos[btn_idx].lbl_y);
-		launch_ctxt.label[btn_idx] = boot_entry_label;
+		count = _boot_list_source(win, more_cfg, count, limit);
+		if (combined_cfg && !more_cfg && count < limit)
+			count = _boot_list_source(win, true, count, limit);
+		sd_unmount();
 	}
-
-	// Create colorized icon style based on its parent style.
-	static lv_style_t img_style;
-	lv_style_copy(&img_style, &lv_style_plain);
-	img_style.image.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
-	img_style.image.intense = LV_OPA_COVER;
-
-	// Parse ini boot entries and set buttons/icons.
-	char *tmp_path = malloc(1024);
-	u32 curr_btn_idx = 0; // Active buttons.
-	LIST_INIT(ini_sections);
-
-	if (sd_mount())
-		goto failed_sd_mount;
-
-	// Check if we use custom system icons.
-	bool icon_sw_custom = !f_stat("bootloader/res/icon_switch_custom.bmp", NULL);
-	bool icon_pl_custom = !f_stat("bootloader/res/icon_payload_custom.bmp", NULL);
-
-	// Choose what to parse.
-	bool ini_parse_success = false;
-	if (!more_cfg)
-		ini_parse_success = !ini_parse(&ini_sections, "bootloader/hekate_ipl.ini", false);
-	else
-		ini_parse_success = !ini_parse(&ini_sections, "bootloader/ini", true);
-
-	if (combined_cfg && !ini_parse_success)
+	if (!count)
 	{
-ini_parsing:
-		list_init(&ini_sections);
-		ini_parse_success = !ini_parse(&ini_sections, "bootloader/ini", true);
-		more_cfg = true;
+		lv_obj_t *error = lv_label_create(win, NULL);
+		lv_label_set_static_text(error, mount_failed ? "SD mount failed." :
+			"No boot entries found. Check bootloader/hekate_ipl.ini or bootloader/ini/.");
+		lv_obj_set_pos(error, 40, 20);
 	}
-
-	if (!ini_parse_success)
-		goto ini_parse_failed;
-
-	// Iterate to all boot entries and load icons.
-	u32 entry_idx = 1;
-	LIST_FOREACH_ENTRY(ini_sec_t, ini_sec, &ini_sections, link)
-	{
-		if (!strcmp(ini_sec->name, "config") || (ini_sec->type != INI_CHOICE))
-			continue;
-
-		icon_path = NULL;
-		bool payload = false;
-		bool img_colorize = false;
-		bool img_noborder = false;
-		lv_img_dsc_t *bmp = NULL;
-		lv_obj_t *img = NULL;
-
-		// Check for icons.
-		LIST_FOREACH_ENTRY(ini_kv_t, kv, &ini_sec->kvs, link)
-		{
-			if (!strcmp("icon", kv->key))
-				icon_path = kv->val;
-			else if (!strcmp("payload", kv->key))
-				payload = true;
-		}
-
-		// If icon not found, check res folder for section_name.bmp.
-		// If not, use defaults.
-		if (!icon_path)
-		{
-			s_printf(tmp_path, "bootloader/res/%s.bmp", ini_sec->name);
-			bmp = bmp_to_lvimg_obj(tmp_path);
-			if (!bmp)
-			{
-				s_printf(tmp_path, "bootloader/res/%s_hue_nobox.bmp", ini_sec->name);
-				bmp = bmp_to_lvimg_obj(tmp_path);
-				if (bmp)
-				{
-					img_noborder = true;
-					img_colorize = true;
-				}
-				if (!bmp)
-				{
-					s_printf(tmp_path, "bootloader/res/%s_hue.bmp", ini_sec->name);
-					bmp = bmp_to_lvimg_obj(tmp_path);
-					if (bmp)
-						img_colorize = true;
-				}
-				if (!bmp)
-				{
-					s_printf(tmp_path, "bootloader/res/%s_nobox.bmp", ini_sec->name);
-					bmp = bmp_to_lvimg_obj(tmp_path);
-					if (bmp)
-						img_noborder = true;
-				}
-			}
-
-			if (!bmp && payload)
-			{
-				bmp = icon_payload;
-
-				if (!icon_pl_custom)
-					img_colorize = true;
-			}
-		}
-		else
-		{
-			bmp = bmp_to_lvimg_obj(icon_path);
-
-			// Check if both colorization and border are enabled.
-			if (bmp && strlen(icon_path) > 14 && !memcmp(icon_path + strlen(icon_path) - 14, "_hue_nobox", 10))
-			{
-				img_colorize = true;
-				img_noborder = true;
-			}
-			else
-			{
-				// Check if colorization is enabled.
-				if (bmp && strlen(icon_path) > 8 && !memcmp(icon_path + strlen(icon_path) - 8, "_hue", 4))
-					img_colorize = true;
-
-				// Check if no border is enabled.
-				if (bmp && strlen(icon_path) > 10 && !memcmp(icon_path + strlen(icon_path) - 10, "_nobox", 6))
-					img_noborder = true;
-			}
-		}
-
-		// Enable button.
-		lv_obj_set_opa_scale(launch_ctxt.btn[curr_btn_idx], LV_OPA_COVER);
-
-		// Default to switch logo if no icon found at all.
-		if (!bmp)
-		{
-			bmp = icon_switch;
-
-			if (!icon_sw_custom)
-				img_colorize = true;
-		}
-
-		//Set icon.
-		if (bmp)
-		{
-			img = lv_img_create(launch_ctxt.btn[curr_btn_idx], NULL);
-
-			if (img_colorize)
-				lv_img_set_style(img, &img_style);
-
-			lv_img_set_src(img, bmp);
-		}
-
-		// Add button mask/radius and align icon.
-		lv_obj_t *btns = lv_btn_create(launch_ctxt.btn[curr_btn_idx], NULL);
-		u32 btn_width = 200;
-		u32 btn_height = 200;
-		if (img_noborder)
-		{
-			btn_width = bmp->header.w + 4;
-			btn_height = bmp->header.h + 4;
-
-			if (btn_width > 200)
-				btn_width = 200;
-			if (btn_height > 200)
-				btn_height = 200;
-
-			lv_btn_set_style(launch_ctxt.btn[curr_btn_idx], LV_BTN_STYLE_REL, &btn_home_noborder_rel);
-			lv_btn_set_style(launch_ctxt.btn[curr_btn_idx], LV_BTN_STYLE_PR,  &btn_home_noborder_rel);
-		}
-		lv_obj_set_size(btns, btn_width, btn_height);
-		lv_btn_set_style(btns, LV_BTN_STYLE_REL, img_noborder ? &btn_home_noborder_rel : &btn_home_transp_rel);
-		lv_btn_set_style(btns, LV_BTN_STYLE_PR, &btn_home_transp_pr);
-
-		// Button transparency if custom background, but loses color.
-		// if (!btn && hekate_bg && !img_noborder)
-		// {
-		// 	lv_btn_set_style(launch_ctxt.btn[curr_btn_idx], LV_BTN_STYLE_REL, &btn_transp_rel);
-		// 	lv_btn_set_style(launch_ctxt.btn[curr_btn_idx], LV_BTN_STYLE_PR,  &btn_transp_pr);
-		// 	lv_btn_set_style(btns, LV_BTN_STYLE_REL, &btn_home_noborder_rel);
-		// }
-
-		if (img)
-			lv_obj_align(img, NULL, LV_ALIGN_CENTER, 0, 0);
-		if (img_noborder)
-			lv_obj_align(btns, NULL, LV_ALIGN_CENTER, 0, 0);
-
-		// Set autoboot index.
-		ext = lv_obj_get_ext_attr(btns);
-		ext->idx = entry_idx;
-		ext = lv_obj_get_ext_attr(launch_ctxt.btn[curr_btn_idx]); // Redundancy.
-		ext->idx = entry_idx;
-
-		// Set action.
-		if (!more_cfg)
-			lv_btn_set_action(btns, LV_BTN_ACTION_CLICK, _launch_action);
-		else
-			lv_btn_set_action(btns, LV_BTN_ACTION_CLICK, _launch_more_cfg_action);
-
-		// Set button's label text.
-		lv_label_set_text(launch_ctxt.label[curr_btn_idx], ini_sec->name);
-		lv_obj_set_opa_scale(launch_ctxt.label[curr_btn_idx], LV_OPA_COVER);
-
-		// Set rolling text if name is too big.
-		int max_label_size = 238 - (n_cfg.entries_5_col ? 12 : 0);
-		if (lv_obj_get_width(launch_ctxt.label[curr_btn_idx]) > max_label_size)
-		{
-			lv_label_set_long_mode(launch_ctxt.label[curr_btn_idx], LV_LABEL_LONG_ROLL);
-			lv_obj_set_width(launch_ctxt.label[curr_btn_idx], max_label_size);
-		}
-
-		entry_idx++;
-		curr_btn_idx++;
-
-		// Check if we exceed max buttons.
-		if (curr_btn_idx >= max_entries)
-			break;
-	}
-
-	ini_free(&ini_sections);
-
-ini_parse_failed:
-	// Reiterate the loop with more cfgs if combined.
-	if (combined_cfg && (curr_btn_idx < (n_cfg.entries_5_col ? 10 : 8)) && !more_cfg)
-		goto ini_parsing;
-
-failed_sd_mount:
-	if (curr_btn_idx < 1)
-		no_boot_entries = true;
-
-	sd_unmount();
-
-	free(tmp_path);
-
-	// No boot entries found.
-	if (no_boot_entries)
-	{
-		lv_obj_t *label_error = lv_label_create(win, NULL);
-		lv_label_set_recolor(label_error, true);
-		if (!more_cfg)
-		{
-			lv_label_set_static_text(label_error,
-				"#FFDD00 No main boot entries found...#\n"
-				"Check that #96FF00 bootloader/hekate_ipl.ini# has boot entries\n"
-				"or use #C7EA46 More configs# button for more boot entries.");
-		}
-		else
-		{
-			lv_label_set_static_text(label_error,
-				"#FFDD00 No .ini or boot entries found...#\n"
-				"Check that a .ini file exists in #96FF00 bootloader/ini/#\n"
-				"and that it contains at least one entry.");
-		}
-
-		lv_obj_set_pos(label_error, 19, 0);
-	}
-
 	return LV_RES_OK;
 }
 
-/* Optional Exoboot dashboard. Existing Nyx tabs and callbacks remain the
- * owners of all native operations. No experimental service is marked ready. */
-static lv_obj_t *exo_dashboard, *exo_tabview;
-
-static void _exo_dashboard_dismiss(void)
-{
-	if (!exo_dashboard)
-		return;
-	lv_obj_t *win = exo_dashboard;
-	exo_dashboard = NULL;
-	close_btn = NULL;
-	lv_obj_del(win);
-}
-
-static lv_res_t _exo_dashboard_close(lv_obj_t *btn)
+static lv_res_t _create_window_home_launch(lv_obj_t *btn)
 {
 	(void)btn;
-	_exo_dashboard_dismiss();
-	return LV_RES_INV;
+	return _open_boot_entries(n_cfg.home_screen == 3, n_cfg.home_screen == 1, true);
 }
 
-static lv_res_t _exo_dashboard_systems(lv_obj_t *btn)
+static lv_res_t _uefi_boot_manager(lv_obj_t *btn)
 {
 	(void)btn;
-	_exo_dashboard_dismiss();
-	_create_window_home_launch(NULL);
-	return LV_RES_INV;
+	return _open_boot_entries(false, false, false);
 }
 
-static lv_res_t _exo_dashboard_images(lv_obj_t *btn)
+static lv_res_t _uefi_more_entries(lv_obj_t *btn)
 {
 	(void)btn;
-	_exo_dashboard_dismiss();
-	create_win_emummc_tools(NULL);
-	return LV_RES_INV;
+	return _open_boot_entries(true, false, false);
 }
 
-static lv_res_t _exo_dashboard_tools(lv_obj_t *btn)
-{
-	(void)btn;
-	_exo_dashboard_dismiss();
-	lv_tabview_set_tab_act(exo_tabview, 2, false);
-	return LV_RES_INV;
-}
-
-static lv_res_t _exo_dashboard_hardware(lv_obj_t *btn)
-{
-	(void)btn;
-	_exo_dashboard_dismiss();
-	lv_tabview_set_tab_act(exo_tabview, 3, false);
-	return LV_RES_INV;
-}
+static lv_obj_t *exo_tabview;
 
 /* Read-only, bounded media inventory. Never auto-boot or create files.
  * Existing emuMMC tools remain a separate native workflow. */
 static lv_res_t _exo_media_inventory(int optical)
 {
-	_exo_dashboard_dismiss();
 	lv_obj_t *win = nyx_create_standard_window(optical ? "Exoboot | ISO inventory" : "Exoboot | Virtual disk inventory", NULL);
 	lv_obj_t *label = lv_label_create(win, NULL);
 	lv_label_set_static_text(label, optical ?
@@ -2252,226 +1989,158 @@ done:
 	return LV_RES_INV;
 }
 
-static lv_res_t _exo_dashboard_iso(lv_obj_t *btn)
+/* Primary firmware front page. Native operations retain their existing callbacks.
+ * The old Home button tree is not instantiated. Subpages are migrated separately. */
+static lv_res_t _uefi_setup(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_tabview_set_tab_act(exo_tabview, 4, false);
+	return LV_RES_OK;
+}
+
+static lv_res_t _uefi_tools(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_tabview_set_tab_act(exo_tabview, 2, false);
+	return LV_RES_OK;
+}
+
+static lv_res_t _uefi_hardware(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_tabview_set_tab_act(exo_tabview, 3, false);
+	return LV_RES_OK;
+}
+
+static lv_res_t _uefi_iso(lv_obj_t *btn)
 {
 	(void)btn;
 	return _exo_media_inventory(1);
 }
 
-static lv_res_t _exo_dashboard_disks(lv_obj_t *btn)
+static lv_res_t _uefi_disks(lv_obj_t *btn)
 {
 	(void)btn;
 	return _exo_media_inventory(0);
 }
 
-static void _exo_dashboard_card(lv_obj_t *win, int x, int y,
-	const char *title, const char *subtitle, lv_action_t action)
+static lv_style_t exo_normal, exo_pressed, exo_heading, exo_sub, exo_disabled;
+
+void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 {
-	lv_obj_t *card;
-	if (action)
-	{
-		card = lv_btn_create(win, NULL);
-		lv_btn_set_fit(card, false, false);
-		lv_btn_set_layout(card, LV_LAYOUT_OFF);
-		lv_btn_set_action(card, LV_BTN_ACTION_CLICK, action);
-	}
-	else
-	{
-		card = lv_cont_create(win, NULL);
-		lv_cont_set_fit(card, false, false);
-		lv_cont_set_layout(card, LV_LAYOUT_OFF);
-		lv_obj_set_click(card, false);
-	}
-	lv_obj_set_size(card, 356, 168);
-	lv_obj_set_pos(card, x, y);
-	lv_obj_t *heading = lv_label_create(card, NULL);
+	lv_theme_t *th = lv_theme_get_current();
+	lv_page_set_scrl_layout(parent, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(parent, false, false);
+	lv_page_set_scrl_height(parent, 592);
+	lv_style_copy(&exo_normal, th->btn.rel);
+	exo_normal.body.main_color = lv_theme_get_current()->btn.rel->body.main_color;
+	exo_normal.body.grad_color = exo_normal.body.main_color;
+	exo_normal.body.radius = 0;
+	exo_normal.body.border.width = 1;
+	exo_normal.body.border.color = lv_theme_get_current()->btn.rel->body.border.color;
+	exo_normal.body.shadow.width = 0;
+	exo_normal.body.opa = LV_OPA_COVER;
+	exo_normal.text.color = LV_COLOR_HEX(0xF2F7FF);
+	lv_style_copy(&exo_pressed, &exo_normal);
+	exo_pressed.body.main_color = lv_theme_get_current()->btn.pr->body.main_color;
+	exo_pressed.body.grad_color = exo_pressed.body.main_color;
+	exo_pressed.body.border.width = 3;
+	exo_pressed.body.border.color = lv_theme_get_current()->btn.pr->body.border.color;
+	lv_style_copy(&exo_disabled, &exo_normal);
+	exo_disabled.body.main_color = LV_COLOR_HEX(0x30363D);
+	exo_disabled.body.grad_color = exo_disabled.body.main_color;
+	exo_disabled.text.color = LV_COLOR_HEX(0xA0A0A0);
+	lv_style_copy(&exo_heading, th->label.prim);
+	exo_heading.text.color = LV_COLOR_HEX(0xEAF5FF);
+	lv_style_copy(&exo_sub, &hint_small_style_white);
+	exo_sub.text.color = LV_COLOR_HEX(0xB1C9DE);
+	lv_obj_t *heading = lv_label_create(parent, NULL);
+	lv_obj_set_style(heading, &exo_heading);
 	lv_label_set_static_text(heading, title);
-	lv_obj_align(heading, NULL, LV_ALIGN_CENTER, 0, -26);
-	lv_obj_t *detail = lv_label_create(card, NULL);
-	lv_obj_set_style(detail, &hint_small_style_white);
-	lv_label_set_static_text(detail, subtitle);
-	lv_obj_align(detail, NULL, LV_ALIGN_CENTER, 0, 28);
+	lv_obj_set_pos(heading, 48, 16);
+	lv_obj_t *hint = lv_label_create(parent, NULL);
+	lv_obj_set_style(hint, &exo_sub);
+	lv_label_set_static_text(hint, subtitle);
+	lv_obj_set_pos(hint, 48, 51);
 }
 
-static lv_res_t _exo_dashboard_open(lv_obj_t *btn)
+lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
+                    const char *description, lv_action_t action)
+{
+	int x = 48 + column * 598;
+	int y = 85 + row * (description ? 116 : 65);
+	lv_obj_t *button = lv_btn_create(parent, NULL);
+	lv_btn_set_fit(button, false, false);
+	lv_btn_set_layout(button, LV_LAYOUT_OFF);
+	lv_btn_set_style(button, LV_BTN_STYLE_REL, &exo_normal);
+	lv_btn_set_style(button, LV_BTN_STYLE_PR, &exo_pressed);
+	lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &exo_normal);
+	lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &exo_pressed);
+	lv_btn_set_style(button, LV_BTN_STYLE_INA, &exo_disabled);
+	lv_obj_set_size(button, 574, 57);
+	lv_obj_set_pos(button, x, y);
+	lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);
+	lv_obj_t *text = lv_label_create(button, NULL);
+	lv_label_set_recolor(text, true);
+	lv_label_set_static_text(text, label);
+	lv_obj_align(text, NULL, LV_ALIGN_IN_LEFT_MID, 20, 0);
+	if (description)
+	{
+		lv_obj_t *detail = lv_label_create(parent, NULL);
+		lv_obj_set_style(detail, &exo_sub);
+		lv_label_set_static_text(detail, description);
+		lv_obj_set_pos(detail, x + 8, y + 62);
+	}
+	return button;
+}
+
+static lv_res_t _uefi_virtual_platform(lv_obj_t *btn)
 {
 	(void)btn;
-	if (exo_dashboard || !exo_tabview)
-		return LV_RES_OK;
-	exo_dashboard = nyx_create_standard_window("Exoboot | Preview", _exo_dashboard_close);
-	lv_obj_t *win = exo_dashboard;
-	lv_cont_set_fit(lv_page_get_scrl(lv_win_get_content(win)), false, false);
-	lv_page_set_scrl_height(lv_win_get_content(win), 560);
-	lv_obj_t *intro = lv_label_create(win, NULL);
-	lv_label_set_static_text(intro, "EXOBOOT  /  Native services available - virtual services in development");
-	lv_obj_set_pos(intro, 48, 20);
-
-	_exo_dashboard_card(win, 48, 84, "Systems", "Open existing boot entries", _exo_dashboard_systems);
-	_exo_dashboard_card(win, 430, 84, "Images", "Legacy emuMMC manager", _exo_dashboard_images);
-	_exo_dashboard_card(win, 812, 84, "Hardware", "Console information", _exo_dashboard_hardware);
-	_exo_dashboard_card(win, 48, 278, "Skrillex", "VM controls: not available yet", NULL);
-	_exo_dashboard_card(win, 430, 278, "Tools", "Existing Nyx tools", _exo_dashboard_tools);
-	_exo_dashboard_card(win, 812, 278, "Classic Nyx", "Return to original interface", _exo_dashboard_close);
-
-	lv_obj_t *iso_btn = lv_btn_create(win, NULL);
-	lv_btn_set_fit(iso_btn, false, false);
-	lv_obj_set_size(iso_btn, 240, 46);
-	lv_obj_set_pos(iso_btn, 48, 458);
-	lv_btn_set_action(iso_btn, LV_BTN_ACTION_CLICK, _exo_dashboard_iso);
-	lv_obj_t *iso_label = lv_label_create(iso_btn, NULL);
-	lv_label_set_static_text(iso_label, "Inspect ISO");
-	lv_obj_t *disk_btn = lv_btn_create(win, NULL);
-	lv_btn_set_fit(disk_btn, false, false);
-	lv_obj_set_size(disk_btn, 240, 46);
-	lv_obj_set_pos(disk_btn, 310, 458);
-	lv_btn_set_action(disk_btn, LV_BTN_ACTION_CLICK, _exo_dashboard_disks);
-	lv_obj_t *disk_label = lv_label_create(disk_btn, NULL);
-	lv_label_set_static_text(disk_label, "Inspect disks");
-	lv_obj_t *foot = lv_label_create(win, NULL);
-	lv_obj_set_style(foot, &hint_small_style_white);
-	lv_label_set_static_text(foot, "Read-only inventory. Catalog entries are not proof of bootability.");
-	lv_obj_set_pos(foot, 48, 522);
+	lv_tabview_set_tab_act(exo_tabview, 5, false);
 	return LV_RES_OK;
+}
+
+static void _create_tab_virtual_platform(lv_obj_t *parent)
+{
+	exo_ui_page(parent, "Virtual Platform",
+	            "Image inspection is available. Guest execution is not qualified.");
+	exo_ui_row(parent, 0, 0, "Optical Images",
+	           "Read-only ISO / El Torito inspection.", _uefi_iso);
+	exo_ui_row(parent, 0, 1, "Virtual Disks",
+	           "Read-only partition and disk format inspection.", _uefi_disks);
+	exo_ui_row(parent, 1, 0, "emuMMC",
+	           "Existing native emulated NAND manager.", create_win_emummc_tools);
+	lv_obj_t *guest = exo_ui_row(parent, 1, 1, "Skrillex Guest Execution",
+	           "Not available in this frontend.", NULL);
+	lv_obj_set_click(guest, false);
+	lv_btn_set_state(guest, LV_BTN_STATE_INA);
 }
 
 static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 {
-	lv_page_set_scrl_layout(parent, LV_LAYOUT_OFF);
-	lv_page_set_scrl_fit(parent, false, false);
-	lv_page_set_scrl_height(parent, 592);
+	(void)th;
+	exo_ui_page(parent, "EXOBOOT  |  Firmware Boot Menu",
+	            "Select a boot source or configure the platform");
 
-	char btn_colored_text[64];
-
-	// Set brand label.
-	lv_obj_t *label_brand = lv_label_create(parent, NULL);
-	lv_label_set_recolor(label_brand, true);
-	s_printf(btn_colored_text, "%s%s", text_color, " hekate#");
-	lv_label_set_text(label_brand, btn_colored_text);
-	lv_obj_set_pos(label_brand, 50, 48);
-
-	// Set tagline label.
-	lv_obj_t *label_tagline = lv_label_create(parent, NULL);
-	lv_obj_set_style(label_tagline, &hint_small_style_white);
-	lv_label_set_static_text(label_tagline, "THE ALL IN ONE BOOTLOADER FOR ALL YOUR NEEDS");
-	lv_obj_set_pos(label_tagline, 50, 82);
-
-	static lv_style_t icons;
-	lv_style_copy(&icons, th->label.prim);
-	icons.text.font = &hekate_symbol_120;
-
-	// Launch button.
-	lv_obj_t *btn_launch = lv_btn_create(parent, NULL);
-	if (hekate_bg)
-	{
-		lv_btn_set_style(btn_launch, LV_BTN_STYLE_REL, &btn_transp_rel);
-		lv_btn_set_style(btn_launch, LV_BTN_STYLE_PR, &btn_transp_pr);
-	}
-	lv_obj_t *label_btn = lv_label_create(btn_launch, NULL);
-	lv_label_set_recolor(label_btn, true);
-	lv_obj_set_style(label_btn, &icons);
-	s_printf(btn_colored_text, "%s%s", text_color, " "SYMBOL_DOT"#");
-	lv_label_set_text(label_btn, btn_colored_text);
-	lv_btn_set_action(btn_launch, LV_BTN_ACTION_CLICK, _create_window_home_launch);
-	lv_obj_set_size(btn_launch, 256, 256);
-	lv_obj_set_pos(btn_launch, 50, 160);
-	lv_btn_set_layout(btn_launch, LV_LAYOUT_OFF);
-	lv_obj_align(label_btn, NULL, LV_ALIGN_CENTER, 0, -28);
-	lv_obj_t *label_btn2 = lv_label_create(btn_launch, NULL);
-	lv_label_set_recolor(label_btn2, true);
-	s_printf(btn_colored_text, "%s%s", text_color, " Launch#");
-	lv_label_set_text(label_btn2, btn_colored_text);
-	lv_obj_align(label_btn2, NULL, LV_ALIGN_IN_TOP_MID, 0, 174);
-
-	// More Configs button.
-	lv_obj_t *btn_more_cfg = lv_btn_create(parent, btn_launch);
-	label_btn = lv_label_create(btn_more_cfg, label_btn);
-	s_printf(btn_colored_text, "%s%s", text_color, " "SYMBOL_CLOCK"#");
-	lv_label_set_text(label_btn, btn_colored_text);
-	lv_btn_set_action(btn_more_cfg, LV_BTN_ACTION_CLICK, _create_window_home_launch);
-	lv_btn_set_layout(btn_more_cfg, LV_LAYOUT_OFF);
-	lv_obj_align(label_btn, NULL, LV_ALIGN_CENTER, 0, -28);
-	label_btn2 = lv_label_create(btn_more_cfg, label_btn2);
-	s_printf(btn_colored_text, "%s%s", text_color, " More Configs#");
-	lv_label_set_text(label_btn2, btn_colored_text);
-	lv_obj_set_pos(btn_more_cfg, 341, 160);
-	lv_obj_align(label_btn2, NULL, LV_ALIGN_IN_TOP_MID, 0, 174);
-
-	// Quick Launch button.
-	// lv_obj_t *btn_quick_launch = lv_btn_create(parent, NULL);
-	// lv_obj_t *label_quick_launch = lv_label_create(btn_quick_launch, NULL);
-	// lv_label_set_static_text(label_quick_launch, SYMBOL_EDIT" Quick Launch");
-	// lv_obj_set_width(btn_quick_launch, 256);
-	// lv_obj_set_pos(btn_quick_launch, 343, 448);
-	// lv_btn_set_action(btn_quick_launch, LV_BTN_ACTION_CLICK, NULL);
-	// if (hekate_bg)
-	// {
-	// 	lv_btn_set_style(btn_quick_launch, LV_BTN_STYLE_REL, &btn_transp_rel);
-	// 	lv_btn_set_style(btn_quick_launch, LV_BTN_STYLE_PR, &btn_transp_pr);
-	// 	lv_btn_set_style(btn_quick_launch, LV_BTN_STYLE_INA, &btn_transp_ina);
-	// }
-
-	// Additive preview; do not change the original home controls or defaults.
-	lv_obj_t *btn_exoboot = lv_btn_create(parent, NULL);
-	_create_text_button(th, NULL, btn_exoboot, "Exoboot", _exo_dashboard_open);
-	lv_obj_set_pos(btn_exoboot, 343, 448);
-
-	lv_obj_t *btn_exr = lv_btn_create(parent, NULL);
-	_create_text_button(th, NULL, btn_exr, "Save EXR frame", _exo_save_frame);
-	lv_obj_set_pos(btn_exr, 632, 448);
-
-	lv_obj_t *btn_nyx_options = lv_btn_create(parent, NULL);
-	_create_text_button(th, NULL, btn_nyx_options, SYMBOL_SETTINGS" Nyx Settings", NULL);
-	//lv_obj_set_width(btn_nyx_options, 256);
-	lv_btn_set_action(btn_nyx_options, LV_BTN_ACTION_CLICK, create_win_nyx_options);
-	lv_obj_align(btn_nyx_options, NULL, LV_ALIGN_IN_BOTTOM_LEFT, LV_DPI / 4, -LV_DPI / 12);
-
-	// Payloads button.
-	lv_obj_t *btn_payloads = lv_btn_create(parent, btn_launch);
-	label_btn = lv_label_create(btn_payloads, label_btn);
-	s_printf(btn_colored_text, "%s%s", text_color, " "SYMBOL_OK"#");
-	lv_label_set_text(label_btn, btn_colored_text);
-	lv_btn_set_action(btn_payloads, LV_BTN_ACTION_CLICK, _create_mbox_payloads);
-	lv_btn_set_layout(btn_payloads, LV_LAYOUT_OFF);
-	lv_obj_align(label_btn, NULL, LV_ALIGN_CENTER, 0, -28);
-	label_btn2 = lv_label_create(btn_payloads, label_btn2);
-	s_printf(btn_colored_text, "%s%s", text_color, " Payloads#");
-	lv_label_set_text(label_btn2, btn_colored_text);
-	lv_obj_set_pos(btn_payloads, 632, 160);
-	lv_obj_align(label_btn2, NULL, LV_ALIGN_IN_TOP_MID, 0, 174);
-
-	lv_obj_t *line_sep = lv_line_create(parent, NULL);
-	static const lv_point_t line_pp[] = { {0, 0}, {0, LV_DPI * 3} };
-	lv_line_set_points(line_sep, line_pp, 2);
-	lv_line_set_style(line_sep, th->line.decor);
-	lv_obj_align(line_sep, btn_payloads, LV_ALIGN_OUT_RIGHT_MID, 35, 0);
-
-	// emuMMC manage button.
-	lv_obj_t *btn_emummc = lv_btn_create(parent, btn_launch);
-	label_btn = lv_label_create(btn_emummc, label_btn);
-	s_printf(btn_colored_text, "%s%s", text_color, " "SYMBOL_LIST"#");
-	lv_label_set_text(label_btn, btn_colored_text);
-	lv_btn_set_action(btn_emummc, LV_BTN_ACTION_CLICK, create_win_emummc_tools);
-	lv_btn_set_layout(btn_emummc, LV_LAYOUT_OFF);
-	lv_obj_align(label_btn, NULL, LV_ALIGN_CENTER, 0, -28);
-	lv_obj_set_pos(btn_emummc, 959, 160);
-	label_btn2 = lv_label_create(btn_emummc, label_btn2);
-	s_printf(btn_colored_text, "%s%s", text_color, " emuMMC#");
-	lv_label_set_text(label_btn2, btn_colored_text);
-	lv_obj_align(label_btn2, NULL, LV_ALIGN_IN_TOP_MID, 0, 174);
-
-	// Create bottom right power buttons.
-	lv_obj_t *btn_reboot = lv_btn_create(parent, NULL);
-	lv_obj_t *btn_power_off = lv_btn_create(parent, NULL);
-	lv_obj_t *btn_reload = lv_btn_create(parent, NULL);
-
-	_create_text_button(th, NULL, btn_power_off, SYMBOL_POWER" Power Off", _create_mbox_poweroff);
-	lv_obj_align(btn_power_off, NULL, LV_ALIGN_IN_BOTTOM_RIGHT, -LV_DPI / 4, -LV_DPI / 12);
-
-	_create_text_button(th, NULL, btn_reboot, SYMBOL_REBOOT" Reboot", _create_mbox_reboot);
-	lv_obj_align(btn_reboot, btn_power_off, LV_ALIGN_OUT_LEFT_MID, 0, 0);
-
-	_create_text_button(th, NULL, btn_reload, SYMBOL_REFRESH" Reload", _create_mbox_reload);
-	lv_obj_align(btn_reload, btn_reboot, LV_ALIGN_OUT_LEFT_MID, 0, 0);
+	static const struct { const char *name; lv_action_t action; } entries[] = {
+		{"Boot Manager", _uefi_boot_manager},
+		{"Setup Utility", _uefi_setup},
+		{"Additional Boot Entries", _uefi_more_entries},
+		{"Hardware Information", _uefi_hardware},
+		{"Boot Payload From SD", _create_mbox_payloads},
+		{"Storage / USB / Tools", _uefi_tools},
+		{"Virtual Platform", _uefi_virtual_platform},
+		{"emuMMC Manager", create_win_emummc_tools},
+		{"Inspect Virtual Disks", _uefi_disks},
+		{"Display / Input Settings", create_win_nyx_options},
+		{"Export EXR Frame", _exo_save_frame},
+		{"Reload Exoboot", _create_mbox_reload},
+		{"Reboot", _create_mbox_reboot},
+		{"Power Off", _create_mbox_poweroff}
+	};
+	for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); i++)
+		exo_ui_row(parent, i % 2, i / 2, entries[i].name, NULL, entries[i].action);
 }
 
 static lv_res_t _save_options_action(lv_obj_t *btn)
@@ -2480,19 +2149,19 @@ static lv_res_t _save_options_action(lv_obj_t *btn)
 	lv_obj_t * mbox = lv_mbox_create(lv_scr_act(), NULL);
 	lv_mbox_set_recolor_text(mbox, true);
 
-	int res = 0;
-
-	if (!sd_mount())
+	int res = sd_mount();
+	if (!res)
 		res = create_config_entry();
 
 	if (!res)
-		lv_mbox_set_text(mbox, "#FF8000 hekate Configuration#\n\n#96FF00 The configuration was saved to sd card!#");
+		lv_mbox_set_text(mbox, "#FF8000 Exoboot Configuration#\n\n#96FF00 The configuration was saved to sd card!#");
 	else
-		lv_mbox_set_text(mbox, "#FF8000 hekate Configuration#\n\n#FFDD00 Failed to save the configuration#\n#FFDD00 to sd card!#");
+		lv_mbox_set_text(mbox, "#FF8000 Exoboot Configuration#\n\n#FFDD00 Failed to save the configuration#\n#FFDD00 to sd card!#");
 	lv_mbox_add_btns(mbox, mbox_btn_map, NULL);
 	lv_obj_set_top(mbox, true);
 
-	nyx_options_clear_ini_changes_made();
+	if (!res)
+		nyx_options_clear_ini_changes_made();
 
 	sd_unmount();
 
@@ -2744,7 +2413,6 @@ static void _nyx_main_menu(lv_theme_t * th)
 	// Add tabview page to screen.
 	lv_obj_t *tv = lv_tabview_create(scr, NULL);
 	exo_tabview = tv;
-	exo_dashboard = NULL;
 	if (hekate_bg)
 	{
 		lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BTN_PR, &tabview_btn_pr);
@@ -2761,23 +2429,25 @@ static void _nyx_main_menu(lv_theme_t * th)
 			 (nyx_str->info_ex.rsvd_flags & RSVD_FLAG_DRAM_8GB) ? '*' : 0);
 	lv_obj_t *tab_about = lv_tabview_add_tab(tv, version);
 
-	lv_obj_t *tab_home = lv_tabview_add_tab(tv, SYMBOL_HOME" Home");
+	lv_obj_t *tab_home = lv_tabview_add_tab(tv, "Boot Menu");
 
-	lv_obj_t *tab_tools = lv_tabview_add_tab(tv, SYMBOL_TOOLS" Tools");
+	lv_obj_t *tab_tools = lv_tabview_add_tab(tv, "Tools");
 	lv_page_set_style(tab_tools, LV_PAGE_STYLE_BG, &no_padding);
 	lv_page_set_style(tab_tools, LV_PAGE_STYLE_SCRL, &no_padding);
 
-	lv_obj_t *tab_info = lv_tabview_add_tab(tv, SYMBOL_INFO" Console Info");
+	lv_obj_t *tab_info = lv_tabview_add_tab(tv, "Hardware");
 	lv_page_set_style(tab_info, LV_PAGE_STYLE_BG, &no_padding);
 	lv_page_set_style(tab_info, LV_PAGE_STYLE_SCRL, &no_padding);
 
-	lv_obj_t *tab_options = lv_tabview_add_tab(tv, SYMBOL_SETTINGS" Options");
+	lv_obj_t *tab_options = lv_tabview_add_tab(tv, "Setup Utility");
+	lv_obj_t *tab_virtual = lv_tabview_add_tab(tv, "Virtual Platform");
 
 	_create_tab_about(th, tab_about);
 	_create_tab_home(th, tab_home);
 	create_tab_tools(th, tab_tools);
 	create_tab_info(th, tab_info);
 	create_tab_options(th, tab_options);
+	_create_tab_virtual_platform(tab_virtual);
 
 	lv_tabview_set_tab_act(tv, 1, false);
 
