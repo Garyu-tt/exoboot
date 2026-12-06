@@ -1,0 +1,45 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#include <assert.h>
+#include <stdio.h>
+#include "../exoboot/core/efi_context.h"
+#define BASE UINT64_C(0x100000)
+static unsigned char ram[2*1024*1024],file[1024],staging[8192];
+static struct exo_efi_context c;
+static void fixture(void)
+{
+    file[0]='M';file[1]='Z';exo_efi_mem_put(file+60,64,4);
+    memcpy(file+64,"PE\0\0",4);
+    unsigned char *coff=file+68,*o=coff+20,*s=o+240;
+    exo_efi_mem_put(coff,EXO_PE_X64,2);exo_efi_mem_put(coff+2,1,2);
+    exo_efi_mem_put(coff+16,240,2);exo_efi_mem_put(coff+18,2,2);
+    exo_efi_mem_put(o,0x20b,2);exo_efi_mem_put(o+16,4096,4);
+    exo_efi_mem_put(o+24,BASE+0x100000,8);exo_efi_mem_put(o+32,4096,4);
+    exo_efi_mem_put(o+36,512,4);exo_efi_mem_put(o+56,8192,4);
+    exo_efi_mem_put(o+60,512,4);exo_efi_mem_put(o+68,10,2);
+    exo_efi_mem_put(s+8,512,4);exo_efi_mem_put(s+12,4096,4);
+    exo_efi_mem_put(s+16,512,4);exo_efi_mem_put(s+20,512,4);
+    exo_efi_mem_put(s+36,0x60000020,4);file[512]=0xc3;
+}
+int main(void)
+{
+    fixture();unsigned char guid[16]={1};
+    assert(!exo_efi_context_init(&c,ram,sizeof ram,BASE,file,sizeof file,staging,sizeof staging,guid));
+    assert(c.active&&c.initial.rip==BASE+0x101000&&c.initial.rcx==1&&c.initial.rdx==c.system);
+    assert(c.initial.rsp%16==8&&ram[0x101000]==0xc3&&c.services.protocol_count==3);
+    assert(exo_pe_u64(ram+0x100)==EXO_EFI_SYSTEM_SIGNATURE&&exo_pe_u64(ram+0x160)==c.boot);
+    assert(!exo_efi_context_step(&c,&c.initial)); /* ordinary instruction, not executed */
+    memcpy(ram+0xa00,exo_efi_loaded_image_guid,16);
+    struct exo_efi_amd64_regs cpu=c.initial;
+    uint64_t sp=c.initial.rsp-48;
+    assert(!exo_efi_call_put(&c.services.memory,sp,c.initial.rip,8));
+    cpu.rip=c.trap_base+16*EXO_EFI_BS_HANDLE_PROTOCOL;cpu.rsp=sp;
+    cpu.rcx=1;cpu.rdx=BASE+0xa00;cpu.r8=BASE+0xa20;
+    assert(exo_efi_context_step(&c,&cpu)==1&&!cpu.rax);
+    assert(exo_pe_u64(ram+0xa20)==BASE+0x540);
+    ram[0xa40]='O';ram[0xa42]='K';
+    cpu.rip=exo_pe_u64(ram+0x608);cpu.rsp=sp;cpu.rcx=BASE+0x600;cpu.rdx=BASE+0xa40;
+    assert(exo_efi_context_step(&c,&cpu)==1&&!cpu.rax&&c.text.cells[0]=='O'&&c.text.cells[1]=='K');
+    cpu.rip=c.return_trap;assert(exo_efi_context_step(&c,&cpu)==2&&!c.active);
+    assert(exo_efi_context_step(&c,&cpu)==-1);
+    puts("EFI context image mapping, tables, console and initial CPU state PASS");return 0;
+}
