@@ -9,7 +9,12 @@
 #define RAM_BYTES (384u*1024u*1024u)
 #define TABLE UINT64_C(0x40000000)
 #define LIMIT 5000000u
-#define TRACE_COUNT 16u
+#define TRACE_COUNT 64u
+struct instruction_trace {
+    uint64_t pc,next,reg[16],flags,mem_address,mem_value;
+    unsigned mem_width,byte_count,mem_valid;
+    unsigned char bytes[15];
+};
 static unsigned char tables[3*4096];
 static struct exo_efi_context context;
 static SkrMachine machine;
@@ -64,7 +69,7 @@ static int probe(unsigned char *file,size_t n)
     SkrX64SystemState cpu={.rflags=2,.defined_flags=SKR_X64_SYSTEM_DEFINED_FLAGS};
     to_cpu(&cpu,&context.initial);
     unsigned steps=0,calls=0;
-    uint64_t recent[TRACE_COUNT]={0};
+    struct instruction_trace recent[TRACE_COUNT]={0};
     for(unsigned i=0;i<LIMIT;i++){
         struct exo_efi_amd64_regs regs;from_cpu(&cpu,&regs);
         if((cpu.cr3_loaded&&cpu.cr3!=TABLE)||context.memory.exited){
@@ -102,12 +107,34 @@ static int probe(unsigned char *file,size_t n)
                 printf("LINUX_EFI_STOP stage=outside_image rip=%llx retired=%u calls=%u\n",
                     (unsigned long long)cpu.rip,steps,calls);break;
             }
-            recent[steps%TRACE_COUNT]=cpu.rip;
+            struct instruction_trace *trace=&recent[steps%TRACE_COUNT];
+            *trace=(struct instruction_trace){.pc=cpu.rip,.flags=cpu.rflags};
+            memcpy(trace->reg,cpu.registers,sizeof trace->reg);
+            size_t remaining=(size_t)(context.image_bytes-(cpu.rip-context.image_base));
+            trace->byte_count=(unsigned)(remaining<sizeof trace->bytes?remaining:sizeof trace->bytes);
+            memcpy(trace->bytes,ram+(size_t)(cpu.rip-BASE),trace->byte_count);
             SkrX64RunResult result;
             SkrX64RunStatus status=skr_x64_run_system(&machine,&paging,&sys,BASE,RAM_BYTES,&cpu,1,SKR_X64_RUN_REFERENCE,&result);
             if(status!=SKR_X64_RUN_BUDGET_EXHAUSTED||result.instructions!=1){
                 printf("LINUX_EFI_STOP stage=cpu status=%s rip=%llx opcode=%x retired=%u calls=%u\n",
                     skr_x64_run_status_name(status),(unsigned long long)cpu.rip,result.stop_opcode,steps,calls);break;
+            }
+            trace->next=cpu.rip;
+            trace->mem_address=result.memory_address;
+            trace->mem_width=result.memory_width;
+            if(trace->mem_width&&trace->mem_width<=8&&trace->mem_address>=BASE&&
+               trace->mem_address-BASE<=RAM_BYTES-trace->mem_width){
+                const unsigned char *operand=ram+(size_t)(trace->mem_address-BASE);
+                for(unsigned byte=0;byte<trace->mem_width;byte++)
+                    trace->mem_value|=(uint64_t)operand[byte]<<(byte*8);
+                trace->mem_valid=1;
+            }
+            if(trace->byte_count>=2&&trace->bytes[0]==0x0f&&trace->bytes[1]==0xa2){
+                printf("LINUX_EFI_CPUID rip=%llx leaf=%08x subleaf=%08x eax=%08x ebx=%08x ecx=%08x edx=%08x\n",
+                    (unsigned long long)trace->pc,(unsigned)(uint32_t)trace->reg[0],
+                    (unsigned)(uint32_t)trace->reg[1],(unsigned)(uint32_t)cpu.registers[0],
+                    (unsigned)(uint32_t)cpu.registers[3],(unsigned)(uint32_t)cpu.registers[1],
+                    (unsigned)(uint32_t)cpu.registers[2]);
             }
             steps++;
             if(steps%100000==0)printf("LINUX_EFI_PROGRESS retired=%u rip=%llx calls=%u\n",steps,(unsigned long long)cpu.rip,calls);
@@ -116,8 +143,17 @@ static int probe(unsigned char *file,size_t n)
     }
     unsigned count=steps<TRACE_COUNT?steps:TRACE_COUNT;
     for(unsigned i=0;i<count;i++){
-        uint64_t pc=recent[(steps-count+i)%TRACE_COUNT];
-        printf("LINUX_EFI_TRACE rip=%llx rva=%llx\n",(unsigned long long)pc,(unsigned long long)(pc-context.image_base));
+        const struct instruction_trace *trace=&recent[(steps-count+i)%TRACE_COUNT];
+        printf("LINUX_EFI_TRACE rip=%llx rva=%llx\n",(unsigned long long)trace->pc,
+            (unsigned long long)(trace->pc-context.image_base));
+        printf("LINUX_EFI_INSN rip=%llx next=%llx flags=%llx bytes=",
+            (unsigned long long)trace->pc,(unsigned long long)trace->next,(unsigned long long)trace->flags);
+        for(unsigned j=0;j<trace->byte_count;j++)printf("%02x",trace->bytes[j]);
+        printf(" mem=%llx width=%u observed_after=%llx valid=%u",
+            (unsigned long long)trace->mem_address,trace->mem_width,
+            (unsigned long long)trace->mem_value,trace->mem_valid);
+        for(unsigned j=0;j<16;j++)printf(" r%u=%llx",j,(unsigned long long)trace->reg[j]);
+        puts("");
     }
     printf("LINUX_EFI_FINAL rip=%llx rsp=%llx rax=%llx rcx=%llx rdx=%llx rflags=%llx\n",
         (unsigned long long)cpu.rip,(unsigned long long)cpu.registers[4],
