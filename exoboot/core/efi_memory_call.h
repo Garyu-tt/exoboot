@@ -58,7 +58,19 @@ static inline uint64_t exo_efi_call_map(struct exo_efi_memory_call *c,const uint
        exo_efi_call_span(c,a[0],8,8,EXO_GMEM_WRITE))return EXO_EFI_INVALID;
     size_t need=c->memory->count*40;
     if(capacity<need){
-        if(exo_efi_call_put(c,a[0],need,8))return EXO_EFI_INVALID;
+        /* A size probe must publish descriptor geometry even though no
+         * map or valid map key is returned. Linux uses it to reserve slack. */
+        const unsigned indices[]={0,2,3,4};
+        const size_t sizes[]={8,8,8,4};
+        for(unsigned i=0;i<4;i++){
+            if(exo_efi_call_span(c,a[indices[i]],sizes[i],i==3?4:8,EXO_GMEM_WRITE))
+                return EXO_EFI_INVALID;
+            for(unsigned j=0;j<i;j++)
+                if(exo_efi_call_overlap(a[indices[i]],sizes[i],a[indices[j]],sizes[j]))
+                    return EXO_EFI_INVALID;
+        }
+        if(exo_efi_call_put(c,a[0],need,8)||exo_efi_call_put(c,a[3],40,8)||
+           exo_efi_call_put(c,a[4],1,4))return EXO_EFI_INVALID;
         return EXO_EFI_BUFFER_SMALL;
     }
     const size_t sizes[5]={8,need,8,8,4};

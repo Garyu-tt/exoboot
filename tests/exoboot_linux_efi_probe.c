@@ -85,8 +85,19 @@ static int probe(unsigned char *file,size_t n)
                 (unsigned long long)regs.rcx,(unsigned long long)regs.rdx,
                 (unsigned long long)regs.r8,(unsigned long long)alloc_input,valid);
         }
+        uint64_t map_size_ptr=regs.rcx,map_desc_ptr=regs.r9,map_capacity=0;
+        unsigned map_query=boot_call&&slot==EXO_EFI_BS_GET_MEMORY_MAP;
+        int map_size_valid=map_query&&!exo_efi_call_read64(&context.services.memory,map_size_ptr,&map_capacity);
         uint64_t old_key=context.memory.key,output_ptr=regs.r9;
         int rc=exo_efi_context_step(&context,&regs);
+        if(map_query&&rc==1){
+            uint64_t size=0,desc=0;
+            int size_valid=!exo_efi_call_read64(&context.services.memory,map_size_ptr,&size);
+            int desc_valid=!exo_efi_call_read64(&context.services.memory,map_desc_ptr,&desc);
+            printf("LINUX_EFI_MAP capacity=%llu capacity_valid=%d size=%llu size_valid=%d desc=%llu desc_valid=%d status=%llx key=%llu\n",
+                (unsigned long long)map_capacity,map_size_valid,(unsigned long long)size,size_valid,
+                (unsigned long long)desc,desc_valid,(unsigned long long)regs.rax,(unsigned long long)context.memory.key);
+        }
         if(boot_call&&slot==EXO_EFI_BS_ALLOCATE_PAGES&&rc==1&&!regs.rax){
             uint64_t out=0;
             if(exo_efi_call_read64(&context.services.memory,output_ptr,&out)){free(ram);return 2;}
