@@ -1,0 +1,28 @@
+name: Exoboot QCOW2 read-only
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_qcow2.c -o /tmp/exo-qc
+          /tmp/exo-qc
+      - name: QEMU-generated v2 and v3 sparse images
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-utils
+          cc -std=gnu11 -Wall -Wextra -Werror tests/exoboot_qcow2_fixture.c -o /tmp/exo-qc-fixture
+          truncate -s 4194304 /tmp/source.raw
+          python3 -c 'f=open("/tmp/source.raw","r+b"); f.seek(65024); f.write(bytes(range(256))*8); f.seek(2097152); f.write(b"EXOBOOT"*100); f.close()'
+          for compat in 0.10 1.1; do
+            qemu-img convert -f raw -O qcow2 -o compat=$compat /tmp/source.raw /tmp/test.qcow2
+            qemu-img check -f qcow2 /tmp/test.qcow2
+            /tmp/exo-qc-fixture /tmp/test.qcow2 > /tmp/read.raw
+            cmp /tmp/source.raw /tmp/read.raw
+            rm /tmp/test.qcow2
+          done
