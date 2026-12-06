@@ -32,6 +32,8 @@
 #include "../../../exoboot/storage/fatfs_raw.h"
 #include "../../../exoboot/storage/image_path.h"
 #include "../../../exoboot/storage/el_torito.h"
+#include "../../../exoboot/storage/qcow2_ro.h"
+#include "../../../exoboot/storage/partition_inspect.h"
 #include "../../../exoboot/remote/export.h"
 
 extern volatile boot_cfg_t *b_cfg;
@@ -2148,7 +2150,8 @@ static lv_res_t _exo_media_inventory(int optical)
 	DIR dir;
 	FILINFO info;
 	FIL file;
-	static unsigned char scratch[EXO_ISO_SECTOR] __attribute__((aligned(64)));
+	static unsigned char scratch[EXO_ISO_SECTOR] __attribute__((aligned(4096)));
+	static unsigned char qc_scratch[512] __attribute__((aligned(4096)));
 	unsigned shown = 0;
 	const char *directory = optical ? "exoboot/iso" : "exoboot/disks";
 	FRESULT fr = f_opendir(&dir, directory);
@@ -2174,7 +2177,7 @@ static lv_res_t _exo_media_inventory(int optical)
 			continue;
 		const char *status = "Open failed";
 		unsigned long mib = (unsigned long)((uint64_t)info.fsize >> 20);
-		if (kind == EXO_IMAGE_QCOW2 || kind == EXO_IMAGE_VHDX)
+		if (kind == EXO_IMAGE_VHDX)
 			status = "Recognized extension / backend not implemented";
 		else if (f_open(&file, path, FA_READ | FA_OPEN_EXISTING) == FR_OK)
 		{
@@ -2207,14 +2210,32 @@ static lv_res_t _exo_media_inventory(int optical)
 					status = "ISO9660 / no El Torito marker";
 			}
 			else if (!rc)
-				status = "RAW geometry valid / read-only attachment";
+			{
+				struct exo_qcow2 qc;
+				struct exo_block guest;
+				const struct exo_block *disk = &block;
+				if (kind == EXO_IMAGE_QCOW2)
+				{
+					rc = exo_qcow2_attach(&qc, &guest, &block, qc_scratch, sizeof qc_scratch);
+					if (!rc)
+						disk = &guest;
+				}
+				if (!rc)
+				{
+					struct exo_partition_info pi = {0};
+					int pr = exo_partition_inspect(disk, scratch, sizeof scratch, &pi);
+					status = pr ? "Partition inspection failed / unsupported" :
+						pi.kind == EXO_PART_GPT ? "Primary GPT CRC/ranges valid" :
+						pi.kind == EXO_PART_MBR ? "Primary MBR ranges valid" : "No recognized partition table";
+				}
+			}
 			if (rc)
 				status = "Invalid, unsupported or unreadable image";
 			if (f_close(&file) != FR_OK)
 				status = "Close failed";
 		}
 		char line[200];
-		s_printf(line, "%s  |  %u MiB\n%s", info.fname, (u32)mib, status);
+		s_printf(line, "%s  |  %u MiB file\n%s", info.fname, (u32)mib, status);
 		lv_obj_t *entry = lv_label_create(win, NULL);
 		lv_label_set_text(entry, line);
 		lv_obj_set_pos(entry, 24, 48 + shown * 62);
