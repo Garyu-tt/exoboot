@@ -44,6 +44,8 @@ int main(void)
     assert(r(&h,&p,8)==3&&exo_dual_irq(&h,&p));
     w(&h,&p,0x110,UINT32_MAX);assert(r(&h,&p,8)==2&&exo_dual_irq(&h,&p));
     w(&h,&p,0x190,UINT32_MAX);assert(!r(&h,&p,8)&&!exo_dual_irq(&h,&p));
+    w(&h,&p,0x1b8,2);assert(iso_reads==1&&(r(&h,&p,0x190)&EXO_PX_HBFS));
+    w(&h,&p,0x190,UINT32_MAX);
     setup(0,2048);w(&h,&p,0x138,1);assert(disk_reads==1&&(r(&h,&p,0x110)&EXO_PX_HBFS));
     setup(1,1024);w(&h,&p,0x1b8,1);assert(iso_reads==1&&(r(&h,&p,0x190)&EXO_PX_HBFS));
     w(&h,&p,4,1);assert(!r(&h,&p,8)&&!r(&h,&p,0x100)&&!r(&h,&p,0x180));
