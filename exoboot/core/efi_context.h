@@ -121,7 +121,9 @@ static inline int exo_efi_context_step(struct exo_efi_context *c,struct exo_efi_
     if(!c||!c->active||!regs)return -1;
     if(regs->rip==c->return_trap){c->active=0;return 2;}
     if(regs->rip>c->return_trap&&regs->rip-c->return_trap<16)return -1;
-    return exo_efi_route_call(&c->traps,c->trap_base,&c->guest,regs,
-        exo_efi_services_dispatch,&c->services);
+    int rc=exo_efi_route_call(&c->traps,c->trap_base,&c->guest,regs,
+        exo_efi_context_dispatch,c);
+    if(rc==1&&!c->active){regs->rip=c->return_trap;return 2;}
+    return rc;
 }
 #endif
