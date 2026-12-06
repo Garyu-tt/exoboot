@@ -58,6 +58,17 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("lv_btn_set_state(guest, LV_BTN_STATE_INA);", source)
         self.assertNotIn("exo_dashboard", source)
 
+    def test_controller_focus_keeps_native_dispatch(self):
+        source = (FRONT / "gui.c").read_text()
+        focus = source.split("static void _exo_find_focus(", 1)[1].split(
+            "static bool _jc_virt_mouse_read(", 1)[0]
+        self.assertIn("_exo_live_hit(x, y) == obj", focus)
+        self.assertIn("_exo_selectable(obj)", focus)
+        self.assertIn("jc_drv_ctx.dpad_focus = q.next;", focus)
+        self.assertNotIn("lv_btn_get_action(", focus)
+        self.assertIn("if (jc_drv_ctx.dpad_block_press)", source)
+        self.assertIn("lv_btn_get_state(obj) != LV_BTN_STATE_INA", source)
+
     def test_separate_boot_channels(self):
         source = (ROOT / "bootloader/main.c").read_text()
         for path in ("bootloader/exoboot-update.bin", "bootloader/sys/exoboot-nyx.bin"):
