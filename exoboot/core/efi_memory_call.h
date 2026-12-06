@@ -23,11 +23,14 @@ struct exo_efi_memory_call {
 static inline int exo_efi_call_init(struct exo_efi_memory_call *c,
     struct exo_efi_memory *m,const struct exo_gmem *ram,uint64_t handle)
 {
-    if(!c||!m||m->exited||!m->count||m->count>EXO_EFI_MAP_LIMIT||
+    if(!c||!m||m->exited||!m->key||!m->count||m->count>EXO_EFI_MAP_LIMIT||
        !handle||!exo_gmem_valid(ram))return -1;
     for(size_t i=0;i<m->count;i++){
         const struct exo_efi_range *r=&m->ranges[i];
-        if(!r->pages||r->pages>SIZE_MAX/EXO_EFI_PAGE||
+        if(!r->pages||r->base%EXO_EFI_PAGE||r->pages>SIZE_MAX/EXO_EFI_PAGE||
+           r->pages>(UINT64_MAX-r->base)/EXO_EFI_PAGE||
+           (r->type!=EXO_EFI_CONVENTIONAL&&!exo_efi_alloc_type(r->type))||
+           (i&&r->base<m->ranges[i-1].base+m->ranges[i-1].pages*EXO_EFI_PAGE)||
            exo_gmem_span(ram,r->base,(size_t)r->pages*EXO_EFI_PAGE,EXO_GMEM_WRITE)||
            exo_gmem_span(ram,r->base,(size_t)r->pages*EXO_EFI_PAGE,EXO_GMEM_READ))return -1;
     }
