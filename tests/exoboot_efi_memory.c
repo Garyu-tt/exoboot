@@ -26,6 +26,7 @@ int main(void)
     uint64_t old=m.key;
     assert(exo_efi_allocate_max(&m,6,EXO_EFI_LOADER_DATA,0x10afff,&a)==-1&&m.key==old&&a==0x105000);
     assert(!exo_efi_allocate_max(&m,1,EXO_EFI_LOADER_DATA,0x104ffe,&a)&&a==0x103000);
+    /* An inclusive maximum at UINT64_MAX must not overflow. */
     assert(!exo_efi_allocate_max(&m,4,EXO_EFI_LOADER_DATA,UINT64_MAX,&a)&&a==0x10c000);
     assert(exo_efi_allocate_max(&m,UINT64_MAX,EXO_EFI_LOADER_DATA,UINT64_MAX,&a)==-1);
     puts("EFI memory map allocation, inclusive max and exit key PASS");return 0;
