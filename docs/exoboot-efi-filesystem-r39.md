@@ -7,3 +7,6 @@ closes both handles. Reference/native AArch64 regression. Only the two
 fallback names and read-only file access are supported. No arbitrary
 directory access, GetInfo, writes, full OS boot or physical deployment.
 Media binding precedes other optional bindings when composed.
+
+Acceptance: require the dedicated filesystem workflow and firmware/wire
+workflow on this PR head; a missing CI result is not acceptance.
