@@ -4,11 +4,13 @@ on:
     paths:
       - 'bdk/usb/**'
       - 'tools/test_usb_session.c'
+      - 'tools/test_usb_transfer.c'
       - '.github/workflows/exoboot-usb-session.yml'
   pull_request:
     paths:
       - 'bdk/usb/**'
       - 'tools/test_usb_session.c'
+      - 'tools/test_usb_transfer.c'
       - '.github/workflows/exoboot-usb-session.yml'
 permissions:
   contents: read
@@ -19,3 +21,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: cc -std=c11 -Wall -Wextra -Werror tools/test_usb_session.c -o /tmp/test_usb_session
       - run: /tmp/test_usb_session
+
+      - run: cc -std=c11 -Wall -Wextra -Werror tools/test_usb_transfer.c -o /tmp/test_usb_transfer
+      - run: /tmp/test_usb_transfer
