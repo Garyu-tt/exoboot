@@ -169,6 +169,12 @@ static void _launch_payload_ex(char *path, bool update, bool clear_screen, const
 		goto out;
 	}
 
+	if (update && size < PATCHED_RELOC_SZ + sizeof(boot_cfg_t) + sizeof(ipl_ver_meta_t))
+	{
+		WPRINTF("Exoboot update is truncated; ignoring it.\n");
+		goto out;
+	}
+
 	if (update && is_ipl_updated(buf, size, path, false))
 		goto out;
 
@@ -625,9 +631,16 @@ out:
 
 static void _nyx_load_run()
 {
-	u8 *nyx = sd_file_read("bootloader/sys/nyx.bin", NULL);
+	u32 nyx_size = 0;
+	u8 *nyx = sd_file_read("bootloader/sys/exoboot-nyx.bin", &nyx_size);
 	if (!nyx)
 		return;
+	if (nyx_size < NYX_VER_OFF + sizeof(u32))
+	{
+		free(nyx);
+		WPRINTF("Exoboot Nyx is truncated.\n");
+		return;
+	}
 
 	sd_end();
 
@@ -753,13 +766,13 @@ static void _check_for_updated_bootloader()
 		EMC(EMC_SCRATCH0) &= ~EMC_HEKA_UPD;
 	else
 	{
-		// Check if update.bin exists and is newer and launch it. Otherwise create it.
-		if (!f_stat("bootloader/update.bin", NULL))
-			_launch_payload("bootloader/update.bin", true, false);
+		// Use the Exoboot channel only. Never chainload or overwrite stock Hekate update.bin.
+		if (!f_stat("bootloader/exoboot-update.bin", NULL))
+			_launch_payload("bootloader/exoboot-update.bin", true, false);
 		else
 		{
 			u8 *buf = zalloc(0x200);
-			is_ipl_updated(buf, 0, "bootloader/update.bin", true);
+			is_ipl_updated(buf, 0, "bootloader/exoboot-update.bin", true);
 			free(buf);
 		}
 	}
@@ -1482,7 +1495,7 @@ ment_t ment_top[] = {
 	MDEF_END()
 };
 
-menu_t menu_top = { ment_top, "hekate v6.5.5", 0, 0 };
+menu_t menu_top = { ment_top, "Exoboot (Hekate 6.5.5 base)", 0, 0 };
 
 extern void pivot_stack(u32 stack_top);
 
