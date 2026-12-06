@@ -32,6 +32,7 @@
 #include "../../../exoboot/storage/fatfs_raw.h"
 #include "../../../exoboot/storage/image_path.h"
 #include "../../../exoboot/storage/el_torito.h"
+#include "../../../exoboot/remote/export.h"
 
 extern volatile boot_cfg_t *b_cfg;
 extern volatile nyx_storage_t *nyx_str;
@@ -310,6 +311,78 @@ static void _save_fb_to_bmp()
 exit:
 	// Set timer to 2s.
 	timer = get_tmr_ms() + 2000;
+}
+
+/* User-triggered single-frame recording. Uses the same non-rotated
+ * framebuffer as Nyx's BMP screenshot; no USB or background capture. */
+static int _exo_frame_file_sink(void *ctx, const void *data, size_t n)
+{
+	UINT done = 0;
+	return f_write((FIL *)ctx, data, (UINT)n, &done) != FR_OK || done != n;
+}
+
+static lv_res_t _exo_save_frame(lv_obj_t *btn)
+{
+	(void)btn;
+	const char *status = "EXR snapshot unavailable.";
+	char path[96] = {0};
+	unsigned char *snapshot = NULL, *allocation = NULL;
+	bool mounted_here = false;
+	if (!disp_init_done || do_auto_reload)
+		goto notify;
+	snapshot = malloc(NYX_FB_SZ);
+	allocation = malloc(EXO_REMOTE_MAX_PAYLOAD + EXO_REMOTE_HEADER + 4095u);
+	if (!snapshot || !allocation)
+	{
+		status = "Not enough memory for EXR snapshot.";
+		goto notify;
+	}
+	unsigned char *packet = (unsigned char *)(((uintptr_t)allocation + 4095u) & ~(uintptr_t)4095u);
+	bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY, false);
+	memcpy(snapshot, (const void *)NYX_FB2_ADDRESS, NYX_FB_SZ);
+	mounted_here = !sd_get_card_mounted();
+	if (mounted_here && sd_mount())
+	{
+		status = "SD mount failed.";
+		goto notify;
+	}
+	FRESULT fr = f_mkdir("bootloader/screenshots");
+	if (fr != FR_OK && fr != FR_EXIST)
+	{
+		status = "Cannot open screenshots directory.";
+		goto notify;
+	}
+	rtc_time_t time;
+	max77620_rtc_get_time_adjusted(&time);
+	s_printf(path, "bootloader/screenshots/exoboot%04d%02d%02d_%02d%02d%02d.exr",
+		time.year, time.month, time.day, time.hour, time.min, time.sec);
+	FIL file;
+	fr = f_open(&file, path, FA_WRITE | FA_CREATE_NEW);
+	if (fr != FR_OK)
+	{
+		status = fr == FR_EXIST ? "EXR already exists; no overwrite." : "Cannot create EXR recording.";
+		goto notify;
+	}
+	struct exo_fb_view view = {snapshot, NYX_FB_SZ, 1280u * 4u, 1280, 720, EXO_FB_XRGB8888_LE};
+	int rc = exo_frame_export(&view, get_tmr_ms(), packet,
+		EXO_REMOTE_MAX_PAYLOAD + EXO_REMOTE_HEADER, _exo_frame_file_sink, &file);
+	FRESULT sync_result = f_sync(&file);
+	FRESULT close_result = f_close(&file);
+	status = !rc && sync_result == FR_OK && close_result == FR_OK ?
+		"EXR snapshot saved in bootloader/screenshots." :
+		"EXR write failed; a partial recording may remain.";
+notify:
+	if (mounted_here)
+		sd_unmount();
+	free(snapshot);
+	free(allocation);
+	lv_obj_t *mbox = lv_mbox_create(lv_layer_top(), NULL);
+	lv_mbox_set_text(mbox, status);
+	lv_obj_set_width(mbox, LV_HOR_RES / 2);
+	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
+	lv_obj_set_top(mbox, true);
+	lv_mbox_start_auto_close(mbox, 4000);
+	return LV_RES_OK;
 }
 
 static void _disp_fb_flush(int32_t x1, int32_t y1, int32_t x2, int32_t y2, const lv_color_t *color_p)
@@ -2320,6 +2393,10 @@ static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 	lv_obj_t *btn_exoboot = lv_btn_create(parent, NULL);
 	_create_text_button(th, NULL, btn_exoboot, "Exoboot Preview", _exo_dashboard_open);
 	lv_obj_set_pos(btn_exoboot, 343, 448);
+
+	lv_obj_t *btn_exr = lv_btn_create(parent, NULL);
+	_create_text_button(th, NULL, btn_exr, "Save EXR frame", _exo_save_frame);
+	lv_obj_set_pos(btn_exr, 632, 448);
 
 	lv_obj_t *btn_nyx_options = lv_btn_create(parent, NULL);
 	_create_text_button(th, NULL, btn_nyx_options, SYMBOL_SETTINGS" Nyx Settings", NULL);
