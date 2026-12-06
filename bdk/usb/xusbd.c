@@ -1799,7 +1799,7 @@ static int _xusbd_handle_ep0_control_transfer(usb_ctrl_setup_t *ctrl_setup)
 			size = sizeof(xusb_status_descriptor);
 			transmit_data = true;
 		}
-		else if (_bRequest == USB_REQUEST_GET_DESCRIPTOR && (_wValue >> 8) == USB_DESCRIPTOR_HID_REPORT && usbd_xotg->gadget >= USB_GADGET_HID_GAMEPAD)
+		else if (_bRequest == USB_REQUEST_GET_DESCRIPTOR && (_wValue >> 8) == USB_DESCRIPTOR_HID_REPORT && usb_gadget_is_hid(usbd_xotg->gadget))
 		{
 			if (usbd_xotg->gadget == USB_GADGET_HID_GAMEPAD)
 			{
@@ -1974,6 +1974,8 @@ int xusb_device_enumerate(usb_gadget_type gadget)
 	case USB_GADGET_HID_TOUCHPAD:
 		usbd_xotg->desc = &usb_gadget_hid_touch_descriptors;
 		break;
+	default:
+		return USB_ERROR_INIT;
 	}
 
 	usbd_xotg->gadget = gadget;
@@ -2048,7 +2050,7 @@ int xusb_handle_ep0_ctrl_setup(u32 *data)
 	 * EP0 Control handling is done by normal ep operation in XUSB.
 	 * Here we handle the interface only, except if HID.
 	 */
-	if (usbd_xotg->gadget >= USB_GADGET_HID_GAMEPAD)
+	if (usb_gadget_is_hid(usbd_xotg->gadget))
 		_xusb_ep_operation(1);
 
 	if (usbd_xotg->intr_idle_req)
