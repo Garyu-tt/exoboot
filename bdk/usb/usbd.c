@@ -21,6 +21,7 @@
 
 #include <usb/usbd.h>
 #include <usb/usb_descriptor_types.h>
+#include "../../exoboot/remote/usb_control.h"
 #include <usb/usb_t210.h>
 
 #include <gfx_utils.h>
@@ -117,6 +118,7 @@ extern u32 hid_report_descriptor_touch_size;
 extern usb_desc_t usb_gadget_hid_jc_descriptors;
 extern usb_desc_t usb_gadget_hid_touch_descriptors;
 extern usb_desc_t usb_gadget_ums_descriptors;
+extern usb_desc_t *usb_exr_prepare_descriptors(u16 vid, u16 pid);
 
 usbd_t *usbdaemon;
 
@@ -969,7 +971,7 @@ static void _usbd_handle_get_descriptor(bool *transmit_data, void **desc, int *s
 		return;
 		}
 	case USB_DESCRIPTOR_CONFIGURATION:
-		if (usbd_otg->gadget == USB_GADGET_UMS)
+		if (usbd_otg->gadget == USB_GADGET_UMS || usbd_otg->gadget == USB_GADGET_EXR)
 		{
 			if (usbd_otg->port_speed == USB_HIGH_SPEED) // High speed. 512 bytes.
 			{
@@ -1128,6 +1130,14 @@ static int _usbd_handle_ep0_control_transfer()
 	u16 _wValue        = usbd_otg->control_setup.wValue;
 	u16 _wIndex        = usbd_otg->control_setup.wIndex;
 	u16 _wLength       = usbd_otg->control_setup.wLength;
+
+	/* EXR never enters legacy class/vendor or optional descriptor handling. */
+	if (usbd_otg->gadget == USB_GADGET_EXR &&
+		!exo_usb_control_allowed(&usbd_otg->control_setup))
+	{
+		_usbd_set_ep0_stall();
+		return USB_RES_OK;
+	}
 
 	//gfx_printf("%02X %02X %04X %04X %04X\n", _bmRequestType, _bRequest, _wValue, _wIndex, _wLength);
 
@@ -1426,6 +1436,20 @@ int usb_device_enumerate(usb_gadget_type gadget)
 
 	usbd_otg->gadget = gadget;
 
+	return _usbd_ep0_initialize();
+}
+
+/* Not reachable from existing gadget menus or generic enumerate().
+ * Deliberately EDCI-only until XDCI speed/descriptor handling is verified. */
+int usb_device_enumerate_exr(u16 vid, u16 pid, bool local_consent)
+{
+	if (!local_consent || !usbd_otg)
+		return USB_ERROR_INIT;
+	usb_desc_t *desc = usb_exr_prepare_descriptors(vid, pid);
+	if (!desc)
+		return USB_ERROR_INIT;
+	usbd_otg->desc = desc;
+	usbd_otg->gadget = USB_GADGET_EXR;
 	return _usbd_ep0_initialize();
 }
 
