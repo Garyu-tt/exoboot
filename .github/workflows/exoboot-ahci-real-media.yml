@@ -1,0 +1,26 @@
+name: Exoboot AHCI real media integration
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-utils xorriso
+          cc -std=gnu11 -Wall -Wextra -Werror tests/exoboot_ahci_real_media.c -o /tmp/exo-real
+          truncate -s 4194304 /tmp/disk.raw
+          python3 -c 'f=open("/tmp/disk.raw","r+b");f.seek(65024);f.write(bytes(range(256))*8);f.seek(1048576);f.write(b"EXOBOOT"*70);f.close()'
+          mkdir -p /tmp/iso-tree
+          echo EXOBOOT >/tmp/iso-tree/fixture.txt
+          xorriso -as mkisofs -V EXOBOOT -o /tmp/install.iso /tmp/iso-tree
+          for compat in 0.10 1.1; do
+            qemu-img convert -f raw -O qcow2 -o compat=$compat /tmp/disk.raw /tmp/disk.qcow2
+            qemu-img check /tmp/disk.qcow2
+            /tmp/exo-real /tmp/disk.raw /tmp/disk.qcow2 /tmp/install.iso
+            rm /tmp/disk.qcow2
+          done
