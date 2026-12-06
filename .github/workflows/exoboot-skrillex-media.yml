@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Garyu-tt/skrillex
-          ref: 9f63d60b512d1d8c3ae0268f7e5abb2d66fbddfe
+          ref: 0e2edf586b41e7d48c774623d9a4163858a62f6a
           path: _skr
           persist-credentials: false
       - run: |
