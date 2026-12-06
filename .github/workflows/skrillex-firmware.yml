@@ -1,7 +1,7 @@
 name: Skrillex firmware and wire gate
 on:
   push:
-    branches: ['ci/skrillex-*', 'feature/skrillex-*']
+    branches: ['master', 'ci/skrillex-*', 'ci/exoboot-*', 'feature/skrillex-*']
   pull_request:
     branches: ['master', 'feature/skrillex-*']
   workflow_dispatch:
@@ -14,6 +14,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: exoboot
+          persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: Garyu-tt/skrillex
@@ -41,9 +42,10 @@ jobs:
           make -j2
           test -s output/hekate.bin
           test -s output/hekate_unc.bin
+          test -s output/nyx.bin
           test "$(wc -c < output/hekate.bin)" -le 126296
           test "$(wc -c < output/hekate_unc.bin)" -le 140288
-          sha256sum output/hekate*.bin
+          sha256sum output/hekate*.bin output/nyx.bin
       - uses: actions/upload-artifact@v4
         with:
           name: exoboot-experimental-firmware
