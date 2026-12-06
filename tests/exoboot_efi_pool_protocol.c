@@ -36,8 +36,29 @@ int main(void)
     assert(!exo_efi_services_dispatch(&s,37,a)&&get(&s,BASE+80)==BASE+512);
     ram[128]=0;assert(exo_efi_services_dispatch(&s,37,a)==EXO_EFI_NOT_FOUND);
     a[2]=BASE+sizeof ram;assert(exo_efi_services_dispatch(&s,37,a)==EXO_EFI_INVALID);
+    unsigned char other[16]={9};
+    assert(!exo_efi_protocol_add(&s,10,other,BASE+528));
+    assert(!exo_efi_protocol_add(&s,12,other,BASE+536));
+    memcpy(ram+128,guid,16);
+    uint64_t h[5]={0,0,0,BASE+256,0};
+    assert(exo_efi_services_dispatch(&s,19,h)==EXO_EFI_BUFFER_SMALL&&get(&s,BASE+256)==24);
+    h[4]=BASE+264;
+    assert(!exo_efi_services_dispatch(&s,19,h)&&get(&s,BASE+264)==10&&
+        get(&s,BASE+272)==11&&get(&s,BASE+280)==12);
+    h[0]=2;h[1]=BASE+128;
+    assert(!exo_efi_services_dispatch(&s,19,h)&&get(&s,BASE+256)==16);
+    h[4]=BASE+256;assert(exo_efi_services_dispatch(&s,19,h)==EXO_EFI_INVALID);
+    h[4]=BASE+288;h[2]=1;assert(exo_efi_services_dispatch(&s,36,h)==EXO_EFI_INVALID);
+    h[2]=0;
+    assert(!exo_efi_services_dispatch(&s,36,h)&&get(&s,BASE+256)==2);
+    uint64_t list=get(&s,BASE+288);
+    assert(get(&s,list)==10&&get(&s,list+8)==11);
+    uint64_t release[5]={list,0,0,0,0};assert(!exo_efi_services_dispatch(&s,6,release));
+    h[0]=1;assert(exo_efi_services_dispatch(&s,36,h)==EXO_EFI_UNSUPPORTED);
+    h[0]=2;ram[128]=0;assert(exo_efi_services_dispatch(&s,36,h)==EXO_EFI_NOT_FOUND);
     uint64_t exit[5]={42,m.key,0,0,0};assert(!exo_efi_services_dispatch(&s,26,exit));
     assert(exo_efi_services_dispatch(&s,5,alloc)==EXO_EFI_UNSUPPORTED);
     assert(exo_efi_protocol_add(&s,12,guid,BASE+512)==-1);
-    puts("EFI page-backed pool and static protocol dispatch PASS");return 0;
+    assert(exo_efi_services_dispatch(&s,36,h)==EXO_EFI_UNSUPPORTED);
+    puts("EFI pool, protocol lookup and handle enumeration PASS");return 0;
 }
