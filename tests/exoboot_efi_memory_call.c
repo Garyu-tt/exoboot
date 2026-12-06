@@ -29,6 +29,17 @@ int main(void)
     uint64_t freea[5]={BASE,2,0,0,0};
     assert(exo_efi_memory_dispatch(&c,3,freea)==EXO_EFI_NOT_FOUND);
     freea[0]=BASE+8192;assert(!exo_efi_memory_dispatch(&c,3,freea)&&m.key==4);
+    alloc[0]=1;alloc[3]=BASE+64;
+    assert(!exo_efi_call_put(&c,alloc[3],BASE+0xafff,8));
+    assert(!exo_efi_memory_dispatch(&c,2,alloc)&&get(&c,alloc[3])==BASE+0x9000);
+    uint64_t before=m.key;
+    assert(!exo_efi_call_put(&c,alloc[3],BASE+0x2ffe,8));
+    assert(exo_efi_memory_dispatch(&c,2,alloc)==EXO_EFI_NO_RESOURCES&&m.key==before);
+    assert(get(&c,alloc[3])==BASE+0x2ffe);
+    freea[0]=BASE+0x9000;assert(!exo_efi_memory_dispatch(&c,3,freea));
+    assert(!exo_efi_call_put(&c,alloc[3],UINT64_MAX,8));
+    assert(!exo_efi_memory_dispatch(&c,2,alloc)&&get(&c,alloc[3])==BASE+0xe000);
+    freea[0]=BASE+0xe000;assert(!exo_efi_memory_dispatch(&c,3,freea));
     uint64_t exit[5]={0x123,stale,0,0,0};
     assert(exo_efi_memory_dispatch(&c,26,exit)==EXO_EFI_INVALID&&!m.exited);
     a[2]=BASE+8;assert(!exo_efi_memory_dispatch(&c,4,a));
