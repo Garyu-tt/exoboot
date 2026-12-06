@@ -1,0 +1,26 @@
+name: Exoboot FatFs RAW adapter
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile against actual bootloader FatFs header and exercise mock I/O
+        run: |
+          cc -std=gnu11 -Wall -Wextra -Werror -Ibdk -DFFCFG_INC='"../bootloader/libs/fatfs/ffconf.h"' -fsanitize=undefined tests/exoboot_fatfs_raw.c -o /tmp/exo-raw
+          /tmp/exo-raw
+  arm-compile:
+    runs-on: ubuntu-24.04
+    container: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify target types and adapter compilation without linking or flashing
+        run: |
+          export PATH="$DEVKITARM/bin:$PATH"
+          arm-none-eabi-gcc -std=gnu11 -march=armv4t -mthumb -Wall -Wextra -Werror -Ibdk -DFFCFG_INC='"../bootloader/libs/fatfs/ffconf.h"' -c tests/exoboot_fatfs_raw.c -o /tmp/exo-raw.o
