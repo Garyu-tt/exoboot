@@ -1002,7 +1002,7 @@ void reload_nyx(lv_obj_t *obj, bool force)
 		sd_mount();
 
 		// Check that Nyx still exists.
-		if (f_stat("bootloader/sys/nyx.bin", NULL))
+		if (f_stat("bootloader/sys/exoboot-nyx.bin", NULL))
 		{
 			sd_unmount();
 
@@ -1209,8 +1209,8 @@ static lv_res_t _create_mbox_reload(lv_obj_t *btn)
 	lv_mbox_set_recolor_text(mbox, true);
 	lv_obj_set_width(mbox, LV_HOR_RES * 4 / 10);
 
-	lv_mbox_set_text(mbox, "#FF8000 Do you really want#\n#FF8000 to reload hekate & Nyx?#\n\n"
-		"This also checks\n#96FF00 bootloader/update.bin#\nfor hekate updates");
+	lv_mbox_set_text(mbox, "#FF8000 Do you really want#\n#FF8000 to reload Exoboot & Nyx?#\n\n"
+		"This also checks\n#96FF00 bootloader/exoboot-update.bin#\nfor Exoboot updates");
 
 	lv_mbox_add_btns(mbox, mbox_btn_map, reload_action);
 
@@ -1772,7 +1772,7 @@ static lv_res_t _create_window_home_launch(lv_obj_t *btn)
 	}
 
 	if (!btn)
-		win = create_window_launch(SYMBOL_GPS" hekate - Launch");
+		win = create_window_launch(SYMBOL_GPS" Exoboot - Launch");
 	else if (!more_cfg)
 		win = create_window_launch(SYMBOL_GPS" Launch");
 	else
@@ -2412,7 +2412,7 @@ static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 
 	// Additive preview; do not change the original home controls or defaults.
 	lv_obj_t *btn_exoboot = lv_btn_create(parent, NULL);
-	_create_text_button(th, NULL, btn_exoboot, "Exoboot Preview", _exo_dashboard_open);
+	_create_text_button(th, NULL, btn_exoboot, "Exoboot", _exo_dashboard_open);
 	lv_obj_set_pos(btn_exoboot, 343, 448);
 
 	lv_obj_t *btn_exr = lv_btn_create(parent, NULL);
@@ -2756,7 +2756,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	// Add all tabs content.
 	char version[32];
 	char rel = (nyx_str->version >> 24) & 0xFF;
-	s_printf(version, "hekate %s%d.%d.%d%c%c",
+	s_printf(version, "Exoboot %s%d.%d.%d%c%c",
 			 rel ? "v" : "", nyx_str->version & 0xFF, (nyx_str->version >> 8) & 0xFF, (nyx_str->version >> 16) & 0xFF, rel > 'a' ? rel : 0,
 			 (nyx_str->info_ex.rsvd_flags & RSVD_FLAG_DRAM_8GB) ? '*' : 0);
 	lv_obj_t *tab_about = lv_tabview_add_tab(tv, version);
