@@ -1728,7 +1728,7 @@ enum exo_xfer_state exo_edci_poll(void)
 	if (status == USB_EP_STATUS_ACTIVE)
 		return exo_xfer_poll(&edci_transfer, EXO_XFER_BUSY, 0, now);
 	if (status != USB_EP_STATUS_IDLE ||
-	    usbdaemon->ep_bytes_requested[ep] != edci_transfer.requested)
+	    (uint32_t)usbdaemon->ep_bytes_requested[ep] != edci_transfer.requested)
 		return exo_xfer_poll(&edci_transfer, EXO_XFER_FAULT, 0, now);
 
 	u32 token = usbdaemon->dtds[ep * 4].info;
