@@ -1519,9 +1519,9 @@ void create_tab_tools(lv_theme_t *th, lv_obj_t *parent)
 	exo_ui_page(parent, "Storage, USB and Maintenance",
 	            "Native service operations - review warnings before modifying storage");
 	exo_ui_row(parent, 0, 0, SYMBOL_UPLOAD"  Backup eMMC",
-	           "Backup eMMC / emuMMC partitions to SD.", create_window_backup_restore_tool);
+	           "Backup eMMC / emuMMC partitions to SD.", create_window_backup_tool);
 	exo_ui_row(parent, 0, 1, SYMBOL_DOWNLOAD"  Restore eMMC",
-	           "Restore from backup. May overwrite data.", create_window_backup_restore_tool);
+	           "Restore from backup. May overwrite data.", create_window_restore_tool);
 	lv_obj_t *partition = exo_ui_row(parent, 0, 2, SYMBOL_SD"  Partition SD Card",
 	           "Partition / flash SD. Long press: eMMC partitions.", create_window_sd_partition_manager);
 	lv_btn_set_action(partition, LV_BTN_ACTION_LONG_PR, create_window_emmc_partition_manager);
