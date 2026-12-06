@@ -41,5 +41,18 @@ int main(void)
     assert(exo_efi_context_step(&c,&cpu)==1&&!cpu.rax&&c.text.cells[0]=='O'&&c.text.cells[1]=='K');
     cpu.rip=c.return_trap;assert(exo_efi_context_step(&c,&cpu)==2&&!c.active);
     assert(exo_efi_context_step(&c,&cpu)==-1);
-    puts("EFI context image mapping, tables, console and initial CPU state PASS");return 0;
+    assert(!exo_efi_context_init(&c,ram,sizeof ram,BASE,file,sizeof file,staging,sizeof staging,guid));
+    cpu=c.initial;sp=c.initial.rsp-48;
+    assert(!exo_efi_call_put(&c.services.memory,sp,c.initial.rip,8));
+    cpu.rip=c.trap_base+16*EXO_EFI_BS_EXIT;cpu.rsp=sp;
+    cpu.rcx=2;cpu.rdx=EXO_EFI_ERROR(9);cpu.r8=0;cpu.r9=0;
+    assert(exo_efi_context_step(&c,&cpu)==1&&c.active&&cpu.rax==EXO_EFI_INVALID);
+    cpu.rip=c.trap_base+16*EXO_EFI_BS_EXIT;cpu.rsp=sp;
+    cpu.rcx=1;cpu.r8=4;
+    assert(exo_efi_context_step(&c,&cpu)==1&&c.active&&cpu.rax==EXO_EFI_UNSUPPORTED);
+    cpu.rip=c.trap_base+16*EXO_EFI_BS_EXIT;cpu.rsp=sp;
+    cpu.r8=0;
+    assert(exo_efi_context_step(&c,&cpu)==2&&!c.active&&cpu.rip==c.return_trap&&cpu.rax==EXO_EFI_ERROR(9));
+    assert(exo_efi_context_step(&c,&cpu)==-1);
+    puts("EFI context image mapping, tables, console, CPU state and terminal Exit PASS");return 0;
 }
