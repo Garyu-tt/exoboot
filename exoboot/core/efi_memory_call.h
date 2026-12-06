@@ -89,8 +89,7 @@ static inline uint64_t exo_efi_memory_dispatch(struct exo_efi_memory_call *c,
         if(a[0]>2||a[1]>UINT32_MAX||!exo_efi_alloc_type((unsigned)a[1])||
            !a[2]||a[2]>SIZE_MAX/EXO_EFI_PAGE||
            exo_efi_call_span(c,a[3],8,8,EXO_GMEM_WRITE))return EXO_EFI_INVALID;
-        if(a[0]==1)return EXO_EFI_UNSUPPORTED;
-        if(a[0]==2&&(exo_efi_call_read64(c,a[3],&base)||base%EXO_EFI_PAGE))
+        if(a[0]&&(exo_efi_call_read64(c,a[3],&base)||(a[0]==2&&base%EXO_EFI_PAGE)))
             return EXO_EFI_INVALID;
         size_t i=0;while(i<EXO_EFI_MAP_LIMIT&&c->owned[i].pages)i++;
         if(i==EXO_EFI_MAP_LIMIT)return EXO_EFI_NO_RESOURCES;
