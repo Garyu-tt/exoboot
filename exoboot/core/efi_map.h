@@ -8,8 +8,8 @@
  * On failure the staging buffer may contain partial data; discard it. */
 static inline void exo_pe_put64(unsigned char *p,uint64_t v)
 {for(unsigned i=0;i<8;i++)p[i]=(unsigned char)(v>>(8*i));}
-static inline int exo_efi_map(const void *file,size_t n,unsigned machine,
-    uint64_t base,void *staging,size_t capacity,uint64_t *entry)
+static inline int exo_efi_map_policy(const void *file,size_t n,unsigned machine,
+    uint64_t base,void *staging,size_t capacity,uint64_t *entry,unsigned trusted_pic)
 {
     struct exo_efi_pe_info q;
     if(!staging||!entry||base%4096||exo_efi_pe_inspect(file,n,machine,&q)||
@@ -43,14 +43,20 @@ static inline int exo_efi_map(const void *file,size_t n,unsigned machine,
     }
     uint32_t rel=dirs>5?exo_pe_u32(o+152):0,rs=dirs>5?exo_pe_u32(o+156):0;
     if(!!rel!=!!rs||rs>q.image_size||rel>q.image_size-rs)return -1;
-    if(base!=q.preferred_base&&(!rs||(exo_pe_u16(coff+18)&1)))return -1;
+    if(trusted_pic>1)return -1;
+    /* Explicit caller assertion of trusted position-independent code.
+     * Restricted to zero-base AMD64 EFI with absent relocation directory
+     * and no RELOCS_STRIPPED flag. Never infer PIC from an MZ signature. */
+    unsigned pic=trusted_pic&&machine==EXO_PE_X64&&!q.preferred_base&&!rs&&
+        !(exo_pe_u16(coff+18)&1);
+    if(base!=q.preferred_base&&(!rs||(exo_pe_u16(coff+18)&1))&&!pic)return -1;
     memset(dst,0,q.image_size);memcpy(dst,p,q.header_size);
     for(unsigned i=0;i<q.sections;i++){
         const unsigned char *a=s+40*i;
         uint32_t va=exo_pe_u32(a+12),raw=exo_pe_u32(a+16);
         if(raw)memcpy(dst+va,p+exo_pe_u32(a+20),raw);
     }
-    if(base!=q.preferred_base){
+    if(base!=q.preferred_base&&!pic){
         /* Relocation directory must be entirely file-backed in a section. */
         unsigned backed=0;
         for(unsigned i=0;i<q.sections;i++){
@@ -94,4 +100,7 @@ static inline int exo_efi_map(const void *file,size_t n,unsigned machine,
     }
     *entry=base+q.entry_rva;return 0;
 }
+static inline int exo_efi_map(const void *file,size_t n,unsigned machine,
+    uint64_t base,void *staging,size_t capacity,uint64_t *entry)
+{return exo_efi_map_policy(file,n,machine,base,staging,capacity,entry,0);}
 #endif

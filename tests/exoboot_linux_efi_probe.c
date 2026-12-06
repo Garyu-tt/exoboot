@@ -40,13 +40,18 @@ static int probe(unsigned char *file,size_t n)
     if(exo_efi_pe_inspect(file,n,EXO_PE_X64,&info)){
         puts("LINUX_EFI_STOP stage=pe_inspect retired=0");return 0;
     }
+    unsigned dirs=exo_pe_u32(o+108);
+    printf("LINUX_EFI_PE flags=%x reloc_rva=%x reloc_size=%u\n",
+        exo_pe_u16(file+pe+22),dirs>5?exo_pe_u32(o+152):0,dirs>5?exo_pe_u32(o+156):0);
     unsigned char *ram=calloc(1,RAM_BYTES),*stage=malloc(info.image_size);
     if(!ram||!stage){free(ram);free(stage);return 2;}
     unsigned char guid[16]={1};
-    if(exo_efi_context_init(&context,ram,RAM_BYTES,BASE,file,n,stage,info.image_size,guid)){
+    if(exo_efi_context_init_policy(&context,ram,RAM_BYTES,BASE,file,n,stage,info.image_size,guid,1)){
         puts("LINUX_EFI_STOP stage=context_map retired=0");free(stage);free(ram);return 0;
     }
     free(stage);
+    printf("LINUX_EFI_MAPPED base=%llx entry=%llx\n",(unsigned long long)context.image_base,
+        (unsigned long long)context.initial.rip);
     exo_efi_mem_put(tables,(TABLE+4096)|3,8);
     exo_efi_mem_put(tables+4096,(TABLE+8192)|3,8);
     for(unsigned i=0;i<193;i++)exo_efi_mem_put(tables+8192+i*8,((uint64_t)i*0x200000)|0x83,8);
