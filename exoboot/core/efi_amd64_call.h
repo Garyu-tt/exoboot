@@ -47,7 +47,9 @@ static inline unsigned exo_efi_trap_arity(unsigned slot)
     switch(slot){
     case EXO_EFI_BS_ALLOCATE_PAGES:return 4;
     case EXO_EFI_BS_FREE_PAGES:return 2;
-    case EXO_EFI_BS_GET_MEMORY_MAP:return 5;
+    case EXO_EFI_BS_GET_MEMORY_MAP:
+    case EXO_EFI_BS_LOCATE_HANDLE:
+    case EXO_EFI_BS_LOCATE_HANDLE_BUFFER:return 5;
     case EXO_EFI_BS_ALLOCATE_POOL:return 3;
     case EXO_EFI_BS_FREE_POOL:return 1;
     case EXO_EFI_BS_HANDLE_PROTOCOL:return 3;
