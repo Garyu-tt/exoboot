@@ -1,0 +1,21 @@
+name: Exoboot USB session
+on:
+  push:
+    paths:
+      - 'bdk/usb/**'
+      - 'tools/test_usb_session.c'
+      - '.github/workflows/exoboot-usb-session.yml'
+  pull_request:
+    paths:
+      - 'bdk/usb/**'
+      - 'tools/test_usb_session.c'
+      - '.github/workflows/exoboot-usb-session.yml'
+permissions:
+  contents: read
+jobs:
+  lifecycle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cc -std=c11 -Wall -Wextra -Werror tools/test_usb_session.c -o /tmp/test_usb_session
+      - run: /tmp/test_usb_session
