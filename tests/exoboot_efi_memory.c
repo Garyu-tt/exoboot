@@ -20,5 +20,13 @@ int main(void)
     assert(!exo_efi_exit(&m,key)&&m.exited);
     assert(exo_efi_allocate_any(&m,1,EXO_EFI_BOOT_DATA,&a)==-1);
     assert(exo_efi_get_map(&m,bytes,&n,&key)==-1);
-    puts("EFI memory map allocation and exit key PASS");return 0;
+    assert(!exo_efi_memory_init(&m,0x100000,16));
+    assert(!exo_efi_allocate_at(&m,0x108000,4,EXO_EFI_BOOT_DATA));
+    assert(!exo_efi_allocate_max(&m,3,EXO_EFI_LOADER_DATA,0x10afff,&a)&&a==0x105000);
+    uint64_t old=m.key;
+    assert(exo_efi_allocate_max(&m,6,EXO_EFI_LOADER_DATA,0x10afff,&a)==-1&&m.key==old&&a==0x105000);
+    assert(!exo_efi_allocate_max(&m,1,EXO_EFI_LOADER_DATA,0x104ffe,&a)&&a==0x103000);
+    assert(!exo_efi_allocate_max(&m,4,EXO_EFI_LOADER_DATA,UINT64_MAX,&a)&&a==0x10c000);
+    assert(exo_efi_allocate_max(&m,UINT64_MAX,EXO_EFI_LOADER_DATA,UINT64_MAX,&a)==-1);
+    puts("EFI memory map allocation, inclusive max and exit key PASS");return 0;
 }
