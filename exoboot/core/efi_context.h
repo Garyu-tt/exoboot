@@ -100,7 +100,20 @@ static inline int exo_efi_context_init(struct exo_efi_context *c,void *ram,size_
     uint64_t base,const void *file,size_t file_bytes,void *staging,size_t staging_bytes,
     const unsigned char device_guid[16])
 {return exo_efi_context_init_policy(c,ram,bytes,base,file,file_bytes,staging,staging_bytes,device_guid,0);}
-/* 2 = image returned to sentinel; 1 = service handled; 0 = normal CPU
+/* Single-image Exit: valid calls terminate the image, never resume
+ * the instruction after Exit. Nonempty ExitData is not supported.
+ * Keep the original EFI_STATUS for the diagnostic host. */
+static inline uint64_t exo_efi_context_dispatch(void *ctx,unsigned slot,const uint64_t a[5])
+{
+    struct exo_efi_context *c=ctx;
+    if(slot!=EXO_EFI_BS_EXIT)return exo_efi_services_dispatch(&c->services,slot,a);
+    if(c->memory.exited)return EXO_EFI_UNSUPPORTED;
+    if(a[0]!=EXO_EFI_CONTEXT_IMAGE_HANDLE)return EXO_EFI_INVALID;
+    if(a[2])return EXO_EFI_UNSUPPORTED;
+    c->active=0;
+    return a[1];
+}
+/* 2 = image returned or called Exit; 1 = service handled; 0 = normal CPU
  * instruction; -1 = invalid trap. Runtime must own actual CPU state.
  * The return sentinel terminates this single-image experiment. */
 static inline int exo_efi_context_step(struct exo_efi_context *c,struct exo_efi_amd64_regs *regs)
@@ -108,7 +121,9 @@ static inline int exo_efi_context_step(struct exo_efi_context *c,struct exo_efi_
     if(!c||!c->active||!regs)return -1;
     if(regs->rip==c->return_trap){c->active=0;return 2;}
     if(regs->rip>c->return_trap&&regs->rip-c->return_trap<16)return -1;
-    return exo_efi_route_call(&c->traps,c->trap_base,&c->guest,regs,
-        exo_efi_services_dispatch,&c->services);
+    int rc=exo_efi_route_call(&c->traps,c->trap_base,&c->guest,regs,
+        exo_efi_context_dispatch,c);
+    if(rc==1&&!c->active){regs->rip=c->return_trap;return 2;}
+    return rc;
 }
 #endif

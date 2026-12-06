@@ -45,7 +45,8 @@ static inline uint64_t exo_efi_trap_le64(const unsigned char *p)
 static inline unsigned exo_efi_trap_arity(unsigned slot)
 {
     switch(slot){
-    case EXO_EFI_BS_ALLOCATE_PAGES:return 4;
+    case EXO_EFI_BS_ALLOCATE_PAGES:
+    case EXO_EFI_BS_EXIT:return 4;
     case EXO_EFI_BS_FREE_PAGES:return 2;
     case EXO_EFI_BS_GET_MEMORY_MAP:
     case EXO_EFI_BS_LOCATE_HANDLE:
