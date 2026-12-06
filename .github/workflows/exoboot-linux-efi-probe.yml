@@ -42,7 +42,9 @@ jobs:
           sources=("${sources[@]/#/_skr/}")
           cc -std=c11 -O2 -Wall -Wextra -Werror -I_skr/include tests/exoboot_linux_efi_probe.c "${sources[@]}" -lm -o /tmp/exo-linux-probe
           set -o pipefail
-          /tmp/exo-linux-probe /tmp/linux.efi | tee /tmp/linux-probe.log
+          timeout 180 /tmp/exo-linux-probe /tmp/linux.efi | tee /tmp/linux-probe.log
           grep '^LINUX_EFI_INPUT ' /tmp/linux-probe.log
+          grep '^LINUX_EFI_MAPPED ' /tmp/linux-probe.log
           grep '^LINUX_EFI_STOP ' /tmp/linux-probe.log
+          grep '^LINUX_EFI_FINAL ' /tmp/linux-probe.log
           echo 'Diagnostic completed; this is NOT a Linux boot PASS'
