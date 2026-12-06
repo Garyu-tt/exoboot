@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Garyu-tt/skrillex
-          ref: e3ea75b41d699456a0a258ada86df49a80cfcb47
+          ref: 348955a344603e10e5766d9ae602a7d82745a41b
           path: _skr
           persist-credentials: false
       - run: |
@@ -47,4 +47,10 @@ jobs:
           grep '^LINUX_EFI_MAPPED ' /tmp/linux-probe.log
           grep '^LINUX_EFI_STOP ' /tmp/linux-probe.log
           grep '^LINUX_EFI_FINAL ' /tmp/linux-probe.log
+          python3 - <<'PY'
+          import re
+          log=open('/tmp/linux-probe.log').read()
+          m=re.search(r'^LINUX_EFI_STOP .*retired=(\d+)',log,re.M)
+          assert m and int(m.group(1))>696940, "Linux must cross the previous NOTRACK boundary"
+          PY
           echo 'Diagnostic completed; this is NOT a Linux boot PASS'
