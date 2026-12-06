@@ -1,0 +1,106 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#define _POSIX_C_SOURCE 200809L
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include "skrillex/x64_run.h"
+#include "../exoboot/core/efi_context.h"
+#define BASE UINT64_C(0x100000)
+#define RAM_BYTES (384u*1024u*1024u)
+#define TABLE UINT64_C(0x40000000)
+#define LIMIT 4096u
+static unsigned char tables[3*4096];
+static struct exo_efi_context context;
+static SkrMachine machine;
+static SkrX64Lapic lapic;
+static void from_cpu(const SkrX64SystemState *s,struct exo_efi_amd64_regs *r)
+{
+    *r=(struct exo_efi_amd64_regs){s->rip,s->registers[4],s->registers[0],
+        s->registers[1],s->registers[2],s->registers[8],s->registers[9]};
+}
+static void to_cpu(SkrX64SystemState *s,const struct exo_efi_amd64_regs *r)
+{
+    s->rip=r->rip;s->registers[4]=r->rsp;s->registers[0]=r->rax;
+    s->registers[1]=r->rcx;s->registers[2]=r->rdx;
+    s->registers[8]=r->r8;s->registers[9]=r->r9;
+}
+/* Diagnostic only. A reported compatibility stop is not a boot pass.
+ * Only use the trusted distribution kernel acquired by CI. */
+static int probe(unsigned char *file,size_t n)
+{
+    if(n<0x206||memcmp(file+0x202,"HdrS",4)||memcmp(file,"MZ",2))return 2;
+    uint32_t pe=exo_pe_u32(file+60);
+    if(pe>n||n-pe<136||memcmp(file+pe,"PE\0\0",4))return 2;
+    const unsigned char *o=file+pe+24;
+    if(exo_pe_u16(file+pe+4)!=EXO_PE_X64||exo_pe_u16(o)!=0x20b||exo_pe_u16(o+68)!=10)return 2;
+    printf("LINUX_EFI_INPUT bytes=%zu image=%u entry=%x base=%llx alignment=%u/%u sections=%u\n",
+        n,exo_pe_u32(o+56),exo_pe_u32(o+16),(unsigned long long)exo_pe_u64(o+24),
+        exo_pe_u32(o+32),exo_pe_u32(o+36),exo_pe_u16(file+pe+6));
+    struct exo_efi_pe_info info;
+    if(exo_efi_pe_inspect(file,n,EXO_PE_X64,&info)){
+        puts("LINUX_EFI_STOP stage=pe_inspect retired=0");return 0;
+    }
+    unsigned char *ram=calloc(1,RAM_BYTES),*stage=malloc(info.image_size);
+    if(!ram||!stage){free(ram);free(stage);return 2;}
+    unsigned char guid[16]={1};
+    if(exo_efi_context_init(&context,ram,RAM_BYTES,BASE,file,n,stage,info.image_size,guid)){
+        puts("LINUX_EFI_STOP stage=context_map retired=0");free(stage);free(ram);return 0;
+    }
+    free(stage);
+    exo_efi_mem_put(tables,(TABLE+4096)|3,8);
+    exo_efi_mem_put(tables+4096,(TABLE+8192)|3,8);
+    for(unsigned i=0;i<193;i++)exo_efi_mem_put(tables+8192+i*8,((uint64_t)i*0x200000)|0x83,8);
+    if(skr_machine_map_ram(&machine,BASE,ram,RAM_BYTES,7)!=SKR_MACHINE_OK||
+       skr_machine_map_ram(&machine,TABLE,tables,sizeof tables,3)!=SKR_MACHINE_OK||
+       skr_x64_lapic_map(&lapic,&machine,SKR_X64_LAPIC_BASE)!=SKR_MACHINE_OK){free(ram);return 2;}
+    const SkrX64MmuConfig paging={.cr3=TABLE,.physical_address_bits=48,.write_protect=1,.nx_enabled=1};
+    const SkrX64SystemConfig sys={.idt={.cs=8,.ss=16},.lapic=&lapic};
+    SkrX64SystemState cpu={.rflags=2,.defined_flags=SKR_X64_SYSTEM_DEFINED_FLAGS};
+    to_cpu(&cpu,&context.initial);
+    unsigned steps=0,calls=0;
+    for(unsigned i=0;i<LIMIT;i++){
+        struct exo_efi_amd64_regs regs;from_cpu(&cpu,&regs);
+        if((cpu.cr3_loaded&&cpu.cr3!=TABLE)||context.memory.exited){
+            printf("LINUX_EFI_STOP stage=address_space_or_exit retired=%u calls=%u\n",steps,calls);break;
+        }
+        int rc=exo_efi_context_step(&context,&regs);
+        if(rc<0||rc==2){
+            printf("LINUX_EFI_STOP stage=%s rip=%llx status=%llx retired=%u calls=%u\n",
+                rc<0?"trap":"image_return",(unsigned long long)regs.rip,
+                (unsigned long long)regs.rax,steps,calls);break;
+        }
+        if(rc==1){
+            calls++;to_cpu(&cpu,&regs);
+            printf("LINUX_EFI_SERVICE rip=%llx status=%llx\n",
+                (unsigned long long)regs.rip,(unsigned long long)regs.rax);
+        }else{
+            if(cpu.rip<context.image_base||cpu.rip-context.image_base>=context.image_bytes){
+                printf("LINUX_EFI_STOP stage=outside_image rip=%llx retired=%u calls=%u\n",
+                    (unsigned long long)cpu.rip,steps,calls);break;
+            }
+            SkrX64RunResult result;
+            SkrX64RunStatus status=skr_x64_run_system(&machine,&paging,&sys,BASE,RAM_BYTES,&cpu,1,SKR_X64_RUN_REFERENCE,&result);
+            if(status!=SKR_X64_RUN_BUDGET_EXHAUSTED||result.instructions!=1){
+                printf("LINUX_EFI_STOP stage=cpu status=%s rip=%llx opcode=%x retired=%u calls=%u\n",
+                    skr_x64_run_status_name(status),(unsigned long long)cpu.rip,result.stop_opcode,steps,calls);break;
+            }
+            steps++;
+        }
+        if(i==LIMIT-1)printf("LINUX_EFI_STOP stage=budget retired=%u calls=%u\n",steps,calls);
+    }
+    free(ram);return 0;
+}
+int main(int argc,char **argv)
+{
+    if(argc!=2)return 2;
+    FILE *f=fopen(argv[1],"rb");if(!f)return 2;
+    if(fseek(f,0,SEEK_END)){fclose(f);return 2;}
+    long size=ftell(f);
+    if(size<=0||size>64*1024*1024||fseek(f,0,SEEK_SET)){fclose(f);return 2;}
+    unsigned char *p=malloc((size_t)size);
+    if(!p){fclose(f);return 2;}
+    size_t n=fread(p,1,(size_t)size,f);
+    int closed=fclose(f);
+    int rc=closed||n!=(size_t)size?2:probe(p,n);
+    free(p);return rc;
+}

@@ -1,0 +1,48 @@
+name: Exoboot Linux EFI compatibility probe
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Garyu-tt/skrillex
+          ref: e3ea75b41d699456a0a258ada86df49a80cfcb47
+          path: _skr
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          pkg=$(apt-cache depends linux-image-generic | awk '/Depends: linux-image-[0-9].*-generic$/ {print $2; exit}')
+          test -n "$pkg"
+          mkdir -p /tmp/kernel-probe
+          cd /tmp/kernel-probe
+          apt-get download "$pkg"
+          dpkg-deb -f ./*.deb Package Version
+          dpkg-deb -x ./*.deb root
+          mapfile -t kernels < <(find root/boot -maxdepth 1 -type f -name 'vmlinuz-*')
+          test "${#kernels[@]}" -eq 1
+          cp "${kernels[0]}" /tmp/linux.efi
+          sha256sum /tmp/linux.efi
+      - run: |
+          python3 _skr/tools/amd64_license_closure.py > /tmp/closure.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open('/tmp/closure.json'))
+          assert len(r['files'])==34
+          assert all(f['spdx']==['GPL-2.0-or-later'] for f in r['files'])
+          assert set(open('tests/exoboot_skrillex_sources.txt').read().split())=={f['path'] for f in r['files'] if f['path'].endswith('.c')}
+          PY
+          mapfile -t sources < tests/exoboot_skrillex_sources.txt
+          sources=("${sources[@]/#/_skr/}")
+          cc -std=c11 -O2 -Wall -Wextra -Werror -I_skr/include tests/exoboot_linux_efi_probe.c "${sources[@]}" -lm -o /tmp/exo-linux-probe
+          set -o pipefail
+          /tmp/exo-linux-probe /tmp/linux.efi | tee /tmp/linux-probe.log
+          grep '^LINUX_EFI_INPUT ' /tmp/linux-probe.log
+          grep '^LINUX_EFI_STOP ' /tmp/linux-probe.log
+          echo 'Diagnostic completed; this is NOT a Linux boot PASS'
