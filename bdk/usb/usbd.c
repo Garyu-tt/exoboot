@@ -672,13 +672,15 @@ void usbd_end(bool reset_ep, bool only_controller)
 		_usb_device_power_down();
 }
 
-static void _usbd_mark_ep_complete(u32 endpoint)
+static int _usbd_mark_ep_complete(u32 endpoint)
 {
 	u32 complete_bit;
 	usb_hw_ep_t actual_ep = (endpoint & 2) >> 1;
 	usb_dir_t direction = endpoint & 1;
 
-	usbd_flush_endpoint(endpoint);
+	int rc = usbd_flush_endpoint(endpoint);
+	if (rc)
+		return rc; // DMA may still own the descriptors.
 
 	memset((void *)&usbdaemon->dtds[endpoint * 4], 0, sizeof(dTD_t) * 4);
 	memset((void *)&usbdaemon->qhs[endpoint],      0, sizeof(dQH_t));
@@ -691,7 +693,8 @@ static void _usbd_mark_ep_complete(u32 endpoint)
 	else
 		complete_bit = USB2D_ENDPT_STATUS_RX_OFFSET << actual_ep;
 
-	usbd_otg->regs->endptcomplete |= complete_bit;
+	usbd_otg->regs->endptcomplete = complete_bit;
+	return USB_RES_OK;
 }
 
 static usb_ep_status_t _usbd_get_ep_status(usb_ep_t endpoint)
@@ -757,7 +760,9 @@ static int _usbd_ep_operation(usb_ep_t endpoint, u8 *buf, u32 len, u32 sync_time
 	u32 length_left = len;
 	u32 dtd_ep_idx = endpoint * 4;
 
-	_usbd_mark_ep_complete(endpoint);
+	int reset_rc = _usbd_mark_ep_complete(endpoint);
+	if (reset_rc)
+		return reset_rc;
 
 	if (endpoint == USB_EP_CTRL_OUT)
 		usbdaemon->qhs[endpoint].ep_capabilities = USB_QHD_EP_CAP_IOS_ENABLE;
@@ -843,7 +848,11 @@ static int _usbd_ep_operation(usb_ep_t endpoint, u8 *buf, u32 len, u32 sync_time
 			res = USB2_ERROR_XFER_EP_DISABLED;
 out:
 		if (res)
-			_usbd_mark_ep_complete(endpoint);
+		{
+			int stop_rc = _usbd_mark_ep_complete(endpoint);
+			if (stop_rc)
+				return stop_rc; // Do not claim DMA completion.
+		}
 		else if (_usbd_get_ep_status(endpoint) != USB_EP_STATUS_IDLE)
 			res = USB_ERROR_XFER_ERROR;
 
