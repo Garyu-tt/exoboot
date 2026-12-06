@@ -1981,6 +1981,29 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
 	return button;
 }
 
+static lv_res_t _uefi_virtual_platform(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_tabview_set_tab_act(exo_tabview, 5, false);
+	return LV_RES_OK;
+}
+
+static void _create_tab_virtual_platform(lv_obj_t *parent)
+{
+	exo_ui_page(parent, "Virtual Platform",
+	            "Image inspection is available. Guest execution is not qualified.");
+	exo_ui_row(parent, 0, 0, "Optical Images",
+	           "Read-only ISO / El Torito inspection.", _uefi_iso);
+	exo_ui_row(parent, 0, 1, "Virtual Disks",
+	           "Read-only partition and disk format inspection.", _uefi_disks);
+	exo_ui_row(parent, 1, 0, "emuMMC",
+	           "Existing native emulated NAND manager.", create_win_emummc_tools);
+	lv_obj_t *guest = exo_ui_row(parent, 1, 1, "Skrillex Guest Execution",
+	           "Not available in this frontend.", NULL);
+	lv_obj_set_click(guest, false);
+	lv_btn_set_state(guest, LV_BTN_STATE_INA);
+}
+
 static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
@@ -1994,7 +2017,7 @@ static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 		{"Hardware Information", _uefi_hardware},
 		{"Boot Payload From SD", _create_mbox_payloads},
 		{"Storage / USB / Tools", _uefi_tools},
-		{"Inspect ISO (read-only)", _uefi_iso},
+		{"Virtual Platform", _uefi_virtual_platform},
 		{"emuMMC Manager", create_win_emummc_tools},
 		{"Inspect Virtual Disks", _uefi_disks},
 		{"Display / Input Settings", create_win_nyx_options},
@@ -2304,12 +2327,14 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_page_set_style(tab_info, LV_PAGE_STYLE_SCRL, &no_padding);
 
 	lv_obj_t *tab_options = lv_tabview_add_tab(tv, "Setup Utility");
+	lv_obj_t *tab_virtual = lv_tabview_add_tab(tv, "Virtual Platform");
 
 	_create_tab_about(th, tab_about);
 	_create_tab_home(th, tab_home);
 	create_tab_tools(th, tab_tools);
 	create_tab_info(th, tab_info);
 	create_tab_options(th, tab_options);
+	_create_tab_virtual_platform(tab_virtual);
 
 	lv_tabview_set_tab_act(tv, 1, false);
 
