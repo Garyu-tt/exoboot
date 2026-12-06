@@ -52,6 +52,8 @@ int main(void)
     assert(reads==1&&(r(&h,&p,0x110)&EXO_PX_HBFS));
     w(&h,&p,0x110,UINT32_MAX);setup(0x25,0,1536);w(&h,&p,0x138,1);
     assert(reads==1&&(r(&h,&p,0x110)&EXO_PX_HBFS));
+    w(&h,&p,0x110,UINT32_MAX);w(&h,&p,0x138,2);
+    assert(reads==1&&(r(&h,&p,0x110)&EXO_PX_HBFS));
     w(&h,&p,4,1);assert(!r(&h,&p,0x110)&&!r(&h,&p,0x100)&&!exo_hba_irq(&h,&p));
     puts("AHCI PCI MMIO synchronous command path PASS");return 0;
 }
