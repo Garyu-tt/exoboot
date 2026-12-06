@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Garyu-tt/skrillex
-          ref: 348955a344603e10e5766d9ae602a7d82745a41b
+          ref: a11375edc45ad2b73d3de98431f5d5dd9ea3e851
           path: _skr
           persist-credentials: false
       - run: |
@@ -29,6 +29,7 @@ jobs:
           test "${#kernels[@]}" -eq 1
           cp "${kernels[0]}" /tmp/linux.efi
           sha256sum /tmp/linux.efi
+          echo '83c9ad01c3198d234cdf451e416bb10f969c369b04855be1b5bcf9133b0c13cd  /tmp/linux.efi' | sha256sum -c -
       - run: |
           python3 _skr/tools/amd64_license_closure.py > /tmp/closure.json
           python3 - <<'PY'
@@ -51,6 +52,6 @@ jobs:
           import re
           log=open('/tmp/linux-probe.log').read()
           m=re.search(r'^LINUX_EFI_STOP .*retired=(\d+)',log,re.M)
-          assert m and int(m.group(1))>696940, "Linux must cross the previous NOTRACK boundary"
+          assert m and int(m.group(1))>697201, "Linux must cross the previous alignment NOP boundary"
           PY
           echo 'Diagnostic completed; this is NOT a Linux boot PASS'
