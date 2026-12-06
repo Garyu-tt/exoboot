@@ -19,6 +19,9 @@
 #include <string.h>
 
 #include <usb/usbd.h>
+#include <usb/usb_session.h>
+#include <usb/usb_xdci_transfer.h>
+#include <soc/hw_init.h>
 #include <usb/usb_descriptor_types.h>
 #include <usb/usb_t210.h>
 
@@ -411,6 +414,13 @@ typedef struct _xusbd_event_queues_t
 xusbd_event_queues_t *xusb_evtq = (xusbd_event_queues_t *)XUSB_RING_ADDR;
 
 xusbd_controller_t *usbd_xotg;
+
+static struct exo_usb_transfer xdci_transfer;
+static usb_dir_t xdci_direction;
+static u32 xdci_expected_trb;
+static bool xdci_completion_seen;
+static u32 xdci_residue;
+static bool xdci_fault;
 xusbd_controller_t usbd_xotg_controller_ctxt;
 
 static int _xusb_xhci_mask_wait(u32 reg, u32 mask, u32 val, u32 retries)
@@ -1920,6 +1930,24 @@ static int _xusb_ep_operation(u32 tries)
 		{
 		case XUSB_TRB_TRANSFER:
 			res = _xusb_handle_transfer_event((transfer_event_trb_t *)event_trb);
+			if (xdci_transfer.state == EXO_XFER_PENDING)
+			{
+				const transfer_event_trb_t *t = (const transfer_event_trb_t *)event_trb;
+				u32 ep = xdci_direction == USB_DIR_IN ? USB_EP_BULK_IN : USB_EP_BULK_OUT;
+				if (t->ep_id == ep)
+				{
+					if (res || t->event_data || t->trb_pointer_hi ||
+					    t->trb_pointer_lo != xdci_expected_trb ||
+					    xdci_completion_seen ||
+					    (t->comp_code != XUSB_COMP_SUCCESS && t->comp_code != XUSB_COMP_SHORT_PKT))
+						xdci_fault = true;
+					else
+					{
+						xdci_completion_seen = true;
+						xdci_residue = t->trb_tx_len;
+					}
+				}
+			}
 			break;
 		case XUSB_TRB_PORT_CHANGE:
 			res = _xusb_handle_port_change();
@@ -2235,6 +2263,81 @@ bool xusb_device_class_send_hid_report(void *rpt_buffer, u32 rpt_size)
 	usbd_xotg->device_state = XUSB_CONFIGURED;
 
 	return false;
+}
+
+/* Experimental single-TRB adapter. No production caller.
+ * Legacy event processing can still block on control/reset operations. */
+static bool _exo_xdci_owned(void)
+{
+	return hw_get_chip_id() == GP_HIDREV_MAJOR_T210B01 &&
+	       exo_usb_gadget_session.owner == EXO_USB_XDCI_EXPERIMENT &&
+	       exo_usb_gadget_session.phase == EXO_USB_RUNNING && usbd_xotg;
+}
+
+int exo_xdci_start(usb_dir_t direction, void *buffer, uint32_t length, uint32_t budget_ms)
+{
+	if (!_exo_xdci_owned() || usbd_xotg->device_state != XUSB_CONFIGURED ||
+	    (direction != USB_DIR_IN && direction != USB_DIR_OUT) ||
+	    !buffer || ((uptr)buffer % USB_EP_BUFFER_ALIGN) ||
+	    !length || length > USB_TD_BUFFER_MAX_SIZE ||
+	    xdci_transfer.state != EXO_XFER_IDLE ||
+	    usbd_xotg->tx_count[USB_DIR_IN] || usbd_xotg->tx_count[USB_DIR_OUT] ||
+	    usbd_xotg->cntrl_epenqueue_ptr != usbd_xotg->cntrl_epdequeue_ptr)
+		return 0;
+	u32 ep = direction == USB_DIR_IN ? USB_EP_BULK_IN : USB_EP_BULK_OUT;
+	if (xusb_evtq->xusb_ep_ctxt[ep].ep_state != EP_RUNNING)
+		return 0;
+	data_trb_t *enqueue = direction == USB_DIR_IN ? usbd_xotg->bulkin_epenqueue_ptr :
+	                                                usbd_xotg->bulkout_epenqueue_ptr;
+	data_trb_t *dequeue = direction == USB_DIR_IN ? usbd_xotg->bulkin_epdequeue_ptr :
+	                                                usbd_xotg->bulkout_epdequeue_ptr;
+	if (!enqueue || enqueue != dequeue || enqueue->trb_type == XUSB_TRB_LINK ||
+	    !exo_xfer_start(&xdci_transfer, buffer, length, get_tmr_ms(), budget_ms))
+		return 0;
+	xdci_direction = direction;
+	xdci_expected_trb = (u32)enqueue;
+	xdci_completion_seen = false;
+	xdci_fault = false;
+	xdci_residue = 0;
+	usbd_xotg->tx_bytes[direction] = length;
+	usbd_xotg->tx_count[direction] = 1;
+	if (_xusb_issue_normal_trb(buffer, length, direction))
+		exo_xfer_cancel(&xdci_transfer);
+	return 1;
+}
+
+enum exo_xfer_state exo_xdci_poll(void)
+{
+	if (xdci_transfer.state != EXO_XFER_PENDING)
+		return xdci_transfer.state;
+	if (!_exo_xdci_owned() || usbd_xotg->device_state != XUSB_CONFIGURED)
+		return exo_xfer_poll(&xdci_transfer, EXO_XFER_FAULT, 0, get_tmr_ms());
+	int rc = _xusb_ep_operation(1);
+	u32 now = get_tmr_ms();
+	if (xdci_fault || (rc && rc != USB_ERROR_TIMEOUT) ||
+	    usbd_xotg->device_state != XUSB_CONFIGURED)
+		return exo_xfer_poll(&xdci_transfer, EXO_XFER_FAULT, 0, now);
+	if (!xdci_completion_seen)
+		return exo_xfer_poll(&xdci_transfer, EXO_XFER_BUSY, 0, now);
+	if (usbd_xotg->tx_count[xdci_direction] ||
+	    xdci_residue > xdci_transfer.requested)
+		return exo_xfer_poll(&xdci_transfer, EXO_XFER_FAULT, 0, now);
+	if (xdci_direction == USB_DIR_OUT)
+		bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY, false);
+	return exo_xfer_poll(&xdci_transfer, EXO_XFER_DONE,
+	                     xdci_transfer.requested - xdci_residue, now);
+}
+
+int exo_xdci_cancel(void)
+{
+	/* Request only: the inherited halt/disable paths do not establish
+	 * DMA quiescence. Never acknowledge cancellation or release here. */
+	return _exo_xdci_owned() && exo_xfer_cancel(&xdci_transfer);
+}
+
+int exo_xdci_finish(uint32_t *actual)
+{
+	return _exo_xdci_owned() && exo_xfer_finish(&xdci_transfer, actual);
 }
 
 void xusb_device_get_ops(usb_ops_t *ops)

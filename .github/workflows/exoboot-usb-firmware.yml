@@ -1,0 +1,39 @@
+name: Exoboot USB firmware build
+on:
+  push:
+    paths:
+      - 'bdk/usb/**'
+      - 'nyx/**'
+      - 'bootloader/**'
+      - 'Makefile'
+      - '.github/workflows/exoboot-usb-firmware.yml'
+  pull_request:
+    paths:
+      - 'bdk/usb/**'
+      - 'nyx/**'
+      - 'bootloader/**'
+      - 'Makefile'
+      - '.github/workflows/exoboot-usb-firmware.yml'
+permissions:
+  contents: read
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          make -j2
+          test -s output/hekate.bin
+          test -s output/hekate_unc.bin
+          test -s output/nyx.bin
+          test "$(wc -c < output/hekate.bin)" -le 126296
+          test "$(wc -c < output/hekate_unc.bin)" -le 140288
+          sha256sum output/hekate*.bin output/nyx.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exoboot-usb-firmware
+          path: output/
+          if-no-files-found: error
