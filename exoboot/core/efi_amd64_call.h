@@ -53,6 +53,9 @@ static inline unsigned exo_efi_trap_arity(unsigned slot)
     case EXO_EFI_BS_HANDLE_PROTOCOL:return 3;
     case EXO_EFI_BS_LOCATE_PROTOCOL:return 3;
     case EXO_EFI_BS_EXIT_BOOT_SERVICES:return 2;
+    case EXO_EFI_BS_CALCULATE_CRC32:
+    case EXO_EFI_BS_COPY_MEM:
+    case EXO_EFI_BS_SET_MEM:return 3;
     default:return 0;
     }
 }
