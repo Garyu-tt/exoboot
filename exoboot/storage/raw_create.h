@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 #ifndef EXO_RAW_CREATE_H
 #define EXO_RAW_CREATE_H
-#include "fatfs_raw.h"
+#include <stdint.h>
+#include <libs/fatfs/ff.h>
 #include "image_path.h"
 #include <string.h>
 #define EXO_RAW_CREATE_MAX UINT64_C(4294966784)
@@ -11,6 +12,7 @@ enum exo_create_result { EXO_CREATE_OK=0,EXO_CREATE_INVALID=-1,
 typedef int (*exo_create_progress)(void *,uint64_t,uint64_t);
 /* Create a NEW zero-filled RAW/IMG in the isolated disk directory.
  * Caller owns mounted filesystem, aligned scratch and explicit user consent.
+ * Progress callback must not modify scratch or filesystem state.
  * No implicit directory creation, overwrite, unlink, or physical media access.
  * An error/cancel after open may leave a partial file; caller must identify
  * and explicitly remove it. A successful result requires sync AND close.
