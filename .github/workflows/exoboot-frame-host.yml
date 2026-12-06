@@ -1,0 +1,16 @@
+name: Exoboot frame host interoperability
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  wire:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic tests/exoboot_frame_fixture.c -o /tmp/exo-frame-fixture
+          /tmp/exo-frame-fixture > /tmp/exo-frame.exr
+          python3 tests/test_exoboot_frame_decode.py /tmp/exo-frame.exr
+          python3 tools/exoboot/frame_decode.py /tmp/exo-frame.exr /tmp/exo-frame.ppm
