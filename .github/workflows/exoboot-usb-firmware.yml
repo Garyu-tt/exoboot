@@ -37,3 +37,21 @@ jobs:
           name: exoboot-usb-firmware
           path: output/
           if-no-files-found: error
+  edci-hid-lab:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          make -j2 EXO_USB_EDCI_HID_RUNTIME_TEST=1
+          test -s output/nyx.bin
+          test -s output/hekate.bin
+          test "$(wc -c < output/hekate.bin)" -le 126296
+          sha256sum output/hekate*.bin output/nyx.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exoboot-edci-hid-lab-NOT-PRODUCTION
+          path: output/
+          if-no-files-found: error
