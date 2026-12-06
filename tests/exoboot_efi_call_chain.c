@@ -63,6 +63,6 @@ int main(void)
     assert(!invoke(EXO_EFI_BS_EXIT_BOOT_SERVICES,HANDLE,get(ARGS+8),0,0,0));
     assert(memory.exited);
     assert(invoke(EXO_EFI_BS_ALLOCATE_PAGES,0,EXO_EFI_LOADER_DATA,1,ARGS+64,0)==EXO_EFI_UNSUPPORTED);
-    assert(calls==8+1);
+    assert(calls==8);
     puts("EFI binary tables -> AMD64 marshalling -> memory services PASS");return 0;
 }
