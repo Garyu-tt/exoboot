@@ -139,6 +139,22 @@ static inline uint64_t exo_efi_handles(struct exo_efi_services *s,unsigned pool,
     return exo_gmem_write(c->ram,a[4],wire,bytes)||
         exo_efi_call_put(c,a[3],bytes,8)?EXO_EFI_INVALID:0;
 }
+/* Static OpenProtocol GET_PROTOCOL only. No driver ownership or
+ * open-count tracking. Agent must be a known handle; optional controller
+ * must be known if supplied. Six arguments are marshaled by wide trap. */
+static inline uint64_t exo_efi_open_get(void *ctx,unsigned method,const uint64_t a[10])
+{
+    struct exo_efi_services *s=ctx;
+    if(!s||!a||!s->memory.memory||s->memory.memory->exited||method!=0)return EXO_EFI_UNSUPPORTED;
+    if(a[5]!=2)return EXO_EFI_UNSUPPORTED;
+    unsigned agent=0,controller=!a[4];
+    for(unsigned i=0;i<s->protocol_count;i++){
+        agent|=s->protocols[i].handle==a[3];
+        controller|=s->protocols[i].handle==a[4];
+    }
+    if(!agent||!controller)return EXO_EFI_INVALID;
+    return exo_efi_protocol_lookup(s,0,a);
+}
 /* Signature matches the AMD64 trap dispatcher without depending on it. */
 static inline uint64_t exo_efi_services_dispatch(void *ctx,unsigned slot,const uint64_t a[5])
 {
