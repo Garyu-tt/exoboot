@@ -62,6 +62,26 @@ static inline int exo_efi_allocate_any(struct exo_efi_memory *m,uint64_t pages,
         }
     return -1;
 }
+/* Allocate at the highest available page-aligned address whose entire
+ * range is at or below the inclusive maximum physical address. */
+static inline int exo_efi_allocate_max(struct exo_efi_memory *m,uint64_t pages,
+    unsigned type,uint64_t max,uint64_t *base)
+{
+    if(!m||!base||m->exited||!exo_efi_alloc_type(type)||!pages||
+       pages>UINT64_MAX/EXO_EFI_PAGE)return -1;
+    for(size_t i=m->count;i>0;i--){
+        struct exo_efi_range r=m->ranges[i-1];
+        if(r.type!=EXO_EFI_CONVENTIONAL||r.base>max||r.pages<pages)continue;
+        uint64_t avail=(max-r.base)/EXO_EFI_PAGE;
+        if((max-r.base)%EXO_EFI_PAGE==EXO_EFI_PAGE-1)avail++;
+        if(avail>r.pages)avail=r.pages;
+        if(avail<pages)continue;
+        uint64_t a=r.base+(avail-pages)*EXO_EFI_PAGE;
+        if(exo_efi_allocate_at(m,a,pages,type))continue;
+        *base=a;return 0;
+    }
+    return -1;
+}
 /* R21 supports freeing entire original allocated descriptors only.
  * Merge adjacent conventional ranges, retaining sorted nonoverlap. */
 static inline int exo_efi_free(struct exo_efi_memory *m,uint64_t base,uint64_t pages)
