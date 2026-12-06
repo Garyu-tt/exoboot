@@ -20,12 +20,18 @@
 
 #include <usb/usbd.h>
 #include <usb/usb_session.h>
+#ifdef EXO_USB_EDCI_HID_RUNTIME_TEST
+#include <usb/usb_runtime.h>
+#endif
 #include <gfx_utils.h>
 #include <input/joycon.h>
 #include <input/touch.h>
 #include <soc/hw_init.h>
 #include <soc/timer.h>
 #include <soc/t210.h>
+#ifdef EXO_USB_EDCI_HID_RUNTIME_TEST
+#include <utils/btn.h>
+#endif
 
 #include <memory_map.h>
 
@@ -412,9 +418,95 @@ static bool _hid_service_step(usb_ctxt_t *usbs, u32 polling_time, u32 *last_main
 	return true;
 }
 
+#ifdef EXO_USB_EDCI_HID_RUNTIME_TEST
+/* Opt-in lab build only. Existing HID enumeration still owns EP0.
+ * A report buffer remains immutable while the scheduler owns DMA.
+ * On failed cancellation stay in the modal; never return to boot paths
+ * with the controller still owning a buffer. */
+static int _hid_runtime_edci(usb_ctxt_t *usbs, u32 polling_time, u32 report_size)
+{
+	static struct exo_usb_runtime rt;
+	u32 last_report = get_tmr_us() - polling_time;
+	u32 last_maintenance = get_tmr_ms();
+	bool stopping = false;
+	bool notified = false;
+	int result = 0;
+
+	for (;;)
+	{
+		if (usb_ops.usb_device_get_suspended())
+			stopping = true;
+		/* EP0 can reset endpoints, so service it only between reports.
+		 * Volume buttons provide a stop path even while DMA owns a report. */
+		if (btn_read_vol() == (BTN_VOL_UP | BTN_VOL_DOWN))
+			stopping = true;
+		if (rt.stage == EXO_RT_IDLE)
+		{
+			if (stopping)
+				return result;
+			usb_ops.usbd_handle_ep0_ctrl_setup(&usbs->idle);
+			u32 now = get_tmr_us();
+			if ((u32)(now - last_report) >= polling_time)
+			{
+				last_report = now;
+				int send = INPUT_POLL_HAS_PACKET;
+				if (usbs->type == USB_HID_GAMEPAD)
+					send = _jc_poll(rpt_buffer);
+				else
+					_fts_touch_read(rpt_buffer);
+				if (send == INPUT_POLL_EXIT)
+					return result;
+				if (send == INPUT_POLL_HAS_PACKET || usbs->idle)
+				{
+					if (!exo_runtime_submit(&rt, USB_DIR_IN, rpt_buffer,
+					                        report_size, 1000))
+						return 1; // No buffer was accepted.
+				}
+			}
+		}
+		else if (rt.stage == EXO_RT_RESULT)
+		{
+			enum exo_xfer_state terminal;
+			uint32_t actual;
+			if (exo_runtime_take_result(&rt, &terminal, &actual))
+			{
+				if (terminal == EXO_XFER_COMPLETE && actual != report_size)
+				{
+					result = 1;
+					stopping = true;
+				}
+			}
+		}
+		else
+		{
+			if (stopping && rt.stage == EXO_RT_POLL)
+				exo_runtime_request_cancel(&rt);
+			exo_runtime_step(&rt);
+			if ((rt.stage == EXO_RT_HELD || rt.stage == EXO_RT_CANCEL) && !notified)
+			{
+				notified = true;
+				usbs->set_text(usbs->label, "#FFDD00 USB runtime draining; do not reboot or launch OS.#");
+			}
+		}
+		u32 now_ms = get_tmr_ms();
+		if ((u32)(now_ms - last_maintenance) >= 5000)
+		{
+			usbs->system_maintenance(true);
+			last_maintenance = now_ms;
+		}
+		usleep(100);
+	}
+}
+#endif
+
 int usb_device_gadget_hid(usb_ctxt_t *usbs)
 {
-	if (!exo_usb_acquire(&exo_usb_gadget_session, EXO_USB_HID))
+	enum exo_usb_owner owner = EXO_USB_HID;
+#ifdef EXO_USB_EDCI_HID_RUNTIME_TEST
+	if (hw_get_chip_id() == GP_HIDREV_MAJOR_T210)
+		owner = EXO_USB_EDCI_EXPERIMENT;
+#endif
+	if (!exo_usb_acquire(&exo_usb_gadget_session, owner))
 	{
 		usbs->set_text(usbs->label, "#FFDD00 Error:# USB gadget busy");
 		return 1;
@@ -448,9 +540,9 @@ int usb_device_gadget_hid(usb_ctxt_t *usbs)
 
 	if (usb_ops.usb_device_init())
 	{
-		exo_usb_stopping(&exo_usb_gadget_session, EXO_USB_HID);
+		exo_usb_stopping(&exo_usb_gadget_session, owner);
 		usb_ops.usbd_end(false, true);
-		exo_usb_release(&exo_usb_gadget_session, EXO_USB_HID);
+		exo_usb_release(&exo_usb_gadget_session, owner);
 		return 1;
 	}
 
@@ -466,12 +558,19 @@ int usb_device_gadget_hid(usb_ctxt_t *usbs)
 	if (usb_ops.usb_device_class_send_hid_report(rpt_buffer, rpt_size))
 		goto error;
 
-	exo_usb_running(&exo_usb_gadget_session, EXO_USB_HID);
+	exo_usb_running(&exo_usb_gadget_session, owner);
 	usbs->set_text(usbs->label, "#C7EA46 Status:# Started HID emulation");
 
-	u32 timer_sys = get_tmr_ms();
-	while (_hid_service_step(usbs, polling_time, &timer_sys))
-		;
+#ifdef EXO_USB_EDCI_HID_RUNTIME_TEST
+	if (owner == EXO_USB_EDCI_EXPERIMENT)
+		res = _hid_runtime_edci(usbs, polling_time, rpt_size);
+	else
+#endif
+	{
+		u32 timer_sys = get_tmr_ms();
+		while (_hid_service_step(usbs, polling_time, &timer_sys))
+			;
+	}
 
 	usbs->set_text(usbs->label, "#C7EA46 Status:# HID ended");
 	goto exit;
@@ -481,9 +580,9 @@ error:
 	res = 1;
 
 exit:
-	exo_usb_stopping(&exo_usb_gadget_session, EXO_USB_HID);
+	exo_usb_stopping(&exo_usb_gadget_session, owner);
 	usb_ops.usbd_end(true, false);
-	exo_usb_release(&exo_usb_gadget_session, EXO_USB_HID);
+	exo_usb_release(&exo_usb_gadget_session, owner);
 
 	return res;
 }
