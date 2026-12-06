@@ -1,0 +1,14 @@
+name: Exoboot SATA register FIS
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_sata_fis.c -o /tmp/exo-fis
+          /tmp/exo-fis
