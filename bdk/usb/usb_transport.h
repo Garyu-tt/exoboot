@@ -17,7 +17,8 @@ static inline int exo_transport_owned(const struct exo_usb_transport *t)
     return t && (t->owner == EXO_USB_EDCI_EXPERIMENT ||
                  t->owner == EXO_USB_XDCI_EXPERIMENT) &&
            exo_usb_gadget_session.owner == t->owner &&
-           exo_usb_gadget_session.phase == EXO_USB_RUNNING;
+           exo_usb_gadget_session.phase == EXO_USB_RUNNING &&
+           exo_usb_gadget_session.transfer_pinned;
 }
 
 static inline int exo_transport_start(struct exo_usb_transport *t,
@@ -26,15 +27,17 @@ static inline int exo_transport_start(struct exo_usb_transport *t,
     if (!t || t->owner != EXO_USB_NONE)
         return 0;
     t->owner = exo_usb_gadget_session.owner;
-    if (!exo_transport_owned(t)) {
+    if (!exo_usb_pin_transfer(&exo_usb_gadget_session, t->owner)) {
         t->owner = EXO_USB_NONE;
         return 0;
     }
     int accepted = t->owner == EXO_USB_EDCI_EXPERIMENT ?
         exo_edci_start(direction, buffer, length, budget_ms) :
         exo_xdci_start(direction, buffer, length, budget_ms);
-    if (!accepted)
+    if (!accepted) {
+        exo_usb_unpin_transfer(&exo_usb_gadget_session, t->owner);
         t->owner = EXO_USB_NONE;
+    }
     return accepted;
 }
 
@@ -66,8 +69,10 @@ static inline int exo_transport_finish(struct exo_usb_transport *t, uint32_t *ac
         return 0;
     int done = t->owner == EXO_USB_EDCI_EXPERIMENT ?
         exo_edci_finish(actual) : exo_xdci_finish(actual);
-    if (done)
+    if (done) {
+        exo_usb_unpin_transfer(&exo_usb_gadget_session, t->owner);
         t->owner = EXO_USB_NONE;
+    }
     return done;
 }
 #endif
