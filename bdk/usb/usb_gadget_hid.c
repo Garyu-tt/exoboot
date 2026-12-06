@@ -19,6 +19,7 @@
 #include <string.h>
 
 #include <usb/usbd.h>
+#include <usb/usb_session.h>
 #include <gfx_utils.h>
 #include <input/joycon.h>
 #include <input/touch.h>
@@ -388,6 +389,11 @@ static bool _hid_poll_touch(usb_ctxt_t *usbs)
 
 int usb_device_gadget_hid(usb_ctxt_t *usbs)
 {
+	if (!exo_usb_acquire(&exo_usb_gadget_session, EXO_USB_HID))
+	{
+		usbs->set_text(usbs->label, "#FFDD00 Error:# USB gadget busy");
+		return 1;
+	}
 	int res = 0;
 	u32 gadget_type;
 	u32 polling_time;
@@ -417,7 +423,9 @@ int usb_device_gadget_hid(usb_ctxt_t *usbs)
 
 	if (usb_ops.usb_device_init())
 	{
+		exo_usb_stopping(&exo_usb_gadget_session, EXO_USB_HID);
 		usb_ops.usbd_end(false, true);
+		exo_usb_release(&exo_usb_gadget_session, EXO_USB_HID);
 		return 1;
 	}
 
@@ -433,6 +441,7 @@ int usb_device_gadget_hid(usb_ctxt_t *usbs)
 	if (usb_ops.usb_device_class_send_hid_report(rpt_buffer, rpt_size))
 		goto error;
 
+	exo_usb_running(&exo_usb_gadget_session, EXO_USB_HID);
 	usbs->set_text(usbs->label, "#C7EA46 Status:# Started HID emulation");
 
 	u32 timer_sys = get_tmr_ms() + 5000;
@@ -479,7 +488,9 @@ error:
 	res = 1;
 
 exit:
+	exo_usb_stopping(&exo_usb_gadget_session, EXO_USB_HID);
 	usb_ops.usbd_end(true, false);
+	exo_usb_release(&exo_usb_gadget_session, EXO_USB_HID);
 
 	return res;
 }
