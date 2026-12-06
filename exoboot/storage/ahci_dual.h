@@ -88,7 +88,7 @@ static inline int exo_dual_mmio(struct exo_hba_dual *h,const struct exo_pci_ahci
         }
         if(!write){
             if(off==0){*v=0x80100001u;return 0;}
-            if(off==8){*v=!!(h->disk.pis&h->disk.pie)|
+            if(off==8){*v=(uint32_t)!!(h->disk.pis&h->disk.pie)|
                           ((uint32_t)!!(h->optical.pis&h->optical.pie)<<1);return 0;}
             if(off==12){*v=3;return 0;}
         }
@@ -99,7 +99,7 @@ static inline int exo_dual_mmio(struct exo_hba_dual *h,const struct exo_pci_ahci
     struct exo_hba *p=optical?&h->optical:&h->disk;
     if(optical)off-=0x80;
     if(write&&off==0x138){
-        if(*v&~1u){p->pis|=EXO_PX_HBFS;return -1;}
+        if(*v&~1u){p->pis|=EXO_PX_HBFS;return 0;}
         if(*v&1)exo_dual_issue(h,optical,pci);
         return 0;
     }
