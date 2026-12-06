@@ -12,6 +12,9 @@ int main(void)
     struct exo_gmem_region region={BASE,sizeof ram,ram,3};struct exo_gmem g={&region,1};
     assert(!exo_efi_memory_init(&m,BASE,16));
     assert(!exo_efi_allocate_at(&m,BASE,2,EXO_EFI_BOOT_DATA));
+    m.ranges[1].base=BASE+4096;
+    assert(exo_efi_call_init(&c,&m,&g,0x123)==-1);
+    m.ranges[1].base=BASE+8192;
     assert(!exo_efi_call_init(&c,&m,&g,0x123));
     uint64_t a[5]={BASE,0,BASE+8,BASE+16,BASE+24};
     assert(exo_efi_memory_dispatch(&c,4,a)==EXO_EFI_BUFFER_SMALL&&get(&c,BASE)==80);
