@@ -1,0 +1,14 @@
+name: Exoboot x86 PCI configuration ports
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_pci_cf8.c -o /tmp/exo-cf8
+          /tmp/exo-cf8
