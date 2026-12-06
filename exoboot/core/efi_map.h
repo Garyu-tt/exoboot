@@ -19,9 +19,28 @@ static inline int exo_efi_map(const void *file,size_t n,unsigned machine,
     uint32_t pe=exo_pe_u32(p+60);
     const unsigned char *coff=p+pe+4,*o=coff+20,*s=o+exo_pe_u16(coff+16);
     unsigned dirs=exo_pe_u32(o+108);
-    /* Imports and TLS require a loader outside this profile. */
-    if((dirs>1&&(exo_pe_u32(o+120)||exo_pe_u32(o+124)))||
-       (dirs>9&&(exo_pe_u32(o+184)||exo_pe_u32(o+188))))return -1;
+    /* GNU PE linkers emit an empty import descriptor even with no imports.
+     * Accept only a bounded, wholly file-backed, all-zero directory.
+     * Actual imports, bound/delay imports, IAT and TLS remain unsupported. */
+    if((dirs>9&&(exo_pe_u32(o+184)||exo_pe_u32(o+188)))||
+       (dirs>11&&(exo_pe_u32(o+200)||exo_pe_u32(o+204)))||
+       (dirs>12&&(exo_pe_u32(o+208)||exo_pe_u32(o+212)))||
+       (dirs>13&&(exo_pe_u32(o+216)||exo_pe_u32(o+220))))return -1;
+    uint32_t imp=dirs>1?exo_pe_u32(o+120):0,is=dirs>1?exo_pe_u32(o+124):0;
+    if(imp||is){
+        if(!imp||is<20||is>4096)return -1;
+        unsigned empty=0;
+        for(unsigned i=0;i<q.sections;i++){
+            const unsigned char *a=s+40*i;
+            uint32_t va=exo_pe_u32(a+12),raw=exo_pe_u32(a+16);
+            if(imp>=va&&imp-va<=raw&&is<=raw-(imp-va)){
+                const unsigned char *z=p+exo_pe_u32(a+20)+(imp-va);
+                for(uint32_t j=0;j<is;j++)if(z[j])return -1;
+                empty=1;break;
+            }
+        }
+        if(!empty)return -1;
+    }
     uint32_t rel=dirs>5?exo_pe_u32(o+152):0,rs=dirs>5?exo_pe_u32(o+156):0;
     if(!!rel!=!!rs||rs>q.image_size||rel>q.image_size-rs)return -1;
     if(base!=q.preferred_base&&(!rs||(exo_pe_u16(coff+18)&1)))return -1;
