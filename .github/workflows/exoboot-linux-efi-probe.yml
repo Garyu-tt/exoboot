@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Garyu-tt/skrillex
-          ref: d79b940b669d0c98011df7f3dc945770e765c051
+          ref: b70193da031ec2fe3ce23fd646e055aca2064974
           path: _skr
           persist-credentials: false
       - run: |
@@ -52,8 +52,8 @@ jobs:
           import re
           log=open('/tmp/linux-probe.log').read()
           m=re.search(r'^LINUX_EFI_STOP .*retired=(\d+)',log,re.M)
-          assert m and int(m.group(1))>=700362, "Diagnostic changes must preserve the last verified instruction depth"
-          assert re.search(r'^LINUX_EFI_CPUID ',log,re.M), "Missing CPUID evidence"
+          assert m and int(m.group(1))>700362, "Linux must cross the previous no-TSC fallback boundary"
+          assert re.search(r'^LINUX_EFI_CPUID .*leaf=00000001 .*edx=0000a070$',log,re.M), "Missing qualified TSC feature evidence"
           traces=re.findall(r'^LINUX_EFI_INSN rip=([0-9a-f]+) next=([0-9a-f]+) ',log,re.M)
           assert traces, "Missing instruction-level evidence"
           if re.search(r'^LINUX_EFI_STOP stage=outside_image rip=0 ',log,re.M):
