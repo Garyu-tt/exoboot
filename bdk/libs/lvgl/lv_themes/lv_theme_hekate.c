@@ -83,7 +83,7 @@ static void basic_init(void)
 
 	lv_style_copy(&def, &lv_style_plain); // Initialize the default style.
 	def.text.font = _font;
-	def.body.radius = DEF_RADIUS;
+	def.body.radius = 0;
 	def.text.color = COLOR_HOS_TXT_WHITE;
 	//def.image.color = COLOR_HOS_TXT_WHITE; //Needed if symbol image.
 	//def.image.opa = LV_OPA_COVER;
@@ -95,7 +95,7 @@ static void basic_init(void)
 	bg.body.empty = 1;
 
 	lv_style_copy(&panel, &def);
-	panel.body.radius = DEF_RADIUS;
+	panel.body.radius = 0;
 	panel.body.main_color = COLOR_BG;
 	panel.body.grad_color = panel.body.main_color;
 	panel.body.border.width = 1;
@@ -103,7 +103,7 @@ static void basic_init(void)
 	panel.body.border.opa = LV_OPA_COVER;
 	panel.body.shadow.color = COLOR_SHADOW_LIGHT;
 	panel.body.shadow.type = LV_SHADOW_BOTTOM;
-	panel.body.shadow.width = 4;
+	panel.body.shadow.width = 0;
 	panel.body.padding.hor = LV_DPI / 8;
 	panel.body.padding.ver = LV_DPI / 8;
 	panel.body.padding.inner = LV_DPI / 12;
@@ -139,15 +139,15 @@ static void btn_init(void)
 	lv_style_copy(&rel, &def);
 	rel.body.main_color = COLOR_BG_LIGHT;
 	rel.body.grad_color = rel.body.main_color;
-	rel.body.radius = 6;
+	rel.body.radius = 0;
 	rel.body.padding.hor = LV_DPI / 3;
 	rel.body.padding.ver = LV_DPI / 6;
 	rel.body.padding.inner = LV_DPI / 10;
 	rel.body.shadow.color = COLOR_SHADOW_DARK;
 	rel.body.shadow.type = LV_SHADOW_BOTTOM;
-	rel.body.shadow.width = 6;
-	rel.body.border.width = 0;
-	rel.body.border.color = COLOR_BG_LIGHT;
+	rel.body.shadow.width = 0;
+	rel.body.border.width = 1;
+	rel.body.border.color = COLOR_LINE;
 	rel.body.border.part = LV_BORDER_FULL;
 	//rel.text.color = COLOR_HOS_TXT_WHITE;
 
@@ -157,11 +157,11 @@ static void btn_init(void)
 	pr.body.shadow.width = 0;
 	pr.body.border.color = COLOR_HOS_TEAL_LIGHTER;
 	pr.text.color = COLOR_HOS_TURQUOISE;
-	pr.body.border.width = 4;
+	pr.body.border.width = 2;
 
 	lv_style_copy(&tgl_rel, &rel);
 	tgl_rel.body.border.color = COLOR_HOS_TEAL_LIGHTER;
-	tgl_rel.body.border.width = 4;
+	tgl_rel.body.border.width = 2;
 
 	lv_style_copy(&tgl_pr, &tgl_rel);
 	tgl_pr.body.main_color = COLOR_PRESS;
@@ -174,7 +174,7 @@ static void btn_init(void)
 	ina.body.grad_color = ina.body.main_color;
 	//ina.body.shadow.width = 0;
 	ina.text.color = LV_COLOR_HEX(0x888888);
-	ina.body.border.width = 4;
+	ina.body.border.width = 1;
 
 	theme.btn.rel = &rel;
 	theme.btn.pr = &pr;
@@ -530,7 +530,10 @@ static void mbox_init(void)
 	bg.body.grad_color = bg.body.main_color;
 	bg.body.shadow.color = COLOR_SHADOW;
 	bg.body.shadow.type = LV_SHADOW_FULL;
-	bg.body.shadow.width = 8;
+	bg.body.shadow.width = 0;
+	bg.body.radius = 0;
+	bg.body.border.width = 2;
+	bg.body.border.color = COLOR_LINE;
 
 	bg.body.padding.hor = LV_DPI * 3 / 6;
 	bg.body.padding.ver = LV_DPI / 4;
@@ -700,13 +703,13 @@ static void tabview_init(void)
 	indic.body.radius = 0;
 	indic.body.border.width = 0;
 	indic.body.padding.inner = LV_DPI / 20;
-	indic.body.opa = LV_OPA_0;
+	indic.body.opa = LV_OPA_COVER;
 
 	lv_style_copy(&btn_bg, &def);
 	btn_bg.body.main_color = COLOR_BG;
 	btn_bg.body.grad_color = btn_bg.body.main_color;
 	btn_bg.body.radius = 0;
-	btn_bg.body.empty = 1;
+	btn_bg.body.empty = 0;
 	btn_bg.body.border.width = 0;
 	btn_bg.body.border.color = LV_COLOR_HEX(0xDDDDDD);
 	btn_bg.body.border.part = LV_BORDER_BOTTOM;
@@ -736,6 +739,11 @@ static void tabview_init(void)
 
 	lv_style_copy(&tgl_rel, &lv_style_transp);
 	tgl_rel.glass = 0;
+	tgl_rel.body.empty = 0;
+	tgl_rel.body.main_color = COLOR_BG_LIGHTER;
+	tgl_rel.body.grad_color = tgl_rel.body.main_color;
+	tgl_rel.body.opa = LV_OPA_COVER;
+	tgl_rel.body.radius = 0;
 	tgl_rel.text.font = _font;
 	tgl_rel.text.color = COLOR_HOS_TURQUOISE;
 
@@ -787,11 +795,11 @@ static void win_init(void)
 	static lv_style_t header, rel, pr;
 
 	lv_style_copy(&header, &def);
-	header.body.main_color = COLOR_BG;
+	header.body.main_color = COLOR_BG_LIGHT;
 	header.body.grad_color = header.body.main_color;
 	header.body.radius = 0;
-	header.body.border.width = 0;
-	header.body.border.color = LV_COLOR_HEX(0xDDDDDD);
+	header.body.border.width = 1;
+	header.body.border.color = COLOR_LINE;
 	header.body.border.part = LV_BORDER_BOTTOM;
 	header.body.border.opa = LV_OPA_COVER;
 	header.body.shadow.width = 0;
