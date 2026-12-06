@@ -8,7 +8,7 @@
 #define BASE UINT64_C(0x100000)
 #define RAM_BYTES (384u*1024u*1024u)
 #define TABLE UINT64_C(0x40000000)
-#define LIMIT 1000000u
+#define LIMIT 5000000u
 #define TRACE_COUNT 16u
 static unsigned char tables[3*4096];
 static struct exo_efi_context context;
@@ -71,7 +71,23 @@ static int probe(unsigned char *file,size_t n)
             printf("LINUX_EFI_STOP stage=address_space_or_exit retired=%u calls=%u\n",steps,calls);break;
         }
         uint64_t target=regs.rip;
+        unsigned boot_call=target>=context.trap_base&&target-context.trap_base<EXO_EFI_TRAP_BYTES;
+        unsigned slot=boot_call?(unsigned)((target-context.trap_base)/16):UINT32_MAX;
+        uint64_t alloc_input=0;
+        if(boot_call&&slot==EXO_EFI_BS_ALLOCATE_PAGES){
+            int valid=exo_efi_call_read64(&context.services.memory,regs.r9,&alloc_input)==0;
+            printf("LINUX_EFI_ALLOC type=%llu memtype=%llu pages=%llu input=%llx valid=%d\n",
+                (unsigned long long)regs.rcx,(unsigned long long)regs.rdx,
+                (unsigned long long)regs.r8,(unsigned long long)alloc_input,valid);
+        }
+        uint64_t old_key=context.memory.key,output_ptr=regs.r9;
         int rc=exo_efi_context_step(&context,&regs);
+        if(boot_call&&slot==EXO_EFI_BS_ALLOCATE_PAGES&&rc==1&&!regs.rax){
+            uint64_t out=0;
+            if(exo_efi_call_read64(&context.services.memory,output_ptr,&out)){free(ram);return 2;}
+            printf("LINUX_EFI_ALLOC_OK base=%llx key_before=%llu key_after=%llu\n",
+                (unsigned long long)out,(unsigned long long)old_key,(unsigned long long)context.memory.key);
+        }
         if(rc<0||rc==2){
             printf("LINUX_EFI_STOP stage=%s rip=%llx status=%llx retired=%u calls=%u\n",
                 rc<0?"trap":"image_return",(unsigned long long)regs.rip,
@@ -79,7 +95,7 @@ static int probe(unsigned char *file,size_t n)
         }
         if(rc==1){
             calls++;to_cpu(&cpu,&regs);
-            printf("LINUX_EFI_SERVICE target=%llx return=%llx status=%llx retired=%u\n",
+            printf("LINUX_EFI_SERVICE slot=%u target=%llx return=%llx status=%llx retired=%u\n",slot,
                 (unsigned long long)target,(unsigned long long)regs.rip,(unsigned long long)regs.rax,steps);
         }else{
             if(cpu.rip<context.image_base||cpu.rip-context.image_base>=context.image_bytes){
