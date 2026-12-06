@@ -85,6 +85,8 @@ typedef struct _jc_lv_driver_t
 	u32 cursor_timeout;
 	bool cursor_hidden;
 	u32 console_timeout;
+	u32 dpad_previous;
+	u32 dpad_time;
 } jc_lv_driver_t;
 
 static jc_lv_driver_t jc_drv_ctx;
@@ -459,6 +461,24 @@ static bool _fts_touch_read(lv_indev_data_t *data)
 	return false; // No buffering so no more data read.
 }
 
+/* D-pad supplements the existing pointer driver; no direct action dispatch.
+ * Native LVGL hit testing, modal dialogs and confirmations remain in control. */
+static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
+{
+	u32 direction = pad->buttons & JC_BTNS_DIRECTION_PAD;
+	u32 now = get_tmr_ms();
+	bool changed = direction != jc_drv_ctx.dpad_previous;
+	jc_drv_ctx.dpad_previous = direction;
+	if (!direction || pad->a || pad->zl || pad->zr || pad->b)
+		return false;
+	if (!changed && (u32)(now - jc_drv_ctx.dpad_time) < 150)
+		return false;
+	jc_drv_ctx.dpad_time = now;
+	jc_drv_ctx.pos_x += (pad->right ? 64 : 0) - (pad->left ? 64 : 0);
+	jc_drv_ctx.pos_y += (pad->down ? 48 : 0) - (pad->up ? 48 : 0);
+	return true;
+}
+
 static bool _jc_virt_mouse_read(lv_indev_data_t *data)
 {
 	// Poll Joy-Con.
@@ -466,6 +486,7 @@ static bool _jc_virt_mouse_read(lv_indev_data_t *data)
 
 	if (!jc_pad)
 	{
+		jc_drv_ctx.dpad_previous = 0;
 		data->state = LV_INDEV_STATE_REL;
 		return false;
 	}
@@ -644,6 +665,8 @@ console:
 		}
 	}
 
+	bool dpad_moved = _exo_dpad_move(jc_pad);
+
 	// Ensure value inside screen limits.
 	if (jc_drv_ctx.pos_x < 0)
 		jc_drv_ctx.pos_x = 0;
@@ -660,7 +683,7 @@ console:
 	data->point.y = jc_drv_ctx.pos_y;
 
 	// Auto hide cursor.
-	if (jc_drv_ctx.pos_x != jc_drv_ctx.pos_last_x || jc_drv_ctx.pos_y != jc_drv_ctx.pos_last_y)
+	if (dpad_moved || jc_drv_ctx.pos_x != jc_drv_ctx.pos_last_x || jc_drv_ctx.pos_y != jc_drv_ctx.pos_last_y)
 	{
 		jc_drv_ctx.pos_last_x = jc_drv_ctx.pos_x;
 		jc_drv_ctx.pos_last_y = jc_drv_ctx.pos_y;
@@ -1648,7 +1671,7 @@ static u32 _boot_list_source(lv_obj_t *win, bool more_cfg, u32 count, u32 limit)
 	u32 idx = 1;
 	LIST_FOREACH_ENTRY(ini_sec_t, sec, &sections, link)
 	{
-		if (!strcmp(sec->name, "config") || sec->type != INI_CHOICE)
+		if (sec->type != INI_CHOICE || !sec->name || !strcmp(sec->name, "config"))
 			continue;
 		if (count >= limit)
 			break;
@@ -1990,19 +2013,19 @@ static lv_res_t _save_options_action(lv_obj_t *btn)
 	lv_obj_t * mbox = lv_mbox_create(lv_scr_act(), NULL);
 	lv_mbox_set_recolor_text(mbox, true);
 
-	int res = 0;
-
-	if (!sd_mount())
+	int res = sd_mount();
+	if (!res)
 		res = create_config_entry();
 
 	if (!res)
-		lv_mbox_set_text(mbox, "#FF8000 hekate Configuration#\n\n#96FF00 The configuration was saved to sd card!#");
+		lv_mbox_set_text(mbox, "#FF8000 Exoboot Configuration#\n\n#96FF00 The configuration was saved to sd card!#");
 	else
-		lv_mbox_set_text(mbox, "#FF8000 hekate Configuration#\n\n#FFDD00 Failed to save the configuration#\n#FFDD00 to sd card!#");
+		lv_mbox_set_text(mbox, "#FF8000 Exoboot Configuration#\n\n#FFDD00 Failed to save the configuration#\n#FFDD00 to sd card!#");
 	lv_mbox_add_btns(mbox, mbox_btn_map, NULL);
 	lv_obj_set_top(mbox, true);
 
-	nyx_options_clear_ini_changes_made();
+	if (!res)
+		nyx_options_clear_ini_changes_made();
 
 	sd_unmount();
 
