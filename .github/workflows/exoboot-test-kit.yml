@@ -1,0 +1,20 @@
+name: Exoboot test kit
+on:
+  push:
+    paths:
+      - 'tools/package_exoboot_test.py'
+      - 'tools/test_package_exoboot_test.py'
+      - '.github/workflows/exoboot-test-kit.yml'
+  pull_request:
+    paths:
+      - 'tools/package_exoboot_test.py'
+      - 'tools/test_package_exoboot_test.py'
+      - '.github/workflows/exoboot-test-kit.yml'
+permissions:
+  contents: read
+jobs:
+  package-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/test_package_exoboot_test.py
