@@ -93,6 +93,52 @@ static inline uint64_t exo_efi_protocol_lookup(struct exo_efi_services *s,
     }
     return locate?EXO_EFI_NOT_FOUND:known?EXO_EFI_UNSUPPORTED:EXO_EFI_INVALID;
 }
+/* Static registry enumeration. ByRegisterNotify is unsupported.
+ * Deduplicate handles, preserve deterministic registration order. */
+static inline uint64_t exo_efi_handles(struct exo_efi_services *s,unsigned pool,const uint64_t a[5])
+{
+    struct exo_efi_memory_call *c=&s->memory;
+    unsigned char guid[16],wire[EXO_EFI_PROTOCOL_LIMIT*8];
+    uint64_t handles[EXO_EFI_PROTOCOL_LIMIT];
+    unsigned count=0;
+    if(a[0]>2)return EXO_EFI_INVALID;
+    if(a[0]==1)return EXO_EFI_UNSUPPORTED;
+    if(a[0]==2&&(exo_efi_call_span(c,a[1],16,1,EXO_GMEM_READ)||
+       exo_gmem_read(c->ram,a[1],guid,16)))return EXO_EFI_INVALID;
+    if(a[2]||exo_efi_call_span(c,a[3],8,8,EXO_GMEM_WRITE))return EXO_EFI_INVALID;
+    for(unsigned i=0;i<s->protocol_count;i++){
+        const struct exo_efi_protocol_entry *e=&s->protocols[i];
+        if(a[0]==2&&memcmp(e->guid,guid,16))continue;
+        unsigned j=0;while(j<count&&handles[j]!=e->handle)j++;
+        if(j==count){handles[count]=e->handle;exo_efi_mem_put(wire+8*count,e->handle,8);count++;}
+    }
+    if(!count)return EXO_EFI_NOT_FOUND;
+    size_t bytes=8u*count;
+    if(pool){
+        if(exo_efi_call_span(c,a[4],8,8,EXO_GMEM_WRITE)||
+           exo_efi_call_overlap(a[3],8,a[4],8))return EXO_EFI_INVALID;
+        /* Reserve the allocation before publishing either output.
+         * Outputs must not reside in the newly allocated free range. */
+        for(size_t i=0;i<c->memory->count;i++){
+            struct exo_efi_range q=c->memory->ranges[i];
+            if(q.type==EXO_EFI_CONVENTIONAL&&
+               (exo_efi_call_overlap(q.base,(size_t)q.pages*EXO_EFI_PAGE,a[3],8)||
+                exo_efi_call_overlap(q.base,(size_t)q.pages*EXO_EFI_PAGE,a[4],8)))return EXO_EFI_INVALID;
+        }
+        uint64_t alloc[5]={EXO_EFI_BOOT_DATA,bytes,a[4],0,0},ptr;
+        uint64_t rc=exo_efi_pool_allocate(s,alloc);if(rc)return rc;
+        if(exo_efi_call_read64(c,a[4],&ptr)||exo_gmem_write(c->ram,ptr,wire,bytes)||
+           exo_efi_call_put(c,a[3],count,8))return EXO_EFI_INVALID;
+        return 0;
+    }
+    uint64_t cap;
+    if(exo_efi_call_read64(c,a[3],&cap))return EXO_EFI_INVALID;
+    if(cap<bytes)return exo_efi_call_put(c,a[3],bytes,8)?EXO_EFI_INVALID:EXO_EFI_BUFFER_SMALL;
+    if(exo_efi_call_span(c,a[4],bytes,8,EXO_GMEM_WRITE)||
+       exo_efi_call_overlap(a[3],8,a[4],bytes))return EXO_EFI_INVALID;
+    return exo_gmem_write(c->ram,a[4],wire,bytes)||
+        exo_efi_call_put(c,a[3],bytes,8)?EXO_EFI_INVALID:0;
+}
 /* Signature matches the AMD64 trap dispatcher without depending on it. */
 static inline uint64_t exo_efi_services_dispatch(void *ctx,unsigned slot,const uint64_t a[5])
 {
@@ -102,6 +148,8 @@ static inline uint64_t exo_efi_services_dispatch(void *ctx,unsigned slot,const u
     case 5:return exo_efi_pool_allocate(s,a);
     case 6:return exo_efi_pool_free(s,a[0]);
     case 16:return exo_efi_protocol_lookup(s,0,a);
+    case 19:return exo_efi_handles(s,0,a);
+    case 36:return exo_efi_handles(s,1,a);
     case 37:return exo_efi_protocol_lookup(s,1,a);
     case 40:case 41:case 42:return exo_efi_util_dispatch(&s->memory,slot,a);
     default:return exo_efi_memory_dispatch(&s->memory,slot,a);
