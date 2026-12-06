@@ -1,0 +1,16 @@
+name: Exoboot trace host interoperability
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  wire:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic tests/exoboot_trace_fixture.c -o /tmp/exo-fixture
+          /tmp/exo-fixture > /tmp/exo-trace.bin
+          python3 tests/test_exoboot_trace_decode.py /tmp/exo-trace.bin
+          python3 tools/exoboot/trace_decode.py /tmp/exo-trace.bin > /tmp/exo-trace.json
