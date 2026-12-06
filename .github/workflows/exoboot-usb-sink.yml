@@ -1,0 +1,24 @@
+name: Exoboot BDK USB sink
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cc -std=gnu11 -Wall -Wextra -Werror -Ibdk -fsanitize=undefined tests/exoboot_usb_sink.c -o /tmp/exo-usb
+          /tmp/exo-usb
+  arm-compile:
+    runs-on: ubuntu-24.04
+    container: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          export PATH="$DEVKITARM/bin:$PATH"
+          arm-none-eabi-gcc -std=gnu11 -march=armv4t -mthumb -Wall -Wextra -Werror -Ibdk -c tests/exoboot_usb_sink.c -o /tmp/exo-usb.o
