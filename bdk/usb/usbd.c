@@ -21,6 +21,7 @@
 
 #include <usb/usbd.h>
 #include <usb/usb_session.h>
+#include <usb/usb_edci_transfer.h>
 
 struct exo_usb_session exo_usb_gadget_session;
 #include <usb/usb_descriptor_types.h>
@@ -672,13 +673,15 @@ void usbd_end(bool reset_ep, bool only_controller)
 		_usb_device_power_down();
 }
 
-static void _usbd_mark_ep_complete(u32 endpoint)
+static int _usbd_mark_ep_complete(u32 endpoint)
 {
 	u32 complete_bit;
 	usb_hw_ep_t actual_ep = (endpoint & 2) >> 1;
 	usb_dir_t direction = endpoint & 1;
 
-	usbd_flush_endpoint(endpoint);
+	int rc = usbd_flush_endpoint(endpoint);
+	if (rc)
+		return rc; // DMA may still own the descriptors.
 
 	memset((void *)&usbdaemon->dtds[endpoint * 4], 0, sizeof(dTD_t) * 4);
 	memset((void *)&usbdaemon->qhs[endpoint],      0, sizeof(dQH_t));
@@ -691,7 +694,8 @@ static void _usbd_mark_ep_complete(u32 endpoint)
 	else
 		complete_bit = USB2D_ENDPT_STATUS_RX_OFFSET << actual_ep;
 
-	usbd_otg->regs->endptcomplete |= complete_bit;
+	usbd_otg->regs->endptcomplete = complete_bit;
+	return USB_RES_OK;
 }
 
 static usb_ep_status_t _usbd_get_ep_status(usb_ep_t endpoint)
@@ -757,7 +761,9 @@ static int _usbd_ep_operation(usb_ep_t endpoint, u8 *buf, u32 len, u32 sync_time
 	u32 length_left = len;
 	u32 dtd_ep_idx = endpoint * 4;
 
-	_usbd_mark_ep_complete(endpoint);
+	int reset_rc = _usbd_mark_ep_complete(endpoint);
+	if (reset_rc)
+		return reset_rc;
 
 	if (endpoint == USB_EP_CTRL_OUT)
 		usbdaemon->qhs[endpoint].ep_capabilities = USB_QHD_EP_CAP_IOS_ENABLE;
@@ -843,7 +849,11 @@ static int _usbd_ep_operation(usb_ep_t endpoint, u8 *buf, u32 len, u32 sync_time
 			res = USB2_ERROR_XFER_EP_DISABLED;
 out:
 		if (res)
-			_usbd_mark_ep_complete(endpoint);
+		{
+			int stop_rc = _usbd_mark_ep_complete(endpoint);
+			if (stop_rc)
+				return stop_rc; // Do not claim DMA completion.
+		}
 		else if (_usbd_get_ep_status(endpoint) != USB_EP_STATUS_IDLE)
 			res = USB_ERROR_XFER_ERROR;
 
@@ -1670,6 +1680,88 @@ int usb_device_class_send_hid_report(void *rpt_buffer, u32 rpt_size)
 	}
 
 	return USB_RES_OK;
+}
+
+/* No production path selects this adapter. Limit to one dTD so the
+ * hardware residue is unambiguous and a short transfer is representable. */
+static struct exo_usb_transfer edci_transfer;
+static usb_ep_t edci_transfer_ep;
+
+static bool _exo_edci_owned(void)
+{
+	return hw_get_chip_id() == GP_HIDREV_MAJOR_T210 &&
+	       exo_usb_gadget_session.owner == EXO_USB_EDCI_EXPERIMENT &&
+	       exo_usb_gadget_session.phase == EXO_USB_RUNNING &&
+	       usb_init_done && usbd_otg && usbdaemon;
+}
+
+int exo_edci_start(usb_dir_t direction, void *buffer, uint32_t length, uint32_t budget_ms)
+{
+	if (!_exo_edci_owned() || !usbd_otg->configuration_set ||
+	    (direction != USB_DIR_IN && direction != USB_DIR_OUT) ||
+	    !buffer || ((uptr)buffer % USB_EP_BUFFER_ALIGN) ||
+	    length > USB_TD_BUFFER_MAX_SIZE || edci_transfer.state != EXO_XFER_IDLE)
+		return 0;
+
+	usb_ep_t ep = direction == USB_DIR_IN ? USB_EP_BULK_IN : USB_EP_BULK_OUT;
+	usb_ep_status_t status = _usbd_get_ep_status(ep);
+	if (status != USB_EP_STATUS_IDLE && status != USB_EP_STATUS_NO_CONFIG)
+		return 0;
+	if (!exo_xfer_start(&edci_transfer, buffer, length, get_tmr_ms(), budget_ms))
+		return 0;
+	edci_transfer_ep = ep;
+	if (_usbd_ep_operation(ep, buffer, length, USB_XFER_START))
+		exo_xfer_cancel(&edci_transfer);
+	/* Accepted means the buffer is reserved, not that submission succeeded. */
+	return 1;
+}
+
+enum exo_xfer_state exo_edci_poll(void)
+{
+	if (edci_transfer.state != EXO_XFER_PENDING)
+		return edci_transfer.state;
+	u32 now = get_tmr_ms();
+	if (!_exo_edci_owned() || !usbd_otg->configuration_set)
+		return exo_xfer_poll(&edci_transfer, EXO_XFER_FAULT, 0, now);
+	usb_ep_t ep = edci_transfer_ep;
+	usb_ep_status_t status = _usbd_get_ep_status(ep);
+	if (status == USB_EP_STATUS_ACTIVE)
+		return exo_xfer_poll(&edci_transfer, EXO_XFER_BUSY, 0, now);
+	if (status != USB_EP_STATUS_IDLE ||
+	    usbdaemon->ep_bytes_requested[ep] != edci_transfer.requested)
+		return exo_xfer_poll(&edci_transfer, EXO_XFER_FAULT, 0, now);
+
+	u32 token = usbdaemon->dtds[ep * 4].info;
+	u32 complete_bit = ep == USB_EP_BULK_IN ?
+		USB2D_ENDPT_STATUS_TX_OFFSET << 1 : USB2D_ENDPT_STATUS_RX_OFFSET << 1;
+	if (!(usbd_otg->regs->endptcomplete & complete_bit) ||
+	    (token & (USB_QHD_TOKEN_ACTIVE | USB_QHD_TOKEN_HALTED |
+	              USB_QHD_TOKEN_BUFFER_ERROR | USB_QHD_TOKEN_XFER_ERROR)))
+		return exo_xfer_poll(&edci_transfer, EXO_XFER_FAULT, 0, now);
+	u32 residue = (token >> USB_QHD_TOKEN_TOTAL_BYTES_SHIFT) & 0x7FFF;
+	if (residue > edci_transfer.requested)
+		return exo_xfer_poll(&edci_transfer, EXO_XFER_FAULT, 0, now);
+	if (ep == USB_EP_BULK_OUT)
+		bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY, false);
+	return exo_xfer_poll(&edci_transfer, EXO_XFER_DONE,
+	                     edci_transfer.requested - residue, now);
+}
+
+int exo_edci_cancel(void)
+{
+	if (!_exo_edci_owned() || !exo_xfer_cancel(&edci_transfer))
+		return 0;
+	/* A failed flush retains the buffer and allows a later cancel retry. */
+	if (_usbd_mark_ep_complete(edci_transfer_ep))
+		return 0;
+	if (edci_transfer_ep == USB_EP_BULK_OUT)
+		bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY, false);
+	return exo_xfer_cancel_ack(&edci_transfer, 1);
+}
+
+int exo_edci_finish(uint32_t *actual)
+{
+	return _exo_edci_owned() && exo_xfer_finish(&edci_transfer, actual);
 }
 
 void usb_device_get_ops(usb_ops_t *ops)
