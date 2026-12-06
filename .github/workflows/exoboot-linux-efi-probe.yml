@@ -52,7 +52,9 @@ jobs:
           import re
           log=open('/tmp/linux-probe.log').read()
           m=re.search(r'^LINUX_EFI_STOP .*retired=(\d+)',log,re.M)
-          assert m and int(m.group(1))>700391, "Linux must cross the previous REPE CMPSB boundary"
+          assert m and int(m.group(1))>704069, "Linux must cross the previous EFI_BUFFER_TOO_SMALL image exit"
+          assert re.search(r'^LINUX_EFI_MAP .*desc=40 desc_valid=1 status=8000000000000005 ',log,re.M), "Missing size-probe descriptor geometry"
+          assert re.search(r'^LINUX_EFI_MAP .*desc=40 desc_valid=1 status=0 ',log,re.M), "Missing successful Linux memory map"
           assert re.search(r'^LINUX_EFI_CPUID .*leaf=00000001 .*edx=0000a070$',log,re.M), "Missing qualified TSC feature evidence"
           traces=re.findall(r'^LINUX_EFI_INSN rip=([0-9a-f]+) next=([0-9a-f]+) ',log,re.M)
           assert traces, "Missing instruction-level evidence"

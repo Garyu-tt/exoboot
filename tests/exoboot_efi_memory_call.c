@@ -17,7 +17,24 @@ int main(void)
     m.ranges[1].base=BASE+8192;
     assert(!exo_efi_call_init(&c,&m,&g,0x123));
     uint64_t a[5]={BASE,0,BASE+8,BASE+16,BASE+24};
+    assert(!exo_efi_call_put(&c,BASE+8,UINT64_C(0x123456789abcdef0),8));
+    assert(!exo_efi_call_put(&c,BASE+24,UINT64_C(0x1122334400000000),8));
+    memset(ram+256,0xa5,80);
     assert(exo_efi_memory_dispatch(&c,4,a)==EXO_EFI_BUFFER_SMALL&&get(&c,BASE)==80);
+    assert(get(&c,BASE+16)==40&&get(&c,BASE+24)==UINT64_C(0x1122334400000001));
+    assert(get(&c,BASE+8)==UINT64_C(0x123456789abcdef0)&&m.key==2);
+    for(unsigned i=0;i<80;i++)assert(ram[256+i]==0xa5);
+    assert(!exo_efi_call_put(&c,BASE,79,8));
+    a[1]=BASE+256;
+    a[3]=BASE+8; /* Overlapping output: reject before mutating any scalar. */
+    assert(exo_efi_memory_dispatch(&c,4,a)==EXO_EFI_INVALID&&get(&c,BASE)==79);
+    a[3]=BASE+16;
+    a[4]=BASE+sizeof ram;
+    assert(exo_efi_memory_dispatch(&c,4,a)==EXO_EFI_INVALID&&get(&c,BASE)==79);
+    a[4]=BASE+24;
+    assert(exo_efi_memory_dispatch(&c,4,a)==EXO_EFI_BUFFER_SMALL&&get(&c,BASE)==80);
+    for(unsigned i=0;i<80;i++)assert(ram[256+i]==0xa5);
+    assert(get(&c,BASE+8)==UINT64_C(0x123456789abcdef0)&&m.key==2);
     a[1]=BASE+256;
     assert(!exo_efi_memory_dispatch(&c,4,a)&&get(&c,BASE+8)==2&&get(&c,BASE+16)==40);
     assert(ram[24]==1&&ram[256]==EXO_EFI_BOOT_DATA);
