@@ -50,6 +50,13 @@ typedef enum _usb_gadget_type
 	USB_GADGET_HID_TOUCHPAD = 2,
 } usb_gadget_type;
 
+/* Explicit classification: enum ordering must not select a USB class. */
+static inline int usb_gadget_is_hid(usb_gadget_type gadget)
+{
+	return gadget == USB_GADGET_HID_GAMEPAD || gadget == USB_GADGET_HID_TOUCHPAD;
+}
+
+
 typedef enum {
 	USB_DIR_OUT = 0,
 	USB_DIR_IN  = 1,
