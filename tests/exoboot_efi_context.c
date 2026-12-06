@@ -45,6 +45,7 @@ int main(void)
     cpu=c.initial;sp=c.initial.rsp-48;
     assert(!exo_efi_call_put(&c.services.memory,sp,c.initial.rip,8));
     cpu.rip=c.trap_base+16*EXO_EFI_BS_EXIT;cpu.rsp=sp;
+    /* A foreign handle must not terminate the active image. */
     cpu.rcx=2;cpu.rdx=EXO_EFI_ERROR(9);cpu.r8=0;cpu.r9=0;
     assert(exo_efi_context_step(&c,&cpu)==1&&c.active&&cpu.rax==EXO_EFI_INVALID);
     cpu.rip=c.trap_base+16*EXO_EFI_BS_EXIT;cpu.rsp=sp;
