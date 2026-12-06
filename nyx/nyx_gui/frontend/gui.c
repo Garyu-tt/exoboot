@@ -87,6 +87,8 @@ typedef struct _jc_lv_driver_t
 	u32 console_timeout;
 	u32 dpad_previous;
 	u32 dpad_time;
+	lv_obj_t *dpad_focus; /* Identity only; validate with live hit testing before use. */
+	bool dpad_block_press;
 } jc_lv_driver_t;
 
 static jc_lv_driver_t jc_drv_ctx;
@@ -461,8 +463,82 @@ static bool _fts_touch_read(lv_indev_data_t *data)
 	return false; // No buffering so no more data read.
 }
 
-/* D-pad supplements the existing pointer driver; no direct action dispatch.
- * Native LVGL hit testing, modal dialogs and confirmations remain in control. */
+/* Match LVGL pointer hit testing, including modal occlusion. Never call
+ * a focused action directly: the pointer driver owns press/release. */
+static lv_obj_t *_exo_hit(lv_obj_t *obj, int x, int y)
+{
+	lv_area_t a;
+	if (lv_obj_get_hidden(obj))
+		return NULL;
+	lv_obj_get_coords(obj, &a);
+	if (x < a.x1 || x > a.x2 || y < a.y1 || y > a.y2)
+		return NULL;
+	for (lv_obj_t *child = lv_obj_get_child(obj, NULL); child;
+	     child = lv_obj_get_child(obj, child))
+	{
+		lv_obj_t *hit = _exo_hit(child, x, y);
+		if (hit)
+			return hit;
+	}
+	return lv_obj_get_click(obj) ? obj : NULL;
+}
+
+static lv_obj_t *_exo_live_hit(int x, int y)
+{
+	lv_obj_t *hit = _exo_hit(lv_layer_top(), x, y);
+	return hit ? hit : _exo_hit(lv_scr_act(), x, y);
+}
+
+static bool _exo_selectable(lv_obj_t *obj)
+{
+	if (!obj || !lv_obj_get_click(obj))
+		return false;
+	lv_obj_type_t type;
+	lv_obj_get_type(obj, &type);
+	for (unsigned i = 0; i < LV_MAX_ANCESTOR_NUM && type.type[i]; i++)
+		if (!strcmp(type.type[i], "lv_btn"))
+			return lv_btn_get_state(obj) != LV_BTN_STATE_INA &&
+			       lv_btn_get_action(obj, LV_BTN_ACTION_CLICK);
+	return false;
+}
+
+typedef struct {
+	int x, y, dx, dy;
+	int score, next_x, next_y;
+	lv_obj_t *current, *next;
+} exo_focus_search_t;
+
+static void _exo_find_focus(lv_obj_t *obj, exo_focus_search_t *q)
+{
+	if (lv_obj_get_hidden(obj))
+		return;
+	if (obj != q->current && _exo_selectable(obj))
+	{
+		lv_area_t a;
+		lv_obj_get_coords(obj, &a);
+		int x = (a.x1 + a.x2) / 2, y = (a.y1 + a.y2) / 2;
+		int vx = x - q->x, vy = y - q->y;
+		int forward = vx * q->dx + vy * q->dy;
+		int cross = vx * q->dy - vy * q->dx;
+		if (cross < 0) cross = -cross;
+		if (forward > 0 && x >= 0 && x < LV_HOR_RES &&
+		    y >= 0 && y < LV_VER_RES)
+		{
+			int score = forward + 4 * cross;
+			if (score < q->score && _exo_live_hit(x, y) == obj)
+			{
+				q->score = score;
+				q->next = obj;
+				q->next_x = x;
+				q->next_y = y;
+			}
+		}
+	}
+	for (lv_obj_t *child = lv_obj_get_child(obj, NULL); child;
+	     child = lv_obj_get_child(obj, child))
+		_exo_find_focus(child, q);
+}
+
 static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
 {
 	u32 direction = pad->buttons & JC_BTNS_DIRECTION_PAD;
@@ -474,8 +550,35 @@ static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
 	if (!changed && (u32)(now - jc_drv_ctx.dpad_time) < 150)
 		return false;
 	jc_drv_ctx.dpad_time = now;
-	jc_drv_ctx.pos_x += (pad->right ? 64 : 0) - (pad->left ? 64 : 0);
-	jc_drv_ctx.pos_y += (pad->down ? 48 : 0) - (pad->up ? 48 : 0);
+	int dx = (int)pad->right - (int)pad->left;
+	int dy = (int)pad->down - (int)pad->up;
+	if (dx && dy) dy = 0;
+	if (!dx && !dy) return false;
+	exo_focus_search_t q = {
+		.x = jc_drv_ctx.pos_x, .y = jc_drv_ctx.pos_y,
+		.dx = dx, .dy = dy, .score = 0x7FFFFFFF,
+		.current = _exo_live_hit(jc_drv_ctx.pos_x, jc_drv_ctx.pos_y)
+	};
+	_exo_find_focus(lv_layer_top(), &q);
+	_exo_find_focus(lv_scr_act(), &q);
+	if (q.next)
+	{
+		jc_drv_ctx.pos_x = q.next_x;
+		jc_drv_ctx.pos_y = q.next_y;
+		jc_drv_ctx.dpad_focus = q.next;
+	}
+	else if (_exo_selectable(q.current))
+	{
+		/* Stop at an edge rather than jumping into a different control. */
+		jc_drv_ctx.dpad_focus = q.current;
+	}
+	else
+	{
+		/* Legacy sliders, lists and dialogs retain pointer movement. */
+		jc_drv_ctx.dpad_focus = NULL;
+		jc_drv_ctx.pos_x += dx * 64;
+		jc_drv_ctx.pos_y += dy * 48;
+	}
 	return true;
 }
 
@@ -487,6 +590,8 @@ static bool _jc_virt_mouse_read(lv_indev_data_t *data)
 	if (!jc_pad)
 	{
 		jc_drv_ctx.dpad_previous = 0;
+		jc_drv_ctx.dpad_focus = NULL;
+		jc_drv_ctx.dpad_block_press = false;
 		data->state = LV_INDEV_STATE_REL;
 		return false;
 	}
@@ -604,6 +709,7 @@ console:
 	}
 
 	// Calculate new cursor position.
+	int old_x = jc_drv_ctx.pos_x, old_y = jc_drv_ctx.pos_y;
 	if (!n_cfg.jc_force_right)
 	{
 		// Left stick X.
@@ -665,6 +771,8 @@ console:
 		}
 	}
 
+	if (old_x != jc_drv_ctx.pos_x || old_y != jc_drv_ctx.pos_y)
+		jc_drv_ctx.dpad_focus = NULL;
 	bool dpad_moved = _exo_dpad_move(jc_pad);
 
 	// Ensure value inside screen limits.
@@ -678,12 +786,26 @@ console:
 	else if (jc_drv_ctx.pos_y > 719)
 		jc_drv_ctx.pos_y = 719;
 
+	/* A modal or tab may replace a previously focused object. Don't send
+	 * a held confirm press to a different target. */
+	bool confirm = jc_pad->a || jc_pad->zl || jc_pad->zr;
+	if (jc_drv_ctx.dpad_focus &&
+	    _exo_live_hit(jc_drv_ctx.pos_x, jc_drv_ctx.pos_y) != jc_drv_ctx.dpad_focus)
+	{
+		jc_drv_ctx.dpad_focus = NULL;
+		jc_drv_ctx.dpad_block_press = confirm;
+	}
+	if (!confirm)
+		jc_drv_ctx.dpad_block_press = false;
+	if (jc_drv_ctx.dpad_block_press)
+		data->state = LV_INDEV_STATE_REL;
+
 	// Set cursor position.
 	data->point.x = jc_drv_ctx.pos_x;
 	data->point.y = jc_drv_ctx.pos_y;
 
 	// Auto hide cursor.
-	if (dpad_moved || jc_drv_ctx.pos_x != jc_drv_ctx.pos_last_x || jc_drv_ctx.pos_y != jc_drv_ctx.pos_last_y)
+	if (dpad_moved || jc_drv_ctx.dpad_focus || jc_drv_ctx.pos_x != jc_drv_ctx.pos_last_x || jc_drv_ctx.pos_y != jc_drv_ctx.pos_last_y)
 	{
 		jc_drv_ctx.pos_last_x = jc_drv_ctx.pos_x;
 		jc_drv_ctx.pos_last_y = jc_drv_ctx.pos_y;
