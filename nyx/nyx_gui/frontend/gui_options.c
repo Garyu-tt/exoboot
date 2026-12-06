@@ -1558,9 +1558,9 @@ lv_res_t create_win_nyx_options(lv_obj_t *parrent_btn)
 	label_txt2 = lv_label_create(l_cont, NULL);
 	lv_label_set_recolor(label_txt2, true);
 	lv_label_set_static_text(label_txt2,
-		"Select what screen to show on Nyx boot.\n"
-		"#FF8000 All Configs:# #C7EA46 Combines More configs into Launch empty slots.#\n"
-		"#FF8000 Launch / More Configs:# #C7EA46 Uses the classic divided view.#");
+		"Select the initial Exoboot screen.\n"
+		"#FF8000 All Configs:# #C7EA46 Combines main and additional boot entries.#\n"
+		"#FF8000 Launch / More Configs:# #C7EA46 Opens the selected boot source list.#");
 	lv_obj_set_style(label_txt2, &hint_small_style);
 	lv_obj_align(label_txt2, label_txt, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 4);
 
@@ -1578,9 +1578,9 @@ lv_res_t create_win_nyx_options(lv_obj_t *parrent_btn)
 	label_txt2 = lv_label_create(sw_h2, NULL);
 	lv_label_set_recolor(label_txt2, true);
 	lv_label_set_static_text(label_txt2,
-		"Sets the boot entries per line to 5. (Default is 4)\n"
-		"#C7EA46 This allows a total of 10 boot entries to be shown in Launch#\n"
-		"#C7EA46 and More Configs sections.#\n\n\n");
+		"Show up to 10 entries instead of 8.\n"
+		"#C7EA46 This applies to the Boot Manager#\n"
+		"#C7EA46 and Additional Boot Entries.#\n\n\n");
 	lv_obj_set_style(label_txt2, &hint_small_style);
 	lv_obj_align(label_txt2, btn2, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 12);
 
@@ -1681,10 +1681,8 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 	lv_obj_t *ddlist = lv_ddlist_create(parent, NULL);
 	lv_ddlist_set_draw_arrow(ddlist, true);
 	lv_ddlist_set_options(ddlist,
-		"No bootlogo\n1 second\n2 seconds\n3 seconds\n4 seconds\n5 seconds\n6 seconds\n"
-		"7 seconds\n8 seconds\n9 seconds\n10 seconds\n11 seconds\n12 seconds\n13 seconds\n"
-		"14 seconds\n15 seconds\n16 seconds\n17 seconds\n18 seconds\n19 seconds\n20 seconds");
-	lv_ddlist_set_selected(ddlist, h_cfg.bootwait <= 20 ? h_cfg.bootwait : 20);
+		"No bootlogo\n1 second\n2 seconds\n3 seconds\n4 seconds\n5 seconds\n6 seconds");
+	lv_ddlist_set_selected(ddlist, h_cfg.bootwait <= 6 ? h_cfg.bootwait : 6);
 	lv_obj_set_width(ddlist, 230);
 	lv_obj_set_pos(ddlist, 380, 203);
 	lv_ddlist_set_action(ddlist, _autoboot_delay_action);
