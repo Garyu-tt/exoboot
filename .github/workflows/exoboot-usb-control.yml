@@ -1,0 +1,14 @@
+name: Exoboot EXR control requests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cc -std=gnu11 -Wall -Wextra -Werror -Ibdk tests/exoboot_usb_control.c -o /tmp/exo-control
+          /tmp/exo-control
