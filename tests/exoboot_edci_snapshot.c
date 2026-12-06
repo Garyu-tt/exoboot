@@ -2,11 +2,11 @@
 #include <assert.h>
 #include <stdio.h>
 #include "../exoboot/remote/edci_snapshot.h"
-static unsigned inits,enums,ends,writes,fail_init,fail_enum,fail_write,abort_after;
+static unsigned inits,enums,ends,writes,fail_init,fail_enum,fail_write,abort_after,fail_control,is_suspended;
 static int init(void){inits++;return fail_init;}
 static void end(bool reset,bool only){ends++;assert(reset!=only);}
-static int control(u32 *p){(void)p;return 0;}
-static bool suspended(void){return false;}
+static int control(u32 *p){(void)p;return fail_control;}
+static bool suspended(void){return is_suspended!=0;}
 static int write_packet(u8 *p,u32 n,u32 *done,u32 timeout)
 {
     struct exo_remote_frame f;
@@ -44,5 +44,11 @@ int main(void)
     assert(ends==4&&writes==4);fail_write=0;
     abort_after=5;assert(exo_edci_snapshot(&v,1,packet,cap,1,2,1,1,cancel,0)==-1);
     assert(ends==5&&writes==5);
+    abort_after=0;fail_control=1;
+    assert(exo_edci_snapshot(&v,1,packet,cap,1,2,1,1,cancel,0)==-1);
+    assert(ends==6&&writes==5);fail_control=0;
+    is_suspended=1;
+    assert(exo_edci_snapshot(&v,1,packet,cap,1,2,1,1,cancel,0)==-1);
+    assert(ends==7&&writes==5);
     puts("EDCI snapshot lifecycle PASS");return 0;
 }
