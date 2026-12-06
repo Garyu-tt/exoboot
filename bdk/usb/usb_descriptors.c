@@ -18,6 +18,7 @@
 
 #include <usb/usb_descriptor_types.h>
 #include <utils/types.h>
+#include "../../exoboot/remote/usb_descriptor.h"
 
 static usb_dev_descr_t usb_device_descriptor_ums =
 {
@@ -540,3 +541,27 @@ usb_desc_t usb_gadget_hid_touch_descriptors =
 	.ms_cid    = &usb_ms_cid_descriptor,
 	.mx_ext    = &usb_ms_ext_prop_descriptor_hid
 };
+
+
+/* Dedicated storage: never reuse or mutate UMS/HID descriptors. No hardware
+ * identity is assigned by default; caller supplies authorized IDs. */
+usb_desc_t *usb_exr_prepare_descriptors(u16 vid, u16 pid)
+{
+	static usb_dev_descr_t dev;
+	static usb_dev_qual_descr_t qualifier;
+	static usb_cfg_simple_descr_t config, other;
+	static usb_desc_t desc;
+	struct exo_usb_descriptors raw;
+	_Static_assert(sizeof(dev) == EXO_USB_DEVICE_BYTES, "device size");
+	_Static_assert(sizeof(qualifier) == EXO_USB_QUALIFIER_BYTES, "qualifier size");
+	_Static_assert(sizeof(config) == EXO_USB_CONFIG_BYTES, "config size");
+	if (exo_usb_describe(&raw, vid, pid, 1))
+		return NULL;
+	memcpy(&dev, raw.device, sizeof(dev));
+	memcpy(&qualifier, raw.qualifier, sizeof(qualifier));
+	memcpy(&config, raw.config, sizeof(config));
+	memcpy(&other, raw.other, sizeof(other));
+	desc = (usb_desc_t){ .dev = &dev, .dev_qual = &qualifier,
+		.cfg = &config, .cfg_other = &other };
+	return &desc;
+}
