@@ -22,6 +22,7 @@
 #include <string.h>
 
 #include <usb/usbd.h>
+#include <usb/usb_session.h>
 #include <gfx_utils.h>
 #include <soc/hw_init.h>
 #include <soc/timer.h>
@@ -1812,6 +1813,11 @@ static inline void _system_maintainance(usbd_gadget_ums_t *ums)
 
 int usb_device_gadget_ums(usb_ctxt_t *usbs)
 {
+	if (!exo_usb_acquire(&exo_usb_gadget_session, EXO_USB_UMS))
+	{
+		usbs->set_text(usbs->label, "#FFDD00 Error:# USB gadget busy");
+		return 1;
+	}
 	int res = 0;
 	usbd_gadget_ums_t ums = {0};
 
@@ -1828,7 +1834,9 @@ int usb_device_gadget_ums(usb_ctxt_t *usbs)
 
 	if (usb_ops.usb_device_init())
 	{
+		exo_usb_stopping(&exo_usb_gadget_session, EXO_USB_UMS);
 		usb_ops.usbd_end(false, true);
+		exo_usb_release(&exo_usb_gadget_session, EXO_USB_UMS);
 		return 1;
 	}
 
@@ -1897,6 +1905,7 @@ int usb_device_gadget_ums(usb_ctxt_t *usbs)
 	if (usb_ops.usb_device_class_send_max_lun(0)) // One device for now.
 		goto usb_enum_error;
 
+	exo_usb_running(&exo_usb_gadget_session, EXO_USB_UMS);
 	ums.set_text(ums.label, "#C7EA46 Status:# Started UMS");
 
 	// If partition sectors are not set get them from hardware.
@@ -1964,7 +1973,9 @@ exit:
 		emmc_end();
 
 init_fail:
+	exo_usb_stopping(&exo_usb_gadget_session, EXO_USB_UMS);
 	usb_ops.usbd_end(true, false);
+	exo_usb_release(&exo_usb_gadget_session, EXO_USB_UMS);
 
 	return res;
 }

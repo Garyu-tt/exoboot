@@ -20,6 +20,9 @@
 #include <stdlib.h>
 
 #include <usb/usbd.h>
+#include <usb/usb_session.h>
+
+struct exo_usb_session exo_usb_gadget_session;
 #include <usb/usb_descriptor_types.h>
 #include "../../exoboot/remote/usb_control.h"
 #include <usb/usb_t210.h>
