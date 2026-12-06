@@ -35,6 +35,7 @@
 #include "../../../exoboot/storage/qcow2_ro.h"
 #include "../../../exoboot/storage/partition_inspect.h"
 #include "../../../exoboot/remote/export.h"
+#include "../../../bootloader/skrillex_route.h"
 
 extern volatile boot_cfg_t *b_cfg;
 extern volatile nyx_storage_t *nyx_str;
@@ -1821,15 +1822,21 @@ static u32 _boot_list_source(lv_obj_t *win, bool more_cfg, u32 count, u32 limit)
 		if (count >= limit)
 			break;
 		bool payload = false;
+		struct skr_entry skr = {0};
 		LIST_FOREACH_ENTRY(ini_kv_t, kv, &sec->kvs, link)
+		{
 			if (!strcmp(kv->key, "payload"))
 				payload = true;
+			skr_entry_add(&skr, kv->key, kv->val);
+		}
+		enum skr_route route = skr_entry_route(&skr);
 
 		lv_obj_t *button = lv_btn_create(win, NULL);
 		lv_btn_set_fit(button, false, false);
 		lv_btn_set_layout(button, LV_LAYOUT_OFF);
 		lv_btn_set_style(button, LV_BTN_STYLE_REL, &normal);
 		lv_btn_set_style(button, LV_BTN_STYLE_PR, &pressed);
+		lv_btn_set_style(button, LV_BTN_STYLE_INA, lv_theme_get_current()->btn.ina);
 		lv_obj_set_size(button, 1160, 47);
 		lv_obj_set_pos(button, 40, 12 + count * 52);
 		lv_btn_ext_t *ext = lv_obj_get_ext_attr(button);
@@ -1842,9 +1849,15 @@ static u32 _boot_list_source(lv_obj_t *win, bool more_cfg, u32 count, u32 limit)
 		lv_label_set_text(name, sec->name);
 		lv_obj_align(name, NULL, LV_ALIGN_IN_LEFT_MID, 18, 0);
 		lv_obj_t *source = lv_label_create(button, NULL);
-		lv_label_set_static_text(source, more_cfg ?
-			(payload ? "Additional / Payload" : "Additional / System") :
+		lv_label_set_static_text(source, route == SKR_INVALID ? "Invalid Skrillex entry" :
+			route == SKR_PAYLOAD ? (more_cfg ? "Additional / Skrillex" : "Main / Skrillex") :
+			more_cfg ? (payload ? "Additional / Payload" : "Additional / System") :
 			(payload ? "Main / Payload" : "Main / System"));
+		if (route == SKR_INVALID)
+		{
+			lv_obj_set_click(button, false);
+			lv_btn_set_state(button, LV_BTN_STATE_INA);
+		}
 		lv_obj_align(source, NULL, LV_ALIGN_IN_RIGHT_MID, -18, 0);
 		count++;
 	}
