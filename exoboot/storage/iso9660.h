@@ -10,6 +10,7 @@ struct exo_iso_info {
     uint32_t volume_blocks;
     char volume_id[33];
     unsigned boot_record_present;
+    uint32_t boot_catalog_lba;
 };
 static inline uint32_t exo_iso_le32(const unsigned char *p)
 {return (uint32_t)p[0]|((uint32_t)p[1]<<8)|((uint32_t)p[2]<<16)|((uint32_t)p[3]<<24);}
@@ -43,7 +44,11 @@ static inline int exo_iso_inspect(const struct exo_block *b,void *scratch,size_t
                 int pad_ok=1;
                 for(size_t j=sizeof sys-1;j<32;j++)
                     if(p[7+j] && p[7+j]!=' ')pad_ok=0;
-                if(pad_ok)next.boot_record_present=1;
+                if(pad_ok){
+                    if(next.boot_record_present)return EXO_BLK_UNSUPPORTED;
+                    next.boot_record_present=1;
+                    next.boot_catalog_lba=exo_iso_le32(p+71);
+                }
             }
         }else if(p[0]==1){
             uint32_t blocks=exo_iso_le32(p+80);
