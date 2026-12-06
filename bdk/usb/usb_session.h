@@ -7,12 +7,12 @@ enum exo_usb_phase { EXO_USB_IDLE = 0, EXO_USB_STARTING, EXO_USB_RUNNING, EXO_US
 struct exo_usb_session {
     enum exo_usb_owner owner;
     enum exo_usb_phase phase;
-    unsigned transfer_pinned;
+    const void *transfer_pin;
 };
 
 static inline int exo_usb_acquire(struct exo_usb_session *s, enum exo_usb_owner owner)
 {
-    if (!s || s->phase != EXO_USB_IDLE || s->owner != EXO_USB_NONE || s->transfer_pinned ||
+    if (!s || s->phase != EXO_USB_IDLE || s->owner != EXO_USB_NONE || s->transfer_pin ||
         (owner != EXO_USB_UMS && owner != EXO_USB_HID &&
          owner != EXO_USB_EDCI_EXPERIMENT && owner != EXO_USB_XDCI_EXPERIMENT))
         return 0;
@@ -32,7 +32,7 @@ static inline int exo_usb_running(struct exo_usb_session *s, enum exo_usb_owner 
 static inline int exo_usb_stopping(struct exo_usb_session *s, enum exo_usb_owner owner)
 {
     if (!s || s->owner != owner || owner == EXO_USB_NONE ||
-        (s->phase != EXO_USB_STARTING && s->phase != EXO_USB_RUNNING) || s->transfer_pinned)
+        (s->phase != EXO_USB_STARTING && s->phase != EXO_USB_RUNNING) || s->transfer_pin)
         return 0;
     s->phase = EXO_USB_STOPPING;
     return 1;
@@ -40,7 +40,7 @@ static inline int exo_usb_stopping(struct exo_usb_session *s, enum exo_usb_owner
 
 static inline int exo_usb_release(struct exo_usb_session *s, enum exo_usb_owner owner)
 {
-    if (!s || s->owner != owner || owner == EXO_USB_NONE || s->phase != EXO_USB_STOPPING || s->transfer_pinned)
+    if (!s || s->owner != owner || owner == EXO_USB_NONE || s->phase != EXO_USB_STOPPING || s->transfer_pin)
         return 0;
     s->owner = EXO_USB_NONE;
     s->phase = EXO_USB_IDLE;
@@ -48,21 +48,21 @@ static inline int exo_usb_release(struct exo_usb_session *s, enum exo_usb_owner 
 }
 
 /* Only the owning transport may unpin after confirmed DMA quiescence. */
-static inline int exo_usb_pin_transfer(struct exo_usb_session *s, enum exo_usb_owner owner)
+static inline int exo_usb_pin_transfer(struct exo_usb_session *s, enum exo_usb_owner owner, const void *token)
 {
-    if (!s || s->owner != owner || s->phase != EXO_USB_RUNNING ||
-        s->transfer_pinned || (owner != EXO_USB_EDCI_EXPERIMENT &&
+    if (!s || !token || s->owner != owner || s->phase != EXO_USB_RUNNING ||
+        s->transfer_pin || (owner != EXO_USB_EDCI_EXPERIMENT &&
                                owner != EXO_USB_XDCI_EXPERIMENT))
         return 0;
-    s->transfer_pinned = 1;
+    s->transfer_pin = token;
     return 1;
 }
 
-static inline int exo_usb_unpin_transfer(struct exo_usb_session *s, enum exo_usb_owner owner)
+static inline int exo_usb_unpin_transfer(struct exo_usb_session *s, enum exo_usb_owner owner, const void *token)
 {
-    if (!s || s->owner != owner || s->phase != EXO_USB_RUNNING || !s->transfer_pinned)
+    if (!s || s->owner != owner || s->phase != EXO_USB_RUNNING || !token || s->transfer_pin != token)
         return 0;
-    s->transfer_pinned = 0;
+    s->transfer_pin = 0;
     return 1;
 }
 
