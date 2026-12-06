@@ -12,12 +12,13 @@ ROUTES = {
         "_uefi_setup", "_uefi_hardware", "_uefi_tools", "_uefi_iso",
         "_uefi_disks", "create_win_emummc_tools", "create_win_nyx_options",
         "_exo_save_frame", "_create_mbox_reload", "_create_mbox_reboot",
-        "_create_mbox_poweroff", "_uefi_virtual_platform",
+        "_create_mbox_poweroff", "_uefi_virtual_platform", "_uefi_usb",
+        "action_ums_sd_read_only", "action_ums_sd", "exo_open_usb_tools",
     ),
     "gui_tools.c": (
         "create_window_backup_tool", "create_window_restore_tool",
         "create_window_sd_partition_manager", "create_window_emmc_partition_manager",
-        "_create_window_usb_tools", "_create_window_unset_abit_tool",
+        "exo_open_usb_tools", "_create_window_unset_abit_tool",
         "_create_mbox_fix_touchscreen", "_create_mbox_autorcm_status",
         "_create_window_dump_pk12_tool",
     ),
@@ -68,6 +69,21 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertNotIn("lv_btn_get_action(", focus)
         self.assertIn("if (jc_drv_ctx.dpad_block_press)", source)
         self.assertIn("lv_btn_get_state(obj) != LV_BTN_STATE_INA", source)
+
+    def test_usb_service_modes(self):
+        source = (FRONT / "gui_tools.c").read_text()
+        self.assertIn("usbs.ro = read_only;", source)
+        self.assertRegex(source, r"action_ums_sd_read_only\([^)]*\)\s*\{[^}]*_open_sd_ums\(true\)")
+        self.assertRegex(source, r"action_ums_sd\([^)]*\)\s*\{[^}]*_open_sd_ums\(false\)")
+        gui = (FRONT / "gui.c").read_text()
+        self.assertIn('lv_obj_set_click(runtime, false);', gui)
+        self.assertIn('lv_btn_set_state(runtime, LV_BTN_STATE_INA);', gui)
+
+    def test_shared_skrillex_route_policy(self):
+        gui = (FRONT / "gui.c").read_text()
+        self.assertIn("skr_entry_route(&skr)", gui)
+        self.assertRegex(gui, r"if \(route == SKR_INVALID\)\s*\{\s*lv_obj_set_click\(button, false\);")
+        self.assertIn("ext->idx = idx++;", gui)
 
     def test_separate_boot_channels(self):
         source = (ROOT / "bootloader/main.c").read_text()

@@ -25,5 +25,7 @@ void create_tab_tools(lv_theme_t *th, lv_obj_t *parent);
 void nyx_run_ums(void *param);
 bool get_set_autorcm_status(bool change);
 lv_res_t action_ums_sd(lv_obj_t *btn);
+lv_res_t action_ums_sd_read_only(lv_obj_t *btn);
+lv_res_t exo_open_usb_tools(lv_obj_t *parent);
 
 #endif

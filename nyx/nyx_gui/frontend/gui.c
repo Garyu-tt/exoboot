@@ -35,6 +35,7 @@
 #include "../../../exoboot/storage/qcow2_ro.h"
 #include "../../../exoboot/storage/partition_inspect.h"
 #include "../../../exoboot/remote/export.h"
+#include "../../../bootloader/skrillex_route.h"
 
 extern volatile boot_cfg_t *b_cfg;
 extern volatile nyx_storage_t *nyx_str;
@@ -1821,15 +1822,21 @@ static u32 _boot_list_source(lv_obj_t *win, bool more_cfg, u32 count, u32 limit)
 		if (count >= limit)
 			break;
 		bool payload = false;
+		struct skr_entry skr = {0};
 		LIST_FOREACH_ENTRY(ini_kv_t, kv, &sec->kvs, link)
+		{
 			if (!strcmp(kv->key, "payload"))
 				payload = true;
+			skr_entry_add(&skr, kv->key, kv->val);
+		}
+		enum skr_route route = skr_entry_route(&skr);
 
 		lv_obj_t *button = lv_btn_create(win, NULL);
 		lv_btn_set_fit(button, false, false);
 		lv_btn_set_layout(button, LV_LAYOUT_OFF);
 		lv_btn_set_style(button, LV_BTN_STYLE_REL, &normal);
 		lv_btn_set_style(button, LV_BTN_STYLE_PR, &pressed);
+		lv_btn_set_style(button, LV_BTN_STYLE_INA, lv_theme_get_current()->btn.ina);
 		lv_obj_set_size(button, 1160, 47);
 		lv_obj_set_pos(button, 40, 12 + count * 52);
 		lv_btn_ext_t *ext = lv_obj_get_ext_attr(button);
@@ -1842,9 +1849,15 @@ static u32 _boot_list_source(lv_obj_t *win, bool more_cfg, u32 count, u32 limit)
 		lv_label_set_text(name, sec->name);
 		lv_obj_align(name, NULL, LV_ALIGN_IN_LEFT_MID, 18, 0);
 		lv_obj_t *source = lv_label_create(button, NULL);
-		lv_label_set_static_text(source, more_cfg ?
-			(payload ? "Additional / Payload" : "Additional / System") :
+		lv_label_set_static_text(source, route == SKR_INVALID ? "Invalid Skrillex entry" :
+			route == SKR_PAYLOAD ? (more_cfg ? "Additional / Skrillex" : "Main / Skrillex") :
+			more_cfg ? (payload ? "Additional / Payload" : "Additional / System") :
 			(payload ? "Main / Payload" : "Main / System"));
+		if (route == SKR_INVALID)
+		{
+			lv_obj_set_click(button, false);
+			lv_btn_set_state(button, LV_BTN_STATE_INA);
+		}
 		lv_obj_align(source, NULL, LV_ALIGN_IN_RIGHT_MID, -18, 0);
 		count++;
 	}
@@ -2149,6 +2162,29 @@ static void _create_tab_virtual_platform(lv_obj_t *parent)
 	lv_btn_set_state(guest, LV_BTN_STATE_INA);
 }
 
+static void _create_tab_usb(lv_obj_t *parent)
+{
+	exo_ui_page(parent, "USB Services",
+	            "Native preboot USB sessions; not retained across OS handoff.");
+	exo_ui_row(parent, 0, 0, "SD Mass Storage (read-only)",
+	           "Inspect files from a connected computer.", action_ums_sd_read_only);
+	exo_ui_row(parent, 0, 1, "USB Tools",
+	           "Existing storage and HID services.", exo_open_usb_tools);
+	exo_ui_row(parent, 1, 0, "SD Mass Storage (read/write)",
+	           "Safely eject before disconnecting.", action_ums_sd);
+	lv_obj_t *runtime = exo_ui_row(parent, 1, 1, "Persistent USB Runtime",
+	           "OS handoff support is not implemented.", NULL);
+	lv_obj_set_click(runtime, false);
+	lv_btn_set_state(runtime, LV_BTN_STATE_INA);
+}
+
+static lv_res_t _uefi_usb(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_tabview_set_tab_act(exo_tabview, 6, false);
+	return LV_RES_OK;
+}
+
 static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
@@ -2162,6 +2198,7 @@ static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 		{"Hardware Information", _uefi_hardware},
 		{"Boot Payload From SD", _create_mbox_payloads},
 		{"Storage / USB / Tools", _uefi_tools},
+		{"USB Services", _uefi_usb},
 		{"Virtual Platform", _uefi_virtual_platform},
 		{"emuMMC Manager", create_win_emummc_tools},
 		{"Inspect Virtual Disks", _uefi_disks},
@@ -2473,6 +2510,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 
 	lv_obj_t *tab_options = lv_tabview_add_tab(tv, "Setup Utility");
 	lv_obj_t *tab_virtual = lv_tabview_add_tab(tv, "Virtual Platform");
+	lv_obj_t *tab_usb = lv_tabview_add_tab(tv, "USB");
 
 	_create_tab_about(th, tab_about);
 	_create_tab_home(th, tab_home);
@@ -2480,6 +2518,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	create_tab_info(th, tab_info);
 	create_tab_options(th, tab_options);
 	_create_tab_virtual_platform(tab_virtual);
+	_create_tab_usb(tab_usb);
 
 	lv_tabview_set_tab_act(tv, 1, false);
 

@@ -403,20 +403,32 @@ static lv_res_t _action_hid_touch(lv_obj_t *btn)
 */
 
 static bool usb_msc_emmc_read_only;
-lv_res_t action_ums_sd(lv_obj_t *btn)
+static lv_res_t _open_sd_ums(bool read_only)
 {
 	usb_ctxt_t usbs;
 	usbs.type = MMC_SD;
 	usbs.partition = 0;
 	usbs.offset = 0;
 	usbs.sectors = 0;
-	usbs.ro = 0;
+	usbs.ro = read_only;
 	usbs.system_maintenance = &manual_system_maintenance;
 	usbs.set_text = &usb_gadget_set_text;
 
 	_create_mbox_ums(&usbs);
 
 	return LV_RES_OK;
+}
+
+lv_res_t action_ums_sd(lv_obj_t *btn)
+{
+	(void)btn;
+	return _open_sd_ums(false);
+}
+
+lv_res_t action_ums_sd_read_only(lv_obj_t *btn)
+{
+	(void)btn;
+	return _open_sd_ums(true);
 }
 
 static lv_res_t _action_ums_emmc_boot0(lv_obj_t *btn)
@@ -671,7 +683,7 @@ static lv_res_t _emmc_read_only_toggle(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
-static lv_res_t _create_window_usb_tools(lv_obj_t *parent)
+lv_res_t exo_open_usb_tools(lv_obj_t *parent)
 {
 	lv_obj_t *win = nyx_create_standard_window(SYMBOL_USB" USB Tools", NULL);
 
@@ -1526,7 +1538,7 @@ void create_tab_tools(lv_theme_t *th, lv_obj_t *parent)
 	           "Partition / flash SD. Long press: eMMC partitions.", create_window_sd_partition_manager);
 	lv_btn_set_action(partition, LV_BTN_ACTION_LONG_PR, create_window_emmc_partition_manager);
 	exo_ui_row(parent, 0, 3, SYMBOL_USB"  USB Tools",
-	           "Mass storage and HID gamepad / touchpad.", _create_window_usb_tools);
+	           "Mass storage and HID gamepad / touchpad.", exo_open_usb_tools);
 	exo_ui_row(parent, 1, 0, SYMBOL_DIRECTORY"  Fix Archive Bit",
 	           "Repair archive bits when corruption is reported.", _create_window_unset_abit_tool);
 	exo_ui_row(parent, 1, 1, SYMBOL_KEYBOARD"  Calibrate Touchscreen",
