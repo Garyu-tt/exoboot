@@ -18,11 +18,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Garyu-tt/skrillex
-          ref: 4c0cd20f48f18ae1f24ddd89e45b9fe82fcc8c51
+          ref: 56ff45932c70bad14da076b6cfdf31323f671e40
           path: skrillex
           persist-credentials: false
       - name: Exercise real producer and receiver together
         run: |
+          test -s skrillex/LICENSES/GPL-2.0.txt
+          for f in source/exoboot_handoff.c include/skrillex/exoboot_handoff.h; do
+            grep -Fx '/* SPDX-License-Identifier: GPL-2.0-or-later */' "skrillex/$f"
+          done
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I skrillex/include exoboot/tests/skrillex_wire.c skrillex/source/exoboot_handoff.c -o /tmp/wire
           /tmp/wire
   firmware:
