@@ -1,3 +1,11 @@
+## Exoboot experimental boot channel
+
+For physical smoke testing, inject the built `hekate.bin` explicitly as an Exoboot payload. Copy the matching built `nyx.bin` to `bootloader/sys/exoboot-nyx.bin` on the existing SD card. Keep the original `bootloader/sys/nyx.bin` and `bootloader/update.bin` intact for Hekate recovery.
+
+Exoboot's own automatic update lookup uses `bootloader/exoboot-update.bin`. The filename separation prevents accidental selection of the original Hekate update. It is not a signature/authentication mechanism: never place a stock Hekate payload at the Exoboot update path. Existing modules, resources, launch entries and configuration remain shared; an explicit launch entry, autoboot configuration, modchip or reboot-to-payload configuration can still deliberately select Hekate. Hold VOL- for the menu when testing, and do not flash the modchip or overwrite the stock update file.
+
+This is a hardware test candidate, not a verified Tegra release.
+
 # hekate - Nyx
 
 ![Image of Hekate](https://user-images.githubusercontent.com/3665130/60391760-bc1e8c00-9afe-11e9-8b7a-b065873081b2.png)
