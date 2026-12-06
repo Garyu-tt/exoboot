@@ -1,0 +1,37 @@
+name: Exoboot Skrillex guest media execution
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  cpu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Garyu-tt/skrillex
+          ref: e3ea75b41d699456a0a258ada86df49a80cfcb47
+          path: _skr
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-x86-64 gcc-aarch64-linux-gnu qemu-user
+          x86_64-w64-mingw32-gcc -nostdlib -Wl,--subsystem,10,--entry,efi_main,--image-base,0x200000,--file-alignment,512,--section-alignment,4096 -o /tmp/BOOTX64.EFI tests/fixtures/exoboot_efi_media.S
+          python3 _skr/tools/amd64_license_closure.py > /tmp/closure.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open('/tmp/closure.json'))
+          assert len(r['files'])==34
+          assert all(f['spdx']==['GPL-2.0-or-later'] for f in r['files'])
+          sources=set(open('tests/exoboot_skrillex_sources.txt').read().split())
+          assert sources=={f['path'] for f in r['files'] if f['path'].endswith('.c')}
+          PY
+          mapfile -t sources < tests/exoboot_skrillex_sources.txt
+          sources=("${sources[@]/#/_skr/}")
+          cc -std=c11 -O2 -Wall -Wextra -Werror -I_skr/include tests/exoboot_efi_skrillex_media.c "${sources[@]}" -lm -o /tmp/exo-skr
+          /tmp/exo-skr /tmp/BOOTX64.EFI
+          aarch64-linux-gnu-gcc -static -std=c11 -O2 -Wall -Wextra -Werror -I_skr/include tests/exoboot_efi_skrillex_media.c "${sources[@]}" -lm -o /tmp/exo-skr-arm64
+          qemu-aarch64 /tmp/exo-skr-arm64 /tmp/BOOTX64.EFI native
