@@ -1,0 +1,18 @@
+name: Exoboot EFI reference CPU execution
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libunicorn-dev gcc-mingw-w64-x86-64
+          x86_64-w64-mingw32-gcc -nostdlib -Wl,--subsystem,10,--entry,efi_main,--image-base,0x200000,--file-alignment,512,--section-alignment,4096 -o /tmp/BOOTX64.EFI tests/fixtures/exoboot_efi_exec.S
+          cc -std=c11 -Wall -Wextra -Werror tests/exoboot_efi_execution.c -lunicorn -o /tmp/exo-exec
+          /tmp/exo-exec /tmp/BOOTX64.EFI
