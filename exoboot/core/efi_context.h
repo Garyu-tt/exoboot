@@ -58,7 +58,11 @@ static inline int exo_efi_context_init_policy(struct exo_efi_context *c,void *ra
     size_t path_size;
     uint64_t slots[EXO_EFI_BS_SLOTS],methods[9];
     const unsigned arity[9]={2,2,2,4,2,2,1,3,2};
-    if(exo_efi_trap_slots(c->trap_base,slots)||
+    if(exo_efi_trap_slots(c->trap_base,slots))return -1;
+    /* The wide trap is disjoint from boot, console, media, GOP, SFS. */
+    slots[EXO_EFI_BS_OPEN_PROTOCOL]=base+0x1c00;
+    if(exo_efi_method_add_wide(&c->traps,slots[EXO_EFI_BS_OPEN_PROTOCOL],0,6,
+        exo_efi_open_get,&c->services)||
        exo_efi_boot_table(meta+0x200,sizeof meta-0x200,slots))return -1;
     struct exo_efi_st_config st={.vendor=base+0x80,.vendor_revision=1,
         .con_out_handle=EXO_EFI_CONTEXT_CONSOLE_HANDLE,.con_out=base+0x600,
