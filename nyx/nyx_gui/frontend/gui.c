@@ -2252,6 +2252,61 @@ done:
 	return LV_RES_INV;
 }
 
+/* Hardware-only test, fixed SHA-256 approved AArch64 image from Skrillex.
+ * This is an independent mailbox protocol, not linkage to Skrillex code.
+ * Reuse the board's existing CCPLEX power-up/down functions. */
+static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
+{
+    (void)btn;
+    _exo_dashboard_dismiss();
+    lv_obj_t *win = nyx_create_standard_window("Exoboot | A57 / x86 AOT test", NULL);
+    lv_obj_t *label = lv_label_create(win, NULL);
+    lv_obj_set_pos(label, 24, 16);
+    lv_label_set_static_text(label, "Read-only A57 test. No guest OS or NAND access.");
+    static u8 image[0x4000] __attribute__((aligned(4096)));
+    static const u8 expected_sha[32] = {
+        0x46,0x51,0x68,0x8f,0x88,0xf4,0x7b,0x11,0xd7,0x9e,0xf5,0xb7,0xa6,0x8d,0xfe,0x7f,
+        0x89,0x62,0x6b,0x95,0xac,0x82,0x15,0x14,0x0e,0x70,0xb8,0x78,0x04,0x3d,0x1f,0xc0
+    };
+    bool mounted_here = !sd_get_card_mounted();
+    if (mounted_here && sd_mount()) {
+        lv_label_set_static_text(label, "SD mount failed. No CPU launch.");
+        return LV_RES_INV;
+    }
+    FIL f;
+    UINT got = 0;
+    bool valid = false;
+    if (f_open(&f, "skrillex/ccplex-aot.bin", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
+        valid = f_size(&f) == sizeof image && f_read(&f, image, sizeof image, &got) == FR_OK && got == sizeof image;
+        if (f_close(&f) != FR_OK) valid = false;
+    }
+    if (mounted_here) sd_unmount();
+    u8 sha[32] __attribute__((aligned(16)));
+    if (!valid || se_sha_hash_256_oneshot(sha, image, sizeof image) || memcmp(sha, expected_sha, sizeof sha)) {
+        lv_label_set_static_text(label, "Missing/invalid pinned A57 image. No CPU launch.");
+        return LV_RES_INV;
+    }
+    /* Register inputs to the separately generated ADD RAX,RBX; RET block.
+     * Wire format: little-endian 64-bit values, no pointer to BPMP objects. */
+    volatile u32 *m = (volatile u32 *)(image + 0x1100);
+    m[0] = 0xABCDEF01; m[1] = 0x12345678;
+    m[6] = 1; m[7] = 0x11111111;
+    m[64] = 2;
+    bpmp_mmu_maintenance(BPMP_MMU_MAINT_CLN_INV_WAY, false);
+    ccplex_boot_cpu0((u32)image, false);
+    msleep(100);
+    ccplex_powergate_cpu0();
+    bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY, false);
+    volatile u32 *r = (volatile u32 *)(image + 0x1000);
+    u32 done = r[0], lo = r[2], hi = r[3], status = r[4], pc = r[8], pchi = r[9];
+    bool pass = done == 0x534B5231 && !status && hi == 0x23456789 && lo == 0xABCDEF02 && pc == 0x400004 && !pchi;
+    char line[240];
+    s_printf(line, "%s\nx86-64: ADD RAX,RBX; RET (AOT)\nMAILBOX=%08X STATUS=%08X\nRAX=%08X%08X\nNEXT_PC=%08X%08X",
+        pass ? "SKRILLEX A57 AOT PASS" : "SKRILLEX A57 AOT FAILED / NO RESPONSE",
+        done, status, hi, lo, pchi, pc);
+    lv_label_set_text(label, line);
+    return LV_RES_INV;
+}
 static lv_res_t _exo_dashboard_iso(lv_obj_t *btn)
 {
 	(void)btn;
@@ -2309,7 +2364,7 @@ static lv_res_t _exo_dashboard_open(lv_obj_t *btn)
 	_exo_dashboard_card(win, 48, 84, "Systems", "Open existing boot entries", _exo_dashboard_systems);
 	_exo_dashboard_card(win, 430, 84, "Images", "Legacy emuMMC manager", _exo_dashboard_images);
 	_exo_dashboard_card(win, 812, 84, "Hardware", "Console information", _exo_dashboard_hardware);
-	_exo_dashboard_card(win, 48, 278, "Skrillex", "VM controls: not available yet", NULL);
+	_exo_dashboard_card(win, 48, 278, "Skrillex", "A57 x86 AOT hardware test", _exo_dashboard_skrillex_probe);
 	_exo_dashboard_card(win, 430, 278, "Tools", "Existing Nyx tools", _exo_dashboard_tools);
 	_exo_dashboard_card(win, 812, 278, "Classic Nyx", "Return to original interface", _exo_dashboard_close);
 
