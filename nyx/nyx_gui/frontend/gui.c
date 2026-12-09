@@ -2235,7 +2235,7 @@ static lv_res_t _exo_media_inventory(int optical)
 				status = "Close failed";
 		}
 		char line[200];
-		s_printf(line, "%s  |  %u MiB file\n%s", info.fname, (u32)mib, status);
+		s_printf(line, "%s  |  %d MiB file\n%s", info.fname, (u32)mib, status);
 		lv_obj_t *entry = lv_label_create(win, NULL);
 		lv_label_set_text(entry, line);
 		lv_obj_set_pos(entry, 24, 48 + shown * 62);
