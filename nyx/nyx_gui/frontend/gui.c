@@ -94,6 +94,7 @@ typedef struct _jc_lv_driver_t
 	s16 pos_last_x;
 	s16 pos_last_y;
 	lv_obj_t *cursor;
+	lv_obj_t *focus_ring; /* Decorative only: never a pointer target. */
 	u32 cursor_timeout;
 	bool cursor_hidden;
 	u32 console_timeout;
@@ -430,6 +431,18 @@ static touch_event_t touchpad;
 static bool touch_enabled;
 static bool console_enabled = false;
 
+static void _exo_hide_focus_ring(void)
+{
+	if (jc_drv_ctx.focus_ring && !lv_obj_get_hidden(jc_drv_ctx.focus_ring))
+		lv_obj_set_hidden(jc_drv_ctx.focus_ring, true);
+}
+
+static void _exo_clear_focus(void)
+{
+	jc_drv_ctx.dpad_focus = NULL;
+	_exo_hide_focus_ring();
+}
+
 static bool _fts_touch_read(lv_indev_data_t *data)
 {
 	if (!touch_enabled)
@@ -472,7 +485,10 @@ static bool _fts_touch_read(lv_indev_data_t *data)
 
 	// Decide touch enable.
 	if (touchpad.touch)
+	{
+		_exo_clear_focus();
 		data->state = LV_INDEV_STATE_PR;
+	}
 	else
 		data->state = LV_INDEV_STATE_REL;
 
@@ -534,6 +550,51 @@ static bool _exo_selectable(lv_obj_t *obj)
 			return lv_btn_get_state(obj) != LV_BTN_STATE_INA &&
 			       lv_btn_get_action(obj, LV_BTN_ACTION_CLICK);
 	return false;
+}
+
+/* Validate the remembered identity through live hit testing before
+ * dereferencing it; clip the outline to every ancestor. */
+static bool _exo_refresh_focus_ring(void)
+{
+	lv_obj_t *target = _exo_live_hit(jc_drv_ctx.pos_x, jc_drv_ctx.pos_y);
+	if (!jc_drv_ctx.focus_ring || !jc_drv_ctx.dpad_focus ||
+	    target != jc_drv_ctx.dpad_focus || !_exo_selectable(target))
+	{
+		_exo_hide_focus_ring();
+		return false;
+	}
+
+	lv_area_t a, clip;
+	lv_obj_get_coords(target, &a);
+	for (lv_obj_t *p = lv_obj_get_parent(target); p; p = lv_obj_get_parent(p))
+	{
+		lv_obj_get_coords(p, &clip);
+		if (a.x1 < clip.x1) a.x1 = clip.x1;
+		if (a.y1 < clip.y1) a.y1 = clip.y1;
+		if (a.x2 > clip.x2) a.x2 = clip.x2;
+		if (a.y2 > clip.y2) a.y2 = clip.y2;
+	}
+	if (a.x1 < 0) a.x1 = 0;
+	if (a.y1 < 0) a.y1 = 0;
+	if (a.x2 >= LV_HOR_RES) a.x2 = LV_HOR_RES - 1;
+	if (a.y2 >= LV_VER_RES) a.y2 = LV_VER_RES - 1;
+	if (a.x2 < a.x1 || a.y2 < a.y1)
+	{
+		_exo_hide_focus_ring();
+		return false;
+	}
+
+	lv_obj_t *ring = jc_drv_ctx.focus_ring;
+	lv_area_t old;
+	lv_obj_get_coords(ring, &old);
+	if (old.x1 != a.x1 || old.y1 != a.y1)
+		lv_obj_set_pos(ring, a.x1, a.y1);
+	if (lv_obj_get_width(ring) != a.x2 - a.x1 + 1 ||
+	    lv_obj_get_height(ring) != a.y2 - a.y1 + 1)
+		lv_obj_set_size(ring, a.x2 - a.x1 + 1, a.y2 - a.y1 + 1);
+	if (lv_obj_get_hidden(ring))
+		lv_obj_set_hidden(ring, false);
+	return true;
 }
 
 typedef struct {
@@ -624,7 +685,7 @@ static bool _jc_virt_mouse_read(lv_indev_data_t *data)
 	if (!jc_pad)
 	{
 		jc_drv_ctx.dpad_previous = 0;
-		jc_drv_ctx.dpad_focus = NULL;
+		_exo_clear_focus();
 		jc_drv_ctx.dpad_block_press = false;
 		jc_drv_ctx.back_held = false;
 		data->state = LV_INDEV_STATE_REL;
@@ -699,6 +760,7 @@ static bool _jc_virt_mouse_read(lv_indev_data_t *data)
 	if (jc_pad->plus || jc_pad->minus)
 	{
 handle_console:
+		_exo_clear_focus();
 		if (((u32)get_tmr_ms() - jc_drv_ctx.console_timeout) > 1000)
 		{
 			if (!console_enabled)
@@ -727,6 +789,7 @@ handle_console:
 	if (console_enabled)
 	{
 console:
+		_exo_clear_focus();
 		// Print input debugging in console.
 		gfx_con_getpos(&gfx_con.savedx, &gfx_con.savedy, &gfx_con.savedcol);
 		gfx_con_setpos(32, 630, GFX_COL_AUTO);
@@ -806,8 +869,18 @@ console:
 		}
 	}
 
+	bool confirm = jc_pad->a || jc_pad->zl || jc_pad->zr;
 	if (old_x != jc_drv_ctx.pos_x || old_y != jc_drv_ctx.pos_y)
-		jc_drv_ctx.dpad_focus = NULL;
+	{
+		if (jc_drv_ctx.dpad_focus && confirm)
+		{
+			/* A held confirm cannot retarget a different button. */
+			jc_drv_ctx.pos_x = old_x;
+			jc_drv_ctx.pos_y = old_y;
+		}
+		else
+			_exo_clear_focus();
+	}
 	bool dpad_moved = _exo_dpad_move(jc_pad);
 
 	// Ensure value inside screen limits.
@@ -823,11 +896,9 @@ console:
 
 	/* A modal or tab may replace a previously focused object. Don't send
 	 * a held confirm press to a different target. */
-	bool confirm = jc_pad->a || jc_pad->zl || jc_pad->zr;
-	if (jc_drv_ctx.dpad_focus &&
-	    _exo_live_hit(jc_drv_ctx.pos_x, jc_drv_ctx.pos_y) != jc_drv_ctx.dpad_focus)
+	if (jc_drv_ctx.dpad_focus && !_exo_refresh_focus_ring())
 	{
-		jc_drv_ctx.dpad_focus = NULL;
+		_exo_clear_focus();
 		jc_drv_ctx.dpad_block_press = confirm;
 	}
 	if (!confirm)
@@ -839,8 +910,17 @@ console:
 	data->point.x = jc_drv_ctx.pos_x;
 	data->point.y = jc_drv_ctx.pos_y;
 
-	// Auto hide cursor.
-	if (dpad_moved || jc_drv_ctx.dpad_focus || jc_drv_ctx.pos_x != jc_drv_ctx.pos_last_x || jc_drv_ctx.pos_y != jc_drv_ctx.pos_last_y)
+	// D-pad focus uses an outline; the analog stick retains its pointer.
+	if (jc_drv_ctx.dpad_focus)
+	{
+		lv_indev_set_cursor(jc_drv_ctx.indev_jc, NULL);
+		lv_obj_set_opa_scale_enable(jc_drv_ctx.cursor, true);
+		lv_obj_set_opa_scale(jc_drv_ctx.cursor, LV_OPA_TRANSP);
+		jc_drv_ctx.cursor_hidden = true;
+		jc_drv_ctx.pos_last_x = jc_drv_ctx.pos_x;
+		jc_drv_ctx.pos_last_y = jc_drv_ctx.pos_y;
+	}
+	else if (dpad_moved || jc_drv_ctx.pos_x != jc_drv_ctx.pos_last_x || jc_drv_ctx.pos_y != jc_drv_ctx.pos_last_y)
 	{
 		jc_drv_ctx.pos_last_x = jc_drv_ctx.pos_x;
 		jc_drv_ctx.pos_last_y = jc_drv_ctx.pos_y;
@@ -881,7 +961,7 @@ console:
 			if (_exo_live_hit(x, y) == target)
 			{
 				lv_action_t action = lv_btn_get_action(target, LV_BTN_ACTION_CLICK);
-				jc_drv_ctx.dpad_focus = NULL;
+				_exo_clear_focus();
 				data->state = LV_INDEV_STATE_REL;
 				action(target);
 			}
@@ -2915,6 +2995,21 @@ void nyx_load_and_run()
 
 	// Create main menu
 	_nyx_main_menu(th);
+
+	static lv_style_t focus_style;
+	lv_style_copy(&focus_style, &lv_style_transp);
+	focus_style.body.empty = 0;
+	focus_style.body.opa = LV_OPA_TRANSP;
+	focus_style.body.radius = 0;
+	focus_style.body.border.width = 3;
+	focus_style.body.border.part = LV_BORDER_FULL;
+	focus_style.body.border.opa = LV_OPA_COVER;
+	focus_style.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
+	focus_style.body.shadow.width = 0;
+	jc_drv_ctx.focus_ring = lv_obj_create(lv_layer_top(), NULL);
+	lv_obj_set_style(jc_drv_ctx.focus_ring, &focus_style);
+	lv_obj_set_click(jc_drv_ctx.focus_ring, false);
+	lv_obj_set_hidden(jc_drv_ctx.focus_ring, true);
 
 	jc_drv_ctx.cursor = lv_img_create(lv_scr_act(), NULL);
 	lv_img_set_src(jc_drv_ctx.cursor, &touch_cursor);

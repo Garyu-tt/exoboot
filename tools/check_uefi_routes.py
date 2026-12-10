@@ -136,6 +136,18 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("if (jc_drv_ctx.dpad_block_press)", source)
         self.assertIn("lv_btn_get_state(obj) != LV_BTN_STATE_INA", source)
 
+    def test_controller_outline_is_noninteractive(self):
+        gui = (FRONT / "gui.c").read_text()
+        self.assertIn("lv_obj_set_click(jc_drv_ctx.focus_ring, false);", gui)
+        self.assertIn("lv_obj_set_hidden(jc_drv_ctx.focus_ring, true);", gui)
+        self.assertIn("target != jc_drv_ctx.dpad_focus || !_exo_selectable(target)", gui)
+        self.assertIn("if (jc_drv_ctx.dpad_focus && !_exo_refresh_focus_ring())", gui)
+        self.assertIn("if (jc_drv_ctx.dpad_focus && confirm)", gui)
+        touch = gui.split("static bool _fts_touch_read(", 1)[1].split(
+            "static lv_obj_t *_exo_hit(", 1)[0]
+        self.assertIn("_exo_clear_focus();", touch)
+        self.assertIn("lv_indev_set_cursor(jc_drv_ctx.indev_jc, NULL);", gui)
+
     def test_usb_service_modes(self):
         source = (FRONT / "gui_tools.c").read_text()
         self.assertIn("usbs.ro = read_only;", source)
