@@ -183,6 +183,42 @@ done:
  * explicit local-consent path until authentication and arbitration exist. */
 static struct exo_passive passive;
 static struct meapi_link mux_link;
+static u8 *screen_pixels;
+static u32 screen_started,screen_armed_gen,screen_armed_at;
+static void screen_release(void)
+{
+    ms_clear(&mux_link.screen);
+    if(screen_pixels)free(screen_pixels);
+    screen_pixels=NULL;
+}
+static int screen_offer(const void *pixels,size_t size)
+{
+    if(mux_link.phase!=ML_RUN||!mux_link.generation||!pixels||size!=MS_SIZE)return 0;
+    screen_release();
+    screen_pixels=malloc(size);
+    if(!screen_pixels)return 0;
+    memcpy(screen_pixels,pixels,size);
+    if(!ms_offer(&mux_link.screen,screen_pixels,size,mux_link.generation)){
+        screen_release();return 0;
+    }
+    screen_started=get_tmr_ms();
+    return 1;
+}
+int exo_usb_screen_arm(void)
+{
+    if(mux_link.phase!=ML_RUN||!mux_link.generation||screen_pixels)return 0;
+    screen_armed_gen=mux_link.generation;
+    screen_armed_at=get_tmr_ms();
+    return 1;
+}
+int exo_usb_screen_capture(const void *pixels,u32 size)
+{
+    if(!screen_armed_gen)return 0;
+    bool allowed=mux_link.phase==ML_RUN&&screen_armed_gen==mux_link.generation&&
+        (u32)(get_tmr_ms()-screen_armed_at)<60000u;
+    screen_armed_gen=0;
+    return allowed&&screen_offer(pixels,size);
+}
 static usb_ops_t passive_ops;
 static bool passive_edci;
 static int passive_result(int r)
@@ -263,7 +299,10 @@ int exo_usb_mux_begin(u16 vid,u16 pid,bool provisioned)
 int exo_usb_passive_poll(void)
 {
     if(mux_link.phase!=ML_OFF){
+        if(screen_pixels&&(!mux_link.screen.pixels||
+            (u32)(get_tmr_ms()-screen_started)>=300000u))screen_release();
         meapi_link_step(&mux_link,&passive_io,NULL);
+        if(mux_link.phase==ML_OFF){screen_armed_gen=0;screen_release();}
         return mux_link.phase!=ML_OFF;
     }
     exo_passive_step(&passive,&passive_io,NULL);
@@ -272,6 +311,8 @@ int exo_usb_passive_poll(void)
 void exo_usb_passive_cancel(void)
 {
     exo_passive_cancel(&passive);
+    screen_armed_gen=0;
+    screen_release();
     meapi_link_cancel(&mux_link);
 }
 void exo_usb_passive_quiesce(void)

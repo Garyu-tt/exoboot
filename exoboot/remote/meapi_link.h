@@ -3,6 +3,7 @@
 #define EXO_MEAPI_LINK_H
 #include "meapi_mux.h"
 #include "usb_passive.h"
+#include "meapi_screen.h"
 /* Fixed-size bulk slots. A short transfer is fatal; padding must be zero.
  * HELLO uses EMH1 with ch=seq=len=0 and a caller-selected nonzero epoch.
  * Replies use EMR1 and three little-endian words: status, value A, value B.
@@ -15,6 +16,7 @@ enum meapi_transfer { ML_IDLE, ML_PENDING, ML_READY };
 struct meapi_link {
     struct meapi_mux mux;
     struct meapi_packet packet;
+    struct meapi_screen screen;
     uint8_t *rx,*tx;
     uint32_t generation,previous;
     enum meapi_link_phase phase;
@@ -24,7 +26,7 @@ struct meapi_link {
 static inline int meapi_link_start(struct meapi_link *s,uint8_t *rx,uint8_t *tx){
     if(!s||s->phase!=ML_OFF||!rx||!tx||rx==tx)return 0;
     s->rx=rx;s->tx=tx;s->generation=0;s->in=s->out=ML_IDLE;
-    s->turn=0;s->phase=ML_ENUM;return 1;
+    ms_clear(&s->screen);s->turn=0;s->phase=ML_ENUM;return 1;
 }
 static inline void meapi_link_cancel(struct meapi_link *s){
     if(s->phase!=ML_OFF)s->phase=ML_STOP;
@@ -33,18 +35,23 @@ static inline int meapi_link_padding(const uint8_t *f,size_t n){
     for(size_t i=n;i<MEAPI_MUX_FRAME;i++)if(f[i])return 0;
     return 1;
 }
-static inline void meapi_link_reply(struct meapi_link *s,uint32_t ch,uint32_t seq,
-                                    uint32_t status,uint32_t a,uint32_t b){
+static inline void meapi_link_reply_data(struct meapi_link *s,uint32_t ch,uint32_t seq,
+                                    uint32_t status,uint32_t a,uint32_t b,const uint8_t *data,size_t n){
     uint8_t payload[12];
     exo_cmd_put(payload,status);exo_cmd_put(payload+4,a);exo_cmd_put(payload+8,b);
     memset(s->tx,0,MEAPI_MUX_FRAME);
     /* HELLO reply sequence is zero; normal reply echoes request sequence. */
     exo_cmd_put(s->tx,MEAPI_REPLY);exo_cmd_put(s->tx+4,ch);
     exo_cmd_put(s->tx+8,s->generation);exo_cmd_put(s->tx+12,seq);
-    exo_cmd_put(s->tx+16,sizeof payload);
+    exo_cmd_put(s->tx+16,sizeof payload+n);
     memcpy(s->tx+MEAPI_MUX_HEADER,payload,sizeof payload);
-    exo_cmd_put(s->tx+20,meapi_mux_crc(s->tx,MEAPI_MUX_HEADER+sizeof payload));
+    if(n)memcpy(s->tx+MEAPI_MUX_HEADER+sizeof payload,data,n);
+    exo_cmd_put(s->tx+20,meapi_mux_crc(s->tx,MEAPI_MUX_HEADER+sizeof payload+n));
     s->out=ML_READY;
+}
+static inline void meapi_link_reply(struct meapi_link *s,uint32_t ch,uint32_t seq,
+                                    uint32_t status,uint32_t a,uint32_t b){
+    meapi_link_reply_data(s,ch,seq,status,a,b,NULL,0);
 }
 static inline void meapi_link_ingest(struct meapi_link *s){
     const uint8_t *f=s->rx;
@@ -83,6 +90,14 @@ static inline void meapi_link_dispatch(struct meapi_link *s,const struct exo_pas
     uint32_t status=ML_DENIED,a=0,b=0;
     /* Read-only pilot: management opcodes PING and STATUS, no other effects.
      * All other channels are admitted for isolation testing, then denied. */
+    if(p->channel==MEAPI_MANAGEMENT&&p->length>=4&&
+       (exo_cmd_get(p->payload)==MS_INFO||exo_cmd_get(p->payload)==MS_READ)){
+        /* Reuse the consumed packet buffer for the result. No additional stack. */
+        size_t n=ms_request(&s->screen,s->generation,p->payload,p->length,
+                             s->packet.payload,&status,&a,&b);
+        meapi_link_reply_data(s,p->channel,p->sequence,status,a,b,s->packet.payload,n);
+        return;
+    }
     if(p->channel==MEAPI_MANAGEMENT){
         if(p->length!=4)status=ML_BAD_REQUEST;
         else switch(exo_cmd_get(p->payload)){
@@ -99,7 +114,7 @@ static inline void meapi_link_step(struct meapi_link *s,const struct exo_passive
     int r;size_t n=0;
     if(s->phase==ML_OFF)return;
     if(s->phase==ML_STOP){
-        if(io->stop(ctx)==EXOP_OK){s->phase=ML_OFF;s->rx=s->tx=NULL;}
+        if(io->stop(ctx)==EXOP_OK){ms_clear(&s->screen);s->phase=ML_OFF;s->rx=s->tx=NULL;}
         return;
     }
     if(s->phase==ML_ENUM){

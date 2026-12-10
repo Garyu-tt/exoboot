@@ -225,7 +225,8 @@ static void _save_fb_to_bmp()
 	// Invalidate data.
 	bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY, false);
 
-	const u32 file_size = NYX_FB_SZ + 0x36;
+	if(exo_usb_screen_capture((const void*)NYX_FB2_ADDRESS,NYX_FB_SZ))goto exit;
+    const u32 file_size = NYX_FB_SZ + 0x36;
 	u8 *bitmap = malloc(file_size);
 	u32 *fb = malloc(NYX_FB_SZ);
 	u32 *fb_ptr = (u32 *)NYX_FB2_ADDRESS;
@@ -2644,6 +2645,15 @@ static lv_res_t _exo_remote_start(lv_obj_t *btn)
     _exo_remote_notify(message);
     return LV_RES_OK;
 }
+static lv_res_t _exo_share_screen(lv_obj_t *btn)
+{
+    (void)btn;
+    if(!disp_init_done||do_auto_reload)return LV_RES_OK;
+    int ok=exo_usb_screen_arm();
+    _exo_remote_notify(ok?"Armed for 60s. Open any page and press Capture or touch with three fingers.":
+                           "No active MEAPI session. Connect the diagnostic client first.");
+    return LV_RES_OK;
+}
 static void _create_tab_remote(lv_obj_t *parent)
 {
     exo_ui_page(parent,"Remote Management","Local USB cable only. Enable only with a trusted host.");
@@ -2652,17 +2662,19 @@ static void _create_tab_remote(lv_obj_t *parent)
     exo_ui_row(parent,1,"Reload Exoboot","Restart the firmware locally.",_create_mbox_reload);
     exo_ui_row(parent,2,"Reboot","Restart the console locally.",_create_mbox_reboot);
     exo_ui_row(parent,3,"Power off","Shut down the console locally.",_create_mbox_poweroff);
+    exo_ui_row(parent,4,"Share next screenshot",
+               "Arm Capture / three-finger gesture for the connected USB host.",_exo_share_screen);
     exo_remote_status=lv_label_create(parent,NULL);
     lv_obj_set_style(exo_remote_status,&exo_heading);
     lv_label_set_long_mode(exo_remote_status,LV_LABEL_LONG_BREAK);
     lv_obj_set_width(exo_remote_status,EXO_UI_ROW_WIDTH);
-    lv_obj_set_pos(exo_remote_status,EXO_UI_MARGIN,406);
+    lv_obj_set_pos(exo_remote_status,EXO_UI_MARGIN,460);
     lv_label_set_static_text(exo_remote_status,"Disconnected - remote control disabled.");
     lv_obj_t *hint=lv_label_create(parent,NULL);
     lv_obj_set_style(hint,&exo_sub);
     lv_label_set_long_mode(hint,LV_LABEL_LONG_BREAK);
     lv_obj_set_width(hint,EXO_UI_ROW_WIDTH);
-    lv_obj_set_pos(hint,EXO_UI_MARGIN,496);
+    lv_obj_set_pos(hint,EXO_UI_MARGIN,550);
     lv_label_set_static_text(hint,"VOL+ and VOL- cancel an active session. Staged files are not activated automatically.");
 }
 
