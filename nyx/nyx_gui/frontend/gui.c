@@ -2259,14 +2259,14 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
 {
     (void)btn;
     _exo_dashboard_dismiss();
-    lv_obj_t *win = nyx_create_standard_window("Exoboot | Original Arch EFI entry", NULL);
+    lv_obj_t *win = nyx_create_standard_window("Exoboot | Original Arch EFI R225a", NULL);
     lv_obj_t *label = lv_label_create(win, NULL);
     lv_obj_set_pos(label, 24, 16);
     lv_label_set_static_text(label, "Read-only A57 test. No guest OS or NAND access.");
     static u8 image[0x200000] __attribute__((aligned(4096)));
     static const u8 expected_sha[32] = {
         0x87,0xb4,0x85,0xc9,0x0e,0x42,0x7e,0x26,0xff,0xb5,0x14,0x48,0xf5,0x66,0x94,0xf3,
-        0x46,0x52,0xf9,0xb0,0xb8,0x56,0x17,0x99,0x91,0x7a,0x92,0x3d,0x06,0x74,0x31
+        0x44,0x65,0x2f,0x9b,0x0b,0x85,0x61,0x79,0x99,0x17,0xa9,0x23,0xd0,0x67,0x43,0x12
     };
     bool mounted_here = !sd_get_card_mounted();
     if (mounted_here && sd_mount()) {
@@ -2275,11 +2275,18 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     }
     FIL f;
     UINT got = 0;
-    bool valid = false;
-    if (f_open(&f, "skrillex/ccplex-real-efi.bin", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
-        valid = f_size(&f) == sizeof image && f_read(&f, image, sizeof image, &got) == FR_OK && got == sizeof image;
-        if (f_close(&f) != FR_OK) valid = false;
+    FRESULT open_res = f_open(&f, "skrillex/ccplex-real-efi.bin", FA_READ | FA_OPEN_EXISTING);
+    FRESULT read_res = FR_OK, close_res = FR_OK;
+    u32 file_len = 0;
+    if (open_res == FR_OK) {
+        file_len = f_size(&f);
+        if (file_len == sizeof image)
+            read_res = f_read(&f, image, sizeof image, &got);
+        close_res = f_close(&f);
     }
+    u32 runtime_got = got;
+    bool valid = open_res == FR_OK && file_len == sizeof image &&
+        read_res == FR_OK && runtime_got == sizeof image && close_res == FR_OK;
     static u8 guest[160256] __attribute__((aligned(16)));
     static const u8 guest_sha[32] = {
         0x08,0xa9,0x0d,0xd9,0x95,0x3a,0xdf,0x1e,0x8d,0xa6,0x2c,0x8c,0x71,0x50,0x5e,0x35,
@@ -2293,8 +2300,30 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     }
     if (mounted_here) sd_unmount();
     u8 sha[32] __attribute__((aligned(16)));
-    if (!valid || se_sha_hash_256_oneshot(sha, image, sizeof image) || memcmp(sha, expected_sha, sizeof sha)) {
-        lv_label_set_static_text(label, "Missing/invalid pinned A57 image. No CPU launch.");
+    if (!valid) {
+        char detail[192];
+        s_printf(detail, "A57 image read FAILED. No CPU launch.\nOPEN=%d READ=%d CLOSE=%d\nSIZE=%d READ_BYTES=%d EXPECT=%d",
+            open_res, read_res, close_res, file_len, runtime_got, (u32)sizeof image);
+        lv_label_set_text(label, detail);
+        return LV_RES_INV;
+    }
+    int hash_res = se_sha_hash_256_oneshot(sha, image, sizeof image);
+    if (hash_res) {
+        char detail[96];
+        s_printf(detail, "A57 SHA256 engine FAILED: %d. No CPU launch.", hash_res);
+        lv_label_set_text(label, detail);
+        return LV_RES_INV;
+    }
+    if (memcmp(sha, expected_sha, sizeof sha)) {
+        static const char digits[] = "0123456789abcdef";
+        char hex[65], detail[192];
+        for (u32 i = 0; i < sizeof sha; i++) {
+            hex[2*i] = digits[sha[i] >> 4];
+            hex[2*i+1] = digits[sha[i] & 15];
+        }
+        hex[64] = 0;
+        s_printf(detail, "A57 SHA256 mismatch. No CPU launch.\nACTUAL=%s", hex);
+        lv_label_set_text(label, detail);
         return LV_RES_INV;
     }
     /* Raw x86 instructions supplied to the A57 runtime after hash verification.
