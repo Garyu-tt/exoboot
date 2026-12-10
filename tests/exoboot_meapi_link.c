@@ -51,6 +51,13 @@ int main(void){
     steps(30);assert(f.link.phase==ML_OFF);
     assert(meapi_link_start(&f.link,f.rx,f.tx));hello(cycle);steps(30);assert(f.link.phase==ML_OFF);
     assert(meapi_link_start(&f.link,f.rx,f.tx));hello(cycle+1000);steps(24);
+    /* A new client on the same cable does not need a device reset. */
+    assert(ms_offer(&f.link.screen,f.rx,MS_SIZE,cycle+1000));
+    hello(cycle+3000);steps(24);
+    assert(f.link.phase==ML_RUN&&f.link.generation==cycle+3000);
+    assert(!f.link.screen.pixels&&f.responses[f.replies-1][1]==0);
+    request(0,1,cycle+3000,EXO_PING);steps(24);
+    assert(f.responses[f.replies-1][2]==ML_OK);
     f.stop_wait=1;meapi_link_cancel(&f.link);steps(10);
     assert(f.link.phase==ML_STOP&&f.link.rx==f.rx);
     f.stop_wait=0;step();assert(f.link.phase==ML_OFF);

@@ -231,8 +231,8 @@ int xusb_device_exr_bulk_poll(bool in,u32 *bytes);
  * lifecycle; do not activate during OS handoff or other USB use. */
 int exo_usb_passive_begin(u16 vid,u16 pid,bool provisioned);
 int exo_usb_mux_begin(u16 vid,u16 pid,bool provisioned);
-int exo_usb_screen_arm(void);
-int exo_usb_screen_capture(const void *pixels,u32 size);
+void exo_usb_screen_set_source(const void *(*source)(void));
+
 int exo_usb_passive_poll(void);
 void exo_usb_passive_cancel(void);
 void exo_usb_passive_quiesce(void);

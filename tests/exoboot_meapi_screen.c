@@ -5,6 +5,11 @@
 static uint8_t pixels[MS_SIZE], rx[MEAPI_MUX_FRAME], tx[MEAPI_MUX_FRAME];
 static struct meapi_link link;
 static const struct exo_passive_io io={0};
+static unsigned captures;
+static int capture(void){
+    ++captures;
+    return ms_offer(&link.screen,pixels,MS_SIZE,link.generation);
+}
 static void dispatch(uint32_t seq,uint32_t op,uint32_t offset,size_t n){
     uint8_t p[8];exo_cmd_put(p,op);exo_cmd_put(p+4,offset);
     assert(meapi_mux_encode(rx,sizeof rx,7,0,seq,p,n)==MEAPI_MUX_HEADER+n);
@@ -37,5 +42,13 @@ int main(void){
     assert(exo_cmd_get(tx+24)==ML_DENIED);
     assert(ms_offer(&link.screen,pixels,MS_SIZE,8));
     dispatch(seq,MS_READ,0,8);assert(exo_cmd_get(tx+24)==ML_DENIED);
+    ms_clear(&link.screen);
+    dispatch(++seq,MS_CAPTURE,0,4);assert(exo_cmd_get(tx+24)==ML_DENIED);
+    link.capture=capture;
+    dispatch(++seq,MS_CAPTURE,0,8);assert(exo_cmd_get(tx+24)==ML_BAD_REQUEST&&!captures);
+    dispatch(++seq,MS_CAPTURE,0,4);assert(exo_cmd_get(tx+24)==ML_OK&&captures==1);
+    dispatch(++seq,MS_CAPTURE,0,4);assert(exo_cmd_get(tx+24)==ML_FULL&&captures==1);
+    ms_clear(&link.screen);
+    dispatch(++seq,MS_CAPTURE,0,4);assert(exo_cmd_get(tx+24)==ML_OK&&captures==2);
     printf("MEAPI screenshot: %u bytes, %u chunks, consent/generation/bounds PASS\n",offset,(offset+MS_CHUNK-1)/MS_CHUNK);
 }

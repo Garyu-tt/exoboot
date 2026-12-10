@@ -14,7 +14,7 @@ class Screen(unittest.TestCase):
     def test_frame(self):
         def exchange(p):
             op=struct.unpack_from("<I",p)[0]
-            if op==0x100:return 0,SIZE,(WIDTH<<16)|HEIGHT,b""
+            if op==0x102:return 0,SIZE,(WIDTH<<16)|HEIGHT,b""
             off=struct.unpack_from("<I",p,4)[0]
             n=min(CHUNK,SIZE-off)
             return 0,off,SIZE,bytes((i%4 for i in range(off,off+n)))

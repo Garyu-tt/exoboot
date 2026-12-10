@@ -225,8 +225,7 @@ static void _save_fb_to_bmp()
 	// Invalidate data.
 	bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY, false);
 
-	if(exo_usb_screen_capture((const void*)NYX_FB2_ADDRESS,NYX_FB_SZ))goto exit;
-    const u32 file_size = NYX_FB_SZ + 0x36;
+	const u32 file_size = NYX_FB_SZ + 0x36;
 	u8 *bitmap = malloc(file_size);
 	u32 *fb = malloc(NYX_FB_SZ);
 	u32 *fb_ptr = (u32 *)NYX_FB2_ADDRESS;
@@ -2554,6 +2553,12 @@ static lv_obj_t *exo_remote_status;
 static bool exo_passive_trial,exo_passive_live,exo_mux_trial;
 static u16 exo_passive_vid,exo_passive_pid;
 static u32 exo_passive_last;
+static const void *_exo_screen_source(void)
+{
+    if(!disp_init_done||do_auto_reload||!exo_passive_trial||!exo_mux_trial)return NULL;
+    bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY,false);
+    return (const void*)NYX_FB2_ADDRESS;
+}
 static void _exo_passive_load(void)
 {
     bool mounted_here=!sd_get_card_mounted();
@@ -2572,6 +2577,7 @@ static void _exo_passive_load(void)
     exo_passive_vid=ids[0]|((u16)ids[1]<<8);
     exo_passive_pid=ids[2]|((u16)ids[3]<<8);
     exo_passive_trial=exo_passive_vid&&exo_passive_pid&&exo_passive_vid!=0xffff&&exo_passive_pid!=0xffff;
+    exo_usb_screen_set_source(exo_passive_trial&&exo_mux_trial?_exo_screen_source:NULL);
     exo_passive_last=get_tmr_ms()-2000;
 }
 static void _exo_passive_tick(void)
@@ -2579,6 +2585,7 @@ static void _exo_passive_tick(void)
     if(!exo_passive_trial)return;
     u32 now=get_tmr_ms();
     if(btn_read_vol()==(BTN_VOL_UP|BTN_VOL_DOWN)){
+        exo_usb_screen_set_source(NULL);
         exo_usb_passive_quiesce();
         exo_passive_trial=exo_passive_live=false;
         if(exo_remote_status)lv_label_set_static_text(exo_remote_status,"Passive discovery stopped until restart.");
@@ -2597,7 +2604,7 @@ static void _exo_passive_tick(void)
             exo_usb_passive_begin(exo_passive_vid,exo_passive_pid,true);
         exo_passive_live=r==USB_RES_OK;
         if(exo_passive_live&&exo_remote_status)
-            lv_label_set_static_text(exo_remote_status,exo_mux_trial?"MEAPI multiplexed pilot (read only).":"Passive discovery active (read only).");
+            lv_label_set_static_text(exo_remote_status,exo_mux_trial?"MEAPI USB active: diagnostics and screen viewing.":"Passive discovery active (read only).");
     }
 }
 static int _exo_remote_probe(u32 *snapshot) { return _exo_run_r227(NULL,snapshot); }
@@ -2645,36 +2652,26 @@ static lv_res_t _exo_remote_start(lv_obj_t *btn)
     _exo_remote_notify(message);
     return LV_RES_OK;
 }
-static lv_res_t _exo_share_screen(lv_obj_t *btn)
-{
-    (void)btn;
-    if(!disp_init_done||do_auto_reload)return LV_RES_OK;
-    int ok=exo_usb_screen_arm();
-    _exo_remote_notify(ok?"Armed for 60s. Open any page and press Capture or touch with three fingers.":
-                           "No active MEAPI session. Connect the diagnostic client first.");
-    return LV_RES_OK;
-}
 static void _create_tab_remote(lv_obj_t *parent)
 {
-    exo_ui_page(parent,"Remote Management","Local USB cable only. Enable only with a trusted host.");
+    exo_ui_page(parent,"Remote Management","USB management and screen viewing. Connect only to a trusted host.");
     exo_ui_row(parent,0,"Start USB control session",
                "Allow diagnostics, staged uploads and power commands.",_exo_remote_start);
     exo_ui_row(parent,1,"Reload Exoboot","Restart the firmware locally.",_create_mbox_reload);
     exo_ui_row(parent,2,"Reboot","Restart the console locally.",_create_mbox_reboot);
     exo_ui_row(parent,3,"Power off","Shut down the console locally.",_create_mbox_poweroff);
-    exo_ui_row(parent,4,"Share next screenshot",
-               "Arm Capture / three-finger gesture for the connected USB host.",_exo_share_screen);
+
     exo_remote_status=lv_label_create(parent,NULL);
     lv_obj_set_style(exo_remote_status,&exo_heading);
     lv_label_set_long_mode(exo_remote_status,LV_LABEL_LONG_BREAK);
     lv_obj_set_width(exo_remote_status,EXO_UI_ROW_WIDTH);
-    lv_obj_set_pos(exo_remote_status,EXO_UI_MARGIN,460);
-    lv_label_set_static_text(exo_remote_status,"Disconnected - remote control disabled.");
+    lv_obj_set_pos(exo_remote_status,EXO_UI_MARGIN,406);
+    lv_label_set_static_text(exo_remote_status,exo_passive_trial?(exo_mux_trial?"MEAPI USB enabled: screen viewing on request.":"USB diagnostics enabled."):"USB management disabled.");
     lv_obj_t *hint=lv_label_create(parent,NULL);
     lv_obj_set_style(hint,&exo_sub);
     lv_label_set_long_mode(hint,LV_LABEL_LONG_BREAK);
     lv_obj_set_width(hint,EXO_UI_ROW_WIDTH);
-    lv_obj_set_pos(hint,EXO_UI_MARGIN,550);
+    lv_obj_set_pos(hint,EXO_UI_MARGIN,496);
     lv_label_set_static_text(hint,"VOL+ and VOL- cancel an active session. Staged files are not activated automatically.");
 }
 

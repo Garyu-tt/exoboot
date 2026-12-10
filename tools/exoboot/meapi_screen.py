@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Receive one locally approved Nyx screenshot on an explicit USB device."""
+"""Receive a Nyx screenshot on an explicitly provisioned USB device."""
 import argparse
 import secrets
 import struct
@@ -25,13 +25,9 @@ def reply(raw,generation,sequence):
     return status,a,b,p[12:]
 
 def download(exchange,clock=time.monotonic,sleep=time.sleep,progress=lambda n:None):
-    deadline=clock()+90
-    while True:
-        st,a,b,data=exchange(struct.pack("<I",0x100))
-        if (st,a,b,data)==(0,SIZE,(WIDTH<<16)|HEIGHT,b""):break
-        if (st,a,b,data)!=(2,0,0,b""):raise ValueError("unexpected screenshot metadata")
-        if clock()>=deadline:raise TimeoutError("local screenshot permission not received")
-        sleep(.25)
+    st,a,b,data=exchange(struct.pack("<I",0x102))
+    if (st,a,b,data)!=(0,SIZE,(WIDTH<<16)|HEIGHT,b""):
+        raise ValueError("capture not available or snapshot busy")
     deadline=clock()+300
     pixels=bytearray()
     while len(pixels)<SIZE:
@@ -73,7 +69,7 @@ def main():
         return transfer(encode(REQUEST,0,generation,seq,payload),seq)
     try:
         if transfer(encode(HELLO,0,generation,0),0)!=(0,512,4,b""):raise ValueError("unexpected hello")
-        print("Connected. On Switch: Remote > Share next screenshot; navigate and press Capture or use three fingers.",flush=True)
+        print("Connected. Requesting the current screen.",flush=True)
         image=download(exchange,progress=lambda n:print(f"{n}/{SIZE} bytes",flush=True))
         with a.output.open("xb") as f:f.write(image)
         print(f"Saved {a.output}",flush=True)

@@ -17,6 +17,7 @@ struct meapi_link {
     struct meapi_mux mux;
     struct meapi_packet packet;
     struct meapi_screen screen;
+    int (*capture)(void);
     uint8_t *rx,*tx;
     uint32_t generation,previous;
     enum meapi_link_phase phase;
@@ -26,7 +27,7 @@ struct meapi_link {
 static inline int meapi_link_start(struct meapi_link *s,uint8_t *rx,uint8_t *tx){
     if(!s||s->phase!=ML_OFF||!rx||!tx||rx==tx)return 0;
     s->rx=rx;s->tx=tx;s->generation=0;s->in=s->out=ML_IDLE;
-    ms_clear(&s->screen);s->turn=0;s->phase=ML_ENUM;return 1;
+    ms_clear(&s->screen);s->capture=NULL;s->turn=0;s->phase=ML_ENUM;return 1;
 }
 static inline void meapi_link_cancel(struct meapi_link *s){
     if(s->phase!=ML_OFF)s->phase=ML_STOP;
@@ -61,11 +62,14 @@ static inline void meapi_link_ingest(struct meapi_link *s){
        exo_cmd_get(f+20)!=meapi_mux_crc(f,MEAPI_MUX_HEADER+len)){
         s->phase=ML_STOP;return;
     }
-    if(!s->generation){
+    if(magic==MEAPI_HELLO||!s->generation){
         if(magic!=MEAPI_HELLO||ch||seq||len||!gen||gen==s->previous){
             s->phase=ML_STOP;return;
         }
         if(s->out!=ML_IDLE)return;
+        /* RX complete, TX idle. Retire old software queues and snapshot
+         * before accepting a different generation on the same USB link. */
+        ms_clear(&s->screen);
         meapi_mux_init(&s->mux,gen);s->generation=s->previous=gen;
         meapi_link_reply(s,0,0,ML_OK,MEAPI_MUX_PAYLOAD,MEAPI_MUX_DEPTH);
         s->in=ML_IDLE;return;
@@ -90,6 +94,13 @@ static inline void meapi_link_dispatch(struct meapi_link *s,const struct exo_pas
     uint32_t status=ML_DENIED,a=0,b=0;
     /* Read-only pilot: management opcodes PING and STATUS, no other effects.
      * All other channels are admitted for isolation testing, then denied. */
+    if(p->channel==MEAPI_MANAGEMENT&&p->length>=4&&exo_cmd_get(p->payload)==MS_CAPTURE){
+        if(p->length!=4)status=ML_BAD_REQUEST;
+        else if(s->screen.pixels)status=ML_FULL;
+        else if(s->capture&&s->capture()){status=ML_OK;a=MS_SIZE;b=(MS_WIDTH<<16)|MS_HEIGHT;}
+        meapi_link_reply(s,p->channel,p->sequence,status,a,b);
+        return;
+    }
     if(p->channel==MEAPI_MANAGEMENT&&p->length>=4&&
        (exo_cmd_get(p->payload)==MS_INFO||exo_cmd_get(p->payload)==MS_READ)){
         /* Reuse the consumed packet buffer for the result. No additional stack. */

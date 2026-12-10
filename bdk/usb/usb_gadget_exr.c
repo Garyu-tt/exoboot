@@ -184,7 +184,8 @@ done:
 static struct exo_passive passive;
 static struct meapi_link mux_link;
 static u8 *screen_pixels;
-static u32 screen_started,screen_armed_gen,screen_armed_at;
+static u32 screen_started,mux_tx_started;
+static const void *(*screen_source)(void);
 static void screen_release(void)
 {
     ms_clear(&mux_link.screen);
@@ -204,20 +205,15 @@ static int screen_offer(const void *pixels,size_t size)
     screen_started=get_tmr_ms();
     return 1;
 }
-int exo_usb_screen_arm(void)
+void exo_usb_screen_set_source(const void *(*source)(void))
 {
-    if(mux_link.phase!=ML_RUN||!mux_link.generation||screen_pixels)return 0;
-    screen_armed_gen=mux_link.generation;
-    screen_armed_at=get_tmr_ms();
-    return 1;
+    screen_source=source;
 }
-int exo_usb_screen_capture(const void *pixels,u32 size)
+static int screen_capture_request(void)
 {
-    if(!screen_armed_gen)return 0;
-    bool allowed=mux_link.phase==ML_RUN&&screen_armed_gen==mux_link.generation&&
-        (u32)(get_tmr_ms()-screen_armed_at)<60000u;
-    screen_armed_gen=0;
-    return allowed&&screen_offer(pixels,size);
+    if(!screen_source)return 0;
+    const void *pixels=screen_source();
+    return pixels&&screen_offer(pixels,MS_SIZE);
 }
 static usb_ops_t passive_ops;
 static bool passive_edci;
@@ -284,7 +280,7 @@ static int passive_begin(u16 vid,u16 pid,bool provisioned,bool multiplexed)
         exo_usb_release(&exo_usb_gadget_session,EXO_USB_PASSIVE);
         return r;
     }
-    if(multiplexed)meapi_link_start(&mux_link,rx,tx);
+    if(multiplexed){meapi_link_start(&mux_link,rx,tx);mux_link.capture=screen_capture_request;}
     else exo_passive_start(&passive,rx,tx);
     return USB_RES_OK;
 }
@@ -301,8 +297,13 @@ int exo_usb_passive_poll(void)
     if(mux_link.phase!=ML_OFF){
         if(screen_pixels&&(!mux_link.screen.pixels||
             (u32)(get_tmr_ms()-screen_started)>=300000u))screen_release();
+        /* RX can wait indefinitely for a host; a stranded TX cannot. */
+        bool pending=mux_link.out==ML_PENDING;
+        u32 now=get_tmr_ms();
+        if(pending&&(u32)(now-mux_tx_started)>=5000u)meapi_link_cancel(&mux_link);
         meapi_link_step(&mux_link,&passive_io,NULL);
-        if(mux_link.phase==ML_OFF){screen_armed_gen=0;screen_release();}
+        if(!pending&&mux_link.out==ML_PENDING)mux_tx_started=now;
+        if(mux_link.phase==ML_OFF)screen_release();
         return mux_link.phase!=ML_OFF;
     }
     exo_passive_step(&passive,&passive_io,NULL);
@@ -311,7 +312,7 @@ int exo_usb_passive_poll(void)
 void exo_usb_passive_cancel(void)
 {
     exo_passive_cancel(&passive);
-    screen_armed_gen=0;
+
     screen_release();
     meapi_link_cancel(&mux_link);
 }
