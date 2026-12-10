@@ -435,6 +435,17 @@ static void _exo_clear_focus(void)
 	_exo_hide_focus_ring();
 }
 
+static u32 exo_local_input_at;
+static bool _exo_remote_pointer_read(lv_indev_data_t *data)
+{
+    u32 x=0,y=0;
+    if(touchpad.touch||(u32)(get_tmr_ms()-exo_local_input_at)<200u)
+        exo_usb_admin_cancel_pointer();
+    int pressed=exo_usb_admin_pointer(&x,&y);
+    data->point.x=x;data->point.y=y;
+    data->state=pressed?LV_INDEV_STATE_PR:LV_INDEV_STATE_REL;
+    return false;
+}
 static bool _fts_touch_read(lv_indev_data_t *data)
 {
 	if (!touch_enabled)
@@ -478,6 +489,7 @@ static bool _fts_touch_read(lv_indev_data_t *data)
 	// Decide touch enable.
 	if (touchpad.touch)
 	{
+        exo_local_input_at=get_tmr_ms();
 		_exo_clear_focus();
 		data->state = LV_INDEV_STATE_PR;
 	}
@@ -684,6 +696,7 @@ static bool _jc_virt_mouse_read(lv_indev_data_t *data)
 		return false;
 	}
 
+    if(jc_pad->buttons)exo_local_input_at=get_tmr_ms();
 	// Take a screenshot if Capture button is pressed.
 	if (jc_pad->cap)
 	{
@@ -2572,8 +2585,16 @@ static void _exo_passive_load(void)
         FRESULT close_r=f_close(&f);
         if(r==FR_OK)r=close_r;
     }
+    u8 key[32];UINT key_got=0;
+    FRESULT key_r=f_open(&f,"exoboot/meapi-admin.key",FA_READ|FA_OPEN_EXISTING);
+    if(key_r==FR_OK){
+        key_r=f_size(&f)==sizeof key?f_read(&f,key,sizeof key,&key_got):FR_INVALID_PARAMETER;
+        FRESULT close_r=f_close(&f);if(key_r==FR_OK)key_r=close_r;
+    }
     if(mounted_here)sd_unmount();
     if(r!=FR_OK||got!=sizeof ids)return;
+    if(exo_mux_trial&&key_r==FR_OK&&key_got==sizeof key)exo_usb_admin_set_key(key);
+    memset(key,0,sizeof key);
     exo_passive_vid=ids[0]|((u16)ids[1]<<8);
     exo_passive_pid=ids[2]|((u16)ids[3]<<8);
     exo_passive_trial=exo_passive_vid&&exo_passive_pid&&exo_passive_vid!=0xffff&&exo_passive_pid!=0xffff;
@@ -2586,6 +2607,7 @@ static void _exo_passive_tick(void)
     u32 now=get_tmr_ms();
     if(btn_read_vol()==(BTN_VOL_UP|BTN_VOL_DOWN)){
         exo_usb_screen_set_source(NULL);
+        exo_usb_admin_set_key(NULL);
         exo_usb_passive_quiesce();
         exo_passive_trial=exo_passive_live=false;
         if(exo_remote_status)lv_label_set_static_text(exo_remote_status,"Passive discovery stopped until restart.");
@@ -2597,6 +2619,13 @@ static void _exo_passive_tick(void)
         if(!exo_usb_passive_poll()){
             exo_passive_live=false;
             if(exo_remote_status)lv_label_set_static_text(exo_remote_status,"Passive discovery: reconnecting.");
+        }
+        u32 action=exo_usb_admin_take_action();
+        if(action){
+            exo_usb_passive_quiesce();
+            if(action==EXO_RELOAD)reload_nyx(NULL,false);
+            else if(action==EXO_REBOOT)power_set_state(POWER_OFF_REBOOT);
+            else if(action==EXO_POWEROFF)power_set_state(POWER_OFF_RESET);
         }
     }else if((u32)(now-exo_passive_last)>=2000){
         exo_passive_last=now;
@@ -3288,6 +3317,11 @@ void nyx_load_and_run()
 	indev_drv_touch.read = _fts_touch_read;
 	jc_drv_ctx.indev_touch = lv_indev_drv_register(&indev_drv_touch);
 	touchpad.touch = false;
+    lv_indev_drv_t remote_drv;
+    lv_indev_drv_init(&remote_drv);
+    remote_drv.type=LV_INDEV_TYPE_POINTER;
+    remote_drv.read=_exo_remote_pointer_read;
+    lv_indev_drv_register(&remote_drv);
 
 	// Initialize temperature sensor.
 	tmp451_init();

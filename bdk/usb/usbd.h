@@ -232,6 +232,10 @@ int xusb_device_exr_bulk_poll(bool in,u32 *bytes);
 int exo_usb_passive_begin(u16 vid,u16 pid,bool provisioned);
 int exo_usb_mux_begin(u16 vid,u16 pid,bool provisioned);
 void exo_usb_screen_set_source(const void *(*source)(void));
+void exo_usb_admin_set_key(const u8 *key);
+u32 exo_usb_admin_take_action(void);
+int exo_usb_admin_pointer(u32 *x,u32 *y);
+void exo_usb_admin_cancel_pointer(void);
 
 int exo_usb_passive_poll(void);
 void exo_usb_passive_cancel(void);

@@ -1,0 +1,38 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#ifndef MEAPI_ADMIN_H
+#define MEAPI_ADMIN_H
+#include "meapi_mux.h"
+enum { MA_CHALLENGE=0x200, MA_POWER=0x201, MA_BEGIN=0x202, MA_DATA=0x203,
+       MA_FINISH=0x204, MA_ACTIVATE=0x205, MA_POINTER=0x206, MA_ABORT=0x207,
+       MA_TAG=32, MA_MAX_BODY=480, MA_MAX_IMAGE=2*1024*1024 };
+typedef int (*ma_sha)(void*,const void*,uint32_t);
+static inline int ma_tag(ma_sha sha,const uint8_t *key,const uint8_t *nonce,
+                         uint32_t gen,uint32_t seq,const uint8_t *body,size_t n,uint8_t *tag){
+    if(!sha||n<4||n>MA_MAX_BODY)return 0;
+    uint8_t inner[64+32+8+MA_MAX_BODY] __attribute__((aligned(64)));
+    uint8_t outer[96] __attribute__((aligned(64))),digest[32] __attribute__((aligned(64)));
+    for(unsigned i=0;i<64;i++){
+        uint8_t k=i<32?key[i]:0;inner[i]=k^0x36;outer[i]=k^0x5c;
+    }
+    memcpy(inner+64,nonce,32);exo_cmd_put(inner+96,gen);exo_cmd_put(inner+100,seq);
+    memcpy(inner+104,body,n);
+    if(sha(digest,inner,104+n))return 0;
+    memcpy(outer+64,digest,32);
+    return !sha(tag,outer,96);
+}
+static inline int ma_equal(const uint8_t *a,const uint8_t *b,size_t n){
+    unsigned diff=0;while(n--)diff|=*a++^*b++;return diff==0;
+}
+static inline int ma_verify(ma_sha sha,const uint8_t *key,const uint8_t *nonce,
+                            uint32_t gen,uint32_t seq,const uint8_t *payload,size_t n){
+    uint8_t tag[32] __attribute__((aligned(64)));
+    if(n<4+MA_TAG||n>MEAPI_MUX_PAYLOAD||!gen||!seq)return 0;
+    return ma_tag(sha,key,nonce,gen,seq,payload,n-MA_TAG,tag)&&ma_equal(tag,payload+n-MA_TAG,MA_TAG);
+}
+static inline int ma_image_valid(const uint8_t *p,size_t n){
+    return p&&n>=0xa0&&n<=MA_MAX_IMAGE&&exo_cmd_get(p+0x98)==0x43544347u;
+}
+static inline int ma_chunk_valid(uint32_t off,size_t n,uint32_t received,uint32_t size){
+    return off==received&&received<=size&&n>0&&n<=MA_MAX_BODY-8&&n<=size-received;
+}
+#endif

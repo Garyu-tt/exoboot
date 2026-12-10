@@ -1,0 +1,34 @@
+import sys,unittest,hashlib,hmac,struct
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools/exoboot"))
+from meapi_admin import Client,sign,words
+from meapi_usb import HEADER,HELLO
+class Admin(unittest.TestCase):
+    def test_tag(self):
+        key=bytes(range(32));nonce=bytes(range(32,64));body=b"abcd"
+        self.assertEqual(sign(key,nonce,7,9,body),body+hmac.digest(key,nonce+words(7,9)+body,"sha256"))
+    def test_stage(self):
+        key=b"k"*32;nonce=b"n"*32;data=bytearray();expected=0
+        def exchange(raw,seq):
+            nonlocal expected
+            magic,ch,gen,s,n,crc=HEADER.unpack_from(raw)
+            self.assertEqual((gen,s,ch),(7,seq,0))
+            if magic==HELLO:return 0,512,4,b""
+            p=raw[24:24+n];op=struct.unpack_from("<I",p)[0]
+            if op==0x200:return 0,1,480,nonce
+            body=p[:-32];self.assertEqual(p,sign(key,nonce,gen,seq,body))
+            if op==0x202:
+                expected=struct.unpack_from("<I",body,4)[0];return 0,472,expected,b""
+            if op==0x203:
+                self.assertEqual(struct.unpack_from("<I",body,4)[0],len(data))
+                data.extend(body[8:]);return 0,len(data),expected,b""
+            if op==0x204:
+                self.assertEqual(body[4:],hashlib.sha256(data).digest());return 0,len(data),0,b""
+            return 0,0,0,b""
+        image=bytearray(3000);image[0x98:0x9c]=b"GCTC"
+        c=Client(exchange,key,7);c.open()
+        self.assertEqual(c.stage(image),hashlib.sha256(image).hexdigest())
+        self.assertEqual(data,image)
+        with self.assertRaises(ValueError):c.stage(b"x"*1000)
+        with self.assertRaises(ValueError):c.click(1280,0)
+if __name__=="__main__":unittest.main()

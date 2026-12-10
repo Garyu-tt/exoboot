@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Cable-local authenticated preboot management; never retries a mutation."""
+import argparse, hashlib, hmac, secrets, struct
+from pathlib import Path
+from meapi_usb import encode, HELLO, REQUEST, SLOT
+from meapi_screen import reply
+from usb_snapshot import select_interface
+
+def sign(key,nonce,gen,seq,body):
+    if len(key)!=32 or len(nonce)!=32 or not 4<=len(body)<=480:
+        raise ValueError("invalid management request")
+    return body+hmac.digest(key,nonce+struct.pack("<II",gen,seq)+body,"sha256")
+def words(*v):return struct.pack("<"+"I"*len(v),*v)
+
+class Client:
+    def __init__(self,exchange,key,gen):
+        self.exchange=exchange;self.key=key;self.gen=gen;self.seq=0
+        self.nonce=None
+    def request(self,body,auth=True):
+        self.seq+=1
+        p=sign(self.key,self.nonce,self.gen,self.seq,body) if auth else body
+        result=self.exchange(encode(REQUEST,0,self.gen,self.seq,p),self.seq)
+        if result[0]:raise RuntimeError(f"command {body[:4].hex()} rejected: {result[:3]}")
+        return result
+    def open(self):
+        if self.exchange(encode(HELLO,0,self.gen,0),0)!=(0,512,4,b""):
+            raise ValueError("unexpected HELLO")
+        st,a,b,self.nonce=self.request(words(0x200),False)
+        if (a,b)!=(1,480) or len(self.nonce)!=32:raise ValueError("unexpected challenge")
+    def stage(self,image):
+        if not 0xa0<=len(image)<=2*1024*1024 or image[0x98:0x9c]!=b"GCTC":
+            raise ValueError("invalid Nyx image")
+        digest=hashlib.sha256(image).digest()
+        if self.request(words(0x202,len(image)))!=(0,472,len(image),b""):
+            raise ValueError("unexpected begin receipt")
+        for off in range(0,len(image),472):
+            chunk=image[off:off+472]
+            if self.request(words(0x203,off)+chunk)!=(0,off+len(chunk),len(image),b""):
+                raise ValueError("unexpected data receipt")
+            if off//65536!=(off+len(chunk))//65536:print(f"{off+len(chunk)}/{len(image)}",flush=True)
+        if self.request(words(0x204)+digest)!=(0,len(image),0,b""):
+            raise ValueError("unexpected finish receipt")
+        return digest.hex()
+    def activate(self,digest):
+        if len(digest)!=32:raise ValueError("SHA256 must be 32 bytes")
+        self.request(words(0x205)+digest)
+    def power(self,action):
+        if self.request(words(0x201,action))!=(0,action,0,b""):
+            raise ValueError("unexpected power receipt")
+    def click(self,x,y):
+        if not 0<=x<1280 or not 0<=y<720:raise ValueError("outside screen")
+        self.request(words(0x206,x,y))
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--vid",type=lambda s:int(s,0),required=True)
+    p.add_argument("--pid",type=lambda s:int(s,0),required=True)
+    p.add_argument("--key",type=Path,required=True)
+    s=p.add_subparsers(dest="cmd",required=True)
+    s.add_parser("probe")
+    s.add_parser("abort")
+    s.add_parser("reload")
+    s.add_parser("reboot")
+    s.add_parser("poweroff")
+    stage=s.add_parser("stage");stage.add_argument("image",type=Path)
+    activate=s.add_parser("activate");activate.add_argument("sha256")
+    click=s.add_parser("click");click.add_argument("x",type=int);click.add_argument("y",type=int)
+    a=p.parse_args()
+    key=a.key.read_bytes()
+    if len(key)!=32:raise ValueError("expected 32-byte key")
+    import usb.core,usb.util
+    try:
+        import libusb_package
+        backend=libusb_package.get_libusb1_backend()
+    except ImportError:backend=None
+    devices=list(usb.core.find(find_all=True,idVendor=a.vid,idProduct=a.pid,backend=backend))
+    if len(devices)!=1:raise RuntimeError("expected exactly one device")
+    dev=devices[0];intf=select_interface(dev.get_active_configuration())
+    usb.util.claim_interface(dev,intf.bInterfaceNumber)
+    gen=secrets.randbelow(0xffffffff)+1
+    def exchange(raw,seq):
+        if dev.write(1,raw,timeout=5000)!=SLOT:raise IOError("short write")
+        return reply(bytes(dev.read(0x81,SLOT,timeout=15000)),gen,seq)
+    try:
+        c=Client(exchange,key,gen);c.open()
+        if a.cmd=="probe":c.request(words(0x207));print("Authenticated management PASS")
+        elif a.cmd=="abort":c.request(words(0x207));print("RAM upload aborted")
+        elif a.cmd=="stage":print("Staged SHA256:",c.stage(a.image.read_bytes()))
+        elif a.cmd=="activate":c.activate(bytes.fromhex(a.sha256));print("Activated; reload separately")
+        elif a.cmd=="click":c.click(a.x,a.y);print("Pointer pulse accepted")
+        else:c.power({"reload":4,"reboot":5,"poweroff":6}[a.cmd]);print("Power ACK")
+    finally:
+        usb.util.release_interface(dev,intf.bInterfaceNumber);usb.util.dispose_resources(dev)
+if __name__=="__main__":main()
