@@ -17,6 +17,7 @@
 #include <stdlib.h>
 
 #include <bdk.h>
+#include <exo_ui_theme.h>
 
 #include "gui.h"
 #include "gui_info.h"
@@ -350,9 +351,9 @@ static lv_res_t _save_nyx_options_action(lv_obj_t *btn)
 	nyx_changes_made = false;
 
 	if (res)
-		lv_mbox_set_text(mbox, "#FF8000 Nyx Configuration#\n\n#96FF00 The configuration was saved to sd card!#");
+		lv_mbox_set_text(mbox, "#FF8000 Exoboot Interface Configuration#\n\n#96FF00 The configuration was saved to sd card!#");
 	else
-		lv_mbox_set_text(mbox, "#FF8000 Nyx Configuration#\n\n#FFDD00 Failed to save the configuration#\n#FFDD00 to sd card!#");
+		lv_mbox_set_text(mbox, "#FF8000 Exoboot Interface Configuration#\n\n#FFDD00 Failed to save the configuration#\n#FFDD00 to sd card!#");
 	lv_mbox_add_btns(mbox, mbox_btn_map, NULL);
 	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
 	lv_obj_set_top(mbox, true);
@@ -453,11 +454,13 @@ static void _show_new_nyx_color(bool update_bg)
 	u32 bg = color_test.bg;
 	u16 hue = color_test.hue;
 
-	lv_color_t bgc       = LV_COLOR_HEX(bg);                              // COLOR_HOS_BG.
-	lv_color_t bgc_light = LV_COLOR_HEX(bg ? (bg + 0x101010) : 0x2D2D2D); // COLOR_HOS_BG_LIGHT.
-	lv_color_t bgc_press = LV_COLOR_HEX(bg ? (bg + 0x232323) : 0x404040); // 0x505050.
-	lv_color_t bg_border = LV_COLOR_HEX(bg ? (bg + 0x202020) : 0x3D3D3D); // COLOR_HOS_BG_LIGHTER.
-	lv_color_t color     = hue ? lv_color_hsv_to_rgb(hue, 100, 100) : lv_color_hsv_to_rgb(53, 8, 90);
+	bool obsidian = EXO_IS_DEFAULT_THEME(bg, hue);
+	lv_color_t bgc       = LV_COLOR_HEX(obsidian ? EXO_BASE : bg);
+	lv_color_t bgc_light = LV_COLOR_HEX(obsidian ? EXO_SURFACE : bg ? (bg + 0x101010) : 0x2D2D2D);
+	lv_color_t bgc_press = LV_COLOR_HEX(obsidian ? EXO_ACTIVE : bg ? (bg + 0x232323) : 0x404040);
+	lv_color_t bg_border = LV_COLOR_HEX(obsidian ? EXO_BORDER : bg ? (bg + 0x202020) : 0x3D3D3D);
+	lv_color_t color     = obsidian ? LV_COLOR_HEX(EXO_ACCENT) :
+	                      hue ? lv_color_hsv_to_rgb(hue, 100, 100) : lv_color_hsv_to_rgb(53, 8, 90);
 
 	static lv_style_t btn_tgl_pr_test;
 	lv_style_copy(&btn_tgl_pr_test, lv_btn_get_style(color_test.button, LV_BTN_STATE_TGL_PR));
@@ -513,7 +516,6 @@ static void _show_new_nyx_color(bool update_bg)
 		lv_slider_set_style(color_test.g_slider,   LV_SLIDER_STYLE_BG, &slider_bg);
 		lv_slider_set_style(color_test.b_slider,   LV_SLIDER_STYLE_BG, &slider_bg);
 	}
-	else
 	{
 		static lv_style_t txt_test;
 		lv_style_copy(&txt_test, lv_label_get_style(color_test.label));
@@ -533,7 +535,8 @@ static void _show_new_nyx_color(bool update_bg)
 
 		static lv_style_t slider_ind;
 		lv_style_copy(&slider_ind, lv_slider_get_style(color_test.slider, LV_SLIDER_STYLE_INDIC));
-		slider_ind.body.main_color = hue ? lv_color_hsv_to_rgb(hue, 100, 72) : lv_color_hsv_to_rgb(53, 8, 65);
+		slider_ind.body.main_color = obsidian ? LV_COLOR_HEX(EXO_ACCENT_MID) :
+			hue ? lv_color_hsv_to_rgb(hue, 100, 72) : lv_color_hsv_to_rgb(53, 8, 65);
 		slider_ind.body.grad_color = slider_ind.body.main_color;
 		lv_slider_set_style(color_test.hue_slider, LV_SLIDER_STYLE_INDIC, &slider_ind);
 		lv_slider_set_style(color_test.slider,     LV_SLIDER_STYLE_INDIC, &slider_ind);
@@ -551,7 +554,7 @@ static lv_res_t _slider_hue_action(lv_obj_t *slider)
 	{
 		color_test.hue = lv_slider_get_value(slider);
 
-		_show_new_nyx_color(false);
+		_show_new_nyx_color(true);
 
 		char hue[8];
 		s_printf(hue, "%03d", color_test.hue);
@@ -669,7 +672,7 @@ static lv_res_t _preset_hue_action(lv_obj_t *btn)
 		lv_label_set_text(color_test.hue_label, hue);
 		lv_bar_set_value(color_test.hue_slider, color_test.hue);
 
-		_show_new_nyx_color(false);
+		_show_new_nyx_color(true);
 	}
 
 	return LV_RES_OK;
@@ -679,210 +682,190 @@ static const u16 theme_colors[18] = {
 	0, 4, 13, 23, 33, 43, 54, 66, 89, 124, 167, 187, 200, 208, 231, 261, 291, 341
 };
 
+static lv_obj_t *interface_parent_close;
+
 lv_res_t _action_win_nyx_colors_close(lv_obj_t * btn)
 {
 	lv_obj_set_opa_scale(status_bar.mid, LV_OPA_COVER);
 	lv_obj_set_click(status_bar.mid, true);
 
-	return nyx_win_close_action(btn);
+	lv_res_t result = nyx_win_close_action(btn);
+	close_btn = interface_parent_close;
+	interface_parent_close = NULL;
+	return result;
+}
+
+/* Fixed scrollable editor layout; swatches are a palette, not action tiles.
+ * Each control owns its existing callback and numeric storage semantics. */
+static lv_obj_t *_exo_theme_label(lv_obj_t *parent, const char *text, int x, int y)
+{
+	lv_obj_t *label = lv_label_create(parent, NULL);
+	lv_label_set_text(label, text);
+	lv_obj_set_pos(label, x, y);
+	return label;
+}
+
+static lv_obj_t *_exo_theme_slider(lv_obj_t *page, const char *name, int y,
+                                   int min, int max, int value, lv_action_t action,
+                                   lv_obj_t **value_label)
+{
+	_exo_theme_label(page, name, 48, y);
+	lv_obj_t *slider = lv_slider_create(page, NULL);
+	lv_obj_set_size(slider, 760, 32);
+	lv_bar_set_range(slider, min, max);
+	lv_bar_set_value(slider, value);
+	lv_slider_set_action(slider, action);
+	lv_obj_set_pos(slider, 290, y + 2);
+	char txt[8];
+	s_printf(txt, "%03d", value);
+	*value_label = _exo_theme_label(page, txt, 1100, y);
+	return slider;
+}
+
+static lv_obj_t *_exo_theme_action(lv_obj_t *page, int y, const char *title, lv_action_t action)
+{
+	lv_obj_t *button = lv_btn_create(page, NULL);
+	lv_btn_set_fit(button, false, false);
+	exo_ui_style_tool_action(button);
+	lv_obj_set_size(button, lv_obj_get_width(page) - 96, 58);
+	lv_obj_set_pos(button, 48, y);
+	lv_obj_t *label = lv_label_create(button, NULL);
+	lv_label_set_static_text(label, title);
+	lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);
+	lv_page_glue_obj(button, true);
+	return button;
+}
+
+static lv_res_t _exo_theme_default(lv_obj_t *btn)
+{
+	(void)btn;
+	color_test.bg = EXO_THEME_LEGACY_BG;
+	color_test.hue = EXO_THEME_LEGACY_HUE;
+	color_test.r = (color_test.bg >> 16) & 255;
+	color_test.g = (color_test.bg >> 8) & 255;
+	color_test.b = color_test.bg & 255;
+	lv_bar_set_value(color_test.r_slider, color_test.r);
+	lv_bar_set_value(color_test.g_slider, color_test.g);
+	lv_bar_set_value(color_test.b_slider, color_test.b);
+	lv_bar_set_value(color_test.hue_slider, color_test.hue);
+	char txt[8];
+	s_printf(txt, "%03d", color_test.r);
+	lv_label_set_text(color_test.r_label, txt);
+	s_printf(txt, "%03d", color_test.g);
+	lv_label_set_text(color_test.g_label, txt);
+	s_printf(txt, "%03d", color_test.b);
+	lv_label_set_text(color_test.b_label, txt);
+	s_printf(txt, "%03d", color_test.hue);
+	lv_label_set_text(color_test.hue_label, txt);
+	color_test.box_style.body.main_color = LV_COLOR_HEX(color_test.bg);
+	color_test.box_style.body.grad_color = color_test.box_style.body.main_color;
+	lv_obj_set_style(color_test.box, &color_test.box_style);
+	_show_new_nyx_color(true);
+	return LV_RES_OK;
 }
 
 static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 {
-	lv_obj_t *win = nyx_create_standard_window(SYMBOL_COPY" Interface Color Theme", _action_win_nyx_colors_close);
+	(void)btn;
+	interface_parent_close = close_btn;
+	lv_obj_t *win = nyx_create_standard_window("Interface | Color theme", _action_win_nyx_colors_close);
 	lv_win_add_btn(win, NULL, SYMBOL_SAVE" Save & Reload", _action_win_nyx_colors_save);
 	color_test.window = win;
-
-	// Set current theme colors.
-	color_test.bg  = n_cfg.theme_bg;
+	color_test.bg = n_cfg.theme_bg;
 	color_test.hue = n_cfg.theme_color;
 	u32 bg = n_cfg.theme_bg ? n_cfg.theme_bg : 0x2D2D2D;
-	color_test.r = (bg >> 16) & 0xFF;
-	color_test.g = (bg >>  8) & 0xFF;
-	color_test.b = (bg >>  0) & 0xFF;
+	color_test.r = (bg >> 16) & 255;
+	color_test.g = (bg >> 8) & 255;
+	color_test.b = bg & 255;
 
-	lv_style_copy(&color_test.box_style, &lv_style_plain_color);
-	color_test.box_style.body.main_color = LV_COLOR_HEX(color_test.bg);
-	color_test.box_style.body.grad_color = color_test.box_style.body.main_color;
-	color_test.box_style.body.border.color = LV_COLOR_HEX(0xFFFFFF);
-	color_test.box_style.body.border.opa   = LV_OPA_20;
-	color_test.box_style.body.border.width = 2;
+	lv_obj_t *page = lv_win_get_content(win);
+	lv_page_set_style(page, LV_PAGE_STYLE_BG, &lv_style_transp_tight);
+	lv_page_set_style(page, LV_PAGE_STYLE_SCRL, &lv_style_transp_tight);
+	lv_page_set_scrl_layout(page, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(page, false, false);
+	lv_page_set_scrl_width(page, lv_obj_get_width(page));
+	lv_page_set_scrl_height(page, 1080);
 
-	// Create container to keep content inside.
-	lv_obj_t *h1 = lv_cont_create(win, NULL);
-	lv_obj_set_size(h1, LV_DPI * 299 / 25, LV_DPI * 27 / 26);
+	_exo_theme_label(page, "Accent color", 48, 16);
+	lv_obj_t *h1 = lv_cont_create(page, NULL);
+	lv_cont_set_style(h1, &lv_style_transp_tight);
+	lv_cont_set_fit(h1, false, false);
+	lv_cont_set_layout(h1, LV_LAYOUT_OFF);
+	lv_obj_set_size(h1, 1184, 54);
+	lv_obj_set_pos(h1, 48, 54);
 	color_test.header1 = h1;
-
-	lv_obj_t *acc_label = lv_label_create(h1, NULL);
-	lv_label_set_static_text(acc_label, "Accent color:");
-
-	// Create color preset buttons.
-	lv_obj_t *color_btn = lv_btn_create(h1, NULL);
-	lv_btn_ext_t *ext = lv_obj_get_ext_attr(color_btn);
-	ext->idx = theme_colors[0];
-	create_flat_button(color_btn, ext->idx, _preset_hue_action);
-	lv_obj_align(color_btn, acc_label, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 10);
-	lv_obj_t *color_btn2;
-
-	for (u32 i = 1; i < ARRAY_SIZE(theme_colors); i++)
+	static lv_style_t swatch_idle[ARRAY_SIZE(theme_colors)], swatch_press[ARRAY_SIZE(theme_colors)];
+	for (unsigned i = 0; i < ARRAY_SIZE(theme_colors); i++)
 	{
-		color_btn2 = lv_btn_create(h1, NULL);
-		ext = lv_obj_get_ext_attr(color_btn2);
+		lv_obj_t *swatch = lv_btn_create(h1, NULL);
+		lv_btn_ext_t *ext = lv_obj_get_ext_attr(swatch);
 		ext->idx = theme_colors[i];
-		create_flat_button(color_btn2, ext->idx, _preset_hue_action);
-		lv_obj_align(color_btn2, color_btn, LV_ALIGN_OUT_RIGHT_MID, 0, 0);
-		color_btn = color_btn2;
+		lv_color_t color = ext->idx ? lv_color_hsv_to_rgb(ext->idx, 100, 100) : lv_color_hsv_to_rgb(53, 8, 90);
+		lv_style_copy(&swatch_idle[i], &lv_style_plain_color);
+		swatch_idle[i].body.main_color = color;
+		swatch_idle[i].body.grad_color = color;
+		swatch_idle[i].body.radius = 0;
+		swatch_idle[i].body.border.width = 0;
+		lv_style_copy(&swatch_press[i], &swatch_idle[i]);
+		swatch_press[i].body.border.width = 3;
+		swatch_press[i].body.border.color = LV_COLOR_HEX(EXO_TEXT);
+		lv_btn_set_style(swatch, LV_BTN_STYLE_REL, &swatch_idle[i]);
+		lv_btn_set_style(swatch, LV_BTN_STYLE_PR, &swatch_press[i]);
+		lv_btn_set_fit(swatch, false, false);
+		lv_obj_set_size(swatch, 58, 46);
+		lv_obj_set_pos(swatch, i * 65, 0);
+		lv_btn_set_action(swatch, LV_BTN_ACTION_CLICK, _preset_hue_action);
 	}
+	color_test.hue_slider = _exo_theme_slider(page, "Hue", 126, 0, 359, color_test.hue, _slider_hue_action, &color_test.hue_label);
 
-	lv_obj_align(h1, NULL, LV_ALIGN_IN_TOP_MID, 0, LV_DPI / 5);
+	_exo_theme_label(page, "Background color", 48, 190);
+	/* Original RGB range remains 11..100; black is a dedicated preset. */
+	color_test.r_slider = _exo_theme_slider(page, "Red", 236, 11, 100, color_test.r, _slider_r_action, &color_test.r_label);
+	color_test.g_slider = _exo_theme_slider(page, "Green", 300, 11, 100, color_test.g, _slider_g_action, &color_test.g_label);
+	color_test.b_slider = _exo_theme_slider(page, "Blue", 364, 11, 100, color_test.b, _slider_b_action, &color_test.b_label);
+	_exo_theme_label(page, "RGB candidate", 48, 424);
+	lv_style_copy(&color_test.box_style, &lv_style_plain_color);
+	color_test.box_style.body.main_color = LV_COLOR_HEX(bg);
+	color_test.box_style.body.grad_color = color_test.box_style.body.main_color;
+	color_test.box_style.body.border.color = LV_COLOR_HEX(EXO_BORDER);
+	color_test.box_style.body.border.width = 2;
+	color_test.box = lv_obj_create(page, NULL);
+	lv_obj_set_style(color_test.box, &color_test.box_style);
+	lv_obj_set_size(color_test.box, 760, 36);
+	lv_obj_set_pos(color_test.box, 290, 424);
 
-	// Create hue slider.
-	lv_obj_t *h_slider = lv_slider_create(win, NULL);
-	lv_obj_set_width(h_slider, LV_DPI * 213 / 20);
-	lv_obj_set_height(h_slider, LV_DPI * 4 / 10);
-	lv_bar_set_range(h_slider, 0, 359);
-	lv_bar_set_value(h_slider, color_test.hue);
-	lv_slider_set_action(h_slider, _slider_hue_action);
-	lv_obj_align(h_slider, h1, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 5);
-	color_test.hue_slider = h_slider;
+	color_test.btn_apply = _exo_theme_action(page, 480, "Apply custom RGB to preview", _preset_bg_apply);
+	color_test.btn_reset = _exo_theme_action(page, 548, "Grey background", _preset_bg_reset);
+	color_test.btn_black = _exo_theme_action(page, 616, "Black background", _preset_bg_black);
+	_exo_theme_action(page, 684, "Restore Obsidian default", _exo_theme_default);
 
-	// Create hue label.
-	lv_obj_t *hue_text_label = lv_label_create(win, NULL);
-	lv_obj_align(hue_text_label, h_slider, LV_ALIGN_OUT_RIGHT_MID, LV_DPI * 24 / 100, 0);
-	char txt[8];
-	s_printf(txt, "%03d", color_test.hue);
-	lv_label_set_text(hue_text_label, txt);
-	color_test.hue_label = hue_text_label;
-
-	lv_obj_t *bg_label = lv_label_create(win, NULL);
-	lv_label_set_static_text(bg_label, "Theme color:");
-	lv_obj_align(bg_label, h_slider, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI * 6 / 25);
-
-	// Create red slider.
-	lv_obj_t *r_slider = lv_slider_create(win, NULL);
-	lv_obj_set_width(r_slider, LV_DPI * 85 / 16);
-	lv_obj_set_height(r_slider, LV_DPI * 4 / 10);
-	lv_bar_set_range(r_slider, 11, 100);
-	lv_bar_set_value(r_slider, color_test.r);
-	lv_slider_set_action(r_slider, _slider_r_action);
-	lv_obj_align(r_slider, bg_label, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 21);
-	color_test.r_slider = r_slider;
-
-	// Create red label.
-	lv_obj_t *r_text_label = lv_label_create(win, NULL);
-	lv_obj_align(r_text_label, r_slider, LV_ALIGN_OUT_RIGHT_MID, LV_DPI * 24 / 100, 0);
-	s_printf(txt, "%03d", color_test.r);
-	lv_label_set_text(r_text_label, txt);
-	color_test.r_label = r_text_label;
-
-	// Create green slider.
-	lv_obj_t *g_slider = lv_slider_create(win, r_slider);
-	lv_bar_set_value(g_slider, color_test.g);
-	lv_slider_set_action(g_slider, _slider_g_action);
-	lv_obj_align(g_slider, r_slider, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 7);
-	color_test.g_slider = g_slider;
-
-	// Create green label.
-	lv_obj_t *g_text_label = lv_label_create(win, NULL);
-	lv_obj_align(g_text_label, g_slider, LV_ALIGN_OUT_RIGHT_MID, LV_DPI * 24 / 100, 0);
-	s_printf(txt, "%03d", color_test.g);
-	lv_label_set_text(g_text_label, txt);
-	color_test.g_label = g_text_label;
-
-	// Create blue slider.
-	lv_obj_t *b_slider = lv_slider_create(win, r_slider);
-	lv_bar_set_value(b_slider, color_test.b);
-	lv_slider_set_action(b_slider, _slider_b_action);
-	lv_obj_align(b_slider, g_slider, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 7);
-	color_test.b_slider = b_slider;
-
-	// Create blue label.
-	lv_obj_t *b_text_label = lv_label_create(win, NULL);
-	lv_obj_align(b_text_label, b_slider, LV_ALIGN_OUT_RIGHT_MID, LV_DPI * 24 / 100, 0);
-	s_printf(txt, "%03d", color_test.b);
-	lv_label_set_text(b_text_label, txt);
-	color_test.b_label = b_text_label;
-
-	// Create theme color box.
-	lv_obj_t * bg_box = lv_obj_create(win, NULL);
-	lv_obj_set_size(bg_box, LV_DPI * 10 / 7, LV_DPI * 18 / 13);
-	lv_obj_align(bg_box, r_text_label, LV_ALIGN_OUT_RIGHT_TOP, LV_DPI / 4, 0);
-	lv_obj_set_style(bg_box, &color_test.box_style);
-	color_test.box = bg_box;
-
-	// Create theme color buttons.
-	lv_obj_t *btn_reset = lv_btn_create(win, NULL);
-	lv_obj_t *label_btn = lv_label_create(btn_reset, NULL);
-	lv_label_set_static_text(label_btn, SYMBOL_REFRESH" Grey");
-	lv_btn_set_fit(btn_reset, false, true);
-	lv_obj_set_width(btn_reset, LV_DPI * 5 / 3);
-	lv_btn_set_action(btn_reset, LV_BTN_ACTION_CLICK, _preset_bg_reset);
-	lv_obj_align(btn_reset, bg_box, LV_ALIGN_OUT_RIGHT_TOP, LV_DPI / 5, 0);
-	color_test.btn_reset = btn_reset;
-
-	lv_obj_t *btn_black = lv_btn_create(win, btn_reset);
-	label_btn = lv_label_create(btn_black, NULL);
-	lv_label_set_static_text(label_btn, SYMBOL_BRIGHTNESS" Black");
-	lv_btn_set_action(btn_black, LV_BTN_ACTION_CLICK, _preset_bg_black);
-	lv_obj_align(btn_black, btn_reset, LV_ALIGN_OUT_RIGHT_TOP, LV_DPI / 5, 0);
-	color_test.btn_black = btn_black;
-
-	lv_obj_t *btn_apply = lv_btn_create(win, btn_reset);
-	label_btn = lv_label_create(btn_apply, NULL);
-	lv_label_set_static_text(label_btn, SYMBOL_LIST" Custom Color");
-	lv_obj_set_width(btn_apply, LV_DPI * 10 / 3 + LV_DPI / 5);
-	lv_btn_set_action(btn_apply, LV_BTN_ACTION_CLICK, _preset_bg_apply);
-	lv_obj_align(btn_apply, btn_reset, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 7);
-	color_test.btn_apply = btn_apply;
-
-	// Create sample text.
-	lv_obj_t *h2 = lv_cont_create(win, NULL);
-	lv_obj_set_size(h2, LV_DPI * 12, LV_DPI * 18 / 10);
-	lv_obj_align(h2, b_slider, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI * 6 / 25);
+	lv_obj_t *h2 = lv_cont_create(page, NULL);
+	lv_cont_set_style(h2, &lv_style_transp_tight);
+	lv_cont_set_fit(h2, false, false);
+	lv_cont_set_layout(h2, LV_LAYOUT_OFF);
+	lv_obj_set_size(h2, 1184, 244);
+	lv_obj_set_pos(h2, 48, 766);
 	color_test.header2 = h2;
+	_exo_theme_label(h2, "Native tool preview", 0, 0);
+	color_test.label = _exo_theme_label(h2, "Selected entry / accent text", 0, 44);
+	color_test.icons = _exo_theme_label(h2, SYMBOL_FILE SYMBOL_DRIVE SYMBOL_KEYBOARD SYMBOL_POWER, 0, 88);
+	color_test.slider = lv_slider_create(h2, NULL);
+	lv_obj_set_size(color_test.slider, 760, 32);
+	lv_obj_set_pos(color_test.slider, 0, 144);
+	lv_obj_set_click(color_test.slider, false);
+	lv_bar_set_value(color_test.slider, 60);
+	color_test.button = lv_btn_create(h2, NULL);
+	lv_btn_set_fit(color_test.button, false, false);
+	lv_obj_set_size(color_test.button, 320, 58);
+	lv_obj_set_pos(color_test.button, 840, 130);
+	lv_obj_t *sample = lv_label_create(color_test.button, NULL);
+	lv_label_set_static_text(sample, "Selected");
+	lv_btn_set_state(color_test.button, LV_BTN_STATE_TGL_PR);
+	lv_obj_set_click(color_test.button, false);
 
-	lv_obj_t *lbl_sample = lv_label_create(h2, NULL);
-	lv_label_set_static_text(lbl_sample, "Accent sample:");
-
-	lv_obj_t *lbl_test = lv_label_create(h2, NULL);
-	lv_label_set_long_mode(lbl_test, LV_LABEL_LONG_BREAK);
-	lv_label_set_static_text(lbl_test,
-		"Lorem ipsum dolor sit amet, consectetur adipisicing elit, "
-		"sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.");
-	lv_obj_set_width(lbl_test, LV_DPI * 261 / 23);
-	lv_obj_align(lbl_test, lbl_sample, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 34);
-	color_test.label = lbl_test;
-
-	// Create sample icons.
-	lv_obj_t *lbl_icons = lv_label_create(h2, NULL);
-	lv_label_set_static_text(lbl_icons,
-		SYMBOL_BRIGHTNESS SYMBOL_CHARGE SYMBOL_FILE SYMBOL_DRIVE SYMBOL_FILE_CODE
-		SYMBOL_EDIT SYMBOL_HINT SYMBOL_DRIVE SYMBOL_KEYBOARD SYMBOL_POWER);
-	lv_obj_align(lbl_icons, lbl_test, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 5);
-	color_test.icons = lbl_icons;
-
-	// Create sample slider.
-	lv_obj_t *slider_test = lv_slider_create(h2, NULL);
-	lv_obj_align(slider_test, lbl_test, LV_ALIGN_OUT_BOTTOM_MID, 0, LV_DPI / 5);
-	lv_obj_set_click(slider_test, false);
-	lv_bar_set_value(slider_test, 60);
-	color_test.slider = slider_test;
-
-	// Create sample button.
-	lv_obj_t *btn_test = lv_btn_create(h2, NULL);
-	lv_btn_set_state(btn_test, LV_BTN_STATE_TGL_PR);
-	lv_label_create(btn_test, NULL);
-	lv_btn_set_fit(btn_test, false, true);
-	lv_obj_set_width(btn_test, LV_DPI * 5 / 3);
-	lv_obj_align(btn_test, lbl_test, LV_ALIGN_OUT_BOTTOM_RIGHT, 0, LV_DPI / 20);
-	lv_obj_set_click(btn_test, false);
-	color_test.button = btn_test;
-
-	_show_new_nyx_color(false);
-
+	_show_new_nyx_color(true);
 	lv_obj_set_opa_scale(status_bar.mid, LV_OPA_0);
 	lv_obj_set_click(status_bar.mid, false);
-
 	return LV_RES_OK;
 }
 
@@ -1014,9 +997,7 @@ static lv_res_t _create_mbox_clock_edit(lv_obj_t *btn)
 	lv_style_copy(&mbox_style, th->mbox.bg);
 	mbox_style.body.padding.inner = LV_DPI / 10;
 
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map[] = { "\251", "\222Done", "\222Cancel", "\251", "" };
 	lv_obj_t *mbox = lv_mbox_create(dark_bg, NULL);
@@ -1024,7 +1005,7 @@ static lv_res_t _create_mbox_clock_edit(lv_obj_t *btn)
 	lv_mbox_set_recolor_text(mbox, true);
 	lv_obj_set_width(mbox, LV_HOR_RES / 9 * 6);
 
-	lv_mbox_set_text(mbox, "Enter #C7EA46 Date# and #C7EA46 Time# for Nyx\n"
+	lv_mbox_set_text(mbox, "Enter #C7EA46 Date# and #C7EA46 Time# for Exoboot\n"
 						   "Used in all file operations and menu.\n"
 						   "This doesn't alter the actual HW clock!");
 
@@ -1319,9 +1300,7 @@ save_data:
 	}
 
 disabled_or_cal0_issue:;
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -1431,16 +1410,14 @@ static void _check_nyx_changes()
 {
 	if (nyx_changes_made)
 	{
-		lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-		lv_obj_set_style(dark_bg, &mbox_darken);
-		lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+		lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 		static const char * mbox_btn_map[] = { "\222Save", "\222Cancel", "" };
 		lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
 		lv_mbox_set_recolor_text(mbox, true);
 
 		lv_mbox_set_text(mbox,
-			"#FF8000 Nyx configuration#\n\n"
+			"#FF8000 Exoboot interface configuration#\n\n"
 			"You changed the configuration!\n\n"
 			"Do you want to save it?");
 
@@ -1461,239 +1438,98 @@ static lv_res_t _action_win_nyx_options_close(lv_obj_t *btn)
 
 	lv_res_t res = nyx_win_close_action(btn);
 
+	/* Returning to Setup must restore the main-config Save Options action. */
+	exo_ui_restore_setup_save();
 	_check_nyx_changes();
 
 	return res;
 }
 
+/* Dropdowns are independent controls, not nested in clickable list rows. */
+static lv_obj_t *_exo_interface_choice(lv_obj_t *win, unsigned row,
+                                      const char *title, const char *hint,
+                                      const char *values, unsigned selected, lv_action_t action)
+{
+	lv_obj_t *page = lv_win_get_content(win);
+	int y = 68 + row * 84;
+	lv_obj_t *label = lv_label_create(page, NULL);
+	lv_label_set_static_text(label, title);
+	lv_obj_set_pos(label, 68, y + 5);
+	lv_obj_t *detail = lv_label_create(page, NULL);
+	lv_obj_set_style(detail, &hint_small_style_white);
+	lv_label_set_static_text(detail, hint);
+	lv_obj_set_pos(detail, 68, y + 39);
+	lv_obj_t *choice = lv_ddlist_create(page, NULL);
+	lv_ddlist_set_draw_arrow(choice, true);
+	lv_ddlist_set_options(choice, values);
+	lv_ddlist_set_selected(choice, selected);
+	lv_ddlist_set_action(choice, action);
+	lv_obj_set_width(choice, 320);
+	lv_obj_set_pos(choice, lv_obj_get_width(page) - 368, y + 8);
+	lv_obj_set_top(choice, true);
+	return choice;
+}
+
 lv_res_t create_win_nyx_options(lv_obj_t *parrent_btn)
 {
-	lv_theme_t *th = lv_theme_get_current();
-
-	lv_obj_t *win = nyx_create_standard_window(SYMBOL_HOME" Interface Settings", _action_win_nyx_options_close);
-
-	static lv_style_t h_style;
-	lv_style_copy(&h_style, &lv_style_transp);
-	h_style.body.padding.inner = 0;
-	h_style.body.padding.hor = LV_DPI - (LV_DPI / 4);
-	h_style.body.padding.ver = LV_DPI / 6;
-
-	// Create containers to keep content inside.
-	lv_obj_t * sw_h2 = lv_cont_create(win, NULL);
-	lv_cont_set_style(sw_h2, &h_style);
-	lv_cont_set_fit(sw_h2, false, true);
-	lv_obj_set_width(sw_h2, (LV_HOR_RES / 9) * 4);
-	lv_obj_set_click(sw_h2, false);
-	lv_cont_set_layout(sw_h2, LV_LAYOUT_OFF);
-
-	lv_obj_t * sw_h3 = lv_cont_create(win, NULL);
-	lv_cont_set_style(sw_h3, &h_style);
-	lv_cont_set_fit(sw_h3, false, true);
-	lv_obj_set_width(sw_h3, (LV_HOR_RES / 9) * 4);
-	lv_obj_set_click(sw_h3, false);
-	lv_cont_set_layout(sw_h3, LV_LAYOUT_OFF);
-	lv_obj_align(sw_h3, sw_h2, LV_ALIGN_OUT_RIGHT_TOP, LV_DPI * 11 / 25, 0);
-
-	lv_obj_t * l_cont = lv_cont_create(sw_h2, NULL);
-	lv_cont_set_style(l_cont, &lv_style_transp_tight);
-	lv_cont_set_fit(l_cont, true, true);
-	lv_obj_set_click(l_cont, false);
-	lv_cont_set_layout(l_cont, LV_LAYOUT_OFF);
-	lv_obj_set_opa_scale(l_cont, LV_OPA_40);
-
-	lv_obj_t *label_sep = lv_label_create(sw_h2, NULL);
-	lv_label_set_static_text(label_sep, "");
-
-	// Create theme button.
-	lv_obj_t *btn = lv_btn_create(sw_h2, NULL);
-	lv_obj_t *label_btn = lv_label_create(btn, NULL);
-	lv_btn_set_fit(btn, true, true);
-	lv_label_set_static_text(label_btn, SYMBOL_COPY" Color Theme");
-	lv_obj_align(btn, label_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, -LV_DPI / 5 + 3);
-	lv_btn_set_action(btn, LV_BTN_ACTION_CLICK, _create_window_nyx_colors);
-
-	lv_obj_t *label_txt2 = lv_label_create(sw_h2, NULL);
-	lv_label_set_recolor(label_txt2, true);
-	lv_label_set_static_text(label_txt2, "Customize #C7EA46 Theme# and #C7EA46 Accent# colors in Nyx.\n");
-	lv_obj_set_style(label_txt2, &hint_small_style);
-	lv_obj_align(label_txt2, btn, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 3 - 8);
-
-	// Create home screen settings list.
-	lv_obj_t *line_sep = lv_line_create(sw_h2, NULL);
-	static const lv_point_t line_pp[] = { {0, 0}, { LV_HOR_RES - (LV_DPI - (LV_DPI / 4)) * 2, 0} };
-	lv_line_set_points(line_sep, line_pp, 2);
-	lv_line_set_style(line_sep, th->line.decor);
-	lv_obj_align(line_sep, label_txt2, LV_ALIGN_OUT_BOTTOM_LEFT, -(LV_DPI / 4), LV_DPI / 4);
-
-	lv_obj_t *label_txt = lv_label_create(l_cont, NULL);
-	lv_label_set_static_text(label_txt, SYMBOL_HOME" Home Screen");
-	lv_obj_set_style(label_txt, th->label.prim);
-	lv_obj_align(label_txt, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 4);
-
-	lv_obj_t *ddlist = lv_ddlist_create(l_cont, NULL);
-	lv_obj_set_top(ddlist, true);
-	lv_ddlist_set_draw_arrow(ddlist, true);
-	lv_ddlist_set_options(ddlist,
-		"Main menu       \n"
-		"All Configs\n"
-		"Launch\n"
-		"More Configs");
-	lv_ddlist_set_selected(ddlist, n_cfg.home_screen);
-	lv_ddlist_set_action(ddlist, _home_screen_action);
-	lv_obj_align(ddlist, label_txt, LV_ALIGN_OUT_RIGHT_MID, LV_DPI * 2 / 3, 0);
-
-	label_txt2 = lv_label_create(l_cont, NULL);
-	lv_label_set_recolor(label_txt2, true);
-	lv_label_set_static_text(label_txt2,
-		"Select the initial Exoboot screen.\n"
-		"#FF8000 All Configs:# #C7EA46 Combines main and additional boot entries.#\n"
-		"#FF8000 Launch / More Configs:# #C7EA46 Opens the selected boot source list.#");
-	lv_obj_set_style(label_txt2, &hint_small_style);
-	lv_obj_align(label_txt2, label_txt, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 4);
-
-	line_sep = lv_line_create(sw_h2, line_sep);
-	lv_obj_align(line_sep, label_txt2, LV_ALIGN_OUT_BOTTOM_LEFT, -(LV_DPI / 4), LV_DPI / 4);
-
-	// Create entries per line button.
-	lv_obj_t *btn2 = lv_btn_create(sw_h2, NULL);
-	nyx_create_onoff_button(th, sw_h2, btn2, SYMBOL_GPS" Extended Boot Entries", _entries_columns_action, true);
-	lv_obj_align(btn2, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 10);
+	(void)parrent_btn;
+	lv_obj_t *win = nyx_create_standard_window("Interface Settings", _action_win_nyx_options_close);
+	exo_ui_service_page(win, "Display, boot preferences, verification and clock.", 6);
+	exo_ui_service_row(win, 0, "Color theme", "Customize colors in native tools.", _create_window_nyx_colors);
+	lv_obj_t *home = _exo_interface_choice(win, 1, "Initial screen",
+		"All Configs combines main and additional boot entries.",
+		"EZ Mode\nAll Configs\nLaunch\nMore Configs", n_cfg.home_screen, _home_screen_action);
+	lv_obj_t *extended = exo_ui_service_toggle(win, 2, "Extended boot entries (10 instead of 8)", _entries_columns_action);
 	if (n_cfg.entries_5_col)
-		lv_btn_set_state(btn2, LV_BTN_STATE_TGL_REL);
-	nyx_generic_onoff_toggle(btn2);
+		lv_btn_set_state(extended, LV_BTN_STATE_TGL_REL);
+	nyx_generic_onoff_toggle(extended);
+	lv_obj_t *verification = _exo_interface_choice(win, 3, "Backup / restore verification",
+		"Verification can be canceled without losing the backup or restore.",
+		"Off (Fastest)\nSparse (Fast)\nFull (Slow)\nFull (Hashes)", n_cfg.verification, _data_verification_action);
+	exo_ui_service_row(win, 4, "Clock offset", "Set date and time; the offset also applies to FatFS.", _create_mbox_clock_edit);
+	exo_ui_service_row(win, 5, "Export Joy-Con Bluetooth data", "Save MAC addresses and LTKs for Android or Linux.", _joycon_info_dump_action);
 
-	label_txt2 = lv_label_create(sw_h2, NULL);
-	lv_label_set_recolor(label_txt2, true);
-	lv_label_set_static_text(label_txt2,
-		"Show up to 10 entries instead of 8.\n"
-		"#C7EA46 This applies to the Boot Manager#\n"
-		"#C7EA46 and Additional Boot Entries.#\n\n\n");
-	lv_obj_set_style(label_txt2, &hint_small_style);
-	lv_obj_align(label_txt2, btn2, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 12);
-
-	// Create the second column.
-	label_sep = lv_label_create(sw_h3, NULL);
-	lv_label_set_static_text(label_sep, "");
-
-	// Create Dump Joy-Con BT button.
-	lv_obj_t *btn3 = lv_btn_create(sw_h3, NULL);
-	lv_obj_t *label_btn3 = lv_label_create(btn3, NULL);
-	lv_btn_set_fit(btn3, true, true);
-	lv_label_set_static_text(label_btn3, SYMBOL_DOWNLOAD" Dump Joy-Con BT");
-	lv_obj_align(btn3, label_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, -LV_DPI / 3);
-	lv_btn_set_action(btn3, LV_BTN_ACTION_CLICK, _joycon_info_dump_action);
-
-	label_txt2 = lv_label_create(sw_h3, NULL);
-	lv_label_set_recolor(label_txt2, true);
-	lv_label_set_static_text(label_txt2,
-		"Allows you to save the Switch and Joy-Con MAC addresses\n"
-		"and the LTKs associated with them. For #C7EA46 Android# and #C7EA46 Linux#.");
-	lv_obj_set_style(label_txt2, &hint_small_style);
-	lv_obj_align(label_txt2, btn3, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 4);
-
-	line_sep = lv_line_create(sw_h3, line_sep);
-	lv_obj_align(line_sep, label_txt2, LV_ALIGN_OUT_BOTTOM_LEFT, -(LV_DPI / 4), LV_DPI / 4);
-
-	// Create Backup/Restore Verification list.
-	label_txt = lv_label_create(sw_h3, NULL);
-	lv_label_set_static_text(label_txt, SYMBOL_MODULES_ALT" Data Verification");
-	lv_obj_set_style(label_txt, th->label.prim);
-	lv_obj_align(label_txt, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 4);
-
-	lv_obj_t *ddlist2 = lv_ddlist_create(sw_h3, NULL);
-	lv_obj_set_top(ddlist2, true);
-	lv_ddlist_set_draw_arrow(ddlist2, true);
-	lv_ddlist_set_options(ddlist2,
-		"Off (Fastest)\n"
-		"Sparse (Fast)    \n"
-		"Full (Slow)\n"
-		"Full (Hashes)");
-	lv_ddlist_set_selected(ddlist2, n_cfg.verification);
-	lv_obj_align(ddlist2, label_txt, LV_ALIGN_OUT_RIGHT_MID, LV_DPI * 3 / 8, 0);
-	lv_ddlist_set_action(ddlist2, _data_verification_action);
-
-	label_txt2 = lv_label_create(sw_h3, NULL);
-	lv_label_set_static_text(label_txt2, "Set the type of data verification done for backup and restore.\n"
-		"Can be canceled without losing the backup/restore.\n");
-	lv_obj_set_style(label_txt2, &hint_small_style);
-	lv_obj_align(label_txt2, label_txt, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 4);
-
-	line_sep = lv_line_create(sw_h3, line_sep);
-	lv_obj_align(line_sep, label_txt2, LV_ALIGN_OUT_BOTTOM_LEFT, -(LV_DPI / 4), LV_DPI / 4);
-
-	// Create clock edit button.
-	lv_obj_t *btn5 = lv_btn_create(sw_h3, NULL);
-	lv_obj_t *label_btn5 = lv_label_create(btn5, NULL);
-	lv_btn_set_fit(btn5, true, true);
-	lv_label_set_static_text(label_btn5, SYMBOL_CLOCK" Clock (Offset)");
-	lv_obj_align(btn5, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 4);
-	lv_btn_set_action(btn5, LV_BTN_ACTION_CLICK, _create_mbox_clock_edit);
-
-	label_txt2 = lv_label_create(sw_h3, NULL);
-	lv_label_set_recolor(label_txt2, true);
-	lv_label_set_static_text(label_txt2,
-		"Change clock offset manually.\n"
-		"#C7EA46 The entered Date and Time will be converted to an offset#\n"
-		"#C7EA46 automatically. This will be also used for FatFS operations.#");
-	lv_obj_set_style(label_txt2, &hint_small_style);
-	lv_obj_align(label_txt2, btn5, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 4);
-
-	// Enable save options button in status bar and set action.
+	// Preserve the interface config save channel, separate from main setup.
 	lv_btn_set_action(status_bar.mid, LV_BTN_ACTION_CLICK, _save_nyx_options_action);
 	lv_obj_set_opa_scale(status_bar.mid, LV_OPA_COVER);
 	lv_obj_set_click(status_bar.mid, true);
-
-	lv_obj_set_top(l_cont, true); // Set the ddlist container at top.
-	lv_obj_set_parent(ddlist, l_cont); // Reorder ddlist.
-	lv_obj_set_top(ddlist, true);
-	lv_obj_set_top(ddlist2, true);
-
+	lv_obj_set_top(home, true);
+	lv_obj_set_top(verification, true);
 	return LV_RES_OK;
 }
 
 /* Keep the existing config actions and save semantics; only the layout changes. */
+
+
 void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
-	exo_ui_page(parent, "Setup Utility",
-	            "Boot, power and display configuration. Use Save Options to persist changes.");
-
-	autoboot_btn = exo_ui_row(parent, 0, 0, SYMBOL_GPS" Auto Boot #00FFC9   ON #",
-	                         "Select the default boot entry or payload.", _autoboot_hide_delay_action);
+	exo_ui_page(parent, "Setup utility", "Change firmware settings. Save Options writes the configuration.");
+	autoboot_btn = exo_ui_row(parent, 0, SYMBOL_GPS" Auto Boot #00FFC9   ON #", NULL, _autoboot_hide_delay_action);
 	lv_btn_set_toggle(autoboot_btn, true);
-
 	lv_obj_t *delay = lv_label_create(parent, NULL);
-	lv_label_set_static_text(delay, "Boot Time Delay");
-	lv_obj_set_pos(delay, 56, 210);
+	lv_label_set_static_text(delay, "Boot time delay");
+	lv_obj_set_pos(delay, EXO_UI_MARGIN + 20, 174);
 	lv_obj_t *ddlist = lv_ddlist_create(parent, NULL);
 	lv_ddlist_set_draw_arrow(ddlist, true);
-	lv_ddlist_set_options(ddlist,
-		"No bootlogo\n1 second\n2 seconds\n3 seconds\n4 seconds\n5 seconds\n6 seconds");
+	lv_ddlist_set_options(ddlist, "No bootlogo\n1 second\n2 seconds\n3 seconds\n4 seconds\n5 seconds\n6 seconds");
 	lv_ddlist_set_selected(ddlist, h_cfg.bootwait <= 6 ? h_cfg.bootwait : 6);
-	lv_obj_set_width(ddlist, 230);
-	lv_obj_set_pos(ddlist, 380, 203);
+	lv_obj_set_width(ddlist, 235);
+	lv_obj_set_pos(ddlist, 510, 164);
 	lv_ddlist_set_action(ddlist, _autoboot_delay_action);
-	lv_obj_t *delay_hint = lv_label_create(parent, NULL);
-	lv_obj_set_style(delay_hint, &hint_small_style_white);
-	lv_label_set_static_text(delay_hint, "Hold VOL- during boot to enter the menu.");
-	lv_obj_set_pos(delay_hint, 56, 263);
-
-	lv_obj_t *nogc = exo_ui_row(parent, 0, 2, SYMBOL_CHIP" Auto NoGC #00FFC9   ON #",
-	                           "Automatically apply the NoGC patch when needed.", auto_nogc_toggle);
-	lv_obj_t *power = exo_ui_row(parent, 1, 0, SYMBOL_POWER" Auto HOS Power Off #00FFC9   ON #",
-	                            "Power off after a HOS shutdown wakeup.", auto_hos_poweroff_toggle);
+	lv_obj_t *nogc = exo_ui_row(parent, 2, SYMBOL_CHIP" Auto NoGC #00FFC9   ON #", NULL, auto_nogc_toggle);
+	lv_obj_t *r2p = exo_ui_row(parent, 3, SYMBOL_REFRESH" Update Reboot 2 Payload #00FFC9   ON #", NULL, _update_r2p_action);
+	lv_obj_t *power = exo_ui_row(parent, 4, SYMBOL_POWER" Auto HOS Power Off #00FFC9   ON #", NULL, auto_hos_poweroff_toggle);
 	lv_obj_t *brightness = lv_label_create(parent, NULL);
 	lv_label_set_static_text(brightness, "Backlight");
-	lv_obj_set_pos(brightness, 654, 210);
+	lv_obj_set_pos(brightness, EXO_UI_MARGIN + 20, 466);
 	lv_obj_t *slider = lv_slider_create(parent, NULL);
-	lv_obj_set_width(slider, 325);
+	lv_obj_set_width(slider, 285);
 	lv_bar_set_range(slider, 30, 220);
 	lv_bar_set_value(slider, h_cfg.backlight);
 	lv_slider_set_action(slider, _slider_brightness_action);
-	lv_obj_set_pos(slider, 880, 210);
-	lv_obj_t *r2p = exo_ui_row(parent, 1, 2, SYMBOL_REFRESH" Update Reboot 2 Payload #00FFC9   ON #",
-	                          "Update the HOS reboot payload for supported boot entries.", _update_r2p_action);
-
+	lv_obj_set_pos(slider, 465, 470);
+	exo_ui_row(parent, 6, "Display / input / interface", NULL, create_win_nyx_options);
 	lv_btn_set_state(nogc, h_cfg.autonogc ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
 	lv_btn_set_state(power, h_cfg.autohosoff ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
 	lv_btn_set_state(r2p, h_cfg.updater2p ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
@@ -1701,7 +1537,5 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 	nyx_generic_onoff_toggle(power);
 	nyx_generic_onoff_toggle(r2p);
 	_autoboot_hide_delay_action(autoboot_btn);
-	exo_ui_row(parent, 0, 3, "Display / Input / Interface",
-	           "Theme, clock, Joy-Con and data verification.", create_win_nyx_options);
 	lv_obj_set_top(ddlist, true);
 }

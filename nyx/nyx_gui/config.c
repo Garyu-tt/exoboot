@@ -18,6 +18,7 @@
 #include <stdlib.h>
 
 #include <bdk.h>
+#include <exo_ui_theme.h>
 
 #include "config.h"
 #include <libs/fatfs/ff.h>
@@ -48,8 +49,8 @@ void set_default_configuration()
 
 void set_nyx_default_configuration()
 {
-	n_cfg.theme_bg       = 0x101E30;
-	n_cfg.theme_color    = 205;
+	n_cfg.theme_bg       = EXO_THEME_LEGACY_BG;
+	n_cfg.theme_color    = EXO_THEME_LEGACY_HUE;
 	n_cfg.entries_5_col  = 0;
 	n_cfg.timeoffset     = 0;
 	n_cfg.timedst        = 1;

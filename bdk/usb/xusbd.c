@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../../exoboot/remote/usb_control.h"
 #include <string.h>
 
 #include <usb/usbd.h>
@@ -395,6 +396,7 @@ extern u8 hid_report_descriptor_touch[];
 extern usb_desc_t usb_gadget_hid_jc_descriptors;
 extern usb_desc_t usb_gadget_hid_touch_descriptors;
 extern usb_desc_t usb_gadget_ums_descriptors;
+extern usb_desc_t *usb_exr_prepare_descriptors(u16 vid, u16 pid);
 
 // All rings and EP context must be aligned to 0x10.
 typedef struct _xusbd_event_queues_t
@@ -1541,7 +1543,7 @@ static int _xusb_handle_get_descriptor(const usb_ctrl_setup_t *ctrl_setup)
 		break;
 	case USB_DESCRIPTOR_CONFIGURATION:
 		//! TODO USB3: Provide a super speed descriptor.
-		if (usbd_xotg->gadget == USB_GADGET_UMS)
+		if (usbd_xotg->gadget == USB_GADGET_UMS || usbd_xotg->gadget == USB_GADGET_EXR)
 		{
 			if (usbd_xotg->port_speed == XUSB_HIGH_SPEED) // High speed. 512 bytes.
 			{
@@ -1608,7 +1610,7 @@ static int _xusb_handle_get_descriptor(const usb_ctrl_setup_t *ctrl_setup)
 			xusb_set_ep_stall(XUSB_EP_CTRL_IN, USB_EP_CFG_STALL);
 			return USB_RES_OK;
 		}
-		usbd_xotg->desc->dev_qual->bNumOtherConfigs = 0;
+		if (usbd_xotg->gadget != USB_GADGET_EXR) usbd_xotg->desc->dev_qual->bNumOtherConfigs = 0;
 		desc = usbd_xotg->desc->dev_qual;
 		size = usbd_xotg->desc->dev_qual->bLength;
 		break;
@@ -1711,7 +1713,13 @@ static int _xusbd_handle_ep0_control_transfer(usb_ctrl_setup_t *ctrl_setup)
 	if (res)
 		return res;
 
-	switch (_bmRequestType)
+	if (usbd_xotg->gadget == USB_GADGET_EXR && !exo_usb_control_allowed(ctrl_setup))
+    {
+        xusb_set_ep_stall(XUSB_EP_CTRL_IN, USB_EP_CFG_STALL);
+        return USB_RES_OK;
+    }
+
+    switch (_bmRequestType)
 	{
 	case (USB_SETUP_HOST_TO_DEVICE | USB_SETUP_TYPE_STANDARD | USB_SETUP_RECIPIENT_DEVICE):    // 0x00.
 		if (_bRequest == USB_REQUEST_SET_ADDRESS)
@@ -1961,6 +1969,8 @@ static int _xusb_ep_operation(u32 tries)
 	return res;
 }
 
+static int _xusb_enumerate_configured(void);
+
 int xusb_device_enumerate(usb_gadget_type gadget)
 {
 	switch (gadget)
@@ -1980,7 +1990,22 @@ int xusb_device_enumerate(usb_gadget_type gadget)
 
 	usbd_xotg->gadget = gadget;
 
-	/*
+	return _xusb_enumerate_configured();
+}
+
+int xusb_device_enumerate_exr(u16 vid, u16 pid, bool local_consent)
+{
+    if (!local_consent || !usbd_xotg) return USB_ERROR_INIT;
+    usb_desc_t *desc = usb_exr_prepare_descriptors(vid, pid);
+    if (!desc) return USB_ERROR_INIT;
+    usbd_xotg->desc = desc;
+    usbd_xotg->gadget = USB_GADGET_EXR;
+    return _xusb_enumerate_configured();
+}
+
+static int _xusb_enumerate_configured(void)
+{
+    /*
 	 * Set interrupt moderation to 0us.
 	 * This is important because default value creates a 4.62ms latency.
 	 * Effectively hurting transfers by having 15% to 96% performance loss.
