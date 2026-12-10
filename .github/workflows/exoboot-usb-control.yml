@@ -23,3 +23,5 @@ jobs:
           /tmp/exo-passive
           cc -std=c11 -Wall -Wextra -Werror tests/exoboot_locale.c -o /tmp/exo-locale
           /tmp/exo-locale
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_mux.c -o /tmp/exo-mux
+          /tmp/exo-mux
