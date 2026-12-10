@@ -2228,7 +2228,7 @@ static void _update_partition_bar()
 	lv_obj_realign(part_info.lbl_emu);
 	lv_obj_realign(part_info.lbl_l4t);
 	lv_obj_realign(part_info.lbl_and);
-	lv_obj_align(part_info.cont_lbl, part_info.bar_hos, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI * 11 - LV_DPI / 2, LV_DPI * 9 / 23);
+	/* Value column is fixed to the planner rows, not the changing HOS bar. */
 }
 
 static lv_res_t _action_slider_emu(lv_obj_t *slider)
@@ -2951,6 +2951,31 @@ out:
 	return LV_RES_OK;
 }
 
+/* Reuse the existing planner controls; only their presentation changes.
+ * The preview bars keep their original parent and alignment chain. */
+#define EXO_PART_ROW_Y  132
+#define EXO_PART_ROW_H  74
+#define EXO_PART_VALUE_W 190
+
+static void _exo_partition_action_row(lv_obj_t *btn, int y, int width)
+{
+	lv_btn_set_fit(btn, false, false);
+	exo_ui_style_tool_action(btn);
+	lv_obj_set_size(btn, width, 56);
+	lv_obj_set_pos(btn, 0, y);
+}
+
+static void _exo_partition_size_row(lv_obj_t *name, lv_obj_t *slider,
+                                    lv_obj_t *value, lv_obj_t *values,
+                                    int width, int row)
+{
+	int y = EXO_PART_ROW_Y + row * EXO_PART_ROW_H;
+	lv_obj_set_pos(name, 0, y + 9);
+	lv_obj_set_size(slider, width - 580, 28);
+	lv_obj_set_pos(slider, 370, y + 12);
+	lv_obj_align(value, values, LV_ALIGN_IN_TOP_RIGHT, -8, row * EXO_PART_ROW_H + 9);
+}
+
 lv_res_t create_window_partition_manager(bool emmc)
 {
 	lv_obj_t *win;
@@ -3019,13 +3044,21 @@ lv_res_t create_window_partition_manager(bool emmc)
 	sep_and_bg.body.main_color = LV_COLOR_HEX(0xFF8000);
 	sep_and_bg.body.grad_color = sep_and_bg.body.main_color;
 
-	lv_obj_t *sep = lv_label_create(win, NULL);
-	lv_label_set_static_text(sep, "");
-	lv_obj_align(sep, NULL, LV_ALIGN_IN_TOP_MID, 0, 0);
+	lv_obj_t *page = lv_win_get_content(win);
+	lv_page_set_style(page, LV_PAGE_STYLE_BG, &lv_style_transp_tight);
+	lv_page_set_style(page, LV_PAGE_STYLE_SCRL, &lv_style_transp_tight);
+	lv_page_set_scrl_layout(page, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(page, false, false);
+	lv_page_set_scrl_width(page, lv_obj_get_width(page));
+	lv_page_set_scrl_height(page, lv_obj_get_height(page));
 
-	// Create container to keep content inside.
-	lv_obj_t *h1 = lv_cont_create(win, NULL);
-	lv_obj_set_size(h1, LV_HOR_RES - (LV_DPI * 8 / 10), LV_VER_RES - LV_DPI);
+	lv_obj_t *h1 = lv_cont_create(page, NULL);
+	lv_cont_set_style(h1, &lv_style_transp_tight);
+	lv_cont_set_fit(h1, false, false);
+	lv_cont_set_layout(h1, LV_LAYOUT_OFF);
+	lv_obj_set_size(h1, lv_obj_get_width(page) - 96, lv_obj_get_height(page) - 24);
+	lv_obj_set_pos(h1, 48, 12);
+	lv_page_glue_obj(h1, true);
 
 	u32 emmc_size = 0;
 	if (!emmc)
@@ -3098,7 +3131,7 @@ lv_res_t create_window_partition_manager(bool emmc)
 
 	lv_obj_t *lbl = lv_label_create(h1, NULL);
 	lv_label_set_recolor(lbl, true);
-	lv_label_set_text(lbl, "Choose #FFDD00 new# partition layout:");
+	lv_label_set_text(lbl, "Proposed partition layout (not yet applied)");
 
 	// Create disk layout blocks.
 	// HOS partition block.
@@ -3338,6 +3371,9 @@ lv_res_t create_window_partition_manager(bool emmc)
 	lv_obj_align(btn_flash_android, btn_flash_l4t, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 3, 0);
 	lv_btn_set_action(btn_flash_android, LV_BTN_ACTION_CLICK, _action_flash_android);
 
+	// Keep the optional UMS control before btn1 is reused for Next.
+	lv_obj_t *ums_button = !emmc ? btn1 : NULL;
+
 	// Create next step button.
 	btn1 = lv_btn_create(h1, NULL);
 	label_btn = lv_label_create(btn1, NULL);
@@ -3346,6 +3382,62 @@ lv_res_t create_window_partition_manager(bool emmc)
 	lv_obj_align(btn1, h1, LV_ALIGN_IN_TOP_RIGHT, 0, LV_DPI * 5);
 	lv_btn_set_action(btn1, LV_BTN_ACTION_CLICK, _create_mbox_partitioning_next);
 	part_info.partition_button = btn1;
+
+	/* Final geometry is one vertical flow, with a parameter/value row
+	 * for each partition and a separate full-width action list below. */
+	int width = lv_obj_get_width(h1);
+	lv_obj_set_pos(lbl, 0, 12);
+	lv_obj_set_size(bar_hos, width, 32);
+	lv_obj_set_pos(bar_hos, 0, 60);
+	lv_obj_set_height(bar_emu, 32);
+	lv_obj_set_height(bar_l4t, 32);
+	lv_obj_set_height(bar_and, 32);
+	lv_obj_set_height(sep_emu, 32);
+	lv_obj_set_height(sep_l4t, 32);
+	lv_obj_set_height(sep_and, 32);
+	lv_obj_realign(bar_emu);
+	lv_obj_realign(bar_l4t);
+	lv_obj_realign(bar_and);
+	lv_obj_realign(sep_emu);
+	lv_obj_realign(sep_l4t);
+	lv_obj_realign(sep_and);
+
+	int rows = emmc ? 3 : 4;
+	lv_cont_set_style(cont_lbl, &lv_style_transp_tight);
+	lv_cont_set_fit(cont_lbl, false, false);
+	lv_cont_set_layout(cont_lbl, LV_LAYOUT_OFF);
+	lv_obj_set_size(cont_lbl, EXO_PART_VALUE_W, rows * EXO_PART_ROW_H);
+	lv_obj_set_pos(cont_lbl, width - EXO_PART_VALUE_W, EXO_PART_ROW_Y);
+	lv_cont_set_style(cont_lbl_hos, &lv_style_transp_tight);
+	lv_cont_set_fit(cont_lbl_hos, false, false);
+	lv_cont_set_layout(cont_lbl_hos, LV_LAYOUT_OFF);
+	lv_obj_set_size(cont_lbl_hos, 350, EXO_PART_ROW_H);
+	lv_obj_set_pos(lbl_hos, 0, 0);
+	_exo_partition_size_row(cont_lbl_hos, slider_bar_hos, lbl_sl_hos, cont_lbl, width, 0);
+	if (!emmc)
+		_exo_partition_size_row(lbl_emu, slider_emu, part_info.lbl_emu, cont_lbl, width, 1);
+	_exo_partition_size_row(lbl_l4t, slider_l4t, lbl_sl_l4t, cont_lbl, width, emmc ? 1 : 2);
+	_exo_partition_size_row(lbl_and, slider_and, lbl_sl_and, cont_lbl, width, emmc ? 2 : 3);
+
+	int y = EXO_PART_ROW_Y + rows * EXO_PART_ROW_H + 16;
+	lv_label_set_long_mode(lbl_notes, LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(lbl_notes, width);
+	lv_obj_set_pos(lbl_notes, 0, y);
+	y += lv_obj_get_height(lbl_notes) + 20;
+	if (ums_button)
+	{
+		_exo_partition_action_row(ums_button, y, width);
+		y += 66;
+	}
+	_exo_partition_action_row(btn_flash_l4t, y, width);
+	y += 66;
+	_exo_partition_action_row(btn_flash_android, y, width);
+	y += 66;
+	lv_label_set_static_text(label_btn, "Review partition changes");
+	_exo_partition_action_row(btn1, y, width);
+	y += 76;
+	lv_obj_set_height(h1, y);
+	lv_page_set_scrl_height(page, MAX(y + 24, lv_obj_get_height(page)));
 
 	free(txt_buf);
 

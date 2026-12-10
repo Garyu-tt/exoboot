@@ -112,6 +112,29 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("bench_sd_err_label = lb_val4;", source)
         self.assertIn("bench_sd_err_label = NULL;", source.split("static lv_res_t _exo_sd_info_close(", 1)[1].split("\n}\n", 1)[0])
 
+    def test_partition_planner_layout_preserves_operations(self):
+        source = (FRONT / "gui_tools_partition_manager.c").read_text()
+        body = source.split("lv_res_t create_window_partition_manager(", 1)[1].split("\n}\n", 1)[0]
+        for slider, action in (("slider_emu", "_action_slider_emu"),
+                               ("slider_l4t", "_action_slider_l4t"),
+                               ("slider_and", "_action_slider_and")):
+            self.assertIn("lv_slider_set_action(" + slider + ", " + action + ");", body)
+        for button, action in (("btn_flash_l4t", "_action_check_flash_linux"),
+                               ("btn_flash_android", "_action_flash_android"),
+                               ("btn1", "_create_mbox_partitioning_next")):
+            self.assertIn("lv_btn_set_action(" + button + ", LV_BTN_ACTION_CLICK, " + action + ");", body)
+        self.assertIn("lv_obj_set_click(btn_flash_l4t, false);", body)
+        self.assertIn("lv_obj_set_click(btn_flash_android, false);", body)
+        self.assertIn("part_info.partition_button = btn1;", body)
+        self.assertIn("lv_page_set_scrl_height(page, MAX(y + 24, lv_obj_get_height(page)));", body)
+        self.assertEqual(body.count("_exo_partition_size_row("), 4)
+        self.assertIn('"Review partition changes"', body)
+        review = source.split("static lv_res_t _create_mbox_partitioning_next(", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn("_create_mbox_partitioning_andr_part()", review)
+        self.assertIn("_create_mbox_partitioning_warn()", review)
+        update = source.split("static void _update_partition_bar()", 1)[1].split("\n}\n", 1)[0]
+        self.assertNotIn("lv_obj_align(part_info.cont_lbl,", update)
+
     def test_recovery_and_boot_branding(self):
         gui = (FRONT / "gui.c").read_text()
         recovery = gui.split("static void _create_tab_recovery(", 1)[1].split(

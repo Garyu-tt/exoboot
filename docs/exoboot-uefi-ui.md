@@ -61,3 +61,7 @@ The interface settings window now uses one vertical list: color theme, initial s
 ## R17 — diagnostic section layout
 
 BootROM, SoC/fuse/DRAM/display, eMMC, microSD and battery diagnostics use measured-height vertical sections in the full-width scrollable viewport. Existing label text, recoloring, hardware collection, export and benchmark actions are retained, including the live SD error counter label and wafer graphic. The SD window clears its benchmark label reference on close. The eMMC partition table retains its existing entry limit for buffer safety; full data table restructuring and touch/controller scroll validation remain separate tasks. These are sequential sections with label/value columns, not two independent columns of actions.
+
+## R18 — partition planner
+
+SD and eMMC share a scrollable planner with a single proposed-layout preview, aligned label/slider/value rows, wrapped original warning text and a vertical action list. The values column no longer depends on the changing HOS bar position. Existing slider ranges, allocation logic, partition/flash callbacks, eligibility checks and multi-step destructive-operation confirmations are unchanged. The review action does not directly apply changes. Hardware qualification of scrolling, value alignment, and existing destructive workflows is pending; no partition operations were run.
