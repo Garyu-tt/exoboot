@@ -2255,19 +2255,27 @@ done:
 /* Hardware-only test, fixed SHA-256 approved AArch64 image from Skrillex.
  * This is an independent mailbox protocol, not linkage to Skrillex code.
  * Reuse the board's existing CCPLEX power-up/down functions. */
-static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
+static lv_res_t _exo_dashboard_skrillex_probe_run(lv_obj_t *btn, bool r228)
 {
     (void)btn;
     _exo_dashboard_dismiss();
-    lv_obj_t *win = nyx_create_standard_window("Exoboot | Arch EFI R227 CPU/time", NULL);
+    lv_obj_t *win = nyx_create_standard_window(r228 ?
+        "Exoboot | Arch EFI R228 no-loader" : "Exoboot | Arch EFI R227 CPU/time", NULL);
     lv_obj_t *label = lv_label_create(win, NULL);
     lv_obj_set_pos(label, 24, 16);
-    lv_label_set_static_text(label, "Read-only A57 test. No guest OS or NAND access.");
+    lv_label_set_static_text(label, r228 ?
+        "Read-only A57 systemd-boot checkpoint. No kernel or NAND access." :
+        "Read-only A57 test. No guest OS or NAND access.");
     static u8 image[0x200000] __attribute__((aligned(4096)));
-    static const u8 expected_sha[32] = {
+    static const u8 expected_sha_r227[32] = {
         0x51,0xf2,0x9d,0xd5,0x79,0x31,0x81,0xd8,0xad,0xce,0xdb,0x88,0xb0,0x49,0x88,0xec,
         0x46,0x16,0xd7,0x24,0xf4,0x3c,0x00,0xc3,0xb0,0xb2,0x2e,0x78,0xdc,0x03,0x43,0x22
     };
+    static const u8 expected_sha_r228[32] = {
+        0x84,0x6e,0x1b,0x19,0x5f,0x4b,0x9b,0xce,0x30,0xc2,0x0f,0x93,0xb6,0x78,0xbf,0xd5,
+        0x55,0x73,0x63,0x3c,0x22,0x62,0x62,0xc3,0x09,0x9b,0xa6,0xd6,0x9f,0x5e,0x7b,0xcd
+    };
+    const u8 *expected_sha = r228 ? expected_sha_r228 : expected_sha_r227;
     bool mounted_here = !sd_get_card_mounted();
     if (mounted_here && sd_mount()) {
         lv_label_set_static_text(label, "SD mount failed. No CPU launch.");
@@ -2275,7 +2283,9 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     }
     FIL f;
     UINT got = 0;
-    FRESULT open_res = f_open(&f, "skrillex/ccplex-real-cpu.bin", FA_READ | FA_OPEN_EXISTING);
+    const char *runtime_path = r228 ?
+        "skrillex/ccplex-real-r228.bin" : "skrillex/ccplex-real-cpu.bin";
+    FRESULT open_res = f_open(&f, runtime_path, FA_READ | FA_OPEN_EXISTING);
     FRESULT read_res = FR_OK, close_res = FR_OK;
     u32 file_len = 0;
     if (open_res == FR_OK) {
@@ -2336,7 +2346,7 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     *(volatile u32 *)(image + 0x1040) = sizeof guest;
     volatile u32 *m = (volatile u32 *)(image + 0x2000);
     m[0] = 0; m[1] = 0;
-    *(volatile u32 *)(image + 0x1084) = 6;
+    *(volatile u32 *)(image + 0x1084) = r228 ? 7 : 6;
     m[64] = 0;
     bpmp_mmu_maintenance(BPMP_MMU_MAINT_CLN_INV_WAY, false);
     ccplex_boot_cpu0((u32)image, false);
@@ -2344,26 +2354,69 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     ccplex_powergate_cpu0();
     bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY, false);
     volatile u32 *r = (volatile u32 *)(image + 0x1000);
-    u32 done = r[0], lo = r[2], hi = r[3], status = r[4], pc = r[8], pchi = r[9];
+    u32 done = r[0], status = r[4], pc = r[8], pchi = r[9];
     u32 count = r[10];
-    bool pass = done == 0x534B523B && status == 4 && pc == 0x4d0282 && !pchi &&
-        r[17] == 10 && r[18] == 12 && !r[19] && r[30] == 1 &&
-        count == 384 && r[11] == 55040 && r[31] == 75 && r[32] == 230 &&
-        r[39] == 15 && r[40] == 13 && r[49] == 78 && r[50] == 7 &&
-        r[57] == 28 && r[69] == 16 && r[64] == 0x08628b44 &&
-        r[72] == 3 && r[73] == 3 && r[74] == 0x80000000 &&
-        r[75] == 6 && r[76] == 0 && r[78] == 7 &&
-        r[79] == 0x69726b53 && r[80] == 0x21555043 && r[81] == 0x78656c6c &&
-        r[82] == 3 && r[83] == 1 && r[84] == 1000000 && !r[85] && r[86] == 1;
-    char line[720];
-    s_printf(line, "%s\nOriginal systemd-boot 262.2 (not booted)\nMAILBOX=%08X STOP=%08X PC=%08X\nDISPATCHES=%d GENERATED=%d HITS=%d JIT=%d\nCALLS=%d RETS=%d EFI_CALLS=%d\nCPUID=%d RDTSC=%d STALL=%d DIV=%d\nVIRTUAL_TICKS=%08X%08X\nVENDOR=%08X %08X %08X\nSECTIONS=%d RELOCS=%d RSP=%08X\nBYTES=%08X %08X\nSTAGE=%d EL=%d EXC=%08X\nESR=%08X%08X ELR_REL=%08X%08X\nExpected stop: missing ConOut Mode",
-        pass ? "SKRILLEX A57 CPU TRACE PASS / STOP" : "SKRILLEX A57 CPU TRACE DIFFERENT",
-        done, status, pc, count, r[11], r[31], r[32], r[39], r[40], r[72],
-        r[75], r[82], r[83], r[86], r[85], r[84], r[79], r[81], r[80],
-        r[50], r[49], r[43], r[64], r[65], r[17], r[18] >> 2, r[19],
-        r[21], r[20], r[23], r[22]);
+    bool pass;
+    char line[1152];
+    if (r228) {
+        pass = done == 0x534B523C && !status && pc == 0x600000 && !pchi &&
+            r[17] == 10 && r[18] == 12 && !r[19] && r[30] == 1 &&
+            count == 11897 && r[11] == 1037132 && r[31] == 6198 && r[32] == 4469 &&
+            r[39] == 259 && r[40] == 260 && r[49] == 78 && r[50] == 7 &&
+            r[72] == 87 && r[75] == 10 && r[82] == 4 && r[83] == 2 && r[86] == 12 &&
+            r[89] == 8 && !r[90] && r[91] == 512 && r[92] == 122344 &&
+            r[93] == 9 && r[95] == 373 && r[96] == 92876 && r[97] == 65536 && !r[98] &&
+            r[114] == 12 && r[117] == 2 && r[118] == 8 && !r[119] && !r[120] &&
+            !r[121] && !r[123] && !r[126] && r[128] == 113 && r[129] == 0x732f2e2e &&
+            r[290] == 7 && r[291] == 7 && !r[294] && r[295] == 56 && !r[296] &&
+            r[298] == 0x4f0200 && r[299] == 0xfe00 && r[300] == 14 && r[301] == 2 &&
+            r[314] == 1 && !r[315] && r[316] == 1 && r[317] == 3;
+        char transcript[192];
+        u32 transcript_len = r[128];
+        if (transcript_len >= sizeof transcript)
+            transcript_len = sizeof transcript - 1;
+        volatile u8 *source = (volatile u8 *)(r + 129);
+        for (u32 i = 0; i < transcript_len; i++) {
+            u8 ch = source[i];
+            transcript[i] = ch >= 32 && ch <= 126 ? ch : ' ';
+        }
+        transcript[transcript_len] = 0;
+        s_printf(line, "%s\nOriginal systemd-boot 262.2 returned; Linux was not loaded\nMAILBOX=%08X STATUS=%08X PC=%08X\nDISPATCHES=%d GENERATED=%d HITS=%d JIT=%d\nCALLS=%d RETS=%d EFI_CALLS=%d\nCPUID=%d RDTSC=%d STALL=%d DIV=%d\nCACHE_RESET=%d PEAK_ENTRIES=%d PEAK_BYTES=%d\nFS_CALLS=%d OPEN_VOLUME=%d OPEN=%d READ=%d\nPOOL_ALLOC=%d FREE=%d LIVE=%d PEAK=%d\nSECTIONS=%d RELOCS=%d RSP=%08X\nSTAGE=%d EL=%d EXC=%08X\nCONSOLE: %s\nRequired next: loader entry, x86-64 kernel and initramfs",
+            pass ? "R228 SYSTEMD-BOOT NO-LOADER CHECKPOINT PASS" :
+                "R228 SYSTEMD-BOOT TRACE DIFFERENT",
+            done, status, pc, count, r[11], r[31], r[32], r[39], r[40], r[72],
+            r[75], r[82], r[83], r[86], r[89], r[91], r[92], r[114], r[117],
+            r[118], r[119], r[290], r[291], r[294], r[295], r[50], r[49], r[43],
+            r[17], r[18] >> 2, r[19], transcript);
+    } else {
+        pass = done == 0x534B523B && status == 4 && pc == 0x4d0282 && !pchi &&
+            r[17] == 10 && r[18] == 12 && !r[19] && r[30] == 1 &&
+            count == 384 && r[11] == 55040 && r[31] == 75 && r[32] == 230 &&
+            r[39] == 15 && r[40] == 13 && r[49] == 78 && r[50] == 7 &&
+            r[57] == 28 && r[69] == 16 && r[64] == 0x08628b44 &&
+            r[72] == 3 && r[73] == 3 && r[74] == 0x80000000 &&
+            r[75] == 6 && r[76] == 0 && r[78] == 7 &&
+            r[79] == 0x69726b53 && r[80] == 0x21555043 && r[81] == 0x78656c6c &&
+            r[82] == 3 && r[83] == 1 && r[84] == 1000000 && !r[85] && r[86] == 1;
+        s_printf(line, "%s\nOriginal systemd-boot 262.2 (not booted)\nMAILBOX=%08X STOP=%08X PC=%08X\nDISPATCHES=%d GENERATED=%d HITS=%d JIT=%d\nCALLS=%d RETS=%d EFI_CALLS=%d\nCPUID=%d RDTSC=%d STALL=%d DIV=%d\nVIRTUAL_TICKS=%08X%08X\nVENDOR=%08X %08X %08X\nSECTIONS=%d RELOCS=%d RSP=%08X\nBYTES=%08X %08X\nSTAGE=%d EL=%d EXC=%08X\nESR=%08X%08X ELR_REL=%08X%08X\nExpected stop: missing ConOut Mode",
+            pass ? "SKRILLEX A57 CPU TRACE PASS / STOP" : "SKRILLEX A57 CPU TRACE DIFFERENT",
+            done, status, pc, count, r[11], r[31], r[32], r[39], r[40], r[72],
+            r[75], r[82], r[83], r[86], r[85], r[84], r[79], r[81], r[80],
+            r[50], r[49], r[43], r[64], r[65], r[17], r[18] >> 2, r[19],
+            r[21], r[20], r[23], r[22]);
+    }
     lv_label_set_text(label, line);
     return LV_RES_INV;
+}
+
+static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
+{
+    return _exo_dashboard_skrillex_probe_run(btn, true);
+}
+
+static lv_res_t _exo_dashboard_skrillex_probe_r227(lv_obj_t *btn)
+{
+    return _exo_dashboard_skrillex_probe_run(btn, false);
 }
 static lv_res_t _exo_dashboard_iso(lv_obj_t *btn)
 {
@@ -2422,7 +2475,7 @@ static lv_res_t _exo_dashboard_open(lv_obj_t *btn)
 	_exo_dashboard_card(win, 48, 84, "Systems", "Open existing boot entries", _exo_dashboard_systems);
 	_exo_dashboard_card(win, 430, 84, "Images", "Legacy emuMMC manager", _exo_dashboard_images);
 	_exo_dashboard_card(win, 812, 84, "Hardware", "Console information", _exo_dashboard_hardware);
-	_exo_dashboard_card(win, 48, 278, "Skrillex", "Original Arch EFI entry", _exo_dashboard_skrillex_probe);
+	_exo_dashboard_card(win, 48, 278, "Skrillex", "R228 systemd-boot checkpoint", _exo_dashboard_skrillex_probe);
 	_exo_dashboard_card(win, 430, 278, "Tools", "Existing Nyx tools", _exo_dashboard_tools);
 	_exo_dashboard_card(win, 812, 278, "Classic Nyx", "Return to original interface", _exo_dashboard_close);
 
@@ -2440,6 +2493,13 @@ static lv_res_t _exo_dashboard_open(lv_obj_t *btn)
 	lv_btn_set_action(disk_btn, LV_BTN_ACTION_CLICK, _exo_dashboard_disks);
 	lv_obj_t *disk_label = lv_label_create(disk_btn, NULL);
 	lv_label_set_static_text(disk_label, "Inspect disks");
+	lv_obj_t *r227_btn = lv_btn_create(win, NULL);
+	lv_btn_set_fit(r227_btn, false, false);
+	lv_obj_set_size(r227_btn, 240, 46);
+	lv_obj_set_pos(r227_btn, 572, 458);
+	lv_btn_set_action(r227_btn, LV_BTN_ACTION_CLICK, _exo_dashboard_skrillex_probe_r227);
+	lv_obj_t *r227_label = lv_label_create(r227_btn, NULL);
+	lv_label_set_static_text(r227_label, "R227 trace");
 	lv_obj_t *foot = lv_label_create(win, NULL);
 	lv_obj_set_style(foot, &hint_small_style_white);
 	lv_label_set_static_text(foot, "Read-only inventory. Catalog entries are not proof of bootability.");
