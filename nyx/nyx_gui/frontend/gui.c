@@ -2259,14 +2259,14 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
 {
     (void)btn;
     _exo_dashboard_dismiss();
-    lv_obj_t *win = nyx_create_standard_window("Exoboot | A57 EFI file test", NULL);
+    lv_obj_t *win = nyx_create_standard_window("Exoboot | Original Arch EFI entry", NULL);
     lv_obj_t *label = lv_label_create(win, NULL);
     lv_obj_set_pos(label, 24, 16);
     lv_label_set_static_text(label, "Read-only A57 test. No guest OS or NAND access.");
-    static u8 image[0x100000] __attribute__((aligned(4096)));
+    static u8 image[0x200000] __attribute__((aligned(4096)));
     static const u8 expected_sha[32] = {
-        0xab,0x12,0xc0,0xaa,0xca,0xd9,0xd9,0x9c,0x31,0xcf,0xe6,0x1d,0x99,0x76,0xbb,0x29,
-        0x47,0xbc,0x85,0x75,0x2d,0x24,0xf8,0x79,0x1b,0x84,0x45,0x95,0x7d,0xaa,0xc1,0x29
+        0x87,0xb4,0x85,0xc9,0x0e,0x42,0x7e,0x26,0xff,0xb5,0x14,0x48,0xf5,0x66,0x94,0xf3,
+        0x46,0x52,0xf9,0xb0,0xb8,0x56,0x17,0x99,0x91,0x7a,0x92,0x3d,0x06,0x74,0x31
     };
     bool mounted_here = !sd_get_card_mounted();
     if (mounted_here && sd_mount()) {
@@ -2276,33 +2276,22 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     FIL f;
     UINT got = 0;
     bool valid = false;
-    if (f_open(&f, "skrillex/ccplex-efi-file-v2.bin", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
+    if (f_open(&f, "skrillex/ccplex-real-efi.bin", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
         valid = f_size(&f) == sizeof image && f_read(&f, image, sizeof image, &got) == FR_OK && got == sizeof image;
         if (f_close(&f) != FR_OK) valid = false;
     }
-    static u8 guest[1024] __attribute__((aligned(16)));
+    static u8 guest[160256] __attribute__((aligned(16)));
     static const u8 guest_sha[32] = {
-        0xab,0xe2,0xad,0x40,0xce,0x70,0x98,0x80,0x8e,0x23,0x9d,0xf8,0xee,0x84,0xc3,0x7b,
-        0x29,0xfa,0xda,0x8f,0xe1,0xe5,0xcd,0x27,0xb6,0x0b,0x93,0x90,0x9c,0xde,0xcb,0x1b
+        0x08,0xa9,0x0d,0xd9,0x95,0x3a,0xdf,0x1e,0x8d,0xa6,0x2c,0x8c,0x71,0x50,0x5e,0x35,
+        0xbb,0xa1,0xe1,0xf1,0x07,0xbf,0x5c,0x3f,0xd0,0xfe,0xf1,0x15,0x05,0x5d,0x00,0x35
     };
     bool guest_valid = false;
     memset(guest, 0, sizeof guest);
-    if (f_open(&f, "skrillex/guest-file.efi", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
+    if (f_open(&f, "skrillex/BOOTX64.EFI", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
         guest_valid = f_size(&f) == sizeof guest && f_read(&f, guest, sizeof guest, &got) == FR_OK && got == sizeof guest;
         if (f_close(&f) != FR_OK) guest_valid = false;
     }
-    u8 snapshot[8] = {0};
-    bool snapshot_valid = false;
-    if (f_open(&f, "skrillex/probe.txt", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
-        snapshot_valid = f_size(&f) == sizeof snapshot &&
-            f_read(&f, snapshot, sizeof snapshot, &got) == FR_OK && got == sizeof snapshot;
-        if (f_close(&f) != FR_OK) snapshot_valid = false;
-    }
     if (mounted_here) sd_unmount();
-    if (!snapshot_valid) {
-        lv_label_set_static_text(label, "Expected 8-byte probe.txt. No CPU launch.");
-        return LV_RES_INV;
-    }
     u8 sha[32] __attribute__((aligned(16)));
     if (!valid || se_sha_hash_256_oneshot(sha, image, sizeof image) || memcmp(sha, expected_sha, sizeof sha)) {
         lv_label_set_static_text(label, "Missing/invalid pinned A57 image. No CPU launch.");
@@ -2311,16 +2300,14 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     /* Raw x86 instructions supplied to the A57 runtime after hash verification.
      * Wire format: little-endian 64-bit values, no pointer to BPMP objects. */
     if (!guest_valid || se_sha_hash_256_oneshot(sha, guest, sizeof guest) || memcmp(sha, guest_sha, sizeof sha)) {
-        lv_label_set_static_text(label, "Missing/invalid pinned guest-file.efi. No CPU launch.");
+        lv_label_set_static_text(label, "Missing/invalid pinned BOOTX64.EFI. No CPU launch.");
         return LV_RES_INV;
     }
-    memcpy(image + 0x1100, guest, sizeof guest);
+    memcpy(image + 0x150000, guest, sizeof guest);
     *(volatile u32 *)(image + 0x1040) = sizeof guest;
     volatile u32 *m = (volatile u32 *)(image + 0x2000);
-    m[0] = 0xffff; m[1] = 0;
-    *(volatile u32 *)(image + 0x1084) = 4;
-    memcpy(image + 0x1500, snapshot, sizeof snapshot);
-    *(volatile u32 *)(image + 0x10e8) = sizeof snapshot;
+    m[0] = 0; m[1] = 0;
+    *(volatile u32 *)(image + 0x1084) = 5;
     m[64] = 0;
     bpmp_mmu_maintenance(BPMP_MMU_MAINT_CLN_INV_WAY, false);
     ccplex_boot_cpu0((u32)image, false);
@@ -2330,29 +2317,18 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     volatile u32 *r = (volatile u32 *)(image + 0x1000);
     u32 done = r[0], lo = r[2], hi = r[3], status = r[4], pc = r[8], pchi = r[9];
     u32 count = r[10];
-    char output[9];
-    bool same = true;
-    for (u32 i = 0; i < 8; i++) {
-        u8 ch = ((volatile u8 *)image)[0x3630 + i];
-        if (ch != snapshot[i]) same = false;
-        output[i] = ch >= 32 && ch <= 126 ? ch : '?';
-    }
-    output[8] = 0;
-    volatile u32 *out = (volatile u32 *)(image + 0x3600);
-    bool pass = done == 0x534B5238 && !status && !hi && !lo && pc == 0x600000 && !pchi &&
+    bool pass = done == 0x534B5239 && !status && !hi && !lo && pc == 0x4db95b && !pchi &&
         r[17] == 10 && r[18] == 12 && !r[19] && !(r[29] & 0x400) && r[30] == 1 &&
-        count == 62 && r[11] == 11408 && r[32] == 53 &&
-        r[34] == 0x401002 && !r[35] && r[36] == 226 &&
-        r[53] == 1 && r[59] == 1 && r[60] == 1 && r[61] == 3 && r[62] == 2 && r[63] == 8 &&
-        out[0] == 0x500180 && !out[1] && out[2] == 0x500680 && !out[3] &&
-        out[4] == 0x500710 && !out[5] && out[6] == 5 && !out[7] &&
-        out[8] == 3 && !out[9] && !out[10] && !out[11] &&
-        !*(volatile u32 *)(image + 0x1580) && same;
+        count == 12 && r[11] == 1828 && r[32] == 8 &&
+        r[34] == 0x4db930 && !r[35] && r[37] == 0x4c0000 &&
+        r[43] == 0x500f90 && !r[48] &&
+        r[49] == 78 && r[50] == 7 && r[51] == 0x2d000 && r[52] == 0x4e088b && !r[53] &&
+        r[54] == 0x500000 && r[55] == 0x500200 && !r[56] && r[57] == 4;
     char line[640];
-    s_printf(line, "%s\nSD snapshot: %s MATCH=%d\nMAILBOX=%08X STATUS=%08X\nRAX=%08X%08X NEXT_PC=%08X%08X\nLOCATE=%d VOLUME=%d OPEN=%d READ=%d CLOSE=%d\nREAD_SIZES=%d,%d,%d CURSOR=%d\nDISPATCHES=%d GENERATED_BYTES=%d\nSTAGE=%d EL=%d EXC=%08X\nESR=%08X%08X ELR_REL=%08X%08X",
-        pass ? "SKRILLEX A57 EFI FILE PASS" : "SKRILLEX A57 EFI FILE FAILED",
-        output, (int)same, done, status, hi, lo, pchi, pc, r[53], r[59], r[60], r[61], r[62],
-        out[6], out[8], out[10], r[63], count, r[11],
+    s_printf(line, "%s\nOriginal Arch ISO: systemd-boot 262.2\nMAILBOX=%08X STATUS=%08X\nBASE=%08X ENTRY=%08X NEXT_PC=%08X\nSECTIONS=%d RELOCS=%d IMAGE=%d\nRELOC_PTR=%08X RSP=%08X PUSHES=%d\nSYSTEM_TABLE=%08X BOOT_SERVICES=%08X\nRUNTIME_SERVICES=%08X (absent)\nDISPATCHES=%d GENERATED_BYTES=%d\nSTAGE=%d EL=%d EXC=%08X\nESR=%08X%08X ELR_REL=%08X%08X\nStopped before first CALL (not booted)",
+        pass ? "SKRILLEX A57 ORIGINAL EFI ENTRY PASS" : "SKRILLEX A57 ORIGINAL EFI ENTRY FAILED",
+        done, status, r[37], r[34], pc, r[50], r[49], r[51],
+        r[52], r[43], r[57], r[54], r[55], r[56], count, r[11],
         r[17], r[18] >> 2, r[19], r[21], r[20], r[23], r[22]);
     lv_label_set_text(label, line);
     return LV_RES_INV;
@@ -2414,7 +2390,7 @@ static lv_res_t _exo_dashboard_open(lv_obj_t *btn)
 	_exo_dashboard_card(win, 48, 84, "Systems", "Open existing boot entries", _exo_dashboard_systems);
 	_exo_dashboard_card(win, 430, 84, "Images", "Legacy emuMMC manager", _exo_dashboard_images);
 	_exo_dashboard_card(win, 812, 84, "Hardware", "Console information", _exo_dashboard_hardware);
-	_exo_dashboard_card(win, 48, 278, "Skrillex", "A57 EFI file test", _exo_dashboard_skrillex_probe);
+	_exo_dashboard_card(win, 48, 278, "Skrillex", "Original Arch EFI entry", _exo_dashboard_skrillex_probe);
 	_exo_dashboard_card(win, 430, 278, "Tools", "Existing Nyx tools", _exo_dashboard_tools);
 	_exo_dashboard_card(win, 812, 278, "Classic Nyx", "Return to original interface", _exo_dashboard_close);
 
