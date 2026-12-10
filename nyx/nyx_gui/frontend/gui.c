@@ -1317,7 +1317,7 @@ static void _check_sd_card_removed(void *params)
 		lv_mbox_set_recolor_text(mbox, true);
 		lv_obj_set_width(mbox, LV_HOR_RES * 6 / 9);
 
-		lv_mbox_set_text(mbox, "\n#FF8000 SD card was removed!#\n\n#96FF00 Nyx will reload after inserting it.#\n\nReminder that you can use UMS instead of removing it.\n");
+		lv_mbox_set_text(mbox, "\n#FF8000 SD card was removed!#\n\n#96FF00 Exoboot will reload after inserting it.#\n\nReminder that you can use UMS instead of removing it.\n");
 		lv_mbox_add_btns(mbox, h_cfg.rcm_patched ? mbox_btn_map_rcm_patched : mbox_btn_map, _removed_sd_action);
 
 		lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
@@ -1445,7 +1445,7 @@ static lv_res_t _create_mbox_reload(lv_obj_t *btn)
 	lv_mbox_set_recolor_text(mbox, true);
 	lv_obj_set_width(mbox, LV_HOR_RES * 4 / 10);
 
-	lv_mbox_set_text(mbox, "#FF8000 Do you really want#\n#FF8000 to reload Exoboot & Nyx?#\n\n"
+	lv_mbox_set_text(mbox, "#FF8000 Do you really want#\n#FF8000 to reload Exoboot?#\n\n"
 		"This also checks\n#96FF00 bootloader/exoboot-update.bin#\nfor Exoboot updates");
 
 	lv_mbox_add_btns(mbox, mbox_btn_map, reload_action);
@@ -1600,12 +1600,14 @@ static void _create_text_button(lv_theme_t *th, lv_obj_t *parent, lv_obj_t *btn,
 
 static void _create_tab_about(lv_theme_t * th, lv_obj_t * parent)
 {
+	(void)th;
 	lv_obj_t * lbl_credits = lv_label_create(parent, NULL);
 
-	lv_obj_align(lbl_credits, NULL, LV_ALIGN_IN_TOP_LEFT, LV_DPI / 2, LV_DPI / 2);
+	lv_obj_set_pos(lbl_credits, 48, 103);
 	lv_label_set_style(lbl_credits, &monospace_text);
 	lv_label_set_recolor(lbl_credits, true);
 	lv_label_set_static_text(lbl_credits,
+		"#65CFFF Upstream acknowledgements#\n\n"
 		"#C7EA46 hekate# (c) 2018,      #C7EA46 naehrwert#, #C7EA46 st4rk#\n"
 		"       (c) 2018-2026, #C7EA46 CTCaer#\n"
 		"\n"
@@ -1632,46 +1634,28 @@ static void _create_tab_about(lv_theme_t * th, lv_obj_t * parent)
 		"   Copyright (c) 2018, M4xw"
 	);
 
-	lv_obj_t * lbl_octopus = lv_label_create(parent, NULL);
-	lv_obj_align(lbl_octopus, lbl_credits, LV_ALIGN_OUT_RIGHT_TOP, -LV_DPI / 10, 0);
-	lv_label_set_style(lbl_octopus, &monospace_text);
-	lv_label_set_recolor(lbl_octopus, true);
+	/* Product identity is separate from the upstream credit block above. */
+	lv_obj_t *brand = lv_label_create(parent, NULL);
+	lv_obj_set_style(brand, th->label.prim);
+	lv_label_set_static_text(brand, "EXOBOOT  |  Firmware Environment");
+	lv_obj_set_pos(brand, 48, 16);
+	lv_obj_t *subtitle = lv_label_create(parent, NULL);
+	lv_obj_set_style(subtitle, &hint_small_style_white);
+	lv_label_set_static_text(subtitle, "OBSIDIAN  /  OPEN SOURCE FIRMWARE");
+	lv_obj_set_pos(subtitle, 48, 54);
 
-	lv_label_set_static_text(lbl_octopus,
-		"\n#00CCFF                          ___#\n"
-		"#00CCFF                       .-'   `'.#\n"
-		"#00CCFF                      /         \\#\n"
-		"#00CCFF                      |         ;#\n"
-		"#00CCFF                      |         |           ___.--,#\n"
-		"#00CCFF             _.._     |0) = (0) |    _.---'`__.-( (_.#\n"
-		"#00CCFF      __.--'`_.. '.__.\\    '--. \\_.-' ,.--'`     `\"\"`#\n"
-		"#00CCFF     ( ,.--'`   ',__ /./;   ;, '.__.'`    __#\n"
-		"#00CCFF     _`) )  .---.__.' / |   |\\   \\__..--\"\"  \"\"\"--.,_#\n"
-		"#00CCFF    `---' .'.''-._.-'`_./  /\\ '.  \\ _.--''````'''--._`-.__.'#\n"
-		"#00CCFF          | |  .' _.-' |  |  \\  \\  '.               `----`#\n"
-		"#00CCFF           \\ \\/ .'     \\  \\   '. '-._)#\n"
-		"#00CCFF            \\/ /        \\  \\    `=.__`'-.#\n"
-		"#00CCFF            / /\\         `) )    / / `\"\".`\\#\n"
-		"#00CCFF      , _.-'.'\\ \\        / /    ( (     / /#\n"
-		"#00CCFF       `--'`   ) )    .-'.'      '.'.  | (#\n"
-		"#00CCFF              (/`    ( (`          ) )  '-;    ##00FFCC [switchbrew]#\n"
-		"#00CCFF               `      '-;         (-'#"
-	);
-
-	lv_obj_t *hekate_img = lv_img_create(parent, NULL);
-	lv_img_set_src(hekate_img, &hekate_logo);
-	lv_obj_align(hekate_img, lbl_octopus, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI * 2 / 3);
-
-	lv_obj_t *ctcaer_img = lv_img_create(parent, NULL);
-	lv_img_set_src(ctcaer_img, &ctcaer_logo);
-	lv_obj_align(ctcaer_img, lbl_octopus, LV_ALIGN_OUT_BOTTOM_RIGHT, 0, LV_DPI * 2 / 3);
-
-	char version[32];
-	s_printf(version, "Nyx %s%d.%d.%d%c", NYX_VER_RL ? "v" : "", NYX_VER_MJ, NYX_VER_MN, NYX_VER_HF, NYX_VER_RL > 'A' ? NYX_VER_RL : 0);
-	lv_obj_t * lbl_ver = lv_label_create(parent, NULL);
-	lv_obj_align(lbl_ver, ctcaer_img, LV_ALIGN_OUT_BOTTOM_RIGHT, -LV_DPI / 20, LV_DPI / 4);
-	lv_label_set_style(lbl_ver, &monospace_text);
-	lv_label_set_text(lbl_ver, version);
+	char version[96];
+	s_printf(version, "Frontend compatibility: %s%d.%d.%d%c",
+	         NYX_VER_RL ? "v" : "", NYX_VER_MJ, NYX_VER_MN, NYX_VER_HF,
+	         NYX_VER_RL > 'A' ? NYX_VER_RL : 0);
+	lv_obj_t *details = lv_label_create(parent, NULL);
+	lv_obj_set_style(details, &monospace_text);
+	lv_label_set_text(details, version);
+	lv_obj_set_pos(details, 702, 108);
+	lv_obj_t *community = lv_label_create(parent, NULL);
+	lv_obj_set_style(community, &hint_small_style_white);
+	lv_label_set_static_text(community, "Community: switchbrew");
+	lv_obj_set_pos(community, 702, 147);
 }
 
 static void _update_status_bar(void *params)
@@ -2694,7 +2678,7 @@ static void _nyx_set_default_styles(lv_theme_t * th)
 	tabview_btn_tgl_pr.body.grad_color = tabview_btn_tgl_pr.body.main_color;
 	tabview_btn_tgl_pr.body.opa = 35; // 13.7%.
 
-	lv_color_t tmp_color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
+	lv_color_t tmp_color = th->btn.pr->text.color;
 	text_color = malloc(32);
 	s_printf(text_color, "#%06X", (u32)(tmp_color.full & 0xFFFFFF));
 }
@@ -2723,7 +2707,7 @@ static void _exo_shell_style(lv_obj_t *tv, lv_theme_t *th)
 	nav_bg.text.color = LV_COLOR_HEX(EXO_MUTED);
 
 	lv_style_copy(&nav_idle, th->tabview.btn.rel);
-	/* Fit eight labels without changing the established shell height. */
+	/* Fit nine labels without changing the established shell height. */
 	int font_delta = lv_font_get_height(nav_idle.text.font) - lv_font_get_height(&interui_20);
 	nav_idle.body.padding.ver += font_delta / 2;
 	nav_idle.text.font = &interui_20;
@@ -2774,8 +2758,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	static lv_style_t base_bg_style;
 	lv_style_copy(&base_bg_style, &lv_style_plain_color);
 	/* Keep explicitly configured backgrounds and wallpaper support. */
-	base_bg_style.body.main_color = n_cfg.theme_bg == 0x101E30
-		? LV_COLOR_HEX(EXO_BASE) : th->bg->body.main_color;
+	base_bg_style.body.main_color = th->bg->body.main_color;
 	base_bg_style.body.grad_color = base_bg_style.body.main_color;
 	lv_cont_set_style(cnr, &base_bg_style);
 	lv_obj_set_size(cnr, LV_HOR_RES, LV_VER_RES);
@@ -2926,7 +2909,7 @@ void nyx_load_and_run()
 	// Initialize temperature sensor.
 	tmp451_init();
 
-	// Set hekate theme based on chosen hue.
+	// Initialize the Obsidian-compatible LVGL theme; preserve custom settings.
 	lv_theme_t *th = lv_theme_hekate_init(n_cfg.theme_bg, n_cfg.theme_color, NULL);
 	lv_theme_set_current(th);
 

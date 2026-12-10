@@ -23,3 +23,9 @@ Keep existing Hekate/Nyx operations and configuration semantics, including expli
 Use simple reusable list, field, section, focus and confirmation components. Target 1280x720, touch, D-pad/controller and physical-button navigation where supported. Controller focus traversal and visual states must be tested on hardware, not inferred from touch callbacks.
 
 Acceptance: map every legacy operation to a route; run existing CI and firmware build; verify matching payload/GUI on Tegra, touch/controller navigation, SD/USB, power/reload, boot and recovery, then migrate remaining legacy subpages. No assertion of full UEFI compliance, x86 Linux boot, or unimplemented virtual services.
+
+## Obsidian migration R01–R07
+
+Implemented on the Obsidian development branch: independent shell palette, grouped boot routes, EZ overview from native telemetry, advanced settings categories, native tool window chrome, manual recovery page, procedural boot logo, and product-specific About screen with upstream credits. The legacy factory theme pair maps to Obsidian; other saved theme values remain accepted. The shell uses its own fixed palette. Existing LVGL engine, hardware drivers, file paths, and native operations remain in place.
+
+This is a staged migration, not a claim that all inner dialogs have been redesigned. Remaining acceptance: complete CI and firmware build on the final commit, verify framebuffer rotation and text/layout on physical hardware, controller traversal, boot/USB/storage/power operations, and inspect remaining nested dialogs and custom theme preview consistency. Recovery page depends on the GUI; the independent text fallback is the existing recovery console. No guest execution or persistent USB runtime is enabled by these UI changes.

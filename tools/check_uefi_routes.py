@@ -94,6 +94,22 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("render_ticker(boot_wait, h_cfg.backlight, h_cfg.noticker)", main)
         self.assertIn("EXOBOOT | Recovery Console", main)
 
+    def test_obsidian_brand_and_legacy_configuration_compatibility(self):
+        gui = (FRONT / "gui.c").read_text()
+        about = gui.split("static void _create_tab_about(", 1)[1].split(
+            "static void _update_status_bar(", 1)[0]
+        for credit in ("hekate", "Nyx", "CTCaer", "naehrwert", "switchbrew"):
+            self.assertIn(credit, about)
+        self.assertNotIn("&hekate_logo", about)
+        self.assertNotIn("&ctcaer_logo", about)
+        self.assertIn("EXOBOOT  |  Firmware Environment", about)
+        theme = (ROOT / "bdk/libs/lvgl/lv_themes/lv_theme_hekate.c").read_text()
+        self.assertIn("bg_color == 0x101E30 && hue == 205", theme)
+        self.assertIn("theme_bg_color = _obsidian_default ? 0x0A0E15 : bg_color;", theme)
+        self.assertIn('"bootloader/hekate_ipl.ini"', gui)
+        main = (ROOT / "bootloader/main.c").read_text()
+        self.assertIn('MDEF_HANDLER("Load Exoboot UI", launch_nyx)', main)
+
     def test_explicit_backup_restore_modes(self):
         source = (FRONT / "gui_emmc_tools.c").read_text()
         for mode, value in (("backup", "false"), ("restore", "true")):

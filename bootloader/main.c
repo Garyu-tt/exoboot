@@ -638,7 +638,7 @@ static void _nyx_load_run()
 	if (nyx_size < NYX_VER_OFF + sizeof(u32))
 	{
 		free(nyx);
-		WPRINTF("Exoboot Nyx is truncated.\n");
+		WPRINTF("Exoboot frontend is truncated.\n");
 		return;
 	}
 
@@ -655,7 +655,7 @@ static void _nyx_load_run()
 		h_cfg.errors |= ERR_SYSOLD_NYX;
 
 		gfx_con_setpos(0, 0);
-		WPRINTF("Old Nyx GUI found! There will be dragons!\n");
+		WPRINTF("Exoboot frontend version is outdated!\n");
 		WPRINTF("\nUpdate bootloader folder!\n\n");
 		WPRINTF("Press any key...");
 
@@ -1158,7 +1158,7 @@ static void _show_errors()
 
 		if (h_cfg.errors & ERR_EXCEPTION)
 		{
-			WPRINTFARGS("hekate exception occurred (LR %08X):\n", *excp_lr);
+			WPRINTFARGS("Exoboot exception occurred (LR %08X):\n", *excp_lr);
 			switch (*excp_type)
 			{
 			case EXCP_TYPE_WDT:
@@ -1418,32 +1418,13 @@ static void _about()
 		"   (c) 2014, Owen Shepherd\n"
 		"   (c) 2018, M4xw\n"
 		" ___________________________________________\n\n";
-	static const char octopus[] =
-		"                         %k___\n"
-		"                      .-'   `'.\n"
-		"                     /         \\\n"
-		"                     |         ;\n"
-		"                     |         |           ___.--,\n"
-		"            _.._     |0) = (0) |    _.---'`__.-( (_.\n"
-		"     __.--'`_.. '.__.\\    '--. \\_.-' ,.--'`     `\"\"`\n"
-		"    ( ,.--'`   ',__ /./;   ;, '.__.'`    __\n"
-		"    _`) )  .---.__.' / |   |\\   \\__..--\"\"  \"\"\"--.,_\n"
-		"   `---' .'.''-._.-'`_./  /\\ '.  \\ _.--''````'''--._`-.__.'\n"
-		"         | |  .' _.-' |  |  \\  \\  '.               `----`\n"
-		"          \\ \\/ .'     \\  \\   '. '-._)\n"
-		"           \\/ /        \\  \\    `=.__`'-.\n"
-		"           / /\\         `) )    / / `\"\".`\\\n"
-		"     , _.-'.'\\ \\        / /    ( (     / /\n"
-		"      `--'`   ) )    .-'.'      '.'.  | (\n"
-		"             (/`    ( (`          ) )  '-;   %k[switchbrew]%k\n"
-		"              `      '-;         (-'%k";
 
 	gfx_clear_grey(0x1B);
 	gfx_con_setpos(0, 0);
 
 	gfx_printf(credits, TXT_CLR_CYAN_L, TXT_CLR_DEFAULT);
 	gfx_con.fntsz = 8;
-	gfx_printf(octopus, TXT_CLR_CYAN_L, TXT_CLR_TURQUOISE, TXT_CLR_CYAN_L, TXT_CLR_DEFAULT);
+	gfx_printf("EXOBOOT | Obsidian\nCommunity: switchbrew\n");
 
 	btn_wait();
 }
@@ -1486,7 +1467,7 @@ ment_t ment_top[] = {
 	MDEF_MENU("Console info", &menu_cinfo),
 	MDEF_CAPTION("---------------", TXT_CLR_GREY_DM),
 	MDEF_HANDLER("Reload", _ipl_reload),
-	MDEF_HANDLER("Load Nyx", launch_nyx),
+	MDEF_HANDLER("Load Exoboot UI", launch_nyx),
 	MDEF_HANDLER_EX("Reboot (OFW)", &STATE_REBOOT_BYPASS_FUSES, power_set_state_ex),
 	MDEF_HANDLER_EX("Reboot (RCM)", &STATE_REBOOT_RCM,          power_set_state_ex),
 	MDEF_HANDLER_EX("Power off",    &STATE_POWER_OFF,           power_set_state_ex),
@@ -1515,7 +1496,7 @@ void ipl_main()
 	heap_init((void *)IPL_HEAP_START);
 
 #ifdef DEBUG_UART_PORT
-	uart_send(DEBUG_UART_PORT, (u8 *)"hekate: Hello!\n", 15);
+	uart_send(DEBUG_UART_PORT, (u8 *)"Exoboot: Hello!\n", sizeof("Exoboot: Hello!\n") - 1);
 	uart_wait_xfer(DEBUG_UART_PORT, UART_TX_IDLE);
 #endif
 
