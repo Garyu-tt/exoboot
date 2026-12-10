@@ -1789,6 +1789,15 @@ static lv_res_t logs_onoff_toggle(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+/* Obsidian palette: scoped to the new frontend, without changing stored
+ * legacy theme configuration or boot/driver behaviour. */
+#define EXO_SURFACE  0x141D29
+#define EXO_BORDER   0x293749
+#define EXO_ACTIVE   0x153D50
+#define EXO_ACCENT   0x65CFFF
+#define EXO_TEXT     0xE4EAF2
+#define EXO_MUTED    0x9DAFC3
+
 /* The same choice order and source-local indices used by native _launch_hos.
  * No icon filename or visible label can affect the selected boot entry. */
 static u32 _boot_list_source(lv_obj_t *win, bool more_cfg, u32 count, u32 limit)
@@ -1803,16 +1812,19 @@ static u32 _boot_list_source(lv_obj_t *win, bool more_cfg, u32 count, u32 limit)
 
 	static lv_style_t normal, pressed;
 	lv_style_copy(&normal, lv_theme_get_current()->btn.rel);
-	normal.body.main_color = lv_theme_get_current()->btn.rel->body.main_color;
+	normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
 	normal.body.grad_color = normal.body.main_color;
 	normal.body.radius = 0;
 	normal.body.border.width = 1;
-	normal.body.border.color = lv_theme_get_current()->btn.rel->body.border.color;
+	normal.body.border.color = LV_COLOR_HEX(EXO_BORDER);
 	normal.body.shadow.width = 0;
-	normal.text.color = LV_COLOR_HEX(0xF2F7FF);
+	normal.body.opa = LV_OPA_COVER;
+	normal.text.color = LV_COLOR_HEX(EXO_TEXT);
 	lv_style_copy(&pressed, &normal);
-	pressed.body.main_color = lv_theme_get_current()->btn.pr->body.main_color;
+	pressed.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
 	pressed.body.grad_color = pressed.body.main_color;
+	pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
+	pressed.body.border.width = 2;
 
 	u32 idx = 1;
 	LIST_FOREACH_ENTRY(ini_sec_t, sec, &sections, link)
@@ -2078,27 +2090,27 @@ void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 	lv_page_set_scrl_fit(parent, false, false);
 	lv_page_set_scrl_height(parent, 592);
 	lv_style_copy(&exo_normal, th->btn.rel);
-	exo_normal.body.main_color = lv_theme_get_current()->btn.rel->body.main_color;
+	exo_normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
 	exo_normal.body.grad_color = exo_normal.body.main_color;
 	exo_normal.body.radius = 0;
 	exo_normal.body.border.width = 1;
-	exo_normal.body.border.color = lv_theme_get_current()->btn.rel->body.border.color;
+	exo_normal.body.border.color = LV_COLOR_HEX(EXO_BORDER);
 	exo_normal.body.shadow.width = 0;
 	exo_normal.body.opa = LV_OPA_COVER;
-	exo_normal.text.color = LV_COLOR_HEX(0xF2F7FF);
+	exo_normal.text.color = LV_COLOR_HEX(EXO_TEXT);
 	lv_style_copy(&exo_pressed, &exo_normal);
-	exo_pressed.body.main_color = lv_theme_get_current()->btn.pr->body.main_color;
+	exo_pressed.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
 	exo_pressed.body.grad_color = exo_pressed.body.main_color;
 	exo_pressed.body.border.width = 3;
-	exo_pressed.body.border.color = lv_theme_get_current()->btn.pr->body.border.color;
+	exo_pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
 	lv_style_copy(&exo_disabled, &exo_normal);
 	exo_disabled.body.main_color = LV_COLOR_HEX(0x30363D);
 	exo_disabled.body.grad_color = exo_disabled.body.main_color;
 	exo_disabled.text.color = LV_COLOR_HEX(0xA0A0A0);
 	lv_style_copy(&exo_heading, th->label.prim);
-	exo_heading.text.color = LV_COLOR_HEX(0xEAF5FF);
+	exo_heading.text.color = LV_COLOR_HEX(EXO_TEXT);
 	lv_style_copy(&exo_sub, &hint_small_style_white);
-	exo_sub.text.color = LV_COLOR_HEX(0xB1C9DE);
+	exo_sub.text.color = LV_COLOR_HEX(EXO_MUTED);
 	lv_obj_t *heading = lv_label_create(parent, NULL);
 	lv_obj_set_style(heading, &exo_heading);
 	lv_label_set_static_text(heading, title);
@@ -2185,31 +2197,51 @@ static lv_res_t _uefi_usb(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+static void _exo_home_group(lv_obj_t *parent, int column, const char *title)
+{
+	static lv_style_t section_style;
+	lv_style_copy(&section_style, &exo_sub);
+	section_style.text.color = LV_COLOR_HEX(EXO_ACCENT);
+	lv_obj_t *heading = lv_label_create(parent, NULL);
+	lv_obj_set_style(heading, &section_style);
+	lv_label_set_static_text(heading, title);
+	lv_obj_set_pos(heading, 48 + column * 598, 82);
+}
+
 static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
 	exo_ui_page(parent, "EXOBOOT  |  Firmware Boot Menu",
 	            "Select a boot source or configure the platform");
 
-	static const struct { const char *name; lv_action_t action; } entries[] = {
-		{"Boot Manager", _uefi_boot_manager},
-		{"Setup Utility", _uefi_setup},
-		{"Additional Boot Entries", _uefi_more_entries},
-		{"Hardware Information", _uefi_hardware},
-		{"Boot Payload From SD", _create_mbox_payloads},
-		{"Storage / USB / Tools", _uefi_tools},
-		{"USB Services", _uefi_usb},
-		{"Virtual Platform", _uefi_virtual_platform},
-		{"emuMMC Manager", create_win_emummc_tools},
-		{"Inspect Virtual Disks", _uefi_disks},
-		{"Display / Input Settings", create_win_nyx_options},
-		{"Export EXR Frame", _exo_save_frame},
-		{"Reload Exoboot", _create_mbox_reload},
-		{"Reboot", _create_mbox_reboot},
-		{"Power Off", _create_mbox_poweroff}
+	static const struct { const char *name; lv_action_t action; int column; } entries[] = {
+		{"Boot Manager", _uefi_boot_manager, 0},
+		{"Additional Boot Entries", _uefi_more_entries, 0},
+		{"Boot Payload From SD", _create_mbox_payloads, 0},
+		{"Virtual Platform", _uefi_virtual_platform, 0},
+		{"emuMMC Manager", create_win_emummc_tools, 0},
+		{"Inspect Virtual Disks", _uefi_disks, 0},
+		{"USB Services", _uefi_usb, 0},
+		{"Setup Utility", _uefi_setup, 1},
+		{"Hardware Information", _uefi_hardware, 1},
+		{"Storage / USB / Tools", _uefi_tools, 1},
+		{"Display / Input Settings", create_win_nyx_options, 1},
+		{"Export EXR Frame", _exo_save_frame, 1},
+		{"Reload Exoboot", _create_mbox_reload, 1},
+		{"Reboot", _create_mbox_reboot, 1},
+		{"Power Off", _create_mbox_poweroff, 1}
 	};
+	_exo_home_group(parent, 0, "BOOT & DEVICES");
+	_exo_home_group(parent, 1, "PLATFORM & MAINTENANCE");
+	int rows[2] = {0, 0};
 	for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); i++)
-		exo_ui_row(parent, i % 2, i / 2, entries[i].name, NULL, entries[i].action);
+	{
+		int column = entries[i].column;
+		int row = rows[column]++;
+		lv_obj_t *button = exo_ui_row(parent, column, row, entries[i].name, NULL, entries[i].action);
+		lv_obj_set_height(button, 48);
+		lv_obj_set_pos(button, 48 + column * 598, 112 + row * 57);
+	}
 }
 
 static lv_res_t _save_options_action(lv_obj_t *btn)
