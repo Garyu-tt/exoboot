@@ -58,6 +58,20 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("_exo_setup_save_state(lv_tabview_get_tab_act(exo_tabview) == EXO_ROUTE_SETUP);", gui)
         self.assertIn("_exo_setup_save_state(tab_idx == EXO_ROUTE_SETUP);", gui)
 
+    def test_native_tool_chrome_and_explicit_partition_route(self):
+        gui = (FRONT / "gui.c").read_text()
+        tools = (FRONT / "gui_tools.c").read_text()
+        emmc = (FRONT / "gui_emmc_tools.c").read_text()
+        for style in ("BG", "HEADER", "BTN_REL", "BTN_PR"):
+            self.assertIn("lv_win_set_style(win, LV_WIN_STYLE_" + style, gui)
+        self.assertRegex(tools, r'"eMMC Partition Manager", NULL,\s*create_window_emmc_partition_manager\)')
+        self.assertIn("LV_BTN_ACTION_LONG_PR, create_window_emmc_partition_manager", tools)
+        for button in ("btn1", "btn_gpp", "btn_boot0", "btn_boot1",
+                       "btn_emu_gpp", "btn_emu_boot0", "btn_emu_boot1", "btn3"):
+            self.assertIn("exo_ui_style_tool_action(" + button + ");", tools)
+        for button in ("btn1", "btn2", "btn3", "btn4"):
+            self.assertIn("exo_ui_style_tool_action(" + button + ");", emmc)
+
     def test_explicit_backup_restore_modes(self):
         source = (FRONT / "gui_emmc_tools.c").read_text()
         for mode, value in (("backup", "false"), ("restore", "true")):

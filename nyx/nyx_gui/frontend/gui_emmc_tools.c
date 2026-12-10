@@ -280,9 +280,9 @@ static lv_res_t _open_backup_restore(bool restore)
 	emmc_btn_ctxt.restore = restore;
 
 	if (!emmc_btn_ctxt.restore)
-		win = nyx_create_standard_window(SYMBOL_SD" Backup", NULL);
+		win = nyx_create_standard_window(SYMBOL_SD" Storage | Backup", NULL);
 	else
-		win = nyx_create_standard_window(SYMBOL_SD" Restore", NULL);
+		win = nyx_create_standard_window(SYMBOL_SD" Storage | Restore", NULL);
 
 	static lv_style_t h_style;
 	lv_style_copy(&h_style, &lv_style_transp);
@@ -302,7 +302,7 @@ static lv_res_t _open_backup_restore(bool restore)
 	lv_label_set_static_text(label_sep, "");
 
 	lv_obj_t *label_txt = lv_label_create(h1, NULL);
-	lv_label_set_static_text(label_txt, "Full");
+	lv_label_set_static_text(label_txt, "PHYSICAL PARTITIONS");
 	lv_obj_set_style(label_txt, lv_theme_get_current()->label.prim);
 	lv_obj_align(label_txt, label_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, -LV_DPI * 3 / 10);
 
@@ -323,6 +323,7 @@ static lv_res_t _open_backup_restore(bool restore)
 
 	lv_obj_align(btn1, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 4);
 	lv_btn_set_action(btn1, LV_BTN_ACTION_CLICK, _emmc_backup_buttons_decider);
+	exo_ui_style_tool_action(btn1);
 	emmc_btn_ctxt.emmc_boot = btn1;
 
 	lv_obj_t *label_txt2 = lv_label_create(h1, NULL);
@@ -353,6 +354,7 @@ static lv_res_t _open_backup_restore(bool restore)
 		lv_label_set_static_text(label_btn, SYMBOL_DOWNLOAD"  eMMC RAW GPP");
 	lv_obj_align(btn2, label_txt2, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 2);
 	lv_btn_set_action(btn2, LV_BTN_ACTION_CLICK, _emmc_backup_buttons_decider);
+	exo_ui_style_tool_action(btn2);
 	emmc_btn_ctxt.emmc_raw_gpp= btn2;
 
 	label_txt2 = lv_label_create(h1, NULL);
@@ -387,7 +389,7 @@ static lv_res_t _open_backup_restore(bool restore)
 	lv_label_set_static_text(label_sep, "");
 
 	lv_obj_t *label_txt3 = lv_label_create(h2, NULL);
-	lv_label_set_static_text(label_txt3, "GPP Partitions");
+	lv_label_set_static_text(label_txt3, "GPP PARTITIONS");
 	lv_obj_set_style(label_txt3, lv_theme_get_current()->label.prim);
 	lv_obj_align(label_txt3, label_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, -LV_DPI * 4 / 21);
 
@@ -404,6 +406,7 @@ static lv_res_t _open_backup_restore(bool restore)
 		lv_label_set_static_text(label_btn, SYMBOL_MODULES"  eMMC ALL");
 	lv_obj_align(btn3, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 4);
 	lv_btn_set_action(btn3, LV_BTN_ACTION_CLICK, _emmc_backup_buttons_decider);
+	exo_ui_style_tool_action(btn3);
 	emmc_btn_ctxt.emmc_sys = btn3;
 
 	lv_obj_t *label_txt4 = lv_label_create(h2, NULL);
@@ -433,6 +436,7 @@ static lv_res_t _open_backup_restore(bool restore)
 		lv_label_set_static_text(label_btn, SYMBOL_MODULES_ALT"  eMMC USER");
 		lv_obj_align(btn4, label_txt4, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 2);
 		lv_btn_set_action(btn4, LV_BTN_ACTION_CLICK, _emmc_backup_buttons_decider);
+		exo_ui_style_tool_action(btn4);
 		emmc_btn_ctxt.emmc_usr = btn4;
 
 		label_txt4 = lv_label_create(h2, NULL);

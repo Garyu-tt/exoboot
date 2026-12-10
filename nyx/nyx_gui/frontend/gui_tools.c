@@ -685,7 +685,7 @@ static lv_res_t _emmc_read_only_toggle(lv_obj_t *btn)
 
 lv_res_t exo_open_usb_tools(lv_obj_t *parent)
 {
-	lv_obj_t *win = nyx_create_standard_window(SYMBOL_USB" USB Tools", NULL);
+	lv_obj_t *win = nyx_create_standard_window(SYMBOL_USB" USB Device Services", NULL);
 
 	static lv_style_t h_style;
 	lv_style_copy(&h_style, &lv_style_transp);
@@ -705,7 +705,7 @@ lv_res_t exo_open_usb_tools(lv_obj_t *parent)
 	lv_label_set_static_text(label_sep, "");
 
 	lv_obj_t *label_txt = lv_label_create(h1, NULL);
-	lv_label_set_static_text(label_txt, "USB Mass Storage");
+	lv_label_set_static_text(label_txt, "MASS STORAGE | DEVICE MODE");
 	lv_obj_set_style(label_txt, lv_theme_get_current()->label.prim);
 	lv_obj_align(label_txt, label_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, -LV_DPI * 3 / 10);
 
@@ -723,12 +723,13 @@ lv_res_t exo_open_usb_tools(lv_obj_t *parent)
 
 	lv_obj_align(btn1, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 4);
 	lv_btn_set_action(btn1, LV_BTN_ACTION_CLICK, action_ums_sd);
+	exo_ui_style_tool_action(btn1);
 
 	lv_obj_t *label_txt2 = lv_label_create(h1, NULL);
 	lv_label_set_recolor(label_txt2, true);
 	lv_label_set_static_text(label_txt2,
-		"Allows you to mount the SD Card to a PC/Phone.\n"
-		"#C7EA46 All operating systems are supported. Access is# #FF8000 Read/Write.#");
+		"Expose the SD card to a connected USB host.\n"
+		"#FF8000 Read/write: safely eject before disconnecting.#");
 
 	lv_obj_set_style(label_txt2, &hint_small_style);
 	lv_obj_align(label_txt2, btn1, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 3);
@@ -739,6 +740,7 @@ lv_res_t exo_open_usb_tools(lv_obj_t *parent)
 	lv_label_set_static_text(label_btn, SYMBOL_CHIP"  eMMC RAW GPP");
 	lv_obj_align(btn_gpp, label_txt2, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 2);
 	lv_btn_set_action(btn_gpp, LV_BTN_ACTION_CLICK, _action_ums_emmc_gpp);
+	exo_ui_style_tool_action(btn_gpp);
 
 	// Create BOOT0 button.
 	lv_obj_t *btn_boot0 = lv_btn_create(h1, btn1);
@@ -746,6 +748,7 @@ lv_res_t exo_open_usb_tools(lv_obj_t *parent)
 	lv_label_set_static_text(label_btn, "BOOT0");
 	lv_obj_align(btn_boot0, btn_gpp, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 10, 0);
 	lv_btn_set_action(btn_boot0, LV_BTN_ACTION_CLICK, _action_ums_emmc_boot0);
+	exo_ui_style_tool_action(btn_boot0);
 
 	// Create BOOT1 button.
 	lv_obj_t *btn_boot1 = lv_btn_create(h1, btn1);
@@ -753,6 +756,7 @@ lv_res_t exo_open_usb_tools(lv_obj_t *parent)
 	lv_label_set_static_text(label_btn, "BOOT1");
 	lv_obj_align(btn_boot1, btn_boot0, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 10, 0);
 	lv_btn_set_action(btn_boot1, LV_BTN_ACTION_CLICK, _action_ums_emmc_boot1);
+	exo_ui_style_tool_action(btn_boot1);
 
 	// Create emuMMC RAW GPP button.
 	lv_obj_t *btn_emu_gpp = lv_btn_create(h1, btn1);
@@ -760,6 +764,7 @@ lv_res_t exo_open_usb_tools(lv_obj_t *parent)
 	lv_label_set_static_text(label_btn, SYMBOL_MODULES_ALT"  emu RAW GPP");
 	lv_obj_align(btn_emu_gpp, btn_gpp, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 2);
 	lv_btn_set_action(btn_emu_gpp, LV_BTN_ACTION_CLICK, _action_ums_emuemmc_gpp);
+	exo_ui_style_tool_action(btn_emu_gpp);
 
 	// Create emuMMC BOOT0 button.
 	lv_obj_t *btn_emu_boot0 = lv_btn_create(h1, btn1);
@@ -767,6 +772,7 @@ lv_res_t exo_open_usb_tools(lv_obj_t *parent)
 	lv_label_set_static_text(label_btn, "BOOT0");
 	lv_obj_align(btn_emu_boot0, btn_boot0, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 2);
 	lv_btn_set_action(btn_emu_boot0, LV_BTN_ACTION_CLICK, _action_ums_emuemmc_boot0);
+	exo_ui_style_tool_action(btn_emu_boot0);
 
 	// Create emuMMC BOOT1 button.
 	lv_obj_t *btn_emu_boot1 = lv_btn_create(h1, btn1);
@@ -774,12 +780,13 @@ lv_res_t exo_open_usb_tools(lv_obj_t *parent)
 	lv_label_set_static_text(label_btn, "BOOT1");
 	lv_obj_align(btn_emu_boot1, btn_boot1, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 2);
 	lv_btn_set_action(btn_emu_boot1, LV_BTN_ACTION_CLICK, _action_ums_emuemmc_boot1);
+	exo_ui_style_tool_action(btn_emu_boot1);
 
 	label_txt2 = lv_label_create(h1, NULL);
 	lv_label_set_recolor(label_txt2, true);
 	lv_label_set_static_text(label_txt2,
-		"Allows you to mount the eMMC/emuMMC.\n"
-		"#C7EA46 Default access is# #FF8000 read-only.#");
+		"Expose eMMC or raw emuMMC partitions.\n"
+		"#FF8000 Check the Read-Only switch before connecting.#");
 	lv_obj_set_style(label_txt2, &hint_small_style);
 	lv_obj_align(label_txt2, btn_emu_gpp, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 3);
 
@@ -812,7 +819,7 @@ lv_res_t exo_open_usb_tools(lv_obj_t *parent)
 	lv_label_set_static_text(label_sep, "");
 
 	lv_obj_t *label_txt3 = lv_label_create(h2, NULL);
-	lv_label_set_static_text(label_txt3, "USB Input Devices");
+	lv_label_set_static_text(label_txt3, "HID | INPUT DEVICES");
 	lv_obj_set_style(label_txt3, lv_theme_get_current()->label.prim);
 	lv_obj_align(label_txt3, label_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, -LV_DPI * 4 / 21);
 
@@ -826,6 +833,7 @@ lv_res_t exo_open_usb_tools(lv_obj_t *parent)
 	lv_label_set_static_text(label_btn, SYMBOL_CIRCUIT"  Gamepad");
 	lv_obj_align(btn3, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 4);
 	lv_btn_set_action(btn3, LV_BTN_ACTION_CLICK, _action_hid_jc);
+	exo_ui_style_tool_action(btn3);
 
 	lv_obj_t *label_txt4 = lv_label_create(h2, NULL);
 	lv_label_set_recolor(label_txt4, true);
@@ -1538,7 +1546,7 @@ void create_tab_tools(lv_theme_t *th, lv_obj_t *parent)
 	           "Partition / flash SD. Long press: eMMC partitions.", create_window_sd_partition_manager);
 	lv_btn_set_action(partition, LV_BTN_ACTION_LONG_PR, create_window_emmc_partition_manager);
 	exo_ui_row(parent, 0, 3, SYMBOL_USB"  USB Tools",
-	           "Mass storage and HID gamepad / touchpad.", exo_open_usb_tools);
+	           "Mass storage and HID gamepad.", exo_open_usb_tools);
 	exo_ui_row(parent, 1, 0, SYMBOL_DIRECTORY"  Fix Archive Bit",
 	           "Repair archive bits when corruption is reported.", _create_window_unset_abit_tool);
 	exo_ui_row(parent, 1, 1, SYMBOL_KEYBOARD"  Calibrate Touchscreen",
@@ -1559,4 +1567,9 @@ void create_tab_tools(lv_theme_t *th, lv_obj_t *parent)
 	autorcm_btn = rcm;
 	exo_ui_row(parent, 1, 3, SYMBOL_MODULES"  Dump Package1/2",
 	           "Export native firmware components.", _create_window_dump_pk12_tool);
+	/* Keep long-press compatibility; expose the same manager explicitly. */
+	lv_obj_t *emmc = exo_ui_row(parent, 1, 0, "eMMC Partition Manager", NULL,
+	                           create_window_emmc_partition_manager);
+	lv_obj_set_height(emmc, 48);
+	lv_obj_set_pos(emmc, 646, 530);
 }

@@ -37,6 +37,17 @@
 #include "../../../exoboot/remote/export.h"
 #include "../../../bootloader/skrillex_route.h"
 
+/* Obsidian palette: scoped to the new frontend, without changing stored
+ * legacy theme configuration or boot/driver behaviour. */
+#define EXO_BASE     0x0A0E15
+#define EXO_CHROME   0x131A24
+#define EXO_SURFACE  0x141D29
+#define EXO_BORDER   0x293749
+#define EXO_ACTIVE   0x153D50
+#define EXO_ACCENT   0x65CFFF
+#define EXO_TEXT     0xE4EAF2
+#define EXO_MUTED    0x9DAFC3
+
 extern volatile boot_cfg_t *b_cfg;
 extern volatile nyx_storage_t *nyx_str;
 
@@ -1138,15 +1149,32 @@ lv_res_t nyx_win_close_action(lv_obj_t * btn)
 
 lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_action)
 {
-	static lv_style_t win_bg_style;
-
+	static lv_style_t win_bg_style, header, idle, pressed;
+	lv_theme_t *th = lv_theme_get_current();
 	lv_style_copy(&win_bg_style, &lv_style_plain);
-	win_bg_style.body.main_color = lv_theme_get_current()->bg->body.main_color;
+	win_bg_style.body.main_color = LV_COLOR_HEX(EXO_BASE);
 	win_bg_style.body.grad_color = win_bg_style.body.main_color;
+	win_bg_style.text.color = LV_COLOR_HEX(EXO_TEXT);
+
+	/* Preserve native header metrics and button sizing. */
+	lv_style_copy(&header, th->win.header);
+	header.body.main_color = LV_COLOR_HEX(EXO_CHROME);
+	header.body.grad_color = header.body.main_color;
+	header.body.border.color = LV_COLOR_HEX(EXO_BORDER);
+	header.text.color = LV_COLOR_HEX(EXO_TEXT);
+	lv_style_copy(&idle, th->win.btn.rel);
+	idle.text.color = LV_COLOR_HEX(EXO_ACCENT);
+	lv_style_copy(&pressed, th->win.btn.pr);
+	pressed.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
+	pressed.body.grad_color = pressed.body.main_color;
+	pressed.text.color = LV_COLOR_HEX(EXO_ACCENT);
 
 	lv_obj_t *win = lv_win_create(lv_scr_act(), NULL);
 	lv_win_set_title(win, win_title);
 	lv_win_set_style(win, LV_WIN_STYLE_BG, &win_bg_style);
+	lv_win_set_style(win, LV_WIN_STYLE_HEADER, &header);
+	lv_win_set_style(win, LV_WIN_STYLE_BTN_REL, &idle);
+	lv_win_set_style(win, LV_WIN_STYLE_BTN_PR, &pressed);
 	lv_obj_set_size(win, LV_HOR_RES, LV_VER_RES);
 
 	if (!close_action)
@@ -1155,6 +1183,33 @@ lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_ac
 		close_btn = lv_win_add_btn(win, NULL, SYMBOL_CLOSE" Close", close_action);
 
 	return win;
+}
+
+/* Native action styling: preserve fit, padding, object identity and callbacks. */
+void exo_ui_style_tool_action(lv_obj_t *btn)
+{
+	static lv_style_t styles[5];
+	static const lv_btn_style_t states[] = {
+		LV_BTN_STYLE_REL, LV_BTN_STYLE_PR, LV_BTN_STYLE_TGL_REL,
+		LV_BTN_STYLE_TGL_PR, LV_BTN_STYLE_INA
+	};
+	lv_theme_t *th = lv_theme_get_current();
+	lv_style_t *sources[] = {th->btn.rel, th->btn.pr, th->btn.tgl_rel,
+	                         th->btn.tgl_pr, th->btn.ina};
+	for (unsigned i = 0; i < ARRAY_SIZE(states); i++)
+	{
+		lv_style_copy(&styles[i], sources[i]);
+		bool active = i == 1 || i == 2 || i == 3;
+		styles[i].body.main_color = LV_COLOR_HEX(i == 4 ? 0x30363D : active ? EXO_ACTIVE : EXO_SURFACE);
+		styles[i].body.grad_color = styles[i].body.main_color;
+		styles[i].body.radius = 0;
+		styles[i].body.empty = 0;
+		styles[i].body.opa = LV_OPA_COVER;
+		styles[i].body.border.color = LV_COLOR_HEX(active ? EXO_ACCENT : EXO_BORDER);
+		styles[i].body.shadow.width = 0;
+		styles[i].text.color = LV_COLOR_HEX(i == 4 ? EXO_MUTED : active ? EXO_ACCENT : EXO_TEXT);
+		lv_btn_set_style(btn, states[i], &styles[i]);
+	}
 }
 
 static bool launch_logs_enable = false;
@@ -1821,16 +1876,6 @@ static lv_res_t logs_onoff_toggle(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
-/* Obsidian palette: scoped to the new frontend, without changing stored
- * legacy theme configuration or boot/driver behaviour. */
-#define EXO_BASE     0x0A0E15
-#define EXO_CHROME   0x131A24
-#define EXO_SURFACE  0x141D29
-#define EXO_BORDER   0x293749
-#define EXO_ACTIVE   0x153D50
-#define EXO_ACCENT   0x65CFFF
-#define EXO_TEXT     0xE4EAF2
-#define EXO_MUTED    0x9DAFC3
 
 /* The same choice order and source-local indices used by native _launch_hos.
  * No icon filename or visible label can affect the selected boot entry. */
