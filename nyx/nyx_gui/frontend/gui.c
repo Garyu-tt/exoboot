@@ -2259,14 +2259,14 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
 {
     (void)btn;
     _exo_dashboard_dismiss();
-    lv_obj_t *win = nyx_create_standard_window("Exoboot | Original Arch EFI R225a", NULL);
+    lv_obj_t *win = nyx_create_standard_window("Exoboot | Arch EFI R226 trace", NULL);
     lv_obj_t *label = lv_label_create(win, NULL);
     lv_obj_set_pos(label, 24, 16);
     lv_label_set_static_text(label, "Read-only A57 test. No guest OS or NAND access.");
     static u8 image[0x200000] __attribute__((aligned(4096)));
     static const u8 expected_sha[32] = {
-        0x87,0xb4,0x85,0xc9,0x0e,0x42,0x7e,0x26,0xff,0xb5,0x14,0x48,0xf5,0x66,0x94,0xf3,
-        0x44,0x65,0x2f,0x9b,0x0b,0x85,0x61,0x79,0x99,0x17,0xa9,0x23,0xd0,0x67,0x43,0x12
+        0xa4,0x65,0x70,0x3f,0xc5,0x8c,0xfb,0x54,0x87,0x11,0xcc,0xc2,0x61,0x4c,0xd8,0x28,
+        0x9d,0xf4,0xe2,0x01,0x7f,0x5c,0xfa,0x9a,0x6d,0xc8,0x6e,0xa0,0x34,0x31,0x4b,0x38
     };
     bool mounted_here = !sd_get_card_mounted();
     if (mounted_here && sd_mount()) {
@@ -2275,7 +2275,7 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     }
     FIL f;
     UINT got = 0;
-    FRESULT open_res = f_open(&f, "skrillex/ccplex-real-efi.bin", FA_READ | FA_OPEN_EXISTING);
+    FRESULT open_res = f_open(&f, "skrillex/ccplex-real-trace.bin", FA_READ | FA_OPEN_EXISTING);
     FRESULT read_res = FR_OK, close_res = FR_OK;
     u32 file_len = 0;
     if (open_res == FR_OK) {
@@ -2336,28 +2336,28 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     *(volatile u32 *)(image + 0x1040) = sizeof guest;
     volatile u32 *m = (volatile u32 *)(image + 0x2000);
     m[0] = 0; m[1] = 0;
-    *(volatile u32 *)(image + 0x1084) = 5;
+    *(volatile u32 *)(image + 0x1084) = 6;
     m[64] = 0;
     bpmp_mmu_maintenance(BPMP_MMU_MAINT_CLN_INV_WAY, false);
     ccplex_boot_cpu0((u32)image, false);
-    msleep(2000);
+    msleep(3000);
     ccplex_powergate_cpu0();
     bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY, false);
     volatile u32 *r = (volatile u32 *)(image + 0x1000);
     u32 done = r[0], lo = r[2], hi = r[3], status = r[4], pc = r[8], pchi = r[9];
     u32 count = r[10];
-    bool pass = done == 0x534B5239 && !status && !hi && !lo && pc == 0x4db95b && !pchi &&
-        r[17] == 10 && r[18] == 12 && !r[19] && !(r[29] & 0x400) && r[30] == 1 &&
-        count == 12 && r[11] == 1828 && r[32] == 8 &&
-        r[34] == 0x4db930 && !r[35] && r[37] == 0x4c0000 &&
-        r[43] == 0x500f90 && !r[48] &&
-        r[49] == 78 && r[50] == 7 && r[51] == 0x2d000 && r[52] == 0x4e088b && !r[53] &&
-        r[54] == 0x500000 && r[55] == 0x500200 && !r[56] && r[57] == 4;
+    bool pass = done == 0x534B523A && status == 0x311 && pc == 0x4de1e8 && !pchi &&
+        r[17] == 10 && r[18] == 12 && !r[19] && r[30] == 1 &&
+        count == 101 && r[11] == 12596 && r[31] == 32 && r[32] == 50 &&
+        r[39] == 4 && r[40] == 2 && r[49] == 78 && r[50] == 7 &&
+        r[57] == 13 && r[69] == 1 && r[68] == 31 &&
+        (r[64] & 0xffff) == 0xa20f && r[72] == 1 && r[73] == 14 && r[74] == 0x80000000;
     char line[640];
-    s_printf(line, "%s\nOriginal Arch ISO: systemd-boot 262.2\nMAILBOX=%08X STATUS=%08X\nBASE=%08X ENTRY=%08X NEXT_PC=%08X\nSECTIONS=%d RELOCS=%d IMAGE=%d\nRELOC_PTR=%08X RSP=%08X PUSHES=%d\nSYSTEM_TABLE=%08X BOOT_SERVICES=%08X\nRUNTIME_SERVICES=%08X (absent)\nDISPATCHES=%d GENERATED_BYTES=%d\nSTAGE=%d EL=%d EXC=%08X\nESR=%08X%08X ELR_REL=%08X%08X\nStopped before first CALL (not booted)",
-        pass ? "SKRILLEX A57 ORIGINAL EFI ENTRY PASS" : "SKRILLEX A57 ORIGINAL EFI ENTRY FAILED",
-        done, status, r[37], r[34], pc, r[50], r[49], r[51],
-        r[52], r[43], r[57], r[54], r[55], r[56], count, r[11],
+    s_printf(line, "%s\nOriginal systemd-boot 262.2 (not booted)\nMAILBOX=%08X STOP=%08X PC=%08X\nINSNS=%d GENERATED=%d HITS=%d JIT=%d\nCALLS=%d RETS=%d PUSHES=%d POPS=%d\nSECTIONS=%d RELOCS=%d RSP=%08X\nEFI_CALLS=%d LAST_STATUS=%08X%08X\nOPCODE=%d BYTES=%08X %08X\nSTAGE=%d EL=%d EXC=%08X\nESR=%08X%08X ELR_REL=%08X%08X\nExpected blocker: CPUID (0F A2)",
+        pass ? "SKRILLEX A57 TRACE PASS / STOP" : "SKRILLEX A57 TRACE DIFFERENT",
+        done, status, pc, count, r[11], r[31], r[32],
+        r[39], r[40], r[57], r[69], r[50], r[49], r[43],
+        r[72], r[74], r[73], r[68], r[64], r[65],
         r[17], r[18] >> 2, r[19], r[21], r[20], r[23], r[22]);
     lv_label_set_text(label, line);
     return LV_RES_INV;
