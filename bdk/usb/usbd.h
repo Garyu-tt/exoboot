@@ -218,6 +218,13 @@ typedef struct _usb_ctxt_t
  * controller, explicit local consent and authorized VID/PID. Caller tears down. */
 int usb_device_enumerate_exr(u16 vid, u16 pid, bool local_consent);
 int xusb_device_enumerate_exr(u16 vid, u16 pid, bool local_consent);
+/* Cooperative enumeration: initialize controller and acquire ownership first.
+ * TIMEOUT means pending; caller polls again without resetting the controller.
+ * EP0 handlers may still block on a hardware transaction. */
+int usb_device_exr_begin(u16 vid,u16 pid,bool local_consent);
+int usb_device_exr_poll(void);
+int xusb_device_exr_begin(u16 vid,u16 pid,bool local_consent);
+int xusb_device_exr_poll(void);
 void usb_device_get_ops(usb_ops_t *ops);
 void xusb_device_get_ops(usb_ops_t *ops);
 

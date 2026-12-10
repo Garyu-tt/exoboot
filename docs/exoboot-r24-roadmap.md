@@ -1,0 +1,38 @@
+# R24 - passive management and localization backlog
+
+## Management requirements (operator requested)
+- [ ] Attach without opening any menu, no exclusive UI session.
+- [ ] Keep local input active; remote input is discrete, arbitrated and released
+  immediately after the action or on disconnect. Never hold input indefinitely.
+- [ ] Separate read-only discovery/health from authenticated control. Pair once
+  with a trusted host; visible connection state and local recovery.
+- [ ] Move transport to independent scheduler; begin/poll enumeration is the
+  first prerequisite. Measure worst-case EP0 and DMA latency; separate RX/TX
+  completion, handle disconnect/reset without duplicate requests.
+- [ ] Audit BPMP and A57 resource ownership using EXODUS/Tumor. Existing
+  FreeBSD ARM64 QEMU tests are not a BPMP ARM7 port. Do not reserve a core
+  or replace BPMP firmware until guest-specific handoff and safety checks.
+- [ ] For controlled guests, reserve execution, memory and USB resources.
+  For stock HOS/L4T, retain native handoff until coexistence is proven.
+- [ ] Keep existing local-consent diagnostic mode as fallback.
+- [ ] Hardware acceptance: navigation and local touch remain responsive
+  during connection, idle, commands and disconnect. Guest hang and reboot
+  tested separately. No claim of BMC independence until verified.
+
+## Localization (operator requested)
+- [ ] Stable string IDs, English fallback; avoid embedding localized text in
+  callbacks, protocol opcodes, filenames or configuration keys.
+- [ ] Russian (ru) first translation, English (en) retained.
+- [ ] Extend existing InterUI font chain for Cyrillic (including Yo/yo);
+  existing font tables cover ASCII 32..126 only. Verify UTF-8 decoder,
+  symbol font fallback, licensing and binary footprint.
+- [ ] Language selector in Interface Settings; persist language, recover
+  to English if missing or invalid.
+- [ ] Translate navigation, setup, diagnostics, nested native tools,
+  destructive-operation warnings and progress/results. Preserve log codes.
+- [ ] Geometry tests for long Russian labels, physical screen check,
+  missing-key fallback tests, verify no untranslated safety warnings.
+
+R24 widens the double-chevron and splits controller enumeration into
+begin/poll operations for EDCI and XDCI, with legacy blocking wrappers
+retained. This is not yet an automatically started background service.

@@ -3014,14 +3014,14 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	lv_obj_set_pos(side, 0, 0);
 	lv_obj_t *brand = lv_label_create(side, NULL);
 	lv_label_set_static_text(brand, "EXOBOOT");
-	lv_obj_set_pos(brand, 70, 12);
+	lv_obj_set_pos(brand, 76, 12);
     /* Same double-chevron mark as the early IPL boot screen. */
     static lv_style_t mark_style;
     lv_style_copy(&mark_style, &lv_style_plain);
     mark_style.line.color = LV_COLOR_HEX(EXO_ACCENT);
-    mark_style.line.width = 5;
-    static lv_point_t chevron1[] = {{0,0},{13,14},{0,28}};
-    static lv_point_t chevron2[] = {{13,0},{26,14},{13,28}};
+    mark_style.line.width = 7;
+    static lv_point_t chevron1[] = {{0,0},{18,14},{0,28}};
+    static lv_point_t chevron2[] = {{18,0},{36,14},{18,28}};
     lv_obj_t *mark1 = lv_line_create(side,NULL);
     lv_obj_t *mark2 = lv_line_create(side,NULL);
     lv_line_set_points(mark1,chevron1,3);
@@ -3036,7 +3036,7 @@ static void _exo_create_sidebar(lv_obj_t *scr)
     lv_obj_t *edition=lv_label_create(side,NULL);
     lv_obj_set_style(edition,&brand_sub);
     lv_label_set_static_text(edition,"OBSIDIAN / FIRMWARE");
-    lv_obj_set_pos(edition,72,47);
+    lv_obj_set_pos(edition,76,47);
 
 	lv_style_copy(&idle, &bg);
 	idle.body.main_color = LV_COLOR_HEX(EXO_CHROME);

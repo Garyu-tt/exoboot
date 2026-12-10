@@ -2003,7 +2003,7 @@ int xusb_device_enumerate_exr(u16 vid, u16 pid, bool local_consent)
     return _xusb_enumerate_configured();
 }
 
-static int _xusb_enumerate_configured(void)
+static void _xusb_enumerate_begin(void)
 {
     /*
 	 * Set interrupt moderation to 0us.
@@ -2038,23 +2038,39 @@ static int _xusb_enumerate_configured(void)
 
 	usbd_xotg->wait_for_event_trb = XUSB_TRB_SETUP;
 	usbd_xotg->device_state       = XUSB_DEFAULT;
+}
 
-	// Timeout if cable or communication isn't started in 1.5 minutes.
-	u32 timer = get_tmr_ms() + 90000;
-	while (true)
-	{
-		int res = _xusb_ep_operation(USB_XFER_SYNCED_ENUM); // 2s timeout.
-		if (res && res != USB_ERROR_TIMEOUT)
-			return res;
-
-		if (usbd_xotg->device_state == XUSB_CONFIGURED)
-			break;
-
-		if (timer < get_tmr_ms() || btn_read_vol() == (BTN_VOL_UP | BTN_VOL_DOWN))
-			return USB_ERROR_USER_ABORT;
-	}
-
-	return USB_RES_OK;
+static int _xusb_enumerate_poll(u32 tries)
+{
+    int res=_xusb_ep_operation(tries);
+    if(res && res!=USB_ERROR_TIMEOUT)return res;
+    return usbd_xotg->device_state==XUSB_CONFIGURED?USB_RES_OK:USB_ERROR_TIMEOUT;
+}
+static int _xusb_enumerate_configured(void)
+{
+    _xusb_enumerate_begin();
+    u32 start=get_tmr_ms();
+    do {
+        int res=_xusb_enumerate_poll(USB_XFER_SYNCED_ENUM);
+        if(res!=USB_ERROR_TIMEOUT)return res;
+        if((u32)(get_tmr_ms()-start)>=90000 || btn_read_vol()==(BTN_VOL_UP|BTN_VOL_DOWN))
+            return USB_ERROR_USER_ABORT;
+    }while(true);
+}
+int xusb_device_exr_begin(u16 vid,u16 pid,bool local_consent)
+{
+    if(!local_consent||!usbd_xotg)return USB_ERROR_INIT;
+    usb_desc_t *desc=usb_exr_prepare_descriptors(vid,pid);
+    if(!desc)return USB_ERROR_INIT;
+    usbd_xotg->desc=desc;
+    usbd_xotg->gadget=USB_GADGET_EXR;
+    _xusb_enumerate_begin();
+    return USB_RES_OK;
+}
+int xusb_device_exr_poll(void)
+{
+    if(!usbd_xotg||usbd_xotg->gadget!=USB_GADGET_EXR)return USB_ERROR_INIT;
+    return _xusb_enumerate_poll(1);
 }
 
 void xusb_end(bool reset_ep, bool only_controller)

@@ -1357,67 +1357,53 @@ out:
 	return res;
 }
 
-static int _usbd_ep0_initialize()
+/* Separate EP0 setup from a single enumeration iteration. The legacy
+ * blocking wrapper and future cooperative service share these operations. */
+static int _usbd_ep0_begin(void)
 {
-	bool enter = false;
-	if (usbd_otg->configuration_set)
-		enter = true;
-	else
-	{
-		usbdaemon->qhs = (volatile dQH_t *)USB2_QH_USB2D_QH_EP_BASE;
+    if (!usbd_otg->configuration_set) {
+        usbdaemon->qhs = (volatile dQH_t *)USB2_QH_USB2D_QH_EP_BASE;
+        int res = _usbd_initialize_ep0();
+        if (res) return res;
+    }
+    usbd_otg->configuration_set = false;
+    usbd_otg->max_lun_set = false;
+    return USB_RES_OK;
+}
 
-		if (!_usbd_initialize_ep0())
-			enter = true;
-	}
+static int _usbd_ep0_poll(void)
+{
+    u32 irqs = usbd_otg->regs->usbsts;
+    usbd_otg->regs->usbsts = irqs;
+    if (irqs & USB2D_USBSTS_URI) {
+        usbd_otg->regs->periodiclistbase = 0;
+        usbd_otg->regs->endptsetupstat = usbd_otg->regs->endptsetupstat;
+        usbd_otg->regs->endptcomplete = usbd_otg->regs->endptcomplete;
+        usbd_flush_endpoint(USB_EP_ALL);
+    }
+    if (irqs & USB2D_USBSTS_PCI)
+        usbd_otg->port_speed = (usbd_otg->regs->hostpc1_devlc & USB2D_HOSTPC1_DEVLC_PSPD_MASK) >> 25;
+    u32 req = usbd_otg->regs->endptsetupstat;
+    if (req & 1) {
+        usbd_otg->regs->endptsetupstat = req;
+        memcpy(&usbd_otg->control_setup, (void *)usbdaemon->qhs->setup, 8);
+        int res = _usbd_handle_ep0_control_transfer();
+        if (res) return res;
+    }
+    return usbd_otg->configuration_set ? USB_RES_OK : USB_ERROR_TIMEOUT;
+}
 
-	if (enter)
-	{
-		usbd_otg->configuration_set = false;
-		usbd_otg->max_lun_set = false;
-
-		// Timeout if cable or communication isn't started in 1.5 minutes.
-		u32 timer = get_tmr_ms() + 90000;
-		while (true)
-		{
-			u32 usb_status_irqs = usbd_otg->regs->usbsts;
-
-			// Clear all interrupt statuses.
-			usbd_otg->regs->usbsts = usb_status_irqs;
-
-			// Check if a reset was received.
-			if (usb_status_irqs & USB2D_USBSTS_URI)
-			{
-				//_disable_usb_wdt4();
-
-				// Clear all device addresses, enabled setup requests, transmit events and flush all endpoints.
-				usbd_otg->regs->periodiclistbase = 0;
-				usbd_otg->regs->endptsetupstat   = usbd_otg->regs->endptsetupstat;
-				usbd_otg->regs->endptcomplete    = usbd_otg->regs->endptcomplete;
-				usbd_flush_endpoint(USB_EP_ALL);
-			}
-
-			// Check if port change happened.
-			if (usb_status_irqs & USB2D_USBSTS_PCI)
-				usbd_otg->port_speed = (usbd_otg->regs->hostpc1_devlc & USB2D_HOSTPC1_DEVLC_PSPD_MASK) >> 25;
-
-			// Acknowledge setup request for EP0 and copy its configuration.
-			u32 ep0_setup_req = usbd_otg->regs->endptsetupstat;
-			if (ep0_setup_req & 1)
-			{
-				usbd_otg->regs->endptsetupstat = ep0_setup_req;
-				memcpy(&usbd_otg->control_setup, (void *)usbdaemon->qhs->setup, 8);
-				if (_usbd_handle_ep0_control_transfer())
-					break;
-			}
-			if (usbd_otg->configuration_set)
-				return USB_RES_OK;
-
-			if (timer < get_tmr_ms() || btn_read_vol() == (BTN_VOL_UP | BTN_VOL_DOWN))
-				return USB_ERROR_USER_ABORT;
-		}
-	}
-
-	return USB_ERROR_TIMEOUT;
+static int _usbd_ep0_initialize(void)
+{
+    int res = _usbd_ep0_begin();
+    if (res) return res;
+    u32 start = get_tmr_ms();
+    do {
+        res = _usbd_ep0_poll();
+        if (res != USB_ERROR_TIMEOUT) return res;
+        if ((u32)(get_tmr_ms()-start)>=90000 || btn_read_vol()==(BTN_VOL_UP|BTN_VOL_DOWN))
+            return USB_ERROR_USER_ABORT;
+    } while (true);
 }
 
 int usb_device_enumerate(usb_gadget_type gadget)
@@ -1444,7 +1430,7 @@ int usb_device_enumerate(usb_gadget_type gadget)
 
 /* Not reachable from existing gadget menus or generic enumerate().
  * Deliberately EDCI-only until XDCI speed/descriptor handling is verified. */
-int usb_device_enumerate_exr(u16 vid, u16 pid, bool local_consent)
+static int _usbd_exr_select(u16 vid, u16 pid, bool local_consent)
 {
 	if (!local_consent || !usbd_otg)
 		return USB_ERROR_INIT;
@@ -1453,7 +1439,23 @@ int usb_device_enumerate_exr(u16 vid, u16 pid, bool local_consent)
 		return USB_ERROR_INIT;
 	usbd_otg->desc = desc;
 	usbd_otg->gadget = USB_GADGET_EXR;
-	return _usbd_ep0_initialize();
+	return USB_RES_OK;
+}
+
+int usb_device_enumerate_exr(u16 vid,u16 pid,bool local_consent)
+{
+    int res=_usbd_exr_select(vid,pid,local_consent);
+    return res?res:_usbd_ep0_initialize();
+}
+int usb_device_exr_begin(u16 vid,u16 pid,bool local_consent)
+{
+    int res=_usbd_exr_select(vid,pid,local_consent);
+    return res?res:_usbd_ep0_begin();
+}
+int usb_device_exr_poll(void)
+{
+    if(!usbd_otg||usbd_otg->gadget!=USB_GADGET_EXR)return USB_ERROR_INIT;
+    return _usbd_ep0_poll();
 }
 
 int usbd_handle_ep0_ctrl_setup(u32 *data)
