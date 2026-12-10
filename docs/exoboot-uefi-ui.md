@@ -33,3 +33,7 @@ This is a staged migration, not a claim that all inner dialogs have been redesig
 ## Shared design tokens (R10)
 
 `bdk/exo_ui_theme.h` is the dependency-free source of the Obsidian RGB palette, native framebuffer ARGB conversion, common row/metric geometry, focus stroke, modal opacity and legacy factory theme identity. The boot logo, LVGL theme, GUI shell and native-tool theme preview consume these tokens. The legacy stored pair remains unchanged. The shell intentionally retains fixed Obsidian identity; custom native-tool colors retain the existing compatibility path. This is a compile-time token layer, not a runtime theme package loader or complete typography/layout engine.
+
+## Visual regression gate (R11)
+
+`python3 tools/check_obsidian_visual.py` checks source-derived button and metric bounds, pairwise overlap and palette contrast. It compiles the actual boot-logo C source on the host with mocked framebuffer, timer and buttons; verifies full and cancelled autoboot timing, pixel bounds and RGB golden hashes. `EXO_VISUAL_ARTIFACTS=visual-frames` exports three PPM reference frames. CI runs this gate alongside route preservation and uploads the frames. This is not a full LVGL screenshot comparison: text, dropdowns, runtime geometry, and physical rotation still need hardware validation.
