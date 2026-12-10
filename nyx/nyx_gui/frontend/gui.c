@@ -2259,14 +2259,14 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
 {
     (void)btn;
     _exo_dashboard_dismiss();
-    lv_obj_t *win = nyx_create_standard_window("Exoboot | Arch EFI R226 trace", NULL);
+    lv_obj_t *win = nyx_create_standard_window("Exoboot | Arch EFI R227 CPU/time", NULL);
     lv_obj_t *label = lv_label_create(win, NULL);
     lv_obj_set_pos(label, 24, 16);
     lv_label_set_static_text(label, "Read-only A57 test. No guest OS or NAND access.");
     static u8 image[0x200000] __attribute__((aligned(4096)));
     static const u8 expected_sha[32] = {
-        0xa4,0x65,0x70,0x3f,0xc5,0x8c,0xfb,0x54,0x87,0x11,0xcc,0xc2,0x61,0x4c,0xd8,0x28,
-        0x9d,0xf4,0xe2,0x01,0x7f,0x5c,0xfa,0x9a,0x6d,0xc8,0x6e,0xa0,0x34,0x31,0x4b,0x38
+        0x51,0xf2,0x9d,0xd5,0x79,0x31,0x81,0xd8,0xad,0xce,0xdb,0x88,0xb0,0x49,0x88,0xec,
+        0x46,0x16,0xd7,0x24,0xf4,0x3c,0x00,0xc3,0xb0,0xb2,0x2e,0x78,0xdc,0x03,0x43,0x22
     };
     bool mounted_here = !sd_get_card_mounted();
     if (mounted_here && sd_mount()) {
@@ -2275,7 +2275,7 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     }
     FIL f;
     UINT got = 0;
-    FRESULT open_res = f_open(&f, "skrillex/ccplex-real-trace.bin", FA_READ | FA_OPEN_EXISTING);
+    FRESULT open_res = f_open(&f, "skrillex/ccplex-real-cpu.bin", FA_READ | FA_OPEN_EXISTING);
     FRESULT read_res = FR_OK, close_res = FR_OK;
     u32 file_len = 0;
     if (open_res == FR_OK) {
@@ -2346,19 +2346,22 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     volatile u32 *r = (volatile u32 *)(image + 0x1000);
     u32 done = r[0], lo = r[2], hi = r[3], status = r[4], pc = r[8], pchi = r[9];
     u32 count = r[10];
-    bool pass = done == 0x534B523A && status == 0x311 && pc == 0x4de1e8 && !pchi &&
+    bool pass = done == 0x534B523B && status == 4 && pc == 0x4d0282 && !pchi &&
         r[17] == 10 && r[18] == 12 && !r[19] && r[30] == 1 &&
-        count == 101 && r[11] == 12596 && r[31] == 32 && r[32] == 50 &&
-        r[39] == 4 && r[40] == 2 && r[49] == 78 && r[50] == 7 &&
-        r[57] == 13 && r[69] == 1 && r[68] == 31 &&
-        (r[64] & 0xffff) == 0xa20f && r[72] == 1 && r[73] == 14 && r[74] == 0x80000000;
-    char line[640];
-    s_printf(line, "%s\nOriginal systemd-boot 262.2 (not booted)\nMAILBOX=%08X STOP=%08X PC=%08X\nINSNS=%d GENERATED=%d HITS=%d JIT=%d\nCALLS=%d RETS=%d PUSHES=%d POPS=%d\nSECTIONS=%d RELOCS=%d RSP=%08X\nEFI_CALLS=%d LAST_STATUS=%08X%08X\nOPCODE=%d BYTES=%08X %08X\nSTAGE=%d EL=%d EXC=%08X\nESR=%08X%08X ELR_REL=%08X%08X\nExpected blocker: CPUID (0F A2)",
-        pass ? "SKRILLEX A57 TRACE PASS / STOP" : "SKRILLEX A57 TRACE DIFFERENT",
-        done, status, pc, count, r[11], r[31], r[32],
-        r[39], r[40], r[57], r[69], r[50], r[49], r[43],
-        r[72], r[74], r[73], r[68], r[64], r[65],
-        r[17], r[18] >> 2, r[19], r[21], r[20], r[23], r[22]);
+        count == 384 && r[11] == 55040 && r[31] == 75 && r[32] == 230 &&
+        r[39] == 15 && r[40] == 13 && r[49] == 78 && r[50] == 7 &&
+        r[57] == 28 && r[69] == 16 && r[64] == 0x08628b44 &&
+        r[72] == 3 && r[73] == 3 && r[74] == 0x80000000 &&
+        r[75] == 6 && r[76] == 0 && r[78] == 7 &&
+        r[79] == 0x69726b53 && r[80] == 0x21555043 && r[81] == 0x78656c6c &&
+        r[82] == 3 && r[83] == 1 && r[84] == 1000000 && !r[85] && r[86] == 1;
+    char line[720];
+    s_printf(line, "%s\nOriginal systemd-boot 262.2 (not booted)\nMAILBOX=%08X STOP=%08X PC=%08X\nDISPATCHES=%d GENERATED=%d HITS=%d JIT=%d\nCALLS=%d RETS=%d EFI_CALLS=%d\nCPUID=%d RDTSC=%d STALL=%d DIV=%d\nVIRTUAL_TICKS=%08X%08X\nVENDOR=%08X %08X %08X\nSECTIONS=%d RELOCS=%d RSP=%08X\nBYTES=%08X %08X\nSTAGE=%d EL=%d EXC=%08X\nESR=%08X%08X ELR_REL=%08X%08X\nExpected stop: missing ConOut Mode",
+        pass ? "SKRILLEX A57 CPU TRACE PASS / STOP" : "SKRILLEX A57 CPU TRACE DIFFERENT",
+        done, status, pc, count, r[11], r[31], r[32], r[39], r[40], r[72],
+        r[75], r[82], r[83], r[86], r[85], r[84], r[79], r[81], r[80],
+        r[50], r[49], r[43], r[64], r[65], r[17], r[18] >> 2, r[19],
+        r[21], r[20], r[23], r[22]);
     lv_label_set_text(label, line);
     return LV_RES_INV;
 }
