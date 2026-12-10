@@ -1495,7 +1495,7 @@ ment_t ment_top[] = {
 	MDEF_END()
 };
 
-menu_t menu_top = { ment_top, "Exoboot (Hekate 6.5.5 base)", 0, 0 };
+menu_t menu_top = { ment_top, "EXOBOOT | Recovery Console", 0, 0 };
 
 extern void pivot_stack(u32 stack_top);
 

@@ -72,6 +72,28 @@ class FirmwareRoutes(unittest.TestCase):
         for button in ("btn1", "btn2", "btn3", "btn4"):
             self.assertIn("exo_ui_style_tool_action(" + button + ");", emmc)
 
+    def test_recovery_and_boot_branding(self):
+        gui = (FRONT / "gui.c").read_text()
+        recovery = gui.split("static void _create_tab_recovery(", 1)[1].split(
+            "static void _create_tab_ez(", 1)[0]
+        for action in ("_uefi_hardware", "_uefi_disks", "action_ums_sd_read_only",
+                       "_uefi_tools", "_exo_save_frame", "_create_mbox_payloads",
+                       "_create_mbox_reload", "_exo_return_ez"):
+            self.assertRegex(recovery, r",\s*" + action + r"\s*\)")
+        self.assertIn('lv_tabview_add_tab(tv, "Recovery")', gui)
+        self.assertIn("_create_tab_recovery(tab_recovery);", gui)
+        logo = (ROOT / "bootloader/gfx/logos.c").read_text()
+        builtin = logo.split("void render_static_bootlogo(void)", 1)[1].split(
+            "bool render_ticker(", 1)[0]
+        self.assertNotIn("malloc(", builtin)
+        self.assertIn("btn == BTN_VOL_DOWN", builtin)
+        self.assertIn("usleep(ticker_step_us);", builtin)
+        self.assertIn("1279 - xx", logo)
+        main = (ROOT / "bootloader/main.c").read_text()
+        self.assertIn('sd_file_read("bootloader/bootlogo.bmp"', main)
+        self.assertIn("render_ticker(boot_wait, h_cfg.backlight, h_cfg.noticker)", main)
+        self.assertIn("EXOBOOT | Recovery Console", main)
+
     def test_explicit_backup_restore_modes(self):
         source = (FRONT / "gui_emmc_tools.c").read_text()
         for mode, value in (("backup", "false"), ("restore", "true")):

@@ -2011,7 +2011,8 @@ enum exo_shell_route {
 	EXO_ROUTE_SETUP,
 	EXO_ROUTE_VIRTUAL,
 	EXO_ROUTE_USB,
-	EXO_ROUTE_EZ
+	EXO_ROUTE_EZ,
+	EXO_ROUTE_RECOVERY
 };
 static lv_obj_t *exo_tabview;
 
@@ -2371,6 +2372,44 @@ static lv_obj_t *_exo_ez_metric(lv_obj_t *parent, int column, const char *captio
 	return value;
 }
 
+static lv_res_t _exo_open_recovery(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_tabview_set_tab_act(exo_tabview, EXO_ROUTE_RECOVERY, false);
+	return LV_RES_OK;
+}
+
+static lv_res_t _exo_return_ez(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_tabview_set_tab_act(exo_tabview, EXO_ROUTE_EZ, false);
+	return LV_RES_OK;
+}
+
+/* Recovery is a manual service page, not an independent boot path.
+ * Destructive operations remain inside their existing native tools. */
+static void _create_tab_recovery(lv_obj_t *parent)
+{
+	exo_ui_page(parent, "EXOBOOT  |  Recovery",
+	            "Manual diagnostics and recovery. No automatic storage changes.");
+	exo_ui_row(parent, 0, 0, "Hardware Diagnostics",
+	           "Inspect platform, battery and storage information.", _uefi_hardware);
+	exo_ui_row(parent, 0, 1, "Virtual Disk Inventory",
+	           "Read-only inspection of configured disk images.", _uefi_disks);
+	exo_ui_row(parent, 0, 2, "USB SD Access (read-only)",
+	           "Inspect the SD card from a connected host.", action_ums_sd_read_only);
+	exo_ui_row(parent, 0, 3, "Storage Recovery Tools",
+	           "Existing backup, restore and partition workflows.", _uefi_tools);
+	exo_ui_row(parent, 1, 0, "Export Diagnostic Frame",
+	           "Save an EXR snapshot of the current framebuffer.", _exo_save_frame);
+	exo_ui_row(parent, 1, 1, "Boot Payload From SD",
+	           "Select an existing payload manually.", _create_mbox_payloads);
+	exo_ui_row(parent, 1, 2, "Reload Exoboot",
+	           "Restart the firmware through its native confirmation.", _create_mbox_reload);
+	exo_ui_row(parent, 1, 3, "Return to EZ Mode",
+	           "Return to the standard firmware overview.", _exo_return_ez);
+}
+
 static void _create_tab_ez(lv_obj_t *parent)
 {
 	exo_ui_page(parent, "EXOBOOT  |  EZ Mode",
@@ -2408,7 +2447,8 @@ static void _create_tab_ez(lv_obj_t *parent)
 		{"Additional Boot Entries", _uefi_more_entries},
 		{"Hardware Information", _uefi_hardware},
 		{"All Firmware Actions", _exo_all_routes},
-		{"Power Off", _create_mbox_poweroff}
+		{"Power Off", _create_mbox_poweroff},
+		{"Recovery Mode", _exo_open_recovery}
 	};
 	for (unsigned i = 0; i < ARRAY_SIZE(actions); i++)
 	{
@@ -2771,10 +2811,11 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_page_set_style(tab_info, LV_PAGE_STYLE_BG, &no_padding);
 	lv_page_set_style(tab_info, LV_PAGE_STYLE_SCRL, &no_padding);
 
-	lv_obj_t *tab_options = lv_tabview_add_tab(tv, "Setup Utility");
-	lv_obj_t *tab_virtual = lv_tabview_add_tab(tv, "Virtual Platform");
+	lv_obj_t *tab_options = lv_tabview_add_tab(tv, "Setup");
+	lv_obj_t *tab_virtual = lv_tabview_add_tab(tv, "Virtual");
 	lv_obj_t *tab_usb = lv_tabview_add_tab(tv, "USB");
 	lv_obj_t *tab_ez = lv_tabview_add_tab(tv, "EZ Mode");
+	lv_obj_t *tab_recovery = lv_tabview_add_tab(tv, "Recovery");
 
 	_create_tab_about(th, tab_about);
 	_create_tab_home(th, tab_home);
@@ -2784,6 +2825,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	_create_tab_virtual_platform(tab_virtual);
 	_create_tab_usb(tab_usb);
 	_create_tab_ez(tab_ez);
+	_create_tab_recovery(tab_recovery);
 
 	lv_tabview_set_tab_act(tv, EXO_ROUTE_EZ, false);
 
