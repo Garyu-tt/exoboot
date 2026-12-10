@@ -1791,6 +1791,8 @@ static lv_res_t logs_onoff_toggle(lv_obj_t *btn)
 
 /* Obsidian palette: scoped to the new frontend, without changing stored
  * legacy theme configuration or boot/driver behaviour. */
+#define EXO_BASE     0x0A0E15
+#define EXO_CHROME   0x131A24
 #define EXO_SURFACE  0x141D29
 #define EXO_BORDER   0x293749
 #define EXO_ACTIVE   0x153D50
@@ -1923,6 +1925,16 @@ static lv_res_t _uefi_more_entries(lv_obj_t *btn)
 	return _open_boot_entries(true, false, false);
 }
 
+/* Keep these IDs in tab creation order: existing route and save semantics. */
+enum exo_shell_route {
+	EXO_ROUTE_ABOUT = 0,
+	EXO_ROUTE_BOOT,
+	EXO_ROUTE_TOOLS,
+	EXO_ROUTE_HARDWARE,
+	EXO_ROUTE_SETUP,
+	EXO_ROUTE_VIRTUAL,
+	EXO_ROUTE_USB
+};
 static lv_obj_t *exo_tabview;
 
 /* Read-only, bounded media inventory. Never auto-boot or create files.
@@ -2051,21 +2063,21 @@ done:
 static lv_res_t _uefi_setup(lv_obj_t *btn)
 {
 	(void)btn;
-	lv_tabview_set_tab_act(exo_tabview, 4, false);
+	lv_tabview_set_tab_act(exo_tabview, EXO_ROUTE_SETUP, false);
 	return LV_RES_OK;
 }
 
 static lv_res_t _uefi_tools(lv_obj_t *btn)
 {
 	(void)btn;
-	lv_tabview_set_tab_act(exo_tabview, 2, false);
+	lv_tabview_set_tab_act(exo_tabview, EXO_ROUTE_TOOLS, false);
 	return LV_RES_OK;
 }
 
 static lv_res_t _uefi_hardware(lv_obj_t *btn)
 {
 	(void)btn;
-	lv_tabview_set_tab_act(exo_tabview, 3, false);
+	lv_tabview_set_tab_act(exo_tabview, EXO_ROUTE_HARDWARE, false);
 	return LV_RES_OK;
 }
 
@@ -2154,7 +2166,7 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
 static lv_res_t _uefi_virtual_platform(lv_obj_t *btn)
 {
 	(void)btn;
-	lv_tabview_set_tab_act(exo_tabview, 5, false);
+	lv_tabview_set_tab_act(exo_tabview, EXO_ROUTE_VIRTUAL, false);
 	return LV_RES_OK;
 }
 
@@ -2193,7 +2205,7 @@ static void _create_tab_usb(lv_obj_t *parent)
 static lv_res_t _uefi_usb(lv_obj_t *btn)
 {
 	(void)btn;
-	lv_tabview_set_tab_act(exo_tabview, 6, false);
+	lv_tabview_set_tab_act(exo_tabview, EXO_ROUTE_USB, false);
 	return LV_RES_OK;
 }
 
@@ -2277,8 +2289,13 @@ static void _create_status_bar(lv_theme_t * th)
 
 	static lv_style_t status_bar_style;
 	lv_style_copy(&status_bar_style, &lv_style_plain_color);
-	status_bar_style.body.opa = LV_OPA_0;
+	status_bar_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);
+	status_bar_style.body.grad_color = status_bar_style.body.main_color;
+	status_bar_style.body.opa = LV_OPA_COVER;
+	status_bar_style.body.empty = 0;
+	status_bar_style.body.border.width = 0;
 	status_bar_style.body.shadow.width = 0;
+	status_bar_style.text.color = LV_COLOR_HEX(EXO_TEXT);
 
 	lv_obj_set_style(status_bar_bg, &status_bar_style);
 	lv_obj_set_size(status_bar_bg, LV_HOR_RES, LV_DPI * 9 / 14);
@@ -2372,7 +2389,7 @@ void nyx_check_ini_changes()
 
 static lv_res_t _show_hide_save_button(lv_obj_t *tv, uint16_t tab_idx)
 {
-	if (tab_idx == 4) // Options.
+	if (tab_idx == EXO_ROUTE_SETUP) // Preserve configuration save access.
 	{
 		lv_btn_set_action(status_bar.mid, LV_BTN_ACTION_CLICK, _save_options_action);
 		lv_obj_set_opa_scale(status_bar.mid, LV_OPA_COVER);
@@ -2482,6 +2499,45 @@ void first_time_bpmp_clock(void *param)
 	create_nyx_config_entry(false);
 }
 
+/* Own the shell chrome, while retaining the LVGL tab engine and its
+ * geometry, load callback, and existing page layout contracts. */
+static void _exo_shell_style(lv_obj_t *tv, lv_theme_t *th)
+{
+	static lv_style_t nav_bg, nav_idle, nav_active, nav_pressed, nav_indic;
+	lv_style_copy(&nav_bg, th->tabview.btn.bg);
+	nav_bg.body.main_color = LV_COLOR_HEX(EXO_CHROME);
+	nav_bg.body.grad_color = nav_bg.body.main_color;
+	nav_bg.body.opa = LV_OPA_COVER;
+	nav_bg.body.empty = 0;
+	nav_bg.text.color = LV_COLOR_HEX(EXO_MUTED);
+
+	lv_style_copy(&nav_idle, th->tabview.btn.rel);
+	nav_idle.text.color = LV_COLOR_HEX(EXO_MUTED);
+	lv_style_copy(&nav_active, th->tabview.btn.tgl_rel);
+	nav_active.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
+	nav_active.body.grad_color = nav_active.body.main_color;
+	nav_active.body.opa = LV_OPA_COVER;
+	nav_active.body.empty = 0;
+	nav_active.text.color = LV_COLOR_HEX(EXO_ACCENT);
+	lv_style_copy(&nav_pressed, th->tabview.btn.pr);
+	nav_pressed.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
+	nav_pressed.body.grad_color = nav_pressed.body.main_color;
+	nav_pressed.body.opa = LV_OPA_COVER;
+	nav_pressed.body.empty = 0;
+	nav_pressed.text.color = LV_COLOR_HEX(EXO_ACCENT);
+
+	lv_style_copy(&nav_indic, th->tabview.indic);
+	nav_indic.body.main_color = LV_COLOR_HEX(EXO_ACCENT);
+	nav_indic.body.grad_color = nav_indic.body.main_color;
+
+	lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BTN_BG, &nav_bg);
+	lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BTN_REL, &nav_idle);
+	lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BTN_PR, &nav_pressed);
+	lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BTN_TGL_REL, &nav_active);
+	lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BTN_TGL_PR, &nav_pressed);
+	lv_tabview_set_style(tv, LV_TABVIEW_STYLE_INDIC, &nav_indic);
+}
+
 static void _nyx_main_menu(lv_theme_t * th)
 {
 	static lv_style_t no_padding;
@@ -2500,7 +2556,9 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *cnr = lv_cont_create(scr, NULL);
 	static lv_style_t base_bg_style;
 	lv_style_copy(&base_bg_style, &lv_style_plain_color);
-	base_bg_style.body.main_color = th->bg->body.main_color;
+	/* Keep explicitly configured backgrounds and wallpaper support. */
+	base_bg_style.body.main_color = n_cfg.theme_bg == 0x101E30
+		? LV_COLOR_HEX(EXO_BASE) : th->bg->body.main_color;
 	base_bg_style.body.grad_color = base_bg_style.body.main_color;
 	lv_cont_set_style(cnr, &base_bg_style);
 	lv_obj_set_size(cnr, LV_HOR_RES, LV_VER_RES);
@@ -2514,11 +2572,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	// Add tabview page to screen.
 	lv_obj_t *tv = lv_tabview_create(scr, NULL);
 	exo_tabview = tv;
-	if (hekate_bg)
-	{
-		lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BTN_PR, &tabview_btn_pr);
-		lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BTN_TGL_PR, &tabview_btn_tgl_pr);
-	}
+	_exo_shell_style(tv, th);
 	lv_tabview_set_sliding(tv, false);
 	lv_obj_set_size(tv, LV_HOR_RES, LV_VER_RES);
 
@@ -2552,7 +2606,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	_create_tab_virtual_platform(tab_virtual);
 	_create_tab_usb(tab_usb);
 
-	lv_tabview_set_tab_act(tv, 1, false);
+	lv_tabview_set_tab_act(tv, EXO_ROUTE_BOOT, false);
 
 	// Create status bar.
 	_create_status_bar(th);
@@ -2575,7 +2629,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	static lv_style_t line_style;
 	lv_style_copy(&line_style, &lv_style_plain_color);
 
-	line_style.body.main_color = LV_COLOR_HEX(0xDDDDDD); // 0x505050
+	line_style.body.main_color = LV_COLOR_HEX(EXO_BORDER);
 	line_style.body.grad_color = line_style.body.main_color;
 	line_style.body.shadow.width = 0;
 
