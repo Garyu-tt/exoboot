@@ -132,9 +132,7 @@ out:
 
 static lv_res_t _create_mbox_autorcm_status(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char * mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -172,9 +170,7 @@ static lv_res_t _create_mbox_autorcm_status(lv_obj_t *btn)
 
 static lv_res_t _create_mbox_hid(usb_ctxt_t *usbs)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map_dis[] = { "\251", "\262Close", "\251", "" };
 	static const char *mbox_btn_map[] = { "\251", "\222Close", "\251", "" };
@@ -217,9 +213,7 @@ static lv_res_t _create_mbox_hid(usb_ctxt_t *usbs)
 
 static lv_res_t _create_mbox_ums(usb_ctxt_t *usbs)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map_dis[] = { "\251", "\262Close", "\251", "" };
 	static const char *mbox_btn_map[] = { "\251", "\222Close", "\251", "" };
@@ -319,9 +313,7 @@ static lv_res_t _create_mbox_ums(usb_ctxt_t *usbs)
 
 static lv_res_t _create_mbox_ums_error(int error)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -1020,9 +1012,7 @@ static lv_res_t _create_window_unset_abit_tool(lv_obj_t *btn)
 static lv_res_t _create_mbox_fix_touchscreen(lv_obj_t *btn)
 {
 	int res = 1;
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);

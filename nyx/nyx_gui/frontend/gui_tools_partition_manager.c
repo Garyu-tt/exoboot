@@ -765,9 +765,7 @@ static lv_res_t _action_flash_linux_data(lv_obj_t * btns, const char * txt)
 		return LV_RES_INV;
 
 	// Flash Linux.
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	static const char *mbox_btn_map2[] = { "\223Delete Installation Files", "\221OK", "" };
@@ -1037,9 +1035,7 @@ static lv_res_t _action_check_flash_linux(lv_obj_t *btn)
 	FILINFO fno;
 	char path[128];
 
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	static const char *mbox_btn_map2[] = { "\222Continue", "\222Cancel", "" };
@@ -1202,9 +1198,7 @@ static lv_res_t _action_flash_android_data(lv_obj_t * btns, const char * txt)
 	gpt_t *gpt = zalloc(sizeof(gpt_t));
 	char *txt_buf = malloc(SZ_4K);
 
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	static const char *mbox_btn_map2[] = { "\222Continue", "\222No", "" };
@@ -1454,9 +1448,7 @@ error:
 
 static lv_res_t _action_flash_android(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map[] = { "\222Continue", "\222Cancel", "" };
 	lv_obj_t *mbox = lv_mbox_create(dark_bg, NULL);
@@ -1598,9 +1590,7 @@ static int _backup_and_restore_files(bool backup, lv_obj_t **labels)
 
 static lv_res_t _sd_create_mbox_start_partitioning()
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map[] =  { "\251", "\222OK", "\251", "" };
 	static const char *mbox_btn_map1[] = { "\222SD UMS", "\222Flash Linux", "\222Flash Android", "\221OK", "" };
@@ -1865,9 +1855,7 @@ exit:
 
 static lv_res_t _emmc_create_mbox_start_partitioning()
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map[] =  { "\251", "\222OK", "\251", "" };
 	static const char *mbox_btn_map1[] = { "\222Flash Linux", "\222Flash Android", "\221OK", "" };
@@ -2104,9 +2092,7 @@ static lv_res_t _create_mbox_partitioning_option1(lv_obj_t *btns, const char *tx
 
 static lv_res_t _create_mbox_partitioning_warn()
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map[] = { "\222SD UMS", "\222Start", "\222Cancel", "" };
 	static const char *mbox_btn_map1[] = { "\222Start", "\222Cancel", "" };
@@ -2172,9 +2158,7 @@ static lv_res_t _create_mbox_partitioning_android(lv_obj_t *btns, const char *tx
 
 static lv_res_t _create_mbox_partitioning_andr_part()
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map[] = { "\222Legacy", "\222Dynamic", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -2495,9 +2479,7 @@ static void _create_mbox_check_files_total_size()
 
 	char *txt_buf = malloc(SZ_8K);
 
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	static const char *mbox_btn_map2[] = { "\222Don't Backup", "\222OK", "" };
@@ -2642,9 +2624,7 @@ static void _create_mbox_check_files_total_size()
 
 static lv_res_t _action_fix_mbr_gpt(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);

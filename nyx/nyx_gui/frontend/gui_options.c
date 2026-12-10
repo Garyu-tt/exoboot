@@ -1014,9 +1014,7 @@ static lv_res_t _create_mbox_clock_edit(lv_obj_t *btn)
 	lv_style_copy(&mbox_style, th->mbox.bg);
 	mbox_style.body.padding.inner = LV_DPI / 10;
 
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map[] = { "\251", "\222Done", "\222Cancel", "\251", "" };
 	lv_obj_t *mbox = lv_mbox_create(dark_bg, NULL);
@@ -1319,9 +1317,7 @@ save_data:
 	}
 
 disabled_or_cal0_issue:;
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char *mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -1431,9 +1427,7 @@ static void _check_nyx_changes()
 {
 	if (nyx_changes_made)
 	{
-		lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-		lv_obj_set_style(dark_bg, &mbox_darken);
-		lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+		lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 		static const char * mbox_btn_map[] = { "\222Save", "\222Cancel", "" };
 		lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);

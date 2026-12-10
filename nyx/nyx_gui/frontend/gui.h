@@ -75,6 +75,7 @@ extern gui_status_bar_ctx status_bar;
 void reload_nyx(lv_obj_t *obj, bool force);
 lv_img_dsc_t *bmp_to_lvimg_obj(const char *path);
 bool nyx_emmc_check_battery_enough();
+lv_obj_t *exo_ui_modal_backdrop(lv_obj_t *parent);
 lv_res_t nyx_mbox_action(lv_obj_t * btns, const char * txt);
 lv_res_t nyx_win_close_action(lv_obj_t * btn);
 void nyx_window_toggle_buttons(lv_obj_t *win, bool disable);

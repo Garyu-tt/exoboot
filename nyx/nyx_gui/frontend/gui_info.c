@@ -37,9 +37,7 @@ extern char *emmcsn_path_impl(char *path, char *sub_dir, char *filename, sdmmc_s
 
 static lv_res_t _create_window_dump_done(int error, char *dump_filenames)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char * mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -248,9 +246,7 @@ static lv_res_t _kfuse_dump_window_action(lv_obj_t * btn)
 
 static lv_res_t _create_mbox_cal0(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char * mbox_btn_map[] = { "\251", "\222Dump", "\222Close", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -1368,9 +1364,7 @@ static lv_res_t _launch_lockpick_action(lv_obj_t *btns, const char * txt)
 
 static lv_res_t _create_mbox_lockpick(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char * mbox_btn_map[] = { "\251", "\222Continue", "\222Close", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -1395,9 +1389,7 @@ static lv_res_t _create_mbox_emmc_sandisk_report(lv_obj_t * btn)
 	h_style.body.padding.hor = LV_DPI - (LV_DPI / 4);
 	h_style.body.padding.ver = LV_DPI / 6;
 
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char * mbox_btn_map[] = { "\251", "\222Close", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -1580,9 +1572,7 @@ out:
 
 static lv_res_t _create_mbox_sd_vendor_info(lv_obj_t * btn)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_layer_top(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_layer_top());
 
 	static const char * mbox_btn_map[] = { "\251", "\222Close", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -1747,9 +1737,7 @@ static lv_res_t _create_mbox_benchmark(bool sd_bench)
 {
 	sdmmc_storage_t *storage;
 
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char * mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -2351,9 +2339,7 @@ static lv_res_t _create_window_emmc_info_status(lv_obj_t *btn)
 		emmc_errors[EMMC_ERROR_RW_RETRY])
 	{
 out_error:
-		lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-		lv_obj_set_style(dark_bg, &mbox_darken);
-		lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+		lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 		static const char * mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 		lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);

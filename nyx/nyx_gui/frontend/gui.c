@@ -1123,6 +1123,19 @@ lv_res_t nyx_generic_onoff_toggle(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+/* Preserve the caller's layer and native parent-based close ownership.
+ * The backdrop consumes pointer hits instead of forwarding them. */
+lv_obj_t *exo_ui_modal_backdrop(lv_obj_t *parent)
+{
+	lv_obj_t *backdrop = lv_obj_create(parent, NULL);
+	lv_obj_set_style(backdrop, &mbox_darken);
+	lv_obj_set_pos(backdrop, 0, 0);
+	lv_obj_set_size(backdrop, LV_HOR_RES, LV_VER_RES);
+	lv_obj_set_click(backdrop, true);
+	_exo_clear_focus();
+	return backdrop;
+}
+
 lv_res_t nyx_mbox_action(lv_obj_t *btns, const char *txt)
 {
 	lv_obj_t *mbox = lv_mbox_get_from_btn(btns);
@@ -1144,9 +1157,7 @@ bool nyx_emmc_check_battery_enough()
 
 	if (batt_volt && batt_volt < 3650)
 	{
-		lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-		lv_obj_set_style(dark_bg, &mbox_darken);
-		lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+		lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 		static const char * mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 		lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -1171,9 +1182,7 @@ bool nyx_emmc_check_battery_enough()
 
 static void _nyx_sd_card_issues_warning(void *param)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char * mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -1419,9 +1428,7 @@ static void _nyx_emmc_issues_warning(void *params)
 		// Remove task.
 		lv_task_del(task_emmc_errors);
 
-		lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-		lv_obj_set_style(dark_bg, &mbox_darken);
-		lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+		lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 		static const char * mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 		lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -1450,9 +1457,7 @@ static lv_res_t _reboot_ofw_action(lv_obj_t *btns, const char *txt)
 
 static lv_res_t _create_mbox_reboot_ofw()
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char * mbox_btn_map[] = { "\221OK", "\221Cancel", "" };
 	lv_obj_t *mbox = lv_mbox_create(dark_bg, NULL);
@@ -1516,9 +1521,7 @@ static lv_res_t _poweroff_action(lv_obj_t *btns, const char *txt)
 
 static lv_res_t _create_mbox_reload(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char * mbox_btn_map[] = { "\221Reload", "\221Cancel", "" };
 	lv_obj_t *mbox = lv_mbox_create(dark_bg, NULL);
@@ -1538,9 +1541,7 @@ static lv_res_t _create_mbox_reload(lv_obj_t *btn)
 
 static lv_res_t _create_mbox_reboot(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char * mbox_btn_map[] = { "\221OFW", "\221RCM", "\221Cancel", "" };
 	static const char * mbox_btn_map_autorcm[] = { "\261OFW", "\221RCM", "\221Cancel", "" };
@@ -1569,9 +1570,7 @@ static lv_res_t _create_mbox_reboot(lv_obj_t *btn)
 
 static lv_res_t _create_mbox_poweroff(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char * mbox_btn_map[] = { "\221Power Off", "\221Cancel", "" };
 	lv_obj_t *mbox = lv_mbox_create(dark_bg, NULL);
@@ -1837,9 +1836,7 @@ static void _update_status_bar(void *params)
 
 static lv_res_t _create_mbox_payloads(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 	static const char * mbox_btn_map[] = { "\251", "\222Cancel", "\251", "" };
 	lv_obj_t *mbox = lv_mbox_create(dark_bg, NULL);
@@ -2630,9 +2627,7 @@ void nyx_check_ini_changes()
 {
 	if (nyx_options_get_ini_changes_made())
 	{
-		lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-		lv_obj_set_style(dark_bg, &mbox_darken);
-		lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
+		lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
 
 		static const char * mbox_btn_map[] = { "\222Save", "\222Cancel", "" };
 		lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -2686,7 +2681,10 @@ static void _nyx_set_default_styles(lv_theme_t * th)
 	lv_style_copy(&mbox_darken, &lv_style_plain);
 	mbox_darken.body.main_color = LV_COLOR_BLACK;
 	mbox_darken.body.grad_color = mbox_darken.body.main_color;
-	mbox_darken.body.opa = LV_OPA_30;
+	mbox_darken.body.opa = LV_OPA_60;
+	mbox_darken.body.empty = 0;
+	mbox_darken.body.border.width = 0;
+	mbox_darken.body.shadow.width = 0;
 
 	lv_style_copy(&hint_small_style, th->label.hint);
 	hint_small_style.text.letter_space = 1;

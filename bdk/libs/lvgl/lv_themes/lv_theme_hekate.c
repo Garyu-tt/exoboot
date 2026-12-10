@@ -524,7 +524,7 @@ static void kb_init(void)
 static void mbox_init(void)
 {
 #if USE_LV_MBOX
-	static lv_style_t bg;
+	static lv_style_t bg, actions_bg, actions_rel, actions_pr;
 
 	lv_style_copy(&bg, theme.panel);
 	bg.body.main_color = COLOR_BG_LIGHTER;
@@ -544,6 +544,33 @@ static void mbox_init(void)
 	theme.mbox.btn.bg = &lv_style_transp;
 	theme.mbox.btn.rel = theme.btn.rel;
 	theme.mbox.btn.pr = theme.btn.pr;
+
+	if (_obsidian_default)
+	{
+		/* Deliberately keep padding/metrics: clock, partition and
+		 * progress dialogs may supply their own child geometry. */
+		bg.body.main_color = LV_COLOR_HEX(0x141D29);
+		bg.body.grad_color = bg.body.main_color;
+		bg.body.border.color = LV_COLOR_HEX(0x293749);
+		bg.text.color = LV_COLOR_HEX(0xE4EAF2);
+
+		lv_style_copy(&actions_bg, &lv_style_transp);
+		lv_style_copy(&actions_rel, theme.btn.rel);
+		actions_rel.body.main_color = LV_COLOR_HEX(0x131A24);
+		actions_rel.body.grad_color = actions_rel.body.main_color;
+		actions_rel.body.border.color = LV_COLOR_HEX(0x293749);
+		actions_rel.text.color = LV_COLOR_HEX(0xE4EAF2);
+
+		lv_style_copy(&actions_pr, theme.btn.pr);
+		actions_pr.body.main_color = LV_COLOR_HEX(0x153D50);
+		actions_pr.body.grad_color = actions_pr.body.main_color;
+		actions_pr.body.border.color = LV_COLOR_HEX(0x65CFFF);
+		actions_pr.text.color = LV_COLOR_HEX(0x65CFFF);
+
+		theme.mbox.btn.bg = &actions_bg;
+		theme.mbox.btn.rel = &actions_rel;
+		theme.mbox.btn.pr = &actions_pr;
+	}
 #endif
 }
 

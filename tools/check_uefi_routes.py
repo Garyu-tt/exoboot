@@ -148,6 +148,26 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("_exo_clear_focus();", touch)
         self.assertIn("lv_indev_set_cursor(jc_drv_ctx.indev_jc, NULL);", gui)
 
+    def test_native_dialog_backdrop_contract(self):
+        gui = (FRONT / "gui.c").read_text()
+        helper = gui.split("lv_obj_t *exo_ui_modal_backdrop(", 1)[1].split(
+            "lv_res_t nyx_mbox_action(", 1)[0]
+        self.assertIn("lv_obj_create(parent, NULL)", helper)
+        self.assertIn("lv_obj_set_size(backdrop, LV_HOR_RES, LV_VER_RES);", helper)
+        self.assertIn("lv_obj_set_click(backdrop, true);", helper)
+        self.assertIn("_exo_clear_focus();", helper)
+        self.assertIn("lv_obj_del(dark_bg);", gui)
+        for file in ("gui.c", "gui_options.c", "gui_tools.c", "gui_info.c",
+                     "gui_emummc_tools.c", "gui_tools_partition_manager.c"):
+            source = (FRONT / file).read_text()
+            self.assertRegex(source, r"exo_ui_modal_backdrop\(lv_(scr_act|layer_top)\(\)\)")
+        theme = (ROOT / "bdk/libs/lvgl/lv_themes/lv_theme_hekate.c").read_text()
+        dialog = theme.split("static void mbox_init(void)", 1)[1].split(
+            "static void page_init(void)", 1)[0]
+        self.assertIn("if (_obsidian_default)", dialog)
+        self.assertIn("theme.mbox.btn.rel = &actions_rel;", dialog)
+        self.assertIn("theme.mbox.btn.pr = &actions_pr;", dialog)
+
     def test_usb_service_modes(self):
         source = (FRONT / "gui_tools.c").read_text()
         self.assertIn("usbs.ro = read_only;", source)
