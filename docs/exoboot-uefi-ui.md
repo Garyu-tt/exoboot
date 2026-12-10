@@ -65,3 +65,7 @@ BootROM, SoC/fuse/DRAM/display, eMMC, microSD and battery diagnostics use measur
 ## R18 — partition planner
 
 SD and eMMC share a scrollable planner with a single proposed-layout preview, aligned label/slider/value rows, wrapped original warning text and a vertical action list. The values column no longer depends on the changing HOS bar position. Existing slider ranges, allocation logic, partition/flash callbacks, eligibility checks and multi-step destructive-operation confirmations are unchanged. The review action does not directly apply changes. Hardware qualification of scrolling, value alignment, and existing destructive workflows is pending; no partition operations were run.
+
+## R19 — color theme editor
+
+The color editor now uses a scrollable vertical flow with an 18-swatch palette, named hue/RGB sliders, RGB candidate sample, separate background actions and native-tool preview. The existing hue and RGB ranges, on-disk format, custom apply/grey/black handlers and explicit Save & Reload action are retained. An Obsidian default preview action restores the existing factory pair without saving. Swatch styles are static rather than allocated on each opening. Background and accent preview are refreshed together so entering or leaving the factory pair is reflected in both. The sidebar remains fixed Obsidian; custom theme affects native tools, not the entire shell. Hardware appearance remains unverified.

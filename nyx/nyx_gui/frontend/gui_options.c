@@ -516,7 +516,6 @@ static void _show_new_nyx_color(bool update_bg)
 		lv_slider_set_style(color_test.g_slider,   LV_SLIDER_STYLE_BG, &slider_bg);
 		lv_slider_set_style(color_test.b_slider,   LV_SLIDER_STYLE_BG, &slider_bg);
 	}
-	else
 	{
 		static lv_style_t txt_test;
 		lv_style_copy(&txt_test, lv_label_get_style(color_test.label));
@@ -555,7 +554,7 @@ static lv_res_t _slider_hue_action(lv_obj_t *slider)
 	{
 		color_test.hue = lv_slider_get_value(slider);
 
-		_show_new_nyx_color(false);
+		_show_new_nyx_color(true);
 
 		char hue[8];
 		s_printf(hue, "%03d", color_test.hue);
@@ -673,7 +672,7 @@ static lv_res_t _preset_hue_action(lv_obj_t *btn)
 		lv_label_set_text(color_test.hue_label, hue);
 		lv_bar_set_value(color_test.hue_slider, color_test.hue);
 
-		_show_new_nyx_color(false);
+		_show_new_nyx_color(true);
 	}
 
 	return LV_RES_OK;
@@ -696,203 +695,177 @@ lv_res_t _action_win_nyx_colors_close(lv_obj_t * btn)
 	return result;
 }
 
-static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
+/* Fixed scrollable editor layout; swatches are a palette, not action tiles.
+ * Each control owns its existing callback and numeric storage semantics. */
+static lv_obj_t *_exo_theme_label(lv_obj_t *parent, const char *text, int x, int y)
 {
-	interface_parent_close = close_btn;
-	lv_obj_t *win = nyx_create_standard_window(SYMBOL_COPY" Interface Color Theme", _action_win_nyx_colors_close);
-	lv_win_add_btn(win, NULL, SYMBOL_SAVE" Save & Reload", _action_win_nyx_colors_save);
-	color_test.window = win;
+	lv_obj_t *label = lv_label_create(parent, NULL);
+	lv_label_set_text(label, text);
+	lv_obj_set_pos(label, x, y);
+	return label;
+}
 
-	// Set current theme colors.
-	color_test.bg  = n_cfg.theme_bg;
-	color_test.hue = n_cfg.theme_color;
-	u32 bg = n_cfg.theme_bg ? n_cfg.theme_bg : 0x2D2D2D;
-	color_test.r = (bg >> 16) & 0xFF;
-	color_test.g = (bg >>  8) & 0xFF;
-	color_test.b = (bg >>  0) & 0xFF;
+static lv_obj_t *_exo_theme_slider(lv_obj_t *page, const char *name, int y,
+                                   int min, int max, int value, lv_action_t action,
+                                   lv_obj_t **value_label)
+{
+	_exo_theme_label(page, name, 48, y);
+	lv_obj_t *slider = lv_slider_create(page, NULL);
+	lv_obj_set_size(slider, 760, 32);
+	lv_bar_set_range(slider, min, max);
+	lv_bar_set_value(slider, value);
+	lv_slider_set_action(slider, action);
+	lv_obj_set_pos(slider, 290, y + 2);
+	char txt[8];
+	s_printf(txt, "%03d", value);
+	*value_label = _exo_theme_label(page, txt, 1100, y);
+	return slider;
+}
 
-	lv_style_copy(&color_test.box_style, &lv_style_plain_color);
+static lv_obj_t *_exo_theme_action(lv_obj_t *page, int y, const char *title, lv_action_t action)
+{
+	lv_obj_t *button = lv_btn_create(page, NULL);
+	lv_btn_set_fit(button, false, false);
+	exo_ui_style_tool_action(button);
+	lv_obj_set_size(button, lv_obj_get_width(page) - 96, 58);
+	lv_obj_set_pos(button, 48, y);
+	lv_obj_t *label = lv_label_create(button, NULL);
+	lv_label_set_static_text(label, title);
+	lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);
+	lv_page_glue_obj(button, true);
+	return button;
+}
+
+static lv_res_t _exo_theme_default(lv_obj_t *btn)
+{
+	(void)btn;
+	color_test.bg = EXO_THEME_LEGACY_BG;
+	color_test.hue = EXO_THEME_LEGACY_HUE;
+	color_test.r = (color_test.bg >> 16) & 255;
+	color_test.g = (color_test.bg >> 8) & 255;
+	color_test.b = color_test.bg & 255;
+	lv_bar_set_value(color_test.r_slider, color_test.r);
+	lv_bar_set_value(color_test.g_slider, color_test.g);
+	lv_bar_set_value(color_test.b_slider, color_test.b);
+	lv_bar_set_value(color_test.hue_slider, color_test.hue);
+	char txt[8];
+	s_printf(txt, "%03d", color_test.r);
+	lv_label_set_text(color_test.r_label, txt);
+	s_printf(txt, "%03d", color_test.g);
+	lv_label_set_text(color_test.g_label, txt);
+	s_printf(txt, "%03d", color_test.b);
+	lv_label_set_text(color_test.b_label, txt);
+	s_printf(txt, "%03d", color_test.hue);
+	lv_label_set_text(color_test.hue_label, txt);
 	color_test.box_style.body.main_color = LV_COLOR_HEX(color_test.bg);
 	color_test.box_style.body.grad_color = color_test.box_style.body.main_color;
-	color_test.box_style.body.border.color = LV_COLOR_HEX(0xFFFFFF);
-	color_test.box_style.body.border.opa   = LV_OPA_20;
-	color_test.box_style.body.border.width = 2;
+	lv_obj_set_style(color_test.box, &color_test.box_style);
+	_show_new_nyx_color(true);
+	return LV_RES_OK;
+}
 
-	// Create container to keep content inside.
-	lv_obj_t *h1 = lv_cont_create(win, NULL);
-	lv_obj_set_size(h1, LV_DPI * 299 / 25, LV_DPI * 27 / 26);
+static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
+{
+	(void)btn;
+	interface_parent_close = close_btn;
+	lv_obj_t *win = nyx_create_standard_window("Interface | Color theme", _action_win_nyx_colors_close);
+	lv_win_add_btn(win, NULL, SYMBOL_SAVE" Save & Reload", _action_win_nyx_colors_save);
+	color_test.window = win;
+	color_test.bg = n_cfg.theme_bg;
+	color_test.hue = n_cfg.theme_color;
+	u32 bg = n_cfg.theme_bg ? n_cfg.theme_bg : 0x2D2D2D;
+	color_test.r = (bg >> 16) & 255;
+	color_test.g = (bg >> 8) & 255;
+	color_test.b = bg & 255;
+
+	lv_obj_t *page = lv_win_get_content(win);
+	lv_page_set_style(page, LV_PAGE_STYLE_BG, &lv_style_transp_tight);
+	lv_page_set_style(page, LV_PAGE_STYLE_SCRL, &lv_style_transp_tight);
+	lv_page_set_scrl_layout(page, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(page, false, false);
+	lv_page_set_scrl_width(page, lv_obj_get_width(page));
+	lv_page_set_scrl_height(page, 1080);
+
+	_exo_theme_label(page, "Accent color", 48, 16);
+	lv_obj_t *h1 = lv_cont_create(page, NULL);
+	lv_cont_set_style(h1, &lv_style_transp_tight);
+	lv_cont_set_fit(h1, false, false);
+	lv_cont_set_layout(h1, LV_LAYOUT_OFF);
+	lv_obj_set_size(h1, 1184, 54);
+	lv_obj_set_pos(h1, 48, 54);
 	color_test.header1 = h1;
-
-	lv_obj_t *acc_label = lv_label_create(h1, NULL);
-	lv_label_set_static_text(acc_label, "Accent color:");
-
-	// Create color preset buttons.
-	lv_obj_t *color_btn = lv_btn_create(h1, NULL);
-	lv_btn_ext_t *ext = lv_obj_get_ext_attr(color_btn);
-	ext->idx = theme_colors[0];
-	create_flat_button(color_btn, ext->idx, _preset_hue_action);
-	lv_obj_align(color_btn, acc_label, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 10);
-	lv_obj_t *color_btn2;
-
-	for (u32 i = 1; i < ARRAY_SIZE(theme_colors); i++)
+	static lv_style_t swatch_idle[ARRAY_SIZE(theme_colors)], swatch_press[ARRAY_SIZE(theme_colors)];
+	for (unsigned i = 0; i < ARRAY_SIZE(theme_colors); i++)
 	{
-		color_btn2 = lv_btn_create(h1, NULL);
-		ext = lv_obj_get_ext_attr(color_btn2);
+		lv_obj_t *swatch = lv_btn_create(h1, NULL);
+		lv_btn_ext_t *ext = lv_obj_get_ext_attr(swatch);
 		ext->idx = theme_colors[i];
-		create_flat_button(color_btn2, ext->idx, _preset_hue_action);
-		lv_obj_align(color_btn2, color_btn, LV_ALIGN_OUT_RIGHT_MID, 0, 0);
-		color_btn = color_btn2;
+		lv_color_t color = ext->idx ? lv_color_hsv_to_rgb(ext->idx, 100, 100) : lv_color_hsv_to_rgb(53, 8, 90);
+		lv_style_copy(&swatch_idle[i], &lv_style_plain_color);
+		swatch_idle[i].body.main_color = color;
+		swatch_idle[i].body.grad_color = color;
+		swatch_idle[i].body.radius = 0;
+		swatch_idle[i].body.border.width = 0;
+		lv_style_copy(&swatch_press[i], &swatch_idle[i]);
+		swatch_press[i].body.border.width = 3;
+		swatch_press[i].body.border.color = LV_COLOR_HEX(EXO_TEXT);
+		lv_btn_set_style(swatch, LV_BTN_STYLE_REL, &swatch_idle[i]);
+		lv_btn_set_style(swatch, LV_BTN_STYLE_PR, &swatch_press[i]);
+		lv_btn_set_fit(swatch, false, false);
+		lv_obj_set_size(swatch, 58, 46);
+		lv_obj_set_pos(swatch, i * 65, 0);
+		lv_btn_set_action(swatch, LV_BTN_ACTION_CLICK, _preset_hue_action);
 	}
+	color_test.hue_slider = _exo_theme_slider(page, "Hue", 126, 0, 359, color_test.hue, _slider_hue_action, &color_test.hue_label);
 
-	lv_obj_align(h1, NULL, LV_ALIGN_IN_TOP_MID, 0, LV_DPI / 5);
+	_exo_theme_label(page, "Background color", 48, 190);
+	/* Original RGB range remains 11..100; black is a dedicated preset. */
+	color_test.r_slider = _exo_theme_slider(page, "Red", 236, 11, 100, color_test.r, _slider_r_action, &color_test.r_label);
+	color_test.g_slider = _exo_theme_slider(page, "Green", 300, 11, 100, color_test.g, _slider_g_action, &color_test.g_label);
+	color_test.b_slider = _exo_theme_slider(page, "Blue", 364, 11, 100, color_test.b, _slider_b_action, &color_test.b_label);
+	_exo_theme_label(page, "RGB candidate", 48, 424);
+	lv_style_copy(&color_test.box_style, &lv_style_plain_color);
+	color_test.box_style.body.main_color = LV_COLOR_HEX(bg);
+	color_test.box_style.body.grad_color = color_test.box_style.body.main_color;
+	color_test.box_style.body.border.color = LV_COLOR_HEX(EXO_BORDER);
+	color_test.box_style.body.border.width = 2;
+	color_test.box = lv_obj_create(page, NULL);
+	lv_obj_set_style(color_test.box, &color_test.box_style);
+	lv_obj_set_size(color_test.box, 760, 36);
+	lv_obj_set_pos(color_test.box, 290, 424);
 
-	// Create hue slider.
-	lv_obj_t *h_slider = lv_slider_create(win, NULL);
-	lv_obj_set_width(h_slider, LV_DPI * 213 / 20);
-	lv_obj_set_height(h_slider, LV_DPI * 4 / 10);
-	lv_bar_set_range(h_slider, 0, 359);
-	lv_bar_set_value(h_slider, color_test.hue);
-	lv_slider_set_action(h_slider, _slider_hue_action);
-	lv_obj_align(h_slider, h1, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 5);
-	color_test.hue_slider = h_slider;
+	color_test.btn_apply = _exo_theme_action(page, 480, "Apply custom RGB to preview", _preset_bg_apply);
+	color_test.btn_reset = _exo_theme_action(page, 548, "Grey background", _preset_bg_reset);
+	color_test.btn_black = _exo_theme_action(page, 616, "Black background", _preset_bg_black);
+	_exo_theme_action(page, 684, "Restore Obsidian default", _exo_theme_default);
 
-	// Create hue label.
-	lv_obj_t *hue_text_label = lv_label_create(win, NULL);
-	lv_obj_align(hue_text_label, h_slider, LV_ALIGN_OUT_RIGHT_MID, LV_DPI * 24 / 100, 0);
-	char txt[8];
-	s_printf(txt, "%03d", color_test.hue);
-	lv_label_set_text(hue_text_label, txt);
-	color_test.hue_label = hue_text_label;
-
-	lv_obj_t *bg_label = lv_label_create(win, NULL);
-	lv_label_set_static_text(bg_label, "Theme color:");
-	lv_obj_align(bg_label, h_slider, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI * 6 / 25);
-
-	// Create red slider.
-	lv_obj_t *r_slider = lv_slider_create(win, NULL);
-	lv_obj_set_width(r_slider, LV_DPI * 85 / 16);
-	lv_obj_set_height(r_slider, LV_DPI * 4 / 10);
-	lv_bar_set_range(r_slider, 11, 100);
-	lv_bar_set_value(r_slider, color_test.r);
-	lv_slider_set_action(r_slider, _slider_r_action);
-	lv_obj_align(r_slider, bg_label, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 21);
-	color_test.r_slider = r_slider;
-
-	// Create red label.
-	lv_obj_t *r_text_label = lv_label_create(win, NULL);
-	lv_obj_align(r_text_label, r_slider, LV_ALIGN_OUT_RIGHT_MID, LV_DPI * 24 / 100, 0);
-	s_printf(txt, "%03d", color_test.r);
-	lv_label_set_text(r_text_label, txt);
-	color_test.r_label = r_text_label;
-
-	// Create green slider.
-	lv_obj_t *g_slider = lv_slider_create(win, r_slider);
-	lv_bar_set_value(g_slider, color_test.g);
-	lv_slider_set_action(g_slider, _slider_g_action);
-	lv_obj_align(g_slider, r_slider, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 7);
-	color_test.g_slider = g_slider;
-
-	// Create green label.
-	lv_obj_t *g_text_label = lv_label_create(win, NULL);
-	lv_obj_align(g_text_label, g_slider, LV_ALIGN_OUT_RIGHT_MID, LV_DPI * 24 / 100, 0);
-	s_printf(txt, "%03d", color_test.g);
-	lv_label_set_text(g_text_label, txt);
-	color_test.g_label = g_text_label;
-
-	// Create blue slider.
-	lv_obj_t *b_slider = lv_slider_create(win, r_slider);
-	lv_bar_set_value(b_slider, color_test.b);
-	lv_slider_set_action(b_slider, _slider_b_action);
-	lv_obj_align(b_slider, g_slider, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 7);
-	color_test.b_slider = b_slider;
-
-	// Create blue label.
-	lv_obj_t *b_text_label = lv_label_create(win, NULL);
-	lv_obj_align(b_text_label, b_slider, LV_ALIGN_OUT_RIGHT_MID, LV_DPI * 24 / 100, 0);
-	s_printf(txt, "%03d", color_test.b);
-	lv_label_set_text(b_text_label, txt);
-	color_test.b_label = b_text_label;
-
-	// Create theme color box.
-	lv_obj_t * bg_box = lv_obj_create(win, NULL);
-	lv_obj_set_size(bg_box, LV_DPI * 10 / 7, LV_DPI * 18 / 13);
-	lv_obj_align(bg_box, r_text_label, LV_ALIGN_OUT_RIGHT_TOP, LV_DPI / 4, 0);
-	lv_obj_set_style(bg_box, &color_test.box_style);
-	color_test.box = bg_box;
-
-	// Create theme color buttons.
-	lv_obj_t *btn_reset = lv_btn_create(win, NULL);
-	lv_obj_t *label_btn = lv_label_create(btn_reset, NULL);
-	lv_label_set_static_text(label_btn, SYMBOL_REFRESH" Grey");
-	lv_btn_set_fit(btn_reset, false, true);
-	lv_obj_set_width(btn_reset, LV_DPI * 5 / 3);
-	lv_btn_set_action(btn_reset, LV_BTN_ACTION_CLICK, _preset_bg_reset);
-	lv_obj_align(btn_reset, bg_box, LV_ALIGN_OUT_RIGHT_TOP, LV_DPI / 5, 0);
-	color_test.btn_reset = btn_reset;
-
-	lv_obj_t *btn_black = lv_btn_create(win, btn_reset);
-	label_btn = lv_label_create(btn_black, NULL);
-	lv_label_set_static_text(label_btn, SYMBOL_BRIGHTNESS" Black");
-	lv_btn_set_action(btn_black, LV_BTN_ACTION_CLICK, _preset_bg_black);
-	lv_obj_align(btn_black, btn_reset, LV_ALIGN_OUT_RIGHT_TOP, LV_DPI / 5, 0);
-	color_test.btn_black = btn_black;
-
-	lv_obj_t *btn_apply = lv_btn_create(win, btn_reset);
-	label_btn = lv_label_create(btn_apply, NULL);
-	lv_label_set_static_text(label_btn, SYMBOL_LIST" Custom Color");
-	lv_obj_set_width(btn_apply, LV_DPI * 10 / 3 + LV_DPI / 5);
-	lv_btn_set_action(btn_apply, LV_BTN_ACTION_CLICK, _preset_bg_apply);
-	lv_obj_align(btn_apply, btn_reset, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 7);
-	color_test.btn_apply = btn_apply;
-
-	// Create sample text.
-	lv_obj_t *h2 = lv_cont_create(win, NULL);
-	lv_obj_set_size(h2, LV_DPI * 12, LV_DPI * 18 / 10);
-	lv_obj_align(h2, b_slider, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI * 6 / 25);
+	lv_obj_t *h2 = lv_cont_create(page, NULL);
+	lv_cont_set_style(h2, &lv_style_transp_tight);
+	lv_cont_set_fit(h2, false, false);
+	lv_cont_set_layout(h2, LV_LAYOUT_OFF);
+	lv_obj_set_size(h2, 1184, 244);
+	lv_obj_set_pos(h2, 48, 766);
 	color_test.header2 = h2;
+	_exo_theme_label(h2, "Native tool preview", 0, 0);
+	color_test.label = _exo_theme_label(h2, "Selected entry / accent text", 0, 44);
+	color_test.icons = _exo_theme_label(h2, SYMBOL_FILE SYMBOL_DRIVE SYMBOL_KEYBOARD SYMBOL_POWER, 0, 88);
+	color_test.slider = lv_slider_create(h2, NULL);
+	lv_obj_set_size(color_test.slider, 760, 32);
+	lv_obj_set_pos(color_test.slider, 0, 144);
+	lv_obj_set_click(color_test.slider, false);
+	lv_bar_set_value(color_test.slider, 60);
+	color_test.button = lv_btn_create(h2, NULL);
+	lv_btn_set_fit(color_test.button, false, false);
+	lv_obj_set_size(color_test.button, 320, 58);
+	lv_obj_set_pos(color_test.button, 840, 130);
+	lv_obj_t *sample = lv_label_create(color_test.button, NULL);
+	lv_label_set_static_text(sample, "Selected");
+	lv_btn_set_state(color_test.button, LV_BTN_STATE_TGL_PR);
+	lv_obj_set_click(color_test.button, false);
 
-	lv_obj_t *lbl_sample = lv_label_create(h2, NULL);
-	lv_label_set_static_text(lbl_sample, "Accent sample:");
-
-	lv_obj_t *lbl_test = lv_label_create(h2, NULL);
-	lv_label_set_long_mode(lbl_test, LV_LABEL_LONG_BREAK);
-	lv_label_set_static_text(lbl_test,
-		"Lorem ipsum dolor sit amet, consectetur adipisicing elit, "
-		"sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.");
-	lv_obj_set_width(lbl_test, LV_DPI * 261 / 23);
-	lv_obj_align(lbl_test, lbl_sample, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 34);
-	color_test.label = lbl_test;
-
-	// Create sample icons.
-	lv_obj_t *lbl_icons = lv_label_create(h2, NULL);
-	lv_label_set_static_text(lbl_icons,
-		SYMBOL_BRIGHTNESS SYMBOL_CHARGE SYMBOL_FILE SYMBOL_DRIVE SYMBOL_FILE_CODE
-		SYMBOL_EDIT SYMBOL_HINT SYMBOL_DRIVE SYMBOL_KEYBOARD SYMBOL_POWER);
-	lv_obj_align(lbl_icons, lbl_test, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 5);
-	color_test.icons = lbl_icons;
-
-	// Create sample slider.
-	lv_obj_t *slider_test = lv_slider_create(h2, NULL);
-	lv_obj_align(slider_test, lbl_test, LV_ALIGN_OUT_BOTTOM_MID, 0, LV_DPI / 5);
-	lv_obj_set_click(slider_test, false);
-	lv_bar_set_value(slider_test, 60);
-	color_test.slider = slider_test;
-
-	// Create sample button.
-	lv_obj_t *btn_test = lv_btn_create(h2, NULL);
-	lv_btn_set_state(btn_test, LV_BTN_STATE_TGL_PR);
-	lv_label_create(btn_test, NULL);
-	lv_btn_set_fit(btn_test, false, true);
-	lv_obj_set_width(btn_test, LV_DPI * 5 / 3);
-	lv_obj_align(btn_test, lbl_test, LV_ALIGN_OUT_BOTTOM_RIGHT, 0, LV_DPI / 20);
-	lv_obj_set_click(btn_test, false);
-	color_test.button = btn_test;
-
-	_show_new_nyx_color(false);
-
+	_show_new_nyx_color(true);
 	lv_obj_set_opa_scale(status_bar.mid, LV_OPA_0);
 	lv_obj_set_click(status_bar.mid, false);
-
 	return LV_RES_OK;
 }
 

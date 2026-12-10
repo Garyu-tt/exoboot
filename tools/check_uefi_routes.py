@@ -135,6 +135,26 @@ class FirmwareRoutes(unittest.TestCase):
         update = source.split("static void _update_partition_bar()", 1)[1].split("\n}\n", 1)[0]
         self.assertNotIn("lv_obj_align(part_info.cont_lbl,", update)
 
+    def test_theme_editor_preserves_controls(self):
+        source = (FRONT / "gui_options.c").read_text()
+        body = source.split("static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)", 1)[1].split("\n}\n", 1)[0]
+        for name, low, high, channel in (("Hue", 0, 359, "hue"), ("Red", 11, 100, "r"),
+                                         ("Green", 11, 100, "g"), ("Blue", 11, 100, "b")):
+            self.assertRegex(body, r'_exo_theme_slider\(page, "' + name +
+                             r'", \d+, ' + str(low) + ", " + str(high) +
+                             r", color_test\." + channel + r", _slider_" + channel + "_action")
+        for action in ("_preset_bg_apply", "_preset_bg_reset", "_preset_bg_black", "_exo_theme_default"):
+            self.assertRegex(body, r"_exo_theme_action\(page, [^;]+, " + action + r"\)")
+        self.assertIn("ext->idx = theme_colors[i];", body)
+        self.assertIn("lv_btn_set_action(swatch, LV_BTN_ACTION_CLICK, _preset_hue_action);", body)
+        self.assertIn("_action_win_nyx_colors_save);", body)
+        self.assertIn("lv_page_set_scrl_height(page, 1080);", body)
+        default = source.split("static lv_res_t _exo_theme_default(", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn("color_test.bg = EXO_THEME_LEGACY_BG;", default)
+        self.assertIn("color_test.hue = EXO_THEME_LEGACY_HUE;", default)
+        self.assertNotIn("create_nyx_config_entry", default)
+        self.assertNotIn("reload_nyx(", default)
+
     def test_recovery_and_boot_branding(self):
         gui = (FRONT / "gui.c").read_text()
         recovery = gui.split("static void _create_tab_recovery(", 1)[1].split(
