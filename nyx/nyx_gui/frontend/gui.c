@@ -2246,6 +2246,13 @@ static lv_res_t _uefi_tools(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+static lv_res_t _uefi_storage(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_tabview_set_tab_act(exo_tabview, EXO_ROUTE_STORAGE, false);
+	return LV_RES_OK;
+}
+
 static lv_res_t _uefi_hardware(lv_obj_t *btn)
 {
 	(void)btn;
@@ -2321,10 +2328,7 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int row, const char *label,
 	lv_obj_set_size(button, EXO_UI_ROW_WIDTH, EXO_UI_ROW_HEIGHT);
 	lv_obj_set_pos(button, x, y);
 	lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);
-	lv_obj_t *text = lv_label_create(button, NULL);
-	lv_label_set_recolor(text, true);
-	lv_label_set_static_text(text, label);
-	lv_obj_set_pos(text, EXO_UI_ROW_INSET, description ? 5 : 17);
+	/* Keep the title as the newest child for native toggle callbacks. */
 	if (description)
 	{
 		lv_obj_t *detail = lv_label_create(button, NULL);
@@ -2332,6 +2336,10 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int row, const char *label,
 		lv_label_set_static_text(detail, description);
 		lv_obj_set_pos(detail, EXO_UI_ROW_INSET, 35);
 	}
+	lv_obj_t *text = lv_label_create(button, NULL);
+	lv_label_set_recolor(text, true);
+	lv_label_set_static_text(text, label);
+	lv_obj_set_pos(text, EXO_UI_ROW_INSET, description ? 5 : 17);
 	return button;
 }
 
@@ -2391,7 +2399,7 @@ static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 
 static void _create_tab_exit(lv_obj_t *parent)
 {
-	exo_ui_page(parent, "Save & Exit", "Leave the firmware or reload the interface.");
+	exo_ui_page(parent, "Exit", "Leave the firmware or reload the interface.");
 	exo_ui_row(parent, 0, "Reload Exoboot", "Restart the firmware and check its update channel.", _create_mbox_reload);
 	exo_ui_row(parent, 1, "Reboot", "Restart the console.", _create_mbox_reboot);
 	exo_ui_row(parent, 2, "Power off", "Shut down the console.", _create_mbox_poweroff);
@@ -2427,7 +2435,7 @@ static void _create_tab_recovery(lv_obj_t *parent)
 	exo_ui_page(parent, "Recovery", "Manual recovery. No automatic storage changes.");
 	exo_ui_row(parent, 0, "Hardware diagnostics", "Inspect platform, battery and storage.", _uefi_hardware);
 	exo_ui_row(parent, 1, "USB SD access (read-only)", "Inspect the SD card from a connected host.", action_ums_sd_read_only);
-	exo_ui_row(parent, 2, "Storage recovery", "Open backup, restore and partition tools.", _uefi_tools);
+	exo_ui_row(parent, 2, "Storage recovery", "Open backup, restore and partition tools.", _uefi_storage);
 	exo_ui_row(parent, 3, "Export diagnostic frame", "Save an EXR snapshot.", _exo_save_frame);
 	exo_ui_row(parent, 4, "Reload Exoboot", "Restart via the native confirmation.", _create_mbox_reload);
 }
@@ -2752,7 +2760,7 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 		{EXO_ROUTE_STORAGE, "Storage"}, {EXO_ROUTE_VIRTUAL, "Virtual"},
 		{EXO_ROUTE_USB, "USB"}, {EXO_ROUTE_TOOLS, "Maintenance"},
 		{EXO_ROUTE_RECOVERY, "Recovery"}, {EXO_ROUTE_ABOUT, "About"},
-		{EXO_ROUTE_EXIT, "Save & Exit"}
+		{EXO_ROUTE_EXIT, "Exit"}
 	};
 	for (unsigned i = 0; i < ARRAY_SIZE(nav); i++)
 	{
@@ -2804,6 +2812,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	// Add tabview page to screen.
 	lv_obj_t *tv = lv_tabview_create(scr, NULL);
 	exo_tabview = tv;
+	lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BG, &base_bg_style);
 	lv_tabview_set_btns_hidden(tv, true);
 	lv_tabview_set_sliding(tv, false);
 	lv_obj_set_size(tv, EXO_UI_WIDTH - EXO_UI_SIDEBAR_WIDTH, EXO_UI_CONTENT_HEIGHT);
@@ -2820,7 +2829,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *tab_ez = lv_tabview_add_tab(tv, "EZ Mode");
 	lv_obj_t *tab_recovery = lv_tabview_add_tab(tv, "Recovery");
 	lv_obj_t *tab_storage = lv_tabview_add_tab(tv, "Storage");
-	lv_obj_t *tab_exit = lv_tabview_add_tab(tv, "Save & Exit");
+	lv_obj_t *tab_exit = lv_tabview_add_tab(tv, "Exit");
 	lv_obj_t *pages[] = {tab_about, tab_home, tab_tools, tab_info, tab_options,
 	                     tab_virtual, tab_usb, tab_ez, tab_recovery, tab_storage, tab_exit};
 	for (unsigned i = 0; i < ARRAY_SIZE(pages); i++)

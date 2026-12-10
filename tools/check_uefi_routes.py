@@ -9,7 +9,7 @@ FRONT = ROOT / "nyx/nyx_gui/frontend"
 ROUTES = {
     "gui.c": (
         "_uefi_boot_manager", "_uefi_more_entries", "_create_mbox_payloads",
-        "_uefi_setup", "_uefi_hardware", "_uefi_tools", "_uefi_iso",
+        "_uefi_setup", "_uefi_hardware", "_uefi_storage", "_uefi_iso",
         "_uefi_disks", "create_win_emummc_tools",
         "_exo_save_frame", "_create_mbox_reload", "_create_mbox_reboot",
         "_create_mbox_poweroff",
@@ -71,7 +71,7 @@ class FirmwareRoutes(unittest.TestCase):
         gui = (FRONT / "gui.c").read_text()
         recovery = gui.split("static void _create_tab_recovery(", 1)[1].split(
             "static void _create_tab_ez(", 1)[0]
-        for action in ("_uefi_hardware", "action_ums_sd_read_only", "_uefi_tools",
+        for action in ("_uefi_hardware", "action_ums_sd_read_only", "_uefi_storage",
                        "_exo_save_frame", "_create_mbox_reload"):
             self.assertRegex(recovery, r",\s*" + action + r"\s*\)")
         self.assertIn('lv_tabview_add_tab(tv, "Recovery")', gui)
@@ -189,6 +189,9 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertNotIn("lv_mbox_create", dialog)
         self.assertIn("exo_ui_modal_backdrop(lv_layer_top())", dialog)
         self.assertIn("reload_nyx(exo_sd_dialog, false)", dialog)
+        row = gui.split("lv_obj_t *exo_ui_row(", 1)[1].split("\n}\n", 1)[0]
+        self.assertLess(row.index("lv_obj_t *detail"), row.index("lv_obj_t *text"))
+        self.assertRegex(gui, r"_uefi_storage\([^)]*\)\s*\{[^}]*EXO_ROUTE_STORAGE")
 
     def test_usb_service_modes(self):
         source = (FRONT / "gui_tools.c").read_text()
