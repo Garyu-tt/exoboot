@@ -2259,14 +2259,14 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
 {
     (void)btn;
     _exo_dashboard_dismiss();
-    lv_obj_t *win = nyx_create_standard_window("Exoboot | A57 EFI entry", NULL);
+    lv_obj_t *win = nyx_create_standard_window("Exoboot | A57 EFI stack / ConOut", NULL);
     lv_obj_t *label = lv_label_create(win, NULL);
     lv_obj_set_pos(label, 24, 16);
     lv_label_set_static_text(label, "Read-only A57 test. No guest OS or NAND access.");
     static u8 image[0x100000] __attribute__((aligned(4096)));
     static const u8 expected_sha[32] = {
-        0x16,0x7f,0x45,0x2d,0x13,0x09,0x64,0x72,0x0c,0x95,0x74,0x8e,0xb1,0x4b,0xca,0x0a,
-        0xbd,0xd9,0xbf,0x5d,0x93,0x07,0x9e,0x38,0xc2,0xa0,0x39,0xa8,0x96,0xd7,0x6d,0x5a
+        0x4b,0x2d,0x4c,0x34,0x8f,0xd1,0x90,0x1e,0xf1,0x33,0xec,0x85,0x14,0x85,0xe7,0x3c,
+        0x90,0x74,0xf1,0x61,0x58,0x29,0xcd,0x7c,0x73,0xa6,0x0c,0x1e,0x8a,0xdc,0x94,0xf2
     };
     bool mounted_here = !sd_get_card_mounted();
     if (mounted_here && sd_mount()) {
@@ -2276,18 +2276,18 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     FIL f;
     UINT got = 0;
     bool valid = false;
-    if (f_open(&f, "skrillex/ccplex-efi.bin", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
+    if (f_open(&f, "skrillex/ccplex-efi-stack.bin", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
         valid = f_size(&f) == sizeof image && f_read(&f, image, sizeof image, &got) == FR_OK && got == sizeof image;
         if (f_close(&f) != FR_OK) valid = false;
     }
     static u8 guest[1024] __attribute__((aligned(16)));
     static const u8 guest_sha[32] = {
-        0x7b,0xd9,0x68,0x3b,0xa9,0x1f,0xe4,0xa9,0xa3,0x88,0x8d,0x10,0xca,0x86,0xe6,0x33,
-        0x87,0xc2,0x9f,0x86,0x0e,0x03,0xde,0xa2,0x93,0x7d,0xd4,0x77,0xfb,0xc7,0x03,0x7a
+        0x80,0x71,0x86,0x34,0x15,0x06,0xdf,0xbe,0xa6,0xe7,0x9b,0x0a,0xf7,0x87,0x79,0x84,
+        0x03,0xe2,0x9b,0x8a,0x31,0xbe,0x39,0x51,0x02,0x5d,0x9c,0xc2,0x69,0xfe,0xf0,0x53
     };
     bool guest_valid = false;
     memset(guest, 0, sizeof guest);
-    if (f_open(&f, "skrillex/guest-smoke.efi", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
+    if (f_open(&f, "skrillex/guest-stack.efi", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
         guest_valid = f_size(&f) == sizeof guest && f_read(&f, guest, sizeof guest, &got) == FR_OK && got == sizeof guest;
         if (f_close(&f) != FR_OK) guest_valid = false;
     }
@@ -2300,14 +2300,14 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     /* Raw x86 instructions supplied to the A57 runtime after hash verification.
      * Wire format: little-endian 64-bit values, no pointer to BPMP objects. */
     if (!guest_valid || se_sha_hash_256_oneshot(sha, guest, sizeof guest) || memcmp(sha, guest_sha, sizeof sha)) {
-        lv_label_set_static_text(label, "Missing/invalid pinned guest-smoke.efi. No CPU launch.");
+        lv_label_set_static_text(label, "Missing/invalid pinned guest-stack.efi. No CPU launch.");
         return LV_RES_INV;
     }
     memcpy(image + 0x1100, guest, sizeof guest);
     *(volatile u32 *)(image + 0x1040) = sizeof guest;
     volatile u32 *m = (volatile u32 *)(image + 0x2000);
     m[0] = 0xffff; m[1] = 0;
-    *(volatile u32 *)(image + 0x1084) = 1;
+    *(volatile u32 *)(image + 0x1084) = 2;
     m[64] = 0;
     bpmp_mmu_maintenance(BPMP_MMU_MAINT_CLN_INV_WAY, false);
     ccplex_boot_cpu0((u32)image, false);
@@ -2317,15 +2317,22 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     volatile u32 *r = (volatile u32 *)(image + 0x1000);
     u32 done = r[0], lo = r[2], hi = r[3], status = r[4], pc = r[8], pchi = r[9];
     u32 count = r[10];
-    bool pass = done == 0x534B5235 && !status && !hi && !lo && pc == 0x40100E && !pchi &&
+    char output[16];
+    for (u32 i = 0; i < sizeof output - 1; i++) {
+        u8 ch = ((volatile u8 *)(r + 44))[i];
+        output[i] = ch && (ch < 32 || ch > 126) ? '?' : ch;
+    }
+    output[15] = 0;
+    bool pass = done == 0x534B5236 && !status && !hi && !lo && pc == 0x600000 && !pchi &&
         r[17] == 10 && r[18] == 12 && !r[19] && !(r[29] & 0x400) && r[30] == 1 &&
-        count == 1 && r[11] == 888 && r[31] == 0 && r[32] == 1 &&
-        r[34] == 0x401002 && !r[35] && r[36] == 14 && r[37] == 0x400000 && !r[38];
+        count == 15 && r[11] == 3308 && r[31] == 0 && r[32] == 11 &&
+        r[34] == 0x401002 && !r[35] && r[36] == 55 && r[37] == 0x400000 && !r[38] &&
+        r[39] == 2 && r[40] == 3 && r[41] == 1 && r[42] == 2 && r[43] == 0x500fe0 && !r[48] && !strcmp(output, "OK");
     char line[640];
-    s_printf(line, "%s\nSD guest-smoke.efi: fixed-base PE32+ entry smoke\nMAILBOX=%08X STATUS=%08X\nIMAGE_BASE=%08X%08X ENTRY=%08X%08X\nTEXT_BYTES=%d RAX=%08X%08X\nNEXT_PC=%08X%08X\nDISPATCHES=%d GENERATED_BYTES=%d\nSTAGE=%d EL=%d EXC=%08X\nESR=%08X%08X ELR_REL=%08X%08X\nFAR=%08X%08X\nCPTR=%08X -> %08X SIMD=%d\nCACHE_HITS=%d TRANSLATIONS=%d",
-        pass ? "SKRILLEX A57 EFI ENTRY PASS" : "SKRILLEX A57 EFI ENTRY FAILED",
-        done, status, r[38], r[37], r[35], r[34], r[36], hi, lo, pchi, pc, count, r[11],
-        r[17], r[18] >> 2, r[19], r[21], r[20], r[23], r[22], r[25], r[24], r[28], r[29], r[30], r[31], r[32]);
+    s_printf(line, "%s\nConOut: %s\nMAILBOX=%08X STATUS=%08X\nENTRY=%08X%08X RAX=%08X%08X\nRSP=%08X%08X NEXT_PC=%08X%08X\nCALLS=%d RETS=%d OUTPUT_CALLS=%d\nDISPATCHES=%d GENERATED_BYTES=%d\nSTAGE=%d EL=%d EXC=%08X\nESR=%08X%08X ELR_REL=%08X%08X\nFAR=%08X%08X\nCPTR=%08X -> %08X SIMD=%d",
+        pass ? "SKRILLEX A57 EFI STACK PASS" : "SKRILLEX A57 EFI STACK FAILED", output,
+        done, status, r[35], r[34], hi, lo, r[48], r[43], pchi, pc, r[39], r[40], r[41], count, r[11],
+        r[17], r[18] >> 2, r[19], r[21], r[20], r[23], r[22], r[25], r[24], r[28], r[29], r[30]);
     lv_label_set_text(label, line);
     return LV_RES_INV;
 }
@@ -2386,7 +2393,7 @@ static lv_res_t _exo_dashboard_open(lv_obj_t *btn)
 	_exo_dashboard_card(win, 48, 84, "Systems", "Open existing boot entries", _exo_dashboard_systems);
 	_exo_dashboard_card(win, 430, 84, "Images", "Legacy emuMMC manager", _exo_dashboard_images);
 	_exo_dashboard_card(win, 812, 84, "Hardware", "Console information", _exo_dashboard_hardware);
-	_exo_dashboard_card(win, 48, 278, "Skrillex", "A57 EFI entry smoke", _exo_dashboard_skrillex_probe);
+	_exo_dashboard_card(win, 48, 278, "Skrillex", "A57 EFI stack test", _exo_dashboard_skrillex_probe);
 	_exo_dashboard_card(win, 430, 278, "Tools", "Existing Nyx tools", _exo_dashboard_tools);
 	_exo_dashboard_card(win, 812, 278, "Classic Nyx", "Return to original interface", _exo_dashboard_close);
 
