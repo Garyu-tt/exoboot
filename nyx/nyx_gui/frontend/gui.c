@@ -37,16 +37,7 @@
 #include "../../../exoboot/remote/export.h"
 #include "../../../bootloader/skrillex_route.h"
 
-/* Obsidian palette: scoped to the new frontend, without changing stored
- * legacy theme configuration or boot/driver behaviour. */
-#define EXO_BASE     0x0A0E15
-#define EXO_CHROME   0x131A24
-#define EXO_SURFACE  0x141D29
-#define EXO_BORDER   0x293749
-#define EXO_ACTIVE   0x153D50
-#define EXO_ACCENT   0x65CFFF
-#define EXO_TEXT     0xE4EAF2
-#define EXO_MUTED    0x9DAFC3
+#include <exo_ui_theme.h>
 
 extern volatile boot_cfg_t *b_cfg;
 extern volatile nyx_storage_t *nyx_str;
@@ -1289,7 +1280,7 @@ void exo_ui_style_tool_action(lv_obj_t *btn)
 	{
 		lv_style_copy(&styles[i], sources[i]);
 		bool active = i == 1 || i == 2 || i == 3;
-		styles[i].body.main_color = LV_COLOR_HEX(i == 4 ? 0x30363D : active ? EXO_ACTIVE : EXO_SURFACE);
+		styles[i].body.main_color = LV_COLOR_HEX(i == 4 ? EXO_DISABLED : active ? EXO_ACTIVE : EXO_SURFACE);
 		styles[i].body.grad_color = styles[i].body.main_color;
 		styles[i].body.radius = 0;
 		styles[i].body.empty = 0;
@@ -2240,11 +2231,11 @@ void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 	lv_theme_t *th = lv_theme_get_current();
 	lv_page_set_scrl_layout(parent, LV_LAYOUT_OFF);
 	lv_page_set_scrl_fit(parent, false, false);
-	lv_page_set_scrl_height(parent, 592);
+	lv_page_set_scrl_height(parent, EXO_UI_CONTENT_HEIGHT);
 	lv_style_copy(&exo_normal, th->btn.rel);
 	exo_normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
 	exo_normal.body.grad_color = exo_normal.body.main_color;
-	exo_normal.body.radius = 0;
+	exo_normal.body.radius = EXO_UI_RADIUS;
 	exo_normal.body.border.width = 1;
 	exo_normal.body.border.color = LV_COLOR_HEX(EXO_BORDER);
 	exo_normal.body.shadow.width = 0;
@@ -2253,12 +2244,12 @@ void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 	lv_style_copy(&exo_pressed, &exo_normal);
 	exo_pressed.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
 	exo_pressed.body.grad_color = exo_pressed.body.main_color;
-	exo_pressed.body.border.width = 3;
+	exo_pressed.body.border.width = EXO_UI_FOCUS_WIDTH;
 	exo_pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
 	lv_style_copy(&exo_disabled, &exo_normal);
-	exo_disabled.body.main_color = LV_COLOR_HEX(0x30363D);
+	exo_disabled.body.main_color = LV_COLOR_HEX(EXO_DISABLED);
 	exo_disabled.body.grad_color = exo_disabled.body.main_color;
-	exo_disabled.text.color = LV_COLOR_HEX(0xA0A0A0);
+	exo_disabled.text.color = LV_COLOR_HEX(EXO_DISABLED_TEXT);
 	lv_style_copy(&exo_heading, th->label.prim);
 	exo_heading.text.color = LV_COLOR_HEX(EXO_TEXT);
 	lv_style_copy(&exo_sub, &hint_small_style_white);
@@ -2276,8 +2267,8 @@ void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
                     const char *description, lv_action_t action)
 {
-	int x = 48 + column * 598;
-	int y = 85 + row * (description ? 116 : 65);
+	int x = EXO_UI_MARGIN + column * EXO_UI_COLUMN_STEP;
+	int y = EXO_UI_ROW_Y + row * (description ? EXO_UI_DETAIL_STEP : EXO_UI_ROW_STEP);
 	lv_obj_t *button = lv_btn_create(parent, NULL);
 	lv_btn_set_fit(button, false, false);
 	lv_btn_set_layout(button, LV_LAYOUT_OFF);
@@ -2286,13 +2277,13 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
 	lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &exo_normal);
 	lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &exo_pressed);
 	lv_btn_set_style(button, LV_BTN_STYLE_INA, &exo_disabled);
-	lv_obj_set_size(button, 574, 57);
+	lv_obj_set_size(button, EXO_UI_ROW_WIDTH, EXO_UI_ROW_HEIGHT);
 	lv_obj_set_pos(button, x, y);
 	lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);
 	lv_obj_t *text = lv_label_create(button, NULL);
 	lv_label_set_recolor(text, true);
 	lv_label_set_static_text(text, label);
-	lv_obj_align(text, NULL, LV_ALIGN_IN_LEFT_MID, 20, 0);
+	lv_obj_align(text, NULL, LV_ALIGN_IN_LEFT_MID, EXO_UI_ROW_INSET, 0);
 	if (description)
 	{
 		lv_obj_t *detail = lv_label_create(parent, NULL);
@@ -2362,7 +2353,7 @@ static void _exo_home_group(lv_obj_t *parent, int column, const char *title)
 	lv_obj_t *heading = lv_label_create(parent, NULL);
 	lv_obj_set_style(heading, &section_style);
 	lv_label_set_static_text(heading, title);
-	lv_obj_set_pos(heading, 48 + column * 598, 82);
+	lv_obj_set_pos(heading, EXO_UI_MARGIN + column * EXO_UI_COLUMN_STEP, 82);
 }
 
 static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
@@ -2397,7 +2388,7 @@ static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 		int row = rows[column]++;
 		lv_obj_t *button = exo_ui_row(parent, column, row, entries[i].name, NULL, entries[i].action);
 		lv_obj_set_height(button, 48);
-		lv_obj_set_pos(button, 48 + column * 598, 112 + row * 57);
+		lv_obj_set_pos(button, EXO_UI_MARGIN + column * EXO_UI_COLUMN_STEP, 112 + row * 57);
 	}
 }
 
@@ -2417,8 +2408,8 @@ static lv_obj_t *_exo_ez_metric(lv_obj_t *parent, int column, const char *captio
 	lv_cont_set_fit(panel, false, false);
 	lv_cont_set_layout(panel, LV_LAYOUT_OFF);
 	lv_cont_set_style(panel, &surface);
-	lv_obj_set_size(panel, 278, 100);
-	lv_obj_set_pos(panel, 48 + column * 298, 94);
+	lv_obj_set_size(panel, EXO_UI_METRIC_WIDTH, EXO_UI_METRIC_HEIGHT);
+	lv_obj_set_pos(panel, EXO_UI_MARGIN + column * EXO_UI_METRIC_STEP, 94);
 	lv_obj_set_click(panel, false);
 	lv_obj_t *title = lv_label_create(panel, NULL);
 	lv_obj_set_style(title, &exo_sub);
@@ -2514,7 +2505,7 @@ static void _create_tab_ez(lv_obj_t *parent)
 	for (unsigned i = 0; i < ARRAY_SIZE(actions); i++)
 	{
 		lv_obj_t *button = exo_ui_row(parent, i % 2, i / 2, actions[i].name, NULL, actions[i].action);
-		lv_obj_set_pos(button, 48 + (i % 2) * 598, 318 + (i / 2) * 70);
+		lv_obj_set_pos(button, EXO_UI_MARGIN + (i % 2) * EXO_UI_COLUMN_STEP, 318 + (i / 2) * 70);
 	}
 }
 
@@ -2681,7 +2672,7 @@ static void _nyx_set_default_styles(lv_theme_t * th)
 	lv_style_copy(&mbox_darken, &lv_style_plain);
 	mbox_darken.body.main_color = LV_COLOR_BLACK;
 	mbox_darken.body.grad_color = mbox_darken.body.main_color;
-	mbox_darken.body.opa = LV_OPA_60;
+	mbox_darken.body.opa = (LV_OPA_COVER * EXO_UI_MODAL_OPACITY) / 100;
 	mbox_darken.body.empty = 0;
 	mbox_darken.body.border.width = 0;
 	mbox_darken.body.shadow.width = 0;
@@ -2999,7 +2990,7 @@ void nyx_load_and_run()
 	focus_style.body.empty = 0;
 	focus_style.body.opa = LV_OPA_TRANSP;
 	focus_style.body.radius = 0;
-	focus_style.body.border.width = 3;
+	focus_style.body.border.width = EXO_UI_FOCUS_WIDTH;
 	focus_style.body.border.part = LV_BORDER_FULL;
 	focus_style.body.border.opa = LV_OPA_COVER;
 	focus_style.body.border.color = LV_COLOR_HEX(EXO_ACCENT);

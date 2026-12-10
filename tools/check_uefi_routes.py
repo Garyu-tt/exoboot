@@ -104,8 +104,8 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertNotIn("&ctcaer_logo", about)
         self.assertIn("EXOBOOT  |  Firmware Environment", about)
         theme = (ROOT / "bdk/libs/lvgl/lv_themes/lv_theme_hekate.c").read_text()
-        self.assertIn("bg_color == 0x101E30 && hue == 205", theme)
-        self.assertIn("theme_bg_color = _obsidian_default ? 0x0A0E15 : bg_color;", theme)
+        self.assertIn("EXO_IS_DEFAULT_THEME(bg_color, hue)", theme)
+        self.assertIn("theme_bg_color = _obsidian_default ? EXO_BASE : bg_color;", theme)
         self.assertIn('"bootloader/hekate_ipl.ini"', gui)
         main = (ROOT / "bootloader/main.c").read_text()
         self.assertIn('MDEF_HANDLER("Load Exoboot UI", launch_nyx)', main)
@@ -167,6 +167,22 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("if (_obsidian_default)", dialog)
         self.assertIn("theme.mbox.btn.rel = &actions_rel;", dialog)
         self.assertIn("theme.mbox.btn.pr = &actions_pr;", dialog)
+
+    def test_shared_design_tokens(self):
+        tokens = (ROOT / "bdk/exo_ui_theme.h").read_text()
+        for name, value in (("EXO_BASE", "0x0A0E15"), ("EXO_ACCENT", "0x65CFFF"),
+                            ("EXO_THEME_LEGACY_BG", "0x101E30"),
+                            ("EXO_THEME_LEGACY_HUE", "205")):
+            self.assertRegex(tokens, r"#define\s+" + name + r"\s+" + value + r"u?\b")
+        for path in ("nyx/nyx_gui/frontend/gui.c", "nyx/nyx_gui/frontend/gui_options.c",
+                     "nyx/nyx_gui/config.c", "bootloader/gfx/logos.c",
+                     "bdk/libs/lvgl/lv_themes/lv_theme_hekate.c"):
+            self.assertIn("#include <exo_ui_theme.h>", (ROOT / path).read_text())
+        gui = (FRONT / "gui.c").read_text()
+        self.assertIn("lv_obj_set_size(button, EXO_UI_ROW_WIDTH, EXO_UI_ROW_HEIGHT);", gui)
+        self.assertIn("focus_style.body.border.width = EXO_UI_FOCUS_WIDTH;", gui)
+        self.assertIn("EXO_ARGB(EXO_ACCENT)", (ROOT / "bootloader/gfx/logos.c").read_text())
+        self.assertIn("EXO_IS_DEFAULT_THEME(bg, hue)", (FRONT / "gui_options.c").read_text())
 
     def test_usb_service_modes(self):
         source = (FRONT / "gui_tools.c").read_text()

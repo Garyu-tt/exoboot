@@ -17,6 +17,7 @@
 #include <stdlib.h>
 
 #include <bdk.h>
+#include <exo_ui_theme.h>
 
 #include "gui.h"
 #include "gui_info.h"
@@ -453,11 +454,13 @@ static void _show_new_nyx_color(bool update_bg)
 	u32 bg = color_test.bg;
 	u16 hue = color_test.hue;
 
-	lv_color_t bgc       = LV_COLOR_HEX(bg);                              // COLOR_HOS_BG.
-	lv_color_t bgc_light = LV_COLOR_HEX(bg ? (bg + 0x101010) : 0x2D2D2D); // COLOR_HOS_BG_LIGHT.
-	lv_color_t bgc_press = LV_COLOR_HEX(bg ? (bg + 0x232323) : 0x404040); // 0x505050.
-	lv_color_t bg_border = LV_COLOR_HEX(bg ? (bg + 0x202020) : 0x3D3D3D); // COLOR_HOS_BG_LIGHTER.
-	lv_color_t color     = hue ? lv_color_hsv_to_rgb(hue, 100, 100) : lv_color_hsv_to_rgb(53, 8, 90);
+	bool obsidian = EXO_IS_DEFAULT_THEME(bg, hue);
+	lv_color_t bgc       = LV_COLOR_HEX(obsidian ? EXO_BASE : bg);
+	lv_color_t bgc_light = LV_COLOR_HEX(obsidian ? EXO_SURFACE : bg ? (bg + 0x101010) : 0x2D2D2D);
+	lv_color_t bgc_press = LV_COLOR_HEX(obsidian ? EXO_ACTIVE : bg ? (bg + 0x232323) : 0x404040);
+	lv_color_t bg_border = LV_COLOR_HEX(obsidian ? EXO_BORDER : bg ? (bg + 0x202020) : 0x3D3D3D);
+	lv_color_t color     = obsidian ? LV_COLOR_HEX(EXO_ACCENT) :
+	                      hue ? lv_color_hsv_to_rgb(hue, 100, 100) : lv_color_hsv_to_rgb(53, 8, 90);
 
 	static lv_style_t btn_tgl_pr_test;
 	lv_style_copy(&btn_tgl_pr_test, lv_btn_get_style(color_test.button, LV_BTN_STATE_TGL_PR));
@@ -533,7 +536,8 @@ static void _show_new_nyx_color(bool update_bg)
 
 		static lv_style_t slider_ind;
 		lv_style_copy(&slider_ind, lv_slider_get_style(color_test.slider, LV_SLIDER_STYLE_INDIC));
-		slider_ind.body.main_color = hue ? lv_color_hsv_to_rgb(hue, 100, 72) : lv_color_hsv_to_rgb(53, 8, 65);
+		slider_ind.body.main_color = obsidian ? LV_COLOR_HEX(EXO_ACCENT_MID) :
+			hue ? lv_color_hsv_to_rgb(hue, 100, 72) : lv_color_hsv_to_rgb(53, 8, 65);
 		slider_ind.body.grad_color = slider_ind.body.main_color;
 		lv_slider_set_style(color_test.hue_slider, LV_SLIDER_STYLE_INDIC, &slider_ind);
 		lv_slider_set_style(color_test.slider,     LV_SLIDER_STYLE_INDIC, &slider_ind);
@@ -1652,11 +1656,11 @@ static void _exo_setup_heading(lv_obj_t *parent, int column, int y, const char *
 {
 	static lv_style_t style;
 	lv_style_copy(&style, &hint_small_style_white);
-	style.text.color = LV_COLOR_HEX(0x65CFFF);
+	style.text.color = LV_COLOR_HEX(EXO_ACCENT);
 	lv_obj_t *label = lv_label_create(parent, NULL);
 	lv_obj_set_style(label, &style);
 	lv_label_set_static_text(label, text);
-	lv_obj_set_pos(label, 48 + column * 598, y);
+	lv_obj_set_pos(label, EXO_UI_MARGIN + column * EXO_UI_COLUMN_STEP, y);
 }
 
 static lv_obj_t *_exo_setup_row(lv_obj_t *parent, int column, int y,
@@ -1664,7 +1668,7 @@ static lv_obj_t *_exo_setup_row(lv_obj_t *parent, int column, int y,
 {
 	lv_obj_t *btn = exo_ui_row(parent, column, 0, name, NULL, action);
 	lv_obj_set_height(btn, 54);
-	lv_obj_set_pos(btn, 48 + column * 598, y);
+	lv_obj_set_pos(btn, EXO_UI_MARGIN + column * EXO_UI_COLUMN_STEP, y);
 	return btn;
 }
 

@@ -19,6 +19,7 @@
 #include <bdk.h>
 #include <libs/compr/blz.h>
 #include "logos.h"
+#include <exo_ui_theme.h>
 
 u8 battery_icons_blz[] = {
 	0x17, 0xC0, 0x5D, 0x51, 0x79, 0x12, 0x79, 0x48, 0x69, 0x00, 0x0D, 0x46, 0xE3, 0x0F, 0xF0, 0x20,
@@ -73,10 +74,10 @@ u8 battery_icons_blz[] = {
 /* Draw in landscape coordinates on the native 720x1280 framebuffer.
  * The existing display rotation maps landscape x to descending native y.
  * No heap allocation, compressed artwork or additional renderer. */
-#define EXO_LOGO_BG      0xFF0A0E15
-#define EXO_LOGO_ACCENT  0xFF65CFFF
-#define EXO_LOGO_TEXT    0xFFE4EAF2
-#define EXO_LOGO_TRACK   0xFF293749
+#define EXO_LOGO_BG      EXO_ARGB(EXO_BASE)
+#define EXO_LOGO_ACCENT  EXO_ARGB(EXO_ACCENT)
+#define EXO_LOGO_TEXT    EXO_ARGB(EXO_TEXT)
+#define EXO_LOGO_TRACK   EXO_ARGB(EXO_BORDER)
 #define EXO_TICK_STEPS   192
 
 static void _exo_logo_rect(u32 x, u32 y, u32 w, u32 h, u32 color)

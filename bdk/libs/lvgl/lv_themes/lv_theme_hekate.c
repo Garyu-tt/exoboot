@@ -18,6 +18,7 @@
  *      INCLUDES
  *********************/
 #include "lv_theme.h"
+#include <exo_ui_theme.h>
 
 #if USE_LV_THEME_HEKATE
 
@@ -26,22 +27,22 @@
  *********************/
 #define DEF_RADIUS             4
 
-#define COLOR_HOS_TURQUOISE (_obsidian_default ? LV_COLOR_HEX(0x65CFFF) : (_hue ? lv_color_hsv_to_rgb(_hue, 100, 100) : lv_color_hsv_to_rgb(53, 8, 90)))
-#define COLOR_HOS_TEAL_LIGHTER (_obsidian_default ? LV_COLOR_HEX(0x65CFFF) : (_hue ? lv_color_hsv_to_rgb(_hue, 100,  93) : lv_color_hsv_to_rgb(53, 8, 81)))
-#define COLOR_HOS_TEAL_LIGHT (_obsidian_default ? LV_COLOR_HEX(0x49A9D5) : (_hue ? lv_color_hsv_to_rgb(_hue, 100,  72) : lv_color_hsv_to_rgb(53, 8, 65)))
-#define COLOR_HOS_TEAL (_obsidian_default ? LV_COLOR_HEX(0x387A9E) : (_hue ? lv_color_hsv_to_rgb(_hue, 100,  64) : lv_color_hsv_to_rgb(53, 8, 58)))
+#define COLOR_HOS_TURQUOISE (_obsidian_default ? LV_COLOR_HEX(EXO_ACCENT) : (_hue ? lv_color_hsv_to_rgb(_hue, 100, 100) : lv_color_hsv_to_rgb(53, 8, 90)))
+#define COLOR_HOS_TEAL_LIGHTER (_obsidian_default ? LV_COLOR_HEX(EXO_ACCENT) : (_hue ? lv_color_hsv_to_rgb(_hue, 100,  93) : lv_color_hsv_to_rgb(53, 8, 81)))
+#define COLOR_HOS_TEAL_LIGHT (_obsidian_default ? LV_COLOR_HEX(EXO_ACCENT_MID) : (_hue ? lv_color_hsv_to_rgb(_hue, 100,  72) : lv_color_hsv_to_rgb(53, 8, 65)))
+#define COLOR_HOS_TEAL (_obsidian_default ? LV_COLOR_HEX(EXO_ACCENT_DARK) : (_hue ? lv_color_hsv_to_rgb(_hue, 100,  64) : lv_color_hsv_to_rgb(53, 8, 58)))
 #define COLOR_HOS_ORANGE       LV_COLOR_HEX(0xFF5500)
 #define COLOR_HOS_TXT_WHITE    LV_COLOR_HEX(0xFBFBFB)
 
-#define COLOR_BG_DARK (_obsidian_default ? LV_COLOR_HEX(0x090C12) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color - 0x0B0B0B) : 0x121212))
+#define COLOR_BG_DARK (_obsidian_default ? LV_COLOR_HEX(EXO_DEEP) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color - 0x0B0B0B) : 0x121212))
 #define COLOR_BG               LV_COLOR_HEX(theme_bg_color)                                          // 0x2D2D2D.
-#define COLOR_BG_LIGHT (_obsidian_default ? LV_COLOR_HEX(0x141D29) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x101010) : 0x2D2D2D))
-#define COLOR_BG_LIGHTER (_obsidian_default ? LV_COLOR_HEX(0x182330) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x191919) : 0x363636))
+#define COLOR_BG_LIGHT (_obsidian_default ? LV_COLOR_HEX(EXO_SURFACE) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x101010) : 0x2D2D2D))
+#define COLOR_BG_LIGHTER (_obsidian_default ? LV_COLOR_HEX(EXO_RAISED) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x191919) : 0x363636))
 
-#define COLOR_INACTIVE (_obsidian_default ? LV_COLOR_HEX(0x30363D) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x171717) : 0x343434))
-#define COLOR_BAR (_obsidian_default ? LV_COLOR_HEX(0x293749) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x202020) : 0x3D3D3D))
-#define COLOR_PRESS (_obsidian_default ? LV_COLOR_HEX(0x153D50) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x232323) : 0x404040))
-#define COLOR_LINE (_obsidian_default ? LV_COLOR_HEX(0x293749) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x383838) : 0x555555))
+#define COLOR_INACTIVE (_obsidian_default ? LV_COLOR_HEX(EXO_DISABLED) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x171717) : 0x343434))
+#define COLOR_BAR (_obsidian_default ? LV_COLOR_HEX(EXO_BORDER) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x202020) : 0x3D3D3D))
+#define COLOR_PRESS (_obsidian_default ? LV_COLOR_HEX(EXO_ACTIVE) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x232323) : 0x404040))
+#define COLOR_LINE (_obsidian_default ? LV_COLOR_HEX(EXO_BORDER) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x383838) : 0x555555))
 
 #define COLOR_SHADOW_LIGHT     LV_COLOR_HEX(0xAAAAAA)
 #define COLOR_SHADOW           LV_COLOR_HEX(theme_bg_color ? theme_bg_color : 0x181818) // 0x2D2D2D.
@@ -549,23 +550,23 @@ static void mbox_init(void)
 	{
 		/* Deliberately keep padding/metrics: clock, partition and
 		 * progress dialogs may supply their own child geometry. */
-		bg.body.main_color = LV_COLOR_HEX(0x141D29);
+		bg.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
 		bg.body.grad_color = bg.body.main_color;
-		bg.body.border.color = LV_COLOR_HEX(0x293749);
-		bg.text.color = LV_COLOR_HEX(0xE4EAF2);
+		bg.body.border.color = LV_COLOR_HEX(EXO_BORDER);
+		bg.text.color = LV_COLOR_HEX(EXO_TEXT);
 
 		lv_style_copy(&actions_bg, &lv_style_transp);
 		lv_style_copy(&actions_rel, theme.btn.rel);
-		actions_rel.body.main_color = LV_COLOR_HEX(0x131A24);
+		actions_rel.body.main_color = LV_COLOR_HEX(EXO_CHROME);
 		actions_rel.body.grad_color = actions_rel.body.main_color;
-		actions_rel.body.border.color = LV_COLOR_HEX(0x293749);
-		actions_rel.text.color = LV_COLOR_HEX(0xE4EAF2);
+		actions_rel.body.border.color = LV_COLOR_HEX(EXO_BORDER);
+		actions_rel.text.color = LV_COLOR_HEX(EXO_TEXT);
 
 		lv_style_copy(&actions_pr, theme.btn.pr);
-		actions_pr.body.main_color = LV_COLOR_HEX(0x153D50);
+		actions_pr.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
 		actions_pr.body.grad_color = actions_pr.body.main_color;
-		actions_pr.body.border.color = LV_COLOR_HEX(0x65CFFF);
-		actions_pr.text.color = LV_COLOR_HEX(0x65CFFF);
+		actions_pr.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
+		actions_pr.text.color = LV_COLOR_HEX(EXO_ACCENT);
 
 		theme.mbox.btn.bg = &actions_bg;
 		theme.mbox.btn.rel = &actions_rel;
@@ -873,8 +874,8 @@ lv_theme_t * lv_theme_hekate_init(uint32_t bg_color, uint16_t hue, lv_font_t * f
 {
 	if(font == NULL) font = LV_FONT_DEFAULT;
 
-	_obsidian_default = bg_color == 0x101E30 && hue == 205;
-	theme_bg_color = _obsidian_default ? 0x0A0E15 : bg_color;
+	_obsidian_default = EXO_IS_DEFAULT_THEME(bg_color, hue);
+	theme_bg_color = _obsidian_default ? EXO_BASE : bg_color;
 	_hue = hue;
 	_font = font;
 
