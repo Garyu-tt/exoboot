@@ -41,3 +41,7 @@ This is a staged migration, not a claim that all inner dialogs have been redesig
 ## Hardware qualification (R12)
 
 The firmware workflow now creates a commit-bound non-flashing test overlay after a successful ARM build, verifies file checksums against that build, runs package unit tests, and publishes the test ZIP and checksum as a separate artifact. See [physical qualification checklist](exoboot-obsidian-hardware.md). A successful build and kit do not count as physical hardware qualification.
+
+## R13 — physical feedback / layout reset
+
+Switch Lite photographs confirmed the R11 frontend boots and all nine old tabs display. They exposed overlapping tabs and About labels, unsupported `%u` in BDK `s_printf`, poor two-column density, and legacy SD-removal modal. R13 keeps the hardware/backend and boot logo but replaces visible tab navigation with a real left sidebar, uses one-column lists, splits storage/maintenance/exit, and replaces the SD-removal modal with native controls. A new build and physical check are required; no other legacy modal is claimed migrated. Prior R11 commit c054e24 remains a rollback point.

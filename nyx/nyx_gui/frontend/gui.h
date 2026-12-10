@@ -90,7 +90,7 @@ lv_res_t exo_ui_open_hardware(lv_obj_t *btn);
 lv_res_t exo_ui_open_tools(lv_obj_t *btn);
 lv_res_t exo_ui_open_usb(lv_obj_t *btn);
 void exo_ui_restore_setup_save(void);
-lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
+lv_obj_t *exo_ui_row(lv_obj_t *parent, int row, const char *label,
                     const char *description, lv_action_t action);
 
 #endif

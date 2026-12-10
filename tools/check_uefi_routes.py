@@ -10,9 +10,9 @@ ROUTES = {
     "gui.c": (
         "_uefi_boot_manager", "_uefi_more_entries", "_create_mbox_payloads",
         "_uefi_setup", "_uefi_hardware", "_uefi_tools", "_uefi_iso",
-        "_uefi_disks", "create_win_emummc_tools", "create_win_nyx_options",
+        "_uefi_disks", "create_win_emummc_tools",
         "_exo_save_frame", "_create_mbox_reload", "_create_mbox_reboot",
-        "_create_mbox_poweroff", "_uefi_virtual_platform", "_uefi_usb",
+        "_create_mbox_poweroff",
         "action_ums_sd_read_only", "action_ums_sd", "exo_open_usb_tools",
     ),
     "gui_tools.c": (
@@ -47,16 +47,11 @@ class FirmwareRoutes(unittest.TestCase):
     def test_advanced_setup_links_and_save_restore(self):
         gui = (FRONT / "gui.c").read_text()
         options = (FRONT / "gui_options.c").read_text()
-        setup = options.split("void create_tab_options(", 1)[1]
-        for link, native in (("hardware", "hardware"), ("tools", "tools"), ("usb", "usb")):
-            self.assertRegex(setup, r",\s*exo_ui_open_" + link + r"\s*\)")
-            self.assertRegex(gui, r"exo_ui_open_" + link +
-                             r"\([^)]*\)\s*\{\s*return _uefi_" + native + r"\(btn\);")
-        close = options.split("static lv_res_t _action_win_nyx_options_close(", 1)[1].split(
-            "lv_res_t create_win_nyx_options(", 1)[0]
-        self.assertIn("exo_ui_restore_setup_save();", close)
+        self.assertIn("exo_ui_restore_setup_save();", options)
         self.assertIn("_exo_setup_save_state(lv_tabview_get_tab_act(exo_tabview) == EXO_ROUTE_SETUP);", gui)
         self.assertIn("_exo_setup_save_state(tab_idx == EXO_ROUTE_SETUP);", gui)
+        for route in ("HARDWARE", "STORAGE", "USB", "SETUP"):
+            self.assertIn("{EXO_ROUTE_" + route + ",", gui)
 
     def test_native_tool_chrome_and_explicit_partition_route(self):
         gui = (FRONT / "gui.c").read_text()
@@ -76,11 +71,12 @@ class FirmwareRoutes(unittest.TestCase):
         gui = (FRONT / "gui.c").read_text()
         recovery = gui.split("static void _create_tab_recovery(", 1)[1].split(
             "static void _create_tab_ez(", 1)[0]
-        for action in ("_uefi_hardware", "_uefi_disks", "action_ums_sd_read_only",
-                       "_uefi_tools", "_exo_save_frame", "_create_mbox_payloads",
-                       "_create_mbox_reload", "_exo_return_ez"):
+        for action in ("_uefi_hardware", "action_ums_sd_read_only", "_uefi_tools",
+                       "_exo_save_frame", "_create_mbox_reload"):
             self.assertRegex(recovery, r",\s*" + action + r"\s*\)")
         self.assertIn('lv_tabview_add_tab(tv, "Recovery")', gui)
+        self.assertIn("lv_tabview_set_btns_hidden(tv, true);", gui)
+        self.assertIn("_exo_create_sidebar(scr);", gui)
         self.assertIn("_create_tab_recovery(tab_recovery);", gui)
         logo = (ROOT / "bootloader/gfx/logos.c").read_text()
         builtin = logo.split("void render_static_bootlogo(void)", 1)[1].split(
@@ -183,6 +179,16 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("focus_style.body.border.width = EXO_UI_FOCUS_WIDTH;", gui)
         self.assertIn("EXO_ARGB(EXO_ACCENT)", (ROOT / "bootloader/gfx/logos.c").read_text())
         self.assertIn("EXO_IS_DEFAULT_THEME(bg, hue)", (FRONT / "gui_options.c").read_text())
+
+    def test_hardware_report_fixes(self):
+        gui = (FRONT / "gui.c").read_text()
+        status = gui.split("static void _update_status_bar(", 1)[1].split("\n}\n", 1)[0]
+        self.assertNotIn("%u", status)
+        self.assertIn("lv_obj_set_pos(lbl_credits, EXO_UI_MARGIN, 164);", gui)
+        dialog = gui.split("static void _check_sd_card_removed(", 1)[1].split("\n}\n", 1)[0]
+        self.assertNotIn("lv_mbox_create", dialog)
+        self.assertIn("exo_ui_modal_backdrop(lv_layer_top())", dialog)
+        self.assertIn("reload_nyx(exo_sd_dialog, false)", dialog)
 
     def test_usb_service_modes(self):
         source = (FRONT / "gui_tools.c").read_text()

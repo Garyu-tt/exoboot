@@ -1526,28 +1526,13 @@ out_end:
 void create_tab_tools(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
-	exo_ui_page(parent, "Storage, USB and Maintenance",
-	            "Native service operations - review warnings before modifying storage");
-	exo_ui_row(parent, 0, 0, SYMBOL_UPLOAD"  Backup eMMC",
-	           "Backup eMMC / emuMMC partitions to SD.", create_window_backup_tool);
-	exo_ui_row(parent, 0, 1, SYMBOL_DOWNLOAD"  Restore eMMC",
-	           "Restore from backup. May overwrite data.", create_window_restore_tool);
-	lv_obj_t *partition = exo_ui_row(parent, 0, 2, SYMBOL_SD"  Partition SD Card",
-	           "Partition / flash SD. Long press: eMMC partitions.", create_window_sd_partition_manager);
-	lv_btn_set_action(partition, LV_BTN_ACTION_LONG_PR, create_window_emmc_partition_manager);
-	exo_ui_row(parent, 0, 3, SYMBOL_USB"  USB Tools",
-	           "Mass storage and HID gamepad.", exo_open_usb_tools);
-	exo_ui_row(parent, 1, 0, SYMBOL_DIRECTORY"  Fix Archive Bit",
-	           "Repair archive bits when corruption is reported.", _create_window_unset_abit_tool);
-	exo_ui_row(parent, 1, 1, SYMBOL_KEYBOARD"  Calibrate Touchscreen",
-	           "Calibrate the native touchscreen module.", _create_mbox_fix_touchscreen);
-	lv_obj_t *rcm = exo_ui_row(parent, 1, 2, SYMBOL_REFRESH"  AutoRCM #00FFC9   ON #",
+	exo_ui_page(parent, "Maintenance", "Native service operations.");
+	exo_ui_row(parent, 0, "Fix archive bit", "Repair archive bits when corruption is reported.", _create_window_unset_abit_tool);
+	exo_ui_row(parent, 1, "Calibrate touchscreen", "Calibrate the native touchscreen module.", _create_mbox_fix_touchscreen);
+	lv_obj_t *rcm = exo_ui_row(parent, 2, SYMBOL_REFRESH"  AutoRCM #00FFC9   ON #",
 	           h_cfg.rcm_patched ? "Unavailable on this patched unit." :
 	           "Modifies BCT; custom bootloader required afterward.", _create_mbox_autorcm_status);
-	if (get_set_autorcm_status(false))
-		lv_btn_set_state(rcm, LV_BTN_STATE_TGL_REL);
-	else
-		lv_btn_set_state(rcm, LV_BTN_STATE_REL);
+	lv_btn_set_state(rcm, get_set_autorcm_status(false) ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
 	nyx_generic_onoff_toggle(rcm);
 	if (h_cfg.rcm_patched)
 	{
@@ -1555,11 +1540,17 @@ void create_tab_tools(lv_theme_t *th, lv_obj_t *parent)
 		lv_btn_set_state(rcm, LV_BTN_STATE_INA);
 	}
 	autorcm_btn = rcm;
-	exo_ui_row(parent, 1, 3, SYMBOL_MODULES"  Dump Package1/2",
-	           "Export native firmware components.", _create_window_dump_pk12_tool);
-	/* Keep long-press compatibility; expose the same manager explicitly. */
-	lv_obj_t *emmc = exo_ui_row(parent, 1, 0, "eMMC Partition Manager", NULL,
-	                           create_window_emmc_partition_manager);
-	lv_obj_set_height(emmc, 48);
-	lv_obj_set_pos(emmc, 646, 530);
+	exo_ui_row(parent, 3, "Dump Package1/2", "Export native firmware components.", _create_window_dump_pk12_tool);
+}
+
+void create_tab_storage(lv_theme_t *th, lv_obj_t *parent)
+{
+	(void)th;
+	exo_ui_page(parent, "Storage", "Review warnings before modifying storage.");
+	exo_ui_row(parent, 0, "Backup eMMC", "Backup eMMC / emuMMC partitions to SD.", create_window_backup_tool);
+	exo_ui_row(parent, 1, "Restore eMMC", "May overwrite data.", create_window_restore_tool);
+	lv_obj_t *partition = exo_ui_row(parent, 2, "Partition SD card", "Partition or flash SD. Long press: eMMC partitions.", create_window_sd_partition_manager);
+	lv_btn_set_action(partition, LV_BTN_ACTION_LONG_PR, create_window_emmc_partition_manager);
+	exo_ui_row(parent, 3, "eMMC Partition Manager", NULL, create_window_emmc_partition_manager);
+	exo_ui_row(parent, 4, "USB tools", "Native storage and HID services.", exo_open_usb_tools);
 }

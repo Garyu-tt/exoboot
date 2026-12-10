@@ -33,13 +33,9 @@ def tok(name):
     return TOKENS["EXO_" + name]
 
 
-def column_x(column):
-    return tok("UI_MARGIN") + column * tok("UI_COLUMN_STEP")
-
-
-def row_rect(column, y, height=None):
-    return (column_x(column), y, tok("UI_ROW_WIDTH"),
-            tok("UI_ROW_HEIGHT") if height is None else height)
+def row_rect(row):
+    return (tok("UI_MARGIN"), tok("UI_ROW_Y") + row * tok("UI_ROW_STEP"),
+            tok("UI_ROW_WIDTH"), tok("UI_ROW_HEIGHT"))
 
 
 def luminance(rgb):
@@ -58,64 +54,52 @@ class ObsidianGeometry(unittest.TestCase):
                 self.assertGreater(h, 0)
                 self.assertGreaterEqual(x, 0)
                 self.assertGreaterEqual(y, 0)
-                self.assertLessEqual(x + w, tok("UI_WIDTH"))
+                self.assertLessEqual(x + w, tok("UI_WIDTH") - tok("UI_SIDEBAR_WIDTH"))
                 self.assertLessEqual(y + h, tok("UI_CONTENT_HEIGHT"))
         for (a, (x, y, w, h)), (b, (X, Y, W, H)) in itertools.combinations(rectangles, 2):
             with self.subTest(pair=(a, b)):
                 self.assertFalse(x < X + W and X < x + w and y < Y + H and Y < y + h)
 
+    def test_sidebar(self):
+        body = function(GUI, "static void _exo_create_sidebar")
+        entries = re.findall(r'\{EXO_ROUTE_\w+, "[^"]+"\}', body)
+        self.assertEqual(len(entries), 11)
+        self.assertLessEqual(tok("UI_NAV_Y") + 10 * tok("UI_NAV_STEP") +
+                             tok("UI_NAV_HEIGHT"), tok("UI_CONTENT_HEIGHT"))
+        self.assertIn("lv_tabview_set_btns_hidden(tv, true);", GUI)
+
     def test_boot_menu(self):
-        body = function(GUI, "static void _create_tab_home")
-        cols = Counter(int(c) for c in re.findall(r'\{"[^"]+",\s*([01]),\s*\w+\}', body))
-        self.assertEqual(sum(cols.values()), 15)
-        start, step = map(int, re.search(r", (\d+) \+ row \* (\d+)\);", body).groups())
-        height = int(re.search(r"lv_obj_set_height\(button, (\d+)\)", body)[1])
-        self.boxes([(f"boot {col}:{i}", row_rect(col, start + i * step, height))
-                    for col, count in cols.items() for i in range(count)])
+        self.check_rows(GUI, "static void _create_tab_home", 3)
 
     def test_ez_mode(self):
         body = function(GUI, "static void _create_tab_ez")
-        metric = function(GUI, "static lv_obj_t *_exo_ez_metric")
-        y = int(re.search(r"EXO_UI_METRIC_STEP, (\d+)\);", metric)[1])
-        cols = [int(c) for c in re.findall(r"_exo_ez_metric\(parent, (\d+),", body)]
-        self.assertEqual(cols, [0, 1, 2, 3])
-        rects = [(f"metric {c}", (tok("UI_MARGIN") + c * tok("UI_METRIC_STEP"),
-                  y, tok("UI_METRIC_WIDTH"), tok("UI_METRIC_HEIGHT"))) for c in cols]
-        count = len(re.findall(r'\{"[^"]+",\s*\w+\}', body))
-        self.assertEqual(count, 7)
-        start, step = map(int, re.search(r", (\d+) \+ \(i / 2\) \* (\d+)\);", body).groups())
-        rects += [(f"action {i}", row_rect(i % 2, start + i // 2 * step)) for i in range(count)]
-        self.boxes(rects)
+        self.assertEqual(len(re.findall(r"_exo_ez_metric\(parent, \d+,", body)), 6)
+        ys = [int(y) for y in re.findall(r"lv_obj_set_pos\((?:boot|setup), EXO_UI_MARGIN, (\d+)\)", body)]
+        self.assertEqual(len(ys), 2)
+        self.boxes([(str(y), (tok("UI_MARGIN"), y, tok("UI_ROW_WIDTH"), tok("UI_ROW_HEIGHT"))) for y in ys])
+
+    def check_rows(self, source, name, count):
+        body = function(source, name)
+        rows = [int(r) for r in re.findall(r"exo_ui_row\(parent,\s*(\d+),", body)]
+        self.assertEqual(len(rows), count)
+        self.assertEqual(len(set(rows)), count)
+        self.boxes([(str(r), row_rect(r)) for r in rows])
 
     def test_service_pages(self):
         for file, name, count in (
-            ("gui.c", "static void _create_tab_recovery", 8),
+            ("gui.c", "static void _create_tab_recovery", 5),
             ("gui.c", "static void _create_tab_virtual_platform", 4),
             ("gui.c", "static void _create_tab_usb", 4),
+            ("gui.c", "static void _create_tab_exit", 3),
             ("gui_info.c", "void create_tab_info", 7),
-            ("gui_tools.c", "void create_tab_tools", 9),
+            ("gui_tools.c", "void create_tab_tools", 4),
+            ("gui_tools.c", "void create_tab_storage", 5),
         ):
             with self.subTest(page=name):
-                body = function((FRONT / file).read_text(), name)
-                calls = re.findall(r"exo_ui_row\(parent,\s*(\d+),\s*(\d+),", body)
-                self.assertEqual(len(calls), count)
-                # Tools' last row overrides its initial position and height.
-                rects = [(str(i), row_rect(int(c), tok("UI_ROW_Y") +
-                          int(r) * tok("UI_DETAIL_STEP"))) for i, (c, r) in enumerate(calls)]
-                if file == "gui_tools.c":
-                    x, y = map(int, re.search(r"lv_obj_set_pos\(emmc, (\d+), (\d+)\);", body).groups())
-                    h = int(re.search(r"lv_obj_set_height\(emmc, (\d+)\)", body)[1])
-                    rects[-1] = ("emmc override", (x, y, tok("UI_ROW_WIDTH"), h))
-                self.boxes(rects)
+                self.check_rows((FRONT / file).read_text(), name, count)
 
     def test_setup_buttons(self):
-        source = (FRONT / "gui_options.c").read_text()
-        body = function(source, "void create_tab_options")
-        helper = function(source, "static lv_obj_t *_exo_setup_row")
-        h = int(re.search(r"lv_obj_set_height\(btn, (\d+)\)", helper)[1])
-        calls = re.findall(r"_exo_setup_row\(parent, (\d+), (\d+),", body)
-        self.assertEqual(len(calls), 9)
-        self.boxes([(str(i), row_rect(int(c), int(y), h)) for i, (c, y) in enumerate(calls)])
+        self.check_rows((FRONT / "gui_options.c").read_text(), "void create_tab_options", 5)
 
     def test_palette_contrast(self):
         for fg, bg in (("TEXT", "SURFACE"), ("MUTED", "SURFACE"),
@@ -127,8 +111,7 @@ class ObsidianGeometry(unittest.TestCase):
 
     def test_shared_geometry_contract(self):
         row = function(GUI, "lv_obj_t *exo_ui_row")
-        for token in ("EXO_UI_MARGIN", "EXO_UI_COLUMN_STEP", "EXO_UI_ROW_Y",
-                      "EXO_UI_DETAIL_STEP", "EXO_UI_ROW_WIDTH", "EXO_UI_ROW_HEIGHT"):
+        for token in ("EXO_UI_MARGIN", "EXO_UI_ROW_STEP", "EXO_UI_ROW_Y", "EXO_UI_ROW_WIDTH", "EXO_UI_ROW_HEIGHT"):
             self.assertIn(token, row)
         self.assertIn("EXO_UI_CONTENT_HEIGHT", function(GUI, "void exo_ui_page"))
 

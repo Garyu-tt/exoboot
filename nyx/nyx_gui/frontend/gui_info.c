@@ -3109,10 +3109,10 @@ void create_tab_info(lv_theme_t *th, lv_obj_t *parent)
 	(void)th;
 	exo_ui_page(parent, "Hardware Information",
 	            "Inspect native platform, storage and power diagnostics");
-	exo_ui_row(parent, 0, 0, SYMBOL_CHIP"  Bootrom",
+	exo_ui_row(parent, 0, SYMBOL_CHIP"  Bootrom",
 	           "Inspect Ipatches and export BootROM.", _create_window_bootrom_info_status);
 	bool lockpick_found = _lockpick_exists_check();
-	lv_obj_t *lockpick = exo_ui_row(parent, 0, 1, SYMBOL_KEY"  Lockpick",
+	lv_obj_t *lockpick = exo_ui_row(parent, 1, SYMBOL_KEY"  Lockpick",
 	           lockpick_found ? "External payload detected." :
 	           "Lockpick_RCM.bin missing or old.", _create_mbox_lockpick);
 	if (!lockpick_found)
@@ -3120,14 +3120,14 @@ void create_tab_info(lv_theme_t *th, lv_obj_t *parent)
 		lv_btn_set_state(lockpick, LV_BTN_STATE_INA);
 		lv_obj_set_click(lockpick, false);
 	}
-	exo_ui_row(parent, 0, 2, SYMBOL_CIRCUIT"  HW & Fuses",
+	exo_ui_row(parent, 2, SYMBOL_CIRCUIT"  HW & Fuses",
 	           "SoC, SKU, DRAM, screen and touchscreen.", _create_window_hw_info_status);
-	exo_ui_row(parent, 0, 3, SYMBOL_SHUFFLE"  KFuses",
+	exo_ui_row(parent, 3, SYMBOL_SHUFFLE"  KFuses",
 	           "Native fuse diagnostic export.", _kfuse_dump_window_action);
-	exo_ui_row(parent, 1, 0, SYMBOL_CHIP"  eMMC",
+	exo_ui_row(parent, 4, SYMBOL_CHIP"  eMMC",
 	           "Device, partitions and read benchmark.", _create_window_emmc_info_status);
-	exo_ui_row(parent, 1, 1, SYMBOL_SD"  microSD",
+	exo_ui_row(parent, 5, SYMBOL_SD"  microSD",
 	           "Device, partitions and read benchmark.", _create_window_sdcard_info_status);
-	exo_ui_row(parent, 1, 2, SYMBOL_BATTERY_FULL"  Battery",
+	exo_ui_row(parent, 6, SYMBOL_BATTERY_FULL"  Battery",
 	           "Battery, charger and register diagnostics.", _create_window_battery_status);
 }
