@@ -35,6 +35,7 @@
 #include "../../../exoboot/storage/qcow2_ro.h"
 #include "../../../exoboot/storage/partition_inspect.h"
 #include "../../../exoboot/remote/export.h"
+#include "../../../bootloader/skrillex_r228_profile10.h"
 
 extern volatile boot_cfg_t *b_cfg;
 extern volatile nyx_storage_t *nyx_str;
@@ -2409,7 +2410,171 @@ static lv_res_t _exo_dashboard_skrillex_probe_run(lv_obj_t *btn, bool r228)
     return LV_RES_INV;
 }
 
+static lv_res_t _exo_dashboard_skrillex_chainload(lv_obj_t *btn)
+{
+    (void)btn;
+    _exo_dashboard_dismiss();
+    lv_obj_t *win = nyx_create_standard_window(
+        "Exoboot | R228 EFI child chainload", NULL);
+    lv_obj_t *label = lv_label_create(win, NULL);
+    lv_obj_set_pos(label, 24, 16);
+    lv_label_set_static_text(label,
+        "Pinned read-only EFI QA child. This is not an Arch Linux boot.");
+
+    static u8 runtime[SKR_R228_RUNTIME_SIZE]
+        __attribute__((aligned(SKR_R228_RUNTIME_ALIGN)));
+    static u8 bundle[SKR_R228_PROFILE10_BUNDLE_SIZE]
+        __attribute__((aligned(16)));
+    static u8 aperture[SKR_R228_PROFILE10_APERTURE_SIZE]
+        __attribute__((aligned(SKR_R228_PROFILE10_APERTURE_ALIGN)));
+    /* Exact 2 MiB runtime from the final R228 profile6-12 matrix. */
+    static const u8 expected_runtime_sha[32] = {
+        0xe5,0x56,0xf5,0xb0,0x0e,0x74,0x20,0x3f,
+        0xdb,0xd3,0x92,0x44,0x6a,0xe6,0x74,0x84,
+        0x72,0x14,0x87,0xd7,0xd9,0xe6,0x36,0xfc,
+        0x62,0x19,0x7c,0x3d,0xd2,0x06,0x27,0xd4
+    };
+
+    bool mounted_here = !sd_get_card_mounted();
+    if (mounted_here && sd_mount()) {
+        lv_label_set_static_text(label, "SD mount failed. No CPU launch.");
+        return LV_RES_INV;
+    }
+
+    FIL f;
+    UINT runtime_got = 0, bundle_got = 0;
+    u32 runtime_len = 0, bundle_len = 0;
+    FRESULT runtime_open, runtime_read = FR_OK, runtime_close = FR_OK;
+    FRESULT bundle_open, bundle_read = FR_OK, bundle_close = FR_OK;
+
+    runtime_open = f_open(&f, "skrillex/ccplex-real-r228-chainload.bin",
+                          FA_READ | FA_OPEN_EXISTING);
+    if (runtime_open == FR_OK) {
+        runtime_len = f_size(&f);
+        if (runtime_len == sizeof runtime)
+            runtime_read = f_read(&f, runtime, sizeof runtime, &runtime_got);
+        runtime_close = f_close(&f);
+    }
+    bundle_open = f_open(&f, "skrillex/r228-chainload.espb",
+                         FA_READ | FA_OPEN_EXISTING);
+    if (bundle_open == FR_OK) {
+        bundle_len = f_size(&f);
+        if (bundle_len == sizeof bundle)
+            bundle_read = f_read(&f, bundle, sizeof bundle, &bundle_got);
+        bundle_close = f_close(&f);
+    }
+    if (mounted_here)
+        sd_unmount();
+
+    bool runtime_valid = runtime_open == FR_OK &&
+        runtime_len == sizeof runtime && runtime_read == FR_OK &&
+        runtime_got == sizeof runtime && runtime_close == FR_OK;
+    bool bundle_valid = bundle_open == FR_OK &&
+        bundle_len == sizeof bundle && bundle_read == FR_OK &&
+        bundle_got == sizeof bundle && bundle_close == FR_OK;
+    if (!runtime_valid || !bundle_valid) {
+        char detail[320];
+        s_printf(detail,
+            "Pinned inputs read FAILED. No CPU launch.\n"
+            "RUNTIME OPEN=%d READ=%d CLOSE=%d SIZE=%d READ_BYTES=%d\n"
+            "BUNDLE  OPEN=%d READ=%d CLOSE=%d SIZE=%d READ_BYTES=%d",
+            runtime_open, runtime_read, runtime_close, runtime_len,
+            runtime_got, bundle_open, bundle_read, bundle_close, bundle_len,
+            bundle_got);
+        lv_label_set_text(label, detail);
+        return LV_RES_INV;
+    }
+
+    u8 runtime_sha[32] __attribute__((aligned(16)));
+    u8 bundle_sha[32] __attribute__((aligned(16)));
+    int runtime_hash = se_sha_hash_256_oneshot(runtime_sha, runtime,
+                                                sizeof runtime);
+    int bundle_hash = se_sha_hash_256_oneshot(bundle_sha, bundle,
+                                               sizeof bundle);
+    if (runtime_hash || bundle_hash ||
+        memcmp(runtime_sha, expected_runtime_sha, sizeof runtime_sha) ||
+        memcmp(bundle_sha, skr_r228_profile10_bundle_sha256,
+               sizeof bundle_sha)) {
+        char detail[192];
+        s_printf(detail,
+            "Pinned SHA-256 verification FAILED. No CPU launch.\n"
+            "RUNTIME_HASH=%d RUNTIME_MATCH=%d\n"
+            "BUNDLE_HASH=%d BUNDLE_MATCH=%d",
+            runtime_hash,
+            runtime_hash ? 0 : !memcmp(runtime_sha, expected_runtime_sha,
+                                        sizeof runtime_sha),
+            bundle_hash,
+            bundle_hash ? 0 : !memcmp(bundle_sha,
+                skr_r228_profile10_bundle_sha256, sizeof bundle_sha));
+        lv_label_set_text(label, detail);
+        return LV_RES_INV;
+    }
+
+    memset(aperture, 0, sizeof aperture);
+    const struct skr_r228_profile10_inputs inputs = {
+        .runtime = runtime,
+        .runtime_size = sizeof runtime,
+        .bundle = bundle,
+        .bundle_size = sizeof bundle,
+        .bundle_sha256 = bundle_sha,
+        .external_aperture = aperture,
+        .external_aperture_size = sizeof aperture,
+    };
+    enum skr_r228_profile10_prepare_result prepared =
+        skr_r228_profile10_prepare(&inputs);
+    if (prepared != SKR_R228_PROFILE10_PREPARED) {
+        char detail[128];
+        s_printf(detail, "Profile10 input validation FAILED: %d. No CPU launch.",
+                 prepared);
+        lv_label_set_text(label, detail);
+        return LV_RES_INV;
+    }
+
+    bpmp_mmu_maintenance(BPMP_MMU_MAINT_CLN_INV_WAY, false);
+    ccplex_boot_cpu0((u32)runtime, false);
+    msleep(15000);
+    ccplex_powergate_cpu0();
+    bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY, false);
+
+    u8 bundle_after_sha[32] __attribute__((aligned(16)));
+    int bundle_after_hash = se_sha_hash_256_oneshot(
+        bundle_after_sha, bundle, sizeof bundle);
+    bool bundle_immutable = !bundle_after_hash &&
+        !memcmp(bundle_after_sha, bundle_sha, sizeof bundle_sha);
+    enum skr_r228_profile10_proof proof =
+        skr_r228_profile10_classify(runtime, sizeof runtime);
+    volatile u32 *r = (volatile u32 *)(runtime +
+        SKR_R228_PROFILE10_MAILBOX_OFFSET);
+    bool pass = bundle_immutable &&
+        proof == SKR_R228_PROFILE10_CHILD_RETURN_PROVEN;
+    char line[768];
+    s_printf(line,
+        "%s\n"
+        "EFI QA child only; NOT ARCH BOOT\n"
+        "MAILBOX=%08X PARENT_STOP=%08X PROOF=%d\n"
+        "BUNDLE_STATUS=%08X ENTRIES=%d FILE_BYTES=%d IMMUTABLE=%d\n"
+        "CHILD_BASE=%08X ENTRY=%08X FILE=%d IMAGE=%d PAGES=%d\n"
+        "DISPATCHES=%d TRANSLATIONS=%d EFI_STATUS=%08X%08X "
+        "INTERNAL=%08X LOADED=%d RETURNED=%d\n"
+        "%s",
+        pass ? "R228 EFI CHILD RETURN PROOF PASS" :
+               "R228 EFI CHILD RETURN PROOF FAILED",
+        r[0], r[4], proof, r[420], r[421], r[427], bundle_immutable,
+        r[465], r[466], r[467], r[468], r[469], r[470], r[472], r[474],
+        r[473], r[475], r[464], r[476],
+        pass ? "Original systemd-boot chainloaded and returned from the pinned "
+               "3072-byte diagnostic child. Linux kernel and userspace were not run." :
+               "No chainload claim: one or more exact proof fields failed.");
+    lv_label_set_text(label, line);
+    return LV_RES_INV;
+}
+
 static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
+{
+    return _exo_dashboard_skrillex_chainload(btn);
+}
+
+static lv_res_t _exo_dashboard_skrillex_probe_r228_noloader(lv_obj_t *btn)
 {
     return _exo_dashboard_skrillex_probe_run(btn, true);
 }
@@ -2475,7 +2640,7 @@ static lv_res_t _exo_dashboard_open(lv_obj_t *btn)
 	_exo_dashboard_card(win, 48, 84, "Systems", "Open existing boot entries", _exo_dashboard_systems);
 	_exo_dashboard_card(win, 430, 84, "Images", "Legacy emuMMC manager", _exo_dashboard_images);
 	_exo_dashboard_card(win, 812, 84, "Hardware", "Console information", _exo_dashboard_hardware);
-	_exo_dashboard_card(win, 48, 278, "Skrillex", "R228 systemd-boot checkpoint", _exo_dashboard_skrillex_probe);
+	_exo_dashboard_card(win, 48, 278, "Skrillex", "R228 EFI child return proof", _exo_dashboard_skrillex_probe);
 	_exo_dashboard_card(win, 430, 278, "Tools", "Existing Nyx tools", _exo_dashboard_tools);
 	_exo_dashboard_card(win, 812, 278, "Classic Nyx", "Return to original interface", _exo_dashboard_close);
 
@@ -2500,9 +2665,16 @@ static lv_res_t _exo_dashboard_open(lv_obj_t *btn)
 	lv_btn_set_action(r227_btn, LV_BTN_ACTION_CLICK, _exo_dashboard_skrillex_probe_r227);
 	lv_obj_t *r227_label = lv_label_create(r227_btn, NULL);
 	lv_label_set_static_text(r227_label, "R227 trace");
+	lv_obj_t *r228_btn = lv_btn_create(win, NULL);
+	lv_btn_set_fit(r228_btn, false, false);
+	lv_obj_set_size(r228_btn, 240, 46);
+	lv_obj_set_pos(r228_btn, 834, 458);
+	lv_btn_set_action(r228_btn, LV_BTN_ACTION_CLICK, _exo_dashboard_skrillex_probe_r228_noloader);
+	lv_obj_t *r228_label = lv_label_create(r228_btn, NULL);
+	lv_label_set_static_text(r228_label, "R228 no-loader");
 	lv_obj_t *foot = lv_label_create(win, NULL);
 	lv_obj_set_style(foot, &hint_small_style_white);
-	lv_label_set_static_text(foot, "Read-only inventory. Catalog entries are not proof of bootability.");
+	lv_label_set_static_text(foot, "Read-only diagnostics. EFI child return is not proof of Linux bootability.");
 	lv_obj_set_pos(foot, 48, 522);
 	return LV_RES_OK;
 }
