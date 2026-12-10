@@ -1461,6 +1461,8 @@ static lv_res_t _action_win_nyx_options_close(lv_obj_t *btn)
 
 	lv_res_t res = nyx_win_close_action(btn);
 
+	/* Returning to Setup must restore the main-config Save Options action. */
+	exo_ui_restore_setup_save();
 	_check_nyx_changes();
 
 	return res;
@@ -1534,7 +1536,7 @@ lv_res_t create_win_nyx_options(lv_obj_t *parrent_btn)
 	lv_obj_set_top(ddlist, true);
 	lv_ddlist_set_draw_arrow(ddlist, true);
 	lv_ddlist_set_options(ddlist,
-		"Main menu       \n"
+		"EZ Mode         \n"
 		"All Configs\n"
 		"Launch\n"
 		"More Configs");
@@ -1652,47 +1654,84 @@ lv_res_t create_win_nyx_options(lv_obj_t *parrent_btn)
 }
 
 /* Keep the existing config actions and save semantics; only the layout changes. */
+static void _exo_setup_heading(lv_obj_t *parent, int column, int y, const char *text)
+{
+	static lv_style_t style;
+	lv_style_copy(&style, &hint_small_style_white);
+	style.text.color = LV_COLOR_HEX(0x65CFFF);
+	lv_obj_t *label = lv_label_create(parent, NULL);
+	lv_obj_set_style(label, &style);
+	lv_label_set_static_text(label, text);
+	lv_obj_set_pos(label, 48 + column * 598, y);
+}
+
+static lv_obj_t *_exo_setup_row(lv_obj_t *parent, int column, int y,
+                                const char *name, lv_action_t action)
+{
+	lv_obj_t *btn = exo_ui_row(parent, column, 0, name, NULL, action);
+	lv_obj_set_height(btn, 54);
+	lv_obj_set_pos(btn, 48 + column * 598, y);
+	return btn;
+}
+
 void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
-	exo_ui_page(parent, "Setup Utility",
-	            "Boot, power and display configuration. Use Save Options to persist changes.");
+	exo_ui_page(parent, "Setup Utility  |  Advanced Mode",
+	            "Configure native firmware settings. Save Options writes the main configuration.");
 
-	autoboot_btn = exo_ui_row(parent, 0, 0, SYMBOL_GPS" Auto Boot #00FFC9   ON #",
-	                         "Select the default boot entry or payload.", _autoboot_hide_delay_action);
+	_exo_setup_heading(parent, 0, 84, "BOOT & COMPATIBILITY");
+	_exo_setup_heading(parent, 1, 84, "POWER & DISPLAY");
+
+	autoboot_btn = _exo_setup_row(parent, 0, 112, SYMBOL_GPS" Auto Boot #00FFC9   ON #",
+	                              _autoboot_hide_delay_action);
 	lv_btn_set_toggle(autoboot_btn, true);
 
 	lv_obj_t *delay = lv_label_create(parent, NULL);
 	lv_label_set_static_text(delay, "Boot Time Delay");
-	lv_obj_set_pos(delay, 56, 210);
+	lv_obj_set_pos(delay, 56, 184);
 	lv_obj_t *ddlist = lv_ddlist_create(parent, NULL);
 	lv_ddlist_set_draw_arrow(ddlist, true);
 	lv_ddlist_set_options(ddlist,
 		"No bootlogo\n1 second\n2 seconds\n3 seconds\n4 seconds\n5 seconds\n6 seconds");
 	lv_ddlist_set_selected(ddlist, h_cfg.bootwait <= 6 ? h_cfg.bootwait : 6);
 	lv_obj_set_width(ddlist, 230);
-	lv_obj_set_pos(ddlist, 380, 203);
+	lv_obj_set_pos(ddlist, 380, 177);
 	lv_ddlist_set_action(ddlist, _autoboot_delay_action);
 	lv_obj_t *delay_hint = lv_label_create(parent, NULL);
 	lv_obj_set_style(delay_hint, &hint_small_style_white);
 	lv_label_set_static_text(delay_hint, "Hold VOL- during boot to enter the menu.");
-	lv_obj_set_pos(delay_hint, 56, 263);
+	lv_obj_set_pos(delay_hint, 56, 234);
 
-	lv_obj_t *nogc = exo_ui_row(parent, 0, 2, SYMBOL_CHIP" Auto NoGC #00FFC9   ON #",
-	                           "Automatically apply the NoGC patch when needed.", auto_nogc_toggle);
-	lv_obj_t *power = exo_ui_row(parent, 1, 0, SYMBOL_POWER" Auto HOS Power Off #00FFC9   ON #",
-	                            "Power off after a HOS shutdown wakeup.", auto_hos_poweroff_toggle);
+	lv_obj_t *nogc = _exo_setup_row(parent, 0, 267, SYMBOL_CHIP" Auto NoGC #00FFC9   ON #",
+	                                auto_nogc_toggle);
+	lv_obj_t *r2p = _exo_setup_row(parent, 0, 329, SYMBOL_REFRESH" Update Reboot 2 Payload #00FFC9   ON #",
+	                               _update_r2p_action);
+
+	lv_obj_t *power = _exo_setup_row(parent, 1, 112, SYMBOL_POWER" Auto HOS Power Off #00FFC9   ON #",
+	                                 auto_hos_poweroff_toggle);
 	lv_obj_t *brightness = lv_label_create(parent, NULL);
 	lv_label_set_static_text(brightness, "Backlight");
-	lv_obj_set_pos(brightness, 654, 210);
+	lv_obj_set_pos(brightness, 654, 184);
 	lv_obj_t *slider = lv_slider_create(parent, NULL);
 	lv_obj_set_width(slider, 325);
 	lv_bar_set_range(slider, 30, 220);
 	lv_bar_set_value(slider, h_cfg.backlight);
 	lv_slider_set_action(slider, _slider_brightness_action);
-	lv_obj_set_pos(slider, 880, 210);
-	lv_obj_t *r2p = exo_ui_row(parent, 1, 2, SYMBOL_REFRESH" Update Reboot 2 Payload #00FFC9   ON #",
-	                          "Update the HOS reboot payload for supported boot entries.", _update_r2p_action);
+	lv_obj_set_pos(slider, 880, 188);
+
+	_exo_setup_row(parent, 1, 267, "Display / Input / Interface", create_win_nyx_options);
+	lv_obj_t *hint = lv_label_create(parent, NULL);
+	lv_obj_set_style(hint, &hint_small_style_white);
+	lv_label_set_static_text(hint, "Theme, startup screen, clock and verification.");
+	lv_obj_set_pos(hint, 654, 333);
+
+	_exo_setup_heading(parent, 0, 398, "HARDWARE & STORAGE");
+	_exo_setup_heading(parent, 1, 398, "USB & SECURITY");
+	_exo_setup_row(parent, 0, 426, "CPU / DRAM / Hardware information", exo_ui_open_hardware);
+	_exo_setup_row(parent, 0, 488, "Storage / Backup / Maintenance", exo_ui_open_tools);
+	_exo_setup_row(parent, 1, 426, "USB Services", exo_ui_open_usb);
+	_exo_setup_row(parent, 1, 488, "Security / BootROM / Fuse information", exo_ui_open_hardware);
 
 	lv_btn_set_state(nogc, h_cfg.autonogc ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
 	lv_btn_set_state(power, h_cfg.autohosoff ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
@@ -1701,7 +1740,5 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 	nyx_generic_onoff_toggle(power);
 	nyx_generic_onoff_toggle(r2p);
 	_autoboot_hide_delay_action(autoboot_btn);
-	exo_ui_row(parent, 0, 3, "Display / Input / Interface",
-	           "Theme, clock, Joy-Con and data verification.", create_win_nyx_options);
 	lv_obj_set_top(ddlist, true);
 }

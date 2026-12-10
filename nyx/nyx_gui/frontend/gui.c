@@ -1696,14 +1696,14 @@ static void _update_status_bar(void *params)
 			lv_label_set_text(ez_temperature, value);
 		}
 		else
-			lv_label_set_static_text(ez_temperature, "Unavailable");
+			lv_label_set_text(ez_temperature, "Unavailable");
 		if (batt_level <= 100 && batt_volt > 0)
 		{
 			s_printf(value, "%u.%u%%", batt_level, (batt_percent & 0xFF) / 26);
 			lv_label_set_text(ez_battery, value);
 		}
 		else
-			lv_label_set_static_text(ez_battery, "Unavailable");
+			lv_label_set_text(ez_battery, "Unavailable");
 		if (!h_cfg.autoboot)
 			lv_label_set_static_text(ez_boot_default, "Disabled");
 		else
@@ -2242,6 +2242,11 @@ static lv_res_t _uefi_usb(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+/* Setup shortcuts share the same native routes as the primary menu. */
+lv_res_t exo_ui_open_hardware(lv_obj_t *btn) { return _uefi_hardware(btn); }
+lv_res_t exo_ui_open_tools(lv_obj_t *btn) { return _uefi_tools(btn); }
+lv_res_t exo_ui_open_usb(lv_obj_t *btn) { return _uefi_usb(btn); }
+
 static void _exo_home_group(lv_obj_t *parent, int column, const char *title)
 {
 	static lv_style_t section_style;
@@ -2314,7 +2319,7 @@ static lv_obj_t *_exo_ez_metric(lv_obj_t *parent, int column, const char *captio
 	lv_obj_set_pos(title, 12, 10);
 	lv_obj_t *value = lv_label_create(panel, NULL);
 	lv_obj_set_style(value, &exo_heading);
-	lv_label_set_static_text(value, initial);
+	lv_label_set_text(value, initial);
 	lv_label_set_long_mode(value, LV_LABEL_LONG_DOT);
 	lv_obj_set_width(value, 254);
 	lv_obj_set_pos(value, 12, 45);
@@ -2498,9 +2503,9 @@ void nyx_check_ini_changes()
 	}
 }
 
-static lv_res_t _show_hide_save_button(lv_obj_t *tv, uint16_t tab_idx)
+static void _exo_setup_save_state(bool setup_active)
 {
-	if (tab_idx == EXO_ROUTE_SETUP) // Preserve configuration save access.
+	if (setup_active)
 	{
 		lv_btn_set_action(status_bar.mid, LV_BTN_ACTION_CLICK, _save_options_action);
 		lv_obj_set_opa_scale(status_bar.mid, LV_OPA_COVER);
@@ -2512,8 +2517,18 @@ static lv_res_t _show_hide_save_button(lv_obj_t *tv, uint16_t tab_idx)
 		lv_obj_set_click(status_bar.mid, false);
 	}
 
-	nyx_check_ini_changes();
+}
+ 
+void exo_ui_restore_setup_save(void)
+{
+	_exo_setup_save_state(lv_tabview_get_tab_act(exo_tabview) == EXO_ROUTE_SETUP);
+}
 
+static lv_res_t _show_hide_save_button(lv_obj_t *tv, uint16_t tab_idx)
+{
+	(void)tv;
+	_exo_setup_save_state(tab_idx == EXO_ROUTE_SETUP);
+	nyx_check_ini_changes();
 	return LV_RES_OK;
 }
 

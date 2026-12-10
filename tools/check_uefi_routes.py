@@ -44,6 +44,20 @@ class FirmwareRoutes(unittest.TestCase):
                 with self.subTest(file=file, callback=callback):
                     self.assertRegex(source, r",\s*" + re.escape(callback) + r"\s*[})]")
 
+    def test_advanced_setup_links_and_save_restore(self):
+        gui = (FRONT / "gui.c").read_text()
+        options = (FRONT / "gui_options.c").read_text()
+        setup = options.split("void create_tab_options(", 1)[1]
+        for link, native in (("hardware", "hardware"), ("tools", "tools"), ("usb", "usb")):
+            self.assertRegex(setup, r",\s*exo_ui_open_" + link + r"\s*\)")
+            self.assertRegex(gui, r"exo_ui_open_" + link +
+                             r"\([^)]*\)\s*\{\s*return _uefi_" + native + r"\(btn\);")
+        close = options.split("static lv_res_t _action_win_nyx_options_close(", 1)[1].split(
+            "lv_res_t create_win_nyx_options(", 1)[0]
+        self.assertIn("exo_ui_restore_setup_save();", close)
+        self.assertIn("_exo_setup_save_state(lv_tabview_get_tab_act(exo_tabview) == EXO_ROUTE_SETUP);", gui)
+        self.assertIn("_exo_setup_save_state(tab_idx == EXO_ROUTE_SETUP);", gui)
+
     def test_explicit_backup_restore_modes(self):
         source = (FRONT / "gui_emmc_tools.c").read_text()
         for mode, value in (("backup", "false"), ("restore", "true")):
