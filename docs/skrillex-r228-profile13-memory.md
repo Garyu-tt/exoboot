@@ -29,7 +29,7 @@ array is also invalid because Nyx itself is limited to the 16 MiB interval
 ending at `0x82000000`.
 
 In the current R228 `build/nyx/nyx.elf`, `arm-none-eabi-nm -an` reports BSS as
-`0x8107a000..0x816d2ad0`.  The existing profile-10 objects are:
+`0x8107a000..0x816d2ae8`.  The existing profile-10 objects are:
 
 | Linker symbol | Current span |
 | --- | --- |
@@ -87,10 +87,11 @@ The layout is safe only if a future launcher establishes all of these facts:
 3. The bundle is read completely to `0xb4000000`, its exact size and SHA-256
    are verified, and the input file is closed.
 4. `sd_end_checked()` and, if used, `emmc_end_checked()` succeed, their
-   corresponding `*_is_quiesced()` predicates remain true, USB mass storage
-   is stopped, and every other SDMMC/DMA user is proven quiescent before
-   `0xe5000000` is reused. Calling `sd_unmount()` is insufficient because it
-   deliberately leaves the controller initialized.
+   corresponding `*_is_quiesced()` predicates remain true,
+   `usb_device_gadget_ums_is_active()` is false, and
+   `usb_device_dma_is_quiesced()` is true before `0xe5000000` is reused.
+   Calling `sd_unmount()` is insufficient because it deliberately leaves the
+   controller initialized.
 5. The 128 MiB aperture is zeroed, then the BPMP performs the existing blocking
    clean+invalidate-by-way operation before starting the A57.
 6. No BPMP storage, RAM-disk, payload, or framebuffer operation touches either
@@ -127,6 +128,18 @@ cleanup retains ownership, and all RAM-disk I/O rejects zero-length,
 out-of-range, overflowing, inactive, or null-buffer requests. Deinit does not
 erase the old RAM contents and does not attest that the separate chainloader
 owner is inactive.
+
+USB device DMA now has a fail-closed observation contract as well. Both EDCI
+and XDCI mark ownership before controller initialization and release it only
+after their normal full teardown observes the controller clock disabled and
+the corresponding CAR reset asserted. UMS separately retains an active marker
+until that controller observation succeeds. `usb_device_dma_is_quiesced()`
+selects the device controller for the running Tegra revision and requires both
+the UMS marker and controller observation to be idle. Failed or partial init
+retains ownership until a full teardown observes successful CAR readback;
+non-boolean observations and incomplete readback remain busy. This is a
+software/readback contract, not physical evidence that a particular Switch
+completed a USB transaction.
 
 ## Fail-closed helper
 
@@ -173,4 +186,14 @@ cc -std=gnu11 -O2 -Wall -Wextra -Werror -Wpedantic -fno-builtin \
   bdk/storage/sd.c bdk/storage/emmc.c -Wl,--gc-sections \
   -o build/exoboot_storage_ownership
 build/exoboot_storage_ownership
+```
+
+The pure USB observation policy is host- and AArch64-safe. The Nyx firmware
+build additionally compiles the real EDCI/XDCI CAR readback and ownership
+transitions:
+
+```sh
+cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -Ibdk \
+  tests/exoboot_usb_ownership.c -o build/exoboot_usb_ownership
+build/exoboot_usb_ownership
 ```

@@ -234,6 +234,21 @@ typedef struct _usbd_gadget_ums_t {
 } usbd_gadget_ums_t;
 
 static usb_ops_t usb_ops;
+static bool usb_ums_active;
+
+bool usb_device_gadget_ums_is_active(void)
+{
+	return usb_ums_active;
+}
+
+bool usb_device_dma_is_quiesced(void)
+{
+	if (usb_ums_active)
+		return false;
+
+	return hw_get_chip_id() == GP_HIDREV_MAJOR_T210 ?
+		usbd_is_quiesced() : xusbd_is_quiesced();
+}
 
 static inline void put_array_le_to_be16(u16 val, void *p)
 {
@@ -1814,6 +1829,7 @@ int usb_device_gadget_ums(usb_ctxt_t *usbs)
 {
 	int res = 0;
 	usbd_gadget_ums_t ums = {0};
+	usb_ums_active = true;
 
 	// Get USB Controller ops.
 	if (hw_get_chip_id() == GP_HIDREV_MAJOR_T210)
@@ -1829,6 +1845,8 @@ int usb_device_gadget_ums(usb_ctxt_t *usbs)
 	if (usb_ops.usb_device_init())
 	{
 		usb_ops.usbd_end(false, true);
+		if (usb_ops.usbd_is_quiesced && usb_ops.usbd_is_quiesced())
+			usb_ums_active = false;
 		return 1;
 	}
 
@@ -1965,6 +1983,8 @@ exit:
 
 init_fail:
 	usb_ops.usbd_end(true, false);
+	if (usb_ops.usbd_is_quiesced && usb_ops.usbd_is_quiesced())
+		usb_ums_active = false;
 
 	return res;
 }

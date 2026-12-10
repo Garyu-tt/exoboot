@@ -126,6 +126,7 @@ usbd_controller_t *usbd_otg;
 usbd_controller_t usbd_usb_otg_controller_ctxt;
 
 bool usb_init_done = false;
+static bool usbd_dma_owner_active = false;
 
 u8 *usb_ep0_ctrl_buf = (u8 *)USB_EP_CONTROL_BUF_ADDR;
 
@@ -361,6 +362,9 @@ int usb_device_init()
 	if (usb_init_done)
 		return USB_RES_OK;
 
+	/* Any failed or partial init retains cleanup responsibility. */
+	usbd_dma_owner_active = true;
+
 	// Ease the stress to APB.
 	bpmp_clk_rate_relaxed(true);
 
@@ -444,6 +448,9 @@ static void _usb_device_power_down()
 	// Set XUSB_PADCTL reset
 	CLOCK(CLK_RST_CONTROLLER_RST_DEV_W_SET) = BIT(CLK_W_XUSB_PADCTL);
 
+	/* Hard-stop the bus master before removing its clock. */
+	CLOCK(CLK_RST_CONTROLLER_RST_DEV_L_SET) = BIT(CLK_L_USBD);
+
 	// Disable USBD clock.
 	CLOCK(CLK_RST_CONTROLLER_CLK_ENB_L_CLR) = BIT(CLK_L_USBD);
 
@@ -451,6 +458,24 @@ static void _usb_device_power_down()
 	clock_disable_pllu();
 
 	usb_init_done = false;
+}
+
+static bool _usbd_state_is_quiesced(bool owner_active)
+{
+	usb_dma_quiesce_observation_t observation = {
+		.owner_active = owner_active,
+		.clock_enabled = !!(CLOCK(CLK_RST_CONTROLLER_CLK_OUT_ENB_L) &
+			BIT(CLK_L_USBD)),
+		.reset_asserted = !!(CLOCK(CLK_RST_CONTROLLER_RST_DEVICES_L) &
+			BIT(CLK_L_USBD)),
+	};
+
+	return usb_dma_observation_is_quiesced(&observation);
+}
+
+bool usbd_is_quiesced(void)
+{
+	return _usbd_state_is_quiesced(usbd_dma_owner_active || usb_init_done);
 }
 
 static void _usbd_disable_ep1()
@@ -666,7 +691,11 @@ void usbd_end(bool reset_ep, bool only_controller)
 	usbd_otg->regs->hostpc1_devlc |= USB2D_HOSTPC1_DEVLC_ASUS;
 
 	if (!only_controller)
+	{
 		_usb_device_power_down();
+		if (_usbd_state_is_quiesced(false))
+			usbd_dma_owner_active = false;
+	}
 }
 
 static void _usbd_mark_ep_complete(u32 endpoint)
@@ -1675,6 +1704,7 @@ void usb_device_get_ops(usb_ops_t *ops)
 	ops->usbd_set_ep_stall                 = usbd_set_ep_stall;
 	ops->usbd_handle_ep0_ctrl_setup        = usbd_handle_ep0_ctrl_setup;
 	ops->usbd_end                          = usbd_end;
+	ops->usbd_is_quiesced                 = usbd_is_quiesced;
 	ops->usb_device_init                   = usb_device_init;
 	ops->usb_device_enumerate              = usb_device_enumerate;
 	ops->usb_device_class_send_max_lun     = usb_device_class_send_max_lun;

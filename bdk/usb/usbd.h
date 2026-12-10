@@ -20,6 +20,7 @@
 #define _USB_H_
 
 #include <utils/types.h>
+#include <usb/usb_ownership.h>
 
 #define USB_TD_BUFFER_PAGE_SIZE 0x1000
 #define USB_TD_BUFFER_MAX_SIZE  (USB_TD_BUFFER_PAGE_SIZE * 4)
@@ -180,6 +181,7 @@ typedef struct _usb_ops_t
 	int  (*usbd_set_ep_stall)(u32, int);
 	int  (*usbd_handle_ep0_ctrl_setup)(u32 *);
 	void (*usbd_end)(bool, bool);
+	bool (*usbd_is_quiesced)(void);
 	int  (*usb_device_init)();
 	int  (*usb_device_enumerate)(usb_gadget_type);
 
@@ -219,6 +221,11 @@ typedef struct _usb_ctxt_t
 int usb_device_enumerate_exr(u16 vid, u16 pid, bool local_consent);
 void usb_device_get_ops(usb_ops_t *ops);
 void xusb_device_get_ops(usb_ops_t *ops);
+
+bool usbd_is_quiesced(void);
+bool xusbd_is_quiesced(void);
+bool usb_device_dma_is_quiesced(void);
+bool usb_device_gadget_ums_is_active(void);
 
 int  usb_device_gadget_ums(usb_ctxt_t *usbs);
 int  usb_device_gadget_hid(usb_ctxt_t *usbs);

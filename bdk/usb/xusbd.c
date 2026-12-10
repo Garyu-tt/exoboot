@@ -412,6 +412,7 @@ xusbd_event_queues_t *xusb_evtq = (xusbd_event_queues_t *)XUSB_RING_ADDR;
 
 xusbd_controller_t *usbd_xotg;
 xusbd_controller_t usbd_xotg_controller_ctxt;
+static bool xusbd_dma_owner_active = false;
 
 static int _xusb_xhci_mask_wait(u32 reg, u32 mask, u32 val, u32 retries)
 {
@@ -887,6 +888,9 @@ static void _xusbd_init_device_clocks()
 
 int xusb_device_init()
 {
+	/* Any failed or partial init retains cleanup responsibility. */
+	xusbd_dma_owner_active = true;
+
 	// Ease the stress to APB.
 	bpmp_clk_rate_relaxed(true);
 
@@ -1013,6 +1017,31 @@ static void _xusb_device_power_down()
 	// Disable XUSB clock.
 	CLOCK(CLK_RST_CONTROLLER_RST_DEV_W_SET) = BIT(CLK_W_XUSB);
 	CLOCK(CLK_RST_CONTROLLER_CLK_ENB_W_CLR) = BIT(CLK_W_XUSB);
+}
+
+static bool _xusbd_state_is_quiesced(bool owner_active)
+{
+	u32 clock_enabled =
+		(CLOCK(CLK_RST_CONTROLLER_CLK_OUT_ENB_U) & BIT(CLK_U_XUSB_DEV)) ||
+		(CLOCK(CLK_RST_CONTROLLER_CLK_OUT_ENB_W) &
+			(BIT(CLK_W_XUSB) | BIT(CLK_W_XUSB_SS)));
+	u32 reset_asserted =
+		(CLOCK(CLK_RST_CONTROLLER_RST_DEVICES_U) & BIT(CLK_U_XUSB_DEV)) &&
+		((CLOCK(CLK_RST_CONTROLLER_RST_DEVICES_W) &
+			(BIT(CLK_W_XUSB_PADCTL) | BIT(CLK_W_XUSB_SS))) ==
+			(BIT(CLK_W_XUSB_PADCTL) | BIT(CLK_W_XUSB_SS)));
+	usb_dma_quiesce_observation_t observation = {
+		.owner_active = owner_active,
+		.clock_enabled = !!clock_enabled,
+		.reset_asserted = !!reset_asserted,
+	};
+
+	return usb_dma_observation_is_quiesced(&observation);
+}
+
+bool xusbd_is_quiesced(void)
+{
+	return _xusbd_state_is_quiesced(xusbd_dma_owner_active);
 }
 
 static int _xusb_queue_trb(u32 ep_idx, const void *trb, bool ring_doorbell)
@@ -2042,6 +2071,8 @@ void xusb_end(bool reset_ep, bool only_controller)
 
 	//! TODO: Add only controller support?
 	_xusb_device_power_down();
+	if (_xusbd_state_is_quiesced(false))
+		xusbd_dma_owner_active = false;
 }
 
 int xusb_handle_ep0_ctrl_setup(u32 *data)
@@ -2243,6 +2274,7 @@ void xusb_device_get_ops(usb_ops_t *ops)
 	ops->usbd_set_ep_stall                 = xusb_set_ep_stall;
 	ops->usbd_handle_ep0_ctrl_setup        = xusb_handle_ep0_ctrl_setup;
 	ops->usbd_end                          = xusb_end;
+	ops->usbd_is_quiesced                 = xusbd_is_quiesced;
 	ops->usb_device_init                   = xusb_device_init;
 	ops->usb_device_enumerate              = xusb_device_enumerate;
 	ops->usb_device_class_send_max_lun     = xusb_device_class_send_max_lun;
