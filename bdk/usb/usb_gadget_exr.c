@@ -102,7 +102,7 @@ int exo_usb_command_session(u16 vid,u16 pid,u32 *action,void (*maintenance)(bool
     if(!ops.usb_device_init||!ops.usbd_end||!ops.usb_device_ep1_out_read||
        !ops.usb_device_ep1_out_reading_finish||!ops.usb_device_ep1_in_write||
        !ops.usbd_handle_ep0_ctrl_setup||!ops.usb_device_get_suspended)return result;
-    if(!exo_usb_acquire(&exo_usb_gadget_session,EXO_USB_REMOTE))return USB_ERROR_INIT;
+    if(!meapi_usb_request(EXO_USB_REMOTE))return USB_ERROR_INIT;
     result=ops.usb_device_init();
     if(result){
         exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_REMOTE);
@@ -191,7 +191,7 @@ static int passive_enum(void *ctx)
 {
     (void)ctx;
     int r=passive_edci?usb_device_exr_poll():xusb_device_exr_poll();
-    if(r==USB_RES_OK&&!exo_usb_running(&exo_usb_gadget_session,EXO_USB_REMOTE))return EXOP_FAIL;
+    if(r==USB_RES_OK&&!exo_usb_running(&exo_usb_gadget_session,EXO_USB_PASSIVE))return EXOP_FAIL;
     return passive_result(r);
 }
 static int passive_receive(void *ctx,uint8_t *buf,size_t n)
@@ -219,9 +219,9 @@ static int passive_sent(void *ctx,size_t *n){(void)ctx;return passive_bulk(true,
 static int passive_stop(void *ctx)
 {
     (void)ctx;
-    if(!exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_REMOTE))return EXOP_FAIL;
+    if(!exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_PASSIVE))return EXOP_FAIL;
     passive_ops.usbd_end(true,false);
-    return exo_usb_release(&exo_usb_gadget_session,EXO_USB_REMOTE)?EXOP_OK:EXOP_FAIL;
+    return exo_usb_release(&exo_usb_gadget_session,EXO_USB_PASSIVE)?EXOP_OK:EXOP_FAIL;
 }
 static void passive_status(void *ctx,uint32_t *a,uint32_t *b)
 {
@@ -234,16 +234,16 @@ int exo_usb_passive_begin(u16 vid,u16 pid,bool provisioned)
 {
     if(!provisioned||!vid||!pid||vid==0xffff||pid==0xffff||passive.phase!=EXOP_OFF)
         return USB_ERROR_INIT;
-    if(!exo_usb_acquire(&exo_usb_gadget_session,EXO_USB_REMOTE))return USB_ERROR_INIT;
+    if(!meapi_usb_request(EXO_USB_PASSIVE))return USB_ERROR_INIT;
     passive_edci=hw_get_chip_id()==GP_HIDREV_MAJOR_T210;
     memset(&passive_ops,0,sizeof passive_ops);
     if(passive_edci)usb_device_get_ops(&passive_ops);else xusb_device_get_ops(&passive_ops);
     int r=passive_ops.usb_device_init();
     if(!r)r=passive_edci?usb_device_exr_begin(vid,pid,true):xusb_device_exr_begin(vid,pid,true);
     if(r){
-        exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_REMOTE);
+        exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_PASSIVE);
         passive_ops.usbd_end(false,true);
-        exo_usb_release(&exo_usb_gadget_session,EXO_USB_REMOTE);
+        exo_usb_release(&exo_usb_gadget_session,EXO_USB_PASSIVE);
         return r;
     }
     exo_passive_start(&passive,rx,tx);

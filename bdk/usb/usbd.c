@@ -23,6 +23,17 @@
 #include <usb/usb_session.h>
 
 struct exo_usb_session exo_usb_gadget_session;
+extern void exo_usb_passive_quiesce(void) __attribute__((weak));
+static void _meapi_usb_suspend_discovery(void *ctx)
+{
+    (void)ctx;
+    if(exo_usb_passive_quiesce)exo_usb_passive_quiesce();
+}
+int meapi_usb_request(enum exo_usb_owner owner)
+{
+    return exo_usb_request(&exo_usb_gadget_session,owner,
+                           _meapi_usb_suspend_discovery,NULL);
+}
 #include <usb/usb_descriptor_types.h>
 #include "../../exoboot/remote/usb_control.h"
 #include <usb/usb_t210.h>

@@ -2604,9 +2604,6 @@ static void _exo_remote_notify(const char *message)
 static lv_res_t _exo_remote_start(lv_obj_t *btn)
 {
     (void)btn;
-    exo_usb_passive_quiesce();
-    exo_passive_live=false;
-    exo_passive_last=get_tmr_ms();
     bool mounted_here=!sd_get_card_mounted();
     if(mounted_here&&sd_mount()){
         _exo_remote_notify("SD mount failed. Session not started.");

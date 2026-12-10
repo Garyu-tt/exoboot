@@ -1813,7 +1813,7 @@ static inline void _system_maintainance(usbd_gadget_ums_t *ums)
 
 int usb_device_gadget_ums(usb_ctxt_t *usbs)
 {
-	if (!exo_usb_acquire(&exo_usb_gadget_session, EXO_USB_UMS))
+	if (!meapi_usb_request(EXO_USB_UMS))
 	{
 		usbs->set_text(usbs->label, "#FFDD00 Error:# USB gadget busy");
 		return 1;

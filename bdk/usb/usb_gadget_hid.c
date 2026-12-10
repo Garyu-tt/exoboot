@@ -389,7 +389,7 @@ static bool _hid_poll_touch(usb_ctxt_t *usbs)
 
 int usb_device_gadget_hid(usb_ctxt_t *usbs)
 {
-	if (!exo_usb_acquire(&exo_usb_gadget_session, EXO_USB_HID))
+	if (!meapi_usb_request(EXO_USB_HID))
 	{
 		usbs->set_text(usbs->label, "#FFDD00 Error:# USB gadget busy");
 		return 1;
