@@ -1,0 +1,60 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#include "../exoboot/remote/meapi_link.h"
+#include <assert.h>
+#include <stdio.h>
+struct fixture {
+    struct meapi_link link;
+    uint8_t rx[MEAPI_MUX_FRAME],tx[MEAPI_MUX_FRAME],request[MEAPI_MUX_FRAME];
+    uint8_t *dst;
+    const uint8_t *src;
+    unsigned calls, r_pending,t_pending,have,hold_tx,short_rx,stop_wait,stops,replies;
+    uint32_t responses[64][3];
+};
+static struct fixture f;
+static int en(void *v){struct fixture*m=v;++m->calls;return EXOP_OK;}
+static int rx(void*v,uint8_t*b,size_t n){struct fixture*m=v;++m->calls;assert(!m->r_pending&&n==sizeof m->rx);m->r_pending=1;m->dst=b;return EXOP_OK;}
+static int rp(void*v,size_t*n){struct fixture*m=v;++m->calls;assert(m->r_pending);if(!m->have)return EXOP_WAIT;memcpy(m->dst,m->request,sizeof m->request);m->have=m->r_pending=0;*n=m->short_rx?1:sizeof m->request;return EXOP_OK;}
+static int tx(void*v,const uint8_t*b,size_t n){struct fixture*m=v;++m->calls;assert(!m->t_pending&&n==sizeof m->tx);m->src=b;m->t_pending=1;return EXOP_OK;}
+static int tp(void*v,size_t*n){struct fixture*m=v;++m->calls;assert(m->t_pending);if(m->hold_tx)return EXOP_WAIT;const uint8_t*p=m->src;assert(exo_cmd_get(p)==MEAPI_REPLY&&exo_cmd_get(p+20)==meapi_mux_crc(p,36)&&meapi_link_padding(p,36));assert(m->replies<64);unsigned i=m->replies++;m->responses[i][0]=exo_cmd_get(p+4);m->responses[i][1]=exo_cmd_get(p+12);m->responses[i][2]=exo_cmd_get(p+24);m->t_pending=0;*n=sizeof m->tx;return EXOP_OK;}
+static int stop(void*v){struct fixture*m=v;++m->calls;++m->stops;if(m->stop_wait)return EXOP_WAIT;m->r_pending=m->t_pending=0;return EXOP_OK;}
+static void status(void*v,uint32_t*a,uint32_t*b){(void)v;*a=2;*b=1;}
+static const struct exo_passive_io io={en,rx,rp,tx,tp,stop,status};
+static void step(void){unsigned n=f.calls;meapi_link_step(&f.link,&io,&f);assert(f.calls-n<=1);}
+static void steps(unsigned n){while(n--)step();}
+static void hello(uint32_t gen){assert(!f.have);memset(f.request,0,sizeof f.request);exo_cmd_put(f.request,MEAPI_HELLO);exo_cmd_put(f.request+8,gen);exo_cmd_put(f.request+20,meapi_mux_crc(f.request,24));f.have=1;}
+static void request(unsigned ch,unsigned seq,uint32_t gen,unsigned op){uint8_t v[4];exo_cmd_put(v,op);assert(!f.have);memset(f.request,0,sizeof f.request);assert(meapi_mux_encode(f.request,sizeof f.request,gen,ch,seq,v,4)==28);f.have=1;}
+static void admit(void){for(unsigned i=0;i<30;i++){step();if(!f.have&&f.link.in!=ML_READY)return;}assert(!"admission stalled");}
+int main(void){
+  for(unsigned cycle=1;cycle<=200;cycle++){
+    memset(&f,0,sizeof f);
+    assert(meapi_link_start(&f.link,f.rx,f.tx));hello(cycle);steps(24);
+    assert(f.replies==1&&f.responses[0][1]==0&&f.responses[0][2]==ML_OK);
+    request(0,1,cycle,EXO_PING);steps(24);assert(f.replies==2&&f.responses[1][2]==ML_OK);
+    f.hold_tx=1;
+    request(1,1,cycle,0);admit();steps(20);assert(f.t_pending);
+    for(unsigned i=2;i<=5;i++){request(1,i,cycle,0);admit();}
+    assert(f.link.mux.lanes[1].count==4);
+    request(0,2,cycle,EXO_STATUS);admit();
+    assert(f.link.mux.lanes[0].count==1);
+    request(1,6,cycle,0);steps(20);assert(f.link.in==ML_READY);
+    assert(f.link.mux.lanes[1].expected==6);
+    f.hold_tx=0;steps(150);
+    unsigned full=0,mgmt=0;
+    for(unsigned i=2;i<f.replies;i++){
+        if(f.responses[i][0]==1&&f.responses[i][1]==6&&f.responses[i][2]==ML_FULL)++full;
+        if(f.responses[i][0]==0&&f.responses[i][1]==2&&f.responses[i][2]==ML_OK)++mgmt;
+    }
+    assert(full==1&&mgmt==1&&f.link.mux.lanes[1].expected==6);
+    request(1,6,cycle,0);steps(30);assert(f.responses[f.replies-1][2]==ML_DENIED);
+    request(0,3,cycle,EXO_REBOOT);steps(30);assert(f.responses[f.replies-1][2]==ML_DENIED);
+    request(0,4,cycle,EXO_STATUS);f.request[MEAPI_MUX_FRAME-1]=1;
+    steps(30);assert(f.link.phase==ML_OFF);
+    assert(meapi_link_start(&f.link,f.rx,f.tx));hello(cycle);steps(30);assert(f.link.phase==ML_OFF);
+    assert(meapi_link_start(&f.link,f.rx,f.tx));hello(cycle+1000);steps(24);
+    f.stop_wait=1;meapi_link_cancel(&f.link);steps(10);
+    assert(f.link.phase==ML_STOP&&f.link.rx==f.rx);
+    f.stop_wait=0;step();assert(f.link.phase==ML_OFF);
+    assert(meapi_link_start(&f.link,f.rx,f.tx));hello(cycle+2000);f.short_rx=1;steps(30);assert(f.link.phase==ML_OFF);
+  }
+  puts("MEAPI link: 200 simulated sessions PASS");
+}

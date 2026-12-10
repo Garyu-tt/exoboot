@@ -230,6 +230,7 @@ int xusb_device_exr_bulk_poll(bool in,u32 *bytes);
 /* Experimental cooperative read-only adapter, caller schedules and owns
  * lifecycle; do not activate during OS handoff or other USB use. */
 int exo_usb_passive_begin(u16 vid,u16 pid,bool provisioned);
+int exo_usb_mux_begin(u16 vid,u16 pid,bool provisioned);
 int exo_usb_passive_poll(void);
 void exo_usb_passive_cancel(void);
 void exo_usb_passive_quiesce(void);

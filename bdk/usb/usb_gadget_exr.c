@@ -5,6 +5,7 @@
 #include "../../exoboot/remote/usb_command.h"
 #include "../../exoboot/remote/usb_rx.h"
 #include "../../exoboot/remote/usb_passive.h"
+#include "../../exoboot/remote/meapi_link.h"
 #include <usb/usbd.h>
 #include <usb/usb_session.h>
 #define EXO_STAGE_MAX (2u*1024u*1024u)
@@ -181,6 +182,7 @@ done:
  * Only PING/STATUS/EXIT are accepted. Privileged commands stay in the
  * explicit local-consent path until authentication and arbitration exist. */
 static struct exo_passive passive;
+static struct meapi_link mux_link;
 static usb_ops_t passive_ops;
 static bool passive_edci;
 static int passive_result(int r)
@@ -230,9 +232,9 @@ static void passive_status(void *ctx,uint32_t *a,uint32_t *b)
 static const struct exo_passive_io passive_io={
     passive_enum,passive_receive,passive_received,passive_send,passive_sent,passive_stop,passive_status
 };
-int exo_usb_passive_begin(u16 vid,u16 pid,bool provisioned)
+static int passive_begin(u16 vid,u16 pid,bool provisioned,bool multiplexed)
 {
-    if(!provisioned||!vid||!pid||vid==0xffff||pid==0xffff||passive.phase!=EXOP_OFF)
+    if(!provisioned||!vid||!pid||vid==0xffff||pid==0xffff||passive.phase!=EXOP_OFF||mux_link.phase!=ML_OFF)
         return USB_ERROR_INIT;
     if(!meapi_usb_request(EXO_USB_PASSIVE))return USB_ERROR_INIT;
     passive_edci=hw_get_chip_id()==GP_HIDREV_MAJOR_T210;
@@ -246,19 +248,35 @@ int exo_usb_passive_begin(u16 vid,u16 pid,bool provisioned)
         exo_usb_release(&exo_usb_gadget_session,EXO_USB_PASSIVE);
         return r;
     }
-    exo_passive_start(&passive,rx,tx);
+    if(multiplexed)meapi_link_start(&mux_link,rx,tx);
+    else exo_passive_start(&passive,rx,tx);
     return USB_RES_OK;
+}
+int exo_usb_passive_begin(u16 vid,u16 pid,bool provisioned)
+{
+    return passive_begin(vid,pid,provisioned,false);
+}
+int exo_usb_mux_begin(u16 vid,u16 pid,bool provisioned)
+{
+    return passive_begin(vid,pid,provisioned,true);
 }
 int exo_usb_passive_poll(void)
 {
+    if(mux_link.phase!=ML_OFF){
+        meapi_link_step(&mux_link,&passive_io,NULL);
+        return mux_link.phase!=ML_OFF;
+    }
     exo_passive_step(&passive,&passive_io,NULL);
     return passive.phase!=EXOP_OFF;
 }
-void exo_usb_passive_cancel(void){exo_passive_cancel(&passive);}
+void exo_usb_passive_cancel(void)
+{
+    exo_passive_cancel(&passive);
+    meapi_link_cancel(&mux_link);
+}
 void exo_usb_passive_quiesce(void)
 {
-    /* Only the passive instance may be stopped here; manual EXR is separate. */
-    if(passive.phase==EXOP_OFF)return;
-    exo_passive_cancel(&passive);
-    exo_passive_step(&passive,&passive_io,NULL);
+    /* Only discovery instances; manual EXR is separate. */
+    exo_usb_passive_cancel();
+    exo_usb_passive_poll();
 }

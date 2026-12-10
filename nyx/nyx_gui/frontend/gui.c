@@ -2550,7 +2550,7 @@ extern int exo_usb_command_session(u16 vid,u16 pid,u32 *action,void (*maintenanc
 static lv_obj_t *exo_remote_status;
 /* Read-only, explicit pilot provisioning. Normal firmware stays on the
  * hardware-accepted manual path unless the owner provisions the pilot. */
-static bool exo_passive_trial,exo_passive_live;
+static bool exo_passive_trial,exo_passive_live,exo_mux_trial;
 static u16 exo_passive_vid,exo_passive_pid;
 static u32 exo_passive_last;
 static void _exo_passive_load(void)
@@ -2558,7 +2558,9 @@ static void _exo_passive_load(void)
     bool mounted_here=!sd_get_card_mounted();
     if(mounted_here&&sd_mount())return;
     FIL f;u8 ids[4];UINT got=0;
-    FRESULT r=f_open(&f,"exoboot/usb-passive-test.bin",FA_READ|FA_OPEN_EXISTING);
+    FRESULT r=f_open(&f,"exoboot/usb-mux-test.bin",FA_READ|FA_OPEN_EXISTING);
+    exo_mux_trial=r==FR_OK;
+    if(r==FR_NO_FILE)r=f_open(&f,"exoboot/usb-passive-test.bin",FA_READ|FA_OPEN_EXISTING);
     if(r==FR_OK){
         r=f_size(&f)==sizeof ids?f_read(&f,ids,sizeof ids,&got):FR_INVALID_PARAMETER;
         FRESULT close_r=f_close(&f);
@@ -2590,9 +2592,11 @@ static void _exo_passive_tick(void)
         }
     }else if((u32)(now-exo_passive_last)>=2000){
         exo_passive_last=now;
-        exo_passive_live=exo_usb_passive_begin(exo_passive_vid,exo_passive_pid,true)==USB_RES_OK;
+        int r=exo_mux_trial?exo_usb_mux_begin(exo_passive_vid,exo_passive_pid,true):
+            exo_usb_passive_begin(exo_passive_vid,exo_passive_pid,true);
+        exo_passive_live=r==USB_RES_OK;
         if(exo_passive_live&&exo_remote_status)
-            lv_label_set_static_text(exo_remote_status,"Passive discovery active (read only).");
+            lv_label_set_static_text(exo_remote_status,exo_mux_trial?"MEAPI multiplexed pilot (read only).":"Passive discovery active (read only).");
     }
 }
 static int _exo_remote_probe(u32 *snapshot) { return _exo_run_r227(NULL,snapshot); }
