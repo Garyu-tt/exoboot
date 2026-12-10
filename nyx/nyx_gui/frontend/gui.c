@@ -97,6 +97,9 @@ static jc_lv_driver_t jc_drv_ctx;
 
 gui_status_bar_ctx status_bar;
 
+/* EZ labels live with the firmware screen, not transient tool windows. */
+static lv_obj_t *ez_temperature, *ez_battery, *ez_boot_default, *ez_boot_delay;
+
 static void _nyx_disp_init()
 {
 	vic_surface_t vic_sfc;
@@ -1682,6 +1685,35 @@ static void _update_status_bar(void *params)
 
 	lv_label_set_text(status_bar.battery_more, label);
 	lv_obj_realign(status_bar.battery_more);
+
+	/* Reuse the existing 5-second sample; no second sensor poll or SD I/O. */
+	if (ez_temperature && ez_battery && ez_boot_default && ez_boot_delay)
+	{
+		char value[64];
+		if (soc_temp_dec <= 127 && (soc_temp & 0xFF) < 100)
+		{
+			s_printf(value, "%u.%u C", soc_temp_dec, (soc_temp & 0xFF) / 10);
+			lv_label_set_text(ez_temperature, value);
+		}
+		else
+			lv_label_set_static_text(ez_temperature, "Unavailable");
+		if (batt_level <= 100 && batt_volt > 0)
+		{
+			s_printf(value, "%u.%u%%", batt_level, (batt_percent & 0xFF) / 26);
+			lv_label_set_text(ez_battery, value);
+		}
+		else
+			lv_label_set_static_text(ez_battery, "Unavailable");
+		if (!h_cfg.autoboot)
+			lv_label_set_static_text(ez_boot_default, "Disabled");
+		else
+		{
+			s_printf(value, "%s / #%u", h_cfg.autoboot_list ? "Additional" : "Main", h_cfg.autoboot);
+			lv_label_set_text(ez_boot_default, value);
+		}
+		s_printf(value, "%u s", h_cfg.bootwait);
+		lv_label_set_text(ez_boot_delay, value);
+	}
 }
 
 static lv_res_t _create_mbox_payloads(lv_obj_t *btn)
@@ -1933,7 +1965,8 @@ enum exo_shell_route {
 	EXO_ROUTE_HARDWARE,
 	EXO_ROUTE_SETUP,
 	EXO_ROUTE_VIRTUAL,
-	EXO_ROUTE_USB
+	EXO_ROUTE_USB,
+	EXO_ROUTE_EZ
 };
 static lv_obj_t *exo_tabview;
 
@@ -2226,22 +2259,22 @@ static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 	exo_ui_page(parent, "EXOBOOT  |  Firmware Boot Menu",
 	            "Select a boot source or configure the platform");
 
-	static const struct { const char *name; lv_action_t action; int column; } entries[] = {
-		{"Boot Manager", _uefi_boot_manager, 0},
-		{"Additional Boot Entries", _uefi_more_entries, 0},
-		{"Boot Payload From SD", _create_mbox_payloads, 0},
-		{"Virtual Platform", _uefi_virtual_platform, 0},
-		{"emuMMC Manager", create_win_emummc_tools, 0},
-		{"Inspect Virtual Disks", _uefi_disks, 0},
-		{"USB Services", _uefi_usb, 0},
-		{"Setup Utility", _uefi_setup, 1},
-		{"Hardware Information", _uefi_hardware, 1},
-		{"Storage / USB / Tools", _uefi_tools, 1},
-		{"Display / Input Settings", create_win_nyx_options, 1},
-		{"Export EXR Frame", _exo_save_frame, 1},
-		{"Reload Exoboot", _create_mbox_reload, 1},
-		{"Reboot", _create_mbox_reboot, 1},
-		{"Power Off", _create_mbox_poweroff, 1}
+	static const struct { const char *name; int column; lv_action_t action; } entries[] = {
+		{"Boot Manager", 0, _uefi_boot_manager},
+		{"Additional Boot Entries", 0, _uefi_more_entries},
+		{"Boot Payload From SD", 0, _create_mbox_payloads},
+		{"Virtual Platform", 0, _uefi_virtual_platform},
+		{"emuMMC Manager", 0, create_win_emummc_tools},
+		{"Inspect Virtual Disks", 0, _uefi_disks},
+		{"USB Services", 0, _uefi_usb},
+		{"Setup Utility", 1, _uefi_setup},
+		{"Hardware Information", 1, _uefi_hardware},
+		{"Storage / USB / Tools", 1, _uefi_tools},
+		{"Display / Input Settings", 1, create_win_nyx_options},
+		{"Export EXR Frame", 1, _exo_save_frame},
+		{"Reload Exoboot", 1, _create_mbox_reload},
+		{"Reboot", 1, _create_mbox_reboot},
+		{"Power Off", 1, _create_mbox_poweroff}
 	};
 	_exo_home_group(parent, 0, "BOOT & DEVICES");
 	_exo_home_group(parent, 1, "PLATFORM & MAINTENANCE");
@@ -2253,6 +2286,84 @@ static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 		lv_obj_t *button = exo_ui_row(parent, column, row, entries[i].name, NULL, entries[i].action);
 		lv_obj_set_height(button, 48);
 		lv_obj_set_pos(button, 48 + column * 598, 112 + row * 57);
+	}
+}
+
+static lv_res_t _exo_all_routes(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_tabview_set_tab_act(exo_tabview, EXO_ROUTE_BOOT, false);
+	return LV_RES_OK;
+}
+
+static lv_obj_t *_exo_ez_metric(lv_obj_t *parent, int column, const char *caption,
+                              const char *initial)
+{
+	static lv_style_t surface;
+	lv_style_copy(&surface, &exo_normal);
+	lv_obj_t *panel = lv_cont_create(parent, NULL);
+	lv_cont_set_fit(panel, false, false);
+	lv_cont_set_layout(panel, LV_LAYOUT_OFF);
+	lv_cont_set_style(panel, &surface);
+	lv_obj_set_size(panel, 278, 100);
+	lv_obj_set_pos(panel, 48 + column * 298, 94);
+	lv_obj_set_click(panel, false);
+	lv_obj_t *title = lv_label_create(panel, NULL);
+	lv_obj_set_style(title, &exo_sub);
+	lv_label_set_static_text(title, caption);
+	lv_obj_set_pos(title, 12, 10);
+	lv_obj_t *value = lv_label_create(panel, NULL);
+	lv_obj_set_style(value, &exo_heading);
+	lv_label_set_static_text(value, initial);
+	lv_label_set_long_mode(value, LV_LABEL_LONG_DOT);
+	lv_obj_set_width(value, 254);
+	lv_obj_set_pos(value, 12, 45);
+	return value;
+}
+
+static void _create_tab_ez(lv_obj_t *parent)
+{
+	exo_ui_page(parent, "EXOBOOT  |  EZ Mode",
+	            "Platform overview and quick access to configured boot sources");
+	_exo_ez_metric(parent, 0, "PLATFORM", h_cfg.t210b01 ? "T210B01" : "T210");
+	_exo_ez_metric(parent, 1, "ARCHITECTURE", "ARM64");
+	ez_temperature = _exo_ez_metric(parent, 2, "SOC TEMPERATURE", "Reading...");
+	ez_battery = _exo_ez_metric(parent, 3, "BATTERY", "Reading...");
+
+	static lv_style_t section;
+	lv_style_copy(&section, &exo_sub);
+	section.text.color = LV_COLOR_HEX(EXO_ACCENT);
+	lv_obj_t *title = lv_label_create(parent, NULL);
+	lv_obj_set_style(title, &section);
+	lv_label_set_static_text(title, "CONFIGURED AUTO BOOT");
+	lv_obj_set_pos(title, 48, 222);
+	ez_boot_default = lv_label_create(parent, NULL);
+	lv_obj_set_style(ez_boot_default, &exo_heading);
+	lv_label_set_static_text(ez_boot_default, "Reading...");
+	lv_obj_set_pos(ez_boot_default, 48, 254);
+	title = lv_label_create(parent, NULL);
+	lv_obj_set_style(title, &section);
+	lv_label_set_static_text(title, "BOOT DELAY");
+	lv_obj_set_pos(title, 646, 222);
+	ez_boot_delay = lv_label_create(parent, NULL);
+	lv_obj_set_style(ez_boot_delay, &exo_heading);
+	lv_label_set_static_text(ez_boot_delay, "Reading...");
+	lv_obj_set_pos(ez_boot_delay, 646, 254);
+
+	/* Every action delegates to a qualified native route. No direct boot
+	 * by display name, no new boot policy, no writes from this dashboard. */
+	static const struct { const char *name; lv_action_t action; } actions[] = {
+		{"Boot Manager", _uefi_boot_manager},
+		{"Advanced Mode / Setup", _uefi_setup},
+		{"Additional Boot Entries", _uefi_more_entries},
+		{"Hardware Information", _uefi_hardware},
+		{"All Firmware Actions", _exo_all_routes},
+		{"Power Off", _create_mbox_poweroff}
+	};
+	for (unsigned i = 0; i < ARRAY_SIZE(actions); i++)
+	{
+		lv_obj_t *button = exo_ui_row(parent, i % 2, i / 2, actions[i].name, NULL, actions[i].action);
+		lv_obj_set_pos(button, 48 + (i % 2) * 598, 318 + (i / 2) * 70);
 	}
 }
 
@@ -2512,6 +2623,10 @@ static void _exo_shell_style(lv_obj_t *tv, lv_theme_t *th)
 	nav_bg.text.color = LV_COLOR_HEX(EXO_MUTED);
 
 	lv_style_copy(&nav_idle, th->tabview.btn.rel);
+	/* Fit eight labels without changing the established shell height. */
+	int font_delta = lv_font_get_height(nav_idle.text.font) - lv_font_get_height(&interui_20);
+	nav_idle.body.padding.ver += font_delta / 2;
+	nav_idle.text.font = &interui_20;
 	nav_idle.text.color = LV_COLOR_HEX(EXO_MUTED);
 	lv_style_copy(&nav_active, th->tabview.btn.tgl_rel);
 	nav_active.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
@@ -2519,12 +2634,14 @@ static void _exo_shell_style(lv_obj_t *tv, lv_theme_t *th)
 	nav_active.body.opa = LV_OPA_COVER;
 	nav_active.body.empty = 0;
 	nav_active.text.color = LV_COLOR_HEX(EXO_ACCENT);
+	nav_active.text.font = &interui_20;
 	lv_style_copy(&nav_pressed, th->tabview.btn.pr);
 	nav_pressed.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
 	nav_pressed.body.grad_color = nav_pressed.body.main_color;
 	nav_pressed.body.opa = LV_OPA_COVER;
 	nav_pressed.body.empty = 0;
 	nav_pressed.text.color = LV_COLOR_HEX(EXO_ACCENT);
+	nav_pressed.text.font = &interui_20;
 
 	lv_style_copy(&nav_indic, th->tabview.indic);
 	nav_indic.body.main_color = LV_COLOR_HEX(EXO_ACCENT);
@@ -2597,6 +2714,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *tab_options = lv_tabview_add_tab(tv, "Setup Utility");
 	lv_obj_t *tab_virtual = lv_tabview_add_tab(tv, "Virtual Platform");
 	lv_obj_t *tab_usb = lv_tabview_add_tab(tv, "USB");
+	lv_obj_t *tab_ez = lv_tabview_add_tab(tv, "EZ Mode");
 
 	_create_tab_about(th, tab_about);
 	_create_tab_home(th, tab_home);
@@ -2605,8 +2723,9 @@ static void _nyx_main_menu(lv_theme_t * th)
 	create_tab_options(th, tab_options);
 	_create_tab_virtual_platform(tab_virtual);
 	_create_tab_usb(tab_usb);
+	_create_tab_ez(tab_ez);
 
-	lv_tabview_set_tab_act(tv, EXO_ROUTE_BOOT, false);
+	lv_tabview_set_tab_act(tv, EXO_ROUTE_EZ, false);
 
 	// Create status bar.
 	_create_status_bar(th);
