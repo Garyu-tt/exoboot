@@ -24,11 +24,13 @@ class Admin(unittest.TestCase):
                 data.extend(body[8:]);return 0,len(data),expected,b""
             if op==0x204:
                 self.assertEqual(body[4:],hashlib.sha256(data).digest());return 0,len(data),0,b""
+            if op==0x208:return 0,37,2,words(5,1)
             return 0,0,0,b""
         image=bytearray(3000);image[0x98:0x9c]=b"GCTC"
         c=Client(exchange,key,7);c.open()
         self.assertEqual(c.stage(image),hashlib.sha256(image).hexdigest())
         self.assertEqual(data,image)
+        self.assertEqual(c.info(),(37,2,5,1))
         with self.assertRaises(ValueError):c.stage(b"x"*1000)
         with self.assertRaises(ValueError):c.click(1280,0)
 if __name__=="__main__":unittest.main()

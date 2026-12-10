@@ -27,6 +27,11 @@ class Client:
             raise ValueError("unexpected HELLO")
         st,a,b,self.nonce=self.request(words(0x200),False)
         if (a,b)!=(1,480) or len(self.nonce)!=32:raise ValueError("unexpected challenge")
+    def info(self):
+        st,rev,route,data=self.request(words(0x208))
+        if len(data)!=8:raise ValueError("invalid info response")
+        samples,can_power=struct.unpack("<II",data)
+        return rev,route,samples,can_power
     def stage(self,image):
         if not 0xa0<=len(image)<=2*1024*1024 or image[0x98:0x9c]!=b"GCTC":
             raise ValueError("invalid Nyx image")
@@ -58,6 +63,7 @@ def main():
     p.add_argument("--key",type=Path,required=True)
     s=p.add_subparsers(dest="cmd",required=True)
     s.add_parser("probe")
+    s.add_parser("info")
     s.add_parser("abort")
     s.add_parser("reload")
     s.add_parser("reboot")
@@ -84,6 +90,9 @@ def main():
     try:
         c=Client(exchange,key,gen);c.open()
         if a.cmd=="probe":c.request(words(0x207));print("Authenticated management PASS")
+        elif a.cmd=="info":
+            rev,route,samples,can_power=c.info()
+            print(f"Revision={rev} Route={route} PointerSamples={samples} PowerAllowed={can_power}")
         elif a.cmd=="abort":c.request(words(0x207));print("RAM upload aborted")
         elif a.cmd=="stage":print("Staged SHA256:",c.stage(a.image.read_bytes()))
         elif a.cmd=="activate":c.activate(bytes.fromhex(a.sha256));print("Activated; reload separately")

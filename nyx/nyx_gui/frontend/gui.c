@@ -2572,6 +2572,14 @@ static const void *_exo_screen_source(void)
     bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY,false);
     return (const void*)NYX_FB2_ADDRESS;
 }
+static u32 _exo_admin_route(void)
+{
+    return exo_tabview?lv_tabview_get_tab_act(exo_tabview):0xffffffffu;
+}
+static bool _exo_admin_power_allowed(void)
+{
+    return !do_auto_reload&&!nyx_options_get_ini_changes_made();
+}
 static void _exo_passive_load(void)
 {
     bool mounted_here=!sd_get_card_mounted();
@@ -3360,6 +3368,7 @@ void nyx_load_and_run()
 		lv_task_once(task_run_sd_errors);
 	}
 
+	exo_usb_admin_set_ui(_exo_admin_route,_exo_admin_power_allowed);
 	_exo_passive_load();
     // Gui loop.
 	if (h_cfg.t210b01)

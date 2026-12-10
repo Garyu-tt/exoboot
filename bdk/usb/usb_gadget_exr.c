@@ -222,6 +222,13 @@ static bool admin_enabled,admin_challenged;
 static u32 admin_gen,admin_size,admin_received,admin_pending,admin_ready,admin_x,admin_y,admin_pressed_at;
 static u8 *admin_image;
 static bool admin_pointer;
+static u32 admin_pointer_samples;
+static u32 (*admin_route)(void);
+static bool (*admin_power_allowed)(void);
+void exo_usb_admin_set_ui(u32 (*route)(void),bool (*power_allowed)(void))
+{
+    admin_route=route;admin_power_allowed=power_allowed;
+}
 static void admin_drop(void)
 {
     if(admin_image)free(admin_image);
@@ -266,7 +273,18 @@ static bool admin_activate(const u8 *expected)
         f_rename(backup,active); /* Recovery copy remains if restoration fails. */
         goto done;
     }
-    ok=true;
+    /* Verify the promoted file itself, not merely the candidate. */
+    got=0;
+    if(f_open(&f,active,FA_READ)==FR_OK){
+        fr=f_size(&f)==size?f_read(&f,buf,size,&got):FR_DISK_ERR;
+        close_r=f_close(&f);
+        if(fr==FR_OK&&close_r==FR_OK&&got==size&&
+           !se_sha_hash_256_oneshot(actual,buf,size)&&ma_equal(actual,expected,32))
+            ok=true;
+    }
+    if(!ok){
+        if(f_rename(active,candidate)==FR_OK)f_rename(backup,active);
+    }
 done:
     free(buf);
     if(mount_here)sd_unmount();
@@ -294,8 +312,15 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     const u8 *q=p->payload;
     *st=ML_BAD_REQUEST;
     switch(op){
+    case MA_INFO:
+        if(n==4){
+            *st=ML_OK;*a=37;*b=admin_route?admin_route():0xffffffffu;
+            exo_cmd_put(out,admin_pointer_samples);
+            exo_cmd_put(out+4,admin_power_allowed&&admin_power_allowed());
+            return 8;
+        }break;
     case MA_POWER:
-        if(n==8&&!admin_image&&!admin_pending&&!admin_ready){
+        if(n==8&&!admin_image&&!admin_pending&&!admin_ready&&admin_power_allowed&&admin_power_allowed()){
             u32 action=exo_cmd_get(q+4);
             if(action>=EXO_RELOAD&&action<=EXO_POWEROFF){admin_pending=action;*st=ML_OK;*a=action;}
         }break;
@@ -346,6 +371,7 @@ int exo_usb_admin_pointer(u32 *x,u32 *y)
 {
     *x=admin_x;*y=admin_y;
     if(admin_pointer&&(u32)(get_tmr_ms()-admin_pressed_at)>=100u)admin_pointer=false;
+    if(admin_pointer)++admin_pointer_samples;
     return admin_pointer;
 }
 void exo_usb_admin_cancel_pointer(void){admin_pointer=false;}
