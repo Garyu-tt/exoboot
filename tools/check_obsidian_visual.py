@@ -63,8 +63,8 @@ class ObsidianGeometry(unittest.TestCase):
     def test_sidebar(self):
         body = function(GUI, "static void _exo_create_sidebar")
         entries = re.findall(r'\{EXO_ROUTE_\w+, "[^"]+"\}', body)
-        self.assertEqual(len(entries), 11)
-        self.assertLessEqual(tok("UI_NAV_Y") + 10 * tok("UI_NAV_STEP") +
+        self.assertEqual(len(entries), 12)
+        self.assertLessEqual(tok("UI_NAV_Y") + (len(entries) - 1) * tok("UI_NAV_STEP") +
                              tok("UI_NAV_HEIGHT"), tok("UI_CONTENT_HEIGHT"))
         self.assertIn("lv_tabview_set_btns_hidden(tv, true);", GUI)
 

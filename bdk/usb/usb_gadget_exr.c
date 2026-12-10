@@ -1,0 +1,152 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#include <bdk.h>
+#include <stdlib.h>
+#include <libs/fatfs/ff.h>
+#include "../../exoboot/remote/usb_command.h"
+#include <usb/usbd.h>
+#include <usb/usb_session.h>
+#define EXO_STAGE_MAX (2u*1024u*1024u)
+#define EXO_STAGE_CHUNK 4096u
+static u8 rx[USB_EP_BUFFER_ALIGN] __attribute__((aligned(USB_EP_BUFFER_ALIGN)));
+static u8 tx[USB_EP_BUFFER_ALIGN] __attribute__((aligned(USB_EP_BUFFER_ALIGN)));
+static u8 data[EXO_STAGE_CHUNK] __attribute__((aligned(USB_EP_BUFFER_ALIGN)));
+/* Poll the same outstanding OUT transaction until it completes. A timeout
+ * never queues a second TRB. Local cancellation and disconnect tear down. */
+static int exo_read(usb_ops_t *ops,u8 *buf,u32 len,void (*maintenance)(bool)) {
+    u32 got=0,last=get_tmr_ms();
+    memset(buf,0,len);
+    int res=ops->usb_device_ep1_out_read(buf,len,NULL,USB_XFER_START);
+    if(res)return res;
+    do {
+        if(btn_read_vol()==(BTN_VOL_UP|BTN_VOL_DOWN)||ops->usb_device_get_suspended())
+            return USB_ERROR_USER_ABORT;
+        res=ops->usbd_handle_ep0_ctrl_setup(NULL);
+        if(res)return res;
+        res=ops->usb_device_ep1_out_reading_finish(&got,50000);
+        if((u32)(get_tmr_ms()-last)>=5000){
+            if(maintenance)maintenance(false);
+            last=get_tmr_ms();
+        }
+    }while(res==USB_ERROR_TIMEOUT);
+    return res?res:(got==len?USB_RES_OK:USB_ERROR_XFER_ERROR);
+}
+/* Publish only a new candidate after SHA256 of received bytes and readback.
+ * Never replace the running Nyx, runtime, payload, or a previous candidate. */
+static unsigned exo_stage(u8 *buf,u32 len,u32 slot,const u8 *sha){
+    static const char *const part[]={NULL,"exoboot/usb-nyx.part","exoboot/usb-skrillex.part"};
+    static const char *const dst[]={NULL,"exoboot/usb-nyx.bin","exoboot/usb-skrillex.bin"};
+    u8 actual[32] __attribute__((aligned(16)));
+    if(slot<1||slot>2||!buf||!len||len>EXO_STAGE_MAX)return EXO_BAD_ARGUMENT;
+    if(se_sha_hash_256_oneshot(actual,buf,len)||memcmp(actual,sha,32))return EXO_HASH;
+    bool mount_here=!sd_get_card_mounted();
+    if(mount_here&&sd_mount())return EXO_IO;
+    unsigned status=EXO_IO;
+    FIL f; UINT n=0; FRESULT fr;
+    if(f_stat(dst[slot],NULL)!=FR_NO_FILE)goto done;
+    fr=f_open(&f,part[slot],FA_WRITE|FA_CREATE_NEW);
+    if(fr!=FR_OK)goto done;
+    fr=f_write(&f,buf,len,&n);
+    if(fr==FR_OK&&n==len)fr=f_sync(&f);else fr=FR_DISK_ERR;
+    FRESULT close_fr=f_close(&f);
+    if(fr!=FR_OK||close_fr!=FR_OK)goto done;
+    fr=f_open(&f,part[slot],FA_READ|FA_OPEN_EXISTING);
+    if(fr!=FR_OK)goto done;
+    n=0;
+    if(f_size(&f)!=len)fr=FR_DISK_ERR;
+    else fr=f_read(&f,buf,len,&n);
+    close_fr=f_close(&f);
+    if(fr!=FR_OK||close_fr!=FR_OK||n!=len)goto done;
+    if(se_sha_hash_256_oneshot(actual,buf,len)||memcmp(actual,sha,32)){status=EXO_HASH;goto done;}
+    if(f_rename(part[slot],dst[slot])!=FR_OK)goto done;
+    status=EXO_OK;
+done:
+    if(mount_here)sd_unmount();
+    return status;
+}
+int exo_usb_command_session(u16 vid,u16 pid,u32 *action,void (*maintenance)(bool),int (*probe)(u32 *),void (*notify)(const char *)) {
+    usb_ops_t ops={0};
+    u32 mailbox[87]={0}; bool snapshot_valid=false;
+    u32 seq=1,pending=0,slot=0,size=0,received=0;
+    void *allocation=NULL;u8 *staged=NULL;
+    int result=USB_ERROR_INIT;
+    bool edci=hw_get_chip_id()==GP_HIDREV_MAJOR_T210;
+    if(!action||!vid||!pid||vid==0xffff||pid==0xffff)return result;
+    *action=0;
+    if(edci)usb_device_get_ops(&ops);else xusb_device_get_ops(&ops);
+    if(!ops.usb_device_init||!ops.usbd_end||!ops.usb_device_ep1_out_read||
+       !ops.usb_device_ep1_out_reading_finish||!ops.usb_device_ep1_in_write||
+       !ops.usbd_handle_ep0_ctrl_setup||!ops.usb_device_get_suspended)return result;
+    if(!exo_usb_acquire(&exo_usb_gadget_session,EXO_USB_REMOTE))return USB_ERROR_INIT;
+    result=ops.usb_device_init();
+    if(result){
+        exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_REMOTE);
+        ops.usbd_end(false,true);
+        exo_usb_release(&exo_usb_gadget_session,EXO_USB_REMOTE);
+        return result;
+    }
+    result=edci?usb_device_enumerate_exr(vid,pid,true):xusb_device_enumerate_exr(vid,pid,true);
+    if(result)goto done;
+    if(!exo_usb_running(&exo_usb_gadget_session,EXO_USB_REMOTE)){result=USB_ERROR_INIT;goto done;}
+    if(notify)notify("Connected - commands enabled. Both volume buttons cancel.");
+    while(!pending){
+        u32 sent=0;
+        result=exo_read(&ops,rx,EXO_CMD_SIZE,maintenance);
+        if(result)break;
+        unsigned status=exo_cmd_check(rx,EXO_CMD_SIZE,seq);
+        u32 op=exo_cmd_get(rx+12),arg=exo_cmd_get(rx+20),arg2=exo_cmd_get(rx+24);
+        if(status==EXO_BAD_FRAME||status==EXO_BAD_SEQUENCE){result=USB_ERROR_XFER_ERROR;break;}
+        u32 a=0,b=0;
+        if(!status){
+            switch(op){
+            case EXO_PING:a=EXO_CMD_VERSION;b=0xfffu;break;
+            case EXO_STATUS:a=hw_get_chip_id();b=sd_get_card_mounted()?1:0;break;
+            case EXO_PROBE:
+                if(staged){status=EXO_BUSY;break;}
+                snapshot_valid=false;memset(mailbox,0,sizeof mailbox);
+                if(!probe||probe(mailbox)){status=EXO_IO;break;}
+                snapshot_valid=true;a=mailbox[0];b=87;break;
+            case EXO_MAILBOX:
+                if(!snapshot_valid||arg>=87){status=EXO_BAD_ARGUMENT;break;}
+                a=mailbox[arg];b=arg+1<87?mailbox[arg+1]:0;break;
+            case EXO_STAGE_BEGIN:
+                if(staged){status=EXO_BUSY;break;}
+                if(arg<1||arg>2||!arg2||arg2>EXO_STAGE_MAX){status=EXO_BAD_ARGUMENT;break;}
+                allocation=malloc(arg2+USB_EP_BUFFER_ALIGN-1);
+                if(!allocation){status=EXO_IO;break;}
+                staged=(u8*)(((uintptr_t)allocation+USB_EP_BUFFER_ALIGN-1)&~(uintptr_t)(USB_EP_BUFFER_ALIGN-1));
+                slot=arg;size=arg2;received=0;a=EXO_STAGE_CHUNK;b=size;break;
+            case EXO_STAGE_DATA:
+                if(!staged||arg!=received||!arg2||arg2>EXO_STAGE_CHUNK||arg2>size-received){
+                    result=USB_ERROR_XFER_ERROR;goto done;
+                }
+                result=exo_read(&ops,data,arg2,maintenance);
+                if(result)goto done;
+                memcpy(staged+received,data,arg2);received+=arg2;a=received;b=size;break;
+            case EXO_STAGE_FINISH:
+                if(!staged||received!=size){result=USB_ERROR_XFER_ERROR;goto done;}
+                result=exo_read(&ops,data,32,maintenance);
+                if(result)goto done;
+                status=exo_stage(staged,size,slot,data);
+                if(!status){a=size;b=slot;}
+                if(allocation)free(allocation);allocation=NULL;staged=NULL;size=received=slot=0;break;
+            case EXO_STAGE_ABORT:
+                if(allocation)free(allocation);allocation=NULL;staged=NULL;size=received=slot=0;break;
+            default:
+                if(staged)status=EXO_BUSY;
+                break;
+            }
+        }
+        exo_cmd_frame(tx,seq,op,status,a,b);
+        result=ops.usb_device_ep1_in_write(tx,EXO_CMD_SIZE,&sent,USB_XFER_SYNCED_CMD);
+        if(result||sent!=EXO_CMD_SIZE){if(!result)result=USB_ERROR_XFER_ERROR;break;}
+        if(!status&&op>=EXO_EXIT&&op<=EXO_POWEROFF)pending=op;
+        if(++seq==0){result=USB_ERROR_XFER_ERROR;break;}
+    }
+done:
+    exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_REMOTE);
+    ops.usbd_end(true,false);
+    exo_usb_release(&exo_usb_gadget_session,EXO_USB_REMOTE);
+    if(allocation)free(allocation);
+    if(!result)*action=pending;
+    return result;
+}

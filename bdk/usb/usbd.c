@@ -1552,7 +1552,25 @@ static int _usbd_get_ep1_out_bytes_read()
 
 int usb_device_ep1_out_reading_finish(u32 *pending_bytes, u32 sync_timeout)
 {
-	usb_ep_status_t ep_status;
+	/* EXR polls one outstanding transfer. Preserve legacy UMS behavior. */
+    if (usbd_otg->gadget == USB_GADGET_EXR) {
+        u32 start = get_tmr_ms();
+        if (!pending_bytes) return USB_ERROR_XFER_ERROR;
+        *pending_bytes = 0;
+        do {
+            usb_ep_status_t status = _usbd_get_ep1_status(USB_DIR_OUT);
+            if (status == USB_EP_STATUS_IDLE) {
+                *pending_bytes = _usbd_get_ep1_out_bytes_read();
+                bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY, false);
+                return USB_RES_OK;
+            }
+            if (status != USB_EP_STATUS_ACTIVE) return USB_ERROR_XFER_ERROR;
+            usbd_handle_ep0_ctrl_setup(NULL);
+            usleep(100);
+        } while ((u32)(get_tmr_ms()-start) < 50);
+        return USB_ERROR_TIMEOUT;
+    }
+    usb_ep_status_t ep_status;
 	do
 	{
 		ep_status = _usbd_get_ep1_status(USB_DIR_OUT);

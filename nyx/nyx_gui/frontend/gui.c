@@ -2177,6 +2177,7 @@ enum exo_shell_route {
 	EXO_ROUTE_RECOVERY,
 	EXO_ROUTE_STORAGE,
 	EXO_ROUTE_EXIT,
+    EXO_ROUTE_REMOTE,
 	EXO_ROUTE_COUNT
 };
 static lv_obj_t *exo_tabview;
@@ -2431,6 +2432,182 @@ static void _create_tab_virtual_platform(lv_obj_t *parent)
 	           "Not available in this frontend.", NULL);
 	lv_obj_set_click(guest, false);
 	lv_btn_set_state(guest, LV_BTN_STATE_INA);
+}
+
+static int _exo_run_r227(lv_obj_t *label,u32 *snapshot)
+{
+    static u8 image[0x200000] __attribute__((aligned(4096)));
+    static const u8 expected_sha[32] = {
+        0x51,0xf2,0x9d,0xd5,0x79,0x31,0x81,0xd8,0xad,0xce,0xdb,0x88,0xb0,0x49,0x88,0xec,
+        0x46,0x16,0xd7,0x24,0xf4,0x3c,0x00,0xc3,0xb0,0xb2,0x2e,0x78,0xdc,0x03,0x43,0x22
+    };
+    bool mounted_here = !sd_get_card_mounted();
+    if (mounted_here && sd_mount()) {
+        if (label) lv_label_set_static_text(label, "SD mount failed. No CPU launch.");
+        return -1;
+    }
+    FIL f;
+    UINT got = 0;
+    FRESULT open_res = f_open(&f, "skrillex/ccplex-real-cpu.bin", FA_READ | FA_OPEN_EXISTING);
+    FRESULT read_res = FR_OK, close_res = FR_OK;
+    u32 file_len = 0;
+    if (open_res == FR_OK) {
+        file_len = f_size(&f);
+        if (file_len == sizeof image)
+            read_res = f_read(&f, image, sizeof image, &got);
+        close_res = f_close(&f);
+    }
+    u32 runtime_got = got;
+    bool valid = open_res == FR_OK && file_len == sizeof image &&
+        read_res == FR_OK && runtime_got == sizeof image && close_res == FR_OK;
+    static u8 guest[160256] __attribute__((aligned(16)));
+    static const u8 guest_sha[32] = {
+        0x08,0xa9,0x0d,0xd9,0x95,0x3a,0xdf,0x1e,0x8d,0xa6,0x2c,0x8c,0x71,0x50,0x5e,0x35,
+        0xbb,0xa1,0xe1,0xf1,0x07,0xbf,0x5c,0x3f,0xd0,0xfe,0xf1,0x15,0x05,0x5d,0x00,0x35
+    };
+    bool guest_valid = false;
+    memset(guest, 0, sizeof guest);
+    if (f_open(&f, "skrillex/BOOTX64.EFI", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
+        guest_valid = f_size(&f) == sizeof guest && f_read(&f, guest, sizeof guest, &got) == FR_OK && got == sizeof guest;
+        if (f_close(&f) != FR_OK) guest_valid = false;
+    }
+    if (mounted_here) sd_unmount();
+    u8 sha[32] __attribute__((aligned(16)));
+    if (!valid) {
+        char detail[192];
+        s_printf(detail, "A57 image read FAILED. No CPU launch.\nOPEN=%d READ=%d CLOSE=%d\nSIZE=%d READ_BYTES=%d EXPECT=%d",
+            open_res, read_res, close_res, file_len, runtime_got, (u32)sizeof image);
+        if (label) lv_label_set_text(label, detail);
+        return -1;
+    }
+    int hash_res = se_sha_hash_256_oneshot(sha, image, sizeof image);
+    if (hash_res) {
+        char detail[96];
+        s_printf(detail, "A57 SHA256 engine FAILED: %d. No CPU launch.", hash_res);
+        if (label) lv_label_set_text(label, detail);
+        return -1;
+    }
+    if (memcmp(sha, expected_sha, sizeof sha)) {
+        static const char digits[] = "0123456789abcdef";
+        char hex[65], detail[192];
+        for (u32 i = 0; i < sizeof sha; i++) {
+            hex[2*i] = digits[sha[i] >> 4];
+            hex[2*i+1] = digits[sha[i] & 15];
+        }
+        hex[64] = 0;
+        s_printf(detail, "A57 SHA256 mismatch. No CPU launch.\nACTUAL=%s", hex);
+        if (label) lv_label_set_text(label, detail);
+        return -1;
+    }
+    /* Raw x86 instructions supplied to the A57 runtime after hash verification.
+     * Wire format: little-endian 64-bit values, no pointer to BPMP objects. */
+    if (!guest_valid || se_sha_hash_256_oneshot(sha, guest, sizeof guest) || memcmp(sha, guest_sha, sizeof sha)) {
+        if (label) lv_label_set_static_text(label, "Missing/invalid pinned BOOTX64.EFI. No CPU launch.");
+        return -1;
+    }
+    memcpy(image + 0x150000, guest, sizeof guest);
+    *(volatile u32 *)(image + 0x1040) = sizeof guest;
+    volatile u32 *m = (volatile u32 *)(image + 0x2000);
+    m[0] = 0; m[1] = 0;
+    *(volatile u32 *)(image + 0x1084) = 6;
+    m[64] = 0;
+    bpmp_mmu_maintenance(BPMP_MMU_MAINT_CLN_INV_WAY, false);
+    ccplex_boot_cpu0((u32)image, false);
+    msleep(3000);
+    ccplex_powergate_cpu0();
+    bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY, false);
+    volatile u32 *r = (volatile u32 *)(image + 0x1000);
+    if (snapshot) for (u32 i=0;i<87;i++) snapshot[i]=r[i];
+    u32 done = r[0], status = r[4], pc = r[8], pchi = r[9];
+    u32 count = r[10];
+    bool pass = done == 0x534B523B && status == 4 && pc == 0x4d0282 && !pchi &&
+        r[17] == 10 && r[18] == 12 && !r[19] && r[30] == 1 &&
+        count == 384 && r[11] == 55040 && r[31] == 75 && r[32] == 230 &&
+        r[39] == 15 && r[40] == 13 && r[49] == 78 && r[50] == 7 &&
+        r[57] == 28 && r[69] == 16 && r[64] == 0x08628b44 &&
+        r[72] == 3 && r[73] == 3 && r[74] == 0x80000000 &&
+        r[75] == 6 && r[76] == 0 && r[78] == 7 &&
+        r[79] == 0x69726b53 && r[80] == 0x21555043 && r[81] == 0x78656c6c &&
+        r[82] == 3 && r[83] == 1 && r[84] == 1000000 && !r[85] && r[86] == 1;
+    char line[720];
+    s_printf(line, "%s\nOriginal systemd-boot 262.2 (not booted)\nMAILBOX=%08X STOP=%08X PC=%08X\nDISPATCHES=%d GENERATED=%d HITS=%d JIT=%d\nCALLS=%d RETS=%d EFI_CALLS=%d\nCPUID=%d RDTSC=%d STALL=%d DIV=%d\nVIRTUAL_TICKS=%08X%08X\nVENDOR=%08X %08X %08X\nSECTIONS=%d RELOCS=%d RSP=%08X\nBYTES=%08X %08X\nSTAGE=%d EL=%d EXC=%08X\nESR=%08X%08X ELR_REL=%08X%08X\nExpected stop: missing ConOut Mode",
+        pass ? "SKRILLEX A57 CPU TRACE PASS / STOP" : "SKRILLEX A57 CPU TRACE DIFFERENT",
+        done, status, pc, count, r[11], r[31], r[32], r[39], r[40], r[72],
+        r[75], r[82], r[83], r[86], r[85], r[84], r[79], r[81], r[80],
+        r[50], r[49], r[43], r[64], r[65], r[17], r[18] >> 2, r[19],
+        r[21], r[20], r[23], r[22]);
+    if (label) lv_label_set_text(label, line);
+    return 0;
+}
+#include "../../../exoboot/remote/usb_command.h"
+extern int exo_usb_command_session(u16 vid,u16 pid,u32 *action,void (*maintenance)(bool),
+                                   int (*probe)(u32 *),void (*notify)(const char *));
+static lv_obj_t *exo_remote_status;
+static int _exo_remote_probe(u32 *snapshot) { return _exo_run_r227(NULL,snapshot); }
+static void _exo_remote_notify(const char *message)
+{
+    if(exo_remote_status) lv_label_set_text(exo_remote_status,message);
+    lv_refr_now();
+}
+static lv_res_t _exo_remote_start(lv_obj_t *btn)
+{
+    (void)btn;
+    bool mounted_here=!sd_get_card_mounted();
+    if(mounted_here&&sd_mount()){
+        _exo_remote_notify("SD mount failed. Session not started.");
+        return LV_RES_OK;
+    }
+    FIL f; u8 ids[4]; UINT got=0;
+    FRESULT fr=f_open(&f,"exoboot/usb-id.bin",FA_READ|FA_OPEN_EXISTING);
+    if(fr==FR_OK){
+        if(f_size(&f)!=sizeof ids)fr=FR_INVALID_PARAMETER;
+        else fr=f_read(&f,ids,sizeof ids,&got);
+        FRESULT close_fr=f_close(&f);
+        if(fr==FR_OK)fr=close_fr;
+    }
+    if(mounted_here)sd_unmount();
+    if(fr!=FR_OK||got!=sizeof ids){
+        _exo_remote_notify("Missing USB identity file: exoboot/usb-id.bin.");
+        return LV_RES_OK;
+    }
+    u16 vid=ids[0]|((u16)ids[1]<<8),pid=ids[2]|((u16)ids[3]<<8);
+    u32 action=0;
+    _exo_remote_notify("Waiting for USB host. Press VOL+ and VOL- together to cancel.");
+    int result=exo_usb_command_session(vid,pid,&action,manual_system_maintenance,
+                                       _exo_remote_probe,_exo_remote_notify);
+    if(!result){
+        switch(action){
+        case EXO_RELOAD: reload_nyx(NULL,false);break;
+        case EXO_REBOOT: power_set_state(POWER_OFF_REBOOT);break;
+        case EXO_POWEROFF: power_set_state(POWER_OFF_RESET);break;
+        default:break;
+        }
+    }
+    char message[96];
+    s_printf(message,"Session ended. Result %08X / action %08X.",result,action);
+    _exo_remote_notify(message);
+    return LV_RES_OK;
+}
+static void _create_tab_remote(lv_obj_t *parent)
+{
+    exo_ui_page(parent,"Remote Management","Local USB cable only. Enable only with a trusted host.");
+    exo_ui_row(parent,0,"Start USB control session",
+               "Allow diagnostics, staged uploads and power commands.",_exo_remote_start);
+    exo_ui_row(parent,1,"Reload Exoboot","Restart the firmware locally.",_create_mbox_reload);
+    exo_ui_row(parent,2,"Reboot","Restart the console locally.",_create_mbox_reboot);
+    exo_ui_row(parent,3,"Power off","Shut down the console locally.",_create_mbox_poweroff);
+    exo_remote_status=lv_label_create(parent,NULL);
+    lv_obj_set_style(exo_remote_status,&exo_heading);
+    lv_label_set_long_mode(exo_remote_status,LV_LABEL_LONG_BREAK);
+    lv_obj_set_width(exo_remote_status,EXO_UI_ROW_WIDTH);
+    lv_obj_set_pos(exo_remote_status,EXO_UI_MARGIN,406);
+    lv_label_set_static_text(exo_remote_status,"Disconnected - remote control disabled.");
+    lv_obj_t *hint=lv_label_create(parent,NULL);
+    lv_obj_set_style(hint,&exo_sub);
+    lv_label_set_long_mode(hint,LV_LABEL_LONG_BREAK);
+    lv_obj_set_width(hint,EXO_UI_ROW_WIDTH);
+    lv_obj_set_pos(hint,EXO_UI_MARGIN,496);
+    lv_label_set_static_text(hint,"VOL+ and VOL- cancel an active session. Staged files are not activated automatically.");
 }
 
 static void _create_tab_usb(lv_obj_t *parent)
@@ -2831,7 +3008,8 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 		{EXO_ROUTE_EZ, "Overview"}, {EXO_ROUTE_BOOT, "Boot"},
 		{EXO_ROUTE_SETUP, "Setup"}, {EXO_ROUTE_HARDWARE, "Hardware"},
 		{EXO_ROUTE_STORAGE, "Storage"}, {EXO_ROUTE_VIRTUAL, "Virtual"},
-		{EXO_ROUTE_USB, "USB"}, {EXO_ROUTE_TOOLS, "Maintenance"},
+		{EXO_ROUTE_USB, "USB"}, {EXO_ROUTE_REMOTE, "Remote Management"},
+        {EXO_ROUTE_TOOLS, "Maintenance"},
 		{EXO_ROUTE_RECOVERY, "Recovery"}, {EXO_ROUTE_ABOUT, "About"},
 		{EXO_ROUTE_EXIT, "Exit"}
 	};
@@ -2903,8 +3081,9 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *tab_recovery = lv_tabview_add_tab(tv, "Recovery");
 	lv_obj_t *tab_storage = lv_tabview_add_tab(tv, "Storage");
 	lv_obj_t *tab_exit = lv_tabview_add_tab(tv, "Exit");
+    lv_obj_t *tab_remote = lv_tabview_add_tab(tv, "Remote Management");
 	lv_obj_t *pages[] = {tab_about, tab_home, tab_tools, tab_info, tab_options,
-	                     tab_virtual, tab_usb, tab_ez, tab_recovery, tab_storage, tab_exit};
+	                     tab_virtual, tab_usb, tab_ez, tab_recovery, tab_storage, tab_exit, tab_remote};
 	for (unsigned i = 0; i < ARRAY_SIZE(pages); i++)
 	{
 		lv_page_set_style(pages[i], LV_PAGE_STYLE_BG, &no_padding);
@@ -2922,6 +3101,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	_create_tab_recovery(tab_recovery);
 	create_tab_storage(th, tab_storage);
 	_create_tab_exit(tab_exit);
+    _create_tab_remote(tab_remote);
 	_exo_create_sidebar(scr);
 
 	lv_tabview_set_tab_act(tv, EXO_ROUTE_EZ, false);

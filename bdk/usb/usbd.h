@@ -217,6 +217,7 @@ typedef struct _usb_ctxt_t
 /* Experimental EDCI-only route. Requires initialized, exclusively owned
  * controller, explicit local consent and authorized VID/PID. Caller tears down. */
 int usb_device_enumerate_exr(u16 vid, u16 pid, bool local_consent);
+int xusb_device_enumerate_exr(u16 vid, u16 pid, bool local_consent);
 void usb_device_get_ops(usb_ops_t *ops);
 void xusb_device_get_ops(usb_ops_t *ops);
 
