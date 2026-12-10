@@ -1643,6 +1643,19 @@ int usb_device_ep1_in_writing_finish(u32 *pending_bytes, u32 sync_timeout)
 	return USB_ERROR_XFER_ERROR;
 }
 
+/* Single inspection of a submitted EXR bulk transfer. No busy-wait. */
+int usb_device_exr_bulk_poll(bool in,u32 *bytes)
+{
+    if(!bytes||!usbd_otg||usbd_otg->gadget!=USB_GADGET_EXR)return USB_ERROR_INIT;
+    *bytes=0;
+    usb_ep_status_t status=_usbd_get_ep1_status(in?USB_DIR_IN:USB_DIR_OUT);
+    if(status==USB_EP_STATUS_ACTIVE)return USB_ERROR_TIMEOUT;
+    if(status!=USB_EP_STATUS_IDLE)return USB_ERROR_XFER_ERROR;
+    *bytes=in?_usbd_get_ep1_in_bytes_written():_usbd_get_ep1_out_bytes_read();
+    if(!in)bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY,false);
+    return USB_RES_OK;
+}
+
 bool usb_device_get_suspended()
 {
 	bool suspended = (usbd_otg->regs->portsc1 & USB2D_PORTSC1_SUSP) == USB2D_PORTSC1_SUSP;

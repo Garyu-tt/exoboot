@@ -19,3 +19,5 @@ jobs:
           /tmp/exo-winusb
           cc -std=c11 -Wall -Wextra -Werror tests/exoboot_usb_rx.c -o /tmp/exo-rx
           /tmp/exo-rx
+          cc -std=c11 -Wall -Wextra -Werror tests/exoboot_usb_passive.c -o /tmp/exo-passive
+          /tmp/exo-passive

@@ -4,6 +4,7 @@
 #include <libs/fatfs/ff.h>
 #include "../../exoboot/remote/usb_command.h"
 #include "../../exoboot/remote/usb_rx.h"
+#include "../../exoboot/remote/usb_passive.h"
 #include <usb/usbd.h>
 #include <usb/usb_session.h>
 #define EXO_STAGE_MAX (2u*1024u*1024u)
@@ -175,3 +176,82 @@ done:
     if(!result)*action=pending;
     return result;
 }
+
+/* No UI references; scheduler may service this adapter between local tasks.
+ * Only PING/STATUS/EXIT are accepted. Privileged commands stay in the
+ * explicit local-consent path until authentication and arbitration exist. */
+static struct exo_passive passive;
+static usb_ops_t passive_ops;
+static bool passive_edci;
+static int passive_result(int r)
+{
+    return r==USB_RES_OK?EXOP_OK:r==USB_ERROR_TIMEOUT?EXOP_WAIT:EXOP_FAIL;
+}
+static int passive_enum(void *ctx)
+{
+    (void)ctx;
+    int r=passive_edci?usb_device_exr_poll():xusb_device_exr_poll();
+    if(r==USB_RES_OK&&!exo_usb_running(&exo_usb_gadget_session,EXO_USB_REMOTE))return EXOP_FAIL;
+    return passive_result(r);
+}
+static int passive_receive(void *ctx,uint8_t *buf,size_t n)
+{
+    (void)ctx;
+    return passive_result(passive_ops.usb_device_ep1_out_read(buf,n,NULL,USB_XFER_START));
+}
+static int passive_bulk(bool in,size_t *n)
+{
+    if(passive_ops.usb_device_get_suspended())return EXOP_FAIL;
+    int r=passive_ops.usbd_handle_ep0_ctrl_setup(NULL);
+    if(r)return EXOP_FAIL;
+    u32 bytes=0;
+    r=passive_edci?usb_device_exr_bulk_poll(in,&bytes):xusb_device_exr_bulk_poll(in,&bytes);
+    *n=bytes;
+    return passive_result(r);
+}
+static int passive_received(void *ctx,size_t *n){(void)ctx;return passive_bulk(false,n);}
+static int passive_send(void *ctx,const uint8_t *buf,size_t n)
+{
+    (void)ctx;
+    return passive_result(passive_ops.usb_device_ep1_in_write((u8*)buf,n,NULL,USB_XFER_START));
+}
+static int passive_sent(void *ctx,size_t *n){(void)ctx;return passive_bulk(true,n);}
+static int passive_stop(void *ctx)
+{
+    (void)ctx;
+    if(!exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_REMOTE))return EXOP_FAIL;
+    passive_ops.usbd_end(true,false);
+    return exo_usb_release(&exo_usb_gadget_session,EXO_USB_REMOTE)?EXOP_OK:EXOP_FAIL;
+}
+static void passive_status(void *ctx,uint32_t *a,uint32_t *b)
+{
+    (void)ctx;*a=hw_get_chip_id();*b=sd_get_card_mounted()?1:0;
+}
+static const struct exo_passive_io passive_io={
+    passive_enum,passive_receive,passive_received,passive_send,passive_sent,passive_stop,passive_status
+};
+int exo_usb_passive_begin(u16 vid,u16 pid,bool provisioned)
+{
+    if(!provisioned||!vid||!pid||vid==0xffff||pid==0xffff||passive.phase!=EXOP_OFF)
+        return USB_ERROR_INIT;
+    if(!exo_usb_acquire(&exo_usb_gadget_session,EXO_USB_REMOTE))return USB_ERROR_INIT;
+    passive_edci=hw_get_chip_id()==GP_HIDREV_MAJOR_T210;
+    memset(&passive_ops,0,sizeof passive_ops);
+    if(passive_edci)usb_device_get_ops(&passive_ops);else xusb_device_get_ops(&passive_ops);
+    int r=passive_ops.usb_device_init();
+    if(!r)r=passive_edci?usb_device_exr_begin(vid,pid,true):xusb_device_exr_begin(vid,pid,true);
+    if(r){
+        exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_REMOTE);
+        passive_ops.usbd_end(false,true);
+        exo_usb_release(&exo_usb_gadget_session,EXO_USB_REMOTE);
+        return r;
+    }
+    exo_passive_start(&passive,rx,tx);
+    return USB_RES_OK;
+}
+int exo_usb_passive_poll(void)
+{
+    exo_passive_step(&passive,&passive_io,NULL);
+    return passive.phase!=EXOP_OFF;
+}
+void exo_usb_passive_cancel(void){exo_passive_cancel(&passive);}

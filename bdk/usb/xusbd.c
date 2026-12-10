@@ -2228,6 +2228,23 @@ int xusb_device_ep1_in_writing_finish(u32 *pending_bytes, u32 sync_tries)
 	return res;
 }
 
+/* One event-ring service per scheduler step, never the legacy wait loop. */
+int xusb_device_exr_bulk_poll(bool in,u32 *bytes)
+{
+    if(!bytes||!usbd_xotg||usbd_xotg->gadget!=USB_GADGET_EXR)return USB_ERROR_INIT;
+    *bytes=0;
+    usb_dir_t dir=in?USB_DIR_IN:USB_DIR_OUT;
+    if(usbd_xotg->tx_count[dir]){
+        int res=_xusb_ep_operation(1);
+        if(res&&res!=USB_ERROR_TIMEOUT)return res;
+        if(usbd_xotg->tx_count[dir])return USB_ERROR_TIMEOUT;
+    }
+    if(usbd_xotg->device_state!=XUSB_CONFIGURED)return USB_ERROR_XFER_ERROR;
+    *bytes=usbd_xotg->tx_bytes[dir];
+    if(!in)bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY,false);
+    return USB_RES_OK;
+}
+
 bool xusb_device_get_port_in_sleep()
 {
 	// Ejection heuristic.
