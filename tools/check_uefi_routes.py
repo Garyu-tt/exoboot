@@ -64,11 +64,11 @@ class FirmwareRoutes(unittest.TestCase):
         for action in ("action_ums_sd", "_action_ums_emmc_gpp", "_action_ums_emmc_boot0",
                        "_action_ums_emmc_boot1", "_action_ums_emuemmc_gpp",
                        "_action_ums_emuemmc_boot0", "_action_ums_emuemmc_boot1", "_action_hid_jc"):
-            self.assertRegex(tools, r"exo_ui_service_row\([^;]+,\s*" + action + r"\)")
+            self.assertRegex(tools, r'exo_ui_service_row\((?:"(?:\\.|[^"\\])*"|[^";])+?,\s*' + action + r"\)")
         self.assertIn('exo_ui_service_toggle(win, 0, "eMMC / emuMMC read-only", _emmc_read_only_toggle)', tools)
         self.assertIn("close_btn = usb_parent_close;", tools)
         self.assertIn("usb_parent_close = close_btn;", tools)
-        self.assertEqual(len(re.findall(r"exo_ui_service_row\([^;]+,\s*_emmc_backup_buttons_decider\)", emmc)), 4)
+        self.assertEqual(len(re.findall(r'exo_ui_service_row\((?:"(?:\\.|[^"\\])*"|[^";])+?,\s*_emmc_backup_buttons_decider\)', emmc)), 4)
         self.assertIn("exo_ui_service_toggle(win, 0,", emmc)
         self.assertIn("emmc_btn_ctxt.raw_emummc = false;", emmc)
         self.assertIn("emmc_btn_ctxt.emmc_usr = NULL;", emmc)
@@ -77,6 +77,20 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertLess(helper.index("lv_obj_t *sub"), helper.index("lv_obj_t *label"))
         self.assertIn("lv_btn_set_action(btn, LV_BTN_ACTION_CLICK, action);", helper)
 
+
+    def test_interface_settings_list_and_save_channel(self):
+        source = (FRONT / "gui_options.c").read_text()
+        body = source.split("lv_res_t create_win_nyx_options(", 1)[1].split("\n}\n", 1)[0]
+        for callback in ("_create_window_nyx_colors", "_home_screen_action",
+                         "_entries_columns_action", "_data_verification_action",
+                         "_create_mbox_clock_edit", "_joycon_info_dump_action"):
+            self.assertRegex(body, r",\s*" + callback + r"\)")
+        self.assertIn("exo_ui_service_page(win,", body)
+        self.assertNotIn("lv_cont_create", body)
+        self.assertIn("lv_btn_set_action(status_bar.mid, LV_BTN_ACTION_CLICK, _save_nyx_options_action);", body)
+        self.assertIn("interface_parent_close = close_btn;", source)
+        self.assertIn("close_btn = interface_parent_close;", source)
+        self.assertIn("_check_nyx_changes();", source)
 
     def test_recovery_and_boot_branding(self):
         gui = (FRONT / "gui.c").read_text()

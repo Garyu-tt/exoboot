@@ -53,3 +53,7 @@ R13 compiled successfully (frontend 483285 bytes). Artifact publication failed a
 ## R15 — native service lists
 
 USB device services now use a single-column selection page and separate three-row eMMC/raw emuMMC partition screens; the read-only setting and original USB handlers remain intact. Backup and Restore use one list each, with the raw emuMMC toggle and explicit partition selection, preserving button identity, mode and native battery/restore checks. Full-width service rows share one helper with fixed geometry; the original sidebar page width is not used for native windows. Physical layout and nested controller Back still require hardware qualification.
+
+## R16 — Interface settings
+
+The interface settings window now uses one vertical list: color theme, initial screen, extended entries, data verification, clock, and Bluetooth export. Existing config enums, handlers and independent save channel remain unchanged; closing the color theme restores the parent controller Back target. The source-level route gate now recognizes semicolons within quoted C strings instead of misinterpreting them as statement terminators. Hardware validation remains pending.
