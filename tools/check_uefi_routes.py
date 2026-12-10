@@ -193,6 +193,22 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertLess(row.index("lv_obj_t *detail"), row.index("lv_obj_t *text"))
         self.assertRegex(gui, r"_uefi_storage\([^)]*\)\s*\{[^}]*EXO_ROUTE_STORAGE")
 
+    def test_native_power_dialogs(self):
+        gui = (FRONT / "gui.c").read_text()
+        for name in ("_create_mbox_reload", "_create_mbox_reboot",
+                     "_create_mbox_reboot_ofw", "_create_mbox_poweroff"):
+            body = gui.split("static lv_res_t " + name + "(", 1)[1].split("\n}\n", 1)[0]
+            self.assertIn("_exo_dialog_panel(", body)
+            self.assertNotIn("lv_mbox_create", body)
+        self.assertIn("t210_8gb_dramid || (!normal && h_cfg.autorcm_enabled)", gui)
+        self.assertIn("if (unmatched_fuses)", gui)
+        self.assertIn("power_set_state(REBOOT_BYPASS_FUSES);", gui)
+        self.assertIn("power_set_state(REBOOT_RCM);", gui)
+        self.assertIn("power_set_state(POWER_OFF_REBOOT);", gui)
+        self.assertIn("power_set_state(POWER_OFF_RESET);", gui)
+        self.assertIn("lv_btn_set_state(btn, LV_BTN_STATE_INA);", gui)
+        self.assertIn("lv_obj_set_click(btn, false);", gui)
+
     def test_usb_service_modes(self):
         source = (FRONT / "gui_tools.c").read_text()
         self.assertIn("usbs.ro = read_only;", source)

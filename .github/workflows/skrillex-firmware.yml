@@ -52,7 +52,7 @@ jobs:
           test "$(wc -c < output/hekate_unc.bin)" -le 140288
           sha256sum output/hekate*.bin output/nyx.bin
           sha256sum output/*.bin output/*.bso > firmware-sha256.txt
-          git rev-parse HEAD > firmware-revision.txt
+          git -c safe.directory="$PWD" rev-parse HEAD > firmware-revision.txt
       - uses: actions/upload-artifact@v4
         with:
           name: exoboot-experimental-firmware

@@ -1346,12 +1346,102 @@ void reload_nyx(lv_obj_t *obj, bool force)
 	(*main_ptr)();
 }
 
-static lv_res_t reload_action(lv_obj_t *btns, const char *txt)
-{
-	if (!lv_btnm_get_pressed(btns))
-		reload_nyx(NULL, false);
+static lv_res_t _exo_dialog_close(lv_obj_t *btn);
 
-	return nyx_mbox_action(btns, txt);
+static lv_res_t _exo_reload_confirm(lv_obj_t *btn)
+{
+	_exo_dialog_close(btn);
+	reload_nyx(NULL, false);
+	return LV_RES_INV;
+}
+
+typedef struct {
+	const char *label;
+	lv_action_t action;
+	bool disabled;
+} exo_dialog_action_t;
+
+static lv_res_t _exo_dialog_close(lv_obj_t *btn)
+{
+	lv_obj_t *panel = lv_obj_get_parent(btn);
+	lv_obj_t *backdrop = lv_obj_get_parent(panel);
+	_exo_clear_focus();
+	lv_obj_del(backdrop);
+	return LV_RES_INV;
+}
+
+/* The caller owns the backdrop; button actions never depend on label text.
+ * Ordinary dialogs use the top layer so no status-bar action can leak through. */
+static void _exo_dialog_panel(lv_obj_t *backdrop, const char *heading, const char *body,
+                              bool warning, const exo_dialog_action_t *actions, unsigned count)
+{
+	static lv_style_t panel_style, heading_style, warning_style, text_style;
+	static lv_style_t button_style, pressed_style, disabled_style;
+	lv_style_copy(&panel_style, &lv_style_plain_color);
+	panel_style.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
+	panel_style.body.grad_color = panel_style.body.main_color;
+	panel_style.body.border.width = 1;
+	panel_style.body.border.color = LV_COLOR_HEX(EXO_BORDER);
+	panel_style.body.shadow.width = 0;
+	panel_style.body.radius = 0;
+	panel_style.body.padding.hor = panel_style.body.padding.ver = 0;
+	panel_style.text.color = LV_COLOR_HEX(EXO_TEXT);
+	lv_obj_t *panel = lv_obj_create(backdrop, NULL);
+	lv_obj_set_style(panel, &panel_style);
+	lv_obj_set_size(panel, 900, 340);
+	lv_obj_align(panel, NULL, LV_ALIGN_CENTER, 0, 0);
+
+	lv_style_copy(&heading_style, &hint_small_style_white);
+	heading_style.text.font = &interui_30;
+	heading_style.text.color = LV_COLOR_HEX(EXO_TEXT);
+	lv_style_copy(&warning_style, &heading_style);
+	warning_style.text.color = LV_COLOR_HEX(0xFFB44D);
+	lv_obj_t *title = lv_label_create(panel, NULL);
+	lv_obj_set_style(title, warning ? &warning_style : &heading_style);
+	lv_label_set_text(title, heading);
+	lv_obj_set_pos(title, 30, 30);
+	lv_style_copy(&text_style, &hint_small_style_white);
+	text_style.text.color = LV_COLOR_HEX(EXO_TEXT);
+	lv_obj_t *message = lv_label_create(panel, NULL);
+	lv_obj_set_style(message, &text_style);
+	lv_label_set_long_mode(message, LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(message, 840);
+	lv_label_set_text(message, body);
+	lv_obj_set_pos(message, 30, 95);
+
+	lv_style_copy(&button_style, &panel_style);
+	button_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);
+	button_style.body.grad_color = button_style.body.main_color;
+	button_style.text.font = &interui_20;
+	lv_style_copy(&pressed_style, &button_style);
+	pressed_style.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
+	pressed_style.body.grad_color = pressed_style.body.main_color;
+	pressed_style.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
+	lv_style_copy(&disabled_style, &button_style);
+	disabled_style.text.color = LV_COLOR_HEX(EXO_DISABLED_TEXT);
+	disabled_style.body.main_color = LV_COLOR_HEX(EXO_DISABLED);
+	disabled_style.body.grad_color = disabled_style.body.main_color;
+
+	unsigned width = (840 - (count - 1) * 12) / count;
+	for (unsigned i = 0; i < count; i++)
+	{
+		lv_obj_t *btn = lv_btn_create(panel, NULL);
+		lv_btn_set_fit(btn, false, false);
+		lv_btn_set_style(btn, LV_BTN_STYLE_REL, &button_style);
+		lv_btn_set_style(btn, LV_BTN_STYLE_PR, &pressed_style);
+		lv_btn_set_style(btn, LV_BTN_STYLE_INA, &disabled_style);
+		lv_obj_set_size(btn, width, 58);
+		lv_obj_set_pos(btn, 30 + i * (width + 12), 248);
+		lv_obj_t *label = lv_label_create(btn, NULL);
+		lv_label_set_text(label, actions[i].label);
+		if (actions[i].disabled)
+		{
+			lv_btn_set_state(btn, LV_BTN_STATE_INA);
+			lv_obj_set_click(btn, false);
+		}
+		else
+			lv_btn_set_action(btn, LV_BTN_ACTION_CLICK, actions[i].action);
+	}
 }
 
 static lv_obj_t *exo_sd_dialog;
@@ -1386,56 +1476,14 @@ static void _check_sd_card_removed(void *params)
 	if (!do_auto_reload && sd_get_card_removed())
 	{
 		exo_sd_dialog = exo_ui_modal_backdrop(lv_layer_top());
-		static lv_style_t panel_style, heading_style, text_style, button_style, pressed_style;
-		lv_style_copy(&panel_style, &lv_style_plain_color);
-		panel_style.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
-		panel_style.body.grad_color = panel_style.body.main_color;
-		panel_style.body.border.width = 1;
-		panel_style.body.border.color = LV_COLOR_HEX(EXO_BORDER);
-		panel_style.body.shadow.width = 0;
-		panel_style.body.padding.hor = panel_style.body.padding.ver = 0;
-		panel_style.text.color = LV_COLOR_HEX(EXO_TEXT);
-		lv_obj_t *panel = lv_obj_create(exo_sd_dialog, NULL);
-		lv_obj_set_style(panel, &panel_style);
-		lv_obj_set_size(panel, 900, 340);
-		lv_obj_align(panel, NULL, LV_ALIGN_CENTER, 0, 0);
-
-		lv_style_copy(&heading_style, &hint_small_style_white);
-		heading_style.text.font = &interui_30;
-		heading_style.text.color = LV_COLOR_HEX(0xFFB44D);
-		lv_obj_t *title = lv_label_create(panel, NULL);
-		lv_obj_set_style(title, &heading_style);
-		lv_label_set_static_text(title, "SD card disconnected");
-		lv_obj_set_pos(title, 30, 30);
-		lv_style_copy(&text_style, &hint_small_style_white);
-		text_style.text.color = LV_COLOR_HEX(EXO_TEXT);
-		lv_obj_t *message = lv_label_create(panel, NULL);
-		lv_obj_set_style(message, &text_style);
-		lv_label_set_static_text(message, "Reinsert the SD card to reload Exoboot.\n\nUse USB mass storage for host access without removing it.");
-		lv_obj_set_pos(message, 30, 95);
-
-		lv_style_copy(&button_style, &panel_style);
-		button_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);
-		button_style.body.grad_color = button_style.body.main_color;
-		button_style.text.font = &interui_20;
-		lv_style_copy(&pressed_style, &button_style);
-		pressed_style.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
-		pressed_style.body.grad_color = pressed_style.body.main_color;
-		pressed_style.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
-		const char *names[] = {h_cfg.rcm_patched ? "Reboot" : "Reboot (RCM)", "Power off", "Do not reload"};
-		const lv_action_t actions[] = {_exo_sd_reboot, _exo_sd_poweroff, _exo_sd_ignore};
-		for (unsigned i = 0; i < 3; i++)
-		{
-			lv_obj_t *btn = lv_btn_create(panel, NULL);
-			lv_btn_set_fit(btn, false, false);
-			lv_btn_set_style(btn, LV_BTN_STYLE_REL, &button_style);
-			lv_btn_set_style(btn, LV_BTN_STYLE_PR, &pressed_style);
-			lv_obj_set_size(btn, 272, 58);
-			lv_obj_set_pos(btn, 30 + i * 284, 248);
-			lv_obj_t *label = lv_label_create(btn, NULL);
-			lv_label_set_static_text(label, names[i]);
-			lv_btn_set_action(btn, LV_BTN_ACTION_CLICK, actions[i]);
-		}
+		const exo_dialog_action_t actions[] = {
+			{h_cfg.rcm_patched ? "Reboot" : "Reboot (RCM)", _exo_sd_reboot, false},
+			{"Power off", _exo_sd_poweroff, false},
+			{"Do not reload", _exo_sd_ignore, false}
+		};
+		_exo_dialog_panel(exo_sd_dialog, "SD card disconnected",
+		                  "Reinsert the SD card to reload Exoboot.\n\nUse USB mass storage for host access without removing it.",
+		                  true, actions, ARRAY_SIZE(actions));
 		do_auto_reload = true;
 	}
 	if (do_auto_reload && !sd_get_card_removed())
@@ -1472,143 +1520,99 @@ static void _nyx_emmc_issues_warning(void *params)
 	}
 }
 
-static lv_res_t _reboot_ofw_action(lv_obj_t *btns, const char *txt)
+static lv_res_t _exo_reboot_ofw_confirm(lv_obj_t *btn)
 {
-	if (!lv_btnm_get_pressed(btns))
-		power_set_state(REBOOT_BYPASS_FUSES);
-
-	return nyx_mbox_action(btns, txt);
+	_exo_dialog_close(btn);
+	power_set_state(REBOOT_BYPASS_FUSES);
+	return LV_RES_INV;
 }
 
-static lv_res_t _create_mbox_reboot_ofw()
+static lv_res_t _create_mbox_reboot_ofw(void)
 {
-	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
-
-	static const char * mbox_btn_map[] = { "\221OK", "\221Cancel", "" };
-	lv_obj_t *mbox = lv_mbox_create(dark_bg, NULL);
-	lv_mbox_set_recolor_text(mbox, true);
-	lv_obj_set_width(mbox, LV_HOR_RES * 2 / 3);
-
-	lv_mbox_set_text(mbox,
-		"#FF8000 Warning#\n\n"
-		"#FFDD00 Your real DRAM ID does not match your RAM!#\n"
-		"#FFDD00 Density and rank differ!#\n\n"
-		"#FFDD00 Choosing to boot that way will cause #\n"
-		"#FFDD00 performance degradation or even crashes.#\n\n"
-		"Do you really want to boot via OFW method?#");
-
-	lv_mbox_add_btns(mbox, mbox_btn_map, _reboot_ofw_action);
-
-	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-	lv_obj_set_top(mbox, true);
-
+	const exo_dialog_action_t actions[] = {
+		{"Cancel", _exo_dialog_close, false}, {"Boot OFW", _exo_reboot_ofw_confirm, false}
+	};
+	_exo_dialog_panel(exo_ui_modal_backdrop(lv_layer_top()), "DRAM mismatch",
+	                  "The real DRAM ID does not match the installed RAM. Density and rank differ.\n\nBooting OFW may degrade performance or cause crashes.",
+	                  true, actions, ARRAY_SIZE(actions));
 	return LV_RES_OK;
 }
 
-static lv_res_t _reboot_action(lv_obj_t *btns, const char *txt)
+static bool _exo_reboot_8gb_t210(void)
 {
-	u32 btnidx = lv_btnm_get_pressed(btns);
-
-	u8 dram_id     = fuse_read_dramid(true);
-	u8 dram_id_adj = fuse_read_dramid(false);
-
-	// No OFW support if fuses burnt to 7. Custom secmon is mandatory.
-	bool t210_8gb_dramid = !h_cfg.t210b01 && dram_id     == LPDDR4_ICOSA_8GB_SAMSUNG_K4FBE3D4HM_MGXX;
-	// Warn against OFW if T210B01 and dram id has the wrong density and ranks with actual ram.
-	bool unmatched_fuses =  h_cfg.t210b01 && dram_id_adj == LPDDR4X_AULA_8GB_SAMSUNG_K4UBE3D4AA_MGCL && dram_id != dram_id_adj;
-
-	switch (btnidx)
-	{
-	case 0:
-		if (unmatched_fuses)
-			_create_mbox_reboot_ofw();
-		else
-			power_set_state(REBOOT_BYPASS_FUSES);
-		break;
-	case 1:
-		if (h_cfg.rcm_patched && !t210_8gb_dramid)
-			power_set_state(POWER_OFF_REBOOT);
-		else
-			power_set_state(REBOOT_RCM);
-		break;
-	}
-
-	return nyx_mbox_action(btns, txt);
+	return !h_cfg.t210b01 && fuse_read_dramid(true) == LPDDR4_ICOSA_8GB_SAMSUNG_K4FBE3D4HM_MGXX;
 }
 
-static lv_res_t _poweroff_action(lv_obj_t *btns, const char *txt)
+static lv_res_t _exo_reboot_ofw(lv_obj_t *btn)
 {
-	if (!lv_btnm_get_pressed(btns))
-		power_set_state(POWER_OFF_RESET);
+	bool t210_8gb_dramid = _exo_reboot_8gb_t210();
+	if (t210_8gb_dramid || (!h_cfg.rcm_patched && h_cfg.autorcm_enabled))
+		return LV_RES_OK;
+	u8 dram_id = fuse_read_dramid(true);
+	u8 dram_id_adj = fuse_read_dramid(false);
+	bool unmatched_fuses = h_cfg.t210b01 && dram_id_adj == LPDDR4X_AULA_8GB_SAMSUNG_K4UBE3D4AA_MGCL && dram_id != dram_id_adj;
+	_exo_dialog_close(btn);
+	if (unmatched_fuses)
+		_create_mbox_reboot_ofw();
+	else
+		power_set_state(REBOOT_BYPASS_FUSES);
+	return LV_RES_INV;
+}
 
-	return nyx_mbox_action(btns, txt);
+static lv_res_t _exo_reboot_native(lv_obj_t *btn)
+{
+	bool t210_8gb_dramid = _exo_reboot_8gb_t210();
+	_exo_dialog_close(btn);
+	if (h_cfg.rcm_patched && !t210_8gb_dramid)
+		power_set_state(POWER_OFF_REBOOT);
+	else
+		power_set_state(REBOOT_RCM);
+	return LV_RES_INV;
+}
+
+static lv_res_t _exo_poweroff_confirm(lv_obj_t *btn)
+{
+	_exo_dialog_close(btn);
+	power_set_state(POWER_OFF_RESET);
+	return LV_RES_INV;
 }
 
 static lv_res_t _create_mbox_reload(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
-
-	static const char * mbox_btn_map[] = { "\221Reload", "\221Cancel", "" };
-	lv_obj_t *mbox = lv_mbox_create(dark_bg, NULL);
-	lv_mbox_set_recolor_text(mbox, true);
-	lv_obj_set_width(mbox, LV_HOR_RES * 4 / 10);
-
-	lv_mbox_set_text(mbox, "#FF8000 Do you really want#\n#FF8000 to reload Exoboot?#\n\n"
-		"This also checks\n#96FF00 bootloader/exoboot-update.bin#\nfor Exoboot updates");
-
-	lv_mbox_add_btns(mbox, mbox_btn_map, reload_action);
-
-	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-	lv_obj_set_top(mbox, true);
-
+	(void)btn;
+	const exo_dialog_action_t actions[] = {
+		{"Cancel", _exo_dialog_close, false}, {"Reload", _exo_reload_confirm, false}
+	};
+	_exo_dialog_panel(exo_ui_modal_backdrop(lv_layer_top()), "Reload Exoboot?",
+	                  "Restart the firmware and check bootloader/exoboot-update.bin for updates.",
+	                  false, actions, ARRAY_SIZE(actions));
 	return LV_RES_OK;
 }
 
 static lv_res_t _create_mbox_reboot(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
-
-	static const char * mbox_btn_map[] = { "\221OFW", "\221RCM", "\221Cancel", "" };
-	static const char * mbox_btn_map_autorcm[] = { "\261OFW", "\221RCM", "\221Cancel", "" };
-	static const char * mbox_btn_map_patched[] = { "\221OFW", "\221Normal", "\221Cancel", "" };
-	lv_obj_t *mbox = lv_mbox_create(dark_bg, NULL);
-	lv_mbox_set_recolor_text(mbox, true);
-	lv_obj_set_width(mbox, LV_HOR_RES / 2);
-
-	lv_mbox_set_text(mbox, "#FF8000 Choose where to reboot:#");
-
-	// No OFW support if fuses burnt to 7. Custom secmon is mandatory.
-	bool t210_8gb_dramid = !h_cfg.t210b01 && fuse_read_dramid(true) == LPDDR4_ICOSA_8GB_SAMSUNG_K4FBE3D4HM_MGXX;
-
-	if (h_cfg.rcm_patched && !t210_8gb_dramid)
-		lv_mbox_add_btns(mbox, mbox_btn_map_patched, _reboot_action);
-	else if (t210_8gb_dramid)
-		lv_mbox_add_btns(mbox, mbox_btn_map_autorcm, _reboot_action);
-	else
-		lv_mbox_add_btns(mbox, !h_cfg.autorcm_enabled ? mbox_btn_map : mbox_btn_map_autorcm, _reboot_action);
-
-	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-	lv_obj_set_top(mbox, true);
-
+	(void)btn;
+	bool t210_8gb_dramid = _exo_reboot_8gb_t210();
+	bool normal = h_cfg.rcm_patched && !t210_8gb_dramid;
+	const exo_dialog_action_t actions[] = {
+		{"Cancel", _exo_dialog_close, false},
+		{"OFW", _exo_reboot_ofw, t210_8gb_dramid || (!normal && h_cfg.autorcm_enabled)},
+		{normal ? "Normal" : "RCM", _exo_reboot_native, false}
+	};
+	_exo_dialog_panel(exo_ui_modal_backdrop(lv_layer_top()), "Reboot console",
+	                  "Choose a reboot destination. Unavailable boot modes are disabled.",
+	                  false, actions, ARRAY_SIZE(actions));
 	return LV_RES_OK;
 }
 
 static lv_res_t _create_mbox_poweroff(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
-
-	static const char * mbox_btn_map[] = { "\221Power Off", "\221Cancel", "" };
-	lv_obj_t *mbox = lv_mbox_create(dark_bg, NULL);
-	lv_mbox_set_recolor_text(mbox, true);
-	lv_obj_set_width(mbox, LV_HOR_RES * 4 / 10);
-
-	lv_mbox_set_text(mbox, "#FF8000 Do you really want#\n#FF8000 to power off?#");
-
-	lv_mbox_add_btns(mbox, mbox_btn_map, _poweroff_action);
-
-	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-	lv_obj_set_top(mbox, true);
-
+	(void)btn;
+	const exo_dialog_action_t actions[] = {
+		{"Cancel", _exo_dialog_close, false}, {"Power off", _exo_poweroff_confirm, false}
+	};
+	_exo_dialog_panel(exo_ui_modal_backdrop(lv_layer_top()), "Power off?",
+	                  "Shut down the console.", true, actions, ARRAY_SIZE(actions));
 	return LV_RES_OK;
 }
 

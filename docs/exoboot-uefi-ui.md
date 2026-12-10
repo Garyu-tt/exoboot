@@ -45,3 +45,7 @@ The firmware workflow now creates a commit-bound non-flashing test overlay after
 ## R13 — physical feedback / layout reset
 
 Switch Lite photographs confirmed the R11 frontend boots and all nine old tabs display. They exposed overlapping tabs and About labels, unsupported `%u` in BDK `s_printf`, poor two-column density, and legacy SD-removal modal. R13 keeps the hardware/backend and boot logo but replaces visible tab navigation with a real left sidebar, uses one-column lists, splits storage/maintenance/exit, and replaces the SD-removal modal with native controls. A new build and physical check are required; no other legacy modal is claimed migrated. Prior R11 commit c054e24 remains a rollback point.
+
+## R14 — native power dialogs and packaging repair
+
+R13 compiled successfully (frontend 483285 bytes). Artifact publication failed after compilation because Git rejected repository ownership in the build container. The firmware workflow now uses a per-command safe.directory exception for its exact checkout. The SD-removal, reload, shutdown, reboot destination and DRAM mismatch confirmation use one native top-layer dialog panel, retaining the original power operations, OFW availability checks and DRAM warning. Remaining legacy dialogs are not yet migrated. Physical appearance and controller navigation require new hardware verification.
