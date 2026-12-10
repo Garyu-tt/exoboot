@@ -2259,14 +2259,14 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
 {
     (void)btn;
     _exo_dashboard_dismiss();
-    lv_obj_t *win = nyx_create_standard_window("Exoboot | A57 JIT diagnostics", NULL);
+    lv_obj_t *win = nyx_create_standard_window("Exoboot | A57 JIT EL3 fix", NULL);
     lv_obj_t *label = lv_label_create(win, NULL);
     lv_obj_set_pos(label, 24, 16);
     lv_label_set_static_text(label, "Read-only A57 test. No guest OS or NAND access.");
     static u8 image[0x100000] __attribute__((aligned(4096)));
     static const u8 expected_sha[32] = {
-        0xf4,0x2f,0x32,0xc3,0x7c,0x42,0xe4,0xb6,0x1f,0x51,0xfc,0x8a,0x3f,0x72,0xd7,0x7e,
-        0x64,0x10,0x83,0x39,0x91,0xc1,0xb6,0x8c,0x52,0x76,0xfc,0x57,0x12,0x2e,0x68,0xde
+        0x7f,0x2d,0xc7,0x6c,0x9f,0x37,0xd5,0x7f,0xae,0x03,0xae,0xae,0x5a,0x4a,0xbc,0x2d,
+        0x2b,0xad,0xdf,0xfb,0xf2,0x6e,0xaf,0xf4,0xba,0xa4,0x6e,0xaf,0xc4,0x97,0xbc,0x6c
     };
     bool mounted_here = !sd_get_card_mounted();
     if (mounted_here && sd_mount()) {
@@ -2276,7 +2276,7 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     FIL f;
     UINT got = 0;
     bool valid = false;
-    if (f_open(&f, "skrillex/ccplex-jit-diag.bin", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
+    if (f_open(&f, "skrillex/ccplex-jit-fp.bin", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
         valid = f_size(&f) == sizeof image && f_read(&f, image, sizeof image, &got) == FR_OK && got == sizeof image;
         if (f_close(&f) != FR_OK) valid = false;
     }
@@ -2304,11 +2304,11 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     u32 done = r[0], lo = r[2], hi = r[3], status = r[4], pc = r[8], pchi = r[9];
     u32 count = r[10], memlo = r[12], memhi = r[13], r8lo = r[14], r8hi = r[15];
     bool pass = done == 0x534B5233 && !status && !hi && lo == 12 && pc == 0x400013 && !pchi &&
-        count == 7 && r[11] == 4376 && memlo == 12 && !memhi && r8lo == 12 && !r8hi;
+        r[17] == 10 && r[18] == 12 && !r[19] && !(r[29] & 0x400) && r[30] == 1 && count == 7 && r[11] == 4376 && memlo == 12 && !memhi && r8lo == 12 && !r8hi;
     char line[600];
-    s_printf(line, "%s\nRuntime x86 -> ARM64: loop + store + load\nMAILBOX=%08X STATUS=%08X\nRAX=%08X%08X\nMEM=%08X%08X\nR8=%08X%08X\nNEXT_PC=%08X%08X\nDISPATCHES=%d GENERATED_BYTES=%d\nSTAGE=%d EL=%d EXC=%08X\nESR=%08X%08X ELR_REL=%08X%08X\nFAR=%08X%08X\nINFLIGHT_PC=%08X BLOCK=%d",
+    s_printf(line, "%s\nRuntime x86 -> ARM64: loop + store + load\nMAILBOX=%08X STATUS=%08X\nRAX=%08X%08X\nMEM=%08X%08X\nR8=%08X%08X\nNEXT_PC=%08X%08X\nDISPATCHES=%d GENERATED_BYTES=%d\nSTAGE=%d EL=%d EXC=%08X\nESR=%08X%08X ELR_REL=%08X%08X\nFAR=%08X%08X\nINFLIGHT_PC=%08X BLOCK=%d\nCPTR=%08X -> %08X SIMD=%d",
         pass ? "SKRILLEX A57 JIT PASS" : "SKRILLEX A57 JIT FAILED",
-        done, status, hi, lo, memhi, memlo, r8hi, r8lo, pchi, pc, count, r[11], r[17], r[18] >> 2, r[19], r[21], r[20], r[23], r[22], r[25], r[24], r[26], r[27]);
+        done, status, hi, lo, memhi, memlo, r8hi, r8lo, pchi, pc, count, r[11], r[17], r[18] >> 2, r[19], r[21], r[20], r[23], r[22], r[25], r[24], r[26], r[27], r[28], r[29], r[30]);
     lv_label_set_text(label, line);
     return LV_RES_INV;
 }
