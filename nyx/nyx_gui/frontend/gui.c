@@ -2259,14 +2259,14 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
 {
     (void)btn;
     _exo_dashboard_dismiss();
-    lv_obj_t *win = nyx_create_standard_window("Exoboot | A57 multiblock test", NULL);
+    lv_obj_t *win = nyx_create_standard_window("Exoboot | A57 runtime translation", NULL);
     lv_obj_t *label = lv_label_create(win, NULL);
     lv_obj_set_pos(label, 24, 16);
     lv_label_set_static_text(label, "Read-only A57 test. No guest OS or NAND access.");
-    static u8 image[0x4000] __attribute__((aligned(4096)));
+    static u8 image[0x100000] __attribute__((aligned(4096)));
     static const u8 expected_sha[32] = {
-        0x26,0x16,0x77,0xb4,0x6a,0x29,0xb5,0x20,0xf5,0x64,0xf0,0x61,0xa6,0x11,0x0c,0x20,
-        0x04,0x3a,0x75,0x7d,0x44,0x55,0x50,0xe0,0xa4,0x3d,0x41,0x05,0xd1,0x11,0x0d,0x12
+        0x56,0xe6,0x06,0xad,0xf5,0xed,0x25,0x76,0x5e,0xe7,0x21,0xee,0x55,0x3a,0x01,0xb4,
+        0x1b,0x5c,0x56,0xd3,0x05,0x59,0x68,0x03,0x05,0x3f,0x47,0x66,0x0b,0xf3,0x68,0x90
     };
     bool mounted_here = !sd_get_card_mounted();
     if (mounted_here && sd_mount()) {
@@ -2276,7 +2276,7 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     FIL f;
     UINT got = 0;
     bool valid = false;
-    if (f_open(&f, "skrillex/ccplex-multi.bin", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
+    if (f_open(&f, "skrillex/ccplex-jit.bin", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
         valid = f_size(&f) == sizeof image && f_read(&f, image, sizeof image, &got) == FR_OK && got == sizeof image;
         if (f_close(&f) != FR_OK) valid = false;
     }
@@ -2286,26 +2286,29 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
         lv_label_set_static_text(label, "Missing/invalid pinned A57 image. No CPU launch.");
         return LV_RES_INV;
     }
-    /* Inputs for the generated four-block loop, store, load and return.
+    /* Raw x86 instructions supplied to the A57 runtime after hash verification.
      * Wire format: little-endian 64-bit values, no pointer to BPMP objects. */
-    volatile u32 *m = (volatile u32 *)(image + 0x1100);
+    static const u8 guest[] = {0x48,0x01,0xd8,0x48,0x83,0xe9,0x01,0x75,0xf7,0x48,0x89,0x02,0x4c,0x8b,0x02,0x4c,0x89,0xc0,0xc3};
+    memcpy(image + 0x1100, guest, sizeof guest);
+    *(volatile u32 *)(image + 0x1040) = sizeof guest;
+    volatile u32 *m = (volatile u32 *)(image + 0x2000);
     m[0] = 0; m[1] = 0;
     m[2] = 4; m[4] = 0x500000; m[6] = 3;
     m[64] = 0;
     bpmp_mmu_maintenance(BPMP_MMU_MAINT_CLN_INV_WAY, false);
     ccplex_boot_cpu0((u32)image, false);
-    msleep(100);
+    msleep(1000);
     ccplex_powergate_cpu0();
     bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY, false);
     volatile u32 *r = (volatile u32 *)(image + 0x1000);
     u32 done = r[0], lo = r[2], hi = r[3], status = r[4], pc = r[8], pchi = r[9];
     u32 count = r[10], memlo = r[12], memhi = r[13], r8lo = r[14], r8hi = r[15];
-    bool pass = done == 0x534B5232 && !status && !hi && lo == 12 && pc == 0x400013 && !pchi &&
-        count == 7 && memlo == 12 && !memhi && r8lo == 12 && !r8hi;
-    char line[320];
-    s_printf(line, "%s\n4 translated blocks: loop + store + load + return\nMAILBOX=%08X STATUS=%08X\nRAX=%08X%08X\nMEM=%08X%08X\nR8=%08X%08X\nNEXT_PC=%08X%08X\nDISPATCHES=%d",
-        pass ? "SKRILLEX A57 MULTIBLOCK PASS" : "SKRILLEX A57 MULTIBLOCK FAILED",
-        done, status, hi, lo, memhi, memlo, r8hi, r8lo, pchi, pc, count);
+    bool pass = done == 0x534B5233 && !status && !hi && lo == 12 && pc == 0x400013 && !pchi &&
+        count == 7 && r[11] == 4376 && memlo == 12 && !memhi && r8lo == 12 && !r8hi;
+    char line[384];
+    s_printf(line, "%s\nRuntime x86 -> ARM64: loop + store + load\nMAILBOX=%08X STATUS=%08X\nRAX=%08X%08X\nMEM=%08X%08X\nR8=%08X%08X\nNEXT_PC=%08X%08X\nDISPATCHES=%d GENERATED_BYTES=%d",
+        pass ? "SKRILLEX A57 JIT PASS" : "SKRILLEX A57 JIT FAILED",
+        done, status, hi, lo, memhi, memlo, r8hi, r8lo, pchi, pc, count, r[11]);
     lv_label_set_text(label, line);
     return LV_RES_INV;
 }
@@ -2366,7 +2369,7 @@ static lv_res_t _exo_dashboard_open(lv_obj_t *btn)
 	_exo_dashboard_card(win, 48, 84, "Systems", "Open existing boot entries", _exo_dashboard_systems);
 	_exo_dashboard_card(win, 430, 84, "Images", "Legacy emuMMC manager", _exo_dashboard_images);
 	_exo_dashboard_card(win, 812, 84, "Hardware", "Console information", _exo_dashboard_hardware);
-	_exo_dashboard_card(win, 48, 278, "Skrillex", "A57 multiblock hardware test", _exo_dashboard_skrillex_probe);
+	_exo_dashboard_card(win, 48, 278, "Skrillex", "A57 runtime x86 translation", _exo_dashboard_skrillex_probe);
 	_exo_dashboard_card(win, 430, 278, "Tools", "Existing Nyx tools", _exo_dashboard_tools);
 	_exo_dashboard_card(win, 812, 278, "Classic Nyx", "Return to original interface", _exo_dashboard_close);
 
