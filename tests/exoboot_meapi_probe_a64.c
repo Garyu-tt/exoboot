@@ -32,7 +32,24 @@ static struct shared *map(int fd){
 int main(int argc,char **argv){
     assert(argc==2);int fd=open(argv[1],O_RDWR);assert(fd>=0);
     struct shared *s=map(fd);close(fd);
+#ifdef MEAPI_RAW_IMAGE
+    const char *image=getenv("MEAPI_RAW_IMAGE");
+    assert(image);
+    int image_fd=open(image,O_RDONLY);assert(image_fd>=0);
+    off_t size=lseek(image_fd,0,SEEK_END);assert(size>0&&size<=8192);
+    assert(lseek(image_fd,0,SEEK_SET)==0);
+    void *code=mmap(NULL,(size_t)size,PROT_READ|PROT_WRITE,MAP_PRIVATE,image_fd,0);
+    assert(code!=MAP_FAILED);close(image_fd);
+    assert(!mprotect(code,(size_t)size,PROT_READ|PROT_EXEC));
+    __builtin___clear_cache(code,(char*)code+size);
+    typedef int (*entry_t)(volatile uint32_t*,uint32_t,uint32_t(*)(void*),void*,struct meapi_probe_report*);
+    entry_t entry=(entry_t)code;
+    printf("Raw A64 image mapped at %p (%ld bytes)\n",code,(long)size);
+    int rc=entry((volatile uint32_t*)s->words,42,clock_ms,NULL,&s->report);
+    munmap(code,(size_t)size);
+#else
     int rc=meapi_a64_probe((volatile uint32_t*)s->words,42,clock_ms,NULL,&s->report);
+#endif
     munmap(s,sizeof *s);return rc?1:0;
 }
 #else
