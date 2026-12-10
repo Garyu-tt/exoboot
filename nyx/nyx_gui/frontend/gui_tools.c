@@ -819,67 +819,88 @@ static lv_res_t _create_window_unset_abit_tool(lv_obj_t *btn)
 	// Disable buttons.
 	nyx_window_toggle_buttons(win, true);
 
-	lv_obj_t *desc = lv_cont_create(win, NULL);
-	lv_obj_set_size(desc, LV_HOR_RES * 10 / 11, LV_VER_RES - (LV_DPI * 11 / 7) * 4);
+	lv_obj_t *page=lv_win_get_content(win);
+    lv_page_set_style(page,LV_PAGE_STYLE_BG,&lv_style_transp_tight);
+    lv_page_set_style(page,LV_PAGE_STYLE_SCRL,&lv_style_transp_tight);
+    lv_page_set_scrl_layout(page,LV_LAYOUT_OFF);
+    lv_page_set_scrl_fit(page,false,false);
+    lv_page_set_scrl_height(page,560);
+    static lv_style_t pane;
+    lv_style_copy(&pane,&lv_style_plain);
+    pane.body.main_color=LV_COLOR_HEX(EXO_SURFACE);
+    pane.body.grad_color=pane.body.main_color;
+    pane.body.border.width=1;
+    pane.body.border.color=LV_COLOR_HEX(EXO_BORDER);
+    pane.body.radius=EXO_UI_RADIUS;
+    pane.body.padding.hor=pane.body.padding.ver=0;
+    pane.text.color=LV_COLOR_HEX(EXO_TEXT);
+    lv_obj_t *status=lv_obj_create(page,NULL);
+    lv_obj_set_style(status,&pane);
+    lv_obj_set_pos(status,32,16);
+    lv_obj_set_size(status,1216,100);
+    lv_obj_t *title=lv_label_create(status,NULL);
+    lv_label_set_static_text(title,SYMBOL_SD "  SD filesystem / Archive attributes");
+    lv_obj_set_pos(title,16,10);
+    lv_obj_t *lb_desc=lv_label_create(status,NULL);
+    lv_label_set_long_mode(lb_desc,LV_LABEL_LONG_BREAK);
+    lv_label_set_recolor(lb_desc,true);
+    lv_obj_set_width(lb_desc,1184);
+    lv_obj_set_pos(lb_desc,16,48);
+    lv_label_set_static_text(lb_desc,"Preparing SD card...");
+    lv_obj_t *progress=lv_obj_create(page,NULL);
+    lv_obj_set_style(progress,&pane);
+    lv_obj_set_pos(progress,32,132);
+    lv_obj_set_size(progress,1216,216);
+    lv_obj_t *progress_title=lv_label_create(progress,NULL);
+    lv_label_set_static_text(progress_title,SYMBOL_LIST "  Current operation");
+    lv_obj_set_pos(progress_title,16,10);
+    lv_obj_t *lb_val=lv_label_create(progress,NULL);
+    lv_obj_set_style(lb_val,&monospace_text);
+    lv_label_set_long_mode(lb_val,LV_LABEL_LONG_DOT);
+    lv_label_set_recolor(lb_val,false);
+    lv_obj_set_size(lb_val,1184,150);
+    lv_obj_set_pos(lb_val,16,48);
+    lv_label_set_static_text(lb_val,"Waiting...");
+    lv_obj_t *summary=lv_obj_create(page,NULL);
+    lv_obj_set_style(summary,&pane);
+    lv_obj_set_pos(summary,32,364);
+    lv_obj_set_size(summary,1216,176);
+    lv_obj_t *summary_title=lv_label_create(summary,NULL);
+    lv_label_set_static_text(summary_title,SYMBOL_INFO "  Result");
+    lv_obj_set_pos(summary_title,16,10);
+    lv_obj_t *lb_desc2=lv_label_create(summary,NULL);
+    lv_label_set_long_mode(lb_desc2,LV_LABEL_LONG_BREAK);
+    lv_label_set_recolor(lb_desc2,true);
+    lv_obj_set_width(lb_desc2,1184);
+    lv_obj_set_pos(lb_desc2,16,48);
+    lv_label_set_static_text(lb_desc2,"Not completed.");
+    if(sd_mount()){
+        lv_label_set_static_text(lb_desc,"#FFDD00 Failed to init SD!#");
+    }else{
+        char *path=malloc(0x1000);
+        if(!path){
+            lv_label_set_static_text(lb_desc,"#FFDD00 Insufficient memory.#");
+            sd_unmount();
+        }else{
+            path[0]=0;
+            lv_label_set_static_text(lb_desc,"Traversing all SD card files...");
+            lv_label_set_static_text(lb_val,"");
+            manual_system_maintenance(true);
+            u32 total[4]={0};
+            FRESULT scan_result=_fix_attributes(lb_val,path,total);
+            sd_unmount();
+            char result[320];
+            s_printf(result,"Archive bits unset: %d   |   Set: %d\nFolder access errors: %d   |   Attribute errors: %d\nScan result: %d",
+                     total[1],total[0],total[2],total[3],scan_result);
+            lv_label_set_text(lb_desc2,result);
+            lv_label_set_static_text(lb_desc,(scan_result!=FR_OK||total[2]||total[3])?
+                "#FFDD00 Completed with errors. Check filesystem.#":
+                "#96FF00 Completed.#");
+            free(path);
+        }
+    }
 
-	lv_obj_t * lb_desc = lv_label_create(desc, NULL);
-	lv_label_set_long_mode(lb_desc, LV_LABEL_LONG_BREAK);
-	lv_label_set_recolor(lb_desc, true);
-
-	if (sd_mount())
-	{
-		lv_label_set_text(lb_desc, "#FFDD00 Failed to init SD!#");
-		lv_obj_set_width(lb_desc, lv_obj_get_width(desc));
-	}
-	else
-	{
-		lv_label_set_text(lb_desc, "#00DDFF Traversing all SD card files!#\nThis may take some time...");
-		lv_obj_set_width(lb_desc, lv_obj_get_width(desc));
-
-		lv_obj_t *val = lv_cont_create(win, NULL);
-		lv_obj_set_size(val, LV_HOR_RES * 10 / 11, LV_VER_RES - (LV_DPI * 11 / 7) * 4);
-
-		lv_obj_t * lb_val = lv_label_create(val, lb_desc);
-
-		char *path = malloc(0x1000);
-		path[0] = 0;
-
-		lv_label_set_text(lb_val, "");
-		lv_obj_set_width(lb_val, lv_obj_get_width(val));
-		lv_obj_align(val, desc, LV_ALIGN_OUT_BOTTOM_LEFT, 0, 0);
-
-		u32 total[4] = { 0 };
-		_fix_attributes(lb_val, path, total);
-
-		sd_unmount();
-
-		lv_obj_t *desc2 = lv_cont_create(win, NULL);
-		lv_obj_set_size(desc2, LV_HOR_RES * 10 / 11, LV_VER_RES - (LV_DPI * 11 / 7) * 4);
-		lv_obj_t * lb_desc2 = lv_label_create(desc2, lb_desc);
-
-		char *txt_buf = (char *)malloc(0x500);
-
-		if (!total[0] && !total[1])
-			s_printf(txt_buf, "#96FF00 Done! No change was needed.#");
-		else
-			s_printf(txt_buf, "#96FF00 Done! Archive bits fixed:# #FF8000 %d unset and %d set!#", total[1], total[0]);
-
-		// Check errors.
-		if (total[2] || total[3])
-		{
-			s_printf(txt_buf, "\n\n#FFDD00 Errors: folder accesses: %d, arc bit fixes: %d!#\n"
-					          "#FFDD00 Filesystem should be checked for errors.#",
-					          total[2], total[3]);
-		}
-
-		lv_label_set_text(lb_desc2, txt_buf);
-		lv_obj_set_width(lb_desc2, lv_obj_get_width(desc2));
-		lv_obj_align(desc2, val, LV_ALIGN_OUT_BOTTOM_RIGHT, 0, 0);
-
-		free(path);
-	}
-
-	// Enable buttons.
+    // Enable buttons.
 	nyx_window_toggle_buttons(win, false);
 
 	return LV_RES_OK;

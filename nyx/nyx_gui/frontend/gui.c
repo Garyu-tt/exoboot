@@ -3035,7 +3035,7 @@ static void _exo_create_sidebar(lv_obj_t *scr)
     brand_sub.text.color=LV_COLOR_HEX(EXO_MUTED);
     lv_obj_t *edition=lv_label_create(side,NULL);
     lv_obj_set_style(edition,&brand_sub);
-    lv_label_set_static_text(edition,"OBSIDIAN / UEFI");
+    lv_label_set_static_text(edition,"OBSIDIAN / FIRMWARE");
     lv_obj_set_pos(edition,72,47);
 
 	lv_style_copy(&idle, &bg);
@@ -3053,7 +3053,7 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 		{EXO_ROUTE_EZ, "Overview", SYMBOL_INFO}, {EXO_ROUTE_BOOT, "Boot", SYMBOL_LIST},
 		{EXO_ROUTE_SETUP, "Setup", SYMBOL_SETTINGS}, {EXO_ROUTE_HARDWARE, "Hardware", SYMBOL_CHIP},
 		{EXO_ROUTE_STORAGE, "Storage", SYMBOL_DRIVE}, {EXO_ROUTE_VIRTUAL, "Virtual", SYMBOL_MODULES},
-		{EXO_ROUTE_USB, "USB", SYMBOL_USB}, {EXO_ROUTE_REMOTE, "Remote Management", SYMBOL_CIRCUIT},
+		{EXO_ROUTE_USB, "USB", SYMBOL_USB}, {EXO_ROUTE_REMOTE, "Remote", SYMBOL_CIRCUIT},
         {EXO_ROUTE_TOOLS, "Maintenance", SYMBOL_EDIT},
 		{EXO_ROUTE_RECOVERY, "Recovery", SYMBOL_REFRESH}, {EXO_ROUTE_ABOUT, "About", SYMBOL_FILE_ALT},
 		{EXO_ROUTE_EXIT, "Exit", SYMBOL_POWER}

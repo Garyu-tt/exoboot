@@ -13,28 +13,48 @@ static u8 tx[USB_EP_BUFFER_ALIGN] __attribute__((aligned(USB_EP_BUFFER_ALIGN)));
 static u8 data[EXO_STAGE_CHUNK] __attribute__((aligned(USB_EP_BUFFER_ALIGN)));
 /* Poll the same outstanding OUT transaction until it completes. A timeout
  * never queues a second TRB. Local cancellation and disconnect tear down. */
-static int exo_read(usb_ops_t *ops,u8 *buf,u32 len,void (*maintenance)(bool)) {
-    struct exo_rx rx_state={0};
-    if(!exo_rx_begin(&rx_state,len))return USB_ERROR_XFER_ERROR;
-    u32 got=0,last=get_tmr_ms();
+/* Split submit from polling. The caller owns the buffer until completion or
+ * controller teardown. The existing synchronous wrapper remains compatible.
+ * A poll can still process controller EP0 events; it is not an IRQ handler. */
+static int exo_read_begin(usb_ops_t *ops,struct exo_rx *state,u8 *buf,u32 len){
+    if(!exo_rx_begin(state,len))return USB_ERROR_XFER_ERROR;
     memset(buf,0,len);
     int res=ops->usb_device_ep1_out_read(buf,len,NULL,USB_XFER_START);
+    if(res)exo_rx_poll(state,0,1,0);
+    return res;
+}
+static int exo_read_step(usb_ops_t *ops,struct exo_rx *state){
+    if(state->phase!=EXO_RX_PENDING)return USB_ERROR_XFER_ERROR;
+    if(btn_read_vol()==(BTN_VOL_UP|BTN_VOL_DOWN)||ops->usb_device_get_suspended()){
+        exo_rx_poll(state,0,1,0);
+        return USB_ERROR_USER_ABORT;
+    }
+    int res=ops->usbd_handle_ep0_ctrl_setup(NULL);
+    if(res){
+        exo_rx_poll(state,0,1,0);
+        return res;
+    }
+    u32 got=0;
+    res=ops->usb_device_ep1_out_reading_finish(&got,50000);
+    exo_rx_poll(state,res==USB_ERROR_TIMEOUT,
+                res!=USB_RES_OK&&res!=USB_ERROR_TIMEOUT,got);
+    return res?res:(state->phase==EXO_RX_COMPLETE?USB_RES_OK:USB_ERROR_XFER_ERROR);
+}
+static int exo_read(usb_ops_t *ops,u8 *buf,u32 len,void (*maintenance)(bool)){
+    struct exo_rx state={0};
+    u32 last=get_tmr_ms();
+    int res=exo_read_begin(ops,&state,buf,len);
     if(res)return res;
-    do {
-        if(btn_read_vol()==(BTN_VOL_UP|BTN_VOL_DOWN)||ops->usb_device_get_suspended())
-            return USB_ERROR_USER_ABORT;
-        res=ops->usbd_handle_ep0_ctrl_setup(NULL);
-        if(res)return res;
-        res=ops->usb_device_ep1_out_reading_finish(&got,50000);
-        exo_rx_poll(&rx_state,res==USB_ERROR_TIMEOUT,
-                    res!=USB_RES_OK&&res!=USB_ERROR_TIMEOUT,got);
+    do{
+        res=exo_read_step(ops,&state);
         if((u32)(get_tmr_ms()-last)>=5000){
             if(maintenance)maintenance(false);
             last=get_tmr_ms();
         }
-    }while(rx_state.phase==EXO_RX_PENDING);
-    return res?res:(rx_state.phase==EXO_RX_COMPLETE?USB_RES_OK:USB_ERROR_XFER_ERROR);
+    }while(state.phase==EXO_RX_PENDING);
+    return res;
 }
+
 /* Publish only a new candidate after SHA256 of received bytes and readback.
  * Never replace the running Nyx, runtime, payload, or a previous candidate. */
 static unsigned exo_stage(u8 *buf,u32 len,u32 slot,const u8 *sha){
