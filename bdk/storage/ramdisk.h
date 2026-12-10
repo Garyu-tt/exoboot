@@ -22,8 +22,12 @@
 #include <utils/types.h>
 
 #define RAMDISK_CLUSTER_SZ 32768
+#define RAMDISK_SECTOR_SZ  512
 
 int ram_disk_init(void *ram_fs, u32 ramdisk_size);
+int ram_disk_deinit();
+bool ram_disk_is_active();
+u32 ram_disk_get_size();
 int ram_disk_read(u32 sector, u32 sector_count, void *buf);
 int ram_disk_write(u32 sector, u32 sector_count, const void *buf);
 

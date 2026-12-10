@@ -1763,7 +1763,6 @@ static lv_res_t _sd_create_mbox_start_partitioning()
 		}
 
 		lv_label_set_text(lbl_status, "#00DDFF Status:# Restored files but the operation failed!");
-		f_unmount("ram:");
 		free(buf);
 		goto error;
 	}
@@ -1788,8 +1787,6 @@ mkfs_no_error:
 		}
 	}
 
-	 // Unmount ramdisk.
-	f_unmount("ram:");
 	f_chdrive("sd:");
 
 	// Set Volume label.
@@ -1848,6 +1845,9 @@ error:
 	f_chdrive("sd:");
 
 out:
+	if (ram_disk_deinit())
+		lv_label_set_text(lbl_status, "#FFDD00 Error:# Failed to release Ramdisk!\nRestart Nyx before continuing.");
+
 	lv_obj_del(lbl_paths[0]);
 	lv_obj_del(lbl_paths[1]);
 exit:

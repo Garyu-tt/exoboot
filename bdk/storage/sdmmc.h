@@ -18,6 +18,7 @@
 #ifndef _SDMMC_H_
 #define _SDMMC_H_
 
+#include <soc/clock.h>
 #include <utils/types.h>
 #include <storage/sd_def.h>
 #include <storage/sdmmc_driver.h>
@@ -255,6 +256,45 @@ typedef struct _sdmmc_storage_t
 	sd_ssr_t      ssr;
 	sd_ext_reg_t  ser;
 } sdmmc_storage_t;
+
+/*
+ * A stopped clock is the existing lower-layer completion marker after
+ * sdmmc_end() disables the controller clock. Treat every inconsistent or
+ * partial state as active; a zero-initialized, never-used storage object is
+ * the pointer-less quiescent state.
+ */
+static inline bool sdmmc_storage_is_quiesced(const sdmmc_storage_t *storage)
+{
+	if (!storage || storage->initialized)
+		return false;
+
+	if (!storage->sdmmc)
+		return true;
+
+	if (!storage->sdmmc->regs || storage->sdmmc->id > SDMMC_4 ||
+		storage->sdmmc->id == SDMMC_3)
+		return false;
+
+	return storage->sdmmc->clock_stopped == 1 &&
+		storage->sdmmc->card_clock_enabled == 0 &&
+		!clock_sdmmc_is_active(storage->sdmmc->id);
+}
+
+/* Fixed-controller wrappers must also reject a live CAR gate when no storage
+ * context has been constructed by this stage. */
+static inline bool sdmmc_storage_is_quiesced_for(const sdmmc_storage_t *storage, u32 id)
+{
+	if (!storage || storage->initialized || id > SDMMC_4 || id == SDMMC_3)
+		return false;
+
+	if (!storage->sdmmc)
+		return !clock_sdmmc_is_active(id);
+
+	if (storage->sdmmc->id != id)
+		return false;
+
+	return sdmmc_storage_is_quiesced(storage);
+}
 
 int  sdmmc_storage_end(sdmmc_storage_t *storage);
 int  sdmmc_storage_read(sdmmc_storage_t *storage, u32 sector, u32 num_sectors, void *buf);

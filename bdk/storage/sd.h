@@ -59,6 +59,8 @@ int  sd_initialize(bool power_cycle);
 int  sd_mount();
 void sd_unmount();
 void sd_end();
+int  sd_end_checked();
+bool sd_is_quiesced();
 bool sd_is_gpt();
 void *sd_file_read(const char *path, u32 *fsize);
 int  sd_save_to_file(const void *buf, u32 size, const char *filename);

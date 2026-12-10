@@ -241,6 +241,33 @@ static void _sd_deinit(bool deinit)
 void sd_unmount() { _sd_deinit(false); }
 void sd_end()     { _sd_deinit(true); }
 
+bool sd_is_quiesced()
+{
+	return !sd_mounted && !sd_init_done &&
+		sdmmc_storage_is_quiesced_for(&sd_storage, SDMMC_1);
+}
+
+int sd_end_checked()
+{
+	insertion_event = false;
+	if (sd_mode == SD_INIT_FAIL)
+		sd_mode = SD_DEFAULT_SPEED;
+
+	if (sd_mounted)
+	{
+		if (f_unmount("0:") != FR_OK)
+			return 1;
+		sd_mounted = false;
+	}
+
+	if (sdmmc_storage_end(&sd_storage))
+		return 1;
+
+	sd_init_done = false;
+
+	return sd_is_quiesced() ? 0 : 1;
+}
+
 bool sd_is_gpt()
 {
 	return sd_fs.part_type;

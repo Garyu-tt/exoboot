@@ -29,7 +29,7 @@ array is also invalid because Nyx itself is limited to the 16 MiB interval
 ending at `0x82000000`.
 
 In the current R228 `build/nyx/nyx.elf`, `arm-none-eabi-nm -an` reports BSS as
-`0x8107a000..0x816d2ac8`.  The existing profile-10 objects are:
+`0x8107a000..0x816d2ad0`.  The existing profile-10 objects are:
 
 | Linker symbol | Current span |
 | --- | --- |
@@ -80,14 +80,17 @@ the official Arch `vmlinuz`, but no initramfs, root filesystem, or userspace.
 The layout is safe only if a future launcher establishes all of these facts:
 
 1. No RAM-disk or partition-manager operation is active, and overwriting its
-   old contents is acceptable.
+   old contents is acceptable.  `ram_disk_deinit()` must succeed and
+   `ram_disk_is_active()` must then be false before claiming the RAM-disk
+   lease.
 2. No external payload/chainloader launch is active.
 3. The bundle is read completely to `0xb4000000`, its exact size and SHA-256
    are verified, and the input file is closed.
-4. `sd_end()` and, if initialized, `emmc_end()` are called; USB mass storage is
-   stopped; and every SDMMC/DMA user is proven quiescent before `0xe5000000`
-   is reused.  Calling `sd_unmount()` is insufficient because it deliberately
-   leaves the controller initialized.
+4. `sd_end_checked()` and, if used, `emmc_end_checked()` succeed, their
+   corresponding `*_is_quiesced()` predicates remain true, USB mass storage
+   is stopped, and every other SDMMC/DMA user is proven quiescent before
+   `0xe5000000` is reused. Calling `sd_unmount()` is insufficient because it
+   deliberately leaves the controller initialized.
 5. The 128 MiB aperture is zeroed, then the BPMP performs the existing blocking
    clean+invalidate-by-way operation before starting the A57.
 6. No BPMP storage, RAM-disk, payload, or framebuffer operation touches either
@@ -102,13 +105,28 @@ executable.  `bpmp_mmu_maintenance()` operates on all four cache ways and is
 blocking.  Those facts explain the required cache handoff, but do not by
 themselves prove A57/BPMP coherency for this new 128 MiB workload.
 
-There is an additional API-level risk: `sd_end()` and `emmc_end()` return
-`void`, while `sdmmc_storage_end()` can fail before disabling the controller.
-A future launcher cannot treat the wrapper call alone as proof of quiescence;
-it must add or use an observable, fail-closed controller/DMA-idle check before
-setting `storage_dma_quiesced = 1`.  Likewise, `ramdisk.c` has a private
-`disk_size` but no active-state getter or deinit API, so RAM-disk exclusivity
-has to be established by launch-path ownership rather than guessed.
+The legacy `sd_end()` and `emmc_end()` APIs still return `void` for ABI
+compatibility.  Their lower `sdmmc_storage_end()` call can fail before
+disabling the controller, so a future launcher must use the new checked APIs.
+They propagate the lower failure and report success only after the storage
+initialized flag is clear, the controller's existing `clock_stopped`
+completion marker is exactly one, its card-clock marker is clear, and the CAR
+clock/reset registers report that the corresponding SDMMC controller is
+inactive. Partial, invalid, and inconsistent states fail closed. This is an
+observable completion contract, not physical-device test evidence, and it
+does not attest that USB mass storage or an unrelated DMA owner is inactive.
+The fixed SD/eMMC wrappers still read their SDMMC1/SDMMC4 CAR gates when the
+storage context is pointer-less, so a controller left active by an earlier
+stage cannot be mistaken for an unused device.
+
+The RAM-disk now has an observable ownership lifecycle. `ram_disk_init()`
+rejects nested ownership and invalid sizes; even a partially failed init keeps
+the lease active. `ram_disk_deinit()` unmounts when necessary, clears the
+FatFS sector count, and only then releases the private active state. A failed
+cleanup retains ownership, and all RAM-disk I/O rejects zero-length,
+out-of-range, overflowing, inactive, or null-buffer requests. Deinit does not
+erase the old RAM contents and does not attest that the separate chainloader
+owner is inactive.
 
 ## Fail-closed helper
 
@@ -141,3 +159,18 @@ The regression covers the valid proposal and rejects null inputs, every size
 and alignment mismatch, address overflow, overlap, out-of-map placement,
 missing/non-boolean leases, and a mutated digest.  It validates arithmetic and
 policy only; it performs no physical-memory access.
+
+The storage ownership regression is also host-safe: it executes the checked
+SD/eMMC wrappers, forces lower-end, unmount, pointer-less/CAR-active, and
+post-end CAR failures, and exercises the real RAM-disk lifecycle with stubbed
+FatFS metadata calls. It never reads or writes the physical RAM aperture:
+
+```sh
+cc -std=gnu11 -O2 -Wall -Wextra -Werror -Wpedantic -fno-builtin \
+  -ffunction-sections -fdata-sections -Ibdk -I. \
+  -include tests/exoboot_storage_gfx_stub.h \
+  tests/exoboot_storage_ownership.c bdk/storage/ramdisk.c \
+  bdk/storage/sd.c bdk/storage/emmc.c -Wl,--gc-sections \
+  -o build/exoboot_storage_ownership
+build/exoboot_storage_ownership
+```

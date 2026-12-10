@@ -279,6 +279,12 @@ static int _sdmmc_storage_readwrite_ex(sdmmc_storage_t *storage, u32 *blkcnt_out
 
 int sdmmc_storage_end(sdmmc_storage_t *storage)
 {
+	if (sdmmc_storage_is_quiesced(storage))
+		return 0;
+
+	if (!storage || !storage->sdmmc)
+		return 1;
+
 	DPRINTF("[SDMMC%d] end\n", storage->sdmmc->id);
 
 	if (_sdmmc_storage_go_idle_state(storage))
@@ -288,7 +294,7 @@ int sdmmc_storage_end(sdmmc_storage_t *storage)
 
 	storage->initialized = 0;
 
-	return 0;
+	return sdmmc_storage_is_quiesced(storage) ? 0 : 1;
 }
 
 static int _sdmmc_storage_handle_io_error(sdmmc_storage_t *storage, bool first_reinit)

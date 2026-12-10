@@ -63,6 +63,19 @@ u32 emmc_get_mode()
 
 void emmc_end() { sdmmc_storage_end(&emmc_storage); }
 
+bool emmc_is_quiesced()
+{
+	return sdmmc_storage_is_quiesced_for(&emmc_storage, SDMMC_4);
+}
+
+int emmc_end_checked()
+{
+	if (sdmmc_storage_end(&emmc_storage))
+		return 1;
+
+	return emmc_is_quiesced() ? 0 : 1;
+}
+
 int emmc_init_retry(bool power_cycle)
 {
 	u32 bus_width = SDMMC_BUS_WIDTH_8;
