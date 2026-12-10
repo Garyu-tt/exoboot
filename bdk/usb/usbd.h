@@ -232,6 +232,7 @@ int xusb_device_exr_bulk_poll(bool in,u32 *bytes);
 int exo_usb_passive_begin(u16 vid,u16 pid,bool provisioned);
 int exo_usb_passive_poll(void);
 void exo_usb_passive_cancel(void);
+void exo_usb_passive_quiesce(void);
 void usb_device_get_ops(usb_ops_t *ops);
 void xusb_device_get_ops(usb_ops_t *ops);
 

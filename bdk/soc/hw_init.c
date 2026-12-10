@@ -468,9 +468,12 @@ void hw_init()
 #endif
 }
 
+/* Nyx provides this optional hook; standalone payloads need not link EXR. */
+extern void exo_usb_passive_quiesce(void) __attribute__((weak));
 void hw_deinit(bool keep_display)
 {
-	// Seamless display or display power off.
+	if(exo_usb_passive_quiesce)exo_usb_passive_quiesce();
+    // Seamless display or display power off.
 	if (!keep_display)
 	{
 		display_end();

@@ -21,3 +21,5 @@ jobs:
           /tmp/exo-rx
           cc -std=c11 -Wall -Wextra -Werror tests/exoboot_usb_passive.c -o /tmp/exo-passive
           /tmp/exo-passive
+          cc -std=c11 -Wall -Wextra -Werror tests/exoboot_locale.c -o /tmp/exo-locale
+          /tmp/exo-locale

@@ -38,6 +38,7 @@
 #include "../../../bootloader/skrillex_route.h"
 
 #include <exo_ui_theme.h>
+#include <usb/usbd.h>
 
 extern volatile boot_cfg_t *b_cfg;
 extern volatile nyx_storage_t *nyx_str;
@@ -2547,6 +2548,53 @@ static int _exo_run_r227(lv_obj_t *label,u32 *snapshot)
 extern int exo_usb_command_session(u16 vid,u16 pid,u32 *action,void (*maintenance)(bool),
                                    int (*probe)(u32 *),void (*notify)(const char *));
 static lv_obj_t *exo_remote_status;
+/* Read-only, explicit pilot provisioning. Normal firmware stays on the
+ * hardware-accepted manual path unless the owner provisions the pilot. */
+static bool exo_passive_trial,exo_passive_live;
+static u16 exo_passive_vid,exo_passive_pid;
+static u32 exo_passive_last;
+static void _exo_passive_load(void)
+{
+    bool mounted_here=!sd_get_card_mounted();
+    if(mounted_here&&sd_mount())return;
+    FIL f;u8 ids[4];UINT got=0;
+    FRESULT r=f_open(&f,"exoboot/usb-passive-test.bin",FA_READ|FA_OPEN_EXISTING);
+    if(r==FR_OK){
+        r=f_size(&f)==sizeof ids?f_read(&f,ids,sizeof ids,&got):FR_INVALID_PARAMETER;
+        FRESULT close_r=f_close(&f);
+        if(r==FR_OK)r=close_r;
+    }
+    if(mounted_here)sd_unmount();
+    if(r!=FR_OK||got!=sizeof ids)return;
+    exo_passive_vid=ids[0]|((u16)ids[1]<<8);
+    exo_passive_pid=ids[2]|((u16)ids[3]<<8);
+    exo_passive_trial=exo_passive_vid&&exo_passive_pid&&exo_passive_vid!=0xffff&&exo_passive_pid!=0xffff;
+    exo_passive_last=get_tmr_ms()-2000;
+}
+static void _exo_passive_tick(void)
+{
+    if(!exo_passive_trial)return;
+    u32 now=get_tmr_ms();
+    if(btn_read_vol()==(BTN_VOL_UP|BTN_VOL_DOWN)){
+        exo_usb_passive_quiesce();
+        exo_passive_trial=exo_passive_live=false;
+        if(exo_remote_status)lv_label_set_static_text(exo_remote_status,"Passive discovery stopped until restart.");
+        return;
+    }
+    if(exo_passive_live){
+        if((u32)(now-exo_passive_last)<4)return;
+        exo_passive_last=now;
+        if(!exo_usb_passive_poll()){
+            exo_passive_live=false;
+            if(exo_remote_status)lv_label_set_static_text(exo_remote_status,"Passive discovery: reconnecting.");
+        }
+    }else if((u32)(now-exo_passive_last)>=2000){
+        exo_passive_last=now;
+        exo_passive_live=exo_usb_passive_begin(exo_passive_vid,exo_passive_pid,true)==USB_RES_OK;
+        if(exo_passive_live&&exo_remote_status)
+            lv_label_set_static_text(exo_remote_status,"Passive discovery active (read only).");
+    }
+}
 static int _exo_remote_probe(u32 *snapshot) { return _exo_run_r227(NULL,snapshot); }
 static void _exo_remote_notify(const char *message)
 {
@@ -2556,6 +2604,9 @@ static void _exo_remote_notify(const char *message)
 static lv_res_t _exo_remote_start(lv_obj_t *btn)
 {
     (void)btn;
+    exo_usb_passive_quiesce();
+    exo_passive_live=false;
+    exo_passive_last=get_tmr_ms();
     bool mounted_here=!sd_get_card_mounted();
     if(mounted_here&&sd_mount()){
         _exo_remote_notify("SD mount failed. Session not started.");
@@ -3265,13 +3316,15 @@ void nyx_load_and_run()
 		lv_task_once(task_run_sd_errors);
 	}
 
-	// Gui loop.
+	_exo_passive_load();
+    // Gui loop.
 	if (h_cfg.t210b01)
 	{
 		// Minerva not supported on T210B01 yet. Slight power saving via spinlock.
 		while (true)
 		{
 			lv_task_handler();
+            _exo_passive_tick();
 			usleep(400);
 		}
 	}
@@ -3283,6 +3336,7 @@ void nyx_load_and_run()
 			minerva_change_freq(FREQ_1600);  // Takes 295 us.
 
 			lv_task_handler();
+            _exo_passive_tick();
 
 			minerva_change_freq(FREQ_800);   // Takes 80 us.
 			usleep(125); // Min 20us.

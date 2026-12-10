@@ -255,3 +255,10 @@ int exo_usb_passive_poll(void)
     return passive.phase!=EXOP_OFF;
 }
 void exo_usb_passive_cancel(void){exo_passive_cancel(&passive);}
+void exo_usb_passive_quiesce(void)
+{
+    /* Only the passive instance may be stopped here; manual EXR is separate. */
+    if(passive.phase==EXOP_OFF)return;
+    exo_passive_cancel(&passive);
+    exo_passive_step(&passive,&passive_io,NULL);
+}
