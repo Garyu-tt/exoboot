@@ -57,3 +57,7 @@ USB device services now use a single-column selection page and separate three-ro
 ## R16 — Interface settings
 
 The interface settings window now uses one vertical list: color theme, initial screen, extended entries, data verification, clock, and Bluetooth export. Existing config enums, handlers and independent save channel remain unchanged; closing the color theme restores the parent controller Back target. The source-level route gate now recognizes semicolons within quoted C strings instead of misinterpreting them as statement terminators. Hardware validation remains pending.
+
+## R17 — diagnostic section layout
+
+BootROM, SoC/fuse/DRAM/display, eMMC, microSD and battery diagnostics use measured-height vertical sections in the full-width scrollable viewport. Existing label text, recoloring, hardware collection, export and benchmark actions are retained, including the live SD error counter label and wafer graphic. The SD window clears its benchmark label reference on close. The eMMC partition table retains its existing entry limit for buffer safety; full data table restructuring and touch/controller scroll validation remain separate tasks. These are sequential sections with label/value columns, not two independent columns of actions.

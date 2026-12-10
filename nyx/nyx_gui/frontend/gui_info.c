@@ -17,6 +17,7 @@
  */
 
 #include <bdk.h>
+#include <exo_ui_theme.h>
 
 #include "gui.h"
 #include "../config.h"
@@ -27,6 +28,72 @@
 #include <stdlib.h>
 
 #define SECTORS_TO_MIB_COEFF 11
+
+/* Diagnostic data already comes from native collectors. Reflow their labels
+ * in measured vertical sections, preserving text, recoloring and identities
+ * (the SD benchmark updates an existing value label). */
+static lv_obj_t *_exo_diag_begin(lv_obj_t *win)
+{
+	lv_obj_t *page = lv_win_get_content(win);
+	lv_page_set_style(page, LV_PAGE_STYLE_BG, &lv_style_transp_tight);
+	lv_page_set_style(page, LV_PAGE_STYLE_SCRL, &lv_style_transp_tight);
+	lv_page_set_scrl_layout(page, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(page, false, false);
+	lv_page_set_scrl_width(page, lv_obj_get_width(page));
+	return page;
+}
+
+static int _exo_diag_title(lv_obj_t *page, int y, const char *title)
+{
+	static lv_style_t style;
+	lv_style_copy(&style, &hint_small_style_white);
+	style.text.color = LV_COLOR_HEX(EXO_ACCENT);
+	lv_obj_t *label = lv_label_create(page, NULL);
+	lv_obj_set_style(label, &style);
+	lv_label_set_static_text(label, title);
+	lv_obj_set_pos(label, 48, y);
+	return y + lv_obj_get_height(label) + 12;
+}
+
+static int _exo_diag_block(lv_obj_t *container, lv_obj_t *label, int x, int y, int width)
+{
+	lv_cont_set_layout(container, LV_LAYOUT_OFF);
+	lv_cont_set_fit(container, false, false);
+	lv_cont_set_style(container, &lv_style_transp_tight);
+	lv_obj_set_width(container, width);
+	lv_label_set_long_mode(label, LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(label, width - 16);
+	lv_obj_set_pos(label, 8, 8);
+	int height = lv_obj_get_height(label) + 16;
+	lv_obj_set_height(container, height);
+	lv_obj_set_pos(container, x, y);
+	return height;
+}
+
+static int _exo_diag_pair(lv_obj_t *page, int y, const char *title,
+                          lv_obj_t *names, lv_obj_t *name_label,
+                          lv_obj_t *values, lv_obj_t *value_label)
+{
+	y = _exo_diag_title(page, y, title);
+	int left = 420;
+	int right = lv_obj_get_width(page) - 96 - left;
+	int h1 = _exo_diag_block(names, name_label, 48, y, left);
+	int h2 = _exo_diag_block(values, value_label, 48 + left, y, right);
+	return y + MAX(h1, h2) + 32;
+}
+
+static int _exo_diag_section(lv_obj_t *page, int y, const char *title,
+                             lv_obj_t *container, lv_obj_t *label)
+{
+	y = _exo_diag_title(page, y, title);
+	return y + _exo_diag_block(container, label, 48, y, lv_obj_get_width(page) - 96) + 32;
+}
+
+static void _exo_diag_end(lv_obj_t *page, int y)
+{
+	lv_page_set_scrl_height(page, MAX(y, lv_obj_get_height(page)));
+	lv_page_scroll_ver(page, -lv_obj_get_y(lv_page_get_scrl(page)));
+}
 
 static const char base36[37] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -1286,7 +1353,20 @@ static lv_res_t _create_window_hw_info_status(lv_obj_t *btn)
 	free(txt_buf);
 
 	lv_obj_set_width(lb_desc2, lv_obj_get_width(desc2));
-	lv_obj_align(desc2, val, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 4, 0);
+	lv_obj_t *page = _exo_diag_begin(win);
+	int y = _exo_diag_pair(page, 20, "SoC identification and fuse data", desc, lb_desc, val, lb_val);
+	y = _exo_diag_section(page, y, "Memory, display and input hardware", desc2, lb_desc2);
+	y = _exo_diag_title(page, y, "Wafer identification");
+	lv_obj_t *scrl = lv_page_get_scrl(page);
+	lv_obj_set_parent(hw_info->wafer_img, scrl);
+	lv_obj_set_pos(hw_info->wafer_img, 56, y);
+	y += lv_obj_get_height(hw_info->wafer_img) + 8;
+	lv_obj_set_parent(hw_info->wafer_txt, scrl);
+	lv_obj_set_pos(hw_info->wafer_txt, 56, y);
+	y += lv_obj_get_height(hw_info->wafer_txt) + 24;
+	lv_obj_set_parent(hw_info->ver, scrl);
+	lv_obj_set_pos(hw_info->ver, 56, y);
+	_exo_diag_end(page, y + lv_obj_get_height(hw_info->ver) + 24);
 
 	return LV_RES_OK;
 }
@@ -1336,7 +1416,8 @@ static lv_res_t _create_window_bootrom_info_status(lv_obj_t *btn)
 
 	free(txt_buf);
 
-	lv_obj_set_width(lb_desc, lv_obj_get_width(desc));
+	lv_obj_t *page = _exo_diag_begin(win);
+	_exo_diag_end(page, _exo_diag_section(page, 20, "BootROM patches", desc, lb_desc));
 
 	return LV_RES_OK;
 }
@@ -2111,6 +2192,8 @@ static lv_res_t _create_window_emmc_info_status(lv_obj_t *btn)
 		lv_label_set_text(lb_desc, "#FFDD00 Failed to init eMMC!#");
 		lv_obj_set_width(lb_desc, lv_obj_get_width(desc));
 		emmc_errors = emmc_get_error_count();
+		lv_obj_t *page = _exo_diag_begin(win);
+		_exo_diag_end(page, _exo_diag_section(page, 20, "Initialization failure", desc, lb_desc));
 
 		goto out_error;
 	}
@@ -2330,7 +2413,10 @@ static lv_res_t _create_window_emmc_info_status(lv_obj_t *btn)
 
 	lv_label_set_text(lb_desc2, txt_buf);
 	lv_obj_set_width(lb_desc2, lv_obj_get_width(desc2));
-	lv_obj_align(desc2, info, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 6, 0);
+	lv_obj_t *page = _exo_diag_begin(win);
+	int y = _exo_diag_pair(page, 20, "Device identity and health", desc, lb_desc, info, lb_val);
+	y = _exo_diag_section(page, y, "Physical partitions and GPT", desc2, lb_desc2);
+	_exo_diag_end(page, y);
 
 	emmc_errors = emmc_get_error_count();
 	if (emmc_get_mode() < EMMC_MMC_HS400  ||
@@ -2373,9 +2459,15 @@ out_error:
 	return LV_RES_OK;
 }
 
+static lv_res_t _exo_sd_info_close(lv_obj_t *btn)
+{
+	bench_sd_err_label = NULL;
+	return nyx_win_close_action(btn);
+}
+
 static lv_res_t _create_window_sdcard_info_status(lv_obj_t *btn)
 {
-	lv_obj_t *win = nyx_create_standard_window(SYMBOL_SD" microSD Card Info", NULL);
+	lv_obj_t *win = nyx_create_standard_window("microSD card diagnostics", _exo_sd_info_close);
 	lv_win_add_btn(win, NULL, SYMBOL_SD" Benchmark", _create_mbox_sd_bench);
 	lv_win_add_btn(win, NULL, SYMBOL_FILE_ALT" Vendor Registers", _create_mbox_sd_vendor_info);
 
@@ -2397,6 +2489,8 @@ static lv_res_t _create_window_sdcard_info_status(lv_obj_t *btn)
 	if (sd_mount())
 	{
 		lv_label_set_text(lb_desc, "#FFDD00 Failed to init SD!#");
+		lv_obj_t *page = _exo_diag_begin(win);
+		_exo_diag_end(page, _exo_diag_section(page, 20, "Initialization failure", desc, lb_desc));
 		goto failed;
 	}
 
@@ -2800,6 +2894,14 @@ static lv_res_t _create_window_sdcard_info_status(lv_obj_t *btn)
 
 	lv_obj_set_width(lb_val3, lv_obj_get_width(val3));
 
+	lv_obj_set_hidden(line_sep, true);
+	lv_obj_t *page = _exo_diag_begin(win);
+	int y = _exo_diag_pair(page, 20, "Card identification", desc, lb_desc, val, lb_val);
+	y = _exo_diag_pair(page, y, "Capacity and bus capabilities", desc2, lb_desc2, val2, lb_val2);
+	y = _exo_diag_pair(page, y, "Filesystem", desc3, lb_desc3, val3, lb_val3);
+	y = _exo_diag_pair(page, y, "Controller error counters", desc4, lb_desc4, val4, lb_val4);
+	_exo_diag_end(page, y);
+
 	free(txt_buf);
 	sd_unmount();
 
@@ -3061,6 +3163,11 @@ static lv_res_t _create_window_battery_status(lv_obj_t *btn)
 	lv_obj_align(val2, desc2, LV_ALIGN_OUT_RIGHT_MID, 0, 0);
 
 	free(txt_buf);
+
+	lv_obj_t *page = _exo_diag_begin(win);
+	int y = _exo_diag_pair(page, 20, "Battery and power management", desc, lb_desc, val, lb_val);
+	y = _exo_diag_pair(page, y, "Charger and USB Power Delivery", desc2, lb_desc2, val2, lb_val2);
+	_exo_diag_end(page, y);
 
 	return LV_RES_OK;
 }

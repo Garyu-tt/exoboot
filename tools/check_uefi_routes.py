@@ -92,6 +92,26 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("close_btn = interface_parent_close;", source)
         self.assertIn("_check_nyx_changes();", source)
 
+    def test_diagnostic_vertical_sections(self):
+        source = (FRONT / "gui_info.c").read_text()
+        for name, pairs, sections in (
+            ("_create_window_bootrom_info_status", 0, 1),
+            ("_create_window_battery_status", 2, 0),
+            ("_create_window_hw_info_status", 1, 1),
+            ("_create_window_emmc_info_status", 1, 2),
+            ("_create_window_sdcard_info_status", 4, 1),
+        ):
+            body = source.split("static lv_res_t " + name + "(", 1)[1].split("\n}\n", 1)[0]
+            self.assertEqual(body.count("_exo_diag_pair("), pairs)
+            self.assertEqual(body.count("_exo_diag_section("), sections)
+            self.assertIn("_exo_diag_end(", body)
+        self.assertIn("lv_obj_get_height(label) + 16", source)
+        self.assertIn("return y + MAX(h1, h2) + 32;", source)
+        self.assertIn("lv_page_set_scrl_height(page, MAX(y, lv_obj_get_height(page)));", source)
+        self.assertIn("lv_obj_set_parent(hw_info->wafer_img, scrl);", source)
+        self.assertIn("bench_sd_err_label = lb_val4;", source)
+        self.assertIn("bench_sd_err_label = NULL;", source.split("static lv_res_t _exo_sd_info_close(", 1)[1].split("\n}\n", 1)[0])
+
     def test_recovery_and_boot_branding(self):
         gui = (FRONT / "gui.c").read_text()
         recovery = gui.split("static void _create_tab_recovery(", 1)[1].split(
