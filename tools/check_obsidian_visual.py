@@ -62,7 +62,7 @@ class ObsidianGeometry(unittest.TestCase):
 
     def test_sidebar(self):
         body = function(GUI, "static void _exo_create_sidebar")
-        entries = re.findall(r'\{EXO_ROUTE_\w+, "[^"]+"\}', body)
+        entries = re.findall(r'\{EXO_ROUTE_\w+, "[^"]+", SYMBOL_\w+\}', body)
         self.assertEqual(len(entries), 12)
         self.assertLessEqual(tok("UI_NAV_Y") + (len(entries) - 1) * tok("UI_NAV_STEP") +
                              tok("UI_NAV_HEIGHT"), tok("UI_CONTENT_HEIGHT"))
@@ -74,9 +74,13 @@ class ObsidianGeometry(unittest.TestCase):
     def test_ez_mode(self):
         body = function(GUI, "static void _create_tab_ez")
         self.assertEqual(len(re.findall(r"_exo_ez_metric\(parent, \d+,", body)), 6)
-        ys = [int(y) for y in re.findall(r"lv_obj_set_pos\((?:boot|setup), EXO_UI_MARGIN, (\d+)\)", body)]
-        self.assertEqual(len(ys), 2)
-        self.boxes([(str(y), (tok("UI_MARGIN"), y, tok("UI_ROW_WIDTH"), tok("UI_ROW_HEIGHT"))) for y in ys])
+        ys = [int(y) for y in re.findall(r"lv_obj_set_pos\((?:boot|setup|hardware|storage),\s*EXO_UI_MARGIN,\s*(\d+)\)", body)]
+        self.assertEqual(len(ys), 4)
+        rects=[(str(y), (tok("UI_MARGIN"), y, tok("UI_ROW_WIDTH"), tok("UI_ROW_HEIGHT"))) for y in ys]
+        rects += [(f"metric {i}", (tok("UI_MARGIN")+(i%3)*tok("UI_METRIC_STEP"),
+                                  tok("UI_ROW_Y")+(i//3)*112,
+                                  tok("UI_METRIC_WIDTH"),tok("UI_METRIC_HEIGHT"))) for i in range(6)]
+        self.boxes(rects)
 
     def check_rows(self, source, name, count):
         body = function(source, name)

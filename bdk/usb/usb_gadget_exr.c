@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <libs/fatfs/ff.h>
 #include "../../exoboot/remote/usb_command.h"
+#include "../../exoboot/remote/usb_rx.h"
 #include <usb/usbd.h>
 #include <usb/usb_session.h>
 #define EXO_STAGE_MAX (2u*1024u*1024u)
@@ -13,6 +14,8 @@ static u8 data[EXO_STAGE_CHUNK] __attribute__((aligned(USB_EP_BUFFER_ALIGN)));
 /* Poll the same outstanding OUT transaction until it completes. A timeout
  * never queues a second TRB. Local cancellation and disconnect tear down. */
 static int exo_read(usb_ops_t *ops,u8 *buf,u32 len,void (*maintenance)(bool)) {
+    struct exo_rx rx_state={0};
+    if(!exo_rx_begin(&rx_state,len))return USB_ERROR_XFER_ERROR;
     u32 got=0,last=get_tmr_ms();
     memset(buf,0,len);
     int res=ops->usb_device_ep1_out_read(buf,len,NULL,USB_XFER_START);
@@ -23,12 +26,14 @@ static int exo_read(usb_ops_t *ops,u8 *buf,u32 len,void (*maintenance)(bool)) {
         res=ops->usbd_handle_ep0_ctrl_setup(NULL);
         if(res)return res;
         res=ops->usb_device_ep1_out_reading_finish(&got,50000);
+        exo_rx_poll(&rx_state,res==USB_ERROR_TIMEOUT,
+                    res!=USB_RES_OK&&res!=USB_ERROR_TIMEOUT,got);
         if((u32)(get_tmr_ms()-last)>=5000){
             if(maintenance)maintenance(false);
             last=get_tmr_ms();
         }
-    }while(res==USB_ERROR_TIMEOUT);
-    return res?res:(got==len?USB_RES_OK:USB_ERROR_XFER_ERROR);
+    }while(rx_state.phase==EXO_RX_PENDING);
+    return res?res:(rx_state.phase==EXO_RX_COMPLETE?USB_RES_OK:USB_ERROR_XFER_ERROR);
 }
 /* Publish only a new candidate after SHA256 of received bytes and readback.
  * Never replace the running Nyx, runtime, payload, or a previous candidate. */

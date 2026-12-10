@@ -18,6 +18,7 @@
 #include <stdlib.h>
 
 #include <bdk.h>
+#include <exo_ui_theme.h>
 
 #include "gui.h"
 #include "gui_tools.h"
@@ -1008,25 +1009,49 @@ static lv_res_t _create_window_dump_pk12_tool(lv_obj_t *btn)
 	// Disable buttons.
 	nyx_window_toggle_buttons(win, true);
 
-	lv_obj_t *desc = lv_cont_create(win, NULL);
-	lv_obj_set_size(desc, LV_HOR_RES * 10 / 11, LV_VER_RES - (LV_DPI * 12 / 7));
+	lv_obj_t *desc = lv_cont_create(win,NULL);
+    lv_cont_set_fit(desc,false,false);
+    lv_cont_set_layout(desc,LV_LAYOUT_OFF);
+    lv_obj_set_size(desc,1216,560);
+    static lv_style_t pane;
+    lv_style_copy(&pane,&lv_style_plain);
+    pane.body.main_color=LV_COLOR_HEX(EXO_SURFACE);
+    pane.body.grad_color=pane.body.main_color;
+    pane.body.border.width=1;
+    pane.body.border.color=LV_COLOR_HEX(EXO_BORDER);
+    pane.body.radius=EXO_UI_RADIUS;
+    pane.body.padding.hor=pane.body.padding.ver=0;
+    pane.text.color=LV_COLOR_HEX(EXO_TEXT);
 
-	lv_obj_t *lb_desc = lv_label_create(desc, NULL);
-	lv_obj_set_style(lb_desc, &monospace_text);
-	lv_label_set_long_mode(lb_desc, LV_LABEL_LONG_BREAK);
-	lv_label_set_recolor(lb_desc, true);
-	lv_obj_set_width(lb_desc, lv_obj_get_width(desc) / 2);
-
-	lv_obj_t *lb_desc2 = lv_label_create(desc, NULL);
-	lv_obj_set_style(lb_desc2, &monospace_text);
-	lv_label_set_long_mode(lb_desc2, LV_LABEL_LONG_BREAK);
-	lv_label_set_recolor(lb_desc2, true);
-	lv_obj_set_width(lb_desc2, lv_obj_get_width(desc) / 2);
-	lv_label_set_text(lb_desc2, " ");
-
-	lv_obj_align(lb_desc2, lb_desc, LV_ALIGN_OUT_RIGHT_TOP, 0, 0);
-
-	if (sd_mount())
+    lv_obj_t *pages[2];
+    for(unsigned i=0;i<2;i++){
+        lv_obj_t *panel=lv_cont_create(desc,NULL);
+        lv_cont_set_fit(panel,false,false);
+        lv_cont_set_layout(panel,LV_LAYOUT_OFF);
+        lv_cont_set_style(panel,&pane);
+        lv_obj_set_size(panel,600,550);
+        lv_obj_set_pos(panel,i*616,0);
+        lv_obj_t *heading=lv_label_create(panel,NULL);
+        lv_label_set_static_text(heading,i?SYMBOL_MODULES "  SAFE / Package log":SYMBOL_MODULES "  MAIN / Package log");
+        lv_obj_set_pos(heading,16,10);
+        pages[i]=lv_page_create(panel,NULL);
+        lv_obj_set_size(pages[i],568,494);
+        lv_obj_set_pos(pages[i],16,44);
+        lv_page_set_scrl_fit(pages[i],false,true);
+        lv_page_set_sb_mode(pages[i],LV_SB_MODE_AUTO);
+    }
+    lv_obj_t *lb_desc = lv_label_create(pages[0],NULL);
+    lv_obj_t *lb_desc2 = lv_label_create(pages[1],NULL);
+    lv_obj_t *logs[]={lb_desc,lb_desc2};
+    for(unsigned i=0;i<2;i++){
+        lv_obj_set_style(logs[i],&monospace_text);
+        lv_label_set_long_mode(logs[i],LV_LABEL_LONG_BREAK);
+        lv_label_set_recolor(logs[i],true);
+        lv_obj_set_width(logs[i],534);
+        lv_label_set_static_text(logs[i],"");
+        lv_obj_set_pos(logs[i],8,8);
+    }
+    if (sd_mount())
 	{
 		lv_label_set_text(lb_desc, "#FFDD00 Failed to init SD!#");
 

@@ -2403,6 +2403,10 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int row, const char *label,
 	lv_obj_set_pos(button, x, y);
 	lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);
 	/* Keep the title as the newest child for native toggle callbacks. */
+    lv_obj_t *cue=lv_label_create(button,NULL);
+    lv_obj_set_style(cue,&exo_sub);
+    lv_label_set_static_text(cue,">");
+    lv_obj_align(cue,NULL,LV_ALIGN_IN_RIGHT_MID,-EXO_UI_ROW_INSET,0);
 	if (description)
 	{
 		lv_obj_t *detail = lv_label_create(button, NULL);
@@ -2665,17 +2669,32 @@ static lv_res_t _exo_all_routes(lv_obj_t *btn)
 static lv_obj_t *_exo_ez_metric(lv_obj_t *parent, int row, const char *caption,
                               const char *initial)
 {
-	lv_obj_t *title = lv_label_create(parent, NULL);
-	lv_obj_set_style(title, &exo_sub);
-	lv_label_set_static_text(title, caption);
-	lv_obj_set_pos(title, EXO_UI_MARGIN, 100 + row * 43);
-	lv_obj_t *value = lv_label_create(parent, NULL);
-	lv_obj_set_style(value, &exo_heading);
-	lv_label_set_text(value, initial);
-	lv_obj_set_pos(value, 405, 94 + row * 43);
-	return value;
+    static const char *const icons[]={SYMBOL_CHIP,SYMBOL_CIRCUIT,SYMBOL_TEMPERATURE,
+                                      SYMBOL_BATTERY_3,SYMBOL_LIST,SYMBOL_CLOCK};
+    static lv_style_t tile;
+    lv_style_copy(&tile,&exo_normal);
+    tile.body.padding.hor=tile.body.padding.ver=0;
+    lv_obj_t *card=lv_obj_create(parent,NULL);
+    lv_obj_set_style(card,&tile);
+    lv_obj_set_size(card,EXO_UI_METRIC_WIDTH,EXO_UI_METRIC_HEIGHT);
+    lv_obj_set_pos(card,EXO_UI_MARGIN+(row%3)*EXO_UI_METRIC_STEP,EXO_UI_ROW_Y+(row/3)*112);
+    lv_obj_set_click(card,false);
+    lv_obj_t *title=lv_label_create(card,NULL);
+    lv_obj_set_style(title,&exo_sub);
+    lv_label_set_static_text(title,caption);
+    lv_obj_set_pos(title,14,12);
+    lv_obj_t *glyph=lv_label_create(card,NULL);
+    lv_obj_set_style(glyph,&exo_sub);
+    lv_label_set_static_text(glyph,icons[row]);
+    lv_obj_align(glyph,NULL,LV_ALIGN_IN_TOP_RIGHT,-14,12);
+    lv_obj_t *value=lv_label_create(card,NULL);
+    lv_obj_set_style(value,&exo_heading);
+    lv_label_set_long_mode(value,LV_LABEL_LONG_DOT);
+    lv_obj_set_width(value,EXO_UI_METRIC_WIDTH-28);
+    lv_label_set_text(value,initial);
+    lv_obj_set_pos(value,14,46);
+    return value;
 }
-
 
 
 /* Recovery is a manual service page, not an independent boot path.
@@ -2700,9 +2719,13 @@ static void _create_tab_ez(lv_obj_t *parent)
 	ez_boot_default = _exo_ez_metric(parent, 4, "Auto boot", "Reading...");
 	ez_boot_delay = _exo_ez_metric(parent, 5, "Boot delay", "Reading...");
 	lv_obj_t *boot = exo_ui_row(parent, 0, "Boot manager", "Select an operating system or payload.", _exo_all_routes);
-	lv_obj_set_pos(boot, EXO_UI_MARGIN, 380);
+	lv_obj_set_pos(boot, EXO_UI_MARGIN, 324);
 	lv_obj_t *setup = exo_ui_row(parent, 0, "Setup utility", "Configure firmware settings.", _uefi_setup);
-	lv_obj_set_pos(setup, EXO_UI_MARGIN, 460);
+	lv_obj_set_pos(setup, EXO_UI_MARGIN, 398);
+    lv_obj_t *hardware=exo_ui_row(parent,0,"Hardware diagnostics","Inspect SoC, battery and storage.",_uefi_hardware);
+    lv_obj_set_pos(hardware,EXO_UI_MARGIN,472);
+    lv_obj_t *storage=exo_ui_row(parent,0,"Storage management","Backup, restore and disk tools.",_uefi_storage);
+    lv_obj_set_pos(storage,EXO_UI_MARGIN,546);
 }
 
 static lv_res_t _save_options_action(lv_obj_t *btn)
@@ -2991,7 +3014,29 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	lv_obj_set_pos(side, 0, 0);
 	lv_obj_t *brand = lv_label_create(side, NULL);
 	lv_label_set_static_text(brand, "EXOBOOT");
-	lv_obj_set_pos(brand, 22, 19);
+	lv_obj_set_pos(brand, 70, 12);
+    /* Same double-chevron mark as the early IPL boot screen. */
+    static lv_style_t mark_style;
+    lv_style_copy(&mark_style, &lv_style_plain);
+    mark_style.line.color = LV_COLOR_HEX(EXO_ACCENT);
+    mark_style.line.width = 5;
+    static lv_point_t chevron1[] = {{0,0},{13,14},{0,28}};
+    static lv_point_t chevron2[] = {{13,0},{26,14},{13,28}};
+    lv_obj_t *mark1 = lv_line_create(side,NULL);
+    lv_obj_t *mark2 = lv_line_create(side,NULL);
+    lv_line_set_points(mark1,chevron1,3);
+    lv_line_set_points(mark2,chevron2,3);
+    lv_line_set_style(mark1,&mark_style);
+    lv_line_set_style(mark2,&mark_style);
+    lv_obj_set_pos(mark1,22,17);
+    lv_obj_set_pos(mark2,22,17);
+    static lv_style_t brand_sub;
+    lv_style_copy(&brand_sub,&hint_small_style_white);
+    brand_sub.text.color=LV_COLOR_HEX(EXO_MUTED);
+    lv_obj_t *edition=lv_label_create(side,NULL);
+    lv_obj_set_style(edition,&brand_sub);
+    lv_label_set_static_text(edition,"OBSIDIAN / UEFI");
+    lv_obj_set_pos(edition,72,47);
 
 	lv_style_copy(&idle, &bg);
 	idle.body.main_color = LV_COLOR_HEX(EXO_CHROME);
@@ -3004,14 +3049,14 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	active.text.color = LV_COLOR_HEX(EXO_ACCENT);
 	active.body.border.width = 2;
 	active.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
-	static const struct { unsigned route; const char *name; } nav[] = {
-		{EXO_ROUTE_EZ, "Overview"}, {EXO_ROUTE_BOOT, "Boot"},
-		{EXO_ROUTE_SETUP, "Setup"}, {EXO_ROUTE_HARDWARE, "Hardware"},
-		{EXO_ROUTE_STORAGE, "Storage"}, {EXO_ROUTE_VIRTUAL, "Virtual"},
-		{EXO_ROUTE_USB, "USB"}, {EXO_ROUTE_REMOTE, "Remote Management"},
-        {EXO_ROUTE_TOOLS, "Maintenance"},
-		{EXO_ROUTE_RECOVERY, "Recovery"}, {EXO_ROUTE_ABOUT, "About"},
-		{EXO_ROUTE_EXIT, "Exit"}
+	static const struct { unsigned route; const char *name; const char *icon; } nav[] = {
+		{EXO_ROUTE_EZ, "Overview", SYMBOL_INFO}, {EXO_ROUTE_BOOT, "Boot", SYMBOL_LIST},
+		{EXO_ROUTE_SETUP, "Setup", SYMBOL_SETTINGS}, {EXO_ROUTE_HARDWARE, "Hardware", SYMBOL_CHIP},
+		{EXO_ROUTE_STORAGE, "Storage", SYMBOL_DRIVE}, {EXO_ROUTE_VIRTUAL, "Virtual", SYMBOL_MODULES},
+		{EXO_ROUTE_USB, "USB", SYMBOL_USB}, {EXO_ROUTE_REMOTE, "Remote Management", SYMBOL_CIRCUIT},
+        {EXO_ROUTE_TOOLS, "Maintenance", SYMBOL_EDIT},
+		{EXO_ROUTE_RECOVERY, "Recovery", SYMBOL_REFRESH}, {EXO_ROUTE_ABOUT, "About", SYMBOL_FILE_ALT},
+		{EXO_ROUTE_EXIT, "Exit", SYMBOL_POWER}
 	};
 	for (unsigned i = 0; i < ARRAY_SIZE(nav); i++)
 	{
@@ -3027,7 +3072,10 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 		lv_obj_set_pos(btn, 12, EXO_UI_NAV_Y + i * EXO_UI_NAV_STEP);
 		lv_obj_t *label = lv_label_create(btn, NULL);
 		lv_label_set_static_text(label, nav[i].name);
-		lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 14, 0);
+		lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 48, 0);
+        lv_obj_t *glyph=lv_label_create(btn,NULL);
+        lv_label_set_static_text(glyph,nav[i].icon);
+        lv_obj_align(glyph,NULL,LV_ALIGN_IN_LEFT_MID,14,0);
 		lv_btn_set_action(btn, LV_BTN_ACTION_CLICK, _exo_nav_click);
 	}
 	lv_btn_set_state(exo_nav[EXO_ROUTE_EZ], LV_BTN_STATE_TGL_REL);

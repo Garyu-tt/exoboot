@@ -17,6 +17,7 @@
 #include <stdlib.h>
 
 #include <bdk.h>
+#include <exo_ui_theme.h>
 
 #include "gui.h"
 #include "gui_emmc_tools.h"
@@ -60,40 +61,53 @@ static void _create_window_backup_restore(emmcPartType_t type, const char* win_l
 	// Create important info container.
 	lv_obj_t *h1 = lv_cont_create(win, NULL);
 	lv_cont_set_fit(h1, false, true);
-	lv_obj_set_width(h1, (LV_HOR_RES / 9) * 5);
+	lv_obj_set_width(h1, 720);
 	lv_obj_set_click(h1, false);
 	lv_cont_set_layout(h1, LV_LAYOUT_OFF);
 
 	static lv_style_t h_style;
 	lv_style_copy(&h_style, lv_cont_get_style(h1));
-	h_style.body.main_color = LV_COLOR_HEX(0x1d1d1d);
+	h_style.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
 	h_style.body.grad_color = h_style.body.main_color;
 	h_style.body.opa = LV_OPA_COVER;
+    h_style.body.border.width=1;
+    h_style.body.border.color=LV_COLOR_HEX(EXO_BORDER);
+    h_style.body.radius=EXO_UI_RADIUS;
+    h_style.body.padding.hor=h_style.body.padding.ver=0;
 
 	// Create log container.
 	lv_obj_t *h2 = lv_cont_create(win, h1);
 	lv_cont_set_style(h2, &h_style);
 	lv_cont_set_fit(h2, false, false);
-	lv_obj_set_size(h2, (LV_HOR_RES / 11) * 4, LV_DPI * 5);
+	lv_obj_set_size(h2, 476, 530);
 	lv_cont_set_layout(h2, LV_LAYOUT_OFF);
-	lv_obj_align(h2, h1, LV_ALIGN_OUT_RIGHT_TOP, 0, LV_DPI / 5);
+	lv_obj_align(h2, h1, LV_ALIGN_OUT_RIGHT_TOP, 16, 0);
+    lv_obj_t *log_heading=lv_label_create(h2,NULL);
+    lv_label_set_static_text(log_heading,SYMBOL_LIST "  Operation log");
+    lv_obj_set_pos(log_heading,14,10);
+    lv_obj_t *log_page=lv_page_create(h2,NULL);
+    lv_obj_set_size(log_page,448,478);
+    lv_obj_set_pos(log_page,14,40);
+    lv_page_set_scrl_fit(log_page,false,true);
+    lv_page_set_sb_mode(log_page,LV_SB_MODE_AUTO);
 
-	lv_obj_t *label_log = lv_label_create(h2, NULL);
+	lv_obj_t *label_log = lv_label_create(log_page, NULL);
 	lv_label_set_recolor(label_log, true);
 	lv_obj_set_style(label_log, &monospace_text);
 	lv_label_set_long_mode(label_log, LV_LABEL_LONG_BREAK);
 	lv_label_set_static_text(label_log, "");
-	lv_obj_set_width(label_log, lv_obj_get_width(h2));
-	lv_obj_align(label_log, h2, LV_ALIGN_IN_TOP_LEFT, LV_DPI / 10, LV_DPI / 10);
+	lv_obj_set_width(label_log, 414);
+	lv_obj_set_pos(label_log, 8, 8);
 	emmc_tool_gui_ctxt.label_log = label_log;
 
 	lv_obj_t *label_sep = lv_label_create(h1, NULL);
-	lv_label_set_static_text(label_sep, "");
+	lv_label_set_static_text(label_sep, emmc_btn_ctxt.restore ? SYMBOL_DOWNLOAD "  Restore status" : SYMBOL_UPLOAD "  Backup status");
 
 	// Create info elements.
 	lv_obj_t *label_info = lv_label_create(h1, NULL);
 	lv_label_set_recolor(label_info, true);
-	lv_obj_set_width(label_info, lv_obj_get_width(h1));
+	lv_label_set_long_mode(label_info,LV_LABEL_LONG_BREAK);
+    lv_obj_set_width(label_info, 680);
 	lv_label_set_static_text(label_info, "\n\n\n\n\n\n\n\n\n");
 	lv_obj_set_style(label_info, lv_theme_get_current()->label.prim);
 	lv_obj_align(label_info, label_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 10);
@@ -102,11 +116,11 @@ static void _create_window_backup_restore(emmcPartType_t type, const char* win_l
 	static lv_style_t bar_teal_bg, bar_teal_ind, bar_orange_bg, bar_orange_ind, bar_white_ind;
 
 	lv_style_copy(&bar_teal_bg, lv_theme_get_current()->bar.bg);
-	bar_teal_bg.body.main_color = LV_COLOR_HEX(0x005a47);
+	bar_teal_bg.body.main_color = LV_COLOR_HEX(EXO_BORDER);
 	bar_teal_bg.body.grad_color = bar_teal_bg.body.main_color;
 
 	lv_style_copy(&bar_teal_ind, lv_theme_get_current()->bar.indic);
-	bar_teal_ind.body.main_color = LV_COLOR_HEX(0x00FFC9);
+	bar_teal_ind.body.main_color = LV_COLOR_HEX(EXO_ACCENT);
 	bar_teal_ind.body.grad_color = bar_teal_ind.body.main_color;
 
 	lv_style_copy(&bar_orange_bg, lv_theme_get_current()->bar.bg);
@@ -129,7 +143,7 @@ static void _create_window_backup_restore(emmcPartType_t type, const char* win_l
 	emmc_tool_gui_ctxt.bar_white_ind = &bar_white_ind;
 
 	lv_obj_t *bar = lv_bar_create(h1, NULL);
-	lv_obj_set_size(bar, LV_DPI * 38 / 10, LV_DPI / 5);
+	lv_obj_set_size(bar, 568, 18);
 	lv_bar_set_range(bar, 0, 100);
 	lv_bar_set_value(bar, 0);
 	lv_obj_align(bar, label_info, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 8);
