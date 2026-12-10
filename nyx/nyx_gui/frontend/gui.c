@@ -2259,14 +2259,14 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
 {
     (void)btn;
     _exo_dashboard_dismiss();
-    lv_obj_t *win = nyx_create_standard_window("Exoboot | A57 JIT EL3 fix", NULL);
+    lv_obj_t *win = nyx_create_standard_window("Exoboot | A57 JIT cache", NULL);
     lv_obj_t *label = lv_label_create(win, NULL);
     lv_obj_set_pos(label, 24, 16);
     lv_label_set_static_text(label, "Read-only A57 test. No guest OS or NAND access.");
     static u8 image[0x100000] __attribute__((aligned(4096)));
     static const u8 expected_sha[32] = {
-        0x7f,0x2d,0xc7,0x6c,0x9f,0x37,0xd5,0x7f,0xae,0x03,0xae,0xae,0x5a,0x4a,0xbc,0x2d,
-        0x2b,0xad,0xdf,0xfb,0xf2,0x6e,0xaf,0xf4,0xba,0xa4,0x6e,0xaf,0xc4,0x97,0xbc,0x6c
+        0x5b,0xf9,0x07,0x82,0x9d,0x50,0xae,0xf6,0xe6,0x36,0xf5,0x60,0xee,0xb2,0xd6,0x8b,
+        0xf4,0x5b,0x00,0x61,0xf7,0x8a,0x56,0xaf,0xf9,0x28,0xc1,0x45,0xcf,0x09,0x56,0x83
     };
     bool mounted_here = !sd_get_card_mounted();
     if (mounted_here && sd_mount()) {
@@ -2276,9 +2276,20 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     FIL f;
     UINT got = 0;
     bool valid = false;
-    if (f_open(&f, "skrillex/ccplex-jit-fp.bin", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
+    if (f_open(&f, "skrillex/ccplex-jit-cache.bin", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
         valid = f_size(&f) == sizeof image && f_read(&f, image, sizeof image, &got) == FR_OK && got == sizeof image;
         if (f_close(&f) != FR_OK) valid = false;
+    }
+    static u8 guest[32] __attribute__((aligned(16)));
+    static const u8 guest_sha[32] = {
+        0xf3,0x36,0x51,0xd9,0x64,0x89,0x61,0xab,0x87,0xa6,0xd9,0x2e,0x3b,0xc5,0x93,0x44,
+        0x1e,0x07,0x81,0x68,0x71,0x53,0x42,0xb5,0xfd,0x7d,0xc1,0x57,0x93,0xd4,0xbf,0x5a
+    };
+    bool guest_valid = false;
+    memset(guest, 0, sizeof guest);
+    if (f_open(&f, "skrillex/guest-x86.bin", FA_READ | FA_OPEN_EXISTING) == FR_OK) {
+        guest_valid = f_size(&f) == 19 && f_read(&f, guest, 19, &got) == FR_OK && got == 19;
+        if (f_close(&f) != FR_OK) guest_valid = false;
     }
     if (mounted_here) sd_unmount();
     u8 sha[32] __attribute__((aligned(16)));
@@ -2288,9 +2299,12 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     }
     /* Raw x86 instructions supplied to the A57 runtime after hash verification.
      * Wire format: little-endian 64-bit values, no pointer to BPMP objects. */
-    static const u8 guest[] = {0x48,0x01,0xd8,0x48,0x83,0xe9,0x01,0x75,0xf7,0x48,0x89,0x02,0x4c,0x8b,0x02,0x4c,0x89,0xc0,0xc3};
-    memcpy(image + 0x1100, guest, sizeof guest);
-    *(volatile u32 *)(image + 0x1040) = sizeof guest;
+    if (!guest_valid || se_sha_hash_256_oneshot(sha, guest, 19) || memcmp(sha, guest_sha, sizeof sha)) {
+        lv_label_set_static_text(label, "Missing/invalid pinned guest-x86.bin. No CPU launch.");
+        return LV_RES_INV;
+    }
+    memcpy(image + 0x1100, guest, 19);
+    *(volatile u32 *)(image + 0x1040) = 19;
     volatile u32 *m = (volatile u32 *)(image + 0x2000);
     m[0] = 0; m[1] = 0;
     m[2] = 4; m[4] = 0x500000; m[6] = 3;
@@ -2303,12 +2317,12 @@ static lv_res_t _exo_dashboard_skrillex_probe(lv_obj_t *btn)
     volatile u32 *r = (volatile u32 *)(image + 0x1000);
     u32 done = r[0], lo = r[2], hi = r[3], status = r[4], pc = r[8], pchi = r[9];
     u32 count = r[10], memlo = r[12], memhi = r[13], r8lo = r[14], r8hi = r[15];
-    bool pass = done == 0x534B5233 && !status && !hi && lo == 12 && pc == 0x400013 && !pchi &&
-        r[17] == 10 && r[18] == 12 && !r[19] && !(r[29] & 0x400) && r[30] == 1 && count == 7 && r[11] == 4376 && memlo == 12 && !memhi && r8lo == 12 && !r8hi;
+    bool pass = done == 0x534B5234 && !status && !hi && lo == 12 && pc == 0x400013 && !pchi &&
+        r[17] == 10 && r[18] == 12 && !r[19] && !(r[29] & 0x400) && r[30] == 1 && count == 7 && r[11] == 1496 && r[31] == 3 && r[32] == 4 && memlo == 12 && !memhi && r8lo == 12 && !r8hi;
     char line[600];
-    s_printf(line, "%s\nRuntime x86 -> ARM64: loop + store + load\nMAILBOX=%08X STATUS=%08X\nRAX=%08X%08X\nMEM=%08X%08X\nR8=%08X%08X\nNEXT_PC=%08X%08X\nDISPATCHES=%d GENERATED_BYTES=%d\nSTAGE=%d EL=%d EXC=%08X\nESR=%08X%08X ELR_REL=%08X%08X\nFAR=%08X%08X\nINFLIGHT_PC=%08X BLOCK=%d\nCPTR=%08X -> %08X SIMD=%d",
-        pass ? "SKRILLEX A57 JIT PASS" : "SKRILLEX A57 JIT FAILED",
-        done, status, hi, lo, memhi, memlo, r8hi, r8lo, pchi, pc, count, r[11], r[17], r[18] >> 2, r[19], r[21], r[20], r[23], r[22], r[25], r[24], r[26], r[27], r[28], r[29], r[30]);
+    s_printf(line, "%s\nSD guest-x86.bin: runtime x86 -> ARM64\nMAILBOX=%08X STATUS=%08X\nRAX=%08X%08X\nMEM=%08X%08X\nR8=%08X%08X\nNEXT_PC=%08X%08X\nDISPATCHES=%d GENERATED_BYTES=%d\nSTAGE=%d EL=%d EXC=%08X\nESR=%08X%08X ELR_REL=%08X%08X\nFAR=%08X%08X\nINFLIGHT_PC=%08X BLOCK=%d\nCPTR=%08X -> %08X SIMD=%d\nCACHE_HITS=%d TRANSLATIONS=%d",
+        pass ? "SKRILLEX A57 CACHE PASS" : "SKRILLEX A57 CACHE FAILED",
+        done, status, hi, lo, memhi, memlo, r8hi, r8lo, pchi, pc, count, r[11], r[17], r[18] >> 2, r[19], r[21], r[20], r[23], r[22], r[25], r[24], r[26], r[27], r[28], r[29], r[30], r[31], r[32]);
     lv_label_set_text(label, line);
     return LV_RES_INV;
 }
@@ -2369,7 +2383,7 @@ static lv_res_t _exo_dashboard_open(lv_obj_t *btn)
 	_exo_dashboard_card(win, 48, 84, "Systems", "Open existing boot entries", _exo_dashboard_systems);
 	_exo_dashboard_card(win, 430, 84, "Images", "Legacy emuMMC manager", _exo_dashboard_images);
 	_exo_dashboard_card(win, 812, 84, "Hardware", "Console information", _exo_dashboard_hardware);
-	_exo_dashboard_card(win, 48, 278, "Skrillex", "A57 JIT diagnostics", _exo_dashboard_skrillex_probe);
+	_exo_dashboard_card(win, 48, 278, "Skrillex", "A57 JIT cache", _exo_dashboard_skrillex_probe);
 	_exo_dashboard_card(win, 430, 278, "Tools", "Existing Nyx tools", _exo_dashboard_tools);
 	_exo_dashboard_card(win, 812, 278, "Classic Nyx", "Return to original interface", _exo_dashboard_close);
 
