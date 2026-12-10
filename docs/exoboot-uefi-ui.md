@@ -37,3 +37,7 @@ This is a staged migration, not a claim that all inner dialogs have been redesig
 ## Visual regression gate (R11)
 
 `python3 tools/check_obsidian_visual.py` checks source-derived button and metric bounds, pairwise overlap and palette contrast. It compiles the actual boot-logo C source on the host with mocked framebuffer, timer and buttons; verifies full and cancelled autoboot timing, pixel bounds and RGB golden hashes. `EXO_VISUAL_ARTIFACTS=visual-frames` exports three PPM reference frames. CI runs this gate alongside route preservation and uploads the frames. This is not a full LVGL screenshot comparison: text, dropdowns, runtime geometry, and physical rotation still need hardware validation.
+
+## Hardware qualification (R12)
+
+The firmware workflow now creates a commit-bound non-flashing test overlay after a successful ARM build, verifies file checksums against that build, runs package unit tests, and publishes the test ZIP and checksum as a separate artifact. See [physical qualification checklist](exoboot-obsidian-hardware.md). A successful build and kit do not count as physical hardware qualification.

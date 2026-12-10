@@ -51,8 +51,57 @@ jobs:
           test "$(wc -c < output/hekate.bin)" -le 126296
           test "$(wc -c < output/hekate_unc.bin)" -le 140288
           sha256sum output/hekate*.bin output/nyx.bin
+          sha256sum output/*.bin output/*.bso > firmware-sha256.txt
+          git rev-parse HEAD > firmware-revision.txt
       - uses: actions/upload-artifact@v4
         with:
           name: exoboot-experimental-firmware
           path: output/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exoboot-build-provenance
+          path: |
+            firmware-sha256.txt
+            firmware-revision.txt
+          if-no-files-found: error
+  hardware-kit:
+    needs: firmware
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: exoboot-experimental-firmware
+          path: output
+      - uses: actions/download-artifact@v4
+        with:
+          name: exoboot-build-provenance
+      - name: Verify exact firmware build and package non-flashing overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$(cat firmware-revision.txt)"
+          sha256sum -c firmware-sha256.txt
+          python3 tools/test_package_exoboot_test.py
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          with ZipFile("verified-build.zip", "w", ZIP_DEFLATED) as archive:
+              for path in sorted(Path("output").iterdir()):
+                  archive.write(path, path.name)
+          PY
+          python3 tools/package_exoboot_test.py verified-build.zip \
+            --sha256 "$(sha256sum verified-build.zip | cut -d' ' -f1)" \
+            --revision "$(cat firmware-revision.txt)" \
+            --output exoboot-obsidian-test.zip
+          sha256sum exoboot-obsidian-test.zip > exoboot-obsidian-test.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exoboot-obsidian-hardware-kit
+          path: |
+            exoboot-obsidian-test.zip
+            exoboot-obsidian-test.zip.sha256
           if-no-files-found: error
