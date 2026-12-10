@@ -1292,6 +1292,75 @@ void exo_ui_style_tool_action(lv_obj_t *btn)
 	}
 }
 
+/* Full-width native service lists use the window's own scroll viewport.
+ * Independent of the narrower sidebar page geometry. */
+void exo_ui_service_page(lv_obj_t *win, const char *subtitle, unsigned rows)
+{
+	lv_obj_t *page = lv_win_get_content(win);
+	lv_page_set_style(page, LV_PAGE_STYLE_BG, &lv_style_transp_tight);
+	lv_page_set_style(page, LV_PAGE_STYLE_SCRL, &lv_style_transp_tight);
+	lv_page_set_scrl_layout(page, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(page, false, false);
+	lv_page_set_scrl_width(page, lv_obj_get_width(page));
+	int height = 68 + rows * 84 + 16;
+	if (height < lv_obj_get_height(page))
+		height = lv_obj_get_height(page);
+	lv_page_set_scrl_height(page, height);
+	lv_obj_t *hint = lv_label_create(page, NULL);
+	lv_obj_set_style(hint, &hint_small_style_white);
+	lv_label_set_long_mode(hint, LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(hint, lv_obj_get_width(page) - 96);
+	lv_label_set_text(hint, subtitle);
+	lv_obj_set_pos(hint, 48, 14);
+}
+
+static void _exo_service_place(lv_obj_t *win, lv_obj_t *btn, unsigned row)
+{
+	lv_obj_t *page = lv_win_get_content(win);
+	lv_btn_set_fit(btn, false, false);
+	lv_btn_set_layout(btn, LV_LAYOUT_OFF);
+	exo_ui_style_tool_action(btn);
+	lv_obj_set_size(btn, lv_obj_get_width(page) - 96, 72);
+	lv_obj_set_pos(btn, 48, 68 + row * 84);
+	lv_page_glue_obj(btn, true);
+}
+
+lv_obj_t *exo_ui_service_row(lv_obj_t *win, unsigned row, const char *title,
+                            const char *detail, lv_action_t action)
+{
+	lv_obj_t *page = lv_win_get_content(win);
+	lv_obj_t *btn = lv_btn_create(page, NULL);
+	_exo_service_place(win, btn, row);
+	if (detail)
+	{
+		lv_obj_t *sub = lv_label_create(btn, NULL);
+		lv_obj_set_style(sub, &hint_small_style_white);
+		lv_label_set_static_text(sub, detail);
+		lv_obj_set_pos(sub, 20, 39);
+	}
+	/* Native backup callbacks read the newest child as the operation title. */
+	lv_obj_t *label = lv_label_create(btn, NULL);
+	lv_label_set_recolor(label, true);
+	lv_label_set_static_text(label, title);
+	lv_obj_set_pos(label, 20, detail ? 5 : 20);
+	lv_btn_set_action(btn, LV_BTN_ACTION_CLICK, action);
+	return btn;
+}
+
+lv_obj_t *exo_ui_service_toggle(lv_obj_t *win, unsigned row, const char *title,
+                               lv_action_t action)
+{
+	lv_obj_t *page = lv_win_get_content(win);
+	lv_obj_t *btn = lv_btn_create(page, NULL);
+	nyx_create_onoff_button(lv_theme_get_current(), page, btn, title, action, false);
+	_exo_service_place(win, btn, row);
+	lv_obj_t *state = lv_obj_get_child(btn, NULL);
+	lv_obj_t *label = lv_obj_get_child(btn, state);
+	lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 20, 0);
+	lv_obj_align(state, NULL, LV_ALIGN_IN_RIGHT_MID, -24, 0);
+	return btn;
+}
+
 static bool launch_logs_enable = false;
 
 static void _launch_hos(u8 autoboot, u8 autoboot_list)

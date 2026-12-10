@@ -61,11 +61,22 @@ class FirmwareRoutes(unittest.TestCase):
             self.assertIn("lv_win_set_style(win, LV_WIN_STYLE_" + style, gui)
         self.assertRegex(tools, r'"eMMC Partition Manager", NULL,\s*create_window_emmc_partition_manager\)')
         self.assertIn("LV_BTN_ACTION_LONG_PR, create_window_emmc_partition_manager", tools)
-        for button in ("btn1", "btn_gpp", "btn_boot0", "btn_boot1",
-                       "btn_emu_gpp", "btn_emu_boot0", "btn_emu_boot1", "btn3"):
-            self.assertIn("exo_ui_style_tool_action(" + button + ");", tools)
-        for button in ("btn1", "btn2", "btn3", "btn4"):
-            self.assertIn("exo_ui_style_tool_action(" + button + ");", emmc)
+        for action in ("action_ums_sd", "_action_ums_emmc_gpp", "_action_ums_emmc_boot0",
+                       "_action_ums_emmc_boot1", "_action_ums_emuemmc_gpp",
+                       "_action_ums_emuemmc_boot0", "_action_ums_emuemmc_boot1", "_action_hid_jc"):
+            self.assertRegex(tools, r"exo_ui_service_row\([^;]+,\s*" + action + r"\)")
+        self.assertIn('exo_ui_service_toggle(win, 0, "eMMC / emuMMC read-only", _emmc_read_only_toggle)', tools)
+        self.assertIn("close_btn = usb_parent_close;", tools)
+        self.assertIn("usb_parent_close = close_btn;", tools)
+        self.assertEqual(len(re.findall(r"exo_ui_service_row\([^;]+,\s*_emmc_backup_buttons_decider\)", emmc)), 4)
+        self.assertIn("exo_ui_service_toggle(win, 0,", emmc)
+        self.assertIn("emmc_btn_ctxt.raw_emummc = false;", emmc)
+        self.assertIn("emmc_btn_ctxt.emmc_usr = NULL;", emmc)
+        self.assertIn("if (!restore)", emmc)
+        helper = gui.split("lv_obj_t *exo_ui_service_row(", 1)[1].split("\n}\n", 1)[0]
+        self.assertLess(helper.index("lv_obj_t *sub"), helper.index("lv_obj_t *label"))
+        self.assertIn("lv_btn_set_action(btn, LV_BTN_ACTION_CLICK, action);", helper)
+
 
     def test_recovery_and_boot_branding(self):
         gui = (FRONT / "gui.c").read_text()

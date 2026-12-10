@@ -85,6 +85,11 @@ lv_res_t nyx_generic_onoff_toggle(lv_obj_t *btn);
 void manual_system_maintenance(bool refresh);
 void nyx_load_and_run();
 void exo_ui_style_tool_action(lv_obj_t *btn);
+void exo_ui_service_page(lv_obj_t *win, const char *subtitle, unsigned rows);
+lv_obj_t *exo_ui_service_row(lv_obj_t *win, unsigned row, const char *title,
+                            const char *detail, lv_action_t action);
+lv_obj_t *exo_ui_service_toggle(lv_obj_t *win, unsigned row, const char *title,
+                               lv_action_t action);
 void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle);
 lv_res_t exo_ui_open_hardware(lv_obj_t *btn);
 lv_res_t exo_ui_open_tools(lv_obj_t *btn);

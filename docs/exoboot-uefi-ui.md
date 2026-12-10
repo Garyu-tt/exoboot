@@ -49,3 +49,7 @@ Switch Lite photographs confirmed the R11 frontend boots and all nine old tabs d
 ## R14 — native power dialogs and packaging repair
 
 R13 compiled successfully (frontend 483285 bytes). Artifact publication failed after compilation because Git rejected repository ownership in the build container. The firmware workflow now uses a per-command safe.directory exception for its exact checkout. The SD-removal, reload, shutdown, reboot destination and DRAM mismatch confirmation use one native top-layer dialog panel, retaining the original power operations, OFW availability checks and DRAM warning. Remaining legacy dialogs are not yet migrated. Physical appearance and controller navigation require new hardware verification.
+
+## R15 — native service lists
+
+USB device services now use a single-column selection page and separate three-row eMMC/raw emuMMC partition screens; the read-only setting and original USB handlers remain intact. Backup and Restore use one list each, with the raw emuMMC toggle and explicit partition selection, preserving button identity, mode and native battery/restore checks. Full-width service rows share one helper with fixed geometry; the original sidebar page width is not used for native windows. Physical layout and nested controller Back still require hardware qualification.
