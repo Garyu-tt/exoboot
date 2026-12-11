@@ -103,6 +103,7 @@ typedef struct {
 	BYTE	fsi_flag;		/* FSINFO flags (b7:disabled, b0:dirty) */
 	WORD	id;				/* Volume mount ID */
 #if !FF_FS_READONLY && !FF_FS_REENTRANT
+    u32 guarded_mount; /* Opt-in checked lifecycle. */
     u32 open_handles; /* Successful public FIL/DIR opens in this mount. */
 #endif
 	WORD	n_rootdir;		/* Number of root directory entries (FAT12/16) */
@@ -276,6 +277,8 @@ FRESULT f_truncate (FIL* fp);										/* Truncate the file */
 FRESULT f_sync (FIL* fp);											/* Flush cached data of the writing file */
 #if !FF_FS_READONLY && !FF_FS_REENTRANT
 FRESULT f_sync_volume(FATFS *fs); /* Closed handles, exclusive serialized owner required. */
+FRESULT f_guard_volume(FATFS *fs);
+FRESULT f_unmount_guarded(FATFS *fs);
 #endif
 FRESULT f_opendir (DIR* dp, const TCHAR* path);						/* Open a directory */
 FRESULT f_closedir (DIR* dp);										/* Close an open directory */

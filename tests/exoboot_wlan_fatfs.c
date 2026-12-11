@@ -21,6 +21,7 @@ static struct ob_context block_context;
 static struct exo_block block;
 static unsigned mounted,formatting,fail_flush,reads,writes,syncs;
 static uint64_t fail_offset=UINT64_MAX;
+static unsigned absent;
 void gfx_printf(const char *s,...){(void)s;}
 void *ff_memalloc(UINT n){return malloc(n);}
 void ff_memfree(void *p){free(p);}
@@ -40,7 +41,7 @@ static enum ob_completion sync_bytes(void *ctx)
 {(void)ctx;assert(medium.inflight);syncs++;return fail_flush?OB_ERROR:OB_OK;}
 static const struct ob_ops block_ops={read_bytes,write_bytes,sync_bytes};
 DSTATUS disk_status(BYTE p)
-{return p!=0||medium.state!=SO_HELD?STA_NOINIT:0;}
+{return p!=0||absent||medium.state!=SO_HELD?STA_NOINIT:0;}
 DSTATUS disk_initialize(BYTE p){return disk_status(p);}
 DRESULT disk_read(BYTE p,BYTE *b,DWORD lba,UINT n)
 {
@@ -74,6 +75,7 @@ static int mount_fs(void *ctx)
     }
     if(f_mount(&volume,"0:",1)!=FR_OK)return 0;
     mounted=1;
+    if(f_guard_volume(&volume)!=FR_OK)return 0;
     /* Do not depend on current directory/drive. After initial fixture
      * format, deliberately use a different directory and drive. */
     if(formatting)return f_chdrive("0:")==FR_OK&&f_chdir("/")==FR_OK;
@@ -84,7 +86,7 @@ static int flush_fs(void *ctx)
 static int unmount_fs(void *ctx)
 {
     (void)ctx;
-    if(f_unmount("0:")!=FR_OK)return 0;
+    if(f_unmount_guarded(&volume)!=FR_OK)return 0;
     mounted=0;return 1;
 }
 static const struct fs_ops fs_backend={evidence,mount_fs,flush_fs,unmount_fs};
@@ -177,6 +179,29 @@ int main(void)
     /* Retire failed-close handle via normal file sync/close, not forced unmount. */
     assert(f_close(&one)==FR_OK&&!volume.open_handles);
     assert(fs_close(&session));cases++;
+    assert(fs_open(&session)==1);
+    FATFS replacement={0};
+    assert(f_open(&one,WP_PATH,FA_READ)==FR_OK);
+    unsigned io_before=reads+writes+syncs;
+    assert(f_unmount("0:")==FR_LOCKED);
+    assert(f_mount(&replacement,"0:",1)==FR_LOCKED);
+    assert(f_mount(&volume,"1:",0)==FR_LOCKED);
+    assert(f_unmount_guarded(&volume)==FR_LOCKED);
+    uint8_t unused_work[4096];
+    assert(f_mkfs("0:",FM_FAT|FM_SFD,0,unused_work,sizeof unused_work)==FR_LOCKED);
+
+    assert(reads+writes+syncs==io_before&&volume.open_handles==1);cases++;
+    assert(f_close(&one)==FR_OK);
+    absent=1;FILINFO info;
+    assert(f_stat(WP_PATH,&info)==FR_NOT_READY&&volume.guarded_mount);
+    assert(f_unmount_guarded(&volume)==FR_NOT_READY);cases++;
+    absent=0;
+    fail_flush=1;
+    assert(f_unmount_guarded(&volume)==FR_DISK_ERR&&volume.guarded_mount);
+    assert(f_mount(&replacement,"0:",1)==FR_LOCKED);cases++;
+    fail_flush=0;
+    assert(fs_close(&session)&&!volume.guarded_mount);
+    assert(f_unmount_guarded(&volume)==FR_INVALID_OBJECT);cases++;
     /* Test volume sync against actual mounted FatFs. Use disposable
      * tail sectors for synthetic mirror/FSInfo states, not live FAT. */
     assert(fs_open(&session)==1);
