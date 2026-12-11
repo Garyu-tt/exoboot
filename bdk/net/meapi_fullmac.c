@@ -64,3 +64,59 @@ int fm_publish(struct nw_cache *cache,uint32_t epoch,uint32_t sequence,
     }
     return nw_publish(cache,wire,NW_HEADER+count*NW_RECORD,now);
 }
+
+/* Channel bit layout and sideband offsets adapted from Linux brcmu_d11.h
+ * and brcmutil/d11.c (ISC; Copyright (c) 2010, 2013 Broadcom Corporation).
+ * Conservative channel-plan subset; not a country/channel authorization. */
+static int fm_in_plan(unsigned center,unsigned first,unsigned last,unsigned step)
+{
+    return center>=first&&center<=last&&(center-first)%step==0;
+}
+int fm_d11ac_frequency(uint16_t spec,uint16_t *mhz)
+{
+    if(!mhz)return 0;
+    unsigned center=spec&255u,side=(spec>>8)&7u;
+    unsigned band=spec&0xc000u,width=spec&0x3800u,n=0;
+    switch(width){
+    case 0x1000:n=1;break;
+    case 0x1800:n=2;break;
+    case 0x2000:n=4;break;
+    default:return 0;
+    }
+    if(side>=n)return 0;
+    unsigned ok=0;
+    if(band==0){
+        if(n==1)ok=center>=1&&center<=14;
+        if(n==2)ok=center>=3&&center<=11;
+    }else if(band==0xc000){
+        if(n==1)ok=fm_in_plan(center,36,64,4)||fm_in_plan(center,100,144,4)||
+            fm_in_plan(center,149,165,4);
+        if(n==2)ok=fm_in_plan(center,38,62,8)||fm_in_plan(center,102,142,8)||
+            fm_in_plan(center,151,159,8);
+        if(n==4)ok=fm_in_plan(center,42,58,16)||fm_in_plan(center,106,138,16)||
+            center==155;
+    }
+    if(!ok)return 0;
+    int ctl=(int)center+4*(int)side-2*((int)n-1);
+    *mhz=(uint16_t)(band?5000+5*ctl:ctl==14?2484:2407+5*ctl);
+    return 1;
+}
+int fm_publish_d11ac(struct nw_cache *cache,uint32_t epoch,uint32_t sequence,
+    const struct fm_record *records,unsigned count,uint32_t now)
+{
+    if(!cache||count>NW_MAX_AP||(count&&!records))return 0;
+    struct fm_record qualified[NW_MAX_AP];
+    for(unsigned i=0;i<count;i++){
+        const struct fm_record *r=&records[i];
+        uint16_t mhz;
+        if(!r->data||r->size<FM_BSS_FIXED||r->size>FM_BSS_MAX||
+           le32(r->data)!=FM_BSS_VERSION||le32(r->data+4)!=r->size||
+           !fm_d11ac_frequency((uint16_t)le16(r->data+72),&mhz)||
+           (r->mhz&&r->mhz!=mhz))return 0;
+        /* ctl_ch, when provided, must agree with chanspec control channel. */
+        unsigned ctl=mhz==2484?14:mhz<2500?(mhz-2407)/5:(mhz-5000)/5;
+        if(r->data[88]&&r->data[88]!=ctl)return 0;
+        qualified[i]=(struct fm_record){r->data,r->size,mhz};
+    }
+    return fm_publish(cache,epoch,sequence,qualified,count,now);
+}

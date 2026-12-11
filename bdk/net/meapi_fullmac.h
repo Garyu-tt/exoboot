@@ -16,4 +16,9 @@ struct fm_record {
 int fm_decode(const struct fm_record *record,struct nw_ap *out);
 int fm_publish(struct nw_cache *cache,uint32_t epoch,uint32_t sequence,
     const struct fm_record *records,unsigned count,uint32_t now);
+/* Explicit D11AC candidate ABI, not auto-detection or regulatory policy.
+ * Only common 2.4/5 GHz 20/40/80 MHz channel plans are supported. */
+int fm_d11ac_frequency(uint16_t chanspec,uint16_t *mhz);
+int fm_publish_d11ac(struct nw_cache *cache,uint32_t epoch,uint32_t sequence,
+    const struct fm_record *records,unsigned count,uint32_t now);
 #endif

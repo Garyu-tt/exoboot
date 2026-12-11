@@ -21,4 +21,6 @@ struct wc_capture {
     unsigned count;
 };
 enum wc_result wc_import(struct nw_cache *cache,const struct wc_capture *capture,fb_hash_fn sha256);
+/* Explicit D11AC mode; requires independently established firmware ABI. */
+enum wc_result wc_import_d11ac(struct nw_cache *cache,const struct wc_capture *capture,fb_hash_fn sha256);
 #endif

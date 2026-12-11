@@ -57,6 +57,41 @@ int main(void)
     assert(!fm_publish(&cache,7,2,rows,NW_MAX_AP+1,1));
     assert(fm_publish(&cache,7,2,rows,2,1));
     assert(fm_publish(&cache,7,3,NULL,0,2)&&cache.count==0);
+    unsigned supported=0;
+    for(unsigned spec=0;spec<65536;spec++){
+        uint16_t mhz=0xbeef;
+        if(fm_d11ac_frequency((uint16_t)spec,&mhz)){
+            supported++;
+            assert((mhz>=2412&&mhz<=2484)||(mhz>=5180&&mhz<=5825));
+        }else assert(mhz==0xbeef);
+    }
+    assert(supported==105);
+    uint16_t mhz;
+    assert(fm_d11ac_frequency(0x100e,&mhz)&&mhz==2484);
+    assert(fm_d11ac_frequency(0xe02a,&mhz)&&mhz==5180);
+    assert(fm_d11ac_frequency(0xe32a,&mhz)&&mhz==5240);
+    assert(fm_d11ac_frequency(0x1903,&mhz)&&mhz==2432);
+    assert(!fm_d11ac_frequency(0xe42a,&mhz));
+    assert(!fm_d11ac_frequency(0x9001,&mhz));
+    assert(!fm_d11ac_frequency(0xe02a,NULL));
+    raw[72]=42;raw[73]=0xe0;raw[88]=36;
+    other[72]=1;other[73]=0x10;other[88]=1;
+    rows[0].mhz=0;rows[1].mhz=2412;
+    assert(fm_publish_d11ac(&cache,7,4,rows,2,3));
+    assert(cache.ap[0].mhz==5180&&cache.ap[1].mhz==2412);
+    prior=cache;
+    rows[0].mhz=5200;
+    assert(!fm_publish_d11ac(&cache,7,5,rows,2,4));
+    assert(!memcmp(&cache,&prior,sizeof cache));
+    rows[0].mhz=0;other[88]=2;
+    assert(!fm_publish_d11ac(&cache,7,5,rows,2,4));
+    assert(!memcmp(&cache,&prior,sizeof cache));
+    other[88]=1;other[73]=0;
+    assert(!fm_publish_d11ac(&cache,7,5,rows,2,4));
+    assert(!memcmp(&cache,&prior,sizeof cache));
+    other[73]=0x10;
+    assert(fm_publish_d11ac(&cache,7,5,rows,2,4));
+    puts("D11AC: all 65536 chanspec values, 105 supported, mismatch and atomic cache PASS");
     puts("FullMAC v109: 133 truncations, 256 SSID lengths, malformed IE and atomic WLS1 publish PASS");
     return 0;
 }

@@ -62,7 +62,13 @@ int main(void)
     fw[0]^=1;unchanged(&cache,&before,&c,WC_BUNDLE);fw[0]^=1;
     raw[129]=4;unchanged(&cache,&before,&c,WC_SCAN);raw[129]=3;
     assert(wc_import(&cache,&c,sha)==WC_OK&&cache.sequence==2);
-    c.sequence=3;c.records=NULL;c.count=0;
+    c.sequence=3;raw[72]=42;raw[73]=0xe0;raw[88]=36;record.mhz=0;
+    assert(wc_import_d11ac(&cache,&c,sha)==WC_OK&&cache.ap[0].mhz==5180);
+    before=cache;c.sequence=4;raw[88]=40;
+    assert(wc_import_d11ac(&cache,&c,sha)==WC_SCAN);
+    assert(!memcmp(&cache,&before,sizeof cache));
+    raw[88]=36;
+    c.sequence=4;c.records=NULL;c.count=0;
     assert(wc_import(&cache,&c,sha)==WC_OK&&cache.count==0);
     puts("WLAN capture: real SHA-256, platform/PCI/manifest/bundle/scan integrated, atomic rejection PASS");
     return 0;
