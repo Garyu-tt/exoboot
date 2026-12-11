@@ -17,6 +17,7 @@ class Lease:
     address:IPv4Address
     expires:int|None
     source:str
+    serial:int
 
 @dataclass(frozen=True)
 class Request:
@@ -102,7 +103,7 @@ class AddressLeases:
             expires=now+seconds
         if not self._available(req.role,ip):raise ValueError("address already reserved")
         self.f.assign(self.owner,self.epoch,req.role,str(ip),conflict_checked=True)
-        lease=Lease(req.role,ip,expires,source)
+        lease=Lease(req.role,ip,expires,source,req.serial)
         self.leases[req.role]=lease;del self.pending[req.role]
         return lease
     def candidate(self,req,now):
