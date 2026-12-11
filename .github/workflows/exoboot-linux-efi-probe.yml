@@ -63,3 +63,18 @@ jobs:
               assert traces[-1][1]=='0', "Missing last retired transition to null"
           PY
           echo 'Diagnostic completed; this is NOT a Linux boot PASS'
+      - name: Check bounded decompression output against native Zstandard
+        if: github.event_name != 'push'
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y --no-install-recommends zstd libzstd1
+          python3 tools/linux-efi-zstd-prefix.py /tmp/linux.efi /tmp/expected-prefix.elf
+          timeout 120 /tmp/exo-linux-probe /tmp/linux.efi 12000000 /tmp/expected-prefix.elf > /tmp/prefix-witness.log
+          grep -Fx 'LINUX_EFI_STOP stage=budget retired=12000000 calls=12' /tmp/prefix-witness.log
+          grep -Fx 'LINUX_EFI_WITNESS match=1 bytes=2097152' /tmp/prefix-witness.log
+          head -c 4 /tmp/expected-prefix.elf > /tmp/truncated-prefix.elf
+          result=0
+          /tmp/exo-linux-probe /tmp/linux.efi 12000000 /tmp/truncated-prefix.elf > /tmp/rejected-prefix.log 2>&1 || result=$?
+          test "$result" -eq 2
+          grep -Fx 'expected exactly 2 MiB of reference ELF prefix' /tmp/rejected-prefix.log
+          ! grep -q '^LINUX_EFI_INPUT\|^LINUX_EFI_WITNESS' /tmp/rejected-prefix.log

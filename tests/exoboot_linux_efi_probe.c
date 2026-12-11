@@ -12,6 +12,9 @@
 #define MAX_LIMIT 500000000u
 #define SERVICE_LIMIT 65536u
 #define TRACE_COUNT 64u
+#define WITNESS_STEPS 12000000u
+#define WITNESS_BASE UINT64_C(0x2800000)
+#define WITNESS_BYTES (2u*1024u*1024u)
 struct instruction_trace {
     uint64_t pc,next,reg[16],flags,mem_address,mem_value;
     unsigned mem_width,byte_count,mem_valid;
@@ -34,7 +37,26 @@ static void to_cpu(SkrX64SystemState *s,const struct exo_efi_amd64_regs *r)
 }
 /* Diagnostic only. A reported compatibility stop is not a boot pass.
  * Only use the trusted distribution kernel acquired by CI. */
-static int probe(unsigned char *file,size_t n,unsigned limit)
+static int check_witness(const unsigned char *ram,const unsigned char *prefix)
+{
+    if(context.memory.exited)return 2;
+    for(size_t i=0;i<context.memory.count;i++){
+        const struct exo_efi_range *r=&context.memory.ranges[i];
+        if(r->base==WITNESS_BASE&&r->pages==16384&&r->type==EXO_EFI_LOADER_CODE){
+            const unsigned char *out=ram+(size_t)(WITNESS_BASE-BASE);
+            for(size_t n=0;n<WITNESS_BYTES;n++){
+                if(out[n]!=prefix[n]){
+                    printf("LINUX_EFI_WITNESS match=0 first_difference=%zu\n",n);
+                    return 2;
+                }
+            }
+            printf("LINUX_EFI_WITNESS match=1 bytes=%u\n",WITNESS_BYTES);
+            return 0;
+        }
+    }
+    return 2;
+}
+static int probe(unsigned char *file,size_t n,unsigned limit,const unsigned char *prefix)
 {
     if(n<0x206||memcmp(file+0x202,"HdrS",4)||memcmp(file,"MZ",2))return 2;
     uint32_t pe=exo_pe_u32(file+60);
@@ -46,7 +68,7 @@ static int probe(unsigned char *file,size_t n,unsigned limit)
         exo_pe_u32(o+32),exo_pe_u32(o+36),exo_pe_u16(file+pe+6));
     struct exo_efi_pe_info info;
     if(exo_efi_pe_inspect(file,n,EXO_PE_X64,&info)){
-        puts("LINUX_EFI_STOP stage=pe_inspect retired=0");return 0;
+        puts("LINUX_EFI_STOP stage=pe_inspect retired=0");return prefix?2:0;
     }
     unsigned dirs=exo_pe_u32(o+108);
     printf("LINUX_EFI_PE flags=%x reloc_rva=%x reloc_size=%u\n",
@@ -55,7 +77,7 @@ static int probe(unsigned char *file,size_t n,unsigned limit)
     if(!ram||!stage){free(ram);free(stage);return 2;}
     unsigned char guid[16]={1};
     if(exo_efi_context_init_policy(&context,ram,RAM_BYTES,BASE,file,n,stage,info.image_size,guid,1)){
-        puts("LINUX_EFI_STOP stage=context_map retired=0");free(stage);free(ram);return 0;
+        puts("LINUX_EFI_STOP stage=context_map retired=0");free(stage);free(ram);return prefix?2:0;
     }
     free(stage);
     printf("LINUX_EFI_MAPPED base=%llx entry=%llx\n",(unsigned long long)context.image_base,
@@ -184,7 +206,15 @@ static int probe(unsigned char *file,size_t n,unsigned limit)
         for(size_t j=0;j<15&&j<remain;j++)printf("%02x",ram[off+j]);
         puts("");
     }
-    free(ram);return 0;
+    int rc=0;
+    if(prefix){
+        if(stop_reported||steps!=WITNESS_STEPS||calls!=12)
+            rc=2;
+        else
+            rc=check_witness(ram,prefix);
+        if(rc)fputs("decompression witness not established\n",stderr);
+    }
+    free(ram);return rc;
 }
 static int parse_limit(const char *s,unsigned *limit)
 {
@@ -203,8 +233,10 @@ static int parse_limit(const char *s,unsigned *limit)
 int main(int argc,char **argv)
 {
     unsigned limit=DEFAULT_LIMIT;
-    if((argc!=2&&argc!=3)||(argc==3&&parse_limit(argv[2],&limit))){
-        fprintf(stderr,"usage: %s KERNEL.efi [MAX_STEPS (1..%u)]\n",argv[0],MAX_LIMIT);
+    if(argc<2||argc>4||(argc>=3&&parse_limit(argv[2],&limit))||
+       (argc==4&&limit!=WITNESS_STEPS)){
+        fprintf(stderr,"usage: %s KERNEL.efi [MAX_STEPS (1..%u) [PREFIX (only at %u)]]\n",
+            argv[0],MAX_LIMIT,WITNESS_STEPS);
         return 2;
     }
     FILE *f=fopen(argv[1],"rb");if(!f)return 2;
@@ -215,6 +247,15 @@ int main(int argc,char **argv)
     if(!p){fclose(f);return 2;}
     size_t n=fread(p,1,(size_t)size,f);
     int closed=fclose(f);
-    int rc=closed||n!=(size_t)size?2:probe(p,n,limit);
-    free(p);return rc;
+    unsigned char *prefix=NULL;
+    if(!closed&&n==(size_t)size&&argc==4){
+        FILE *ref=fopen(argv[3],"rb");
+        prefix=malloc(WITNESS_BYTES);
+        if(!ref||!prefix||fread(prefix,1,WITNESS_BYTES,ref)!=WITNESS_BYTES||
+           fgetc(ref)!=EOF||ferror(ref)||memcmp(prefix,"\x7f""ELF",4))closed=1;
+        if(ref&&fclose(ref))closed=1;
+        if(closed)fputs("expected exactly 2 MiB of reference ELF prefix\n",stderr);
+    }
+    int rc=closed||n!=(size_t)size?2:probe(p,n,limit,prefix);
+    free(prefix);free(p);return rc;
 }
