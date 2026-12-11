@@ -281,6 +281,10 @@ int sd_identity_snapshot(struct sd_identity *out)
 {
     return _sd_identity_observe() && sdi_snapshot(&sd_identity_state,out);
 }
+void sd_identity_invalidate(void)
+{
+    sdi_invalidate(&sd_identity_state);
+}
 int sd_identity_matches(const struct sd_identity *id)
 {
     return _sd_identity_observe() && sdi_matches(&sd_identity_state,id);

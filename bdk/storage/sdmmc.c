@@ -25,6 +25,8 @@
 #include <storage/mmc_def.h>
 #include <storage/sd_ready.h>
 #include <storage/sd.h>
+#include <storage/sd_strict_io.h>
+#include <libs/fatfs/diskio.h>
 #include <storage/sd_def.h>
 #include "../../exoboot/core/storage_profile.h"
 #include <memory_map.h>
@@ -348,8 +350,48 @@ static int _sdmmc_storage_handle_io_error(sdmmc_storage_t *storage, bool first_r
 	return res;
 }
 
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+/* Only the existing Nyx SD registration is covered. The existing
+ * write policy and lower-level command/stop handling are unchanged. */
+struct sd_strict_context {
+    sdmmc_storage_t *storage;
+    struct sd_identity id;
+};
+static int _sd_strict_valid(void *ctx)
+{
+    struct sd_strict_context *c=ctx;
+    return f_volume_registered(&sd_fs,"0:") &&
+           !(disk_status(DRIVE_SD) & STA_NOINIT) &&
+           sd_identity_matches(&c->id);
+}
+static int _sd_strict_transfer(void *ctx,uint32_t sector,uint32_t count,
+    void *buf,uint32_t write,uint32_t *done)
+{
+    struct sd_strict_context *c=ctx;
+    u32 transferred=0;
+    int rc=_sdmmc_storage_readwrite_ex(c->storage,&transferred,sector,count,buf,write);
+    *done=transferred;return rc;
+}
+static void _sd_strict_fault(void *ctx)
+{
+    (void)ctx;
+    sd_identity_invalidate();
+}
+static const struct sd_strict_ops strict_ops={
+    _sd_strict_valid,_sd_strict_transfer,_sd_strict_fault
+};
+#endif
+
 static int _sdmmc_storage_readwrite(sdmmc_storage_t *storage, u32 sector, u32 num_sectors, void *buf, u32 is_write)
 {
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+    if (storage == &sd_storage && f_volume_registered(&sd_fs,"0:")) {
+        struct sd_strict_context ctx={.storage=storage};
+        if (!sd_identity_snapshot(&ctx.id)) return 1;
+        return sd_strict_io(&strict_ops,&ctx,sector,num_sectors,
+            ctx.id.sectors,SDMMC_AMAX_BLOCKNUM,buf,is_write);
+    }
+#endif
 	u8 *bbuf = (u8 *)buf;
 	u32 sct_off = sector;
 	u32 sct_total = num_sectors;
