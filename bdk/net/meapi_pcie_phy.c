@@ -2,6 +2,28 @@
 #include <soc/t210.h>
 #include "meapi_pcie_phy.h"
 
+int pr_phy_board_profile(uint32_t chip,uint32_t subtype,struct pr_board_profile *out)
+{
+    if(!out)return 0;
+    struct pr_board_profile p={.chip=chip,.wlan_lane=1u,.root_port=1u};
+    if(chip==GP_HIDREV_MAJOR_T210&&subtype==0){
+        p.board=PR_BOARD_ICOSA;
+        p.usb_ss_lane=1u<<6;
+        p.usb_mux_lanes=(1u<<5)|(1u<<6);
+    }else if(chip==GP_HIDREV_MAJOR_T210B01){
+        switch(subtype){
+        case 1:p.board=PR_BOARD_IOWA;break;
+        case 2:p.board=PR_BOARD_HOAG;break;
+        case 4:p.board=PR_BOARD_AULA;break;
+        default:return 0;
+        }
+        p.usb_ss_lane=1u<<5;
+        p.usb_mux_lanes=(1u<<1)|(1u<<4)|(1u<<5);
+    }else return 0;
+    *out=p;
+    return 1;
+}
+
 #define PR_SHARED_RESETS (PR_PADCTL_RESET|PR_UPHY_RESET)
 #define PR_CONTROLLER_RESETS (PR_PCIE_RESET|PR_AFI_RESET|PR_PCIE_X_RESET)
 #define PR_CONTROLLER_CLOCKS (PR_PCIE_CLOCK|PR_AFI_CLOCK)

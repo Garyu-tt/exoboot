@@ -2749,15 +2749,19 @@ static void _create_tab_management(lv_obj_t *parent)
 	lv_obj_set_pos(wlan,24,532);
 	struct pr_snapshot pcie;
 	if(pr_bdk_capture(&pcie)){
-		char status[240];
+		char status[320];
 		enum pr_phy_result preflight=pr_phy_controller_check(&pcie);
 		const char *phy=preflight==PR_PHY_SHARED_RESET?"shared reset asserted":
 			preflight==PR_PHY_CONTROLLER_UNREADY?"controller not ready":
 			preflight==PR_PHY_OK?"board/PLL unverified":"invalid snapshot";
-		s_printf(status,"WLAN unavailable. PCIe boot snapshot: SoC %u, power %s, clocks PEX/AFI %u/%u, resets 0x%02X. PHY: %s.",
+		struct pr_board_profile board;
+		const char *wiring="unknown board";
+		if(pr_bdk_board_profile(pcie.chip,&board))
+			wiring=board.usb_ss_lane==(1u<<6)?"DTS WLAN L0 / USB3 L6":"DTS WLAN L0 / USB3 L5";
+		s_printf(status,"WLAN unavailable. PCIe boot snapshot: SoC %u, power %s, clocks PEX/AFI %u/%u, resets 0x%02X. PHY: %s. %s.",
 			(unsigned)pcie.chip,pcie.flags&PR_POWER_ON?"on":"off",
 			(unsigned)!!(pcie.flags&PR_PCIE_CLOCK),(unsigned)!!(pcie.flags&PR_AFI_CLOCK),
-			(unsigned)((pcie.flags>>3)&31u),phy);
+			(unsigned)((pcie.flags>>3)&31u),phy,wiring);
 		lv_label_set_text(wlan,status);
 	}else lv_label_set_static_text(wlan,"WLAN unavailable. PCIe boot snapshot unavailable or inconsistent.");
 

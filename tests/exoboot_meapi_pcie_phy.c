@@ -5,6 +5,27 @@
 
 int main(void)
 {
+    unsigned profiles=0;
+    for(unsigned chip=0;chip<16;chip++)
+    for(unsigned sub=0;sub<16;sub++){
+        struct pr_board_profile p={.board=99,.chip=99,.wlan_lane=99,
+            .usb_ss_lane=99,.usb_mux_lanes=99,.root_port=99};
+        int expected=(chip==1&&sub==0)||(chip==2&&(sub==1||sub==2||sub==4));
+        assert(pr_phy_board_profile(chip,sub,&p)==expected);
+        if(expected){
+            assert(p.chip==chip&&p.wlan_lane==1&&p.root_port==1);
+            assert(p.usb_ss_lane==(chip==1?64u:32u));
+            assert(p.usb_mux_lanes==(chip==1?96u:50u));
+            assert(!(p.wlan_lane&p.usb_mux_lanes));
+            assert(p.usb_ss_lane&p.usb_mux_lanes);
+            assert(p.board==(chip==1?PR_BOARD_ICOSA:
+                sub==1?PR_BOARD_IOWA:sub==2?PR_BOARD_HOAG:PR_BOARD_AULA));
+            profiles++;
+        }else assert(p.board==99&&p.chip==99&&p.wlan_lane==99&&
+            p.usb_ss_lane==99&&p.usb_mux_lanes==99&&p.root_port==99);
+    }
+    assert(profiles==4&&!pr_phy_board_profile(1,0,0));
+    puts("PCIe board profiles: 256 chip/subtype combinations, 4 matched PASS");
     unsigned combinations=0,accepted=0;
     for(unsigned chip=1;chip<=2;chip++)
     for(unsigned f=0;f<256;f++)

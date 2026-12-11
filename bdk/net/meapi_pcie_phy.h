@@ -6,6 +6,17 @@
 /* Seven PEX UPHY lanes on T210. This is a software reservation,
  * not a PADCTL mux change, PLL operation, or physical link assertion. */
 #define PR_PHY_LANES 0x7fu
+
+/* Reference wiring, not a live mux/PLL measurement or lease proof. */
+enum pr_board { PR_BOARD_ICOSA=1, PR_BOARD_IOWA, PR_BOARD_HOAG, PR_BOARD_AULA };
+struct pr_board_profile {
+    enum pr_board board;
+    uint32_t chip,wlan_lane,usb_ss_lane,usb_mux_lanes,root_port;
+};
+/* B01 subtype is ODM4 bits 19:16; T210 uses subtype zero.
+ * Output unchanged on unknown or mismatched input. */
+int pr_phy_board_profile(uint32_t chip,uint32_t subtype,struct pr_board_profile *out);
+int pr_bdk_board_profile(uint32_t chip,struct pr_board_profile *out);
 enum pr_phy_result {
     PR_PHY_OK, PR_PHY_INVALID, PR_PHY_BOARD_UNKNOWN, PR_PHY_LANE_CONFLICT,
     PR_PHY_SHARED_RESET, PR_PHY_CONTROLLER_UNREADY, PR_PHY_PLL_UNVERIFIED,
