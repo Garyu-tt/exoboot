@@ -208,7 +208,7 @@ def main():
         if view is not None:
             gateway=start_gateway(a.http_port,view)
             server,_,token=gateway
-            print(f"Read-only MEAPI API: http://{server.authority}/api/v1/status\nBearer token: {token}",flush=True)
+            print(f"Read-only MEAPI console: http://{server.authority}/\nBearer token: {token}",flush=True)
         t.start();root.after(30,poll)
         root.mainloop()
     finally:

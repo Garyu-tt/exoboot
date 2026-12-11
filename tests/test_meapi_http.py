@@ -63,3 +63,21 @@ class HTTPTests(unittest.TestCase):
         self.view.connected(0);self.view.publish(0,(b"invalid",0,0))
         self.assertEqual(self.req("/api/v1/frame.png")[0],503)
         with self.assertRaises(ValueError):ppm_to_png(RAW[:-1])
+
+    def test_public_shell_private_data(self):
+        for path,mime in (("/","text/html"),("/console.css","text/css"),("/console.js","text/javascript")):
+            code,h,body=self.req(path,auth=False)
+            self.assertEqual(code,200)
+            self.assertTrue(h["Content-Type"].startswith(mime))
+            self.assertEqual(h["Cache-Control"],"no-store")
+            self.assertEqual(h["X-Frame-Options"],"DENY")
+            self.assertEqual(h["Referrer-Policy"],"no-referrer")
+            self.assertIn("connect-src 'self'",h["Content-Security-Policy"])
+            self.assertNotIn(self.token.encode(),body)
+        self.assertEqual(self.req("/api/v1/frame.png",auth=False)[0],401)
+        self.assertEqual(self.req("/api/v1/status",auth=False)[0],401)
+        self.assertEqual(self.req("/",headers={"Host":"foreign.invalid"},auth=False)[0],403)
+        self.assertEqual(self.req("/console.js",headers={"Origin":"https://foreign.invalid"},auth=False)[0],403)
+        self.assertEqual(self.req("/console.css",headers={"Content-Length":"1"},auth=False)[0],400)
+        for path in ("/../meapi_http.py","/console.js?anything","/web/index.html"):
+            self.assertEqual(self.req(path)[0],404)

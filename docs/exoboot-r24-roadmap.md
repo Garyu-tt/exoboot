@@ -41,8 +41,8 @@ retained. This is not yet an automatically started background service.
 - [x] R52: loopback read-only HTTP status, capability and PNG snapshot API;
   mirrors the desktop session without claiming USB again.
 - [ ] Headless shared gateway, browser control leases and session management.
-- [ ] Responsive HTML interface: device health, live screen/KVM, pointer,
-  keyboard/virtual Joy-Con, power controls and update status.
+- [x] R53: responsive read-only HTML observer, screen and session telemetry.
+- [ ] Browser pointer, keyboard/virtual Joy-Con, power controls and update status.
 - [ ] WebSocket for frame delivery and input; bounded latest-frame queues,
   one active controller lease, release inputs on disconnect.
 - [ ] Default loopback binding, explicit opt-in LAN/VPN access, TLS when remote,

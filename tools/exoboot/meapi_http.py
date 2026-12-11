@@ -8,10 +8,14 @@ import struct
 import threading
 import time
 import zlib
+from pathlib import Path
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
 WIDTH,HEIGHT=1280,720
 PPM_HEADER=b"P6\n1280 720\n255\n"
+WEB_ROOT=Path(__file__).resolve().parent/"web"
+ASSETS={"/":("index.html","text/html; charset=utf-8"),"/console.css":("console.css","text/css; charset=utf-8"),"/console.js":("console.js","text/javascript; charset=utf-8")}
+WEB_CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
 CAPABILITIES={"status":True,"snapshot":True,"input":False,"power":False,"update":False,"websocket":False}
 
 def png_chunk(kind,data):
@@ -81,33 +85,42 @@ class Handler(BaseHTTPRequestHandler):
     server_version="MEAPI-HTTP/1"
     sys_version=""
     def log_message(self,*args):pass
-    def respond(self,status,data,kind="application/json",extra=()):
+    def respond(self,status,data,kind="application/json",extra=(),csp="default-src 'none'; frame-ancestors 'none'"):
         self.send_response(status)
         self.send_header("Content-Type",kind)
         self.send_header("Content-Length",str(len(data)))
         self.send_header("Cache-Control","no-store")
         self.send_header("X-Content-Type-Options","nosniff")
         self.send_header("Cross-Origin-Resource-Policy","same-origin")
-        self.send_header("Content-Security-Policy","default-src 'none'; frame-ancestors 'none'")
+        self.send_header("Content-Security-Policy",csp)
+        self.send_header("Referrer-Policy","no-referrer")
+        self.send_header("X-Frame-Options","DENY")
         self.send_header("Connection","close")
         for k,v in extra:self.send_header(k,str(v))
         self.end_headers()
         if self.command!="HEAD":self.wfile.write(data)
     def error_json(self,status,message):
         self.respond(status,json.dumps({"error":message}).encode())
-    def allowed(self):
+    def allowed(self,authenticate=True):
         if self.headers.get_all("Host")!=[self.server.authority]:
             self.error_json(403,"invalid host");return False
         origin=self.headers.get_all("Origin")
         if origin is not None and origin!=["http://"+self.server.authority]:
             self.error_json(403,"invalid origin");return False
         auth=self.headers.get_all("Authorization")
-        if not auth or len(auth)!=1 or not hmac.compare_digest(auth[0].encode("utf-8"),("Bearer "+self.server.token).encode("ascii")):
+        if authenticate and (not auth or len(auth)!=1 or not hmac.compare_digest(auth[0].encode("utf-8"),("Bearer "+self.server.token).encode("ascii"))):
             self.error_json(401,"authorization required");return False
         if self.headers.get_all("Transfer-Encoding") or self.headers.get_all("Content-Length") not in (None,["0"]):
             self.error_json(400,"request body not accepted");return False
         return True
     def do_GET(self):
+        asset=ASSETS.get(self.path)
+        if asset:
+            if not self.allowed(authenticate=False):return
+            name,kind=asset
+            try:data=(WEB_ROOT/name).read_bytes()
+            except OSError:self.error_json(503,"console asset missing");return
+            self.respond(200,data,kind,csp=WEB_CSP);return
         if not self.allowed():return
         if self.path=="/api/v1/status":
             self.respond(200,json.dumps(self.server.view.status(),allow_nan=False).encode())
@@ -140,7 +153,7 @@ def main():
     raw=PPM_HEADER+b"".join(bytes((x*255//WIDTH,y*255//HEIGHT,90)) for y in range(HEIGHT) for x in range(WIDTH))
     view.publish(0,(raw,0,0.0))
     server,thread,token=start_gateway(a.port,view)
-    print(f"Demo API: http://{server.authority}/api/v1/status\nBearer token: {token}",flush=True)
+    print(f"Demo console: http://{server.authority}/\nBearer token: {token}",flush=True)
     try:
         while thread.is_alive():thread.join(0.5)
     except KeyboardInterrupt:pass
