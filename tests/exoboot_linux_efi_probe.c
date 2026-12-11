@@ -56,6 +56,29 @@ static int check_witness(const unsigned char *ram,const unsigned char *prefix)
     }
     return 2;
 }
+/* Observe table shape only. A populated slot is not proof of trust or dispatch. */
+static void report_runtime_shape(void)
+{
+    uint64_t table=0,signature=0,get_variable=0;
+    if(context.system>UINT64_MAX-88||
+       exo_efi_call_read64(&context.services.memory,context.system+88,&table)){
+        puts("LINUX_EFI_RUNTIME state=unreadable");
+        return;
+    }
+    if(!table){
+        puts("LINUX_EFI_RUNTIME state=absent");
+        return;
+    }
+    if(table>UINT64_MAX-0x48||
+       exo_efi_call_read64(&context.services.memory,table,&signature)||
+       exo_efi_call_read64(&context.services.memory,table+0x48,&get_variable)){
+        puts("LINUX_EFI_RUNTIME state=unreadable");
+        return;
+    }
+    printf("LINUX_EFI_RUNTIME state=%s signature=%llx getvariable=%llx\n",
+        !signature&&!get_variable?"placeholder":"unqualified",
+        (unsigned long long)signature,(unsigned long long)get_variable);
+}
 static int probe(unsigned char *file,size_t n,unsigned limit,const unsigned char *prefix)
 {
     if(n<0x206||memcmp(file+0x202,"HdrS",4)||memcmp(file,"MZ",2))return 2;
@@ -82,6 +105,7 @@ static int probe(unsigned char *file,size_t n,unsigned limit,const unsigned char
     free(stage);
     printf("LINUX_EFI_MAPPED base=%llx entry=%llx\n",(unsigned long long)context.image_base,
         (unsigned long long)context.initial.rip);
+    report_runtime_shape();
     exo_efi_mem_put(tables,(TABLE+4096)|3,8);
     exo_efi_mem_put(tables+4096,(TABLE+8192)|3,8);
     for(unsigned i=0;i<193;i++)exo_efi_mem_put(tables+8192+i*8,((uint64_t)i*0x200000)|0x83,8);
