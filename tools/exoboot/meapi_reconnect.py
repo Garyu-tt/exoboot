@@ -1,5 +1,8 @@
 # Session isolation and reconnect policy; no device I/O in the UI thread.
-import queue,threading
+import queue,threading,time
+from meapi_kvm_pad import BUTTONS,STICKS
+
+BROWSER_TTL=1.5
 
 class DeviceAbsent(OSError):pass
 class ReconnectRequested(InterruptedError):pass
@@ -32,17 +35,61 @@ class SessionState:
     def __init__(self,commands,frames,pad,power,view=None):
         self.lock=threading.Lock();self.epoch=0;self.online=False;self.visible=False;self.keyboard_armed=False
         self.commands=commands;self.frames=frames;self.pad=pad;self.power=power;self.view=view
+        self.browser_owner=None;self.browser_until=0;self.browser_input=False
+        if self.view:self.view.control_session=self
+    def _release_browser(self):
+        self.browser_owner=None;self.browser_until=0
+        drain(self.commands)
+        if self.pad:self.pad.clear()
+    def _expire_browser(self,now):
+        if self.browser_owner is not None and now>=self.browser_until:self._release_browser()
+    def expire_browser(self):
+        with self.lock:self._expire_browser(time.monotonic())
+    def browser_release(self,owner):
+        with self.lock:
+            if self.browser_owner is owner:self._release_browser()
+    def browser_control(self,owner,epoch,claim,keys,point=None,now=None):
+        if now is None:now=time.monotonic()
+        if (type(epoch) is not int or type(claim) is not bool or not isinstance(keys,list)
+            or len(keys)>24 or any(type(k) is not str or k not in BUTTONS.keys()|STICKS for k in keys)
+            or len(set(keys))!=len(keys)):
+            raise ValueError("invalid browser input")
+        if point is not None and (not isinstance(point,list) or len(point)!=2 or
+            any(type(v) is not int for v in point) or not (0<=point[0]<1280 and 0<=point[1]<720)):
+            raise ValueError("invalid browser point")
+        with self.lock:
+            self._expire_browser(now)
+            if not self.online or not self.browser_input or epoch!=self.epoch or not self.pad:
+                return "unavailable"
+            if self.power and self.power.status()[0] in ("queued","sending","ack","unknown"):
+                return "unavailable"
+            if self.browser_owner is not owner:
+                if not claim or self.browser_owner is not None:return "busy"
+                if keys or point is not None:return "claim-first"
+                self.keyboard_armed=False;self.pad.clear();drain(self.commands)
+                self.browser_owner=owner
+            self.browser_until=now+BROWSER_TTL
+            self.pad.replace(keys)
+            if point is not None:
+                try:self.commands.put_nowait(tuple(point))
+                except queue.Full:return "queue-full"
+            return "active"
+    def browser_owned(self,owner):
+        with self.lock:
+            self._expire_browser(time.monotonic())
+            return self.browser_owner is owner
     def reset(self):
         with self.lock:
             self.epoch+=1;self.online=False;self.visible=False;self.keyboard_armed=False
+            self._release_browser();self.browser_input=False
             drain(self.commands);drain(self.frames)
             if self.pad:self.pad.enable(False)
             if self.power:self.power.disconnected()
             if self.view:self.view.reset(self.epoch)
-    def connected(self):
+    def connected(self,browser_input=False):
         with self.lock:
-            self.online=True
-            if self.view:self.view.connected(self.epoch)
+            self.online=True;self.browser_input=browser_input
+            if self.view:self.view.connected(self.epoch,browser_input)
     def snapshot(self):
         with self.lock:return self.epoch,self.online,self.visible
     def publish(self,frame):
@@ -56,24 +103,28 @@ class SessionState:
             return self.visible
     def click(self,epoch,point):
         with self.lock:
-            if not self.online or not self.visible or epoch!=self.epoch:return False
+            self._expire_browser(time.monotonic())
+            if self.browser_owner is not None or not self.online or not self.visible or epoch!=self.epoch:return False
             try:self.commands.put_nowait(point);return True
             except queue.Full:return False
     def arm_keyboard(self,epoch):
         with self.lock:
-            if not self.online or not self.visible or epoch!=self.epoch:return False
+            self._expire_browser(time.monotonic())
+            if self.browser_owner is not None or not self.online or not self.visible or epoch!=self.epoch:return False
             self.keyboard_armed=True;return True
     def disarm_keyboard(self):
         with self.lock:
             self.keyboard_armed=False
-            if self.pad:self.pad.clear()
+            if self.pad and self.browser_owner is None:self.pad.clear()
     def key(self,epoch,key,down):
         with self.lock:
-            if not self.online or not self.visible or epoch!=self.epoch or not self.pad or not self.keyboard_armed:return False
+            self._expire_browser(time.monotonic())
+            if self.browser_owner is not None or not self.online or not self.visible or epoch!=self.epoch or not self.pad or not self.keyboard_armed:return False
             return self.pad.key(key,down)
     def submit_power(self,epoch,action):
         with self.lock:
-            if not self.online or not self.visible or epoch!=self.epoch or not self.power:return False
+            self._expire_browser(time.monotonic())
+            if self.browser_owner is not None or not self.online or not self.visible or epoch!=self.epoch or not self.power:return False
             if self.pad:self.pad.clear()
             return self.power.submit(action)
 

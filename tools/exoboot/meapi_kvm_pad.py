@@ -24,6 +24,9 @@ class PadState:
             if self.enabled and down:self.keys.add(key)
             else:self.keys.discard(key)
         return True
+    def replace(self,keys):
+        if not set(keys)<=BUTTONS.keys()|STICKS:raise ValueError("unknown pad key")
+        with self.lock:self.keys=set(keys) if self.enabled else set()
     def clear(self):
         with self.lock:self.keys.clear()
     def snapshot(self):

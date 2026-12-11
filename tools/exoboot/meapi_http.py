@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Loopback-only, read-only MEAPI HTTP view; no independent USB ownership."""
+"""Loopback MEAPI HTTP observer and optional browser control stream; one USB owner."""
 import argparse
 import json
 import struct
@@ -34,15 +34,17 @@ class GatewayView:
     def __init__(self,demo=False):
         self.lock=threading.Lock();self.changed=threading.Condition(self.lock);self.revision=0
         self.demo=demo;self.epoch=0;self.online=False;self.frame=None
+        self.control_session=None;self.input_supported=False
         self.number=0;self.cached=None
     def _changed(self):
         self.revision+=1;self.changed.notify_all()
     def reset(self,epoch):
         with self.lock:
-            self.epoch=epoch;self.online=False;self.frame=None;self.cached=None;self.number=0;self._changed()
-    def connected(self,epoch):
+            self.epoch=epoch;self.online=False;self.frame=None;self.cached=None;self.number=0;self.input_supported=False;self._changed()
+    def connected(self,epoch,browser_input=False):
         with self.lock:
-            if self.epoch==epoch:self.online=True;self._changed()
+            if self.epoch==epoch:
+                self.online=True;self.input_supported=bool(browser_input and self.control_session is not None and WS_AVAILABLE);self._changed()
     def publish(self,epoch,frame):
         raw,wire,elapsed=frame
         if not isinstance(raw,bytes) or not raw.startswith(PPM_HEADER) or len(raw)!=len(PPM_HEADER)+WIDTH*HEIGHT*3:
@@ -58,7 +60,7 @@ class GatewayView:
                 "frame_age_ms":round((time.monotonic()-frame[3])*1000) if frame else None,
                 "wire_bytes":frame[1] if frame else None,
                 "capture_ms":round(frame[2]*1000) if frame else None,
-                "capabilities":dict(CAPABILITIES)}
+                "capabilities":dict(CAPABILITIES,input=self.input_supported)}
     def status(self):
         with self.lock:return self._status_locked()
     def snapshot(self):
@@ -72,11 +74,11 @@ class GatewayView:
             if self.number==number:self.cached=data
         return epoch,number,data
 
-    def stream_record(self,last,revision,want_image):
+    def stream_record(self,last,revision,want_image,wait=0.5):
         with self.changed:
             # One latest-frame slot; do not encode old frames for a slow viewer.
             if revision==self.revision and (not want_image or last==(self.epoch,self.number) or not self.frame):
-                self.changed.wait(timeout=0.5)
+                self.changed.wait(timeout=wait)
             status=self._status_locked();rev=self.revision
             key=(self.epoch,self.number)
             if not want_image or not self.online or not self.frame or last==key:

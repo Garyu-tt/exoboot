@@ -30,7 +30,7 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
                  grab=download,min_interval=0.10,pad=None,power=None,session=None):
     rev,_,_,allowed=client.info()
     if power is not None:power.connected(allowed)
-    if session is not None:session.connected()
+    if session is not None:session.connected(browser_input=pad is not None and rev>=45)
     checked=clock() if power is not None else 0
     batch=None
     pad_service=PadService(pad) if pad is not None and rev>=45 else None
@@ -56,6 +56,7 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
             now=clock()
             if now-checked>=2 and power.status()[0] in ("ready","blocked"):
                 power.connected(client.info()[3]);checked=now
+        if session:session.expire_browser()
         if pad_service:pad_service.tick(client,clock())
         # Bounded queue; process at most one click between video chunks.
         try:x,y=commands.get_nowait()
@@ -64,7 +65,9 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
     while not stop.is_set():
         start=clock()
         if power is not None:between()
-        elif pad_service:pad_service.tick(client,start)
+        elif pad_service:
+            if session:session.expire_browser()
+            pad_service.tick(client,start)
         wire=[0]
         frame=grab(lambda p:client.request(p,auth=False),compressed=rev>=38,
                    report=lambda n:wire.__setitem__(0,n),between=between,**({"batch":batch} if batch else {}))
@@ -78,7 +81,9 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
             while delay>0 and not stop.is_set():
                 interval=min(delay,0.075)
                 stop.wait(interval);delay-=interval
-                if not stop.is_set():pad_service.tick(client,clock())
+                if not stop.is_set():
+                    if session:session.expire_browser()
+                    pad_service.tick(client,clock())
     if pad_service:pad_service.release(client)
 
 def transfer_window(requests,send,receive):

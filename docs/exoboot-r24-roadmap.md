@@ -47,7 +47,9 @@ retained. This is not yet an automatically started background service.
 - [ ] Browser pointer, keyboard/virtual Joy-Con, power controls and update status.
 - [x] R55: optional loopback WebSocket frame/status delivery; latest-frame slot,
   credit-based backpressure and HTTP fallback.
-- [ ] Browser input; one active controller lease, release inputs on disconnect.
+- [x] R56: browser pointer and keyboard Joy-Con, single controller lease,
+  bounded input and disconnect/epoch cleanup; synthetic acceptance.
+- [ ] Browser power controls with explicit confirmation and separate ACK status.
 - [ ] Default loopback binding, explicit opt-in LAN/VPN access, TLS when remote,
   authenticated sessions, origin/CSRF checks and per-action authorization.
   Keep USB authentication material server-side; never expose raw USB or

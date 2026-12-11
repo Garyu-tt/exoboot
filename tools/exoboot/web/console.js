@@ -4,13 +4,23 @@
   let running = false, generation = 0, timer = null, controller = null;
   let socket = null, streamTried = false, streamDeadline = null;
   let paused = false, epoch = null, frameId = null, objectURL = null;
+  let controlWanted=false, controlActive=false, controlAvailable=false, claim=false, point=null, intent=0;
+  const keys=new Set(), allowedKeys=new Set("j k u i q e z c Return BackSpace Up Down Left Right a d w s f h t g".split(" "));
+  function controlUI(){
+    $("control").disabled=!controlAvailable||paused||frameId===null;
+    set("control",controlWanted?"Release control":"Take control");
+    set("control-state",controlActive?"Controlling":controlWanted?"Requesting control":"Observer");
+  }
+  function releaseControl(){
+    intent++;controlWanted=false;controlActive=false;claim=false;keys.clear();point=null;controlUI();
+  }
   const fields = ["epoch", "frame-id", "age", "capture", "payload"];
   const value = (v, unit = "") => Number.isFinite(v) ? v.toLocaleString() + unit : "вЂ”";
   const set = (id, text) => { $(id).textContent = text; };
   function clearFrame(message) {
     $("frame").hidden = true; $("frame").removeAttribute("src");
     if (objectURL) URL.revokeObjectURL(objectURL);
-    objectURL = null; frameId = null;
+    objectURL = null; frameId = null;releaseControl();
     $("placeholder").hidden = false; set("placeholder", message); set("frame-state", "No frame");
   }
   function clearStatus(message) {
@@ -28,7 +38,7 @@
     if(socket){const old=socket;socket=null;old.close();}
     $("connect").disabled = false;
     $("disconnect").disabled = true; $("pause").disabled = true; set("pause", "Pause");
-    clearStatus(message); set("notice", message);
+    controlAvailable=false;clearStatus(message); set("notice", message);
   }
   function validStatus(s) {
     return s && s.api_version === 1 && typeof s.connected === "boolean" &&
@@ -58,7 +68,7 @@
     if (objectURL) URL.revokeObjectURL(objectURL);
     objectURL=next;frameId=n;
     $("frame").src=next;$("frame").hidden=false;$("placeholder").hidden=true;
-    set("frame-state","Displayed frame "+frameId);
+    set("frame-state","Displayed frame "+frameId);controlUI();
   }
   function stream(run) {
     if (streamTried || typeof WebSocket==="undefined") return false;
@@ -68,15 +78,20 @@
     const current=()=>socket===ws && run===generation && running;
     const fallback=()=>{
       if(!current())return;
-      socket=null;clearTimeout(streamDeadline);streamDeadline=null;ws.close();
+      socket=null;controlAvailable=false;releaseControl();clearTimeout(streamDeadline);streamDeadline=null;ws.close();
       clearStatus("Stream unavailable");set("notice","WebSocket unavailable; using HTTP.");
       timer=setTimeout(()=>poll(run),250);
     };
+    let sentIntent=-1;
     function credit(){
       if(!current())return;
       clearTimeout(streamDeadline);
       streamDeadline=setTimeout(fallback,5000);
-      ws.send(paused?"status":"next");
+      if(controlWanted && controlAvailable && !paused && epoch!==null && frameId!==null){
+        sentIntent=intent;
+        ws.send(JSON.stringify({mode:"next",epoch,claim,keys:claim?[]:[...keys],point:claim?null:point}));
+        claim=false;point=null;
+      }else {sentIntent=-1;ws.send(paused?"status":"next");}
     }
     ws.onopen=()=>{if(current())credit()};
     ws.onerror=fallback;ws.onclose=fallback;
@@ -91,7 +106,15 @@
         if(!validStatus(s))throw Error("stream status");
         const hasImage=e.data.byteLength>8+n;
         if(hasImage&&(!s.connected||!s.frame_available))throw Error("unexpected image");
-        render(s);set("notice",s.source==="demo"?"Demonstration data - WebSocket":"Local USB observer - WebSocket");
+        render(s);
+        controlAvailable=s.connected&&s.capabilities?.input===true;
+        if(controlWanted && sentIntent===intent){
+          if(s.control==="active"||s.control==="queue-full")controlActive=true;
+          else releaseControl();
+        }
+        controlUI();
+        if(s.control==="busy"&&sentIntent!==-1)set("control-state","Another controller owns the session");
+        set("notice",s.source==="demo"?"Demonstration data - WebSocket":"Local USB observer - WebSocket");
         if(hasImage&&!paused){
           const png=new Uint8Array(e.data,8+n);
           if(png.length<8||png[0]!==137||png[1]!==80||png[2]!==78||png[3]!==71)throw Error("stream PNG");
@@ -151,7 +174,34 @@
   }
   $("connect").addEventListener("click",start);
   $("disconnect").addEventListener("click",()=>end("Disconnected locally."));
-  $("pause").addEventListener("click",()=>{paused=!paused;set("pause",paused?"Resume":"Pause");if(paused)set("frame-state","Paused");else if(socket){const old=socket;socket=null;clearTimeout(streamDeadline);old.close();streamTried=false;stream(generation);}});
+  $("pause").addEventListener("click",()=>{paused=!paused;set("pause",paused?"Resume":"Pause");if(paused){releaseControl();set("frame-state","Paused");}else if(socket){const old=socket;socket=null;clearTimeout(streamDeadline);old.close();streamTried=false;stream(generation);}});
+  $("control").addEventListener("click",()=>{
+    if(controlWanted){releaseControl();return;}
+    if(!controlAvailable||paused||frameId===null)return;
+    intent++;controlWanted=true;claim=true;controlUI();$("frame").focus();
+  });
+  $("frame").addEventListener("click",e=>{
+    if(!controlActive||paused)return;
+    const r=$("frame").getBoundingClientRect();
+    if(r.width<=0||r.height<=0||e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)return;
+    point=[Math.min(1279,Math.floor((e.clientX-r.left)*1280/r.width)),Math.min(719,Math.floor((e.clientY-r.top)*720/r.height))];
+    $("frame").focus();
+  });
+  function keyEvent(e,down){
+    if(!controlActive||paused)return;
+    const aliases={Enter:"Return",Backspace:"BackSpace",ArrowUp:"Up",ArrowDown:"Down",ArrowLeft:"Left",ArrowRight:"Right"};
+    const key=aliases[e.key]|| (e.key.length===1?e.key.toLowerCase():e.key);
+    if(!allowedKeys.has(key))return;
+    e.preventDefault();if(down)keys.add(key);else keys.delete(key);
+  }
+  $("frame").addEventListener("keydown",e=>keyEvent(e,true));
+  $("frame").addEventListener("keyup",e=>keyEvent(e,false));
+  $("frame").addEventListener("blur",e=>{
+    if(e.relatedTarget===$("control")){keys.clear();point=null;return;}
+    releaseControl();
+  });
+  document.addEventListener?.("visibilitychange",()=>{if(document.hidden)releaseControl()});
+  window.addEventListener("blur",releaseControl);
   $("frame").addEventListener("error",()=>clearFrame("Invalid image"));
   window.addEventListener("pagehide",()=>end("Disconnected locally."));
   window.addEventListener("pageshow",e=>{if(e.persisted)start()});
