@@ -259,9 +259,18 @@ class ObsidianGeometry(unittest.TestCase):
             body = function(GUI, "static void " + page)
             rows = [4*int(c)+int(r) for c,r in re.findall(
                 r"exo_ui_row\(parent,\s*(\d+),\s*(\d+),", body)]
-            self.assertEqual(rows, list(range(5 if page == "_create_tab_usb" else 4)), page)
+            self.assertEqual(rows, list(range(6 if page == "_create_tab_usb" else 4)), page)
         self.assertIn("lv_obj_set_click(guest, false);", GUI)
         self.assertIn("lv_obj_set_click(runtime, false);", GUI)
+
+    def test_r68n16_keyboard_preview(self):
+        body = function(GUI, "static lv_res_t _exo_wlan_keyboard")
+        self.assertIn("Preview only. Do not enter a real password.", body)
+        self.assertIn("exo_detail_count>=EXO_DETAIL_LIMIT", body)
+        self.assertIn("wk_press(&wlan_keyboard_preview,i)", GUI)
+        self.assertIn("_exo_wlan_keyboard_cleanup(obj);", GUI)
+        self.assertLessEqual(24+9*96+90,980)
+        self.assertLessEqual(352+52,500)
 
     def test_r68n4_wlan_snapshot(self):
         body = function(GUI, "static lv_res_t _exo_wlan_networks")

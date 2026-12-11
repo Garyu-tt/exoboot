@@ -23,6 +23,7 @@
 #include "overlays/modal.h"
 #include "overlays/file_picker.h"
 #include "widgets/status.h"
+#include "widgets/wlan_keyboard.h"
 #include "gui_emummc_tools.h"
 #include "gui_tools.h"
 #include "gui_info.h"
@@ -1275,6 +1276,16 @@ typedef struct {
 } exo_detail_entry_t;
 static exo_detail_entry_t exo_details[EXO_DETAIL_LIMIT];
 static unsigned exo_detail_count;
+static lv_obj_t *wlan_keyboard_win, *wlan_keyboard_mask, *wlan_keyboard_keys[WK_KEYS];
+static struct wk_preview wlan_keyboard_preview;
+static void _exo_wlan_keyboard_cleanup(lv_obj_t *obj)
+{
+    if(obj!=wlan_keyboard_win)return;
+    wlan_keyboard_win=NULL;wlan_keyboard_mask=NULL;
+    memset(wlan_keyboard_keys,0,sizeof wlan_keyboard_keys);
+    wlan_keyboard_preview=(struct wk_preview){0};
+}
+
 static lv_obj_t *_exo_detail_window_target(void)
 {
 	return exo_detail_count ? exo_details[exo_detail_count - 1].win : NULL;
@@ -1291,6 +1302,7 @@ static lv_res_t _exo_detail_signal(lv_obj_t *obj, lv_signal_t sign, void *param)
 		lv_signal_func_t original = exo_details[i].signal;
 		if (sign == LV_SIGNAL_CLEANUP)
 		{
+			_exo_wlan_keyboard_cleanup(obj);
 			if (close_btn == exo_details[i].back) close_btn = NULL;
 			for (unsigned j = i + 1; j < exo_detail_count; ++j)
 				exo_details[j - 1] = exo_details[j];
@@ -2525,6 +2537,87 @@ static void _create_tab_virtual_platform(lv_obj_t *parent)
 	lv_btn_set_state(guest, LV_BTN_STATE_INA);
 }
 
+/* Layout preview only. Individual LVGL buttons retain the existing
+ * controller navigation. No credential consumer or secret storage. */
+static void _exo_wlan_keyboard_update(void)
+{
+    char mask[WK_MAX+1];
+    wk_mask(&wlan_keyboard_preview,mask);
+    lv_label_set_text(wlan_keyboard_mask,mask[0]?mask:"(empty)");
+    for(unsigned i=0;i<WK_KEYS;i++){
+        lv_obj_t *key=wlan_keyboard_keys[i];
+        char c=wk_key(wlan_keyboard_preview.page,i),label[2]={c,0};
+        lv_label_set_text(lv_obj_get_child(key,NULL),c==' '?"Space":label);
+        lv_obj_set_click(key,c!=0);
+        lv_btn_set_state(key,c?LV_BTN_STATE_REL:LV_BTN_STATE_INA);
+    }
+}
+static lv_res_t _exo_wlan_key(lv_obj_t *btn)
+{
+    if(!wlan_keyboard_win)return LV_RES_OK;
+    for(unsigned i=0;i<WK_KEYS;i++)if(btn==wlan_keyboard_keys[i]){
+        wk_press(&wlan_keyboard_preview,i);_exo_wlan_keyboard_update();break;
+    }
+    return LV_RES_OK;
+}
+static lv_res_t _exo_wlan_key_mode(lv_obj_t *btn)
+{
+    if(!wlan_keyboard_win)return LV_RES_OK;
+    const char *label=lv_label_get_text(lv_obj_get_child(btn,NULL));
+    if(!strcmp(label,"abc"))wlan_keyboard_preview.page=WK_LOWER;
+    else if(!strcmp(label,"ABC"))wlan_keyboard_preview.page=WK_UPPER;
+    else if(!strcmp(label,"Symbols"))wlan_keyboard_preview.page=WK_SYMBOLS;
+    else if(!strcmp(label,"Backspace")&&wlan_keyboard_preview.length)wlan_keyboard_preview.length--;
+    else if(!strcmp(label,"Clear"))wlan_keyboard_preview.length=0;
+    _exo_wlan_keyboard_update();
+    return LV_RES_OK;
+}
+static lv_obj_t *_exo_wlan_key_button(lv_obj_t *parent,int x,int y,int w,
+                                     const char *name,lv_action_t action)
+{
+    lv_obj_t *key=lv_btn_create(parent,NULL);
+    lv_btn_set_fit(key,false,false);
+    lv_btn_set_layout(key,LV_LAYOUT_OFF);
+    lv_btn_set_style(key,LV_BTN_STYLE_REL,&exo_normal);
+    lv_btn_set_style(key,LV_BTN_STYLE_PR,&exo_pressed);
+    lv_btn_set_style(key,LV_BTN_STYLE_INA,&exo_disabled);
+    lv_obj_set_size(key,w,52);lv_obj_set_pos(key,x,y);
+    lv_btn_set_action(key,LV_BTN_ACTION_CLICK,action);
+    lv_obj_t *label=lv_label_create(key,NULL);
+    lv_obj_set_style(label,&exo_row_text);
+    lv_label_set_recolor(label,false);lv_label_set_text(label,name);
+    lv_obj_align(label,NULL,LV_ALIGN_CENTER,0,0);
+    return key;
+}
+static lv_res_t _exo_wlan_keyboard(lv_obj_t *btn)
+{
+    (void)btn;
+    if(wlan_keyboard_win||exo_detail_count>=EXO_DETAIL_LIMIT)return LV_RES_OK;
+    wlan_keyboard_preview=(struct wk_preview){0};
+    wlan_keyboard_win=exo_create_detail_window("Wi-Fi Keyboard / Preview",NULL);
+    lv_obj_t *content=lv_win_get_content(wlan_keyboard_win);
+    lv_page_set_scrl_layout(content,LV_LAYOUT_OFF);
+    lv_page_set_scrl_fit(content,false,false);
+    lv_page_set_scrl_height(content,500);
+    lv_obj_t *hint=lv_label_create(content,NULL);
+    lv_obj_set_style(hint,&hint_small_style_white);
+    lv_label_set_long_mode(hint,LV_LABEL_LONG_BREAK);
+    lv_obj_set_width(hint,960);lv_obj_set_pos(hint,24,12);
+    lv_label_set_text(hint,"Preview only. Do not enter a real password. WLAN driver unavailable.");
+    wlan_keyboard_mask=lv_label_create(content,NULL);
+    lv_obj_set_style(wlan_keyboard_mask,&exo_row_text);
+    lv_label_set_recolor(wlan_keyboard_mask,false);
+    lv_label_set_long_mode(wlan_keyboard_mask,LV_LABEL_LONG_DOT);
+    lv_obj_set_width(wlan_keyboard_mask,960);lv_obj_set_pos(wlan_keyboard_mask,24,60);
+    for(unsigned i=0;i<WK_KEYS;i++)
+        wlan_keyboard_keys[i]=_exo_wlan_key_button(content,24+(i%10)*96,104+(i/10)*58,90,"",_exo_wlan_key);
+    static const char *const controls[]={"abc","ABC","Symbols","Backspace","Clear"};
+    for(unsigned i=0;i<5;i++)
+        _exo_wlan_key_button(content,24+i*192,352,184,controls[i],_exo_wlan_key_mode);
+    _exo_wlan_keyboard_update();
+    return LV_RES_OK;
+}
+
 /* Read-only snapshot, never initiates a scan or associates with an AP.
  * Reopening takes a new snapshot; the detail window owns all labels. */
 static lv_res_t _exo_wlan_networks(lv_obj_t *btn)
@@ -2596,6 +2689,8 @@ static void _create_tab_usb(lv_obj_t *parent)
 	lv_obj_set_click(runtime, false);
 	lv_btn_set_state(runtime, LV_BTN_STATE_INA);
 	exo_ui_row(parent, 0, 4, "Wireless Networks", EXO_HELP_MENU "View cached scan results; driver unavailable.", _exo_wlan_networks);
+    exo_ui_row(parent, 0, 5, "Wi-Fi Keyboard Preview",
+               EXO_HELP_MENU "Test masked text input; no credentials retained.", _exo_wlan_keyboard);
 }
 
 
