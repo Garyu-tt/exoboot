@@ -95,6 +95,7 @@ retained. This is not yet an automatically started background service.
 - [x] R68d3: integrated native offline WLAN capture pipeline; actual host SHA-256 and atomic cache acceptance.
 - [ ] Trusted manifest pin provisioning, native SE ownership/hash qualification and FullMAC PCIe transport.
 - [ ] Qualified board-specific power/clock/UPHY implementation and physical observations.
+- [x] R68e1: native Tegra downstream PCIe configuration aperture mapping and captured-page reads.
 - [ ] Board-qualified PCIe host/PHY backend and read-only hardware acceptance.
 - [ ] Independently authenticated and isolated management transport; physical WLAN qualification.
 - [ ] Cooperative guest virtual WLAN and resident IPMI; qualify Horizon, Linux and Windows separately.
