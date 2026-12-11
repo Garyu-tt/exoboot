@@ -76,6 +76,9 @@ jobs:
           timeout 120 /tmp/exo-linux-probe /tmp/linux.efi 12000000 /tmp/expected-prefix.elf > /tmp/prefix-witness.log
           grep -Fx 'LINUX_EFI_STOP stage=budget retired=12000000 calls=12' /tmp/prefix-witness.log
           grep -Fx 'LINUX_EFI_WITNESS match=1 bytes=2097152' /tmp/prefix-witness.log
+          grep -E '^LINUX_EFI_(RUNTIME|ALLOC_OK|MAP|SERVICE|PROGRESS|STOP|WITNESS|FINAL) ' /tmp/prefix-witness.log > /tmp/x86-efi-guest-trace.txt
+          test "$(grep -c '^LINUX_EFI_SERVICE ' /tmp/x86-efi-guest-trace.txt)" -eq 12
+          test "$(grep -c '^LINUX_EFI_PROGRESS ' /tmp/x86-efi-guest-trace.txt)" -eq 12
           head -c 4 /tmp/expected-prefix.elf > /tmp/truncated-prefix.elf
           result=0
           /tmp/exo-linux-probe /tmp/linux.efi 12000000 /tmp/truncated-prefix.elf > /tmp/rejected-prefix.log 2>&1 || result=$?
@@ -87,7 +90,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: exoboot-public-ubuntu-efi-fixture
-          path: /tmp/linux.efi
+          path: |
+            /tmp/linux.efi
+            /tmp/x86-efi-guest-trace.txt
           if-no-files-found: error
           compression-level: 0
           retention-days: 3
@@ -137,3 +142,8 @@ jobs:
           grep -Fx 'LINUX_EFI_RUNTIME state=placeholder signature=0 getvariable=0' /tmp/arm64-prefix.log
           grep -Fx 'LINUX_EFI_STOP stage=budget retired=12000000 calls=12' /tmp/arm64-prefix.log
           grep -Fx 'LINUX_EFI_WITNESS match=1 bytes=2097152' /tmp/arm64-prefix.log
+          grep -E '^LINUX_EFI_(RUNTIME|ALLOC_OK|MAP|SERVICE|PROGRESS|STOP|WITNESS|FINAL) ' /tmp/arm64-prefix.log > /tmp/arm64-efi-guest-trace.txt
+          test "$(grep -c '^LINUX_EFI_SERVICE ' /tmp/arm64-efi-guest-trace.txt)" -eq 12
+          test "$(grep -c '^LINUX_EFI_PROGRESS ' /tmp/arm64-efi-guest-trace.txt)" -eq 12
+          diff -u /tmp/exoboot-efi-fixture/x86-efi-guest-trace.txt /tmp/arm64-efi-guest-trace.txt
+          echo 'AMD64 guest service and checkpoint trace matches byte-for-byte on both hosts'
