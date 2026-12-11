@@ -59,12 +59,27 @@ int main(void)
     assert(exo_hid_report_failed(state, actual, 64, 0));
     assert(!exo_hid_report_failed(state, actual, 64, 1));
     assert(!exo_usb_gadget_session.transfer_pin);
+
+    /* A short report completes normally at the transport boundary but is
+     * still a HID error. Never inspect it before result/lease release. */
+    struct exo_usb_runtime short_report = {0};
+    assert(exo_runtime_submit(&short_report, USB_DIR_IN, buffer, 64, 10));
+    assert(exo_runtime_step(&short_report) == EXO_RT_POLL);
+    assert(exo_xfer_poll(&edci, EXO_XFER_DONE, 63, 1) == EXO_XFER_COMPLETE);
+    assert(exo_runtime_step(&short_report) == EXO_RT_FINISH);
+    assert(exo_usb_gadget_session.transfer_pin == &short_report.transport);
+    assert(!exo_runtime_take_result(&short_report, &state, &actual));
+    assert(exo_runtime_step(&short_report) == EXO_RT_RESULT);
+    assert(!exo_usb_gadget_session.transfer_pin);
+    assert(exo_runtime_take_result(&short_report, &state, &actual));
+    assert(state == EXO_XFER_COMPLETE && actual == 63);
+    assert(exo_hid_report_failed(state, actual, 64, 0));
     assert(exo_usb_stopping(&exo_usb_gadget_session, EXO_USB_EDCI_EXPERIMENT));
     assert(exo_usb_release(&exo_usb_gadget_session, EXO_USB_EDCI_EXPERIMENT));
     assert(exo_usb_acquire(&exo_usb_gadget_session, EXO_USB_XDCI_EXPERIMENT));
     assert(exo_usb_running(&exo_usb_gadget_session, EXO_USB_XDCI_EXPERIMENT));
     assert(exo_transport_start(&t, USB_DIR_OUT, buffer, 64, 10));
-    assert(xdci_calls == 1 && edci_calls == 2);
+    assert(xdci_calls == 1 && edci_calls == 3);
     assert(exo_transport_cancel(&t));
     assert(exo_transport_poll(&t, &state) && state == EXO_XFER_CANCEL_REQUIRED);
     assert(!exo_transport_finish(&t, &actual));
