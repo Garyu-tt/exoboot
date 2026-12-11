@@ -1,0 +1,19 @@
+name: R228 resource ownership and layout contracts
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -eu
+          cc -std=gnu11 -O2 -Wall -Wextra -Werror -Wpedantic -fno-builtin -ffunction-sections -fdata-sections -Ibdk -I. -include tests/exoboot_storage_gfx_stub.h tests/exoboot_storage_ownership.c bdk/storage/ramdisk.c bdk/storage/sd.c bdk/storage/emmc.c -Wl,--gc-sections -o /tmp/r228-storage
+          /tmp/r228-storage
+          for t in exoboot_usb_ownership skrillex_r228_profile13_platform_ownership skrillex_r228_profile13_live_layout skrillex_r228_profile13_layout skrillex_r228_profile10; do
+            cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -Ibdk "tests/$t.c" -o "/tmp/$t"
+            "/tmp/$t"
+          done
