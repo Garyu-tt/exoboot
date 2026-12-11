@@ -74,6 +74,8 @@ retained. This is not yet an automatically started background service.
 - [x] R64a: bounded virtual Ethernet switch reference model and priority queue tests.
 - [x] R64b: IPv4 address lease coordination and independent static profiles; reference-model tests.
 - [x] R64c: offline proxy-ARP ownership decisions; no live ARP responder.
+- [x] R64d: offline IPv4 routing/NAPT tuple model with bounded flow table.
+- [ ] Live network-stack integration, checksums, protocol state and port quarantine.
 - [ ] DHCP protocol adapter and upstream lease negotiation.
 - [ ] Packet routing/bridge/NAT, DHCP/ARP and network conflict validation.
 - [ ] Shared WLAN control plane and protected network profile store.
