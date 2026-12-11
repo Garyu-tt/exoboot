@@ -53,3 +53,18 @@ inline +/- buttons using the same native widget values and handlers, so the
 existing button-based D-pad path can reach them without a second config state.
 The native Interface Settings modal and Auto Boot selector still need migration.
 No hardware acceptance is claimed.
+
+## R2 third migration slice: Boot Manager and Auto Boot
+
+A shared picker replaces the old two-column Auto Boot dialog and the limited
+8/10-item Boot Manager list. Eight compact rows per page, explicit Previous/Next
+buttons, source/type labels, and a current page/entry count are used for both
+modes. Immediate launch and setting the default entry are separate actions.
+Source-local indices survive pagination and disabled Skrillex entries. The
+native launch ABI accepts one byte per index, so the selector bounds each
+source to 255 entries and reports truncation. Auto Boot supports explicit
+disable and closing without changing the policy. The configured startup mode
+and launch-log toggle are retained. Native config files and boot backend are
+not rewritten. Physical testing remains necessary. Main configurations must have exactly
+one [config] header as the first choice; malformed ordering is rejected
+rather than dispatching a potentially wrong index, including for additional entries.

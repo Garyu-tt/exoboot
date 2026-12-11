@@ -1696,92 +1696,150 @@ out_end:
 
 	return LV_RES_OK;
 }
-static lv_res_t _launch_more_cfg_action(lv_obj_t *btn)
-{
-	lv_btn_ext_t *ext = lv_obj_get_ext_attr(btn);
-
-	_launch_hos(ext->idx, 1);
-
-	return LV_RES_OK;
-}
+/* One selector for immediate launch and persistent Auto Boot. Source-local
+ * indices are preserved across pages, including disabled entries. */
+#define EXO_BOOT_PAGE_SIZE 8u
+#define EXO_BOOT_SOURCE_LIMIT 255u
+static struct {
+	lv_obj_t *win, *rows, *status, *previous, *next;
+	unsigned page, total;
+	bool more, combined, automatic, truncated, invalid_main;
+	void (*select)(unsigned index, bool more);
+} boot_picker;
 
 static lv_res_t _win_launch_close_action(lv_obj_t *btn)
 {
 	lv_obj_del(lv_win_get_from_btn(btn));
+	memset(&boot_picker, 0, sizeof(boot_picker));
 	close_btn = NULL;
 	return LV_RES_INV;
 }
 
-static lv_obj_t *create_window_launch(const char *win_title)
-{
-	return nyx_create_standard_window(win_title, _win_launch_close_action);
-}
-
-static lv_res_t _launch_action(lv_obj_t *btn)
+static lv_res_t _boot_choose(lv_obj_t *btn)
 {
 	lv_btn_ext_t *ext = lv_obj_get_ext_attr(btn);
-
-	_launch_hos(ext->idx, 0);
-
+	unsigned id = ext->idx & 255u;
+	bool more = (ext->idx & 256u) != 0;
+	if (!id)
+		return LV_RES_OK;
+	if (boot_picker.automatic)
+	{
+		void (*select)(unsigned, bool) = boot_picker.select;
+		lv_obj_del(boot_picker.win);
+		memset(&boot_picker, 0, sizeof(boot_picker));
+		close_btn = NULL;
+		select(id, more);
+		return LV_RES_INV;
+	}
+	_launch_hos(id, more);
 	return LV_RES_OK;
+}
+
+static lv_res_t _boot_disable_auto(lv_obj_t *btn)
+{
+	(void)btn;
+	void (*select)(unsigned, bool) = boot_picker.select;
+	lv_obj_del(boot_picker.win);
+	memset(&boot_picker, 0, sizeof(boot_picker));
+	close_btn = NULL;
+	select(0, false);
+	return LV_RES_INV;
 }
 
 static lv_res_t logs_onoff_toggle(lv_obj_t *btn)
 {
 	launch_logs_enable = !launch_logs_enable;
-
-	lv_obj_t *label_btn = lv_obj_get_child(btn, NULL);
-
-	char label_text[64];
-	strcpy(label_text, lv_label_get_text(label_btn));
-	label_text[strlen(label_text) - 12] = 0;
-
-	if (!launch_logs_enable)
-	{
-		strcat(label_text, "#D0D0D0 OFF#");
-		lv_label_set_text(label_btn, label_text);
-	}
-	else
-	{
-		s_printf(label_text, "%s%s%s", label_text, text_color, " ON #");
-		lv_label_set_text(label_btn, label_text);
-	}
-
+	lv_obj_t *label = lv_obj_get_child(btn, NULL);
+	lv_label_set_text(label, launch_logs_enable ? "Logs: ON" : "Logs: OFF");
 	return LV_RES_OK;
 }
 
-/* The same choice order and source-local indices used by native _launch_hos.
- * No icon filename or visible label can affect the selected boot entry. */
-static u32 _boot_list_source(lv_obj_t *win, bool more_cfg, u32 count, u32 limit)
+static lv_obj_t *_boot_button(lv_obj_t *parent, int x, int y, int width,
+                              const char *label, lv_action_t action)
 {
-	LIST_INIT(sections);
-	const char *path = more_cfg ? "bootloader/ini" : "bootloader/hekate_ipl.ini";
-	if (ini_parse(&sections, path, more_cfg))
-	{
-		ini_free(&sections);
-		return count;
-	}
-
 	static lv_style_t normal, pressed;
 	lv_style_copy(&normal, lv_theme_get_current()->btn.rel);
-	normal.body.main_color = lv_theme_get_current()->btn.rel->body.main_color;
 	normal.body.grad_color = normal.body.main_color;
 	normal.body.radius = 0;
 	normal.body.border.width = 1;
-	normal.body.border.color = lv_theme_get_current()->btn.rel->body.border.color;
 	normal.body.shadow.width = 0;
-	normal.text.color = LV_COLOR_HEX(0xF2F7FF);
 	lv_style_copy(&pressed, &normal);
 	pressed.body.main_color = lv_theme_get_current()->btn.pr->body.main_color;
 	pressed.body.grad_color = pressed.body.main_color;
+	lv_obj_t *button = lv_btn_create(parent, NULL);
+	lv_btn_set_fit(button, false, false);
+	lv_btn_set_layout(button, LV_LAYOUT_OFF);
+	lv_btn_set_style(button, LV_BTN_STYLE_REL, &normal);
+	lv_btn_set_style(button, LV_BTN_STYLE_PR, &pressed);
+	lv_obj_set_size(button, width, 48);
+	lv_obj_set_pos(button, x, y);
+	lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);
+	lv_obj_t *name = lv_label_create(button, NULL);
+	lv_obj_set_style(name, &hint_small_style_white);
+	lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
+	lv_obj_set_width(name, width - 24);
+	lv_label_set_text(name, label);
+	lv_obj_align(name, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
+	return button;
+}
 
-	u32 idx = 1;
+/* Parse the same choice order as the native launcher. Never derive identity
+ * from a displayed (possibly truncated or duplicated) name. */
+static void _boot_list_source(bool more, bool validate_only)
+{
+	LIST_INIT(sections);
+	const char *path = more ? "bootloader/ini" : "bootloader/hekate_ipl.ini";
+	if (ini_parse(&sections, path, more))
+	{
+		if (!more)
+			boot_picker.invalid_main = true;
+		ini_free(&sections);
+		return;
+	}
+	/* Native main dispatch counts choices around the first [config] header.
+	 * Reject ambiguous main layouts instead of risking a different OS boot. */
+	if (!more)
+	{
+		bool config_seen = false;
+		LIST_FOREACH_ENTRY(ini_sec_t, entry, &sections, link)
+		{
+			if (entry->type != INI_CHOICE)
+				continue;
+			bool is_config = entry->name && !strcmp(entry->name, "config");
+			if (!entry->name || is_config == config_seen)
+			{
+				boot_picker.invalid_main = true;
+				ini_free(&sections);
+				return;
+			}
+			config_seen = true;
+		}
+		if (!config_seen)
+		{
+			boot_picker.invalid_main = true;
+			ini_free(&sections);
+			return;
+		}
+	}
+	if (validate_only)
+	{
+		ini_free(&sections);
+		return;
+	}
+	unsigned idx = 0;
 	LIST_FOREACH_ENTRY(ini_sec_t, sec, &sections, link)
 	{
 		if (sec->type != INI_CHOICE || !sec->name || !strcmp(sec->name, "config"))
 			continue;
-		if (count >= limit)
+		if (++idx > EXO_BOOT_SOURCE_LIMIT)
+		{
+			boot_picker.truncated = true;
 			break;
+		}
+		unsigned absolute = boot_picker.total++;
+		unsigned start = boot_picker.page * EXO_BOOT_PAGE_SIZE;
+		if (absolute < start || absolute >= start + EXO_BOOT_PAGE_SIZE)
+			continue;
 		bool payload = false;
 		struct skr_entry skr = {0};
 		LIST_FOREACH_ENTRY(ini_kv_t, kv, &sec->kvs, link)
@@ -1791,85 +1849,148 @@ static u32 _boot_list_source(lv_obj_t *win, bool more_cfg, u32 count, u32 limit)
 			skr_entry_add(&skr, kv->key, kv->val);
 		}
 		enum skr_route route = skr_entry_route(&skr);
-
-		lv_obj_t *button = lv_btn_create(win, NULL);
-		lv_btn_set_fit(button, false, false);
-		lv_btn_set_layout(button, LV_LAYOUT_OFF);
-		lv_btn_set_style(button, LV_BTN_STYLE_REL, &normal);
-		lv_btn_set_style(button, LV_BTN_STYLE_PR, &pressed);
-		lv_btn_set_style(button, LV_BTN_STYLE_INA, lv_theme_get_current()->btn.ina);
-		lv_obj_set_size(button, 1160, 47);
-		lv_obj_set_pos(button, 40, 12 + count * 52);
+		int y = 6 + (absolute - start) * 54;
+		lv_obj_t *button = _boot_button(boot_picker.rows, 24, y, 760, sec->name, _boot_choose);
 		lv_btn_ext_t *ext = lv_obj_get_ext_attr(button);
-		ext->idx = idx++;
-		lv_btn_set_action(button, LV_BTN_ACTION_CLICK,
-		                  more_cfg ? _launch_more_cfg_action : _launch_action);
-		lv_obj_t *name = lv_label_create(button, NULL);
-		lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
-		lv_obj_set_width(name, 790);
-		lv_label_set_text(name, sec->name);
-		lv_obj_align(name, NULL, LV_ALIGN_IN_LEFT_MID, 18, 0);
-		lv_obj_t *source = lv_label_create(button, NULL);
+		ext->idx = idx | (more ? 256u : 0u);
+		lv_obj_t *source = lv_label_create(boot_picker.rows, NULL);
+		lv_obj_set_style(source, &hint_small_style_white);
 		lv_label_set_static_text(source, route == SKR_INVALID ? "Invalid Skrillex entry" :
-			route == SKR_PAYLOAD ? (more_cfg ? "Additional / Skrillex" : "Main / Skrillex") :
-			more_cfg ? (payload ? "Additional / Payload" : "Additional / System") :
+			route == SKR_PAYLOAD ? (more ? "Additional / Skrillex" : "Main / Skrillex") :
+			more ? (payload ? "Additional / Payload" : "Additional / System") :
 			(payload ? "Main / Payload" : "Main / System"));
+		lv_obj_set_pos(source, 812, y + 12);
 		if (route == SKR_INVALID)
 		{
 			lv_obj_set_click(button, false);
 			lv_btn_set_state(button, LV_BTN_STATE_INA);
 		}
-		lv_obj_align(source, NULL, LV_ALIGN_IN_RIGHT_MID, -18, 0);
-		count++;
 	}
 	ini_free(&sections);
-	return count;
 }
 
-static lv_res_t _open_boot_entries(bool more_cfg, bool combined_cfg, bool default_mode)
+static void _boot_enable_button(lv_obj_t *button, bool enabled)
 {
-	lv_obj_t *win = create_window_launch(default_mode ? "Exoboot - Boot Manager" :
-	                                    more_cfg ? "Additional Boot Entries" : "Boot Manager");
-	lv_win_add_btn(win, NULL, SYMBOL_LIST" Logs #D0D0D0 OFF#", logs_onoff_toggle);
-	launch_logs_enable = false;
-	lv_cont_set_fit(lv_page_get_scrl(lv_win_get_content(win)), false, false);
-	lv_page_set_scrl_height(lv_win_get_content(win), 572);
-	u32 count = 0;
-	u32 limit = n_cfg.entries_5_col ? 10 : 8;
+	lv_obj_set_click(button, enabled);
+	lv_btn_set_state(button, enabled ? LV_BTN_STATE_REL : LV_BTN_STATE_INA);
+}
+
+static void _boot_render(void)
+{
+	lv_obj_clean(boot_picker.rows);
+	boot_picker.total = 0;
+	boot_picker.truncated = false;
+	boot_picker.invalid_main = false;
 	bool mount_failed = sd_mount();
 	if (!mount_failed)
 	{
-		count = _boot_list_source(win, more_cfg, count, limit);
-		if (combined_cfg && !more_cfg && count < limit)
-			count = _boot_list_source(win, true, count, limit);
+		_boot_list_source(false, boot_picker.more);
+		if (!boot_picker.invalid_main && (boot_picker.more || boot_picker.combined))
+			_boot_list_source(true, false);
 		sd_unmount();
 	}
-	if (!count)
+	unsigned pages = (boot_picker.total + EXO_BOOT_PAGE_SIZE - 1) / EXO_BOOT_PAGE_SIZE;
+	if (boot_picker.page && boot_picker.page >= pages)
 	{
-		lv_obj_t *error = lv_label_create(win, NULL);
-		lv_label_set_static_text(error, mount_failed ? "SD mount failed." :
-			"No boot entries found. Check bootloader/hekate_ipl.ini or bootloader/ini/.");
-		lv_obj_set_pos(error, 40, 20);
+		boot_picker.page = pages ? pages - 1 : 0;
+		_boot_render();
+		return;
+	}
+	char text[160];
+	if (mount_failed)
+		lv_label_set_text(boot_picker.status, "SD mount failed.");
+	else if (boot_picker.invalid_main)
+		lv_label_set_text(boot_picker.status, "Main INI must start with one [config] header.");
+	else if (!boot_picker.total)
+		lv_label_set_text(boot_picker.status, "No boot entries found.");
+	else
+	{
+		s_printf(text, "Page %u / %u   |   %u entries%s", boot_picker.page + 1,
+			pages, boot_picker.total, boot_picker.truncated ? " (255 per source limit)" : "");
+		lv_label_set_text(boot_picker.status, text);
+	}
+	_boot_enable_button(boot_picker.previous, boot_picker.page > 0);
+	_boot_enable_button(boot_picker.next, boot_picker.page + 1 < pages);
+}
+
+static lv_res_t _boot_previous(lv_obj_t *btn)
+{
+	(void)btn;
+	if (boot_picker.page)
+	{
+		--boot_picker.page;
+		_boot_render();
 	}
 	return LV_RES_OK;
+}
+
+static lv_res_t _boot_next(lv_obj_t *btn)
+{
+	(void)btn;
+	if ((boot_picker.page + 1) * EXO_BOOT_PAGE_SIZE < boot_picker.total)
+	{
+		++boot_picker.page;
+		_boot_render();
+	}
+	return LV_RES_OK;
+}
+
+static lv_res_t _open_boot_entries(bool more, bool combined, bool default_mode,
+                                    void (*select)(unsigned, bool))
+{
+	memset(&boot_picker, 0, sizeof(boot_picker));
+	boot_picker.more = more;
+	boot_picker.combined = combined;
+	boot_picker.automatic = select != NULL;
+	boot_picker.select = select;
+	boot_picker.win = nyx_create_standard_window(select ? "Auto Boot - Default Entry" :
+		default_mode ? "Exoboot - Boot Manager" : more ? "Additional Boot Entries" :
+		"Boot Manager", _win_launch_close_action);
+	lv_obj_t *win = boot_picker.win;
+	if (select)
+		lv_win_add_btn(win, NULL, "Disable Auto Boot", _boot_disable_auto);
+	else
+		lv_win_add_btn(win, NULL, "Logs: OFF", logs_onoff_toggle);
+	launch_logs_enable = false;
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_page_set_scrl_fit(content, false, false);
+	lv_page_set_scrl_height(content, 572);
+	boot_picker.rows = lv_cont_create(content, NULL);
+	lv_cont_set_style(boot_picker.rows, &lv_style_transp);
+	lv_cont_set_fit(boot_picker.rows, false, false);
+	lv_cont_set_layout(boot_picker.rows, LV_LAYOUT_OFF);
+	lv_obj_set_size(boot_picker.rows, 1200, 440);
+	lv_obj_set_pos(boot_picker.rows, 0, 0);
+	lv_obj_set_click(boot_picker.rows, false);
+	boot_picker.previous = _boot_button(content, 24, 450, 180, "Previous", _boot_previous);
+	boot_picker.next = _boot_button(content, 220, 450, 180, "Next", _boot_next);
+	boot_picker.status = lv_label_create(content, NULL);
+	lv_obj_set_style(boot_picker.status, &hint_small_style_white);
+	lv_obj_set_pos(boot_picker.status, 430, 462);
+	_boot_render();
+	return LV_RES_OK;
+}
+
+void exo_open_autoboot_picker(void (*select)(unsigned, bool))
+{
+	_open_boot_entries(false, true, false, select);
 }
 
 static lv_res_t _create_window_home_launch(lv_obj_t *btn)
 {
 	(void)btn;
-	return _open_boot_entries(n_cfg.home_screen == 3, n_cfg.home_screen == 1, true);
+	return _open_boot_entries(n_cfg.home_screen == 3, n_cfg.home_screen == 1, true, NULL);
 }
-
 static lv_res_t _uefi_boot_manager(lv_obj_t *btn)
 {
 	(void)btn;
-	return _open_boot_entries(false, false, false);
+	return _open_boot_entries(false, false, false, NULL);
 }
-
 static lv_res_t _uefi_more_entries(lv_obj_t *btn)
 {
 	(void)btn;
-	return _open_boot_entries(true, false, false);
+	return _open_boot_entries(true, false, false, NULL);
 }
 
 static lv_obj_t *exo_tabview;

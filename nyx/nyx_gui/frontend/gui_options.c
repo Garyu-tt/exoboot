@@ -89,206 +89,28 @@ static lv_res_t _update_r2p_action(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
-static lv_res_t _win_autoboot_close_action(lv_obj_t * btn)
+static void _autoboot_select(unsigned index, bool more)
 {
-	if (!h_cfg.autoboot)
-		lv_btn_set_state(autoboot_btn, LV_BTN_STATE_REL);
-	else
-		lv_btn_set_state(autoboot_btn, LV_BTN_STATE_TGL_REL);
-
-	nyx_generic_onoff_toggle(autoboot_btn);
-
-	lv_obj_t * win = lv_win_get_from_btn(btn);
-
-	lv_obj_del(win);
-
-	close_btn = NULL;
-
-	return LV_RES_INV;
-}
-
-lv_obj_t *create_window_autoboot(const char *win_title)
-{
-	return nyx_create_standard_window(win_title, _win_autoboot_close_action);
-}
-
-static lv_res_t _autoboot_disable_action(lv_obj_t *btn)
-{
-	h_cfg.autoboot = 0;
-	h_cfg.autoboot_list = 0;
+	h_cfg.autoboot = index;
+	h_cfg.autoboot_list = more;
 	ini_changes_made = true;
-
-	lv_btn_set_state(autoboot_btn, LV_BTN_STATE_REL);
+	lv_btn_set_state(autoboot_btn, index ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
 	nyx_generic_onoff_toggle(autoboot_btn);
-
-	lv_obj_t * win = lv_win_get_from_btn(btn);
-
-	lv_obj_del(win);
-
-	close_btn = NULL;
-
-	return LV_RES_OK;
-}
-
-lv_obj_t *auto_main_list;
-lv_obj_t *auto_more_list;
-static lv_res_t _autoboot_enable_main_action(lv_obj_t *btn)
-{
-	h_cfg.autoboot = lv_list_get_btn_index(auto_main_list, btn) + 1;
-	h_cfg.autoboot_list = 0;
-	ini_changes_made = true;
-
-	lv_btn_set_state(autoboot_btn, LV_BTN_STATE_TGL_REL);
-	nyx_generic_onoff_toggle(autoboot_btn);
-
-	lv_obj_t *obj = lv_obj_get_parent(btn);
-	for (int i = 0; i < 5; i++)
-		obj = lv_obj_get_parent(obj);
-	lv_obj_del(obj);
-
-	close_btn = NULL;
-
-	return LV_RES_INV;
-}
-
-static lv_res_t _autoboot_enable_more_action(lv_obj_t *btn)
-{
-	h_cfg.autoboot = lv_list_get_btn_index(auto_more_list, btn) + 1;
-	h_cfg.autoboot_list = 1;
-	ini_changes_made = true;
-
-	lv_btn_set_state(autoboot_btn, LV_BTN_STATE_TGL_REL);
-	nyx_generic_onoff_toggle(autoboot_btn);
-
-	lv_obj_t *obj = lv_obj_get_parent(btn);
-	for (int i = 0; i < 5; i++)
-		obj = lv_obj_get_parent(obj);
-	lv_obj_del(obj);
-
-	close_btn = NULL;
-
-	return LV_RES_INV;
-}
-
-static void _create_autoboot_window()
-{
-	lv_obj_t *win = create_window_autoboot(SYMBOL_GPS" Auto Boot");
-	lv_win_add_btn(win, NULL, SYMBOL_POWER" Disable", _autoboot_disable_action);
-
-	static lv_style_t h_style;
-	lv_style_copy(&h_style, &lv_style_transp);
-	h_style.body.padding.inner = 0;
-	h_style.body.padding.hor = LV_DPI - (LV_DPI / 4);
-	h_style.body.padding.ver = LV_DPI / 6;
-
-	// Main configurations container.
-	lv_obj_t *h1 = lv_cont_create(win, NULL);
-	lv_cont_set_style(h1, &h_style);
-	lv_cont_set_fit(h1, false, true);
-	lv_obj_set_width(h1, (LV_HOR_RES / 9) * 4);
-	lv_obj_set_click(h1, false);
-	lv_cont_set_layout(h1, LV_LAYOUT_OFF);
-
-	lv_obj_t *label_sep = lv_label_create(h1, NULL);
-	lv_label_set_static_text(label_sep, "");
-
-	lv_obj_t *label_txt = lv_label_create(h1, NULL);
-	lv_label_set_static_text(label_txt, "Main configurations");
-	lv_obj_set_style(label_txt, lv_theme_get_current()->label.prim);
-	lv_obj_align(label_txt, label_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, -(LV_DPI / 4));
-
-	lv_obj_t *line_sep = lv_line_create(h1, NULL);
-	static const lv_point_t line_pp[] = { {0, 0}, { LV_HOR_RES - (LV_DPI - (LV_DPI / 4)) * 2, 0} };
-	lv_line_set_points(line_sep, line_pp, 2);
-	lv_line_set_style(line_sep, lv_theme_get_current()->line.decor);
-	lv_obj_align(line_sep, label_txt, LV_ALIGN_OUT_BOTTOM_LEFT, -(LV_DPI / 4), LV_DPI / 8);
-
-	// Create list and populate it with Main boot entries.
-	lv_obj_t *list_main = lv_list_create(h1, NULL);
-	auto_main_list = list_main;
-	lv_obj_align(list_main, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 4);
-
-	lv_obj_set_size(list_main, LV_HOR_RES * 4 / 10, LV_VER_RES * 4 / 7);
-	lv_list_set_single_mode(list_main, true);
-
-	sd_mount();
-
-	// Parse hekate main configuration.
-	LIST_INIT(ini_sections);
-	if (!ini_parse(&ini_sections, "bootloader/hekate_ipl.ini", false))
-	{
-		LIST_FOREACH_ENTRY(ini_sec_t, ini_sec, &ini_sections, link)
-		{
-			if (!strcmp(ini_sec->name, "config") || (ini_sec->type != INI_CHOICE))
-				continue;
-
-			lv_list_add(list_main, NULL, ini_sec->name, _autoboot_enable_main_action);
-		}
-
-		ini_free(&ini_sections);
-	}
-
-	// More configuration container.
-	lv_obj_t *h2 = lv_cont_create(win, NULL);
-	lv_cont_set_style(h2, &h_style);
-	lv_cont_set_fit(h2, false, true);
-	lv_obj_set_width(h2, (LV_HOR_RES / 9) * 4);
-	lv_obj_set_click(h2, false);
-	lv_cont_set_layout(h2, LV_LAYOUT_OFF);
-	lv_obj_align(h2, h1, LV_ALIGN_OUT_RIGHT_TOP, LV_DPI * 17 / 29, 0);
-
-	label_sep = lv_label_create(h2, NULL);
-	lv_label_set_static_text(label_sep, "");
-
-	lv_obj_t *label_txt3 = lv_label_create(h2, NULL);
-	lv_label_set_static_text(label_txt3, "Ini folder configurations");
-	lv_obj_set_style(label_txt3, lv_theme_get_current()->label.prim);
-	lv_obj_align(label_txt3, label_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, -LV_DPI / 11);
-
-	line_sep = lv_line_create(h2, line_sep);
-	lv_obj_align(line_sep, label_txt3, LV_ALIGN_OUT_BOTTOM_LEFT, -(LV_DPI / 2), LV_DPI / 8);
-	lv_line_set_style(line_sep, lv_theme_get_current()->line.decor);
-
-	// Create list and populate it with more cfg boot entries.
-	lv_obj_t *list_more_cfg = lv_list_create(h2, NULL);
-	auto_more_list = list_more_cfg;
-	lv_obj_align(list_more_cfg, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 2, LV_DPI / 4);
-
-	lv_obj_set_size(list_more_cfg, LV_HOR_RES * 4 / 10, LV_VER_RES * 4 / 7);
-	lv_list_set_single_mode(list_more_cfg, true);
-
-	// Parse all .ini files in ini folder.
-	LIST_INIT(ini_list_sections);
-	if (!ini_parse(&ini_list_sections, "bootloader/ini", true))
-	{
-		LIST_FOREACH_ENTRY(ini_sec_t, ini_sec, &ini_list_sections, link)
-		{
-			if (!strcmp(ini_sec->name, "config") || (ini_sec->type != INI_CHOICE))
-				continue;
-
-			lv_list_add(list_more_cfg, NULL, ini_sec->name, _autoboot_enable_more_action);
-		}
-
-		ini_free(&ini_list_sections);
-	}
-
-	sd_unmount();
 }
 
 static lv_res_t _autoboot_hide_delay_action(lv_obj_t *btn)
 {
-	if (!autoboot_first_time)
-		_create_autoboot_window();
-
-	if (!h_cfg.autoboot && autoboot_first_time)
-		lv_btn_set_state(btn, LV_BTN_STATE_REL);
-	else
-		lv_btn_set_state(btn, LV_BTN_STATE_TGL_REL);
-	autoboot_first_time = false;
-
-	nyx_generic_onoff_toggle(btn);
-
-	return LV_RES_INV;
+	if (autoboot_first_time)
+	{
+		autoboot_first_time = false;
+		lv_btn_set_state(btn, h_cfg.autoboot ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
+		nyx_generic_onoff_toggle(btn);
+		return LV_RES_OK;
+	}
+	/* A click opens the picker, not a toggle of the persisted boot policy. */
+	lv_btn_set_state(btn, h_cfg.autoboot ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
+	exo_open_autoboot_picker(_autoboot_select);
+	return LV_RES_OK;
 }
 
 static lv_res_t _autoboot_delay_action(lv_obj_t *ddlist)

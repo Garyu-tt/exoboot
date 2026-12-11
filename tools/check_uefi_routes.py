@@ -113,7 +113,29 @@ class FirmwareRoutes(unittest.TestCase):
         gui = (FRONT / "gui.c").read_text()
         self.assertIn("skr_entry_route(&skr)", gui)
         self.assertRegex(gui, r"if \(route == SKR_INVALID\)\s*\{\s*lv_obj_set_click\(button, false\);")
-        self.assertIn("ext->idx = idx++;", gui)
+        self.assertIn("ext->idx = idx | (more ? 256u : 0u);", gui)
+
+    def test_shared_paginated_boot_picker(self):
+        gui = (FRONT / "gui.c").read_text()
+        options = (FRONT / "gui_options.c").read_text()
+        self.assertIn("#define EXO_BOOT_PAGE_SIZE 8u", gui)
+        self.assertIn("#define EXO_BOOT_SOURCE_LIMIT 255u", gui)
+        self.assertIn("unsigned absolute = boot_picker.total++;", gui)
+        self.assertLess(gui.index("if (++idx > EXO_BOOT_SOURCE_LIMIT)"),
+                        gui.index("if (absolute < start || absolute >= start + EXO_BOOT_PAGE_SIZE)"))
+        self.assertIn("unsigned id = ext->idx & 255u;", gui)
+        self.assertIn("bool more = (ext->idx & 256u) != 0;", gui)
+        self.assertIn("_launch_hos(id, more);", gui)
+        self.assertIn("select(id, more);", gui)
+        self.assertIn("select(0, false);", gui)
+        self.assertIn("exo_open_autoboot_picker(_autoboot_select);", options)
+        self.assertIn("h_cfg.autoboot = index;", options)
+        self.assertIn("h_cfg.autoboot_list = more;", options)
+        self.assertNotIn("lv_list_get_btn_index(auto_", options)
+        self.assertNotIn("auto_main_list", options)
+        self.assertIn("boot_picker.page + 1 < pages", gui)
+        self.assertIn("is_config == config_seen", gui)
+        self.assertIn("!boot_picker.invalid_main && (boot_picker.more || boot_picker.combined)", gui)
 
     def test_separate_boot_channels(self):
         source = (ROOT / "bootloader/main.c").read_text()
