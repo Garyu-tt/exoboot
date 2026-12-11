@@ -169,6 +169,33 @@ class FirmwareRoutes(unittest.TestCase):
         prompt = gui.split("void nyx_check_ini_changes()", 1)[1].split("static lv_res_t _show_hide_save_button", 1)[0]
         self.assertIn("if (nyx_options_get_ini_changes_made() || exo_interface_dirty())", prompt)
 
+    def test_specialist_editor_step_controls(self):
+        source = (FRONT / "gui_options.c").read_text()
+        theme = source.split("static lv_res_t _create_window_nyx_colors", 1)[1].split("typedef struct _time_edit_obj_t", 1)[0]
+        for callback in ("_preset_hue_action", "_slider_hue_action", "_slider_r_action",
+                         "_slider_g_action", "_slider_b_action", "_preset_bg_apply",
+                         "_preset_bg_black", "_preset_bg_reset"):
+            self.assertIn(callback, theme)
+        self.assertIn("lv_obj_set_pos(h2, 830, 122);", theme)
+        self.assertNotIn("Lorem ipsum", theme)
+        self.assertIn("_show_new_nyx_color(true);", theme)
+        step = source.split("static lv_res_t _theme_step", 1)[1].split("static lv_res_t _create_window_nyx_colors", 1)[0]
+        self.assertIn("lv_slider_get_min_value(slider)", step)
+        self.assertIn("lv_slider_get_max_value(slider)", step)
+        self.assertIn("return action ? action(slider) : LV_RES_OK;", step)
+        self.assertLess(708 + 48, 830)
+        self.assertLessEqual(830 + 370, 1228)
+        self.assertLessEqual(122 + 400, 572)
+        clock = source.split("static lv_res_t _clock_step", 1)[1].split("void first_time_clock_edit", 1)[0]
+        self.assertIn("static const unsigned counts[] = { CLOCK_MAX_YEAR - CLOCK_MIN_YEAR + 1, 12, 31, 24, 60 };", clock)
+        self.assertIn("if (next < 0 || next >= (int)counts[field])", clock)
+        self.assertIn("_action_date_validation(fields[field]);", clock)
+        self.assertIn("lv_obj_set_size(h1, 940, 220);", clock)
+        self.assertIn('static const char *names[] = { "Year", "Month", "Day", "Hour", "Minute" };', clock)
+        self.assertIn("btn ? _action_clock_edit : _action_clock_edit_save", clock)
+        self.assertLessEqual(10 + 4 * 184 + 174, 940)
+        self.assertLessEqual(166 + 44, 220)
+
     def test_config_recovery_paths(self):
         config = (ROOT / "nyx/nyx_gui/config.c").read_text()
         for domain in ("MAIN", "NYX"):

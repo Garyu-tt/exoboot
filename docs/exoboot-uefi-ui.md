@@ -176,3 +176,14 @@ dirty domain. The specialized clock dialog drafts DST until Done; Cancel
 no longer mutates it. February 29 and resetting a zero offset are fixed.
 Theme apply/reload requires both staged domains to be clean. Theme and
 clock editor geometry remain native; real input and SD acceptance pending.
+
+## R2 twelfth migration slice: specialist editors
+
+Color Theme now has a compact horizontal palette, aligned hue/RGB rows,
+numeric step buttons, native grey/black/custom actions and a separate
+live preview of actual menu labels. Step controls call the native slider
+callbacks and enforce native ranges. Clock/DST uses five labeled columns
+with bounded +/- controls and the existing date validator, first-boot
+save and Done/Cancel semantics. The RTC hardware clock is not rewritten.
+The preview and field geometry have source-level bounds checks; actual
+font metrics, focus and touch rendering require device acceptance.
