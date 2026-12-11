@@ -50,7 +50,7 @@ retained. This is not yet an automatically started background service.
 - [x] R56: browser pointer and keyboard Joy-Con, single controller lease,
   bounded input and disconnect/epoch cleanup; synthetic acceptance.
 - [x] R57: standalone local MEAPI gateway without desktop UI; synthetic acceptance.
-- [ ] Browser power controls with explicit confirmation and separate ACK status.
+- [x] R58: browser power controls, confirmation, single request and separate ACK status; synthetic acceptance.
 - [ ] Default loopback binding, explicit opt-in LAN/VPN access, TLS when remote,
   authenticated sessions, origin/CSRF checks and per-action authorization.
   Keep USB authentication material server-side; never expose raw USB or

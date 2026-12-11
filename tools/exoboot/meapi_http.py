@@ -56,6 +56,8 @@ class GatewayView:
                 self.number+=1;self.frame=(raw,wire,elapsed,time.monotonic());self.cached=None;self._changed()
     def _status_locked(self):
         frame=self.frame
+        panel=self.control_session.power if self.control_session is not None else None
+        power_state,power_message=panel.status() if panel is not None else ("offline","Power unavailable")
         return {"api_version":1,"source":"demo" if self.demo else "headless-session" if self.headless else "desktop-session",
                 "message":self.message,
                 "connected":self.online,"epoch":self.epoch,"frame_id":self.number,
@@ -63,7 +65,8 @@ class GatewayView:
                 "frame_age_ms":round((time.monotonic()-frame[3])*1000) if frame else None,
                 "wire_bytes":frame[1] if frame else None,
                 "capture_ms":round(frame[2]*1000) if frame else None,
-                "capabilities":dict(CAPABILITIES,input=self.input_supported)}
+                "power_state":power_state,"power_message":power_message,
+                "capabilities":dict(CAPABILITIES,input=self.input_supported,power=bool(WS_AVAILABLE and self.online and power_state=="ready"))}
     def status(self):
         with self.lock:return self._status_locked()
     def snapshot(self):

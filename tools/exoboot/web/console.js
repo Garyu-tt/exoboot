@@ -5,6 +5,17 @@
   let socket = null, streamTried = false, streamDeadline = null;
   let paused = false, epoch = null, frameId = null, objectURL = null;
   let controlWanted=false, controlActive=false, controlAvailable=false, claim=false, point=null, intent=0;
+  const powerActions={4:"Reload Exoboot",5:"Restart console",6:"Power off"};
+  let powerReady=false,powerPending=null,powerSent=false;
+  function powerUI(){
+    for(const action of Object.keys(powerActions))
+      $("power-"+action).disabled=!powerReady||!socket||paused||frameId===null||powerPending!==null||powerSent;
+  }
+  function cancelPower(){
+    if(powerPending!==null)set("power-receipt","Request cancelled before transmission.");
+    if(powerSent)set("power-receipt","Request outcome unknown. No automatic retry.");
+    powerPending=null;powerSent=false;powerReady=false;powerUI();
+  }
   const keys=new Set(), allowedKeys=new Set("j k u i q e z c Return BackSpace Up Down Left Right a d w s f h t g".split(" "));
   function controlUI(){
     $("control").disabled=!controlAvailable||paused||frameId===null;
@@ -20,7 +31,7 @@
   function clearFrame(message) {
     $("frame").hidden = true; $("frame").removeAttribute("src");
     if (objectURL) URL.revokeObjectURL(objectURL);
-    objectURL = null; frameId = null;releaseControl();
+    objectURL = null; frameId = null;releaseControl();cancelPower();
     $("placeholder").hidden = false; set("placeholder", message); set("frame-state", "No frame");
   }
   function clearStatus(message) {
@@ -52,6 +63,9 @@
     set("connection", s.connected ? "Connected" : "USB offline"); $("connection").dataset.online = String(s.connected);
     set("source", s.source === "demo" ? "DEMO / synthetic" : s.source==="headless-session" ? "HEADLESS SERVICE" : "DESKTOP SESSION");
     set("worker-state",typeof s.message==="string"?s.message:"—");
+    powerReady=s.connected&&s.capabilities?.power===true&&s.power_state==="ready";
+    set("power-state",typeof s.power_message==="string"?s.power_message:"Power unavailable");
+    powerUI();
     set("epoch", value(s.epoch)); set("frame-id", s.frame_available ? value(s.frame_id) : "вЂ”");
     set("age", value(s.frame_age_ms," ms")); set("capture",value(s.capture_ms," ms")); set("payload",value(s.wire_bytes," B"));
     const rows = [];
@@ -69,7 +83,7 @@
     if (objectURL) URL.revokeObjectURL(objectURL);
     objectURL=next;frameId=n;
     $("frame").src=next;$("frame").hidden=false;$("placeholder").hidden=true;
-    set("frame-state","Displayed frame "+frameId);controlUI();
+    set("frame-state","Displayed frame "+frameId);controlUI();powerUI();
   }
   function stream(run) {
     if (streamTried || typeof WebSocket==="undefined") return false;
@@ -88,6 +102,13 @@
       if(!current())return;
       clearTimeout(streamDeadline);
       streamDeadline=setTimeout(fallback,5000);
+      if(powerPending!==null){
+        const job=powerPending;powerPending=null;
+        if(job.epoch===epoch&&!paused&&Date.now()-job.at<2000&&powerReady){
+          powerSent=true;sentIntent=-1;powerUI();ws.send(JSON.stringify({mode:"power",epoch:job.epoch,action:job.action}));return;
+        }
+        set("power-receipt","Request expired or session changed; not sent.");powerUI();
+      }
       if(controlWanted && controlAvailable && !paused && epoch!==null && frameId!==null){
         sentIntent=intent;
         ws.send(JSON.stringify({mode:"next",epoch,claim,keys:claim?[]:[...keys],point:claim?null:point}));
@@ -107,6 +128,12 @@
         if(!validStatus(s))throw Error("stream status");
         const hasImage=e.data.byteLength>8+n;
         if(hasImage&&(!s.connected||!s.frame_available))throw Error("unexpected image");
+        if(powerSent){
+          powerSent=false;
+          set("power-receipt",s.power_request==="queued"?"Accepted by gateway; device completion not verified.":
+             s.power_request==="busy"?"Another controller owns the session. Not sent.":
+             s.power_request==="unavailable"?"Power request rejected. Not sent.":"Request outcome unknown. No automatic retry.");
+        }
         render(s);
         controlAvailable=s.connected&&s.capabilities?.input===true;
         if(controlWanted && sentIntent===intent){
@@ -175,7 +202,17 @@
   }
   $("connect").addEventListener("click",start);
   $("disconnect").addEventListener("click",()=>end("Disconnected locally."));
-  $("pause").addEventListener("click",()=>{paused=!paused;set("pause",paused?"Resume":"Pause");if(paused){releaseControl();set("frame-state","Paused");}else if(socket){const old=socket;socket=null;clearTimeout(streamDeadline);old.close();streamTried=false;stream(generation);}});
+  $("pause").addEventListener("click",()=>{paused=!paused;set("pause",paused?"Resume":"Pause");if(paused){releaseControl();cancelPower();set("frame-state","Paused");}else if(socket){const old=socket;socket=null;clearTimeout(streamDeadline);old.close();streamTried=false;stream(generation);}});
+  for(const action of Object.keys(powerActions)){
+    $("power-"+action).addEventListener("click",()=>{
+      if(!powerReady||!socket||paused||frameId===null||powerPending!==null||powerSent)return;
+      const captured=epoch;
+      if(!window.confirm(powerActions[action]+"? The console may disconnect."))return;
+      if(!powerReady||!socket||paused||epoch!==captured)return;
+      releaseControl();powerPending={epoch:captured,action:Number(action),at:Date.now()};
+      set("power-receipt","Waiting to submit confirmed request.");powerUI();
+    });
+  }
   $("control").addEventListener("click",()=>{
     if(controlWanted){releaseControl();return;}
     if(!controlAvailable||paused||frameId===null)return;

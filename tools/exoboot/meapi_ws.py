@@ -61,23 +61,29 @@ def stream(handler):
         while not server.stopping.is_set() and proto.state is State.OPEN:
             mode=credit()
             if mode is None:break
-            result="observer"
+            result="observer";power_result=None
             if mode not in (b"next",b"status"):
                 try:
                     request=json.loads(mode)
-                    if not isinstance(request,dict) or set(request)!={"mode","epoch","claim","keys","point"} or request["mode"]!="next":
-                        raise ValueError("invalid control request")
-                    if session is None or last is None or request["epoch"]!=last[0]:
-                        result="unavailable"
-                    else:
-                        result=session.browser_control(owner,request["epoch"],request["claim"],request["keys"],request["point"])
-                        if result not in ("active","queue-full"):session.browser_release(owner)
+                    if not isinstance(request,dict):raise ValueError("invalid control request")
+                    if set(request)=={"mode","epoch","action"} and request["mode"]=="power":
+                        if session is None or last is None or request["epoch"]!=last[0]:
+                            power_result="unavailable"
+                        else:power_result=session.browser_power(owner,request["epoch"],request["action"])
+                    elif set(request)=={"mode","epoch","claim","keys","point"} and request["mode"]=="next":
+                        if session is None or last is None or request["epoch"]!=last[0]:
+                            result="unavailable"
+                        else:
+                            result=session.browser_control(owner,request["epoch"],request["claim"],request["keys"],request["point"])
+                            if result not in ("active","queue-full"):session.browser_release(owner)
+                    else:raise ValueError("invalid control request")
                 except (ValueError,TypeError,UnicodeError):
                     proto.fail(1008,"invalid control request");flush();break
                 mode=b"next"
             elif session is not None:session.browser_release(owner)
             status,png,revision=server.view.stream_record(last,revision,mode==b"next",0.075 if session is not None and session.browser_owned(owner) else 0.5)
             status["control"]=result if session is not None and session.browser_owned(owner) else ("observer" if result=="active" else result)
+            if power_result is not None:status["power_request"]=power_result
             proto.send_binary(packet(status,png));flush()
             if png:last=(status["epoch"],status["frame_id"])
             elif not status["connected"] or not status["frame_available"]:last=None

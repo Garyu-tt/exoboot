@@ -1,6 +1,7 @@
 # Session isolation and reconnect policy; no device I/O in the UI thread.
 import queue,threading,time
 from meapi_kvm_pad import BUTTONS,STICKS
+from meapi_kvm_power import ACTIONS
 
 BROWSER_TTL=1.5
 
@@ -74,6 +75,18 @@ class SessionState:
                 try:self.commands.put_nowait(tuple(point))
                 except queue.Full:return "queue-full"
             return "active"
+    def browser_power(self,owner,epoch,action):
+        if type(epoch) is not int or type(action) is not int or action not in ACTIONS:
+            raise ValueError("invalid power request")
+        with self.lock:
+            self._expire_browser(time.monotonic())
+            if not self.online or epoch!=self.epoch or self.power is None:return "unavailable"
+            if self.browser_owner is not None and self.browser_owner is not owner:return "busy"
+            if not self.power.submit(action):return "unavailable"
+            self.keyboard_armed=False;self._release_browser()
+            return "queued"
+    def _power_busy(self):
+        return self.power is not None and self.power.status()[0] in ("queued","sending","ack","unknown")
     def browser_owned(self,owner):
         with self.lock:
             self._expire_browser(time.monotonic())
@@ -104,13 +117,13 @@ class SessionState:
     def click(self,epoch,point):
         with self.lock:
             self._expire_browser(time.monotonic())
-            if self.browser_owner is not None or not self.online or not self.visible or epoch!=self.epoch:return False
+            if self._power_busy() or self.browser_owner is not None or not self.online or not self.visible or epoch!=self.epoch:return False
             try:self.commands.put_nowait(point);return True
             except queue.Full:return False
     def arm_keyboard(self,epoch):
         with self.lock:
             self._expire_browser(time.monotonic())
-            if self.browser_owner is not None or not self.online or not self.visible or epoch!=self.epoch:return False
+            if self._power_busy() or self.browser_owner is not None or not self.online or not self.visible or epoch!=self.epoch:return False
             self.keyboard_armed=True;return True
     def disarm_keyboard(self):
         with self.lock:
@@ -119,7 +132,7 @@ class SessionState:
     def key(self,epoch,key,down):
         with self.lock:
             self._expire_browser(time.monotonic())
-            if self.browser_owner is not None or not self.online or not self.visible or epoch!=self.epoch or not self.pad or not self.keyboard_armed:return False
+            if self._power_busy() or self.browser_owner is not None or not self.online or not self.visible or epoch!=self.epoch or not self.pad or not self.keyboard_armed:return False
             return self.pad.key(key,down)
     def submit_power(self,epoch,action):
         with self.lock:
