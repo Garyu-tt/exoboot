@@ -30,6 +30,10 @@ int sdmmc_storage_write(sdmmc_storage_t *s,u32 a,u32 n,void *p)
     if(!present||!s->initialized||a>=SECTORS||n>SECTORS-a)return 1;
     writes++;memcpy(disk+(size_t)a*512,p,(size_t)n*512);return 0;
 }
+int sdmmc_storage_fat_read(u32 a,u32 n,void *p)
+{return sdmmc_storage_read(&sd_storage,a,n,p);}
+int sdmmc_storage_fat_write(u32 a,u32 n,void *p)
+{return sdmmc_storage_write(&sd_storage,a,n,p);}
 int sdmmc_storage_sd_ready(sdmmc_storage_t *s)
 {syncs++;return fail_sync||!present||!s->initialized;}
 int ram_disk_read(u32 a,u32 n,void *p){(void)a;(void)n;(void)p;return 1;}
@@ -55,6 +59,10 @@ int main(void)
     sd_unmount();assert(!f_volume_registered(&sd_fs,"0:")&&!sd_get_card_mounted());
     assert(sd_mount()==0&&f_volume_ready(&sd_fs,"0:"));cases++;
     assert(f_guard_volume(&sd_fs)==FR_OK);
+    assert(sd_guard_active());
+    s=starts;e=ends;
+    assert(sd_init_retry(false)!=0&&sd_init_retry(true)!=0&&sd_initialize(true)!=0);
+    assert(starts==s&&ends==e&&f_volume_ready(&sd_fs,"0:"));cases++;
     e=ends;
     sd_end();assert(ends==e&&sd_get_card_initialized()&&sd_get_card_mounted());
     assert(f_volume_ready(&sd_fs,"0:")&&sd_fs.guarded_mount);cases++;
@@ -64,7 +72,8 @@ int main(void)
     fail_sync=1;
     assert(sd_unmount_checked()!=0&&sd_fs.guarded_mount&&f_volume_registered(&sd_fs,"0:"));cases++;
     fail_sync=0;
-    assert(sd_unmount_checked()==0&&!f_volume_registered(&sd_fs,"0:")&&!sd_get_card_mounted());cases++;
+    assert(sd_unmount_checked()==0&&!f_volume_registered(&sd_fs,"0:")&&!sd_get_card_mounted());
+    assert(!sd_guard_active());cases++;
     assert(sd_mount()==0);
     present=0;assert(sd_mount()!=0&&sd_get_card_removed());
     present=1;assert(sd_init_retry(false)==0&&sd_mount()!=0);cases++;

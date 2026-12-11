@@ -9,6 +9,8 @@ int sd_identity_snapshot(struct sd_identity *);
 int sd_identity_matches(const struct sd_identity *);
 int sdmmc_storage_read(sdmmc_storage_t *,u32,u32,void *);
 int sdmmc_storage_write(sdmmc_storage_t *,u32,u32,void *);
+int sdmmc_storage_fat_read(u32,u32,void *);
+int sdmmc_storage_fat_write(u32,u32,void *);
 int sdmmc_storage_sd_ready(sdmmc_storage_t *);
 int ram_disk_read(u32,u32,void *);
 int ram_disk_write(u32,u32,void *);

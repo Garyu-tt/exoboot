@@ -14,5 +14,7 @@ int sdmmc_storage_init_sd(sdmmc_storage_t *,sdmmc_t *,u32,u32);
 int sdmmc_storage_end(sdmmc_storage_t *);
 int sdmmc_storage_read(sdmmc_storage_t *,u32,u32,void *);
 int sdmmc_storage_write(sdmmc_storage_t *,u32,u32,void *);
+int sdmmc_storage_fat_read(u32,u32,void *);
+int sdmmc_storage_fat_write(u32,u32,void *);
 int sdmmc_storage_sd_ready(sdmmc_storage_t *);
 #endif

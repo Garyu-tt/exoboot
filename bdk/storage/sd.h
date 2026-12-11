@@ -62,6 +62,7 @@ void sd_unmount();
 int sd_identity_snapshot(struct sd_identity *out);
 int sd_identity_matches(const struct sd_identity *id);
 void sd_identity_invalidate(void);
+int sd_guard_active(void);
 #if !FF_FS_READONLY && !FF_FS_REENTRANT
 int sd_unmount_checked(void); // 0 success; exclusive ownership and closed handles required.
 #endif

@@ -455,8 +455,25 @@ out:
 	return 0;
 }
 
-int sdmmc_storage_read(sdmmc_storage_t *storage, u32 sector, u32 num_sectors, void *buf)
+/* Internal classification, not a new permission. Both origins use
+ * the same transfer, DMA buffer and write policy implementation. */
+static int _sdmmc_storage_admitted(sdmmc_storage_t *storage, int fat)
 {
+    if (!storage || !storage->sdmmc || !storage->initialized) return 0;
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+    if (storage->sdmmc->id == SDMMC_1 && sd_guard_active())
+        return fat && storage == &sd_storage;
+#else
+    (void)fat;
+#endif
+    return 1;
+}
+static int _sdmmc_storage_read_origin(sdmmc_storage_t *storage, u32 sector,
+    u32 num_sectors, void *buf, int fat)
+{
+    if (!_sdmmc_storage_admitted(storage,fat) || !buf || !num_sectors) {
+        return 1;
+    }
 	// Ensure that SDMMC has access to buffer and it's SDMMC DMA aligned.
 	if (mc_client_has_access(buf) && !((u32)buf % SDMMC_ADMA_ADDR_ALIGN))
 		return _sdmmc_storage_readwrite(storage, sector, num_sectors, buf, 0);
@@ -473,10 +490,11 @@ int sdmmc_storage_read(sdmmc_storage_t *storage, u32 sector, u32 num_sectors, vo
 	return 0;
 }
 
-int sdmmc_storage_write(sdmmc_storage_t *storage, u32 sector, u32 num_sectors, void *buf)
+static int _sdmmc_storage_write_origin(sdmmc_storage_t *storage, u32 sector,
+    u32 num_sectors, void *buf, int fat)
 {
-	if (!storage || !storage->sdmmc ||
-	    !exo_profile_write_allowed(EXO_STORAGE_PROFILE, storage->sdmmc->id == SDMMC_1))
+    if (!_sdmmc_storage_admitted(storage,fat) || !buf || !num_sectors ||
+        !exo_profile_write_allowed(EXO_STORAGE_PROFILE, storage->sdmmc->id == SDMMC_1))
 	{
 		return 1;
 	}
@@ -492,6 +510,27 @@ int sdmmc_storage_write(sdmmc_storage_t *storage, u32 sector, u32 num_sectors, v
 
 	return _sdmmc_storage_readwrite(storage, sector, num_sectors, tmp_buf, 1);
 }
+
+int sdmmc_storage_read(sdmmc_storage_t *storage,u32 sector,u32 num_sectors,void *buf)
+{
+    return _sdmmc_storage_read_origin(storage,sector,num_sectors,buf,0);
+}
+int sdmmc_storage_write(sdmmc_storage_t *storage,u32 sector,u32 num_sectors,void *buf)
+{
+    return _sdmmc_storage_write_origin(storage,sector,num_sectors,buf,0);
+}
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+/* FatFs glue only, serialized callers. The ordinary storage profile
+ * is still checked in the shared write implementation. */
+int sdmmc_storage_fat_read(u32 sector,u32 count,void *buf)
+{
+    return _sdmmc_storage_read_origin(&sd_storage,sector,count,buf,1);
+}
+int sdmmc_storage_fat_write(u32 sector,u32 count,void *buf)
+{
+    return _sdmmc_storage_write_origin(&sd_storage,sector,count,buf,1);
+}
+#endif
 
 /*
 * MMC specific functions.

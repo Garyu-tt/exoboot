@@ -95,8 +95,8 @@ static DRESULT sd_disk_transfer(DWORD sector, UINT count, void *buf, bool write)
     if (!sd_disk_snapshot(&id)) return RES_NOTRDY;
     if (sector >= id.sectors || count > id.sectors - sector)
         return RES_PARERR;
-    int rc = write ? sdmmc_storage_write(&sd_storage, sector, count, buf) :
-                     sdmmc_storage_read(&sd_storage, sector, count, buf);
+    int rc = write ? sdmmc_storage_fat_write(sector, count, buf) :
+                     sdmmc_storage_fat_read(sector, count, buf);
     if (!sd_disk_matches(&id)) return RES_NOTRDY;
     return rc ? RES_ERROR : RES_OK;
 }

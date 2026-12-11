@@ -66,6 +66,7 @@ jobs:
           EXTRA_CFLAGS=-fsanitize=address,undefined sh tools/check_sd_mount.sh
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_sd_strict_io.c -o /tmp/exo-sd-strict
           /tmp/exo-sd-strict
+          EXTRA_CFLAGS=-fsanitize=address,undefined python3 -B tools/check_sd_admission.py
   mbedtls-reference:
     runs-on: ubuntu-24.04
     steps:

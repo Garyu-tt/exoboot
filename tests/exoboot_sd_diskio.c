@@ -19,6 +19,10 @@ int sdmmc_storage_read(sdmmc_storage_t *s,u32 a,u32 n,void *p)
 {(void)s;(void)a;(void)n;(void)p;return io();}
 int sdmmc_storage_write(sdmmc_storage_t *s,u32 a,u32 n,void *p)
 {return sdmmc_storage_read(s,a,n,p);}
+int sdmmc_storage_fat_read(u32 a,u32 n,void *p)
+{return sdmmc_storage_read(&sd_storage,a,n,p);}
+int sdmmc_storage_fat_write(u32 a,u32 n,void *p)
+{return sdmmc_storage_write(&sd_storage,a,n,p);}
 int sdmmc_storage_sd_ready(sdmmc_storage_t *s){(void)s;return io();}
 int ram_disk_read(u32 a,u32 n,void *p){(void)a;(void)n;(void)p;return io();}
 int ram_disk_write(u32 a,u32 n,void *p){return ram_disk_read(a,n,p);}

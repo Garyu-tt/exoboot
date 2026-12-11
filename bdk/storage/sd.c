@@ -86,8 +86,19 @@ u32 sd_get_mode()
 	return sd_mode;
 }
 
+/* An opted-in protected FAT session cannot be reinitialized in place.
+ * No global ownership claim for legacy unguarded registrations. */
+int sd_guard_active(void)
+{
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+    return f_volume_registered(&sd_fs,"0:") && sd_fs.guarded_mount;
+#else
+    return 0;
+#endif
+}
 int sd_init_retry(bool power_cycle)
 {
+    if (sd_guard_active()) return 1;
     sdi_invalidate(&sd_identity_state);
 	u32 bus_width = SDMMC_BUS_WIDTH_4;
 #ifndef BDK_SDMMC_UHS_DDR200_SUPPORT
@@ -152,6 +163,7 @@ int sd_init_retry(bool power_cycle)
 
 int sd_initialize(bool power_cycle)
 {
+    if (sd_guard_active()) return 1;
     sdi_invalidate(&sd_identity_state);
 	if (power_cycle)
 		sdmmc_storage_end(&sd_storage);
