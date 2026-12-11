@@ -118,7 +118,7 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("n_cfg.theme_bg = previous_bg;", theme)
         self.assertLess(theme.index("if (create_nyx_config_entry(true))"), theme.index("reload_nyx(NULL, false);"))
         config = (ROOT / "nyx/nyx_gui/config.c").read_text()
-        self.assertEqual(config.count("return puts_failed || write_failed || close_failed;"), 2)
+        self.assertEqual(config.count("puts_failed || write_failed || sync_failed || close_failed"), 2)
 
     def test_setup_save_discard_contract(self):
         source = (FRONT / "gui_options.c").read_text()
@@ -144,7 +144,23 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("else if (btn_idx == 1)", gui)
         self.assertIn("if (tab_idx != EXO_PAGE_SETUP)", gui)
         config = (ROOT / "nyx/nyx_gui/config.c").read_text()
-        self.assertIn("return puts_failed || write_failed || close_failed;", config)
+        self.assertIn("puts_failed || write_failed || sync_failed || close_failed", config)
+
+    def test_config_recovery_paths(self):
+        config = (ROOT / "nyx/nyx_gui/config.c").read_text()
+        for domain in ("MAIN", "NYX"):
+            self.assertIn(f"exo_config_recover(EXO_{domain}_INI, EXO_{domain}_BAK)", config)
+            self.assertIn(f"f_open(&fp, EXO_{domain}_TMP, FA_WRITE | FA_CREATE_ALWAYS)", config)
+            self.assertIn(f"exo_config_commit(EXO_{domain}_INI, EXO_{domain}_TMP, EXO_{domain}_BAK)", config)
+        self.assertEqual(config.count("f_sync(&fp)"), 2)
+        for path in ("bootloader/main.c", "nyx/nyx_gui/nyx.c", "nyx/nyx_gui/frontend/gui.c"):
+            self.assertIn("exo_config_read_path(EXO_MAIN_INI, EXO_MAIN_BAK)", (ROOT / path).read_text())
+        gui = (FRONT / "gui.c").read_text()
+        self.assertIn("bool interface_pending = exo_interface_dirty();", gui)
+        self.assertIn("interface_failed = exo_interface_save();", gui)
+        options = (FRONT / "gui_options.c").read_text()
+        save = options.split("int exo_interface_save(void)", 1)[1].split("static lv_res_t _save_nyx_options_action", 1)[0]
+        self.assertLess(save.index("if (create_nyx_config_entry(true))"), save.index("nyx_changes_made = false;"))
 
     def test_explicit_backup_restore_modes(self):
         source = (FRONT / "gui_emmc_tools.c").read_text()

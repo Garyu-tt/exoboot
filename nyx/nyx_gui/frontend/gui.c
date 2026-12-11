@@ -17,6 +17,7 @@
 #include <stdlib.h>
 
 #include <bdk.h>
+#include <storage/config_commit.h>
 
 #include "gui.h"
 #include "gui_emummc_tools.h"
@@ -1828,7 +1829,7 @@ lv_obj_t *exo_ui_window_row(lv_obj_t *parent, unsigned row, const char *label,
 static void _boot_list_source(bool more, bool validate_only)
 {
 	LIST_INIT(sections);
-	const char *path = more ? "bootloader/ini" : "bootloader/hekate_ipl.ini";
+	const char *path = more ? "bootloader/ini" : exo_config_read_path(EXO_MAIN_INI, EXO_MAIN_BAK);
 	if (ini_parse(&sections, path, more))
 	{
 		if (!more)
@@ -2398,22 +2399,29 @@ static lv_res_t _save_options_action(lv_obj_t *btn)
 	lv_obj_t * mbox = lv_mbox_create(lv_scr_act(), NULL);
 	lv_mbox_set_recolor_text(mbox, true);
 
-	int res = sd_mount();
-	if (!res)
-		res = create_config_entry();
+	bool main_pending = nyx_options_get_ini_changes_made();
+	bool interface_pending = exo_interface_dirty();
+	int main_failed = 0, interface_failed = 0;
+	if (main_pending)
+	{
+		main_failed = sd_mount();
+		if (!main_failed)
+			main_failed = create_config_entry();
+		if (!main_failed)
+			nyx_options_clear_ini_changes_made();
+		sd_unmount();
+	}
+	if (interface_pending)
+		interface_failed = exo_interface_save();
 
-	if (!res)
-		lv_mbox_set_text(mbox, "#FF8000 Exoboot Configuration#\n\n#96FF00 The configuration was saved to sd card!#");
-	else
-		lv_mbox_set_text(mbox, "#FF8000 Exoboot Configuration#\n\n#FFDD00 Failed to save the configuration#\n#FFDD00 to sd card!#");
+	const char *main_status = !main_pending ? "Unchanged" : main_failed ? "FAILED" : "Saved";
+	const char *interface_status = !interface_pending ? "Unchanged" : interface_failed ? "FAILED" : "Saved";
+	char message[160];
+	s_printf(message, "Exoboot Configuration\n\nBoot: %s\nInterface: %s", main_status, interface_status);
+	lv_mbox_set_text(mbox, message);
 	lv_mbox_add_btns(mbox, mbox_btn_map, NULL);
+	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
 	lv_obj_set_top(mbox, true);
-
-	if (!res)
-		nyx_options_clear_ini_changes_made();
-
-	sd_unmount();
-
 	return LV_RES_OK;
 }
 

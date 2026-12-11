@@ -167,15 +167,26 @@ static lv_res_t _entries_columns_action(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+bool exo_interface_dirty(void)
+{
+	return nyx_changes_made;
+}
+
+int exo_interface_save(void)
+{
+	if (create_nyx_config_entry(true))
+		return 1;
+	nyx_changes_made = false;
+	return 0;
+}
+
 static lv_res_t _save_nyx_options_action(lv_obj_t *btn)
 {
 	static const char * mbox_btn_map[] = {"\251", "\222OK!", "\251", ""};
 	lv_obj_t * mbox = lv_mbox_create(lv_scr_act(), NULL);
 	lv_mbox_set_recolor_text(mbox, true);
 
-	int res = !create_nyx_config_entry(true);
-
-	nyx_changes_made = false;
+	int res = !exo_interface_save();
 
 	if (res)
 		lv_mbox_set_text(mbox, "#FF8000 Nyx Configuration#\n\n#96FF00 The configuration was saved to sd card!#");

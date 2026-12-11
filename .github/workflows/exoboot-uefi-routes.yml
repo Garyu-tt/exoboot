@@ -4,12 +4,22 @@ on:
     paths:
       - 'nyx/nyx_gui/frontend/**'
       - 'bootloader/main.c'
+      - 'bdk/storage/config_commit.h'
+      - 'nyx/nyx_gui/config.c'
+      - 'nyx/nyx_gui/nyx.c'
+      - 'tests/exoboot_config_commit.c'
+      - 'tests/config_commit_mock/**'
       - 'tools/check_uefi_routes.py'
       - '.github/workflows/exoboot-uefi-routes.yml'
   pull_request:
     paths:
       - 'nyx/nyx_gui/frontend/**'
       - 'bootloader/main.c'
+      - 'bdk/storage/config_commit.h'
+      - 'nyx/nyx_gui/config.c'
+      - 'nyx/nyx_gui/nyx.c'
+      - 'tests/exoboot_config_commit.c'
+      - 'tests/config_commit_mock/**'
       - 'tools/check_uefi_routes.py'
       - '.github/workflows/exoboot-uefi-routes.yml'
 permissions:
@@ -20,3 +30,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/check_uefi_routes.py
+      - run: cc -std=c99 -Wall -Wextra -Werror -Itests/config_commit_mock -Ibdk tests/exoboot_config_commit.c -o /tmp/exoboot-config-commit && /tmp/exoboot-config-commit

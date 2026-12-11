@@ -20,6 +20,7 @@
 #include <stdlib.h>
 
 #include <bdk.h>
+#include <storage/config_commit.h>
 
 #include "config.h"
 #include "hos/hos.h"
@@ -167,7 +168,7 @@ static void _load_saved_configuration()
 	LIST_INIT(ini_sections);
 	LIST_INIT(ini_nyx_sections);
 
-	if (ini_parse(&ini_sections, "bootloader/hekate_ipl.ini", false))
+	if (ini_parse(&ini_sections, exo_config_read_path(EXO_MAIN_INI, EXO_MAIN_BAK), false))
 	{
 		create_config_entry();
 		goto skip_main_cfg_parse;
@@ -212,7 +213,7 @@ static void _load_saved_configuration()
 	ini_free(&ini_sections);
 
 skip_main_cfg_parse:
-	if (ini_parse(&ini_nyx_sections, "bootloader/nyx.ini", false))
+	if (ini_parse(&ini_nyx_sections, exo_config_read_path(EXO_NYX_INI, EXO_NYX_BAK), false))
 		return;
 
 	// Load Nyx configuration.

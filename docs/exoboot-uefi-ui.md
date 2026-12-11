@@ -150,3 +150,16 @@ is blocked if boot settings are pending and on reported interface save
 failure. Both configuration writers check short writes and close errors;
 neither is atomic. Interface discard/defaults and visual/device acceptance
 remain pending.
+
+## R2 tenth migration slice: recoverable configuration commits
+
+Both config writers now stage to a sibling .tmp file, verify writes, sync
+and close, then rotate the canonical file to .bak and publish the stage.
+Readers in bootloader, frontend initialization and Boot Manager fall back
+to .bak only when the canonical file is missing. The next save recovers
+an interrupted rename before modifying storage. Stage files are never
+selected for boot. Save Options reports independent Boot and Interface
+results and only clears the relevant dirty state on success. The files
+are not a joint transaction; FAT metadata/sector corruption and undetected
+parser errors are outside this guarantee. The host fault matrix uses a
+mock of directory operations, not a real SD power-cut test.

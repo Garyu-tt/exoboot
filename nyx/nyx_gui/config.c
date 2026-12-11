@@ -21,6 +21,7 @@
 
 #include "config.h"
 #include <libs/fatfs/ff.h>
+#include <storage/config_commit.h>
 
 void set_default_configuration()
 {
@@ -70,11 +71,13 @@ int create_config_entry()
 
 	LIST_INIT(ini_sections);
 
-	if (!ini_parse(&ini_sections, "bootloader/hekate_ipl.ini", false))
+	if (exo_config_recover(EXO_MAIN_INI, EXO_MAIN_BAK))
+		return 1;
+	if (!ini_parse(&ini_sections, EXO_MAIN_INI, false))
 		ini_found = true;
 	else
 	{
-		u8 res = f_open(&fp, "bootloader/hekate_ipl.ini", FA_READ);
+		u8 res = f_open(&fp, EXO_MAIN_INI, FA_READ);
 		if (res == FR_NO_FILE || res == FR_NO_PATH)
 		{
 			f_mkdir("bootloader");
@@ -90,8 +93,11 @@ int create_config_entry()
 		}
 	}
 
-	if (f_open(&fp, "bootloader/hekate_ipl.ini", FA_WRITE | FA_CREATE_ALWAYS) != FR_OK)
+	if (f_open(&fp, EXO_MAIN_TMP, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK)
+	{
+		ini_free(&ini_sections);
 		return 1;
+	}
 
 	// Add config entry.
 	puts_failed |= f_puts("[config]\nautoboot=", &fp) < 0;
@@ -106,10 +112,9 @@ int create_config_entry()
 	 * Allow up to 20s though for use in cases where user needs lots of time.
 	 * For example dock-only use and r2p with enough time to reach dock and cancel it.
 	*/
-	if (h_cfg.bootwait > 20)
-		h_cfg.bootwait = 3;
+	u32 bootwait = h_cfg.bootwait > 20 ? 3 : h_cfg.bootwait;
 	puts_failed |= f_puts("\nbootwait=", &fp) < 0;
-	itoa(h_cfg.bootwait, lbuf, 10);
+	itoa(bootwait, lbuf, 10);
 	puts_failed |= f_puts(lbuf, &fp) < 0;
 
 	puts_failed |= f_puts("\nbacklight=", &fp) < 0;
@@ -181,8 +186,14 @@ int create_config_entry()
 	}
 
 	int write_failed = f_error(&fp);
+	int sync_failed = f_sync(&fp);
 	int close_failed = f_close(&fp);
-	return puts_failed || write_failed || close_failed;
+	if (puts_failed || write_failed || sync_failed || close_failed)
+		return 1;
+	if (exo_config_commit(EXO_MAIN_INI, EXO_MAIN_TMP, EXO_MAIN_BAK))
+		return 1;
+	h_cfg.bootwait = bootwait;
+	return 0;
 }
 
 int create_nyx_config_entry(bool force_unmount)
@@ -199,7 +210,8 @@ int create_nyx_config_entry(bool force_unmount)
 	// Make sure that bootloader folder exists.
 	f_mkdir("bootloader");
 
-	if (f_open(&fp, "bootloader/nyx.ini", FA_WRITE | FA_CREATE_ALWAYS) != FR_OK)
+	if (exo_config_recover(EXO_NYX_INI, EXO_NYX_BAK) ||
+	    f_open(&fp, EXO_NYX_TMP, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK)
 	{
 		if (force_unmount || !sd_mounted)
 			sd_unmount();
@@ -254,10 +266,14 @@ int create_nyx_config_entry(bool force_unmount)
 	puts_failed |= f_puts("\n", &fp) < 0;
 
 	int write_failed = f_error(&fp);
+	int sync_failed = f_sync(&fp);
 	int close_failed = f_close(&fp);
+	int failed = puts_failed || write_failed || sync_failed || close_failed;
+	if (!failed)
+		failed = exo_config_commit(EXO_NYX_INI, EXO_NYX_TMP, EXO_NYX_BAK);
 
 	if (force_unmount || !sd_mounted)
 		sd_unmount();
 
-	return puts_failed || write_failed || close_failed;
+	return failed;
 }

@@ -20,6 +20,8 @@
 #include <libs/lvgl/lvgl.h>
 
 void exo_setup_focus(lv_obj_t *button);
+bool exo_interface_dirty(void);
+int exo_interface_save(void);
 void exo_setup_discard_changes(void);
 void nyx_options_clear_ini_changes_made();
 bool nyx_options_get_ini_changes_made();
