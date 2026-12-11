@@ -19,6 +19,7 @@
 #define SD_H
 
 #include <storage/sdmmc.h>
+#include <storage/sd_identity.h>
 #include <storage/sdmmc_driver.h>
 #include <libs/fatfs/ff.h>
 
@@ -58,6 +59,8 @@ int  sd_init_retry(bool power_cycle);
 int  sd_initialize(bool power_cycle);
 int  sd_mount();
 void sd_unmount();
+int sd_identity_snapshot(struct sd_identity *out);
+int sd_identity_matches(const struct sd_identity *id);
 #if !FF_FS_READONLY && !FF_FS_REENTRANT
 int sd_unmount_checked(void); // 0 success; exclusive ownership and closed handles required.
 #endif

@@ -31,6 +31,7 @@
 static bool sd_mounted = false;
 static bool sd_init_done = false;
 static bool insertion_event = false;
+static struct sd_identity_state sd_identity_state;
 static u16  sd_errors[3] = { 0 }; // Init and Read/Write errors.
 static u32  sd_mode = SD_DEFAULT_SPEED;
 
@@ -62,8 +63,10 @@ u16 *sd_get_error_count()
 
 bool sd_get_card_removed()
 {
-	if (insertion_event && !sdmmc_get_sd_inserted())
-		return true;
+    if (insertion_event && !sdmmc_get_sd_inserted()) {
+        sdi_invalidate(&sd_identity_state);
+        return true;
+    }
 
 	return false;
 }
@@ -85,6 +88,7 @@ u32 sd_get_mode()
 
 int sd_init_retry(bool power_cycle)
 {
+    sdi_invalidate(&sd_identity_state);
 	u32 bus_width = SDMMC_BUS_WIDTH_4;
 #ifndef BDK_SDMMC_UHS_DDR200_SUPPORT
 	u32 type = SDHCI_TIMING_UHS_SDR104;
@@ -138,6 +142,7 @@ int sd_init_retry(bool power_cycle)
 	{
 		sd_init_done    = true;
 		insertion_event = true;
+        (void)sdi_init(&sd_identity_state,sd_storage.raw_cid,sd_storage.sec_cnt);
 	}
 	else
 		sd_init_done = false;
@@ -147,6 +152,7 @@ int sd_init_retry(bool power_cycle)
 
 int sd_initialize(bool power_cycle)
 {
+    sdi_invalidate(&sd_identity_state);
 	if (power_cycle)
 		sdmmc_storage_end(&sd_storage);
 
@@ -220,6 +226,7 @@ static void _sd_deinit(bool deinit)
 	if (deinit)
 	{
 		insertion_event = false;
+        sdi_invalidate(&sd_identity_state);
 		if (sd_mode == SD_INIT_FAIL)
 			sd_mode = SD_DEFAULT_SPEED;
 	}
@@ -238,6 +245,22 @@ static void _sd_deinit(bool deinit)
 	sd_mounted = false;
 }
 
+/* Cached CID, capacity and volatile init epoch. No additional command.
+ * Presence is sampled at call time; unobserved removal is not detected. */
+static int _sd_identity_observe(void)
+{
+    return sdi_observe(&sd_identity_state,sdmmc_get_sd_inserted(),
+        sd_init_done && sd_storage.initialized,sd_storage.raw_cid,sd_storage.sec_cnt);
+}
+int sd_identity_snapshot(struct sd_identity *out)
+{
+    return _sd_identity_observe() && sdi_snapshot(&sd_identity_state,out);
+}
+int sd_identity_matches(const struct sd_identity *id)
+{
+    return _sd_identity_observe() && sdi_matches(&sd_identity_state,id);
+}
+
 /* Opt-in strict retirement path. Not a lock: caller must already hold
  * exclusive SD ownership, with every FIL/DIR closed and DMA retired.
  * Keep mounted bookkeeping on failure; never silently discard caches.
@@ -245,11 +268,13 @@ static void _sd_deinit(bool deinit)
 #if !FF_FS_READONLY && !FF_FS_REENTRANT
 int sd_unmount_checked(void)
 {
-    if (!sd_init_done || !sd_mounted || !sd_storage.initialized ||
-        !sdmmc_get_sd_inserted())
+    struct sd_identity id;
+    if (!sd_mounted || !sd_identity_snapshot(&id))
         return 1;
     if (f_sync_volume(&sd_fs) != FR_OK ||
+        !sd_identity_matches(&id) ||
         sdmmc_storage_sd_ready(&sd_storage) ||
+        !sd_identity_matches(&id) ||
         f_unmount("0:") != FR_OK)
         return 1;
     sd_mounted = false;

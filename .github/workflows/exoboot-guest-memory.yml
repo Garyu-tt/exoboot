@@ -58,6 +58,8 @@ jobs:
           /tmp/exo-ob
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_sd_ready.c -o /tmp/exo-sd-ready
           /tmp/exo-sd-ready
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_sd_identity.c -o /tmp/exo-sd-id
+          /tmp/exo-sd-id
   mbedtls-reference:
     runs-on: ubuntu-24.04
     steps:
