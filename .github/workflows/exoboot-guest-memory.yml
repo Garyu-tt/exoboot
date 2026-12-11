@@ -30,3 +30,5 @@ jobs:
           /tmp/exo-credential
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_credential_isolation.c -o /tmp/exo-ci
           /tmp/exo-ci
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_credential_transport.c -o /tmp/exo-ci-transport
+          /tmp/exo-ci-transport
