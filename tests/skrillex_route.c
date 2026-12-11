@@ -2,8 +2,44 @@
 #include <assert.h>
 #include <stdio.h>
 #include "../bootloader/skrillex_route.h"
+/* Exercise the unchanged native routing baseline without invoking firmware. */
+static void check_native_entry_controls(void)
+{
+    static const struct {
+        const char *key, *value;
+    } native[] = {
+        {"payload", "bootloader/payloads/legacy.bin"},
+        {"fss0", "atmosphere/package3"},
+        {"emummcforce", "1"},
+        {"l4t", "1"},
+        {"boot_prefixes", "switchroot/"},
+        {"stock", "1"},
+        {"kip1", "atmosphere/kips/*"},
+    };
+    for (unsigned i = 0; i < sizeof native / sizeof native[0]; ++i) {
+        for (unsigned mode = 0; mode < 3; ++mode) {
+            struct skr_entry entry = {0};
+            if (mode == 1) skr_entry_add(&entry, "skrillex", "0");
+            skr_entry_add(&entry, "id", "native-control");
+            skr_entry_add(&entry, native[i].key, native[i].value);
+            if (mode == 2) skr_entry_add(&entry, "skrillex", "0");
+            assert(skr_entry_route(&entry) == SKR_NATIVE);
+        }
+        for (unsigned mode_first = 0; mode_first < 2; ++mode_first) {
+            struct skr_entry entry = {0};
+            if (mode_first) skr_entry_add(&entry, "skrillex", "1");
+            skr_entry_add(&entry, "skrillex_machine", "skrillex/machines/arch.ini");
+            skr_entry_add(&entry, native[i].key, native[i].value);
+            if (!mode_first) skr_entry_add(&entry, "skrillex", "1");
+            assert(skr_entry_route(&entry) == SKR_INVALID);
+        }
+    }
+    puts("Skrillex disabled-route and mixed-native controls: 35 PASS");
+}
+
 int main(void)
 {
+    check_native_entry_controls();
     struct skr_entry e = {0};
     skr_entry_add(&e,"payload","bootloader/payloads/legacy.bin");
     assert(skr_entry_route(&e)==SKR_NATIVE);
