@@ -45,6 +45,7 @@ jobs:
           timeout 600 /tmp/exo-linux-probe /tmp/linux.efi | tee /tmp/linux-probe.log
           grep '^LINUX_EFI_INPUT ' /tmp/linux-probe.log
           grep '^LINUX_EFI_MAPPED ' /tmp/linux-probe.log
+          grep -Fx 'LINUX_EFI_RUNTIME state=placeholder signature=0 getvariable=0' /tmp/linux-probe.log
           grep '^LINUX_EFI_STOP ' /tmp/linux-probe.log
           grep '^LINUX_EFI_FINAL ' /tmp/linux-probe.log
           python3 - <<'PY'
@@ -53,6 +54,7 @@ jobs:
           m=re.search(r'^LINUX_EFI_STOP .*retired=(\d+)',log,re.M)
           assert m and int(m.group(1))==100000000, "Candidate must reach the 100-million-instruction diagnostic ceiling"
           assert re.search(r'^LINUX_EFI_STOP stage=budget retired=100000000 calls=12$',log,re.M), "Expected budget stop, not a guest exit or CPU error"
+          assert re.findall(r'^LINUX_EFI_RUNTIME .*$',log,re.M)==["LINUX_EFI_RUNTIME state=placeholder signature=0 getvariable=0"], "Expected the unauthenticated placeholder, not working Runtime Services"
           assert len(re.findall(r'^LINUX_EFI_STOP ',log,re.M))==1, "Missing or duplicate terminal record"
           assert re.search(r'^LINUX_EFI_MAP .*desc=40 desc_valid=1 status=8000000000000005 ',log,re.M), "Missing size-probe descriptor geometry"
           assert re.search(r'^LINUX_EFI_MAP .*desc=40 desc_valid=1 status=0 ',log,re.M), "Missing successful Linux memory map"

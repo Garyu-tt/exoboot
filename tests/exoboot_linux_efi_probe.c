@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include "skrillex/x64_run.h"
 #include "../exoboot/core/efi_context.h"
+#include "exoboot_efi_runtime_witness.h"
 #define BASE UINT64_C(0x100000)
 #define RAM_BYTES (384u*1024u*1024u)
 #define TABLE UINT64_C(0x40000000)
@@ -56,6 +57,18 @@ static int check_witness(const unsigned char *ram,const unsigned char *prefix)
     }
     return 2;
 }
+static void report_runtime_shape(void)
+{
+    static const char *const shape[]={"unreadable","absent","placeholder","unqualified"};
+    struct exo_efi_runtime_reading sample=exo_efi_observe_runtime(
+        &context.services.memory,context.system);
+    if(sample.shape==EXO_RT_SHAPE_PLACEHOLDER||sample.shape==EXO_RT_SHAPE_UNQUALIFIED)
+        printf("LINUX_EFI_RUNTIME state=%s signature=%llx getvariable=%llx\n",
+            shape[sample.shape],(unsigned long long)sample.signature,
+            (unsigned long long)sample.get_variable);
+    else
+        printf("LINUX_EFI_RUNTIME state=%s\n",shape[sample.shape]);
+}
 static int probe(unsigned char *file,size_t n,unsigned limit,const unsigned char *prefix)
 {
     if(n<0x206||memcmp(file+0x202,"HdrS",4)||memcmp(file,"MZ",2))return 2;
@@ -82,6 +95,7 @@ static int probe(unsigned char *file,size_t n,unsigned limit,const unsigned char
     free(stage);
     printf("LINUX_EFI_MAPPED base=%llx entry=%llx\n",(unsigned long long)context.image_base,
         (unsigned long long)context.initial.rip);
+    report_runtime_shape();
     exo_efi_mem_put(tables,(TABLE+4096)|3,8);
     exo_efi_mem_put(tables+4096,(TABLE+8192)|3,8);
     for(unsigned i=0;i<193;i++)exo_efi_mem_put(tables+8192+i*8,((uint64_t)i*0x200000)|0x83,8);
