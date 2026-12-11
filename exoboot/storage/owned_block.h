@@ -60,7 +60,7 @@ static inline int ob_attach(struct ob_context *out,struct exo_block *b,
     struct so_medium *m,const struct so_ticket *t,const struct ob_ops *ops,
     void *ctx,uint64_t sectors,uint32_t sector,unsigned writable)
 {
-    if(!out||!b||!so_match(m,t)||m->state!=SO_HELD||m->inflight||
+    if(!out||!b||!so_verify(m)||!so_match(m,t)||m->state!=SO_HELD||m->inflight||
        !ops||!ops->read||writable>1||
        !(m->access&SO_READ))return EXO_BLK_INVALID;
     if(writable&&(!(m->access&SO_WRITE)||!ops->write||!ops->flush))

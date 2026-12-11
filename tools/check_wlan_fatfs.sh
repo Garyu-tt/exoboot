@@ -14,3 +14,6 @@ ${CC:-cc} -std=gnu11 -O2 -g -ffunction-sections -fdata-sections \
     "$root/tests/exoboot_wlan_fatfs.c" "$root/bdk/libs/fatfs/ff.c" \
     "$root/bdk/libs/fatfs/ffunicode.c" -Wl,--gc-sections -o "$tmp/test"
 ${RUNNER:-} "$tmp/test"
+for mode in 1 2 3 4; do
+    ${RUNNER:-} "$tmp/test" "$mode"
+done

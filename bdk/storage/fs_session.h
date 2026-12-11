@@ -26,7 +26,7 @@ static inline int fs_fault(struct fs_session *s)
 }
 static inline int fs_held(const struct fs_session *s)
 {
-    return s&&so_match(s->medium,&s->ticket)&&s->medium->state==SO_HELD&&
+    return s&&so_verify(s->medium)&&so_match(s->medium,&s->ticket)&&s->medium->state==SO_HELD&&
         !s->medium->inflight;
 }
 /* 1 mounted, 0 busy/unavailable, -1 quarantined.

@@ -17,7 +17,17 @@ struct so_medium {
     enum so_owner owner;
     enum so_state state;
     unsigned access,inflight;
+    int (*verify)(void *); /* Optional trusted synchronous identity check. */
+    void *verify_ctx;
 };
+/* No hardware or concurrent caller guarantees. Provider must not
+ * reenter the arbiter. Once faulted, no provider calls or recovery. */
+static inline int so_verify(struct so_medium *m)
+{
+    if(!m||m->state==SO_FAULT)return 0;
+    if(m->verify&&m->verify(m->verify_ctx)!=1){m->state=SO_FAULT;return 0;}
+    return 1;
+}
 static inline int so_match(const struct so_medium *m,const struct so_ticket *t)
 {
     return m&&t&&t->generation&&t->generation==m->generation&&
@@ -28,7 +38,7 @@ static inline int so_match(const struct so_medium *m,const struct so_ticket *t)
 static inline int so_claim(struct so_medium *m,enum so_owner owner,
     unsigned access,unsigned evidence,struct so_ticket *out)
 {
-    if(!m||!out||m->state!=SO_IDLE||m->owner!=SO_NONE||m->inflight||
+    if(!so_verify(m)||!out||m->state!=SO_IDLE||m->owner!=SO_NONE||m->inflight||
        owner<SO_FAT||owner>SO_MAINTENANCE||
        (access!=SO_READ&&access!=(SO_READ|SO_WRITE))||evidence!=SO_READY)return 0;
     if(m->generation==UINT64_MAX){m->state=SO_FAULT;return 0;}
@@ -37,7 +47,7 @@ static inline int so_claim(struct so_medium *m,enum so_owner owner,
 }
 static inline int so_begin(struct so_medium *m,const struct so_ticket *t,unsigned access)
 {
-    if(!so_match(m,t)||m->state!=SO_HELD||m->inflight||
+    if(!so_verify(m)||!so_match(m,t)||m->state!=SO_HELD||m->inflight||
        (access!=SO_READ&&access!=SO_WRITE)||!(m->access&access))return 0;
     m->inflight=1;return 1;
 }
@@ -45,19 +55,19 @@ static inline int so_begin(struct so_medium *m,const struct so_ticket *t,unsigne
  * Uncertain completion quarantines the medium. */
 static inline int so_end(struct so_medium *m,const struct so_ticket *t,int retired)
 {
-    if(!so_match(m,t)||!m->inflight||
+    if(!so_verify(m)||!so_match(m,t)||!m->inflight||
        (m->state!=SO_HELD&&m->state!=SO_DRAIN))return 0;
     if(retired!=1){m->state=SO_FAULT;return 0;}
     m->inflight=0;return 1;
 }
 static inline int so_drain(struct so_medium *m,const struct so_ticket *t)
 {
-    if(!so_match(m,t)||m->state!=SO_HELD)return 0;
+    if(!so_verify(m)||!so_match(m,t)||m->state!=SO_HELD)return 0;
     m->state=SO_DRAIN;return 1;
 }
 static inline int so_release(struct so_medium *m,const struct so_ticket *t,unsigned evidence)
 {
-    if(!so_match(m,t)||m->state!=SO_DRAIN||m->inflight||evidence!=SO_READY)return 0;
+    if(!so_verify(m)||!so_match(m,t)||m->state!=SO_DRAIN||m->inflight||evidence!=SO_READY)return 0;
     m->owner=SO_NONE;m->access=0;m->state=SO_IDLE;return 1;
 }
 static inline void so_removed(struct so_medium *m)

@@ -9,13 +9,23 @@
 #include <libs/fatfs/ff.h>
 #include <libs/fatfs/diskio.h>
 #include "../bdk/storage/fs_session.h"
+#include "../bdk/storage/sd_owner.h"
 #include "../nyx/nyx_gui/frontend/widgets/wlan_draft_save.h"
 #include "../exoboot/storage/owned_block.h"
 _Static_assert(sizeof(DWORD)==4 && sizeof(LONG)==4,"FatFs on-disk types");
 #define SECTORS 32768u
 static uint8_t disk[SECTORS*512u];
 static FATFS volume;
-static struct so_medium medium;
+static struct sdo_medium bound;
+#define sd_medium (bound.owner)
+static struct sd_identity_state identity;
+static unsigned loss_kind;
+static int snapshot(void *ctx,struct sd_identity *out)
+{(void)ctx;return sdi_snapshot(&identity,out);}
+static void lose(unsigned kind)
+{
+    if(loss_kind==kind){loss_kind=0;sdi_invalidate(&identity);}
+}
 static struct fs_session session;
 static struct ob_context block_context;
 static struct exo_block block;
@@ -28,20 +38,20 @@ void ff_memfree(void *p){free(p);}
 DWORD get_fattime(void){return (46u<<25)|(1u<<21)|(1u<<16);}
 static enum ob_completion read_bytes(void *ctx,uint64_t off,void *out,size_t n)
 {
-    (void)ctx;assert(medium.inflight&&off+n<=sizeof disk);
-    memcpy(out,disk+off,n);reads++;return OB_OK;
+    (void)ctx;assert(sd_medium.inflight&&off+n<=sizeof disk);
+    memcpy(out,disk+off,n);reads++;lose(1);return OB_OK;
 }
 static enum ob_completion write_bytes(void *ctx,uint64_t off,const void *in,size_t n)
 {
-    (void)ctx;assert(medium.inflight&&off+n<=sizeof disk);
+    (void)ctx;assert(sd_medium.inflight&&off+n<=sizeof disk);
     if(off==fail_offset)return OB_ERROR;
-    memcpy(disk+off,in,n);writes++;return OB_OK;
+    memcpy(disk+off,in,n);writes++;lose(2);return OB_OK;
 }
 static enum ob_completion sync_bytes(void *ctx)
-{(void)ctx;assert(medium.inflight);syncs++;return fail_flush?OB_ERROR:OB_OK;}
+{(void)ctx;assert(sd_medium.inflight);syncs++;lose(3);return fail_flush?OB_ERROR:OB_OK;}
 static const struct ob_ops block_ops={read_bytes,write_bytes,sync_bytes};
 DSTATUS disk_status(BYTE p)
-{return p!=0||absent||medium.state!=SO_HELD?STA_NOINIT:0;}
+{return p!=0||absent||!so_verify(&sd_medium)||sd_medium.state!=SO_HELD?STA_NOINIT:0;}
 DSTATUS disk_initialize(BYTE p){return disk_status(p);}
 DRESULT disk_read(BYTE p,BYTE *b,DWORD lba,UINT n)
 {
@@ -68,7 +78,7 @@ static unsigned evidence(void *ctx)
 static int mount_fs(void *ctx)
 {
     (void)ctx;
-    if(ob_attach(&block_context,&block,&medium,&session.ticket,&block_ops,NULL,SECTORS,512,1))return 0;
+    if(ob_attach(&block_context,&block,&sd_medium,&session.ticket,&block_ops,NULL,SECTORS,512,1))return 0;
     if(formatting){
         uint8_t work[4096];
         if(f_mkfs("0:",FM_FAT|FM_SFD,0,work,sizeof work)!=FR_OK)return 0;
@@ -100,9 +110,11 @@ static struct wp_list sample(unsigned priority,unsigned count)
     }
     return d;
 }
-int main(void)
+int main(int argc,char **argv)
 {
-    session=(struct fs_session){.medium=&medium,.ops=&fs_backend};
+    const uint8_t cid[16]={1,2,3};
+    assert(sdi_init(&identity,cid,SECTORS)&&sdo_bind(&bound,snapshot,NULL));
+    session=(struct fs_session){.medium=&sd_medium,.ops=&fs_backend};
     formatting=1;assert(fs_open(&session)==1);formatting=0;
     assert(f_mkdir("exoboot")==FR_OK);assert(fs_close(&session)==1);
     unsigned cases=0;
@@ -123,7 +135,7 @@ int main(void)
     enum wp_source source=WP_ABSENT;
     d.list=sample(20,WP_MAX);
     assert(wd_save(&d,&source,&storage)==WD_SAVED&&source==WP_PRIMARY);
-    assert(!mounted&&medium.state==SO_IDLE);cases++;
+    assert(!mounted&&sd_medium.state==SO_IDLE);cases++;
     for(unsigned i=0;i<16;i++){
         struct wp_list prior=d.original;
         assert(wd_step(&d,WD_PLUS));
@@ -134,10 +146,10 @@ int main(void)
         assert(wp_read_path(WP_BACKUP,&actual)==WP_OK&&wp_equal(&actual,&prior));
         assert(fs_close(&session));cases++;
     }
-    struct so_ticket usb={0};assert(so_claim(&medium,SO_USB,SO_READ,SO_READY,&usb));
+    struct so_ticket usb={0};assert(so_claim(&sd_medium,SO_USB,SO_READ,SO_READY,&usb));
     unsigned old_writes=writes;
     assert(wd_save(&d,&source,&storage)==WD_BUSY&&writes==old_writes);
-    assert(so_drain(&medium,&usb)&&so_release(&medium,&usb,SO_READY));cases++;
+    assert(so_drain(&sd_medium,&usb)&&so_release(&sd_medium,&usb,SO_READY));cases++;
     struct wp_list old=d.original;assert(wd_step(&d,WD_PLUS));
     assert(fs_open(&session)==1);
     struct wp_list other=sample(99,1);
@@ -224,8 +236,26 @@ int main(void)
     volume=saved;
     assert(fs_close(&session));
     assert(f_sync_volume(&volume)==FR_INVALID_OBJECT);cases++;
+    if(argc==2){
+        unsigned mode=(unsigned)atoi(argv[1]);assert(mode>=1&&mode<=4);
+        struct wp_list baseline=d.original;enum wp_source prior=source;
+        assert(wd_step(&d,WD_PLUS));
+        unsigned start=reads+writes+syncs;
+        if(mode==4)sdi_invalidate(&identity);else loss_kind=mode;
+        assert(wd_save(&d,&source,&storage)==WD_UNCERTAIN);
+        assert(wp_equal(&d.original,&baseline)&&source==prior);
+        assert(sd_medium.state==SO_FAULT&&!loss_kind);
+        unsigned end=reads+writes+syncs;
+        if(mode==4)assert(end==start);
+        else assert(end>start&&sd_medium.inflight);
+        assert(!so_claim(&sd_medium,SO_USB,1,SO_READY,&usb));
+        assert(wd_save(&d,&source,&storage)==WD_UNCERTAIN);
+        assert(reads+writes+syncs==end);
+        printf("Real FatFs identity loss mode %u PASS\n",mode);
+        return 0;
+    }
     fail_flush=1;
-    assert(wd_save(&d,&source,&storage)==WD_UNCERTAIN&&medium.state==SO_FAULT);
-    assert(!so_claim(&medium,SO_USB,SO_READ,SO_READY,&usb));cases++;
+    assert(wd_save(&d,&source,&storage)==WD_UNCERTAIN&&sd_medium.state==SO_FAULT);
+    assert(!so_claim(&sd_medium,SO_USB,SO_READ,SO_READY,&usb));cases++;
     printf("Real FatFs WLAN lifecycle: %u cases PASS (%u reads, %u writes, %u syncs)\n",cases,reads,writes,syncs);
 }
