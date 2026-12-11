@@ -29,7 +29,7 @@ assert_digest() {
 assert_digest "$grub" 970bccf30d50a10b6f8559474a8de0f61218431c0f969a22231f8c8542573565
 assert_digest "$ca" 079646974bce09b1f04da67bd722d1fb0947ae4c4010bccdbba52d5b23cbf1a2
 # Only replay the known lab source; do not borrow artifacts from a working tree.
-skr_commit=0ee4791ea7dbc1b309d93ce2529f3b331e8a4c23
+skr_commit=3dd506bfcca329ce0eb50b04d9656527af338e1d
 temp_dir=$(mktemp -d)
 trap 'rm -rf -- "$temp_dir"' EXIT
 mkdir "$temp_dir/skr" "$temp_dir/tree"
@@ -94,4 +94,6 @@ python3 "$temp_dir/skr/experiments/efi_host/debian_grub_preflight.py" --next-ser
     "$temp_dir/from-iso.efi" "$ca" | tee "$temp_dir/replay.log"
 grep -Fq 'Entry stop: retired=1962 RIP=0x150fb ' "$temp_dir/replay.log"
 grep -Fq 'Entry indirect call: R15=0x0 offset=0x48 target unavailable' "$temp_dir/replay.log"
+test "$(grep -c '^Entry runtime query:' "$temp_dir/replay.log")" -eq 1
+grep -Fxq 'Entry runtime query: SecureBoot global GUID size=0 attrs_arg=null data_arg=null (not dispatched)' "$temp_dir/replay.log"
 printf '%s\n' 'Signed GRUB ISO bridge witness passed (pre-menu diagnostic only).'

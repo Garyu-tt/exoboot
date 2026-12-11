@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Garyu-tt/skrillex
-          ref: 0ee4791ea7dbc1b309d93ce2529f3b331e8a4c23
+          ref: 3dd506bfcca329ce0eb50b04d9656527af338e1d
           path: _skr-iso-witness
           persist-credentials: false
       - name: Replay signed package bytes from a disposable ISO
@@ -52,7 +52,7 @@ jobs:
             local input=$1 anchor=$2 expected=$3 status=0
             bash "$runner" "$input" "$anchor" "$skr" >reject.log 2>&1 || status=$?
             if [[ "$status" != 1 ]] || ! grep -Fx "input digest mismatch: $expected" reject.log ||
-                grep -Eq '^Signature verification OK|^Exoboot FAT|^Entry stop:|^Signed GRUB ISO bridge witness passed' reject.log; then
+                grep -Eq '^Signature verification OK|^Exoboot FAT|^Entry stop:|^Entry runtime query:|^Signed GRUB ISO bridge witness passed' reject.log; then
               cat reject.log
               return 1
             fi
