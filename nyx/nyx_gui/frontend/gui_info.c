@@ -3118,15 +3118,75 @@ out:
 	return found;
 }
 
+static void _diagnostic_field(lv_obj_t *parent, unsigned row, const char *name, const char *value)
+{
+	lv_obj_t *label = lv_label_create(parent, NULL);
+	lv_obj_set_style(label, &hint_small_style_white);
+	lv_label_set_static_text(label, name);
+	lv_obj_set_pos(label, 24, 32 + row * 52);
+	lv_obj_t *detail = lv_label_create(parent, NULL);
+	lv_obj_set_style(detail, &hint_small_style_white);
+	lv_label_set_text(detail, value);
+	lv_obj_set_pos(detail, 540, 32 + row * 52);
+}
+
+static lv_res_t _open_platform_overview(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_obj_t *win = nyx_create_standard_window("Hardware - System Overview", NULL);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	lv_page_set_scrl_height(content, 572);
+	const char *model = "Unknown";
+	switch (fuse_read_hw_type())
+	{
+	case FUSE_NX_HW_TYPE_ICOSA: model = "Icosa / Switch"; break;
+	case FUSE_NX_HW_TYPE_IOWA: model = "Iowa / Switch revision"; break;
+	case FUSE_NX_HW_TYPE_HOAG: model = "Hoag / Switch Lite"; break;
+	case FUSE_NX_HW_TYPE_AULA: model = "Aula / Switch OLED"; break;
+	}
+	_diagnostic_field(content, 0, "Platform", model);
+	_diagnostic_field(content, 1, "SoC revision", h_cfg.t210b01 ? "Tegra T210B01 / Mariko" : "Tegra T210 / Erista");
+	_diagnostic_field(content, 2, "RCM hardware", h_cfg.rcm_patched ? "Patched" : "Unpatched");
+	char value[48];
+	int reading = 0;
+	bool fuel_ok = !max17050_get_version(NULL);
+	if (fuel_ok && !max17050_get_property(MAX17050_RepSOC, &reading))
+		s_printf(value, "%d %%", reading >> 8);
+	else
+		strcpy(value, "Unavailable");
+	_diagnostic_field(content, 3, "Battery charge", value);
+	if (fuel_ok && !max17050_get_property(MAX17050_VCELL, &reading))
+		s_printf(value, "%d mV", reading);
+	else
+		strcpy(value, "Unavailable");
+	_diagnostic_field(content, 4, "Battery voltage", value);
+	if (fuel_ok && !max17050_get_property(MAX17050_Current, &reading))
+		s_printf(value, "%d mA", reading / 1000);
+	else
+		strcpy(value, "Unavailable");
+	_diagnostic_field(content, 5, "Battery current", value);
+	lv_obj_t *hint = lv_label_create(content, NULL);
+	lv_obj_set_style(hint, &hint_small_style_white);
+	lv_label_set_static_text(hint, "Snapshot at open. Close to access detailed hardware and power diagnostics.");
+	lv_obj_set_pos(hint, 24, 390);
+	return LV_RES_OK;
+}
+
 void create_tab_info(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
-	exo_ui_page(parent, "Hardware Information",
-	            "Inspect native platform, storage and power diagnostics");
-	exo_ui_row(parent, 0, 0, SYMBOL_CHIP"  Bootrom",
-	           "Inspect Ipatches and export BootROM.", _create_window_bootrom_info_status);
+	exo_ui_page(parent, "Hardware Diagnostics", "Read platform status or open detailed native diagnostics.");
+	exo_ui_row(parent, 0, 0, "System Overview", "Model, SoC revision and battery readings.", _open_platform_overview);
+	exo_ui_row(parent, 0, 1, "Hardware / Fuses", "SoC, SKU, DRAM, display and touchscreen.", _create_window_hw_info_status);
+	exo_ui_row(parent, 0, 2, "Internal eMMC", "Device, partitions and read benchmark.", _create_window_emmc_info_status);
+	exo_ui_row(parent, 0, 3, "microSD Card", "Device, partitions and read benchmark.", _create_window_sdcard_info_status);
+	exo_ui_row(parent, 1, 0, "Battery / Power", "Battery, charger and register diagnostics.", _create_window_battery_status);
+	exo_ui_row(parent, 1, 1, "BootROM", "Inspect Ipatches and export BootROM.", _create_window_bootrom_info_status);
+	exo_ui_row(parent, 1, 2, "KFuses", "Native fuse diagnostic export.", _kfuse_dump_window_action);
 	bool lockpick_found = _lockpick_exists_check();
-	lv_obj_t *lockpick = exo_ui_row(parent, 0, 1, SYMBOL_KEY"  Lockpick",
+	lv_obj_t *lockpick = exo_ui_row(parent, 1, 3, "Lockpick (external payload)",
 	           lockpick_found ? "External payload detected." :
 	           "Lockpick_RCM.bin missing or old.", _create_mbox_lockpick);
 	if (!lockpick_found)
@@ -3134,14 +3194,4 @@ void create_tab_info(lv_theme_t *th, lv_obj_t *parent)
 		lv_btn_set_state(lockpick, LV_BTN_STATE_INA);
 		lv_obj_set_click(lockpick, false);
 	}
-	exo_ui_row(parent, 0, 2, SYMBOL_CIRCUIT"  HW & Fuses",
-	           "SoC, SKU, DRAM, screen and touchscreen.", _create_window_hw_info_status);
-	exo_ui_row(parent, 0, 3, SYMBOL_SHUFFLE"  KFuses",
-	           "Native fuse diagnostic export.", _kfuse_dump_window_action);
-	exo_ui_row(parent, 1, 0, SYMBOL_CHIP"  eMMC",
-	           "Device, partitions and read benchmark.", _create_window_emmc_info_status);
-	exo_ui_row(parent, 1, 1, SYMBOL_SD"  microSD",
-	           "Device, partitions and read benchmark.", _create_window_sdcard_info_status);
-	exo_ui_row(parent, 1, 2, SYMBOL_BATTERY_FULL"  Battery",
-	           "Battery, charger and register diagnostics.", _create_window_battery_status);
 }

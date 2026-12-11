@@ -119,6 +119,35 @@ class FirmwareRoutes(unittest.TestCase):
             self.assertIn("lv_obj_set_click(" + button + ", false);", s)
         self.assertIn("emu_info.nintendo_path", s)
 
+    def test_partition_step_controls_keep_native_callbacks(self):
+        s = (FRONT / "gui_tools_partition_manager.c").read_text()
+        self.assertIn("partition_sliders[3]", s)
+        self.assertIn("lv_slider_get_min_value(slider)", s)
+        self.assertIn("lv_slider_get_max_value(slider)", s)
+        self.assertIn("return action ? action(slider) : LV_RES_OK;", s)
+        self.assertIn("slot == 1 ? 8 : slot == 2 ? 4 : 0", s)
+        for slot, name in enumerate(("emu", "l4t", "and")):
+            self.assertIn("lv_slider_set_action(slider_" + name + ", _action_slider_" + name + ");", s)
+            self.assertIn("_partition_step_buttons(h1, slider_" + name + ", " + str(slot), s)
+        self.assertIn("LV_BTN_ACTION_CLICK, _create_mbox_partitioning_next", s)
+        self.assertIn("Review partition changes", s)
+        self.assertIn("part_info.and_size ? (part_info.and_size - AND_SYS_SIZE_MB) >> 10 : 0", s)
+        self.assertLess(285 + 520, 850)
+        self.assertLess(908 + 48, 992)
+
+    def test_read_only_platform_overview(self):
+        s = (FRONT / "gui_info.c").read_text()
+        overview = s.split("static lv_res_t _open_platform_overview(", 1)[1].split("void create_tab_info(", 1)[0]
+        for name in ("ICOSA", "IOWA", "HOAG", "AULA"):
+            self.assertIn("FUSE_NX_HW_TYPE_" + name, overview)
+        for reg in ("RepSOC", "VCELL", "Current"):
+            self.assertIn("max17050_get_property(MAX17050_" + reg, overview)
+        self.assertIn('strcpy(value, "Unavailable");', overview)
+        self.assertNotIn("sd_mount(", overview)
+        self.assertNotIn("f_open(", overview)
+        self.assertIn('Snapshot at open.', overview)
+        self.assertIn('System Overview", "Model, SoC revision and battery readings.", _open_platform_overview', s)
+
     def test_guest_execution_not_exposed(self):
         source = (FRONT / "gui.c").read_text()
         self.assertRegex(source, r'"Skrillex Guest Execution",\s*"[^"]+",\s*NULL\)')

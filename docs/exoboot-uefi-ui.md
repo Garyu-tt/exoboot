@@ -96,3 +96,16 @@ create and migrate callbacks remain available and are disabled on mount failure.
 This is UI migration only: partition editing, backup/restore progress windows
 and virtual image creation still need migration/qualification. No actual media
 writes or device acceptance were performed.
+
+## R2 sixth migration slice: partition layout and hardware overview
+
+The native SD/eMMC partition editor keeps its allocation logic, flash
+actions and review/confirmation flow. Compact aligned sliders now have
+button-based +/- steps using the native slider callbacks and range limits.
+Linux and Android steps skip invalid intermediate sizes. The Android
+rejected-size path restores the user allocation rather than the total size.
+Hardware Diagnostics prioritizes a read-only System Overview snapshot:
+console model, SoC, RCM hardware state, battery charge, voltage and current.
+Existing detailed native diagnostic windows remain available; unavailable
+fuel-gauge readings are labeled accordingly. This is source-level migration
+and does not establish rendering or media-write correctness.
