@@ -120,3 +120,26 @@ int fm_publish_d11ac(struct nw_cache *cache,uint32_t epoch,uint32_t sequence,
     }
     return fm_publish(cache,epoch,sequence,qualified,count,now);
 }
+
+/* Linux brcmfmac fwil_types.h: buflen, version, count and BSS vector.
+ * Linux's enclosing scan result is host-endian; this adapter explicitly
+ * defines normalized LE bytes, not a claim about raw firmware framing. */
+int fm_publish_scan_list(struct nw_cache *cache,uint32_t epoch,uint32_t sequence,
+    const uint8_t *data,size_t size,uint32_t now)
+{
+    if(!cache||!data||!epoch||!sequence||size<FM_SCAN_HEADER||
+       size>FM_SCAN_MAX||le32(data)!=size||le32(data+4)!=FM_BSS_VERSION)return 0;
+    uint32_t count=le32(data+8);
+    if(count>NW_MAX_AP)return 0;
+    struct fm_record records[NW_MAX_AP];
+    size_t at=FM_SCAN_HEADER;
+    for(unsigned i=0;i<count;i++){
+        if(size-at<FM_BSS_FIXED)return 0;
+        uint32_t len=le32(data+at+4);
+        if(len<FM_BSS_FIXED||len>FM_BSS_MAX||len>size-at)return 0;
+        records[i]=(struct fm_record){data+at,len,0};
+        at+=len;
+    }
+    if(at!=size)return 0;
+    return fm_publish_d11ac(cache,epoch,sequence,records,count,now);
+}

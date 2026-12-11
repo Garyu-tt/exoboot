@@ -39,6 +39,8 @@ jobs:
           /tmp/exo-wlan-platform
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_fullmac.c bdk/net/meapi_fullmac.c bdk/net/meapi_wlan.c -o /tmp/exo-fullmac
           /tmp/exo-fullmac
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_scan_list.c bdk/net/meapi_fullmac.c bdk/net/meapi_wlan.c -o /tmp/exo-scan-list
+          /tmp/exo-scan-list
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_nvram.c bdk/net/meapi_nvram.c -o /tmp/exo-nvram
           /tmp/exo-nvram
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_fw_bundle.c bdk/net/meapi_fw_bundle.c bdk/net/meapi_nvram.c -o /tmp/exo-fw-bundle
