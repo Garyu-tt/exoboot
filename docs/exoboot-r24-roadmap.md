@@ -88,6 +88,8 @@ retained. This is not yet an automatically started background service.
 - [x] R68a: native bounded WLAN scan ABI/cache and Nyx unavailable status; host and ARM build qualification.
 - [x] R68b: native PCIe configuration snapshot validation; U-Boot/Linux port dependency inventory.
 - [x] R68c: native platform qualification lifecycle, bounded evidence and release tests; no hardware actions.
+- [x] R68d1: offline FullMAC v109 BSS result decoder and atomic WLS1 adapter; ARM compile qualification.
+- [ ] R68d2: qualified FullMAC PCIe transport, firmware and board data integration.
 - [ ] Qualified board-specific power/clock/UPHY implementation and physical observations.
 - [ ] Board-qualified PCIe host/PHY backend and read-only hardware acceptance.
 - [ ] Independently authenticated and isolated management transport; physical WLAN qualification.
