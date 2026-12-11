@@ -31,13 +31,15 @@ def ppm_to_png(frame):
             +png_chunk(b"IDAT",zlib.compress(rows,3))+png_chunk(b"IEND",b""))
 
 class GatewayView:
-    def __init__(self,demo=False):
+    def __init__(self,demo=False,headless=False):
         self.lock=threading.Lock();self.changed=threading.Condition(self.lock);self.revision=0
-        self.demo=demo;self.epoch=0;self.online=False;self.frame=None
+        self.demo=demo;self.headless=headless;self.message="Waiting for USB session";self.epoch=0;self.online=False;self.frame=None
         self.control_session=None;self.input_supported=False
         self.number=0;self.cached=None
     def _changed(self):
         self.revision+=1;self.changed.notify_all()
+    def set_message(self,message):
+        with self.lock:self.message=message[:512];self._changed()
     def reset(self,epoch):
         with self.lock:
             self.epoch=epoch;self.online=False;self.frame=None;self.cached=None;self.number=0;self.input_supported=False;self._changed()
@@ -54,7 +56,8 @@ class GatewayView:
                 self.number+=1;self.frame=(raw,wire,elapsed,time.monotonic());self.cached=None;self._changed()
     def _status_locked(self):
         frame=self.frame
-        return {"api_version":1,"source":"demo" if self.demo else "desktop-session",
+        return {"api_version":1,"source":"demo" if self.demo else "headless-session" if self.headless else "desktop-session",
+                "message":self.message,
                 "connected":self.online,"epoch":self.epoch,"frame_id":self.number,
                 "frame_available":frame is not None,"width":WIDTH,"height":HEIGHT,
                 "frame_age_ms":round((time.monotonic()-frame[3])*1000) if frame else None,

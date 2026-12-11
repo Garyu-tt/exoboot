@@ -139,7 +139,7 @@ def main():
     p.add_argument("--vid",required=True,type=lambda s:int(s,0))
     p.add_argument("--pid",required=True,type=lambda s:int(s,0))
     p.add_argument("--key",required=True,type=Path)
-    p.add_argument("--http-port",type=int,help="optional loopback read-only HTTP API")
+    p.add_argument("--http-port",type=int,help="optional loopback web console")
     a=p.parse_args()
     if not 0<a.vid<65535 or not 0<a.pid<65535:p.error("invalid USB identity")
     key=a.key.read_bytes()
@@ -213,7 +213,7 @@ def main():
         if view is not None:
             gateway=start_gateway(a.http_port,view)
             server,_=gateway
-            print(f"Read-only MEAPI console: http://{server.authority}/",flush=True)
+            print(f"MEAPI console: http://{server.authority}/",flush=True)
         t.start();root.after(30,poll)
         root.mainloop()
     finally:

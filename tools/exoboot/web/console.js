@@ -14,7 +14,7 @@
   function releaseControl(){
     intent++;controlWanted=false;controlActive=false;claim=false;keys.clear();point=null;controlUI();
   }
-  const fields = ["epoch", "frame-id", "age", "capture", "payload"];
+  const fields = ["epoch", "frame-id", "age", "capture", "payload","worker-state"];
   const value = (v, unit = "") => Number.isFinite(v) ? v.toLocaleString() + unit : "вЂ”";
   const set = (id, text) => { $(id).textContent = text; };
   function clearFrame(message) {
@@ -44,13 +44,14 @@
     return s && s.api_version === 1 && typeof s.connected === "boolean" &&
       typeof s.frame_available === "boolean" && Number.isSafeInteger(s.epoch) && s.epoch >= 0 &&
       Number.isSafeInteger(s.frame_id) && s.frame_id >= 0 &&
-      s.width === 1280 && s.height === 720 && ["demo","desktop-session"].includes(s.source);
+      s.width === 1280 && s.height === 720 && ["demo","desktop-session","headless-session"].includes(s.source);
   }
   function render(s) {
     if (epoch !== s.epoch || !s.connected || !s.frame_available) clearFrame(s.connected ? "Waiting for frame" : "Device disconnected");
     epoch = s.epoch;
     set("connection", s.connected ? "Connected" : "USB offline"); $("connection").dataset.online = String(s.connected);
-    set("source", s.source === "demo" ? "DEMO / synthetic" : "DESKTOP SESSION");
+    set("source", s.source === "demo" ? "DEMO / synthetic" : s.source==="headless-session" ? "HEADLESS SERVICE" : "DESKTOP SESSION");
+    set("worker-state",typeof s.message==="string"?s.message:"—");
     set("epoch", value(s.epoch)); set("frame-id", s.frame_available ? value(s.frame_id) : "вЂ”");
     set("age", value(s.frame_age_ms," ms")); set("capture",value(s.capture_ms," ms")); set("payload",value(s.wire_bytes," B"));
     const rows = [];

@@ -6,7 +6,7 @@ async function until(fn){for(let i=0;i<100;i++){const v=await fn();if(v)return v
 (async()=>{
  let py,edge,ws;
  try{
-  py=spawn("python",["-B","tools/exoboot/meapi_http.py","--demo","--port","0"],{cwd:repo,stdio:["ignore","pipe","ignore"]});
+  py=spawn("python",["-B",process.env.MEAPI_HEADLESS==="1"?"tools/exoboot/meapi_gateway.py":"tools/exoboot/meapi_http.py","--demo","--port","0"],{cwd:repo,stdio:["ignore","pipe","ignore"]});
   let output="";py.stdout.on("data",d=>output+=d);
   const match=await until(()=>output.match(/Demo console: (http:\/\/127\.0\.0\.1:\d+\/)/));
   edge=spawn("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",["--headless=new","--disable-gpu","--no-first-run","--no-default-browser-check","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
