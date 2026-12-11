@@ -29,7 +29,7 @@ int fm_publish_d11ac(struct nw_cache *cache,uint32_t epoch,uint32_t sequence,
 int fm_publish_scan_list(struct nw_cache *cache,uint32_t epoch,uint32_t sequence,
     const uint8_t *data,size_t size,uint32_t now);
 /* Offline ESCAN accumulator. Partial payload uses a normalized LE
- * buflen/version/sync_id/bss_count header followed by exactly one BSS.
+ * buflen/version/sync_id/bss_count header followed by a bounded BSS vector.
  * Version is supplied by the capture adapter, not auto-detected.
  * Terminal events are already normalized by that adapter. No scan commands. */
 #define FM_ESCAN_HEADER 12u

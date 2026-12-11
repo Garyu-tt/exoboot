@@ -70,5 +70,35 @@ int main(void)
     assert(!memcmp(&c,&old,sizeof c));cases++;
     assert(fm_escan_begin(&s,&c,7,s.sequence+1,5,109,0));
     assert(accept(&s,&c,FM_ESCAN_SUCCESS,raw,N,1)==FM_ESCAN_FAILED);cases++;
+    /* Native upstream event can carry several BSS records. */
+    uint8_t batch[FM_ESCAN_HEADER+NW_MAX_AP*FM_BSS_FIXED];
+    for(unsigned count=1;count<=NW_MAX_AP;count++){
+        size_t bytes=FM_ESCAN_HEADER+count*FM_BSS_FIXED;
+        fixture(raw,1);memcpy(batch,raw,FM_ESCAN_HEADER);
+        put32(batch,bytes);batch[10]=count;
+        for(unsigned i=0;i<count;i++){
+            fixture(raw,i+1);
+            memcpy(batch+FM_ESCAN_HEADER+i*FM_BSS_FIXED,raw+FM_ESCAN_HEADER,FM_BSS_FIXED);
+        }
+        assert(fm_escan_begin(&s,&c,7,s.sequence+1,5,109,0));
+        assert(accept(&s,&c,FM_ESCAN_PARTIAL,batch,bytes,1)==FM_ESCAN_PENDING);
+        assert(s.count==count&&!memcmp(&c,&old,sizeof c));
+        assert(accept(&s,&c,FM_ESCAN_SUCCESS,NULL,0,2)==FM_ESCAN_PUBLISHED&&c.count==count);
+        old=c;cases++;
+    }
+    /* Every possible truncation of a full batch leaves cache unchanged. */
+    for(size_t cut=0;cut<sizeof batch;cut++){
+        assert(fm_escan_begin(&s,&c,7,s.sequence+1,5,109,0));
+        assert(accept(&s,&c,FM_ESCAN_PARTIAL,batch,cut,1)==FM_ESCAN_FAILED);
+        assert(!memcmp(&c,&old,sizeof c)&&!s.active);cases++;
+    }
+    for(unsigned k=0;k<NW_MAX_AP;k++){
+        assert(fm_escan_begin(&s,&c,7,s.sequence+1,5,109,0));
+        size_t at=FM_ESCAN_HEADER+k*FM_BSS_FIXED+4;
+        batch[at]=0;
+        assert(accept(&s,&c,FM_ESCAN_PARTIAL,batch,sizeof batch,1)==FM_ESCAN_FAILED);
+        assert(!memcmp(&c,&old,sizeof c)&&!s.active);
+        batch[at]=FM_BSS_FIXED;cases++;
+    }
     printf("ESCAN accumulator: %u cases PASS\n",cases);
 }

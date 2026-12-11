@@ -26,6 +26,14 @@ int main(void)
     assert(ap.signal==80&&ap.ssid[1]==0xff&&ap.ssid[2]==0);
     assert(ap.security==NW_UNKNOWN&&!ap.active&&ap.mhz==5180);
     old=ap;
+    for(unsigned cap=0;cap<32;cap++){
+        raw[16]=cap;
+        assert(fm_decode(rows,&ap));
+        assert(ap.security==((cap&19)==1?NW_OPEN:NW_UNKNOWN));
+    }
+    raw[16]=1;raw[128]=221;
+    assert(fm_decode(rows,&ap)&&ap.security==NW_UNKNOWN);
+    fixture(raw,1);ap=old;
     for(unsigned i=0;i<SIZE;i++){
         rows[0].size=i;
         assert(!fm_decode(rows,&ap));assert(!memcmp(&ap,&old,sizeof ap));

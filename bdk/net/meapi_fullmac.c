@@ -73,13 +73,14 @@ int fm_decode(const struct fm_record *record,struct nw_ap *out)
     if(off<FM_BSS_FIXED||off>record->size||len>record->size-off)return 0;
     /* Advertised security is a hint, not proof of network authenticity. */
     size_t at=off,end=off+len;
-    unsigned rsn_count=0,legacy_wpa=0;
+    unsigned rsn_count=0,legacy_wpa=0,vendor=0;
     enum nw_security security=NW_UNKNOWN;
     while(at<end){
         if(end-at<2||p[at+1]>end-at-2)return 0;
         unsigned ie_len=p[at+1];
         const uint8_t *body=p+at+2;
         if(p[at]==48){rsn_count++;security=rsn_classify(body,ie_len);}
+        if(p[at]==221)vendor=1;
         if(p[at]==221&&ie_len>=4&&body[0]==0&&body[1]==80&&body[2]==242&&body[3]==1)
             legacy_wpa=1;
         at+=2u+ie_len;
@@ -92,6 +93,9 @@ int fm_decode(const struct fm_record *record,struct nw_ap *out)
     a.ssid_len=p[18];memcpy(a.ssid,p+19,a.ssid_len);
     a.mhz=record->mhz;
     a.security=(rsn_count==1&&!legacy_wpa&&(le16(p+16)&16u))?security:NW_UNKNOWN;
+    /* Open ESS only, not IBSS or unknown vendor security extensions.
+     * A display hint, never an authorization or association decision. */
+    if((le16(p+16)&19u)==1u&&!rsn_count&&!vendor)a.security=NW_OPEN;
     /* Display-only linear mapping, not calibrated radio measurement. */
     a.signal=rssi<=-100?0:rssi>=-50?100:(uint8_t)((rssi+100)*2);
     *out=a;
@@ -237,29 +241,45 @@ enum fm_escan_result fm_escan_accept(struct fm_escan *s,struct nw_cache *cache,
         s->active=0;s->count=0;memset(s->ap,0,sizeof s->ap);
         return FM_ESCAN_PUBLISHED;
     }
+    /* Multi-BSS event layout reviewed against Windows-for-Switch-Drivers
+     * a9b8428ed5c01a022bb615a3201ac99e8c9b8f42, bcm.c SwWifiEvent,
+     * and Linux brcmfmac fwil_types.h. Reuse our stricter v109 decoder.
+     * Every record must validate before any new result can be published. */
     if(event!=FM_ESCAN_PARTIAL||!data||size<FM_ESCAN_HEADER+FM_BSS_FIXED||
-       size>FM_ESCAN_HEADER+FM_BSS_MAX||le32(data)!=size||
-       le32(data+4)!=s->version||le16(data+8)!=sync_id||
-       le16(data+10)!=1)return escan_fail(s);
-    const uint8_t *p=data+FM_ESCAN_HEADER;
-    uint16_t mhz;
-    if(!fm_d11ac_frequency((uint16_t)le16(p+72),&mhz))return escan_fail(s);
-    unsigned ctl=mhz==2484?14:mhz<2500?(mhz-2407)/5:(mhz-5000)/5;
-    if(p[88]&&p[88]!=ctl)return escan_fail(s);
-    struct fm_record row={p,size-FM_ESCAN_HEADER,mhz};
-    struct nw_ap a;
-    if(!fm_decode(&row,&a))return escan_fail(s);
-    for(unsigned i=0;i<s->count;i++){
-        if(memcmp(s->ap[i].bssid,a.bssid,6))continue;
-        /* Latest valid observation wins, but retain known SSID on a
-         * hidden beacon. Security is from the latest observation only. */
-        if(!a.ssid_len&&s->ap[i].ssid_len){
-            a.ssid_len=s->ap[i].ssid_len;
-            memcpy(a.ssid,s->ap[i].ssid,32);
+       size>FM_ESCAN_HEADER+NW_MAX_AP*FM_BSS_MAX||le32(data)!=size||
+       le32(data+4)!=s->version||le16(data+8)!=sync_id)
+        return escan_fail(s);
+    unsigned count=le16(data+10);
+    if(!count||count>NW_MAX_AP)return escan_fail(s);
+    size_t at=FM_ESCAN_HEADER;
+    for(unsigned k=0;k<count;k++){
+        if(size-at<FM_BSS_FIXED)return escan_fail(s);
+        const uint8_t *p=data+at;
+        uint32_t len=le32(p+4);
+        if(len<FM_BSS_FIXED||len>FM_BSS_MAX||len>size-at)return escan_fail(s);
+        uint16_t mhz;
+        if(!fm_d11ac_frequency((uint16_t)le16(p+72),&mhz))return escan_fail(s);
+        unsigned ctl=mhz==2484?14:mhz<2500?(mhz-2407)/5:(mhz-5000)/5;
+        if(p[88]&&p[88]!=ctl)return escan_fail(s);
+        struct fm_record row={p,len,mhz};
+        struct nw_ap a;
+        if(!fm_decode(&row,&a))return escan_fail(s);
+        unsigned i;
+        for(i=0;i<s->count;i++){
+            if(memcmp(s->ap[i].bssid,a.bssid,6))continue;
+            /* Latest observation wins, preserve known name on hidden beacon. */
+            if(!a.ssid_len&&s->ap[i].ssid_len){
+                a.ssid_len=s->ap[i].ssid_len;
+                memcpy(a.ssid,s->ap[i].ssid,32);
+            }
+            s->ap[i]=a;break;
         }
-        s->ap[i]=a;return FM_ESCAN_PENDING;
+        if(i==s->count){
+            if(s->count==NW_MAX_AP)return escan_fail(s);
+            s->ap[s->count++]=a;
+        }
+        at+=len;
     }
-    if(s->count==NW_MAX_AP)return escan_fail(s);
-    s->ap[s->count++]=a;
+    if(at!=size)return escan_fail(s);
     return FM_ESCAN_PENDING;
 }

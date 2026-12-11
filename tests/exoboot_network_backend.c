@@ -67,7 +67,17 @@ int main(void)
         uint64_t t=0;
         assert(nb_attach(&b,7,0,send,&b));
         assert(!nb_scan(&b,6,1,&r,1,0));
-        assert(nb_scan(&b,7,1,&r,1,0)&&b.cache.ap[0].security==NW_WPA2);
+        uint8_t event[FM_ESCAN_HEADER+sizeof raw];
+        memset(event,0,sizeof event);le32(event,sizeof event);le32(event+4,109);
+        event[8]=5;event[10]=1;
+        raw[72]=1;raw[73]=0x10;raw[88]=1;
+        memcpy(event+FM_ESCAN_HEADER,raw,sizeof raw);
+        assert(nb_scan_begin(&b,7,1,5,109,0));
+        assert(!nb_scan(&b,7,1,&r,1,0));
+        assert(nb_scan_event(&b,7,1,5,FM_ESCAN_PARTIAL,event,sizeof event,0)==FM_ESCAN_PENDING);
+        assert(!b.cache.count&&!nb_select(&b,7,1,&p,p.item[0].id,0,127,0,&t));
+        assert(nb_scan_event(&b,7,1,5,FM_ESCAN_SUCCESS,NULL,0,0)==FM_ESCAN_PUBLISHED);
+        assert(b.cache.ap[0].security==NW_WPA2);
         assert(!nb_scan(&b,7,1,&r,1,0));
         assert(!nb_select(&b,7,2,&p,p.item[0].id,0,127,0,&t));
         assert(nb_select(&b,7,1,&p,p.item[0].id,0,127,0,&t));
@@ -146,5 +156,16 @@ int main(void)
 
         cases++;
     }
+    struct nb_backend b={0};
+    uint8_t raw[148];record(raw);
+    struct fm_record r={raw,sizeof raw,2412};
+    assert(nb_attach(&b,7,0,send,&b));
+    assert(nb_scan_begin(&b,7,2,5,109,0));
+    assert(nb_scan_event(&b,7,2,5,FM_ESCAN_ABORT,NULL,0,1)==FM_ESCAN_FAILED);
+    assert(!nb_scan(&b,7,2,&r,1,1)&&nb_scan(&b,7,3,&r,1,1));cases++;
+    assert(nb_scan_begin(&b,7,4,5,109,1));
+    for(unsigned i=1;i<=30;i++)assert(nb_health(&b,7,i,1,i*1000));
+    assert(nb_health(&b,7,31,1,30001)&&!b.scan.active);
+    assert(!nb_scan(&b,7,4,&r,1,30001)&&nb_scan(&b,7,5,&r,1,30001));cases++;
     printf("FullMAC normalized backend lifecycle: %u cases PASS (%u frames)\n",cases,frames);
 }

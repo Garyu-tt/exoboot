@@ -11,6 +11,7 @@
 struct nb_backend {
     struct nt_transport net;
     struct nw_cache cache;
+    struct fm_escan scan;
     uint32_t epoch,last_seen,event;
     unsigned attached,fault;
 };
@@ -21,12 +22,14 @@ static inline int nb_attach(struct nb_backend *b,uint32_t epoch,uint32_t now,
     if(!b->net.send&&!nt_init(&b->net,send,ctx))return 0;
     if(b->net.send!=send||b->net.ctx!=ctx||b->net.fabric.uplink.phase!=NS_IDLE)return 0;
     nw_reset(&b->cache,epoch);
+    memset(&b->scan,0,sizeof b->scan);
     b->epoch=epoch;b->last_seen=now;b->event=0;b->attached=1;return 1;
 }
 static inline void nb_fail(struct nb_backend *b,uint32_t now)
 {
     b->fault=1;b->attached=0;
     nw_reset(&b->cache,0);
+    memset(&b->scan,0,sizeof b->scan);
     if(b->net.fabric.uplink.phase!=NS_IDLE)
         ns_down(&b->net.fabric.uplink,NS_FAULT,now);
     b->net.fabric.dhcp=(struct dc_client){0};
@@ -37,6 +40,9 @@ static inline int nb_live(struct nb_backend *b,uint32_t epoch,uint32_t now)
 {
     if(!b||!b->attached||b->fault||b->net.busy||epoch!=b->epoch)return 0;
     if((uint32_t)(now-b->last_seen)>=NB_HEALTH_MS){nb_fail(b,now);return 0;}
+    if(b->scan.active&&(uint32_t)(now-b->scan.started)>=FM_ESCAN_TIMEOUT_MS)
+        fm_escan_accept(&b->scan,&b->cache,b->scan.epoch,b->scan.sequence,
+            b->scan.sync_id,FM_ESCAN_ABORT,NULL,0,now);
     nf_tick(&b->net.fabric,now);
     if(b->net.fabric.uplink.phase==NS_FAULT){nb_fail(b,now);return 0;}
     return 1;
@@ -56,13 +62,30 @@ static inline int nb_health(struct nb_backend *b,uint32_t epoch,uint32_t event,
 static inline int nb_scan(struct nb_backend *b,uint32_t epoch,uint32_t sequence,
     const struct fm_record *records,unsigned count,uint32_t now)
 {
-    return nb_live(b,epoch,now)&&fm_publish(&b->cache,epoch,sequence,records,count,now);
+    return nb_live(b,epoch,now)&&!b->scan.active&&
+        (b->scan.epoch!=epoch||sequence>b->scan.sequence)&&
+        fm_publish(&b->cache,epoch,sequence,records,count,now);
+}
+/* Completed public scan snapshots only. No scan commands or radio I/O.
+ * Do not publish partial events or select from an in-progress scan. */
+static inline int nb_scan_begin(struct nb_backend *b,uint32_t epoch,uint32_t sequence,
+    uint16_t sync_id,uint32_t version,uint32_t now)
+{
+    return nb_live(b,epoch,now)&&
+        fm_escan_begin(&b->scan,&b->cache,epoch,sequence,sync_id,version,now);
+}
+static inline enum fm_escan_result nb_scan_event(struct nb_backend *b,uint32_t epoch,
+    uint32_t sequence,uint16_t sync_id,enum fm_escan_event event,
+    const uint8_t *data,size_t n,uint32_t now)
+{
+    if(!nb_live(b,epoch,now))return FM_ESCAN_IGNORED;
+    return fm_escan_accept(&b->scan,&b->cache,epoch,sequence,sync_id,event,data,n,now);
 }
 static inline int nb_select(struct nb_backend *b,uint32_t epoch,uint32_t sequence,
     const struct wp_list *profiles,const uint8_t id[16],unsigned row,
     unsigned proof,uint32_t now,uint64_t *ticket)
 {
-    if(!nb_live(b,epoch,now)||sequence!=b->cache.sequence)return 0;
+    if(!nb_live(b,epoch,now)||b->scan.active||sequence!=b->cache.sequence)return 0;
     return nf_begin(&b->net.fabric,profiles,id,&b->cache,row,proof,now,ticket);
 }
 static inline int nb_associated(struct nb_backend *b,uint32_t epoch,uint32_t event,
