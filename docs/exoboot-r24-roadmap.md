@@ -72,6 +72,8 @@ retained. This is not yet an automatically started background service.
 - [ ] Physical Linux radio qualification, profile control and bare-metal PCIe WLAN port.
 - [ ] Preboot WLAN backend and measured ownership/handoff; reuse compatible existing drivers.
 - [x] R64a: bounded virtual Ethernet switch reference model and priority queue tests.
+- [x] R64b: IPv4 address lease coordination and independent static profiles; reference-model tests.
+- [ ] DHCP protocol adapter and upstream lease negotiation.
 - [ ] Packet routing/bridge/NAT, DHCP/ARP and network conflict validation.
 - [ ] Shared WLAN control plane and protected network profile store.
 - [ ] Cooperative guest virtual WLAN and resident IPMI; qualify Horizon, Linux and Windows separately.
