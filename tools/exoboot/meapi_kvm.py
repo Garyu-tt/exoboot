@@ -26,7 +26,10 @@ def map_point(x,y,w,h):
 def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
                  grab=download,min_interval=0.10):
     rev,_,_,_=client.info()
-    if rev>=46 and grab is download:grab=Delta(compressed=rev>=47).grab
+    batch=None
+    if rev>=46 and grab is download:
+        grab=Delta(compressed=rev>=47).grab
+        if rev>=48:batch=client.read_batch
     notify(f"MEAPI R{rev}; {'compressed delta' if rev>=47 else 'delta' if rev>=46 else 'LZ4' if rev>=38 else 'raw'} snapshots")
     def between():
         if stop.is_set():raise InterruptedError("viewer closed")
@@ -38,11 +41,17 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
         start=clock()
         wire=[0]
         frame=grab(lambda p:client.request(p,auth=False),compressed=rev>=38,
-                   report=lambda n:wire.__setitem__(0,n),between=between)
+                   report=lambda n:wire.__setitem__(0,n),between=between,**({"batch":batch} if batch else {}))
         elapsed=max(clock()-start,0.000001)
         latest(frames,(frame,wire[0],elapsed))
         between()
         stop.wait(max(0,min_interval-elapsed))
+
+def transfer_window(requests,send,receive):
+    # Bounded outstanding queue, same management channel, ordered receipts.
+    if not 1<=len(requests)<=4:raise ValueError("invalid transfer window")
+    for raw,_ in requests:send(raw)
+    return [receive(seq) for _,seq in requests]
 
 def worker(vid,pid,key,stop,commands,frames,notify):
     dev=intf=None;claimed=False
@@ -57,10 +66,15 @@ def worker(vid,pid,key,stop,commands,frames,notify):
         dev=devices[0];intf=select_interface(dev.get_active_configuration())
         usb.util.claim_interface(dev,intf.bInterfaceNumber);claimed=True
         gen=secrets.randbelow(0xffffffff)+1
-        def exchange(raw,seq):
+        def send(raw):
             if dev.write(1,raw,timeout=5000)!=SLOT:raise IOError("short USB write")
+        def receive(seq):
             return reply(bytes(dev.read(0x81,SLOT,timeout=15000)),gen,seq)
-        client=Client(exchange,key,gen);client.open()
+        def exchange(raw,seq):
+            send(raw);return receive(seq)
+        def read_window(requests):
+            return transfer_window(requests,send,receive)
+        client=Client(exchange,key,gen,read_window);client.open()
         capture_loop(client,stop,commands,frames,notify)
     except InterruptedError:pass
     except Exception as e:notify(f"Disconnected: {e}. No automatic command replay.")

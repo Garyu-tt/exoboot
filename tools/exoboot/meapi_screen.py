@@ -34,7 +34,7 @@ def download(exchange,clock=time.monotonic,sleep=time.sleep,progress=lambda n:No
     if total!=SIZE:pixels=unpack_frame(pixels,SIZE)
     return ppm((WIDTH,HEIGHT,1,pixels))
 
-def read_pixels(exchange,total,clock=time.monotonic,progress=lambda n:None,report=lambda n:None,between=lambda:None):
+def read_pixels(exchange,total,clock=time.monotonic,progress=lambda n:None,report=lambda n:None,between=lambda:None,batch=None):
     if not 0<total<=SIZE:raise ValueError("invalid screen size")
     report(total)
     deadline=clock()+300
@@ -42,12 +42,16 @@ def read_pixels(exchange,total,clock=time.monotonic,progress=lambda n:None,repor
     while len(pixels)<total:
         if clock()>=deadline:raise TimeoutError("screenshot transfer deadline")
         between()
-        offset=len(pixels)
-        st,a,b,data=exchange(struct.pack("<2I",0x101,offset))
-        if (st,a,b)!=(0,offset,total) or len(data)!=min(CHUNK,total-offset):
-            raise ValueError("unexpected screenshot chunk; no retry")
-        pixels.extend(data)
-        if len(pixels)//262144!=offset//262144:progress(len(pixels))
+        start=len(pixels)
+        offsets=list(range(start,min(total,start+4*CHUNK),CHUNK)) if batch else [start]
+        results=list(batch(offsets)) if batch else [exchange(struct.pack("<2I",0x101,start))]
+        if len(results)!=len(offsets):raise ValueError("incomplete read window")
+        for offset,(st,a,b,data) in zip(offsets,results):
+            if clock()>=deadline:raise TimeoutError("screenshot transfer deadline")
+            if (st,a,b)!=(0,offset,total) or len(data)!=min(CHUNK,total-offset):
+                raise ValueError("unexpected screenshot chunk; no retry")
+            pixels.extend(data)
+            if len(pixels)//262144!=offset//262144:progress(len(pixels))
     return pixels
 
 def main():

@@ -15,7 +15,7 @@ static int en(void *v){struct fixture*m=v;++m->calls;return EXOP_OK;}
 static int rx(void*v,uint8_t*b,size_t n){struct fixture*m=v;++m->calls;assert(!m->r_pending&&n==sizeof m->rx);m->r_pending=1;m->dst=b;return EXOP_OK;}
 static int rp(void*v,size_t*n){struct fixture*m=v;++m->calls;assert(m->r_pending);if(!m->have)return EXOP_WAIT;memcpy(m->dst,m->request,sizeof m->request);m->have=m->r_pending=0;*n=m->short_rx?1:sizeof m->request;return EXOP_OK;}
 static int tx(void*v,const uint8_t*b,size_t n){struct fixture*m=v;++m->calls;assert(!m->t_pending&&n==sizeof m->tx);m->src=b;m->t_pending=1;return EXOP_OK;}
-static int tp(void*v,size_t*n){struct fixture*m=v;++m->calls;assert(m->t_pending);if(m->hold_tx)return EXOP_WAIT;const uint8_t*p=m->src;assert(exo_cmd_get(p)==MEAPI_REPLY&&exo_cmd_get(p+20)==meapi_mux_crc(p,36)&&meapi_link_padding(p,36));assert(m->replies<64);unsigned i=m->replies++;m->responses[i][0]=exo_cmd_get(p+4);m->responses[i][1]=exo_cmd_get(p+12);m->responses[i][2]=exo_cmd_get(p+24);m->t_pending=0;*n=sizeof m->tx;return EXOP_OK;}
+static int tp(void*v,size_t*n){struct fixture*m=v;++m->calls;assert(m->t_pending);if(m->hold_tx)return EXOP_WAIT;const uint8_t*p=m->src;size_t end=24+exo_cmd_get(p+16);assert(end>=36&&end<=MEAPI_MUX_FRAME);assert(exo_cmd_get(p)==MEAPI_REPLY&&exo_cmd_get(p+20)==meapi_mux_crc(p,end)&&meapi_link_padding(p,end));assert(m->replies<64);unsigned i=m->replies++;m->responses[i][0]=exo_cmd_get(p+4);m->responses[i][1]=exo_cmd_get(p+12);m->responses[i][2]=exo_cmd_get(p+24);m->t_pending=0;*n=sizeof m->tx;return EXOP_OK;}
 static int stop(void*v){struct fixture*m=v;++m->calls;++m->stops;if(m->stop_wait)return EXOP_WAIT;m->r_pending=m->t_pending=0;return EXOP_OK;}
 static void status(void*v,uint32_t*a,uint32_t*b){(void)v;*a=2;*b=1;}
 static const struct exo_passive_io io={en,rx,rp,tx,tp,stop,status};
@@ -24,6 +24,31 @@ static void steps(unsigned n){while(n--)step();}
 static void hello(uint32_t gen){assert(!f.have);memset(f.request,0,sizeof f.request);exo_cmd_put(f.request,MEAPI_HELLO);exo_cmd_put(f.request+8,gen);exo_cmd_put(f.request+20,meapi_mux_crc(f.request,24));f.have=1;}
 static void request(unsigned ch,unsigned seq,uint32_t gen,unsigned op){uint8_t v[4];exo_cmd_put(v,op);assert(!f.have);memset(f.request,0,sizeof f.request);assert(meapi_mux_encode(f.request,sizeof f.request,gen,ch,seq,v,4)==28);f.have=1;}
 static void admit(void){for(unsigned i=0;i<30;i++){step();if(!f.have&&f.link.in!=ML_READY)return;}assert(!"admission stalled");}
+static uint8_t image[MS_SIZE];
+static void read_request(unsigned seq,unsigned offset){
+    uint8_t v[8];exo_cmd_put(v,MS_READ);exo_cmd_put(v+4,offset);
+    assert(!f.have);memset(f.request,0,sizeof f.request);
+    assert(meapi_mux_encode(f.request,sizeof f.request,5000,0,seq,v,8)==32);f.have=1;
+}
+static void window_test(void){
+    memset(&f,0,sizeof f);
+    assert(meapi_link_start(&f.link,f.rx,f.tx));hello(5000);steps(24);
+    assert(ms_offer(&f.link.screen,image,MS_SIZE,5000));
+    for(unsigned w=0;w<12;w++){
+        f.hold_tx=1;
+        for(unsigned i=0;i<4;i++){
+            unsigned k=w*4+i;read_request(k+1,k*MS_CHUNK);admit();
+        }
+        f.hold_tx=0;steps(100);
+        assert(f.replies==1+(w+1)*4);
+        for(unsigned i=0;i<4;i++){
+            unsigned k=w*4+i;
+            assert(f.responses[k+1][1]==k+1&&f.responses[k+1][2]==ML_OK);
+        }
+        assert(f.link.screen.offset==(w+1)*4*MS_CHUNK);
+    }
+    puts("MEAPI screenshot window: 48 ordered reads, 12 windows PASS");
+}
 static unsigned pad_calls;
 static size_t admin_test(uint32_t gen,const struct meapi_packet *p,uint8_t *out,
         uint32_t *st,uint32_t *a,uint32_t *b){
@@ -32,6 +57,7 @@ static size_t admin_test(uint32_t gen,const struct meapi_packet *p,uint8_t *out,
     ++pad_calls;*st=ML_OK;*a=*b=0;return 0;
 }
 int main(void){
+    window_test();
     memset(&f,0,sizeof f);
     assert(meapi_link_start(&f.link,f.rx,f.tx));hello(4000);steps(24);
     f.link.admin=admin_test;

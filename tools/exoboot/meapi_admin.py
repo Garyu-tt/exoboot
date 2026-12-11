@@ -17,10 +17,11 @@ ACT_ERRORS={1:"SD_ERROR",2:"NO_CANDIDATE",3:"IMAGE_INVALID",4:"NO_MEMORY",
             9:"BACKUP_PATH",10:"BACKUP_FAILED",11:"PROMOTE_FAILED",12:"VERIFY_FAILED",
             13:"ROLLBACK_FAILED",14:"BUSY",15:"VERIFY_OLD_FAILED",16:"BOOT_TRACKED"}
 class Client:
-    def __init__(self,exchange,key,gen):
+    def __init__(self,exchange,key,gen,read_window=None):
         self.exchange=exchange;self.key=key;self.gen=gen;self.seq=0
-        self.nonce=None
+        self.nonce=None;self.read_window=read_window;self.failed=False
     def request(self,body,auth=True):
+        if self.failed:raise RuntimeError("session unusable; reconnect explicitly")
         self.seq+=1
         p=sign(self.key,self.nonce,self.gen,self.seq,body) if auth else body
         result=self.exchange(encode(REQUEST,0,self.gen,self.seq,p),self.seq)
@@ -29,6 +30,28 @@ class Client:
                 raise RuntimeError(f"Activation {ACT_ERRORS[result[1]]}; detail={result[2]} (no automatic retry)")
             raise RuntimeError(f"command {body[:4].hex()} rejected: {result[:3]}")
         return result
+    def read_batch(self,offsets):
+        if self.failed:raise RuntimeError("session unusable; reconnect explicitly")
+        offsets=tuple(offsets)
+        if not 1<=len(offsets)<=4 or any(not isinstance(o,int) or not 0<=o<3686400 for o in offsets):
+            raise ValueError("invalid read window")
+        if any(b-a!=500 for a,b in zip(offsets,offsets[1:])):
+            raise ValueError("nonconsecutive read window")
+        if self.read_window is None:
+            return [self.request(words(0x101,o),auth=False) for o in offsets]
+        if self.seq+len(offsets)>=0xffffffff:raise ValueError("sequence exhausted")
+        requests=[]
+        for o in offsets:
+            self.seq+=1
+            requests.append((encode(REQUEST,0,self.gen,self.seq,words(0x101,o)),self.seq))
+        try:
+            results=list(self.read_window(requests))
+            if len(results)!=len(requests) or any(v[0] for v in results):
+                raise RuntimeError("read window rejected or incomplete")
+            return results
+        except BaseException:
+            self.failed=True
+            raise
     def open(self):
         if self.exchange(encode(HELLO,0,self.gen,0),0)!=(0,512,4,b""):
             raise ValueError("unexpected HELLO")

@@ -32,11 +32,11 @@ def decode(payload,base):
 
 class Delta:
     def __init__(self,compressed=False):self.id=0;self.base=None;self.op=0x105 if compressed else 0x104
-    def grab(self,exchange,report=lambda n:None,between=lambda:None,clock=time.monotonic,**kw):
+    def grab(self,exchange,report=lambda n:None,between=lambda:None,clock=time.monotonic,batch=None,**kw):
         st,n,frame_id,data=exchange(struct.pack("<II",self.op,self.id))
         if st or not 0<n<=SIZE or not 0<frame_id<=0xffffffff or frame_id<=self.id or data:
             raise ValueError("invalid delta capture receipt")
-        payload=read_pixels(exchange,n,clock=clock,report=report,between=between)
+        payload=read_pixels(exchange,n,clock=clock,report=report,between=between,batch=batch)
         if not self.id and len(payload)!=SIZE and payload[:4] in (b"DLT1",b"DLT2"):
             raise ValueError("unexpected delta keyframe")
         frame=decode(payload,self.base)

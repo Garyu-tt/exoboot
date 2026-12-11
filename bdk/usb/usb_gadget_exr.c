@@ -389,7 +389,7 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     switch(op){
     case MA_INFO:
         if(n==4){
-            *st=ML_OK;*a=47;*b=admin_route?admin_route():0xffffffffu;
+            *st=ML_OK;*a=48;*b=admin_route?admin_route():0xffffffffu;
             exo_cmd_put(out,admin_pointer_samples);
             exo_cmd_put(out+4,admin_power_allowed&&admin_power_allowed());
             return 8;
