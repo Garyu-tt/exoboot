@@ -22,6 +22,8 @@ jobs:
           /tmp/exo-ns
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_network_fabric.c bdk/net/meapi_wlan.c -o /tmp/exo-nf
           /tmp/exo-nf
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_network_transport.c bdk/net/meapi_wlan.c -o /tmp/exo-nt
+          /tmp/exo-nt
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_keyboard.c -o /tmp/exo-wk
           /tmp/exo-wk
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_ipmi_settings.c -o /tmp/exo-im

@@ -17,7 +17,10 @@ static inline int da_reply(const uint8_t *b,size_t n,uint32_t xid,const uint8_t 
     for(size_t i=240;i<n;){
         unsigned code=b[i++];
         if(!code)continue;
-        if(code==255){ended=1;break;}
+        if(code==255){
+            for(;i<n;i++)if(b[i])return 0;
+            ended=1;break;
+        }
         if(i==n)return 0;
         unsigned len=b[i++];if(len>n-i)return 0;
         const uint8_t *p=b+i;i+=len;
