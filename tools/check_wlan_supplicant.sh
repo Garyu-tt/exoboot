@@ -43,7 +43,7 @@ cc -O2 -I"$src/src" -I"$src/src/utils" -DCONFIG_SAE \
 "$out/test"
 # Exercise both original WPA state machines using an in-memory queue only.
 cc -O2 -I"$src/src" -I"$src/src/utils" -DCONFIG_SAE \
-    "$root/tests/exoboot_wlan_handshake.c" "$root/bdk/net/meapi_wlan.c" "$root/bdk/net/meapi_fullmac.c" \
+    "$root/tests/exoboot_wlan_handshake.c" "$root/exoboot/core/wlan_station.c" "$root/bdk/net/meapi_wlan.c" "$root/bdk/net/meapi_fullmac.c" \
     $(find "$src/build/wpa_supplicant" -name '*.o' ! -name main.o ! -name wpa_passphrase.o) \
     -lssl -lcrypto -o "$out/handshake"
 "$out/handshake"

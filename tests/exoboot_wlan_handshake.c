@@ -10,6 +10,7 @@
 #include "rsn_supp/wpa.h"
 #include "ap/wpa_auth.h"
 #include "../exoboot/core/network_backend.h"
+#include "../exoboot/core/wlan_station.h"
 #ifdef EXO_ARM_LAB
 #include "../exoboot/core/wlan_supplicant_runtime.h"
 uint64_t exo_lab_ticket(void);
@@ -189,24 +190,20 @@ static void run(unsigned mode)
     l.auth=wpa_init(ap,&conf,&cb,&l);assert(l.auth);
     assert(wpa_init_keys(l.auth)==0);
     l.peer=wpa_auth_sta_init(l.auth,sta,NULL);assert(l.peer);
-    struct wpa_sm_ctx *sc=os_zalloc(sizeof *sc);assert(sc);
-    *sc=(struct wpa_sm_ctx){.ctx=&l,.set_state=set_state,.get_state=get_state,
+    const struct wpa_sm_ctx sc={.ctx=&l,.set_state=set_state,.get_state=get_state,
         .deauthenticate=deauth,.set_key=supp_key,.get_network_ctx=network,.get_bssid=bssid,
         .ether_send=supp_send,.get_beacon_ie=beacon,.cancel_auth_timeout=cancel,
         .alloc_eapol=alloc_eapol,.mlme_setprotection=protect};
-    l.supp=wpa_sm_init(sc);assert(l.supp);
-    struct rsn_supp_config cfg={.network_ctx=&l,.allowed_pairwise_cipher=WPA_CIPHER_CCMP,
-        .ssid=(const u8 *)"IEEE",.ssid_len=4};
-    wpa_sm_set_config(l.supp,&cfg);wpa_sm_set_own_addr(l.supp,sta);
-    assert(!wpa_sm_set_param(l.supp,WPA_PARAM_PROTO,WPA_PROTO_RSN));
-    assert(!wpa_sm_set_param(l.supp,WPA_PARAM_PAIRWISE,WPA_CIPHER_CCMP));
-    assert(!wpa_sm_set_param(l.supp,WPA_PARAM_GROUP,WPA_CIPHER_CCMP));
-    assert(!wpa_sm_set_param(l.supp,WPA_PARAM_KEY_MGMT,WPA_KEY_MGMT_PSK));
-    assert(!wpa_sm_set_param(l.supp,WPA_PARAM_RSN_ENABLED,1));
     u8 ie[128],pmk[32];size_t len=sizeof ie,ap_len;
-    assert(!wpa_sm_set_assoc_wpa_ie_default(l.supp,ie,&len));
     const u8 *ap_ie=wpa_auth_get_wpa_ie(l.auth,&ap_len);
-    assert(ap_ie&&ap_len&&!wpa_sm_set_ap_rsn_ie(l.supp,ap_ie,ap_len));
+    assert(ap_ie&&ap_len&&wst_rsn_supported(ap_ie,ap_len));
+    /* Failed configuration must leave caller output unchanged. */
+    memset(ie,0xa5,sizeof ie);size_t short_len=1;
+    assert(!wst_open(&sc,(const u8 *)"IEEE",4,sta,ap_ie,ap_len,ie,&short_len));
+    assert(short_len==1&&ie[0]==0xa5);
+    for(size_t cut=0;cut<ap_len;cut++)assert(!wst_rsn_supported(ap_ie,cut));
+    l.supp=wst_open(&sc,(const u8 *)"IEEE",4,sta,ap_ie,ap_len,ie,&len);
+    assert(l.supp);
     assert(wpa_validate_wpa_ie(l.auth,l.peer,2412,ie,len,NULL,0,NULL,0,NULL,0,NULL)==WPA_IE_OK);
     memcpy(pmk,l.pmk,32);if(mode==1)pmk[0]^=1;
     wpa_sm_set_pmk(l.supp,pmk,32,NULL,NULL);forced_memzero(pmk,sizeof pmk);
@@ -241,12 +238,35 @@ static void run(unsigned mode)
 #ifndef EXO_ARM_LAB
     printf("WPA2 in-memory %s: %u EAPOL messages PASS\n",mode==1?"wrong PMK":mode==2?"damaged message 3":"valid PMK",l.head);
 #endif
-    wpa_sm_notify_disassoc(l.supp);wpa_sm_deinit(l.supp);
+    wst_close(l.supp);
     wpa_auth_sta_deinit(l.peer);wpa_deinit(l.auth);
     forced_memzero(&l,sizeof l);
 }
+static void station_policy(void)
+{
+    static const uint8_t valid[24]={48,22,1,0,0,15,172,4,1,0,0,15,172,4,1,0,0,15,172,2,0,0,0,0};
+    uint8_t ie[24];
+    for(size_t n=20;n<=24;n+=2){
+        memcpy(ie,valid,sizeof ie);ie[1]=n-2;
+        assert(wst_rsn_supported(ie,n));
+        for(size_t cut=0;cut<n;cut++)assert(!wst_rsn_supported(ie,cut));
+    }
+    for(unsigned offset=0;offset<20;offset++)for(unsigned v=0;v<256;v++){
+        memcpy(ie,valid,sizeof ie);ie[offset]=v;
+        assert(wst_rsn_supported(ie,sizeof ie)==(v==valid[offset]));
+    }
+    for(unsigned cap=0;cap<256;cap++){
+        memcpy(ie,valid,sizeof ie);ie[20]=cap;
+        assert(wst_rsn_supported(ie,sizeof ie)==!(cap&64));
+    }
+    for(unsigned offset=22;offset<24;offset++)for(unsigned v=1;v<256;v++){
+        memcpy(ie,valid,sizeof ie);ie[offset]=v;
+        assert(!wst_rsn_supported(ie,sizeof ie));
+    }
+}
 int main(void)
 {
+    station_policy();
 #ifndef EXO_ARM_LAB
     wpa_debug_level=MSG_WARNING;wpa_debug_show_keys=0;
 #endif

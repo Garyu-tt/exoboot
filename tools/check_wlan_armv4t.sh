@@ -7,10 +7,12 @@ archive=$(realpath "${1:?Provide pinned wpa_supplicant 2.11 archive}")
 test "$(sha256sum "$archive" | cut -d ' ' -f1)" = 912ea06f74e30a8e36fbb68064d6cdff218d8d591db0fc5d75dee6c81ac7fc0a
 elf=
 lab=
+station=
+if [ -n "${4:-}" ]; then station=$(realpath -m "$4"); fi
 if [ -n "${3:-}" ]; then lab=$(realpath -m "$3"); fi
 if [ -n "${2:-}" ]; then elf=$(realpath -m "$2"); fi
 lab_defs=
-if [ -n "$lab" ]; then lab_defs="-DCONFIG_NO_RANDOM_POOL -DEXO_WPA_ARENA"; fi
+if [ -n "$lab" ] || [ -n "$station" ]; then lab_defs="-DCONFIG_NO_RANDOM_POOL -DEXO_WPA_ARENA"; fi
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT HUP INT TERM
 tar -xzf "$archive" -C "$out"
@@ -56,7 +58,7 @@ if [ -n "$lab" ]; then
             -DEXO_ARM_LAB -DEXO_WPA_ARENA -DCONFIG_NO_RANDOM_POOL -DCONFIG_NO_RADIUS -DCONFIG_NO_VLAN \
             -include compat.h -I"$root/exoboot/core" -I"$src" -I"$src/utils" -c "$src/$f" -o "lab-$(basename "$f" .c).o"
     done
-    for f in tests/exoboot_wlan_arm_lab.c tests/exoboot_wlan_handshake.c bdk/net/meapi_wlan.c bdk/net/meapi_fullmac.c exoboot/core/wlan_supplicant_time.c exoboot/core/wlan_supplicant_memory.c exoboot/core/wlan_supplicant_runtime.c; do
+    for f in tests/exoboot_wlan_arm_lab.c tests/exoboot_wlan_handshake.c bdk/net/meapi_wlan.c bdk/net/meapi_fullmac.c exoboot/core/wlan_supplicant_time.c exoboot/core/wlan_supplicant_memory.c exoboot/core/wlan_supplicant_runtime.c exoboot/core/wlan_station.c; do
         "${CC:-arm-none-eabi-gcc}" -march=armv4t -mtune=arm7tdmi -Os -std=gnu11 \
             -ffreestanding -ffunction-sections -fdata-sections \
             -DEXO_ARM_LAB -DEXO_WPA_ARENA -DCONFIG_NO_STDOUT_DEBUG -DCONFIG_NO_WPA_MSG \
@@ -68,4 +70,28 @@ if [ -n "$lab" ]; then
         -Wl,--gc-sections,-e,_start,-Ttext=0x10000 lab-*.o core.o -o "$lab"
     "${READELF:-arm-none-eabi-readelf}" -A "$lab"
     printf 'ARMv4T handshake laboratory ELF built\n'
+fi
+
+if [ -n "$station" ]; then
+    for f in wlan_station wlan_supplicant_time wlan_supplicant_memory wlan_supplicant_runtime; do
+        "${CC:-arm-none-eabi-gcc}" -march=armv4t -mtune=arm7tdmi -Os -std=gnu11 \
+            -ffreestanding -ffunction-sections -fdata-sections \
+            -DEXO_WPA_ARENA -DCONFIG_NO_RANDOM_POOL -DCONFIG_NO_STDOUT_DEBUG -DCONFIG_NO_WPA_MSG \
+            -include compat.h -I"$root/exoboot/core" -I"$src" -I"$src/utils" \
+            -c "$root/exoboot/core/$f.c" -o "station-$f.o"
+    done
+    "${LD:-arm-none-eabi-ld}" -r --gc-sections \
+        -u wst_open -u wst_close -u wsr_begin -u wsr_end -u wsr_poll \
+        -u wpa_sm_set_pmk -u wpa_sm_notify_assoc -u wpa_sm_rx_eapol \
+        -o "$station" core.o station-*.o
+    "${SIZE:-arm-none-eabi-size}" "$station"
+    "${NM:-arm-none-eabi-nm}" -u "$station"
+    "${READELF:-arm-none-eabi-readelf}" -A "$station" >station-attributes.txt
+    grep -q 'Tag_CPU_arch: v4T' station-attributes.txt
+    "${NM:-arm-none-eabi-nm}" "$station" >station-symbols.txt
+    if grep -Eq '[[:space:]](wpa_auth_.*|exo_lab_.*|_start|main)$' station-symbols.txt; then
+        echo 'Unexpected laboratory/authenticator symbol in station object' >&2
+        exit 1
+    fi
+    printf 'Station-only relocatable link PASS; not a firmware image\n'
 fi
