@@ -66,6 +66,8 @@ retained. This is not yet an automatically started background service.
 - [x] R60: pure reference contract for physical ownership, virtual NICs, IPv4 profiles and forwarding-mode selection.
 - [x] R61: scoped USB poll diagnostics and compile-qualified one-shot watchdog candidate (default disarmed).
 - [ ] Hardware watchdog activation, physical recovery and storage/DMA qualification.
+- [x] R62: resident ownership/handoff policy contract; host-model acceptance only.
+- [ ] Actual resident supervisor, memory/DMA isolation and qualified guest handoff.
 - [ ] Preboot WLAN backend and measured ownership/handoff; reuse compatible existing drivers.
 - [ ] Packet routing/bridge/NAT, DHCP/ARP and network conflict validation.
 - [ ] Shared WLAN control plane and protected network profile store.
