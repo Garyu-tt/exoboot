@@ -1,0 +1,150 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#include <assert.h>
+#include <stdio.h>
+#include "../exoboot/core/network_backend.h"
+static const uint8_t mac[6]={2,1,2,3,4,5},server[6]={2,1,2,3,4,6};
+static unsigned frames,accept=1;
+#define BASE 0x1000u
+#define DATA (BASE+4096)
+static uint8_t ram[8192],snapshot[8192],frame[14];
+static struct exo_gmem_region region={BASE,sizeof ram,ram,3};
+static struct exo_gmem mem={&region,1};
+static const struct vn_layout rx={8,BASE,BASE+128,BASE+160},tx={8,BASE+256,BASE+384,BASE+416};
+static const uint8_t guest[6]={2,1,2,3,4,7};
+static uint8_t *at(uint64_t a){return ram+(size_t)(a-BASE);}
+static void queues(struct vnc_device *v)
+{
+    memset(ram,0,sizeof ram);
+    assert(vnc_status(v,1)&&vnc_status(v,3)&&vnc_features(v,VNC_FEATURES)&&
+        vnc_status(v,11)&&vnc_configure(v,&mem,rx,tx)&&vnc_status(v,15));
+    memset(frame,255,6);memcpy(frame+6,guest,6);frame[12]=8;
+    uint8_t *p=at(tx.desc);vq_put32(p,DATA);vq_put32(p+8,26);
+    memcpy(at(DATA)+12,frame,14);vq_put16(at(tx.avail)+2,1);
+    p=at(rx.desc);vq_put32(p,DATA+64);vq_put32(p+8,26);vq_put16(p+12,VQ_WRITE);
+    vq_put16(at(rx.avail)+2,1);
+}
+
+static int send(void *ctx,enum nt_endpoint ep,uint64_t ticket,uint32_t gen,const uint8_t *f,size_t n)
+{
+    struct nb_backend *b=ctx;
+    assert(b->net.busy&&ticket==b->net.fabric.uplink.generation);
+    if(ep==NT_GUEST){
+        assert(gen==b->net.fabric.guest.generation&&n==14&&!memcmp(f,frame,n));
+        frames++;return accept;
+    }
+    assert(ep==NT_MANAGEMENT&&!gen&&(n==DE_PACKET||n==AP_FRAME));
+    assert(!nb_poll(b,b->epoch,b->last_seen));
+    assert(de_broadcast(f));frames++;return accept;
+}
+static void le32(uint8_t *p,uint32_t v)
+{for(unsigned i=0;i<4;i++)p[i]=v>>(i*8);}
+static void record(uint8_t *raw)
+{
+    const uint8_t rsn[]={48,18,1,0,0,15,172,4,1,0,0,15,172,4,1,0,0,15,172,2};
+    memset(raw,0,148);le32(raw,109);le32(raw+4,148);
+    raw[8]=2;raw[13]=1;raw[16]=16;raw[18]=1;raw[19]='x';
+    raw[78]=196;raw[79]=255;raw[116]=128;le32(raw+120,sizeof rsn);
+    memcpy(raw+128,rsn,sizeof rsn);
+}
+static void reply(uint8_t *out,unsigned type)
+{
+    uint8_t p[DC_PACKET]={0};
+    p[0]=2;p[1]=1;p[2]=6;dc_put32(p+4,123);dc_put32(p+16,0xc0a80122);
+    memcpy(p+28,mac,6);dc_put32(p+236,0x63825363);
+    const uint8_t opts[]={53,1,0,54,4,192,168,1,1,1,4,255,255,255,0,
+        3,4,192,168,1,1,51,4,0,0,0,60,255};
+    memcpy(p+240,opts,sizeof opts);p[242]=type;
+    de_wrap(out,server,mac,0xc0a80101,UINT32_MAX,67,68,p);
+}
+int main(void)
+{
+    unsigned cases=0;
+    for(unsigned mode=0;mode<10;mode++){
+        struct nb_backend b={0};
+        uint8_t raw[148],wire[DE_PACKET];record(raw);
+        struct fm_record r={raw,sizeof raw,2412};
+        struct wp_list p={.count=1,.item={{.id={1},.ref={2},.ssid={'x'},.len=1,.security=WP_WPA2}}};
+        uint64_t t=0;
+        assert(nb_attach(&b,7,0,send,&b));
+        assert(!nb_scan(&b,6,1,&r,1,0));
+        assert(nb_scan(&b,7,1,&r,1,0)&&b.cache.ap[0].security==NW_WPA2);
+        assert(!nb_scan(&b,7,1,&r,1,0));
+        assert(!nb_select(&b,7,2,&p,p.item[0].id,0,127,0,&t));
+        assert(nb_select(&b,7,1,&p,p.item[0].id,0,127,0,&t));
+        struct ns_target actual=b.net.fabric.uplink.target;
+        assert(!nb_associated(&b,7,1,t+1,&actual,127,123,mac,1));
+        if(mode==0){
+            actual.security=NW_OPEN;
+            assert(!nb_associated(&b,7,1,t,&actual,127,123,mac,1));
+            assert(b.net.fabric.uplink.phase==NS_DRAINING);cases++;continue;
+        }
+        if(mode==1){
+            assert(!nb_associated(&b,7,1,t,&actual,127,0,mac,1));
+            assert(b.net.fabric.uplink.phase==NS_DRAINING);cases++;continue;
+        }
+        assert(nb_associated(&b,7,1,t,&actual,127,123,mac,1));
+        assert(!nb_health(&b,7,1,1,1));
+        assert(nb_poll(&b,7,1));reply(wire,2);
+        assert(!nb_ingress(&b,6,t,wire,sizeof wire,2));
+        assert(nb_ingress(&b,7,t,wire,sizeof wire,2)&&nb_poll(&b,7,2));
+        reply(wire,5);assert(nb_ingress(&b,7,t,wire,sizeof wire,3));
+        assert(!nb_commit(&b,7,t,127,1,3));
+        for(unsigned i=0;i<3;i++){
+            uint32_t now=3+i*1000;
+            assert(nb_health(&b,7,2+i,1,now));
+            assert(nb_poll(&b,7,now));
+        }
+        assert(!nb_commit(&b,7,t,127,0,3003));
+        assert(nb_commit(&b,7,t,127,1,3003));
+        assert(b.net.fabric.uplink.phase==NS_ONLINE);
+        assert(!nb_guest_prepare(&b,7,NF_LINUX,mac,1,3003));
+        assert(nb_guest_prepare(&b,7,NF_LINUX,guest,1,3003));
+        queues(&b.net.fabric.guest);uint32_t gen=b.net.fabric.guest.generation;
+        assert(!nb_guest_bind(&b,7,t,gen,0,3003));
+        assert(nb_guest_bind(&b,7,t,gen,1,3003));
+        accept=0;memcpy(snapshot,ram,sizeof ram);
+        assert(nb_guest_tx(&b,7,gen,3003)==VN_BUSY&&!memcmp(snapshot,ram,sizeof ram));
+        accept=1;
+        assert(nb_guest_tx(&b,7,gen,3003)==VN_OK);
+        assert(nb_guest_rx(&b,7,t,gen,frame,14,3003)==VN_OK);
+        assert(!memcmp(at(DATA+64)+12,frame,14));
+
+        if(mode==2){assert(!nb_health(&b,7,5,0,3004)&&b.fault&&!b.net.fabric.guest.link);cases++;continue;}
+        if(mode==3){assert(!nb_poll(&b,7,4003)&&b.fault&&!b.net.fabric.guest.link);cases++;continue;}
+        assert(!nb_lost(&b,6,5,t,3004));
+        assert(!nb_lost(&b,7,5,t+1,3004));
+        assert(nb_lost(&b,7,5,t,3004)&&b.net.fabric.uplink.phase==NS_DRAINING);
+        assert(!b.net.fabric.guest.link);
+        if(mode==5){
+            assert(!nb_poll(&b,7,5004)&&b.fault);cases++;continue;
+        }
+        if(mode==6){
+            assert(!nb_retire(&b,7,5,t,1,3005));
+            assert(b.net.fabric.uplink.phase==NS_DRAINING);
+        }
+
+        if(mode==4){assert(!nb_retire(&b,7,6,t,0,3005)&&b.fault&&!b.net.fabric.guest.link);cases++;continue;}
+        assert(!nb_detach(&b,7,1,3005));
+        assert(nb_retire(&b,7,6,t,1,3005));
+        assert(!nb_detach(&b,7,0,3005)&&nb_detach(&b,7,1,3005));
+        assert(!nb_attach(&b,7,3006,send,&b)&&nb_attach(&b,8,3006,send,&b));
+        assert(!b.cache.count&&!nb_health(&b,7,99,1,3006));
+        assert(!nb_guest_bind(&b,8,t,gen,1,3006));
+        if(mode==7){
+            raw[0]=0;assert(!nb_scan(&b,8,1,&r,1,3006)&&!b.cache.count);cases++;continue;
+        }
+        assert(nb_scan(&b,8,1,&r,1,3006));
+        uint64_t next;assert(nb_select(&b,8,1,&p,p.item[0].id,0,127,3006,&next)&&next>t);
+        if(mode==8){
+            assert(!nb_associated(&b,8,1,next,&actual,127,124,guest,3007));
+            assert(b.net.fabric.uplink.phase==NS_DRAINING);
+        }else if(mode==9){
+            assert(nb_associated(&b,8,1,next,&actual,127,124,mac,3007));
+            assert(!nb_ingress(&b,8,t,wire,sizeof wire,3007));
+            assert(!nb_guest_bind(&b,8,next,gen,1,3007));
+        }
+
+        cases++;
+    }
+    printf("FullMAC normalized backend lifecycle: %u cases PASS (%u frames)\n",cases,frames);
+}
