@@ -58,6 +58,9 @@ int  sd_init_retry(bool power_cycle);
 int  sd_initialize(bool power_cycle);
 int  sd_mount();
 void sd_unmount();
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+int sd_unmount_checked(void); // 0 success; exclusive ownership and closed handles required.
+#endif
 void sd_end();
 bool sd_is_gpt();
 void *sd_file_read(const char *path, u32 *fsize);

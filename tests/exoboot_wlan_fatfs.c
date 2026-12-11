@@ -20,6 +20,7 @@ static struct fs_session session;
 static struct ob_context block_context;
 static struct exo_block block;
 static unsigned mounted,formatting,fail_flush,reads,writes,syncs;
+static uint64_t fail_offset=UINT64_MAX;
 void gfx_printf(const char *s,...){(void)s;}
 void *ff_memalloc(UINT n){return malloc(n);}
 void ff_memfree(void *p){free(p);}
@@ -32,6 +33,7 @@ static enum ob_completion read_bytes(void *ctx,uint64_t off,void *out,size_t n)
 static enum ob_completion write_bytes(void *ctx,uint64_t off,const void *in,size_t n)
 {
     (void)ctx;assert(medium.inflight&&off+n<=sizeof disk);
+    if(off==fail_offset)return OB_ERROR;
     memcpy(disk+off,in,n);writes++;return OB_OK;
 }
 static enum ob_completion sync_bytes(void *ctx)
@@ -78,7 +80,7 @@ static int mount_fs(void *ctx)
     return f_chdir("0:/exoboot")==FR_OK&&f_chdrive("1:")==FR_OK;
 }
 static int flush_fs(void *ctx)
-{(void)ctx;return disk_ioctl(0,CTRL_SYNC,NULL)==RES_OK;}
+{(void)ctx;return f_sync_volume(&volume)==FR_OK;}
 static int unmount_fs(void *ctx)
 {
     (void)ctx;
@@ -148,6 +150,28 @@ int main(void)
     assert(wp_equal(&recovered,&old)&&fs_close(&session));cases++;
     wd_close(&d);assert(wd_begin(&d,&recovered)&&wd_step(&d,WD_PLUS));
     assert(wd_save(&d,&source,&storage)==WD_SAVED&&source==WP_PRIMARY);cases++;
+    /* Test volume sync against actual mounted FatFs. Use disposable
+     * tail sectors for synthetic mirror/FSInfo states, not live FAT. */
+    assert(fs_open(&session)==1);
+    FATFS saved=volume,foreign=volume;
+    assert(f_sync_volume(&foreign)==FR_INVALID_OBJECT);cases++;
+    volume.fatbase=SECTORS-4;volume.fsize=1;volume.n_fats=2;
+    volume.winsect=volume.fatbase;volume.wflag=1;
+    memset(volume.win,0x51,sizeof volume.win);
+    fail_offset=(uint64_t)(SECTORS-3)*512;
+    assert(f_sync_volume(&volume)==FR_DISK_ERR&&volume.wflag==1);
+    fail_offset=UINT64_MAX;
+    assert(f_sync_volume(&volume)==FR_OK&&!volume.wflag);
+    assert(!memcmp(disk+(SECTORS-4)*512u,disk+(SECTORS-3)*512u,512));cases++;
+    volume=saved;
+    volume.fs_type=FS_FAT32;volume.volbase=SECTORS-2;volume.fsi_flag=1;
+    fail_offset=(uint64_t)(SECTORS-1)*512;
+    assert(f_sync_volume(&volume)==FR_DISK_ERR&&volume.fsi_flag==1);
+    fail_offset=UINT64_MAX;
+    assert(f_sync_volume(&volume)==FR_OK&&!volume.fsi_flag);cases++;
+    volume=saved;
+    assert(fs_close(&session));
+    assert(f_sync_volume(&volume)==FR_INVALID_OBJECT);cases++;
     fail_flush=1;
     assert(wd_save(&d,&source,&storage)==WD_UNCERTAIN&&medium.state==SO_FAULT);
     assert(!so_claim(&medium,SO_USB,SO_READ,SO_READY,&usb));cases++;

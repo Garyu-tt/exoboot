@@ -238,6 +238,25 @@ static void _sd_deinit(bool deinit)
 	sd_mounted = false;
 }
 
+/* Opt-in strict retirement path. Not a lock: caller must already hold
+ * exclusive SD ownership, with every FIL/DIR closed and DMA retired.
+ * Keep mounted bookkeeping on failure; never silently discard caches.
+ * Existing legacy callers are deliberately unchanged. */
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+int sd_unmount_checked(void)
+{
+    if (!sd_init_done || !sd_mounted || !sd_storage.initialized ||
+        !sdmmc_get_sd_inserted())
+        return 1;
+    if (f_sync_volume(&sd_fs) != FR_OK ||
+        sdmmc_storage_sd_ready(&sd_storage) ||
+        f_unmount("0:") != FR_OK)
+        return 1;
+    sd_mounted = false;
+    return 0;
+}
+#endif
+
 void sd_unmount() { _sd_deinit(false); }
 void sd_end()     { _sd_deinit(true); }
 
