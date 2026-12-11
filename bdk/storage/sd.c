@@ -32,6 +32,12 @@ static bool sd_mounted = false;
 static bool sd_init_done = false;
 static bool insertion_event = false;
 static struct sd_identity_state sd_identity_state;
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+enum sd_fat_phase { SD_FAT_IDLE,SD_FAT_HELD,SD_FAT_FAULT };
+static enum sd_fat_phase sd_fat_phase;
+static uint64_t sd_fat_generation;
+static struct sd_identity sd_fat_identity;
+#endif
 static u16  sd_errors[3] = { 0 }; // Init and Read/Write errors.
 static u32  sd_mode = SD_DEFAULT_SPEED;
 
@@ -198,6 +204,9 @@ int sd_initialize(bool power_cycle)
 int sd_mount()
 {
 #if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+    if (sd_fat_phase != SD_FAT_IDLE) return 1;
+#endif
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
     if (f_volume_registered(&sd_fs,"0:")) {
         /* Never reset a faulted registration via the mount fast path. */
         if (!sd_init_done || !f_volume_ready(&sd_fs,"0:")) return 1;
@@ -251,6 +260,9 @@ int sd_mount()
 
 static void _sd_deinit(bool deinit)
 {
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+    if (sd_fat_phase != SD_FAT_IDLE) return;
+#endif
 #if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
     /* Registration outlives controller initialization on some failures.
      * A guarded refusal must not be followed by controller shutdown. */
@@ -307,7 +319,7 @@ int sd_identity_matches(const struct sd_identity *id)
  * Keep mounted bookkeeping on failure; never silently discard caches.
  * Existing legacy callers are deliberately unchanged. */
 #if !FF_FS_READONLY && !FF_FS_REENTRANT
-int sd_unmount_checked(void)
+static int _sd_unmount_checked(void)
 {
     struct sd_identity id;
     if (!f_volume_ready(&sd_fs,"0:") || !sd_identity_snapshot(&id))
@@ -321,6 +333,61 @@ int sd_unmount_checked(void)
     sd_mounted = false;
     return 0;
 }
+int sd_unmount_checked(void)
+{
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+    if (sd_fat_phase != SD_FAT_IDLE) return 1;
+#endif
+    return _sd_unmount_checked();
+}
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+/* Requires a fresh mount, not adoption of another client's registration.
+ * Serialized caller must prevent other FatFs users during the lease.
+ * A token is cooperative lifetime accounting, not an auth capability. */
+int sd_fat_begin(struct sd_fat_ticket *out)
+{
+    if (sd_fat_phase == SD_FAT_FAULT) return -1;
+    if (!out || sd_fat_phase != SD_FAT_IDLE || f_volume_occupied("0:"))
+        return 0;
+    if (sd_fat_generation == UINT64_MAX) {
+        sd_fat_phase = SD_FAT_FAULT;
+        return -1;
+    }
+    if (sd_mount()) return 0;
+    if (f_guard_volume(&sd_fs) != FR_OK ||
+        !sd_identity_snapshot(&sd_fat_identity)) {
+        sd_fat_phase = SD_FAT_FAULT;
+        return -1;
+    }
+    sd_fat_generation++;
+    sd_fat_phase = SD_FAT_HELD;
+    out->generation = sd_fat_generation;
+    return 1;
+}
+int sd_fat_current(const struct sd_fat_ticket *ticket)
+{
+    if (!ticket || !ticket->generation || ticket->generation != sd_fat_generation ||
+        sd_fat_phase != SD_FAT_HELD) return 0;
+    if (!sd_guard_active() || !sd_identity_matches(&sd_fat_identity) ||
+        !f_volume_ready(&sd_fs,"0:")) {
+        sd_fat_phase = SD_FAT_FAULT;
+        return 0;
+    }
+    return 1;
+}
+int sd_fat_end(const struct sd_fat_ticket *ticket)
+{
+    if (!sd_fat_current(ticket)) return 0;
+    /* Busy handles are a clean refusal, not an uncertain write. */
+    if (sd_fs.open_handles) return 0;
+    if (_sd_unmount_checked()) {
+        sd_fat_phase = SD_FAT_FAULT;
+        return 0;
+    }
+    sd_fat_phase = SD_FAT_IDLE;
+    return 1;
+}
+#endif
 #endif
 
 void sd_unmount() { _sd_deinit(false); }

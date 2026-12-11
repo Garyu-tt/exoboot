@@ -3666,6 +3666,12 @@ FRESULT f_mount (
 /* Opt in only after an exclusive, successful mount. No adoption of
  * open handles. Guard is cooperative, not a raw-device or DMA lock. */
 /* Inspect exact registration without implicitly mounting or flushing. */
+int f_volume_occupied(const TCHAR *path)
+{
+    if (!path) return 0;
+    int vol = get_ldnumber(&path);
+    return vol >= 0 && FatFs[vol] != NULL;
+}
 int f_volume_registered(FATFS *fs,const TCHAR *path)
 {
     if (!fs || !path) return 0;

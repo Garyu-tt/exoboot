@@ -65,6 +65,16 @@ void sd_identity_invalidate(void);
 int sd_guard_active(void);
 #if !FF_FS_READONLY && !FF_FS_REENTRANT
 int sd_unmount_checked(void); // 0 success; exclusive ownership and closed handles required.
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+/* Cooperative local FAT transaction. Caller supplies exclusive serialized
+ * execution and retired prior I/O; no production client enabled yet.
+ * Begin: 1 acquired, 0 unavailable/busy, -1 quarantined.
+ * End: 1 clean retirement, 0 refusal/fault. No automatic recovery. */
+struct sd_fat_ticket { uint64_t generation; };
+int sd_fat_begin(struct sd_fat_ticket *out);
+int sd_fat_current(const struct sd_fat_ticket *ticket);
+int sd_fat_end(const struct sd_fat_ticket *ticket);
+#endif
 #endif
 void sd_end();
 bool sd_is_gpt();

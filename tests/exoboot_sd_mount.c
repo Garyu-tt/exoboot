@@ -85,5 +85,23 @@ int main(void)
     assert(f_unmount("0:")==FR_OK); /* Legacy direct unmount, stale SD flag. */
     assert(sd_mount()==0&&f_volume_ready(&sd_fs,"0:"));cases++;
     sd_end();assert(!sd_get_card_mounted()&&!sd_get_card_initialized());
+    struct sd_fat_ticket t={0},other={.generation=99};
+    assert(sd_mount()==0);
+    assert(!sd_fat_begin(&other)&&other.generation==99);
+    sd_unmount();cases++;
+    assert(sd_fat_begin(&t)==1&&sd_fat_current(&t)&&sd_guard_active());
+    assert(!sd_fat_begin(&other)&&other.generation==99&&sd_mount()!=0);
+    assert(sd_unmount_checked()!=0&&!sd_fat_end(&other));
+    sd_end();assert(sd_fat_current(&t));cases++;
+    assert(f_open(&file,"0:/test",FA_READ)==FR_OK);
+    assert(!sd_fat_end(&t)&&sd_fat_current(&t));
+    assert(f_close(&file)==FR_OK&&sd_fat_end(&t)&&!sd_fat_current(&t));cases++;
+    assert(sd_fat_begin(&other)==1&&other.generation>t.generation);
+    assert(!sd_fat_end(&t)&&sd_fat_current(&other)&&sd_fat_end(&other));cases++;
+    assert(sd_fat_begin(&t)==1);
+    fail_sync=1;assert(!sd_fat_end(&t)&&!sd_fat_current(&t)&&sd_guard_active());
+    fail_sync=0;e=ends;
+    assert(sd_fat_begin(&other)==-1&&!sd_fat_end(&t)&&sd_unmount_checked()!=0);
+    sd_end();assert(ends==e&&f_volume_registered(&sd_fs,"0:"));cases++;
     printf("Nyx SD mount lifecycle: %u cases PASS\n",cases);
 }
