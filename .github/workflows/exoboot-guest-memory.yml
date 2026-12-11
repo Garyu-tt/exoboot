@@ -100,3 +100,6 @@ jobs:
           persist-credentials: false
       - run: EXTRA_CFLAGS=-fsanitize=address,undefined sh tools/check_ipmi_mbedtls.sh .deps/mbedtls
       - run: EXTRA_CFLAGS=-fsanitize=address,undefined sh tools/check_wlan_mbedtls.sh .deps/mbedtls
+
+      - run: curl --fail --location --retry 2 --max-time 60 -o /tmp/exo-wpa-2.11.tar.gz https://w1.fi/releases/wpa_supplicant-2.11.tar.gz
+      - run: sh tools/check_wlan_supplicant.sh /tmp/exo-wpa-2.11.tar.gz .deps/mbedtls
