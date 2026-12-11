@@ -9,7 +9,12 @@
 #include "crypto/sha1.h"
 #include "rsn_supp/wpa.h"
 #include "ap/wpa_auth.h"
-#include "../exoboot/core/network_session.h"
+#include "../exoboot/core/network_backend.h"
+#ifdef EXO_ARM_LAB
+#include "../exoboot/core/wlan_supplicant_runtime.h"
+uint64_t exo_lab_ticket(void);
+static int runtime_ready(void *ctx,uint64_t ticket){(void)ctx;return wsr_ready(ticket);}
+#endif
 #include <assert.h>
 static const u8 ap[6]={2,1,2,3,4,5},sta[6]={2,1,2,3,4,6};
 struct packet { unsigned to_sta;size_t len;u8 bytes[2048]; };
@@ -22,8 +27,72 @@ struct lab {
     unsigned head,tail,authorized,ptk,gtk,ap_ptk,failed,protection;
     int eapol[8];
     u8 pmk[32],supp_ptk[16],auth_ptk[16];
-    unsigned mode;
+    unsigned mode,management_frames;
 };
+/* Independent synthetic Ethernet server; no real network or forwarding.
+ * Use the existing backend and real DHCP/ARP packet parsers. */
+static int management(void *ctx,enum nt_endpoint ep,uint64_t ticket,uint32_t gen,
+    const uint8_t *frame,size_t n)
+{
+    struct lab *l=ctx;
+    assert(ep==NT_MANAGEMENT&&ticket&&!gen&&l->authorized);
+    assert(de_broadcast(frame)&&!memcmp(frame+6,sta,6));
+    if(n==DE_PACKET){
+        assert(de_u16(frame+12)==0x0800);
+        assert(!de_finish(de_sum(0,frame+14,20)));
+        assert(!de_udp_sum(frame+14,frame+34,n-34));
+        assert(frame[DE_HEAD+242]==(l->management_frames==0?1:3));
+    }else assert(n==AP_FRAME&&de_u16(frame+12)==0x0806);
+    l->management_frames++;return 1;
+}
+static void lab_le32(uint8_t *p,uint32_t v)
+{for(unsigned i=0;i<4;i++)p[i]=v>>(i*8);}
+static void scan_record(uint8_t raw[148])
+{
+    static const uint8_t rsn[]={48,18,1,0,0,15,172,4,1,0,0,15,172,4,1,0,0,15,172,2};
+    memset(raw,0,148);lab_le32(raw,109);lab_le32(raw+4,148);
+    memcpy(raw+8,ap,6);raw[16]=16;raw[18]=4;memcpy(raw+19,"IEEE",4);
+    raw[78]=196;raw[79]=255;raw[116]=128;lab_le32(raw+120,sizeof rsn);
+    memcpy(raw+128,rsn,sizeof rsn);
+}
+static void server_reply(uint8_t out[DE_PACKET],unsigned type)
+{
+    uint8_t p[DC_PACKET]={0};
+    p[0]=2;p[1]=1;p[2]=6;dc_put32(p+4,123);dc_put32(p+16,0xc0a80122);
+    memcpy(p+28,sta,6);dc_put32(p+236,0x63825363);
+    const uint8_t opts[]={53,1,0,54,4,192,168,1,1,1,4,255,255,255,0,
+        3,4,192,168,1,1,51,4,0,0,0,60,255};
+    memcpy(p+240,opts,sizeof opts);p[242]=type;
+    de_wrap(out,ap,sta,0xc0a80101,UINT32_MAX,67,68,p);
+}
+static void address(struct lab *l,struct nb_backend *b,uint64_t ticket)
+{
+    const unsigned proof=NS_BACKEND|NS_EXCLUSIVE|NS_LINK_AUTH;
+    uint8_t wire[DE_PACKET];
+    assert(nb_associated(b,7,1,ticket,&b->net.fabric.uplink.target,proof,123,sta,1));
+    assert(nb_poll(b,7,1));server_reply(wire,2);
+    assert(!nb_ingress(b,7,ticket+1,wire,sizeof wire,2));
+    assert(nb_ingress(b,7,ticket,wire,sizeof wire,2)&&nb_poll(b,7,2));
+    server_reply(wire,5);assert(nb_ingress(b,7,ticket,wire,sizeof wire,3));
+    assert(!nb_commit(b,7,ticket,proof,1,3));
+    for(unsigned i=0;i<3;i++){
+        uint32_t now=3+i*1000;
+        assert(nb_health(b,7,2+i,1,now)&&nb_poll(b,7,now));
+    }
+    assert(!nb_commit(b,7,ticket,proof,0,3003));
+    assert(nb_commit(b,7,ticket,proof,1,3003));
+    assert(b->net.fabric.uplink.phase==NS_ONLINE&&
+        b->net.fabric.uplink.lease.address==0xc0a80122&&
+        b->net.fabric.uplink.mode==NS_ISOLATED&&l->management_frames==5);
+    /* Authenticated management connection does not establish guest forwarding. */
+    const uint8_t guest[6]={2,1,2,3,4,7};
+    assert(nb_guest_prepare(b,7,NF_LINUX,guest,1,3003));
+    assert(!nb_guest_bind(b,7,ticket,b->net.fabric.guest.generation,1,3003));
+    assert(!b->net.fabric.guest.link);
+    assert(nb_lost(b,7,5,ticket,3004)&&!b->net.fabric.uplink.lease.address);
+    assert(!nb_poll(b,7,3004));
+    assert(nb_retire(b,7,6,ticket,1,3005)&&nb_detach(b,7,1,3005));
+}
 static int enqueue(struct lab *l,unsigned to_sta,const u8 *data,size_t n)
 {
     assert(l->tail<16&&n<=sizeof l->q[0].bytes&&n>=4);
@@ -97,10 +166,19 @@ int exo_lab_next_timeout(void);
 static void run(unsigned mode)
 {
     struct lab l={.state=WPA_ASSOCIATED,.mode=mode};
-    struct ns_session session={0};uint64_t ticket=0;
-    struct nw_cache cache={.epoch=1,.sequence=1,.count=1,
-        .ap={{.bssid={2,1,2,3,4,5},.ssid={'I','E','E','E'},.ssid_len=4,.security=NW_WPA2,.mhz=2412}}};
-    assert(ns_begin(&session,&cache,0,0,NS_BACKEND|NS_EXCLUSIVE,&ticket));
+    struct nb_backend backend={0};uint64_t ticket=0;
+    uint8_t raw[148];scan_record(raw);struct fm_record row={raw,sizeof raw,2412};
+    struct wp_list profiles={.count=1,.item={{.id={1},.ref={2},.ssid={'I','E','E','E'},
+        .len=4,.security=WP_WPA2}}};
+    assert(nb_attach(&backend,7,0,management,&l));
+    assert(nb_scan(&backend,7,1,&row,1,0));
+    assert(nb_select(&backend,7,1,&profiles,profiles.item[0].id,0,NS_BACKEND|NS_EXCLUSIVE,0,&ticket));
+#ifdef EXO_ARM_LAB
+    assert(!nb_bind_scope(&backend,7,ticket,exo_lab_ticket()+1,runtime_ready,NULL,0));
+    assert(nb_bind_scope(&backend,7,ticket,exo_lab_ticket(),runtime_ready,NULL,0));
+#endif
+    struct ns_session *session=&backend.net.fabric.uplink;
+    assert(!nb_poll(&backend,7,0)&&!l.management_frames);
     assert(pbkdf2_sha1("password",(const u8 *)"IEEE",4,4096,l.pmk,32)==0);
     struct wpa_auth_config conf={.wpa=WPA_PROTO_RSN,.wpa_key_mgmt=WPA_KEY_MGMT_PSK,
         .wpa_pairwise=WPA_CIPHER_CCMP,.rsn_pairwise=WPA_CIPHER_CCMP,.wpa_group=WPA_CIPHER_CCMP,
@@ -144,7 +222,8 @@ static void run(unsigned mode)
 #endif
     while(l.head<l.tail){
         struct packet *p=&l.q[l.head++];
-        assert(session.phase==NS_ASSOCIATING);
+        assert(session->phase==NS_ASSOCIATING);
+        assert(!nb_poll(&backend,7,0)&&!l.management_frames);
         if(mode==2&&l.head==3){assert(p->to_sta);p->bytes[p->len-1]^=1;}
         if(p->to_sta)wpa_sm_rx_eapol(l.supp,ap,p->bytes,p->len,FRAME_NOT_ENCRYPTED);
         else wpa_receive(l.auth,l.peer,p->bytes,p->len);
@@ -152,11 +231,12 @@ static void run(unsigned mode)
     if(!mode||mode==3){
         assert(l.state==WPA_COMPLETED&&l.authorized&&l.ptk==1&&l.gtk==1&&l.ap_ptk==1);
         assert(l.head==(mode==3?5:4)&&!memcmp(l.supp_ptk,l.auth_ptk,16));
-        assert(ns_associated(&session,ticket,&session.target,NS_BACKEND|NS_EXCLUSIVE|NS_LINK_AUTH,1));
-        assert(session.phase==NS_ADDRESSING);
+        address(&l,&backend,ticket);
     }else{
         assert(l.state!=WPA_COMPLETED&&!l.authorized&&!l.ptk&&!l.gtk&&!l.ap_ptk);
-        assert(ns_disconnect(&session,ticket,1)&&session.phase==NS_DRAINING);
+        assert(!nb_poll(&backend,7,1)&&!l.management_frames);
+        assert(nb_lost(&backend,7,1,ticket,1)&&session->phase==NS_DRAINING);
+        assert(nb_retire(&backend,7,2,ticket,1,2)&&nb_detach(&backend,7,1,2));
     }
 #ifndef EXO_ARM_LAB
     printf("WPA2 in-memory %s: %u EAPOL messages PASS\n",mode==1?"wrong PMK":mode==2?"damaged message 3":"valid PMK",l.head);

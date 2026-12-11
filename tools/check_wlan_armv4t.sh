@@ -56,7 +56,7 @@ if [ -n "$lab" ]; then
             -DEXO_ARM_LAB -DEXO_WPA_ARENA -DCONFIG_NO_RANDOM_POOL -DCONFIG_NO_RADIUS -DCONFIG_NO_VLAN \
             -include compat.h -I"$root/exoboot/core" -I"$src" -I"$src/utils" -c "$src/$f" -o "lab-$(basename "$f" .c).o"
     done
-    for f in tests/exoboot_wlan_arm_lab.c tests/exoboot_wlan_handshake.c bdk/net/meapi_wlan.c exoboot/core/wlan_supplicant_time.c exoboot/core/wlan_supplicant_memory.c exoboot/core/wlan_supplicant_runtime.c; do
+    for f in tests/exoboot_wlan_arm_lab.c tests/exoboot_wlan_handshake.c bdk/net/meapi_wlan.c bdk/net/meapi_fullmac.c exoboot/core/wlan_supplicant_time.c exoboot/core/wlan_supplicant_memory.c exoboot/core/wlan_supplicant_runtime.c; do
         "${CC:-arm-none-eabi-gcc}" -march=armv4t -mtune=arm7tdmi -Os -std=gnu11 \
             -ffreestanding -ffunction-sections -fdata-sections \
             -DEXO_ARM_LAB -DEXO_WPA_ARENA -DCONFIG_NO_STDOUT_DEBUG -DCONFIG_NO_WPA_MSG \

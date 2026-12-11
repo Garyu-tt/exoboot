@@ -26,6 +26,7 @@ static unsigned lab_evidence(void *ctx){(void)ctx;return ER_ALL;}
 static const struct er_ops ops={lab_start,lab_poll,lab_collect,lab_evidence};
 static struct er_provider provider={.ops=&ops,.budget=1};
 static uint64_t ticket,previous;
+uint64_t exo_lab_ticket(void){return ticket;}
 /* Lab only: authenticator uses a synthetic wall clock. */
 int os_get_time(struct os_time *t)
 {

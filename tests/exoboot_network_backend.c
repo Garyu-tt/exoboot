@@ -37,6 +37,11 @@ static int send(void *ctx,enum nt_endpoint ep,uint64_t ticket,uint32_t gen,const
     assert(!nb_poll(b,b->epoch,b->last_seen));
     assert(de_broadcast(f));frames++;return accept;
 }
+struct scope_fixture {uint64_t ticket;int ready;};
+static int scope_check(void *ctx,uint64_t ticket)
+{
+    struct scope_fixture *s=ctx;return s->ticket==ticket&&s->ready==1;
+}
 static void le32(uint8_t *p,uint32_t v)
 {for(unsigned i=0;i<4;i++)p[i]=v>>(i*8);}
 static size_t event_frame(uint8_t *out,uint32_t type,uint32_t status,unsigned flags,
@@ -242,5 +247,43 @@ int main(void)
     assert(!fe_scan(&e,109,6,&k,&data,&size));cases++;
     evt[en]=evt[en+1]=0;assert(fe_decode(evt,en+2,&e));
     evt[en+1]=1;assert(!fe_decode(evt,en+2,&e));cases++;
+    for(unsigned phase=0;phase<3;phase++){
+        struct nb_backend guarded={0};struct scope_fixture scope={42,1};
+        uint8_t raw[148],wire[DE_PACKET];record(raw);
+        struct fm_record row={raw,sizeof raw,2412};
+        struct wp_list profiles={.count=1,.item={{.id={1},.ref={2},.ssid={'x'},.len=1,.security=WP_WPA2}}};
+        uint64_t t;
+        assert(nb_attach(&guarded,7,0,send,&guarded)&&nb_scan(&guarded,7,1,&row,1,0));
+        assert(nb_select(&guarded,7,1,&profiles,profiles.item[0].id,0,127,0,&t));
+        assert(!nb_bind_scope(&guarded,7,t+1,42,scope_check,&scope,0));
+        assert(!nb_bind_scope(&guarded,7,t,41,scope_check,&scope,0));
+        assert(nb_bind_scope(&guarded,7,t,42,scope_check,&scope,0));
+        assert(!nb_bind_scope(&guarded,7,t,42,scope_check,&scope,0));
+        if(phase){
+            struct ns_target target=guarded.net.fabric.uplink.target;
+            assert(nb_associated(&guarded,7,1,t,&target,127,123,mac,1));
+        }
+        if(phase==2){
+            assert(nb_poll(&guarded,7,1));reply(wire,2);
+            assert(nb_ingress(&guarded,7,t,wire,sizeof wire,2)&&nb_poll(&guarded,7,2));
+            reply(wire,5);assert(nb_ingress(&guarded,7,t,wire,sizeof wire,3));
+            for(unsigned j=0;j<3;j++){
+                assert(nb_health(&guarded,7,2+j,1,3+j*1000));
+                assert(nb_poll(&guarded,7,3+j*1000));
+            }
+            assert(nb_commit(&guarded,7,t,127,1,3003));
+            assert(nb_guest_prepare(&guarded,7,NF_LINUX,guest,1,3003));
+            assert(nb_guest_bind(&guarded,7,t,guarded.net.fabric.guest.generation,1,3003));
+            assert(guarded.net.fabric.guest.link);
+        }
+        unsigned before=frames;
+        scope.ready=0;
+        assert(!nb_poll(&guarded,7,phase==2?3004:1));
+        assert(guarded.fault&&!guarded.attached&&!guarded.scope_check&&
+            guarded.net.fabric.uplink.phase==NS_FAULT&&!guarded.net.fabric.guest.link&&
+            !guarded.net.fabric.uplink.lease.address&&frames==before);
+        scope.ready=1;assert(!nb_poll(&guarded,7,phase==2?3004:1));
+        cases++;
+    }
     printf("FullMAC normalized backend lifecycle: %u cases PASS (%u frames)\n",cases,frames);
 }

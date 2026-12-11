@@ -9,12 +9,18 @@
  * All observations are serialized and supplied by the trusted backend;
  * scan results never imply an authenticated association. */
 #define NB_HEALTH_MS 2000u
+/* Optional host-owned runtime health; callback is read-only, bounded,
+ * serialized and must not reenter the backend. */
+typedef int (*nb_scope_check)(void *,uint64_t);
 struct nb_backend {
     struct nt_transport net;
     struct nw_cache cache;
     struct fm_escan scan;
     uint32_t epoch,last_seen,event;
     unsigned attached,fault;
+    nb_scope_check scope_check;
+    void *scope_ctx;
+    uint64_t scope_ticket,scope_uplink;
 };
 static inline int nb_attach(struct nb_backend *b,uint32_t epoch,uint32_t now,
     nt_send send,void *ctx)
@@ -29,6 +35,7 @@ static inline int nb_attach(struct nb_backend *b,uint32_t epoch,uint32_t now,
 static inline void nb_fail(struct nb_backend *b,uint32_t now)
 {
     b->fault=1;b->attached=0;
+    b->scope_check=NULL;b->scope_ctx=NULL;b->scope_ticket=0;b->scope_uplink=0;
     nw_reset(&b->cache,0);
     memset(&b->scan,0,sizeof b->scan);
     if(b->net.fabric.uplink.phase!=NS_IDLE)
@@ -41,6 +48,10 @@ static inline int nb_live(struct nb_backend *b,uint32_t epoch,uint32_t now)
 {
     if(!b||!b->attached||b->fault||b->net.busy||epoch!=b->epoch)return 0;
     if((uint32_t)(now-b->last_seen)>=NB_HEALTH_MS){nb_fail(b,now);return 0;}
+    if(b->scope_check&&(b->scope_uplink!=b->net.fabric.uplink.generation||
+       b->scope_check(b->scope_ctx,b->scope_ticket)!=1)){
+        nb_fail(b,now);return 0;
+    }
     if(b->scan.active&&(uint32_t)(now-b->scan.started)>=FM_ESCAN_TIMEOUT_MS)
         fm_escan_accept(&b->scan,&b->cache,b->scan.epoch,b->scan.sequence,
             b->scan.sync_id,FM_ESCAN_ABORT,NULL,0,now);
@@ -102,6 +113,18 @@ static inline int nb_select(struct nb_backend *b,uint32_t epoch,uint32_t sequenc
     if(!nb_live(b,epoch,now)||b->scan.active||sequence!=b->cache.sequence)return 0;
     return nf_begin(&b->net.fabric,profiles,id,&b->cache,row,proof,now,ticket);
 }
+/* Bind a host-managed authentication runtime to the selected uplink.
+ * This proves liveness only, not successful authentication or key installation.
+ * Firmware-offload users continue to supply independent association evidence. */
+static inline int nb_bind_scope(struct nb_backend *b,uint32_t epoch,uint64_t uplink,
+    uint64_t scope,nb_scope_check check,void *ctx,uint32_t now)
+{
+    if(!nb_live(b,epoch,now)||b->scope_check||!scope||!check||
+       !ns_matches(&b->net.fabric.uplink,uplink)||
+       b->net.fabric.uplink.phase!=NS_ASSOCIATING||check(ctx,scope)!=1)return 0;
+    b->scope_check=check;b->scope_ctx=ctx;b->scope_ticket=scope;
+    b->scope_uplink=uplink;return 1;
+}
 static inline int nb_associated(struct nb_backend *b,uint32_t epoch,uint32_t event,
     uint64_t ticket,const struct ns_target *actual,unsigned proof,
     uint32_t xid,const uint8_t mac[6],uint32_t now)
@@ -162,6 +185,7 @@ static inline int nb_retire(struct nb_backend *b,uint32_t epoch,uint32_t event,
        !nb_event(b,epoch,event,now))return 0;
     int ok=ns_retire(&b->net.fabric.uplink,ticket,drained,now);
     if(b->net.fabric.uplink.phase==NS_FAULT)nb_fail(b,now);
+    if(ok){b->scope_check=NULL;b->scope_ctx=NULL;b->scope_ticket=0;b->scope_uplink=0;}
     return ok;
 }
 static inline int nb_detach(struct nb_backend *b,uint32_t epoch,int drained,uint32_t now)
