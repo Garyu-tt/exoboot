@@ -42,6 +42,8 @@ jobs:
           /tmp/exo-wcr
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_nonce.c -o /tmp/exo-wn
           /tmp/exo-wn
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_key_scope.c -o /tmp/exo-wk-scope
+          /tmp/exo-wk-scope
   mbedtls-reference:
     runs-on: ubuntu-24.04
     steps:
