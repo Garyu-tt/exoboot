@@ -61,3 +61,11 @@ retained. This is not yet an automatically started background service.
   observed completion separately. Test browser compatibility, contention,
   disconnect/reconnect, and permissions against mock devices before hardware.
 - [ ] Native first; Safe gets qualified shared changes later.
+
+## MEAPI Network Fabric (operator direction)
+- [x] R60: pure reference contract for physical ownership, virtual NICs, IPv4 profiles and forwarding-mode selection.
+- [ ] Opt-in hardware watchdog, recovery and storage qualification.
+- [ ] Preboot WLAN backend and measured ownership/handoff; reuse compatible existing drivers.
+- [ ] Packet routing/bridge/NAT, DHCP/ARP and network conflict validation.
+- [ ] Shared WLAN control plane and protected network profile store.
+- [ ] Cooperative guest virtual WLAN and resident IPMI; qualify Horizon, Linux and Windows separately.
