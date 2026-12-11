@@ -1317,11 +1317,18 @@ static void _ipatch_process(u32 offset, u32 value)
 
 static lv_res_t _create_window_bootrom_info_status(lv_obj_t *btn)
 {
-	lv_obj_t *win = nyx_create_standard_window(SYMBOL_CHIP" Bootrom Info", NULL);
-	lv_win_add_btn(win, NULL, SYMBOL_DOWNLOAD" Dump Bootrom", _bootrom_dump_window_action);
+	lv_obj_t *win = exo_create_detail_window("Hardware / BootROM", NULL);
+	lv_win_add_btn(win, NULL, "Export BootROM", _bootrom_dump_window_action);
 
-	lv_obj_t *desc = lv_cont_create(win, NULL);
-	lv_obj_set_size(desc, LV_HOR_RES / 2 / 3 * 2, LV_VER_RES - (LV_DPI * 11 / 7) - 5);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	exo_detail_enable_scroll(win);
+	lv_obj_t *desc = lv_cont_create(content, NULL);
+	lv_cont_set_fit(desc, false, false);
+	lv_cont_set_layout(desc, LV_LAYOUT_OFF);
+	lv_obj_set_width(desc, 940);
+	lv_obj_set_pos(desc, 20, 12);
 
 	lv_obj_t * lb_desc = lv_label_create(desc, NULL);
 	lv_label_set_long_mode(lb_desc, LV_LABEL_LONG_BREAK);
@@ -1340,7 +1347,11 @@ static lv_res_t _create_window_bootrom_info_status(lv_obj_t *btn)
 
 	free(txt_buf);
 
-	lv_obj_set_width(lb_desc, lv_obj_get_width(desc));
+	lv_obj_set_width(lb_desc, 920);
+	lv_obj_set_pos(lb_desc, 8, 8);
+	int height = lv_obj_get_height(lb_desc) + 24;
+	lv_obj_set_height(desc, height);
+	lv_page_set_scrl_height(content, height + 24);
 
 	return LV_RES_OK;
 }
@@ -2825,11 +2836,17 @@ failed:
 
 static lv_res_t _create_window_battery_status(lv_obj_t *btn)
 {
-	lv_obj_t *win = nyx_create_standard_window(SYMBOL_BATTERY_FULL" Battery Info", NULL);
-	lv_win_add_btn(win, NULL, SYMBOL_DOWNLOAD" Dump Fuel Regs", _battery_dump_window_action);
+	lv_obj_t *win = exo_create_detail_window("Hardware / Battery and Power", NULL);
+	lv_win_add_btn(win, NULL, "Export registers", _battery_dump_window_action);
 
-	lv_obj_t *desc = lv_cont_create(win, NULL);
-	lv_obj_set_size(desc, LV_HOR_RES / 2 / 4 * 2, LV_VER_RES - (LV_DPI * 11 / 7) - 5);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	exo_detail_enable_scroll(win);
+	lv_obj_t *desc = lv_cont_create(content, NULL);
+	lv_cont_set_fit(desc, false, false);
+	lv_cont_set_layout(desc, LV_LAYOUT_OFF);
+	lv_obj_set_width(desc, 460);
 
 	lv_obj_t * lb_desc = lv_label_create(desc, NULL);
 	lv_label_set_long_mode(lb_desc, LV_LABEL_LONG_BREAK);
@@ -2854,8 +2871,10 @@ static lv_res_t _create_window_battery_status(lv_obj_t *btn)
 	);
 	lv_obj_set_width(lb_desc, lv_obj_get_width(desc));
 
-	lv_obj_t *val = lv_cont_create(win, NULL);
-	lv_obj_set_size(val, LV_HOR_RES / 5, LV_VER_RES - (LV_DPI * 11 / 7));
+	lv_obj_t *val = lv_cont_create(content, NULL);
+	lv_cont_set_fit(val, false, false);
+	lv_cont_set_layout(val, LV_LAYOUT_OFF);
+	lv_obj_set_width(val, 440);
 
 	lv_obj_t * lb_val = lv_label_create(val, lb_desc);
 
@@ -2944,10 +2963,16 @@ static lv_res_t _create_window_battery_status(lv_obj_t *btn)
 	lv_label_set_text(lb_val, txt_buf);
 
 	lv_obj_set_width(lb_val, lv_obj_get_width(val));
-	lv_obj_align(val, desc, LV_ALIGN_OUT_RIGHT_MID, 0, 0);
+	int first_height = MAX(lv_obj_get_height(lb_desc), lv_obj_get_height(lb_val)) + 24;
+	lv_obj_set_height(desc, first_height);
+	lv_obj_set_height(val, first_height);
+	lv_obj_set_pos(desc, 20, 12);
+	lv_obj_set_pos(val, 500, 12);
 
-	lv_obj_t *desc2 = lv_cont_create(win, NULL);
-	lv_obj_set_size(desc2, LV_HOR_RES / 2 / 7 * 4, LV_VER_RES - (LV_DPI * 11 / 7) - 5);
+	lv_obj_t *desc2 = lv_cont_create(content, NULL);
+	lv_cont_set_fit(desc2, false, false);
+	lv_cont_set_layout(desc2, LV_LAYOUT_OFF);
+	lv_obj_set_width(desc2, 460);
 
 	lv_obj_t * lb_desc2 = lv_label_create(desc2, lb_desc);
 
@@ -2965,10 +2990,12 @@ static lv_res_t _create_window_battery_status(lv_obj_t *btn)
 		"USB-PD Profiles:"
 	);
 	lv_obj_set_width(lb_desc2, lv_obj_get_width(desc2));
-	lv_obj_align(desc2, val, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 2, 0);
+	lv_obj_set_pos(desc2, 20, first_height + 28);
 
-	lv_obj_t *val2 = lv_cont_create(win, NULL);
-	lv_obj_set_size(val2, LV_HOR_RES / 2 / 3, LV_VER_RES - (LV_DPI * 11 / 7) - 5);
+	lv_obj_t *val2 = lv_cont_create(content, NULL);
+	lv_cont_set_fit(val2, false, false);
+	lv_cont_set_layout(val2, LV_LAYOUT_OFF);
+	lv_obj_set_width(val2, 440);
 
 	lv_obj_t * lb_val2 = lv_label_create(val2, lb_desc);
 	int iinlim = 0;
@@ -3072,7 +3099,11 @@ static lv_res_t _create_window_battery_status(lv_obj_t *btn)
 	lv_label_set_text(lb_val2, txt_buf);
 
 	lv_obj_set_width(lb_val2, lv_obj_get_width(val2));
-	lv_obj_align(val2, desc2, LV_ALIGN_OUT_RIGHT_MID, 0, 0);
+	int second_height = MAX(lv_obj_get_height(lb_desc2), lv_obj_get_height(lb_val2)) + 24;
+	lv_obj_set_height(desc2, second_height);
+	lv_obj_set_height(val2, second_height);
+	lv_obj_set_pos(val2, 500, first_height + 28);
+	lv_page_set_scrl_height(content, first_height + second_height + 48);
 
 	free(txt_buf);
 

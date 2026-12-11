@@ -45,7 +45,8 @@ static lv_res_t _action_emummc_window_close(lv_obj_t *btn)
 	nyx_win_close_action(btn);
 
 	// Delete and relaunch main emuMMC window.
-	lv_obj_del(emummc_manage_window);
+	if (emummc_manage_window) lv_obj_del(emummc_manage_window);
+	emummc_manage_window = NULL;
 	(*emummc_tools)(NULL);
 
 	return LV_RES_INV;
@@ -373,7 +374,8 @@ static void _change_raw_emummc_part_type()
 static lv_res_t _save_emummc_cfg_mig_mbox_action(lv_obj_t *btns, const char *txt)
 {
 	// Delete main emuMMC and popup windows and relaunch main emuMMC window.
-	lv_obj_del(emummc_manage_window);
+	if (emummc_manage_window) lv_obj_del(emummc_manage_window);
+	emummc_manage_window = NULL;
 	nyx_mbox_action(btns, txt);
 
 	(*emummc_tools)(NULL);
@@ -747,7 +749,8 @@ static lv_res_t _save_emummc_cfg_mbox_action(lv_obj_t *btns, const char *txt)
 {
 	// Free components, delete main emuMMC and popup windows and relaunch main emuMMC window.
 	lv_obj_del(emummc_img->win);
-	lv_obj_del(emummc_manage_window);
+	if (emummc_manage_window) lv_obj_del(emummc_manage_window);
+	emummc_manage_window = NULL;
 	free(emummc_img->dirlist);
 	free(emummc_img);
 
@@ -1057,15 +1060,21 @@ static void _emummc_status_field(lv_obj_t *parent, int y, const char *name, cons
 	lv_obj_t *detail = lv_label_create(parent, NULL);
 	lv_obj_set_style(detail, &hint_small_style_white);
 	lv_label_set_long_mode(detail, LV_LABEL_LONG_DOT);
-	lv_obj_set_size(detail, 900, 25);
+	lv_obj_set_size(detail, 660, 25);
 	lv_label_set_text(detail, value ? value : "-");
 	lv_obj_set_pos(detail, 300, y);
+}
+
+static lv_res_t _emummc_manager_close(lv_obj_t *btn)
+{
+	emummc_manage_window = NULL;
+	return nyx_win_close_action(btn);
 }
 
 lv_res_t create_win_emummc_tools(lv_obj_t *btn)
 {
 	(void)btn;
-	lv_obj_t *win = nyx_create_standard_window("Storage - emuMMC Manager", NULL);
+	lv_obj_t *win = exo_create_detail_window("Storage / emuMMC Manager", _emummc_manager_close);
 	/* Native create/migrate/change workflows use these references to refresh. */
 	emummc_manage_window = win;
 	emummc_tools = create_win_emummc_tools;

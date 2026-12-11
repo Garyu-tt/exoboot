@@ -104,6 +104,30 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("exo_detail_back = NULL;", GUI)
         self.assertIn("_exo_find_live(detail, exo_detail_back)", GUI)
 
+    def test_r3c_diagnostic_and_emummc_viewports(self):
+        info = (FRONT / "gui_info.c").read_text()
+        emu = (FRONT / "gui_emummc_tools.c").read_text()
+        battery = function(info, "static lv_res_t _create_window_battery_status")
+        bootrom = function(info, "static lv_res_t _create_window_bootrom_info_status")
+        for body in (battery, bootrom):
+            self.assertIn("exo_create_detail_window(", body)
+            self.assertIn("exo_detail_enable_scroll(win);", body)
+            self.assertNotIn("LV_HOR_RES", body)
+            self.assertIn("lv_page_set_scrl_height(content,", body)
+        self.assertIn("first_height + second_height + 48", battery)
+        self.assertLessEqual(20 + 460, 500)
+        self.assertLessEqual(500 + 440, 980)
+        self.assertIn('exo_create_detail_window("Storage / emuMMC Manager", _emummc_manager_close)', emu)
+        self.assertIn("lv_obj_set_size(detail, 660, 25);", emu)
+        self.assertLessEqual(300 + 660, 980)
+        close = function(emu, "static lv_res_t _emummc_manager_close")
+        self.assertIn("emummc_manage_window = NULL;", close)
+        self.assertEqual(emu.count("if (emummc_manage_window) lv_obj_del(emummc_manage_window);"), 3)
+        media = function(GUI, "static lv_res_t _exo_media_inventory")
+        self.assertIn("exo_create_detail_window(", media)
+        self.assertIn("exo_detail_enable_scroll(win);", media)
+        self.assertLessEqual(76 + 7 * 86 + 86, 800)
+
     def test_r3_palette_is_applied(self):
         self.assertIn("exo_normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);", GUI)
         self.assertIn("exo_pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);", GUI)

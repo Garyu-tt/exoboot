@@ -1339,6 +1339,25 @@ lv_obj_t *exo_create_detail_window(const char *title, lv_action_t close_action)
 	return win;
 }
 
+static lv_res_t _exo_detail_up(lv_obj_t *btn)
+{
+	lv_page_scroll_ver(lv_win_get_content(lv_win_get_from_btn(btn)), 304);
+	return LV_RES_OK;
+}
+
+static lv_res_t _exo_detail_down(lv_obj_t *btn)
+{
+	lv_page_scroll_ver(lv_win_get_content(lv_win_get_from_btn(btn)), -304);
+	return LV_RES_OK;
+}
+
+void exo_detail_enable_scroll(lv_obj_t *win)
+{
+	lv_win_add_btn(win, NULL, "Down", _exo_detail_down);
+	lv_win_add_btn(win, NULL, "Up", _exo_detail_up);
+	lv_page_set_sb_mode(lv_win_get_content(win), LV_SB_MODE_AUTO);
+}
+
 static bool launch_logs_enable = false;
 
 static void _launch_hos(u8 autoboot, u8 autoboot_list)
@@ -2219,8 +2238,15 @@ static lv_obj_t *exo_nav[EXO_PAGE_COUNT];
  * Existing emuMMC tools remain a separate native workflow. */
 static lv_res_t _exo_media_inventory(int optical)
 {
-	lv_obj_t *win = nyx_create_standard_window(optical ? "Exoboot | ISO inventory" : "Exoboot | Virtual disk inventory", NULL);
-	lv_obj_t *label = lv_label_create(win, NULL);
+	lv_obj_t *win = exo_create_detail_window(optical ? "Virtual Platform / ISO inventory" : "Virtual Platform / Virtual disks", NULL);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	lv_page_set_scrl_height(content, 800);
+	exo_detail_enable_scroll(win);
+	lv_obj_t *label = lv_label_create(content, NULL);
+	lv_label_set_long_mode(label, LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(label, 940);
 	lv_label_set_static_text(label, optical ?
 		"Read-only ISO inventory: exoboot/iso/ (first 8 matches, up to 128 entries)" :
 		"Read-only disk inventory: exoboot/disks/ (first 8 matches, up to 128 entries)");
@@ -2320,9 +2346,11 @@ static lv_res_t _exo_media_inventory(int optical)
 		}
 		char line[200];
 		s_printf(line, "%s  |  %u MiB file\n%s", info.fname, (u32)mib, status);
-		lv_obj_t *entry = lv_label_create(win, NULL);
+		lv_obj_t *entry = lv_label_create(content, NULL);
+		lv_label_set_long_mode(entry, LV_LABEL_LONG_BREAK);
+		lv_obj_set_width(entry, 940);
 		lv_label_set_text(entry, line);
-		lv_obj_set_pos(entry, 24, 48 + shown * 62);
+		lv_obj_set_pos(entry, 24, 76 + shown * 86);
 		shown++;
 	}
 	FRESULT close_result = f_closedir(&dir);
