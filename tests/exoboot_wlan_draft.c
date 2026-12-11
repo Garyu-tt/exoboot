@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#include <assert.h>
+#include <stdio.h>
+#include "../nyx/nyx_gui/frontend/widgets/wlan_draft.h"
+int main(void)
+{
+    unsigned cases=0;
+    for(unsigned count=0;count<=WP_MAX;count++){
+        struct wp_list l={0};l.count=count;
+        for(unsigned i=0;i<count;i++){
+            l.item[i]=(struct wp_profile){.ssid={'x'},.len=1,.priority=50};
+            l.item[i].id[0]=i+1;
+        }
+        for(unsigned selected=0;selected<(count?count:1);selected++){
+            struct wd_draft d={0};assert(wd_begin(&d,&l));
+            for(unsigned i=0;i<selected;i++)assert(wd_step(&d,WD_NEXT));
+            if(count){
+                assert(wd_step(&d,WD_REMOVE)&&d.armed&&d.list.count==count);
+                assert(wd_step(&d,WD_PLUS)&&!d.armed&&d.list.item[selected].priority==51);
+                assert(wd_step(&d,WD_AUTO)&&d.list.item[selected].automatic);
+                assert(wd_step(&d,WD_REMOVE)&&wd_step(&d,WD_REMOVE)&&d.list.count==count-1);
+                for(unsigned j=0;j<d.list.count;j++)assert(d.list.item[j].id[0]==j+1+(j>=selected));
+            }else assert(!wd_step(&d,WD_REMOVE));
+            assert(wd_step(&d,WD_RESET)&&!memcmp(&d.list,&l,sizeof l));
+            wd_close(&d);assert(!d.active&&!wd_step(&d,WD_NEXT));cases++;
+        }
+    }
+    printf("WLAN draft: %u cases PASS\n",cases);
+}

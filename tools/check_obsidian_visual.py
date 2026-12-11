@@ -259,7 +259,7 @@ class ObsidianGeometry(unittest.TestCase):
             body = function(GUI, "static void " + page)
             rows = [4*int(c)+int(r) for c,r in re.findall(
                 r"exo_ui_row\(parent,\s*(\d+),\s*(\d+),", body)]
-            self.assertEqual(rows, list(range(7 if page == "_create_tab_usb" else 4)), page)
+            self.assertEqual(rows, list(range(8 if page == "_create_tab_usb" else 4)), page)
         self.assertIn("lv_obj_set_click(guest, false);", GUI)
         self.assertIn("lv_obj_set_click(runtime, false);", GUI)
 
@@ -374,6 +374,25 @@ int main(void){
             subprocess.run([str(exe)],check=True)
         self.assertEqual(core.count("indev_signal_pointer_release(proc->act_obj)"),2)
         self.assertIn("++indev_reset_serial;",core)
+
+    def test_r68n38_wlan_draft(self):
+        body=function(GUI,"static lv_res_t _exo_wlan_edit")
+        for expected in ("wp_committed(&list,&source)","wd_begin(&wlan_draft,&list)",
+                         "Save to SD (unavailable)","lv_obj_set_click(save,false)"):
+            self.assertIn(expected,body)
+        self.assertNotIn("wp_save(",body)
+        self.assertIn("_exo_wlan_draft_cleanup(obj)",GUI)
+        self.assertLessEqual(88+7*62+52,592)
+        self.assertLessEqual(436+52,540)
+
+    def test_r68n38_wlan_editor(self):
+        body=function(GUI,"static lv_res_t _exo_wlan_editor_open")
+        for expected in ("wp_committed(&profiles,&source)","we_begin(&wlan_editor,&profiles)",
+                         "lv_obj_set_click(save,false)","LV_BTN_STATE_INA","exo_detail_enable_scroll(wlan_editor_win)"):
+            self.assertIn(expected,body)
+        self.assertNotIn("wp_save(",body)
+        self.assertLessEqual(88+7*62+52,592)
+        self.assertLessEqual(24+3*240+224,980)
 
     def test_r68n35_saved_wlan_profiles(self):
         body=function(GUI,"static lv_res_t _exo_wlan_saved")

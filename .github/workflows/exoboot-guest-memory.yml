@@ -50,6 +50,10 @@ jobs:
           /tmp/exo-wp-store
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -Itests/config_commit_mock -Ibdk tests/exoboot_wlan_profiles_commit.c -o /tmp/exo-wp-commit
           /tmp/exo-wp-commit
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_draft.c -o /tmp/exo-wd
+          /tmp/exo-wd
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_profile_editor.c -o /tmp/exo-we
+          /tmp/exo-we
   mbedtls-reference:
     runs-on: ubuntu-24.04
     steps:

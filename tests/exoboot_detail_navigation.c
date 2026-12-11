@@ -8,6 +8,8 @@
 #include <string.h>
 #include "../nyx/nyx_gui/frontend/widgets/wlan_keyboard.h"
 #include "../nyx/nyx_gui/frontend/widgets/ipmi_settings.h"
+#include "../nyx/nyx_gui/frontend/widgets/wlan_profile_editor.h"
+#include "../nyx/nyx_gui/frontend/widgets/wlan_draft.h"
 typedef enum { LV_RES_OK, LV_RES_INV } lv_res_t;
 typedef enum { LV_SIGNAL_TEST, LV_SIGNAL_CLEANUP } lv_signal_t;
 typedef struct obj lv_obj_t;
@@ -124,6 +126,15 @@ int main(void)
     _exo_sidebar_route(&route);assert(!exo_detail_count&&tab==3&&tab_changes==1);
     assert(!parent->live&&!child->live);
     reset();
+    wlan_editor_win=exo_create_detail_window("WLAN draft",NULL);
+    wlan_editor.active=1;wlan_editor.draft.count=1;
+    wlan_editor_name=wlan_editor_status=wlan_editor_win;
+    child=exo_create_detail_window("child",NULL);
+    remove_direct(child);
+    assert(wlan_editor.active&&wlan_editor_win);
+    remove_direct(wlan_editor_win);
+    assert(!wlan_editor_win&&!wlan_editor_name&&!wlan_editor_status&&!wlan_editor.active&&!wlan_editor.draft.count);
+    reset();
     child=exo_create_detail_window("refresh",refresh);
     _exo_sidebar_route(&route);assert(exo_detail_count==1&&!tab_changes&&!child->live);
     _exo_sidebar_route(&route);assert(!exo_detail_count&&tab_changes==1);
@@ -135,6 +146,13 @@ int main(void)
     assert(overflow->width==1280&&overflow->height==720&&exo_detail_count==EXO_DETAIL_LIMIT);
     close_window(overflow->back);
     _exo_sidebar_route(&route);assert(!exo_detail_count&&tab_changes==1);
+    reset();
+    child=exo_create_detail_window("draft",NULL);wlan_draft_win=child;
+    struct wp_list list={0};assert(wd_begin(&wlan_draft,&list));
+    wlan_draft_title=wlan_draft_meta=wlan_draft_status=child;
+    wlan_draft_buttons[0]=child;
+    remove_direct(child);
+    assert(!wlan_draft_win&&!wlan_draft.active&&!wlan_draft_title&&!wlan_draft_buttons[0]);
     reset();
     route.ext.idx=EXO_PAGE_COUNT;
     _exo_sidebar_route(&route);assert(!tab_changes);
