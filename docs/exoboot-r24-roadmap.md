@@ -80,5 +80,6 @@ retained. This is not yet an automatically started background service.
 - [ ] Live network-stack integration, checksums, protocol state and port quarantine.
 - [ ] DHCP protocol adapter and upstream lease negotiation.
 - [ ] Packet routing/bridge/NAT, DHCP/ARP and network conflict validation.
-- [ ] Shared WLAN control plane and protected network profile store.
+- [x] R65: shared non-secret WLAN profile snapshot, per-role IPv4 settings, atomic file persistence and opaque credential references.
+- [ ] Protected credential provider, live profile sync and WLAN control plane.
 - [ ] Cooperative guest virtual WLAN and resident IPMI; qualify Horizon, Linux and Windows separately.
