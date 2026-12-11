@@ -2,6 +2,8 @@ name: Exoboot Linux EFI compatibility probe
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
+env:
+  SKRILLEX_DIAGNOSTIC_SHA: 89ab70ee34c2624208a289e4ae55c2b2769aa26b
 jobs:
   probe:
     runs-on: ubuntu-24.04
@@ -13,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Garyu-tt/skrillex
-          ref: 89ab70ee34c2624208a289e4ae55c2b2769aa26b
+          ref: ${{ env.SKRILLEX_DIAGNOSTIC_SHA }}
           path: _skr
           persist-credentials: false
       - run: |
@@ -80,3 +82,58 @@ jobs:
           test "$result" -eq 2
           grep -Fx 'expected exactly 2 MiB of reference ELF prefix' /tmp/rejected-prefix.log
           ! grep -q '^LINUX_EFI_INPUT\|^LINUX_EFI_WITNESS' /tmp/rejected-prefix.log
+      - name: Share the pinned public Ubuntu EFI input with the arm64 job
+        if: github.event_name != 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: exoboot-public-ubuntu-efi-fixture
+          path: /tmp/linux.efi
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+          overwrite: true
+
+  probe-arm64:
+    if: github.event_name != 'push'
+    needs: probe
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Garyu-tt/skrillex
+          ref: ${{ env.SKRILLEX_DIAGNOSTIC_SHA }}
+          path: _skr
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: exoboot-public-ubuntu-efi-fixture
+          path: /tmp/exoboot-efi-fixture
+      - name: Compare the pinned AMD64 guest prefix on a native ARM host
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          image=/tmp/exoboot-efi-fixture/linux.efi
+          printf '%s  %s\n' '83c9ad01c3198d234cdf451e416bb10f969c369b04855be1b5bcf9133b0c13cd' "$image" | sha256sum -c -
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zstd libzstd1
+          python3 _skr/tools/amd64_license_closure.py > /tmp/closure-arm64.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open('/tmp/closure-arm64.json'))
+          assert len(r['files'])==34
+          assert all(f['spdx']==['GPL-2.0-or-later'] for f in r['files'])
+          assert set(open('tests/exoboot_skrillex_sources.txt').read().split())=={f['path'] for f in r['files'] if f['path'].endswith('.c')}
+          PY
+          mapfile -t sources < tests/exoboot_skrillex_sources.txt
+          sources=("${sources[@]/#/_skr/}")
+          cc -std=c11 -O2 -Wall -Wextra -Werror -I_skr/include tests/exoboot_linux_efi_probe.c "${sources[@]}" -lm -o /tmp/exo-linux-probe-arm64
+          python3 tools/linux-efi-zstd-prefix.py "$image" /tmp/expected-prefix-arm64.elf
+          timeout 140 /tmp/exo-linux-probe-arm64 "$image" 12000000 /tmp/expected-prefix-arm64.elf > /tmp/arm64-prefix.log
+          grep -Fx 'LINUX_EFI_RUNTIME state=placeholder signature=0 getvariable=0' /tmp/arm64-prefix.log
+          grep -Fx 'LINUX_EFI_STOP stage=budget retired=12000000 calls=12' /tmp/arm64-prefix.log
+          grep -Fx 'LINUX_EFI_WITNESS match=1 bytes=2097152' /tmp/arm64-prefix.log
