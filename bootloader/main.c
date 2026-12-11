@@ -22,6 +22,7 @@
 #include <bdk.h>
 
 #include "config.h"
+#include "../exoboot/core/nyx_recovery.h"
 #include "skrillex_route.h"
 #include "gfx/logos.h"
 #include "gfx/tui.h"
@@ -629,18 +630,44 @@ out:
 
 #define NYX_VER_OFF 0x9C
 
+static void *_nyx_recovery_read(void *ctx, int slot)
+{
+    (void)ctx;
+    char backup[]="exoboot/fallback/usb-nyx-prev-00.bin";
+    const char *path="bootloader/sys/exoboot-nyx.bin";
+    if(slot>=0){
+        backup[sizeof backup-7]='0'+slot/10;
+        backup[sizeof backup-6]='0'+slot%10;
+        path=backup;
+    }
+    FIL f;
+    if(f_open(&f,path,FA_READ)!=FR_OK)return NULL;
+    u32 size=f_size(&f);
+    if(size<EXO_NYX_MIN_SIZE||size>EXO_NYX_MAX_SIZE){f_close(&f);return NULL;}
+    u8 *image=malloc(size);
+    if(!image){f_close(&f);return NULL;}
+    UINT got=0;
+    FRESULT fr=f_read(&f,image,size,&got),close_r=f_close(&f);
+    if(fr!=FR_OK||close_r!=FR_OK||got!=size||!exo_nyx_valid(image,size)){
+        free(image);
+        return NULL;
+    }
+    return image;
+}
+
 static void _nyx_load_run()
 {
-	u32 nyx_size = 0;
-	u8 *nyx = sd_file_read("bootloader/sys/exoboot-nyx.bin", &nyx_size);
-	if (!nyx)
-		return;
-	if (nyx_size < NYX_VER_OFF + sizeof(u32))
-	{
-		free(nyx);
-		WPRINTF("Exoboot frontend is truncated.\n");
-		return;
-	}
+    if(!sd_get_card_mounted())return;
+    int slot;
+    u8 *nyx=exo_nyx_select(NULL,_nyx_recovery_read,&slot);
+    if(!nyx){
+        WPRINTF("No usable Exoboot frontend or recovery image.\n");
+        return;
+    }
+    if(slot>=0){
+        gfx_printf("Exoboot recovery: fallback %02u (read-only).\n",(unsigned)slot);
+        msleep(500);
+    }
 
 	sd_end();
 
