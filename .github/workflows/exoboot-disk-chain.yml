@@ -10,8 +10,13 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-utils gdisk
+          # These dependencies are in Ubuntu's signed archives. Ignore the
+          # unrelated preinstalled Microsoft feed for these commands only.
+          ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+          test -s "$ubuntu_sources"
+          apt_scope=(-o "Dir::Etc::sourcelist=$ubuntu_sources" -o Dir::Etc::sourceparts=-)
+          sudo apt-get "${apt_scope[@]}" update
+          sudo apt-get "${apt_scope[@]}" install -y qemu-utils gdisk
           cc -std=gnu11 -Wall -Wextra -Werror tests/exoboot_disk_chain.c -o /tmp/exo-disk
           truncate -s 32M /tmp/disk.raw
           sgdisk -o -n 1:2048:+4M -t 1:ef00 -n 2:0:+8M -t 2:8300 /tmp/disk.raw
