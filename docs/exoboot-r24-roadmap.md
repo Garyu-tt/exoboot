@@ -75,6 +75,8 @@ retained. This is not yet an automatically started background service.
 - [x] R64b: IPv4 address lease coordination and independent static profiles; reference-model tests.
 - [x] R64c: offline proxy-ARP ownership decisions; no live ARP responder.
 - [x] R64d: offline IPv4 routing/NAPT tuple model with bounded flow table.
+- [x] R64e: integrated synthetic bridge/routed transport and bounded local diagnostic scheduling.
+- [ ] Real packet transport and measured QoS; authenticated management boundary.
 - [ ] Live network-stack integration, checksums, protocol state and port quarantine.
 - [ ] DHCP protocol adapter and upstream lease negotiation.
 - [ ] Packet routing/bridge/NAT, DHCP/ARP and network conflict validation.
