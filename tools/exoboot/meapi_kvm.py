@@ -10,6 +10,7 @@ from meapi_admin import Client
 from meapi_screen import download,reply,WIDTH,HEIGHT
 from meapi_usb import SLOT
 from meapi_delta import Delta
+from meapi_kvm_pad import PadState,PadService
 from usb_snapshot import select_interface
 
 def latest(q,item):
@@ -24,28 +25,41 @@ def map_point(x,y,w,h):
     return min(WIDTH-1,x*WIDTH//w),min(HEIGHT-1,y*HEIGHT//h)
 
 def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
-                 grab=download,min_interval=0.10):
+                 grab=download,min_interval=0.10,pad=None):
     rev,_,_,_=client.info()
     batch=None
+    pad_service=PadService(pad) if pad is not None and rev>=45 else None
+    if pad is not None:pad.enable(pad_service is not None)
     if rev>=46 and grab is download:
         grab=Delta(compressed=rev>=47).grab
         if rev>=48:batch=client.read_batch
     notify(f"MEAPI R{rev}; {'compressed delta' if rev>=47 else 'delta' if rev>=46 else 'LZ4' if rev>=38 else 'raw'} snapshots")
     def between():
-        if stop.is_set():raise InterruptedError("viewer closed")
+        if stop.is_set():
+            if pad_service:pad_service.release(client)
+            raise InterruptedError("viewer closed")
+        if pad_service:pad_service.tick(client,clock())
         # Bounded queue; process at most one click between video chunks.
         try:x,y=commands.get_nowait()
         except queue.Empty:return
         client.click(x,y)
     while not stop.is_set():
         start=clock()
+        if pad_service:pad_service.tick(client,start)
         wire=[0]
         frame=grab(lambda p:client.request(p,auth=False),compressed=rev>=38,
                    report=lambda n:wire.__setitem__(0,n),between=between,**({"batch":batch} if batch else {}))
         elapsed=max(clock()-start,0.000001)
         latest(frames,(frame,wire[0],elapsed))
         between()
-        stop.wait(max(0,min_interval-elapsed))
+        delay=max(0,min_interval-elapsed)
+        if not pad_service:stop.wait(delay)
+        else:
+            while delay>0 and not stop.is_set():
+                interval=min(delay,0.075)
+                stop.wait(interval);delay-=interval
+                if not stop.is_set():pad_service.tick(client,clock())
+    if pad_service:pad_service.release(client)
 
 def transfer_window(requests,send,receive):
     # Bounded outstanding queue, same management channel, ordered receipts.
@@ -53,7 +67,7 @@ def transfer_window(requests,send,receive):
     for raw,_ in requests:send(raw)
     return [receive(seq) for _,seq in requests]
 
-def worker(vid,pid,key,stop,commands,frames,notify):
+def worker(vid,pid,key,stop,commands,frames,notify,pad=None):
     dev=intf=None;claimed=False
     try:
         import usb.core,usb.util
@@ -75,10 +89,11 @@ def worker(vid,pid,key,stop,commands,frames,notify):
         def read_window(requests):
             return transfer_window(requests,send,receive)
         client=Client(exchange,key,gen,read_window);client.open()
-        capture_loop(client,stop,commands,frames,notify)
+        capture_loop(client,stop,commands,frames,notify,pad=pad)
     except InterruptedError:pass
     except Exception as e:notify(f"Disconnected: {e}. No automatic command replay.")
     finally:
+        if pad is not None:pad.enable(False)
         if claimed:
             try:usb.util.release_interface(dev,intf.bInterfaceNumber)
             finally:usb.util.dispose_resources(dev)
@@ -101,14 +116,24 @@ def main():
     image_id=canvas.create_image(0,0,anchor="nw")
     stop=threading.Event();commands=queue.Queue(8);frames=queue.Queue(1);messages=queue.Queue(1)
     notify=lambda s:latest(messages,s)
-    ready=False;photo=None
+    ready=False;photo=None;pad=PadState()
     def click(e):
         if not ready or stop.is_set():return
         pt=map_point(e.x,e.y,WIDTH//2,HEIGHT//2)
         if pt:
             try:commands.put_nowait(pt)
             except queue.Full:label.configure(text="Input queue full; click discarded")
-    canvas.bind("<Button-1>",click)
+    def focus_click(e):
+        canvas.focus_set();click(e)
+    def key(e,down):
+        k=e.keysym if len(e.keysym)>1 else e.keysym.lower()
+        if not ready or stop.is_set():return
+        if pad.key(k,down):return "break"
+    canvas.bind("<Button-1>",focus_click)
+    canvas.bind("<KeyPress>",lambda e:key(e,True))
+    canvas.bind("<KeyRelease>",lambda e:key(e,False))
+    canvas.bind("<FocusOut>",lambda e:pad.clear())
+    tk.Label(root,text="Click image for focus | WASD / FHTG sticks | arrows D-pad | J/K/U/I A/B/X/Y | Q/E L/R | Z/C ZL/ZR | Enter: Plus | Backspace: Minus").pack()
     def poll():
         nonlocal ready,photo
         try:
@@ -121,8 +146,8 @@ def main():
         except queue.Empty:pass
         if stop.is_set():ready=False
         root.after(30,poll)
-    t=threading.Thread(target=worker,args=(a.vid,a.pid,key,stop,commands,frames,notify))
-    def close():stop.set();root.destroy()
+    t=threading.Thread(target=worker,args=(a.vid,a.pid,key,stop,commands,frames,notify,pad))
+    def close():pad.clear();stop.set();root.destroy()
     root.protocol("WM_DELETE_WINDOW",close)
     t.start();root.after(30,poll)
     try:root.mainloop()

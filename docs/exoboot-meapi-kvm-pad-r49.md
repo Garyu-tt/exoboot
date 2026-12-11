@@ -1,0 +1,7 @@
+# R49 - keyboard-driven virtual Joy-Con in KVM
+
+Host-only revision; existing Native R48 firmware remains unchanged and R45+ supports the pad route. Keyboard mapping uses the BDK Joy-Con bit layout: WASD left stick, FHTG right stick, arrows D-pad, J/K/U/I A/B/X/Y, Q/E L/R, Z/C ZL/ZR, Enter Plus, Backspace Minus. The canvas must have focus and a frame must have been received. Opposing stick directions cancel. The worker is the sole USB owner; state changes and held-state refresh (75 ms target) use existing authenticated gamepad reports between video windows and during idle waits. Focus loss clears state; orderly close sends neutral if needed. An ambiguous failure ends the worker without retry; target-side existing 250 ms expiry protects against stuck input when its loop is running.
+
+Limitations: state coalesces, very short taps between service points may be missed. Refresh is best effort and can be delayed by synchronous capture or USB operations; no physical controller forwarding, guest HID, power UI, or live hardware test. Older firmware is not sent pad reports. No firmware rebuild needed because firmware sources did not change. No eMMC, SD or Switch changes. Native branch advances to R49 host code; Safe remains R44. Existing R37 activation issue remains.
+
+Validation: 35 Python MEAPI tests including five new pad tests, existing C pad watchdog test, 20 route tests, git diff check. Existing R48 firmware artifact remains the reference.
