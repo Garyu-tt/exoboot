@@ -45,6 +45,8 @@ jobs:
           /tmp/exo-fw-bundle
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_fw_manifest.c bdk/net/meapi_fw_manifest.c bdk/net/meapi_fw_bundle.c bdk/net/meapi_nvram.c -lcrypto -o /tmp/exo-fw-manifest
           /tmp/exo-fw-manifest
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_wlan_capture.c bdk/net/meapi_wlan_capture.c bdk/net/meapi_pcie.c bdk/net/meapi_wlan_platform.c bdk/net/meapi_fw_manifest.c bdk/net/meapi_fw_bundle.c bdk/net/meapi_nvram.c bdk/net/meapi_fullmac.c bdk/net/meapi_wlan.c -lcrypto -o /tmp/exo-wlan-capture
+          /tmp/exo-wlan-capture
           python3 -B tests/test_meapi_usb.py
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_ipc.c -o /tmp/exo-ipc
           /tmp/exo-ipc
