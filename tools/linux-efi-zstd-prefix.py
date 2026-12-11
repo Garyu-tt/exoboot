@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Extract an independent 2 MiB witness prefix from the qualified Ubuntu image.
+"""Extract an independent 2 or 3 MiB witness prefix from the qualified Ubuntu image.
 
 Use the authenticated linux-image-6.8.0-155-generic=6.8.0-155.155 package.
-Run the Linux EFI host probe with KERNEL.efi 12000000 PREFIX afterward.
+Replay KERNEL.efi 12000000 PREFIX for 2 MiB or 36000000 for 3 MiB.
 This does not exercise a working EFI or boot Linux.
 """
 import argparse
@@ -15,13 +15,15 @@ import subprocess
 
 
 KERNEL_SHA256 = "83c9ad01c3198d234cdf451e416bb10f969c369b04855be1b5bcf9133b0c13cd"
-PREFIX_SHA256 = "9d329a298899c63103aab7a7ae9056ebb97706d3a2403d27186c4b95c3570a13"
+PREFIX_SHA256 = {
+    2: "9d329a298899c63103aab7a7ae9056ebb97706d3a2403d27186c4b95c3570a13",
+    3: "a92852df38d6989e69f33aecaaf21c784d9a01ead7ad133a7bedc7329eb1bd5d",
+}
 IMAGE_BYTES = 15124872
 DECOMPRESSED_BYTES = 66692624
-PREFIX_BYTES = 2 * 1024 * 1024
 
 
-def prefix_for(kernel: Path) -> bytes:
+def prefix_for(kernel: Path, mib: int = 2) -> bytes:
     with kernel.open("rb") as stream:
         image = stream.read(IMAGE_BYTES + 1)
     if len(image) != IMAGE_BYTES or hashlib.sha256(image).hexdigest() != KERNEL_SHA256:
@@ -43,20 +45,21 @@ def prefix_for(kernel: Path) -> bytes:
         ["zstd", "-dq", "-c"], input=payload[:frame], stdout=subprocess.PIPE,
         check=True, timeout=30,
     ).stdout
-    prefix = elf[:PREFIX_BYTES]
+    prefix = elf[:mib * 1024 * 1024]
     if (len(elf) != DECOMPRESSED_BYTES or not elf.startswith(b"\x7fELF")
-            or hashlib.sha256(prefix).hexdigest() != PREFIX_SHA256):
+            or hashlib.sha256(prefix).hexdigest() != PREFIX_SHA256[mib]):
         raise ValueError("unexpected native decoder output")
     return prefix
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mib", type=int, choices=tuple(PREFIX_SHA256), default=2)
     parser.add_argument("kernel", type=Path)
     parser.add_argument("prefix", type=Path)
     args = parser.parse_args()
     try:
-        result = prefix_for(args.kernel)
+        result = prefix_for(args.kernel, args.mib)
         with args.prefix.open("xb") as stream:
             stream.write(result)
     except (OSError, ValueError, subprocess.SubprocessError) as error:

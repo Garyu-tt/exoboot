@@ -14,8 +14,9 @@
 #define SERVICE_LIMIT 65536u
 #define TRACE_COUNT 64u
 #define WITNESS_STEPS 12000000u
+#define WITNESS_EXTENDED_STEPS 36000000u
 #define WITNESS_BASE UINT64_C(0x2800000)
-#define WITNESS_BYTES (2u*1024u*1024u)
+#define WITNESS_MIB (1024u*1024u)
 struct instruction_trace {
     uint64_t pc,next,reg[16],flags,mem_address,mem_value;
     unsigned mem_width,byte_count,mem_valid;
@@ -38,20 +39,26 @@ static void to_cpu(SkrX64SystemState *s,const struct exo_efi_amd64_regs *r)
 }
 /* Diagnostic only. A reported compatibility stop is not a boot pass.
  * Only use the trusted distribution kernel acquired by CI. */
-static int check_witness(const unsigned char *ram,const unsigned char *prefix)
+static unsigned witness_bytes(unsigned steps)
+{
+    if(steps==WITNESS_STEPS)return 2u*WITNESS_MIB;
+    if(steps==WITNESS_EXTENDED_STEPS)return 3u*WITNESS_MIB;
+    return 0;
+}
+static int check_witness(const unsigned char *ram,const unsigned char *prefix,unsigned bytes)
 {
     if(context.memory.exited)return 2;
     for(size_t i=0;i<context.memory.count;i++){
         const struct exo_efi_range *r=&context.memory.ranges[i];
         if(r->base==WITNESS_BASE&&r->pages==16384&&r->type==EXO_EFI_LOADER_CODE){
             const unsigned char *out=ram+(size_t)(WITNESS_BASE-BASE);
-            for(size_t n=0;n<WITNESS_BYTES;n++){
+            for(size_t n=0;n<bytes;n++){
                 if(out[n]!=prefix[n]){
                     printf("LINUX_EFI_WITNESS match=0 first_difference=%zu\n",n);
                     return 2;
                 }
             }
-            printf("LINUX_EFI_WITNESS match=1 bytes=%u\n",WITNESS_BYTES);
+            printf("LINUX_EFI_WITNESS match=1 bytes=%u\n",bytes);
             return 0;
         }
     }
@@ -222,10 +229,10 @@ static int probe(unsigned char *file,size_t n,unsigned limit,const unsigned char
     }
     int rc=0;
     if(prefix){
-        if(stop_reported||steps!=WITNESS_STEPS||calls!=12)
+        if(stop_reported||steps!=limit||calls!=12)
             rc=2;
         else
-            rc=check_witness(ram,prefix);
+            rc=check_witness(ram,prefix,witness_bytes(limit));
         if(rc)fputs("decompression witness not established\n",stderr);
     }
     free(ram);return rc;
@@ -248,9 +255,9 @@ int main(int argc,char **argv)
 {
     unsigned limit=DEFAULT_LIMIT;
     if(argc<2||argc>4||(argc>=3&&parse_limit(argv[2],&limit))||
-       (argc==4&&limit!=WITNESS_STEPS)){
-        fprintf(stderr,"usage: %s KERNEL.efi [MAX_STEPS (1..%u) [PREFIX (only at %u)]]\n",
-            argv[0],MAX_LIMIT,WITNESS_STEPS);
+       (argc==4&&!witness_bytes(limit))){
+        fprintf(stderr,"usage: %s KERNEL.efi [MAX_STEPS (1..%u) [PREFIX (only at %u or %u)]]\n",
+            argv[0],MAX_LIMIT,WITNESS_STEPS,WITNESS_EXTENDED_STEPS);
         return 2;
     }
     FILE *f=fopen(argv[1],"rb");if(!f)return 2;
@@ -264,11 +271,12 @@ int main(int argc,char **argv)
     unsigned char *prefix=NULL;
     if(!closed&&n==(size_t)size&&argc==4){
         FILE *ref=fopen(argv[3],"rb");
-        prefix=malloc(WITNESS_BYTES);
-        if(!ref||!prefix||fread(prefix,1,WITNESS_BYTES,ref)!=WITNESS_BYTES||
+        unsigned bytes=witness_bytes(limit);
+        prefix=malloc(bytes);
+        if(!ref||!prefix||fread(prefix,1,bytes,ref)!=bytes||
            fgetc(ref)!=EOF||ferror(ref)||memcmp(prefix,"\x7f""ELF",4))closed=1;
         if(ref&&fclose(ref))closed=1;
-        if(closed)fputs("expected exactly 2 MiB of reference ELF prefix\n",stderr);
+        if(closed)fprintf(stderr,"expected exactly %u MiB of reference ELF prefix\n",bytes/WITNESS_MIB);
     }
     int rc=closed||n!=(size_t)size?2:probe(p,n,limit,prefix);
     free(prefix);free(p);return rc;

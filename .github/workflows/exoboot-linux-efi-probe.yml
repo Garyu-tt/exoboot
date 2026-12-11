@@ -72,18 +72,18 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get install -y --no-install-recommends zstd libzstd1
-          python3 tools/linux-efi-zstd-prefix.py /tmp/linux.efi /tmp/expected-prefix.elf
-          timeout 120 /tmp/exo-linux-probe /tmp/linux.efi 12000000 /tmp/expected-prefix.elf > /tmp/prefix-witness.log
-          grep -Fx 'LINUX_EFI_STOP stage=budget retired=12000000 calls=12' /tmp/prefix-witness.log
-          grep -Fx 'LINUX_EFI_WITNESS match=1 bytes=2097152' /tmp/prefix-witness.log
+          python3 tools/linux-efi-zstd-prefix.py --mib 3 /tmp/linux.efi /tmp/expected-prefix.elf
+          timeout 220 /tmp/exo-linux-probe /tmp/linux.efi 36000000 /tmp/expected-prefix.elf > /tmp/prefix-witness.log
+          grep -Fx 'LINUX_EFI_STOP stage=budget retired=36000000 calls=12' /tmp/prefix-witness.log
+          grep -Fx 'LINUX_EFI_WITNESS match=1 bytes=3145728' /tmp/prefix-witness.log
           grep -E '^LINUX_EFI_(RUNTIME|ALLOC_OK|MAP|SERVICE|PROGRESS|STOP|WITNESS|FINAL) ' /tmp/prefix-witness.log > /tmp/x86-efi-guest-trace.txt
           test "$(grep -c '^LINUX_EFI_SERVICE ' /tmp/x86-efi-guest-trace.txt)" -eq 12
-          test "$(grep -c '^LINUX_EFI_PROGRESS ' /tmp/x86-efi-guest-trace.txt)" -eq 12
+          test "$(grep -c '^LINUX_EFI_PROGRESS ' /tmp/x86-efi-guest-trace.txt)" -eq 36
           head -c 4 /tmp/expected-prefix.elf > /tmp/truncated-prefix.elf
           result=0
-          /tmp/exo-linux-probe /tmp/linux.efi 12000000 /tmp/truncated-prefix.elf > /tmp/rejected-prefix.log 2>&1 || result=$?
+          /tmp/exo-linux-probe /tmp/linux.efi 36000000 /tmp/truncated-prefix.elf > /tmp/rejected-prefix.log 2>&1 || result=$?
           test "$result" -eq 2
-          grep -Fx 'expected exactly 2 MiB of reference ELF prefix' /tmp/rejected-prefix.log
+          grep -Fx 'expected exactly 3 MiB of reference ELF prefix' /tmp/rejected-prefix.log
           ! grep -q '^LINUX_EFI_INPUT\|^LINUX_EFI_WITNESS' /tmp/rejected-prefix.log
       - name: Share the pinned public Ubuntu EFI input with the arm64 job
         if: github.event_name != 'push'
@@ -137,13 +137,13 @@ jobs:
           mapfile -t sources < tests/exoboot_skrillex_sources.txt
           sources=("${sources[@]/#/_skr/}")
           cc -std=c11 -O2 -Wall -Wextra -Werror -I_skr/include tests/exoboot_linux_efi_probe.c "${sources[@]}" -lm -o /tmp/exo-linux-probe-arm64
-          python3 tools/linux-efi-zstd-prefix.py "$image" /tmp/expected-prefix-arm64.elf
-          timeout 140 /tmp/exo-linux-probe-arm64 "$image" 12000000 /tmp/expected-prefix-arm64.elf > /tmp/arm64-prefix.log
+          python3 tools/linux-efi-zstd-prefix.py --mib 3 "$image" /tmp/expected-prefix-arm64.elf
+          timeout 220 /tmp/exo-linux-probe-arm64 "$image" 36000000 /tmp/expected-prefix-arm64.elf > /tmp/arm64-prefix.log
           grep -Fx 'LINUX_EFI_RUNTIME state=placeholder signature=0 getvariable=0' /tmp/arm64-prefix.log
-          grep -Fx 'LINUX_EFI_STOP stage=budget retired=12000000 calls=12' /tmp/arm64-prefix.log
-          grep -Fx 'LINUX_EFI_WITNESS match=1 bytes=2097152' /tmp/arm64-prefix.log
+          grep -Fx 'LINUX_EFI_STOP stage=budget retired=36000000 calls=12' /tmp/arm64-prefix.log
+          grep -Fx 'LINUX_EFI_WITNESS match=1 bytes=3145728' /tmp/arm64-prefix.log
           grep -E '^LINUX_EFI_(RUNTIME|ALLOC_OK|MAP|SERVICE|PROGRESS|STOP|WITNESS|FINAL) ' /tmp/arm64-prefix.log > /tmp/arm64-efi-guest-trace.txt
           test "$(grep -c '^LINUX_EFI_SERVICE ' /tmp/arm64-efi-guest-trace.txt)" -eq 12
-          test "$(grep -c '^LINUX_EFI_PROGRESS ' /tmp/arm64-efi-guest-trace.txt)" -eq 12
+          test "$(grep -c '^LINUX_EFI_PROGRESS ' /tmp/arm64-efi-guest-trace.txt)" -eq 36
           diff -u /tmp/exoboot-efi-fixture/x86-efi-guest-trace.txt /tmp/arm64-efi-guest-trace.txt
           echo 'AMD64 guest service and checkpoint trace matches byte-for-byte on both hosts'
