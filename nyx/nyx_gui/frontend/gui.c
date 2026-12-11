@@ -2593,7 +2593,7 @@ static u32 _exo_admin_route(void)
  * addresses. A failed sample is denied rather than filled with zeros. */
 static bool _exo_admin_pcie_evidence(u32 words[8])
 {
-    if(do_auto_reload||!exo_passive_trial||!exo_mux_trial)return false;
+    if(!disp_init_done||do_auto_reload||!exo_passive_trial||!exo_mux_trial)return false;
     struct pr_power_evidence e;
     struct pr_board_profile board;
     if(!pr_bdk_power_evidence(&e)||!pr_bdk_board_profile(e.chip,&board))return false;
@@ -2763,47 +2763,9 @@ static void _create_tab_management(lv_obj_t *parent)
 	lv_label_set_long_mode(wlan,LV_LABEL_LONG_BREAK);
 	lv_obj_set_width(wlan,980);
 	lv_obj_set_pos(wlan,24,532);
-	struct pr_snapshot pcie;
-	if(pr_bdk_capture(&pcie)){
-		char status[400];
-		enum pr_phy_result preflight=pr_phy_controller_check(&pcie);
-		const char *phy=preflight==PR_PHY_SHARED_RESET?"shared reset asserted":
-			preflight==PR_PHY_CONTROLLER_UNREADY?(pr_power_is_cold(&pcie)?"cold controller; writes disabled":"controller not ready"):
-			preflight==PR_PHY_OK?"board/PLL unverified":"invalid snapshot";
-		struct pr_board_profile board;
-		const char *wiring="unknown board";
-		if(pr_bdk_board_profile(pcie.chip,&board)){
-			wiring=board.usb_ss_lane==(1u<<6)?"DTS WLAN L0 / USB3 L6":"DTS WLAN L0 / USB3 L5";
-			/* No hardware PADCTL read until the separate access qualification
-			 * is completed. Keep the gated backend reachable for integration. */
-			struct pr_pad_evidence pad;
-			enum pr_pad_result result=pr_bdk_pad_capture(&board,0,&pad);
-			if(result==PR_PAD_OK)
-				phy=pad.routing_matches&&pad.pll_locked?"MUX matches, PLL lock observed":"MUX/PLL differs";
-			else if(preflight==PR_PHY_OK)
-				phy="PADCTL access unqualified";
-		}
-		struct pr_power_evidence power;
-		const char *reference="PLLE unavailable";
-		if(pr_bdk_power_evidence(&power)&&power.chip==pcie.chip&&power.flags==pcie.flags){
-			if(power.decoded){
-				reference=power.plle_enabled&&power.plle_locked?"PLLE enable/lock observed":"PLLE not enabled/locked";
-				if(pcie.flags==PR_POWER_PREPARED){
-					struct pr_handoff_proof proof={0};
-					struct pr_handoff_command command;
-					enum pr_handoff_result h=pr_handoff_plan(&pcie,&power,&proof,&command);
-					if(h==PR_HANDOFF_ISOLATION)
-						reference="AFI release awaits isolation proof";
-				}
-			}
-			else reference="B01 PLLE raw only";
-		}
-		s_printf(status,"WLAN unavailable. PCIe boot snapshot: SoC %u, power %s, clocks PEX/AFI %u/%u, resets 0x%02X. PHY: %s. %s. %s.",
-			(unsigned)pcie.chip,pcie.flags&PR_POWER_ON?"on":"off",
-			(unsigned)!!(pcie.flags&PR_PCIE_CLOCK),(unsigned)!!(pcie.flags&PR_AFI_CLOCK),
-			(unsigned)((pcie.flags>>3)&31u),phy,wiring,reference);
-		lv_label_set_text(wlan,status);
-	}else lv_label_set_static_text(wlan,"WLAN unavailable. PCIe boot snapshot unavailable or inconsistent.");
+	/* Do not perform optional hardware sampling while constructing the UI.
+	 * Explicit authenticated MEAPI queries own the diagnostic path. */
+	lv_label_set_static_text(wlan,"WLAN unavailable. PCIe diagnostics on request via MEAPI.");
 
 }
 

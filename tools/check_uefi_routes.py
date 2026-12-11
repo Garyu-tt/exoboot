@@ -59,6 +59,13 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertEqual(home.count("exo_ui_row("), 4)
         self.assertNotIn("_create_mbox_poweroff", home)
 
+    def test_management_boot_has_no_pcie_mmio(self):
+        gui = (FRONT / "gui.c").read_text()
+        management = gui.split("static void _create_tab_management", 1)[1].split("static lv_res_t _uefi_about", 1)[0]
+        self.assertNotIn("pr_bdk_", management)
+        self.assertNotIn("pr_pad_", management)
+        self.assertIn("diagnostics on request via MEAPI", management)
+
     def test_setup_subsections_keep_native_controls(self):
         source = (FRONT / "gui_options.c").read_text()
         self.assertIn("setup_panels[SETUP_COUNT]", source)
