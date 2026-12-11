@@ -7,6 +7,8 @@
 #include "../../exoboot/remote/usb_passive.h"
 #include "../../exoboot/remote/meapi_link.h"
 #include "../../exoboot/remote/meapi_admin.h"
+#include "../../exoboot/remote/meapi_screen_pack.h"
+#include <libs/compr/lz4.h>
 #include <usb/usbd.h>
 #include <usb/usb_session.h>
 #define EXO_STAGE_MAX (2u*1024u*1024u)
@@ -216,6 +218,23 @@ static int screen_capture_request(void)
     const void *pixels=screen_source();
     return pixels&&screen_offer(pixels,MS_SIZE);
 }
+static int screen_capture_lz4(void)
+{
+    if(!screen_capture_request())return 0;
+    u8 *packed=malloc(MS_SIZE);
+    void *state=malloc(LZ4_sizeofState());
+    size_t len=0;
+    if(packed&&state)len=msp_pack(screen_pixels,packed,MS_SIZE,state,LZ4_compress_fast_extState);
+    if(state)free(state);
+    if(!len){if(packed)free(packed);return 1;}
+    screen_release();
+    screen_pixels=packed;
+    if(!ms_offer_encoded(&mux_link.screen,packed,len,mux_link.generation)){
+        screen_release();return 0;
+    }
+    screen_started=get_tmr_ms();
+    return 1;
+}
 /* Fixed-path, authenticated preboot management. Key provisioned once by owner. */
 static u8 admin_key[32] __attribute__((aligned(64))),admin_nonce[32] __attribute__((aligned(64)));
 static bool admin_enabled,admin_challenged;
@@ -314,7 +333,7 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     switch(op){
     case MA_INFO:
         if(n==4){
-            *st=ML_OK;*a=37;*b=admin_route?admin_route():0xffffffffu;
+            *st=ML_OK;*a=38;*b=admin_route?admin_route():0xffffffffu;
             exo_cmd_put(out,admin_pointer_samples);
             exo_cmd_put(out+4,admin_power_allowed&&admin_power_allowed());
             return 8;
@@ -441,7 +460,7 @@ static int passive_begin(u16 vid,u16 pid,bool provisioned,bool multiplexed)
         exo_usb_release(&exo_usb_gadget_session,EXO_USB_PASSIVE);
         return r;
     }
-    if(multiplexed){meapi_link_start(&mux_link,rx,tx);mux_link.capture=screen_capture_request;mux_link.admin=admin_dispatch;}
+    if(multiplexed){meapi_link_start(&mux_link,rx,tx);mux_link.capture=screen_capture_request;mux_link.capture_lz4=screen_capture_lz4;mux_link.admin=admin_dispatch;}
     else exo_passive_start(&passive,rx,tx);
     return USB_RES_OK;
 }

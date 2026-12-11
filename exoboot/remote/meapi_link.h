@@ -18,6 +18,7 @@ struct meapi_link {
     struct meapi_packet packet;
     struct meapi_screen screen;
     int (*capture)(void);
+    int (*capture_lz4)(void);
     size_t (*admin)(uint32_t,const struct meapi_packet*,uint8_t*,uint32_t*,uint32_t*,uint32_t*);
     uint8_t *rx,*tx;
     uint32_t generation,previous;
@@ -28,7 +29,7 @@ struct meapi_link {
 static inline int meapi_link_start(struct meapi_link *s,uint8_t *rx,uint8_t *tx){
     if(!s||s->phase!=ML_OFF||!rx||!tx||rx==tx)return 0;
     s->rx=rx;s->tx=tx;s->generation=0;s->in=s->out=ML_IDLE;
-    ms_clear(&s->screen);s->capture=NULL;s->admin=NULL;s->turn=0;s->phase=ML_ENUM;return 1;
+    ms_clear(&s->screen);s->capture=NULL;s->capture_lz4=NULL;s->admin=NULL;s->turn=0;s->phase=ML_ENUM;return 1;
 }
 static inline void meapi_link_cancel(struct meapi_link *s){
     if(s->phase!=ML_OFF)s->phase=ML_STOP;
@@ -102,10 +103,12 @@ static inline void meapi_link_dispatch(struct meapi_link *s,const struct exo_pas
         meapi_link_reply_data(s,p->channel,p->sequence,status,a,b,s->packet.payload,n);
         return;
     }
-    if(p->channel==MEAPI_MANAGEMENT&&p->length>=4&&exo_cmd_get(p->payload)==MS_CAPTURE){
+    if(p->channel==MEAPI_MANAGEMENT&&p->length>=4&&
+       (exo_cmd_get(p->payload)==MS_CAPTURE||exo_cmd_get(p->payload)==MS_CAPTURE_LZ4)){
+        int (*capture)(void)=exo_cmd_get(p->payload)==MS_CAPTURE?s->capture:s->capture_lz4;
         if(p->length!=4)status=ML_BAD_REQUEST;
         else if(s->screen.pixels)status=ML_FULL;
-        else if(s->capture&&s->capture()){status=ML_OK;a=MS_SIZE;b=(MS_WIDTH<<16)|MS_HEIGHT;}
+        else if(capture&&capture()){status=ML_OK;a=s->screen.size;b=(MS_WIDTH<<16)|MS_HEIGHT;}
         meapi_link_reply(s,p->channel,p->sequence,status,a,b);
         return;
     }

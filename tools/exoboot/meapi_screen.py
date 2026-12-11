@@ -9,6 +9,7 @@ from pathlib import Path
 from meapi_usb import encode,HELLO,REQUEST,REPLY,HEADER,SLOT
 from usb_snapshot import select_interface
 from frame_decode import ppm
+from meapi_lz4 import unpack_frame
 WIDTH,HEIGHT=1280,720
 SIZE=WIDTH*HEIGHT*4
 CHUNK=500
@@ -24,26 +25,29 @@ def reply(raw,generation,sequence):
     if status>3 or (status and n!=12):raise ValueError("reply status")
     return status,a,b,p[12:]
 
-def download(exchange,clock=time.monotonic,sleep=time.sleep,progress=lambda n:None):
-    st,a,b,data=exchange(struct.pack("<I",0x102))
-    if (st,a,b,data)!=(0,SIZE,(WIDTH<<16)|HEIGHT,b""):
+def download(exchange,clock=time.monotonic,sleep=time.sleep,progress=lambda n:None,compressed=False,report=lambda n:None):
+    st,a,b,data=exchange(struct.pack("<I",0x103 if compressed else 0x102))
+    if st or not 0<a<=SIZE or (not compressed and a!=SIZE) or b!=(WIDTH<<16)|HEIGHT or data:
         raise ValueError("capture not available or snapshot busy")
+    total=a;report(total)
     deadline=clock()+300
     pixels=bytearray()
-    while len(pixels)<SIZE:
+    while len(pixels)<total:
         if clock()>=deadline:raise TimeoutError("screenshot transfer deadline")
         offset=len(pixels)
         st,a,b,data=exchange(struct.pack("<2I",0x101,offset))
-        if (st,a,b)!=(0,offset,SIZE) or len(data)!=min(CHUNK,SIZE-offset):
+        if (st,a,b)!=(0,offset,total) or len(data)!=min(CHUNK,total-offset):
             raise ValueError("unexpected screenshot chunk; no retry")
         pixels.extend(data)
         if len(pixels)//262144!=offset//262144:progress(len(pixels))
+    if total!=SIZE:pixels=unpack_frame(pixels,SIZE)
     return ppm((WIDTH,HEIGHT,1,pixels))
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--vid",type=lambda s:int(s,0),required=True)
     p.add_argument("--pid",type=lambda s:int(s,0),required=True)
+    p.add_argument("--lz4",action="store_true")
     p.add_argument("output",type=Path)
     a=p.parse_args()
     if not 0<a.vid<65535 or not 0<a.pid<65535:p.error("invalid USB identity")
@@ -62,7 +66,7 @@ def main():
     seq=0
     def transfer(raw,expected):
         if dev.write(1,raw,timeout=5000)!=SLOT:raise IOError("short write")
-        return reply(bytes(dev.read(0x81,SLOT,timeout=5000)),generation,expected)
+        return reply(bytes(dev.read(0x81,SLOT,timeout=15000)),generation,expected)
     def exchange(payload):
         nonlocal seq
         seq+=1
@@ -70,7 +74,7 @@ def main():
     try:
         if transfer(encode(HELLO,0,generation,0),0)!=(0,512,4,b""):raise ValueError("unexpected hello")
         print("Connected. Requesting the current screen.",flush=True)
-        image=download(exchange,progress=lambda n:print(f"{n}/{SIZE} bytes",flush=True))
+        image=download(exchange,compressed=a.lz4,report=lambda n:print(f"Wire bytes={n}; Raw bytes={SIZE}",flush=True),progress=lambda n:print(f"Received {n} bytes",flush=True))
         with a.output.open("xb") as f:f.write(image)
         print(f"Saved {a.output}",flush=True)
     finally:

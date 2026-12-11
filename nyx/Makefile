@@ -50,7 +50,7 @@ OBJS += hos pkg1 pkg2
 
 # Libraries.
 OBJS += diskio ff ffunicode ffsystem \
-		elfload elfreloc_arm blz \
+		elfload elfreloc_arm blz lz4 \
 		lv_group lv_indev lv_obj lv_refr lv_style lv_vdb \
 		lv_draw lv_draw_rbasic lv_draw_vbasic lv_draw_arc lv_draw_img \
 		lv_draw_label lv_draw_line lv_draw_rect lv_draw_triangle \
