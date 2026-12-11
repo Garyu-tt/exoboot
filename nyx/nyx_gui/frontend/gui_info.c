@@ -17,7 +17,6 @@
  */
 
 #include <bdk.h>
-#include <exo_ui_theme.h>
 
 #include "gui.h"
 #include "../config.h"
@@ -29,72 +28,6 @@
 
 #define SECTORS_TO_MIB_COEFF 11
 
-/* Diagnostic data already comes from native collectors. Reflow their labels
- * in measured vertical sections, preserving text, recoloring and identities
- * (the SD benchmark updates an existing value label). */
-static lv_obj_t *_exo_diag_begin(lv_obj_t *win)
-{
-	lv_obj_t *page = lv_win_get_content(win);
-	lv_page_set_style(page, LV_PAGE_STYLE_BG, &lv_style_transp_tight);
-	lv_page_set_style(page, LV_PAGE_STYLE_SCRL, &lv_style_transp_tight);
-	lv_page_set_scrl_layout(page, LV_LAYOUT_OFF);
-	lv_page_set_scrl_fit(page, false, false);
-	lv_page_set_scrl_width(page, lv_obj_get_width(page));
-	return page;
-}
-
-static int _exo_diag_title(lv_obj_t *page, int y, const char *title)
-{
-	static lv_style_t style;
-	lv_style_copy(&style, &hint_small_style_white);
-	style.text.color = LV_COLOR_HEX(EXO_ACCENT);
-	lv_obj_t *label = lv_label_create(page, NULL);
-	lv_obj_set_style(label, &style);
-	lv_label_set_static_text(label, title);
-	lv_obj_set_pos(label, 48, y);
-	return y + lv_obj_get_height(label) + 12;
-}
-
-static int _exo_diag_block(lv_obj_t *container, lv_obj_t *label, int x, int y, int width)
-{
-	lv_cont_set_layout(container, LV_LAYOUT_OFF);
-	lv_cont_set_fit(container, false, false);
-	lv_cont_set_style(container, &lv_style_transp_tight);
-	lv_obj_set_width(container, width);
-	lv_label_set_long_mode(label, LV_LABEL_LONG_BREAK);
-	lv_obj_set_width(label, width - 16);
-	lv_obj_set_pos(label, 8, 8);
-	int height = lv_obj_get_height(label) + 16;
-	lv_obj_set_height(container, height);
-	lv_obj_set_pos(container, x, y);
-	return height;
-}
-
-static int _exo_diag_pair(lv_obj_t *page, int y, const char *title,
-                          lv_obj_t *names, lv_obj_t *name_label,
-                          lv_obj_t *values, lv_obj_t *value_label)
-{
-	y = _exo_diag_title(page, y, title);
-	int left = 420;
-	int right = lv_obj_get_width(page) - 96 - left;
-	int h1 = _exo_diag_block(names, name_label, 48, y, left);
-	int h2 = _exo_diag_block(values, value_label, 48 + left, y, right);
-	return y + MAX(h1, h2) + 32;
-}
-
-static int _exo_diag_section(lv_obj_t *page, int y, const char *title,
-                             lv_obj_t *container, lv_obj_t *label)
-{
-	y = _exo_diag_title(page, y, title);
-	return y + _exo_diag_block(container, label, 48, y, lv_obj_get_width(page) - 96) + 32;
-}
-
-static void _exo_diag_end(lv_obj_t *page, int y)
-{
-	lv_page_set_scrl_height(page, MAX(y, lv_obj_get_height(page)));
-	lv_page_scroll_ver(page, -lv_obj_get_y(lv_page_get_scrl(page)));
-}
-
 static const char base36[37] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 extern volatile nyx_storage_t *nyx_str;
@@ -104,7 +37,9 @@ extern char *emmcsn_path_impl(char *path, char *sub_dir, char *filename, sdmmc_s
 
 static lv_res_t _create_window_dump_done(int error, char *dump_filenames)
 {
-	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
+	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
+	lv_obj_set_style(dark_bg, &mbox_darken);
+	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
 
 	static const char * mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -313,7 +248,9 @@ static lv_res_t _kfuse_dump_window_action(lv_obj_t * btn)
 
 static lv_res_t _create_mbox_cal0(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
+	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
+	lv_obj_set_style(dark_bg, &mbox_darken);
+	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
 
 	static const char * mbox_btn_map[] = { "\251", "\222Dump", "\222Close", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -1353,20 +1290,7 @@ static lv_res_t _create_window_hw_info_status(lv_obj_t *btn)
 	free(txt_buf);
 
 	lv_obj_set_width(lb_desc2, lv_obj_get_width(desc2));
-	lv_obj_t *page = _exo_diag_begin(win);
-	int y = _exo_diag_pair(page, 20, "SoC identification and fuse data", desc, lb_desc, val, lb_val);
-	y = _exo_diag_section(page, y, "Memory, display and input hardware", desc2, lb_desc2);
-	y = _exo_diag_title(page, y, "Wafer identification");
-	lv_obj_t *scrl = lv_page_get_scrl(page);
-	lv_obj_set_parent(hw_info->wafer_img, scrl);
-	lv_obj_set_pos(hw_info->wafer_img, 56, y);
-	y += lv_obj_get_height(hw_info->wafer_img) + 8;
-	lv_obj_set_parent(hw_info->wafer_txt, scrl);
-	lv_obj_set_pos(hw_info->wafer_txt, 56, y);
-	y += lv_obj_get_height(hw_info->wafer_txt) + 24;
-	lv_obj_set_parent(hw_info->ver, scrl);
-	lv_obj_set_pos(hw_info->ver, 56, y);
-	_exo_diag_end(page, y + lv_obj_get_height(hw_info->ver) + 24);
+	lv_obj_align(desc2, val, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 4, 0);
 
 	return LV_RES_OK;
 }
@@ -1416,8 +1340,7 @@ static lv_res_t _create_window_bootrom_info_status(lv_obj_t *btn)
 
 	free(txt_buf);
 
-	lv_obj_t *page = _exo_diag_begin(win);
-	_exo_diag_end(page, _exo_diag_section(page, 20, "BootROM patches", desc, lb_desc));
+	lv_obj_set_width(lb_desc, lv_obj_get_width(desc));
 
 	return LV_RES_OK;
 }
@@ -1445,7 +1368,9 @@ static lv_res_t _launch_lockpick_action(lv_obj_t *btns, const char * txt)
 
 static lv_res_t _create_mbox_lockpick(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
+	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
+	lv_obj_set_style(dark_bg, &mbox_darken);
+	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
 
 	static const char * mbox_btn_map[] = { "\251", "\222Continue", "\222Close", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -1470,7 +1395,9 @@ static lv_res_t _create_mbox_emmc_sandisk_report(lv_obj_t * btn)
 	h_style.body.padding.hor = LV_DPI - (LV_DPI / 4);
 	h_style.body.padding.ver = LV_DPI / 6;
 
-	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
+	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
+	lv_obj_set_style(dark_bg, &mbox_darken);
+	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
 
 	static const char * mbox_btn_map[] = { "\251", "\222Close", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -1653,7 +1580,9 @@ out:
 
 static lv_res_t _create_mbox_sd_vendor_info(lv_obj_t * btn)
 {
-	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_layer_top());
+	lv_obj_t *dark_bg = lv_obj_create(lv_layer_top(), NULL);
+	lv_obj_set_style(dark_bg, &mbox_darken);
+	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
 
 	static const char * mbox_btn_map[] = { "\251", "\222Close", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -1818,7 +1747,9 @@ static lv_res_t _create_mbox_benchmark(bool sd_bench)
 {
 	sdmmc_storage_t *storage;
 
-	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
+	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
+	lv_obj_set_style(dark_bg, &mbox_darken);
+	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
 
 	static const char * mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -2192,8 +2123,6 @@ static lv_res_t _create_window_emmc_info_status(lv_obj_t *btn)
 		lv_label_set_text(lb_desc, "#FFDD00 Failed to init eMMC!#");
 		lv_obj_set_width(lb_desc, lv_obj_get_width(desc));
 		emmc_errors = emmc_get_error_count();
-		lv_obj_t *page = _exo_diag_begin(win);
-		_exo_diag_end(page, _exo_diag_section(page, 20, "Initialization failure", desc, lb_desc));
 
 		goto out_error;
 	}
@@ -2413,10 +2342,7 @@ static lv_res_t _create_window_emmc_info_status(lv_obj_t *btn)
 
 	lv_label_set_text(lb_desc2, txt_buf);
 	lv_obj_set_width(lb_desc2, lv_obj_get_width(desc2));
-	lv_obj_t *page = _exo_diag_begin(win);
-	int y = _exo_diag_pair(page, 20, "Device identity and health", desc, lb_desc, info, lb_val);
-	y = _exo_diag_section(page, y, "Physical partitions and GPT", desc2, lb_desc2);
-	_exo_diag_end(page, y);
+	lv_obj_align(desc2, info, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 6, 0);
 
 	emmc_errors = emmc_get_error_count();
 	if (emmc_get_mode() < EMMC_MMC_HS400  ||
@@ -2425,7 +2351,9 @@ static lv_res_t _create_window_emmc_info_status(lv_obj_t *btn)
 		emmc_errors[EMMC_ERROR_RW_RETRY])
 	{
 out_error:
-		lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
+		lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
+		lv_obj_set_style(dark_bg, &mbox_darken);
+		lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
 
 		static const char * mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 		lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -2459,15 +2387,9 @@ out_error:
 	return LV_RES_OK;
 }
 
-static lv_res_t _exo_sd_info_close(lv_obj_t *btn)
-{
-	bench_sd_err_label = NULL;
-	return nyx_win_close_action(btn);
-}
-
 static lv_res_t _create_window_sdcard_info_status(lv_obj_t *btn)
 {
-	lv_obj_t *win = nyx_create_standard_window("microSD card diagnostics", _exo_sd_info_close);
+	lv_obj_t *win = nyx_create_standard_window(SYMBOL_SD" microSD Card Info", NULL);
 	lv_win_add_btn(win, NULL, SYMBOL_SD" Benchmark", _create_mbox_sd_bench);
 	lv_win_add_btn(win, NULL, SYMBOL_FILE_ALT" Vendor Registers", _create_mbox_sd_vendor_info);
 
@@ -2489,8 +2411,6 @@ static lv_res_t _create_window_sdcard_info_status(lv_obj_t *btn)
 	if (sd_mount())
 	{
 		lv_label_set_text(lb_desc, "#FFDD00 Failed to init SD!#");
-		lv_obj_t *page = _exo_diag_begin(win);
-		_exo_diag_end(page, _exo_diag_section(page, 20, "Initialization failure", desc, lb_desc));
 		goto failed;
 	}
 
@@ -2894,14 +2814,6 @@ static lv_res_t _create_window_sdcard_info_status(lv_obj_t *btn)
 
 	lv_obj_set_width(lb_val3, lv_obj_get_width(val3));
 
-	lv_obj_set_hidden(line_sep, true);
-	lv_obj_t *page = _exo_diag_begin(win);
-	int y = _exo_diag_pair(page, 20, "Card identification", desc, lb_desc, val, lb_val);
-	y = _exo_diag_pair(page, y, "Capacity and bus capabilities", desc2, lb_desc2, val2, lb_val2);
-	y = _exo_diag_pair(page, y, "Filesystem", desc3, lb_desc3, val3, lb_val3);
-	y = _exo_diag_pair(page, y, "Controller error counters", desc4, lb_desc4, val4, lb_val4);
-	_exo_diag_end(page, y);
-
 	free(txt_buf);
 	sd_unmount();
 
@@ -3164,11 +3076,6 @@ static lv_res_t _create_window_battery_status(lv_obj_t *btn)
 
 	free(txt_buf);
 
-	lv_obj_t *page = _exo_diag_begin(win);
-	int y = _exo_diag_pair(page, 20, "Battery and power management", desc, lb_desc, val, lb_val);
-	y = _exo_diag_pair(page, y, "Charger and USB Power Delivery", desc2, lb_desc2, val2, lb_val2);
-	_exo_diag_end(page, y);
-
 	return LV_RES_OK;
 }
 
@@ -3211,15 +3118,75 @@ out:
 	return found;
 }
 
+static void _diagnostic_field(lv_obj_t *parent, unsigned row, const char *name, const char *value)
+{
+	lv_obj_t *label = lv_label_create(parent, NULL);
+	lv_obj_set_style(label, &hint_small_style_white);
+	lv_label_set_static_text(label, name);
+	lv_obj_set_pos(label, 24, 32 + row * 52);
+	lv_obj_t *detail = lv_label_create(parent, NULL);
+	lv_obj_set_style(detail, &hint_small_style_white);
+	lv_label_set_text(detail, value);
+	lv_obj_set_pos(detail, 540, 32 + row * 52);
+}
+
+static lv_res_t _open_platform_overview(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_obj_t *win = nyx_create_standard_window("Hardware - System Overview", NULL);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	lv_page_set_scrl_height(content, 572);
+	const char *model = "Unknown";
+	switch (fuse_read_hw_type())
+	{
+	case FUSE_NX_HW_TYPE_ICOSA: model = "Icosa / Switch"; break;
+	case FUSE_NX_HW_TYPE_IOWA: model = "Iowa / Switch revision"; break;
+	case FUSE_NX_HW_TYPE_HOAG: model = "Hoag / Switch Lite"; break;
+	case FUSE_NX_HW_TYPE_AULA: model = "Aula / Switch OLED"; break;
+	}
+	_diagnostic_field(content, 0, "Platform", model);
+	_diagnostic_field(content, 1, "SoC revision", h_cfg.t210b01 ? "Tegra T210B01 / Mariko" : "Tegra T210 / Erista");
+	_diagnostic_field(content, 2, "RCM hardware", h_cfg.rcm_patched ? "Patched" : "Unpatched");
+	char value[48];
+	int reading = 0;
+	bool fuel_ok = !max17050_get_version(NULL);
+	if (fuel_ok && !max17050_get_property(MAX17050_RepSOC, &reading))
+		s_printf(value, "%d %%", reading >> 8);
+	else
+		strcpy(value, "Unavailable");
+	_diagnostic_field(content, 3, "Battery charge", value);
+	if (fuel_ok && !max17050_get_property(MAX17050_VCELL, &reading))
+		s_printf(value, "%d mV", reading);
+	else
+		strcpy(value, "Unavailable");
+	_diagnostic_field(content, 4, "Battery voltage", value);
+	if (fuel_ok && !max17050_get_property(MAX17050_Current, &reading))
+		s_printf(value, "%d mA", reading / 1000);
+	else
+		strcpy(value, "Unavailable");
+	_diagnostic_field(content, 5, "Battery current", value);
+	lv_obj_t *hint = lv_label_create(content, NULL);
+	lv_obj_set_style(hint, &hint_small_style_white);
+	lv_label_set_static_text(hint, "Snapshot at open. Close to access detailed hardware and power diagnostics.");
+	lv_obj_set_pos(hint, 24, 390);
+	return LV_RES_OK;
+}
+
 void create_tab_info(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
-	exo_ui_page(parent, "Hardware Information",
-	            "Inspect native platform, storage and power diagnostics");
-	exo_ui_row(parent, 0, SYMBOL_CHIP"  Bootrom",
-	           "Inspect Ipatches and export BootROM.", _create_window_bootrom_info_status);
+	exo_ui_page(parent, "Hardware Diagnostics", "Read platform status or open detailed native diagnostics.");
+	exo_ui_row(parent, 0, 0, "System Overview", "Model, SoC revision and battery readings.", _open_platform_overview);
+	exo_ui_row(parent, 0, 1, "Hardware / Fuses", "SoC, SKU, DRAM, display and touchscreen.", _create_window_hw_info_status);
+	exo_ui_row(parent, 0, 2, "Internal eMMC", "Device, partitions and read benchmark.", _create_window_emmc_info_status);
+	exo_ui_row(parent, 0, 3, "microSD Card", "Device, partitions and read benchmark.", _create_window_sdcard_info_status);
+	exo_ui_row(parent, 1, 0, "Battery / Power", "Battery, charger and register diagnostics.", _create_window_battery_status);
+	exo_ui_row(parent, 1, 1, "BootROM", "Inspect Ipatches and export BootROM.", _create_window_bootrom_info_status);
+	exo_ui_row(parent, 1, 2, "KFuses", "Native fuse diagnostic export.", _kfuse_dump_window_action);
 	bool lockpick_found = _lockpick_exists_check();
-	lv_obj_t *lockpick = exo_ui_row(parent, 1, SYMBOL_KEY"  Lockpick",
+	lv_obj_t *lockpick = exo_ui_row(parent, 1, 3, "Lockpick (external payload)",
 	           lockpick_found ? "External payload detected." :
 	           "Lockpick_RCM.bin missing or old.", _create_mbox_lockpick);
 	if (!lockpick_found)
@@ -3227,14 +3194,4 @@ void create_tab_info(lv_theme_t *th, lv_obj_t *parent)
 		lv_btn_set_state(lockpick, LV_BTN_STATE_INA);
 		lv_obj_set_click(lockpick, false);
 	}
-	exo_ui_row(parent, 2, SYMBOL_CIRCUIT"  HW & Fuses",
-	           "SoC, SKU, DRAM, screen and touchscreen.", _create_window_hw_info_status);
-	exo_ui_row(parent, 3, SYMBOL_SHUFFLE"  KFuses",
-	           "Native fuse diagnostic export.", _kfuse_dump_window_action);
-	exo_ui_row(parent, 4, SYMBOL_CHIP"  eMMC",
-	           "Device, partitions and read benchmark.", _create_window_emmc_info_status);
-	exo_ui_row(parent, 5, SYMBOL_SD"  microSD",
-	           "Device, partitions and read benchmark.", _create_window_sdcard_info_status);
-	exo_ui_row(parent, 6, SYMBOL_BATTERY_FULL"  Battery",
-	           "Battery, charger and register diagnostics.", _create_window_battery_status);
 }

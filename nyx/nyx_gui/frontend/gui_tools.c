@@ -18,12 +18,12 @@
 #include <stdlib.h>
 
 #include <bdk.h>
-#include <exo_ui_theme.h>
 
 #include "gui.h"
 #include "gui_tools.h"
 #include "gui_tools_partition_manager.h"
 #include "gui_emmc_tools.h"
+#include "gui_emummc_tools.h"
 #include "fe_emummc_tools.h"
 #include "../config.h"
 #include "../hos/pkg1.h"
@@ -133,7 +133,9 @@ out:
 
 static lv_res_t _create_mbox_autorcm_status(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
+	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
+	lv_obj_set_style(dark_bg, &mbox_darken);
+	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
 
 	static const char * mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -171,7 +173,9 @@ static lv_res_t _create_mbox_autorcm_status(lv_obj_t *btn)
 
 static lv_res_t _create_mbox_hid(usb_ctxt_t *usbs)
 {
-	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
+	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
+	lv_obj_set_style(dark_bg, &mbox_darken);
+	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
 
 	static const char *mbox_btn_map_dis[] = { "\251", "\262Close", "\251", "" };
 	static const char *mbox_btn_map[] = { "\251", "\222Close", "\251", "" };
@@ -214,7 +218,9 @@ static lv_res_t _create_mbox_hid(usb_ctxt_t *usbs)
 
 static lv_res_t _create_mbox_ums(usb_ctxt_t *usbs)
 {
-	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
+	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
+	lv_obj_set_style(dark_bg, &mbox_darken);
+	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
 
 	static const char *mbox_btn_map_dis[] = { "\251", "\262Close", "\251", "" };
 	static const char *mbox_btn_map[] = { "\251", "\222Close", "\251", "" };
@@ -314,7 +320,9 @@ static lv_res_t _create_mbox_ums(usb_ctxt_t *usbs)
 
 static lv_res_t _create_mbox_ums_error(int error)
 {
-	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
+	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
+	lv_obj_set_style(dark_bg, &mbox_darken);
+	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
 
 	static const char *mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -667,68 +675,56 @@ void nyx_run_ums(void *param)
 	}
 }
 
+static void _usb_access_label(lv_obj_t *btn)
+{
+	lv_obj_t *label = lv_obj_get_child(btn, NULL);
+	lv_label_set_text(label, usb_msc_emmc_read_only ?
+		"eMMC / emuMMC access: READ-ONLY" : "eMMC / emuMMC access: READ / WRITE");
+}
+
 static lv_res_t _emmc_read_only_toggle(lv_obj_t *btn)
 {
-	nyx_generic_onoff_toggle(btn);
-
-	usb_msc_emmc_read_only = lv_btn_get_state(btn) & LV_BTN_STATE_TGL_REL ? 1 : 0;
-
-	return LV_RES_OK;
-}
-
-/* Partition selection is a separate screen, rather than a grid of
- * potentially destructive storage targets on the main USB screen. */
-static lv_obj_t *usb_parent_close;
-
-static lv_res_t _exo_usb_partitions_close(lv_obj_t *btn)
-{
-	lv_res_t res = nyx_win_close_action(btn);
-	close_btn = usb_parent_close;
-	usb_parent_close = NULL;
-	return res;
-}
-
-static lv_res_t _exo_usb_emmc(lv_obj_t *btn)
-{
-	(void)btn;
-	usb_parent_close = close_btn;
-	lv_obj_t *win = nyx_create_standard_window("USB | eMMC partitions", _exo_usb_partitions_close);
-	exo_ui_service_page(win, usb_msc_emmc_read_only ?
-		"Read-only access. Safely eject the device before disconnecting." :
-		"READ/WRITE access enabled. Writes can damage internal storage.", 3);
-	exo_ui_service_row(win, 0, "eMMC RAW GPP", "Expose the general-purpose partition.", _action_ums_emmc_gpp);
-	exo_ui_service_row(win, 1, "eMMC BOOT0", "Expose the first physical boot partition.", _action_ums_emmc_boot0);
-	exo_ui_service_row(win, 2, "eMMC BOOT1", "Expose the second physical boot partition.", _action_ums_emmc_boot1);
-	return LV_RES_OK;
-}
-
-static lv_res_t _exo_usb_emummc(lv_obj_t *btn)
-{
-	(void)btn;
-	usb_parent_close = close_btn;
-	lv_obj_t *win = nyx_create_standard_window("USB | raw emuMMC partitions", _exo_usb_partitions_close);
-	exo_ui_service_page(win, usb_msc_emmc_read_only ?
-		"Read-only access. Requires an enabled raw emuMMC." :
-		"READ/WRITE access enabled. Writes can damage the emulated system.", 3);
-	exo_ui_service_row(win, 0, "emuMMC RAW GPP", "Expose the emulated general-purpose partition.", _action_ums_emuemmc_gpp);
-	exo_ui_service_row(win, 1, "emuMMC BOOT0", "Expose the first emulated boot partition.", _action_ums_emuemmc_boot0);
-	exo_ui_service_row(win, 2, "emuMMC BOOT1", "Expose the second emulated boot partition.", _action_ums_emuemmc_boot1);
+	usb_msc_emmc_read_only = !usb_msc_emmc_read_only;
+	_usb_access_label(btn);
 	return LV_RES_OK;
 }
 
 lv_res_t exo_open_usb_tools(lv_obj_t *parent)
 {
 	(void)parent;
-	lv_obj_t *win = nyx_create_standard_window("USB | Device services", NULL);
-	exo_ui_service_page(win, "Choose a USB service. Eject storage safely before disconnecting.", 5);
-	lv_obj_t *btn_write_access = exo_ui_service_toggle(win, 0, "eMMC / emuMMC read-only", _emmc_read_only_toggle);
-	if (!n_cfg.ums_emmc_rw)
-		lv_btn_set_state(btn_write_access, LV_BTN_STATE_TGL_REL);
-	_emmc_read_only_toggle(btn_write_access);
-	exo_ui_service_row(win, 1, "SD card", "Read/write mass storage access to the SD card.", action_ums_sd);
-	exo_ui_service_row(win, 2, "eMMC partitions", "Choose RAW GPP, BOOT0 or BOOT1.", _exo_usb_emmc);
-	exo_ui_service_row(win, 3, "Raw emuMMC partitions", "Choose emulated RAW GPP, BOOT0 or BOOT1.", _exo_usb_emummc);
-	exo_ui_service_row(win, 4, "USB gamepad", "HID gamepad; requires both Joy-Con to function.", _action_hid_jc);
+	lv_obj_t *win = nyx_create_standard_window("USB Services - Native Devices", NULL);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	lv_page_set_scrl_height(content, 572);
+
+	lv_obj_t *heading = lv_label_create(content, NULL);
+	lv_obj_set_style(heading, &hint_small_style_white);
+	lv_label_set_static_text(heading, "Select an export target. Eject the device on the host before disconnecting.");
+	lv_obj_set_pos(heading, 24, 4);
+
+	/* Preserve configured access default; the mode is explicitly visible.
+	 * SD read-only and read/write remain independent of the eMMC policy. */
+	usb_msc_emmc_read_only = !n_cfg.ums_emmc_rw;
+	lv_obj_t *access = exo_ui_window_row(content, 0, "eMMC / emuMMC access",
+		"Applies to the six eMMC targets below. Write access can corrupt storage.", _emmc_read_only_toggle);
+	_usb_access_label(access);
+	static const struct {
+		const char *label, *help;
+		lv_action_t action;
+	} targets[] = {
+		{ "SD Card (read-only)", "Inspect SD files without host write access.", action_ums_sd_read_only },
+		{ "SD Card (read/write)", "Allow host changes to the SD card.", action_ums_sd },
+		{ "eMMC - RAW GPP", "Internal user area; uses the access policy above.", _action_ums_emmc_gpp },
+		{ "eMMC - BOOT0", "Internal boot partition 0; critical firmware data.", _action_ums_emmc_boot0 },
+		{ "eMMC - BOOT1", "Internal boot partition 1; critical firmware data.", _action_ums_emmc_boot1 },
+		{ "emuMMC - RAW GPP", "Emulated user area; requires a supported emuMMC.", _action_ums_emuemmc_gpp },
+		{ "emuMMC - BOOT0", "Emulated boot partition 0.", _action_ums_emuemmc_boot0 },
+		{ "emuMMC - BOOT1", "Emulated boot partition 1.", _action_ums_emuemmc_boot1 },
+		{ "USB Gamepad", "Expose Joy-Con input to a PC or phone. Both Joy-Con required.", _action_hid_jc },
+	};
+	for (unsigned i = 0; i < sizeof(targets) / sizeof(targets[0]); ++i)
+		exo_ui_window_row(content, i + 1, targets[i].label, targets[i].help, targets[i].action);
 	return LV_RES_OK;
 }
 
@@ -819,88 +815,67 @@ static lv_res_t _create_window_unset_abit_tool(lv_obj_t *btn)
 	// Disable buttons.
 	nyx_window_toggle_buttons(win, true);
 
-	lv_obj_t *page=lv_win_get_content(win);
-    lv_page_set_style(page,LV_PAGE_STYLE_BG,&lv_style_transp_tight);
-    lv_page_set_style(page,LV_PAGE_STYLE_SCRL,&lv_style_transp_tight);
-    lv_page_set_scrl_layout(page,LV_LAYOUT_OFF);
-    lv_page_set_scrl_fit(page,false,false);
-    lv_page_set_scrl_height(page,560);
-    static lv_style_t pane;
-    lv_style_copy(&pane,&lv_style_plain);
-    pane.body.main_color=LV_COLOR_HEX(EXO_SURFACE);
-    pane.body.grad_color=pane.body.main_color;
-    pane.body.border.width=1;
-    pane.body.border.color=LV_COLOR_HEX(EXO_BORDER);
-    pane.body.radius=EXO_UI_RADIUS;
-    pane.body.padding.hor=pane.body.padding.ver=0;
-    pane.text.color=LV_COLOR_HEX(EXO_TEXT);
-    lv_obj_t *status=lv_obj_create(page,NULL);
-    lv_obj_set_style(status,&pane);
-    lv_obj_set_pos(status,32,16);
-    lv_obj_set_size(status,1216,100);
-    lv_obj_t *title=lv_label_create(status,NULL);
-    lv_label_set_static_text(title,SYMBOL_SD "  SD filesystem / Archive attributes");
-    lv_obj_set_pos(title,16,10);
-    lv_obj_t *lb_desc=lv_label_create(status,NULL);
-    lv_label_set_long_mode(lb_desc,LV_LABEL_LONG_BREAK);
-    lv_label_set_recolor(lb_desc,true);
-    lv_obj_set_width(lb_desc,1184);
-    lv_obj_set_pos(lb_desc,16,48);
-    lv_label_set_static_text(lb_desc,"Preparing SD card...");
-    lv_obj_t *progress=lv_obj_create(page,NULL);
-    lv_obj_set_style(progress,&pane);
-    lv_obj_set_pos(progress,32,132);
-    lv_obj_set_size(progress,1216,216);
-    lv_obj_t *progress_title=lv_label_create(progress,NULL);
-    lv_label_set_static_text(progress_title,SYMBOL_LIST "  Current operation");
-    lv_obj_set_pos(progress_title,16,10);
-    lv_obj_t *lb_val=lv_label_create(progress,NULL);
-    lv_obj_set_style(lb_val,&monospace_text);
-    lv_label_set_long_mode(lb_val,LV_LABEL_LONG_DOT);
-    lv_label_set_recolor(lb_val,false);
-    lv_obj_set_size(lb_val,1184,150);
-    lv_obj_set_pos(lb_val,16,48);
-    lv_label_set_static_text(lb_val,"Waiting...");
-    lv_obj_t *summary=lv_obj_create(page,NULL);
-    lv_obj_set_style(summary,&pane);
-    lv_obj_set_pos(summary,32,364);
-    lv_obj_set_size(summary,1216,176);
-    lv_obj_t *summary_title=lv_label_create(summary,NULL);
-    lv_label_set_static_text(summary_title,SYMBOL_INFO "  Result");
-    lv_obj_set_pos(summary_title,16,10);
-    lv_obj_t *lb_desc2=lv_label_create(summary,NULL);
-    lv_label_set_long_mode(lb_desc2,LV_LABEL_LONG_BREAK);
-    lv_label_set_recolor(lb_desc2,true);
-    lv_obj_set_width(lb_desc2,1184);
-    lv_obj_set_pos(lb_desc2,16,48);
-    lv_label_set_static_text(lb_desc2,"Not completed.");
-    if(sd_mount()){
-        lv_label_set_static_text(lb_desc,"#FFDD00 Failed to init SD!#");
-    }else{
-        char *path=malloc(0x1000);
-        if(!path){
-            lv_label_set_static_text(lb_desc,"#FFDD00 Insufficient memory.#");
-            sd_unmount();
-        }else{
-            path[0]=0;
-            lv_label_set_static_text(lb_desc,"Traversing all SD card files...");
-            lv_label_set_static_text(lb_val,"");
-            manual_system_maintenance(true);
-            u32 total[4]={0};
-            FRESULT scan_result=_fix_attributes(lb_val,path,total);
-            sd_unmount();
-            char result[320];
-            s_printf(result,"Archive bits unset: %d   |   Set: %d\nFolder access errors: %d   |   Attribute errors: %d\nScan result: %d",
-                     total[1],total[0],total[2],total[3],scan_result);
-            lv_label_set_text(lb_desc2,result);
-            lv_label_set_static_text(lb_desc,(scan_result!=FR_OK||total[2]||total[3])?
-                "#FFDD00 Completed with errors. Check filesystem.#":
-                "#96FF00 Completed.#");
-            free(path);
-        }
-    }
+	lv_obj_t *desc = lv_cont_create(win, NULL);
+	lv_obj_set_size(desc, LV_HOR_RES * 10 / 11, LV_VER_RES - (LV_DPI * 11 / 7) * 4);
 
-    // Enable buttons.
+	lv_obj_t * lb_desc = lv_label_create(desc, NULL);
+	lv_label_set_long_mode(lb_desc, LV_LABEL_LONG_BREAK);
+	lv_label_set_recolor(lb_desc, true);
+
+	if (sd_mount())
+	{
+		lv_label_set_text(lb_desc, "#FFDD00 Failed to init SD!#");
+		lv_obj_set_width(lb_desc, lv_obj_get_width(desc));
+	}
+	else
+	{
+		lv_label_set_text(lb_desc, "#00DDFF Traversing all SD card files!#\nThis may take some time...");
+		lv_obj_set_width(lb_desc, lv_obj_get_width(desc));
+
+		lv_obj_t *val = lv_cont_create(win, NULL);
+		lv_obj_set_size(val, LV_HOR_RES * 10 / 11, LV_VER_RES - (LV_DPI * 11 / 7) * 4);
+
+		lv_obj_t * lb_val = lv_label_create(val, lb_desc);
+
+		char *path = malloc(0x1000);
+		path[0] = 0;
+
+		lv_label_set_text(lb_val, "");
+		lv_obj_set_width(lb_val, lv_obj_get_width(val));
+		lv_obj_align(val, desc, LV_ALIGN_OUT_BOTTOM_LEFT, 0, 0);
+
+		u32 total[4] = { 0 };
+		_fix_attributes(lb_val, path, total);
+
+		sd_unmount();
+
+		lv_obj_t *desc2 = lv_cont_create(win, NULL);
+		lv_obj_set_size(desc2, LV_HOR_RES * 10 / 11, LV_VER_RES - (LV_DPI * 11 / 7) * 4);
+		lv_obj_t * lb_desc2 = lv_label_create(desc2, lb_desc);
+
+		char *txt_buf = (char *)malloc(0x500);
+
+		if (!total[0] && !total[1])
+			s_printf(txt_buf, "#96FF00 Done! No change was needed.#");
+		else
+			s_printf(txt_buf, "#96FF00 Done! Archive bits fixed:# #FF8000 %d unset and %d set!#", total[1], total[0]);
+
+		// Check errors.
+		if (total[2] || total[3])
+		{
+			s_printf(txt_buf, "\n\n#FFDD00 Errors: folder accesses: %d, arc bit fixes: %d!#\n"
+					          "#FFDD00 Filesystem should be checked for errors.#",
+					          total[2], total[3]);
+		}
+
+		lv_label_set_text(lb_desc2, txt_buf);
+		lv_obj_set_width(lb_desc2, lv_obj_get_width(desc2));
+		lv_obj_align(desc2, val, LV_ALIGN_OUT_BOTTOM_RIGHT, 0, 0);
+
+		free(path);
+	}
+
+	// Enable buttons.
 	nyx_window_toggle_buttons(win, false);
 
 	return LV_RES_OK;
@@ -909,7 +884,9 @@ static lv_res_t _create_window_unset_abit_tool(lv_obj_t *btn)
 static lv_res_t _create_mbox_fix_touchscreen(lv_obj_t *btn)
 {
 	int res = 1;
-	lv_obj_t *dark_bg = exo_ui_modal_backdrop(lv_scr_act());
+	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
+	lv_obj_set_style(dark_bg, &mbox_darken);
+	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
 
 	static const char *mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
 	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
@@ -1030,49 +1007,25 @@ static lv_res_t _create_window_dump_pk12_tool(lv_obj_t *btn)
 	// Disable buttons.
 	nyx_window_toggle_buttons(win, true);
 
-	lv_obj_t *desc = lv_cont_create(win,NULL);
-    lv_cont_set_fit(desc,false,false);
-    lv_cont_set_layout(desc,LV_LAYOUT_OFF);
-    lv_obj_set_size(desc,1216,560);
-    static lv_style_t pane;
-    lv_style_copy(&pane,&lv_style_plain);
-    pane.body.main_color=LV_COLOR_HEX(EXO_SURFACE);
-    pane.body.grad_color=pane.body.main_color;
-    pane.body.border.width=1;
-    pane.body.border.color=LV_COLOR_HEX(EXO_BORDER);
-    pane.body.radius=EXO_UI_RADIUS;
-    pane.body.padding.hor=pane.body.padding.ver=0;
-    pane.text.color=LV_COLOR_HEX(EXO_TEXT);
+	lv_obj_t *desc = lv_cont_create(win, NULL);
+	lv_obj_set_size(desc, LV_HOR_RES * 10 / 11, LV_VER_RES - (LV_DPI * 12 / 7));
 
-    lv_obj_t *pages[2];
-    for(unsigned i=0;i<2;i++){
-        lv_obj_t *panel=lv_cont_create(desc,NULL);
-        lv_cont_set_fit(panel,false,false);
-        lv_cont_set_layout(panel,LV_LAYOUT_OFF);
-        lv_cont_set_style(panel,&pane);
-        lv_obj_set_size(panel,600,550);
-        lv_obj_set_pos(panel,i*616,0);
-        lv_obj_t *heading=lv_label_create(panel,NULL);
-        lv_label_set_static_text(heading,i?SYMBOL_MODULES "  SAFE / Package log":SYMBOL_MODULES "  MAIN / Package log");
-        lv_obj_set_pos(heading,16,10);
-        pages[i]=lv_page_create(panel,NULL);
-        lv_obj_set_size(pages[i],568,494);
-        lv_obj_set_pos(pages[i],16,44);
-        lv_page_set_scrl_fit(pages[i],false,true);
-        lv_page_set_sb_mode(pages[i],LV_SB_MODE_AUTO);
-    }
-    lv_obj_t *lb_desc = lv_label_create(pages[0],NULL);
-    lv_obj_t *lb_desc2 = lv_label_create(pages[1],NULL);
-    lv_obj_t *logs[]={lb_desc,lb_desc2};
-    for(unsigned i=0;i<2;i++){
-        lv_obj_set_style(logs[i],&monospace_text);
-        lv_label_set_long_mode(logs[i],LV_LABEL_LONG_BREAK);
-        lv_label_set_recolor(logs[i],true);
-        lv_obj_set_width(logs[i],534);
-        lv_label_set_static_text(logs[i],"");
-        lv_obj_set_pos(logs[i],8,8);
-    }
-    if (sd_mount())
+	lv_obj_t *lb_desc = lv_label_create(desc, NULL);
+	lv_obj_set_style(lb_desc, &monospace_text);
+	lv_label_set_long_mode(lb_desc, LV_LABEL_LONG_BREAK);
+	lv_label_set_recolor(lb_desc, true);
+	lv_obj_set_width(lb_desc, lv_obj_get_width(desc) / 2);
+
+	lv_obj_t *lb_desc2 = lv_label_create(desc, NULL);
+	lv_obj_set_style(lb_desc2, &monospace_text);
+	lv_label_set_long_mode(lb_desc2, LV_LABEL_LONG_BREAK);
+	lv_label_set_recolor(lb_desc2, true);
+	lv_obj_set_width(lb_desc2, lv_obj_get_width(desc) / 2);
+	lv_label_set_text(lb_desc2, " ");
+
+	lv_obj_align(lb_desc2, lb_desc, LV_ALIGN_OUT_RIGHT_TOP, 0, 0);
+
+	if (sd_mount())
 	{
 		lv_label_set_text(lb_desc, "#FFDD00 Failed to init SD!#");
 
@@ -1444,16 +1397,40 @@ out_end:
 	return LV_RES_OK;
 }
 
+static lv_res_t _open_storage_maintenance(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_obj_t *win = nyx_create_standard_window("Storage - Maintenance", NULL);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	lv_page_set_scrl_height(content, 572);
+	exo_ui_window_row(content, 0, "Fix Archive Bit", "Repair archive attributes.", _create_window_unset_abit_tool);
+	exo_ui_window_row(content, 1, "Calibrate Touchscreen", "Run native touchscreen calibration.", _create_mbox_fix_touchscreen);
+	/* AutoRCM is kept on the persistent storage page: native restore callbacks
+	 * retain its object pointer and must never reference a deleted window. */
+	exo_ui_window_row(content, 2, "Dump Package1/2", "Export native firmware components.", _create_window_dump_pk12_tool);
+	return LV_RES_OK;
+}
+
 void create_tab_tools(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
-	exo_ui_page(parent, "Maintenance", "Native service operations.");
-	exo_ui_row(parent, 0, "Fix archive bit", "Repair archive bits when corruption is reported.", _create_window_unset_abit_tool);
-	exo_ui_row(parent, 1, "Calibrate touchscreen", "Calibrate the native touchscreen module.", _create_mbox_fix_touchscreen);
-	lv_obj_t *rcm = exo_ui_row(parent, 2, SYMBOL_REFRESH"  AutoRCM #00FFC9   ON #",
+	exo_ui_page(parent, "Storage Manager",
+	            "Select a native storage operation. Read the warnings before changing data.");
+	exo_ui_row(parent, 0, 0, "Backup", "Read eMMC / partition-based emuMMC to SD.", create_window_backup_tool);
+	exo_ui_row(parent, 0, 1, "Restore", "Overwrite selected storage from backup.", create_window_restore_tool);
+	exo_ui_row(parent, 0, 2, "SD Partition Manager", "Partition or flash the SD card.", create_window_sd_partition_manager);
+	exo_ui_row(parent, 0, 3, "eMMC Partition Manager", "Inspect or manage internal partitions.", create_window_emmc_partition_manager);
+	exo_ui_row(parent, 1, 0, "emuMMC Manager", "Choose, create or migrate native emuMMC.", create_win_emummc_tools);
+	exo_ui_row(parent, 1, 1, "USB Storage Export", "Export storage or use native HID.", exo_open_usb_tools);
+	lv_obj_t *rcm = exo_ui_row(parent, 1, 2, SYMBOL_REFRESH"  AutoRCM #00FFC9   ON #",
 	           h_cfg.rcm_patched ? "Unavailable on this patched unit." :
 	           "Modifies BCT; custom bootloader required afterward.", _create_mbox_autorcm_status);
-	lv_btn_set_state(rcm, get_set_autorcm_status(false) ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
+	if (get_set_autorcm_status(false))
+		lv_btn_set_state(rcm, LV_BTN_STATE_TGL_REL);
+	else
+		lv_btn_set_state(rcm, LV_BTN_STATE_REL);
 	nyx_generic_onoff_toggle(rcm);
 	if (h_cfg.rcm_patched)
 	{
@@ -1461,17 +1438,5 @@ void create_tab_tools(lv_theme_t *th, lv_obj_t *parent)
 		lv_btn_set_state(rcm, LV_BTN_STATE_INA);
 	}
 	autorcm_btn = rcm;
-	exo_ui_row(parent, 3, "Dump Package1/2", "Export native firmware components.", _create_window_dump_pk12_tool);
-}
-
-void create_tab_storage(lv_theme_t *th, lv_obj_t *parent)
-{
-	(void)th;
-	exo_ui_page(parent, "Storage", "Review warnings before modifying storage.");
-	exo_ui_row(parent, 0, "Backup eMMC", "Backup eMMC / emuMMC partitions to SD.", create_window_backup_tool);
-	exo_ui_row(parent, 1, "Restore eMMC", "May overwrite data.", create_window_restore_tool);
-	lv_obj_t *partition = exo_ui_row(parent, 2, "Partition SD card", "Partition or flash SD. Long press: eMMC partitions.", create_window_sd_partition_manager);
-	lv_btn_set_action(partition, LV_BTN_ACTION_LONG_PR, create_window_emmc_partition_manager);
-	exo_ui_row(parent, 3, "eMMC Partition Manager", NULL, create_window_emmc_partition_manager);
-	exo_ui_row(parent, 4, "USB tools", "Native storage and HID services.", exo_open_usb_tools);
+	exo_ui_row(parent, 1, 3, "Maintenance", "Archive repair, touchscreen and firmware export.", _open_storage_maintenance);
 }

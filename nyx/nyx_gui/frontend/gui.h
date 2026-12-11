@@ -75,7 +75,6 @@ extern gui_status_bar_ctx status_bar;
 void reload_nyx(lv_obj_t *obj, bool force);
 lv_img_dsc_t *bmp_to_lvimg_obj(const char *path);
 bool nyx_emmc_check_battery_enough();
-lv_obj_t *exo_ui_modal_backdrop(lv_obj_t *parent);
 lv_res_t nyx_mbox_action(lv_obj_t * btns, const char * txt);
 lv_res_t nyx_win_close_action(lv_obj_t * btn);
 void nyx_window_toggle_buttons(lv_obj_t *win, bool disable);
@@ -84,18 +83,11 @@ void nyx_create_onoff_button(lv_theme_t *th, lv_obj_t *parent, lv_obj_t *btn, co
 lv_res_t nyx_generic_onoff_toggle(lv_obj_t *btn);
 void manual_system_maintenance(bool refresh);
 void nyx_load_and_run();
-void exo_ui_style_tool_action(lv_obj_t *btn);
-void exo_ui_service_page(lv_obj_t *win, const char *subtitle, unsigned rows);
-lv_obj_t *exo_ui_service_row(lv_obj_t *win, unsigned row, const char *title,
-                            const char *detail, lv_action_t action);
-lv_obj_t *exo_ui_service_toggle(lv_obj_t *win, unsigned row, const char *title,
-                               lv_action_t action);
+void exo_open_autoboot_picker(void (*select)(unsigned, bool));
+lv_obj_t *exo_ui_window_row(lv_obj_t *parent, unsigned row, const char *label,
+                            const char *help, lv_action_t action);
 void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle);
-lv_res_t exo_ui_open_hardware(lv_obj_t *btn);
-lv_res_t exo_ui_open_tools(lv_obj_t *btn);
-lv_res_t exo_ui_open_usb(lv_obj_t *btn);
-void exo_ui_restore_setup_save(void);
-lv_obj_t *exo_ui_row(lv_obj_t *parent, int row, const char *label,
+lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
                     const char *description, lv_action_t action);
 
 #endif

@@ -7,6 +7,12 @@ on:
       - 'bootloader/gfx/logos*'
       - 'bdk/exo_ui_theme.h'
       - 'tools/check_obsidian_visual.py'
+
+      - 'bdk/storage/config_commit.h'
+      - 'nyx/nyx_gui/config.c'
+      - 'nyx/nyx_gui/nyx.c'
+      - 'tests/exoboot_config_commit.c'
+      - 'tests/config_commit_mock/**'
       - 'tools/check_uefi_routes.py'
       - '.github/workflows/exoboot-uefi-routes.yml'
   pull_request:
@@ -16,6 +22,12 @@ on:
       - 'bootloader/gfx/logos*'
       - 'bdk/exo_ui_theme.h'
       - 'tools/check_obsidian_visual.py'
+
+      - 'bdk/storage/config_commit.h'
+      - 'nyx/nyx_gui/config.c'
+      - 'nyx/nyx_gui/nyx.c'
+      - 'tests/exoboot_config_commit.c'
+      - 'tests/config_commit_mock/**'
       - 'tools/check_uefi_routes.py'
       - '.github/workflows/exoboot-uefi-routes.yml'
 permissions:
@@ -33,3 +45,5 @@ jobs:
         with:
           name: obsidian-boot-frames
           path: visual-frames/*.ppm
+
+      - run: cc -std=c99 -Wall -Wextra -Werror -Itests/config_commit_mock -Ibdk tests/exoboot_config_commit.c -o /tmp/exoboot-config-commit && /tmp/exoboot-config-commit

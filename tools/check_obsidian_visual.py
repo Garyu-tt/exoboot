@@ -47,63 +47,33 @@ def luminance(rgb):
 
 
 class ObsidianGeometry(unittest.TestCase):
-    def boxes(self, rectangles):
-        for name, (x, y, w, h) in rectangles:
-            with self.subTest(box=name):
-                self.assertGreater(w, 0)
-                self.assertGreater(h, 0)
-                self.assertGreaterEqual(x, 0)
-                self.assertGreaterEqual(y, 0)
-                self.assertLessEqual(x + w, tok("UI_WIDTH") - tok("UI_SIDEBAR_WIDTH"))
-                self.assertLessEqual(y + h, tok("UI_CONTENT_HEIGHT"))
-        for (a, (x, y, w, h)), (b, (X, Y, W, H)) in itertools.combinations(rectangles, 2):
-            with self.subTest(pair=(a, b)):
-                self.assertFalse(x < X + W and X < x + w and y < Y + H and Y < y + h)
-
     def test_sidebar(self):
         body = function(GUI, "static void _exo_create_sidebar")
-        entries = re.findall(r'\{EXO_ROUTE_\w+, "[^"]+", SYMBOL_\w+\}', body)
-        self.assertEqual(len(entries), 12)
-        self.assertLessEqual(tok("UI_NAV_Y") + (len(entries) - 1) * tok("UI_NAV_STEP") +
-                             tok("UI_NAV_HEIGHT"), tok("UI_CONTENT_HEIGHT"))
-        self.assertIn("lv_tabview_set_btns_hidden(tv, true);", GUI)
+        entries = re.findall(r'\{\s*EXO_PAGE_\w+,\s*"[^"]+",\s*\w+\s*\}', body)
+        self.assertEqual(len(entries), 8)
+        self.assertIn("lv_obj_set_size(button, 218, 52);", body)
+        self.assertIn("lv_obj_set_pos(button, 12, 76 + i * 62);", body)
+        self.assertLessEqual(12 + 218, 240)
+        self.assertLessEqual(76 + 7 * 62 + 52, 656)
 
-    def test_boot_menu(self):
-        self.check_rows(GUI, "static void _create_tab_home", 3)
+    def test_r2_management_rows(self):
+        body = function(GUI, "static void _create_tab_management")
+        rows = [4*int(c)+int(row) for c,row in re.findall(
+            r"exo_ui_row\(parent,\s*(\d+),\s*(\d+),", body)]
+        self.assertEqual(rows, list(range(5)))
+        self.assertIn("lv_obj_set_pos(exo_remote_status,24,412);", body)
+        self.assertLessEqual(88+4*62+52,412)
+        self.assertLessEqual(24+980,1040)
 
-    def test_ez_mode(self):
-        body = function(GUI, "static void _create_tab_ez")
-        self.assertEqual(len(re.findall(r"_exo_ez_metric\(parent, \d+,", body)), 6)
-        ys = [int(y) for y in re.findall(r"lv_obj_set_pos\((?:boot|setup|hardware|storage),\s*EXO_UI_MARGIN,\s*(\d+)\)", body)]
-        self.assertEqual(len(ys), 4)
-        rects=[(str(y), (tok("UI_MARGIN"), y, tok("UI_ROW_WIDTH"), tok("UI_ROW_HEIGHT"))) for y in ys]
-        rects += [(f"metric {i}", (tok("UI_MARGIN")+(i%3)*tok("UI_METRIC_STEP"),
-                                  tok("UI_ROW_Y")+(i//3)*112,
-                                  tok("UI_METRIC_WIDTH"),tok("UI_METRIC_HEIGHT"))) for i in range(6)]
-        self.boxes(rects)
-
-    def check_rows(self, source, name, count):
-        body = function(source, name)
-        rows = [int(r) for r in re.findall(r"exo_ui_row\(parent,\s*(\d+),", body)]
-        self.assertEqual(len(rows), count)
-        self.assertEqual(len(set(rows)), count)
-        self.boxes([(str(r), row_rect(r)) for r in rows])
-
-    def test_service_pages(self):
-        for file, name, count in (
-            ("gui.c", "static void _create_tab_recovery", 5),
-            ("gui.c", "static void _create_tab_virtual_platform", 4),
-            ("gui.c", "static void _create_tab_usb", 4),
-            ("gui.c", "static void _create_tab_exit", 3),
-            ("gui_info.c", "void create_tab_info", 7),
-            ("gui_tools.c", "void create_tab_tools", 4),
-            ("gui_tools.c", "void create_tab_storage", 5),
-        ):
-            with self.subTest(page=name):
-                self.check_rows((FRONT / file).read_text(), name, count)
-
-    def test_setup_buttons(self):
-        self.check_rows((FRONT / "gui_options.c").read_text(), "void create_tab_options", 5)
+    def test_r2_shell_geometry(self):
+        row = function(GUI, "lv_obj_t *exo_ui_row")
+        self.assertIn("int y = 88 + (column * 4 + row) * 62;",row)
+        self.assertIn("lv_obj_set_size(button, 565, 52);",row)
+        self.assertLessEqual(24+565,610)
+        self.assertLessEqual(610+388,1040)
+        self.assertLessEqual(88+7*62+52,592)
+        self.assertIn("lv_obj_set_size(tv, 1040, 592);",GUI)
+        self.assertIn("lv_obj_set_pos(tv, 240, 64);",GUI)
 
     def test_palette_contrast(self):
         for fg, bg in (("TEXT", "SURFACE"), ("MUTED", "SURFACE"),
@@ -113,11 +83,6 @@ class ObsidianGeometry(unittest.TestCase):
                 a, b = sorted((luminance(tok(fg)), luminance(tok(bg))))
                 self.assertGreaterEqual((b + 0.05) / (a + 0.05), 4.5)
 
-    def test_shared_geometry_contract(self):
-        row = function(GUI, "lv_obj_t *exo_ui_row")
-        for token in ("EXO_UI_MARGIN", "EXO_UI_ROW_STEP", "EXO_UI_ROW_Y", "EXO_UI_ROW_WIDTH", "EXO_UI_ROW_HEIGHT"):
-            self.assertIn(token, row)
-        self.assertIn("EXO_UI_CONTENT_HEIGHT", function(GUI, "void exo_ui_page"))
 
 
 STUB = """

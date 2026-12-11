@@ -9,11 +9,11 @@ FRONT = ROOT / "nyx/nyx_gui/frontend"
 ROUTES = {
     "gui.c": (
         "_uefi_boot_manager", "_uefi_more_entries", "_create_mbox_payloads",
-        "_uefi_setup", "_uefi_hardware", "_uefi_storage", "_uefi_iso",
+        "_uefi_setup", "_uefi_hardware", "_uefi_tools", "_uefi_iso",
         "_uefi_disks", "create_win_emummc_tools",
         "_exo_save_frame", "_create_mbox_reload", "_create_mbox_reboot",
-        "_create_mbox_poweroff",
-        "action_ums_sd_read_only", "action_ums_sd", "exo_open_usb_tools",
+        "_create_mbox_poweroff", "_uefi_virtual_platform", "_uefi_usb",
+        "action_ums_sd_read_only", "action_ums_sd", "exo_open_usb_tools", "_exo_remote_start",
     ),
     "gui_tools.c": (
         "create_window_backup_tool", "create_window_restore_tool",
@@ -31,7 +31,8 @@ ROUTES = {
     "gui_options.c": (
         "_autoboot_hide_delay_action", "_autoboot_delay_action",
         "auto_nogc_toggle", "auto_hos_poweroff_toggle",
-        "_slider_brightness_action", "_update_r2p_action", "create_win_nyx_options",
+        "_slider_brightness_action", "_update_r2p_action", "_create_window_nyx_colors", "_create_mbox_clock_edit", "_joycon_info_dump_action",
+        "_home_screen_action", "_entries_columns_action", "_data_verification_action", "_save_nyx_options_action",
     ),
 }
 
@@ -44,155 +45,172 @@ class FirmwareRoutes(unittest.TestCase):
                 with self.subTest(file=file, callback=callback):
                     self.assertRegex(source, r",\s*" + re.escape(callback) + r"\s*[})]")
 
-    def test_advanced_setup_links_and_save_restore(self):
+    def test_vertical_shell_routes(self):
         gui = (FRONT / "gui.c").read_text()
-        options = (FRONT / "gui_options.c").read_text()
-        self.assertIn("exo_ui_restore_setup_save();", options)
-        self.assertIn("_exo_setup_save_state(lv_tabview_get_tab_act(exo_tabview) == EXO_ROUTE_SETUP);", gui)
-        self.assertIn("_exo_setup_save_state(tab_idx == EXO_ROUTE_SETUP);", gui)
-        for route in ("HARDWARE", "STORAGE", "USB", "SETUP"):
-            self.assertIn("{EXO_ROUTE_" + route + ",", gui)
-
-    def test_native_tool_chrome_and_explicit_partition_route(self):
-        gui = (FRONT / "gui.c").read_text()
-        tools = (FRONT / "gui_tools.c").read_text()
-        emmc = (FRONT / "gui_emmc_tools.c").read_text()
-        for style in ("BG", "HEADER", "BTN_REL", "BTN_PR"):
-            self.assertIn("lv_win_set_style(win, LV_WIN_STYLE_" + style, gui)
-        self.assertRegex(tools, r'"eMMC Partition Manager", NULL,\s*create_window_emmc_partition_manager\)')
-        self.assertIn("LV_BTN_ACTION_LONG_PR, create_window_emmc_partition_manager", tools)
-        for action in ("action_ums_sd", "_action_ums_emmc_gpp", "_action_ums_emmc_boot0",
-                       "_action_ums_emmc_boot1", "_action_ums_emuemmc_gpp",
-                       "_action_ums_emuemmc_boot0", "_action_ums_emuemmc_boot1", "_action_hid_jc"):
-            self.assertRegex(tools, r'exo_ui_service_row\((?:"(?:\\.|[^"\\])*"|[^";])+?,\s*' + action + r"\)")
-        self.assertIn('exo_ui_service_toggle(win, 0, "eMMC / emuMMC read-only", _emmc_read_only_toggle)', tools)
-        self.assertIn("close_btn = usb_parent_close;", tools)
-        self.assertIn("usb_parent_close = close_btn;", tools)
-        self.assertEqual(len(re.findall(r'exo_ui_service_row\((?:"(?:\\.|[^"\\])*"|[^";])+?,\s*_emmc_backup_buttons_decider\)', emmc)), 4)
-        self.assertIn("exo_ui_service_toggle(win, 0,", emmc)
-        self.assertIn("emmc_btn_ctxt.raw_emummc = false;", emmc)
-        self.assertIn("emmc_btn_ctxt.emmc_usr = NULL;", emmc)
-        self.assertIn("if (!restore)", emmc)
-        helper = gui.split("lv_obj_t *exo_ui_service_row(", 1)[1].split("\n}\n", 1)[0]
-        self.assertLess(helper.index("lv_obj_t *sub"), helper.index("lv_obj_t *label"))
-        self.assertIn("lv_btn_set_action(btn, LV_BTN_ACTION_CLICK, action);", helper)
-
-
-    def test_interface_settings_list_and_save_channel(self):
-        source = (FRONT / "gui_options.c").read_text()
-        body = source.split("lv_res_t create_win_nyx_options(", 1)[1].split("\n}\n", 1)[0]
-        for callback in ("_create_window_nyx_colors", "_home_screen_action",
-                         "_entries_columns_action", "_data_verification_action",
-                         "_create_mbox_clock_edit", "_joycon_info_dump_action"):
-            self.assertRegex(body, r",\s*" + callback + r"\)")
-        self.assertIn("exo_ui_service_page(win,", body)
-        self.assertNotIn("lv_cont_create", body)
-        self.assertIn("lv_btn_set_action(status_bar.mid, LV_BTN_ACTION_CLICK, _save_nyx_options_action);", body)
-        self.assertIn("interface_parent_close = close_btn;", source)
-        self.assertIn("close_btn = interface_parent_close;", source)
-        self.assertIn("_check_nyx_changes();", source)
-
-    def test_diagnostic_vertical_sections(self):
-        source = (FRONT / "gui_info.c").read_text()
-        for name, pairs, sections in (
-            ("_create_window_bootrom_info_status", 0, 1),
-            ("_create_window_battery_status", 2, 0),
-            ("_create_window_hw_info_status", 1, 1),
-            ("_create_window_emmc_info_status", 1, 2),
-            ("_create_window_sdcard_info_status", 4, 1),
-        ):
-            body = source.split("static lv_res_t " + name + "(", 1)[1].split("\n}\n", 1)[0]
-            self.assertEqual(body.count("_exo_diag_pair("), pairs)
-            self.assertEqual(body.count("_exo_diag_section("), sections)
-            self.assertIn("_exo_diag_end(", body)
-        self.assertIn("lv_obj_get_height(label) + 16", source)
-        self.assertIn("return y + MAX(h1, h2) + 32;", source)
-        self.assertIn("lv_page_set_scrl_height(page, MAX(y, lv_obj_get_height(page)));", source)
-        self.assertIn("lv_obj_set_parent(hw_info->wafer_img, scrl);", source)
-        self.assertIn("bench_sd_err_label = lb_val4;", source)
-        self.assertIn("bench_sd_err_label = NULL;", source.split("static lv_res_t _exo_sd_info_close(", 1)[1].split("\n}\n", 1)[0])
-
-    def test_partition_planner_layout_preserves_operations(self):
-        source = (FRONT / "gui_tools_partition_manager.c").read_text()
-        body = source.split("lv_res_t create_window_partition_manager(", 1)[1].split("\n}\n", 1)[0]
-        for slider, action in (("slider_emu", "_action_slider_emu"),
-                               ("slider_l4t", "_action_slider_l4t"),
-                               ("slider_and", "_action_slider_and")):
-            self.assertIn("lv_slider_set_action(" + slider + ", " + action + ");", body)
-        for button, action in (("btn_flash_l4t", "_action_check_flash_linux"),
-                               ("btn_flash_android", "_action_flash_android"),
-                               ("btn1", "_create_mbox_partitioning_next")):
-            self.assertIn("lv_btn_set_action(" + button + ", LV_BTN_ACTION_CLICK, " + action + ");", body)
-        self.assertIn("lv_obj_set_click(btn_flash_l4t, false);", body)
-        self.assertIn("lv_obj_set_click(btn_flash_android, false);", body)
-        self.assertIn("part_info.partition_button = btn1;", body)
-        self.assertIn("lv_page_set_scrl_height(page, MAX(y + 24, lv_obj_get_height(page)));", body)
-        self.assertEqual(body.count("_exo_partition_size_row("), 4)
-        self.assertIn('"Review partition changes"', body)
-        review = source.split("static lv_res_t _create_mbox_partitioning_next(", 1)[1].split("\n}\n", 1)[0]
-        self.assertIn("_create_mbox_partitioning_andr_part()", review)
-        self.assertIn("_create_mbox_partitioning_warn()", review)
-        update = source.split("static void _update_partition_bar()", 1)[1].split("\n}\n", 1)[0]
-        self.assertNotIn("lv_obj_align(part_info.cont_lbl,", update)
-
-    def test_theme_editor_preserves_controls(self):
-        source = (FRONT / "gui_options.c").read_text()
-        body = source.split("static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)", 1)[1].split("\n}\n", 1)[0]
-        for name, low, high, channel in (("Hue", 0, 359, "hue"), ("Red", 11, 100, "r"),
-                                         ("Green", 11, 100, "g"), ("Blue", 11, 100, "b")):
-            self.assertRegex(body, r'_exo_theme_slider\(page, "' + name +
-                             r'", \d+, ' + str(low) + ", " + str(high) +
-                             r", color_test\." + channel + r", _slider_" + channel + "_action")
-        for action in ("_preset_bg_apply", "_preset_bg_reset", "_preset_bg_black", "_exo_theme_default"):
-            self.assertRegex(body, r"_exo_theme_action\(page, [^;]+, " + action + r"\)")
-        self.assertIn("ext->idx = theme_colors[i];", body)
-        self.assertIn("lv_btn_set_action(swatch, LV_BTN_ACTION_CLICK, _preset_hue_action);", body)
-        self.assertIn("_action_win_nyx_colors_save);", body)
-        self.assertIn("lv_page_set_scrl_height(page, 1080);", body)
-        default = source.split("static lv_res_t _exo_theme_default(", 1)[1].split("\n}\n", 1)[0]
-        self.assertIn("color_test.bg = EXO_THEME_LEGACY_BG;", default)
-        self.assertIn("color_test.hue = EXO_THEME_LEGACY_HUE;", default)
-        self.assertNotIn("create_nyx_config_entry", default)
-        self.assertNotIn("reload_nyx(", default)
-
-    def test_recovery_and_boot_branding(self):
-        gui = (FRONT / "gui.c").read_text()
-        recovery = gui.split("static void _create_tab_recovery(", 1)[1].split(
-            "static void _create_tab_ez(", 1)[0]
-        for action in ("_uefi_hardware", "action_ums_sd_read_only", "_uefi_storage",
-                       "_exo_save_frame", "_create_mbox_reload"):
-            self.assertRegex(recovery, r",\s*" + action + r"\s*\)")
-        self.assertIn('lv_tabview_add_tab(tv, "Recovery")', gui)
         self.assertIn("lv_tabview_set_btns_hidden(tv, true);", gui)
-        self.assertIn("_exo_create_sidebar(scr);", gui)
-        self.assertIn("_create_tab_recovery(tab_recovery);", gui)
-        logo = (ROOT / "bootloader/gfx/logos.c").read_text()
-        builtin = logo.split("void render_static_bootlogo(void)", 1)[1].split(
-            "bool render_ticker(", 1)[0]
-        self.assertNotIn("malloc(", builtin)
-        self.assertIn("btn == BTN_VOL_DOWN", builtin)
-        self.assertIn("usleep(ticker_step_us);", builtin)
-        self.assertIn("1279 - xx", logo)
-        main = (ROOT / "bootloader/main.c").read_text()
-        self.assertIn('sd_file_read("bootloader/bootlogo.bmp"', main)
-        self.assertIn("render_ticker(boot_wait, h_cfg.backlight, h_cfg.noticker)", main)
-        self.assertIn("EXOBOOT | Recovery Console", main)
+        self.assertIn("lv_tabview_set_sliding(tv, false);", gui)
+        self.assertIn("lv_obj_set_size(tv, 1040, 592);", gui)
+        self.assertIn("lv_obj_set_pos(tv, 240, 64);", gui)
+        nav = gui.split("static void _exo_create_sidebar", 1)[1].split("static lv_res_t _save_options_action", 1)[0]
+        entries = re.findall(r'\{\s*(EXO_PAGE_\w+),\s*"[^"]+",\s*_uefi_\w+\s*\}', nav)
+        self.assertEqual(len(entries), 8)
+        self.assertEqual(len(set(entries)), 8)
+        home = gui.split("static void _create_tab_home", 1)[1].split("static void _create_tab_management", 1)[0]
+        self.assertEqual(home.count("exo_ui_row("), 4)
+        self.assertNotIn("_create_mbox_poweroff", home)
 
-    def test_obsidian_brand_and_legacy_configuration_compatibility(self):
+    def test_setup_subsections_keep_native_controls(self):
+        source = (FRONT / "gui_options.c").read_text()
+        self.assertIn("setup_panels[SETUP_COUNT]", source)
+        self.assertIn("lv_obj_set_hidden(setup_panels[i], i != section);", source)
+        self.assertIn("lv_obj_set_hidden(setup_panels[i], i != SETUP_INDEX);", source)
+        self.assertIn("ext->idx = section;", source)
+        for section in ("BOOT", "POWER", "INTERFACE"):
+            self.assertRegex(source, r'\{ SETUP_' + section + r', "[^"]+",')
+        self.assertIn("_setup_panel(parent, sections[i].id, sections[i].label);", source)
+        for direction in ("up", "down"):
+            self.assertRegex(source, r"_setup_step\(panel, [^;]+_setup_delay_" + direction + r", setting\);")
+            self.assertRegex(source, r"_setup_step\(panel, [^;]+_setup_brightness_" + direction + r", setting\);")
+        self.assertIn("if (v < setup_settings[SET_DELAY].maximum)", source)
+        self.assertIn("_autoboot_delay_action(setup_delay);", source)
+        self.assertIn("_slider_brightness_action(setup_backlight);", source)
+        self.assertIn("lv_ddlist_set_fix_height(setup_delay, 250);", source)
+
+    def test_declarative_settings_registry(self):
+        source = (FRONT / "gui_options.c").read_text()
+        registry = source.split("static const setup_setting_t setup_settings", 1)[1].split("/* Persistent setup objects", 1)[0]
+        entries = re.findall(r'\[SET_\w+\] = \{ "([^"]+)"', registry)
+        self.assertEqual(len(entries), 14)
+        self.assertEqual(len(set(entries)), 14)
+        for binding in ("autoboot", "bootwait", "autonogc", "updater2p", "autohosoff", "backlight"):
+            self.assertIn("&h_cfg." + binding, registry)
+        self.assertIn("SETUP_UINT, SETUP_BOOT_POLICY, &h_cfg.bootwait, 0, 20, 1", registry)
+        self.assertIn("SETUP_UINT, SETUP_LIVE, &h_cfg.backlight, 30, 220, 10", registry)
+        self.assertIn("setting->label, setting->help, setting->action", source)
+        self.assertIn("lv_ddlist_set_action(setup_delay, setting->action);", source)
+        self.assertIn("lv_slider_set_action(setup_backlight, setting->action);", source)
+        self.assertIn("lv_bar_set_range(setup_backlight, setting->minimum, setting->maximum);", source)
+        self.assertNotIn("nyx_generic_onoff_toggle(autoboot_btn)", source)
+
+    def test_setup_context_focus_is_nonexecuting(self):
+        source = (FRONT / "gui_options.c").read_text()
         gui = (FRONT / "gui.c").read_text()
-        about = gui.split("static void _create_tab_about(", 1)[1].split(
-            "static void _update_status_bar(", 1)[0]
-        for credit in ("hekate", "Nyx", "CTCaer", "naehrwert", "switchbrew"):
-            self.assertIn(credit, about)
-        self.assertNotIn("&hekate_logo", about)
-        self.assertNotIn("&ctcaer_logo", about)
-        self.assertIn("EXOBOOT  |  Firmware Environment", about)
-        theme = (ROOT / "bdk/libs/lvgl/lv_themes/lv_theme_hekate.c").read_text()
-        self.assertIn("EXO_IS_DEFAULT_THEME(bg_color, hue)", theme)
-        self.assertIn("theme_bg_color = _obsidian_default ? EXO_BASE : bg_color;", theme)
-        self.assertIn('"bootloader/hekate_ipl.ini"', gui)
-        main = (ROOT / "bootloader/main.c").read_text()
-        self.assertIn('MDEF_HANDLER("Load Exoboot UI", launch_nyx)', main)
+        focus = source.split("void exo_setup_focus(", 1)[1].split("static lv_res_t _setup_press_help", 1)[0]
+        self.assertIn("lv_label_set_text(setup_context[setting->section], text);", focus)
+        self.assertNotIn("setting->action(", focus)
+        self.assertIn("lv_btn_set_action(button, LV_BTN_ACTION_PR, _setup_press_help);", source)
+        self.assertIn("setup_focus_count = 0;", source)
+        self.assertIn("exo_setup_focus(q.next);", gui)
+        self.assertIn("exo_setup_focus(q.current);", gui)
+
+    def test_interface_registry_migration(self):
+        source = (FRONT / "gui_options.c").read_text()
+        gui = (FRONT / "gui.c").read_text()
+        self.assertNotIn("create_win_nyx_options(", source)
+        for field in ("home_screen", "entries_5_col", "verification"):
+            self.assertIn("&n_cfg." + field, source)
+        self.assertIn("SETUP_CHOICE", source)
+        self.assertIn("boot_picker.page_size = n_cfg.entries_5_col ? 10 : EXO_BOOT_PAGE_SIZE;", gui)
+        self.assertLess(6 + 9 * 43 + 38, 440)
+        theme = source.split("static lv_res_t _action_win_nyx_colors_save", 1)[1].split("static void _show_new_nyx_color", 1)[0]
+        self.assertIn("if (nyx_options_get_ini_changes_made() || exo_interface_dirty())", theme)
+        self.assertIn("if (exo_interface_save())", theme)
+        self.assertIn("n_cfg.theme_bg = previous_bg;", theme)
+        self.assertLess(theme.index("if (exo_interface_save())"), theme.index("reload_nyx(NULL, false);"))
+        config = (ROOT / "nyx/nyx_gui/config.c").read_text()
+        self.assertEqual(config.count("puts_failed || write_failed || sync_failed || close_failed"), 2)
+
+    def test_setup_save_discard_contract(self):
+        source = (FRONT / "gui_options.c").read_text()
+        gui = (FRONT / "gui.c").read_text()
+        fields = ("autoboot", "autoboot_list", "bootwait", "backlight",
+                  "autohosoff", "autonogc", "updater2p")
+        for field in fields:
+            self.assertIn(f"setup_saved.{field} = h_cfg.{field};", source)
+            self.assertIn(f"h_cfg.{field} = setup_saved.{field};", source)
+            self.assertIn(f"setup_saved.{field} != h_cfg.{field}", source)
+        discard = source.split("void exo_setup_discard_changes(void)", 1)[1].split(
+            "static void _setup_restore_defaults", 1)[0]
+        self.assertIn("_setup_refresh_widgets();", discard)
+        defaults = source.split("static void _setup_restore_defaults(void)", 1)[1].split(
+            "static lv_res_t _setup_confirm_changes", 1)[0]
+        self.assertNotRegex(defaults, r"^\s*set_default_configuration\(",)
+        self.assertNotIn("create_config_entry(", defaults)
+        self.assertIn("h_cfg.autohosoff = h_cfg.t210b01 ? 1 : 0;", defaults)
+        prompt = gui.split("void nyx_check_ini_changes()", 1)[1].split(
+            "static lv_res_t _show_hide_save_button", 1)[0]
+        self.assertNotIn("nyx_options_clear_ini_changes_made();", prompt)
+        self.assertIn('"Save", "Discard", "Keep editing"', prompt)
+        self.assertIn("else if (btn_idx == 1)", gui)
+        self.assertIn("if (tab_idx != EXO_PAGE_SETUP)", gui)
+        config = (ROOT / "nyx/nyx_gui/config.c").read_text()
+        self.assertIn("puts_failed || write_failed || sync_failed || close_failed", config)
+
+    def test_interface_discard_and_clock_draft(self):
+        source = (FRONT / "gui_options.c").read_text()
+        gui = (FRONT / "gui.c").read_text()
+        for field in ("home_screen", "entries_5_col", "verification", "timeoffset", "timedst"):
+            self.assertIn(f"interface_saved.{field} = n_cfg.{field};", source)
+            self.assertIn(f"n_cfg.{field} = interface_saved.{field};", source)
+            self.assertIn(f"interface_saved.{field} != n_cfg.{field}", source)
+        self.assertIn("max77620_rtc_set_epoch_offset(n_cfg.timeoffset == 1 ? 0 : (int)n_cfg.timeoffset);", source)
+        defaults = source.split("static void _setup_restore_defaults(void)", 1)[1].split("static lv_res_t _setup_confirm_changes", 1)[0]
+        self.assertNotIn("n_cfg.timeoffset =", defaults)
+        self.assertNotIn("n_cfg.theme_bg =", defaults)
+        self.assertIn("n_cfg.verification = 1;", defaults)
+        toggle = source.split("static lv_res_t _action_auto_dst_toggle", 1)[1].split("static const u32 month_days", 1)[0]
+        self.assertIn("clock_draft_dst = !clock_draft_dst;", toggle)
+        self.assertNotIn("n_cfg.timedst =", toggle)
+        self.assertNotIn("max77620_rtc_set_auto_dst(", toggle)
+        apply = source.split("static lv_res_t _action_clock_edit(", 1)[1].split("static lv_res_t _action_clock_edit_save", 1)[0]
+        self.assertLess(apply.index("if (btn_idx == 1)"), apply.index("n_cfg.timedst = clock_draft_dst;"))
+        self.assertIn("day = !(year % 4) ? 29 : 28;", apply)
+        self.assertIn("max77620_rtc_set_epoch_offset(0);", apply)
+        prompt = gui.split("void nyx_check_ini_changes()", 1)[1].split("static lv_res_t _show_hide_save_button", 1)[0]
+        self.assertIn("if (nyx_options_get_ini_changes_made() || exo_interface_dirty())", prompt)
+
+    def test_specialist_editor_step_controls(self):
+        source = (FRONT / "gui_options.c").read_text()
+        theme = source.split("static lv_res_t _create_window_nyx_colors", 1)[1].split("typedef struct _time_edit_obj_t", 1)[0]
+        for callback in ("_preset_hue_action", "_slider_hue_action", "_slider_r_action",
+                         "_slider_g_action", "_slider_b_action", "_preset_bg_apply",
+                         "_preset_bg_black", "_preset_bg_reset"):
+            self.assertIn(callback, theme)
+        self.assertIn("lv_obj_set_pos(h2, 830, 122);", theme)
+        self.assertNotIn("Lorem ipsum", theme)
+        self.assertIn("_show_new_nyx_color(true);", theme)
+        step = source.split("static lv_res_t _theme_step", 1)[1].split("static lv_res_t _create_window_nyx_colors", 1)[0]
+        self.assertIn("lv_slider_get_min_value(slider)", step)
+        self.assertIn("lv_slider_get_max_value(slider)", step)
+        self.assertIn("return action ? action(slider) : LV_RES_OK;", step)
+        self.assertLess(708 + 48, 830)
+        self.assertLessEqual(830 + 370, 1228)
+        self.assertLessEqual(122 + 400, 572)
+        clock = source.split("static lv_res_t _clock_step", 1)[1].split("void first_time_clock_edit", 1)[0]
+        self.assertIn("static const unsigned counts[] = { CLOCK_MAX_YEAR - CLOCK_MIN_YEAR + 1, 12, 31, 24, 60 };", clock)
+        self.assertIn("if (next < 0 || next >= (int)counts[field])", clock)
+        self.assertIn("_action_date_validation(fields[field]);", clock)
+        self.assertIn("lv_obj_set_size(h1, 940, 220);", clock)
+        self.assertIn('static const char *names[] = { "Year", "Month", "Day", "Hour", "Minute" };', clock)
+        self.assertIn("btn ? _action_clock_edit : _action_clock_edit_save", clock)
+        self.assertLessEqual(10 + 4 * 184 + 174, 940)
+        self.assertLessEqual(166 + 44, 220)
+
+    def test_config_recovery_paths(self):
+        config = (ROOT / "nyx/nyx_gui/config.c").read_text()
+        for domain in ("MAIN", "NYX"):
+            self.assertIn(f"exo_config_recover(EXO_{domain}_INI, EXO_{domain}_BAK)", config)
+            self.assertIn(f"f_open(&fp, EXO_{domain}_TMP, FA_WRITE | FA_CREATE_ALWAYS)", config)
+            self.assertIn(f"exo_config_commit(EXO_{domain}_INI, EXO_{domain}_TMP, EXO_{domain}_BAK)", config)
+        self.assertEqual(config.count("f_sync(&fp)"), 2)
+        for path in ("bootloader/main.c", "nyx/nyx_gui/nyx.c", "nyx/nyx_gui/frontend/gui.c"):
+            self.assertIn("exo_config_read_path(EXO_MAIN_INI, EXO_MAIN_BAK)", (ROOT / path).read_text())
+        gui = (FRONT / "gui.c").read_text()
+        self.assertIn("bool interface_pending = exo_interface_dirty();", gui)
+        self.assertIn("interface_failed = exo_interface_save();", gui)
+        options = (FRONT / "gui_options.c").read_text()
+        save = options.split("int exo_interface_save(void)", 1)[1].split("static lv_res_t _save_nyx_options_action", 1)[0]
+        self.assertLess(save.index("if (create_nyx_config_entry(true))"), save.index("_interface_capture_saved();"))
 
     def test_explicit_backup_restore_modes(self):
         source = (FRONT / "gui_emmc_tools.c").read_text()
@@ -201,6 +219,72 @@ class FirmwareRoutes(unittest.TestCase):
                              r"_tool\([^)]*\)\s*\{[^}]*return _open_backup_restore\(" +
                              value + r"\);")
         self.assertNotIn("create_window_backup_restore_tool", source)
+
+    def test_storage_manager_explicit_routes(self):
+        tools = (FRONT / "gui_tools.c").read_text()
+        page = tools.split("void create_tab_tools(", 1)[1]
+        for callback in ("create_window_backup_tool", "create_window_restore_tool",
+                         "create_window_sd_partition_manager", "create_window_emmc_partition_manager",
+                         "create_win_emummc_tools", "exo_open_usb_tools"):
+            self.assertRegex(page, r",\s*" + callback + r"\);")
+        self.assertNotIn("LV_BTN_ACTION_LONG_PR", page)
+        self.assertIn("autorcm_btn = rcm;", page)
+        self.assertNotIn("touchpad", page)
+
+    def test_backup_restore_explicit_target_and_safety(self):
+        s = (FRONT / "gui_emmc_tools.c").read_text()
+        self.assertIn("if (!nyx_emmc_check_battery_enough())", s)
+        self.assertIn("emmc_tool_gui_ctxt.raw_emummc = emmc_btn_ctxt.raw_emummc;", s)
+        self.assertIn("restore_emmc_selected(type, &emmc_tool_gui_ctxt);", s)
+        self.assertIn("dump_emmc_selected(type, &emmc_tool_gui_ctxt);", s)
+        self.assertIn("emmc_btn_ctxt.restore ? PART_GP_ALL : PART_SYSTEM", s)
+        self.assertIn("_emmc_target_enabled(emmc_btn_ctxt.emmc_sys, !raw);", s)
+        self.assertIn("_emmc_target_enabled(emmc_btn_ctxt.emmc_usr, !raw);", s)
+        self.assertIn("!emmc_btn_ctxt.raw_emummc && !emmc_btn_ctxt.restore", s)
+        self.assertNotIn("char *win_label = lv_label_get_text", s)
+        backend = (FRONT / "fe_emmc_tools.c").read_text().split("void restore_emmc_selected(", 1)[1]
+        self.assertLess(backend.index("if (!(btn_wait() & BTN_POWER))"), backend.index("if (sd_mount())"))
+
+    def test_emummc_manager_preserves_native_workflows(self):
+        s = (FRONT / "gui_emummc_tools.c").read_text().split("lv_res_t create_win_emummc_tools(", 1)[1]
+        for callback in ("_create_change_emummc_window", "_create_mbox_emummc_create",
+                         "_create_mbox_emummc_migrate"):
+            self.assertRegex(s, r",\s*" + callback + r"\);")
+        self.assertIn("emummc_manage_window = win;", s)
+        self.assertIn("emummc_tools = create_win_emummc_tools;", s)
+        self.assertIn("load_emummc_cfg(&emu_info);", s)
+        for button in ("change", "create", "migrate"):
+            self.assertIn("lv_obj_set_click(" + button + ", false);", s)
+        self.assertIn("emu_info.nintendo_path", s)
+
+    def test_partition_step_controls_keep_native_callbacks(self):
+        s = (FRONT / "gui_tools_partition_manager.c").read_text()
+        self.assertIn("partition_sliders[3]", s)
+        self.assertIn("lv_slider_get_min_value(slider)", s)
+        self.assertIn("lv_slider_get_max_value(slider)", s)
+        self.assertIn("return action ? action(slider) : LV_RES_OK;", s)
+        self.assertIn("slot == 1 ? 8 : slot == 2 ? 4 : 0", s)
+        for slot, name in enumerate(("emu", "l4t", "and")):
+            self.assertIn("lv_slider_set_action(slider_" + name + ", _action_slider_" + name + ");", s)
+            self.assertIn("_partition_step_buttons(h1, slider_" + name + ", " + str(slot), s)
+        self.assertIn("LV_BTN_ACTION_CLICK, _create_mbox_partitioning_next", s)
+        self.assertIn("Review partition changes", s)
+        self.assertIn("part_info.and_size ? (part_info.and_size - AND_SYS_SIZE_MB) >> 10 : 0", s)
+        self.assertLess(285 + 520, 850)
+        self.assertLess(908 + 48, 992)
+
+    def test_read_only_platform_overview(self):
+        s = (FRONT / "gui_info.c").read_text()
+        overview = s.split("static lv_res_t _open_platform_overview(", 1)[1].split("void create_tab_info(", 1)[0]
+        for name in ("ICOSA", "IOWA", "HOAG", "AULA"):
+            self.assertIn("FUSE_NX_HW_TYPE_" + name, overview)
+        for reg in ("RepSOC", "VCELL", "Current"):
+            self.assertIn("max17050_get_property(MAX17050_" + reg, overview)
+        self.assertIn('strcpy(value, "Unavailable");', overview)
+        self.assertNotIn("sd_mount(", overview)
+        self.assertNotIn("f_open(", overview)
+        self.assertIn('Snapshot at open.', overview)
+        self.assertIn('System Overview", "Model, SoC revision and battery readings.", _open_platform_overview', s)
 
     def test_guest_execution_not_exposed(self):
         source = (FRONT / "gui.c").read_text()
@@ -220,83 +304,6 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("if (jc_drv_ctx.dpad_block_press)", source)
         self.assertIn("lv_btn_get_state(obj) != LV_BTN_STATE_INA", source)
 
-    def test_controller_outline_is_noninteractive(self):
-        gui = (FRONT / "gui.c").read_text()
-        self.assertIn("lv_obj_set_click(jc_drv_ctx.focus_ring, false);", gui)
-        self.assertIn("lv_obj_set_hidden(jc_drv_ctx.focus_ring, true);", gui)
-        self.assertIn("target != jc_drv_ctx.dpad_focus || !_exo_selectable(target)", gui)
-        self.assertIn("if (jc_drv_ctx.dpad_focus && !_exo_refresh_focus_ring())", gui)
-        self.assertIn("if (jc_drv_ctx.dpad_focus && confirm)", gui)
-        touch = gui.split("static bool _fts_touch_read(", 1)[1].split(
-            "static lv_obj_t *_exo_hit(", 1)[0]
-        self.assertIn("_exo_clear_focus();", touch)
-        self.assertIn("lv_indev_set_cursor(jc_drv_ctx.indev_jc, NULL);", gui)
-
-    def test_native_dialog_backdrop_contract(self):
-        gui = (FRONT / "gui.c").read_text()
-        helper = gui.split("lv_obj_t *exo_ui_modal_backdrop(", 1)[1].split(
-            "lv_res_t nyx_mbox_action(", 1)[0]
-        self.assertIn("lv_obj_create(parent, NULL)", helper)
-        self.assertIn("lv_obj_set_size(backdrop, LV_HOR_RES, LV_VER_RES);", helper)
-        self.assertIn("lv_obj_set_click(backdrop, true);", helper)
-        self.assertIn("_exo_clear_focus();", helper)
-        self.assertIn("lv_obj_del(dark_bg);", gui)
-        for file in ("gui.c", "gui_options.c", "gui_tools.c", "gui_info.c",
-                     "gui_emummc_tools.c", "gui_tools_partition_manager.c"):
-            source = (FRONT / file).read_text()
-            self.assertRegex(source, r"exo_ui_modal_backdrop\(lv_(scr_act|layer_top)\(\)\)")
-        theme = (ROOT / "bdk/libs/lvgl/lv_themes/lv_theme_hekate.c").read_text()
-        dialog = theme.split("static void mbox_init(void)", 1)[1].split(
-            "static void page_init(void)", 1)[0]
-        self.assertIn("if (_obsidian_default)", dialog)
-        self.assertIn("theme.mbox.btn.rel = &actions_rel;", dialog)
-        self.assertIn("theme.mbox.btn.pr = &actions_pr;", dialog)
-
-    def test_shared_design_tokens(self):
-        tokens = (ROOT / "bdk/exo_ui_theme.h").read_text()
-        for name, value in (("EXO_BASE", "0x0A0E15"), ("EXO_ACCENT", "0x65CFFF"),
-                            ("EXO_THEME_LEGACY_BG", "0x101E30"),
-                            ("EXO_THEME_LEGACY_HUE", "205")):
-            self.assertRegex(tokens, r"#define\s+" + name + r"\s+" + value + r"u?\b")
-        for path in ("nyx/nyx_gui/frontend/gui.c", "nyx/nyx_gui/frontend/gui_options.c",
-                     "nyx/nyx_gui/config.c", "bootloader/gfx/logos.c",
-                     "bdk/libs/lvgl/lv_themes/lv_theme_hekate.c"):
-            self.assertIn("#include <exo_ui_theme.h>", (ROOT / path).read_text())
-        gui = (FRONT / "gui.c").read_text()
-        self.assertIn("lv_obj_set_size(button, EXO_UI_ROW_WIDTH, EXO_UI_ROW_HEIGHT);", gui)
-        self.assertIn("focus_style.body.border.width = EXO_UI_FOCUS_WIDTH;", gui)
-        self.assertIn("EXO_ARGB(EXO_ACCENT)", (ROOT / "bootloader/gfx/logos.c").read_text())
-        self.assertIn("EXO_IS_DEFAULT_THEME(bg, hue)", (FRONT / "gui_options.c").read_text())
-
-    def test_hardware_report_fixes(self):
-        gui = (FRONT / "gui.c").read_text()
-        status = gui.split("static void _update_status_bar(", 1)[1].split("\n}\n", 1)[0]
-        self.assertNotIn("%u", status)
-        self.assertIn("lv_obj_set_pos(lbl_credits, EXO_UI_MARGIN, 164);", gui)
-        dialog = gui.split("static void _check_sd_card_removed(", 1)[1].split("\n}\n", 1)[0]
-        self.assertNotIn("lv_mbox_create", dialog)
-        self.assertIn("exo_ui_modal_backdrop(lv_layer_top())", dialog)
-        self.assertIn("reload_nyx(exo_sd_dialog, false)", dialog)
-        row = gui.split("lv_obj_t *exo_ui_row(", 1)[1].split("\n}\n", 1)[0]
-        self.assertLess(row.index("lv_obj_t *detail"), row.index("lv_obj_t *text"))
-        self.assertRegex(gui, r"_uefi_storage\([^)]*\)\s*\{[^}]*EXO_ROUTE_STORAGE")
-
-    def test_native_power_dialogs(self):
-        gui = (FRONT / "gui.c").read_text()
-        for name in ("_create_mbox_reload", "_create_mbox_reboot",
-                     "_create_mbox_reboot_ofw", "_create_mbox_poweroff"):
-            body = gui.split("static lv_res_t " + name + "(", 1)[1].split("\n}\n", 1)[0]
-            self.assertIn("_exo_dialog_panel(", body)
-            self.assertNotIn("lv_mbox_create", body)
-        self.assertIn("t210_8gb_dramid || (!normal && h_cfg.autorcm_enabled)", gui)
-        self.assertIn("if (unmatched_fuses)", gui)
-        self.assertIn("power_set_state(REBOOT_BYPASS_FUSES);", gui)
-        self.assertIn("power_set_state(REBOOT_RCM);", gui)
-        self.assertIn("power_set_state(POWER_OFF_REBOOT);", gui)
-        self.assertIn("power_set_state(POWER_OFF_RESET);", gui)
-        self.assertIn("lv_btn_set_state(btn, LV_BTN_STATE_INA);", gui)
-        self.assertIn("lv_obj_set_click(btn, false);", gui)
-
     def test_usb_service_modes(self):
         source = (FRONT / "gui_tools.c").read_text()
         self.assertIn("usbs.ro = read_only;", source)
@@ -306,16 +313,70 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn('lv_obj_set_click(runtime, false);', gui)
         self.assertIn('lv_btn_set_state(runtime, LV_BTN_STATE_INA);', gui)
 
+    def test_native_usb_window_inventory(self):
+        gui = (FRONT / "gui.c").read_text()
+        tools = (FRONT / "gui_tools.c").read_text()
+        window = tools.split("lv_res_t exo_open_usb_tools(", 1)[1].split("static int _fix_attributes", 1)[0]
+        actions = re.findall(r'\{\s*"[^"]+",\s*"[^"]+",\s*(\w+)\s*\}', window)
+        self.assertEqual(actions, [
+            "action_ums_sd_read_only", "action_ums_sd",
+            "_action_ums_emmc_gpp", "_action_ums_emmc_boot0", "_action_ums_emmc_boot1",
+            "_action_ums_emuemmc_gpp", "_action_ums_emuemmc_boot0", "_action_ums_emuemmc_boot1",
+            "_action_hid_jc",
+        ])
+        self.assertIn("usb_msc_emmc_read_only = !n_cfg.ums_emmc_rw;", window)
+        self.assertIn("exo_ui_window_row(content, i + 1", window)
+        self.assertIn("usb_msc_emmc_read_only = !usb_msc_emmc_read_only;", tools)
+        self.assertNotIn("_action_hid_touch", window)
+        row = gui.split("lv_obj_t *exo_ui_window_row(", 1)[1].split("static void _boot_list_source", 1)[0]
+        self.assertIn("int y = 32 + row * 53;", row)
+        self.assertLessEqual(32 + len(actions) * 53 + 48, 572)
+        self.assertLessEqual(24 + 560, 608)
+        self.assertLessEqual(608 + 620, 1280)
+
+    def test_shared_window_chrome_keeps_close_contract(self):
+        gui = (FRONT / "gui.c").read_text()
+        window = gui.split("lv_obj_t *nyx_create_standard_window(", 1)[1].split("static bool launch_logs_enable", 1)[0]
+        self.assertIn("static lv_style_t win_bg_style, win_header_style, win_button_style, win_pressed_style;", window)
+        self.assertIn("lv_theme_t *theme = lv_theme_get_current();", window)
+        for style in ("HEADER", "BTN_REL", "BTN_PR"):
+            self.assertIn("lv_win_set_style(win, LV_WIN_STYLE_" + style, window)
+        self.assertIn("lv_obj_set_size(win, LV_HOR_RES, LV_VER_RES);", window)
+        self.assertIn('SYMBOL_CLOSE" Close", nyx_win_close_action', window)
+        self.assertIn('SYMBOL_CLOSE" Close", close_action', window)
+
     def test_shared_skrillex_route_policy(self):
         gui = (FRONT / "gui.c").read_text()
         self.assertIn("skr_entry_route(&skr)", gui)
         self.assertRegex(gui, r"if \(route == SKR_INVALID\)\s*\{\s*lv_obj_set_click\(button, false\);")
-        self.assertIn("ext->idx = idx++;", gui)
+        self.assertIn("ext->idx = idx | (more ? 256u : 0u);", gui)
+
+    def test_shared_paginated_boot_picker(self):
+        gui = (FRONT / "gui.c").read_text()
+        options = (FRONT / "gui_options.c").read_text()
+        self.assertIn("#define EXO_BOOT_PAGE_SIZE 8u", gui)
+        self.assertIn("#define EXO_BOOT_SOURCE_LIMIT 255u", gui)
+        self.assertIn("unsigned absolute = boot_picker.total++;", gui)
+        self.assertLess(gui.index("if (++idx > EXO_BOOT_SOURCE_LIMIT)"),
+                        gui.index("if (absolute < start || absolute >= start + boot_picker.page_size)"))
+        self.assertIn("unsigned id = ext->idx & 255u;", gui)
+        self.assertIn("bool more = (ext->idx & 256u) != 0;", gui)
+        self.assertIn("_launch_hos(id, more);", gui)
+        self.assertIn("select(id, more);", gui)
+        self.assertIn("select(0, false);", gui)
+        self.assertIn("exo_open_autoboot_picker(_autoboot_select);", options)
+        self.assertIn("h_cfg.autoboot = index;", options)
+        self.assertIn("h_cfg.autoboot_list = more;", options)
+        self.assertNotIn("lv_list_get_btn_index(auto_", options)
+        self.assertNotIn("auto_main_list", options)
+        self.assertIn("boot_picker.page + 1 < pages", gui)
+        self.assertIn("is_config == config_seen", gui)
+        self.assertIn("!boot_picker.invalid_main && (boot_picker.more || boot_picker.combined)", gui)
 
     def test_separate_boot_channels(self):
         source = (ROOT / "bootloader/main.c").read_text()
         self.assertIn('"bootloader/exoboot-update.bin"', source)
-        self.assertIn('EXO_NYX_PATH', source)
+        self.assertIn("EXO_NYX_PATH", source)
         profiles = (ROOT / "exoboot/core/profile_paths.h").read_text()
         for path in ("bootloader/sys/exoboot-nyx.bin", "bootloader/sys/exoboot-safe-nyx.bin"):
             self.assertIn('"' + path + '"', profiles)
@@ -323,6 +384,20 @@ class FirmwareRoutes(unittest.TestCase):
         for path in ("bootloader/update.bin", "bootloader/sys/nyx.bin"):
             self.assertNotIn('"' + path + '"', source)
 
+    def test_meapi_r2_integration(self):
+        gui = (FRONT / "gui.c").read_text()
+        management = gui.split("static void _create_tab_management(",1)[1].split("static lv_res_t _uefi_about(",1)[0]
+        self.assertIn("_exo_remote_start", management)
+        self.assertIn("exo_remote_status", management)
+        self.assertIn("remote_drv.read=_exo_remote_pointer_read;", gui)
+        self.assertIn("exo_usb_admin_gamepad(&remote_buttons,axes)", gui)
+        self.assertIn("exo_usb_admin_cancel_gamepad();", gui)
+        self.assertIn("exo_usb_admin_set_ui(_exo_admin_route,_exo_admin_power_allowed);", gui)
+        self.assertIn("!exo_interface_dirty()", gui)
+        self.assertEqual(gui.count("_exo_passive_tick();"), 2)
+        self.assertEqual(gui.count("_exo_boot_confirm_tick();"), 2)
+        self.assertIn("f_stat(EXO_NYX_PATH, NULL)", gui)
+        self.assertIn("exo_setup_focus(q.next);", gui)
 
 if __name__ == "__main__":
     print("Checking", sum(map(len, ROUTES.values())), "source-level route references")

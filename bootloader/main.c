@@ -20,6 +20,7 @@
 #include <stdlib.h>
 
 #include <bdk.h>
+#include <storage/config_commit.h>
 
 #include "config.h"
 #include "../exoboot/core/nyx_recovery.h"
@@ -497,7 +498,7 @@ static void _launch_config()
 	emummc_load_cfg();
 
 	// Parse main configuration.
-	ini_parse(&ini_sections, "bootloader/hekate_ipl.ini", false);
+	ini_parse(&ini_sections, exo_config_read_path(EXO_MAIN_INI, EXO_MAIN_BAK), false);
 
 	// Build configuration menu.
 	ments = (ment_t *)malloc(sizeof(ment_t) * (max_entries + 6));
@@ -861,7 +862,7 @@ static void _auto_launch()
 	emummc_load_cfg();
 
 	// Parse hekate main configuration.
-	if (ini_parse(&ini_sections, "bootloader/hekate_ipl.ini", false))
+	if (ini_parse(&ini_sections, exo_config_read_path(EXO_MAIN_INI, EXO_MAIN_BAK), false))
 		goto out; // Can't load hekate_ipl.ini.
 
 	// Load configuration.
