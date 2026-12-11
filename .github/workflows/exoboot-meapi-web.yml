@@ -1,0 +1,31 @@
+name: Exoboot MEAPI web host
+on:
+  push:
+    paths:
+      - 'tools/exoboot/**'
+      - 'tests/test_meapi*.py'
+      - 'tests/exoboot_web*.cjs'
+      - '.github/workflows/exoboot-meapi-web.yml'
+  pull_request:
+    paths:
+      - 'tools/exoboot/**'
+      - 'tests/test_meapi*.py'
+      - 'tests/exoboot_web*.cjs'
+      - '.github/workflows/exoboot-meapi-web.yml'
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -B -m unittest discover -s tests -p 'test_meapi*.py'
+      - run: python -m pip install -r tools/exoboot/requirements-web.txt
+      - run: python -B -m unittest discover -s tests -p 'test_meapi*.py'
+      - run: node --test tests/exoboot_web_console.test.cjs

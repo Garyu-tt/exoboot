@@ -45,8 +45,9 @@ retained. This is not yet an automatically started background service.
 - [x] R54: password-free local USB observer; automatic browser connection.
   Network access remains separate, with explicit authentication policy.
 - [ ] Browser pointer, keyboard/virtual Joy-Con, power controls and update status.
-- [ ] WebSocket for frame delivery and input; bounded latest-frame queues,
-  one active controller lease, release inputs on disconnect.
+- [x] R55: optional loopback WebSocket frame/status delivery; latest-frame slot,
+  credit-based backpressure and HTTP fallback.
+- [ ] Browser input; one active controller lease, release inputs on disconnect.
 - [ ] Default loopback binding, explicit opt-in LAN/VPN access, TLS when remote,
   authenticated sessions, origin/CSRF checks and per-action authorization.
   Keep USB authentication material server-side; never expose raw USB or

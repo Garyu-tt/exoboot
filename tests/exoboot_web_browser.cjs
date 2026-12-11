@@ -23,6 +23,14 @@ async function until(fn){for(let i=0;i<100;i++){const v=await fn();if(v)return v
   assert.ok(v);
   assert.equal(await ev('document.getElementById("source").textContent'),"DEMO / synthetic");
   assert.equal(await ev('document.querySelector("input[type=password]")===null'),true);
+  if(process.env.MEAPI_EXPECT_WS==="1"){
+   assert.match(await ev('document.getElementById("notice").textContent'),/WebSocket/);
+   await ev('document.getElementById("pause").click()');await delay(700);
+   assert.equal(await ev('document.getElementById("pause").textContent'),"Resume");
+   await ev('document.getElementById("pause").click()');
+   await until(()=>ev('document.getElementById("notice").textContent.includes("WebSocket") && document.getElementById("frame").naturalWidth===1280'));
+   console.log("Edge headless: WebSocket transport and pause/resume PASS");
+  }
   await cdp("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await delay(250);
   assert.ok(await ev('document.documentElement.scrollWidth <= innerWidth'));

@@ -1,0 +1,70 @@
+# Bounded read-only WebSocket adapter; use the upstream RFC6455 implementation.
+import json
+import struct
+
+try:
+    from websockets.server import ServerProtocol
+    from websockets.http11 import Request
+    from websockets.datastructures import Headers
+    from websockets.frames import Opcode
+    from websockets.protocol import State
+    AVAILABLE=True
+except ImportError:
+    AVAILABLE=False
+
+LIMIT=4*1024*1024
+
+def packet(status,png):
+    meta=json.dumps(status,allow_nan=False,separators=(",",":")).encode("utf-8")
+    if len(meta)>4096 or len(png)>LIMIT:raise ValueError("stream packet bounds")
+    return struct.pack(">4sI",b"MEF1",len(meta))+meta+png
+
+def stream(handler):
+    server=handler.server
+    if not AVAILABLE:
+        handler.error_json(503,"WebSocket dependency unavailable");return
+    if handler.request_version!="HTTP/1.1" or handler.headers.get_all("Origin")!=["http://"+server.authority]:
+        handler.error_json(403,"same-origin WebSocket required");return
+    if not server.stream_slots.acquire(blocking=False):
+        handler.error_json(503,"stream capacity reached");return
+    proto=ServerProtocol(origins=["http://"+server.authority],max_size=32)
+    def flush():
+        for data in proto.data_to_send():
+            if data:handler.connection.sendall(data)
+    def credit():
+        while not server.stopping.is_set() and proto.state is State.OPEN:
+            data=handler.rfile.read1(4096)
+            if not data:return None
+            proto.receive_data(data);flush()
+            requests=[]
+            for ev in proto.events_received():
+                if ev.opcode in (Opcode.TEXT,Opcode.BINARY,Opcode.CONT):
+                    if ev.opcode!=Opcode.TEXT or not ev.fin or ev.data not in (b"next",b"status"):
+                        proto.fail(1008,"read-only stream credits");flush();return None
+                    requests.append(bytes(ev.data))
+            if len(requests)>1:
+                proto.fail(1008,"one credit at a time");flush();return None
+            if requests:return requests[0]
+        return None
+    try:
+        request=Request(handler.path,Headers(list(handler.headers.raw_items())))
+        proto.receive_data(request.serialize())
+        events=proto.events_received()
+        if len(events)!=1 or not isinstance(events[0],Request):
+            handler.error_json(400,"invalid WebSocket handshake");return
+        response=proto.accept(events[0])
+        handler.close_connection=True
+        proto.send_response(response);flush()
+        if response.status_code!=101:return
+        last=None;revision=-1
+        while not server.stopping.is_set() and proto.state is State.OPEN:
+            mode=credit()
+            if mode is None:break
+            status,png,revision=server.view.stream_record(last,revision,mode==b"next")
+            proto.send_binary(packet(status,png));flush()
+            if png:last=(status["epoch"],status["frame_id"])
+            elif not status["connected"] or not status["frame_available"]:last=None
+    except (OSError,ValueError,EOFError):
+        pass
+    finally:
+        server.stream_slots.release()

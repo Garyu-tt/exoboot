@@ -2,6 +2,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   let running = false, generation = 0, timer = null, controller = null;
+  let socket = null, streamTried = false, streamDeadline = null;
   let paused = false, epoch = null, frameId = null, objectURL = null;
   const fields = ["epoch", "frame-id", "age", "capture", "payload"];
   const value = (v, unit = "") => Number.isFinite(v) ? v.toLocaleString() + unit : "вЂ”";
@@ -23,6 +24,8 @@
     generation++; running = false; paused = false;
     clearTimeout(timer); timer = null;
     if (controller) controller.abort(); controller = null;
+    clearTimeout(streamDeadline); streamDeadline=null;
+    if(socket){const old=socket;socket=null;old.close();}
     $("connect").disabled = false;
     $("disconnect").disabled = true; $("pause").disabled = true; set("pause", "Pause");
     clearStatus(message); set("notice", message);
@@ -49,6 +52,58 @@
     $("capabilities").replaceChildren(...rows);
     if (s.frame_available && frameId !== null) set("frame-state", (paused ? "Paused В· " : "") + "Displayed frame " + frameId + (s.frame_age_ms > 3000 ? " В· stale source" : ""));
   }
+  function displayBlob(blob,n) {
+    if (!blob.size || blob.size>4*1024*1024) throw Error("Invalid image size");
+    const next=URL.createObjectURL(blob);
+    if (objectURL) URL.revokeObjectURL(objectURL);
+    objectURL=next;frameId=n;
+    $("frame").src=next;$("frame").hidden=false;$("placeholder").hidden=true;
+    set("frame-state","Displayed frame "+frameId);
+  }
+  function stream(run) {
+    if (streamTried || typeof WebSocket==="undefined") return false;
+    streamTried=true;
+    const ws=new WebSocket("ws://"+window.location.host+"/api/v1/stream");
+    socket=ws;ws.binaryType="arraybuffer";
+    const current=()=>socket===ws && run===generation && running;
+    const fallback=()=>{
+      if(!current())return;
+      socket=null;clearTimeout(streamDeadline);streamDeadline=null;ws.close();
+      clearStatus("Stream unavailable");set("notice","WebSocket unavailable; using HTTP.");
+      timer=setTimeout(()=>poll(run),250);
+    };
+    function credit(){
+      if(!current())return;
+      clearTimeout(streamDeadline);
+      streamDeadline=setTimeout(fallback,5000);
+      ws.send(paused?"status":"next");
+    }
+    ws.onopen=()=>{if(current())credit()};
+    ws.onerror=fallback;ws.onclose=fallback;
+    streamDeadline=setTimeout(fallback,5000);
+    ws.onmessage=async e=>{
+      if(!current())return;
+      try {
+        if(!(e.data instanceof ArrayBuffer)||e.data.byteLength<8||e.data.byteLength>4*1024*1024+4104)throw Error("stream bounds");
+        const view=new DataView(e.data),n=view.getUint32(4);
+        if(view.getUint32(0)!==0x4d454631||!n||n>4096||8+n>e.data.byteLength)throw Error("stream header");
+        const s=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(new Uint8Array(e.data,8,n)));
+        if(!validStatus(s))throw Error("stream status");
+        const hasImage=e.data.byteLength>8+n;
+        if(hasImage&&(!s.connected||!s.frame_available))throw Error("unexpected image");
+        render(s);set("notice",s.source==="demo"?"Demonstration data - WebSocket":"Local USB observer - WebSocket");
+        if(hasImage&&!paused){
+          const png=new Uint8Array(e.data,8+n);
+          if(png.length<8||png[0]!==137||png[1]!==80||png[2]!==78||png[3]!==71)throw Error("stream PNG");
+          displayBlob(new Blob([png],{type:"image/png"}),s.frame_id);
+          if(typeof $("frame").decode==="function")await $("frame").decode();
+          if(!current())return;
+        }
+        credit();
+      }catch(_){fallback()}
+    };
+    return true;
+  }
   async function request(path, signal) {
     return fetch(path,{cache:"no-store",credentials:"omit",redirect:"error",signal});
   }
@@ -65,6 +120,7 @@
       if (run !== generation) return;
       if (!validStatus(s)) throw Error("Unsupported status");
       render(s);
+      if(s.capabilities?.websocket===true && stream(run))return;
       set("notice",s.source==="demo" ? "Demonstration data вЂ” no physical console." : "Local USB observer.");
       if (!paused && s.connected && s.frame_available && frameId !== s.frame_id) {
         const image=await request("/api/v1/frame.png",active.signal);
@@ -78,29 +134,24 @@
         }
         const blob=await image.blob();
         if (run !== generation || paused) return;
-        if (!blob.size || blob.size>4*1024*1024) throw Error("Invalid image size");
-        const next=URL.createObjectURL(blob);
-        if (objectURL) URL.revokeObjectURL(objectURL);
-        objectURL=next;frameId=Number(n);
-        $("frame").src=next;$("frame").hidden=false;$("placeholder").hidden=true;
-        set("frame-state","Displayed frame "+frameId);
+        displayBlob(blob,Number(n));
       }
     } catch (_) {
       if (run===generation) {clearStatus("Gateway unavailable");set("notice","Gateway unavailable. Retrying locally.");}
     } finally {
       clearTimeout(deadline);
-      if (run===generation && running) {controller=null;timer=setTimeout(()=>poll(run),paused?1000:500);}
+      if (run===generation && running) {controller=null;if(!socket)timer=setTimeout(()=>poll(run),paused?1000:500);}
     }
   }
   function start() {
     if (running) return;
     end("Connecting...");
-    running=true; $("connect").disabled=true; $("disconnect").disabled=false; $("pause").disabled=false;
+    running=true; streamTried=false; $("connect").disabled=true; $("disconnect").disabled=false; $("pause").disabled=false;
     poll(generation);
   }
   $("connect").addEventListener("click",start);
   $("disconnect").addEventListener("click",()=>end("Disconnected locally."));
-  $("pause").addEventListener("click",()=>{paused=!paused;set("pause",paused?"Resume":"Pause");if(paused)set("frame-state","Paused");});
+  $("pause").addEventListener("click",()=>{paused=!paused;set("pause",paused?"Resume":"Pause");if(paused)set("frame-state","Paused");else if(socket){const old=socket;socket=null;clearTimeout(streamDeadline);old.close();streamTried=false;stream(generation);}});
   $("frame").addEventListener("error",()=>clearFrame("Invalid image"));
   window.addEventListener("pagehide",()=>end("Disconnected locally."));
   window.addEventListener("pageshow",e=>{if(e.persisted)start()});
