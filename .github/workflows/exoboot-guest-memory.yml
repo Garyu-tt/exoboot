@@ -54,6 +54,8 @@ jobs:
           /tmp/exo-wd
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_draft_diff.c -o /tmp/exo-wd-diff
           /tmp/exo-wd-diff
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_draft_add.c -o /tmp/exo-wd-add
+          /tmp/exo-wd-add
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_storage_owner.c -o /tmp/exo-so
           /tmp/exo-so
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_owned_block.c -o /tmp/exo-ob

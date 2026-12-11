@@ -384,6 +384,11 @@ int main(void){
         self.assertNotIn("wd_sd_save(",body)
         self.assertIn("storage hardware qualification pending",body)
         self.assertIn("Review changes",body)
+        self.assertIn("Add open profile",body)
+        add=function(GUI,"static lv_res_t _exo_wlan_add_commit")
+        self.assertIn("wd_add_open(&wlan_draft,&wlan_add_entry)",add)
+        self.assertNotIn("wp_save(",add)
+        self.assertIn("_exo_wlan_add_cleanup(obj)",GUI)
         review=function(GUI,"static lv_res_t _exo_wlan_review")
         for expected in ("wd_review(&wlan_draft,&diff)", "nw_display_ssid(&ap,name)",
                          "lv_label_set_recolor(label,false)", "exo_detail_enable_scroll(win)"):

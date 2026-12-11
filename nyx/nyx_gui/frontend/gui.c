@@ -27,6 +27,7 @@
 #include "widgets/wlan_profiles_store.h"
 #include "widgets/wlan_draft.h"
 #include "widgets/wlan_draft_diff.h"
+#include "widgets/wlan_draft_add.h"
 #include "widgets/input_origin.h"
 #include "widgets/ipmi_settings.h"
 #include "widgets/ipmi_store.h"
@@ -1325,6 +1326,18 @@ static lv_obj_t *ipmi_edit_status;
 static lv_obj_t *wlan_draft_win,*wlan_draft_title,*wlan_draft_status,*wlan_draft_meta;
 static lv_obj_t *wlan_draft_buttons[WD_ACTIONS];
 static struct wd_draft wlan_draft;
+static lv_obj_t *wlan_add_win,*wlan_add_name,*wlan_add_status,*wlan_add_submit;
+static lv_obj_t *wlan_add_keys[WK_KEYS],*wlan_add_controls[5];
+static struct wd_ssid_entry wlan_add_entry;
+static void _exo_wlan_add_cleanup(lv_obj_t *obj)
+{
+    if(obj!=wlan_add_win&&obj!=wlan_draft_win)return;
+    wlan_add_win=wlan_add_name=wlan_add_status=wlan_add_submit=NULL;
+    memset(wlan_add_keys,0,sizeof wlan_add_keys);
+    memset(wlan_add_controls,0,sizeof wlan_add_controls);
+    wlan_add_entry=(struct wd_ssid_entry){0};
+}
+
 static void _exo_wlan_draft_cleanup(lv_obj_t *obj)
 {
     if(obj!=wlan_draft_win)return;
@@ -1360,6 +1373,7 @@ static lv_res_t _exo_detail_signal(lv_obj_t *obj, lv_signal_t sign, void *param)
 		if (sign == LV_SIGNAL_CLEANUP)
 		{
 			_exo_wlan_keyboard_cleanup(obj);
+            _exo_wlan_add_cleanup(obj);
             _exo_wlan_draft_cleanup(obj);
 			if (close_btn == exo_details[i].back) close_btn = NULL;
 			for (unsigned j = i + 1; j < exo_detail_count; ++j)
@@ -3056,6 +3070,92 @@ static lv_res_t _exo_wlan_draft_action(lv_obj_t *btn)
     }
     return LV_RES_OK;
 }
+static void _exo_wlan_add_update(void)
+{
+    if(!wlan_add_win)return;
+    char name[33]={0};
+    memcpy(name,wlan_add_entry.bytes,wlan_add_entry.length);
+    lv_label_set_text(wlan_add_name,name[0]?name:"(empty SSID)");
+    for(unsigned i=0;i<WK_KEYS;i++){
+        char c=wk_key(wlan_add_entry.page,i),text[2]={c,0};
+        lv_obj_t *key=wlan_add_keys[i];
+        lv_label_set_text(lv_obj_get_child(key,NULL),c==' '?"Space":text);
+        lv_obj_align(lv_obj_get_child(key,NULL),NULL,LV_ALIGN_CENTER,0,0);
+        bool allowed=c&&wlan_add_entry.length<32;
+        lv_obj_set_click(key,allowed);
+        lv_btn_set_state(key,allowed?LV_BTN_STATE_REL:LV_BTN_STATE_INA);
+    }
+    bool ready=wlan_add_entry.length!=0;
+    lv_obj_set_click(wlan_add_submit,ready);
+    lv_btn_set_state(wlan_add_submit,ready?LV_BTN_STATE_REL:LV_BTN_STATE_INA);
+}
+static lv_res_t _exo_wlan_add_key(lv_obj_t *btn)
+{
+    if(!wlan_add_win||_exo_detail_window_target()!=wlan_add_win)return LV_RES_OK;
+    for(unsigned i=0;i<WK_KEYS;i++)if(btn==wlan_add_keys[i]){
+        wd_ssid_key(&wlan_add_entry,i);break;
+    }
+    for(unsigned i=0;i<5;i++)if(btn==wlan_add_controls[i]){
+        if(i<3)wlan_add_entry.page=i;
+        else if(i==3)wd_ssid_back(&wlan_add_entry);
+        else {wlan_add_entry.length=0;memset(wlan_add_entry.bytes,0,32);}
+        break;
+    }
+    _exo_wlan_add_update();
+    exo_status_set(wlan_add_status,EXO_STATUS_NEUTRAL,"Public SSID only. Not saved.");
+    return LV_RES_OK;
+}
+static lv_res_t _exo_wlan_add_commit(lv_obj_t *btn)
+{
+    if(btn!=wlan_add_submit||!wlan_add_win||!wlan_draft_win||
+        _exo_detail_window_target()!=wlan_add_win)return LV_RES_OK;
+    enum wd_add_result result=wd_add_open(&wlan_draft,&wlan_add_entry);
+    if(result==WDA_OK){
+        _exo_wlan_draft_update();
+        wlan_add_entry=(struct wd_ssid_entry){0};
+        _exo_wlan_add_update();
+    }
+    exo_status_set(wlan_add_status,result==WDA_OK?EXO_STATUS_NEUTRAL:EXO_STATUS_WARNING,
+        result==WDA_OK?"Added to RAM draft. Back to review.":
+        result==WDA_FULL?"Profile limit reached (16).":
+        result==WDA_DUPLICATE?"Open profile already exists.":
+        "Invalid SSID or draft. Confirm or reset edits first.");
+    return LV_RES_OK;
+}
+static lv_res_t _exo_wlan_add(lv_obj_t *btn)
+{
+    (void)btn;
+    enum wd_state state=wd_state(&wlan_draft);
+    if(!wlan_draft_win||wlan_add_win||_exo_detail_window_target()!=wlan_draft_win||
+       exo_detail_count>=EXO_DETAIL_LIMIT||
+       (state!=WD_CLEAN&&state!=WD_DIRTY))return LV_RES_OK;
+    wlan_add_entry=(struct wd_ssid_entry){0};
+    wlan_add_win=exo_create_detail_window("Wireless / Add Open Profile",NULL);
+    lv_obj_t *content=lv_win_get_content(wlan_add_win);
+    lv_page_set_scrl_layout(content,LV_LAYOUT_OFF);
+    lv_page_set_scrl_fit(content,false,false);
+    lv_page_set_scrl_height(content,500);
+    lv_obj_t *hint=lv_label_create(content,NULL);
+    lv_obj_set_width(hint,950);lv_obj_set_pos(hint,24,12);
+    lv_label_set_long_mode(hint,LV_LABEL_LONG_BREAK);
+    lv_label_set_text(hint,"Open network metadata only. Enter SSID, not a password. No association.");
+    wlan_add_name=lv_label_create(content,NULL);
+    lv_label_set_recolor(wlan_add_name,false);
+    lv_label_set_long_mode(wlan_add_name,LV_LABEL_LONG_DOT);
+    lv_obj_set_width(wlan_add_name,950);lv_obj_set_pos(wlan_add_name,24,60);
+    for(unsigned i=0;i<WK_KEYS;i++)
+        wlan_add_keys[i]=_exo_wlan_key_button(content,24+(i%10)*96,104+(i/10)*58,90,"",_exo_wlan_add_key);
+    static const char *const controls[]={"abc","ABC","Symbols","Backspace","Clear"};
+    for(unsigned i=0;i<5;i++)
+        wlan_add_controls[i]=_exo_wlan_key_button(content,24+i*192,352,184,controls[i],_exo_wlan_add_key);
+    wlan_add_submit=_exo_wlan_key_button(content,24,414,240,"Add to draft",_exo_wlan_add_commit);
+    wlan_add_status=lv_label_create(content,NULL);
+    lv_label_set_long_mode(wlan_add_status,LV_LABEL_LONG_BREAK);
+    lv_obj_set_width(wlan_add_status,680);lv_obj_set_pos(wlan_add_status,280,420);
+    exo_status_set(wlan_add_status,EXO_STATUS_NEUTRAL,"Public SSID only. Not saved.");
+    _exo_wlan_add_update();
+    return LV_RES_OK;
+}
 static lv_res_t _exo_wlan_review(lv_obj_t *btn)
 {
     (void)btn;
@@ -3146,6 +3246,7 @@ static lv_res_t _exo_wlan_edit(lv_obj_t *btn)
     lv_label_set_long_mode(wlan_draft_status,LV_LABEL_LONG_BREAK);
     lv_obj_set_width(wlan_draft_status,950);lv_obj_set_pos(wlan_draft_status,24,376);
     _exo_wlan_key_button(content,342,294,306,"Review changes",_exo_wlan_review);
+    _exo_wlan_key_button(content,660,294,306,"Add open profile",_exo_wlan_add);
     lv_obj_t *save=_exo_wlan_key_button(content,24,436,306,"Save to SD (unavailable)",NULL);
     lv_obj_set_click(save,false);lv_btn_set_state(save,LV_BTN_STATE_INA);
     lv_obj_t *gate=lv_label_create(content,NULL);
