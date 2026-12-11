@@ -36,3 +36,19 @@
 R24 widens the double-chevron and splits controller enumeration into
 begin/poll operations for EDCI and XDCI, with legacy blocking wrappers
 retained. This is not yet an automatically started background service.
+
+## MEAPI browser interface (operator requested, R50 backlog)
+- [ ] Host MEAPI gateway: single USB owner shared by desktop and browser clients;
+  local HTTP API for status, capabilities and session management.
+- [ ] Responsive HTML interface: device health, live screen/KVM, pointer,
+  keyboard/virtual Joy-Con, power controls and update status.
+- [ ] WebSocket for frame delivery and input; bounded latest-frame queues,
+  one active controller lease, release inputs on disconnect.
+- [ ] Default loopback binding, explicit opt-in LAN/VPN access, TLS when remote,
+  authenticated sessions, origin/CSRF checks and per-action authorization.
+  Keep USB authentication material server-side; never expose raw USB or
+  arbitrary memory/command endpoints to browsers.
+- [ ] Explicit power confirmation, no automatic replay; show ACK versus
+  observed completion separately. Test browser compatibility, contention,
+  disconnect/reconnect, and permissions against mock devices before hardware.
+- [ ] Native first; Safe gets qualified shared changes later.
