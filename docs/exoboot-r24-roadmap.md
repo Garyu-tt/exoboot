@@ -90,7 +90,8 @@ retained. This is not yet an automatically started background service.
 - [x] R68c: native platform qualification lifecycle, bounded evidence and release tests; no hardware actions.
 - [x] R68d1: offline FullMAC v109 BSS result decoder and atomic WLS1 adapter; ARM compile qualification.
 - [x] R68d2a: native offline packed NVRAM structural validation; no board-data changes.
-- [ ] R68d2b: firmware/board identity qualification and FullMAC PCIe transport.
+- [x] R68d2b1: offline exact board/chip/PCI identity and digest-pinned bundle validation.
+- [ ] R68d2b2: trusted manifest provisioning, SHA-256 backend and qualified FullMAC PCIe transport.
 - [ ] Qualified board-specific power/clock/UPHY implementation and physical observations.
 - [ ] Board-qualified PCIe host/PHY backend and read-only hardware acceptance.
 - [ ] Independently authenticated and isolated management transport; physical WLAN qualification.
