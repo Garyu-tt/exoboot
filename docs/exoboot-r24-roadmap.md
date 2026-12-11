@@ -82,4 +82,5 @@ retained. This is not yet an automatically started background service.
 - [ ] Packet routing/bridge/NAT, DHCP/ARP and network conflict validation.
 - [x] R65: shared non-secret WLAN profile snapshot, per-role IPv4 settings, atomic file persistence and opaque credential references.
 - [ ] Protected credential provider, live profile sync and WLAN control plane.
+- [x] R66: virtual WLAN reference control plane, shared scan/profile views and inert association intents.
 - [ ] Cooperative guest virtual WLAN and resident IPMI; qualify Horizon, Linux and Windows separately.
