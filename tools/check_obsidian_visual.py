@@ -128,6 +128,26 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("exo_detail_enable_scroll(win);", media)
         self.assertLessEqual(76 + 7 * 86 + 86, 800)
 
+    def test_r3d_remaining_hardware_details(self):
+        info = (FRONT / "gui_info.c").read_text()
+        for name in ("hw_info", "emmc_info", "sdcard_info"):
+            body = function(info, "static lv_res_t _create_window_" + name + "_status")
+            self.assertIn("exo_create_detail_window(", body)
+            self.assertIn("exo_detail_enable_scroll(win);", body)
+            self.assertIn("_diag_pair(", body)
+            self.assertNotIn("lv_cont_create(win, NULL)", body)
+            self.assertIn("lv_page_set_scrl_height(content,", body)
+        self.assertLessEqual(20 + 320, 340)
+        self.assertLessEqual(340 + 620, 980)
+        self.assertLessEqual(20 + 940, 980)
+        self.assertIn("MAX(lv_obj_get_height(label), lv_obj_get_height(value)) + 24", info)
+        wafer = function(info, "static void _hw_info_wafer")
+        self.assertIn("lv_img_create(parent, NULL)", wafer)
+        self.assertNotIn("lv_scr_act()", wafer)
+        close = function(info, "static lv_res_t _sd_info_close")
+        self.assertIn("bench_sd_err_label = NULL;", close)
+        self.assertIn("Additional entries omitted (diagnostic buffer limit).", info)
+
     def test_r3_palette_is_applied(self):
         self.assertIn("exo_normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);", GUI)
         self.assertIn("exo_pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);", GUI)

@@ -423,7 +423,7 @@ hw_info_t *hw_info = NULL;
 #define WAFER_16NM_Y_MIN   0
 #define WAFER_16NM_Y_MAX  28
 
-void _hw_info_wafer(int die_x, int die_y)
+static void _hw_info_wafer(lv_obj_t *parent, int die_x, int die_y)
 {
 	static lv_img_dsc_t wafer_desc = { 0 };
 	int diameter;
@@ -450,7 +450,6 @@ void _hw_info_wafer(int die_x, int die_y)
 	const u32 die_size = 2;
 	const u32 die_side = die_size + 1;
 	const u32 die_line = die_side * diameter + 1;
-	const int align_off = (die_size - 2) * diameter;
 	const u32 die_color = (die_x == -1) ? 0xFFFF0000 : 0x30FFFFFF; // Red for OOB.
 	const u32 str_color = 0x10FFFFFF;
 	const u32 hit_color = 0xFFFF8000;
@@ -513,15 +512,11 @@ void _hw_info_wafer(int die_x, int die_y)
 	wafer_desc.data_size = die_line * die_line * sizeof(u32);
 	wafer_desc.data = (u8 *)wafer_map;
 
-	lv_obj_t *wafer_img = lv_img_create(lv_scr_act(), NULL);
+	lv_obj_t *wafer_img = lv_img_create(parent, NULL);
 	lv_img_set_src(wafer_img, &wafer_desc);
-	if (h_cfg.t210b01)
-		lv_obj_align(wafer_img, NULL, LV_ALIGN_IN_TOP_LEFT, LV_DPI * 58 / 11 - align_off, LV_DPI * 44 / 9 - align_off / 2);
-	else
-		lv_obj_align(wafer_img, NULL, LV_ALIGN_IN_TOP_LEFT, LV_DPI * 59 / 11 - align_off, LV_DPI * 74 / 15 - align_off / 2);
 	hw_info->wafer_img = wafer_img;
 
-	lv_obj_t *wafer_txt = lv_label_create(lv_scr_act(), NULL);
+	lv_obj_t *wafer_txt = lv_label_create(parent, NULL);
 	lv_label_set_style(wafer_txt, &monospace_text);
 	lv_label_set_static_text(wafer_txt, (die_x == -1) ? "Error" : "Wafer");
 	lv_obj_align(wafer_txt, wafer_img, LV_ALIGN_OUT_BOTTOM_MID, 0, 0);
@@ -544,16 +539,43 @@ static lv_res_t _action_win_hw_info_status_close(lv_obj_t *btn)
 	return nyx_win_close_action(btn);
 }
 
+/* Each diagnostic section owns its scroll coordinates. Native reads and
+ * actions stay unchanged. All panel widths fit the 980px content budget. */
+static lv_obj_t *_diag_panel(lv_obj_t *content, int width)
+{
+	lv_obj_t *panel = lv_cont_create(content, NULL);
+	lv_cont_set_fit(panel, false, false);
+	lv_cont_set_layout(panel, LV_LAYOUT_OFF);
+	lv_obj_set_width(panel, width);
+	lv_obj_set_pos(panel, 20, 12);
+	return panel;
+}
+
+static int _diag_pair(lv_obj_t *left, lv_obj_t *right, lv_obj_t *label,
+                      lv_obj_t *value, int y, int right_x)
+{
+	int height = MAX(lv_obj_get_height(label), lv_obj_get_height(value)) + 24;
+	lv_obj_set_height(left, height);
+	lv_obj_set_height(right, height);
+	lv_obj_set_pos(left, 20, y);
+	lv_obj_set_pos(right, right_x, y);
+	return y + height + 16;
+}
+
 static lv_res_t _create_window_hw_info_status(lv_obj_t *btn)
 {
 	u32 uptime_s = get_tmr_s();
 
-	lv_obj_t *win = nyx_create_standard_window(SYMBOL_CHIP" HW & Fuses Info", _action_win_hw_info_status_close);
-	lv_win_add_btn(win, NULL, SYMBOL_DOWNLOAD" Dump fuses", _fuse_dump_window_action);
-	lv_win_add_btn(win, NULL, SYMBOL_INFO" CAL0 Info", _create_mbox_cal0);
+	lv_obj_t *win = exo_create_detail_window("SoC / DRAM", _action_win_hw_info_status_close);
+	lv_win_add_btn(win, NULL, "Fuses", _fuse_dump_window_action);
+	lv_win_add_btn(win, NULL, "CAL0", _create_mbox_cal0);
 
-	lv_obj_t *desc = lv_cont_create(win, NULL);
-	lv_obj_set_size(desc, LV_HOR_RES / 2 / 5 * 2, LV_VER_RES - (LV_DPI * 11 / 7) - 5);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	lv_page_set_scrl_height(content, 560);
+	exo_detail_enable_scroll(win);
+	lv_obj_t *desc = _diag_panel(content, 320);
 
 	lv_obj_t * lb_desc = lv_label_create(desc, NULL);
 	lv_label_set_long_mode(lb_desc, LV_LABEL_LONG_BREAK);
@@ -562,10 +584,10 @@ static lv_res_t _create_window_hw_info_status(lv_obj_t *btn)
 
 	char version[32];
 	s_printf(version, "%s%d.%d.%d%c", NYX_VER_RL ? "v" : "", NYX_VER_MJ, NYX_VER_MN, NYX_VER_HF, NYX_VER_RL > 'a' ? NYX_VER_RL : 0);
-	lv_obj_t * lbl_ver = lv_label_create(lv_scr_act(), NULL);
+	lv_obj_t * lbl_ver = lv_label_create(content, NULL);
 	lv_label_set_style(lbl_ver, &hint_small_style_white);
 	lv_label_set_text(lbl_ver, version);
-	lv_obj_align(lbl_ver, status_bar.bar_bg, LV_ALIGN_OUT_TOP_RIGHT, -LV_DPI * 9 / 23, -LV_DPI * 2 / 13);
+	lv_obj_set_pos(lbl_ver, 20, 12);
 
 	hw_info = zalloc(sizeof(hw_info_t));
 	hw_info->ver = lbl_ver;
@@ -599,8 +621,7 @@ static lv_res_t _create_window_hw_info_status(lv_obj_t *btn)
 
 	lv_obj_set_width(lb_desc, lv_obj_get_width(desc));
 
-	lv_obj_t *val = lv_cont_create(win, NULL);
-	lv_obj_set_size(val, LV_HOR_RES / 7 * 2 + LV_DPI / 11, LV_VER_RES - (LV_DPI * 11 / 7) - 5);
+	lv_obj_t *val = _diag_panel(content, 620);
 
 	lv_obj_t * lb_val = lv_label_create(val, lb_desc);
 
@@ -827,7 +848,7 @@ static lv_res_t _create_window_hw_info_status(lv_obj_t *btn)
 	die_x = (die_x & BIT(8)) ? (die_x - 512) : die_x;
 
 	// Render the wafer.
-	_hw_info_wafer(die_x, die_y);
+	_hw_info_wafer(content, die_x, die_y);
 
 	// Parse fuses and display them.
 	s_printf(txt_buf,
@@ -875,10 +896,9 @@ static lv_res_t _create_window_hw_info_status(lv_obj_t *btn)
 	lv_label_set_text(lb_val, txt_buf);
 
 	lv_obj_set_width(lb_val, lv_obj_get_width(val));
-	lv_obj_align(val, desc, LV_ALIGN_OUT_RIGHT_MID, 0, 0);
+	int next_y = _diag_pair(desc, val, lb_desc, lb_val, 48, 340);
 
-	lv_obj_t *desc2 = lv_cont_create(win, NULL);
-	lv_obj_set_size(desc2, LV_HOR_RES / 2 / 5 * 4, LV_VER_RES - (LV_DPI * 11 / 7) - 5);
+	lv_obj_t *desc2 = _diag_panel(content, 940);
 
 	lv_obj_t * lb_desc2 = lv_label_create(desc2, NULL);
 	lv_label_set_long_mode(lb_desc2, LV_LABEL_LONG_BREAK);
@@ -1290,7 +1310,12 @@ static lv_res_t _create_window_hw_info_status(lv_obj_t *btn)
 	free(txt_buf);
 
 	lv_obj_set_width(lb_desc2, lv_obj_get_width(desc2));
-	lv_obj_align(desc2, val, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 4, 0);
+	lv_obj_set_pos(desc2, 20, next_y);
+	lv_obj_set_height(desc2, lv_obj_get_height(lb_desc2) + 24);
+	next_y += lv_obj_get_height(desc2) + 16;
+	lv_obj_set_pos(hw_info->wafer_img, 20, next_y);
+	lv_obj_align(hw_info->wafer_txt, hw_info->wafer_img, LV_ALIGN_OUT_BOTTOM_MID, 0, 0);
+	lv_page_set_scrl_height(content, next_y + lv_obj_get_height(hw_info->wafer_img) + lv_obj_get_height(hw_info->wafer_txt) + 40);
 
 	return LV_RES_OK;
 }
@@ -2114,11 +2139,15 @@ static lv_res_t _create_mbox_sd_bench(lv_obj_t * btn)
 
 static lv_res_t _create_window_emmc_info_status(lv_obj_t *btn)
 {
-	lv_obj_t *win = nyx_create_standard_window(SYMBOL_CHIP" Internal eMMC Info", NULL);
+	lv_obj_t *win = exo_create_detail_window("Internal eMMC", NULL);
 	lv_win_add_btn(win, NULL, SYMBOL_CHIP" Benchmark", _create_mbox_emmc_bench);
 
-	lv_obj_t *desc = lv_cont_create(win, NULL);
-	lv_obj_set_size(desc, LV_HOR_RES / 2 / 6 * 2, LV_VER_RES - (LV_DPI * 11 / 7) - 5);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	lv_page_set_scrl_height(content, 560);
+	exo_detail_enable_scroll(win);
+	lv_obj_t *desc = _diag_panel(content, 320);
 
 	lv_obj_t * lb_desc = lv_label_create(desc, NULL);
 	lv_label_set_long_mode(lb_desc, LV_LABEL_LONG_BREAK);
@@ -2134,7 +2163,7 @@ static lv_res_t _create_window_emmc_info_status(lv_obj_t *btn)
 		lv_label_set_text(lb_desc, "#FFDD00 Failed to init eMMC!#");
 		lv_obj_set_width(lb_desc, lv_obj_get_width(desc));
 		emmc_errors = emmc_get_error_count();
-
+		lv_obj_set_height(desc, lv_obj_get_height(lb_desc) + 24);
 		goto out_error;
 	}
 
@@ -2289,18 +2318,16 @@ static lv_res_t _create_window_emmc_info_status(lv_obj_t *btn)
 	);
 	lv_obj_set_width(lb_desc, lv_obj_get_width(desc));
 
-	lv_obj_t *info = lv_cont_create(win, NULL);
-	lv_obj_set_size(info, LV_HOR_RES / 11 * 3, LV_VER_RES - (LV_DPI * 11 / 7) - 5);
+	lv_obj_t *info = _diag_panel(content, 620);
 
 	lv_obj_t * lb_val = lv_label_create(info, lb_desc);
 
 	lv_label_set_text(lb_val, txt_buf);
 
 	lv_obj_set_width(lb_val, lv_obj_get_width(info));
-	lv_obj_align(info, desc, LV_ALIGN_OUT_RIGHT_MID, 0, 0);
+	int next_y = _diag_pair(desc, info, lb_desc, lb_val, 12, 340);
 
-	lv_obj_t *desc2 = lv_cont_create(win, NULL);
-	lv_obj_set_size(desc2, LV_HOR_RES / 2 / 4 * 4, LV_VER_RES - (LV_DPI * 11 / 7) - 5);
+	lv_obj_t *desc2 = _diag_panel(content, 940);
 
 	lv_obj_t * lb_desc2 = lv_label_create(desc2, lb_desc);
 	lv_label_set_style(lb_desc2, &monospace_text);
@@ -2326,7 +2353,7 @@ static lv_res_t _create_window_emmc_info_status(lv_obj_t *btn)
 		int lines = strlen(part->name) > 25 ? 2 : 1;
 		if ((lines_left - lines) <= 0)
 		{
-			strcat(txt_buf, "#FFDD00 Table does not fit on screen...#");
+			strcat(txt_buf, "#FFDD00 Additional entries omitted (diagnostic buffer limit).#");
 			break;
 		}
 
@@ -2353,7 +2380,9 @@ static lv_res_t _create_window_emmc_info_status(lv_obj_t *btn)
 
 	lv_label_set_text(lb_desc2, txt_buf);
 	lv_obj_set_width(lb_desc2, lv_obj_get_width(desc2));
-	lv_obj_align(desc2, info, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 6, 0);
+	lv_obj_set_pos(desc2, 20, next_y);
+	lv_obj_set_height(desc2, lv_obj_get_height(lb_desc2) + 24);
+	lv_page_set_scrl_height(content, next_y + lv_obj_get_height(desc2) + 24);
 
 	emmc_errors = emmc_get_error_count();
 	if (emmc_get_mode() < EMMC_MMC_HS400  ||
@@ -2398,14 +2427,24 @@ out_error:
 	return LV_RES_OK;
 }
 
+static lv_res_t _sd_info_close(lv_obj_t *btn)
+{
+	bench_sd_err_label = NULL;
+	return nyx_win_close_action(btn);
+}
+
 static lv_res_t _create_window_sdcard_info_status(lv_obj_t *btn)
 {
-	lv_obj_t *win = nyx_create_standard_window(SYMBOL_SD" microSD Card Info", NULL);
+	lv_obj_t *win = exo_create_detail_window("microSD", _sd_info_close);
 	lv_win_add_btn(win, NULL, SYMBOL_SD" Benchmark", _create_mbox_sd_bench);
-	lv_win_add_btn(win, NULL, SYMBOL_FILE_ALT" Vendor Registers", _create_mbox_sd_vendor_info);
+	lv_win_add_btn(win, NULL, "Registers", _create_mbox_sd_vendor_info);
 
-	lv_obj_t *desc = lv_cont_create(win, NULL);
-	lv_obj_set_size(desc, LV_HOR_RES / 2 / 6 * 2, LV_VER_RES - (LV_DPI * 11 / 8) * 5 / 2);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	lv_page_set_scrl_height(content, 560);
+	exo_detail_enable_scroll(win);
+	lv_obj_t *desc = _diag_panel(content, 320);
 
 	lv_obj_t * lb_desc = lv_label_create(desc, NULL);
 	lv_label_set_long_mode(lb_desc, LV_LABEL_LONG_BREAK);
@@ -2413,6 +2452,7 @@ static lv_res_t _create_window_sdcard_info_status(lv_obj_t *btn)
 
 	lv_label_set_text(lb_desc, "#D4FF00 Please wait...#");
 	lv_obj_set_width(lb_desc, lv_obj_get_width(desc));
+	lv_obj_set_height(desc, lv_obj_get_height(lb_desc) + 24);
 
 	// Disable buttons.
 	nyx_window_toggle_buttons(win, true);
@@ -2422,6 +2462,7 @@ static lv_res_t _create_window_sdcard_info_status(lv_obj_t *btn)
 	if (sd_mount())
 	{
 		lv_label_set_text(lb_desc, "#FFDD00 Failed to init SD!#");
+		lv_obj_set_height(desc, lv_obj_get_height(lb_desc) + 24);
 		goto failed;
 	}
 
@@ -2438,8 +2479,7 @@ static lv_res_t _create_window_sdcard_info_status(lv_obj_t *btn)
 		"Initial bus:"
 	);
 
-	lv_obj_t *val = lv_cont_create(win, NULL);
-	lv_obj_set_size(val, LV_HOR_RES / 12 * 3, LV_VER_RES - (LV_DPI * 11 / 8) * 5 / 2);
+	lv_obj_t *val = _diag_panel(content, 620);
 
 	lv_obj_t * lb_val = lv_label_create(val, lb_desc);
 
@@ -2605,10 +2645,9 @@ static lv_res_t _create_window_sdcard_info_status(lv_obj_t *btn)
 	lv_label_set_text(lb_val, txt_buf);
 
 	lv_obj_set_width(lb_val, lv_obj_get_width(val));
-	lv_obj_align(val, desc, LV_ALIGN_OUT_RIGHT_MID, 0, 0);
+	int next_y = _diag_pair(desc, val, lb_desc, lb_val, 12, 340);
 
-	lv_obj_t *desc2 = lv_cont_create(win, NULL);
-	lv_obj_set_size(desc2, LV_HOR_RES / 2 / 11 * 5, LV_VER_RES - (LV_DPI * 11 / 8) * 5 / 2);
+	lv_obj_t *desc2 = _diag_panel(content, 320);
 
 	lv_obj_t * lb_desc2 = lv_label_create(desc2, lb_desc);
 
@@ -2626,10 +2665,8 @@ static lv_res_t _create_window_sdcard_info_status(lv_obj_t *btn)
 		"Vendor Info:"
 	);
 	lv_obj_set_width(lb_desc2, lv_obj_get_width(desc2));
-	lv_obj_align(desc2, val, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 5 * 3, 0);
 
-	lv_obj_t *val2 = lv_cont_create(win, NULL);
-	lv_obj_set_size(val2, LV_HOR_RES / 4, LV_VER_RES - (LV_DPI * 11 / 8) * 5 / 2);
+	lv_obj_t *val2 = _diag_panel(content, 620);
 
 	lv_obj_t * lb_val2 = lv_label_create(val2, lb_desc);
 
@@ -2737,38 +2774,25 @@ static lv_res_t _create_window_sdcard_info_status(lv_obj_t *btn)
 	lv_label_set_text(lb_val2, txt_buf);
 
 	lv_obj_set_width(lb_val2, lv_obj_get_width(val2));
-	lv_obj_align(val2, desc2, LV_ALIGN_OUT_RIGHT_MID, 0, 0);
+	next_y = _diag_pair(desc2, val2, lb_desc2, lb_val2, next_y, 340);
 
-	lv_obj_t *line_sep = lv_line_create(win, NULL);
-	static const lv_point_t line_pp[] = { {0, 0}, { LV_HOR_RES - (LV_DPI - (LV_DPI / 4)) * 12, 0} };
-	lv_line_set_points(line_sep, line_pp, 2);
-	lv_line_set_style(line_sep, lv_theme_get_current()->line.decor);
-	lv_obj_align(line_sep, desc, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI * 410 / 100, LV_DPI / 7);
-
-	lv_obj_t *desc3 = lv_cont_create(win, NULL);
-	lv_obj_set_size(desc3, LV_HOR_RES / 2 / 2 * 2, LV_VER_RES - (LV_DPI * 11 / 8) * 4);
+	lv_obj_t *desc3 = _diag_panel(content, 320);
 
 	lv_obj_t * lb_desc3 = lv_label_create(desc3, lb_desc);
 	lv_label_set_text(lb_desc3, "#D4FF00 Acquiring info...#");
 	lv_obj_set_width(lb_desc3, lv_obj_get_width(desc3));
-
-	lv_obj_align(desc3, desc, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 2);
+	lv_obj_set_pos(desc3, 20, next_y);
+	lv_obj_set_height(desc3, lv_obj_get_height(lb_desc3) + 24);
+	lv_page_set_scrl_height(content, next_y + lv_obj_get_height(desc3) + 24);
 
 	manual_system_maintenance(true);
 
-	lv_obj_set_size(desc3, LV_HOR_RES / 2 / 6 * 2, LV_VER_RES - (LV_DPI * 11 / 8) * 4);
-	lv_obj_align(desc3, desc, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 2);
-
-	lv_obj_t *val3 = lv_cont_create(win, NULL);
-	lv_obj_set_size(val3, LV_HOR_RES / 12 * 3, LV_VER_RES - (LV_DPI * 11 / 8) * 4);
+	lv_obj_t *val3 = _diag_panel(content, 620);
 
 	lv_obj_t * lb_val3 = lv_label_create(val3, lb_desc);
 	lv_label_set_text(lb_val3, "");
 
-	lv_obj_align(val3, desc3, LV_ALIGN_OUT_RIGHT_MID, 0, 0);
-
-	lv_obj_t *desc4 = lv_cont_create(win, NULL);
-	lv_obj_set_size(desc4, LV_HOR_RES / 2 / 2 * 2, LV_VER_RES - (LV_DPI * 11 / 8) * 4);
+	lv_obj_t *desc4 = _diag_panel(content, 320);
 
 	lv_obj_t * lb_desc4 = lv_label_create(desc4, lb_desc);
 	lv_label_set_text(lb_desc4, "                             ");
@@ -2780,12 +2804,9 @@ static lv_res_t _create_window_sdcard_info_status(lv_obj_t *btn)
 		"Read/Write fails:\n"
 		"Read/Write errors:"
 	);
-	lv_obj_set_size(desc4, LV_HOR_RES / 2 / 11 * 5, LV_VER_RES - (LV_DPI * 11 / 8) * 4);
 	lv_obj_set_width(lb_desc4, lv_obj_get_width(desc4));
-	lv_obj_align(desc4, val3, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 5 * 3, 0);
 
-	lv_obj_t *val4 = lv_cont_create(win, NULL);
-	lv_obj_set_size(val4, LV_HOR_RES / 4, LV_VER_RES - (LV_DPI * 11 / 8) * 4);
+	lv_obj_t *val4 = _diag_panel(content, 620);
 
 	lv_obj_t *lb_val4 = lv_label_create(val4, lb_desc);
 	bench_sd_err_label = lb_val4;
@@ -2799,7 +2820,6 @@ static lv_res_t _create_window_sdcard_info_status(lv_obj_t *btn)
 	lv_label_set_text(lb_val4, txt_buf);
 
 	lv_obj_set_width(lb_val4, lv_obj_get_width(val4));
-	lv_obj_align(val4, desc4, LV_ALIGN_OUT_RIGHT_MID, 0, 0);
 
 	manual_system_maintenance(true);
 
@@ -2824,6 +2844,9 @@ static lv_res_t _create_window_sdcard_info_status(lv_obj_t *btn)
 	lv_label_set_text(lb_val3, txt_buf);
 
 	lv_obj_set_width(lb_val3, lv_obj_get_width(val3));
+	next_y = _diag_pair(desc3, val3, lb_desc3, lb_val3, next_y, 340);
+	next_y = _diag_pair(desc4, val4, lb_desc4, lb_val4, next_y, 340);
+	lv_page_set_scrl_height(content, next_y + 24);
 
 	free(txt_buf);
 	sd_unmount();
