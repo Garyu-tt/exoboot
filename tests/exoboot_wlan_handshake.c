@@ -170,11 +170,16 @@ int main(void)
 #ifndef EXO_ARM_LAB
     wpa_debug_level=MSG_WARNING;wpa_debug_show_keys=0;
 #endif
+#ifdef EXO_ARM_LAB
+    for(unsigned i=0;i<16;i++){
+        assert(!eloop_init());
+        run(i%4);
+        eloop_destroy();
+    }
+#else
     assert(!eloop_init());random_init(NULL);
     run(0);run(1);run(2);
-#ifdef EXO_ARM_LAB
-    run(3);
-#endif
     random_deinit();eloop_destroy();
+#endif
     return 0;
 }

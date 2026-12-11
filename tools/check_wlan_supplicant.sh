@@ -47,3 +47,12 @@ cc -O2 -I"$src/src" -I"$src/src/utils" -DCONFIG_SAE \
     $(find "$src/build/wpa_supplicant" -name '*.o' ! -name main.o ! -name wpa_passphrase.o) \
     -lssl -lcrypto -o "$out/handshake"
 "$out/handshake"
+
+# Independently verify the portable scope using the same pinned headers.
+cc -std=gnu11 -O2 -Wall -Wextra -Werror \
+    -isystem "$src/src" -isystem "$src/src/utils" \
+    "$root/tests/exoboot_wlan_scope.c" \
+    "$root/exoboot/core/wlan_supplicant_runtime.c" \
+    "$root/exoboot/core/wlan_supplicant_time.c" \
+    "$root/exoboot/core/wlan_supplicant_memory.c" -o "$out/scope"
+for mode in 0 1 2 3 4 5 6 7; do "$out/scope" "$mode"; done

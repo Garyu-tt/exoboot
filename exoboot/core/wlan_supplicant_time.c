@@ -2,6 +2,7 @@
 /* Upstream 2.11 timer ABI subset, using Exoboot cooperative runtime.
  * No POSIX sockets or fake wall time. A separate clock provider must
  * implement os_get_time; only relative monotonic time is exposed here. */
+#include "utils/includes.h"
 #include "utils/common.h"
 #include "utils/eloop.h"
 #include <limits.h>
@@ -11,6 +12,8 @@ static struct wr_loop loop;
 int wso_begin(void){return wr_begin(&loop);}
 int wso_end(void){return wr_end(&loop);}
 int wso_faulted(void){return loop.fault!=0;}
+int wso_active(void){return loop.active!=0;}
+int wso_dispatch(unsigned budget){return wr_dispatch(&loop,budget);}
 int wso_advance(uint64_t now,unsigned budget)
 {return wr_time(&loop,now)?wr_dispatch(&loop,budget):-1;}
 int wso_poll_counter(uint32_t raw,int continuous,unsigned budget)

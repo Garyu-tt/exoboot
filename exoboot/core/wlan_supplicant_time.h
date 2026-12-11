@@ -11,4 +11,6 @@ int wso_advance(uint64_t now,unsigned budget);
 int wso_poll_counter(uint32_t raw,int continuous,unsigned budget);
 int wso_next_due(uint64_t *due);
 int wso_faulted(void);
+int wso_active(void);
+int wso_dispatch(unsigned budget);
 #endif
