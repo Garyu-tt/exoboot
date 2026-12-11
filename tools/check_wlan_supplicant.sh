@@ -25,6 +25,8 @@ CONFIG_EAP_SIM=y
 CONFIG_MODULE_TESTS=y
 CONFIG_EXT_PASSWORD_TEST=y
 CONFIG_IPV6=y
+CONFIG_AP=y
+NEED_AP_MLME=y
 CONFIG
 make -C "$src/wpa_supplicant" -j"${JOBS:-4}" wpa_supplicant wpa_passphrase >"$out/build.log" 2>&1 || { tail -40 "$out/build.log"; exit 1; }
 "$src/wpa_supplicant/wpa_supplicant" -v
@@ -39,3 +41,9 @@ cc -O2 -I"$src/src" -I"$src/src/utils" -DCONFIG_SAE \
     $(find "$src/build/wpa_supplicant" -name '*.o' ! -name main.o ! -name wpa_passphrase.o) \
     -lssl -lcrypto -o "$out/test"
 "$out/test"
+# Exercise both original WPA state machines using an in-memory queue only.
+cc -O2 -I"$src/src" -I"$src/src/utils" -DCONFIG_SAE \
+    "$root/tests/exoboot_wlan_handshake.c" "$root/bdk/net/meapi_wlan.c" \
+    $(find "$src/build/wpa_supplicant" -name '*.o' ! -name main.o ! -name wpa_passphrase.o) \
+    -lssl -lcrypto -o "$out/handshake"
+"$out/handshake"
