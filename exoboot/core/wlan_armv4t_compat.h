@@ -22,4 +22,10 @@
 #define bswap_16 __builtin_bswap16
 #define bswap_32 __builtin_bswap32
 #define bswap_64 __builtin_bswap64
+#ifdef EXO_ARM_LAB
+struct in_addr { uint32_t s_addr; };
+typedef unsigned gid_t;
+#define htonl __builtin_bswap32
+#define ntohl __builtin_bswap32
+#endif
 #endif

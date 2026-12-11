@@ -91,6 +91,9 @@ static int ap_key(void *ctx,int vlan,enum wpa_alg alg,const u8 *addr,int idx,
 }
 static int get_seq(void *ctx,const u8 *addr,int idx,u8 *seq)
 {(void)ctx;(void)addr;(void)idx;memset(seq,0,8);return 0;}
+#ifdef EXO_ARM_LAB
+int exo_lab_next_timeout(void);
+#endif
 static void run(unsigned mode)
 {
     struct lab l={.state=WPA_ASSOCIATED,.mode=mode};
@@ -131,6 +134,14 @@ static void run(unsigned mode)
     wpa_sm_set_pmk(l.supp,pmk,32,NULL,NULL);forced_memzero(pmk,sizeof pmk);
     wpa_sm_notify_assoc(l.supp,ap);
     assert(!wpa_auth_sta_associated(l.auth,l.peer));
+#ifdef EXO_ARM_LAB
+    if(mode==3){
+        /* Lose M1 and execute the original authenticator retry callback. */
+        assert(l.tail==1&&l.q[0].to_sta);
+        l.head=1;
+        assert(exo_lab_next_timeout()&&l.tail==2&&l.q[1].to_sta);
+    }
+#endif
     while(l.head<l.tail){
         struct packet *p=&l.q[l.head++];
         assert(session.phase==NS_ASSOCIATING);
@@ -138,25 +149,32 @@ static void run(unsigned mode)
         if(p->to_sta)wpa_sm_rx_eapol(l.supp,ap,p->bytes,p->len,FRAME_NOT_ENCRYPTED);
         else wpa_receive(l.auth,l.peer,p->bytes,p->len);
     }
-    if(!mode){
+    if(!mode||mode==3){
         assert(l.state==WPA_COMPLETED&&l.authorized&&l.ptk==1&&l.gtk==1&&l.ap_ptk==1);
-        assert(l.head==4&&!memcmp(l.supp_ptk,l.auth_ptk,16));
+        assert(l.head==(mode==3?5:4)&&!memcmp(l.supp_ptk,l.auth_ptk,16));
         assert(ns_associated(&session,ticket,&session.target,NS_BACKEND|NS_EXCLUSIVE|NS_LINK_AUTH,1));
         assert(session.phase==NS_ADDRESSING);
     }else{
         assert(l.state!=WPA_COMPLETED&&!l.authorized&&!l.ptk&&!l.gtk&&!l.ap_ptk);
         assert(ns_disconnect(&session,ticket,1)&&session.phase==NS_DRAINING);
     }
+#ifndef EXO_ARM_LAB
     printf("WPA2 in-memory %s: %u EAPOL messages PASS\n",mode==1?"wrong PMK":mode==2?"damaged message 3":"valid PMK",l.head);
+#endif
     wpa_sm_notify_disassoc(l.supp);wpa_sm_deinit(l.supp);
     wpa_auth_sta_deinit(l.peer);wpa_deinit(l.auth);
     forced_memzero(&l,sizeof l);
 }
 int main(void)
 {
+#ifndef EXO_ARM_LAB
     wpa_debug_level=MSG_WARNING;wpa_debug_show_keys=0;
+#endif
     assert(!eloop_init());random_init(NULL);
     run(0);run(1);run(2);
+#ifdef EXO_ARM_LAB
+    run(3);
+#endif
     random_deinit();eloop_destroy();
     return 0;
 }
