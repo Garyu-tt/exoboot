@@ -2756,8 +2756,17 @@ static void _create_tab_management(lv_obj_t *parent)
 			preflight==PR_PHY_OK?"board/PLL unverified":"invalid snapshot";
 		struct pr_board_profile board;
 		const char *wiring="unknown board";
-		if(pr_bdk_board_profile(pcie.chip,&board))
+		if(pr_bdk_board_profile(pcie.chip,&board)){
 			wiring=board.usb_ss_lane==(1u<<6)?"DTS WLAN L0 / USB3 L6":"DTS WLAN L0 / USB3 L5";
+			/* No hardware PADCTL read until the separate access qualification
+			 * is completed. Keep the gated backend reachable for integration. */
+			struct pr_pad_evidence pad;
+			enum pr_pad_result result=pr_bdk_pad_capture(&board,0,&pad);
+			if(result==PR_PAD_OK)
+				phy=pad.routing_matches&&pad.pll_locked?"MUX matches, PLL lock observed":"MUX/PLL differs";
+			else if(preflight==PR_PHY_OK)
+				phy="PADCTL access unqualified";
+		}
 		s_printf(status,"WLAN unavailable. PCIe boot snapshot: SoC %u, power %s, clocks PEX/AFI %u/%u, resets 0x%02X. PHY: %s. %s.",
 			(unsigned)pcie.chip,pcie.flags&PR_POWER_ON?"on":"off",
 			(unsigned)!!(pcie.flags&PR_PCIE_CLOCK),(unsigned)!!(pcie.flags&PR_AFI_CLOCK),

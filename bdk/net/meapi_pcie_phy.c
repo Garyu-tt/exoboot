@@ -49,6 +49,8 @@ enum pr_phy_result pr_phy_check(const struct pr_snapshot *s,
        t->board_verified>1||t->pll_verified>1||
        ((t->pcie_lanes|t->usb_lanes)&~PR_PHY_LANES))
         return PR_PHY_INVALID;
+    if(s->chip==GP_HIDREV_MAJOR_T210B01&&
+       ((lane|t->pcie_lanes|t->usb_lanes)&~PR_PHY_LANES_B01))return PR_PHY_INVALID;
     if(!t->board_verified||t->chip!=s->chip)
         return PR_PHY_BOARD_UNKNOWN;
     if((t->pcie_lanes&t->usb_lanes)||!(t->pcie_lanes&lane)||
@@ -90,4 +92,65 @@ enum pr_phy_result pr_phy_revalidate(const struct pr_phy_lease *lease,
 void pr_phy_release(struct pr_phy_lease *lease)
 {
     if(lease)*lease=(struct pr_phy_lease){0};
+}
+
+/* Register fields from Switchroot xusb-tegra210.c and upstream Tegra210.
+ * B01 lacks lane 6. Only the active WLAN and USB3 lane modes are compared;
+ * conservative reference USB mux mask remains reserved independently. */
+int pr_pad_decode(const struct pr_board_profile *board,uint32_t mux,
+    uint32_t pll,struct pr_pad_evidence *out)
+{
+    if(!board||!out||mux==UINT32_MAX||pll==UINT32_MAX)return 0;
+    struct pr_board_profile expected;
+    uint32_t subtype=board->board==PR_BOARD_ICOSA?0:
+        board->board==PR_BOARD_IOWA?1:board->board==PR_BOARD_HOAG?2:
+        board->board==PR_BOARD_AULA?4:UINT32_MAX;
+    if(!pr_phy_board_profile(board->chip,subtype,&expected)||
+       board->board!=expected.board||board->wlan_lane!=expected.wlan_lane||
+       board->usb_ss_lane!=expected.usb_ss_lane||
+       board->usb_mux_lanes!=expected.usb_mux_lanes||
+       board->root_port!=expected.root_port)return 0;
+    struct pr_pad_evidence e={.chip=board->chip};
+    unsigned count=board->chip==GP_HIDREV_MAJOR_T210?7:6;
+    for(unsigned i=0;i<count;i++){
+        uint32_t lane=1u<<i;
+        switch((mux>>(12+2*i))&3u){
+        case 0:e.pcie_x1|=lane;break;
+        case 1:e.usb|=lane;break;
+        case 2:e.sata|=lane;break;
+        case 3:e.pcie_x4|=lane;break;
+        }
+        if(mux&(1u<<(1+i)))e.iddq_disabled|=lane;
+    }
+    e.pll_locked=(pll>>15)&1u;
+    e.pll_enabled=(pll>>3)&1u;
+    e.pll_sleep=(pll>>1)&3u;
+    e.pll_iddq=pll&1u;
+    e.pll_override=(pll>>4)&1u;
+    e.routing_matches=!!(e.pcie_x1&board->wlan_lane)&&
+                      !!(e.usb&board->usb_ss_lane);
+    *out=e;
+    return 1;
+}
+enum pr_pad_result pr_pad_capture(pr_pad_resource_fn resources,
+    pr_pad_read_fn read,void *ctx,const struct pr_board_profile *board,
+    struct pr_pad_evidence *out)
+{
+    if(!resources||!read||!board||!out)return PR_PAD_INVALID;
+    struct pr_pad_evidence e;
+    if(!pr_pad_decode(board,0,0,&e))return PR_PAD_INVALID;
+    struct pr_snapshot a,b;
+    uint32_t mux,pll,mux2,pll2;
+    if(!resources(ctx,&a)||a.chip!=board->chip||
+       pr_phy_controller_check(&a)!=PR_PHY_OK)return PR_PAD_BLOCKED;
+    if(!read(ctx,PR_PAD_MUX,&mux)||!read(ctx,PR_PAD_PLL,&pll))
+        return PR_PAD_UNSTABLE;
+    if(!resources(ctx,&b)||a.chip!=b.chip||a.flags!=b.flags)
+        return PR_PAD_UNSTABLE;
+    if(!read(ctx,PR_PAD_MUX,&mux2)||!read(ctx,PR_PAD_PLL,&pll2)||
+       mux!=mux2||pll!=pll2||!resources(ctx,&b)||
+       a.chip!=b.chip||a.flags!=b.flags)return PR_PAD_UNSTABLE;
+    if(!pr_pad_decode(board,mux,pll,&e))return PR_PAD_INVALID;
+    *out=e;
+    return PR_PAD_OK;
 }

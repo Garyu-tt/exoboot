@@ -42,3 +42,27 @@ int pr_bdk_board_profile(uint32_t chip,struct pr_board_profile *out)
     if(hw_get_chip_id()!=chip)return 0;
     return pr_phy_board_profile(chip,subtype,out);
 }
+
+/* Read-only offsets from the Switchroot Tegra210/B01 PHY driver.
+ * Not used automatically: the board-level bus accessibility and recovery
+ * contract still needs to be qualified on physical hardware. */
+static int pr_bdk_pad_resources(void *ctx,struct pr_snapshot *out)
+{
+    (void)ctx;
+    return pr_bdk_capture(out);
+}
+static int pr_bdk_pad_read(void *ctx,enum pr_pad_reg reg,uint32_t *value)
+{
+    (void)ctx;
+    switch(reg){
+    case PR_PAD_MUX:*value=XUSB_PADCTL(0x028);return 1;
+    case PR_PAD_PLL:*value=XUSB_PADCTL(0x360);return 1;
+    default:return 0;
+    }
+}
+enum pr_pad_result pr_bdk_pad_capture(const struct pr_board_profile *board,
+    unsigned access_qualified,struct pr_pad_evidence *out)
+{
+    if(access_qualified!=1)return PR_PAD_BLOCKED;
+    return pr_pad_capture(pr_bdk_pad_resources,pr_bdk_pad_read,0,board,out);
+}

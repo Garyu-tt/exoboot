@@ -3,8 +3,104 @@
 #include <stdio.h>
 #include "../bdk/net/meapi_pcie_phy.h"
 
+struct pad_fixture {
+    struct pr_snapshot snapshot;
+    uint32_t mux,pll;
+    unsigned resource_calls,read_calls,fail_resource,fail_read,change_resource,change_read;
+};
+static int pad_resources(void *ctx,struct pr_snapshot *out)
+{
+    struct pad_fixture *f=ctx;
+    unsigned n=++f->resource_calls;
+    if(n==f->fail_resource)return 0;
+    *out=f->snapshot;
+    if(n==f->change_resource)out->flags^=PR_PADCTL_RESET;
+    return 1;
+}
+static int pad_read(void *ctx,enum pr_pad_reg reg,uint32_t *out)
+{
+    struct pad_fixture *f=ctx;
+    unsigned n=++f->read_calls;
+    assert(reg==(n%2?PR_PAD_MUX:PR_PAD_PLL));
+    if(n==f->fail_read)return 0;
+    *out=reg==PR_PAD_MUX?f->mux:f->pll;
+    if(n==f->change_read)*out^=1;
+    return 1;
+}
+static void test_pad(void)
+{
+    unsigned mux_cases=0,pll_cases=0;
+    for(unsigned chip=1;chip<=2;chip++){
+        struct pr_board_profile b;
+        assert(pr_phy_board_profile(chip,chip==1?0:1,&b));
+        unsigned count=chip==1?7:6;
+        uint32_t valid=(1u<<count)-1;
+        for(unsigned mode=0;mode<(1u<<(2*count));mode++){
+            struct pr_pad_evidence e;
+            assert(pr_pad_decode(&b,mode<<12,0,&e));
+            assert((e.pcie_x1|e.pcie_x4|e.usb|e.sata)==valid);
+            assert(!(e.pcie_x1&e.usb)&&!(e.pcie_x4&e.sata));
+            for(unsigned i=0;i<count;i++){
+                uint32_t lane=1u<<i;
+                unsigned code=(mode>>(2*i))&3u;
+                assert(!!(e.pcie_x1&lane)==(code==0));
+                assert(!!(e.usb&lane)==(code==1));
+                assert(!!(e.sata&lane)==(code==2));
+                assert(!!(e.pcie_x4&lane)==(code==3));
+            }
+            assert(e.routing_matches==((mode&3u)==0&&
+                ((mode>>(2*(count-1)))&3u)==1));
+            mux_cases++;
+        }
+        for(unsigned bits=0;bits<64;bits++){
+            uint32_t pll=(bits&31u)|((bits&32u)<<10);
+            struct pr_pad_evidence e;
+            assert(pr_pad_decode(&b,valid<<1,pll,&e));
+            assert(e.iddq_disabled==valid&&e.pll_locked==!!(bits&32u));
+            assert(e.pll_enabled==!!(bits&8u)&&e.pll_sleep==((bits>>1)&3u));
+            assert(e.pll_iddq==(bits&1u)&&e.pll_override==!!(bits&16u));
+            pll_cases++;
+        }
+        uint32_t mux=1u<<(12+2*(count-1));
+        struct pad_fixture f={.snapshot={chip,7},.mux=mux,.pll=0x8008};
+        struct pr_pad_evidence e={.chip=99};
+        assert(pr_pad_capture(pad_resources,pad_read,&f,&b,&e)==PR_PAD_OK);
+        assert(f.resource_calls==3&&f.read_calls==4&&e.routing_matches&&e.pll_locked);
+        for(unsigned fail=1;fail<=4;fail++){
+            f=(struct pad_fixture){.snapshot={chip,7},.mux=mux,.pll=0x8008,.fail_read=fail};
+            e.chip=99;
+            assert(pr_pad_capture(pad_resources,pad_read,&f,&b,&e)==PR_PAD_UNSTABLE&&e.chip==99);
+        }
+        for(unsigned fail=1;fail<=3;fail++){
+            f=(struct pad_fixture){.snapshot={chip,7},.mux=mux,.pll=0x8008,.fail_resource=fail};
+            assert(pr_pad_capture(pad_resources,pad_read,&f,&b,&e)==
+                (fail==1?PR_PAD_BLOCKED:PR_PAD_UNSTABLE)&&e.chip==99);
+        }
+        for(unsigned change=2;change<=3;change++){
+            f=(struct pad_fixture){.snapshot={chip,7},.mux=mux,.pll=0x8008,.change_resource=change};
+            assert(pr_pad_capture(pad_resources,pad_read,&f,&b,&e)==PR_PAD_UNSTABLE&&e.chip==99);
+        }
+        for(unsigned change=1;change<=4;change++){
+            f=(struct pad_fixture){.snapshot={chip,7},.mux=mux,.pll=0x8008,.change_read=change};
+            assert(pr_pad_capture(pad_resources,pad_read,&f,&b,&e)==PR_PAD_UNSTABLE&&e.chip==99);
+        }
+        for(unsigned flags=0;flags<256;flags++){
+            if(flags==7)continue;
+            f=(struct pad_fixture){.snapshot={chip,flags}};
+            assert(pr_pad_capture(pad_resources,pad_read,&f,&b,&e)==PR_PAD_BLOCKED&&
+                f.read_calls==0&&e.chip==99);
+        }
+        assert(!pr_pad_decode(&b,UINT32_MAX,0,&e)&&e.chip==99);
+        assert(!pr_pad_decode(&b,0,UINT32_MAX,&e)&&e.chip==99);
+        b.usb_ss_lane=1;
+        assert(!pr_pad_decode(&b,0,0,&e)&&e.chip==99);
+    }
+    printf("PADCTL: %u mux patterns, %u PLL patterns, capture and failure paths PASS\n",mux_cases,pll_cases);
+}
+
 int main(void)
 {
+    test_pad();
     unsigned profiles=0;
     for(unsigned chip=0;chip<16;chip++)
     for(unsigned sub=0;sub<16;sub++){
@@ -30,9 +126,9 @@ int main(void)
     for(unsigned chip=1;chip<=2;chip++)
     for(unsigned f=0;f<256;f++)
     for(unsigned proof=0;proof<4;proof++)
-    for(unsigned l=1;l<=64;l<<=1){
+    for(unsigned l=1;l<=(chip==1?64u:32u);l<<=1){
         struct pr_snapshot s={chip,f};
-        struct pr_phy_topology t={chip,l,PR_PHY_LANES^l,proof&1,proof>>1};
+        struct pr_phy_topology t={chip,l,(chip==1?PR_PHY_LANES:PR_PHY_LANES_B01)^l,proof&1,proof>>1};
         struct pr_phy_lease lease={0};
         int expected=f==7&&proof==3;
         assert((pr_phy_controller_check(&s)==PR_PHY_OK)==(f==7));
@@ -82,6 +178,11 @@ int main(void)
     s.chip=2;assert(pr_phy_check(&s,&t,1)==PR_PHY_BOARD_UNKNOWN);
     s.chip=1;s.flags=256;assert(pr_phy_check(&s,&t,1)==PR_PHY_INVALID);
     s.flags=7;t.usb_lanes=128;assert(pr_phy_check(&s,&t,1)==PR_PHY_INVALID);
+    s=(struct pr_snapshot){2,7};
+    t=(struct pr_phy_topology){2,64,32,1,1};
+    assert(pr_phy_check(&s,&t,64)==PR_PHY_INVALID);
+    t=(struct pr_phy_topology){2,1,64,1,1};
+    assert(pr_phy_check(&s,&t,1)==PR_PHY_INVALID);
     pr_phy_release(0);
     printf("PCIe PHY reservation: %u state/proof/lane combinations, %u accepted, 16384 ownership pairs, %u revalidations PASS\n",
            combinations,accepted,accepted*256);
