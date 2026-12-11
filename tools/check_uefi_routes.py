@@ -170,6 +170,8 @@ class FirmwareRoutes(unittest.TestCase):
     def test_shared_window_chrome_keeps_close_contract(self):
         gui = (FRONT / "gui.c").read_text()
         window = gui.split("lv_obj_t *nyx_create_standard_window(", 1)[1].split("static bool launch_logs_enable", 1)[0]
+        self.assertIn("static lv_style_t win_bg_style, win_header_style, win_button_style, win_pressed_style;", window)
+        self.assertIn("lv_theme_t *theme = lv_theme_get_current();", window)
         for style in ("HEADER", "BTN_REL", "BTN_PR"):
             self.assertIn("lv_win_set_style(win, LV_WIN_STYLE_" + style, window)
         self.assertIn("lv_obj_set_size(win, LV_HOR_RES, LV_VER_RES);", window)

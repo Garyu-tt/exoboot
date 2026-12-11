@@ -1135,7 +1135,8 @@ lv_res_t nyx_win_close_action(lv_obj_t * btn)
 
 lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_action)
 {
-	static lv_style_t win_bg_style;
+	static lv_style_t win_bg_style, win_header_style, win_button_style, win_pressed_style;
+	lv_theme_t *theme = lv_theme_get_current();
 
 	lv_style_copy(&win_bg_style, &lv_style_plain);
 	win_bg_style.body.main_color = lv_theme_get_current()->bg->body.main_color;
