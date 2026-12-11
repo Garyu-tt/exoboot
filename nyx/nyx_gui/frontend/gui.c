@@ -2484,6 +2484,8 @@ static lv_res_t _create_mbox_save_changes_action(lv_obj_t *btns, const char * tx
 
 	if (!btn_idx)
 		_save_options_action(NULL);
+	else if (btn_idx == 1)
+		exo_setup_discard_changes();
 
 	return LV_RES_INV;
 }
@@ -2496,21 +2498,20 @@ void nyx_check_ini_changes()
 		lv_obj_set_style(dark_bg, &mbox_darken);
 		lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
 
-		static const char * mbox_btn_map[] = { "\222Save", "\222Cancel", "" };
+		static const char * mbox_btn_map[] = { "Save", "Discard", "Keep editing", "" };
 		lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
 		lv_mbox_set_recolor_text(mbox, true);
 
 		lv_mbox_set_text(mbox,
 			"#FF8000 Main configuration#\n\n"
 			"You changed the configuration!\n\n"
-			"Do you want to save it?");
+			"Save, discard, or retain your pending changes?");
 
 		lv_mbox_add_btns(mbox, mbox_btn_map, _create_mbox_save_changes_action);
 		lv_obj_set_width(mbox, LV_HOR_RES / 9 * 5);
 		lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
 		lv_obj_set_top(mbox, true);
 
-		nyx_options_clear_ini_changes_made();
 	}
 }
 
@@ -2531,7 +2532,8 @@ static lv_res_t _show_hide_save_button(lv_obj_t *tv, uint16_t tab_idx)
 		lv_obj_set_click(status_bar.mid, false);
 	}
 
-	nyx_check_ini_changes();
+	if (tab_idx != EXO_PAGE_SETUP)
+		nyx_check_ini_changes();
 
 	return LV_RES_OK;
 }

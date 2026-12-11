@@ -102,6 +102,32 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("exo_setup_focus(q.next);", gui)
         self.assertIn("exo_setup_focus(q.current);", gui)
 
+    def test_setup_save_discard_contract(self):
+        source = (FRONT / "gui_options.c").read_text()
+        gui = (FRONT / "gui.c").read_text()
+        fields = ("autoboot", "autoboot_list", "bootwait", "backlight",
+                  "autohosoff", "autonogc", "updater2p")
+        for field in fields:
+            self.assertIn(f"setup_saved.{field} = h_cfg.{field};", source)
+            self.assertIn(f"h_cfg.{field} = setup_saved.{field};", source)
+            self.assertIn(f"setup_saved.{field} != h_cfg.{field}", source)
+        discard = source.split("void exo_setup_discard_changes(void)", 1)[1].split(
+            "static void _setup_restore_defaults", 1)[0]
+        self.assertIn("_setup_refresh_widgets();", discard)
+        defaults = source.split("static void _setup_restore_defaults(void)", 1)[1].split(
+            "static lv_res_t _setup_confirm_changes", 1)[0]
+        self.assertNotRegex(defaults, r"^\s*set_default_configuration\(",)
+        self.assertNotIn("create_config_entry(", defaults)
+        self.assertIn("h_cfg.autohosoff = h_cfg.t210b01 ? 1 : 0;", defaults)
+        prompt = gui.split("void nyx_check_ini_changes()", 1)[1].split(
+            "static lv_res_t _show_hide_save_button", 1)[0]
+        self.assertNotIn("nyx_options_clear_ini_changes_made();", prompt)
+        self.assertIn('"Save", "Discard", "Keep editing"', prompt)
+        self.assertIn("else if (btn_idx == 1)", gui)
+        self.assertIn("if (tab_idx != EXO_PAGE_SETUP)", gui)
+        config = (ROOT / "nyx/nyx_gui/config.c").read_text()
+        self.assertIn("return puts_failed || write_failed || close_failed;", config)
+
     def test_explicit_backup_restore_modes(self):
         source = (FRONT / "gui_emmc_tools.c").read_text()
         for mode, value in (("backup", "false"), ("restore", "true")):

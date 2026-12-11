@@ -66,6 +66,7 @@ int create_config_entry()
 	char lbuf[64];
 	FIL fp;
 	bool ini_found = false;
+	bool puts_failed = false;
 
 	LIST_INIT(ini_sections);
 
@@ -93,13 +94,13 @@ int create_config_entry()
 		return 1;
 
 	// Add config entry.
-	f_puts("[config]\nautoboot=", &fp);
+	puts_failed |= f_puts("[config]\nautoboot=", &fp) < 0;
 	itoa(h_cfg.autoboot, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\nautoboot_list=", &fp);
+	puts_failed |= f_puts("\nautoboot_list=", &fp) < 0;
 	itoa(h_cfg.autoboot_list, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 	/*
 	 * Clamp value to default if it exceeds 20s to protect against corruption.
 	 * Allow up to 20s though for use in cases where user needs lots of time.
@@ -107,35 +108,35 @@ int create_config_entry()
 	*/
 	if (h_cfg.bootwait > 20)
 		h_cfg.bootwait = 3;
-	f_puts("\nbootwait=", &fp);
+	puts_failed |= f_puts("\nbootwait=", &fp) < 0;
 	itoa(h_cfg.bootwait, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\nbacklight=", &fp);
+	puts_failed |= f_puts("\nbacklight=", &fp) < 0;
 	itoa(h_cfg.backlight, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\nnoticker=", &fp);
+	puts_failed |= f_puts("\nnoticker=", &fp) < 0;
 	itoa(h_cfg.noticker, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\nautohosoff=", &fp);
+	puts_failed |= f_puts("\nautohosoff=", &fp) < 0;
 	itoa(h_cfg.autohosoff, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\nautonogc=", &fp);
+	puts_failed |= f_puts("\nautonogc=", &fp) < 0;
 	itoa(h_cfg.autonogc, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\nupdater2p=", &fp);
+	puts_failed |= f_puts("\nupdater2p=", &fp) < 0;
 	itoa(h_cfg.updater2p, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\nbootprotect=", &fp);
+	puts_failed |= f_puts("\nbootprotect=", &fp) < 0;
 	itoa(h_cfg.bootprotect, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\n", &fp);
+	puts_failed |= f_puts("\n", &fp) < 0;
 
 	if (ini_found)
 	{
@@ -148,30 +149,30 @@ int create_config_entry()
 			switch (ini_sec->type)
 			{
 			case INI_CHOICE: // Re-construct Boot entry [ ].
-				f_puts("[", &fp);
-				f_puts(ini_sec->name, &fp);
-				f_puts("]\n", &fp);
+				puts_failed |= f_puts("[", &fp) < 0;
+				puts_failed |= f_puts(ini_sec->name, &fp) < 0;
+				puts_failed |= f_puts("]\n", &fp) < 0;
 				// Re-construct boot entry's config.
 				LIST_FOREACH_ENTRY(ini_kv_t, kv, &ini_sec->kvs, link)
 				{
-					f_puts(kv->key, &fp);
-					f_puts("=", &fp);
-					f_puts(kv->val, &fp);
-					f_puts("\n", &fp);
+					puts_failed |= f_puts(kv->key, &fp) < 0;
+					puts_failed |= f_puts("=", &fp) < 0;
+					puts_failed |= f_puts(kv->val, &fp) < 0;
+					puts_failed |= f_puts("\n", &fp) < 0;
 				}
 				break;
 			case INI_CAPTION: // Re-construct caption entry { }.
-				f_puts("{", &fp);
-				f_puts(ini_sec->name, &fp);
-				f_puts("}\n", &fp);
+				puts_failed |= f_puts("{", &fp) < 0;
+				puts_failed |= f_puts(ini_sec->name, &fp) < 0;
+				puts_failed |= f_puts("}\n", &fp) < 0;
 				break;
 			case INI_NEWLINE: // Re-construct cosmetic newline \n.
-				f_puts("\n", &fp);
+				puts_failed |= f_puts("\n", &fp) < 0;
 				break;
 			case INI_COMMENT: // Re-construct comment entry #.
-				f_puts("#", &fp);
-				f_puts(ini_sec->name, &fp);
-				f_puts("\n", &fp);
+				puts_failed |= f_puts("#", &fp) < 0;
+				puts_failed |= f_puts(ini_sec->name, &fp) < 0;
+				puts_failed |= f_puts("\n", &fp) < 0;
 				break;
 			}
 		}
@@ -179,9 +180,9 @@ int create_config_entry()
 		ini_free(&ini_sections);
 	}
 
-	f_close(&fp);
-
-	return 0;
+	int write_failed = f_error(&fp);
+	int close_failed = f_close(&fp);
+	return puts_failed || write_failed || close_failed;
 }
 
 int create_nyx_config_entry(bool force_unmount)

@@ -34,14 +34,37 @@ static lv_obj_t *autoboot_btn;
 static bool ini_changes_made = false;
 static bool nyx_changes_made = false;
 
+/* Only the settings owned by this page are snapshotted. Never copy
+ * transient hardware state, pointers, or unrelated Nyx configuration. */
+static struct {
+	u32 autoboot, autoboot_list, bootwait, backlight, autohosoff, autonogc, updater2p;
+} setup_saved;
+static bool setup_saved_valid;
+
 void nyx_options_clear_ini_changes_made()
 {
+	setup_saved.autoboot = h_cfg.autoboot;
+	setup_saved.autoboot_list = h_cfg.autoboot_list;
+	setup_saved.bootwait = h_cfg.bootwait;
+	setup_saved.backlight = h_cfg.backlight;
+	setup_saved.autohosoff = h_cfg.autohosoff;
+	setup_saved.autonogc = h_cfg.autonogc;
+	setup_saved.updater2p = h_cfg.updater2p;
+	setup_saved_valid = true;
 	ini_changes_made = false;
 }
 
 bool nyx_options_get_ini_changes_made()
 {
-	return ini_changes_made;
+	if (!setup_saved_valid)
+		return ini_changes_made;
+	return setup_saved.autoboot != h_cfg.autoboot ||
+		setup_saved.autoboot_list != h_cfg.autoboot_list ||
+		setup_saved.bootwait != h_cfg.bootwait ||
+		setup_saved.backlight != h_cfg.backlight ||
+		setup_saved.autohosoff != h_cfg.autohosoff ||
+		setup_saved.autonogc != h_cfg.autonogc ||
+		setup_saved.updater2p != h_cfg.updater2p;
 }
 
 /* Boolean labels are rendered from actual state, never by slicing the
@@ -1474,6 +1497,7 @@ typedef struct {
 	unsigned minimum, maximum, step;
 	lv_action_t action;
 } setup_setting_t;
+static lv_obj_t *setup_setting_buttons[SETTING_COUNT];
 static const setup_setting_t setup_settings[SETTING_COUNT] = {
 	[SET_AUTOBOOT] = { "boot.default", "Auto Boot", "Choose the default boot entry. Save Options persists the selection.",
 		SETUP_BOOT, 1, SETUP_ACTION, SETUP_BOOT_POLICY, &h_cfg.autoboot, 0, 255, 1, _autoboot_hide_delay_action },
@@ -1635,6 +1659,85 @@ static void _setup_help(lv_obj_t *panel, int y, const char *text)
 	lv_obj_set_pos(label, 610, y);
 }
 
+static void _setup_refresh_widgets(void)
+{
+	for (unsigned i = 0; i < SETTING_COUNT; ++i)
+	{
+		const setup_setting_t *setting = &setup_settings[i];
+		if (setup_setting_buttons[i] && (setting->kind == SETUP_BOOL || i == SET_AUTOBOOT))
+			_setup_bool_label(setup_setting_buttons[i], setting->label, *setting->value != 0);
+	}
+	lv_ddlist_set_selected(setup_delay, h_cfg.bootwait <= 20 ? h_cfg.bootwait : 20);
+	lv_bar_set_value(setup_backlight, h_cfg.backlight);
+	/* Restore the hardware preview as well as its configuration value. */
+	display_backlight_brightness(lv_slider_get_value(setup_backlight) - 20, 0);
+}
+
+void exo_setup_discard_changes(void)
+{
+	if (!setup_saved_valid)
+		return;
+	h_cfg.autoboot = setup_saved.autoboot;
+	h_cfg.autoboot_list = setup_saved.autoboot_list;
+	h_cfg.bootwait = setup_saved.bootwait;
+	h_cfg.backlight = setup_saved.backlight;
+	h_cfg.autohosoff = setup_saved.autohosoff;
+	h_cfg.autonogc = setup_saved.autonogc;
+	h_cfg.updater2p = setup_saved.updater2p;
+	ini_changes_made = false;
+	_setup_refresh_widgets();
+}
+
+static void _setup_restore_defaults(void)
+{
+	/* Match config.c defaults for the fields exposed by this UI only.
+	 * Do not call set_default_configuration(): it resets hardware state. */
+	h_cfg.autoboot = 0;
+	h_cfg.autoboot_list = 0;
+	h_cfg.bootwait = 3;
+	h_cfg.backlight = 100;
+	h_cfg.autohosoff = h_cfg.t210b01 ? 1 : 0;
+	h_cfg.autonogc = 1;
+	h_cfg.updater2p = 0;
+	ini_changes_made = true;
+	_setup_refresh_widgets();
+}
+
+static lv_res_t _setup_confirm_changes(lv_obj_t *btns, const char *txt)
+{
+	int choice = lv_btnm_get_pressed(btns);
+	lv_obj_t *mbox = lv_mbox_get_from_btn(btns);
+	bool defaults = lv_obj_get_free_num(mbox) != 0;
+	nyx_mbox_action(btns, txt);
+	if (!choice)
+	{
+		if (defaults)
+			_setup_restore_defaults();
+		else
+			exo_setup_discard_changes();
+	}
+	return LV_RES_INV;
+}
+
+static lv_res_t _setup_confirm(lv_obj_t *button)
+{
+	bool defaults = lv_obj_get_free_num(button) != 0;
+	lv_obj_t *bg = lv_obj_create(lv_scr_act(), NULL);
+	lv_obj_set_style(bg, &mbox_darken);
+	lv_obj_set_size(bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *mbox = lv_mbox_create(bg, NULL);
+	lv_obj_set_free_num(mbox, defaults);
+	lv_obj_set_width(mbox, 650);
+	lv_mbox_set_text(mbox, defaults ?
+		"Load defaults for boot, power and backlight? Changes remain unsaved until Save Options." :
+		"Discard unsaved boot, power and backlight changes?");
+	static const char *map[] = { "Confirm", "Cancel", "" };
+	lv_mbox_add_btns(mbox, map, _setup_confirm_changes);
+	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
+	lv_obj_set_top(mbox, true);
+	return LV_RES_OK;
+}
+
 static lv_obj_t *_setup_render_setting(const setup_setting_t *setting)
 {
 	lv_obj_t *panel = setup_panels[setting->section];
@@ -1650,6 +1753,8 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
 	setup_focus_count = 0;
+	memset(setup_setting_buttons, 0, sizeof(setup_setting_buttons));
+	nyx_options_clear_ini_changes_made();
 	exo_ui_page(parent, "Setup Utility", "Select a section. Save Options persists boot configuration.");
 	static const struct {
 		unsigned id;
@@ -1665,12 +1770,19 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 		_setup_route(index, i, sections[i].id, sections[i].label, sections[i].description);
 		_setup_panel(parent, sections[i].id, sections[i].label);
 	}
+	lv_obj_t *discard = exo_ui_row(index, 0, 3, "Discard Changes",
+		"Restore the last saved boot, power and backlight values.", _setup_confirm);
+	lv_obj_set_free_num(discard, 0);
+	lv_obj_t *defaults = exo_ui_row(index, 1, 0, "Load Defaults",
+		"Stage factory defaults for these settings only.", _setup_confirm);
+	lv_obj_set_free_num(defaults, 1);
 	for (unsigned i = 0; i < SETTING_COUNT; ++i)
 	{
 		const setup_setting_t *setting = &setup_settings[i];
 		if (setting->kind != SETUP_UINT)
 		{
 			lv_obj_t *button = _setup_render_setting(setting);
+			setup_setting_buttons[i] = button;
 			if (i == SET_AUTOBOOT)
 				autoboot_btn = button;
 			continue;

@@ -124,3 +124,16 @@ executing the setting on focus. The binding table is limited to persistent
 Setup Utility objects. Touch dragging native sliders does not currently
 update the context line; the per-row help remains visible. Full registry
 coverage, discard/reset and physical acceptance remain pending.
+
+## R2 eighth migration slice: configuration lifecycle
+
+Setup Utility now snapshots its seven owned persisted fields, detects changes
+by comparison, and offers explicit Discard Changes and Load Defaults with
+confirmation. Discard restores the live backlight preview and paired autoboot
+source/index as well as all visible settings. Defaults are staged, not saved
+automatically, and never reset unrelated hardware state. The exit prompt
+offers Save / Discard / Keep editing; the dirty baseline is advanced only
+after successful saving. The existing main configuration serializer now checks
+FatFS write and close errors. This is not an atomic file-replacement mechanism.
+Legacy Nyx configuration remains a separate save domain and is not reset by
+these actions. Hardware testing remains pending.

@@ -20,6 +20,7 @@
 #include <libs/lvgl/lvgl.h>
 
 void exo_setup_focus(lv_obj_t *button);
+void exo_setup_discard_changes(void);
 void nyx_options_clear_ini_changes_made();
 bool nyx_options_get_ini_changes_made();
 void first_time_clock_edit(void *param);
