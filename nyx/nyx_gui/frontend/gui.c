@@ -2568,6 +2568,7 @@ static int _exo_run_r227(lv_obj_t *label,u32 *snapshot)
 #include <net/meapi_wlan.h>
 #include <net/meapi_pcie_resource.h>
 #include <net/meapi_pcie_phy.h>
+#include <net/meapi_pcie_power.h>
 extern int exo_usb_command_session(u16 vid,u16 pid,u32 *action,void (*maintenance)(bool),
                                    int (*probe)(u32 *),void (*notify)(const char *));
 static lv_obj_t *exo_remote_status;
@@ -2752,7 +2753,7 @@ static void _create_tab_management(lv_obj_t *parent)
 		char status[320];
 		enum pr_phy_result preflight=pr_phy_controller_check(&pcie);
 		const char *phy=preflight==PR_PHY_SHARED_RESET?"shared reset asserted":
-			preflight==PR_PHY_CONTROLLER_UNREADY?"controller not ready":
+			preflight==PR_PHY_CONTROLLER_UNREADY?(pr_power_is_cold(&pcie)?"cold controller; writes disabled":"controller not ready"):
 			preflight==PR_PHY_OK?"board/PLL unverified":"invalid snapshot";
 		struct pr_board_profile board;
 		const char *wiring="unknown board";
