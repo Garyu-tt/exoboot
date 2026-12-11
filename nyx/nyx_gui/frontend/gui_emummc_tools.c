@@ -753,6 +753,7 @@ static lv_res_t _save_emummc_cfg_mbox_action(lv_obj_t *btns, const char *txt)
 	emummc_manage_window = NULL;
 	free(emummc_img->dirlist);
 	free(emummc_img);
+	emummc_img = NULL;
 
 	nyx_mbox_action(btns, txt);
 
@@ -824,26 +825,48 @@ static lv_res_t _save_file_emummc_cfg_action(lv_obj_t *btn)
 
 static lv_res_t _action_win_change_emummc_close(lv_obj_t *btn)
 {
-	free(emummc_img->dirlist);
-	free(emummc_img);
-
+	if (emummc_img)
+	{
+		free(emummc_img->dirlist);
+		free(emummc_img);
+		emummc_img = NULL;
+	}
 	return nyx_win_close_action(btn);
 }
 
 static lv_res_t _create_change_emummc_window(lv_obj_t *btn_caller)
 {
-	lv_obj_t *win = nyx_create_standard_window(SYMBOL_SETTINGS"  Change emuMMC", _action_win_change_emummc_close);
-	lv_win_add_btn(win, NULL, SYMBOL_POWER"  Disable", _save_disable_emummc_cfg_action);
-
-	sd_mount();
-
-	emummc_img = malloc(sizeof(emummc_images_t));
-	emummc_img->win = win;
+	lv_obj_t *win = exo_create_detail_window("Storage / Select emuMMC", _action_win_change_emummc_close);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	lv_page_set_scrl_height(content, 540);
+	if (sd_mount())
+	{
+		lv_obj_t *error = lv_label_create(content, NULL);
+		lv_label_set_static_text(error, "SD mount failed. No configuration changed.");
+		lv_obj_set_pos(error, 20, 16);
+		return LV_RES_OK;
+	}
+	emummc_img = zalloc(sizeof(emummc_images_t));
 
 	mbr_t *mbr = (mbr_t *)malloc(sizeof(mbr_t));
 	char *path = malloc(512);
 
-	sdmmc_storage_read(&sd_storage, 0, 1, mbr);
+	if (!emummc_img || !mbr || !path || sdmmc_storage_read(&sd_storage, 0, 1, mbr))
+	{
+		free(mbr);
+		free(path);
+		free(emummc_img);
+		emummc_img = NULL;
+		sd_unmount();
+		lv_obj_t *error = lv_label_create(content, NULL);
+		lv_label_set_static_text(error, "Cannot read SD partition inventory. No configuration changed.");
+		lv_obj_set_pos(error, 20, 16);
+		return LV_RES_OK;
+	}
+	emummc_img->win = win;
+	lv_win_add_btn(win, NULL, "Disable emuMMC", _save_disable_emummc_cfg_action);
 
 	memset(emummc_img->part_path, 0, 3 * 128);
 
@@ -924,16 +947,17 @@ out0:;
 	static lv_style_t h_style;
 	lv_style_copy(&h_style, &lv_style_transp);
 	h_style.body.padding.inner = 0;
-	h_style.body.padding.hor = LV_DPI - (LV_DPI / 4);
+	h_style.body.padding.hor = 8;
 	h_style.body.padding.ver = LV_DPI / 6;
 
 	// Create SD Raw Partitions container.
-	lv_obj_t *h1 = lv_cont_create(win, NULL);
+	lv_obj_t *h1 = lv_cont_create(content, NULL);
 	lv_cont_set_style(h1, &h_style);
 	lv_cont_set_fit(h1, false, true);
-	lv_obj_set_width(h1, (LV_HOR_RES / 9) * 4);
+	lv_obj_set_width(h1, 450);
 	lv_obj_set_click(h1, false);
 	lv_cont_set_layout(h1, LV_LAYOUT_OFF);
+	lv_obj_set_pos(h1, 20, 12);
 
 	lv_obj_t *label_sep = lv_label_create(h1, NULL);
 	lv_label_set_static_text(label_sep, "");
@@ -944,7 +968,7 @@ out0:;
 	lv_obj_align(label_txt, label_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, -(LV_DPI / 2));
 
 	lv_obj_t *line_sep = lv_line_create(h1, NULL);
-	static const lv_point_t line_pp[] = { {0, 0}, { LV_HOR_RES - (LV_DPI - (LV_DPI / 4)) * 2, 0} };
+	static const lv_point_t line_pp[] = { {0, 0}, { 420, 0} };
 	lv_line_set_points(line_sep, line_pp, 2);
 	lv_line_set_style(line_sep, lv_theme_get_current()->line.decor);
 	lv_obj_align(line_sep, label_txt, LV_ALIGN_OUT_BOTTOM_LEFT, -(LV_DPI / 4), LV_DPI / 8);
@@ -984,7 +1008,7 @@ out0:;
 		if (!raw_btn_idx)
 		{
 			lv_btn_set_fit(btn, false, true);
-			lv_obj_set_width(btn, LV_DPI * 3);
+			lv_obj_set_width(btn, 280);
 			lv_obj_align(btn, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 2, LV_DPI / 5);
 		}
 		else
@@ -997,19 +1021,21 @@ out0:;
 		lv_obj_set_style(lv_desc, &hint_small_style);
 
 		s_printf(txt_buf, "Sector start: 0x%08X\nFolder: %s", emummc_img->part_sector[raw_btn_idx], &emummc_img->part_path[raw_btn_idx * 128]);
+		lv_label_set_long_mode(lv_desc, LV_LABEL_LONG_BREAK);
+		lv_obj_set_width(lv_desc, 380);
 		lv_label_set_text(lv_desc, txt_buf);
 		lv_obj_align(lv_desc, btn, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 5);
 	}
 	free(txt_buf);
 
 	// Create SD File Based container.
-	lv_obj_t *h2 = lv_cont_create(win, NULL);
+	lv_obj_t *h2 = lv_cont_create(content, NULL);
 	lv_cont_set_style(h2, &h_style);
 	lv_cont_set_fit(h2, false, true);
-	lv_obj_set_width(h2, (LV_HOR_RES / 9) * 4);
+	lv_obj_set_width(h2, 450);
 	lv_obj_set_click(h2, false);
 	lv_cont_set_layout(h2, LV_LAYOUT_OFF);
-	lv_obj_align(h2, h1, LV_ALIGN_OUT_RIGHT_TOP, LV_DPI * 17 / 29, 0);
+	lv_obj_set_pos(h2, 500, 12);
 
 	label_sep = lv_label_create(h2, NULL);
 	lv_label_set_static_text(label_sep, "");
@@ -1026,7 +1052,7 @@ out0:;
 	lv_obj_t *list_sd_based = lv_list_create(h2, NULL);
 	lv_obj_align(list_sd_based, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 2, LV_DPI / 4);
 
-	lv_obj_set_size(list_sd_based, LV_HOR_RES * 4 / 10, LV_VER_RES * 6 / 10);
+	lv_obj_set_size(list_sd_based, 380, 380);
 	lv_list_set_single_mode(list_sd_based, true);
 
 	if (!emummc_img->dirlist)
@@ -1045,6 +1071,8 @@ out0:;
 	}
 
 out1:
+	lv_page_set_scrl_height(content, MAX(lv_obj_get_height(h1), lv_obj_get_height(h2)) + 32);
+	exo_detail_enable_scroll(win);
 	free(path);
 	sd_unmount();
 

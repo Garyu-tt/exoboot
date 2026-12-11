@@ -1266,17 +1266,40 @@ lv_res_t nyx_win_close_action(lv_obj_t * btn)
 	return lv_win_close_action(btn);
 }
 
-static lv_obj_t *exo_detail_window;
-static lv_obj_t *exo_detail_back;
-static lv_obj_t *_exo_detail_back_target(void){return exo_detail_back;}
-static lv_signal_func_t exo_detail_signal_original;
+/* Track nested detail views independently of legacy full-screen dialogs.
+ * Cleanup may arrive in any order during native refresh callbacks. */
+#define EXO_DETAIL_LIMIT 8
+typedef struct {
+	lv_obj_t *win, *back;
+	lv_signal_func_t signal;
+} exo_detail_entry_t;
+static exo_detail_entry_t exo_details[EXO_DETAIL_LIMIT];
+static unsigned exo_detail_count;
+static lv_obj_t *_exo_detail_window_target(void)
+{
+	return exo_detail_count ? exo_details[exo_detail_count - 1].win : NULL;
+}
+static lv_obj_t *_exo_detail_back_target(void)
+{
+	return exo_detail_count ? exo_details[exo_detail_count - 1].back : NULL;
+}
 static lv_res_t _exo_detail_signal(lv_obj_t *obj, lv_signal_t sign, void *param)
 {
-	if(sign == LV_SIGNAL_CLEANUP && obj == exo_detail_window){
-		exo_detail_window = NULL;
-		exo_detail_back = NULL;
+	for (unsigned i = 0; i < exo_detail_count; ++i)
+	{
+		if (exo_details[i].win != obj) continue;
+		lv_signal_func_t original = exo_details[i].signal;
+		if (sign == LV_SIGNAL_CLEANUP)
+		{
+			if (close_btn == exo_details[i].back) close_btn = NULL;
+			for (unsigned j = i + 1; j < exo_detail_count; ++j)
+				exo_details[j - 1] = exo_details[j];
+			--exo_detail_count;
+			exo_details[exo_detail_count] = (exo_detail_entry_t){0};
+		}
+		return original(obj, sign, param);
 	}
-	return exo_detail_signal_original(obj, sign, param);
+	return LV_RES_INV;
 }
 
 lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_action)
@@ -1348,11 +1371,12 @@ lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_ac
 lv_obj_t *exo_create_detail_window(const char *title, lv_action_t close_action)
 {
 	lv_obj_t *win = nyx_create_standard_window(title, close_action);
+	/* Overflow retains legacy modal geometry and input isolation. */
+	if (exo_detail_count >= EXO_DETAIL_LIMIT) return win;
 	lv_obj_set_size(win, 1040, 592);
 	lv_obj_set_pos(win, 240, 64);
-	exo_detail_window = win;
-	exo_detail_back = close_btn;
-	exo_detail_signal_original = lv_obj_get_signal_func(win);
+	exo_details[exo_detail_count++] = (exo_detail_entry_t){
+		win, close_btn, lv_obj_get_signal_func(win)};
 	lv_obj_set_signal_func(win, _exo_detail_signal);
 	return win;
 }
@@ -2914,17 +2938,20 @@ static lv_res_t _exo_sidebar_route(lv_obj_t *btn)
 	if(page >= EXO_PAGE_COUNT)return LV_RES_OK;
 	/* Close only a live migrated detail through its original callback.
 	 * A nested legacy tool/modal must be closed by its own controls. */
-	lv_obj_t *detail = exo_detail_window;
-	if(detail){
-		lv_obj_t *target = _exo_find_live(detail, exo_detail_back);
+	/* A single sidebar click unwinds nested details through their own
+	 * close callbacks. A disabled/occluded close stops the transition. */
+	for (unsigned attempt = 0; _exo_detail_window_target(); ++attempt) {
+		if (attempt >= EXO_DETAIL_LIMIT) return LV_RES_OK;
+		lv_obj_t *detail = _exo_detail_window_target();
+		lv_obj_t *target = _exo_find_live(detail, _exo_detail_back_target());
 		if(!target||!_exo_selectable(target))return LV_RES_OK;
 		lv_area_t a;
 		lv_obj_get_coords(target, &a);
 		if(_exo_live_hit((a.x1+a.x2)/2,(a.y1+a.y2)/2)!=target)return LV_RES_OK;
 		lv_action_t close = lv_btn_get_action(target, LV_BTN_ACTION_CLICK);
+		unsigned before = exo_detail_count;
 		close(target);
-		if(exo_detail_window)return LV_RES_OK;
-		exo_detail_window = NULL;
+		if (exo_detail_count >= before) return LV_RES_OK;
 	}
 	lv_tabview_set_tab_act(exo_tabview, page, false);
 	return LV_RES_OK;

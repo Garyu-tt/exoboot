@@ -7,6 +7,7 @@ on:
       - 'bootloader/gfx/logos*'
       - 'bdk/exo_ui_theme.h'
       - 'tools/check_obsidian_visual.py'
+      - 'tests/exoboot_detail_navigation.c'
 
       - 'bdk/storage/config_commit.h'
       - 'nyx/nyx_gui/config.c'
@@ -22,6 +23,7 @@ on:
       - 'bootloader/gfx/logos*'
       - 'bdk/exo_ui_theme.h'
       - 'tools/check_obsidian_visual.py'
+      - 'tests/exoboot_detail_navigation.c'
 
       - 'bdk/storage/config_commit.h'
       - 'nyx/nyx_gui/config.c'

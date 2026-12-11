@@ -88,7 +88,7 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn('exo_create_detail_window("Hardware - System Overview", NULL)', (FRONT / "gui_info.c").read_text())
         route = function(GUI, "static lv_res_t _exo_sidebar_route")
         self.assertLess(route.index("close(target);"), route.index("lv_tabview_set_tab_act("))
-        self.assertIn("if(exo_detail_window)return LV_RES_OK;", route)
+        self.assertIn("if (exo_detail_count >= before) return LV_RES_OK;", route)
 
     def test_r3b_service_viewport(self):
         tools = (FRONT / "gui_tools.c").read_text()
@@ -101,8 +101,8 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertLessEqual(64 + 9 * 76 + 64, 840)
         self.assertLessEqual(24 + 420, 464)
         self.assertLessEqual(464 + 500, 980)
-        self.assertIn("exo_detail_back = NULL;", GUI)
-        self.assertIn("_exo_find_live(detail, exo_detail_back)", GUI)
+        self.assertIn("exo_details[exo_detail_count] = (exo_detail_entry_t){0};", GUI)
+        self.assertIn("_exo_find_live(detail, _exo_detail_back_target())", GUI)
 
     def test_r3c_diagnostic_and_emummc_viewports(self):
         info = (FRONT / "gui_info.c").read_text()
@@ -167,6 +167,33 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertLessEqual(690 + 260, 980)
         self.assertIn("EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)", GUI)
         self.assertIn("base_bg_style.body.main_color = th->bg->body.main_color;", GUI)
+
+    def test_r3f_nested_selection(self):
+        emu = (FRONT / "gui_emummc_tools.c").read_text()
+        body = function(emu, "static lv_res_t _create_change_emummc_window")
+        self.assertIn('exo_create_detail_window("Storage / Select emuMMC"', body)
+        self.assertIn("lv_obj_set_pos(h2, 500, 12);", body)
+        self.assertIn("lv_obj_set_size(list_sd_based, 380, 380);", body)
+        self.assertLessEqual(500 + 450, 980)
+        self.assertLess(body.index("sdmmc_storage_read("), body.index("Disable emuMMC"))
+        for handler in ("_save_raw_emummc_cfg_action", "_save_file_emummc_cfg_action",
+                        "_save_disable_emummc_cfg_action"):
+            self.assertIn(handler, body)
+        self.assertIn("emummc_img = NULL;", function(emu, "static lv_res_t _action_win_change_emummc_close"))
+        self.assertIn("if (attempt >= EXO_DETAIL_LIMIT) return LV_RES_OK;", GUI)
+
+    def test_r3f_runtime_detail_lifecycle(self):
+        stack = GUI.split("#define EXO_DETAIL_LIMIT", 1)[1].split("lv_obj_t *nyx_create_standard_window", 1)[0]
+        source = "#define EXO_DETAIL_LIMIT" + stack
+        source += "lv_obj_t *exo_create_detail_window(" + function(GUI, "lv_obj_t *exo_create_detail_window") + "\n}\n"
+        source += "static lv_res_t _exo_sidebar_route(" + function(GUI, "static lv_res_t _exo_sidebar_route") + "\n}\n"
+        with tempfile.TemporaryDirectory() as td:
+            folder = Path(td)
+            (folder / "exo_detail_under_test.inc").write_text(source)
+            binary = folder / "detail-test"
+            subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra", "-Werror",
+                            "-I" + td, str(ROOT / "tests/exoboot_detail_navigation.c"), "-o", str(binary)], check=True)
+            subprocess.run([str(binary)], check=True)
 
     def test_r3_palette_is_applied(self):
         self.assertIn("exo_normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);", GUI)
