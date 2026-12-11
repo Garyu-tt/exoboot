@@ -1,7 +1,7 @@
 """Offline IPv4 forwarding/NAPT flow policy; no packet or device I/O.
 
 Trusted supervisor supplies endpoint identity, address evidence and clock.
-This model handles TCP/UDP tuples, not TCP state, wire checksums or TTL.
+This model handles TCP/UDP and ICMP Echo tuples, not TCP state or wire I/O.
 No management forwarding, inbound port forwarding or actual firewall.
 """
 from dataclasses import dataclass
@@ -11,7 +11,7 @@ from meapi_network_model import Mode
 MAX_FLOWS=128
 FIRST_PORT=49152
 LAST_PORT=65535
-IDLE={"tcp":300,"udp":60}
+IDLE={"tcp":300,"udp":60,"icmp_echo":30}
 
 def unicast(ip):
     return not (ip.is_unspecified or ip.is_multicast or ip.is_loopback
@@ -31,8 +31,11 @@ class Tuple4:
             value=IPv4Address(getattr(self,field))
             if not unicast(value):raise ValueError("unicast IPv4 required")
             object.__setattr__(self,field,value)
-        if any(type(n) is not int or not 1<=n<=65535 for n in (self.sport,self.dport)):
-            raise ValueError("invalid transport port")
+        # For Echo requests: identifier, sequence. Replies reverse the pair.
+        # Both ICMP fields may legally be zero; TCP/UDP ports may not.
+        minimum=0 if self.protocol=="icmp_echo" else 1
+        if any(type(n) is not int or not minimum<=n<=65535 for n in (self.sport,self.dport)):
+            raise ValueError("invalid transport tuple field")
     def reverse(self):
         return Tuple4(self.protocol,self.destination,self.dport,self.source,self.sport)
 

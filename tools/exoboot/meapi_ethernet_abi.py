@@ -1,6 +1,6 @@
 """Offline Ethernet frame facade for the existing MEAPI data transport.
 
-Bridge preserves accepted frames. Routed path supports a bounded IPv4/UDP and TCP
+Bridge preserves accepted frames. Routed path supports a bounded IPv4/UDP, TCP and ICMP Echo
 subset with supervisor-supplied next-hop MACs. No sockets, ARP discovery,
 DHCP, TCP connection tracking, DMA or physical NIC operations. Callers serialize access and
 use this facade exclusively for its transport queues.
@@ -15,17 +15,17 @@ from meapi_ipv4_routes import Tuple4
 def mac_valid(m):
     return isinstance(m,bytes) and len(m)==6 and m!=bytes(6) and not m[0]&1
 
-def decode_frame(frame,src,dst):
+def decode_frame(frame,src,dst,*,echo_reply=None):
     if (not isinstance(frame,bytes) or not 42<=len(frame)<=1514 or
         frame[:6]!=dst or frame[6:12]!=src or frame[12:14]!=b"\x08\x00"):
         raise ValueError("invalid routed Ethernet envelope")
     ip=frame[14:]
     total=int.from_bytes(ip[2:4],"big")
-    if (ip[0]!=0x45 or ip[9] not in (6,17) or not 28<=total<=min(len(ip),MAX_PAYLOAD)
+    if (ip[0]!=0x45 or ip[9] not in (1,6,17) or not 28<=total<=min(len(ip),MAX_PAYLOAD)
         or ip[8]<=1 or int.from_bytes(ip[6:8],"big")&0xbfff or checksum(ip[:20])):
         raise ValueError("unsupported routed IPv4 packet")
     ip=ip[:total];segment=ip[20:]
-    protocol="udp" if ip[9]==17 else "tcp"
+    protocol={1:"icmp_echo",6:"tcp",17:"udp"}[ip[9]]
     pseudo=ip[12:20]+bytes((0,ip[9]))+len(segment).to_bytes(2,"big")
     if protocol=="udp":
         sport,dport,length,cs=unpack_from("!HHHH",segment)
@@ -33,6 +33,14 @@ def decode_frame(frame,src,dst):
             raise ValueError("invalid UDP data packet")
         if cs and checksum(pseudo+segment):
             raise ValueError("invalid UDP checksum")
+    elif protocol=="icmp_echo":
+        kind,code=segment[:2]
+        if kind not in (0,8) or code or checksum(segment):
+            raise ValueError("unsupported ICMP Echo message")
+        if echo_reply is not None and (kind==0)!=echo_reply:
+            raise ValueError("ICMP Echo direction mismatch")
+        ident,seq=unpack_from("!HH",segment,4)
+        sport,dport=(seq,ident) if kind==0 else (ident,seq)
     else:
         if len(segment)<20:raise ValueError("short TCP header")
         sport,dport=unpack_from("!HH",segment)
@@ -66,11 +74,16 @@ def render_frame(packet,src,dst):
     e=packet.endpoint
     ip[8]-=1
     ip[12:16]=e.source.packed;ip[16:20]=e.destination.packed
-    ip[20:22]=e.sport.to_bytes(2,"big");ip[22:24]=e.dport.to_bytes(2,"big")
+    if e.protocol=="icmp_echo":
+        ident,seq=(e.dport,e.sport) if ip[20]==0 else (e.sport,e.dport)
+        ip[24:26]=ident.to_bytes(2,"big");ip[26:28]=seq.to_bytes(2,"big")
+    else:
+        ip[20:22]=e.sport.to_bytes(2,"big");ip[22:24]=e.dport.to_bytes(2,"big")
     ip[10:12]=bytes(2);ip[10:12]=checksum(bytes(ip[:20])).to_bytes(2,"big")
-    offset=26 if e.protocol=="udp" else 36
+    offset={"udp":26,"tcp":36,"icmp_echo":22}[e.protocol]
     ip[offset:offset+2]=bytes(2)
-    cs=checksum(bytes(ip[12:20])+bytes((0,ip[9]))+(len(ip)-20).to_bytes(2,"big")+bytes(ip[20:]))
+    pseudo=b"" if e.protocol=="icmp_echo" else bytes(ip[12:20])+bytes((0,ip[9]))+(len(ip)-20).to_bytes(2,"big")
+    cs=checksum(pseudo+bytes(ip[20:]))
     if e.protocol=="udp" and not cs:cs=65535
     ip[offset:offset+2]=cs.to_bytes(2,"big")
     return dst+src+b"\x08\x00"+bytes(ip)
@@ -96,7 +109,7 @@ class EthernetABI:
     def send(self,nic,frame,now):
         if not self.s.status(nic,now)["data_ready"]:return False
         if self.mode==Mode.BRIDGE:return self.s.send(nic,frame,now)
-        try:p=decode_frame(frame,bytes.fromhex(nic.mac.replace(":","")),self.gateway)
+        try:p=decode_frame(frame,bytes.fromhex(nic.mac.replace(":","")),self.gateway,echo_reply=False)
         except ValueError:return False
         return self.s.send(nic,p,now)
 
@@ -113,7 +126,7 @@ class EthernetABI:
     def ingest(self,owner,epoch,frame,now):
         token=self._token(owner,epoch,now)
         if self.mode==Mode.BRIDGE:return self.s.transport.ingest(token,frame,now)
-        try:p=decode_frame(frame,self.peer,self.uplink)
+        try:p=decode_frame(frame,self.peer,self.uplink,echo_reply=True)
         except ValueError:return False
         return self.s.transport.ingest(token,p,now)
 
