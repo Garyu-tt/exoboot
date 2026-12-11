@@ -23,6 +23,7 @@
 #include <storage/emmc.h>
 #include <storage/sdmmc.h>
 #include <storage/mmc_def.h>
+#include <storage/sd_ready.h>
 #include <storage/sd.h>
 #include <storage/sd_def.h>
 #include "../../exoboot/core/storage_profile.h"
@@ -165,6 +166,24 @@ static int _sdmmc_storage_check_status(sdmmc_storage_t *storage)
 {
 	u32 tmp;
 	return _sdmmc_storage_get_status(storage, &tmp, 0);
+}
+
+/* Explicit SD card status barrier, not an eMMC cache flush.
+ * No retries or reinitialization here. Existing command path waits
+ * for inhibit/busy and returns errors; only a fresh R1 is accepted. */
+int sdmmc_storage_sd_ready(sdmmc_storage_t *storage)
+{
+    if (!storage || !storage->sdmmc || storage->sdmmc->id != SDMMC_1 ||
+        !storage->initialized || !storage->rca || !sdmmc_get_sd_inserted())
+        return 1;
+    sdmmc_cmd_t cmd;
+    u32 response = 0;
+    sdmmc_init_cmd(&cmd, MMC_SEND_STATUS, storage->rca << 16, SDMMC_RSP_TYPE_1, 1);
+    if (sdmmc_execute_cmd(storage->sdmmc, &cmd, NULL, NULL) ||
+        sdmmc_get_cached_rsp(storage->sdmmc, &response, SDMMC_RSP_TYPE_1) ||
+        !sdmmc_get_sd_inserted())
+        return 1;
+    return sd_r1_ready(response) ? 0 : 1;
 }
 
 int sdmmc_storage_vendor_cmd(sdmmc_storage_t *storage, u32 arg)

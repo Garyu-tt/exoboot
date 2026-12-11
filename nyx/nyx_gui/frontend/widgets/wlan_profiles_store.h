@@ -3,9 +3,9 @@
 #define EXO_WLAN_PROFILES_STORE_H
 #include "wlan_profiles.h"
 #include <storage/config_commit.h>
-#define WP_PATH "exoboot/wlan-profiles.cfg"
-#define WP_STAGE "exoboot/wlan-profiles.tmp"
-#define WP_BACKUP "exoboot/wlan-profiles.bak"
+#define WP_PATH "0:/exoboot/wlan-profiles.cfg"
+#define WP_STAGE "0:/exoboot/wlan-profiles.tmp"
+#define WP_BACKUP "0:/exoboot/wlan-profiles.bak"
 enum wp_io { WP_OK,WP_MISSING,WP_INVALID,WP_ERROR,WP_CONFLICT };
 enum wp_source { WP_ABSENT,WP_PRIMARY,WP_RECOVERED };
 /* Explicit read only, caller already owns filesystem. No fallback,

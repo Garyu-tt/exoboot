@@ -72,7 +72,10 @@ static int mount_fs(void *ctx)
     }
     if(f_mount(&volume,"0:",1)!=FR_OK)return 0;
     mounted=1;
-    return f_chdrive("0:")==FR_OK&&f_chdir("/")==FR_OK;
+    /* Do not depend on current directory/drive. After initial fixture
+     * format, deliberately use a different directory and drive. */
+    if(formatting)return f_chdrive("0:")==FR_OK&&f_chdir("/")==FR_OK;
+    return f_chdir("0:/exoboot")==FR_OK&&f_chdrive("1:")==FR_OK;
 }
 static int flush_fs(void *ctx)
 {(void)ctx;return disk_ioctl(0,CTRL_SYNC,NULL)==RES_OK;}
@@ -102,7 +105,7 @@ int main(void)
     assert(fs_open(&session)==1);
     /* A heap path has exactly one terminating NUL; ASan caught the old
      * LFN decoder reading beyond it. Test repeated separators as well. */
-    const char *paths[]={"exoboot","0:/exoboot","0://exoboot"};
+    const char *paths[]={"0:/exoboot","0://exoboot","0:/./exoboot"};
     for(unsigned i=0;i<sizeof paths/sizeof paths[0];i++){
         size_t n=strlen(paths[i])+1;
         char *path=malloc(n);assert(path);memcpy(path,paths[i],n);

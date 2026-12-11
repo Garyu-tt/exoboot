@@ -110,9 +110,11 @@ DRESULT disk_ioctl (
 	switch (pdrv)
 	{
 	case DRIVE_SD:
-		switch (cmd)
-		{
-		case GET_SECTOR_COUNT:
+        switch (cmd)
+        {
+        case CTRL_SYNC:
+            return sdmmc_storage_sd_ready(&sd_storage) ? RES_ERROR : RES_OK;
+        case GET_SECTOR_COUNT:
 			*buf = sd_storage.sec_cnt - sd_rsvd_sectors;
 			break;
 		case GET_BLOCK_SIZE:
