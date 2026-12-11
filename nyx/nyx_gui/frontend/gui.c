@@ -24,6 +24,7 @@
 #include "overlays/file_picker.h"
 #include "widgets/status.h"
 #include "widgets/wlan_keyboard.h"
+#include "widgets/ipmi_settings.h"
 #include "gui_emummc_tools.h"
 #include "gui_tools.h"
 #include "gui_info.h"
@@ -1278,12 +1279,16 @@ static exo_detail_entry_t exo_details[EXO_DETAIL_LIMIT];
 static unsigned exo_detail_count;
 static lv_obj_t *wlan_keyboard_win, *wlan_keyboard_mask, *wlan_keyboard_keys[WK_KEYS];
 static struct wk_preview wlan_keyboard_preview;
+static struct im_edit ipmi_edit;
+static lv_obj_t *ipmi_edit_status;
+
 static void _exo_wlan_keyboard_cleanup(lv_obj_t *obj)
 {
     if(obj!=wlan_keyboard_win)return;
     wlan_keyboard_win=NULL;wlan_keyboard_mask=NULL;
     memset(wlan_keyboard_keys,0,sizeof wlan_keyboard_keys);
     wlan_keyboard_preview=(struct wk_preview){0};
+    ipmi_edit=(struct im_edit){0};ipmi_edit_status=NULL;
 }
 
 static lv_obj_t *_exo_detail_window_target(void)
@@ -2537,17 +2542,20 @@ static void _create_tab_virtual_platform(lv_obj_t *parent)
 	lv_btn_set_state(guest, LV_BTN_STATE_INA);
 }
 
-/* Layout preview only. Individual LVGL buttons retain the existing
+static struct im_settings ipmi_draft={.hostname="exoboot",.port=443};
+/* Layout preview and public draft editor. Individual LVGL buttons retain the existing
  * controller navigation. No credential consumer or secret storage. */
 static void _exo_wlan_keyboard_update(void)
 {
     char mask[WK_MAX+1];
     wk_mask(&wlan_keyboard_preview,mask);
-    lv_label_set_text(wlan_keyboard_mask,mask[0]?mask:"(empty)");
+    lv_label_set_text(wlan_keyboard_mask,ipmi_edit.field?
+        (ipmi_edit.length?ipmi_edit.text:"(empty)"):(mask[0]?mask:"(empty)"));
     for(unsigned i=0;i<WK_KEYS;i++){
         lv_obj_t *key=wlan_keyboard_keys[i];
         char c=wk_key(wlan_keyboard_preview.page,i),label[2]={c,0};
         lv_label_set_text(lv_obj_get_child(key,NULL),c==' '?"Space":label);
+        lv_obj_align(lv_obj_get_child(key,NULL),NULL,LV_ALIGN_CENTER,0,0);
         lv_obj_set_click(key,c!=0);
         lv_btn_set_state(key,c?LV_BTN_STATE_REL:LV_BTN_STATE_INA);
     }
@@ -2556,7 +2564,12 @@ static lv_res_t _exo_wlan_key(lv_obj_t *btn)
 {
     if(!wlan_keyboard_win)return LV_RES_OK;
     for(unsigned i=0;i<WK_KEYS;i++)if(btn==wlan_keyboard_keys[i]){
-        wk_press(&wlan_keyboard_preview,i);_exo_wlan_keyboard_update();break;
+        if(ipmi_edit.field){
+            if(im_append(&ipmi_edit,wk_key(wlan_keyboard_preview.page,i)))
+                exo_status_set(ipmi_edit_status,EXO_STATUS_NEUTRAL,"Not saved. Close to discard edits.");
+        }
+        else wk_press(&wlan_keyboard_preview,i);
+        _exo_wlan_keyboard_update();break;
     }
     return LV_RES_OK;
 }
@@ -2567,8 +2580,19 @@ static lv_res_t _exo_wlan_key_mode(lv_obj_t *btn)
     if(!strcmp(label,"abc"))wlan_keyboard_preview.page=WK_LOWER;
     else if(!strcmp(label,"ABC"))wlan_keyboard_preview.page=WK_UPPER;
     else if(!strcmp(label,"Symbols"))wlan_keyboard_preview.page=WK_SYMBOLS;
-    else if(!strcmp(label,"Backspace")&&wlan_keyboard_preview.length)wlan_keyboard_preview.length--;
-    else if(!strcmp(label,"Clear"))wlan_keyboard_preview.length=0;
+    else if(!strcmp(label,"Backspace")){
+        if(ipmi_edit.field){
+            im_backspace(&ipmi_edit);
+            exo_status_set(ipmi_edit_status,EXO_STATUS_NEUTRAL,"Not saved. Close to discard edits.");
+        }
+        else if(wlan_keyboard_preview.length)wlan_keyboard_preview.length--;
+    }else if(!strcmp(label,"Clear")){
+        if(ipmi_edit.field){
+            ipmi_edit.length=0;memset(ipmi_edit.text,0,sizeof ipmi_edit.text);
+            exo_status_set(ipmi_edit_status,EXO_STATUS_NEUTRAL,"Not saved. Close to discard edits.");
+        }
+        else wlan_keyboard_preview.length=0;
+    }
     _exo_wlan_keyboard_update();
     return LV_RES_OK;
 }
@@ -2589,12 +2613,26 @@ static lv_obj_t *_exo_wlan_key_button(lv_obj_t *parent,int x,int y,int w,
     lv_obj_align(label,NULL,LV_ALIGN_CENTER,0,0);
     return key;
 }
-static lv_res_t _exo_wlan_keyboard(lv_obj_t *btn)
+static lv_res_t _exo_ipmi_save_draft(lv_obj_t *btn)
 {
     (void)btn;
+    if(!wlan_keyboard_win||!ipmi_edit.field||!ipmi_edit_status)return LV_RES_OK;
+    if(im_commit(&ipmi_draft,&ipmi_edit))
+        exo_status_set(ipmi_edit_status,EXO_STATUS_NEUTRAL,"RAM draft updated. No service or account changed.");
+    else exo_status_set(ipmi_edit_status,EXO_STATUS_WARNING,"Invalid value. Check format and length.");
+    return LV_RES_OK;
+}
+static lv_res_t _exo_keyboard_open(enum im_field field)
+{
     if(wlan_keyboard_win||exo_detail_count>=EXO_DETAIL_LIMIT)return LV_RES_OK;
     wlan_keyboard_preview=(struct wk_preview){0};
-    wlan_keyboard_win=exo_create_detail_window("Wi-Fi Keyboard / Preview",NULL);
+    ipmi_edit=(struct im_edit){.field=field};
+    if(field==IM_HOSTNAME)memcpy(ipmi_edit.text,ipmi_draft.hostname,sizeof ipmi_edit.text);
+    else if(field==IM_USERNAME)memcpy(ipmi_edit.text,ipmi_draft.username,sizeof ipmi_draft.username);
+    else if(field==IM_PORT)s_printf(ipmi_edit.text,"%d",ipmi_draft.port);
+    ipmi_edit.length=strlen(ipmi_edit.text);
+    wlan_keyboard_win=exo_create_detail_window(field==IM_HOSTNAME?"IPMI / Hostname":
+        field==IM_USERNAME?"IPMI / Username":field==IM_PORT?"IPMI / HTTPS Port":"Wi-Fi Keyboard / Preview",NULL);
     lv_obj_t *content=lv_win_get_content(wlan_keyboard_win);
     lv_page_set_scrl_layout(content,LV_LAYOUT_OFF);
     lv_page_set_scrl_fit(content,false,false);
@@ -2603,7 +2641,8 @@ static lv_res_t _exo_wlan_keyboard(lv_obj_t *btn)
     lv_obj_set_style(hint,&hint_small_style_white);
     lv_label_set_long_mode(hint,LV_LABEL_LONG_BREAK);
     lv_obj_set_width(hint,960);lv_obj_set_pos(hint,24,12);
-    lv_label_set_text(hint,"Preview only. Do not enter a real password. WLAN driver unavailable.");
+    lv_label_set_text(hint,field?"Public RAM draft only. Never enter passwords here.":
+        "Preview only. Do not enter a real password. WLAN driver unavailable.");
     wlan_keyboard_mask=lv_label_create(content,NULL);
     lv_obj_set_style(wlan_keyboard_mask,&exo_row_text);
     lv_label_set_recolor(wlan_keyboard_mask,false);
@@ -2614,7 +2653,46 @@ static lv_res_t _exo_wlan_keyboard(lv_obj_t *btn)
     static const char *const controls[]={"abc","ABC","Symbols","Backspace","Clear"};
     for(unsigned i=0;i<5;i++)
         _exo_wlan_key_button(content,24+i*192,352,184,controls[i],_exo_wlan_key_mode);
+    if(field){
+        _exo_wlan_key_button(content,24,414,240,"Save draft",_exo_ipmi_save_draft);
+        ipmi_edit_status=lv_label_create(content,NULL);
+        lv_label_set_long_mode(ipmi_edit_status,LV_LABEL_LONG_BREAK);
+        lv_obj_set_width(ipmi_edit_status,680);lv_obj_set_pos(ipmi_edit_status,280,420);
+        exo_status_set(ipmi_edit_status,EXO_STATUS_NEUTRAL,"Not saved. Close to discard edits.");
+    }
     _exo_wlan_keyboard_update();
+    return LV_RES_OK;
+}
+static lv_res_t _exo_wlan_keyboard(lv_obj_t *btn)
+{(void)btn;return _exo_keyboard_open(IM_NONE);}
+static lv_res_t _exo_ipmi_hostname(lv_obj_t *btn)
+{(void)btn;return _exo_keyboard_open(IM_HOSTNAME);}
+static lv_res_t _exo_ipmi_username(lv_obj_t *btn)
+{(void)btn;return _exo_keyboard_open(IM_USERNAME);}
+static lv_res_t _exo_ipmi_port(lv_obj_t *btn)
+{(void)btn;return _exo_keyboard_open(IM_PORT);}
+static lv_res_t _exo_ipmi_mdns(lv_obj_t *btn)
+{
+    ipmi_draft.mdns=!ipmi_draft.mdns;
+    lv_label_set_text(lv_obj_get_child(btn,NULL),ipmi_draft.mdns?"mDNS draft: On":"mDNS draft: Off");
+    return LV_RES_OK;
+}
+static lv_res_t _exo_ipmi_settings(lv_obj_t *btn)
+{
+    (void)btn;
+    lv_obj_t *win=exo_create_detail_window("IPMI Settings / Local Draft",NULL);
+    lv_obj_t *content=lv_win_get_content(win);
+    exo_ui_page(content,"Management configuration","RAM draft only. Browser service disabled. Changes are not persisted.");
+    exo_ui_row(content,0,0,"Hostname",EXO_HELP_CONFIG "Edit proposed LAN hostname.",_exo_ipmi_hostname);
+    exo_ui_row(content,0,1,"Administrator username",EXO_HELP_CONFIG "Edit public account name; no account created.",_exo_ipmi_username);
+    exo_ui_row(content,0,2,"HTTPS port",EXO_HELP_CONFIG "Edit proposed browser port.",_exo_ipmi_port);
+    exo_ui_row(content,0,3,ipmi_draft.mdns?"mDNS draft: On":"mDNS draft: Off",
+        EXO_HELP_CONFIG "Toggle proposed .local discovery.",_exo_ipmi_mdns);
+    lv_obj_t *ip=exo_ui_row(content,0,4,"IP configuration",EXO_HELP_UNAVAILABLE "DHCP / static IPv4 pending.",NULL);
+    lv_obj_set_click(ip,false);lv_btn_set_state(ip,LV_BTN_STATE_INA);
+    lv_obj_t *auth=exo_ui_row(content,0,5,"Password / TLS",EXO_HELP_UNAVAILABLE "Protected input and credential backend pending.",NULL);
+    lv_obj_set_click(auth,false);lv_btn_set_state(auth,LV_BTN_STATE_INA);
+    lv_page_set_scrl_height(content,500);
     return LV_RES_OK;
 }
 
@@ -3012,23 +3090,24 @@ static void _create_tab_management(lv_obj_t *parent)
 {
 	exo_ui_page(parent, "Remote Management", "Authenticated MEAPI and manual preboot control");
 	exo_ui_row(parent, 0, 0, "Start USB control session", EXO_HELP_SESSION "USB control; VOL+/VOL- cancels.", _exo_remote_start);
-	exo_remote_status=lv_label_create(parent,NULL);
+	exo_ui_row(parent, 0, 1, "IPMI Settings", EXO_HELP_MENU "Local management configuration draft.", _exo_ipmi_settings);
+    exo_remote_status=lv_label_create(parent,NULL);
 	lv_obj_set_style(exo_remote_status,&exo_sub);
 	lv_label_set_long_mode(exo_remote_status,LV_LABEL_LONG_BREAK);
 	lv_obj_set_width(exo_remote_status,980);
-	lv_obj_set_pos(exo_remote_status,24,172);
+	lv_obj_set_pos(exo_remote_status,24,224);
 	exo_status_set(exo_remote_status, EXO_STATUS_NEUTRAL, "MEAPI USB not connected.");
 	lv_obj_t *hint=lv_label_create(parent,NULL);
 	lv_obj_set_style(hint,&exo_sub);
 	lv_label_set_long_mode(hint,LV_LABEL_LONG_BREAK);
 	lv_obj_set_width(hint,980);
-	lv_obj_set_pos(hint,24,240);
+	lv_obj_set_pos(hint,24,292);
 	lv_label_set_static_text(hint,"VOL+ and VOL- cancel USB management. Staged updates require activation.");
 	lv_obj_t *wlan=lv_label_create(parent,NULL);
 	lv_obj_set_style(wlan,&exo_sub);
 	lv_label_set_long_mode(wlan,LV_LABEL_LONG_BREAK);
 	lv_obj_set_width(wlan,980);
-	lv_obj_set_pos(wlan,24,320);
+	lv_obj_set_pos(wlan,24,372);
 	/* Do not perform optional hardware sampling while constructing the UI.
 	 * Explicit authenticated MEAPI queries own the diagnostic path. */
 	exo_status_set(wlan, EXO_STATUS_UNAVAILABLE, "WLAN unavailable. PCIe diagnostics on request via MEAPI.");

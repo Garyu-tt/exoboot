@@ -20,3 +20,5 @@ jobs:
           /tmp/exo-vnc
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_keyboard.c -o /tmp/exo-wk
           /tmp/exo-wk
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_ipmi_settings.c -o /tmp/exo-im
+          /tmp/exo-im

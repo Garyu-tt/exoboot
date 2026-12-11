@@ -63,9 +63,9 @@ class ObsidianGeometry(unittest.TestCase):
         body = function(GUI, "static void _create_tab_management")
         rows = [4*int(c)+int(row) for c,row in re.findall(
             r"exo_ui_row\(parent,\s*(\d+),\s*(\d+),", body)]
-        self.assertEqual(rows, [0])
-        self.assertIn("lv_obj_set_pos(exo_remote_status,24,172);", body)
-        self.assertLessEqual(88+52,172)
+        self.assertEqual(rows, [0,1])
+        self.assertIn("lv_obj_set_pos(exo_remote_status,24,224);", body)
+        self.assertLessEqual(150+52,224)
         self.assertLessEqual(24+980,1040)
 
     def test_r2_shell_geometry(self):
@@ -264,13 +264,23 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("lv_obj_set_click(runtime, false);", GUI)
 
     def test_r68n16_keyboard_preview(self):
-        body = function(GUI, "static lv_res_t _exo_wlan_keyboard")
+        body = function(GUI, "static lv_res_t _exo_keyboard_open")
         self.assertIn("Preview only. Do not enter a real password.", body)
         self.assertIn("exo_detail_count>=EXO_DETAIL_LIMIT", body)
         self.assertIn("wk_press(&wlan_keyboard_preview,i)", GUI)
         self.assertIn("_exo_wlan_keyboard_cleanup(obj);", GUI)
         self.assertLessEqual(24+9*96+90,980)
         self.assertLessEqual(352+52,500)
+
+    def test_r68n17_ipmi_draft(self):
+        body = function(GUI, "static lv_res_t _exo_ipmi_settings")
+        self.assertIn("RAM draft only. Browser service disabled.", body)
+        self.assertIn("lv_obj_set_click(auth,false)", body)
+        self.assertIn("lv_obj_set_click(ip,false)", body)
+        self.assertIn("im_commit(&ipmi_draft,&ipmi_edit)", GUI)
+        self.assertIn("ipmi_edit=(struct im_edit){0};ipmi_edit_status=NULL;", GUI)
+        self.assertLessEqual(88+5*62+52,500)
+        self.assertLessEqual(414+52,500)
 
     def test_r68n4_wlan_snapshot(self):
         body = function(GUI, "static lv_res_t _exo_wlan_networks")
