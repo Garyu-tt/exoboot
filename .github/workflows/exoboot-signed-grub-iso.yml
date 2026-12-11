@@ -1,0 +1,55 @@
+name: Exoboot signed GRUB ISO witness
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/exoboot-signed-grub-iso.yml'
+      - 'tools/verify-signed-grub-iso.sh'
+      - 'exoboot/storage/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  signed-grub-iso:
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    timeout-minutes: 10
+    steps:
+      - name: Install host-only fixture tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends bash build-essential ca-certificates dosfstools genisoimage git libssl-dev mtools python3 sbsigntool
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Garyu-tt/skrillex
+          ref: 63935b74d5875048aee28bb586098a60f5705428
+          path: _skr-iso-witness
+          persist-credentials: false
+      - name: Replay signed package bytes from a disposable ISO
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir=$PWD
+          fixture_dir=$(mktemp -d)
+          trap 'rm -rf -- "$fixture_dir"' EXIT
+          cd "$fixture_dir"
+          apt-get download 'grub-efi-amd64-signed=1+2.12+9+deb13u4' 'shim-unsigned=16.1-2~deb13u1'
+          dpkg-deb -x grub-efi-amd64-signed_*.deb grub
+          dpkg-deb -x shim-unsigned_*.deb shim
+          image=$fixture_dir/grub/usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed
+          ca=$fixture_dir/shim/usr/share/shim/debian-uefi-ca.der
+          runner=$source_dir/tools/verify-signed-grub-iso.sh
+          skr=$source_dir/_skr-iso-witness
+          bash "$runner" "$image" "$ca" "$skr"
+          printf '%s\n' 'not the Debian CA' > "$fixture_dir/wrong CA.der"
+          if bash "$runner" "$image" "$fixture_dir/wrong CA.der" "$skr" >reject.log 2>&1; then
+            cat reject.log
+            exit 1
+          fi
+          grep -F 'input digest mismatch:' reject.log
+          ! grep -E '^Signature verification OK|^Entry stop:|^Signed GRUB ISO bridge witness passed' reject.log
