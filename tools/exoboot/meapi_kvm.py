@@ -134,6 +134,7 @@ def main():
     p.add_argument("--vid",required=True,type=lambda s:int(s,0))
     p.add_argument("--pid",required=True,type=lambda s:int(s,0))
     p.add_argument("--key",required=True,type=Path)
+    p.add_argument("--http-port",type=int,help="optional loopback read-only HTTP API")
     a=p.parse_args()
     if not 0<a.vid<65535 or not 0<a.pid<65535:p.error("invalid USB identity")
     key=a.key.read_bytes()
@@ -147,7 +148,11 @@ def main():
     stop=threading.Event();commands=queue.Queue(8);frames=queue.Queue(1);messages=queue.Queue(1)
     notify=lambda s:latest(messages,s)
     ready=False;photo=None;pad=PadState();power=PowerPanel()
-    session=SessionState(commands,frames,pad,power);displayed_epoch=-1
+    view=None;gateway=None
+    if a.http_port is not None:
+        from meapi_http import GatewayView,start_gateway,stop_gateway
+        view=GatewayView()
+    session=SessionState(commands,frames,pad,power,view);displayed_epoch=-1
     from tkinter import messagebox
     powerbar=tk.Frame(root);powerbar.pack(fill="x")
     power_status=tk.Label(root,text="Not connected");power_status.pack()
@@ -199,8 +204,16 @@ def main():
     t=threading.Thread(target=worker,args=(a.vid,a.pid,key,stop,commands,frames,notify,pad,power,session))
     def close():pad.clear();stop.set();root.destroy()
     root.protocol("WM_DELETE_WINDOW",close)
-    t.start();root.after(30,poll)
-    try:root.mainloop()
-    finally:stop.set();t.join()
+    try:
+        if view is not None:
+            gateway=start_gateway(a.http_port,view)
+            server,_,token=gateway
+            print(f"Read-only MEAPI API: http://{server.authority}/api/v1/status\nBearer token: {token}",flush=True)
+        t.start();root.after(30,poll)
+        root.mainloop()
+    finally:
+        stop.set()
+        if gateway is not None:stop_gateway(*gateway[:2])
+        if t.is_alive():t.join()
 
 if __name__=="__main__":main()

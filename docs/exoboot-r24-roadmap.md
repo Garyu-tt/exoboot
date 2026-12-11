@@ -38,8 +38,9 @@ begin/poll operations for EDCI and XDCI, with legacy blocking wrappers
 retained. This is not yet an automatically started background service.
 
 ## MEAPI browser interface (operator requested, R50 backlog)
-- [ ] Host MEAPI gateway: single USB owner shared by desktop and browser clients;
-  local HTTP API for status, capabilities and session management.
+- [x] R52: loopback read-only HTTP status, capability and PNG snapshot API;
+  mirrors the desktop session without claiming USB again.
+- [ ] Headless shared gateway, browser control leases and session management.
 - [ ] Responsive HTML interface: device health, live screen/KVM, pointer,
   keyboard/virtual Joy-Con, power controls and update status.
 - [ ] WebSocket for frame delivery and input; bounded latest-frame queues,

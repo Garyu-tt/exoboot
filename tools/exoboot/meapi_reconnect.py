@@ -29,23 +29,27 @@ class DevicePin:
     def can_retry(self):return not self.bound or self.path is not None
 
 class SessionState:
-    def __init__(self,commands,frames,pad,power):
+    def __init__(self,commands,frames,pad,power,view=None):
         self.lock=threading.Lock();self.epoch=0;self.online=False;self.visible=False;self.keyboard_armed=False
-        self.commands=commands;self.frames=frames;self.pad=pad;self.power=power
+        self.commands=commands;self.frames=frames;self.pad=pad;self.power=power;self.view=view
     def reset(self):
         with self.lock:
             self.epoch+=1;self.online=False;self.visible=False;self.keyboard_armed=False
             drain(self.commands);drain(self.frames)
             if self.pad:self.pad.enable(False)
             if self.power:self.power.disconnected()
+            if self.view:self.view.reset(self.epoch)
     def connected(self):
-        with self.lock:self.online=True
+        with self.lock:
+            self.online=True
+            if self.view:self.view.connected(self.epoch)
     def snapshot(self):
         with self.lock:return self.epoch,self.online,self.visible
     def publish(self,frame):
         with self.lock:
             if not self.online:return
             drain(self.frames);self.frames.put_nowait((self.epoch,*frame))
+            if self.view:self.view.publish(self.epoch,frame)
     def show(self,epoch):
         with self.lock:
             self.visible=self.online and epoch==self.epoch
