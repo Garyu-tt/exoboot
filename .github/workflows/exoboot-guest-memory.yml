@@ -34,3 +34,5 @@ jobs:
           /tmp/exo-ci-transport
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_input_origin.c -o /tmp/exo-input-origin
           /tmp/exo-input-origin
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -DIV_OPENSSL tests/exoboot_ipmi_verifier.c -lcrypto -o /tmp/exo-iv
+          /tmp/exo-iv
