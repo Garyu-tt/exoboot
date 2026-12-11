@@ -88,6 +88,7 @@ void nyx_create_onoff_button(lv_theme_t *th, lv_obj_t *parent, lv_obj_t *btn, co
 lv_res_t nyx_generic_onoff_toggle(lv_obj_t *btn);
 void manual_system_maintenance(bool refresh);
 void nyx_load_and_run();
+void exo_ipmi_load_startup(void);
 void exo_open_autoboot_picker(void (*select)(unsigned, bool));
 lv_obj_t *exo_ui_window_row(lv_obj_t *parent, unsigned row, const char *label,
                             const char *help, lv_action_t action);

@@ -2544,6 +2544,23 @@ static void _create_tab_virtual_platform(lv_obj_t *parent)
 }
 
 static struct im_settings ipmi_draft={.hostname="exoboot",.port=443};
+static enum im_boot_source ipmi_boot_source=IM_BOOT_NOT_READ;
+void exo_ipmi_load_startup(void)
+{
+    if(ipmi_boot_source!=IM_BOOT_NOT_READ)return;
+    ipmi_boot_source=im_boot_load(&ipmi_draft,sd_get_card_mounted());
+}
+static const char *_exo_ipmi_boot_message(void)
+{
+    switch(ipmi_boot_source){
+    case IM_BOOT_PRIMARY:return "Startup: saved IPMI settings loaded into RAM.";
+    case IM_BOOT_BACKUP:return "Startup: primary absent; backup loaded into RAM.";
+    case IM_BOOT_DEFAULT_MISSING:return "Startup: no saved IPMI record; defaults.";
+    case IM_BOOT_DEFAULT_INVALID:return "Startup: invalid IPMI record; defaults. Inspect backup.";
+    case IM_BOOT_DEFAULT_IO:return "Startup: IPMI storage unavailable; defaults.";
+    default:return "Startup: IPMI configuration not read.";
+    }
+}
 /* Layout preview and public draft editor. Individual LVGL buttons retain the existing
  * controller navigation. No credential consumer or secret storage. */
 static void _exo_wlan_keyboard_update(void)
@@ -2769,6 +2786,40 @@ static lv_res_t _exo_ipmi_storage(lv_obj_t *btn)
     exo_ui_row(content,0,2,"Load backup into RAM",EXO_HELP_READ "Inspect previous generation; no disk write.",_exo_ipmi_storage_action);
     return LV_RES_OK;
 }
+static lv_res_t _exo_ipmi_summary(lv_obj_t *btn)
+{
+    (void)btn;
+    if(exo_detail_count>=EXO_DETAIL_LIMIT)return LV_RES_OK;
+    lv_obj_t *win=exo_create_detail_window("IPMI / Current Draft",NULL);
+    lv_obj_t *content=lv_win_get_content(win);
+    exo_ui_page(content,"Current configuration","Public RAM settings; browser service disabled. Not live network state.");
+    const struct im_settings *d=&ipmi_draft;
+    const uint32_t values[]={d->address,d->mask,d->gateway,d->dns};
+    static const char *const names[]={"IPv4","Mask","Gateway","DNS"};
+    char text[256],line[64];
+    s_printf(text,"Hostname: %s\nAdministrator: %s\nHTTPS port: %d\nmDNS: %s\nAddress method: %s",
+        d->hostname,d->username[0]?d->username:"(unset)",(int)d->port,
+        d->mdns?"On":"Off",d->static_ipv4?"Static":"DHCP");
+    lv_obj_t *label=lv_label_create(content,NULL);
+    lv_obj_set_style(label,&exo_row_text);lv_label_set_recolor(label,false);
+    lv_label_set_long_mode(label,LV_LABEL_LONG_BREAK);lv_obj_set_width(label,960);
+    lv_label_set_text(label,text);lv_obj_set_pos(label,24,90);
+    for(unsigned i=0;i<4;i++){
+        uint32_t a=values[i];
+        s_printf(line,"%s: %d.%d.%d.%d%s",names[i],(int)(a>>24),
+            (int)((a>>16)&255),(int)((a>>8)&255),(int)(a&255),
+            d->static_ipv4?"":" (inactive)");
+        label=lv_label_create(content,NULL);
+        lv_obj_set_style(label,&exo_row_text);lv_label_set_recolor(label,false);
+        lv_label_set_text(label,line);lv_obj_set_pos(label,24,260+i*32);
+    }
+    label=lv_label_create(content,NULL);
+    lv_obj_set_width(label,960);lv_obj_set_pos(label,24,408);
+    exo_status_set(label,im_ipv4_ready(d)?EXO_STATUS_NEUTRAL:EXO_STATUS_WARNING,
+        im_ipv4_ready(d)?"IPv4 draft valid. Not applied.":"IPv4 draft incomplete or invalid.");
+    lv_page_set_scrl_height(content,500);
+    return LV_RES_OK;
+}
 static lv_res_t _exo_ipmi_settings(lv_obj_t *btn)
 {
     (void)btn;
@@ -2784,6 +2835,7 @@ static lv_res_t _exo_ipmi_settings(lv_obj_t *btn)
     lv_obj_t *auth=exo_ui_row(content,0,5,"Password / TLS",EXO_HELP_UNAVAILABLE "Protected input and credential backend pending.",NULL);
     lv_obj_set_click(auth,false);lv_btn_set_state(auth,LV_BTN_STATE_INA);
     exo_ui_row(content,0,6,"Settings storage",EXO_HELP_MENU "Save / load public configuration.",_exo_ipmi_storage);
+    exo_ui_row(content,0,7,"View current draft",EXO_HELP_READ "Review all public settings.",_exo_ipmi_summary);
     lv_page_set_scrl_height(content,592);exo_detail_enable_scroll(win);
     return LV_RES_OK;
 }
@@ -3203,6 +3255,12 @@ static void _create_tab_management(lv_obj_t *parent)
 	/* Do not perform optional hardware sampling while constructing the UI.
 	 * Explicit authenticated MEAPI queries own the diagnostic path. */
 	exo_status_set(wlan, EXO_STATUS_UNAVAILABLE, "WLAN unavailable. PCIe diagnostics on request via MEAPI.");
+    lv_obj_t *startup=lv_label_create(parent,NULL);
+    lv_label_set_long_mode(startup,LV_LABEL_LONG_BREAK);lv_obj_set_width(startup,980);
+    lv_obj_set_pos(startup,24,440);
+    exo_status_set(startup,ipmi_boot_source==IM_BOOT_DEFAULT_INVALID||
+        ipmi_boot_source==IM_BOOT_DEFAULT_IO?EXO_STATUS_WARNING:EXO_STATUS_NEUTRAL,
+        _exo_ipmi_boot_message());
 
 }
 

@@ -25,6 +25,30 @@ static inline enum im_io im_load(struct im_settings *out,int backup)
     if(!backup&&r==IM_IO_MISSING)r=im_read_file(IM_BACKUP,out);
     return r;
 }
+enum im_boot_source { IM_BOOT_NOT_READ, IM_BOOT_PRIMARY, IM_BOOT_BACKUP,
+    IM_BOOT_DEFAULT_MISSING, IM_BOOT_DEFAULT_INVALID, IM_BOOT_DEFAULT_IO };
+/* Startup is read-only. Fail closed to local defaults on any invalid or
+ * unreadable committed record. Backup is eligible only if primary absent.
+ * No staging read, recovery rename, service enable or account creation. */
+static inline enum im_boot_source im_boot_load(struct im_settings *out,int mounted)
+{
+    if(!out)return IM_BOOT_DEFAULT_IO;
+    struct im_settings d={.hostname="exoboot",.port=443};
+    enum im_boot_source source=IM_BOOT_DEFAULT_IO;
+    if(mounted){
+        enum im_io r=im_read_file(IM_PATH,&d);
+        source=IM_BOOT_PRIMARY;
+        if(r==IM_IO_MISSING){
+            r=im_read_file(IM_BACKUP,&d);
+            source=IM_BOOT_BACKUP;
+        }
+        if(r!=IM_IO_OK){
+            source=r==IM_IO_MISSING?IM_BOOT_DEFAULT_MISSING:
+                r==IM_IO_INVALID?IM_BOOT_DEFAULT_INVALID:IM_BOOT_DEFAULT_IO;
+        }
+    }
+    *out=d;return source;
+}
 static inline enum im_io im_save(const struct im_settings *d)
 {
     uint8_t b[IM_RECORD_SIZE];struct im_settings old;

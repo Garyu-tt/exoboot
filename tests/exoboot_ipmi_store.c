@@ -65,5 +65,28 @@ int main(void){
     assert(im_load(&out,0)==IM_IO_MISSING&&im_save(&b)==IM_IO_OK);cases++;
     reset();fail=operations;rollback=1;assert(im_save(&b)==IM_IO_ERROR);fail=rollback=0;
     assert(!files[0].n&&im_load(&out,0)==IM_IO_OK&&out.port==443);cases++;
+    /* Startup never mutates FAT entries, never reads staging and never
+     * promotes a backup. Errors discard stale RAM and use safe defaults. */
+    struct entry snapshot[3];
+    for(unsigned primary=0;primary<3;primary++)for(unsigned backup=0;backup<3;backup++){
+        reset();files[0].n=0;seed(1,&b);
+        if(primary){seed(0,&b);if(primary==2)files[0].data[4]^=1;}
+        if(backup){seed(2,&a);if(backup==2)files[2].data[4]^=1;}
+        memcpy(snapshot,files,sizeof files);out=b;
+        enum im_boot_source expected=primary==1?IM_BOOT_PRIMARY:primary==2?IM_BOOT_DEFAULT_INVALID:
+            backup==1?IM_BOOT_BACKUP:backup==2?IM_BOOT_DEFAULT_INVALID:IM_BOOT_DEFAULT_MISSING;
+        assert(im_boot_load(&out,1)==expected);
+        assert(out.port==(expected==IM_BOOT_PRIMARY?8443:443));
+        assert(!memcmp(snapshot,files,sizeof files));cases++;
+    }
+    for(unsigned backup=0;backup<=1;backup++){
+        for(unsigned i=1;i<=(backup?4u:3u);i++){
+            reset();seed(0,&b);if(backup){files[2]=files[0];files[0].n=0;}
+            memcpy(snapshot,files,sizeof files);out=b;fail=i;
+            assert(im_boot_load(&out,1)==IM_BOOT_DEFAULT_IO&&out.port==443);
+            assert(!memcmp(snapshot,files,sizeof files));cases++;
+        }
+    }
+    reset();out=b;assert(im_boot_load(&out,0)==IM_BOOT_DEFAULT_IO&&out.port==443&&!calls);cases++;
     printf("IPMI record/storage: %u enumerated cases PASS (%u save operations)\n",cases,operations);
 }

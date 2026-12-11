@@ -486,6 +486,9 @@ void nyx_init_load_res()
 		break;
 	}
 
+	// Load public IPMI draft from the already mounted SD. No activation.
+	exo_ipmi_load_startup();
+
 	// Load default launch icons and background if it exists.
 	nyx_load_bg_icons();
 

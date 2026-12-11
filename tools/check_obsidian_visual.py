@@ -300,6 +300,16 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("im_load(&ipmi_draft,backup)",GUI)
         self.assertLessEqual(88+6*62+52,592)
 
+    def test_r68n20_ipmi_startup(self):
+        startup=function(GUI,"void exo_ipmi_load_startup")
+        self.assertIn("IM_BOOT_NOT_READ",startup)
+        self.assertIn("im_boot_load(&ipmi_draft,sd_get_card_mounted())",startup)
+        nyx=(FRONT.parent/"nyx.c").read_text()
+        self.assertLess(nyx.index("exo_ipmi_load_startup();"),nyx.index("nyx_load_bg_icons();"))
+        self.assertIn("_exo_ipmi_boot_message()",function(GUI,"static void _create_tab_management"))
+        self.assertIn("View current draft",function(GUI,"static lv_res_t _exo_ipmi_settings"))
+        self.assertLessEqual(88+7*62+52,592)
+
     def test_r68n4_wlan_snapshot(self):
         body = function(GUI, "static lv_res_t _exo_wlan_networks")
         for expected in ("nw_view_state(cache,get_tmr_ms())", "nw_display_ssid(ap,name)",
