@@ -3,6 +3,7 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 env:
+  UBUNTU_APT_SOURCES: /etc/apt/sources.list.d/ubuntu.sources
   SKRILLEX_DIAGNOSTIC_SHA: 89ab70ee34c2624208a289e4ae55c2b2769aa26b
 jobs:
   probe:
@@ -19,11 +20,12 @@ jobs:
           path: _skr
           persist-credentials: false
       - run: |
-          sudo apt-get update
+          test -s "$UBUNTU_APT_SOURCES"
+          sudo apt-get -o "Dir::Etc::sourcelist=$UBUNTU_APT_SOURCES" -o Dir::Etc::sourceparts=- update
           pkg=linux-image-6.8.0-155-generic=6.8.0-155.155
           mkdir -p /tmp/kernel-probe
           cd /tmp/kernel-probe
-          apt-get download "$pkg"
+          apt-get -o "Dir::Etc::sourcelist=$UBUNTU_APT_SOURCES" -o Dir::Etc::sourceparts=- download "$pkg"
           dpkg-deb -f ./*.deb Package Version
           dpkg-deb -x ./*.deb root
           mapfile -t kernels < <(find root/boot -maxdepth 1 -type f -name 'vmlinuz-*')
@@ -71,7 +73,7 @@ jobs:
         if: github.event_name != 'push'
         run: |
           set -euo pipefail
-          sudo apt-get install -y --no-install-recommends zstd libzstd1
+          sudo apt-get -o "Dir::Etc::sourcelist=$UBUNTU_APT_SOURCES" -o Dir::Etc::sourceparts=- install -y --no-install-recommends zstd libzstd1
           python3 tools/linux-efi-zstd-prefix.py --mib 4 /tmp/linux.efi /tmp/expected-prefix.elf
           timeout 280 /tmp/exo-linux-probe /tmp/linux.efi 60000000 /tmp/expected-prefix.elf > /tmp/prefix-witness.log
           grep -Fx 'LINUX_EFI_STOP stage=budget retired=60000000 calls=12' /tmp/prefix-witness.log
@@ -124,8 +126,9 @@ jobs:
           test "$(uname -m)" = aarch64
           image=/tmp/exoboot-efi-fixture/linux.efi
           printf '%s  %s\n' '83c9ad01c3198d234cdf451e416bb10f969c369b04855be1b5bcf9133b0c13cd' "$image" | sha256sum -c -
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends zstd libzstd1
+          test -s "$UBUNTU_APT_SOURCES"
+          sudo apt-get -o "Dir::Etc::sourcelist=$UBUNTU_APT_SOURCES" -o Dir::Etc::sourceparts=- update
+          sudo apt-get -o "Dir::Etc::sourcelist=$UBUNTU_APT_SOURCES" -o Dir::Etc::sourceparts=- install -y --no-install-recommends zstd libzstd1
           python3 _skr/tools/amd64_license_closure.py > /tmp/closure-arm64.json
           python3 - <<'PY'
           import json
