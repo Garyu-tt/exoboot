@@ -68,6 +68,8 @@ retained. This is not yet an automatically started background service.
 - [ ] Hardware watchdog activation, physical recovery and storage/DMA qualification.
 - [x] R62: resident ownership/handoff policy contract; host-model acceptance only.
 - [ ] Actual resident supervisor, memory/DMA isolation and qualified guest handoff.
+- [x] R63: Linux NetworkManager WLAN adapter (scan/status), mocked acceptance.
+- [ ] Physical Linux radio qualification, profile control and bare-metal PCIe WLAN port.
 - [ ] Preboot WLAN backend and measured ownership/handoff; reuse compatible existing drivers.
 - [ ] Packet routing/bridge/NAT, DHCP/ARP and network conflict validation.
 - [ ] Shared WLAN control plane and protected network profile store.
