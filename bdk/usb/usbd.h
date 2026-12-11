@@ -234,6 +234,7 @@ int exo_usb_mux_begin(u16 vid,u16 pid,bool provisioned);
 void exo_usb_screen_set_source(const void *(*source)(void));
 void exo_usb_admin_set_key(const u8 *key);
 void exo_usb_admin_set_ui(u32 (*route)(void),bool (*power_allowed)(void));
+void exo_usb_admin_set_pcie_evidence(bool (*capture)(u32 words[8]));
 u32 exo_usb_admin_take_action(void);
 int exo_usb_admin_pointer(u32 *x,u32 *y);
 void exo_usb_admin_cancel_pointer(void);

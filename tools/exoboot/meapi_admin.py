@@ -62,6 +62,17 @@ class Client:
         if len(data)!=8:raise ValueError("invalid info response")
         samples,can_power=struct.unpack("<II",data)
         return rev,route,samples,can_power
+    def pcie_evidence(self):
+        st,version,size,data=self.request(words(0x20a))
+        if version!=1 or size!=32 or len(data)!=32:
+            raise ValueError("invalid PCIe evidence envelope")
+        chip,flags,board,clamp,base,misc,aux,decoded=struct.unpack("<8I",data)
+        if (chip,board) not in ((1,1),(2,2),(2,3),(2,4)) or flags>255 or decoded!=int(chip==1):
+            raise ValueError("invalid PCIe evidence identity")
+        if 0xffffffff in (clamp,base,misc,aux):
+            raise ValueError("invalid PCIe register sample")
+        return dict(chip=chip,flags=flags,board=board,clamp_raw=clamp,
+                    plle_base=base,plle_misc=misc,plle_aux=aux,decoded=decoded)
     def stage(self,image):
         if not 0xa0<=len(image)<=2*1024*1024 or image[0x98:0x9c]!=b"GCTC":
             raise ValueError("invalid Nyx image")
@@ -99,6 +110,7 @@ def main():
     s=p.add_subparsers(dest="cmd",required=True)
     s.add_parser("probe")
     s.add_parser("info")
+    s.add_parser("pcie-evidence")
     s.add_parser("abort")
     s.add_parser("reload")
     s.add_parser("reboot")
@@ -134,6 +146,9 @@ def main():
         elif a.cmd=="info":
             rev,route,samples,can_power=c.info()
             print(f"Revision={rev} Route={route} PointerSamples={samples} PowerAllowed={can_power}")
+        elif a.cmd=="pcie-evidence":
+            import json
+            print(json.dumps(c.pcie_evidence(),sort_keys=True))
         elif a.cmd=="abort":c.request(words(0x207));print("RAM upload aborted")
         elif a.cmd=="stage":print("Staged SHA256:",c.stage(a.image.read_bytes()))
         elif a.cmd=="activate":c.activate(bytes.fromhex(a.sha256));print("Activated; reload separately")

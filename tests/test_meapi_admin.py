@@ -34,6 +34,25 @@ class Admin(unittest.TestCase):
         for args in [(1<<14,),(-1,),(0,(0,4096,0,0)),(0,(0,0,0,0),(256,0))]:
             with self.assertRaises(ValueError):c.gamepad(*args)
         self.assertEqual(len(calls),2)
+    def test_pcie_evidence(self):
+        key=b"k"*32;nonce=b"n"*32
+        response=(0,1,32,words(1,63,1,0,1<<31,1<<11,1<<24,1))
+        def exchange(raw,seq):
+            self.assertEqual(raw[24:60],sign(key,nonce,7,seq,words(0x20a)))
+            return response
+        c=Client(exchange,key,7);c.nonce=nonce
+        self.assertEqual(c.pcie_evidence()["flags"],63)
+        for board in (2,3,4):
+            response=(0,1,32,words(2,7,board,0,0,0,0,0))
+            self.assertEqual(c.pcie_evidence()["board"],board)
+        for response in ((0,2,32,words(*range(8))),
+                         (0,1,31,words(*range(8))),
+                         (0,1,32,b"x"),
+                         (0,1,32,words(2,7,1,0,0,0,0,0)),
+                         (0,1,32,words(1,256,1,0,0,0,0,1)),
+                         (0,1,32,words(1,7,1,0xffffffff,0,0,0,1)),
+                         (0,1,32,words(2,7,2,0,0,0,0,1))):
+            with self.assertRaises(ValueError):c.pcie_evidence()
     def test_stage(self):
         key=b"k"*32;nonce=b"n"*32;data=bytearray();expected=0
         def exchange(raw,seq):

@@ -2589,6 +2589,19 @@ static u32 _exo_admin_route(void)
 {
     return exo_tabview?lv_tabview_get_tab_act(exo_tabview):0xffffffffu;
 }
+/* Fixed, read-only register evidence. No PADCTL, PCIe aperture, or arbitrary
+ * addresses. A failed sample is denied rather than filled with zeros. */
+static bool _exo_admin_pcie_evidence(u32 words[8])
+{
+    if(do_auto_reload||!exo_passive_trial||!exo_mux_trial)return false;
+    struct pr_power_evidence e;
+    struct pr_board_profile board;
+    if(!pr_bdk_power_evidence(&e)||!pr_bdk_board_profile(e.chip,&board))return false;
+    words[0]=e.chip;words[1]=e.flags;words[2]=board.board;
+    words[3]=e.clamp_raw;words[4]=e.plle_base;words[5]=e.plle_misc;
+    words[6]=e.plle_aux;words[7]=e.decoded;
+    return true;
+}
 static bool _exo_admin_power_allowed(void)
 {
     return !do_auto_reload&&!nyx_options_get_ini_changes_made()&&!exo_interface_dirty();
@@ -3313,6 +3326,7 @@ void nyx_load_and_run()
 	}
 
 	exo_usb_admin_set_ui(_exo_admin_route,_exo_admin_power_allowed);
+	exo_usb_admin_set_pcie_evidence(_exo_admin_pcie_evidence);
 	_exo_passive_load();
 	// Gui loop.
 	if (h_cfg.t210b01)

@@ -53,8 +53,15 @@ static unsigned pad_calls;
 static size_t admin_test(uint32_t gen,const struct meapi_packet *p,uint8_t *out,
         uint32_t *st,uint32_t *a,uint32_t *b){
     (void)gen;(void)out;
-    assert(exo_cmd_get(p->payload)==MA_GAMEPAD);
-    ++pad_calls;*st=ML_OK;*a=*b=0;return 0;
+    uint32_t op=exo_cmd_get(p->payload);
+    assert(op==MA_GAMEPAD||op==MA_PCIE_EVIDENCE);
+    ++pad_calls;*st=ML_OK;*a=*b=0;
+    if(op==MA_PCIE_EVIDENCE){
+        *a=MA_PCIE_EVIDENCE_VERSION;*b=MA_PCIE_EVIDENCE_WORDS*4;
+        for(unsigned i=0;i<MA_PCIE_EVIDENCE_WORDS;i++)exo_cmd_put(out+i*4,i);
+        return *b;
+    }
+    return 0;
 }
 int main(void){
     window_test();
@@ -63,8 +70,14 @@ int main(void){
     f.link.admin=admin_test;
     request(0,1,4000,MA_GAMEPAD);steps(24);
     assert(pad_calls==1&&f.responses[f.replies-1][2]==ML_OK);
-    request(0,2,4000,MA_GAMEPAD+1);steps(24);
-    assert(pad_calls==1&&f.responses[f.replies-1][2]==ML_DENIED);
+    request(0,2,4000,MA_PCIE_EVIDENCE);steps(24);
+    assert(pad_calls==2&&f.responses[f.replies-1][2]==ML_OK);
+    assert(exo_cmd_get(f.tx+16)==44&&exo_cmd_get(f.tx+28)==1&&exo_cmd_get(f.tx+32)==32);
+    for(unsigned i=0;i<8;i++)assert(exo_cmd_get(f.tx+36+4*i)==i);
+    request(0,3,4000,MA_PCIE_EVIDENCE+1);steps(24);
+    assert(pad_calls==2&&f.responses[f.replies-1][2]==ML_DENIED);
+    request(1,1,4000,MA_PCIE_EVIDENCE);steps(24);
+    assert(pad_calls==2&&f.responses[f.replies-1][2]==ML_DENIED);
   for(unsigned cycle=1;cycle<=200;cycle++){
     memset(&f,0,sizeof f);
     assert(meapi_link_start(&f.link,f.rx,f.tx));hello(cycle);steps(24);
