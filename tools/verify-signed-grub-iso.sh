@@ -29,7 +29,7 @@ assert_digest() {
 assert_digest "$grub" 970bccf30d50a10b6f8559474a8de0f61218431c0f969a22231f8c8542573565
 assert_digest "$ca" 079646974bce09b1f04da67bd722d1fb0947ae4c4010bccdbba52d5b23cbf1a2
 # Only replay the known lab source; do not borrow artifacts from a working tree.
-skr_commit=63935b74d5875048aee28bb586098a60f5705428
+skr_commit=0ee4791ea7dbc1b309d93ce2529f3b331e8a4c23
 temp_dir=$(mktemp -d)
 trap 'rm -rf -- "$temp_dir"' EXIT
 mkdir "$temp_dir/skr" "$temp_dir/tree"

@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Garyu-tt/skrillex
-          ref: 63935b74d5875048aee28bb586098a60f5705428
+          ref: 0ee4791ea7dbc1b309d93ce2529f3b331e8a4c23
           path: _skr-iso-witness
           persist-credentials: false
       - name: Replay signed package bytes from a disposable ISO
@@ -46,6 +46,8 @@ jobs:
           runner=$source_dir/tools/verify-signed-grub-iso.sh
           skr=$source_dir/_skr-iso-witness
           bash "$runner" "$image" "$ca" "$skr"
+          make -s -j2 -C "$skr" build/debian-grub-entry build/debian-grub-map
+          /usr/bin/python3 "$skr/experiments/efi_host/test_debian_grub_preflight.py" --next-service "$image" "$ca"
           check_rejection() {
             local input=$1 anchor=$2 expected=$3 status=0
             bash "$runner" "$input" "$anchor" "$skr" >reject.log 2>&1 || status=$?
