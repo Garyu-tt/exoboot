@@ -90,4 +90,13 @@ static inline int exo_runtime_take_result(struct exo_usb_runtime *rt,
     *rt = (struct exo_usb_runtime){0};
     return 1;
 }
+/* A completed short report is an error. Acknowledged cancellation is
+ * normal only after an explicit stop; a transport timeout must be visible. */
+static inline int exo_hid_report_failed(enum exo_xfer_state terminal,
+    uint32_t actual, uint32_t requested, int stopping)
+{
+    if (terminal == EXO_XFER_COMPLETE)
+        return actual != requested;
+    return terminal != EXO_XFER_CANCELLED || !stopping;
+}
 #endif

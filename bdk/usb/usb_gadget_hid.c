@@ -473,7 +473,7 @@ static int _hid_runtime_edci(usb_ctxt_t *usbs, u32 polling_time, u32 report_size
 			{
 				cancel_requested = false;
 				notified = false;
-				if (terminal == EXO_XFER_COMPLETE && actual != report_size)
+				if (exo_hid_report_failed(terminal, actual, report_size, stopping))
 				{
 					result = 1;
 					stopping = true;

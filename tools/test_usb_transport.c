@@ -16,6 +16,12 @@ MOCK(xdci, xdci, xdci_calls)
 
 int main(void)
 {
+    assert(!exo_hid_report_failed(EXO_XFER_COMPLETE, 32, 32, 0));
+    assert(exo_hid_report_failed(EXO_XFER_COMPLETE, 31, 32, 0));
+    assert(exo_hid_report_failed(EXO_XFER_COMPLETE, 31, 32, 1));
+    assert(!exo_hid_report_failed(EXO_XFER_CANCELLED, 0, 32, 1));
+    assert(exo_hid_report_failed(EXO_XFER_CANCELLED, 0, 32, 0));
+    assert(exo_hid_report_failed(EXO_XFER_CANCEL_REQUIRED, 0, 32, 1));
     unsigned char buffer[64];
     struct exo_usb_transport t = {0};
     enum exo_xfer_state state = EXO_XFER_PENDING;
