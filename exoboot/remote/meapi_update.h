@@ -7,7 +7,7 @@ enum ma_act_result {
     ACT_NO_MEMORY=4, ACT_READ_FAILED=5, ACT_HASH_FAILED=6,
     ACT_HASH_MISMATCH=7, ACT_NO_ACTIVE=8, ACT_BACKUP_PATH=9,
     ACT_BACKUP_FAILED=10, ACT_PROMOTE_FAILED=11, ACT_VERIFY_FAILED=12,
-    ACT_ROLLBACK_FAILED=13, ACT_BUSY=14, ACT_VERIFY_OLD_FAILED=15
+    ACT_ROLLBACK_FAILED=13, ACT_BUSY=14, ACT_VERIFY_OLD_FAILED=15, ACT_BOOT_TRACKED=16
 };
 struct ma_act_report { uint32_t code, detail; };
 /* Paths and I/O are owned by the firmware adapter; no arbitrary host paths.

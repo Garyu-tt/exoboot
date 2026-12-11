@@ -35,6 +35,7 @@
 #include "../../../exoboot/storage/qcow2_ro.h"
 #include "../../../exoboot/storage/partition_inspect.h"
 #include "../../../exoboot/remote/export.h"
+#include "../../../exoboot/core/nyx_boot_sd.h"
 #include "../../../bootloader/skrillex_route.h"
 
 #include <exo_ui_theme.h>
@@ -2640,6 +2641,28 @@ static void _exo_passive_load(void)
     exo_usb_screen_set_source(exo_passive_trial&&exo_mux_trial?_exo_screen_source:NULL);
     exo_passive_last=get_tmr_ms()-2000;
 }
+static void _exo_boot_confirm_tick(void)
+{
+    static bool done,started;
+    static u32 at;
+    if(done)return;
+    if(!disp_init_done||do_auto_reload){started=false;return;}
+    u32 now=get_tmr_ms();
+    if(!started){started=true;at=now;return;}
+    if((u32)(now-at)<NB_WAIT_MS)return;
+    done=true;
+    struct nb_state handoff,records[2],next;
+    for(unsigned i=0;i<sizeof handoff;i++){
+        ((u8 *)&handoff)[i]=nyx_str->rsdv0[i];nyx_str->rsdv0[i]=0;
+    }
+    if(!nb_valid(&handoff)||!handoff.pending)return;
+    bool mounted_here=!sd_get_card_mounted();
+    if(mounted_here&&sd_mount())return;
+    int i=nb_load(records);
+    if(i>=0&&nb_confirm(&next,&records[i],&handoff))
+        nb_store(i==0?1:0,&next);
+    if(mounted_here)sd_unmount();
+}
 static void _exo_passive_tick(void)
 {
     if(!exo_passive_trial)return;
@@ -3408,6 +3431,7 @@ void nyx_load_and_run()
 		while (true)
 		{
 			lv_task_handler();
+            _exo_boot_confirm_tick();
             _exo_passive_tick();
 			usleep(400);
 		}
@@ -3420,6 +3444,7 @@ void nyx_load_and_run()
 			minerva_change_freq(FREQ_1600);  // Takes 295 us.
 
 			lv_task_handler();
+            _exo_boot_confirm_tick();
             _exo_passive_tick();
 
 			minerva_change_freq(FREQ_800);   // Takes 80 us.

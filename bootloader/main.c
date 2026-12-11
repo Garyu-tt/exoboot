@@ -23,6 +23,7 @@
 
 #include "config.h"
 #include "../exoboot/core/nyx_recovery.h"
+#include "../exoboot/core/nyx_boot_sd.h"
 #include "skrillex_route.h"
 #include "gfx/logos.h"
 #include "gfx/tui.h"
@@ -632,7 +633,7 @@ out:
 
 static void *_nyx_recovery_read(void *ctx, int slot)
 {
-    (void)ctx;
+    struct nb_state *handoff=ctx;
     char backup[]="exoboot/fallback/usb-nyx-prev-00.bin";
     const char *path="bootloader/sys/exoboot-nyx.bin";
     if(slot>=0){
@@ -652,6 +653,21 @@ static void *_nyx_recovery_read(void *ctx, int slot)
         free(image);
         return NULL;
     }
+    if(slot==EXO_NYX_ACTIVE){
+        u8 expected[32],actual[32] __attribute__((aligned(64)));
+        int enabled=nb_read(NB_MANIFEST,expected,sizeof expected);
+        if(enabled){
+            struct nb_state records[2];
+            int i=nb_load(records);
+            if(enabled!=1||i==-2||se_sha_hash_256_oneshot(actual,image,size)||
+               memcmp(actual,expected,32)||
+               !nb_prepare(handoff,i<0?NULL:&records[i],actual)||
+               !nb_store(i==0?1:0,handoff)){
+                memset(handoff,0,sizeof *handoff);
+                free(image);return NULL;
+            }
+        }
+    }
     return image;
 }
 
@@ -659,7 +675,12 @@ static void _nyx_load_run()
 {
     if(!sd_get_card_mounted())return;
     int slot;
-    u8 *nyx=exo_nyx_select(NULL,_nyx_recovery_read,&slot);
+    struct nb_state handoff={0};
+    /* rsdv0 is an unused ABI-preserved region shared with Nyx. */
+    for(unsigned i=0;i<sizeof handoff;i++)nyx_str->rsdv0[i]=0;
+    u8 *nyx=exo_nyx_select(&handoff,_nyx_recovery_read,&slot);
+    if(slot==EXO_NYX_ACTIVE&&nb_valid(&handoff))
+        for(unsigned i=0;i<sizeof handoff;i++)nyx_str->rsdv0[i]=((u8 *)&handoff)[i];
     if(!nyx){
         WPRINTF("No usable Exoboot frontend or recovery image.\n");
         return;

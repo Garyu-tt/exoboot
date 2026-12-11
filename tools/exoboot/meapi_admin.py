@@ -15,7 +15,7 @@ def words(*v):return struct.pack("<"+"I"*len(v),*v)
 ACT_ERRORS={1:"SD_ERROR",2:"NO_CANDIDATE",3:"IMAGE_INVALID",4:"NO_MEMORY",
             5:"READ_FAILED",6:"HASH_FAILED",7:"HASH_MISMATCH",8:"NO_ACTIVE",
             9:"BACKUP_PATH",10:"BACKUP_FAILED",11:"PROMOTE_FAILED",12:"VERIFY_FAILED",
-            13:"ROLLBACK_FAILED",14:"BUSY",15:"VERIFY_OLD_FAILED"}
+            13:"ROLLBACK_FAILED",14:"BUSY",15:"VERIFY_OLD_FAILED",16:"BOOT_TRACKED"}
 class Client:
     def __init__(self,exchange,key,gen):
         self.exchange=exchange;self.key=key;self.gen=gen;self.seq=0

@@ -8,6 +8,7 @@
 #include "../../exoboot/remote/meapi_link.h"
 #include "../../exoboot/remote/meapi_admin.h"
 #include "../../exoboot/remote/meapi_update.h"
+#include "../../exoboot/core/nyx_boot_sd.h"
 #include "../../exoboot/remote/meapi_pad.h"
 #include "../../exoboot/remote/meapi_screen_pack.h"
 #include <libs/compr/lz4.h>
@@ -306,6 +307,9 @@ static struct ma_act_report admin_activate(const u8 *expected)
     struct ma_act_report v=ma_result(ACT_SD_ERROR,0);
     u8 actual[32] __attribute__((aligned(64)));
     if(mount_here&&sd_mount())return v;
+    u8 tracked_digest[32];
+    int tracked=nb_read(NB_MANIFEST,tracked_digest,sizeof tracked_digest);
+    if(tracked){v=ma_result(ACT_BOOT_TRACKED,tracked==1?0:1);goto done;}
     c.buf=malloc(MA_MAX_IMAGE);
     if(!c.buf){v=ma_result(ACT_NO_MEMORY,0);goto done;}
     v=admin_read_image(candidate,c.buf,&c.size,actual);
@@ -351,7 +355,7 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     switch(op){
     case MA_INFO:
         if(n==4){
-            *st=ML_OK;*a=40;*b=admin_route?admin_route():0xffffffffu;
+            *st=ML_OK;*a=42;*b=admin_route?admin_route():0xffffffffu;
             exo_cmd_put(out,admin_pointer_samples);
             exo_cmd_put(out+4,admin_power_allowed&&admin_power_allowed());
             return 8;
