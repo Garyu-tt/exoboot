@@ -2,6 +2,9 @@
 #include <assert.h>
 #include <stdio.h>
 #include "../nyx/nyx_gui/frontend/widgets/ipmi_verifier.h"
+#ifdef IV_MBEDTLS
+#include "../nyx/nyx_gui/frontend/widgets/ipmi_mbedtls.h"
+#endif
 #ifdef IV_OPENSSL
 #include <openssl/evp.h>
 #include <openssl/rand.h>
@@ -23,6 +26,8 @@ static int derive(void *ctx,const unsigned char *pw,size_t n,const unsigned char
 #ifdef IV_OPENSSL
     return PKCS5_PBKDF2_HMAC((const char *)pw,(int)n,salt,(int)sn,(int)rounds,
         EVP_sha256(),(int)dn,out);
+#elif defined(IV_MBEDTLS)
+    return iv_mbedtls_derive(NULL,pw,n,salt,sn,rounds,out,dn);
 #else
     /* Noncryptographic fixture only for architecture-independent contract tests. */
     for(size_t i=0;i<dn;i++)out[i]=pw[i%n]^salt[i%sn]^(unsigned char)i;
@@ -46,7 +51,7 @@ int main(void)
     assert(iv_valid(b,sizeof b)&&iv_verify(b,sizeof b,user,pw,sizeof pw-1,&p));
     assert(!iv_verify(b,sizeof b,other,pw,sizeof pw-1,&p));
     assert(!iv_verify(b,sizeof b,user,wrong,sizeof wrong-1,&p));
-#ifdef IV_OPENSSL
+#if defined(IV_OPENSSL) || defined(IV_MBEDTLS)
     static const unsigned char expected[32]={0x3c,0x19,0xff,0x2e,0x1b,0x92,0xce,0x8c,0x17,0xc3,0x49,0x5c,0x8e,0x6a,0x93,0x16,0x46,0x38,0x9f,0xc8,0x8a,0x0d,0xef,0x83,0x5e,0x46,0x67,0x26,0x41,0xcc,0xb4,0xa8};
     assert(!memcmp(expected,b+28,32));
 #endif

@@ -36,3 +36,16 @@ jobs:
           /tmp/exo-input-origin
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -DIV_OPENSSL tests/exoboot_ipmi_verifier.c -lcrypto -o /tmp/exo-iv
           /tmp/exo-iv
+  mbedtls-reference:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Mbed-TLS/mbedtls
+          ref: 82e69999f91126589a28b70dd75b69fbcabe2711
+          path: .deps/mbedtls
+          persist-credentials: false
+      - run: EXTRA_CFLAGS=-fsanitize=address,undefined sh tools/check_ipmi_mbedtls.sh .deps/mbedtls
