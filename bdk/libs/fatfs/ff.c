@@ -3684,7 +3684,7 @@ FRESULT f_guard_volume(FATFS *fs)
     for (unsigned i = 0; i < FF_VOLUMES; i++)
         if (FatFs[i] == fs) matches++;
     if (matches != 1) return FR_INVALID_OBJECT;
-    if (fs->open_handles) return FR_LOCKED;
+    if (fs->guarded_mount || fs->open_handles) return FR_LOCKED;
     if (disk_status(fs->pdrv) & STA_NOINIT) return FR_NOT_READY;
     fs->guarded_mount = 1;
     return FR_OK;

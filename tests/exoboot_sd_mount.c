@@ -60,6 +60,9 @@ int main(void)
     assert(sd_mount()==0&&f_volume_ready(&sd_fs,"0:"));cases++;
     assert(f_guard_volume(&sd_fs)==FR_OK);
     assert(sd_guard_active());
+    r=reads;w=writes;y=syncs;
+    assert(f_guard_volume(&sd_fs)==FR_LOCKED);
+    assert(reads==r&&writes==w&&syncs==y);cases++;
     s=starts;e=ends;
     assert(sd_init_retry(false)!=0&&sd_init_retry(true)!=0&&sd_initialize(true)!=0);
     assert(starts==s&&ends==e&&f_volume_ready(&sd_fs,"0:"));cases++;

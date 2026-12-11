@@ -705,6 +705,9 @@ static void _mmc_storage_parse_ext_csd(sdmmc_storage_t *storage)
 
 int mmc_storage_get_ext_csd(sdmmc_storage_t *storage)
 {
+    if (!_sdmmc_management_allowed(storage)) {
+        return 1;
+    }
 	sdmmc_cmd_t cmdbuf;
 	sdmmc_init_cmd(&cmdbuf, MMC_SEND_EXT_CSD, 0, SDMMC_RSP_TYPE_1, 0);
 
@@ -937,6 +940,9 @@ done:
 
 int sdmmc_storage_set_mmc_partition(sdmmc_storage_t *storage, u32 partition)
 {
+    if (!_sdmmc_management_allowed(storage)) {
+        return 1;
+    }
 	if (_mmc_storage_switch(storage, SDMMC_SWITCH(MMC_SWITCH_MODE_WRITE_BYTE, EXT_CSD_PART_CONFIG, partition)))
 		return 1;
 
@@ -1142,6 +1148,9 @@ void sd_storage_get_vendor_info(sdmmc_storage_t *storage, sd_vendor_info_t *info
 
 int sd_storage_get_ext_reg(sdmmc_storage_t *storage, u8 fno, u8 page, u16 address, u32 len, void *buf)
 {
+    if (!_sdmmc_management_allowed(storage) || !buf || !len || len > 512) {
+        return 1;
+    }
 	if (!(storage->scr.cmds & BIT(2)))
 		return 1;
 
@@ -1382,6 +1391,9 @@ static void _sd_storage_parse_scr(sdmmc_storage_t *storage)
 
 int sd_storage_get_scr(sdmmc_storage_t *storage)
 {
+    if (!_sdmmc_management_allowed(storage)) {
+        return 1;
+    }
 	u8 buf[8] __attribute__ ((aligned(SDMMC_ADMA_ADDR_ALIGN)));
 
 	sdmmc_cmd_t cmdbuf;
@@ -1624,6 +1636,9 @@ static int _sd_storage_set_card_bus_speed(sdmmc_storage_t *storage, u32 hs_type,
 
 int sd_storage_get_fmodes(sdmmc_storage_t *storage, u8 *buf, sd_func_modes_t *fmodes)
 {
+    if (!_sdmmc_management_allowed(storage) || !fmodes) {
+        return 1;
+    }
 	if (!buf)
 		buf = (u8 *)SDMMC_ALT_DMA_BUFFER;
 
@@ -1781,6 +1796,9 @@ static int _sd_storage_set_hs25_bus_speed(sdmmc_storage_t *storage)
 
 bool sd_storage_get_ddr200_support(sdmmc_storage_t *storage)
 {
+    if (!_sdmmc_management_allowed(storage)) {
+        return false;
+    }
 	// DDR200 CID reserved/SCR vendor (hex):
 	// Samsung 0x1B: A 00000000
 	// Longsys 0xAD: A 00000000
@@ -1921,6 +1939,9 @@ static void _sd_storage_parse_ssr(sdmmc_storage_t *storage)
 
 int sd_storage_parse_perf_enhance(sdmmc_storage_t *storage, u8 fno, u8 page, u16 offset, u8 *buf)
 {
+    if (!_sdmmc_management_allowed(storage) || !buf) {
+        return 1;
+    }
 	// Check status reg for support.
 	storage->ser.cache = (storage->ssr.perf_enhance >> 2) & BIT(0);
 	storage->ser.cmdq  = (storage->ssr.perf_enhance >> 3) & 0x1F;
@@ -1978,6 +1999,9 @@ static void _sd_storage_parse_ext_reg(sdmmc_storage_t *storage, u8 *buf, u16 *ad
 
 void sd_storage_get_ext_regs(sdmmc_storage_t *storage, u8 *buf)
 {
+    if (!_sdmmc_management_allowed(storage) || !buf) {
+        return;
+    }
 	DREGPRINTF("SD Extension Registers:\n\n");
 
 	if (!(storage->scr.cmds & BIT(2)))
@@ -2001,6 +2025,9 @@ void sd_storage_get_ext_regs(sdmmc_storage_t *storage, u8 *buf)
 
 int sd_storage_get_ssr(sdmmc_storage_t *storage)
 {
+    if (!_sdmmc_management_allowed(storage)) {
+        return 1;
+    }
 	sdmmc_cmd_t cmdbuf;
 	u8 *buf = storage->raw_ext_csd;
 

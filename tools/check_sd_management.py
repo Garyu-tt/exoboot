@@ -13,6 +13,15 @@ end = source[source.index("int sdmmc_storage_end("):source.index("static int _sd
 for name in ("sdmmc_storage_vendor_cmd", "sdmmc_storage_gen_cmd", "sdmmc_storage_vendor_sandisk_report"):
     body = source.split("int " + name + "(", 1)[1].split("{", 1)[1]
     assert body.lstrip().startswith("if (!_sdmmc_management_allowed(storage)")
+diagnostics = [
+    "sd_storage_get_ext_reg", "sd_storage_get_scr", "sd_storage_get_ssr",
+    "sd_storage_get_fmodes", "sd_storage_get_ddr200_support",
+    "sd_storage_parse_perf_enhance", "sd_storage_get_ext_regs",
+    "mmc_storage_get_ext_csd", "sdmmc_storage_set_mmc_partition",
+]
+for name in diagnostics:
+    body = source.split(("bool " if name=="sd_storage_get_ddr200_support" else "void " if name=="sd_storage_get_ext_regs" else "int ") + name + "(", 1)[1].split("{", 1)[1]
+    assert body.lstrip().startswith("if (!_sdmmc_management_allowed(storage)"), name
 body = source.split("int sdmmc_storage_init_sd(", 1)[1].split("{", 1)[1]
 assert body.lstrip().startswith("if (!storage || !sdmmc || sd_guard_active())")
 preamble = r"""
