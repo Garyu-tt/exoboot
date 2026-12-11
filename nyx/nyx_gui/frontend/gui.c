@@ -2556,8 +2556,9 @@ static void _exo_wlan_keyboard_update(void)
         char c=wk_key(wlan_keyboard_preview.page,i),label[2]={c,0};
         lv_label_set_text(lv_obj_get_child(key,NULL),c==' '?"Space":label);
         lv_obj_align(lv_obj_get_child(key,NULL),NULL,LV_ALIGN_CENTER,0,0);
-        lv_obj_set_click(key,c!=0);
-        lv_btn_set_state(key,c?LV_BTN_STATE_REL:LV_BTN_STATE_INA);
+        bool allowed=c&&(!ipmi_edit.field||im_char(ipmi_edit.field,c));
+        lv_obj_set_click(key,allowed);
+        lv_btn_set_state(key,allowed?LV_BTN_STATE_REL:LV_BTN_STATE_INA);
     }
 }
 static lv_res_t _exo_wlan_key(lv_obj_t *btn)
@@ -2630,9 +2631,17 @@ static lv_res_t _exo_keyboard_open(enum im_field field)
     if(field==IM_HOSTNAME)memcpy(ipmi_edit.text,ipmi_draft.hostname,sizeof ipmi_edit.text);
     else if(field==IM_USERNAME)memcpy(ipmi_edit.text,ipmi_draft.username,sizeof ipmi_draft.username);
     else if(field==IM_PORT)s_printf(ipmi_edit.text,"%d",ipmi_draft.port);
+    else if(field>=IM_ADDRESS&&field<=IM_DNS){
+        uint32_t a=field==IM_ADDRESS?ipmi_draft.address:field==IM_MASK?ipmi_draft.mask:
+            field==IM_GATEWAY?ipmi_draft.gateway:ipmi_draft.dns;
+        s_printf(ipmi_edit.text,"%d.%d.%d.%d",(int)(a>>24),(int)((a>>16)&255),
+            (int)((a>>8)&255),(int)(a&255));
+    }
     ipmi_edit.length=strlen(ipmi_edit.text);
     wlan_keyboard_win=exo_create_detail_window(field==IM_HOSTNAME?"IPMI / Hostname":
-        field==IM_USERNAME?"IPMI / Username":field==IM_PORT?"IPMI / HTTPS Port":"Wi-Fi Keyboard / Preview",NULL);
+        field==IM_USERNAME?"IPMI / Username":field==IM_PORT?"IPMI / HTTPS Port":
+        field==IM_ADDRESS?"IPMI / IPv4 Address":field==IM_MASK?"IPMI / Subnet Mask":
+        field==IM_GATEWAY?"IPMI / Gateway":field==IM_DNS?"IPMI / DNS":"Wi-Fi Keyboard / Preview",NULL);
     lv_obj_t *content=lv_win_get_content(wlan_keyboard_win);
     lv_page_set_scrl_layout(content,LV_LAYOUT_OFF);
     lv_page_set_scrl_fit(content,false,false);
@@ -2677,6 +2686,49 @@ static lv_res_t _exo_ipmi_mdns(lv_obj_t *btn)
     lv_label_set_text(lv_obj_get_child(btn,NULL),ipmi_draft.mdns?"mDNS draft: On":"mDNS draft: Off");
     return LV_RES_OK;
 }
+static lv_res_t _exo_ipmi_address(lv_obj_t *btn)
+{(void)btn;return _exo_keyboard_open(IM_ADDRESS);}
+static lv_res_t _exo_ipmi_mask(lv_obj_t *btn)
+{(void)btn;return _exo_keyboard_open(IM_MASK);}
+static lv_res_t _exo_ipmi_gateway(lv_obj_t *btn)
+{(void)btn;return _exo_keyboard_open(IM_GATEWAY);}
+static lv_res_t _exo_ipmi_dns(lv_obj_t *btn)
+{(void)btn;return _exo_keyboard_open(IM_DNS);}
+static lv_res_t _exo_ipmi_ip_mode(lv_obj_t *btn)
+{
+    ipmi_draft.static_ipv4=!ipmi_draft.static_ipv4;
+    lv_label_set_text(lv_obj_get_child(btn,NULL),ipmi_draft.static_ipv4?"Mode: Static IPv4":"Mode: DHCP");
+    return LV_RES_OK;
+}
+static lv_res_t _exo_ipmi_check_ipv4(lv_obj_t *btn)
+{
+    (void)btn;
+    static const char *map[]={"OK",""};
+    lv_obj_t *mbox=exo_modal_create(640);
+    lv_mbox_set_text(mbox,im_ipv4_ready(&ipmi_draft)?
+        "IPv4 draft valid. Not applied.":
+        "Invalid IPv4 draft. Check address, mask and gateway.");
+    lv_mbox_add_btns(mbox,map,nyx_mbox_action);
+    exo_modal_present(mbox);
+    return LV_RES_OK;
+}
+static lv_res_t _exo_ipmi_ipv4(lv_obj_t *btn)
+{
+    (void)btn;
+    if(exo_detail_count>=EXO_DETAIL_LIMIT)return LV_RES_OK;
+    lv_obj_t *win=exo_create_detail_window("IPMI / IPv4 Configuration",NULL);
+    lv_obj_t *content=lv_win_get_content(win);
+    exo_ui_page(content,"Management IPv4","RAM draft only. No network changes. 0.0.0.0 means no gateway / DNS.");
+    exo_ui_row(content,0,0,ipmi_draft.static_ipv4?"Mode: Static IPv4":"Mode: DHCP",
+        EXO_HELP_CONFIG "Choose address method. Static fields ignored in DHCP.",_exo_ipmi_ip_mode);
+    exo_ui_row(content,0,1,"IPv4 Address",EXO_HELP_CONFIG "Dedicated management endpoint.",_exo_ipmi_address);
+    exo_ui_row(content,0,2,"Subnet Mask",EXO_HELP_CONFIG "Contiguous LAN mask /1 to /30.",_exo_ipmi_mask);
+    exo_ui_row(content,0,3,"Default Gateway",EXO_HELP_CONFIG "Optional, same subnet.",_exo_ipmi_gateway);
+    exo_ui_row(content,0,4,"DNS Server",EXO_HELP_CONFIG "Optional IPv4 resolver.",_exo_ipmi_dns);
+    exo_ui_row(content,0,5,"Validate draft",EXO_HELP_READ "Check complete IPv4 configuration; no apply.",_exo_ipmi_check_ipv4);
+    lv_page_set_scrl_height(content,500);
+    return LV_RES_OK;
+}
 static lv_res_t _exo_ipmi_settings(lv_obj_t *btn)
 {
     (void)btn;
@@ -2688,8 +2740,7 @@ static lv_res_t _exo_ipmi_settings(lv_obj_t *btn)
     exo_ui_row(content,0,2,"HTTPS port",EXO_HELP_CONFIG "Edit proposed browser port.",_exo_ipmi_port);
     exo_ui_row(content,0,3,ipmi_draft.mdns?"mDNS draft: On":"mDNS draft: Off",
         EXO_HELP_CONFIG "Toggle proposed .local discovery.",_exo_ipmi_mdns);
-    lv_obj_t *ip=exo_ui_row(content,0,4,"IP configuration",EXO_HELP_UNAVAILABLE "DHCP / static IPv4 pending.",NULL);
-    lv_obj_set_click(ip,false);lv_btn_set_state(ip,LV_BTN_STATE_INA);
+    exo_ui_row(content,0,4,"IP configuration",EXO_HELP_MENU "DHCP / static IPv4 draft.",_exo_ipmi_ipv4);
     lv_obj_t *auth=exo_ui_row(content,0,5,"Password / TLS",EXO_HELP_UNAVAILABLE "Protected input and credential backend pending.",NULL);
     lv_obj_set_click(auth,false);lv_btn_set_state(auth,LV_BTN_STATE_INA);
     lv_page_set_scrl_height(content,500);

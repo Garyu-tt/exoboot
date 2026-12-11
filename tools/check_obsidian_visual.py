@@ -276,11 +276,20 @@ class ObsidianGeometry(unittest.TestCase):
         body = function(GUI, "static lv_res_t _exo_ipmi_settings")
         self.assertIn("RAM draft only. Browser service disabled.", body)
         self.assertIn("lv_obj_set_click(auth,false)", body)
-        self.assertIn("lv_obj_set_click(ip,false)", body)
+        self.assertIn("_exo_ipmi_ipv4", body)
         self.assertIn("im_commit(&ipmi_draft,&ipmi_edit)", GUI)
         self.assertIn("ipmi_edit=(struct im_edit){0};ipmi_edit_status=NULL;", GUI)
         self.assertLessEqual(88+5*62+52,500)
         self.assertLessEqual(414+52,500)
+
+    def test_r68n18_ipv4_draft(self):
+        body = function(GUI, "static lv_res_t _exo_ipmi_ipv4")
+        for name in ("_exo_ipmi_ip_mode","_exo_ipmi_address","_exo_ipmi_mask",
+                     "_exo_ipmi_gateway","_exo_ipmi_dns","_exo_ipmi_check_ipv4"):
+            self.assertIn(name,body)
+        self.assertIn("No network changes.",body)
+        self.assertIn("im_ipv4_ready(&ipmi_draft)",GUI)
+        self.assertLessEqual(88+5*62+52,500)
 
     def test_r68n4_wlan_snapshot(self):
         body = function(GUI, "static lv_res_t _exo_wlan_networks")
