@@ -10,15 +10,8 @@
 #include <assert.h>
 #include <limits.h>
 #include "../exoboot/core/wlan_supplicant_time.h"
-static union { uint64_t align; unsigned char data[262144]; } heap;
-static size_t used;
-struct _reent;
-void *_sbrk_r(struct _reent *r,ptrdiff_t amount)
-{
-    (void)r;
-    if(amount<0||(size_t)amount>sizeof heap.data-used)return (void *)-1;
-    void *p=heap.data+used;used+=(size_t)amount;return p;
-}
+#include "../exoboot/core/wlan_supplicant_memory.h"
+static _Alignas(16) unsigned char arena[65536];
 extern int exo_lab_random(void *,size_t);
 int os_get_random(unsigned char *buf,size_t len)
 {
@@ -28,11 +21,6 @@ int os_get_random(unsigned char *buf,size_t len)
         buf+=n;len-=(size_t)n;
     }
     return 0;
-}
-void *os_zalloc(size_t n){return calloc(1,n);}
-void *os_memdup(const void *src,size_t n)
-{
-    void *p=malloc(n);if(p&&src)memcpy(p,src,n);return p;
 }
 int os_memcmp_const(const void *a,const void *b,size_t n)
 {
@@ -51,11 +39,17 @@ int os_get_time(struct os_time *t)
  * when the first authenticator retry advances virtual time. */
 #define LAB_COUNTER_START (UINT32_MAX-100u)
 int eloop_init(void)
-{return wso_begin()&&wso_poll_counter(LAB_COUNTER_START,1,1)==0?0:-1;}
+{return wsm_begin(arena,sizeof arena)&&wso_begin()&&wso_poll_counter(LAB_COUNTER_START,1,1)==0?0:-1;}
 int exo_lab_next_timeout(void)
 {
     uint64_t due;
     if(!wso_next_due(&due))return 0;
     return wso_poll_counter(LAB_COUNTER_START+(uint32_t)due,1,1)==1;
 }
-void eloop_destroy(void){assert(wso_end()&&!wso_faulted());}
+void eloop_destroy(void)
+{
+    assert(wso_end()&&!wso_faulted());
+    assert(wsm_peak()>0&&wsm_peak()<=sizeof arena);
+    assert(wsm_end(1)&&!wsm_faulted());
+    for(size_t i=0;i<sizeof arena;i++)assert(!arena[i]);
+}

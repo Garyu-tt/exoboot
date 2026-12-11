@@ -10,7 +10,7 @@ lab=
 if [ -n "${3:-}" ]; then lab=$(realpath -m "$3"); fi
 if [ -n "${2:-}" ]; then elf=$(realpath -m "$2"); fi
 lab_defs=
-if [ -n "$lab" ]; then lab_defs=-DCONFIG_NO_RANDOM_POOL; fi
+if [ -n "$lab" ]; then lab_defs="-DCONFIG_NO_RANDOM_POOL -DEXO_WPA_ARENA"; fi
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT HUP INT TERM
 tar -xzf "$archive" -C "$out"
@@ -27,7 +27,7 @@ for f in rsn_supp/wpa.c rsn_supp/wpa_ie.c rsn_supp/pmksa_cache.c \
     "${CC:-arm-none-eabi-gcc}" -march=armv4t -mtune=arm7tdmi -Os -std=gnu11 \
         -ffreestanding -ffunction-sections -fdata-sections \
         -DCONFIG_NO_STDOUT_DEBUG -DCONFIG_NO_WPA_MSG -DCONFIG_CRYPTO_INTERNAL $lab_defs \
-        -include compat.h -I"$src" -I"$src/utils" \
+        -include compat.h -I"$root/exoboot/core" -I"$src" -I"$src/utils" \
         -c "$src/$f" -o "$(basename "$f" .c).o"
 done
 "${LD:-arm-none-eabi-ld}" -r -o core.o ./*.o
@@ -39,7 +39,7 @@ printf 'ARMv4T compile and relocatable link PASS; unresolved platform symbols re
 
 if [ -n "$elf" ]; then
     "${CC:-arm-none-eabi-gcc}" -march=armv4t -mtune=arm7tdmi -Os -ffreestanding \
-        -ffunction-sections -fdata-sections -include compat.h -I"$src" -I"$src/utils" \
+        -ffunction-sections -fdata-sections -include compat.h -I"$root/exoboot/core" -I"$src" -I"$src/utils" \
         -c "$root/tests/exoboot_wlan_armv4t.c" -o vector.o
     "${CC:-arm-none-eabi-gcc}" -march=armv4t -c "$root/tests/exoboot_wlan_armv4t_start.S" -o start.o
     "${CC:-arm-none-eabi-gcc}" -march=armv4t -nostartfiles --specs=nosys.specs \
@@ -53,15 +53,15 @@ if [ -n "$lab" ]; then
         "${CC:-arm-none-eabi-gcc}" -march=armv4t -mtune=arm7tdmi -Os -std=gnu11 \
             -ffreestanding -ffunction-sections -fdata-sections \
             -DCONFIG_NO_STDOUT_DEBUG -DCONFIG_NO_WPA_MSG -DCONFIG_CRYPTO_INTERNAL \
-            -DEXO_ARM_LAB -DCONFIG_NO_RANDOM_POOL -DCONFIG_NO_RADIUS -DCONFIG_NO_VLAN \
-            -include compat.h -I"$src" -I"$src/utils" -c "$src/$f" -o "lab-$(basename "$f" .c).o"
+            -DEXO_ARM_LAB -DEXO_WPA_ARENA -DCONFIG_NO_RANDOM_POOL -DCONFIG_NO_RADIUS -DCONFIG_NO_VLAN \
+            -include compat.h -I"$root/exoboot/core" -I"$src" -I"$src/utils" -c "$src/$f" -o "lab-$(basename "$f" .c).o"
     done
-    for f in tests/exoboot_wlan_arm_lab.c tests/exoboot_wlan_handshake.c bdk/net/meapi_wlan.c exoboot/core/wlan_supplicant_time.c; do
+    for f in tests/exoboot_wlan_arm_lab.c tests/exoboot_wlan_handshake.c bdk/net/meapi_wlan.c exoboot/core/wlan_supplicant_time.c exoboot/core/wlan_supplicant_memory.c; do
         "${CC:-arm-none-eabi-gcc}" -march=armv4t -mtune=arm7tdmi -Os -std=gnu11 \
             -ffreestanding -ffunction-sections -fdata-sections \
-            -DEXO_ARM_LAB -DCONFIG_NO_STDOUT_DEBUG -DCONFIG_NO_WPA_MSG \
+            -DEXO_ARM_LAB -DEXO_WPA_ARENA -DCONFIG_NO_STDOUT_DEBUG -DCONFIG_NO_WPA_MSG \
             -DCONFIG_NO_RANDOM_POOL -DCONFIG_NO_RADIUS -DCONFIG_NO_VLAN \
-            -include compat.h -I"$src" -I"$src/utils" -c "$root/$f" -o "lab-$(basename "$f" .c).o"
+            -include compat.h -I"$root/exoboot/core" -I"$src" -I"$src/utils" -c "$root/$f" -o "lab-$(basename "$f" .c).o"
     done
     "${CC:-arm-none-eabi-gcc}" -march=armv4t -c "$root/tests/exoboot_wlan_arm_lab_start.S" -o lab-start.o
     "${CC:-arm-none-eabi-gcc}" -march=armv4t -nostartfiles --specs=nosys.specs \

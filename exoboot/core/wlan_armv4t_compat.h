@@ -22,6 +22,13 @@
 #define bswap_16 __builtin_bswap16
 #define bswap_32 __builtin_bswap32
 #define bswap_64 __builtin_bswap64
+#ifdef EXO_WPA_ARENA
+#include "wlan_supplicant_memory.h"
+#define os_malloc wsm_malloc
+#define os_realloc wsm_realloc
+#define os_free wsm_free
+#define os_strdup wsm_strdup
+#endif
 #ifdef EXO_ARM_LAB
 struct in_addr { uint32_t s_addr; };
 typedef unsigned gid_t;

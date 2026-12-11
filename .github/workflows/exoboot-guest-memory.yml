@@ -28,6 +28,8 @@ jobs:
           /tmp/exo-nb
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_runtime.c -o /tmp/exo-wr
           /tmp/exo-wr
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_memory.c -o /tmp/exo-wm
+          /tmp/exo-wm
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_meapi_msgbuf_replay.c -o /tmp/exo-msgbuf
           /tmp/exo-msgbuf
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_meapi_escan.c bdk/net/meapi_wlan.c bdk/net/meapi_fullmac.c -o /tmp/exo-escan-san
