@@ -314,9 +314,66 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("lv_indev_get_act()",function(GUI,"static enum io_origin _exo_input_origin"))
         self.assertIn("source=virtual_now?IO_REMOTE_PAD",GUI)
         self.assertIn("remote_pointer_indev=lv_indev_drv_register(&remote_drv)",GUI)
-        self.assertIn("io_label(_exo_input_origin())",GUI)
+        self.assertIn("io_label(_exo_input_origin(btn))",GUI)
         self.assertIn("input_origin_preview=NULL",GUI)
-        self.assertIn("touch_origin.released=IO_UNKNOWN",GUI)
+        self.assertIn("touch_origin.gesture.released=IO_UNKNOWN",GUI)
+
+    def test_r68n25_native_release_context(self):
+        core=(ROOT/"bdk/libs/lvgl/lv_core/lv_indev.c").read_text()
+        # Compile the exact helper implementation with minimal LVGL types.
+        start=core.index("static lv_indev_t * indev_act;")
+        end=core.index("/**********************",start)
+        preamble=r"""
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stddef.h>
+enum { LV_INDEV_TYPE_POINTER=1, LV_INDEV_STATE_REL=0, LV_SIGNAL_RELEASED=2 };
+typedef struct obj lv_obj_t;
+struct obj { void (*signal_func)(lv_obj_t *,int,void *); };
+typedef struct {
+    struct { unsigned type; } driver;
+    struct { unsigned state,reset_query,drag_in_prog; lv_obj_t *act_obj; } proc;
+} lv_indev_t;
+"""
+        harness=r"""
+static lv_obj_t a,b;
+static lv_indev_t d;
+static unsigned calls;
+static void signal(lv_obj_t *obj,int sign,void *ctx){
+    assert(sign==LV_SIGNAL_RELEASED&&ctx==&d&&obj==&a);
+    assert(lv_indev_is_pointer_release(&a));
+    assert(!lv_indev_is_pointer_release(&b));
+    calls++;
+}
+int main(void){
+    a.signal_func=signal;
+    for(unsigned i=0;i<128;i++){
+        indev_act=i&1?&d:NULL;
+        indev_release_obj=i&2?&a:&b;
+        d.driver.type=i&4?LV_INDEV_TYPE_POINTER:0;
+        d.proc.state=i&8?LV_INDEV_STATE_REL:1;
+        d.proc.reset_query=!(i&16);
+        d.proc.drag_in_prog=!(i&32);
+        d.proc.act_obj=i&64?&a:&b;
+        assert(lv_indev_is_pointer_release(&a)==(i==127));
+        assert(!lv_indev_is_pointer_release(NULL));
+    }
+    indev_release_obj=NULL;
+    indev_signal_pointer_release(&a);
+    assert(calls==1&&!lv_indev_is_pointer_release(&a));
+    assert(!lv_indev_get_reset_serial());
+    return 0;
+}
+"""
+        with tempfile.TemporaryDirectory() as td:
+            src=Path(td)/"release.c"
+            exe=Path(td)/"release"
+            src.write_text(preamble+core[start:end]+harness)
+            subprocess.run(["cc","-std=c11","-Wall","-Wextra","-Werror",str(src),"-o",str(exe)],check=True)
+            subprocess.run([str(exe)],check=True)
+        self.assertEqual(core.count("indev_signal_pointer_release(proc->act_obj)"),2)
+        self.assertIn("++indev_reset_serial;",core)
 
     def test_r68n4_wlan_snapshot(self):
         body = function(GUI, "static lv_res_t _exo_wlan_networks")

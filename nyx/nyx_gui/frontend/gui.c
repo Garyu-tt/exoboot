@@ -445,16 +445,18 @@ static void _exo_clear_focus(void)
 }
 
 static u32 exo_local_input_at;
-static struct io_gesture touch_origin,pad_origin,pointer_origin;
+static struct io_context touch_origin,pad_origin,pointer_origin;
 static enum io_origin touch_sample,pad_sample;
 static lv_indev_t *remote_pointer_indev;
-static enum io_origin _exo_input_origin(void)
+static enum io_origin _exo_input_origin(lv_obj_t *target)
 {
     lv_indev_t *active=lv_indev_get_act();
     if(!active)return IO_UNKNOWN;
-    if(active==jc_drv_ctx.indev_touch)return touch_origin.released;
-    if(active==jc_drv_ctx.indev_jc)return pad_origin.released;
-    if(active==remote_pointer_indev)return pointer_origin.released;
+    uint32_t serial=lv_indev_get_reset_serial();
+    int native=lv_indev_is_pointer_release(target);
+    if(active==jc_drv_ctx.indev_touch)return io_context_take(&touch_origin,serial,native);
+    if(active==jc_drv_ctx.indev_jc)return io_context_take(&pad_origin,serial,native);
+    if(active==remote_pointer_indev)return io_context_take(&pointer_origin,serial,native);
     return IO_UNKNOWN;
 }
 static bool _exo_remote_pointer_read(lv_indev_data_t *data)
@@ -465,7 +467,7 @@ static bool _exo_remote_pointer_read(lv_indev_data_t *data)
     int pressed=exo_usb_admin_pointer(&x,&y);
     data->point.x=x;data->point.y=y;
     data->state=pressed?LV_INDEV_STATE_PR:LV_INDEV_STATE_REL;
-    io_sample(&pointer_origin,IO_REMOTE_POINTER,pressed!=0);
+    io_context_sample(&pointer_origin,lv_indev_get_reset_serial(),IO_REMOTE_POINTER,pressed!=0);
     return false;
 }
 static bool _fts_touch_read_raw(lv_indev_data_t *data)
@@ -525,9 +527,9 @@ static bool _fts_touch_read_raw(lv_indev_data_t *data)
 
 static bool _fts_touch_read(lv_indev_data_t *data)
 {
-    touch_sample=IO_UNKNOWN;touch_origin.released=IO_UNKNOWN;
+    touch_sample=IO_UNKNOWN;touch_origin.gesture.released=IO_UNKNOWN;
     bool more=_fts_touch_read_raw(data);
-    io_sample(&touch_origin,console_enabled?IO_UNKNOWN:touch_sample,data->state==LV_INDEV_STATE_PR);
+    io_context_sample(&touch_origin,lv_indev_get_reset_serial(),console_enabled?IO_UNKNOWN:touch_sample,data->state==LV_INDEV_STATE_PR);
     return more;
 }
 
@@ -1049,9 +1051,9 @@ console:
 
 static bool _jc_virt_mouse_read(lv_indev_data_t *data)
 {
-    pad_sample=IO_UNKNOWN;pad_origin.released=IO_UNKNOWN;
+    pad_sample=IO_UNKNOWN;pad_origin.gesture.released=IO_UNKNOWN;
     bool more=_jc_virt_mouse_read_raw(data);
-    io_sample(&pad_origin,console_enabled?IO_UNKNOWN:pad_sample,data->state==LV_INDEV_STATE_PR);
+    io_context_sample(&pad_origin,lv_indev_get_reset_serial(),console_enabled?IO_UNKNOWN:pad_sample,data->state==LV_INDEV_STATE_PR);
     return more;
 }
 
@@ -2624,7 +2626,7 @@ static lv_res_t _exo_wlan_key(lv_obj_t *btn)
         }
         else {
             wk_press(&wlan_keyboard_preview,i);
-            if(input_origin_preview)lv_label_set_text(input_origin_preview,io_label(_exo_input_origin()));
+            if(input_origin_preview)lv_label_set_text(input_origin_preview,io_label(_exo_input_origin(btn)));
         }
         _exo_wlan_keyboard_update();break;
     }

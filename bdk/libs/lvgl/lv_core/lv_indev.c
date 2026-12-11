@@ -50,6 +50,27 @@ static void indev_drag_throw(lv_indev_proc_t * state);
  *  STATIC VARIABLES
  **********************/
 static lv_indev_t * indev_act;
+/* Exoboot diagnostic context: valid only inside native pointer release. */
+static lv_obj_t *indev_release_obj;
+static uint32_t indev_reset_serial;
+uint32_t lv_indev_get_reset_serial(void)
+{
+    return indev_reset_serial;
+}
+bool lv_indev_is_pointer_release(const lv_obj_t *obj)
+{
+    return obj && indev_act && indev_release_obj==obj &&
+        indev_act->driver.type==LV_INDEV_TYPE_POINTER &&
+        indev_act->proc.state==LV_INDEV_STATE_REL &&
+        !indev_act->proc.reset_query && !indev_act->proc.drag_in_prog &&
+        indev_act->proc.act_obj==obj;
+}
+static void indev_signal_pointer_release(lv_obj_t *obj)
+{
+    indev_release_obj=obj;
+    obj->signal_func(obj, LV_SIGNAL_RELEASED, indev_act);
+    indev_release_obj=NULL;
+}
 
 /**********************
  *      MACROS
@@ -718,14 +739,14 @@ static void indev_proc_release(lv_indev_proc_t * proc)
             /* Search the object on the current current coordinates.
              * The start object is the object itself. If not ON it the the result will be NULL*/
             lv_obj_t * obj_on = indev_search_obj(proc, proc->act_obj);
-            if(obj_on == proc->act_obj) proc->act_obj->signal_func(proc->act_obj, LV_SIGNAL_RELEASED, indev_act);
+            if(obj_on == proc->act_obj) indev_signal_pointer_release(proc->act_obj);
             else proc->act_obj->signal_func(proc->act_obj, LV_SIGNAL_PRESS_LOST, indev_act);
 
         }
         /* The simple case: `act_obj` was not protected against press lost.
          * If it is already not pressed then was handled in `indev_proc_press`*/
         else {
-            proc->act_obj->signal_func(proc->act_obj, LV_SIGNAL_RELEASED, indev_act);
+            indev_signal_pointer_release(proc->act_obj);
         }
 
         if(proc->reset_query != 0) return;
@@ -784,6 +805,7 @@ static void indev_proc_release(lv_indev_proc_t * proc)
 static void indev_proc_reset_query_handler(lv_indev_t * indev)
 {
     if(indev->proc.reset_query) {
+        ++indev_reset_serial;
         indev->proc.act_obj = NULL;
         indev->proc.last_obj = NULL;
         indev->proc.drag_range_out = 0;

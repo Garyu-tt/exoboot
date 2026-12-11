@@ -39,6 +39,9 @@ void lv_indev_init(void);
  * @return pointer to the currently processed input device or NULL if no input device processing right now
  */
 lv_indev_t * lv_indev_get_act(void);
+/* Exoboot diagnostic helpers, not an authorization boundary. */
+uint32_t lv_indev_get_reset_serial(void);
+bool lv_indev_is_pointer_release(const lv_obj_t *obj);
 
 
 /**

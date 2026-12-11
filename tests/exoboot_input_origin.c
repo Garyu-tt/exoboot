@@ -24,5 +24,21 @@ int main(void)
     assert(io_sample(&a,IO_PHYSICAL_PAD,0)==IO_PHYSICAL_PAD);
     assert(io_sample(&b,IO_REMOTE_POINTER,0)==IO_REMOTE_POINTER);
     assert(io_sample(&a,IO_PHYSICAL_PAD,0)==IO_UNKNOWN);cases++;
+    for(unsigned source=IO_TOUCH;source<=IO_REMOTE_POINTER;source++)
+    for(unsigned before=0;before<2;before++)
+    for(unsigned during=0;during<2;during++)
+    for(unsigned after=0;after<2;after++)
+    for(unsigned native=0;native<2;native++){
+        struct io_context c={0};uint32_t serial=1;
+        io_context_sample(&c,serial,(enum io_origin)source,0);
+        serial+=before;
+        io_context_sample(&c,serial,(enum io_origin)source,1);
+        serial+=during;
+        io_context_sample(&c,serial,(enum io_origin)source,0);
+        serial+=after;
+        enum io_origin expected=!before&&!during&&!after&&native?(enum io_origin)source:IO_UNKNOWN;
+        assert(io_context_take(&c,serial,native)==expected);
+        assert(io_context_take(&c,serial,native)==IO_UNKNOWN);cases++;
+    }
     printf("Input origin: %u cases PASS\n",cases);
 }
