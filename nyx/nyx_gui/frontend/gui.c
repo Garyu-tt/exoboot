@@ -586,11 +586,13 @@ static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
 		jc_drv_ctx.pos_x = q.next_x;
 		jc_drv_ctx.pos_y = q.next_y;
 		jc_drv_ctx.dpad_focus = q.next;
+		exo_setup_focus(q.next);
 	}
 	else if (_exo_selectable(q.current))
 	{
 		/* Stop at an edge rather than jumping into a different control. */
 		jc_drv_ctx.dpad_focus = q.current;
+		exo_setup_focus(q.current);
 	}
 	else
 	{

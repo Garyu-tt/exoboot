@@ -109,3 +109,18 @@ console model, SoC, RCM hardware state, battery charge, voltage and current.
 Existing detailed native diagnostic windows remain available; unavailable
 fuel-gauge readings are labeled accordingly. This is source-level migration
 and does not establish rendering or media-write correctness.
+
+## R2 seventh migration slice: declarative Setup Utility
+
+Seven setting/action descriptors now define stable IDs, section and row,
+labels, help, types, risk classes, native configuration pointers, numeric
+bounds/steps and native callbacks. The renderer builds Setup Utility from
+these descriptors and retains the existing staged boot configuration and
+live backlight preview. Boolean labels are formatted from actual state,
+not mutated using the legacy fixed-suffix convention. The selected setting
+description and risk class are displayed in a dedicated context line on
+D-pad focus or button press (including numeric step buttons), without
+executing the setting on focus. The binding table is limited to persistent
+Setup Utility objects. Touch dragging native sliders does not currently
+update the context line; the per-row help remains visible. Full registry
+coverage, discard/reset and physical acceptance remain pending.

@@ -65,14 +65,42 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("lv_obj_set_hidden(setup_panels[i], i != SETUP_INDEX);", source)
         self.assertIn("ext->idx = section;", source)
         for section in ("BOOT", "POWER", "INTERFACE"):
-            self.assertRegex(source, r"_setup_panel\(parent, SETUP_" + section + r",")
+            self.assertRegex(source, r'\{ SETUP_' + section + r', "[^"]+",')
+        self.assertIn("_setup_panel(parent, sections[i].id, sections[i].label);", source)
         for direction in ("up", "down"):
-            self.assertRegex(source, r"_setup_step\(boot, [^;]+_setup_delay_" + direction + r"\);")
-            self.assertRegex(source, r"_setup_step\(interface, [^;]+_setup_brightness_" + direction + r"\);")
-        self.assertIn("if (v < 20)", source)
+            self.assertRegex(source, r"_setup_step\(panel, [^;]+_setup_delay_" + direction + r", setting\);")
+            self.assertRegex(source, r"_setup_step\(panel, [^;]+_setup_brightness_" + direction + r", setting\);")
+        self.assertIn("if (v < setup_settings[SET_DELAY].maximum)", source)
         self.assertIn("_autoboot_delay_action(setup_delay);", source)
         self.assertIn("_slider_brightness_action(setup_backlight);", source)
         self.assertIn("lv_ddlist_set_fix_height(setup_delay, 250);", source)
+
+    def test_declarative_settings_registry(self):
+        source = (FRONT / "gui_options.c").read_text()
+        registry = source.split("static const setup_setting_t setup_settings", 1)[1].split("/* Persistent setup objects", 1)[0]
+        entries = re.findall(r'\[SET_\w+\] = \{ "([^"]+)"', registry)
+        self.assertEqual(len(entries), 7)
+        self.assertEqual(len(set(entries)), 7)
+        for binding in ("autoboot", "bootwait", "autonogc", "updater2p", "autohosoff", "backlight"):
+            self.assertIn("&h_cfg." + binding, registry)
+        self.assertIn("SETUP_UINT, SETUP_BOOT_POLICY, &h_cfg.bootwait, 0, 20, 1", registry)
+        self.assertIn("SETUP_UINT, SETUP_LIVE, &h_cfg.backlight, 30, 220, 10", registry)
+        self.assertIn("setting->label, setting->help, setting->action", source)
+        self.assertIn("lv_ddlist_set_action(setup_delay, setting->action);", source)
+        self.assertIn("lv_slider_set_action(setup_backlight, setting->action);", source)
+        self.assertIn("lv_bar_set_range(setup_backlight, setting->minimum, setting->maximum);", source)
+        self.assertNotIn("nyx_generic_onoff_toggle(autoboot_btn)", source)
+
+    def test_setup_context_focus_is_nonexecuting(self):
+        source = (FRONT / "gui_options.c").read_text()
+        gui = (FRONT / "gui.c").read_text()
+        focus = source.split("void exo_setup_focus(", 1)[1].split("static lv_res_t _setup_press_help", 1)[0]
+        self.assertIn("lv_label_set_text(setup_context[setting->section], text);", focus)
+        self.assertNotIn("setting->action(", focus)
+        self.assertIn("lv_btn_set_action(button, LV_BTN_ACTION_PR, _setup_press_help);", source)
+        self.assertIn("setup_focus_count = 0;", source)
+        self.assertIn("exo_setup_focus(q.next);", gui)
+        self.assertIn("exo_setup_focus(q.current);", gui)
 
     def test_explicit_backup_restore_modes(self):
         source = (FRONT / "gui_emmc_tools.c").read_text()
