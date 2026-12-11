@@ -28,6 +28,7 @@
 #include "../frontend/fe_tools.h"
 #include "../config.h"
 #include "../storage/emummc.h"
+#include "../../exoboot/core/storage_profile.h"
 
 //#define DPRINTF(...) gfx_printf(__VA_ARGS__)
 #define DPRINTF(...)
@@ -721,6 +722,12 @@ void hos_launch(ini_sec_t *cfg)
 
 	gfx_puts("Initializing...\n\n");
 
+    if(!exo_profile_hos_allowed(EXO_STORAGE_PROFILE,
+        emu_cfg.enabled&&!h_cfg.emummc_force_disable,0)){
+        _hos_crit_error("Safe profile requires emuMMC; native HOS launch refused.");
+        goto error;
+    }
+
 	// Initialize eMMC/emuMMC.
 	int res = emummc_storage_init_mmc();
 	if (res)
@@ -743,6 +750,12 @@ void hos_launch(ini_sec_t *cfg)
 		_hos_crit_error("Wrong ini cfg or missing/corrupt files!");
 		goto error;
 	}
+
+    if(!exo_profile_hos_allowed(EXO_STORAGE_PROFILE,
+        emu_cfg.enabled&&!h_cfg.emummc_force_disable,ctxt.stock)){
+        _hos_crit_error("Safe profile requires non-stock emuMMC.");
+        goto error;
+    }
 
 	// Read package1 and the correct eks.
 	if (_read_emmc_pkg1(&ctxt))

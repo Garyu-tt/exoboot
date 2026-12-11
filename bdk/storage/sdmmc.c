@@ -25,6 +25,7 @@
 #include <storage/mmc_def.h>
 #include <storage/sd.h>
 #include <storage/sd_def.h>
+#include "../../exoboot/core/storage_profile.h"
 #include <memory_map.h>
 #include <gfx_utils.h>
 
@@ -413,6 +414,11 @@ int sdmmc_storage_read(sdmmc_storage_t *storage, u32 sector, u32 num_sectors, vo
 
 int sdmmc_storage_write(sdmmc_storage_t *storage, u32 sector, u32 num_sectors, void *buf)
 {
+	if (!storage || !storage->sdmmc ||
+	    !exo_profile_write_allowed(EXO_STORAGE_PROFILE, storage->sdmmc->id == SDMMC_1))
+	{
+		return 1;
+	}
 	// Ensure that SDMMC has access to buffer and it's SDMMC DMA aligned.
 	if (mc_client_has_access(buf) && !((u32)buf % SDMMC_ADMA_ADDR_ALIGN))
 		return _sdmmc_storage_readwrite(storage, sector, num_sectors, buf, 1);
