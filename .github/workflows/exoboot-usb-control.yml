@@ -59,6 +59,8 @@ jobs:
           /tmp/exo-pcie-power
           cc -std=c11 -O2 -Wall -Wextra -Werror -Ibdk tests/exoboot_meapi_pcie_power_bdk.c bdk/net/meapi_pcie_power_bdk.c -o /tmp/exo-pcie-power-bdk
           /tmp/exo-pcie-power-bdk
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Ibdk tests/exoboot_meapi_pcie_handoff.c bdk/net/meapi_pcie_handoff.c -o /tmp/exo-pcie-handoff
+          /tmp/exo-pcie-handoff
           python3 -B tests/test_meapi_usb.py
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_ipc.c -o /tmp/exo-ipc
           /tmp/exo-ipc

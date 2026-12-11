@@ -2570,6 +2570,7 @@ static int _exo_run_r227(lv_obj_t *label,u32 *snapshot)
 #include <net/meapi_pcie_phy.h>
 #include <net/meapi_pcie_power.h>
 #include <net/meapi_pcie_power_bdk.h>
+#include <net/meapi_pcie_handoff.h>
 extern int exo_usb_command_session(u16 vid,u16 pid,u32 *action,void (*maintenance)(bool),
                                    int (*probe)(u32 *),void (*notify)(const char *));
 static lv_obj_t *exo_remote_status;
@@ -2772,8 +2773,16 @@ static void _create_tab_management(lv_obj_t *parent)
 		struct pr_power_evidence power;
 		const char *reference="PLLE unavailable";
 		if(pr_bdk_power_evidence(&power)&&power.chip==pcie.chip&&power.flags==pcie.flags){
-			if(power.decoded)
+			if(power.decoded){
 				reference=power.plle_enabled&&power.plle_locked?"PLLE enable/lock observed":"PLLE not enabled/locked";
+				if(pcie.flags==PR_POWER_PREPARED){
+					struct pr_handoff_proof proof={0};
+					struct pr_handoff_command command;
+					enum pr_handoff_result h=pr_handoff_plan(&pcie,&power,&proof,&command);
+					if(h==PR_HANDOFF_ISOLATION)
+						reference="AFI release awaits isolation proof";
+				}
+			}
 			else reference="B01 PLLE raw only";
 		}
 		s_printf(status,"WLAN unavailable. PCIe boot snapshot: SoC %u, power %s, clocks PEX/AFI %u/%u, resets 0x%02X. PHY: %s. %s. %s.",
