@@ -24,6 +24,7 @@
 #include "overlays/file_picker.h"
 #include "widgets/status.h"
 #include "widgets/wlan_keyboard.h"
+#include "widgets/wlan_profiles_store.h"
 #include "widgets/input_origin.h"
 #include "widgets/ipmi_settings.h"
 #include "widgets/ipmi_store.h"
@@ -2943,6 +2944,60 @@ static lv_res_t _exo_wlan_networks(lv_obj_t *btn)
     return LV_RES_OK;
 }
 
+static lv_res_t _exo_wlan_saved(lv_obj_t *btn)
+{
+    (void)btn;
+    struct wp_list profiles={0};
+    bool mounted_here=!sd_get_card_mounted();
+    enum wp_io state=WP_ERROR;
+    if(!mounted_here||sd_mount()==0){
+        state=wp_read(&profiles);
+        if(mounted_here)sd_unmount();
+    }
+    lv_obj_t *win=exo_create_detail_window("Saved Wireless Networks",NULL);
+    lv_obj_t *content=lv_win_get_content(win);
+    lv_page_set_scrl_layout(content,LV_LAYOUT_OFF);
+    lv_page_set_scrl_fit(content,false,false);
+    lv_page_set_scrl_height(content,MAX(540,112+profiles.count*74));
+    lv_obj_t *status=lv_label_create(content,NULL);
+    lv_label_set_long_mode(status,LV_LABEL_LONG_BREAK);
+    lv_obj_set_width(status,950);lv_obj_set_pos(status,24,12);
+    exo_status_set(status,EXO_STATUS_UNAVAILABLE,
+        "Read-only metadata. Credential storage and WLAN driver unavailable.");
+    lv_obj_t *hint=lv_label_create(content,NULL);
+    lv_obj_set_style(hint,&hint_small_style_white);
+    lv_label_set_long_mode(hint,LV_LABEL_LONG_BREAK);
+    lv_obj_set_width(hint,950);lv_obj_set_pos(hint,24,44);
+    lv_label_set_text(hint,state==WP_OK?(profiles.count?"Imported profiles; not verified.":"No saved profiles."):
+        state==WP_MISSING?"No exoboot/wlan-profiles.cfg found.":
+        state==WP_INVALID?"Invalid profile file; entries hidden.":"Profile storage unavailable.");
+    for(unsigned i=0;state==WP_OK&&i<profiles.count;i++){
+        const struct wp_profile *p=&profiles.item[i];
+        struct nw_ap ap={.ssid_len=p->len};
+        memcpy(ap.ssid,p->ssid,32);
+        char name[NW_SSID_DISPLAY_SIZE],meta[120];
+        if(!nw_display_ssid(&ap,name))continue;
+        unsigned y=88+i*74;
+        lv_obj_t *label=lv_label_create(content,NULL);
+        lv_obj_set_style(label,&exo_row_text);
+        lv_label_set_recolor(label,false);
+        lv_label_set_long_mode(label,LV_LABEL_LONG_DOT);
+        lv_obj_set_width(label,950);lv_obj_set_pos(label,24,y);
+        lv_label_set_text(label,name);
+        s_printf(meta,"%s | Priority %d | Auto: %s (inactive)",
+            nw_display_security(p->security),p->priority,p->automatic?"requested":"off");
+        lv_obj_t *detail=lv_label_create(content,NULL);
+        lv_obj_set_style(detail,&hint_small_style_white);
+        lv_label_set_recolor(detail,false);
+        lv_label_set_long_mode(detail,LV_LABEL_LONG_DOT);
+        lv_obj_set_width(detail,950);lv_obj_set_pos(detail,24,y+28);
+        lv_label_set_text(detail,meta);
+        _exo_divider(content,24,y+60,950);
+    }
+    if(profiles.count>6)exo_detail_enable_scroll(win);
+    return LV_RES_OK;
+}
+
 static void _create_tab_usb(lv_obj_t *parent)
 {
 	exo_ui_page(parent, "Connectivity",
@@ -2960,6 +3015,8 @@ static void _create_tab_usb(lv_obj_t *parent)
 	exo_ui_row(parent, 0, 4, "Wireless Networks", EXO_HELP_MENU "View cached scan results; driver unavailable.", _exo_wlan_networks);
     exo_ui_row(parent, 0, 5, "Wi-Fi Keyboard Preview",
                EXO_HELP_MENU "Test masked text input; no credentials retained.", _exo_wlan_keyboard);
+    exo_ui_row(parent,0,6,"Saved Wireless Networks",
+        EXO_HELP_READ "View public profiles; connection unavailable.",_exo_wlan_saved);
 }
 
 

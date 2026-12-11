@@ -15,6 +15,24 @@ def network(i=A,**kw):
     args.update(kw);return NetworkProfile(**args)
 
 class ProfileTests(unittest.TestCase):
+    def test_nyx_public_export(self):
+        from wlan_profile_export import encode
+        from uuid import UUID
+        store=ProfileStore((network(ssid_hex="00ff235c"),network(B,security="open",credential_ref=None)),A)
+        data=encode(store)
+        self.assertEqual(data[:8],b"WPF1"+bytes((1,2,0,0)))
+        self.assertEqual(len(data),8+2*68)
+        self.assertEqual(data[8:24],UUID(A).bytes)
+        self.assertEqual(data[24:40],UUID(REF).bytes)
+        self.assertEqual(data[40:72],bytes.fromhex("00ff235c")+bytes(28))
+        self.assertEqual(data[72:76],bytes((4,1,10,1)))
+        self.assertEqual(data[92:108],bytes(16))
+        self.assertEqual(data[140:144],bytes((4,0,10,1)))
+        self.assertEqual(encode(ProfileStore()),b"WPF1"+bytes((1,0,0,0)))
+        with self.assertRaises(ValueError):
+            encode(ProfileStore(tuple(network(str(UUID(int=i+1))) for i in range(17))))
+
+
     def test_roundtrip(self):
         store=ProfileStore((network(endpoints=(ep("ipmi","192.0.2.100"),ep("windows"),ep("linux","192.0.2.103"))),),A)
         self.assertEqual(ProfileStore.decode(store.encode()),store)

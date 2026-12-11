@@ -259,7 +259,7 @@ class ObsidianGeometry(unittest.TestCase):
             body = function(GUI, "static void " + page)
             rows = [4*int(c)+int(r) for c,r in re.findall(
                 r"exo_ui_row\(parent,\s*(\d+),\s*(\d+),", body)]
-            self.assertEqual(rows, list(range(6 if page == "_create_tab_usb" else 4)), page)
+            self.assertEqual(rows, list(range(7 if page == "_create_tab_usb" else 4)), page)
         self.assertIn("lv_obj_set_click(guest, false);", GUI)
         self.assertIn("lv_obj_set_click(runtime, false);", GUI)
 
@@ -374,6 +374,17 @@ int main(void){
             subprocess.run([str(exe)],check=True)
         self.assertEqual(core.count("indev_signal_pointer_release(proc->act_obj)"),2)
         self.assertIn("++indev_reset_serial;",core)
+
+    def test_r68n35_saved_wlan_profiles(self):
+        body=function(GUI,"static lv_res_t _exo_wlan_saved")
+        for expected in ("wp_read(&profiles)", "state==WP_OK&&i<profiles.count",
+                         "nw_display_ssid(&ap,name)", "lv_label_set_recolor(label,false)",
+                         "if(mounted_here)sd_unmount()", "Auto: %s (inactive)"):
+            self.assertIn(expected,body)
+        self.assertNotIn("wc_use(",body)
+        self.assertNotIn("f_write(",body)
+        self.assertLessEqual(88+6*62+52,592)
+        self.assertLessEqual(88+15*74+60,112+16*74)
 
     def test_r68n4_wlan_snapshot(self):
         body = function(GUI, "static lv_res_t _exo_wlan_networks")
