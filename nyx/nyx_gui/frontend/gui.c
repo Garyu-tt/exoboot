@@ -2565,6 +2565,7 @@ static int _exo_run_r227(lv_obj_t *label,u32 *snapshot)
     return 0;
 }
 #include "../../../exoboot/remote/usb_command.h"
+#include <net/meapi_wlan.h>
 extern int exo_usb_command_session(u16 vid,u16 pid,u32 *action,void (*maintenance)(bool),
                                    int (*probe)(u32 *),void (*notify)(const char *));
 static lv_obj_t *exo_remote_status;
@@ -2739,6 +2740,12 @@ static void _create_tab_management(lv_obj_t *parent)
 	lv_obj_set_width(hint,980);
 	lv_obj_set_pos(hint,24,480);
 	lv_label_set_static_text(hint,"VOL+ and VOL- cancel USB management. Staged updates require activation.");
+	lv_obj_t *wlan=lv_label_create(parent,NULL);
+	lv_obj_set_style(wlan,&exo_sub);
+	lv_label_set_long_mode(wlan,LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(wlan,980);
+	lv_obj_set_pos(wlan,24,532);
+	lv_label_set_static_text(wlan,nw_platform_status());
 
 }
 
