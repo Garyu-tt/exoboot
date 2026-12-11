@@ -16,3 +16,5 @@ jobs:
           /tmp/exo-vq
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_virtio_net.c -o /tmp/exo-vn
           /tmp/exo-vn
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_virtio_net_config.c -o /tmp/exo-vnc
+          /tmp/exo-vnc
