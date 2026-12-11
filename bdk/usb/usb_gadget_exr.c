@@ -7,6 +7,7 @@
 #include "../../exoboot/remote/usb_passive.h"
 #include "../../exoboot/remote/meapi_link.h"
 #include "../../exoboot/remote/meapi_admin.h"
+#include "../../exoboot/remote/meapi_update.h"
 #include "../../exoboot/remote/meapi_pad.h"
 #include "../../exoboot/remote/meapi_screen_pack.h"
 #include <libs/compr/lz4.h>
@@ -264,53 +265,67 @@ void exo_usb_admin_set_key(const u8 *key)
     memset(admin_key,0,sizeof admin_key);
     if(key)memcpy(admin_key,key,sizeof admin_key);
 }
-static bool admin_activate(const u8 *expected)
+struct admin_update_ctx {
+    u8 *buf;
+    u8 old_digest[32] __attribute__((aligned(64)));
+    const u8 *expected;
+    u32 size,old_size;
+};
+static struct ma_act_report admin_read_image(const char *path,u8 *buf,u32 *size,u8 *digest)
+{
+    FIL f;UINT got=0;FRESULT fr=f_open(&f,path,FA_READ);
+    if(fr!=FR_OK)return ma_result(fr==FR_NO_FILE?ACT_NO_CANDIDATE:ACT_READ_FAILED,fr);
+    *size=f_size(&f);
+    if(*size<0xa0||*size>MA_MAX_IMAGE){f_close(&f);return ma_result(ACT_IMAGE_INVALID,*size);}
+    fr=f_read(&f,buf,*size,&got);
+    FRESULT close_r=f_close(&f);
+    if(fr!=FR_OK||close_r!=FR_OK||got!=*size)
+        return ma_result(ACT_READ_FAILED,fr!=FR_OK?fr:close_r!=FR_OK?close_r:0xffffu);
+    if(!ma_image_valid(buf,*size))return ma_result(ACT_IMAGE_INVALID,0);
+    if(se_sha_hash_256_oneshot(digest,buf,*size))return ma_result(ACT_HASH_FAILED,0);
+    return ma_result(ACT_OK,0);
+}
+static struct ma_act_report admin_check_image(void *opaque,const char *path,bool old)
+{
+    struct admin_update_ctx *c=opaque;
+    u32 size=0;u8 actual[32] __attribute__((aligned(64)));
+    struct ma_act_report v=admin_read_image(path,c->buf,&size,actual);
+    if(v.code)return v;
+    if(size!=(old?c->old_size:c->size)||!ma_equal(actual,old?c->old_digest:c->expected,32))
+        return ma_result(ACT_HASH_MISMATCH,0);
+    return v;
+}
+static struct ma_act_report admin_verify_new(void *c,const char *p){return admin_check_image(c,p,false);}
+static struct ma_act_report admin_verify_old(void *c,const char *p){return admin_check_image(c,p,true);}
+static unsigned admin_move(void *ctx,const char *from,const char *to){(void)ctx;return f_rename(from,to);}
+static struct ma_act_report admin_activate(const u8 *expected)
 {
     const char *active="bootloader/sys/exoboot-nyx.bin",*candidate="exoboot/usb-nyx.bin";
-    bool mount_here=!sd_get_card_mounted(),ok=false;
-    u8 *buf=NULL,actual[32] __attribute__((aligned(64)));
-    if(mount_here&&sd_mount())return false;
-    FIL f;UINT got=0;
-    if(f_open(&f,candidate,FA_READ)!=FR_OK)goto done;
-    u32 size=f_size(&f);
-    FRESULT fr=FR_DISK_ERR;
-    if(size>=0xa0&&size<=MA_MAX_IMAGE){
-        buf=malloc(size);
-        if(buf)fr=f_read(&f,buf,size,&got);
-    }
-    FRESULT close_r=f_close(&f);
-    if(fr!=FR_OK||close_r!=FR_OK||got!=size||!ma_image_valid(buf,size)||
-       se_sha_hash_256_oneshot(actual,buf,size)||!ma_equal(actual,expected,32))goto done;
-    if(f_stat(active,NULL)!=FR_OK)goto done;
-    char backup[64];
-    unsigned i;
+    bool mount_here=!sd_get_card_mounted();
+    struct admin_update_ctx c={.expected=expected};
+    struct ma_act_report v=ma_result(ACT_SD_ERROR,0);
+    u8 actual[32] __attribute__((aligned(64)));
+    if(mount_here&&sd_mount())return v;
+    c.buf=malloc(MA_MAX_IMAGE);
+    if(!c.buf){v=ma_result(ACT_NO_MEMORY,0);goto done;}
+    v=admin_read_image(candidate,c.buf,&c.size,actual);
+    if(v.code)goto done;
+    if(!ma_equal(actual,expected,32)){v=ma_result(ACT_HASH_MISMATCH,0);goto done;}
+    v=admin_read_image(active,c.buf,&c.old_size,c.old_digest);
+    if(v.code){if(v.code==ACT_NO_CANDIDATE)v.code=ACT_NO_ACTIVE;goto done;}
+    char backup[64];unsigned i;
     for(i=0;i<100;i++){
         s_printf(backup,"exoboot/fallback/usb-nyx-prev-%02u.bin",i);
-        FRESULT r=f_stat(backup,NULL);
-        if(r==FR_NO_FILE)break;
-        if(r!=FR_OK)goto done;
+        FRESULT rc=f_stat(backup,NULL);
+        if(rc==FR_NO_FILE)break;
+        if(rc!=FR_OK){v=ma_result(ACT_BACKUP_PATH,rc);goto done;}
     }
-    if(i==100||f_rename(active,backup)!=FR_OK)goto done;
-    if(f_rename(candidate,active)!=FR_OK){
-        f_rename(backup,active); /* Recovery copy remains if restoration fails. */
-        goto done;
-    }
-    /* Verify the promoted file itself, not merely the candidate. */
-    got=0;
-    if(f_open(&f,active,FA_READ)==FR_OK){
-        fr=f_size(&f)==size?f_read(&f,buf,size,&got):FR_DISK_ERR;
-        close_r=f_close(&f);
-        if(fr==FR_OK&&close_r==FR_OK&&got==size&&
-           !se_sha_hash_256_oneshot(actual,buf,size)&&ma_equal(actual,expected,32))
-            ok=true;
-    }
-    if(!ok){
-        if(f_rename(active,candidate)==FR_OK)f_rename(backup,active);
-    }
+    if(i==100){v=ma_result(ACT_BACKUP_PATH,100);goto done;}
+    v=ma_promote(&c,admin_move,admin_verify_new,admin_verify_old,active,candidate,backup);
 done:
-    free(buf);
+    free(c.buf);
     if(mount_here)sd_unmount();
-    return ok;
+    return v;
 }
 static int admin_sha(void *dst,const void *src,uint32_t n){return se_sha_hash_256_oneshot(dst,src,(u32)n);}
 static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *out,
@@ -336,7 +351,7 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     switch(op){
     case MA_INFO:
         if(n==4){
-            *st=ML_OK;*a=39;*b=admin_route?admin_route():0xffffffffu;
+            *st=ML_OK;*a=40;*b=admin_route?admin_route():0xffffffffu;
             exo_cmd_put(out,admin_pointer_samples);
             exo_cmd_put(out+4,admin_power_allowed&&admin_power_allowed());
             return 8;
@@ -369,8 +384,10 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
         }break;
     case MA_ACTIVATE:
         if(n==36&&!admin_image&&!admin_pending&&!admin_ready){
-            *st=admin_activate(q+4)?ML_OK:ML_DENIED;
-        }break;
+            struct ma_act_report v=admin_activate(q+4);
+            *st=v.code?ML_DENIED:ML_OK;*a=v.code;*b=v.detail;
+        }else if(n==36){*st=ML_DENIED;*a=ACT_BUSY;}
+        break;
     case MA_ABORT:
         if(n==4){free(admin_image);admin_image=NULL;admin_size=admin_received=0;*st=ML_OK;}
         break;

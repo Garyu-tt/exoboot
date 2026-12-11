@@ -12,6 +12,10 @@ def sign(key,nonce,gen,seq,body):
     return body+hmac.digest(key,nonce+struct.pack("<II",gen,seq)+body,"sha256")
 def words(*v):return struct.pack("<"+"I"*len(v),*v)
 
+ACT_ERRORS={1:"SD_ERROR",2:"NO_CANDIDATE",3:"IMAGE_INVALID",4:"NO_MEMORY",
+            5:"READ_FAILED",6:"HASH_FAILED",7:"HASH_MISMATCH",8:"NO_ACTIVE",
+            9:"BACKUP_PATH",10:"BACKUP_FAILED",11:"PROMOTE_FAILED",12:"VERIFY_FAILED",
+            13:"ROLLBACK_FAILED",14:"BUSY",15:"VERIFY_OLD_FAILED"}
 class Client:
     def __init__(self,exchange,key,gen):
         self.exchange=exchange;self.key=key;self.gen=gen;self.seq=0
@@ -20,7 +24,10 @@ class Client:
         self.seq+=1
         p=sign(self.key,self.nonce,self.gen,self.seq,body) if auth else body
         result=self.exchange(encode(REQUEST,0,self.gen,self.seq,p),self.seq)
-        if result[0]:raise RuntimeError(f"command {body[:4].hex()} rejected: {result[:3]}")
+        if result[0]:
+            if body[:4]==words(0x205) and result[0]==2 and result[1] in ACT_ERRORS:
+                raise RuntimeError(f"Activation {ACT_ERRORS[result[1]]}; detail={result[2]} (no automatic retry)")
+            raise RuntimeError(f"command {body[:4].hex()} rejected: {result[:3]}")
         return result
     def open(self):
         if self.exchange(encode(HELLO,0,self.gen,0),0)!=(0,512,4,b""):

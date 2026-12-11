@@ -7,6 +7,14 @@ class Admin(unittest.TestCase):
     def test_tag(self):
         key=bytes(range(32));nonce=bytes(range(32,64));body=b"abcd"
         self.assertEqual(sign(key,nonce,7,9,body),body+hmac.digest(key,nonce+words(7,9)+body,"sha256"))
+    def test_activation_diagnostics(self):
+        c=Client(lambda raw,seq:(2,7,0,b""),b"k"*32,7)
+        c.nonce=b"n"*32
+        with self.assertRaisesRegex(RuntimeError,"HASH_MISMATCH"):c.activate(bytes(32))
+        self.assertEqual(c.seq,1)
+        c.exchange=lambda raw,seq:(2,0,0,b"")
+        with self.assertRaisesRegex(RuntimeError,"rejected"):c.activate(bytes(32))
+        self.assertEqual(c.seq,2)
     def test_gamepad(self):
         calls=[]
         key=b"k"*32;nonce=b"n"*32
