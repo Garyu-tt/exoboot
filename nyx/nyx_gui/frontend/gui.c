@@ -1285,16 +1285,25 @@ lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_ac
 	lv_theme_t *theme = lv_theme_get_current();
 
 	lv_style_copy(&win_bg_style, &lv_style_plain);
-	win_bg_style.body.main_color = LV_COLOR_HEX(EXO_BASE);
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		win_bg_style.body.main_color = LV_COLOR_HEX(EXO_BASE);
+	else
+		win_bg_style.body.main_color = theme->bg->body.main_color;
 	win_bg_style.body.grad_color = win_bg_style.body.main_color;
 
 	lv_obj_t *win = lv_win_create(lv_scr_act(), NULL);
 	lv_win_set_title(win, win_title);
 	lv_win_set_style(win, LV_WIN_STYLE_BG, &win_bg_style);
 	lv_style_copy(&win_header_style, theme->win.header);
-	win_header_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		win_header_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);
+	else
+		win_header_style.body.main_color = theme->win.header->body.main_color;
 	win_header_style.body.grad_color = win_header_style.body.main_color;
-	win_header_style.text.color = LV_COLOR_HEX(EXO_ACCENT);
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		win_header_style.text.color = LV_COLOR_HEX(EXO_ACCENT);
+	else
+		win_header_style.text.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
 	win_header_style.body.radius = 0;
 	win_header_style.body.shadow.width = 0;
 	lv_style_copy(&win_button_style, theme->win.btn.rel);
@@ -1303,14 +1312,23 @@ lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_ac
 	win_button_style.body.opa = LV_OPA_COVER;
 	win_button_style.body.grad_color = win_button_style.body.main_color;
 	win_button_style.body.border.width = 1;
-	win_button_style.body.border.color = LV_COLOR_HEX(EXO_BORDER);
-	win_button_style.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		win_button_style.body.border.color = LV_COLOR_HEX(EXO_BORDER);
+	else
+		win_button_style.body.border.color = theme->btn.rel->body.border.color;
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		win_button_style.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
+	else
+		win_button_style.body.main_color = theme->btn.rel->body.main_color;
 	win_button_style.body.grad_color = win_button_style.body.main_color;
 	win_button_style.text.color = LV_COLOR_HEX(EXO_TEXT);
 	lv_style_copy(&win_pressed_style, theme->win.btn.pr);
 	win_pressed_style.body.radius = 0;
 	win_pressed_style.body.shadow.width = 0;
-	win_pressed_style.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		win_pressed_style.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
+	else
+		win_pressed_style.body.main_color = theme->btn.pr->body.main_color;
 	win_pressed_style.body.grad_color = win_pressed_style.body.main_color;
 	lv_win_set_style(win, LV_WIN_STYLE_HEADER, &win_header_style);
 	lv_win_set_style(win, LV_WIN_STYLE_BTN_REL, &win_button_style);
@@ -1963,15 +1981,27 @@ static lv_obj_t *_boot_button(lv_obj_t *parent, int x, int y, int width,
 {
 	static lv_style_t normal, pressed;
 	lv_style_copy(&normal, lv_theme_get_current()->btn.rel);
-	normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
-	normal.body.border.color = LV_COLOR_HEX(EXO_BORDER);
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
+	else
+		normal.body.main_color = lv_theme_get_current()->btn.rel->body.main_color;
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		normal.body.border.color = LV_COLOR_HEX(EXO_BORDER);
+	else
+		normal.body.border.color = lv_theme_get_current()->btn.rel->body.border.color;
 	normal.body.grad_color = normal.body.main_color;
 	normal.body.radius = 0;
 	normal.body.border.width = 1;
 	normal.body.shadow.width = 0;
 	lv_style_copy(&pressed, &normal);
-	pressed.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
-	pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		pressed.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
+	else
+		pressed.body.main_color = lv_theme_get_current()->btn.pr->body.main_color;
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
+	else
+		pressed.body.border.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
 	pressed.body.grad_color = pressed.body.main_color;
 	lv_obj_t *button = lv_btn_create(parent, NULL);
 	lv_btn_set_fit(button, false, false);
@@ -2408,25 +2438,40 @@ void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 	lv_page_set_scrl_fit(parent, false, false);
 	lv_page_set_scrl_height(parent, 592);
 	lv_style_copy(&exo_normal, th->btn.rel);
-	exo_normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		exo_normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
+	else
+		exo_normal.body.main_color = th->btn.rel->body.main_color;
 	exo_normal.body.grad_color = exo_normal.body.main_color;
 	exo_normal.body.radius = 0;
 	exo_normal.body.border.width = 1;
-	exo_normal.body.border.color = LV_COLOR_HEX(EXO_BORDER);
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		exo_normal.body.border.color = LV_COLOR_HEX(EXO_BORDER);
+	else
+		exo_normal.body.border.color = th->btn.rel->body.border.color;
 	exo_normal.body.shadow.width = 0;
 	exo_normal.body.opa = LV_OPA_COVER;
 	exo_normal.text.color = LV_COLOR_HEX(0xF2F7FF);
 	lv_style_copy(&exo_pressed, &exo_normal);
-	exo_pressed.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		exo_pressed.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
+	else
+		exo_pressed.body.main_color = th->btn.pr->body.main_color;
 	exo_pressed.body.grad_color = exo_pressed.body.main_color;
 	exo_pressed.body.border.width = 3;
-	exo_pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		exo_pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
+	else
+		exo_pressed.body.border.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
 	lv_style_copy(&exo_disabled, &exo_normal);
 	exo_disabled.body.main_color = LV_COLOR_HEX(0x30363D);
 	exo_disabled.body.grad_color = exo_disabled.body.main_color;
 	exo_disabled.text.color = LV_COLOR_HEX(0xA0A0A0);
 	lv_style_copy(&exo_heading, th->label.prim);
-	exo_heading.text.color = LV_COLOR_HEX(EXO_ACCENT);
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		exo_heading.text.color = LV_COLOR_HEX(EXO_ACCENT);
+	else
+		exo_heading.text.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
 	lv_style_copy(&exo_sub, &hint_small_style_white);
 	exo_sub.text.color = LV_COLOR_HEX(EXO_MUTED);
 	lv_style_copy(&exo_row_text, &exo_sub);
@@ -2899,7 +2944,10 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	};
 	static lv_style_t rail_style, rail_label;
 	lv_style_copy(&rail_style, &lv_style_plain_color);
-	rail_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		rail_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);
+	else
+		rail_style.body.main_color = lv_theme_get_current()->win.header->body.main_color;
 	rail_style.body.grad_color = rail_style.body.main_color;
 	lv_obj_t *rail = lv_cont_create(scr, NULL);
 	lv_cont_set_style(rail, &rail_style);
@@ -3199,7 +3247,10 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *cnr = lv_cont_create(scr, NULL);
 	static lv_style_t base_bg_style;
 	lv_style_copy(&base_bg_style, &lv_style_plain_color);
-	base_bg_style.body.main_color = LV_COLOR_HEX(EXO_BASE);
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		base_bg_style.body.main_color = LV_COLOR_HEX(EXO_BASE);
+	else
+		base_bg_style.body.main_color = th->bg->body.main_color;
 	base_bg_style.body.grad_color = base_bg_style.body.main_color;
 	lv_cont_set_style(cnr, &base_bg_style);
 	lv_obj_set_size(cnr, LV_HOR_RES, LV_VER_RES);
@@ -3379,7 +3430,10 @@ void nyx_load_and_run()
 	focus_style.body.border.width = EXO_UI_FOCUS_WIDTH;
 	focus_style.body.border.part = LV_BORDER_FULL;
 	focus_style.body.border.opa = LV_OPA_COVER;
-	focus_style.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
+	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		focus_style.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
+	else
+		focus_style.body.border.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
 	focus_style.body.shadow.width = 0;
 	jc_drv_ctx.focus_ring = lv_obj_create(lv_layer_top(), NULL);
 	lv_obj_set_style(jc_drv_ctx.focus_ring, &focus_style);

@@ -183,15 +183,15 @@ class FirmwareRoutes(unittest.TestCase):
                          "_slider_g_action", "_slider_b_action", "_preset_bg_apply",
                          "_preset_bg_black", "_preset_bg_reset"):
             self.assertIn(callback, theme)
-        self.assertIn("lv_obj_set_pos(h2, 830, 122);", theme)
+        self.assertIn("lv_obj_set_pos(h2, 690, 122);", theme)
         self.assertNotIn("Lorem ipsum", theme)
         self.assertIn("_show_new_nyx_color(true);", theme)
         step = source.split("static lv_res_t _theme_step", 1)[1].split("static lv_res_t _create_window_nyx_colors", 1)[0]
         self.assertIn("lv_slider_get_min_value(slider)", step)
         self.assertIn("lv_slider_get_max_value(slider)", step)
         self.assertIn("return action ? action(slider) : LV_RES_OK;", step)
-        self.assertLess(708 + 48, 830)
-        self.assertLessEqual(830 + 370, 1228)
+        self.assertLess(608 + 48, 690)
+        self.assertLessEqual(690 + 260, 980)
         self.assertLessEqual(122 + 400, 572)
         clock = source.split("static lv_res_t _clock_step", 1)[1].split("void first_time_clock_edit", 1)[0]
         self.assertIn("static const unsigned counts[] = { CLOCK_MAX_YEAR - CLOCK_MIN_YEAR + 1, 12, 31, 24, 60 };", clock)
@@ -277,8 +277,8 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("LV_BTN_ACTION_CLICK, _create_mbox_partitioning_next", s)
         self.assertIn("Review partition changes", s)
         self.assertIn("part_info.and_size ? (part_info.and_size - AND_SYS_SIZE_MB) >> 10 : 0", s)
-        self.assertLess(285 + 520, 850)
-        self.assertLess(908 + 48, 992)
+        self.assertLess(280 + 350, 650)
+        self.assertLess(708 + 48, 790)
 
     def test_read_only_platform_overview(self):
         s = (FRONT / "gui_info.c").read_text()

@@ -607,7 +607,7 @@ static lv_res_t _theme_step(lv_obj_t *button)
 
 static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 {
-	lv_obj_t *win = nyx_create_standard_window("Setup - Color Theme", _action_win_nyx_colors_close);
+	lv_obj_t *win = exo_create_detail_window("Setup / Color Theme", _action_win_nyx_colors_close);
 	lv_win_add_btn(win, NULL, SYMBOL_SAVE" Save & Reload", _action_win_nyx_colors_save);
 	color_test.window = win;
 	lv_win_set_layout(win, LV_LAYOUT_OFF);
@@ -634,7 +634,7 @@ static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 	lv_obj_t *h1 = lv_cont_create(content, NULL);
 	lv_cont_set_fit(h1, false, false);
 	lv_cont_set_layout(h1, LV_LAYOUT_OFF);
-	lv_obj_set_size(h1, 1180, 100);
+	lv_obj_set_size(h1, 940, 100);
 	lv_obj_set_pos(h1, 24, 8);
 	color_test.header1 = h1;
 
@@ -647,7 +647,7 @@ static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 	ext->idx = theme_colors[0];
 	create_flat_button(color_btn, ext->idx, _preset_hue_action);
 	lv_btn_set_toggle(color_btn, false);
-	lv_obj_set_size(color_btn, 50, 44);
+	lv_obj_set_size(color_btn, 46, 44);
 	lv_obj_set_pos(color_btn, 0, 36);
 	lv_obj_t *color_btn2;
 
@@ -658,8 +658,8 @@ static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 		ext->idx = theme_colors[i];
 		create_flat_button(color_btn2, ext->idx, _preset_hue_action);
 		lv_btn_set_toggle(color_btn2, false);
-		lv_obj_set_size(color_btn2, 50, 44);
-		lv_obj_set_pos(color_btn2, i * 56, 36);
+		lv_obj_set_size(color_btn2, 46, 44);
+		lv_obj_set_pos(color_btn2, i * 52, 36);
 		color_btn = color_btn2;
 	}
 
@@ -672,13 +672,13 @@ static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 	lv_bar_set_range(h_slider, 0, 359);
 	lv_bar_set_value(h_slider, color_test.hue);
 	lv_slider_set_action(h_slider, _slider_hue_action);
-	lv_obj_set_size(h_slider, 370, 28);
+	lv_obj_set_size(h_slider, 300, 28);
 	lv_obj_set_pos(h_slider, 180, 126);
 	color_test.hue_slider = h_slider;
 
 	// Create hue label.
 	lv_obj_t *hue_text_label = lv_label_create(content, NULL);
-	lv_obj_set_pos(hue_text_label, 566, 126);
+	lv_obj_set_pos(hue_text_label, 492, 126);
 	char txt[8];
 	s_printf(txt, "%03d", color_test.hue);
 	lv_label_set_text(hue_text_label, txt);
@@ -695,13 +695,13 @@ static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 	lv_bar_set_range(r_slider, 11, 100);
 	lv_bar_set_value(r_slider, color_test.r);
 	lv_slider_set_action(r_slider, _slider_r_action);
-	lv_obj_set_size(r_slider, 370, 28);
+	lv_obj_set_size(r_slider, 300, 28);
 	lv_obj_set_pos(r_slider, 180, 236);
 	color_test.r_slider = r_slider;
 
 	// Create red label.
 	lv_obj_t *r_text_label = lv_label_create(content, NULL);
-	lv_obj_set_pos(r_text_label, 566, 236);
+	lv_obj_set_pos(r_text_label, 492, 236);
 	s_printf(txt, "%03d", color_test.r);
 	lv_label_set_text(r_text_label, txt);
 	color_test.r_label = r_text_label;
@@ -715,7 +715,7 @@ static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 
 	// Create green label.
 	lv_obj_t *g_text_label = lv_label_create(content, NULL);
-	lv_obj_set_pos(g_text_label, 566, 296);
+	lv_obj_set_pos(g_text_label, 492, 296);
 	s_printf(txt, "%03d", color_test.g);
 	lv_label_set_text(g_text_label, txt);
 	color_test.g_label = g_text_label;
@@ -729,7 +729,7 @@ static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 
 	// Create blue label.
 	lv_obj_t *b_text_label = lv_label_create(content, NULL);
-	lv_obj_set_pos(b_text_label, 566, 356);
+	lv_obj_set_pos(b_text_label, 492, 356);
 	s_printf(txt, "%03d", color_test.b);
 	lv_label_set_text(b_text_label, txt);
 	color_test.b_label = b_text_label;
@@ -746,7 +746,7 @@ static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 	lv_obj_t *label_btn = lv_label_create(btn_reset, NULL);
 	lv_label_set_static_text(label_btn, SYMBOL_REFRESH" Grey");
 	lv_btn_set_fit(btn_reset, false, true);
-	lv_obj_set_width(btn_reset, LV_DPI * 5 / 3);
+	lv_obj_set_width(btn_reset, 160);
 	lv_btn_set_action(btn_reset, LV_BTN_ACTION_CLICK, _preset_bg_reset);
 	lv_obj_set_pos(btn_reset, 174, 418);
 	color_test.btn_reset = btn_reset;
@@ -770,8 +770,8 @@ static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 	lv_obj_t *h2 = lv_cont_create(content, NULL);
 	lv_cont_set_fit(h2, false, false);
 	lv_cont_set_layout(h2, LV_LAYOUT_OFF);
-	lv_obj_set_size(h2, 370, 400);
-	lv_obj_set_pos(h2, 830, 122);
+	lv_obj_set_size(h2, 260, 400);
+	lv_obj_set_pos(h2, 690, 122);
 	color_test.header2 = h2;
 
 	lv_obj_t *lbl_sample = lv_label_create(h2, NULL);
@@ -781,7 +781,7 @@ static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 	lv_label_set_long_mode(lbl_test, LV_LABEL_LONG_BREAK);
 	lv_label_set_static_text(lbl_test,
 		"Boot Manager\nSetup Utility\nStorage Manager");
-	lv_obj_set_width(lbl_test, 320);
+	lv_obj_set_width(lbl_test, 228);
 	lv_obj_set_pos(lbl_sample, 16, 16);
 	lv_obj_set_pos(lbl_test, 16, 62);
 	color_test.label = lbl_test;
@@ -795,7 +795,7 @@ static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 
 	// Create sample slider.
 	lv_obj_t *slider_test = lv_slider_create(h2, NULL);
-	lv_obj_set_size(slider_test, 300, 24);
+	lv_obj_set_size(slider_test, 228, 24);
 	lv_obj_set_pos(slider_test, 16, 264);
 	lv_obj_set_click(slider_test, false);
 	lv_bar_set_value(slider_test, 60);
@@ -806,7 +806,7 @@ static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 	lv_btn_set_state(btn_test, LV_BTN_STATE_TGL_PR);
 	lv_label_set_static_text(lv_label_create(btn_test, NULL), "Selected entry");
 	lv_btn_set_fit(btn_test, false, true);
-	lv_obj_set_width(btn_test, 300);
+	lv_obj_set_width(btn_test, 228);
 	lv_obj_set_pos(btn_test, 16, 320);
 	lv_obj_set_click(btn_test, false);
 	color_test.button = btn_test;
@@ -821,7 +821,7 @@ static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 		lv_obj_set_pos(name, 24, ys[i] + 8);
 		for (unsigned plus = 0; plus < 2; ++plus)
 		{
-			lv_obj_t *step = _editor_button(content, 650 + plus * 58, ys[i], 48,
+			lv_obj_t *step = _editor_button(content, 550 + plus * 58, ys[i], 48,
 			                                plus ? "+" : "-", _theme_step);
 			lv_obj_set_free_num(step, i * 2 + plus);
 		}

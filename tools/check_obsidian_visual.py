@@ -148,6 +148,26 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("bench_sd_err_label = NULL;", close)
         self.assertIn("Additional entries omitted (diagnostic buffer limit).", info)
 
+    def test_r3e_partition_and_theme_viewports(self):
+        part = (FRONT / "gui_tools_partition_manager.c").read_text()
+        options = (FRONT / "gui_options.c").read_text()
+        editor = function(part, "lv_res_t create_window_partition_manager")
+        theme = function(options, "static lv_res_t _create_window_nyx_colors")
+        self.assertEqual(editor.count("exo_create_detail_window("), 2)
+        self.assertIn("lv_obj_set_size(h1, 940, 780);", editor)
+        self.assertIn("lv_page_set_scrl_height(content, action_y + 184);", editor)
+        self.assertIn("LV_BTN_ACTION_CLICK, _create_mbox_partitioning_next", editor)
+        self.assertLessEqual(20 + 940, 980)
+        self.assertLessEqual(280 + 350, 650)
+        self.assertLessEqual(708 + 48, 790)
+        self.assertLessEqual(790 + 150, 940)
+        self.assertIn("exo_create_detail_window(", theme)
+        self.assertLessEqual(17 * 52 + 46, 940)
+        self.assertLessEqual(608 + 48, 690)
+        self.assertLessEqual(690 + 260, 980)
+        self.assertIn("EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)", GUI)
+        self.assertIn("base_bg_style.body.main_color = th->bg->body.main_color;", GUI)
+
     def test_r3_palette_is_applied(self):
         self.assertIn("exo_normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);", GUI)
         self.assertIn("exo_pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);", GUI)
