@@ -70,6 +70,49 @@ static unsigned test_provider_binding(void)
     }
     return count;
 }
+static unsigned test_parked(void)
+{
+    unsigned cases=0;
+    for(unsigned chip=1;chip<=2;chip++){
+        for(unsigned delay=0;delay<=PR_POWER_MAX_POLLS;delay++){
+            struct fixture f={.s={chip,PR_POWER_PARKED},.delay=delay};
+            struct pr_power_session s={0};
+            assert(pr_power_prepare(&ops,&f,&proof,64,&s)==PR_POWER_OK);
+            assert(f.calls==2&&f.s.flags==PR_POWER_PREPARED);
+            assert(pr_power_release(&ops,&f,64,&s)==PR_POWER_RESTORED);
+            assert(f.calls==4&&f.s.flags==PR_POWER_PARKED);
+            assert(f.history[0]==PR_POWER_AFI_ON&&f.history[1]==PR_POWER_PEX_ON&&
+                   f.history[2]==PR_POWER_PEX_OFF&&f.history[3]==PR_POWER_AFI_OFF);
+            cases++;
+        }
+        for(unsigned i=1;i<=4;i++)
+        for(unsigned unknown=0;unknown<=1;unknown++){
+            struct fixture f={.s={chip,PR_POWER_PARKED},
+                .reject_at=unknown?0:i,.unknown_at=unknown?i:0};
+            struct pr_power_session s={0};
+            enum pr_power_result result=pr_power_prepare(&ops,&f,&proof,4,&s);
+            if(i<=2){
+                assert(result==(unknown?PR_POWER_UNCERTAIN:PR_POWER_RESTORED));
+                if(!unknown)assert(f.s.flags==PR_POWER_PARKED&&!s.active);
+            }else{
+                assert(result==PR_POWER_OK);
+                assert(pr_power_release(&ops,&f,4,&s)==PR_POWER_UNCERTAIN);
+            }
+            for(unsigned j=0;j<f.calls;j++)
+                assert(f.history[j]!=PR_POWER_GATE_ON&&f.history[j]!=PR_POWER_GATE_OFF);
+            cases++;
+        }
+    }
+    /* Actual Hoag observation: power on plus shared UPHY reset. */
+    struct fixture f={.s={2,185}};
+    struct pr_power_session s={0};
+    assert(pr_power_classify(&f.s)==PR_START_SHARED_RESET);
+    assert(pr_power_prepare(&ops,&f,&proof,4,&s)==PR_POWER_DENIED);
+    assert(!f.calls&&!s.active);
+    assert(pr_power_classify(0)==PR_START_INVALID);
+    f.s.flags=256;assert(pr_power_classify(&f.s)==PR_START_INVALID);
+    return cases+3;
+}
 int main(void)
 {
     unsigned states=0,proofs=0,roundtrips=0,faults=0;
@@ -77,10 +120,20 @@ int main(void)
     for(unsigned flags=0;flags<256;flags++){
         struct fixture f={.s={chip,flags}};
         struct pr_power_session s={0};
-        int good=(chip==1||chip==2)&&flags==PR_POWER_COLD;
-        assert(pr_power_is_cold(&f.s)==good);
+        int cold=(chip==1||chip==2)&&flags==PR_POWER_COLD;
+        int parked=(chip==1||chip==2)&&flags==PR_POWER_PARKED;
+        int good=cold||parked;
+        enum pr_power_start expected=chip!=1&&chip!=2?PR_START_INVALID:
+            flags&(PR_PADCTL_RESET|PR_UPHY_RESET)?PR_START_SHARED_RESET:
+            cold?PR_START_COLD:parked?PR_START_PARKED:PR_START_OTHER;
+        assert(pr_power_classify(&f.s)==expected);
+        assert(pr_power_is_cold(&f.s)==cold);
         assert((pr_power_prepare(&ops,&f,&proof,4,&s)==PR_POWER_OK)==good);
-        if(good){assert(f.calls==3);assert(pr_power_release(&ops,&f,4,&s)==PR_POWER_RESTORED);}
+        if(good){
+            assert(f.calls==(cold?3:2));
+            assert(pr_power_release(&ops,&f,4,&s)==PR_POWER_RESTORED);
+            assert(f.calls==(cold?6:4)&&f.s.flags==flags);
+        }
         else assert(!f.calls&&!s.active);
         states++;
     }
@@ -157,6 +210,7 @@ int main(void)
             faults++;
         }
     }
+    printf("Parked adoption: %u cases PASS\n",test_parked());
     printf("Provider binding: %u adversarial substitutions PASS\n",test_provider_binding());
     printf("PCIe power: %u initial states, %u proof masks, %u round trips, %u fault cases PASS\n",states,proofs,roundtrips,faults);
 }

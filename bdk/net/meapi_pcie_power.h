@@ -8,6 +8,12 @@
 #define PR_POWER_COLD (PR_PCIE_RESET|PR_AFI_RESET|PR_PCIE_X_RESET)
 #define PR_POWER_PREPARED (PR_POWER_COLD|PR_POWER_ON|PR_AFI_CLOCK|PR_PCIE_CLOCK)
 #define PR_POWER_MAX_POLLS 64u
+#define PR_POWER_PARKED (PR_POWER_COLD|PR_POWER_ON)
+/* Classification only, not authorization. Shared reset asserted is a
+ * hard stop even when the private domain is already powered. */
+enum pr_power_start { PR_START_INVALID, PR_START_SHARED_RESET,
+    PR_START_COLD, PR_START_PARKED, PR_START_OTHER };
+enum pr_power_start pr_power_classify(const struct pr_snapshot *snapshot);
 enum pr_power_result { PR_POWER_OK, PR_POWER_DENIED, PR_POWER_RESTORED,
     PR_POWER_UNCERTAIN };
 enum pr_power_action { PR_POWER_GATE_ON, PR_POWER_AFI_ON, PR_POWER_PEX_ON,
