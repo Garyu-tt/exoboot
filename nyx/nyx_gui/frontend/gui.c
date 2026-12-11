@@ -2414,6 +2414,17 @@ static lv_res_t _uefi_disks(lv_obj_t *btn)
 }
 
 static lv_style_t exo_normal, exo_pressed, exo_heading, exo_sub, exo_disabled, exo_row_text;
+static lv_style_t exo_rule, exo_nav_label, exo_nav_selected_label;
+
+static void _exo_divider(lv_obj_t *parent, int x, int y, int width)
+{
+	lv_obj_t *rule = lv_cont_create(parent, NULL);
+	lv_cont_set_fit(rule, false, false);
+	lv_cont_set_style(rule, &exo_rule);
+	lv_obj_set_size(rule, width, 1);
+	lv_obj_set_pos(rule, x, y);
+	lv_obj_set_click(rule, false);
+}
 
 void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 {
@@ -2428,6 +2439,8 @@ void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 	exo_disabled.body.grad_color = exo_disabled.body.main_color;
 	exo_disabled.text.color = LV_COLOR_HEX(EXO_DISABLED_TEXT);
 	lv_style_copy(&exo_heading, th->label.prim);
+	exo_heading.text.font = &interui_30;
+	exo_heading.text.letter_space = 1;
 	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
 		exo_heading.text.color = LV_COLOR_HEX(EXO_ACCENT);
 	else
@@ -2436,6 +2449,14 @@ void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 	exo_sub.text.color = LV_COLOR_HEX(EXO_MUTED);
 	lv_style_copy(&exo_row_text, &exo_sub);
 	exo_row_text.text.color = LV_COLOR_HEX(EXO_TEXT);
+	exo_row_text.text.letter_space = 0;
+	lv_style_copy(&exo_rule, &lv_style_plain_color);
+	exo_rule.body.main_color = EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color) ?
+		LV_COLOR_HEX(EXO_BORDER) : th->btn.rel->body.border.color;
+	exo_rule.body.grad_color = exo_rule.body.main_color;
+	exo_rule.body.border.width = 0;
+	exo_rule.body.shadow.width = 0;
+	exo_rule.body.opa = LV_OPA_COVER;
 	lv_obj_t *heading = lv_label_create(parent, NULL);
 	lv_obj_set_style(heading, &exo_heading);
 	lv_label_set_static_text(heading, title);
@@ -2446,6 +2467,7 @@ void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 	lv_label_set_long_mode(hint, LV_LABEL_LONG_BREAK);
 	lv_obj_set_width(hint, 980);
 	lv_obj_set_pos(hint, 24, 46);
+	_exo_divider(parent, 24, 80, 980);
 }
 
 lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
@@ -2902,6 +2924,17 @@ static lv_res_t _exo_sidebar_route(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+static void _exo_nav_highlight(unsigned page)
+{
+	for (unsigned i = 0; i < EXO_PAGE_COUNT; ++i)
+	{
+		if (!exo_nav[i]) continue;
+		lv_btn_set_state(exo_nav[i], i == page ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
+		lv_obj_t *label = lv_obj_get_child(exo_nav[i], NULL);
+		if (label) lv_obj_set_style(label, i == page ? &exo_nav_selected_label : &exo_nav_label);
+	}
+}
+
 static void _exo_create_sidebar(lv_obj_t *scr)
 {
 	static const struct { unsigned page; const char *name; const char *group; } routes[] = {
@@ -2909,7 +2942,7 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 #include "registry/sidebar_routes.inc"
 #undef EXO_ROUTE
 	};
-	static lv_style_t rail_style, rail_label;
+	static lv_style_t rail_style, nav_normal, nav_press, nav_selected, group_style;
 	lv_style_copy(&rail_style, &lv_style_plain_color);
 	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
 		rail_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);
@@ -2922,8 +2955,29 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	lv_obj_set_size(rail, 240, 592);
 	lv_obj_set_pos(rail, 0, 64);
 	lv_obj_set_click(rail, false);
-	lv_style_copy(&rail_label, &exo_sub);
-	rail_label.text.color = LV_COLOR_HEX(EXO_TEXT);
+	lv_style_copy(&exo_nav_label, &exo_sub);
+	exo_nav_label.text.color = LV_COLOR_HEX(EXO_TEXT);
+	exo_nav_label.text.letter_space = 0;
+	lv_style_copy(&exo_nav_selected_label, &exo_nav_label);
+	exo_nav_selected_label.text.color = exo_heading.text.color;
+	lv_style_copy(&group_style, &exo_sub);
+	group_style.text.color = exo_heading.text.color;
+	group_style.text.letter_space = 0;
+	lv_style_copy(&nav_normal, &exo_normal);
+	nav_normal.body.opa = LV_OPA_TRANSP;
+	nav_normal.body.border.width = 0;
+	nav_normal.body.radius = 0;
+	lv_style_copy(&nav_press, &exo_pressed);
+	nav_press.body.radius = 0;
+	lv_style_copy(&nav_selected, &nav_press);
+	nav_selected.body.border.part = LV_BORDER_LEFT;
+	nav_selected.body.border.width = 4;
+	lv_obj_t *edge = lv_cont_create(scr, NULL);
+	lv_cont_set_fit(edge, false, false);
+	lv_cont_set_style(edge, &exo_rule);
+	lv_obj_set_size(edge, 1, 592);
+	lv_obj_set_pos(edge, 239, 64);
+	lv_obj_set_click(edge, false);
 	int y = 72;
 	const char *group = NULL;
 	for (unsigned i = 0; i < sizeof(routes) / sizeof(routes[0]); ++i)
@@ -2932,7 +2986,7 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 		{
 			group = routes[i].group;
 			lv_obj_t *heading = lv_label_create(scr, NULL);
-			lv_obj_set_style(heading, &exo_sub);
+			lv_obj_set_style(heading, &group_style);
 			lv_label_set_static_text(heading, group);
 			lv_obj_set_pos(heading, 16, y);
 			y += 24;
@@ -2940,24 +2994,24 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 		lv_obj_t *button = lv_btn_create(scr, NULL);
 		lv_btn_set_fit(button, false, false);
 		lv_btn_set_layout(button, LV_LAYOUT_OFF);
-		lv_btn_set_style(button, LV_BTN_STYLE_REL, &exo_normal);
-		lv_btn_set_style(button, LV_BTN_STYLE_PR, &exo_pressed);
-		lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &exo_pressed);
-		lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &exo_pressed);
+		lv_btn_set_style(button, LV_BTN_STYLE_REL, &nav_normal);
+		lv_btn_set_style(button, LV_BTN_STYLE_PR, &nav_press);
+		lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &nav_selected);
+		lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &nav_press);
 		lv_obj_set_size(button, 218, 38);
 		lv_obj_set_pos(button, 12, y);
 		y += 42;
 		((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx = routes[i].page;
 		lv_btn_set_action(button, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
 		lv_obj_t *label = lv_label_create(button, NULL);
-		lv_obj_set_style(label, &rail_label);
+		lv_obj_set_style(label, &exo_nav_label);
 		lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
-		lv_obj_set_width(label, 202);
+		lv_obj_set_width(label, 194);
 		lv_label_set_static_text(label, routes[i].name);
 		lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
 		exo_nav[routes[i].page] = button;
 	}
-	lv_btn_set_state(exo_nav[EXO_PAGE_BOOT], LV_BTN_STATE_TGL_REL);
+	_exo_nav_highlight(EXO_PAGE_BOOT);
 }
 
 static lv_res_t _save_options_action(lv_obj_t *btn)
@@ -3089,9 +3143,7 @@ void nyx_check_ini_changes()
 
 static lv_res_t _show_hide_save_button(lv_obj_t *tv, uint16_t tab_idx)
 {
-	for (unsigned i = 0; i < EXO_PAGE_COUNT; ++i)
-		if (exo_nav[i])
-			lv_btn_set_state(exo_nav[i], i == tab_idx ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
+	_exo_nav_highlight(tab_idx);
 	if (tab_idx == EXO_PAGE_SETUP) // Options.
 	{
 		lv_btn_set_action(status_bar.mid, LV_BTN_ACTION_CLICK, _save_options_action);
@@ -3292,10 +3344,28 @@ static void _nyx_main_menu(lv_theme_t * th)
 	create_tab_security(th, tab_security);
 	_create_tab_power(tab_power);
 	_exo_create_sidebar(scr);
+	static lv_style_t header_style;
+	lv_style_copy(&header_style, &lv_style_plain_color);
+	header_style.body.main_color = EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color) ?
+		LV_COLOR_HEX(EXO_CHROME) : th->win.header->body.main_color;
+	header_style.body.grad_color = header_style.body.main_color;
+	header_style.body.border.width = 0;
+	header_style.body.shadow.width = 0;
+	lv_obj_t *header = lv_cont_create(scr, NULL);
+	lv_cont_set_fit(header, false, false);
+	lv_cont_set_style(header, &header_style);
+	lv_obj_set_size(header, 1280, 63);
+	lv_obj_set_pos(header, 0, 0);
+	lv_obj_set_click(header, false);
 	lv_obj_t *title = lv_label_create(scr, NULL);
 	lv_obj_set_style(title, &exo_heading);
 	lv_label_set_text(title, version);
 	lv_obj_set_pos(title, 24, 16);
+	lv_obj_t *mode = lv_label_create(scr, NULL);
+	lv_obj_set_style(mode, &exo_sub);
+	lv_label_set_static_text(mode, "OBSIDIAN / FIRMWARE SETUP");
+	lv_obj_align(mode, header, LV_ALIGN_IN_RIGHT_MID, -24, 0);
+	lv_obj_set_click(mode, false);
 
 	lv_tabview_set_tab_act(tv, EXO_PAGE_BOOT, false);
 
@@ -3320,7 +3390,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	static lv_style_t line_style;
 	lv_style_copy(&line_style, &lv_style_plain_color);
 
-	line_style.body.main_color = LV_COLOR_HEX(0xDDDDDD); // 0x505050
+	line_style.body.main_color = exo_rule.body.main_color;
 	line_style.body.grad_color = line_style.body.main_color;
 	line_style.body.shadow.width = 0;
 

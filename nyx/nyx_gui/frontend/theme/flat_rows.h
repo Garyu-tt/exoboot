@@ -6,12 +6,16 @@ static inline void exo_flat_row_styles(lv_style_t *normal, lv_style_t *active,
                                       const lv_style_t *base)
 {
     lv_style_copy(normal, base);
-    normal->body.main_color = LV_COLOR_HEX(EXO_BASE);
+    normal->body.main_color = LV_COLOR_HEX(EXO_SURFACE);
     normal->body.grad_color = normal->body.main_color;
-    normal->body.radius = 0;
-    normal->body.border.width = 0;
+    normal->body.radius = 3;
+    normal->body.border.width = 1;
+    normal->body.border.part = LV_BORDER_FULL;
+    normal->body.border.color = LV_COLOR_HEX(EXO_BORDER);
+    normal->body.border.opa = LV_OPA_COVER;
+    normal->body.empty = 0;
     normal->body.shadow.width = 0;
-    normal->body.opa = LV_OPA_TRANSP;
+    normal->body.opa = LV_OPA_COVER;
     normal->text.color = LV_COLOR_HEX(EXO_TEXT);
     lv_style_copy(active, normal);
     active->body.main_color = LV_COLOR_HEX(EXO_ACTIVE);

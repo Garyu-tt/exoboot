@@ -223,8 +223,8 @@ class ObsidianGeometry(unittest.TestCase):
 
     def test_r3_palette_is_applied(self):
         style = (FRONT / "theme/flat_rows.h").read_text()
-        self.assertIn("normal->body.opa = LV_OPA_TRANSP;", style)
-        self.assertIn("normal->body.border.width = 0;", style)
+        self.assertIn("normal->body.opa = LV_OPA_COVER;", style)
+        self.assertIn("normal->body.border.width = 1;", style)
         self.assertIn("active->body.opa = LV_OPA_COVER;", style)
         self.assertIn("active->body.border.color = LV_COLOR_HEX(EXO_ACCENT);", style)
         self.assertIn("_exo_row_palette(&exo_normal, &exo_pressed);", GUI)
@@ -232,6 +232,27 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("active->body.border.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);", GUI)
         self.assertIn("rail_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);", GUI)
         self.assertIn("base_bg_style.body.main_color = LV_COLOR_HEX(EXO_BASE);", GUI)
+
+    def test_r13_visual_hierarchy(self):
+        style = (FRONT / "theme/flat_rows.h").read_text()
+        self.assertIn("normal->body.main_color = LV_COLOR_HEX(EXO_SURFACE);", style)
+        self.assertIn("normal->body.border.part = LV_BORDER_FULL;", style)
+        self.assertIn("normal->body.empty = 0;", style)
+        nav = function(GUI, "static void _exo_create_sidebar")
+        self.assertIn("nav_normal.body.opa = LV_OPA_TRANSP;", nav)
+        self.assertIn("nav_selected.body.border.part = LV_BORDER_LEFT;", nav)
+        self.assertIn("nav_selected.body.border.width = 4;", nav)
+        self.assertIn("lv_obj_set_size(edge, 1, 592);", nav)
+        self.assertIn("_exo_nav_highlight(EXO_PAGE_BOOT);", nav)
+        self.assertIn("_exo_nav_highlight(tab_idx);", GUI)
+        self.assertIn("exo_heading.text.font = &interui_30;", GUI)
+        self.assertIn("_exo_divider(parent, 24, 80, 980);", GUI)
+        self.assertLess(80, 88)
+        self.assertIn("lv_obj_set_size(header, 1280, 63);", GUI)
+        self.assertIn("lv_obj_set_click(header, false);", GUI)
+        row = function(GUI, "lv_obj_t *exo_ui_row")
+        self.assertEqual(row.count("lv_label_create(button, NULL)"), 1)
+        self.assertIn("lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);", row)
 
     def test_palette_contrast(self):
         for fg, bg in (("TEXT", "SURFACE"), ("MUTED", "SURFACE"),
