@@ -134,6 +134,34 @@ class FirmwareRoutes(unittest.TestCase):
         config = (ROOT / "nyx/nyx_gui/config.c").read_text()
         self.assertEqual(config.count("puts_failed || write_failed || sync_failed || close_failed"), 2)
 
+    def test_persistent_setup_tabs(self):
+        source = (FRONT / "gui_options.c").read_text()
+        widget = (FRONT / "widgets/tabs.h").read_text()
+        body = source.split("static void _setup_tabs_create(", 1)[1].split("static lv_obj_t *_setup_panel(", 1)[0]
+        entries = re.findall(r'\{ (SETUP_\w+), "[^"]+" \}', body)
+        self.assertEqual(len(entries), 5)
+        self.assertEqual(len(set(entries)), 5)
+        self.assertIn("_setup_tabs_create(panel, section);", source)
+        self.assertIn("tabs[i].section == current", body)
+        self.assertIn("lv_obj_set_click(line, false);", widget)
+        tokens = dict((k, int(v)) for k,v in re.findall(r'#define EXO_SETUP_TAB_(\w+) (\d+)', widget))
+        self.assertLessEqual(tokens["X"] + 4 * tokens["STEP"] + tokens["W"], 1040)
+        self.assertLessEqual(tokens["Y"] + tokens["H"], 88 + 62)
+
+    def test_select_slider_widget_contract(self):
+        source = (FRONT / "gui_options.c").read_text()
+        select = (FRONT / "widgets/select.h").read_text()
+        slider = (FRONT / "widgets/slider.h").read_text()
+        self.assertIn("exo_select_style(setup_delay);", source)
+        self.assertIn("exo_slider_style(setup_backlight);", source)
+        self.assertIn("exo_select_value_render(setup_choices[i].value, value);", source)
+        self.assertIn("setup_choice_count = 0;", source)
+        self.assertIn("lv_obj_set_click(value, false);", select)
+        self.assertIn("opened.body.opa = LV_OPA_COVER;", select)
+        self.assertIn("lv_slider_set_knob_in(obj, true);", slider)
+        self.assertNotIn("lv_slider_set_action(", slider)
+        self.assertNotIn("lv_ddlist_set_action(", select)
+
     def test_toggle_single_input_owner(self):
         source = (FRONT / "gui_options.c").read_text()
         widget = (FRONT / "widgets/toggle.h").read_text()

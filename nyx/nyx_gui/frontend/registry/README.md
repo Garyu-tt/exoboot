@@ -1,4 +1,4 @@
-# Obsidian UI registry вЂ” R04
+# Obsidian UI registry РІР‚вЂќ R04
 
 The runtime sidebar route table is now separate from its renderer. IDs, order and legacy actions are preserved. The flat row style is shared by the sidebar, page actions and boot/detail rows. This revision intentionally retains the eight existing runtime routes; the proposed twelve-section hierarchy is not yet wired.
 
@@ -11,3 +11,9 @@ Validation: 26 source route checks and 6 geometry/palette checks passed; ARM Nyx
 setup_settings.inc contains the 14 existing setting definitions, stable IDs, native bindings and handlers. Three boolean settings use the reusable widgets/toggle.h indicator with a single full-row input owner; the autoboot picker remains a selection action. The audit schema now includes the declarative settings inventory. No configuration format changes.
 
 Validation: 27 source route checks and 6 geometry/palette checks passed; Nyx ARM build 527941 bytes. No physical UI validation or installation yet.
+
+## R06
+
+Shared select, slider and tab styles are used by Setup Utility. Three choice rows show a distinct right-aligned value and retain cycle-on-press actions; boot delay retains its native dropdown, backlight retains native slider and step actions. Each persistent setup subsection has direct tabs to the other subsections. Current tab has an underline; no additional settings are written.
+
+Validation: 29 route checks and 6 geometry/palette checks passed; Nyx ARM build 528917 bytes. Physical display and input acceptance pending.

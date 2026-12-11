@@ -21,6 +21,9 @@
 #include "gui.h"
 #include "gui_info.h"
 #include "widgets/toggle.h"
+#include "widgets/select.h"
+#include "widgets/slider.h"
+#include "widgets/tabs.h"
 #include "../config.h"
 #include <libs/lvgl/lv_themes/lv_theme_hekate.h>
 #include <libs/lvgl/lvgl.h>
@@ -170,8 +173,29 @@ static const char * const setup_verify_choices[] = {
 	"Off", "Sparse", "Full", "Full (Hashes)"
 };
 
+static struct {
+    lv_obj_t *row, *label, *value;
+} setup_choices[3];
+static unsigned setup_choice_count;
+
+static void _setup_attach_choice(lv_obj_t *row)
+{
+    if (setup_choice_count >= sizeof(setup_choices) / sizeof(setup_choices[0]))
+        return;
+    unsigned i = setup_choice_count++;
+    setup_choices[i].row = row;
+    setup_choices[i].label = lv_obj_get_child(row, NULL);
+    setup_choices[i].value = exo_select_value_create(row);
+}
 static void _setup_choice_label(lv_obj_t *btn, const char *name, const char *value)
 {
+    for (unsigned i = 0; i < setup_choice_count; ++i)
+    {
+        if (setup_choices[i].row != btn) continue;
+        lv_label_set_text(setup_choices[i].label, name);
+        exo_select_value_render(setup_choices[i].value, value);
+        return;
+    }
 	char text[112];
 	s_printf(text, "%s: %s", name, value);
 	lv_label_set_text(lv_obj_get_child(btn, NULL), text);
@@ -1513,6 +1537,23 @@ static void _setup_route(lv_obj_t *parent, unsigned row, unsigned section,
 	ext->idx = section;
 }
 
+static void _setup_tabs_create(lv_obj_t *panel, unsigned current)
+{
+    static const struct { unsigned section; const char *label; } tabs[] = {
+        { SETUP_INDEX, "< Setup" },
+        { SETUP_BOOT, "Boot" },
+        { SETUP_POWER, "Power" },
+        { SETUP_INTERFACE, "Display / Input" },
+        { SETUP_BEHAVIOR, "Startup / Data" },
+    };
+    for (unsigned i = 0; i < sizeof(tabs) / sizeof(tabs[0]); ++i)
+    {
+        lv_obj_t *button = exo_ui_row(panel, 0, 0, tabs[i].label, NULL, _setup_open);
+        ((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx = tabs[i].section;
+        exo_tab_position(button, i, tabs[i].section == current);
+    }
+}
+
 static lv_obj_t *_setup_panel(lv_obj_t *parent, unsigned section, const char *title)
 {
 	lv_obj_t *panel = lv_cont_create(parent, NULL);
@@ -1525,12 +1566,12 @@ static lv_obj_t *_setup_panel(lv_obj_t *parent, unsigned section, const char *ti
 	setup_panels[section] = panel;
 	if (section != SETUP_INDEX)
 	{
-		_setup_route(panel, 0, SETUP_INDEX, "< Setup Utility", title);
+		_setup_tabs_create(panel, section);
 		setup_context[section] = lv_label_create(panel, NULL);
 		lv_obj_set_style(setup_context[section], &hint_small_style_white);
 		lv_label_set_long_mode(setup_context[section], LV_LABEL_LONG_BREAK);
 		lv_obj_set_width(setup_context[section], 970);
-		lv_label_set_static_text(setup_context[section], "Select a parameter for contextual help.");
+		lv_label_set_static_text(setup_context[section], title);
 		lv_obj_set_pos(setup_context[section], 24, 500);
 	}
 	return panel;
@@ -1711,6 +1752,8 @@ static lv_obj_t *_setup_render_setting(const setup_setting_t *setting)
 	_setup_bind_focus(button, setting);
 	if (setting->kind == SETUP_BOOL)
 		_setup_attach_toggle(button);
+	if (setting->kind == SETUP_CHOICE)
+		_setup_attach_choice(button);
 	if (setting->kind == SETUP_BOOL || setting == &setup_settings[SET_AUTOBOOT])
 		_setup_bool_label(button, setting->label, *setting->value != 0);
 	else if (setting == &setup_settings[SET_HOME])
@@ -1727,6 +1770,8 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 	(void)th;
 	setup_focus_count = 0;
 	setup_toggle_count = 0;
+	setup_choice_count = 0;
+	memset(setup_choices, 0, sizeof(setup_choices));
 	memset(setup_toggles, 0, sizeof(setup_toggles));
 	memset(setup_setting_buttons, 0, sizeof(setup_setting_buttons));
 	nyx_options_clear_ini_changes_made();
@@ -1772,6 +1817,7 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 		if (i == SET_DELAY)
 		{
 			setup_delay = lv_ddlist_create(panel, NULL);
+			exo_select_style(setup_delay);
 			lv_ddlist_set_draw_arrow(setup_delay, true);
 			lv_ddlist_set_options(setup_delay,
 				"No bootlogo\n1 second\n2 seconds\n3 seconds\n4 seconds\n5 seconds\n6 seconds"
@@ -1789,6 +1835,7 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 		else
 		{
 			setup_backlight = lv_slider_create(panel, NULL);
+			exo_slider_style(setup_backlight);
 			lv_obj_set_width(setup_backlight, 198);
 			lv_bar_set_range(setup_backlight, setting->minimum, setting->maximum);
 			lv_bar_set_value(setup_backlight, *setting->value);
