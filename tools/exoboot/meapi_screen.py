@@ -25,7 +25,7 @@ def reply(raw,generation,sequence):
     if status>3 or (status and n!=12):raise ValueError("reply status")
     return status,a,b,p[12:]
 
-def download(exchange,clock=time.monotonic,sleep=time.sleep,progress=lambda n:None,compressed=False,report=lambda n:None):
+def download(exchange,clock=time.monotonic,sleep=time.sleep,progress=lambda n:None,compressed=False,report=lambda n:None,between=lambda:None):
     st,a,b,data=exchange(struct.pack("<I",0x103 if compressed else 0x102))
     if st or not 0<a<=SIZE or (not compressed and a!=SIZE) or b!=(WIDTH<<16)|HEIGHT or data:
         raise ValueError("capture not available or snapshot busy")
@@ -34,6 +34,7 @@ def download(exchange,clock=time.monotonic,sleep=time.sleep,progress=lambda n:No
     pixels=bytearray()
     while len(pixels)<total:
         if clock()>=deadline:raise TimeoutError("screenshot transfer deadline")
+        between()
         offset=len(pixels)
         st,a,b,data=exchange(struct.pack("<2I",0x101,offset))
         if (st,a,b)!=(0,offset,total) or len(data)!=min(CHUNK,total-offset):

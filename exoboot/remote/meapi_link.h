@@ -4,6 +4,7 @@
 #include "meapi_mux.h"
 #include "usb_passive.h"
 #include "meapi_screen.h"
+#include "meapi_admin.h"
 /* Fixed-size bulk slots. A short transfer is fatal; padding must be zero.
  * HELLO uses EMH1 with ch=seq=len=0 and a caller-selected nonzero epoch.
  * Replies use EMR1 and three little-endian words: status, value A, value B.
@@ -97,7 +98,7 @@ static inline void meapi_link_dispatch(struct meapi_link *s,const struct exo_pas
     /* Read-only pilot: management opcodes PING and STATUS, no other effects.
      * All other channels are admitted for isolation testing, then denied. */
     if(s->admin&&p->channel==MEAPI_MANAGEMENT&&p->length>=4&&
-       exo_cmd_get(p->payload)>=0x200&&exo_cmd_get(p->payload)<=0x208){
+       exo_cmd_get(p->payload)>=MA_CHALLENGE&&exo_cmd_get(p->payload)<=MA_GAMEPAD){
         size_t n=s->admin(s->generation,p,s->packet.payload,&status,&a,&b);
         if(n>MEAPI_MUX_PAYLOAD-12){s->phase=ML_STOP;return;}
         meapi_link_reply_data(s,p->channel,p->sequence,status,a,b,s->packet.payload,n);

@@ -24,7 +24,21 @@ static void steps(unsigned n){while(n--)step();}
 static void hello(uint32_t gen){assert(!f.have);memset(f.request,0,sizeof f.request);exo_cmd_put(f.request,MEAPI_HELLO);exo_cmd_put(f.request+8,gen);exo_cmd_put(f.request+20,meapi_mux_crc(f.request,24));f.have=1;}
 static void request(unsigned ch,unsigned seq,uint32_t gen,unsigned op){uint8_t v[4];exo_cmd_put(v,op);assert(!f.have);memset(f.request,0,sizeof f.request);assert(meapi_mux_encode(f.request,sizeof f.request,gen,ch,seq,v,4)==28);f.have=1;}
 static void admit(void){for(unsigned i=0;i<30;i++){step();if(!f.have&&f.link.in!=ML_READY)return;}assert(!"admission stalled");}
+static unsigned pad_calls;
+static size_t admin_test(uint32_t gen,const struct meapi_packet *p,uint8_t *out,
+        uint32_t *st,uint32_t *a,uint32_t *b){
+    (void)gen;(void)out;
+    assert(exo_cmd_get(p->payload)==MA_GAMEPAD);
+    ++pad_calls;*st=ML_OK;*a=*b=0;return 0;
+}
 int main(void){
+    memset(&f,0,sizeof f);
+    assert(meapi_link_start(&f.link,f.rx,f.tx));hello(4000);steps(24);
+    f.link.admin=admin_test;
+    request(0,1,4000,MA_GAMEPAD);steps(24);
+    assert(pad_calls==1&&f.responses[f.replies-1][2]==ML_OK);
+    request(0,2,4000,MA_GAMEPAD+1);steps(24);
+    assert(pad_calls==1&&f.responses[f.replies-1][2]==ML_DENIED);
   for(unsigned cycle=1;cycle<=200;cycle++){
     memset(&f,0,sizeof f);
     assert(meapi_link_start(&f.link,f.rx,f.tx));hello(cycle);steps(24);
