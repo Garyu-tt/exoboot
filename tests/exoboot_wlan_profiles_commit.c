@@ -2,16 +2,21 @@
 #include <assert.h>
 #include <stdio.h>
 #include "../nyx/nyx_gui/frontend/widgets/wlan_draft_save.h"
+#include "../bdk/storage/fs_session.h"
 struct file {unsigned present,n;uint8_t b[WP_LIMIT+1];};
 static struct file files[3];
 static unsigned calls,fail,short_write,corrupt,rollback,mutations;
+static const struct fs_session *checked_session;
 static int slot(const char *path)
 {
     if(!strcmp(path,WP_PATH))return 0;
     if(!strcmp(path,WP_STAGE))return 1;
     assert(!strcmp(path,WP_BACKUP));return 2;
 }
-static int fault(void){return ++calls==fail;}
+static int fault(void){
+    if(checked_session)assert(checked_session->phase==FS_MOUNTED&&fs_held(checked_session));
+    return ++calls==fail;
+}
 FRESULT f_stat(const TCHAR *p,FILINFO *i)
 {(void)i;return fault()?FR_DISK_ERR:files[slot(p)].present?FR_OK:FR_NO_FILE;}
 FRESULT f_unlink(const TCHAR *p)
@@ -79,9 +84,9 @@ static int claim(void *ctx)
     if(l->busy||l->held)return 0;
     l->held=1;return 1;
 }
-static void release(void *ctx)
+static int release(void *ctx)
 {
-    struct lock *l=ctx;assert(l->held);l->held=0;l->releases++;
+    struct lock *l=ctx;assert(l->held);l->held=0;l->releases++;return 1;
 }
 static unsigned draft_tests(void)
 {
@@ -122,6 +127,61 @@ static unsigned draft_tests(void)
     assert(wd_step(&d,WD_PLUS));
     assert(wd_save(&d,&source,&storage)==WD_SAVED&&d.original.item[0].priority==22);
     assert(l.claims==3&&l.releases==3);cases++;
+    return cases;
+}
+struct fs_lab {struct so_medium m;unsigned mounted,fail,steps;};
+static unsigned evidence(void *ctx)
+{
+    struct fs_lab *l=ctx;
+    return l->mounted||(l->fail==4&&l->steps)?0:SO_READY;
+}
+static int mount_fs(void *ctx)
+{
+    struct fs_lab *l=ctx;assert(l->m.owner==SO_FAT&&l->m.state==SO_HELD);
+    l->steps++;if(l->fail==1)return 0;l->mounted=1;return 1;
+}
+static int flush_fs(void *ctx)
+{
+    struct fs_lab *l=ctx;assert(l->mounted&&l->m.state==SO_HELD);
+    l->steps++;return l->fail!=2;
+}
+static int unmount_fs(void *ctx)
+{
+    struct fs_lab *l=ctx;assert(l->mounted&&l->m.state==SO_HELD);
+    l->steps++;if(l->fail==3)return 0;l->mounted=0;return 1;
+}
+static const struct fs_ops fs_backend={evidence,mount_fs,flush_fs,unmount_fs};
+static unsigned session_tests(void)
+{
+    unsigned cases=0;
+    struct wp_list a=sample(20);
+    for(unsigned mode=0;mode<6;mode++){
+        reset();seed(0,&a);
+        struct fs_lab l={.fail=mode};
+        struct fs_session session={.medium=&l.m,.ops=&fs_backend,.ctx=&l};
+        struct wd_storage storage={&session,fs_open,fs_close};
+        struct wd_draft d={0};assert(wd_begin(&d,&a)&&wd_step(&d,WD_PLUS));
+        enum wp_source source=WP_PRIMARY;
+        struct so_ticket other={0};
+        if(mode==5)assert(so_claim(&l.m,SO_USB,SO_READ,SO_READY,&other));
+        checked_session=&session;
+        enum wd_save_result r=wd_save(&d,&source,&storage);
+        checked_session=NULL;
+        assert(r==(mode==0?WD_SAVED:mode==5?WD_BUSY:WD_UNCERTAIN));
+        assert(d.original.item[0].priority==(mode==0?21:20));
+        if(mode==0){
+            assert(l.m.state==SO_IDLE&&!l.mounted&&session.phase==FS_CLOSED);
+            assert(so_claim(&l.m,SO_USB,SO_READ,SO_READY,&other));
+        }else if(mode==5)assert(l.m.owner==SO_USB&&!calls&&!l.steps);
+        else{
+            assert(l.m.state==SO_FAULT&&session.phase==FS_FAULT);
+            assert(!so_claim(&l.m,SO_USB,SO_READ,SO_READY,&other));
+            assert(fs_open(&session)==-1);
+        }
+        if(mode==1)assert(!calls&&!mutations);
+        if(mode>=2&&mode<=4)assert(mutations); /* commit may already be visible */
+        cases++;
+    }
     return cases;
 }
 int main(void)
@@ -187,6 +247,6 @@ int main(void)
     }
     reset();seed(0,&a);
     assert(wp_save(&b,&a,(enum wp_source)-1)==WP_INVALID&&!calls);cases++;
-    cases+=draft_tests();
+    cases+=draft_tests()+session_tests();
     printf("WLAN metadata commit: %u cases PASS (%u save operations)\n",cases,operations);
 }
