@@ -1377,6 +1377,17 @@ lv_obj_t *exo_create_detail_window(const char *title, lv_action_t close_action)
 	return win;
 }
 
+void exo_detail_restore_viewport(lv_obj_t *win)
+{
+	for (unsigned i = 0; i < exo_detail_count; ++i)
+	{
+		if (exo_details[i].win != win) continue;
+		lv_obj_set_size(win, 1040, 592);
+		lv_obj_set_pos(win, 240, 64);
+		return;
+	}
+}
+
 static lv_res_t _exo_detail_up(lv_obj_t *btn)
 {
 	lv_page_scroll_ver(lv_win_get_content(lv_win_get_from_btn(btn)), 304);

@@ -56,91 +56,17 @@ static lv_res_t _action_emummc_window_close(lv_obj_t *btn)
 
 static void _create_window_emummc()
 {
-	emmc_tool_gui_t emmc_tool_gui_ctxt;
-
-	lv_obj_t *win;
-	if (!mbr_ctx.part_idx)
-		win = nyx_create_standard_window(SYMBOL_DRIVE"  Create SD File emuMMC", _action_emummc_window_close);
-	else
-		win = nyx_create_standard_window(SYMBOL_DRIVE"  Create SD Partition emuMMC", _action_emummc_window_close);
-
-	//Disable buttons.
-	nyx_window_toggle_buttons(win, true);
-
-	// Create important info container.
-	lv_obj_t *h1 = lv_cont_create(win, NULL);
-	lv_cont_set_fit(h1, false, true);
-	lv_obj_set_width(h1, (LV_HOR_RES / 9) * 5);
-	lv_obj_set_click(h1, false);
-	lv_cont_set_layout(h1, LV_LAYOUT_OFF);
-
-	static lv_style_t h_style;
-	lv_style_copy(&h_style, lv_cont_get_style(h1));
-	h_style.body.main_color = LV_COLOR_HEX(0x1d1d1d);
-	h_style.body.grad_color = h_style.body.main_color;
-	h_style.body.opa = LV_OPA_COVER;
-
-	// Chreate log container.
-	lv_obj_t *h2 = lv_cont_create(win, h1);
-	lv_cont_set_style(h2, &h_style);
-	lv_cont_set_fit(h2, false, false);
-	lv_obj_set_size(h2, (LV_HOR_RES / 11) * 4, LV_DPI * 5);
-	lv_cont_set_layout(h2, LV_LAYOUT_OFF);
-	lv_obj_align(h2, h1, LV_ALIGN_OUT_RIGHT_TOP, 0, LV_DPI / 5);
-
-	lv_obj_t *label_log = lv_label_create(h2, NULL);
-	lv_label_set_recolor(label_log, true);
-	lv_obj_set_style(label_log, &monospace_text);
-	lv_label_set_long_mode(label_log, LV_LABEL_LONG_BREAK);
-	lv_label_set_static_text(label_log, "");
-	lv_obj_set_width(label_log, lv_obj_get_width(h2));
-	lv_obj_align(label_log, h2, LV_ALIGN_IN_TOP_LEFT, LV_DPI / 10, LV_DPI / 10);
-	emmc_tool_gui_ctxt.label_log = label_log;
-
-	// Create elements for info container.
-	lv_obj_t *label_sep = lv_label_create(h1, NULL);
-	lv_label_set_static_text(label_sep, "");
-
-	lv_obj_t *label_info = lv_label_create(h1, NULL);
-	lv_label_set_recolor(label_info, true);
-	lv_obj_set_width(label_info, lv_obj_get_width(h1));
-	lv_label_set_static_text(label_info, "\n\n\n\n\n\n\n\n\n");
-	lv_obj_set_style(label_info, lv_theme_get_current()->label.prim);
-	lv_obj_align(label_info, label_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 10);
-	emmc_tool_gui_ctxt.label_info = label_info;
-
-	lv_obj_t *bar = lv_bar_create(h1, NULL);
-	exo_progress_style(bar);
-	lv_obj_set_size(bar, LV_DPI * 38 / 10, LV_DPI / 5);
-	lv_bar_set_range(bar, 0, 100);
-	lv_bar_set_value(bar, 0);
-	lv_obj_align(bar, label_info, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 8);
-	lv_obj_set_opa_scale(bar, LV_OPA_0);
-	lv_obj_set_opa_scale_enable(bar, true);
-	emmc_tool_gui_ctxt.bar = bar;
-
-	lv_obj_t *label_pct= lv_label_create(h1, NULL);
-	lv_label_set_recolor(label_pct, true);
-	lv_label_set_static_text(label_pct, " "SYMBOL_DOT" 0%");
-	lv_obj_set_style(label_pct, lv_theme_get_current()->label.prim);
-	lv_obj_align(label_pct, bar, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 20, 0);
-	lv_obj_set_opa_scale(label_pct, LV_OPA_0);
-	lv_obj_set_opa_scale_enable(label_pct, true);
-	emmc_tool_gui_ctxt.label_pct = label_pct;
-
-	lv_obj_t *label_finish = lv_label_create(h1, NULL);
-	lv_label_set_recolor(label_finish, true);
-	lv_label_set_static_text(label_finish, "");
-	lv_obj_set_style(label_finish, lv_theme_get_current()->label.prim);
-	lv_obj_align(label_finish, bar, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI * 9 / 20);
-	emmc_tool_gui_ctxt.label_finish = label_finish;
+	emmc_tool_gui_t emmc_tool_gui_ctxt = {0};
+	lv_obj_t *win = exo_operation_begin(mbr_ctx.part_idx ?
+		"Create partition emuMMC" : "Create file emuMMC",
+		_action_emummc_window_close, &emmc_tool_gui_ctxt);
 
 	if (!mbr_ctx.part_idx)
 		dump_emummc_file(&emmc_tool_gui_ctxt);
 	else
 		dump_emummc_raw(&emmc_tool_gui_ctxt, mbr_ctx.part_idx, mbr_ctx.sector_start, mbr_ctx.resized_cnt[mbr_ctx.part_idx - 1]);
 
-	nyx_window_toggle_buttons(win, false);
+	exo_operation_end(win, &emmc_tool_gui_ctxt);
 }
 
 static lv_res_t _create_emummc_raw_format(lv_obj_t * btns, const char * txt)

@@ -189,7 +189,7 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("lv_obj_set_click(bar, false);", progress)
         self.assertNotIn("lv_bar_set_value(", progress)
         self.assertNotIn("lv_bar_set_range(", progress)
-        for file in ("gui_emmc_tools.c", "gui_emummc_tools.c", "gui_info.c", "gui_tools_partition_manager.c"):
+        for file in ("widgets/exo_operation.c", "gui_info.c", "gui_tools_partition_manager.c"):
             source = (FRONT / file).read_text()
             self.assertEqual(source.count("exo_progress_style(bar);"), 1)
         emmc = (FRONT / "gui_emmc_tools.c").read_text()

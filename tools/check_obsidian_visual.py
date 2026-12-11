@@ -189,6 +189,7 @@ class ObsidianGeometry(unittest.TestCase):
         stack = GUI.split("#define EXO_DETAIL_LIMIT", 1)[1].split("lv_obj_t *nyx_create_standard_window", 1)[0]
         source = "#define EXO_DETAIL_LIMIT" + stack
         source += "lv_obj_t *exo_create_detail_window(" + function(GUI, "lv_obj_t *exo_create_detail_window") + "\n}\n"
+        source += "void exo_detail_restore_viewport(" + function(GUI, "void exo_detail_restore_viewport") + "\n}\n"
         source += "static lv_res_t _exo_sidebar_route(" + function(GUI, "static lv_res_t _exo_sidebar_route") + "\n}\n"
         with tempfile.TemporaryDirectory() as td:
             folder = Path(td)
@@ -197,6 +198,28 @@ class ObsidianGeometry(unittest.TestCase):
             subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra", "-Werror",
                             "-I" + td, str(ROOT / "tests/exoboot_detail_navigation.c"), "-o", str(binary)], check=True)
             subprocess.run([str(binary)], check=True)
+
+    def test_r11_shared_operation_review(self):
+        component = (FRONT / "widgets/exo_operation.c").read_text()
+        begin = function(component, "lv_obj_t *exo_operation_begin")
+        end = function(component, "void exo_operation_end")
+        self.assertIn("lv_obj_set_size(win, LV_HOR_RES, LV_VER_RES);", begin)
+        self.assertIn("nyx_window_toggle_buttons(win, true);", begin)
+        self.assertNotIn("exo_detail_enable_scroll", begin)
+        self.assertLessEqual(20 + 460, 500)
+        self.assertLessEqual(500 + 460, 980)
+        self.assertLessEqual(20 + 720, 760)
+        self.assertIn("MAX(540, MAX(log_bottom, result_bottom) + 24)", end)
+        self.assertLess(end.index("exo_detail_restore_viewport(win)"),
+                        end.index("nyx_window_toggle_buttons(win, false)"))
+        self.assertNotIn("lv_label_set_text", end)
+        self.assertNotIn("lv_bar_set_value", end)
+        for file, handlers in (("gui_emmc_tools.c", ("dump_emmc_selected", "restore_emmc_selected")),
+                               ("gui_emummc_tools.c", ("dump_emummc_file", "dump_emummc_raw"))):
+            source = (FRONT / file).read_text()
+            for handler in handlers:
+                self.assertLess(source.index("exo_operation_begin("), source.index(handler+"("))
+                self.assertLess(source.index(handler+"("), source.index("exo_operation_end("))
 
     def test_r3_palette_is_applied(self):
         style = (FRONT / "theme/flat_rows.h").read_text()

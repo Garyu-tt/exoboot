@@ -108,8 +108,13 @@ int main(void)
     lv_obj_t route={.ext={3}};
     lv_obj_t *parent=exo_create_detail_window("parent",NULL);
     lv_obj_t *child=exo_create_detail_window("child",NULL);
+    lv_obj_set_size(child,1280,720);
+    lv_obj_set_pos(child,0,0);
     child->back->enabled=0;
     _exo_sidebar_route(&route);assert(exo_detail_count==2&&!tab_changes);
+    exo_detail_restore_viewport(child);
+    assert(child->width==1040&&child->height==592&&child->x==240&&child->y==64);
+    assert(_exo_detail_window_target()==child&&exo_detail_count==2);
     child->back->enabled=1;occluded=1;
     _exo_sidebar_route(&route);assert(exo_detail_count==2&&!tab_changes);
     occluded=0;
@@ -123,10 +128,12 @@ int main(void)
     for(unsigned i=0;i<EXO_DETAIL_LIMIT;i++)exo_create_detail_window("depth",NULL);
     lv_obj_t *overflow=exo_create_detail_window("overflow",NULL);
     assert(overflow->width==1280&&overflow->signal==normal_signal&&exo_detail_count==EXO_DETAIL_LIMIT);
+    exo_detail_restore_viewport(overflow);
+    assert(overflow->width==1280&&overflow->height==720&&exo_detail_count==EXO_DETAIL_LIMIT);
     close_window(overflow->back);
     _exo_sidebar_route(&route);assert(!exo_detail_count&&tab_changes==1);
     reset();
     route.ext.idx=EXO_PAGE_COUNT;
     _exo_sidebar_route(&route);assert(!tab_changes);
-    printf("Detail navigation: %u cleanup permutations, modal/disabled/refresh/overflow/invalid route PASS\n",permutations);
+    printf("Detail navigation: %u cleanup permutations, modal/disabled/refresh/overflow/viewport/invalid route PASS\n",permutations);
 }
