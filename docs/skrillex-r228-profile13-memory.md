@@ -143,17 +143,28 @@ completed a USB transaction.
 
 ## Fail-closed helper
 
-`bootloader/skrillex_r228_profile13_layout.h` is deliberately pure.  It does
-not allocate or clear memory, touch a mailbox, perform cache maintenance, read
-storage, or launch a CPU.  It accepts numeric physical spans and three explicit
-lease attestations, then checks:
+`bootloader/skrillex_r228_profile13_layout.h` is deliberately platform-pure.
+It does not allocate or clear physical memory, perform cache maintenance, read
+storage, or launch a CPU.  Its validator accepts numeric physical spans, an
+explicit artifact-set selector, and three lease attestations, then checks:
 
-- exact runtime, bundle, and aperture sizes;
+- exact runtime and aperture sizes;
+- the exact size/SHA pair for either the canonical bundle
+  (`17641760`,
+  `7b38b6f53a7fdf708ec5ec7edb58082926e82eef5587e0b954c8f344320b782f`)
+  or the production-nokaslr bundle (`17641840`,
+  `47bef7f94a304468a5631398f565e6734b8c83754d0fcf00c399311fe8bf3a49`),
+  with cross-pairs rejected;
 - 4 KiB alignment and 64-bit addition overflow;
 - pairwise non-overlap;
 - the exact proposed physical ranges and their existing map boundaries;
 - exact boolean lease attestations (`== 1`, not merely nonzero);
-- the canonical bundle SHA-256 supplied by a trusted platform hash facility.
+- the selected bundle SHA-256 supplied by a trusted platform hash facility.
+
+After validation, `skr_r228_profile13_prepare()` can populate only mailbox
+words 16, 33, and 320 through 327 in a caller-owned array.  It checks the array
+pointer, alignment, extent, and arithmetic before the first write.  It does not
+perform a CPU launch or any hardware access.
 
 The helper cannot discover whether the RAM disk or DMA engine is active.  A
 future hardware integration therefore still needs real subsystem-state checks;
@@ -168,10 +179,21 @@ cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic \
 build/skrillex_r228_profile13_layout
 ```
 
-The regression covers the valid proposal and rejects null inputs, every size
-and alignment mismatch, address overflow, overlap, out-of-map placement,
-missing/non-boolean leases, and a mutated digest.  It validates arithmetic and
-policy only; it performs no physical-memory access.
+The same source is suitable for a static AArch64 acceptance build:
+
+```sh
+aarch64-linux-gnu-gcc -static -std=c11 -O2 -Wall -Wextra -Werror \
+  -Wpedantic tests/skrillex_r228_profile13_layout.c \
+  -o build/skrillex_r228_profile13_layout.aarch64
+qemu-aarch64 build/skrillex_r228_profile13_layout.aarch64
+```
+
+The regression covers both accepted artifact sets and rejects null inputs,
+every size and alignment mismatch, address overflow, overlap, out-of-map
+placement, missing/non-boolean leases, cross-size/SHA pairs, mutated digests,
+and invalid mailbox buffers. Every refusal verifies that no mailbox word was
+changed. It validates arithmetic and policy only; it performs no physical-
+memory access.
 
 The storage ownership regression is also host-safe: it executes the checked
 SD/eMMC wrappers, forces lower-end, unmount, pointer-less/CAR-active, and

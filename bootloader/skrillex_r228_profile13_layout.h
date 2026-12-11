@@ -8,17 +8,26 @@
 /*
  * Proposed, non-owning physical-memory lease for the R228 Arch-kernel probe.
  *
- * This helper performs no allocation, I/O, cache maintenance, mailbox write,
- * or CPU launch.  In particular, successful validation is not proof that the
- * named RAM-disk and storage-DMA facilities are idle: the caller must establish
- * those exclusive leases and attest them through the three boolean fields.
+ * The layout validator performs no allocation, I/O, cache maintenance,
+ * mailbox write, or CPU launch.  The separate prepare helper writes only its
+ * caller-owned mailbox array, and only after validation succeeds.  In
+ * particular, successful validation is not proof that the named RAM-disk and
+ * storage-DMA facilities are idle: the caller must establish those exclusive
+ * leases and attest them through the three boolean fields.
  */
 enum {
     SKR_R228_PROFILE13_NUMBER = 13u,
+    SKR_R228_PROFILE13_LOADER_SIZE = 160256u,
     SKR_R228_PROFILE13_RUNTIME_SIZE = 0x00200000u,
-    SKR_R228_PROFILE13_BUNDLE_SIZE = 0x010d3120u,
+    SKR_R228_PROFILE13_CANONICAL_BUNDLE_SIZE = 0x010d3120u,
+    SKR_R228_PROFILE13_PRODUCTION_NOKASLR_BUNDLE_SIZE = 0x010d3170u,
+    /* Compatibility alias: an omitted/zero artifact selector is canonical. */
+    SKR_R228_PROFILE13_BUNDLE_SIZE =
+        SKR_R228_PROFILE13_CANONICAL_BUNDLE_SIZE,
     SKR_R228_PROFILE13_APERTURE_SIZE = 0x08000000u,
-    SKR_R228_PROFILE13_ALIGNMENT = 0x1000u
+    SKR_R228_PROFILE13_ALIGNMENT = 0x1000u,
+    SKR_R228_PROFILE13_MAILBOX_OFFSET = 0x1000u,
+    SKR_R228_PROFILE13_MAILBOX_WORDS = 328u
 };
 
 #define SKR_R228_PROFILE13_NYX_BEGIN UINT64_C(0x81000000)
@@ -41,6 +50,40 @@ static const unsigned char skr_r228_profile13_bundle_sha256[32] = {
     0x54, 0xc8, 0xf3, 0x44, 0x32, 0x0b, 0x78, 0x2f
 };
 
+/* Preserve the original digest name while naming the canonical set. */
+#define skr_r228_profile13_canonical_bundle_sha256 \
+    skr_r228_profile13_bundle_sha256
+
+static const unsigned char
+skr_r228_profile13_production_nokaslr_bundle_sha256[32] = {
+    0x47, 0xbe, 0xf7, 0xf9, 0x4a, 0x30, 0x44, 0x68,
+    0xa5, 0x63, 0x13, 0x98, 0xf5, 0x65, 0xe6, 0x73,
+    0x4b, 0x8c, 0x83, 0x75, 0x4d, 0x0f, 0xc0, 0x0c,
+    0x39, 0x93, 0x11, 0xfe, 0x8b, 0xf3, 0xa4, 0x9a
+};
+
+enum skr_r228_profile13_artifact_id {
+    SKR_R228_PROFILE13_ARTIFACT_CANONICAL = 0,
+    SKR_R228_PROFILE13_ARTIFACT_PRODUCTION_NOKASLR = 1
+};
+
+struct skr_r228_profile13_artifact_set {
+    size_t bundle_size;
+    const unsigned char *bundle_sha256;
+};
+
+static const struct skr_r228_profile13_artifact_set
+skr_r228_profile13_canonical_artifact_set = {
+    SKR_R228_PROFILE13_CANONICAL_BUNDLE_SIZE,
+    skr_r228_profile13_canonical_bundle_sha256
+};
+
+static const struct skr_r228_profile13_artifact_set
+skr_r228_profile13_production_nokaslr_artifact_set = {
+    SKR_R228_PROFILE13_PRODUCTION_NOKASLR_BUNDLE_SIZE,
+    skr_r228_profile13_production_nokaslr_bundle_sha256
+};
+
 enum skr_r228_profile13_layout_result {
     SKR_R228_PROFILE13_LAYOUT_VALID = 0,
     SKR_R228_PROFILE13_LAYOUT_INVALID_ARGUMENT,
@@ -50,7 +93,9 @@ enum skr_r228_profile13_layout_result {
     SKR_R228_PROFILE13_LAYOUT_OVERLAP,
     SKR_R228_PROFILE13_LAYOUT_BAD_PHYSICAL_RANGE,
     SKR_R228_PROFILE13_LAYOUT_EXCLUSIVE_LEASE_REQUIRED,
-    SKR_R228_PROFILE13_LAYOUT_BUNDLE_SHA_MISMATCH
+    SKR_R228_PROFILE13_LAYOUT_BUNDLE_SHA_MISMATCH,
+    SKR_R228_PROFILE13_LAYOUT_BAD_ARTIFACT_SET,
+    SKR_R228_PROFILE13_LAYOUT_MAILBOX_TOO_SMALL
 };
 
 struct skr_r228_profile13_layout_inputs {
@@ -64,6 +109,7 @@ struct skr_r228_profile13_layout_inputs {
     unsigned ram_disk_exclusive;
     unsigned storage_dma_quiesced;
     unsigned payload_chainloader_inactive;
+    enum skr_r228_profile13_artifact_id artifact_id;
 };
 
 struct skr_r228_profile13_physical_span {
@@ -90,29 +136,53 @@ static inline int skr_r228_profile13_spans_overlap(
     return left->begin < right->end && right->begin < left->end;
 }
 
-static inline int skr_r228_profile13_digest_equal(
-    const unsigned char *digest)
+static inline const struct skr_r228_profile13_artifact_set *
+skr_r228_profile13_artifact_lookup(
+    enum skr_r228_profile13_artifact_id artifact_id)
+{
+    switch (artifact_id) {
+    case SKR_R228_PROFILE13_ARTIFACT_CANONICAL:
+        return &skr_r228_profile13_canonical_artifact_set;
+    case SKR_R228_PROFILE13_ARTIFACT_PRODUCTION_NOKASLR:
+        return &skr_r228_profile13_production_nokaslr_artifact_set;
+    default:
+        return NULL;
+    }
+}
+
+static inline int skr_r228_profile13_digest_matches(
+    const unsigned char *digest, const unsigned char *expected)
 {
     size_t index;
     unsigned difference = 0;
-    if (!digest)
+    if (!digest || !expected)
         return 0;
     for (index = 0; index < sizeof skr_r228_profile13_bundle_sha256; ++index)
-        difference |= (unsigned)(digest[index] ^
-            skr_r228_profile13_bundle_sha256[index]);
+        difference |= (unsigned)(digest[index] ^ expected[index]);
     return difference == 0;
+}
+
+static inline int skr_r228_profile13_digest_equal(
+    const unsigned char *digest)
+{
+    return skr_r228_profile13_digest_matches(
+        digest, skr_r228_profile13_canonical_bundle_sha256);
 }
 
 static inline enum skr_r228_profile13_layout_result
 skr_r228_profile13_layout_validate(
     const struct skr_r228_profile13_layout_inputs *inputs)
 {
+    const struct skr_r228_profile13_artifact_set *artifact;
     struct skr_r228_profile13_physical_span runtime, bundle, aperture;
 
     if (!inputs || !inputs->bundle_sha256)
         return SKR_R228_PROFILE13_LAYOUT_INVALID_ARGUMENT;
+    artifact = skr_r228_profile13_artifact_lookup(inputs->artifact_id);
+    if (!artifact)
+        return SKR_R228_PROFILE13_LAYOUT_BAD_ARTIFACT_SET;
     if (inputs->runtime_size != SKR_R228_PROFILE13_RUNTIME_SIZE ||
-        inputs->bundle_size != SKR_R228_PROFILE13_BUNDLE_SIZE ||
+        inputs->bundle_size != artifact->bundle_size ||
         inputs->external_aperture_size !=
             SKR_R228_PROFILE13_APERTURE_SIZE)
         return SKR_R228_PROFILE13_LAYOUT_BAD_SIZE;
@@ -153,8 +223,55 @@ skr_r228_profile13_layout_validate(
         inputs->storage_dma_quiesced != 1u ||
         inputs->payload_chainloader_inactive != 1u)
         return SKR_R228_PROFILE13_LAYOUT_EXCLUSIVE_LEASE_REQUIRED;
-    if (!skr_r228_profile13_digest_equal(inputs->bundle_sha256))
+    if (!skr_r228_profile13_digest_matches(inputs->bundle_sha256,
+                                            artifact->bundle_sha256))
         return SKR_R228_PROFILE13_LAYOUT_BUNDLE_SHA_MISMATCH;
+    return SKR_R228_PROFILE13_LAYOUT_VALID;
+}
+
+/*
+ * Validate the complete physical-layout/artifact/lease contract before the
+ * first write, then populate only the profile-13 input words in caller-owned
+ * memory.  This routine performs no I/O, allocation, cache operation, or CPU
+ * launch; a hardware caller remains responsible for all ownership evidence.
+ */
+static inline enum skr_r228_profile13_layout_result
+skr_r228_profile13_prepare(
+    const struct skr_r228_profile13_layout_inputs *inputs,
+    volatile uint32_t *mailbox, size_t mailbox_words)
+{
+    enum skr_r228_profile13_layout_result result;
+    uintptr_t mailbox_address;
+    uint64_t value;
+
+    result = skr_r228_profile13_layout_validate(inputs);
+    if (result != SKR_R228_PROFILE13_LAYOUT_VALID)
+        return result;
+    if (!mailbox)
+        return SKR_R228_PROFILE13_LAYOUT_INVALID_ARGUMENT;
+    if (mailbox_words < SKR_R228_PROFILE13_MAILBOX_WORDS)
+        return SKR_R228_PROFILE13_LAYOUT_MAILBOX_TOO_SMALL;
+    mailbox_address = (uintptr_t)mailbox;
+    if ((mailbox_address & (sizeof *mailbox - 1u)) != 0)
+        return SKR_R228_PROFILE13_LAYOUT_BAD_ALIGNMENT;
+    if ((uintptr_t)(SKR_R228_PROFILE13_MAILBOX_WORDS * sizeof *mailbox) >
+        UINTPTR_MAX - mailbox_address)
+        return SKR_R228_PROFILE13_LAYOUT_ADDRESS_OVERFLOW;
+
+    mailbox[16] = SKR_R228_PROFILE13_LOADER_SIZE;
+    mailbox[33] = SKR_R228_PROFILE13_NUMBER;
+    value = inputs->bundle_address;
+    mailbox[320] = (uint32_t)value;
+    mailbox[321] = (uint32_t)(value >> 32);
+    value = (uint64_t)inputs->bundle_size;
+    mailbox[322] = (uint32_t)value;
+    mailbox[323] = (uint32_t)(value >> 32);
+    value = inputs->external_aperture_address;
+    mailbox[324] = (uint32_t)value;
+    mailbox[325] = (uint32_t)(value >> 32);
+    value = (uint64_t)inputs->external_aperture_size;
+    mailbox[326] = (uint32_t)value;
+    mailbox[327] = (uint32_t)(value >> 32);
     return SKR_R228_PROFILE13_LAYOUT_VALID;
 }
 
