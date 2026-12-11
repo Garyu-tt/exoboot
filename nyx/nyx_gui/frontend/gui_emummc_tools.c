@@ -1093,11 +1093,11 @@ lv_res_t create_win_emummc_tools(lv_obj_t *btn)
 	free(emu_info.path);
 	free(emu_info.nintendo_path);
 
-	lv_obj_t *change = exo_ui_window_row(content, 3, "Change emuMMC",
+	lv_obj_t *change = exo_ui_window_row(content, 2, "Change emuMMC",
 		"Select an existing file or partition-based emuMMC, or disable it.", _create_change_emummc_window);
-	lv_obj_t *create = exo_ui_window_row(content, 4, "Create emuMMC",
+	lv_obj_t *create = exo_ui_window_row(content, 3, "Create emuMMC",
 		"Create a native file or raw-partition emuMMC.", _create_mbox_emummc_create);
-	lv_obj_t *migrate = exo_ui_window_row(content, 5, "Migrate / Repair emuMMC",
+	lv_obj_t *migrate = exo_ui_window_row(content, 4, "Migrate / Repair emuMMC",
 		"Migrate a backup or repair an existing raw-partition emuMMC.", _create_mbox_emummc_migrate);
 	if (mount_failed)
 	{

@@ -689,18 +689,35 @@ static lv_res_t _emmc_read_only_toggle(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+static lv_res_t _usb_scroll_up(lv_obj_t *btn)
+{
+	lv_page_scroll_ver(lv_win_get_content(lv_win_get_from_btn(btn)), 304);
+	return LV_RES_OK;
+}
+
+static lv_res_t _usb_scroll_down(lv_obj_t *btn)
+{
+	lv_page_scroll_ver(lv_win_get_content(lv_win_get_from_btn(btn)), -304);
+	return LV_RES_OK;
+}
+
 lv_res_t exo_open_usb_tools(lv_obj_t *parent)
 {
 	(void)parent;
-	lv_obj_t *win = nyx_create_standard_window("USB Services - Native Devices", NULL);
+	lv_obj_t *win = exo_create_detail_window("USB / Device Services", NULL);
+	lv_win_add_btn(win, NULL, "Down", _usb_scroll_down);
+	lv_win_add_btn(win, NULL, "Up", _usb_scroll_up);
 	lv_obj_t *content = lv_win_get_content(win);
 	lv_win_set_layout(win, LV_LAYOUT_OFF);
 	lv_page_set_scrl_fit(content, false, false);
-	lv_page_set_scrl_height(content, 572);
+	lv_page_set_scrl_height(content, 840);
+	lv_page_set_sb_mode(content, LV_SB_MODE_AUTO);
 
 	lv_obj_t *heading = lv_label_create(content, NULL);
 	lv_obj_set_style(heading, &hint_small_style_white);
-	lv_label_set_static_text(heading, "Select an export target. Eject the device on the host before disconnecting.");
+	lv_label_set_long_mode(heading, LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(heading, 940);
+	lv_label_set_static_text(heading, "Select a USB export target. Eject on the host before disconnecting. Scroll for all devices.");
 	lv_obj_set_pos(heading, 24, 4);
 
 	/* Preserve configured access default; the mode is explicitly visible.
@@ -1400,7 +1417,7 @@ out_end:
 static lv_res_t _open_storage_maintenance(lv_obj_t *btn)
 {
 	(void)btn;
-	lv_obj_t *win = nyx_create_standard_window("Storage - Maintenance", NULL);
+	lv_obj_t *win = exo_create_detail_window("Storage / Maintenance", NULL);
 	lv_obj_t *content = lv_win_get_content(win);
 	lv_win_set_layout(win, LV_LAYOUT_OFF);
 	lv_page_set_scrl_fit(content, false, false);

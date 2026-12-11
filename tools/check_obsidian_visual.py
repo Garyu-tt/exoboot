@@ -90,6 +90,20 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertLess(route.index("close(target);"), route.index("lv_tabview_set_tab_act("))
         self.assertIn("if(exo_detail_window)return LV_RES_OK;", route)
 
+    def test_r3b_service_viewport(self):
+        tools = (FRONT / "gui_tools.c").read_text()
+        emmc = (FRONT / "gui_emmc_tools.c").read_text()
+        self.assertIn('exo_create_detail_window("USB / Device Services", NULL)', tools)
+        self.assertIn('exo_create_detail_window("Storage / Maintenance", NULL)', tools)
+        self.assertIn('exo_create_detail_window(restore ? "Storage / Restore" : "Storage / Backup", NULL)', emmc)
+        self.assertIn("lv_page_set_scrl_height(content, 840);", tools)
+        self.assertIn("lv_page_scroll_ver(lv_win_get_content(lv_win_get_from_btn(btn)), -304);", tools)
+        self.assertLessEqual(64 + 9 * 76 + 64, 840)
+        self.assertLessEqual(24 + 420, 464)
+        self.assertLessEqual(464 + 500, 980)
+        self.assertIn("exo_detail_back = NULL;", GUI)
+        self.assertIn("_exo_find_live(detail, exo_detail_back)", GUI)
+
     def test_r3_palette_is_applied(self):
         self.assertIn("exo_normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);", GUI)
         self.assertIn("exo_pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);", GUI)

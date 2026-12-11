@@ -230,13 +230,15 @@ static lv_res_t _open_backup_restore(bool restore)
 	emmc_btn_ctxt.restore = restore;
 	emmc_btn_ctxt.raw_emummc = false;
 	emmc_btn_ctxt.emmc_usr = NULL;
-	lv_obj_t *win = nyx_create_standard_window(restore ? "Storage - Restore" : "Storage - Backup", NULL);
+	lv_obj_t *win = exo_create_detail_window(restore ? "Storage / Restore" : "Storage / Backup", NULL);
 	lv_obj_t *content = lv_win_get_content(win);
 	lv_win_set_layout(win, LV_LAYOUT_OFF);
 	lv_page_set_scrl_fit(content, false, false);
 	lv_page_set_scrl_height(content, 572);
 	lv_obj_t *heading = lv_label_create(content, NULL);
 	lv_obj_set_style(heading, &hint_small_style_white);
+	lv_label_set_long_mode(heading, LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(heading, 940);
 	lv_label_set_static_text(heading, restore ?
 		"RESTORE overwrites the selected target. Verify the source and confirm on the device." :
 		"BACKUP reads the selected source. Make sure the SD card has sufficient free space.");

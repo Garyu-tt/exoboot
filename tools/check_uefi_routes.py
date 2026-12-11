@@ -336,10 +336,10 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("usb_msc_emmc_read_only = !usb_msc_emmc_read_only;", tools)
         self.assertNotIn("_action_hid_touch", window)
         row = gui.split("lv_obj_t *exo_ui_window_row(", 1)[1].split("static void _boot_list_source", 1)[0]
-        self.assertIn("int y = 32 + row * 53;", row)
-        self.assertLessEqual(32 + len(actions) * 53 + 48, 572)
-        self.assertLessEqual(24 + 560, 608)
-        self.assertLessEqual(608 + 620, 1280)
+        self.assertIn("int y = 64 + row * 76;", row)
+        self.assertLessEqual(64 + len(actions) * 76 + 64, 840)
+        self.assertLessEqual(24 + 420, 464)
+        self.assertLessEqual(464 + 500, 980)
 
     def test_shared_window_chrome_keeps_close_contract(self):
         gui = (FRONT / "gui.c").read_text()

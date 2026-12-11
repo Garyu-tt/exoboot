@@ -525,6 +525,7 @@ static lv_obj_t *_exo_live_hit(int x, int y)
 
 /* Resolve a remembered close button only through the current object tree.
  * A modal or disabled window must not be bypassed by the physical B key. */
+static lv_obj_t *_exo_detail_back_target(void);
 static lv_obj_t *_exo_find_live(lv_obj_t *root, const lv_obj_t *target)
 {
 	if (lv_obj_get_hidden(root))
@@ -986,6 +987,8 @@ console:
 			data->state = LV_INDEV_STATE_REL; // Ensure that no clicks are allowed.
 	}
 
+	if (jc_pad->b && !jc_drv_ctx.back_held && !confirm && !close_btn)
+		close_btn = _exo_detail_back_target();
 	if (jc_pad->b && !jc_drv_ctx.back_held && close_btn && !confirm)
 	{
 		lv_obj_t *target = _exo_find_live(lv_scr_act(), close_btn);
@@ -1264,11 +1267,15 @@ lv_res_t nyx_win_close_action(lv_obj_t * btn)
 }
 
 static lv_obj_t *exo_detail_window;
+static lv_obj_t *exo_detail_back;
+static lv_obj_t *_exo_detail_back_target(void){return exo_detail_back;}
 static lv_signal_func_t exo_detail_signal_original;
 static lv_res_t _exo_detail_signal(lv_obj_t *obj, lv_signal_t sign, void *param)
 {
-	if(sign == LV_SIGNAL_CLEANUP && obj == exo_detail_window)
+	if(sign == LV_SIGNAL_CLEANUP && obj == exo_detail_window){
 		exo_detail_window = NULL;
+		exo_detail_back = NULL;
+	}
 	return exo_detail_signal_original(obj, sign, param);
 }
 
@@ -1326,6 +1333,7 @@ lv_obj_t *exo_create_detail_window(const char *title, lv_action_t close_action)
 	lv_obj_set_size(win, 1040, 592);
 	lv_obj_set_pos(win, 240, 64);
 	exo_detail_window = win;
+	exo_detail_back = close_btn;
 	exo_detail_signal_original = lv_obj_get_signal_func(win);
 	lv_obj_set_signal_func(win, _exo_detail_signal);
 	return win;
@@ -1963,21 +1971,23 @@ static lv_obj_t *_boot_button(lv_obj_t *parent, int x, int y, int width,
 	return button;
 }
 
-/* Compact service rows for full-window firmware screens. Keep the
+/* Compact service rows for split and legacy firmware screens. Keep the
  * native action bound directly to the button so input dispatch is unchanged. */
 lv_obj_t *exo_ui_window_row(lv_obj_t *parent, unsigned row, const char *label,
                             const char *help, lv_action_t action)
 {
-	int y = 32 + row * 53;
-	lv_obj_t *button = _boot_button(parent, 24, y, 560, label, action);
+	int y = 64 + row * 76;
+	/* Measured split viewport: 980px usable width, two-column rows. */
+	lv_obj_t *button = _boot_button(parent, 24, y, 420, label, action);
+	lv_obj_set_height(button, 64);
 	if (help)
 	{
 		lv_obj_t *detail = lv_label_create(parent, NULL);
 		lv_obj_set_style(detail, &hint_small_style_white);
 		lv_label_set_long_mode(detail, LV_LABEL_LONG_BREAK);
-		lv_obj_set_width(detail, 620);
+		lv_obj_set_width(detail, 500);
 		lv_label_set_static_text(detail, help);
-		lv_obj_set_pos(detail, 608, y + 4);
+		lv_obj_set_pos(detail, 464, y + 4);
 	}
 	return button;
 }
@@ -2833,8 +2843,11 @@ static lv_res_t _exo_sidebar_route(lv_obj_t *btn)
 	 * A nested legacy tool/modal must be closed by its own controls. */
 	lv_obj_t *detail = exo_detail_window;
 	if(detail){
-		lv_obj_t *target = _exo_find_live(detail, close_btn);
+		lv_obj_t *target = _exo_find_live(detail, exo_detail_back);
 		if(!target||!_exo_selectable(target))return LV_RES_OK;
+		lv_area_t a;
+		lv_obj_get_coords(target, &a);
+		if(_exo_live_hit((a.x1+a.x2)/2,(a.y1+a.y2)/2)!=target)return LV_RES_OK;
 		lv_action_t close = lv_btn_get_action(target, LV_BTN_ACTION_CLICK);
 		close(target);
 		if(exo_detail_window)return LV_RES_OK;
