@@ -8,7 +8,6 @@
 #include <string.h>
 #include "../nyx/nyx_gui/frontend/widgets/wlan_keyboard.h"
 #include "../nyx/nyx_gui/frontend/widgets/ipmi_settings.h"
-#include "../nyx/nyx_gui/frontend/widgets/wlan_profile_editor.h"
 #include "../nyx/nyx_gui/frontend/widgets/wlan_draft.h"
 typedef enum { LV_RES_OK, LV_RES_INV } lv_res_t;
 typedef enum { LV_SIGNAL_TEST, LV_SIGNAL_CLEANUP } lv_signal_t;
@@ -125,15 +124,6 @@ int main(void)
     occluded=0;
     _exo_sidebar_route(&route);assert(!exo_detail_count&&tab==3&&tab_changes==1);
     assert(!parent->live&&!child->live);
-    reset();
-    wlan_editor_win=exo_create_detail_window("WLAN draft",NULL);
-    wlan_editor.active=1;wlan_editor.draft.count=1;
-    wlan_editor_name=wlan_editor_status=wlan_editor_win;
-    child=exo_create_detail_window("child",NULL);
-    remove_direct(child);
-    assert(wlan_editor.active&&wlan_editor_win);
-    remove_direct(wlan_editor_win);
-    assert(!wlan_editor_win&&!wlan_editor_name&&!wlan_editor_status&&!wlan_editor.active&&!wlan_editor.draft.count);
     reset();
     child=exo_create_detail_window("refresh",refresh);
     _exo_sidebar_route(&route);assert(exo_detail_count==1&&!tab_changes&&!child->live);

@@ -25,7 +25,6 @@
 #include "widgets/status.h"
 #include "widgets/wlan_keyboard.h"
 #include "widgets/wlan_profiles_store.h"
-#include "widgets/wlan_profile_editor.h"
 #include "widgets/wlan_draft.h"
 #include "widgets/input_origin.h"
 #include "widgets/ipmi_settings.h"
@@ -1322,15 +1321,6 @@ static struct wk_preview wlan_keyboard_preview;
 static lv_obj_t *input_origin_preview;
 static struct im_edit ipmi_edit;
 static lv_obj_t *ipmi_edit_status;
-static lv_obj_t *wlan_editor_win,*wlan_editor_status,*wlan_editor_name;
-static struct wp_editor wlan_editor;
-static void _exo_wlan_editor_cleanup(lv_obj_t *obj)
-{
-    if(obj!=wlan_editor_win)return;
-    wlan_editor_win=NULL;wlan_editor_status=NULL;wlan_editor_name=NULL;
-    we_close(&wlan_editor);
-}
-
 static lv_obj_t *wlan_draft_win,*wlan_draft_title,*wlan_draft_status,*wlan_draft_meta;
 static lv_obj_t *wlan_draft_buttons[WD_ACTIONS];
 static struct wd_draft wlan_draft;
@@ -1369,7 +1359,6 @@ static lv_res_t _exo_detail_signal(lv_obj_t *obj, lv_signal_t sign, void *param)
 		if (sign == LV_SIGNAL_CLEANUP)
 		{
 			_exo_wlan_keyboard_cleanup(obj);
-            _exo_wlan_editor_cleanup(obj);
             _exo_wlan_draft_cleanup(obj);
 			if (close_btn == exo_details[i].back) close_btn = NULL;
 			for (unsigned j = i + 1; j < exo_detail_count; ++j)
@@ -3070,7 +3059,9 @@ static lv_res_t _exo_wlan_edit(lv_obj_t *btn)
     }
     wlan_draft_win=exo_create_detail_window("Wireless Profile Draft",NULL);
     lv_obj_t *content=lv_win_get_content(wlan_draft_win);
-    exo_ui_page(content,"Edit saved network policies","Changes are temporary; no connection or credential changes.");
+    exo_ui_page(content,"Edit saved network policies",source==WP_RECOVERED?
+        "Backup snapshot. RAM only; no connection or credential changes.":
+        "Changes are temporary; no connection or credential changes.");
     if(state!=WP_OK&&state!=WP_MISSING){
         lv_obj_t *status=lv_label_create(content,NULL);
         lv_label_set_long_mode(status,LV_LABEL_LONG_BREAK);
@@ -3099,86 +3090,6 @@ static lv_res_t _exo_wlan_edit(lv_obj_t *btn)
     _exo_wlan_draft_update();return LV_RES_OK;
 }
 
-static void _exo_wlan_editor_update(void)
-{
-    const struct wp_profile *p=we_current(&wlan_editor);
-    char name[NW_SSID_DISPLAY_SIZE],detail[180];
-    if(!p){
-        lv_label_set_text(wlan_editor_name,"No profiles in draft");
-        lv_label_set_text(wlan_editor_status,"Reset draft or close. No disk changes.");
-        return;
-    }
-    struct nw_ap ap={.ssid_len=p->len};memcpy(ap.ssid,p->ssid,32);
-    if(!nw_display_ssid(&ap,name))return;
-    lv_label_set_text(wlan_editor_name,name);
-    s_printf(detail,"Profile %d / %d | Priority %d | Auto: %s (inactive)",
-        wlan_editor.selected+1,wlan_editor.draft.count,p->priority,p->automatic?"requested":"off");
-    lv_label_set_text(wlan_editor_status,detail);
-}
-static lv_res_t _exo_wlan_editor_action(lv_obj_t *btn)
-{
-    if(!wlan_editor_win||_exo_detail_window_target()!=wlan_editor_win)return LV_RES_OK;
-    const char *label=lv_label_get_text(lv_obj_get_child(btn,NULL));
-    if(!strcmp(label,"Previous"))we_move(&wlan_editor,-1);
-    else if(!strcmp(label,"Next"))we_move(&wlan_editor,1);
-    else if(!strcmp(label,"-10"))we_adjust(&wlan_editor,-10);
-    else if(!strcmp(label,"-1"))we_adjust(&wlan_editor,-1);
-    else if(!strcmp(label,"+1"))we_adjust(&wlan_editor,1);
-    else if(!strcmp(label,"+10"))we_adjust(&wlan_editor,10);
-    else if(!strcmp(label,"Toggle auto-connect"))we_toggle(&wlan_editor);
-    else if(!strcmp(label,"Remove from draft"))we_remove(&wlan_editor);
-    else if(!strcmp(label,"Reset draft"))we_reset(&wlan_editor);
-    _exo_wlan_editor_update();return LV_RES_OK;
-}
-static lv_res_t _exo_wlan_editor_open(lv_obj_t *btn)
-{
-    (void)btn;
-    if(wlan_editor_win||exo_detail_count>=EXO_DETAIL_LIMIT)return LV_RES_OK;
-    struct wp_list profiles={0};enum wp_source source=WP_ABSENT;
-    bool mounted_here=!sd_get_card_mounted();
-    enum wp_io state=WP_ERROR;
-    if(!mounted_here||sd_mount()==0){
-        state=wp_committed(&profiles,&source);
-        if(mounted_here)sd_unmount();
-    }
-    if(state!=WP_OK||!we_begin(&wlan_editor,&profiles)){
-        _exo_ipmi_notice(state==WP_MISSING?"No saved profiles. Import metadata first.":
-            "Profiles unavailable or invalid. No draft opened.");
-        return LV_RES_OK;
-    }
-    wlan_editor_win=exo_create_detail_window("Wireless Profiles / Draft",NULL);
-    lv_obj_t *content=lv_win_get_content(wlan_editor_win);
-    exo_ui_page(content,"Edit wireless profiles",source==WP_RECOVERED?
-        "Backup snapshot. RAM only; close discards changes.":"RAM only; close discards changes. No network changes.");
-    wlan_editor_name=lv_label_create(content,NULL);
-    lv_obj_set_style(wlan_editor_name,&exo_row_text);
-    lv_label_set_recolor(wlan_editor_name,false);
-    lv_label_set_long_mode(wlan_editor_name,LV_LABEL_LONG_DOT);
-    lv_obj_set_width(wlan_editor_name,950);lv_obj_set_pos(wlan_editor_name,24,94);
-    wlan_editor_status=lv_label_create(content,NULL);
-    lv_obj_set_style(wlan_editor_status,&hint_small_style_white);
-    lv_label_set_recolor(wlan_editor_status,false);
-    lv_obj_set_width(wlan_editor_status,950);lv_obj_set_pos(wlan_editor_status,24,130);
-    static const char *nav[]={"Previous","Next"};
-    static const char *steps[]={"-10","-1","+1","+10"};
-    for(unsigned i=0;i<2;i++)
-        _exo_wlan_key_button(content,24+i*240,170,224,nav[i],_exo_wlan_editor_action);
-    for(unsigned i=0;i<4;i++)
-        _exo_wlan_key_button(content,24+i*240,234,224,steps[i],_exo_wlan_editor_action);
-    _exo_wlan_key_button(content,24,298,460,"Toggle auto-connect",_exo_wlan_editor_action);
-    _exo_wlan_key_button(content,504,298,460,"Remove from draft",_exo_wlan_editor_action);
-    _exo_wlan_key_button(content,24,362,460,"Reset draft",_exo_wlan_editor_action);
-    lv_obj_t *save=_exo_wlan_key_button(content,504,362,460,"Save to SD",NULL);
-    lv_obj_set_click(save,false);lv_btn_set_state(save,LV_BTN_STATE_INA);
-    lv_obj_t *hint=lv_label_create(content,NULL);
-    lv_obj_set_style(hint,&hint_small_style_white);
-    lv_label_set_long_mode(hint,LV_LABEL_LONG_BREAK);lv_obj_set_width(hint,950);
-    lv_obj_set_pos(hint,24,430);
-    lv_label_set_text(hint,"Save unavailable: exclusive SD ownership not qualified. Remove affects draft metadata only.");
-    lv_page_set_scrl_height(content,510);exo_detail_enable_scroll(wlan_editor_win);
-    _exo_wlan_editor_update();return LV_RES_OK;
-}
-
 static void _create_tab_usb(lv_obj_t *parent)
 {
 	exo_ui_page(parent, "Connectivity",
@@ -3199,10 +3110,8 @@ static void _create_tab_usb(lv_obj_t *parent)
     exo_ui_row(parent,0,6,"Saved Wireless Networks",
         EXO_HELP_READ "View public profiles; connection unavailable.",_exo_wlan_saved);
     exo_ui_row(parent,0,7,"Edit Wireless Profiles",
-        EXO_HELP_CONFIG "RAM draft; saving unavailable.",_exo_wlan_editor_open);
-    lv_page_set_scrl_height(parent,592);
-    exo_ui_row(parent,0,7,"Edit Wireless Profiles",
         EXO_HELP_MENU "Temporary policy draft; no SD save.",_exo_wlan_edit);
+    lv_page_set_scrl_height(parent,592);
 }
 
 

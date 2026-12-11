@@ -385,15 +385,6 @@ int main(void){
         self.assertLessEqual(88+7*62+52,592)
         self.assertLessEqual(436+52,540)
 
-    def test_r68n38_wlan_editor(self):
-        body=function(GUI,"static lv_res_t _exo_wlan_editor_open")
-        for expected in ("wp_committed(&profiles,&source)","we_begin(&wlan_editor,&profiles)",
-                         "lv_obj_set_click(save,false)","LV_BTN_STATE_INA","exo_detail_enable_scroll(wlan_editor_win)"):
-            self.assertIn(expected,body)
-        self.assertNotIn("wp_save(",body)
-        self.assertLessEqual(88+7*62+52,592)
-        self.assertLessEqual(24+3*240+224,980)
-
     def test_r68n35_saved_wlan_profiles(self):
         body=function(GUI,"static lv_res_t _exo_wlan_saved")
         for expected in ("wp_read(&profiles)", "state==WP_OK&&i<profiles.count",
