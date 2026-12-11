@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include "skrillex/x64_run.h"
 #include "../exoboot/core/efi_context.h"
+#include "exoboot_efi_runtime_witness.h"
 #define BASE UINT64_C(0x100000)
 #define RAM_BYTES (384u*1024u*1024u)
 #define TABLE UINT64_C(0x40000000)
@@ -56,28 +57,17 @@ static int check_witness(const unsigned char *ram,const unsigned char *prefix)
     }
     return 2;
 }
-/* Observe table shape only. A populated slot is not proof of trust or dispatch. */
 static void report_runtime_shape(void)
 {
-    uint64_t table=0,signature=0,get_variable=0;
-    if(context.system>UINT64_MAX-88||
-       exo_efi_call_read64(&context.services.memory,context.system+88,&table)){
-        puts("LINUX_EFI_RUNTIME state=unreadable");
-        return;
-    }
-    if(!table){
-        puts("LINUX_EFI_RUNTIME state=absent");
-        return;
-    }
-    if(table>UINT64_MAX-0x48||
-       exo_efi_call_read64(&context.services.memory,table,&signature)||
-       exo_efi_call_read64(&context.services.memory,table+0x48,&get_variable)){
-        puts("LINUX_EFI_RUNTIME state=unreadable");
-        return;
-    }
-    printf("LINUX_EFI_RUNTIME state=%s signature=%llx getvariable=%llx\n",
-        !signature&&!get_variable?"placeholder":"unqualified",
-        (unsigned long long)signature,(unsigned long long)get_variable);
+    static const char *const shape[]={"unreadable","absent","placeholder","unqualified"};
+    struct exo_efi_runtime_reading sample=exo_efi_observe_runtime(
+        &context.services.memory,context.system);
+    if(sample.shape==EXO_RT_SHAPE_PLACEHOLDER||sample.shape==EXO_RT_SHAPE_UNQUALIFIED)
+        printf("LINUX_EFI_RUNTIME state=%s signature=%llx getvariable=%llx\n",
+            shape[sample.shape],(unsigned long long)sample.signature,
+            (unsigned long long)sample.get_variable);
+    else
+        printf("LINUX_EFI_RUNTIME state=%s\n",shape[sample.shape]);
 }
 static int probe(unsigned char *file,size_t n,unsigned limit,const unsigned char *prefix)
 {
