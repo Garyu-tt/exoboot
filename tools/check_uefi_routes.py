@@ -31,7 +31,8 @@ ROUTES = {
     "gui_options.c": (
         "_autoboot_hide_delay_action", "_autoboot_delay_action",
         "auto_nogc_toggle", "auto_hos_poweroff_toggle",
-        "_slider_brightness_action", "_update_r2p_action", "create_win_nyx_options",
+        "_slider_brightness_action", "_update_r2p_action", "_create_window_nyx_colors", "_create_mbox_clock_edit", "_joycon_info_dump_action",
+        "_home_screen_action", "_entries_columns_action", "_data_verification_action", "_save_nyx_options_action",
     ),
 }
 
@@ -79,8 +80,8 @@ class FirmwareRoutes(unittest.TestCase):
         source = (FRONT / "gui_options.c").read_text()
         registry = source.split("static const setup_setting_t setup_settings", 1)[1].split("/* Persistent setup objects", 1)[0]
         entries = re.findall(r'\[SET_\w+\] = \{ "([^"]+)"', registry)
-        self.assertEqual(len(entries), 7)
-        self.assertEqual(len(set(entries)), 7)
+        self.assertEqual(len(entries), 14)
+        self.assertEqual(len(set(entries)), 14)
         for binding in ("autoboot", "bootwait", "autonogc", "updater2p", "autohosoff", "backlight"):
             self.assertIn("&h_cfg." + binding, registry)
         self.assertIn("SETUP_UINT, SETUP_BOOT_POLICY, &h_cfg.bootwait, 0, 20, 1", registry)
@@ -101,6 +102,23 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("setup_focus_count = 0;", source)
         self.assertIn("exo_setup_focus(q.next);", gui)
         self.assertIn("exo_setup_focus(q.current);", gui)
+
+    def test_interface_registry_migration(self):
+        source = (FRONT / "gui_options.c").read_text()
+        gui = (FRONT / "gui.c").read_text()
+        self.assertNotIn("create_win_nyx_options(", source)
+        for field in ("home_screen", "entries_5_col", "verification"):
+            self.assertIn("&n_cfg." + field, source)
+        self.assertIn("SETUP_CHOICE", source)
+        self.assertIn("boot_picker.page_size = n_cfg.entries_5_col ? 10 : EXO_BOOT_PAGE_SIZE;", gui)
+        self.assertLess(6 + 9 * 43 + 38, 440)
+        theme = source.split("static lv_res_t _action_win_nyx_colors_save", 1)[1].split("static void _show_new_nyx_color", 1)[0]
+        self.assertIn("if (nyx_options_get_ini_changes_made())", theme)
+        self.assertIn("if (create_nyx_config_entry(true))", theme)
+        self.assertIn("n_cfg.theme_bg = previous_bg;", theme)
+        self.assertLess(theme.index("if (create_nyx_config_entry(true))"), theme.index("reload_nyx(NULL, false);"))
+        config = (ROOT / "nyx/nyx_gui/config.c").read_text()
+        self.assertEqual(config.count("return puts_failed || write_failed || close_failed;"), 2)
 
     def test_setup_save_discard_contract(self):
         source = (FRONT / "gui_options.c").read_text()
@@ -274,7 +292,7 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("#define EXO_BOOT_SOURCE_LIMIT 255u", gui)
         self.assertIn("unsigned absolute = boot_picker.total++;", gui)
         self.assertLess(gui.index("if (++idx > EXO_BOOT_SOURCE_LIMIT)"),
-                        gui.index("if (absolute < start || absolute >= start + EXO_BOOT_PAGE_SIZE)"))
+                        gui.index("if (absolute < start || absolute >= start + boot_picker.page_size)"))
         self.assertIn("unsigned id = ext->idx & 255u;", gui)
         self.assertIn("bool more = (ext->idx & 256u) != 0;", gui)
         self.assertIn("_launch_hos(id, more);", gui)

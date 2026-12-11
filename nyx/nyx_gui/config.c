@@ -194,64 +194,70 @@ int create_nyx_config_entry(bool force_unmount)
 
 	char lbuf[64];
 	FIL fp;
+	bool puts_failed = false;
 
 	// Make sure that bootloader folder exists.
 	f_mkdir("bootloader");
 
 	if (f_open(&fp, "bootloader/nyx.ini", FA_WRITE | FA_CREATE_ALWAYS) != FR_OK)
+	{
+		if (force_unmount || !sd_mounted)
+			sd_unmount();
 		return 1;
+	}
 
 	// Add config entry.
-	f_puts("[config]\nthemebg=", &fp);
+	puts_failed |= f_puts("[config]\nthemebg=", &fp) < 0;
 	itoa(n_cfg.theme_bg, lbuf, 16);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\nthemecolor=", &fp);
+	puts_failed |= f_puts("\nthemecolor=", &fp) < 0;
 	itoa(n_cfg.theme_color, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\nentries5col=", &fp);
+	puts_failed |= f_puts("\nentries5col=", &fp) < 0;
 	itoa(n_cfg.entries_5_col, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\ntimeoffset=", &fp);
+	puts_failed |= f_puts("\ntimeoffset=", &fp) < 0;
 	itoa(n_cfg.timeoffset, lbuf, 16);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\ntimedst=", &fp);
+	puts_failed |= f_puts("\ntimedst=", &fp) < 0;
 	itoa(n_cfg.timedst, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\nhomescreen=", &fp);
+	puts_failed |= f_puts("\nhomescreen=", &fp) < 0;
 	itoa(n_cfg.home_screen, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\nverification=", &fp);
+	puts_failed |= f_puts("\nverification=", &fp) < 0;
 	itoa(n_cfg.verification, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\numsemmcrw=", &fp);
+	puts_failed |= f_puts("\numsemmcrw=", &fp) < 0;
 	itoa(n_cfg.ums_emmc_rw, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\njcdisable=", &fp);
+	puts_failed |= f_puts("\njcdisable=", &fp) < 0;
 	itoa(n_cfg.jc_disable, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\njcforceright=", &fp);
+	puts_failed |= f_puts("\njcforceright=", &fp) < 0;
 	itoa(n_cfg.jc_force_right, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\nbpmpclock=", &fp);
+	puts_failed |= f_puts("\nbpmpclock=", &fp) < 0;
 	itoa(n_cfg.bpmp_clock, lbuf, 10);
-	f_puts(lbuf, &fp);
+	puts_failed |= f_puts(lbuf, &fp) < 0;
 
-	f_puts("\n", &fp);
+	puts_failed |= f_puts("\n", &fp) < 0;
 
-	f_close(&fp);
+	int write_failed = f_error(&fp);
+	int close_failed = f_close(&fp);
 
 	if (force_unmount || !sd_mounted)
 		sd_unmount();
 
-	return 0;
+	return puts_failed || write_failed || close_failed;
 }

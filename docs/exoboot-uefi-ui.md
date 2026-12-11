@@ -137,3 +137,16 @@ after successful saving. The existing main configuration serializer now checks
 FatFS write and close errors. This is not an atomic file-replacement mechanism.
 Legacy Nyx configuration remains a separate save domain and is not reset by
 these actions. Hardware testing remains pending.
+
+## R2 ninth migration slice: interface settings
+
+The old Interface Settings window is removed. Its visible controls now
+live in declarative Display/Input and Startup/Data sections. Startup and
+backup verification use cycling choice rows. The existing extended-entry
+preference is reconnected to the paginated picker (8 or 10 rows).
+Theme, clock and native controller export retain their specialist dialogs.
+Interface settings still have a separate explicit save domain. Theme reload
+is blocked if boot settings are pending and on reported interface save
+failure. Both configuration writers check short writes and close errors;
+neither is atomic. Interface discard/defaults and visual/device acceptance
+remain pending.

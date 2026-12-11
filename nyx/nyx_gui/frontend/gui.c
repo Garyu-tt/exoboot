@@ -1723,7 +1723,7 @@ out_end:
 #define EXO_BOOT_SOURCE_LIMIT 255u
 static struct {
 	lv_obj_t *win, *rows, *status, *previous, *next;
-	unsigned page, total;
+	unsigned page, total, page_size;
 	bool more, combined, automatic, truncated, invalid_main;
 	void (*select)(unsigned index, bool more);
 } boot_picker;
@@ -1877,8 +1877,8 @@ static void _boot_list_source(bool more, bool validate_only)
 			break;
 		}
 		unsigned absolute = boot_picker.total++;
-		unsigned start = boot_picker.page * EXO_BOOT_PAGE_SIZE;
-		if (absolute < start || absolute >= start + EXO_BOOT_PAGE_SIZE)
+		unsigned start = boot_picker.page * boot_picker.page_size;
+		if (absolute < start || absolute >= start + boot_picker.page_size)
 			continue;
 		bool payload = false;
 		struct skr_entry skr = {0};
@@ -1889,8 +1889,11 @@ static void _boot_list_source(bool more, bool validate_only)
 			skr_entry_add(&skr, kv->key, kv->val);
 		}
 		enum skr_route route = skr_entry_route(&skr);
-		int y = 6 + (absolute - start) * 54;
+		int pitch = boot_picker.page_size == 10 ? 43 : 54;
+		int y = 6 + (absolute - start) * pitch;
 		lv_obj_t *button = _boot_button(boot_picker.rows, 24, y, 760, sec->name, _boot_choose);
+		lv_obj_set_height(button, pitch - 5);
+		lv_obj_align(lv_obj_get_child(button, NULL), NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
 		lv_btn_ext_t *ext = lv_obj_get_ext_attr(button);
 		ext->idx = idx | (more ? 256u : 0u);
 		lv_obj_t *source = lv_label_create(boot_picker.rows, NULL);
@@ -1929,7 +1932,7 @@ static void _boot_render(void)
 			_boot_list_source(true, false);
 		sd_unmount();
 	}
-	unsigned pages = (boot_picker.total + EXO_BOOT_PAGE_SIZE - 1) / EXO_BOOT_PAGE_SIZE;
+	unsigned pages = (boot_picker.total + boot_picker.page_size - 1) / boot_picker.page_size;
 	if (boot_picker.page && boot_picker.page >= pages)
 	{
 		boot_picker.page = pages ? pages - 1 : 0;
@@ -1967,7 +1970,7 @@ static lv_res_t _boot_previous(lv_obj_t *btn)
 static lv_res_t _boot_next(lv_obj_t *btn)
 {
 	(void)btn;
-	if ((boot_picker.page + 1) * EXO_BOOT_PAGE_SIZE < boot_picker.total)
+	if ((boot_picker.page + 1) * boot_picker.page_size < boot_picker.total)
 	{
 		++boot_picker.page;
 		_boot_render();
@@ -1979,6 +1982,7 @@ static lv_res_t _open_boot_entries(bool more, bool combined, bool default_mode,
                                     void (*select)(unsigned, bool))
 {
 	memset(&boot_picker, 0, sizeof(boot_picker));
+	boot_picker.page_size = n_cfg.entries_5_col ? 10 : EXO_BOOT_PAGE_SIZE;
 	boot_picker.more = more;
 	boot_picker.combined = combined;
 	boot_picker.automatic = select != NULL;

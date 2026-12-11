@@ -137,15 +137,25 @@ static lv_res_t _slider_brightness_action(lv_obj_t * slider)
 	return LV_RES_OK;
 }
 
-static lv_res_t _data_verification_action(lv_obj_t *ddlist)
-{
-	u32 new_selection = lv_ddlist_get_selected(ddlist);
-	if (n_cfg.verification != new_selection)
-	{
-		n_cfg.verification = new_selection;
-		nyx_changes_made = true;
-	}
+static const char * const setup_home_choices[] = {
+	"Main menu", "All Configs", "Main entries", "Additional entries"
+};
+static const char * const setup_verify_choices[] = {
+	"Off", "Sparse", "Full", "Full (Hashes)"
+};
 
+static void _setup_choice_label(lv_obj_t *btn, const char *name, const char *value)
+{
+	char text[112];
+	s_printf(text, "%s: %s", name, value);
+	lv_label_set_text(lv_obj_get_child(btn, NULL), text);
+}
+
+static lv_res_t _data_verification_action(lv_obj_t *btn)
+{
+	n_cfg.verification = (n_cfg.verification + 1) % 4;
+	nyx_changes_made = true;
+	_setup_choice_label(btn, "Data Verification", setup_verify_choices[n_cfg.verification]);
 	return LV_RES_OK;
 }
 
@@ -153,14 +163,7 @@ static lv_res_t _entries_columns_action(lv_obj_t *btn)
 {
 	n_cfg.entries_5_col = !n_cfg.entries_5_col;
 	nyx_changes_made = true;
-
-	if (!n_cfg.entries_5_col)
-		lv_btn_set_state(btn, LV_BTN_STATE_REL);
-	else
-		lv_btn_set_state(btn, LV_BTN_STATE_TGL_REL);
-
-	nyx_generic_onoff_toggle(btn);
-
+	_setup_choice_label(btn, "Boot entries per page", n_cfg.entries_5_col ? "10" : "8");
 	return LV_RES_OK;
 }
 
@@ -260,16 +263,40 @@ typedef struct _color_test_ctxt
 
 color_test_ctxt color_test;
 
+static void _setup_notice(const char *text)
+{
+	lv_obj_t *bg = lv_obj_create(lv_scr_act(), NULL);
+	lv_obj_set_style(bg, &mbox_darken);
+	lv_obj_set_size(bg, LV_HOR_RES, LV_VER_RES);
+	lv_obj_t *mbox = lv_mbox_create(bg, NULL);
+	lv_obj_set_width(mbox, 650);
+	lv_mbox_set_text(mbox, text);
+	static const char *map[] = { "OK", "" };
+	lv_mbox_add_btns(mbox, map, nyx_mbox_action);
+	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
+	lv_obj_set_top(mbox, true);
+}
+
 static lv_res_t _action_win_nyx_colors_save(lv_obj_t *btn)
 {
-	n_cfg.theme_bg    = color_test.bg;
+	if (nyx_options_get_ini_changes_made())
+	{
+		_setup_notice("Save or discard pending boot settings before applying the theme.");
+		return LV_RES_OK;
+	}
+	u32 previous_bg = n_cfg.theme_bg;
+	u32 previous_hue = n_cfg.theme_color;
+	n_cfg.theme_bg = color_test.bg;
 	n_cfg.theme_color = color_test.hue;
-
-	// Save nyx config.
-	create_nyx_config_entry(true);
-
+	if (create_nyx_config_entry(true))
+	{
+		n_cfg.theme_bg = previous_bg;
+		n_cfg.theme_color = previous_hue;
+		_setup_notice("Failed to save interface configuration. Theme not reloaded.");
+		return LV_RES_OK;
+	}
+	nyx_changes_made = false;
 	reload_nyx(NULL, false);
-
 	return LV_RES_OK;
 }
 
@@ -801,6 +828,7 @@ static lv_res_t _action_clock_edit_save(lv_obj_t *btns, const char * txt)
 static lv_res_t _action_auto_dst_toggle(lv_obj_t *btn)
 {
 	n_cfg.timedst = !n_cfg.timedst;
+	nyx_changes_made = true;
 	max77620_rtc_set_auto_dst(n_cfg.timedst);
 
 	if (!n_cfg.timedst)
@@ -1228,266 +1256,27 @@ disabled_or_cal0_issue:;
 	return LV_RES_OK;
 }
 
-static lv_res_t _home_screen_action(lv_obj_t *ddlist)
+static lv_res_t _home_screen_action(lv_obj_t *btn)
 {
-	u32 new_selection = lv_ddlist_get_selected(ddlist);
-	if (n_cfg.home_screen != new_selection)
-	{
-		n_cfg.home_screen = new_selection;
-		nyx_changes_made = true;
-	}
-
-	return LV_RES_OK;
-}
-
-static lv_res_t _action_nyx_options_save(lv_obj_t *btns, const char * txt)
-{
-	int btn_idx = lv_btnm_get_pressed(btns);
-
-	nyx_mbox_action(btns, txt);
-
-	if (!btn_idx)
-		_save_nyx_options_action(NULL);
-
-	return LV_RES_INV;
-}
-
-static void _check_nyx_changes()
-{
-	if (nyx_changes_made)
-	{
-		lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-		lv_obj_set_style(dark_bg, &mbox_darken);
-		lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
-
-		static const char * mbox_btn_map[] = { "\222Save", "\222Cancel", "" };
-		lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
-		lv_mbox_set_recolor_text(mbox, true);
-
-		lv_mbox_set_text(mbox,
-			"#FF8000 Nyx configuration#\n\n"
-			"You changed the configuration!\n\n"
-			"Do you want to save it?");
-
-		lv_mbox_add_btns(mbox, mbox_btn_map, _action_nyx_options_save);
-		lv_obj_set_width(mbox, LV_HOR_RES / 9 * 5);
-		lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-		lv_obj_set_top(mbox, true);
-
-		nyx_changes_made = false;
-	}
-}
-
-static lv_res_t _action_win_nyx_options_close(lv_obj_t *btn)
-{
-	// Hide status bar options save button.
-	lv_obj_set_opa_scale(status_bar.mid, LV_OPA_0);
-	lv_obj_set_click(status_bar.mid, false);
-
-	lv_res_t res = nyx_win_close_action(btn);
-
-	_check_nyx_changes();
-
-	return res;
-}
-
-lv_res_t create_win_nyx_options(lv_obj_t *parrent_btn)
-{
-	lv_theme_t *th = lv_theme_get_current();
-
-	lv_obj_t *win = nyx_create_standard_window(SYMBOL_HOME" Interface Settings", _action_win_nyx_options_close);
-
-	static lv_style_t h_style;
-	lv_style_copy(&h_style, &lv_style_transp);
-	h_style.body.padding.inner = 0;
-	h_style.body.padding.hor = LV_DPI - (LV_DPI / 4);
-	h_style.body.padding.ver = LV_DPI / 6;
-
-	// Create containers to keep content inside.
-	lv_obj_t * sw_h2 = lv_cont_create(win, NULL);
-	lv_cont_set_style(sw_h2, &h_style);
-	lv_cont_set_fit(sw_h2, false, true);
-	lv_obj_set_width(sw_h2, (LV_HOR_RES / 9) * 4);
-	lv_obj_set_click(sw_h2, false);
-	lv_cont_set_layout(sw_h2, LV_LAYOUT_OFF);
-
-	lv_obj_t * sw_h3 = lv_cont_create(win, NULL);
-	lv_cont_set_style(sw_h3, &h_style);
-	lv_cont_set_fit(sw_h3, false, true);
-	lv_obj_set_width(sw_h3, (LV_HOR_RES / 9) * 4);
-	lv_obj_set_click(sw_h3, false);
-	lv_cont_set_layout(sw_h3, LV_LAYOUT_OFF);
-	lv_obj_align(sw_h3, sw_h2, LV_ALIGN_OUT_RIGHT_TOP, LV_DPI * 11 / 25, 0);
-
-	lv_obj_t * l_cont = lv_cont_create(sw_h2, NULL);
-	lv_cont_set_style(l_cont, &lv_style_transp_tight);
-	lv_cont_set_fit(l_cont, true, true);
-	lv_obj_set_click(l_cont, false);
-	lv_cont_set_layout(l_cont, LV_LAYOUT_OFF);
-	lv_obj_set_opa_scale(l_cont, LV_OPA_40);
-
-	lv_obj_t *label_sep = lv_label_create(sw_h2, NULL);
-	lv_label_set_static_text(label_sep, "");
-
-	// Create theme button.
-	lv_obj_t *btn = lv_btn_create(sw_h2, NULL);
-	lv_obj_t *label_btn = lv_label_create(btn, NULL);
-	lv_btn_set_fit(btn, true, true);
-	lv_label_set_static_text(label_btn, SYMBOL_COPY" Color Theme");
-	lv_obj_align(btn, label_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, -LV_DPI / 5 + 3);
-	lv_btn_set_action(btn, LV_BTN_ACTION_CLICK, _create_window_nyx_colors);
-
-	lv_obj_t *label_txt2 = lv_label_create(sw_h2, NULL);
-	lv_label_set_recolor(label_txt2, true);
-	lv_label_set_static_text(label_txt2, "Customize #C7EA46 Theme# and #C7EA46 Accent# colors in Nyx.\n");
-	lv_obj_set_style(label_txt2, &hint_small_style);
-	lv_obj_align(label_txt2, btn, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 3 - 8);
-
-	// Create home screen settings list.
-	lv_obj_t *line_sep = lv_line_create(sw_h2, NULL);
-	static const lv_point_t line_pp[] = { {0, 0}, { LV_HOR_RES - (LV_DPI - (LV_DPI / 4)) * 2, 0} };
-	lv_line_set_points(line_sep, line_pp, 2);
-	lv_line_set_style(line_sep, th->line.decor);
-	lv_obj_align(line_sep, label_txt2, LV_ALIGN_OUT_BOTTOM_LEFT, -(LV_DPI / 4), LV_DPI / 4);
-
-	lv_obj_t *label_txt = lv_label_create(l_cont, NULL);
-	lv_label_set_static_text(label_txt, SYMBOL_HOME" Home Screen");
-	lv_obj_set_style(label_txt, th->label.prim);
-	lv_obj_align(label_txt, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 4);
-
-	lv_obj_t *ddlist = lv_ddlist_create(l_cont, NULL);
-	lv_obj_set_top(ddlist, true);
-	lv_ddlist_set_draw_arrow(ddlist, true);
-	lv_ddlist_set_options(ddlist,
-		"Main menu       \n"
-		"All Configs\n"
-		"Launch\n"
-		"More Configs");
-	lv_ddlist_set_selected(ddlist, n_cfg.home_screen);
-	lv_ddlist_set_action(ddlist, _home_screen_action);
-	lv_obj_align(ddlist, label_txt, LV_ALIGN_OUT_RIGHT_MID, LV_DPI * 2 / 3, 0);
-
-	label_txt2 = lv_label_create(l_cont, NULL);
-	lv_label_set_recolor(label_txt2, true);
-	lv_label_set_static_text(label_txt2,
-		"Select the initial Exoboot screen.\n"
-		"#FF8000 All Configs:# #C7EA46 Combines main and additional boot entries.#\n"
-		"#FF8000 Launch / More Configs:# #C7EA46 Opens the selected boot source list.#");
-	lv_obj_set_style(label_txt2, &hint_small_style);
-	lv_obj_align(label_txt2, label_txt, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 4);
-
-	line_sep = lv_line_create(sw_h2, line_sep);
-	lv_obj_align(line_sep, label_txt2, LV_ALIGN_OUT_BOTTOM_LEFT, -(LV_DPI / 4), LV_DPI / 4);
-
-	// Create entries per line button.
-	lv_obj_t *btn2 = lv_btn_create(sw_h2, NULL);
-	nyx_create_onoff_button(th, sw_h2, btn2, SYMBOL_GPS" Extended Boot Entries", _entries_columns_action, true);
-	lv_obj_align(btn2, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 10);
-	if (n_cfg.entries_5_col)
-		lv_btn_set_state(btn2, LV_BTN_STATE_TGL_REL);
-	nyx_generic_onoff_toggle(btn2);
-
-	label_txt2 = lv_label_create(sw_h2, NULL);
-	lv_label_set_recolor(label_txt2, true);
-	lv_label_set_static_text(label_txt2,
-		"Show up to 10 entries instead of 8.\n"
-		"#C7EA46 This applies to the Boot Manager#\n"
-		"#C7EA46 and Additional Boot Entries.#\n\n\n");
-	lv_obj_set_style(label_txt2, &hint_small_style);
-	lv_obj_align(label_txt2, btn2, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 12);
-
-	// Create the second column.
-	label_sep = lv_label_create(sw_h3, NULL);
-	lv_label_set_static_text(label_sep, "");
-
-	// Create Dump Joy-Con BT button.
-	lv_obj_t *btn3 = lv_btn_create(sw_h3, NULL);
-	lv_obj_t *label_btn3 = lv_label_create(btn3, NULL);
-	lv_btn_set_fit(btn3, true, true);
-	lv_label_set_static_text(label_btn3, SYMBOL_DOWNLOAD" Dump Joy-Con BT");
-	lv_obj_align(btn3, label_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, -LV_DPI / 3);
-	lv_btn_set_action(btn3, LV_BTN_ACTION_CLICK, _joycon_info_dump_action);
-
-	label_txt2 = lv_label_create(sw_h3, NULL);
-	lv_label_set_recolor(label_txt2, true);
-	lv_label_set_static_text(label_txt2,
-		"Allows you to save the Switch and Joy-Con MAC addresses\n"
-		"and the LTKs associated with them. For #C7EA46 Android# and #C7EA46 Linux#.");
-	lv_obj_set_style(label_txt2, &hint_small_style);
-	lv_obj_align(label_txt2, btn3, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 4);
-
-	line_sep = lv_line_create(sw_h3, line_sep);
-	lv_obj_align(line_sep, label_txt2, LV_ALIGN_OUT_BOTTOM_LEFT, -(LV_DPI / 4), LV_DPI / 4);
-
-	// Create Backup/Restore Verification list.
-	label_txt = lv_label_create(sw_h3, NULL);
-	lv_label_set_static_text(label_txt, SYMBOL_MODULES_ALT" Data Verification");
-	lv_obj_set_style(label_txt, th->label.prim);
-	lv_obj_align(label_txt, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 4);
-
-	lv_obj_t *ddlist2 = lv_ddlist_create(sw_h3, NULL);
-	lv_obj_set_top(ddlist2, true);
-	lv_ddlist_set_draw_arrow(ddlist2, true);
-	lv_ddlist_set_options(ddlist2,
-		"Off (Fastest)\n"
-		"Sparse (Fast)    \n"
-		"Full (Slow)\n"
-		"Full (Hashes)");
-	lv_ddlist_set_selected(ddlist2, n_cfg.verification);
-	lv_obj_align(ddlist2, label_txt, LV_ALIGN_OUT_RIGHT_MID, LV_DPI * 3 / 8, 0);
-	lv_ddlist_set_action(ddlist2, _data_verification_action);
-
-	label_txt2 = lv_label_create(sw_h3, NULL);
-	lv_label_set_static_text(label_txt2, "Set the type of data verification done for backup and restore.\n"
-		"Can be canceled without losing the backup/restore.\n");
-	lv_obj_set_style(label_txt2, &hint_small_style);
-	lv_obj_align(label_txt2, label_txt, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 4);
-
-	line_sep = lv_line_create(sw_h3, line_sep);
-	lv_obj_align(line_sep, label_txt2, LV_ALIGN_OUT_BOTTOM_LEFT, -(LV_DPI / 4), LV_DPI / 4);
-
-	// Create clock edit button.
-	lv_obj_t *btn5 = lv_btn_create(sw_h3, NULL);
-	lv_obj_t *label_btn5 = lv_label_create(btn5, NULL);
-	lv_btn_set_fit(btn5, true, true);
-	lv_label_set_static_text(label_btn5, SYMBOL_CLOCK" Clock (Offset)");
-	lv_obj_align(btn5, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 4);
-	lv_btn_set_action(btn5, LV_BTN_ACTION_CLICK, _create_mbox_clock_edit);
-
-	label_txt2 = lv_label_create(sw_h3, NULL);
-	lv_label_set_recolor(label_txt2, true);
-	lv_label_set_static_text(label_txt2,
-		"Change clock offset manually.\n"
-		"#C7EA46 The entered Date and Time will be converted to an offset#\n"
-		"#C7EA46 automatically. This will be also used for FatFS operations.#");
-	lv_obj_set_style(label_txt2, &hint_small_style);
-	lv_obj_align(label_txt2, btn5, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 4);
-
-	// Enable save options button in status bar and set action.
-	lv_btn_set_action(status_bar.mid, LV_BTN_ACTION_CLICK, _save_nyx_options_action);
-	lv_obj_set_opa_scale(status_bar.mid, LV_OPA_COVER);
-	lv_obj_set_click(status_bar.mid, true);
-
-	lv_obj_set_top(l_cont, true); // Set the ddlist container at top.
-	lv_obj_set_parent(ddlist, l_cont); // Reorder ddlist.
-	lv_obj_set_top(ddlist, true);
-	lv_obj_set_top(ddlist2, true);
-
+	n_cfg.home_screen = (n_cfg.home_screen + 1) % 4;
+	nyx_changes_made = true;
+	_setup_choice_label(btn, "Startup Screen", setup_home_choices[n_cfg.home_screen]);
 	return LV_RES_OK;
 }
 
 /* Setup routes are persistent: changing section never rebuilds controls or
  * loses pending configuration values. All native setting handlers stay intact. */
-enum exo_setup_section { SETUP_INDEX, SETUP_BOOT, SETUP_POWER, SETUP_INTERFACE, SETUP_COUNT };
+enum exo_setup_section { SETUP_INDEX, SETUP_BOOT, SETUP_POWER, SETUP_INTERFACE, SETUP_BEHAVIOR, SETUP_COUNT };
 static lv_obj_t *setup_panels[SETUP_COUNT];
 static lv_obj_t *setup_context[SETUP_COUNT];
 static lv_obj_t *setup_delay;
 static lv_obj_t *setup_backlight;
 
-enum setup_kind { SETUP_ACTION, SETUP_BOOL, SETUP_UINT };
+enum setup_kind { SETUP_ACTION, SETUP_BOOL, SETUP_UINT, SETUP_CHOICE };
 enum setup_risk { SETUP_NORMAL, SETUP_BOOT_POLICY, SETUP_LIVE };
 enum setting_id { SET_AUTOBOOT, SET_DELAY, SET_NOGC, SET_R2P, SET_POWER,
-                  SET_BACKLIGHT, SET_INTERFACE, SETTING_COUNT };
+                  SET_BACKLIGHT, SET_THEME, SET_CLOCK, SET_JOYCON_EXPORT, SET_INTERFACE_SAVE,
+                  SET_HOME, SET_DENSITY, SET_VERIFY, SET_BEHAVIOR_SAVE, SETTING_COUNT };
 typedef struct {
 	const char *id, *label, *help;
 	unsigned section, row;
@@ -1511,8 +1300,22 @@ static const setup_setting_t setup_settings[SETTING_COUNT] = {
 		SETUP_POWER, 1, SETUP_BOOL, SETUP_BOOT_POLICY, &h_cfg.autohosoff, 0, 1, 1, auto_hos_poweroff_toggle },
 	[SET_BACKLIGHT] = { "display.backlight", "Backlight", "Adjust display backlight immediately; Save Options persists it.",
 		SETUP_INTERFACE, 1, SETUP_UINT, SETUP_LIVE, &h_cfg.backlight, 30, 220, 10, _slider_brightness_action },
-	[SET_INTERFACE] = { "interface.legacy", "Interface Settings", "Theme, clock, Joy-Con and data verification.",
-		SETUP_INTERFACE, 2, SETUP_ACTION, SETUP_NORMAL, NULL, 0, 0, 0, create_win_nyx_options },
+	[SET_THEME] = { "interface.theme", "Color Theme", "Customize the theme and accent colors. Save & Reload restarts the frontend.",
+		SETUP_INTERFACE, 2, SETUP_ACTION, SETUP_NORMAL, NULL, 0, 0, 0, _create_window_nyx_colors },
+	[SET_CLOCK] = { "interface.clock", "Clock / DST", "Set local clock offset and daylight saving time.",
+		SETUP_INTERFACE, 3, SETUP_ACTION, SETUP_LIVE, NULL, 0, 0, 0, _create_mbox_clock_edit },
+	[SET_JOYCON_EXPORT] = { "interface.joycon_export", "Export Joy-Con Pairing", "Native export for Linux and Android. Keep pairing data private.",
+		SETUP_INTERFACE, 4, SETUP_ACTION, SETUP_NORMAL, NULL, 0, 0, 0, _joycon_info_dump_action },
+	[SET_INTERFACE_SAVE] = { "interface.save", "Save Interface Settings", "Write interface configuration (nyx.ini), separate from boot options.",
+		SETUP_INTERFACE, 5, SETUP_ACTION, SETUP_NORMAL, NULL, 0, 0, 0, _save_nyx_options_action },
+	[SET_HOME] = { "interface.startup", "Startup Screen", "Press to cycle through the main menu and boot source lists.",
+		SETUP_BEHAVIOR, 1, SETUP_CHOICE, SETUP_NORMAL, &n_cfg.home_screen, 0, 3, 1, _home_screen_action },
+	[SET_DENSITY] = { "interface.boot_density", "Boot entries per page", "Press to switch between 8 and 10 entries per page.",
+		SETUP_BEHAVIOR, 2, SETUP_CHOICE, SETUP_NORMAL, &n_cfg.entries_5_col, 0, 1, 1, _entries_columns_action },
+	[SET_VERIFY] = { "storage.verification", "Data Verification", "Press to cycle backup/restore verification: Off, Sparse, Full or Full (Hashes).",
+		SETUP_BEHAVIOR, 3, SETUP_CHOICE, SETUP_NORMAL, &n_cfg.verification, 0, 3, 1, _data_verification_action },
+	[SET_BEHAVIOR_SAVE] = { "interface.behavior_save", "Save Interface Settings", "Write startup and verification preferences to nyx.ini.",
+		SETUP_BEHAVIOR, 4, SETUP_ACTION, SETUP_NORMAL, NULL, 0, 0, 0, _save_nyx_options_action },
 };
 
 /* Persistent setup objects only. No focus-time allocation or stale window
@@ -1520,7 +1323,7 @@ static const setup_setting_t setup_settings[SETTING_COUNT] = {
 static struct {
 	lv_obj_t *button;
 	const setup_setting_t *setting;
-} setup_focus_bindings[16];
+} setup_focus_bindings[SETTING_COUNT + 4];
 static unsigned setup_focus_count;
 
 void exo_setup_focus(lv_obj_t *button)
@@ -1746,6 +1549,12 @@ static lv_obj_t *_setup_render_setting(const setup_setting_t *setting)
 	_setup_bind_focus(button, setting);
 	if (setting->kind == SETUP_BOOL || setting == &setup_settings[SET_AUTOBOOT])
 		_setup_bool_label(button, setting->label, *setting->value != 0);
+	else if (setting == &setup_settings[SET_HOME])
+		_setup_choice_label(button, setting->label, setup_home_choices[n_cfg.home_screen <= 3 ? n_cfg.home_screen : 0]);
+	else if (setting == &setup_settings[SET_DENSITY])
+		_setup_choice_label(button, setting->label, n_cfg.entries_5_col ? "10" : "8");
+	else if (setting == &setup_settings[SET_VERIFY])
+		_setup_choice_label(button, setting->label, setup_verify_choices[n_cfg.verification <= 3 ? n_cfg.verification : 1]);
 	return button;
 }
 
@@ -1762,7 +1571,8 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 	} sections[] = {
 		{ SETUP_BOOT, "Boot Configuration", "Default entry, boot delay, NoGC and reboot payload." },
 		{ SETUP_POWER, "Power Configuration", "HOS shutdown wakeup policy." },
-		{ SETUP_INTERFACE, "Display / Input", "Backlight, theme, clock, Joy-Con and verification." },
+		{ SETUP_INTERFACE, "Display / Input", "Backlight, theme, clock and Joy-Con." },
+		{ SETUP_BEHAVIOR, "Startup / Data", "Startup screen, boot list density and backup verification." },
 	};
 	lv_obj_t *index = _setup_panel(parent, SETUP_INDEX, NULL);
 	for (unsigned i = 0; i < sizeof(sections) / sizeof(sections[0]); ++i)
@@ -1770,10 +1580,10 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 		_setup_route(index, i, sections[i].id, sections[i].label, sections[i].description);
 		_setup_panel(parent, sections[i].id, sections[i].label);
 	}
-	lv_obj_t *discard = exo_ui_row(index, 0, 3, "Discard Changes",
+	lv_obj_t *discard = exo_ui_row(index, 1, 0, "Discard Changes",
 		"Restore the last saved boot, power and backlight values.", _setup_confirm);
 	lv_obj_set_free_num(discard, 0);
-	lv_obj_t *defaults = exo_ui_row(index, 1, 0, "Load Defaults",
+	lv_obj_t *defaults = exo_ui_row(index, 1, 1, "Load Defaults",
 		"Stage factory defaults for these settings only.", _setup_confirm);
 	lv_obj_set_free_num(defaults, 1);
 	for (unsigned i = 0; i < SETTING_COUNT; ++i)
