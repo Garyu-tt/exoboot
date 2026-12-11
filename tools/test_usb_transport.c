@@ -39,12 +39,32 @@ int main(void)
     assert(!exo_transport_finish(&t, &actual));
     assert(exo_xfer_poll(&edci, EXO_XFER_DONE, 32, 1) == EXO_XFER_COMPLETE);
     assert(exo_transport_finish(&t, &actual) && actual == 32);
+
+    /* Internal EDCI timeout: report it only after hardware acknowledges
+     * quiescence and the runtime has released the report buffer. */
+    struct exo_usb_runtime timed_out = {0};
+    assert(exo_runtime_submit(&timed_out, USB_DIR_IN, buffer, 64, 10));
+    assert(exo_xfer_poll(&edci, EXO_XFER_BUSY, 0, 10) == EXO_XFER_CANCEL_REQUIRED);
+    assert(exo_runtime_step(&timed_out) == EXO_RT_CANCEL);
+    assert(exo_runtime_step(&timed_out) == EXO_RT_POLL);
+    assert(!exo_runtime_take_result(&timed_out, &state, &actual));
+    assert(!exo_usb_stopping(&exo_usb_gadget_session, EXO_USB_EDCI_EXPERIMENT));
+    assert(exo_usb_gadget_session.transfer_pin == &timed_out.transport);
+    assert(!exo_xfer_cancel_ack(&edci, 0));
+    assert(exo_xfer_cancel_ack(&edci, 1));
+    assert(exo_runtime_step(&timed_out) == EXO_RT_FINISH);
+    assert(exo_runtime_step(&timed_out) == EXO_RT_RESULT);
+    assert(exo_runtime_take_result(&timed_out, &state, &actual));
+    assert(state == EXO_XFER_CANCELLED && actual == 0);
+    assert(exo_hid_report_failed(state, actual, 64, 0));
+    assert(!exo_hid_report_failed(state, actual, 64, 1));
+    assert(!exo_usb_gadget_session.transfer_pin);
     assert(exo_usb_stopping(&exo_usb_gadget_session, EXO_USB_EDCI_EXPERIMENT));
     assert(exo_usb_release(&exo_usb_gadget_session, EXO_USB_EDCI_EXPERIMENT));
     assert(exo_usb_acquire(&exo_usb_gadget_session, EXO_USB_XDCI_EXPERIMENT));
     assert(exo_usb_running(&exo_usb_gadget_session, EXO_USB_XDCI_EXPERIMENT));
     assert(exo_transport_start(&t, USB_DIR_OUT, buffer, 64, 10));
-    assert(xdci_calls == 1 && edci_calls == 1);
+    assert(xdci_calls == 1 && edci_calls == 2);
     assert(exo_transport_cancel(&t));
     assert(exo_transport_poll(&t, &state) && state == EXO_XFER_CANCEL_REQUIRED);
     assert(!exo_transport_finish(&t, &actual));
