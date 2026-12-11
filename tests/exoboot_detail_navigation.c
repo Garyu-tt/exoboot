@@ -22,7 +22,7 @@ struct obj {
 };
 static lv_obj_t pool[64],*close_btn,*exo_tabview;
 static unsigned used,signals,cleanups,tab,tab_changes,occluded;
-#define EXO_PAGE_COUNT 8
+#define EXO_PAGE_COUNT 12
 #define LV_BTN_ACTION_CLICK 0
 static lv_res_t normal_signal(lv_obj_t *obj,lv_signal_t sign,void *p)
 {

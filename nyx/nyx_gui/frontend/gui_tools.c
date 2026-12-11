@@ -1414,7 +1414,7 @@ out_end:
 	return LV_RES_OK;
 }
 
-static lv_res_t _open_storage_maintenance(lv_obj_t *btn)
+lv_res_t exo_open_storage_maintenance(lv_obj_t *btn)
 {
 	(void)btn;
 	lv_obj_t *win = exo_create_detail_window("Storage / Maintenance", NULL);
@@ -1441,7 +1441,13 @@ void create_tab_tools(lv_theme_t *th, lv_obj_t *parent)
 	exo_ui_row(parent, 0, 3, "eMMC Partition Manager", "Inspect or manage internal partitions.", create_window_emmc_partition_manager);
 	exo_ui_row(parent, 1, 0, "emuMMC Manager", "Choose, create or migrate native emuMMC.", create_win_emummc_tools);
 	exo_ui_row(parent, 1, 1, "USB Storage Export", "Export storage or use native HID.", exo_open_usb_tools);
-	lv_obj_t *rcm = exo_ui_row(parent, 1, 2, SYMBOL_REFRESH"  AutoRCM #00FFC9   ON #",
+}
+
+void create_tab_security(lv_theme_t *th, lv_obj_t *parent)
+{
+	(void)th;
+	exo_ui_page(parent, "Security", "Boot protection and configuration; read warnings before changes");
+	lv_obj_t *rcm = exo_ui_row(parent, 0, 0, SYMBOL_REFRESH"  AutoRCM #00FFC9   ON #",
 	           h_cfg.rcm_patched ? "Unavailable on this patched unit." :
 	           "Modifies BCT; custom bootloader required afterward.", _create_mbox_autorcm_status);
 	if (get_set_autorcm_status(false))
@@ -1455,5 +1461,5 @@ void create_tab_tools(lv_theme_t *th, lv_obj_t *parent)
 		lv_btn_set_state(rcm, LV_BTN_STATE_INA);
 	}
 	autorcm_btn = rcm;
-	exo_ui_row(parent, 1, 3, "Maintenance", "Archive repair, touchscreen and firmware export.", _open_storage_maintenance);
+
 }

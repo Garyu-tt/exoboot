@@ -22,6 +22,8 @@
 extern lv_obj_t *ums_mbox;
 
 void create_tab_tools(lv_theme_t *th, lv_obj_t *parent);
+void create_tab_security(lv_theme_t *th, lv_obj_t *parent);
+lv_res_t exo_open_storage_maintenance(lv_obj_t *btn);
 void create_tab_storage(lv_theme_t *th, lv_obj_t *parent);
 void nyx_run_ums(void *param);
 bool get_set_autorcm_status(bool change);

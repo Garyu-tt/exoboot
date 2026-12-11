@@ -51,19 +51,21 @@ class ObsidianGeometry(unittest.TestCase):
         body = function(GUI, "static void _exo_create_sidebar")
         entries = re.findall(r'^EXO_ROUTE\(', (FRONT / 'registry/sidebar_routes.inc').read_text(), re.M)
         self.assertIn('#include "registry/sidebar_routes.inc"', body)
-        self.assertEqual(len(entries), 8)
-        self.assertIn("lv_obj_set_size(button, 218, 52);", body)
-        self.assertIn("lv_obj_set_pos(button, 12, 76 + i * 62);", body)
+        self.assertEqual(len(entries), 12)
+        self.assertIn("lv_obj_set_size(button, 218, 38);", body)
+        self.assertIn("lv_obj_set_pos(button, 12, y);", body)
         self.assertLessEqual(12 + 218, 240)
-        self.assertLessEqual(76 + 7 * 62 + 52, 656)
+        self.assertIn("y += 24;", body)
+        self.assertIn("y += 42;", body)
+        self.assertLessEqual(72 + 3 * 24 + 11 * 42 + 38, 656)
 
     def test_r2_management_rows(self):
         body = function(GUI, "static void _create_tab_management")
         rows = [4*int(c)+int(row) for c,row in re.findall(
             r"exo_ui_row\(parent,\s*(\d+),\s*(\d+),", body)]
-        self.assertEqual(rows, list(range(5)))
-        self.assertIn("lv_obj_set_pos(exo_remote_status,24,412);", body)
-        self.assertLessEqual(88+4*62+52,412)
+        self.assertEqual(rows, [0])
+        self.assertIn("lv_obj_set_pos(exo_remote_status,24,172);", body)
+        self.assertLessEqual(88+52,172)
         self.assertLessEqual(24+980,1040)
 
     def test_r2_shell_geometry(self):

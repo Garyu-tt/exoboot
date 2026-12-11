@@ -3186,7 +3186,7 @@ static void _diagnostic_field(lv_obj_t *parent, unsigned row, const char *name, 
 	lv_obj_set_pos(detail, 540, 32 + row * 52);
 }
 
-static lv_res_t _open_platform_overview(lv_obj_t *btn)
+lv_res_t exo_open_platform_overview(lv_obj_t *btn)
 {
 	(void)btn;
 	lv_obj_t *win = exo_create_detail_window("Hardware - System Overview", NULL);
@@ -3236,15 +3236,21 @@ void create_tab_info(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
 	exo_ui_page(parent, "Hardware Diagnostics", "Read platform status or open detailed native diagnostics.");
-	exo_ui_row(parent, 0, 0, "System Overview", "Model, SoC revision and battery readings.", _open_platform_overview);
+	exo_ui_row(parent, 0, 0, "System Overview", "Model, SoC revision and battery readings.", exo_open_platform_overview);
 	exo_ui_row(parent, 0, 1, "Hardware / Fuses", "SoC, SKU, DRAM, display and touchscreen.", _create_window_hw_info_status);
 	exo_ui_row(parent, 0, 2, "Internal eMMC", "Device, partitions and read benchmark.", _create_window_emmc_info_status);
 	exo_ui_row(parent, 0, 3, "microSD Card", "Device, partitions and read benchmark.", _create_window_sdcard_info_status);
 	exo_ui_row(parent, 1, 0, "Battery / Power", "Battery, charger and register diagnostics.", _create_window_battery_status);
-	exo_ui_row(parent, 1, 1, "BootROM", "Inspect Ipatches and export BootROM.", _create_window_bootrom_info_status);
-	exo_ui_row(parent, 1, 2, "KFuses", "Native fuse diagnostic export.", _kfuse_dump_window_action);
+}
+
+void create_tab_diagnostics(lv_theme_t *th, lv_obj_t *parent)
+{
+	(void)th;
+	exo_ui_page(parent, "Diagnostics", "Read and export native diagnostic information");
+	exo_ui_row(parent, 0, 0, "BootROM", "Inspect Ipatches and export BootROM.", _create_window_bootrom_info_status);
+	exo_ui_row(parent, 0, 1, "KFuses", "Native fuse diagnostic export.", _kfuse_dump_window_action);
 	bool lockpick_found = _lockpick_exists_check();
-	lv_obj_t *lockpick = exo_ui_row(parent, 1, 3, "Lockpick (external payload)",
+	lv_obj_t *lockpick = exo_ui_row(parent, 0, 2, "Lockpick (external payload)",
 	           lockpick_found ? "External payload detected." :
 	           "Lockpick_RCM.bin missing or old.", _create_mbox_lockpick);
 	if (!lockpick_found)

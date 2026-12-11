@@ -9,10 +9,10 @@ FRONT = ROOT / "nyx/nyx_gui/frontend"
 ROUTES = {
     "gui.c": (
         "_uefi_boot_manager", "_uefi_more_entries", "_create_mbox_payloads",
-        "_uefi_setup", "_uefi_hardware", "_uefi_tools", "_uefi_iso",
+        "_uefi_setup", "_uefi_home", "_uefi_iso",
         "_uefi_disks", "create_win_emummc_tools",
         "_exo_save_frame", "_create_mbox_reload", "_create_mbox_reboot",
-        "_create_mbox_poweroff", "_uefi_virtual_platform", "_uefi_usb",
+        "_create_mbox_poweroff", "exo_open_platform_overview", "exo_open_storage_maintenance",
         "action_ums_sd_read_only", "action_ums_sd", "exo_open_usb_tools", "_exo_remote_start",
     ),
     "gui_tools.c": (
@@ -58,16 +58,42 @@ class FirmwareRoutes(unittest.TestCase):
         nav = gui.split("static void _exo_create_sidebar", 1)[1].split("static lv_res_t _save_options_action", 1)[0]
         self.assertIn('#include "registry/sidebar_routes.inc"', nav)
         routes = (FRONT / "registry/sidebar_routes.inc").read_text()
-        entries = re.findall(r'^EXO_ROUTE\((EXO_PAGE_\w+),\s*"[^"]+",\s*_uefi_\w+\)$', routes, re.M)
-        self.assertEqual(len(entries), 8)
-        self.assertEqual(len(set(entries)), 8)
+        entries = re.findall(r'^EXO_ROUTE\((EXO_PAGE_\w+),\s*"[^"]+",\s*"[^"]+"\)$', routes, re.M)
+        self.assertEqual(len(entries), 12)
+        self.assertEqual(len(set(entries)), 12)
         home = gui.split("static void _create_tab_home", 1)[1].split("static void _create_tab_management", 1)[0]
         self.assertEqual(home.count("exo_ui_row("), 4)
         self.assertNotIn("_create_mbox_poweroff", home)
 
+    def test_r10_grouped_routes_and_stable_ids(self):
+        gui = (FRONT / "gui.c").read_text()
+        routes = (FRONT / "registry/sidebar_routes.inc").read_text()
+        entries = re.findall(r'^EXO_ROUTE\((EXO_PAGE_\w+), "([^"]+)", "([^"]+)"\)$', routes, re.M)
+        self.assertEqual([name for _,name,_ in entries], [
+            "Overview","Boot","Hardware","Storage","Virtual Platform","Connectivity",
+            "Remote Management","System Setup","Maintenance","Diagnostics","Security","Power"])
+        self.assertEqual([group for _,_,group in entries], ["SYSTEM"]*4 + ["PLATFORM"]*3 + ["ADMINISTRATION"]*5)
+        enum = re.search(r'enum \{ EXO_PAGE_ABOUT,([^}]+)\};', gui).group(1)
+        ids = ["EXO_PAGE_ABOUT"] + re.findall(r'EXO_PAGE_\w+', enum)
+        self.assertEqual(ids[:8], ["EXO_PAGE_ABOUT","EXO_PAGE_BOOT","EXO_PAGE_TOOLS","EXO_PAGE_HARDWARE",
+                                  "EXO_PAGE_SETUP","EXO_PAGE_VIRTUAL","EXO_PAGE_USB","EXO_PAGE_MANAGEMENT"])
+        self.assertEqual(set(ids[:-1]), {page for page,_,_ in entries})
+        creation = re.findall(r'lv_obj_t \*(tab_\w+) = lv_tabview_add_tab\(tv,', gui)
+        self.assertEqual(creation, ["tab_about","tab_home","tab_tools","tab_info","tab_options","tab_virtual",
+                                    "tab_usb","tab_management","tab_maintenance","tab_diagnostics","tab_security","tab_power"])
+        self.assertIn("lv_tabview_set_tab_act(tv, EXO_PAGE_BOOT, false);", gui)
+        self.assertIn("return exo_tabview?lv_tabview_get_tab_act(exo_tabview):0xffffffffu;", gui)
+        tools = (FRONT / "gui_tools.c").read_text()
+        storage, security = tools.split("void create_tab_security(",1)
+        self.assertNotIn("autorcm_btn = rcm;", storage)
+        self.assertIn("autorcm_btn = rcm;", security)
+        self.assertIn("if (h_cfg.rcm_patched)", security)
+        self.assertIn("_create_mbox_autorcm_status", security)
+        self.assertIn("_create_tab_about(lv_theme_get_current(), content);", gui)
+
     def test_management_boot_has_no_pcie_mmio(self):
         gui = (FRONT / "gui.c").read_text()
-        management = gui.split("static void _create_tab_management", 1)[1].split("static lv_res_t _uefi_about", 1)[0]
+        management = gui.split("static void _create_tab_management", 1)[1].split("static void _create_tab_power", 1)[0]
         self.assertNotIn("pr_bdk_", management)
         self.assertNotIn("pr_pad_", management)
         self.assertIn("diagnostics on request via MEAPI", management)
@@ -398,7 +424,7 @@ class FirmwareRoutes(unittest.TestCase):
 
     def test_read_only_platform_overview(self):
         s = (FRONT / "gui_info.c").read_text()
-        overview = s.split("static lv_res_t _open_platform_overview(", 1)[1].split("void create_tab_info(", 1)[0]
+        overview = s.split("lv_res_t exo_open_platform_overview(", 1)[1].split("void create_tab_info(", 1)[0]
         for name in ("ICOSA", "IOWA", "HOAG", "AULA"):
             self.assertIn("FUSE_NX_HW_TYPE_" + name, overview)
         for reg in ("RepSOC", "VCELL", "Current"):
@@ -407,7 +433,7 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertNotIn("sd_mount(", overview)
         self.assertNotIn("f_open(", overview)
         self.assertIn('Snapshot at open.', overview)
-        self.assertIn('System Overview", "Model, SoC revision and battery readings.", _open_platform_overview', s)
+        self.assertIn('System Overview", "Model, SoC revision and battery readings.", exo_open_platform_overview', s)
 
     def test_guest_execution_not_exposed(self):
         source = (FRONT / "gui.c").read_text()
@@ -509,7 +535,7 @@ class FirmwareRoutes(unittest.TestCase):
 
     def test_meapi_r2_integration(self):
         gui = (FRONT / "gui.c").read_text()
-        management = gui.split("static void _create_tab_management(",1)[1].split("static lv_res_t _uefi_about(",1)[0]
+        management = gui.split("static void _create_tab_management(",1)[1].split("static void _create_tab_power(",1)[0]
         self.assertIn("_exo_remote_start", management)
         self.assertIn("exo_remote_status", management)
         self.assertIn("remote_drv.read=_exo_remote_pointer_read;", gui)

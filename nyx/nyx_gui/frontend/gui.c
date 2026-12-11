@@ -2244,7 +2244,8 @@ static lv_res_t _uefi_more_entries(lv_obj_t *btn)
 
 static lv_obj_t *exo_tabview;
 enum { EXO_PAGE_ABOUT, EXO_PAGE_BOOT, EXO_PAGE_TOOLS, EXO_PAGE_HARDWARE,
-       EXO_PAGE_SETUP, EXO_PAGE_VIRTUAL, EXO_PAGE_USB, EXO_PAGE_MANAGEMENT, EXO_PAGE_COUNT };
+       EXO_PAGE_SETUP, EXO_PAGE_VIRTUAL, EXO_PAGE_USB, EXO_PAGE_MANAGEMENT,
+       EXO_PAGE_MAINTENANCE, EXO_PAGE_DIAGNOSTICS, EXO_PAGE_SECURITY, EXO_PAGE_POWER, EXO_PAGE_COUNT };
 static lv_obj_t *exo_nav[EXO_PAGE_COUNT];
 
 /* Read-only, bounded media inventory. Never auto-boot or create files.
@@ -2386,19 +2387,7 @@ static lv_res_t _uefi_setup(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
-static lv_res_t _uefi_tools(lv_obj_t *btn)
-{
-	(void)btn;
-	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_TOOLS, false);
-	return LV_RES_OK;
-}
 
-static lv_res_t _uefi_hardware(lv_obj_t *btn)
-{
-	(void)btn;
-	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_HARDWARE, false);
-	return LV_RES_OK;
-}
 
 static lv_res_t _uefi_iso(lv_obj_t *btn)
 {
@@ -2480,12 +2469,6 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
 	return button;
 }
 
-static lv_res_t _uefi_virtual_platform(lv_obj_t *btn)
-{
-	(void)btn;
-	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_VIRTUAL, false);
-	return LV_RES_OK;
-}
 
 static void _create_tab_virtual_platform(lv_obj_t *parent)
 {
@@ -2505,7 +2488,7 @@ static void _create_tab_virtual_platform(lv_obj_t *parent)
 
 static void _create_tab_usb(lv_obj_t *parent)
 {
-	exo_ui_page(parent, "USB Services",
+	exo_ui_page(parent, "Connectivity",
 	            "Native preboot USB sessions; not retained across OS handoff.");
 	exo_ui_row(parent, 0, 0, "SD Mass Storage (read-only)",
 	           "Inspect files from a connected computer.", action_ums_sd_read_only);
@@ -2519,12 +2502,6 @@ static void _create_tab_usb(lv_obj_t *parent)
 	lv_btn_set_state(runtime, LV_BTN_STATE_INA);
 }
 
-static lv_res_t _uefi_usb(lv_obj_t *btn)
-{
-	(void)btn;
-	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_USB, false);
-	return LV_RES_OK;
-}
 
 static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 {
@@ -2819,51 +2796,71 @@ static lv_res_t _exo_remote_start(lv_obj_t *btn)
 }
 static void _create_tab_management(lv_obj_t *parent)
 {
-	exo_ui_page(parent, "Management", "Firmware maintenance and power actions");
-	exo_ui_row(parent, 0, 0, "Export EXR Frame", "Save a diagnostic screenshot.", _exo_save_frame);
-	exo_ui_row(parent, 0, 1, "Reload Exoboot", "Reload the isolated Exoboot update channel.", _create_mbox_reload);
-	exo_ui_row(parent, 0, 2, "Reboot", "Restart the device.", _create_mbox_reboot);
-	exo_ui_row(parent, 0, 3, "Power Off", "Shut down the device.", _create_mbox_poweroff);
-	exo_ui_row(parent, 1, 0, "Start USB control session", "Manual MEAPI diagnostics and control.", _exo_remote_start);
+	exo_ui_page(parent, "Remote Management", "Authenticated MEAPI and manual preboot control");
+	exo_ui_row(parent, 0, 0, "Start USB control session", "Manual MEAPI diagnostics and control.", _exo_remote_start);
 	exo_remote_status=lv_label_create(parent,NULL);
 	lv_obj_set_style(exo_remote_status,&exo_sub);
 	lv_label_set_long_mode(exo_remote_status,LV_LABEL_LONG_BREAK);
 	lv_obj_set_width(exo_remote_status,980);
-	lv_obj_set_pos(exo_remote_status,24,412);
+	lv_obj_set_pos(exo_remote_status,24,172);
 	exo_status_set(exo_remote_status, EXO_STATUS_NEUTRAL, "MEAPI USB not connected.");
 	lv_obj_t *hint=lv_label_create(parent,NULL);
 	lv_obj_set_style(hint,&exo_sub);
 	lv_label_set_long_mode(hint,LV_LABEL_LONG_BREAK);
 	lv_obj_set_width(hint,980);
-	lv_obj_set_pos(hint,24,480);
+	lv_obj_set_pos(hint,24,240);
 	lv_label_set_static_text(hint,"VOL+ and VOL- cancel USB management. Staged updates require activation.");
 	lv_obj_t *wlan=lv_label_create(parent,NULL);
 	lv_obj_set_style(wlan,&exo_sub);
 	lv_label_set_long_mode(wlan,LV_LABEL_LONG_BREAK);
 	lv_obj_set_width(wlan,980);
-	lv_obj_set_pos(wlan,24,532);
+	lv_obj_set_pos(wlan,24,320);
 	/* Do not perform optional hardware sampling while constructing the UI.
 	 * Explicit authenticated MEAPI queries own the diagnostic path. */
 	exo_status_set(wlan, EXO_STATUS_UNAVAILABLE, "WLAN unavailable. PCIe diagnostics on request via MEAPI.");
 
 }
 
-static lv_res_t _uefi_about(lv_obj_t *btn)
+static void _create_tab_power(lv_obj_t *parent)
+{
+	exo_ui_page(parent, "Power", "Restart or shut down the device");
+	exo_ui_row(parent, 0, 0, "Reboot", "Restart the device.", _create_mbox_reboot);
+	exo_ui_row(parent, 0, 1, "Power Off", "Shut down the device.", _create_mbox_poweroff);
+}
+
+static lv_res_t _exo_credits(lv_obj_t *btn)
 {
 	(void)btn;
-	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_ABOUT, false);
+	lv_obj_t *win = exo_create_detail_window("Overview / Credits", NULL);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	lv_page_set_scrl_height(content, 1100);
+	exo_detail_enable_scroll(win);
+	_create_tab_about(lv_theme_get_current(), content);
 	return LV_RES_OK;
 }
+
+static lv_res_t _uefi_home(lv_obj_t *btn);
+static void _create_tab_overview(lv_obj_t *parent)
+{
+	exo_ui_page(parent, "Overview", "Exoboot firmware and platform entry points");
+	exo_ui_row(parent, 0, 0, "System Overview", "Read model, SoC and battery status.", exo_open_platform_overview);
+	exo_ui_row(parent, 0, 1, "Boot", "Choose an operating system or payload.", _uefi_home);
+	exo_ui_row(parent, 0, 2, "Credits", "Open source components and acknowledgements.", _exo_credits);
+}
+
+static void _create_tab_maintenance(lv_obj_t *parent)
+{
+	exo_ui_page(parent, "Maintenance", "Firmware reload and native service tools");
+	exo_ui_row(parent, 0, 0, "Reload Exoboot", "Reload the isolated Exoboot update channel.", _create_mbox_reload);
+	exo_ui_row(parent, 0, 1, "Storage Maintenance", "Archive repair, calibration and firmware export.", exo_open_storage_maintenance);
+}
+
 static lv_res_t _uefi_home(lv_obj_t *btn)
 {
 	(void)btn;
 	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_BOOT, false);
-	return LV_RES_OK;
-}
-static lv_res_t _uefi_management(lv_obj_t *btn)
-{
-	(void)btn;
-	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_MANAGEMENT, false);
 	return LV_RES_OK;
 }
 
@@ -2894,8 +2891,8 @@ static lv_res_t _exo_sidebar_route(lv_obj_t *btn)
 
 static void _exo_create_sidebar(lv_obj_t *scr)
 {
-	static const struct { unsigned page; const char *name; lv_action_t action; } routes[] = {
-#define EXO_ROUTE(page, name, action) { page, name, action },
+	static const struct { unsigned page; const char *name; const char *group; } routes[] = {
+#define EXO_ROUTE(page, name, group) { page, name, group },
 #include "registry/sidebar_routes.inc"
 #undef EXO_ROUTE
 	};
@@ -2914,8 +2911,19 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	lv_obj_set_click(rail, false);
 	lv_style_copy(&rail_label, &exo_sub);
 	rail_label.text.color = LV_COLOR_HEX(EXO_TEXT);
+	int y = 72;
+	const char *group = NULL;
 	for (unsigned i = 0; i < sizeof(routes) / sizeof(routes[0]); ++i)
 	{
+		if (!group || strcmp(group, routes[i].group))
+		{
+			group = routes[i].group;
+			lv_obj_t *heading = lv_label_create(scr, NULL);
+			lv_obj_set_style(heading, &exo_sub);
+			lv_label_set_static_text(heading, group);
+			lv_obj_set_pos(heading, 16, y);
+			y += 24;
+		}
 		lv_obj_t *button = lv_btn_create(scr, NULL);
 		lv_btn_set_fit(button, false, false);
 		lv_btn_set_layout(button, LV_LAYOUT_OFF);
@@ -2923,12 +2931,15 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 		lv_btn_set_style(button, LV_BTN_STYLE_PR, &exo_pressed);
 		lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &exo_pressed);
 		lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &exo_pressed);
-		lv_obj_set_size(button, 218, 52);
-		lv_obj_set_pos(button, 12, 76 + i * 62);
+		lv_obj_set_size(button, 218, 38);
+		lv_obj_set_pos(button, 12, y);
+		y += 42;
 		((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx = routes[i].page;
 		lv_btn_set_action(button, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
 		lv_obj_t *label = lv_label_create(button, NULL);
 		lv_obj_set_style(label, &rail_label);
+		lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
+		lv_obj_set_width(label, 202);
 		lv_label_set_static_text(label, routes[i].name);
 		lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
 		exo_nav[routes[i].page] = button;
@@ -3240,15 +3251,21 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *tab_options = lv_tabview_add_tab(tv, "Setup Utility");
 	lv_obj_t *tab_virtual = lv_tabview_add_tab(tv, "Virtual Platform");
 	lv_obj_t *tab_usb = lv_tabview_add_tab(tv, "USB");
-	lv_obj_t *tab_management = lv_tabview_add_tab(tv, "Management");
-	lv_obj_t *pages[] = { tab_about, tab_home, tab_tools, tab_info, tab_options, tab_virtual, tab_usb, tab_management };
+	lv_obj_t *tab_management = lv_tabview_add_tab(tv, "Remote Management");
+	lv_obj_t *tab_maintenance = lv_tabview_add_tab(tv, "Maintenance");
+	lv_obj_t *tab_diagnostics = lv_tabview_add_tab(tv, "Diagnostics");
+	lv_obj_t *tab_security = lv_tabview_add_tab(tv, "Security");
+	lv_obj_t *tab_power = lv_tabview_add_tab(tv, "Power");
+	lv_obj_t *pages[] = { tab_about, tab_home, tab_tools, tab_info, tab_options, tab_virtual, tab_usb, tab_management,
+	                     tab_maintenance, tab_diagnostics, tab_security, tab_power };
+	_Static_assert(sizeof(pages) / sizeof(pages[0]) == EXO_PAGE_COUNT, "page registry mismatch");
 	for (unsigned i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i)
 	{
 		lv_page_set_style(pages[i], LV_PAGE_STYLE_BG, &no_padding);
 		lv_page_set_style(pages[i], LV_PAGE_STYLE_SCRL, &no_padding);
 	}
 
-	_create_tab_about(th, tab_about);
+	_create_tab_overview(tab_about);
 	_create_tab_home(th, tab_home);
 	create_tab_tools(th, tab_tools);
 	create_tab_info(th, tab_info);
@@ -3256,6 +3273,11 @@ static void _nyx_main_menu(lv_theme_t * th)
 	_create_tab_virtual_platform(tab_virtual);
 	_create_tab_usb(tab_usb);
 	_create_tab_management(tab_management);
+	_create_tab_maintenance(tab_maintenance);
+	create_tab_diagnostics(th, tab_diagnostics);
+	exo_ui_row(tab_diagnostics, 0, 3, "Export EXR Frame", "Save a diagnostic screenshot.", _exo_save_frame);
+	create_tab_security(th, tab_security);
+	_create_tab_power(tab_power);
 	_exo_create_sidebar(scr);
 	lv_obj_t *title = lv_label_create(scr, NULL);
 	lv_obj_set_style(title, &exo_heading);
