@@ -254,6 +254,15 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertEqual(row.count("lv_label_create(button, NULL)"), 1)
         self.assertIn("lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);", row)
 
+    def test_r14b_contiguous_platform_rows(self):
+        for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
+            body = function(GUI, "static void " + page)
+            rows = [4*int(c)+int(r) for c,r in re.findall(
+                r"exo_ui_row\(parent,\s*(\d+),\s*(\d+),", body)]
+            self.assertEqual(rows, list(range(4)), page)
+        self.assertIn("lv_obj_set_click(guest, false);", GUI)
+        self.assertIn("lv_obj_set_click(runtime, false);", GUI)
+
     def test_r14_legacy_neutral_theme_migration(self):
         with tempfile.TemporaryDirectory() as td:
             source = Path(td) / "theme.c"

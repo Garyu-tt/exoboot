@@ -2513,9 +2513,9 @@ static void _create_tab_virtual_platform(lv_obj_t *parent)
 	           EXO_HELP_READ "Inspect ISO boot metadata.", _uefi_iso);
 	exo_ui_row(parent, 0, 1, "Virtual Disks",
 	           EXO_HELP_READ "Inspect disk formats and partitions.", _uefi_disks);
-	exo_ui_row(parent, 1, 0, "emuMMC",
+	exo_ui_row(parent, 0, 2, "emuMMC",
 	           EXO_HELP_MENU "Select, create or repair emuMMC.", create_win_emummc_tools);
-	lv_obj_t *guest = exo_ui_row(parent, 1, 1, "Skrillex Guest Execution",
+	lv_obj_t *guest = exo_ui_row(parent, 0, 3, "Skrillex Guest Execution",
 	           EXO_HELP_UNAVAILABLE "Guest execution not enabled.", NULL);
 	lv_obj_set_click(guest, false);
 	lv_btn_set_state(guest, LV_BTN_STATE_INA);
@@ -2529,9 +2529,9 @@ static void _create_tab_usb(lv_obj_t *parent)
 	           EXO_HELP_READ "Host can read SD, not write.", action_ums_sd_read_only);
 	exo_ui_row(parent, 0, 1, "USB Tools",
 	           EXO_HELP_MENU "Choose device and access mode.", exo_open_usb_tools);
-	exo_ui_row(parent, 1, 0, "SD Mass Storage (read/write)",
+	exo_ui_row(parent, 0, 2, "SD Mass Storage (read/write)",
 	           EXO_HELP_WRITE "Host can change SD. Eject first.", action_ums_sd);
-	lv_obj_t *runtime = exo_ui_row(parent, 1, 1, "Persistent USB Runtime",
+	lv_obj_t *runtime = exo_ui_row(parent, 0, 3, "Persistent USB Runtime",
 	           EXO_HELP_UNAVAILABLE "No OS handoff support.", NULL);
 	lv_obj_set_click(runtime, false);
 	lv_btn_set_state(runtime, LV_BTN_STATE_INA);
