@@ -17,8 +17,12 @@ jobs:
           path: _skr
           persist-credentials: false
       - run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-mingw-w64-x86-64 gcc-aarch64-linux-gnu qemu-user dosfstools mtools xorriso
+          # Use only signed Ubuntu archives; ignore unrelated runner feeds.
+          ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+          test -s "$ubuntu_sources"
+          apt_scope=(-o "Dir::Etc::sourcelist=$ubuntu_sources" -o Dir::Etc::sourceparts=-)
+          sudo apt-get "${apt_scope[@]}" update
+          sudo apt-get "${apt_scope[@]}" install -y gcc-mingw-w64-x86-64 gcc-aarch64-linux-gnu qemu-user dosfstools mtools xorriso
           x86_64-w64-mingw32-gcc -nostdlib -Wl,--subsystem,10,--entry,efi_main,--image-base,0x200000,--file-alignment,512,--section-alignment,4096 -o /tmp/BOOTX64.EFI tests/fixtures/exoboot_efi_exec.S
           python3 _skr/tools/amd64_license_closure.py > /tmp/closure.json
           python3 - <<'PY'
