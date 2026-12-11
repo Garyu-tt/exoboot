@@ -109,6 +109,36 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn('lv_obj_set_click(runtime, false);', gui)
         self.assertIn('lv_btn_set_state(runtime, LV_BTN_STATE_INA);', gui)
 
+    def test_native_usb_window_inventory(self):
+        gui = (FRONT / "gui.c").read_text()
+        tools = (FRONT / "gui_tools.c").read_text()
+        window = tools.split("lv_res_t exo_open_usb_tools(", 1)[1].split("static int _fix_attributes", 1)[0]
+        actions = re.findall(r'\{\s*"[^"]+",\s*"[^"]+",\s*(\w+)\s*\}', window)
+        self.assertEqual(actions, [
+            "action_ums_sd_read_only", "action_ums_sd",
+            "_action_ums_emmc_gpp", "_action_ums_emmc_boot0", "_action_ums_emmc_boot1",
+            "_action_ums_emuemmc_gpp", "_action_ums_emuemmc_boot0", "_action_ums_emuemmc_boot1",
+            "_action_hid_jc",
+        ])
+        self.assertIn("usb_msc_emmc_read_only = !n_cfg.ums_emmc_rw;", window)
+        self.assertIn("exo_ui_window_row(content, i + 1", window)
+        self.assertIn("usb_msc_emmc_read_only = !usb_msc_emmc_read_only;", tools)
+        self.assertNotIn("_action_hid_touch", window)
+        row = gui.split("lv_obj_t *exo_ui_window_row(", 1)[1].split("static void _boot_list_source", 1)[0]
+        self.assertIn("int y = 32 + row * 53;", row)
+        self.assertLessEqual(32 + len(actions) * 53 + 48, 572)
+        self.assertLessEqual(24 + 560, 608)
+        self.assertLessEqual(608 + 620, 1280)
+
+    def test_shared_window_chrome_keeps_close_contract(self):
+        gui = (FRONT / "gui.c").read_text()
+        window = gui.split("lv_obj_t *nyx_create_standard_window(", 1)[1].split("static bool launch_logs_enable", 1)[0]
+        for style in ("HEADER", "BTN_REL", "BTN_PR"):
+            self.assertIn("lv_win_set_style(win, LV_WIN_STYLE_" + style, window)
+        self.assertIn("lv_obj_set_size(win, LV_HOR_RES, LV_VER_RES);", window)
+        self.assertIn('SYMBOL_CLOSE" Close", nyx_win_close_action', window)
+        self.assertIn('SYMBOL_CLOSE" Close", close_action', window)
+
     def test_shared_skrillex_route_policy(self):
         gui = (FRONT / "gui.c").read_text()
         self.assertIn("skr_entry_route(&skr)", gui)

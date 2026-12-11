@@ -1144,6 +1144,24 @@ lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_ac
 	lv_obj_t *win = lv_win_create(lv_scr_act(), NULL);
 	lv_win_set_title(win, win_title);
 	lv_win_set_style(win, LV_WIN_STYLE_BG, &win_bg_style);
+	lv_style_copy(&win_header_style, theme->win.header);
+	win_header_style.body.grad_color = win_header_style.body.main_color;
+	win_header_style.body.radius = 0;
+	win_header_style.body.shadow.width = 0;
+	lv_style_copy(&win_button_style, theme->win.btn.rel);
+	win_button_style.body.radius = 0;
+	win_button_style.body.shadow.width = 0;
+	win_button_style.body.opa = LV_OPA_COVER;
+	win_button_style.body.grad_color = win_button_style.body.main_color;
+	win_button_style.body.border.width = 1;
+	win_button_style.body.border.color = theme->btn.rel->body.border.color;
+	lv_style_copy(&win_pressed_style, theme->win.btn.pr);
+	win_pressed_style.body.radius = 0;
+	win_pressed_style.body.shadow.width = 0;
+	win_pressed_style.body.grad_color = win_pressed_style.body.main_color;
+	lv_win_set_style(win, LV_WIN_STYLE_HEADER, &win_header_style);
+	lv_win_set_style(win, LV_WIN_STYLE_BTN_REL, &win_button_style);
+	lv_win_set_style(win, LV_WIN_STYLE_BTN_PR, &win_pressed_style);
 	lv_obj_set_size(win, LV_HOR_RES, LV_VER_RES);
 
 	if (!close_action)
@@ -1780,6 +1798,25 @@ static lv_obj_t *_boot_button(lv_obj_t *parent, int x, int y, int width,
 	lv_obj_set_width(name, width - 24);
 	lv_label_set_text(name, label);
 	lv_obj_align(name, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
+	return button;
+}
+
+/* Compact service rows for full-window firmware screens. Keep the
+ * native action bound directly to the button so input dispatch is unchanged. */
+lv_obj_t *exo_ui_window_row(lv_obj_t *parent, unsigned row, const char *label,
+                            const char *help, lv_action_t action)
+{
+	int y = 32 + row * 53;
+	lv_obj_t *button = _boot_button(parent, 24, y, 560, label, action);
+	if (help)
+	{
+		lv_obj_t *detail = lv_label_create(parent, NULL);
+		lv_obj_set_style(detail, &hint_small_style_white);
+		lv_label_set_long_mode(detail, LV_LABEL_LONG_BREAK);
+		lv_obj_set_width(detail, 620);
+		lv_label_set_static_text(detail, help);
+		lv_obj_set_pos(detail, 608, y + 4);
+	}
 	return button;
 }
 

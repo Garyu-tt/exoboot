@@ -68,3 +68,15 @@ and launch-log toggle are retained. Native config files and boot backend are
 not rewritten. Physical testing remains necessary. Main configurations must have exactly
 one [config] header as the first choice; malformed ordering is rejected
 rather than dispatching a potentially wrong index, including for additional entries.
+
+## R2 fourth migration slice: native USB and shared window chrome
+
+The shared native window constructor uses flat, bordered header controls
+while preserving its existing geometry and close callbacks for legacy tools.
+A reusable compact full-window row primitive replaces the old USB tools
+container grid with a single ten-row list: explicit eMMC/emuMMC access mode,
+SD read-only and read/write, six eMMC/emuMMC targets, and gamepad. The
+existing configured access default and native service callbacks are preserved.
+The unsupported touchpad action remains absent. The source-level inventory
+checks all nine service callbacks, geometry bounds, and close contracts;
+rendering, input and actual storage export still need hardware acceptance.
