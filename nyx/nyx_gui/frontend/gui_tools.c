@@ -23,6 +23,7 @@
 #include "gui_tools.h"
 #include "gui_tools_partition_manager.h"
 #include "gui_emmc_tools.h"
+#include "gui_emummc_tools.h"
 #include "fe_emummc_tools.h"
 #include "../config.h"
 #include "../hos/pkg1.h"
@@ -1396,24 +1397,33 @@ out_end:
 	return LV_RES_OK;
 }
 
+static lv_res_t _open_storage_maintenance(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_obj_t *win = nyx_create_standard_window("Storage - Maintenance", NULL);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	lv_page_set_scrl_height(content, 572);
+	exo_ui_window_row(content, 0, "Fix Archive Bit", "Repair archive attributes.", _create_window_unset_abit_tool);
+	exo_ui_window_row(content, 1, "Calibrate Touchscreen", "Run native touchscreen calibration.", _create_mbox_fix_touchscreen);
+	/* AutoRCM is kept on the persistent storage page: native restore callbacks
+	 * retain its object pointer and must never reference a deleted window. */
+	exo_ui_window_row(content, 2, "Dump Package1/2", "Export native firmware components.", _create_window_dump_pk12_tool);
+	return LV_RES_OK;
+}
+
 void create_tab_tools(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
-	exo_ui_page(parent, "Storage, USB and Maintenance",
-	            "Native service operations - review warnings before modifying storage");
-	exo_ui_row(parent, 0, 0, SYMBOL_UPLOAD"  Backup eMMC",
-	           "Backup eMMC / emuMMC partitions to SD.", create_window_backup_tool);
-	exo_ui_row(parent, 0, 1, SYMBOL_DOWNLOAD"  Restore eMMC",
-	           "Restore from backup. May overwrite data.", create_window_restore_tool);
-	lv_obj_t *partition = exo_ui_row(parent, 0, 2, SYMBOL_SD"  Partition SD Card",
-	           "Partition / flash SD. Long press: eMMC partitions.", create_window_sd_partition_manager);
-	lv_btn_set_action(partition, LV_BTN_ACTION_LONG_PR, create_window_emmc_partition_manager);
-	exo_ui_row(parent, 0, 3, SYMBOL_USB"  USB Tools",
-	           "Mass storage and HID gamepad / touchpad.", exo_open_usb_tools);
-	exo_ui_row(parent, 1, 0, SYMBOL_DIRECTORY"  Fix Archive Bit",
-	           "Repair archive bits when corruption is reported.", _create_window_unset_abit_tool);
-	exo_ui_row(parent, 1, 1, SYMBOL_KEYBOARD"  Calibrate Touchscreen",
-	           "Calibrate the native touchscreen module.", _create_mbox_fix_touchscreen);
+	exo_ui_page(parent, "Storage Manager",
+	            "Select a native storage operation. Read the warnings before changing data.");
+	exo_ui_row(parent, 0, 0, "Backup", "Read eMMC / partition-based emuMMC to SD.", create_window_backup_tool);
+	exo_ui_row(parent, 0, 1, "Restore", "Overwrite selected storage from backup.", create_window_restore_tool);
+	exo_ui_row(parent, 0, 2, "SD Partition Manager", "Partition or flash the SD card.", create_window_sd_partition_manager);
+	exo_ui_row(parent, 0, 3, "eMMC Partition Manager", "Inspect or manage internal partitions.", create_window_emmc_partition_manager);
+	exo_ui_row(parent, 1, 0, "emuMMC Manager", "Choose, create or migrate native emuMMC.", create_win_emummc_tools);
+	exo_ui_row(parent, 1, 1, "USB Storage Export", "Export storage or use native HID.", exo_open_usb_tools);
 	lv_obj_t *rcm = exo_ui_row(parent, 1, 2, SYMBOL_REFRESH"  AutoRCM #00FFC9   ON #",
 	           h_cfg.rcm_patched ? "Unavailable on this patched unit." :
 	           "Modifies BCT; custom bootloader required afterward.", _create_mbox_autorcm_status);
@@ -1428,6 +1438,5 @@ void create_tab_tools(lv_theme_t *th, lv_obj_t *parent)
 		lv_btn_set_state(rcm, LV_BTN_STATE_INA);
 	}
 	autorcm_btn = rcm;
-	exo_ui_row(parent, 1, 3, SYMBOL_MODULES"  Dump Package1/2",
-	           "Export native firmware components.", _create_window_dump_pk12_tool);
+	exo_ui_row(parent, 1, 3, "Maintenance", "Archive repair, touchscreen and firmware export.", _open_storage_maintenance);
 }

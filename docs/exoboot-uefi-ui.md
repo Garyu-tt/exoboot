@@ -80,3 +80,19 @@ existing configured access default and native service callbacks are preserved.
 The unsupported touchpad action remains absent. The source-level inventory
 checks all nine service callbacks, geometry bounds, and close contracts;
 rendering, input and actual storage export still need hardware acceptance.
+
+## R2 fifth migration slice: Storage Manager
+
+Storage Manager exposes SD and eMMC partition managers as separate visible
+actions (no hidden long press), Backup, Restore, emuMMC and USB export.
+Maintenance contains archive repair, calibration and firmware export; AutoRCM
+remains on the persistent page because native callbacks retain its object.
+Backup/Restore selectors share a compact row layout with an explicit eMMC/raw
+emuMMC target and preserve the native operation enum, battery check, and
+physical POWER confirmation before restore. Unsupported partial raw emuMMC
+operations are disabled and rejected in the dispatcher. The emuMMC overview
+shows configuration, type, sector and paths separately; the native change,
+create and migrate callbacks remain available and are disabled on mount failure.
+This is UI migration only: partition editing, backup/restore progress windows
+and virtual image creation still need migration/qualification. No actual media
+writes or device acceptance were performed.

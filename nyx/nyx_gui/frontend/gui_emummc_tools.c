@@ -1048,153 +1048,65 @@ out1:
 	return LV_RES_OK;
 }
 
+static void _emummc_status_field(lv_obj_t *parent, int y, const char *name, const char *value)
+{
+	lv_obj_t *label = lv_label_create(parent, NULL);
+	lv_obj_set_style(label, &hint_small_style_white);
+	lv_label_set_static_text(label, name);
+	lv_obj_set_pos(label, 24, y);
+	lv_obj_t *detail = lv_label_create(parent, NULL);
+	lv_obj_set_style(detail, &hint_small_style_white);
+	lv_label_set_long_mode(detail, LV_LABEL_LONG_DOT);
+	lv_obj_set_size(detail, 900, 25);
+	lv_label_set_text(detail, value ? value : "-");
+	lv_obj_set_pos(detail, 300, y);
+}
+
 lv_res_t create_win_emummc_tools(lv_obj_t *btn)
 {
-	lv_obj_t *win = nyx_create_standard_window(SYMBOL_EDIT"  emuMMC Manage", NULL);
-
-	// Set resources to be managed by other windows.
+	(void)btn;
+	lv_obj_t *win = nyx_create_standard_window("Storage - emuMMC Manager", NULL);
+	/* Native create/migrate/change workflows use these references to refresh. */
 	emummc_manage_window = win;
-	emummc_tools = (void *)create_win_emummc_tools;
+	emummc_tools = create_win_emummc_tools;
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	lv_page_set_scrl_height(content, 572);
 
-	sd_mount();
-
-	emummc_cfg_t emu_info;
-	load_emummc_cfg(&emu_info);
-
-	sd_unmount();
-
-	static lv_style_t h_style;
-	lv_style_copy(&h_style, &lv_style_transp);
-	h_style.body.padding.inner = 0;
-	h_style.body.padding.hor = LV_DPI - (LV_DPI / 4);
-	h_style.body.padding.ver = LV_DPI / 9;
-
-	// Create emuMMC Info & Selection container.
-	lv_obj_t *h1 = lv_cont_create(win, NULL);
-	lv_cont_set_style(h1, &h_style);
-	lv_cont_set_fit(h1, false, true);
-	lv_obj_set_width(h1, (LV_HOR_RES / 9) * 4);
-	lv_obj_set_click(h1, false);
-	lv_cont_set_layout(h1, LV_LAYOUT_OFF);
-
-	lv_obj_t *label_sep = lv_label_create(h1, NULL);
-	lv_label_set_static_text(label_sep, "");
-
-	lv_obj_t *label_txt = lv_label_create(h1, NULL);
-	lv_label_set_static_text(label_txt, "emuMMC Info & Selection");
-	lv_obj_set_style(label_txt, lv_theme_get_current()->label.prim);
-	lv_obj_align(label_txt, label_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 11);
-
-	lv_obj_t *line_sep = lv_line_create(h1, NULL);
-	static const lv_point_t line_pp[] = { {0, 0}, { LV_HOR_RES - (LV_DPI - (LV_DPI / 4)) * 2, 0} };
-	lv_line_set_points(line_sep, line_pp, 2);
-	lv_line_set_style(line_sep, lv_theme_get_current()->line.decor);
-	lv_obj_align(line_sep, label_txt, LV_ALIGN_OUT_BOTTOM_LEFT, -(LV_DPI / 4), LV_DPI / 8);
-
-	// Create emuMMC info labels.
-	lv_obj_t *label_btn = lv_label_create(h1, NULL);
-	lv_label_set_recolor(label_btn, true);
-	lv_label_set_static_text(label_btn, emu_info.enabled ? "#96FF00 "SYMBOL_OK"  Enabled!#" : "#FF8000 "SYMBOL_CLOSE"  Disabled!#");
-	lv_obj_align(label_btn, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 4);
-
-	lv_obj_t *label_txt2 = lv_label_create(h1, NULL);
-	lv_label_set_recolor(label_txt2, true);
-	char *txt_buf = (char *)malloc(SZ_16K);
-
-	if (emu_info.enabled)
+	emummc_cfg_t emu_info = {0};
+	bool mount_failed = sd_mount();
+	if (!mount_failed)
 	{
-		if (emu_info.sector)
-			s_printf(txt_buf, "#00DDFF Type:# SD Raw Partition\n#00DDFF Sector:# 0x%08X\n#00DDFF Nintendo folder:# %s\n",
-				emu_info.sector, emu_info.nintendo_path ? emu_info.nintendo_path : "");
-		else
-			s_printf(txt_buf, "#00DDFF Type:# SD File\n#00DDFF Base folder:# %s\n#00DDFF Nintendo folder:# %s\n",
-				emu_info.path ? emu_info.path : "", emu_info.nintendo_path ? emu_info.nintendo_path : "");
-
-		lv_label_set_text(label_txt2, txt_buf);
+		load_emummc_cfg(&emu_info);
+		sd_unmount();
 	}
-	else
+	_emummc_status_field(content, 12, "Configuration", mount_failed ? "SD mount failed" :
+		emu_info.enabled ? "Enabled" : "Disabled / not configured");
+	_emummc_status_field(content, 42, "Type", !emu_info.enabled ? "-" :
+		emu_info.sector ? "SD raw partition" : "SD file");
+	char sector[24];
+	s_printf(sector, "0x%08X", emu_info.sector);
+	_emummc_status_field(content, 72, "Sector", emu_info.sector ? sector : "-");
+	_emummc_status_field(content, 102, "Base folder", emu_info.path);
+	_emummc_status_field(content, 132, "Nintendo folder", emu_info.nintendo_path);
+	free(emu_info.path);
+	free(emu_info.nintendo_path);
+
+	lv_obj_t *change = exo_ui_window_row(content, 3, "Change emuMMC",
+		"Select an existing file or partition-based emuMMC, or disable it.", _create_change_emummc_window);
+	lv_obj_t *create = exo_ui_window_row(content, 4, "Create emuMMC",
+		"Create a native file or raw-partition emuMMC.", _create_mbox_emummc_create);
+	lv_obj_t *migrate = exo_ui_window_row(content, 5, "Migrate / Repair emuMMC",
+		"Migrate a backup or repair an existing raw-partition emuMMC.", _create_mbox_emummc_migrate);
+	if (mount_failed)
 	{
-		lv_label_set_static_text(label_txt2, "emuMMC is disabled and eMMC will be used for boot.\n\n\n");
+		lv_obj_set_click(change, false);
+		lv_obj_set_click(create, false);
+		lv_obj_set_click(migrate, false);
+		lv_btn_set_state(change, LV_BTN_STATE_INA);
+		lv_btn_set_state(create, LV_BTN_STATE_INA);
+		lv_btn_set_state(migrate, LV_BTN_STATE_INA);
 	}
-
-	if (emu_info.path)
-		free(emu_info.path);
-	if (emu_info.nintendo_path)
-		free(emu_info.nintendo_path);
-	free(txt_buf);
-
-	lv_obj_set_style(label_txt2, &hint_small_style);
-	lv_obj_align(label_txt2, label_btn, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 3);
-
-	// Create Change emuMMC button.
-	lv_obj_t *btn2 = lv_btn_create(h1, NULL);
-	lv_btn_set_fit(btn2, true, true);
-	label_btn = lv_label_create(btn2, NULL);
-	lv_label_set_static_text(label_btn, SYMBOL_SETTINGS"  Change emuMMC");
-	lv_obj_align(btn2, label_txt2, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI * 6 / 10);
-	lv_btn_set_action(btn2, LV_BTN_ACTION_CLICK, _create_change_emummc_window);
-
-	label_txt2 = lv_label_create(h1, NULL);
-	lv_label_set_recolor(label_txt2, true);
-	lv_label_set_static_text(label_txt2,
-		"Choose between images created in the emuMMC folder\n"
-		"or in SD card partitions. You can have at most 3 partition\n"
-		"based and countless file based.");
-
-	lv_obj_set_style(label_txt2, &hint_small_style);
-	lv_obj_align(label_txt2, btn2, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 3);
-
-	// Create emuMMC Tools container.
-	lv_obj_t *h2 = lv_cont_create(win, NULL);
-	lv_cont_set_style(h2, &h_style);
-	lv_cont_set_fit(h2, false, true);
-	lv_obj_set_width(h2, (LV_HOR_RES / 9) * 4);
-	lv_obj_set_click(h2, false);
-	lv_cont_set_layout(h2, LV_LAYOUT_OFF);
-	lv_obj_align(h2, h1, LV_ALIGN_OUT_RIGHT_TOP, LV_DPI * 17 / 29, 0);
-
-	label_sep = lv_label_create(h2, NULL);
-	lv_label_set_static_text(label_sep, "");
-
-	lv_obj_t *label_txt3 = lv_label_create(h2, NULL);
-	lv_label_set_static_text(label_txt3, "emuMMC Tools");
-	lv_obj_set_style(label_txt3, lv_theme_get_current()->label.prim);
-	lv_obj_align(label_txt3, label_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 5);
-
-	line_sep = lv_line_create(h2, line_sep);
-	lv_obj_align(line_sep, label_txt3, LV_ALIGN_OUT_BOTTOM_LEFT, -(LV_DPI / 4), LV_DPI / 8);
-
-	// Create Create emuMMC button.
-	lv_obj_t *btn3 = lv_btn_create(h2, btn2);
-	label_btn = lv_label_create(btn3, NULL);
-	lv_btn_set_fit(btn3, true, true);
-	lv_label_set_static_text(label_btn, SYMBOL_DRIVE"  Create emuMMC");
-	lv_obj_align(btn3, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 4, LV_DPI / 4);
-	lv_btn_set_action(btn3, LV_BTN_ACTION_CLICK, _create_mbox_emummc_create);
-
-	lv_obj_t *label_txt4 = lv_label_create(h2, NULL);
-	lv_label_set_recolor(label_txt4, true);
-	lv_label_set_static_text(label_txt4,
-		"Allows you to create a new #C7EA46 SD File# or #C7EA46 SD Raw Partition#\n"
-		"emuMMC. You can create it from eMMC or a eMMC Backup.\n");
-
-	lv_obj_set_style(label_txt4, &hint_small_style);
-	lv_obj_align(label_txt4, btn3, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 3);
-
-	// Create Migrate emuMMC button.
-	lv_obj_t *btn4 = lv_btn_create(h2, btn2);
-	label_btn = lv_label_create(btn4, NULL);
-	lv_label_set_static_text(label_btn, SYMBOL_SHUFFLE"  Migrate emuMMC");
-	lv_obj_align(btn4, label_txt4, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 2);
-	lv_btn_set_action(btn4, LV_BTN_ACTION_CLICK, NULL);
-	lv_btn_set_action(btn4, LV_BTN_ACTION_CLICK, _create_mbox_emummc_migrate);
-
-	label_txt4 = lv_label_create(h2, NULL);
-	lv_label_set_recolor(label_txt4, true);
-	lv_label_set_static_text(label_txt4,
-		"Migrate a backup to a #C7EA46 SD File emuMMC# or repair an existing\n#C7EA46 SD Raw Partition emuMMC#.\n");
-	lv_obj_set_style(label_txt4, &hint_small_style);
-	lv_obj_align(label_txt4, btn4, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 3);
-
 	return LV_RES_OK;
 }

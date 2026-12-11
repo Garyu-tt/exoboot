@@ -2358,7 +2358,7 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 		{ EXO_PAGE_BOOT, "Boot Menu", _uefi_home },
 		{ EXO_PAGE_SETUP, "Setup Utility", _uefi_setup },
 		{ EXO_PAGE_HARDWARE, "Hardware", _uefi_hardware },
-		{ EXO_PAGE_TOOLS, "Storage / Tools", _uefi_tools },
+		{ EXO_PAGE_TOOLS, "Storage Manager", _uefi_tools },
 		{ EXO_PAGE_USB, "USB", _uefi_usb },
 		{ EXO_PAGE_VIRTUAL, "Virtual Platform", _uefi_virtual_platform },
 		{ EXO_PAGE_MANAGEMENT, "Management", _uefi_management },

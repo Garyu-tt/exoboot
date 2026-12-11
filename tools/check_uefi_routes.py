@@ -82,6 +82,43 @@ class FirmwareRoutes(unittest.TestCase):
                              value + r"\);")
         self.assertNotIn("create_window_backup_restore_tool", source)
 
+    def test_storage_manager_explicit_routes(self):
+        tools = (FRONT / "gui_tools.c").read_text()
+        page = tools.split("void create_tab_tools(", 1)[1]
+        for callback in ("create_window_backup_tool", "create_window_restore_tool",
+                         "create_window_sd_partition_manager", "create_window_emmc_partition_manager",
+                         "create_win_emummc_tools", "exo_open_usb_tools"):
+            self.assertRegex(page, r",\s*" + callback + r"\);")
+        self.assertNotIn("LV_BTN_ACTION_LONG_PR", page)
+        self.assertIn("autorcm_btn = rcm;", page)
+        self.assertNotIn("touchpad", page)
+
+    def test_backup_restore_explicit_target_and_safety(self):
+        s = (FRONT / "gui_emmc_tools.c").read_text()
+        self.assertIn("if (!nyx_emmc_check_battery_enough())", s)
+        self.assertIn("emmc_tool_gui_ctxt.raw_emummc = emmc_btn_ctxt.raw_emummc;", s)
+        self.assertIn("restore_emmc_selected(type, &emmc_tool_gui_ctxt);", s)
+        self.assertIn("dump_emmc_selected(type, &emmc_tool_gui_ctxt);", s)
+        self.assertIn("emmc_btn_ctxt.restore ? PART_GP_ALL : PART_SYSTEM", s)
+        self.assertIn("_emmc_target_enabled(emmc_btn_ctxt.emmc_sys, !raw);", s)
+        self.assertIn("_emmc_target_enabled(emmc_btn_ctxt.emmc_usr, !raw);", s)
+        self.assertIn("!emmc_btn_ctxt.raw_emummc && !emmc_btn_ctxt.restore", s)
+        self.assertNotIn("char *win_label = lv_label_get_text", s)
+        backend = (FRONT / "fe_emmc_tools.c").read_text().split("void restore_emmc_selected(", 1)[1]
+        self.assertLess(backend.index("if (!(btn_wait() & BTN_POWER))"), backend.index("if (sd_mount())"))
+
+    def test_emummc_manager_preserves_native_workflows(self):
+        s = (FRONT / "gui_emummc_tools.c").read_text().split("lv_res_t create_win_emummc_tools(", 1)[1]
+        for callback in ("_create_change_emummc_window", "_create_mbox_emummc_create",
+                         "_create_mbox_emummc_migrate"):
+            self.assertRegex(s, r",\s*" + callback + r"\);")
+        self.assertIn("emummc_manage_window = win;", s)
+        self.assertIn("emummc_tools = create_win_emummc_tools;", s)
+        self.assertIn("load_emummc_cfg(&emu_info);", s)
+        for button in ("change", "create", "migrate"):
+            self.assertIn("lv_obj_set_click(" + button + ", false);", s)
+        self.assertIn("emu_info.nintendo_path", s)
+
     def test_guest_execution_not_exposed(self):
         source = (FRONT / "gui.c").read_text()
         self.assertRegex(source, r'"Skrillex Guest Execution",\s*"[^"]+",\s*NULL\)')
