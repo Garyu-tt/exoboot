@@ -10,6 +10,7 @@
 #define NW_HEADER 16u
 #define NW_RECORD 44u
 #define NW_TTL_MS 30000u
+/* Advertised classification only; not negotiated or authenticated state. */
 enum nw_security { NW_OPEN, NW_WPA2, NW_WPA3, NW_ENTERPRISE, NW_UNKNOWN };
 struct nw_ap {
     uint8_t bssid[6],ssid_len,security;

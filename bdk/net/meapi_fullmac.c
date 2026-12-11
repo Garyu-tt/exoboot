@@ -17,6 +17,48 @@ static void put32(uint8_t *p,uint32_t v)
 {
     for(unsigned i=0;i<4;i++)p[i]=(uint8_t)(v>>(8*i));
 }
+/* Conservative display-only RSN subset. Selectors from IEEE 802.11
+ * as named in Linux ieee80211.h; no authentication or cipher negotiation.
+ * Unsupported, mixed and incomplete profiles remain UNKNOWN. */
+static unsigned rsn_suite(const uint8_t *p)
+{
+    return p[0]==0&&p[1]==15&&p[2]==172?p[3]:256u;
+}
+static enum nw_security rsn_classify(const uint8_t *p,size_t n)
+{
+    if(n<8||le16(p)!=1)return NW_UNKNOWN;
+    unsigned group=rsn_suite(p+2),pair_count=le16(p+6);
+    p+=8;n-=8;
+    if(!pair_count||pair_count>n/4)return NW_UNKNOWN;
+    unsigned supported=group==4&&pair_count==1&&rsn_suite(p)==4;
+    p+=pair_count*4;n-=pair_count*4;
+    if(n<2)return NW_UNKNOWN;
+    unsigned akm_count=le16(p);
+    p+=2;n-=2;
+    if(!akm_count||akm_count>n/4)return NW_UNKNOWN;
+    unsigned akm=rsn_suite(p);
+    supported=supported&&akm_count==1;
+    p+=akm_count*4;n-=akm_count*4;
+    unsigned caps=0;
+    if(n){
+        if(n<2)return NW_UNKNOWN;
+        caps=le16(p);p+=2;n-=2;
+    }
+    if(n){
+        if(n<2)return NW_UNKNOWN;
+        unsigned count=le16(p);p+=2;n-=2;
+        if(count>n/16)return NW_UNKNOWN;
+        p+=count*16;n-=count*16;
+        if(n){
+            if(n!=4||rsn_suite(p)!=6||!(caps&128u))return NW_UNKNOWN;
+        }
+    }
+    if(!supported||((caps&64u)&&!(caps&128u)))return NW_UNKNOWN;
+    if(akm==2)return NW_WPA2;
+    if(akm==1)return NW_ENTERPRISE;
+    if(akm==8&&(caps&192u)==192u)return NW_WPA3;
+    return NW_UNKNOWN;
+}
 int fm_decode(const struct fm_record *record,struct nw_ap *out)
 {
     if(!record||!out||!record->data||record->size<FM_BSS_FIXED||
@@ -29,11 +71,18 @@ int fm_decode(const struct fm_record *record,struct nw_ap *out)
     unsigned off=le16(p+116);
     uint32_t len=le32(p+120);
     if(off<FM_BSS_FIXED||off>record->size||len>record->size-off)return 0;
-    /* Validate IE framing only. Do not infer authentication or security. */
+    /* Advertised security is a hint, not proof of network authenticity. */
     size_t at=off,end=off+len;
+    unsigned rsn_count=0,legacy_wpa=0;
+    enum nw_security security=NW_UNKNOWN;
     while(at<end){
         if(end-at<2||p[at+1]>end-at-2)return 0;
-        at+=2u+p[at+1];
+        unsigned ie_len=p[at+1];
+        const uint8_t *body=p+at+2;
+        if(p[at]==48){rsn_count++;security=rsn_classify(body,ie_len);}
+        if(p[at]==221&&ie_len>=4&&body[0]==0&&body[1]==80&&body[2]==242&&body[3]==1)
+            legacy_wpa=1;
+        at+=2u+ie_len;
     }
     unsigned raw=le16(p+78);
     int rssi=raw>=32768u?(int)raw-65536:(int)raw;
@@ -41,7 +90,8 @@ int fm_decode(const struct fm_record *record,struct nw_ap *out)
     struct nw_ap a={0};
     memcpy(a.bssid,p+8,6);
     a.ssid_len=p[18];memcpy(a.ssid,p+19,a.ssid_len);
-    a.mhz=record->mhz;a.security=NW_UNKNOWN;
+    a.mhz=record->mhz;
+    a.security=(rsn_count==1&&!legacy_wpa&&(le16(p+16)&16u))?security:NW_UNKNOWN;
     /* Display-only linear mapping, not calibrated radio measurement. */
     a.signal=rssi<=-100?0:rssi>=-50?100:(uint8_t)((rssi+100)*2);
     *out=a;
@@ -202,7 +252,7 @@ enum fm_escan_result fm_escan_accept(struct fm_escan *s,struct nw_cache *cache,
     for(unsigned i=0;i<s->count;i++){
         if(memcmp(s->ap[i].bssid,a.bssid,6))continue;
         /* Latest valid observation wins, but retain known SSID on a
-         * hidden beacon. Never infer association or security. */
+         * hidden beacon. Security is from the latest observation only. */
         if(!a.ssid_len&&s->ap[i].ssid_len){
             a.ssid_len=s->ap[i].ssid_len;
             memcpy(a.ssid,s->ap[i].ssid,32);
