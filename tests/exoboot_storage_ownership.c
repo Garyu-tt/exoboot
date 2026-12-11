@@ -10,6 +10,8 @@
 #include <storage/sd.h>
 #include <storage/sdmmc.h>
 
+#include "../bootloader/skrillex_r228_profile13_platform_ownership.h"
+
 extern int printf(const char *format, ...);
 
 static FRESULT ram_unmount_result = FR_OK;
@@ -25,8 +27,20 @@ static int sdmmc_clock_active[4];
 static int storage_end_result;
 static bool storage_end_leave_clock_active;
 static unsigned storage_end_calls;
+static bool usb_ums_active;
+static bool usb_dma_idle = true;
 
 exoboot_storage_gfx_con_t gfx_con;
+
+bool usb_device_gadget_ums_is_active(void)
+{
+	return usb_ums_active;
+}
+
+bool usb_device_dma_is_quiesced(void)
+{
+	return usb_dma_idle;
+}
 
 int clock_sdmmc_is_active(u32 id)
 {
@@ -290,11 +304,28 @@ static void check_ram_disk_ownership_contract(void)
 	assert(set_info_calls == 8);
 }
 
+static void check_integrated_platform_observation(void)
+{
+	assert(!ram_disk_is_active());
+	assert(sd_is_quiesced());
+	assert(emmc_is_quiesced());
+	assert(skr_r228_profile13_platform_storage_is_quiesced());
+
+	usb_ums_active = true;
+	assert(!skr_r228_profile13_platform_storage_is_quiesced());
+	usb_ums_active = false;
+	usb_dma_idle = false;
+	assert(!skr_r228_profile13_platform_storage_is_quiesced());
+	usb_dma_idle = true;
+	assert(skr_r228_profile13_platform_storage_is_quiesced());
+}
+
 int main(void)
 {
 	check_sdmmc_quiescence_contract();
 	check_checked_end_wrappers();
 	check_ram_disk_ownership_contract();
+	check_integrated_platform_observation();
 
 	printf("Exoboot storage quiescence and RAM-disk ownership: PASS\n");
 	return 0;

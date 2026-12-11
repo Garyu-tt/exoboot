@@ -170,6 +170,41 @@ The helper cannot discover whether the RAM disk or DMA engine is active.  A
 future hardware integration therefore still needs real subsystem-state checks;
 setting the attestations without those checks is not sufficient.
 
+`bootloader/skrillex_r228_profile13_platform_ownership.h` supplies the narrow
+hardware-facing adapter for that check.  Its teardown path first refuses an
+active or incompletely stopped USB mass-storage device, then calls the checked
+RAM-disk, SD and eMMC teardown APIs and verifies every corresponding predicate.
+It rechecks the complete RAM-disk/storage/USB aggregate after the last teardown
+so a partial cleanup never becomes an idle attestation.  The observed live
+prepare wrapper copies the caller's inputs and derives `storage_dma_quiesced`
+only from those real predicates; it ignores the caller-provided value without
+modifying the caller's structure.
+
+The adapter is not yet a launcher and deliberately cannot manufacture the
+other three live attestations.  In particular, it does not reserve physical
+RAM, prove that a chainloader cannot race the launch, make ISO media immutable,
+perform cache maintenance, or start/reset the A57.  A `VALID` observed prepare
+therefore remains conditional layout evidence, not a physical Switch result.
+
+The adapter regression drives every teardown failure and stale post-teardown
+predicate, checks the final USB reactivation guard, and proves that a busy
+real observation cannot write the mailbox even when the caller supplied a
+true storage bit.  It runs on both host and static AArch64/QEMU builds:
+
+```sh
+cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -UNDEBUG \
+  -Ibdk -Ibootloader \
+  tests/skrillex_r228_profile13_platform_ownership.c \
+  -o build/skrillex_r228_profile13_platform_ownership
+build/skrillex_r228_profile13_platform_ownership
+
+aarch64-linux-gnu-gcc -static -std=c11 -O2 -Wall -Wextra -Werror \
+  -Wpedantic -UNDEBUG -Ibdk -Ibootloader \
+  tests/skrillex_r228_profile13_platform_ownership.c \
+  -o build/skrillex_r228_profile13_platform_ownership.aarch64
+qemu-aarch64 build/skrillex_r228_profile13_platform_ownership.aarch64
+```
+
 Host acceptance:
 
 ```sh
