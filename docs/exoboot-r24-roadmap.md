@@ -64,7 +64,8 @@ retained. This is not yet an automatically started background service.
 
 ## MEAPI Network Fabric (operator direction)
 - [x] R60: pure reference contract for physical ownership, virtual NICs, IPv4 profiles and forwarding-mode selection.
-- [ ] Opt-in hardware watchdog, recovery and storage qualification.
+- [x] R61: scoped USB poll diagnostics and compile-qualified one-shot watchdog candidate (default disarmed).
+- [ ] Hardware watchdog activation, physical recovery and storage/DMA qualification.
 - [ ] Preboot WLAN backend and measured ownership/handoff; reuse compatible existing drivers.
 - [ ] Packet routing/bridge/NAT, DHCP/ARP and network conflict validation.
 - [ ] Shared WLAN control plane and protected network profile store.

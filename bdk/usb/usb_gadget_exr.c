@@ -12,6 +12,7 @@
 #include "../../exoboot/remote/meapi_pad.h"
 #include "../../exoboot/remote/meapi_screen_pack.h"
 #include "../../exoboot/remote/meapi_delta.h"
+#include "../../exoboot/remote/meapi_watchdog.h"
 #include <libs/compr/lz4.h>
 #include <usb/usbd.h>
 #include <usb/usb_session.h>
@@ -468,6 +469,33 @@ int exo_usb_admin_gamepad(u32 *buttons,u16 axes[4])
 
 static usb_ops_t passive_ops;
 static bool passive_edci;
+static struct mw_guard passive_watchdog;
+#if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
+/* Candidate only: use existing Tegra reset mechanism, never the Nyx FIQ
+ * return path. No caller may request this until physical recovery is tested. */
+static void passive_wdt_arm(void){watchdog_start(5000000u/2,TIMER_PMCRESET_EN);}
+static void passive_wdt_disarm(void){watchdog_end();}
+static const struct mw_ops passive_wdt_ops={passive_wdt_arm,passive_wdt_disarm};
+#define PASSIVE_WDT_OPS (&passive_wdt_ops)
+#else
+#define PASSIVE_WDT_OPS NULL
+#endif
+void exo_usb_watchdog_status(u32 *completed,u32 *overruns,u32 *max_ms)
+{
+    *completed=passive_watchdog.completed;
+    *overruns=passive_watchdog.overruns;
+    *max_ms=passive_watchdog.max_ms;
+}
+/* Kept as a source-level qualification hook. No UI, USB or network caller.
+ * Production builds cannot arm the hardware timer. */
+bool exo_usb_watchdog_request_trial(void)
+{
+#if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
+    return mw_request_trial(&passive_watchdog,passive.phase!=EXOP_OFF||mux_link.phase!=ML_OFF);
+#else
+    return false;
+#endif
+}
 static int passive_result(int r)
 {
     return r==USB_RES_OK?EXOP_OK:r==USB_ERROR_TIMEOUT?EXOP_WAIT:EXOP_FAIL;
@@ -475,7 +503,9 @@ static int passive_result(int r)
 static int passive_enum(void *ctx)
 {
     (void)ctx;
+    if(!mw_begin(&passive_watchdog,MW_ENUM,get_tmr_ms(),PASSIVE_WDT_OPS))return EXOP_FAIL;
     int r=passive_edci?usb_device_exr_poll():xusb_device_exr_poll();
+    mw_end(&passive_watchdog,MW_ENUM,get_tmr_ms(),PASSIVE_WDT_OPS);
     if(r==USB_RES_OK&&!exo_usb_running(&exo_usb_gadget_session,EXO_USB_PASSIVE))return EXOP_FAIL;
     return passive_result(r);
 }
@@ -490,7 +520,9 @@ static int passive_bulk(bool in,size_t *n)
     int r=passive_ops.usbd_handle_ep0_ctrl_setup(NULL);
     if(r)return EXOP_FAIL;
     u32 bytes=0;
+    if(!mw_begin(&passive_watchdog,MW_BULK,get_tmr_ms(),PASSIVE_WDT_OPS))return EXOP_FAIL;
     r=passive_edci?usb_device_exr_bulk_poll(in,&bytes):xusb_device_exr_bulk_poll(in,&bytes);
+    mw_end(&passive_watchdog,MW_BULK,get_tmr_ms(),PASSIVE_WDT_OPS);
     *n=bytes;
     return passive_result(r);
 }
@@ -504,6 +536,7 @@ static int passive_sent(void *ctx,size_t *n){(void)ctx;return passive_bulk(true,
 static int passive_stop(void *ctx)
 {
     (void)ctx;
+    passive_watchdog.trial=false;
     if(!exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_PASSIVE))return EXOP_FAIL;
     passive_ops.usbd_end(true,false);
     return exo_usb_release(&exo_usb_gadget_session,EXO_USB_PASSIVE)?EXOP_OK:EXOP_FAIL;
@@ -568,6 +601,7 @@ int exo_usb_passive_poll(void)
 }
 void exo_usb_passive_cancel(void)
 {
+    passive_watchdog.trial=false;
     exo_passive_cancel(&passive);
     admin_drop();
     screen_release();delta_reset();

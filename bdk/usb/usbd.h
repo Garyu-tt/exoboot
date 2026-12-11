@@ -241,6 +241,8 @@ int exo_usb_admin_gamepad(u32 *buttons,u16 axes[4]);
 void exo_usb_admin_cancel_gamepad(void);
 
 int exo_usb_passive_poll(void);
+void exo_usb_watchdog_status(u32 *completed,u32 *overruns,u32 *max_ms);
+bool exo_usb_watchdog_request_trial(void);
 void exo_usb_passive_cancel(void);
 void exo_usb_passive_quiesce(void);
 void usb_device_get_ops(usb_ops_t *ops);
