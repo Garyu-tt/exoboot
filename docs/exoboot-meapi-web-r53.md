@@ -1,5 +1,7 @@
 # R53 - MEAPI HTML observer
 
+Superseded local login behavior: see exoboot-meapi-local-r54.md.
+
 Native desktop gateway and standalone synthetic demo now serve an adaptive
 HTML/CSS/JS observer from the exact local origin. Open the URL printed by:
 

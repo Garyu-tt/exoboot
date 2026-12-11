@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const $ = id => document.getElementById(id);
-  let token = "", generation = 0, timer = null, controller = null;
+  let running = false, generation = 0, timer = null, controller = null;
   let paused = false, epoch = null, frameId = null, objectURL = null;
   const fields = ["epoch", "frame-id", "age", "capture", "payload"];
   const value = (v, unit = "") => Number.isFinite(v) ? v.toLocaleString() + unit : "вЂ”";
@@ -20,10 +20,10 @@
     $("capabilities").replaceChildren();
   }
   function end(message) {
-    generation++; token = ""; paused = false;
+    generation++; running = false; paused = false;
     clearTimeout(timer); timer = null;
     if (controller) controller.abort(); controller = null;
-    $("token").value = ""; $("connect").disabled = false;
+    $("connect").disabled = false;
     $("disconnect").disabled = true; $("pause").disabled = true; set("pause", "Pause");
     clearStatus(message); set("notice", message);
   }
@@ -50,26 +50,26 @@
     if (s.frame_available && frameId !== null) set("frame-state", (paused ? "Paused В· " : "") + "Displayed frame " + frameId + (s.frame_age_ms > 3000 ? " В· stale source" : ""));
   }
   async function request(path, signal) {
-    return fetch(path,{headers:{Authorization:"Bearer "+token},cache:"no-store",credentials:"omit",redirect:"error",signal});
+    return fetch(path,{cache:"no-store",credentials:"omit",redirect:"error",signal});
   }
   async function poll(run) {
-    if (run !== generation || !token) return;
+    if (run !== generation || !running) return;
     const active = new AbortController(); controller = active;
     const deadline = setTimeout(() => active.abort(), 5000);
     try {
       const res = await request("/api/v1/status",active.signal);
       if (run !== generation) return;
-      if (res.status === 401 || res.status === 403) { end("Access rejected. Enter a new local token."); return; }
+      if (res.status === 401 || res.status === 403) { end("Access denied by the local gateway."); return; }
       if (!res.ok) throw Error("Status unavailable");
       const s=await res.json();
       if (run !== generation) return;
       if (!validStatus(s)) throw Error("Unsupported status");
       render(s);
-      set("notice",s.source==="demo" ? "Demonstration data вЂ” no physical console." : "Authenticated local observer.");
+      set("notice",s.source==="demo" ? "Demonstration data вЂ” no physical console." : "Local USB observer.");
       if (!paused && s.connected && s.frame_available && frameId !== s.frame_id) {
         const image=await request("/api/v1/frame.png",active.signal);
         if (run !== generation) return;
-        if (image.status===401 || image.status===403) { end("Access rejected. Enter a new local token.");return; }
+        if (image.status===401 || image.status===403) { end("Access denied by the local gateway.");return; }
         if (image.status===503) { clearFrame("Waiting for new session"); return; }
         if (!image.ok || image.headers.get("Content-Type") !== "image/png") throw Error("Snapshot unavailable");
         const e=image.headers.get("X-MEAPI-Epoch"), n=image.headers.get("X-MEAPI-Frame");
@@ -89,17 +89,20 @@
       if (run===generation) {clearStatus("Gateway unavailable");set("notice","Gateway unavailable. Retrying locally.");}
     } finally {
       clearTimeout(deadline);
-      if (run===generation && token) {controller=null;timer=setTimeout(()=>poll(run),paused?1000:500);}
+      if (run===generation && running) {controller=null;timer=setTimeout(()=>poll(run),paused?1000:500);}
     }
   }
-  $("login").addEventListener("submit",e=>{
-    e.preventDefault();const next=$("token").value.trim();
-    if (next.length<32 || next.length>128) return;
-    end("ConnectingвЂ¦");token=next;$("connect").disabled=true;$("disconnect").disabled=false;$("pause").disabled=false;
+  function start() {
+    if (running) return;
+    end("Connecting...");
+    running=true; $("connect").disabled=true; $("disconnect").disabled=false; $("pause").disabled=false;
     poll(generation);
-  });
+  }
+  $("connect").addEventListener("click",start);
   $("disconnect").addEventListener("click",()=>end("Disconnected locally."));
   $("pause").addEventListener("click",()=>{paused=!paused;set("pause",paused?"Resume":"Pause");if(paused)set("frame-state","Paused");});
   $("frame").addEventListener("error",()=>clearFrame("Invalid image"));
   window.addEventListener("pagehide",()=>end("Disconnected locally."));
+  window.addEventListener("pageshow",e=>{if(e.persisted)start()});
+  start();
 })();

@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Loopback-only, read-only MEAPI HTTP view; no independent USB ownership."""
 import argparse
-import hmac
 import json
-import secrets
 import struct
 import threading
 import time
@@ -71,10 +69,9 @@ class GatewayView:
 
 class LocalHTTP(HTTPServer):
     allow_reuse_address=False
-    def __init__(self,port,view,token):
+    def __init__(self,port,view):
         if not isinstance(port,int) or not 0<=port<=65535:raise ValueError("invalid port")
-        if not isinstance(token,str) or len(token)<32 or not token.isascii():raise ValueError("invalid API token")
-        self.view=view;self.token=token
+        self.view=view
         super().__init__(("127.0.0.1",port),Handler)
         self.authority=f"127.0.0.1:{self.server_port}"
     def get_request(self):
@@ -101,22 +98,24 @@ class Handler(BaseHTTPRequestHandler):
         if self.command!="HEAD":self.wfile.write(data)
     def error_json(self,status,message):
         self.respond(status,json.dumps({"error":message}).encode())
-    def allowed(self,authenticate=True):
+    def allowed(self):
         if self.headers.get_all("Host")!=[self.server.authority]:
             self.error_json(403,"invalid host");return False
         origin=self.headers.get_all("Origin")
         if origin is not None and origin!=["http://"+self.server.authority]:
             self.error_json(403,"invalid origin");return False
-        auth=self.headers.get_all("Authorization")
-        if authenticate and (not auth or len(auth)!=1 or not hmac.compare_digest(auth[0].encode("utf-8"),("Bearer "+self.server.token).encode("ascii"))):
-            self.error_json(401,"authorization required");return False
+        if self.client_address[0]!="127.0.0.1":
+            self.error_json(403,"loopback only");return False
+        site=self.headers.get_all("Sec-Fetch-Site")
+        if site is not None and site not in (["same-origin"],["none"]):
+            self.error_json(403,"cross-site request");return False
         if self.headers.get_all("Transfer-Encoding") or self.headers.get_all("Content-Length") not in (None,["0"]):
             self.error_json(400,"request body not accepted");return False
         return True
     def do_GET(self):
         asset=ASSETS.get(self.path)
         if asset:
-            if not self.allowed(authenticate=False):return
+            if not self.allowed():return
             name,kind=asset
             try:data=(WEB_ROOT/name).read_bytes()
             except OSError:self.error_json(503,"console asset missing");return
@@ -135,11 +134,10 @@ class Handler(BaseHTTPRequestHandler):
     do_POST=do_PUT=do_DELETE=do_PATCH=do_OPTIONS=do_HEAD=reject
 
 def start_gateway(port,view):
-    token=secrets.token_urlsafe(32)
-    server=LocalHTTP(port,view,token)
+    server=LocalHTTP(port,view)
     thread=threading.Thread(target=server.serve_forever,kwargs={"poll_interval":0.2},name="MEAPI HTTP")
     thread.start()
-    return server,thread,token
+    return server,thread
 
 def stop_gateway(server,thread):
     server.shutdown();server.server_close();thread.join()
@@ -152,8 +150,8 @@ def main():
     view=GatewayView(demo=True);view.connected(0)
     raw=PPM_HEADER+b"".join(bytes((x*255//WIDTH,y*255//HEIGHT,90)) for y in range(HEIGHT) for x in range(WIDTH))
     view.publish(0,(raw,0,0.0))
-    server,thread,token=start_gateway(a.port,view)
-    print(f"Demo console: http://{server.authority}/\nBearer token: {token}",flush=True)
+    server,thread=start_gateway(a.port,view)
+    print(f"Demo console: http://{server.authority}/",flush=True)
     try:
         while thread.is_alive():thread.join(0.5)
     except KeyboardInterrupt:pass

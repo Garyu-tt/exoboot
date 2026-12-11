@@ -7,20 +7,21 @@ RAW=PPM_HEADER+bytes((17,33,65))*(WIDTH*HEIGHT)
 class HTTPTests(unittest.TestCase):
     def setUp(self):
         self.view=GatewayView(demo=True)
-        self.server,self.thread,self.token=start_gateway(0,self.view)
+        self.server,self.thread=start_gateway(0,self.view)
         self.addCleanup(stop_gateway,self.server,self.thread)
-    def req(self,path,method="GET",headers=None,auth=True):
+    def req(self,path,method="GET",headers=None):
         c=http.client.HTTPConnection("127.0.0.1",self.server.server_port,timeout=4)
-        h={"Authorization":"Bearer "+self.token} if auth else {}
+        h={}
         h.update(headers or {})
         try:
             c.request(method,path,headers=h);res=c.getresponse()
             return res.status,dict(res.getheaders()),res.read()
         finally:c.close()
-    def test_authorization_and_scope(self):
+    def test_local_access_and_scope(self):
         self.assertEqual(self.server.server_address[0],"127.0.0.1")
-        self.assertEqual(self.req("/api/v1/status",auth=False)[0],401)
-        self.assertEqual(self.req("/api/v1/status",headers={"Authorization":"Bearer wrong"})[0],401)
+        self.assertEqual(self.req("/api/v1/status")[0],200)
+        self.assertEqual(self.req("/api/v1/status",headers={"Sec-Fetch-Site":"cross-site"})[0],403)
+        self.assertEqual(self.req("/api/v1/status",headers={"Sec-Fetch-Site":"same-origin"})[0],200)
         self.assertEqual(self.req("/api/v1/status",headers={"Host":"other.invalid"})[0],403)
         self.assertEqual(self.req("/api/v1/status",headers={"Origin":"https://other.invalid"})[0],403)
         self.assertEqual(self.req("/api/v1/status",headers={"Origin":"http://"+self.server.authority})[0],200)
@@ -64,20 +65,20 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.req("/api/v1/frame.png")[0],503)
         with self.assertRaises(ValueError):ppm_to_png(RAW[:-1])
 
-    def test_public_shell_private_data(self):
+    def test_local_shell_and_data(self):
         for path,mime in (("/","text/html"),("/console.css","text/css"),("/console.js","text/javascript")):
-            code,h,body=self.req(path,auth=False)
+            code,h,body=self.req(path)
             self.assertEqual(code,200)
             self.assertTrue(h["Content-Type"].startswith(mime))
             self.assertEqual(h["Cache-Control"],"no-store")
             self.assertEqual(h["X-Frame-Options"],"DENY")
             self.assertEqual(h["Referrer-Policy"],"no-referrer")
             self.assertIn("connect-src 'self'",h["Content-Security-Policy"])
-            self.assertNotIn(self.token.encode(),body)
-        self.assertEqual(self.req("/api/v1/frame.png",auth=False)[0],401)
-        self.assertEqual(self.req("/api/v1/status",auth=False)[0],401)
-        self.assertEqual(self.req("/",headers={"Host":"foreign.invalid"},auth=False)[0],403)
-        self.assertEqual(self.req("/console.js",headers={"Origin":"https://foreign.invalid"},auth=False)[0],403)
-        self.assertEqual(self.req("/console.css",headers={"Content-Length":"1"},auth=False)[0],400)
+            self.assertNotIn(b'Bearer token',body)
+        self.assertEqual(self.req("/api/v1/frame.png")[0],503)
+        self.assertEqual(self.req("/api/v1/status")[0],200)
+        self.assertEqual(self.req("/",headers={"Host":"foreign.invalid"})[0],403)
+        self.assertEqual(self.req("/console.js",headers={"Origin":"https://foreign.invalid"})[0],403)
+        self.assertEqual(self.req("/console.css",headers={"Content-Length":"1"})[0],400)
         for path in ("/../meapi_http.py","/console.js?anything","/web/index.html"):
             self.assertEqual(self.req(path)[0],404)

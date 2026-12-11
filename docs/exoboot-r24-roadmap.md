@@ -42,6 +42,8 @@ retained. This is not yet an automatically started background service.
   mirrors the desktop session without claiming USB again.
 - [ ] Headless shared gateway, browser control leases and session management.
 - [x] R53: responsive read-only HTML observer, screen and session telemetry.
+- [x] R54: password-free local USB observer; automatic browser connection.
+  Network access remains separate, with explicit authentication policy.
 - [ ] Browser pointer, keyboard/virtual Joy-Con, power controls and update status.
 - [ ] WebSocket for frame delivery and input; bounded latest-frame queues,
   one active controller lease, release inputs on disconnect.

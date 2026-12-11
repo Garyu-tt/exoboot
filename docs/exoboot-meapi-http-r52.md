@@ -1,5 +1,7 @@
 # R52 - local read-only HTTP gateway
 
+Superseded local token behavior: see exoboot-meapi-local-r54.md.
+
 The optional --http-port flag of the existing desktop KVM attaches a read-only
 view to its SessionState. No second USB connection, no extra device requests,
 no credentials exposed by API. It mirrors only the latest complete frame,

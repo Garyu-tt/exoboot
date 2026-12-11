@@ -8,7 +8,7 @@ async function until(fn){for(let i=0;i<100;i++){const v=await fn();if(v)return v
  try{
   py=spawn("python",["-B","tools/exoboot/meapi_http.py","--demo","--port","0"],{cwd:repo,stdio:["ignore","pipe","ignore"]});
   let output="";py.stdout.on("data",d=>output+=d);
-  const match=await until(()=>output.match(/Demo console: (http:\/\/127\.0\.0\.1:\d+\/)\r?\nBearer token: ([A-Za-z0-9_-]+)/));
+  const match=await until(()=>output.match(/Demo console: (http:\/\/127\.0\.0\.1:\d+\/)/));
   edge=spawn("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",["--headless=new","--disable-gpu","--no-first-run","--no-default-browser-check","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
   const port=await until(()=>{try{return fs.readFileSync(path.join(profile,"DevToolsActivePort"),"utf8").split(/\r?\n/)[0]}catch{return null}});
   const tabs=await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
@@ -18,18 +18,17 @@ async function until(fn){for(let i=0;i<100;i++){const v=await fn();if(v)return v
   const cdp=(method,params={})=>new Promise((r,j)=>{const n=++id;pending.set(n,[r,j]);ws.send(JSON.stringify({id:n,method,params}))});
   const ev=async expression=>(await cdp("Runtime.evaluate",{expression,returnByValue:true})).result?.value;
   await cdp("Page.navigate",{url:match[1]});
-  await until(()=>ev('document.readyState==="complete" && !!document.getElementById("login")'));
-  await ev('document.getElementById("token").value='+JSON.stringify(match[2])+'; document.getElementById("login").requestSubmit();');
+  await until(()=>ev('document.readyState==="complete" && !!document.getElementById("connect")'));
   const v=await until(()=>ev('(()=>{const i=document.getElementById("frame");return i&&!i.hidden&&i.naturalWidth===1280&&i.naturalHeight===720})()'));
   assert.ok(v);
   assert.equal(await ev('document.getElementById("source").textContent'),"DEMO / synthetic");
-  assert.equal(await ev('document.getElementById("token").value'),"");
+  assert.equal(await ev('document.querySelector("input[type=password]")===null'),true);
   await cdp("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await delay(250);
   assert.ok(await ev('document.documentElement.scrollWidth <= innerWidth'));
   await ev('document.getElementById("disconnect").click()');
   assert.equal(await ev('document.getElementById("frame").hidden'),true);
-  console.log("Edge headless: real local login, decoded 1280x720 PNG, 390px layout, disconnect PASS");
+  console.log("Edge headless: automatic password-free local connection, decoded 1280x720 PNG, 390px layout, disconnect PASS");
  }finally{
   if(ws)ws.close();if(edge)edge.kill();if(py)py.kill();
   await delay(300);

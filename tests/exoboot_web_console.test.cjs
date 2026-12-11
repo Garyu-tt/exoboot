@@ -18,21 +18,21 @@ function harness(){
     AbortController, setTimeout(fn,ms){const n=++nextTimer;timers.set(n,{fn,ms});return n},
     clearTimeout(n){timers.delete(n)},
     fetch:async(p,opts)=>{calls.push([p,opts]);assert.ok(responses.length,"unexpected fetch");return responses.shift()}};
-  vm.runInNewContext(source,ctx);
   const status=(epoch=1,id=1,connected=true)=>({status:200,ok:true,json:async()=>({
     api_version:1,source:"demo",connected,frame_available:connected,epoch,frame_id:id,
     width:1280,height:720,frame_age_ms:12,wire_bytes:76,capture_ms:20,capabilities:{status:true,snapshot:true}})});
   const image=(epoch=1,id=1)=>({status:200,ok:true,headers:{get:k=>({"Content-Type":"image/png","X-MEAPI-Epoch":String(epoch),"X-MEAPI-Frame":String(id)})[k]??null},blob:async()=>({size:100})});
   const settle=()=>new Promise(resolve=>setImmediate(resolve));
-  const start=async()=>{$("token").value="x".repeat(40);$("login").events.submit({preventDefault(){}});await settle()};
+  let loaded=false;
+  const start=async()=>{if(!loaded){loaded=true;vm.runInNewContext(source,ctx)}else $("connect").events.click();await settle()};
   const tick=async()=>{const [n,t]=[...timers].find(([,t])=>t.ms<5000);timers.delete(n);await t.fn();await settle()};
   return {$,calls,responses,revoked,status,image,start,tick,settle,timers};
 }
-test("login, authenticated fetch, pause, disconnect and revoke",async()=>{
+test("automatic local connection, pause, disconnect and revoke",async()=>{
   const h=harness();h.responses.push(h.status(),h.image());await h.start();
-  assert.equal(h.$("token").value,"");assert.equal(h.$("connection").textContent,"Connected");
+  assert.equal(h.$("connection").textContent,"Connected");
   assert.equal(h.$("frame").hidden,false);
-  assert.equal(h.calls[0][1].headers.Authorization,"Bearer "+"x".repeat(40));
+  assert.equal(h.calls[0][1].headers,undefined);
   assert.equal(h.calls[0][1].credentials,"omit");assert.equal(h.calls[0][1].redirect,"error");
   h.$("pause").events.click();h.responses.push(h.status(1,2));await h.tick();
   assert.equal(h.calls.length,3);assert.match(h.$("frame-state").textContent,/Paused/);
