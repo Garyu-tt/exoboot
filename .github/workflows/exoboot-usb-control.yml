@@ -51,6 +51,8 @@ jobs:
           /tmp/exo-pcie-config
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_pcie_afi.c bdk/net/meapi_pcie_afi.c bdk/net/meapi_pcie_config.c bdk/net/meapi_pcie.c -o /tmp/exo-pcie-afi
           /tmp/exo-pcie-afi
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Ibdk tests/exoboot_meapi_pcie_resource.c bdk/net/meapi_pcie_resource.c -o /tmp/exo-pcie-resource
+          /tmp/exo-pcie-resource
           python3 -B tests/test_meapi_usb.py
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_ipc.c -o /tmp/exo-ipc
           /tmp/exo-ipc

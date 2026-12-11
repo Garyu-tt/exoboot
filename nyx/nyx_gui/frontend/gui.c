@@ -2566,6 +2566,7 @@ static int _exo_run_r227(lv_obj_t *label,u32 *snapshot)
 }
 #include "../../../exoboot/remote/usb_command.h"
 #include <net/meapi_wlan.h>
+#include <net/meapi_pcie_resource.h>
 extern int exo_usb_command_session(u16 vid,u16 pid,u32 *action,void (*maintenance)(bool),
                                    int (*probe)(u32 *),void (*notify)(const char *));
 static lv_obj_t *exo_remote_status;
@@ -2745,7 +2746,15 @@ static void _create_tab_management(lv_obj_t *parent)
 	lv_label_set_long_mode(wlan,LV_LABEL_LONG_BREAK);
 	lv_obj_set_width(wlan,980);
 	lv_obj_set_pos(wlan,24,532);
-	lv_label_set_static_text(wlan,nw_platform_status());
+	struct pr_snapshot pcie;
+	if(pr_bdk_capture(&pcie)){
+		char status[160];
+		s_printf(status,"WLAN unavailable. PCIe boot snapshot: SoC %u, power %s, clocks PEX/AFI %u/%u, resets 0x%02X.",
+			(unsigned)pcie.chip,pcie.flags&PR_POWER_ON?"on":"off",
+			(unsigned)!!(pcie.flags&PR_PCIE_CLOCK),(unsigned)!!(pcie.flags&PR_AFI_CLOCK),
+			(unsigned)((pcie.flags>>3)&31u));
+		lv_label_set_text(wlan,status);
+	}else lv_label_set_static_text(wlan,"WLAN unavailable. PCIe boot snapshot unavailable or inconsistent.");
 
 }
 
