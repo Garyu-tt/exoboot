@@ -21,6 +21,7 @@
 
 #include "gui.h"
 #include "overlays/modal.h"
+#include "widgets/status.h"
 #include "gui_emummc_tools.h"
 #include "gui_tools.h"
 #include "gui_info.h"
@@ -2617,7 +2618,7 @@ static void _exo_passive_load(void)
     exo_passive_trial=exo_passive_vid&&exo_passive_pid&&exo_passive_vid!=0xffff&&exo_passive_pid!=0xffff;
     exo_usb_screen_set_source(exo_passive_trial&&exo_mux_trial?_exo_screen_source:NULL);
     exo_passive_last=get_tmr_ms()-2000;
-    if(exo_remote_status&&exo_passive_trial)lv_label_set_static_text(exo_remote_status, "MEAPI USB provisioned; connecting.");
+    if(exo_remote_status&&exo_passive_trial)exo_status_set(exo_remote_status, EXO_STATUS_BUSY, "MEAPI USB provisioned; connecting.");
 }
 static void _exo_boot_confirm_tick(void)
 {
@@ -2650,7 +2651,7 @@ static void _exo_passive_tick(void)
         exo_usb_admin_set_key(NULL);
         exo_usb_passive_quiesce();
         exo_passive_trial=exo_passive_live=false;
-        if(exo_remote_status)lv_label_set_static_text(exo_remote_status,"Passive discovery stopped until restart.");
+        if(exo_remote_status)exo_status_set(exo_remote_status, EXO_STATUS_NEUTRAL, "Passive discovery stopped until restart.");
         return;
     }
     if(exo_passive_live){
@@ -2658,7 +2659,7 @@ static void _exo_passive_tick(void)
         exo_passive_last=now;
         if(!exo_usb_passive_poll()){
             exo_passive_live=false;
-            if(exo_remote_status)lv_label_set_static_text(exo_remote_status,"Passive discovery: reconnecting.");
+            if(exo_remote_status)exo_status_set(exo_remote_status, EXO_STATUS_BUSY, "Passive discovery: reconnecting.");
         }
         u32 action=exo_usb_admin_take_action();
         if(action){
@@ -2673,13 +2674,13 @@ static void _exo_passive_tick(void)
             exo_usb_passive_begin(exo_passive_vid,exo_passive_pid,true);
         exo_passive_live=r==USB_RES_OK;
         if(exo_passive_live&&exo_remote_status)
-            lv_label_set_static_text(exo_remote_status,exo_mux_trial?"MEAPI USB active: diagnostics and screen viewing.":"Passive discovery active (read only).");
+            exo_status_set(exo_remote_status, EXO_STATUS_ACTIVE, exo_mux_trial?"MEAPI USB active: diagnostics and screen viewing.":"Passive discovery active (read only).");
     }
 }
 static int _exo_remote_probe(u32 *snapshot) { return _exo_run_r227(NULL,snapshot); }
 static void _exo_remote_notify(const char *message)
 {
-    if(exo_remote_status) lv_label_set_text(exo_remote_status,message);
+    if(exo_remote_status) exo_status_set(exo_remote_status, EXO_STATUS_NEUTRAL, message);
     lv_refr_now();
 }
 static lv_res_t _exo_remote_start(lv_obj_t *btn)
@@ -2734,7 +2735,7 @@ static void _create_tab_management(lv_obj_t *parent)
 	lv_label_set_long_mode(exo_remote_status,LV_LABEL_LONG_BREAK);
 	lv_obj_set_width(exo_remote_status,980);
 	lv_obj_set_pos(exo_remote_status,24,412);
-	lv_label_set_static_text(exo_remote_status,"MEAPI USB not connected.");
+	exo_status_set(exo_remote_status, EXO_STATUS_NEUTRAL, "MEAPI USB not connected.");
 	lv_obj_t *hint=lv_label_create(parent,NULL);
 	lv_obj_set_style(hint,&exo_sub);
 	lv_label_set_long_mode(hint,LV_LABEL_LONG_BREAK);
@@ -2748,7 +2749,7 @@ static void _create_tab_management(lv_obj_t *parent)
 	lv_obj_set_pos(wlan,24,532);
 	/* Do not perform optional hardware sampling while constructing the UI.
 	 * Explicit authenticated MEAPI queries own the diagnostic path. */
-	lv_label_set_static_text(wlan,"WLAN unavailable. PCIe diagnostics on request via MEAPI.");
+	exo_status_set(wlan, EXO_STATUS_UNAVAILABLE, "WLAN unavailable. PCIe diagnostics on request via MEAPI.");
 
 }
 

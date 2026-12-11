@@ -19,6 +19,7 @@
 #include <bdk.h>
 
 #include "gui.h"
+#include "widgets/progress.h"
 #include "gui_tools.h"
 #include "fe_emummc_tools.h"
 #include "gui_tools_partition_manager.h"
@@ -787,6 +788,7 @@ static lv_res_t _action_flash_linux_data(lv_obj_t * btns, const char * txt)
 	lv_cont_set_style(h1, &lv_style_transp_tight);
 
 	lv_obj_t *bar = lv_bar_create(h1, NULL);
+	exo_progress_style(bar);
 	lv_obj_set_size(bar, LV_DPI * 30 / 10, LV_DPI / 5);
 	lv_bar_set_range(bar, 0, 100);
 	lv_bar_set_value(bar, 0);

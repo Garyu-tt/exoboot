@@ -19,6 +19,7 @@
 #include <bdk.h>
 
 #include "gui.h"
+#include "widgets/progress.h"
 #include "fe_emummc_tools.h"
 #include "gui_tools_partition_manager.h"
 #include <libs/fatfs/ff.h>
@@ -107,6 +108,7 @@ static void _create_window_emummc()
 	emmc_tool_gui_ctxt.label_info = label_info;
 
 	lv_obj_t *bar = lv_bar_create(h1, NULL);
+	exo_progress_style(bar);
 	lv_obj_set_size(bar, LV_DPI * 38 / 10, LV_DPI / 5);
 	lv_bar_set_range(bar, 0, 100);
 	lv_bar_set_value(bar, 0);

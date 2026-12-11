@@ -1,4 +1,4 @@
-# Obsidian UI registry Р Р†Р вЂљРІР‚Сњ R04
+# Obsidian UI registry Р В Р вЂ Р В РІР‚С™Р Р†Р вЂљРЎСљ R04
 
 The runtime sidebar route table is now separate from its renderer. IDs, order and legacy actions are preserved. The flat row style is shared by the sidebar, page actions and boot/detail rows. This revision intentionally retains the eight existing runtime routes; the proposed twelve-section hierarchy is not yet wired.
 
@@ -23,3 +23,9 @@ Validation: 29 route checks and 6 geometry/palette checks passed; Nyx ARM build 
 The shared overlays/modal.h and overlays/exo_modal.c own modal construction and styling. Seven existing constructor sites now use the shared scrim, panel and button styles: reload, reboot destination, OFW warning, power off, unsaved options, SD warning and setup discard/defaults. Native button maps, disabled flags, callback identities and parent ownership are retained. The setup confirmation still carries its original free_num payload. Other modal workflows remain unchanged until individually audited; no global macro overrides LVGL.
 
 Validation: 30 route checks and 6 geometry/palette checks passed. Nyx ARM build 528917 bytes, both exo_modal symbols present in the linked ELF; physical display, controller input and installation not yet verified.
+
+## R08
+
+Shared Progress and Status presentation components are used by eMMC backup/restore, emuMMC creation, storage benchmark and Linux flasher progress. Native range, values and backend operations are unchanged; eMMC phase colors remain distinct. MEAPI passive states have explicit neutral/busy/active colors; unavailable WLAN remains unavailable. Arbitrary session messages are neutral, not guessed. Partition allocation preview bars retain their existing styles.
+
+Validation: 31 route checks and 6 geometry/palette checks passed; Nyx ARM build 531461 bytes. Physical display and input acceptance pending.

@@ -134,6 +134,25 @@ class FirmwareRoutes(unittest.TestCase):
         config = (ROOT / "nyx/nyx_gui/config.c").read_text()
         self.assertEqual(config.count("puts_failed || write_failed || sync_failed || close_failed"), 2)
 
+    def test_progress_status_presentation_only(self):
+        progress = (FRONT / "widgets/progress.h").read_text()
+        status = (FRONT / "widgets/status.h").read_text()
+        self.assertIn("lv_obj_set_click(bar, false);", progress)
+        self.assertNotIn("lv_bar_set_value(", progress)
+        self.assertNotIn("lv_bar_set_range(", progress)
+        for file in ("gui_emmc_tools.c", "gui_emummc_tools.c", "gui_info.c", "gui_tools_partition_manager.c"):
+            source = (FRONT / file).read_text()
+            self.assertEqual(source.count("exo_progress_style(bar);"), 1)
+        emmc = (FRONT / "gui_emmc_tools.c").read_text()
+        for rgb in ("0x005a47", "0x00FFC9", "0x755000", "0xFFAE00", "0xF0F0F0"):
+            self.assertIn(rgb, emmc)
+        self.assertIn("bar_white_bg = exo_progress_track();", emmc)
+        self.assertIn("lv_label_set_text(label, message);", status)
+        self.assertNotIn("strstr(", status)
+        gui = (FRONT / "gui.c").read_text()
+        self.assertIn("exo_status_set(exo_remote_status, EXO_STATUS_ACTIVE,", gui)
+        self.assertIn("exo_status_set(wlan, EXO_STATUS_UNAVAILABLE,", gui)
+
     def test_shared_modal_preserves_native_action_ownership(self):
         gui = (FRONT / "gui.c").read_text()
         options = (FRONT / "gui_options.c").read_text()

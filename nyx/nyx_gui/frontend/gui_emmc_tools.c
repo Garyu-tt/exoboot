@@ -19,6 +19,7 @@
 #include <bdk.h>
 
 #include "gui.h"
+#include "widgets/progress.h"
 #include "gui_emmc_tools.h"
 #include "gui_tools.h"
 #include "fe_emmc_tools.h"
@@ -101,34 +102,25 @@ static void _create_window_backup_restore(emmcPartType_t type, const char* win_l
 
 	static lv_style_t bar_teal_bg, bar_teal_ind, bar_orange_bg, bar_orange_ind, bar_white_ind;
 
-	lv_style_copy(&bar_teal_bg, lv_theme_get_current()->bar.bg);
-	bar_teal_bg.body.main_color = LV_COLOR_HEX(0x005a47);
-	bar_teal_bg.body.grad_color = bar_teal_bg.body.main_color;
+	exo_progress_palette(&bar_teal_bg, lv_theme_get_current()->bar.bg, 0x005a47);
 
-	lv_style_copy(&bar_teal_ind, lv_theme_get_current()->bar.indic);
-	bar_teal_ind.body.main_color = LV_COLOR_HEX(0x00FFC9);
-	bar_teal_ind.body.grad_color = bar_teal_ind.body.main_color;
+	exo_progress_palette(&bar_teal_ind, lv_theme_get_current()->bar.indic, 0x00FFC9);
 
-	lv_style_copy(&bar_orange_bg, lv_theme_get_current()->bar.bg);
-	bar_orange_bg.body.main_color = LV_COLOR_HEX(0x755000);
-	bar_orange_bg.body.grad_color = bar_orange_bg.body.main_color;
+	exo_progress_palette(&bar_orange_bg, lv_theme_get_current()->bar.bg, 0x755000);
 
-	lv_style_copy(&bar_orange_ind, lv_theme_get_current()->bar.indic);
-	bar_orange_ind.body.main_color = LV_COLOR_HEX(0xFFAE00);
-	bar_orange_ind.body.grad_color = bar_orange_ind.body.main_color;
+	exo_progress_palette(&bar_orange_ind, lv_theme_get_current()->bar.indic, 0xFFAE00);
 
-	lv_style_copy(&bar_white_ind, lv_theme_get_current()->bar.indic);
-	bar_white_ind.body.main_color = LV_COLOR_HEX(0xF0F0F0);
-	bar_white_ind.body.grad_color = bar_white_ind.body.main_color;
+	exo_progress_palette(&bar_white_ind, lv_theme_get_current()->bar.indic, 0xF0F0F0);
 
 	emmc_tool_gui_ctxt.bar_teal_bg = &bar_teal_bg;
 	emmc_tool_gui_ctxt.bar_teal_ind = &bar_teal_ind;
 	emmc_tool_gui_ctxt.bar_orange_bg = &bar_orange_bg;
 	emmc_tool_gui_ctxt.bar_orange_ind = &bar_orange_ind;
-	emmc_tool_gui_ctxt.bar_white_bg = lv_theme_get_current()->bar.bg;
+	emmc_tool_gui_ctxt.bar_white_bg = exo_progress_track();
 	emmc_tool_gui_ctxt.bar_white_ind = &bar_white_ind;
 
 	lv_obj_t *bar = lv_bar_create(h1, NULL);
+	exo_progress_style(bar);
 	lv_obj_set_size(bar, LV_DPI * 38 / 10, LV_DPI / 5);
 	lv_bar_set_range(bar, 0, 100);
 	lv_bar_set_value(bar, 0);
