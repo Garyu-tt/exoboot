@@ -3133,7 +3133,7 @@ static void _diagnostic_field(lv_obj_t *parent, unsigned row, const char *name, 
 static lv_res_t _open_platform_overview(lv_obj_t *btn)
 {
 	(void)btn;
-	lv_obj_t *win = nyx_create_standard_window("Hardware - System Overview", NULL);
+	lv_obj_t *win = exo_create_detail_window("Hardware - System Overview", NULL);
 	lv_obj_t *content = lv_win_get_content(win);
 	lv_win_set_layout(win, LV_LAYOUT_OFF);
 	lv_page_set_scrl_fit(content, false, false);
@@ -3169,6 +3169,8 @@ static lv_res_t _open_platform_overview(lv_obj_t *btn)
 	_diagnostic_field(content, 5, "Battery current", value);
 	lv_obj_t *hint = lv_label_create(content, NULL);
 	lv_obj_set_style(hint, &hint_small_style_white);
+	lv_label_set_long_mode(hint, LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(hint, 940);
 	lv_label_set_static_text(hint, "Snapshot at open. Close to access detailed hardware and power diagnostics.");
 	lv_obj_set_pos(hint, 24, 390);
 	return LV_RES_OK;

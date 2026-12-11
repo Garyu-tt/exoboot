@@ -75,6 +75,27 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("lv_obj_set_size(tv, 1040, 592);",GUI)
         self.assertIn("lv_obj_set_pos(tv, 240, 64);",GUI)
 
+    def test_r3_detail_viewport(self):
+        detail = function(GUI, "lv_obj_t *exo_create_detail_window")
+        self.assertIn("lv_obj_set_size(win, 1040, 592);", detail)
+        self.assertIn("lv_obj_set_pos(win, 240, 64);", detail)
+        self.assertIn("lv_obj_set_signal_func(win, _exo_detail_signal);", detail)
+        self.assertLessEqual(24 + 610, 650)
+        self.assertLessEqual(650 + 320, 980)
+        self.assertLessEqual(240 + 1040, 1280)
+        self.assertLessEqual(64 + 592, 656)
+        self.assertIn("boot_picker.win = exo_create_detail_window(", GUI)
+        self.assertIn('exo_create_detail_window("Hardware - System Overview", NULL)', (FRONT / "gui_info.c").read_text())
+        route = function(GUI, "static lv_res_t _exo_sidebar_route")
+        self.assertLess(route.index("close(target);"), route.index("lv_tabview_set_tab_act("))
+        self.assertIn("if(exo_detail_window)return LV_RES_OK;", route)
+
+    def test_r3_palette_is_applied(self):
+        self.assertIn("exo_normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);", GUI)
+        self.assertIn("exo_pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);", GUI)
+        self.assertIn("rail_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);", GUI)
+        self.assertIn("base_bg_style.body.main_color = LV_COLOR_HEX(EXO_BASE);", GUI)
+
     def test_palette_contrast(self):
         for fg, bg in (("TEXT", "SURFACE"), ("MUTED", "SURFACE"),
                        ("ACCENT", "ACTIVE"), ("TEXT", "CHROME"),

@@ -1263,20 +1263,31 @@ lv_res_t nyx_win_close_action(lv_obj_t * btn)
 	return lv_win_close_action(btn);
 }
 
+static lv_obj_t *exo_detail_window;
+static lv_signal_func_t exo_detail_signal_original;
+static lv_res_t _exo_detail_signal(lv_obj_t *obj, lv_signal_t sign, void *param)
+{
+	if(sign == LV_SIGNAL_CLEANUP && obj == exo_detail_window)
+		exo_detail_window = NULL;
+	return exo_detail_signal_original(obj, sign, param);
+}
+
 lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_action)
 {
 	static lv_style_t win_bg_style, win_header_style, win_button_style, win_pressed_style;
 	lv_theme_t *theme = lv_theme_get_current();
 
 	lv_style_copy(&win_bg_style, &lv_style_plain);
-	win_bg_style.body.main_color = lv_theme_get_current()->bg->body.main_color;
+	win_bg_style.body.main_color = LV_COLOR_HEX(EXO_BASE);
 	win_bg_style.body.grad_color = win_bg_style.body.main_color;
 
 	lv_obj_t *win = lv_win_create(lv_scr_act(), NULL);
 	lv_win_set_title(win, win_title);
 	lv_win_set_style(win, LV_WIN_STYLE_BG, &win_bg_style);
 	lv_style_copy(&win_header_style, theme->win.header);
+	win_header_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);
 	win_header_style.body.grad_color = win_header_style.body.main_color;
+	win_header_style.text.color = LV_COLOR_HEX(EXO_ACCENT);
 	win_header_style.body.radius = 0;
 	win_header_style.body.shadow.width = 0;
 	lv_style_copy(&win_button_style, theme->win.btn.rel);
@@ -1285,10 +1296,14 @@ lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_ac
 	win_button_style.body.opa = LV_OPA_COVER;
 	win_button_style.body.grad_color = win_button_style.body.main_color;
 	win_button_style.body.border.width = 1;
-	win_button_style.body.border.color = theme->btn.rel->body.border.color;
+	win_button_style.body.border.color = LV_COLOR_HEX(EXO_BORDER);
+	win_button_style.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
+	win_button_style.body.grad_color = win_button_style.body.main_color;
+	win_button_style.text.color = LV_COLOR_HEX(EXO_TEXT);
 	lv_style_copy(&win_pressed_style, theme->win.btn.pr);
 	win_pressed_style.body.radius = 0;
 	win_pressed_style.body.shadow.width = 0;
+	win_pressed_style.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
 	win_pressed_style.body.grad_color = win_pressed_style.body.main_color;
 	lv_win_set_style(win, LV_WIN_STYLE_HEADER, &win_header_style);
 	lv_win_set_style(win, LV_WIN_STYLE_BTN_REL, &win_button_style);
@@ -1300,6 +1315,19 @@ lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_ac
 	else
 		close_btn = lv_win_add_btn(win, NULL, SYMBOL_CLOSE" Close", close_action);
 
+	return win;
+}
+
+/* Only migrated, measured screens use this viewport. Legacy tool windows
+ * retain their original geometry until their contents are ported. */
+lv_obj_t *exo_create_detail_window(const char *title, lv_action_t close_action)
+{
+	lv_obj_t *win = nyx_create_standard_window(title, close_action);
+	lv_obj_set_size(win, 1040, 592);
+	lv_obj_set_pos(win, 240, 64);
+	exo_detail_window = win;
+	exo_detail_signal_original = lv_obj_get_signal_func(win);
+	lv_obj_set_signal_func(win, _exo_detail_signal);
 	return win;
 }
 
@@ -1908,12 +1936,15 @@ static lv_obj_t *_boot_button(lv_obj_t *parent, int x, int y, int width,
 {
 	static lv_style_t normal, pressed;
 	lv_style_copy(&normal, lv_theme_get_current()->btn.rel);
+	normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
+	normal.body.border.color = LV_COLOR_HEX(EXO_BORDER);
 	normal.body.grad_color = normal.body.main_color;
 	normal.body.radius = 0;
 	normal.body.border.width = 1;
 	normal.body.shadow.width = 0;
 	lv_style_copy(&pressed, &normal);
-	pressed.body.main_color = lv_theme_get_current()->btn.pr->body.main_color;
+	pressed.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
+	pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
 	pressed.body.grad_color = pressed.body.main_color;
 	lv_obj_t *button = lv_btn_create(parent, NULL);
 	lv_btn_set_fit(button, false, false);
@@ -2019,7 +2050,7 @@ static void _boot_list_source(bool more, bool validate_only)
 		enum skr_route route = skr_entry_route(&skr);
 		int pitch = boot_picker.page_size == 10 ? 43 : 54;
 		int y = 6 + (absolute - start) * pitch;
-		lv_obj_t *button = _boot_button(boot_picker.rows, 24, y, 760, sec->name, _boot_choose);
+		lv_obj_t *button = _boot_button(boot_picker.rows, 24, y, 610, sec->name, _boot_choose);
 		lv_obj_set_height(button, pitch - 5);
 		lv_obj_align(lv_obj_get_child(button, NULL), NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
 		lv_btn_ext_t *ext = lv_obj_get_ext_attr(button);
@@ -2030,7 +2061,9 @@ static void _boot_list_source(bool more, bool validate_only)
 			route == SKR_PAYLOAD ? (more ? "Additional / Skrillex" : "Main / Skrillex") :
 			more ? (payload ? "Additional / Payload" : "Additional / System") :
 			(payload ? "Main / Payload" : "Main / System"));
-		lv_obj_set_pos(source, 812, y + 12);
+		lv_label_set_long_mode(source, LV_LABEL_LONG_DOT);
+		lv_obj_set_width(source, 320);
+		lv_obj_set_pos(source, 650, y + 12);
 		if (route == SKR_INVALID)
 		{
 			lv_obj_set_click(button, false);
@@ -2115,7 +2148,7 @@ static lv_res_t _open_boot_entries(bool more, bool combined, bool default_mode,
 	boot_picker.combined = combined;
 	boot_picker.automatic = select != NULL;
 	boot_picker.select = select;
-	boot_picker.win = nyx_create_standard_window(select ? "Auto Boot - Default Entry" :
+	boot_picker.win = exo_create_detail_window(select ? "Auto Boot - Default Entry" :
 		default_mode ? "Exoboot - Boot Manager" : more ? "Additional Boot Entries" :
 		"Boot Manager", _win_launch_close_action);
 	lv_obj_t *win = boot_picker.win;
@@ -2132,13 +2165,15 @@ static lv_res_t _open_boot_entries(bool more, bool combined, bool default_mode,
 	lv_cont_set_style(boot_picker.rows, &lv_style_transp);
 	lv_cont_set_fit(boot_picker.rows, false, false);
 	lv_cont_set_layout(boot_picker.rows, LV_LAYOUT_OFF);
-	lv_obj_set_size(boot_picker.rows, 1200, 440);
+	lv_obj_set_size(boot_picker.rows, 980, 440);
 	lv_obj_set_pos(boot_picker.rows, 0, 0);
 	lv_obj_set_click(boot_picker.rows, false);
 	boot_picker.previous = _boot_button(content, 24, 450, 180, "Previous", _boot_previous);
 	boot_picker.next = _boot_button(content, 220, 450, 180, "Next", _boot_next);
 	boot_picker.status = lv_label_create(content, NULL);
 	lv_obj_set_style(boot_picker.status, &hint_small_style_white);
+	lv_label_set_long_mode(boot_picker.status, LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(boot_picker.status, 540);
 	lv_obj_set_pos(boot_picker.status, 430, 462);
 	_boot_render();
 	return LV_RES_OK;
@@ -2326,7 +2361,7 @@ static lv_res_t _uefi_disks(lv_obj_t *btn)
 	return _exo_media_inventory(0);
 }
 
-static lv_style_t exo_normal, exo_pressed, exo_heading, exo_sub, exo_disabled;
+static lv_style_t exo_normal, exo_pressed, exo_heading, exo_sub, exo_disabled, exo_row_text;
 
 void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 {
@@ -2335,27 +2370,29 @@ void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 	lv_page_set_scrl_fit(parent, false, false);
 	lv_page_set_scrl_height(parent, 592);
 	lv_style_copy(&exo_normal, th->btn.rel);
-	exo_normal.body.main_color = lv_theme_get_current()->btn.rel->body.main_color;
+	exo_normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
 	exo_normal.body.grad_color = exo_normal.body.main_color;
 	exo_normal.body.radius = 0;
 	exo_normal.body.border.width = 1;
-	exo_normal.body.border.color = lv_theme_get_current()->btn.rel->body.border.color;
+	exo_normal.body.border.color = LV_COLOR_HEX(EXO_BORDER);
 	exo_normal.body.shadow.width = 0;
 	exo_normal.body.opa = LV_OPA_COVER;
 	exo_normal.text.color = LV_COLOR_HEX(0xF2F7FF);
 	lv_style_copy(&exo_pressed, &exo_normal);
-	exo_pressed.body.main_color = lv_theme_get_current()->btn.pr->body.main_color;
+	exo_pressed.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
 	exo_pressed.body.grad_color = exo_pressed.body.main_color;
 	exo_pressed.body.border.width = 3;
-	exo_pressed.body.border.color = lv_theme_get_current()->btn.pr->body.border.color;
+	exo_pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
 	lv_style_copy(&exo_disabled, &exo_normal);
 	exo_disabled.body.main_color = LV_COLOR_HEX(0x30363D);
 	exo_disabled.body.grad_color = exo_disabled.body.main_color;
 	exo_disabled.text.color = LV_COLOR_HEX(0xA0A0A0);
 	lv_style_copy(&exo_heading, th->label.prim);
-	exo_heading.text.color = LV_COLOR_HEX(0xEAF5FF);
+	exo_heading.text.color = LV_COLOR_HEX(EXO_ACCENT);
 	lv_style_copy(&exo_sub, &hint_small_style_white);
-	exo_sub.text.color = LV_COLOR_HEX(0xB1C9DE);
+	exo_sub.text.color = LV_COLOR_HEX(EXO_MUTED);
+	lv_style_copy(&exo_row_text, &exo_sub);
+	exo_row_text.text.color = LV_COLOR_HEX(EXO_TEXT);
 	lv_obj_t *heading = lv_label_create(parent, NULL);
 	lv_obj_set_style(heading, &exo_heading);
 	lv_label_set_static_text(heading, title);
@@ -2385,7 +2422,7 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
 	lv_obj_set_pos(button, x, y);
 	lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);
 	lv_obj_t *text = lv_label_create(button, NULL);
-	lv_obj_set_style(text, &exo_sub);
+	lv_obj_set_style(text, &exo_row_text);
 	lv_label_set_recolor(text, true);
 	lv_label_set_static_text(text, label);
 	lv_obj_align(text, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
@@ -2788,6 +2825,25 @@ static lv_res_t _uefi_management(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+static lv_res_t _exo_sidebar_route(lv_obj_t *btn)
+{
+	unsigned page = ((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx;
+	if(page >= EXO_PAGE_COUNT)return LV_RES_OK;
+	/* Close only a live migrated detail through its original callback.
+	 * A nested legacy tool/modal must be closed by its own controls. */
+	lv_obj_t *detail = exo_detail_window;
+	if(detail){
+		lv_obj_t *target = _exo_find_live(detail, close_btn);
+		if(!target||!_exo_selectable(target))return LV_RES_OK;
+		lv_action_t close = lv_btn_get_action(target, LV_BTN_ACTION_CLICK);
+		close(target);
+		if(exo_detail_window)return LV_RES_OK;
+		exo_detail_window = NULL;
+	}
+	lv_tabview_set_tab_act(exo_tabview, page, false);
+	return LV_RES_OK;
+}
+
 static void _exo_create_sidebar(lv_obj_t *scr)
 {
 	static const struct { unsigned page; const char *name; lv_action_t action; } routes[] = {
@@ -2800,6 +2856,18 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 		{ EXO_PAGE_MANAGEMENT, "Management", _uefi_management },
 		{ EXO_PAGE_ABOUT, "About", _uefi_about },
 	};
+	static lv_style_t rail_style, rail_label;
+	lv_style_copy(&rail_style, &lv_style_plain_color);
+	rail_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);
+	rail_style.body.grad_color = rail_style.body.main_color;
+	lv_obj_t *rail = lv_cont_create(scr, NULL);
+	lv_cont_set_style(rail, &rail_style);
+	lv_cont_set_fit(rail, false, false);
+	lv_obj_set_size(rail, 240, 592);
+	lv_obj_set_pos(rail, 0, 64);
+	lv_obj_set_click(rail, false);
+	lv_style_copy(&rail_label, &exo_sub);
+	rail_label.text.color = LV_COLOR_HEX(EXO_TEXT);
 	for (unsigned i = 0; i < sizeof(routes) / sizeof(routes[0]); ++i)
 	{
 		lv_obj_t *button = lv_btn_create(scr, NULL);
@@ -2811,9 +2879,10 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 		lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &exo_pressed);
 		lv_obj_set_size(button, 218, 52);
 		lv_obj_set_pos(button, 12, 76 + i * 62);
-		lv_btn_set_action(button, LV_BTN_ACTION_CLICK, routes[i].action);
+		((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx = routes[i].page;
+		lv_btn_set_action(button, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
 		lv_obj_t *label = lv_label_create(button, NULL);
-		lv_obj_set_style(label, &exo_sub);
+		lv_obj_set_style(label, &rail_label);
 		lv_label_set_static_text(label, routes[i].name);
 		lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
 		exo_nav[routes[i].page] = button;
@@ -3089,7 +3158,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *cnr = lv_cont_create(scr, NULL);
 	static lv_style_t base_bg_style;
 	lv_style_copy(&base_bg_style, &lv_style_plain_color);
-	base_bg_style.body.main_color = th->bg->body.main_color;
+	base_bg_style.body.main_color = LV_COLOR_HEX(EXO_BASE);
 	base_bg_style.body.grad_color = base_bg_style.body.main_color;
 	lv_cont_set_style(cnr, &base_bg_style);
 	lv_obj_set_size(cnr, LV_HOR_RES, LV_VER_RES);
@@ -3102,6 +3171,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	// Hide the legacy horizontal tab strip; the vertical router owns navigation.
 	lv_obj_t *tv = lv_tabview_create(scr, NULL);
 	exo_tabview = tv;
+	lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BG, &base_bg_style);
 	lv_tabview_set_sliding(tv, false);
 	lv_tabview_set_btns_hidden(tv, true);
 	lv_obj_set_size(tv, 1040, 592);
