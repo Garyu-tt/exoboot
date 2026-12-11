@@ -52,6 +52,8 @@ jobs:
           /tmp/exo-wp-commit
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_draft.c -o /tmp/exo-wd
           /tmp/exo-wd
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_storage_owner.c -o /tmp/exo-so
+          /tmp/exo-so
   mbedtls-reference:
     runs-on: ubuntu-24.04
     steps:
