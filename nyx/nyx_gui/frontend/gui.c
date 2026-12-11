@@ -1542,9 +1542,10 @@ static void _create_text_button(lv_theme_t *th, lv_obj_t *parent, lv_obj_t *btn,
 
 static void _create_tab_about(lv_theme_t * th, lv_obj_t * parent)
 {
+	(void)th;
 	lv_obj_t * lbl_credits = lv_label_create(parent, NULL);
 
-	lv_obj_align(lbl_credits, NULL, LV_ALIGN_IN_TOP_LEFT, LV_DPI / 2, LV_DPI / 2);
+	lv_obj_set_pos(lbl_credits, 24, 16);
 	lv_label_set_style(lbl_credits, &monospace_text);
 	lv_label_set_recolor(lbl_credits, true);
 	lv_label_set_static_text(lbl_credits,
@@ -1574,46 +1575,6 @@ static void _create_tab_about(lv_theme_t * th, lv_obj_t * parent)
 		"   Copyright (c) 2018, M4xw"
 	);
 
-	lv_obj_t * lbl_octopus = lv_label_create(parent, NULL);
-	lv_obj_align(lbl_octopus, lbl_credits, LV_ALIGN_OUT_RIGHT_TOP, -LV_DPI / 10, 0);
-	lv_label_set_style(lbl_octopus, &monospace_text);
-	lv_label_set_recolor(lbl_octopus, true);
-
-	lv_label_set_static_text(lbl_octopus,
-		"\n#00CCFF                          ___#\n"
-		"#00CCFF                       .-'   `'.#\n"
-		"#00CCFF                      /         \\#\n"
-		"#00CCFF                      |         ;#\n"
-		"#00CCFF                      |         |           ___.--,#\n"
-		"#00CCFF             _.._     |0) = (0) |    _.---'`__.-( (_.#\n"
-		"#00CCFF      __.--'`_.. '.__.\\    '--. \\_.-' ,.--'`     `\"\"`#\n"
-		"#00CCFF     ( ,.--'`   ',__ /./;   ;, '.__.'`    __#\n"
-		"#00CCFF     _`) )  .---.__.' / |   |\\   \\__..--\"\"  \"\"\"--.,_#\n"
-		"#00CCFF    `---' .'.''-._.-'`_./  /\\ '.  \\ _.--''````'''--._`-.__.'#\n"
-		"#00CCFF          | |  .' _.-' |  |  \\  \\  '.               `----`#\n"
-		"#00CCFF           \\ \\/ .'     \\  \\   '. '-._)#\n"
-		"#00CCFF            \\/ /        \\  \\    `=.__`'-.#\n"
-		"#00CCFF            / /\\         `) )    / / `\"\".`\\#\n"
-		"#00CCFF      , _.-'.'\\ \\        / /    ( (     / /#\n"
-		"#00CCFF       `--'`   ) )    .-'.'      '.'.  | (#\n"
-		"#00CCFF              (/`    ( (`          ) )  '-;    ##00FFCC [switchbrew]#\n"
-		"#00CCFF               `      '-;         (-'#"
-	);
-
-	lv_obj_t *hekate_img = lv_img_create(parent, NULL);
-	lv_img_set_src(hekate_img, &hekate_logo);
-	lv_obj_align(hekate_img, lbl_octopus, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI * 2 / 3);
-
-	lv_obj_t *ctcaer_img = lv_img_create(parent, NULL);
-	lv_img_set_src(ctcaer_img, &ctcaer_logo);
-	lv_obj_align(ctcaer_img, lbl_octopus, LV_ALIGN_OUT_BOTTOM_RIGHT, 0, LV_DPI * 2 / 3);
-
-	char version[32];
-	s_printf(version, "Nyx %s%d.%d.%d%c", NYX_VER_RL ? "v" : "", NYX_VER_MJ, NYX_VER_MN, NYX_VER_HF, NYX_VER_RL > 'A' ? NYX_VER_RL : 0);
-	lv_obj_t * lbl_ver = lv_label_create(parent, NULL);
-	lv_obj_align(lbl_ver, ctcaer_img, LV_ALIGN_OUT_BOTTOM_RIGHT, -LV_DPI / 20, LV_DPI / 4);
-	lv_label_set_style(lbl_ver, &monospace_text);
-	lv_label_set_text(lbl_ver, version);
 }
 
 static void _update_status_bar(void *params)
@@ -1912,6 +1873,9 @@ static lv_res_t _uefi_more_entries(lv_obj_t *btn)
 }
 
 static lv_obj_t *exo_tabview;
+enum { EXO_PAGE_ABOUT, EXO_PAGE_BOOT, EXO_PAGE_TOOLS, EXO_PAGE_HARDWARE,
+       EXO_PAGE_SETUP, EXO_PAGE_VIRTUAL, EXO_PAGE_USB, EXO_PAGE_MANAGEMENT, EXO_PAGE_COUNT };
+static lv_obj_t *exo_nav[EXO_PAGE_COUNT];
 
 /* Read-only, bounded media inventory. Never auto-boot or create files.
  * Existing emuMMC tools remain a separate native workflow. */
@@ -2039,21 +2003,21 @@ done:
 static lv_res_t _uefi_setup(lv_obj_t *btn)
 {
 	(void)btn;
-	lv_tabview_set_tab_act(exo_tabview, 4, false);
+	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_SETUP, false);
 	return LV_RES_OK;
 }
 
 static lv_res_t _uefi_tools(lv_obj_t *btn)
 {
 	(void)btn;
-	lv_tabview_set_tab_act(exo_tabview, 2, false);
+	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_TOOLS, false);
 	return LV_RES_OK;
 }
 
 static lv_res_t _uefi_hardware(lv_obj_t *btn)
 {
 	(void)btn;
-	lv_tabview_set_tab_act(exo_tabview, 3, false);
+	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_HARDWARE, false);
 	return LV_RES_OK;
 }
 
@@ -2102,18 +2066,20 @@ void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 	lv_obj_t *heading = lv_label_create(parent, NULL);
 	lv_obj_set_style(heading, &exo_heading);
 	lv_label_set_static_text(heading, title);
-	lv_obj_set_pos(heading, 48, 16);
+	lv_obj_set_pos(heading, 24, 12);
 	lv_obj_t *hint = lv_label_create(parent, NULL);
 	lv_obj_set_style(hint, &exo_sub);
 	lv_label_set_static_text(hint, subtitle);
-	lv_obj_set_pos(hint, 48, 51);
+	lv_label_set_long_mode(hint, LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(hint, 980);
+	lv_obj_set_pos(hint, 24, 46);
 }
 
 lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
                     const char *description, lv_action_t action)
 {
-	int x = 48 + column * 598;
-	int y = 85 + row * (description ? 116 : 65);
+	int x = 24;
+	int y = 88 + (column * 4 + row) * 62;
 	lv_obj_t *button = lv_btn_create(parent, NULL);
 	lv_btn_set_fit(button, false, false);
 	lv_btn_set_layout(button, LV_LAYOUT_OFF);
@@ -2122,19 +2088,22 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
 	lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &exo_normal);
 	lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &exo_pressed);
 	lv_btn_set_style(button, LV_BTN_STYLE_INA, &exo_disabled);
-	lv_obj_set_size(button, 574, 57);
+	lv_obj_set_size(button, 565, 52);
 	lv_obj_set_pos(button, x, y);
 	lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);
 	lv_obj_t *text = lv_label_create(button, NULL);
+	lv_obj_set_style(text, &exo_sub);
 	lv_label_set_recolor(text, true);
 	lv_label_set_static_text(text, label);
-	lv_obj_align(text, NULL, LV_ALIGN_IN_LEFT_MID, 20, 0);
+	lv_obj_align(text, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
 	if (description)
 	{
 		lv_obj_t *detail = lv_label_create(parent, NULL);
 		lv_obj_set_style(detail, &exo_sub);
 		lv_label_set_static_text(detail, description);
-		lv_obj_set_pos(detail, x + 8, y + 62);
+		lv_label_set_long_mode(detail, LV_LABEL_LONG_BREAK);
+		lv_obj_set_width(detail, 388);
+		lv_obj_set_pos(detail, 610, y + 3);
 	}
 	return button;
 }
@@ -2142,7 +2111,7 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
 static lv_res_t _uefi_virtual_platform(lv_obj_t *btn)
 {
 	(void)btn;
-	lv_tabview_set_tab_act(exo_tabview, 5, false);
+	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_VIRTUAL, false);
 	return LV_RES_OK;
 }
 
@@ -2181,7 +2150,7 @@ static void _create_tab_usb(lv_obj_t *parent)
 static lv_res_t _uefi_usb(lv_obj_t *btn)
 {
 	(void)btn;
-	lv_tabview_set_tab_act(exo_tabview, 6, false);
+	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_USB, false);
 	return LV_RES_OK;
 }
 
@@ -2191,25 +2160,71 @@ static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 	exo_ui_page(parent, "EXOBOOT  |  Firmware Boot Menu",
 	            "Select a boot source or configure the platform");
 
-	static const struct { const char *name; lv_action_t action; } entries[] = {
-		{"Boot Manager", _uefi_boot_manager},
-		{"Setup Utility", _uefi_setup},
-		{"Additional Boot Entries", _uefi_more_entries},
-		{"Hardware Information", _uefi_hardware},
-		{"Boot Payload From SD", _create_mbox_payloads},
-		{"Storage / USB / Tools", _uefi_tools},
-		{"USB Services", _uefi_usb},
-		{"Virtual Platform", _uefi_virtual_platform},
-		{"emuMMC Manager", create_win_emummc_tools},
-		{"Inspect Virtual Disks", _uefi_disks},
-		{"Display / Input Settings", create_win_nyx_options},
-		{"Export EXR Frame", _exo_save_frame},
-		{"Reload Exoboot", _create_mbox_reload},
-		{"Reboot", _create_mbox_reboot},
-		{"Power Off", _create_mbox_poweroff}
+	exo_ui_row(parent, 0, 0, "Boot Manager", "Launch a configured operating system.", _uefi_boot_manager);
+	exo_ui_row(parent, 0, 1, "Additional Boot Entries", "Browse additional configuration files.", _uefi_more_entries);
+	exo_ui_row(parent, 0, 2, "Boot Payload From SD", "Select a native payload file; not a generic EFI loader.", _create_mbox_payloads);
+	exo_ui_row(parent, 0, 3, "Setup Utility", "Configure boot and platform options.", _uefi_setup);
+}
+
+static void _create_tab_management(lv_obj_t *parent)
+{
+	exo_ui_page(parent, "Management", "Firmware maintenance and power actions");
+	exo_ui_row(parent, 0, 0, "Export EXR Frame", "Save a diagnostic screenshot.", _exo_save_frame);
+	exo_ui_row(parent, 0, 1, "Reload Exoboot", "Reload the isolated Exoboot update channel.", _create_mbox_reload);
+	exo_ui_row(parent, 0, 2, "Reboot", "Restart the device.", _create_mbox_reboot);
+	exo_ui_row(parent, 0, 3, "Power Off", "Shut down the device.", _create_mbox_poweroff);
+}
+
+static lv_res_t _uefi_about(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_ABOUT, false);
+	return LV_RES_OK;
+}
+static lv_res_t _uefi_home(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_BOOT, false);
+	return LV_RES_OK;
+}
+static lv_res_t _uefi_management(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_MANAGEMENT, false);
+	return LV_RES_OK;
+}
+
+static void _exo_create_sidebar(lv_obj_t *scr)
+{
+	static const struct { unsigned page; const char *name; lv_action_t action; } routes[] = {
+		{ EXO_PAGE_BOOT, "Boot Menu", _uefi_home },
+		{ EXO_PAGE_SETUP, "Setup Utility", _uefi_setup },
+		{ EXO_PAGE_HARDWARE, "Hardware", _uefi_hardware },
+		{ EXO_PAGE_TOOLS, "Storage / Tools", _uefi_tools },
+		{ EXO_PAGE_USB, "USB", _uefi_usb },
+		{ EXO_PAGE_VIRTUAL, "Virtual Platform", _uefi_virtual_platform },
+		{ EXO_PAGE_MANAGEMENT, "Management", _uefi_management },
+		{ EXO_PAGE_ABOUT, "About", _uefi_about },
 	};
-	for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); i++)
-		exo_ui_row(parent, i % 2, i / 2, entries[i].name, NULL, entries[i].action);
+	for (unsigned i = 0; i < sizeof(routes) / sizeof(routes[0]); ++i)
+	{
+		lv_obj_t *button = lv_btn_create(scr, NULL);
+		lv_btn_set_fit(button, false, false);
+		lv_btn_set_layout(button, LV_LAYOUT_OFF);
+		lv_btn_set_style(button, LV_BTN_STYLE_REL, &exo_normal);
+		lv_btn_set_style(button, LV_BTN_STYLE_PR, &exo_pressed);
+		lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &exo_pressed);
+		lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &exo_pressed);
+		lv_obj_set_size(button, 218, 52);
+		lv_obj_set_pos(button, 12, 76 + i * 62);
+		lv_btn_set_action(button, LV_BTN_ACTION_CLICK, routes[i].action);
+		lv_obj_t *label = lv_label_create(button, NULL);
+		lv_obj_set_style(label, &exo_sub);
+		lv_label_set_static_text(label, routes[i].name);
+		lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
+		exo_nav[routes[i].page] = button;
+	}
+	lv_btn_set_state(exo_nav[EXO_PAGE_BOOT], LV_BTN_STATE_TGL_REL);
 }
 
 static lv_res_t _save_options_action(lv_obj_t *btn)
@@ -2340,7 +2355,10 @@ void nyx_check_ini_changes()
 
 static lv_res_t _show_hide_save_button(lv_obj_t *tv, uint16_t tab_idx)
 {
-	if (tab_idx == 4) // Options.
+	for (unsigned i = 0; i < EXO_PAGE_COUNT; ++i)
+		if (exo_nav[i])
+			lv_btn_set_state(exo_nav[i], i == tab_idx ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
+	if (tab_idx == EXO_PAGE_SETUP) // Options.
 	{
 		lv_btn_set_action(status_bar.mid, LV_BTN_ACTION_CLICK, _save_options_action);
 		lv_obj_set_opa_scale(status_bar.mid, LV_OPA_COVER);
@@ -2472,23 +2490,19 @@ static void _nyx_main_menu(lv_theme_t * th)
 	base_bg_style.body.grad_color = base_bg_style.body.main_color;
 	lv_cont_set_style(cnr, &base_bg_style);
 	lv_obj_set_size(cnr, LV_HOR_RES, LV_VER_RES);
-
 	if (hekate_bg)
 	{
 		lv_obj_t *img = lv_img_create(cnr, NULL);
 		lv_img_set_src(img, hekate_bg);
 	}
 
-	// Add tabview page to screen.
+	// Hide the legacy horizontal tab strip; the vertical router owns navigation.
 	lv_obj_t *tv = lv_tabview_create(scr, NULL);
 	exo_tabview = tv;
-	if (hekate_bg)
-	{
-		lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BTN_PR, &tabview_btn_pr);
-		lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BTN_TGL_PR, &tabview_btn_tgl_pr);
-	}
 	lv_tabview_set_sliding(tv, false);
-	lv_obj_set_size(tv, LV_HOR_RES, LV_VER_RES);
+	lv_tabview_set_btns_hidden(tv, true);
+	lv_obj_set_size(tv, 1040, 592);
+	lv_obj_set_pos(tv, 240, 64);
 
 	// Add all tabs content.
 	char version[32];
@@ -2511,6 +2525,13 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *tab_options = lv_tabview_add_tab(tv, "Setup Utility");
 	lv_obj_t *tab_virtual = lv_tabview_add_tab(tv, "Virtual Platform");
 	lv_obj_t *tab_usb = lv_tabview_add_tab(tv, "USB");
+	lv_obj_t *tab_management = lv_tabview_add_tab(tv, "Management");
+	lv_obj_t *pages[] = { tab_about, tab_home, tab_tools, tab_info, tab_options, tab_virtual, tab_usb, tab_management };
+	for (unsigned i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i)
+	{
+		lv_page_set_style(pages[i], LV_PAGE_STYLE_BG, &no_padding);
+		lv_page_set_style(pages[i], LV_PAGE_STYLE_SCRL, &no_padding);
+	}
 
 	_create_tab_about(th, tab_about);
 	_create_tab_home(th, tab_home);
@@ -2519,8 +2540,14 @@ static void _nyx_main_menu(lv_theme_t * th)
 	create_tab_options(th, tab_options);
 	_create_tab_virtual_platform(tab_virtual);
 	_create_tab_usb(tab_usb);
+	_create_tab_management(tab_management);
+	_exo_create_sidebar(scr);
+	lv_obj_t *title = lv_label_create(scr, NULL);
+	lv_obj_set_style(title, &exo_heading);
+	lv_label_set_text(title, version);
+	lv_obj_set_pos(title, 24, 16);
 
-	lv_tabview_set_tab_act(tv, 1, false);
+	lv_tabview_set_tab_act(tv, EXO_PAGE_BOOT, false);
 
 	// Create status bar.
 	_create_status_bar(th);

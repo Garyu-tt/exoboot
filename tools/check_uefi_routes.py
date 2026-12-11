@@ -10,7 +10,7 @@ ROUTES = {
     "gui.c": (
         "_uefi_boot_manager", "_uefi_more_entries", "_create_mbox_payloads",
         "_uefi_setup", "_uefi_hardware", "_uefi_tools", "_uefi_iso",
-        "_uefi_disks", "create_win_emummc_tools", "create_win_nyx_options",
+        "_uefi_disks", "create_win_emummc_tools",
         "_exo_save_frame", "_create_mbox_reload", "_create_mbox_reboot",
         "_create_mbox_poweroff", "_uefi_virtual_platform", "_uefi_usb",
         "action_ums_sd_read_only", "action_ums_sd", "exo_open_usb_tools",
@@ -43,6 +43,20 @@ class FirmwareRoutes(unittest.TestCase):
             for callback in callbacks:
                 with self.subTest(file=file, callback=callback):
                     self.assertRegex(source, r",\s*" + re.escape(callback) + r"\s*[})]")
+
+    def test_vertical_shell_routes(self):
+        gui = (FRONT / "gui.c").read_text()
+        self.assertIn("lv_tabview_set_btns_hidden(tv, true);", gui)
+        self.assertIn("lv_tabview_set_sliding(tv, false);", gui)
+        self.assertIn("lv_obj_set_size(tv, 1040, 592);", gui)
+        self.assertIn("lv_obj_set_pos(tv, 240, 64);", gui)
+        nav = gui.split("static void _exo_create_sidebar", 1)[1].split("static lv_res_t _save_options_action", 1)[0]
+        entries = re.findall(r'\{\s*(EXO_PAGE_\w+),\s*"[^"]+",\s*_uefi_\w+\s*\}', nav)
+        self.assertEqual(len(entries), 8)
+        self.assertEqual(len(set(entries)), 8)
+        home = gui.split("static void _create_tab_home", 1)[1].split("static void _create_tab_management", 1)[0]
+        self.assertEqual(home.count("exo_ui_row("), 4)
+        self.assertNotIn("_create_mbox_poweroff", home)
 
     def test_explicit_backup_restore_modes(self):
         source = (FRONT / "gui_emmc_tools.c").read_text()

@@ -23,3 +23,21 @@ Keep existing Hekate/Nyx operations and configuration semantics, including expli
 Use simple reusable list, field, section, focus and confirmation components. Target 1280x720, touch, D-pad/controller and physical-button navigation where supported. Controller focus traversal and visual states must be tested on hardware, not inferred from touch callbacks.
 
 Acceptance: map every legacy operation to a route; run existing CI and firmware build; verify matching payload/GUI on Tegra, touch/controller navigation, SD/USB, power/reload, boot and recovery, then migrate remaining legacy subpages. No assertion of full UEFI compliance, x86 Linux boot, or unimplemented virtual services.
+
+## R2 first migration slice (issue #121)
+
+- The LVGL tab container is retained internally for native callbacks but its
+  horizontal strip is hidden. Eight persistent sidebar routes select pages.
+- The 1280x720 shell reserves x=0..239 for navigation, x=240..1279 for the
+  content viewport, y=0..63 for the header, y=656..719 for the existing status bar.
+- The Boot Menu has four entry actions; power/reload/frame export move to Management,
+  emuMMC stays in Virtual Platform and display/input remains in Setup Utility.
+- Each service row occupies one line of the content list with adjacent wrapped
+  help; the current controls remain bound to the original native callbacks.
+- About retains upstream credits without the legacy artwork. Existing wallpaper
+  and configuration semantics are retained.
+
+This is a migration slice, not complete Setup Utility parity. Native subdialogs,
+parameter registry, selected-item contextual help, generic EFI Boot From File,
+and hardware/MEAPI screenshot acceptance remain pending. See issue #121 and
+the original reference album: https://imgur.com/a/more-steam-deck-bios-m19Y56D .

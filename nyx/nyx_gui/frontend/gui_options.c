@@ -1664,19 +1664,21 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 
 	lv_obj_t *delay = lv_label_create(parent, NULL);
 	lv_label_set_static_text(delay, "Boot Time Delay");
-	lv_obj_set_pos(delay, 56, 210);
+	lv_obj_set_pos(delay, 36, 164);
 	lv_obj_t *ddlist = lv_ddlist_create(parent, NULL);
 	lv_ddlist_set_draw_arrow(ddlist, true);
 	lv_ddlist_set_options(ddlist,
 		"No bootlogo\n1 second\n2 seconds\n3 seconds\n4 seconds\n5 seconds\n6 seconds");
 	lv_ddlist_set_selected(ddlist, h_cfg.bootwait <= 6 ? h_cfg.bootwait : 6);
 	lv_obj_set_width(ddlist, 230);
-	lv_obj_set_pos(ddlist, 380, 203);
+	lv_obj_set_pos(ddlist, 350, 153);
 	lv_ddlist_set_action(ddlist, _autoboot_delay_action);
 	lv_obj_t *delay_hint = lv_label_create(parent, NULL);
 	lv_obj_set_style(delay_hint, &hint_small_style_white);
 	lv_label_set_static_text(delay_hint, "Hold VOL- during boot to enter the menu.");
-	lv_obj_set_pos(delay_hint, 56, 263);
+	lv_label_set_long_mode(delay_hint, LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(delay_hint, 388);
+	lv_obj_set_pos(delay_hint, 610, 153);
 
 	lv_obj_t *nogc = exo_ui_row(parent, 0, 2, SYMBOL_CHIP" Auto NoGC #00FFC9   ON #",
 	                           "Automatically apply the NoGC patch when needed.", auto_nogc_toggle);
@@ -1684,13 +1686,13 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 	                            "Power off after a HOS shutdown wakeup.", auto_hos_poweroff_toggle);
 	lv_obj_t *brightness = lv_label_create(parent, NULL);
 	lv_label_set_static_text(brightness, "Backlight");
-	lv_obj_set_pos(brightness, 654, 210);
+	lv_obj_set_pos(brightness, 36, 412);
 	lv_obj_t *slider = lv_slider_create(parent, NULL);
-	lv_obj_set_width(slider, 325);
+	lv_obj_set_width(slider, 300);
 	lv_bar_set_range(slider, 30, 220);
 	lv_bar_set_value(slider, h_cfg.backlight);
 	lv_slider_set_action(slider, _slider_brightness_action);
-	lv_obj_set_pos(slider, 880, 210);
+	lv_obj_set_pos(slider, 270, 412);
 	lv_obj_t *r2p = exo_ui_row(parent, 1, 2, SYMBOL_REFRESH" Update Reboot 2 Payload #00FFC9   ON #",
 	                          "Update the HOS reboot payload for supported boot entries.", _update_r2p_action);
 
