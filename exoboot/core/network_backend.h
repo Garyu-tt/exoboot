@@ -3,6 +3,7 @@
 #define EXO_NETWORK_BACKEND_H
 #include "network_transport.h"
 #include "../../bdk/net/meapi_fullmac.h"
+#include "../../bdk/net/meapi_fullmac_event.h"
 /* Normalized backend adapter. Requires an independently qualified transport.
  * No bus commands, firmware loading, radio control or secret capture.
  * All observations are serialized and supplied by the trusted backend;
@@ -81,6 +82,19 @@ static inline enum fm_escan_result nb_scan_event(struct nb_backend *b,uint32_t e
     if(!nb_live(b,epoch,now))return FM_ESCAN_IGNORED;
     return fm_escan_accept(&b->scan,&b->cache,epoch,sequence,sync_id,event,data,n,now);
 }
+/* Only transport-tagged firmware scan events for the expected interface.
+ * Do not use this adapter for arbitrary LAN frames. */
+static inline enum fm_escan_result nb_scan_wire(struct nb_backend *b,uint32_t epoch,
+    uint32_t sequence,uint16_t sync,uint8_t ifidx,uint8_t bsscfg,
+    const uint8_t *frame,size_t n,uint32_t now)
+{
+    struct fe_event e;enum fm_escan_event kind;
+    const uint8_t *data;size_t size;
+    if(!nb_live(b,epoch,now)||!b->scan.active||b->scan.sequence!=sequence||
+       b->scan.sync_id!=sync||!fe_decode(frame,n,&e)||e.ifidx!=ifidx||e.bsscfg!=bsscfg||
+       !fe_scan(&e,b->scan.version,sync,&kind,&data,&size))return FM_ESCAN_IGNORED;
+    return nb_scan_event(b,epoch,sequence,sync,kind,data,size,now);
+}
 static inline int nb_select(struct nb_backend *b,uint32_t epoch,uint32_t sequence,
     const struct wp_list *profiles,const uint8_t id[16],unsigned row,
     unsigned proof,uint32_t now,uint64_t *ticket)
@@ -126,6 +140,20 @@ static inline int nb_lost(struct nb_backend *b,uint32_t epoch,uint32_t event,
     if(!nb_live(b,epoch,now)||!ns_matches(&b->net.fabric.uplink,ticket)||
        !nb_event(b,epoch,event,now))return 0;
     return nt_link_lost(&b->net,ticket,now);
+}
+/* Link UP is not authentication and never starts DHCP. Only a separately
+ * qualified association observation may do so. Matching loss/failure
+ * events can retire the current connection, not a replacement session. */
+static inline int nb_link_wire(struct nb_backend *b,uint32_t epoch,uint32_t event,
+    uint64_t ticket,uint8_t ifidx,uint8_t bsscfg,const uint8_t *frame,size_t n,uint32_t now)
+{
+    struct fe_event e;
+    if(!nb_live(b,epoch,now)||!ns_matches(&b->net.fabric.uplink,ticket)||
+       !fe_decode(frame,n,&e)||e.ifidx!=ifidx||e.bsscfg!=bsscfg||
+       memcmp(e.peer,b->net.fabric.uplink.target.bssid,6))return 0;
+    if(e.kind!=FE_LINK_DOWN&&(e.kind!=FE_JOIN_FAILED||
+       b->net.fabric.uplink.phase!=NS_ASSOCIATING))return 0;
+    return nb_lost(b,epoch,event,ticket,now);
 }
 static inline int nb_retire(struct nb_backend *b,uint32_t epoch,uint32_t event,
     uint64_t ticket,int drained,uint32_t now)

@@ -38,6 +38,16 @@ static int send(void *ctx,enum nt_endpoint ep,uint64_t ticket,uint32_t gen,const
 }
 static void le32(uint8_t *p,uint32_t v)
 {for(unsigned i=0;i<4;i++)p[i]=v>>(i*8);}
+static size_t event_frame(uint8_t *out,uint32_t type,uint32_t status,unsigned flags,
+    const uint8_t *payload,size_t n)
+{
+    memset(out,0,FE_HEADER+n);out[12]=0x88;out[13]=0x6c;
+    out[14]=0x80;out[15]=1;out[20]=0x10;out[21]=0x18;out[23]=1;
+    out[25]=2;de_put16(out+26,flags);dc_put32(out+28,type);dc_put32(out+32,status);
+    dc_put32(out+44,n);out[48]=2;out[53]=1;
+    if(n)memcpy(out+FE_HEADER,payload,n);
+    return FE_HEADER+n;
+}
 static void record(uint8_t *raw)
 {
     const uint8_t rsn[]={48,18,1,0,0,15,172,4,1,0,0,15,172,4,1,0,0,15,172,2};
@@ -74,15 +84,24 @@ int main(void)
         memcpy(event+FM_ESCAN_HEADER,raw,sizeof raw);
         assert(nb_scan_begin(&b,7,1,5,109,0));
         assert(!nb_scan(&b,7,1,&r,1,0));
-        assert(nb_scan_event(&b,7,1,5,FM_ESCAN_PARTIAL,event,sizeof event,0)==FM_ESCAN_PENDING);
+        uint8_t evt[FE_HEADER+sizeof event+2];
+        size_t en=event_frame(evt,69,8,0,event,sizeof event);
+        assert(nb_scan_wire(&b,7,1,5,1,0,evt,en,0)==FM_ESCAN_IGNORED);
+        assert(nb_scan_wire(&b,7,1,6,0,0,evt,en,0)==FM_ESCAN_IGNORED);
+        assert(nb_scan_wire(&b,7,1,5,0,0,evt,en,0)==FM_ESCAN_PENDING);
         assert(!b.cache.count&&!nb_select(&b,7,1,&p,p.item[0].id,0,127,0,&t));
-        assert(nb_scan_event(&b,7,1,5,FM_ESCAN_SUCCESS,NULL,0,0)==FM_ESCAN_PUBLISHED);
+        en=event_frame(evt,69,0,0,NULL,0);
+        assert(nb_scan_wire(&b,7,1,5,0,0,evt,en,0)==FM_ESCAN_PUBLISHED);
         assert(b.cache.ap[0].security==NW_WPA2);
         assert(!nb_scan(&b,7,1,&r,1,0));
         assert(!nb_select(&b,7,2,&p,p.item[0].id,0,127,0,&t));
         assert(nb_select(&b,7,1,&p,p.item[0].id,0,127,0,&t));
         struct ns_target actual=b.net.fabric.uplink.target;
         assert(!nb_associated(&b,7,1,t+1,&actual,127,123,mac,1));
+        en=event_frame(evt,16,0,1,NULL,0);
+        assert(!nb_link_wire(&b,7,1,t,0,0,evt,en,1));
+        assert(b.net.fabric.uplink.phase==NS_ASSOCIATING&&!b.net.fabric.dhcp.sent);
+
         if(mode==0){
             actual.security=NW_OPEN;
             assert(!nb_associated(&b,7,1,t,&actual,127,123,mac,1));
@@ -123,7 +142,10 @@ int main(void)
         if(mode==3){assert(!nb_poll(&b,7,4003)&&b.fault&&!b.net.fabric.guest.link);cases++;continue;}
         assert(!nb_lost(&b,6,5,t,3004));
         assert(!nb_lost(&b,7,5,t+1,3004));
-        assert(nb_lost(&b,7,5,t,3004)&&b.net.fabric.uplink.phase==NS_DRAINING);
+        en=event_frame(evt,16,0,0,NULL,0);
+        assert(!nb_link_wire(&b,7,5,t+1,0,0,evt,en,3004));
+        evt[53]=2;assert(!nb_link_wire(&b,7,5,t,0,0,evt,en,3004));evt[53]=1;
+        assert(nb_link_wire(&b,7,5,t,0,0,evt,en,3004)&&b.net.fabric.uplink.phase==NS_DRAINING);
         assert(!b.net.fabric.guest.link);
         if(mode==5){
             assert(!nb_poll(&b,7,5004)&&b.fault);cases++;continue;
@@ -167,5 +189,21 @@ int main(void)
     for(unsigned i=1;i<=30;i++)assert(nb_health(&b,7,i,1,i*1000));
     assert(nb_health(&b,7,31,1,30001)&&!b.scan.active);
     assert(!nb_scan(&b,7,4,&r,1,30001)&&nb_scan(&b,7,5,&r,1,30001));cases++;
+    uint8_t evt[FE_HEADER+FM_ESCAN_HEADER+2],payload[FM_ESCAN_HEADER]={0};
+    le32(payload,sizeof payload);le32(payload+4,109);payload[8]=5;
+    size_t en=event_frame(evt,69,0,0,payload,sizeof payload);
+    struct fe_event e={0};assert(fe_decode(evt,en,&e));struct fe_event old=e;
+    for(size_t n=0;n<en;n++){
+        assert(!fe_decode(evt,n,&e)&&!memcmp(&old,&e,sizeof e));cases++;
+    }
+    const unsigned bad[]={12,13,14,15,18,19,20,21,22,23,24,25,44};
+    for(unsigned i=0;i<sizeof bad/sizeof bad[0];i++){
+        evt[bad[i]]^=1;assert(!fe_decode(evt,en,&e));evt[bad[i]]^=1;cases++;
+    }
+    enum fm_escan_event k;const uint8_t *data;size_t size;
+    assert(fe_scan(&e,109,5,&k,&data,&size)&&k==FM_ESCAN_SUCCESS&&!data&&!size);
+    assert(!fe_scan(&e,109,6,&k,&data,&size));cases++;
+    evt[en]=evt[en+1]=0;assert(fe_decode(evt,en+2,&e));
+    evt[en+1]=1;assert(!fe_decode(evt,en+2,&e));cases++;
     printf("FullMAC normalized backend lifecycle: %u cases PASS (%u frames)\n",cases,frames);
 }
