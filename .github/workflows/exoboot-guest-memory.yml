@@ -12,3 +12,5 @@ jobs:
       - run: |
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_guest_memory.c -o /tmp/exo-gmem
           /tmp/exo-gmem
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_virtqueue_split.c -o /tmp/exo-vq
+          /tmp/exo-vq
