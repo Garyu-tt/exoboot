@@ -14,3 +14,5 @@ jobs:
           /tmp/exo-gmem
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_virtqueue_split.c -o /tmp/exo-vq
           /tmp/exo-vq
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_virtio_net.c -o /tmp/exo-vn
+          /tmp/exo-vn
