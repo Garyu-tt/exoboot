@@ -11,12 +11,30 @@ static inline int wd_begin(struct wd_draft *d,const struct wp_list *list)
     if(!wp_encode(list,check,sizeof check))return 0;
     *d=(struct wd_draft){.original=*list,.list=*list,.active=1};return 1;
 }
+/* Compare canonical public records, not padding or unused entries. */
+enum wd_state { WD_INACTIVE,WD_INVALID,WD_CONFIRM_REMOVE,WD_CLEAN,WD_DIRTY };
+static inline enum wd_state wd_state(const struct wd_draft *d)
+{
+    if(!d||!d->active)return WD_INACTIVE;
+    if((d->list.count && d->selected>=d->list.count) ||
+       (!d->list.count && (d->selected||d->armed)))return WD_INVALID;
+    uint8_t a[WP_LIMIT],b[WP_LIMIT];
+    size_t na=wp_encode(&d->original,a,sizeof a),nb=wp_encode(&d->list,b,sizeof b);
+    if(!na||!nb)return WD_INVALID;
+    if(d->armed)return WD_CONFIRM_REMOVE;
+    return na==nb&&!memcmp(a,b,na)?WD_CLEAN:WD_DIRTY;
+}
 static inline void wd_close(struct wd_draft *d)
 {if(d)*d=(struct wd_draft){0};}
 static inline int wd_step(struct wd_draft *d,enum wd_action action)
 {
-    if(!d||!d->active||action>=WD_ACTIONS||d->list.count>WP_MAX)return 0;
-    if(action==WD_RESET){d->list=d->original;d->selected=d->armed=0;return 1;}
+    if(!d||!d->active||(unsigned)action>=WD_ACTIONS)return 0;
+    if(action==WD_RESET){
+        uint8_t check[WP_LIMIT];
+        if(!wp_encode(&d->original,check,sizeof check))return 0;
+        d->list=d->original;d->selected=d->armed=0;return 1;
+    }
+    if(d->list.count>WP_MAX)return 0;
     if(!d->list.count||d->selected>=d->list.count)return 0;
     struct wp_profile *p=&d->list.item[d->selected];
     if(action!=WD_REMOVE)d->armed=0;

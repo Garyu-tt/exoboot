@@ -3013,10 +3013,14 @@ static lv_res_t _exo_wlan_saved(lv_obj_t *btn)
 
 static void _exo_wlan_draft_update(void)
 {
-    if(!wlan_draft_win)return;
+    if(!wlan_draft_win||!wlan_draft.active||!wlan_draft_status)return;
+    enum wd_state state=wd_state(&wlan_draft);
     struct wp_list *list=&wlan_draft.list;
     char text[160];
-    if(list->count){
+    if(state==WD_INVALID){
+        lv_label_set_text(wlan_draft_title,"Invalid draft");
+        s_printf(text,"Reset draft to restore original snapshot");
+    }else if(list->count){
         const struct wp_profile *p=&list->item[wlan_draft.selected];
         struct nw_ap ap={.ssid_len=p->len};memcpy(ap.ssid,p->ssid,32);
         char name[NW_SSID_DISPLAY_SIZE];
@@ -3029,11 +3033,14 @@ static void _exo_wlan_draft_update(void)
         s_printf(text,"0 profiles");
     }
     lv_label_set_text(wlan_draft_meta,text);
-    exo_status_set(wlan_draft_status,wlan_draft.armed?EXO_STATUS_WARNING:EXO_STATUS_NEUTRAL,
-        wlan_draft.armed?"Press Remove again to remove metadata from draft only.":
-        "RAM draft only. Reset or close to discard. SD save unavailable.");
+    exo_status_set(wlan_draft_status,
+        state==WD_CLEAN?EXO_STATUS_NEUTRAL:EXO_STATUS_WARNING,
+        state==WD_INVALID?"Invalid draft. Reset to restore the original snapshot.":
+        state==WD_CONFIRM_REMOVE?"Press Remove again to remove metadata from draft only.":
+        state==WD_DIRTY?"Unsaved changes in RAM. Reset or close to discard.":
+        "No changes to the original profile snapshot.");
     for(unsigned i=0;i<WD_ACTIONS;i++){
-        bool enabled=i==WD_RESET||list->count!=0;
+        bool enabled=i==WD_RESET||(state!=WD_INVALID&&list->count!=0);
         lv_obj_set_click(wlan_draft_buttons[i],enabled);
         lv_btn_set_state(wlan_draft_buttons[i],enabled?LV_BTN_STATE_REL:LV_BTN_STATE_INA);
     }
@@ -3042,7 +3049,9 @@ static lv_res_t _exo_wlan_draft_action(lv_obj_t *btn)
 {
     if(!wlan_draft_win||_exo_detail_window_target()!=wlan_draft_win)return LV_RES_OK;
     for(unsigned i=0;i<WD_ACTIONS;i++)if(btn==wlan_draft_buttons[i]){
-        wd_step(&wlan_draft,(enum wd_action)i);_exo_wlan_draft_update();break;
+        if(i==WD_RESET||wd_state(&wlan_draft)!=WD_INVALID)
+            wd_step(&wlan_draft,(enum wd_action)i);
+        _exo_wlan_draft_update();break;
     }
     return LV_RES_OK;
 }
@@ -3061,12 +3070,15 @@ static lv_res_t _exo_wlan_edit(lv_obj_t *btn)
     lv_obj_t *content=lv_win_get_content(wlan_draft_win);
     exo_ui_page(content,"Edit saved network policies",source==WP_RECOVERED?
         "Backup snapshot. RAM only; no connection or credential changes.":
-        "Changes are temporary; no connection or credential changes.");
+        source==WP_PRIMARY?"Saved profile snapshot. RAM only; no connection changes.":
+        "No committed profiles loaded. RAM only; no connection changes.");
     if(state!=WP_OK&&state!=WP_MISSING){
         lv_obj_t *status=lv_label_create(content,NULL);
         lv_label_set_long_mode(status,LV_LABEL_LONG_BREAK);
         lv_obj_set_width(status,950);lv_obj_set_pos(status,24,96);
-        exo_status_set(status,EXO_STATUS_WARNING,"Profile file invalid or unavailable. Editing disabled.");
+        exo_status_set(status,EXO_STATUS_WARNING,state==WP_INVALID?
+            "Profile record invalid. No changes made; editing disabled.":
+            "SD or profile read error. No changes made; editing disabled.");
         return LV_RES_OK;
     }
     if(!wd_begin(&wlan_draft,&list))return LV_RES_OK;
@@ -3087,6 +3099,11 @@ static lv_res_t _exo_wlan_edit(lv_obj_t *btn)
     lv_obj_set_width(wlan_draft_status,950);lv_obj_set_pos(wlan_draft_status,24,376);
     lv_obj_t *save=_exo_wlan_key_button(content,24,436,306,"Save to SD (unavailable)",NULL);
     lv_obj_set_click(save,false);lv_btn_set_state(save,LV_BTN_STATE_INA);
+    lv_obj_t *gate=lv_label_create(content,NULL);
+    lv_obj_set_style(gate,&hint_small_style_white);
+    lv_label_set_long_mode(gate,LV_LABEL_LONG_BREAK);
+    lv_obj_set_width(gate,620);lv_obj_set_pos(gate,350,436);
+    lv_label_set_text(gate,"SD writes unavailable: storage hardware qualification pending.");
     _exo_wlan_draft_update();return LV_RES_OK;
 }
 

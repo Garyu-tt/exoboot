@@ -381,6 +381,12 @@ int main(void){
                          "Save to SD (unavailable)","lv_obj_set_click(save,false)"):
             self.assertIn(expected,body)
         self.assertNotIn("wp_save(",body)
+        self.assertNotIn("wd_sd_save(",body)
+        self.assertIn("storage hardware qualification pending",body)
+        update=function(GUI,"static void _exo_wlan_draft_update")
+        self.assertIn("wd_state(&wlan_draft)",update)
+        self.assertIn("Unsaved changes in RAM",update)
+        self.assertIn("No changes to the original profile snapshot",update)
         self.assertIn("_exo_wlan_draft_cleanup(obj)",GUI)
         self.assertLessEqual(88+7*62+52,592)
         self.assertLessEqual(436+52,540)
