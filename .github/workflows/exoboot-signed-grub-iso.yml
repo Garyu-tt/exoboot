@@ -13,12 +13,26 @@ permissions:
 
 jobs:
   signed-grub-iso:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    env:
+      EXPECTED_HOST_ARCH: ${{ matrix.arch }}
     container: debian:trixie
     timeout-minutes: 10
     steps:
       - name: Install host-only fixture tools
         run: |
+          set -eu
+          actual_arch=$(dpkg --print-architecture)
+          test "$actual_arch" = "$EXPECTED_HOST_ARCH"
+          if [ "$actual_arch" != amd64 ]; then dpkg --add-architecture amd64; fi
           apt-get update
           apt-get install -y --no-install-recommends bash build-essential ca-certificates dosfstools genisoimage git libssl-dev mtools python3 sbsigntool
       - uses: actions/checkout@v4
@@ -38,7 +52,7 @@ jobs:
           fixture_dir=$(mktemp -d)
           trap 'rm -rf -- "$fixture_dir"' EXIT
           cd "$fixture_dir"
-          apt-get download 'grub-efi-amd64-signed=1+2.12+9+deb13u4' 'shim-unsigned=16.1-2~deb13u1'
+          apt-get download 'grub-efi-amd64-signed:amd64=1+2.12+9+deb13u4' 'shim-unsigned:amd64=16.1-2~deb13u1'
           dpkg-deb -x grub-efi-amd64-signed_*.deb grub
           dpkg-deb -x shim-unsigned_*.deb shim
           image=$fixture_dir/grub/usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed
