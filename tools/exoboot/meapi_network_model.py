@@ -54,7 +54,7 @@ class Fabric:
             self.macs[role]=":".join(f"{x:02x}" for x in data)
         if len(set(self.macs.values()))!=len(ROLES):raise ValueError("MAC collision")
         self.profiles={};self.guest=None;self.owner=None
-        self.epoch=0;self.network_id=None;self.mode=Mode.ISOLATED
+        self.epoch=0;self.topology_revision=0;self.network_id=None;self.mode=Mode.ISOLATED
         self.subnet=None;self.router=None;self.addresses={}
     def claim(self,owner):
         if not isinstance(owner,str) or not owner:raise ValueError("owner required")
@@ -75,7 +75,7 @@ class Fabric:
         if guest is not None and guest not in GUESTS:raise ValueError("unknown guest")
         if self.guest!=guest:
             if self.guest is not None:self.addresses.pop(self.guest,None)
-            self.guest=guest
+            self.guest=guest;self.topology_revision+=1
     def set_profile(self,network_id,mode,role,profile):
         if not isinstance(network_id,str) or not network_id or len(network_id)>128 or role not in ROLES or not isinstance(profile,IPv4Profile):
             raise ValueError("invalid network profile")
