@@ -1433,7 +1433,7 @@ void reload_nyx(lv_obj_t *obj, bool force)
 		sd_mount();
 
 		// Check that Nyx still exists.
-		if (f_stat("bootloader/sys/exoboot-nyx.bin", NULL))
+		if (f_stat(EXO_NYX_PATH, NULL))
 		{
 			sd_unmount();
 
@@ -1699,7 +1699,7 @@ static lv_res_t _create_mbox_reload(lv_obj_t *btn)
 		{"Cancel", _exo_dialog_close, false}, {"Reload", _exo_reload_confirm, false}
 	};
 	_exo_dialog_panel(exo_ui_modal_backdrop(lv_layer_top()), "Reload Exoboot?",
-	                  "Restart the firmware and check bootloader/exoboot-update.bin for updates.",
+	                  EXO_STORAGE_PROFILE==EXO_PROFILE_SAFE?"Safe IPL auto-update is disabled; use the matching payload.":"Restart the firmware and check bootloader/exoboot-update.bin for updates.",
 	                  false, actions, ARRAY_SIZE(actions));
 	return LV_RES_OK;
 }

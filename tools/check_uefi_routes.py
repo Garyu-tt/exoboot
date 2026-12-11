@@ -314,8 +314,12 @@ class FirmwareRoutes(unittest.TestCase):
 
     def test_separate_boot_channels(self):
         source = (ROOT / "bootloader/main.c").read_text()
-        for path in ("bootloader/exoboot-update.bin", "bootloader/sys/exoboot-nyx.bin"):
-            self.assertIn('"' + path + '"', source)
+        self.assertIn('"bootloader/exoboot-update.bin"', source)
+        self.assertIn('EXO_NYX_PATH', source)
+        profiles = (ROOT / "exoboot/core/profile_paths.h").read_text()
+        for path in ("bootloader/sys/exoboot-nyx.bin", "bootloader/sys/exoboot-safe-nyx.bin"):
+            self.assertIn('"' + path + '"', profiles)
+        self.assertIn("if(EXO_STORAGE_PROFILE==EXO_PROFILE_SAFE)return;", source)
         for path in ("bootloader/update.bin", "bootloader/sys/nyx.bin"):
             self.assertNotIn('"' + path + '"', source)
 

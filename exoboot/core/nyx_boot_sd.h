@@ -2,10 +2,11 @@
 #ifndef EXO_NYX_BOOT_SD_H
 #define EXO_NYX_BOOT_SD_H
 #include "nyx_boot_state.h"
+#include "profile_paths.h"
 #include <libs/fatfs/ff.h>
-#define NB_MANIFEST "exoboot/nyx-boot.sha256"
+#define NB_MANIFEST EXO_BOOT_MANIFEST
 static inline const char *nb_path(int slot){
-    return slot?"exoboot/nyx-boot.1":"exoboot/nyx-boot.0";
+    return slot?EXO_BOOT_JOURNAL1:EXO_BOOT_JOURNAL0;
 }
 /* 0 missing, 1 complete, -1 unreadable or malformed. */
 static inline int nb_read(const char *path,void *buf,unsigned len){

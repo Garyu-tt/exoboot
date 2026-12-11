@@ -66,10 +66,11 @@ static int exo_read(usb_ops_t *ops,u8 *buf,u32 len,void (*maintenance)(bool)){
 /* Publish only a new candidate after SHA256 of received bytes and readback.
  * Never replace the running Nyx, runtime, payload, or a previous candidate. */
 static unsigned exo_stage(u8 *buf,u32 len,u32 slot,const u8 *sha){
-    static const char *const part[]={NULL,"exoboot/usb-nyx.part","exoboot/usb-skrillex.part"};
-    static const char *const dst[]={NULL,"exoboot/usb-nyx.bin","exoboot/usb-skrillex.bin"};
+    static const char *const part[]={NULL,EXO_NYX_PART,"exoboot/usb-skrillex.part"};
+    static const char *const dst[]={NULL,EXO_NYX_STAGE,"exoboot/usb-skrillex.bin"};
     u8 actual[32] __attribute__((aligned(16)));
     if(slot<1||slot>2||!buf||!len||len>EXO_STAGE_MAX)return EXO_BAD_ARGUMENT;
+    if(slot==1&&!ma_image_valid(buf,len))return EXO_BAD_ARGUMENT;
     if(se_sha_hash_256_oneshot(actual,buf,len)||memcmp(actual,sha,32))return EXO_HASH;
     bool mount_here=!sd_get_card_mounted();
     if(mount_here&&sd_mount())return EXO_IO;
@@ -301,7 +302,7 @@ static struct ma_act_report admin_verify_old(void *c,const char *p){return admin
 static unsigned admin_move(void *ctx,const char *from,const char *to){(void)ctx;return f_rename(from,to);}
 static struct ma_act_report admin_activate(const u8 *expected)
 {
-    const char *active="bootloader/sys/exoboot-nyx.bin",*candidate="exoboot/usb-nyx.bin";
+    const char *active=EXO_NYX_PATH,*candidate=EXO_NYX_STAGE;
     bool mount_here=!sd_get_card_mounted();
     struct admin_update_ctx c={.expected=expected};
     struct ma_act_report v=ma_result(ACT_SD_ERROR,0);
@@ -319,7 +320,7 @@ static struct ma_act_report admin_activate(const u8 *expected)
     if(v.code){if(v.code==ACT_NO_CANDIDATE)v.code=ACT_NO_ACTIVE;goto done;}
     char backup[64];unsigned i;
     for(i=0;i<100;i++){
-        s_printf(backup,"exoboot/fallback/usb-nyx-prev-%02u.bin",i);
+        if(!exo_nyx_backup_path(backup,sizeof backup,i)){v=ma_result(ACT_BACKUP_PATH,i);goto done;}
         FRESULT rc=f_stat(backup,NULL);
         if(rc==FR_NO_FILE)break;
         if(rc!=FR_OK){v=ma_result(ACT_BACKUP_PATH,rc);goto done;}
@@ -355,7 +356,7 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     switch(op){
     case MA_INFO:
         if(n==4){
-            *st=ML_OK;*a=42;*b=admin_route?admin_route():0xffffffffu;
+            *st=ML_OK;*a=44;*b=admin_route?admin_route():0xffffffffu;
             exo_cmd_put(out,admin_pointer_samples);
             exo_cmd_put(out+4,admin_power_allowed&&admin_power_allowed());
             return 8;

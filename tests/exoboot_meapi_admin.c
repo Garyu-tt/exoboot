@@ -17,7 +17,7 @@ int main(void){
     for(unsigned i=0;i<36;i++){p[i]^=1;assert(!ma_verify(sha,key,nonce,7,9,p,36));p[i]^=1;}
     nonce[0]^=1;assert(!ma_verify(sha,key,nonce,7,9,p,36));
     assert(!ma_verify(sha,key,nonce,7,9,p,35));
-    assert(!ma_image_valid(p,0x9f));memcpy(p+0x98,"GCTC",4);assert(ma_image_valid(p,0xa0));
+    assert(!ma_image_valid(p,0x9f));memcpy(p+0x98,"GCTC",4);p[0x9f]=EXO_NYX_TAG;assert(ma_image_valid(p,0xa0));
     assert(ma_chunk_valid(0,472,0,500));assert(!ma_chunk_valid(1,472,0,500));
     assert(!ma_chunk_valid(0,473,0,500));assert(!ma_chunk_valid(500,1,500,500));
     assert(!ma_chunk_valid(501,1,501,500));

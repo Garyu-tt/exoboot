@@ -11,7 +11,7 @@ static void *load(void *ctx,int slot){
 }
 static void init(struct fs *f){
     memset(f,0,sizeof *f);
-    memcpy(f->img+0x98,"GCTC195",7);
+    memcpy(f->img+0x98,"GCTC195",7);f->img[0x9f]=EXO_NYX_TAG;
 }
 int main(void){
     struct fs f;int slot;

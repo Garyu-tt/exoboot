@@ -2,6 +2,7 @@
 #ifndef MEAPI_ADMIN_H
 #define MEAPI_ADMIN_H
 #include "meapi_mux.h"
+#include "../core/profile_paths.h"
 enum { MA_CHALLENGE=0x200, MA_POWER=0x201, MA_BEGIN=0x202, MA_DATA=0x203,
        MA_FINISH=0x204, MA_ACTIVATE=0x205, MA_POINTER=0x206, MA_ABORT=0x207, MA_INFO=0x208, MA_GAMEPAD=0x209,
        MA_TAG=32, MA_MAX_BODY=480, MA_MAX_IMAGE=2*1024*1024 };
@@ -30,7 +31,7 @@ static inline int ma_verify(ma_sha sha,const uint8_t *key,const uint8_t *nonce,
     return ma_tag(sha,key,nonce,gen,seq,payload,n-MA_TAG,tag)&&ma_equal(tag,payload+n-MA_TAG,MA_TAG);
 }
 static inline int ma_image_valid(const uint8_t *p,size_t n){
-    return p&&n>=0xa0&&n<=MA_MAX_IMAGE&&exo_cmd_get(p+0x98)==0x43544347u;
+    return p&&n>=0xa0&&n<=MA_MAX_IMAGE&&exo_cmd_get(p+0x98)==0x43544347u&&exo_nyx_profile_matches(EXO_STORAGE_PROFILE,p,n);
 }
 static inline int ma_chunk_valid(uint32_t off,size_t n,uint32_t received,uint32_t size){
     return off==received&&received<=size&&n>0&&n<=MA_MAX_BODY-8&&n<=size-received;

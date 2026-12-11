@@ -3,6 +3,7 @@
 #define EXO_NYX_RECOVERY_H
 #include <stddef.h>
 #include <stdint.h>
+#include "profile_paths.h"
 #define EXO_NYX_BACKUP_COUNT 100
 #define EXO_NYX_ACTIVE (-1)
 #define EXO_NYX_NONE (-2)
@@ -14,7 +15,7 @@ static inline int exo_nyx_valid(const uint8_t *p,size_t n){
         p[0x98]=='G'&&p[0x99]=='C'&&p[0x9a]=='T'&&p[0x9b]=='C'&&
         p[0x9c]>='0'&&p[0x9c]<='9'&&
         p[0x9d]>='0'&&p[0x9d]<='9'&&
-        p[0x9e]>='0'&&p[0x9e]<='9';
+        p[0x9e]>='0'&&p[0x9e]<='9'&&exo_nyx_profile_matches(EXO_STORAGE_PROFILE,p,n);
 }
 /* Loader callback returns an owned, fully read and checked buffer or NULL.
  * Search fixed Exoboot paths only; never promote a staged candidate here.

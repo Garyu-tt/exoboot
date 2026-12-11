@@ -634,11 +634,10 @@ out:
 static void *_nyx_recovery_read(void *ctx, int slot)
 {
     struct nb_state *handoff=ctx;
-    char backup[]="exoboot/fallback/usb-nyx-prev-00.bin";
-    const char *path="bootloader/sys/exoboot-nyx.bin";
+    char backup[sizeof EXO_NYX_BACKUP];
+    const char *path=EXO_NYX_PATH;
     if(slot>=0){
-        backup[sizeof backup-7]='0'+slot/10;
-        backup[sizeof backup-6]='0'+slot%10;
+        if(!exo_nyx_backup_path(backup,sizeof backup,(unsigned)slot))return NULL;
         path=backup;
     }
     FIL f;
@@ -809,6 +808,9 @@ static void _bootloader_corruption_protect()
 
 static void _check_for_updated_bootloader()
 {
+    /* Legacy IPL metadata cannot distinguish profiles. Keep Safe out of
+     * the Native automatic IPL chainload/update channel. */
+    if(EXO_STORAGE_PROFILE==EXO_PROFILE_SAFE)return;
 	// Check if already chainloaded update and clear flag. Otherwise check for updates.
 	if (EMC(EMC_SCRATCH0) & EMC_HEKA_UPD)
 		EMC(EMC_SCRATCH0) &= ~EMC_HEKA_UPD;
