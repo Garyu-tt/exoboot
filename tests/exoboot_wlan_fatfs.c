@@ -1,0 +1,152 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+/* Real repository FatFs on an isolated synthetic RAM disk only. */
+#include <stdint.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <assert.h>
+#include <libs/fatfs/ff.h>
+#include <libs/fatfs/diskio.h>
+#include "../bdk/storage/fs_session.h"
+#include "../nyx/nyx_gui/frontend/widgets/wlan_draft_save.h"
+#include "../exoboot/storage/owned_block.h"
+_Static_assert(sizeof(DWORD)==4 && sizeof(LONG)==4,"FatFs on-disk types");
+#define SECTORS 32768u
+static uint8_t disk[SECTORS*512u];
+static FATFS volume;
+static struct so_medium medium;
+static struct fs_session session;
+static struct ob_context block_context;
+static struct exo_block block;
+static unsigned mounted,formatting,fail_flush,reads,writes,syncs;
+void gfx_printf(const char *s,...){(void)s;}
+void *ff_memalloc(UINT n){return malloc(n);}
+void ff_memfree(void *p){free(p);}
+DWORD get_fattime(void){return (46u<<25)|(1u<<21)|(1u<<16);}
+static enum ob_completion read_bytes(void *ctx,uint64_t off,void *out,size_t n)
+{
+    (void)ctx;assert(medium.inflight&&off+n<=sizeof disk);
+    memcpy(out,disk+off,n);reads++;return OB_OK;
+}
+static enum ob_completion write_bytes(void *ctx,uint64_t off,const void *in,size_t n)
+{
+    (void)ctx;assert(medium.inflight&&off+n<=sizeof disk);
+    memcpy(disk+off,in,n);writes++;return OB_OK;
+}
+static enum ob_completion sync_bytes(void *ctx)
+{(void)ctx;assert(medium.inflight);syncs++;return fail_flush?OB_ERROR:OB_OK;}
+static const struct ob_ops block_ops={read_bytes,write_bytes,sync_bytes};
+DSTATUS disk_status(BYTE p)
+{return p!=0||medium.state!=SO_HELD?STA_NOINIT:0;}
+DSTATUS disk_initialize(BYTE p){return disk_status(p);}
+DRESULT disk_read(BYTE p,BYTE *b,DWORD lba,UINT n)
+{
+    if(p||n>SECTORS)return RES_PARERR;
+    return exo_block_read(&block,lba,n,b,(size_t)n*512)?RES_ERROR:RES_OK;
+}
+DRESULT disk_write(BYTE p,const BYTE *b,DWORD lba,UINT n)
+{
+    if(p||n>SECTORS)return RES_PARERR;
+    return exo_block_write(&block,lba,n,b,(size_t)n*512)?RES_ERROR:RES_OK;
+}
+DRESULT disk_ioctl(BYTE p,BYTE cmd,void *b)
+{
+    if(disk_status(p))return RES_NOTRDY;
+    if(cmd==CTRL_SYNC)return exo_block_flush(&block)?RES_ERROR:RES_OK;
+    if(!b)return RES_PARERR;
+    if(cmd==GET_SECTOR_COUNT){*(DWORD *)b=SECTORS;return RES_OK;}
+    if(cmd==GET_BLOCK_SIZE){*(DWORD *)b=1;return RES_OK;}
+    if(cmd==GET_SECTOR_SIZE){*(WORD *)b=512;return RES_OK;}
+    return RES_PARERR;
+}
+static unsigned evidence(void *ctx)
+{(void)ctx;return mounted?0:SO_READY;}
+static int mount_fs(void *ctx)
+{
+    (void)ctx;
+    if(ob_attach(&block_context,&block,&medium,&session.ticket,&block_ops,NULL,SECTORS,512,1))return 0;
+    if(formatting){
+        uint8_t work[4096];
+        if(f_mkfs("0:",FM_FAT|FM_SFD,0,work,sizeof work)!=FR_OK)return 0;
+    }
+    if(f_mount(&volume,"0:",1)!=FR_OK)return 0;
+    mounted=1;
+    return f_chdrive("0:")==FR_OK&&f_chdir("/")==FR_OK;
+}
+static int flush_fs(void *ctx)
+{(void)ctx;return disk_ioctl(0,CTRL_SYNC,NULL)==RES_OK;}
+static int unmount_fs(void *ctx)
+{
+    (void)ctx;
+    if(f_unmount("0:")!=FR_OK)return 0;
+    mounted=0;return 1;
+}
+static const struct fs_ops fs_backend={evidence,mount_fs,flush_fs,unmount_fs};
+static struct wp_list sample(unsigned priority,unsigned count)
+{
+    struct wp_list d={0};d.count=count;
+    for(unsigned i=0;i<count;i++){
+        struct wp_profile *p=&d.item[i];
+        p->id[0]=(uint8_t)(i+1);p->ref[0]=2;p->ssid[0]='x';p->len=1;
+        p->security=WP_WPA2;p->priority=priority;
+    }
+    return d;
+}
+int main(void)
+{
+    session=(struct fs_session){.medium=&medium,.ops=&fs_backend};
+    formatting=1;assert(fs_open(&session)==1);formatting=0;
+    assert(f_mkdir("exoboot")==FR_OK);assert(fs_close(&session)==1);
+    unsigned cases=0;
+    assert(fs_open(&session)==1);
+    /* A heap path has exactly one terminating NUL; ASan caught the old
+     * LFN decoder reading beyond it. Test repeated separators as well. */
+    const char *paths[]={"exoboot","0:/exoboot","0://exoboot"};
+    for(unsigned i=0;i<sizeof paths/sizeof paths[0];i++){
+        size_t n=strlen(paths[i])+1;
+        char *path=malloc(n);assert(path);memcpy(path,paths[i],n);
+        FILINFO info;assert(f_stat(path,&info)==FR_OK&&(info.fattrib&AM_DIR));
+        free(path);cases++;
+    }
+    assert(fs_close(&session));
+    struct wd_storage storage={&session,fs_open,fs_close};
+    struct wd_draft d={0};
+    struct wp_list empty={0};assert(wd_begin(&d,&empty));
+    enum wp_source source=WP_ABSENT;
+    d.list=sample(20,WP_MAX);
+    assert(wd_save(&d,&source,&storage)==WD_SAVED&&source==WP_PRIMARY);
+    assert(!mounted&&medium.state==SO_IDLE);cases++;
+    for(unsigned i=0;i<16;i++){
+        struct wp_list prior=d.original;
+        assert(wd_step(&d,WD_PLUS));
+        assert(wd_save(&d,&source,&storage)==WD_SAVED);
+        assert(fs_open(&session)==1);
+        struct wp_list actual={0};enum wp_source found=WP_ABSENT;
+        assert(wp_committed(&actual,&found)==WP_OK&&found==WP_PRIMARY&&wp_equal(&actual,&d.list));
+        assert(wp_read_path(WP_BACKUP,&actual)==WP_OK&&wp_equal(&actual,&prior));
+        assert(fs_close(&session));cases++;
+    }
+    struct so_ticket usb={0};assert(so_claim(&medium,SO_USB,SO_READ,SO_READY,&usb));
+    unsigned old_writes=writes;
+    assert(wd_save(&d,&source,&storage)==WD_BUSY&&writes==old_writes);
+    assert(so_drain(&medium,&usb)&&so_release(&medium,&usb,SO_READY));cases++;
+    struct wp_list old=d.original;assert(wd_step(&d,WD_PLUS));
+    assert(fs_open(&session)==1);
+    struct wp_list other=sample(99,1);
+    assert(wp_save(&other,&old,WP_PRIMARY)==WP_OK&&fs_close(&session));
+    old_writes=writes;
+    assert(wd_save(&d,&source,&storage)==WD_CONFLICT&&writes==old_writes);
+    assert(wp_equal(&d.original,&old));cases++;
+    assert(fs_open(&session)==1);
+    assert(f_unlink(WP_PATH)==FR_OK&&fs_close(&session));
+    assert(fs_open(&session)==1);
+    struct wp_list recovered={0};assert(wp_committed(&recovered,&source)==WP_OK&&source==WP_RECOVERED);
+    assert(wp_equal(&recovered,&old)&&fs_close(&session));cases++;
+    wd_close(&d);assert(wd_begin(&d,&recovered)&&wd_step(&d,WD_PLUS));
+    assert(wd_save(&d,&source,&storage)==WD_SAVED&&source==WP_PRIMARY);cases++;
+    fail_flush=1;
+    assert(wd_save(&d,&source,&storage)==WD_UNCERTAIN&&medium.state==SO_FAULT);
+    assert(!so_claim(&medium,SO_USB,SO_READ,SO_READY,&usb));cases++;
+    printf("Real FatFs WLAN lifecycle: %u cases PASS (%u reads, %u writes, %u syncs)\n",cases,reads,writes,syncs);
+}

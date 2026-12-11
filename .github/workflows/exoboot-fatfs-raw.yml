@@ -13,6 +13,8 @@ jobs:
         run: |
           cc -std=gnu11 -Wall -Wextra -Werror -Ibdk -DFFCFG_INC='"../bootloader/libs/fatfs/ffconf.h"' -fsanitize=undefined tests/exoboot_fatfs_raw.c -o /tmp/exo-raw
           /tmp/exo-raw
+      - name: Exercise real FatFs WLAN transactions on an isolated RAM disk
+        run: EXTRA_CFLAGS=-fsanitize=address,undefined sh tools/check_wlan_fatfs.sh
   arm-compile:
     runs-on: ubuntu-24.04
     container: devkitpro/devkitarm:20260610
