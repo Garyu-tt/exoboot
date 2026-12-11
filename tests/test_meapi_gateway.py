@@ -57,3 +57,25 @@ class GatewayTests(unittest.TestCase):
         for argv in ([],["--demo","--vid","1"],["--demo","--port","65536"],["--vid","1","--pid","2"]):
             with contextlib.redirect_stderr(io.StringIO()),self.assertRaises(SystemExit) as cm:main(argv)
             self.assertEqual(cm.exception.code,2)
+
+    def test_terminal_worker_failure_exit_status(self):
+        import contextlib,io
+        from unittest.mock import patch
+        def failed(*args):raise RuntimeError("synthetic terminal failure")
+        g=Gateway(0,1,2,b"x"*32,worker_fn=failed)
+        with patch("meapi_gateway.Gateway",return_value=g), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as stderr:
+            self.assertEqual(main(["--demo","--port","0"]),1)
+        self.assertIn("synthetic terminal failure",stderr.getvalue())
+        self.assertFalse(g.thread.is_alive())
+        self.assertIsNone(g.http)
+    def test_main_requested_shutdown(self):
+        import contextlib,io
+        from unittest.mock import patch
+        g=Gateway(0,demo=True)
+        original=g.start
+        def interrupted():
+            original()
+            raise KeyboardInterrupt
+        with patch("meapi_gateway.Gateway",return_value=g), patch.object(g,"start",side_effect=interrupted), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["--demo","--port","0"]),0)
+        self.assertFalse(g.thread.is_alive());self.assertIsNone(g.http)

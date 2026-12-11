@@ -82,7 +82,11 @@ def main(argv=None):
         except OSError:p.error("cannot read key file")
         if len(key)!=32:p.error("expected 32-byte key")
     app=Gateway(a.port,a.vid,a.pid,key,a.demo)
-    previous=signal.signal(signal.SIGTERM,lambda *_:app.stop.set())
+    requested_shutdown=False
+    def shutdown(*_):
+        nonlocal requested_shutdown
+        requested_shutdown=True;app.stop.set()
+    previous=signal.signal(signal.SIGTERM,shutdown)
     try:
         authority=app.start()
         print(f"{'Demo' if a.demo else 'MEAPI'} console: http://{authority}/",flush=True)
@@ -90,8 +94,13 @@ def main(argv=None):
         while app.http[1].is_alive():
             app.http[1].join(.25)
             if app.stop.is_set():break
-    except KeyboardInterrupt:pass
+    except KeyboardInterrupt:requested_shutdown=True
     finally:
         app.close();signal.signal(signal.SIGTERM,previous)
+    if not requested_shutdown:
+        import sys
+        print("MEAPI stopped: "+app.view.status()["message"],file=sys.stderr,flush=True)
+        return 1
+    return 0
 
-if __name__=="__main__":main()
+if __name__=="__main__":raise SystemExit(main())

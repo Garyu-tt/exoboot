@@ -51,6 +51,8 @@ retained. This is not yet an automatically started background service.
   bounded input and disconnect/epoch cleanup; synthetic acceptance.
 - [x] R57: standalone local MEAPI gateway without desktop UI; synthetic acceptance.
 - [x] R58: browser power controls, confirmation, single request and separate ACK status; synthetic acceptance.
+- [x] R59: opt-in Windows user Startup helper, non-mutating preview and terminal exit diagnostics.
+- [ ] Qualify actual Windows logon startup and USB hotplug on hardware.
 - [ ] Default loopback binding, explicit opt-in LAN/VPN access, TLS when remote,
   authenticated sessions, origin/CSRF checks and per-action authorization.
   Keep USB authentication material server-side; never expose raw USB or
