@@ -724,21 +724,21 @@ lv_res_t exo_open_usb_tools(lv_obj_t *parent)
 	 * SD read-only and read/write remain independent of the eMMC policy. */
 	usb_msc_emmc_read_only = !n_cfg.ums_emmc_rw;
 	lv_obj_t *access = exo_ui_window_row(content, 0, "eMMC / emuMMC access",
-		"Applies to the six eMMC targets below. Write access can corrupt storage.", _emmc_read_only_toggle);
+		EXO_HELP_POLICY "Write access risks all six targets.", _emmc_read_only_toggle);
 	_usb_access_label(access);
 	static const struct {
 		const char *label, *help;
 		lv_action_t action;
 	} targets[] = {
-		{ "SD Card (read-only)", "Inspect SD files without host write access.", action_ums_sd_read_only },
-		{ "SD Card (read/write)", "Allow host changes to the SD card.", action_ums_sd },
-		{ "eMMC - RAW GPP", "Internal user area; uses the access policy above.", _action_ums_emmc_gpp },
-		{ "eMMC - BOOT0", "Internal boot partition 0; critical firmware data.", _action_ums_emmc_boot0 },
-		{ "eMMC - BOOT1", "Internal boot partition 1; critical firmware data.", _action_ums_emmc_boot1 },
-		{ "emuMMC - RAW GPP", "Emulated user area; requires a supported emuMMC.", _action_ums_emuemmc_gpp },
-		{ "emuMMC - BOOT0", "Emulated boot partition 0.", _action_ums_emuemmc_boot0 },
-		{ "emuMMC - BOOT1", "Emulated boot partition 1.", _action_ums_emuemmc_boot1 },
-		{ "USB Gamepad", "Expose Joy-Con input to a PC or phone. Both Joy-Con required.", _action_hid_jc },
+		{ "SD Card (read-only)", EXO_HELP_READ "Host cannot write SD.", action_ums_sd_read_only },
+		{ "SD Card (read/write)", EXO_HELP_WRITE "Host can modify SD.", action_ums_sd },
+		{ "eMMC - RAW GPP", EXO_HELP_POLICY "Internal user area; see access mode.", _action_ums_emmc_gpp },
+		{ "eMMC - BOOT0", EXO_HELP_POLICY "Critical boot data; see access mode.", _action_ums_emmc_boot0 },
+		{ "eMMC - BOOT1", EXO_HELP_POLICY "Critical boot data; see access mode.", _action_ums_emmc_boot1 },
+		{ "emuMMC - RAW GPP", EXO_HELP_POLICY "Emulated user area; see access mode.", _action_ums_emuemmc_gpp },
+		{ "emuMMC - BOOT0", EXO_HELP_POLICY "Emulated boot data; see access mode.", _action_ums_emuemmc_boot0 },
+		{ "emuMMC - BOOT1", EXO_HELP_POLICY "Emulated boot data; see access mode.", _action_ums_emuemmc_boot1 },
+		{ "USB Gamepad", EXO_HELP_SESSION "Both Joy-Con required.", _action_hid_jc },
 	};
 	for (unsigned i = 0; i < sizeof(targets) / sizeof(targets[0]); ++i)
 		exo_ui_window_row(content, i + 1, targets[i].label, targets[i].help, targets[i].action);
@@ -1422,11 +1422,11 @@ lv_res_t exo_open_storage_maintenance(lv_obj_t *btn)
 	lv_win_set_layout(win, LV_LAYOUT_OFF);
 	lv_page_set_scrl_fit(content, false, false);
 	lv_page_set_scrl_height(content, 572);
-	exo_ui_window_row(content, 0, "Fix Archive Bit", "Repair archive attributes.", _create_window_unset_abit_tool);
-	exo_ui_window_row(content, 1, "Calibrate Touchscreen", "Run native touchscreen calibration.", _create_mbox_fix_touchscreen);
-	/* AutoRCM is kept on the persistent storage page: native restore callbacks
+	exo_ui_window_row(content, 0, "Fix Archive Bit", EXO_HELP_WRITE "Change SD archive attributes.", _create_window_unset_abit_tool);
+	exo_ui_window_row(content, 1, "Calibrate Touchscreen", EXO_HELP_CONFIG "Calibrate touchscreen.", _create_mbox_fix_touchscreen);
+	/* AutoRCM is kept on the persistent Security page: native restore callbacks
 	 * retain its object pointer and must never reference a deleted window. */
-	exo_ui_window_row(content, 2, "Dump Package1/2", "Export native firmware components.", _create_window_dump_pk12_tool);
+	exo_ui_window_row(content, 2, "Dump Package1/2", EXO_HELP_EXPORT "Write firmware components to SD.", _create_window_dump_pk12_tool);
 	return LV_RES_OK;
 }
 
@@ -1435,12 +1435,12 @@ void create_tab_tools(lv_theme_t *th, lv_obj_t *parent)
 	(void)th;
 	exo_ui_page(parent, "Storage Manager",
 	            "Select a native storage operation. Read the warnings before changing data.");
-	exo_ui_row(parent, 0, 0, "Backup", "Read eMMC / partition-based emuMMC to SD.", create_window_backup_tool);
-	exo_ui_row(parent, 0, 1, "Restore", "Overwrite selected storage from backup.", create_window_restore_tool);
-	exo_ui_row(parent, 0, 2, "SD Partition Manager", "Partition or flash the SD card.", create_window_sd_partition_manager);
-	exo_ui_row(parent, 0, 3, "eMMC Partition Manager", "Inspect or manage internal partitions.", create_window_emmc_partition_manager);
-	exo_ui_row(parent, 1, 0, "emuMMC Manager", "Choose, create or migrate native emuMMC.", create_win_emummc_tools);
-	exo_ui_row(parent, 1, 1, "USB Storage Export", "Export storage or use native HID.", exo_open_usb_tools);
+	exo_ui_row(parent, 0, 0, "Backup", EXO_HELP_EXPORT "Copy selected storage to SD.", create_window_backup_tool);
+	exo_ui_row(parent, 0, 1, "Restore", EXO_HELP_OVERWRITE "Replace selected storage from backup.", create_window_restore_tool);
+	exo_ui_row(parent, 0, 2, "SD Partition Manager", EXO_HELP_OVERWRITE "Repartition or flash SD.", create_window_sd_partition_manager);
+	exo_ui_row(parent, 0, 3, "eMMC Partition Manager", EXO_HELP_OVERWRITE "Manage internal partition layout.", create_window_emmc_partition_manager);
+	exo_ui_row(parent, 1, 0, "emuMMC Manager", EXO_HELP_MENU "Select, create or repair emuMMC.", create_win_emummc_tools);
+	exo_ui_row(parent, 1, 1, "USB Storage Export", EXO_HELP_MENU "Choose USB target and access mode.", exo_open_usb_tools);
 }
 
 void create_tab_security(lv_theme_t *th, lv_obj_t *parent)
@@ -1448,8 +1448,8 @@ void create_tab_security(lv_theme_t *th, lv_obj_t *parent)
 	(void)th;
 	exo_ui_page(parent, "Security", "Boot protection and configuration; read warnings before changes");
 	lv_obj_t *rcm = exo_ui_row(parent, 0, 0, SYMBOL_REFRESH"  AutoRCM #00FFC9   ON #",
-	           h_cfg.rcm_patched ? "Unavailable on this patched unit." :
-	           "Modifies BCT; custom bootloader required afterward.", _create_mbox_autorcm_status);
+	           h_cfg.rcm_patched ? EXO_HELP_UNAVAILABLE "Not supported on this hardware." :
+	           EXO_HELP_WRITE "Changes BCT and boot behavior.", _create_mbox_autorcm_status);
 	if (get_set_autorcm_status(false))
 		lv_btn_set_state(rcm, LV_BTN_STATE_TGL_REL);
 	else

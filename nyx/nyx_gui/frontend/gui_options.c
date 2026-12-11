@@ -1789,10 +1789,10 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 		_setup_panel(parent, sections[i].id, sections[i].label);
 	}
 	lv_obj_t *discard = exo_ui_row(index, 1, 0, "Discard Changes",
-		"Restore the last saved boot and interface values.", _setup_confirm);
+		EXO_HELP_CONFIG "Revert unsaved boot/interface edits.", _setup_confirm);
 	lv_obj_set_free_num(discard, 0);
 	lv_obj_t *defaults = exo_ui_row(index, 1, 1, "Load Defaults",
-		"Stage boot and interface behavior defaults; keep theme and clock.", _setup_confirm);
+		EXO_HELP_CONFIG "Stage defaults; keep theme and clock.", _setup_confirm);
 	lv_obj_set_free_num(defaults, 1);
 	for (unsigned i = 0; i < SETTING_COUNT; ++i)
 	{

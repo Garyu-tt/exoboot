@@ -91,6 +91,21 @@ void nyx_load_and_run();
 void exo_open_autoboot_picker(void (*select)(unsigned, bool));
 lv_obj_t *exo_ui_window_row(lv_obj_t *parent, unsigned row, const char *label,
                             const char *help, lv_action_t action);
+/* Explicit action effects, not access controls. A selector can lead to
+ * writes even when opening the selector itself is read-only. */
+#define EXO_HELP_READ        "#82D9B2 READ# "
+#define EXO_HELP_EXPORT      "#65CFFF EXPORT# "
+#define EXO_HELP_WRITE       "#FFBF69 WRITE# "
+#define EXO_HELP_OVERWRITE   "#FF887A OVERWRITE# "
+#define EXO_HELP_CONFIG      "#FFBF69 CONFIG# "
+#define EXO_HELP_BOOT        "#65CFFF BOOT# "
+#define EXO_HELP_EXTERNAL    "#FFBF69 EXTERNAL# "
+#define EXO_HELP_SESSION     "#65CFFF SESSION# "
+#define EXO_HELP_POLICY      "#FFBF69 POLICY# "
+#define EXO_HELP_MENU        "#9DAFC3 MENU# "
+#define EXO_HELP_UNAVAILABLE "#A0A0A0 UNAVAILABLE# "
+#define EXO_HELP_POWER       "#FFBF69 POWER# "
+
 void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle);
 lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
                     const char *description, lv_action_t action);

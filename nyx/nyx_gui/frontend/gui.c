@@ -2029,6 +2029,7 @@ lv_obj_t *exo_ui_window_row(lv_obj_t *parent, unsigned row, const char *label,
 		lv_obj_set_style(detail, &hint_small_style_white);
 		lv_label_set_long_mode(detail, LV_LABEL_LONG_BREAK);
 		lv_obj_set_width(detail, 500);
+		lv_label_set_recolor(detail, true);
 		lv_label_set_static_text(detail, help);
 		lv_obj_set_pos(detail, 464, y + 4);
 	}
@@ -2472,6 +2473,7 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
 	{
 		lv_obj_t *detail = lv_label_create(parent, NULL);
 		lv_obj_set_style(detail, &exo_sub);
+		lv_label_set_recolor(detail, true);
 		lv_label_set_static_text(detail, description);
 		lv_label_set_long_mode(detail, LV_LABEL_LONG_BREAK);
 		lv_obj_set_width(detail, 388);
@@ -2486,13 +2488,13 @@ static void _create_tab_virtual_platform(lv_obj_t *parent)
 	exo_ui_page(parent, "Virtual Platform",
 	            "Image inspection is available. Guest execution is not qualified.");
 	exo_ui_row(parent, 0, 0, "Optical Images",
-	           "Read-only ISO / El Torito inspection.", _uefi_iso);
+	           EXO_HELP_READ "Inspect ISO boot metadata.", _uefi_iso);
 	exo_ui_row(parent, 0, 1, "Virtual Disks",
-	           "Read-only partition and disk format inspection.", _uefi_disks);
+	           EXO_HELP_READ "Inspect disk formats and partitions.", _uefi_disks);
 	exo_ui_row(parent, 1, 0, "emuMMC",
-	           "Existing native emulated NAND manager.", create_win_emummc_tools);
+	           EXO_HELP_MENU "Select, create or repair emuMMC.", create_win_emummc_tools);
 	lv_obj_t *guest = exo_ui_row(parent, 1, 1, "Skrillex Guest Execution",
-	           "Not available in this frontend.", NULL);
+	           EXO_HELP_UNAVAILABLE "Guest execution not enabled.", NULL);
 	lv_obj_set_click(guest, false);
 	lv_btn_set_state(guest, LV_BTN_STATE_INA);
 }
@@ -2502,13 +2504,13 @@ static void _create_tab_usb(lv_obj_t *parent)
 	exo_ui_page(parent, "Connectivity",
 	            "Native preboot USB sessions; not retained across OS handoff.");
 	exo_ui_row(parent, 0, 0, "SD Mass Storage (read-only)",
-	           "Inspect files from a connected computer.", action_ums_sd_read_only);
+	           EXO_HELP_READ "Host can read SD, not write.", action_ums_sd_read_only);
 	exo_ui_row(parent, 0, 1, "USB Tools",
-	           "Existing storage and HID services.", exo_open_usb_tools);
+	           EXO_HELP_MENU "Choose device and access mode.", exo_open_usb_tools);
 	exo_ui_row(parent, 1, 0, "SD Mass Storage (read/write)",
-	           "Safely eject before disconnecting.", action_ums_sd);
+	           EXO_HELP_WRITE "Host can change SD. Eject first.", action_ums_sd);
 	lv_obj_t *runtime = exo_ui_row(parent, 1, 1, "Persistent USB Runtime",
-	           "OS handoff support is not implemented.", NULL);
+	           EXO_HELP_UNAVAILABLE "No OS handoff support.", NULL);
 	lv_obj_set_click(runtime, false);
 	lv_btn_set_state(runtime, LV_BTN_STATE_INA);
 }
@@ -2520,10 +2522,10 @@ static void _create_tab_home(lv_theme_t *th, lv_obj_t *parent)
 	exo_ui_page(parent, "EXOBOOT  |  Firmware Boot Menu",
 	            "Select a boot source or configure the platform");
 
-	exo_ui_row(parent, 0, 0, "Boot Manager", "Launch a configured operating system.", _uefi_boot_manager);
-	exo_ui_row(parent, 0, 1, "Additional Boot Entries", "Browse additional configuration files.", _uefi_more_entries);
-	exo_ui_row(parent, 0, 2, "Boot Payload From SD", "Select a native payload file; not a generic EFI loader.", _create_mbox_payloads);
-	exo_ui_row(parent, 0, 3, "Setup Utility", "Configure boot and platform options.", _uefi_setup);
+	exo_ui_row(parent, 0, 0, "Boot Manager", EXO_HELP_BOOT "Start a configured boot entry.", _uefi_boot_manager);
+	exo_ui_row(parent, 0, 1, "Additional Boot Entries", EXO_HELP_BOOT "Boot an entry from extra INI files.", _uefi_more_entries);
+	exo_ui_row(parent, 0, 2, "Boot Payload From SD", EXO_HELP_EXTERNAL "Run native payload, not generic EFI.", _create_mbox_payloads);
+	exo_ui_row(parent, 0, 3, "Setup Utility", EXO_HELP_MENU "Edit boot and platform settings.", _uefi_setup);
 }
 
 static int _exo_run_r227(lv_obj_t *label,u32 *snapshot)
@@ -2808,7 +2810,7 @@ static lv_res_t _exo_remote_start(lv_obj_t *btn)
 static void _create_tab_management(lv_obj_t *parent)
 {
 	exo_ui_page(parent, "Remote Management", "Authenticated MEAPI and manual preboot control");
-	exo_ui_row(parent, 0, 0, "Start USB control session", "Manual MEAPI diagnostics and control.", _exo_remote_start);
+	exo_ui_row(parent, 0, 0, "Start USB control session", EXO_HELP_SESSION "USB control; VOL+/VOL- cancels.", _exo_remote_start);
 	exo_remote_status=lv_label_create(parent,NULL);
 	lv_obj_set_style(exo_remote_status,&exo_sub);
 	lv_label_set_long_mode(exo_remote_status,LV_LABEL_LONG_BREAK);
@@ -2835,8 +2837,8 @@ static void _create_tab_management(lv_obj_t *parent)
 static void _create_tab_power(lv_obj_t *parent)
 {
 	exo_ui_page(parent, "Power", "Restart or shut down the device");
-	exo_ui_row(parent, 0, 0, "Reboot", "Restart the device.", _create_mbox_reboot);
-	exo_ui_row(parent, 0, 1, "Power Off", "Shut down the device.", _create_mbox_poweroff);
+	exo_ui_row(parent, 0, 0, "Reboot", EXO_HELP_POWER "Restart; unsaved changes may be lost.", _create_mbox_reboot);
+	exo_ui_row(parent, 0, 1, "Power Off", EXO_HELP_POWER "Shut down the console.", _create_mbox_poweroff);
 }
 
 static lv_res_t _exo_credits(lv_obj_t *btn)
@@ -2856,16 +2858,16 @@ static lv_res_t _uefi_home(lv_obj_t *btn);
 static void _create_tab_overview(lv_obj_t *parent)
 {
 	exo_ui_page(parent, "Overview", "Exoboot firmware and platform entry points");
-	exo_ui_row(parent, 0, 0, "System Overview", "Read model, SoC and battery status.", exo_open_platform_overview);
-	exo_ui_row(parent, 0, 1, "Boot", "Choose an operating system or payload.", _uefi_home);
-	exo_ui_row(parent, 0, 2, "Credits", "Open source components and acknowledgements.", _exo_credits);
+	exo_ui_row(parent, 0, 0, "System Overview", EXO_HELP_READ "Read model, SoC and battery.", exo_open_platform_overview);
+	exo_ui_row(parent, 0, 1, "Boot", EXO_HELP_MENU "Choose a boot source.", _uefi_home);
+	exo_ui_row(parent, 0, 2, "Credits", EXO_HELP_READ "View project acknowledgements.", _exo_credits);
 }
 
 static void _create_tab_maintenance(lv_obj_t *parent)
 {
 	exo_ui_page(parent, "Maintenance", "Firmware reload and native service tools");
-	exo_ui_row(parent, 0, 0, "Reload Exoboot", "Reload the isolated Exoboot update channel.", _create_mbox_reload);
-	exo_ui_row(parent, 0, 1, "Storage Maintenance", "Archive repair, calibration and firmware export.", exo_open_storage_maintenance);
+	exo_ui_row(parent, 0, 0, "Reload Exoboot", EXO_HELP_BOOT "Reload Exoboot; not an OS boot.", _create_mbox_reload);
+	exo_ui_row(parent, 0, 1, "Storage Maintenance", EXO_HELP_MENU "Repair, calibrate or export.", exo_open_storage_maintenance);
 }
 
 static lv_res_t _uefi_home(lv_obj_t *btn)
@@ -3286,7 +3288,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	_create_tab_management(tab_management);
 	_create_tab_maintenance(tab_maintenance);
 	create_tab_diagnostics(th, tab_diagnostics);
-	exo_ui_row(tab_diagnostics, 0, 3, "Export EXR Frame", "Save a diagnostic screenshot.", _exo_save_frame);
+	exo_ui_row(tab_diagnostics, 0, 3, "Export EXR Frame", EXO_HELP_EXPORT "Write a screenshot to SD.", _exo_save_frame);
 	create_tab_security(th, tab_security);
 	_create_tab_power(tab_power);
 	_exo_create_sidebar(scr);

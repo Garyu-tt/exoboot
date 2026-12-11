@@ -433,11 +433,11 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertNotIn("sd_mount(", overview)
         self.assertNotIn("f_open(", overview)
         self.assertIn('Snapshot at open.', overview)
-        self.assertIn('System Overview", "Model, SoC revision and battery readings.", exo_open_platform_overview', s)
+        self.assertIn('System Overview", EXO_HELP_READ "Model, SoC and battery readings.", exo_open_platform_overview', s)
 
     def test_guest_execution_not_exposed(self):
         source = (FRONT / "gui.c").read_text()
-        self.assertRegex(source, r'"Skrillex Guest Execution",\s*"[^"]+",\s*NULL\)')
+        self.assertRegex(source, r'"Skrillex Guest Execution",\s*EXO_HELP_UNAVAILABLE\s*"[^"]+",\s*NULL\)')
         self.assertIn("lv_obj_set_click(guest, false);", source)
         self.assertIn("lv_btn_set_state(guest, LV_BTN_STATE_INA);", source)
         self.assertNotIn("exo_dashboard", source)
@@ -466,7 +466,7 @@ class FirmwareRoutes(unittest.TestCase):
         gui = (FRONT / "gui.c").read_text()
         tools = (FRONT / "gui_tools.c").read_text()
         window = tools.split("lv_res_t exo_open_usb_tools(", 1)[1].split("static int _fix_attributes", 1)[0]
-        actions = re.findall(r'\{\s*"[^"]+",\s*"[^"]+",\s*(\w+)\s*\}', window)
+        actions = re.findall(r'\{\s*"[^"]+",\s*EXO_HELP_\w+\s*"[^"]+",\s*(\w+)\s*\}', window)
         self.assertEqual(actions, [
             "action_ums_sd_read_only", "action_ums_sd",
             "_action_ums_emmc_gpp", "_action_ums_emmc_boot0", "_action_ums_emmc_boot1",
@@ -482,6 +482,36 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertLessEqual(64 + len(actions) * 76 + 64, 840)
         self.assertLessEqual(24 + 420, 464)
         self.assertLessEqual(464 + 500, 980)
+
+    def test_r12_explicit_action_effects(self):
+        gui = (FRONT / "gui.c").read_text()
+        tools = (FRONT / "gui_tools.c").read_text()
+        emmc = (FRONT / "gui_emmc_tools.c").read_text()
+        info = (FRONT / "gui_info.c").read_text()
+        emu = (FRONT / "gui_emummc_tools.c").read_text()
+        header = (FRONT / "gui.h").read_text()
+        for source, label, effect in (
+            (tools, "Restore", "OVERWRITE"),
+            (tools, "SD Partition Manager", "OVERWRITE"),
+            (tools, "eMMC Partition Manager", "OVERWRITE"),
+            (tools, "Backup", "EXPORT"),
+            (gui, "Boot Payload From SD", "EXTERNAL"),
+            (gui, "SD Mass Storage (read/write)", "WRITE"),
+            (gui, "SD Mass Storage (read-only)", "READ"),
+            (gui, "Persistent USB Runtime", "UNAVAILABLE"),
+            (gui, "Power Off", "POWER"),
+            (info, "KFuses", "EXPORT"),
+            (emu, "Create emuMMC", "WRITE"),
+        ):
+            self.assertRegex(source, re.escape('"'+label+'"') + r',\s*EXO_HELP_' + effect)
+        self.assertEqual(emmc.count("restore ? EXO_HELP_OVERWRITE"), 3)
+        self.assertIn('EXO_HELP_POLICY "Write access risks all six targets."', tools)
+        self.assertIn("h_cfg.rcm_patched ? EXO_HELP_UNAVAILABLE", tools)
+        self.assertIn("lockpick_found ? EXO_HELP_EXTERNAL", info)
+        self.assertEqual(gui.count("lv_label_set_recolor(detail, true);"), 2)
+        for tag in ("READ","EXPORT","WRITE","OVERWRITE","CONFIG","BOOT","EXTERNAL",
+                    "SESSION","POLICY","MENU","UNAVAILABLE","POWER"):
+            self.assertRegex(header, r'#define EXO_HELP_' + tag + r'\s+"#[0-9A-F]{6} ' + tag + r'# "')
 
     def test_shared_window_chrome_keeps_close_contract(self):
         gui = (FRONT / "gui.c").read_text()

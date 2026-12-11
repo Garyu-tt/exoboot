@@ -3236,23 +3236,23 @@ void create_tab_info(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
 	exo_ui_page(parent, "Hardware Diagnostics", "Read platform status or open detailed native diagnostics.");
-	exo_ui_row(parent, 0, 0, "System Overview", "Model, SoC revision and battery readings.", exo_open_platform_overview);
-	exo_ui_row(parent, 0, 1, "Hardware / Fuses", "SoC, SKU, DRAM, display and touchscreen.", _create_window_hw_info_status);
-	exo_ui_row(parent, 0, 2, "Internal eMMC", "Device, partitions and read benchmark.", _create_window_emmc_info_status);
-	exo_ui_row(parent, 0, 3, "microSD Card", "Device, partitions and read benchmark.", _create_window_sdcard_info_status);
-	exo_ui_row(parent, 1, 0, "Battery / Power", "Battery, charger and register diagnostics.", _create_window_battery_status);
+	exo_ui_row(parent, 0, 0, "System Overview", EXO_HELP_READ "Model, SoC and battery readings.", exo_open_platform_overview);
+	exo_ui_row(parent, 0, 1, "Hardware / Fuses", EXO_HELP_EXPORT "SoC, memory, fuses; optional export.", _create_window_hw_info_status);
+	exo_ui_row(parent, 0, 2, "Internal eMMC", EXO_HELP_MENU "Device, partitions and read test.", _create_window_emmc_info_status);
+	exo_ui_row(parent, 0, 3, "microSD Card", EXO_HELP_MENU "Device, partitions and read test.", _create_window_sdcard_info_status);
+	exo_ui_row(parent, 1, 0, "Battery / Power", EXO_HELP_EXPORT "Battery, charger; optional export.", _create_window_battery_status);
 }
 
 void create_tab_diagnostics(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
 	exo_ui_page(parent, "Diagnostics", "Read and export native diagnostic information");
-	exo_ui_row(parent, 0, 0, "BootROM", "Inspect Ipatches and export BootROM.", _create_window_bootrom_info_status);
-	exo_ui_row(parent, 0, 1, "KFuses", "Native fuse diagnostic export.", _kfuse_dump_window_action);
+	exo_ui_row(parent, 0, 0, "BootROM", EXO_HELP_EXPORT "Inspect or export BootROM.", _create_window_bootrom_info_status);
+	exo_ui_row(parent, 0, 1, "KFuses", EXO_HELP_EXPORT "Write fuse diagnostics to SD.", _kfuse_dump_window_action);
 	bool lockpick_found = _lockpick_exists_check();
 	lv_obj_t *lockpick = exo_ui_row(parent, 0, 2, "Lockpick (external payload)",
-	           lockpick_found ? "External payload detected." :
-	           "Lockpick_RCM.bin missing or old.", _create_mbox_lockpick);
+	           lockpick_found ? EXO_HELP_EXTERNAL "Run a separately supplied payload." :
+	           EXO_HELP_UNAVAILABLE "Payload missing or incompatible.", _create_mbox_lockpick);
 	if (!lockpick_found)
 	{
 		lv_btn_set_state(lockpick, LV_BTN_STATE_INA);

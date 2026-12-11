@@ -165,17 +165,19 @@ static lv_res_t _open_backup_restore(bool restore)
 		"BACKUP reads the selected source. Make sure the SD card has sufficient free space.");
 	lv_obj_set_pos(heading, 24, 4);
 	lv_obj_t *target = exo_ui_window_row(content, 0, "Target: internal eMMC",
-		"Switch between internal eMMC and partition-based emuMMC.", _emmc_backup_buttons_raw_toggle);
+		EXO_HELP_MENU "Select internal or emulated storage.", _emmc_backup_buttons_raw_toggle);
 	emmc_btn_ctxt.emmc_boot = exo_ui_window_row(content, 1, "eMMC BOOT0 & BOOT1",
-		"Physical boot partitions. Pair with RAW GPP for a complete image.", _emmc_backup_buttons_decider);
+		restore ? EXO_HELP_OVERWRITE "Replace selected boot partitions." :
+		EXO_HELP_EXPORT "Copy boot partitions; pair with GPP.", _emmc_backup_buttons_decider);
 	emmc_btn_ctxt.emmc_raw_gpp = exo_ui_window_row(content, 2, "eMMC RAW GPP",
-		"Full general-purpose area, including system and user partitions.", _emmc_backup_buttons_decider);
+		restore ? EXO_HELP_OVERWRITE "Replace system and user area." :
+		EXO_HELP_EXPORT "Copy full system and user area.", _emmc_backup_buttons_decider);
 	emmc_btn_ctxt.emmc_sys = exo_ui_window_row(content, 3, restore ? "eMMC ALL" : "eMMC SYS",
-		restore ? "Restore all GPP partitions. Internal eMMC only." :
-		"System partitions excluding USER. Internal eMMC only.", _emmc_backup_buttons_decider);
+		restore ? EXO_HELP_OVERWRITE "Replace all internal GPP partitions." :
+		EXO_HELP_EXPORT "Internal system partitions, no USER.", _emmc_backup_buttons_decider);
 	if (!restore)
 		emmc_btn_ctxt.emmc_usr = exo_ui_window_row(content, 4, "eMMC USER",
-		"User partition only. Not a complete backup.", _emmc_backup_buttons_decider);
+		EXO_HELP_EXPORT "User partition only; not full NAND.", _emmc_backup_buttons_decider);
 	_emmc_update_target(target);
 	return LV_RES_OK;
 }
