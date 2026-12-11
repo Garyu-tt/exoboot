@@ -53,6 +53,18 @@ class Admin(unittest.TestCase):
                          (0,1,32,words(1,7,1,0xffffffff,0,0,0,1)),
                          (0,1,32,words(2,7,2,0,0,0,0,1))):
             with self.assertRaises(ValueError):c.pcie_evidence()
+    def test_pcie_supplies(self):
+        response=(0,1,32,words(2,185,3,96,48,0,202,8))
+        def exchange(raw,seq):
+            self.assertEqual(raw[24:60],sign(b"k"*32,b"n"*32,7,seq,words(0x20c)))
+            return response
+        c=Client(exchange,b"k"*32,7);c.nonce=b"n"*32
+        got=c.pcie_supplies()
+        self.assertEqual((got["sd3_mode"],got["ldo1_mode"],got["sd3_pok"],got["ldo1_pok"]),(3,3,1,1))
+        for response in ((0,2,32,words(*range(8))), (0,1,32,b"x"),
+                         (0,1,32,words(1,185,1,0,0,0,0,0)),
+                         (0,1,32,words(2,185,3,256,0,0,0,0))):
+            with self.assertRaises(ValueError):c.pcie_supplies()
     def test_update_preflight(self):
         key=b"k"*32;nonce=b"n"*32;digest=bytes(range(32))
         response=(0,0,42,b"")

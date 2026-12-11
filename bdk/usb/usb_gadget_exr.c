@@ -284,6 +284,11 @@ static u32 admin_pointer_samples;
 static u32 (*admin_route)(void);
 static bool (*admin_power_allowed)(void);
 static bool (*admin_pcie_evidence)(u32 words[8]);
+static bool (*admin_pcie_supplies)(u32 words[8]);
+void exo_usb_admin_set_pcie_supplies(bool (*capture)(u32 words[8]))
+{
+    admin_pcie_supplies=capture;
+}
 void exo_usb_admin_set_pcie_evidence(bool (*capture)(u32 words[8]))
 {
     admin_pcie_evidence=capture;
@@ -425,6 +430,15 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
             }
             for(unsigned i=0;i<MA_PCIE_EVIDENCE_WORDS;i++)exo_cmd_put(out+4*i,words[i]);
             *st=ML_OK;*a=MA_PCIE_EVIDENCE_VERSION;*b=sizeof words;return sizeof words;
+        }break;
+    case MA_PCIE_SUPPLIES:
+        if(n==4){
+            u32 words[MA_PCIE_SUPPLY_WORDS];
+            if(!admin_pcie_supplies||!admin_pcie_supplies(words)){
+                *st=ML_DENIED;return 0;
+            }
+            for(unsigned i=0;i<MA_PCIE_SUPPLY_WORDS;i++)exo_cmd_put(out+4*i,words[i]);
+            *st=ML_OK;*a=1;*b=sizeof words;return sizeof words;
         }break;
     case MA_POWER:
         if(n==8&&!admin_image&&!admin_pending&&!admin_ready&&admin_power_allowed&&admin_power_allowed()){

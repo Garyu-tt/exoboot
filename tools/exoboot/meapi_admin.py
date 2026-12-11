@@ -73,6 +73,17 @@ class Client:
             raise ValueError("invalid PCIe register sample")
         return dict(chip=chip,flags=flags,board=board,clamp_raw=clamp,
                     plle_base=base,plle_misc=misc,plle_aux=aux,decoded=decoded)
+    def pcie_supplies(self):
+        st,version,size,data=self.request(words(0x20c))
+        if (version,size,len(data))!=(1,32,32):
+            raise ValueError("invalid supply envelope")
+        chip,flags,board,sd3,sd3_cfg,statsd,ldo1,ldo1_cfg2=struct.unpack("<8I",data)
+        if chip!=2 or board not in (2,3,4) or flags>255 or any(v>255 for v in (sd3,sd3_cfg,statsd,ldo1,ldo1_cfg2)):
+            raise ValueError("invalid B01 supply evidence")
+        return dict(chip=chip,flags=flags,board=board,sd3=sd3,sd3_cfg=sd3_cfg,statsd=statsd,
+                    ldo1=ldo1,ldo1_cfg2=ldo1_cfg2,sd3_mode=(sd3_cfg>>4)&3,
+                    ldo1_mode=(ldo1>>6)&3,sd3_pok=int(not(statsd&16)),
+                    ldo1_pok=int(bool(ldo1_cfg2&8)))
     def stage(self,image):
         if not 0xa0<=len(image)<=2*1024*1024 or image[0x98:0x9c]!=b"GCTC":
             raise ValueError("invalid Nyx image")
@@ -117,6 +128,7 @@ def main():
     s.add_parser("probe")
     s.add_parser("info")
     s.add_parser("pcie-evidence")
+    s.add_parser("pcie-supplies")
     s.add_parser("abort")
     s.add_parser("reload")
     s.add_parser("reboot")
@@ -156,6 +168,9 @@ def main():
         elif a.cmd=="pcie-evidence":
             import json
             print(json.dumps(c.pcie_evidence(),sort_keys=True))
+        elif a.cmd=="pcie-supplies":
+            import json
+            print(json.dumps(c.pcie_supplies(),sort_keys=True))
         elif a.cmd=="abort":c.request(words(0x207));print("RAM upload aborted")
         elif a.cmd=="stage":print("Staged SHA256:",c.stage(a.image.read_bytes()))
         elif a.cmd=="update-preflight":

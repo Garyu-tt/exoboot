@@ -42,6 +42,9 @@
 #include "../../../exoboot/core/nyx_boot_sd.h"
 #include <exo_ui_theme.h>
 #include <usb/usbd.h>
+#include <net/meapi_pcie_supply.h>
+#include <power/max77620.h>
+#include <soc/i2c.h>
 #include "../../../bootloader/skrillex_route.h"
 
 extern volatile boot_cfg_t *b_cfg;
@@ -2693,6 +2696,30 @@ static bool _exo_admin_pcie_evidence(u32 words[8])
     words[6]=e.plle_aux;words[7]=e.decoded;
     return true;
 }
+static int _exo_supply_snapshot(void *ctx,struct pr_snapshot *out)
+{
+    (void)ctx;return pr_bdk_capture(out);
+}
+static int _exo_supply_read(void *ctx,enum pr_supply_reg reg,uint8_t *out)
+{
+    (void)ctx;
+    static const u8 addresses[PR_SUPPLY_COUNT]={
+        MAX77620_REG_SD3,MAX77620_REG_SD3_CFG,MAX77620_REG_STATSD,
+        MAX77620_REG_LDO1_CFG,MAX77620_REG_LDO1_CFG2};
+    if((unsigned)reg>=PR_SUPPLY_COUNT)return 0;
+    return !i2c_recv_buf_small(out,1,I2C_5,MAX77620_I2C_ADDR,addresses[reg]);
+}
+static bool _exo_admin_pcie_supplies(u32 words[8])
+{
+    if(!disp_init_done||do_auto_reload||!exo_passive_trial||!exo_mux_trial)return false;
+    struct pr_board_profile board;
+    struct pr_supply_evidence e;
+    if(!pr_bdk_board_profile(GP_HIDREV_MAJOR_T210B01,&board)||
+       !pr_supply_capture(_exo_supply_snapshot,_exo_supply_read,NULL,&e))return false;
+    words[0]=board.chip;words[1]=e.flags;words[2]=board.board;
+    for(unsigned i=0;i<PR_SUPPLY_COUNT;i++)words[3+i]=e.raw[i];
+    return true;
+}
 static bool _exo_admin_power_allowed(void)
 {
     return !do_auto_reload&&!nyx_options_get_ini_changes_made()&&!exo_interface_dirty();
@@ -3509,6 +3536,7 @@ void nyx_load_and_run()
 
 	exo_usb_admin_set_ui(_exo_admin_route,_exo_admin_power_allowed);
 	exo_usb_admin_set_pcie_evidence(_exo_admin_pcie_evidence);
+	exo_usb_admin_set_pcie_supplies(_exo_admin_pcie_supplies);
 	_exo_passive_load();
 	// Gui loop.
 	if (h_cfg.t210b01)
