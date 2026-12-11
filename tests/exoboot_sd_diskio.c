@@ -66,5 +66,33 @@ int main(void)
     sdi_invalidate(&state);before=calls;
     assert(disk_ioctl(DRIVE_SD,CTRL_SYNC,NULL)==RES_NOTRDY);
     assert(disk_write(DRIVE_SD,b,0,1)==RES_NOTRDY&&calls==before);cases++;
+    for(unsigned op=0;op<3;op++){
+        assert(sdi_init(&state,cid,1024));
+        disk_mount_event(DRIVE_SD,1);
+        assert(!disk_initialize(DRIVE_SD));
+        change=1;
+        DRESULT r=op==0?disk_read(DRIVE_SD,b,0,1):
+            op==1?disk_write(DRIVE_SD,b,0,1):disk_ioctl(DRIVE_SD,CTRL_SYNC,NULL);
+        assert(r==RES_NOTRDY);
+        change=0;before=calls;
+        assert(disk_status(DRIVE_SD)==STA_NOINIT);
+        assert(disk_initialize(DRIVE_SD)==STA_NOINIT);
+        assert(disk_read(DRIVE_SD,b,0,1)==RES_NOTRDY);
+        assert(disk_write(DRIVE_SD,b,0,1)==RES_NOTRDY);
+        assert(disk_ioctl(DRIVE_SD,CTRL_SYNC,NULL)==RES_NOTRDY);
+        assert(calls==before);
+        disk_mount_event(DRIVE_RAM,1);
+        assert(disk_status(DRIVE_SD)==STA_NOINIT);
+        disk_mount_event(DRIVE_SD,0);
+        assert(!disk_status(DRIVE_SD));cases++;
+    }
+    disk_mount_event(DRIVE_SD,1);
+    assert(!disk_initialize(DRIVE_SD));
+    sdi_invalidate(&state);
+    assert(disk_status(DRIVE_SD)==STA_NOINIT);
+    assert(sdi_init(&state,cid,1024));
+    assert(disk_initialize(DRIVE_SD)==STA_NOINIT);
+    disk_mount_event(DRIVE_SD,1);
+    assert(!disk_initialize(DRIVE_SD));cases++;
     printf("Nyx SD diskio: %u cases PASS\n",cases);
 }

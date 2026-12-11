@@ -36,6 +36,7 @@ typedef enum {
 /* Prototypes for disk control functions */
 
 
+void disk_mount_event(BYTE pdrv, int registered); /* Nyx mount fence hook. */
 DSTATUS disk_initialize (BYTE pdrv);
 DSTATUS disk_status (BYTE pdrv);
 DRESULT disk_read (BYTE pdrv, BYTE* buff, DWORD sector, UINT count);

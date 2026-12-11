@@ -53,6 +53,13 @@ static const struct ob_ops block_ops={read_bytes,write_bytes,sync_bytes};
 DSTATUS disk_status(BYTE p)
 {return p!=0||absent||!so_verify(&sd_medium)||sd_medium.state!=SO_HELD?STA_NOINIT:0;}
 DSTATUS disk_initialize(BYTE p){return disk_status(p);}
+static unsigned registrations,retirements;
+void disk_mount_event(BYTE p,int registered)
+{
+    if(p!=DRIVE_SD)return;
+    if(registered)registrations++;else retirements++;
+}
+
 DRESULT disk_read(BYTE p,BYTE *b,DWORD lba,UINT n)
 {
     if(p||n>SECTORS)return RES_PARERR;
@@ -212,7 +219,9 @@ int main(int argc,char **argv)
     assert(f_unmount_guarded(&volume)==FR_DISK_ERR&&volume.guarded_mount);
     assert(f_mount(&replacement,"0:",1)==FR_LOCKED);cases++;
     fail_flush=0;
+    unsigned old_retirements=retirements;
     assert(fs_close(&session)&&!volume.guarded_mount);
+    assert(retirements==old_retirements+1&&registrations==retirements);cases++;
     assert(f_unmount_guarded(&volume)==FR_INVALID_OBJECT);cases++;
     /* Test volume sync against actual mounted FatFs. Use disposable
      * tail sectors for synthetic mirror/FSInfo states, not live FAT. */

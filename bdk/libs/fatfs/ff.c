@@ -3649,6 +3649,9 @@ FRESULT f_mount (
 #endif
 	}
 	FatFs[vol] = fs;					/* Register new fs object */
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+    disk_mount_event(LD2PD(vol), fs != 0);
+#endif
 
 	if (opt == 0) return FR_OK;			/* Do not mount now, it will be mounted later */
 
@@ -3689,6 +3692,9 @@ FRESULT f_unmount_guarded(FATFS *fs)
     clear_lock(fs);
 #endif
     FatFs[slot] = 0;
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+    disk_mount_event(LD2PD(slot), 0);
+#endif
     fs->fs_type = 0;
     fs->guarded_mount = 0;
     return FR_OK;

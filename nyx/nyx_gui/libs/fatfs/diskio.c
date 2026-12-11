@@ -22,6 +22,45 @@ static u32 emummc_sectors  = 0;
 
 static bool bis_write_allowed = false;
 
+/* Serialized FatFs registration lifetime. An explicit new registration
+ * invalidates old filesystem objects via f_mount; never repin on an
+ * implicit mount or a controller retry. Raw callers remain separate. */
+enum sd_fence_phase { SD_FENCE_OFF, SD_FENCE_PENDING, SD_FENCE_PINNED, SD_FENCE_FAULT };
+static enum sd_fence_phase sd_fence;
+static struct sd_identity sd_mount_identity;
+void disk_mount_event(BYTE pdrv,int registered)
+{
+    if (pdrv != DRIVE_SD) return;
+    sd_fence = registered ? SD_FENCE_PENDING : SD_FENCE_OFF;
+}
+static int sd_disk_snapshot(struct sd_identity *out)
+{
+    if (sd_fence == SD_FENCE_FAULT) return 0;
+    if (sd_fence == SD_FENCE_PINNED) {
+        if (!sd_identity_matches(&sd_mount_identity)) {
+            sd_fence = SD_FENCE_FAULT;
+            return 0;
+        }
+        *out = sd_mount_identity;
+        return 1;
+    }
+    if (!sd_identity_snapshot(out)) return 0;
+    if (sd_fence == SD_FENCE_PENDING) {
+        sd_mount_identity = *out;
+        sd_fence = SD_FENCE_PINNED;
+    }
+    return 1;
+}
+static int sd_disk_matches(const struct sd_identity *id)
+{
+    if (!sd_identity_matches(id)) {
+        if (sd_fence == SD_FENCE_PINNED) sd_fence = SD_FENCE_FAULT;
+        return 0;
+    }
+    return sd_fence != SD_FENCE_FAULT;
+}
+
+
 /*-----------------------------------------------------------------------*/
 /* Get Drive Status                                                      */
 /*-----------------------------------------------------------------------*/
@@ -31,7 +70,7 @@ DSTATUS disk_status (
 {
     if (pdrv == DRIVE_SD) {
         struct sd_identity id;
-        if (!sd_identity_snapshot(&id)) return STA_NOINIT;
+        if (!sd_disk_snapshot(&id)) return STA_NOINIT;
     }
 	return 0;
 }
@@ -53,12 +92,12 @@ static DRESULT sd_disk_transfer(DWORD sector, UINT count, void *buf, bool write)
 {
     struct sd_identity id;
     if (!buf || !count) return RES_PARERR;
-    if (!sd_identity_snapshot(&id)) return RES_NOTRDY;
+    if (!sd_disk_snapshot(&id)) return RES_NOTRDY;
     if (sector >= id.sectors || count > id.sectors - sector)
         return RES_PARERR;
     int rc = write ? sdmmc_storage_write(&sd_storage, sector, count, buf) :
                      sdmmc_storage_read(&sd_storage, sector, count, buf);
-    if (!sd_identity_matches(&id)) return RES_NOTRDY;
+    if (!sd_disk_matches(&id)) return RES_NOTRDY;
     return rc ? RES_ERROR : RES_OK;
 }
 
@@ -131,12 +170,12 @@ DRESULT disk_ioctl (
 	{
 	case DRIVE_SD: {
         struct sd_identity id;
-        if (!sd_identity_snapshot(&id)) return RES_NOTRDY;
+        if (!sd_disk_snapshot(&id)) return RES_NOTRDY;
         switch (cmd)
         {
         case CTRL_SYNC: {
             int rc = sdmmc_storage_sd_ready(&sd_storage);
-            if (!sd_identity_matches(&id)) return RES_NOTRDY;
+            if (!sd_disk_matches(&id)) return RES_NOTRDY;
             return rc ? RES_ERROR : RES_OK;
         }
         case GET_SECTOR_COUNT:
