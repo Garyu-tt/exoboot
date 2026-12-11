@@ -40,7 +40,7 @@ OBJS += actmon bpmp ccplex clock di vic i2c irq timer \
 		bm92t36 bq24193 max17050 max7762x max77620-rtc regulator_5v \
 		touch joycon tmp451 fan \
 		usbd xusbd usb_descriptors usb_gadget_ums usb_gadget_hid usb_gadget_exr \
-		hw_init meapi_wlan meapi_pcie meapi_wlan_platform meapi_fullmac meapi_nvram meapi_fw_bundle meapi_fw_manifest meapi_wlan_capture meapi_pcie_config meapi_pcie_afi meapi_pcie_resource meapi_pcie_bdk meapi_pcie_phy meapi_pcie_power
+		hw_init meapi_wlan meapi_pcie meapi_wlan_platform meapi_fullmac meapi_nvram meapi_fw_bundle meapi_fw_manifest meapi_wlan_capture meapi_pcie_config meapi_pcie_afi meapi_pcie_resource meapi_pcie_bdk meapi_pcie_phy meapi_pcie_power meapi_pcie_power_bdk
 
 # Utilities.
 OBJS += btn dirlist ianos ini util config sprintf
@@ -73,7 +73,7 @@ CUSTOMDEFINES := -DNYX_LOAD_ADDR=$(NYX_LOAD_ADDR) -DNYX_MAGIC=$(NYX_MAGIC)
 CUSTOMDEFINES += -DNYX_VER_MJ=$(NYXVERSION_MAJOR) -DNYX_VER_MN=$(NYXVERSION_MINOR) -DNYX_VER_HF=$(NYXVERSION_HOTFX) -DNYX_VER_RL=$(NYXVERSION_REL)
 
 # BDK defines.
-CUSTOMDEFINES += -DBDK_MINERVA_CFG_FROM_RAM -DBDK_HW_EXTRA_DEINIT -DBDK_SDMMC_EXTRA_PRINT
+CUSTOMDEFINES += -DBDK_MINERVA_CFG_FROM_RAM -DBDK_HW_EXTRA_DEINIT -DBDK_SDMMC_EXTRA_PRINT -DEXO_PCIE_POWER_BDK
 # Lab-only candidate. No production code invokes the trial hook.
 ifeq ($(EXO_MEAPI_WDT_EXPERIMENTAL),1)
 CUSTOMDEFINES += -DEXO_MEAPI_WDT_EXPERIMENTAL
