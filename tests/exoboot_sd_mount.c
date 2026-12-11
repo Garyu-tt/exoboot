@@ -7,6 +7,7 @@
 #include <bdk.h>
 #include <gfx_utils.h>
 #include <libs/fatfs/diskio.h>
+#include "../nyx/nyx_gui/frontend/widgets/wlan_sd_save.h"
 #define SECTORS 131072u
 static u8 disk[SECTORS*512u];
 static unsigned present=1,starts,ends,reads,writes,syncs,fail_sync;
@@ -44,11 +45,70 @@ void gfx_printf(const char *s,...){(void)s;}
 void *ff_memalloc(UINT n){return malloc(n);}
 void ff_memfree(void *p){free(p);}
 DWORD get_fattime(void){return (46u<<25)|(1u<<21)|(1u<<16);}
-int main(void)
+static void wlan_transaction(unsigned mode)
+{
+    assert(sd_mount()==0);
+    assert(f_mkdir("0:/exoboot")==FR_OK);
+    assert(sd_unmount_checked()==0);
+    struct wp_list empty={0},data={0},actual={0};
+    data.count=1;
+    data.item[0].id[0]=1;
+    data.item[0].ref[0]=2;
+    data.item[0].ssid[0]='x';
+    data.item[0].len=1;
+    data.item[0].security=WP_WPA2;
+    data.item[0].priority=10;
+    data.item[0].automatic=1;
+    struct wd_draft draft={0};
+    struct wd_sd_context ctx={0};
+    enum wp_source source=WP_ABSENT;
+    assert(wd_begin(&draft,&empty));
+    draft.list=data;
+    assert(sd_mount()==0);
+    unsigned before=reads+writes+syncs;
+    assert(wd_sd_save(&ctx,&draft,&source)==WD_BUSY);
+    assert(reads+writes+syncs==before&&source==WP_ABSENT&&wp_equal(&draft.original,&empty));
+    assert(sd_unmount_checked()==0);
+    assert(wd_sd_save(&ctx,&draft,&source)==WD_SAVED&&source==WP_PRIMARY);
+    assert(!ctx.ticket.generation&&!ctx.fault&&!f_volume_occupied("0:"));
+    assert(sd_mount()==0&&wp_read(&actual)==WP_OK&&wp_equal(&actual,&data));
+    assert(sd_unmount_checked()==0);
+    assert(wd_step(&draft,WD_PLUS));
+    assert(wd_sd_save(&ctx,&draft,&source)==WD_SAVED);
+    assert(sd_mount()==0&&wp_read_path(WP_BACKUP,&actual)==WP_OK&&wp_equal(&actual,&data));
+    assert(sd_unmount_checked()==0);
+    if(mode==1){
+        /* A stale baseline must not overwrite committed data. */
+        struct wd_draft stale={0};assert(wd_begin(&stale,&data));
+        assert(wd_step(&stale,WD_MINUS));
+        assert(wd_sd_save(&ctx,&stale,&source)==WD_CONFLICT);
+        assert(wp_equal(&stale.original,&data)&&!ctx.fault&&!f_volume_occupied("0:"));
+    }else if(mode==2){
+        /* No-op save: first sync is the final retirement barrier. */
+        struct wp_list baseline=draft.original;
+        fail_sync=1;
+        assert(wd_sd_save(&ctx,&draft,&source)==WD_UNCERTAIN);
+        assert(ctx.fault&&ctx.ticket.generation&&sd_guard_active());
+        assert(wp_equal(&draft.original,&baseline)&&source==WP_PRIMARY);
+        fail_sync=0;before=reads+writes+syncs;
+        assert(wd_sd_save(&ctx,&draft,&source)==WD_UNCERTAIN);
+        assert(reads+writes+syncs==before);
+    }else if(mode==3){
+        /* An invalid draft must never acquire a session. */
+        draft.list.item[0].priority=101;
+        before=reads+writes+syncs;
+        assert(wd_sd_save(&ctx,&draft,&source)==WD_BAD_DRAFT);
+        assert(reads+writes+syncs==before&&!f_volume_occupied("0:"));
+    }
+    printf("Nyx WLAN SD transaction mode %u PASS\n",mode);
+}
+int main(int argc,char **argv)
 {
     unsigned cases=0;
     assert(sd_mount()!=0&&!f_volume_registered(&sd_fs,"0:")&&!sd_get_card_mounted());cases++;
     u8 work[4096];assert(f_mkfs("0:",FM_FAT|FM_SFD,0,work,sizeof work)==FR_OK);
+    if(argc==2){unsigned mode=(unsigned)atoi(argv[1]);assert(mode>=1&&mode<=3);
+        wlan_transaction(mode);return 0;}
     assert(sd_mount()==0&&f_volume_ready(&sd_fs,"0:"));cases++;
     unsigned r=reads,w=writes,y=syncs,s=starts,e=ends;
     assert(sd_mount()==0&&reads==r&&writes==w&&syncs==y&&starts==s&&ends==e);cases++;
