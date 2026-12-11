@@ -2,7 +2,7 @@
 #ifndef MEAPI_SCREEN_H
 #define MEAPI_SCREEN_H
 #include "meapi_mux.h"
-enum { MS_INFO=0x100, MS_READ=0x101, MS_CAPTURE=0x102, MS_CAPTURE_LZ4=0x103, MS_CAPTURE_DELTA=0x104, MS_WIDTH=1280, MS_HEIGHT=720,
+enum { MS_INFO=0x100, MS_READ=0x101, MS_CAPTURE=0x102, MS_CAPTURE_LZ4=0x103, MS_CAPTURE_DELTA=0x104, MS_CAPTURE_DELTA2=0x105, MS_WIDTH=1280, MS_HEIGHT=720,
        MS_SIZE=MS_WIDTH*MS_HEIGHT*4, MS_CHUNK=MEAPI_MUX_PAYLOAD-12 };
 /* Single provisioned snapshot, bound to a specific active link.
  * Only the caller owns and frees pixels. No arbitrary memory reads. */

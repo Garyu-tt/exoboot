@@ -245,21 +245,22 @@ static void delta_reset(void)
 {
     free(delta_base);delta_base=NULL;delta_id=0;
 }
-static uint32_t screen_capture_delta(uint32_t base_id)
+static uint32_t screen_capture_delta(uint32_t base_id,int compressed)
 {
     if(delta_id==0xffffffffu||!screen_capture_request())return 0;
     u8 *packed=malloc(MS_SIZE+4);
     size_t len=0;
-    if(packed&&delta_base&&base_id&&base_id==delta_id)
-        len=md_pack(delta_base,screen_pixels,packed,MS_SIZE);
-    if(packed&&!len){
-        void *state=malloc(LZ4_sizeofState());
-        if(state){
-            size_t n=msp_pack(screen_pixels,packed+4,MS_SIZE,state,LZ4_compress_fast_extState);
-            if(n&&n+4<MS_SIZE){exo_cmd_put(packed,MD_KEY);len=n+4;}
-            free(state);
-        }
+    void *state=packed?malloc(LZ4_sizeofState()):NULL;
+    if(packed&&delta_base&&base_id&&base_id==delta_id){
+        if(compressed&&state)
+            len=md_pack2(delta_base,screen_pixels,packed,MS_SIZE,state,LZ4_compress_fast_extState);
+        if(!len)len=md_pack(delta_base,screen_pixels,packed,MS_SIZE);
     }
+    if(packed&&!len&&state){
+        size_t n=msp_pack(screen_pixels,packed+4,MS_SIZE,state,LZ4_compress_fast_extState);
+        if(n&&n+4<MS_SIZE){exo_cmd_put(packed,MD_KEY);len=n+4;}
+    }
+    free(state);
     if(!delta_base)delta_base=malloc(MS_SIZE);
     if(delta_base)memcpy(delta_base,screen_pixels,MS_SIZE);
     if(len){
@@ -388,7 +389,7 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     switch(op){
     case MA_INFO:
         if(n==4){
-            *st=ML_OK;*a=46;*b=admin_route?admin_route():0xffffffffu;
+            *st=ML_OK;*a=47;*b=admin_route?admin_route():0xffffffffu;
             exo_cmd_put(out,admin_pointer_samples);
             exo_cmd_put(out+4,admin_power_allowed&&admin_power_allowed());
             return 8;

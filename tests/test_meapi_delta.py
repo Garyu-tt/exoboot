@@ -15,6 +15,31 @@ class DeltaTests(unittest.TestCase):
                     (b"DLT1"+struct.pack("<II",1,900)+block,base),
                     (b"DLT1"+struct.pack("<II",2,0)+block+struct.pack("<I",0)+block,base)]:
             with self.assertRaises(ValueError):decode(p,b)
+    def test_compressed_delta(self):
+        base=bytes(SIZE);extra=BLOCK-25
+        c=bytes([0x1f,65,1,0])+bytes([255])*(extra//255)+bytes([extra%255,0x50])+b"A"*5
+        raw=b"B"*BLOCK
+        p=b"DLT2"+struct.pack("<III",2,0,len(c))+c+struct.pack("<II",899,BLOCK)+raw
+        self.assertEqual(decode(p,base),b"A"*BLOCK+base[BLOCK:-BLOCK]+raw)
+        for bad in (p[:-1],p+b"x",b"DLT2"+struct.pack("<III",1,0,0),
+                    b"DLT2"+struct.pack("<III",1,0,BLOCK+1)+raw,
+                    b"DLT2"+struct.pack("<III",1,900,1)+b"x",
+                    b"DLT2"+struct.pack("<III",1,0,1)+b"x"):
+            with self.assertRaises(ValueError):decode(bad,base)
+        self.assertEqual(decode(b"DLT2"+bytes(4),base),base)
+    def test_negotiation(self):
+        for compressed,opcode in ((False,0x104),(True,0x105)):
+            d=Delta(compressed)
+            def exchange(p):
+                op,off=struct.unpack("<II",p)
+                self.assertEqual((op,off),(opcode,0))
+                return 0,8,1,b""
+            # First frame must not be a delta, even an unchanged one.
+            def invalid(p):
+                if struct.unpack_from("<I",p)[0]==opcode:return exchange(p)
+                return 0,0,8,b"DLT2"+bytes(4)
+            with self.assertRaises(ValueError):d.grab(invalid,clock=lambda:0)
+            self.assertEqual(d.id,0)
     def test_keyframe(self):
         packed=bytearray(b"KEY1")
         for off in range(0,SIZE,65536):

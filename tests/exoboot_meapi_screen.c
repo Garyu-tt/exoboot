@@ -10,7 +10,8 @@ static int capture(void){
     ++captures;
     return ms_offer(&link.screen,pixels,MS_SIZE,link.generation);
 }
-static uint32_t delta(uint32_t base){assert(base==42);return capture()?43:0;}
+static int delta_mode;
+static uint32_t delta(uint32_t base,int mode){assert(base==42);delta_mode=mode;return capture()?43:0;}
 static void dispatch(uint32_t seq,uint32_t op,uint32_t offset,size_t n){
     uint8_t p[8];exo_cmd_put(p,op);exo_cmd_put(p+4,offset);
     assert(meapi_mux_encode(rx,sizeof rx,7,0,seq,p,n)==MEAPI_MUX_HEADER+n);
@@ -55,5 +56,7 @@ int main(void){
     dispatch(++seq,MS_CAPTURE_DELTA,42,4);assert(exo_cmd_get(tx+24)==ML_BAD_REQUEST);
     dispatch(++seq,MS_CAPTURE_DELTA,42,8);assert(exo_cmd_get(tx+24)==ML_OK&&exo_cmd_get(tx+32)==43);
     dispatch(++seq,MS_CAPTURE_DELTA,42,8);assert(exo_cmd_get(tx+24)==ML_FULL);
+    assert(delta_mode==0);ms_clear(&link.screen);
+    dispatch(++seq,MS_CAPTURE_DELTA2,42,8);assert(exo_cmd_get(tx+24)==ML_OK&&delta_mode==1);
     printf("MEAPI screenshot: %u bytes, %u chunks, consent/generation/bounds PASS\n",offset,(offset+MS_CHUNK-1)/MS_CHUNK);
 }

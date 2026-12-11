@@ -20,7 +20,7 @@ struct meapi_link {
     struct meapi_screen screen;
     int (*capture)(void);
     int (*capture_lz4)(void);
-    uint32_t (*capture_delta)(uint32_t);
+    uint32_t (*capture_delta)(uint32_t,int);
     size_t (*admin)(uint32_t,const struct meapi_packet*,uint8_t*,uint32_t*,uint32_t*,uint32_t*);
     uint8_t *rx,*tx;
     uint32_t generation,previous;
@@ -105,10 +105,11 @@ static inline void meapi_link_dispatch(struct meapi_link *s,const struct exo_pas
         meapi_link_reply_data(s,p->channel,p->sequence,status,a,b,s->packet.payload,n);
         return;
     }
-    if(p->channel==MEAPI_MANAGEMENT&&p->length>=4&&exo_cmd_get(p->payload)==MS_CAPTURE_DELTA){
+    if(p->channel==MEAPI_MANAGEMENT&&p->length>=4&&
+       (exo_cmd_get(p->payload)==MS_CAPTURE_DELTA||exo_cmd_get(p->payload)==MS_CAPTURE_DELTA2)){
         if(p->length!=8)status=ML_BAD_REQUEST;
         else if(s->screen.pixels)status=ML_FULL;
-        else if(s->capture_delta&&(b=s->capture_delta(exo_cmd_get(p->payload+4)))){
+        else if(s->capture_delta&&(b=s->capture_delta(exo_cmd_get(p->payload+4),exo_cmd_get(p->payload)==MS_CAPTURE_DELTA2))){
             status=ML_OK;a=s->screen.size;
         }
         meapi_link_reply(s,p->channel,p->sequence,status,a,b);
