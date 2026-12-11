@@ -2,6 +2,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include "../exoboot/core/network_backend.h"
+#include "../bdk/net/meapi_msgbuf_replay.h"
 static const uint8_t mac[6]={2,1,2,3,4,5},server[6]={2,1,2,3,4,6};
 static unsigned frames,accept=1;
 #define BASE 0x1000u
@@ -48,6 +49,41 @@ static size_t event_frame(uint8_t *out,uint32_t type,uint32_t status,unsigned fl
     if(n)memcpy(out+FE_HEADER,payload,n);
     return FE_HEADER+n;
 }
+struct replay_context {
+    struct nb_backend *backend;
+    uint64_t ticket;
+    uint32_t now,event;
+    int result;
+};
+static void completion(void *ctx,const struct mr_completion *c,const uint8_t *data,size_t n)
+{
+    struct replay_context *r=ctx;
+    struct nb_backend *b=r->backend;
+    if(c->kind==MR_EVENT){
+        if(b->scan.active)
+            r->result=nb_scan_wire(b,b->epoch,b->scan.sequence,b->scan.sync_id,0,0,data,n,r->now);
+        else
+            r->result=nb_link_wire(b,b->epoch,r->event,r->ticket,0,0,data,n,r->now);
+    }else if(c->kind==MR_RECEIVED)
+        r->result=nb_ingress(b,b->epoch,r->ticket,data,n,r->now);
+    else assert(0);
+}
+static int captured(struct mr_replay *r,struct nb_backend *b,uint32_t id,
+    enum mr_kind kind,uint64_t ticket,uint32_t event,uint32_t now,
+    const uint8_t *bytes,size_t n)
+{
+    uint8_t item[32]={0},buffer[2048]={0};
+    assert(n<=sizeof buffer-8);
+    memcpy(buffer+8,bytes,n);
+    enum mr_ring ring=kind==MR_EVENT?MR_CONTROL:MR_RX;
+    item[0]=kind==MR_EVENT?0x0e:0x12;
+    le32(item+4,id);unsigned off=kind==MR_EVENT?12:14;
+    item[off]=n;item[off+1]=n>>8;
+    assert(mr_expect(r,r->generation,kind,id,buffer,sizeof buffer));
+    struct replay_context ctx={b,ticket,now,event,-1};
+    assert(mr_consume(r,r->generation,ring,item,mr_stride(ring),8,completion,&ctx)==MR_OK);
+    return ctx.result;
+}
 static void record(uint8_t *raw)
 {
     const uint8_t rsn[]={48,18,1,0,0,15,172,4,1,0,0,15,172,4,1,0,0,15,172,2};
@@ -71,6 +107,7 @@ int main(void)
     unsigned cases=0;
     for(unsigned mode=0;mode<10;mode++){
         struct nb_backend b={0};
+        struct mr_replay replay={0};assert(mr_begin(&replay,1));
         uint8_t raw[148],wire[DE_PACKET];record(raw);
         struct fm_record r={raw,sizeof raw,2412};
         struct wp_list p={.count=1,.item={{.id={1},.ref={2},.ssid={'x'},.len=1,.security=WP_WPA2}}};
@@ -88,10 +125,10 @@ int main(void)
         size_t en=event_frame(evt,69,8,0,event,sizeof event);
         assert(nb_scan_wire(&b,7,1,5,1,0,evt,en,0)==FM_ESCAN_IGNORED);
         assert(nb_scan_wire(&b,7,1,6,0,0,evt,en,0)==FM_ESCAN_IGNORED);
-        assert(nb_scan_wire(&b,7,1,5,0,0,evt,en,0)==FM_ESCAN_PENDING);
+        assert(captured(&replay,&b,1,MR_EVENT,0,0,0,evt,en)==FM_ESCAN_PENDING);
         assert(!b.cache.count&&!nb_select(&b,7,1,&p,p.item[0].id,0,127,0,&t));
         en=event_frame(evt,69,0,0,NULL,0);
-        assert(nb_scan_wire(&b,7,1,5,0,0,evt,en,0)==FM_ESCAN_PUBLISHED);
+        assert(captured(&replay,&b,2,MR_EVENT,0,0,0,evt,en)==FM_ESCAN_PUBLISHED);
         assert(b.cache.ap[0].security==NW_WPA2);
         assert(!nb_scan(&b,7,1,&r,1,0));
         assert(!nb_select(&b,7,2,&p,p.item[0].id,0,127,0,&t));
@@ -115,8 +152,8 @@ int main(void)
         assert(!nb_health(&b,7,1,1,1));
         assert(nb_poll(&b,7,1));reply(wire,2);
         assert(!nb_ingress(&b,6,t,wire,sizeof wire,2));
-        assert(nb_ingress(&b,7,t,wire,sizeof wire,2)&&nb_poll(&b,7,2));
-        reply(wire,5);assert(nb_ingress(&b,7,t,wire,sizeof wire,3));
+        assert(captured(&replay,&b,3,MR_RECEIVED,t,0,2,wire,sizeof wire)&&nb_poll(&b,7,2));
+        reply(wire,5);assert(captured(&replay,&b,4,MR_RECEIVED,t,0,3,wire,sizeof wire));
         assert(!nb_commit(&b,7,t,127,1,3));
         for(unsigned i=0;i<3;i++){
             uint32_t now=3+i*1000;
@@ -145,7 +182,7 @@ int main(void)
         en=event_frame(evt,16,0,0,NULL,0);
         assert(!nb_link_wire(&b,7,5,t+1,0,0,evt,en,3004));
         evt[53]=2;assert(!nb_link_wire(&b,7,5,t,0,0,evt,en,3004));evt[53]=1;
-        assert(nb_link_wire(&b,7,5,t,0,0,evt,en,3004)&&b.net.fabric.uplink.phase==NS_DRAINING);
+        assert(captured(&replay,&b,5,MR_EVENT,t,5,3004,evt,en)&&b.net.fabric.uplink.phase==NS_DRAINING);
         assert(!b.net.fabric.guest.link);
         if(mode==5){
             assert(!nb_poll(&b,7,5004)&&b.fault);cases++;continue;
