@@ -195,6 +195,38 @@ and invalid mailbox buffers. Every refusal verifies that no mailbox word was
 changed. It validates arithmetic and policy only; it performs no physical-
 memory access.
 
+## Original Arch live software contract
+
+`bootloader/skrillex_r228_profile13_live_layout.h` is a separate extension;
+the package header and its 328-word mailbox remain unchanged. The live helper
+requires these exact, independently authenticated artifacts and capacities:
+
+| Input | Exact value |
+| --- | --- |
+| Live ESP bundle | `0x06262f50` bytes, SHA-256 `67bd87eb3ead72cd2ee8bcd3f39bc4941c357162d0c225046723e99692588c35` |
+| Official Arch ISO | `0x4f754000` bytes, SHA-256 `f8afaefe7db7f33017f6b510526f565867b4482977c68e8b2d3b6471f274f468` |
+| Software guest aperture | exactly `0x20000000` bytes |
+
+It checks 4 KiB alignment, 64-bit span overflow, all six pairwise overlaps
+among runtime, bundle, aperture and ISO, and exact boolean attestations for
+exclusive span ownership, storage-DMA quiescence, inactive chainloading and
+immutable ISO media. Only after every check succeeds does it add the ISO
+pointer in mailbox words 328/329 and size in 330/331. Every rejection occurs
+before the first mailbox write.
+
+This is deliberately not a physical-address proposal. The regression uses
+synthetic 64-bit non-overlapping spans. No verified Switch layout currently
+fits the 1.24 GiB ISO, 98.4 MiB bundle and contiguous 512 MiB aperture while
+respecting all active Nyx, storage, framebuffer and USB owners below 4 GiB.
+Using memory above 4 GiB or a resident SD block service still requires a
+separate, hardware-verified ownership and cache-coherency contract.
+
+Host and static AArch64 acceptance use
+`tests/skrillex_r228_profile13_live_layout.c`; the test covers 35 rejection
+cases, both compilers, all pairwise overlaps, mutated hashes, invalid mailbox
+buffers, and proves that the old prepare helper leaves words 328 through 331
+untouched.
+
 The storage ownership regression is also host-safe: it executes the checked
 SD/eMMC wrappers, forces lower-end, unmount, pointer-less/CAR-active, and
 post-end CAR failures, and exercises the real RAM-disk lifecycle with stubbed
