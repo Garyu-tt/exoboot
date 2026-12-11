@@ -29,7 +29,14 @@ def download(exchange,clock=time.monotonic,sleep=time.sleep,progress=lambda n:No
     st,a,b,data=exchange(struct.pack("<I",0x103 if compressed else 0x102))
     if st or not 0<a<=SIZE or (not compressed and a!=SIZE) or b!=(WIDTH<<16)|HEIGHT or data:
         raise ValueError("capture not available or snapshot busy")
-    total=a;report(total)
+    total=a
+    pixels=read_pixels(exchange,total,clock,progress,report,between)
+    if total!=SIZE:pixels=unpack_frame(pixels,SIZE)
+    return ppm((WIDTH,HEIGHT,1,pixels))
+
+def read_pixels(exchange,total,clock=time.monotonic,progress=lambda n:None,report=lambda n:None,between=lambda:None):
+    if not 0<total<=SIZE:raise ValueError("invalid screen size")
+    report(total)
     deadline=clock()+300
     pixels=bytearray()
     while len(pixels)<total:
@@ -41,8 +48,7 @@ def download(exchange,clock=time.monotonic,sleep=time.sleep,progress=lambda n:No
             raise ValueError("unexpected screenshot chunk; no retry")
         pixels.extend(data)
         if len(pixels)//262144!=offset//262144:progress(len(pixels))
-    if total!=SIZE:pixels=unpack_frame(pixels,SIZE)
-    return ppm((WIDTH,HEIGHT,1,pixels))
+    return pixels
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)

@@ -9,6 +9,7 @@ from pathlib import Path
 from meapi_admin import Client
 from meapi_screen import download,reply,WIDTH,HEIGHT
 from meapi_usb import SLOT
+from meapi_delta import Delta
 from usb_snapshot import select_interface
 
 def latest(q,item):
@@ -25,7 +26,8 @@ def map_point(x,y,w,h):
 def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
                  grab=download,min_interval=0.10):
     rev,_,_,_=client.info()
-    notify(f"MEAPI R{rev}; {'LZ4' if rev>=38 else 'raw'} snapshots")
+    if rev>=46 and grab is download:grab=Delta().grab
+    notify(f"MEAPI R{rev}; {'delta' if rev>=46 else 'LZ4' if rev>=38 else 'raw'} snapshots")
     def between():
         if stop.is_set():raise InterruptedError("viewer closed")
         # Bounded queue; process at most one click between video chunks.

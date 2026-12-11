@@ -11,6 +11,7 @@
 #include "../../exoboot/core/nyx_boot_sd.h"
 #include "../../exoboot/remote/meapi_pad.h"
 #include "../../exoboot/remote/meapi_screen_pack.h"
+#include "../../exoboot/remote/meapi_delta.h"
 #include <libs/compr/lz4.h>
 #include <usb/usbd.h>
 #include <usb/usb_session.h>
@@ -190,7 +191,8 @@ done:
  * explicit local-consent path until authentication and arbitration exist. */
 static struct exo_passive passive;
 static struct meapi_link mux_link;
-static u8 *screen_pixels;
+static u8 *screen_pixels,*delta_base;
+static u32 delta_id;
 static u32 screen_started,mux_tx_started;
 static const void *(*screen_source)(void);
 static void screen_release(void)
@@ -238,6 +240,36 @@ static int screen_capture_lz4(void)
     }
     screen_started=get_tmr_ms();
     return 1;
+}
+static void delta_reset(void)
+{
+    free(delta_base);delta_base=NULL;delta_id=0;
+}
+static uint32_t screen_capture_delta(uint32_t base_id)
+{
+    if(delta_id==0xffffffffu||!screen_capture_request())return 0;
+    u8 *packed=malloc(MS_SIZE+4);
+    size_t len=0;
+    if(packed&&delta_base&&base_id&&base_id==delta_id)
+        len=md_pack(delta_base,screen_pixels,packed,MS_SIZE);
+    if(packed&&!len){
+        void *state=malloc(LZ4_sizeofState());
+        if(state){
+            size_t n=msp_pack(screen_pixels,packed+4,MS_SIZE,state,LZ4_compress_fast_extState);
+            if(n&&n+4<MS_SIZE){exo_cmd_put(packed,MD_KEY);len=n+4;}
+            free(state);
+        }
+    }
+    if(!delta_base)delta_base=malloc(MS_SIZE);
+    if(delta_base)memcpy(delta_base,screen_pixels,MS_SIZE);
+    if(len){
+        screen_release();screen_pixels=packed;
+        if(!ms_offer_encoded(&mux_link.screen,packed,len,mux_link.generation)){
+            screen_release();delta_reset();return 0;
+        }
+    }else free(packed);
+    screen_started=get_tmr_ms();
+    return ++delta_id;
 }
 /* Fixed-path, authenticated preboot management. Key provisioned once by owner. */
 static u8 admin_key[32] __attribute__((aligned(64))),admin_nonce[32] __attribute__((aligned(64)));
@@ -356,7 +388,7 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     switch(op){
     case MA_INFO:
         if(n==4){
-            *st=ML_OK;*a=45;*b=admin_route?admin_route():0xffffffffu;
+            *st=ML_OK;*a=46;*b=admin_route?admin_route():0xffffffffu;
             exo_cmd_put(out,admin_pointer_samples);
             exo_cmd_put(out+4,admin_power_allowed&&admin_power_allowed());
             return 8;
@@ -498,7 +530,7 @@ static int passive_begin(u16 vid,u16 pid,bool provisioned,bool multiplexed)
         exo_usb_release(&exo_usb_gadget_session,EXO_USB_PASSIVE);
         return r;
     }
-    if(multiplexed){meapi_link_start(&mux_link,rx,tx);mux_link.capture=screen_capture_request;mux_link.capture_lz4=screen_capture_lz4;mux_link.admin=admin_dispatch;}
+    if(multiplexed){meapi_link_start(&mux_link,rx,tx);mux_link.capture=screen_capture_request;mux_link.capture_lz4=screen_capture_lz4;mux_link.capture_delta=screen_capture_delta;mux_link.admin=admin_dispatch;}
     else exo_passive_start(&passive,rx,tx);
     return USB_RES_OK;
 }
@@ -521,13 +553,13 @@ int exo_usb_passive_poll(void)
         if(pending&&(u32)(now-mux_tx_started)>=5000u)meapi_link_cancel(&mux_link);
         u32 before_gen=mux_link.generation;
         meapi_link_step(&mux_link,&passive_io,NULL);
-        if(before_gen!=mux_link.generation)admin_drop();
+        if(before_gen!=mux_link.generation){admin_drop();delta_reset();}
         if(pending&&mux_link.phase==ML_RUN&&mux_link.out==ML_IDLE&&admin_pending){
             admin_ready=admin_pending;admin_pending=0;
         }
         if(mux_link.phase!=ML_RUN)admin_drop();
         if(!pending&&mux_link.out==ML_PENDING)mux_tx_started=now;
-        if(mux_link.phase==ML_OFF)screen_release();
+        if(mux_link.phase==ML_OFF){screen_release();delta_reset();}
         return mux_link.phase!=ML_OFF;
     }
     exo_passive_step(&passive,&passive_io,NULL);
@@ -537,7 +569,7 @@ void exo_usb_passive_cancel(void)
 {
     exo_passive_cancel(&passive);
     admin_drop();
-    screen_release();
+    screen_release();delta_reset();
     meapi_link_cancel(&mux_link);
 }
 void exo_usb_passive_quiesce(void)
