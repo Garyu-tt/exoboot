@@ -21,6 +21,7 @@
 
 #include "gui.h"
 #include "overlays/modal.h"
+#include "overlays/file_picker.h"
 #include "widgets/status.h"
 #include "gui_emummc_tools.h"
 #include "gui_tools.h"
@@ -1791,20 +1792,14 @@ static void _update_status_bar(void *params)
 
 static lv_res_t _create_mbox_payloads(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
-
 	static const char * mbox_btn_map[] = { "\251", "\222Cancel", "\251", "" };
-	lv_obj_t *mbox = lv_mbox_create(dark_bg, NULL);
-	lv_mbox_set_recolor_text(mbox, true);
-	lv_obj_set_width(mbox, LV_HOR_RES * 5 / 9);
+	lv_obj_t *mbox = exo_modal_create(LV_HOR_RES * 5 / 9);
 
 	lv_mbox_set_text(mbox, "Select a payload to launch:");
 
 	// Create a list with all found payloads.
-	//! TODO: SHould that be tabs with buttons? + Icon support?
 	lv_obj_t *list = lv_list_create(mbox, NULL);
+	exo_file_picker_style(list);
 	payload_list = list;
 	lv_obj_set_size(list, LV_HOR_RES * 3 / 7, LV_VER_RES * 3 / 7);
 	lv_list_set_single_mode(list, true);
@@ -1831,12 +1826,13 @@ static lv_res_t _create_mbox_payloads(lv_obj_t *btn)
 		}
 		free(filelist);
 	}
+	if (!i)
+		lv_mbox_set_text(mbox, "No payloads found in bootloader/payloads.");
 
 out_end:
 	lv_mbox_add_btns(mbox, mbox_btn_map, nyx_mbox_action);
 
-	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-	lv_obj_set_top(mbox, true);
+	exo_modal_present(mbox);
 
 	return LV_RES_OK;
 }

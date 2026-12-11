@@ -1,4 +1,4 @@
-# Obsidian UI registry Р В Р вЂ Р В РІР‚С™Р Р†Р вЂљРЎСљ R04
+# Obsidian UI registry Р В Р’В Р В РІР‚В Р В Р’В Р Р†Р вЂљРЎв„ўР В Р вЂ Р В РІР‚С™Р РЋРЎС™ R04
 
 The runtime sidebar route table is now separate from its renderer. IDs, order and legacy actions are preserved. The flat row style is shared by the sidebar, page actions and boot/detail rows. This revision intentionally retains the eight existing runtime routes; the proposed twelve-section hierarchy is not yet wired.
 
@@ -29,3 +29,9 @@ Validation: 30 route checks and 6 geometry/palette checks passed. Nyx ARM build 
 Shared Progress and Status presentation components are used by eMMC backup/restore, emuMMC creation, storage benchmark and Linux flasher progress. Native range, values and backend operations are unchanged; eMMC phase colors remain distinct. MEAPI passive states have explicit neutral/busy/active colors; unavailable WLAN remains unavailable. Arbitrary session messages are neutral, not guessed. Partition allocation preview bars retain their existing styles.
 
 Validation: 31 route checks and 6 geometry/palette checks passed; Nyx ARM build 531461 bytes. Physical display and input acceptance pending.
+
+## R09
+
+FilePicker styles are shared by the native payload list and file-based emuMMC selection. The exact native filename, callback and mount behavior remain intact. Empty payload directories have an explicit message. Wizard presentation is shared by partition scheme selection and partition review; all original warning text and native branch conditions remain. The pre-existing cancellation return after deleting the modal now correctly returns LV_RES_INV. No partitioning or payload execution was performed.
+
+Validation: 32 route checks and 6 geometry/palette checks passed; Nyx ARM build 532141 bytes. Hardware acceptance pending.

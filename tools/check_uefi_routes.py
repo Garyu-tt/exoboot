@@ -134,6 +134,29 @@ class FirmwareRoutes(unittest.TestCase):
         config = (ROOT / "nyx/nyx_gui/config.c").read_text()
         self.assertEqual(config.count("puts_failed || write_failed || sync_failed || close_failed"), 2)
 
+    def test_native_file_picker_and_wizard_contract(self):
+        gui = (FRONT / "gui.c").read_text()
+        emu = (FRONT / "gui_emummc_tools.c").read_text()
+        part = (FRONT / "gui_tools_partition_manager.c").read_text()
+        picker = (FRONT / "overlays/file_picker.h").read_text()
+        wizard = (FRONT / "overlays/wizard.h").read_text()
+        self.assertIn("exo_file_picker_style(list);", gui)
+        self.assertIn("lv_list_add(list, NULL, filelist->name[i], launch_payload);", gui)
+        self.assertIn("No payloads found in bootloader/payloads.", gui)
+        self.assertIn("exo_file_picker_style(list_sd_based);", emu)
+        self.assertIn("lv_list_add(list_sd_based, NULL, path, _save_file_emummc_cfg_action);", emu)
+        self.assertNotIn("lv_list_add(", picker)
+        self.assertIn("exo_modal_create(width)", wizard)
+        self.assertIn("exo_modal_present(mbox);", wizard)
+        self.assertEqual(part.count("exo_wizard_create("), 2)
+        self.assertEqual(part.count("exo_wizard_present(mbox);"), 2)
+        self.assertIn("Warning: This will partition the SD Card!", part)
+        self.assertIn("The USER partition will also be formatted!", part)
+        self.assertIn("if (part_info.backup_possible)", part)
+        option = part.split("static lv_res_t _create_mbox_partitioning_option1(", 1)[1].split("\n}", 1)[0]
+        self.assertNotIn("return LV_RES_OK;", option)
+        self.assertIn("nyx_mbox_action(btns, txt);", option)
+
     def test_progress_status_presentation_only(self):
         progress = (FRONT / "widgets/progress.h").read_text()
         status = (FRONT / "widgets/status.h").read_text()

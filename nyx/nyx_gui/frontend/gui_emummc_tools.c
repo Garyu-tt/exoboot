@@ -19,6 +19,7 @@
 #include <bdk.h>
 
 #include "gui.h"
+#include "overlays/file_picker.h"
 #include "widgets/progress.h"
 #include "fe_emummc_tools.h"
 #include "gui_tools_partition_manager.h"
@@ -1023,6 +1024,7 @@ out0:;
 	lv_line_set_style(line_sep, lv_theme_get_current()->line.decor);
 
 	lv_obj_t *list_sd_based = lv_list_create(h2, NULL);
+	exo_file_picker_style(list_sd_based);
 	lv_obj_align(list_sd_based, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 2, LV_DPI / 4);
 
 	lv_obj_set_size(list_sd_based, LV_HOR_RES * 4 / 10, LV_VER_RES * 6 / 10);
