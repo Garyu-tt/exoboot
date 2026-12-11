@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 #include <assert.h>
 #include <stdio.h>
-#include "../nyx/nyx_gui/frontend/widgets/wlan_profiles_store.h"
+#include "../nyx/nyx_gui/frontend/widgets/wlan_draft_save.h"
 struct file {unsigned present,n;uint8_t b[WP_LIMIT+1];};
 static struct file files[3];
 static unsigned calls,fail,short_write,corrupt,rollback,mutations;
@@ -72,6 +72,58 @@ static void expect(const struct wp_list *d,enum wp_source src)
     struct wp_list out={0};enum wp_source s=WP_ABSENT;
     assert(wp_committed(&out,&s)==WP_OK&&s==src&&wp_equal(d,&out));
 }
+struct lock { unsigned busy,held,claims,releases; };
+static int claim(void *ctx)
+{
+    struct lock *l=ctx;l->claims++;
+    if(l->busy||l->held)return 0;
+    l->held=1;return 1;
+}
+static void release(void *ctx)
+{
+    struct lock *l=ctx;assert(l->held);l->held=0;l->releases++;
+}
+static unsigned draft_tests(void)
+{
+    unsigned cases=0;
+    struct wp_list a=sample(20),b=sample(80);
+    for(unsigned mode=0;mode<8;mode++){
+        reset();seed(0,&a);
+        struct wd_draft d={0};assert(wd_begin(&d,&a));
+        d.list=b;enum wp_source source=WP_PRIMARY;
+        struct lock l={0};struct wd_storage storage={&l,claim,release};
+        if(mode==0)l.busy=1;
+        if(mode==1)d.armed=1;
+        if(mode==2)seed(0,&b);
+        if(mode==3)fail=1;
+        if(mode==4)d.list.item[0].priority=255;
+        if(mode==5)source=(enum wp_source)-1;
+        if(mode==6){files[2]=files[0];files[0].present=0;source=WP_RECOVERED;}
+        struct wd_draft prior=d;
+        enum wd_save_result r=wd_save(&d,&source,&storage);
+        static const enum wd_save_result expected[]={WD_BUSY,WD_BAD_DRAFT,WD_CONFLICT,
+            WD_IO,WD_BAD_DRAFT,WD_BAD_DRAFT,WD_SAVED,WD_SAVED};
+        assert(r==expected[mode]&&!l.held);
+        if(mode==0||mode==1||mode==4||mode==5)
+            assert(!calls&&!mutations&&!l.releases);
+        if(mode==2||mode==3||mode>=6)assert(l.claims==1&&l.releases==1);
+        if(mode<6)assert(!memcmp(&d,&prior,sizeof d));
+        else{assert(wp_equal(&d.original,&b)&&source==WP_PRIMARY);expect(&b,WP_PRIMARY);}
+        cases++;
+    }
+    reset();seed(2,&a);
+    struct wd_draft d={0};assert(wd_begin(&d,&a));
+    enum wp_source source=WP_RECOVERED;
+    struct lock l={0};struct wd_storage storage={&l,claim,release};
+    assert(wd_save(&d,&source,&storage)==WD_SAVED&&source==WP_RECOVERED&&!mutations);
+    assert(l.claims==1&&l.releases==1);cases++;
+    assert(wd_step(&d,WD_PLUS));
+    assert(wd_save(&d,&source,&storage)==WD_SAVED&&source==WP_PRIMARY);
+    assert(wd_step(&d,WD_PLUS));
+    assert(wd_save(&d,&source,&storage)==WD_SAVED&&d.original.item[0].priority==22);
+    assert(l.claims==3&&l.releases==3);cases++;
+    return cases;
+}
 int main(void)
 {
     struct wp_list a=sample(20),b=sample(80),c=sample(50),empty={0};
@@ -135,5 +187,6 @@ int main(void)
     }
     reset();seed(0,&a);
     assert(wp_save(&b,&a,(enum wp_source)-1)==WP_INVALID&&!calls);cases++;
+    cases+=draft_tests();
     printf("WLAN metadata commit: %u cases PASS (%u save operations)\n",cases,operations);
 }
