@@ -1,0 +1,66 @@
+import sys,unittest
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools/exoboot"))
+from pcie_readiness import report
+
+R=dict(board=3,chip=2,flags=185,clamp_raw=19969,plle_base=234913026,
+       plle_misc=25088,plle_aux=100671600,decoded=0)
+S=dict(board=3,chip=2,flags=185,sd3=96,sd3_cfg=48,statsd=0,ldo1=200,ldo1_cfg2=8)
+
+class Readiness(unittest.TestCase):
+    def test_real_resource_without_supply(self):
+        r=report(R)
+        self.assertEqual(r["board"],"Hoag")
+        self.assertIn("uphy_reset_asserted",r["resource_observations"])
+        self.assertIn("supply_sample_missing",r["unverified"])
+        self.assertIsNone(r["supplies"])
+        self.assertEqual(r["authorization"],"none")
+    def test_all_resource_flags(self):
+        for flags in range(256):
+            r=report(dict(R,flags=flags))
+            self.assertEqual("uphy_reset_asserted" in r["resource_observations"],bool(flags&128))
+            self.assertEqual("padctl_reset_asserted" in r["resource_observations"],bool(flags&64))
+            self.assertEqual(r["authorization"],"none")
+    def test_supply_modes_and_status(self):
+        for sd in range(4):
+            for ld in range(4):
+                for pok in range(4):
+                    r=report(R,dict(S,sd3_cfg=sd<<4,ldo1=(ld<<6)|8,
+                        statsd=0 if pok&1 else 16,ldo1_cfg2=8 if pok&2 else 0))
+                    self.assertEqual(r["supplies"]["sd3"]["power_ok_bit"],bool(pok&1))
+                    self.assertEqual(r["supplies"]["ldo1"]["power_ok_bit"],bool(pok&2))
+                    self.assertEqual("sd3_mode_not_normal" in r["resource_observations"],sd!=3)
+                    self.assertEqual("ldo1_mode_not_normal" in r["resource_observations"],ld!=3)
+                    self.assertEqual(r["authorization"],"none")
+    def test_all_voltage_selectors(self):
+        for sd in range(256):
+            for ld in range(64):
+                r=report(R,dict(S,sd3=sd,ldo1=192|ld))
+                self.assertEqual(r["supplies"]["sd3"]["selector_matches_reference"],sd==96)
+                self.assertEqual(r["supplies"]["ldo1"]["selector_matches_reference"],ld==8)
+                self.assertIsNone(r["supplies"]["ldo1"]["measured_voltage_uv"])
+                self.assertEqual(r["supplies"]["sd3"]["selector_within_bdk_range"],sd<=96)
+                self.assertEqual(r["supplies"]["ldo1"]["selector_within_bdk_range"],ld<=10)
+                if sd>96:self.assertIsNone(r["supplies"]["sd3"]["selector_uv"])
+                if ld>10:self.assertIsNone(r["supplies"]["ldo1"]["selector_uv"])
+    def test_legacy_bdk_default_not_mariko_reference(self):
+        r=report(R,dict(S,ldo1=202))
+        self.assertEqual(r["supplies"]["ldo1"]["selector_uv"],1050000)
+        self.assertEqual(r["supplies"]["ldo1"]["reference_uv"],1000000)
+        self.assertIn("ldo1_selector_differs_from_reference",r["resource_observations"])
+    def test_invalid_inputs(self):
+        for resource in (None,{},dict(R,flags=True),dict(R,flags=256),
+                         dict(R,board=1),dict(R,decoded=1),dict(R,plle_base=0xffffffff)):
+            with self.assertRaises(ValueError):report(resource)
+        for supply in ({},dict(S,board=2),dict(S,flags=57),dict(S,sd3=256),
+                       dict(S,ldo1_cfg2=False),dict(S,chip=1)):
+            with self.assertRaises(ValueError):report(R,supply)
+        with self.assertRaises(ValueError):report(dict(R,chip=1,board=1,decoded=1),S)
+    def test_no_hardware_claim(self):
+        r=report(dict(R,flags=7),dict(S,flags=7))
+        self.assertFalse(r["resource_observations"])
+        self.assertEqual(r["authorization"],"none")
+        self.assertEqual(r["link_state"],"not_observed")
+        self.assertIn("shared_resource_ownership_unverified",r["unverified"])
+
+if __name__=="__main__":unittest.main()

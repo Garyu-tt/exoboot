@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Offline comparison of recorded PCIe evidence to B01 board references.
+
+No USB access, register access, authorization or hardware control.
+A matching register setting is not a measured voltage or proof of safety.
+"""
+import argparse
+import json
+from pathlib import Path
+
+IDENTITIES = {(1,1), (2,2), (2,3), (2,4)}
+BOARDS = {1:"Icosa", 2:"Iowa", 3:"Hoag", 4:"Aula"}
+MODE_NAMES = ("disabled", "global_low_power", "low_power", "normal")
+
+
+def uint(data, key, maximum):
+    if not isinstance(data, dict):
+        raise ValueError("evidence must be an object")
+    value = data.get(key)
+    if type(value) is not int or not 0 <= value <= maximum:
+        raise ValueError("invalid " + key)
+    return value
+
+
+def identity(data):
+    chip, board = uint(data,"chip",2), uint(data,"board",4)
+    if (chip,board) not in IDENTITIES:
+        raise ValueError("unsupported board/chip")
+    return chip,board,uint(data,"flags",255)
+
+
+def report(resource, supply=None):
+    chip,board,flags = identity(resource)
+    for k in ("clamp_raw","plle_base","plle_misc","plle_aux"):
+        uint(resource,k,0xfffffffe)
+    if uint(resource,"decoded",1) != int(chip==1):
+        raise ValueError("invalid PLLE decode flag")
+    # Stable raw fields do not establish isolation or clock delivery.
+    missing = ["electrical_isolation_unverified", "reference_clock_unverified",
+               "shared_resource_ownership_unverified", "recovery_unverified"]
+    observed = []
+    for mask,name in ((64,"padctl_reset_asserted"),(128,"uphy_reset_asserted"),
+                      (8,"pcie_reset_asserted"),(16,"afi_reset_asserted"),
+                      (32,"pciex_reset_asserted")):
+        if flags & mask: observed.append(name)
+    for mask,name in ((1,"power_domain_off"),(2,"pcie_clock_off"),(4,"afi_clock_off")):
+        if not flags & mask: observed.append(name)
+    result = dict(board=BOARDS[board], chip=chip, flags=flags,
+                  resource_observations=observed, unverified=missing,
+                  supplies=None, authorization="none",
+                  link_state="not_observed")
+    if chip!=2:
+        if supply is not None: raise ValueError("supply format is B01 only")
+        missing.append("B01_supply_format_not_applicable")
+        return result
+    if supply is None:
+        missing.append("supply_sample_missing")
+        return result
+    if identity(supply)!=(chip,board,flags):
+        raise ValueError("resource and supply observations disagree")
+    sd3,sd_cfg,status,ldo,ldo_cfg=(uint(supply,k,255) for k in
+        ("sd3","sd3_cfg","statsd","ldo1","ldo1_cfg2"))
+    # Selector calculations use existing BDK steps. Compare with the
+    # pinned Switchroot B01 DTS, not the generic BDK default.
+    rails = {}
+    for name,uv,expected,maximum,mode,pok in (
+        ("sd3",600000+12500*sd3,1800000,1800000,(sd_cfg>>4)&3,not(status&16)),
+        ("ldo1",800000+25000*(ldo&63),1000000,1050000,(ldo>>6)&3,bool(ldo_cfg&8))):
+        rails[name]=dict(selector_uv=uv if uv<=maximum else None, reference_uv=expected,
+                         selector_within_bdk_range=uv<=maximum,
+                         selector_matches_reference=uv==expected,
+                         configured_mode=MODE_NAMES[mode], power_ok_bit=pok,
+                         measured_voltage_uv=None)
+        if uv>maximum: observed.append(name+"_selector_outside_bdk_range")
+        if uv!=expected: observed.append(name+"_selector_differs_from_reference")
+        if mode!=3: observed.append(name+"_mode_not_normal")
+        if not pok: observed.append(name+"_power_ok_not_reported")
+    result["supplies"]=rails
+    missing.append("physical_rail_voltage_unmeasured")
+    missing.append("cross_sample_atomicity_unverified")
+    return result
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("resource",type=Path)
+    parser.add_argument("--supplies",type=Path)
+    args=parser.parse_args()
+    try:
+        r=json.loads(args.resource.read_text(encoding="utf-8"))
+        s=json.loads(args.supplies.read_text(encoding="utf-8")) if args.supplies else None
+        print(json.dumps(report(r,s),indent=2,sort_keys=True))
+    except (OSError,ValueError) as exc:
+        parser.exit(2,str(exc)+"\n")
+
+
+if __name__=="__main__":
+    main()
