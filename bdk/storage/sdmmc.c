@@ -188,8 +188,21 @@ int sdmmc_storage_sd_ready(sdmmc_storage_t *storage)
     return sd_r1_ready(response) ? 0 : 1;
 }
 
+/* Management operations must not disrupt an opted-in FAT session.
+ * This is cooperative admission at storage API entry, not a DMA lock. */
+static int _sdmmc_management_allowed(sdmmc_storage_t *storage)
+{
+    if (!storage || !storage->sdmmc) return 0;
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+    if (storage->sdmmc->id == SDMMC_1 && sd_guard_active()) return 0;
+#endif
+    return 1;
+}
 int sdmmc_storage_vendor_cmd(sdmmc_storage_t *storage, u32 arg)
 {
+    if (!_sdmmc_management_allowed(storage)) {
+        return 1;
+    }
 	sdmmc_cmd_t cmdbuf;
 	sdmmc_init_cmd(&cmdbuf, MMC_VENDOR_CMD_62, arg, SDMMC_RSP_TYPE_1, 1);
 	if (sdmmc_execute_cmd(storage->sdmmc, &cmdbuf, NULL, NULL))
@@ -217,6 +230,9 @@ int sdmmc_storage_vendor_cmd(sdmmc_storage_t *storage, u32 arg)
 
 int sdmmc_storage_vendor_sandisk_report(sdmmc_storage_t *storage, void *buf)
 {
+    if (!_sdmmc_management_allowed(storage) || !buf) {
+        return 1;
+    }
 	// Request health report.
 	if (sdmmc_storage_vendor_cmd(storage, MMC_SANDISK_HEALTH_REPORT))
 		return 2;
@@ -246,6 +262,9 @@ int sdmmc_storage_vendor_sandisk_report(sdmmc_storage_t *storage, void *buf)
 
 int sdmmc_storage_gen_cmd(sdmmc_storage_t *storage, u32 arg, void *buf)
 {
+    if (!_sdmmc_management_allowed(storage) || !buf) {
+        return 1;
+    }
 	u32 tmp = 0;
 	sdmmc_cmd_t cmdbuf;
 	sdmmc_req_t reqbuf;
@@ -301,6 +320,9 @@ static int _sdmmc_storage_readwrite_ex(sdmmc_storage_t *storage, u32 *blkcnt_out
 
 int sdmmc_storage_end(sdmmc_storage_t *storage)
 {
+    if (!_sdmmc_management_allowed(storage)) {
+        return 1;
+    }
 	DPRINTF("[SDMMC%d] end\n", storage->sdmmc->id);
 
 	if (_sdmmc_storage_go_idle_state(storage))
@@ -2099,6 +2121,10 @@ void sdmmc_storage_init_wait_sd()
 
 int sdmmc_storage_init_sd(sdmmc_storage_t *storage, sdmmc_t *sdmmc, u32 bus_width, u32 type)
 {
+    if (!storage || !sdmmc || sd_guard_active()) {
+        return 1;
+    }
+
 	bool is_sd_v1   = false;
 	bool lv_support = _sd_storage_get_bus_uhs_support(bus_width, type);
 
