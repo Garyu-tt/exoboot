@@ -28,4 +28,25 @@ int fm_publish_d11ac(struct nw_cache *cache,uint32_t epoch,uint32_t sequence,
  * caller supplies an immutable exact-length completed list and epoch. */
 int fm_publish_scan_list(struct nw_cache *cache,uint32_t epoch,uint32_t sequence,
     const uint8_t *data,size_t size,uint32_t now);
+/* Offline ESCAN accumulator. Partial payload uses a normalized LE
+ * buflen/version/sync_id/bss_count header followed by exactly one BSS.
+ * Version is supplied by the capture adapter, not auto-detected.
+ * Terminal events are already normalized by that adapter. No scan commands. */
+#define FM_ESCAN_HEADER 12u
+#define FM_ESCAN_TIMEOUT_MS 30000u
+enum fm_escan_event { FM_ESCAN_PARTIAL, FM_ESCAN_SUCCESS, FM_ESCAN_ABORT };
+enum fm_escan_result { FM_ESCAN_IGNORED, FM_ESCAN_PENDING, FM_ESCAN_PUBLISHED, FM_ESCAN_FAILED };
+struct fm_escan {
+    uint32_t epoch,sequence,started,version;
+    uint16_t sync_id;
+    unsigned active,count;
+    struct nw_ap ap[NW_MAX_AP];
+};
+/* Zero initialize session. Caller serializes input, cache and session;
+ * supplies unique event identity and monotonic wrapping millisecond time. */
+int fm_escan_begin(struct fm_escan *s,const struct nw_cache *cache,
+    uint32_t epoch,uint32_t sequence,uint16_t sync_id,uint32_t version,uint32_t now);
+enum fm_escan_result fm_escan_accept(struct fm_escan *s,struct nw_cache *cache,
+    uint32_t epoch,uint32_t sequence,uint16_t sync_id,enum fm_escan_event event,
+    const uint8_t *data,size_t size,uint32_t now);
 #endif

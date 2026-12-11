@@ -143,3 +143,73 @@ int fm_publish_scan_list(struct nw_cache *cache,uint32_t epoch,uint32_t sequence
     if(at!=size)return 0;
     return fm_publish_d11ac(cache,epoch,sequence,records,count,now);
 }
+
+int fm_escan_begin(struct fm_escan *s,const struct nw_cache *cache,
+    uint32_t epoch,uint32_t sequence,uint16_t sync_id,uint32_t version,uint32_t now)
+{
+    if(!s||!cache||s->active||!epoch||epoch!=cache->epoch||
+       !sequence||sequence<=cache->sequence||!version)return 0;
+    /* Disallow replay of an already consumed sequence in this epoch,
+     * including an aborted scan. Caller must not reset a live session. */
+    if(s->epoch==epoch&&sequence<=s->sequence)return 0;
+    *s=(struct fm_escan){.epoch=epoch,.sequence=sequence,.started=now,
+        .version=version,.sync_id=sync_id,.active=1};
+    return 1;
+}
+static enum fm_escan_result escan_fail(struct fm_escan *s)
+{
+    s->active=0;s->count=0;memset(s->ap,0,sizeof s->ap);
+    return FM_ESCAN_FAILED;
+}
+enum fm_escan_result fm_escan_accept(struct fm_escan *s,struct nw_cache *cache,
+    uint32_t epoch,uint32_t sequence,uint16_t sync_id,enum fm_escan_event event,
+    const uint8_t *data,size_t size,uint32_t now)
+{
+    if(!s||!cache||!s->active||epoch!=s->epoch||sequence!=s->sequence||
+       sync_id!=s->sync_id)return FM_ESCAN_IGNORED;
+    if(cache->epoch!=epoch||cache->sequence>=sequence||
+       (uint32_t)(now-s->started)>=FM_ESCAN_TIMEOUT_MS||
+       s->count>NW_MAX_AP)return escan_fail(s);
+    if(event==FM_ESCAN_ABORT)return escan_fail(s);
+    if(event==FM_ESCAN_SUCCESS){
+        if(data||size)return escan_fail(s);
+        uint8_t wire[NW_HEADER+NW_MAX_AP*NW_RECORD]={0};
+        memcpy(wire,"WLS1",4);wire[4]=1;wire[5]=(uint8_t)s->count;
+        put32(wire+8,epoch);put32(wire+12,sequence);
+        for(unsigned i=0;i<s->count;i++){
+            const struct nw_ap *a=&s->ap[i];
+            uint8_t *p=wire+NW_HEADER+i*NW_RECORD;
+            memcpy(p,a->bssid,6);p[6]=a->ssid_len;p[7]=a->security;
+            p[8]=(uint8_t)a->mhz;p[9]=(uint8_t)(a->mhz>>8);p[10]=a->signal;
+            memcpy(p+12,a->ssid,32);
+        }
+        if(!nw_publish(cache,wire,NW_HEADER+s->count*NW_RECORD,now))return escan_fail(s);
+        s->active=0;s->count=0;memset(s->ap,0,sizeof s->ap);
+        return FM_ESCAN_PUBLISHED;
+    }
+    if(event!=FM_ESCAN_PARTIAL||!data||size<FM_ESCAN_HEADER+FM_BSS_FIXED||
+       size>FM_ESCAN_HEADER+FM_BSS_MAX||le32(data)!=size||
+       le32(data+4)!=s->version||le16(data+8)!=sync_id||
+       le16(data+10)!=1)return escan_fail(s);
+    const uint8_t *p=data+FM_ESCAN_HEADER;
+    uint16_t mhz;
+    if(!fm_d11ac_frequency((uint16_t)le16(p+72),&mhz))return escan_fail(s);
+    unsigned ctl=mhz==2484?14:mhz<2500?(mhz-2407)/5:(mhz-5000)/5;
+    if(p[88]&&p[88]!=ctl)return escan_fail(s);
+    struct fm_record row={p,size-FM_ESCAN_HEADER,mhz};
+    struct nw_ap a;
+    if(!fm_decode(&row,&a))return escan_fail(s);
+    for(unsigned i=0;i<s->count;i++){
+        if(memcmp(s->ap[i].bssid,a.bssid,6))continue;
+        /* Latest valid observation wins, but retain known SSID on a
+         * hidden beacon. Never infer association or security. */
+        if(!a.ssid_len&&s->ap[i].ssid_len){
+            a.ssid_len=s->ap[i].ssid_len;
+            memcpy(a.ssid,s->ap[i].ssid,32);
+        }
+        s->ap[i]=a;return FM_ESCAN_PENDING;
+    }
+    if(s->count==NW_MAX_AP)return escan_fail(s);
+    s->ap[s->count++]=a;
+    return FM_ESCAN_PENDING;
+}
