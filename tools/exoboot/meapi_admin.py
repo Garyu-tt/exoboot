@@ -26,8 +26,8 @@ class Client:
         p=sign(self.key,self.nonce,self.gen,self.seq,body) if auth else body
         result=self.exchange(encode(REQUEST,0,self.gen,self.seq,p),self.seq)
         if result[0]:
-            if body[:4]==words(0x205) and result[0]==2 and result[1] in ACT_ERRORS:
-                raise RuntimeError(f"Activation {ACT_ERRORS[result[1]]}; detail={result[2]} (no automatic retry)")
+            if body[:4] in (words(0x205),words(0x20b)) and result[0]==2 and result[1] in ACT_ERRORS:
+                raise RuntimeError(f"Update {ACT_ERRORS[result[1]]}; detail={result[2]} (no automatic retry)")
             raise RuntimeError(f"command {body[:4].hex()} rejected: {result[:3]}")
         return result
     def read_batch(self,offsets):
@@ -87,6 +87,12 @@ class Client:
         if self.request(words(0x204)+digest)!=(0,len(image),0,b""):
             raise ValueError("unexpected finish receipt")
         return digest.hex()
+    def update_preflight(self,digest):
+        if len(digest)!=32:raise ValueError("SHA256 must be 32 bytes")
+        st,code,slot,data=self.request(words(0x20b)+digest)
+        if code or slot>=100 or data:
+            raise ValueError("invalid update preflight response")
+        return slot
     def activate(self,digest):
         if len(digest)!=32:raise ValueError("SHA256 must be 32 bytes")
         self.request(words(0x205)+digest)
@@ -117,6 +123,7 @@ def main():
     s.add_parser("poweroff")
     stage=s.add_parser("stage");stage.add_argument("image",type=Path)
     activate=s.add_parser("activate");activate.add_argument("sha256")
+    preflight=s.add_parser("update-preflight");preflight.add_argument("sha256")
     click=s.add_parser("click");click.add_argument("x",type=int);click.add_argument("y",type=int)
     pad=s.add_parser("gamepad")
     pad.add_argument("buttons",type=lambda s:int(s,0))
@@ -151,6 +158,9 @@ def main():
             print(json.dumps(c.pcie_evidence(),sort_keys=True))
         elif a.cmd=="abort":c.request(words(0x207));print("RAM upload aborted")
         elif a.cmd=="stage":print("Staged SHA256:",c.stage(a.image.read_bytes()))
+        elif a.cmd=="update-preflight":
+            slot=c.update_preflight(bytes.fromhex(a.sha256))
+            print(f"Read-only preflight passed; backup slot={slot:02d}; not activated")
         elif a.cmd=="activate":c.activate(bytes.fromhex(a.sha256));print("Activated; reload separately")
         elif a.cmd=="click":c.click(a.x,a.y);print("Pointer pulse accepted")
         elif a.cmd=="gamepad":

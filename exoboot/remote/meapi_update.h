@@ -10,6 +10,19 @@ enum ma_act_result {
     ACT_ROLLBACK_FAILED=13, ACT_BUSY=14, ACT_VERIFY_OLD_FAILED=15, ACT_BOOT_TRACKED=16
 };
 struct ma_act_report { uint32_t code, detail; };
+/* The adapter maps FAT status to absent, occupied or unreadable.
+ * Directory existence must be verified independently. */
+enum ma_backup_state { MA_BACKUP_ABSENT, MA_BACKUP_OCCUPIED, MA_BACKUP_UNREADABLE };
+typedef enum ma_backup_state (*ma_backup_fn)(void *,unsigned);
+static inline int ma_find_backup(void *ctx,ma_backup_fn stat,unsigned *slot){
+    if(!stat||!slot)return 0;
+    for(unsigned i=0;i<100;i++){
+        enum ma_backup_state state=stat(ctx,i);
+        if(state==MA_BACKUP_ABSENT){*slot=i;return 1;}
+        if(state!=MA_BACKUP_OCCUPIED)return 0;
+    }
+    return 0;
+}
 /* Paths and I/O are owned by the firmware adapter; no arbitrary host paths.
  * All checks precede rename. A failure never unlinks the recovery copy.
  * No claim of FAT power-loss atomicity. */

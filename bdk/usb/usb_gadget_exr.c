@@ -339,7 +339,20 @@ static struct ma_act_report admin_check_image(void *opaque,const char *path,bool
 static struct ma_act_report admin_verify_new(void *c,const char *p){return admin_check_image(c,p,false);}
 static struct ma_act_report admin_verify_old(void *c,const char *p){return admin_check_image(c,p,true);}
 static unsigned admin_move(void *ctx,const char *from,const char *to){(void)ctx;return f_rename(from,to);}
-static struct ma_act_report admin_activate(const u8 *expected)
+struct admin_backup_ctx { FRESULT error; };
+static enum ma_backup_state admin_backup_stat(void *opaque,unsigned slot)
+{
+    struct admin_backup_ctx *ctx=opaque;
+    char path[64];
+    if(!exo_nyx_backup_path(path,sizeof path,slot))return MA_BACKUP_UNREADABLE;
+    FRESULT rc=f_stat(path,NULL);
+    if(rc==FR_NO_FILE)return MA_BACKUP_ABSENT;
+    if(rc==FR_OK)return MA_BACKUP_OCCUPIED;
+    ctx->error=rc;
+    return MA_BACKUP_UNREADABLE;
+}
+/* Both preflight and promotion share all read-only validation. */
+static struct ma_act_report admin_activate(const u8 *expected,bool dry_run)
 {
     const char *active=EXO_NYX_PATH,*candidate=EXO_NYX_STAGE;
     bool mount_here=!sd_get_card_mounted();
@@ -357,14 +370,18 @@ static struct ma_act_report admin_activate(const u8 *expected)
     if(!ma_equal(actual,expected,32)){v=ma_result(ACT_HASH_MISMATCH,0);goto done;}
     v=admin_read_image(active,c.buf,&c.old_size,c.old_digest);
     if(v.code){if(v.code==ACT_NO_CANDIDATE)v.code=ACT_NO_ACTIVE;goto done;}
-    char backup[64];unsigned i;
-    for(i=0;i<100;i++){
-        if(!exo_nyx_backup_path(backup,sizeof backup,i)){v=ma_result(ACT_BACKUP_PATH,i);goto done;}
-        FRESULT rc=f_stat(backup,NULL);
-        if(rc==FR_NO_FILE)break;
-        if(rc!=FR_OK){v=ma_result(ACT_BACKUP_PATH,rc);goto done;}
+    FILINFO dir;
+    FRESULT rc=f_stat("exoboot/fallback",&dir);
+    if(rc!=FR_OK||!(dir.fattrib&AM_DIR)){
+        v=ma_result(ACT_BACKUP_PATH,rc!=FR_OK?rc:101);goto done;
     }
-    if(i==100){v=ma_result(ACT_BACKUP_PATH,100);goto done;}
+    char backup[64];unsigned i;
+    struct admin_backup_ctx scan={0};
+    if(!ma_find_backup(&scan,admin_backup_stat,&i)||
+       !exo_nyx_backup_path(backup,sizeof backup,i)){
+        v=ma_result(ACT_BACKUP_PATH,scan.error?scan.error:100);goto done;
+    }
+    if(dry_run){v=ma_result(ACT_OK,i);goto done;}
     v=ma_promote(&c,admin_move,admin_verify_new,admin_verify_old,active,candidate,backup);
 done:
     free(c.buf);
@@ -435,9 +452,10 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
             }else *st=ML_DENIED;
             free(admin_image);admin_image=NULL;admin_size=admin_received=0;
         }break;
+    case MA_UPDATE_PREFLIGHT:
     case MA_ACTIVATE:
         if(n==36&&!admin_image&&!admin_pending&&!admin_ready){
-            struct ma_act_report v=admin_activate(q+4);
+            struct ma_act_report v=admin_activate(q+4,op==MA_UPDATE_PREFLIGHT);
             *st=v.code?ML_DENIED:ML_OK;*a=v.code;*b=v.detail;
         }else if(n==36){*st=ML_DENIED;*a=ACT_BUSY;}
         break;

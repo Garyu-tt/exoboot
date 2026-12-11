@@ -53,6 +53,19 @@ class Admin(unittest.TestCase):
                          (0,1,32,words(1,7,1,0xffffffff,0,0,0,1)),
                          (0,1,32,words(2,7,2,0,0,0,0,1))):
             with self.assertRaises(ValueError):c.pcie_evidence()
+    def test_update_preflight(self):
+        key=b"k"*32;nonce=b"n"*32;digest=bytes(range(32))
+        response=(0,0,42,b"")
+        def exchange(raw,seq):
+            self.assertEqual(raw[24:92],sign(key,nonce,7,seq,words(0x20b)+digest))
+            return response
+        c=Client(exchange,key,7);c.nonce=nonce
+        self.assertEqual(c.update_preflight(digest),42)
+        for response in ((0,0,100,b""),(0,1,0,b""),(0,0,0,b"x")):
+            with self.assertRaises(ValueError):c.update_preflight(digest)
+        response=(2,9,5,b"")
+        with self.assertRaisesRegex(RuntimeError,"BACKUP_PATH"):c.update_preflight(digest)
+        with self.assertRaises(ValueError):c.update_preflight(b"bad")
     def test_stage(self):
         key=b"k"*32;nonce=b"n"*32;data=bytearray();expected=0
         def exchange(raw,seq):

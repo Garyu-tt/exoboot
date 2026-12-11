@@ -22,7 +22,24 @@ static void test(unsigned fail1,unsigned fail2,unsigned check,unsigned old,unsig
     assert(v.code==expect&&f.a==a&&f.c==c&&f.b==b);
     assert(f.a==1||f.b==1); /* old image always retained by modeled operations */
 }
+struct scan {unsigned free,fail,calls;};
+static enum ma_backup_state scan_slot(void *ctx,unsigned slot){
+    struct scan *s=ctx;
+    assert(s->calls++==slot);
+    if(slot==s->fail)return MA_BACKUP_UNREADABLE;
+    return slot==s->free?MA_BACKUP_ABSENT:MA_BACKUP_OCCUPIED;
+}
 int main(void){
+    for(unsigned free=0;free<=100;free++)
+    for(unsigned fail=0;fail<=100;fail++){
+        struct scan s={free,fail,0};
+        unsigned slot=999;
+        int expected=free<100&&free<fail;
+        assert(ma_find_backup(&s,scan_slot,&slot)==expected);
+        assert(slot==(expected?free:999));
+        unsigned stop=free<fail?free:fail;
+        assert(s.calls==(stop<100?stop+1:100));
+    }
     test(0,0,0,0,ACT_OK,2,0,1);
     test(1,0,0,0,ACT_BACKUP_FAILED,1,2,0);
     test(2,0,0,0,ACT_PROMOTE_FAILED,1,2,0);
