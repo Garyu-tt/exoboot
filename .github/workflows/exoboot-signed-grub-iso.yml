@@ -46,10 +46,18 @@ jobs:
           runner=$source_dir/tools/verify-signed-grub-iso.sh
           skr=$source_dir/_skr-iso-witness
           bash "$runner" "$image" "$ca" "$skr"
+          check_rejection() {
+            local input=$1 anchor=$2 expected=$3 status=0
+            bash "$runner" "$input" "$anchor" "$skr" >reject.log 2>&1 || status=$?
+            if [[ "$status" != 1 ]] || ! grep -Fx "input digest mismatch: $expected" reject.log ||
+                grep -Eq '^Signature verification OK|^Exoboot FAT|^Entry stop:|^Signed GRUB ISO bridge witness passed' reject.log; then
+              cat reject.log
+              return 1
+            fi
+            grep -Fx "input digest mismatch: $expected" reject.log
+          }
           printf '%s\n' 'not the Debian CA' > "$fixture_dir/wrong CA.der"
-          if bash "$runner" "$image" "$fixture_dir/wrong CA.der" "$skr" >reject.log 2>&1; then
-            cat reject.log
-            exit 1
-          fi
-          grep -F 'input digest mismatch:' reject.log
-          ! grep -E '^Signature verification OK|^Entry stop:|^Signed GRUB ISO bridge witness passed' reject.log
+          check_rejection "$image" "$fixture_dir/wrong CA.der" "$fixture_dir/wrong CA.der"
+          cp "$image" "$fixture_dir/changed.efi"
+          python3 -c 'import sys; f=open(sys.argv[1],"r+b"); f.seek(4096); b=f.read(1); f.seek(4096); f.write(bytes([b[0]^1])); f.close()' "$fixture_dir/changed.efi"
+          check_rejection "$fixture_dir/changed.efi" "$ca" "$fixture_dir/changed.efi"
