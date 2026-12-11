@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cable-local authenticated preboot management; never retries a mutation."""
-import argparse, hashlib, hmac, secrets, struct
+import argparse, hashlib, hmac, secrets, struct, time
 from pathlib import Path
 from meapi_usb import encode, HELLO, REQUEST, SLOT
 from meapi_screen import reply
@@ -52,6 +52,11 @@ class Client:
     def power(self,action):
         if self.request(words(0x201,action))!=(0,action,0,b""):
             raise ValueError("unexpected power receipt")
+    def gamepad(self,buttons,axes=(2048,2048,2048,2048),triggers=(0,0)):
+        if not 0<=buttons<=0x00ff3fff or buttons & ~0x00ff3fff or len(axes)!=4 or len(triggers)!=2 or any(not 0<=v<=4095 for v in axes) or any(not 0<=v<=255 for v in triggers):
+            raise ValueError("invalid gamepad state")
+        if self.request(words(0x209,buttons,*axes,*triggers))!=(0,0,0,b""):
+            raise ValueError("unexpected gamepad receipt")
     def click(self,x,y):
         if not 0<=x<1280 or not 0<=y<720:raise ValueError("outside screen")
         self.request(words(0x206,x,y))
@@ -71,7 +76,13 @@ def main():
     stage=s.add_parser("stage");stage.add_argument("image",type=Path)
     activate=s.add_parser("activate");activate.add_argument("sha256")
     click=s.add_parser("click");click.add_argument("x",type=int);click.add_argument("y",type=int)
+    pad=s.add_parser("gamepad")
+    pad.add_argument("buttons",type=lambda s:int(s,0))
+    pad.add_argument("--axes",nargs=4,type=int,default=(2048,2048,2048,2048))
+    pad.add_argument("--triggers",nargs=2,type=int,default=(0,0))
+    pad.add_argument("--hold-ms",type=int,default=100)
     a=p.parse_args()
+    if a.cmd=="gamepad" and not 0<=a.hold_ms<=10000:p.error("hold-ms must be 0..10000")
     key=a.key.read_bytes()
     if len(key)!=32:raise ValueError("expected 32-byte key")
     import usb.core,usb.util
@@ -97,6 +108,18 @@ def main():
         elif a.cmd=="stage":print("Staged SHA256:",c.stage(a.image.read_bytes()))
         elif a.cmd=="activate":c.activate(bytes.fromhex(a.sha256));print("Activated; reload separately")
         elif a.cmd=="click":c.click(a.x,a.y);print("Pointer pulse accepted")
+        elif a.cmd=="gamepad":
+            deadline=time.monotonic()+a.hold_ms/1000
+            try:
+                c.gamepad(a.buttons,a.axes,a.triggers)
+                while time.monotonic()<deadline:
+                    time.sleep(min(0.05,max(0,deadline-time.monotonic())))
+                    if time.monotonic()<deadline:c.gamepad(a.buttons,a.axes,a.triggers)
+                c.gamepad(0)
+                print("Gamepad state and neutral release ACK")
+            except BaseException:
+                # Do not retry ambiguous commands; target watchdog releases state.
+                raise
         else:c.power({"reload":4,"reboot":5,"poweroff":6}[a.cmd]);print("Power ACK")
     finally:
         usb.util.release_interface(dev,intf.bInterfaceNumber);usb.util.dispose_resources(dev)

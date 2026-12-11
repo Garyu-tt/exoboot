@@ -7,6 +7,25 @@ class Admin(unittest.TestCase):
     def test_tag(self):
         key=bytes(range(32));nonce=bytes(range(32,64));body=b"abcd"
         self.assertEqual(sign(key,nonce,7,9,body),body+hmac.digest(key,nonce+words(7,9)+body,"sha256"))
+    def test_gamepad(self):
+        calls=[]
+        key=b"k"*32;nonce=b"n"*32
+        def exchange(raw,seq):
+            magic,ch,gen,s,n,crc=HEADER.unpack_from(raw)
+            if magic==HELLO:return 0,512,4,b""
+            payload=raw[24:24+n]
+            if seq==1:return 0,1,480,nonce
+            body=payload[:-32]
+            self.assertEqual(payload,sign(key,nonce,gen,seq,body))
+            calls.append(struct.unpack("<8I",body))
+            return 0,0,0,b""
+        c=Client(exchange,key,7);c.open()
+        c.gamepad(8,(0,4095,2048,1234),(0,255))
+        c.gamepad(0)
+        self.assertEqual(calls,[(0x209,8,0,4095,2048,1234,0,255),(0x209,0,2048,2048,2048,2048,0,0)])
+        for args in [(1<<14,),(-1,),(0,(0,4096,0,0)),(0,(0,0,0,0),(256,0))]:
+            with self.assertRaises(ValueError):c.gamepad(*args)
+        self.assertEqual(len(calls),2)
     def test_stage(self):
         key=b"k"*32;nonce=b"n"*32;data=bytearray();expected=0
         def exchange(raw,seq):

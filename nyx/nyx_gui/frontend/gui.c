@@ -685,6 +685,37 @@ static bool _jc_virt_mouse_read(lv_indev_data_t *data)
 {
 	// Poll Joy-Con.
 	jc_gamepad_rpt_t *jc_pad = joycon_poll();
+    static bool virtual_last;
+    jc_gamepad_rpt_t virtual_pad = {0};
+    u16 axes[4];
+    u32 remote_buttons=0,now=get_tmr_ms();
+    bool physical_active=jc_pad&&((jc_pad->buttons&0x00ff3fffu)||
+        (jc_pad->conn_l&&(jc_pad->lstick_x<0x500||jc_pad->lstick_x>0xb00||jc_pad->lstick_y<0x500||jc_pad->lstick_y>0xb00))||
+        (jc_pad->conn_r&&(jc_pad->rstick_x<0x500||jc_pad->rstick_x>0xb00||jc_pad->rstick_y<0x500||jc_pad->rstick_y>0xb00)));
+    if(physical_active||touchpad.touch)exo_local_input_at=now;
+    if(physical_active||touchpad.touch||(u32)(now-exo_local_input_at)<200u)
+        exo_usb_admin_cancel_gamepad();
+    bool virtual_now=exo_usb_admin_gamepad(&remote_buttons,axes);
+    if(virtual_now){
+        virtual_pad.buttons=remote_buttons;
+        virtual_pad.lstick_x=axes[0];virtual_pad.lstick_y=axes[1];
+        virtual_pad.rstick_x=axes[2];virtual_pad.rstick_y=axes[3];
+        virtual_pad.conn_l=virtual_pad.conn_r=true;
+        jc_pad=&virtual_pad;
+        jc_drv_ctx.calibration_step=JC_CAL_MAX_STEPS;
+        jc_drv_ctx.cx_min=jc_drv_ctx.cy_min=0x800-0x96;
+        jc_drv_ctx.cx_max=jc_drv_ctx.cy_max=0x800+0x96;
+    }else if(virtual_last){
+        jc_drv_ctx.calibration_step=0;
+        jc_drv_ctx.dpad_previous=0;
+        jc_drv_ctx.dpad_block_press=false;
+        jc_drv_ctx.back_held=false;
+        _exo_clear_focus();
+        virtual_last=false;
+        data->state=LV_INDEV_STATE_REL;
+        return false;
+    }
+    virtual_last=virtual_now;
 
 	if (!jc_pad)
 	{
@@ -696,7 +727,7 @@ static bool _jc_virt_mouse_read(lv_indev_data_t *data)
 		return false;
 	}
 
-    if(jc_pad->buttons)exo_local_input_at=get_tmr_ms();
+    if(!virtual_now&&jc_pad->buttons)exo_local_input_at=get_tmr_ms();
 	// Take a screenshot if Capture button is pressed.
 	if (jc_pad->cap)
 	{

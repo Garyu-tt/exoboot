@@ -237,6 +237,8 @@ void exo_usb_admin_set_ui(u32 (*route)(void),bool (*power_allowed)(void));
 u32 exo_usb_admin_take_action(void);
 int exo_usb_admin_pointer(u32 *x,u32 *y);
 void exo_usb_admin_cancel_pointer(void);
+int exo_usb_admin_gamepad(u32 *buttons,u16 axes[4]);
+void exo_usb_admin_cancel_gamepad(void);
 
 int exo_usb_passive_poll(void);
 void exo_usb_passive_cancel(void);

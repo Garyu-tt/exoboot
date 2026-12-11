@@ -7,6 +7,7 @@
 #include "../../exoboot/remote/usb_passive.h"
 #include "../../exoboot/remote/meapi_link.h"
 #include "../../exoboot/remote/meapi_admin.h"
+#include "../../exoboot/remote/meapi_pad.h"
 #include "../../exoboot/remote/meapi_screen_pack.h"
 #include <libs/compr/lz4.h>
 #include <usb/usbd.h>
@@ -241,6 +242,7 @@ static bool admin_enabled,admin_challenged;
 static u32 admin_gen,admin_size,admin_received,admin_pending,admin_ready,admin_x,admin_y,admin_pressed_at;
 static u8 *admin_image;
 static bool admin_pointer;
+static struct meapi_pad admin_pad;
 static u32 admin_pointer_samples;
 static u32 (*admin_route)(void);
 static bool (*admin_power_allowed)(void);
@@ -254,6 +256,7 @@ static void admin_drop(void)
     admin_image=NULL;admin_size=admin_received=0;
     admin_gen=0;admin_challenged=false;admin_pending=admin_ready=0;admin_pointer=false;
     memset(admin_nonce,0,sizeof admin_nonce);
+    mp_clear(&admin_pad);
 }
 void exo_usb_admin_set_key(const u8 *key)
 {
@@ -333,7 +336,7 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     switch(op){
     case MA_INFO:
         if(n==4){
-            *st=ML_OK;*a=38;*b=admin_route?admin_route():0xffffffffu;
+            *st=ML_OK;*a=39;*b=admin_route?admin_route():0xffffffffu;
             exo_cmd_put(out,admin_pointer_samples);
             exo_cmd_put(out+4,admin_power_allowed&&admin_power_allowed());
             return 8;
@@ -371,6 +374,9 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     case MA_ABORT:
         if(n==4){free(admin_image);admin_image=NULL;admin_size=admin_received=0;*st=ML_OK;}
         break;
+    case MA_GAMEPAD:
+        if(mp_set(&admin_pad,q,n,get_tmr_ms()))*st=ML_OK;
+        break;
     case MA_POINTER:
         if(n==12){
             u32 x=exo_cmd_get(q+4),y=exo_cmd_get(q+8);
@@ -394,6 +400,16 @@ int exo_usb_admin_pointer(u32 *x,u32 *y)
     return admin_pointer;
 }
 void exo_usb_admin_cancel_pointer(void){admin_pointer=false;}
+void exo_usb_admin_cancel_gamepad(void){mp_clear(&admin_pad);}
+int exo_usb_admin_gamepad(u32 *buttons,u16 axes[4])
+{
+    if(!mp_live(&admin_pad,get_tmr_ms()))return 0;
+    *buttons=admin_pad.buttons;
+    if(admin_pad.triggers[0]>=128)*buttons|=1u<<23;
+    if(admin_pad.triggers[1]>=128)*buttons|=1u<<7;
+    for(unsigned i=0;i<4;i++)axes[i]=(u16)admin_pad.axes[i];
+    return 1;
+}
 
 static usb_ops_t passive_ops;
 static bool passive_edci;

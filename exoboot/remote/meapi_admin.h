@@ -3,7 +3,7 @@
 #define MEAPI_ADMIN_H
 #include "meapi_mux.h"
 enum { MA_CHALLENGE=0x200, MA_POWER=0x201, MA_BEGIN=0x202, MA_DATA=0x203,
-       MA_FINISH=0x204, MA_ACTIVATE=0x205, MA_POINTER=0x206, MA_ABORT=0x207, MA_INFO=0x208,
+       MA_FINISH=0x204, MA_ACTIVATE=0x205, MA_POINTER=0x206, MA_ABORT=0x207, MA_INFO=0x208, MA_GAMEPAD=0x209,
        MA_TAG=32, MA_MAX_BODY=480, MA_MAX_IMAGE=2*1024*1024 };
 typedef int (*ma_sha)(void*,const void*,uint32_t);
 static inline int ma_tag(ma_sha sha,const uint8_t *key,const uint8_t *nonce,
