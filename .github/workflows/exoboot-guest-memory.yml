@@ -40,6 +40,8 @@ jobs:
           /tmp/exo-er
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_credential_record.c -lcrypto -o /tmp/exo-wcr
           /tmp/exo-wcr
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_nonce.c -o /tmp/exo-wn
+          /tmp/exo-wn
   mbedtls-reference:
     runs-on: ubuntu-24.04
     steps:
