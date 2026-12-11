@@ -1,4 +1,4 @@
-# Obsidian UI registry РІР‚вЂќ R04
+# Obsidian UI registry Р Р†Р вЂљРІР‚Сњ R04
 
 The runtime sidebar route table is now separate from its renderer. IDs, order and legacy actions are preserved. The flat row style is shared by the sidebar, page actions and boot/detail rows. This revision intentionally retains the eight existing runtime routes; the proposed twelve-section hierarchy is not yet wired.
 
@@ -17,3 +17,9 @@ Validation: 27 source route checks and 6 geometry/palette checks passed; Nyx ARM
 Shared select, slider and tab styles are used by Setup Utility. Three choice rows show a distinct right-aligned value and retain cycle-on-press actions; boot delay retains its native dropdown, backlight retains native slider and step actions. Each persistent setup subsection has direct tabs to the other subsections. Current tab has an underline; no additional settings are written.
 
 Validation: 29 route checks and 6 geometry/palette checks passed; Nyx ARM build 528917 bytes. Physical display and input acceptance pending.
+
+## R07
+
+The shared overlays/modal.h and overlays/exo_modal.c own modal construction and styling. Seven existing constructor sites now use the shared scrim, panel and button styles: reload, reboot destination, OFW warning, power off, unsaved options, SD warning and setup discard/defaults. Native button maps, disabled flags, callback identities and parent ownership are retained. The setup confirmation still carries its original free_num payload. Other modal workflows remain unchanged until individually audited; no global macro overrides LVGL.
+
+Validation: 30 route checks and 6 geometry/palette checks passed. Nyx ARM build 528917 bytes, both exo_modal symbols present in the linked ELF; physical display, controller input and installation not yet verified.

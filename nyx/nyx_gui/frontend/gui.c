@@ -20,6 +20,7 @@
 #include <storage/config_commit.h>
 
 #include "gui.h"
+#include "overlays/modal.h"
 #include "gui_emummc_tools.h"
 #include "gui_tools.h"
 #include "gui_info.h"
@@ -1207,13 +1208,8 @@ bool nyx_emmc_check_battery_enough()
 
 static void _nyx_sd_card_issues_warning(void *param)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
-
 	static const char * mbox_btn_map[] = { "\251", "\222OK", "\251", "" };
-	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
-	lv_mbox_set_recolor_text(mbox, true);
+	lv_obj_t * mbox = exo_modal_create(LV_HOR_RES / 9 * 5);
 
 	lv_mbox_set_text(mbox,
 		"#FF8000 SD Card Issues Warning#\n\n"
@@ -1222,9 +1218,7 @@ static void _nyx_sd_card_issues_warning(void *param)
 		"You might want to check\n#C7EA46 Console Info# -> #C7EA46 microSD#");
 
 	lv_mbox_add_btns(mbox, mbox_btn_map, nyx_mbox_action);
-	lv_obj_set_width(mbox, LV_HOR_RES / 9 * 5);
-	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-	lv_obj_set_top(mbox, true);
+	exo_modal_present(mbox);
 }
 
 void nyx_window_toggle_buttons(lv_obj_t *win, bool disable)
@@ -1489,14 +1483,8 @@ static lv_res_t _reboot_ofw_action(lv_obj_t *btns, const char *txt)
 
 static lv_res_t _create_mbox_reboot_ofw()
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
-
 	static const char * mbox_btn_map[] = { "\221OK", "\221Cancel", "" };
-	lv_obj_t *mbox = lv_mbox_create(dark_bg, NULL);
-	lv_mbox_set_recolor_text(mbox, true);
-	lv_obj_set_width(mbox, LV_HOR_RES * 2 / 3);
+	lv_obj_t *mbox = exo_modal_create(LV_HOR_RES * 2 / 3);
 
 	lv_mbox_set_text(mbox,
 		"#FF8000 Warning#\n\n"
@@ -1508,8 +1496,7 @@ static lv_res_t _create_mbox_reboot_ofw()
 
 	lv_mbox_add_btns(mbox, mbox_btn_map, _reboot_ofw_action);
 
-	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-	lv_obj_set_top(mbox, true);
+	exo_modal_present(mbox);
 
 	return LV_RES_OK;
 }
@@ -1555,38 +1542,25 @@ static lv_res_t _poweroff_action(lv_obj_t *btns, const char *txt)
 
 static lv_res_t _create_mbox_reload(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
-
 	static const char * mbox_btn_map[] = { "\221Reload", "\221Cancel", "" };
-	lv_obj_t *mbox = lv_mbox_create(dark_bg, NULL);
-	lv_mbox_set_recolor_text(mbox, true);
-	lv_obj_set_width(mbox, LV_HOR_RES * 4 / 10);
+	lv_obj_t *mbox = exo_modal_create(LV_HOR_RES * 4 / 10);
 
 	lv_mbox_set_text(mbox, "#FF8000 Do you really want#\n#FF8000 to reload Exoboot & Nyx?#\n\n"
 		"This also checks\n#96FF00 bootloader/exoboot-update.bin#\nfor Exoboot updates");
 
 	lv_mbox_add_btns(mbox, mbox_btn_map, reload_action);
 
-	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-	lv_obj_set_top(mbox, true);
+	exo_modal_present(mbox);
 
 	return LV_RES_OK;
 }
 
 static lv_res_t _create_mbox_reboot(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
-
 	static const char * mbox_btn_map[] = { "\221OFW", "\221RCM", "\221Cancel", "" };
 	static const char * mbox_btn_map_autorcm[] = { "\261OFW", "\221RCM", "\221Cancel", "" };
 	static const char * mbox_btn_map_patched[] = { "\221OFW", "\221Normal", "\221Cancel", "" };
-	lv_obj_t *mbox = lv_mbox_create(dark_bg, NULL);
-	lv_mbox_set_recolor_text(mbox, true);
-	lv_obj_set_width(mbox, LV_HOR_RES / 2);
+	lv_obj_t *mbox = exo_modal_create(LV_HOR_RES / 2);
 
 	lv_mbox_set_text(mbox, "#FF8000 Choose where to reboot:#");
 
@@ -1600,29 +1574,21 @@ static lv_res_t _create_mbox_reboot(lv_obj_t *btn)
 	else
 		lv_mbox_add_btns(mbox, !h_cfg.autorcm_enabled ? mbox_btn_map : mbox_btn_map_autorcm, _reboot_action);
 
-	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-	lv_obj_set_top(mbox, true);
+	exo_modal_present(mbox);
 
 	return LV_RES_OK;
 }
 
 static lv_res_t _create_mbox_poweroff(lv_obj_t *btn)
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
-
 	static const char * mbox_btn_map[] = { "\221Power Off", "\221Cancel", "" };
-	lv_obj_t *mbox = lv_mbox_create(dark_bg, NULL);
-	lv_mbox_set_recolor_text(mbox, true);
-	lv_obj_set_width(mbox, LV_HOR_RES * 4 / 10);
+	lv_obj_t *mbox = exo_modal_create(LV_HOR_RES * 4 / 10);
 
 	lv_mbox_set_text(mbox, "#FF8000 Do you really want#\n#FF8000 to power off?#");
 
 	lv_mbox_add_btns(mbox, mbox_btn_map, _poweroff_action);
 
-	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-	lv_obj_set_top(mbox, true);
+	exo_modal_present(mbox);
 
 	return LV_RES_OK;
 }
@@ -2978,13 +2944,8 @@ void nyx_check_ini_changes()
 {
 	if (nyx_options_get_ini_changes_made() || exo_interface_dirty())
 	{
-		lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-		lv_obj_set_style(dark_bg, &mbox_darken);
-		lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
-
 		static const char * mbox_btn_map[] = { "Save", "Discard", "Keep editing", "" };
-		lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
-		lv_mbox_set_recolor_text(mbox, true);
+		lv_obj_t * mbox = exo_modal_create(LV_HOR_RES / 9 * 5);
 
 		lv_mbox_set_text(mbox,
 			"#FF8000 Exoboot configuration#\n\n"
@@ -2992,9 +2953,7 @@ void nyx_check_ini_changes()
 			"Save, discard, or retain your pending changes?");
 
 		lv_mbox_add_btns(mbox, mbox_btn_map, _create_mbox_save_changes_action);
-		lv_obj_set_width(mbox, LV_HOR_RES / 9 * 5);
-		lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-		lv_obj_set_top(mbox, true);
+		exo_modal_present(mbox);
 
 	}
 }

@@ -19,6 +19,7 @@
 #include <bdk.h>
 
 #include "gui.h"
+#include "overlays/modal.h"
 #include "gui_info.h"
 #include "widgets/toggle.h"
 #include "widgets/select.h"
@@ -1728,19 +1729,14 @@ static lv_res_t _setup_confirm_changes(lv_obj_t *btns, const char *txt)
 static lv_res_t _setup_confirm(lv_obj_t *button)
 {
 	bool defaults = lv_obj_get_free_num(button) != 0;
-	lv_obj_t *bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(bg, &mbox_darken);
-	lv_obj_set_size(bg, LV_HOR_RES, LV_VER_RES);
-	lv_obj_t *mbox = lv_mbox_create(bg, NULL);
+	lv_obj_t *mbox = exo_modal_create(650);
 	lv_obj_set_free_num(mbox, defaults);
-	lv_obj_set_width(mbox, 650);
 	lv_mbox_set_text(mbox, defaults ?
 		"Load boot, power, backlight, startup and verification defaults? Clock and theme are retained. Save Options applies changes." :
 		"Discard all pending boot and interface changes?");
 	static const char *map[] = { "Confirm", "Cancel", "" };
 	lv_mbox_add_btns(mbox, map, _setup_confirm_changes);
-	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-	lv_obj_set_top(mbox, true);
+	exo_modal_present(mbox);
 	return LV_RES_OK;
 }
 

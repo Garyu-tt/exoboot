@@ -6,7 +6,7 @@ from pathlib import Path
 from collections import Counter
 ROOT = Path(__file__).resolve().parents[1]
 FRONT = ROOT / "nyx/nyx_gui/frontend"
-PATTERN = re.compile(r"\b(lv_(?:btn|btnm|sw|slider|ddlist|roller|tabview|mbox|win|cb|list|ta|bar)_create|lv_tabview_add_tab|exo_ui_row|exo_ui_window_row|exo_create_detail_window|exo_toggle_create)\s*\(")
+PATTERN = re.compile(r"\b(lv_(?:btn|btnm|sw|slider|ddlist|roller|tabview|mbox|win|cb|list|ta|bar)_create|lv_tabview_add_tab|exo_ui_row|exo_ui_window_row|exo_create_detail_window|exo_toggle_create|exo_modal_create)\s*\(")
 MASK = re.compile(r"""//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""")
 def inventory():
     sites = []

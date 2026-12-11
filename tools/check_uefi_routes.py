@@ -134,6 +134,31 @@ class FirmwareRoutes(unittest.TestCase):
         config = (ROOT / "nyx/nyx_gui/config.c").read_text()
         self.assertEqual(config.count("puts_failed || write_failed || sync_failed || close_failed"), 2)
 
+    def test_shared_modal_preserves_native_action_ownership(self):
+        gui = (FRONT / "gui.c").read_text()
+        options = (FRONT / "gui_options.c").read_text()
+        modal = (FRONT / "overlays/exo_modal.c").read_text()
+        for source, name, callback in (
+            (gui, "_create_mbox_reload", "reload_action"),
+            (gui, "_create_mbox_reboot", "_reboot_action"),
+            (gui, "_create_mbox_reboot_ofw", "_reboot_ofw_action"),
+            (gui, "_create_mbox_poweroff", "_poweroff_action"),
+            (gui, "nyx_check_ini_changes", "_create_mbox_save_changes_action"),
+            (gui, "_nyx_sd_card_issues_warning", "nyx_mbox_action"),
+            (options, "_setup_confirm", "_setup_confirm_changes"),
+        ):
+            body = source.split(name + "(", 1)[1].split("\n}", 1)[0]
+            self.assertIn("exo_modal_create(", body)
+            self.assertIn("exo_modal_present(mbox);", body)
+            self.assertIn("lv_mbox_add_btns(", body)
+            self.assertIn(callback, body)
+            self.assertLess(body.index("lv_mbox_add_btns("), body.index("exo_modal_present("))
+        self.assertIn("lv_obj_set_click(bg, true);", modal)
+        self.assertIn("lv_mbox_create(bg, NULL)", modal)
+        self.assertIn("LV_MBOX_STYLE_BTN_INA", modal)
+        self.assertNotIn("lv_mbox_set_action(", modal)
+        self.assertIn("lv_obj_del(dark_bg);", gui)
+
     def test_persistent_setup_tabs(self):
         source = (FRONT / "gui_options.c").read_text()
         widget = (FRONT / "widgets/tabs.h").read_text()
