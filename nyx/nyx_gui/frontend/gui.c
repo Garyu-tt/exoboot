@@ -24,6 +24,7 @@
 #include "overlays/file_picker.h"
 #include "widgets/status.h"
 #include "widgets/wlan_keyboard.h"
+#include "widgets/input_origin.h"
 #include "widgets/ipmi_settings.h"
 #include "widgets/ipmi_store.h"
 #include "gui_emummc_tools.h"
@@ -444,6 +445,18 @@ static void _exo_clear_focus(void)
 }
 
 static u32 exo_local_input_at;
+static struct io_gesture touch_origin,pad_origin,pointer_origin;
+static enum io_origin touch_sample,pad_sample;
+static lv_indev_t *remote_pointer_indev;
+static enum io_origin _exo_input_origin(void)
+{
+    lv_indev_t *active=lv_indev_get_act();
+    if(!active)return IO_UNKNOWN;
+    if(active==jc_drv_ctx.indev_touch)return touch_origin.released;
+    if(active==jc_drv_ctx.indev_jc)return pad_origin.released;
+    if(active==remote_pointer_indev)return pointer_origin.released;
+    return IO_UNKNOWN;
+}
 static bool _exo_remote_pointer_read(lv_indev_data_t *data)
 {
     u32 x=0,y=0;
@@ -452,18 +465,21 @@ static bool _exo_remote_pointer_read(lv_indev_data_t *data)
     int pressed=exo_usb_admin_pointer(&x,&y);
     data->point.x=x;data->point.y=y;
     data->state=pressed?LV_INDEV_STATE_PR:LV_INDEV_STATE_REL;
+    io_sample(&pointer_origin,IO_REMOTE_POINTER,pressed!=0);
     return false;
 }
-static bool _fts_touch_read(lv_indev_data_t *data)
+static bool _fts_touch_read_raw(lv_indev_data_t *data)
 {
 	if (!touch_enabled)
 		return false;
 
 	int res = touch_poll(&touchpad);
+    if(!res)touch_sample=IO_TOUCH;
 
 	// Take a screenshot if 3rd finger.
 	if (touchpad.finger > 2)
 	{
+		touch_sample=IO_UNKNOWN;
 		_save_fb_to_bmp();
 
 		data->state = LV_INDEV_STATE_REL;
@@ -505,6 +521,14 @@ static bool _fts_touch_read(lv_indev_data_t *data)
 		data->state = LV_INDEV_STATE_REL;
 
 	return false; // No buffering so no more data read.
+}
+
+static bool _fts_touch_read(lv_indev_data_t *data)
+{
+    touch_sample=IO_UNKNOWN;touch_origin.released=IO_UNKNOWN;
+    bool more=_fts_touch_read_raw(data);
+    io_sample(&touch_origin,console_enabled?IO_UNKNOWN:touch_sample,data->state==LV_INDEV_STATE_PR);
+    return more;
 }
 
 /* Match LVGL pointer hit testing, including modal occlusion. Never call
@@ -692,7 +716,7 @@ static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
 	return true;
 }
 
-static bool _jc_virt_mouse_read(lv_indev_data_t *data)
+static bool _jc_virt_mouse_read_raw(lv_indev_data_t *data)
 {
 	// Poll Joy-Con.
 	jc_gamepad_rpt_t *jc_pad = joycon_poll();
@@ -727,6 +751,7 @@ static bool _jc_virt_mouse_read(lv_indev_data_t *data)
         return false;
     }
     virtual_last=virtual_now;
+    enum io_origin source=virtual_now?IO_REMOTE_PAD:jc_pad?IO_PHYSICAL_PAD:IO_UNKNOWN;
 
 	if (!jc_pad)
 	{
@@ -1017,8 +1042,17 @@ console:
 		}
 	}
 	jc_drv_ctx.back_held = jc_pad->b;
+    pad_sample=(confirm!=(data->state==LV_INDEV_STATE_PR))?IO_UNKNOWN:source;
 
 	return false; // No buffering so no more data read.
+}
+
+static bool _jc_virt_mouse_read(lv_indev_data_t *data)
+{
+    pad_sample=IO_UNKNOWN;pad_origin.released=IO_UNKNOWN;
+    bool more=_jc_virt_mouse_read_raw(data);
+    io_sample(&pad_origin,console_enabled?IO_UNKNOWN:pad_sample,data->state==LV_INDEV_STATE_PR);
+    return more;
 }
 
 typedef struct _system_maintenance_tasks_t
@@ -1280,13 +1314,14 @@ static exo_detail_entry_t exo_details[EXO_DETAIL_LIMIT];
 static unsigned exo_detail_count;
 static lv_obj_t *wlan_keyboard_win, *wlan_keyboard_mask, *wlan_keyboard_keys[WK_KEYS];
 static struct wk_preview wlan_keyboard_preview;
+static lv_obj_t *input_origin_preview;
 static struct im_edit ipmi_edit;
 static lv_obj_t *ipmi_edit_status;
 
 static void _exo_wlan_keyboard_cleanup(lv_obj_t *obj)
 {
     if(obj!=wlan_keyboard_win)return;
-    wlan_keyboard_win=NULL;wlan_keyboard_mask=NULL;
+    wlan_keyboard_win=NULL;wlan_keyboard_mask=NULL;input_origin_preview=NULL;
     memset(wlan_keyboard_keys,0,sizeof wlan_keyboard_keys);
     wlan_keyboard_preview=(struct wk_preview){0};
     ipmi_edit=(struct im_edit){0};ipmi_edit_status=NULL;
@@ -2587,7 +2622,10 @@ static lv_res_t _exo_wlan_key(lv_obj_t *btn)
             if(im_append(&ipmi_edit,wk_key(wlan_keyboard_preview.page,i)))
                 exo_status_set(ipmi_edit_status,EXO_STATUS_NEUTRAL,"Not saved. Close to discard edits.");
         }
-        else wk_press(&wlan_keyboard_preview,i);
+        else {
+            wk_press(&wlan_keyboard_preview,i);
+            if(input_origin_preview)lv_label_set_text(input_origin_preview,io_label(_exo_input_origin()));
+        }
         _exo_wlan_keyboard_update();break;
     }
     return LV_RES_OK;
@@ -2680,6 +2718,13 @@ static lv_res_t _exo_keyboard_open(enum im_field field)
     static const char *const controls[]={"abc","ABC","Symbols","Backspace","Clear"};
     for(unsigned i=0;i<5;i++)
         _exo_wlan_key_button(content,24+i*192,352,184,controls[i],_exo_wlan_key_mode);
+    if(!field){
+        input_origin_preview=lv_label_create(content,NULL);
+        lv_obj_set_style(input_origin_preview,&exo_row_text);
+        lv_label_set_recolor(input_origin_preview,false);
+        lv_obj_set_pos(input_origin_preview,24,426);
+        lv_label_set_text(input_origin_preview,"Input source: press a test key");
+    }
     if(field){
         _exo_wlan_key_button(content,24,414,240,"Save draft",_exo_ipmi_save_draft);
         ipmi_edit_status=lv_label_create(content,NULL);
@@ -3874,7 +3919,7 @@ void nyx_load_and_run()
     lv_indev_drv_init(&remote_drv);
     remote_drv.type=LV_INDEV_TYPE_POINTER;
     remote_drv.read=_exo_remote_pointer_read;
-    lv_indev_drv_register(&remote_drv);
+    remote_pointer_indev=lv_indev_drv_register(&remote_drv);
 
 	// Initialize temperature sensor.
 	tmp451_init();

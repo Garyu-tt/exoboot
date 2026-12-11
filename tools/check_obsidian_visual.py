@@ -310,6 +310,14 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("View current draft",function(GUI,"static lv_res_t _exo_ipmi_settings"))
         self.assertLessEqual(88+7*62+52,592)
 
+    def test_r68n24_input_origin_preview(self):
+        self.assertIn("lv_indev_get_act()",function(GUI,"static enum io_origin _exo_input_origin"))
+        self.assertIn("source=virtual_now?IO_REMOTE_PAD",GUI)
+        self.assertIn("remote_pointer_indev=lv_indev_drv_register(&remote_drv)",GUI)
+        self.assertIn("io_label(_exo_input_origin())",GUI)
+        self.assertIn("input_origin_preview=NULL",GUI)
+        self.assertIn("touch_origin.released=IO_UNKNOWN",GUI)
+
     def test_r68n4_wlan_snapshot(self):
         body = function(GUI, "static lv_res_t _exo_wlan_networks")
         for expected in ("nw_view_state(cache,get_tmr_ms())", "nw_display_ssid(ap,name)",
