@@ -12,7 +12,7 @@ trap 'rm -rf "$out"' EXIT HUP INT TERM
 "${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Werror -pedantic ${EXTRA_CFLAGS:-} \
     -DMBEDTLS_CONFIG_FILE='"ipmi_mbedtls_config.h"' -DIV_MBEDTLS \
     -I"$root/exoboot/core" -I"$src/include" -I"$src/library" \
-    "$root/tests/exoboot_ipmi_verifier.c" "$src/library/pkcs5.c" \
+    "$root/tests/exoboot_ipmi_verifier.c" "$root/exoboot/core/ipmi_mbedtls_memory.c" "$src/library/pkcs5.c" \
     "$src/library/md.c" "$src/library/sha256.c" \
     "$src/library/platform_util.c" "$src/library/constant_time.c" \
     -o "$out/verifier"

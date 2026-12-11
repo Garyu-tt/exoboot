@@ -34,6 +34,59 @@ static int derive(void *ctx,const unsigned char *pw,size_t n,const unsigned char
     return 1;
 #endif
 }
+#ifdef IV_MBEDTLS
+#include <mbedtls/sha256.h>
+static void zeroed(const void *p,size_t n)
+{
+    const unsigned char *b=p;
+    for(size_t i=0;i<n;i++)assert(!b[i]);
+}
+static void memory_tests(void)
+{
+    assert(!exo_iv_calloc(1,sizeof(mbedtls_sha256_context)));
+    assert(!exo_iv_memory_end());
+    for(unsigned i=0;i<32;i++){
+        assert(exo_iv_memory_begin()&&!exo_iv_memory_begin());
+        void *a=exo_iv_calloc(1,sizeof(mbedtls_sha256_context));
+        void *b=exo_iv_calloc(2,64);
+        assert(a&&b&&a!=b);
+        zeroed(a,sizeof(mbedtls_sha256_context));zeroed(b,128);
+        memset(a,0x5a,sizeof(mbedtls_sha256_context));memset(b,0xa5,128);
+        if(i&1){exo_iv_free(b);exo_iv_free(a);}
+        else{exo_iv_free(a);exo_iv_free(b);}
+        zeroed(a,sizeof(mbedtls_sha256_context));zeroed(b,128);
+        exo_iv_free(NULL);assert(exo_iv_memory_end());
+    }
+    for(unsigned mode=0;mode<6;mode++){
+        assert(exo_iv_memory_begin());
+        void *a=exo_iv_calloc(1,sizeof(mbedtls_sha256_context));
+        assert(a);memset(a,0x5a,sizeof(mbedtls_sha256_context));
+        switch(mode){
+        case 0:assert(!exo_iv_calloc(1,sizeof(mbedtls_sha256_context)));break;
+        case 1:assert(!exo_iv_calloc((size_t)-1,2));break;
+        case 2:assert(!exo_iv_calloc(0,64));break;
+        case 3:exo_iv_free((unsigned char *)a+1);break;
+        case 4:exo_iv_free(a);exo_iv_free(a);break;
+        case 5:break; /* leaked allocation */
+        }
+        assert(!exo_iv_memory_end());zeroed(a,sizeof(mbedtls_sha256_context));
+    }
+    /* Real library allocation failure at both allocation sites. */
+    const unsigned char pw[]="synthetic-passphrase",salt[16]={1};
+    unsigned char out[32],previous[32];memset(previous,0x33,32);
+    for(unsigned i=0;i<2;i++){
+        assert(exo_iv_memory_begin());
+        void *held=i?exo_iv_calloc(2,64):exo_iv_calloc(1,sizeof(mbedtls_sha256_context));
+        assert(held);memcpy(out,previous,32);
+        assert(!iv_mbedtls_derive(NULL,pw,sizeof pw-1,salt,16,IV_ROUNDS,out,32));
+        assert(!memcmp(out,previous,32));
+        assert(mbedtls_pkcs5_pbkdf2_hmac_ext(MBEDTLS_MD_SHA256,pw,sizeof pw-1,salt,16,1,32,out)!=0);
+        exo_iv_free(held);assert(!exo_iv_memory_end());
+    }
+    assert(exo_iv_memory_begin()&&exo_iv_memory_end());
+    puts("Mbed TLS scoped memory: 40 scenarios PASS");
+}
+#endif
 #ifdef IV_OPENSSL
 static int real_random(void *ctx,unsigned char *out,size_t n)
 {
@@ -42,6 +95,9 @@ static int real_random(void *ctx,unsigned char *out,size_t n)
 #endif
 int main(void)
 {
+#ifdef IV_MBEDTLS
+    memory_tests();
+#endif
     const char user[33]="Admin_1",other[33]="Other";
     const unsigned char pw[]="synthetic-passphrase",wrong[]="synthetic-password";
     struct iv_provider p={rng,derive,NULL};
