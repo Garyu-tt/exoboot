@@ -102,6 +102,9 @@ typedef struct {
 	BYTE	wflag;			/* win[] flag (b0:dirty) */
 	BYTE	fsi_flag;		/* FSINFO flags (b7:disabled, b0:dirty) */
 	WORD	id;				/* Volume mount ID */
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+    u32 open_handles; /* Successful public FIL/DIR opens in this mount. */
+#endif
 	WORD	n_rootdir;		/* Number of root directory entries (FAT12/16) */
 	WORD	csize;			/* Cluster size [sectors] */
 #if FF_MAX_SS != FF_MIN_SS

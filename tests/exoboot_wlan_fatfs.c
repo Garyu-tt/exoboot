@@ -150,6 +150,33 @@ int main(void)
     assert(wp_equal(&recovered,&old)&&fs_close(&session));cases++;
     wd_close(&d);assert(wd_begin(&d,&recovered)&&wd_step(&d,WD_PLUS));
     assert(wd_save(&d,&source,&storage)==WD_SAVED&&source==WP_PRIMARY);cases++;
+    /* All real FIL/DIR handles, including root, block volume sync. */
+    assert(fs_open(&session)==1);
+    FIL one,two;DIR root,sub;
+    assert(f_open(&one,WP_PATH,FA_READ)==FR_OK);
+    assert(f_open(&two,WP_BACKUP,FA_READ)==FR_OK);
+    assert(f_opendir(&root,"0:/")==FR_OK&&f_opendir(&sub,"0:/exoboot")==FR_OK);
+    assert(volume.open_handles==4);
+    unsigned before_sync=syncs;
+    assert(f_sync_volume(&volume)==FR_LOCKED&&syncs==before_sync);cases++;
+    assert(f_close(&one)==FR_OK&&volume.open_handles==3);
+    assert(f_close(&one)!=FR_OK&&volume.open_handles==3);cases++;
+    assert(f_closedir(&root)==FR_OK&&volume.open_handles==2);
+    assert(f_closedir(&sub)==FR_OK&&volume.open_handles==1);
+    assert(f_sync_volume(&volume)==FR_LOCKED);
+    assert(f_close(&two)==FR_OK&&!volume.open_handles);
+    assert(f_sync_volume(&volume)==FR_OK);cases++;
+    assert(f_open(&one,"0:/missing",FA_READ)!=FR_OK&&!volume.open_handles);
+    assert(f_opendir(&sub,"0:/missing")!=FR_OK&&!volume.open_handles);cases++;
+    assert(f_open(&one,"0:/exoboot/close-test",FA_WRITE|FA_CREATE_ALWAYS)==FR_OK);
+    UINT n=0;assert(f_write(&one,"x",1,&n)==FR_OK&&n==1);
+    fail_flush=1;
+    assert(f_close(&one)!=FR_OK&&volume.open_handles==1);
+    assert(f_sync_volume(&volume)==FR_LOCKED);cases++;
+    fail_flush=0;
+    /* Retire failed-close handle via normal file sync/close, not forced unmount. */
+    assert(f_close(&one)==FR_OK&&!volume.open_handles);
+    assert(fs_close(&session));cases++;
     /* Test volume sync against actual mounted FatFs. Use disposable
      * tail sectors for synthetic mirror/FSInfo states, not live FAT. */
     assert(fs_open(&session)==1);

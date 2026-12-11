@@ -1160,11 +1160,22 @@ static FRESULT sync_fs (	/* Returns FR_OK or FR_DISK_ERR */
 #if !FF_FS_READONLY && !FF_FS_REENTRANT
 /* Explicit volume sync for the serialized preboot owner. All FIL/DIR
  * handles must already be closed; this cannot flush private file buffers. */
+/* Saturate rather than wrapping to a false zero. This counts API
+ * lifetimes, not copied handles or raw I/O; serialized valid callers only. */
+static void volume_handle_open(FATFS *fs)
+{
+    if (fs->open_handles != 0xffffffffu) fs->open_handles++;
+}
+static void volume_handle_close(FATFS *fs)
+{
+    if (fs->open_handles && fs->open_handles != 0xffffffffu) fs->open_handles--;
+}
 FRESULT f_sync_volume(FATFS *fs)
 {
     if (!fs || !fs->fs_type) return FR_INVALID_OBJECT;
     for (unsigned i = 0; i < FF_VOLUMES; i++) {
         if (FatFs[i] == fs) {
+            if (fs->open_handles) return FR_LOCKED;
             if (disk_status(fs->pdrv) & STA_NOINIT) return FR_NOT_READY;
             return sync_fs(fs);
         }
@@ -3519,6 +3530,9 @@ static FRESULT find_volume (	/* FR_OK(0): successful, !=0: an error occurred */
 
 	fs->fs_type = fmt;		/* FAT sub-type */
 	fs->id = ++Fsid;		/* Volume mount ID */
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+    fs->open_handles = 0; /* New mount invalidates legacy handles. */
+#endif
 #if FF_USE_LFN == 1
 	fs->lfnbuf = LfnBuf;	/* Static LFN working buffer */
 #if FF_FS_EXFAT
@@ -3815,6 +3829,9 @@ FRESULT f_open (
 	}
 
 	if (res != FR_OK) fp->obj.fs = 0;	/* Invalidate file object on error */
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+    else volume_handle_open(fs);
+#endif
 
 	LEAVE_FF(fs, res);
 }
@@ -4378,6 +4395,9 @@ FRESULT f_close (
 #endif
 		}
 	}
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+    if (res == FR_OK) volume_handle_close(fs);
+#endif
 	return res;
 }
 
@@ -4822,6 +4842,9 @@ FRESULT f_opendir (
 		if (res == FR_NO_FILE) res = FR_NO_PATH;
 	}
 	if (res != FR_OK) dp->obj.fs = 0;		/* Invalidate the directory object if function faild */
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+    else volume_handle_open(fs);
+#endif
 
 	LEAVE_FF(fs, res);
 }
@@ -4853,6 +4876,9 @@ FRESULT f_closedir (
 		unlock_fs(fs, FR_OK);		/* Unlock volume */
 #endif
 	}
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+    if (res == FR_OK) volume_handle_close(fs);
+#endif
 	return res;
 }
 
