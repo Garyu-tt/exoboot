@@ -113,10 +113,10 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("boot_picker.page_size = n_cfg.entries_5_col ? 10 : EXO_BOOT_PAGE_SIZE;", gui)
         self.assertLess(6 + 9 * 43 + 38, 440)
         theme = source.split("static lv_res_t _action_win_nyx_colors_save", 1)[1].split("static void _show_new_nyx_color", 1)[0]
-        self.assertIn("if (nyx_options_get_ini_changes_made())", theme)
-        self.assertIn("if (create_nyx_config_entry(true))", theme)
+        self.assertIn("if (nyx_options_get_ini_changes_made() || exo_interface_dirty())", theme)
+        self.assertIn("if (exo_interface_save())", theme)
         self.assertIn("n_cfg.theme_bg = previous_bg;", theme)
-        self.assertLess(theme.index("if (create_nyx_config_entry(true))"), theme.index("reload_nyx(NULL, false);"))
+        self.assertLess(theme.index("if (exo_interface_save())"), theme.index("reload_nyx(NULL, false);"))
         config = (ROOT / "nyx/nyx_gui/config.c").read_text()
         self.assertEqual(config.count("puts_failed || write_failed || sync_failed || close_failed"), 2)
 
@@ -146,6 +146,29 @@ class FirmwareRoutes(unittest.TestCase):
         config = (ROOT / "nyx/nyx_gui/config.c").read_text()
         self.assertIn("puts_failed || write_failed || sync_failed || close_failed", config)
 
+    def test_interface_discard_and_clock_draft(self):
+        source = (FRONT / "gui_options.c").read_text()
+        gui = (FRONT / "gui.c").read_text()
+        for field in ("home_screen", "entries_5_col", "verification", "timeoffset", "timedst"):
+            self.assertIn(f"interface_saved.{field} = n_cfg.{field};", source)
+            self.assertIn(f"n_cfg.{field} = interface_saved.{field};", source)
+            self.assertIn(f"interface_saved.{field} != n_cfg.{field}", source)
+        self.assertIn("max77620_rtc_set_epoch_offset(n_cfg.timeoffset == 1 ? 0 : (int)n_cfg.timeoffset);", source)
+        defaults = source.split("static void _setup_restore_defaults(void)", 1)[1].split("static lv_res_t _setup_confirm_changes", 1)[0]
+        self.assertNotIn("n_cfg.timeoffset =", defaults)
+        self.assertNotIn("n_cfg.theme_bg =", defaults)
+        self.assertIn("n_cfg.verification = 1;", defaults)
+        toggle = source.split("static lv_res_t _action_auto_dst_toggle", 1)[1].split("static const u32 month_days", 1)[0]
+        self.assertIn("clock_draft_dst = !clock_draft_dst;", toggle)
+        self.assertNotIn("n_cfg.timedst =", toggle)
+        self.assertNotIn("max77620_rtc_set_auto_dst(", toggle)
+        apply = source.split("static lv_res_t _action_clock_edit(", 1)[1].split("static lv_res_t _action_clock_edit_save", 1)[0]
+        self.assertLess(apply.index("if (btn_idx == 1)"), apply.index("n_cfg.timedst = clock_draft_dst;"))
+        self.assertIn("day = !(year % 4) ? 29 : 28;", apply)
+        self.assertIn("max77620_rtc_set_epoch_offset(0);", apply)
+        prompt = gui.split("void nyx_check_ini_changes()", 1)[1].split("static lv_res_t _show_hide_save_button", 1)[0]
+        self.assertIn("if (nyx_options_get_ini_changes_made() || exo_interface_dirty())", prompt)
+
     def test_config_recovery_paths(self):
         config = (ROOT / "nyx/nyx_gui/config.c").read_text()
         for domain in ("MAIN", "NYX"):
@@ -160,7 +183,7 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("interface_failed = exo_interface_save();", gui)
         options = (FRONT / "gui_options.c").read_text()
         save = options.split("int exo_interface_save(void)", 1)[1].split("static lv_res_t _save_nyx_options_action", 1)[0]
-        self.assertLess(save.index("if (create_nyx_config_entry(true))"), save.index("nyx_changes_made = false;"))
+        self.assertLess(save.index("if (create_nyx_config_entry(true))"), save.index("_interface_capture_saved();"))
 
     def test_explicit_backup_restore_modes(self):
         source = (FRONT / "gui_emmc_tools.c").read_text()

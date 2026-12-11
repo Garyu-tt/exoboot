@@ -167,16 +167,40 @@ static lv_res_t _entries_columns_action(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+/* Only editable staged interface fields. Theme application remains an
+ * explicit save/reload operation; BPMP calibration is not a UI setting. */
+static struct {
+	u32 home_screen, entries_5_col, verification, timeoffset, timedst;
+} interface_saved;
+static bool interface_saved_valid;
+
+static void _interface_capture_saved(void)
+{
+	interface_saved.home_screen = n_cfg.home_screen;
+	interface_saved.entries_5_col = n_cfg.entries_5_col;
+	interface_saved.verification = n_cfg.verification;
+	interface_saved.timeoffset = n_cfg.timeoffset;
+	interface_saved.timedst = n_cfg.timedst;
+	interface_saved_valid = true;
+	nyx_changes_made = false;
+}
+
 bool exo_interface_dirty(void)
 {
-	return nyx_changes_made;
+	if (!interface_saved_valid)
+		return nyx_changes_made;
+	return interface_saved.home_screen != n_cfg.home_screen ||
+		interface_saved.entries_5_col != n_cfg.entries_5_col ||
+		interface_saved.verification != n_cfg.verification ||
+		interface_saved.timeoffset != n_cfg.timeoffset ||
+		interface_saved.timedst != n_cfg.timedst;
 }
 
 int exo_interface_save(void)
 {
 	if (create_nyx_config_entry(true))
 		return 1;
-	nyx_changes_made = false;
+	_interface_capture_saved();
 	return 0;
 }
 
@@ -290,23 +314,22 @@ static void _setup_notice(const char *text)
 
 static lv_res_t _action_win_nyx_colors_save(lv_obj_t *btn)
 {
-	if (nyx_options_get_ini_changes_made())
+	if (nyx_options_get_ini_changes_made() || exo_interface_dirty())
 	{
-		_setup_notice("Save or discard pending boot settings before applying the theme.");
+		_setup_notice("Save or discard pending settings before applying the theme.");
 		return LV_RES_OK;
 	}
 	u32 previous_bg = n_cfg.theme_bg;
 	u32 previous_hue = n_cfg.theme_color;
 	n_cfg.theme_bg = color_test.bg;
 	n_cfg.theme_color = color_test.hue;
-	if (create_nyx_config_entry(true))
+	if (exo_interface_save())
 	{
 		n_cfg.theme_bg = previous_bg;
 		n_cfg.theme_color = previous_hue;
 		_setup_notice("Failed to save interface configuration. Theme not reloaded.");
 		return LV_RES_OK;
 	}
-	nyx_changes_made = false;
 	reload_nyx(NULL, false);
 	return LV_RES_OK;
 }
@@ -760,12 +783,16 @@ typedef struct _time_edit_obj_t
 
 time_edit_obj_t clock_ctxt;
 
+static bool clock_draft_dst;
+
 static lv_res_t _action_clock_edit(lv_obj_t *btns, const char * txt)
 {
 	int btn_idx = lv_btnm_get_pressed(btns);
 
 	if (btn_idx == 1)
 	{
+		n_cfg.timedst = clock_draft_dst;
+		max77620_rtc_set_auto_dst(n_cfg.timedst);
 		rtc_time_t time;
 		max77620_rtc_get_time(&time);
 		u32 epoch = max77620_rtc_date_to_epoch(&time);
@@ -779,10 +806,8 @@ static lv_res_t _action_clock_edit(lv_obj_t *btns, const char * txt)
 		switch (month)
 		{
 		case 2:
-			if (!(year % 4) && day > 29)
-				day = 29;
-			else if (day > 28)
-				day = 28;
+			if (day > (!(year % 4) ? 29 : 28))
+				day = !(year % 4) ? 29 : 28;
 			break;
 		case 4:
 		case 6:
@@ -806,7 +831,10 @@ static lv_res_t _action_clock_edit(lv_obj_t *btns, const char * txt)
 
 		// If canceled set 1 for invalidating first boot clock edit.
 		if (!n_cfg.timeoffset)
+		{
 			n_cfg.timeoffset = 1;
+			max77620_rtc_set_epoch_offset(0);
+		}
 		else
 		{
 			// Adjust for DST between 28 march and 28 october.
@@ -830,7 +858,7 @@ static lv_res_t _action_clock_edit_save(lv_obj_t *btns, const char * txt)
 	_action_clock_edit(btns, txt);
 
 	// Save if changes were made.
-	if (nyx_changes_made)
+	if (exo_interface_dirty())
 		_save_nyx_options_action(NULL);
 
 	return LV_RES_INV;
@@ -838,11 +866,9 @@ static lv_res_t _action_clock_edit_save(lv_obj_t *btns, const char * txt)
 
 static lv_res_t _action_auto_dst_toggle(lv_obj_t *btn)
 {
-	n_cfg.timedst = !n_cfg.timedst;
-	nyx_changes_made = true;
-	max77620_rtc_set_auto_dst(n_cfg.timedst);
+	clock_draft_dst = !clock_draft_dst;
 
-	if (!n_cfg.timedst)
+	if (!clock_draft_dst)
 		lv_btn_set_state(btn, LV_BTN_STATE_REL);
 	else
 		lv_btn_set_state(btn, LV_BTN_STATE_TGL_REL);
@@ -873,6 +899,7 @@ static lv_res_t _action_date_validation(lv_obj_t *roller)
 
 static lv_res_t _create_mbox_clock_edit(lv_obj_t *btn)
 {
+	clock_draft_dst = n_cfg.timedst != 0;
 	static lv_style_t mbox_style;
 	lv_theme_t *th = lv_theme_get_current();
 	lv_style_copy(&mbox_style, th->mbox.bg);
@@ -980,7 +1007,7 @@ static lv_res_t _create_mbox_clock_edit(lv_obj_t *btn)
 	// Add DST option.
 	lv_obj_t *btn_dst = lv_btn_create(mbox, NULL);
 	nyx_create_onoff_button(th, h1, btn_dst, SYMBOL_BRIGHTNESS" Auto Daylight Saving Time", _action_auto_dst_toggle, true);
-	if (n_cfg.timedst)
+	if (clock_draft_dst)
 		lv_btn_set_state(btn_dst, LV_BTN_STATE_TGL_REL);
 	nyx_generic_onoff_toggle(btn_dst);
 
@@ -1478,8 +1505,17 @@ static void _setup_refresh_widgets(void)
 	for (unsigned i = 0; i < SETTING_COUNT; ++i)
 	{
 		const setup_setting_t *setting = &setup_settings[i];
-		if (setup_setting_buttons[i] && (setting->kind == SETUP_BOOL || i == SET_AUTOBOOT))
-			_setup_bool_label(setup_setting_buttons[i], setting->label, *setting->value != 0);
+		lv_obj_t *button = setup_setting_buttons[i];
+		if (!button)
+			continue;
+		if (setting->kind == SETUP_BOOL || i == SET_AUTOBOOT)
+			_setup_bool_label(button, setting->label, *setting->value != 0);
+		else if (i == SET_HOME)
+			_setup_choice_label(button, setting->label, setup_home_choices[n_cfg.home_screen <= 3 ? n_cfg.home_screen : 0]);
+		else if (i == SET_DENSITY)
+			_setup_choice_label(button, setting->label, n_cfg.entries_5_col ? "10" : "8");
+		else if (i == SET_VERIFY)
+			_setup_choice_label(button, setting->label, setup_verify_choices[n_cfg.verification <= 3 ? n_cfg.verification : 1]);
 	}
 	lv_ddlist_set_selected(setup_delay, h_cfg.bootwait <= 20 ? h_cfg.bootwait : 20);
 	lv_bar_set_value(setup_backlight, h_cfg.backlight);
@@ -1499,6 +1535,17 @@ void exo_setup_discard_changes(void)
 	h_cfg.autonogc = setup_saved.autonogc;
 	h_cfg.updater2p = setup_saved.updater2p;
 	ini_changes_made = false;
+	if (interface_saved_valid)
+	{
+		n_cfg.home_screen = interface_saved.home_screen;
+		n_cfg.entries_5_col = interface_saved.entries_5_col;
+		n_cfg.verification = interface_saved.verification;
+		n_cfg.timeoffset = interface_saved.timeoffset;
+		n_cfg.timedst = interface_saved.timedst;
+		max77620_rtc_set_epoch_offset(n_cfg.timeoffset == 1 ? 0 : (int)n_cfg.timeoffset);
+		max77620_rtc_set_auto_dst(n_cfg.timedst);
+		nyx_changes_made = false;
+	}
 	_setup_refresh_widgets();
 }
 
@@ -1514,6 +1561,11 @@ static void _setup_restore_defaults(void)
 	h_cfg.autonogc = 1;
 	h_cfg.updater2p = 0;
 	ini_changes_made = true;
+	/* Keep the user's clock and theme, and unrelated hardware preferences. */
+	n_cfg.home_screen = 0;
+	n_cfg.entries_5_col = 0;
+	n_cfg.verification = 1;
+	nyx_changes_made = true;
 	_setup_refresh_widgets();
 }
 
@@ -1543,8 +1595,8 @@ static lv_res_t _setup_confirm(lv_obj_t *button)
 	lv_obj_set_free_num(mbox, defaults);
 	lv_obj_set_width(mbox, 650);
 	lv_mbox_set_text(mbox, defaults ?
-		"Load defaults for boot, power and backlight? Changes remain unsaved until Save Options." :
-		"Discard unsaved boot, power and backlight changes?");
+		"Load boot, power, backlight, startup and verification defaults? Clock and theme are retained. Save Options applies changes." :
+		"Discard all pending boot and interface changes?");
 	static const char *map[] = { "Confirm", "Cancel", "" };
 	lv_mbox_add_btns(mbox, map, _setup_confirm_changes);
 	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
@@ -1575,7 +1627,8 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 	setup_focus_count = 0;
 	memset(setup_setting_buttons, 0, sizeof(setup_setting_buttons));
 	nyx_options_clear_ini_changes_made();
-	exo_ui_page(parent, "Setup Utility", "Select a section. Save Options persists boot configuration.");
+	_interface_capture_saved();
+	exo_ui_page(parent, "Setup Utility", "Select a section. Save Options persists boot and interface changes.");
 	static const struct {
 		unsigned id;
 		const char *label, *description;
@@ -1592,10 +1645,10 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 		_setup_panel(parent, sections[i].id, sections[i].label);
 	}
 	lv_obj_t *discard = exo_ui_row(index, 1, 0, "Discard Changes",
-		"Restore the last saved boot, power and backlight values.", _setup_confirm);
+		"Restore the last saved boot and interface values.", _setup_confirm);
 	lv_obj_set_free_num(discard, 0);
 	lv_obj_t *defaults = exo_ui_row(index, 1, 1, "Load Defaults",
-		"Stage factory defaults for these settings only.", _setup_confirm);
+		"Stage boot and interface behavior defaults; keep theme and clock.", _setup_confirm);
 	lv_obj_set_free_num(defaults, 1);
 	for (unsigned i = 0; i < SETTING_COUNT; ++i)
 	{

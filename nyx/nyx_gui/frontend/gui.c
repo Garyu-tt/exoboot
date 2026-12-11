@@ -2504,7 +2504,7 @@ static lv_res_t _create_mbox_save_changes_action(lv_obj_t *btns, const char * tx
 
 void nyx_check_ini_changes()
 {
-	if (nyx_options_get_ini_changes_made())
+	if (nyx_options_get_ini_changes_made() || exo_interface_dirty())
 	{
 		lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
 		lv_obj_set_style(dark_bg, &mbox_darken);
@@ -2515,7 +2515,7 @@ void nyx_check_ini_changes()
 		lv_mbox_set_recolor_text(mbox, true);
 
 		lv_mbox_set_text(mbox,
-			"#FF8000 Main configuration#\n\n"
+			"#FF8000 Exoboot configuration#\n\n"
 			"You changed the configuration!\n\n"
 			"Save, discard, or retain your pending changes?");
 

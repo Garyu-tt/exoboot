@@ -163,3 +163,16 @@ results and only clears the relevant dirty state on success. The files
 are not a joint transaction; FAT metadata/sector corruption and undetected
 parser errors are outside this guarantee. The host fault matrix uses a
 mock of directory operations, not a real SD power-cut test.
+
+## R2 eleventh migration slice: unified staged changes
+
+The interface save domain now tracks five staged fields (startup screen,
+boot list density, verification, clock offset and DST) against its own
+saved baseline. Discard restores both domains, including the live clock
+offset, DST and brightness previews. Load Defaults stages boot and
+interface behavior defaults but deliberately retains the current clock,
+theme and unrelated hardware preferences. The exit prompt covers either
+dirty domain. The specialized clock dialog drafts DST until Done; Cancel
+no longer mutates it. February 29 and resetting a zero offset are fixed.
+Theme apply/reload requires both staged domains to be clean. Theme and
+clock editor geometry remain native; real input and SD acceptance pending.
