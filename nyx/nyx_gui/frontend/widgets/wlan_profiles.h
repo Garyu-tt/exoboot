@@ -32,4 +32,47 @@ static inline int wp_decode(struct wp_list *out,const uint8_t *b,size_t n)
     }
     *out=d;return 1;
 }
+/* Serialize only public metadata. Stage and validate the full list
+ * before publishing bytes; no automatic connection or credential changes. */
+static inline size_t wp_encode(const struct wp_list *d,uint8_t *out,size_t cap)
+{
+    if(!d||!out||d->count>WP_MAX)return 0;
+    size_t n=WP_HEADER+d->count*WP_RECORD;
+    if(cap<n)return 0;
+    uint8_t b[WP_LIMIT]={0};
+    memcpy(b,"WPF1",4);b[4]=1;b[5]=(uint8_t)d->count;
+    for(unsigned i=0;i<d->count;i++){
+        const struct wp_profile *p=&d->item[i];
+        uint8_t *r=b+WP_HEADER+i*WP_RECORD;
+        memcpy(r,p->id,16);memcpy(r+16,p->ref,16);memcpy(r+32,p->ssid,32);
+        r[64]=p->len;r[65]=p->security;r[66]=p->priority;r[67]=p->automatic;
+    }
+    struct wp_list checked;
+    if(!wp_decode(&checked,b,n))return 0;
+    memcpy(out,b,n);return n;
+}
+static inline int wp_find(const struct wp_list *d,const uint8_t id[16])
+{
+    if(!d||!id||d->count>WP_MAX||!wp_nonzero(id,16))return -1;
+    for(unsigned i=0;i<d->count;i++)if(!memcmp(d->item[i].id,id,16))return (int)i;
+    return -1;
+}
+/* Draft policy edits are by stable ID, not display name or row index.
+ * The automatic flag is only a requested policy, never activation. */
+static inline int wp_policy(struct wp_list *d,const uint8_t id[16],
+    unsigned priority,unsigned automatic)
+{
+    int i=wp_find(d,id);
+    if(i<0||priority>100||automatic>1)return 0;
+    d->item[i].priority=(uint8_t)priority;
+    d->item[i].automatic=(uint8_t)automatic;return 1;
+}
+/* Removes public metadata only; does not erase or revoke a secret. */
+static inline int wp_remove(struct wp_list *d,const uint8_t id[16])
+{
+    int i=wp_find(d,id);
+    if(i<0)return 0;
+    for(unsigned j=(unsigned)i+1;j<d->count;j++)d->item[j-1]=d->item[j];
+    memset(&d->item[--d->count],0,sizeof d->item[0]);return 1;
+}
 #endif

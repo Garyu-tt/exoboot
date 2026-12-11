@@ -46,6 +46,8 @@ jobs:
           /tmp/exo-wk-scope
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_profiles.c -o /tmp/exo-wp
           /tmp/exo-wp
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -Itests/config_commit_mock -Ibdk tests/exoboot_wlan_profiles_store.c -o /tmp/exo-wp-store
+          /tmp/exo-wp-store
   mbedtls-reference:
     runs-on: ubuntu-24.04
     steps:
