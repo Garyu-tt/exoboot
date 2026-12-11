@@ -383,6 +383,13 @@ int main(void){
         self.assertNotIn("wp_save(",body)
         self.assertNotIn("wd_sd_save(",body)
         self.assertIn("storage hardware qualification pending",body)
+        self.assertIn("Review changes",body)
+        review=function(GUI,"static lv_res_t _exo_wlan_review")
+        for expected in ("wd_review(&wlan_draft,&diff)", "nw_display_ssid(&ap,name)",
+                         "lv_label_set_recolor(label,false)", "exo_detail_enable_scroll(win)"):
+            self.assertIn(expected,review)
+        self.assertNotIn("wp_save(",review)
+        self.assertNotIn("sd_mount(",review)
         update=function(GUI,"static void _exo_wlan_draft_update")
         self.assertIn("wd_state(&wlan_draft)",update)
         self.assertIn("Unsaved changes in RAM",update)

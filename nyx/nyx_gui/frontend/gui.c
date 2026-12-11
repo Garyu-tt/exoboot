@@ -26,6 +26,7 @@
 #include "widgets/wlan_keyboard.h"
 #include "widgets/wlan_profiles_store.h"
 #include "widgets/wlan_draft.h"
+#include "widgets/wlan_draft_diff.h"
 #include "widgets/input_origin.h"
 #include "widgets/ipmi_settings.h"
 #include "widgets/ipmi_store.h"
@@ -3055,6 +3056,53 @@ static lv_res_t _exo_wlan_draft_action(lv_obj_t *btn)
     }
     return LV_RES_OK;
 }
+static lv_res_t _exo_wlan_review(lv_obj_t *btn)
+{
+    (void)btn;
+    if(!wlan_draft_win||_exo_detail_window_target()!=wlan_draft_win||
+       exo_detail_count>=EXO_DETAIL_LIMIT)return LV_RES_OK;
+    struct wd_diff diff;
+    if(!wd_review(&wlan_draft,&diff))return LV_RES_OK;
+    lv_obj_t *win=exo_create_detail_window("Wireless / Review Changes",NULL);
+    lv_obj_t *content=lv_win_get_content(win);
+    exo_ui_page(content,"Pending profile changes","RAM comparison only. No SD writes or credential changes.");
+    char summary[112];
+    s_printf(summary,"Added: %d | Removed: %d | Modified: %d",
+        diff.added,diff.removed,diff.modified);
+    lv_obj_t *label=lv_label_create(content,NULL);
+    lv_obj_set_width(label,950);lv_obj_set_pos(label,24,88);
+    lv_label_set_text(label,summary);
+    for(unsigned i=0;i<diff.count;i++){
+        const struct wd_delta *c=&diff.item[i];
+        const struct wp_profile *old=c->before<0?NULL:&wlan_draft.original.item[c->before];
+        const struct wp_profile *next=c->after<0?NULL:&wlan_draft.list.item[c->after];
+        const struct wp_profile *p=next?next:old;
+        struct nw_ap ap={.ssid_len=p->len};memcpy(ap.ssid,p->ssid,32);
+        char name[NW_SSID_DISPLAY_SIZE],detail[192];
+        if(!nw_display_ssid(&ap,name))continue;
+        unsigned y=126+i*90;
+        label=lv_label_create(content,NULL);
+        lv_label_set_recolor(label,false);lv_label_set_long_mode(label,LV_LABEL_LONG_DOT);
+        lv_obj_set_width(label,950);lv_obj_set_pos(label,24,y);lv_label_set_text(label,name);
+        if(old&&next)
+            s_printf(detail,"Modified | Priority %d -> %d | Auto %s -> %s%s%s%s",
+                old->priority,next->priority,old->automatic?"on":"off",next->automatic?"on":"off",
+                c->flags&WDC_NETWORK?" | Network changed":"",
+                c->flags&WDC_REFERENCE?" | Reference changed":"",
+                c->flags&WDC_ORDER?" | Order changed":"");
+        else s_printf(detail,"%s | Priority %d | Auto %s",
+            next?"Added":"Removed metadata",p->priority,p->automatic?"on":"off");
+        label=lv_label_create(content,NULL);
+        lv_label_set_recolor(label,false);lv_label_set_long_mode(label,LV_LABEL_LONG_BREAK);
+        lv_obj_set_width(label,950);lv_obj_set_pos(label,24,y+28);
+        lv_label_set_text(label,detail);
+        _exo_divider(content,24,y+80,950);
+    }
+    lv_page_set_scrl_height(content,MAX(540,126+diff.count*90));
+    if(diff.count>4)exo_detail_enable_scroll(win);
+    return LV_RES_OK;
+}
+
 static lv_res_t _exo_wlan_edit(lv_obj_t *btn)
 {
     (void)btn;
@@ -3097,6 +3145,7 @@ static lv_res_t _exo_wlan_edit(lv_obj_t *btn)
     wlan_draft_status=lv_label_create(content,NULL);
     lv_label_set_long_mode(wlan_draft_status,LV_LABEL_LONG_BREAK);
     lv_obj_set_width(wlan_draft_status,950);lv_obj_set_pos(wlan_draft_status,24,376);
+    _exo_wlan_key_button(content,342,294,306,"Review changes",_exo_wlan_review);
     lv_obj_t *save=_exo_wlan_key_button(content,24,436,306,"Save to SD (unavailable)",NULL);
     lv_obj_set_click(save,false);lv_btn_set_state(save,LV_BTN_STATE_INA);
     lv_obj_t *gate=lv_label_create(content,NULL);
