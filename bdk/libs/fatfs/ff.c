@@ -3665,6 +3665,18 @@ FRESULT f_mount (
 #if !FF_FS_READONLY && !FF_FS_REENTRANT
 /* Opt in only after an exclusive, successful mount. No adoption of
  * open handles. Guard is cooperative, not a raw-device or DMA lock. */
+/* Inspect exact registration without implicitly mounting or flushing. */
+int f_volume_registered(FATFS *fs,const TCHAR *path)
+{
+    if (!fs || !path) return 0;
+    int vol = get_ldnumber(&path);
+    return vol >= 0 && FatFs[vol] == fs;
+}
+int f_volume_ready(FATFS *fs,const TCHAR *path)
+{
+    return f_volume_registered(fs,path) && fs->fs_type &&
+           !(disk_status(fs->pdrv) & STA_NOINIT);
+}
 FRESULT f_guard_volume(FATFS *fs)
 {
     if (!fs || !fs->fs_type) return FR_INVALID_OBJECT;

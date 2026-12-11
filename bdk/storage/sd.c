@@ -185,8 +185,18 @@ int sd_initialize(bool power_cycle)
 
 int sd_mount()
 {
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+    if (f_volume_registered(&sd_fs,"0:")) {
+        /* Never reset a faulted registration via the mount fast path. */
+        if (!sd_init_done || !f_volume_ready(&sd_fs,"0:")) return 1;
+        sd_mounted = true;
+        return 0;
+    }
+    sd_mounted = false;
+#else
 	if (sd_init_done && sd_mounted)
 		return 0;
+#endif
 
 	int res = 0;
 
@@ -213,6 +223,12 @@ int sd_mount()
 		}
 		else
 		{
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+            /* f_mount registers even when immediate mount fails. Retire
+             * only this failed new registration, not another volume. */
+            if (f_volume_registered(&sd_fs,"0:"))
+                (void)f_unmount("0:");
+#endif
 			gfx_con.mute = false;
 			EPRINTFARGS("Failed to mount SD card (FatFS Error %d).\nMake sure that a FAT partition exists..", res);
 		}
@@ -223,6 +239,13 @@ int sd_mount()
 
 static void _sd_deinit(bool deinit)
 {
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+    /* Registration outlives controller initialization on some failures.
+     * A guarded refusal must not be followed by controller shutdown. */
+    if (f_volume_registered(&sd_fs,"0:") && f_unmount("0:") != FR_OK)
+        return;
+    sd_mounted = false;
+#endif
 	if (deinit)
 	{
 		insertion_event = false;
@@ -233,8 +256,10 @@ static void _sd_deinit(bool deinit)
 
 	if (sd_init_done)
 	{
+#if !defined(FF_SD_MOUNT_FENCE) || !FF_SD_MOUNT_FENCE
 		if (sd_mounted)
 			f_unmount("0:"); // Volume 0 is SD.
+#endif
 
 		if (deinit)
 		{
@@ -269,13 +294,13 @@ int sd_identity_matches(const struct sd_identity *id)
 int sd_unmount_checked(void)
 {
     struct sd_identity id;
-    if (!sd_mounted || !sd_identity_snapshot(&id))
+    if (!f_volume_ready(&sd_fs,"0:") || !sd_identity_snapshot(&id))
         return 1;
     if (f_sync_volume(&sd_fs) != FR_OK ||
         !sd_identity_matches(&id) ||
         sdmmc_storage_sd_ready(&sd_storage) ||
         !sd_identity_matches(&id) ||
-        f_unmount("0:") != FR_OK)
+        (sd_fs.guarded_mount ? f_unmount_guarded(&sd_fs) : f_unmount("0:")) != FR_OK)
         return 1;
     sd_mounted = false;
     return 0;

@@ -1,0 +1,77 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+/* Production sd.c, diskio.c and FatFs; all controller I/O is synthetic. */
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <bdk.h>
+#include <gfx_utils.h>
+#include <libs/fatfs/diskio.h>
+#define SECTORS 131072u
+static u8 disk[SECTORS*512u];
+static unsigned present=1,starts,ends,reads,writes,syncs,fail_sync;
+struct mock_console gfx_con;
+sdmmc_storage_t emmc_storage;
+bool sdmmc_get_sd_inserted(void){return present;}
+int sdmmc_storage_init_sd(sdmmc_storage_t *s,sdmmc_t *c,u32 w,u32 t)
+{
+    (void)c;(void)w;(void)t;starts++;
+    if(!present)return 1;
+    s->initialized=1;s->sec_cnt=SECTORS;s->raw_cid[0]=1;return 0;
+}
+int sdmmc_storage_end(sdmmc_storage_t *s){ends++;s->initialized=0;return 0;}
+int sdmmc_storage_read(sdmmc_storage_t *s,u32 a,u32 n,void *p)
+{
+    if(!present||!s->initialized||a>=SECTORS||n>SECTORS-a)return 1;
+    reads++;memcpy(p,disk+(size_t)a*512,(size_t)n*512);return 0;
+}
+int sdmmc_storage_write(sdmmc_storage_t *s,u32 a,u32 n,void *p)
+{
+    if(!present||!s->initialized||a>=SECTORS||n>SECTORS-a)return 1;
+    writes++;memcpy(disk+(size_t)a*512,p,(size_t)n*512);return 0;
+}
+int sdmmc_storage_sd_ready(sdmmc_storage_t *s)
+{syncs++;return fail_sync||!present||!s->initialized;}
+int ram_disk_read(u32 a,u32 n,void *p){(void)a;(void)n;(void)p;return 1;}
+int ram_disk_write(u32 a,u32 n,void *p){return ram_disk_read(a,n,p);}
+int nx_emmc_bis_read(u32 a,u32 n,void *p){return ram_disk_read(a,n,p);}
+int nx_emmc_bis_write(u32 a,u32 n,void *p){return ram_disk_read(a,n,p);}
+void gfx_printf(const char *s,...){(void)s;}
+void *ff_memalloc(UINT n){return malloc(n);}
+void ff_memfree(void *p){free(p);}
+DWORD get_fattime(void){return (46u<<25)|(1u<<21)|(1u<<16);}
+int main(void)
+{
+    unsigned cases=0;
+    assert(sd_mount()!=0&&!f_volume_registered(&sd_fs,"0:")&&!sd_get_card_mounted());cases++;
+    u8 work[4096];assert(f_mkfs("0:",FM_FAT|FM_SFD,0,work,sizeof work)==FR_OK);
+    assert(sd_mount()==0&&f_volume_ready(&sd_fs,"0:"));cases++;
+    unsigned r=reads,w=writes,y=syncs,s=starts,e=ends;
+    assert(sd_mount()==0&&reads==r&&writes==w&&syncs==y&&starts==s&&ends==e);cases++;
+    assert(sd_init_retry(false)==0);
+    r=reads;w=writes;y=syncs;s=starts;e=ends;
+    assert(sd_mount()!=0&&f_volume_registered(&sd_fs,"0:")&&!f_volume_ready(&sd_fs,"0:"));
+    assert(reads==r&&writes==w&&syncs==y&&starts==s&&ends==e);cases++;
+    sd_unmount();assert(!f_volume_registered(&sd_fs,"0:")&&!sd_get_card_mounted());
+    assert(sd_mount()==0&&f_volume_ready(&sd_fs,"0:"));cases++;
+    assert(f_guard_volume(&sd_fs)==FR_OK);
+    e=ends;
+    sd_end();assert(ends==e&&sd_get_card_initialized()&&sd_get_card_mounted());
+    assert(f_volume_ready(&sd_fs,"0:")&&sd_fs.guarded_mount);cases++;
+    FIL file;assert(f_open(&file,"0:/test",FA_WRITE|FA_CREATE_ALWAYS)==FR_OK);
+    assert(sd_unmount_checked()!=0&&f_volume_registered(&sd_fs,"0:"));cases++;
+    assert(f_close(&file)==FR_OK);
+    fail_sync=1;
+    assert(sd_unmount_checked()!=0&&sd_fs.guarded_mount&&f_volume_registered(&sd_fs,"0:"));cases++;
+    fail_sync=0;
+    assert(sd_unmount_checked()==0&&!f_volume_registered(&sd_fs,"0:")&&!sd_get_card_mounted());cases++;
+    assert(sd_mount()==0);
+    present=0;assert(sd_mount()!=0&&sd_get_card_removed());
+    present=1;assert(sd_init_retry(false)==0&&sd_mount()!=0);cases++;
+    sd_end();assert(!sd_get_card_initialized()&&!f_volume_registered(&sd_fs,"0:"));
+    assert(sd_mount()==0);cases++;
+    assert(f_unmount("0:")==FR_OK); /* Legacy direct unmount, stale SD flag. */
+    assert(sd_mount()==0&&f_volume_ready(&sd_fs,"0:"));cases++;
+    sd_end();assert(!sd_get_card_mounted()&&!sd_get_card_initialized());
+    printf("Nyx SD mount lifecycle: %u cases PASS\n",cases);
+}

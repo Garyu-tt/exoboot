@@ -200,6 +200,9 @@ int main(int argc,char **argv)
     assert(fs_close(&session));cases++;
     assert(fs_open(&session)==1);
     FATFS replacement={0};
+    assert(f_volume_registered(&volume,"0:")&&f_volume_ready(&volume,"0:"));
+    assert(!f_volume_ready(&replacement,"0:")&&!f_volume_registered(&volume,"1:"));
+    assert(!f_volume_ready(NULL,"0:")&&!f_volume_ready(&volume,NULL));cases++;
     assert(f_open(&one,WP_PATH,FA_READ)==FR_OK);
     unsigned io_before=reads+writes+syncs;
     assert(f_unmount("0:")==FR_LOCKED);
@@ -212,6 +215,7 @@ int main(int argc,char **argv)
     assert(reads+writes+syncs==io_before&&volume.open_handles==1);cases++;
     assert(f_close(&one)==FR_OK);
     absent=1;FILINFO info;
+    assert(f_volume_registered(&volume,"0:")&&!f_volume_ready(&volume,"0:"));cases++;
     assert(f_stat(WP_PATH,&info)==FR_NOT_READY&&volume.guarded_mount);
     assert(f_unmount_guarded(&volume)==FR_NOT_READY);cases++;
     absent=0;
@@ -221,6 +225,7 @@ int main(int argc,char **argv)
     fail_flush=0;
     unsigned old_retirements=retirements;
     assert(fs_close(&session)&&!volume.guarded_mount);
+    assert(!f_volume_registered(&volume,"0:")&&!f_volume_ready(&volume,"0:"));cases++;
     assert(retirements==old_retirements+1&&registrations==retirements);cases++;
     assert(f_unmount_guarded(&volume)==FR_INVALID_OBJECT);cases++;
     /* Test volume sync against actual mounted FatFs. Use disposable
