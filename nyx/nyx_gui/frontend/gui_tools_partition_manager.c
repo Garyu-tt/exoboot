@@ -19,6 +19,8 @@
 #include <bdk.h>
 
 #include "gui.h"
+#include "overlays/wizard.h"
+#include "widgets/progress.h"
 #include "gui_tools.h"
 #include "fe_emummc_tools.h"
 #include "gui_tools_partition_manager.h"
@@ -787,6 +789,7 @@ static lv_res_t _action_flash_linux_data(lv_obj_t * btns, const char * txt)
 	lv_cont_set_style(h1, &lv_style_transp_tight);
 
 	lv_obj_t *bar = lv_bar_create(h1, NULL);
+	exo_progress_style(bar);
 	lv_obj_set_size(bar, LV_DPI * 30 / 10, LV_DPI / 5);
 	lv_bar_set_range(bar, 0, 100);
 	lv_bar_set_value(bar, 0);
@@ -2099,23 +2102,16 @@ static lv_res_t _create_mbox_partitioning_option1(lv_obj_t *btns, const char *tx
 		return LV_RES_INV;
 	}
 
-	return LV_RES_OK;
+	return LV_RES_INV;
 }
 
 static lv_res_t _create_mbox_partitioning_warn()
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
-
 	static const char *mbox_btn_map[] = { "\222SD UMS", "\222Start", "\222Cancel", "" };
 	static const char *mbox_btn_map1[] = { "\222Start", "\222Cancel", "" };
-	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
-	lv_mbox_set_recolor_text(mbox, true);
+	lv_obj_t * mbox = exo_wizard_create(LV_HOR_RES / 9 * 6, "Review partition changes");
 
 	char *txt_buf = malloc(SZ_4K);
-	lv_obj_set_width(mbox, LV_HOR_RES / 9 * 6);
-	lv_mbox_set_text(mbox, "#FF8000 Partition Manager#");
 
 	lv_obj_t *lbl_status = lv_label_create(mbox, NULL);
 	lv_label_set_recolor(lbl_status, true);
@@ -2151,8 +2147,7 @@ static lv_res_t _create_mbox_partitioning_warn()
 		lv_mbox_add_btns(mbox, mbox_btn_map1, _create_mbox_partitioning_option1);
 	}
 
-	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-	lv_obj_set_top(mbox, true);
+	exo_wizard_present(mbox);
 
 	free(txt_buf);
 
@@ -2172,16 +2167,9 @@ static lv_res_t _create_mbox_partitioning_android(lv_obj_t *btns, const char *tx
 
 static lv_res_t _create_mbox_partitioning_andr_part()
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
-
 	static const char *mbox_btn_map[] = { "\222Legacy", "\222Dynamic", "" };
-	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
-	lv_mbox_set_recolor_text(mbox, true);
+	lv_obj_t * mbox = exo_wizard_create(LV_HOR_RES / 10 * 5, "Android partition scheme");
 
-	lv_obj_set_width(mbox, LV_HOR_RES / 10 * 5);
-	lv_mbox_set_text(mbox, "#FF8000 Android Partitioning#");
 
 	lv_obj_t *lbl_status = lv_label_create(mbox, NULL);
 	lv_label_set_recolor(lbl_status, true);
@@ -2192,8 +2180,7 @@ static lv_res_t _create_mbox_partitioning_andr_part()
 		"#C7EA46 Legacy:# Android 11\n");
 
 	lv_mbox_add_btns(mbox, mbox_btn_map, _create_mbox_partitioning_android);
-	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-	lv_obj_set_top(mbox, true);
+	exo_wizard_present(mbox);
 
 	return LV_RES_OK;
 }

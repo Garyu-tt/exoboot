@@ -19,6 +19,8 @@
 #include <bdk.h>
 
 #include "gui.h"
+#include "overlays/file_picker.h"
+#include "widgets/progress.h"
 #include "fe_emummc_tools.h"
 #include "gui_tools_partition_manager.h"
 #include <libs/fatfs/ff.h>
@@ -108,6 +110,7 @@ static void _create_window_emummc()
 	emmc_tool_gui_ctxt.label_info = label_info;
 
 	lv_obj_t *bar = lv_bar_create(h1, NULL);
+	exo_progress_style(bar);
 	lv_obj_set_size(bar, LV_DPI * 38 / 10, LV_DPI / 5);
 	lv_bar_set_range(bar, 0, 100);
 	lv_bar_set_value(bar, 0);
@@ -1050,6 +1053,7 @@ out0:;
 	lv_line_set_style(line_sep, lv_theme_get_current()->line.decor);
 
 	lv_obj_t *list_sd_based = lv_list_create(h2, NULL);
+	exo_file_picker_style(list_sd_based);
 	lv_obj_align(list_sd_based, line_sep, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI / 2, LV_DPI / 4);
 
 	lv_obj_set_size(list_sd_based, 380, 380);

@@ -41,6 +41,10 @@ class FirmwareRoutes(unittest.TestCase):
     def test_native_route_references(self):
         for file, callbacks in ROUTES.items():
             source = (FRONT / file).read_text()
+            if file == "gui.c":
+                source += "\n" + (FRONT / "registry/sidebar_routes.inc").read_text()
+            if file == "gui_options.c":
+                source += "\n" + (FRONT / "registry/setup_settings.inc").read_text()
             for callback in callbacks:
                 with self.subTest(file=file, callback=callback):
                     self.assertRegex(source, r",\s*" + re.escape(callback) + r"\s*[})]")
@@ -52,7 +56,9 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("lv_obj_set_size(tv, 1040, 592);", gui)
         self.assertIn("lv_obj_set_pos(tv, 240, 64);", gui)
         nav = gui.split("static void _exo_create_sidebar", 1)[1].split("static lv_res_t _save_options_action", 1)[0]
-        entries = re.findall(r'\{\s*(EXO_PAGE_\w+),\s*"[^"]+",\s*_uefi_\w+\s*\}', nav)
+        self.assertIn('#include "registry/sidebar_routes.inc"', nav)
+        routes = (FRONT / "registry/sidebar_routes.inc").read_text()
+        entries = re.findall(r'^EXO_ROUTE\((EXO_PAGE_\w+),\s*"[^"]+",\s*_uefi_\w+\)$', routes, re.M)
         self.assertEqual(len(entries), 8)
         self.assertEqual(len(set(entries)), 8)
         home = gui.split("static void _create_tab_home", 1)[1].split("static void _create_tab_management", 1)[0]
@@ -85,7 +91,8 @@ class FirmwareRoutes(unittest.TestCase):
 
     def test_declarative_settings_registry(self):
         source = (FRONT / "gui_options.c").read_text()
-        registry = source.split("static const setup_setting_t setup_settings", 1)[1].split("/* Persistent setup objects", 1)[0]
+        self.assertIn('#include "registry/setup_settings.inc"', source)
+        registry = (FRONT / "registry/setup_settings.inc").read_text()
         entries = re.findall(r'\[SET_\w+\] = \{ "([^"]+)"', registry)
         self.assertEqual(len(entries), 14)
         self.assertEqual(len(set(entries)), 14)
@@ -115,7 +122,7 @@ class FirmwareRoutes(unittest.TestCase):
         gui = (FRONT / "gui.c").read_text()
         self.assertNotIn("create_win_nyx_options(", source)
         for field in ("home_screen", "entries_5_col", "verification"):
-            self.assertIn("&n_cfg." + field, source)
+            self.assertIn("&n_cfg." + field, (FRONT / "registry/setup_settings.inc").read_text())
         self.assertIn("SETUP_CHOICE", source)
         self.assertIn("boot_picker.page_size = n_cfg.entries_5_col ? 10 : EXO_BOOT_PAGE_SIZE;", gui)
         self.assertLess(6 + 9 * 43 + 38, 440)
@@ -126,6 +133,115 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertLess(theme.index("if (exo_interface_save())"), theme.index("reload_nyx(NULL, false);"))
         config = (ROOT / "nyx/nyx_gui/config.c").read_text()
         self.assertEqual(config.count("puts_failed || write_failed || sync_failed || close_failed"), 2)
+
+    def test_native_file_picker_and_wizard_contract(self):
+        gui = (FRONT / "gui.c").read_text()
+        emu = (FRONT / "gui_emummc_tools.c").read_text()
+        part = (FRONT / "gui_tools_partition_manager.c").read_text()
+        picker = (FRONT / "overlays/file_picker.h").read_text()
+        wizard = (FRONT / "overlays/wizard.h").read_text()
+        self.assertIn("exo_file_picker_style(list);", gui)
+        self.assertIn("lv_list_add(list, NULL, filelist->name[i], launch_payload);", gui)
+        self.assertIn("No payloads found in bootloader/payloads.", gui)
+        self.assertIn("exo_file_picker_style(list_sd_based);", emu)
+        self.assertIn("lv_list_add(list_sd_based, NULL, path, _save_file_emummc_cfg_action);", emu)
+        self.assertNotIn("lv_list_add(", picker)
+        self.assertIn("exo_modal_create(width)", wizard)
+        self.assertIn("exo_modal_present(mbox);", wizard)
+        self.assertEqual(part.count("exo_wizard_create("), 2)
+        self.assertEqual(part.count("exo_wizard_present(mbox);"), 2)
+        self.assertIn("Warning: This will partition the SD Card!", part)
+        self.assertIn("The USER partition will also be formatted!", part)
+        self.assertIn("if (part_info.backup_possible)", part)
+        option = part.split("static lv_res_t _create_mbox_partitioning_option1(", 1)[1].split("\n}", 1)[0]
+        self.assertNotIn("return LV_RES_OK;", option)
+        self.assertIn("nyx_mbox_action(btns, txt);", option)
+
+    def test_progress_status_presentation_only(self):
+        progress = (FRONT / "widgets/progress.h").read_text()
+        status = (FRONT / "widgets/status.h").read_text()
+        self.assertIn("lv_obj_set_click(bar, false);", progress)
+        self.assertNotIn("lv_bar_set_value(", progress)
+        self.assertNotIn("lv_bar_set_range(", progress)
+        for file in ("gui_emmc_tools.c", "gui_emummc_tools.c", "gui_info.c", "gui_tools_partition_manager.c"):
+            source = (FRONT / file).read_text()
+            self.assertEqual(source.count("exo_progress_style(bar);"), 1)
+        emmc = (FRONT / "gui_emmc_tools.c").read_text()
+        for rgb in ("0x005a47", "0x00FFC9", "0x755000", "0xFFAE00", "0xF0F0F0"):
+            self.assertIn(rgb, emmc)
+        self.assertIn("bar_white_bg = exo_progress_track();", emmc)
+        self.assertIn("lv_label_set_text(label, message);", status)
+        self.assertNotIn("strstr(", status)
+        gui = (FRONT / "gui.c").read_text()
+        self.assertIn("exo_status_set(exo_remote_status, EXO_STATUS_ACTIVE,", gui)
+        self.assertIn("exo_status_set(wlan, EXO_STATUS_UNAVAILABLE,", gui)
+
+    def test_shared_modal_preserves_native_action_ownership(self):
+        gui = (FRONT / "gui.c").read_text()
+        options = (FRONT / "gui_options.c").read_text()
+        modal = (FRONT / "overlays/exo_modal.c").read_text()
+        for source, name, callback in (
+            (gui, "_create_mbox_reload", "reload_action"),
+            (gui, "_create_mbox_reboot", "_reboot_action"),
+            (gui, "_create_mbox_reboot_ofw", "_reboot_ofw_action"),
+            (gui, "_create_mbox_poweroff", "_poweroff_action"),
+            (gui, "nyx_check_ini_changes", "_create_mbox_save_changes_action"),
+            (gui, "_nyx_sd_card_issues_warning", "nyx_mbox_action"),
+            (options, "_setup_confirm", "_setup_confirm_changes"),
+        ):
+            body = source.split(name + "(", 1)[1].split("\n}", 1)[0]
+            self.assertIn("exo_modal_create(", body)
+            self.assertIn("exo_modal_present(mbox);", body)
+            self.assertIn("lv_mbox_add_btns(", body)
+            self.assertIn(callback, body)
+            self.assertLess(body.index("lv_mbox_add_btns("), body.index("exo_modal_present("))
+        self.assertIn("lv_obj_set_click(bg, true);", modal)
+        self.assertIn("lv_mbox_create(bg, NULL)", modal)
+        self.assertIn("LV_MBOX_STYLE_BTN_INA", modal)
+        self.assertNotIn("lv_mbox_set_action(", modal)
+        self.assertIn("lv_obj_del(dark_bg);", gui)
+
+    def test_persistent_setup_tabs(self):
+        source = (FRONT / "gui_options.c").read_text()
+        widget = (FRONT / "widgets/tabs.h").read_text()
+        body = source.split("static void _setup_tabs_create(", 1)[1].split("static lv_obj_t *_setup_panel(", 1)[0]
+        entries = re.findall(r'\{ (SETUP_\w+), "[^"]+" \}', body)
+        self.assertEqual(len(entries), 5)
+        self.assertEqual(len(set(entries)), 5)
+        self.assertIn("_setup_tabs_create(panel, section);", source)
+        self.assertIn("tabs[i].section == current", body)
+        self.assertIn("lv_obj_set_click(line, false);", widget)
+        tokens = dict((k, int(v)) for k,v in re.findall(r'#define EXO_SETUP_TAB_(\w+) (\d+)', widget))
+        self.assertLessEqual(tokens["X"] + 4 * tokens["STEP"] + tokens["W"], 1040)
+        self.assertLessEqual(tokens["Y"] + tokens["H"], 88 + 62)
+
+    def test_select_slider_widget_contract(self):
+        source = (FRONT / "gui_options.c").read_text()
+        select = (FRONT / "widgets/select.h").read_text()
+        slider = (FRONT / "widgets/slider.h").read_text()
+        self.assertIn("exo_select_style(setup_delay);", source)
+        self.assertIn("exo_slider_style(setup_backlight);", source)
+        self.assertIn("exo_select_value_render(setup_choices[i].value, value);", source)
+        self.assertIn("setup_choice_count = 0;", source)
+        self.assertIn("lv_obj_set_click(value, false);", select)
+        self.assertIn("opened.body.opa = LV_OPA_COVER;", select)
+        self.assertIn("lv_slider_set_knob_in(obj, true);", slider)
+        self.assertNotIn("lv_slider_set_action(", slider)
+        self.assertNotIn("lv_ddlist_set_action(", select)
+
+    def test_toggle_single_input_owner(self):
+        source = (FRONT / "gui_options.c").read_text()
+        widget = (FRONT / "widgets/toggle.h").read_text()
+        registry = (FRONT / "registry/setup_settings.inc").read_text()
+        self.assertEqual(registry.count("SETUP_BOOL"), 3)
+        self.assertIn("lv_obj_set_click(sw, false);", widget)
+        self.assertNotIn("lv_sw_set_action(", widget)
+        self.assertIn("exo_toggle_render(setup_toggles[i].indicator, value);", source)
+        self.assertIn("setup_toggle_count = 0;", source)
+        self.assertIn("if (setting->kind == SETUP_BOOL)", source)
+        self.assertIn("lv_obj_set_size(sw, 74, 34);", widget)
+        self.assertIn("enabled ? 44 : 4", widget)
+        self.assertIn("lv_obj_set_click(knob, false);", widget)
 
     def test_setup_save_discard_contract(self):
         source = (FRONT / "gui_options.c").read_text()

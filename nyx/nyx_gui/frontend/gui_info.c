@@ -19,6 +19,7 @@
 #include <bdk.h>
 
 #include "gui.h"
+#include "widgets/progress.h"
 #include "../config.h"
 #include "../hos/hos.h"
 #include "../hos/pkg1.h"
@@ -1811,6 +1812,7 @@ static lv_res_t _create_mbox_benchmark(bool sd_bench)
 	lv_obj_align(lbl_status, h1, LV_ALIGN_IN_TOP_MID, 0, 0);
 
 	lv_obj_t *bar = lv_bar_create(mbox, NULL);
+	exo_progress_style(bar);
 	lv_obj_set_size(bar, LV_DPI * 2, LV_DPI / 5);
 	lv_bar_set_range(bar, 0, 100);
 	lv_bar_set_value(bar, 0);
