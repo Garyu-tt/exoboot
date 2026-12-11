@@ -8,7 +8,8 @@
 #define BASE UINT64_C(0x100000)
 #define RAM_BYTES (384u*1024u*1024u)
 #define TABLE UINT64_C(0x40000000)
-#define LIMIT 100000000u
+#define DEFAULT_LIMIT 100000000u
+#define MAX_LIMIT 500000000u
 #define SERVICE_LIMIT 65536u
 #define TRACE_COUNT 64u
 struct instruction_trace {
@@ -33,7 +34,7 @@ static void to_cpu(SkrX64SystemState *s,const struct exo_efi_amd64_regs *r)
 }
 /* Diagnostic only. A reported compatibility stop is not a boot pass.
  * Only use the trusted distribution kernel acquired by CI. */
-static int probe(unsigned char *file,size_t n)
+static int probe(unsigned char *file,size_t n,unsigned limit)
 {
     if(n<0x206||memcmp(file+0x202,"HdrS",4)||memcmp(file,"MZ",2))return 2;
     uint32_t pe=exo_pe_u32(file+60);
@@ -72,7 +73,7 @@ static int probe(unsigned char *file,size_t n)
     unsigned steps=0,calls=0;
     struct instruction_trace recent[TRACE_COUNT]={0};
     unsigned stop_reported=0;
-    while(steps<LIMIT&&calls<SERVICE_LIMIT){
+    while(steps<limit&&calls<SERVICE_LIMIT){
         struct exo_efi_amd64_regs regs;from_cpu(&cpu,&regs);
         if((cpu.cr3_loaded&&cpu.cr3!=TABLE)||context.memory.exited){
             printf("LINUX_EFI_STOP stage=%s retired=%u calls=%u\n",
@@ -158,7 +159,7 @@ static int probe(unsigned char *file,size_t n)
         }
     }
     if(!stop_reported)printf("LINUX_EFI_STOP stage=%s retired=%u calls=%u\n",
-        steps==LIMIT?"budget":"service_budget",steps,calls);
+        steps==limit?"budget":"service_budget",steps,calls);
     unsigned count=steps<TRACE_COUNT?steps:TRACE_COUNT;
     for(unsigned i=0;i<count;i++){
         const struct instruction_trace *trace=&recent[(steps-count+i)%TRACE_COUNT];
@@ -185,9 +186,27 @@ static int probe(unsigned char *file,size_t n)
     }
     free(ram);return 0;
 }
+static int parse_limit(const char *s,unsigned *limit)
+{
+    unsigned value=0;
+    if(!*s)return -1;
+    for(;*s;s++){
+        if(*s<'0'||*s>'9')return -1;
+        unsigned digit=(unsigned)(*s-'0');
+        if(value>(MAX_LIMIT-digit)/10)return -1;
+        value=value*10+digit;
+    }
+    if(!value)return -1;
+    *limit=value;
+    return 0;
+}
 int main(int argc,char **argv)
 {
-    if(argc!=2)return 2;
+    unsigned limit=DEFAULT_LIMIT;
+    if((argc!=2&&argc!=3)||(argc==3&&parse_limit(argv[2],&limit))){
+        fprintf(stderr,"usage: %s KERNEL.efi [MAX_STEPS (1..%u)]\n",argv[0],MAX_LIMIT);
+        return 2;
+    }
     FILE *f=fopen(argv[1],"rb");if(!f)return 2;
     if(fseek(f,0,SEEK_END)){fclose(f);return 2;}
     long size=ftell(f);
@@ -196,6 +215,6 @@ int main(int argc,char **argv)
     if(!p){fclose(f);return 2;}
     size_t n=fread(p,1,(size_t)size,f);
     int closed=fclose(f);
-    int rc=closed||n!=(size_t)size?2:probe(p,n);
+    int rc=closed||n!=(size_t)size?2:probe(p,n,limit);
     free(p);return rc;
 }
