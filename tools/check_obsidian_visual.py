@@ -49,7 +49,8 @@ def luminance(rgb):
 class ObsidianGeometry(unittest.TestCase):
     def test_sidebar(self):
         body = function(GUI, "static void _exo_create_sidebar")
-        entries = re.findall(r'\{\s*EXO_PAGE_\w+,\s*"[^"]+",\s*\w+\s*\}', body)
+        entries = re.findall(r'^EXO_ROUTE\(', (FRONT / 'registry/sidebar_routes.inc').read_text(), re.M)
+        self.assertIn('#include "registry/sidebar_routes.inc"', body)
         self.assertEqual(len(entries), 8)
         self.assertIn("lv_obj_set_size(button, 218, 52);", body)
         self.assertIn("lv_obj_set_pos(button, 12, 76 + i * 62);", body)
@@ -91,8 +92,12 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("if(exo_detail_window)return LV_RES_OK;", route)
 
     def test_r3_palette_is_applied(self):
-        self.assertIn("exo_normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);", GUI)
-        self.assertIn("exo_pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);", GUI)
+        style = (FRONT / "theme/flat_rows.h").read_text()
+        self.assertIn("normal->body.opa = LV_OPA_TRANSP;", style)
+        self.assertIn("normal->body.border.width = 0;", style)
+        self.assertIn("active->body.opa = LV_OPA_COVER;", style)
+        self.assertIn("active->body.border.color = LV_COLOR_HEX(EXO_ACCENT);", style)
+        self.assertIn("exo_flat_row_styles(&exo_normal, &exo_pressed, th->btn.rel);", GUI)
         self.assertIn("rail_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);", GUI)
         self.assertIn("base_bg_style.body.main_color = LV_COLOR_HEX(EXO_BASE);", GUI)
 

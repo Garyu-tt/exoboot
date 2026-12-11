@@ -41,6 +41,8 @@ class FirmwareRoutes(unittest.TestCase):
     def test_native_route_references(self):
         for file, callbacks in ROUTES.items():
             source = (FRONT / file).read_text()
+            if file == "gui.c":
+                source += "\n" + (FRONT / "registry/sidebar_routes.inc").read_text()
             for callback in callbacks:
                 with self.subTest(file=file, callback=callback):
                     self.assertRegex(source, r",\s*" + re.escape(callback) + r"\s*[})]")
@@ -52,7 +54,9 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("lv_obj_set_size(tv, 1040, 592);", gui)
         self.assertIn("lv_obj_set_pos(tv, 240, 64);", gui)
         nav = gui.split("static void _exo_create_sidebar", 1)[1].split("static lv_res_t _save_options_action", 1)[0]
-        entries = re.findall(r'\{\s*(EXO_PAGE_\w+),\s*"[^"]+",\s*_uefi_\w+\s*\}', nav)
+        self.assertIn('#include "registry/sidebar_routes.inc"', nav)
+        routes = (FRONT / "registry/sidebar_routes.inc").read_text()
+        entries = re.findall(r'^EXO_ROUTE\((EXO_PAGE_\w+),\s*"[^"]+",\s*_uefi_\w+\)$', routes, re.M)
         self.assertEqual(len(entries), 8)
         self.assertEqual(len(set(entries)), 8)
         home = gui.split("static void _create_tab_home", 1)[1].split("static void _create_tab_management", 1)[0]

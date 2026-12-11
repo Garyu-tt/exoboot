@@ -1931,21 +1931,13 @@ static lv_res_t logs_onoff_toggle(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+#include "theme/flat_rows.h"
+
 static lv_obj_t *_boot_button(lv_obj_t *parent, int x, int y, int width,
                               const char *label, lv_action_t action)
 {
 	static lv_style_t normal, pressed;
-	lv_style_copy(&normal, lv_theme_get_current()->btn.rel);
-	normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
-	normal.body.border.color = LV_COLOR_HEX(EXO_BORDER);
-	normal.body.grad_color = normal.body.main_color;
-	normal.body.radius = 0;
-	normal.body.border.width = 1;
-	normal.body.shadow.width = 0;
-	lv_style_copy(&pressed, &normal);
-	pressed.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
-	pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
-	pressed.body.grad_color = pressed.body.main_color;
+	exo_flat_row_styles(&normal, &pressed, lv_theme_get_current()->btn.rel);
 	lv_obj_t *button = lv_btn_create(parent, NULL);
 	lv_btn_set_fit(button, false, false);
 	lv_btn_set_layout(button, LV_LAYOUT_OFF);
@@ -2369,24 +2361,12 @@ void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 	lv_page_set_scrl_layout(parent, LV_LAYOUT_OFF);
 	lv_page_set_scrl_fit(parent, false, false);
 	lv_page_set_scrl_height(parent, 592);
-	lv_style_copy(&exo_normal, th->btn.rel);
-	exo_normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
-	exo_normal.body.grad_color = exo_normal.body.main_color;
-	exo_normal.body.radius = 0;
-	exo_normal.body.border.width = 1;
-	exo_normal.body.border.color = LV_COLOR_HEX(EXO_BORDER);
-	exo_normal.body.shadow.width = 0;
-	exo_normal.body.opa = LV_OPA_COVER;
-	exo_normal.text.color = LV_COLOR_HEX(0xF2F7FF);
-	lv_style_copy(&exo_pressed, &exo_normal);
-	exo_pressed.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
-	exo_pressed.body.grad_color = exo_pressed.body.main_color;
-	exo_pressed.body.border.width = 3;
-	exo_pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
+	exo_flat_row_styles(&exo_normal, &exo_pressed, th->btn.rel);
 	lv_style_copy(&exo_disabled, &exo_normal);
-	exo_disabled.body.main_color = LV_COLOR_HEX(0x30363D);
+	exo_disabled.body.opa = LV_OPA_COVER;
+	exo_disabled.body.main_color = LV_COLOR_HEX(EXO_DISABLED);
 	exo_disabled.body.grad_color = exo_disabled.body.main_color;
-	exo_disabled.text.color = LV_COLOR_HEX(0xA0A0A0);
+	exo_disabled.text.color = LV_COLOR_HEX(EXO_DISABLED_TEXT);
 	lv_style_copy(&exo_heading, th->label.prim);
 	exo_heading.text.color = LV_COLOR_HEX(EXO_ACCENT);
 	lv_style_copy(&exo_sub, &hint_small_style_white);
@@ -2847,14 +2827,9 @@ static lv_res_t _exo_sidebar_route(lv_obj_t *btn)
 static void _exo_create_sidebar(lv_obj_t *scr)
 {
 	static const struct { unsigned page; const char *name; lv_action_t action; } routes[] = {
-		{ EXO_PAGE_BOOT, "Boot Menu", _uefi_home },
-		{ EXO_PAGE_SETUP, "Setup Utility", _uefi_setup },
-		{ EXO_PAGE_HARDWARE, "Hardware", _uefi_hardware },
-		{ EXO_PAGE_TOOLS, "Storage Manager", _uefi_tools },
-		{ EXO_PAGE_USB, "USB", _uefi_usb },
-		{ EXO_PAGE_VIRTUAL, "Virtual Platform", _uefi_virtual_platform },
-		{ EXO_PAGE_MANAGEMENT, "Management", _uefi_management },
-		{ EXO_PAGE_ABOUT, "About", _uefi_about },
+#define EXO_ROUTE(page, name, action) { page, name, action },
+#include "registry/sidebar_routes.inc"
+#undef EXO_ROUTE
 	};
 	static lv_style_t rail_style, rail_label;
 	lv_style_copy(&rail_style, &lv_style_plain_color);
