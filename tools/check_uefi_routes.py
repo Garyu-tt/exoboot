@@ -58,6 +58,22 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertEqual(home.count("exo_ui_row("), 4)
         self.assertNotIn("_create_mbox_poweroff", home)
 
+    def test_setup_subsections_keep_native_controls(self):
+        source = (FRONT / "gui_options.c").read_text()
+        self.assertIn("setup_panels[SETUP_COUNT]", source)
+        self.assertIn("lv_obj_set_hidden(setup_panels[i], i != section);", source)
+        self.assertIn("lv_obj_set_hidden(setup_panels[i], i != SETUP_INDEX);", source)
+        self.assertIn("ext->idx = section;", source)
+        for section in ("BOOT", "POWER", "INTERFACE"):
+            self.assertRegex(source, r"_setup_panel\(parent, SETUP_" + section + r",")
+        for direction in ("up", "down"):
+            self.assertRegex(source, r"_setup_step\(boot, [^;]+_setup_delay_" + direction + r"\);")
+            self.assertRegex(source, r"_setup_step\(interface, [^;]+_setup_brightness_" + direction + r"\);")
+        self.assertIn("if (v < 20)", source)
+        self.assertIn("_autoboot_delay_action(setup_delay);", source)
+        self.assertIn("_slider_brightness_action(setup_backlight);", source)
+        self.assertIn("lv_ddlist_set_fix_height(setup_delay, 250);", source)
+
     def test_explicit_backup_restore_modes(self):
         source = (FRONT / "gui_emmc_tools.c").read_text()
         for mode, value in (("backup", "false"), ("restore", "true")):

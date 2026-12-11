@@ -1651,50 +1651,169 @@ lv_res_t create_win_nyx_options(lv_obj_t *parrent_btn)
 	return LV_RES_OK;
 }
 
-/* Keep the existing config actions and save semantics; only the layout changes. */
+/* Setup routes are persistent: changing section never rebuilds controls or
+ * loses pending configuration values. All native setting handlers stay intact. */
+enum exo_setup_section { SETUP_INDEX, SETUP_BOOT, SETUP_POWER, SETUP_INTERFACE, SETUP_COUNT };
+static lv_obj_t *setup_panels[SETUP_COUNT];
+static lv_obj_t *setup_delay;
+static lv_obj_t *setup_backlight;
+
+static lv_res_t _setup_open(lv_obj_t *button)
+{
+	lv_btn_ext_t *ext = lv_obj_get_ext_attr(button);
+	unsigned section = ext->idx;
+	if (section >= SETUP_COUNT)
+		return LV_RES_OK;
+	for (unsigned i = 0; i < SETUP_COUNT; ++i)
+		lv_obj_set_hidden(setup_panels[i], i != section);
+	return LV_RES_OK;
+}
+
+static void _setup_route(lv_obj_t *parent, unsigned row, unsigned section,
+                         const char *label, const char *help)
+{
+	lv_obj_t *button = exo_ui_row(parent, 0, row, label, help, _setup_open);
+	lv_btn_ext_t *ext = lv_obj_get_ext_attr(button);
+	ext->idx = section;
+}
+
+static lv_obj_t *_setup_panel(lv_obj_t *parent, unsigned section, const char *title)
+{
+	lv_obj_t *panel = lv_cont_create(parent, NULL);
+	lv_cont_set_style(panel, &lv_style_transp);
+	lv_cont_set_fit(panel, false, false);
+	lv_cont_set_layout(panel, LV_LAYOUT_OFF);
+	lv_obj_set_size(panel, 1040, 592);
+	lv_obj_set_pos(panel, 0, 0);
+	lv_obj_set_click(panel, false);
+	setup_panels[section] = panel;
+	if (section != SETUP_INDEX)
+		_setup_route(panel, 0, SETUP_INDEX, "< Setup Utility", title);
+	return panel;
+}
+
+/* Buttons complement native touch widgets for Joy-Con/remote pointer focus.
+ * Read the current widget value so mixed input cannot desynchronise. */
+static lv_res_t _setup_delay_down(lv_obj_t *btn)
+{
+	(void)btn;
+	u16 v = lv_ddlist_get_selected(setup_delay);
+	if (v)
+	{
+		lv_ddlist_set_selected(setup_delay, v - 1);
+		_autoboot_delay_action(setup_delay);
+	}
+	return LV_RES_OK;
+}
+static lv_res_t _setup_delay_up(lv_obj_t *btn)
+{
+	(void)btn;
+	u16 v = lv_ddlist_get_selected(setup_delay);
+	if (v < 20)
+	{
+		lv_ddlist_set_selected(setup_delay, v + 1);
+		_autoboot_delay_action(setup_delay);
+	}
+	return LV_RES_OK;
+}
+static lv_res_t _setup_brightness_down(lv_obj_t *btn)
+{
+	(void)btn;
+	int v = lv_slider_get_value(setup_backlight);
+	lv_bar_set_value(setup_backlight, v > 40 ? v - 10 : 30);
+	_slider_brightness_action(setup_backlight);
+	return LV_RES_OK;
+}
+static lv_res_t _setup_brightness_up(lv_obj_t *btn)
+{
+	(void)btn;
+	int v = lv_slider_get_value(setup_backlight);
+	lv_bar_set_value(setup_backlight, v < 210 ? v + 10 : 220);
+	_slider_brightness_action(setup_backlight);
+	return LV_RES_OK;
+}
+
+/* Keep step controls on the same row as the edited value, rather than
+ * making each increment a full-width menu item. */
+static void _setup_step(lv_obj_t *panel, int x, int y, const char *label, lv_action_t action)
+{
+	lv_obj_t *button = exo_ui_row(panel, 0, 0, label, NULL, action);
+	lv_obj_set_size(button, 48, 42);
+	lv_obj_set_pos(button, x, y);
+}
+static void _setup_help(lv_obj_t *panel, int y, const char *text)
+{
+	lv_obj_t *label = lv_label_create(panel, NULL);
+	lv_obj_set_style(label, &hint_small_style_white);
+	lv_label_set_long_mode(label, LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(label, 388);
+	lv_label_set_static_text(label, text);
+	lv_obj_set_pos(label, 610, y);
+}
+
 void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
-	exo_ui_page(parent, "Setup Utility",
-	            "Boot, power and display configuration. Use Save Options to persist changes.");
+	exo_ui_page(parent, "Setup Utility", "Select a section. Save Options persists boot configuration.");
 
-	autoboot_btn = exo_ui_row(parent, 0, 0, SYMBOL_GPS" Auto Boot #00FFC9   ON #",
+	static const struct {
+		unsigned id;
+		const char *label, *description;
+	} sections[] = {
+		{ SETUP_BOOT, "Boot Configuration", "Default entry, boot delay, NoGC and reboot payload." },
+		{ SETUP_POWER, "Power Configuration", "HOS shutdown wakeup policy." },
+		{ SETUP_INTERFACE, "Display / Input", "Backlight, theme, clock, Joy-Con and verification." },
+	};
+	lv_obj_t *index = _setup_panel(parent, SETUP_INDEX, NULL);
+	for (unsigned i = 0; i < sizeof(sections) / sizeof(sections[0]); ++i)
+		_setup_route(index, i, sections[i].id, sections[i].label, sections[i].description);
+
+	lv_obj_t *boot = _setup_panel(parent, SETUP_BOOT, "Boot Configuration");
+	autoboot_btn = exo_ui_row(boot, 0, 1, SYMBOL_GPS" Auto Boot #00FFC9   ON #",
 	                         "Select the default boot entry or payload.", _autoboot_hide_delay_action);
 	lv_btn_set_toggle(autoboot_btn, true);
-
-	lv_obj_t *delay = lv_label_create(parent, NULL);
+	lv_obj_t *delay = lv_label_create(boot, NULL);
 	lv_label_set_static_text(delay, "Boot Time Delay");
-	lv_obj_set_pos(delay, 36, 164);
-	lv_obj_t *ddlist = lv_ddlist_create(parent, NULL);
-	lv_ddlist_set_draw_arrow(ddlist, true);
-	lv_ddlist_set_options(ddlist,
-		"No bootlogo\n1 second\n2 seconds\n3 seconds\n4 seconds\n5 seconds\n6 seconds");
-	lv_ddlist_set_selected(ddlist, h_cfg.bootwait <= 6 ? h_cfg.bootwait : 6);
-	lv_obj_set_width(ddlist, 230);
-	lv_obj_set_pos(ddlist, 350, 153);
-	lv_ddlist_set_action(ddlist, _autoboot_delay_action);
-	lv_obj_t *delay_hint = lv_label_create(parent, NULL);
-	lv_obj_set_style(delay_hint, &hint_small_style_white);
-	lv_label_set_static_text(delay_hint, "Hold VOL- during boot to enter the menu.");
-	lv_label_set_long_mode(delay_hint, LV_LABEL_LONG_BREAK);
-	lv_obj_set_width(delay_hint, 388);
-	lv_obj_set_pos(delay_hint, 610, 153);
-
-	lv_obj_t *nogc = exo_ui_row(parent, 0, 2, SYMBOL_CHIP" Auto NoGC #00FFC9   ON #",
+	lv_obj_set_pos(delay, 36, 226);
+	setup_delay = lv_ddlist_create(boot, NULL);
+	lv_ddlist_set_draw_arrow(setup_delay, true);
+	lv_ddlist_set_options(setup_delay,
+		"No bootlogo\n1 second\n2 seconds\n3 seconds\n4 seconds\n5 seconds\n6 seconds"
+		"\n7 seconds\n8 seconds\n9 seconds\n10 seconds\n11 seconds\n12 seconds"
+		"\n13 seconds\n14 seconds\n15 seconds\n16 seconds\n17 seconds\n18 seconds"
+		"\n19 seconds\n20 seconds");
+	lv_ddlist_set_selected(setup_delay, h_cfg.bootwait <= 20 ? h_cfg.bootwait : 20);
+	lv_obj_set_width(setup_delay, 198);
+	lv_ddlist_set_fix_height(setup_delay, 250);
+	lv_obj_set_pos(setup_delay, 270, 215);
+	lv_ddlist_set_action(setup_delay, _autoboot_delay_action);
+	_setup_step(boot, 480, 218, "-", _setup_delay_down);
+	_setup_step(boot, 536, 218, "+", _setup_delay_up);
+	_setup_help(boot, 218, "0-20 seconds. Hold VOL- during boot to enter the menu.");
+	lv_obj_t *nogc = exo_ui_row(boot, 0, 3, SYMBOL_CHIP" Auto NoGC #00FFC9   ON #",
 	                           "Automatically apply the NoGC patch when needed.", auto_nogc_toggle);
-	lv_obj_t *power = exo_ui_row(parent, 1, 0, SYMBOL_POWER" Auto HOS Power Off #00FFC9   ON #",
-	                            "Power off after a HOS shutdown wakeup.", auto_hos_poweroff_toggle);
-	lv_obj_t *brightness = lv_label_create(parent, NULL);
-	lv_label_set_static_text(brightness, "Backlight");
-	lv_obj_set_pos(brightness, 36, 412);
-	lv_obj_t *slider = lv_slider_create(parent, NULL);
-	lv_obj_set_width(slider, 300);
-	lv_bar_set_range(slider, 30, 220);
-	lv_bar_set_value(slider, h_cfg.backlight);
-	lv_slider_set_action(slider, _slider_brightness_action);
-	lv_obj_set_pos(slider, 270, 412);
-	lv_obj_t *r2p = exo_ui_row(parent, 1, 2, SYMBOL_REFRESH" Update Reboot 2 Payload #00FFC9   ON #",
+	lv_obj_t *r2p = exo_ui_row(boot, 1, 0, SYMBOL_REFRESH" Update Reboot 2 Payload #00FFC9   ON #",
 	                          "Update the HOS reboot payload for supported boot entries.", _update_r2p_action);
+	lv_obj_set_top(setup_delay, true);
+
+	lv_obj_t *power_panel = _setup_panel(parent, SETUP_POWER, "Power Configuration");
+	lv_obj_t *power = exo_ui_row(power_panel, 0, 1, SYMBOL_POWER" Auto HOS Power Off #00FFC9   ON #",
+	                            "Power off after a HOS shutdown wakeup.", auto_hos_poweroff_toggle);
+
+	lv_obj_t *interface = _setup_panel(parent, SETUP_INTERFACE, "Display / Input");
+	lv_obj_t *brightness = lv_label_create(interface, NULL);
+	lv_label_set_static_text(brightness, "Backlight");
+	lv_obj_set_pos(brightness, 36, 164);
+	setup_backlight = lv_slider_create(interface, NULL);
+	lv_obj_set_width(setup_backlight, 198);
+	lv_bar_set_range(setup_backlight, 30, 220);
+	lv_bar_set_value(setup_backlight, h_cfg.backlight);
+	lv_slider_set_action(setup_backlight, _slider_brightness_action);
+	lv_obj_set_pos(setup_backlight, 270, 164);
+	_setup_step(interface, 480, 155, "-", _setup_brightness_down);
+	_setup_step(interface, 536, 155, "+", _setup_brightness_up);
+	_setup_help(interface, 155, "Adjust the current display backlight.");
+	exo_ui_row(interface, 0, 2, "Interface Settings", "Theme, clock, Joy-Con and data verification.", create_win_nyx_options);
 
 	lv_btn_set_state(nogc, h_cfg.autonogc ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
 	lv_btn_set_state(power, h_cfg.autohosoff ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
@@ -1703,7 +1822,6 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 	nyx_generic_onoff_toggle(power);
 	nyx_generic_onoff_toggle(r2p);
 	_autoboot_hide_delay_action(autoboot_btn);
-	exo_ui_row(parent, 0, 3, "Display / Input / Interface",
-	           "Theme, clock, Joy-Con and data verification.", create_win_nyx_options);
-	lv_obj_set_top(ddlist, true);
+	for (unsigned i = 0; i < SETUP_COUNT; ++i)
+		lv_obj_set_hidden(setup_panels[i], i != SETUP_INDEX);
 }

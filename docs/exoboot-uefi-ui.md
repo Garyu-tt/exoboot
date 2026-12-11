@@ -41,3 +41,15 @@ This is a migration slice, not complete Setup Utility parity. Native subdialogs,
 parameter registry, selected-item contextual help, generic EFI Boot From File,
 and hardware/MEAPI screenshot acceptance remain pending. See issue #121 and
 the original reference album: https://imgur.com/a/more-steam-deck-bios-m19Y56D .
+
+## R2 second migration slice: Setup Utility
+
+The setup index now routes to separate Boot Configuration, Power Configuration,
+and Display/Input pages, with a stable section ID and explicit parent navigation.
+All panels and widgets persist during section changes. Native configuration
+callbacks and Save Options remain in charge of state. Boot delay exposes the
+documented 0–20 second range with a bounded dropdown. Delay and brightness have
+inline +/- buttons using the same native widget values and handlers, so the
+existing button-based D-pad path can reach them without a second config state.
+The native Interface Settings modal and Auto Boot selector still need migration.
+No hardware acceptance is claimed.
