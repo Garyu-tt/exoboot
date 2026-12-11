@@ -84,5 +84,6 @@ retained. This is not yet an automatically started background service.
 - [ ] Protected credential provider, live profile sync and WLAN control plane.
 - [x] R66: virtual WLAN reference control plane, shared scan/profile views and inert association intents.
 - [x] R67a: offline read-only management authorization/lifecycle contract and synthetic acceptance.
+- [x] R67b: in-memory mutual TLS 1.3 read-only lab; no listener or live management transport.
 - [ ] Independently authenticated and isolated management transport; physical WLAN qualification.
 - [ ] Cooperative guest virtual WLAN and resident IPMI; qualify Horizon, Linux and Windows separately.
