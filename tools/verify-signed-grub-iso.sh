@@ -4,7 +4,8 @@
 # Run from this checkout:
 # bash tools/verify-signed-grub-iso.sh GRUB.efi Debian-ca.der /path/to/skrillex
 # Obtain the pinned GRUB and CA from authenticated Debian APT. Requires
-# Linux file sealing, the system Python, a C toolchain, sbverify, dosfstools,
+# Linux file sealing, system Python (or PYTHON3 with seal support), a C toolchain,
+# sbverify, dosfstools,
 # mtools and genisoimage. No physical disk, deployment or firmware changes.
 set -euo pipefail
 if (( $# != 3 )); then
@@ -15,9 +16,14 @@ repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 grub=$(realpath -- "$1")
 ca=$(realpath -- "$2")
 skr=$(realpath -- "$3")
-for tool in cc python3 make sha256sum sbverify mkfs.fat mmd mcopy genisoimage; do
+python=${PYTHON3:-/usr/bin/python3}
+for tool in cc "$python" make sha256sum sbverify mkfs.fat mmd mcopy genisoimage; do
     command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 2; }
 done
+if ! "$python" -c 'import fcntl, os; (os.memfd_create, os.MFD_CLOEXEC, os.MFD_ALLOW_SEALING, fcntl.F_ADD_SEALS, fcntl.F_SEAL_WRITE, fcntl.F_SEAL_GROW, fcntl.F_SEAL_SHRINK, fcntl.F_SEAL_SEAL)' 2>/dev/null; then
+    echo "Python must support Linux memfd file sealing: $python" >&2
+    exit 2
+fi
 assert_digest() {
     local actual
     actual=$(sha256sum -- "$1")
@@ -90,7 +96,7 @@ cc -std=c11 -Wall -Wextra -Werror -I"$repo/exoboot/storage" "$temp_dir/read.c" -
 "$temp_dir/exo-read" "$temp_dir/grub.iso" "$temp_dir/from-iso.efi"
 cmp -- "$grub" "$temp_dir/from-iso.efi"
 # The verified host harness receives the extracted bytes, not the package file.
-python3 "$temp_dir/skr/experiments/efi_host/debian_grub_preflight.py" --next-service \
+"$python" "$temp_dir/skr/experiments/efi_host/debian_grub_preflight.py" --next-service \
     "$temp_dir/from-iso.efi" "$ca" | tee "$temp_dir/replay.log"
 grep -Fq 'Entry stop: retired=1962 RIP=0x150fb ' "$temp_dir/replay.log"
 grep -Fq 'Entry indirect call: R15=0x0 offset=0x48 target unavailable' "$temp_dir/replay.log"
