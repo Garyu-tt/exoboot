@@ -9,6 +9,7 @@
 #include "utils/eloop.h"
 #include <assert.h>
 #include <limits.h>
+#include "../exoboot/core/wlan_supplicant_time.h"
 static union { uint64_t align; unsigned char data[262144]; } heap;
 static size_t used;
 struct _reent;
@@ -39,56 +40,22 @@ int os_memcmp_const(const void *a,const void *b,size_t n)
     for(size_t i=0;i<n;i++)result|=x[i]^y[i];
     return result;
 }
-struct timer { eloop_timeout_handler handler; void *a,*b; uint64_t due; };
-static struct timer timers[64];
-static uint64_t now;
-static unsigned failed;
+/* Lab only: authenticator uses a synthetic wall clock. */
 int os_get_time(struct os_time *t)
-{t->sec=(long)(now/1000000);t->usec=(long)(now%1000000);return 0;}
-int os_get_reltime(struct os_reltime *t)
-{t->sec=(long)(now/1000000);t->usec=(long)(now%1000000);return 0;}
-int eloop_init(void){memset(timers,0,sizeof timers);now=0;failed=0;return 0;}
-static int match(const struct timer *t,eloop_timeout_handler h,void *a,void *b)
-{return t->handler==h&&(a==ELOOP_ALL_CTX||t->a==a)&&(b==ELOOP_ALL_CTX||t->b==b);}
-int eloop_register_timeout(unsigned s,unsigned u,eloop_timeout_handler h,void *a,void *b)
 {
-    uint64_t due=now+(uint64_t)s*1000000+u;
-    if(!h||due<now){failed=1;return -1;}
-    for(unsigned i=0;i<64;i++)if(!timers[i].handler){
-        timers[i]=(struct timer){h,a,b,due};return 0;
-    }
-    failed=1;return -1;
+    struct os_reltime now;
+    if(os_get_reltime(&now))return -1;
+    t->sec=now.sec;t->usec=now.usec;return 0;
 }
-int eloop_cancel_timeout(eloop_timeout_handler h,void *a,void *b)
-{
-    int n=0;
-    for(unsigned i=0;i<64;i++)if(match(&timers[i],h,a,b)){
-        timers[i]=(struct timer){0};n++;
-    }
-    return n;
-}
-int eloop_deplete_timeout(unsigned s,unsigned u,eloop_timeout_handler h,void *a,void *b)
-{
-    for(unsigned i=0;i<64;i++)if(match(&timers[i],h,a,b)){
-        uint64_t due=now+(uint64_t)s*1000000+u;
-        if(due<timers[i].due){timers[i].due=due;return 1;}
-        return 0;
-    }
-    return -1;
-}
-/* Dispatch the earliest pending timer, at its exact virtual deadline.
- * Explicitly driven by test cases, never an unbounded event loop. */
+/* Exercise the actual BDK-shaped counter adapter, including rollover
+ * when the first authenticator retry advances virtual time. */
+#define LAB_COUNTER_START (UINT32_MAX-100u)
+int eloop_init(void)
+{return wso_begin()&&wso_poll_counter(LAB_COUNTER_START,1,1)==0?0:-1;}
 int exo_lab_next_timeout(void)
 {
-    unsigned best=64;
-    for(unsigned i=0;i<64;i++)if(timers[i].handler&&
-        (best==64||timers[i].due<timers[best].due))best=i;
-    if(best==64)return 0;
-    struct timer t=timers[best];timers[best]=(struct timer){0};
-    assert(t.due>=now);now=t.due;t.handler(t.a,t.b);return 1;
+    uint64_t due;
+    if(!wso_next_due(&due))return 0;
+    return wso_poll_counter(LAB_COUNTER_START+(uint32_t)due,1,1)==1;
 }
-void eloop_destroy(void)
-{
-    for(unsigned i=0;i<64;i++)assert(!timers[i].handler);
-    assert(!failed);
-}
+void eloop_destroy(void){assert(wso_end()&&!wso_faulted());}
