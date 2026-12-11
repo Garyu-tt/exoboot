@@ -259,9 +259,21 @@ class ObsidianGeometry(unittest.TestCase):
             body = function(GUI, "static void " + page)
             rows = [4*int(c)+int(r) for c,r in re.findall(
                 r"exo_ui_row\(parent,\s*(\d+),\s*(\d+),", body)]
-            self.assertEqual(rows, list(range(4)), page)
+            self.assertEqual(rows, list(range(5 if page == "_create_tab_usb" else 4)), page)
         self.assertIn("lv_obj_set_click(guest, false);", GUI)
         self.assertIn("lv_obj_set_click(runtime, false);", GUI)
+
+    def test_r68n4_wlan_snapshot(self):
+        body = function(GUI, "static lv_res_t _exo_wlan_networks")
+        for expected in ("nw_view_state(cache,get_tmr_ms())", "nw_display_ssid(ap,name)",
+                         "lv_label_set_recolor(label,false)", "lv_label_set_text(label,name)",
+                         "exo_create_detail_window", "exo_detail_enable_scroll(win)"):
+            self.assertIn(expected,body)
+        self.assertNotIn("nw_publish(",body)
+        self.assertNotIn("nw_reset(",body)
+        self.assertIn("count=state==NW_VIEW_AVAILABLE?cache->count:0",body)
+        self.assertLessEqual(24+950,980)
+        self.assertLessEqual(88+31*74+60,108+32*74)
 
     def test_r14_legacy_neutral_theme_migration(self):
         with tempfile.TemporaryDirectory() as td:

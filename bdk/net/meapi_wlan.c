@@ -53,6 +53,41 @@ unsigned nw_count(const struct nw_cache *c,uint32_t now)
 {
     return c&&c->epoch&&c->sequence&&(uint32_t)(now-c->observed_at)<NW_TTL_MS?c->count:0;
 }
+struct nw_cache *nw_runtime_cache(void)
+{
+    static struct nw_cache cache;
+    return &cache;
+}
+enum nw_view_state nw_view_state(const struct nw_cache *c,uint32_t now)
+{
+    if(!c||c->count>NW_MAX_AP)return NW_VIEW_INVALID;
+    if(!c->epoch||!c->sequence)return NW_VIEW_NO_SAMPLE;
+    if((uint32_t)(now-c->observed_at)>=NW_TTL_MS)return NW_VIEW_EXPIRED;
+    return c->count?NW_VIEW_AVAILABLE:NW_VIEW_EMPTY;
+}
+int nw_display_ssid(const struct nw_ap *ap,char out[NW_SSID_DISPLAY_SIZE])
+{
+    if(!ap||!out||ap->ssid_len>32)return 0;
+    if(!ap->ssid_len){memcpy(out,"(Hidden SSID)",14);return 1;}
+    static const char hex[]="0123456789ABCDEF";
+    unsigned pos=0;
+    for(unsigned i=0;i<ap->ssid_len;i++){
+        unsigned v=ap->ssid[i];
+        if(v>=32&&v<=126&&v!=35&&v!=92)out[pos++]=(char)v;
+        else {out[pos++]=92;out[pos++]='x';out[pos++]=hex[v>>4];out[pos++]=hex[v&15];}
+    }
+    out[pos]=0;return 1;
+}
+const char *nw_display_security(unsigned security)
+{
+    switch(security){
+    case NW_OPEN:return "Open (advertised)";
+    case NW_WPA2:return "WPA2-Personal";
+    case NW_WPA3:return "SAE / WPA3";
+    case NW_ENTERPRISE:return "Enterprise";
+    default:return "Unknown";
+    }
+}
 const char *nw_platform_status(void)
 {
     return "WLAN: physical driver not available.";

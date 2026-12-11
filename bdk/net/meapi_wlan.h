@@ -25,6 +25,17 @@ struct nw_cache {
 void nw_reset(struct nw_cache *c,uint32_t epoch);
 int nw_publish(struct nw_cache *c,const uint8_t *data,size_t size,uint32_t now);
 unsigned nw_count(const struct nw_cache *c,uint32_t now);
+/* Single-threaded local runtime cache. No producer currently installed.
+ * Future qualified driver owns publication/reset via existing API. */
+struct nw_cache *nw_runtime_cache(void);
+enum nw_view_state { NW_VIEW_NO_SAMPLE, NW_VIEW_EXPIRED, NW_VIEW_EMPTY,
+    NW_VIEW_AVAILABLE, NW_VIEW_INVALID };
+enum nw_view_state nw_view_state(const struct nw_cache *c,uint32_t now);
+/* Display names escape all non-printable/non-ASCII bytes, '#' and '\\'.
+ * Keep raw BSSID/SSID in the cache; display string is not identity. */
+#define NW_SSID_DISPLAY_SIZE 129u
+int nw_display_ssid(const struct nw_ap *ap,char out[NW_SSID_DISPLAY_SIZE]);
+const char *nw_display_security(unsigned security);
 /* Production BDK has no qualified physical driver yet. */
 const char *nw_platform_status(void);
 #endif

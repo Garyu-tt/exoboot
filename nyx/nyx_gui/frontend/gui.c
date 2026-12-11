@@ -42,6 +42,7 @@
 #include "../../../exoboot/core/nyx_boot_sd.h"
 #include <exo_ui_theme.h>
 #include <usb/usbd.h>
+#include <net/meapi_wlan.h>
 #include <net/meapi_pcie_supply.h>
 #include <power/max77620.h>
 #include <soc/i2c.h>
@@ -2524,10 +2525,66 @@ static void _create_tab_virtual_platform(lv_obj_t *parent)
 	lv_btn_set_state(guest, LV_BTN_STATE_INA);
 }
 
+/* Read-only snapshot, never initiates a scan or associates with an AP.
+ * Reopening takes a new snapshot; the detail window owns all labels. */
+static lv_res_t _exo_wlan_networks(lv_obj_t *btn)
+{
+    (void)btn;
+    const struct nw_cache *cache=nw_runtime_cache();
+    enum nw_view_state state=nw_view_state(cache,get_tmr_ms());
+    unsigned count=state==NW_VIEW_AVAILABLE?cache->count:0;
+    lv_obj_t *win=exo_create_detail_window("Wireless Networks",NULL);
+    lv_obj_t *content=lv_win_get_content(win);
+    lv_page_set_scrl_layout(content,LV_LAYOUT_OFF);
+    lv_page_set_scrl_fit(content,false,false);
+    lv_page_set_scrl_height(content,MAX(540,108+count*74));
+    lv_obj_t *status=lv_label_create(content,NULL);
+    lv_label_set_long_mode(status,LV_LABEL_LONG_BREAK);
+    lv_obj_set_width(status,960);
+    lv_obj_set_pos(status,24,12);
+    exo_status_set(status,EXO_STATUS_UNAVAILABLE,nw_platform_status());
+    lv_obj_t *hint=lv_label_create(content,NULL);
+    lv_obj_set_style(hint,&hint_small_style_white);
+    lv_label_set_long_mode(hint,LV_LABEL_LONG_BREAK);
+    lv_obj_set_width(hint,960);
+    lv_obj_set_pos(hint,24,44);
+    const char *message=state==NW_VIEW_AVAILABLE?"Cached snapshot at opening. Reopen to refresh.":
+        state==NW_VIEW_EMPTY?"Last completed snapshot contained no networks.":
+        state==NW_VIEW_EXPIRED?"Cached snapshot expired. No current scan results.":
+        state==NW_VIEW_INVALID?"Invalid cache. Results hidden.":"No completed scan available.";
+    lv_label_set_text(hint,message);
+    for(unsigned i=0;i<count;i++){
+        const struct nw_ap *ap=&cache->ap[i];
+        char name[NW_SSID_DISPLAY_SIZE],detail[112];
+        if(!nw_display_ssid(ap,name))continue;
+        unsigned y=88+i*74;
+        lv_obj_t *label=lv_label_create(content,NULL);
+        lv_obj_set_style(label,&exo_row_text);
+        lv_label_set_recolor(label,false);
+        lv_label_set_long_mode(label,LV_LABEL_LONG_DOT);
+        lv_obj_set_width(label,950);
+        lv_label_set_text(label,name);
+        lv_obj_set_pos(label,24,y);
+        s_printf(detail,"%02X:%02X:%02X:%02X:%02X:%02X  |  %d MHz  |  %d%%  |  %s",
+            ap->bssid[0],ap->bssid[1],ap->bssid[2],ap->bssid[3],ap->bssid[4],ap->bssid[5],
+            ap->mhz,ap->signal,nw_display_security(ap->security));
+        lv_obj_t *meta=lv_label_create(content,NULL);
+        lv_obj_set_style(meta,&hint_small_style_white);
+        lv_label_set_recolor(meta,false);
+        lv_label_set_long_mode(meta,LV_LABEL_LONG_DOT);
+        lv_obj_set_width(meta,950);
+        lv_label_set_text(meta,detail);
+        lv_obj_set_pos(meta,24,y+28);
+        _exo_divider(content,24,y+60,950);
+    }
+    if(count>6)exo_detail_enable_scroll(win);
+    return LV_RES_OK;
+}
+
 static void _create_tab_usb(lv_obj_t *parent)
 {
 	exo_ui_page(parent, "Connectivity",
-	            "Native preboot USB sessions; not retained across OS handoff.");
+	            "USB services and wireless network status.");
 	exo_ui_row(parent, 0, 0, "SD Mass Storage (read-only)",
 	           EXO_HELP_READ "Host can read SD, not write.", action_ums_sd_read_only);
 	exo_ui_row(parent, 0, 1, "USB Tools",
@@ -2538,6 +2595,7 @@ static void _create_tab_usb(lv_obj_t *parent)
 	           EXO_HELP_UNAVAILABLE "No OS handoff support.", NULL);
 	lv_obj_set_click(runtime, false);
 	lv_btn_set_state(runtime, LV_BTN_STATE_INA);
+	exo_ui_row(parent, 0, 4, "Wireless Networks", EXO_HELP_MENU "View cached scan results; driver unavailable.", _exo_wlan_networks);
 }
 
 
@@ -2659,7 +2717,6 @@ static int _exo_run_r227(lv_obj_t *label,u32 *snapshot)
     return 0;
 }
 #include "../../../exoboot/remote/usb_command.h"
-#include <net/meapi_wlan.h>
 #include <net/meapi_pcie_resource.h>
 #include <net/meapi_pcie_phy.h>
 #include <net/meapi_pcie_power.h>

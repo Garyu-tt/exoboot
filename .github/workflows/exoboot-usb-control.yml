@@ -33,6 +33,8 @@ jobs:
           /tmp/exo-resident
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_native_wlan.c bdk/net/meapi_wlan.c -o /tmp/exo-wlan
           /tmp/exo-wlan
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_wlan_view.c bdk/net/meapi_wlan.c -o /tmp/exo-wlan-view
+          /tmp/exo-wlan-view
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_pcie.c bdk/net/meapi_pcie.c -o /tmp/exo-pcie
           /tmp/exo-pcie
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_wlan_platform.c bdk/net/meapi_wlan_platform.c -o /tmp/exo-wlan-platform
