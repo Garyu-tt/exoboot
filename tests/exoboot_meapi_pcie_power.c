@@ -36,6 +36,40 @@ static enum pr_power_ack apply(void *ctx,enum pr_power_action a)
 static void wait(void *ctx){((struct fixture*)ctx)->waits++;}
 static const struct pr_power_ops ops={snapshot,apply,wait};
 static const struct pr_power_proof proof={1,1,1,1,1};
+static int alternate_snapshot(void *ctx,struct pr_snapshot *out){return snapshot(ctx,out);}
+static enum pr_power_ack alternate_apply(void *ctx,enum pr_power_action a){return apply(ctx,a);}
+static void alternate_wait(void *ctx){wait(ctx);}
+static unsigned test_provider_binding(void)
+{
+    unsigned count=0;
+    for(unsigned chip=1;chip<=2;chip++)
+    for(unsigned which=0;which<7;which++){
+        struct fixture f={.s={chip,PR_POWER_COLD}},other={.s={chip,PR_POWER_PREPARED}};
+        struct pr_power_ops owner=ops,clone=ops;
+        struct pr_power_session s={0};
+        assert(pr_power_prepare(&owner,&f,&proof,4,&s)==PR_POWER_OK);
+        unsigned reads=f.reads,calls=f.calls;
+        const struct pr_power_ops *candidate=&owner;
+        void *context=&f;
+        switch(which){
+        case 0: context=&other;break;
+        case 1: candidate=&clone;break;
+        case 2: owner.snapshot=alternate_snapshot;break;
+        case 3: owner.apply=alternate_apply;break;
+        case 4: owner.wait=alternate_wait;break;
+        case 5: owner.snapshot=0;break;
+        case 6: context=0;break;
+        }
+        assert(pr_power_release(candidate,context,4,&s)==PR_POWER_DENIED);
+        assert(f.reads==reads&&f.calls==calls&&!other.reads&&!other.calls);
+        assert(s.active&&!s.uncertain&&s.owner==&owner&&s.context==&f);
+        owner=ops;
+        assert(pr_power_release(&owner,&f,4,&s)==PR_POWER_RESTORED);
+        assert(!s.owner&&!s.context&&!s.bound.snapshot&&!s.bound.apply&&!s.bound.wait);
+        count++;
+    }
+    return count;
+}
 int main(void)
 {
     unsigned states=0,proofs=0,roundtrips=0,faults=0;
@@ -123,5 +157,6 @@ int main(void)
             faults++;
         }
     }
+    printf("Provider binding: %u adversarial substitutions PASS\n",test_provider_binding());
     printf("PCIe power: %u initial states, %u proof masks, %u round trips, %u fault cases PASS\n",states,proofs,roundtrips,faults);
 }

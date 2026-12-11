@@ -18,6 +18,13 @@ static int valid_ops(const struct pr_power_ops *o,unsigned polls)
 {
     return o&&o->snapshot&&o->apply&&o->wait&&polls&&polls<=PR_POWER_MAX_POLLS;
 }
+static int same_provider(const struct pr_power_session *s,
+    const struct pr_power_ops *o,void *ctx)
+{
+    return s->owner==o&&s->context==ctx&&
+        s->bound.snapshot==o->snapshot&&s->bound.apply==o->apply&&
+        s->bound.wait==o->wait;
+}
 static enum pr_power_result uncertain(struct pr_power_session *s)
 {
     s->uncertain=1;
@@ -67,7 +74,8 @@ enum pr_power_result pr_power_prepare(const struct pr_power_ops *o,void *ctx,
        p->shared_untouched!=1)return PR_POWER_DENIED;
     struct pr_snapshot v;
     if(!o->snapshot(ctx,&v)||!pr_power_is_cold(&v))return PR_POWER_DENIED;
-    *s=(struct pr_power_session){.initial=v,.last=v,.active=1};
+    *s=(struct pr_power_session){.initial=v,.last=v,.active=1,
+        .owner=o,.bound=*o,.context=ctx};
     for(unsigned i=0;i<3;i++){
         enum pr_power_ack ack=step(o,ctx,polls,s,forward[i],s->last.flags|masks[i]);
         if(ack==PR_POWER_UNKNOWN)return uncertain(s);
@@ -79,6 +87,9 @@ enum pr_power_result pr_power_release(const struct pr_power_ops *o,void *ctx,
     unsigned polls,struct pr_power_session *s)
 {
     if(!valid_ops(o,polls)||!s||!s->active||s->uncertain)return PR_POWER_DENIED;
+    /* A wrong provider must not even observe or touch either domain.
+     * Preserve the legitimate owner's ability to release later. */
+    if(!same_provider(s,o,ctx))return PR_POWER_DENIED;
     if(s->initial.flags!=PR_POWER_COLD||s->last.flags!=PR_POWER_PREPARED||
        s->initial.chip!=s->last.chip)return uncertain(s);
     return restore(o,ctx,polls,s);

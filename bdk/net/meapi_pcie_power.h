@@ -28,6 +28,11 @@ struct pr_power_proof {
 struct pr_power_session {
     struct pr_snapshot initial,last;
     unsigned active,uncertain;
+    /* Bind the exact provider identity, callback tuple and context.
+     * Caller retains ownership and lifetime of both until restoration. */
+    const struct pr_power_ops *owner;
+    struct pr_power_ops bound;
+    void *context;
 };
 /* A matching snapshot is necessary, not sufficient for hardware writes. */
 int pr_power_is_cold(const struct pr_snapshot *snapshot);
