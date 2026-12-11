@@ -53,3 +53,4 @@ jobs:
           path: .deps/mbedtls
           persist-credentials: false
       - run: EXTRA_CFLAGS=-fsanitize=address,undefined sh tools/check_ipmi_mbedtls.sh .deps/mbedtls
+      - run: EXTRA_CFLAGS=-fsanitize=address,undefined sh tools/check_wlan_mbedtls.sh .deps/mbedtls
