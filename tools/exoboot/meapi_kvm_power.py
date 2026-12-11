@@ -4,9 +4,13 @@ ACTIONS={4:"Reload Exoboot",5:"Restart console",6:"Power off"}
 TTL=5.0
 class PowerPanel:
     def __init__(self):
-        self.lock=threading.Lock();self.state="offline";self.text="Not connected";self.pending=None
+        self.lock=threading.Lock();self.state="offline";self.text="Not connected";self.pending=None;self.last_outcome=""
     def status(self):
-        with self.lock:return self.state,self.text
+        with self.lock:return self.state,self.text+(" | Previous: "+self.last_outcome if self.last_outcome else "")
+    def new_session(self):
+        with self.lock:
+            if self.state in ("ack","unknown","failed"):self.last_outcome=self.text
+            self.pending=None;self.state="offline";self.text="Establishing new USB session"
     def connected(self,allowed):
         with self.lock:
             if self.state not in ("offline","ready","blocked"):return

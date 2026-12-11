@@ -12,6 +12,7 @@ from meapi_usb import SLOT
 from meapi_delta import Delta
 from meapi_kvm_pad import PadState,PadService
 from meapi_kvm_power import PowerPanel,service_power,ACTIONS
+from meapi_reconnect import SessionState,DevicePin,ReconnectRequested,run_reconnect
 from usb_snapshot import select_interface
 
 def latest(q,item):
@@ -26,9 +27,10 @@ def map_point(x,y,w,h):
     return min(WIDTH-1,x*WIDTH//w),min(HEIGHT-1,y*HEIGHT//h)
 
 def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
-                 grab=download,min_interval=0.10,pad=None,power=None):
+                 grab=download,min_interval=0.10,pad=None,power=None,session=None):
     rev,_,_,allowed=client.info()
     if power is not None:power.connected(allowed)
+    if session is not None:session.connected()
     checked=clock() if power is not None else 0
     batch=None
     pad_service=PadService(pad) if pad is not None and rev>=45 else None
@@ -49,6 +51,7 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
                     try:commands.get_nowait()
                     except queue.Empty:break
             if service_power(power,client,stop,release,clock):
+                if session is not None:raise ReconnectRequested("power ACK")
                 stop.set();raise InterruptedError("power ACK")
             now=clock()
             if now-checked>=2 and power.status()[0] in ("ready","blocked"):
@@ -66,7 +69,8 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
         frame=grab(lambda p:client.request(p,auth=False),compressed=rev>=38,
                    report=lambda n:wire.__setitem__(0,n),between=between,**({"batch":batch} if batch else {}))
         elapsed=max(clock()-start,0.000001)
-        latest(frames,(frame,wire[0],elapsed))
+        if session is None:latest(frames,(frame,wire[0],elapsed))
+        else:session.publish((frame,wire[0],elapsed))
         between()
         delay=max(0,min_interval-elapsed)
         if not pad_service:stop.wait(delay)
@@ -83,38 +87,47 @@ def transfer_window(requests,send,receive):
     for raw,_ in requests:send(raw)
     return [receive(seq) for _,seq in requests]
 
-def worker(vid,pid,key,stop,commands,frames,notify,pad=None,power=None):
-    dev=intf=None;claimed=False
+def worker(vid,pid,key,stop,commands,frames,notify,pad=None,power=None,session=None):
+    session=session or SessionState(commands,frames,pad,power)
+    pin=DevicePin()
     try:
         import usb.core,usb.util
         try:
             import libusb_package
             backend=libusb_package.get_libusb1_backend()
         except ImportError:backend=None
-        devices=list(usb.core.find(find_all=True,idVendor=vid,idProduct=pid,backend=backend))
-        if len(devices)!=1:raise RuntimeError("expected exactly one selected device")
-        dev=devices[0];intf=select_interface(dev.get_active_configuration())
-        usb.util.claim_interface(dev,intf.bInterfaceNumber);claimed=True
-        gen=secrets.randbelow(0xffffffff)+1
-        def send(raw):
-            if dev.write(1,raw,timeout=5000)!=SLOT:raise IOError("short USB write")
-        def receive(seq):
-            return reply(bytes(dev.read(0x81,SLOT,timeout=15000)),gen,seq)
-        def exchange(raw,seq):
-            send(raw);return receive(seq)
-        def read_window(requests):
-            return transfer_window(requests,send,receive)
-        client=Client(exchange,key,gen,read_window);client.open()
-        capture_loop(client,stop,commands,frames,notify,pad=pad,power=power)
-    except InterruptedError:pass
-    except Exception as e:notify(f"Disconnected: {e}. No automatic command replay.")
-    finally:
-        if pad is not None:pad.enable(False)
-        if power is not None:power.disconnected()
-        if claimed:
-            try:usb.util.release_interface(dev,intf.bInterfaceNumber)
-            finally:usb.util.dispose_resources(dev)
-        stop.set()
+    except Exception as e:
+        notify(f"USB backend unavailable: {e}");stop.set();return
+    def attempt():
+        dev=intf=None;claimed=False
+        if power is not None:power.new_session()
+        try:
+            devices=list(usb.core.find(find_all=True,idVendor=vid,idProduct=pid,backend=backend))
+            dev=pin.select(devices);intf=select_interface(dev.get_active_configuration())
+            usb.util.claim_interface(dev,intf.bInterfaceNumber);claimed=True
+            gen=secrets.randbelow(0xffffffff)+1
+            def send(raw):
+                if dev.write(1,raw,timeout=5000)!=SLOT:raise IOError("short USB write")
+            def receive(seq):
+                return reply(bytes(dev.read(0x81,SLOT,timeout=15000)),gen,seq)
+            def exchange(raw,seq):
+                send(raw);return receive(seq)
+            def read_window(requests):
+                return transfer_window(requests,send,receive)
+            client=Client(exchange,key,gen,read_window);client.open()
+            capture_loop(client,stop,commands,frames,notify,pad=pad,power=power,session=session)
+        finally:
+            session.reset()
+            if dev is not None:
+                try:
+                    if claimed:usb.util.release_interface(dev,intf.bInterfaceNumber)
+                except usb.core.USBError:pass
+                finally:
+                    try:usb.util.dispose_resources(dev)
+                    except usb.core.USBError:pass
+    # Only transport disappearance/I/O failures are automatically retried.
+    # Protocol, authorization and device-identity errors stop the session.
+    run_reconnect(attempt,stop,session,pin,notify,lambda e:isinstance(e,OSError) and not isinstance(e,InterruptedError))
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -134,14 +147,16 @@ def main():
     stop=threading.Event();commands=queue.Queue(8);frames=queue.Queue(1);messages=queue.Queue(1)
     notify=lambda s:latest(messages,s)
     ready=False;photo=None;pad=PadState();power=PowerPanel()
+    session=SessionState(commands,frames,pad,power);displayed_epoch=-1
     from tkinter import messagebox
     powerbar=tk.Frame(root);powerbar.pack(fill="x")
     power_status=tk.Label(root,text="Not connected");power_status.pack()
     power_buttons=[]
     def confirm_power(action):
-        if stop.is_set() or power.status()[0]!="ready":return
+        if stop.is_set() or not ready or power.status()[0]!="ready":return
+        epoch=displayed_epoch
         if messagebox.askyesno("Confirm power action",ACTIONS[action]+"? The KVM connection may close.",parent=root):
-            pad.clear();power.submit(action)
+            session.submit_power(epoch,action)
     for action,name in ACTIONS.items():
         b=tk.Button(powerbar,text=name,state="disabled",command=lambda a=action:confirm_power(a))
         b.pack(side="left",padx=4,pady=4);power_buttons.append(b)
@@ -149,23 +164,28 @@ def main():
         if not ready or stop.is_set() or power.status()[0] in ('queued','sending','ack','unknown'):return
         pt=map_point(e.x,e.y,WIDTH//2,HEIGHT//2)
         if pt:
-            try:commands.put_nowait(pt)
-            except queue.Full:label.configure(text="Input queue full; click discarded")
+            if not session.click(displayed_epoch,pt):label.configure(text="Input discarded; session changed or queue full")
     def focus_click(e):
-        canvas.focus_set();click(e)
+        if session.arm_keyboard(displayed_epoch):canvas.focus_set()
+        click(e)
     def key(e,down):
         k=e.keysym if len(e.keysym)>1 else e.keysym.lower()
         if not ready or stop.is_set() or power.status()[0] in ('queued','sending','ack','unknown'):return
-        if pad.key(k,down):return "break"
+        if session.key(displayed_epoch,k,down):return "break"
     canvas.bind("<Button-1>",focus_click)
     canvas.bind("<KeyPress>",lambda e:key(e,True))
     canvas.bind("<KeyRelease>",lambda e:key(e,False))
-    canvas.bind("<FocusOut>",lambda e:pad.clear())
+    canvas.bind("<FocusOut>",lambda e:session.disarm_keyboard())
     tk.Label(root,text="Click image for focus | WASD / FHTG sticks | arrows D-pad | J/K/U/I A/B/X/Y | Q/E L/R | Z/C ZL/ZR | Enter: Plus | Backspace: Minus").pack()
     def poll():
-        nonlocal ready,photo
+        nonlocal ready,photo,displayed_epoch
+        epoch,online,visible=session.snapshot()
+        if epoch!=displayed_epoch or not online:
+            ready=False;canvas.itemconfigure(image_id,image="");photo=None
         try:
-            frame,n,dt=frames.get_nowait()
+            frame_epoch,frame,n,dt=frames.get_nowait()
+            if not session.show(frame_epoch):raise queue.Empty
+            displayed_epoch=frame_epoch
             photo=tk.PhotoImage(data=frame,format="PPM").subsample(2,2)
             canvas.itemconfigure(image_id,image=photo);ready=True
             label.configure(text=f"Frame {dt:.2f}s | {n:,} wire bytes | {1/dt:.2f} capture FPS")
@@ -174,9 +194,9 @@ def main():
         except queue.Empty:pass
         if stop.is_set():ready=False
         state,msg=power.status();power_status.configure(text=msg)
-        for b in power_buttons:b.configure(state="normal" if state=="ready" and not stop.is_set() else "disabled")
+        for b in power_buttons:b.configure(state="normal" if state=="ready" and ready and not stop.is_set() else "disabled")
         root.after(30,poll)
-    t=threading.Thread(target=worker,args=(a.vid,a.pid,key,stop,commands,frames,notify,pad,power))
+    t=threading.Thread(target=worker,args=(a.vid,a.pid,key,stop,commands,frames,notify,pad,power,session))
     def close():pad.clear();stop.set();root.destroy()
     root.protocol("WM_DELETE_WINDOW",close)
     t.start();root.after(30,poll)
