@@ -27,3 +27,15 @@ post-promotion check has not yet been exercised by a subsequent update.
 Regression: ARM build, seven geometry checks, 20 route tests,
 200 link sessions, 198005 broker checks, passive FSM, synthetic full
 screen transfer, C/Python HMAC compatibility and Python admin tests PASS.
+
+## Physical PMIC reboot acceptance
+
+R37 before reboot: Route=4, PointerSamples=3, PowerAllowed=1.
+Authenticated reboot command (POWER_OFF_REBOOT) returned Power ACK.
+Exoboot Remote was present at first PnP sample (5.70s); physical
+disconnect was not directly sampled. New authenticated info returned
+Revision=37 Route=7 PointerSamples=0 PowerAllowed=1. End-to-end
+verification completed in 9.4478771s, with no owner intervention.
+Cold power-on from shutdown is explicitly out of scope per owner.
+Retain reboot and reload as distinct commands; do not use poweroff
+as a substitute for restart. Guest OS persistence remains unverified.
