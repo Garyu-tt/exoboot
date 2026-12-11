@@ -10,6 +10,7 @@
 #include "../nyx/nyx_gui/frontend/widgets/ipmi_settings.h"
 #include "../nyx/nyx_gui/frontend/widgets/wlan_draft.h"
 #include "../nyx/nyx_gui/frontend/widgets/wlan_draft_add.h"
+#include "../nyx/nyx_gui/frontend/widgets/wlan_draft_scan.h"
 typedef enum { LV_RES_OK, LV_RES_INV } lv_res_t;
 typedef enum { LV_SIGNAL_TEST, LV_SIGNAL_CLEANUP } lv_signal_t;
 typedef struct obj lv_obj_t;

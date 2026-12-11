@@ -389,6 +389,13 @@ int main(void){
         self.assertIn("wd_add_open(&wlan_draft,&wlan_add_entry)",add)
         self.assertNotIn("wp_save(",add)
         self.assertIn("_exo_wlan_add_cleanup(obj)",GUI)
+        picker=function(GUI,"static lv_res_t _exo_wlan_pick")
+        self.assertIn("nw_view_state(cache,get_tmr_ms())",picker)
+        self.assertIn("ws_open_ap(ap)",picker)
+        select=function(GUI,"static lv_res_t _exo_wlan_pick_select")
+        self.assertIn("ws_add(&wlan_draft,&wlan_pick_snapshot",select)
+        self.assertNotIn("wp_save(",select)
+        self.assertIn("_exo_wlan_pick_cleanup(obj)",GUI)
         review=function(GUI,"static lv_res_t _exo_wlan_review")
         for expected in ("wd_review(&wlan_draft,&diff)", "nw_display_ssid(&ap,name)",
                          "lv_label_set_recolor(label,false)", "exo_detail_enable_scroll(win)"):

@@ -28,6 +28,7 @@
 #include "widgets/wlan_draft.h"
 #include "widgets/wlan_draft_diff.h"
 #include "widgets/wlan_draft_add.h"
+#include "widgets/wlan_draft_scan.h"
 #include "widgets/input_origin.h"
 #include "widgets/ipmi_settings.h"
 #include "widgets/ipmi_store.h"
@@ -1329,6 +1330,16 @@ static struct wd_draft wlan_draft;
 static lv_obj_t *wlan_add_win,*wlan_add_name,*wlan_add_status,*wlan_add_submit;
 static lv_obj_t *wlan_add_keys[WK_KEYS],*wlan_add_controls[5];
 static struct wd_ssid_entry wlan_add_entry;
+static lv_obj_t *wlan_pick_win,*wlan_pick_status,*wlan_pick_buttons[NW_MAX_AP];
+static struct nw_cache wlan_pick_snapshot;
+static void _exo_wlan_pick_cleanup(lv_obj_t *obj)
+{
+    if(obj!=wlan_pick_win&&obj!=wlan_add_win&&obj!=wlan_draft_win)return;
+    wlan_pick_win=wlan_pick_status=NULL;
+    memset(wlan_pick_buttons,0,sizeof wlan_pick_buttons);
+    memset(&wlan_pick_snapshot,0,sizeof wlan_pick_snapshot);
+}
+
 static void _exo_wlan_add_cleanup(lv_obj_t *obj)
 {
     if(obj!=wlan_add_win&&obj!=wlan_draft_win)return;
@@ -1373,6 +1384,7 @@ static lv_res_t _exo_detail_signal(lv_obj_t *obj, lv_signal_t sign, void *param)
 		if (sign == LV_SIGNAL_CLEANUP)
 		{
 			_exo_wlan_keyboard_cleanup(obj);
+            _exo_wlan_pick_cleanup(obj);
             _exo_wlan_add_cleanup(obj);
             _exo_wlan_draft_cleanup(obj);
 			if (close_btn == exo_details[i].back) close_btn = NULL;
@@ -3122,6 +3134,73 @@ static lv_res_t _exo_wlan_add_commit(lv_obj_t *btn)
         "Invalid SSID or draft. Confirm or reset edits first.");
     return LV_RES_OK;
 }
+static lv_res_t _exo_wlan_pick_select(lv_obj_t *btn)
+{
+    if(!wlan_pick_win||!wlan_draft_win||_exo_detail_window_target()!=wlan_pick_win)
+        return LV_RES_OK;
+    for(unsigned i=0;i<wlan_pick_snapshot.count;i++)if(btn==wlan_pick_buttons[i]){
+        enum ws_result result=ws_add(&wlan_draft,&wlan_pick_snapshot,
+            nw_runtime_cache(),get_tmr_ms(),i);
+        if(result==WS_ADDED)_exo_wlan_draft_update();
+        exo_status_set(wlan_pick_status,result==WS_ADDED?EXO_STATUS_NEUTRAL:EXO_STATUS_WARNING,
+            result==WS_ADDED?"Added to RAM draft.":
+            result==WS_STALE?"Snapshot changed or expired. Reopen this page.":
+            result==WS_DUPLICATE?"Open profile already exists.":
+            result==WS_FULL?"Profile limit reached.":
+            result==WS_UNSUPPORTED?"Unsupported security or hidden SSID.":
+            "Invalid draft or selection.");
+        if(result==WS_STALE)for(unsigned j=0;j<wlan_pick_snapshot.count;j++){
+            lv_obj_set_click(wlan_pick_buttons[j],false);
+            lv_btn_set_state(wlan_pick_buttons[j],LV_BTN_STATE_INA);
+        }
+        break;
+    }
+    return LV_RES_OK;
+}
+static lv_res_t _exo_wlan_pick(lv_obj_t *btn)
+{
+    (void)btn;
+    if(!wlan_add_win||!wlan_draft_win||wlan_pick_win||
+       _exo_detail_window_target()!=wlan_add_win||exo_detail_count>=EXO_DETAIL_LIMIT)
+        return LV_RES_OK;
+    const struct nw_cache *cache=nw_runtime_cache();
+    enum nw_view_state state=nw_view_state(cache,get_tmr_ms());
+    memset(&wlan_pick_snapshot,0,sizeof wlan_pick_snapshot);
+    if(state==NW_VIEW_AVAILABLE)wlan_pick_snapshot=*cache;
+    wlan_pick_win=exo_create_detail_window("Wireless / Select Cached Network",NULL);
+    lv_obj_t *content=lv_win_get_content(wlan_pick_win);
+    exo_ui_page(content,"Cached networks","Open metadata only. No scan or connection initiated.");
+    wlan_pick_status=lv_label_create(content,NULL);
+    lv_label_set_long_mode(wlan_pick_status,LV_LABEL_LONG_BREAK);
+    lv_obj_set_width(wlan_pick_status,950);lv_obj_set_pos(wlan_pick_status,24,88);
+    exo_status_set(wlan_pick_status,EXO_STATUS_NEUTRAL,state==NW_VIEW_AVAILABLE?
+        "Select an advertised open network. Security is not verified.":
+        state==NW_VIEW_EXPIRED?"Snapshot expired.":state==NW_VIEW_EMPTY?
+        "No networks in snapshot.":"No valid scan available.");
+    for(unsigned i=0;i<wlan_pick_snapshot.count;i++){
+        const struct nw_ap *ap=&wlan_pick_snapshot.ap[i];
+        unsigned y=142+i*76;
+        char name[NW_SSID_DISPLAY_SIZE],detail[96];
+        if(!nw_display_ssid(ap,name))memcpy(name,"Invalid SSID",13);
+        lv_obj_t *label=lv_label_create(content,NULL);
+        lv_label_set_recolor(label,false);lv_label_set_long_mode(label,LV_LABEL_LONG_DOT);
+        lv_obj_set_width(label,710);lv_obj_set_pos(label,24,y);lv_label_set_text(label,name);
+        s_printf(detail,"%02X:%02X:%02X:%02X:%02X:%02X | %d MHz | %s",
+            ap->bssid[0],ap->bssid[1],ap->bssid[2],ap->bssid[3],ap->bssid[4],ap->bssid[5],
+            ap->mhz,nw_display_security(ap->security));
+        label=lv_label_create(content,NULL);
+        lv_label_set_recolor(label,false);lv_label_set_long_mode(label,LV_LABEL_LONG_DOT);
+        lv_obj_set_width(label,710);lv_obj_set_pos(label,24,y+28);lv_label_set_text(label,detail);
+        bool enabled=ws_open_ap(ap);
+        wlan_pick_buttons[i]=_exo_wlan_key_button(content,750,y,224,
+            enabled?"Add to draft":"Unavailable",enabled?_exo_wlan_pick_select:NULL);
+        lv_obj_set_click(wlan_pick_buttons[i],enabled);
+        lv_btn_set_state(wlan_pick_buttons[i],enabled?LV_BTN_STATE_REL:LV_BTN_STATE_INA);
+    }
+    lv_page_set_scrl_height(content,MAX(540,142+wlan_pick_snapshot.count*76));
+    if(wlan_pick_snapshot.count>5)exo_detail_enable_scroll(wlan_pick_win);
+    return LV_RES_OK;
+}
 static lv_res_t _exo_wlan_add(lv_obj_t *btn)
 {
     (void)btn;
@@ -3142,7 +3221,8 @@ static lv_res_t _exo_wlan_add(lv_obj_t *btn)
     wlan_add_name=lv_label_create(content,NULL);
     lv_label_set_recolor(wlan_add_name,false);
     lv_label_set_long_mode(wlan_add_name,LV_LABEL_LONG_DOT);
-    lv_obj_set_width(wlan_add_name,950);lv_obj_set_pos(wlan_add_name,24,60);
+    lv_obj_set_width(wlan_add_name,680);lv_obj_set_pos(wlan_add_name,24,60);
+    _exo_wlan_key_button(content,720,48,254,"From scan cache",_exo_wlan_pick);
     for(unsigned i=0;i<WK_KEYS;i++)
         wlan_add_keys[i]=_exo_wlan_key_button(content,24+(i%10)*96,104+(i/10)*58,90,"",_exo_wlan_add_key);
     static const char *const controls[]={"abc","ABC","Symbols","Backspace","Clear"};
