@@ -26,3 +26,5 @@ jobs:
           /tmp/exo-im-ip
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -Itests/config_commit_mock -Ibdk tests/exoboot_ipmi_store.c -o /tmp/exo-im-store
           /tmp/exo-im-store
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_credential_entry.c -o /tmp/exo-credential
+          /tmp/exo-credential
