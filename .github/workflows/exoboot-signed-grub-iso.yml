@@ -63,3 +63,27 @@ jobs:
           cp "$image" "$fixture_dir/changed.efi"
           python3 -c 'import sys; f=open(sys.argv[1],"r+b"); f.seek(4096); b=f.read(1); f.seek(4096); f.write(bytes([b[0]^1])); f.close()' "$fixture_dir/changed.efi"
           check_rejection "$fixture_dir/changed.efi" "$ca" "$fixture_dir/changed.efi"
+          # Corrupt only the media copy, after the original input's digest is checked.
+          mkdir "$fixture_dir/corrupt-media-bin"
+          real_mcopy=$(command -v mcopy)
+          cat >"$fixture_dir/corrupt-media-bin/mcopy" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          [[ "$#" == 4 && "$1" == -i && "$4" == ::/EFI/BOOT/BOOTX64.EFI ]]
+          copy=$(mktemp)
+          trap 'rm -f -- "$copy"' EXIT
+          cp -- "$3" "$copy"
+          python3 -c 'import sys; f=open(sys.argv[1],"r+b"); f.seek(4096); b=f.read(1); f.seek(4096); f.write(bytes([b[0]^1])); f.close()' "$copy"
+          "$REAL_MCOPY" "$1" "$2" "$copy" "$4"
+          SH
+          chmod +x "$fixture_dir/corrupt-media-bin/mcopy"
+          status=0
+          LC_ALL=C REAL_MCOPY="$real_mcopy" PATH="$fixture_dir/corrupt-media-bin:$PATH" \
+            bash "$runner" "$image" "$ca" "$skr" >corrupt-media.log 2>&1 || status=$?
+          if [[ "$status" != 1 ]] ||
+              ! grep -Fx 'Exoboot FAT16 ISO extraction: 2684352 bytes' corrupt-media.log ||
+              ! grep -E 'differ: (byte|char) 4097([, ]|$)' corrupt-media.log ||
+              grep -Eq '^Signature verification OK|^Entry stop:|^Entry runtime query:|^Signed GRUB ISO bridge witness passed' corrupt-media.log; then
+            cat corrupt-media.log
+            exit 1
+          fi
