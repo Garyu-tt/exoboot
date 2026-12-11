@@ -254,6 +254,25 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertEqual(row.count("lv_label_create(button, NULL)"), 1)
         self.assertIn("lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);", row)
 
+    def test_r14_legacy_neutral_theme_migration(self):
+        with tempfile.TemporaryDirectory() as td:
+            source = Path(td) / "theme.c"
+            source.write_text('#include "exo_ui_theme.h"\n#include <assert.h>\nint main(void){\n'
+                              'for(unsigned hue=0;hue<=360;hue++){\n'
+                              'assert(EXO_IS_DEFAULT_THEME(0,hue));\n'
+                              'assert(EXO_IS_DEFAULT_THEME(0x2D2D2D,hue));\n'
+                              'assert(!EXO_IS_DEFAULT_THEME(0x282838,hue));\n'
+                              'assert(!EXO_IS_DEFAULT_THEME(0x333333,hue));\n'
+                              'assert(EXO_IS_DEFAULT_THEME(EXO_THEME_LEGACY_BG,hue)==(hue==205));}\n'
+                              'return 0;}\n')
+            binary = Path(td) / "theme-test"
+            subprocess.run([os.environ.get("CC","cc"),"-std=c11","-Wall","-Wextra","-Werror",
+                            "-I"+str(ROOT/"bdk"),str(source),"-o",str(binary)],check=True)
+            subprocess.run([str(binary)],check=True)
+        options = (FRONT / "gui_options.c").read_text()
+        self.assertIn("if (EXO_IS_DEFAULT_THEME(bg, hue))",options)
+        self.assertIn("bgc_press = LV_COLOR_HEX(EXO_ACTIVE);",options)
+
     def test_palette_contrast(self):
         for fg, bg in (("TEXT", "SURFACE"), ("MUTED", "SURFACE"),
                        ("ACCENT", "ACTIVE"), ("TEXT", "CHROME"),

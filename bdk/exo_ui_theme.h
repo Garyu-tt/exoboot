@@ -47,7 +47,11 @@
 #define EXO_UI_MODAL_OPACITY 60
 #define EXO_THEME_LEGACY_HUE 205
 
+/* Legacy neutral Nyx backgrounds otherwise mask Obsidian on upgraded
+ * devices. Map only the two stock neutral values and the factory pair.
+ * Do not rewrite nyx.ini; genuinely custom backgrounds remain supported. */
 #define EXO_IS_DEFAULT_THEME(bg, hue) \
-    ((bg) == EXO_THEME_LEGACY_BG && (hue) == EXO_THEME_LEGACY_HUE)
+    ((bg) == 0u || (bg) == 0x2D2D2Du || \
+     ((bg) == EXO_THEME_LEGACY_BG && (hue) == EXO_THEME_LEGACY_HUE))
 
 #endif

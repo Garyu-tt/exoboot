@@ -395,6 +395,14 @@ static void _show_new_nyx_color(bool update_bg)
 	lv_color_t bgc_press = LV_COLOR_HEX(bg ? (bg + 0x232323) : 0x404040); // 0x505050.
 	lv_color_t bg_border = LV_COLOR_HEX(bg ? (bg + 0x202020) : 0x3D3D3D); // COLOR_HOS_BG_LIGHTER.
 	lv_color_t color     = hue ? lv_color_hsv_to_rgb(hue, 100, 100) : lv_color_hsv_to_rgb(53, 8, 90);
+	if (EXO_IS_DEFAULT_THEME(bg, hue))
+	{
+		bgc = LV_COLOR_HEX(EXO_BASE);
+		bgc_light = LV_COLOR_HEX(EXO_SURFACE);
+		bgc_press = LV_COLOR_HEX(EXO_ACTIVE);
+		bg_border = LV_COLOR_HEX(EXO_BORDER);
+		color = LV_COLOR_HEX(EXO_ACCENT);
+	}
 
 	static lv_style_t btn_tgl_pr_test;
 	lv_style_copy(&btn_tgl_pr_test, lv_btn_get_style(color_test.button, LV_BTN_STATE_TGL_PR));
