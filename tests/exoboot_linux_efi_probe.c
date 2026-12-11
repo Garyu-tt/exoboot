@@ -15,6 +15,7 @@
 #define TRACE_COUNT 64u
 #define WITNESS_STEPS 12000000u
 #define WITNESS_EXTENDED_STEPS 36000000u
+#define WITNESS_FOUR_MIB_STEPS 60000000u
 #define WITNESS_BASE UINT64_C(0x2800000)
 #define WITNESS_MIB (1024u*1024u)
 struct instruction_trace {
@@ -43,6 +44,7 @@ static unsigned witness_bytes(unsigned steps)
 {
     if(steps==WITNESS_STEPS)return 2u*WITNESS_MIB;
     if(steps==WITNESS_EXTENDED_STEPS)return 3u*WITNESS_MIB;
+    if(steps==WITNESS_FOUR_MIB_STEPS)return 4u*WITNESS_MIB;
     return 0;
 }
 static int check_witness(const unsigned char *ram,const unsigned char *prefix,unsigned bytes)
@@ -256,8 +258,8 @@ int main(int argc,char **argv)
     unsigned limit=DEFAULT_LIMIT;
     if(argc<2||argc>4||(argc>=3&&parse_limit(argv[2],&limit))||
        (argc==4&&!witness_bytes(limit))){
-        fprintf(stderr,"usage: %s KERNEL.efi [MAX_STEPS (1..%u) [PREFIX (only at %u or %u)]]\n",
-            argv[0],MAX_LIMIT,WITNESS_STEPS,WITNESS_EXTENDED_STEPS);
+        fprintf(stderr,"usage: %s KERNEL.efi [MAX_STEPS (1..%u) [PREFIX (only at %u, %u or %u)]]\n",
+            argv[0],MAX_LIMIT,WITNESS_STEPS,WITNESS_EXTENDED_STEPS,WITNESS_FOUR_MIB_STEPS);
         return 2;
     }
     FILE *f=fopen(argv[1],"rb");if(!f)return 2;
