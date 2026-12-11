@@ -20,6 +20,7 @@
 
 #include "gui.h"
 #include "gui_info.h"
+#include "widgets/toggle.h"
 #include "../config.h"
 #include <libs/lvgl/lv_themes/lv_theme_hekate.h>
 #include <libs/lvgl/lvgl.h>
@@ -69,8 +70,33 @@ bool nyx_options_get_ini_changes_made()
 
 /* Boolean labels are rendered from actual state, never by slicing the
  * previous string (legacy nyx_generic_onoff_toggle assumes a fixed suffix). */
+/* Only persistent setup rows are registered; rebuild clears the bindings. */
+static struct {
+    lv_obj_t *row, *label, *indicator;
+} setup_toggles[3];
+static unsigned setup_toggle_count;
+
+static void _setup_attach_toggle(lv_obj_t *row)
+{
+    if (setup_toggle_count >= sizeof(setup_toggles) / sizeof(setup_toggles[0]))
+        return;
+    unsigned i = setup_toggle_count++;
+    setup_toggles[i].row = row;
+    setup_toggles[i].label = lv_obj_get_child(row, NULL);
+    setup_toggles[i].indicator = exo_toggle_create(row);
+}
+
 static void _setup_bool_label(lv_obj_t *btn, const char *name, bool value)
 {
+    for (unsigned i = 0; i < setup_toggle_count; ++i)
+    {
+        if (setup_toggles[i].row != btn) continue;
+        lv_label_set_text(setup_toggles[i].label, name);
+        exo_toggle_render(setup_toggles[i].indicator, value);
+        /* Enabled state is shown by the switch, not by highlighting the row. */
+        lv_btn_set_state(btn, LV_BTN_STATE_REL);
+        return;
+    }
 	char text[96];
 	s_printf(text, "%s: %s", name, value ? "Enabled" : "Disabled");
 	lv_label_set_text(lv_obj_get_child(btn, NULL), text);
@@ -1426,34 +1452,7 @@ typedef struct {
 } setup_setting_t;
 static lv_obj_t *setup_setting_buttons[SETTING_COUNT];
 static const setup_setting_t setup_settings[SETTING_COUNT] = {
-	[SET_AUTOBOOT] = { "boot.default", "Auto Boot", "Choose the default boot entry. Save Options persists the selection.",
-		SETUP_BOOT, 1, SETUP_ACTION, SETUP_BOOT_POLICY, &h_cfg.autoboot, 0, 255, 1, _autoboot_hide_delay_action },
-	[SET_DELAY] = { "boot.delay", "Boot Time Delay", "Seconds before boot. Hold VOL- during boot to enter the menu.",
-		SETUP_BOOT, 2, SETUP_UINT, SETUP_BOOT_POLICY, &h_cfg.bootwait, 0, 20, 1, _autoboot_delay_action },
-	[SET_NOGC] = { "boot.nogc", "Auto NoGC", "Automatically apply the NoGC patch when needed.",
-		SETUP_BOOT, 3, SETUP_BOOL, SETUP_BOOT_POLICY, &h_cfg.autonogc, 0, 1, 1, auto_nogc_toggle },
-	[SET_R2P] = { "boot.reboot_payload", "Update Reboot 2 Payload", "Update the HOS reboot payload for supported boot entries.",
-		SETUP_BOOT, 4, SETUP_BOOL, SETUP_BOOT_POLICY, &h_cfg.updater2p, 0, 1, 1, _update_r2p_action },
-	[SET_POWER] = { "power.hos_shutdown", "Auto HOS Power Off", "Power off after a HOS shutdown wakeup.",
-		SETUP_POWER, 1, SETUP_BOOL, SETUP_BOOT_POLICY, &h_cfg.autohosoff, 0, 1, 1, auto_hos_poweroff_toggle },
-	[SET_BACKLIGHT] = { "display.backlight", "Backlight", "Adjust display backlight immediately; Save Options persists it.",
-		SETUP_INTERFACE, 1, SETUP_UINT, SETUP_LIVE, &h_cfg.backlight, 30, 220, 10, _slider_brightness_action },
-	[SET_THEME] = { "interface.theme", "Color Theme", "Customize the theme and accent colors. Save & Reload restarts the frontend.",
-		SETUP_INTERFACE, 2, SETUP_ACTION, SETUP_NORMAL, NULL, 0, 0, 0, _create_window_nyx_colors },
-	[SET_CLOCK] = { "interface.clock", "Clock / DST", "Set local clock offset and daylight saving time.",
-		SETUP_INTERFACE, 3, SETUP_ACTION, SETUP_LIVE, NULL, 0, 0, 0, _create_mbox_clock_edit },
-	[SET_JOYCON_EXPORT] = { "interface.joycon_export", "Export Joy-Con Pairing", "Native export for Linux and Android. Keep pairing data private.",
-		SETUP_INTERFACE, 4, SETUP_ACTION, SETUP_NORMAL, NULL, 0, 0, 0, _joycon_info_dump_action },
-	[SET_INTERFACE_SAVE] = { "interface.save", "Save Interface Settings", "Write interface configuration (nyx.ini), separate from boot options.",
-		SETUP_INTERFACE, 5, SETUP_ACTION, SETUP_NORMAL, NULL, 0, 0, 0, _save_nyx_options_action },
-	[SET_HOME] = { "interface.startup", "Startup Screen", "Press to cycle through the main menu and boot source lists.",
-		SETUP_BEHAVIOR, 1, SETUP_CHOICE, SETUP_NORMAL, &n_cfg.home_screen, 0, 3, 1, _home_screen_action },
-	[SET_DENSITY] = { "interface.boot_density", "Boot entries per page", "Press to switch between 8 and 10 entries per page.",
-		SETUP_BEHAVIOR, 2, SETUP_CHOICE, SETUP_NORMAL, &n_cfg.entries_5_col, 0, 1, 1, _entries_columns_action },
-	[SET_VERIFY] = { "storage.verification", "Data Verification", "Press to cycle backup/restore verification: Off, Sparse, Full or Full (Hashes).",
-		SETUP_BEHAVIOR, 3, SETUP_CHOICE, SETUP_NORMAL, &n_cfg.verification, 0, 3, 1, _data_verification_action },
-	[SET_BEHAVIOR_SAVE] = { "interface.behavior_save", "Save Interface Settings", "Write startup and verification preferences to nyx.ini.",
-		SETUP_BEHAVIOR, 4, SETUP_ACTION, SETUP_NORMAL, NULL, 0, 0, 0, _save_nyx_options_action },
+#include "registry/setup_settings.inc"
 };
 
 /* Persistent setup objects only. No focus-time allocation or stale window
@@ -1710,6 +1709,8 @@ static lv_obj_t *_setup_render_setting(const setup_setting_t *setting)
 	lv_obj_t *button = exo_ui_row(panel, setting->row / 4, setting->row % 4,
 		setting->label, setting->help, setting->action);
 	_setup_bind_focus(button, setting);
+	if (setting->kind == SETUP_BOOL)
+		_setup_attach_toggle(button);
 	if (setting->kind == SETUP_BOOL || setting == &setup_settings[SET_AUTOBOOT])
 		_setup_bool_label(button, setting->label, *setting->value != 0);
 	else if (setting == &setup_settings[SET_HOME])
@@ -1725,6 +1726,8 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
 	setup_focus_count = 0;
+	setup_toggle_count = 0;
+	memset(setup_toggles, 0, sizeof(setup_toggles));
 	memset(setup_setting_buttons, 0, sizeof(setup_setting_buttons));
 	nyx_options_clear_ini_changes_made();
 	_interface_capture_saved();

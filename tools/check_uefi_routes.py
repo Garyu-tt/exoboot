@@ -43,6 +43,8 @@ class FirmwareRoutes(unittest.TestCase):
             source = (FRONT / file).read_text()
             if file == "gui.c":
                 source += "\n" + (FRONT / "registry/sidebar_routes.inc").read_text()
+            if file == "gui_options.c":
+                source += "\n" + (FRONT / "registry/setup_settings.inc").read_text()
             for callback in callbacks:
                 with self.subTest(file=file, callback=callback):
                     self.assertRegex(source, r",\s*" + re.escape(callback) + r"\s*[})]")
@@ -89,7 +91,8 @@ class FirmwareRoutes(unittest.TestCase):
 
     def test_declarative_settings_registry(self):
         source = (FRONT / "gui_options.c").read_text()
-        registry = source.split("static const setup_setting_t setup_settings", 1)[1].split("/* Persistent setup objects", 1)[0]
+        self.assertIn('#include "registry/setup_settings.inc"', source)
+        registry = (FRONT / "registry/setup_settings.inc").read_text()
         entries = re.findall(r'\[SET_\w+\] = \{ "([^"]+)"', registry)
         self.assertEqual(len(entries), 14)
         self.assertEqual(len(set(entries)), 14)
@@ -119,7 +122,7 @@ class FirmwareRoutes(unittest.TestCase):
         gui = (FRONT / "gui.c").read_text()
         self.assertNotIn("create_win_nyx_options(", source)
         for field in ("home_screen", "entries_5_col", "verification"):
-            self.assertIn("&n_cfg." + field, source)
+            self.assertIn("&n_cfg." + field, (FRONT / "registry/setup_settings.inc").read_text())
         self.assertIn("SETUP_CHOICE", source)
         self.assertIn("boot_picker.page_size = n_cfg.entries_5_col ? 10 : EXO_BOOT_PAGE_SIZE;", gui)
         self.assertLess(6 + 9 * 43 + 38, 440)
@@ -130,6 +133,20 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertLess(theme.index("if (exo_interface_save())"), theme.index("reload_nyx(NULL, false);"))
         config = (ROOT / "nyx/nyx_gui/config.c").read_text()
         self.assertEqual(config.count("puts_failed || write_failed || sync_failed || close_failed"), 2)
+
+    def test_toggle_single_input_owner(self):
+        source = (FRONT / "gui_options.c").read_text()
+        widget = (FRONT / "widgets/toggle.h").read_text()
+        registry = (FRONT / "registry/setup_settings.inc").read_text()
+        self.assertEqual(registry.count("SETUP_BOOL"), 3)
+        self.assertIn("lv_obj_set_click(sw, false);", widget)
+        self.assertNotIn("lv_sw_set_action(", widget)
+        self.assertIn("exo_toggle_render(setup_toggles[i].indicator, value);", source)
+        self.assertIn("setup_toggle_count = 0;", source)
+        self.assertIn("if (setting->kind == SETUP_BOOL)", source)
+        self.assertIn("lv_obj_set_size(sw, 74, 34);", widget)
+        self.assertIn("enabled ? 44 : 4", widget)
+        self.assertIn("lv_obj_set_click(knob, false);", widget)
 
     def test_setup_save_discard_contract(self):
         source = (FRONT / "gui_options.c").read_text()
