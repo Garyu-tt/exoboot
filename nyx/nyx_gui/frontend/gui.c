@@ -25,6 +25,7 @@
 #include "widgets/status.h"
 #include "widgets/wlan_keyboard.h"
 #include "widgets/ipmi_settings.h"
+#include "widgets/ipmi_store.h"
 #include "gui_emummc_tools.h"
 #include "gui_tools.h"
 #include "gui_info.h"
@@ -2680,10 +2681,12 @@ static lv_res_t _exo_ipmi_username(lv_obj_t *btn)
 {(void)btn;return _exo_keyboard_open(IM_USERNAME);}
 static lv_res_t _exo_ipmi_port(lv_obj_t *btn)
 {(void)btn;return _exo_keyboard_open(IM_PORT);}
+static void _exo_ipmi_notice(const char *message);
 static lv_res_t _exo_ipmi_mdns(lv_obj_t *btn)
 {
     ipmi_draft.mdns=!ipmi_draft.mdns;
-    lv_label_set_text(lv_obj_get_child(btn,NULL),ipmi_draft.mdns?"mDNS draft: On":"mDNS draft: Off");
+    (void)btn;
+    _exo_ipmi_notice(ipmi_draft.mdns?"mDNS draft: On. Not applied.":"mDNS draft: Off. Not applied.");
     return LV_RES_OK;
 }
 static lv_res_t _exo_ipmi_address(lv_obj_t *btn)
@@ -2729,21 +2732,59 @@ static lv_res_t _exo_ipmi_ipv4(lv_obj_t *btn)
     lv_page_set_scrl_height(content,500);
     return LV_RES_OK;
 }
+static void _exo_ipmi_notice(const char *message)
+{
+    static const char *map[]={"OK",""};
+    lv_obj_t *mbox=exo_modal_create(640);
+    lv_mbox_set_text(mbox,message);
+    lv_mbox_add_btns(mbox,map,nyx_mbox_action);
+    exo_modal_present(mbox);
+}
+static lv_res_t _exo_ipmi_storage_action(lv_obj_t *btn)
+{
+    const char *label=lv_label_get_text(lv_obj_get_child(btn,NULL));
+    int save=!strcmp(label,"Save settings to SD");
+    int backup=!strcmp(label,"Load backup into RAM");
+    bool mounted_here=!sd_get_card_mounted();
+    if(mounted_here&&sd_mount()){
+        _exo_ipmi_notice("SD unavailable. Draft unchanged.");return LV_RES_OK;
+    }
+    enum im_io result=save?im_save(&ipmi_draft):im_load(&ipmi_draft,backup);
+    if(mounted_here)sd_unmount();
+    _exo_ipmi_notice(result==IM_IO_OK?(save?"Settings saved. Service disabled.":"Settings loaded into RAM. Not applied."):
+        result==IM_IO_MISSING?"No saved settings found.":
+        result==IM_IO_INVALID?"Invalid settings or record. No replacement committed.":
+        "Storage error. Inspect SD and backup before retry.");
+    return LV_RES_OK;
+}
+static lv_res_t _exo_ipmi_storage(lv_obj_t *btn)
+{
+    (void)btn;
+    if(exo_detail_count>=EXO_DETAIL_LIMIT)return LV_RES_OK;
+    lv_obj_t *win=exo_create_detail_window("IPMI / Configuration Storage",NULL);
+    lv_obj_t *content=lv_win_get_content(win);
+    exo_ui_page(content,"Settings storage","Public settings only. Loading replaces the RAM draft; no network changes.");
+    exo_ui_row(content,0,0,"Save settings to SD",EXO_HELP_WRITE "Validate and stage; retain prior record.",_exo_ipmi_storage_action);
+    exo_ui_row(content,0,1,"Load saved settings",EXO_HELP_READ "Replace RAM draft from saved record.",_exo_ipmi_storage_action);
+    exo_ui_row(content,0,2,"Load backup into RAM",EXO_HELP_READ "Inspect previous generation; no disk write.",_exo_ipmi_storage_action);
+    return LV_RES_OK;
+}
 static lv_res_t _exo_ipmi_settings(lv_obj_t *btn)
 {
     (void)btn;
     lv_obj_t *win=exo_create_detail_window("IPMI Settings / Local Draft",NULL);
     lv_obj_t *content=lv_win_get_content(win);
-    exo_ui_page(content,"Management configuration","RAM draft only. Browser service disabled. Changes are not persisted.");
+    exo_ui_page(content,"Management configuration","RAM draft only. Browser service disabled. Save explicitly in Settings storage.");
     exo_ui_row(content,0,0,"Hostname",EXO_HELP_CONFIG "Edit proposed LAN hostname.",_exo_ipmi_hostname);
     exo_ui_row(content,0,1,"Administrator username",EXO_HELP_CONFIG "Edit public account name; no account created.",_exo_ipmi_username);
     exo_ui_row(content,0,2,"HTTPS port",EXO_HELP_CONFIG "Edit proposed browser port.",_exo_ipmi_port);
-    exo_ui_row(content,0,3,ipmi_draft.mdns?"mDNS draft: On":"mDNS draft: Off",
+    exo_ui_row(content,0,3,"Toggle mDNS draft",
         EXO_HELP_CONFIG "Toggle proposed .local discovery.",_exo_ipmi_mdns);
     exo_ui_row(content,0,4,"IP configuration",EXO_HELP_MENU "DHCP / static IPv4 draft.",_exo_ipmi_ipv4);
     lv_obj_t *auth=exo_ui_row(content,0,5,"Password / TLS",EXO_HELP_UNAVAILABLE "Protected input and credential backend pending.",NULL);
     lv_obj_set_click(auth,false);lv_btn_set_state(auth,LV_BTN_STATE_INA);
-    lv_page_set_scrl_height(content,500);
+    exo_ui_row(content,0,6,"Settings storage",EXO_HELP_MENU "Save / load public configuration.",_exo_ipmi_storage);
+    lv_page_set_scrl_height(content,592);exo_detail_enable_scroll(win);
     return LV_RES_OK;
 }
 

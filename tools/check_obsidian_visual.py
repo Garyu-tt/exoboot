@@ -291,6 +291,15 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("im_ipv4_ready(&ipmi_draft)",GUI)
         self.assertLessEqual(88+5*62+52,500)
 
+    def test_r68n19_ipmi_storage(self):
+        body=function(GUI,"static lv_res_t _exo_ipmi_storage")
+        self.assertIn("Save settings to SD",body)
+        self.assertIn("Load backup into RAM",body)
+        self.assertIn("no network changes",body)
+        self.assertIn("im_save(&ipmi_draft)",GUI)
+        self.assertIn("im_load(&ipmi_draft,backup)",GUI)
+        self.assertLessEqual(88+6*62+52,592)
+
     def test_r68n4_wlan_snapshot(self):
         body = function(GUI, "static lv_res_t _exo_wlan_networks")
         for expected in ("nw_view_state(cache,get_tmr_ms())", "nw_display_ssid(ap,name)",
