@@ -1,19 +1,20 @@
 #include <assert.h>
 #include <stdio.h>
 #include "meapi_uphy_b01.h"
-struct sim { uint32_t regs[5],init[4]; unsigned count,writes,reads,waits,fail_write,stuck,blocked,block_after; };
+struct sim { uint32_t regs[6],init[4]; unsigned count,writes,reads,waits,fail_write,stuck,blocked,block_after,ignore_write,fail_wait; };
 static int ready(void *p){struct sim *s=p;return !s->blocked&&(!s->block_after||s->writes<s->block_after);}
 static int rd(void *p,enum ub_reg r,uint32_t *v){struct sim *s=p;s->reads++;*v=s->regs[r];return 1;}
 static int wr(void *p,enum ub_reg r,uint32_t v){
     struct sim *s=p;
     if(++s->writes==s->fail_write)return 0;
+    if(s->writes==s->ignore_write)return 1;
     if(r==UB_CTL10){assert(s->count<4);s->init[s->count++]=v;}
     if(r==UB_CTL1&&!(s->stuck==3))v=(v&~(1u<<15))|((v&8)?1u<<15:0);
     if(r==UB_CTL2){unsigned on=v&1; if((on&&s->stuck!=1)||(!on&&s->stuck==2))v|=2;else v&=~2u;}
     if(r==UB_CTL8){unsigned on=v&(1u<<12);if((on&&s->stuck!=4)||(!on&&s->stuck==5))v|=1u<<31;else v&=~(1u<<31);}
     s->regs[r]=v;return 1;
 }
-static int wait(void *p,unsigned us){struct sim *s=p;assert(us==10);s->waits++;return 1;}
+static int wait(void *p,unsigned us){struct sim *s=p;assert(us==10||us==1);s->waits++;return s->waits!=s->fail_wait;}
 
 #define REF_MUX ((1u<<14)|(3u<<16)|(3u<<18)|(1u<<20)|(1u<<22))
 struct lane_sim {uint32_t mux,ctl1[6],words[6][11];unsigned counts[6],writes,fail,change,blocked;};
@@ -58,7 +59,44 @@ static void test_lanes(void){
     assert(ub_prepare_lanes(&u,&o,&s)==UB_BLOCKED&&!s.writes);
     puts("B01 lanes: 4096 mux patterns, 39 write faults, 39 mux changes, ownership denial and replay PASS");
 }
+
+static void test_handoff(void){
+    const struct ub_ops o={ready,rd,wr,wait};
+    struct sim s={0};struct ub_session u={0};
+    assert(ub_handoff(&u,&o,&s)==UB_INVALID&&!s.writes);
+    u=(struct ub_session){.attempted=1,.complete=1,.stage=UB_STAGE_LANES};
+    assert(ub_handoff(&u,&o,&s)==UB_INVALID&&!s.writes);
+    u=(struct ub_session){0};
+    assert(ub_calibrate(&u,&o,&s)==UB_OK);
+    s.regs[UB_CAR_CFG0]=0x80000005u;
+    struct sim base=s;struct ub_session cal=u;
+    assert(ub_handoff(&u,&o,&s)==UB_OK&&u.handoff_complete);
+    assert(s.writes==base.writes+5&&s.regs[UB_CAR_CFG0]==0x81002040u);
+    assert((s.regs[UB_CTL1]&0x8018u)==0x8008u);
+    assert(!(s.regs[UB_CTL2]&7u)&&!(s.regs[UB_CTL8]&0x8000b000u));
+    assert(ub_handoff(&u,&o,&s)==UB_INVALID);
+    for(unsigned i=1;i<=5;i++){
+        s=base;u=cal;s.fail_write=base.writes+i;
+        assert(ub_handoff(&u,&o,&s)==UB_IO&&!u.handoff_complete);
+        assert(s.writes==base.writes+i&&ub_handoff(&u,&o,&s)==UB_INVALID);
+        s=base;u=cal;s.ignore_write=base.writes+i;
+        assert(ub_handoff(&u,&o,&s)==UB_BLOCKED&&!u.handoff_complete);
+        assert(ub_handoff(&u,&o,&s)==UB_INVALID);
+    }
+    for(unsigned i=1;i<=3;i++){
+        s=base;u=cal;s.fail_wait=base.waits+i;
+        assert(ub_handoff(&u,&o,&s)==UB_IO&&!u.handoff_complete);
+    }
+    s=base;u=cal;s.regs[UB_CTL1]&=~(1u<<15);
+    assert(ub_handoff(&u,&o,&s)==UB_BLOCKED&&s.writes==base.writes);
+    s=base;u=cal;s.regs[UB_CAR_CFG0]|=1u<<24;
+    assert(ub_handoff(&u,&o,&s)==UB_BLOCKED&&s.writes==base.writes);
+    s=base;u=cal;s.block_after=base.writes+1;
+    assert(ub_handoff(&u,&o,&s)==UB_BLOCKED&&s.writes==base.writes+1);
+    puts("B01 CAR: 5 write failures, 5 ignored writes, 3 fence failures, 5 admission/ownership cases, success and replay PASS");
+}
 int main(void){
+    test_handoff();
     test_lanes();
     const struct ub_ops o={ready,rd,wr,wait};
     struct sim s={0};struct ub_session session={0};

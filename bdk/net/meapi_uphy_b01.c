@@ -48,7 +48,7 @@ enum ub_result ub_calibrate(struct ub_session *s,const struct ub_ops *o,void *c)
     static const uint32_t init[]={0x09020000u,0x09037051u,0x09250130u,0x091e0017u};
     if(!s||!o||!o->ready||!o->read||!o->write||!o->wait_us||s->attempted||s->complete)return UB_INVALID;
     if(!o->ready(c))return UB_BLOCKED;
-    s->attempted=1;
+    s->attempted=1;s->stage=UB_STAGE_PLL;
     /* Require idle calibration status and an unlocked, disabled PLL.
      * A running USB-owned PLL is not ours to reconfigure. */
     uint32_t v;
@@ -109,7 +109,7 @@ enum ub_result ub_prepare_lanes(struct ub_session *s,const struct ub_lane_ops *o
     if(!s||!o||!o->ready||!o->mux||!o->read||!o->write||s->attempted||s->complete)
         return UB_INVALID;
     STEP(lane_ready(o,c));
-    s->attempted=1;
+    s->attempted=1;s->stage=UB_STAGE_LANES;
     for(unsigned lane=0;lane<6;lane++){
         if(0x32u&(1u<<lane)){
             for(unsigned i=0;i<sizeof(usb_init)/sizeof(usb_init[0]);i++)
@@ -125,5 +125,63 @@ enum ub_result ub_prepare_lanes(struct ub_session *s,const struct ub_lane_ops *o
     }
     STEP(lane_ready(o,c));
     s->complete=1;
+    return UB_OK;
+}
+
+/* CAR handoff adapted from Switchroot clk-tegra210.c, blob
+ * aabd02f387ae9589554a7392ba63a51d30af8cfa.
+ * Copyright (c) 2012-2019 NVIDIA CORPORATION.
+ * Copyright (c) 2021-2023 CTCaer.
+ * GPL-2.0-only. XUSBIO_PLL_CFG0 is the shared PEX sequencer.
+ */
+#define UB_CAR_SW (BIT(0)|BIT(2))
+#define UB_CAR_HW (BIT(6)|BIT(13))
+#define UB_CAR_SEQ BIT(24)
+static enum ub_result expect_bits(const struct ub_ops *o,void *c,enum ub_reg r,
+    uint32_t mask,uint32_t expected)
+{
+    uint32_t v;
+    STEP(read_reg(o,c,r,&v));
+    return (v&mask)==expected?UB_OK:UB_BLOCKED;
+}
+static enum ub_result pll_state(const struct ub_ops *o,void *c,unsigned manual)
+{
+    STEP(expect_bits(o,c,UB_CTL1,BIT(15)|BIT(4)|BIT(3)|7u,
+                     BIT(15)|BIT(3)|(manual?BIT(4):0)));
+    STEP(expect_bits(o,c,UB_CTL2,7u,manual?BIT(2):0));
+    STEP(expect_bits(o,c,UB_CTL8,BIT(31)|BIT(15)|BIT(13)|BIT(12),
+                     manual?BIT(15):0));
+    return UB_OK;
+}
+static enum ub_result fence_wait(const struct ub_ops *o,void *c,enum ub_reg r,unsigned us)
+{
+    uint32_t v;
+    STEP(read_reg(o,c,r,&v));
+    if(!o->ready(c))return UB_BLOCKED;
+    return o->wait_us(c,us)?UB_OK:UB_IO;
+}
+enum ub_result ub_handoff(struct ub_session *s,const struct ub_ops *o,void *c)
+{
+    if(!s||!o||!o->ready||!o->read||!o->write||!o->wait_us||
+       !s->attempted||!s->complete||s->stage!=UB_STAGE_PLL||
+       s->handoff_attempted||s->handoff_complete)return UB_INVALID;
+    if(!o->ready(c))return UB_BLOCKED;
+    s->handoff_attempted=1;
+    STEP(pll_state(o,c,1));
+    STEP(expect_bits(o,c,UB_CAR_CFG0,UB_CAR_SEQ,0));
+    STEP(modify(o,c,UB_CAR_CFG0,UB_CAR_SW,UB_CAR_HW));
+    STEP(fence_wait(o,c,UB_CAR_CFG0,1));
+    STEP(expect_bits(o,c,UB_CAR_CFG0,UB_CAR_SW|UB_CAR_HW|UB_CAR_SEQ,UB_CAR_HW));
+    STEP(modify(o,c,UB_CTL1,BIT(4),0));
+    STEP(modify(o,c,UB_CTL2,BIT(2),0));
+    STEP(modify(o,c,UB_CTL8,BIT(15),0));
+    STEP(fence_wait(o,c,UB_CTL8,10));
+    STEP(pll_state(o,c,0));
+    STEP(expect_bits(o,c,UB_CAR_CFG0,UB_CAR_SW|UB_CAR_HW|UB_CAR_SEQ,UB_CAR_HW));
+    STEP(modify(o,c,UB_CAR_CFG0,0,UB_CAR_SEQ));
+    STEP(fence_wait(o,c,UB_CAR_CFG0,1));
+    STEP(expect_bits(o,c,UB_CAR_CFG0,UB_CAR_SW|UB_CAR_HW|UB_CAR_SEQ,UB_CAR_HW|UB_CAR_SEQ));
+    STEP(pll_state(o,c,0));
+    s->handoff_complete=1;
     return UB_OK;
 }
