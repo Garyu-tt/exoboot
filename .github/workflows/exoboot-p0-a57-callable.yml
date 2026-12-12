@@ -1,0 +1,87 @@
+name: Exoboot callable A57 link witness
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/exoboot-p0-a57-callable.yml'
+      - 'tests/exoboot_p0_a57_callable.ld'
+      - 'exoboot/arch/aarch64/p0_native_return.S'
+  pull_request:
+    paths:
+      - '.github/workflows/exoboot-p0-a57-callable.yml'
+      - 'tests/exoboot_p0_a57_callable.ld'
+      - 'exoboot/arch/aarch64/p0_native_return.S'
+
+permissions:
+  contents: read
+
+jobs:
+  callable-link:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 8
+    env:
+      SKRILLEX_SHA: 8e8bbbc52c75a25e6874bc24098eb130b2518d59
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Garyu-tt/skrillex
+          ref: ${{ env.SKRILLEX_SHA }}
+          path: _skrillex
+          persist-credentials: false
+      - name: Link and inspect without invoking the entry
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          test "$(uname -m)" = aarch64
+          test "$(git -C _skrillex rev-parse HEAD)" = "$SKRILLEX_SHA"
+          out="$RUNNER_TEMP/p0-callable"
+          report="$out/report"
+          mkdir -p "$report"
+          witness="$out/skrillex-preos-p0-witness.o"
+          make -j2 -C _skrillex BUILD_DIR="$out" PREOS_ARCH_FLAGS=-mcpu=cortex-a57 "$witness"
+          cc -mcpu=cortex-a57 -c exoboot/arch/aarch64/p0_native_return.S -o "$out/native.o"
+          linked="$out/p0-callable-NOT-FIRMWARE.elf"
+          ld -z noexecstack --fatal-warnings --no-undefined \
+            -T tests/exoboot_p0_a57_callable.ld -Map="$report/link.map" \
+            -o "$linked" "$out/native.o" "$witness"
+          readelf -hW "$linked" > "$report/elf-header.txt"
+          readelf -lW "$linked" > "$report/segments.txt"
+          readelf -rW "$linked" > "$report/relocations.txt"
+          readelf -sW "$linked" > "$report/symbols.txt"
+          grep -Eq 'Type:[[:space:]]+EXEC ' "$report/elf-header.txt"
+          grep -Eq 'Machine:[[:space:]]+AArch64' "$report/elf-header.txt"
+          grep -Eq 'Entry point address:[[:space:]]+0x100000$' "$report/elf-header.txt"
+          grep -Fxq 'There are no relocations in this file.' "$report/relocations.txt"
+          unresolved=$(nm -u "$linked")
+          test -z "$unresolved"
+          awk '
+            $1 == "LOAD" {
+              n++
+              if ($5 != $6 || $5 ~ /^0x0+$/) bad = 1
+              if (NF == 9 && $7 == "R" && $8 == "E" && n == 1) rx++
+              else if (NF == 8 && $7 == "R" && n == 2) ro++
+              else bad = 1
+            }
+            $1 == "INTERP" || $1 == "DYNAMIC" { bad = 1 }
+            END { exit (bad || n != 2 || rx != 1 || ro != 1) }
+          ' "$report/segments.txt"
+          awk '
+            $8 == "exo_p0_native_return" && $4 == "FUNC" && $3 > 0 { n++ }
+            $8 == "skr_exoboot_p0_witness_v2" && $4 == "FUNC" && $3 > 0 { w++ }
+            END { exit (n != 1 || w != 1) }
+          ' "$report/symbols.txt"
+          {
+            printf 'EXOBOOT_SOURCE=%s\nSKRILLEX_SOURCE=%s\n' "$(git rev-parse HEAD)" "$SKRILLEX_SHA"
+            printf 'ADDRESS_MAP=CI_ONLY\nHARDWARE=NOT_RUN\nIMAGE_EXECUTED=NO\nFIRMWARE=NOT_BUILT\n'
+            printf 'ELF_SHA256=%s\n' "$(sha256sum < "$linked" | cut -d' ' -f1)"
+          } | tee "$report/provenance.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exoboot-a57-callable-map-NOT-FIRMWARE
+          path: ${{ runner.temp }}/p0-callable/report/
+          if-no-files-found: error
