@@ -23,6 +23,10 @@
 #include <soc/timer.h>
 #include <soc/t210.h>
 
+#if defined(EXO_PMIC_P0_OBSERVER)
+#include <power/max7762x_p0_observe.h>
+#endif
+
 #define REGULATOR_SD  0
 #define REGULATOR_LDO 1
 #define REGULATOR_BC0 2
@@ -131,6 +135,36 @@ static u8 _max7762x_get_i2c_address(u32 id)
 		return 0;
 	}
 }
+
+#if defined(EXO_PMIC_P0_OBSERVER)
+bool max7762x_p0_cpu_enable_field(uint32_t chip, struct exo_p0_pmic_field *result)
+{
+	if (!result || (chip != GP_HIDREV_MAJOR_T210 && chip != GP_HIDREV_MAJOR_T210B01))
+		return false;
+	u32 id = chip == GP_HIDREV_MAJOR_T210 ? REGULATOR_CPU0 : REGULATOR_CPU1;
+	const max77620_regulator_t *reg = &_pmic_regulators[id];
+	u8 addr = _max7762x_get_i2c_address(id);
+	if (!addr)
+		return false;
+	struct exo_p0_pmic_field selected = { .chip = chip, .bus = I2C_5, .address = addr };
+	if (chip == GP_HIDREV_MAJOR_T210 && reg->type == REGULATOR_BC0)
+	{
+		selected.reg = reg->volt_addr;
+		selected.mask = MAX77621_DVC_DVS_ENABLE_MASK;
+		selected.enabled = MAX77621_VOUT_ENABLE << MAX77621_DVC_DVS_ENABLE_SHIFT;
+	}
+	else if (chip == GP_HIDREV_MAJOR_T210B01 && reg->type == REGULATOR_BC1)
+	{
+		selected.reg = reg->cfg_addr;
+		selected.mask = reg->enable.mask;
+		selected.enabled = MAX77812_EN_CTRL_ENABLE << reg->enable.shift;
+	}
+	else
+		return false;
+	*result = selected;
+	return true;
+}
+#endif
 
 static void _max7762x_set_reg(u8 addr, u8 reg, u8 val)
 {
