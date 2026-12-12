@@ -56,6 +56,8 @@ void isleep(u32 is);
 
 void timer_usleep(u32 us);
 
+struct wd_lease;
+extern struct wd_lease exo_wdt_lease;
 void watchdog_start(u32 us, u32 mode);
 void watchdog_end();
 void watchdog_handle();

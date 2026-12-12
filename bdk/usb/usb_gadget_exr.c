@@ -688,9 +688,9 @@ static int passive_result(int r)
 static int passive_enum(void *ctx)
 {
     (void)ctx;
-    if(!mw_begin(&passive_watchdog,MW_ENUM,get_tmr_ms(),PASSIVE_WDT_OPS))return EXOP_FAIL;
+    if(!mw_begin(&passive_watchdog,MW_ENUM,get_tmr_ms(),PASSIVE_WDT_OPS,&exo_wdt_lease))return EXOP_FAIL;
     int r=passive_edci?usb_device_exr_poll():xusb_device_exr_poll();
-    mw_end(&passive_watchdog,MW_ENUM,get_tmr_ms(),PASSIVE_WDT_OPS);
+    if(!mw_end(&passive_watchdog,MW_ENUM,get_tmr_ms(),PASSIVE_WDT_OPS))return EXOP_FAIL;
     if(r==USB_RES_OK&&!exo_usb_running(&exo_usb_gadget_session,EXO_USB_PASSIVE))return EXOP_FAIL;
     return passive_result(r);
 }
@@ -705,9 +705,9 @@ static int passive_bulk(bool in,size_t *n)
     int r=passive_ops.usbd_handle_ep0_ctrl_setup(NULL);
     if(r)return EXOP_FAIL;
     u32 bytes=0;
-    if(!mw_begin(&passive_watchdog,MW_BULK,get_tmr_ms(),PASSIVE_WDT_OPS))return EXOP_FAIL;
+    if(!mw_begin(&passive_watchdog,MW_BULK,get_tmr_ms(),PASSIVE_WDT_OPS,&exo_wdt_lease))return EXOP_FAIL;
     r=passive_edci?usb_device_exr_bulk_poll(in,&bytes):xusb_device_exr_bulk_poll(in,&bytes);
-    mw_end(&passive_watchdog,MW_BULK,get_tmr_ms(),PASSIVE_WDT_OPS);
+    if(!mw_end(&passive_watchdog,MW_BULK,get_tmr_ms(),PASSIVE_WDT_OPS))return EXOP_FAIL;
     *n=bytes;
     return passive_result(r);
 }

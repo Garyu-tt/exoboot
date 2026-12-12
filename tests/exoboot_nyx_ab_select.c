@@ -47,23 +47,23 @@ static void watchdog_tests(void){
     for(unsigned good=0;good<2;good++){
         struct ab_state h,next;setup(good);
         unsigned running=boot(&h),marker=0xa0+running;
-        struct timer_sim t={0},other={0};
+        struct timer_sim t={0},other={0};struct wd_lease lease={0};
         for(unsigned p=0;p<32;p++){
             struct ab_wd_guard g={0};
-            struct timer_sim sim={0};
-            assert(!!ab_wd_begin(&g,&timer_ops,&sim,&h,marker,p)==(p==AB_WD_PROOFS));
+            struct timer_sim sim={0};struct wd_lease sample={0};
+            assert(!!ab_wd_begin(&g,&timer_ops,&sim,&h,marker,p,&sample)==(p==AB_WD_PROOFS));
             assert(sim.arms==(p==AB_WD_PROOFS));
         }
         struct ab_wd_guard g={0};
-        assert(!ab_wd_begin(&g,&timer_ops,&t,&h,0xa0+good,AB_WD_PROOFS));
-        assert(ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS));
-        assert(!ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS));
+        assert(!ab_wd_begin(&g,&timer_ops,&t,&h,0xa0+good,AB_WD_PROOFS,&lease));
+        assert(ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS,&lease));
+        assert(!ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS,&lease));
         assert(!ab_wd_finish(&g,&timer_ops,&other,&h,marker,1));
         assert(!ab_wd_finish(&g,&timer_ops,&t,&h,marker,0));
         next=h;next.seq++;next.checksum=ab_checksum(&next);
         assert(!ab_wd_finish(&g,&timer_ops,&t,&next,marker,1));
         assert(!ab_wd_finish(&g,&timer_ops,&t,&h,0xa0+good,1));
-        assert(t.active&&!t.stops);
+        assert(t.active&&!t.stops&&!wd_acquire(&lease,WD_OWNER_USB));
         assert(ab_wd_finish(&g,&timer_ops,&t,&h,marker,1)&&!t.active);
         assert(!ab_wd_finish(&g,&timer_ops,&t,&h,marker,1));
         int j=ab_latest(&records[0],&records[1]);
@@ -71,26 +71,28 @@ static void watchdog_tests(void){
         assert(ab_confirm_running(&next,&records[j],&h,marker));
         assert(commit(j,&records[j],&next));
         assert(boot(&h)==running&&!ab_valid(&h));
-        assert(!ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS));
+        assert(!ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS,&lease));
         /* A simulated timeout resets volatile state, not the journal.
          * Two unconfirmed trials lead back to the verified good slot. */
         setup(good);
         for(unsigned tries=2;tries>0;tries--){
             running=boot(&h);marker=0xa0+running;
             assert(running==1-good&&h.tries==tries-1);
-            g=(struct ab_wd_guard){0};t=(struct timer_sim){0};
-            assert(ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS));
+            g=(struct ab_wd_guard){0};t=(struct timer_sim){0};lease=(struct wd_lease){0};
+            assert(ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS,&lease));
             assert(t.active&&t.arms==1&&!t.stops);
         }
         assert(boot(&h)==good&&!ab_valid(&h)&&commits==3);
         setup(good);running=boot(&h);marker=0xa0+running;
-        g=(struct ab_wd_guard){0};t=(struct timer_sim){.fail_arm=1};
-        assert(!ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS)&&g.phase==AB_WD_UNCERTAIN);
-        assert(!ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS)&&t.arms==1);
-        g=(struct ab_wd_guard){0};t=(struct timer_sim){.fail_stop=1};
-        assert(ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS));
+        g=(struct ab_wd_guard){0};t=(struct timer_sim){.fail_arm=1};lease=(struct wd_lease){0};
+        assert(!ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS,&lease)&&g.phase==AB_WD_UNCERTAIN);
+        assert(!ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS,&lease)&&t.arms==1);
+        assert(lease.quarantined&&!wd_acquire(&lease,WD_OWNER_USB));
+        g=(struct ab_wd_guard){0};t=(struct timer_sim){.fail_stop=1};lease=(struct wd_lease){0};
+        assert(ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS,&lease));
         assert(!ab_wd_finish(&g,&timer_ops,&t,&h,marker,1)&&g.phase==AB_WD_UNCERTAIN);
         assert(!ab_wd_finish(&g,&timer_ops,&t,&h,marker,1)&&t.stops==1);
+        assert(lease.quarantined&&!wd_acquire(&lease,WD_OWNER_USB));
     }
     puts("A/B watchdog contract: 64 proof masks, identity, one-shot, uncertain timer results and simulated expiry rollback PASS");
 }
