@@ -176,3 +176,26 @@ This extends the earlier emit-only evidence; it does not change that archive.
 The Linux harness still owns the writable-to-executable mapping. It is not
 an Exoboot launcher or a board-owned memory or cache/MMU contract. The same
 guest result on Switch, native recovery and GRUB-to-Arch remain **NOT RUN**.
+
+## Board ownership gap at P0
+
+The [memory map](https://github.com/Garyu-tt/exoboot/blob/b1ddc0c6932d5f00d60d893126773987cc53a481/bdk/memory_map.h#L50-L58) describes an IPL heap, but the existing
+[heap initializes a base only](https://github.com/Garyu-tt/exoboot/blob/b1ddc0c6932d5f00d60d893126773987cc53a481/bdk/mem/heap.c#L26-L53) and
+[adds adjacent blocks without checking an arena end](https://github.com/Garyu-tt/exoboot/blob/b1ddc0c6932d5f00d60d893126773987cc53a481/bdk/mem/heap.c#L103-L114).
+Its nominal size is not evidence of an exclusive, bounded A57 reservation.
+The experimental runtime must obtain its own bounded claim, not interpret
+a successful `malloc` or the static map as permission to run or reuse RAM.
+
+[CPU0 start](https://github.com/Garyu-tt/exoboot/blob/b1ddc0c6932d5f00d60d893126773987cc53a481/bdk/soc/ccplex.c#L66-L127) neither acquires exclusive ownership nor
+acknowledges entry; its RAM-repair wait has no timeout. The
+[SMMU helpers](https://github.com/Garyu-tt/exoboot/blob/b1ddc0c6932d5f00d60d893126773987cc53a481/bdk/mem/smmu.c#L122-L159) also start and [power-gate CPU0](https://github.com/Garyu-tt/exoboot/blob/b1ddc0c6932d5f00d60d893126773987cc53a481/bdk/soc/ccplex.c#L129-L163),
+including from the [TSEC emulation path](https://github.com/Garyu-tt/exoboot/blob/b1ddc0c6932d5f00d60d893126773987cc53a481/bdk/sec/tsec.c#L146-L156). Their fixed wait is
+not an execution acknowledgement. The [HOS](https://github.com/Garyu-tt/exoboot/blob/b1ddc0c6932d5f00d60d893126773987cc53a481/bootloader/hos/hos.c#L1121-L1128) and
+[L4T](https://github.com/Garyu-tt/exoboot/blob/b1ddc0c6932d5f00d60d893126773987cc53a481/bootloader/l4t/l4t.c#L1164-L1181) paths use CPU0 as a native boot transfer, not as a
+temporary call with return to a live BPMP boot menu.
+
+The platform adapter must serialize these owners from reservation through
+confirmed cleanup, then explicitly release CPU0 and test a separate native
+retry. A timed-out or unreadable acknowledgement must not count as that
+release. The source review changes no allocator, boot path or protection;
+physical entry, cleanup and native retry are **NOT RUN**.
