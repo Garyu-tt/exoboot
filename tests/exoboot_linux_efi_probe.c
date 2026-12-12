@@ -16,7 +16,12 @@
 #define WITNESS_STEPS 12000000u
 #define WITNESS_EXTENDED_STEPS 36000000u
 #define WITNESS_FOUR_MIB_STEPS 60000000u
-#define WITNESS_BASE UINT64_C(0x2800000)
+#ifndef EXO_EFI_WITNESS_BASE
+#define EXO_EFI_WITNESS_BASE UINT64_C(0x2800000)
+#endif
+#ifndef EXO_EFI_WITNESS_PAGES
+#define EXO_EFI_WITNESS_PAGES UINT64_C(16384)
+#endif
 #define WITNESS_MIB (1024u*1024u)
 struct instruction_trace {
     uint64_t pc,next,reg[16],flags,mem_address,mem_value;
@@ -52,8 +57,10 @@ static int check_witness(const unsigned char *ram,const unsigned char *prefix,un
     if(context.memory.exited)return 2;
     for(size_t i=0;i<context.memory.count;i++){
         const struct exo_efi_range *r=&context.memory.ranges[i];
-        if(r->base==WITNESS_BASE&&r->pages==16384&&r->type==EXO_EFI_LOADER_CODE){
-            const unsigned char *out=ram+(size_t)(WITNESS_BASE-BASE);
+        if(r->base==EXO_EFI_WITNESS_BASE&&r->pages==EXO_EFI_WITNESS_PAGES&&r->type==EXO_EFI_LOADER_CODE){
+            if(r->base<BASE||r->base-BASE>RAM_BYTES||bytes>RAM_BYTES-(r->base-BASE)||
+               (bytes+4095u)/4096u>r->pages)return 2;
+            const unsigned char *out=ram+(size_t)(r->base-BASE);
             for(size_t n=0;n<bytes;n++){
                 if(out[n]!=prefix[n]){
                     printf("LINUX_EFI_WITNESS match=0 first_difference=%zu\n",n);
