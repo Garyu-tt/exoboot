@@ -13,9 +13,9 @@ if (( $# != 3 )); then
     exit 2
 fi
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
-grub=$(realpath -- "$1")
-ca=$(realpath -- "$2")
-skr=$(realpath -- "$3")
+IFS= read -r -d '' grub < <(realpath -e -z -- "$1")
+IFS= read -r -d '' ca < <(realpath -e -z -- "$2")
+IFS= read -r -d '' skr < <(realpath -e -z -- "$3")
 python=${PYTHON3:-/usr/bin/python3}
 for tool in cc "$python" make sha256sum sbverify mkfs.fat mmd mcopy genisoimage; do
     command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 2; }
@@ -26,7 +26,7 @@ if ! "$python" -c 'import fcntl, os; (os.memfd_create, os.MFD_CLOEXEC, os.MFD_AL
 fi
 assert_digest() {
     local actual
-    actual=$(sha256sum -- "$1")
+    actual=$(sha256sum < "$1")
     if [[ "${actual%% *}" != "$2" ]]; then
         echo "input digest mismatch: $1" >&2
         return 1
