@@ -367,3 +367,18 @@ Generate the native oracle with `--fixture arch --mib 16` and run
 `8292204a259bbf63485c9c5c25c0b68414de75ae2c838a918d6c9bb4f8a59ad2`. This
 compares decompressed bytes only; it does not test GRUB, EFI handoff,
 Linux initialization, or physical hardware.
+
+### Verify a host diagnostic trace against the original image
+
+Keep the raw log of one diagnostic execution, not an Actions transcript or a
+concatenation of runs. Use the SHA-256 of the authenticated fixture, independent
+of the trace. For example, given the official Arch image above:
+
+```sh
+python3 tools/linux-efi-verify-trace.py --sha256 071e7c01602601f2b04af4a60fa180b103aedbba6e2c921089390b758f33e941 vmlinuz-linux arch.log
+```
+
+This compares the retained instruction windows and final bytes with uniquely
+mapped, file-backed executable PE sections. It refuses a truncated trace or a
+byte mismatch instead of reporting partial success. It does not validate guest
+memory, the retirement count, service semantics, or a boot.
