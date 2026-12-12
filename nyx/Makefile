@@ -93,6 +93,9 @@ WARNINGS := -Wall -Wsign-compare -Wtype-limits -Wno-array-bounds -Wno-stringop-o
 ARCH := -march=armv4t -mtune=arm7tdmi -mthumb-interwork $(WARNINGS)
 CFLAGS = $(ARCH) -O2 -g -gdwarf-4 -nostdlib -ffunction-sections -fdata-sections -fomit-frame-pointer -std=gnu11 $(CUSTOMDEFINES)
 LDFLAGS = $(ARCH) -nostartfiles -lgcc -Wl,--nmagic,--gc-sections -Xlinker --defsym=NYX_LOAD_ADDR=$(NYX_LOAD_ADDR)
+ifeq ($(EXOBOOT_LINK_MAPS),1)
+LDFLAGS += -Xlinker -Map -Xlinker $(BUILDDIR)/$(TARGET).map
+endif
 
 ifndef NYXECHO
 T := $(shell $(MAKE) $(BUILDDIR)/$(TARGET).elf --no-print-directory -nrRf $(firstword $(MAKEFILE_LIST)) NYXECHO="NYXOBJ" | grep -c "NYXOBJ")
