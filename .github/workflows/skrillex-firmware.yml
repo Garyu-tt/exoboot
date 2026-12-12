@@ -45,7 +45,7 @@ jobs:
           set -euo pipefail
           export PATH="$DEVKITARM/bin:$PATH"
           arm-none-eabi-gcc --version
-          make -j2
+          make -j2 EXOBOOT_LINK_MAPS=1
           test -s output/hekate.bin
           test -s output/hekate_unc.bin
           test -s output/nyx.bin
@@ -75,4 +75,24 @@ jobs:
         with:
           name: exoboot-experimental-firmware
           path: output/
+          if-no-files-found: error
+      - name: Record BPMP and Nyx linker maps separately
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s build/hekate/hekate.map
+          test -s build/nyx/nyx.map
+          grep -Fq 'Linker script and memory map' build/hekate/hekate.map
+          grep -Fq 'Linker script and memory map' build/nyx/nyx.map
+          mkdir -p link-map-evidence
+          cp build/hekate/hekate.map build/nyx/nyx.map output/BUILD_INFO.txt link-map-evidence/
+          (
+            cd link-map-evidence
+            sha256sum hekate.map nyx.map > SHA256SUMS
+            sha256sum --strict --check SHA256SUMS
+          )
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exoboot-bpmp-link-maps-NOT-AARCH64
+          path: link-map-evidence/
           if-no-files-found: error
