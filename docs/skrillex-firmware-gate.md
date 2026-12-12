@@ -230,3 +230,32 @@ Record build IDs, board revision, stage, return code, exact attempt identity,
 cleanup result, and the independent Native outcome without storing device
 identifiers or credentials. A TAP stream or Linux result is not a physical
 receipt. Publish all unexecuted stages as **NOT RUN**; keep `skrillex=0`.
+
+## Packet completion and physical STOP
+
+The existing [Exoboot packet path](https://github.com/Garyu-tt/exoboot/blob/fbad947aa514b82c6e58931c8e939d949709646a/bdk/soc/i2c.c#L324-L367)
+uses the transmit byte count and the receive FIFO, then waits and clears the
+mode bits. Neither the count, the delay, nor clearing the mode bits is a
+physical STOP observation. Do not use this path alone to publish the P0
+PMIC byte or to certify controller quiescence.
+
+The upstream Tegra driver at Linux v6.12 distinguishes the requested bus
+ending in its [packet header](https://github.com/torvalds/linux/blob/v6.12/drivers/i2c/busses/i2c-tegra.c#L1153-L1178)
+and [message sequence](https://github.com/torvalds/linux/blob/v6.12/drivers/i2c/busses/i2c-tegra.c#L1383-L1407).
+Its [completion handler](https://github.com/torvalds/linux/blob/v6.12/drivers/i2c/busses/i2c-tegra.c#L866-L945)
+separates packet completion from NACK, arbitration loss and bus-clear
+recovery; completion may precede receive DMA. This is a software reference
+for conditions to separate, not a board-level guarantee that the STOP
+condition occurred on Switch.
+
+For the first owned experiment, correlate the requested end of the
+final message, a completion observation attributed to that exact
+transaction, a complete staged byte, and a separate idle observation.
+Do not publish after an intermediate packet or on stale completion,
+NACK, arbitration loss, bus recovery, timeout or unverified cleanup.
+Before treating the first receipt as physical evidence, validate that
+the observations correspond to the actual final STOP and idle bus on
+the exact board revision. An electrical trace of that transaction is
+an independent check; matching interrupt bits alone do not certify it.
+Keep the byte private on failure. No forced recovery, register writes
+or default-path changes are enabled by this document.
