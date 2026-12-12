@@ -52,6 +52,7 @@ static unsigned witness_bytes(unsigned steps)
     if(steps==WITNESS_FOUR_MIB_STEPS)return 4u*WITNESS_MIB;
 #ifdef EXO_EFI_ENABLE_ARCH_EXTENDED_WITNESS
     if(steps==72000000u)return 6u*WITNESS_MIB;
+    if(steps==120000000u)return 8u*WITNESS_MIB;
 #endif
     return 0;
 }
@@ -280,7 +281,7 @@ int main(int argc,char **argv)
         fprintf(stderr,"usage: %s KERNEL.efi [MAX_STEPS (1..%u) [PREFIX (only at %u, %u or %u)]]\n",
             argv[0],MAX_LIMIT,WITNESS_STEPS,WITNESS_EXTENDED_STEPS,WITNESS_FOUR_MIB_STEPS);
 #ifdef EXO_EFI_ENABLE_ARCH_EXTENDED_WITNESS
-        fputs("This Arch diagnostic build also accepts a 6 MiB prefix at 72000000 steps.\n",stderr);
+        fputs("This Arch diagnostic build also accepts 6 MiB at 72000000 or 8 MiB at 120000000 steps.\n",stderr);
 #endif
         return 2;
     }

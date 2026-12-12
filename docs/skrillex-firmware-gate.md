@@ -340,3 +340,9 @@ Keep the Arch LoaderCode flags above and also compile with
 `LINUX_EFI_WITNESS match=1 bytes=6291456` and a budget stop at 72,000,000
 retired instructions. The additional option is disabled for the standard
 Ubuntu CI build. This compares only the prefix and is not boot acceptance.
+
+For a later checkpoint on the same exact Arch kernel, select `--mib 8` with
+the same opt-in flags and run `vmlinuz-linux 120000000 arch-8m.elf`. Require
+`LINUX_EFI_WITNESS match=1 bytes=8388608` and a budget stop at 120,000,000
+instructions. This is a byte comparison during decompression, not an EFI
+handoff or a successful Arch boot.
