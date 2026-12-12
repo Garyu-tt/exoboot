@@ -393,6 +393,43 @@ int sd_fat_end(const struct sd_fat_ticket *ticket)
 void sd_unmount() { _sd_deinit(false); }
 void sd_end()     { _sd_deinit(true); }
 
+bool sd_is_quiesced()
+{
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+	if (sd_fat_phase != SD_FAT_IDLE || f_volume_registered(&sd_fs, "0:"))
+		return false;
+#endif
+
+	return !sd_mounted && !sd_init_done &&
+		sdmmc_storage_is_quiesced_for(&sd_storage, SDMMC_1);
+}
+
+int sd_end_checked()
+{
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+	/* A protected or in-flight FAT session owns the controller. */
+	if (sd_fat_phase != SD_FAT_IDLE || sd_guard_active())
+		return 1;
+	if (f_volume_registered(&sd_fs, "0:") && f_unmount("0:") != FR_OK)
+		return 1;
+#else
+	if (sd_mounted && f_unmount("0:") != FR_OK)
+		return 1;
+#endif
+
+	sd_mounted = false;
+	if (sdmmc_storage_end(&sd_storage))
+		return 1;
+
+	sd_init_done = false;
+	insertion_event = false;
+	sdi_invalidate(&sd_identity_state);
+	if (sd_mode == SD_INIT_FAIL)
+		sd_mode = SD_DEFAULT_SPEED;
+
+	return sd_is_quiesced() ? 0 : 1;
+}
+
 bool sd_is_gpt()
 {
 	return sd_fs.part_type;

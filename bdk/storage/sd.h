@@ -77,6 +77,8 @@ int sd_fat_end(const struct sd_fat_ticket *ticket);
 #endif
 #endif
 void sd_end();
+int  sd_end_checked();
+bool sd_is_quiesced();
 bool sd_is_gpt();
 void *sd_file_read(const char *path, u32 *fsize);
 int  sd_save_to_file(const void *buf, u32 size, const char *filename);

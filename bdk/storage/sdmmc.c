@@ -320,6 +320,11 @@ static int _sdmmc_storage_readwrite_ex(sdmmc_storage_t *storage, u32 *blkcnt_out
 
 int sdmmc_storage_end(sdmmc_storage_t *storage)
 {
+	/* Idempotent success is safe only when both software state and CAR
+	 * readback already prove the controller quiescent. */
+	if (sdmmc_storage_is_quiesced(storage))
+		return 0;
+
     if (!_sdmmc_management_allowed(storage)) {
         return 1;
     }
@@ -332,7 +337,7 @@ int sdmmc_storage_end(sdmmc_storage_t *storage)
 
 	storage->initialized = 0;
 
-	return 0;
+	return sdmmc_storage_is_quiesced(storage) ? 0 : 1;
 }
 
 static int _sdmmc_storage_handle_io_error(sdmmc_storage_t *storage, bool first_reinit)

@@ -27,31 +27,54 @@
 #include <memory_map.h>
 
 static u32 disk_size = 0;
+static bool disk_needs_unmount = false;
+
+static bool _ram_disk_range_valid(u32 sector, u32 sector_count)
+{
+	u64 sector_off = (u64)sector << 9;
+	u64 bytes_count = (u64)sector_count << 9;
+
+	if (!disk_size || !sector_count || sector_off >= disk_size)
+		return false;
+
+	return bytes_count <= (u64)disk_size - sector_off;
+}
 
 int ram_disk_init(void *ram_fs, u32 ramdisk_size)
 {
 	int res = 0;
+
+	if (disk_size || !ramdisk_size || ramdisk_size > RAM_DISK_SZ ||
+		(ramdisk_size & (RAMDISK_SECTOR_SZ - 1)))
+		return 1;
+
 	disk_size = ramdisk_size;
+	u32 sector_count = ramdisk_size >> 9;
+	if (disk_set_info(DRIVE_RAM, SET_SECTOR_COUNT, &sector_count) != RES_OK)
+		return 1;
+
 	FATFS *ram_fatfs = (FATFS *)ram_fs;
 
 	// If ramdisk is not raw, format it.
 	if (ram_fs)
 	{
 		u8 *buf = malloc(0x400000);
-
-		// Set ramdisk size.
-		ramdisk_size >>= 9;
-		disk_set_info(DRIVE_RAM, SET_SECTOR_COUNT, &ramdisk_size);
+		if (!buf)
+			return 1;
 
 		// Unmount ramdisk.
-		f_unmount("ram:");
+		disk_needs_unmount = true;
+		res = f_unmount("ram:");
 
 		// Format as exFAT w/ 32KB cluster with no MBR.
-		res = f_mkfs("ram:", FM_EXFAT | FM_SFD, RAMDISK_CLUSTER_SZ, buf, 0x400000);
+		if (!res)
+			res = f_mkfs("ram:", FM_EXFAT | FM_SFD, RAMDISK_CLUSTER_SZ, buf, 0x400000);
 
 		// Mount ramdisk.
 		if (!res)
+		{
 			res = f_mount(ram_fatfs, "ram:", 1);
+		}
 
 		free(buf);
 	}
@@ -59,28 +82,54 @@ int ram_disk_init(void *ram_fs, u32 ramdisk_size)
 	return res;
 }
 
-int ram_disk_read(u32 sector, u32 sector_count, void *buf)
+int ram_disk_deinit()
 {
-	u32 sector_off = RAM_DISK_ADDR + (sector << 9);
-	u32 bytes_count = sector_count << 9;
+	if (!disk_size)
+		return 0;
 
-	if ((sector_off - RAM_DISK_ADDR) > disk_size)
+	if (disk_needs_unmount && f_unmount("ram:") != FR_OK)
 		return 1;
 
-	memcpy(buf, (void *)sector_off, bytes_count);
+	u32 sector_count = 0;
+	if (disk_set_info(DRIVE_RAM, SET_SECTOR_COUNT, &sector_count) != RES_OK)
+		return 1;
+
+	disk_needs_unmount = false;
+	disk_size = 0;
+
+	return 0;
+}
+
+bool ram_disk_is_active()
+{
+	return disk_size != 0;
+}
+
+u32 ram_disk_get_size()
+{
+	return disk_size;
+}
+
+int ram_disk_read(u32 sector, u32 sector_count, void *buf)
+{
+	if (!buf || !_ram_disk_range_valid(sector, sector_count))
+		return 1;
+
+	u32 sector_off = RAM_DISK_ADDR + (sector << 9);
+	u32 bytes_count = sector_count << 9;
+	memcpy(buf, (void *)(uptr)sector_off, bytes_count);
 
 	return 0;
 }
 
 int ram_disk_write(u32 sector, u32 sector_count, const void *buf)
 {
-	u32 sector_off = RAM_DISK_ADDR + (sector << 9);
-	u32 bytes_count = sector_count << 9;
-
-	if ((sector_off - RAM_DISK_ADDR) > disk_size)
+	if (!buf || !_ram_disk_range_valid(sector, sector_count))
 		return 1;
 
-	memcpy((void *)sector_off, buf, bytes_count);
+	u32 sector_off = RAM_DISK_ADDR + (sector << 9);
+	u32 bytes_count = sector_count << 9;
+	memcpy((void *)(uptr)sector_off, buf, bytes_count);
 
 	return 0;
 }
