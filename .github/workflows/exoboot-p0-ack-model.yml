@@ -18,6 +18,7 @@ on:
       - 'tests/exoboot_p0_ccplex_power.c'
       - 'exoboot/core/p0_return_record.h'
       - 'tests/exoboot_p0_return_record.c'
+      - 'tests/exoboot_p0_return_record_compile.c'
   pull_request:
     paths:
       - '.github/workflows/exoboot-p0-ack-model.yml'
@@ -36,6 +37,7 @@ on:
       - 'tests/exoboot_p0_ccplex_power.c'
       - 'exoboot/core/p0_return_record.h'
       - 'tests/exoboot_p0_return_record.c'
+      - 'tests/exoboot_p0_return_record_compile.c'
 permissions:
   contents: read
 jobs:
@@ -120,3 +122,8 @@ jobs:
           "$DEVKITARM/bin/arm-none-eabi-gcc" -march=armv4t -mtune=arm7tdmi -mthumb \
              -std=gnu11 -ffreestanding -Wall -Wextra -Werror -Ibdk -c \
              tests/exoboot_p0_ccplex_compile.c -o "$RUNNER_TEMP/p0-observer-NOT-FIRMWARE.o"
+          "$DEVKITARM/bin/arm-none-eabi-gcc" -march=armv4t -mtune=arm7tdmi -mthumb \
+             -std=gnu11 -O2 -ffreestanding -Wall -Wextra -Werror -c \
+             tests/exoboot_p0_return_record_compile.c -o "$RUNNER_TEMP/p0-return-record-NOT-FIRMWARE.o"
+          "$DEVKITARM/bin/arm-none-eabi-readelf" -h "$RUNNER_TEMP/p0-return-record-NOT-FIRMWARE.o" | grep -Eq 'Class:[[:space:]]+ELF32'
+          test -z "$("$DEVKITARM/bin/arm-none-eabi-nm" -u "$RUNNER_TEMP/p0-return-record-NOT-FIRMWARE.o")"
