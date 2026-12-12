@@ -7,25 +7,25 @@
 #include <sys/mman.h>
 #include <unistd.h>
 #include "../exoboot/core/p0_native_return.h"
+#include "../exoboot/core/p0_stack_geometry.h"
 
 extern uint64_t exo_test_a57_call_on_stack(void *top, uint64_t a, uint64_t b,
                                           uintptr_t *observed_sp);
 
 static int check_calls(void *writable, size_t page)
 {
-    void *top = (unsigned char *)writable + page;
-    if ((uintptr_t)top % 16)
-        return 0;
     for (unsigned i = 0; i < 32; ++i) {
         const uint64_t a = UINT64_C(0x12345678a0b0c0d0) + i;
         const uint64_t b = UINT64_C(0xff00ff0012345678) - i;
-        uintptr_t saved, restored, active = 0;
+        uintptr_t saved, restored, top, active = 0;
         __asm__ volatile("mov %0, sp" : "=r"(saved) : : "memory");
-        uint64_t value = exo_test_a57_call_on_stack(top, a, b, &active);
+        if (!exo_p0_stack_top((uintptr_t)writable, page, saved, &top))
+            return 0;
+        uint64_t value = exo_test_a57_call_on_stack((void *)top, a, b, &active);
         __asm__ volatile("mov %0, sp" : "=r"(restored) : : "memory");
-        if (saved != restored || active != (uintptr_t)top - 16 ||
+        if (saved != restored || active != top - 16 ||
             active < (uintptr_t)writable ||
-            (saved >= (uintptr_t)writable && saved < (uintptr_t)top) ||
+            (saved >= (uintptr_t)writable && saved <= top) ||
             value != exo_p0_native_expected(a,b))
             return 0;
     }
