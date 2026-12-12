@@ -28,25 +28,28 @@ preamble = r"""
 #include <assert.h>
 #include <stdio.h>
 #include <stddef.h>
-typedef struct { int id; } controller;
+typedef struct { int id, quiesced; } controller;
 typedef struct { controller *sdmmc; int initialized; } sdmmc_storage_t;
 #define SDMMC_1 1
 #define FF_SD_MOUNT_FENCE 1
 #define DPRINTF(...) ((void)0)
 static int guard, fail, idle_calls, end_calls;
 static int sd_guard_active(void){return guard;}
+static int sdmmc_storage_is_quiesced(const sdmmc_storage_t *s)
+{return s && !s->initialized && (!s->sdmmc || s->sdmmc->quiesced);}
 static int _sdmmc_storage_go_idle_state(sdmmc_storage_t *s)
 {assert(s&&s->sdmmc);idle_calls++;return fail;}
-static void sdmmc_end(controller *c){assert(c);end_calls++;}
+static void sdmmc_end(controller *c){assert(c);end_calls++;c->quiesced=1;}
 """
 test = r"""
 int main(void)
 {
     unsigned cases=0;
-    controller sd={1},mmc={4};
+    controller sd={1,0},mmc={4,0};
     for(guard=0;guard<2;guard++)
     for(fail=0;fail<2;fail++)
     for(unsigned device=0;device<4;device++){
+        sd.quiesced=mmc.quiesced=0;
         sdmmc_storage_t obj={device==0?&sd:device==1?&mmc:NULL,1};
         sdmmc_storage_t *s=device==3?NULL:&obj;
         int allowed=device<2&&!(guard&&device==0);
@@ -56,6 +59,10 @@ int main(void)
         assert(idle_calls==allowed&&end_calls==(allowed&&!fail));
         assert(obj.initialized==!(allowed&&!fail));cases++;
     }
+    sdmmc_storage_t stopped={&sd,0};
+    sd.quiesced=1;guard=1;fail=1;idle_calls=end_calls=0;
+    assert(sdmmc_storage_end(&stopped)==0);
+    assert(!idle_calls&&!end_calls);cases++;
     printf("SD management admission: %u cases PASS\n",cases);
 }
 """
