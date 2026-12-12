@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../exoboot/core/p0_elf_plan.h"
+#include "../exoboot/core/p0_image_layout.h"
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"line %d\n",__LINE__);return 1;}}while(0)
 static unsigned char b[0x4000];
 static void w32(unsigned at,uint32_t x){exo_p0_return_write32(b+at,x);}
@@ -16,6 +16,43 @@ static void fixture(void){
         w32(p,1);w32(p+4,i?4:5);w64(p+8,0x1000+0x1000*i);
         w64(p+16,va);w64(p+24,va);w64(p+32,16);w64(p+40,16);w64(p+48,4096);
     }
+}
+static int check_image(const uint8_t *raw,size_t size,uint64_t g){
+    struct exo_p0_span va={0x100000,0x100000},back={0x20000000,0x100000};
+    struct p0_image_layout p;
+    struct exo_p0_rw_request ctx={128,16};
+    CHECK(p0_plan_image(raw,size,va,back,g,ctx,8192,&p));
+    struct exo_p0_elf_plan elf;
+    CHECK(exo_p0_elf_plan(raw,size,va,g,&elf));
+    CHECK(p.entry==elf.entry);
+    CHECK(p.region[P0_CODE].va.base==elf.segment[0].mapped.base);
+    CHECK(p.region[P0_RODATA].va.base==elf.segment[1].mapped.base);
+    uint64_t next=back.base;
+    for(unsigned i=0;i<P0_REGION_COUNT;i++){
+        struct p0_region_plan *r=&p.region[i];
+        if(i)CHECK(r->va.base>=p.region[i-1].va.base+p.region[i-1].va.length);
+        CHECK(!(r->va.base&(g-1))&&!(r->va.length&(g-1)));
+        if(i==P0_GUARD){
+            CHECK(r->va.length==g&&!r->backing.length&&!r->initial&&!r->final);continue;
+        }
+        CHECK(r->backing.base==next&&r->backing.length==r->va.length);
+        CHECK(r->initial==P0_RW&&r->final==(i==P0_CODE||i==P0_GENERATED?P0_RX:i==P0_RODATA?P0_R:P0_RW));
+        next+=r->backing.length;
+    }
+    CHECK(next-back.base==p.backing_used);
+    CHECK(p.call.workspace.base==p.region[P0_WRITABLE].va.base);
+    CHECK(p.call.context.base+ctx.bytes<=p.region[P0_GUARD].va.base);
+    struct p0_image_layout saved=p;
+    back.length=p.backing_used-g;
+    CHECK(!p0_plan_image(raw,size,va,back,g,ctx,8192,&p));
+    CHECK(!memcmp(&saved,&p,sizeof p));
+    back.length=saved.backing_used;
+    va.length=saved.region[P0_STACK].va.base+saved.region[P0_STACK].va.length-va.base-g;
+    CHECK(!p0_plan_image(raw,size,va,back,g,ctx,8192,&p));
+    CHECK(!memcmp(&saved,&p,sizeof p));
+    printf("Image layout granule %llu: %llu backing bytes, fixed VA and unmapped guard PASS\n",
+        (unsigned long long)g,(unsigned long long)saved.backing_used);
+    return 0;
 }
 static int real_file(const char *name){
     FILE *f=fopen(name,"rb");CHECK(f);
@@ -40,6 +77,7 @@ static int real_file(const char *name){
         CHECK(dst[i]==expected);
     }
     puts("Real A57 ELF: byte-for-byte staging and zero-filled gaps PASS");
+    for(uint64_t g=4096;g<=65536;g*=4)CHECK(!check_image(raw,(size_t)size,g));
     free(dst);free(raw);return 0;
 }
 int main(int argc,char **argv){
@@ -75,6 +113,7 @@ int main(int argc,char **argv){
     fixture();CHECK(!exo_p0_elf_plan(b,sizeof b,(struct exo_p0_span){0x100000,0x2000},4096,&p));
     CHECK(!memcmp(&p,&saved,sizeof p));
     printf("P0 ELF plan: %u truncated/mutated inputs and 4 range/overlap cases PASS\n",cases);
+    fixture();CHECK(!check_image(b,sizeof b,4096));
     if(argc==2)return real_file(argv[1]);
     return argc!=1;
 }
