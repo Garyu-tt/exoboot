@@ -78,6 +78,8 @@ jobs:
           /tmp/exo-uphy-prepare
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_nyx_ab.c -o /tmp/exo-nyx-ab
           /tmp/exo-nyx-ab
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Itests/ab_sd_mock tests/exoboot_nyx_ab_sd.c -o /tmp/exo-nyx-ab-sd
+          /tmp/exo-nyx-ab-sd
           python3 -B tests/test_nyx_ab_init.py
           python3 -B tests/test_uphy_trace.py
           cc -std=c11 -O2 -Wall -Wextra -Werror -Ibdk tests/exoboot_meapi_pcie_handoff.c bdk/net/meapi_pcie_handoff.c -o /tmp/exo-pcie-handoff

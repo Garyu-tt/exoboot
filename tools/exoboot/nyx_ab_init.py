@@ -70,11 +70,15 @@ def inspect(root,safe=False):
             r=decode_record(path.read_bytes())
         except FileNotFoundError:
             records.append({"state":"absent"});continue
-        except (OSError,ValueError) as e:
+        except OSError as e:
+            records.append({"state":"io_error","error":str(e)});continue
+        except ValueError as e:
             records.append({"state":"invalid","error":str(e)});continue
         records.append({"state":"valid",**r});valid.append((i,r))
     latest=None
-    if len(valid)==2 and valid[0][1]["seq"]==valid[1][1]["seq"]:
+    if any(r["state"]=="io_error" for r in records):
+        state="io_error"
+    elif len(valid)==2 and valid[0][1]["seq"]==valid[1][1]["seq"]:
         state="ambiguous"
     elif valid:
         latest=max(valid,key=lambda v:v[1]["seq"])

@@ -698,7 +698,7 @@ static u8 *_nyx_ab_select(struct ab_state *handoff,unsigned *boot_slot)
         if(s->tries&&ab_attempt(&next,s)){
             u8 *p=_nyx_ab_read(s->trial,s->digest[s->trial]);
             if(p){
-                if(ab_store(1-i,&next)){
+                if(ab_commit(i,s,&next)){
                     free(good);*handoff=next;*boot_slot=s->trial;return p;
                 }
                 free(p);
@@ -706,7 +706,7 @@ static u8 *_nyx_ab_select(struct ab_state *handoff,unsigned *boot_slot)
                 return good;
             }
         }
-        if(ab_rollback(&next,s))ab_store(1-i,&next);
+        if(ab_rollback(&next,s))ab_commit(i,s,&next);
     }
     return good;
 }

@@ -29,6 +29,15 @@ class Init(unittest.TestCase):
             (d/"exoboot-nyx-b.bin").write_bytes(b+b"x")
             self.assertFalse(inspect(root)["slots"]["B"]["matches_journal"])
             self.assertEqual(j1.read_bytes(),b"corrupt")
+            from unittest.mock import patch
+            read_bytes=Path.read_bytes
+            def broken(path):
+                if path==j1:raise OSError("simulated SD I/O error")
+                return read_bytes(path)
+            with patch.object(Path,"read_bytes",broken):
+                report=inspect(root)
+                self.assertEqual(report["journal_state"],"io_error")
+                self.assertNotIn("confirmed_slot",report)
             for i in range(88):
                 bad=bytearray(r);bad[i]^=1
                 with self.assertRaises(ValueError):decode_record(bad)

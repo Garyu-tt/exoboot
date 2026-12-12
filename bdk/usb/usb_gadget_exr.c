@@ -387,7 +387,7 @@ static struct ma_act_report ab_activate_mounted(const u8 *expected,bool dry_run,
     if(!ma_equal(digest,expected,32)){v=ma_result(ACT_HASH_MISMATCH,0);goto done;}
     struct ab_state next;
     if(!ab_arm(&next,s,digest)){v=ma_result(ACT_BUSY,0);goto done;}
-    if(!dry_run&&!ab_store(1-index,&next)){v=ma_result(ACT_PROMOTE_FAILED,0);goto done;}
+    if(!dry_run&&!ab_commit(index,s,&next)){v=ma_result(ACT_PROMOTE_FAILED,0);goto done;}
     v=ma_result(ACT_OK,slot);
 done:
     free(buf);return v;
