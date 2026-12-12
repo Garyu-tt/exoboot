@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /* Upstream 2.11 timer ABI subset, using Exoboot cooperative runtime.
- * No POSIX sockets or fake wall time. A separate clock provider must
- * implement os_get_time; only relative monotonic time is exposed here. */
+ * UTC is explicitly supplied by a trusted supervisor, never inferred
+ * from a boot-relative counter. */
 #include "utils/includes.h"
 #include "utils/common.h"
 #include "utils/eloop.h"
@@ -9,7 +9,32 @@
 #include "wlan_runtime.h"
 #include "wlan_supplicant_time.h"
 static struct wr_loop loop;
-int wso_begin(void){return wr_begin(&loop);}
+static uint64_t wall_us,wall_anchor;
+static unsigned wall_valid;
+int wso_begin(void)
+{
+    if(!wr_begin(&loop))return 0;
+    wall_us=wall_anchor=0;wall_valid=0;return 1;
+}
+int wso_wall_set(uint64_t sec,unsigned usec)
+{
+    /* No signed-long overflow on the 32-bit upstream ABI. No replacement
+     * within a scope: a clock adjustment requires fresh qualification. */
+    if(!loop.active||loop.fault||loop.busy||wall_valid||
+       sec<946684800u||sec>2147483647u||usec>=1000000u)return 0;
+    wall_us=sec*1000000u+usec;wall_anchor=loop.now;wall_valid=1;return 1;
+}
+int os_get_time(struct os_time *t)
+{
+    if(!t)return -1;
+    *t=(struct os_time){0};
+    if(!loop.active||loop.fault||!wall_valid||loop.now<wall_anchor)return -1;
+    uint64_t elapsed=loop.now-wall_anchor;
+    if(elapsed>UINT64_MAX-wall_us)return -1;
+    uint64_t us=wall_us+elapsed;
+    if(us/1000000u>2147483647u)return -1;
+    t->sec=(long)(us/1000000u);t->usec=(long)(us%1000000u);return 0;
+}
 int wso_end(void){return wr_end(&loop);}
 int wso_faulted(void){return loop.fault!=0;}
 int wso_active(void){return loop.active!=0;}

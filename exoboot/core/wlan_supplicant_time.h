@@ -12,5 +12,7 @@ int wso_poll_counter(uint32_t raw,int continuous,unsigned budget);
 int wso_next_due(uint64_t *due);
 int wso_faulted(void);
 int wso_active(void);
+/* A trusted UTC sample, anchored to the active monotonic scope. */
+int wso_wall_set(uint64_t sec,unsigned usec);
 int wso_dispatch(unsigned budget);
 #endif

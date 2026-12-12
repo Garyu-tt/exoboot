@@ -27,18 +27,10 @@ static const struct er_ops ops={lab_start,lab_poll,lab_collect,lab_evidence};
 static struct er_provider provider={.ops=&ops,.budget=1};
 static uint64_t ticket,previous;
 uint64_t exo_lab_ticket(void){return ticket;}
-/* Lab only: authenticator uses a synthetic wall clock. */
-int os_get_time(struct os_time *t)
-{
-    struct os_reltime now;
-    if(os_get_reltime(&now))return -1;
-    t->sec=now.sec;t->usec=now.usec;return 0;
-}
-/* Exercise the actual BDK-shaped counter adapter, including rollover
- * when the first authenticator retry advances virtual time. */
 #define LAB_COUNTER_START (UINT32_MAX-100u)
 int eloop_init(void)
 {if(!wsr_begin(arena,sizeof arena,&provider,LAB_COUNTER_START,1,&ticket))return -1;
+    assert(wso_wall_set(1700000000u,0));
     assert(ticket>previous&&wsr_ready(ticket)&&!wsr_ready(previous));
     assert(wsr_poll(previous,LAB_COUNTER_START,1,1)==-1);
     return 0;}

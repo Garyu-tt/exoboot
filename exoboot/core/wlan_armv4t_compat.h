@@ -24,6 +24,8 @@
 #define bswap_64 __builtin_bswap64
 #ifdef EXO_WPA_ARENA
 #include "wlan_supplicant_memory.h"
+#include "wlan_diag_format.h"
+#define os_snprintf wdf_snprintf
 #define os_malloc wsm_malloc
 #define os_realloc wsm_realloc
 #define os_free wsm_free

@@ -37,6 +37,11 @@ int main(int argc,char **argv)
             proof=ER_ALL;
             assert(!wsr_begin(arena,sizeof arena,&source,100,0,&t));
             assert(wsr_begin(arena,sizeof arena,&source,UINT32_MAX-10,1,&t)&&t>old);
+            struct os_time wall;
+            assert(os_get_time(&wall)==-1&&!wall.sec&&!wall.usec);
+            assert(!wso_wall_set(0,0)&&!wso_wall_set(2147483648u,0)&&!wso_wall_set(1700000000u,1000000));
+            assert(wso_wall_set(1700000000u,999980)&&!wso_wall_set(1700000001u,0));
+            assert(!os_get_time(&wall)&&wall.sec==1700000000u&&wall.usec==999980);
             assert(!wsr_begin(arena,sizeof arena,&source,0,1,&t));
             assert(!wsr_ready(old)&&wsr_poll(old,20,1,1)==-1&&!wsr_end(old,1));
             assert(!wsr_end(t,0)&&wsr_ready(t));
@@ -44,6 +49,7 @@ int main(int argc,char **argv)
             assert(!os_get_random(p,32)&&!eloop_register_timeout(0,20,fired,NULL,NULL));
             assert(wsr_poll(t,8,1,1)==0);
             assert(wsr_poll(t,9,1,1)==1&&calls==i+1);
+            assert(!os_get_time(&wall)&&wall.sec==1700000001u&&!wall.usec);
             wsm_free(p);assert(wsr_end(t,1)&&!wsr_ready(t));empty();
             old=t;
         }
