@@ -19,6 +19,10 @@ on:
       - 'exoboot/core/p0_return_record.h'
       - 'tests/exoboot_p0_return_record.c'
       - 'tests/exoboot_p0_return_record_compile.c'
+      - 'bdk/soc/bpmp.c'
+      - 'bdk/soc/bpmp_p0_observe.h'
+      - 'exoboot/core/p0_bpmp_cache_sample.h'
+      - 'tests/exoboot_p0_bpmp_cache.c'
   pull_request:
     paths:
       - '.github/workflows/exoboot-p0-ack-model.yml'
@@ -38,6 +42,10 @@ on:
       - 'exoboot/core/p0_return_record.h'
       - 'tests/exoboot_p0_return_record.c'
       - 'tests/exoboot_p0_return_record_compile.c'
+      - 'bdk/soc/bpmp.c'
+      - 'bdk/soc/bpmp_p0_observe.h'
+      - 'exoboot/core/p0_bpmp_cache_sample.h'
+      - 'tests/exoboot_p0_bpmp_cache.c'
 permissions:
   contents: read
 jobs:
@@ -84,6 +92,12 @@ jobs:
           cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
              -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_return_record.c -o "$RUNNER_TEMP/p0-return-record"
           "$RUNNER_TEMP/p0-return-record"
+      - name: Check the BPMP cache status observer without MMIO
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_bpmp_cache.c -o "$RUNNER_TEMP/p0-cache"
+          "$RUNNER_TEMP/p0-cache"
   native-aarch64-return:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
@@ -127,3 +141,8 @@ jobs:
              tests/exoboot_p0_return_record_compile.c -o "$RUNNER_TEMP/p0-return-record-NOT-FIRMWARE.o"
           "$DEVKITARM/bin/arm-none-eabi-readelf" -h "$RUNNER_TEMP/p0-return-record-NOT-FIRMWARE.o" | grep -Eq 'Class:[[:space:]]+ELF32'
           test -z "$("$DEVKITARM/bin/arm-none-eabi-nm" -u "$RUNNER_TEMP/p0-return-record-NOT-FIRMWARE.o")"
+          "$DEVKITARM/bin/arm-none-eabi-gcc" -march=armv4t -mtune=arm7tdmi -mthumb \
+             -std=gnu11 -O2 -ffreestanding -Wall -Werror -Ibdk -DEXO_BPMP_P0_OBSERVER -c \
+             bdk/soc/bpmp.c -o "$RUNNER_TEMP/p0-bpmp-cache-NOT-FIRMWARE.o"
+          "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only "$RUNNER_TEMP/p0-bpmp-cache-NOT-FIRMWARE.o" \
+             | grep -E ' T bpmp_p0_wait_cache_completion$'
