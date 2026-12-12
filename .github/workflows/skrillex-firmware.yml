@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Garyu-tt/skrillex
-          ref: 56ff45932c70bad14da076b6cfdf31323f671e40
+          ref: 1ec6b021879e220d9e1e18f8cd00e564f807cdae
           path: skrillex
           persist-credentials: false
       # Verify the receiver license as well as the wire ABI.
@@ -36,6 +36,7 @@ jobs:
     container: devkitpro/devkitarm:20260610
     steps:
       - uses: actions/checkout@v4
+        id: firmware_checkout
         with:
           persist-credentials: false
       - name: Build actual BPMP and Nyx firmware
@@ -44,26 +45,58 @@ jobs:
           set -euo pipefail
           export PATH="$DEVKITARM/bin:$PATH"
           arm-none-eabi-gcc --version
-          make -j2
+          make -j2 EXOBOOT_LINK_MAPS=1
           test -s output/hekate.bin
           test -s output/hekate_unc.bin
           test -s output/nyx.bin
           test "$(wc -c < output/hekate.bin)" -le 126296
           test "$(wc -c < output/hekate_unc.bin)" -le 140288
           sha256sum output/hekate*.bin output/nyx.bin
-          sha256sum output/*.bin output/*.bso > firmware-sha256.txt
-          git -c safe.directory="$PWD" rev-parse HEAD > firmware-revision.txt
+      - name: Record checksums and source inside the firmware artifact
+        shell: bash
+        env:
+          CHECKED_OUT_SOURCE_SHA: ${{ steps.firmware_checkout.outputs.commit }}
+        run: |
+          set -euo pipefail
+          source_sha=${CHECKED_OUT_SOURCE_SHA:?checkout did not return a commit}
+          [[ "$source_sha" =~ ^[0-9a-f]{40}$ ]]
+          test "$source_sha" = "$GITHUB_SHA"
+          compiler=$("$DEVKITARM/bin/arm-none-eabi-gcc" --version | sed -n '1p')
+          test -n "$compiler"
+          (
+            cd output
+            payload=(hekate.bin hekate_unc.bin nyx.bin libsys_lp0.bso libsys_minerva.bso module_sample.bso)
+            for file in "${payload[@]}"; do test -s "$file"; done
+            sha256sum -- "${payload[@]}" > SHA256SUMS
+            sha256sum --strict --check SHA256SUMS
+            printf 'source_commit=%s\nworkflow_run=%s\ncompiler=%s\nqualification=experimental-build-only\n' \
+              "$source_sha" "$GITHUB_RUN_ID" "$compiler" > BUILD_INFO.txt
+            cat BUILD_INFO.txt
+          )
       - uses: actions/upload-artifact@v4
         with:
           name: exoboot-experimental-firmware
           path: output/
           if-no-files-found: error
+      - name: Record BPMP and Nyx linker maps separately
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s build/hekate/hekate.map
+          test -s build/nyx/nyx.map
+          grep -Fq 'Linker script and memory map' build/hekate/hekate.map
+          grep -Fq 'Linker script and memory map' build/nyx/nyx.map
+          mkdir -p link-map-evidence
+          cp build/hekate/hekate.map build/nyx/nyx.map output/BUILD_INFO.txt link-map-evidence/
+          (
+            cd link-map-evidence
+            sha256sum hekate.map nyx.map > SHA256SUMS
+            sha256sum --strict --check SHA256SUMS
+          )
       - uses: actions/upload-artifact@v4
         with:
-          name: exoboot-build-provenance
-          path: |
-            firmware-sha256.txt
-            firmware-revision.txt
+          name: exoboot-bpmp-link-maps-NOT-AARCH64
+          path: link-map-evidence/
           if-no-files-found: error
   hardware-kit:
     needs: firmware
@@ -76,26 +109,23 @@ jobs:
         with:
           name: exoboot-experimental-firmware
           path: output
-      - uses: actions/download-artifact@v4
-        with:
-          name: exoboot-build-provenance
       - name: Verify exact firmware build and package non-flashing overlay
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$(cat firmware-revision.txt)"
-          sha256sum -c firmware-sha256.txt
+          test "source_commit=$(git rev-parse HEAD)" = "$(grep ^source_commit= output/BUILD_INFO.txt)"
+          (cd output && sha256sum --strict --check SHA256SUMS)
           python3 tools/test_package_exoboot_test.py
           python3 - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile, ZIP_DEFLATED
           with ZipFile("verified-build.zip", "w", ZIP_DEFLATED) as archive:
-              for path in sorted(Path("output").iterdir()):
-                  archive.write(path, path.name)
+              for name in ("hekate.bin", "hekate_unc.bin", "nyx.bin", "libsys_lp0.bso", "libsys_minerva.bso", "module_sample.bso"):
+                  archive.write(Path("output") / name, name)
           PY
           python3 tools/package_exoboot_test.py verified-build.zip \
             --sha256 "$(sha256sum verified-build.zip | cut -d' ' -f1)" \
-            --revision "$(cat firmware-revision.txt)" \
+            --revision "$(git rev-parse HEAD)" \
             --output exoboot-obsidian-test.zip
           sha256sum exoboot-obsidian-test.zip > exoboot-obsidian-test.zip.sha256
       - uses: actions/upload-artifact@v4

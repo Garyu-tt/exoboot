@@ -13,12 +13,14 @@ id=arch
 
 This routes to a dedicated compatible first-stage payload using the existing
 payload loader. It does not execute a guest ISO or boot an x86 OS by itself.
-Each instance currently selects a separate first-stage payload; a versioned
-machine-descriptor handoff and a shared AArch64 runtime launcher are future work.
+Payload-only entries select a separate first-stage payload. Stage 2 below adds
+an optional V1 machine-path descriptor; the shared AArch64 runtime launcher is
+not implemented by this descriptor.
 Do not substitute an NRO or an x86 ISO for the first-stage payload.
 The existing loader's size and hardware constraints still apply.
 
-An enabled entry permits only skrillex, skrillex_payload, id, icon and logopath.
+A stage 1 payload-only entry permits only skrillex, skrillex_payload, id, icon
+and logopath. Stage 2 adds skrillex_machine.
 Mixed native settings, duplicates of mode/path, malformed mode and invalid
 paths fail closed before native launch. Paths are limited to simple .bin names
 under bootloader/payloads/skrillex/. A missing payload never falls back to HOS.

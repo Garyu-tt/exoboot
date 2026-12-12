@@ -46,16 +46,16 @@
 
 #define NYX_LOAD_ADDR  0x81000000
 #define  NYX_SZ_MAX        SZ_16M
-/* --- Gap: 0x82000000 - 0x82FFFFFF --- */
+/* NYX ends where the IPL heap begins; there is no gap here. */
 
 // Heap buffer.
 #define IPL_HEAP_START 0x82000000
 #define  IPL_HEAP_SZ     (SZ_256M)
 
 #define SMMU_HEAP_ADDR 0x92000000
-/* --- Gap: 1280MB 0x96000000 - 0xE4FFFFFF --- */
+/* The following RAM disk window includes 0x96000000 to 0xE4FFFFFF. */
 
-// Virtual disk / Chainloader buffers.
+// Virtual disk / Chainloader buffers. These overlap PSTORE and BIS ranges below.
 #define RAM_DISK_ADDR 0x95000000
 #define  RAM_DISK_SZ  0x50000000 // 1280MB.
 

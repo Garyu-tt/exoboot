@@ -10,8 +10,12 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-utils xorriso
+          # This job uses Ubuntu packages only; keep unrelated runner feeds out.
+          ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+          test -s "$ubuntu_sources"
+          apt_scope=(-o "Dir::Etc::sourcelist=$ubuntu_sources" -o Dir::Etc::sourceparts=-)
+          sudo apt-get "${apt_scope[@]}" update
+          sudo apt-get "${apt_scope[@]}" install -y qemu-utils xorriso
           cc -std=gnu11 -Wall -Wextra -Werror tests/exoboot_ahci_real_media.c -o /tmp/exo-real
           truncate -s 4194304 /tmp/disk.raw
           python3 -c 'f=open("/tmp/disk.raw","r+b");f.seek(65024);f.write(bytes(range(256))*8);f.seek(1048576);f.write(b"EXOBOOT"*70);f.close()'

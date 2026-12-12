@@ -1,0 +1,206 @@
+name: Exoboot P0 acknowledgment model
+on:
+  push:
+    paths:
+      - '.github/workflows/exoboot-p0-ack-model.yml'
+      - 'exoboot/core/p0_ack_model.h'
+      - 'tests/exoboot_p0_ack_model.c'
+      - 'exoboot/core/p0_reservation_layout.h'
+      - 'tests/exoboot_p0_reservation_layout.c'
+      - 'exoboot/core/p0_native_return.h'
+      - 'exoboot/arch/aarch64/p0_native_return.S'
+      - 'tests/exoboot_p0_native_return.c'
+      - 'tests/exoboot_p0_alternate_stack.S'
+      - 'tests/exoboot_p0_alternate_stack.c'
+      - 'exoboot/core/p0_bounded_wait.h'
+      - 'bdk/soc/ccplex_p0_observe.h'
+      - 'tests/exoboot_p0_bounded_wait.c'
+      - 'tests/exoboot_p0_ccplex_compile.c'
+      - 'exoboot/core/p0_ccplex_power.h'
+      - 'tests/exoboot_p0_ccplex_power.c'
+      - 'exoboot/core/p0_return_record.h'
+      - 'tests/exoboot_p0_return_record.c'
+      - 'tests/exoboot_p0_return_record_compile.c'
+      - 'bdk/soc/bpmp.c'
+      - 'bdk/soc/bpmp_p0_observe.h'
+      - 'exoboot/core/p0_bpmp_cache_sample.h'
+      - 'tests/exoboot_p0_bpmp_cache.c'
+      - 'bdk/soc/i2c.c'
+      - 'bdk/soc/i2c_p0_observe.h'
+      - 'exoboot/core/p0_i2c_config_sample.h'
+      - 'tests/exoboot_p0_i2c_config.c'
+      - 'exoboot/core/p0_i2c_read_receipt.h'
+      - 'exoboot/core/p0_i2c_read_phase.h'
+      - 'tests/exoboot_p0_i2c_read_receipt.c'
+      - 'exoboot/core/p0_pmic_config_receipt.h'
+      - 'bdk/power/max7762x_p0_observe.h'
+      - 'tests/exoboot_p0_pmic_config.c'
+      - 'bdk/power/max7762x.c'
+  pull_request:
+    paths:
+      - '.github/workflows/exoboot-p0-ack-model.yml'
+      - 'exoboot/core/p0_ack_model.h'
+      - 'tests/exoboot_p0_ack_model.c'
+      - 'exoboot/core/p0_reservation_layout.h'
+      - 'tests/exoboot_p0_reservation_layout.c'
+      - 'exoboot/core/p0_native_return.h'
+      - 'exoboot/arch/aarch64/p0_native_return.S'
+      - 'tests/exoboot_p0_native_return.c'
+      - 'tests/exoboot_p0_alternate_stack.S'
+      - 'tests/exoboot_p0_alternate_stack.c'
+      - 'exoboot/core/p0_bounded_wait.h'
+      - 'bdk/soc/ccplex_p0_observe.h'
+      - 'tests/exoboot_p0_bounded_wait.c'
+      - 'tests/exoboot_p0_ccplex_compile.c'
+      - 'exoboot/core/p0_ccplex_power.h'
+      - 'tests/exoboot_p0_ccplex_power.c'
+      - 'exoboot/core/p0_return_record.h'
+      - 'tests/exoboot_p0_return_record.c'
+      - 'tests/exoboot_p0_return_record_compile.c'
+      - 'bdk/soc/bpmp.c'
+      - 'bdk/soc/bpmp_p0_observe.h'
+      - 'exoboot/core/p0_bpmp_cache_sample.h'
+      - 'tests/exoboot_p0_bpmp_cache.c'
+      - 'bdk/soc/i2c.c'
+      - 'bdk/soc/i2c_p0_observe.h'
+      - 'exoboot/core/p0_i2c_config_sample.h'
+      - 'tests/exoboot_p0_i2c_config.c'
+      - 'exoboot/core/p0_i2c_read_receipt.h'
+      - 'exoboot/core/p0_i2c_read_phase.h'
+      - 'tests/exoboot_p0_i2c_read_receipt.c'
+      - 'exoboot/core/p0_pmic_config_receipt.h'
+      - 'bdk/power/max7762x_p0_observe.h'
+      - 'tests/exoboot_p0_pmic_config.c'
+      - 'bdk/power/max7762x.c'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check readiness, expiry and stale completion without firmware
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_ack_model.c -o "$RUNNER_TEMP/p0-ack"
+          "$RUNNER_TEMP/p0-ack"
+      - name: Check aligned P0 reservation geometry without mapping or firmware
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_reservation_layout.c -o "$RUNNER_TEMP/p0-layout"
+          "$RUNNER_TEMP/p0-layout"
+      - name: Check the native return evidence model
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_native_return.c -o "$RUNNER_TEMP/p0-return"
+          "$RUNNER_TEMP/p0-return"
+      - name: Validate the bounded RAM repair timing model
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_bounded_wait.c -o "$RUNNER_TEMP/p0-bounded"
+          "$RUNNER_TEMP/p0-bounded"
+      - name: Check power readback refusal and lock status
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_ccplex_power.c -o "$RUNNER_TEMP/p0-power"
+          "$RUNNER_TEMP/p0-power"
+      - name: Verify the P0 return record as a stable byte snapshot
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_return_record.c -o "$RUNNER_TEMP/p0-return-record"
+          "$RUNNER_TEMP/p0-return-record"
+      - name: Check the BPMP cache status observer without MMIO
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_bpmp_cache.c -o "$RUNNER_TEMP/p0-cache"
+          "$RUNNER_TEMP/p0-cache"
+      - name: Check I2C configuration readback without hardware
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_i2c_config.c -o "$RUNNER_TEMP/p0-i2c"
+          "$RUNNER_TEMP/p0-i2c"
+      - name: Check one-byte I2C transaction receipt publication
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_i2c_read_receipt.c -o "$RUNNER_TEMP/p0-i2c-receipt"
+          "$RUNNER_TEMP/p0-i2c-receipt"
+      - name: Check board-specific PMIC enable configuration receipts
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_pmic_config.c -o "$RUNNER_TEMP/p0-pmic"
+          "$RUNNER_TEMP/p0-pmic"
+  native-aarch64-return:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Execute the AArch64 return control, not firmware
+        run: |
+          set -eu
+          test "$(uname -m)" = aarch64
+          obj="$RUNNER_TEMP/p0-native-return-NOT-FIRMWARE.o"
+          cc -mcpu=cortex-a57 -c exoboot/arch/aarch64/p0_native_return.S -o "$obj"
+          test -z "$(nm -u "$obj")"
+          readelf -h "$obj" | grep -Eq 'Type:[[:space:]]+REL '
+          readelf -h "$obj" | grep -Eq 'Entry point address:[[:space:]]+0x0$'
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_native_return.c "$obj" \
+             -o "$RUNNER_TEMP/p0-native-return"
+          "$RUNNER_TEMP/p0-native-return"
+          cc -mcpu=cortex-a57 -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             tests/exoboot_p0_alternate_stack.c tests/exoboot_p0_alternate_stack.S "$obj" \
+             -o "$RUNNER_TEMP/p0-alternate-stack-NOT-FIRMWARE"
+          "$RUNNER_TEMP/p0-alternate-stack-NOT-FIRMWARE"
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_return_record.c \
+            -o "$RUNNER_TEMP/p0-return-record-arm64"
+          "$RUNNER_TEMP/p0-return-record-arm64"
+  bounded-ram-repair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    container: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile, but do not run, the BPMP observer
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$DEVKITARM/bin/arm-none-eabi-gcc" -march=armv4t -mtune=arm7tdmi -mthumb \
+             -std=gnu11 -ffreestanding -Wall -Wextra -Werror -Ibdk -c \
+             tests/exoboot_p0_ccplex_compile.c -o "$RUNNER_TEMP/p0-observer-NOT-FIRMWARE.o"
+          "$DEVKITARM/bin/arm-none-eabi-gcc" -march=armv4t -mtune=arm7tdmi -mthumb \
+             -std=gnu11 -O2 -ffreestanding -Wall -Wextra -Werror -c \
+             tests/exoboot_p0_return_record_compile.c -o "$RUNNER_TEMP/p0-return-record-NOT-FIRMWARE.o"
+          "$DEVKITARM/bin/arm-none-eabi-readelf" -h "$RUNNER_TEMP/p0-return-record-NOT-FIRMWARE.o" | grep -Eq 'Class:[[:space:]]+ELF32'
+          test -z "$("$DEVKITARM/bin/arm-none-eabi-nm" -u "$RUNNER_TEMP/p0-return-record-NOT-FIRMWARE.o")"
+          "$DEVKITARM/bin/arm-none-eabi-gcc" -march=armv4t -mtune=arm7tdmi -mthumb \
+             -std=gnu11 -O2 -ffreestanding -Wall -Werror -Ibdk -DEXO_BPMP_P0_OBSERVER -c \
+             bdk/soc/bpmp.c -o "$RUNNER_TEMP/p0-bpmp-cache-NOT-FIRMWARE.o"
+          "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only "$RUNNER_TEMP/p0-bpmp-cache-NOT-FIRMWARE.o" \
+             | grep -E ' T bpmp_p0_wait_cache_completion$'
+          "$DEVKITARM/bin/arm-none-eabi-gcc" -march=armv4t -mtune=arm7tdmi -mthumb \
+             -std=gnu11 -O2 -ffreestanding -Wall -Werror -Ibdk -DEXO_I2C_P0_OBSERVER -c \
+             bdk/soc/i2c.c -o "$RUNNER_TEMP/p0-i2c-NOT-FIRMWARE.o"
+          "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only "$RUNNER_TEMP/p0-i2c-NOT-FIRMWARE.o" \
+             | grep -E ' T i2c_p0_wait_config_load$'
+          "$DEVKITARM/bin/arm-none-eabi-gcc" -march=armv4t -mtune=arm7tdmi -mthumb \
+             -std=gnu11 -O2 -ffreestanding -Wall -Werror -Ibdk -DEXO_PMIC_P0_OBSERVER -c \
+             bdk/power/max7762x.c -o "$RUNNER_TEMP/p0-pmic-NOT-FIRMWARE.o"
+          "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only "$RUNNER_TEMP/p0-pmic-NOT-FIRMWARE.o" \
+             | grep -E ' T max7762x_p0_cpu_enable_field$'
