@@ -2945,7 +2945,12 @@ static lv_res_t _exo_wlan_networks(lv_obj_t *btn)
     lv_label_set_long_mode(status,LV_LABEL_LONG_BREAK);
     lv_obj_set_width(status,960);
     lv_obj_set_pos(status,24,12);
+#ifdef EXO_WLAN_CANDIDATE
+    exo_status_set(status,EXO_STATUS_UNAVAILABLE,
+        "WPA2 client linked (offline candidate). Radio unavailable.");
+#else
     exo_status_set(status,EXO_STATUS_UNAVAILABLE,nw_platform_status());
+#endif
     lv_obj_t *hint=lv_label_create(content,NULL);
     lv_obj_set_style(hint,&hint_small_style_white);
     lv_label_set_long_mode(hint,LV_LABEL_LONG_BREAK);
@@ -3700,7 +3705,12 @@ static void _create_tab_management(lv_obj_t *parent)
 	lv_obj_set_pos(wlan,24,372);
 	/* Do not perform optional hardware sampling while constructing the UI.
 	 * Explicit authenticated MEAPI queries own the diagnostic path. */
+#ifdef EXO_WLAN_CANDIDATE
+    exo_status_set(wlan, EXO_STATUS_UNAVAILABLE,
+        "WPA2 client linked (offline candidate). Radio unavailable.");
+#else
 	exo_status_set(wlan, EXO_STATUS_UNAVAILABLE, "WLAN unavailable. PCIe diagnostics on request via MEAPI.");
+#endif
     lv_obj_t *startup=lv_label_create(parent,NULL);
     lv_label_set_long_mode(startup,LV_LABEL_LONG_BREAK);lv_obj_set_width(startup,980);
     lv_obj_set_pos(startup,24,440);

@@ -148,3 +148,19 @@ $(TRACK_CFLAGS): $(BUILDDIR)
 $(TRACK_LDFLAGS): $(BUILDDIR)
 	@echo '$(LDFLAGS)' | cmp -s - $@ || echo '$(LDFLAGS)' > $@
 -include $(OBJS:.o=.d)
+
+# Explicit offline candidate. Reuse the standard objects except GUI, whose
+# compile-time label distinguishes a linked client from an available radio.
+# The pinned archive is supplied by the builder, never fetched implicitly.
+# Do not publish to OUTPUTDIR or convert this ELF into a bootable payload.
+WLAN_CANDIDATE := ../build/nyx-wlan-candidate
+WLAN_ROOTS := -Wl,-u,wst_open,-u,wst_close,-u,wsr_begin,-u,wsr_poll,-u,wsr_end,-u,wpa_sm_set_pmk,-u,wpa_sm_notify_assoc,-u,wpa_sm_rx_eapol,-u,wso_wall_set,-u,os_get_time
+.PHONY: wlan-candidate
+wlan-candidate: $(OBJS)
+	@mkdir -p "$(WLAN_CANDIDATE)"
+	@rm -f "$(WLAN_CANDIDATE)/nyx-wlan.tmp.elf" "$(WLAN_CANDIDATE)/nyx-wlan.elf" "$(WLAN_CANDIDATE)/nyx-wlan.map"
+	@test -n "$(WLAN_ARCHIVE)" || { echo "WLAN_ARCHIVE must name pinned wpa_supplicant 2.11 archive" >&2; exit 1; }
+	@sh ../tools/check_wlan_armv4t.sh "$(WLAN_ARCHIVE)" '' '' "$(WLAN_CANDIDATE)/station.o"
+	@$(CC) $(CFLAGS) $(BDKINC) -DEXO_WLAN_CANDIDATE=1 -c $(SOURCEDIR)/frontend/gui.c -o "$(WLAN_CANDIDATE)/gui.o"
+	@$(CC) $(LDFLAGS) -T $(SOURCEDIR)/link.ld $(filter-out $(BUILDDIR)/gui.o,$(OBJS)) "$(WLAN_CANDIDATE)/gui.o" "$(WLAN_CANDIDATE)/station.o" $(WLAN_ROOTS) -Wl,-Map,"$(WLAN_CANDIDATE)/nyx-wlan.map" -o "$(WLAN_CANDIDATE)/nyx-wlan.tmp.elf"
+	@sh ../tools/check_wlan_candidate.sh "$(WLAN_CANDIDATE)/nyx-wlan.tmp.elf" && mv "$(WLAN_CANDIDATE)/nyx-wlan.tmp.elf" "$(WLAN_CANDIDATE)/nyx-wlan.elf"
