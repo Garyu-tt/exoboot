@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 #ifndef EXOBOOT_MAX7762X_P0_OBSERVE_H
 #define EXOBOOT_MAX7762X_P0_OBSERVE_H
+#include <utils/types.h>
 #include "../../exoboot/core/p0_pmic_config_receipt.h"
 
 #if defined(EXO_PMIC_P0_OBSERVER)

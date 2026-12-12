@@ -4,10 +4,8 @@
 #include <stdbool.h>
 #include "p0_bounded_wait.h"
 
-enum exo_p0_i2c_read_phase {
-    EXO_P0_I2C_READ_NEW, EXO_P0_I2C_READ_CONFIGURED, EXO_P0_I2C_READ_STAGED,
-    EXO_P0_I2C_READ_QUARANTINED, EXO_P0_I2C_READ_PUBLISHED
-};
+#include "p0_i2c_read_phase.h"
+
 struct exo_p0_i2c_read_receipt {
     uint32_t generation;
     enum exo_p0_i2c_read_phase phase;

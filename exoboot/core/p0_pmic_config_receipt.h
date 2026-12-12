@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 #ifndef EXOBOOT_P0_PMIC_CONFIG_RECEIPT_H
 #define EXOBOOT_P0_PMIC_CONFIG_RECEIPT_H
-#include "p0_i2c_read_receipt.h"
+#include <stdint.h>
+#include "p0_i2c_read_phase.h"
 
 struct exo_p0_pmic_field {
     uint32_t chip;

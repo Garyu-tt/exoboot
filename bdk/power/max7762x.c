@@ -137,6 +137,7 @@ static u8 _max7762x_get_i2c_address(u32 id)
 }
 
 #if defined(EXO_PMIC_P0_OBSERVER)
+_Static_assert(sizeof(bool) == sizeof(int), "PMIC observer must preserve BDK bool ABI");
 bool max7762x_p0_cpu_enable_field(uint32_t chip, struct exo_p0_pmic_field *result)
 {
 	if (!result || (chip != GP_HIDREV_MAJOR_T210 && chip != GP_HIDREV_MAJOR_T210B01))
