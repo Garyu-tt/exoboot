@@ -16,7 +16,12 @@
 #define WITNESS_STEPS 12000000u
 #define WITNESS_EXTENDED_STEPS 36000000u
 #define WITNESS_FOUR_MIB_STEPS 60000000u
-#define WITNESS_BASE UINT64_C(0x2800000)
+#ifndef EXO_EFI_WITNESS_BASE
+#define EXO_EFI_WITNESS_BASE UINT64_C(0x2800000)
+#endif
+#ifndef EXO_EFI_WITNESS_PAGES
+#define EXO_EFI_WITNESS_PAGES UINT64_C(16384)
+#endif
 #define WITNESS_MIB (1024u*1024u)
 struct instruction_trace {
     uint64_t pc,next,reg[16],flags,mem_address,mem_value;
@@ -45,6 +50,13 @@ static unsigned witness_bytes(unsigned steps)
     if(steps==WITNESS_STEPS)return 2u*WITNESS_MIB;
     if(steps==WITNESS_EXTENDED_STEPS)return 3u*WITNESS_MIB;
     if(steps==WITNESS_FOUR_MIB_STEPS)return 4u*WITNESS_MIB;
+#ifdef EXO_EFI_ENABLE_ARCH_EXTENDED_WITNESS
+    if(steps==72000000u)return 6u*WITNESS_MIB;
+    if(steps==120000000u)return 8u*WITNESS_MIB;
+    if(steps==200000000u)return 12u*WITNESS_MIB;
+    if(steps==300000000u)return 16u*WITNESS_MIB;
+    if(steps==500000000u)return 24u*WITNESS_MIB;
+#endif
     return 0;
 }
 static int check_witness(const unsigned char *ram,const unsigned char *prefix,unsigned bytes)
@@ -52,8 +64,10 @@ static int check_witness(const unsigned char *ram,const unsigned char *prefix,un
     if(context.memory.exited)return 2;
     for(size_t i=0;i<context.memory.count;i++){
         const struct exo_efi_range *r=&context.memory.ranges[i];
-        if(r->base==WITNESS_BASE&&r->pages==16384&&r->type==EXO_EFI_LOADER_CODE){
-            const unsigned char *out=ram+(size_t)(WITNESS_BASE-BASE);
+        if(r->base==EXO_EFI_WITNESS_BASE&&r->pages==EXO_EFI_WITNESS_PAGES&&r->type==EXO_EFI_LOADER_CODE){
+            if(r->base<BASE||r->base-BASE>RAM_BYTES||bytes>RAM_BYTES-(r->base-BASE)||
+               (bytes+4095u)/4096u>r->pages)return 2;
+            const unsigned char *out=ram+(size_t)(r->base-BASE);
             for(size_t n=0;n<bytes;n++){
                 if(out[n]!=prefix[n]){
                     printf("LINUX_EFI_WITNESS match=0 first_difference=%zu\n",n);
@@ -139,7 +153,16 @@ static int probe(unsigned char *file,size_t n,unsigned limit,const unsigned char
         unsigned map_query=boot_call&&slot==EXO_EFI_BS_GET_MEMORY_MAP;
         int map_size_valid=map_query&&!exo_efi_call_read64(&context.services.memory,map_size_ptr,&map_capacity);
         uint64_t old_key=context.memory.key,output_ptr=regs.r9;
+        /* Record only the bounded guest GUID, without supplying any protocol. */
+        unsigned locate_query=boot_call&&slot==EXO_EFI_BS_LOCATE_PROTOCOL;
+        unsigned char locate_guid[16];
+        int locate_valid=locate_query&&!exo_gmem_read(&context.guest,regs.rcx,locate_guid,sizeof locate_guid);
         int rc=exo_efi_context_step(&context,&regs);
+        if(locate_valid&&rc==1){
+            printf("LINUX_EFI_LOCATE_GUID retired=%u bytes=",steps);
+            for(unsigned i=0;i<sizeof locate_guid;i++)printf("%02x",(unsigned)locate_guid[i]);
+            printf(" status=%llx\n",(unsigned long long)regs.rax);
+        }
         if(map_query&&rc==1){
             uint64_t size=0,desc=0;
             int size_valid=!exo_efi_call_read64(&context.services.memory,map_size_ptr,&size);
@@ -260,6 +283,9 @@ int main(int argc,char **argv)
        (argc==4&&!witness_bytes(limit))){
         fprintf(stderr,"usage: %s KERNEL.efi [MAX_STEPS (1..%u) [PREFIX (only at %u, %u or %u)]]\n",
             argv[0],MAX_LIMIT,WITNESS_STEPS,WITNESS_EXTENDED_STEPS,WITNESS_FOUR_MIB_STEPS);
+#ifdef EXO_EFI_ENABLE_ARCH_EXTENDED_WITNESS
+        fputs("This Arch diagnostic build also accepts 6 MiB at 72000000, 8 MiB at 120000000, 12 MiB at 200000000, 16 MiB at 300000000 or 24 MiB at 500000000 steps.\n",stderr);
+#endif
         return 2;
     }
     FILE *f=fopen(argv[1],"rb");if(!f)return 2;

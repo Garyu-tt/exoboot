@@ -3,7 +3,9 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 env:
-  SKRILLEX_DIAGNOSTIC_SHA: 89ab70ee34c2624208a289e4ae55c2b2769aa26b
+  UBUNTU_KERNEL_SHA256: 83c9ad01c3198d234cdf451e416bb10f969c369b04855be1b5bcf9133b0c13cd
+  UBUNTU_APT_SOURCES: /etc/apt/sources.list.d/ubuntu.sources
+  SKRILLEX_DIAGNOSTIC_SHA: 9aa56e0427fbdef5d385c342381c569afa168abf
 jobs:
   probe:
     runs-on: ubuntu-24.04
@@ -19,19 +21,21 @@ jobs:
           path: _skr
           persist-credentials: false
       - run: |
-          sudo apt-get update
+          test -s "$UBUNTU_APT_SOURCES"
+          sudo apt-get -o "Dir::Etc::sourcelist=$UBUNTU_APT_SOURCES" -o Dir::Etc::sourceparts=- update
           pkg=linux-image-6.8.0-155-generic=6.8.0-155.155
           mkdir -p /tmp/kernel-probe
           cd /tmp/kernel-probe
-          apt-get download "$pkg"
+          apt-get -o "Dir::Etc::sourcelist=$UBUNTU_APT_SOURCES" -o Dir::Etc::sourceparts=- download "$pkg"
           dpkg-deb -f ./*.deb Package Version
           dpkg-deb -x ./*.deb root
           mapfile -t kernels < <(find root/boot -maxdepth 1 -type f -name 'vmlinuz-*')
           test "${#kernels[@]}" -eq 1
           cp "${kernels[0]}" /tmp/linux.efi
           sha256sum /tmp/linux.efi
-          echo '83c9ad01c3198d234cdf451e416bb10f969c369b04855be1b5bcf9133b0c13cd  /tmp/linux.efi' | sha256sum -c -
+          printf '%s  %s\n' "$UBUNTU_KERNEL_SHA256" /tmp/linux.efi | sha256sum -c -
       - run: |
+          python3 -B -m unittest discover -s tests -p test_linux_efi_verify_trace.py
           python3 _skr/tools/amd64_license_closure.py > /tmp/closure.json
           python3 - <<'PY'
           import json
@@ -45,6 +49,7 @@ jobs:
           cc -std=c11 -O2 -Wall -Wextra -Werror -I_skr/include tests/exoboot_linux_efi_probe.c "${sources[@]}" -lm -o /tmp/exo-linux-probe
           set -o pipefail
           timeout 600 /tmp/exo-linux-probe /tmp/linux.efi | tee /tmp/linux-probe.log
+          python3 tools/linux-efi-verify-trace.py --sha256 "$UBUNTU_KERNEL_SHA256" /tmp/linux.efi /tmp/linux-probe.log
           grep '^LINUX_EFI_INPUT ' /tmp/linux-probe.log
           grep '^LINUX_EFI_MAPPED ' /tmp/linux-probe.log
           grep -Fx 'LINUX_EFI_RUNTIME state=placeholder signature=0 getvariable=0' /tmp/linux-probe.log
@@ -71,9 +76,10 @@ jobs:
         if: github.event_name != 'push'
         run: |
           set -euo pipefail
-          sudo apt-get install -y --no-install-recommends zstd libzstd1
+          sudo apt-get -o "Dir::Etc::sourcelist=$UBUNTU_APT_SOURCES" -o Dir::Etc::sourceparts=- install -y --no-install-recommends zstd libzstd1
           python3 tools/linux-efi-zstd-prefix.py --mib 4 /tmp/linux.efi /tmp/expected-prefix.elf
           timeout 280 /tmp/exo-linux-probe /tmp/linux.efi 60000000 /tmp/expected-prefix.elf > /tmp/prefix-witness.log
+          python3 tools/linux-efi-verify-trace.py --sha256 "$UBUNTU_KERNEL_SHA256" /tmp/linux.efi /tmp/prefix-witness.log
           grep -Fx 'LINUX_EFI_STOP stage=budget retired=60000000 calls=12' /tmp/prefix-witness.log
           grep -Fx 'LINUX_EFI_WITNESS match=1 bytes=4194304' /tmp/prefix-witness.log
           grep -E '^LINUX_EFI_(RUNTIME|ALLOC_OK|MAP|SERVICE|PROGRESS|STOP|WITNESS|FINAL) ' /tmp/prefix-witness.log > /tmp/x86-efi-guest-trace.txt
@@ -123,9 +129,10 @@ jobs:
           set -euo pipefail
           test "$(uname -m)" = aarch64
           image=/tmp/exoboot-efi-fixture/linux.efi
-          printf '%s  %s\n' '83c9ad01c3198d234cdf451e416bb10f969c369b04855be1b5bcf9133b0c13cd' "$image" | sha256sum -c -
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends zstd libzstd1
+          printf '%s  %s\n' "$UBUNTU_KERNEL_SHA256" "$image" | sha256sum -c -
+          test -s "$UBUNTU_APT_SOURCES"
+          sudo apt-get -o "Dir::Etc::sourcelist=$UBUNTU_APT_SOURCES" -o Dir::Etc::sourceparts=- update
+          sudo apt-get -o "Dir::Etc::sourcelist=$UBUNTU_APT_SOURCES" -o Dir::Etc::sourceparts=- install -y --no-install-recommends zstd libzstd1
           python3 _skr/tools/amd64_license_closure.py > /tmp/closure-arm64.json
           python3 - <<'PY'
           import json
@@ -140,6 +147,7 @@ jobs:
           python3 tools/linux-efi-zstd-prefix.py --mib 4 "$image" /tmp/expected-prefix-arm64.elf
           timeout 280 /tmp/exo-linux-probe-arm64 "$image" 60000000 /tmp/expected-prefix-arm64.elf > /tmp/arm64-prefix.log
           grep -Fx 'LINUX_EFI_RUNTIME state=placeholder signature=0 getvariable=0' /tmp/arm64-prefix.log
+          python3 tools/linux-efi-verify-trace.py --sha256 "$UBUNTU_KERNEL_SHA256" "$image" /tmp/arm64-prefix.log
           grep -Fx 'LINUX_EFI_STOP stage=budget retired=60000000 calls=12' /tmp/arm64-prefix.log
           grep -Fx 'LINUX_EFI_WITNESS match=1 bytes=4194304' /tmp/arm64-prefix.log
           grep -E '^LINUX_EFI_(RUNTIME|ALLOC_OK|MAP|SERVICE|PROGRESS|STOP|WITNESS|FINAL) ' /tmp/arm64-prefix.log > /tmp/arm64-efi-guest-trace.txt
