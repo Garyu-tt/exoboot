@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../exoboot/core/p0_prepared_image.h"
-#include "../exoboot/core/p0_mmu_delta.h"
+#include "../exoboot/core/p0_mmu_transaction.h"
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"line %d\n",__LINE__);return 1;}}while(0)
 static unsigned char b[0x4000];
 static void w32(unsigned at,uint32_t x){exo_p0_return_write32(b+at,x);}
@@ -32,6 +32,34 @@ static uint64_t walk(uint64_t va,uint64_t base){
         index=(unsigned)((addr-base)/4096);
     }
     return UINT64_MAX;
+}
+static int check_transaction(const struct p0_image_layout *p,struct exo_p0_span pool,
+    unsigned from,unsigned to,const struct p0_pt_image *old,const struct p0_pt_image *next){
+    struct p0_mmu_transaction initial={0};
+    CHECK(!p0_mt_begin(&initial,0,p,pool,from,to,old,next));
+    CHECK(initial.state==P0_MT_IDLE);
+    CHECK(p0_mt_begin(&initial,42,p,pool,from,to,old,next));
+    CHECK(!p0_mt_begin(&initial,43,p,pool,from,to,old,next));
+    struct p0_mmu_transaction t=initial;
+    unsigned cases=0;
+    for(unsigned event=0;event<P0_MT_EVENT_COUNT;event++){
+        struct p0_mt_receipt r={42,t.delta.descriptor_pa,
+            event==P0_MT_QUIESCENT?t.delta.before:event<=P0_MT_SYNCED?0:t.delta.after,event};
+        for(unsigned kind=0;kind<5;kind++){
+            struct p0_mmu_transaction bad=t;struct p0_mt_receipt q=r;
+            switch(kind){case 0:q.epoch++;break;case 1:q.descriptor_pa+=8;break;
+                case 2:q.event=(event+1)%P0_MT_EVENT_COUNT;break;
+                case 3:q.value^=1;break;default:break;}
+            CHECK(p0_mt_accept(&bad,kind==4?NULL:&q)==P0_MT_UNCERTAIN);
+            CHECK(p0_mt_accept(&bad,&r)==P0_MT_UNCERTAIN);
+            CHECK(!p0_mt_begin(&bad,43,p,pool,from,to,old,next));++cases;
+        }
+        CHECK(p0_mt_accept(&t,&r)==(event+1==P0_MT_EVENT_COUNT?P0_MT_DONE:P0_MT_PENDING));
+    }
+    CHECK(t.state==P0_MT_DONE&&t.next==P0_MT_EVENT_COUNT);
+    CHECK(!p0_mt_begin(&t,43,p,pool,from,to,old,next));
+    printf("MMU transaction: ordered acknowledgements and %u terminal faults PASS\n",cases);
+    return 0;
 }
 static int check_tables(struct p0_image_layout p){
     const struct exo_p0_span pool={0x30000000,16*4096};
@@ -101,6 +129,8 @@ static int check_tables(struct p0_image_layout p){
     }
     CHECK(!memcmp(&d,&saved,sizeof d));
     puts("MMU delta: forward/reverse exact leaf, 68 refusals, unchanged output PASS");
+    CHECK(!check_transaction(&p,pool,P0_PT_READY,P0_PT_EXECUTING,&ready_tables,&tables));
+    CHECK(!check_transaction(&p,pool,P0_PT_EXECUTING,P0_PT_READY,&tables,&ready_tables));
     CHECK(!p0_pt_build(&p,(struct exo_p0_span){pool.base,8192},0,&tables)&&!tables.used);
     CHECK(!p0_pt_build(&p,(struct exo_p0_span){p.region[0].backing.base,4096},0,&tables)&&!tables.used);
     struct p0_image_layout bad=p;bad.region[P0_RODATA].backing.base=p.region[0].backing.base;
