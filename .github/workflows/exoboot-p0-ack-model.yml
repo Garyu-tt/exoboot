@@ -27,6 +27,8 @@ on:
       - 'bdk/soc/i2c_p0_observe.h'
       - 'exoboot/core/p0_i2c_config_sample.h'
       - 'tests/exoboot_p0_i2c_config.c'
+      - 'exoboot/core/p0_i2c_read_receipt.h'
+      - 'tests/exoboot_p0_i2c_read_receipt.c'
   pull_request:
     paths:
       - '.github/workflows/exoboot-p0-ack-model.yml'
@@ -54,6 +56,8 @@ on:
       - 'bdk/soc/i2c_p0_observe.h'
       - 'exoboot/core/p0_i2c_config_sample.h'
       - 'tests/exoboot_p0_i2c_config.c'
+      - 'exoboot/core/p0_i2c_read_receipt.h'
+      - 'tests/exoboot_p0_i2c_read_receipt.c'
 permissions:
   contents: read
 jobs:
@@ -112,6 +116,12 @@ jobs:
           cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
              -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_i2c_config.c -o "$RUNNER_TEMP/p0-i2c"
           "$RUNNER_TEMP/p0-i2c"
+      - name: Check one-byte I2C transaction receipt publication
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_i2c_read_receipt.c -o "$RUNNER_TEMP/p0-i2c-receipt"
+          "$RUNNER_TEMP/p0-i2c-receipt"
   native-aarch64-return:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
