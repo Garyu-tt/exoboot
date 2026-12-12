@@ -34,6 +34,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     container: devkitpro/devkitarm:20260610
+    outputs:
+      artifact-digest: ${{ steps.firmware_artifact.outputs.artifact-digest }}
     steps:
       - uses: actions/checkout@v4
         id: firmware_checkout
@@ -88,6 +90,7 @@ jobs:
             cat BUILD_INFO.txt
           )
       - uses: actions/upload-artifact@v4
+        id: firmware_artifact
         with:
           name: exoboot-experimental-firmware
           path: output/
@@ -125,9 +128,12 @@ jobs:
           path: output
       - name: Verify exact firmware build and package non-flashing overlay
         shell: bash
+        env:
+          FIRMWARE_ARTIFACT_DIGEST: ${{ needs.firmware.outputs.artifact-digest }}
         run: |
           set -euo pipefail
           test "source_commit=$(git rev-parse HEAD)" = "$(grep ^source_commit= output/BUILD_INFO.txt)"
+          test "workflow_run=$GITHUB_RUN_ID" = "$(grep ^workflow_run= output/BUILD_INFO.txt)"
           (cd output && sha256sum --strict --check SHA256SUMS)
           python3 tools/test_package_exoboot_test.py
           python3 - <<'PY'
@@ -140,6 +146,7 @@ jobs:
           python3 tools/package_exoboot_test.py verified-build.zip \
             --sha256 "$(sha256sum verified-build.zip | cut -d' ' -f1)" \
             --revision "$(git rev-parse HEAD)" \
+            --ci-artifact-sha256 "${FIRMWARE_ARTIFACT_DIGEST:?missing firmware upload digest}" \
             --output exoboot-obsidian-test.zip
           sha256sum exoboot-obsidian-test.zip > exoboot-obsidian-test.zip.sha256
       - uses: actions/upload-artifact@v4
