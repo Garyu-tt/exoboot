@@ -65,7 +65,9 @@ jobs:
           test -n "$compiler"
           (
             cd output
-            sha256sum hekate.bin hekate_unc.bin nyx.bin > SHA256SUMS
+            payload=(hekate.bin hekate_unc.bin nyx.bin libsys_lp0.bso libsys_minerva.bso module_sample.bso)
+            for file in "${payload[@]}"; do test -s "$file"; done
+            sha256sum -- "${payload[@]}" > SHA256SUMS
             sha256sum --strict --check SHA256SUMS
             printf 'source_commit=%s\nworkflow_run=%s\ncompiler=%s\nqualification=experimental-build-only\n' \
               "$source_sha" "$GITHUB_RUN_ID" "$compiler" > BUILD_INFO.txt
