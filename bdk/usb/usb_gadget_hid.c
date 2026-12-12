@@ -570,7 +570,11 @@ int usb_device_gadget_hid(usb_ctxt_t *usbs)
 
 #ifdef EXO_USB_EDCI_HID_RUNTIME_TEST
 	if (owner == EXO_USB_EDCI_EXPERIMENT)
+	{
 		res = _hid_runtime_edci(usbs, polling_time, rpt_size);
+		if (res)
+			goto error;
+	}
 	else
 #endif
 	{
