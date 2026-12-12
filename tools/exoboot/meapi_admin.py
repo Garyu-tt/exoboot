@@ -16,6 +16,12 @@ ACT_ERRORS={1:"SD_ERROR",2:"NO_CANDIDATE",3:"IMAGE_INVALID",4:"NO_MEMORY",
             5:"READ_FAILED",6:"HASH_FAILED",7:"HASH_MISMATCH",8:"NO_ACTIVE",
             9:"BACKUP_PATH",10:"BACKUP_FAILED",11:"PROMOTE_FAILED",12:"VERIFY_FAILED",
             13:"ROLLBACK_FAILED",14:"BUSY",15:"VERIFY_OLD_FAILED",16:"BOOT_TRACKED"}
+class CommandRejected(RuntimeError):
+    def __init__(self, opcode, result):
+        self.opcode, self.status, self.detail_a, self.detail_b = opcode, *result[:3]
+        self.data = result[3]
+        super().__init__(f"command {words(opcode).hex()} rejected: {result[:3]}")
+
 class Client:
     def __init__(self,exchange,key,gen,read_window=None):
         self.exchange=exchange;self.key=key;self.gen=gen;self.seq=0
@@ -28,7 +34,7 @@ class Client:
         if result[0]:
             if body[:4] in (words(0x205),words(0x20b)) and result[0]==2 and result[1] in ACT_ERRORS:
                 raise RuntimeError(f"Update {ACT_ERRORS[result[1]]}; detail={result[2]} (no automatic retry)")
-            raise RuntimeError(f"command {body[:4].hex()} rejected: {result[:3]}")
+            raise CommandRejected(struct.unpack_from("<I",body)[0], result)
         return result
     def read_batch(self,offsets):
         if self.failed:raise RuntimeError("session unusable; reconnect explicitly")
@@ -84,6 +90,27 @@ class Client:
                     ldo1=ldo1,ldo1_cfg2=ldo1_cfg2,sd3_mode=(sd3_cfg>>4)&3,
                     ldo1_mode=(ldo1>>6)&3,sd3_pok=int(not(statsd&16)),
                     ldo1_pok=int(bool(ldo1_cfg2&8)))
+    def pcie_readiness(self):
+        from pcie_readiness import report
+        rev,route,samples,can_power=self.info()
+        resource=self.pcie_evidence()
+        supply=None
+        supply_status={"state":"not_applicable"}
+        if resource["chip"]==2:
+            try:
+                supply=self.pcie_supplies()
+                supply_status={"state":"received"}
+            except CommandRejected as exc:
+                # Only an explicit, empty denial is partial evidence. Never
+                # treat transport errors or malformed data as optional.
+                if (exc.opcode,exc.status,exc.detail_a,exc.detail_b,exc.data)!=(0x20c,3,0,0,b""):
+                    raise
+                supply_status={"state":"denied","status":3}
+        return dict(info=dict(revision=rev,route=route,pointer_samples=samples,
+                              power_allowed=can_power),
+                    resource=resource,supply_status=supply_status,
+                    supply=supply,readiness=report(resource,supply))
+
     def stage(self,image):
         if not 0xa0<=len(image)<=2*1024*1024 or image[0x98:0x9c]!=b"GCTC":
             raise ValueError("invalid Nyx image")
@@ -129,6 +156,7 @@ def main():
     s.add_parser("info")
     s.add_parser("pcie-evidence")
     s.add_parser("pcie-supplies")
+    s.add_parser("pcie-readiness")
     s.add_parser("abort")
     s.add_parser("reload")
     s.add_parser("reboot")
@@ -171,6 +199,9 @@ def main():
         elif a.cmd=="pcie-supplies":
             import json
             print(json.dumps(c.pcie_supplies(),sort_keys=True))
+        elif a.cmd=="pcie-readiness":
+            import json
+            print(json.dumps(c.pcie_readiness(),sort_keys=True))
         elif a.cmd=="abort":c.request(words(0x207));print("RAM upload aborted")
         elif a.cmd=="stage":print("Staged SHA256:",c.stage(a.image.read_bytes()))
         elif a.cmd=="update-preflight":

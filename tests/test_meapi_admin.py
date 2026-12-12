@@ -65,6 +65,31 @@ class Admin(unittest.TestCase):
                          (0,1,32,words(1,185,1,0,0,0,0,0)),
                          (0,1,32,words(2,185,3,256,0,0,0,0))):
             with self.assertRaises(ValueError):c.pcie_supplies()
+    def test_pcie_readiness_live_shape(self):
+        calls=[]
+        response=(3,0,0,b"")
+        def exchange(raw,seq):
+            op=struct.unpack_from("<I",raw,24)[0]
+            calls.append(op)
+            if op==0x208:return 0,48,4,words(0,1)
+            if op==0x20a:return 0,1,32,words(2,185,3,19969,234913026,25088,100671600,0)
+            if op==0x20c:return response
+            self.fail("unexpected command")
+        c=Client(exchange,b"k"*32,7);c.nonce=b"n"*32
+        got=c.pcie_readiness()
+        self.assertEqual(calls,[0x208,0x20a,0x20c])
+        self.assertEqual(got["supply_status"],{"state":"denied","status":3})
+        self.assertEqual(got["readiness"]["link_state"],"not_observed")
+        self.assertEqual(got["readiness"]["authorization"],"none")
+        response=(0,1,32,words(2,185,3,96,48,0,200,8))
+        self.assertEqual(c.pcie_readiness()["supply_status"]["state"],"received")
+        response=(2,0,0,b"")
+        with self.assertRaises(RuntimeError):c.pcie_readiness()
+        response=(3,0,0,b"x")
+        with self.assertRaises(RuntimeError):c.pcie_readiness()
+        response=(0,1,32,b"x")
+        with self.assertRaises(ValueError):c.pcie_readiness()
+
     def test_update_preflight(self):
         key=b"k"*32;nonce=b"n"*32;digest=bytes(range(32))
         response=(0,0,42,b"")
