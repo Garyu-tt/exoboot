@@ -1,7 +1,7 @@
 import sys,tempfile,unittest,struct,hashlib
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools/exoboot"))
-from nyx_ab_init import provision,record,MAGIC
+from nyx_ab_init import provision,record,MAGIC,inspect,decode_record
 class Init(unittest.TestCase):
     def test_provision(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -18,6 +18,20 @@ class Init(unittest.TestCase):
             self.assertEqual(r[20:52],hashlib.sha256(a).digest())
             self.assertEqual(r[52:84],hashlib.sha256(b).digest())
             with self.assertRaises(FileExistsError):provision(root,candidate)
+            status=inspect(root)
+            self.assertEqual((status["confirmed_slot"],status["trial_slot"],status["attempts_remaining"]),("A","B",2))
+            self.assertTrue(all(x["matches_journal"] for x in status["slots"].values()))
+            self.assertEqual(status["record_index"],0)
+            j1=root/"exoboot/nyx-ab.1";j1.write_bytes(r)
+            self.assertEqual(inspect(root)["journal_state"],"ambiguous")
+            j1.write_bytes(b"corrupt")
+            self.assertEqual(inspect(root)["record_index"],0)
+            (d/"exoboot-nyx-b.bin").write_bytes(b+b"x")
+            self.assertFalse(inspect(root)["slots"]["B"]["matches_journal"])
+            self.assertEqual(j1.read_bytes(),b"corrupt")
+            for i in range(88):
+                bad=bytearray(r);bad[i]^=1
+                with self.assertRaises(ValueError):decode_record(bad)
     def test_record(self):
         r=record(bytes([1])*32)
         self.assertEqual(struct.unpack_from("<5I",r),(MAGIC,1,0,2,0))
