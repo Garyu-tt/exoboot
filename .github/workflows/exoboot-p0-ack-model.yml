@@ -16,6 +16,8 @@ on:
       - 'tests/exoboot_p0_ccplex_compile.c'
       - 'exoboot/core/p0_ccplex_power.h'
       - 'tests/exoboot_p0_ccplex_power.c'
+      - 'exoboot/core/p0_return_record.h'
+      - 'tests/exoboot_p0_return_record.c'
   pull_request:
     paths:
       - '.github/workflows/exoboot-p0-ack-model.yml'
@@ -32,6 +34,8 @@ on:
       - 'tests/exoboot_p0_ccplex_compile.c'
       - 'exoboot/core/p0_ccplex_power.h'
       - 'tests/exoboot_p0_ccplex_power.c'
+      - 'exoboot/core/p0_return_record.h'
+      - 'tests/exoboot_p0_return_record.c'
 permissions:
   contents: read
 jobs:
@@ -72,6 +76,12 @@ jobs:
           cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
              -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_ccplex_power.c -o "$RUNNER_TEMP/p0-power"
           "$RUNNER_TEMP/p0-power"
+      - name: Verify the P0 return record as a stable byte snapshot
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_return_record.c -o "$RUNNER_TEMP/p0-return-record"
+          "$RUNNER_TEMP/p0-return-record"
   native-aarch64-return:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
@@ -92,6 +102,9 @@ jobs:
              -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_native_return.c "$obj" \
              -o "$RUNNER_TEMP/p0-native-return"
           "$RUNNER_TEMP/p0-native-return"
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_return_record.c \
+            -o "$RUNNER_TEMP/p0-return-record-arm64"
+          "$RUNNER_TEMP/p0-return-record-arm64"
   bounded-ram-repair:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
