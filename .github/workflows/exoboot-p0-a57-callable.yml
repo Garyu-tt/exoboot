@@ -1,0 +1,150 @@
+name: Exoboot callable A57 link witness
+
+on:
+  push:
+    branches: ['master', 'ci/exoboot-p0-linked-geometry-*']
+    paths:
+      - '.github/workflows/exoboot-p0-a57-callable.yml'
+      - 'tests/exoboot_p0_a57_callable.ld'
+      - 'tests/exoboot_p0_a57_linked_geometry.c'
+      - 'exoboot/core/p0_reservation_layout.h'
+      - 'exoboot/arch/aarch64/p0_native_return.S'
+  pull_request:
+    paths:
+      - '.github/workflows/exoboot-p0-a57-callable.yml'
+      - 'tests/exoboot_p0_a57_callable.ld'
+      - 'tests/exoboot_p0_a57_linked_geometry.c'
+      - 'exoboot/core/p0_reservation_layout.h'
+      - 'exoboot/arch/aarch64/p0_native_return.S'
+
+permissions:
+  contents: read
+
+jobs:
+  callable-link:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 8
+    env:
+      EXOBOOT_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      EXOBOOT_PR_BASE: ${{ github.event.pull_request.base.sha || '' }}
+      SKRILLEX_SHA: 9aa56e0427fbdef5d385c342381c569afa168abf
+      # Normal Cortex-A57 V2 object from Skrillex paired CI, not its separate stack-analysis profile.
+      SKRILLEX_WITNESS_SHA256: 3dadbdb5926491d3e0b50dde4072efa38b9227f430cf430a45d3ae5d657bd728
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Garyu-tt/skrillex
+          ref: ${{ env.SKRILLEX_SHA }}
+          path: _skrillex
+          persist-credentials: false
+      - name: Link and inspect without invoking the entry
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          test "$(uname -m)" = aarch64
+          exoboot_sha=$(git rev-parse HEAD)
+          [[ "$exoboot_sha" =~ ^[0-9a-f]{40}$ && "$exoboot_sha" == "$GITHUB_SHA" &&
+             "$EXOBOOT_SOURCE_HEAD" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            [[ "$EXOBOOT_PR_BASE" =~ ^[0-9a-f]{40}$ ]]
+            commit_headers=$(git cat-file -p "$exoboot_sha")
+            parents=$(awk 'NF == 0 {exit} $1 == "parent" {print $2}' <<<"$commit_headers")
+            [[ "$parents" == "$EXOBOOT_PR_BASE"$'\n'"$EXOBOOT_SOURCE_HEAD" ]]
+          else
+            [[ "$GITHUB_EVENT_NAME" == push && "$exoboot_sha" == "$EXOBOOT_SOURCE_HEAD" &&
+               -z "$EXOBOOT_PR_BASE" ]]
+          fi
+          test "$(git -C _skrillex rev-parse HEAD)" = "$SKRILLEX_SHA"
+          out="$RUNNER_TEMP/p0-callable"
+          report="$out/report"
+          mkdir -p "$report"
+          witness="$out/skrillex-preos-p0-witness.o"
+          make -j2 -C _skrillex BUILD_DIR="$out" PREOS_ARCH_FLAGS=-mcpu=cortex-a57 "$witness"
+          witness_digest=$(sha256sum < "$witness")
+          witness_digest=${witness_digest%% *}
+          [[ "$witness_digest" =~ ^[0-9a-f]{64}$ && "$witness_digest" == "$SKRILLEX_WITNESS_SHA256" ]]
+          cc -mcpu=cortex-a57 -c exoboot/arch/aarch64/p0_native_return.S -o "$out/native.o"
+          linked="$out/p0-callable-NOT-FIRMWARE.elf"
+          ld -z noexecstack --fatal-warnings --no-undefined \
+            -T tests/exoboot_p0_a57_callable.ld -Map="$report/link.map" \
+            -o "$linked" "$out/native.o" "$witness"
+          readelf -hW "$linked" > "$report/elf-header.txt"
+          readelf -lW "$linked" > "$report/segments.txt"
+          readelf -rW "$linked" > "$report/relocations.txt"
+          readelf -sW "$linked" > "$report/symbols.txt"
+          grep -Eq 'Type:[[:space:]]+EXEC ' "$report/elf-header.txt"
+          grep -Eq 'Machine:[[:space:]]+AArch64' "$report/elf-header.txt"
+          grep -Eq 'Entry point address:[[:space:]]+0x100000$' "$report/elf-header.txt"
+          grep -Fxq 'There are no relocations in this file.' "$report/relocations.txt"
+          unresolved=$(nm -u "$linked")
+          test -z "$unresolved"
+          awk '
+            $1 == "LOAD" {
+              n++
+              if ($5 != $6 || $5 ~ /^0x0+$/) bad = 1
+              if (NF == 9 && $7 == "R" && $8 == "E" && n == 1) rx++
+              else if (NF == 8 && $7 == "R" && n == 2) ro++
+              else bad = 1
+            }
+            $1 == "INTERP" || $1 == "DYNAMIC" { bad = 1 }
+            END { exit (bad || n != 2 || rx != 1 || ro != 1) }
+          ' "$report/segments.txt"
+          # Pass the validated linked entry, VMAs and extents as declarations only.
+          linked_entry=$(awk '/Entry point address:/ {print $NF}' "$report/elf-header.txt")
+          mapfile -t p0_loads < <(awk '$1 == "LOAD" {print $3, $5, $6}' "$report/segments.txt")
+          test "${#p0_loads[@]}" -eq 2
+          read -r rx_va rx_file rx_mem <<< "${p0_loads[0]}"
+          read -r ro_va ro_file ro_mem <<< "${p0_loads[1]}"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tests/exoboot_p0_a57_linked_geometry.c -o "$out/test-linked-geometry"
+          "$out/test-linked-geometry" "$linked_entry" "$rx_va" "$rx_file" "$rx_mem" \
+            "$ro_va" "$ro_file" "$ro_mem"
+          # Qualify complete symbol spans, not just the starts asserted by the linker script.
+          python3 - "$linked_entry" "$rx_va" "$rx_file" "$report/symbols.txt" <<'PY'
+          import sys
+          from pathlib import Path
+
+          entry, rx, size = (int(field, 16) for field in sys.argv[1:4])
+          wanted = ("exo_p0_native_return", "skr_exoboot_p0_witness_v2")
+          spans = {}
+          for line in Path(sys.argv[4]).read_text().splitlines():
+              fields = line.split()
+              if not fields or fields[-1] not in wanted:
+                  continue
+              name = fields[-1]
+              if (name in spans or len(fields) != 8 or fields[3:5] != ["FUNC", "GLOBAL"]
+                      or not fields[6].isdecimal()):
+                  raise SystemExit(f"invalid CI-only function record: {name}")
+              start, length = int(fields[1], 16), int(fields[2])
+              offset = start - rx
+              if (start % 4 or length <= 0 or length % 4
+                      or offset < 0 or offset > size or length > size - offset):
+                  raise SystemExit(f"CI-only function not wholly file-backed in RX: {name}")
+              spans[name] = (start, length)
+          if set(spans) != set(wanted) or spans[wanted[0]][0] != entry:
+              raise SystemExit("missing CI-only function or incorrect entry symbol")
+          first, second = sorted(spans.values())
+          if first[0] + first[1] > second[0]:
+              raise SystemExit("overlapping CI-only functions")
+          print(f"P0 CI-only function extents: entry={spans[wanted[0]][1]} witness={spans[wanted[1]][1]}")
+          PY
+          linked_digest=$(sha256sum < "$linked")
+          linked_digest=${linked_digest%% *}
+          [[ "$linked_digest" =~ ^[0-9a-f]{64}$ ]]
+          {
+            printf 'EXOBOOT_SOURCE=%s\nSKRILLEX_SOURCE=%s\n' "$exoboot_sha" "$SKRILLEX_SHA"
+            printf 'EXOBOOT_SOURCE_HEAD=%s\nEXOBOOT_PR_BASE=%s\n' \
+              "$EXOBOOT_SOURCE_HEAD" "${EXOBOOT_PR_BASE:-NOT_APPLICABLE}"
+            printf 'SKRILLEX_WITNESS_SHA256=%s\n' "$witness_digest"
+            printf 'ADDRESS_MAP=CI_ONLY\nHARDWARE=NOT_RUN\nIMAGE_EXECUTED=NO\nFIRMWARE=NOT_BUILT\n'
+            printf 'ELF_SHA256=%s\n' "$linked_digest"
+          } | tee "$report/provenance.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exoboot-a57-callable-map-NOT-FIRMWARE
+          path: ${{ runner.temp }}/p0-callable/report/
+          if-no-files-found: error

@@ -21,6 +21,11 @@
 #include <soc/t210.h>
 #include <soc/timer.h>
 
+#if defined(EXO_I2C_P0_OBSERVER)
+#include <soc/i2c_p0_observe.h>
+#include "../../exoboot/core/p0_i2c_config_sample.h"
+#endif
+
 #define I2C_PACKET_PROT_I2C  BIT(4)
 #define I2C_HEADER_CONT_XFER BIT(15)
 #define I2C_HEADER_REP_START BIT(16)
@@ -87,6 +92,28 @@
 
 /* I2C_1, 2, 3, 4, 5 and 6. */
 static const u16 _i2c_base_offsets[6] = { 0x0, 0x400, 0x500, 0x700, 0x1000, 0x1100 };
+
+#if defined(EXO_I2C_P0_OBSERVER)
+static uint32_t i2c_p0_tick(void *unused)
+{
+	(void)unused;
+	return get_tmr_us();
+}
+
+static enum exo_p0_sample i2c_p0_config_read(void *ctx)
+{
+	(void)ctx;
+	vu32 *base = (vu32 *)(I2C_BASE + (u32)_i2c_base_offsets[I2C_5]);
+	uint32_t cfg = base[I2C_CONFIG_LOAD];
+	uint32_t status = base[I2C_STATUS];
+	return exo_p0_i2c_config_sample(cfg, status, MSTR_CONFIG_LOAD, I2C_STATUS_BUSY);
+}
+
+enum exo_p0_wait_result i2c_p0_wait_config_load(uint32_t budget_us, uint32_t max_reads)
+{
+	return exo_p0_wait_bounded(i2c_p0_tick, i2c_p0_config_read, 0, budget_us, max_reads);
+}
+#endif
 
 static void _i2c_load_cfg_wait(vu32 *base)
 {
@@ -402,4 +429,3 @@ u8 i2c_recv_byte(u32 i2c_idx, u32 dev_addr, u32 reg)
 	i2c_recv_buf_small(&tmp, 1, i2c_idx, dev_addr, reg);
 	return tmp;
 }
-

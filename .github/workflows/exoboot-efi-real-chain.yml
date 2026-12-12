@@ -10,8 +10,12 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          sudo apt-get update
-          sudo apt-get install -y dosfstools mtools xorriso gcc-mingw-w64-x86-64
+          # Use only signed Ubuntu archives; ignore unrelated runner feeds.
+          ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+          test -s "$ubuntu_sources"
+          apt_scope=(-o "Dir::Etc::sourcelist=$ubuntu_sources" -o Dir::Etc::sourceparts=-)
+          sudo apt-get "${apt_scope[@]}" update
+          sudo apt-get "${apt_scope[@]}" install -y dosfstools mtools xorriso gcc-mingw-w64-x86-64
           cc -std=gnu11 -Wall -Wextra -Werror tests/exoboot_efi_real_chain.c -o /tmp/exo-chain
           printf '.text\n.globl efi_main\nefi_main:\n xor %%eax,%%eax\n ret\n' >/tmp/efi.S
           x86_64-w64-mingw32-gcc -nostdlib -Wl,--subsystem,10,--entry,efi_main,--image-base,0x400000,--file-alignment,512,--section-alignment,4096 -o /tmp/BOOTX64.EFI /tmp/efi.S

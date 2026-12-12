@@ -5,12 +5,24 @@
 #include <stdint.h>
 #include "skrillex/x64_run.h"
 #include "../exoboot/core/efi_context.h"
+#include "exoboot_efi_runtime_witness.h"
 #define BASE UINT64_C(0x100000)
 #define RAM_BYTES (384u*1024u*1024u)
 #define TABLE UINT64_C(0x40000000)
-#define LIMIT 100000000u
+#define DEFAULT_LIMIT 100000000u
+#define MAX_LIMIT 500000000u
 #define SERVICE_LIMIT 65536u
 #define TRACE_COUNT 64u
+#define WITNESS_STEPS 12000000u
+#define WITNESS_EXTENDED_STEPS 36000000u
+#define WITNESS_FOUR_MIB_STEPS 60000000u
+#ifndef EXO_EFI_WITNESS_BASE
+#define EXO_EFI_WITNESS_BASE UINT64_C(0x2800000)
+#endif
+#ifndef EXO_EFI_WITNESS_PAGES
+#define EXO_EFI_WITNESS_PAGES UINT64_C(16384)
+#endif
+#define WITNESS_MIB (1024u*1024u)
 struct instruction_trace {
     uint64_t pc,next,reg[16],flags,mem_address,mem_value;
     unsigned mem_width,byte_count,mem_valid;
@@ -33,7 +45,54 @@ static void to_cpu(SkrX64SystemState *s,const struct exo_efi_amd64_regs *r)
 }
 /* Diagnostic only. A reported compatibility stop is not a boot pass.
  * Only use the trusted distribution kernel acquired by CI. */
-static int probe(unsigned char *file,size_t n)
+static unsigned witness_bytes(unsigned steps)
+{
+    if(steps==WITNESS_STEPS)return 2u*WITNESS_MIB;
+    if(steps==WITNESS_EXTENDED_STEPS)return 3u*WITNESS_MIB;
+    if(steps==WITNESS_FOUR_MIB_STEPS)return 4u*WITNESS_MIB;
+#ifdef EXO_EFI_ENABLE_ARCH_EXTENDED_WITNESS
+    if(steps==72000000u)return 6u*WITNESS_MIB;
+    if(steps==120000000u)return 8u*WITNESS_MIB;
+    if(steps==200000000u)return 12u*WITNESS_MIB;
+    if(steps==300000000u)return 16u*WITNESS_MIB;
+    if(steps==500000000u)return 24u*WITNESS_MIB;
+#endif
+    return 0;
+}
+static int check_witness(const unsigned char *ram,const unsigned char *prefix,unsigned bytes)
+{
+    if(context.memory.exited)return 2;
+    for(size_t i=0;i<context.memory.count;i++){
+        const struct exo_efi_range *r=&context.memory.ranges[i];
+        if(r->base==EXO_EFI_WITNESS_BASE&&r->pages==EXO_EFI_WITNESS_PAGES&&r->type==EXO_EFI_LOADER_CODE){
+            if(r->base<BASE||r->base-BASE>RAM_BYTES||bytes>RAM_BYTES-(r->base-BASE)||
+               (bytes+4095u)/4096u>r->pages)return 2;
+            const unsigned char *out=ram+(size_t)(r->base-BASE);
+            for(size_t n=0;n<bytes;n++){
+                if(out[n]!=prefix[n]){
+                    printf("LINUX_EFI_WITNESS match=0 first_difference=%zu\n",n);
+                    return 2;
+                }
+            }
+            printf("LINUX_EFI_WITNESS match=1 bytes=%u\n",bytes);
+            return 0;
+        }
+    }
+    return 2;
+}
+static void report_runtime_shape(void)
+{
+    static const char *const shape[]={"unreadable","absent","placeholder","unqualified"};
+    struct exo_efi_runtime_reading sample=exo_efi_observe_runtime(
+        &context.services.memory,context.system);
+    if(sample.shape==EXO_RT_SHAPE_PLACEHOLDER||sample.shape==EXO_RT_SHAPE_UNQUALIFIED)
+        printf("LINUX_EFI_RUNTIME state=%s signature=%llx getvariable=%llx\n",
+            shape[sample.shape],(unsigned long long)sample.signature,
+            (unsigned long long)sample.get_variable);
+    else
+        printf("LINUX_EFI_RUNTIME state=%s\n",shape[sample.shape]);
+}
+static int probe(unsigned char *file,size_t n,unsigned limit,const unsigned char *prefix)
 {
     if(n<0x206||memcmp(file+0x202,"HdrS",4)||memcmp(file,"MZ",2))return 2;
     uint32_t pe=exo_pe_u32(file+60);
@@ -45,7 +104,7 @@ static int probe(unsigned char *file,size_t n)
         exo_pe_u32(o+32),exo_pe_u32(o+36),exo_pe_u16(file+pe+6));
     struct exo_efi_pe_info info;
     if(exo_efi_pe_inspect(file,n,EXO_PE_X64,&info)){
-        puts("LINUX_EFI_STOP stage=pe_inspect retired=0");return 0;
+        puts("LINUX_EFI_STOP stage=pe_inspect retired=0");return prefix?2:0;
     }
     unsigned dirs=exo_pe_u32(o+108);
     printf("LINUX_EFI_PE flags=%x reloc_rva=%x reloc_size=%u\n",
@@ -54,11 +113,12 @@ static int probe(unsigned char *file,size_t n)
     if(!ram||!stage){free(ram);free(stage);return 2;}
     unsigned char guid[16]={1};
     if(exo_efi_context_init_policy(&context,ram,RAM_BYTES,BASE,file,n,stage,info.image_size,guid,1)){
-        puts("LINUX_EFI_STOP stage=context_map retired=0");free(stage);free(ram);return 0;
+        puts("LINUX_EFI_STOP stage=context_map retired=0");free(stage);free(ram);return prefix?2:0;
     }
     free(stage);
     printf("LINUX_EFI_MAPPED base=%llx entry=%llx\n",(unsigned long long)context.image_base,
         (unsigned long long)context.initial.rip);
+    report_runtime_shape();
     exo_efi_mem_put(tables,(TABLE+4096)|3,8);
     exo_efi_mem_put(tables+4096,(TABLE+8192)|3,8);
     for(unsigned i=0;i<193;i++)exo_efi_mem_put(tables+8192+i*8,((uint64_t)i*0x200000)|0x83,8);
@@ -72,7 +132,7 @@ static int probe(unsigned char *file,size_t n)
     unsigned steps=0,calls=0;
     struct instruction_trace recent[TRACE_COUNT]={0};
     unsigned stop_reported=0;
-    while(steps<LIMIT&&calls<SERVICE_LIMIT){
+    while(steps<limit&&calls<SERVICE_LIMIT){
         struct exo_efi_amd64_regs regs;from_cpu(&cpu,&regs);
         if((cpu.cr3_loaded&&cpu.cr3!=TABLE)||context.memory.exited){
             printf("LINUX_EFI_STOP stage=%s retired=%u calls=%u\n",
@@ -93,7 +153,16 @@ static int probe(unsigned char *file,size_t n)
         unsigned map_query=boot_call&&slot==EXO_EFI_BS_GET_MEMORY_MAP;
         int map_size_valid=map_query&&!exo_efi_call_read64(&context.services.memory,map_size_ptr,&map_capacity);
         uint64_t old_key=context.memory.key,output_ptr=regs.r9;
+        /* Record only the bounded guest GUID, without supplying any protocol. */
+        unsigned locate_query=boot_call&&slot==EXO_EFI_BS_LOCATE_PROTOCOL;
+        unsigned char locate_guid[16];
+        int locate_valid=locate_query&&!exo_gmem_read(&context.guest,regs.rcx,locate_guid,sizeof locate_guid);
         int rc=exo_efi_context_step(&context,&regs);
+        if(locate_valid&&rc==1){
+            printf("LINUX_EFI_LOCATE_GUID retired=%u bytes=",steps);
+            for(unsigned i=0;i<sizeof locate_guid;i++)printf("%02x",(unsigned)locate_guid[i]);
+            printf(" status=%llx\n",(unsigned long long)regs.rax);
+        }
         if(map_query&&rc==1){
             uint64_t size=0,desc=0;
             int size_valid=!exo_efi_call_read64(&context.services.memory,map_size_ptr,&size);
@@ -158,7 +227,7 @@ static int probe(unsigned char *file,size_t n)
         }
     }
     if(!stop_reported)printf("LINUX_EFI_STOP stage=%s retired=%u calls=%u\n",
-        steps==LIMIT?"budget":"service_budget",steps,calls);
+        steps==limit?"budget":"service_budget",steps,calls);
     unsigned count=steps<TRACE_COUNT?steps:TRACE_COUNT;
     for(unsigned i=0;i<count;i++){
         const struct instruction_trace *trace=&recent[(steps-count+i)%TRACE_COUNT];
@@ -183,11 +252,42 @@ static int probe(unsigned char *file,size_t n)
         for(size_t j=0;j<15&&j<remain;j++)printf("%02x",ram[off+j]);
         puts("");
     }
-    free(ram);return 0;
+    int rc=0;
+    if(prefix){
+        if(stop_reported||steps!=limit||calls!=12)
+            rc=2;
+        else
+            rc=check_witness(ram,prefix,witness_bytes(limit));
+        if(rc)fputs("decompression witness not established\n",stderr);
+    }
+    free(ram);return rc;
+}
+static int parse_limit(const char *s,unsigned *limit)
+{
+    unsigned value=0;
+    if(!*s)return -1;
+    for(;*s;s++){
+        if(*s<'0'||*s>'9')return -1;
+        unsigned digit=(unsigned)(*s-'0');
+        if(value>(MAX_LIMIT-digit)/10)return -1;
+        value=value*10+digit;
+    }
+    if(!value)return -1;
+    *limit=value;
+    return 0;
 }
 int main(int argc,char **argv)
 {
-    if(argc!=2)return 2;
+    unsigned limit=DEFAULT_LIMIT;
+    if(argc<2||argc>4||(argc>=3&&parse_limit(argv[2],&limit))||
+       (argc==4&&!witness_bytes(limit))){
+        fprintf(stderr,"usage: %s KERNEL.efi [MAX_STEPS (1..%u) [PREFIX (only at %u, %u or %u)]]\n",
+            argv[0],MAX_LIMIT,WITNESS_STEPS,WITNESS_EXTENDED_STEPS,WITNESS_FOUR_MIB_STEPS);
+#ifdef EXO_EFI_ENABLE_ARCH_EXTENDED_WITNESS
+        fputs("This Arch diagnostic build also accepts 6 MiB at 72000000, 8 MiB at 120000000, 12 MiB at 200000000, 16 MiB at 300000000 or 24 MiB at 500000000 steps.\n",stderr);
+#endif
+        return 2;
+    }
     FILE *f=fopen(argv[1],"rb");if(!f)return 2;
     if(fseek(f,0,SEEK_END)){fclose(f);return 2;}
     long size=ftell(f);
@@ -196,6 +296,16 @@ int main(int argc,char **argv)
     if(!p){fclose(f);return 2;}
     size_t n=fread(p,1,(size_t)size,f);
     int closed=fclose(f);
-    int rc=closed||n!=(size_t)size?2:probe(p,n);
-    free(p);return rc;
+    unsigned char *prefix=NULL;
+    if(!closed&&n==(size_t)size&&argc==4){
+        FILE *ref=fopen(argv[3],"rb");
+        unsigned bytes=witness_bytes(limit);
+        prefix=malloc(bytes);
+        if(!ref||!prefix||fread(prefix,1,bytes,ref)!=bytes||
+           fgetc(ref)!=EOF||ferror(ref)||memcmp(prefix,"\x7f""ELF",4))closed=1;
+        if(ref&&fclose(ref))closed=1;
+        if(closed)fprintf(stderr,"expected exactly %u MiB of reference ELF prefix\n",bytes/WITNESS_MIB);
+    }
+    int rc=closed||n!=(size_t)size?2:probe(p,n,limit,prefix);
+    free(prefix);free(p);return rc;
 }

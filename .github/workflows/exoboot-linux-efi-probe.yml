@@ -2,6 +2,10 @@ name: Exoboot Linux EFI compatibility probe
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
+env:
+  UBUNTU_KERNEL_SHA256: 83c9ad01c3198d234cdf451e416bb10f969c369b04855be1b5bcf9133b0c13cd
+  UBUNTU_APT_SOURCES: /etc/apt/sources.list.d/ubuntu.sources
+  SKRILLEX_DIAGNOSTIC_SHA: 9aa56e0427fbdef5d385c342381c569afa168abf
 jobs:
   probe:
     runs-on: ubuntu-24.04
@@ -13,24 +17,25 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Garyu-tt/skrillex
-          ref: 0e2edf586b41e7d48c774623d9a4163858a62f6a
+          ref: ${{ env.SKRILLEX_DIAGNOSTIC_SHA }}
           path: _skr
           persist-credentials: false
       - run: |
-          sudo apt-get update
-          pkg=$(apt-cache depends linux-image-generic | awk '/Depends: linux-image-[0-9].*-generic$/ {print $2; exit}')
-          test -n "$pkg"
+          test -s "$UBUNTU_APT_SOURCES"
+          sudo apt-get -o "Dir::Etc::sourcelist=$UBUNTU_APT_SOURCES" -o Dir::Etc::sourceparts=- update
+          pkg=linux-image-6.8.0-155-generic=6.8.0-155.155
           mkdir -p /tmp/kernel-probe
           cd /tmp/kernel-probe
-          apt-get download "$pkg"
+          apt-get -o "Dir::Etc::sourcelist=$UBUNTU_APT_SOURCES" -o Dir::Etc::sourceparts=- download "$pkg"
           dpkg-deb -f ./*.deb Package Version
           dpkg-deb -x ./*.deb root
           mapfile -t kernels < <(find root/boot -maxdepth 1 -type f -name 'vmlinuz-*')
           test "${#kernels[@]}" -eq 1
           cp "${kernels[0]}" /tmp/linux.efi
           sha256sum /tmp/linux.efi
-          echo '83c9ad01c3198d234cdf451e416bb10f969c369b04855be1b5bcf9133b0c13cd  /tmp/linux.efi' | sha256sum -c -
+          printf '%s  %s\n' "$UBUNTU_KERNEL_SHA256" /tmp/linux.efi | sha256sum -c -
       - run: |
+          python3 -B -m unittest discover -s tests -p test_linux_efi_verify_trace.py
           python3 _skr/tools/amd64_license_closure.py > /tmp/closure.json
           python3 - <<'PY'
           import json
@@ -44,17 +49,19 @@ jobs:
           cc -std=c11 -O2 -Wall -Wextra -Werror -I_skr/include tests/exoboot_linux_efi_probe.c "${sources[@]}" -lm -o /tmp/exo-linux-probe
           set -o pipefail
           timeout 600 /tmp/exo-linux-probe /tmp/linux.efi | tee /tmp/linux-probe.log
+          python3 tools/linux-efi-verify-trace.py --sha256 "$UBUNTU_KERNEL_SHA256" /tmp/linux.efi /tmp/linux-probe.log
           grep '^LINUX_EFI_INPUT ' /tmp/linux-probe.log
           grep '^LINUX_EFI_MAPPED ' /tmp/linux-probe.log
+          grep -Fx 'LINUX_EFI_RUNTIME state=placeholder signature=0 getvariable=0' /tmp/linux-probe.log
           grep '^LINUX_EFI_STOP ' /tmp/linux-probe.log
           grep '^LINUX_EFI_FINAL ' /tmp/linux-probe.log
           python3 - <<'PY'
           import re
           log=open('/tmp/linux-probe.log').read()
           m=re.search(r'^LINUX_EFI_STOP .*retired=(\d+)',log,re.M)
-          assert m and int(m.group(1))>4999988, "Linux must cross the previous five-million-step ceiling"
-          if re.search(r'^LINUX_EFI_STOP stage=budget ',log,re.M):
-              assert int(m.group(1))==100000000, "Unexpected retirement ceiling"
+          assert m and int(m.group(1))==100000000, "Candidate must reach the 100-million-instruction diagnostic ceiling"
+          assert re.search(r'^LINUX_EFI_STOP stage=budget retired=100000000 calls=12$',log,re.M), "Expected budget stop, not a guest exit or CPU error"
+          assert re.findall(r'^LINUX_EFI_RUNTIME .*$',log,re.M)==["LINUX_EFI_RUNTIME state=placeholder signature=0 getvariable=0"], "Expected the unauthenticated placeholder, not working Runtime Services"
           assert len(re.findall(r'^LINUX_EFI_STOP ',log,re.M))==1, "Missing or duplicate terminal record"
           assert re.search(r'^LINUX_EFI_MAP .*desc=40 desc_valid=1 status=8000000000000005 ',log,re.M), "Missing size-probe descriptor geometry"
           assert re.search(r'^LINUX_EFI_MAP .*desc=40 desc_valid=1 status=0 ',log,re.M), "Missing successful Linux memory map"
@@ -65,3 +72,86 @@ jobs:
               assert traces[-1][1]=='0', "Missing last retired transition to null"
           PY
           echo 'Diagnostic completed; this is NOT a Linux boot PASS'
+      - name: Check bounded decompression output against native Zstandard
+        if: github.event_name != 'push'
+        run: |
+          set -euo pipefail
+          sudo apt-get -o "Dir::Etc::sourcelist=$UBUNTU_APT_SOURCES" -o Dir::Etc::sourceparts=- install -y --no-install-recommends zstd libzstd1
+          python3 tools/linux-efi-zstd-prefix.py --mib 4 /tmp/linux.efi /tmp/expected-prefix.elf
+          timeout 280 /tmp/exo-linux-probe /tmp/linux.efi 60000000 /tmp/expected-prefix.elf > /tmp/prefix-witness.log
+          python3 tools/linux-efi-verify-trace.py --sha256 "$UBUNTU_KERNEL_SHA256" /tmp/linux.efi /tmp/prefix-witness.log
+          grep -Fx 'LINUX_EFI_STOP stage=budget retired=60000000 calls=12' /tmp/prefix-witness.log
+          grep -Fx 'LINUX_EFI_WITNESS match=1 bytes=4194304' /tmp/prefix-witness.log
+          grep -E '^LINUX_EFI_(RUNTIME|ALLOC_OK|MAP|SERVICE|PROGRESS|STOP|WITNESS|FINAL) ' /tmp/prefix-witness.log > /tmp/x86-efi-guest-trace.txt
+          test "$(grep -c '^LINUX_EFI_SERVICE ' /tmp/x86-efi-guest-trace.txt)" -eq 12
+          test "$(grep -c '^LINUX_EFI_PROGRESS ' /tmp/x86-efi-guest-trace.txt)" -eq 60
+          head -c 4 /tmp/expected-prefix.elf > /tmp/truncated-prefix.elf
+          result=0
+          /tmp/exo-linux-probe /tmp/linux.efi 60000000 /tmp/truncated-prefix.elf > /tmp/rejected-prefix.log 2>&1 || result=$?
+          test "$result" -eq 2
+          grep -Fx 'expected exactly 4 MiB of reference ELF prefix' /tmp/rejected-prefix.log
+          ! grep -q '^LINUX_EFI_INPUT\|^LINUX_EFI_WITNESS' /tmp/rejected-prefix.log
+      - name: Share the pinned public Ubuntu EFI input with the arm64 job
+        if: github.event_name != 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: exoboot-public-ubuntu-efi-fixture
+          path: |
+            /tmp/linux.efi
+            /tmp/x86-efi-guest-trace.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+          overwrite: true
+
+  probe-arm64:
+    if: github.event_name != 'push'
+    needs: probe
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Garyu-tt/skrillex
+          ref: ${{ env.SKRILLEX_DIAGNOSTIC_SHA }}
+          path: _skr
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: exoboot-public-ubuntu-efi-fixture
+          path: /tmp/exoboot-efi-fixture
+      - name: Compare the pinned AMD64 guest prefix on a native ARM host
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          image=/tmp/exoboot-efi-fixture/linux.efi
+          printf '%s  %s\n' "$UBUNTU_KERNEL_SHA256" "$image" | sha256sum -c -
+          test -s "$UBUNTU_APT_SOURCES"
+          sudo apt-get -o "Dir::Etc::sourcelist=$UBUNTU_APT_SOURCES" -o Dir::Etc::sourceparts=- update
+          sudo apt-get -o "Dir::Etc::sourcelist=$UBUNTU_APT_SOURCES" -o Dir::Etc::sourceparts=- install -y --no-install-recommends zstd libzstd1
+          python3 _skr/tools/amd64_license_closure.py > /tmp/closure-arm64.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open('/tmp/closure-arm64.json'))
+          assert len(r['files'])==34
+          assert all(f['spdx']==['GPL-2.0-or-later'] for f in r['files'])
+          assert set(open('tests/exoboot_skrillex_sources.txt').read().split())=={f['path'] for f in r['files'] if f['path'].endswith('.c')}
+          PY
+          mapfile -t sources < tests/exoboot_skrillex_sources.txt
+          sources=("${sources[@]/#/_skr/}")
+          cc -std=c11 -O2 -Wall -Wextra -Werror -I_skr/include tests/exoboot_linux_efi_probe.c "${sources[@]}" -lm -o /tmp/exo-linux-probe-arm64
+          python3 tools/linux-efi-zstd-prefix.py --mib 4 "$image" /tmp/expected-prefix-arm64.elf
+          timeout 280 /tmp/exo-linux-probe-arm64 "$image" 60000000 /tmp/expected-prefix-arm64.elf > /tmp/arm64-prefix.log
+          grep -Fx 'LINUX_EFI_RUNTIME state=placeholder signature=0 getvariable=0' /tmp/arm64-prefix.log
+          python3 tools/linux-efi-verify-trace.py --sha256 "$UBUNTU_KERNEL_SHA256" "$image" /tmp/arm64-prefix.log
+          grep -Fx 'LINUX_EFI_STOP stage=budget retired=60000000 calls=12' /tmp/arm64-prefix.log
+          grep -Fx 'LINUX_EFI_WITNESS match=1 bytes=4194304' /tmp/arm64-prefix.log
+          grep -E '^LINUX_EFI_(RUNTIME|ALLOC_OK|MAP|SERVICE|PROGRESS|STOP|WITNESS|FINAL) ' /tmp/arm64-prefix.log > /tmp/arm64-efi-guest-trace.txt
+          test "$(grep -c '^LINUX_EFI_SERVICE ' /tmp/arm64-efi-guest-trace.txt)" -eq 12
+          test "$(grep -c '^LINUX_EFI_PROGRESS ' /tmp/arm64-efi-guest-trace.txt)" -eq 60
+          diff -u /tmp/exoboot-efi-fixture/x86-efi-guest-trace.txt /tmp/arm64-efi-guest-trace.txt
+          echo 'AMD64 guest service and checkpoint trace matches byte-for-byte on both hosts'

@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Garyu-tt/skrillex
-          ref: 56ff45932c70bad14da076b6cfdf31323f671e40
+          ref: 1ec6b021879e220d9e1e18f8cd00e564f807cdae
           path: skrillex
           persist-credentials: false
       # Verify the receiver license as well as the wire ABI.
@@ -36,6 +36,7 @@ jobs:
     container: devkitpro/devkitarm:20260610
     steps:
       - uses: actions/checkout@v4
+        id: firmware_checkout
         with:
           persist-credentials: false
       - name: Build actual BPMP and Nyx firmware
@@ -44,15 +45,70 @@ jobs:
           set -euo pipefail
           export PATH="$DEVKITARM/bin:$PATH"
           arm-none-eabi-gcc --version
-          make -j2
+          make -j2 EXOBOOT_LINK_MAPS=1
+          # The BPMP map artifact must be backed by ARM32 linked ELFs.
+          # This classifies build evidence; it is not A57 or hardware acceptance.
+          for elf in build/hekate/hekate.elf build/nyx/nyx.elf; do
+            printf 'Checking BPMP ELF header: %s\n' "$elf"
+            header=$(LC_ALL=C "$DEVKITARM/bin/arm-none-eabi-readelf" -hW "$elf")
+            printf '%s\n' "$header"
+            awk '
+              $1 == "Class:"   { classes++; if ($2 == "ELF32") arm32++ }
+              $1 == "Machine:" { machines++; if (NF == 2 && $2 == "ARM") arm++ }
+              $1 == "Type:"    { types++; if ($2 == "EXEC") executable++ }
+              END { exit !(classes == 1 && machines == 1 && types == 1 &&
+                           arm32 == 1 && arm == 1 && executable == 1) }
+            ' <<< "$header" || { printf 'Expected an ARM32 executable: %s\n' "$elf" >&2; exit 1; }
+          done
           test -s output/hekate.bin
           test -s output/hekate_unc.bin
           test -s output/nyx.bin
           test "$(wc -c < output/hekate.bin)" -le 126296
           test "$(wc -c < output/hekate_unc.bin)" -le 140288
           sha256sum output/hekate*.bin output/nyx.bin
+      - name: Record checksums and source inside the firmware artifact
+        shell: bash
+        env:
+          CHECKED_OUT_SOURCE_SHA: ${{ steps.firmware_checkout.outputs.commit }}
+        run: |
+          set -euo pipefail
+          source_sha=${CHECKED_OUT_SOURCE_SHA:?checkout did not return a commit}
+          [[ "$source_sha" =~ ^[0-9a-f]{40}$ ]]
+          test "$source_sha" = "$GITHUB_SHA"
+          compiler=$("$DEVKITARM/bin/arm-none-eabi-gcc" --version | sed -n '1p')
+          test -n "$compiler"
+          (
+            cd output
+            payload=(hekate.bin hekate_unc.bin nyx.bin libsys_lp0.bso libsys_minerva.bso module_sample.bso)
+            for file in "${payload[@]}"; do test -s "$file"; done
+            sha256sum -- "${payload[@]}" > SHA256SUMS
+            sha256sum --strict --check SHA256SUMS
+            printf 'source_commit=%s\nworkflow_run=%s\ncompiler=%s\nqualification=experimental-build-only\n' \
+              "$source_sha" "$GITHUB_RUN_ID" "$compiler" > BUILD_INFO.txt
+            cat BUILD_INFO.txt
+          )
       - uses: actions/upload-artifact@v4
         with:
           name: exoboot-experimental-firmware
           path: output/
+          if-no-files-found: error
+      - name: Record BPMP and Nyx linker maps separately
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s build/hekate/hekate.map
+          test -s build/nyx/nyx.map
+          grep -Fq 'Linker script and memory map' build/hekate/hekate.map
+          grep -Fq 'Linker script and memory map' build/nyx/nyx.map
+          mkdir -p link-map-evidence
+          cp build/hekate/hekate.map build/nyx/nyx.map output/BUILD_INFO.txt link-map-evidence/
+          (
+            cd link-map-evidence
+            sha256sum hekate.map nyx.map > SHA256SUMS
+            sha256sum --strict --check SHA256SUMS
+          )
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exoboot-bpmp-link-maps-NOT-AARCH64
+          path: link-map-evidence/
           if-no-files-found: error
