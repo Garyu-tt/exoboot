@@ -10,6 +10,7 @@ int ub_bdk_admit(const struct pr_snapshot *s,unsigned proofs)
 #include <soc/t210.h>
 #include <soc/timer.h>
 #include <usb/usb_session.h>
+#include "meapi_uphy_prepare_bdk.h"
 struct ub_bdk_context {int (*proofs)(void *,unsigned *);void *ctx;uint32_t token;};
 static int ready(void *arg)
 {
@@ -69,6 +70,14 @@ enum ub_result ub_bdk_initialize(struct ub_transaction *t,
 {
     if(!proofs||!t||t->phase!=UB_PHASE_IDLE)return UB_INVALID;
     if(!exo_usb_phy_held(&exo_usb_gadget_session,phy_token))return UB_BLOCKED;
+    /* Slow I2C qualification before starting the time-sensitive calibration.
+     * The existing per-operation readiness checks still protect CAR, mux
+     * and external ownership. No PMIC changes are performed here. */
+    unsigned proof=0;struct up_prep_sample sample;
+    if(!proofs(ctx,&proof)||!exo_usb_phy_held(&exo_usb_gadget_session,phy_token)||
+       !up_bdk_capture(&sample)||sample.status.obstacles||
+       !ub_bdk_admit(&sample.resource,proof)||
+       !exo_usb_phy_held(&exo_usb_gadget_session,phy_token))return UB_BLOCKED;
     struct ub_bdk_context c={proofs,ctx,phy_token};
     const struct ub_lane_ops l={ready,mux,read_lane,write_lane};
     const struct ub_ops p={ready,read_pll,write_pll,wait_us};

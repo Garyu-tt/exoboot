@@ -55,6 +55,7 @@
 #include <net/meapi_wlan.h>
 #include <net/meapi_pcie_supply.h>
 #include <net/meapi_uphy_clock.h>
+#include <net/meapi_uphy_prepare_bdk.h>
 #include <power/max77620.h>
 #include <soc/i2c.h>
 #include "../../../bootloader/skrillex_route.h"
@@ -3523,57 +3524,35 @@ static bool _exo_admin_pcie_evidence(u32 words[8])
     words[6]=e.plle_aux;words[7]=e.decoded;
     return true;
 }
-static int _exo_supply_snapshot(void *ctx,struct pr_snapshot *out)
-{
-    (void)ctx;return pr_bdk_capture(out);
-}
-static int _exo_supply_read(void *ctx,enum pr_supply_reg reg,uint8_t *out)
-{
-    (void)ctx;
-    static const u8 addresses[PR_SUPPLY_COUNT]={
-        MAX77620_REG_SD3,MAX77620_REG_SD3_CFG,MAX77620_REG_STATSD,
-        MAX77620_REG_LDO1_CFG,MAX77620_REG_LDO1_CFG2};
-    if((unsigned)reg>=PR_SUPPLY_COUNT)return 0;
-    return !i2c_recv_buf_small(out,1,I2C_5,MAX77620_I2C_ADDR,addresses[reg]);
-}
+
+
 static bool _exo_admin_pcie_supplies(u32 words[8])
 {
     if(!disp_init_done||do_auto_reload||!exo_passive_trial||!exo_mux_trial)return false;
     struct pr_board_profile board;
     struct pr_supply_evidence e;
     if(!pr_bdk_board_profile(GP_HIDREV_MAJOR_T210B01,&board)||
-       !pr_supply_capture(_exo_supply_snapshot,_exo_supply_read,NULL,&e))return false;
+       !pr_supply_capture(up_bdk_snapshot,up_bdk_supply,NULL,&e))return false;
     words[0]=board.chip;words[1]=e.flags;words[2]=board.board;
     for(unsigned i=0;i<PR_SUPPLY_COUNT;i++)words[3+i]=e.raw[i];
     return true;
 }
-static int _exo_uphy_clock_read(void *ctx,uint32_t *out)
-{
-    (void)ctx;*out=CLOCK(UB_MGMT_CAR_OFFSET);return 1;
-}
+
 static bool _exo_admin_uphy_clock(u32 words[4])
 {
     if(!disp_init_done||do_auto_reload||!exo_passive_trial||!exo_mux_trial)return false;
     struct ub_clock_evidence e;struct pr_board_profile b;
-    if(!ub_clock_capture(_exo_supply_snapshot,_exo_uphy_clock_read,NULL,&e)||
+    if(!ub_clock_capture(up_bdk_snapshot,up_bdk_clock,NULL,&e)||
        !pr_bdk_board_profile(e.resource.chip,&b))return false;
     words[0]=e.resource.chip;words[1]=e.resource.flags;words[2]=b.board;words[3]=e.raw;
     return true;
 }
-static int _exo_fps_read(void *ctx,enum pr_fps_reg reg,uint8_t *out)
-{
-    (void)ctx;
-    static const u8 addresses[PR_FPS_COUNT]={
-        MAX77620_REG_FPS_SD3,MAX77620_REG_FPS_LDO1,MAX77620_REG_FPS_CFG0,
-        MAX77620_REG_FPS_CFG1,MAX77620_REG_FPS_CFG2};
-    if((unsigned)reg>=PR_FPS_COUNT)return 0;
-    return !i2c_recv_buf_small(out,1,I2C_5,MAX77620_I2C_ADDR,addresses[reg]);
-}
+
 static bool _exo_admin_pcie_fps(u32 words[8])
 {
     if(!disp_init_done||do_auto_reload||!exo_passive_trial||!exo_mux_trial)return false;
     struct pr_fps_evidence e;struct pr_board_profile b;
-    if(!pr_fps_capture(_exo_supply_snapshot,_exo_fps_read,NULL,&e)||
+    if(!pr_fps_capture(up_bdk_snapshot,up_bdk_fps,NULL,&e)||
        !pr_bdk_board_profile(GP_HIDREV_MAJOR_T210B01,&b))return false;
     words[0]=b.chip;words[1]=e.flags;words[2]=b.board;
     for(unsigned i=0;i<PR_FPS_COUNT;i++)words[3+i]=e.raw[i];

@@ -38,4 +38,34 @@ static inline int up_prep_evaluate(const struct pr_snapshot *r,
     if((r->flags&PR_POWER_PREPARED)!=PR_POWER_PREPARED)v.obstacles|=UP_PREP_PRIVATE;
     *out=v;return 1;
 }
+/* Serialize with other PMIC/CAR users. Double samples are bounded,
+ * not a proof of electrical isolation or atomic hardware observation. */
+struct up_prep_ops {
+    pr_supply_snapshot snapshot;
+    pr_supply_read supply;
+    pr_fps_read fps;
+    int (*clock)(void *,uint32_t *);
+};
+struct up_prep_sample {
+    struct pr_snapshot resource;
+    struct pr_supply_evidence supply;
+    struct pr_fps_evidence fps;
+    struct ub_clock_evidence clock;
+    struct up_prep_status status;
+};
+static inline int up_prep_capture(const struct up_prep_ops *o,void *ctx,
+    struct up_prep_sample *out)
+{
+    struct up_prep_sample v={0};struct pr_snapshot end;
+    if(!o||!out||!o->snapshot||!o->supply||!o->fps||!o->clock||
+       !o->snapshot(ctx,&v.resource)||v.resource.chip!=2||
+       !pr_supply_capture(o->snapshot,o->supply,ctx,&v.supply)||
+       !pr_fps_capture(o->snapshot,o->fps,ctx,&v.fps)||
+       !ub_clock_capture(o->snapshot,o->clock,ctx,&v.clock)||
+       !o->snapshot(ctx,&end)||end.chip!=v.resource.chip||
+       end.flags!=v.resource.flags||
+       !up_prep_evaluate(&v.resource,&v.supply,&v.fps,&v.clock,&v.status))
+        return 0;
+    *out=v;return 1;
+}
 #endif
