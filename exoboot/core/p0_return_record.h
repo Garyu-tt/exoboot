@@ -13,17 +13,29 @@ struct exo_p0_return_record {
 /* Byte codec for a stable, owner-synchronized snapshot only. It does not
  * publish to shared memory, synchronize caches, own a lease or attest to
  * entry and recovery. The firmware's V1 launch trailer is unchanged. */
+/* Use two 32-bit lanes so ARMv4T does not need variable-width 64-bit
+ * shift helpers (while keeping the exact little-endian record). */
+static inline uint32_t exo_p0_return_read32(const uint8_t *in)
+{
+    return (uint32_t)in[0] | (uint32_t)in[1] << 8 |
+           (uint32_t)in[2] << 16 | (uint32_t)in[3] << 24;
+}
+static inline void exo_p0_return_write32(uint8_t *out, uint32_t value)
+{
+    out[0] = (uint8_t)value;
+    out[1] = (uint8_t)(value >> 8);
+    out[2] = (uint8_t)(value >> 16);
+    out[3] = (uint8_t)(value >> 24);
+}
 static inline uint64_t exo_p0_return_read64(const uint8_t *in)
 {
-    uint64_t x = 0;
-    for (unsigned k = 0; k < 8; ++k)
-        x |= (uint64_t)in[k] << (8 * k);
-    return x;
+    return (uint64_t)exo_p0_return_read32(in) |
+           ((uint64_t)exo_p0_return_read32(in + 4) << 32);
 }
 static inline void exo_p0_return_write64(uint8_t *out, uint64_t value)
 {
-    for (unsigned k = 0; k < 8; ++k)
-        out[k] = (uint8_t)(value >> (8 * k));
+    exo_p0_return_write32(out, (uint32_t)value);
+    exo_p0_return_write32(out + 4, (uint32_t)(value >> 32));
 }
 
 static inline unsigned exo_p0_return_phase_wire(enum exo_p0_peer_phase phase)
@@ -73,7 +85,11 @@ static inline int exo_p0_return_record_read(const uint8_t *in, size_t len,
     if (!id.launch || !id.reservation || !id.generation ||
         (phase != EXO_P0_PEER_COMPLETED && value))
         return 0;
-    *out = (struct exo_p0_return_record){{id, phase}, value};
+    out->observation.identity.launch = id.launch;
+    out->observation.identity.reservation = id.reservation;
+    out->observation.identity.generation = id.generation;
+    out->observation.phase = phase;
+    out->value = value;
     return 1;
 }
 #endif
