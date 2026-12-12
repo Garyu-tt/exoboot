@@ -12,3 +12,102 @@ jobs:
       - run: |
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_guest_memory.c -o /tmp/exo-gmem
           /tmp/exo-gmem
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_virtqueue_split.c -o /tmp/exo-vq
+          /tmp/exo-vq
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_virtio_net.c -o /tmp/exo-vn
+          /tmp/exo-vn
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_virtio_net_config.c -o /tmp/exo-vnc
+          /tmp/exo-vnc
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_network_session.c bdk/net/meapi_wlan.c -o /tmp/exo-ns
+          /tmp/exo-ns
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_network_fabric.c bdk/net/meapi_wlan.c -o /tmp/exo-nf
+          /tmp/exo-nf
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_network_transport.c bdk/net/meapi_wlan.c -o /tmp/exo-nt
+          /tmp/exo-nt
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_network_backend.c bdk/net/meapi_wlan.c bdk/net/meapi_fullmac.c -o /tmp/exo-nb
+          /tmp/exo-nb
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_runtime.c -o /tmp/exo-wr
+          /tmp/exo-wr
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_memory.c -o /tmp/exo-wm
+          /tmp/exo-wm
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_diag_format.c exoboot/core/wlan_diag_format.c -o /tmp/exo-wdf
+          /tmp/exo-wdf
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_eapol.c exoboot/core/wlan_eapol.c -o /tmp/exo-we
+          /tmp/exo-we
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_meapi_msgbuf_replay.c -o /tmp/exo-msgbuf
+          /tmp/exo-msgbuf
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_meapi_escan.c bdk/net/meapi_wlan.c bdk/net/meapi_fullmac.c -o /tmp/exo-escan-san
+          /tmp/exo-escan-san
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_keyboard.c -o /tmp/exo-wk
+          /tmp/exo-wk
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_ipmi_settings.c -o /tmp/exo-im
+          /tmp/exo-im
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_ipmi_ipv4.c -o /tmp/exo-im-ip
+          /tmp/exo-im-ip
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -Itests/config_commit_mock -Ibdk tests/exoboot_ipmi_store.c -o /tmp/exo-im-store
+          /tmp/exo-im-store
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_credential_entry.c -o /tmp/exo-credential
+          /tmp/exo-credential
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_credential_isolation.c -o /tmp/exo-ci
+          /tmp/exo-ci
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_credential_transport.c -o /tmp/exo-ci-transport
+          /tmp/exo-ci-transport
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_input_origin.c -o /tmp/exo-input-origin
+          /tmp/exo-input-origin
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -DIV_OPENSSL tests/exoboot_ipmi_verifier.c -lcrypto -o /tmp/exo-iv
+          /tmp/exo-iv
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_credential_entropy.c -o /tmp/exo-er
+          /tmp/exo-er
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_credential_record.c -lcrypto -o /tmp/exo-wcr
+          /tmp/exo-wcr
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_nonce.c -o /tmp/exo-wn
+          /tmp/exo-wn
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_key_scope.c -o /tmp/exo-wk-scope
+          /tmp/exo-wk-scope
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_profiles.c -o /tmp/exo-wp
+          /tmp/exo-wp
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -Itests/config_commit_mock -Ibdk tests/exoboot_wlan_profiles_store.c -o /tmp/exo-wp-store
+          /tmp/exo-wp-store
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -Itests/config_commit_mock -Ibdk tests/exoboot_wlan_profiles_commit.c -o /tmp/exo-wp-commit
+          /tmp/exo-wp-commit
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_draft.c -o /tmp/exo-wd
+          /tmp/exo-wd
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_draft_diff.c -o /tmp/exo-wd-diff
+          /tmp/exo-wd-diff
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_draft_add.c -o /tmp/exo-wd-add
+          /tmp/exo-wd-add
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_draft_scan.c bdk/net/meapi_wlan.c -o /tmp/exo-wd-scan
+          /tmp/exo-wd-scan
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_storage_owner.c -o /tmp/exo-so
+          /tmp/exo-so
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_owned_block.c -o /tmp/exo-ob
+          /tmp/exo-ob
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_sd_ready.c -o /tmp/exo-sd-ready
+          /tmp/exo-sd-ready
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_sd_identity.c -o /tmp/exo-sd-id
+          /tmp/exo-sd-id
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_sd_owner.c -o /tmp/exo-sdo
+          /tmp/exo-sdo
+          EXTRA_CFLAGS=-fsanitize=address,undefined sh tools/check_sd_diskio.sh
+          EXTRA_CFLAGS=-fsanitize=address,undefined sh tools/check_sd_mount.sh
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_sd_strict_io.c -o /tmp/exo-sd-strict
+          /tmp/exo-sd-strict
+          EXTRA_CFLAGS=-fsanitize=address,undefined python3 -B tools/check_sd_admission.py
+          EXTRA_CFLAGS=-fsanitize=address,undefined python3 -B tools/check_sd_management.py
+  mbedtls-reference:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Mbed-TLS/mbedtls
+          ref: 82e69999f91126589a28b70dd75b69fbcabe2711
+          path: .deps/mbedtls
+          persist-credentials: false
+      - run: EXTRA_CFLAGS=-fsanitize=address,undefined sh tools/check_ipmi_mbedtls.sh .deps/mbedtls
+      - run: EXTRA_CFLAGS=-fsanitize=address,undefined sh tools/check_wlan_mbedtls.sh .deps/mbedtls
+
+      - run: curl --fail --location --retry 2 --max-time 60 -o /tmp/exo-wpa-2.11.tar.gz https://w1.fi/releases/wpa_supplicant-2.11.tar.gz
+      - run: sh tools/check_wlan_supplicant.sh /tmp/exo-wpa-2.11.tar.gz .deps/mbedtls

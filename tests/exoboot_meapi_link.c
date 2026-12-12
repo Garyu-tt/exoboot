@@ -1,0 +1,132 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#include "../exoboot/remote/meapi_link.h"
+#include <assert.h>
+#include <stdio.h>
+struct fixture {
+    struct meapi_link link;
+    uint8_t rx[MEAPI_MUX_FRAME],tx[MEAPI_MUX_FRAME],request[MEAPI_MUX_FRAME];
+    uint8_t *dst;
+    const uint8_t *src;
+    unsigned calls, r_pending,t_pending,have,hold_tx,short_rx,stop_wait,stops,replies;
+    uint32_t responses[64][3];
+};
+static struct fixture f;
+static int en(void *v){struct fixture*m=v;++m->calls;return EXOP_OK;}
+static int rx(void*v,uint8_t*b,size_t n){struct fixture*m=v;++m->calls;assert(!m->r_pending&&n==sizeof m->rx);m->r_pending=1;m->dst=b;return EXOP_OK;}
+static int rp(void*v,size_t*n){struct fixture*m=v;++m->calls;assert(m->r_pending);if(!m->have)return EXOP_WAIT;memcpy(m->dst,m->request,sizeof m->request);m->have=m->r_pending=0;*n=m->short_rx?1:sizeof m->request;return EXOP_OK;}
+static int tx(void*v,const uint8_t*b,size_t n){struct fixture*m=v;++m->calls;assert(!m->t_pending&&n==sizeof m->tx);m->src=b;m->t_pending=1;return EXOP_OK;}
+static int tp(void*v,size_t*n){struct fixture*m=v;++m->calls;assert(m->t_pending);if(m->hold_tx)return EXOP_WAIT;const uint8_t*p=m->src;size_t end=24+exo_cmd_get(p+16);assert(end>=36&&end<=MEAPI_MUX_FRAME);assert(exo_cmd_get(p)==MEAPI_REPLY&&exo_cmd_get(p+20)==meapi_mux_crc(p,end)&&meapi_link_padding(p,end));assert(m->replies<64);unsigned i=m->replies++;m->responses[i][0]=exo_cmd_get(p+4);m->responses[i][1]=exo_cmd_get(p+12);m->responses[i][2]=exo_cmd_get(p+24);m->t_pending=0;*n=sizeof m->tx;return EXOP_OK;}
+static int stop(void*v){struct fixture*m=v;++m->calls;++m->stops;if(m->stop_wait)return EXOP_WAIT;m->r_pending=m->t_pending=0;return EXOP_OK;}
+static void status(void*v,uint32_t*a,uint32_t*b){(void)v;*a=2;*b=1;}
+static const struct exo_passive_io io={en,rx,rp,tx,tp,stop,status};
+static void step(void){unsigned n=f.calls;meapi_link_step(&f.link,&io,&f);assert(f.calls-n<=1);}
+static void steps(unsigned n){while(n--)step();}
+static void hello(uint32_t gen){assert(!f.have);memset(f.request,0,sizeof f.request);exo_cmd_put(f.request,MEAPI_HELLO);exo_cmd_put(f.request+8,gen);exo_cmd_put(f.request+20,meapi_mux_crc(f.request,24));f.have=1;}
+static void request(unsigned ch,unsigned seq,uint32_t gen,unsigned op){uint8_t v[4];exo_cmd_put(v,op);assert(!f.have);memset(f.request,0,sizeof f.request);assert(meapi_mux_encode(f.request,sizeof f.request,gen,ch,seq,v,4)==28);f.have=1;}
+static void admit(void){for(unsigned i=0;i<30;i++){step();if(!f.have&&f.link.in!=ML_READY)return;}assert(!"admission stalled");}
+static uint8_t image[MS_SIZE];
+static void read_request(unsigned seq,unsigned offset){
+    uint8_t v[8];exo_cmd_put(v,MS_READ);exo_cmd_put(v+4,offset);
+    assert(!f.have);memset(f.request,0,sizeof f.request);
+    assert(meapi_mux_encode(f.request,sizeof f.request,5000,0,seq,v,8)==32);f.have=1;
+}
+static void window_test(void){
+    memset(&f,0,sizeof f);
+    assert(meapi_link_start(&f.link,f.rx,f.tx));hello(5000);steps(24);
+    assert(ms_offer(&f.link.screen,image,MS_SIZE,5000));
+    for(unsigned w=0;w<12;w++){
+        f.hold_tx=1;
+        for(unsigned i=0;i<4;i++){
+            unsigned k=w*4+i;read_request(k+1,k*MS_CHUNK);admit();
+        }
+        f.hold_tx=0;steps(100);
+        assert(f.replies==1+(w+1)*4);
+        for(unsigned i=0;i<4;i++){
+            unsigned k=w*4+i;
+            assert(f.responses[k+1][1]==k+1&&f.responses[k+1][2]==ML_OK);
+        }
+        assert(f.link.screen.offset==(w+1)*4*MS_CHUNK);
+    }
+    puts("MEAPI screenshot window: 48 ordered reads, 12 windows PASS");
+}
+static unsigned pad_calls;
+static size_t admin_test(uint32_t gen,const struct meapi_packet *p,uint8_t *out,
+        uint32_t *st,uint32_t *a,uint32_t *b){
+    (void)gen;(void)out;
+    uint32_t op=exo_cmd_get(p->payload);
+    assert(op==MA_GAMEPAD||op==MA_PCIE_EVIDENCE||op==MA_UPDATE_PREFLIGHT||op==MA_PCIE_SUPPLIES||op==MA_UPHY_CLOCK||op==MA_PCIE_FPS||op==MA_AB_STATUS||op==MA_WATCHDOG_STATUS);
+    ++pad_calls;*st=ML_OK;*a=*b=0;
+    if(op==MA_PCIE_EVIDENCE){
+        *a=MA_PCIE_EVIDENCE_VERSION;*b=MA_PCIE_EVIDENCE_WORDS*4;
+        for(unsigned i=0;i<MA_PCIE_EVIDENCE_WORDS;i++)exo_cmd_put(out+i*4,i);
+        return *b;
+    }
+    return 0;
+}
+int main(void){
+    window_test();
+    memset(&f,0,sizeof f);
+    assert(meapi_link_start(&f.link,f.rx,f.tx));hello(4000);steps(24);
+    f.link.admin=admin_test;
+    request(0,1,4000,MA_GAMEPAD);steps(24);
+    assert(pad_calls==1&&f.responses[f.replies-1][2]==ML_OK);
+    request(0,2,4000,MA_PCIE_EVIDENCE);steps(24);
+    assert(pad_calls==2&&f.responses[f.replies-1][2]==ML_OK);
+    assert(exo_cmd_get(f.tx+16)==44&&exo_cmd_get(f.tx+28)==1&&exo_cmd_get(f.tx+32)==32);
+    for(unsigned i=0;i<8;i++)assert(exo_cmd_get(f.tx+36+4*i)==i);
+    request(0,3,4000,MA_UPDATE_PREFLIGHT);steps(24);
+    assert(pad_calls==3&&f.responses[f.replies-1][2]==ML_OK);
+    request(0,4,4000,MA_PCIE_SUPPLIES);steps(24);
+    assert(pad_calls==4&&f.responses[f.replies-1][2]==ML_OK);
+    request(0,5,4000,MA_UPHY_CLOCK);steps(24);
+    assert(pad_calls==5&&f.responses[f.replies-1][2]==ML_OK);
+    request(0,6,4000,MA_PCIE_FPS);steps(24);
+    assert(pad_calls==6&&f.responses[f.replies-1][2]==ML_OK);
+    request(0,7,4000,MA_AB_STATUS);steps(24);
+    assert(pad_calls==7&&f.responses[f.replies-1][2]==ML_OK);
+    request(0,8,4000,MA_WATCHDOG_STATUS);steps(24);
+    assert(pad_calls==8&&f.responses[f.replies-1][2]==ML_OK);
+    request(0,9,4000,MA_WATCHDOG_STATUS+1);steps(24);
+    assert(pad_calls==8&&f.responses[f.replies-1][2]==ML_DENIED);
+    request(1,1,4000,MA_WATCHDOG_STATUS);steps(24);
+    assert(pad_calls==8&&f.responses[f.replies-1][2]==ML_DENIED);
+  for(unsigned cycle=1;cycle<=200;cycle++){
+    memset(&f,0,sizeof f);
+    assert(meapi_link_start(&f.link,f.rx,f.tx));hello(cycle);steps(24);
+    assert(f.replies==1&&f.responses[0][1]==0&&f.responses[0][2]==ML_OK);
+    request(0,1,cycle,EXO_PING);steps(24);assert(f.replies==2&&f.responses[1][2]==ML_OK);
+    f.hold_tx=1;
+    request(1,1,cycle,0);admit();steps(20);assert(f.t_pending);
+    for(unsigned i=2;i<=5;i++){request(1,i,cycle,0);admit();}
+    assert(f.link.mux.lanes[1].count==4);
+    request(0,2,cycle,EXO_STATUS);admit();
+    assert(f.link.mux.lanes[0].count==1);
+    request(1,6,cycle,0);steps(20);assert(f.link.in==ML_READY);
+    assert(f.link.mux.lanes[1].expected==6);
+    f.hold_tx=0;steps(150);
+    unsigned full=0,mgmt=0;
+    for(unsigned i=2;i<f.replies;i++){
+        if(f.responses[i][0]==1&&f.responses[i][1]==6&&f.responses[i][2]==ML_FULL)++full;
+        if(f.responses[i][0]==0&&f.responses[i][1]==2&&f.responses[i][2]==ML_OK)++mgmt;
+    }
+    assert(full==1&&mgmt==1&&f.link.mux.lanes[1].expected==6);
+    request(1,6,cycle,0);steps(30);assert(f.responses[f.replies-1][2]==ML_DENIED);
+    request(0,3,cycle,EXO_REBOOT);steps(30);assert(f.responses[f.replies-1][2]==ML_DENIED);
+    request(0,4,cycle,EXO_STATUS);f.request[MEAPI_MUX_FRAME-1]=1;
+    steps(30);assert(f.link.phase==ML_OFF);
+    assert(meapi_link_start(&f.link,f.rx,f.tx));hello(cycle);steps(30);assert(f.link.phase==ML_OFF);
+    assert(meapi_link_start(&f.link,f.rx,f.tx));hello(cycle+1000);steps(24);
+    /* A new client on the same cable does not need a device reset. */
+    assert(ms_offer(&f.link.screen,f.rx,MS_SIZE,cycle+1000));
+    hello(cycle+3000);steps(24);
+    assert(f.link.phase==ML_RUN&&f.link.generation==cycle+3000);
+    assert(!f.link.screen.pixels&&f.responses[f.replies-1][1]==0);
+    request(0,1,cycle+3000,EXO_PING);steps(24);
+    assert(f.responses[f.replies-1][2]==ML_OK);
+    f.stop_wait=1;meapi_link_cancel(&f.link);steps(10);
+    assert(f.link.phase==ML_STOP&&f.link.rx==f.rx);
+    f.stop_wait=0;step();assert(f.link.phase==ML_OFF);
+    assert(meapi_link_start(&f.link,f.rx,f.tx));hello(cycle+2000);f.short_rx=1;steps(30);assert(f.link.phase==ML_OFF);
+  }
+  puts("MEAPI link: 200 simulated sessions PASS");
+}

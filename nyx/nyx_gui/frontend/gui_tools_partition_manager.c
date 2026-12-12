@@ -19,6 +19,8 @@
 #include <bdk.h>
 
 #include "gui.h"
+#include "overlays/wizard.h"
+#include "widgets/progress.h"
 #include "gui_tools.h"
 #include "fe_emummc_tools.h"
 #include "gui_tools_partition_manager.h"
@@ -787,6 +789,7 @@ static lv_res_t _action_flash_linux_data(lv_obj_t * btns, const char * txt)
 	lv_cont_set_style(h1, &lv_style_transp_tight);
 
 	lv_obj_t *bar = lv_bar_create(h1, NULL);
+	exo_progress_style(bar);
 	lv_obj_set_size(bar, LV_DPI * 30 / 10, LV_DPI / 5);
 	lv_bar_set_range(bar, 0, 100);
 	lv_bar_set_value(bar, 0);
@@ -2099,23 +2102,16 @@ static lv_res_t _create_mbox_partitioning_option1(lv_obj_t *btns, const char *tx
 		return LV_RES_INV;
 	}
 
-	return LV_RES_OK;
+	return LV_RES_INV;
 }
 
 static lv_res_t _create_mbox_partitioning_warn()
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
-
 	static const char *mbox_btn_map[] = { "\222SD UMS", "\222Start", "\222Cancel", "" };
 	static const char *mbox_btn_map1[] = { "\222Start", "\222Cancel", "" };
-	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
-	lv_mbox_set_recolor_text(mbox, true);
+	lv_obj_t * mbox = exo_wizard_create(LV_HOR_RES / 9 * 6, "Review partition changes");
 
 	char *txt_buf = malloc(SZ_4K);
-	lv_obj_set_width(mbox, LV_HOR_RES / 9 * 6);
-	lv_mbox_set_text(mbox, "#FF8000 Partition Manager#");
 
 	lv_obj_t *lbl_status = lv_label_create(mbox, NULL);
 	lv_label_set_recolor(lbl_status, true);
@@ -2151,8 +2147,7 @@ static lv_res_t _create_mbox_partitioning_warn()
 		lv_mbox_add_btns(mbox, mbox_btn_map1, _create_mbox_partitioning_option1);
 	}
 
-	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-	lv_obj_set_top(mbox, true);
+	exo_wizard_present(mbox);
 
 	free(txt_buf);
 
@@ -2172,16 +2167,9 @@ static lv_res_t _create_mbox_partitioning_android(lv_obj_t *btns, const char *tx
 
 static lv_res_t _create_mbox_partitioning_andr_part()
 {
-	lv_obj_t *dark_bg = lv_obj_create(lv_scr_act(), NULL);
-	lv_obj_set_style(dark_bg, &mbox_darken);
-	lv_obj_set_size(dark_bg, LV_HOR_RES, LV_VER_RES);
-
 	static const char *mbox_btn_map[] = { "\222Legacy", "\222Dynamic", "" };
-	lv_obj_t * mbox = lv_mbox_create(dark_bg, NULL);
-	lv_mbox_set_recolor_text(mbox, true);
+	lv_obj_t * mbox = exo_wizard_create(LV_HOR_RES / 10 * 5, "Android partition scheme");
 
-	lv_obj_set_width(mbox, LV_HOR_RES / 10 * 5);
-	lv_mbox_set_text(mbox, "#FF8000 Android Partitioning#");
 
 	lv_obj_t *lbl_status = lv_label_create(mbox, NULL);
 	lv_label_set_recolor(lbl_status, true);
@@ -2192,8 +2180,7 @@ static lv_res_t _create_mbox_partitioning_andr_part()
 		"#C7EA46 Legacy:# Android 11\n");
 
 	lv_mbox_add_btns(mbox, mbox_btn_map, _create_mbox_partitioning_android);
-	lv_obj_align(mbox, NULL, LV_ALIGN_CENTER, 0, 0);
-	lv_obj_set_top(mbox, true);
+	exo_wizard_present(mbox);
 
 	return LV_RES_OK;
 }
@@ -2244,7 +2231,7 @@ static void _update_partition_bar()
 	lv_obj_realign(part_info.lbl_emu);
 	lv_obj_realign(part_info.lbl_l4t);
 	lv_obj_realign(part_info.lbl_and);
-	lv_obj_align(part_info.cont_lbl, part_info.bar_hos, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI * 11 - LV_DPI / 2, LV_DPI * 9 / 23);
+	lv_obj_set_pos(part_info.cont_lbl, 790, 91);
 }
 
 static lv_res_t _action_slider_emu(lv_obj_t *slider)
@@ -2423,7 +2410,7 @@ static lv_res_t _action_slider_and(lv_obj_t *slider)
 		hos_size = (part_info.total_sct >> 11) - 16 - part_info.emu_size - part_info.l4t_size - and_size;
 		if (hos_size < part_info.hos_min_size || and_size < 8192)
 		{
-			lv_slider_set_value(slider, part_info.and_size >> 10);
+			lv_slider_set_value(slider, part_info.and_size ? (part_info.and_size - AND_SYS_SIZE_MB) >> 10 : 0);
 			goto out;
 		}
 		user_size = and_size - AND_SYS_SIZE_MB;
@@ -2971,17 +2958,58 @@ out:
 	return LV_RES_OK;
 }
 
+/* Touch sliders and button steps use the very same native size callbacks.
+ * Linux and Android skip the invalid gap between disabled and minimum size. */
+static lv_obj_t *partition_sliders[3];
+static lv_res_t _partition_step(lv_obj_t *btn)
+{
+	lv_btn_ext_t *ext = lv_obj_get_ext_attr(btn);
+	unsigned slot = (unsigned)ext->idx / 2;
+	if (slot >= 3 || !partition_sliders[slot])
+		return LV_RES_OK;
+	lv_obj_t *slider = partition_sliders[slot];
+	int current = lv_slider_get_value(slider);
+	int next = current + (ext->idx & 1 ? 1 : -1);
+	int minimum = slot == 1 ? 8 : slot == 2 ? 4 : 0;
+	if (minimum && next > 0 && next < minimum)
+		next = (ext->idx & 1) ? minimum : 0;
+	if (next < lv_slider_get_min_value(slider) || next > lv_slider_get_max_value(slider))
+		return LV_RES_OK;
+	lv_slider_set_value(slider, next);
+	lv_action_t action = lv_slider_get_action(slider);
+	return action ? action(slider) : LV_RES_OK;
+}
+
+static void _partition_step_buttons(lv_obj_t *parent, lv_obj_t *slider, unsigned slot, int y)
+{
+	partition_sliders[slot] = slider;
+	for (unsigned plus = 0; plus < 2; ++plus)
+	{
+		lv_obj_t *btn = lv_btn_create(parent, NULL);
+		lv_btn_set_fit(btn, false, false);
+		lv_obj_set_size(btn, 48, 44);
+		lv_obj_set_pos(btn, 650 + plus * 58, y);
+		lv_obj_t *label = lv_label_create(btn, NULL);
+		lv_label_set_static_text(label, plus ? "+" : "-");
+		lv_obj_align(label, NULL, LV_ALIGN_CENTER, 0, 0);
+		lv_btn_ext_t *ext = lv_obj_get_ext_attr(btn);
+		ext->idx = slot * 2 + plus;
+		lv_btn_set_action(btn, LV_BTN_ACTION_CLICK, _partition_step);
+	}
+}
+
 lv_res_t create_window_partition_manager(bool emmc)
 {
 	lv_obj_t *win;
+	memset(partition_sliders, 0, sizeof(partition_sliders));
 
 	if (!emmc)
 	{
-		win = nyx_create_standard_window(SYMBOL_SD" SD Partition Manager", NULL);
-		lv_win_add_btn(win, NULL, SYMBOL_MODULES_ALT" Fix Hybrid MBR/GPT", _action_fix_mbr_gpt);
+		win = exo_create_detail_window("SD / Partition layout", NULL);
+		lv_win_add_btn(win, NULL, "Repair MBR/GPT", _action_fix_mbr_gpt);
 	}
 	else
-		win = nyx_create_standard_window(SYMBOL_CHIP" eMMC Partition Manager", NULL);
+		win = exo_create_detail_window("eMMC / Partition layout", NULL);
 
 	static lv_style_t bar_hos_bg, bar_emu_bg, bar_l4t_bg, bar_and_bg;
 	static lv_style_t bar_hos_ind, bar_emu_ind, bar_l4t_ind, bar_and_ind;
@@ -3039,13 +3067,16 @@ lv_res_t create_window_partition_manager(bool emmc)
 	sep_and_bg.body.main_color = LV_COLOR_HEX(0xFF8000);
 	sep_and_bg.body.grad_color = sep_and_bg.body.main_color;
 
-	lv_obj_t *sep = lv_label_create(win, NULL);
-	lv_label_set_static_text(sep, "");
-	lv_obj_align(sep, NULL, LV_ALIGN_IN_TOP_MID, 0, 0);
-
-	// Create container to keep content inside.
-	lv_obj_t *h1 = lv_cont_create(win, NULL);
-	lv_obj_set_size(h1, LV_HOR_RES - (LV_DPI * 8 / 10), LV_VER_RES - LV_DPI);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	lv_page_set_scrl_height(content, 800);
+	exo_detail_enable_scroll(win);
+	lv_obj_t *h1 = lv_cont_create(content, NULL);
+	lv_cont_set_fit(h1, false, false);
+	lv_cont_set_layout(h1, LV_LAYOUT_OFF);
+	lv_obj_set_size(h1, 940, 780);
+	lv_obj_set_pos(h1, 20, 12);
 
 	u32 emmc_size = 0;
 	if (!emmc)
@@ -3119,6 +3150,7 @@ lv_res_t create_window_partition_manager(bool emmc)
 	lv_obj_t *lbl = lv_label_create(h1, NULL);
 	lv_label_set_recolor(lbl, true);
 	lv_label_set_text(lbl, "Choose #FFDD00 new# partition layout:");
+	lv_obj_set_pos(lbl, 0, 0);
 
 	// Create disk layout blocks.
 	// HOS partition block.
@@ -3178,32 +3210,33 @@ lv_res_t create_window_partition_manager(bool emmc)
 	lv_label_set_recolor(lbl_hos, true);
 	lv_label_set_static_text(lbl_hos, !emmc ? "#96FF00 "SYMBOL_DOT" HOS (FAT32):#" :
 											  "#96FF00 "SYMBOL_DOT" eMMC (USER):#");
-	lv_obj_align(lbl_hos, bar_hos, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 2);
+	lv_obj_set_pos(cont_lbl_hos, 0, 91);
+	lv_obj_set_pos(lbl_hos, 0, 0);
 
 	lv_obj_t *lbl_emu = lbl_hos;
 	if (!emmc)
 	{
 		lbl_emu = lv_label_create(h1, lbl_hos);
 		lv_label_set_static_text(lbl_emu, "#FF3C28 "SYMBOL_DOT" emuMMC (RAW):#");
-		lv_obj_align(lbl_emu, lbl_hos, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 3);
+		lv_obj_set_pos(lbl_emu, 0, 146);
 	}
 
 	lv_obj_t *lbl_l4t = lv_label_create(h1, lbl_hos);
 	lv_label_set_static_text(lbl_l4t, "#00DDFF "SYMBOL_DOT" Linux (EXT4):#");
-	lv_obj_align(lbl_l4t, lbl_emu, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 3);
+	lv_obj_set_pos(lbl_l4t, 0, emmc ? 146 : 206);
 
 	lv_obj_t *lbl_and = lv_label_create(h1, lbl_hos);
 	lv_label_set_static_text(lbl_and, "#FF8000 "SYMBOL_DOT" Android (USER):#");
-	lv_obj_align(lbl_and, lbl_l4t, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 3);
+	lv_obj_set_pos(lbl_and, 0, emmc ? 206 : 266);
 
 	// Create HOS size slider. Non-interactive.
 	lv_obj_t *slider_bar_hos = lv_bar_create(h1, NULL);
-	lv_obj_set_size(slider_bar_hos, LV_DPI * 7, LV_DPI * 3 / 17);
+	lv_obj_set_size(slider_bar_hos, 350, 18);
 	lv_bar_set_range(slider_bar_hos, 0, (part_info.total_sct - AU_ALIGN_SECTORS) / SECTORS_PER_GB);
 	lv_bar_set_value(slider_bar_hos, (part_info.total_sct - AU_ALIGN_SECTORS) / SECTORS_PER_GB);
 	lv_bar_set_style(slider_bar_hos, LV_SLIDER_STYLE_BG, &bar_hos_bg);
 	lv_bar_set_style(slider_bar_hos, LV_SLIDER_STYLE_INDIC, &bar_hos_ind);
-	lv_obj_align(slider_bar_hos, cont_lbl_hos, LV_ALIGN_OUT_RIGHT_MID, LV_DPI, 0);
+	lv_obj_set_pos(slider_bar_hos, 280, 100);
 	part_info.slider_bar_hos = slider_bar_hos;
 
 	lv_obj_t *slider_emu = slider_bar_hos;
@@ -3211,42 +3244,46 @@ lv_res_t create_window_partition_manager(bool emmc)
 	{
 		// Create emuMMC size slider.
 		slider_emu = lv_slider_create(h1, NULL);
-		lv_obj_set_size(slider_emu, LV_DPI * 7, LV_DPI / 3);
+		lv_obj_set_size(slider_emu, 350, 30);
 		lv_slider_set_range(slider_emu, EMU_SLIDER_MIN, EMU_SLIDER_MAX);
 		lv_slider_set_value(slider_emu, EMU_SLIDER_MIN);
 		lv_slider_set_style(slider_emu, LV_SLIDER_STYLE_BG, &bar_emu_bg);
 		lv_slider_set_style(slider_emu, LV_SLIDER_STYLE_INDIC, &bar_emu_ind);
 		lv_slider_set_style(slider_emu, LV_SLIDER_STYLE_KNOB, &bar_emu_btn);
-		lv_obj_align(slider_emu, slider_bar_hos, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 3 + 5);
+		lv_obj_set_pos(slider_emu, 280, 153);
+		_partition_step_buttons(h1, slider_emu, 0, 146);
 		lv_slider_set_action(slider_emu, _action_slider_emu);
 	}
 
 	// Create L4T size slider.
 	lv_obj_t *slider_l4t = lv_slider_create(h1, NULL);
-	lv_obj_set_size(slider_l4t, LV_DPI * 7, LV_DPI / 3);
+	lv_obj_set_size(slider_l4t, 350, 30);
 	lv_slider_set_range(slider_l4t, 0, (part_info.total_sct - extra_sct) / SECTORS_PER_GB);
 	lv_slider_set_value(slider_l4t, 0);
 	lv_slider_set_style(slider_l4t, LV_SLIDER_STYLE_BG, &bar_l4t_bg);
 	lv_slider_set_style(slider_l4t, LV_SLIDER_STYLE_INDIC, &bar_l4t_ind);
 	lv_slider_set_style(slider_l4t, LV_SLIDER_STYLE_KNOB, &bar_l4t_btn);
-	lv_obj_align(slider_l4t, slider_emu, LV_ALIGN_OUT_BOTTOM_LEFT, 0, !emmc ? (LV_DPI / 3 - 3) : (LV_DPI / 3 + 5));
+	lv_obj_set_pos(slider_l4t, 280, emmc ? 153 : 213);
+	_partition_step_buttons(h1, slider_l4t, 1, emmc ? 146 : 206);
 	lv_slider_set_action(slider_l4t, _action_slider_l4t);
 
 	// Create Android size slider.
 	lv_obj_t *slider_and = lv_slider_create(h1, NULL);
-	lv_obj_set_size(slider_and, LV_DPI * 7, LV_DPI / 3);
+	lv_obj_set_size(slider_and, 350, 30);
 	lv_slider_set_range(slider_and, 0, (part_info.total_sct - extra_sct) / SECTORS_PER_GB - (AND_SYS_SIZE_MB / 1024)); // Subtract android reserved size.
 	lv_slider_set_value(slider_and, 0);
 	lv_slider_set_style(slider_and, LV_SLIDER_STYLE_BG, &bar_and_bg);
 	lv_slider_set_style(slider_and, LV_SLIDER_STYLE_INDIC, &bar_and_ind);
 	lv_slider_set_style(slider_and, LV_SLIDER_STYLE_KNOB, &bar_and_btn);
-	lv_obj_align(slider_and, slider_l4t, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 3 - 3);
+	lv_obj_set_pos(slider_and, 280, emmc ? 213 : 273);
+	_partition_step_buttons(h1, slider_and, 2, emmc ? 206 : 266);
 	lv_slider_set_action(slider_and, _action_slider_and);
 
 	// Create container for the labels.
 	lv_obj_t *cont_lbl = lv_cont_create(h1, NULL);
-	lv_cont_set_fit(cont_lbl, false, true);
-	lv_obj_set_width(cont_lbl, LV_DPI * 3 / 2);
+	lv_cont_set_fit(cont_lbl, false, false);
+	lv_obj_set_height(cont_lbl, 225);
+	lv_obj_set_width(cont_lbl, 150);
 	part_info.cont_lbl = cont_lbl;
 
 	// Create HOS size label.
@@ -3264,23 +3301,23 @@ lv_res_t create_window_partition_manager(bool emmc)
 	{
 		lv_obj_t *lbl_sl_emu = lv_label_create(cont_lbl, lbl_sl_hos);
 		lv_label_set_text(lbl_sl_emu, "#FF3C28    0 GiB#");
-		lv_obj_align(lbl_sl_emu, lbl_sl_hos, LV_ALIGN_OUT_BOTTOM_RIGHT, 0, LV_DPI / 3);
+		lv_obj_align(lbl_sl_emu, cont_lbl, LV_ALIGN_IN_TOP_RIGHT, 0, 55);
 		part_info.lbl_emu = lbl_sl_emu;
 	}
 
 	// Create L4T size label.
 	lv_obj_t *lbl_sl_l4t = lv_label_create(cont_lbl, lbl_sl_hos);
 	lv_label_set_text(lbl_sl_l4t, "#00DDFF    0 GiB#");
-	lv_obj_align(lbl_sl_l4t, part_info.lbl_emu, LV_ALIGN_OUT_BOTTOM_RIGHT, 0, LV_DPI / 3);
+	lv_obj_align(lbl_sl_l4t, cont_lbl, LV_ALIGN_IN_TOP_RIGHT, 0, emmc ? 55 : 115);
 	part_info.lbl_l4t = lbl_sl_l4t;
 
 	// Create Android size label.
 	lv_obj_t *lbl_sl_and = lv_label_create(cont_lbl, lbl_sl_hos);
 	lv_label_set_text(lbl_sl_and, "#FF8000    0 GiB#");
-	lv_obj_align(lbl_sl_and, lbl_sl_l4t, LV_ALIGN_OUT_BOTTOM_RIGHT, 0, LV_DPI / 3);
+	lv_obj_align(lbl_sl_and, cont_lbl, LV_ALIGN_IN_TOP_RIGHT, 0, emmc ? 115 : 175);
 	part_info.lbl_and = lbl_sl_and;
 
-	lv_obj_align(cont_lbl, bar_hos, LV_ALIGN_OUT_BOTTOM_LEFT, LV_DPI * 11 - LV_DPI / 2, LV_DPI * 9 / 23);
+	lv_obj_set_pos(cont_lbl, 790, 91);
 
 	// Set partition manager notes.
 	lv_obj_t *lbl_notes = lv_label_create(h1, NULL);
@@ -3292,7 +3329,7 @@ lv_res_t create_window_partition_manager(bool emmc)
 			"Note 1: Only up to #C7EA46 1.2GB# can be backed up. If more, you will be asked to back them manually at the next step.\n"
 			"Note 2: Resized emuMMC formats the USER partition. A save data manager can be used to move them over.\n"
 			"Note 3: The #C7EA46 Flash Linux# and #C7EA46 Flash Android# will flash files if suitable partitions and installer files are found.\n");
-		lv_obj_align(lbl_notes, lbl_and, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 6 * 2);
+		lv_obj_set_pos(lbl_notes, 0, 350);
 	}
 	else
 	{
@@ -3300,9 +3337,10 @@ lv_res_t create_window_partition_manager(bool emmc)
 			"Note 1: Any partition existing after the selected ones gets removed from the table.\n"
 			"Note 2: The HOS USER partition gets formatted. A save data manager can be used to move them over.\n"
 			"Note 3: The #C7EA46 Flash Linux# and #C7EA46 Flash Android# will flash files if suitable partitions and installer files are found.\n");
-		lv_obj_align(lbl_notes, lbl_and, LV_ALIGN_OUT_BOTTOM_LEFT, 0, LV_DPI / 6 * 4);
+		lv_obj_set_pos(lbl_notes, 0, 350);
 	}
 
+	int action_y = 350 + lv_obj_get_height(lbl_notes) + 24;
 	lv_obj_t *btn1 = NULL;
 	lv_obj_t *label_btn = NULL;
 	if (!emmc)
@@ -3312,7 +3350,7 @@ lv_res_t create_window_partition_manager(bool emmc)
 		lv_obj_t *label_btn = lv_label_create(btn1, NULL);
 		lv_btn_set_fit(btn1, true, true);
 		lv_label_set_static_text(label_btn, SYMBOL_USB"  SD UMS");
-		lv_obj_align(btn1, h1, LV_ALIGN_IN_TOP_LEFT, 0, LV_DPI * 5);
+		lv_obj_set_pos(btn1, 0, action_y);
 		lv_btn_set_action(btn1, LV_BTN_ACTION_CLICK, _action_part_manager_ums_sd);
 	}
 
@@ -3322,9 +3360,9 @@ lv_res_t create_window_partition_manager(bool emmc)
 	lv_btn_set_fit(btn_flash_l4t, true, true);
 	lv_label_set_static_text(label_btn, SYMBOL_DOWNLOAD"  Flash Linux");
 	if (!emmc)
-		lv_obj_align(btn_flash_l4t, btn1, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 3, 0);
+		lv_obj_set_pos(btn_flash_l4t, 250, action_y);
 	else
-		lv_obj_align(btn_flash_l4t, h1, LV_ALIGN_IN_TOP_LEFT, 0, LV_DPI * 5);
+		lv_obj_set_pos(btn_flash_l4t, 0, action_y);
 	lv_btn_set_action(btn_flash_l4t, LV_BTN_ACTION_CLICK, _action_check_flash_linux);
 
 	// Disable Flash Linux button if partition not found.
@@ -3355,17 +3393,19 @@ lv_res_t create_window_partition_manager(bool emmc)
 		lv_label_set_static_text(label_btn, SYMBOL_DOWNLOAD"  Flash Android 13+");
 		break;
 	}
-	lv_obj_align(btn_flash_android, btn_flash_l4t, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 3, 0);
+	lv_obj_set_pos(btn_flash_android, 0, action_y + 72);
 	lv_btn_set_action(btn_flash_android, LV_BTN_ACTION_CLICK, _action_flash_android);
 
 	// Create next step button.
 	btn1 = lv_btn_create(h1, NULL);
 	label_btn = lv_label_create(btn1, NULL);
 	lv_btn_set_fit(btn1, true, true);
-	lv_label_set_static_text(label_btn, SYMBOL_SD"  Next Step");
-	lv_obj_align(btn1, h1, LV_ALIGN_IN_TOP_RIGHT, 0, LV_DPI * 5);
+	lv_label_set_static_text(label_btn, "Review partition changes");
+	lv_obj_set_pos(btn1, 420, action_y + 72);
 	lv_btn_set_action(btn1, LV_BTN_ACTION_CLICK, _create_mbox_partitioning_next);
 	part_info.partition_button = btn1;
+	lv_obj_set_height(h1, action_y + 160);
+	lv_page_set_scrl_height(content, action_y + 184);
 
 	free(txt_buf);
 

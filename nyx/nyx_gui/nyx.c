@@ -20,8 +20,10 @@
 #include <stdlib.h>
 
 #include <bdk.h>
+#include <storage/config_commit.h>
 
 #include "config.h"
+#include "../../exoboot/core/profile_paths.h"
 #include "hos/hos.h"
 #include <ianos/ianos.h>
 #include <libs/compr/blz.h>
@@ -35,7 +37,7 @@ hekate_config h_cfg;
 
 const volatile ipl_ver_meta_t __attribute__((section ("._ipl_version"))) ipl_ver = {
 	.magic = NYX_MAGIC,
-	.version = (NYX_VER_MJ + '0') | ((NYX_VER_MN + '0') << 8) | ((NYX_VER_HF + '0') << 16) | ((NYX_VER_RL) << 24),
+	.version = (NYX_VER_MJ + '0') | ((NYX_VER_MN + '0') << 8) | ((NYX_VER_HF + '0') << 16) | ((EXO_NYX_TAG) << 24),
 };
 
 volatile nyx_storage_t *nyx_str = (nyx_storage_t *)NYX_STORAGE_ADDR;
@@ -167,7 +169,7 @@ static void _load_saved_configuration()
 	LIST_INIT(ini_sections);
 	LIST_INIT(ini_nyx_sections);
 
-	if (ini_parse(&ini_sections, "bootloader/hekate_ipl.ini", false))
+	if (ini_parse(&ini_sections, exo_config_read_path(EXO_MAIN_INI, EXO_MAIN_BAK), false))
 	{
 		create_config_entry();
 		goto skip_main_cfg_parse;
@@ -212,7 +214,7 @@ static void _load_saved_configuration()
 	ini_free(&ini_sections);
 
 skip_main_cfg_parse:
-	if (ini_parse(&ini_nyx_sections, "bootloader/nyx.ini", false))
+	if (ini_parse(&ini_nyx_sections, exo_config_read_path(EXO_NYX_INI, EXO_NYX_BAK), false))
 		return;
 
 	// Load Nyx configuration.
@@ -483,6 +485,9 @@ void nyx_init_load_res()
 		bpmp_clk_rate_set(BPMP_CLK_NORMAL);
 		break;
 	}
+
+	// Load public IPMI draft from the already mounted SD. No activation.
+	exo_ipmi_load_startup();
 
 	// Load default launch icons and background if it exists.
 	nyx_load_bg_icons();

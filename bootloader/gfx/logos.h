@@ -25,7 +25,7 @@
 #define BATTERY_EMPTY_BLZ_SIZE    740
 extern u8 battery_icons_blz[];
 
-u8  *render_static_bootlogo();
+void render_static_bootlogo(void);
 bool render_ticker_logo(u32 boot_wait, u32 backlight);
 bool render_ticker(u32 boot_wait, u32 backlight, bool no_ticker);
 

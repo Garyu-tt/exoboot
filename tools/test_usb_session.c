@@ -22,5 +22,12 @@ int main(void)
     assert(exo_usb_release(&s, EXO_USB_HID));
     assert(!exo_usb_release(&s, EXO_USB_HID));
     assert(s.phase == EXO_USB_IDLE && s.owner == EXO_USB_NONE);
+    assert(exo_usb_acquire(&s, EXO_USB_REMOTE));
+    assert(!exo_usb_acquire(&s, EXO_USB_HID));
+    assert(!exo_usb_acquire(&s, EXO_USB_UMS));
+    assert(exo_usb_running(&s, EXO_USB_REMOTE));
+    assert(!exo_usb_stopping(&s, EXO_USB_HID));
+    assert(exo_usb_stopping(&s, EXO_USB_REMOTE));
+    assert(exo_usb_release(&s, EXO_USB_REMOTE));
     return 0;
 }

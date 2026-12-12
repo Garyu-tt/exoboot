@@ -545,6 +545,7 @@ usb_desc_t usb_gadget_hid_touch_descriptors =
 
 /* Dedicated storage: never reuse or mutate UMS/HID descriptors. No hardware
  * identity is assigned by default; caller supplies authorized IDs. */
+#include "../../exoboot/remote/usb_winusb.h"
 usb_desc_t *usb_exr_prepare_descriptors(u16 vid, u16 pid)
 {
 	static usb_dev_descr_t dev;
@@ -558,10 +559,16 @@ usb_desc_t *usb_exr_prepare_descriptors(u16 vid, u16 pid)
 	if (exo_usb_describe(&raw, vid, pid, 1))
 		return NULL;
 	memcpy(&dev, raw.device, sizeof(dev));
+    dev.bcdDevice = 0x0101;
+    dev.iProduct = 2;
 	memcpy(&qualifier, raw.qualifier, sizeof(qualifier));
 	memcpy(&config, raw.config, sizeof(config));
 	memcpy(&other, raw.other, sizeof(other));
 	desc = (usb_desc_t){ .dev = &dev, .dev_qual = &qualifier,
-		.cfg = &config, .cfg_other = &other };
+		.cfg = &config, .cfg_other = &other,
+        .lang_id = exo_winusb_lang, .product = exo_winusb_product,
+        .ms_os = (usb_ms_os_descr_t *)exo_winusb_os,
+        .ms_cid = (usb_ms_cid_descr_t *)exo_winusb_cid,
+        .mx_ext = (usb_ms_ext_prop_descr_t *)exo_winusb_prop };
 	return &desc;
 }

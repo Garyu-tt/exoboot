@@ -1079,10 +1079,11 @@ static FRESULT sync_window (	/* Returns FR_OK or FR_DISK_ERR */
 
 	if (fs->wflag) {	/* Is the disk access window dirty */
 		if (disk_write(fs->pdrv, fs->win, fs->winsect, 1) == RES_OK) {	/* Write back the window */
-			fs->wflag = 0;	/* Clear window dirty flag */
-			if (fs->winsect - fs->fatbase < fs->fsize) {	/* Is it in the 1st FAT? */
-				if (fs->n_fats == 2) disk_write(fs->pdrv, fs->win, fs->winsect + fs->fsize, 1);	/* Reflect it to 2nd FAT if needed */
+			if (fs->winsect - fs->fatbase < fs->fsize && fs->n_fats == 2) {
+				if (disk_write(fs->pdrv, fs->win, fs->winsect + fs->fsize, 1) != RES_OK)
+					return FR_DISK_ERR; /* Keep dirty window on mirror failure. */
 			}
+			fs->wflag = 0; /* Both FAT copies written if applicable. */
 		} else {
 			res = FR_DISK_ERR;
 		}
@@ -1142,7 +1143,8 @@ static FRESULT sync_fs (	/* Returns FR_OK or FR_DISK_ERR */
 			st_dword(fs->win + FSI_Nxt_Free, fs->last_clst);
 			/* Write it into the FSInfo sector */
 			fs->winsect = fs->volbase + 1;
-			disk_write(fs->pdrv, fs->win, fs->winsect, 1);
+			if (disk_write(fs->pdrv, fs->win, fs->winsect, 1) != RES_OK)
+				return FR_DISK_ERR; /* Preserve FSInfo dirty flag. */
 			fs->fsi_flag = 0;
 		}
 		/* Make sure that no pending write process in the lower layer */
@@ -1152,6 +1154,34 @@ static FRESULT sync_fs (	/* Returns FR_OK or FR_DISK_ERR */
 	return res;
 }
 
+#endif
+
+
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+/* Explicit volume sync for the serialized preboot owner. All FIL/DIR
+ * handles must already be closed; this cannot flush private file buffers. */
+/* Saturate rather than wrapping to a false zero. This counts API
+ * lifetimes, not copied handles or raw I/O; serialized valid callers only. */
+static void volume_handle_open(FATFS *fs)
+{
+    if (fs->open_handles != 0xffffffffu) fs->open_handles++;
+}
+static void volume_handle_close(FATFS *fs)
+{
+    if (fs->open_handles && fs->open_handles != 0xffffffffu) fs->open_handles--;
+}
+FRESULT f_sync_volume(FATFS *fs)
+{
+    if (!fs || !fs->fs_type) return FR_INVALID_OBJECT;
+    for (unsigned i = 0; i < FF_VOLUMES; i++) {
+        if (FatFs[i] == fs) {
+            if (fs->open_handles) return FR_LOCKED;
+            if (disk_status(fs->pdrv) & STA_NOINIT) return FR_NOT_READY;
+            return sync_fs(fs);
+        }
+    }
+    return FR_INVALID_OBJECT;
+}
 #endif
 
 
@@ -2882,7 +2912,9 @@ static FRESULT create_name (	/* FR_OK: successful, FR_INVALID_NAME: could not cr
 		if (di >= FF_MAX_LFN) return FR_INVALID_NAME;	/* Reject too long name */
 		lfn[di++] = wc;					/* Store the Unicode character */
 	}
-	while (*p == '/' || *p == '\\') p++;	/* Skip duplicated separators if exist */
+	if (wc >= ' ') { /* Decoder advanced past a separator, not a terminator. */
+		while (*p == '/' || *p == '\\') p++;	/* Skip duplicated separators if exist */
+	}
 	*path = p;							/* Return pointer to the next segment */
 	cf = (wc < ' ') ? NS_LAST : 0;		/* Set last segment flag if end of the path */
 
@@ -3281,6 +3313,10 @@ static FRESULT find_volume (	/* FR_OK(0): successful, !=0: an error occurred */
 		}
 	}
 
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+    /* A guarded mount must not silently reinitialize after media loss. */
+    if (fs->guarded_mount && fs->fs_type) return FR_NOT_READY;
+#endif
 	/* The filesystem object is not valid. */
 	/* Following code attempts to mount the volume. (analyze BPB and initialize the filesystem object) */
 
@@ -3498,6 +3534,9 @@ static FRESULT find_volume (	/* FR_OK(0): successful, !=0: an error occurred */
 
 	fs->fs_type = fmt;		/* FAT sub-type */
 	fs->id = ++Fsid;		/* Volume mount ID */
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+    fs->open_handles = 0; /* New mount invalidates legacy handles. */
+#endif
 #if FF_USE_LFN == 1
 	fs->lfnbuf = LfnBuf;	/* Static LFN working buffer */
 #if FF_FS_EXFAT
@@ -3583,6 +3622,15 @@ FRESULT f_mount (
 		return FR_INVALID_DRIVE;
 	}
 	cfs = FatFs[vol];					/* Pointer to fs object */
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+    if (cfs && cfs->guarded_mount) return FR_LOCKED;
+    /* Do not register the same guarded object under a second drive. */
+    if (fs) {
+        for (unsigned i = 0; i < FF_VOLUMES; i++)
+            if (FatFs[i] == fs && fs->guarded_mount) return FR_LOCKED;
+        fs->guarded_mount = 0;
+    }
+#endif
 
 	if (cfs) {
 #if FF_FS_LOCK != 0
@@ -3601,6 +3649,9 @@ FRESULT f_mount (
 #endif
 	}
 	FatFs[vol] = fs;					/* Register new fs object */
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+    disk_mount_event(LD2PD(vol), fs != 0);
+#endif
 
 	if (opt == 0) return FR_OK;			/* Do not mount now, it will be mounted later */
 
@@ -3608,6 +3659,65 @@ FRESULT f_mount (
 	LEAVE_FF(fs, res);
 }
 
+
+
+
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+/* Opt in only after an exclusive, successful mount. No adoption of
+ * open handles. Guard is cooperative, not a raw-device or DMA lock. */
+/* Inspect exact registration without implicitly mounting or flushing. */
+int f_volume_occupied(const TCHAR *path)
+{
+    if (!path) return 0;
+    int vol = get_ldnumber(&path);
+    return vol >= 0 && FatFs[vol] != NULL;
+}
+int f_volume_registered(FATFS *fs,const TCHAR *path)
+{
+    if (!fs || !path) return 0;
+    int vol = get_ldnumber(&path);
+    return vol >= 0 && FatFs[vol] == fs;
+}
+int f_volume_ready(FATFS *fs,const TCHAR *path)
+{
+    return f_volume_registered(fs,path) && fs->fs_type &&
+           !(disk_status(fs->pdrv) & STA_NOINIT);
+}
+FRESULT f_guard_volume(FATFS *fs)
+{
+    if (!fs || !fs->fs_type) return FR_INVALID_OBJECT;
+    unsigned matches = 0;
+    for (unsigned i = 0; i < FF_VOLUMES; i++)
+        if (FatFs[i] == fs) matches++;
+    if (matches != 1) return FR_INVALID_OBJECT;
+    if (fs->guarded_mount || fs->open_handles) return FR_LOCKED;
+    if (disk_status(fs->pdrv) & STA_NOINIT) return FR_NOT_READY;
+    fs->guarded_mount = 1;
+    return FR_OK;
+}
+/* Retire only the exact registered object. A failed sync leaves the
+ * guard and registration intact. No forced unlock on removal. */
+FRESULT f_unmount_guarded(FATFS *fs)
+{
+    if (!fs || !fs->guarded_mount) return FR_INVALID_OBJECT;
+    unsigned slot = FF_VOLUMES, matches = 0;
+    for (unsigned i = 0; i < FF_VOLUMES; i++)
+        if (FatFs[i] == fs) { slot = i; matches++; }
+    if (matches != 1) return FR_INVALID_OBJECT;
+    FRESULT res = f_sync_volume(fs);
+    if (res != FR_OK) return res;
+#if FF_FS_LOCK != 0
+    clear_lock(fs);
+#endif
+    FatFs[slot] = 0;
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+    disk_mount_event(LD2PD(slot), 0);
+#endif
+    fs->fs_type = 0;
+    fs->guarded_mount = 0;
+    return FR_OK;
+}
+#endif
 
 
 
@@ -3794,6 +3904,9 @@ FRESULT f_open (
 	}
 
 	if (res != FR_OK) fp->obj.fs = 0;	/* Invalidate file object on error */
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+    else volume_handle_open(fs);
+#endif
 
 	LEAVE_FF(fs, res);
 }
@@ -4357,6 +4470,9 @@ FRESULT f_close (
 #endif
 		}
 	}
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+    if (res == FR_OK) volume_handle_close(fs);
+#endif
 	return res;
 }
 
@@ -4801,6 +4917,9 @@ FRESULT f_opendir (
 		if (res == FR_NO_FILE) res = FR_NO_PATH;
 	}
 	if (res != FR_OK) dp->obj.fs = 0;		/* Invalidate the directory object if function faild */
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+    else volume_handle_open(fs);
+#endif
 
 	LEAVE_FF(fs, res);
 }
@@ -4832,6 +4951,9 @@ FRESULT f_closedir (
 		unlock_fs(fs, FR_OK);		/* Unlock volume */
 #endif
 	}
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+    if (res == FR_OK) volume_handle_close(fs);
+#endif
 	return res;
 }
 
@@ -5890,6 +6012,11 @@ FRESULT f_mkfs (
 	/* Check mounted drive and clear work area */
 	vol = get_ldnumber(&path);					/* Get target logical drive */
 	if (vol < 0) return FR_INVALID_DRIVE;
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+    for (unsigned i = 0; i < FF_VOLUMES; i++)
+        if (FatFs[i] && FatFs[i]->guarded_mount && LD2PD(i) == LD2PD(vol))
+            return FR_LOCKED;
+#endif
 	if (FatFs[vol]) FatFs[vol]->fs_type = 0;	/* Clear the volume if mounted */
 	pdrv = LD2PD(vol);	/* Physical drive */
 	part = LD2PT(vol);	/* Partition (0:create as new, 1-4:get from partition table) */
@@ -6372,6 +6499,11 @@ FRESULT f_fdisk (
 	FRESULT res;
 
 
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+    for (unsigned i = 0; i < FF_VOLUMES; i++)
+        if (FatFs[i] && FatFs[i]->guarded_mount && LD2PD(i) == pdrv)
+            return FR_LOCKED;
+#endif
 	stat = disk_initialize(pdrv);
 	if (stat & STA_NOINIT) return FR_NOT_READY;
 	if (stat & STA_PROTECT) return FR_WRITE_PROTECTED;

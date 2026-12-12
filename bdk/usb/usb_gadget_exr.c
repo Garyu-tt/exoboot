@@ -1,0 +1,800 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#include <bdk.h>
+#include <stdlib.h>
+#include <libs/fatfs/ff.h>
+#include "../../exoboot/remote/usb_command.h"
+#include "../../exoboot/remote/usb_rx.h"
+#include "../../exoboot/remote/usb_passive.h"
+#include "../../exoboot/remote/meapi_link.h"
+#include "../../exoboot/remote/meapi_admin.h"
+#include "../../exoboot/remote/meapi_update.h"
+#include "../../exoboot/core/nyx_boot_sd.h"
+#include "../../exoboot/core/nyx_ab_sd.h"
+extern volatile nyx_storage_t *nyx_str;
+static unsigned ab_stage_mounted(u8 *,u32,const u8 *,const struct ab_state *);
+#include "../../exoboot/remote/meapi_pad.h"
+#include "../../exoboot/remote/meapi_screen_pack.h"
+#include "../../exoboot/remote/meapi_delta.h"
+#include "../../exoboot/remote/meapi_watchdog.h"
+#include <libs/compr/lz4.h>
+#include <usb/usbd.h>
+#include <usb/usb_session.h>
+#include <soc/meapi_wdt_evidence.h>
+static int wdt_observe_read(void *ctx,enum wd_observation_reg reg,uint32_t *out)
+{
+    (void)ctx;
+    if(reg==WD_OBS_PTV)*out=TMR(TIMER_TMR9_TMR_PTV);
+    else if(reg==WD_OBS_CONFIG)*out=TMR(TIMER_WDT4_CONFIG);
+    else return 0;
+    return 1;
+}
+#define EXO_STAGE_MAX (2u*1024u*1024u)
+#define EXO_STAGE_CHUNK 4096u
+static u8 rx[USB_EP_BUFFER_ALIGN] __attribute__((aligned(USB_EP_BUFFER_ALIGN)));
+static u8 tx[USB_EP_BUFFER_ALIGN] __attribute__((aligned(USB_EP_BUFFER_ALIGN)));
+static u8 data[EXO_STAGE_CHUNK] __attribute__((aligned(USB_EP_BUFFER_ALIGN)));
+/* Poll the same outstanding OUT transaction until it completes. A timeout
+ * never queues a second TRB. Local cancellation and disconnect tear down. */
+/* Split submit from polling. The caller owns the buffer until completion or
+ * controller teardown. The existing synchronous wrapper remains compatible.
+ * A poll can still process controller EP0 events; it is not an IRQ handler. */
+static int exo_read_begin(usb_ops_t *ops,struct exo_rx *state,u8 *buf,u32 len){
+    if(!exo_rx_begin(state,len))return USB_ERROR_XFER_ERROR;
+    memset(buf,0,len);
+    int res=ops->usb_device_ep1_out_read(buf,len,NULL,USB_XFER_START);
+    if(res)exo_rx_poll(state,0,1,0);
+    return res;
+}
+static int exo_read_step(usb_ops_t *ops,struct exo_rx *state){
+    if(state->phase!=EXO_RX_PENDING)return USB_ERROR_XFER_ERROR;
+    if(btn_read_vol()==(BTN_VOL_UP|BTN_VOL_DOWN)||ops->usb_device_get_suspended()){
+        exo_rx_poll(state,0,1,0);
+        return USB_ERROR_USER_ABORT;
+    }
+    int res=ops->usbd_handle_ep0_ctrl_setup(NULL);
+    if(res){
+        exo_rx_poll(state,0,1,0);
+        return res;
+    }
+    u32 got=0;
+    res=ops->usb_device_ep1_out_reading_finish(&got,50000);
+    exo_rx_poll(state,res==USB_ERROR_TIMEOUT,
+                res!=USB_RES_OK&&res!=USB_ERROR_TIMEOUT,got);
+    return res?res:(state->phase==EXO_RX_COMPLETE?USB_RES_OK:USB_ERROR_XFER_ERROR);
+}
+static int exo_read(usb_ops_t *ops,u8 *buf,u32 len,void (*maintenance)(bool)){
+    struct exo_rx state={0};
+    u32 last=get_tmr_ms();
+    int res=exo_read_begin(ops,&state,buf,len);
+    if(res)return res;
+    do{
+        res=exo_read_step(ops,&state);
+        if((u32)(get_tmr_ms()-last)>=5000){
+            if(maintenance)maintenance(false);
+            last=get_tmr_ms();
+        }
+    }while(state.phase==EXO_RX_PENDING);
+    return res;
+}
+
+/* Publish only a new candidate after SHA256 of received bytes and readback.
+ * Never replace the running Nyx, runtime, payload, or a previous candidate. */
+static unsigned exo_stage(u8 *buf,u32 len,u32 slot,const u8 *sha){
+    static const char *const part[]={NULL,EXO_NYX_PART,"exoboot/usb-skrillex.part"};
+    static const char *const dst[]={NULL,EXO_NYX_STAGE,"exoboot/usb-skrillex.bin"};
+    u8 actual[32] __attribute__((aligned(16)));
+    if(slot<1||slot>2||!buf||!len||len>EXO_STAGE_MAX)return EXO_BAD_ARGUMENT;
+    if(slot==1&&!ma_image_valid(buf,len))return EXO_BAD_ARGUMENT;
+    if(se_sha_hash_256_oneshot(actual,buf,len)||memcmp(actual,sha,32))return EXO_HASH;
+    bool mount_here=!sd_get_card_mounted();
+    if(mount_here&&sd_mount())return EXO_IO;
+    unsigned status=EXO_IO;
+    FIL f; UINT n=0; FRESULT fr;
+    if(slot==1){
+        struct ab_state r[2];int i=ab_load(r);
+        if(i!=-1){
+            status=i<0?EXO_BUSY:ab_stage_mounted(buf,len,sha,&r[i]);
+            goto done;
+        }
+    }
+    if(f_stat(dst[slot],NULL)!=FR_NO_FILE)goto done;
+    fr=f_open(&f,part[slot],FA_WRITE|FA_CREATE_NEW);
+    if(fr!=FR_OK)goto done;
+    fr=f_write(&f,buf,len,&n);
+    if(fr==FR_OK&&n==len)fr=f_sync(&f);else fr=FR_DISK_ERR;
+    FRESULT close_fr=f_close(&f);
+    if(fr!=FR_OK||close_fr!=FR_OK)goto done;
+    fr=f_open(&f,part[slot],FA_READ|FA_OPEN_EXISTING);
+    if(fr!=FR_OK)goto done;
+    n=0;
+    if(f_size(&f)!=len)fr=FR_DISK_ERR;
+    else fr=f_read(&f,buf,len,&n);
+    close_fr=f_close(&f);
+    if(fr!=FR_OK||close_fr!=FR_OK||n!=len)goto done;
+    if(se_sha_hash_256_oneshot(actual,buf,len)||memcmp(actual,sha,32)){status=EXO_HASH;goto done;}
+    if(f_rename(part[slot],dst[slot])!=FR_OK)goto done;
+    status=EXO_OK;
+done:
+    if(mount_here)sd_unmount();
+    return status;
+}
+int exo_usb_command_session(u16 vid,u16 pid,u32 *action,void (*maintenance)(bool),int (*probe)(u32 *),void (*notify)(const char *)) {
+    usb_ops_t ops={0};
+    u32 mailbox[87]={0}; bool snapshot_valid=false;
+    u32 seq=1,pending=0,slot=0,size=0,received=0;
+    void *allocation=NULL;u8 *staged=NULL;
+    int result=USB_ERROR_INIT;
+    bool edci=hw_get_chip_id()==GP_HIDREV_MAJOR_T210;
+    if(!action||!vid||!pid||vid==0xffff||pid==0xffff)return result;
+    *action=0;
+    if(edci)usb_device_get_ops(&ops);else xusb_device_get_ops(&ops);
+    if(!ops.usb_device_init||!ops.usbd_end||!ops.usb_device_ep1_out_read||
+       !ops.usb_device_ep1_out_reading_finish||!ops.usb_device_ep1_in_write||
+       !ops.usbd_handle_ep0_ctrl_setup||!ops.usb_device_get_suspended)return result;
+    if(!meapi_usb_request(EXO_USB_REMOTE))return USB_ERROR_INIT;
+    result=ops.usb_device_init();
+    if(result){
+        exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_REMOTE);
+        ops.usbd_end(false,true);
+        exo_usb_release(&exo_usb_gadget_session,EXO_USB_REMOTE);
+        return result;
+    }
+    result=edci?usb_device_enumerate_exr(vid,pid,true):xusb_device_enumerate_exr(vid,pid,true);
+    if(result)goto done;
+    if(!exo_usb_running(&exo_usb_gadget_session,EXO_USB_REMOTE)){result=USB_ERROR_INIT;goto done;}
+    if(notify)notify("Connected - commands enabled. Both volume buttons cancel.");
+    while(!pending){
+        u32 sent=0;
+        result=exo_read(&ops,rx,EXO_CMD_SIZE,maintenance);
+        if(result)break;
+        unsigned status=exo_cmd_check(rx,EXO_CMD_SIZE,seq);
+        u32 op=exo_cmd_get(rx+12),arg=exo_cmd_get(rx+20),arg2=exo_cmd_get(rx+24);
+        if(status==EXO_BAD_FRAME||status==EXO_BAD_SEQUENCE){result=USB_ERROR_XFER_ERROR;break;}
+        u32 a=0,b=0;
+        if(!status){
+            switch(op){
+            case EXO_PING:a=EXO_CMD_VERSION;b=0xfffu;break;
+            case EXO_STATUS:a=hw_get_chip_id();b=sd_get_card_mounted()?1:0;break;
+            case EXO_PROBE:
+                if(staged){status=EXO_BUSY;break;}
+                snapshot_valid=false;memset(mailbox,0,sizeof mailbox);
+                if(!probe||probe(mailbox)){status=EXO_IO;break;}
+                snapshot_valid=true;a=mailbox[0];b=87;break;
+            case EXO_MAILBOX:
+                if(!snapshot_valid||arg>=87){status=EXO_BAD_ARGUMENT;break;}
+                a=mailbox[arg];b=arg+1<87?mailbox[arg+1]:0;break;
+            case EXO_STAGE_BEGIN:
+                if(staged){status=EXO_BUSY;break;}
+                if(arg<1||arg>2||!arg2||arg2>EXO_STAGE_MAX){status=EXO_BAD_ARGUMENT;break;}
+                allocation=malloc(arg2+USB_EP_BUFFER_ALIGN-1);
+                if(!allocation){status=EXO_IO;break;}
+                staged=(u8*)(((uintptr_t)allocation+USB_EP_BUFFER_ALIGN-1)&~(uintptr_t)(USB_EP_BUFFER_ALIGN-1));
+                slot=arg;size=arg2;received=0;a=EXO_STAGE_CHUNK;b=size;break;
+            case EXO_STAGE_DATA:
+                if(!staged||arg!=received||!arg2||arg2>EXO_STAGE_CHUNK||arg2>size-received){
+                    result=USB_ERROR_XFER_ERROR;goto done;
+                }
+                result=exo_read(&ops,data,arg2,maintenance);
+                if(result)goto done;
+                memcpy(staged+received,data,arg2);received+=arg2;a=received;b=size;break;
+            case EXO_STAGE_FINISH:
+                if(!staged||received!=size){result=USB_ERROR_XFER_ERROR;goto done;}
+                result=exo_read(&ops,data,32,maintenance);
+                if(result)goto done;
+                status=exo_stage(staged,size,slot,data);
+                if(!status){a=size;b=slot;}
+                if(allocation)free(allocation);allocation=NULL;staged=NULL;size=received=slot=0;break;
+            case EXO_STAGE_ABORT:
+                if(allocation)free(allocation);allocation=NULL;staged=NULL;size=received=slot=0;break;
+            default:
+                if(staged)status=EXO_BUSY;
+                break;
+            }
+        }
+        exo_cmd_frame(tx,seq,op,status,a,b);
+        result=ops.usb_device_ep1_in_write(tx,EXO_CMD_SIZE,&sent,USB_XFER_SYNCED_CMD);
+        if(result||sent!=EXO_CMD_SIZE){if(!result)result=USB_ERROR_XFER_ERROR;break;}
+        if(!status&&op>=EXO_EXIT&&op<=EXO_POWEROFF)pending=op;
+        if(++seq==0){result=USB_ERROR_XFER_ERROR;break;}
+    }
+done:
+    exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_REMOTE);
+    ops.usbd_end(true,false);
+    exo_usb_release(&exo_usb_gadget_session,EXO_USB_REMOTE);
+    if(allocation)free(allocation);
+    if(!result)*action=pending;
+    return result;
+}
+
+/* No UI references; scheduler may service this adapter between local tasks.
+ * Only PING/STATUS/EXIT are accepted. Privileged commands stay in the
+ * explicit local-consent path until authentication and arbitration exist. */
+static struct exo_passive passive;
+static struct meapi_link mux_link;
+static u8 *screen_pixels,*delta_base;
+static u32 delta_id;
+static u32 screen_started,mux_tx_started;
+static const void *(*screen_source)(void);
+static void screen_release(void)
+{
+    ms_clear(&mux_link.screen);
+    if(screen_pixels)free(screen_pixels);
+    screen_pixels=NULL;
+}
+static int screen_offer(const void *pixels,size_t size)
+{
+    if(mux_link.phase!=ML_RUN||!mux_link.generation||!pixels||size!=MS_SIZE)return 0;
+    screen_release();
+    screen_pixels=malloc(size);
+    if(!screen_pixels)return 0;
+    memcpy(screen_pixels,pixels,size);
+    if(!ms_offer(&mux_link.screen,screen_pixels,size,mux_link.generation)){
+        screen_release();return 0;
+    }
+    screen_started=get_tmr_ms();
+    return 1;
+}
+void exo_usb_screen_set_source(const void *(*source)(void))
+{
+    screen_source=source;
+}
+static int screen_capture_request(void)
+{
+    if(!screen_source)return 0;
+    const void *pixels=screen_source();
+    return pixels&&screen_offer(pixels,MS_SIZE);
+}
+static int screen_capture_lz4(void)
+{
+    if(!screen_capture_request())return 0;
+    u8 *packed=malloc(MS_SIZE);
+    void *state=malloc(LZ4_sizeofState());
+    size_t len=0;
+    if(packed&&state)len=msp_pack(screen_pixels,packed,MS_SIZE,state,LZ4_compress_fast_extState);
+    if(state)free(state);
+    if(!len){if(packed)free(packed);return 1;}
+    screen_release();
+    screen_pixels=packed;
+    if(!ms_offer_encoded(&mux_link.screen,packed,len,mux_link.generation)){
+        screen_release();return 0;
+    }
+    screen_started=get_tmr_ms();
+    return 1;
+}
+static void delta_reset(void)
+{
+    free(delta_base);delta_base=NULL;delta_id=0;
+}
+static uint32_t screen_capture_delta(uint32_t base_id,int compressed)
+{
+    if(delta_id==0xffffffffu||!screen_capture_request())return 0;
+    u8 *packed=malloc(MS_SIZE+4);
+    size_t len=0;
+    void *state=packed?malloc(LZ4_sizeofState()):NULL;
+    if(packed&&delta_base&&base_id&&base_id==delta_id){
+        if(compressed&&state)
+            len=md_pack2(delta_base,screen_pixels,packed,MS_SIZE,state,LZ4_compress_fast_extState);
+        if(!len)len=md_pack(delta_base,screen_pixels,packed,MS_SIZE);
+    }
+    if(packed&&!len&&state){
+        size_t n=msp_pack(screen_pixels,packed+4,MS_SIZE,state,LZ4_compress_fast_extState);
+        if(n&&n+4<MS_SIZE){exo_cmd_put(packed,MD_KEY);len=n+4;}
+    }
+    free(state);
+    if(!delta_base)delta_base=malloc(MS_SIZE);
+    if(delta_base)memcpy(delta_base,screen_pixels,MS_SIZE);
+    if(len){
+        screen_release();screen_pixels=packed;
+        if(!ms_offer_encoded(&mux_link.screen,packed,len,mux_link.generation)){
+            screen_release();delta_reset();return 0;
+        }
+    }else free(packed);
+    screen_started=get_tmr_ms();
+    return ++delta_id;
+}
+/* Fixed-path, authenticated preboot management. Key provisioned once by owner. */
+static u8 admin_key[32] __attribute__((aligned(64))),admin_nonce[32] __attribute__((aligned(64)));
+static bool admin_enabled,admin_challenged;
+static u32 admin_gen,admin_size,admin_received,admin_pending,admin_ready,admin_x,admin_y,admin_pressed_at;
+static u8 *admin_image;
+static bool admin_pointer;
+static struct meapi_pad admin_pad;
+static u32 admin_pointer_samples;
+static u32 (*admin_route)(void);
+static bool (*admin_power_allowed)(void);
+static bool (*admin_pcie_evidence)(u32 words[8]);
+static bool (*admin_pcie_supplies)(u32 words[8]);
+static bool (*admin_uphy_clock)(u32 words[4]);
+static bool (*admin_pcie_fps)(u32 words[8]);
+void exo_usb_admin_set_pcie_fps(bool (*capture)(u32 words[8]))
+{
+    admin_pcie_fps=capture;
+}
+void exo_usb_admin_set_uphy_clock(bool (*capture)(u32 words[4]))
+{
+    admin_uphy_clock=capture;
+}
+void exo_usb_admin_set_pcie_supplies(bool (*capture)(u32 words[8]))
+{
+    admin_pcie_supplies=capture;
+}
+void exo_usb_admin_set_pcie_evidence(bool (*capture)(u32 words[8]))
+{
+    admin_pcie_evidence=capture;
+}
+void exo_usb_admin_set_ui(u32 (*route)(void),bool (*power_allowed)(void))
+{
+    admin_route=route;admin_power_allowed=power_allowed;
+}
+static void admin_drop(void)
+{
+    if(admin_image)free(admin_image);
+    admin_image=NULL;admin_size=admin_received=0;
+    admin_gen=0;admin_challenged=false;admin_pending=admin_ready=0;admin_pointer=false;
+    memset(admin_nonce,0,sizeof admin_nonce);
+    mp_clear(&admin_pad);
+}
+void exo_usb_admin_set_key(const u8 *key)
+{
+    admin_drop();admin_enabled=key!=NULL;
+    memset(admin_key,0,sizeof admin_key);
+    if(key)memcpy(admin_key,key,sizeof admin_key);
+}
+struct admin_update_ctx {
+    u8 *buf;
+    u8 old_digest[32] __attribute__((aligned(64)));
+    const u8 *expected;
+    u32 size,old_size;
+};
+static struct ma_act_report admin_read_image(const char *path,u8 *buf,u32 *size,u8 *digest)
+{
+    FIL f;UINT got=0;FRESULT fr=f_open(&f,path,FA_READ);
+    if(fr!=FR_OK)return ma_result(fr==FR_NO_FILE?ACT_NO_CANDIDATE:ACT_READ_FAILED,fr);
+    *size=f_size(&f);
+    if(*size<0xa0||*size>MA_MAX_IMAGE){f_close(&f);return ma_result(ACT_IMAGE_INVALID,*size);}
+    fr=f_read(&f,buf,*size,&got);
+    FRESULT close_r=f_close(&f);
+    if(fr!=FR_OK||close_r!=FR_OK||got!=*size)
+        return ma_result(ACT_READ_FAILED,fr!=FR_OK?fr:close_r!=FR_OK?close_r:0xffffu);
+    if(!ma_image_valid(buf,*size))return ma_result(ACT_IMAGE_INVALID,0);
+    if(se_sha_hash_256_oneshot(digest,buf,*size))return ma_result(ACT_HASH_FAILED,0);
+    return ma_result(ACT_OK,0);
+}
+static int ab_running_good(const struct ab_state *s){
+    return ab_valid(s)&&s->trial==AB_NONE&&
+        nyx_str->rsdv0[AB_RUNTIME_OFFSET]==0xa0+s->good;
+}
+static unsigned ab_stage_mounted(u8 *buf,u32 len,const u8 *sha,const struct ab_state *s){
+    if(!ab_running_good(s)||s->seq==UINT32_MAX)return EXO_BUSY;
+    u8 *check=malloc(MA_MAX_IMAGE);if(!check)return EXO_IO;
+    u8 digest[32] __attribute__((aligned(64)));u32 size;
+    struct ma_act_report v=admin_read_image(ab_image(s->good),check,&size,digest);
+    free(check);
+    if(v.code||!ma_equal(digest,s->digest[s->good],32))return EXO_HASH;
+    const char *path=ab_image(1-s->good);
+    FIL f;UINT put=0;FRESULT fr=f_open(&f,path,FA_WRITE|FA_CREATE_ALWAYS);
+    if(fr!=FR_OK)return EXO_IO;
+    fr=f_write(&f,buf,len,&put);
+    if(fr==FR_OK&&put==len)fr=f_sync(&f);
+    FRESULT cl=f_close(&f);
+    if(fr!=FR_OK||cl!=FR_OK||put!=len)return EXO_IO;
+    check=malloc(MA_MAX_IMAGE);if(!check)return EXO_IO;
+    v=admin_read_image(path,check,&size,digest);
+    free(check);
+    return !v.code&&size==len&&ma_equal(digest,sha,32)?EXO_OK:EXO_HASH;
+}
+static struct ma_act_report ab_activate_mounted(const u8 *expected,bool dry_run,
+    const struct ab_state *s,unsigned index){
+    if(!ab_running_good(s)||s->seq==UINT32_MAX)return ma_result(ACT_BUSY,0);
+    u8 *buf=malloc(MA_MAX_IMAGE);if(!buf)return ma_result(ACT_NO_MEMORY,0);
+    u8 digest[32] __attribute__((aligned(64)));u32 size;
+    struct ma_act_report v=admin_read_image(ab_image(s->good),buf,&size,digest);
+    if(v.code||!ma_equal(digest,s->digest[s->good],32)){v=ma_result(ACT_VERIFY_OLD_FAILED,0);goto done;}
+    unsigned slot=1-s->good;
+    v=admin_read_image(ab_image(slot),buf,&size,digest);
+    if(v.code)goto done;
+    if(!ma_equal(digest,expected,32)){v=ma_result(ACT_HASH_MISMATCH,0);goto done;}
+    struct ab_state next;
+    if(!ab_arm(&next,s,digest)){v=ma_result(ACT_BUSY,0);goto done;}
+    if(!dry_run&&!ab_commit(index,s,&next)){v=ma_result(ACT_PROMOTE_FAILED,0);goto done;}
+    v=ma_result(ACT_OK,slot);
+done:
+    free(buf);return v;
+}
+/* Fixed read-only report. Journal and image hashes are independent evidence.
+ * No mounting side effects beyond the existing SD mount lifecycle. */
+static int ab_status(u8 *out){
+    bool here=!sd_get_card_mounted();
+    if(here&&sd_mount())return 0;
+    struct ab_state r[2];int j=ab_load(r),ok=0;
+    if(j<0)goto done;
+    u8 *buf=malloc(MA_MAX_IMAGE);if(!buf)goto done;
+    u32 runtime=nyx_str->rsdv0[AB_RUNTIME_OFFSET],mask=0,match=0;
+    u8 hashes[2][32] __attribute__((aligned(64)))={{0}};
+    for(unsigned i=0;i<2;i++){
+        u32 size=0;
+        if(!admin_read_image(ab_image(i),buf,&size,hashes[i]).code){
+            mask|=1u<<i;
+            if(ma_equal(hashes[i],r[j].digest[i],32))match|=1u<<i;
+        }else memset(hashes[i],0,32);
+    }
+    free(buf);
+    struct ab_state again[2];int k=ab_load(again);
+    if(k!=j||memcmp(&again[k],&r[j],sizeof r[j]))goto done;
+    u32 fields[]={r[j].seq,r[j].good,r[j].trial,r[j].tries,
+        runtime==0xa0||runtime==0xa1?runtime-0xa0:AB_NONE,mask,match,(u32)j};
+    for(unsigned i=0;i<8;i++)exo_cmd_put(out+4*i,fields[i]);
+    memcpy(out+32,hashes,sizeof hashes);ok=1;
+done:
+    if(here)sd_unmount();
+    return ok;
+}
+static struct ma_act_report admin_check_image(void *opaque,const char *path,bool old)
+{
+    struct admin_update_ctx *c=opaque;
+    u32 size=0;u8 actual[32] __attribute__((aligned(64)));
+    struct ma_act_report v=admin_read_image(path,c->buf,&size,actual);
+    if(v.code)return v;
+    if(size!=(old?c->old_size:c->size)||!ma_equal(actual,old?c->old_digest:c->expected,32))
+        return ma_result(ACT_HASH_MISMATCH,0);
+    return v;
+}
+static struct ma_act_report admin_verify_new(void *c,const char *p){return admin_check_image(c,p,false);}
+static struct ma_act_report admin_verify_old(void *c,const char *p){return admin_check_image(c,p,true);}
+static unsigned admin_move(void *ctx,const char *from,const char *to){(void)ctx;return f_rename(from,to);}
+struct admin_backup_ctx { FRESULT error; };
+static enum ma_backup_state admin_backup_stat(void *opaque,unsigned slot)
+{
+    struct admin_backup_ctx *ctx=opaque;
+    char path[64];
+    if(!exo_nyx_backup_path(path,sizeof path,slot))return MA_BACKUP_UNREADABLE;
+    FRESULT rc=f_stat(path,NULL);
+    if(rc==FR_NO_FILE)return MA_BACKUP_ABSENT;
+    if(rc==FR_OK)return MA_BACKUP_OCCUPIED;
+    ctx->error=rc;
+    return MA_BACKUP_UNREADABLE;
+}
+/* Both preflight and promotion share all read-only validation. */
+static struct ma_act_report admin_activate(const u8 *expected,bool dry_run)
+{
+    const char *active=EXO_NYX_PATH,*candidate=EXO_NYX_STAGE;
+    bool mount_here=!sd_get_card_mounted();
+    struct admin_update_ctx c={.expected=expected};
+    struct ma_act_report v=ma_result(ACT_SD_ERROR,0);
+    u8 actual[32] __attribute__((aligned(64)));
+    if(mount_here&&sd_mount())return v;
+    struct ab_state r[2];int j=ab_load(r);
+    if(j!=-1){
+        v=j<0?ma_result(ACT_BOOT_TRACKED,2):ab_activate_mounted(expected,dry_run,&r[j],j);
+        goto done;
+    }
+    u8 tracked_digest[32];
+    int tracked=nb_read(NB_MANIFEST,tracked_digest,sizeof tracked_digest);
+    if(tracked){v=ma_result(ACT_BOOT_TRACKED,tracked==1?0:1);goto done;}
+    c.buf=malloc(MA_MAX_IMAGE);
+    if(!c.buf){v=ma_result(ACT_NO_MEMORY,0);goto done;}
+    v=admin_read_image(candidate,c.buf,&c.size,actual);
+    if(v.code)goto done;
+    if(!ma_equal(actual,expected,32)){v=ma_result(ACT_HASH_MISMATCH,0);goto done;}
+    v=admin_read_image(active,c.buf,&c.old_size,c.old_digest);
+    if(v.code){if(v.code==ACT_NO_CANDIDATE)v.code=ACT_NO_ACTIVE;goto done;}
+    FILINFO dir;
+    FRESULT rc=f_stat("exoboot/fallback",&dir);
+    if(rc!=FR_OK||!(dir.fattrib&AM_DIR)){
+        v=ma_result(ACT_BACKUP_PATH,rc!=FR_OK?rc:101);goto done;
+    }
+    char backup[64];unsigned i;
+    struct admin_backup_ctx scan={0};
+    if(!ma_find_backup(&scan,admin_backup_stat,&i)||
+       !exo_nyx_backup_path(backup,sizeof backup,i)){
+        v=ma_result(ACT_BACKUP_PATH,scan.error?scan.error:100);goto done;
+    }
+    if(dry_run){v=ma_result(ACT_OK,i);goto done;}
+    v=ma_promote(&c,admin_move,admin_verify_new,admin_verify_old,active,candidate,backup);
+done:
+    free(c.buf);
+    if(mount_here)sd_unmount();
+    return v;
+}
+static int admin_sha(void *dst,const void *src,uint32_t n){return se_sha_hash_256_oneshot(dst,src,(u32)n);}
+static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *out,
+                             uint32_t *st,uint32_t *a,uint32_t *b)
+{
+    *st=ML_DENIED;*a=*b=0;
+    if(!admin_enabled||p->channel!=MEAPI_MANAGEMENT||p->length<4)return 0;
+    if(admin_gen!=gen){admin_drop();admin_gen=gen;}
+    u32 op=exo_cmd_get(p->payload);
+    if(op==MA_CHALLENGE){
+        if(p->length!=4){*st=ML_BAD_REQUEST;return 0;}
+        if(!admin_challenged){
+            if(se_rng_pseudo(admin_nonce,32))return 0;
+            admin_challenged=true;
+        }
+        memcpy(out,admin_nonce,32);*st=ML_OK;*a=1;*b=MA_MAX_BODY;return 32;
+    }
+    if(!admin_challenged||!ma_verify(admin_sha,admin_key,admin_nonce,
+        gen,p->sequence,p->payload,p->length))return 0;
+    size_t n=p->length-MA_TAG;
+    const u8 *q=p->payload;
+    *st=ML_BAD_REQUEST;
+    switch(op){
+    case MA_INFO:
+        if(n==4){
+            *st=ML_OK;*a=48;*b=admin_route?admin_route():0xffffffffu;
+            exo_cmd_put(out,admin_pointer_samples);
+            exo_cmd_put(out+4,admin_power_allowed&&admin_power_allowed());
+            return 8;
+        }break;
+    case MA_PCIE_EVIDENCE:
+        if(n==4){
+            u32 words[MA_PCIE_EVIDENCE_WORDS];
+            if(!admin_pcie_evidence||!admin_pcie_evidence(words)){
+                *st=ML_DENIED;return 0;
+            }
+            for(unsigned i=0;i<MA_PCIE_EVIDENCE_WORDS;i++)exo_cmd_put(out+4*i,words[i]);
+            *st=ML_OK;*a=MA_PCIE_EVIDENCE_VERSION;*b=sizeof words;return sizeof words;
+        }break;
+    case MA_PCIE_SUPPLIES:
+        if(n==4){
+            u32 words[MA_PCIE_SUPPLY_WORDS];
+            if(!admin_pcie_supplies||!admin_pcie_supplies(words)){
+                *st=ML_DENIED;return 0;
+            }
+            for(unsigned i=0;i<MA_PCIE_SUPPLY_WORDS;i++)exo_cmd_put(out+4*i,words[i]);
+            *st=ML_OK;*a=1;*b=sizeof words;return sizeof words;
+        }break;
+    case MA_UPHY_CLOCK:
+        if(n==4){
+            u32 words[4];
+            if(!admin_uphy_clock||!admin_uphy_clock(words)){
+                *st=ML_DENIED;return 0;
+            }
+            for(unsigned i=0;i<4;i++)exo_cmd_put(out+4*i,words[i]);
+            *st=ML_OK;*a=1;*b=sizeof words;return sizeof words;
+        }break;
+    case MA_PCIE_FPS:
+        if(n==4){
+            u32 words[8];
+            if(!admin_pcie_fps||!admin_pcie_fps(words)){
+                *st=ML_DENIED;return 0;
+            }
+            for(unsigned i=0;i<8;i++)exo_cmd_put(out+4*i,words[i]);
+            *st=ML_OK;*a=1;*b=sizeof words;return sizeof words;
+        }break;
+    case MA_WATCHDOG_STATUS:
+        if(n==8&&exo_cmd_get(q+4)==2){
+            struct wd_observation v;
+            if(!wd_observe(wdt_observe_read,NULL,&v)){*st=ML_DENIED;return 0;}
+            exo_cmd_put(out,v.ptv);exo_cmd_put(out+4,v.config);
+            *st=ML_OK;*a=2;*b=8;return 8;
+        }
+        if(n==4){
+            u32 words[3];
+            exo_usb_watchdog_status(&words[0],&words[1],&words[2]);
+            for(unsigned i=0;i<3;i++)exo_cmd_put(out+4*i,words[i]);
+            *st=ML_OK;*a=1;*b=sizeof words;return sizeof words;
+        }break;
+    case MA_AB_STATUS:
+        if(n==4&&!admin_image&&!admin_pending&&!admin_ready){
+            if(!ab_status(out)){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=1;*b=96;return 96;
+        }break;
+    case MA_POWER:
+        if(n==8&&!admin_image&&!admin_pending&&!admin_ready&&admin_power_allowed&&admin_power_allowed()){
+            u32 action=exo_cmd_get(q+4);
+            if(action>=EXO_RELOAD&&action<=EXO_POWEROFF){admin_pending=action;*st=ML_OK;*a=action;}
+        }break;
+    case MA_BEGIN:
+        if(n==8&&!admin_image){
+            u32 size=exo_cmd_get(q+4);
+            if(size>=0xa0&&size<=MA_MAX_IMAGE){
+                admin_image=malloc(size);
+                if(admin_image){admin_size=size;admin_received=0;*st=ML_OK;*a=MA_MAX_BODY-8;*b=size;}
+                else *st=ML_DENIED;
+            }
+        }break;
+    case MA_DATA:
+        if(n>8&&admin_image&&ma_chunk_valid(exo_cmd_get(q+4),n-8,admin_received,admin_size)){
+            memcpy(admin_image+admin_received,q+8,n-8);admin_received+=n-8;
+            *st=ML_OK;*a=admin_received;*b=admin_size;
+        }break;
+    case MA_FINISH:
+        if(n==36&&admin_image&&admin_received==admin_size){
+            if(ma_image_valid(admin_image,admin_size)&&exo_stage(admin_image,admin_size,1,q+4)==EXO_OK){
+                *st=ML_OK;*a=admin_size;
+            }else *st=ML_DENIED;
+            free(admin_image);admin_image=NULL;admin_size=admin_received=0;
+        }break;
+    case MA_UPDATE_PREFLIGHT:
+    case MA_ACTIVATE:
+        if(n==36&&!admin_image&&!admin_pending&&!admin_ready){
+            struct ma_act_report v=admin_activate(q+4,op==MA_UPDATE_PREFLIGHT);
+            *st=v.code?ML_DENIED:ML_OK;*a=v.code;*b=v.detail;
+        }else if(n==36){*st=ML_DENIED;*a=ACT_BUSY;}
+        break;
+    case MA_ABORT:
+        if(n==4){free(admin_image);admin_image=NULL;admin_size=admin_received=0;*st=ML_OK;}
+        break;
+    case MA_GAMEPAD:
+        if(mp_set(&admin_pad,q,n,get_tmr_ms()))*st=ML_OK;
+        break;
+    case MA_POINTER:
+        if(n==12){
+            u32 x=exo_cmd_get(q+4),y=exo_cmd_get(q+8);
+            if(x<MS_WIDTH&&y<MS_HEIGHT&&!admin_pointer){
+                admin_x=x;admin_y=y;admin_pressed_at=get_tmr_ms();admin_pointer=true;*st=ML_OK;
+            }else *st=ML_FULL;
+        }break;
+    default:break;
+    }
+    return 0;
+}
+u32 exo_usb_admin_take_action(void)
+{
+    u32 action=admin_ready;admin_ready=0;return action;
+}
+int exo_usb_admin_pointer(u32 *x,u32 *y)
+{
+    *x=admin_x;*y=admin_y;
+    if(admin_pointer&&(u32)(get_tmr_ms()-admin_pressed_at)>=100u)admin_pointer=false;
+    if(admin_pointer)++admin_pointer_samples;
+    return admin_pointer;
+}
+void exo_usb_admin_cancel_pointer(void){admin_pointer=false;}
+void exo_usb_admin_cancel_gamepad(void){mp_clear(&admin_pad);}
+int exo_usb_admin_gamepad(u32 *buttons,u16 axes[4])
+{
+    if(!mp_live(&admin_pad,get_tmr_ms()))return 0;
+    *buttons=admin_pad.buttons;
+    if(admin_pad.triggers[0]>=128)*buttons|=1u<<23;
+    if(admin_pad.triggers[1]>=128)*buttons|=1u<<7;
+    for(unsigned i=0;i<4;i++)axes[i]=(u16)admin_pad.axes[i];
+    return 1;
+}
+
+static usb_ops_t passive_ops;
+static bool passive_edci;
+static struct mw_guard passive_watchdog;
+#if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
+/* Candidate only: use existing Tegra reset mechanism, never the Nyx FIQ
+ * return path. No caller may request this until physical recovery is tested. */
+static void passive_wdt_arm(void){watchdog_start(5000000u/2,TIMER_PMCRESET_EN);}
+static void passive_wdt_disarm(void){watchdog_end();}
+static const struct mw_ops passive_wdt_ops={passive_wdt_arm,passive_wdt_disarm};
+#define PASSIVE_WDT_OPS (&passive_wdt_ops)
+#else
+#define PASSIVE_WDT_OPS NULL
+#endif
+void exo_usb_watchdog_status(u32 *completed,u32 *overruns,u32 *max_ms)
+{
+    *completed=passive_watchdog.completed;
+    *overruns=passive_watchdog.overruns;
+    *max_ms=passive_watchdog.max_ms;
+}
+/* Kept as a source-level qualification hook. No UI, USB or network caller.
+ * Production builds cannot arm the hardware timer. */
+bool exo_usb_watchdog_request_trial(void)
+{
+#if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
+    return mw_request_trial(&passive_watchdog,passive.phase!=EXOP_OFF||mux_link.phase!=ML_OFF);
+#else
+    return false;
+#endif
+}
+static int passive_result(int r)
+{
+    return r==USB_RES_OK?EXOP_OK:r==USB_ERROR_TIMEOUT?EXOP_WAIT:EXOP_FAIL;
+}
+static int passive_enum(void *ctx)
+{
+    (void)ctx;
+    if(!mw_begin(&passive_watchdog,MW_ENUM,get_tmr_ms(),PASSIVE_WDT_OPS,&exo_wdt_lease))return EXOP_FAIL;
+    int r=passive_edci?usb_device_exr_poll():xusb_device_exr_poll();
+    if(!mw_end(&passive_watchdog,MW_ENUM,get_tmr_ms(),PASSIVE_WDT_OPS))return EXOP_FAIL;
+    if(r==USB_RES_OK&&!exo_usb_running(&exo_usb_gadget_session,EXO_USB_PASSIVE))return EXOP_FAIL;
+    return passive_result(r);
+}
+static int passive_receive(void *ctx,uint8_t *buf,size_t n)
+{
+    (void)ctx;
+    return passive_result(passive_ops.usb_device_ep1_out_read(buf,n,NULL,USB_XFER_START));
+}
+static int passive_bulk(bool in,size_t *n)
+{
+    if(passive_ops.usb_device_get_suspended())return EXOP_FAIL;
+    int r=passive_ops.usbd_handle_ep0_ctrl_setup(NULL);
+    if(r)return EXOP_FAIL;
+    u32 bytes=0;
+    if(!mw_begin(&passive_watchdog,MW_BULK,get_tmr_ms(),PASSIVE_WDT_OPS,&exo_wdt_lease))return EXOP_FAIL;
+    r=passive_edci?usb_device_exr_bulk_poll(in,&bytes):xusb_device_exr_bulk_poll(in,&bytes);
+    if(!mw_end(&passive_watchdog,MW_BULK,get_tmr_ms(),PASSIVE_WDT_OPS))return EXOP_FAIL;
+    *n=bytes;
+    return passive_result(r);
+}
+static int passive_received(void *ctx,size_t *n){(void)ctx;return passive_bulk(false,n);}
+static int passive_send(void *ctx,const uint8_t *buf,size_t n)
+{
+    (void)ctx;
+    return passive_result(passive_ops.usb_device_ep1_in_write((u8*)buf,n,NULL,USB_XFER_START));
+}
+static int passive_sent(void *ctx,size_t *n){(void)ctx;return passive_bulk(true,n);}
+static int passive_stop(void *ctx)
+{
+    (void)ctx;
+    passive_watchdog.trial=false;
+    if(!exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_PASSIVE))return EXOP_FAIL;
+    passive_ops.usbd_end(true,false);
+    return exo_usb_release(&exo_usb_gadget_session,EXO_USB_PASSIVE)?EXOP_OK:EXOP_FAIL;
+}
+static void passive_status(void *ctx,uint32_t *a,uint32_t *b)
+{
+    (void)ctx;*a=hw_get_chip_id();*b=sd_get_card_mounted()?1:0;
+}
+static const struct exo_passive_io passive_io={
+    passive_enum,passive_receive,passive_received,passive_send,passive_sent,passive_stop,passive_status
+};
+static int passive_begin(u16 vid,u16 pid,bool provisioned,bool multiplexed)
+{
+    if(!provisioned||!vid||!pid||vid==0xffff||pid==0xffff||passive.phase!=EXOP_OFF||mux_link.phase!=ML_OFF)
+        return USB_ERROR_INIT;
+    if(!meapi_usb_request(EXO_USB_PASSIVE))return USB_ERROR_INIT;
+    passive_edci=hw_get_chip_id()==GP_HIDREV_MAJOR_T210;
+    memset(&passive_ops,0,sizeof passive_ops);
+    if(passive_edci)usb_device_get_ops(&passive_ops);else xusb_device_get_ops(&passive_ops);
+    int r=passive_ops.usb_device_init();
+    if(!r)r=passive_edci?usb_device_exr_begin(vid,pid,true):xusb_device_exr_begin(vid,pid,true);
+    if(r){
+        exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_PASSIVE);
+        passive_ops.usbd_end(false,true);
+        exo_usb_release(&exo_usb_gadget_session,EXO_USB_PASSIVE);
+        return r;
+    }
+    if(multiplexed){meapi_link_start(&mux_link,rx,tx);mux_link.capture=screen_capture_request;mux_link.capture_lz4=screen_capture_lz4;mux_link.capture_delta=screen_capture_delta;mux_link.admin=admin_dispatch;}
+    else exo_passive_start(&passive,rx,tx);
+    return USB_RES_OK;
+}
+int exo_usb_passive_begin(u16 vid,u16 pid,bool provisioned)
+{
+    return passive_begin(vid,pid,provisioned,false);
+}
+int exo_usb_mux_begin(u16 vid,u16 pid,bool provisioned)
+{
+    return passive_begin(vid,pid,provisioned,true);
+}
+int exo_usb_passive_poll(void)
+{
+    if(mux_link.phase!=ML_OFF){
+        if(screen_pixels&&(!mux_link.screen.pixels||
+            (u32)(get_tmr_ms()-screen_started)>=300000u))screen_release();
+        /* RX can wait indefinitely for a host; a stranded TX cannot. */
+        bool pending=mux_link.out==ML_PENDING;
+        u32 now=get_tmr_ms();
+        if(pending&&(u32)(now-mux_tx_started)>=5000u)meapi_link_cancel(&mux_link);
+        u32 before_gen=mux_link.generation;
+        meapi_link_step(&mux_link,&passive_io,NULL);
+        if(before_gen!=mux_link.generation){admin_drop();delta_reset();}
+        if(pending&&mux_link.phase==ML_RUN&&mux_link.out==ML_IDLE&&admin_pending){
+            admin_ready=admin_pending;admin_pending=0;
+        }
+        if(mux_link.phase!=ML_RUN)admin_drop();
+        if(!pending&&mux_link.out==ML_PENDING)mux_tx_started=now;
+        if(mux_link.phase==ML_OFF){screen_release();delta_reset();}
+        return mux_link.phase!=ML_OFF;
+    }
+    exo_passive_step(&passive,&passive_io,NULL);
+    return passive.phase!=EXOP_OFF;
+}
+void exo_usb_passive_cancel(void)
+{
+    passive_watchdog.trial=false;
+    exo_passive_cancel(&passive);
+    admin_drop();
+    screen_release();delta_reset();
+    meapi_link_cancel(&mux_link);
+}
+void exo_usb_passive_quiesce(void)
+{
+    /* Only discovery instances; manual EXR is separate. */
+    exo_usb_passive_cancel();
+    exo_usb_passive_poll();
+}

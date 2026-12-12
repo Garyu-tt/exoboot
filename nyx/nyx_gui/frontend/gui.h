@@ -79,10 +79,34 @@ lv_res_t nyx_mbox_action(lv_obj_t * btns, const char * txt);
 lv_res_t nyx_win_close_action(lv_obj_t * btn);
 void nyx_window_toggle_buttons(lv_obj_t *win, bool disable);
 lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_action);
+lv_obj_t *exo_create_detail_window(const char *title, lv_action_t close_action);
+void exo_detail_enable_scroll(lv_obj_t *win);
+void exo_detail_restore_viewport(lv_obj_t *win);
+lv_obj_t *exo_operation_begin(const char *title, lv_action_t close_action, emmc_tool_gui_t *gui);
+void exo_operation_end(lv_obj_t *win, emmc_tool_gui_t *gui);
 void nyx_create_onoff_button(lv_theme_t *th, lv_obj_t *parent, lv_obj_t *btn, const char *btn_name, lv_action_t action, bool transparent);
 lv_res_t nyx_generic_onoff_toggle(lv_obj_t *btn);
 void manual_system_maintenance(bool refresh);
 void nyx_load_and_run();
+void exo_ipmi_load_startup(void);
+void exo_open_autoboot_picker(void (*select)(unsigned, bool));
+lv_obj_t *exo_ui_window_row(lv_obj_t *parent, unsigned row, const char *label,
+                            const char *help, lv_action_t action);
+/* Explicit action effects, not access controls. A selector can lead to
+ * writes even when opening the selector itself is read-only. */
+#define EXO_HELP_READ        "#82D9B2 READ# "
+#define EXO_HELP_EXPORT      "#65CFFF EXPORT# "
+#define EXO_HELP_WRITE       "#FFBF69 WRITE# "
+#define EXO_HELP_OVERWRITE   "#FF887A OVERWRITE# "
+#define EXO_HELP_CONFIG      "#FFBF69 CONFIG# "
+#define EXO_HELP_BOOT        "#65CFFF BOOT# "
+#define EXO_HELP_EXTERNAL    "#FFBF69 EXTERNAL# "
+#define EXO_HELP_SESSION     "#65CFFF SESSION# "
+#define EXO_HELP_POLICY      "#FFBF69 POLICY# "
+#define EXO_HELP_MENU        "#9DAFC3 MENU# "
+#define EXO_HELP_UNAVAILABLE "#A0A0A0 UNAVAILABLE# "
+#define EXO_HELP_POWER       "#FFBF69 POWER# "
+
 void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle);
 lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
                     const char *description, lv_action_t action);

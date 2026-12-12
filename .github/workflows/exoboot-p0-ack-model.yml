@@ -7,6 +7,8 @@ on:
       - 'tests/exoboot_p0_ack_model.c'
       - 'exoboot/core/p0_reservation_layout.h'
       - 'tests/exoboot_p0_reservation_layout.c'
+      - 'exoboot/core/p0_witness_layout.h'
+      - 'tests/exoboot_p0_witness_layout.c'
       - 'exoboot/core/p0_runner.h'
       - 'tests/exoboot_p0_runner.c'
       - 'exoboot/core/p0_buffer_runner.h'
@@ -49,6 +51,8 @@ on:
       - 'tests/exoboot_p0_ack_model.c'
       - 'exoboot/core/p0_reservation_layout.h'
       - 'tests/exoboot_p0_reservation_layout.c'
+      - 'exoboot/core/p0_witness_layout.h'
+      - 'tests/exoboot_p0_witness_layout.c'
       - 'exoboot/core/p0_runner.h'
       - 'tests/exoboot_p0_runner.c'
       - 'exoboot/core/p0_buffer_runner.h'
@@ -106,6 +110,8 @@ jobs:
           cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
              -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_reservation_layout.c -o "$RUNNER_TEMP/p0-layout"
           "$RUNNER_TEMP/p0-layout"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_witness_layout.c -o "$RUNNER_TEMP/p0-witness-layout"
+          "$RUNNER_TEMP/p0-witness-layout"
       - name: Check the fixed witness lifecycle with mock callbacks only
         run: |
           cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic \

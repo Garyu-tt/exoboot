@@ -1,0 +1,7 @@
+# R44 - isolate Safe and Native frontend paths
+
+Native keeps legacy file names and accepts untagged legacy Nyx or tag N (0x4e). Safe uses exoboot-safe-nyx.bin, safe-usb-nyx staging and numbered backups, safe-nyx-boot manifest and journal files. Safe accepts only tag S (0x53). The tag is in the existing Nyx release byte at 0x9f, excluded from the legacy version comparison. IPL loader, recovery, MEAPI image validation and both staging protocols enforce matching Nyx profile. The tag is not a cryptographic signature. Safe automatic IPL chainloading is disabled because legacy IPL metadata does not distinguish profiles. Manual/external payload launch and guest enforcement are outside this guarantee.
+
+Native legacy path and package workflow remain unchanged. Existing CI overlay packager is Native-oriented; Safe packaging and IPL tagging are future work. Shared MEAPI provisioning and Skrillex files are unchanged. Use matching IPL/Nyx; do not copy old untagged Safe images into the new path. The safe backup directory must exist before activation, as with Native. No console installation, SD modification or physical testing was performed.
+
+Native validation: profile path and recovery C tests, 20 route tests, 15 Python tests, ARM build. Existing OpenSSL-dependent C admin test could not compile on this Windows host due to missing headers; Python admin tests and ARM compilation passed. Existing warnings remain.
