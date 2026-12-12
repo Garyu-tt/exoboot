@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../exoboot/core/p0_prepared_image.h"
+#include "../exoboot/core/p0_mmu_delta.h"
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"line %d\n",__LINE__);return 1;}}while(0)
 static unsigned char b[0x4000];
 static void w32(unsigned at,uint32_t x){exo_p0_return_write32(b+at,x);}
@@ -82,7 +83,24 @@ static int check_tables(struct p0_image_layout p){
         ++changed;
     }
     CHECK(changed==1);
-    puts("Ready -> executing: exactly one generated-page descriptor differs PASS");
+    struct p0_pt_delta d,rev;
+    CHECK(p0_pt_plan_delta(&p,pool,P0_PT_READY,P0_PT_EXECUTING,&ready_tables,&tables,&d));
+    CHECK(p0_pt_plan_delta(&p,pool,P0_PT_EXECUTING,P0_PT_READY,&tables,&ready_tables,&rev));
+    CHECK(d.va==p.region[P0_GENERATED].va.base&&d.before==rev.after&&d.after==rev.before);
+    CHECK(d.descriptor_pa==rev.descriptor_pa&&d.descriptor_pa==pool.base+d.page*4096+d.slot*8);
+    CHECK(d.before==ready_tables.page[d.page][d.slot]&&d.after==tables.page[d.page][d.slot]);
+    struct p0_pt_delta saved=d;
+    CHECK(!p0_pt_plan_delta(&p,pool,P0_PT_READY,P0_PT_READY,&ready_tables,&tables,&d));
+    CHECK(!p0_pt_plan_delta(&p,pool,P0_PT_STAGING,P0_PT_EXECUTING,&ready_tables,&tables,&d));
+    CHECK(!p0_pt_plan_delta(&p,pool,P0_PT_READY,P0_PT_EXECUTING,&tables,&ready_tables,&d));
+    CHECK(!p0_pt_plan_delta(&p,pool,P0_PT_READY,P0_PT_EXECUTING,&ready_tables,&tables,NULL));
+    for(unsigned bit=0;bit<64;bit++){
+        tables.page[saved.page][saved.slot]^=UINT64_C(1)<<bit;
+        CHECK(!p0_pt_plan_delta(&p,pool,P0_PT_READY,P0_PT_EXECUTING,&ready_tables,&tables,&d));
+        tables.page[saved.page][saved.slot]^=UINT64_C(1)<<bit;
+    }
+    CHECK(!memcmp(&d,&saved,sizeof d));
+    puts("MMU delta: forward/reverse exact leaf, 68 refusals, unchanged output PASS");
     CHECK(!p0_pt_build(&p,(struct exo_p0_span){pool.base,8192},0,&tables)&&!tables.used);
     CHECK(!p0_pt_build(&p,(struct exo_p0_span){p.region[0].backing.base,4096},0,&tables)&&!tables.used);
     struct p0_image_layout bad=p;bad.region[P0_RODATA].backing.base=p.region[0].backing.base;
