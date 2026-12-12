@@ -1,0 +1,274 @@
+import sys,unittest,hashlib,hmac,struct
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools/exoboot"))
+from meapi_admin import Client,sign,words
+from meapi_usb import HEADER,HELLO
+class Admin(unittest.TestCase):
+    def test_tag(self):
+        key=bytes(range(32));nonce=bytes(range(32,64));body=b"abcd"
+        self.assertEqual(sign(key,nonce,7,9,body),body+hmac.digest(key,nonce+words(7,9)+body,"sha256"))
+    def test_activation_diagnostics(self):
+        c=Client(lambda raw,seq:(2,7,0,b""),b"k"*32,7)
+        c.nonce=b"n"*32
+        with self.assertRaisesRegex(RuntimeError,"HASH_MISMATCH"):c.activate(bytes(32))
+        self.assertEqual(c.seq,1)
+        c.exchange=lambda raw,seq:(2,0,0,b"")
+        with self.assertRaisesRegex(RuntimeError,"rejected"):c.activate(bytes(32))
+        self.assertEqual(c.seq,2)
+    def test_gamepad(self):
+        calls=[]
+        key=b"k"*32;nonce=b"n"*32
+        def exchange(raw,seq):
+            magic,ch,gen,s,n,crc=HEADER.unpack_from(raw)
+            if magic==HELLO:return 0,512,4,b""
+            payload=raw[24:24+n]
+            if seq==1:return 0,1,480,nonce
+            body=payload[:-32]
+            self.assertEqual(payload,sign(key,nonce,gen,seq,body))
+            calls.append(struct.unpack("<8I",body))
+            return 0,0,0,b""
+        c=Client(exchange,key,7);c.open()
+        c.gamepad(8,(0,4095,2048,1234),(0,255))
+        c.gamepad(0)
+        self.assertEqual(calls,[(0x209,8,0,4095,2048,1234,0,255),(0x209,0,2048,2048,2048,2048,0,0)])
+        for args in [(1<<14,),(-1,),(0,(0,4096,0,0)),(0,(0,0,0,0),(256,0))]:
+            with self.assertRaises(ValueError):c.gamepad(*args)
+        self.assertEqual(len(calls),2)
+    def test_pcie_evidence(self):
+        key=b"k"*32;nonce=b"n"*32
+        response=(0,1,32,words(1,63,1,0,1<<31,1<<11,1<<24,1))
+        def exchange(raw,seq):
+            self.assertEqual(raw[24:60],sign(key,nonce,7,seq,words(0x20a)))
+            return response
+        c=Client(exchange,key,7);c.nonce=nonce
+        self.assertEqual(c.pcie_evidence()["flags"],63)
+        for board in (2,3,4):
+            response=(0,1,32,words(2,7,board,0,0,0,0,0))
+            self.assertEqual(c.pcie_evidence()["board"],board)
+        for response in ((0,2,32,words(*range(8))),
+                         (0,1,31,words(*range(8))),
+                         (0,1,32,b"x"),
+                         (0,1,32,words(2,7,1,0,0,0,0,0)),
+                         (0,1,32,words(1,256,1,0,0,0,0,1)),
+                         (0,1,32,words(1,7,1,0xffffffff,0,0,0,1)),
+                         (0,1,32,words(2,7,2,0,0,0,0,1))):
+            with self.assertRaises(ValueError):c.pcie_evidence()
+    def test_pcie_supplies(self):
+        response=(0,1,32,words(2,185,3,96,48,0,202,8))
+        def exchange(raw,seq):
+            self.assertEqual(raw[24:60],sign(b"k"*32,b"n"*32,7,seq,words(0x20c)))
+            return response
+        c=Client(exchange,b"k"*32,7);c.nonce=b"n"*32
+        got=c.pcie_supplies()
+        self.assertEqual((got["sd3_mode"],got["ldo1_mode"],got["sd3_pok"],got["ldo1_pok"]),(3,3,1,1))
+        for response in ((0,2,32,words(*range(8))), (0,1,32,b"x"),
+                         (0,1,32,words(1,185,1,0,0,0,0,0)),
+                         (0,1,32,words(2,185,3,256,0,0,0,0))):
+            with self.assertRaises(ValueError):c.pcie_supplies()
+    def test_pcie_readiness_live_shape(self):
+        calls=[]
+        response=(3,0,0,b"")
+        def exchange(raw,seq):
+            op=struct.unpack_from("<I",raw,24)[0]
+            calls.append(op)
+            if op==0x208:return 0,48,4,words(0,1)
+            if op==0x20a:return 0,1,32,words(2,185,3,19969,234913026,25088,100671600,0)
+            if op==0x20c:return response
+            self.fail("unexpected command")
+        c=Client(exchange,b"k"*32,7);c.nonce=b"n"*32
+        got=c.pcie_readiness()
+        self.assertEqual(calls,[0x208,0x20a,0x20c])
+        self.assertEqual(got["supply_status"],{"state":"rejected","status":3,"protocol_status":"bad_request"})
+        self.assertEqual(got["readiness"]["link_state"],"not_observed")
+        self.assertEqual(got["readiness"]["authorization"],"none")
+        response=(0,1,32,words(2,185,3,96,48,0,200,8))
+        self.assertEqual(c.pcie_readiness()["supply_status"]["state"],"received")
+        response=(2,0,0,b"")
+        self.assertEqual(c.pcie_readiness()["supply_status"],
+                         {"state":"rejected","status":2,"protocol_status":"denied"})
+        response=(1,0,0,b"")
+        with self.assertRaises(RuntimeError):c.pcie_readiness()
+        response=(3,0,0,b"x")
+        with self.assertRaises(RuntimeError):c.pcie_readiness()
+        response=(0,1,32,b"x")
+        with self.assertRaises(ValueError):c.pcie_readiness()
+
+    def test_full_readiness(self):
+        calls=[]; changed=False; clock=(0,1,16,words(2,185,3,0))
+        def exchange(raw,seq):
+            op=struct.unpack_from("<I",raw,24)[0]
+            calls.append(op)
+            if op==0x208:return 0,48,0,words(0,1)
+            if op==0x20a:return 0,1,32,words(2,185,3,19969,234913026,25088,100671600+int(changed and len(calls)==5),0)
+            if op==0x20c:return 0,1,32,words(2,185,3,96,64,7,10,195)
+            if op==0x20d:return clock
+            self.fail("unexpected opcode")
+        c=Client(exchange,b"k"*32,7);c.nonce=b"n"*32
+        r=c.pcie_readiness_full()
+        self.assertEqual(calls,[0x208,0x20a,0x20c,0x20d,0x20a])
+        self.assertFalse(r["readiness"]["management_clock"]["gate_enabled"])
+        self.assertEqual(r["readiness"]["authorization"],"none")
+        calls.clear();changed=True
+        with self.assertRaises(ValueError):c.pcie_readiness_full()
+        calls.clear();changed=False;clock=(3,0,0,b"")
+        self.assertEqual(c.pcie_readiness_full()["clock_status"],{"state":"rejected","status":3})
+        calls.clear();clock=(1,0,0,b"")
+        with self.assertRaises(RuntimeError):c.pcie_readiness_full()
+
+    def test_combined_fps(self):
+        calls=[]; fps=(0,1,32,words(2,185,3,20,192,40,42,40))
+        def exchange(raw,seq):
+            op=struct.unpack_from("<I",raw,24)[0];calls.append(op)
+            if op==0x208:return 0,48,0,words(0,1)
+            if op==0x20a:return 0,1,32,words(2,185,3,19969,234913026,25088,100671600,0)
+            if op==0x20c:return 0,1,32,words(2,185,3,96,64,7,10,195)
+            if op==0x20d:return 0,1,16,words(2,185,3,0)
+            if op==0x20e:return fps
+            self.fail("unexpected opcode")
+        c=Client(exchange,b"k"*32,7);c.nonce=b"n"*32
+        r=c.pcie_readiness_full(include_fps=True)
+        self.assertEqual(calls,[0x208,0x20a,0x20c,0x20d,0x20e,0x20a])
+        self.assertEqual(r["readiness"]["supplies"]["sd3"]["control"],"fps")
+        fps=(3,0,0,b"")
+        self.assertEqual(c.pcie_readiness_full(include_fps=True)["fps_status"],{"state":"rejected","status":3})
+        fps=(2,0,0,b"x")
+        with self.assertRaises(RuntimeError):c.pcie_readiness_full(include_fps=True)
+
+    def test_ab_preflight(self):
+        calls=[];payload=words(6,0,2,0,0,3,3,1)+b"a"*32+b"b"*32
+        target=1;changed=False
+        def exchange(raw,seq):
+            op=struct.unpack_from("<I",raw,24)[0];calls.append(op)
+            if op==0x20f:
+                data=payload
+                if changed and len(calls)==3:data=words(7)+data[4:]
+                return 0,1,96,data
+            if op==0x20b:return 0,0,target,b""
+            self.fail("unexpected opcode")
+        c=Client(exchange,b"k"*32,7);c.nonce=b"n"*32
+        self.assertEqual(c.ab_preflight(b"b"*32),
+            dict(confirmed_slot="A",target_slot="B",sequence=6,
+                 sha256=(b"b"*32).hex(),activated=False))
+        self.assertEqual(calls,[0x20f,0x20b,0x20f])
+        calls.clear()
+        with self.assertRaises(ValueError):c.ab_preflight(b"c"*32)
+        self.assertEqual(calls,[0x20f])
+        calls.clear();target=0
+        with self.assertRaises(ValueError):c.ab_preflight(b"b"*32)
+        calls.clear();target=1;changed=True
+        with self.assertRaises(ValueError):c.ab_preflight(b"b"*32)
+        changed=False
+        for vals in ((6,0,1,1,0,3,3,1),(6,0,2,0,1,3,3,1),
+                     (6,0,2,0,0,3,2,1)):
+            payload=words(*vals)+b"a"*32+b"b"*32;calls.clear()
+            with self.assertRaises(ValueError):c.ab_preflight(b"b"*32)
+            self.assertEqual(calls,[0x20f])
+        # New candidate can legitimately differ from old inactive journal digest.
+        payload=words(6,0,2,0,0,3,1,1)+b"a"*32+b"b"*32
+        self.assertEqual(c.ab_preflight(b"b"*32)["target_slot"],"B")
+
+    def test_watchdog_evidence(self):
+        payload=words(0xc0000020,0x8019)
+        c=Client(lambda raw,seq:(0,2,8,payload),b"k"*32,7);c.nonce=b"n"*32
+        r=c.watchdog_evidence()
+        self.assertEqual((r["timer_enable_bit"],r["periodic_bit"],
+                          r["timer_count_programmed"],r["source"],r["periods"],
+                          r["pmc_reset_configured"]),(True,True,32,9,1,True))
+        self.assertFalse(r["timer_ownership_verified"])
+        self.assertFalse(r["hardware_recovery_verified"])
+        for vals in ((0xffffffff,0),(0,0xffffffff)):
+            payload=words(*vals)
+            with self.assertRaises(ValueError):c.watchdog_evidence()
+        payload=words(0,0)
+        self.assertFalse(c.watchdog_evidence()["timer_enable_bit"])
+        payload=b"x"
+        with self.assertRaises(ValueError):c.watchdog_evidence()
+
+    def test_watchdog_status(self):
+        payload=words(250,2,5001)
+        c=Client(lambda raw,seq:(0,1,12,payload),b"k"*32,7);c.nonce=b"n"*32
+        self.assertEqual(c.watchdog_status(),dict(completed_polls=250,overruns=2,
+            max_poll_ms=5001,threshold_ms=5000,hardware_recovery_verified=False))
+        for vals in ((0,0,0),(10,0,4999),(0xffffffff,0xffffffff,6000)):
+            payload=words(*vals);c.watchdog_status()
+        for vals in ((0,0,1),(3,4,5000),(3,0,5000),(3,1,4999)):
+            payload=words(*vals)
+            with self.assertRaises(ValueError):c.watchdog_status()
+        payload=b"x"
+        with self.assertRaises(ValueError):c.watchdog_status()
+
+    def test_ab_status(self):
+        payload=words(3,1,2,0,1,3,3,0)+b"a"*32+b"b"*32
+        c=Client(lambda raw,seq:(0,1,96,payload),b"k"*32,7);c.nonce=b"n"*32
+        r=c.ab_status()
+        self.assertEqual((r["confirmed_slot"],r["running_slot"],r["trial_slot"]),("B","B",None))
+        self.assertTrue(r["slots"]["A"]["matches_journal"])
+        for vals in ((0,1,2,0,1,3,3,0),(3,2,2,0,1,3,3,0),
+                     (3,1,1,2,1,3,3,0),(3,1,2,1,1,3,3,0),
+                     (3,1,2,0,3,3,3,0),(3,1,2,0,1,1,3,0),
+                     (3,1,2,0,1,1,1,0),(3,1,2,0,1,3,3,2)):
+            payload=words(*vals)+b"a"*32+b"b"*32
+            with self.assertRaises(ValueError):c.ab_status()
+        payload=words(4,1,0,2,1,3,2,1)+b"a"*32+b"b"*32
+        self.assertEqual(c.ab_status()["trial_slot"],"A")
+        self.assertFalse(c.ab_status()["slots"]["A"]["matches_journal"])
+
+    def test_pcie_fps(self):
+        c=Client(lambda raw,seq:(0,1,32,words(2,185,3,27,248,56,58,56)),b"k"*32,7)
+        c.nonce=b"n"*32
+        self.assertEqual(c.pcie_fps()["sd3"],27)
+        for payload in (words(1,185,3,27,248,56,58,56),words(2,185,3,256,248,56,58,56),b"x"):
+            c.exchange=lambda raw,seq:(0,1,32,payload)
+            with self.assertRaises(ValueError):c.pcie_fps()
+
+    def test_uphy_clock(self):
+        c=Client(lambda raw,seq:(0,1,16,words(2,185,3,0x103)),b"k"*32,7)
+        c.nonce=b"n"*32
+        got=c.uphy_clock()
+        self.assertTrue(got["gate_enabled"])
+        self.assertEqual(got["divider_raw"],3)
+        self.assertIsNone(got["physical_frequency_hz"])
+        for payload in (words(1,185,3,0),words(2,256,3,0),words(2,185,1,0),words(2,185,3,0xffffffff),b"x"):
+            c.exchange=lambda raw,seq:(0,1,16,payload)
+            with self.assertRaises(ValueError):c.uphy_clock()
+
+    def test_update_preflight(self):
+        key=b"k"*32;nonce=b"n"*32;digest=bytes(range(32))
+        response=(0,0,42,b"")
+        def exchange(raw,seq):
+            self.assertEqual(raw[24:92],sign(key,nonce,7,seq,words(0x20b)+digest))
+            return response
+        c=Client(exchange,key,7);c.nonce=nonce
+        self.assertEqual(c.update_preflight(digest),42)
+        for response in ((0,0,100,b""),(0,1,0,b""),(0,0,0,b"x")):
+            with self.assertRaises(ValueError):c.update_preflight(digest)
+        response=(2,9,5,b"")
+        with self.assertRaisesRegex(RuntimeError,"BACKUP_PATH"):c.update_preflight(digest)
+        with self.assertRaises(ValueError):c.update_preflight(b"bad")
+    def test_stage(self):
+        key=b"k"*32;nonce=b"n"*32;data=bytearray();expected=0
+        def exchange(raw,seq):
+            nonlocal expected
+            magic,ch,gen,s,n,crc=HEADER.unpack_from(raw)
+            self.assertEqual((gen,s,ch),(7,seq,0))
+            if magic==HELLO:return 0,512,4,b""
+            p=raw[24:24+n];op=struct.unpack_from("<I",p)[0]
+            if op==0x200:return 0,1,480,nonce
+            body=p[:-32];self.assertEqual(p,sign(key,nonce,gen,seq,body))
+            if op==0x202:
+                expected=struct.unpack_from("<I",body,4)[0];return 0,472,expected,b""
+            if op==0x203:
+                self.assertEqual(struct.unpack_from("<I",body,4)[0],len(data))
+                data.extend(body[8:]);return 0,len(data),expected,b""
+            if op==0x204:
+                self.assertEqual(body[4:],hashlib.sha256(data).digest());return 0,len(data),0,b""
+            if op==0x208:return 0,37,2,words(5,1)
+            return 0,0,0,b""
+        image=bytearray(3000);image[0x98:0x9c]=b"GCTC"
+        c=Client(exchange,key,7);c.open()
+        self.assertEqual(c.stage(image),hashlib.sha256(image).hexdigest())
+        self.assertEqual(data,image)
+        self.assertEqual(c.info(),(37,2,5,1))
+        with self.assertRaises(ValueError):c.stage(b"x"*1000)
+        with self.assertRaises(ValueError):c.click(1280,0)
+if __name__=="__main__":unittest.main()

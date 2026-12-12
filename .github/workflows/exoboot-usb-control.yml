@@ -12,3 +12,94 @@ jobs:
       - run: |
           cc -std=gnu11 -Wall -Wextra -Werror -Ibdk tests/exoboot_usb_control.c -o /tmp/exo-control
           /tmp/exo-control
+          cc -std=c11 -Wall -Wextra -Werror tests/exoboot_usb_command.c -o /tmp/exo-command
+          /tmp/exo-command
+          python3 -B tests/test_exoboot_usb_command.py
+          cc -std=c11 -Wall -Wextra -Werror tests/exoboot_usb_winusb.c -o /tmp/exo-winusb
+          /tmp/exo-winusb
+          cc -std=c11 -Wall -Wextra -Werror tests/exoboot_usb_rx.c -o /tmp/exo-rx
+          /tmp/exo-rx
+          cc -std=c11 -Wall -Wextra -Werror tests/exoboot_usb_passive.c -o /tmp/exo-passive
+          /tmp/exo-passive
+          cc -std=c11 -Wall -Wextra -Werror tests/exoboot_locale.c -o /tmp/exo-locale
+          /tmp/exo-locale
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_mux.c -o /tmp/exo-mux
+          /tmp/exo-mux
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_link.c -o /tmp/exo-link
+          /tmp/exo-link
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_watchdog.c -o /tmp/exo-wdt
+          /tmp/exo-wdt
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_resident.c -o /tmp/exo-resident
+          /tmp/exo-resident
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_native_wlan.c bdk/net/meapi_wlan.c -o /tmp/exo-wlan
+          /tmp/exo-wlan
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_wlan_view.c bdk/net/meapi_wlan.c -o /tmp/exo-wlan-view
+          /tmp/exo-wlan-view
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_pcie.c bdk/net/meapi_pcie.c -o /tmp/exo-pcie
+          /tmp/exo-pcie
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_wlan_platform.c bdk/net/meapi_wlan_platform.c -o /tmp/exo-wlan-platform
+          /tmp/exo-wlan-platform
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_fullmac.c bdk/net/meapi_fullmac.c bdk/net/meapi_wlan.c -o /tmp/exo-fullmac
+          /tmp/exo-fullmac
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_scan_list.c bdk/net/meapi_fullmac.c bdk/net/meapi_wlan.c -o /tmp/exo-scan-list
+          /tmp/exo-scan-list
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_escan.c bdk/net/meapi_fullmac.c bdk/net/meapi_wlan.c -o /tmp/exo-escan
+          /tmp/exo-escan
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_rsn.c bdk/net/meapi_fullmac.c bdk/net/meapi_wlan.c -o /tmp/exo-rsn
+          /tmp/exo-rsn
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_nvram.c bdk/net/meapi_nvram.c -o /tmp/exo-nvram
+          /tmp/exo-nvram
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_fw_bundle.c bdk/net/meapi_fw_bundle.c bdk/net/meapi_nvram.c -o /tmp/exo-fw-bundle
+          /tmp/exo-fw-bundle
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_fw_manifest.c bdk/net/meapi_fw_manifest.c bdk/net/meapi_fw_bundle.c bdk/net/meapi_nvram.c -lcrypto -o /tmp/exo-fw-manifest
+          /tmp/exo-fw-manifest
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_wlan_capture.c bdk/net/meapi_wlan_capture.c bdk/net/meapi_pcie.c bdk/net/meapi_wlan_platform.c bdk/net/meapi_fw_manifest.c bdk/net/meapi_fw_bundle.c bdk/net/meapi_nvram.c bdk/net/meapi_fullmac.c bdk/net/meapi_wlan.c -lcrypto -o /tmp/exo-wlan-capture
+          /tmp/exo-wlan-capture
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_pcie_config.c bdk/net/meapi_pcie_config.c bdk/net/meapi_pcie.c -o /tmp/exo-pcie-config
+          /tmp/exo-pcie-config
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_pcie_afi.c bdk/net/meapi_pcie_afi.c bdk/net/meapi_pcie_config.c bdk/net/meapi_pcie.c -o /tmp/exo-pcie-afi
+          /tmp/exo-pcie-afi
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Ibdk tests/exoboot_meapi_pcie_resource.c bdk/net/meapi_pcie_resource.c -o /tmp/exo-pcie-resource
+          /tmp/exo-pcie-resource
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Ibdk tests/exoboot_meapi_pcie_phy.c bdk/net/meapi_pcie_phy.c -o /tmp/exo-pcie-phy
+          /tmp/exo-pcie-phy
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Ibdk tests/exoboot_meapi_pcie_power.c bdk/net/meapi_pcie_power.c -o /tmp/exo-pcie-power
+          /tmp/exo-pcie-power
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Ibdk tests/exoboot_meapi_pcie_power_bdk.c bdk/net/meapi_pcie_power_bdk.c -o /tmp/exo-pcie-power-bdk
+          /tmp/exo-pcie-power-bdk
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Ibdk tests/exoboot_meapi_pcie_supply.c -o /tmp/exo-pcie-supply
+          /tmp/exo-pcie-supply
+          python3 -B tests/test_pcie_readiness.py
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Ibdk/net tests/exoboot_meapi_uphy_b01.c bdk/net/meapi_uphy_b01.c -o /tmp/exo-uphy-b01
+          /tmp/exo-uphy-b01
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Ibdk/net tests/exoboot_meapi_uphy_bdk.c bdk/net/meapi_uphy_bdk.c -o /tmp/exo-uphy-bdk
+          /tmp/exo-uphy-bdk
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Ibdk/net tests/exoboot_meapi_uphy_prepare.c -o /tmp/exo-uphy-prepare
+          /tmp/exo-uphy-prepare
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_nyx_ab.c -o /tmp/exo-nyx-ab
+          /tmp/exo-nyx-ab
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Itests/ab_sd_mock tests/exoboot_nyx_ab_sd.c -o /tmp/exo-nyx-ab-sd
+          /tmp/exo-nyx-ab-sd
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_nyx_ab_select.c -o /tmp/exo-nyx-ab-select
+          /tmp/exo-nyx-ab-select
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_nyx_ab_confirm.c -o /tmp/exo-nyx-ab-confirm
+          /tmp/exo-nyx-ab-confirm
+          python3 -B tests/test_nyx_ab_init.py
+          python3 -B tests/test_uphy_trace.py
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Ibdk tests/exoboot_meapi_pcie_handoff.c bdk/net/meapi_pcie_handoff.c -o /tmp/exo-pcie-handoff
+          /tmp/exo-pcie-handoff
+          cc -std=gnu11 -O2 -Wall -Wextra -Werror -Ibdk tests/exoboot_bdk_printf.c bdk/utils/sprintf.c -o /tmp/exo-bdk-printf
+          /tmp/exo-bdk-printf
+          python3 -B tests/test_meapi_usb.py
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_ipc.c -o /tmp/exo-ipc
+          /tmp/exo-ipc
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_ipc_process.c -o /tmp/exo-ipc-process
+          /tmp/exo-ipc-process
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_probe.c -o /tmp/exo-probe
+          /tmp/exo-probe
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_screen.c -o /tmp/exo-screen
+          /tmp/exo-screen
+          python3 -B tests/test_meapi_screen.py
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_admin.c -lcrypto -o /tmp/exo-admin
+          /tmp/exo-admin
+          python3 -B tests/test_meapi_admin.py

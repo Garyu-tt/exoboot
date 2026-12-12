@@ -29,7 +29,7 @@ TRACK_LDFLAGS = $(BUILDDIR)/.ldflags
 # Main and graphics.
 OBJS =  start exception_handlers nyx heap gfx \
 		gui gui_info gui_tools gui_options gui_emmc_tools gui_emummc_tools gui_tools_partition_manager \
-		fe_emummc_tools fe_emmc_tools
+		fe_emummc_tools fe_emmc_tools exo_modal exo_operation
 
 # Hardware.
 OBJS += actmon bpmp ccplex clock di vic i2c irq timer \
@@ -39,8 +39,8 @@ OBJS += actmon bpmp ccplex clock di vic i2c irq timer \
 		sdmmc sdmmc_driver emmc sd nx_emmc_bis \
 		bm92t36 bq24193 max17050 max7762x max77620-rtc regulator_5v \
 		touch joycon tmp451 fan \
-		usbd xusbd usb_descriptors usb_gadget_ums usb_gadget_hid \
-		hw_init
+		usbd xusbd usb_descriptors usb_gadget_ums usb_gadget_hid usb_gadget_exr \
+		hw_init meapi_wlan meapi_pcie meapi_wlan_platform meapi_fullmac meapi_nvram meapi_fw_bundle meapi_fw_manifest meapi_wlan_capture meapi_pcie_config meapi_pcie_afi meapi_pcie_resource meapi_pcie_bdk meapi_pcie_phy meapi_pcie_power meapi_pcie_power_bdk meapi_pcie_handoff
 
 # Utilities.
 OBJS += btn dirlist ianos ini util config sprintf
@@ -50,7 +50,7 @@ OBJS += hos pkg1 pkg2
 
 # Libraries.
 OBJS += diskio ff ffunicode ffsystem \
-		elfload elfreloc_arm blz \
+		elfload elfreloc_arm blz lz4 \
 		lv_group lv_indev lv_obj lv_refr lv_style lv_vdb \
 		lv_draw lv_draw_rbasic lv_draw_vbasic lv_draw_arc lv_draw_img \
 		lv_draw_label lv_draw_line lv_draw_rect lv_draw_triangle \
@@ -73,7 +73,11 @@ CUSTOMDEFINES := -DNYX_LOAD_ADDR=$(NYX_LOAD_ADDR) -DNYX_MAGIC=$(NYX_MAGIC)
 CUSTOMDEFINES += -DNYX_VER_MJ=$(NYXVERSION_MAJOR) -DNYX_VER_MN=$(NYXVERSION_MINOR) -DNYX_VER_HF=$(NYXVERSION_HOTFX) -DNYX_VER_RL=$(NYXVERSION_REL)
 
 # BDK defines.
-CUSTOMDEFINES += -DBDK_MINERVA_CFG_FROM_RAM -DBDK_HW_EXTRA_DEINIT -DBDK_SDMMC_EXTRA_PRINT
+CUSTOMDEFINES += -DBDK_MINERVA_CFG_FROM_RAM -DBDK_HW_EXTRA_DEINIT -DBDK_SDMMC_EXTRA_PRINT -DEXO_PCIE_POWER_BDK
+# Lab-only candidate. No production code invokes the trial hook.
+ifeq ($(EXO_MEAPI_WDT_EXPERIMENTAL),1)
+CUSTOMDEFINES += -DEXO_MEAPI_WDT_EXPERIMENTAL
+endif
 CUSTOMDEFINES += -DGFX_INC=$(GFX_INC) -DFFCFG_INC=$(FFCFG_INC)
 
 #CUSTOMDEFINES += -DDEBUG
@@ -147,3 +151,19 @@ $(TRACK_CFLAGS): $(BUILDDIR)
 $(TRACK_LDFLAGS): $(BUILDDIR)
 	@echo '$(LDFLAGS)' | cmp -s - $@ || echo '$(LDFLAGS)' > $@
 -include $(OBJS:.o=.d)
+
+# Explicit offline candidate. Reuse the standard objects except GUI, whose
+# compile-time label distinguishes a linked client from an available radio.
+# The pinned archive is supplied by the builder, never fetched implicitly.
+# Do not publish to OUTPUTDIR or convert this ELF into a bootable payload.
+WLAN_CANDIDATE := ../build/nyx-wlan-candidate
+WLAN_ROOTS := -Wl,-u,we_encode,-u,we_decode,-u,wo_begin,-u,wo_poll,-u,wo_end,-u,wo_ready,-u,wo_status,-u,wo_peak,-u,wst_open,-u,wst_close,-u,wsr_begin,-u,wsr_poll,-u,wsr_end,-u,wpa_sm_set_pmk,-u,wpa_sm_notify_assoc,-u,wpa_sm_rx_eapol,-u,wso_wall_set,-u,os_get_time
+.PHONY: wlan-candidate
+wlan-candidate: $(OBJS)
+	@mkdir -p "$(WLAN_CANDIDATE)"
+	@rm -f "$(WLAN_CANDIDATE)/nyx-wlan.tmp.elf" "$(WLAN_CANDIDATE)/nyx-wlan.elf" "$(WLAN_CANDIDATE)/nyx-wlan.map"
+	@test -n "$(WLAN_ARCHIVE)" || { echo "WLAN_ARCHIVE must name pinned wpa_supplicant 2.11 archive" >&2; exit 1; }
+	@sh ../tools/check_wlan_armv4t.sh "$(WLAN_ARCHIVE)" '' '' "$(WLAN_CANDIDATE)/station.o"
+	@$(CC) $(CFLAGS) $(BDKINC) -DEXO_WLAN_CANDIDATE=1 -c $(SOURCEDIR)/frontend/gui.c -o "$(WLAN_CANDIDATE)/gui.o"
+	@$(CC) $(LDFLAGS) -T $(SOURCEDIR)/link.ld $(filter-out $(BUILDDIR)/gui.o,$(OBJS)) "$(WLAN_CANDIDATE)/gui.o" "$(WLAN_CANDIDATE)/station.o" $(WLAN_ROOTS) -Wl,-Map,"$(WLAN_CANDIDATE)/nyx-wlan.map" -o "$(WLAN_CANDIDATE)/nyx-wlan.tmp.elf"
+	@sh ../tools/check_wlan_candidate.sh "$(WLAN_CANDIDATE)/nyx-wlan.tmp.elf" && mv "$(WLAN_CANDIDATE)/nyx-wlan.tmp.elf" "$(WLAN_CANDIDATE)/nyx-wlan.elf"

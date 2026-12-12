@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "../../exoboot/remote/usb_control.h"
 #include <string.h>
 
 #include <usb/usbd.h>
@@ -395,6 +396,7 @@ extern u8 hid_report_descriptor_touch[];
 extern usb_desc_t usb_gadget_hid_jc_descriptors;
 extern usb_desc_t usb_gadget_hid_touch_descriptors;
 extern usb_desc_t usb_gadget_ums_descriptors;
+extern usb_desc_t *usb_exr_prepare_descriptors(u16 vid, u16 pid);
 
 // All rings and EP context must be aligned to 0x10.
 typedef struct _xusbd_event_queues_t
@@ -1541,7 +1543,7 @@ static int _xusb_handle_get_descriptor(const usb_ctrl_setup_t *ctrl_setup)
 		break;
 	case USB_DESCRIPTOR_CONFIGURATION:
 		//! TODO USB3: Provide a super speed descriptor.
-		if (usbd_xotg->gadget == USB_GADGET_UMS)
+		if (usbd_xotg->gadget == USB_GADGET_UMS || usbd_xotg->gadget == USB_GADGET_EXR)
 		{
 			if (usbd_xotg->port_speed == XUSB_HIGH_SPEED) // High speed. 512 bytes.
 			{
@@ -1608,7 +1610,7 @@ static int _xusb_handle_get_descriptor(const usb_ctrl_setup_t *ctrl_setup)
 			xusb_set_ep_stall(XUSB_EP_CTRL_IN, USB_EP_CFG_STALL);
 			return USB_RES_OK;
 		}
-		usbd_xotg->desc->dev_qual->bNumOtherConfigs = 0;
+		if (usbd_xotg->gadget != USB_GADGET_EXR) usbd_xotg->desc->dev_qual->bNumOtherConfigs = 0;
 		desc = usbd_xotg->desc->dev_qual;
 		size = usbd_xotg->desc->dev_qual->bLength;
 		break;
@@ -1711,7 +1713,13 @@ static int _xusbd_handle_ep0_control_transfer(usb_ctrl_setup_t *ctrl_setup)
 	if (res)
 		return res;
 
-	switch (_bmRequestType)
+	if (usbd_xotg->gadget == USB_GADGET_EXR && !exo_usb_control_allowed(ctrl_setup))
+    {
+        xusb_set_ep_stall(XUSB_EP_CTRL_IN, USB_EP_CFG_STALL);
+        return USB_RES_OK;
+    }
+
+    switch (_bmRequestType)
 	{
 	case (USB_SETUP_HOST_TO_DEVICE | USB_SETUP_TYPE_STANDARD | USB_SETUP_RECIPIENT_DEVICE):    // 0x00.
 		if (_bRequest == USB_REQUEST_SET_ADDRESS)
@@ -1961,6 +1969,8 @@ static int _xusb_ep_operation(u32 tries)
 	return res;
 }
 
+static int _xusb_enumerate_configured(void);
+
 int xusb_device_enumerate(usb_gadget_type gadget)
 {
 	switch (gadget)
@@ -1980,7 +1990,22 @@ int xusb_device_enumerate(usb_gadget_type gadget)
 
 	usbd_xotg->gadget = gadget;
 
-	/*
+	return _xusb_enumerate_configured();
+}
+
+int xusb_device_enumerate_exr(u16 vid, u16 pid, bool local_consent)
+{
+    if (!local_consent || !usbd_xotg) return USB_ERROR_INIT;
+    usb_desc_t *desc = usb_exr_prepare_descriptors(vid, pid);
+    if (!desc) return USB_ERROR_INIT;
+    usbd_xotg->desc = desc;
+    usbd_xotg->gadget = USB_GADGET_EXR;
+    return _xusb_enumerate_configured();
+}
+
+static void _xusb_enumerate_begin(void)
+{
+    /*
 	 * Set interrupt moderation to 0us.
 	 * This is important because default value creates a 4.62ms latency.
 	 * Effectively hurting transfers by having 15% to 96% performance loss.
@@ -2013,23 +2038,39 @@ int xusb_device_enumerate(usb_gadget_type gadget)
 
 	usbd_xotg->wait_for_event_trb = XUSB_TRB_SETUP;
 	usbd_xotg->device_state       = XUSB_DEFAULT;
+}
 
-	// Timeout if cable or communication isn't started in 1.5 minutes.
-	u32 timer = get_tmr_ms() + 90000;
-	while (true)
-	{
-		int res = _xusb_ep_operation(USB_XFER_SYNCED_ENUM); // 2s timeout.
-		if (res && res != USB_ERROR_TIMEOUT)
-			return res;
-
-		if (usbd_xotg->device_state == XUSB_CONFIGURED)
-			break;
-
-		if (timer < get_tmr_ms() || btn_read_vol() == (BTN_VOL_UP | BTN_VOL_DOWN))
-			return USB_ERROR_USER_ABORT;
-	}
-
-	return USB_RES_OK;
+static int _xusb_enumerate_poll(u32 tries)
+{
+    int res=_xusb_ep_operation(tries);
+    if(res && res!=USB_ERROR_TIMEOUT)return res;
+    return usbd_xotg->device_state==XUSB_CONFIGURED?USB_RES_OK:USB_ERROR_TIMEOUT;
+}
+static int _xusb_enumerate_configured(void)
+{
+    _xusb_enumerate_begin();
+    u32 start=get_tmr_ms();
+    do {
+        int res=_xusb_enumerate_poll(USB_XFER_SYNCED_ENUM);
+        if(res!=USB_ERROR_TIMEOUT)return res;
+        if((u32)(get_tmr_ms()-start)>=90000 || btn_read_vol()==(BTN_VOL_UP|BTN_VOL_DOWN))
+            return USB_ERROR_USER_ABORT;
+    }while(true);
+}
+int xusb_device_exr_begin(u16 vid,u16 pid,bool local_consent)
+{
+    if(!local_consent||!usbd_xotg)return USB_ERROR_INIT;
+    usb_desc_t *desc=usb_exr_prepare_descriptors(vid,pid);
+    if(!desc)return USB_ERROR_INIT;
+    usbd_xotg->desc=desc;
+    usbd_xotg->gadget=USB_GADGET_EXR;
+    _xusb_enumerate_begin();
+    return USB_RES_OK;
+}
+int xusb_device_exr_poll(void)
+{
+    if(!usbd_xotg||usbd_xotg->gadget!=USB_GADGET_EXR)return USB_ERROR_INIT;
+    return _xusb_enumerate_poll(1);
 }
 
 void xusb_end(bool reset_ep, bool only_controller)
@@ -2185,6 +2226,23 @@ int xusb_device_ep1_in_writing_finish(u32 *pending_bytes, u32 sync_tries)
 		*pending_bytes = res ? 0 : usbd_xotg->tx_bytes[USB_DIR_IN];
 
 	return res;
+}
+
+/* One event-ring service per scheduler step, never the legacy wait loop. */
+int xusb_device_exr_bulk_poll(bool in,u32 *bytes)
+{
+    if(!bytes||!usbd_xotg||usbd_xotg->gadget!=USB_GADGET_EXR)return USB_ERROR_INIT;
+    *bytes=0;
+    usb_dir_t dir=in?USB_DIR_IN:USB_DIR_OUT;
+    if(usbd_xotg->tx_count[dir]){
+        int res=_xusb_ep_operation(1);
+        if(res&&res!=USB_ERROR_TIMEOUT)return res;
+        if(usbd_xotg->tx_count[dir])return USB_ERROR_TIMEOUT;
+    }
+    if(usbd_xotg->device_state!=XUSB_CONFIGURED)return USB_ERROR_XFER_ERROR;
+    *bytes=usbd_xotg->tx_bytes[dir];
+    if(!in)bpmp_mmu_maintenance(BPMP_MMU_MAINT_INVALID_WAY,false);
+    return USB_RES_OK;
 }
 
 bool xusb_device_get_port_in_sleep()

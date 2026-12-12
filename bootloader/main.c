@@ -20,8 +20,13 @@
 #include <stdlib.h>
 
 #include <bdk.h>
+#include <storage/config_commit.h>
 
 #include "config.h"
+#include "../exoboot/core/nyx_recovery.h"
+#include "../exoboot/core/nyx_boot_sd.h"
+#include "../exoboot/core/nyx_ab_sd.h"
+#include "../exoboot/core/nyx_ab_select.h"
 #include "skrillex_route.h"
 #include "gfx/logos.h"
 #include "gfx/tui.h"
@@ -495,7 +500,7 @@ static void _launch_config()
 	emummc_load_cfg();
 
 	// Parse main configuration.
-	ini_parse(&ini_sections, "bootloader/hekate_ipl.ini", false);
+	ini_parse(&ini_sections, exo_config_read_path(EXO_MAIN_INI, EXO_MAIN_BAK), false);
 
 	// Build configuration menu.
 	ments = (ment_t *)malloc(sizeof(ment_t) * (max_entries + 6));
@@ -629,18 +634,95 @@ out:
 
 #define NYX_VER_OFF 0x9C
 
+static void *_nyx_recovery_read(void *ctx, int slot)
+{
+    struct nb_state *handoff=ctx;
+    char backup[sizeof EXO_NYX_BACKUP];
+    const char *path=EXO_NYX_PATH;
+    if(slot>=0){
+        if(!exo_nyx_backup_path(backup,sizeof backup,(unsigned)slot))return NULL;
+        path=backup;
+    }
+    FIL f;
+    if(f_open(&f,path,FA_READ)!=FR_OK)return NULL;
+    u32 size=f_size(&f);
+    if(size<EXO_NYX_MIN_SIZE||size>EXO_NYX_MAX_SIZE){f_close(&f);return NULL;}
+    u8 *image=malloc(size);
+    if(!image){f_close(&f);return NULL;}
+    UINT got=0;
+    FRESULT fr=f_read(&f,image,size,&got),close_r=f_close(&f);
+    if(fr!=FR_OK||close_r!=FR_OK||got!=size||!exo_nyx_valid(image,size)){
+        free(image);
+        return NULL;
+    }
+    if(slot==EXO_NYX_ACTIVE){
+        u8 expected[32],actual[32] __attribute__((aligned(64)));
+        int enabled=nb_read(NB_MANIFEST,expected,sizeof expected);
+        if(enabled){
+            struct nb_state records[2];
+            int i=nb_load(records);
+            if(enabled!=1||i==-2||se_sha_hash_256_oneshot(actual,image,size)||
+               memcmp(actual,expected,32)||
+               !nb_prepare(handoff,i<0?NULL:&records[i],actual)||
+               !nb_store(i==0?1:0,handoff)){
+                memset(handoff,0,sizeof *handoff);
+                free(image);return NULL;
+            }
+        }
+    }
+    return image;
+}
+
+static u8 *_nyx_ab_read(unsigned slot,const uint8_t *digest)
+{
+    FIL f;if(slot>1||f_open(&f,ab_image(slot),FA_READ)!=FR_OK)return NULL;
+    u32 size=f_size(&f);u8 *p=NULL;UINT got=0;
+    if(size>=EXO_NYX_MIN_SIZE&&size<=EXO_NYX_MAX_SIZE)p=malloc(size);
+    FRESULT fr=p?f_read(&f,p,size,&got):FR_INVALID_PARAMETER;
+    FRESULT cl=f_close(&f);u8 actual[32] __attribute__((aligned(64)));
+    if(fr!=FR_OK||cl!=FR_OK||got!=size||!exo_nyx_valid(p,size)||
+       se_sha_hash_256_oneshot(actual,p,size)||memcmp(actual,digest,32)){
+        free(p);return NULL;
+    }
+    return p;
+}
+static void *_nyx_ab_read_handle(unsigned slot,const uint8_t *digest)
+{return _nyx_ab_read(slot,digest);}
+static u8 *_nyx_ab_select(struct ab_state *handoff,unsigned *boot_slot)
+{
+    const struct ab_boot_ops ops={ab_load,_nyx_ab_read_handle,free,ab_commit};
+    return ab_boot_select(&ops,handoff,boot_slot);
+}
+
 static void _nyx_load_run()
 {
-	u32 nyx_size = 0;
-	u8 *nyx = sd_file_read("bootloader/sys/exoboot-nyx.bin", &nyx_size);
-	if (!nyx)
-		return;
-	if (nyx_size < NYX_VER_OFF + sizeof(u32))
-	{
-		free(nyx);
-		WPRINTF("Exoboot Nyx is truncated.\n");
-		return;
-	}
+    if(!sd_get_card_mounted())return;
+    int slot;
+    struct nb_state handoff={0};
+    /* rsdv0 is an unused ABI-preserved region shared with Nyx. */
+    for(unsigned i=0;i<sizeof handoff;i++)nyx_str->rsdv0[i]=0;
+    struct ab_state ab={0};
+    unsigned boot_slot=AB_NONE;
+    for(unsigned i=0;i<sizeof ab;i++)nyx_str->rsdv0[AB_HANDOFF_OFFSET+i]=0;
+    nyx_str->rsdv0[AB_RUNTIME_OFFSET]=0;
+    u8 *nyx=_nyx_ab_select(&ab,&boot_slot);
+    slot=EXO_NYX_NONE;
+    if(nyx&&boot_slot<2){
+        nyx_str->rsdv0[AB_RUNTIME_OFFSET]=(u8)(0xa0+boot_slot);
+        if(ab_valid(&ab))for(unsigned i=0;i<sizeof ab;i++)
+            nyx_str->rsdv0[AB_HANDOFF_OFFSET+i]=((u8 *)&ab)[i];
+    }
+    if(!nyx)nyx=exo_nyx_select(&handoff,_nyx_recovery_read,&slot);
+    if(slot==EXO_NYX_ACTIVE&&nb_valid(&handoff))
+        for(unsigned i=0;i<sizeof handoff;i++)nyx_str->rsdv0[i]=((u8 *)&handoff)[i];
+    if(!nyx){
+        WPRINTF("No usable Exoboot frontend or recovery image.\n");
+        return;
+    }
+    if(slot>=0){
+        gfx_printf("Exoboot recovery: fallback %02u (read-only).\n",(unsigned)slot);
+        msleep(500);
+    }
 
 	sd_end();
 
@@ -655,7 +737,7 @@ static void _nyx_load_run()
 		h_cfg.errors |= ERR_SYSOLD_NYX;
 
 		gfx_con_setpos(0, 0);
-		WPRINTF("Old Nyx GUI found! There will be dragons!\n");
+		WPRINTF("Exoboot frontend version is outdated!\n");
 		WPRINTF("\nUpdate bootloader folder!\n\n");
 		WPRINTF("Press any key...");
 
@@ -761,6 +843,9 @@ static void _bootloader_corruption_protect()
 
 static void _check_for_updated_bootloader()
 {
+    /* Legacy IPL metadata cannot distinguish profiles. Keep Safe out of
+     * the Native automatic IPL chainload/update channel. */
+    if(EXO_STORAGE_PROFILE==EXO_PROFILE_SAFE)return;
 	// Check if already chainloaded update and clear flag. Otherwise check for updates.
 	if (EMC(EMC_SCRATCH0) & EMC_HEKA_UPD)
 		EMC(EMC_SCRATCH0) &= ~EMC_HEKA_UPD;
@@ -811,7 +896,7 @@ static void _auto_launch()
 	emummc_load_cfg();
 
 	// Parse hekate main configuration.
-	if (ini_parse(&ini_sections, "bootloader/hekate_ipl.ini", false))
+	if (ini_parse(&ini_sections, exo_config_read_path(EXO_MAIN_INI, EXO_MAIN_BAK), false))
 		goto out; // Can't load hekate_ipl.ini.
 
 	// Load configuration.
@@ -1158,7 +1243,7 @@ static void _show_errors()
 
 		if (h_cfg.errors & ERR_EXCEPTION)
 		{
-			WPRINTFARGS("hekate exception occurred (LR %08X):\n", *excp_lr);
+			WPRINTFARGS("Exoboot exception occurred (LR %08X):\n", *excp_lr);
 			switch (*excp_type)
 			{
 			case EXCP_TYPE_WDT:
@@ -1418,32 +1503,13 @@ static void _about()
 		"   (c) 2014, Owen Shepherd\n"
 		"   (c) 2018, M4xw\n"
 		" ___________________________________________\n\n";
-	static const char octopus[] =
-		"                         %k___\n"
-		"                      .-'   `'.\n"
-		"                     /         \\\n"
-		"                     |         ;\n"
-		"                     |         |           ___.--,\n"
-		"            _.._     |0) = (0) |    _.---'`__.-( (_.\n"
-		"     __.--'`_.. '.__.\\    '--. \\_.-' ,.--'`     `\"\"`\n"
-		"    ( ,.--'`   ',__ /./;   ;, '.__.'`    __\n"
-		"    _`) )  .---.__.' / |   |\\   \\__..--\"\"  \"\"\"--.,_\n"
-		"   `---' .'.''-._.-'`_./  /\\ '.  \\ _.--''````'''--._`-.__.'\n"
-		"         | |  .' _.-' |  |  \\  \\  '.               `----`\n"
-		"          \\ \\/ .'     \\  \\   '. '-._)\n"
-		"           \\/ /        \\  \\    `=.__`'-.\n"
-		"           / /\\         `) )    / / `\"\".`\\\n"
-		"     , _.-'.'\\ \\        / /    ( (     / /\n"
-		"      `--'`   ) )    .-'.'      '.'.  | (\n"
-		"             (/`    ( (`          ) )  '-;   %k[switchbrew]%k\n"
-		"              `      '-;         (-'%k";
 
 	gfx_clear_grey(0x1B);
 	gfx_con_setpos(0, 0);
 
 	gfx_printf(credits, TXT_CLR_CYAN_L, TXT_CLR_DEFAULT);
 	gfx_con.fntsz = 8;
-	gfx_printf(octopus, TXT_CLR_CYAN_L, TXT_CLR_TURQUOISE, TXT_CLR_CYAN_L, TXT_CLR_DEFAULT);
+	gfx_printf("EXOBOOT | Obsidian\nCommunity: switchbrew\n");
 
 	btn_wait();
 }
@@ -1486,7 +1552,7 @@ ment_t ment_top[] = {
 	MDEF_MENU("Console info", &menu_cinfo),
 	MDEF_CAPTION("---------------", TXT_CLR_GREY_DM),
 	MDEF_HANDLER("Reload", _ipl_reload),
-	MDEF_HANDLER("Load Nyx", launch_nyx),
+	MDEF_HANDLER("Load Exoboot UI", launch_nyx),
 	MDEF_HANDLER_EX("Reboot (OFW)", &STATE_REBOOT_BYPASS_FUSES, power_set_state_ex),
 	MDEF_HANDLER_EX("Reboot (RCM)", &STATE_REBOOT_RCM,          power_set_state_ex),
 	MDEF_HANDLER_EX("Power off",    &STATE_POWER_OFF,           power_set_state_ex),
@@ -1495,7 +1561,7 @@ ment_t ment_top[] = {
 	MDEF_END()
 };
 
-menu_t menu_top = { ment_top, "Exoboot (Hekate 6.5.5 base)", 0, 0 };
+menu_t menu_top = { ment_top, "EXOBOOT | Recovery Console", 0, 0 };
 
 extern void pivot_stack(u32 stack_top);
 
@@ -1515,7 +1581,7 @@ void ipl_main()
 	heap_init((void *)IPL_HEAP_START);
 
 #ifdef DEBUG_UART_PORT
-	uart_send(DEBUG_UART_PORT, (u8 *)"hekate: Hello!\n", 15);
+	uart_send(DEBUG_UART_PORT, (u8 *)"Exoboot: Hello!\n", sizeof("Exoboot: Hello!\n") - 1);
 	uart_wait_xfer(DEBUG_UART_PORT, UART_TX_IDLE);
 #endif
 

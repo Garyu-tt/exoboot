@@ -3,6 +3,7 @@
 /---------------------------------------------------------------------------*/
 
 #define FFCONF_DEF	86604	/* Revision ID */
+#define FF_SD_MOUNT_FENCE 1 /* Explicit registration bounds SD identity lifetime. */
 
 /*---------------------------------------------------------------------------/
 / Function Configurations

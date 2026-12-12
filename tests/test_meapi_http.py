@@ -1,0 +1,84 @@
+import sys,struct,zlib,http.client,queue,unittest
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools/exoboot"))
+from meapi_http import GatewayView,PPM_HEADER,WIDTH,HEIGHT,start_gateway,stop_gateway,ppm_to_png
+from meapi_reconnect import SessionState
+RAW=PPM_HEADER+bytes((17,33,65))*(WIDTH*HEIGHT)
+class HTTPTests(unittest.TestCase):
+    def setUp(self):
+        self.view=GatewayView(demo=True)
+        self.server,self.thread=start_gateway(0,self.view)
+        self.addCleanup(stop_gateway,self.server,self.thread)
+    def req(self,path,method="GET",headers=None):
+        c=http.client.HTTPConnection("127.0.0.1",self.server.server_port,timeout=4)
+        h={}
+        h.update(headers or {})
+        try:
+            c.request(method,path,headers=h);res=c.getresponse()
+            return res.status,dict(res.getheaders()),res.read()
+        finally:c.close()
+    def test_local_access_and_scope(self):
+        self.assertEqual(self.server.server_address[0],"127.0.0.1")
+        self.assertEqual(self.req("/api/v1/status")[0],200)
+        self.assertEqual(self.req("/api/v1/status",headers={"Sec-Fetch-Site":"cross-site"})[0],403)
+        self.assertEqual(self.req("/api/v1/status",headers={"Sec-Fetch-Site":"same-origin"})[0],200)
+        self.assertEqual(self.req("/api/v1/status",headers={"Host":"other.invalid"})[0],403)
+        self.assertEqual(self.req("/api/v1/status",headers={"Origin":"https://other.invalid"})[0],403)
+        self.assertEqual(self.req("/api/v1/status",headers={"Origin":"http://"+self.server.authority})[0],200)
+        self.assertEqual(self.req("/api/v1/status?token=abc")[0],404)
+        self.assertEqual(self.req("/api/v1/status",headers={"Content-Length":"1"})[0],400)
+    def test_read_only(self):
+        for method in ("POST","PUT","DELETE","PATCH","OPTIONS","HEAD"):
+            self.assertEqual(self.req("/api/v1/status",method)[0],405)
+        self.assertEqual(self.req("/api/v1/power")[0],404)
+        self.assertEqual(self.req("/api/v1/frame.png")[0],503)
+    def test_status_and_frame(self):
+        import json
+        self.view.connected(0);self.view.publish(0,(RAW,76,.2))
+        code,h,body=self.req("/api/v1/status")
+        self.assertEqual(code,200);self.assertEqual(h["Cache-Control"],"no-store")
+        self.assertNotIn("Access-Control-Allow-Origin",h)
+        status=json.loads(body);self.assertEqual(status["source"],"demo")
+        self.assertEqual(status["wire_bytes"],76);self.assertFalse(status["capabilities"]["power"])
+        code,h,png=self.req("/api/v1/frame.png")
+        self.assertEqual((code,h["Content-Type"],h["X-MEAPI-Frame"]),(200,"image/png","1"))
+        self.assertEqual(png,ppm_to_png(RAW))
+        self.assertEqual(png[:8],b"\x89PNG\r\n\x1a\n")
+        i=8;data=b""
+        while i<len(png):
+            n,=struct.unpack_from(">I",png,i);kind=png[i+4:i+8];part=png[i+8:i+8+n]
+            self.assertEqual(struct.unpack_from(">I",png,i+8+n)[0],zlib.crc32(kind+part))
+            if kind==b"IDAT":data+=part
+            i+=12+n
+        self.assertEqual(zlib.decompress(data),(b"\0"+bytes((17,33,65))*WIDTH)*HEIGHT)
+    def test_epoch_and_mirror(self):
+        q=queue.Queue(1);s=SessionState(queue.Queue(),q,None,None,self.view)
+        s.reset();s.connected();e=s.epoch;s.publish((RAW,7,.1))
+        self.assertEqual(q.qsize(),1)
+        self.assertEqual(self.req("/api/v1/frame.png")[0],200)
+        self.assertEqual(q.qsize(),1)
+        s.reset();s.connected();self.view.publish(e,(RAW,9,.1))
+        self.assertEqual(self.req("/api/v1/frame.png")[0],503)
+        s.publish((RAW,8,.2));self.assertEqual(self.req("/api/v1/frame.png")[1]["X-MEAPI-Epoch"],str(s.epoch))
+    def test_invalid_frame(self):
+        self.view.connected(0);self.view.publish(0,(b"invalid",0,0))
+        self.assertEqual(self.req("/api/v1/frame.png")[0],503)
+        with self.assertRaises(ValueError):ppm_to_png(RAW[:-1])
+
+    def test_local_shell_and_data(self):
+        for path,mime in (("/","text/html"),("/console.css","text/css"),("/console.js","text/javascript")):
+            code,h,body=self.req(path)
+            self.assertEqual(code,200)
+            self.assertTrue(h["Content-Type"].startswith(mime))
+            self.assertEqual(h["Cache-Control"],"no-store")
+            self.assertEqual(h["X-Frame-Options"],"DENY")
+            self.assertEqual(h["Referrer-Policy"],"no-referrer")
+            self.assertIn("connect-src 'self'",h["Content-Security-Policy"])
+            self.assertNotIn(b'Bearer token',body)
+        self.assertEqual(self.req("/api/v1/frame.png")[0],503)
+        self.assertEqual(self.req("/api/v1/status")[0],200)
+        self.assertEqual(self.req("/",headers={"Host":"foreign.invalid"})[0],403)
+        self.assertEqual(self.req("/console.js",headers={"Origin":"https://foreign.invalid"})[0],403)
+        self.assertEqual(self.req("/console.css",headers={"Content-Length":"1"})[0],400)
+        for path in ("/../meapi_http.py","/console.js?anything","/web/index.html"):
+            self.assertEqual(self.req(path)[0],404)

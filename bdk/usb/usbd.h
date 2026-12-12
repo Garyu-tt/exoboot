@@ -217,6 +217,38 @@ typedef struct _usb_ctxt_t
 /* Experimental EDCI-only route. Requires initialized, exclusively owned
  * controller, explicit local consent and authorized VID/PID. Caller tears down. */
 int usb_device_enumerate_exr(u16 vid, u16 pid, bool local_consent);
+int xusb_device_enumerate_exr(u16 vid, u16 pid, bool local_consent);
+/* Cooperative enumeration: initialize controller and acquire ownership first.
+ * TIMEOUT means pending; caller polls again without resetting the controller.
+ * EP0 handlers may still block on a hardware transaction. */
+int usb_device_exr_begin(u16 vid,u16 pid,bool local_consent);
+int usb_device_exr_poll(void);
+int xusb_device_exr_begin(u16 vid,u16 pid,bool local_consent);
+int xusb_device_exr_poll(void);
+int usb_device_exr_bulk_poll(bool in,u32 *bytes);
+int xusb_device_exr_bulk_poll(bool in,u32 *bytes);
+/* Experimental cooperative read-only adapter, caller schedules and owns
+ * lifecycle; do not activate during OS handoff or other USB use. */
+int exo_usb_passive_begin(u16 vid,u16 pid,bool provisioned);
+int exo_usb_mux_begin(u16 vid,u16 pid,bool provisioned);
+void exo_usb_screen_set_source(const void *(*source)(void));
+void exo_usb_admin_set_key(const u8 *key);
+void exo_usb_admin_set_ui(u32 (*route)(void),bool (*power_allowed)(void));
+void exo_usb_admin_set_pcie_evidence(bool (*capture)(u32 words[8]));
+void exo_usb_admin_set_pcie_supplies(bool (*capture)(u32 words[8]));
+void exo_usb_admin_set_uphy_clock(bool (*capture)(u32 words[4]));
+void exo_usb_admin_set_pcie_fps(bool (*capture)(u32 words[8]));
+u32 exo_usb_admin_take_action(void);
+int exo_usb_admin_pointer(u32 *x,u32 *y);
+void exo_usb_admin_cancel_pointer(void);
+int exo_usb_admin_gamepad(u32 *buttons,u16 axes[4]);
+void exo_usb_admin_cancel_gamepad(void);
+
+int exo_usb_passive_poll(void);
+void exo_usb_watchdog_status(u32 *completed,u32 *overruns,u32 *max_ms);
+bool exo_usb_watchdog_request_trial(void);
+void exo_usb_passive_cancel(void);
+void exo_usb_passive_quiesce(void);
 void usb_device_get_ops(usb_ops_t *ops);
 void xusb_device_get_ops(usb_ops_t *ops);
 

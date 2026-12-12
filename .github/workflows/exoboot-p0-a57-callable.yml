@@ -2,12 +2,40 @@ name: Exoboot callable A57 link witness
 
 on:
   push:
-    branches: ['master', 'ci/exoboot-p0-linked-geometry-*']
+    branches: ['master', 'ui/obsidian-remote-r01', 'ci/exoboot-p0-linked-geometry-*']
     paths:
       - '.github/workflows/exoboot-p0-a57-callable.yml'
       - 'tests/exoboot_p0_a57_callable.ld'
       - 'tests/exoboot_p0_a57_linked_geometry.c'
       - 'exoboot/core/p0_reservation_layout.h'
+      - 'exoboot/core/p0_witness_layout.h'
+      - 'tests/exoboot_p0_witness_abi.c'
+      - 'exoboot/core/p0_elf_plan.h'
+      - 'exoboot/core/p0_image_layout.h'
+      - 'exoboot/core/p0_mmu_image.h'
+      - 'exoboot/core/p0_mmu_verify.h'
+      - 'exoboot/core/p0_mmu_delta.h'
+      - 'exoboot/core/p0_mmu_transaction.h'
+      - 'exoboot/core/p0_prepared_image.h'
+      - 'tests/exoboot_p0_elf_plan.c'
+      - 'tests/exoboot_p0_host_map.c'
+      - 'tests/exoboot_p0_mapped_witness.c'
+      - 'tests/exoboot_p0_child_result.h'
+      - 'tests/exoboot_p0_child_result.c'
+      - 'tests/exoboot_p0_linux_permissions.h'
+      - 'tests/exoboot_p0_linux_permissions.c'
+      - 'exoboot/arch/aarch64/p0_stack_call.S'
+      - 'exoboot/arch/aarch64/p0_stack_call.h'
+      - 'tests/exoboot_p0_stack_call.c'
+      - 'exoboot/core/p0_runner.h'
+      - 'exoboot/core/p0_buffer_runner.h'
+      - 'tests/exoboot_p0_buffer_runner.c'
+      - 'tests/exoboot_p0_buffer_compile.c'
+      - 'exoboot/core/p0_cache_range.h'
+      - 'exoboot/arch/aarch64/p0_cache_sync.h'
+      - 'tests/exoboot_p0_cache_range.c'
+      - 'tests/exoboot_p0_cache_compile.c'
+      - 'tests/exoboot_p0_runner.c'
       - 'exoboot/arch/aarch64/p0_native_return.S'
   pull_request:
     paths:
@@ -15,6 +43,34 @@ on:
       - 'tests/exoboot_p0_a57_callable.ld'
       - 'tests/exoboot_p0_a57_linked_geometry.c'
       - 'exoboot/core/p0_reservation_layout.h'
+      - 'exoboot/core/p0_witness_layout.h'
+      - 'tests/exoboot_p0_witness_abi.c'
+      - 'exoboot/core/p0_elf_plan.h'
+      - 'exoboot/core/p0_image_layout.h'
+      - 'exoboot/core/p0_mmu_image.h'
+      - 'exoboot/core/p0_mmu_verify.h'
+      - 'exoboot/core/p0_mmu_delta.h'
+      - 'exoboot/core/p0_mmu_transaction.h'
+      - 'exoboot/core/p0_prepared_image.h'
+      - 'tests/exoboot_p0_elf_plan.c'
+      - 'tests/exoboot_p0_host_map.c'
+      - 'tests/exoboot_p0_mapped_witness.c'
+      - 'tests/exoboot_p0_child_result.h'
+      - 'tests/exoboot_p0_child_result.c'
+      - 'tests/exoboot_p0_linux_permissions.h'
+      - 'tests/exoboot_p0_linux_permissions.c'
+      - 'exoboot/arch/aarch64/p0_stack_call.S'
+      - 'exoboot/arch/aarch64/p0_stack_call.h'
+      - 'tests/exoboot_p0_stack_call.c'
+      - 'exoboot/core/p0_runner.h'
+      - 'exoboot/core/p0_buffer_runner.h'
+      - 'tests/exoboot_p0_buffer_runner.c'
+      - 'tests/exoboot_p0_buffer_compile.c'
+      - 'exoboot/core/p0_cache_range.h'
+      - 'exoboot/arch/aarch64/p0_cache_sync.h'
+      - 'tests/exoboot_p0_cache_range.c'
+      - 'tests/exoboot_p0_cache_compile.c'
+      - 'tests/exoboot_p0_runner.c'
       - 'exoboot/arch/aarch64/p0_native_return.S'
 
 permissions:
@@ -40,7 +96,7 @@ jobs:
           ref: ${{ env.SKRILLEX_SHA }}
           path: _skrillex
           persist-credentials: false
-      - name: Link and inspect without invoking the entry
+      - name: Link, inspect and test the fixed native leaf on Linux
         shell: bash
         run: |
           set -euo pipefail
@@ -59,6 +115,7 @@ jobs:
                -z "$EXOBOOT_PR_BASE" ]]
           fi
           test "$(git -C _skrillex rev-parse HEAD)" = "$SKRILLEX_SHA"
+          cc -std=c11 -Wall -Wextra -Werror -mcpu=cortex-a57 -ffreestanding -I_skrillex/include -c tests/exoboot_p0_witness_abi.c -o "$RUNNER_TEMP/p0-witness-abi.o"
           out="$RUNNER_TEMP/p0-callable"
           report="$out/report"
           mkdir -p "$report"
@@ -102,7 +159,7 @@ jobs:
           cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
             tests/exoboot_p0_a57_linked_geometry.c -o "$out/test-linked-geometry"
           "$out/test-linked-geometry" "$linked_entry" "$rx_va" "$rx_file" "$rx_mem" \
-            "$ro_va" "$ro_file" "$ro_mem"
+            "$ro_va" "$ro_file" "$ro_mem" | tee "$report/linked-geometry.txt"
           # Qualify complete symbol spans, not just the starts asserted by the linker script.
           python3 - "$linked_entry" "$rx_va" "$rx_file" "$report/symbols.txt" <<'PY'
           import sys
@@ -132,6 +189,35 @@ jobs:
               raise SystemExit("overlapping CI-only functions")
           print(f"P0 CI-only function extents: entry={spans[wanted[0]][1]} witness={spans[wanted[1]][1]}")
           PY
+          awk '
+            $8 == "exo_p0_native_return" && $4 == "FUNC" && $3 > 0 { n++ }
+            $8 == "skr_exoboot_p0_witness_v2" && $4 == "FUNC" && $3 > 0 { w++ }
+            END { exit (n != 1 || w != 1) }
+          ' "$report/symbols.txt"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_elf_plan.c -o "$out/elf-plan"
+          "$out/elf-plan" "$linked" | tee "$report/elf-plan.txt"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_host_map.c -o "$out/host-map"
+          "$out/host-map" "$linked" --native-return | tee "$report/host-map.txt"
+          symbol=$(nm --defined-only "$linked" | awk '$3 == "skr_exoboot_p0_witness_v2" && $2 == "T" {print $1}')
+          [[ "$symbol" =~ ^[0-9a-f]{16}$ ]]
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -I_skrillex/include tests/exoboot_p0_mapped_witness.c exoboot/arch/aarch64/p0_stack_call.S -o "$out/mapped-witness"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_runner.c -o "$out/runner-test"
+          "$out/runner-test" | tee "$report/runner-test.txt"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_stack_call.c exoboot/arch/aarch64/p0_stack_call.S -o "$out/stack-call"
+          "$out/stack-call" | tee "$report/stack-call.txt"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_buffer_runner.c -o "$out/buffer-runner"
+          "$out/buffer-runner" | tee "$report/buffer-runner.txt"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin -mcpu=cortex-a57 -c tests/exoboot_p0_buffer_compile.c -o "$out/buffer-compile.o"
+          test -z "$(nm -u "$out/buffer-compile.o")"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_cache_range.c -o "$out/cache-range"
+          "$out/cache-range" | tee "$report/cache-range.txt"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -ffreestanding -mcpu=cortex-a57 -c tests/exoboot_p0_cache_compile.c -o "$out/cache-compile.o"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_linux_permissions.c -o "$out/linux-permissions"
+          "$out/linux-permissions" | tee "$report/linux-permissions.txt"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_child_result.c -o "$out/child-result"
+          "$out/child-result" | tee "$report/child-result.txt"
+          "$out/mapped-witness" "$linked" "$symbol" 64k | tee "$report/mapped-witness.txt"
+          "$out/mapped-witness" "$linked" "$symbol" 16k | tee "$report/mapped-witness-16k.txt"
           linked_digest=$(sha256sum < "$linked")
           linked_digest=${linked_digest%% *}
           [[ "$linked_digest" =~ ^[0-9a-f]{64}$ ]]
@@ -140,7 +226,7 @@ jobs:
             printf 'EXOBOOT_SOURCE_HEAD=%s\nEXOBOOT_PR_BASE=%s\n' \
               "$EXOBOOT_SOURCE_HEAD" "${EXOBOOT_PR_BASE:-NOT_APPLICABLE}"
             printf 'SKRILLEX_WITNESS_SHA256=%s\n' "$witness_digest"
-            printf 'ADDRESS_MAP=CI_ONLY\nHARDWARE=NOT_RUN\nIMAGE_EXECUTED=NO\nFIRMWARE=NOT_BUILT\n'
+            printf 'ADDRESS_MAP=CI_ONLY\nHARDWARE=NOT_RUN\nNATIVE_LEAF_EXECUTED=YES\nSKRILLEX_FIXED_GUEST_EXECUTED=YES\nFIRMWARE=NOT_BUILT\n'
             printf 'ELF_SHA256=%s\n' "$linked_digest"
           } | tee "$report/provenance.txt"
       - uses: actions/upload-artifact@v4

@@ -23,8 +23,12 @@
 #include <storage/emmc.h>
 #include <storage/sdmmc.h>
 #include <storage/mmc_def.h>
+#include <storage/sd_ready.h>
 #include <storage/sd.h>
+#include <storage/sd_strict_io.h>
+#include <libs/fatfs/diskio.h>
 #include <storage/sd_def.h>
+#include "../../exoboot/core/storage_profile.h"
 #include <memory_map.h>
 #include <gfx_utils.h>
 
@@ -166,8 +170,39 @@ static int _sdmmc_storage_check_status(sdmmc_storage_t *storage)
 	return _sdmmc_storage_get_status(storage, &tmp, 0);
 }
 
+/* Explicit SD card status barrier, not an eMMC cache flush.
+ * No retries or reinitialization here. Existing command path waits
+ * for inhibit/busy and returns errors; only a fresh R1 is accepted. */
+int sdmmc_storage_sd_ready(sdmmc_storage_t *storage)
+{
+    if (!storage || !storage->sdmmc || storage->sdmmc->id != SDMMC_1 ||
+        !storage->initialized || !storage->rca || !sdmmc_get_sd_inserted())
+        return 1;
+    sdmmc_cmd_t cmd;
+    u32 response = 0;
+    sdmmc_init_cmd(&cmd, MMC_SEND_STATUS, storage->rca << 16, SDMMC_RSP_TYPE_1, 1);
+    if (sdmmc_execute_cmd(storage->sdmmc, &cmd, NULL, NULL) ||
+        sdmmc_get_cached_rsp(storage->sdmmc, &response, SDMMC_RSP_TYPE_1) ||
+        !sdmmc_get_sd_inserted())
+        return 1;
+    return sd_r1_ready(response) ? 0 : 1;
+}
+
+/* Management operations must not disrupt an opted-in FAT session.
+ * This is cooperative admission at storage API entry, not a DMA lock. */
+static int _sdmmc_management_allowed(sdmmc_storage_t *storage)
+{
+    if (!storage || !storage->sdmmc) return 0;
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+    if (storage->sdmmc->id == SDMMC_1 && sd_guard_active()) return 0;
+#endif
+    return 1;
+}
 int sdmmc_storage_vendor_cmd(sdmmc_storage_t *storage, u32 arg)
 {
+    if (!_sdmmc_management_allowed(storage)) {
+        return 1;
+    }
 	sdmmc_cmd_t cmdbuf;
 	sdmmc_init_cmd(&cmdbuf, MMC_VENDOR_CMD_62, arg, SDMMC_RSP_TYPE_1, 1);
 	if (sdmmc_execute_cmd(storage->sdmmc, &cmdbuf, NULL, NULL))
@@ -195,6 +230,9 @@ int sdmmc_storage_vendor_cmd(sdmmc_storage_t *storage, u32 arg)
 
 int sdmmc_storage_vendor_sandisk_report(sdmmc_storage_t *storage, void *buf)
 {
+    if (!_sdmmc_management_allowed(storage) || !buf) {
+        return 1;
+    }
 	// Request health report.
 	if (sdmmc_storage_vendor_cmd(storage, MMC_SANDISK_HEALTH_REPORT))
 		return 2;
@@ -224,6 +262,9 @@ int sdmmc_storage_vendor_sandisk_report(sdmmc_storage_t *storage, void *buf)
 
 int sdmmc_storage_gen_cmd(sdmmc_storage_t *storage, u32 arg, void *buf)
 {
+    if (!_sdmmc_management_allowed(storage) || !buf) {
+        return 1;
+    }
 	u32 tmp = 0;
 	sdmmc_cmd_t cmdbuf;
 	sdmmc_req_t reqbuf;
@@ -279,6 +320,9 @@ static int _sdmmc_storage_readwrite_ex(sdmmc_storage_t *storage, u32 *blkcnt_out
 
 int sdmmc_storage_end(sdmmc_storage_t *storage)
 {
+    if (!_sdmmc_management_allowed(storage)) {
+        return 1;
+    }
 	DPRINTF("[SDMMC%d] end\n", storage->sdmmc->id);
 
 	if (_sdmmc_storage_go_idle_state(storage))
@@ -328,8 +372,48 @@ static int _sdmmc_storage_handle_io_error(sdmmc_storage_t *storage, bool first_r
 	return res;
 }
 
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+/* Only the existing Nyx SD registration is covered. The existing
+ * write policy and lower-level command/stop handling are unchanged. */
+struct sd_strict_context {
+    sdmmc_storage_t *storage;
+    struct sd_identity id;
+};
+static int _sd_strict_valid(void *ctx)
+{
+    struct sd_strict_context *c=ctx;
+    return f_volume_registered(&sd_fs,"0:") &&
+           !(disk_status(DRIVE_SD) & STA_NOINIT) &&
+           sd_identity_matches(&c->id);
+}
+static int _sd_strict_transfer(void *ctx,uint32_t sector,uint32_t count,
+    void *buf,uint32_t write,uint32_t *done)
+{
+    struct sd_strict_context *c=ctx;
+    u32 transferred=0;
+    int rc=_sdmmc_storage_readwrite_ex(c->storage,&transferred,sector,count,buf,write);
+    *done=transferred;return rc;
+}
+static void _sd_strict_fault(void *ctx)
+{
+    (void)ctx;
+    sd_identity_invalidate();
+}
+static const struct sd_strict_ops strict_ops={
+    _sd_strict_valid,_sd_strict_transfer,_sd_strict_fault
+};
+#endif
+
 static int _sdmmc_storage_readwrite(sdmmc_storage_t *storage, u32 sector, u32 num_sectors, void *buf, u32 is_write)
 {
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+    if (storage == &sd_storage && f_volume_registered(&sd_fs,"0:")) {
+        struct sd_strict_context ctx={.storage=storage};
+        if (!sd_identity_snapshot(&ctx.id)) return 1;
+        return sd_strict_io(&strict_ops,&ctx,sector,num_sectors,
+            ctx.id.sectors,SDMMC_AMAX_BLOCKNUM,buf,is_write);
+    }
+#endif
 	u8 *bbuf = (u8 *)buf;
 	u32 sct_off = sector;
 	u32 sct_total = num_sectors;
@@ -393,8 +477,25 @@ out:
 	return 0;
 }
 
-int sdmmc_storage_read(sdmmc_storage_t *storage, u32 sector, u32 num_sectors, void *buf)
+/* Internal classification, not a new permission. Both origins use
+ * the same transfer, DMA buffer and write policy implementation. */
+static int _sdmmc_storage_admitted(sdmmc_storage_t *storage, int fat)
 {
+    if (!storage || !storage->sdmmc || !storage->initialized) return 0;
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+    if (storage->sdmmc->id == SDMMC_1 && sd_guard_active())
+        return fat && storage == &sd_storage;
+#else
+    (void)fat;
+#endif
+    return 1;
+}
+static int _sdmmc_storage_read_origin(sdmmc_storage_t *storage, u32 sector,
+    u32 num_sectors, void *buf, int fat)
+{
+    if (!_sdmmc_storage_admitted(storage,fat) || !buf || !num_sectors) {
+        return 1;
+    }
 	// Ensure that SDMMC has access to buffer and it's SDMMC DMA aligned.
 	if (mc_client_has_access(buf) && !((u32)buf % SDMMC_ADMA_ADDR_ALIGN))
 		return _sdmmc_storage_readwrite(storage, sector, num_sectors, buf, 0);
@@ -411,8 +512,14 @@ int sdmmc_storage_read(sdmmc_storage_t *storage, u32 sector, u32 num_sectors, vo
 	return 0;
 }
 
-int sdmmc_storage_write(sdmmc_storage_t *storage, u32 sector, u32 num_sectors, void *buf)
+static int _sdmmc_storage_write_origin(sdmmc_storage_t *storage, u32 sector,
+    u32 num_sectors, void *buf, int fat)
 {
+    if (!_sdmmc_storage_admitted(storage,fat) || !buf || !num_sectors ||
+        !exo_profile_write_allowed(EXO_STORAGE_PROFILE, storage->sdmmc->id == SDMMC_1))
+	{
+		return 1;
+	}
 	// Ensure that SDMMC has access to buffer and it's SDMMC DMA aligned.
 	if (mc_client_has_access(buf) && !((u32)buf % SDMMC_ADMA_ADDR_ALIGN))
 		return _sdmmc_storage_readwrite(storage, sector, num_sectors, buf, 1);
@@ -425,6 +532,27 @@ int sdmmc_storage_write(sdmmc_storage_t *storage, u32 sector, u32 num_sectors, v
 
 	return _sdmmc_storage_readwrite(storage, sector, num_sectors, tmp_buf, 1);
 }
+
+int sdmmc_storage_read(sdmmc_storage_t *storage,u32 sector,u32 num_sectors,void *buf)
+{
+    return _sdmmc_storage_read_origin(storage,sector,num_sectors,buf,0);
+}
+int sdmmc_storage_write(sdmmc_storage_t *storage,u32 sector,u32 num_sectors,void *buf)
+{
+    return _sdmmc_storage_write_origin(storage,sector,num_sectors,buf,0);
+}
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+/* FatFs glue only, serialized callers. The ordinary storage profile
+ * is still checked in the shared write implementation. */
+int sdmmc_storage_fat_read(u32 sector,u32 count,void *buf)
+{
+    return _sdmmc_storage_read_origin(&sd_storage,sector,count,buf,1);
+}
+int sdmmc_storage_fat_write(u32 sector,u32 count,void *buf)
+{
+    return _sdmmc_storage_write_origin(&sd_storage,sector,count,buf,1);
+}
+#endif
 
 /*
 * MMC specific functions.
@@ -577,6 +705,9 @@ static void _mmc_storage_parse_ext_csd(sdmmc_storage_t *storage)
 
 int mmc_storage_get_ext_csd(sdmmc_storage_t *storage)
 {
+    if (!_sdmmc_management_allowed(storage)) {
+        return 1;
+    }
 	sdmmc_cmd_t cmdbuf;
 	sdmmc_init_cmd(&cmdbuf, MMC_SEND_EXT_CSD, 0, SDMMC_RSP_TYPE_1, 0);
 
@@ -809,6 +940,9 @@ done:
 
 int sdmmc_storage_set_mmc_partition(sdmmc_storage_t *storage, u32 partition)
 {
+    if (!_sdmmc_management_allowed(storage)) {
+        return 1;
+    }
 	if (_mmc_storage_switch(storage, SDMMC_SWITCH(MMC_SWITCH_MODE_WRITE_BYTE, EXT_CSD_PART_CONFIG, partition)))
 		return 1;
 
@@ -1014,6 +1148,9 @@ void sd_storage_get_vendor_info(sdmmc_storage_t *storage, sd_vendor_info_t *info
 
 int sd_storage_get_ext_reg(sdmmc_storage_t *storage, u8 fno, u8 page, u16 address, u32 len, void *buf)
 {
+    if (!_sdmmc_management_allowed(storage) || !buf || !len || len > 512) {
+        return 1;
+    }
 	if (!(storage->scr.cmds & BIT(2)))
 		return 1;
 
@@ -1254,6 +1391,9 @@ static void _sd_storage_parse_scr(sdmmc_storage_t *storage)
 
 int sd_storage_get_scr(sdmmc_storage_t *storage)
 {
+    if (!_sdmmc_management_allowed(storage)) {
+        return 1;
+    }
 	u8 buf[8] __attribute__ ((aligned(SDMMC_ADMA_ADDR_ALIGN)));
 
 	sdmmc_cmd_t cmdbuf;
@@ -1496,6 +1636,9 @@ static int _sd_storage_set_card_bus_speed(sdmmc_storage_t *storage, u32 hs_type,
 
 int sd_storage_get_fmodes(sdmmc_storage_t *storage, u8 *buf, sd_func_modes_t *fmodes)
 {
+    if (!_sdmmc_management_allowed(storage) || !fmodes) {
+        return 1;
+    }
 	if (!buf)
 		buf = (u8 *)SDMMC_ALT_DMA_BUFFER;
 
@@ -1653,6 +1796,9 @@ static int _sd_storage_set_hs25_bus_speed(sdmmc_storage_t *storage)
 
 bool sd_storage_get_ddr200_support(sdmmc_storage_t *storage)
 {
+    if (!_sdmmc_management_allowed(storage)) {
+        return false;
+    }
 	// DDR200 CID reserved/SCR vendor (hex):
 	// Samsung 0x1B: A 00000000
 	// Longsys 0xAD: A 00000000
@@ -1793,6 +1939,9 @@ static void _sd_storage_parse_ssr(sdmmc_storage_t *storage)
 
 int sd_storage_parse_perf_enhance(sdmmc_storage_t *storage, u8 fno, u8 page, u16 offset, u8 *buf)
 {
+    if (!_sdmmc_management_allowed(storage) || !buf) {
+        return 1;
+    }
 	// Check status reg for support.
 	storage->ser.cache = (storage->ssr.perf_enhance >> 2) & BIT(0);
 	storage->ser.cmdq  = (storage->ssr.perf_enhance >> 3) & 0x1F;
@@ -1850,6 +1999,9 @@ static void _sd_storage_parse_ext_reg(sdmmc_storage_t *storage, u8 *buf, u16 *ad
 
 void sd_storage_get_ext_regs(sdmmc_storage_t *storage, u8 *buf)
 {
+    if (!_sdmmc_management_allowed(storage) || !buf) {
+        return;
+    }
 	DREGPRINTF("SD Extension Registers:\n\n");
 
 	if (!(storage->scr.cmds & BIT(2)))
@@ -1873,6 +2025,9 @@ void sd_storage_get_ext_regs(sdmmc_storage_t *storage, u8 *buf)
 
 int sd_storage_get_ssr(sdmmc_storage_t *storage)
 {
+    if (!_sdmmc_management_allowed(storage)) {
+        return 1;
+    }
 	sdmmc_cmd_t cmdbuf;
 	u8 *buf = storage->raw_ext_csd;
 
@@ -1993,6 +2148,10 @@ void sdmmc_storage_init_wait_sd()
 
 int sdmmc_storage_init_sd(sdmmc_storage_t *storage, sdmmc_t *sdmmc, u32 bus_width, u32 type)
 {
+    if (!storage || !sdmmc || sd_guard_active()) {
+        return 1;
+    }
+
 	bool is_sd_v1   = false;
 	bool lv_support = _sd_storage_get_bus_uhs_support(bus_width, type);
 

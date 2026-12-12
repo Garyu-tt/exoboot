@@ -112,3 +112,40 @@ jobs:
           name: exoboot-bpmp-link-maps-NOT-AARCH64
           path: link-map-evidence/
           if-no-files-found: error
+  hardware-kit:
+    needs: firmware
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: exoboot-experimental-firmware
+          path: output
+      - name: Verify exact firmware build and package non-flashing overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "source_commit=$(git rev-parse HEAD)" = "$(grep ^source_commit= output/BUILD_INFO.txt)"
+          (cd output && sha256sum --strict --check SHA256SUMS)
+          python3 tools/test_package_exoboot_test.py
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          with ZipFile("verified-build.zip", "w", ZIP_DEFLATED) as archive:
+              for name in ("hekate.bin", "hekate_unc.bin", "nyx.bin", "libsys_lp0.bso", "libsys_minerva.bso", "module_sample.bso"):
+                  archive.write(Path("output") / name, name)
+          PY
+          python3 tools/package_exoboot_test.py verified-build.zip \
+            --sha256 "$(sha256sum verified-build.zip | cut -d' ' -f1)" \
+            --revision "$(git rev-parse HEAD)" \
+            --output exoboot-obsidian-test.zip
+          sha256sum exoboot-obsidian-test.zip > exoboot-obsidian-test.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exoboot-obsidian-hardware-kit
+          path: |
+            exoboot-obsidian-test.zip
+            exoboot-obsidian-test.zip.sha256
+          if-no-files-found: error
