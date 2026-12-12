@@ -90,6 +90,16 @@ class Client:
                     ldo1=ldo1,ldo1_cfg2=ldo1_cfg2,sd3_mode=(sd3_cfg>>4)&3,
                     ldo1_mode=(ldo1>>6)&3,sd3_pok=int(not(statsd&16)),
                     ldo1_pok=int(bool(ldo1_cfg2&8)))
+    def watchdog_status(self):
+        st,version,size,data=self.request(words(0x210))
+        if (version,size,len(data))!=(1,12,12):
+            raise ValueError("invalid watchdog envelope")
+        completed,overruns,max_ms=struct.unpack("<3I",data)
+        if (overruns>completed or (not completed and max_ms) or
+            bool(overruns)!=(max_ms>=5000)):
+            raise ValueError("invalid watchdog counters")
+        return dict(completed_polls=completed,overruns=overruns,max_poll_ms=max_ms,
+                    threshold_ms=5000,hardware_recovery_verified=False)
     def ab_status(self):
         st,version,size,data=self.request(words(0x20f))
         if (version,size,len(data))!=(1,96,96):
@@ -248,6 +258,7 @@ def main():
     s.add_parser("uphy-clock")
     s.add_parser("pcie-fps")
     s.add_parser("ab-status")
+    s.add_parser("watchdog-status")
     s.add_parser("abort")
     s.add_parser("reload")
     s.add_parser("reboot")
@@ -291,6 +302,9 @@ def main():
         elif a.cmd=="pcie-supplies":
             import json
             print(json.dumps(c.pcie_supplies(),sort_keys=True))
+        elif a.cmd=="watchdog-status":
+            import json
+            print(json.dumps(c.watchdog_status(),sort_keys=True))
         elif a.cmd=="ab-status":
             import json
             print(json.dumps(c.ab_status(),sort_keys=True))

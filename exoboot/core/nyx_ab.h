@@ -34,7 +34,9 @@ static inline int ab_next(struct ab_state *out,const struct ab_state *s){
     *out=*s;out->seq++;return 1;
 }
 static inline int ab_arm(struct ab_state *out,const struct ab_state *s,const uint8_t *digest){
-    if(!ab_valid(s)||s->trial!=AB_NONE||!ab_hash_valid(digest)||!ab_next(out,s))return 0;
+    /* Reserve sequence space for arm, both attempts and final confirm/rollback. */
+    if(!ab_valid(s)||s->trial!=AB_NONE||s->seq>UINT32_MAX-(AB_TRIES+2u)||
+       !ab_hash_valid(digest)||!ab_next(out,s))return 0;
     out->trial=1u-s->good;out->tries=AB_TRIES;
     memcpy(out->digest[out->trial],digest,32);out->checksum=ab_checksum(out);return 1;
 }

@@ -167,6 +167,19 @@ class Admin(unittest.TestCase):
         payload=words(6,0,2,0,0,3,1,1)+b"a"*32+b"b"*32
         self.assertEqual(c.ab_preflight(b"b"*32)["target_slot"],"B")
 
+    def test_watchdog_status(self):
+        payload=words(250,2,5001)
+        c=Client(lambda raw,seq:(0,1,12,payload),b"k"*32,7);c.nonce=b"n"*32
+        self.assertEqual(c.watchdog_status(),dict(completed_polls=250,overruns=2,
+            max_poll_ms=5001,threshold_ms=5000,hardware_recovery_verified=False))
+        for vals in ((0,0,0),(10,0,4999),(0xffffffff,0xffffffff,6000)):
+            payload=words(*vals);c.watchdog_status()
+        for vals in ((0,0,1),(3,4,5000),(3,0,5000),(3,1,4999)):
+            payload=words(*vals)
+            with self.assertRaises(ValueError):c.watchdog_status()
+        payload=b"x"
+        with self.assertRaises(ValueError):c.watchdog_status()
+
     def test_ab_status(self):
         payload=words(3,1,2,0,1,3,3,0)+b"a"*32+b"b"*32
         c=Client(lambda raw,seq:(0,1,96,payload),b"k"*32,7);c.nonce=b"n"*32

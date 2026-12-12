@@ -30,6 +30,16 @@ int main(void){
     assert(ab_latest(&h,&h)==-2);
     r=h;r.seq=UINT32_MAX;r.checksum=ab_checksum(&r);
     assert(!ab_arm(&n,&r,c));
+    for(unsigned left=0;left<8;left++){
+        r=h;r.seq=UINT32_MAX-left;r.checksum=ab_checksum(&r);
+        assert(!!ab_arm(&n,&r,c)==(left>=AB_TRIES+2));
+        if(left>=AB_TRIES+2){
+            struct ab_state t,u,v;
+            assert(ab_attempt(&t,&n)&&ab_attempt(&u,&t)&&ab_rollback(&v,&u));
+            assert(v.good==r.good&&v.trial==AB_NONE&&v.seq==r.seq+4);
+            assert(ab_confirm(&v,&u,&u)&&v.good==u.trial);
+        }
+    }
     for(unsigned good=0;good<4;good++)
         for(unsigned trial=0;trial<4;trial++)
             for(unsigned tries=0;tries<4;tries++){

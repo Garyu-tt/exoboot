@@ -552,6 +552,13 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
             for(unsigned i=0;i<8;i++)exo_cmd_put(out+4*i,words[i]);
             *st=ML_OK;*a=1;*b=sizeof words;return sizeof words;
         }break;
+    case MA_WATCHDOG_STATUS:
+        if(n==4){
+            u32 words[3];
+            exo_usb_watchdog_status(&words[0],&words[1],&words[2]);
+            for(unsigned i=0;i<3;i++)exo_cmd_put(out+4*i,words[i]);
+            *st=ML_OK;*a=1;*b=sizeof words;return sizeof words;
+        }break;
     case MA_AB_STATUS:
         if(n==4&&!admin_image&&!admin_pending&&!admin_ready){
             if(!ab_status(out)){*st=ML_DENIED;return 0;}
