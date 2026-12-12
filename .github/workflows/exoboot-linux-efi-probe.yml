@@ -4,7 +4,7 @@ permissions:
   contents: read
 env:
   UBUNTU_APT_SOURCES: /etc/apt/sources.list.d/ubuntu.sources
-  SKRILLEX_DIAGNOSTIC_SHA: 89ab70ee34c2624208a289e4ae55c2b2769aa26b
+  SKRILLEX_DIAGNOSTIC_SHA: f365d5e04b586fdbbb4a59e70735ddc375a29f3c
 jobs:
   probe:
     runs-on: ubuntu-24.04
