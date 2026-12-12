@@ -8,12 +8,16 @@
 #include <unistd.h>
 #include "../exoboot/core/p0_prepared_image.h"
 #include "../exoboot/core/p0_runner.h"
+#include "../exoboot/core/p0_mmu_delta.h"
+#include "exoboot_p0_linux_permissions.h"
 #include "../exoboot/arch/aarch64/p0_cache_sync.h"
 #include "skrillex/exoboot_p0_witness.h"
 
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"line %d\n",__LINE__);return 1;}}while(0)
 static struct p0_prepared_image prep;
 static uint8_t compact[1024*1024];
+static struct p0_pt_image ready_snapshot,exec_snapshot;
+static struct p0_pt_delta forward_delta,reverse_delta;
 struct run_context {unsigned calls,mode,executed; uintptr_t observed_sp;};
 typedef SkrP0WitnessStatus (*witness_fn)(SkrP0WitnessRunner,void *,
     SkrP0WitnessWorkspace *,SkrP0WitnessReceipt *);
@@ -45,10 +49,12 @@ static int publish_code(void *ctx,size_t n){
 #else
     __builtin___clear_cache((char *)dst,(char *)dst+n);
 #endif
-    return mprotect(dst,generated_size(),PROT_READ|PROT_EXEC)==0;
+    if(forward_delta.va!=(uintptr_t)dst||generated_size()!=4096)return 0;
+    return p0_linux_change(dst,generated_size(),PROT_READ|PROT_WRITE,PROT_READ|PROT_EXEC);
 }
 static int invoke_code(void *ctx,void *machine){
     struct run_context *c=ctx;uint8_t *dst=generated();
+    if(!p0_linux_has_perm(dst,generated_size(),PROT_READ|PROT_EXEC))return -1;
     UsirStatus (*fn)(UsirMachine *);
     _Static_assert(sizeof fn==sizeof dst,"host pointer ABI");
     memcpy(&fn,&dst,sizeof fn);
@@ -56,10 +62,14 @@ static int invoke_code(void *ctx,void *machine){
     return result==USIR_STATUS_OK;
 }
 static int retire_code(void *ctx){
-    (void)ctx;return mprotect(generated(),generated_size(),PROT_READ|PROT_WRITE)==0;
+    (void)ctx;
+    if(reverse_delta.va!=(uintptr_t)generated()||generated_size()!=4096)return 0;
+    return p0_linux_change(generated(),generated_size(),PROT_READ|PROT_EXEC,PROT_READ|PROT_WRITE);
 }
 static int clear_code(void *ctx){
-    (void)ctx;memset(generated(),0,generated_size());return 1;
+    (void)ctx;
+    if(!p0_linux_has_perm(generated(),generated_size(),PROT_READ|PROT_WRITE))return 0;
+    memset(generated(),0,generated_size());return 1;
 }
 static int runner(void *opaque,const uint8_t *code,size_t n,UsirMachine *machine){
     struct run_context *c=opaque;
@@ -78,7 +88,10 @@ static int runner(void *opaque,const uint8_t *code,size_t n,UsirMachine *machine
 }
 static int test_child(witness_fn fn,SkrP0WitnessWorkspace *w,SkrP0WitnessReceipt *r,
                       struct run_context *c){
-    alarm(5);
+    alarm(10);
+    CHECK(p0_linux_has_perm(generated(),generated_size(),PROT_READ|PROT_WRITE));
+    CHECK(!p0_linux_change(generated(),generated_size(),PROT_READ|PROT_EXEC,PROT_READ|PROT_WRITE));
+    CHECK(p0_linux_has_perm(generated(),generated_size(),PROT_READ|PROT_WRITE));
     for(unsigned mode=0;mode<3;mode++){
         memset(w,0xa5,sizeof *w);memset(r,0xa5,sizeof *r);
         *c=(struct run_context){.mode=mode};
@@ -92,6 +105,8 @@ static int test_child(witness_fn fn,SkrP0WitnessWorkspace *w,SkrP0WitnessReceipt
 #endif
         CHECK(before==observed_sp());
         CHECK(c->calls==1&&c->executed==(mode==0));
+        CHECK(p0_linux_has_perm(generated(),generated_size(),PROT_READ|PROT_WRITE));
+        for(size_t i=0;i<generated_size();i++)CHECK(generated()[i]==0);
         if(mode==0){
             CHECK(got==SKR_P0_WITNESS_OK);
             CHECK(r->guest_rax==UINT64_C(0x200000054)&&
@@ -129,6 +144,12 @@ int main(int argc,char **argv){
     CHECK(p0_prepare_image(elf,(size_t)size,va,back,pool,
         (struct exo_p0_rw_request){sizeof(struct run_context),_Alignof(struct run_context)},
         65536,compact,sizeof compact,&prep));
+    CHECK(p0_pt_build(&prep.layout,pool,P0_PT_READY,&ready_snapshot));
+    CHECK(p0_pt_build(&prep.layout,pool,P0_PT_EXECUTING,&exec_snapshot));
+    CHECK(p0_pt_plan_delta(&prep.layout,pool,P0_PT_READY,P0_PT_EXECUTING,
+        &ready_snapshot,&exec_snapshot,&forward_delta));
+    CHECK(p0_pt_plan_delta(&prep.layout,pool,P0_PT_EXECUTING,P0_PT_READY,
+        &exec_snapshot,&ready_snapshot,&reverse_delta));
     free(elf);
     uint8_t *arena=mmap((void *)(uintptr_t)va.base,(size_t)va.length,PROT_NONE,
         MAP_PRIVATE|MAP_ANONYMOUS,-1,0);
@@ -160,6 +181,6 @@ int main(int argc,char **argv){
     int status=0;CHECK(waitpid(child,&status,0)==child);
     CHECK(!munmap(arena,(size_t)va.length));
     CHECK(WIFEXITED(status)&&WEXITSTATUS(status)==0);
-    puts("Mapped V2 witness: reserved code page, alternate stack, translated arithmetic, refusal and mismatch PASS");
+    puts("Mapped V2 witness: audited delta VA, Linux VMA transitions, alternate stack, arithmetic and refusals PASS");
     return 0;
 }

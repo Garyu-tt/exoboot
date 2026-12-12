@@ -18,6 +18,8 @@ on:
       - 'tests/exoboot_p0_elf_plan.c'
       - 'tests/exoboot_p0_host_map.c'
       - 'tests/exoboot_p0_mapped_witness.c'
+      - 'tests/exoboot_p0_linux_permissions.h'
+      - 'tests/exoboot_p0_linux_permissions.c'
       - 'tests/exoboot_p0_mapped_stack.S'
       - 'exoboot/core/p0_runner.h'
       - 'exoboot/core/p0_cache_range.h'
@@ -42,6 +44,8 @@ on:
       - 'tests/exoboot_p0_elf_plan.c'
       - 'tests/exoboot_p0_host_map.c'
       - 'tests/exoboot_p0_mapped_witness.c'
+      - 'tests/exoboot_p0_linux_permissions.h'
+      - 'tests/exoboot_p0_linux_permissions.c'
       - 'tests/exoboot_p0_mapped_stack.S'
       - 'exoboot/core/p0_runner.h'
       - 'exoboot/core/p0_cache_range.h'
@@ -145,6 +149,8 @@ jobs:
           cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_cache_range.c -o "$out/cache-range"
           "$out/cache-range" | tee "$report/cache-range.txt"
           cc -std=c11 -O2 -Wall -Wextra -Werror -ffreestanding -mcpu=cortex-a57 -c tests/exoboot_p0_cache_compile.c -o "$out/cache-compile.o"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_linux_permissions.c -o "$out/linux-permissions"
+          "$out/linux-permissions" | tee "$report/linux-permissions.txt"
           "$out/mapped-witness" "$linked" "$symbol" | tee "$report/mapped-witness.txt"
           linked_digest=$(sha256sum < "$linked")
           linked_digest=${linked_digest%% *}
