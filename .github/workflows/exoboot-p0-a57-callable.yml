@@ -14,6 +14,7 @@ on:
       - 'exoboot/core/p0_mmu_verify.h'
       - 'exoboot/core/p0_prepared_image.h'
       - 'tests/exoboot_p0_elf_plan.c'
+      - 'tests/exoboot_p0_host_map.c'
       - 'exoboot/arch/aarch64/p0_native_return.S'
   pull_request:
     paths:
@@ -27,6 +28,7 @@ on:
       - 'exoboot/core/p0_mmu_verify.h'
       - 'exoboot/core/p0_prepared_image.h'
       - 'tests/exoboot_p0_elf_plan.c'
+      - 'tests/exoboot_p0_host_map.c'
       - 'exoboot/arch/aarch64/p0_native_return.S'
 
 permissions:
@@ -113,6 +115,8 @@ jobs:
           ' "$report/symbols.txt"
           cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_elf_plan.c -o "$out/elf-plan"
           "$out/elf-plan" "$linked" | tee "$report/elf-plan.txt"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_host_map.c -o "$out/host-map"
+          "$out/host-map" "$linked" | tee "$report/host-map.txt"
           linked_digest=$(sha256sum < "$linked")
           linked_digest=${linked_digest%% *}
           [[ "$linked_digest" =~ ^[0-9a-f]{64}$ ]]
