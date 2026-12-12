@@ -355,3 +355,15 @@ instructions with the same 12 EFI calls. The independent Zstandard prefix
 has SHA-256 `aecf7f5353b08ad86eed4745686334608451d08f1f641bed148e9453b40c1fdd`.
 This remains a host byte comparison during decompression, not GRUB,
 ExitBootServices, Linux initialization, or a physical Switch run.
+
+For the 16 MiB host checkpoint, use Skrillex integration commit
+`9aa56e0427fbdef5d385c342381c569afa168abf` with the same source list and
+the opt-in flags above. The default Linux EFI CI pin is unchanged:
+that older decoder stops at PREFETCHT0 before this checkpoint. Generate
+the native oracle with `--fixture arch --mib 16` and run
+`vmlinuz-linux 300000000 arch-16m.elf`. Require a budget stop after
+300,000,000 retired instructions with 12 EFI calls and
+`LINUX_EFI_WITNESS match=1 bytes=16777216`. The native reference SHA-256 is
+`8292204a259bbf63485c9c5c25c0b68414de75ae2c838a918d6c9bb4f8a59ad2`. This
+compares decompressed bytes only; it does not test GRUB, EFI handoff,
+Linux initialization, or physical hardware.
