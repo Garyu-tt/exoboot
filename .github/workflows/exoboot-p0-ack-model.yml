@@ -10,6 +10,10 @@ on:
       - 'exoboot/core/p0_native_return.h'
       - 'exoboot/arch/aarch64/p0_native_return.S'
       - 'tests/exoboot_p0_native_return.c'
+      - 'exoboot/core/p0_bounded_wait.h'
+      - 'bdk/soc/ccplex_p0_observe.h'
+      - 'tests/exoboot_p0_bounded_wait.c'
+      - 'tests/exoboot_p0_ccplex_compile.c'
   pull_request:
     paths:
       - '.github/workflows/exoboot-p0-ack-model.yml'
@@ -20,6 +24,10 @@ on:
       - 'exoboot/core/p0_native_return.h'
       - 'exoboot/arch/aarch64/p0_native_return.S'
       - 'tests/exoboot_p0_native_return.c'
+      - 'exoboot/core/p0_bounded_wait.h'
+      - 'bdk/soc/ccplex_p0_observe.h'
+      - 'tests/exoboot_p0_bounded_wait.c'
+      - 'tests/exoboot_p0_ccplex_compile.c'
 permissions:
   contents: read
 jobs:
@@ -48,6 +56,12 @@ jobs:
           cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
              -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_native_return.c -o "$RUNNER_TEMP/p0-return"
           "$RUNNER_TEMP/p0-return"
+      - name: Validate the bounded RAM repair timing model
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_bounded_wait.c -o "$RUNNER_TEMP/p0-bounded"
+          "$RUNNER_TEMP/p0-bounded"
   native-aarch64-return:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
@@ -68,3 +82,18 @@ jobs:
              -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_native_return.c "$obj" \
              -o "$RUNNER_TEMP/p0-native-return"
           "$RUNNER_TEMP/p0-native-return"
+  bounded-ram-repair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    container: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile, but do not run, the BPMP observer
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$DEVKITARM/bin/arm-none-eabi-gcc" -march=armv4t -mtune=arm7tdmi -mthumb \
+             -std=gnu11 -ffreestanding -Wall -Wextra -Werror -Ibdk -c \
+             tests/exoboot_p0_ccplex_compile.c -o "$RUNNER_TEMP/p0-observer-NOT-FIRMWARE.o"
