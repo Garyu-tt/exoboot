@@ -27,6 +27,19 @@ static enum ab_confirm_result tick(struct ab_confirm_job *j,uint32_t now){
 }
 int main(void){
     unsigned cases=0;
+    setup(0);
+    assert(ab_auto_confirm_allowed(&receipt,0xa1,1));
+    assert(!ab_auto_confirm_allowed(&receipt,0xa1,0));
+    assert(!ab_auto_confirm_allowed(&receipt,0xa1,2));
+    assert(!ab_auto_confirm_allowed(&receipt,0xa0,1));
+    assert(!ab_auto_confirm_allowed(NULL,0xa1,1));
+    struct ab_state armed=receipt;
+    armed.tries=AB_TRIES;armed.checksum=ab_checksum(&armed);
+    assert(!ab_auto_confirm_allowed(&armed,0xa1,1));
+    struct ab_state stable=receipt;
+    stable.good=stable.trial;stable.trial=AB_NONE;stable.tries=0;
+    stable.checksum=ab_checksum(&stable);
+    assert(!ab_auto_confirm_allowed(&stable,0xa1,1));
     for(unsigned good=0;good<2;good++)
       for(unsigned m=0;m<=3;m++)
         for(unsigned l=0;l<=3;l++){
@@ -54,5 +67,5 @@ int main(void){
     setup(0);j=(struct ab_confirm_job){0};
     assert(ab_confirm_begin(&j,&receipt,0xa1,0));
     r[0]=r[1];assert(tick(&j,0)==AB_CONFIRM_REJECTED&&!commits);
-    printf("A/B confirmation: %u mount/read fault combinations, wraparound, stale marker, uncertain commit PASS\n",cases);
+    printf("A/B confirmation: fail-closed hold, %u mount/read fault combinations, wraparound, stale marker, uncertain commit PASS\n",cases);
 }

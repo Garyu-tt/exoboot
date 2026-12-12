@@ -78,6 +78,11 @@ CUSTOMDEFINES += -DBDK_MINERVA_CFG_FROM_RAM -DBDK_HW_EXTRA_DEINIT -DBDK_SDMMC_EX
 ifeq ($(EXO_MEAPI_WDT_EXPERIMENTAL),1)
 CUSTOMDEFINES += -DEXO_MEAPI_WDT_EXPERIMENTAL
 endif
+# Lab-only A/B candidate: leave the confirmed slot unchanged until the
+# unconfirmed trial exhausts its attempts and rolls back.
+ifeq ($(EXO_AB_TRIAL_HOLD),1)
+CUSTOMDEFINES += -DEXO_AB_TRIAL_HOLD
+endif
 CUSTOMDEFINES += -DGFX_INC=$(GFX_INC) -DFFCFG_INC=$(FFCFG_INC)
 
 #CUSTOMDEFINES += -DDEBUG

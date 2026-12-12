@@ -20,6 +20,12 @@ struct ab_confirm_ops {
     int (*load)(struct ab_state [2]);
     int (*commit)(unsigned,const struct ab_state *,const struct ab_state *);
 };
+/* Only the exact production opt-in may advance a running trial to good.
+ * Lab candidates pass zero so a reset sequence deterministically rolls back. */
+static inline int ab_auto_confirm_allowed(const struct ab_state *h,
+    uint32_t marker,unsigned enabled){
+    return enabled==1u&&ab_trial_running(h,marker);
+}
 static inline int ab_confirm_begin(struct ab_confirm_job *j,
     const struct ab_state *h,uint32_t marker,uint32_t now){
     if(!j||j->result!=AB_CONFIRM_IDLE)return 0;
