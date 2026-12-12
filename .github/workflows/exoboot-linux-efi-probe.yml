@@ -5,7 +5,7 @@ permissions:
 env:
   UBUNTU_KERNEL_SHA256: 83c9ad01c3198d234cdf451e416bb10f969c369b04855be1b5bcf9133b0c13cd
   UBUNTU_APT_SOURCES: /etc/apt/sources.list.d/ubuntu.sources
-  SKRILLEX_DIAGNOSTIC_SHA: 9aa56e0427fbdef5d385c342381c569afa168abf
+  SKRILLEX_DIAGNOSTIC_SHA: b9491deda1f361888208852a745f6b2141474094
 jobs:
   probe:
     runs-on: ubuntu-24.04
