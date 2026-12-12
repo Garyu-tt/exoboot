@@ -126,3 +126,26 @@ run and its own SHA-256 and source revision; do not reuse these pins. This
 archive does not supply a platform-owned entry, establish memory ownership,
 or authorize installation. Native recovery and physical execution remain
 **NOT RUN**.
+
+### Closed AMD64 object with plain RAM helpers
+
+This is a separate build diagnostic, not a replacement for either archive
+above. [Skrillex run 48924809976](https://github.com/Garyu-tt/skrillex/actions/runs/48924809976)
+at `9117f3140a8450154c864dffa54dc3cd019e68f9` published
+`skrillex-a57-amd64-closed-NOT-FIRMWARE-1` (artifact `16595111225`, ZIP
+SHA-256 `acc897b87c66897cdeeb529a77dfc3963a934503a4abfbcea6efc3d5f59b6817`).
+The `skrillex-preos-amd64-closed.o` member is 62,272 bytes, SHA-256
+`e5a8b09550664e116e1f3ff36f02f94b28a31955c2ac4870c6787a03dd3b152f`.
+The object and six static reports match the PR artifact byte for byte;
+the build metadata and checksums reflect their different run/revision.
+
+This AArch64 `ET_REL` has no entry and no undefined symbols. The 466
+recorded relocations are still for a later link; the artifact size is not
+a memory reservation or a target load map. The ten tagged source inputs
+include only the AMD64 scope plus ordinary RAM helpers. The existing
+offline verifier above intentionally accepts the regular AMD64-only
+format, not this separate closed-object archive.
+
+No runtime pin, boot route, or platform ownership changed. The witness
+ran in Linux on an A57-targeted host build; board-owned memory, cache/MMU
+handoff, physical execution and native recovery remain **NOT RUN**.
