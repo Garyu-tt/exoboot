@@ -4,9 +4,9 @@ This is an evidence record for [P0 #7](https://github.com/Garyu-tt/exoboot/issue
 
 | Gate | Evidence | Status |
 | --- | --- | --- |
-| Running baseline | The Hoag/T210B01 answered read-only checks on R106, confirmed/running in slot B. | Observed on the board |
-| Inactive slot A write | The operator verified two successive `nyx.bin` readbacks. The later image, from Exoboot `2f8c178`, is the current staged payload. | Observed on the board |
-| Activated trial | After staging: B still confirmed/running, sequence 9, no trial, zero attempts; preflight returned `activated=false`. | Not run |
+| Running baseline | The Hoag/T210B01 answered read-only checks on R106 in slot B. After the controlled trial, B was again confirmed/running at sequence 13. | Observed on the board |
+| Inactive slot A write | The operator verified two earlier stock readbacks, then verified the separate lab Nyx readback before the controlled trial. | Observed on the board |
+| Controlled trial and rollback | The lab build booted twice in A without confirmation. The following reset returned to B with no trial. MEAPI returned after every reset. | Observed on the board |
 | Independent recovery before USB enumeration | R106 has no qualified independent watchdog, reset, or power path. The R110 guard has no physical timer provider. | Not qualified |
 | Pre-OS Skrillex, GRUB menu, Arch boot | Host and build receipts do not show any of these on the board. | Not run |
 
@@ -16,8 +16,14 @@ The first staged file was 603,405 bytes, SHA-256 `288e10b09a18a751ea0c7f0ee8450b
 
 ## Later inactive-slot write (21:06 UTC)
 
-In the [owner's second readback receipt](https://github.com/Garyu-tt/exoboot/issues/205#issuecomment-7659853765), slot A contains the newer Nyx from merged Exoboot `2f8c178c964f57c8ea4d42b9ff19533cdc017a7f`: 605,149 bytes, SHA-256 `7a2d5fa91e9fa536943401a3cd9bc94d6ca89806684c9e97e3759372cffba950`. The [exact master CI artifact](https://github.com/Garyu-tt/exoboot/actions/runs/49025924419#artifacts) matches both its size and digest. The new receipt supersedes the earlier contents of slot A, not the earlier observation.
+In the [owner's second readback receipt](https://github.com/Garyu-tt/exoboot/issues/205#issuecomment-7659853765), slot A then contained the newer Nyx from merged Exoboot `2f8c178c964f57c8ea4d42b9ff19533cdc017a7f`: 605,149 bytes, SHA-256 `7a2d5fa91e9fa536943401a3cd9bc94d6ca89806684c9e97e3759372cffba950`. The [exact master CI artifact](https://github.com/Garyu-tt/exoboot/actions/runs/49025924419#artifacts) matches both its size and digest. The new receipt supersedes the earlier contents of slot A, not the earlier observation.
 
-The journal still reports sequence 9, confirmed/running B, no trial, and zero attempts; preflight for A reports `activated=false`. No activation, reload, reboot, or power command was reported. The new readback does not show execution of the candidate or qualify independent recovery.
+At that stage the journal reported sequence 9, confirmed/running B, no trial, and zero attempts; preflight for A reported `activated=false`. That receipt did not show execution of the candidate or qualify independent recovery.
 
-**Unattended trial: NO-GO.** Before changing this status, qualify a recovery path independent of USB enumeration and the trial binary. Record separately the exact artifact and board, a controlled return to the known-good confirmed slot, and the confirmed/running result. A model timeout, a successful stage, or a host/QEMU run cannot close this gate.
+## Controlled physical rollback (owner receipt, 22:09 UTC)
+
+The [owner's #210 receipt](https://github.com/Garyu-tt/exoboot/pull/210#issuecomment-7660875039) records a separate lab Nyx image: 603,933 bytes, SHA-256 `960dbb5ecce312e660f63ca34ccdb2b9300f04f520861bd012d9b903a9ce6b8f`. The owner verified the inactive A readback and observed sequences 11 and 12 running A without confirmation, then sequence 13 running and confirmed in B with no trial. The confirmed slot never changed. No NAND or eFuse access was reported.
+
+This qualifies controlled A/B rollback **with MEAPI available**. MEAPI re-enumerated after each reset; no independent watchdog was armed and `hardware_recovery_verified=false`. It does not qualify recovery from a hang before USB enumeration. [Blocker #205](https://github.com/Garyu-tt/exoboot/issues/205) remains open. The receipt does not establish a Skrillex, GRUB, or Arch boot.
+
+**Unattended trial: NO-GO.** Before changing this status, qualify a recovery path independent of USB enumeration and the trial binary. Record separately the exact artifact and board, a controlled return to the known-good confirmed slot, and the confirmed/running result. A model timeout, successful staging, controlled rollback with MEAPI available, or a host/QEMU run cannot close this gate.
