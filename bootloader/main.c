@@ -26,6 +26,7 @@
 #include "../exoboot/core/nyx_recovery.h"
 #include "../exoboot/core/nyx_boot_sd.h"
 #include "../exoboot/core/nyx_ab_sd.h"
+#include "../exoboot/core/nyx_ab_select.h"
 #include "skrillex_route.h"
 #include "gfx/logos.h"
 #include "gfx/tui.h"
@@ -685,31 +686,14 @@ static u8 *_nyx_ab_read(unsigned slot,const uint8_t *digest)
     }
     return p;
 }
+static void *_nyx_ab_read_handle(unsigned slot,const uint8_t *digest)
+{return _nyx_ab_read(slot,digest);}
 static u8 *_nyx_ab_select(struct ab_state *handoff,unsigned *boot_slot)
 {
-    struct ab_state r[2],next;int i=ab_load(r);
-    if(i<0)return NULL;
-    struct ab_state *s=&r[i];
-    /* Never launch an experimental image without a verified fallback. */
-    u8 *good=_nyx_ab_read(s->good,s->digest[s->good]);
-    if(!good)return NULL;
-    *boot_slot=s->good;
-    if(s->trial!=AB_NONE){
-        if(s->tries&&ab_attempt(&next,s)){
-            u8 *p=_nyx_ab_read(s->trial,s->digest[s->trial]);
-            if(p){
-                if(ab_commit(i,s,&next)){
-                    free(good);*handoff=next;*boot_slot=s->trial;return p;
-                }
-                free(p);
-                /* Uncertain metadata write: no second write. */
-                return good;
-            }
-        }
-        if(ab_rollback(&next,s))ab_commit(i,s,&next);
-    }
-    return good;
+    const struct ab_boot_ops ops={ab_load,_nyx_ab_read_handle,free,ab_commit};
+    return ab_boot_select(&ops,handoff,boot_slot);
 }
+
 static void _nyx_load_run()
 {
     if(!sd_get_card_mounted())return;
