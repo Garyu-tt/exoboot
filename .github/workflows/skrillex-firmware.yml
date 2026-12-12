@@ -46,6 +46,20 @@ jobs:
           export PATH="$DEVKITARM/bin:$PATH"
           arm-none-eabi-gcc --version
           make -j2 EXOBOOT_LINK_MAPS=1
+          # The BPMP map artifact must be backed by ARM32 linked ELFs.
+          # This classifies build evidence; it is not A57 or hardware acceptance.
+          for elf in build/hekate/hekate.elf build/nyx/nyx.elf; do
+            printf 'Checking BPMP ELF header: %s\n' "$elf"
+            header=$(LC_ALL=C "$DEVKITARM/bin/arm-none-eabi-readelf" -hW "$elf")
+            printf '%s\n' "$header"
+            awk '
+              $1 == "Class:"   { classes++; if ($2 == "ELF32") arm32++ }
+              $1 == "Machine:" { machines++; if (NF == 2 && $2 == "ARM") arm++ }
+              $1 == "Type:"    { types++; if ($2 == "EXEC") executable++ }
+              END { exit !(classes == 1 && machines == 1 && types == 1 &&
+                           arm32 == 1 && arm == 1 && executable == 1) }
+            ' <<< "$header" || { printf 'Expected an ARM32 executable: %s\n' "$elf" >&2; exit 1; }
+          done
           test -s output/hekate.bin
           test -s output/hekate_unc.bin
           test -s output/nyx.bin

@@ -152,6 +152,16 @@ static int check_preparation(const uint8_t *raw,size_t size){
     struct exo_p0_rw_request ctx={128,16};
     struct exo_p0_elf_plan e;
     CHECK(exo_p0_elf_plan(raw,size,va,4096,&e));
+    /* Independent upstream fixed-image geometry must agree with parsed ELF. */
+    const struct exo_p0_fixed_image_claim claim={
+        {e.segment[0].mapped.base,e.segment[0].bytes,e.segment[0].bytes,e.segment[0].mapped,{0,0}},
+        {e.segment[1].mapped.base,e.segment[1].bytes,e.segment[1].bytes,e.segment[1].mapped,{0,0}},
+        e.entry};
+    CHECK(exo_p0_check_fixed_image_claim(va,4096,claim));
+    struct exo_p0_fixed_image_claim bad_claim=claim;
+    bad_claim.linked_entry=claim.readonly.linked_address;
+    CHECK(!exo_p0_check_fixed_image_claim(va,4096,bad_claim));
+
     memset(compact,0xa5,sizeof compact);
     CHECK(p0_prepare_image(raw,size,va,back,pool,ctx,8192,compact,sizeof compact,&prepared));
     CHECK(prepared.ready&&p0_pt_verify(&prepared.layout,pool,0,&prepared.tables));
