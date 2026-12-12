@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "meapi_uphy_bdk.h"
 #include "meapi_uphy_clock.h"
+#include "meapi_pcie_supply.h"
 #include "../bdk/usb/usb_session.h"
 struct clock_sim {unsigned calls,fail,change;};
 static int snap(void *p,struct pr_snapshot *s){
@@ -45,7 +46,24 @@ static void test_phy_lease(void){
     assert(!exo_usb_phy_reserve(&s,1));
     puts("Shared PHY lease: 60 admission combinations, stale token, quarantine and USB exclusion PASS");
 }
+static int fps_read(void *p,enum pr_fps_reg r,uint8_t *v){
+    struct clock_sim *c=p;if(++c->calls==c->fail)return 0;
+    *v=(uint8_t)(r+(c->calls==c->change?1:0));return 1;
+}
+static void test_fps(void){
+    struct clock_sim c={0};struct pr_fps_evidence e={0};
+    assert(pr_fps_capture(snap,fps_read,&c,&e)&&e.flags==185&&c.calls==13);
+    for(unsigned i=0;i<PR_FPS_COUNT;i++)assert(e.raw[i]==i);
+    for(unsigned i=1;i<=13;i++){
+        c=(struct clock_sim){.fail=i};e.flags=42;
+        assert(!pr_fps_capture(snap,fps_read,&c,&e)&&e.flags==42);
+        c=(struct clock_sim){.change=i};e.flags=42;
+        assert(!pr_fps_capture(snap,fps_read,&c,&e)&&e.flags==42);
+    }
+    puts("B01 FPS capture: stable sample and 26 faults PASS");
+}
 int main(void){
+    test_fps();
     test_phy_lease();
     struct clock_sim c={0};struct ub_clock_evidence e={0};
     assert(ub_clock_capture(snap,raw,&c,&e)&&e.raw==0x103&&e.resource.flags==185);

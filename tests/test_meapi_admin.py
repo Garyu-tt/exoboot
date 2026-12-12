@@ -115,6 +115,14 @@ class Admin(unittest.TestCase):
         calls.clear();clock=(1,0,0,b"")
         with self.assertRaises(RuntimeError):c.pcie_readiness_full()
 
+    def test_pcie_fps(self):
+        c=Client(lambda raw,seq:(0,1,32,words(2,185,3,27,248,56,58,56)),b"k"*32,7)
+        c.nonce=b"n"*32
+        self.assertEqual(c.pcie_fps()["sd3"],27)
+        for payload in (words(1,185,3,27,248,56,58,56),words(2,185,3,256,248,56,58,56),b"x"):
+            c.exchange=lambda raw,seq:(0,1,32,payload)
+            with self.assertRaises(ValueError):c.pcie_fps()
+
     def test_uphy_clock(self):
         c=Client(lambda raw,seq:(0,1,16,words(2,185,3,0x103)),b"k"*32,7)
         c.nonce=b"n"*32

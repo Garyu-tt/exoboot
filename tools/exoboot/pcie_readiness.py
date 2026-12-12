@@ -70,15 +70,32 @@ def report(resource, supply=None):
                          selector_within_bdk_range=uv<=maximum,
                          selector_matches_reference=uv==expected,
                          configured_mode=MODE_NAMES[mode], power_ok_bit=pok,
-                         measured_voltage_uv=None)
+                         measured_voltage_uv=None, physical_enabled=None)
         if uv>maximum: observed.append(name+"_selector_outside_bdk_range")
         if uv!=expected: observed.append(name+"_selector_differs_from_reference")
         if mode!=3: observed.append(name+"_mode_not_normal")
         if not pok: observed.append(name+"_power_ok_not_reported")
     result["supplies"]=rails
+    missing.append("fps_control_source_unverified")
     missing.append("physical_rail_voltage_unmeasured")
     missing.append("cross_sample_atomicity_unverified")
     return result
+
+
+def fps_report(data):
+    chip,board,flags=identity(data)
+    if chip!=2:raise ValueError("FPS format is B01 only")
+    cfg=[uint(data,k,255) for k in ("cfg0","cfg1","cfg2")]
+    rails={}
+    for name in ("sd3","ldo1"):
+        raw=uint(data,name,255)
+        src=raw>>6
+        rails[name]=dict(raw=raw,source=src,control="direct_mode" if src==3 else "fps",
+                         power_up_slot=(raw>>3)&7,power_down_slot=raw&7,
+                         sequencer_config=None if src==3 else cfg[src],
+                         physical_enabled=None)
+    return dict(chip=chip,board=board,flags=flags,rails=rails,
+                sequencer_config=cfg,authorization="none")
 
 
 def full_report(resource, supply, clock):

@@ -3559,6 +3559,25 @@ static bool _exo_admin_uphy_clock(u32 words[4])
     words[0]=e.resource.chip;words[1]=e.resource.flags;words[2]=b.board;words[3]=e.raw;
     return true;
 }
+static int _exo_fps_read(void *ctx,enum pr_fps_reg reg,uint8_t *out)
+{
+    (void)ctx;
+    static const u8 addresses[PR_FPS_COUNT]={
+        MAX77620_REG_FPS_SD3,MAX77620_REG_FPS_LDO1,MAX77620_REG_FPS_CFG0,
+        MAX77620_REG_FPS_CFG1,MAX77620_REG_FPS_CFG2};
+    if((unsigned)reg>=PR_FPS_COUNT)return 0;
+    return !i2c_recv_buf_small(out,1,I2C_5,MAX77620_I2C_ADDR,addresses[reg]);
+}
+static bool _exo_admin_pcie_fps(u32 words[8])
+{
+    if(!disp_init_done||do_auto_reload||!exo_passive_trial||!exo_mux_trial)return false;
+    struct pr_fps_evidence e;struct pr_board_profile b;
+    if(!pr_fps_capture(_exo_supply_snapshot,_exo_fps_read,NULL,&e)||
+       !pr_bdk_board_profile(GP_HIDREV_MAJOR_T210B01,&b))return false;
+    words[0]=b.chip;words[1]=e.flags;words[2]=b.board;
+    for(unsigned i=0;i<PR_FPS_COUNT;i++)words[3+i]=e.raw[i];
+    return true;
+}
 static bool _exo_admin_power_allowed(void)
 {
     return !do_auto_reload&&!nyx_options_get_ini_changes_made()&&!exo_interface_dirty();
@@ -4389,6 +4408,7 @@ void nyx_load_and_run()
 	exo_usb_admin_set_pcie_evidence(_exo_admin_pcie_evidence);
 	exo_usb_admin_set_pcie_supplies(_exo_admin_pcie_supplies);
 	exo_usb_admin_set_uphy_clock(_exo_admin_uphy_clock);
+	exo_usb_admin_set_pcie_fps(_exo_admin_pcie_fps);
 	_exo_passive_load();
 	// Gui loop.
 	if (h_cfg.t210b01)

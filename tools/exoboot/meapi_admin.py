@@ -90,6 +90,15 @@ class Client:
                     ldo1=ldo1,ldo1_cfg2=ldo1_cfg2,sd3_mode=(sd3_cfg>>4)&3,
                     ldo1_mode=(ldo1>>6)&3,sd3_pok=int(not(statsd&16)),
                     ldo1_pok=int(bool(ldo1_cfg2&8)))
+    def pcie_fps(self):
+        st,version,size,data=self.request(words(0x20e))
+        if (version,size,len(data))!=(1,32,32):
+            raise ValueError("invalid FPS envelope")
+        chip,flags,board,sd3,ldo1,cfg0,cfg1,cfg2=struct.unpack("<8I",data)
+        if chip!=2 or board not in (2,3,4) or flags>255 or any(v>255 for v in (sd3,ldo1,cfg0,cfg1,cfg2)):
+            raise ValueError("invalid B01 FPS evidence")
+        return dict(chip=chip,flags=flags,board=board,sd3=sd3,ldo1=ldo1,
+                    cfg0=cfg0,cfg1=cfg1,cfg2=cfg2)
     def uphy_clock(self):
         st,version,size,data=self.request(words(0x20d))
         if (version,size,len(data))!=(1,16,16):
@@ -189,6 +198,7 @@ def main():
     s.add_parser("pcie-readiness")
     s.add_parser("pcie-readiness-full")
     s.add_parser("uphy-clock")
+    s.add_parser("pcie-fps")
     s.add_parser("abort")
     s.add_parser("reload")
     s.add_parser("reboot")
@@ -231,6 +241,10 @@ def main():
         elif a.cmd=="pcie-supplies":
             import json
             print(json.dumps(c.pcie_supplies(),sort_keys=True))
+        elif a.cmd=="pcie-fps":
+            import json
+            from pcie_readiness import fps_report
+            print(json.dumps(fps_report(c.pcie_fps()),sort_keys=True))
         elif a.cmd=="uphy-clock":
             import json
             print(json.dumps(c.uphy_clock(),sort_keys=True))

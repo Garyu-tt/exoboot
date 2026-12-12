@@ -286,6 +286,11 @@ static bool (*admin_power_allowed)(void);
 static bool (*admin_pcie_evidence)(u32 words[8]);
 static bool (*admin_pcie_supplies)(u32 words[8]);
 static bool (*admin_uphy_clock)(u32 words[4]);
+static bool (*admin_pcie_fps)(u32 words[8]);
+void exo_usb_admin_set_pcie_fps(bool (*capture)(u32 words[8]))
+{
+    admin_pcie_fps=capture;
+}
 void exo_usb_admin_set_uphy_clock(bool (*capture)(u32 words[4]))
 {
     admin_uphy_clock=capture;
@@ -452,6 +457,15 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
                 *st=ML_DENIED;return 0;
             }
             for(unsigned i=0;i<4;i++)exo_cmd_put(out+4*i,words[i]);
+            *st=ML_OK;*a=1;*b=sizeof words;return sizeof words;
+        }break;
+    case MA_PCIE_FPS:
+        if(n==4){
+            u32 words[8];
+            if(!admin_pcie_fps||!admin_pcie_fps(words)){
+                *st=ML_DENIED;return 0;
+            }
+            for(unsigned i=0;i<8;i++)exo_cmd_put(out+4*i,words[i]);
             *st=ML_OK;*a=1;*b=sizeof words;return sizeof words;
         }break;
     case MA_POWER:

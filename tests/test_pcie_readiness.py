@@ -1,7 +1,7 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools/exoboot"))
-from pcie_readiness import report,full_report
+from pcie_readiness import report,full_report,fps_report
 
 R=dict(board=3,chip=2,flags=185,clamp_raw=19969,plle_base=234913026,
        plle_misc=25088,plle_aux=100671600,decoded=0)
@@ -56,6 +56,17 @@ class Readiness(unittest.TestCase):
                        dict(S,ldo1_cfg2=False),dict(S,chip=1)):
             with self.assertRaises(ValueError):report(R,supply)
         with self.assertRaises(ValueError):report(dict(R,chip=1,board=1,decoded=1),S)
+    def test_fps_report(self):
+        d=dict(chip=2,board=3,flags=185,sd3=0,ldo1=0,cfg0=1,cfg1=2,cfg2=3)
+        for raw in range(256):
+            r=fps_report(dict(d,sd3=raw,ldo1=raw))
+            for rail in r["rails"].values():
+                self.assertEqual(rail["source"],raw>>6)
+                self.assertEqual(rail["control"],"direct_mode" if raw>=192 else "fps")
+                self.assertIsNone(rail["physical_enabled"])
+        for invalid in (dict(d,sd3=256),dict(d,cfg0=True),dict(d,chip=1,board=1)):
+            with self.assertRaises(ValueError):fps_report(invalid)
+
     def test_live_full_report(self):
         s=dict(S,sd3_cfg=64,statsd=7,ldo1=10,ldo1_cfg2=195)
         c=dict(board=3,chip=2,flags=185,raw=0)
