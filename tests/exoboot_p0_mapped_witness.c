@@ -8,30 +8,65 @@
 #include <unistd.h>
 #include "../exoboot/core/p0_prepared_image.h"
 #include "skrillex/exoboot_p0_witness.h"
-#include "skrillex/native_code.h"
+
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"line %d\n",__LINE__);return 1;}}while(0)
 static struct p0_prepared_image prep;
 static uint8_t compact[1024*1024];
-struct run_context {unsigned calls,mode;};
+struct run_context {unsigned calls,mode,executed; uintptr_t observed_sp;};
 typedef SkrP0WitnessStatus (*witness_fn)(SkrP0WitnessRunner,void *,
     SkrP0WitnessWorkspace *,SkrP0WitnessReceipt *);
+#if defined(__aarch64__) && defined(__linux__)
+extern SkrP0WitnessStatus exo_test_mapped_v2_stack(void *top,witness_fn fn,
+    SkrP0WitnessRunner callback,void *context,SkrP0WitnessWorkspace *w,SkrP0WitnessReceipt *r);
+#endif
+static uintptr_t observed_sp(void){
+#if defined(__aarch64__) && defined(__linux__)
+    uintptr_t sp; __asm__ volatile("mov %0, sp":"=r"(sp)::"memory");return sp;
+#else
+    return 0;
+#endif
+}
 static int runner(void *opaque,const uint8_t *code,size_t n,UsirMachine *machine){
     struct run_context *c=opaque;
     if(++c->calls!=1||!n||n>1024||n%4)return 0;
     if(c->mode==1)return 0;
     if(c->mode==2)return 1;
-    SkrNativeCodeResult r;
-    return skr_native_code_execute_machine(code,n,machine,&r)==SKR_NATIVE_CODE_OK&&
-        r.executed&&r.machine_status==USIR_STATUS_OK;
+    const struct exo_p0_span stack=prep.layout.region[P0_STACK].va;
+    c->observed_sp=observed_sp();
+    if(c->observed_sp<stack.base||c->observed_sp-stack.base>=stack.length||
+        (c->observed_sp&15))return 0;
+    const struct exo_p0_span gen=prep.layout.region[P0_GENERATED].va;
+    uint8_t *dst=(void *)(uintptr_t)gen.base;
+    if(n>gen.length)return 0;
+    memcpy(dst,code,n);
+    __builtin___clear_cache((char *)dst,(char *)dst+n);
+    if(mprotect(dst,(size_t)gen.length,PROT_READ|PROT_EXEC))return 0;
+    UsirStatus (*fn)(UsirMachine *);
+    _Static_assert(sizeof fn==sizeof dst,"host pointer ABI");
+    memcpy(&fn,&dst,sizeof fn);
+    UsirStatus result=fn(machine);
+    c->executed=1;
+    /* No writable/executable alias. Restore NX before returning. */
+    if(mprotect(dst,(size_t)gen.length,PROT_READ|PROT_WRITE))_exit(1);
+    memset(dst,0,(size_t)gen.length);
+    return result==USIR_STATUS_OK;
 }
 static int test_child(witness_fn fn,SkrP0WitnessWorkspace *w,SkrP0WitnessReceipt *r,
                       struct run_context *c){
     alarm(5);
     for(unsigned mode=0;mode<3;mode++){
         memset(w,0xa5,sizeof *w);memset(r,0xa5,sizeof *r);
-        *c=(struct run_context){0,mode};
+        *c=(struct run_context){.mode=mode};
+        uintptr_t before=observed_sp();
+#if defined(__aarch64__) && defined(__linux__)
+        const struct exo_p0_span stack=prep.layout.region[P0_STACK].va;
+        SkrP0WitnessStatus got=exo_test_mapped_v2_stack(
+            (void *)(uintptr_t)(stack.base+stack.length),fn,runner,c,w,r);
+#else
         SkrP0WitnessStatus got=fn(runner,c,w,r);
-        CHECK(c->calls==1);
+#endif
+        CHECK(before==observed_sp());
+        CHECK(c->calls==1&&c->executed==(mode==0));
         if(mode==0){
             CHECK(got==SKR_P0_WITNESS_OK);
             CHECK(r->guest_rax==UINT64_C(0x200000054)&&
@@ -68,7 +103,7 @@ int main(int argc,char **argv){
         symbol-ep.segment[0].mapped.base<ep.segment[0].bytes);
     CHECK(p0_prepare_image(elf,(size_t)size,va,back,pool,
         (struct exo_p0_rw_request){sizeof(struct run_context),_Alignof(struct run_context)},
-        8192,compact,sizeof compact,&prep));
+        65536,compact,sizeof compact,&prep));
     free(elf);
     uint8_t *arena=mmap((void *)(uintptr_t)va.base,(size_t)va.length,PROT_NONE,
         MAP_PRIVATE|MAP_ANONYMOUS,-1,0);
@@ -96,6 +131,6 @@ int main(int argc,char **argv){
     int status=0;CHECK(waitpid(child,&status,0)==child);
     CHECK(!munmap(arena,(size_t)va.length));
     CHECK(WIFEXITED(status)&&WEXITSTATUS(status)==0);
-    puts("Mapped V2 witness: translated arithmetic, refusal and mismatch PASS");
+    puts("Mapped V2 witness: reserved code page, alternate stack, translated arithmetic, refusal and mismatch PASS");
     return 0;
 }
