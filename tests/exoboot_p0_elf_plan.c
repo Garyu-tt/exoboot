@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../exoboot/core/p0_mmu_verify.h"
+#include "../exoboot/core/p0_prepared_image.h"
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"line %d\n",__LINE__);return 1;}}while(0)
 static unsigned char b[0x4000];
 static void w32(unsigned at,uint32_t x){exo_p0_return_write32(b+at,x);}
@@ -83,12 +83,45 @@ static int check_tables(struct p0_image_layout p){
     printf("MMU offline: %u page-walk checks, 3 tables, 6 invalid plans refused PASS\n",count);
     return 0;
 }
+static struct p0_prepared_image prepared;
+static uint8_t compact[1024*1024];
+static int check_preparation(const uint8_t *raw,size_t size){
+    struct exo_p0_span va={0x100000,0x100000},back={0x20000000,sizeof compact};
+    struct exo_p0_span pool={0x30000000,16*4096};
+    struct exo_p0_rw_request ctx={128,16};
+    struct exo_p0_elf_plan e;
+    CHECK(exo_p0_elf_plan(raw,size,va,4096,&e));
+    memset(compact,0xa5,sizeof compact);
+    CHECK(p0_prepare_image(raw,size,va,back,pool,ctx,8192,compact,sizeof compact,&prepared));
+    CHECK(prepared.ready&&p0_pt_verify(&prepared.layout,pool,0,&prepared.tables));
+    size_t used=(size_t)prepared.layout.backing_used;
+    for(size_t i=0;i<sizeof compact;i++){
+        uint8_t expected=i<used?0:0xa5;
+        for(unsigned j=0;j<2;j++){
+            uint64_t at=prepared.layout.region[j].backing.base-back.base;
+            if(i>=at&&i-at<e.segment[j].bytes)expected=raw[e.segment[j].offset+i-at];
+        }
+        CHECK(compact[i]==expected);
+    }
+    memset(compact,0xa5,sizeof compact);
+    CHECK(!p0_prepare_image(raw,size,va,back,pool,ctx,8192,compact,used-1,&prepared));
+    CHECK(!prepared.ready);
+    CHECK(!p0_prepare_image(raw,size,va,back,(struct exo_p0_span){pool.base,4096},ctx,8192,compact,sizeof compact,&prepared));
+    CHECK(!prepared.ready);
+    CHECK(!p0_prepare_image(raw,size,va,back,(struct exo_p0_span){back.base,4096},ctx,8192,compact,sizeof compact,&prepared));
+    CHECK(!prepared.ready);
+    CHECK(!p0_prepare_image(raw,size,va,back,pool,ctx,8192,(uint8_t *)raw,size,&prepared));
+    for(size_t i=0;i<sizeof compact;i++)CHECK(compact[i]==0xa5);
+    printf("Prepared image: %llu compact bytes, verified tables, 4 refusals PASS\n",(unsigned long long)used);
+    return 0;
+}
 static int check_image(const uint8_t *raw,size_t size,uint64_t g){
     struct exo_p0_span va={0x100000,0x100000},back={0x20000000,0x100000};
     struct p0_image_layout p;
     struct exo_p0_rw_request ctx={128,16};
     CHECK(p0_plan_image(raw,size,va,back,g,ctx,8192,&p));
     if(g==4096)CHECK(!check_tables(p));
+    if(g==4096)CHECK(!check_preparation(raw,size));
     struct exo_p0_elf_plan elf;
     CHECK(exo_p0_elf_plan(raw,size,va,g,&elf));
     CHECK(p.entry==elf.entry);
