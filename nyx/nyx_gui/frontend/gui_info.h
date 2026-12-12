@@ -20,6 +20,8 @@
 #include <libs/lvgl/lvgl.h>
 
 void create_tab_info(lv_theme_t *th, lv_obj_t *parent);
+void create_tab_diagnostics(lv_theme_t *th, lv_obj_t *parent);
+lv_res_t exo_open_platform_overview(lv_obj_t *btn);
 int  dump_cal0();
 
 #endif

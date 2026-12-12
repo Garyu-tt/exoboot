@@ -19,6 +19,7 @@
 #define SD_H
 
 #include <storage/sdmmc.h>
+#include <storage/sd_identity.h>
 #include <storage/sdmmc_driver.h>
 #include <libs/fatfs/ff.h>
 
@@ -58,6 +59,23 @@ int  sd_init_retry(bool power_cycle);
 int  sd_initialize(bool power_cycle);
 int  sd_mount();
 void sd_unmount();
+int sd_identity_snapshot(struct sd_identity *out);
+int sd_identity_matches(const struct sd_identity *id);
+void sd_identity_invalidate(void);
+int sd_guard_active(void);
+#if !FF_FS_READONLY && !FF_FS_REENTRANT
+int sd_unmount_checked(void); // 0 success; exclusive ownership and closed handles required.
+#if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
+/* Cooperative local FAT transaction. Caller supplies exclusive serialized
+ * execution and retired prior I/O; no production client enabled yet.
+ * Begin: 1 acquired, 0 unavailable/busy, -1 quarantined.
+ * End: 1 clean retirement, 0 refusal/fault. No automatic recovery. */
+struct sd_fat_ticket { uint64_t generation; };
+int sd_fat_begin(struct sd_fat_ticket *out);
+int sd_fat_current(const struct sd_fat_ticket *ticket);
+int sd_fat_end(const struct sd_fat_ticket *ticket);
+#endif
+#endif
 void sd_end();
 bool sd_is_gpt();
 void *sd_file_read(const char *path, u32 *fsize);

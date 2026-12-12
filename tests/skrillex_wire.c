@@ -36,6 +36,36 @@ int main(void)
         assert(skr_exoboot_machine_path(image+256,SKR_EXOBOOT_SLOT_SIZE,path));
         assert(!strcmp(path,machines[i]));
     }
+    unsigned cases=0,accepted=0;
+    /* Compare the independent byte decoders on every single-byte value,
+     * including the maximal filename, minimal filename and a normal path. */
+    char longest[SKR_HANDOFF_PATH_CAP]="skrillex/machines/";
+    size_t prefix=strlen(longest);
+    memset(longest+prefix,'z',60);
+    memcpy(longest+prefix+60,".ini",5);
+    const char *boundaries[]={"skrillex/machines/x.ini",machines[0],longest};
+    for(size_t k=0;k<sizeof boundaries/sizeof boundaries[0];++k){
+        unsigned char image[1+SKR_HANDOFF_SIZE]={0};
+        unsigned char *slot=image+1;
+        memcpy(slot,skr_handoff_magic,sizeof skr_handoff_magic);
+        assert(skr_handoff_patch(image,sizeof image,boundaries[k]));
+        for(size_t i=0;i<SKR_HANDOFF_SIZE;++i){
+            unsigned char saved=slot[i];
+            for(unsigned v=0;v<256;++v){
+                slot[i]=(unsigned char)v;
+                char path[SKR_EXOBOOT_PATH_CAP],before[SKR_EXOBOOT_PATH_CAP];
+                memset(path,0x5a,sizeof path);memcpy(before,path,sizeof path);
+                const char *local=skr_handoff_read(slot,SKR_HANDOFF_SIZE);
+                int peer=skr_exoboot_machine_path(slot,SKR_EXOBOOT_SLOT_SIZE,path);
+                assert(!!local==!!peer);
+                if(peer){assert(!strcmp(local,path));++accepted;}
+                else assert(!memcmp(path,before,sizeof path));
+                ++cases;
+            }
+            slot[i]=saved;
+        }
+    }
+    printf("Independent V1 decoders: %u byte cases, %u accepted, no disagreement\n",cases,accepted);
     puts("Exoboot producer -> Skrillex receiver: PASS");
     return 0;
 }

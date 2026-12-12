@@ -56,7 +56,7 @@ static void _s_puts(char *s, char fill, int fcnt)
 		_s_putspace(fcnt);
 }
 
-static void _s_putn(u32 v, int base, char fill, int fcnt)
+static void _s_putn(u32 v, int base, char fill, int fcnt, bool signed_decimal)
 {
 	static const char digits[] = "0123456789ABCDEF";
 
@@ -69,10 +69,10 @@ static void _s_putn(u32 v, int base, char fill, int fcnt)
 		return;
 
 	// Account for negative numbers.
-	if (base == 10 && v & 0x80000000)
+	if (signed_decimal && base == 10 && (v & 0x80000000))
 	{
 		negative = true;
-		v = (int)v * -1;
+		v = 0u - v;
 		c--;
 	}
 
@@ -173,7 +173,10 @@ parse_padding_dec:
 				break;
 
 			case 'd':
-				_s_putn(va_arg(ap, u32), 10, fill, fcnt);
+				_s_putn(va_arg(ap, u32), 10, fill, fcnt, true);
+				break;
+			case 'u':
+				_s_putn(va_arg(ap, u32), 10, fill, fcnt, false);
 				break;
 
 			case 's':
@@ -184,7 +187,7 @@ parse_padding_dec:
 			case 'P':
 			case 'x':
 			case 'X':
-				_s_putn(va_arg(ap, u32), 16, fill, fcnt);
+				_s_putn(va_arg(ap, u32), 16, fill, fcnt, false);
 				break;
 
 			case '%':
@@ -262,7 +265,10 @@ parse_padding_dec:
 				break;
 
 			case 'd':
-				_s_putn(va_arg(ap, u32), 10, fill, fcnt);
+				_s_putn(va_arg(ap, u32), 10, fill, fcnt, true);
+				break;
+			case 'u':
+				_s_putn(va_arg(ap, u32), 10, fill, fcnt, false);
 				break;
 
 			case 's':
@@ -273,7 +279,7 @@ parse_padding_dec:
 			case 'P':
 			case 'x':
 			case 'X':
-				_s_putn(va_arg(ap, u32), 16, fill, fcnt);
+				_s_putn(va_arg(ap, u32), 16, fill, fcnt, false);
 				break;
 
 			case '%':

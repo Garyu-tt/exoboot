@@ -1,0 +1,370 @@
+#!/usr/bin/env python3
+"""Cable-local authenticated preboot management; never retries a mutation."""
+import argparse, hashlib, hmac, secrets, struct, time
+from pathlib import Path
+from meapi_usb import encode, HELLO, REQUEST, SLOT
+from meapi_screen import reply
+from usb_snapshot import select_interface
+
+def sign(key,nonce,gen,seq,body):
+    if len(key)!=32 or len(nonce)!=32 or not 4<=len(body)<=480:
+        raise ValueError("invalid management request")
+    return body+hmac.digest(key,nonce+struct.pack("<II",gen,seq)+body,"sha256")
+def words(*v):return struct.pack("<"+"I"*len(v),*v)
+
+ACT_ERRORS={1:"SD_ERROR",2:"NO_CANDIDATE",3:"IMAGE_INVALID",4:"NO_MEMORY",
+            5:"READ_FAILED",6:"HASH_FAILED",7:"HASH_MISMATCH",8:"NO_ACTIVE",
+            9:"BACKUP_PATH",10:"BACKUP_FAILED",11:"PROMOTE_FAILED",12:"VERIFY_FAILED",
+            13:"ROLLBACK_FAILED",14:"BUSY",15:"VERIFY_OLD_FAILED",16:"BOOT_TRACKED"}
+class CommandRejected(RuntimeError):
+    def __init__(self, opcode, result):
+        self.opcode, self.status, self.detail_a, self.detail_b = opcode, *result[:3]
+        self.data = result[3]
+        super().__init__(f"command {words(opcode).hex()} rejected: {result[:3]}")
+
+class Client:
+    def __init__(self,exchange,key,gen,read_window=None):
+        self.exchange=exchange;self.key=key;self.gen=gen;self.seq=0
+        self.nonce=None;self.read_window=read_window;self.failed=False
+    def request(self,body,auth=True):
+        if self.failed:raise RuntimeError("session unusable; reconnect explicitly")
+        self.seq+=1
+        p=sign(self.key,self.nonce,self.gen,self.seq,body) if auth else body
+        result=self.exchange(encode(REQUEST,0,self.gen,self.seq,p),self.seq)
+        if result[0]:
+            if body[:4] in (words(0x205),words(0x20b)) and result[0]==2 and result[1] in ACT_ERRORS:
+                raise RuntimeError(f"Update {ACT_ERRORS[result[1]]}; detail={result[2]} (no automatic retry)")
+            raise CommandRejected(struct.unpack_from("<I",body)[0], result)
+        return result
+    def read_batch(self,offsets):
+        if self.failed:raise RuntimeError("session unusable; reconnect explicitly")
+        offsets=tuple(offsets)
+        if not 1<=len(offsets)<=4 or any(not isinstance(o,int) or not 0<=o<3686400 for o in offsets):
+            raise ValueError("invalid read window")
+        if any(b-a!=500 for a,b in zip(offsets,offsets[1:])):
+            raise ValueError("nonconsecutive read window")
+        if self.read_window is None:
+            return [self.request(words(0x101,o),auth=False) for o in offsets]
+        if self.seq+len(offsets)>=0xffffffff:raise ValueError("sequence exhausted")
+        requests=[]
+        for o in offsets:
+            self.seq+=1
+            requests.append((encode(REQUEST,0,self.gen,self.seq,words(0x101,o)),self.seq))
+        try:
+            results=list(self.read_window(requests))
+            if len(results)!=len(requests) or any(v[0] for v in results):
+                raise RuntimeError("read window rejected or incomplete")
+            return results
+        except BaseException:
+            self.failed=True
+            raise
+    def open(self):
+        if self.exchange(encode(HELLO,0,self.gen,0),0)!=(0,512,4,b""):
+            raise ValueError("unexpected HELLO")
+        st,a,b,self.nonce=self.request(words(0x200),False)
+        if (a,b)!=(1,480) or len(self.nonce)!=32:raise ValueError("unexpected challenge")
+    def info(self):
+        st,rev,route,data=self.request(words(0x208))
+        if len(data)!=8:raise ValueError("invalid info response")
+        samples,can_power=struct.unpack("<II",data)
+        return rev,route,samples,can_power
+    def pcie_evidence(self):
+        st,version,size,data=self.request(words(0x20a))
+        if version!=1 or size!=32 or len(data)!=32:
+            raise ValueError("invalid PCIe evidence envelope")
+        chip,flags,board,clamp,base,misc,aux,decoded=struct.unpack("<8I",data)
+        if (chip,board) not in ((1,1),(2,2),(2,3),(2,4)) or flags>255 or decoded!=int(chip==1):
+            raise ValueError("invalid PCIe evidence identity")
+        if 0xffffffff in (clamp,base,misc,aux):
+            raise ValueError("invalid PCIe register sample")
+        return dict(chip=chip,flags=flags,board=board,clamp_raw=clamp,
+                    plle_base=base,plle_misc=misc,plle_aux=aux,decoded=decoded)
+    def pcie_supplies(self):
+        st,version,size,data=self.request(words(0x20c))
+        if (version,size,len(data))!=(1,32,32):
+            raise ValueError("invalid supply envelope")
+        chip,flags,board,sd3,sd3_cfg,statsd,ldo1,ldo1_cfg2=struct.unpack("<8I",data)
+        if chip!=2 or board not in (2,3,4) or flags>255 or any(v>255 for v in (sd3,sd3_cfg,statsd,ldo1,ldo1_cfg2)):
+            raise ValueError("invalid B01 supply evidence")
+        return dict(chip=chip,flags=flags,board=board,sd3=sd3,sd3_cfg=sd3_cfg,statsd=statsd,
+                    ldo1=ldo1,ldo1_cfg2=ldo1_cfg2,sd3_mode=(sd3_cfg>>4)&3,
+                    ldo1_mode=(ldo1>>6)&3,sd3_pok=int(not(statsd&16)),
+                    ldo1_pok=int(bool(ldo1_cfg2&8)))
+    def watchdog_evidence(self):
+        st,version,size,data=self.request(words(0x210,2))
+        if (version,size,len(data))!=(2,8,8):
+            raise ValueError("invalid watchdog evidence envelope")
+        ptv,config=struct.unpack("<2I",data)
+        if 0xffffffff in (ptv,config):
+            raise ValueError("invalid watchdog observation")
+        return dict(timer9_ptv_raw=ptv,wdt4_config_raw=config,
+                    timer_enable_bit=bool(ptv&(1<<31)),
+                    periodic_bit=bool(ptv&(1<<30)),
+                    timer_count_programmed=ptv&0x1fffffff,
+                    source=config&15,periods=(config>>4)&255,
+                    pmc_reset_configured=bool(config&(1<<15)),
+                    timer_ownership_verified=False,hardware_recovery_verified=False)
+    def watchdog_status(self):
+        st,version,size,data=self.request(words(0x210))
+        if (version,size,len(data))!=(1,12,12):
+            raise ValueError("invalid watchdog envelope")
+        completed,overruns,max_ms=struct.unpack("<3I",data)
+        if (overruns>completed or (not completed and max_ms) or
+            bool(overruns)!=(max_ms>=5000)):
+            raise ValueError("invalid watchdog counters")
+        return dict(completed_polls=completed,overruns=overruns,max_poll_ms=max_ms,
+                    threshold_ms=5000,hardware_recovery_verified=False)
+    def ab_status(self):
+        st,version,size,data=self.request(words(0x20f))
+        if (version,size,len(data))!=(1,96,96):
+            raise ValueError("invalid A/B envelope")
+        seq,good,trial,tries,running,mask,match,index=struct.unpack_from("<8I",data)
+        hashes=[data[32:64],data[64:96]]
+        if (not seq or good>1 or trial>2 or running>2 or index>1 or mask>3 or
+            match&~mask or (trial==2 and tries!=0) or
+            (trial!=2 and (trial==good or tries>2)) or
+            any(bool(mask&(1<<i))!=any(hashes[i]) for i in range(2))):
+            raise ValueError("invalid A/B state")
+        return dict(sequence=seq,confirmed_slot="AB"[good],
+                    trial_slot=None if trial==2 else "AB"[trial],attempts_remaining=tries,
+                    running_slot=None if running==2 else "AB"[running],record_index=index,
+                    slots={ "AB"[i]:dict(sha256=hashes[i].hex() if mask&(1<<i) else None,
+                         matches_journal=bool(match&(1<<i))) for i in range(2)})
+    def pcie_fps(self):
+        st,version,size,data=self.request(words(0x20e))
+        if (version,size,len(data))!=(1,32,32):
+            raise ValueError("invalid FPS envelope")
+        chip,flags,board,sd3,ldo1,cfg0,cfg1,cfg2=struct.unpack("<8I",data)
+        if chip!=2 or board not in (2,3,4) or flags>255 or any(v>255 for v in (sd3,ldo1,cfg0,cfg1,cfg2)):
+            raise ValueError("invalid B01 FPS evidence")
+        return dict(chip=chip,flags=flags,board=board,sd3=sd3,ldo1=ldo1,
+                    cfg0=cfg0,cfg1=cfg1,cfg2=cfg2)
+    def uphy_clock(self):
+        st,version,size,data=self.request(words(0x20d))
+        if (version,size,len(data))!=(1,16,16):
+            raise ValueError("invalid UPHY clock envelope")
+        chip,flags,board,raw=struct.unpack("<4I",data)
+        if chip!=2 or board not in (2,3,4) or flags>255 or raw==0xffffffff:
+            raise ValueError("invalid B01 UPHY clock sample")
+        return dict(chip=chip,flags=flags,board=board,raw=raw,
+                    gate_enabled=bool(raw&256),divider_raw=raw&255,
+                    physical_frequency_hz=None)
+    def pcie_readiness(self):
+        from pcie_readiness import report
+        rev,route,samples,can_power=self.info()
+        resource=self.pcie_evidence()
+        supply=None
+        supply_status={"state":"not_applicable"}
+        if resource["chip"]==2:
+            try:
+                supply=self.pcie_supplies()
+                supply_status={"state":"received"}
+            except CommandRejected as exc:
+                # ML_DENIED=2; ML_BAD_REQUEST=3 (also legacy dispatch).
+                # Neither establishes the cause or a physical supply value.
+                if (exc.opcode,exc.detail_a,exc.detail_b,exc.data)!=(0x20c,0,0,b"") or exc.status not in (2,3):
+                    raise
+                supply_status={"state":"rejected","status":exc.status,
+                               "protocol_status":"denied" if exc.status==2 else "bad_request"}
+        return dict(info=dict(revision=rev,route=route,pointer_samples=samples,
+                              power_allowed=can_power),
+                    resource=resource,supply_status=supply_status,
+                    supply=supply,readiness=report(resource,supply))
+
+    def pcie_readiness_full(self, include_fps=False):
+        from pcie_readiness import full_report
+        result=self.pcie_readiness()
+        clock=None
+        status={"state":"not_applicable"}
+        if result["resource"]["chip"]==2:
+            try:
+                clock=self.uphy_clock()
+                status={"state":"received"}
+            except CommandRejected as exc:
+                if (exc.opcode,exc.detail_a,exc.detail_b,exc.data)!=(0x20d,0,0,b"") or exc.status not in (2,3):
+                    raise
+                status={"state":"rejected","status":exc.status}
+        fps=None
+        fps_status={"state":"not_applicable" if result["resource"]["chip"]!=2 else "not_requested"}
+        if include_fps and result["resource"]["chip"]==2:
+            try:
+                fps=self.pcie_fps()
+                fps_status={"state":"received"}
+            except CommandRejected as exc:
+                if (exc.opcode,exc.detail_a,exc.detail_b,exc.data)!=(0x20e,0,0,b"") or exc.status not in (2,3):
+                    raise
+                fps_status={"state":"rejected","status":exc.status}
+        if self.pcie_evidence()!=result["resource"]:
+            raise ValueError("resource evidence changed during full sample")
+        result["clock"]=clock
+        result["clock_status"]=status
+        if include_fps:
+            result["fps"]=fps
+            result["fps_status"]=fps_status
+        result["readiness"]=full_report(result["resource"],result["supply"],clock,fps)
+        return result
+    def stage(self,image):
+        if not 0xa0<=len(image)<=2*1024*1024 or image[0x98:0x9c]!=b"GCTC":
+            raise ValueError("invalid Nyx image")
+        digest=hashlib.sha256(image).digest()
+        if self.request(words(0x202,len(image)))!=(0,472,len(image),b""):
+            raise ValueError("unexpected begin receipt")
+        for off in range(0,len(image),472):
+            chunk=image[off:off+472]
+            if self.request(words(0x203,off)+chunk)!=(0,off+len(chunk),len(image),b""):
+                raise ValueError("unexpected data receipt")
+            if off//65536!=(off+len(chunk))//65536:print(f"{off+len(chunk)}/{len(image)}",flush=True)
+        if self.request(words(0x204)+digest)!=(0,len(image),0,b""):
+            raise ValueError("unexpected finish receipt")
+        return digest.hex()
+    def update_preflight(self,digest):
+        if len(digest)!=32:raise ValueError("SHA256 must be 32 bytes")
+        st,code,slot,data=self.request(words(0x20b)+digest)
+        if code or slot>=100 or data:
+            raise ValueError("invalid update preflight response")
+        return slot
+    def ab_preflight(self,digest):
+        if len(digest)!=32:raise ValueError("SHA256 must be 32 bytes")
+        before=self.ab_status()
+        good=before["confirmed_slot"]
+        target="B" if good=="A" else "A"
+        if before["running_slot"]!=good or before["trial_slot"] is not None:
+            raise ValueError("A/B not in confirmed running state")
+        if not before["slots"][good]["matches_journal"]:
+            raise ValueError("confirmed slot integrity not established")
+        if before["slots"][target]["sha256"]!=digest.hex():
+            raise ValueError("inactive slot digest mismatch")
+        slot=self.update_preflight(digest)
+        if slot!="AB".index(target):
+            raise ValueError("unexpected A/B target")
+        if self.ab_status()!=before:
+            raise ValueError("A/B state changed during preflight")
+        return dict(confirmed_slot=good,target_slot=target,
+                    sequence=before["sequence"],sha256=digest.hex(),activated=False)
+    def activate(self,digest):
+        if len(digest)!=32:raise ValueError("SHA256 must be 32 bytes")
+        self.request(words(0x205)+digest)
+    def power(self,action):
+        if self.request(words(0x201,action))!=(0,action,0,b""):
+            raise ValueError("unexpected power receipt")
+    def gamepad(self,buttons,axes=(2048,2048,2048,2048),triggers=(0,0)):
+        if not 0<=buttons<=0x00ff3fff or buttons & ~0x00ff3fff or len(axes)!=4 or len(triggers)!=2 or any(not 0<=v<=4095 for v in axes) or any(not 0<=v<=255 for v in triggers):
+            raise ValueError("invalid gamepad state")
+        if self.request(words(0x209,buttons,*axes,*triggers))!=(0,0,0,b""):
+            raise ValueError("unexpected gamepad receipt")
+    def click(self,x,y):
+        if not 0<=x<1280 or not 0<=y<720:raise ValueError("outside screen")
+        self.request(words(0x206,x,y))
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--vid",type=lambda s:int(s,0),required=True)
+    p.add_argument("--pid",type=lambda s:int(s,0),required=True)
+    p.add_argument("--key",type=Path,required=True)
+    s=p.add_subparsers(dest="cmd",required=True)
+    s.add_parser("probe")
+    s.add_parser("info")
+    s.add_parser("pcie-evidence")
+    s.add_parser("pcie-supplies")
+    s.add_parser("pcie-readiness")
+    s.add_parser("pcie-readiness-full")
+    s.add_parser("pcie-readiness-fps")
+    s.add_parser("uphy-clock")
+    s.add_parser("pcie-fps")
+    s.add_parser("ab-status")
+    s.add_parser("watchdog-status")
+    s.add_parser("watchdog-evidence")
+    s.add_parser("abort")
+    s.add_parser("reload")
+    s.add_parser("reboot")
+    s.add_parser("poweroff")
+    stage=s.add_parser("stage");stage.add_argument("image",type=Path)
+    activate=s.add_parser("activate");activate.add_argument("sha256")
+    preflight=s.add_parser("update-preflight");preflight.add_argument("sha256")
+    ab_preflight=s.add_parser("ab-preflight");ab_preflight.add_argument("sha256")
+    click=s.add_parser("click");click.add_argument("x",type=int);click.add_argument("y",type=int)
+    pad=s.add_parser("gamepad")
+    pad.add_argument("buttons",type=lambda s:int(s,0))
+    pad.add_argument("--axes",nargs=4,type=int,default=(2048,2048,2048,2048))
+    pad.add_argument("--triggers",nargs=2,type=int,default=(0,0))
+    pad.add_argument("--hold-ms",type=int,default=100)
+    a=p.parse_args()
+    if a.cmd=="gamepad" and not 0<=a.hold_ms<=10000:p.error("hold-ms must be 0..10000")
+    key=a.key.read_bytes()
+    if len(key)!=32:raise ValueError("expected 32-byte key")
+    import usb.core,usb.util
+    try:
+        import libusb_package
+        backend=libusb_package.get_libusb1_backend()
+    except ImportError:backend=None
+    devices=list(usb.core.find(find_all=True,idVendor=a.vid,idProduct=a.pid,backend=backend))
+    if len(devices)!=1:raise RuntimeError("expected exactly one device")
+    dev=devices[0];intf=select_interface(dev.get_active_configuration())
+    usb.util.claim_interface(dev,intf.bInterfaceNumber)
+    gen=secrets.randbelow(0xffffffff)+1
+    def exchange(raw,seq):
+        if dev.write(1,raw,timeout=5000)!=SLOT:raise IOError("short write")
+        return reply(bytes(dev.read(0x81,SLOT,timeout=15000)),gen,seq)
+    try:
+        c=Client(exchange,key,gen);c.open()
+        if a.cmd=="probe":c.request(words(0x207));print("Authenticated management PASS")
+        elif a.cmd=="info":
+            rev,route,samples,can_power=c.info()
+            print(f"Revision={rev} Route={route} PointerSamples={samples} PowerAllowed={can_power}")
+        elif a.cmd=="pcie-evidence":
+            import json
+            print(json.dumps(c.pcie_evidence(),sort_keys=True))
+        elif a.cmd=="pcie-supplies":
+            import json
+            print(json.dumps(c.pcie_supplies(),sort_keys=True))
+        elif a.cmd=="watchdog-evidence":
+            import json
+            print(json.dumps(c.watchdog_evidence(),sort_keys=True))
+        elif a.cmd=="watchdog-status":
+            import json
+            print(json.dumps(c.watchdog_status(),sort_keys=True))
+        elif a.cmd=="ab-status":
+            import json
+            print(json.dumps(c.ab_status(),sort_keys=True))
+        elif a.cmd=="pcie-fps":
+            import json
+            from pcie_readiness import fps_report
+            print(json.dumps(fps_report(c.pcie_fps()),sort_keys=True))
+        elif a.cmd=="uphy-clock":
+            import json
+            print(json.dumps(c.uphy_clock(),sort_keys=True))
+        elif a.cmd=="pcie-readiness-fps":
+            import json
+            print(json.dumps(c.pcie_readiness_full(include_fps=True),sort_keys=True))
+        elif a.cmd=="pcie-readiness-full":
+            import json
+            print(json.dumps(c.pcie_readiness_full(),sort_keys=True))
+        elif a.cmd=="pcie-readiness":
+            import json
+            print(json.dumps(c.pcie_readiness(),sort_keys=True))
+        elif a.cmd=="abort":c.request(words(0x207));print("RAM upload aborted")
+        elif a.cmd=="stage":print("Staged SHA256:",c.stage(a.image.read_bytes()))
+        elif a.cmd=="ab-preflight":
+            import json
+            print(json.dumps(c.ab_preflight(bytes.fromhex(a.sha256)),sort_keys=True))
+        elif a.cmd=="update-preflight":
+            slot=c.update_preflight(bytes.fromhex(a.sha256))
+            print(f"Read-only preflight passed; backup slot={slot:02d}; not activated")
+        elif a.cmd=="activate":c.activate(bytes.fromhex(a.sha256));print("Activated; reload separately")
+        elif a.cmd=="click":c.click(a.x,a.y);print("Pointer pulse accepted")
+        elif a.cmd=="gamepad":
+            deadline=time.monotonic()+a.hold_ms/1000
+            try:
+                c.gamepad(a.buttons,a.axes,a.triggers)
+                while time.monotonic()<deadline:
+                    time.sleep(min(0.05,max(0,deadline-time.monotonic())))
+                    if time.monotonic()<deadline:c.gamepad(a.buttons,a.axes,a.triggers)
+                c.gamepad(0)
+                print("Gamepad state and neutral release ACK")
+            except BaseException:
+                # Do not retry ambiguous commands; target watchdog releases state.
+                raise
+        else:c.power({"reload":4,"reboot":5,"poweroff":6}[a.cmd]);print("Power ACK")
+    finally:
+        usb.util.release_interface(dev,intf.bInterfaceNumber);usb.util.dispose_resources(dev)
+if __name__=="__main__":main()
