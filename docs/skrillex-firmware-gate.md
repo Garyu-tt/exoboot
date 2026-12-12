@@ -346,3 +346,12 @@ the same opt-in flags and run `vmlinuz-linux 120000000 arch-8m.elf`. Require
 `LINUX_EFI_WITNESS match=1 bytes=8388608` and a budget stop at 120,000,000
 instructions. This is a byte comparison during decompression, not an EFI
 handoff or a successful Arch boot.
+
+At the later local checkpoint, select `--mib 12` on the same exact Arch
+kernel. Reuse the opt-in and guest LoaderCode flags above and run
+`vmlinuz-linux 200000000 arch-12m.elf`. Require
+`LINUX_EFI_WITNESS match=1 bytes=12582912` and a budget stop at 200,000,000
+instructions with the same 12 EFI calls. The independent Zstandard prefix
+has SHA-256 `aecf7f5353b08ad86eed4745686334608451d08f1f641bed148e9453b40c1fdd`.
+This remains a host byte comparison during decompression, not GRUB,
+ExitBootServices, Linux initialization, or a physical Switch run.
