@@ -304,3 +304,27 @@ repository-wide license change and from physical boot qualification.
 The runner reported a 704-byte static frame for that function (not whole-chain stack usage) and 4,656 bytes of guest workspace. The native return followed by fixed translated AMD64 ran with Linux-owned workspace; this route did not boot on Nintendo Switch.
 
 Use this object as a separate AArch64 link input, not as an ARMv4T/BPMP object or a raw payload. The first target link must resolve the relocations in the final layout and record the generated veneers, if any, the final entry symbol and sections, and the total stack/workspace budget for that firmware. The final link, load addresses, exclusive board ownership and physical execution remain **NOT RUN**.
+
+## Optional Arch kernel decompression witness (host only)
+
+The direct-guest diagnostic can check the authenticated-ISO Arch kernel
+fixture `7.3.6-arch1-2` without changing the Ubuntu CI default. Use
+`arch/boot/x86_64/vmlinuz-linux` from the matching Arch ISO; verify the
+release through Arch's normal signing process before extracting it.
+The offline prefix utility checks the exact guest SHA-256, image length,
+and the independent native Zstandard output before writing a reference:
+
+```sh
+python3 tools/linux-efi-zstd-prefix.py --fixture arch --mib 4 vmlinuz-linux arch-prefix.elf
+```
+
+Build `tests/exoboot_linux_efi_probe.c` with the same diagnostic Skrillex
+pin and source list used by `exoboot-linux-efi-probe.yml`. Add
+`-DEXO_EFI_WITNESS_BASE=0x2600000 -DEXO_EFI_WITNESS_PAGES=17408` to that
+local build (the existing Ubuntu defaults remain unchanged). The numbers
+identify the guest LoaderCode allocation on this exact test fixture;
+they are not Switch addresses or a board RAM budget. Run the local
+diagnostic with `vmlinuz-linux 60000000 arch-prefix.elf` and require
+`LINUX_EFI_WITNESS match=1 bytes=4194304`. A pass shows only byte identity
+of the four-MiB decompression prefix at the diagnostic checkpoint, not
+GRUB, initramfs, ExitBootServices, Linux userspace, or hardware startup.

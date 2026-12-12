@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Extract an independent 2, 3 or 4 MiB witness prefix from the qualified Ubuntu image.
+"""Extract an independent 2, 3 or 4 MiB witness prefix from a pinned Ubuntu or Arch image.
 
-Use the authenticated linux-image-6.8.0-155-generic=6.8.0-155.155 package.
+The default fixture is authenticated Ubuntu linux-image-6.8.0-155-generic.
+The opt-in Arch fixture is the exact 7.3.6-arch1-2 kernel; see the firmware gate notes.
 Replay KERNEL.efi 12000000 PREFIX for 2 MiB, 36000000 for 3 MiB, or 60000000 for 4 MiB.
 This does not exercise a working EFI or boot Linux.
 """
@@ -23,12 +24,24 @@ PREFIX_SHA256 = {
 IMAGE_BYTES = 15124872
 DECOMPRESSED_BYTES = 66692624
 
+ARCH_KERNEL_SHA256 = "071e7c01602601f2b04af4a60fa180b103aedbba6e2c921089390b758f33e941"
+ARCH_PREFIX_SHA256 = {
+    2: "7fea48b6ec745c044ed59bc72e75d2e32e80f66d5b8286bdcf96218d8fcfc861",
+    3: "db2e8a0eba66cbdd6d3f01c779ad703ba78a7613f63d06ba17f80a8db50fb488",
+    4: "85438436eb7062f8a3a402ae79bc04de82bb6a3f2bac0364fa8f05867cf79508",
+}
+FIXTURES = {
+    "ubuntu": (IMAGE_BYTES, KERNEL_SHA256, DECOMPRESSED_BYTES, PREFIX_SHA256),
+    "arch": (17445376, ARCH_KERNEL_SHA256, 70678508, ARCH_PREFIX_SHA256),
+}
 
-def prefix_for(kernel: Path, mib: int = 2) -> bytes:
+
+def prefix_for(kernel: Path, mib: int = 2, fixture: str = "ubuntu") -> bytes:
+    image_bytes, kernel_hash, decompressed_bytes, prefix_hashes = FIXTURES[fixture]
     with kernel.open("rb") as stream:
-        image = stream.read(IMAGE_BYTES + 1)
-    if len(image) != IMAGE_BYTES or hashlib.sha256(image).hexdigest() != KERNEL_SHA256:
-        raise ValueError("unexpected Ubuntu kernel image hash or length")
+        image = stream.read(image_bytes + 1)
+    if len(image) != image_bytes or hashlib.sha256(image).hexdigest() != kernel_hash:
+        raise ValueError(f"unexpected {fixture} kernel image hash or length")
     offset, length = struct.unpack_from("<II", image, 0x248)
     start = ((image[0x1F1] or 4) + 1) * 512 + offset
     payload = image[start:start + length]
@@ -47,20 +60,21 @@ def prefix_for(kernel: Path, mib: int = 2) -> bytes:
         check=True, timeout=30,
     ).stdout
     prefix = elf[:mib * 1024 * 1024]
-    if (len(elf) != DECOMPRESSED_BYTES or not elf.startswith(b"\x7fELF")
-            or hashlib.sha256(prefix).hexdigest() != PREFIX_SHA256[mib]):
+    if (len(elf) != decompressed_bytes or not elf.startswith(b"\x7fELF")
+            or hashlib.sha256(prefix).hexdigest() != prefix_hashes[mib]):
         raise ValueError("unexpected native decoder output")
     return prefix
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fixture", choices=tuple(FIXTURES), default="ubuntu")
     parser.add_argument("--mib", type=int, choices=tuple(PREFIX_SHA256), default=2)
     parser.add_argument("kernel", type=Path)
     parser.add_argument("prefix", type=Path)
     args = parser.parse_args()
     try:
-        result = prefix_for(args.kernel, args.mib)
+        result = prefix_for(args.kernel, args.mib, args.fixture)
         with args.prefix.open("xb") as stream:
             stream.write(result)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
