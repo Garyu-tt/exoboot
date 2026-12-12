@@ -83,6 +83,11 @@ endif
 ifeq ($(EXO_AB_TRIAL_HOLD),1)
 CUSTOMDEFINES += -DEXO_AB_TRIAL_HOLD
 endif
+# Lab-only bounded CPU0 ownership adapter. Nothing invokes it unless a
+# separately reviewed lab workload is linked in.
+ifeq ($(EXO_CCPLEX_CHECKED_POWER),1)
+CUSTOMDEFINES += -DEXO_CCPLEX_CHECKED_POWER
+endif
 CUSTOMDEFINES += -DGFX_INC=$(GFX_INC) -DFFCFG_INC=$(FFCFG_INC)
 
 #CUSTOMDEFINES += -DDEBUG

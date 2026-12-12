@@ -22,4 +22,16 @@
 void ccplex_boot_cpu0(u32 entry, bool lock);
 void ccplex_powergate_cpu0();
 
+#if defined(EXO_CCPLEX_CHECKED_POWER)
+#include "../../exoboot/core/p0_ccplex_checked.h"
+
+/* Lab-only one-shot owner. The checked path never locks the reset vector.
+ * REFUSED before mutation may retry. FAILED/OK-stop are terminal for this
+ * boot; UNCERTAIN quarantines the adapter. */
+enum exo_p0_ccplex_result ccplex_boot_cpu0_checked(
+	u32 entry, struct exo_p0_ccplex_report *report);
+enum exo_p0_ccplex_result ccplex_powergate_cpu0_checked(
+	struct exo_p0_ccplex_report *report);
+#endif
+
 #endif
