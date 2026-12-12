@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../exoboot/core/p0_mmu_image.h"
+#include "../exoboot/core/p0_mmu_verify.h"
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"line %d\n",__LINE__);return 1;}}while(0)
 static unsigned char b[0x4000];
 static void w32(unsigned at,uint32_t x){exo_p0_return_write32(b+at,x);}
@@ -38,6 +38,22 @@ static int check_tables(struct p0_image_layout p){
     for(unsigned final=0;final<2;final++){
         CHECK(p0_pt_build(&p,pool,final,&tables));
         CHECK(tables.used==3);
+        CHECK(p0_pt_verify(&p,pool,final,&tables));
+        /* Every single-bit mutation in each used descriptor must be
+         * rejected, including previously zero entries outside the image. */
+        unsigned mutations=0;
+        for(unsigned page=0;page<tables.used;page++)
+            for(unsigned slot=0;slot<512;slot++)
+                for(unsigned bit=0;bit<64;bit++){
+                    uint64_t *d=&tables.page[page][slot];
+                    *d^=UINT64_C(1)<<bit;
+                    CHECK(!p0_pt_verify(&p,pool,final,&tables));
+                    *d^=UINT64_C(1)<<bit;++mutations;
+                }
+        CHECK(p0_pt_verify(&p,pool,final,&tables));
+        tables.used++;CHECK(!p0_pt_verify(&p,pool,final,&tables));tables.used--;
+        CHECK(!p0_pt_verify(&p,pool,1-final,&tables));
+        printf("MMU audit phase %u: %u bit mutations and orphan/phase refusal PASS\n",final,mutations);
         for(uint64_t va=0x100000;va<0x200000;va+=4096){
             uint64_t d=walk(va,pool.base);
             const struct p0_region_plan *r=NULL;

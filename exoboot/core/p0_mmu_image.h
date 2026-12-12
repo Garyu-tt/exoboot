@@ -45,13 +45,8 @@ static inline int p0_pt_add(struct p0_pt_image *t,uint64_t base,
     if(t->page[at][slot])return 0;
     t->page[at][slot]=p0_pt_leaf(pa,perm);return 1;
 }
-/* Both images are independent snapshots. final=1 describes the
- * post-generation state, not permission to install or execute it.
- * On refusal used=0; discard all table bytes. */
-static inline int p0_pt_build(const struct p0_image_layout *p,
-    struct exo_p0_span tables,unsigned final,struct p0_pt_image *t){
-    if(!t)return 0;
-    t->used=0;
+static inline int p0_pt_plan_valid(const struct p0_image_layout *p,
+    struct exo_p0_span tables,unsigned final){
     if(!p||final>1||!p0_pt_span(tables,P0_PT_PA_LIMIT)||
         tables.length>P0_PT_PAGES*P0_PT_PAGE)return 0;
     const enum p0_permission expected[]={P0_RX,P0_R,P0_RX,P0_RW,P0_UNMAPPED,P0_RW};
@@ -73,6 +68,16 @@ static inline int p0_pt_build(const struct p0_image_layout *p,
     }
     if(total!=p->backing_used||p->entry!=p->region[P0_CODE].va.base||
         p->region[P0_GUARD].va.base+4096!=p->region[P0_STACK].va.base)return 0;
+    return 1;
+}
+/* Both images are independent snapshots. final=1 describes the
+ * post-generation state, not permission to install or execute it.
+ * On refusal used=0; discard all table bytes. */
+static inline int p0_pt_build(const struct p0_image_layout *p,
+    struct exo_p0_span tables,unsigned final,struct p0_pt_image *t){
+    if(!t)return 0;
+    t->used=0;
+    if(!p0_pt_plan_valid(p,tables,final))return 0;
     for(unsigned i=0;i<P0_PT_PAGES;i++)
         for(unsigned j=0;j<P0_PT_ENTRIES;j++)t->page[i][j]=0;
     t->used=1;
