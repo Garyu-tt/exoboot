@@ -368,6 +368,16 @@ Generate the native oracle with `--fixture arch --mib 16` and run
 compares decompressed bytes only; it does not test GRUB, EFI handoff,
 Linux initialization, or physical hardware.
 
+At the host diagnostic ceiling, use the same opt-in build and Skrillex
+revision with `--fixture arch --mib 24`, then run
+`vmlinuz-linux 500000000 arch-24m.elf`. Require a budget stop at
+500,000,000 instructions and 12 EFI calls, plus
+`LINUX_EFI_WITNESS match=1 bytes=25165824`. The independently decompressed
+24 MiB prefix has SHA-256
+`7e04d252c988e00d8a6b3de595c70c0daf9b4b762b2a25d1543f1d29ca24248a`.
+This does not qualify the remaining decompression or execution outside the
+staged PE. The probe still stops at that boundary; no boot result is implied.
+
 ### Verify a host diagnostic trace against the original image
 
 Keep the raw log of one diagnostic execution, not an Actions transcript or a
