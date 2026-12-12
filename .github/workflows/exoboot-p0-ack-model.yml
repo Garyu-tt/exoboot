@@ -16,6 +16,8 @@ on:
       - 'tests/exoboot_p0_native_return.c'
       - 'tests/exoboot_p0_alternate_stack.S'
       - 'tests/exoboot_p0_alternate_stack.c'
+      - 'exoboot/core/p0_stack_geometry.h'
+      - 'tests/exoboot_p0_stack_geometry.c'
       - 'exoboot/core/p0_bounded_wait.h'
       - 'bdk/soc/ccplex_p0_observe.h'
       - 'tests/exoboot_p0_bounded_wait.c'
@@ -56,6 +58,8 @@ on:
       - 'tests/exoboot_p0_native_return.c'
       - 'tests/exoboot_p0_alternate_stack.S'
       - 'tests/exoboot_p0_alternate_stack.c'
+      - 'exoboot/core/p0_stack_geometry.h'
+      - 'tests/exoboot_p0_stack_geometry.c'
       - 'exoboot/core/p0_bounded_wait.h'
       - 'bdk/soc/ccplex_p0_observe.h'
       - 'tests/exoboot_p0_bounded_wait.c'
@@ -112,6 +116,11 @@ jobs:
           cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
              -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_buffer_runner.c -o "$RUNNER_TEMP/p0-buffer-mock"
           "$RUNNER_TEMP/p0-buffer-mock"
+      - name: Check stack interval geometry without a stack switch
+        run: |
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_stack_geometry.c -o "$RUNNER_TEMP/p0-stack-geometry"
+          "$RUNNER_TEMP/p0-stack-geometry"
       - name: Check the native return evidence model
         run: |
           set -eu
