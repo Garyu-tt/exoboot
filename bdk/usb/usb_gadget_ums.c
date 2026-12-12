@@ -1811,6 +1811,45 @@ static inline void _system_maintainance(usbd_gadget_ums_t *ums)
 	}
 }
 
+/* One complete BOT transaction or exception. May block in the current
+ * endpoint/storage drivers; not suitable for a GUI task yet. */
+static bool _ums_service_step(usbd_gadget_ums_t *ums)
+{
+	if (ums->state == UMS_STATE_TERMINATED)
+		return false;
+
+	_system_maintainance(ums);
+	if (btn_read_vol() == (BTN_VOL_UP | BTN_VOL_DOWN))
+	{
+		if (ums->lun.prevent_medium_removal)
+			ums->set_text(ums->label, "#C7EA46 Status:# Unload attempt prevented");
+		else
+			return false;
+	}
+
+	if (ums->state != UMS_STATE_NORMAL)
+	{
+		_handle_exception(ums, &ums->bulk_ctxt);
+		return ums->state != UMS_STATE_TERMINATED;
+	}
+
+	_handle_ep0_ctrl(ums);
+	if (_get_next_command(ums, &ums->bulk_ctxt) || ums->state > UMS_STATE_NORMAL)
+		return ums->state != UMS_STATE_TERMINATED;
+
+	_handle_ep0_ctrl(ums);
+	_parse_scsi_cmd(ums, &ums->bulk_ctxt);
+	if (ums->state > UMS_STATE_NORMAL)
+		return ums->state != UMS_STATE_TERMINATED;
+
+	_handle_ep0_ctrl(ums);
+	if (_finish_reply(ums, &ums->bulk_ctxt) || ums->state > UMS_STATE_NORMAL)
+		return ums->state != UMS_STATE_TERMINATED;
+
+	_send_status(ums, &ums->bulk_ctxt);
+	return ums->state != UMS_STATE_TERMINATED;
+}
+
 int usb_device_gadget_ums(usb_ctxt_t *usbs)
 {
 	if (!exo_usb_acquire(&exo_usb_gadget_session, EXO_USB_UMS))
@@ -1917,46 +1956,11 @@ int usb_device_gadget_ums(usb_ctxt_t *usbs)
 			ums.lun.num_sectors = ums.lun.storage->sec_cnt;   // eMMC GPP or SD.
 	}
 
-	do
-	{
-		// Do DRAM training and update system tasks.
-		_system_maintainance(&ums);
+	/* Preserve the synchronous public entry point while isolating a
+	 * transaction boundary for a future cooperative scheduler. */
+	while (_ums_service_step(&ums))
+		;
 
-		// Check for force unmount button combo.
-		if (btn_read_vol() == (BTN_VOL_UP | BTN_VOL_DOWN))
-		{
-			// Check if we are allowed to unload the media.
-			if (ums.lun.prevent_medium_removal)
-				ums.set_text(ums.label, "#C7EA46 Status:# Unload attempt prevented");
-			else
-				break;
-		}
-
-		if (ums.state != UMS_STATE_NORMAL)
-		{
-			_handle_exception(&ums, &ums.bulk_ctxt);
-			continue;
-		}
-
-		_handle_ep0_ctrl(&ums);
-
-		if (_get_next_command(&ums, &ums.bulk_ctxt) || (ums.state > UMS_STATE_NORMAL))
-			continue;
-
-		_handle_ep0_ctrl(&ums);
-
-		_parse_scsi_cmd(&ums, &ums.bulk_ctxt);
-
-		if (ums.state > UMS_STATE_NORMAL)
-			continue;
-
-		_handle_ep0_ctrl(&ums);
-
-		if (_finish_reply(&ums, &ums.bulk_ctxt) || (ums.state > UMS_STATE_NORMAL))
-			continue;
-
-		_send_status(&ums, &ums.bulk_ctxt);
-	} while (ums.state != UMS_STATE_TERMINATED);
 
 	if (ums.lun.prevent_medium_removal)
 		ums.set_text(ums.label, "#FFDD00 Error:# Disk unsafely ejected");
