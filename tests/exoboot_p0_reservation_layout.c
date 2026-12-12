@@ -91,8 +91,45 @@ static int linked_layout_cases(void)
     return 0;
 }
 
+static int fixed_load_claim_cases(void)
+{
+    const struct exo_p0_span owned = {0x200000,0x6000};
+    const uint64_t g = 4096;
+    struct exo_p0_fixed_load_claim p = {
+        0x201000,0x1100,0x1800, {0x201000,0x2000}, {0x202100,0x700}
+    };
+    CHECK(exo_p0_check_fixed_load_claim(owned,g,p));
+    const struct exo_p0_fixed_load_claim original = p;
+    p.mapping.base += g;
+    CHECK(!exo_p0_check_fixed_load_claim(owned,g,p));
+    p = original; p.mapping.length -= g;
+    CHECK(!exo_p0_check_fixed_load_claim(owned,g,p));
+    p = original; p.mapping.length += g;
+    CHECK(!exo_p0_check_fixed_load_claim(owned,g,p));
+    p = original; p.zero_tail.base++;
+    CHECK(!exo_p0_check_fixed_load_claim(owned,g,p));
+    p = original; p.zero_tail.length--;
+    CHECK(!exo_p0_check_fixed_load_claim(owned,g,p));
+    p = original; p.file_bytes = p.memory_bytes + 1;
+    CHECK(!exo_p0_check_fixed_load_claim(owned,g,p));
+    p = original; p.file_bytes = p.memory_bytes;
+    CHECK(!exo_p0_check_fixed_load_claim(owned,g,p));
+    p.zero_tail = (struct exo_p0_span){0,0};
+    CHECK(exo_p0_check_fixed_load_claim(owned,g,p));
+    p.file_bytes = 0;
+    p.zero_tail = (struct exo_p0_span){p.linked_address,p.memory_bytes};
+    CHECK(exo_p0_check_fixed_load_claim(owned,g,p));
+    CHECK(!exo_p0_check_fixed_load_claim((struct exo_p0_span){owned.base,0x2000},g,p));
+    CHECK(!exo_p0_check_fixed_load_claim((struct exo_p0_span){UINT64_MAX-4095,0x2000},g,p));
+    p = original; p.memory_bytes = UINT64_MAX;
+    CHECK(!exo_p0_check_fixed_load_claim(owned,g,p));
+    puts("P0 fixed load claim: address, copied bytes, occupied extent and zero tail checked");
+    return 0;
+}
+
 int main(void)
 {
+    CHECK(fixed_load_claim_cases() == 0);
     CHECK(call_storage_cases() == 0);
     CHECK(linked_layout_cases() == 0);
     unsigned cases = 0;
