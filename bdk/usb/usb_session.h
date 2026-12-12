@@ -1,17 +1,20 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 #ifndef EXOBOOT_USB_SESSION_H
 #define EXOBOOT_USB_SESSION_H
+#include <stdint.h>
 
 enum exo_usb_owner { EXO_USB_NONE = 0, EXO_USB_UMS, EXO_USB_HID, EXO_USB_REMOTE, EXO_USB_PASSIVE };
 enum exo_usb_phase { EXO_USB_IDLE = 0, EXO_USB_STARTING, EXO_USB_RUNNING, EXO_USB_STOPPING };
 struct exo_usb_session {
     enum exo_usb_owner owner;
     enum exo_usb_phase phase;
+    uint32_t phy_epoch;
+    unsigned phy_reserved,phy_quarantined;
 };
 
 static inline int exo_usb_acquire(struct exo_usb_session *s, enum exo_usb_owner owner)
 {
-    if (!s || s->phase != EXO_USB_IDLE || s->owner != EXO_USB_NONE ||
+    if (!s || s->phy_reserved || s->phy_quarantined || s->phase != EXO_USB_IDLE || s->owner != EXO_USB_NONE ||
         (owner != EXO_USB_UMS && owner != EXO_USB_HID && owner != EXO_USB_REMOTE && owner != EXO_USB_PASSIVE))
         return 0;
     s->owner = owner;
@@ -45,13 +48,47 @@ static inline int exo_usb_release(struct exo_usb_session *s, enum exo_usb_owner 
     return 1;
 }
 
+/* Shared PADCTL/UPHY exclusion. Software ownership only, not electrical
+ * qualification. The caller must serialize all transitions, prove independent
+ * recovery and finish USB teardown BEFORE reserving the shared PHY.
+ * Never stop an active USB session implicitly. Zero is not a valid token. */
+static inline uint32_t exo_usb_phy_reserve(struct exo_usb_session *s,
+    unsigned recovery_ready)
+{
+    if(!s||recovery_ready!=1||s->owner!=EXO_USB_NONE||s->phase!=EXO_USB_IDLE||
+       s->phy_reserved||s->phy_quarantined||s->phy_epoch==UINT32_MAX)return 0;
+    s->phy_reserved=1;
+    return ++s->phy_epoch;
+}
+static inline int exo_usb_phy_held(const struct exo_usb_session *s,uint32_t token)
+{
+    return s&&token&&s->phy_reserved==1&&!s->phy_quarantined&&
+        s->phy_epoch==token&&s->owner==EXO_USB_NONE&&s->phase==EXO_USB_IDLE;
+}
+static inline int exo_usb_phy_quarantine(struct exo_usb_session *s,uint32_t token)
+{
+    if(!exo_usb_phy_held(s,token))return 0;
+    s->phy_quarantined=1;
+    return 1;
+}
+/* The recovery owner, not this API, must verify restoration of all
+ * shared state. Quarantine intentionally cannot be cleared by software
+ * release; a verified cold initialization must establish a new session. */
+static inline int exo_usb_phy_release(struct exo_usb_session *s,uint32_t token,
+    unsigned restored)
+{
+    if(restored!=1||!exo_usb_phy_held(s,token))return 0;
+    s->phy_reserved=0;
+    return 1;
+}
+
 /* MEAPI migration: foreground requests may suspend read-only discovery,
  * never another foreground client. Callback must complete release before
  * the requested owner can acquire. No direct owner reassignment. */
 static inline int exo_usb_request(struct exo_usb_session *s,
     enum exo_usb_owner owner, void (*quiesce)(void *), void *ctx)
 {
-    if (!s || (owner!=EXO_USB_UMS && owner!=EXO_USB_HID &&
+    if (!s || s->phy_reserved || s->phy_quarantined || (owner!=EXO_USB_UMS && owner!=EXO_USB_HID &&
                owner!=EXO_USB_REMOTE && owner!=EXO_USB_PASSIVE))
         return 0;
     if (s->owner==EXO_USB_PASSIVE && owner!=EXO_USB_PASSIVE && quiesce)

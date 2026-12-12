@@ -15,6 +15,6 @@ enum ub_bdk_proof {
 };
 #ifdef EXO_UPHY_BDK_EXPERIMENTAL
 enum ub_result ub_bdk_initialize(struct ub_transaction *,
-    int (*proofs)(void *,unsigned *),void *);
+    uint32_t phy_token,int (*proofs)(void *,unsigned *),void *);
 #endif
 #endif

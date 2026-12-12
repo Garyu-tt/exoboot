@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "meapi_uphy_bdk.h"
 #include "meapi_uphy_clock.h"
+#include "../bdk/usb/usb_session.h"
 struct clock_sim {unsigned calls,fail,change;};
 static int snap(void *p,struct pr_snapshot *s){
     struct clock_sim *c=p;if(++c->calls==c->fail)return 0;
@@ -11,7 +12,41 @@ static int raw(void *p,uint32_t *v){
     struct clock_sim *c=p;if(++c->calls==c->fail)return 0;
     *v=c->calls==c->change?0x102:0x103;return 1;
 }
+static void test_phy_lease(void){
+    struct exo_usb_session s={0};
+    for(unsigned owner=0;owner<=4;owner++)
+        for(unsigned phase=0;phase<=3;phase++)
+            for(unsigned recovery=0;recovery<=2;recovery++){
+                s=(struct exo_usb_session){.owner=owner,.phase=phase};
+                uint32_t token=exo_usb_phy_reserve(&s,recovery);
+                assert(!!token==(!owner&&!phase&&recovery==1));
+            }
+    s=(struct exo_usb_session){0};
+    uint32_t token=exo_usb_phy_reserve(&s,1);assert(token==1);
+    for(unsigned owner=1;owner<=4;owner++){
+        assert(!exo_usb_acquire(&s,owner));
+        assert(!exo_usb_request(&s,owner,0,0));
+    }
+    assert(!exo_usb_phy_release(&s,token+1,1));
+    assert(!exo_usb_phy_release(&s,token,0));
+    assert(exo_usb_phy_release(&s,token,1));
+    assert(exo_usb_acquire(&s,EXO_USB_PASSIVE));
+    assert(!exo_usb_phy_reserve(&s,1));
+    assert(exo_usb_stopping(&s,EXO_USB_PASSIVE));
+    assert(!exo_usb_phy_reserve(&s,1));
+    assert(exo_usb_release(&s,EXO_USB_PASSIVE));
+    uint32_t next=exo_usb_phy_reserve(&s,1);assert(next==2);
+    assert(!exo_usb_phy_held(&s,token));
+    assert(!exo_usb_phy_quarantine(&s,token));
+    assert(exo_usb_phy_quarantine(&s,next));
+    assert(!exo_usb_phy_held(&s,next)&&!exo_usb_phy_release(&s,next,1));
+    assert(!exo_usb_phy_reserve(&s,1)&&!exo_usb_acquire(&s,EXO_USB_PASSIVE));
+    s=(struct exo_usb_session){.phy_epoch=UINT32_MAX};
+    assert(!exo_usb_phy_reserve(&s,1));
+    puts("Shared PHY lease: 60 admission combinations, stale token, quarantine and USB exclusion PASS");
+}
 int main(void){
+    test_phy_lease();
     struct clock_sim c={0};struct ub_clock_evidence e={0};
     assert(ub_clock_capture(snap,raw,&c,&e)&&e.raw==0x103&&e.resource.flags==185);
     for(unsigned i=1;i<=5;i++){

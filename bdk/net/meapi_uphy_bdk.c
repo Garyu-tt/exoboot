@@ -9,11 +9,14 @@ int ub_bdk_admit(const struct pr_snapshot *s,unsigned proofs)
 #ifdef EXO_UPHY_BDK_EXPERIMENTAL
 #include <soc/t210.h>
 #include <soc/timer.h>
-struct ub_bdk_context {int (*proofs)(void *,unsigned *);void *ctx;};
+#include <usb/usb_session.h>
+struct ub_bdk_context {int (*proofs)(void *,unsigned *);void *ctx;uint32_t token;};
 static int ready(void *arg)
 {
     struct ub_bdk_context *c=arg;struct pr_snapshot s;unsigned proof=0;
-    if(!c->proofs(c->ctx,&proof)||!pr_bdk_capture(&s)||!ub_bdk_admit(&s,proof))return 0;
+    if(!exo_usb_phy_held(&exo_usb_gadget_session,c->token))return 0;
+    if(!c->proofs(c->ctx,&proof)||!exo_usb_phy_held(&exo_usb_gadget_session,c->token)||
+       !pr_bdk_capture(&s)||!ub_bdk_admit(&s,proof))return 0;
     if(!ub_clock_gate_enabled(CLOCK(UB_MGMT_CAR_OFFSET)))return 0;
     struct pr_board_profile b;
     if(!pr_bdk_board_profile(s.chip,&b)||b.wlan_lane!=1||b.usb_mux_lanes!=0x32)return 0;
@@ -62,12 +65,16 @@ static int write_lane(void *c,unsigned lane,enum ub_lane_reg r,uint32_t v)
 }
 static int wait_us(void *c,unsigned us){if(!ready(c))return 0;usleep(us);return 1;}
 enum ub_result ub_bdk_initialize(struct ub_transaction *t,
-    int (*proofs)(void *,unsigned *),void *ctx)
+    uint32_t phy_token,int (*proofs)(void *,unsigned *),void *ctx)
 {
-    if(!proofs)return UB_INVALID;
-    struct ub_bdk_context c={proofs,ctx};
+    if(!proofs||!t||t->phase!=UB_PHASE_IDLE)return UB_INVALID;
+    if(!exo_usb_phy_held(&exo_usb_gadget_session,phy_token))return UB_BLOCKED;
+    struct ub_bdk_context c={proofs,ctx,phy_token};
     const struct ub_lane_ops l={ready,mux,read_lane,write_lane};
     const struct ub_ops p={ready,read_pll,write_pll,wait_us};
-    return ub_initialize(t,&l,&p,&c);
+    enum ub_result result=ub_initialize(t,&l,&p,&c);
+    if(result!=UB_OK&&t->phase>=UB_PHASE_LANES&&t->phase<UB_PHASE_DONE)
+        (void)exo_usb_phy_quarantine(&exo_usb_gadget_session,phy_token);
+    return result;
 }
 #endif
