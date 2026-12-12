@@ -1,6 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include "../exoboot/core/nyx_ab_select.h"
+#include "../exoboot/core/nyx_ab_watchdog.h"
 static struct ab_state records[2];
 static unsigned valid_images,reads,releases,commits,fail_commit,commit_unknown;
 static unsigned handles[2];
@@ -31,7 +32,70 @@ static unsigned boot(struct ab_state *h){
     if(!p){assert(slot==AB_NONE&&!ab_valid(h));return AB_NONE;}
     assert(slot<2&&p==&handles[slot]);return slot;
 }
+struct timer_sim {unsigned arms,stops,active,fail_arm,fail_stop;};
+static int timer_arm(void *ctx,unsigned ms){
+    struct timer_sim *t=ctx;assert(ms==AB_WD_TIMEOUT_MS&&!t->active);
+    t->arms++;t->active=1;return !t->fail_arm;
+}
+static int timer_stop(void *ctx){
+    struct timer_sim *t=ctx;assert(t->active);t->stops++;
+    if(t->fail_stop)return 0;
+    t->active=0;return 1;
+}
+static const struct ab_wd_ops timer_ops={timer_arm,timer_stop};
+static void watchdog_tests(void){
+    for(unsigned good=0;good<2;good++){
+        struct ab_state h,next;setup(good);
+        unsigned running=boot(&h),marker=0xa0+running;
+        struct timer_sim t={0},other={0};
+        for(unsigned p=0;p<32;p++){
+            struct ab_wd_guard g={0};
+            struct timer_sim sim={0};
+            assert(!!ab_wd_begin(&g,&timer_ops,&sim,&h,marker,p)==(p==AB_WD_PROOFS));
+            assert(sim.arms==(p==AB_WD_PROOFS));
+        }
+        struct ab_wd_guard g={0};
+        assert(!ab_wd_begin(&g,&timer_ops,&t,&h,0xa0+good,AB_WD_PROOFS));
+        assert(ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS));
+        assert(!ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS));
+        assert(!ab_wd_finish(&g,&timer_ops,&other,&h,marker,1));
+        assert(!ab_wd_finish(&g,&timer_ops,&t,&h,marker,0));
+        next=h;next.seq++;next.checksum=ab_checksum(&next);
+        assert(!ab_wd_finish(&g,&timer_ops,&t,&next,marker,1));
+        assert(!ab_wd_finish(&g,&timer_ops,&t,&h,0xa0+good,1));
+        assert(t.active&&!t.stops);
+        assert(ab_wd_finish(&g,&timer_ops,&t,&h,marker,1)&&!t.active);
+        assert(!ab_wd_finish(&g,&timer_ops,&t,&h,marker,1));
+        int j=ab_latest(&records[0],&records[1]);
+        assert(!ab_confirm_running(&next,&records[j],&h,0xa0+good));
+        assert(ab_confirm_running(&next,&records[j],&h,marker));
+        assert(commit(j,&records[j],&next));
+        assert(boot(&h)==running&&!ab_valid(&h));
+        assert(!ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS));
+        /* A simulated timeout resets volatile state, not the journal.
+         * Two unconfirmed trials lead back to the verified good slot. */
+        setup(good);
+        for(unsigned tries=2;tries>0;tries--){
+            running=boot(&h);marker=0xa0+running;
+            assert(running==1-good&&h.tries==tries-1);
+            g=(struct ab_wd_guard){0};t=(struct timer_sim){0};
+            assert(ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS));
+            assert(t.active&&t.arms==1&&!t.stops);
+        }
+        assert(boot(&h)==good&&!ab_valid(&h)&&commits==3);
+        setup(good);running=boot(&h);marker=0xa0+running;
+        g=(struct ab_wd_guard){0};t=(struct timer_sim){.fail_arm=1};
+        assert(!ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS)&&g.phase==AB_WD_UNCERTAIN);
+        assert(!ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS)&&t.arms==1);
+        g=(struct ab_wd_guard){0};t=(struct timer_sim){.fail_stop=1};
+        assert(ab_wd_begin(&g,&timer_ops,&t,&h,marker,AB_WD_PROOFS));
+        assert(!ab_wd_finish(&g,&timer_ops,&t,&h,marker,1)&&g.phase==AB_WD_UNCERTAIN);
+        assert(!ab_wd_finish(&g,&timer_ops,&t,&h,marker,1)&&t.stops==1);
+    }
+    puts("A/B watchdog contract: 64 proof masks, identity, one-shot, uncertain timer results and simulated expiry rollback PASS");
+}
 int main(void){
+    watchdog_tests();
     struct ab_state h,next;
     for(unsigned good=0;good<2;good++){
         setup(good);

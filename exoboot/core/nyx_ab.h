@@ -54,4 +54,13 @@ static inline int ab_confirm(struct ab_state *out,const struct ab_state *s,const
        memcmp(s,handoff,sizeof *s)||!ab_next(out,s))return 0;
     out->good=s->trial;out->trial=AB_NONE;out->tries=0;out->checksum=ab_checksum(out);return 1;
 }
+/* A handoff belongs only to the trial that was actually launched. */
+static inline int ab_trial_running(const struct ab_state *h,uint32_t marker){
+    return h&&ab_valid(h)&&h->trial<2&&h->tries<AB_TRIES&&
+        marker==0xa0u+h->trial;
+}
+static inline int ab_confirm_running(struct ab_state *out,const struct ab_state *s,
+    const struct ab_state *handoff,uint32_t marker){
+    return ab_trial_running(handoff,marker)&&ab_confirm(out,s,handoff);
+}
 #endif

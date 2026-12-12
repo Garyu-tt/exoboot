@@ -3615,7 +3615,7 @@ static void _exo_boot_confirm_tick(void)
         bool here=!sd_get_card_mounted();
         if(here&&sd_mount())return;
         int j=ab_load(r);
-        if(j>=0&&ab_confirm(&confirmed,&r[j],&ab))ab_commit(j,&r[j],&confirmed);
+        if(j>=0&&ab_confirm_running(&confirmed,&r[j],&ab,nyx_str->rsdv0[AB_RUNTIME_OFFSET]))ab_commit(j,&r[j],&confirmed);
         if(here)sd_unmount();
         return;
     }
