@@ -128,15 +128,14 @@ int exo_usb_command_session(u16 vid,u16 pid,u32 *action,void (*maintenance)(bool
     if(!action||!vid||!pid||vid==0xffff||pid==0xffff)return result;
     *action=0;
     if(edci)usb_device_get_ops(&ops);else xusb_device_get_ops(&ops);
-    if(!ops.usb_device_init||!ops.usbd_end||!ops.usb_device_ep1_out_read||
+    if(!ops.usb_device_init||!ops.usbd_end||!ops.usbd_is_quiesced||!ops.usb_device_ep1_out_read||
        !ops.usb_device_ep1_out_reading_finish||!ops.usb_device_ep1_in_write||
        !ops.usbd_handle_ep0_ctrl_setup||!ops.usb_device_get_suspended)return result;
     if(!meapi_usb_request(EXO_USB_REMOTE))return USB_ERROR_INIT;
     result=ops.usb_device_init();
     if(result){
-        exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_REMOTE);
-        ops.usbd_end(false,true);
-        exo_usb_release(&exo_usb_gadget_session,EXO_USB_REMOTE);
+        (void)usb_ops_stop_teardown_release(&ops,&exo_usb_gadget_session,
+            EXO_USB_REMOTE,false);
         return result;
     }
     result=edci?usb_device_enumerate_exr(vid,pid,true):xusb_device_enumerate_exr(vid,pid,true);
@@ -198,9 +197,8 @@ int exo_usb_command_session(u16 vid,u16 pid,u32 *action,void (*maintenance)(bool
         if(++seq==0){result=USB_ERROR_XFER_ERROR;break;}
     }
 done:
-    exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_REMOTE);
-    ops.usbd_end(true,false);
-    exo_usb_release(&exo_usb_gadget_session,EXO_USB_REMOTE);
+    if(!usb_ops_stop_teardown_release(&ops,&exo_usb_gadget_session,
+        EXO_USB_REMOTE,true))result=USB_ERROR_XFER_ERROR;
     if(allocation)free(allocation);
     if(!result)*action=pending;
     return result;
@@ -722,9 +720,8 @@ static int passive_stop(void *ctx)
 {
     (void)ctx;
     passive_watchdog.trial=false;
-    if(!exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_PASSIVE))return EXOP_FAIL;
-    passive_ops.usbd_end(true,false);
-    return exo_usb_release(&exo_usb_gadget_session,EXO_USB_PASSIVE)?EXOP_OK:EXOP_FAIL;
+    return usb_ops_stop_teardown_release(&passive_ops,
+        &exo_usb_gadget_session,EXO_USB_PASSIVE,true)?EXOP_OK:EXOP_FAIL;
 }
 static void passive_status(void *ctx,uint32_t *a,uint32_t *b)
 {
@@ -737,16 +734,17 @@ static int passive_begin(u16 vid,u16 pid,bool provisioned,bool multiplexed)
 {
     if(!provisioned||!vid||!pid||vid==0xffff||pid==0xffff||passive.phase!=EXOP_OFF||mux_link.phase!=ML_OFF)
         return USB_ERROR_INIT;
-    if(!meapi_usb_request(EXO_USB_PASSIVE))return USB_ERROR_INIT;
     passive_edci=hw_get_chip_id()==GP_HIDREV_MAJOR_T210;
     memset(&passive_ops,0,sizeof passive_ops);
     if(passive_edci)usb_device_get_ops(&passive_ops);else xusb_device_get_ops(&passive_ops);
+    if(!passive_ops.usb_device_init||!passive_ops.usbd_end||
+       !passive_ops.usbd_is_quiesced)return USB_ERROR_INIT;
+    if(!meapi_usb_request(EXO_USB_PASSIVE))return USB_ERROR_INIT;
     int r=passive_ops.usb_device_init();
     if(!r)r=passive_edci?usb_device_exr_begin(vid,pid,true):xusb_device_exr_begin(vid,pid,true);
     if(r){
-        exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_PASSIVE);
-        passive_ops.usbd_end(false,true);
-        exo_usb_release(&exo_usb_gadget_session,EXO_USB_PASSIVE);
+        (void)usb_ops_stop_teardown_release(&passive_ops,
+            &exo_usb_gadget_session,EXO_USB_PASSIVE,false);
         return r;
     }
     if(multiplexed){meapi_link_start(&mux_link,rx,tx);mux_link.capture=screen_capture_request;mux_link.capture_lz4=screen_capture_lz4;mux_link.capture_delta=screen_capture_delta;mux_link.admin=admin_dispatch;}

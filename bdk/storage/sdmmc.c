@@ -22,6 +22,7 @@
 #include <soc/timer.h>
 #include <storage/emmc.h>
 #include <storage/sdmmc.h>
+#include <storage/sdmmc_end_policy.h>
 #include <storage/mmc_def.h>
 #include <storage/sd_ready.h>
 #include <storage/sd.h>
@@ -318,26 +319,49 @@ static int _sdmmc_storage_readwrite_ex(sdmmc_storage_t *storage, u32 *blkcnt_out
 	return _sdmmc_storage_check_cached_card_status(storage->sdmmc);
 }
 
-int sdmmc_storage_end(sdmmc_storage_t *storage)
+static int _sdmmc_end_quiesced(void *context)
 {
-	/* Idempotent success is safe only when both software state and CAR
-	 * readback already prove the controller quiescent. */
-	if (sdmmc_storage_is_quiesced(storage))
-		return 0;
+	return sdmmc_storage_is_quiesced(context) ? 1 : 0;
+}
 
-    if (!_sdmmc_management_allowed(storage)) {
-        return 1;
-    }
+static int _sdmmc_end_management_allowed(void *context)
+{
+	return _sdmmc_management_allowed(context) ? 1 : 0;
+}
+
+static int _sdmmc_end_go_idle(void *context)
+{
+	sdmmc_storage_t *storage = context;
+
 	DPRINTF("[SDMMC%d] end\n", storage->sdmmc->id);
+	return _sdmmc_storage_go_idle_state(storage);
+}
 
-	if (_sdmmc_storage_go_idle_state(storage))
-		return 1;
+static void _sdmmc_end_controller(void *context)
+{
+	sdmmc_storage_t *storage = context;
 
 	sdmmc_end(storage->sdmmc);
+}
+
+static void _sdmmc_end_retire_software_state(void *context)
+{
+	sdmmc_storage_t *storage = context;
 
 	storage->initialized = 0;
+}
 
-	return sdmmc_storage_is_quiesced(storage) ? 0 : 1;
+static const struct sdmmc_end_ops _sdmmc_end_ops = {
+	.quiesced = _sdmmc_end_quiesced,
+	.management_allowed = _sdmmc_end_management_allowed,
+	.go_idle = _sdmmc_end_go_idle,
+	.controller_end = _sdmmc_end_controller,
+	.retire_software_state = _sdmmc_end_retire_software_state,
+};
+
+int sdmmc_storage_end(sdmmc_storage_t *storage)
+{
+	return sdmmc_end_policy(&_sdmmc_end_ops, storage);
 }
 
 static int _sdmmc_storage_handle_io_error(sdmmc_storage_t *storage, bool first_reinit)

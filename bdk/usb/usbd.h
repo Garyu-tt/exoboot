@@ -20,6 +20,7 @@
 #define _USB_H_
 
 #include <usb/usb_ownership.h>
+#include <usb/usb_session.h>
 #include <utils/types.h>
 
 #define USB_TD_BUFFER_PAGE_SIZE 0x1000
@@ -196,6 +197,49 @@ typedef struct _usb_ops_t
 	bool (*usb_device_get_suspended)();
 	bool (*usb_device_get_port_in_sleep)();
 } usb_ops_t;
+
+/* Production adapter for the shared gadget-owner retirement policy.  Every
+ * caller performs a complete controller teardown (never controller-only),
+ * proves the hardware idle through the selected controller's readback, and
+ * only then releases the software owner. */
+struct usb_ops_teardown_context
+{
+	usb_ops_t *ops;
+	bool reset_ep;
+};
+
+static inline void usb_ops_controller_teardown_adapter(void *opaque)
+{
+	struct usb_ops_teardown_context *context = opaque;
+
+	context->ops->usbd_end(context->reset_ep, false);
+}
+
+static inline int usb_ops_quiesced_adapter(void *opaque)
+{
+	struct usb_ops_teardown_context *context = opaque;
+
+	return context->ops->usbd_is_quiesced() ? 1 : 0;
+}
+
+static inline int usb_ops_stop_teardown_release(usb_ops_t *ops,
+	struct exo_usb_session *session, enum exo_usb_owner owner, bool reset_ep)
+{
+	const struct exo_usb_teardown_ops teardown_ops = {
+		.controller_teardown = usb_ops_controller_teardown_adapter,
+		.hardware_is_quiesced = usb_ops_quiesced_adapter,
+	};
+	struct usb_ops_teardown_context context = {
+		.ops = ops,
+		.reset_ep = reset_ep,
+	};
+
+	if (!ops || !ops->usbd_end || !ops->usbd_is_quiesced)
+		return 0;
+
+	return exo_usb_stop_teardown_release(session, owner, &teardown_ops,
+		&context);
+}
 
 typedef struct _usb_ctxt_t
 {

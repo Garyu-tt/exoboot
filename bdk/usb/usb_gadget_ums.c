@@ -256,37 +256,10 @@ bool usb_device_dma_is_quiesced(void)
 		usbd_is_quiesced() : xusbd_is_quiesced();
 }
 
-struct usb_ums_teardown_context {
-	bool reset_ep;
-};
-
-static void _usb_ums_controller_teardown(void *opaque)
-{
-	const struct usb_ums_teardown_context *context = opaque;
-
-	usb_ops.usbd_end(context->reset_ep, false);
-}
-
-static int _usb_ums_hardware_is_quiesced(void *opaque)
-{
-	(void)opaque;
-	return usb_ops.usbd_is_quiesced && usb_ops.usbd_is_quiesced() ? 1 : 0;
-}
-
 static bool _usb_ums_stop_teardown_release(bool reset_ep)
 {
-	const struct exo_usb_teardown_ops ops = {
-		.controller_teardown = _usb_ums_controller_teardown,
-		.hardware_is_quiesced = _usb_ums_hardware_is_quiesced,
-	};
-	struct usb_ums_teardown_context context = {
-		.reset_ep = reset_ep,
-	};
-
-	if (!usb_ops.usbd_end || !usb_ops.usbd_is_quiesced)
-		return false;
-	if (!exo_usb_stop_teardown_release(&exo_usb_gadget_session,
-		EXO_USB_UMS, &ops, &context))
+	if (!usb_ops_stop_teardown_release(&usb_ops,
+		&exo_usb_gadget_session, EXO_USB_UMS, reset_ep))
 		return false;
 
 	usb_ums_active = false;
