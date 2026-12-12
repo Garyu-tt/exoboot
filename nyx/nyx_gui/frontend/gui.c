@@ -50,6 +50,7 @@
 #include "../../../exoboot/remote/export.h"
 #include "../../../exoboot/core/nyx_boot_sd.h"
 #include "../../../exoboot/core/nyx_ab_sd.h"
+#include "../../../exoboot/core/nyx_ab_confirm.h"
 #include <exo_ui_theme.h>
 #include <usb/usbd.h>
 #include <net/meapi_wlan.h>
@@ -3592,13 +3593,31 @@ static void _exo_passive_load(void)
     exo_passive_last=get_tmr_ms()-2000;
     if(exo_remote_status&&exo_passive_trial)exo_status_set(exo_remote_status, EXO_STATUS_BUSY, "MEAPI USB provisioned; connecting.");
 }
+static int _exo_ab_confirm_mount(void *ctx)
+{
+    bool *here=ctx;
+    *here=!sd_get_card_mounted();
+    return !*here||!sd_mount();
+}
+static void _exo_ab_confirm_unmount(void *ctx)
+{
+    if(*(bool *)ctx)sd_unmount();
+}
 static void _exo_boot_confirm_tick(void)
 {
     static bool done,started;
     static u32 at;
+    static struct ab_confirm_job job;
+    const struct ab_confirm_ops ops={_exo_ab_confirm_mount,_exo_ab_confirm_unmount,
+        ab_load,ab_commit};
     if(done)return;
     if(!disp_init_done||do_auto_reload){started=false;return;}
     u32 now=get_tmr_ms();
+    if(job.result==AB_CONFIRM_WAIT){
+        bool here=false;
+        done=ab_confirm_tick(&job,&ops,&here,nyx_str->rsdv0[AB_RUNTIME_OFFSET],now)!=AB_CONFIRM_WAIT;
+        return;
+    }
     if(!started){started=true;at=now;return;}
     if((u32)(now-at)<NB_WAIT_MS)return;
     done=true;
@@ -3606,17 +3625,15 @@ static void _exo_boot_confirm_tick(void)
     for(unsigned i=0;i<sizeof handoff;i++){
         ((u8 *)&handoff)[i]=nyx_str->rsdv0[i];nyx_str->rsdv0[i]=0;
     }
-    struct ab_state ab,r[2],confirmed;
+    struct ab_state ab;
     for(unsigned i=0;i<sizeof ab;i++){
         ((u8 *)&ab)[i]=nyx_str->rsdv0[AB_HANDOFF_OFFSET+i];
         nyx_str->rsdv0[AB_HANDOFF_OFFSET+i]=0;
     }
     if(ab_valid(&ab)&&ab.trial!=AB_NONE){
-        bool here=!sd_get_card_mounted();
-        if(here&&sd_mount())return;
-        int j=ab_load(r);
-        if(j>=0&&ab_confirm_running(&confirmed,&r[j],&ab,nyx_str->rsdv0[AB_RUNTIME_OFFSET]))ab_commit(j,&r[j],&confirmed);
-        if(here)sd_unmount();
+        bool here=false;u32 marker=nyx_str->rsdv0[AB_RUNTIME_OFFSET];
+        if(ab_confirm_begin(&job,&ab,marker,now))
+            done=ab_confirm_tick(&job,&ops,&here,marker,now)!=AB_CONFIRM_WAIT;
         return;
     }
     if(!nb_valid(&handoff)||!handoff.pending)return;
