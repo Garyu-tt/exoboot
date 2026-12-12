@@ -7,7 +7,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #include "../exoboot/core/p0_prepared_image.h"
-#include "../exoboot/core/p0_runner.h"
+#include "../exoboot/core/p0_buffer_runner.h"
 #include "../exoboot/core/p0_mmu_delta.h"
 #include "exoboot_p0_linux_permissions.h"
 #include "../exoboot/arch/aarch64/p0_cache_sync.h"
@@ -39,38 +39,35 @@ static uint8_t *generated(void){
 static size_t generated_size(void){
     return (size_t)prep.layout.region[P0_GENERATED].va.length;
 }
-static int prepare_code(void *ctx,const uint8_t *code,size_t n){
-    (void)ctx;if(n>generated_size())return 0;
-    memcpy(generated(),code,n);return 1;
+static int native_perm(enum p0_buffer_perm perm){
+    return PROT_READ|(perm==P0_BUFFER_RX?PROT_EXEC:PROT_WRITE);
 }
-static int publish_code(void *ctx,size_t n){
-    (void)ctx;uint8_t *dst=generated();
+static int has_code(void *ctx,uint8_t *dst,size_t n,enum p0_buffer_perm perm){
+    (void)ctx;return p0_linux_has_perm(dst,n,native_perm(perm));
+}
+static int sync_code(void *ctx,uint8_t *dst,size_t n){
+    (void)ctx;
 #if defined(__aarch64__)
-    if(!p0_a64_sync_code(dst,n))return 0;
+    return p0_a64_sync_code(dst,n);
 #else
     __builtin___clear_cache((char *)dst,(char *)dst+n);
+    return 1;
 #endif
-    if(forward_delta.va!=(uintptr_t)dst||generated_size()!=4096)return 0;
-    return p0_linux_change(dst,generated_size(),PROT_READ|PROT_WRITE,PROT_READ|PROT_EXEC);
 }
-static int invoke_code(void *ctx,void *machine){
-    struct run_context *c=ctx;uint8_t *dst=generated();
-    if(!p0_linux_has_perm(dst,generated_size(),PROT_READ|PROT_EXEC))return -1;
+static int change_code(void *ctx,uint8_t *dst,size_t n,
+    enum p0_buffer_perm before,enum p0_buffer_perm after){
+    (void)ctx;
+    const struct p0_pt_delta *d=before==P0_BUFFER_RW_NX?&forward_delta:&reverse_delta;
+    if(d->va!=(uintptr_t)dst||n!=4096)return 0;
+    return p0_linux_change(dst,n,native_perm(before),native_perm(after));
+}
+static int invoke_code(void *ctx,uint8_t *dst,void *machine){
+    struct run_context *c=ctx;
     UsirStatus (*fn)(UsirMachine *);
     _Static_assert(sizeof fn==sizeof dst,"host pointer ABI");
     memcpy(&fn,&dst,sizeof fn);
     UsirStatus result=fn(machine);c->executed=1;
     return result==USIR_STATUS_OK;
-}
-static int retire_code(void *ctx){
-    (void)ctx;
-    if(reverse_delta.va!=(uintptr_t)generated()||generated_size()!=4096)return 0;
-    return p0_linux_change(generated(),generated_size(),PROT_READ|PROT_EXEC,PROT_READ|PROT_WRITE);
-}
-static int clear_code(void *ctx){
-    (void)ctx;
-    if(!p0_linux_has_perm(generated(),generated_size(),PROT_READ|PROT_WRITE))return 0;
-    memset(generated(),0,generated_size());return 1;
 }
 static int runner(void *opaque,const uint8_t *code,size_t n,UsirMachine *machine){
     struct run_context *c=opaque;
@@ -81,8 +78,9 @@ static int runner(void *opaque,const uint8_t *code,size_t n,UsirMachine *machine
     c->observed_sp=observed_sp();
     if(c->observed_sp<stack.base||c->observed_sp-stack.base>=stack.length||
         (c->observed_sp&15))return 0;
-    const struct p0_run_ops ops={prepare_code,publish_code,invoke_code,retire_code,clear_code};
-    enum p0_run_result result=p0_run_fixed(&owned_runner,&ops,c,code,n,machine);
+    const struct p0_buffer_call call={generated(),generated_size(),c,
+        {has_code,sync_code,change_code,invoke_code}};
+    enum p0_run_result result=p0_buffer_run(&owned_runner,&call,code,n,machine);
     if(result==P0_RUN_UNCERTAIN)_exit(1);
     return result==P0_RUN_OK;
 }

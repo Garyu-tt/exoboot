@@ -24,6 +24,9 @@ on:
       - 'tests/exoboot_p0_linux_permissions.c'
       - 'tests/exoboot_p0_mapped_stack.S'
       - 'exoboot/core/p0_runner.h'
+      - 'exoboot/core/p0_buffer_runner.h'
+      - 'tests/exoboot_p0_buffer_runner.c'
+      - 'tests/exoboot_p0_buffer_compile.c'
       - 'exoboot/core/p0_cache_range.h'
       - 'exoboot/arch/aarch64/p0_cache_sync.h'
       - 'tests/exoboot_p0_cache_range.c'
@@ -52,6 +55,9 @@ on:
       - 'tests/exoboot_p0_linux_permissions.c'
       - 'tests/exoboot_p0_mapped_stack.S'
       - 'exoboot/core/p0_runner.h'
+      - 'exoboot/core/p0_buffer_runner.h'
+      - 'tests/exoboot_p0_buffer_runner.c'
+      - 'tests/exoboot_p0_buffer_compile.c'
       - 'exoboot/core/p0_cache_range.h'
       - 'exoboot/arch/aarch64/p0_cache_sync.h'
       - 'tests/exoboot_p0_cache_range.c'
@@ -160,6 +166,10 @@ jobs:
           cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -I_skrillex/include tests/exoboot_p0_mapped_witness.c tests/exoboot_p0_mapped_stack.S -o "$out/mapped-witness"
           cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_runner.c -o "$out/runner-test"
           "$out/runner-test" | tee "$report/runner-test.txt"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_buffer_runner.c -o "$out/buffer-runner"
+          "$out/buffer-runner" | tee "$report/buffer-runner.txt"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin -mcpu=cortex-a57 -c tests/exoboot_p0_buffer_compile.c -o "$out/buffer-compile.o"
+          test -z "$(nm -u "$out/buffer-compile.o")"
           cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_cache_range.c -o "$out/cache-range"
           "$out/cache-range" | tee "$report/cache-range.txt"
           cc -std=c11 -O2 -Wall -Wextra -Werror -ffreestanding -mcpu=cortex-a57 -c tests/exoboot_p0_cache_compile.c -o "$out/cache-compile.o"
