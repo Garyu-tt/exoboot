@@ -146,7 +146,16 @@ static int probe(unsigned char *file,size_t n,unsigned limit,const unsigned char
         unsigned map_query=boot_call&&slot==EXO_EFI_BS_GET_MEMORY_MAP;
         int map_size_valid=map_query&&!exo_efi_call_read64(&context.services.memory,map_size_ptr,&map_capacity);
         uint64_t old_key=context.memory.key,output_ptr=regs.r9;
+        /* Record only the bounded guest GUID, without supplying any protocol. */
+        unsigned locate_query=boot_call&&slot==EXO_EFI_BS_LOCATE_PROTOCOL;
+        unsigned char locate_guid[16];
+        int locate_valid=locate_query&&!exo_gmem_read(&context.guest,regs.rcx,locate_guid,sizeof locate_guid);
         int rc=exo_efi_context_step(&context,&regs);
+        if(locate_valid&&rc==1){
+            printf("LINUX_EFI_LOCATE_GUID retired=%u bytes=",steps);
+            for(unsigned i=0;i<sizeof locate_guid;i++)printf("%02x",(unsigned)locate_guid[i]);
+            printf(" status=%llx\n",(unsigned long long)regs.rax);
+        }
         if(map_query&&rc==1){
             uint64_t size=0,desc=0;
             int size_valid=!exo_efi_call_read64(&context.services.memory,map_size_ptr,&size);
