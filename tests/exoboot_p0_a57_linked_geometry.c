@@ -24,8 +24,10 @@ static int hex_value(const char *s, uint64_t *out)
     return 1;
 }
 
-static int check(uint64_t rx, uint64_t ro_offset, uint64_t ro, uint64_t g)
+static int check(uint64_t entry, uint64_t rx_va, uint64_t rx_file, uint64_t rx,
+                 uint64_t ro_va, uint64_t ro_file, uint64_t ro, uint64_t g)
 {
+    const uint64_t ro_offset = ro_va - rx_va;
     /* The two RW pages and the stack page are test-only placeholders. */
     const struct exo_p0_linked_requirements need = {rx, ro_offset, ro, 2*g, g};
     const uint64_t mask = g - 1;
@@ -47,6 +49,17 @@ static int check(uint64_t rx, uint64_t ro_offset, uint64_t ro, uint64_t g)
         p.stack.base != p.guard.base + g || p.stack.length != g ||
         p.stack.base + g != window.length)
         return 0;
+    /* Use actual linked VMAs for the image-only check. The synthetic
+     * window below is a declaration, not a hardware region or mapping.
+     * This diagnostic's LOADs have no zero-fill; do not invent a tail. */
+    const struct exo_p0_span fixed_window = {rx_va, ro_offset + ro_rounded};
+    const struct exo_p0_fixed_image_claim fixed = {
+        {rx_va, rx_file, rx, {rx_va, p.executable.length}, {0, 0}},
+        {ro_va, ro_file, ro, {ro_va, p.readonly.length}, {0, 0}},
+        entry
+    };
+    if (!exo_p0_check_fixed_image_claim(fixed_window, g, fixed))
+        return 0;
     printf("P0 CI-only LOAD geometry: page=%" PRIu64 " rx=%" PRIu64
            " ro=%" PRIu64 " gap=%" PRIu64 "\n",
            g,p.executable.length,p.readonly.length,p.image_gap.length);
@@ -55,11 +68,13 @@ static int check(uint64_t rx, uint64_t ro_offset, uint64_t ro, uint64_t g)
 
 int main(int argc, char **argv)
 {
-    uint64_t rx_va, rx_size, ro_va, ro_size;
-    if (argc != 5 || !hex_value(argv[1],&rx_va) || !hex_value(argv[2],&rx_size) ||
-        !hex_value(argv[3],&ro_va) || !hex_value(argv[4],&ro_size) || ro_va <= rx_va ||
-        !check(rx_size,ro_va-rx_va,ro_size,4096) ||
-        !check(rx_size,ro_va-rx_va,ro_size,65536)) {
+    uint64_t entry, rx_va, rx_file, rx_mem, ro_va, ro_file, ro_mem;
+    if (argc != 8 || !hex_value(argv[1],&entry) ||
+        !hex_value(argv[2],&rx_va) || !hex_value(argv[3],&rx_file) ||
+        !hex_value(argv[4],&rx_mem) || !hex_value(argv[5],&ro_va) ||
+        !hex_value(argv[6],&ro_file) || !hex_value(argv[7],&ro_mem) || ro_va <= rx_va ||
+        !check(entry,rx_va,rx_file,rx_mem,ro_va,ro_file,ro_mem,4096) ||
+        !check(entry,rx_va,rx_file,rx_mem,ro_va,ro_file,ro_mem,65536)) {
         fputs("P0 CI-only LOAD geometry: invalid or unsupported linked extents\n",stderr);
         return 1;
     }

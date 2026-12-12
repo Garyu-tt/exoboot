@@ -93,14 +93,16 @@ jobs:
             $1 == "INTERP" || $1 == "DYNAMIC" { bad = 1 }
             END { exit (bad || n != 2 || rx != 1 || ro != 1) }
           ' "$report/segments.txt"
-          # Feed actual linked extents into the pure host-side geometry model.
-          mapfile -t p0_loads < <(awk '$1 == "LOAD" {print $3, $5}' "$report/segments.txt")
+          # Pass the validated linked entry, VMAs and extents as declarations only.
+          linked_entry=$(awk '/Entry point address:/ {print $NF}' "$report/elf-header.txt")
+          mapfile -t p0_loads < <(awk '$1 == "LOAD" {print $3, $5, $6}' "$report/segments.txt")
           test "${#p0_loads[@]}" -eq 2
-          read -r rx_va rx_size <<< "${p0_loads[0]}"
-          read -r ro_va ro_size <<< "${p0_loads[1]}"
+          read -r rx_va rx_file rx_mem <<< "${p0_loads[0]}"
+          read -r ro_va ro_file ro_mem <<< "${p0_loads[1]}"
           cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
             tests/exoboot_p0_a57_linked_geometry.c -o "$out/test-linked-geometry"
-          "$out/test-linked-geometry" "$rx_va" "$rx_size" "$ro_va" "$ro_size"
+          "$out/test-linked-geometry" "$linked_entry" "$rx_va" "$rx_file" "$rx_mem" \
+            "$ro_va" "$ro_file" "$ro_mem"
           awk '
             $8 == "exo_p0_native_return" && $4 == "FUNC" && $3 > 0 { n++ }
             $8 == "skr_exoboot_p0_witness_v2" && $4 == "FUNC" && $3 > 0 { w++ }
