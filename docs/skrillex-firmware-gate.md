@@ -102,3 +102,27 @@ executed. The archived object itself has no entry and excludes the Linux
 test executable. No Exoboot runtime pin, platform code, or target settings
 changed. The board-owned entry and memory contract, native recovery, and
 Switch execution remain unverified.
+
+### Verify the archive with relocation reports
+
+The earlier archive `16592387663` remains historical evidence. It predates
+`SECTION_LAYOUT.txt` and `RELOCATIONS.txt`, so the current offline verifier
+rejects it even when the historical ZIP hash is correct.
+
+For the current diagnostic format, use the AMD64-only Cortex-A57 archive
+`16593826268` from [Skrillex run 48922093014](https://github.com/Garyu-tt/skrillex/actions/runs/48922093014).
+Save it as `a57-current.zip`, then from the Skrillex source tree run the
+[offline verifier at the recorded revision](https://github.com/Garyu-tt/skrillex/blob/cf8d6200c04ead48a32f1af3c8f680386847f876/tools/verify_preos_archive.py):
+
+```sh
+python3 tools/verify_preos_archive.py a57-current.zip \\
+  --sha256 71d939353e854c0ecaecbafadc4e73deb2fa6bedf78b453f0eeade56308e257a \\
+  --source-head cf8d6200c04ead48a32f1af3c8f680386847f876
+```
+
+A successful check verifies correspondence to this exact CI output without
+extracting or running it. If the artifact has expired, use a new diagnostic
+run and its own SHA-256 and source revision; do not reuse these pins. This
+archive does not supply a platform-owned entry, establish memory ownership,
+or authorize installation. Native recovery and physical execution remain
+**NOT RUN**.
