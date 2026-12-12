@@ -1,0 +1,28 @@
+name: Exoboot P0 acknowledgment model
+on:
+  push:
+    paths:
+      - '.github/workflows/exoboot-p0-ack-model.yml'
+      - 'exoboot/core/p0_ack_model.h'
+      - 'tests/exoboot_p0_ack_model.c'
+  pull_request:
+    paths:
+      - '.github/workflows/exoboot-p0-ack-model.yml'
+      - 'exoboot/core/p0_ack_model.h'
+      - 'tests/exoboot_p0_ack_model.c'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check readiness, expiry and stale completion without firmware
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_ack_model.c -o "$RUNNER_TEMP/p0-ack"
+          "$RUNNER_TEMP/p0-ack"
