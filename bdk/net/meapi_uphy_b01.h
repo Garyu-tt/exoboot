@@ -41,4 +41,12 @@ struct ub_lane_ops {
 };
 enum ub_result ub_prepare_lanes(struct ub_session *,const struct ub_lane_ops *,void *);
 
+enum ub_phase { UB_PHASE_IDLE, UB_PHASE_PREFLIGHT, UB_PHASE_LANES,
+    UB_PHASE_PLL, UB_PHASE_CAR, UB_PHASE_DONE };
+struct ub_transaction { enum ub_phase phase; enum ub_result result; };
+/* Single caller, same context and readiness guard for both providers.
+ * Zero initialize. Any admitted attempt is terminal until external recovery. */
+enum ub_result ub_initialize(struct ub_transaction *,const struct ub_lane_ops *,
+    const struct ub_ops *,void *);
+
 #endif

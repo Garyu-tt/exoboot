@@ -95,7 +95,44 @@ static void test_handoff(void){
     assert(ub_handoff(&u,&o,&s)==UB_BLOCKED&&s.writes==base.writes+1);
     puts("B01 CAR: 5 write failures, 5 ignored writes, 3 fence failures, 5 admission/ownership cases, success and replay PASS");
 }
+
+struct combined {struct sim pll;struct lane_sim lanes;unsigned writes,fail;};
+static int cr(void *p){struct combined *c=p;return ready(&c->pll)&&lr(&c->lanes);}
+static int cm(void *p,uint32_t *v){return lm(&((struct combined *)p)->lanes,v);}
+static int cpr(void *p,enum ub_reg r,uint32_t *v){return rd(&((struct combined *)p)->pll,r,v);}
+static int cpw(void *p,enum ub_reg r,uint32_t v){
+    struct combined *c=p;
+    if(++c->writes==c->fail)return 0;
+    assert(c->lanes.writes==39);return wr(&c->pll,r,v);
+}
+static int clr(void *p,unsigned lane,enum ub_lane_reg r,uint32_t *v){return lread(&((struct combined *)p)->lanes,lane,r,v);}
+static int clw(void *p,unsigned lane,enum ub_lane_reg r,uint32_t v){
+    struct combined *c=p;
+    if(++c->writes==c->fail)return 0;
+    assert(!c->pll.writes);return lwrite(&c->lanes,lane,r,v);
+}
+static int cw(void *p,unsigned us){return wait(&((struct combined *)p)->pll,us);}
+static void test_combined(void){
+    const struct ub_ops p={cr,cpr,cpw,cw};
+    const struct ub_lane_ops l={cr,cm,clr,clw};
+    struct combined c={.lanes={.mux=REF_MUX}};
+    struct ub_transaction t={0};
+    assert(ub_initialize(&t,&l,&p,&c)==UB_OK&&t.phase==UB_PHASE_DONE&&c.writes==62);
+    assert(ub_initialize(&t,&l,&p,&c)==UB_INVALID&&c.writes==62);
+    for(unsigned i=1;i<=62;i++){
+        c=(struct combined){.lanes={.mux=REF_MUX},.fail=i};t=(struct ub_transaction){0};
+        assert(ub_initialize(&t,&l,&p,&c)==UB_IO&&t.result==UB_IO&&c.writes==i);
+        assert(t.phase==(i<=39?UB_PHASE_LANES:i<=57?UB_PHASE_PLL:UB_PHASE_CAR));
+        assert(ub_initialize(&t,&l,&p,&c)==UB_INVALID&&c.writes==i);
+    }
+    c=(struct combined){.lanes={.mux=REF_MUX}};t=(struct ub_transaction){0};c.pll.regs[UB_CTL1]=8;
+    assert(ub_initialize(&t,&l,&p,&c)==UB_BLOCKED&&!c.writes&&t.phase==UB_PHASE_PREFLIGHT);
+    c=(struct combined){.lanes={.mux=REF_MUX}};t=(struct ub_transaction){0};c.pll.regs[UB_CAR_CFG0]=1u<<24;
+    assert(ub_initialize(&t,&l,&p,&c)==UB_BLOCKED&&!c.writes);
+    puts("UPHY transaction: 62 write failures, 2 preflight blocks, success and replay PASS");
+}
 int main(void){
+    test_combined();
     test_handoff();
     test_lanes();
     const struct ub_ops o={ready,rd,wr,wait};

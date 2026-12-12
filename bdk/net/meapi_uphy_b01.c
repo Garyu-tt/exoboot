@@ -185,3 +185,26 @@ enum ub_result ub_handoff(struct ub_session *s,const struct ub_ops *o,void *c)
     s->handoff_complete=1;
     return UB_OK;
 }
+
+enum ub_result ub_initialize(struct ub_transaction *t,const struct ub_lane_ops *lanes,
+    const struct ub_ops *pll,void *c)
+{
+    if(!t||t->phase!=UB_PHASE_IDLE||!lanes||!pll||!pll->ready||
+       lanes->ready!=pll->ready||!lanes->mux||!lanes->read||!lanes->write||
+       !pll->read||!pll->write||!pll->wait_us)return UB_INVALID;
+    /* Freeze callback identity for the synchronous operation. */
+    struct ub_lane_ops l=*lanes;struct ub_ops p=*pll;
+    struct ub_session lane={0},cal={0};
+    t->phase=UB_PHASE_PREFLIGHT;
+    enum ub_result e=lane_ready(&l,c);
+    if(e==UB_OK)e=expect_bits(&p,c,UB_CTL1,BIT(15)|BIT(3),0);
+    if(e==UB_OK)e=expect_bits(&p,c,UB_CTL2,3u,0);
+    if(e==UB_OK)e=expect_bits(&p,c,UB_CTL8,BIT(31)|BIT(12)|BIT(13),0);
+    if(e==UB_OK)e=expect_bits(&p,c,UB_CAR_CFG0,UB_CAR_SEQ,0);
+    if(e==UB_OK){t->phase=UB_PHASE_LANES;e=ub_prepare_lanes(&lane,&l,c);}
+    if(e==UB_OK){t->phase=UB_PHASE_PLL;e=ub_calibrate(&cal,&p,c);}
+    if(e==UB_OK){t->phase=UB_PHASE_CAR;e=ub_handoff(&cal,&p,c);}
+    if(e==UB_OK)t->phase=UB_PHASE_DONE;
+    t->result=e;
+    return e;
+}
