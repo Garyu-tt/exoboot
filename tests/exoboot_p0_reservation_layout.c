@@ -49,9 +49,52 @@ static int call_storage_cases(void)
     return 0;
 }
 
+static int linked_layout_cases(void)
+{
+    /* Synthetic offsets from the linked host diagnostic, not board addresses. */
+    const struct exo_p0_linked_requirements observed = {0x961c,0x10000,0x1c70,4656,8192};
+    const struct exo_p0_span owned = {0x200000,0x17000};
+    struct exo_p0_linked_layout p;
+    CHECK(exo_p0_plan_linked_reservation(owned,4096,observed,&p));
+    CHECK(p.executable.base == owned.base && p.executable.length == 0xa000);
+    CHECK(p.image_gap.base == owned.base + 0xa000 && p.image_gap.length == 0x6000);
+    CHECK(p.readonly.base == owned.base + 0x10000 && p.readonly.length == 0x2000);
+    CHECK(p.workspace.base == owned.base + 0x12000 && p.workspace.length == 0x2000);
+    CHECK(p.guard.base == owned.base + 0x14000 && p.guard.length == 0x1000);
+    CHECK(p.stack.base == owned.base + 0x15000 && p.stack.length == 0x2000);
+    const struct exo_p0_linked_layout before = p;
+    const struct exo_p0_linked_requirements invalid[] = {
+        {0x961c,0x9000,0x1c70,4656,8192},  /* RX rounds up into RO */
+        {0x961c,0x10001,0x1c70,4656,8192}, /* unaligned offset */
+        {0x961c,0x17000,0x1c70,4656,8192}, /* outside the span */
+        {0x961c,0x10000,0,4656,8192},
+        {UINT64_MAX,0x10000,0x1c70,4656,8192},
+        {0x961c,0x10000,UINT64_MAX,4656,8192},
+    };
+    for (unsigned i = 0; i < sizeof invalid / sizeof invalid[0]; ++i)
+        CHECK(!exo_p0_plan_linked_reservation(owned,4096,invalid[i],&p));
+    CHECK(!exo_p0_plan_linked_reservation((struct exo_p0_span){owned.base,0x16000},
+          4096,observed,&p));
+    CHECK(!exo_p0_plan_linked_reservation((struct exo_p0_span){UINT64_MAX-4095,0x2000},
+          4096,observed,&p));
+    CHECK(p.executable.base == before.executable.base && p.executable.length == before.executable.length &&
+          p.image_gap.base == before.image_gap.base && p.image_gap.length == before.image_gap.length &&
+          p.readonly.base == before.readonly.base && p.readonly.length == before.readonly.length &&
+          p.workspace.base == before.workspace.base && p.workspace.length == before.workspace.length &&
+          p.guard.base == before.guard.base && p.guard.length == before.guard.length &&
+          p.stack.base == before.stack.base && p.stack.length == before.stack.length);
+    const struct exo_p0_span larger = {0x200000,0x50000};
+    CHECK(exo_p0_plan_linked_reservation(larger,65536,observed,&p));
+    CHECK(p.executable.length == 65536 && p.image_gap.length == 0 &&
+          p.readonly.base == larger.base + 65536 && p.readonly.length == 65536);
+    puts("P0 linked layout: RX and RO remain disjoint; explicit gaps, stack guard and refusal checked");
+    return 0;
+}
+
 int main(void)
 {
     CHECK(call_storage_cases() == 0);
+    CHECK(linked_layout_cases() == 0);
     unsigned cases = 0;
     for (uint64_t g = 1; g <= 16; g *= 2)
         for (uint64_t c = 1; c <= 2*g; ++c)
