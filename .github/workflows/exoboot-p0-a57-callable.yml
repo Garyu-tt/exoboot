@@ -10,6 +10,7 @@ on:
       - 'tests/exoboot_p0_witness_abi.c'
       - 'exoboot/core/p0_elf_plan.h'
       - 'exoboot/core/p0_image_layout.h'
+      - 'exoboot/core/p0_mmu_image.h'
       - 'tests/exoboot_p0_elf_plan.c'
       - 'exoboot/arch/aarch64/p0_native_return.S'
   pull_request:
@@ -20,6 +21,7 @@ on:
       - 'tests/exoboot_p0_witness_abi.c'
       - 'exoboot/core/p0_elf_plan.h'
       - 'exoboot/core/p0_image_layout.h'
+      - 'exoboot/core/p0_mmu_image.h'
       - 'tests/exoboot_p0_elf_plan.c'
       - 'exoboot/arch/aarch64/p0_native_return.S'
 

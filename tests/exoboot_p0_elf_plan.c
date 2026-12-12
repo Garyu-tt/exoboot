@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../exoboot/core/p0_image_layout.h"
+#include "../exoboot/core/p0_mmu_image.h"
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"line %d\n",__LINE__);return 1;}}while(0)
 static unsigned char b[0x4000];
 static void w32(unsigned at,uint32_t x){exo_p0_return_write32(b+at,x);}
@@ -17,11 +17,62 @@ static void fixture(void){
         w64(p+16,va);w64(p+24,va);w64(p+32,16);w64(p+40,16);w64(p+48,4096);
     }
 }
+static struct p0_pt_image tables;
+static uint64_t walk(uint64_t va,uint64_t base){
+    unsigned index=0;
+    const unsigned shifts[]={30,21,12};
+    for(unsigned level=0;level<3;level++){
+        uint64_t d=tables.page[index][(va>>shifts[level])&511];
+        if(!d)return 0;
+        if((d&3)!=3)return UINT64_MAX;
+        if(level==2)return d;
+        uint64_t addr=d&UINT64_C(0x000000fffffff000);
+        if(addr<base||(addr-base)/4096>=tables.used)return UINT64_MAX;
+        index=(unsigned)((addr-base)/4096);
+    }
+    return UINT64_MAX;
+}
+static int check_tables(struct p0_image_layout p){
+    const struct exo_p0_span pool={0x30000000,16*4096};
+    unsigned count=0;
+    for(unsigned final=0;final<2;final++){
+        CHECK(p0_pt_build(&p,pool,final,&tables));
+        CHECK(tables.used==3);
+        for(uint64_t va=0x100000;va<0x200000;va+=4096){
+            uint64_t d=walk(va,pool.base);
+            const struct p0_region_plan *r=NULL;
+            for(unsigned i=0;i<P0_REGION_COUNT;i++)
+                if(va>=p.region[i].va.base&&va-p.region[i].va.base<p.region[i].va.length)
+                    r=&p.region[i];
+            if(!r||!r->backing.length){CHECK(!d);++count;continue;}
+            CHECK(d!=UINT64_MAX&&(d&3)==3);
+            CHECK((d&UINT64_C(0x000000fffffff000))==r->backing.base+va-r->va.base);
+            unsigned perm=final?r->final:r->initial;
+            CHECK(!!(d&(UINT64_C(1)<<7))==(perm!=P0_RW));
+            CHECK(!!(d&(UINT64_C(1)<<53))==(perm!=P0_RX));
+            CHECK(d&(UINT64_C(1)<<54));CHECK((d&0x703)==0x703);
+            ++count;
+        }
+    }
+    CHECK(!p0_pt_build(&p,(struct exo_p0_span){pool.base,8192},0,&tables)&&!tables.used);
+    CHECK(!p0_pt_build(&p,(struct exo_p0_span){p.region[0].backing.base,4096},0,&tables)&&!tables.used);
+    struct p0_image_layout bad=p;bad.region[P0_RODATA].backing.base=p.region[0].backing.base;
+    CHECK(!p0_pt_build(&bad,pool,1,&tables)&&!tables.used);
+    bad=p;bad.region[P0_GUARD].backing.length=4096;
+    CHECK(!p0_pt_build(&bad,pool,1,&tables)&&!tables.used);
+    bad=p;bad.region[P0_CODE].final=(enum p0_permission)7;
+    CHECK(!p0_pt_build(&bad,pool,1,&tables)&&!tables.used);
+    bad=p;bad.region[P0_RODATA].va.base=p.region[0].va.base;
+    CHECK(!p0_pt_build(&bad,pool,1,&tables)&&!tables.used);
+    printf("MMU offline: %u page-walk checks, 3 tables, 6 invalid plans refused PASS\n",count);
+    return 0;
+}
 static int check_image(const uint8_t *raw,size_t size,uint64_t g){
     struct exo_p0_span va={0x100000,0x100000},back={0x20000000,0x100000};
     struct p0_image_layout p;
     struct exo_p0_rw_request ctx={128,16};
     CHECK(p0_plan_image(raw,size,va,back,g,ctx,8192,&p));
+    if(g==4096)CHECK(!check_tables(p));
     struct exo_p0_elf_plan elf;
     CHECK(exo_p0_elf_plan(raw,size,va,g,&elf));
     CHECK(p.entry==elf.entry);
