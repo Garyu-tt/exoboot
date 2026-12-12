@@ -3632,6 +3632,13 @@ static void _exo_boot_confirm_tick(void)
     }
     if(ab_valid(&ab)&&ab.trial!=AB_NONE){
         bool here=false;u32 marker=nyx_str->rsdv0[AB_RUNTIME_OFFSET];
+#ifdef EXO_AB_TRIAL_HOLD
+        if(!ab_auto_confirm_allowed(&ab,marker,0u)){
+            if(exo_remote_status)exo_status_set(exo_remote_status,EXO_STATUS_BUSY,
+                "A/B trial active; confirmed slot retained.");
+            return;
+        }
+#endif
         if(ab_confirm_begin(&job,&ab,marker,now))
             done=ab_confirm_tick(&job,&ops,&here,marker,now)!=AB_CONFIRM_WAIT;
         return;
