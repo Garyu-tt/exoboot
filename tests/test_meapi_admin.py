@@ -134,6 +134,39 @@ class Admin(unittest.TestCase):
         fps=(2,0,0,b"x")
         with self.assertRaises(RuntimeError):c.pcie_readiness_full(include_fps=True)
 
+    def test_ab_preflight(self):
+        calls=[];payload=words(6,0,2,0,0,3,3,1)+b"a"*32+b"b"*32
+        target=1;changed=False
+        def exchange(raw,seq):
+            op=struct.unpack_from("<I",raw,24)[0];calls.append(op)
+            if op==0x20f:
+                data=payload
+                if changed and len(calls)==3:data=words(7)+data[4:]
+                return 0,1,96,data
+            if op==0x20b:return 0,0,target,b""
+            self.fail("unexpected opcode")
+        c=Client(exchange,b"k"*32,7);c.nonce=b"n"*32
+        self.assertEqual(c.ab_preflight(b"b"*32),
+            dict(confirmed_slot="A",target_slot="B",sequence=6,
+                 sha256=(b"b"*32).hex(),activated=False))
+        self.assertEqual(calls,[0x20f,0x20b,0x20f])
+        calls.clear()
+        with self.assertRaises(ValueError):c.ab_preflight(b"c"*32)
+        self.assertEqual(calls,[0x20f])
+        calls.clear();target=0
+        with self.assertRaises(ValueError):c.ab_preflight(b"b"*32)
+        calls.clear();target=1;changed=True
+        with self.assertRaises(ValueError):c.ab_preflight(b"b"*32)
+        changed=False
+        for vals in ((6,0,1,1,0,3,3,1),(6,0,2,0,1,3,3,1),
+                     (6,0,2,0,0,3,2,1)):
+            payload=words(*vals)+b"a"*32+b"b"*32;calls.clear()
+            with self.assertRaises(ValueError):c.ab_preflight(b"b"*32)
+            self.assertEqual(calls,[0x20f])
+        # New candidate can legitimately differ from old inactive journal digest.
+        payload=words(6,0,2,0,0,3,1,1)+b"a"*32+b"b"*32
+        self.assertEqual(c.ab_preflight(b"b"*32)["target_slot"],"B")
+
     def test_ab_status(self):
         payload=words(3,1,2,0,1,3,3,0)+b"a"*32+b"b"*32
         c=Client(lambda raw,seq:(0,1,96,payload),b"k"*32,7);c.nonce=b"n"*32

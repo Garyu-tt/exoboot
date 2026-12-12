@@ -199,6 +199,24 @@ class Client:
         if code or slot>=100 or data:
             raise ValueError("invalid update preflight response")
         return slot
+    def ab_preflight(self,digest):
+        if len(digest)!=32:raise ValueError("SHA256 must be 32 bytes")
+        before=self.ab_status()
+        good=before["confirmed_slot"]
+        target="B" if good=="A" else "A"
+        if before["running_slot"]!=good or before["trial_slot"] is not None:
+            raise ValueError("A/B not in confirmed running state")
+        if not before["slots"][good]["matches_journal"]:
+            raise ValueError("confirmed slot integrity not established")
+        if before["slots"][target]["sha256"]!=digest.hex():
+            raise ValueError("inactive slot digest mismatch")
+        slot=self.update_preflight(digest)
+        if slot!="AB".index(target):
+            raise ValueError("unexpected A/B target")
+        if self.ab_status()!=before:
+            raise ValueError("A/B state changed during preflight")
+        return dict(confirmed_slot=good,target_slot=target,
+                    sequence=before["sequence"],sha256=digest.hex(),activated=False)
     def activate(self,digest):
         if len(digest)!=32:raise ValueError("SHA256 must be 32 bytes")
         self.request(words(0x205)+digest)
@@ -237,6 +255,7 @@ def main():
     stage=s.add_parser("stage");stage.add_argument("image",type=Path)
     activate=s.add_parser("activate");activate.add_argument("sha256")
     preflight=s.add_parser("update-preflight");preflight.add_argument("sha256")
+    ab_preflight=s.add_parser("ab-preflight");ab_preflight.add_argument("sha256")
     click=s.add_parser("click");click.add_argument("x",type=int);click.add_argument("y",type=int)
     pad=s.add_parser("gamepad")
     pad.add_argument("buttons",type=lambda s:int(s,0))
@@ -293,6 +312,9 @@ def main():
             print(json.dumps(c.pcie_readiness(),sort_keys=True))
         elif a.cmd=="abort":c.request(words(0x207));print("RAM upload aborted")
         elif a.cmd=="stage":print("Staged SHA256:",c.stage(a.image.read_bytes()))
+        elif a.cmd=="ab-preflight":
+            import json
+            print(json.dumps(c.ab_preflight(bytes.fromhex(a.sha256)),sort_keys=True))
         elif a.cmd=="update-preflight":
             slot=c.update_preflight(bytes.fromhex(a.sha256))
             print(f"Read-only preflight passed; backup slot={slot:02d}; not activated")
