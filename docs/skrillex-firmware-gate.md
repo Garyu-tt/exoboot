@@ -34,6 +34,32 @@ still require implementation and hardware validation.
 For the disabled native path and what the V1 trailer does and does not carry,
 see [Optional Skrillex mode](skrillex-mode.md).
 
+
+## Target recovery: what must be observed
+
+The existing [BPMP payload route](https://github.com/Garyu-tt/exoboot/blob/3e804c283210097a85d5fe94fb6c32ad7171d7e6/bootloader/main.c#L155-L232)
+patches a V1 trailer in RAM when a machine is selected, then transfers control
+through the normal payload entry. That path does not call the separate
+[Cortex-A57 start helper](https://github.com/Garyu-tt/exoboot/blob/3e804c283210097a85d5fe94fb6c32ad7171d7e6/bdk/soc/ccplex.c#L66)
+and does not establish runtime memory ownership. Do not use the A57
+`ET_REL` artifact as the input to this payload path.
+
+[Invalid opt-in configuration](https://github.com/Garyu-tt/exoboot/blob/3e804c283210097a85d5fe94fb6c32ad7171d7e6/bootloader/main.c#L940-L952) and
+[a returning payload launch](https://github.com/Garyu-tt/exoboot/blob/3e804c283210097a85d5fe94fb6c32ad7171d7e6/bootloader/main.c#L1036-L1043)
+take error/exit paths, not an automatic native boot. The native route is
+classified separately. Treat these as three separate acceptance observations
+on an authorized target, all **NOT RUN** in this source review:
+
+1. An unchanged native-disabled (`skrillex=0`) entry uses its native path.
+2. A rejected opt-in entry never records A57 entry, guest execution or a
+   successful handoff. Record the actual refusal and whether the boot menu
+   or recovery control remains available.
+3. After that refusal, a separate native-disabled launch succeeds on the
+   same target. Record the source revisions and outcome of both attempts.
+
+A successful native retry demonstrates recovery after the selected refusal,
+not automatic fallback or recovery after an executing guest.
+
 ## Matched source evidence, not a combined build (2026-12-12)
 
 | Evidence | Exact build source | Workflow and artifact ID | Archive SHA-256 |
