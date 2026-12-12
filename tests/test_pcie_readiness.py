@@ -1,7 +1,7 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools/exoboot"))
-from pcie_readiness import report,full_report,fps_report
+from pcie_readiness import report,full_report,fps_report,preparation_obstacles
 
 R=dict(board=3,chip=2,flags=185,clamp_raw=19969,plle_base=234913026,
        plle_misc=25088,plle_aux=100671600,decoded=0)
@@ -66,6 +66,22 @@ class Readiness(unittest.TestCase):
                 self.assertIsNone(rail["physical_enabled"])
         for invalid in (dict(d,sd3=256),dict(d,cfg0=True),dict(d,chip=1,board=1)):
             with self.assertRaises(ValueError):fps_report(invalid)
+
+    def test_preparation(self):
+        s=dict(S,sd3_cfg=64,statsd=7,ldo1=10,ldo1_cfg2=195)
+        c=dict(board=3,chip=2,flags=185,raw=0)
+        f=dict(board=3,chip=2,flags=185,sd3=20,ldo1=192,cfg0=40,cfg1=42,cfg2=40)
+        r=full_report(R,s,c,f)["preparation"]
+        self.assertEqual(r["obstacle_mask"],252)
+        self.assertFalse(r["register_prerequisites_met"])
+        self.assertEqual(r["authorization"],"none")
+        for flags in range(256):
+            rr=dict(R,flags=flags);ss=dict(s,flags=flags,ldo1=200,ldo1_cfg2=8)
+            cc=dict(c,flags=flags,raw=256);ff=dict(f,flags=flags)
+            got=preparation_obstacles(rr,ss,cc,ff)
+            self.assertEqual(got["obstacle_mask"],(64 if flags&192 else 0)|(128 if flags&63!=63 else 0))
+            self.assertEqual(got["register_prerequisites_met"],flags==63)
+        with self.assertRaises(ValueError):preparation_obstacles(R,s,c,dict(f,flags=0))
 
     def test_live_fps_full_report(self):
         s=dict(S,sd3_cfg=64,statsd=7,ldo1=10,ldo1_cfg2=195)

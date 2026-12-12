@@ -98,10 +98,39 @@ def fps_report(data):
                 sequencer_config=cfg,authorization="none")
 
 
+def preparation_obstacles(resource, supply, clock, fps):
+    """B01 register prerequisites, not permission or electrical evidence."""
+    chip,board,flags=identity(resource)
+    if chip!=2 or any(identity(x)!=(chip,board,flags) for x in (supply,clock,fps)):
+        raise ValueError("inconsistent UPHY preparation evidence")
+    rails=fps_report(fps)["rails"]
+    sd3,sd_cfg,status,ldo,ldo_cfg=(uint(supply,k,255) for k in
+        ("sd3","sd3_cfg","statsd","ldo1","ldo1_cfg2"))
+    raw=uint(clock,"raw",0xfffffffe)
+    checks=(
+        (sd3!=96,"sd3_selector"),
+        (bool(status&16),"sd3_power_ok"),
+        ((ldo&63)!=8,"ldo1_selector"),
+        (rails["ldo1"]["source"]==3 and ldo>>6!=3,"ldo1_mode"),
+        (not(ldo_cfg&8),"ldo1_power_ok"),
+        (not(raw&256),"management_clock_gate"),
+        (bool(flags&192),"shared_reset"),
+        ((flags&63)!=63,"private_controller"),
+        (rails["ldo1"]["source"]!=3,"ldo1_fps_control"),
+        (rails["sd3"]["source"]==3 and (sd_cfg&48)!=48,"sd3_mode"))
+    return dict(obstacles=[name for blocked,name in checks if blocked],
+                obstacle_mask=sum(1<<i for i,(blocked,_) in enumerate(checks) if blocked),
+                register_prerequisites_met=not any(blocked for blocked,_ in checks),
+                authorization="none")
+
+
 def full_report(resource, supply, clock, fps=None):
     result = report(resource, supply)
     chip,board,flags = identity(resource)
     result["fps"]=None
+    result["preparation"]=None
+    if chip==2 and supply is not None and clock is not None and fps is not None:
+        result["preparation"]=preparation_obstacles(resource,supply,clock,fps)
     if fps is not None:
         if identity(fps)!=(chip,board,flags):raise ValueError("resource and FPS observations disagree")
         decoded=fps_report(fps)
