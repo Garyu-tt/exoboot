@@ -115,8 +115,8 @@ Save it as `a57-current.zip`, then from the Skrillex source tree run the
 [offline verifier at the recorded revision](https://github.com/Garyu-tt/skrillex/blob/cf8d6200c04ead48a32f1af3c8f680386847f876/tools/verify_preos_archive.py):
 
 ```sh
-python3 tools/verify_preos_archive.py a57-current.zip \\
-  --sha256 71d939353e854c0ecaecbafadc4e73deb2fa6bedf78b453f0eeade56308e257a \\
+python3 tools/verify_preos_archive.py a57-current.zip \
+  --sha256 71d939353e854c0ecaecbafadc4e73deb2fa6bedf78b453f0eeade56308e257a \
   --source-head cf8d6200c04ead48a32f1af3c8f680386847f876
 ```
 
