@@ -36,6 +36,7 @@ jobs:
     container: devkitpro/devkitarm:20260610
     steps:
       - uses: actions/checkout@v4
+        id: firmware_checkout
         with:
           persist-credentials: false
       - name: Build actual BPMP and Nyx firmware
@@ -53,9 +54,11 @@ jobs:
           sha256sum output/hekate*.bin output/nyx.bin
       - name: Record checksums and source inside the firmware artifact
         shell: bash
+        env:
+          CHECKED_OUT_SOURCE_SHA: ${{ steps.firmware_checkout.outputs.commit }}
         run: |
           set -euo pipefail
-          source_sha=$(git rev-parse --verify HEAD)
+          source_sha=${CHECKED_OUT_SOURCE_SHA:?checkout did not return a commit}
           [[ "$source_sha" =~ ^[0-9a-f]{40}$ ]]
           test "$source_sha" = "$GITHUB_SHA"
           compiler=$("$DEVKITARM/bin/arm-none-eabi-gcc" --version | sed -n '1p')
