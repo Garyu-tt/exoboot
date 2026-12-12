@@ -328,3 +328,14 @@ diagnostic with `vmlinuz-linux 60000000 arch-prefix.elf` and require
 `LINUX_EFI_WITNESS match=1 bytes=4194304`. A pass shows only byte identity
 of the four-MiB decompression prefix at the diagnostic checkpoint, not
 GRUB, initramfs, ExitBootServices, Linux userspace, or hardware startup.
+
+### Extended Arch checkpoint (local, opt-in)
+
+For the same pinned Arch fixture, select the 6 MiB reference with
+`python3 tools/linux-efi-zstd-prefix.py --fixture arch --mib 6 vmlinuz-linux arch-6m.elf`.
+Keep the Arch LoaderCode flags above and also compile with
+`-DEXO_EFI_ENABLE_ARCH_EXTENDED_WITNESS`. Run the diagnostic with
+`vmlinuz-linux 72000000 arch-6m.elf` and require
+`LINUX_EFI_WITNESS match=1 bytes=6291456` and a budget stop at 72,000,000
+retired instructions. The additional option is disabled for the standard
+Ubuntu CI build. This compares only the prefix and is not boot acceptance.

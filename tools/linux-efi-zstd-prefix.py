@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Extract an independent 2, 3 or 4 MiB witness prefix from a pinned Ubuntu or Arch image.
+"""Extract a supported witness prefix from a pinned Ubuntu or Arch image.
 
 The default fixture is authenticated Ubuntu linux-image-6.8.0-155-generic.
 The opt-in Arch fixture is the exact 7.3.6-arch1-2 kernel; see the firmware gate notes.
@@ -26,6 +26,7 @@ DECOMPRESSED_BYTES = 66692624
 
 ARCH_KERNEL_SHA256 = "071e7c01602601f2b04af4a60fa180b103aedbba6e2c921089390b758f33e941"
 ARCH_PREFIX_SHA256 = {
+    6: "a1625251a00fe575baac82215dacc8f904587a24c197f62b236d1a850a04f7a7",
     2: "7fea48b6ec745c044ed59bc72e75d2e32e80f66d5b8286bdcf96218d8fcfc861",
     3: "db2e8a0eba66cbdd6d3f01c779ad703ba78a7613f63d06ba17f80a8db50fb488",
     4: "85438436eb7062f8a3a402ae79bc04de82bb6a3f2bac0364fa8f05867cf79508",
@@ -38,6 +39,8 @@ FIXTURES = {
 
 def prefix_for(kernel: Path, mib: int = 2, fixture: str = "ubuntu") -> bytes:
     image_bytes, kernel_hash, decompressed_bytes, prefix_hashes = FIXTURES[fixture]
+    if mib not in prefix_hashes:
+        raise ValueError(f"{fixture} fixture has no {mib} MiB reference")
     with kernel.open("rb") as stream:
         image = stream.read(image_bytes + 1)
     if len(image) != image_bytes or hashlib.sha256(image).hexdigest() != kernel_hash:
@@ -69,7 +72,7 @@ def prefix_for(kernel: Path, mib: int = 2, fixture: str = "ubuntu") -> bytes:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixture", choices=tuple(FIXTURES), default="ubuntu")
-    parser.add_argument("--mib", type=int, choices=tuple(PREFIX_SHA256), default=2)
+    parser.add_argument("--mib", type=int, choices=sorted({n for profile in FIXTURES.values() for n in profile[3]}), default=2)
     parser.add_argument("kernel", type=Path)
     parser.add_argument("prefix", type=Path)
     args = parser.parse_args()
