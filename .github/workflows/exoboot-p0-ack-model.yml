@@ -5,11 +5,15 @@ on:
       - '.github/workflows/exoboot-p0-ack-model.yml'
       - 'exoboot/core/p0_ack_model.h'
       - 'tests/exoboot_p0_ack_model.c'
+      - 'exoboot/core/p0_reservation_layout.h'
+      - 'tests/exoboot_p0_reservation_layout.c'
   pull_request:
     paths:
       - '.github/workflows/exoboot-p0-ack-model.yml'
       - 'exoboot/core/p0_ack_model.h'
       - 'tests/exoboot_p0_ack_model.c'
+      - 'exoboot/core/p0_reservation_layout.h'
+      - 'tests/exoboot_p0_reservation_layout.c'
 permissions:
   contents: read
 jobs:
@@ -26,3 +30,9 @@ jobs:
           cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
              -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_ack_model.c -o "$RUNNER_TEMP/p0-ack"
           "$RUNNER_TEMP/p0-ack"
+      - name: Check aligned P0 reservation geometry without mapping or firmware
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_reservation_layout.c -o "$RUNNER_TEMP/p0-layout"
+          "$RUNNER_TEMP/p0-layout"
