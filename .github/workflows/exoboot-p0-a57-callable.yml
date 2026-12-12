@@ -103,11 +103,35 @@ jobs:
             tests/exoboot_p0_a57_linked_geometry.c -o "$out/test-linked-geometry"
           "$out/test-linked-geometry" "$linked_entry" "$rx_va" "$rx_file" "$rx_mem" \
             "$ro_va" "$ro_file" "$ro_mem"
-          awk '
-            $8 == "exo_p0_native_return" && $4 == "FUNC" && $3 > 0 { n++ }
-            $8 == "skr_exoboot_p0_witness_v2" && $4 == "FUNC" && $3 > 0 { w++ }
-            END { exit (n != 1 || w != 1) }
-          ' "$report/symbols.txt"
+          # Qualify complete symbol spans, not just the starts asserted by the linker script.
+          python3 - "$linked_entry" "$rx_va" "$rx_file" "$report/symbols.txt" <<'PY'
+          import sys
+          from pathlib import Path
+
+          entry, rx, size = (int(field, 16) for field in sys.argv[1:4])
+          wanted = ("exo_p0_native_return", "skr_exoboot_p0_witness_v2")
+          spans = {}
+          for line in Path(sys.argv[4]).read_text().splitlines():
+              fields = line.split()
+              if not fields or fields[-1] not in wanted:
+                  continue
+              name = fields[-1]
+              if (name in spans or len(fields) != 8 or fields[3:5] != ["FUNC", "GLOBAL"]
+                      or not fields[6].isdecimal()):
+                  raise SystemExit(f"invalid CI-only function record: {name}")
+              start, length = int(fields[1], 16), int(fields[2])
+              offset = start - rx
+              if (start % 4 or length <= 0 or length % 4
+                      or offset < 0 or offset > size or length > size - offset):
+                  raise SystemExit(f"CI-only function not wholly file-backed in RX: {name}")
+              spans[name] = (start, length)
+          if set(spans) != set(wanted) or spans[wanted[0]][0] != entry:
+              raise SystemExit("missing CI-only function or incorrect entry symbol")
+          first, second = sorted(spans.values())
+          if first[0] + first[1] > second[0]:
+              raise SystemExit("overlapping CI-only functions")
+          print(f"P0 CI-only function extents: entry={spans[wanted[0]][1]} witness={spans[wanted[1]][1]}")
+          PY
           linked_digest=$(sha256sum < "$linked")
           linked_digest=${linked_digest%% *}
           [[ "$linked_digest" =~ ^[0-9a-f]{64}$ ]]
