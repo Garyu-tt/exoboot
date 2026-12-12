@@ -10,6 +10,8 @@ on:
       - 'exoboot/core/p0_native_return.h'
       - 'exoboot/arch/aarch64/p0_native_return.S'
       - 'tests/exoboot_p0_native_return.c'
+      - 'tests/exoboot_p0_alternate_stack.S'
+      - 'tests/exoboot_p0_alternate_stack.c'
       - 'exoboot/core/p0_bounded_wait.h'
       - 'bdk/soc/ccplex_p0_observe.h'
       - 'tests/exoboot_p0_bounded_wait.c'
@@ -44,6 +46,8 @@ on:
       - 'exoboot/core/p0_native_return.h'
       - 'exoboot/arch/aarch64/p0_native_return.S'
       - 'tests/exoboot_p0_native_return.c'
+      - 'tests/exoboot_p0_alternate_stack.S'
+      - 'tests/exoboot_p0_alternate_stack.c'
       - 'exoboot/core/p0_bounded_wait.h'
       - 'bdk/soc/ccplex_p0_observe.h'
       - 'tests/exoboot_p0_bounded_wait.c'
@@ -158,6 +162,10 @@ jobs:
              -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_native_return.c "$obj" \
              -o "$RUNNER_TEMP/p0-native-return"
           "$RUNNER_TEMP/p0-native-return"
+          cc -mcpu=cortex-a57 -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             tests/exoboot_p0_alternate_stack.c tests/exoboot_p0_alternate_stack.S "$obj" \
+             -o "$RUNNER_TEMP/p0-alternate-stack-NOT-FIRMWARE"
+          "$RUNNER_TEMP/p0-alternate-stack-NOT-FIRMWARE"
           cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_return_record.c \
             -o "$RUNNER_TEMP/p0-return-record-arm64"
           "$RUNNER_TEMP/p0-return-record-arm64"
