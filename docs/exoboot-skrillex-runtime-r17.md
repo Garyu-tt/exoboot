@@ -37,3 +37,20 @@ Inspected Garyu-tt/skrillex branch codex/linux-system-next:
 
 These observations refer to inspected branch files, not a verified
 combined build. No Skrillex source changes in this PR.
+
+## Bare-metal boundary in the later snapshots
+
+- The [Skrillex NRO target](https://github.com/Garyu-tt/skrillex/blob/89ab70ee34c2624208a289e4ae55c2b2769aa26b/Makefile#L411-L434)
+  links libnx. Its name is not evidence of a pre-OS executable.
+- The [native execution capability](https://github.com/Garyu-tt/skrillex/blob/89ab70ee34c2624208a289e4ae55c2b2769aa26b/source/native_code.c#L45-L53)
+  selects libnx JIT on Switch userland or executable mappings on AArch64 Linux.
+  With neither environment present it reports unavailable. The [invoke branch](https://github.com/Garyu-tt/skrillex/blob/89ab70ee34c2624208a289e4ae55c2b2769aa26b/source/native_code.c#L140-L161)
+  also refuses execution there. A pre-OS runtime needs a separate, reviewed
+  platform implementation; the existing targets cannot simply be relabelled.
+- The [receiver-only link test](https://github.com/Garyu-tt/skrillex/actions/runs/48900906131)
+  succeeded on an AArch64 object using test memory routines. It did not execute
+  guest code or link the CPU runtime against a target platform.
+- Keep a separate evidence gate for actual resident entry and current
+  ownership, including [withdrawal after preflight](https://github.com/Garyu-tt/skrillex/pull/935).
+  Without a reviewed platform implementation and authorized target evidence,
+  retain the native-only fallback and record resident execution as NOT RUN.
