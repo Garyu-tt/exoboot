@@ -90,6 +90,20 @@ class Client:
                     ldo1=ldo1,ldo1_cfg2=ldo1_cfg2,sd3_mode=(sd3_cfg>>4)&3,
                     ldo1_mode=(ldo1>>6)&3,sd3_pok=int(not(statsd&16)),
                     ldo1_pok=int(bool(ldo1_cfg2&8)))
+    def watchdog_evidence(self):
+        st,version,size,data=self.request(words(0x210,2))
+        if (version,size,len(data))!=(2,8,8):
+            raise ValueError("invalid watchdog evidence envelope")
+        ptv,config=struct.unpack("<2I",data)
+        if 0xffffffff in (ptv,config):
+            raise ValueError("invalid watchdog observation")
+        return dict(timer9_ptv_raw=ptv,wdt4_config_raw=config,
+                    timer_enable_bit=bool(ptv&(1<<31)),
+                    periodic_bit=bool(ptv&(1<<30)),
+                    timer_count_programmed=ptv&0x1fffffff,
+                    source=config&15,periods=(config>>4)&255,
+                    pmc_reset_configured=bool(config&(1<<15)),
+                    timer_ownership_verified=False,hardware_recovery_verified=False)
     def watchdog_status(self):
         st,version,size,data=self.request(words(0x210))
         if (version,size,len(data))!=(1,12,12):
@@ -259,6 +273,7 @@ def main():
     s.add_parser("pcie-fps")
     s.add_parser("ab-status")
     s.add_parser("watchdog-status")
+    s.add_parser("watchdog-evidence")
     s.add_parser("abort")
     s.add_parser("reload")
     s.add_parser("reboot")
@@ -302,6 +317,9 @@ def main():
         elif a.cmd=="pcie-supplies":
             import json
             print(json.dumps(c.pcie_supplies(),sort_keys=True))
+        elif a.cmd=="watchdog-evidence":
+            import json
+            print(json.dumps(c.watchdog_evidence(),sort_keys=True))
         elif a.cmd=="watchdog-status":
             import json
             print(json.dumps(c.watchdog_status(),sort_keys=True))

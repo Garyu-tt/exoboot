@@ -19,6 +19,15 @@ static unsigned ab_stage_mounted(u8 *,u32,const u8 *,const struct ab_state *);
 #include <libs/compr/lz4.h>
 #include <usb/usbd.h>
 #include <usb/usb_session.h>
+#include <soc/meapi_wdt_evidence.h>
+static int wdt_observe_read(void *ctx,enum wd_observation_reg reg,uint32_t *out)
+{
+    (void)ctx;
+    if(reg==WD_OBS_PTV)*out=TMR(TIMER_TMR9_TMR_PTV);
+    else if(reg==WD_OBS_CONFIG)*out=TMR(TIMER_WDT4_CONFIG);
+    else return 0;
+    return 1;
+}
 #define EXO_STAGE_MAX (2u*1024u*1024u)
 #define EXO_STAGE_CHUNK 4096u
 static u8 rx[USB_EP_BUFFER_ALIGN] __attribute__((aligned(USB_EP_BUFFER_ALIGN)));
@@ -553,6 +562,12 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
             *st=ML_OK;*a=1;*b=sizeof words;return sizeof words;
         }break;
     case MA_WATCHDOG_STATUS:
+        if(n==8&&exo_cmd_get(q+4)==2){
+            struct wd_observation v;
+            if(!wd_observe(wdt_observe_read,NULL,&v)){*st=ML_DENIED;return 0;}
+            exo_cmd_put(out,v.ptv);exo_cmd_put(out+4,v.config);
+            *st=ML_OK;*a=2;*b=8;return 8;
+        }
         if(n==4){
             u32 words[3];
             exo_usb_watchdog_status(&words[0],&words[1],&words[2]);

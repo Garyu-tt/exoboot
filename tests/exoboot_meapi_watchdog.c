@@ -2,10 +2,30 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include "../exoboot/remote/meapi_watchdog.h"
+#include "../bdk/soc/meapi_wdt_evidence.h"
 static unsigned arms,stops;
 static void arm(void){++arms;}
 static void disarm(void){++stops;}
+static void wrong_stop(void){assert(0);}
+struct sim {unsigned calls,fail,change;};
+static int observe(void *ctx,enum wd_observation_reg r,uint32_t *v){
+    struct sim *s=ctx;++s->calls;if(s->calls==s->fail)return 0;
+    *v=(r==WD_OBS_PTV?0xc0000020u:0x8019u)^(s->calls==s->change);
+    return 1;
+}
+static void evidence_test(void){
+    struct sim s={0};struct wd_observation e={0};
+    assert(wd_observe(observe,&s,&e)&&e.ptv==0xc0000020u&&e.config==0x8019u);
+    for(unsigned i=1;i<=4;i++){
+        s=(struct sim){.fail=i};e.ptv=42;
+        assert(!wd_observe(observe,&s,&e)&&e.ptv==42);
+        s=(struct sim){.change=i};
+        assert(!wd_observe(observe,&s,&e)&&e.ptv==42);
+    }
+    puts("WDT register evidence: 4 read faults and 4 inconsistent observations PASS");
+}
 int main(void){
+    evidence_test();
     struct mw_guard g={0};
     const struct mw_ops ops={arm,disarm};
     assert(!mw_request_trial(&g,false));
@@ -21,6 +41,10 @@ int main(void){
     assert(!mw_request_trial(&g,true));
     assert(mw_begin(&g,MW_BULK,0xffffff00u,&ops));
     assert(g.armed&&!g.trial&&arms==1);
+    const struct mw_ops wrong={arm,wrong_stop};
+    assert(!mw_end(&g,MW_BULK,0x100u,NULL));
+    assert(!mw_end(&g,MW_BULK,0x100u,&wrong));
+    assert(g.armed&&!stops);
     assert(mw_end(&g,MW_BULK,0x100u,&ops));
     assert(!g.armed&&stops==1&&g.max_ms==512);
     assert(mw_begin(&g,MW_ENUM,1000,&ops));

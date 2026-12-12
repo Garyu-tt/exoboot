@@ -11,6 +11,7 @@ struct mw_guard {
     uint32_t started,completed,overruns,max_ms;
     enum mw_scope scope;
     uint8_t armed,trial;
+    void (*bound_disarm)(void);
 };
 struct mw_ops { void (*arm)(void); void (*disarm)(void); };
 
@@ -25,14 +26,17 @@ static inline int mw_begin(struct mw_guard *g,enum mw_scope scope,uint32_t now,
     /* One explicit request, at most one hardware arm. Never auto-renew. */
     if(g->trial){
         g->trial=0;
-        if(ops&&ops->arm&&ops->disarm){g->armed=1;ops->arm();}
+        if(ops&&ops->arm&&ops->disarm){g->bound_disarm=ops->disarm;g->armed=1;ops->arm();}
     }
     return 1;
 }
 static inline int mw_end(struct mw_guard *g,enum mw_scope scope,uint32_t now,
                           const struct mw_ops *ops){
     if(scope==MW_NONE||g->scope!=scope)return 0;
-    if(g->armed){ops->disarm();g->armed=0;}
+    if(g->armed){
+        if(!ops||!g->bound_disarm||ops->disarm!=g->bound_disarm)return 0;
+        g->bound_disarm();g->armed=0;g->bound_disarm=0;
+    }
     uint32_t elapsed=now-g->started;
     if(elapsed>g->max_ms)g->max_ms=elapsed;
     if(g->completed!=UINT32_MAX)++g->completed;

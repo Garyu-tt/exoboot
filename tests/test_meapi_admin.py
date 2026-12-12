@@ -167,6 +167,23 @@ class Admin(unittest.TestCase):
         payload=words(6,0,2,0,0,3,1,1)+b"a"*32+b"b"*32
         self.assertEqual(c.ab_preflight(b"b"*32)["target_slot"],"B")
 
+    def test_watchdog_evidence(self):
+        payload=words(0xc0000020,0x8019)
+        c=Client(lambda raw,seq:(0,2,8,payload),b"k"*32,7);c.nonce=b"n"*32
+        r=c.watchdog_evidence()
+        self.assertEqual((r["timer_enable_bit"],r["periodic_bit"],
+                          r["timer_count_programmed"],r["source"],r["periods"],
+                          r["pmc_reset_configured"]),(True,True,32,9,1,True))
+        self.assertFalse(r["timer_ownership_verified"])
+        self.assertFalse(r["hardware_recovery_verified"])
+        for vals in ((0xffffffff,0),(0,0xffffffff)):
+            payload=words(*vals)
+            with self.assertRaises(ValueError):c.watchdog_evidence()
+        payload=words(0,0)
+        self.assertFalse(c.watchdog_evidence()["timer_enable_bit"])
+        payload=b"x"
+        with self.assertRaises(ValueError):c.watchdog_evidence()
+
     def test_watchdog_status(self):
         payload=words(250,2,5001)
         c=Client(lambda raw,seq:(0,1,12,payload),b"k"*32,7);c.nonce=b"n"*32
