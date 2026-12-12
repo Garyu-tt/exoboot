@@ -199,3 +199,34 @@ confirmed cleanup, then explicitly release CPU0 and test a separate native
 retry. A timed-out or unreadable acknowledgement must not count as that
 release. The source review changes no allocator, boot path or protection;
 physical entry, cleanup and native retry are **NOT RUN**.
+
+## Revision-specific first board receipt
+
+Select one verified revision for the first run, not an interchangeable
+"Tegra X1" target. The [existing CPU0 power paths](https://github.com/Garyu-tt/exoboot/blob/b7cf90e9f740a4a4a3cbb63f0ea7e967e722d83d/bdk/soc/ccplex.c#L31-L65)
+both start CPU0, but use MAX77621 (`REGULATOR_CPU0`) on T210 and MAX77812
+(`REGULATOR_CPU1`) on T210B01, with different shutdown paths. An observation for either revision cannot qualify the other.
+The existing [PMIC helper](https://github.com/Garyu-tt/exoboot/blob/b7cf90e9f740a4a4a3cbb63f0ea7e967e722d83d/bdk/power/max7762x.c#L135-L146)
+can exhaust retries without returning that failure. Neither its return code
+nor any host Linux witness constitutes physical power or cleanup evidence.
+
+| Gate | Required evidence | Refuse if |
+| --- | --- | --- |
+| Before any guest launch | Exact build and board revision, new attempt and reservation generation, exclusive CPU0/RAM/I2C/cache ownership and a separately preserved Native recovery route | Unknown revision, existing owner, no bounded reservation, or absent recovery baseline |
+| Before starting each I2C transaction | Fresh controller configuration completed and controller idle under the exclusive bus owner | Configuration timeout or busy/unreadable controller; do not start the transaction |
+| Before releasing CPU0 reset | Checked transaction and fresh PMIC/rail readback validated for the selected board revision | Transport failure, PMIC NACK, exhausted retry, or missing/mismatched rail readback; never clear reset or publish READY |
+| Before guest execution | Board-observed power, bounded repair and cache completion, CPU0 entry, and matching native return receipt before the fixed translated AMD64 test | Reset release without entry/receipt, stale identity, invalid cache result, or missing coherency/visibility proof |
+| After any possibly applied power change | Verified reset/quiescence, reconciled affected rails, no pending controller/cache/DMA access, and confirmation that the previous owner can resume | Timeout, missing or stale cleanup observation, or unverifiable ownership; keep resources quarantined and do not attempt Native retry |
+| Independent Native retry | A separate attempt after verified cleanup, on the same revision, using the preserved Native path | Same failed attempt, inability to verify cleanup, or no evidence Native runs independently |
+
+A future test must distinguish failure before power, failure after a partial
+power change, and failure after CPU0 is released; none implies another system
+is safe to start. Host faults are useful before device testing; never induce
+these on a physical board before the recovery procedure is accepted. The
+current I2C5 observer is read-only and has no caller. It does not start the
+transaction, verify actual regulator state, or recover the controller.
+
+Record build IDs, board revision, stage, return code, exact attempt identity,
+cleanup result, and the independent Native outcome without storing device
+identifiers or credentials. A TAP stream or Linux result is not a physical
+receipt. Publish all unexecuted stages as **NOT RUN**; keep `skrillex=0`.
