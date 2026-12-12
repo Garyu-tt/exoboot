@@ -127,8 +127,42 @@ static int fixed_load_claim_cases(void)
     return 0;
 }
 
+static int fixed_image_claim_cases(void)
+{
+    const struct exo_p0_span window = {0x200000,0x6000};
+    const uint64_t g = 4096;
+    const struct exo_p0_fixed_image_claim original = {
+        {0x201000,0x1104,0x1800,{0x201000,0x2000},{0x202104,0x6fc}},
+        {0x204000,0,0x1000,{0x204000,0x1000},{0x204000,0x1000}},
+        0x202100
+    };
+    struct exo_p0_fixed_image_claim p = original;
+    CHECK(exo_p0_check_fixed_image_claim(window,g,p));
+    p.linked_entry += 4;
+    CHECK(!exo_p0_check_fixed_image_claim(window,g,p)); /* zero fill */
+    p = original; p.linked_entry++;
+    CHECK(!exo_p0_check_fixed_image_claim(window,g,p));
+    p = original; p.linked_entry = p.readonly.linked_address;
+    CHECK(!exo_p0_check_fixed_image_claim(window,g,p));
+    p = original; p.linked_entry = p.executable.linked_address-4;
+    CHECK(!exo_p0_check_fixed_image_claim(window,g,p));
+    p = original;
+    p.readonly.linked_address = p.readonly.mapping.base = p.readonly.zero_tail.base = 0x202000;
+    CHECK(exo_p0_check_fixed_load_claim(window,g,p.readonly));
+    CHECK(!exo_p0_check_fixed_image_claim(window,g,p)); /* contained alone, but aliases RX */
+    p.readonly.linked_address = p.readonly.mapping.base = p.readonly.zero_tail.base = 0x203000;
+    CHECK(exo_p0_check_fixed_image_claim(window,g,p)); /* adjacency is valid */
+    p = original; p.executable.file_bytes--;
+    p.executable.zero_tail.base--; p.executable.zero_tail.length++;
+    CHECK(exo_p0_check_fixed_load_claim(window,g,p.executable));
+    CHECK(!exo_p0_check_fixed_image_claim(window,g,p)); /* partial first instruction */
+    puts("P0 fixed image claim: shared window, disjoint spans and complete file-backed entry checked");
+    return 0;
+}
+
 int main(void)
 {
+    CHECK(fixed_image_claim_cases() == 0);
     CHECK(fixed_load_claim_cases() == 0);
     CHECK(call_storage_cases() == 0);
     CHECK(linked_layout_cases() == 0);
