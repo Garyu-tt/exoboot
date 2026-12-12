@@ -74,6 +74,9 @@ jobs:
           /tmp/exo-uphy-b01
           cc -std=c11 -O2 -Wall -Wextra -Werror -Ibdk/net tests/exoboot_meapi_uphy_bdk.c bdk/net/meapi_uphy_bdk.c -o /tmp/exo-uphy-bdk
           /tmp/exo-uphy-bdk
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_nyx_ab.c -o /tmp/exo-nyx-ab
+          /tmp/exo-nyx-ab
+          python3 -B tests/test_nyx_ab_init.py
           python3 -B tests/test_uphy_trace.py
           cc -std=c11 -O2 -Wall -Wextra -Werror -Ibdk tests/exoboot_meapi_pcie_handoff.c bdk/net/meapi_pcie_handoff.c -o /tmp/exo-pcie-handoff
           /tmp/exo-pcie-handoff

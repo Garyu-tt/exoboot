@@ -9,6 +9,9 @@
 #include "../../exoboot/remote/meapi_admin.h"
 #include "../../exoboot/remote/meapi_update.h"
 #include "../../exoboot/core/nyx_boot_sd.h"
+#include "../../exoboot/core/nyx_ab_sd.h"
+extern volatile nyx_storage_t *nyx_str;
+static unsigned ab_stage_mounted(u8 *,u32,const u8 *,const struct ab_state *);
 #include "../../exoboot/remote/meapi_pad.h"
 #include "../../exoboot/remote/meapi_screen_pack.h"
 #include "../../exoboot/remote/meapi_delta.h"
@@ -78,6 +81,13 @@ static unsigned exo_stage(u8 *buf,u32 len,u32 slot,const u8 *sha){
     if(mount_here&&sd_mount())return EXO_IO;
     unsigned status=EXO_IO;
     FIL f; UINT n=0; FRESULT fr;
+    if(slot==1){
+        struct ab_state r[2];int i=ab_load(r);
+        if(i!=-1){
+            status=i<0?EXO_BUSY:ab_stage_mounted(buf,len,sha,&r[i]);
+            goto done;
+        }
+    }
     if(f_stat(dst[slot],NULL)!=FR_NO_FILE)goto done;
     fr=f_open(&f,part[slot],FA_WRITE|FA_CREATE_NEW);
     if(fr!=FR_OK)goto done;
@@ -341,6 +351,47 @@ static struct ma_act_report admin_read_image(const char *path,u8 *buf,u32 *size,
     if(se_sha_hash_256_oneshot(digest,buf,*size))return ma_result(ACT_HASH_FAILED,0);
     return ma_result(ACT_OK,0);
 }
+static int ab_running_good(const struct ab_state *s){
+    return ab_valid(s)&&s->trial==AB_NONE&&
+        nyx_str->rsdv0[AB_RUNTIME_OFFSET]==0xa0+s->good;
+}
+static unsigned ab_stage_mounted(u8 *buf,u32 len,const u8 *sha,const struct ab_state *s){
+    if(!ab_running_good(s)||s->seq==UINT32_MAX)return EXO_BUSY;
+    u8 *check=malloc(MA_MAX_IMAGE);if(!check)return EXO_IO;
+    u8 digest[32] __attribute__((aligned(64)));u32 size;
+    struct ma_act_report v=admin_read_image(ab_image(s->good),check,&size,digest);
+    free(check);
+    if(v.code||!ma_equal(digest,s->digest[s->good],32))return EXO_HASH;
+    const char *path=ab_image(1-s->good);
+    FIL f;UINT put=0;FRESULT fr=f_open(&f,path,FA_WRITE|FA_CREATE_ALWAYS);
+    if(fr!=FR_OK)return EXO_IO;
+    fr=f_write(&f,buf,len,&put);
+    if(fr==FR_OK&&put==len)fr=f_sync(&f);
+    FRESULT cl=f_close(&f);
+    if(fr!=FR_OK||cl!=FR_OK||put!=len)return EXO_IO;
+    check=malloc(MA_MAX_IMAGE);if(!check)return EXO_IO;
+    v=admin_read_image(path,check,&size,digest);
+    free(check);
+    return !v.code&&size==len&&ma_equal(digest,sha,32)?EXO_OK:EXO_HASH;
+}
+static struct ma_act_report ab_activate_mounted(const u8 *expected,bool dry_run,
+    const struct ab_state *s,unsigned index){
+    if(!ab_running_good(s)||s->seq==UINT32_MAX)return ma_result(ACT_BUSY,0);
+    u8 *buf=malloc(MA_MAX_IMAGE);if(!buf)return ma_result(ACT_NO_MEMORY,0);
+    u8 digest[32] __attribute__((aligned(64)));u32 size;
+    struct ma_act_report v=admin_read_image(ab_image(s->good),buf,&size,digest);
+    if(v.code||!ma_equal(digest,s->digest[s->good],32)){v=ma_result(ACT_VERIFY_OLD_FAILED,0);goto done;}
+    unsigned slot=1-s->good;
+    v=admin_read_image(ab_image(slot),buf,&size,digest);
+    if(v.code)goto done;
+    if(!ma_equal(digest,expected,32)){v=ma_result(ACT_HASH_MISMATCH,0);goto done;}
+    struct ab_state next;
+    if(!ab_arm(&next,s,digest)){v=ma_result(ACT_BUSY,0);goto done;}
+    if(!dry_run&&!ab_store(1-index,&next)){v=ma_result(ACT_PROMOTE_FAILED,0);goto done;}
+    v=ma_result(ACT_OK,slot);
+done:
+    free(buf);return v;
+}
 static struct ma_act_report admin_check_image(void *opaque,const char *path,bool old)
 {
     struct admin_update_ctx *c=opaque;
@@ -375,6 +426,11 @@ static struct ma_act_report admin_activate(const u8 *expected,bool dry_run)
     struct ma_act_report v=ma_result(ACT_SD_ERROR,0);
     u8 actual[32] __attribute__((aligned(64)));
     if(mount_here&&sd_mount())return v;
+    struct ab_state r[2];int j=ab_load(r);
+    if(j!=-1){
+        v=j<0?ma_result(ACT_BOOT_TRACKED,2):ab_activate_mounted(expected,dry_run,&r[j],j);
+        goto done;
+    }
     u8 tracked_digest[32];
     int tracked=nb_read(NB_MANIFEST,tracked_digest,sizeof tracked_digest);
     if(tracked){v=ma_result(ACT_BOOT_TRACKED,tracked==1?0:1);goto done;}

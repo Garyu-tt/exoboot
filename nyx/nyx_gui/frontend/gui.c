@@ -49,6 +49,7 @@
 #include "../../../exoboot/storage/partition_inspect.h"
 #include "../../../exoboot/remote/export.h"
 #include "../../../exoboot/core/nyx_boot_sd.h"
+#include "../../../exoboot/core/nyx_ab_sd.h"
 #include <exo_ui_theme.h>
 #include <usb/usbd.h>
 #include <net/meapi_wlan.h>
@@ -3625,6 +3626,19 @@ static void _exo_boot_confirm_tick(void)
     struct nb_state handoff,records[2],next;
     for(unsigned i=0;i<sizeof handoff;i++){
         ((u8 *)&handoff)[i]=nyx_str->rsdv0[i];nyx_str->rsdv0[i]=0;
+    }
+    struct ab_state ab,r[2],confirmed;
+    for(unsigned i=0;i<sizeof ab;i++){
+        ((u8 *)&ab)[i]=nyx_str->rsdv0[AB_HANDOFF_OFFSET+i];
+        nyx_str->rsdv0[AB_HANDOFF_OFFSET+i]=0;
+    }
+    if(ab_valid(&ab)&&ab.trial!=AB_NONE){
+        bool here=!sd_get_card_mounted();
+        if(here&&sd_mount())return;
+        int j=ab_load(r);
+        if(j>=0&&ab_confirm(&confirmed,&r[j],&ab))ab_store(1-j,&confirmed);
+        if(here)sd_unmount();
+        return;
     }
     if(!nb_valid(&handoff)||!handoff.pending)return;
     bool mounted_here=!sd_get_card_mounted();

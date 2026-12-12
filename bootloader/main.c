@@ -25,6 +25,7 @@
 #include "config.h"
 #include "../exoboot/core/nyx_recovery.h"
 #include "../exoboot/core/nyx_boot_sd.h"
+#include "../exoboot/core/nyx_ab_sd.h"
 #include "skrillex_route.h"
 #include "gfx/logos.h"
 #include "gfx/tui.h"
@@ -671,6 +672,44 @@ static void *_nyx_recovery_read(void *ctx, int slot)
     return image;
 }
 
+static u8 *_nyx_ab_read(unsigned slot,const uint8_t *digest)
+{
+    FIL f;if(slot>1||f_open(&f,ab_image(slot),FA_READ)!=FR_OK)return NULL;
+    u32 size=f_size(&f);u8 *p=NULL;UINT got=0;
+    if(size>=EXO_NYX_MIN_SIZE&&size<=EXO_NYX_MAX_SIZE)p=malloc(size);
+    FRESULT fr=p?f_read(&f,p,size,&got):FR_INVALID_PARAMETER;
+    FRESULT cl=f_close(&f);u8 actual[32] __attribute__((aligned(64)));
+    if(fr!=FR_OK||cl!=FR_OK||got!=size||!exo_nyx_valid(p,size)||
+       se_sha_hash_256_oneshot(actual,p,size)||memcmp(actual,digest,32)){
+        free(p);return NULL;
+    }
+    return p;
+}
+static u8 *_nyx_ab_select(struct ab_state *handoff,unsigned *boot_slot)
+{
+    struct ab_state r[2],next;int i=ab_load(r);
+    if(i<0)return NULL;
+    struct ab_state *s=&r[i];
+    /* Never launch an experimental image without a verified fallback. */
+    u8 *good=_nyx_ab_read(s->good,s->digest[s->good]);
+    if(!good)return NULL;
+    *boot_slot=s->good;
+    if(s->trial!=AB_NONE){
+        if(s->tries&&ab_attempt(&next,s)){
+            u8 *p=_nyx_ab_read(s->trial,s->digest[s->trial]);
+            if(p){
+                if(ab_store(1-i,&next)){
+                    free(good);*handoff=next;*boot_slot=s->trial;return p;
+                }
+                free(p);
+                /* Uncertain metadata write: no second write. */
+                return good;
+            }
+        }
+        if(ab_rollback(&next,s))ab_store(1-i,&next);
+    }
+    return good;
+}
 static void _nyx_load_run()
 {
     if(!sd_get_card_mounted())return;
@@ -678,7 +717,18 @@ static void _nyx_load_run()
     struct nb_state handoff={0};
     /* rsdv0 is an unused ABI-preserved region shared with Nyx. */
     for(unsigned i=0;i<sizeof handoff;i++)nyx_str->rsdv0[i]=0;
-    u8 *nyx=exo_nyx_select(&handoff,_nyx_recovery_read,&slot);
+    struct ab_state ab={0};
+    unsigned boot_slot=AB_NONE;
+    for(unsigned i=0;i<sizeof ab;i++)nyx_str->rsdv0[AB_HANDOFF_OFFSET+i]=0;
+    nyx_str->rsdv0[AB_RUNTIME_OFFSET]=0;
+    u8 *nyx=_nyx_ab_select(&ab,&boot_slot);
+    slot=EXO_NYX_NONE;
+    if(nyx&&boot_slot<2){
+        nyx_str->rsdv0[AB_RUNTIME_OFFSET]=(u8)(0xa0+boot_slot);
+        if(ab_valid(&ab))for(unsigned i=0;i<sizeof ab;i++)
+            nyx_str->rsdv0[AB_HANDOFF_OFFSET+i]=((u8 *)&ab)[i];
+    }
+    if(!nyx)nyx=exo_nyx_select(&handoff,_nyx_recovery_read,&slot);
     if(slot==EXO_NYX_ACTIVE&&nb_valid(&handoff))
         for(unsigned i=0;i<sizeof handoff;i++)nyx_str->rsdv0[i]=((u8 *)&handoff)[i];
     if(!nyx){

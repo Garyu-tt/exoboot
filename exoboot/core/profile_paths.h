@@ -9,6 +9,10 @@
 #define EXO_NYX_NATIVE_TAG 0x4eu
 #if EXO_STORAGE_PROFILE == EXO_PROFILE_SAFE
 #define EXO_NYX_TAG EXO_NYX_SAFE_TAG
+#define EXO_AB_A "bootloader/sys/exoboot-safe-nyx-a.bin"
+#define EXO_AB_B "bootloader/sys/exoboot-safe-nyx-b.bin"
+#define EXO_AB_META0 "exoboot/safe-nyx-ab.0"
+#define EXO_AB_META1 "exoboot/safe-nyx-ab.1"
 #define EXO_NYX_PATH "bootloader/sys/exoboot-safe-nyx.bin"
 #define EXO_NYX_STAGE "exoboot/safe-usb-nyx.bin"
 #define EXO_NYX_PART "exoboot/safe-usb-nyx.part"
@@ -18,6 +22,10 @@
 #define EXO_BOOT_JOURNAL1 "exoboot/safe-nyx-boot.1"
 #else
 #define EXO_NYX_TAG EXO_NYX_NATIVE_TAG
+#define EXO_AB_A "bootloader/sys/exoboot-nyx-a.bin"
+#define EXO_AB_B "bootloader/sys/exoboot-nyx-b.bin"
+#define EXO_AB_META0 "exoboot/nyx-ab.0"
+#define EXO_AB_META1 "exoboot/nyx-ab.1"
 #define EXO_NYX_PATH "bootloader/sys/exoboot-nyx.bin"
 #define EXO_NYX_STAGE "exoboot/usb-nyx.bin"
 #define EXO_NYX_PART "exoboot/usb-nyx.part"
