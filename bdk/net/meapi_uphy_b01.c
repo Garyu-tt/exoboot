@@ -1,0 +1,82 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+/* Adapted from Switchroot xusb-tegra210.c, blob
+ * 03b740cfeebf4d5053dcc91f8f6675e4befe6add.
+ * Copyright (c) 2014-2019 NVIDIA CORPORATION.
+ * Copyright (C) 2015 Google, Inc.
+ * Copyright (C) 2022-2023 CTCaer.
+ */
+#include "meapi_uphy_b01.h"
+#define BIT(n) (UINT32_C(1)<<(n))
+static enum ub_result read_reg(const struct ub_ops *o,void *c,enum ub_reg r,uint32_t *v)
+{
+    if(!o->ready(c))return UB_BLOCKED;
+    if(!o->read(c,r,v)||*v==UINT32_MAX)return UB_IO;
+    return UB_OK;
+}
+static enum ub_result write_reg(const struct ub_ops *o,void *c,enum ub_reg r,uint32_t v)
+{
+    if(!o->ready(c))return UB_BLOCKED;
+    return o->write(c,r,v)?UB_OK:UB_IO;
+}
+static enum ub_result modify(const struct ub_ops *o,void *c,enum ub_reg r,uint32_t clear,uint32_t set)
+{
+    uint32_t v;
+    enum ub_result e=read_reg(o,c,r,&v);
+    return e==UB_OK?write_reg(o,c,r,(v&~clear)|set):e;
+}
+static enum ub_result delay(const struct ub_ops *o,void *c)
+{
+    if(!o->ready(c))return UB_BLOCKED;
+    return o->wait_us(c,10)?UB_OK:UB_IO;
+}
+static enum ub_result poll(const struct ub_ops *o,void *c,enum ub_reg r,uint32_t bit,unsigned expected)
+{
+    /* Upstream 100 ms polling budget; 10 us minimum per wait. */
+    for(unsigned i=0;i<=10000;i++){
+        uint32_t v;
+        enum ub_result e=read_reg(o,c,r,&v);
+        if(e!=UB_OK)return e;
+        if(!!(v&bit)==expected)return UB_OK;
+        if(i==10000)break;
+        e=delay(o,c);if(e!=UB_OK)return e;
+    }
+    return UB_TIMEOUT;
+}
+#define STEP(expr) do{enum ub_result e=(expr);if(e!=UB_OK)return e;}while(0)
+enum ub_result ub_calibrate(struct ub_session *s,const struct ub_ops *o,void *c)
+{
+    static const uint32_t init[]={0x09020000u,0x09037051u,0x09250130u,0x091e0017u};
+    if(!s||!o||!o->ready||!o->read||!o->write||!o->wait_us||s->attempted||s->complete)return UB_INVALID;
+    if(!o->ready(c))return UB_BLOCKED;
+    s->attempted=1;
+    /* Require idle calibration status and an unlocked, disabled PLL.
+     * A running USB-owned PLL is not ours to reconfigure. */
+    uint32_t v;
+    STEP(read_reg(o,c,UB_CTL1,&v));if(v&(BIT(15)|BIT(3)))return UB_BLOCKED;
+    STEP(read_reg(o,c,UB_CTL2,&v));if(v&(BIT(1)|BIT(0)))return UB_BLOCKED;
+    STEP(read_reg(o,c,UB_CTL8,&v));if(v&(BIT(31)|BIT(12)|BIT(13)))return UB_BLOCKED;
+    for(unsigned i=0;i<sizeof(init)/sizeof(init[0]);i++)STEP(write_reg(o,c,UB_CTL10,init[i]));
+    STEP(modify(o,c,UB_CTL1,0,BIT(4)));
+    STEP(modify(o,c,UB_CTL2,0,BIT(2)));
+    STEP(modify(o,c,UB_CTL8,0,BIT(15)));
+    STEP(modify(o,c,UB_CTL4,(3u<<12)|(15u<<4),(2u<<12)|BIT(15)));
+    STEP(modify(o,c,UB_CTL1,(3u<<16)|(255u<<20),25u<<20));
+    STEP(modify(o,c,UB_CTL1,BIT(0),0));
+    STEP(modify(o,c,UB_CTL1,3u<<1,0));
+    STEP(delay(o,c));
+    STEP(modify(o,c,UB_CTL4,0,BIT(8)));
+    STEP(modify(o,c,UB_CTL2,0,BIT(0)));
+    STEP(poll(o,c,UB_CTL2,BIT(1),1));
+    STEP(modify(o,c,UB_CTL2,BIT(0),0));
+    STEP(poll(o,c,UB_CTL2,BIT(1),0));
+    STEP(modify(o,c,UB_CTL1,0,BIT(3)));
+    STEP(poll(o,c,UB_CTL1,BIT(15),1));
+    STEP(modify(o,c,UB_CTL8,0,BIT(12)|BIT(13)));
+    STEP(poll(o,c,UB_CTL8,BIT(31),1));
+    STEP(modify(o,c,UB_CTL8,BIT(12),0));
+    STEP(poll(o,c,UB_CTL8,BIT(31),0));
+    STEP(modify(o,c,UB_CTL8,BIT(13),0));
+    /* Manual overrides intentionally remain set until the separate
+     * CAR hardware sequencer handoff is implemented and qualified. */
+    s->complete=1;return UB_OK;
+}
