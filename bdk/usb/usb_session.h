@@ -48,6 +48,32 @@ static inline int exo_usb_release(struct exo_usb_session *s, enum exo_usb_owner 
     return 1;
 }
 
+/* Testable production seam for the only safe owner retirement order.  The
+ * controller callback must perform the complete hardware teardown; ownership
+ * is released only after an exact-positive readback.  Any missing callback,
+ * invalid transition, or uncertain readback deliberately leaves the current
+ * owner latched (STOPPING after teardown has begun). */
+struct exo_usb_teardown_ops {
+    void (*controller_teardown)(void *context);
+    int (*hardware_is_quiesced)(void *context);
+};
+
+static inline int exo_usb_stop_teardown_release(
+    struct exo_usb_session *s, enum exo_usb_owner owner,
+    const struct exo_usb_teardown_ops *ops, void *context)
+{
+    if (!ops || !ops->controller_teardown || !ops->hardware_is_quiesced)
+        return 0;
+    if (!exo_usb_stopping(s, owner))
+        return 0;
+
+    ops->controller_teardown(context);
+    if (ops->hardware_is_quiesced(context) != 1)
+        return 0;
+
+    return exo_usb_release(s, owner);
+}
+
 /* Shared PADCTL/UPHY exclusion. Software ownership only, not electrical
  * qualification. The caller must serialize all transitions, prove independent
  * recovery and finish USB teardown BEFORE reserving the shared PHY.
