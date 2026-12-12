@@ -132,6 +132,30 @@ static inline int exo_p0_check_fixed_load_claim(struct exo_p0_span owned, uint64
            claim.zero_tail.length == claim.memory_bytes - claim.file_bytes;
 }
 
+/* Declaration for one fixed A57 image with RX followed by RO. These roles
+ * are expected permissions, not observations of actual page-table entries. */
+struct exo_p0_fixed_image_claim {
+    struct exo_p0_fixed_load_claim executable, readonly;
+    uint64_t linked_entry;
+};
+
+static inline int exo_p0_check_fixed_image_claim(struct exo_p0_span owned, uint64_t granule,
+    struct exo_p0_fixed_image_claim image)
+{
+    const struct exo_p0_fixed_load_claim rx = image.executable;
+    const struct exo_p0_fixed_load_claim ro = image.readonly;
+    if (!exo_p0_check_fixed_load_claim(owned,granule,rx) ||
+        !exo_p0_check_fixed_load_claim(owned,granule,ro))
+        return 0;
+    if (ro.mapping.base < rx.mapping.base + rx.mapping.length ||
+        rx.file_bytes < 4 || (image.linked_entry & 3) ||
+        image.linked_entry < rx.linked_address)
+        return 0;
+    /* The complete first A64 instruction must be file-backed, not padding
+     * or a zero-initialized tail. No instruction bytes are read or authorized. */
+    return image.linked_entry - rx.linked_address <= rx.file_bytes - 4;
+}
+
 /* Split a single already-mapped RW span for a platform witness call. Each
  * allocation has its own ABI alignment. The span holds no executable data
  * and this helper grants neither a mapping nor ownership. */
