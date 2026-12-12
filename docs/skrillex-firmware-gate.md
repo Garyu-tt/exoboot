@@ -162,3 +162,17 @@ reuse the hashes or revisions for a replacement artifact.
 No runtime pin, boot route, or platform ownership changed. The witness
 ran in Linux on an A57-targeted host build; board-owned memory, cache/MMU
 handoff, physical execution and native recovery remain **NOT RUN**.
+
+### Emitted ARM64 instructions executed on a Linux host
+
+[Skrillex run 48929228695](https://github.com/Garyu-tt/skrillex/actions/runs/48929228695)
+at `ea287884c03863aec00d27680cfc2817144bc667` ran a separate Linux test
+linked with the exact closed AMD64 object. On ARM64 it executed the emitted
+code from a fixed four-instruction AMD64 register-only block and matched all
+16 registers, the next guest PC and exit state against the interpreter. On
+x86-64 the same witness verified refusal without invoking the emitted code.
+This extends the earlier emit-only evidence; it does not change that archive.
+
+The Linux harness still owns the writable-to-executable mapping. It is not
+an Exoboot launcher or a board-owned memory or cache/MMU contract. The same
+guest result on Switch, native recovery and GRUB-to-Arch remain **NOT RUN**.
