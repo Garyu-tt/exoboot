@@ -156,6 +156,21 @@ static int check_preparation(const uint8_t *raw,size_t size){
     CHECK(p0_prepare_image(raw,size,va,back,pool,ctx,8192,compact,sizeof compact,&prepared));
     CHECK(prepared.ready&&p0_pt_verify(&prepared.layout,pool,0,&prepared.tables));
     size_t used=(size_t)prepared.layout.backing_used;
+    struct p0_image_layout large,small;
+    CHECK(p0_plan_image(raw,size,va,back,4096,ctx,65536,&large));
+    CHECK(p0_plan_image(raw,size,va,back,4096,ctx,16384,&small));
+    CHECK(large.backing_used-small.backing_used==49152);
+    for(unsigned i=0;i<P0_STACK;i++){
+        CHECK(large.region[i].va.base==small.region[i].va.base);
+        CHECK(large.region[i].va.length==small.region[i].va.length);
+        CHECK(large.region[i].backing.base==small.region[i].backing.base);
+        CHECK(large.region[i].backing.length==small.region[i].backing.length);
+    }
+    CHECK(large.region[P0_STACK].va.base==small.region[P0_STACK].va.base);
+    CHECK(large.region[P0_STACK].backing.base==small.region[P0_STACK].backing.base);
+    CHECK(small.region[P0_STACK].va.length==16384);
+    printf("Stack profile geometry: 64KiB=%llu, 16KiB=%llu backing bytes; 49152 saved PASS\n",
+        (unsigned long long)large.backing_used,(unsigned long long)small.backing_used);
     for(size_t i=0;i<sizeof compact;i++){
         uint8_t expected=i<used?0:0xa5;
         for(unsigned j=0;j<2;j++){

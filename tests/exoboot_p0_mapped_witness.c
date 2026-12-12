@@ -140,7 +140,11 @@ static int test_child(witness_fn fn,SkrP0WitnessWorkspace *w,SkrP0WitnessReceipt
  * No arbitrary guest input, fixed hardware addresses, or firmware launch.
  * The mapping hint must be honored; never overwrite an existing mapping. */
 int main(int argc,char **argv){
-    CHECK(argc==3);
+    CHECK(argc==4);
+    size_t stack_bytes=0;
+    if(!strcmp(argv[3],"16k"))stack_bytes=16384;
+    else if(!strcmp(argv[3],"64k"))stack_bytes=65536;
+    CHECK(stack_bytes);
 #if !defined(__aarch64__) || !defined(__linux__)
     fprintf(stderr,"ARM64 Linux required; no invocation\n");return 1;
 #endif
@@ -160,7 +164,12 @@ int main(int argc,char **argv){
         symbol-ep.segment[0].mapped.base<ep.segment[0].bytes);
     CHECK(p0_prepare_image(elf,(size_t)size,va,back,pool,
         (struct exo_p0_rw_request){sizeof(struct run_context),_Alignof(struct run_context)},
-        65536,compact,sizeof compact,&prep));
+        stack_bytes,compact,sizeof compact,&prep));
+    CHECK(prep.layout.region[P0_STACK].va.length==stack_bytes);
+    CHECK(prep.layout.region[P0_GUARD].va.length==4096);
+    printf("Hosted profile: stack=%zu backing=%llu table_bytes=%u guard=4096\n",
+        stack_bytes,(unsigned long long)prep.layout.backing_used,prep.tables.used*4096u);
+    CHECK(!fflush(stdout));
     CHECK(p0_pt_build(&prep.layout,pool,P0_PT_READY,&ready_snapshot));
     CHECK(p0_pt_build(&prep.layout,pool,P0_PT_EXECUTING,&exec_snapshot));
     CHECK(p0_pt_plan_delta(&prep.layout,pool,P0_PT_READY,P0_PT_EXECUTING,

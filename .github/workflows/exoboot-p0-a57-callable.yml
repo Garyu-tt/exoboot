@@ -151,7 +151,8 @@ jobs:
           cc -std=c11 -O2 -Wall -Wextra -Werror -ffreestanding -mcpu=cortex-a57 -c tests/exoboot_p0_cache_compile.c -o "$out/cache-compile.o"
           cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_linux_permissions.c -o "$out/linux-permissions"
           "$out/linux-permissions" | tee "$report/linux-permissions.txt"
-          "$out/mapped-witness" "$linked" "$symbol" | tee "$report/mapped-witness.txt"
+          "$out/mapped-witness" "$linked" "$symbol" 64k | tee "$report/mapped-witness.txt"
+          "$out/mapped-witness" "$linked" "$symbol" 16k | tee "$report/mapped-witness-16k.txt"
           linked_digest=$(sha256sum < "$linked")
           linked_digest=${linked_digest%% *}
           [[ "$linked_digest" =~ ^[0-9a-f]{64}$ ]]
