@@ -358,9 +358,9 @@ ExitBootServices, Linux initialization, or a physical Switch run.
 
 For the 16 MiB host checkpoint, use Skrillex integration commit
 `9aa56e0427fbdef5d385c342381c569afa168abf` with the same source list and
-the opt-in flags above. The default Linux EFI CI pin is unchanged:
-that older decoder stops at PREFETCHT0 before this checkpoint. Generate
-the native oracle with `--fixture arch --mib 16` and run
+the opt-in flags above. The standard Ubuntu EFI workflow does not enable
+this Arch checkpoint, even when both builds use the same Skrillex commit.
+Generate the native oracle with `--fixture arch --mib 16` and run
 `vmlinuz-linux 300000000 arch-16m.elf`. Require a budget stop after
 300,000,000 retired instructions with 12 EFI calls and
 `LINUX_EFI_WITNESS match=1 bytes=16777216`. The native reference SHA-256 is
