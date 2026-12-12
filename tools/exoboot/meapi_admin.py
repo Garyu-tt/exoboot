@@ -131,7 +131,7 @@ class Client:
                     resource=resource,supply_status=supply_status,
                     supply=supply,readiness=report(resource,supply))
 
-    def pcie_readiness_full(self):
+    def pcie_readiness_full(self, include_fps=False):
         from pcie_readiness import full_report
         result=self.pcie_readiness()
         clock=None
@@ -144,11 +144,24 @@ class Client:
                 if (exc.opcode,exc.detail_a,exc.detail_b,exc.data)!=(0x20d,0,0,b"") or exc.status not in (2,3):
                     raise
                 status={"state":"rejected","status":exc.status}
+        fps=None
+        fps_status={"state":"not_applicable" if result["resource"]["chip"]!=2 else "not_requested"}
+        if include_fps and result["resource"]["chip"]==2:
+            try:
+                fps=self.pcie_fps()
+                fps_status={"state":"received"}
+            except CommandRejected as exc:
+                if (exc.opcode,exc.detail_a,exc.detail_b,exc.data)!=(0x20e,0,0,b"") or exc.status not in (2,3):
+                    raise
+                fps_status={"state":"rejected","status":exc.status}
         if self.pcie_evidence()!=result["resource"]:
             raise ValueError("resource evidence changed during full sample")
         result["clock"]=clock
         result["clock_status"]=status
-        result["readiness"]=full_report(result["resource"],result["supply"],clock)
+        if include_fps:
+            result["fps"]=fps
+            result["fps_status"]=fps_status
+        result["readiness"]=full_report(result["resource"],result["supply"],clock,fps)
         return result
     def stage(self,image):
         if not 0xa0<=len(image)<=2*1024*1024 or image[0x98:0x9c]!=b"GCTC":
@@ -197,6 +210,7 @@ def main():
     s.add_parser("pcie-supplies")
     s.add_parser("pcie-readiness")
     s.add_parser("pcie-readiness-full")
+    s.add_parser("pcie-readiness-fps")
     s.add_parser("uphy-clock")
     s.add_parser("pcie-fps")
     s.add_parser("abort")
@@ -248,6 +262,9 @@ def main():
         elif a.cmd=="uphy-clock":
             import json
             print(json.dumps(c.uphy_clock(),sort_keys=True))
+        elif a.cmd=="pcie-readiness-fps":
+            import json
+            print(json.dumps(c.pcie_readiness_full(include_fps=True),sort_keys=True))
         elif a.cmd=="pcie-readiness-full":
             import json
             print(json.dumps(c.pcie_readiness_full(),sort_keys=True))

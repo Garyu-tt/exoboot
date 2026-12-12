@@ -115,6 +115,25 @@ class Admin(unittest.TestCase):
         calls.clear();clock=(1,0,0,b"")
         with self.assertRaises(RuntimeError):c.pcie_readiness_full()
 
+    def test_combined_fps(self):
+        calls=[]; fps=(0,1,32,words(2,185,3,20,192,40,42,40))
+        def exchange(raw,seq):
+            op=struct.unpack_from("<I",raw,24)[0];calls.append(op)
+            if op==0x208:return 0,48,0,words(0,1)
+            if op==0x20a:return 0,1,32,words(2,185,3,19969,234913026,25088,100671600,0)
+            if op==0x20c:return 0,1,32,words(2,185,3,96,64,7,10,195)
+            if op==0x20d:return 0,1,16,words(2,185,3,0)
+            if op==0x20e:return fps
+            self.fail("unexpected opcode")
+        c=Client(exchange,b"k"*32,7);c.nonce=b"n"*32
+        r=c.pcie_readiness_full(include_fps=True)
+        self.assertEqual(calls,[0x208,0x20a,0x20c,0x20d,0x20e,0x20a])
+        self.assertEqual(r["readiness"]["supplies"]["sd3"]["control"],"fps")
+        fps=(3,0,0,b"")
+        self.assertEqual(c.pcie_readiness_full(include_fps=True)["fps_status"],{"state":"rejected","status":3})
+        fps=(2,0,0,b"x")
+        with self.assertRaises(RuntimeError):c.pcie_readiness_full(include_fps=True)
+
     def test_pcie_fps(self):
         c=Client(lambda raw,seq:(0,1,32,words(2,185,3,27,248,56,58,56)),b"k"*32,7)
         c.nonce=b"n"*32

@@ -98,9 +98,26 @@ def fps_report(data):
                 sequencer_config=cfg,authorization="none")
 
 
-def full_report(resource, supply, clock):
+def full_report(resource, supply, clock, fps=None):
     result = report(resource, supply)
     chip,board,flags = identity(resource)
+    result["fps"]=None
+    if fps is not None:
+        if identity(fps)!=(chip,board,flags):raise ValueError("resource and FPS observations disagree")
+        decoded=fps_report(fps)
+        result["fps"]=decoded
+        if result["supplies"] is not None:
+            result["unverified"].remove("fps_control_source_unverified")
+            for name,rail in decoded["rails"].items():
+                supply_rail=result["supplies"][name]
+                supply_rail["control"]=rail["control"]
+                supply_rail["fps_source"]=rail["source"]
+                if rail["control"]=="fps":
+                    # Direct mode bits do not determine sequencer-controlled rails.
+                    old=name+"_mode_not_normal"
+                    if old in result["resource_observations"]:
+                        result["resource_observations"].remove(old)
+                    result["resource_observations"].append(name+"_fps_controlled")
     if chip!=2:
         if clock is not None: raise ValueError("clock format is B01 only")
         result["management_clock"]=None

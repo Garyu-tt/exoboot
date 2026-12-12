@@ -67,6 +67,22 @@ class Readiness(unittest.TestCase):
         for invalid in (dict(d,sd3=256),dict(d,cfg0=True),dict(d,chip=1,board=1)):
             with self.assertRaises(ValueError):fps_report(invalid)
 
+    def test_live_fps_full_report(self):
+        s=dict(S,sd3_cfg=64,statsd=7,ldo1=10,ldo1_cfg2=195)
+        c=dict(board=3,chip=2,flags=185,raw=0)
+        f=dict(board=3,chip=2,flags=185,sd3=20,ldo1=192,cfg0=40,cfg1=42,cfg2=40)
+        r=full_report(R,s,c,f)
+        self.assertEqual(r["supplies"]["sd3"]["control"],"fps")
+        self.assertEqual(r["supplies"]["ldo1"]["control"],"direct_mode")
+        self.assertNotIn("sd3_mode_not_normal",r["resource_observations"])
+        self.assertIn("sd3_fps_controlled",r["resource_observations"])
+        self.assertIn("ldo1_mode_not_normal",r["resource_observations"])
+        self.assertNotIn("fps_control_source_unverified",r["unverified"])
+        self.assertIn("physical_rail_voltage_unmeasured",r["unverified"])
+        self.assertEqual(r["authorization"],"none")
+        with self.assertRaises(ValueError):full_report(R,s,c,dict(f,flags=63))
+        self.assertIsNone(full_report(R,s,c)["fps"])
+
     def test_live_full_report(self):
         s=dict(S,sd3_cfg=64,statsd=7,ldo1=10,ldo1_cfg2=195)
         c=dict(board=3,chip=2,flags=185,raw=0)
