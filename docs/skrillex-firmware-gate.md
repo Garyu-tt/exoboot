@@ -82,3 +82,23 @@ Keep the inputs separate pending the final combined-build license and
 platform review. These checks do not authorize selecting, installing or
 launching either artifact on a device. The actual A57 entry, ownership,
 native recovery and guest execution remain NOT RUN.
+
+## AMD64-only Cortex-A57 diagnostic boundary
+
+The post-merge [Skrillex host run 48918609060](https://github.com/Garyu-tt/skrillex/actions/runs/48918609060) at `1386e7831cc9f6c891296fce876fe66ccd7e016c`
+uploaded the separate `skrillex-a57-amd64-only-NOT-FIRMWARE-1` archive
+(ID `16592387663`, archive SHA-256 `133fe51707b5655903f7c5c4f5efc2f575d003228f244e84c11d2f55c85ff05f`).
+Use its own `SHA256SUMS` for the files after extraction. Its recorded scope
+contains nine files annotated `GPL-2.0-or-later`; this is source inventory,
+not a combined-build licensing decision. The older mixed archive above is
+neither replaced nor interchangeable with this diagnostic.
+
+The V1 receiver and declaration at that revision are byte-identical to the
+unchanged wire pin above. The host test of the Exoboot producer at
+`75623d468830cd0d73c7f16e2cb6ea9b738af940` against that receiver passed with UBSan. The separate native ARM64
+Linux CI runner also linked the exact AMD64-only object into a host process:
+V1 decoding and scalar AMD64 evaluation passed; emitted Arm code was not
+executed. The archived object itself has no entry and excludes the Linux
+test executable. No Exoboot runtime pin, platform code, or target settings
+changed. The board-owned entry and memory contract, native recovery, and
+Switch execution remain unverified.
