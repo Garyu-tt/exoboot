@@ -1,0 +1,103 @@
+name: Exoboot signed GRUB ISO witness
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/exoboot-signed-grub-iso.yml'
+      - 'tools/verify-signed-grub-iso.sh'
+      - 'exoboot/storage/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  signed-grub-iso:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    env:
+      EXPECTED_HOST_ARCH: ${{ matrix.arch }}
+    container: debian:trixie
+    timeout-minutes: 10
+    steps:
+      - name: Install host-only fixture tools
+        run: |
+          set -eu
+          actual_arch=$(dpkg --print-architecture)
+          test "$actual_arch" = "$EXPECTED_HOST_ARCH"
+          if [ "$actual_arch" != amd64 ]; then dpkg --add-architecture amd64; fi
+          apt-get update
+          apt-get install -y --no-install-recommends bash build-essential ca-certificates dosfstools genisoimage git libssl-dev mtools python3 sbsigntool
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Garyu-tt/skrillex
+          ref: 82a7a826eed7236c8a9a9f0cea73b3762789dfda
+          path: _skr-iso-witness
+          persist-credentials: false
+      - name: Replay signed package bytes from a disposable ISO
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir=$PWD
+          fixture_dir=$(mktemp -d)
+          trap 'rm -rf -- "$fixture_dir"' EXIT
+          cd "$fixture_dir"
+          apt-get download 'grub-efi-amd64-signed:amd64=1+2.12+9+deb13u4' 'shim-unsigned:amd64=16.1-2~deb13u1'
+          dpkg-deb -x grub-efi-amd64-signed_*.deb grub
+          dpkg-deb -x shim-unsigned_*.deb shim
+          image=$fixture_dir/grub/usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed
+          ca=$fixture_dir/shim/usr/share/shim/debian-uefi-ca.der
+          runner=$source_dir/tools/verify-signed-grub-iso.sh
+          skr=$source_dir/_skr-iso-witness
+          bash "$runner" "$image" "$ca" "$skr"
+          make -s -j2 -C "$skr" build/debian-grub-entry build/debian-grub-map
+          /usr/bin/python3 "$skr/experiments/efi_host/test_debian_grub_preflight.py" --next-service "$image" "$ca"
+          check_rejection() {
+            local input=$1 anchor=$2 expected=$3 status=0
+            bash "$runner" "$input" "$anchor" "$skr" >reject.log 2>&1 || status=$?
+            if [[ "$status" != 1 ]] || ! grep -Fx "input digest mismatch: $expected" reject.log ||
+                grep -Eq '^Signature verification OK|^Exoboot FAT|^Entry stop:|^Entry runtime query:|^Signed GRUB ISO bridge witness passed' reject.log; then
+              cat reject.log
+              return 1
+            fi
+            grep -Fx "input digest mismatch: $expected" reject.log
+          }
+          printf '%s\n' 'not the Debian CA' > "$fixture_dir/wrong CA.der"
+          check_rejection "$image" "$fixture_dir/wrong CA.der" "$fixture_dir/wrong CA.der"
+          cp "$image" "$fixture_dir/changed.efi"
+          python3 -c 'import sys; f=open(sys.argv[1],"r+b"); f.seek(4096); b=f.read(1); f.seek(4096); f.write(bytes([b[0]^1])); f.close()' "$fixture_dir/changed.efi"
+          check_rejection "$fixture_dir/changed.efi" "$ca" "$fixture_dir/changed.efi"
+          # Corrupt only the media copy, after the original input's digest is checked.
+          mkdir "$fixture_dir/corrupt-media-bin"
+          real_mcopy=$(command -v mcopy)
+          cat >"$fixture_dir/corrupt-media-bin/mcopy" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          [[ "$#" == 4 && "$1" == -i && "$4" == ::/EFI/BOOT/BOOTX64.EFI ]]
+          copy=$(mktemp)
+          trap 'rm -f -- "$copy"' EXIT
+          cp -- "$3" "$copy"
+          python3 -c 'import sys; f=open(sys.argv[1],"r+b"); f.seek(4096); b=f.read(1); f.seek(4096); f.write(bytes([b[0]^1])); f.close()' "$copy"
+          "$REAL_MCOPY" "$1" "$2" "$copy" "$4"
+          SH
+          chmod +x "$fixture_dir/corrupt-media-bin/mcopy"
+          status=0
+          LC_ALL=C REAL_MCOPY="$real_mcopy" PATH="$fixture_dir/corrupt-media-bin:$PATH" \
+            bash "$runner" "$image" "$ca" "$skr" >corrupt-media.log 2>&1 || status=$?
+          if [[ "$status" != 1 ]] ||
+              ! grep -Fx 'Exoboot FAT16 ISO extraction: 2684352 bytes' corrupt-media.log ||
+              ! grep -E 'differ: (byte|char) 4097([, ]|$)' corrupt-media.log ||
+              grep -Eq '^Signature verification OK|^Entry stop:|^Entry runtime query:|^Signed GRUB ISO bridge witness passed' corrupt-media.log; then
+            cat corrupt-media.log
+            exit 1
+          fi
