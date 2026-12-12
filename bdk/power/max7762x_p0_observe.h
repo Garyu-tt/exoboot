@@ -4,7 +4,7 @@
 #include <utils/types.h>
 #include "../../exoboot/core/p0_pmic_config_receipt.h"
 
-#if defined(EXO_PMIC_P0_OBSERVER)
+#if defined(EXO_PMIC_P0_OBSERVER) || defined(EXO_CCPLEX_CHECKED_POWER)
 /* Select the CPU enable configuration field from the existing platform table.
  * Exact chip identity is provided by the owner. T210B01 reuses the existing
  * fuse-based address selection. No PMIC transaction or selector write. */

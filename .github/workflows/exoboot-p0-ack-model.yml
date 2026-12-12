@@ -26,6 +26,12 @@ on:
       - 'tests/exoboot_p0_ccplex_compile.c'
       - 'exoboot/core/p0_ccplex_power.h'
       - 'tests/exoboot_p0_ccplex_power.c'
+      - 'exoboot/core/p0_ccplex_checked.h'
+      - 'tests/exoboot_p0_ccplex_checked.c'
+      - 'bdk/soc/ccplex.c'
+      - 'bdk/soc/ccplex.h'
+      - 'bdk/soc/clock.h'
+      - 'docs/exoboot-ccplex-checked.md'
       - 'exoboot/core/p0_return_record.h'
       - 'tests/exoboot_p0_return_record.c'
       - 'tests/exoboot_p0_return_record_compile.c'
@@ -70,6 +76,12 @@ on:
       - 'tests/exoboot_p0_ccplex_compile.c'
       - 'exoboot/core/p0_ccplex_power.h'
       - 'tests/exoboot_p0_ccplex_power.c'
+      - 'exoboot/core/p0_ccplex_checked.h'
+      - 'tests/exoboot_p0_ccplex_checked.c'
+      - 'bdk/soc/ccplex.c'
+      - 'bdk/soc/ccplex.h'
+      - 'bdk/soc/clock.h'
+      - 'docs/exoboot-ccplex-checked.md'
       - 'exoboot/core/p0_return_record.h'
       - 'tests/exoboot_p0_return_record.c'
       - 'tests/exoboot_p0_return_record_compile.c'
@@ -145,6 +157,12 @@ jobs:
           cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
              -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_ccplex_power.c -o "$RUNNER_TEMP/p0-power"
           "$RUNNER_TEMP/p0-power"
+      - name: Inject every checked CCPLEX start and stop failure
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_ccplex_checked.c -o "$RUNNER_TEMP/p0-ccplex-checked"
+          "$RUNNER_TEMP/p0-ccplex-checked"
       - name: Verify the P0 return record as a stable byte snapshot
         run: |
           set -eu
@@ -217,6 +235,28 @@ jobs:
           "$DEVKITARM/bin/arm-none-eabi-gcc" -march=armv4t -mtune=arm7tdmi -mthumb \
              -std=gnu11 -ffreestanding -Wall -Wextra -Werror -Ibdk -c \
              tests/exoboot_p0_ccplex_compile.c -o "$RUNNER_TEMP/p0-observer-NOT-FIRMWARE.o"
+          "$DEVKITARM/bin/arm-none-eabi-gcc" -march=armv4t -mtune=arm7tdmi -mthumb \
+             -std=gnu11 -O2 -ffreestanding -Wall -Wextra -Werror -Ibdk \
+             -DEXO_CCPLEX_CHECKED_POWER -c \
+             bdk/soc/ccplex.c -o "$RUNNER_TEMP/p0-ccplex-checked-NOT-FIRMWARE.o"
+          "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only "$RUNNER_TEMP/p0-ccplex-checked-NOT-FIRMWARE.o" \
+             | grep -E ' T ccplex_boot_cpu0_checked$'
+          "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only "$RUNNER_TEMP/p0-ccplex-checked-NOT-FIRMWARE.o" \
+             | grep -E ' T ccplex_powergate_cpu0_checked$'
+          "$DEVKITARM/bin/arm-none-eabi-gcc" -march=armv4t -mtune=arm7tdmi -mthumb \
+             -std=gnu11 -O2 -ffreestanding -Wall -Wextra -Werror -Ibdk \
+             -DEXO_CCPLEX_CHECKED_POWER -c bdk/power/max7762x.c \
+             -o "$RUNNER_TEMP/p0-ccplex-pmic-checked-NOT-FIRMWARE.o"
+          "$DEVKITARM/bin/arm-none-eabi-ld" -r \
+             "$RUNNER_TEMP/p0-ccplex-checked-NOT-FIRMWARE.o" \
+             "$RUNNER_TEMP/p0-ccplex-pmic-checked-NOT-FIRMWARE.o" \
+             -o "$RUNNER_TEMP/p0-ccplex-checked-link-NOT-FIRMWARE.o"
+          ! "$DEVKITARM/bin/arm-none-eabi-nm" -u \
+             "$RUNNER_TEMP/p0-ccplex-checked-link-NOT-FIRMWARE.o" \
+             | grep -Eq ' U max7762x_p0_cpu_enable_field$'
+          "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only \
+             "$RUNNER_TEMP/p0-ccplex-checked-link-NOT-FIRMWARE.o" \
+             | grep -E ' T max7762x_p0_cpu_enable_field$'
           "$DEVKITARM/bin/arm-none-eabi-gcc" -march=armv4t -mtune=arm7tdmi -mthumb \
              -std=gnu11 -O2 -ffreestanding -Wall -Wextra -Werror -c \
              tests/exoboot_p0_return_record_compile.c -o "$RUNNER_TEMP/p0-return-record-NOT-FIRMWARE.o"
