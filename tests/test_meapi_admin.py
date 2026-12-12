@@ -78,17 +78,31 @@ class Admin(unittest.TestCase):
         c=Client(exchange,b"k"*32,7);c.nonce=b"n"*32
         got=c.pcie_readiness()
         self.assertEqual(calls,[0x208,0x20a,0x20c])
-        self.assertEqual(got["supply_status"],{"state":"denied","status":3})
+        self.assertEqual(got["supply_status"],{"state":"rejected","status":3,"protocol_status":"bad_request"})
         self.assertEqual(got["readiness"]["link_state"],"not_observed")
         self.assertEqual(got["readiness"]["authorization"],"none")
         response=(0,1,32,words(2,185,3,96,48,0,200,8))
         self.assertEqual(c.pcie_readiness()["supply_status"]["state"],"received")
         response=(2,0,0,b"")
+        self.assertEqual(c.pcie_readiness()["supply_status"],
+                         {"state":"rejected","status":2,"protocol_status":"denied"})
+        response=(1,0,0,b"")
         with self.assertRaises(RuntimeError):c.pcie_readiness()
         response=(3,0,0,b"x")
         with self.assertRaises(RuntimeError):c.pcie_readiness()
         response=(0,1,32,b"x")
         with self.assertRaises(ValueError):c.pcie_readiness()
+
+    def test_uphy_clock(self):
+        c=Client(lambda raw,seq:(0,1,16,words(2,185,3,0x103)),b"k"*32,7)
+        c.nonce=b"n"*32
+        got=c.uphy_clock()
+        self.assertTrue(got["gate_enabled"])
+        self.assertEqual(got["divider_raw"],3)
+        self.assertIsNone(got["physical_frequency_hz"])
+        for payload in (words(1,185,3,0),words(2,256,3,0),words(2,185,1,0),words(2,185,3,0xffffffff),b"x"):
+            c.exchange=lambda raw,seq:(0,1,16,payload)
+            with self.assertRaises(ValueError):c.uphy_clock()
 
     def test_update_preflight(self):
         key=b"k"*32;nonce=b"n"*32;digest=bytes(range(32))

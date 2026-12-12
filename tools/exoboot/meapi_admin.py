@@ -90,6 +90,16 @@ class Client:
                     ldo1=ldo1,ldo1_cfg2=ldo1_cfg2,sd3_mode=(sd3_cfg>>4)&3,
                     ldo1_mode=(ldo1>>6)&3,sd3_pok=int(not(statsd&16)),
                     ldo1_pok=int(bool(ldo1_cfg2&8)))
+    def uphy_clock(self):
+        st,version,size,data=self.request(words(0x20d))
+        if (version,size,len(data))!=(1,16,16):
+            raise ValueError("invalid UPHY clock envelope")
+        chip,flags,board,raw=struct.unpack("<4I",data)
+        if chip!=2 or board not in (2,3,4) or flags>255 or raw==0xffffffff:
+            raise ValueError("invalid B01 UPHY clock sample")
+        return dict(chip=chip,flags=flags,board=board,raw=raw,
+                    gate_enabled=bool(raw&256),divider_raw=raw&255,
+                    physical_frequency_hz=None)
     def pcie_readiness(self):
         from pcie_readiness import report
         rev,route,samples,can_power=self.info()
@@ -101,11 +111,12 @@ class Client:
                 supply=self.pcie_supplies()
                 supply_status={"state":"received"}
             except CommandRejected as exc:
-                # Only an explicit, empty denial is partial evidence. Never
-                # treat transport errors or malformed data as optional.
-                if (exc.opcode,exc.status,exc.detail_a,exc.detail_b,exc.data)!=(0x20c,3,0,0,b""):
+                # ML_DENIED=2; ML_BAD_REQUEST=3 (also legacy dispatch).
+                # Neither establishes the cause or a physical supply value.
+                if (exc.opcode,exc.detail_a,exc.detail_b,exc.data)!=(0x20c,0,0,b"") or exc.status not in (2,3):
                     raise
-                supply_status={"state":"denied","status":3}
+                supply_status={"state":"rejected","status":exc.status,
+                               "protocol_status":"denied" if exc.status==2 else "bad_request"}
         return dict(info=dict(revision=rev,route=route,pointer_samples=samples,
                               power_allowed=can_power),
                     resource=resource,supply_status=supply_status,
@@ -157,6 +168,7 @@ def main():
     s.add_parser("pcie-evidence")
     s.add_parser("pcie-supplies")
     s.add_parser("pcie-readiness")
+    s.add_parser("uphy-clock")
     s.add_parser("abort")
     s.add_parser("reload")
     s.add_parser("reboot")
@@ -199,6 +211,9 @@ def main():
         elif a.cmd=="pcie-supplies":
             import json
             print(json.dumps(c.pcie_supplies(),sort_keys=True))
+        elif a.cmd=="uphy-clock":
+            import json
+            print(json.dumps(c.uphy_clock(),sort_keys=True))
         elif a.cmd=="pcie-readiness":
             import json
             print(json.dumps(c.pcie_readiness(),sort_keys=True))

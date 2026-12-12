@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 #include "meapi_uphy_bdk.h"
 #include "meapi_pcie_power.h"
+#include "meapi_uphy_clock.h"
 int ub_bdk_admit(const struct pr_snapshot *s,unsigned proofs)
 {
     return s&&s->chip==2&&s->flags==PR_POWER_PREPARED&&proofs==UB_BDK_ALL_PROOFS;
@@ -13,6 +14,7 @@ static int ready(void *arg)
 {
     struct ub_bdk_context *c=arg;struct pr_snapshot s;unsigned proof=0;
     if(!c->proofs(c->ctx,&proof)||!pr_bdk_capture(&s)||!ub_bdk_admit(&s,proof))return 0;
+    if(!ub_clock_gate_enabled(CLOCK(UB_MGMT_CAR_OFFSET)))return 0;
     struct pr_board_profile b;
     if(!pr_bdk_board_profile(s.chip,&b)||b.wlan_lane!=1||b.usb_mux_lanes!=0x32)return 0;
     /* Live mux, not merely DTS. PADCTL accessibility is covered by proof. */

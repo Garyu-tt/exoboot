@@ -53,6 +53,7 @@
 #include <usb/usbd.h>
 #include <net/meapi_wlan.h>
 #include <net/meapi_pcie_supply.h>
+#include <net/meapi_uphy_clock.h>
 #include <power/max77620.h>
 #include <soc/i2c.h>
 #include "../../../bootloader/skrillex_route.h"
@@ -3545,6 +3546,19 @@ static bool _exo_admin_pcie_supplies(u32 words[8])
     for(unsigned i=0;i<PR_SUPPLY_COUNT;i++)words[3+i]=e.raw[i];
     return true;
 }
+static int _exo_uphy_clock_read(void *ctx,uint32_t *out)
+{
+    (void)ctx;*out=CLOCK(UB_MGMT_CAR_OFFSET);return 1;
+}
+static bool _exo_admin_uphy_clock(u32 words[4])
+{
+    if(!disp_init_done||do_auto_reload||!exo_passive_trial||!exo_mux_trial)return false;
+    struct ub_clock_evidence e;struct pr_board_profile b;
+    if(!ub_clock_capture(_exo_supply_snapshot,_exo_uphy_clock_read,NULL,&e)||
+       !pr_bdk_board_profile(e.resource.chip,&b))return false;
+    words[0]=e.resource.chip;words[1]=e.resource.flags;words[2]=b.board;words[3]=e.raw;
+    return true;
+}
 static bool _exo_admin_power_allowed(void)
 {
     return !do_auto_reload&&!nyx_options_get_ini_changes_made()&&!exo_interface_dirty();
@@ -4374,6 +4388,7 @@ void nyx_load_and_run()
 	exo_usb_admin_set_ui(_exo_admin_route,_exo_admin_power_allowed);
 	exo_usb_admin_set_pcie_evidence(_exo_admin_pcie_evidence);
 	exo_usb_admin_set_pcie_supplies(_exo_admin_pcie_supplies);
+	exo_usb_admin_set_uphy_clock(_exo_admin_uphy_clock);
 	_exo_passive_load();
 	// Gui loop.
 	if (h_cfg.t210b01)
