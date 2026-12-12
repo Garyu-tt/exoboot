@@ -55,4 +55,48 @@ static inline int exo_p0_plan_reservation(struct exo_p0_span owned, uint64_t gra
     *out = staged;
     return 1;
 }
+/* Split a single already-mapped RW span for a platform witness call. Each
+ * allocation has its own ABI alignment. The span holds no executable data
+ * and this helper grants neither a mapping nor ownership. */
+struct exo_p0_rw_request {
+    uint64_t bytes, alignment;
+};
+
+struct exo_p0_call_storage {
+    struct exo_p0_span workspace, receipt, context;
+};
+
+static inline int exo_p0_take_call_storage(struct exo_p0_span *out,
+    uint64_t *cursor, uint64_t end, struct exo_p0_rw_request need)
+{
+    if (!need.bytes || !need.alignment || (need.alignment & (need.alignment - 1)))
+        return 0;
+    const uint64_t mask = need.alignment - 1;
+    const uint64_t padding = (UINT64_C(0) - *cursor) & mask;
+    if (*cursor > end || padding > end - *cursor || need.bytes > end - *cursor - padding)
+        return 0;
+    *out = (struct exo_p0_span){*cursor + padding, need.bytes};
+    *cursor = out->base + out->length;
+    return 1;
+}
+
+/* Pure geometry. The caller owns and synchronizes the input RW span; every
+ * component is required. Failure leaves the output unchanged. */
+static inline int exo_p0_plan_call_storage(struct exo_p0_span owned,
+    struct exo_p0_rw_request workspace, struct exo_p0_rw_request receipt,
+    struct exo_p0_rw_request context, struct exo_p0_call_storage *out)
+{
+    if (!out || !owned.length || owned.length > UINT64_MAX - owned.base)
+        return 0;
+    uint64_t cursor = owned.base;
+    const uint64_t end = owned.base + owned.length;
+    struct exo_p0_call_storage staged;
+    if (!exo_p0_take_call_storage(&staged.workspace, &cursor, end, workspace) ||
+        !exo_p0_take_call_storage(&staged.receipt, &cursor, end, receipt) ||
+        !exo_p0_take_call_storage(&staged.context, &cursor, end, context))
+        return 0;
+    *out = staged;
+    return 1;
+}
+
 #endif

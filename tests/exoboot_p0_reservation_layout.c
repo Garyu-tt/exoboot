@@ -18,8 +18,40 @@ static int unchanged(struct exo_p0_reservation_layout a, struct exo_p0_reservati
            a.stack.base == b.stack.base && a.stack.length == b.stack.length;
 }
 
+
+static int call_storage_cases(void)
+{
+    const struct exo_p0_rw_request w = {4656, 16}, r = {24, 8}, c = {33, 64};
+    const struct exo_p0_call_storage old = {{1,2},{3,4},{5,6}};
+    struct exo_p0_call_storage p = old;
+    const struct exo_p0_span exact = {0x4001, 4768};
+    CHECK(exo_p0_plan_call_storage(exact,w,r,c,&p));
+    CHECK(p.workspace.base == 0x4010 && p.workspace.length == 4656);
+    CHECK(p.receipt.base == 0x5240 && p.receipt.length == 24);
+    CHECK(p.context.base == 0x5280 && p.context.length == 33);
+    p = old;
+    CHECK(!exo_p0_plan_call_storage((struct exo_p0_span){exact.base,exact.length-1},w,r,c,&p));
+    CHECK(p.workspace.base == 1 && p.workspace.length == 2 && p.receipt.base == 3 &&
+          p.receipt.length == 4 && p.context.base == 5 && p.context.length == 6);
+    CHECK(!exo_p0_plan_call_storage(exact,w,r,c,NULL));
+    CHECK(!exo_p0_plan_call_storage(exact,(struct exo_p0_rw_request){0,8},r,c,&p));
+    CHECK(!exo_p0_plan_call_storage(exact,w,(struct exo_p0_rw_request){24,0},c,&p));
+    CHECK(!exo_p0_plan_call_storage(exact,w,r,(struct exo_p0_rw_request){33,3},&p));
+    CHECK(!exo_p0_plan_call_storage((struct exo_p0_span){UINT64_MAX-10,11},w,r,c,&p));
+    const struct exo_p0_rw_request one = {1, 1};
+    CHECK(exo_p0_plan_call_storage((struct exo_p0_span){UINT64_MAX-3,3},one,one,one,&p));
+    CHECK(p.context.base == UINT64_MAX - 1);
+    p = old;
+    CHECK(!exo_p0_plan_call_storage((struct exo_p0_span){UINT64_MAX-3,3},one,one,
+          (struct exo_p0_rw_request){1,8},&p));
+    CHECK(p.context.base == 5 && p.context.length == 6);
+    puts("P0 call storage: aligned disjoint spans, short capacity and overflow checked");
+    return 0;
+}
+
 int main(void)
 {
+    CHECK(call_storage_cases() == 0);
     unsigned cases = 0;
     for (uint64_t g = 1; g <= 16; g *= 2)
         for (uint64_t c = 1; c <= 2*g; ++c)
