@@ -134,6 +134,22 @@ class Admin(unittest.TestCase):
         fps=(2,0,0,b"x")
         with self.assertRaises(RuntimeError):c.pcie_readiness_full(include_fps=True)
 
+    def test_ab_status(self):
+        payload=words(3,1,2,0,1,3,3,0)+b"a"*32+b"b"*32
+        c=Client(lambda raw,seq:(0,1,96,payload),b"k"*32,7);c.nonce=b"n"*32
+        r=c.ab_status()
+        self.assertEqual((r["confirmed_slot"],r["running_slot"],r["trial_slot"]),("B","B",None))
+        self.assertTrue(r["slots"]["A"]["matches_journal"])
+        for vals in ((0,1,2,0,1,3,3,0),(3,2,2,0,1,3,3,0),
+                     (3,1,1,2,1,3,3,0),(3,1,2,1,1,3,3,0),
+                     (3,1,2,0,3,3,3,0),(3,1,2,0,1,1,3,0),
+                     (3,1,2,0,1,1,1,0),(3,1,2,0,1,3,3,2)):
+            payload=words(*vals)+b"a"*32+b"b"*32
+            with self.assertRaises(ValueError):c.ab_status()
+        payload=words(4,1,0,2,1,3,2,1)+b"a"*32+b"b"*32
+        self.assertEqual(c.ab_status()["trial_slot"],"A")
+        self.assertFalse(c.ab_status()["slots"]["A"]["matches_journal"])
+
     def test_pcie_fps(self):
         c=Client(lambda raw,seq:(0,1,32,words(2,185,3,27,248,56,58,56)),b"k"*32,7)
         c.nonce=b"n"*32

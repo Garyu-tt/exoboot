@@ -392,6 +392,34 @@ static struct ma_act_report ab_activate_mounted(const u8 *expected,bool dry_run,
 done:
     free(buf);return v;
 }
+/* Fixed read-only report. Journal and image hashes are independent evidence.
+ * No mounting side effects beyond the existing SD mount lifecycle. */
+static int ab_status(u8 *out){
+    bool here=!sd_get_card_mounted();
+    if(here&&sd_mount())return 0;
+    struct ab_state r[2];int j=ab_load(r),ok=0;
+    if(j<0)goto done;
+    u8 *buf=malloc(MA_MAX_IMAGE);if(!buf)goto done;
+    u32 runtime=nyx_str->rsdv0[AB_RUNTIME_OFFSET],mask=0,match=0;
+    u8 hashes[2][32] __attribute__((aligned(64)))={{0}};
+    for(unsigned i=0;i<2;i++){
+        u32 size=0;
+        if(!admin_read_image(ab_image(i),buf,&size,hashes[i]).code){
+            mask|=1u<<i;
+            if(ma_equal(hashes[i],r[j].digest[i],32))match|=1u<<i;
+        }else memset(hashes[i],0,32);
+    }
+    free(buf);
+    struct ab_state again[2];int k=ab_load(again);
+    if(k!=j||memcmp(&again[k],&r[j],sizeof r[j]))goto done;
+    u32 fields[]={r[j].seq,r[j].good,r[j].trial,r[j].tries,
+        runtime==0xa0||runtime==0xa1?runtime-0xa0:AB_NONE,mask,match,(u32)j};
+    for(unsigned i=0;i<8;i++)exo_cmd_put(out+4*i,fields[i]);
+    memcpy(out+32,hashes,sizeof hashes);ok=1;
+done:
+    if(here)sd_unmount();
+    return ok;
+}
 static struct ma_act_report admin_check_image(void *opaque,const char *path,bool old)
 {
     struct admin_update_ctx *c=opaque;
@@ -523,6 +551,11 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
             }
             for(unsigned i=0;i<8;i++)exo_cmd_put(out+4*i,words[i]);
             *st=ML_OK;*a=1;*b=sizeof words;return sizeof words;
+        }break;
+    case MA_AB_STATUS:
+        if(n==4&&!admin_image&&!admin_pending&&!admin_ready){
+            if(!ab_status(out)){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=1;*b=96;return 96;
         }break;
     case MA_POWER:
         if(n==8&&!admin_image&&!admin_pending&&!admin_ready&&admin_power_allowed&&admin_power_allowed()){

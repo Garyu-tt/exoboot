@@ -90,6 +90,22 @@ class Client:
                     ldo1=ldo1,ldo1_cfg2=ldo1_cfg2,sd3_mode=(sd3_cfg>>4)&3,
                     ldo1_mode=(ldo1>>6)&3,sd3_pok=int(not(statsd&16)),
                     ldo1_pok=int(bool(ldo1_cfg2&8)))
+    def ab_status(self):
+        st,version,size,data=self.request(words(0x20f))
+        if (version,size,len(data))!=(1,96,96):
+            raise ValueError("invalid A/B envelope")
+        seq,good,trial,tries,running,mask,match,index=struct.unpack_from("<8I",data)
+        hashes=[data[32:64],data[64:96]]
+        if (not seq or good>1 or trial>2 or running>2 or index>1 or mask>3 or
+            match&~mask or (trial==2 and tries!=0) or
+            (trial!=2 and (trial==good or tries>2)) or
+            any(bool(mask&(1<<i))!=any(hashes[i]) for i in range(2))):
+            raise ValueError("invalid A/B state")
+        return dict(sequence=seq,confirmed_slot="AB"[good],
+                    trial_slot=None if trial==2 else "AB"[trial],attempts_remaining=tries,
+                    running_slot=None if running==2 else "AB"[running],record_index=index,
+                    slots={ "AB"[i]:dict(sha256=hashes[i].hex() if mask&(1<<i) else None,
+                         matches_journal=bool(match&(1<<i))) for i in range(2)})
     def pcie_fps(self):
         st,version,size,data=self.request(words(0x20e))
         if (version,size,len(data))!=(1,32,32):
@@ -213,6 +229,7 @@ def main():
     s.add_parser("pcie-readiness-fps")
     s.add_parser("uphy-clock")
     s.add_parser("pcie-fps")
+    s.add_parser("ab-status")
     s.add_parser("abort")
     s.add_parser("reload")
     s.add_parser("reboot")
@@ -255,6 +272,9 @@ def main():
         elif a.cmd=="pcie-supplies":
             import json
             print(json.dumps(c.pcie_supplies(),sort_keys=True))
+        elif a.cmd=="ab-status":
+            import json
+            print(json.dumps(c.ab_status(),sort_keys=True))
         elif a.cmd=="pcie-fps":
             import json
             from pcie_readiness import fps_report
