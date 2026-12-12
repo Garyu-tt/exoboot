@@ -18,6 +18,7 @@ static struct p0_prepared_image prep;
 static uint8_t compact[1024*1024];
 static struct p0_pt_image ready_snapshot,exec_snapshot;
 static struct p0_pt_delta forward_delta,reverse_delta;
+static struct p0_runner owned_runner;
 struct run_context {unsigned calls,mode,executed; uintptr_t observed_sp;};
 typedef SkrP0WitnessStatus (*witness_fn)(SkrP0WitnessRunner,void *,
     SkrP0WitnessWorkspace *,SkrP0WitnessReceipt *);
@@ -80,30 +81,41 @@ static int runner(void *opaque,const uint8_t *code,size_t n,UsirMachine *machine
     c->observed_sp=observed_sp();
     if(c->observed_sp<stack.base||c->observed_sp-stack.base>=stack.length||
         (c->observed_sp&15))return 0;
-    struct p0_runner run={0};
     const struct p0_run_ops ops={prepare_code,publish_code,invoke_code,retire_code,clear_code};
-    enum p0_run_result result=p0_run_fixed(&run,&ops,c,code,n,machine);
+    enum p0_run_result result=p0_run_fixed(&owned_runner,&ops,c,code,n,machine);
     if(result==P0_RUN_UNCERTAIN)_exit(1);
     return result==P0_RUN_OK;
 }
 static int test_child(witness_fn fn,SkrP0WitnessWorkspace *w,SkrP0WitnessReceipt *r,
                       struct run_context *c){
-    alarm(10);
+    alarm(20);
+    const struct exo_p0_span stack=prep.layout.region[P0_STACK].va;
+    uint8_t *stack_bytes=(void *)(uintptr_t)stack.base;
+    size_t peak[3]={0};
     CHECK(p0_linux_has_perm(generated(),generated_size(),PROT_READ|PROT_WRITE));
     CHECK(!p0_linux_change(generated(),generated_size(),PROT_READ|PROT_EXEC,PROT_READ|PROT_WRITE));
     CHECK(p0_linux_has_perm(generated(),generated_size(),PROT_READ|PROT_WRITE));
-    for(unsigned mode=0;mode<3;mode++){
+    for(unsigned cycle=0;cycle<32;cycle++)for(unsigned mode=0;mode<3;mode++){
+        uint8_t fill=(uint8_t)(0xa5u^cycle);
+        memset(stack_bytes,fill,(size_t)stack.length);
         memset(w,0xa5,sizeof *w);memset(r,0xa5,sizeof *r);
         *c=(struct run_context){.mode=mode};
         uintptr_t before=observed_sp();
 #if defined(__aarch64__) && defined(__linux__)
-        const struct exo_p0_span stack=prep.layout.region[P0_STACK].va;
         SkrP0WitnessStatus got=exo_test_mapped_v2_stack(
             (void *)(uintptr_t)(stack.base+stack.length),fn,runner,c,w,r);
 #else
         SkrP0WitnessStatus got=fn(runner,c,w,r);
 #endif
         CHECK(before==observed_sp());
+        CHECK(owned_runner.state==P0_RUN_IDLE);
+        size_t untouched=0;
+        while(untouched<stack.length&&stack_bytes[untouched]==fill)++untouched;
+        /* Changed-byte extent is a lower bound, not a maximum SP depth. */
+        size_t changed=(size_t)stack.length-untouched;
+        if(changed>peak[mode])peak[mode]=changed;
+        CHECK(untouched>=4096);
+
         CHECK(c->calls==1&&c->executed==(mode==0));
         CHECK(p0_linux_has_perm(generated(),generated_size(),PROT_READ|PROT_WRITE));
         for(size_t i=0;i<generated_size();i++)CHECK(generated()[i]==0);
@@ -117,6 +129,11 @@ static int test_child(witness_fn fn,SkrP0WitnessWorkspace *w,SkrP0WitnessReceipt
             CHECK(!r->guest_rax&&!r->guest_rcx&&!r->next_pc);
         }
     }
+    CHECK(p0_linux_has_perm((void *)(uintptr_t)prep.layout.region[P0_GUARD].va.base,
+        (size_t)prep.layout.region[P0_GUARD].va.length,PROT_NONE));
+    printf("Persistent runner: 32 executions, 64 refusals/mismatches, stack changed-byte extent %zu/%zu/%zu bytes (lower bound)\n",
+        peak[0],peak[1],peak[2]);
+    CHECK(!fflush(stdout));
     return 0;
 }
 /* Test only the exact locally linked, source-pinned CI artifact.
