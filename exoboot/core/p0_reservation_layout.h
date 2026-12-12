@@ -55,6 +55,49 @@ static inline int exo_p0_plan_reservation(struct exo_p0_span owned, uint64_t gra
     *out = staged;
     return 1;
 }
+/* Plan a linked diagnostic's two file-backed spans inside an already-owned
+ * window. The caller supplies the page granule and RO offset from a trusted
+ * link description. Neither the gap nor the stack guard is mapped by this
+ * helper. This is geometry only: no ownership, mappings or permission changes. */
+struct exo_p0_linked_requirements {
+    uint64_t executable_bytes, readonly_offset, readonly_bytes;
+    uint64_t workspace_bytes, stack_bytes;
+};
+
+struct exo_p0_linked_layout {
+    struct exo_p0_span executable, image_gap, readonly, workspace, guard, stack;
+};
+
+static inline int exo_p0_plan_linked_reservation(struct exo_p0_span owned,
+    uint64_t granule, struct exo_p0_linked_requirements need,
+    struct exo_p0_linked_layout *out)
+{
+    if (!out || !granule || (granule & (granule - 1)) || !owned.length ||
+        owned.length > UINT64_MAX - owned.base)
+        return 0;
+    const uint64_t mask = granule - 1;
+    if ((owned.base & mask) || (owned.length & mask) ||
+        (need.readonly_offset & mask) || need.readonly_offset >= owned.length)
+        return 0;
+
+    uint64_t cursor = owned.base;
+    const uint64_t end = owned.base + owned.length;
+    const uint64_t ro = owned.base + need.readonly_offset;
+    struct exo_p0_linked_layout staged;
+    if (!exo_p0_layout_take(&staged.executable, &cursor, end, need.executable_bytes, mask) ||
+        cursor > ro)
+        return 0;
+    staged.image_gap = (struct exo_p0_span){cursor, ro - cursor};
+    cursor = ro;
+    if (!exo_p0_layout_take(&staged.readonly, &cursor, end, need.readonly_bytes, mask) ||
+        !exo_p0_layout_take(&staged.workspace, &cursor, end, need.workspace_bytes, mask) ||
+        !exo_p0_layout_take(&staged.guard, &cursor, end, granule, mask) ||
+        !exo_p0_layout_take(&staged.stack, &cursor, end, need.stack_bytes, mask))
+        return 0;
+    *out = staged;
+    return 1;
+}
+
 /* Split a single already-mapped RW span for a platform witness call. Each
  * allocation has its own ABI alignment. The span holds no executable data
  * and this helper grants neither a mapping nor ownership. */
