@@ -16,11 +16,17 @@ INSTALL = {"hekate.bin": "exoboot-payload.bin",
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
-def package(raw, expected, revision):
+def package(raw, expected, revision, *, ci_artifact_sha256=None):
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("full commit SHA required")
     if len(raw) > LIMIT or sha(raw) != expected.lower():
         raise ValueError("artifact size or SHA-256 mismatch")
+    artifact_line = ""
+    if ci_artifact_sha256 is not None:
+        digest = ci_artifact_sha256.lower().removeprefix("sha256:")
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("invalid CI firmware artifact SHA-256")
+        artifact_line = f"CI firmware artifact SHA-256 (from upload): {digest}\n"
     files = {}
     with zipfile.ZipFile(io.BytesIO(raw)) as src:
         items = src.infolist()
@@ -37,7 +43,8 @@ def package(raw, expected, revision):
     files["README.txt"] = (
         "EXOBOOT experimental test overlay\n"
         f"Source commit: {revision}\n"
-        f"Original CI artifact SHA-256: {expected.lower()}\n\n"
+        f"Packaging input ZIP SHA-256: {expected.lower()}\n"
+        f"{artifact_line}\n"
         "Requires a working SD installation with compatible existing modules/resources.\n"
         "Back up the SD card first. Copy only bootloader/sys/exoboot-nyx.bin.\n"
         "Inject exoboot-payload.bin using your existing compatible payload method.\n"
@@ -64,12 +71,14 @@ def main():
     p.add_argument("artifact", type=Path)
     p.add_argument("--sha256", required=True)
     p.add_argument("--revision", required=True)
+    p.add_argument("--ci-artifact-sha256", help="GitHub artifact upload digest (optional)")
     p.add_argument("--output", required=True, type=Path)
     args = p.parse_args()
     if args.artifact.stat().st_size > LIMIT:
         p.error("artifact too large")
     try:
-        data = package(args.artifact.read_bytes(), args.sha256, args.revision)
+        data = package(args.artifact.read_bytes(), args.sha256, args.revision,
+                       ci_artifact_sha256=args.ci_artifact_sha256)
         with args.output.open("xb") as f:
             f.write(data)
     except (ValueError, OSError, zipfile.BadZipFile) as e:
