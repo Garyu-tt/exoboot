@@ -33,3 +33,26 @@ still require implementation and hardware validation.
 
 For the disabled native path and what the V1 trailer does and does not carry,
 see [Optional Skrillex mode](skrillex-mode.md).
+
+## Matched source evidence, not a combined build (2026-12-12)
+
+| Evidence | Exact build source | Workflow and artifact ID | Archive SHA-256 |
+| --- | --- | --- | --- |
+| Experimental Exoboot firmware | `b94e9404452a9a94fe11a77ea67ac5744c792a80` | [48913476134](https://github.com/Garyu-tt/exoboot/actions/runs/48913476134), `16589751913` | `d4f83d06f0abb20de9ee4d765eb1cd2d985009d059dfff0752e8c56e853e7b1e` |
+| Skrillex Cortex-A57 relocatable object | `cae5020e4f71d6447026d80b9a804879bf14494f` | [48915126242](https://github.com/Garyu-tt/skrillex/actions/runs/48915126242), `16589863241` | `f1c2a5b6356dab281d134c988ac83c0e4967f99c1b163977f67e50796ce9bc65` |
+
+The archived objects have different purposes. Compare each archive hash on
+the download and its own `SHA256SUMS` after extraction. The V1 wire job
+above uses Skrillex `1ec6b021879e220d9e1e18f8cd00e564f807cdae`. The
+receiver source and header match the files at the A57 artifact's revision,
+but the job does not link or invoke the A57 object from the firmware.
+
+The A57 artifact is `ET_REL` with no entry and no board-owned platform
+memory functions. The archived CPU slice still includes the file
+`source/x86_lift.c`, marked `GPL-3.0-or-later` at that revision. This is
+more than the handoff-only scope described in the
+[Skrillex license note](https://github.com/Garyu-tt/skrillex/blob/cae5020e4f71d6447026d80b9a804879bf14494f/docs/exoboot-handoff-license.md).
+Keep the inputs separate pending the final combined-build license and
+platform review. These checks do not authorize selecting, installing or
+launching either artifact on a device. The actual A57 entry, ownership,
+native recovery and guest execution remain NOT RUN.
