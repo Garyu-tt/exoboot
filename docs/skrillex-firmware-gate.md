@@ -259,3 +259,38 @@ the exact board revision. An electrical trace of that transaction is
 an independent check; matching interrupt bits alone do not certify it.
 Keep the byte private on failure. No forced recovery, register writes
 or default-path changes are enabled by this document.
+
+## P0 witness source inventory, before target linkage
+
+The pinned [Skrillex source](https://github.com/Garyu-tt/skrillex/tree/d2fd556cfb37dc9de9f990c87dc328d87746bdfc)
+was rebuilt as a freestanding **x86-64 relocatable witness**, not as Switch
+firmware. The six compiler dependency files record 13 repository inputs
+below. Every input was matched to its Git blob and its own SPDX declaration.
+The Makefile blob is `1bee671a3ff51068ce6e698c5ac38f726b7df7e5` and the repository
+[LICENSE](https://github.com/Garyu-tt/skrillex/blob/d2fd556cfb37dc9de9f990c87dc328d87746bdfc/LICENSE)
+blob is `f288702d2fa16d3cdf0035b15a9fcbc552cd88e7`.
+
+| Repository input | Git blob | SPDX in file |
+| --- | --- | --- |
+| `include/skrillex/aarch64_emit.h` | `1ee79af6dd852894dd16660454ca89490cf45afe` | `GPL-2.0-or-later` |
+| `include/skrillex/exoboot_handoff.h` | `ab8f6b379e6eb2904142bfaa2a75ee5c7d000cb5` | `GPL-2.0-or-later` |
+| `include/skrillex/exoboot_p0_witness.h` | `5a1345260bf738a2937114829db51cf200be7d7c` | `GPL-2.0-or-later` |
+| `include/skrillex/usir.h` | `e417e35f62f3cb325c542ac41c96dbbd88961de9` | `GPL-2.0-or-later` |
+| `include/skrillex/x64_lift.h` | `cfcc8d9708bbca0f8b59cf0ae392457953cb770b` | `GPL-2.0-or-later` |
+| `source/aarch64_emit.c` | `b0db854bda844a1e6dec353377e5dc2b7fc5a5de` | `GPL-2.0-or-later` |
+| `source/exoboot_handoff.c` | `410cb45d3ef97db8959ca7c8edc8c11109d2d0d9` | `GPL-2.0-or-later` |
+| `source/exoboot_p0_guest.h` | `aee962f403ef5726c9bab431b6039e70b514f2e5` | `GPL-2.0-or-later` |
+| `source/exoboot_p0_witness.c` | `224803321de13561da716fedfb4b6cb06734444a` | `GPL-2.0-or-later` |
+| `source/preos_memory.c` | `2b0b87f3c506a4cc17178e1d500b9bbc8df5a178` | `GPL-2.0-or-later` |
+| `source/usir.c` | `d6b642f2bdbebd79b6229d1568dbb3a38369b759` | `GPL-2.0-or-later` |
+| `source/x64_lift.c` | `eb01031f7d1ded82acf81c159840a314fd1527b7` | `GPL-2.0-or-later` |
+| `source/x64_lift_internal.h` | `cf67bd5a575d6612ba50cf99c00cc8f2ec705bba` | `GPL-2.0-or-later` |
+
+This list deliberately excludes compiler/system headers and is not a
+combined-image source or license clearance. For the first target link,
+archive the exact Exoboot and Skrillex pins, both toolchain revisions and
+arguments, the target linker map and symbol/object list, generated inputs,
+and compiler dependencies. Record source, notice and license provenance
+for each additional object from either repository. Resolve unexplained
+inputs or notices before release. Keep this inventory separate from a
+repository-wide license change and from physical boot qualification.
