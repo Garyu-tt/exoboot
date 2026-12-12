@@ -10,6 +10,7 @@
 #include "../exoboot/core/p0_buffer_runner.h"
 #include "../exoboot/core/p0_mmu_delta.h"
 #include "exoboot_p0_linux_permissions.h"
+#include "exoboot_p0_child_result.h"
 #include "../exoboot/arch/aarch64/p0_cache_sync.h"
 #include "../exoboot/arch/aarch64/p0_stack_call.h"
 #include "skrillex/exoboot_p0_witness.h"
@@ -93,7 +94,7 @@ static int runner(void *opaque,const uint8_t *code,size_t n,UsirMachine *machine
 }
 static int test_child(witness_fn fn,SkrP0WitnessWorkspace *w,SkrP0WitnessReceipt *r,
                       struct run_context *c){
-    alarm(20);
+    CHECK(p0_child_init(20));
     const struct exo_p0_span stack=prep.layout.region[P0_STACK].va;
     uint8_t *stack_bytes=(void *)(uintptr_t)stack.base;
     size_t peak[3]={0};
@@ -210,9 +211,12 @@ int main(int argc,char **argv){
     struct run_context *c=(void *)(uintptr_t)prep.layout.call.context.base;
     pid_t child=fork();CHECK(child>=0);
     if(!child)_exit(test_child(fn,w,r,c));
-    int status=0;CHECK(waitpid(child,&status,0)==child);
+    struct p0_child_result outcome=p0_child_wait(child);
     CHECK(!munmap(arena,(size_t)va.length));
-    CHECK(WIFEXITED(status)&&WEXITSTATUS(status)==0);
+    if(outcome.kind!=P0_CHILD_OK){
+        fprintf(stderr,"Mapped witness child outcome kind=%u detail=%d\n",
+            (unsigned)outcome.kind,outcome.detail);return 1;
+    }
     puts("Mapped V2 witness: audited delta VA, Linux VMA transitions, alternate stack, arithmetic and refusals PASS");
     return 0;
 }
