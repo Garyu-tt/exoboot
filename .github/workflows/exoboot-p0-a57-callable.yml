@@ -57,7 +57,8 @@ jobs:
           grep -Eq 'Machine:[[:space:]]+AArch64' "$report/elf-header.txt"
           grep -Eq 'Entry point address:[[:space:]]+0x100000$' "$report/elf-header.txt"
           grep -Fxq 'There are no relocations in this file.' "$report/relocations.txt"
-          test -z "$(nm -u "$linked")"
+          unresolved=$(nm -u "$linked")
+          test -z "$unresolved"
           awk '
             $1 == "LOAD" {
               n++
