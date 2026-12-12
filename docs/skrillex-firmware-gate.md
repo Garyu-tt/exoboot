@@ -306,6 +306,22 @@ The runner reported a 704-byte static frame for that function (not whole-chain s
 
 Use this object as a separate AArch64 link input, not as an ARMv4T/BPMP object or a raw payload. The first target link must resolve the relocations in the final layout and record the generated veneers, if any, the final entry symbol and sections, and the total stack/workspace budget for that firmware. The final link, load addresses, exclusive board ownership and physical execution remain **NOT RUN**.
 
+### Segment evidence for the first target link
+
+[The #195 callable check](https://github.com/Garyu-tt/exoboot/pull/195)
+uses relative offsets in a zero-based model. It checks the shape of the
+CI image, not whether its fixed-address ELF can be moved. It uses file
+sizes only after checking that file and memory sizes agree. Keep that
+no-state check for the synthetic image.
+
+For the separately authorized target receipt, record the linked virtual
+address, the intended mapped interval, the number of file bytes copied, and
+the total memory extent for each loadable segment. Tie those fields to the
+exact image and target linker map. If a segment includes a zero-filled tail,
+record its initialized interval separately instead of budgeting from file
+bytes. These records supplement the existing ownership and recovery
+evidence; they do not authorize a launch or establish a hardware result.
+
 ## Optional Arch kernel decompression witness (host only)
 
 The direct-guest diagnostic can check the authenticated-ISO Arch kernel
