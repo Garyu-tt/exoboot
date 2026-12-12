@@ -18,6 +18,10 @@ on:
       - 'tests/exoboot_p0_mapped_witness.c'
       - 'tests/exoboot_p0_mapped_stack.S'
       - 'exoboot/core/p0_runner.h'
+      - 'exoboot/core/p0_cache_range.h'
+      - 'exoboot/arch/aarch64/p0_cache_sync.h'
+      - 'tests/exoboot_p0_cache_range.c'
+      - 'tests/exoboot_p0_cache_compile.c'
       - 'tests/exoboot_p0_runner.c'
       - 'exoboot/arch/aarch64/p0_native_return.S'
   pull_request:
@@ -36,6 +40,10 @@ on:
       - 'tests/exoboot_p0_mapped_witness.c'
       - 'tests/exoboot_p0_mapped_stack.S'
       - 'exoboot/core/p0_runner.h'
+      - 'exoboot/core/p0_cache_range.h'
+      - 'exoboot/arch/aarch64/p0_cache_sync.h'
+      - 'tests/exoboot_p0_cache_range.c'
+      - 'tests/exoboot_p0_cache_compile.c'
       - 'tests/exoboot_p0_runner.c'
       - 'exoboot/arch/aarch64/p0_native_return.S'
 
@@ -130,6 +138,9 @@ jobs:
           cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -I_skrillex/include tests/exoboot_p0_mapped_witness.c tests/exoboot_p0_mapped_stack.S -o "$out/mapped-witness"
           cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_runner.c -o "$out/runner-test"
           "$out/runner-test" | tee "$report/runner-test.txt"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_cache_range.c -o "$out/cache-range"
+          "$out/cache-range" | tee "$report/cache-range.txt"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -ffreestanding -mcpu=cortex-a57 -c tests/exoboot_p0_cache_compile.c -o "$out/cache-compile.o"
           "$out/mapped-witness" "$linked" "$symbol" | tee "$report/mapped-witness.txt"
           linked_digest=$(sha256sum < "$linked")
           linked_digest=${linked_digest%% *}

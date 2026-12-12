@@ -8,6 +8,7 @@
 #include <unistd.h>
 #include "../exoboot/core/p0_prepared_image.h"
 #include "../exoboot/core/p0_runner.h"
+#include "../exoboot/arch/aarch64/p0_cache_sync.h"
 #include "skrillex/exoboot_p0_witness.h"
 
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"line %d\n",__LINE__);return 1;}}while(0)
@@ -39,7 +40,11 @@ static int prepare_code(void *ctx,const uint8_t *code,size_t n){
 }
 static int publish_code(void *ctx,size_t n){
     (void)ctx;uint8_t *dst=generated();
+#if defined(__aarch64__)
+    if(!p0_a64_sync_code(dst,n))return 0;
+#else
     __builtin___clear_cache((char *)dst,(char *)dst+n);
+#endif
     return mprotect(dst,generated_size(),PROT_READ|PROT_EXEC)==0;
 }
 static int invoke_code(void *ctx,void *machine){
@@ -136,7 +141,11 @@ int main(int argc,char **argv){
         CHECK(!mprotect(dst,n,PROT_READ|PROT_WRITE));
         memcpy(dst,compact+(r->backing.base-back.base),n);
         if(i==P0_CODE){
+#if defined(__aarch64__)
+            CHECK(p0_a64_sync_code(dst,n));
+#else
             __builtin___clear_cache((char *)dst,(char *)dst+n);
+#endif
             CHECK(!mprotect(dst,n,PROT_READ|PROT_EXEC));
         }else if(i==P0_RODATA)CHECK(!mprotect(dst,n,PROT_READ));
     }
