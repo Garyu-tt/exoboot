@@ -11,6 +11,14 @@
 #define P0_PT_PA_LIMIT (UINT64_C(1)<<40)
 #define P0_PT_VA_LIMIT (UINT64_C(1)<<39)
 #define P0_PT_ADDR_MASK UINT64_C(0x000000fffffff000)
+/* Preserve numeric values 0/1 for existing offline callers. */
+enum p0_pt_phase { P0_PT_STAGING=0, P0_PT_EXECUTING=1, P0_PT_READY=2 };
+static inline enum p0_permission p0_pt_perm(const struct p0_region_plan *r,
+    unsigned region,unsigned phase){
+    if(phase==P0_PT_STAGING)return r->initial;
+    if(phase==P0_PT_READY&&region==P0_GENERATED)return P0_RW;
+    return r->final;
+}
 struct p0_pt_image {
     uint64_t page[P0_PT_PAGES][P0_PT_ENTRIES];
     unsigned used;
@@ -47,7 +55,7 @@ static inline int p0_pt_add(struct p0_pt_image *t,uint64_t base,
 }
 static inline int p0_pt_plan_valid(const struct p0_image_layout *p,
     struct exo_p0_span tables,unsigned final){
-    if(!p||final>1||!p0_pt_span(tables,P0_PT_PA_LIMIT)||
+    if(!p||final>P0_PT_READY||!p0_pt_span(tables,P0_PT_PA_LIMIT)||
         tables.length>P0_PT_PAGES*P0_PT_PAGE)return 0;
     const enum p0_permission expected[]={P0_RX,P0_R,P0_RX,P0_RW,P0_UNMAPPED,P0_RW};
     uint64_t total=0;
@@ -70,8 +78,8 @@ static inline int p0_pt_plan_valid(const struct p0_image_layout *p,
         p->region[P0_GUARD].va.base+4096!=p->region[P0_STACK].va.base)return 0;
     return 1;
 }
-/* Both images are independent snapshots. final=1 describes the
- * post-generation state, not permission to install or execute it.
+/* Independent offline snapshots: staging RW/NX, ready static RX/R with
+ * generated RW/NX, executing generated RX. No live transition implied.
  * On refusal used=0; discard all table bytes. */
 static inline int p0_pt_build(const struct p0_image_layout *p,
     struct exo_p0_span tables,unsigned final,struct p0_pt_image *t){
@@ -87,7 +95,7 @@ static inline int p0_pt_build(const struct p0_image_layout *p,
         if(i==P0_GUARD)continue;
         for(uint64_t off=0;off<r->va.length;off+=P0_PT_PAGE){
             if(!p0_pt_add(t,tables.base,r->va.base+off,r->backing.base+off,
-                final?r->final:r->initial,capacity)){t->used=0;return 0;}
+                p0_pt_perm(r,i,final),capacity)){t->used=0;return 0;}
         }
     }
     return 1;

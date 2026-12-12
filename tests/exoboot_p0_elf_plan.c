@@ -17,7 +17,7 @@ static void fixture(void){
         w64(p+16,va);w64(p+24,va);w64(p+32,16);w64(p+40,16);w64(p+48,4096);
     }
 }
-static struct p0_pt_image tables;
+static struct p0_pt_image tables,ready_tables;
 static uint64_t walk(uint64_t va,uint64_t base){
     unsigned index=0;
     const unsigned shifts[]={30,21,12};
@@ -35,7 +35,7 @@ static uint64_t walk(uint64_t va,uint64_t base){
 static int check_tables(struct p0_image_layout p){
     const struct exo_p0_span pool={0x30000000,16*4096};
     unsigned count=0;
-    for(unsigned final=0;final<2;final++){
+    for(unsigned final=0;final<3;final++){
         CHECK(p0_pt_build(&p,pool,final,&tables));
         CHECK(tables.used==3);
         CHECK(p0_pt_verify(&p,pool,final,&tables));
@@ -52,7 +52,7 @@ static int check_tables(struct p0_image_layout p){
                 }
         CHECK(p0_pt_verify(&p,pool,final,&tables));
         tables.used++;CHECK(!p0_pt_verify(&p,pool,final,&tables));tables.used--;
-        CHECK(!p0_pt_verify(&p,pool,1-final,&tables));
+        for(unsigned other=0;other<3;other++)if(other!=final)CHECK(!p0_pt_verify(&p,pool,other,&tables));
         printf("MMU audit phase %u: %u bit mutations and orphan/phase refusal PASS\n",final,mutations);
         for(uint64_t va=0x100000;va<0x200000;va+=4096){
             uint64_t d=walk(va,pool.base);
@@ -63,13 +63,26 @@ static int check_tables(struct p0_image_layout p){
             if(!r||!r->backing.length){CHECK(!d);++count;continue;}
             CHECK(d!=UINT64_MAX&&(d&3)==3);
             CHECK((d&UINT64_C(0x000000fffffff000))==r->backing.base+va-r->va.base);
-            unsigned perm=final?r->final:r->initial;
+            unsigned perm=(final==0||(final==2&&r==&p.region[P0_GENERATED]))?r->initial:r->final;
             CHECK(!!(d&(UINT64_C(1)<<7))==(perm!=P0_RW));
             CHECK(!!(d&(UINT64_C(1)<<53))==(perm!=P0_RX));
             CHECK(d&(UINT64_C(1)<<54));CHECK((d&0x703)==0x703);
             ++count;
         }
     }
+    CHECK(p0_pt_build(&p,pool,P0_PT_READY,&ready_tables));
+    CHECK(p0_pt_build(&p,pool,P0_PT_EXECUTING,&tables));
+    CHECK(ready_tables.used==tables.used);
+    unsigned changed=0;
+    for(unsigned i=0;i<tables.used;i++)for(unsigned j=0;j<512;j++){
+        uint64_t before=ready_tables.page[i][j],after=tables.page[i][j];
+        if(before==after)continue;
+        CHECK((before^after)==((UINT64_C(1)<<53)|UINT64_C(0x80)));
+        CHECK((after&P0_PT_ADDR_MASK)==p.region[P0_GENERATED].backing.base);
+        ++changed;
+    }
+    CHECK(changed==1);
+    puts("Ready -> executing: exactly one generated-page descriptor differs PASS");
     CHECK(!p0_pt_build(&p,(struct exo_p0_span){pool.base,8192},0,&tables)&&!tables.used);
     CHECK(!p0_pt_build(&p,(struct exo_p0_span){p.region[0].backing.base,4096},0,&tables)&&!tables.used);
     struct p0_image_layout bad=p;bad.region[P0_RODATA].backing.base=p.region[0].backing.base;

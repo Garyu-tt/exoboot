@@ -35,7 +35,9 @@ static inline int p0_pt_audit_walk(const struct p0_image_layout *p,
             }
             if(!r)return 0;
             uint64_t pa=r->backing.base+(va-r->va.base);
-            unsigned perm=final?r->final:r->initial;
+            unsigned perm=r->final;
+            if(final==P0_PT_STAGING||(final==P0_PT_READY&&r==&p->region[P0_GENERATED]))
+                perm=r->initial;
             uint64_t flags=UINT64_C(0x0040000000000703);
             if(perm!=P0_RW)flags|=UINT64_C(0x80);
             if(perm!=P0_RX)flags|=UINT64_C(0x0020000000000000);
