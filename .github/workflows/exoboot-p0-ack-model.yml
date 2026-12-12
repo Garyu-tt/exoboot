@@ -14,6 +14,8 @@ on:
       - 'bdk/soc/ccplex_p0_observe.h'
       - 'tests/exoboot_p0_bounded_wait.c'
       - 'tests/exoboot_p0_ccplex_compile.c'
+      - 'exoboot/core/p0_ccplex_power.h'
+      - 'tests/exoboot_p0_ccplex_power.c'
   pull_request:
     paths:
       - '.github/workflows/exoboot-p0-ack-model.yml'
@@ -28,6 +30,8 @@ on:
       - 'bdk/soc/ccplex_p0_observe.h'
       - 'tests/exoboot_p0_bounded_wait.c'
       - 'tests/exoboot_p0_ccplex_compile.c'
+      - 'exoboot/core/p0_ccplex_power.h'
+      - 'tests/exoboot_p0_ccplex_power.c'
 permissions:
   contents: read
 jobs:
@@ -62,6 +66,12 @@ jobs:
           cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
              -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_bounded_wait.c -o "$RUNNER_TEMP/p0-bounded"
           "$RUNNER_TEMP/p0-bounded"
+      - name: Check power readback refusal and lock status
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_ccplex_power.c -o "$RUNNER_TEMP/p0-power"
+          "$RUNNER_TEMP/p0-power"
   native-aarch64-return:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
