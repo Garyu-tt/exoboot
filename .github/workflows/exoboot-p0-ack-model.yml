@@ -9,6 +9,8 @@ on:
       - 'tests/exoboot_p0_reservation_layout.c'
       - 'exoboot/core/p0_runner.h'
       - 'tests/exoboot_p0_runner.c'
+      - 'exoboot/core/p0_buffer_runner.h'
+      - 'tests/exoboot_p0_buffer_runner.c'
       - 'exoboot/core/p0_native_return.h'
       - 'exoboot/arch/aarch64/p0_native_return.S'
       - 'tests/exoboot_p0_native_return.c'
@@ -47,6 +49,8 @@ on:
       - 'tests/exoboot_p0_reservation_layout.c'
       - 'exoboot/core/p0_runner.h'
       - 'tests/exoboot_p0_runner.c'
+      - 'exoboot/core/p0_buffer_runner.h'
+      - 'tests/exoboot_p0_buffer_runner.c'
       - 'exoboot/core/p0_native_return.h'
       - 'exoboot/arch/aarch64/p0_native_return.S'
       - 'tests/exoboot_p0_native_return.c'
@@ -103,6 +107,11 @@ jobs:
           cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
              -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_runner.c -o "$RUNNER_TEMP/p0-runner-mock"
           "$RUNNER_TEMP/p0-runner-mock"
+      - name: Check buffer lifecycle with mock providers only
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_buffer_runner.c -o "$RUNNER_TEMP/p0-buffer-mock"
+          "$RUNNER_TEMP/p0-buffer-mock"
       - name: Check the native return evidence model
         run: |
           set -eu
