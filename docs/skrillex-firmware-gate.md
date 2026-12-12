@@ -142,9 +142,22 @@ the build metadata and checksums reflect their different run/revision.
 This AArch64 `ET_REL` has no entry and no undefined symbols. The 466
 recorded relocations are still for a later link; the artifact size is not
 a memory reservation or a target load map. The ten tagged source inputs
-include only the AMD64 scope plus ordinary RAM helpers. The existing
-offline verifier above intentionally accepts the regular AMD64-only
-format, not this separate closed-object archive.
+include only the AMD64 scope plus ordinary RAM helpers.
+
+Save the exact closed ZIP above as a57-closed.zip. From the Skrillex checkout,
+use the [verifier with the explicit closed profile](https://github.com/Garyu-tt/skrillex/blob/7edc76d0554a8ddd7e395e6c58ddc99edc8695af/tools/verify_preos_archive.py)
+at revision `7edc76d0554a8ddd7e395e6c58ddc99edc8695af`.
+
+```sh
+python3 tools/verify_preos_archive.py a57-closed.zip --closed \
+  --sha256 acc897b87c66897cdeeb529a77dfc3963a934503a4abfbcea6efc3d5f59b6817 \
+  --source-head 9117f3140a8450154c864dffa54dc3cd019e68f9 \
+  --built-commit 9117f3140a8450154c864dffa54dc3cd019e68f9
+```
+
+Without the flag, the verifier still expects the regular AMD64-only archive.
+This checks the pinned ZIP without extracting or running the object. Do not
+reuse the hashes or revisions for a replacement artifact.
 
 No runtime pin, boot route, or platform ownership changed. The witness
 ran in Linux on an A57-targeted host build; board-owned memory, cache/MMU
