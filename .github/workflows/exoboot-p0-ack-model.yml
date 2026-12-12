@@ -7,6 +7,9 @@ on:
       - 'tests/exoboot_p0_ack_model.c'
       - 'exoboot/core/p0_reservation_layout.h'
       - 'tests/exoboot_p0_reservation_layout.c'
+      - 'exoboot/core/p0_native_return.h'
+      - 'exoboot/arch/aarch64/p0_native_return.S'
+      - 'tests/exoboot_p0_native_return.c'
   pull_request:
     paths:
       - '.github/workflows/exoboot-p0-ack-model.yml'
@@ -14,6 +17,9 @@ on:
       - 'tests/exoboot_p0_ack_model.c'
       - 'exoboot/core/p0_reservation_layout.h'
       - 'tests/exoboot_p0_reservation_layout.c'
+      - 'exoboot/core/p0_native_return.h'
+      - 'exoboot/arch/aarch64/p0_native_return.S'
+      - 'tests/exoboot_p0_native_return.c'
 permissions:
   contents: read
 jobs:
@@ -36,3 +42,29 @@ jobs:
           cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
              -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_reservation_layout.c -o "$RUNNER_TEMP/p0-layout"
           "$RUNNER_TEMP/p0-layout"
+      - name: Check the native return evidence model
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_native_return.c -o "$RUNNER_TEMP/p0-return"
+          "$RUNNER_TEMP/p0-return"
+  native-aarch64-return:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Execute the AArch64 return control, not firmware
+        run: |
+          set -eu
+          test "$(uname -m)" = aarch64
+          obj="$RUNNER_TEMP/p0-native-return-NOT-FIRMWARE.o"
+          cc -mcpu=cortex-a57 -c exoboot/arch/aarch64/p0_native_return.S -o "$obj"
+          test -z "$(nm -u "$obj")"
+          readelf -h "$obj" | grep -Eq 'Type:[[:space:]]+REL '
+          readelf -h "$obj" | grep -Eq 'Entry point address:[[:space:]]+0x0$'
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_native_return.c "$obj" \
+             -o "$RUNNER_TEMP/p0-native-return"
+          "$RUNNER_TEMP/p0-native-return"
