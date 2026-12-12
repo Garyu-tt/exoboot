@@ -17,6 +17,8 @@ on:
       - 'tests/exoboot_p0_host_map.c'
       - 'tests/exoboot_p0_mapped_witness.c'
       - 'tests/exoboot_p0_mapped_stack.S'
+      - 'exoboot/core/p0_runner.h'
+      - 'tests/exoboot_p0_runner.c'
       - 'exoboot/arch/aarch64/p0_native_return.S'
   pull_request:
     paths:
@@ -33,6 +35,8 @@ on:
       - 'tests/exoboot_p0_host_map.c'
       - 'tests/exoboot_p0_mapped_witness.c'
       - 'tests/exoboot_p0_mapped_stack.S'
+      - 'exoboot/core/p0_runner.h'
+      - 'tests/exoboot_p0_runner.c'
       - 'exoboot/arch/aarch64/p0_native_return.S'
 
 permissions:
@@ -124,6 +128,8 @@ jobs:
           symbol=$(nm --defined-only "$linked" | awk '$3 == "skr_exoboot_p0_witness_v2" && $2 == "T" {print $1}')
           [[ "$symbol" =~ ^[0-9a-f]{16}$ ]]
           cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -I_skrillex/include tests/exoboot_p0_mapped_witness.c tests/exoboot_p0_mapped_stack.S -o "$out/mapped-witness"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_runner.c -o "$out/runner-test"
+          "$out/runner-test" | tee "$report/runner-test.txt"
           "$out/mapped-witness" "$linked" "$symbol" | tee "$report/mapped-witness.txt"
           linked_digest=$(sha256sum < "$linked")
           linked_digest=${linked_digest%% *}

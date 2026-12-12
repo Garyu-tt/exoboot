@@ -7,6 +7,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #include "../exoboot/core/p0_prepared_image.h"
+#include "../exoboot/core/p0_runner.h"
 #include "skrillex/exoboot_p0_witness.h"
 
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"line %d\n",__LINE__);return 1;}}while(0)
@@ -26,6 +27,35 @@ static uintptr_t observed_sp(void){
     return 0;
 #endif
 }
+static uint8_t *generated(void){
+    return (void *)(uintptr_t)prep.layout.region[P0_GENERATED].va.base;
+}
+static size_t generated_size(void){
+    return (size_t)prep.layout.region[P0_GENERATED].va.length;
+}
+static int prepare_code(void *ctx,const uint8_t *code,size_t n){
+    (void)ctx;if(n>generated_size())return 0;
+    memcpy(generated(),code,n);return 1;
+}
+static int publish_code(void *ctx,size_t n){
+    (void)ctx;uint8_t *dst=generated();
+    __builtin___clear_cache((char *)dst,(char *)dst+n);
+    return mprotect(dst,generated_size(),PROT_READ|PROT_EXEC)==0;
+}
+static int invoke_code(void *ctx,void *machine){
+    struct run_context *c=ctx;uint8_t *dst=generated();
+    UsirStatus (*fn)(UsirMachine *);
+    _Static_assert(sizeof fn==sizeof dst,"host pointer ABI");
+    memcpy(&fn,&dst,sizeof fn);
+    UsirStatus result=fn(machine);c->executed=1;
+    return result==USIR_STATUS_OK;
+}
+static int retire_code(void *ctx){
+    (void)ctx;return mprotect(generated(),generated_size(),PROT_READ|PROT_WRITE)==0;
+}
+static int clear_code(void *ctx){
+    (void)ctx;memset(generated(),0,generated_size());return 1;
+}
 static int runner(void *opaque,const uint8_t *code,size_t n,UsirMachine *machine){
     struct run_context *c=opaque;
     if(++c->calls!=1||!n||n>1024||n%4)return 0;
@@ -35,21 +65,11 @@ static int runner(void *opaque,const uint8_t *code,size_t n,UsirMachine *machine
     c->observed_sp=observed_sp();
     if(c->observed_sp<stack.base||c->observed_sp-stack.base>=stack.length||
         (c->observed_sp&15))return 0;
-    const struct exo_p0_span gen=prep.layout.region[P0_GENERATED].va;
-    uint8_t *dst=(void *)(uintptr_t)gen.base;
-    if(n>gen.length)return 0;
-    memcpy(dst,code,n);
-    __builtin___clear_cache((char *)dst,(char *)dst+n);
-    if(mprotect(dst,(size_t)gen.length,PROT_READ|PROT_EXEC))return 0;
-    UsirStatus (*fn)(UsirMachine *);
-    _Static_assert(sizeof fn==sizeof dst,"host pointer ABI");
-    memcpy(&fn,&dst,sizeof fn);
-    UsirStatus result=fn(machine);
-    c->executed=1;
-    /* No writable/executable alias. Restore NX before returning. */
-    if(mprotect(dst,(size_t)gen.length,PROT_READ|PROT_WRITE))_exit(1);
-    memset(dst,0,(size_t)gen.length);
-    return result==USIR_STATUS_OK;
+    struct p0_runner run={0};
+    const struct p0_run_ops ops={prepare_code,publish_code,invoke_code,retire_code,clear_code};
+    enum p0_run_result result=p0_run_fixed(&run,&ops,c,code,n,machine);
+    if(result==P0_RUN_UNCERTAIN)_exit(1);
+    return result==P0_RUN_OK;
 }
 static int test_child(witness_fn fn,SkrP0WitnessWorkspace *w,SkrP0WitnessReceipt *r,
                       struct run_context *c){
