@@ -8,6 +8,8 @@ on:
       - 'tests/exoboot_p0_a57_callable.ld'
       - 'exoboot/core/p0_witness_layout.h'
       - 'tests/exoboot_p0_witness_abi.c'
+      - 'exoboot/core/p0_elf_plan.h'
+      - 'tests/exoboot_p0_elf_plan.c'
       - 'exoboot/arch/aarch64/p0_native_return.S'
   pull_request:
     paths:
@@ -15,6 +17,8 @@ on:
       - 'tests/exoboot_p0_a57_callable.ld'
       - 'exoboot/core/p0_witness_layout.h'
       - 'tests/exoboot_p0_witness_abi.c'
+      - 'exoboot/core/p0_elf_plan.h'
+      - 'tests/exoboot_p0_elf_plan.c'
       - 'exoboot/arch/aarch64/p0_native_return.S'
 
 permissions:
@@ -99,6 +103,8 @@ jobs:
             $8 == "skr_exoboot_p0_witness_v2" && $4 == "FUNC" && $3 > 0 { w++ }
             END { exit (n != 1 || w != 1) }
           ' "$report/symbols.txt"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_elf_plan.c -o "$out/elf-plan"
+          "$out/elf-plan" "$linked" | tee "$report/elf-plan.txt"
           linked_digest=$(sha256sum < "$linked")
           linked_digest=${linked_digest%% *}
           [[ "$linked_digest" =~ ^[0-9a-f]{64}$ ]]
