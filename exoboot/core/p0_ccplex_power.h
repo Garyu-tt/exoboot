@@ -3,6 +3,15 @@
 #define EXOBOOT_P0_CCPLEX_POWER_H
 #include "p0_bounded_wait.h"
 
+/* A status bit in a failed all-ones read is not completion. The caller
+ * must still establish fresh RAM repair under exclusive platform ownership. */
+static inline enum exo_p0_sample exo_p0_ram_repair_sample(uint32_t value, uint32_t done)
+{
+    if (!done || value == UINT32_MAX)
+        return EXO_P0_SAMPLE_UNREADABLE;
+    return (value & done) == done ? EXO_P0_SAMPLE_READY : EXO_P0_SAMPLE_BUSY;
+}
+
 struct exo_p0_power_check {
     uint32_t required_rails;
     uint32_t required_clock;
