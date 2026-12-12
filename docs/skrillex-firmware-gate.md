@@ -294,3 +294,13 @@ and compiler dependencies. Record source, notice and license provenance
 for each additional object from either repository. Resolve unexplained
 inputs or notices before release. Keep this inventory separate from a
 repository-wide license change and from physical boot qualification.
+
+## Matching AArch64 link input (not firmware)
+
+[Skrillex paired-host run 48943686162](https://github.com/Garyu-tt/skrillex/actions/runs/48943686162) built `d2fd556cfb37dc9de9f990c87dc328d87746bdfc` on a native Linux ARM64 runner with Cortex-A57 compiler flags. Its artifact `16603412655` has ZIP SHA-256 `38019ad4a7264fa02fd6ed48733cdf8a0011cffdb0e92beffda90dd30c28222e`.
+
+`skrillex-preos-p0-witness.o` from that archive has SHA-256 `107103769d7f4c999e557e95219a9785448ac87d69e431d627f7ac995578b95b`. After verifying the archive and object hash, `readelf -hW` reports little-endian ELF64 AArch64 `ET_REL` with entry address zero. `nm -u` is empty; `skr_exoboot_p0_witness_v2` is a defined global function, not an executable entry address. `readelf -Wr` lists 479 AArch64 relocations, including 148 `CALL26` and 9 `JUMP26`.
+
+The runner reported a 704-byte static frame for that function (not whole-chain stack usage) and 4,656 bytes of guest workspace. The native return followed by fixed translated AMD64 ran with Linux-owned workspace; this route did not boot on Nintendo Switch.
+
+Use this object as a separate AArch64 link input, not as an ARMv4T/BPMP object or a raw payload. The first target link must resolve the relocations in the final layout and record the generated veneers, if any, the final entry symbol and sections, and the total stack/workspace budget for that firmware. The final link, load addresses, exclusive board ownership and physical execution remain **NOT RUN**.
