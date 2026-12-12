@@ -23,9 +23,9 @@ jobs:
     env:
       EXOBOOT_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
       EXOBOOT_PR_BASE: ${{ github.event.pull_request.base.sha || '' }}
-      SKRILLEX_SHA: cae5a725f4fe31260e5d972e9cb9f08b74cfd4b3
+      SKRILLEX_SHA: 9aa56e0427fbdef5d385c342381c569afa168abf
       # Normal Cortex-A57 V2 object from Skrillex paired CI, not its separate stack-analysis profile.
-      SKRILLEX_WITNESS_SHA256: 107103769d7f4c999e557e95219a9785448ac87d69e431d627f7ac995578b95b
+      SKRILLEX_WITNESS_SHA256: 3dadbdb5926491d3e0b50dde4072efa38b9227f430cf430a45d3ae5d657bd728
     steps:
       - uses: actions/checkout@v4
         with:
