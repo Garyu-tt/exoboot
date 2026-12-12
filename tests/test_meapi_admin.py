@@ -93,6 +93,28 @@ class Admin(unittest.TestCase):
         response=(0,1,32,b"x")
         with self.assertRaises(ValueError):c.pcie_readiness()
 
+    def test_full_readiness(self):
+        calls=[]; changed=False; clock=(0,1,16,words(2,185,3,0))
+        def exchange(raw,seq):
+            op=struct.unpack_from("<I",raw,24)[0]
+            calls.append(op)
+            if op==0x208:return 0,48,0,words(0,1)
+            if op==0x20a:return 0,1,32,words(2,185,3,19969,234913026,25088,100671600+int(changed and len(calls)==5),0)
+            if op==0x20c:return 0,1,32,words(2,185,3,96,64,7,10,195)
+            if op==0x20d:return clock
+            self.fail("unexpected opcode")
+        c=Client(exchange,b"k"*32,7);c.nonce=b"n"*32
+        r=c.pcie_readiness_full()
+        self.assertEqual(calls,[0x208,0x20a,0x20c,0x20d,0x20a])
+        self.assertFalse(r["readiness"]["management_clock"]["gate_enabled"])
+        self.assertEqual(r["readiness"]["authorization"],"none")
+        calls.clear();changed=True
+        with self.assertRaises(ValueError):c.pcie_readiness_full()
+        calls.clear();changed=False;clock=(3,0,0,b"")
+        self.assertEqual(c.pcie_readiness_full()["clock_status"],{"state":"rejected","status":3})
+        calls.clear();clock=(1,0,0,b"")
+        with self.assertRaises(RuntimeError):c.pcie_readiness_full()
+
     def test_uphy_clock(self):
         c=Client(lambda raw,seq:(0,1,16,words(2,185,3,0x103)),b"k"*32,7)
         c.nonce=b"n"*32

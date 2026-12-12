@@ -81,6 +81,28 @@ def report(resource, supply=None):
     return result
 
 
+def full_report(resource, supply, clock):
+    result = report(resource, supply)
+    chip,board,flags = identity(resource)
+    if chip!=2:
+        if clock is not None: raise ValueError("clock format is B01 only")
+        result["management_clock"]=None
+        return result
+    if clock is None:
+        result["unverified"].append("management_clock_sample_missing")
+        result["management_clock"]=None
+        return result
+    if identity(clock)!=(chip,board,flags):
+        raise ValueError("resource and clock observations disagree")
+    raw=uint(clock,"raw",0xfffffffe)
+    gate=bool(raw&256)
+    if not gate: result["resource_observations"].append("management_clock_gate_off")
+    result["management_clock"]=dict(raw=raw,gate_enabled=gate,divider_raw=raw&255,
+                                     physical_frequency_hz=None)
+    result["unverified"].append("management_clock_frequency_unmeasured")
+    return result
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("resource",type=Path)

@@ -1,7 +1,7 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools/exoboot"))
-from pcie_readiness import report
+from pcie_readiness import report,full_report
 
 R=dict(board=3,chip=2,flags=185,clamp_raw=19969,plle_base=234913026,
        plle_misc=25088,plle_aux=100671600,decoded=0)
@@ -56,6 +56,21 @@ class Readiness(unittest.TestCase):
                        dict(S,ldo1_cfg2=False),dict(S,chip=1)):
             with self.assertRaises(ValueError):report(R,supply)
         with self.assertRaises(ValueError):report(dict(R,chip=1,board=1,decoded=1),S)
+    def test_live_full_report(self):
+        s=dict(S,sd3_cfg=64,statsd=7,ldo1=10,ldo1_cfg2=195)
+        c=dict(board=3,chip=2,flags=185,raw=0)
+        r=full_report(R,s,c)
+        self.assertIn("management_clock_gate_off",r["resource_observations"])
+        self.assertEqual(r["supplies"]["ldo1"]["selector_uv"],1050000)
+        self.assertEqual(r["authorization"],"none")
+        for raw in range(512):
+            r=full_report(R,s,dict(c,raw=raw))
+            self.assertEqual(r["management_clock"]["gate_enabled"],bool(raw&256))
+            self.assertIsNone(r["management_clock"]["physical_frequency_hz"])
+        for invalid in (dict(c,board=2),dict(c,flags=63),dict(c,raw=0xffffffff),dict(c,raw=True)):
+            with self.assertRaises(ValueError):full_report(R,s,invalid)
+        self.assertIn("management_clock_sample_missing",full_report(R,s,None)["unverified"])
+
     def test_no_hardware_claim(self):
         r=report(dict(R,flags=7),dict(S,flags=7))
         self.assertFalse(r["resource_observations"])
