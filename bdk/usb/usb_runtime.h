@@ -90,4 +90,24 @@ static inline int exo_runtime_take_result(struct exo_usb_runtime *rt,
     *rt = (struct exo_usb_runtime){0};
     return 1;
 }
+/* Remember an EDCI cancel first observed during POLL, not a later user
+ * stop received while the controller is draining. The caller owns the latch. */
+static inline void exo_hid_runtime_step(struct exo_usb_runtime *rt, bool user_cancel,
+    bool *internal_cancel)
+{
+    enum exo_usb_runtime_stage prior = rt->stage;
+    enum exo_usb_runtime_stage next = exo_runtime_step(rt);
+    if (!user_cancel && prior == EXO_RT_POLL && next == EXO_RT_CANCEL)
+        *internal_cancel = true;
+}
+
+/* A completed short report is an error. Acknowledged cancellation is
+ * normal only after an explicit stop; a transport timeout must be visible. */
+static inline int exo_hid_report_failed(enum exo_xfer_state terminal,
+    uint32_t actual, uint32_t requested, int stopping)
+{
+    if (terminal == EXO_XFER_COMPLETE)
+        return actual != requested;
+    return terminal != EXO_XFER_CANCELLED || !stopping;
+}
 #endif

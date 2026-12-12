@@ -431,6 +431,7 @@ static int _hid_runtime_edci(usb_ctxt_t *usbs, u32 polling_time, u32 report_size
 	bool stopping = false;
 	bool notified = false;
 	bool cancel_requested = false;
+	bool internal_cancel = false;
 	int result = 0;
 
 	for (;;)
@@ -473,18 +474,19 @@ static int _hid_runtime_edci(usb_ctxt_t *usbs, u32 polling_time, u32 report_size
 			{
 				cancel_requested = false;
 				notified = false;
-				if (terminal == EXO_XFER_COMPLETE && actual != report_size)
+				if (exo_hid_report_failed(terminal, actual, report_size, stopping && !internal_cancel))
 				{
 					result = 1;
 					stopping = true;
 				}
+				internal_cancel = false;
 			}
 		}
 		else
 		{
 			if (stopping && !cancel_requested && rt.stage == EXO_RT_POLL)
 				cancel_requested = exo_runtime_request_cancel(&rt);
-			exo_runtime_step(&rt);
+			exo_hid_runtime_step(&rt, cancel_requested, &internal_cancel);
 			if ((rt.stage == EXO_RT_HELD || rt.stage == EXO_RT_CANCEL) && !notified)
 			{
 				notified = true;
@@ -568,7 +570,11 @@ int usb_device_gadget_hid(usb_ctxt_t *usbs)
 
 #ifdef EXO_USB_EDCI_HID_RUNTIME_TEST
 	if (owner == EXO_USB_EDCI_EXPERIMENT)
+	{
 		res = _hid_runtime_edci(usbs, polling_time, rpt_size);
+		if (res)
+			goto error;
+	}
 	else
 #endif
 	{
