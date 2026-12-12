@@ -35,4 +35,8 @@ All 33 words in the [firmware predicate](https://github.com/Garyu-tt/exoboot/blo
 
 The owner observed authenticated MEAPI return after the diagnostic and re-read the unchanged A/B state. A remained a trial; B remained confirmed. No independent pre-USB recovery was exercised.
 
+## Host-only follow-up: reading ConOut.Mode
+
+[Merged test #214](https://github.com/Garyu-tt/exoboot/pull/214) makes the synthetic composed EFI guest read the Mode object through its guest system table. The [exact hosted preview](https://github.com/Garyu-tt/exoboot/actions/runs/49035390186/job/150828893358) completed 172 guest instructions and 13 EFI calls in both x86 reference and ARM64/QEMU native runs. The change affects only the host test fixture. It is not an R227 firmware change and does not establish that the physical trial has progressed past the recorded stop.
+
 **Unattended trial: NO-GO.** Before changing this status, qualify a recovery path independent of USB enumeration and the trial binary. Record separately the exact artifact and board, a controlled return to the known-good confirmed slot, and the confirmed/running result. A model timeout, successful staging, controlled rollback with MEAPI available, or a host/QEMU run cannot close this gate.
