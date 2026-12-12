@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Garyu-tt/skrillex
-          ref: 56ff45932c70bad14da076b6cfdf31323f671e40
+          ref: 1ec6b021879e220d9e1e18f8cd00e564f807cdae
           path: skrillex
           persist-credentials: false
       # Verify the receiver license as well as the wire ABI.
