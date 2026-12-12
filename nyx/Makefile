@@ -154,7 +154,7 @@ $(TRACK_LDFLAGS): $(BUILDDIR)
 # The pinned archive is supplied by the builder, never fetched implicitly.
 # Do not publish to OUTPUTDIR or convert this ELF into a bootable payload.
 WLAN_CANDIDATE := ../build/nyx-wlan-candidate
-WLAN_ROOTS := -Wl,-u,wo_begin,-u,wo_poll,-u,wo_end,-u,wo_ready,-u,wo_status,-u,wo_peak,-u,wst_open,-u,wst_close,-u,wsr_begin,-u,wsr_poll,-u,wsr_end,-u,wpa_sm_set_pmk,-u,wpa_sm_notify_assoc,-u,wpa_sm_rx_eapol,-u,wso_wall_set,-u,os_get_time
+WLAN_ROOTS := -Wl,-u,we_encode,-u,we_decode,-u,wo_begin,-u,wo_poll,-u,wo_end,-u,wo_ready,-u,wo_status,-u,wo_peak,-u,wst_open,-u,wst_close,-u,wsr_begin,-u,wsr_poll,-u,wsr_end,-u,wpa_sm_set_pmk,-u,wpa_sm_notify_assoc,-u,wpa_sm_rx_eapol,-u,wso_wall_set,-u,os_get_time
 .PHONY: wlan-candidate
 wlan-candidate: $(OBJS)
 	@mkdir -p "$(WLAN_CANDIDATE)"

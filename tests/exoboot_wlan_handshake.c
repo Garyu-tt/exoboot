@@ -11,6 +11,7 @@
 #include "ap/wpa_auth.h"
 #include "../exoboot/core/network_backend.h"
 #include "../exoboot/core/wlan_station.h"
+#include "../exoboot/core/wlan_eapol.h"
 #ifdef EXO_ARM_LAB
 #include "../exoboot/core/wlan_supplicant_runtime.h"
 uint64_t exo_lab_ticket(void);
@@ -98,7 +99,7 @@ static int enqueue(struct lab *l,unsigned to_sta,const u8 *data,size_t n)
 {
     assert(l->tail<16&&n<=sizeof l->q[0].bytes&&n>=4);
     struct packet *p=&l->q[l->tail++];p->to_sta=to_sta;p->len=n;
-    memcpy(p->bytes,data,n);return 0;
+    assert(we_encode(p->bytes,sizeof p->bytes,to_sta?sta:ap,to_sta?ap:sta,data,n,&p->len));return 0;
 }
 static void set_state(void *ctx,enum wpa_states state){((struct lab *)ctx)->state=state;}
 static enum wpa_states get_state(void *ctx){return ((struct lab *)ctx)->state;}
@@ -222,8 +223,11 @@ static void run(unsigned mode)
         assert(session->phase==NS_ASSOCIATING);
         assert(!nb_poll(&backend,7,0)&&!l.management_frames);
         if(mode==2&&l.head==3){assert(p->to_sta);p->bytes[p->len-1]^=1;}
-        if(p->to_sta)wpa_sm_rx_eapol(l.supp,ap,p->bytes,p->len,FRAME_NOT_ENCRYPTED);
-        else wpa_receive(l.auth,l.peer,p->bytes,p->len);
+        struct we_view view;
+        assert(!we_decode(p->bytes,p->len,p->to_sta?ap:sta,p->to_sta?sta:ap,&view));
+        assert(we_decode(p->bytes,p->len,p->to_sta?sta:ap,p->to_sta?ap:sta,&view));
+        if(p->to_sta)wpa_sm_rx_eapol(l.supp,ap,view.data,view.size,FRAME_NOT_ENCRYPTED);
+        else wpa_receive(l.auth,l.peer,view.data,view.size);
     }
     if(!mode||mode==3){
         assert(l.state==WPA_COMPLETED&&l.authorized&&l.ptk==1&&l.gtk==1&&l.ap_ptk==1);

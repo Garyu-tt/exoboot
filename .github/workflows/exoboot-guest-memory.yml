@@ -32,6 +32,8 @@ jobs:
           /tmp/exo-wm
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_diag_format.c exoboot/core/wlan_diag_format.c -o /tmp/exo-wdf
           /tmp/exo-wdf
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_wlan_eapol.c exoboot/core/wlan_eapol.c -o /tmp/exo-we
+          /tmp/exo-we
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_meapi_msgbuf_replay.c -o /tmp/exo-msgbuf
           /tmp/exo-msgbuf
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_meapi_escan.c bdk/net/meapi_wlan.c bdk/net/meapi_fullmac.c -o /tmp/exo-escan-san

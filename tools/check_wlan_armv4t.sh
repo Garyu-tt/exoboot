@@ -58,7 +58,7 @@ if [ -n "$lab" ]; then
             -DEXO_ARM_LAB -DEXO_WPA_ARENA -DCONFIG_NO_RANDOM_POOL -DCONFIG_NO_RADIUS -DCONFIG_NO_VLAN \
             -include compat.h -I"$root/exoboot/core" -I"$src" -I"$src/utils" -c "$src/$f" -o "lab-$(basename "$f" .c).o"
     done
-    for f in tests/exoboot_wlan_arm_lab.c tests/exoboot_wlan_handshake.c bdk/net/meapi_wlan.c bdk/net/meapi_fullmac.c exoboot/core/wlan_supplicant_time.c exoboot/core/wlan_supplicant_memory.c exoboot/core/wlan_supplicant_runtime.c exoboot/core/wlan_station.c exoboot/core/wlan_diag_format.c exoboot/core/wlan_owner.c; do
+    for f in tests/exoboot_wlan_arm_lab.c tests/exoboot_wlan_handshake.c bdk/net/meapi_wlan.c bdk/net/meapi_fullmac.c exoboot/core/wlan_supplicant_time.c exoboot/core/wlan_supplicant_memory.c exoboot/core/wlan_supplicant_runtime.c exoboot/core/wlan_station.c exoboot/core/wlan_diag_format.c exoboot/core/wlan_owner.c exoboot/core/wlan_eapol.c; do
         "${CC:-arm-none-eabi-gcc}" -march=armv4t -mtune=arm7tdmi -Os -std=gnu11 \
             -ffreestanding -ffunction-sections -fdata-sections \
             -DEXO_ARM_LAB -DEXO_WPA_ARENA -DCONFIG_NO_STDOUT_DEBUG -DCONFIG_NO_WPA_MSG \
@@ -73,7 +73,7 @@ if [ -n "$lab" ]; then
 fi
 
 if [ -n "$station" ]; then
-    for f in wlan_station wlan_supplicant_time wlan_supplicant_memory wlan_supplicant_runtime wlan_diag_format wlan_owner; do
+    for f in wlan_station wlan_supplicant_time wlan_supplicant_memory wlan_supplicant_runtime wlan_diag_format wlan_owner wlan_eapol; do
         "${CC:-arm-none-eabi-gcc}" -march=armv4t -mtune=arm7tdmi -Os -std=gnu11 \
             -ffreestanding -ffunction-sections -fdata-sections \
             -DEXO_WPA_ARENA -DCONFIG_NO_RANDOM_POOL -DCONFIG_NO_STDOUT_DEBUG -DCONFIG_NO_WPA_MSG \
@@ -81,7 +81,7 @@ if [ -n "$station" ]; then
             -c "$root/exoboot/core/$f.c" -o "station-$f.o"
     done
     "${LD:-arm-none-eabi-ld}" -r --gc-sections \
-        -u wo_begin -u wo_poll -u wo_end -u wo_ready -u wo_status -u wo_peak \
+        -u we_encode -u we_decode -u wo_begin -u wo_poll -u wo_end -u wo_ready -u wo_status -u wo_peak \
         -u wst_open -u wst_close -u wsr_begin -u wsr_end -u wsr_poll -u wso_wall_set -u os_get_time \
         -u wpa_sm_set_pmk -u wpa_sm_notify_assoc -u wpa_sm_rx_eapol \
         -o "$station" core.o station-*.o

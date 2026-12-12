@@ -8,7 +8,7 @@ trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 "${NM:-arm-none-eabi-nm}" -u "$elf" >"$tmp/unresolved"
 test ! -s "$tmp/unresolved"
 "${NM:-arm-none-eabi-nm}" "$elf" >"$tmp/symbols"
-for symbol in wo_begin wo_poll wo_end wo_ready wo_status wo_peak wst_open wst_close wsr_begin wsr_poll wsr_end wpa_sm_set_pmk wpa_sm_notify_assoc wpa_sm_rx_eapol wso_wall_set os_get_time; do
+for symbol in we_encode we_decode wo_begin wo_poll wo_end wo_ready wo_status wo_peak wst_open wst_close wsr_begin wsr_poll wsr_end wpa_sm_set_pmk wpa_sm_notify_assoc wpa_sm_rx_eapol wso_wall_set os_get_time; do
     grep -Eq "[[:space:]][Tt][[:space:]]+$symbol$" "$tmp/symbols"
 done
 if grep -Eq '[[:space:]](_sbrk_r|_malloc_r|wpa_auth_.*|exo_lab_.*)$' "$tmp/symbols"; then
