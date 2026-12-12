@@ -2,7 +2,7 @@ name: Exoboot callable A57 link witness
 
 on:
   push:
-    branches: [master]
+    branches: ['master', 'ci/exoboot-p0-linked-geometry-*']
     paths:
       - '.github/workflows/exoboot-p0-a57-callable.yml'
       - 'tests/exoboot_p0_a57_callable.ld'
