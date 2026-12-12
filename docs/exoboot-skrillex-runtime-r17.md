@@ -54,3 +54,29 @@ combined build. No Skrillex source changes in this PR.
   ownership, including [withdrawal after preflight](https://github.com/Garyu-tt/skrillex/pull/935).
   Without a reviewed platform implementation and authorized target evidence,
   retain the native-only fallback and record resident execution as NOT RUN.
+
+## Heapless host reference (2026-12-12)
+
+- [Skrillex #981](https://github.com/Garyu-tt/skrillex/pull/981) was merged
+  into the system branch as [`4e0a643`](https://github.com/Garyu-tt/skrillex/commit/4e0a6433095c8b61d62794ca547cdd760b318a15).
+  Its [exact PR run](https://github.com/Garyu-tt/skrillex/actions/runs/48912374140)
+  passed the standalone Linux x86-64 and ARM64 controls. The fixture
+  decodes V1 and runs a small IA-32 block through the scalar USIR path;
+  emission writes AArch64 bytes but does not execute them.
+- A GCC `-O2`, `-ffreestanding`, static Linux x86-64 build of this
+  fixture measured 42,001 bytes of text/RO data and 4,032 bytes of BSS.
+  That BSS contains 2,304 instruction, 288 type, 392 scratch and 1,024
+  output bytes (plus alignment). These are host-build measurements, not a
+  Switch reservation size; they exclude a target platform, guest memory
+  and memory for devices. Per-function compiler stack estimates are not an
+  end-to-end stack bound.
+- Exoboot's [BPMP build](../Makefile) and [Nyx build](../nyx/Makefile)
+  still use `-march=armv4t`. The ARM64 Linux witness is a distinct build
+  and cannot serve as either firmware entry. The test memory functions
+  and Linux exit syscall are not target platform implementations. Keep
+  the host wire pin separate from this CPU-only witness; retain the
+  native-disabled fallback.
+- A target claim still requires the reviewed A57 entry and owned memory
+  contract, an authorized device witness, and recovery to the native
+  path. The host measurement does not qualify a combined firmware release
+  or change the existing licensing gate.
