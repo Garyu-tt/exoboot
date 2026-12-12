@@ -10,6 +10,10 @@ It tests distinct machines, no code-byte mutation, invalid version and stale slo
 The toolchain container uses a dated tag, not an immutable digest; compiler
 version and firmware hashes are recorded. No physical device is touched.
 Firmware artifacts are experimental and not approved for installation.
+The archive contains `BUILD_INFO.txt` with the checked-out Exoboot commit,
+workflow run and compiler, and `SHA256SUMS` for the three binaries. Run
+`sha256sum --strict --check SHA256SUMS` in the extracted artifact directory
+to check file integrity. These records are not a hardware result or signature.
 A real BPMP-to-A57 launcher, board initialization and runtime image placement
 still require implementation and hardware validation.
 
