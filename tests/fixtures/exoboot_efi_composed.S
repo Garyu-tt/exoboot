@@ -5,6 +5,9 @@ efi_main:
     sub $72,%rsp
     mov %rcx,48(%rsp)
     mov %rdx,56(%rsp)
+    call check_conout_mode
+    test %eax,%eax
+    jne done
     call fs_main
     test %rax,%rax
     jne done
@@ -64,6 +67,35 @@ done:
 fail:
     mov $1,%eax
     jmp done
+# Microsoft x64 EFI ABI: RDX is the system table. Check that the guest
+# can read the initial Simple Text Output Mode, independently of GOP.
+check_conout_mode:
+    mov 64(%rdx),%r10
+    test %r10,%r10
+    jz .Lmode_fail
+    mov 72(%r10),%r10
+    test %r10,%r10
+    jz .Lmode_fail
+    mov 0(%r10),%eax
+    cmp $1,%eax
+    jne .Lmode_fail
+    mov 4(%r10),%eax
+    test %eax,%eax
+    jne .Lmode_fail
+    mov 8(%r10),%eax
+    cmp $7,%eax
+    jne .Lmode_fail
+    mov 12(%r10),%eax
+    or 16(%r10),%eax
+    jne .Lmode_fail
+    movzbl 20(%r10),%eax
+    cmp $1,%eax
+    jne .Lmode_fail
+    xor %eax,%eax
+    ret
+.Lmode_fail:
+    mov $1,%eax
+    ret
 .p2align 3
 block_guid:
     .byte 0x21,0x5b,0x4e,0x96,0x59,0x64,0xd2,0x11,0x8e,0x39,0,0xa0,0xc9,0x69,0x72,0x3b
