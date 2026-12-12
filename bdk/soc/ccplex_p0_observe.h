@@ -17,8 +17,8 @@ static inline uint32_t _ccplex_p0_clock(void *unused)
 static inline enum exo_p0_sample _ccplex_p0_repair(void *unused)
 {
     (void)unused;
-    return (FLOW_CTLR(FLOW_CTLR_RAM_REPAIR) & RAM_REPAIR_STS) ?
-        EXO_P0_SAMPLE_READY : EXO_P0_SAMPLE_BUSY;
+    uint32_t status = FLOW_CTLR(FLOW_CTLR_RAM_REPAIR);
+    return exo_p0_ram_repair_sample(status, RAM_REPAIR_STS);
 }
 
 /* Experimental observer only: invoke solely after the exclusive board
