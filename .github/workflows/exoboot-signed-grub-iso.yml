@@ -59,7 +59,13 @@ jobs:
           ca=$fixture_dir/shim/usr/share/shim/debian-uefi-ca.der
           runner=$source_dir/tools/verify-signed-grub-iso.sh
           skr=$source_dir/_skr-iso-witness
-          bash "$runner" "$image" "$ca" "$skr"
+          # Exercise the shell wrapper with legal POSIX names that defeat
+          # shell newline trimming and filename-prefixed GNU SHA-256 output.
+          image_for_iso="$fixture_dir/"$'GRUB with \\ slash\n.efi\n'
+          ca_for_iso="$fixture_dir/"$'Debian CA.der\n'
+          cp -- "$image" "$image_for_iso"
+          cp -- "$ca" "$ca_for_iso"
+          bash "$runner" "$image_for_iso" "$ca_for_iso" "$skr"
           make -s -j2 -C "$skr" build/debian-grub-entry build/debian-grub-map
           /usr/bin/python3 "$skr/experiments/efi_host/test_debian_grub_preflight.py" --next-service "$image" "$ca"
           check_rejection() {
