@@ -22,7 +22,9 @@ on:
       - 'tests/exoboot_p0_mapped_witness.c'
       - 'tests/exoboot_p0_linux_permissions.h'
       - 'tests/exoboot_p0_linux_permissions.c'
-      - 'tests/exoboot_p0_mapped_stack.S'
+      - 'exoboot/arch/aarch64/p0_stack_call.S'
+      - 'exoboot/arch/aarch64/p0_stack_call.h'
+      - 'tests/exoboot_p0_stack_call.c'
       - 'exoboot/core/p0_runner.h'
       - 'exoboot/core/p0_buffer_runner.h'
       - 'tests/exoboot_p0_buffer_runner.c'
@@ -53,7 +55,9 @@ on:
       - 'tests/exoboot_p0_mapped_witness.c'
       - 'tests/exoboot_p0_linux_permissions.h'
       - 'tests/exoboot_p0_linux_permissions.c'
-      - 'tests/exoboot_p0_mapped_stack.S'
+      - 'exoboot/arch/aarch64/p0_stack_call.S'
+      - 'exoboot/arch/aarch64/p0_stack_call.h'
+      - 'tests/exoboot_p0_stack_call.c'
       - 'exoboot/core/p0_runner.h'
       - 'exoboot/core/p0_buffer_runner.h'
       - 'tests/exoboot_p0_buffer_runner.c'
@@ -163,9 +167,11 @@ jobs:
           "$out/host-map" "$linked" --native-return | tee "$report/host-map.txt"
           symbol=$(nm --defined-only "$linked" | awk '$3 == "skr_exoboot_p0_witness_v2" && $2 == "T" {print $1}')
           [[ "$symbol" =~ ^[0-9a-f]{16}$ ]]
-          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -I_skrillex/include tests/exoboot_p0_mapped_witness.c tests/exoboot_p0_mapped_stack.S -o "$out/mapped-witness"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -I_skrillex/include tests/exoboot_p0_mapped_witness.c exoboot/arch/aarch64/p0_stack_call.S -o "$out/mapped-witness"
           cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_runner.c -o "$out/runner-test"
           "$out/runner-test" | tee "$report/runner-test.txt"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_stack_call.c exoboot/arch/aarch64/p0_stack_call.S -o "$out/stack-call"
+          "$out/stack-call" | tee "$report/stack-call.txt"
           cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_buffer_runner.c -o "$out/buffer-runner"
           "$out/buffer-runner" | tee "$report/buffer-runner.txt"
           cc -std=c11 -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin -mcpu=cortex-a57 -c tests/exoboot_p0_buffer_compile.c -o "$out/buffer-compile.o"

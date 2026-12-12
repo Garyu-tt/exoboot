@@ -11,6 +11,7 @@
 #include "../exoboot/core/p0_mmu_delta.h"
 #include "exoboot_p0_linux_permissions.h"
 #include "../exoboot/arch/aarch64/p0_cache_sync.h"
+#include "../exoboot/arch/aarch64/p0_stack_call.h"
 #include "skrillex/exoboot_p0_witness.h"
 
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"line %d\n",__LINE__);return 1;}}while(0)
@@ -23,8 +24,14 @@ struct run_context {unsigned calls,mode,executed; uintptr_t observed_sp;};
 typedef SkrP0WitnessStatus (*witness_fn)(SkrP0WitnessRunner,void *,
     SkrP0WitnessWorkspace *,SkrP0WitnessReceipt *);
 #if defined(__aarch64__) && defined(__linux__)
-extern SkrP0WitnessStatus exo_test_mapped_v2_stack(void *top,witness_fn fn,
-    SkrP0WitnessRunner callback,void *context,SkrP0WitnessWorkspace *w,SkrP0WitnessReceipt *r);
+struct witness_call_args {
+    witness_fn fn;SkrP0WitnessRunner callback;void *context;
+    SkrP0WitnessWorkspace *workspace;SkrP0WitnessReceipt *receipt;
+};
+static uint32_t witness_on_stack(void *opaque){
+    const struct witness_call_args *a=opaque;
+    return (uint32_t)a->fn(a->callback,a->context,a->workspace,a->receipt);
+}
 #endif
 static uintptr_t observed_sp(void){
 #if defined(__aarch64__) && defined(__linux__)
@@ -100,8 +107,9 @@ static int test_child(witness_fn fn,SkrP0WitnessWorkspace *w,SkrP0WitnessReceipt
         *c=(struct run_context){.mode=mode};
         uintptr_t before=observed_sp();
 #if defined(__aarch64__) && defined(__linux__)
-        SkrP0WitnessStatus got=exo_test_mapped_v2_stack(
-            (void *)(uintptr_t)(stack.base+stack.length),fn,runner,c,w,r);
+        struct witness_call_args args={fn,runner,c,w,r};uint32_t status;
+        CHECK(exo_p0_a64_stack_call(stack_bytes,(size_t)stack.length,witness_on_stack,&args,&status));
+        SkrP0WitnessStatus got=(SkrP0WitnessStatus)status;
 #else
         SkrP0WitnessStatus got=fn(runner,c,w,r);
 #endif
