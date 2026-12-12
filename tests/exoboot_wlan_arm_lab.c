@@ -12,7 +12,7 @@
 #include "../exoboot/core/wlan_supplicant_time.h"
 #include "../exoboot/core/wlan_supplicant_memory.h"
 #include "../exoboot/core/wlan_supplicant_runtime.h"
-static _Alignas(16) unsigned char arena[65536];
+#include "../exoboot/core/wlan_owner.h"
 extern int exo_lab_random(void *,size_t);
 /* This provider is explicitly test-only. Its evidence refers to the
  * Linux user-mode laboratory, not the Switch hardware. */
@@ -29,23 +29,22 @@ static uint64_t ticket,previous;
 uint64_t exo_lab_ticket(void){return ticket;}
 #define LAB_COUNTER_START (UINT32_MAX-100u)
 int eloop_init(void)
-{if(!wsr_begin(arena,sizeof arena,&provider,LAB_COUNTER_START,1,&ticket))return -1;
-    assert(wso_wall_set(1700000000u,0));
-    assert(ticket>previous&&wsr_ready(ticket)&&!wsr_ready(previous));
-    assert(wsr_poll(previous,LAB_COUNTER_START,1,1)==-1);
+{if(!wo_begin(&provider,LAB_COUNTER_START,1,1700000000u,0,&ticket))return -1;
+    assert(ticket>previous&&wo_ready(ticket)&&!wo_ready(previous));
+    assert(wo_poll(previous,LAB_COUNTER_START,1,1)==-1);
     return 0;}
 int exo_lab_next_timeout(void)
 {
     uint64_t due;
     if(!wso_next_due(&due))return 0;
-    return wsr_poll(ticket,LAB_COUNTER_START+(uint32_t)due,1,1)==1;
+    return wo_poll(ticket,LAB_COUNTER_START+(uint32_t)due,1,1)==1;
 }
 void eloop_destroy(void)
 {
-    assert(wsr_ready(ticket)&&!wsr_end(ticket,0));
-    assert(wsm_peak()>0&&wsm_peak()<=sizeof arena);
-    assert(wsr_end(ticket,1)&&!wsm_faulted()&&!wso_faulted());
+    assert(wo_ready(ticket)&&!wo_end(ticket,0));
+    assert(wo_peak()>0&&wo_peak()<=WO_ARENA_SIZE);
+    assert(wo_end(ticket,1)&&!wsm_faulted()&&!wso_faulted());
     previous=ticket;
-    assert(!wsr_ready(ticket));
-    for(size_t i=0;i<sizeof arena;i++)assert(!arena[i]);
+    assert(!wo_ready(ticket));
+    assert(wo_status()==WO_IDLE);
 }

@@ -56,3 +56,11 @@ cc -std=gnu11 -O2 -Wall -Wextra -Werror \
     "$root/exoboot/core/wlan_supplicant_time.c" \
     "$root/exoboot/core/wlan_supplicant_memory.c" -o "$out/scope"
 for mode in 0 1 2 3 4 5 6 7; do "$out/scope" "$mode"; done
+
+cc -std=gnu11 -O2 -Wall -Wextra -Werror \
+    -isystem "$src/src" -isystem "$src/src/utils" \
+    "$root/tests/exoboot_wlan_owner.c" "$root/exoboot/core/wlan_owner.c" \
+    "$root/exoboot/core/wlan_supplicant_runtime.c" \
+    "$root/exoboot/core/wlan_supplicant_time.c" \
+    "$root/exoboot/core/wlan_supplicant_memory.c" -o "$out/owner"
+for mode in 0 1 2 3; do "$out/owner" "$mode"; done
