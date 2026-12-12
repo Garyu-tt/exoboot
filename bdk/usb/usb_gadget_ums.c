@@ -235,6 +235,36 @@ typedef struct _usbd_gadget_ums_t {
 } usbd_gadget_ums_t;
 
 static usb_ops_t usb_ops;
+static bool usb_ums_active;
+
+bool usb_device_gadget_ums_is_active(void)
+{
+	return usb_ums_active;
+}
+
+bool usb_device_dma_is_quiesced(void)
+{
+	/* MEAPI/passive/HID ownership is as real as UMS ownership. A caller may
+	 * borrow DMA memory only after the shared session and PHY are idle. */
+	if (usb_ums_active || exo_usb_gadget_session.owner != EXO_USB_NONE ||
+		exo_usb_gadget_session.phase != EXO_USB_IDLE ||
+		exo_usb_gadget_session.phy_reserved ||
+		exo_usb_gadget_session.phy_quarantined)
+		return false;
+
+	return hw_get_chip_id() == GP_HIDREV_MAJOR_T210 ?
+		usbd_is_quiesced() : xusbd_is_quiesced();
+}
+
+static bool _usb_ums_stop_teardown_release(bool reset_ep)
+{
+	if (!usb_ops_stop_teardown_release(&usb_ops,
+		&exo_usb_gadget_session, EXO_USB_UMS, reset_ep))
+		return false;
+
+	usb_ums_active = false;
+	return true;
+}
 
 static inline void put_array_le_to_be16(u16 val, void *p)
 {
@@ -1818,6 +1848,7 @@ int usb_device_gadget_ums(usb_ctxt_t *usbs)
 		usbs->set_text(usbs->label, "#FFDD00 Error:# USB gadget busy");
 		return 1;
 	}
+	usb_ums_active = true;
 	int res = 0;
 	usbd_gadget_ums_t ums = {0};
 
@@ -1834,9 +1865,7 @@ int usb_device_gadget_ums(usb_ctxt_t *usbs)
 
 	if (usb_ops.usb_device_init())
 	{
-		exo_usb_stopping(&exo_usb_gadget_session, EXO_USB_UMS);
-		usb_ops.usbd_end(false, true);
-		exo_usb_release(&exo_usb_gadget_session, EXO_USB_UMS);
+		(void)_usb_ums_stop_teardown_release(false);
 		return 1;
 	}
 
@@ -1973,9 +2002,8 @@ exit:
 		emmc_end();
 
 init_fail:
-	exo_usb_stopping(&exo_usb_gadget_session, EXO_USB_UMS);
-	usb_ops.usbd_end(true, false);
-	exo_usb_release(&exo_usb_gadget_session, EXO_USB_UMS);
+	if (!_usb_ums_stop_teardown_release(true))
+		res = 1;
 
 	return res;
 }

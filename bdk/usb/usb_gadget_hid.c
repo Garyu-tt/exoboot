@@ -423,9 +423,8 @@ int usb_device_gadget_hid(usb_ctxt_t *usbs)
 
 	if (usb_ops.usb_device_init())
 	{
-		exo_usb_stopping(&exo_usb_gadget_session, EXO_USB_HID);
-		usb_ops.usbd_end(false, true);
-		exo_usb_release(&exo_usb_gadget_session, EXO_USB_HID);
+		(void)usb_ops_stop_teardown_release(&usb_ops,
+			&exo_usb_gadget_session, EXO_USB_HID, false);
 		return 1;
 	}
 
@@ -488,9 +487,9 @@ error:
 	res = 1;
 
 exit:
-	exo_usb_stopping(&exo_usb_gadget_session, EXO_USB_HID);
-	usb_ops.usbd_end(true, false);
-	exo_usb_release(&exo_usb_gadget_session, EXO_USB_HID);
+	if (!usb_ops_stop_teardown_release(&usb_ops,
+		&exo_usb_gadget_session, EXO_USB_HID, true))
+		res = 1;
 
 	return res;
 }
