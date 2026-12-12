@@ -89,6 +89,18 @@ int main(void)
     assert(!skr_handoff_patch(payload,SKR_HANDOFF_SIZE,machine));
     assert(!memcmp(payload,original,sizeof payload));
     assert(!skr_handoff_read(payload+32,SKR_HANDOFF_SIZE));
+    const struct {
+        size_t offset, length;
+        const char *marker;
+    } formats[] = {{0, 4, "\x7f" "ELF"}, {0, 2, "MZ"}, {16, 4, "NRO0"}};
+    for (unsigned i = 0; i < sizeof formats / sizeof formats[0]; ++i) {
+        unsigned char tagged[sizeof payload], before[sizeof payload];
+        memcpy(tagged, original, sizeof tagged);
+        memcpy(tagged + formats[i].offset, formats[i].marker, formats[i].length);
+        memcpy(before, tagged, sizeof before);
+        assert(!skr_handoff_patch(tagged, sizeof tagged, machine));
+        assert(!memcmp(tagged, before, sizeof tagged));
+    }
     assert(skr_handoff_patch(payload,sizeof payload,machine));
     assert(!memcmp(payload,original,32));
     assert(!strcmp(skr_handoff_read(payload+32,SKR_HANDOFF_SIZE),machine));

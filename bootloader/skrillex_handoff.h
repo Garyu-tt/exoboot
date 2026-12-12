@@ -28,6 +28,14 @@ static inline int skr_machine_path_ok(const char *path)
 static inline int skr_handoff_patch(void *payload, size_t size, const char *machine)
 {
     if (!payload || size <= SKR_HANDOFF_SIZE || !skr_machine_path_ok(machine)) return 0;
+    /* Match the host packer: require raw launcher bytes, never a recognized
+     * file container. This does not authenticate or identify raw ARM code. */
+    const unsigned char *image = payload;
+    size_t body_size = size - SKR_HANDOFF_SIZE;
+    if ((body_size >= 4 && !memcmp(image, "\x7f" "ELF", 4)) ||
+        (body_size >= 2 && !memcmp(image, "MZ", 2)) ||
+        (body_size >= 20 && !memcmp(image + 16, "NRO0", 4)))
+        return 0;
     size_t n = strlen(machine);
     if (n >= SKR_HANDOFF_PATH_CAP) return 0;
     unsigned char *end = (unsigned char *)payload + size - SKR_HANDOFF_SIZE;
