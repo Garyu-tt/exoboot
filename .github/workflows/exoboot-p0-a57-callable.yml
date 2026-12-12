@@ -6,11 +6,15 @@ on:
     paths:
       - '.github/workflows/exoboot-p0-a57-callable.yml'
       - 'tests/exoboot_p0_a57_callable.ld'
+      - 'exoboot/core/p0_witness_layout.h'
+      - 'tests/exoboot_p0_witness_abi.c'
       - 'exoboot/arch/aarch64/p0_native_return.S'
   pull_request:
     paths:
       - '.github/workflows/exoboot-p0-a57-callable.yml'
       - 'tests/exoboot_p0_a57_callable.ld'
+      - 'exoboot/core/p0_witness_layout.h'
+      - 'tests/exoboot_p0_witness_abi.c'
       - 'exoboot/arch/aarch64/p0_native_return.S'
 
 permissions:
@@ -55,6 +59,7 @@ jobs:
                -z "$EXOBOOT_PR_BASE" ]]
           fi
           test "$(git -C _skrillex rev-parse HEAD)" = "$SKRILLEX_SHA"
+          cc -std=c11 -Wall -Wextra -Werror -mcpu=cortex-a57 -ffreestanding -I_skrillex/include -c tests/exoboot_p0_witness_abi.c -o "$RUNNER_TEMP/p0-witness-abi.o"
           out="$RUNNER_TEMP/p0-callable"
           report="$out/report"
           mkdir -p "$report"
