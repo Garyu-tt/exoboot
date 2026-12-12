@@ -13,6 +13,7 @@
 #include <unistd.h>
 #endif
 #include "../exoboot/core/p0_prepared_image.h"
+#include "../exoboot/core/p0_native_return.h"
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"line %d\n",__LINE__);return 1;}}while(0)
 static struct p0_prepared_image prep;
 static uint8_t compact[1024*1024];
@@ -65,8 +66,39 @@ static int check_access(uint8_t *p,enum map_prot perm){
 }
 static int release(uint8_t *p,size_t n){return munmap(p,n)==0;}
 #endif
+/* The only callable bytes allowed by this test are the known position-
+ * independent EOR/ROR/RET leaf. Never call an arbitrary ELF entry. */
+static int leaf_matches(const uint8_t *p,size_t n){
+    static const uint8_t known[]={0,0,1,0xca,0,0x44,0xc0,0x93,0xc0,3,0x5f,0xd6};
+    return n>=sizeof known&&!memcmp(p,known,sizeof known);
+}
+#if defined(__aarch64__) && defined(__linux__)
+static int call_leaf(uint8_t *entry){
+    if(!leaf_matches(entry,12))return 0;
+    pid_t child=fork();
+    if(child<0)return 0;
+    if(!child){
+        alarm(2);
+        uint64_t (*fn)(uint64_t,uint64_t);
+        _Static_assert(sizeof fn==sizeof entry,"host pointer ABI");
+        memcpy(&fn,&entry,sizeof fn);
+        for(unsigned i=0;i<256;i++){
+            uint64_t a=UINT64_C(0x12345678abcdef00)+i;
+            uint64_t b=UINT64_C(0xfedcba9876543210)^((uint64_t)i<<32);
+            if(fn(a,b)!=exo_p0_native_expected(a,b))_exit(1);
+        }
+        _exit(0);
+    }
+    int status=0;
+    return waitpid(child,&status,0)==child&&WIFEXITED(status)&&WEXITSTATUS(status)==0;
+}
+#endif
 int main(int argc,char **argv){
-    CHECK(argc==2);
+    CHECK(argc==2||(argc==3&&!strcmp(argv[2],"--native-return")));
+    int run=argc==3;
+#if !defined(__aarch64__) || !defined(__linux__)
+    CHECK(!run);
+#endif
     CHECK(host_page_ok());
     FILE *f=fopen(argv[1],"rb");CHECK(f);
     CHECK(!fseek(f,0,SEEK_END));long size=ftell(f);
@@ -77,6 +109,13 @@ int main(int argc,char **argv){
     const struct exo_p0_span pool={0x30000000,16*4096};
     CHECK(p0_prepare_image(elf,(size_t)size,va,back,pool,
         (struct exo_p0_rw_request){128,16},8192,compact,sizeof compact,&prep));
+    CHECK(leaf_matches(compact,(size_t)prep.layout.region[P0_CODE].backing.length));
+    uint8_t probe[12];memcpy(probe,compact,sizeof probe);
+    for(unsigned i=0;i<96;i++){
+        probe[i/8]^=(uint8_t)(1u<<(i%8));
+        CHECK(!leaf_matches(probe,sizeof probe));
+        probe[i/8]^=(uint8_t)(1u<<(i%8));
+    }
     free(elf);
     size_t len=(size_t)va.length;
     uint8_t *arena=reserve(len);
@@ -93,6 +132,9 @@ int main(int argc,char **argv){
         /* Generated code remains non-executable until generation.
          * Do not create a second writable alias of the code pages. */
         enum map_prot prot=i==P0_CODE?MAP_RX:i==P0_RODATA?MAP_R:MAP_RW;
+#if defined(__aarch64__) && defined(__linux__)
+        if(i==P0_CODE)__builtin___clear_cache((char *)dst,(char *)dst+bytes);
+#endif
         CHECK(protect(dst,bytes,prot));
     }
     for(unsigned i=0;i<P0_REGION_COUNT;i++){
@@ -109,7 +151,13 @@ int main(int argc,char **argv){
     if(gap<prep.layout.region[P0_RODATA].va.base){
         CHECK(check_access(arena+(size_t)(gap-va.base),MAP_NONE));++checks;
     }
+#if defined(__aarch64__) && defined(__linux__)
+    if(run){
+        CHECK(call_leaf(arena+(size_t)(prep.layout.entry-va.base)));
+        puts("Mapped fixed native leaf: 256 AArch64 returns PASS (Linux process only)");
+    }
+#endif
     CHECK(release(arena,len));
-    printf("Host mapping: %u OS page-protection checks, compact image mapped, no execution PASS\n",checks);
+    printf("Host mapping: %u OS page-protection checks; 96 leaf mutations refused PASS\n",checks);
     return 0;
 }

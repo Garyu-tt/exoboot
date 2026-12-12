@@ -2,7 +2,7 @@ name: Exoboot callable A57 link witness
 
 on:
   push:
-    branches: [master]
+    branches: [master, ui/obsidian-remote-r01]
     paths:
       - '.github/workflows/exoboot-p0-a57-callable.yml'
       - 'tests/exoboot_p0_a57_callable.ld'
@@ -54,7 +54,7 @@ jobs:
           ref: ${{ env.SKRILLEX_SHA }}
           path: _skrillex
           persist-credentials: false
-      - name: Link and inspect without invoking the entry
+      - name: Link, inspect and test the fixed native leaf on Linux
         shell: bash
         run: |
           set -euo pipefail
@@ -116,7 +116,7 @@ jobs:
           cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_elf_plan.c -o "$out/elf-plan"
           "$out/elf-plan" "$linked" | tee "$report/elf-plan.txt"
           cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_host_map.c -o "$out/host-map"
-          "$out/host-map" "$linked" | tee "$report/host-map.txt"
+          "$out/host-map" "$linked" --native-return | tee "$report/host-map.txt"
           linked_digest=$(sha256sum < "$linked")
           linked_digest=${linked_digest%% *}
           [[ "$linked_digest" =~ ^[0-9a-f]{64}$ ]]
@@ -125,7 +125,7 @@ jobs:
             printf 'EXOBOOT_SOURCE_HEAD=%s\nEXOBOOT_PR_BASE=%s\n' \
               "$EXOBOOT_SOURCE_HEAD" "${EXOBOOT_PR_BASE:-NOT_APPLICABLE}"
             printf 'SKRILLEX_WITNESS_SHA256=%s\n' "$witness_digest"
-            printf 'ADDRESS_MAP=CI_ONLY\nHARDWARE=NOT_RUN\nIMAGE_EXECUTED=NO\nFIRMWARE=NOT_BUILT\n'
+            printf 'ADDRESS_MAP=CI_ONLY\nHARDWARE=NOT_RUN\nNATIVE_LEAF_EXECUTED=YES\nSKRILLEX_GUEST_EXECUTED=NO\nFIRMWARE=NOT_BUILT\n'
             printf 'ELF_SHA256=%s\n' "$linked_digest"
           } | tee "$report/provenance.txt"
       - uses: actions/upload-artifact@v4
