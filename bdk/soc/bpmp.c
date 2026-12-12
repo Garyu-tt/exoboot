@@ -22,6 +22,11 @@
 #include <soc/t210.h>
 #include <memory_map.h>
 
+#if defined(EXO_BPMP_P0_OBSERVER)
+#include <soc/bpmp_p0_observe.h>
+#include "../../exoboot/core/p0_bpmp_cache_sample.h"
+#endif
+
 #define BPMP_MMU_CACHE_LINE_SIZE        0x20
 
 #define BPMP_CACHE_CONFIG               0x0
@@ -123,6 +128,30 @@ static const bpmp_mmu_entry_t mmu_entries[] =
 	{ DRAM_START, 0xFFFFFFFF, MMU_EN_READ | MMU_EN_WRITE | MMU_EN_EXEC | MMU_EN_CACHED, true },
 	{ IRAM_BASE,  0x4003FFFF, MMU_EN_READ | MMU_EN_WRITE | MMU_EN_EXEC | MMU_EN_CACHED, true }
 };
+
+#if defined(EXO_BPMP_P0_OBSERVER)
+static uint32_t bpmp_p0_clock(void *unused)
+{
+	(void)unused;
+	return get_tmr_us();
+}
+
+static enum exo_p0_sample bpmp_p0_cache_status(void *unused)
+{
+	(void)unused;
+	uint32_t config = BPMP_CACHE_CTRL(BPMP_CACHE_CONFIG);
+	if (config == UINT32_MAX || !(config & CFG_ENABLE_CACHE))
+		return EXO_P0_SAMPLE_UNREADABLE;
+	uint32_t events = BPMP_CACHE_CTRL(BPMP_CACHE_INT_RAW_EVENT);
+	return exo_p0_bpmp_cache_sample(config, events, CFG_ENABLE_CACHE,
+	                              INT_MAINT_DONE, INT_MAINT_ERROR);
+}
+
+enum exo_p0_wait_result bpmp_p0_wait_cache_completion(uint32_t budget_us, uint32_t max_reads)
+{
+	return exo_p0_wait_bounded(bpmp_p0_clock, bpmp_p0_cache_status, 0, budget_us, max_reads);
+}
+#endif
 
 void bpmp_mmu_maintenance(u32 op, bool force)
 {
