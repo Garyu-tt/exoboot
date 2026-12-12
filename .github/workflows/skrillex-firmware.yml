@@ -51,6 +51,23 @@ jobs:
           test "$(wc -c < output/hekate.bin)" -le 126296
           test "$(wc -c < output/hekate_unc.bin)" -le 140288
           sha256sum output/hekate*.bin output/nyx.bin
+      - name: Record checksums and source inside the firmware artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_sha=$(git rev-parse --verify HEAD)
+          [[ "$source_sha" =~ ^[0-9a-f]{40}$ ]]
+          test "$source_sha" = "$GITHUB_SHA"
+          compiler=$("$DEVKITARM/bin/arm-none-eabi-gcc" --version | sed -n '1p')
+          test -n "$compiler"
+          (
+            cd output
+            sha256sum hekate.bin hekate_unc.bin nyx.bin > SHA256SUMS
+            sha256sum --strict --check SHA256SUMS
+            printf 'source_commit=%s\nworkflow_run=%s\ncompiler=%s\nqualification=experimental-build-only\n' \
+              "$source_sha" "$GITHUB_RUN_ID" "$compiler" > BUILD_INFO.txt
+            cat BUILD_INFO.txt
+          )
       - uses: actions/upload-artifact@v4
         with:
           name: exoboot-experimental-firmware
