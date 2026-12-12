@@ -204,8 +204,8 @@ physical entry, cleanup and native retry are **NOT RUN**.
 
 Select one verified revision for the first run, not an interchangeable
 "Tegra X1" target. The [existing CPU0 power paths](https://github.com/Garyu-tt/exoboot/blob/b7cf90e9f740a4a4a3cbb63f0ea7e967e722d83d/bdk/soc/ccplex.c#L31-L65)
-use MAX77621 and CPU0 on T210, MAX77812 and CPU1 on T210B01, and different
-shutdown paths. An observation for either revision cannot qualify the other.
+both start CPU0, but use MAX77621 (`REGULATOR_CPU0`) on T210 and MAX77812
+(`REGULATOR_CPU1`) on T210B01, with different shutdown paths. An observation for either revision cannot qualify the other.
 The existing [PMIC helper](https://github.com/Garyu-tt/exoboot/blob/b7cf90e9f740a4a4a3cbb63f0ea7e967e722d83d/bdk/power/max7762x.c#L135-L146)
 can exhaust retries without returning that failure. Neither its return code
 nor any host Linux witness constitutes physical power or cleanup evidence.
