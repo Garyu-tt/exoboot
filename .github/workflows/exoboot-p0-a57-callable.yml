@@ -15,6 +15,7 @@ on:
       - 'exoboot/core/p0_prepared_image.h'
       - 'tests/exoboot_p0_elf_plan.c'
       - 'tests/exoboot_p0_host_map.c'
+      - 'tests/exoboot_p0_mapped_witness.c'
       - 'exoboot/arch/aarch64/p0_native_return.S'
   pull_request:
     paths:
@@ -29,6 +30,7 @@ on:
       - 'exoboot/core/p0_prepared_image.h'
       - 'tests/exoboot_p0_elf_plan.c'
       - 'tests/exoboot_p0_host_map.c'
+      - 'tests/exoboot_p0_mapped_witness.c'
       - 'exoboot/arch/aarch64/p0_native_return.S'
 
 permissions:
@@ -117,6 +119,10 @@ jobs:
           "$out/elf-plan" "$linked" | tee "$report/elf-plan.txt"
           cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic tests/exoboot_p0_host_map.c -o "$out/host-map"
           "$out/host-map" "$linked" --native-return | tee "$report/host-map.txt"
+          symbol=$(nm --defined-only "$linked" | awk '$3 == "skr_exoboot_p0_witness_v2" && $2 == "T" {print $1}')
+          [[ "$symbol" =~ ^[0-9a-f]{16}$ ]]
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -I_skrillex/include tests/exoboot_p0_mapped_witness.c _skrillex/source/native_code.c -o "$out/mapped-witness"
+          "$out/mapped-witness" "$linked" "$symbol" | tee "$report/mapped-witness.txt"
           linked_digest=$(sha256sum < "$linked")
           linked_digest=${linked_digest%% *}
           [[ "$linked_digest" =~ ^[0-9a-f]{64}$ ]]
@@ -125,7 +131,7 @@ jobs:
             printf 'EXOBOOT_SOURCE_HEAD=%s\nEXOBOOT_PR_BASE=%s\n' \
               "$EXOBOOT_SOURCE_HEAD" "${EXOBOOT_PR_BASE:-NOT_APPLICABLE}"
             printf 'SKRILLEX_WITNESS_SHA256=%s\n' "$witness_digest"
-            printf 'ADDRESS_MAP=CI_ONLY\nHARDWARE=NOT_RUN\nNATIVE_LEAF_EXECUTED=YES\nSKRILLEX_GUEST_EXECUTED=NO\nFIRMWARE=NOT_BUILT\n'
+            printf 'ADDRESS_MAP=CI_ONLY\nHARDWARE=NOT_RUN\nNATIVE_LEAF_EXECUTED=YES\nSKRILLEX_FIXED_GUEST_EXECUTED=YES\nFIRMWARE=NOT_BUILT\n'
             printf 'ELF_SHA256=%s\n' "$linked_digest"
           } | tee "$report/provenance.txt"
       - uses: actions/upload-artifact@v4
