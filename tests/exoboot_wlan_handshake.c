@@ -12,6 +12,7 @@
 #include "../exoboot/core/network_backend.h"
 #include "../exoboot/core/wlan_station.h"
 #include "../exoboot/core/wlan_eapol.h"
+#include "../exoboot/core/wlan_rx_replay.h"
 #ifdef EXO_ARM_LAB
 #include "../exoboot/core/wlan_supplicant_runtime.h"
 uint64_t exo_lab_ticket(void);
@@ -30,6 +31,8 @@ struct lab {
     int eapol[8];
     u8 pmk[32],supp_ptk[16],auth_ptk[16];
     unsigned mode,management_frames;
+    struct mr_replay replay;
+    uint32_t capture_id;
 };
 /* Independent synthetic Ethernet server; no real network or forwarding.
  * Use the existing backend and real DHCP/ARP packet parsers. */
@@ -67,15 +70,39 @@ static void server_reply(uint8_t out[DE_PACKET],unsigned type)
     memcpy(p+240,opts,sizeof opts);p[242]=type;
     de_wrap(out,ap,sta,0xc0a80101,UINT32_MAX,67,68,p);
 }
+static int deliver_key(void *ctx,const uint8_t *data,size_t n)
+{
+    struct lab *l=ctx;
+    /* Upstream owns cryptographic acceptance; delivery is not auth. */
+    wpa_sm_rx_eapol(l->supp,ap,data,n,FRAME_NOT_ENCRYPTED);
+    return 1;
+}
+static int replay_frame(struct lab *l,struct nb_backend *b,uint64_t ticket,
+    const uint8_t *frame,size_t n,uint32_t now)
+{
+    uint8_t item[32]={0},buffer[2048]={0};
+    assert(n<=WE_LIMIT);
+    memcpy(buffer+8,frame,n);
+    item[0]=0x12;lab_le32(item+4,++l->capture_id);
+    item[14]=n;item[15]=n>>8;
+    struct wrx_route route={.backend=b,.epoch=7,.now=now,.ticket=ticket,
+        .local={2,1,2,3,4,6},.eapol=deliver_key,.ctx=l};
+    assert(mr_expect(&l->replay,l->replay.generation,MR_RECEIVED,l->capture_id,buffer,sizeof buffer));
+    assert(wrx_replay(&l->replay,l->replay.generation+1,item,sizeof item,8,&route)==MR_STALE);
+    assert(!route.delivered);
+    assert(wrx_replay(&l->replay,l->replay.generation,item,sizeof item,8,&route)==MR_OK);
+    return route.delivered;
+}
 static void address(struct lab *l,struct nb_backend *b,uint64_t ticket)
 {
     const unsigned proof=NS_BACKEND|NS_EXCLUSIVE|NS_LINK_AUTH;
     uint8_t wire[DE_PACKET];
     assert(nb_associated(b,7,1,ticket,&b->net.fabric.uplink.target,proof,123,sta,1));
+    assert(!replay_frame(l,b,ticket,l->q[0].bytes,l->q[0].len,1));
     assert(nb_poll(b,7,1));server_reply(wire,2);
     assert(!nb_ingress(b,7,ticket+1,wire,sizeof wire,2));
-    assert(nb_ingress(b,7,ticket,wire,sizeof wire,2)&&nb_poll(b,7,2));
-    server_reply(wire,5);assert(nb_ingress(b,7,ticket,wire,sizeof wire,3));
+    assert(replay_frame(l,b,ticket,wire,sizeof wire,2)&&nb_poll(b,7,2));
+    server_reply(wire,5);assert(replay_frame(l,b,ticket,wire,sizeof wire,3));
     assert(!nb_commit(b,7,ticket,proof,1,3));
     for(unsigned i=0;i<3;i++){
         uint32_t now=3+i*1000;
@@ -169,6 +196,7 @@ static void run(unsigned mode)
 {
     struct lab l={.state=WPA_ASSOCIATED,.mode=mode};
     struct nb_backend backend={0};uint64_t ticket=0;
+    assert(mr_begin(&l.replay,1));
     uint8_t raw[148];scan_record(raw);struct fm_record row={raw,sizeof raw,2412};
     struct wp_list profiles={.count=1,.item={{.id={1},.ref={2},.ssid={'I','E','E','E'},
         .len=4,.security=WP_WPA2}}};
@@ -210,6 +238,11 @@ static void run(unsigned mode)
     wpa_sm_set_pmk(l.supp,pmk,32,NULL,NULL);forced_memzero(pmk,sizeof pmk);
     wpa_sm_notify_assoc(l.supp,ap);
     assert(!wpa_auth_sta_associated(l.auth,l.peer));
+    /* A DHCP reply cannot be delivered while association is in progress. */
+    uint8_t premature[DE_PACKET];server_reply(premature,2);
+    assert(!replay_frame(&l,&backend,ticket,premature,sizeof premature,0));
+    assert(!l.management_frames);
+
 #ifdef EXO_ARM_LAB
     if(mode==3){
         /* Lose M1 and execute the original authenticator retry callback. */
@@ -226,8 +259,14 @@ static void run(unsigned mode)
         struct we_view view;
         assert(!we_decode(p->bytes,p->len,p->to_sta?ap:sta,p->to_sta?sta:ap,&view));
         assert(we_decode(p->bytes,p->len,p->to_sta?sta:ap,p->to_sta?ap:sta,&view));
-        if(p->to_sta)wpa_sm_rx_eapol(l.supp,ap,view.data,view.size,FRAME_NOT_ENCRYPTED);
-        else wpa_receive(l.auth,l.peer,view.data,view.size);
+        if(p->to_sta){
+            assert(!replay_frame(&l,&backend,ticket+1,p->bytes,p->len,0));
+            p->bytes[0]^=1;
+            assert(!replay_frame(&l,&backend,ticket,p->bytes,p->len,0));
+            p->bytes[0]^=1;
+            assert(replay_frame(&l,&backend,ticket,p->bytes,p->len,0));
+        }
+        else wpa_receive(l.auth,l.peer,p->bytes+WE_HEAD,view.size);
     }
     if(!mode||mode==3){
         assert(l.state==WPA_COMPLETED&&l.authorized&&l.ptk==1&&l.gtk==1&&l.ap_ptk==1);
@@ -242,6 +281,13 @@ static void run(unsigned mode)
 #ifndef EXO_ARM_LAB
     printf("WPA2 in-memory %s: %u EAPOL messages PASS\n",mode==1?"wrong PMK":mode==2?"damaged message 3":"valid PMK",l.head);
 #endif
+    /* Repeat a retired completion: no callback, sticky replay fault. */
+    uint8_t duplicate[32]={0};duplicate[0]=0x12;
+    lab_le32(duplicate+4,l.capture_id);duplicate[14]=60;
+    struct wrx_route ended={.backend=&backend,.epoch=7,.ticket=ticket,.eapol=deliver_key,.ctx=&l};
+    assert(wrx_replay(&l.replay,1,duplicate,sizeof duplicate,8,&ended)==MR_BAD);
+    assert(l.replay.fault&&!ended.delivered);
+    assert(wrx_replay(&l.replay,1,duplicate,sizeof duplicate,8,&ended)==MR_FAULT);
     wst_close(l.supp);
     wpa_auth_sta_deinit(l.peer);wpa_deinit(l.auth);
     forced_memzero(&l,sizeof l);
