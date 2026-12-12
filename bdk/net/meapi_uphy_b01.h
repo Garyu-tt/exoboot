@@ -22,4 +22,17 @@ struct ub_ops {
 };
 struct ub_session { unsigned attempted, complete; };
 enum ub_result ub_calibrate(struct ub_session *,const struct ub_ops *,void *);
+/* Full B01 reference lane preparation, BEFORE manual PLL calibration.
+ * Caller must own all six lanes and quiesce affected consumers, including
+ * USB3. A matching mux is not ownership proof. No mux changes here.
+ * ready() must remain true throughout; a started session is single-use. */
+enum ub_lane_reg { UB_LANE_CTL1, UB_LANE_CTL8 };
+struct ub_lane_ops {
+    int (*ready)(void *);
+    int (*mux)(void *,uint32_t *);
+    int (*read)(void *,unsigned,enum ub_lane_reg,uint32_t *);
+    int (*write)(void *,unsigned,enum ub_lane_reg,uint32_t);
+};
+enum ub_result ub_prepare_lanes(struct ub_session *,const struct ub_lane_ops *,void *);
+
 #endif

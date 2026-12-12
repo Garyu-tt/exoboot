@@ -14,7 +14,52 @@ static int wr(void *p,enum ub_reg r,uint32_t v){
     s->regs[r]=v;return 1;
 }
 static int wait(void *p,unsigned us){struct sim *s=p;assert(us==10);s->waits++;return 1;}
+
+#define REF_MUX ((1u<<14)|(3u<<16)|(3u<<18)|(1u<<20)|(1u<<22))
+struct lane_sim {uint32_t mux,ctl1[6],words[6][11];unsigned counts[6],writes,fail,change,blocked;};
+static int lr(void *p){return !((struct lane_sim *)p)->blocked;}
+static int lm(void *p,uint32_t *v){struct lane_sim *s=p;*v=s->mux;if(s->change&&s->writes>=s->change)*v^=1u<<12;return 1;}
+static int lread(void *p,unsigned lane,enum ub_lane_reg r,uint32_t *v){
+    struct lane_sim *s=p;assert(lane<6&&r==UB_LANE_CTL1);*v=s->ctl1[lane];return 1;
+}
+static int lwrite(void *p,unsigned lane,enum ub_lane_reg r,uint32_t v){
+    struct lane_sim *s=p;assert(lane<6);
+    if(++s->writes==s->fail)return 0;
+    if(r==UB_LANE_CTL1)s->ctl1[lane]=v;
+    else{assert(r==UB_LANE_CTL8&&s->counts[lane]<11);s->words[lane][s->counts[lane]++]=v;}
+    return 1;
+}
+static void test_lanes(void){
+    const struct ub_lane_ops o={lr,lm,lread,lwrite};
+    const uint32_t usb[]={0x09010002u,0x09040032u,0x09070022u,0x09352587u,0x09490fc7u,
+        0x09520001u,0x09533c0fu,0x0956c00fu,0x095dff07u,0x095e141au,0x09970080u};
+    for(unsigned mux=0;mux<4096;mux++){
+        struct lane_sim s={.mux=mux<<12};struct ub_session u={0};
+        for(unsigned i=0;i<6;i++)s.ctl1[i]=0x12345678u;
+        enum ub_result r=ub_prepare_lanes(&u,&o,&s);
+        if(s.mux!=REF_MUX){assert(r==UB_BLOCKED&&!s.writes&&!u.attempted);continue;}
+        assert(r==UB_OK&&u.complete&&s.writes==39);
+        for(unsigned i=0;i<6;i++){
+            unsigned is_usb=!!(0x32u&(1u<<i));
+            assert(s.counts[i]==(is_usb?11u:1u));
+            for(unsigned j=0;j<s.counts[i];j++)assert(s.words[i][j]==(is_usb?usb[j]:0x09970080u));
+            assert(s.ctl1[i]==(is_usb?0x12345678u:0x11345678u));
+        }
+        assert(ub_prepare_lanes(&u,&o,&s)==UB_INVALID&&s.writes==39);
+    }
+    for(unsigned i=1;i<=39;i++){
+        struct lane_sim s={.mux=REF_MUX,.fail=i};struct ub_session u={0};
+        assert(ub_prepare_lanes(&u,&o,&s)==UB_IO&&s.writes==i&&!u.complete);
+        assert(ub_prepare_lanes(&u,&o,&s)==UB_INVALID);
+        s=(struct lane_sim){.mux=REF_MUX,.change=i};u=(struct ub_session){0};
+        assert(ub_prepare_lanes(&u,&o,&s)==UB_BLOCKED&&s.writes==i&&!u.complete);
+    }
+    struct lane_sim s={.mux=REF_MUX,.blocked=1};struct ub_session u={0};
+    assert(ub_prepare_lanes(&u,&o,&s)==UB_BLOCKED&&!s.writes);
+    puts("B01 lanes: 4096 mux patterns, 39 write faults, 39 mux changes, ownership denial and replay PASS");
+}
 int main(void){
+    test_lanes();
     const struct ub_ops o={ready,rd,wr,wait};
     struct sim s={0};struct ub_session session={0};
     assert(ub_calibrate(&session,&o,&s)==UB_OK);

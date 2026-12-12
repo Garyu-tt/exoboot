@@ -80,3 +80,50 @@ enum ub_result ub_calibrate(struct ub_session *s,const struct ub_ops *o,void *c)
      * CAR hardware sequencer handoff is implemented and qualified. */
     s->complete=1;return UB_OK;
 }
+
+/* Switchroot B01 common DTS: lane0 x1, lanes2/3 x4, lanes1/4/5 xusb.
+ * The reference driver configures every enabled lane, even unused ports.
+ * Compare the full lane mux rather than treating USB lanes as spare PCIe. */
+#define UB_MUX_MASK (0xfffu<<12)
+#define UB_MUX_REFERENCE ((1u<<14)|(3u<<16)|(3u<<18)|(1u<<20)|(1u<<22))
+static enum ub_result lane_ready(const struct ub_lane_ops *o,void *c)
+{
+    uint32_t mux;
+    if(!o->ready(c))return UB_BLOCKED;
+    if(!o->mux(c,&mux)||mux==UINT32_MAX)return UB_IO;
+    return (mux&UB_MUX_MASK)==UB_MUX_REFERENCE?UB_OK:UB_BLOCKED;
+}
+static enum ub_result lane_write(const struct ub_lane_ops *o,void *c,
+    unsigned lane,enum ub_lane_reg reg,uint32_t value)
+{
+    STEP(lane_ready(o,c));
+    return o->write(c,lane,reg,value)?UB_OK:UB_IO;
+}
+enum ub_result ub_prepare_lanes(struct ub_session *s,const struct ub_lane_ops *o,void *c)
+{
+    static const uint32_t usb_init[]={
+        0x09010002u,0x09040032u,0x09070022u,0x09352587u,
+        0x09490fc7u,0x09520001u,0x09533c0fu,0x0956c00fu,
+        0x095dff07u,0x095e141au,0x09970080u
+    };
+    if(!s||!o||!o->ready||!o->mux||!o->read||!o->write||s->attempted||s->complete)
+        return UB_INVALID;
+    STEP(lane_ready(o,c));
+    s->attempted=1;
+    for(unsigned lane=0;lane<6;lane++){
+        if(0x32u&(1u<<lane)){
+            for(unsigned i=0;i<sizeof(usb_init)/sizeof(usb_init[0]);i++)
+                STEP(lane_write(o,c,lane,UB_LANE_CTL8,usb_init[i]));
+        }else{
+            uint32_t v;
+            STEP(lane_ready(o,c));
+            if(!o->read(c,lane,UB_LANE_CTL1,&v)||v==UINT32_MAX)return UB_IO;
+            /* Preserve all bits except RX idle detect threshold. */
+            STEP(lane_write(o,c,lane,UB_LANE_CTL1,(v&~(3u<<24))|(1u<<24)));
+            STEP(lane_write(o,c,lane,UB_LANE_CTL8,0x09970080u));
+        }
+    }
+    STEP(lane_ready(o,c));
+    s->complete=1;
+    return UB_OK;
+}
