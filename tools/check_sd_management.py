@@ -8,8 +8,9 @@ import tempfile
 
 root = Path(__file__).resolve().parent.parent
 source = (root / "bdk/storage/sdmmc.c").read_text()
+policy = (root / "bdk/storage/sdmmc_end_policy.h").read_text()
 helper = source[source.index("static int _sdmmc_management_allowed("):source.index("int sdmmc_storage_vendor_cmd(")]
-end = source[source.index("int sdmmc_storage_end("):source.index("static int _sdmmc_storage_handle_io_error(")]
+end = source[source.index("static int _sdmmc_end_quiesced("):source.index("static int _sdmmc_storage_handle_io_error(")]
 for name in ("sdmmc_storage_vendor_cmd", "sdmmc_storage_gen_cmd", "sdmmc_storage_vendor_sandisk_report"):
     body = source.split("int " + name + "(", 1)[1].split("{", 1)[1]
     assert body.lstrip().startswith("if (!_sdmmc_management_allowed(storage)")
@@ -69,7 +70,7 @@ int main(void)
 with tempfile.TemporaryDirectory() as directory:
     src = Path(directory) / "test.c"
     exe = Path(directory) / "test"
-    src.write_text(preamble + helper + end + test)
+    src.write_text(preamble + policy + helper + end + test)
     subprocess.run(shlex.split(os.environ.get("CC", "cc")) +
                    ["-std=c11", "-O2", "-Wall", "-Wextra", "-Werror"] +
                    shlex.split(os.environ.get("EXTRA_CFLAGS", "")) +
