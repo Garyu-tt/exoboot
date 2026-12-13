@@ -2425,6 +2425,8 @@ static lv_res_t _uefi_more_entries(lv_obj_t *btn)
 
 static lv_obj_t *exo_tabview;
 #include "registry/root_routes.h"
+#include "widgets/menu_icons.h"
+#include <libs/lvgl/lv_draw/lv_draw.h>
 static lv_obj_t *exo_nav[EXO_PAGE_COUNT];
 static lv_obj_t *exo_root_rows[EXO_LEGACY_COUNT];
 /* Stored as ID + 1, zero means no previous selection. */
@@ -4299,6 +4301,46 @@ static void _exo_nav_highlight(unsigned page)
 	}
 }
 
+/* One decorative object per icon, no per-segment allocations or hit targets.
+ * Geometry is shared with future Web renderers; the brand logo is separate. */
+static bool _exo_menu_icon_design(lv_obj_t *obj, const lv_area_t *mask, lv_design_mode_t mode)
+{
+	if (mode == LV_DESIGN_COVER_CHK) return false;
+	if (mode != LV_DESIGN_DRAW_MAIN) return true;
+	const struct exo_menu_icon *icon = exo_menu_icon_for(lv_obj_get_free_num(obj));
+	if (!icon) return true;
+	lv_area_t area;
+	lv_obj_get_coords(obj, &area);
+	lv_style_t style;
+	lv_style_copy(&style, &lv_style_plain);
+	style.line.color = lv_obj_get_style(obj)->text.color;
+	style.line.width = 2;
+	style.line.opa = LV_OPA_COVER;
+	style.line.rounded = 0;
+	for (unsigned i = 0; i < icon->count; ++i)
+	{
+		const struct exo_icon_segment *s = &icon->lines[i];
+		lv_point_t a = {area.x1 + s->x1, area.y1 + s->y1};
+		lv_point_t b = {area.x1 + s->x2, area.y1 + s->y2};
+		lv_draw_line(&a, &b, mask, &style, lv_obj_get_opa_scale(obj));
+	}
+	return true;
+}
+
+static lv_obj_t *_exo_menu_icon_create(lv_obj_t *parent, unsigned id, int x, int y)
+{
+	if (!exo_menu_icon_for(id)) return NULL;
+	lv_obj_t *obj = lv_obj_create(parent, NULL);
+	if (!obj) return NULL;
+	lv_obj_set_style(obj, &exo_row_text);
+	lv_obj_set_size(obj, 24, 24);
+	lv_obj_set_pos(obj, x, y);
+	lv_obj_set_free_num(obj, id);
+	lv_obj_set_design_func(obj, _exo_menu_icon_design);
+	lv_obj_set_click(obj, false);
+	return obj;
+}
+
 static void _exo_create_sidebar(lv_obj_t *scr)
 {
 	static const struct { unsigned page; const char *name; } routes[] = {
@@ -4355,12 +4397,14 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 		y += 72;
 		((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx = routes[i].page;
 		lv_btn_set_action(button, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
+		_exo_menu_icon_create(button, routes[i].page, 12, 20);
 		lv_obj_t *label = lv_label_create(button, NULL);
 		lv_obj_set_style(label, &exo_nav_label);
 		lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
-		lv_obj_set_width(label, 194);
+		lv_obj_set_width(label, 158);
 		lv_label_set_static_text(label, routes[i].name);
-		lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
+		lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 48, 0);
+		lv_obj_set_click(label, false);
 		exo_nav[routes[i].page] = button;
 	}
 	_exo_nav_highlight(EXO_ROOT_HOME);
@@ -4498,8 +4542,9 @@ static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
 		lv_btn_set_action(row, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
 		lv_btn_set_action(row, LV_BTN_ACTION_PR, _exo_root_press_preview);
 		exo_root_rows[children[i].page] = row;
-		_exo_root_text(row, children[i].name, &exo_row_text, 12, 8, 510);
-		_exo_root_text(row, children[i].summary, &exo_sub, 12, 39, 510);
+		_exo_menu_icon_create(row, children[i].page, 12, 27);
+		_exo_root_text(row, children[i].name, &exo_row_text, 48, 8, 472);
+		_exo_root_text(row, children[i].summary, &exo_sub, 48, 39, 472);
 		_exo_root_text(row, ">", &exo_row_text, 538, 25, 22);
 		_exo_divider(parent, 24, y + 80, 565);
 		++count;
