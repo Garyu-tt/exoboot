@@ -35,6 +35,7 @@
 #include "widgets/home_telemetry.h"
 #include "widgets/storage_telemetry.h"
 #include "widgets/link_telemetry.h"
+#include "widgets/telemetry_registry.h"
 #include <libs/lvgl/lv_draw/lv_draw_line.h>
 #include <mem/heap.h>
 #include <thermal/tmp451.h>
@@ -154,6 +155,7 @@ gui_status_bar_ctx status_bar;
 static lv_obj_t *exo_status_links;
 static void _exo_status_update_links(void);
 static void _exo_home_sample(void);
+static struct exo_tm_registry exo_telemetry;
 static void _exo_link_render(void);
 
 static int _nyx_vic_configure(void)
@@ -2192,7 +2194,7 @@ static void _update_status_bar(void *params)
 	(void)params;
 	char label[128];
 
-	u16 soc_temp = 0;
+	u8 soc_whole = 0, soc_fraction = 0;
 	u32 batt_percent = 0;
 	int charge_status = 0;
 	int batt_volt = 0;
@@ -2201,22 +2203,32 @@ static void _update_status_bar(void *params)
 
 	// Get sensor data.
 	max77620_rtc_get_time_adjusted(&time);
-	soc_temp = tmp451_get_soc_temp(false);
+	bool soc_ok = !i2c_recv_buf_small(&soc_whole, 1, I2C_1, TMP451_I2C_ADDR, TMP451_SOC_TEMP_REG) && soc_whole <= 127;
+	bool fraction_ok = soc_ok && !i2c_recv_buf_small(&soc_fraction, 1, I2C_1, TMP451_I2C_ADDR, TMP451_SOC_TMP_DEC_REG);
+	u32 sample_at = get_tmr_ms();
+	int32_t soc_centi = fraction_ok ? (int32_t)soc_whole * 100 + ((soc_fraction >> 4) * 625) / 100 : EXO_TM_NA;
+	exo_tm_publish(&exo_telemetry, EXO_TM_SOC_CENTIC, sample_at, soc_centi);
 	bq24193_get_property(BQ24193_ChargeStatus, &charge_status);
 	max17050_get_property(MAX17050_RepSOC, (int *)&batt_percent);
-	max17050_get_property(MAX17050_VCELL, &batt_volt);
-	max17050_get_property(MAX17050_Current, &batt_curr);
+	bool power_ok = !max17050_get_power_sample(&batt_volt, &batt_curr);
+	exo_tm_publish(&exo_telemetry, EXO_TM_BAT_MV, sample_at, power_ok ? batt_volt : EXO_TM_NA);
+	exo_tm_publish(&exo_telemetry, EXO_TM_BAT_UA, sample_at, power_ok ? batt_curr : EXO_TM_NA);
+	exo_tm_publish(&exo_telemetry, EXO_TM_BAT_MW, sample_at, power_ok ? exo_home_power_mw(batt_volt, batt_curr) : EXO_TM_NA);
 
 	// Enable fan if more than 41 oC.
-	u32 soc_temp_dec = soc_temp >> 8;
+	/* A failed temperature read is not a cold SoC; retain the previous fan command. */
 #ifdef EXO_R228_PROFILE14_DIAGNOSTIC
-	if (!exo_linux_direct14_fan_hold)
+	if (!exo_linux_direct14_fan_hold && soc_ok)
+#else
+	if (soc_ok)
 #endif
-	fan_set_from_temp(soc_temp_dec);
+		fan_set_from_temp(soc_whole);
 
 	// Set time and SoC temperature.
-	s_printf(label, "%02d:%02d "SYMBOL_DOT" "SYMBOL_TEMPERATURE" %02d.%d C",
-		time.hour, time.min, soc_temp_dec, (soc_temp & 0xFF) / 10);
+	if (fraction_ok)
+		s_printf(label, "%02d:%02d "SYMBOL_DOT" "SYMBOL_TEMPERATURE" %02d.%d C",
+			time.hour, time.min, soc_whole, (soc_centi % 100) / 10);
+	else s_printf(label, "%02d:%02d "SYMBOL_DOT" "SYMBOL_TEMPERATURE" N/A", time.hour, time.min);
 
 	_exo_status_set_text(status_bar.time_temp, label);
 
@@ -2248,7 +2260,7 @@ static void _update_status_bar(void *params)
 	s_printf(label + strlen(label), " mA# (%s%d mV%s)",
 		voltage_empty ? "#FF8000 " : "", batt_volt,  voltage_empty ? " "SYMBOL_WARNING"#" : "");
 
-	_exo_status_set_text(status_bar.battery_more, label);
+	_exo_status_set_text(status_bar.battery_more, power_ok ? label : "Battery V/I: N/A");
 	_exo_status_update_links();
 	_exo_home_sample();
 	_exo_link_render();
@@ -5011,17 +5023,19 @@ static void _exo_home_render(void)
 static void _exo_home_sample(void)
 {
 	u8 temp = 0;
-	int mv = 0, ua = 0;
-	int32_t t = EXO_HOME_MISSING, p = EXO_HOME_MISSING, w = EXO_HOME_MISSING;
-	if (!i2c_recv_buf_small(&temp, 1, I2C_1, TMP451_I2C_ADDR, TMP451_SOC_TEMP_REG) && temp <= 127)
-		t = temp;
-	if (!max17050_get_power_sample(&mv, &ua)) p = exo_home_power_mw(mv, ua);
+	u32 now = get_tmr_ms();
+	struct exo_tm_sample soc = exo_tm_read(&exo_telemetry, EXO_TM_SOC_CENTIC, now);
+	struct exo_tm_sample battery = exo_tm_read(&exo_telemetry, EXO_TM_BAT_MW, now);
+	int32_t t = soc.state == EXO_TM_VALID ? soc.value / 100 : EXO_HOME_MISSING;
+	int32_t p = battery.state == EXO_TM_VALID ? battery.value : EXO_HOME_MISSING;
+	int32_t w = EXO_HOME_MISSING;
 	if (disp_stats.frames != exo_home_last_frame && disp_work.count)
 	{
 		u32 sample = disp_work.work_us[(disp_work.next+EXO_UI_TIMING_SAMPLES-1)%EXO_UI_TIMING_SAMPLES];
 		w = sample > INT32_MAX ? INT32_MAX : (int32_t)sample;
 		exo_home_last_frame = disp_stats.frames;
 	}
+	exo_tm_publish(&exo_telemetry, EXO_TM_UI_US, now, w);
 	exo_home_push(&exo_home_history, t, p, w);
 	/* PTO is a shared measurement peripheral; sample only on Home. */
 	exo_home_cpu_khz = exo_home_sclk_khz = exo_home_emc_khz = 0;
@@ -5030,9 +5044,21 @@ static void _exo_home_sample(void)
 	{
 		if (!i2c_recv_buf_small(&temp, 1, I2C_1, TMP451_I2C_ADDR, TMP451_PCB_TEMP_REG) && temp <= 127)
 			exo_home_pcb = temp;
-		exo_home_cpu_khz = clock_get_dev_freq(CLK_PTO_CCLK_G);
-		exo_home_sclk_khz = clock_get_dev_freq(CLK_PTO_SCLK);
-		exo_home_emc_khz = clock_get_dev_freq(CLK_PTO_EMC);
+		exo_tm_publish(&exo_telemetry, EXO_TM_PCB_C, now, exo_home_pcb);
+		if (exo_tm_due(&exo_telemetry, EXO_TM_CPU_KHZ, now)) {
+			u32 cpu = clock_get_dev_freq(CLK_PTO_CCLK_G);
+			u32 sys = clock_get_dev_freq(CLK_PTO_SCLK);
+			u32 emc = clock_get_dev_freq(CLK_PTO_EMC);
+			exo_tm_publish(&exo_telemetry, EXO_TM_CPU_KHZ, now, cpu && cpu <= INT32_MAX ? (int32_t)cpu : EXO_TM_NA);
+			exo_tm_publish(&exo_telemetry, EXO_TM_SCLK_KHZ, now, sys && sys <= INT32_MAX ? (int32_t)sys : EXO_TM_NA);
+			exo_tm_publish(&exo_telemetry, EXO_TM_EMC_KHZ, now, emc && emc <= INT32_MAX ? (int32_t)emc : EXO_TM_NA);
+		}
+		struct exo_tm_sample cpu = exo_tm_read(&exo_telemetry, EXO_TM_CPU_KHZ, now);
+		struct exo_tm_sample sys = exo_tm_read(&exo_telemetry, EXO_TM_SCLK_KHZ, now);
+		struct exo_tm_sample emc = exo_tm_read(&exo_telemetry, EXO_TM_EMC_KHZ, now);
+		exo_home_cpu_khz = cpu.state == EXO_TM_VALID ? (u32)cpu.value : 0;
+		exo_home_sclk_khz = sys.state == EXO_TM_VALID ? (u32)sys.value : 0;
+		exo_home_emc_khz = emc.state == EXO_TM_VALID ? (u32)emc.value : 0;
 	}
 	_exo_home_render();
 }
