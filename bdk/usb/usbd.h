@@ -284,7 +284,7 @@ void exo_usb_screen_set_source(const void *(*source)(void));
 void exo_usb_admin_set_key(const u8 *key);
 void exo_usb_admin_set_ui(u32 (*route)(void),bool (*power_allowed)(void));
 /* Read-only callbacks: return encoded byte count or zero on rejection. */
-void exo_usb_admin_set_telemetry(u32 (*snapshot)(u8 *,u32),
+void exo_usb_admin_set_telemetry(u32 (*snapshot)(u32,u8 *,u32),
     u32 (*history)(u32,u32,u32,u32,u8 *,u32));
 void exo_usb_admin_set_pcie_evidence(bool (*capture)(u32 words[8]));
 void exo_usb_admin_set_pcie_supplies(bool (*capture)(u32 words[8]));
