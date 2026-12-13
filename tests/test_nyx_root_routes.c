@@ -13,6 +13,7 @@
 #include "../bdk/thermal/fan_telemetry.h"
 #include "../nyx/nyx_gui/frontend/widgets/storage_telemetry.h"
 #include "../nyx/nyx_gui/frontend/widgets/link_telemetry.h"
+#include "../nyx/nyx_gui/frontend/widgets/telemetry_registry.h"
 
 _Static_assert(EXO_PAGE_ABOUT == 0 && EXO_PAGE_BOOT == 1 &&
     EXO_PAGE_TOOLS == 2 && EXO_PAGE_HARDWARE == 3 &&
@@ -361,5 +362,35 @@ int main(void)
     assert(!strcmp(exo_link_wlan_label(NW_VIEW_AVAILABLE), "cached scan"));
     assert(!strcmp(exo_link_wlan_label(NW_VIEW_INVALID), "invalid"));
     printf("PASS: %u link rate cases, six boundaries and nine state labels\n", link_cases);
+    struct exo_tm_registry registry = {0};
+    unsigned tm_cases = 0;
+    for (unsigned id = 0; id < EXO_TM_COUNT; ++id) {
+        uint32_t interval = exo_tm_interval(id);
+        assert(exo_tm_due(&registry, id, 0));
+        assert(exo_tm_read(&registry, id, 0).state == EXO_TM_UNOBSERVED);
+        for (unsigned i = 0; i < 1000; ++i) {
+            uint32_t now = UINT32_MAX - 10000u + i * interval;
+            int32_t value = i % 7 ? (int32_t)i : EXO_TM_NA;
+            exo_tm_publish(&registry, id, now, value);
+            struct exo_tm_sample latest = exo_tm_read(&registry, id, now);
+            assert(latest.at_ms == now && latest.value == value);
+            assert(latest.state == (i % 7 ? EXO_TM_VALID : EXO_TM_FAILED));
+            assert(!exo_tm_due(&registry, id, now + interval - 1));
+            assert(exo_tm_due(&registry, id, now + interval));
+            assert(exo_tm_read(&registry, id, now + 3 * interval).state == EXO_TM_STALE);
+            assert(exo_tm_read(&registry, id, now + 3 * interval).value == EXO_TM_NA);
+            for (unsigned age = 0; age < EXO_TM_HISTORY && age <= i; ++age) {
+                unsigned j = i - age;
+                struct exo_tm_sample h = exo_tm_history(&registry, id, age);
+                assert(h.at_ms == UINT32_MAX - 10000u + j * interval);
+                assert(h.value == (j % 7 ? (int32_t)j : EXO_TM_NA));
+                ++tm_cases;
+            }
+        }
+        assert(exo_tm_history(&registry, id, EXO_TM_HISTORY).state == EXO_TM_UNOBSERVED);
+    }
+    assert(!exo_tm_due(&registry, EXO_TM_COUNT, 0));
+    assert(exo_tm_read(&registry, EXO_TM_COUNT, 0).state == EXO_TM_UNOBSERVED);
+    printf("PASS: %u timestamped telemetry history entries, wrap, failure and freshness\n", tm_cases);
     return 0;
 }
