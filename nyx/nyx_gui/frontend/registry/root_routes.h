@@ -1,0 +1,48 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#ifndef EXO_ROOT_ROUTES_H
+#define EXO_ROOT_ROUTES_H
+
+/* IDs 0..11 are the existing Nyx/MEAPI routes; never renumber them. */
+enum {
+    EXO_PAGE_ABOUT, EXO_PAGE_BOOT, EXO_PAGE_TOOLS, EXO_PAGE_HARDWARE,
+    EXO_PAGE_SETUP, EXO_PAGE_VIRTUAL, EXO_PAGE_USB, EXO_PAGE_MANAGEMENT,
+    EXO_PAGE_MAINTENANCE, EXO_PAGE_DIAGNOSTICS, EXO_PAGE_SECURITY, EXO_PAGE_POWER,
+    EXO_ROOT_HOME, EXO_ROOT_BOOT, EXO_ROOT_DEVICE, EXO_ROOT_CONNECTIONS,
+    EXO_ROOT_SETTINGS, EXO_PAGE_COUNT
+};
+enum { EXO_LEGACY_COUNT = EXO_ROOT_HOME, EXO_ROOT_COUNT = 5 };
+#define EXO_ROOT_ROUTES(X) \
+    X(EXO_ROOT_HOME, "Home", "Read-only system dashboard") \
+    X(EXO_ROOT_BOOT, "Boot", "Boot sources and execution profiles") \
+    X(EXO_ROOT_DEVICE, "Device", "Hardware, storage and diagnostics") \
+    X(EXO_ROOT_CONNECTIONS, "Connections", "Local and remote interfaces") \
+    X(EXO_ROOT_SETTINGS, "Settings", "Configuration, security and service")
+
+/* Every legacy route appears exactly once. Home contains no action routes. */
+#define EXO_CHILD_ROUTES(X) \
+    X(EXO_ROOT_BOOT, EXO_PAGE_BOOT, "Boot Manager", "Configured systems and payloads") \
+    X(EXO_ROOT_BOOT, EXO_PAGE_VIRTUAL, "Virtual Platform", "Images, virtual disks and guest execution") \
+    X(EXO_ROOT_DEVICE, EXO_PAGE_HARDWARE, "Hardware", "SoC, memory and hardware information") \
+    X(EXO_ROOT_DEVICE, EXO_PAGE_TOOLS, "Storage", "SD, eMMC and emuMMC tools") \
+    X(EXO_ROOT_DEVICE, EXO_PAGE_DIAGNOSTICS, "Diagnostics", "System tests and diagnostic export") \
+    X(EXO_ROOT_DEVICE, EXO_PAGE_POWER, "Power", "Restart and shutdown controls") \
+    X(EXO_ROOT_CONNECTIONS, EXO_PAGE_USB, "Connectivity", "USB and wireless configuration") \
+    X(EXO_ROOT_CONNECTIONS, EXO_PAGE_MANAGEMENT, "Remote Management", "MEAPI and IPMI configuration") \
+    X(EXO_ROOT_SETTINGS, EXO_PAGE_SETUP, "System Setup", "Boot and interface configuration") \
+    X(EXO_ROOT_SETTINGS, EXO_PAGE_SECURITY, "Security", "Security settings and policies") \
+    X(EXO_ROOT_SETTINGS, EXO_PAGE_MAINTENANCE, "Maintenance", "Firmware reload and service tools") \
+    X(EXO_ROOT_SETTINGS, EXO_PAGE_ABOUT, "About", "System overview and credits")
+
+static inline unsigned exo_root_for_page(unsigned page)
+{
+    switch (page) {
+#define EXO_CHILD_CASE(root, child, name, description) case child: return root;
+        EXO_CHILD_ROUTES(EXO_CHILD_CASE)
+#undef EXO_CHILD_CASE
+#define EXO_ROOT_CASE(root, name, description) case root: return root;
+        EXO_ROOT_ROUTES(EXO_ROOT_CASE)
+#undef EXO_ROOT_CASE
+    default: return EXO_PAGE_COUNT;
+    }
+}
+#endif
