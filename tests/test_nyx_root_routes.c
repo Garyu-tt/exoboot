@@ -14,6 +14,7 @@
 #include "../nyx/nyx_gui/frontend/widgets/storage_telemetry.h"
 #include "../nyx/nyx_gui/frontend/widgets/link_telemetry.h"
 #include "../nyx/nyx_gui/frontend/widgets/telemetry_registry.h"
+#include "../nyx/nyx_gui/frontend/widgets/telemetry_engine.h"
 #include "../nyx/nyx_gui/frontend/widgets/telemetry_wire.h"
 
 _Static_assert(EXO_PAGE_ABOUT == 0 && EXO_PAGE_BOOT == 1 &&
@@ -414,5 +415,38 @@ int main(void)
     exo_tm_publish(&wire_registry, EXO_TM_BAT_UA, 301000, -60);
     assert(!exo_tm_wire_history(&wire_registry, EXO_TM_BAT_UA, 32, 32, 296000, 301000, wire, sizeof wire));
     puts("PASS: telemetry wire size, signed value, paging, stale anchor and bounds");
+    struct exo_tm_registry scheduled = {0};
+    struct exo_tm_engine engine = {0};
+    unsigned seen[EXO_TM_COUNT] = {0};
+    uint32_t tick = UINT32_MAX - 15000u;
+    assert(!exo_tm_engine_set_budget(&engine, 999));
+    assert(!exo_tm_engine_set_budget(&engine, 10001));
+    assert(exo_tm_engine_set_budget(&engine, 3000));
+    for(unsigned i=0;i<1000;i++,tick+=5000u){
+        assert(exo_tm_engine_pick(&engine,&scheduled,tick,0)==EXO_TM_COUNT);
+        unsigned id=exo_tm_engine_pick(&engine,&scheduled,tick,1);
+        assert(id>=EXO_TM_PCB_C&&id<=EXO_TM_EMC_KHZ);
+        ++seen[id];
+        exo_tm_publish(&scheduled,id,tick,100);
+        exo_tm_engine_complete(&engine,tick,2000);
+        assert(exo_tm_engine_pick(&engine,&scheduled,tick+1,1)==EXO_TM_COUNT);
+    }
+    for(unsigned id=EXO_TM_PCB_C;id<=EXO_TM_EMC_KHZ;id++)assert(seen[id]==250);
+    assert(engine.runs==1000&&engine.overruns==0&&engine.peak_us==2000);
+    for(unsigned i=0;i<4;i++){
+        unsigned id=exo_tm_engine_pick(&engine,&scheduled,tick,1);
+        assert(id<EXO_TM_COUNT);
+        exo_tm_publish(&scheduled,id,tick,EXO_TM_NA);
+        exo_tm_engine_complete(&engine,tick,4000);
+        assert(engine.cooldown_ms==(i==0?10000u:i==1?20000u:40000u));
+        assert(exo_tm_engine_pick(&engine,&scheduled,tick+engine.cooldown_ms-1,1)==EXO_TM_COUNT);
+        tick+=engine.cooldown_ms;
+    }
+    assert(engine.overruns==4&&engine.peak_us==4000);
+    unsigned resumed=exo_tm_engine_pick(&engine,&scheduled,tick,1);
+    assert(resumed<EXO_TM_COUNT);
+    exo_tm_engine_complete(&engine,tick,1000);
+    assert(engine.cooldown_ms==5000);
+    puts("PASS: 1000 scheduler ticks, fair rotation, wrap, disabled gate, backoff and recovery");
     return 0;
 }
