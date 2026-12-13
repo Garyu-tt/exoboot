@@ -3489,6 +3489,11 @@ static int _exo_run_r227(lv_obj_t *label,u32 *snapshot)
     return 0;
 }
 #include "../../../exoboot/remote/usb_command.h"
+#ifdef EXO_R228_PROFILE7_LAB
+#include "../../../exoboot/remote/r228_profile7.h"
+#include "../../../exoboot/remote/meapi_admin.h"
+#include <soc/bpmp_p0_observe.h>
+#endif
 #include <net/meapi_pcie_resource.h>
 #include <net/meapi_pcie_phy.h>
 #include <net/meapi_pcie_power.h>
@@ -3497,11 +3502,245 @@ static int _exo_run_r227(lv_obj_t *label,u32 *snapshot)
 extern int exo_usb_command_session(u16 vid,u16 pid,u32 *action,void (*maintenance)(bool),
                                    int (*probe)(u32 *),void (*notify)(const char *));
 static lv_obj_t *exo_remote_status;
-/* Read-only, explicit pilot provisioning. Normal firmware stays on the
- * hardware-accepted manual path unless the owner provisions the pilot. */
 static bool exo_passive_trial,exo_passive_live,exo_mux_trial;
 static u16 exo_passive_vid,exo_passive_pid;
 static u32 exo_passive_last;
+#ifdef EXO_R228_PROFILE7_LAB
+struct exo_r228_profile7_job {
+    u32 state,run_id,verdict,error,elapsed_ms,mailbox_words,timeout_ms;
+    u8 runtime_sha[32],loader_sha[32],snapshot_sha[32];
+    struct exo_p0_ccplex_report start_power,stop_power;
+    u32 mailbox[R228_PROFILE7_MAILBOX_WORDS];
+};
+/* arm-none-eabi uses the AAPCS compact enum representation here.  The wire
+ * record remains six explicitly serialized u32 values per report. */
+_Static_assert(sizeof(struct exo_p0_ccplex_report)==16,
+    "R228 checked-power target ABI changed; update the bounded job lease");
+_Static_assert(offsetof(struct exo_p0_ccplex_report,phase)==0,
+    "R228 checked-power phase offset changed");
+_Static_assert(offsetof(struct exo_p0_ccplex_report,result)==1,
+    "R228 checked-power result offset changed");
+_Static_assert(offsetof(struct exo_p0_ccplex_report,repair_wait)==2,
+    "R228 checked-power wait offset changed");
+_Static_assert(offsetof(struct exo_p0_ccplex_report,failures)==4,
+    "R228 checked-power failures offset changed");
+_Static_assert(offsetof(struct exo_p0_ccplex_report,mutations)==8,
+    "R228 checked-power mutations offset changed");
+_Static_assert(offsetof(struct exo_p0_ccplex_report,release_attempted)==12,
+    "R228 checked-power release flag offset changed");
+_Static_assert(offsetof(struct exo_p0_ccplex_report,stop_attempted)==13,
+    "R228 checked-power stop flag offset changed");
+_Static_assert(sizeof(struct exo_r228_profile7_job)==1436,
+    "R228 lab job layout changed; update the linker lease and wire contract");
+_Static_assert(offsetof(struct exo_r228_profile7_job,state)==0,
+    "R228 job state offset changed");
+_Static_assert(offsetof(struct exo_r228_profile7_job,run_id)==4,
+    "R228 job run id offset changed");
+_Static_assert(offsetof(struct exo_r228_profile7_job,verdict)==8,
+    "R228 job verdict offset changed");
+_Static_assert(offsetof(struct exo_r228_profile7_job,error)==12,
+    "R228 job error offset changed");
+_Static_assert(offsetof(struct exo_r228_profile7_job,elapsed_ms)==16,
+    "R228 job elapsed offset changed");
+_Static_assert(offsetof(struct exo_r228_profile7_job,mailbox_words)==20,
+    "R228 job word-count offset changed");
+_Static_assert(offsetof(struct exo_r228_profile7_job,timeout_ms)==24,
+    "R228 job timeout offset changed");
+_Static_assert(offsetof(struct exo_r228_profile7_job,runtime_sha)==28,
+    "R228 job runtime hash offset changed");
+_Static_assert(offsetof(struct exo_r228_profile7_job,loader_sha)==60,
+    "R228 job loader hash offset changed");
+_Static_assert(offsetof(struct exo_r228_profile7_job,snapshot_sha)==92,
+    "R228 job snapshot hash offset changed");
+_Static_assert(offsetof(struct exo_r228_profile7_job,start_power)==124,
+    "R228 job start report offset changed");
+_Static_assert(offsetof(struct exo_r228_profile7_job,stop_power)==140,
+    "R228 job stop report offset changed");
+_Static_assert(offsetof(struct exo_r228_profile7_job,mailbox)==156,
+    "R228 job mailbox offset changed");
+static u8 exo_r228_image[R228_PROFILE7_RUNTIME_SIZE]
+    __attribute__((section(".r228_lab_bss.image"),aligned(4096)));
+static struct exo_r228_profile7_job exo_r228_job
+    __attribute__((section(".r228_lab_bss.job"),aligned(16)));
+static bool exo_r228_trial_active;
+static bool exo_r228_quarantined;
+
+static void _exo_r228_fail(u32 error)
+{
+    exo_r228_job.error=error;
+    exo_r228_job.verdict=R228_PROFILE7_ERROR;
+    /* Commit state last. USB is still quiesced and cannot observe a partial
+     * checked-power report; a later quarantine session is status-only. */
+    __asm__ volatile("":::"memory");
+    exo_r228_job.state=R228_PROFILE7_FAILED;
+}
+
+static int _exo_r228_read_file(const char *path,void *destination,u32 size,
+    const u8 expected[32],u8 actual[32],u32 read_error,u32 hash_error)
+{
+    FIL f;UINT got=0;FRESULT fr=f_open(&f,path,FA_READ|FA_OPEN_EXISTING);
+    if(fr!=FR_OK){_exo_r228_fail(read_error);return 0;}
+    if(f_size(&f)!=size)fr=FR_INVALID_PARAMETER;
+    else fr=f_read(&f,destination,size,&got);
+    FRESULT close_fr=f_close(&f);
+    if(fr!=FR_OK||close_fr!=FR_OK||got!=size){
+        _exo_r228_fail(read_error);return 0;
+    }
+    if(se_sha_hash_256_oneshot(actual,destination,size)||
+       memcmp(actual,expected,32)){
+        _exo_r228_fail(hash_error);return 0;
+    }
+    return 1;
+}
+
+static bool _exo_r228_can_start(void)
+{
+    return exo_r228_trial_active&&exo_r228_job.state==R228_PROFILE7_IDLE&&
+        !sd_get_card_mounted()&&exo_passive_trial&&exo_mux_trial&&
+        !do_auto_reload&&!nyx_options_get_ini_changes_made()&&!exo_interface_dirty();
+}
+
+static bool _exo_r228_is_quarantined(void)
+{
+    return exo_r228_quarantined;
+}
+
+static size_t _exo_r228_status(u8 *out,size_t capacity)
+{
+    if(!out||capacity<R228_PROFILE7_STATUS_BYTES)return 0;
+    const u32 fields[]={R228_PROFILE7_VERSION,exo_r228_job.state,
+        exo_r228_job.run_id,exo_r228_job.verdict,exo_r228_job.error,
+        exo_r228_job.elapsed_ms,exo_r228_job.mailbox_words,
+        exo_r228_job.timeout_ms};
+    for(unsigned i=0;i<sizeof fields/sizeof fields[0];i++)
+        exo_cmd_put(out+4*i,fields[i]);
+    memcpy(out+32,exo_r228_job.runtime_sha,32);
+    memcpy(out+64,exo_r228_job.loader_sha,32);
+    memcpy(out+96,exo_r228_job.snapshot_sha,32);
+    const struct exo_p0_ccplex_report *reports[]={
+        &exo_r228_job.start_power,&exo_r228_job.stop_power};
+    for(unsigned j=0;j<2;j++){
+        const struct exo_p0_ccplex_report *r=reports[j];
+        u32 fields[]={r->result,r->phase,r->repair_wait,r->failures,
+            r->mutations,(u32)r->release_attempted|((u32)r->stop_attempted<<1)};
+        for(unsigned i=0;i<sizeof fields/sizeof fields[0];i++)
+            exo_cmd_put(out+128+24*j+4*i,fields[i]);
+    }
+    return R228_PROFILE7_STATUS_BYTES;
+}
+
+static size_t _exo_r228_read(u32 run_id,u32 offset,u32 words,u8 *out,size_t capacity)
+{
+    if(!out||exo_r228_job.state!=R228_PROFILE7_COMPLETE||
+       !run_id||run_id!=exo_r228_job.run_id||
+       !words||words>R228_PROFILE7_READ_WORDS||
+       offset>R228_PROFILE7_MAILBOX_WORDS||
+       words>R228_PROFILE7_MAILBOX_WORDS-offset||capacity<4u*words)
+        return 0;
+    for(u32 i=0;i<words;i++)exo_cmd_put(out+4*i,exo_r228_job.mailbox[offset+i]);
+    return 4u*words;
+}
+
+static int _exo_r228_cache_maintenance(u32 op,u32 failure)
+{
+    enum exo_p0_wait_result result=bpmp_p0_cache_maintenance_checked(op,
+        R228_PROFILE7_CACHE_BUDGET_US,R228_PROFILE7_CACHE_MAX_READS);
+    if(result==EXO_P0_WAIT_READY)return 1;
+    /* A cache request may still be pending after either independent bound.
+     * Publish status, but admit no further mutation before manual reset. */
+    exo_r228_quarantined=true;
+    _exo_r228_fail(failure);
+    return 0;
+}
+
+static void _exo_r228_execute(void)
+{
+    exo_r228_quarantined=false;
+    exo_r228_job.state=R228_PROFILE7_RUNNING;
+    exo_r228_job.run_id=1;
+    exo_r228_job.verdict=R228_PROFILE7_NO_VERDICT;
+    exo_r228_job.error=R228_PROFILE7_ERROR_NONE;
+    exo_r228_job.elapsed_ms=0;
+    exo_r228_job.mailbox_words=0;
+    exo_r228_job.timeout_ms=R228_PROFILE7_TIMEOUT_MS;
+    memset(exo_r228_job.runtime_sha,0,sizeof exo_r228_job.runtime_sha);
+    memset(exo_r228_job.loader_sha,0,sizeof exo_r228_job.loader_sha);
+    memset(exo_r228_job.snapshot_sha,0,sizeof exo_r228_job.snapshot_sha);
+    memset(&exo_r228_job.start_power,0,sizeof exo_r228_job.start_power);
+    memset(&exo_r228_job.stop_power,0,sizeof exo_r228_job.stop_power);
+    memset(exo_r228_job.mailbox,0,sizeof exo_r228_job.mailbox);
+    if(!exo_r228_trial_active){_exo_r228_fail(R228_PROFILE7_ERROR_NOT_TRIAL);return;}
+    if(!exo_passive_trial||!exo_mux_trial||do_auto_reload||
+       nyx_options_get_ini_changes_made()||exo_interface_dirty()){
+        _exo_r228_fail(R228_PROFILE7_ERROR_PRECONDITION);return;
+    }
+    if(exo_usb_gadget_session.owner!=EXO_USB_NONE||
+       exo_usb_gadget_session.phase!=EXO_USB_IDLE||
+       !usb_device_dma_is_quiesced()){
+        _exo_r228_fail(R228_PROFILE7_ERROR_USB_BUSY);return;
+    }
+    uintptr_t image=(uintptr_t)exo_r228_image;
+    if((image&0xfffu)||image>UINT32_MAX||
+       image+R228_PROFILE7_RUNTIME_SIZE<image||
+       image+R228_PROFILE7_RUNTIME_SIZE>UINT32_C(0x82000000)){
+        _exo_r228_fail(R228_PROFILE7_ERROR_ADDRESS);return;
+    }
+    if(sd_get_card_mounted()||sd_mount()){
+        _exo_r228_fail(R228_PROFILE7_ERROR_SD_MOUNT);return;
+    }
+    int runtime_ok=_exo_r228_read_file("exoboot/usb-skrillex.bin",
+        exo_r228_image,R228_PROFILE7_RUNTIME_SIZE,r228_profile7_runtime_sha256,
+        exo_r228_job.runtime_sha,R228_PROFILE7_ERROR_RUNTIME_READ,
+        R228_PROFILE7_ERROR_RUNTIME_HASH);
+    int loader_ok=runtime_ok&&_exo_r228_read_file("skrillex/BOOTX64.EFI",
+        exo_r228_image+R228_PROFILE7_LOADER_OFFSET,R228_PROFILE7_LOADER_SIZE,
+        r228_profile7_loader_sha256,exo_r228_job.loader_sha,
+        R228_PROFILE7_ERROR_LOADER_READ,R228_PROFILE7_ERROR_LOADER_HASH);
+    sd_unmount();
+    if(!loader_ok)return;
+    *(volatile u32 *)(exo_r228_image+0x1040)=R228_PROFILE7_LOADER_SIZE;
+    *(volatile u32 *)(exo_r228_image+0x1084)=7;
+    volatile u32 *machine=(volatile u32 *)(exo_r228_image+0x2000);
+    machine[0]=machine[1]=0;machine[64]=0;
+    if(!_exo_r228_cache_maintenance(BPMP_MMU_MAINT_CLN_INV_WAY,
+        R228_PROFILE7_ERROR_CACHE_CLEAN))return;
+    u32 started=get_tmr_ms();
+    enum exo_p0_ccplex_result power=ccplex_boot_cpu0_checked(
+        (u32)image,&exo_r228_job.start_power);
+    if(power!=EXO_P0_CCPLEX_OK){
+        exo_r228_job.elapsed_ms=(u32)(get_tmr_ms()-started);
+        exo_r228_quarantined=power==EXO_P0_CCPLEX_UNCERTAIN||
+            exo_r228_job.start_power.phase==EXO_P0_CCPLEX_QUARANTINED;
+        if(!exo_r228_quarantined&&exo_r228_job.start_power.stop_attempted&&
+           !_exo_r228_cache_maintenance(BPMP_MMU_MAINT_INVALID_WAY,
+               R228_PROFILE7_ERROR_CACHE_INVALID))return;
+        _exo_r228_fail(R228_PROFILE7_ERROR_POWER_START);return;
+    }
+    msleep(R228_PROFILE7_TIMEOUT_MS);
+    power=ccplex_powergate_cpu0_checked(&exo_r228_job.stop_power);
+    exo_r228_job.elapsed_ms=(u32)(get_tmr_ms()-started);
+    if(power!=EXO_P0_CCPLEX_OK){
+        exo_r228_quarantined=true;
+        _exo_r228_fail(R228_PROFILE7_ERROR_POWER_STOP);return;
+    }
+    if(!_exo_r228_cache_maintenance(BPMP_MMU_MAINT_INVALID_WAY,
+        R228_PROFILE7_ERROR_CACHE_INVALID))return;
+    volatile u32 *mailbox=(volatile u32 *)(exo_r228_image+0x1000);
+    for(unsigned i=0;i<R228_PROFILE7_MAILBOX_WORDS;i++)
+        exo_r228_job.mailbox[i]=mailbox[i];
+    exo_r228_job.mailbox_words=R228_PROFILE7_MAILBOX_WORDS;
+    if(se_sha_hash_256_oneshot(exo_r228_job.snapshot_sha,
+        exo_r228_job.mailbox,sizeof exo_r228_job.mailbox)){
+        _exo_r228_fail(R228_PROFILE7_ERROR_SNAPSHOT_HASH);return;
+    }
+    exo_r228_job.verdict=r228_profile7_verify(exo_r228_job.mailbox,
+        R228_PROFILE7_MAILBOX_WORDS)?R228_PROFILE7_PASS:R228_PROFILE7_DIFFERENT;
+    __asm__ volatile("":::"memory");
+    exo_r228_job.state=R228_PROFILE7_COMPLETE;
+}
+#endif
+/* Read-only, explicit pilot provisioning. Normal firmware stays on the
+ * hardware-accepted manual path unless the owner provisions the pilot. */
 static const void *_exo_screen_source(void)
 {
     if(!disp_init_done||do_auto_reload||!exo_passive_trial||!exo_mux_trial)return NULL;
@@ -3634,6 +3873,16 @@ static void _exo_boot_confirm_tick(void)
         bool here=false;u32 marker=nyx_str->rsdv0[AB_RUNTIME_OFFSET];
 #ifdef EXO_AB_TRIAL_HOLD
         if(!ab_auto_confirm_allowed(&ab,marker,0u)){
+#ifdef EXO_R228_PROFILE7_LAB
+            /* This hardware stage is intentionally narrower than the generic
+             * trial hold: only unconfirmed A may run while confirmed B stays
+             * available for the next boot. */
+            if(r228_profile7_trial_allowed(ab.good,ab.trial,marker)){
+                exo_r228_trial_active=true;
+                if(exo_r228_job.state==R228_PROFILE7_DISABLED)
+                    exo_r228_job.state=R228_PROFILE7_IDLE;
+            }
+#endif
             if(exo_remote_status)exo_status_set(exo_remote_status,EXO_STATUS_BUSY,
                 "A/B trial active; confirmed slot retained.");
             return;
@@ -3673,6 +3922,20 @@ static void _exo_passive_tick(void)
         u32 action=exo_usb_admin_take_action();
         if(action){
             exo_usb_passive_quiesce();
+#ifdef EXO_R228_PROFILE7_LAB
+            if(action==MA_R228_ACTION){
+                exo_passive_live=false;
+                _exo_r228_execute();
+                if(exo_r228_quarantined){
+                    exo_usb_screen_set_source(NULL);
+                    if(exo_remote_status)exo_status_set(exo_remote_status,
+                        EXO_STATUS_UNAVAILABLE,
+                        "Hardware maintenance uncertain; MEAPI status only; manually reset.");
+                }
+                exo_passive_last=get_tmr_ms()-2000;
+                return;
+            }
+#endif
             if(action==EXO_RELOAD)reload_nyx(NULL,false);
             else if(action==EXO_REBOOT)power_set_state(POWER_OFF_REBOOT);
             else if(action==EXO_POWEROFF)power_set_state(POWER_OFF_RESET);
@@ -3683,7 +3946,14 @@ static void _exo_passive_tick(void)
             exo_usb_passive_begin(exo_passive_vid,exo_passive_pid,true);
         exo_passive_live=r==USB_RES_OK;
         if(exo_passive_live&&exo_remote_status)
+#ifdef EXO_R228_PROFILE7_LAB
+            exo_status_set(exo_remote_status,
+                exo_r228_quarantined?EXO_STATUS_UNAVAILABLE:EXO_STATUS_ACTIVE,
+                exo_r228_quarantined?"MEAPI status only; manually reset with PicoFly.":
+                exo_mux_trial?"MEAPI USB active: diagnostics and screen viewing.":"Passive discovery active (read only).");
+#else
             exo_status_set(exo_remote_status, EXO_STATUS_ACTIVE, exo_mux_trial?"MEAPI USB active: diagnostics and screen viewing.":"Passive discovery active (read only).");
+#endif
     }
 }
 static int _exo_remote_probe(u32 *snapshot) { return _exo_run_r227(NULL,snapshot); }
@@ -4426,6 +4696,10 @@ void nyx_load_and_run()
 	exo_usb_admin_set_pcie_supplies(_exo_admin_pcie_supplies);
 	exo_usb_admin_set_uphy_clock(_exo_admin_uphy_clock);
 	exo_usb_admin_set_pcie_fps(_exo_admin_pcie_fps);
+#ifdef EXO_R228_PROFILE7_LAB
+	exo_usb_admin_set_r228(_exo_r228_can_start,_exo_r228_is_quarantined,
+		_exo_r228_status,_exo_r228_read);
+#endif
 	_exo_passive_load();
 	// Gui loop.
 	if (h_cfg.t210b01)

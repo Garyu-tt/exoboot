@@ -16,6 +16,9 @@ static unsigned ab_stage_mounted(u8 *,u32,const u8 *,const struct ab_state *);
 #include "../../exoboot/remote/meapi_screen_pack.h"
 #include "../../exoboot/remote/meapi_delta.h"
 #include "../../exoboot/remote/meapi_watchdog.h"
+#ifdef EXO_R228_PROFILE7_LAB
+#include "../../exoboot/remote/r228_profile7.h"
+#endif
 #include <libs/compr/lz4.h>
 #include <usb/usbd.h>
 #include <usb/usb_session.h>
@@ -304,6 +307,22 @@ static bool (*admin_pcie_evidence)(u32 words[8]);
 static bool (*admin_pcie_supplies)(u32 words[8]);
 static bool (*admin_uphy_clock)(u32 words[4]);
 static bool (*admin_pcie_fps)(u32 words[8]);
+#ifdef EXO_R228_PROFILE7_LAB
+static bool (*admin_r228_can_start)(void);
+static bool (*admin_r228_quarantined)(void);
+static size_t (*admin_r228_status)(u8 *out,size_t capacity);
+static size_t (*admin_r228_read)(u32 run_id,u32 offset,u32 words,
+                                u8 *out,size_t capacity);
+void exo_usb_admin_set_r228(bool (*can_start)(void),bool (*quarantined)(void),
+    size_t (*status)(u8 *,size_t),
+    size_t (*read)(u32,u32,u32,u8 *,size_t))
+{
+    admin_r228_can_start=can_start;
+    admin_r228_quarantined=quarantined;
+    admin_r228_status=status;
+    admin_r228_read=read;
+}
+#endif
 void exo_usb_admin_set_pcie_fps(bool (*capture)(u32 words[8]))
 {
     admin_pcie_fps=capture;
@@ -515,6 +534,12 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     size_t n=p->length-MA_TAG;
     const u8 *q=p->payload;
     *st=ML_BAD_REQUEST;
+#ifdef EXO_R228_PROFILE7_LAB
+    /* An uncertain checked cleanup keeps authenticated status. READ still
+     * has the COMPLETE-state gate; mutations and a second start are denied. */
+    if(admin_r228_quarantined&&admin_r228_quarantined()&&
+       !ma_r228_quarantine_allowed(op)){*st=ML_DENIED;return 0;}
+#endif
     switch(op){
     case MA_INFO:
         if(n==4){
@@ -577,6 +602,32 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
             if(!ab_status(out)){*st=ML_DENIED;return 0;}
             *st=ML_OK;*a=1;*b=96;return 96;
         }break;
+#ifdef EXO_R228_PROFILE7_LAB
+    case MA_R228_START:
+        if(n==4&&!admin_image&&!admin_pending&&!admin_ready&&
+           admin_power_allowed&&admin_power_allowed()&&
+           admin_r228_can_start&&admin_r228_can_start()){
+            /* The cooperative poller exposes this action only after the ACK
+             * has completed.  The GUI then retires USB ownership before A57. */
+            admin_pending=MA_R228_ACTION;
+            *st=ML_OK;*a=R228_PROFILE7_VERSION;*b=R228_PROFILE7_TIMEOUT_MS;
+        }break;
+    case MA_R228_STATUS:
+        if(n==4&&admin_r228_status){
+            size_t bytes=admin_r228_status(out,MEAPI_MUX_PAYLOAD-12);
+            if(bytes==R228_PROFILE7_STATUS_BYTES){
+                *st=ML_OK;*a=R228_PROFILE7_VERSION;*b=(u32)bytes;return bytes;
+            }
+            *st=ML_DENIED;
+        }break;
+    case MA_R228_READ:
+        if(n==16&&admin_r228_read){
+            u32 run_id=exo_cmd_get(q+4),offset=exo_cmd_get(q+8),words=exo_cmd_get(q+12);
+            size_t bytes=admin_r228_read(run_id,offset,words,out,MEAPI_MUX_PAYLOAD-12);
+            if(bytes&&bytes==4u*words){*st=ML_OK;*a=offset;*b=words;return bytes;}
+            *st=ML_DENIED;
+        }break;
+#endif
     case MA_POWER:
         if(n==8&&!admin_image&&!admin_pending&&!admin_ready&&admin_power_allowed&&admin_power_allowed()){
             u32 action=exo_cmd_get(q+4);

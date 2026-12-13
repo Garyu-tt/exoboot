@@ -16,6 +16,18 @@ ACT_ERRORS={1:"SD_ERROR",2:"NO_CANDIDATE",3:"IMAGE_INVALID",4:"NO_MEMORY",
             5:"READ_FAILED",6:"HASH_FAILED",7:"HASH_MISMATCH",8:"NO_ACTIVE",
             9:"BACKUP_PATH",10:"BACKUP_FAILED",11:"PROMOTE_FAILED",12:"VERIFY_FAILED",
             13:"ROLLBACK_FAILED",14:"BUSY",15:"VERIFY_OLD_FAILED",16:"BOOT_TRACKED"}
+R228_RUNTIME_SHA=bytes.fromhex("846e1b195f4b9bce30c20f93b678bfd55573633c226262c3099ba6d69f5e7bcd")
+R228_LOADER_SHA=bytes.fromhex("08a90dd9953adf1e8da62c8c71505e35bba1e1f107bf5c3fd0fef115055d0035")
+R228_SNAPSHOT_SHA=bytes.fromhex("c439c7a4867a8580d64f62d5326f7aa9b88e98a93b020a04f81d6d684eba70ad")
+R228_TRANSCRIPT=(b"../systemd/src/boot/boot.c:3469@run: No loader found. "
+                 b"Configuration files in \\loader\\entries\\*.conf are needed.\r\n")
+
+def verify_r228_profile7(values):
+    r=tuple(values)
+    if len(r)!=320:return False
+    try:raw=struct.pack("<320I",*r)
+    except (struct.error,TypeError):return False
+    return hashlib.sha256(raw).digest()==R228_SNAPSHOT_SHA
 class CommandRejected(RuntimeError):
     def __init__(self, opcode, result):
         self.opcode, self.status, self.detail_a, self.detail_b = opcode, *result[:3]
@@ -114,6 +126,86 @@ class Client:
             raise ValueError("invalid watchdog counters")
         return dict(completed_polls=completed,overruns=overruns,max_poll_ms=max_ms,
                     threshold_ms=5000,hardware_recovery_verified=False)
+    def r228_start(self):
+        result=self.request(words(0x211))
+        if result!=(0,1,15000,b""):
+            raise ValueError("invalid R228 start receipt")
+        return dict(accepted=True,version=1,timeout_ms=15000,
+                    expected_disconnect=True,linux_boot=False)
+    def r228_status(self):
+        st,version,size,data=self.request(words(0x212))
+        if (version,size,len(data))!=(1,176,176):
+            raise ValueError("invalid R228 status envelope")
+        version2,state,run_id,verdict,error,elapsed,mailbox_words,timeout=struct.unpack_from("<8I",data)
+        runtime_sha,loader_sha,snapshot_sha=data[32:64],data[64:96],data[96:128]
+        reports=[]
+        for offset in (128,152):
+            result,phase,repair,failures,mutations,flags=struct.unpack_from("<6I",data,offset)
+            if result>4 or phase>7 or repair>5 or failures>0x1fffff or flags>3:
+                raise ValueError("invalid R228 checked-power report")
+            reports.append(dict(result=result,phase=phase,repair_wait=repair,
+                failures=failures,mutations=mutations,
+                release_attempted=bool(flags&1),stop_attempted=bool(flags&2)))
+        start_power,stop_power=reports
+        if (version2!=1 or state>4 or verdict>3 or error>14 or
+            timeout not in (0,15000) or mailbox_words not in (0,320) or
+            (state==3 and (run_id!=1 or verdict not in (1,2) or error or
+                           mailbox_words!=320 or timeout!=15000 or not 15000<=elapsed<=20000)) or
+            (state==4 and (run_id!=1 or verdict!=3 or not error or timeout!=15000)) or
+            (state==2 and (run_id!=1 or verdict or error or timeout!=15000)) or
+            (state in (0,1) and (run_id or verdict or error or elapsed or mailbox_words or timeout)) or
+            (state in (0,1) and any(data[32:]))):
+            raise ValueError("invalid R228 job state")
+        if state==3 and (runtime_sha!=R228_RUNTIME_SHA or loader_sha!=R228_LOADER_SHA or not any(snapshot_sha)):
+            raise ValueError("invalid R228 completed asset identity")
+        if state==3 and not (start_power==dict(result=2,phase=4,repair_wait=0,
+                failures=0,mutations=8,release_attempted=True,stop_attempted=False)
+                and stop_power==dict(result=2,phase=6,repair_wait=1,
+                failures=0,mutations=6,release_attempted=False,stop_attempted=True)):
+            raise ValueError("invalid R228 completed power lifecycle")
+        if state in (0,1) and any(data[128:]):
+            raise ValueError("invalid R228 idle power lifecycle")
+        if state==4 and error==10 and start_power["result"]==2:
+            raise ValueError("invalid R228 start failure report")
+        if state==4 and error==11 and (start_power["result"]!=2 or stop_power["result"]==2):
+            raise ValueError("invalid R228 stop failure report")
+        if state==4 and error in (10,11,13,14) and (runtime_sha!=R228_RUNTIME_SHA or loader_sha!=R228_LOADER_SHA):
+            raise ValueError("invalid R228 hardware failure asset identity")
+        return dict(version=version2,state=state,run_id=run_id,verdict=verdict,
+                    error=error,elapsed_ms=elapsed,mailbox_words=mailbox_words,
+                    timeout_ms=timeout,runtime_sha256=runtime_sha.hex(),
+                    loader_sha256=loader_sha.hex(),snapshot_sha256=snapshot_sha.hex(),
+                    quarantined=error in (11,13,14) or
+                        any(r["result"]==4 or r["phase"]==7 for r in reports),
+                    start_power=start_power,stop_power=stop_power)
+    def r228_read(self,run_id,offset,count):
+        if run_id!=1 or not 0<=offset<320 or not 1<=count<=120 or offset+count>320:
+            raise ValueError("invalid R228 read window")
+        st,reply_offset,reply_count,data=self.request(words(0x213,run_id,offset,count))
+        if (reply_offset,reply_count,len(data))!=(offset,count,4*count):
+            raise ValueError("invalid R228 read receipt")
+        return struct.unpack("<"+"I"*count,data)
+    def r228_snapshot(self):
+        before=self.r228_status()
+        if before["state"]!=3 or before["mailbox_words"]!=320:
+            raise ValueError("R228 snapshot is not complete")
+        values=[]
+        for offset in range(0,320,120):
+            values.extend(self.r228_read(before["run_id"],offset,min(120,320-offset)))
+        raw=struct.pack("<320I",*values)
+        if hashlib.sha256(raw).hexdigest()!=before["snapshot_sha256"]:
+            raise ValueError("R228 snapshot SHA256 mismatch")
+        after=self.r228_status()
+        if after!=before:
+            raise ValueError("R228 status changed during snapshot read")
+        strict=verify_r228_profile7(values)
+        if strict!=(before["verdict"]==1):
+            raise ValueError("R228 firmware/host verdict mismatch")
+        transcript_length=values[128]
+        transcript=(raw[129*4:129*4+transcript_length].decode("ascii","replace")
+                    if transcript_length<=507 else "")
+        return dict(status=before,strict_pass=strict,linux_boot=False,
+                    words=list(values),transcript=transcript)
     def ab_status(self):
         st,version,size,data=self.request(words(0x20f))
         if (version,size,len(data))!=(1,96,96):
@@ -274,6 +366,9 @@ def main():
     s.add_parser("ab-status")
     s.add_parser("watchdog-status")
     s.add_parser("watchdog-evidence")
+    s.add_parser("r228-start")
+    s.add_parser("r228-status")
+    s.add_parser("r228-snapshot")
     s.add_parser("abort")
     s.add_parser("reload")
     s.add_parser("reboot")
@@ -305,6 +400,7 @@ def main():
     def exchange(raw,seq):
         if dev.write(1,raw,timeout=5000)!=SLOT:raise IOError("short write")
         return reply(bytes(dev.read(0x81,SLOT,timeout=15000)),gen,seq)
+    expected_disconnect=False
     try:
         c=Client(exchange,key,gen);c.open()
         if a.cmd=="probe":c.request(words(0x207));print("Authenticated management PASS")
@@ -326,6 +422,16 @@ def main():
         elif a.cmd=="ab-status":
             import json
             print(json.dumps(c.ab_status(),sort_keys=True))
+        elif a.cmd=="r228-start":
+            import json
+            result=c.r228_start();expected_disconnect=True
+            print(json.dumps(result,sort_keys=True))
+        elif a.cmd=="r228-status":
+            import json
+            print(json.dumps(c.r228_status(),sort_keys=True))
+        elif a.cmd=="r228-snapshot":
+            import json
+            print(json.dumps(c.r228_snapshot(),sort_keys=True))
         elif a.cmd=="pcie-fps":
             import json
             from pcie_readiness import fps_report
@@ -366,5 +472,10 @@ def main():
                 raise
         else:c.power({"reload":4,"reboot":5,"poweroff":6}[a.cmd]);print("Power ACK")
     finally:
-        usb.util.release_interface(dev,intf.bInterfaceNumber);usb.util.dispose_resources(dev)
+        try:usb.util.release_interface(dev,intf.bInterfaceNumber)
+        except BaseException:
+            if not expected_disconnect:raise
+        try:usb.util.dispose_resources(dev)
+        except BaseException:
+            if not expected_disconnect:raise
 if __name__=="__main__":main()
