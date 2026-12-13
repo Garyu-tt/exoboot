@@ -606,8 +606,8 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
 #endif
     switch(op){
     case MA_TELEMETRY_SNAPSHOT:
-        if(n==4||(n==8&&exo_cmd_get(q+4)==2)){
-            u32 version=n==4?1:2;
+        if(n==4||(n==8&&(exo_cmd_get(q+4)==2||exo_cmd_get(q+4)==3))){
+            u32 version=n==4?1:exo_cmd_get(q+4);
             u32 bytes=admin_telemetry_snapshot?
                 admin_telemetry_snapshot(version,out,MEAPI_MUX_PAYLOAD-12):0;
             if(bytes&&bytes<=MEAPI_MUX_PAYLOAD-12){
