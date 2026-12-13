@@ -446,7 +446,9 @@ int main(void)
     unsigned resumed=exo_tm_engine_pick(&engine,&scheduled,tick,1);
     assert(resumed<EXO_TM_COUNT);
     exo_tm_engine_complete(&engine,tick,1000);
-    assert(engine.cooldown_ms==5000);
+    assert(engine.cooldown_ms==4000);
+    assert(exo_tm_engine_pick(&engine,&scheduled,tick+3999,1)==EXO_TM_COUNT);
+    assert(exo_tm_engine_pick(&engine,&scheduled,tick+4900,1)<EXO_TM_COUNT);
     puts("PASS: 1000 scheduler ticks, fair rotation, wrap, disabled gate, backoff and recovery");
     return 0;
 }
