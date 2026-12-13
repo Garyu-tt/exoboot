@@ -543,6 +543,30 @@ int main(void)
         self.assertLess(dpad.index("_exo_scroll_dpad_target(&q)"),
                         dpad.index("_exo_find_focus("))
 
+    def test_r06_native_stick_scope(self):
+        raw = function(GUI, "static bool _jc_virt_mouse_read_raw")
+        scope = GUI.split("static bool _exo_native_stick_scope(void)\n{", 1)[1].split("\n}\n", 1)[0]
+        seed = GUI.split("static bool _exo_native_seed_focus(void)\n{", 1)[1].split("\n}\n", 1)[0]
+        read = GUI.split("static void _exo_native_inspector_scroll(int step)\n{", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn("close_btn || _exo_detail_window_target()", scope)
+        self.assertIn("_exo_shell_target_live(exo_nav[active])", scope)
+        self.assertIn("active >= EXO_ROOT_HOME", scope)
+        self.assertIn("_exo_native_stick_scope()", seed)
+        self.assertIn("_exo_native_stick_scope()", read)
+        self.assertIn("_exo_find_live(page, hit)", read)
+        self.assertIn("exo_stick_scroll_clamp(current, step, range)", read)
+        self.assertIn("lv_obj_set_y(scrl, -next);", read)
+        self.assertNotIn("lv_tabview_set_tab_act(", read)
+        self.assertNotIn("lv_btn_get_action(", read)
+        self.assertIn("confirm || jc_drv_ctx.confirm_previous", raw)
+        self.assertIn("if (!direction) direction = jc_drv_ctx.stick_direction << 16;", raw)
+        self.assertIn("if (held_or_released || jc_pad->b) direction = 0;", raw)
+        self.assertIn("_exo_dpad_move(jc_pad, held_or_released ? 0 : direction)", raw)
+        self.assertIn("!n_cfg.jc_force_right && jc_pad->conn_r", raw)
+        self.assertIn("if (!jc_pad->sio_mode) y = -y;", raw)
+        self.assertIn("else if (!n_cfg.jc_force_right)", raw)
+        self.assertIn("if (!native && (old_x", raw)
+
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
             body = function(GUI, "static void " + page)
