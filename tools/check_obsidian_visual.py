@@ -465,6 +465,27 @@ int main(void)
         self.assertNotIn("lv_obj_set_pos(line, LV_DPI * 3 / 10, 63);", GUI)
         self.assertLessEqual(998, 1040 - 6 - 4)
 
+    def test_r06_direct_scrollbar_isolation(self):
+        self.assertIn("lv_page_enable_sb_drag(page);", function(GUI, "static void _exo_scroll_page"))
+        source = (ROOT / "bdk/libs/lvgl/lv_objx/lv_page.c").read_text()
+        enable = function(source, "void lv_page_enable_sb_drag")
+        signal = function(source, "static lv_res_t lv_page_sb_track_signal")
+        refresh = function(source, "static void lv_page_sb_track_refresh") if "static void lv_page_sb_track_refresh(lv_obj_t *page)\n{" not in source else source.split("static void lv_page_sb_track_refresh(lv_obj_t *page)\n{", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn("lv_obj_set_parent(track, page);", enable)
+        self.assertIn("LV_PROTECT_PARENT | LV_PROTECT_POS", enable)
+        self.assertIn("LV_PROTECT_PRESS_LOST | LV_PROTECT_CLICK_FOCUS", enable)
+        self.assertIn("lv_obj_set_click(track, false);", enable)
+        self.assertIn("LV_SIGNAL_CLEANUP", signal)
+        self.assertIn("ext->sb.drag_track = NULL;", signal)
+        self.assertIn("LV_INDEV_TYPE_POINTER", signal)
+        self.assertIn("lv_indev_get_reset_serial()", signal)
+        self.assertIn("exo_scroll_offset(", signal)
+        self.assertIn("lv_obj_set_y(ext->scrl, pad - offset);", signal)
+        self.assertNotIn("pr_action(", signal)
+        self.assertNotIn("rel_action(", signal)
+        self.assertIn("lv_obj_set_hidden(track, !visible);", refresh)
+        self.assertIn("lv_obj_set_click(track, visible);", refresh)
+
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
             body = function(GUI, "static void " + page)
