@@ -2668,13 +2668,17 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
 	 * A noninteractive sibling draws the short line within the row. */
 	if (description)
 	{
+		/* Reserve a common trailing slot for a switch or selected value.
+		 * Crop only the display, never the underlying command string. */
+		lv_label_set_long_mode(text, LV_LABEL_LONG_CROP);
+		lv_obj_set_size(text, 350, 24);
 		lv_obj_align(text, NULL, LV_ALIGN_IN_TOP_LEFT, 12, 2);
 		lv_obj_t *brief = lv_label_create(parent, NULL);
 		lv_obj_set_style(brief, &exo_sub);
 		lv_label_set_recolor(brief, true);
 		lv_label_set_long_mode(brief, LV_LABEL_LONG_CROP);
 		lv_label_set_text(brief, description);
-		lv_obj_set_size(brief, 541, 24);
+		lv_obj_set_size(brief, 350, 24);
 		lv_obj_set_pos(brief, x + 12, y + 27);
 		lv_obj_set_click(brief, false);
 		lv_obj_t *detail = lv_label_create(parent, NULL);
@@ -2685,13 +2689,38 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
 		lv_obj_set_width(detail, 388);
 		lv_obj_set_pos(detail, 610, y + 3);
 		lv_obj_set_click(detail, false);
+		_exo_divider(parent, x, y + 56, 565);
 	}
 	else
 		lv_obj_align(text, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
-	_exo_divider(parent, x, y + 56, 565);
 	return button;
 }
 
+
+/* Compact controls own no row-level decorations or preview siblings.
+ * The same native click callback remains the single activation path. */
+lv_obj_t *exo_ui_compact_action(lv_obj_t *parent, int x, int y, int width,
+                                int height, const char *label, lv_action_t action)
+{
+	lv_obj_t *button = lv_btn_create(parent, NULL);
+	lv_btn_set_fit(button, false, false);
+	lv_btn_set_layout(button, LV_LAYOUT_OFF);
+	lv_btn_set_style(button, LV_BTN_STYLE_REL, &exo_normal);
+	lv_btn_set_style(button, LV_BTN_STYLE_PR, &exo_pressed);
+	lv_btn_set_style(button, LV_BTN_STYLE_INA, &exo_disabled);
+	lv_obj_set_size(button, width, height);
+	lv_obj_set_pos(button, x, y);
+	lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);
+	lv_obj_t *text = lv_label_create(button, NULL);
+	lv_obj_set_style(text, &exo_row_text);
+	lv_label_set_long_mode(text, LV_LABEL_LONG_CROP);
+	lv_label_set_text(text, label);
+	lv_obj_set_size(text, width - 8, 24);
+	lv_label_set_align(text, LV_LABEL_ALIGN_CENTER);
+	lv_obj_align(text, NULL, LV_ALIGN_CENTER, 0, 0);
+	lv_obj_set_click(text, false);
+	return button;
+}
 
 static void _create_tab_virtual_platform(lv_obj_t *parent)
 {
