@@ -4809,6 +4809,15 @@ static u32 exo_home_last_frame;
 static lv_obj_t *exo_home_hw;
 static u32 exo_home_cpu_khz, exo_home_sclk_khz, exo_home_emc_khz;
 static int32_t exo_home_pcb = EXO_HOME_MISSING;
+static u32 exo_home_fan_rpm, exo_home_fan_stamp;
+static bool exo_home_fan_valid;
+
+static void _exo_home_fan_tick(bool enabled)
+{
+	fan_telemetry_poll(enabled);
+	exo_home_fan_valid = fan_telemetry_rpm(&exo_home_fan_rpm);
+	if (exo_home_fan_valid) exo_home_fan_stamp = get_tmr_us();
+}
 
 static void _exo_home_format_clock(char *out, u32 khz)
 {
@@ -4886,17 +4895,18 @@ static void _exo_home_render(void)
 	if (exo_home_hw)
 	{
 		char cpu[24], sys[24], emc[24], pcb[24], fan[24], rpm[24];
-		u32 duty, speed;
+		u32 duty;
 		if (fan_telemetry_duty(&duty)) s_printf(fan, "%u%%", (duty * 100u + 118u) / 236u);
 		else s_printf(fan, "N/A");
-		if (fan_telemetry_rpm(&speed)) s_printf(rpm, "%u", speed);
+		if (exo_home_fan_valid && (u32)(get_tmr_us() - exo_home_fan_stamp) < 100000u)
+			s_printf(rpm, "%u", exo_home_fan_rpm);
 		else s_printf(rpm, "N/A");
 		_exo_home_format_clock(cpu, exo_home_cpu_khz);
 		_exo_home_format_clock(sys, exo_home_sclk_khz);
 		_exo_home_format_clock(emc, exo_home_emc_khz);
 		if (exo_home_pcb == EXO_HOME_MISSING) s_printf(pcb, "N/A");
 		else s_printf(pcb, "%d C", exo_home_pcb);
-		s_printf(text, "CPU: %s | SCLK: %s\nEMC: %s | PCB: %s\nFan command: %s | RPM: %s", cpu, sys, emc, pcb, fan, rpm);
+		s_printf(text, "CPU: %s | SCLK: %s\nEMC: %s | PCB temp: %s\nFan command: %s | RPM: %s", cpu, sys, emc, pcb, fan, rpm);
 		_exo_status_set_text(exo_home_hw, text);
 	}
 }
@@ -5712,7 +5722,7 @@ void nyx_load_and_run()
 #ifdef EXO_R228_PROFILE14_LAB
 			tach_allowed = tach_allowed && exo_usb_linux_direct14_assets_idle();
 #endif
-			fan_telemetry_poll(tach_allowed);
+			_exo_home_fan_tick(tach_allowed);
 			usleep(400);
 		}
 	}
@@ -5736,7 +5746,7 @@ void nyx_load_and_run()
 #ifdef EXO_R228_PROFILE14_LAB
 			tach_allowed = tach_allowed && exo_usb_linux_direct14_assets_idle();
 #endif
-			fan_telemetry_poll(tach_allowed);
+			_exo_home_fan_tick(tach_allowed);
 
 			minerva_change_freq(FREQ_800);   // Takes 80 us.
 			usleep(125); // Min 20us.
