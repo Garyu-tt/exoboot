@@ -21,7 +21,7 @@ def cache_progress_snapshot(phase=18):
     values[89]=41
     values[90]=phase
     values[91]=0x80803519
-    values[92]=(0xff<<16)|0x1835
+    values[92]=(0x44ff<<16)|0x1835
     values[93]=0xb0208000
     values[94]=0
     values[95]=linux_direct14_crc32c(values[88:95])
@@ -53,7 +53,7 @@ class LinuxDirect14CacheV3Admin(unittest.TestCase):
             self.assertEqual(decoded["phase"],phase)
             self.assertEqual(decoded["unit"],"registers")
             self.assertEqual(decoded["mmu_readback"],{
-                "tcr_el3_low32":0x80803519,"mair_el3_low16":0xff,
+                "tcr_el3_low32":0x80803519,"mair_el3_low16":0x44ff,
                 "sctlr_el3_low16":0x1835,"ttbr0_el3":0xb0208000})
         values=cache_progress_snapshot(20)
         self.assertIsNone(decode_linux_direct14_progress(
@@ -122,7 +122,7 @@ class LinuxDirect14CacheV3Admin(unittest.TestCase):
         client=Client(exchange,b"k"*32,7);client.nonce=b"n"*32
         status=client.profile14_cache_v3_asset_status("runtime")
         self.assertEqual(status["expected_sha256"],
-            "1647f15be60a54eb9a392e856d7930cf46492598a7cca69767582ea986734cc2")
+            "fc396a9f7adae01b340dcc32c765ae4bb3ac599532fc4bd2a507ca361226a90e")
         with self.assertRaisesRegex(ValueError,"asset status"):
             client.profile14_diagnostic_asset_status("runtime")
         with self.assertRaisesRegex(ValueError,"asset status"):

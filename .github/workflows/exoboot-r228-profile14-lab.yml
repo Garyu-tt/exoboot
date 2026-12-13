@@ -194,9 +194,9 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$DEVKITARM/bin:$PATH"
-          runtime_sha=1647f15be60a54eb9a392e856d7930cf46492598a7cca69767582ea986734cc2
+          runtime_sha=fc396a9f7adae01b340dcc32c765ae4bb3ac599532fc4bd2a507ca361226a90e
           test "$runtime_sha" = \
-            1647f15be60a54eb9a392e856d7930cf46492598a7cca69767582ea986734cc2
+            fc396a9f7adae01b340dcc32c765ae4bb3ac599532fc4bd2a507ca361226a90e
           make -C nyx clean
           make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 \
             EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE14_CACHE_MMU=1
@@ -207,9 +207,9 @@ jobs:
             grep -E 'R_ARM_CALL[[:space:]]+tmp451_get_soc_temp_checked$'
           nyx_bytes="$(stat -c %s output/nyx.bin)"
           nyx_sha="$(sha256sum output/nyx.bin | cut -d' ' -f1)"
-          test "$nyx_bytes" = 628973
+          test "$nyx_bytes" = 629093
           test "$nyx_sha" = \
-            483f48e012760fca3b48232a121a111f50ebd526b04d61e72802c7eeaec06a2f
+            d2ee0224d065c58823ceafbda48d7422b2ecf5e8ea968b6e66b01e16b3385529
           {
             printf 'management_version=3\n'
             printf 'runtime_path=skrillex/linux-direct-elf4-cache-v3.bin\n'
