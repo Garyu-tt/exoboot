@@ -87,7 +87,9 @@ static inline int exo_bench_step(struct exo_bench *b,uint32_t (*now)(void),
         elapsed=end-b->started_us;
         if(elapsed<EXO_BENCH_WINDOW_US)return ACTMON_DIAG_PENDING;
     }
-    if(elapsed>EXO_BENCH_LIMIT_US||b->work_us>elapsed){
+    /* A late first step cannot label an idle window as active work. */
+    if(elapsed>EXO_BENCH_LIMIT_US||b->work_us>elapsed||
+       (b->mode!=EXO_BENCH_IDLE&&!b->slices)){
         int rc=exo_bench_cancel(b);
         return rc==ACTMON_DIAG_OK?ACTMON_DIAG_INVALID:rc;
     }
