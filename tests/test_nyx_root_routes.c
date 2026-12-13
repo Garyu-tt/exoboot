@@ -180,5 +180,27 @@ int main(void)
     assert(exo_scroll_offset(42, 0, 0, 100, 10, 0) == 0);
     assert(exo_scroll_offset(42, 0, 0, 100, 0, 1000) == 0);
     printf("PASS: %u monotonic scrollbar mapping samples, bounds and grab point\n", scroll_cases);
+    unsigned reveal_cases = 0;
+    for (int view = 16; view <= 720; view += 31)
+        for (int content = view + 1; content <= 1500; content += 97)
+            for (int offset = 0; offset <= content - view; offset += 43)
+                for (int top = 0; top < content; top += 53) {
+                    int bottom = top + 14;
+                    if (bottom > content) bottom = content;
+                    int result = exo_scroll_reveal(offset, view, content, top, bottom);
+                    assert(result >= 0 && result <= content - view);
+                    assert(result <= top && result + view >= bottom);
+                    if (top >= offset && bottom <= offset + view) assert(result == offset);
+                    else if (top < offset) assert(result == top);
+                    else assert(result == bottom - view);
+                    assert(exo_scroll_reveal(result, view, content, top, bottom) == result);
+                    ++reveal_cases;
+                }
+    assert(exo_scroll_reveal(0, 688, 592, 10, 20) == 0);
+    assert(exo_scroll_reveal(50, 100, 500, -1, 10) == 50);
+    assert(exo_scroll_reveal(50, 100, 500, 490, 501) == 50);
+    assert(exo_scroll_reveal(50, 100, 500, 200, 350) == 200);
+    assert(exo_scroll_reveal(50, 0, 500, 20, 30) == 0);
+    printf("PASS: %u focus reveal cases, idempotence and boundaries\n", reveal_cases);
     return 0;
 }
