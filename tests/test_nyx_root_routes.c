@@ -6,6 +6,7 @@
 #include "../nyx/nyx_gui/frontend/widgets/menu_icons.h"
 #include "../nyx/nyx_gui/frontend/widgets/status_links.h"
 #include "../bdk/exo_brand_mark.h"
+#include "../bdk/libs/lvgl/lv_objx/exo_scroll_math.h"
 
 _Static_assert(EXO_PAGE_ABOUT == 0 && EXO_PAGE_BOOT == 1 &&
     EXO_PAGE_TOOLS == 2 && EXO_PAGE_HARDWARE == 3 &&
@@ -155,5 +156,29 @@ int main(void)
     assert(!exo_mark_contains(32, 0, 32, 24));
     assert(!exo_mark_contains(0, 24, 32, 24));
     puts("PASS: 13400 original brand pixels and 24 scaled two-chevron scanlines");
+    unsigned scroll_cases = 0;
+    for (int track = 24; track <= 720; track += 29)
+        for (int thumb = 12; thumb < track; thumb += 17)
+            for (int range = 1; range <= 4096; range += 127) {
+                int travel = track - thumb;
+                int grab = thumb / 2;
+                assert(exo_scroll_offset(-100, grab, 6, track, thumb, range) == 0);
+                assert(exo_scroll_offset(6 + grab + travel, grab, 6, track, thumb, range) == range);
+                assert(exo_scroll_offset(100000, grab, 6, track, thumb, range) == range);
+                int prev = -1;
+                for (int pos = 0; pos <= travel; ++pos) {
+                    int v = exo_scroll_offset(6 + grab + pos, grab, 6, track, thumb, range);
+                    assert(v >= prev && v <= range);
+                    prev = v;
+                    ++scroll_cases;
+                }
+                assert(exo_scroll_grab(100, 100, thumb) == 0);
+                assert(exo_scroll_grab(100 + thumb - 1, 100, thumb) == thumb - 1);
+                assert(exo_scroll_grab(99, 100, thumb) == grab);
+            }
+    assert(exo_scroll_offset(42, 0, 0, 100, 100, 1000) == 0);
+    assert(exo_scroll_offset(42, 0, 0, 100, 10, 0) == 0);
+    assert(exo_scroll_offset(42, 0, 0, 100, 0, 1000) == 0);
+    printf("PASS: %u monotonic scrollbar mapping samples, bounds and grab point\n", scroll_cases);
     return 0;
 }
