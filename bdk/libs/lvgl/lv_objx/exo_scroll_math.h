@@ -22,4 +22,18 @@ static inline int exo_scroll_offset(int pointer, int grab, int track_top,
     if (pos >= travel) return range;
     return (int)((pos * range + travel / 2) / travel);
 }
+/* Reveal an item with minimum movement, clamped to content bounds.
+ * Coordinates are content-relative and bottom is exclusive. */
+static inline int exo_scroll_reveal(int offset, int viewport, int content,
+                                    int top, int bottom)
+{
+    if (viewport <= 0 || content <= viewport) return 0;
+    int range = content - viewport;
+    if (offset < 0) offset = 0;
+    if (offset > range) offset = range;
+    if (top < 0 || bottom <= top || bottom > content) return offset;
+    if (bottom - top > viewport || top < offset) offset = top;
+    else if (bottom > offset + viewport) offset = bottom - viewport;
+    return offset > range ? range : offset;
+}
 #endif
