@@ -1,4 +1,4 @@
-"""Strict decoder for MEAPI telemetry v1; no USB or browser dependencies."""
+"""Strict decoder for MEAPI telemetry v1/v2; no USB or browser dependencies."""
 import struct
 
 METRICS = (
@@ -7,6 +7,15 @@ METRICS = (
     ("Last UI work", "ms", 1000), ("PCB temperature", "°C", 1),
     ("CPU clock", "MHz", 1000), ("System clock", "MHz", 1000),
     ("EMC clock", "MHz", 1000),
+    ("Fan command", "%", 1), ("Fan tachometer", "RPM", 1),
+    ("Firmware heap used", "KiB", 1), ("Firmware heap span", "KiB", 1),
+    ("Configured DRAM", "MiB", 1), ("VPR", "MiB", 1),
+    ("SD capacity", "MiB", 1), ("eMMC user capacity", "MiB", 1),
+    ("SD logical read", "KiB/s", 1), ("SD logical write", "KiB/s", 1),
+    ("eMMC logical read", "KiB/s", 1), ("eMMC logical write", "KiB/s", 1),
+    ("Passive USB RX", "B/s", 1), ("Passive USB TX", "B/s", 1),
+    ("USB bulk poll failures", "count", 1), ("Sampler last elapsed", "ms", 1000),
+    ("Sampler peak elapsed", "ms", 1000), ("Sampler budget overruns", "count", 1),
 )
 STATES = ("unobserved", "valid", "failed", "stale")
 NA = -2147483648
@@ -21,13 +30,14 @@ def _sample(at, value, state):
 
 def decode_snapshot(result):
     st, version, size, data = result
-    if (st, version, size, len(data)) != (0, 1, 156, 156):
+    expected = {1: 9, 2: len(METRICS)}.get(version)
+    if st or expected is None or size != 12 + 16*expected or len(data) != size:
         raise ValueError("invalid telemetry envelope")
     v, count, now = struct.unpack_from("<3I", data)
-    if (v, count) != (1, len(METRICS)):
+    if (v, count) != (version, expected):
         raise ValueError("invalid telemetry schema")
     rows = []
-    for i, (name, unit, scale) in enumerate(METRICS):
+    for i, (name, unit, scale) in enumerate(METRICS[:count]):
         ident, at, value, state = struct.unpack_from("<IIiI", data, 12 + 16*i)
         if ident != i:
             raise ValueError("invalid metric identity")
