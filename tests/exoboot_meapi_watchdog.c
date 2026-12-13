@@ -5,9 +5,20 @@
 #include "../exoboot/remote/meapi_watchdog.h"
 #include "../bdk/soc/meapi_wdt_evidence.h"
 static unsigned arms,stops;
-static void arm(void){++arms;}
-static void disarm(void){++stops;}
-static void wrong_stop(void){assert(0);}
+static enum exo_wdt4_tmr9_result arm_result=EXO_WDT4_TMR9_OK;
+static enum exo_wdt4_tmr9_result stop_result=EXO_WDT4_TMR9_OK;
+static enum exo_wdt4_tmr9_result arm(struct exo_wdt4_tmr9_receipt *receipt){
+    ++arms;*receipt=(struct exo_wdt4_tmr9_receipt){.result=arm_result};
+    return arm_result;
+}
+static enum exo_wdt4_tmr9_result disarm(struct exo_wdt4_tmr9_receipt *receipt){
+    ++stops;*receipt=(struct exo_wdt4_tmr9_receipt){.result=stop_result};
+    return stop_result;
+}
+static enum exo_wdt4_tmr9_result wrong_stop(
+    struct exo_wdt4_tmr9_receipt *receipt){
+    (void)receipt;assert(0);return EXO_WDT4_TMR9_UNCERTAIN;
+}
 struct sim {unsigned calls,fail,change;};
 static int observe(void *ctx,enum wd_observation_reg r,uint32_t *v){
     struct sim *s=ctx;++s->calls;if(s->calls==s->fail)return 0;
@@ -137,12 +148,14 @@ int main(void){
         &ops,&lease));
     assert(mw_begin(&g,MW_BULK,0xffffff00u,&ops,&lease));
     assert(g.armed&&!g.trial&&arms==1);
+    assert(g.arm_receipt.result==EXO_WDT4_TMR9_OK);
     const struct mw_ops wrong={arm,wrong_stop};
     assert(!mw_end(&g,MW_BULK,0x100u,NULL));
     assert(!mw_end(&g,MW_BULK,0x100u,&wrong));
     assert(g.armed&&!stops);
     assert(mw_end(&g,MW_BULK,0x100u,&ops));
     assert(!g.armed&&stops==1&&g.max_ms==512);
+    assert(g.stop_receipt.result==EXO_WDT4_TMR9_OK);
     assert(lease.quarantined&&!wd_acquire(&lease,WD_OWNER_BOOT));
     assert(mw_begin(&g,MW_ENUM,1000,&ops,&lease));
     assert(mw_end(&g,MW_ENUM,5999,&ops));
@@ -161,6 +174,30 @@ int main(void){
     assert(mw_begin(&g,MW_BULK,0,&ops,&lease));
     assert(mw_end(&g,MW_BULK,6000,&ops));
     assert(g.completed==UINT32_MAX&&g.overruns==UINT32_MAX&&g.max_ms==6000);
+    struct mw_guard failed_arm={0};struct wd_lease failed_arm_lease={0};
+    struct mw_trial_receipt failed_arm_trial=receipt(1,MW_ENUM,
+        MW_PROVIDER_WDT4_TMR9_PMCRESET,&failed_arm_lease,MW_TRIAL_PROOFS);
+    assert(mw_request_trial(&failed_arm,&failed_arm_trial,
+        MW_PROVIDER_WDT4_TMR9_PMCRESET,&ops,&failed_arm_lease));
+    arm_result=EXO_WDT4_TMR9_UNCERTAIN;
+    assert(!mw_begin(&failed_arm,MW_ENUM,0,&ops,&failed_arm_lease));
+    assert(!failed_arm.armed&&failed_arm.scope==MW_NONE&&
+        failed_arm.arm_receipt.result==EXO_WDT4_TMR9_UNCERTAIN&&
+        failed_arm_lease.quarantined);
+    arm_result=EXO_WDT4_TMR9_OK;
+
+    struct mw_guard failed_stop={0};struct wd_lease failed_stop_lease={0};
+    struct mw_trial_receipt failed_stop_trial=receipt(1,MW_ENUM,
+        MW_PROVIDER_WDT4_TMR9_PMCRESET,&failed_stop_lease,MW_TRIAL_PROOFS);
+    assert(mw_request_trial(&failed_stop,&failed_stop_trial,
+        MW_PROVIDER_WDT4_TMR9_PMCRESET,&ops,&failed_stop_lease));
+    assert(mw_begin(&failed_stop,MW_ENUM,0,&ops,&failed_stop_lease));
+    stop_result=EXO_WDT4_TMR9_UNCERTAIN;
+    assert(!mw_end(&failed_stop,MW_ENUM,1,&ops));
+    assert(failed_stop.armed&&failed_stop.scope==MW_ENUM&&
+        failed_stop.stop_receipt.result==EXO_WDT4_TMR9_UNCERTAIN&&
+        failed_stop_lease.quarantined);
+    stop_result=EXO_WDT4_TMR9_OK;
     puts("MEAPI watchdog: scope, one-shot, wraparound, threshold and saturation PASS");
     return 0;
 }

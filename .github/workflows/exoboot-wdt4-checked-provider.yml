@@ -1,0 +1,91 @@
+name: Exoboot checked WDT4 TMR9 provider
+
+on:
+  push:
+    paths:
+      - '.github/workflows/exoboot-wdt4-checked-provider.yml'
+      - 'exoboot/core/wdt4_tmr9_checked.h'
+      - 'exoboot/core/wdt_lease.h'
+      - 'exoboot/remote/meapi_watchdog.h'
+      - 'bdk/soc/timer.c'
+      - 'bdk/soc/timer.h'
+      - 'bdk/usb/usb_gadget_exr.c'
+      - 'tests/exoboot_wdt4_tmr9_checked.c'
+      - 'tests/exoboot_meapi_watchdog.c'
+      - 'docs/exoboot-wdt4-checked-provider.md'
+      - 'docs/exoboot-watchdog-admission.md'
+  pull_request:
+    paths:
+      - '.github/workflows/exoboot-wdt4-checked-provider.yml'
+      - 'exoboot/core/wdt4_tmr9_checked.h'
+      - 'exoboot/core/wdt_lease.h'
+      - 'exoboot/remote/meapi_watchdog.h'
+      - 'bdk/soc/timer.c'
+      - 'bdk/soc/timer.h'
+      - 'bdk/usb/usb_gadget_exr.c'
+      - 'tests/exoboot_wdt4_tmr9_checked.c'
+      - 'tests/exoboot_meapi_watchdog.c'
+      - 'docs/exoboot-wdt4-checked-provider.md'
+      - 'docs/exoboot-watchdog-admission.md'
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inject exact WDT4 TMR9 transaction failures
+        run: >-
+          ${{ matrix.cc }} -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic
+          -fsanitize=address,undefined -fno-sanitize-recover=all
+          tests/exoboot_wdt4_tmr9_checked.c
+          -o /tmp/exoboot-wdt4-tmr9-checked
+      - run: /tmp/exoboot-wdt4-tmr9-checked
+      - name: Check lease quarantine and checked-provider binding
+        run: >-
+          ${{ matrix.cc }} -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic
+          -fsanitize=address,undefined -fno-sanitize-recover=all
+          tests/exoboot_meapi_watchdog.c
+          -o /tmp/exoboot-meapi-watchdog
+      - run: /tmp/exoboot-meapi-watchdog
+
+  arm-compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile but do not execute the experimental MMIO adapter
+        shell: bash
+        run: |
+          set -euo pipefail
+          cc="$DEVKITARM/bin/arm-none-eabi-gcc"
+          nm="$DEVKITARM/bin/arm-none-eabi-nm"
+          common=(-march=armv4t -mtune=arm7tdmi -mthumb-interwork
+                  -std=gnu11 -O2 -ffreestanding -Wall -Wextra -Werror
+                  -DEXO_MEAPI_WDT_EXPERIMENTAL -Ibdk)
+          "$cc" "${common[@]}" -c bdk/soc/timer.c \
+            -o /tmp/timer-wdt4-checked-NOT-FIRMWARE.o
+          "$nm" -g --defined-only /tmp/timer-wdt4-checked-NOT-FIRMWARE.o \
+            | grep -E ' T watchdog_start_checked$'
+          "$nm" -g --defined-only /tmp/timer-wdt4-checked-NOT-FIRMWARE.o \
+            | grep -E ' T watchdog_end_checked$'
+          # Preserve two unrelated legacy indentation warnings in this large
+          # translation unit while keeping every new warning fatal.
+          "$cc" "${common[@]}" -Wno-error=misleading-indentation \
+            -c bdk/usb/usb_gadget_exr.c \
+            -o /tmp/usb-wdt4-checked-NOT-FIRMWARE.o
+          "$nm" -u /tmp/usb-wdt4-checked-NOT-FIRMWARE.o \
+            | grep -E ' U watchdog_start_checked$'
+          "$nm" -u /tmp/usb-wdt4-checked-NOT-FIRMWARE.o \
+            | grep -E ' U watchdog_end_checked$'

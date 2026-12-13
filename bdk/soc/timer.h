@@ -20,6 +20,9 @@
 #define _TIMER_H_
 
 #include <utils/types.h>
+#if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
+#include "../../exoboot/core/wdt4_tmr9_checked.h"
+#endif
 
 // TMR registers.
 #define TIMERUS_CNTR_1US   (0x10 + 0x0)
@@ -62,5 +65,11 @@ void watchdog_start(u32 us, u32 mode);
 void watchdog_end();
 void watchdog_handle();
 bool watchdog_fired();
+#if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
+enum exo_wdt4_tmr9_result watchdog_start_checked(u32 ticks,
+	struct exo_wdt4_tmr9_receipt *receipt);
+enum exo_wdt4_tmr9_result watchdog_end_checked(u32 ticks,
+	struct exo_wdt4_tmr9_receipt *receipt);
+#endif
 
 #endif

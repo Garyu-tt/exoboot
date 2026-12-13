@@ -110,6 +110,68 @@ void watchdog_end()
 	TMR(TIMER_TMR9_TMR_PCR) = TIMER_INTR_CLR;
 }
 
+#if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
+static int _watchdog_checked_read(void *context,
+	enum exo_wdt4_tmr9_register reg, uint32_t *value)
+{
+	(void)context;
+	if (!value)
+		return 0;
+	if (reg == EXO_WDT4_TMR9_REG_PTV)
+		*value = TMR(TIMER_TMR9_TMR_PTV);
+	else if (reg == EXO_WDT4_TMR9_REG_CONFIG)
+		*value = TMR(TIMER_WDT4_CONFIG);
+	else
+		return 0;
+	return 1;
+}
+
+static int _watchdog_checked_write(void *context,
+	enum exo_wdt4_tmr9_register reg, uint32_t value)
+{
+	(void)context;
+	switch (reg)
+	{
+	case EXO_WDT4_TMR9_REG_PTV:
+		TMR(TIMER_TMR9_TMR_PTV) = value;
+		break;
+	case EXO_WDT4_TMR9_REG_CONFIG:
+		TMR(TIMER_WDT4_CONFIG) = value;
+		break;
+	case EXO_WDT4_TMR9_REG_COMMAND:
+		TMR(TIMER_WDT4_COMMAND) = value;
+		break;
+	case EXO_WDT4_TMR9_REG_UNLOCK:
+		TMR(TIMER_WDT4_UNLOCK_PATTERN) = value;
+		break;
+	case EXO_WDT4_TMR9_REG_PCR:
+		TMR(TIMER_TMR9_TMR_PCR) = value;
+		break;
+	default:
+		return 0;
+	}
+	return 1;
+}
+
+static const struct exo_wdt4_tmr9_ops _watchdog_checked_ops = {
+	_watchdog_checked_read, _watchdog_checked_write
+};
+
+enum exo_wdt4_tmr9_result watchdog_start_checked(u32 ticks,
+	struct exo_wdt4_tmr9_receipt *receipt)
+{
+	return exo_wdt4_tmr9_arm_checked(&_watchdog_checked_ops, NULL, ticks,
+		receipt);
+}
+
+enum exo_wdt4_tmr9_result watchdog_end_checked(u32 ticks,
+	struct exo_wdt4_tmr9_receipt *receipt)
+{
+	return exo_wdt4_tmr9_stop_checked(&_watchdog_checked_ops, NULL, ticks,
+		receipt);
+}
+#endif
+
 void watchdog_handle()
 {
 	// Disable watchdog and clear its interrupts.

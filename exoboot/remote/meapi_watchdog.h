@@ -3,12 +3,14 @@
 #define MEAPI_WATCHDOG_H
 #include <stdint.h>
 #include "../core/wdt_lease.h"
+#if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
+#include "../core/wdt4_tmr9_checked.h"
+#endif
 
 /* Scope must contain controller polling only, never filesystem/admin work.
  * This is a diagnostic guard, not a general boot or guest watchdog. */
 #define MW_LIMIT_MS 5000u
 enum mw_scope { MW_NONE=0, MW_ENUM, MW_BULK };
-struct mw_ops;
 #if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
 enum mw_trial_proof {
     MW_TRIAL_TIMER_EXCLUSIVE=1, MW_TRIAL_RECOVERY_VERIFIED=2,
@@ -29,20 +31,31 @@ struct mw_trial_receipt {
     struct wd_lease *lease;
     unsigned proofs;
 };
+struct mw_ops {
+    enum exo_wdt4_tmr9_result (*arm)(struct exo_wdt4_tmr9_receipt *);
+    enum exo_wdt4_tmr9_result (*disarm)(struct exo_wdt4_tmr9_receipt *);
+};
+#else
+struct mw_ops { void (*arm)(void); void (*disarm)(void); };
 #endif
 struct mw_guard {
     uint32_t started,completed,overruns,max_ms;
     enum mw_scope scope;
     uint8_t armed,trial;
+#if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
+    enum exo_wdt4_tmr9_result
+        (*bound_disarm)(struct exo_wdt4_tmr9_receipt *);
+#else
     void (*bound_disarm)(void);
+#endif
     struct wd_lease *lease;uint32_t token;
 #if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
     uint32_t last_generation;
     struct mw_trial_receipt receipt;
     const struct mw_ops *trial_provider;
+    struct exo_wdt4_tmr9_receipt arm_receipt,stop_receipt;
 #endif
 };
-struct mw_ops { void (*arm)(void); void (*disarm)(void); };
 
 #if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
 static inline int mw_receipt_valid(const struct mw_trial_receipt *r,
@@ -91,7 +104,17 @@ static inline int mw_begin(struct mw_guard *g,enum mw_scope scope,uint32_t now,
                     (void)wd_release(lease,WD_OWNER_USB,token);
                 }else{
                     g->lease=lease;g->token=token;
-                    g->bound_disarm=ops->disarm;g->armed=1;ops->arm();
+                    g->bound_disarm=ops->disarm;
+                    enum exo_wdt4_tmr9_result result=
+                        ops->arm(&g->arm_receipt);
+                    if(result==EXO_WDT4_TMR9_OK)g->armed=1;
+                    else{
+                        /* The physical adapter may have attempted a write.
+                         * Refuse the guarded poll and never release an
+                         * unverified provider identity for reuse. */
+                        (void)wd_quarantine(lease,WD_OWNER_USB,token);
+                        g->scope=MW_NONE;return 0;
+                    }
                 }
             }
         }
@@ -110,9 +133,20 @@ static inline int mw_end(struct mw_guard *g,enum mw_scope scope,uint32_t now,
     if(g->armed){
         if(!ops||!g->bound_disarm||ops->disarm!=g->bound_disarm||
            !wd_held(g->lease,WD_OWNER_USB,g->token))return 0;
+#if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
+        enum exo_wdt4_tmr9_result result=
+            g->bound_disarm(&g->stop_receipt);
+        if(result!=EXO_WDT4_TMR9_OK){
+            (void)wd_quarantine(g->lease,WD_OWNER_USB,g->token);
+            return 0;
+        }
+        /* PTV/CONFIG readback matched, but COMMAND/counter state remains
+         * unreadable. Retire ownership conservatively until cold init. */
+#else
         g->bound_disarm();
-        /* Existing USB callback has no hardware acknowledgement. Retire
-         * experimental ownership conservatively until cold initialization. */
+        /* The production build cannot reach an armed state; retain the
+         * legacy fail-closed path byte-for-byte when the lab gate is absent. */
+#endif
         if(!wd_quarantine(g->lease,WD_OWNER_USB,g->token))return 0;
         g->armed=0;g->bound_disarm=0;
     }

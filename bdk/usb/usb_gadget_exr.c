@@ -706,10 +706,19 @@ static usb_ops_t passive_ops;
 static bool passive_edci;
 static struct mw_guard passive_watchdog;
 #if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
-/* Candidate only: use existing Tegra reset mechanism, never the Nyx FIQ
- * return path. No caller may request this until physical recovery is tested. */
-static void passive_wdt_arm(void){watchdog_start(5000000u/2,TIMER_PMCRESET_EN);}
-static void passive_wdt_disarm(void){watchdog_end();}
+/* Candidate only: exact WDT4/TMR9 programming with stable PTV/CONFIG
+ * readback. COMMAND/counter state and physical recovery remain unproved. */
+#define PASSIVE_WDT_TICKS (5000000u/2u)
+static enum exo_wdt4_tmr9_result passive_wdt_arm(
+    struct exo_wdt4_tmr9_receipt *receipt)
+{
+    return watchdog_start_checked(PASSIVE_WDT_TICKS,receipt);
+}
+static enum exo_wdt4_tmr9_result passive_wdt_disarm(
+    struct exo_wdt4_tmr9_receipt *receipt)
+{
+    return watchdog_end_checked(PASSIVE_WDT_TICKS,receipt);
+}
 static const struct mw_ops passive_wdt_ops={passive_wdt_arm,passive_wdt_disarm};
 #define PASSIVE_WDT_OPS (&passive_wdt_ops)
 #else
