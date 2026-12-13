@@ -708,6 +708,24 @@ int main(void){
         self.assertIn("(int)(s16)current", checked)
         self.assertNotIn("i2c_send", checked)
 
+    def test_r09_home_clock_and_pcb_sources(self):
+        sample = GUI.split("static void _exo_home_sample(void)\n{", 1)[1].split("\n}\n", 1)[0]
+        render = function(GUI, "static void _exo_home_render")
+        self.assertIn("TMP451_PCB_TEMP_REG", sample)
+        self.assertIn("exo_home_pcb = EXO_HOME_MISSING", sample)
+        self.assertIn("lv_tabview_get_tab_act(exo_tabview) == EXO_ROOT_HOME", sample)
+        for clock in ("CLK_PTO_CCLK_G", "CLK_PTO_SCLK", "CLK_PTO_EMC"):
+            self.assertIn("clock_get_dev_freq(" + clock + ")", sample)
+        self.assertNotIn("clock_enable", sample)
+        self.assertNotIn("fan_get_speed", sample)
+        self.assertIn("PCB temp:", render)
+        self.assertIn("N/A", render)
+        driver = (ROOT / "bdk/soc/clock.c").read_text()
+        measure = function(driver, "u32 clock_get_dev_freq")
+        self.assertIn("(u32)(get_tmr_us() - start) >= 2000u", measure)
+        self.assertIn("timed_out ? 0", measure)
+        self.assertIn("PTO_CLK_CNT_CNTL) = 0", measure)
+
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
             body = function(GUI, "static void " + page)
