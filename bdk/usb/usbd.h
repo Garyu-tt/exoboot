@@ -292,7 +292,12 @@ void exo_usb_admin_cancel_gamepad(void);
 
 int exo_usb_passive_poll(void);
 void exo_usb_watchdog_status(u32 *completed,u32 *overruns,u32 *max_ms);
+#if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
+struct mw_trial_receipt;
+bool exo_usb_watchdog_request_trial(const struct mw_trial_receipt *receipt);
+#else
 bool exo_usb_watchdog_request_trial(void);
+#endif
 void exo_usb_passive_cancel(void);
 void exo_usb_passive_quiesce(void);
 void usb_device_get_ops(usb_ops_t *ops);
