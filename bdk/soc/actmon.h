@@ -59,6 +59,20 @@ void atmon_dev_all_disable();
 /* Read an already configured periodic counter; never enable, reset or
  * reconfigure ACTMON. Raw weighted count, not utilization or bytes. */
 int actmon_read_existing_count(actmon_dev_t dev,u32 *count);
+/* Exclusive, bounded diagnostic capture. The caller must serialize all
+ * ACTMON users. Refuses to reset an existing/live block. Does not yield
+ * into the GUI or OS loader while it owns the hardware. */
+enum actmon_diag_result {
+    ACTMON_DIAG_BUSY = 0, ACTMON_DIAG_OK = 1,
+    ACTMON_DIAG_INVALID = -1, ACTMON_DIAG_RESTORE_FAILED = -2
+};
+typedef struct {
+    u32 cpu, bpmp, mc, valid_mask;
+} actmon_diag_sample_t;
+#define ACTMON_DIAG_CPU  1u
+#define ACTMON_DIAG_BPMP 2u
+#define ACTMON_DIAG_MC   4u
+int actmon_diag_capture(actmon_diag_sample_t *out);
 void actmon_init();
 void actmon_end();
 
