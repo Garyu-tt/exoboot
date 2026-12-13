@@ -36,6 +36,7 @@
 #include "widgets/storage_telemetry.h"
 #include "widgets/link_telemetry.h"
 #include "widgets/telemetry_registry.h"
+#include "widgets/telemetry_engine.h"
 #include "widgets/telemetry_wire.h"
 #include <libs/lvgl/lv_draw/lv_draw_line.h>
 #include <mem/heap.h>
@@ -157,6 +158,7 @@ static lv_obj_t *exo_status_links;
 static void _exo_status_update_links(void);
 static void _exo_home_sample(void);
 static struct exo_tm_registry exo_telemetry;
+static struct exo_tm_engine exo_telemetry_engine;
 
 static u32 _exo_telemetry_snapshot(u8 *out,u32 cap)
 {
@@ -5023,7 +5025,8 @@ static void _exo_home_render(void)
 		_exo_home_format_clock(emc, exo_home_emc_khz);
 		if (exo_home_pcb == EXO_HOME_MISSING) s_printf(pcb, "N/A");
 		else s_printf(pcb, "%d C", exo_home_pcb);
-		s_printf(text, "CPU: %s | SCLK: %s\nEMC: %s | PCB temp: %s\nFan command: %s | RPM: %s", cpu, sys, emc, pcb, fan, rpm);
+		s_printf(text, "CPU: %s | SCLK: %s\nEMC: %s | PCB temp: %s\nFan command: %s | RPM: %s\nSampler: %u us | peak %u us", cpu, sys, emc, pcb, fan, rpm,
+		         exo_telemetry_engine.last_us, exo_telemetry_engine.peak_us);
 		_exo_status_set_text(exo_home_hw, text);
 	}
 }
@@ -5047,29 +5050,45 @@ static void _exo_home_sample(void)
 	}
 	exo_tm_publish(&exo_telemetry, EXO_TM_UI_US, now, w);
 	exo_home_push(&exo_home_history, t, p, w);
-	/* PTO is a shared measurement peripheral; sample only on Home. */
-	exo_home_cpu_khz = exo_home_sclk_khz = exo_home_emc_khz = 0;
-	exo_home_pcb = EXO_HOME_MISSING;
-	if (exo_tabview && lv_tabview_get_tab_act(exo_tabview) == EXO_ROOT_HOME)
+	/* Optional acquisition is shared between Home and the active MEAPI
+	 * service. No remote request directly accesses the hardware. */
+	bool allowed = exo_tabview && lv_tabview_get_tab_act(exo_tabview) == EXO_ROOT_HOME;
+	allowed = allowed || (exo_passive_live && exo_mux_trial);
+#ifdef EXO_R228_PROFILE7_LAB
+	allowed = allowed && !exo_r228_quarantined;
+#endif
+#ifdef EXO_R228_PROFILE14_LAB
+	allowed = allowed && !exo_linux_direct14_quarantined && exo_usb_linux_direct14_assets_idle();
+#endif
+	unsigned id = exo_tm_engine_pick(&exo_telemetry_engine, &exo_telemetry, now, allowed);
+	if (id != EXO_TM_COUNT)
 	{
-		if (!i2c_recv_buf_small(&temp, 1, I2C_1, TMP451_I2C_ADDR, TMP451_PCB_TEMP_REG) && temp <= 127)
-			exo_home_pcb = temp;
-		exo_tm_publish(&exo_telemetry, EXO_TM_PCB_C, now, exo_home_pcb);
-		if (exo_tm_due(&exo_telemetry, EXO_TM_CPU_KHZ, now)) {
-			u32 cpu = clock_get_dev_freq(CLK_PTO_CCLK_G);
-			u32 sys = clock_get_dev_freq(CLK_PTO_SCLK);
-			u32 emc = clock_get_dev_freq(CLK_PTO_EMC);
-			exo_tm_publish(&exo_telemetry, EXO_TM_CPU_KHZ, now, cpu && cpu <= INT32_MAX ? (int32_t)cpu : EXO_TM_NA);
-			exo_tm_publish(&exo_telemetry, EXO_TM_SCLK_KHZ, now, sys && sys <= INT32_MAX ? (int32_t)sys : EXO_TM_NA);
-			exo_tm_publish(&exo_telemetry, EXO_TM_EMC_KHZ, now, emc && emc <= INT32_MAX ? (int32_t)emc : EXO_TM_NA);
+		u32 started = get_tmr_us();
+		u32 clock = 0;
+		int32_t value = EXO_TM_NA;
+		switch (id) {
+		case EXO_TM_PCB_C:
+			if (!i2c_recv_buf_small(&temp, 1, I2C_1, TMP451_I2C_ADDR, TMP451_PCB_TEMP_REG) && temp <= 127)
+				value = temp;
+			break;
+		case EXO_TM_CPU_KHZ: clock = clock_get_dev_freq(CLK_PTO_CCLK_G); break;
+		case EXO_TM_SCLK_KHZ: clock = clock_get_dev_freq(CLK_PTO_SCLK); break;
+		case EXO_TM_EMC_KHZ: clock = clock_get_dev_freq(CLK_PTO_EMC); break;
+		default: break;
 		}
-		struct exo_tm_sample cpu = exo_tm_read(&exo_telemetry, EXO_TM_CPU_KHZ, now);
-		struct exo_tm_sample sys = exo_tm_read(&exo_telemetry, EXO_TM_SCLK_KHZ, now);
-		struct exo_tm_sample emc = exo_tm_read(&exo_telemetry, EXO_TM_EMC_KHZ, now);
-		exo_home_cpu_khz = cpu.state == EXO_TM_VALID ? (u32)cpu.value : 0;
-		exo_home_sclk_khz = sys.state == EXO_TM_VALID ? (u32)sys.value : 0;
-		exo_home_emc_khz = emc.state == EXO_TM_VALID ? (u32)emc.value : 0;
+		if (clock && clock <= INT32_MAX) value = (int32_t)clock;
+		exo_tm_publish(&exo_telemetry, id, get_tmr_ms(), value);
+		exo_tm_engine_complete(&exo_telemetry_engine, get_tmr_ms(), get_tmr_us()-started);
 	}
+	now = get_tmr_ms();
+	struct exo_tm_sample pcb = exo_tm_read(&exo_telemetry, EXO_TM_PCB_C, now);
+	struct exo_tm_sample cpu = exo_tm_read(&exo_telemetry, EXO_TM_CPU_KHZ, now);
+	struct exo_tm_sample sys = exo_tm_read(&exo_telemetry, EXO_TM_SCLK_KHZ, now);
+	struct exo_tm_sample emc = exo_tm_read(&exo_telemetry, EXO_TM_EMC_KHZ, now);
+	exo_home_pcb = pcb.state == EXO_TM_VALID ? pcb.value : EXO_HOME_MISSING;
+	exo_home_cpu_khz = cpu.state == EXO_TM_VALID ? (u32)cpu.value : 0;
+	exo_home_sclk_khz = sys.state == EXO_TM_VALID ? (u32)sys.value : 0;
+	exo_home_emc_khz = emc.state == EXO_TM_VALID ? (u32)emc.value : 0;
 	_exo_home_render();
 }
 
