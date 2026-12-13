@@ -51,8 +51,8 @@ static inline void exo_tm_engine_complete(struct exo_tm_engine *e,
     ++e->runs;
     if(elapsed_us>budget){
         ++e->overruns;
-        e->cooldown_ms=e->cooldown_ms?e->cooldown_ms*2u:10000u;
+        e->cooldown_ms=e->cooldown_ms>=10000u?e->cooldown_ms*2u:10000u;
         if(e->cooldown_ms>EXO_TM_BACKOFF_MAX_MS)e->cooldown_ms=EXO_TM_BACKOFF_MAX_MS;
-    }else e->cooldown_ms=5000u;
+    }else e->cooldown_ms=4000u; /* Allow status cadence jitter and acquisition time. */
 }
 #endif
