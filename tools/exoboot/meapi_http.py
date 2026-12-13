@@ -14,7 +14,7 @@ from meapi_ws import AVAILABLE as WS_AVAILABLE,stream
 WIDTH,HEIGHT=1280,720
 PPM_HEADER=b"P6\n1280 720\n255\n"
 WEB_ROOT=Path(__file__).resolve().parent/"web"
-ASSETS={"/":("index.html","text/html; charset=utf-8"),"/console.css":("console.css","text/css; charset=utf-8"),"/console.js":("console.js","text/javascript; charset=utf-8")}
+ASSETS={"/":("index.html","text/html; charset=utf-8"),"/console.css":("console.css","text/css; charset=utf-8"),"/console.js":("console.js","text/javascript; charset=utf-8"),"/telemetry.js":("telemetry.js","text/javascript; charset=utf-8")}
 WEB_CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
 CAPABILITIES={"status":True,"snapshot":True,"input":False,"power":False,"update":False,"websocket":WS_AVAILABLE}
 
