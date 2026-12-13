@@ -470,6 +470,16 @@ static enum io_origin _exo_input_origin(lv_obj_t *target)
 }
 static bool _exo_remote_pointer_read(lv_indev_data_t *data)
 {
+#ifdef EXO_R228_PROFILE14_LAB
+    if(!exo_usb_linux_direct14_assets_idle()){
+        exo_usb_admin_cancel_pointer();
+        data->point.x=data->point.y=0;
+        data->state=LV_INDEV_STATE_REL;
+        io_context_sample(&pointer_origin,lv_indev_get_reset_serial(),
+            IO_UNKNOWN,false);
+        return false;
+    }
+#endif
     u32 x=0,y=0;
     if(touchpad.touch||(u32)(get_tmr_ms()-exo_local_input_at)<200u)
         exo_usb_admin_cancel_pointer();
@@ -537,6 +547,15 @@ static bool _fts_touch_read_raw(lv_indev_data_t *data)
 static bool _fts_touch_read(lv_indev_data_t *data)
 {
     touch_sample=IO_UNKNOWN;touch_origin.gesture.released=IO_UNKNOWN;
+#ifdef EXO_R228_PROFILE14_LAB
+    if(!exo_usb_linux_direct14_assets_idle()){
+        touchpad.touch=false;
+        data->state=LV_INDEV_STATE_REL;
+        io_context_sample(&touch_origin,lv_indev_get_reset_serial(),
+            IO_UNKNOWN,false);
+        return false;
+    }
+#endif
     bool more=_fts_touch_read_raw(data);
     io_context_sample(&touch_origin,lv_indev_get_reset_serial(),console_enabled?IO_UNKNOWN:touch_sample,data->state==LV_INDEV_STATE_PR);
     return more;
@@ -1061,6 +1080,16 @@ console:
 static bool _jc_virt_mouse_read(lv_indev_data_t *data)
 {
     pad_sample=IO_UNKNOWN;pad_origin.gesture.released=IO_UNKNOWN;
+#ifdef EXO_R228_PROFILE14_LAB
+    if(!exo_usb_linux_direct14_assets_idle()){
+        exo_usb_admin_cancel_gamepad();
+        _exo_clear_focus();
+        data->state=LV_INDEV_STATE_REL;
+        io_context_sample(&pad_origin,lv_indev_get_reset_serial(),
+            IO_UNKNOWN,false);
+        return false;
+    }
+#endif
     bool more=_jc_virt_mouse_read_raw(data);
     io_context_sample(&pad_origin,lv_indev_get_reset_serial(),console_enabled?IO_UNKNOWN:pad_sample,data->state==LV_INDEV_STATE_PR);
     return more;
@@ -3494,6 +3523,16 @@ static int _exo_run_r227(lv_obj_t *label,u32 *snapshot)
 #include "../../../exoboot/remote/meapi_admin.h"
 #include <soc/bpmp_p0_observe.h>
 #endif
+#ifdef EXO_R228_PROFILE14_LAB
+#include "../../../exoboot/remote/linux_direct14_assets.h"
+#include "../../../exoboot/remote/linux_direct14.h"
+#include "../../../exoboot/remote/linux_direct14_lab.h"
+#include "../../../exoboot/remote/linux_direct14_transaction.h"
+#include "../../../exoboot/remote/meapi_admin.h"
+#include "../../../exoboot/core/sha256_stream.h"
+#include "../../../bootloader/skrillex_r228_profile13_platform_ownership.h"
+#include <soc/bpmp_p0_observe.h>
+#endif
 #include <net/meapi_pcie_resource.h>
 #include <net/meapi_pcie_phy.h>
 #include <net/meapi_pcie_power.h>
@@ -3505,6 +3544,9 @@ static lv_obj_t *exo_remote_status;
 static bool exo_passive_trial,exo_passive_live,exo_mux_trial;
 static u16 exo_passive_vid,exo_passive_pid;
 static u32 exo_passive_last;
+#ifdef EXO_R228_PROFILE14_LAB
+static bool exo_ld14_trial_active;
+#endif
 #ifdef EXO_R228_PROFILE7_LAB
 struct exo_r228_profile7_job {
     u32 state,run_id,verdict,error,elapsed_ms,mailbox_words,timeout_ms;
@@ -3739,6 +3781,19 @@ static void _exo_r228_execute(void)
     exo_r228_job.state=R228_PROFILE7_COMPLETE;
 }
 #endif
+#ifdef EXO_R228_PROFILE14_LAB
+#include "linux_direct14_lab_job.h"
+static bool _exo_ld14_assets_can_stage(void)
+{
+    return exo_ld14_trial_active&&exo_passive_trial&&exo_mux_trial&&
+        exo_linux_direct14_job.state==LINUX_DIRECT14_LAB_IDLE&&
+        !exo_linux_direct14_quarantined&&
+        nyx_payload_chainloader_is_inactive()&&!do_auto_reload&&
+        !nyx_options_get_ini_changes_made()&&!exo_interface_dirty()&&
+        !touchpad.touch&&(u32)(get_tmr_ms()-exo_local_input_at)>=250u&&
+        exo_usb_admin_input_idle();
+}
+#endif
 /* Read-only, explicit pilot provisioning. Normal firmware stays on the
  * hardware-accepted manual path unless the owner provisions the pilot. */
 static const void *_exo_screen_source(void)
@@ -3847,6 +3902,11 @@ static void _exo_boot_confirm_tick(void)
     static bool done,started;
     static u32 at;
     static struct ab_confirm_job job;
+#ifdef EXO_R228_PROFILE14_LAB
+    /* The profile14 stager can hold the sole FatFS ticket across requests.
+     * Keep the confirmation job from attempting an independent SD mount. */
+    if(!exo_usb_linux_direct14_assets_idle())return;
+#endif
     const struct ab_confirm_ops ops={_exo_ab_confirm_mount,_exo_ab_confirm_unmount,
         ab_load,ab_commit};
     if(done)return;
@@ -3881,6 +3941,16 @@ static void _exo_boot_confirm_tick(void)
                 exo_r228_trial_active=true;
                 if(exo_r228_job.state==R228_PROFILE7_DISABLED)
                     exo_r228_job.state=R228_PROFILE7_IDLE;
+            }
+#endif
+#ifdef EXO_R228_PROFILE14_LAB
+            if(linux_direct14_asset_trial_allowed(ab.good,ab.trial,marker)&&
+               linux_direct14_lab_trial_allowed(ab.good,ab.trial,marker)){
+                exo_ld14_trial_active=true;
+                exo_linux_direct14_trial_active=true;
+                if(exo_linux_direct14_job.state==
+                   LINUX_DIRECT14_LAB_DISABLED)
+                    exo_linux_direct14_job.state=LINUX_DIRECT14_LAB_IDLE;
             }
 #endif
             if(exo_remote_status)exo_status_set(exo_remote_status,EXO_STATUS_BUSY,
@@ -3936,6 +4006,20 @@ static void _exo_passive_tick(void)
                 return;
             }
 #endif
+#ifdef EXO_R228_PROFILE14_LAB
+            if(action==MA_LINUX_DIRECT14_ACTION){
+                exo_passive_live=false;
+                _exo_linux_direct14_execute();
+                if(exo_linux_direct14_quarantined){
+                    exo_usb_screen_set_source(NULL);
+                    if(exo_remote_status)exo_status_set(exo_remote_status,
+                        EXO_STATUS_UNAVAILABLE,
+                        "Profile14 cleanup uncertain; status only; manually reset.");
+                }
+                exo_passive_last=get_tmr_ms()-2000;
+                return;
+            }
+#endif
             if(action==EXO_RELOAD)reload_nyx(NULL,false);
             else if(action==EXO_REBOOT)power_set_state(POWER_OFF_REBOOT);
             else if(action==EXO_POWEROFF)power_set_state(POWER_OFF_RESET);
@@ -3946,11 +4030,19 @@ static void _exo_passive_tick(void)
             exo_usb_passive_begin(exo_passive_vid,exo_passive_pid,true);
         exo_passive_live=r==USB_RES_OK;
         if(exo_passive_live&&exo_remote_status)
-#ifdef EXO_R228_PROFILE7_LAB
+#if defined(EXO_R228_PROFILE7_LAB)
             exo_status_set(exo_remote_status,
                 exo_r228_quarantined?EXO_STATUS_UNAVAILABLE:EXO_STATUS_ACTIVE,
                 exo_r228_quarantined?"MEAPI status only; manually reset with PicoFly.":
                 exo_mux_trial?"MEAPI USB active: diagnostics and screen viewing.":"Passive discovery active (read only).");
+#elif defined(EXO_R228_PROFILE14_LAB)
+            exo_status_set(exo_remote_status,
+                exo_linux_direct14_quarantined?EXO_STATUS_UNAVAILABLE:
+                EXO_STATUS_ACTIVE,
+                exo_linux_direct14_quarantined?
+                "Profile14 status only; manually reset with PicoFly.":
+                exo_mux_trial?"MEAPI USB active: profile14 lab ready.":
+                "Passive discovery active (read only).");
 #else
             exo_status_set(exo_remote_status, EXO_STATUS_ACTIVE, exo_mux_trial?"MEAPI USB active: diagnostics and screen viewing.":"Passive discovery active (read only).");
 #endif
@@ -4700,6 +4792,12 @@ void nyx_load_and_run()
 	exo_usb_admin_set_r228(_exo_r228_can_start,_exo_r228_is_quarantined,
 		_exo_r228_status,_exo_r228_read);
 #endif
+#ifdef EXO_R228_PROFILE14_LAB
+	exo_usb_linux_direct14_assets_set_gate(_exo_ld14_assets_can_stage);
+	exo_usb_admin_set_linux_direct14(_exo_linux_direct14_can_start,
+		_exo_linux_direct14_is_quarantined,
+		_exo_linux_direct14_status,_exo_linux_direct14_read);
+#endif
 	_exo_passive_load();
 	// Gui loop.
 	if (h_cfg.t210b01)
@@ -4707,7 +4805,16 @@ void nyx_load_and_run()
 		// Minerva not supported on T210B01 yet. Slight power saving via spinlock.
 		while (true)
 		{
+#ifdef EXO_R228_PROFILE14_LAB
+            /* A guarded mount still admits direct FatFS calls. Run only the
+             * two explicit DRAM-training and thermal-maintenance tasks while
+             * the stager owns or distrusts its ticket. */
+            if(exo_usb_linux_direct14_assets_idle()){
+                lv_task_handler();
+            }else manual_system_maintenance(false);
+#else
 			lv_task_handler();
+#endif
             _exo_boot_confirm_tick();
             _exo_passive_tick();
 			usleep(400);
@@ -4720,7 +4827,13 @@ void nyx_load_and_run()
 		{
 			minerva_change_freq(FREQ_1600);  // Takes 295 us.
 
+#ifdef EXO_R228_PROFILE14_LAB
+            if(exo_usb_linux_direct14_assets_idle()){
+                lv_task_handler();
+            }else manual_system_maintenance(false);
+#else
 			lv_task_handler();
+#endif
             _exo_boot_confirm_tick();
             _exo_passive_tick();
 

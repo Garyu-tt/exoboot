@@ -99,6 +99,15 @@ create_dir:
 #define EXT_PAYLOAD_ADDR    0xC0000000
 #define RCM_PAYLOAD_ADDR    (EXT_PAYLOAD_ADDR + ALIGN(PATCHED_RELOC_SZ, 0x10))
 
+#ifdef EXO_R228_PROFILE14_LAB
+static bool exo_payload_chainloader_active;
+
+bool nyx_payload_chainloader_is_inactive(void)
+{
+	return !exo_payload_chainloader_active;
+}
+#endif
+
 static void _reloc_append(u32 payload_dst, u32 payload_src, u32 payload_size)
 {
 	memcpy((u8 *)payload_src, (u8 *)nyx_str->hekate, PATCHED_RELOC_SZ);
@@ -113,6 +122,9 @@ static void _reloc_append(u32 payload_dst, u32 payload_src, u32 payload_size)
 
 lv_res_t launch_payload(lv_obj_t *list)
 {
+#ifdef EXO_R228_PROFILE14_LAB
+	exo_payload_chainloader_active = true;
+#endif
 	const char *filename = lv_list_get_btn_text(list);
 
 	if (!filename || !filename[0])
@@ -159,6 +171,9 @@ lv_res_t launch_payload(lv_obj_t *list)
 	(*payload_ptr)();
 
 out:
+#ifdef EXO_R228_PROFILE14_LAB
+	exo_payload_chainloader_active = false;
+#endif
 	sd_unmount();
 
 	return LV_RES_OK;

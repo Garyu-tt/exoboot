@@ -1,0 +1,210 @@
+name: Linux direct profile14 fixed asset transport
+on:
+  push:
+    paths:
+      - '.github/workflows/exoboot-linux-direct14-assets.yml'
+      - 'bdk/sec/se.c'
+      - 'bdk/sec/se.h'
+      - 'bdk/sec/se_t210.h'
+      - 'bdk/libs/fatfs/ff.c'
+      - 'bdk/libs/fatfs/ff.h'
+      - 'bdk/storage/ramdisk.c'
+      - 'bdk/storage/ramdisk.h'
+      - 'bdk/storage/sd.c'
+      - 'bdk/storage/sd.h'
+      - 'bdk/usb/meapi_linux_direct14_assets.c'
+      - 'bdk/usb/meapi_linux_direct14_assets.h'
+      - 'bdk/usb/usb_gadget_exr.c'
+      - 'bdk/usb/usbd.h'
+      - 'exoboot/core/sha256_stream.h'
+      - 'docs/exoboot-linux-direct14-assets.md'
+      - 'exoboot/remote/linux_direct14.h'
+      - 'exoboot/remote/linux_direct14_assets.h'
+      - 'exoboot/remote/linux_direct14_ticket.h'
+      - 'exoboot/remote/meapi_admin.h'
+      - 'exoboot/remote/meapi_link.h'
+      - 'nyx/Makefile'
+      - 'nyx/nyx_gui/frontend/gui.c'
+      - 'nyx/nyx_gui/libs/fatfs/ffconf.h'
+      - 'tests/exoboot_linux_direct14_assets.c'
+      - 'tests/exoboot_linux_direct14_ticket.c'
+      - 'tests/exoboot_meapi_admin.c'
+      - 'tests/exoboot_meapi_link.c'
+      - 'tests/exoboot_sha256_stream.c'
+      - 'tests/exoboot_sd_mount.c'
+      - 'tests/sd_mount_mock/**'
+      - 'tests/test_meapi_admin.py'
+      - 'tests/test_linux_direct14_asset_source.py'
+      - 'tools/check_sd_mount.sh'
+      - 'tools/exoboot/meapi_admin.py'
+  pull_request:
+    paths:
+      - '.github/workflows/exoboot-linux-direct14-assets.yml'
+      - 'bdk/sec/se.c'
+      - 'bdk/sec/se.h'
+      - 'bdk/sec/se_t210.h'
+      - 'bdk/libs/fatfs/ff.c'
+      - 'bdk/libs/fatfs/ff.h'
+      - 'bdk/storage/ramdisk.c'
+      - 'bdk/storage/ramdisk.h'
+      - 'bdk/storage/sd.c'
+      - 'bdk/storage/sd.h'
+      - 'bdk/usb/meapi_linux_direct14_assets.c'
+      - 'bdk/usb/meapi_linux_direct14_assets.h'
+      - 'bdk/usb/usb_gadget_exr.c'
+      - 'bdk/usb/usbd.h'
+      - 'exoboot/core/sha256_stream.h'
+      - 'docs/exoboot-linux-direct14-assets.md'
+      - 'exoboot/remote/linux_direct14.h'
+      - 'exoboot/remote/linux_direct14_assets.h'
+      - 'exoboot/remote/linux_direct14_ticket.h'
+      - 'exoboot/remote/meapi_admin.h'
+      - 'exoboot/remote/meapi_link.h'
+      - 'nyx/Makefile'
+      - 'nyx/nyx_gui/frontend/gui.c'
+      - 'nyx/nyx_gui/libs/fatfs/ffconf.h'
+      - 'tests/exoboot_linux_direct14_assets.c'
+      - 'tests/exoboot_linux_direct14_ticket.c'
+      - 'tests/exoboot_meapi_admin.c'
+      - 'tests/exoboot_meapi_link.c'
+      - 'tests/exoboot_sha256_stream.c'
+      - 'tests/exoboot_sd_mount.c'
+      - 'tests/sd_mount_mock/**'
+      - 'tests/test_meapi_admin.py'
+      - 'tests/test_linux_direct14_asset_source.py'
+      - 'tools/check_sd_mount.sh'
+      - 'tools/exoboot/meapi_admin.py'
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: true
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile and exercise fixed transport invariants
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$CC" -std=c11 -O2 -Wall -Wextra -Werror \
+            -fsanitize=address,undefined -fno-sanitize-recover=all \
+            tests/exoboot_linux_direct14_assets.c -o /tmp/ld14-assets
+          /tmp/ld14-assets
+          "$CC" -std=c11 -O2 -Wall -Wextra -Werror \
+            -fsanitize=address,undefined -fno-sanitize-recover=all \
+            tests/exoboot_linux_direct14_ticket.c -o /tmp/ld14-ticket
+          /tmp/ld14-ticket
+          "$CC" -std=c11 -O2 -Wall -Wextra -Werror \
+            tests/exoboot_meapi_admin.c -lcrypto -o /tmp/meapi-admin
+          /tmp/meapi-admin
+          "$CC" -std=c11 -O2 -Wall -Wextra -Werror \
+            -fsanitize=address,undefined -fno-sanitize-recover=all \
+            tests/exoboot_sha256_stream.c -lcrypto -o /tmp/sha-stream
+          /tmp/sha-stream
+          "$CC" -std=c11 -O2 -Wall -Wextra -Werror \
+            -Wno-misleading-indentation \
+            tests/exoboot_meapi_link.c -o /tmp/meapi-link
+          /tmp/meapi-link
+          "$CC" -std=c11 -O2 -Wall -Wextra -Werror \
+            -Wno-misleading-indentation \
+            -DEXO_R228_PROFILE14_LAB tests/exoboot_meapi_link.c \
+            -o /tmp/meapi-link-ld14
+          /tmp/meapi-link-ld14
+          "$CC" -std=c11 -O2 -Wall -Wextra -Werror \
+            -Wno-misleading-indentation \
+            -DEXO_R228_PROFILE7_LAB tests/exoboot_meapi_link.c \
+            -o /tmp/meapi-link-r228
+          /tmp/meapi-link-r228
+          CC="$CC" EXTRA_CFLAGS='-fsanitize=address,undefined -fno-sanitize-recover=all' \
+            sh tools/check_sd_mount.sh
+        env:
+          CC: ${{ matrix.cc }}
+      - name: Exercise host protocol and ambiguity handling
+        shell: bash
+        run: >-
+          python3 -B -m unittest tests.test_meapi_admin
+          tests.test_linux_direct14_asset_source
+
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reject unsafe build combinations
+        shell: bash
+        run: |
+          set -euo pipefail
+          if make -C nyx EXO_R228_PROFILE14_LAB=1; then
+            echo 'profile14 unexpectedly built without trial hold' >&2
+            exit 1
+          fi
+          if make -C nyx EXO_AB_TRIAL_HOLD=1 \
+              EXO_R228_PROFILE14_LAB=1; then
+            echo 'profile14 unexpectedly built without checked CPU power' >&2
+            exit 1
+          fi
+          if make -C nyx EXO_AB_TRIAL_HOLD=1 EXO_R228_PROFILE7_LAB=1 \
+              EXO_R228_PROFILE14_LAB=1 EXO_CCPLEX_CHECKED_POWER=1; then
+            echo 'profile7/profile14 combination unexpectedly built' >&2
+            exit 1
+          fi
+          if make -C nyx EXO_AB_TRIAL_HOLD=1 \
+              EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE14_LAB=1 \
+              EXO_MEAPI_WDT_EXPERIMENTAL=1; then
+            echo 'watchdog/profile14 combination unexpectedly built' >&2
+            exit 1
+          fi
+      - name: Link profile14 authenticated asset candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$DEVKITARM/bin:$PATH"
+          make -C nyx clean
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 \
+            EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE14_LAB=1
+          test -s output/nyx.bin
+          "$DEVKITARM/bin/arm-none-eabi-objdump" -dr \
+            build/nyx/meapi_linux_direct14_assets.o | \
+            grep -E 'R_ARM_CALL[[:space:]]+sd_fat_begin$'
+          "$DEVKITARM/bin/arm-none-eabi-objdump" -dr \
+            build/nyx/meapi_linux_direct14_assets.o | \
+            grep -E 'R_ARM_CALL[[:space:]]+sd_fat_current$'
+          "$DEVKITARM/bin/arm-none-eabi-objdump" -dr \
+            build/nyx/meapi_linux_direct14_assets.o | \
+            grep -E 'R_ARM_CALL[[:space:]]+sd_fat_end$'
+          "$DEVKITARM/bin/arm-none-eabi-objdump" -dr \
+            build/nyx/meapi_linux_direct14_assets.o | \
+            grep -E 'R_ARM_CALL[[:space:]]+se_sha_hash_256_oneshot$'
+          "$DEVKITARM/bin/arm-none-eabi-objdump" -dr \
+            build/nyx/meapi_linux_direct14_assets.o | \
+            grep -E 'R_ARM_CALL[[:space:]]+se_sha_hash_256_partial_start$'
+          "$DEVKITARM/bin/arm-none-eabi-objdump" -dr \
+            build/nyx/meapi_linux_direct14_assets.o | \
+            grep -E 'R_ARM_CALL[[:space:]]+se_sha_hash_256_partial_update$'
+          "$DEVKITARM/bin/arm-none-eabi-objdump" -dr \
+            build/nyx/meapi_linux_direct14_assets.o | \
+            grep -E 'R_ARM_CALL[[:space:]]+se_sha_hash_256_partial_end$'
+          sha256sum output/nyx.bin
+      - name: Prove default and physical profile7 are byte-identical
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$DEVKITARM/bin:$PATH"
+          make -C nyx clean
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1
+          test "$(stat -c %s output/nyx.bin)" = 605149
+          echo '7a2d5fa91e9fa536943401a3cd9bc94d6ca89806684c9e97e3759372cffba950  output/nyx.bin' | sha256sum -c -
+          make -C nyx clean
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 \
+            EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE7_LAB=1
+          test "$(stat -c %s output/nyx.bin)" = 614069
+          echo '9d8c4d8c5d7a167631539ff26d2d48120d6398e62c66a3d8ff9a61f5286dfbb8  output/nyx.bin' | sha256sum -c -

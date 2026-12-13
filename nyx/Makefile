@@ -61,6 +61,10 @@ OBJS += diskio ff ffunicode ffsystem \
 		lv_page lv_roller lv_slider lv_sw lv_tabview lv_ta lv_win lv_log lv_imgbtn \
 		lv_theme lv_theme_hekate
 
+ifeq ($(EXO_R228_PROFILE14_LAB),1)
+OBJS += meapi_linux_direct14_assets
+endif
+
 OBJS := $(addsuffix .o, $(OBJS))
 OBJS := $(addprefix $(BUILDDIR)/, $(OBJS))
 
@@ -102,6 +106,26 @@ ifeq ($(EXO_MEAPI_WDT_EXPERIMENTAL),1)
 $(error EXO_R228_PROFILE7_LAB cannot be combined with EXO_MEAPI_WDT_EXPERIMENTAL)
 endif
 CUSTOMDEFINES += -DEXO_R228_PROFILE7_LAB -DEXO_BPMP_P0_OBSERVER
+endif
+# Lab-only authenticated fixed-asset transport and direct-Linux profile14
+# checkpoint. Assets, addresses and the ten-minute absolute deadline are fixed
+# in the reviewed firmware contract. The image may run only as the
+# non-confirming A/B candidate and stays isolated from profile 7 and the
+# experimental watchdog path.
+ifeq ($(EXO_R228_PROFILE14_LAB),1)
+ifneq ($(EXO_AB_TRIAL_HOLD),1)
+$(error EXO_R228_PROFILE14_LAB requires EXO_AB_TRIAL_HOLD=1)
+endif
+ifneq ($(EXO_CCPLEX_CHECKED_POWER),1)
+$(error EXO_R228_PROFILE14_LAB requires EXO_CCPLEX_CHECKED_POWER=1)
+endif
+ifeq ($(EXO_MEAPI_WDT_EXPERIMENTAL),1)
+$(error EXO_R228_PROFILE14_LAB cannot be combined with EXO_MEAPI_WDT_EXPERIMENTAL)
+endif
+ifeq ($(EXO_R228_PROFILE7_LAB),1)
+$(error EXO_R228_PROFILE14_LAB cannot be combined with EXO_R228_PROFILE7_LAB)
+endif
+CUSTOMDEFINES += -DEXO_R228_PROFILE14_LAB -DEXO_BPMP_P0_OBSERVER
 endif
 CUSTOMDEFINES += -DGFX_INC=$(GFX_INC) -DFFCFG_INC=$(FFCFG_INC)
 

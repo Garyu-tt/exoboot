@@ -19,6 +19,11 @@ static unsigned ab_stage_mounted(u8 *,u32,const u8 *,const struct ab_state *);
 #ifdef EXO_R228_PROFILE7_LAB
 #include "../../exoboot/remote/r228_profile7.h"
 #endif
+#ifdef EXO_R228_PROFILE14_LAB
+#include "meapi_linux_direct14_assets.h"
+#include "../../exoboot/remote/linux_direct14_assets.h"
+#include "../../exoboot/remote/linux_direct14_lab.h"
+#endif
 #include <libs/compr/lz4.h>
 #include <usb/usbd.h>
 #include <usb/usb_session.h>
@@ -307,6 +312,20 @@ static bool (*admin_pcie_evidence)(u32 words[8]);
 static bool (*admin_pcie_supplies)(u32 words[8]);
 static bool (*admin_uphy_clock)(u32 words[4]);
 static bool (*admin_pcie_fps)(u32 words[8]);
+static bool admin_assets_idle(void)
+{
+#ifdef EXO_R228_PROFILE14_LAB
+    return exo_usb_linux_direct14_assets_idle();
+#else
+    return true;
+#endif
+}
+#ifdef EXO_R228_PROFILE14_LAB
+static bool admin_input_idle(void)
+{
+    return !admin_pointer && !mp_live(&admin_pad, get_tmr_ms());
+}
+#endif
 #ifdef EXO_R228_PROFILE7_LAB
 static bool (*admin_r228_can_start)(void);
 static bool (*admin_r228_quarantined)(void);
@@ -321,6 +340,22 @@ void exo_usb_admin_set_r228(bool (*can_start)(void),bool (*quarantined)(void),
     admin_r228_quarantined=quarantined;
     admin_r228_status=status;
     admin_r228_read=read;
+}
+#endif
+#ifdef EXO_R228_PROFILE14_LAB
+static bool (*admin_linux_direct14_can_start)(void);
+static bool (*admin_linux_direct14_quarantined)(void);
+static size_t (*admin_linux_direct14_status)(u8 *out,size_t capacity);
+static size_t (*admin_linux_direct14_read)(u32 run_id,u32 offset,u32 words,
+                                          u8 *out,size_t capacity);
+void exo_usb_admin_set_linux_direct14(bool (*can_start)(void),
+    bool (*quarantined)(void), size_t (*status)(u8 *,size_t),
+    size_t (*read)(u32,u32,u32,u8 *,size_t))
+{
+    admin_linux_direct14_can_start=can_start;
+    admin_linux_direct14_quarantined=quarantined;
+    admin_linux_direct14_status=status;
+    admin_linux_direct14_read=read;
 }
 #endif
 void exo_usb_admin_set_pcie_fps(bool (*capture)(u32 words[8]))
@@ -345,6 +380,9 @@ void exo_usb_admin_set_ui(u32 (*route)(void),bool (*power_allowed)(void))
 }
 static void admin_drop(void)
 {
+#ifdef EXO_R228_PROFILE14_LAB
+    exo_usb_linux_direct14_assets_drop();
+#endif
     if(admin_image)free(admin_image);
     admin_image=NULL;admin_size=admin_received=0;
     admin_gen=0;admin_challenged=false;admin_pending=admin_ready=0;admin_pointer=false;
@@ -540,6 +578,11 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     if(admin_r228_quarantined&&admin_r228_quarantined()&&
        !ma_r228_quarantine_allowed(op)){*st=ML_DENIED;return 0;}
 #endif
+#ifdef EXO_R228_PROFILE14_LAB
+    /* Preserve read-only evidence after any uncertain cache/CPU cleanup. */
+    if(admin_linux_direct14_quarantined&&admin_linux_direct14_quarantined()&&
+       !ma_linux_direct14_quarantine_allowed(op)){*st=ML_DENIED;return 0;}
+#endif
     switch(op){
     case MA_INFO:
         if(n==4){
@@ -598,7 +641,7 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
             *st=ML_OK;*a=1;*b=sizeof words;return sizeof words;
         }break;
     case MA_AB_STATUS:
-        if(n==4&&!admin_image&&!admin_pending&&!admin_ready){
+        if(n==4&&!admin_image&&!admin_pending&&!admin_ready&&admin_assets_idle()){
             if(!ab_status(out)){*st=ML_DENIED;return 0;}
             *st=ML_OK;*a=1;*b=96;return 96;
         }break;
@@ -606,6 +649,7 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     case MA_R228_START:
         if(n==12&&r228_profile7_start_request_allowed(n,exo_cmd_get(q+4),
            exo_cmd_get(q+8))&&!admin_image&&!admin_pending&&!admin_ready&&
+           admin_assets_idle()&&
            admin_power_allowed&&admin_power_allowed()&&
            admin_r228_can_start&&admin_r228_can_start()){
             /* The cooperative poller exposes this action only after the ACK
@@ -629,13 +673,86 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
             *st=ML_DENIED;
         }break;
 #endif
+#ifdef EXO_R228_PROFILE14_LAB
+    case MA_LD14_ASSET_STATUS:
+        if(n==8&&!admin_image&&!admin_pending&&!admin_ready){
+            size_t bytes=exo_usb_linux_direct14_asset_status(
+                exo_cmd_get(q+4),out,MEAPI_MUX_PAYLOAD-12);
+            if(bytes==LINUX_DIRECT14_ASSET_STATUS_BYTES){
+                *st=ML_OK;*a=LINUX_DIRECT14_ASSET_PROTOCOL_VERSION;
+                *b=(u32)bytes;return bytes;
+            }
+            *st=ML_DENIED;
+        }break;
+    case MA_LD14_ASSET_BEGIN:
+        if(n==8&&!admin_image&&!admin_pending&&!admin_ready&&
+           admin_input_idle()){
+            u32 receipt=0,size=0;
+            unsigned result=exo_usb_linux_direct14_asset_begin(
+                exo_cmd_get(q+4),&receipt,&size);
+            if(!result){admin_pointer=false;mp_clear(&admin_pad);}
+            *st=result?ML_DENIED:ML_OK;*a=result?result:receipt;*b=size;
+        }break;
+    case MA_LD14_ASSET_DATA:
+        if(n>8&&!admin_image&&!admin_pending&&!admin_ready){
+            u32 received=0,size=0;
+            unsigned result=exo_usb_linux_direct14_asset_data(
+                exo_cmd_get(q+4),q+8,n-8,&received,&size);
+            *st=result?ML_DENIED:ML_OK;*a=result?result:received;*b=size;
+        }break;
+    case MA_LD14_ASSET_FINISH:
+        if(n==8&&!admin_image&&!admin_pending&&!admin_ready){
+            u32 receipt=0,size=0;
+            unsigned result=exo_usb_linux_direct14_asset_finish(
+                exo_cmd_get(q+4),&receipt,&size);
+            *st=result?ML_DENIED:ML_OK;*a=result?result:receipt;*b=size;
+        }break;
+    case MA_LD14_ASSET_ABORT:
+        if(n==4&&!admin_image&&!admin_pending&&!admin_ready){
+            u32 previous=0;
+            unsigned result=exo_usb_linux_direct14_asset_abort(&previous);
+            *st=result?ML_DENIED:ML_OK;*a=result?result:0;*b=previous;
+        }break;
+    case MA_LINUX_DIRECT14_START:
+        if(n==12&&linux_direct14_lab_start_request_allowed(n,
+           exo_cmd_get(q+4),exo_cmd_get(q+8))&&!admin_image&&!admin_pending&&
+           !admin_ready&&admin_power_allowed&&admin_power_allowed()&&
+           admin_linux_direct14_can_start&&admin_linux_direct14_can_start()){
+            /* Action is released only after the authenticated ACK retires and
+             * the cooperative GUI poller has relinquished USB ownership. */
+            admin_pending=MA_LINUX_DIRECT14_ACTION;
+            *st=ML_OK;*a=LINUX_DIRECT14_LAB_VERSION;
+            *b=LINUX_DIRECT14_LAB_TIMEOUT_MS;
+        }break;
+    case MA_LINUX_DIRECT14_STATUS:
+        if(n==4&&admin_linux_direct14_status){
+            size_t bytes=admin_linux_direct14_status(out,
+                MEAPI_MUX_PAYLOAD-12);
+            if(bytes==LINUX_DIRECT14_LAB_STATUS_BYTES){
+                *st=ML_OK;*a=LINUX_DIRECT14_LAB_VERSION;*b=(u32)bytes;
+                return bytes;
+            }
+            *st=ML_DENIED;
+        }break;
+    case MA_LINUX_DIRECT14_READ:
+        if(n==16&&admin_linux_direct14_read){
+            u32 run_id=exo_cmd_get(q+4),offset=exo_cmd_get(q+8);
+            u32 words=exo_cmd_get(q+12);
+            size_t bytes=admin_linux_direct14_read(run_id,offset,words,out,
+                MEAPI_MUX_PAYLOAD-12);
+            if(bytes&&bytes==4u*words){
+                *st=ML_OK;*a=offset;*b=words;return bytes;
+            }
+            *st=ML_DENIED;
+        }break;
+#endif
     case MA_POWER:
-        if(n==8&&!admin_image&&!admin_pending&&!admin_ready&&admin_power_allowed&&admin_power_allowed()){
+        if(n==8&&!admin_image&&!admin_pending&&!admin_ready&&admin_assets_idle()&&admin_power_allowed&&admin_power_allowed()){
             u32 action=exo_cmd_get(q+4);
             if(action>=EXO_RELOAD&&action<=EXO_POWEROFF){admin_pending=action;*st=ML_OK;*a=action;}
         }break;
     case MA_BEGIN:
-        if(n==8&&!admin_image){
+        if(n==8&&!admin_image&&admin_assets_idle()){
             u32 size=exo_cmd_get(q+4);
             if(size>=0xa0&&size<=MA_MAX_IMAGE){
                 admin_image=malloc(size);
@@ -657,19 +774,21 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
         }break;
     case MA_UPDATE_PREFLIGHT:
     case MA_ACTIVATE:
-        if(n==36&&!admin_image&&!admin_pending&&!admin_ready){
+        if(n==36&&!admin_image&&!admin_pending&&!admin_ready&&admin_assets_idle()){
             struct ma_act_report v=admin_activate(q+4,op==MA_UPDATE_PREFLIGHT);
             *st=v.code?ML_DENIED:ML_OK;*a=v.code;*b=v.detail;
         }else if(n==36){*st=ML_DENIED;*a=ACT_BUSY;}
         break;
     case MA_ABORT:
-        if(n==4){free(admin_image);admin_image=NULL;admin_size=admin_received=0;*st=ML_OK;}
+        if(n==4&&admin_assets_idle()){
+            free(admin_image);admin_image=NULL;admin_size=admin_received=0;*st=ML_OK;
+        }
         break;
     case MA_GAMEPAD:
-        if(mp_set(&admin_pad,q,n,get_tmr_ms()))*st=ML_OK;
+        if(admin_assets_idle()&&mp_set(&admin_pad,q,n,get_tmr_ms()))*st=ML_OK;
         break;
     case MA_POINTER:
-        if(n==12){
+        if(n==12&&admin_assets_idle()){
             u32 x=exo_cmd_get(q+4),y=exo_cmd_get(q+8);
             if(x<MS_WIDTH&&y<MS_HEIGHT&&!admin_pointer){
                 admin_x=x;admin_y=y;admin_pressed_at=get_tmr_ms();admin_pointer=true;*st=ML_OK;
@@ -686,14 +805,19 @@ u32 exo_usb_admin_take_action(void)
 int exo_usb_admin_pointer(u32 *x,u32 *y)
 {
     *x=admin_x;*y=admin_y;
+    if(!admin_assets_idle()){admin_pointer=false;return 0;}
     if(admin_pointer&&(u32)(get_tmr_ms()-admin_pressed_at)>=100u)admin_pointer=false;
     if(admin_pointer)++admin_pointer_samples;
     return admin_pointer;
 }
 void exo_usb_admin_cancel_pointer(void){admin_pointer=false;}
 void exo_usb_admin_cancel_gamepad(void){mp_clear(&admin_pad);}
+#ifdef EXO_R228_PROFILE14_LAB
+bool exo_usb_admin_input_idle(void){return admin_input_idle();}
+#endif
 int exo_usb_admin_gamepad(u32 *buttons,u16 axes[4])
 {
+    if(!admin_assets_idle()){mp_clear(&admin_pad);return 0;}
     if(!mp_live(&admin_pad,get_tmr_ms()))return 0;
     *buttons=admin_pad.buttons;
     if(admin_pad.triggers[0]>=128)*buttons|=1u<<23;

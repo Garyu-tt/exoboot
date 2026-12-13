@@ -1,0 +1,186 @@
+name: R228 profile14 direct-Linux lab build
+on:
+  push:
+    paths:
+      - '.github/workflows/exoboot-r228-profile14-lab.yml'
+      - 'bdk/memory_map.h'
+      - 'bdk/sec/se.c'
+      - 'bdk/sec/se.h'
+      - 'bdk/sec/se_t210.h'
+      - 'bdk/soc/bpmp.c'
+      - 'bdk/soc/bpmp_p0_observe.h'
+      - 'bdk/soc/ccplex.c'
+      - 'bdk/storage/**'
+      - 'bdk/usb/usb_gadget_exr.c'
+      - 'bdk/usb/usbd.h'
+      - 'bootloader/skrillex_r228_profile13_platform_ownership.h'
+      - 'exoboot/core/p0_*.h'
+      - 'exoboot/core/sha256_stream.h'
+      - 'exoboot/remote/linux_direct14*.h'
+      - 'exoboot/remote/meapi_admin.h'
+      - 'exoboot/remote/meapi_link.h'
+      - 'nyx/Makefile'
+      - 'nyx/nyx_gui/nyx.c'
+      - 'nyx/nyx_gui/frontend/gui.c'
+      - 'nyx/nyx_gui/frontend/linux_direct14_lab_job.h'
+      - 'tests/exoboot_linux_direct14*.c'
+      - 'tests/exoboot_sha256_stream.c'
+      - 'tests/exoboot_meapi_link.c'
+      - 'tests/test_meapi_linux_direct14.py'
+      - 'tools/exoboot/meapi_admin.py'
+  pull_request:
+    paths:
+      - '.github/workflows/exoboot-r228-profile14-lab.yml'
+      - 'bdk/memory_map.h'
+      - 'bdk/sec/se.c'
+      - 'bdk/sec/se.h'
+      - 'bdk/sec/se_t210.h'
+      - 'bdk/soc/bpmp.c'
+      - 'bdk/soc/bpmp_p0_observe.h'
+      - 'bdk/soc/ccplex.c'
+      - 'bdk/storage/**'
+      - 'bdk/usb/usb_gadget_exr.c'
+      - 'bdk/usb/usbd.h'
+      - 'bootloader/skrillex_r228_profile13_platform_ownership.h'
+      - 'exoboot/core/p0_*.h'
+      - 'exoboot/core/sha256_stream.h'
+      - 'exoboot/remote/linux_direct14*.h'
+      - 'exoboot/remote/meapi_admin.h'
+      - 'exoboot/remote/meapi_link.h'
+      - 'nyx/Makefile'
+      - 'nyx/nyx_gui/nyx.c'
+      - 'nyx/nyx_gui/frontend/gui.c'
+      - 'nyx/nyx_gui/frontend/linux_direct14_lab_job.h'
+      - 'tests/exoboot_linux_direct14*.c'
+      - 'tests/exoboot_sha256_stream.c'
+      - 'tests/exoboot_meapi_link.c'
+      - 'tests/test_meapi_linux_direct14.py'
+      - 'tools/exoboot/meapi_admin.py'
+permissions:
+  contents: read
+jobs:
+  host-policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile and inject lifecycle failures
+        shell: bash
+        run: |
+          set -euo pipefail
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_linux_direct14.c -o /tmp/ld14
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_linux_direct14_lab.c -o /tmp/ld14-lab
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_linux_direct14_transaction.c -o /tmp/ld14-tx
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_sha256_stream.c -lcrypto -o /tmp/sha-stream
+          cc -std=c11 -O2 -Wall -Wextra -Werror -DEXO_R228_PROFILE14_LAB tests/exoboot_meapi_link.c -o /tmp/meapi-link
+          /tmp/ld14
+          /tmp/ld14-lab
+          /tmp/ld14-tx
+          /tmp/sha-stream
+          /tmp/meapi-link
+          python3 -B -m unittest tests.test_meapi_linux_direct14 -v
+      - name: GCC and Clang sanitizers
+        shell: bash
+        run: |
+          set -euo pipefail
+          for compiler in gcc clang; do
+            "$compiler" -std=c11 -O1 -g -Wall -Wextra -Werror \
+              -fsanitize=address,undefined -fno-sanitize-recover=all \
+              tests/exoboot_linux_direct14_transaction.c -o "/tmp/ld14-tx-$compiler"
+            "$compiler" -std=c11 -O1 -g -Wall -Wextra -Werror \
+              -fsanitize=address,undefined -fno-sanitize-recover=all \
+              tests/exoboot_sha256_stream.c -lcrypto -o "/tmp/sha-stream-$compiler"
+            "/tmp/ld14-tx-$compiler"
+            "/tmp/sha-stream-$compiler"
+          done
+
+  firmware-lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v4
+        id: lab_checkout
+        with:
+          persist-credentials: false
+      - name: Link bounded profile14 Nyx image
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$DEVKITARM/bin:$PATH"
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 \
+            EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE14_LAB=1
+          test -s output/nyx.bin
+          test -s build/nyx/nyx.map
+          "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only build/nyx/nyx.elf | \
+            grep -E ' T ccplex_boot_cpu0_checked$'
+          "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only build/nyx/nyx.elf | \
+            grep -E ' T ccplex_powergate_cpu0_checked$'
+          "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only build/nyx/nyx.elf | \
+            grep -E ' T bpmp_p0_cache_invalid_line_checked$'
+          "$DEVKITARM/bin/arm-none-eabi-objdump" -dr build/nyx/gui.o | \
+            grep -E 'R_ARM_CALL[[:space:]]+bpmp_p0_cache_invalid_line_checked$'
+          "$DEVKITARM/bin/arm-none-eabi-objdump" -dr build/nyx/gui.o | \
+            grep -E 'R_ARM_CALL[[:space:]]+se_sha_hash_256_partial_(start|end)$'
+          "$DEVKITARM/bin/arm-none-eabi-objdump" -dr build/nyx/gui.o | \
+            grep -E 'R_ARM_CALL[[:space:]]+nyx_payload_chainloader_is_inactive$'
+          mkdir -p build/r228-profile14-receipt
+          {
+            "$DEVKITARM/bin/arm-none-eabi-nm" -n build/nyx/nyx.elf | \
+              grep -E ' (ccplex_boot_cpu0_checked|ccplex_powergate_cpu0_checked|bpmp_p0_cache_invalid_line_checked|nyx_payload_chainloader_is_inactive)$'
+            "$DEVKITARM/bin/arm-none-eabi-objdump" -dr build/nyx/gui.o | \
+              grep -E 'R_ARM_CALL[[:space:]]+(bpmp_p0_cache_invalid_line_checked|nyx_payload_chainloader_is_inactive|se_sha_hash_256_partial_(start|update|end))$'
+            printf 'nyx_bytes=%s\n' "$(stat -c %s output/nyx.bin)"
+            printf 'nyx_sha256=%s\n' "$(sha256sum output/nyx.bin | cut -d' ' -f1)"
+          } > build/r228-profile14-receipt/PROFILE14_LINK.txt
+          test -s build/r228-profile14-receipt/PROFILE14_LINK.txt
+          sha256sum output/nyx.bin
+      - name: Prove default and physical profile7 remain byte-identical
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$DEVKITARM/bin:$PATH"
+          make -C nyx clean
+          make -C nyx -j2
+          test "$(sha256sum output/nyx.bin | cut -d' ' -f1)" = \
+            7a2d5fa91e9fa536943401a3cd9bc94d6ca89806684c9e97e3759372cffba950
+          make -C nyx clean
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 \
+            EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE7_LAB=1
+          test "$(sha256sum output/nyx.bin | cut -d' ' -f1)" = \
+            9d8c4d8c5d7a167631539ff26d2d48120d6398e62c66a3d8ff9a61f5286dfbb8
+      - name: Record build-only receipt
+        shell: bash
+        env:
+          CHECKED_OUT_SOURCE_SHA: ${{ steps.lab_checkout.outputs.commit }}
+        run: |
+          set -euo pipefail
+          source_sha=${CHECKED_OUT_SOURCE_SHA:?checkout did not return a commit}
+          test "$source_sha" = "$GITHUB_SHA"
+          compiler=$("$DEVKITARM/bin/arm-none-eabi-gcc" --version)
+          compiler=${compiler%%$'\n'*}
+          test -n "$compiler"
+          firmware_sha=$(sed -n 's/^nyx_sha256=//p' \
+            build/r228-profile14-receipt/PROFILE14_LINK.txt)
+          firmware_size=$(sed -n 's/^nyx_bytes=//p' \
+            build/r228-profile14-receipt/PROFILE14_LINK.txt)
+          test "${#firmware_sha}" -eq 64
+          test "$firmware_size" -gt 0
+          cd build/r228-profile14-receipt
+          test -s PROFILE14_LINK.txt
+          printf 'source_commit=%s\nworkflow_run=%s\nrun_attempt=%s\ncompiler=%s\nprofile=14\nqualification=lab-build-only\nphysical_switch=not-run\ntimeout_ms=600000\npoll_ms=100\nnyx_bytes=%s\nnyx_sha256=%s\n' \
+            "$source_sha" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$compiler" \
+            "$firmware_size" "$firmware_sha" > BUILD_INFO.txt
+          sha256sum BUILD_INFO.txt PROFILE14_LINK.txt > RECEIPT_SHA256SUMS
+          sha256sum --strict --check RECEIPT_SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exoboot-r228-profile14-link-receipt-${{ github.run_attempt }}
+          path: |
+            build/r228-profile14-receipt/BUILD_INFO.txt
+            build/r228-profile14-receipt/PROFILE14_LINK.txt
+            build/r228-profile14-receipt/RECEIPT_SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
