@@ -803,11 +803,14 @@ int main(void){
                        check=True)
         # Active capture stays outside normal UI and remote polling until
         # physical validation of ownership, timing and restoration.
-        self.assertNotIn("actmon_diag_capture(", GUI)
+        for entry in ("actmon_diag_capture(", "actmon_diag_begin(", "actmon_diag_poll(", "actmon_diag_cancel("):
+            self.assertNotIn(entry, GUI)
 
     def test_r18_actmon_existing_counter_only(self):
         driver = (ROOT / "bdk/soc/actmon.c").read_text()
-        read = function(driver, "int actmon_read_existing_count")
+        read = function(driver, "static int actmon_read_count")
+        public = function(driver, "int actmon_read_existing_count")
+        self.assertIn("!actmon_diag_running && actmon_read_count", public)
         for guard in ("CLK_RST_CONTROLLER_CLK_OUT_ENB_V", "CLK_RST_CONTROLLER_RST_DEVICES_V",
                       "ACTMON_GLB_PERIOD_CTRL", "regs->count_weight", "ACTMON_DEV_ISTS_WHEN_OVERFLOW"):
             self.assertIn(guard, read)
