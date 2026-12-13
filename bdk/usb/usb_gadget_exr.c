@@ -604,7 +604,8 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
         }break;
 #ifdef EXO_R228_PROFILE7_LAB
     case MA_R228_START:
-        if(n==4&&!admin_image&&!admin_pending&&!admin_ready&&
+        if(n==12&&r228_profile7_start_request_allowed(n,exo_cmd_get(q+4),
+           exo_cmd_get(q+8))&&!admin_image&&!admin_pending&&!admin_ready&&
            admin_power_allowed&&admin_power_allowed()&&
            admin_r228_can_start&&admin_r228_can_start()){
             /* The cooperative poller exposes this action only after the ACK

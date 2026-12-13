@@ -18,7 +18,10 @@ ACT_ERRORS={1:"SD_ERROR",2:"NO_CANDIDATE",3:"IMAGE_INVALID",4:"NO_MEMORY",
             13:"ROLLBACK_FAILED",14:"BUSY",15:"VERIFY_OLD_FAILED",16:"BOOT_TRACKED"}
 R228_RUNTIME_SHA=bytes.fromhex("846e1b195f4b9bce30c20f93b678bfd55573633c226262c3099ba6d69f5e7bcd")
 R228_LOADER_SHA=bytes.fromhex("08a90dd9953adf1e8da62c8c71505e35bba1e1f107bf5c3fd0fef115055d0035")
-R228_SNAPSHOT_SHA=bytes.fromhex("c439c7a4867a8580d64f62d5326f7aa9b88e98a93b020a04f81d6d684eba70ad")
+R228_SNAPSHOT_SHA=bytes.fromhex("fd5580d4c538308bc48e0907405e72f8e258ef0660cc9018312bc2527acd235d")
+R228_VERSION=2
+R228_TIMEOUT_MS=30000
+R228_MAX_ELAPSED_MS=R228_TIMEOUT_MS+5000
 R228_TRANSCRIPT=(b"../systemd/src/boot/boot.c:3469@run: No loader found. "
                  b"Configuration files in \\loader\\entries\\*.conf are needed.\r\n")
 
@@ -127,14 +130,18 @@ class Client:
         return dict(completed_polls=completed,overruns=overruns,max_poll_ms=max_ms,
                     threshold_ms=5000,hardware_recovery_verified=False)
     def r228_start(self):
-        result=self.request(words(0x211))
-        if result!=(0,1,15000,b""):
+        preflight=self.r228_status()
+        if preflight["state"]!=1:
+            raise ValueError("R228 start requires IDLE v2 preflight")
+        result=self.request(words(0x211,R228_VERSION,R228_TIMEOUT_MS))
+        if result!=(0,R228_VERSION,R228_TIMEOUT_MS,b""):
             raise ValueError("invalid R228 start receipt")
-        return dict(accepted=True,version=1,timeout_ms=15000,
+        return dict(accepted=True,version=R228_VERSION,timeout_ms=R228_TIMEOUT_MS,
+                    preflight_state=preflight["state"],
                     expected_disconnect=True,linux_boot=False)
     def r228_status(self):
         st,version,size,data=self.request(words(0x212))
-        if (version,size,len(data))!=(1,176,176):
+        if (version,size,len(data))!=(R228_VERSION,176,176):
             raise ValueError("invalid R228 status envelope")
         version2,state,run_id,verdict,error,elapsed,mailbox_words,timeout=struct.unpack_from("<8I",data)
         runtime_sha,loader_sha,snapshot_sha=data[32:64],data[64:96],data[96:128]
@@ -147,12 +154,13 @@ class Client:
                 failures=failures,mutations=mutations,
                 release_attempted=bool(flags&1),stop_attempted=bool(flags&2)))
         start_power,stop_power=reports
-        if (version2!=1 or state>4 or verdict>3 or error>14 or
-            timeout not in (0,15000) or mailbox_words not in (0,320) or
+        if (version2!=R228_VERSION or state>4 or verdict>3 or error>14 or
+            timeout not in (0,R228_TIMEOUT_MS) or mailbox_words not in (0,320) or
             (state==3 and (run_id!=1 or verdict not in (1,2) or error or
-                           mailbox_words!=320 or timeout!=15000 or not 15000<=elapsed<=20000)) or
-            (state==4 and (run_id!=1 or verdict!=3 or not error or timeout!=15000)) or
-            (state==2 and (run_id!=1 or verdict or error or timeout!=15000)) or
+                           mailbox_words!=320 or timeout!=R228_TIMEOUT_MS or
+                           not R228_TIMEOUT_MS<=elapsed<=R228_MAX_ELAPSED_MS)) or
+            (state==4 and (run_id!=1 or verdict!=3 or not error or timeout!=R228_TIMEOUT_MS)) or
+            (state==2 and (run_id!=1 or verdict or error or timeout!=R228_TIMEOUT_MS)) or
             (state in (0,1) and (run_id or verdict or error or elapsed or mailbox_words or timeout)) or
             (state in (0,1) and any(data[32:]))):
             raise ValueError("invalid R228 job state")
