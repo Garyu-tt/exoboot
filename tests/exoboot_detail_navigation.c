@@ -28,7 +28,7 @@ struct obj {
 };
 static lv_obj_t pool[64],*close_btn,*exo_tabview;
 static unsigned used,signals,cleanups,tab,tab_changes,occluded;
-#define EXO_PAGE_COUNT 12
+#include "../nyx/nyx_gui/frontend/registry/root_routes.h"
 #define LV_BTN_ACTION_CLICK 0
 static lv_res_t normal_signal(lv_obj_t *obj,lv_signal_t sign,void *p)
 {
@@ -148,5 +148,12 @@ int main(void)
     reset();
     route.ext.idx=EXO_PAGE_COUNT;
     _exo_sidebar_route(&route);assert(!tab_changes);
+    route.ext.idx=~0u;
+    _exo_sidebar_route(&route);assert(!tab_changes);
+    for(unsigned root=EXO_ROOT_HOME;root<EXO_PAGE_COUNT;root++){
+        route.ext.idx=root;
+        _exo_sidebar_route(&route);
+        assert(tab==root&&tab_changes==root-EXO_ROOT_HOME+1);
+    }
     printf("Detail navigation: %u cleanup permutations, modal/disabled/refresh/overflow/viewport/invalid route PASS\n",permutations);
 }
