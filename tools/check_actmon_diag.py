@@ -130,6 +130,8 @@ int main(void)
     setup(0,1,6);
     assert(actmon_diag_capture(&s)==ACTMON_DIAG_RESTORE_FAILED);
     assert(!s.valid_mask&&enables==1&&disables==1);
+    u32 count=0xdeadbeef;
+    assert(!actmon_read_existing_count(ACTMON_DEV_CPU,&count)&&count==0xdeadbeef);
     setup(0,1,0);
     assert(actmon_diag_capture(&s)==ACTMON_DIAG_RESTORE_FAILED);
     assert(!enables&&!disables&&!sleeps);
