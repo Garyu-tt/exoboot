@@ -63,6 +63,8 @@ OBJS += diskio ff ffunicode ffsystem \
 
 ifeq ($(EXO_R228_PROFILE14_LAB),1)
 OBJS += meapi_linux_direct14_assets
+else ifeq ($(EXO_R228_PROFILE14_DIAGNOSTIC),1)
+OBJS += meapi_linux_direct14_assets
 endif
 
 OBJS := $(addsuffix .o, $(OBJS))
@@ -126,6 +128,28 @@ ifeq ($(EXO_R228_PROFILE7_LAB),1)
 $(error EXO_R228_PROFILE14_LAB cannot be combined with EXO_R228_PROFILE7_LAB)
 endif
 CUSTOMDEFINES += -DEXO_R228_PROFILE14_LAB -DEXO_BPMP_P0_OBSERVER
+endif
+# Instrumented profile-14 runtime qualification.  This intentionally selects
+# the existing authenticated route while pinning a distinct management
+# version and SD asset through EXO_R228_PROFILE14_DIAGNOSTIC.
+ifeq ($(EXO_R228_PROFILE14_DIAGNOSTIC),1)
+ifeq ($(EXO_R228_PROFILE14_LAB),1)
+$(error EXO_R228_PROFILE14_DIAGNOSTIC cannot be combined with EXO_R228_PROFILE14_LAB)
+endif
+ifneq ($(EXO_AB_TRIAL_HOLD),1)
+$(error EXO_R228_PROFILE14_DIAGNOSTIC requires EXO_AB_TRIAL_HOLD=1)
+endif
+ifneq ($(EXO_CCPLEX_CHECKED_POWER),1)
+$(error EXO_R228_PROFILE14_DIAGNOSTIC requires EXO_CCPLEX_CHECKED_POWER=1)
+endif
+ifeq ($(EXO_MEAPI_WDT_EXPERIMENTAL),1)
+$(error EXO_R228_PROFILE14_DIAGNOSTIC cannot be combined with EXO_MEAPI_WDT_EXPERIMENTAL)
+endif
+ifeq ($(EXO_R228_PROFILE7_LAB),1)
+$(error EXO_R228_PROFILE14_DIAGNOSTIC cannot be combined with EXO_R228_PROFILE7_LAB)
+endif
+CUSTOMDEFINES += -DEXO_R228_PROFILE14_LAB \
+	-DEXO_R228_PROFILE14_DIAGNOSTIC -DEXO_BPMP_P0_OBSERVER
 endif
 CUSTOMDEFINES += -DGFX_INC=$(GFX_INC) -DFFCFG_INC=$(FFCFG_INC)
 

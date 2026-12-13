@@ -6,6 +6,10 @@
 struct exo_linux_direct14_job {
     u32 state,run_id,verdict,error,elapsed_ms,mailbox_words,timeout_ms;
     u32 stop_observed,poll_count,quiesce_result,content_check,flags;
+#ifdef EXO_R228_PROFILE14_DIAGNOSTIC
+    u32 thermal_flags,thermal_sample_count,thermal_sample_failures;
+    u8 thermal_start,thermal_maximum,thermal_last;
+#endif
     u8 runtime_sha[32],kernel_sha[32],initramfs_sha[32],snapshot_sha[32];
     struct exo_p0_ccplex_report start_power,stop_power;
     struct exo_p0_bpmp_cache_line_receipt stop_invalidate;
@@ -47,6 +51,66 @@ static void _exo_linux_direct14_quarantine(void)
     exo_linux_direct14_quarantined=true;
     exo_linux_direct14_job.flags|=LINUX_DIRECT14_LAB_FLAG_QUARANTINED;
 }
+
+#ifdef EXO_R228_PROFILE14_DIAGNOSTIC
+static int _exo_linux_direct14_arm_fan(void)
+{
+    u32 duty=0;
+    exo_linux_direct14_fan_hold=true;
+    fan_set_duty(LINUX_DIRECT14_DIAGNOSTIC_FAN_DUTY);
+    fan_get_speed(&duty,NULL);
+    if(duty!=LINUX_DIRECT14_DIAGNOSTIC_FAN_DUTY){
+        exo_linux_direct14_job.thermal_flags|=
+            LINUX_DIRECT14_DIAGNOSTIC_THERMAL_ABORTED;
+        _exo_linux_direct14_fail(
+            LINUX_DIRECT14_DIAGNOSTIC_ERROR_FAN_ARM);
+        return 0;
+    }
+    exo_linux_direct14_job.thermal_flags|=
+        LINUX_DIRECT14_DIAGNOSTIC_FAN_ARMED;
+    return 1;
+}
+
+static int _exo_linux_direct14_sample_thermal(void)
+{
+    u8 temp=0;
+    if(!tmp451_get_soc_temp_checked(&temp)){
+        ++exo_linux_direct14_job.thermal_sample_failures;
+        exo_linux_direct14_job.thermal_flags|=
+            LINUX_DIRECT14_DIAGNOSTIC_THERMAL_ABORTED;
+        _exo_linux_direct14_fail(
+            LINUX_DIRECT14_DIAGNOSTIC_ERROR_THERMAL_SENSOR);
+        return 0;
+    }
+    if(!exo_linux_direct14_job.thermal_sample_count)
+        exo_linux_direct14_job.thermal_start=temp;
+    exo_linux_direct14_job.thermal_last=temp;
+    if(temp>exo_linux_direct14_job.thermal_maximum)
+        exo_linux_direct14_job.thermal_maximum=temp;
+    ++exo_linux_direct14_job.thermal_sample_count;
+    exo_linux_direct14_job.thermal_flags|=
+        LINUX_DIRECT14_DIAGNOSTIC_THERMAL_SAMPLED;
+    if(!linux_direct14_thermal_sample_allowed(temp)){
+        exo_linux_direct14_job.thermal_flags|=
+            LINUX_DIRECT14_DIAGNOSTIC_THERMAL_ABORTED;
+        _exo_linux_direct14_fail(
+            LINUX_DIRECT14_DIAGNOSTIC_ERROR_THERMAL_LIMIT);
+        return 0;
+    }
+    return 1;
+}
+
+static void _exo_linux_direct14_release_fan_after_cleanup(void)
+{
+    u8 temp=0;
+    if(!exo_linux_direct14_quarantined&&
+       tmp451_get_soc_temp_checked(&temp)&&
+       linux_direct14_thermal_sample_allowed(temp)){
+        fan_set_from_temp(temp);
+        exo_linux_direct14_fan_hold=false;
+    }
+}
+#endif
 
 static int _exo_linux_direct14_sha_oneshot(void *context,void *hash,
     const void *source,uint32_t size)
@@ -127,6 +191,22 @@ static void _exo_linux_direct14_put_power(u8 *out,
 static size_t _exo_linux_direct14_status(u8 *out,size_t capacity)
 {
     if(!out||capacity<LINUX_DIRECT14_LAB_STATUS_BYTES)return 0;
+#ifdef EXO_R228_PROFILE14_DIAGNOSTIC
+    const u32 thermal_packed=linux_direct14_thermal_pack(
+        exo_linux_direct14_job.thermal_start,
+        exo_linux_direct14_job.thermal_maximum,
+        exo_linux_direct14_job.thermal_last,
+        (exo_linux_direct14_job.thermal_flags&
+            LINUX_DIRECT14_DIAGNOSTIC_FAN_ARMED)?
+                LINUX_DIRECT14_DIAGNOSTIC_FAN_DUTY:0);
+    const u32 thermal_counts=
+        (exo_linux_direct14_job.thermal_sample_count&0xffffu)|
+        ((exo_linux_direct14_job.thermal_sample_failures&0xffffu)<<16);
+#define EXO_LD14_RESERVED_STATUS exo_linux_direct14_job.thermal_flags, \
+    thermal_packed,thermal_counts
+#else
+#define EXO_LD14_RESERVED_STATUS 0,0,0
+#endif
     const u32 fields[]={LINUX_DIRECT14_LAB_VERSION,
         exo_linux_direct14_job.state,exo_linux_direct14_job.run_id,
         exo_linux_direct14_job.verdict,exo_linux_direct14_job.error,
@@ -137,7 +217,8 @@ static size_t _exo_linux_direct14_status(u8 *out,size_t capacity)
         exo_linux_direct14_job.poll_count,
         exo_linux_direct14_job.quiesce_result,
         exo_linux_direct14_job.content_check,
-        exo_linux_direct14_job.flags,0,0,0};
+        exo_linux_direct14_job.flags,EXO_LD14_RESERVED_STATUS};
+#undef EXO_LD14_RESERVED_STATUS
     for(unsigned i=0;i<sizeof fields/sizeof fields[0];i++)
         exo_cmd_put(out+4*i,fields[i]);
     memcpy(out+64,exo_linux_direct14_job.runtime_sha,32);
@@ -223,7 +304,12 @@ static int _exo_linux_direct14_capture(void)
     return 1;
 }
 
-struct exo_linux_direct14_transaction_context { u32 started; };
+struct exo_linux_direct14_transaction_context {
+    u32 started;
+#ifdef EXO_R228_PROFILE14_DIAGNOSTIC
+    u32 thermal_last_ms;
+#endif
+};
 
 static int _exo_linux_direct14_transaction_call(void *opaque,
     enum linux_direct14_transaction_step step)
@@ -314,7 +400,14 @@ static int _exo_linux_direct14_transaction_call(void *opaque,
             BPMP_MMU_MAINT_CLN_INV_WAY,
             LINUX_DIRECT14_LAB_ERROR_CACHE_CLEAN)?1:-1;
     case LINUX_DIRECT14_TX_CPU_START:{
+#ifdef EXO_R228_PROFILE14_DIAGNOSTIC
+        if(!_exo_linux_direct14_arm_fan()||
+           !_exo_linux_direct14_sample_thermal())return 0;
+#endif
         context->started=get_tmr_ms();
+#ifdef EXO_R228_PROFILE14_DIAGNOSTIC
+        context->thermal_last_ms=context->started;
+#endif
         enum exo_p0_ccplex_result power=ccplex_boot_cpu0_checked(
             LINUX_DIRECT14_RUNTIME_ADDRESS,
             &exo_linux_direct14_job.start_power);
@@ -353,6 +446,13 @@ static int _exo_linux_direct14_transaction_call(void *opaque,
                     LINUX_DIRECT14_LAB_ERROR_STOP_VALUE;
                 return observed==-1?-1:0;
             }
+#ifdef EXO_R228_PROFILE14_DIAGNOSTIC
+            u32 now=get_tmr_ms();
+            if(linux_direct14_thermal_due(now,context->thermal_last_ms)){
+                context->thermal_last_ms=now;
+                if(!_exo_linux_direct14_sample_thermal())return 0;
+            }
+#endif
             u32 elapsed=(u32)(get_tmr_ms()-context->started);
             if(elapsed>=LINUX_DIRECT14_LAB_TIMEOUT_MS)break;
             u32 remaining=LINUX_DIRECT14_LAB_TIMEOUT_MS-elapsed;
@@ -383,7 +483,13 @@ static int _exo_linux_direct14_transaction_call(void *opaque,
             LINUX_DIRECT14_LAB_FLAG_FINAL_INVALID;
         return 1;
     case LINUX_DIRECT14_TX_SNAPSHOT:
-        return _exo_linux_direct14_capture();
+    {
+        int captured=_exo_linux_direct14_capture();
+#ifdef EXO_R228_PROFILE14_DIAGNOSTIC
+        if(captured)_exo_linux_direct14_release_fan_after_cleanup();
+#endif
+        return captured;
+    }
     default:return 0;
     }
 }

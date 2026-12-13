@@ -38,6 +38,14 @@ u16 tmp451_get_soc_temp(bool intenger)
 	return temp;
 }
 
+#ifdef EXO_R228_PROFILE14_DIAGNOSTIC
+bool tmp451_get_soc_temp_checked(u8 *temp)
+{
+	return temp && !i2c_recv_buf_small(temp, 1, I2C_1,
+		TMP451_I2C_ADDR, TMP451_SOC_TEMP_REG);
+}
+#endif
+
 // Local Sensor.
 u16 tmp451_get_pcb_temp(bool intenger)
 {

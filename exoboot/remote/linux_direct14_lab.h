@@ -12,7 +12,11 @@
  * timeout: all of those remain fixed by the reviewed firmware image.
  */
 enum {
+#ifdef EXO_R228_PROFILE14_DIAGNOSTIC
+    LINUX_DIRECT14_LAB_VERSION = 2,
+#else
     LINUX_DIRECT14_LAB_VERSION = 1,
+#endif
     /* Exact qemu-aarch64 parity is 10.26 s for 542408 retired instructions.
      * Ten minutes is a 58x bounded hardware margin without a long USB loss. */
     LINUX_DIRECT14_LAB_TIMEOUT_MS = 600000,
@@ -105,6 +109,8 @@ _Static_assert(LINUX_DIRECT14_LAB_STATUS_BYTES <= 500,
     "profile14 status exceeds one MEAPI reply");
 _Static_assert(LINUX_DIRECT14_LAB_POLL_MS > 0,
     "profile14 STOP poll must be bounded");
+_Static_assert(LINUX_DIRECT14_LAB_TIMEOUT_MS < UINT32_C(0x80000000),
+    "profile14 timeout must remain wrap-safe");
 _Static_assert(LINUX_DIRECT14_LAB_TIMEOUT_MS / LINUX_DIRECT14_LAB_POLL_MS <
     UINT32_MAX, "profile14 STOP poll counter overflows");
 

@@ -40,6 +40,10 @@
 // Otherwise it's an integer oC.
 u16 tmp451_get_soc_temp(bool integer);
 u16 tmp451_get_pcb_temp(bool integer);
+#ifdef EXO_R228_PROFILE14_DIAGNOSTIC
+/* Returns true only when the bounded I2C transaction completed. */
+bool tmp451_get_soc_temp_checked(u8 *temp);
+#endif
 void tmp451_init();
 void tmp451_end();
 

@@ -1,0 +1,52 @@
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+JOB = (ROOT / "nyx/nyx_gui/frontend/linux_direct14_lab_job.h").read_text()
+GUI = (ROOT / "nyx/nyx_gui/frontend/gui.c").read_text()
+MAKE = (ROOT / "nyx/Makefile").read_text()
+
+
+class LinuxDirect14DiagnosticSource(unittest.TestCase):
+    def test_critical_poll_has_no_gui_minerva_or_tach(self):
+        poll = JOB.split("case LINUX_DIRECT14_TX_STOP_POLL:", 1)[1].split(
+            "case LINUX_DIRECT14_TX_CPU_STOP:", 1)[0]
+        for forbidden in ("manual_system_maintenance", "minerva_periodic_training",
+                          "lv_", "fan_get_speed"):
+            self.assertNotIn(forbidden, poll)
+        self.assertIn("tmp451_get_soc_temp_checked", JOB)
+
+    def test_fan_is_armed_before_checked_cpu_release(self):
+        start = JOB.split("case LINUX_DIRECT14_TX_CPU_START:", 1)[1].split(
+            "case LINUX_DIRECT14_TX_STOP_POLL:", 1)[0]
+        self.assertLess(start.index("_exo_linux_direct14_arm_fan()"),
+                        start.index("ccplex_boot_cpu0_checked("))
+
+    def test_fan_hold_survives_quarantine_and_sensor_failure(self):
+        arm = JOB.split("static int _exo_linux_direct14_arm_fan",1)[1].split(
+            "static int _exo_linux_direct14_sample_thermal",1)[0]
+        release = JOB.split(
+            "static void _exo_linux_direct14_release_fan_after_cleanup",1
+        )[1].split("#endif",1)[0]
+        self.assertLess(arm.index("exo_linux_direct14_fan_hold=true"),
+                        arm.index("fan_set_duty("))
+        self.assertIn("!exo_linux_direct14_quarantined",release)
+        self.assertLess(release.index("tmp451_get_soc_temp_checked"),
+                        release.index("linux_direct14_thermal_sample_allowed"))
+        self.assertLess(release.index("linux_direct14_thermal_sample_allowed"),
+                        release.index("fan_set_from_temp"))
+        self.assertLess(release.index("fan_set_from_temp"),
+                        release.index("exo_linux_direct14_fan_hold=false"))
+        status_bar = GUI.split("static void _update_status_bar",1)[1].split(
+            "static lv_res_t _create_mbox_payloads",1)[0]
+        self.assertIn("if (!exo_linux_direct14_fan_hold)",status_bar)
+
+    def test_diagnostic_gate_keeps_recovery_profiles_separate(self):
+        block = MAKE.split("ifeq ($(EXO_R228_PROFILE14_DIAGNOSTIC),1)", 2)[2]
+        self.assertIn("cannot be combined with EXO_MEAPI_WDT_EXPERIMENTAL", block)
+        self.assertIn("cannot be combined with EXO_R228_PROFILE7_LAB", block)
+        self.assertIn("-DEXO_R228_PROFILE14_DIAGNOSTIC", block)
+
+
+if __name__ == "__main__":
+    unittest.main()

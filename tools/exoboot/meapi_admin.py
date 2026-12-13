@@ -32,8 +32,18 @@ LD14_ASSETS={
     "initramfs":(3,0x000000d1,bytes.fromhex("1d4f46893301bd15c214524dab0e44c33d79cf549bc0bb14711ab2224b548d40")),
 }
 LD14_ASSET_BY_ID={v[0]:(name,*v[1:]) for name,v in LD14_ASSETS.items()}
+LD14_DIAGNOSTIC_RUNTIME_SHA=bytes.fromhex(
+    "f14742d0fb014d0a3486f9ed3d4cf4c3136b5c98a6f9d579dc34e2207a52ecb6")
+LD14_DIAGNOSTIC_ASSETS={
+    **LD14_ASSETS,
+    "runtime":(1,0x00200000,LD14_DIAGNOSTIC_RUNTIME_SHA),
+}
+LD14_DIAGNOSTIC_ASSET_BY_ID={
+    v[0]:(name,*v[1:]) for name,v in LD14_DIAGNOSTIC_ASSETS.items()
+}
 LD14_ASSET_RESULT_UNCERTAIN=12
 LINUX_DIRECT14_VERSION=1
+LINUX_DIRECT14_DIAGNOSTIC_VERSION=2
 LINUX_DIRECT14_TIMEOUT_MS=600000
 LINUX_DIRECT14_MAX_ELAPSED_MS=LINUX_DIRECT14_TIMEOUT_MS+10000
 LINUX_DIRECT14_RUNTIME_SHA=bytes.fromhex(
@@ -47,6 +57,36 @@ LINUX_DIRECT14_REPORT_SHA=bytes.fromhex(
 LINUX_DIRECT14_INPUT=(0x3431444c,1,24,14,1,0,
     0xb4000000,0,0x01088200,0,0xb5100000,0,0xd1,0,
     0xe5000000,0,0x05000000,0,0xb0201220,0,0x504f5453,0,0,0)
+LINUX_DIRECT14_PROGRESS_MAGIC=0x3250444c
+
+def linux_direct14_crc32c(values):
+    crc=0xffffffff
+    for value in values:
+        if not isinstance(value,int) or not 0<=value<=0xffffffff:return None
+        for _ in range(4):
+            crc^=value&0xff;value>>=8
+            for _ in range(8):crc=(crc>>1)^((-(crc&1))&0x82f63b78)
+    return (~crc)&0xffffffff
+
+def decode_linux_direct14_progress(values):
+    r=tuple(values)
+    if (len(r)!=137 or r[88]!=LINUX_DIRECT14_PROGRESS_MAGIC or not r[89]
+            or r[90]&0xffff0000):
+        return None
+    phase=r[90]&0xff;runner_status=(r[90]>>8)&0xff
+    if not 1<=phase<=16:return None
+    crc=linux_direct14_crc32c(r[88:95])
+    if crc is None or crc!=r[95]:return None
+    packed=r[92];runner_calls=packed>>16
+    unit=("bytes" if 5<=phase<=11 else
+          "instructions" if 12<=phase<=15 else "none")
+    return dict(sequence=r[89],phase=phase,
+                runner_status=runner_status,progress_value=r[91],unit=unit,
+                retired=(r[91] if unit=="instructions" else None),
+                runner_calls=runner_calls,
+                runner_calls_saturated=runner_calls==0xffff,
+                heartbeat=packed&0xffff,
+                rip=(r[94]<<32)|r[93],crc32c=r[95])
 
 def verify_r228_profile7(values):
     r=tuple(values)
@@ -262,9 +302,24 @@ class Client:
                     timeout_ms=LINUX_DIRECT14_TIMEOUT_MS,poll_ms=100,
                     preflight_state=preflight["state"],expected_disconnect=True,
                     linux_boot=False,checkpoint="page-fault-elf4")
-    def linux_direct14_status(self):
+    def linux_direct14_diagnostic_start(self):
+        preflight=self.linux_direct14_diagnostic_status()
+        if preflight["state"]!=1:
+            raise ValueError("profile14 diagnostic start requires IDLE v2 preflight")
+        result=self.request(words(0x219,LINUX_DIRECT14_DIAGNOSTIC_VERSION,
+                                  LINUX_DIRECT14_TIMEOUT_MS))
+        expected=(0,LINUX_DIRECT14_DIAGNOSTIC_VERSION,
+                  LINUX_DIRECT14_TIMEOUT_MS,b"")
+        if result!=expected:
+            raise ValueError("invalid profile14 diagnostic start receipt")
+        return dict(accepted=True,version=LINUX_DIRECT14_DIAGNOSTIC_VERSION,
+                    timeout_ms=LINUX_DIRECT14_TIMEOUT_MS,poll_ms=100,
+                    preflight_state=preflight["state"],expected_disconnect=True,
+                    linux_boot=False,checkpoint="page-fault-elf4-progress")
+    def _linux_direct14_status(self,expected_version,expected_runtime_sha,
+                               diagnostic):
         st,version,size,data=self.request(words(0x21a))
-        if (version,size,len(data))!=(LINUX_DIRECT14_VERSION,300,300):
+        if (version,size,len(data))!=(expected_version,300,300):
             raise ValueError("invalid profile14 status envelope")
         header=struct.unpack_from("<16I",data)
         (version2,state,run_id,verdict,error,elapsed,mailbox_words,timeout,
@@ -288,10 +343,29 @@ class Client:
             "final_events","final_address","post_clear_events","request",
             "flags","clear_count","result","failure")
         line=dict(zip(line_names,line_values))
-        if (version2!=LINUX_DIRECT14_VERSION or state>4 or verdict>3 or
-            error>24 or timeout not in (0,LINUX_DIRECT14_TIMEOUT_MS) or
+        if diagnostic:
+            thermal_flags,thermal_packed,thermal_counts=r0,r1,r2
+            start_temp=thermal_packed&0xff
+            maximum_temp=(thermal_packed>>8)&0xff
+            last_temp=(thermal_packed>>16)&0xff
+            armed_fan_duty=(thermal_packed>>24)&0xff
+            sample_count=thermal_counts&0xffff
+            sample_failures=thermal_counts>>16
+            if (thermal_flags&~7 or sample_failures>1 or
+                armed_fan_duty not in (0,235) or
+                bool(thermal_flags&1)!=(armed_fan_duty==235) or
+                bool(thermal_flags&2)!=bool(sample_count) or
+                (not sample_count and (start_temp or maximum_temp or last_temp)) or
+                (sample_count and maximum_temp<max(start_temp,last_temp)) or
+                (error in (25,26,27) and not thermal_flags&4)):
+                raise ValueError("invalid profile14 thermal telemetry")
+        elif r0 or r1 or r2:
+            raise ValueError("invalid profile14 reserved status")
+        if (version2!=expected_version or state>4 or verdict>3 or
+            error>(27 if diagnostic else 24) or
+            timeout not in (0,LINUX_DIRECT14_TIMEOUT_MS) or
             mailbox_words not in (0,137) or stop_observed>1 or poll_count>6001 or
-            quiesce>5 or content_check>7 or flags&~0xff or r0 or r1 or r2 or
+            quiesce>5 or content_check>7 or flags&~0xff or
             line["result"]>5 or line["failure"]>17 or line["flags"]&~0x7ff or
             line["clear_count"]>2 or bool(stop_observed)!=bool(flags&0x80)):
             raise ValueError("invalid profile14 job state")
@@ -309,7 +383,7 @@ class Client:
                 mailbox_words!=137 or timeout!=LINUX_DIRECT14_TIMEOUT_MS or
                 not stop_observed or not 1<=poll_count<=6001 or quiesce or
                 ((content_check==0)!=(verdict==1)) or flags!=0xfe or
-                runtime_sha!=LINUX_DIRECT14_RUNTIME_SHA or
+                runtime_sha!=expected_runtime_sha or
                 kernel_sha!=LINUX_DIRECT14_KERNEL_SHA or
                 initramfs_sha!=LINUX_DIRECT14_INITRAMFS_SHA or
                 not any(snapshot_sha)):
@@ -339,7 +413,7 @@ class Client:
         if poll_count and (line["requested_address"]!=0xb0201220 or
                            line["request"]!=10):
             raise ValueError("invalid profile14 STOP poll identity")
-        return dict(version=version2,state=state,run_id=run_id,
+        result=dict(version=version2,state=state,run_id=run_id,
             verdict=verdict,error=error,elapsed_ms=elapsed,
             mailbox_words=mailbox_words,timeout_ms=timeout,
             stop_observed=bool(stop_observed),poll_count=poll_count,
@@ -349,6 +423,18 @@ class Client:
             snapshot_sha256=snapshot_sha.hex(),quarantined=bool(flags&1),
             start_power=start_power,stop_power=stop_power,
             stop_invalidate=line)
+        if diagnostic:
+            result["thermal"]=dict(flags=thermal_flags,start_c=start_temp,
+                maximum_c=maximum_temp,last_c=last_temp,
+                armed_fan_duty=armed_fan_duty,
+                sample_count=sample_count,sample_failures=sample_failures)
+        return result
+    def linux_direct14_status(self):
+        return self._linux_direct14_status(LINUX_DIRECT14_VERSION,
+            LINUX_DIRECT14_RUNTIME_SHA,False)
+    def linux_direct14_diagnostic_status(self):
+        return self._linux_direct14_status(LINUX_DIRECT14_DIAGNOSTIC_VERSION,
+            LD14_DIAGNOSTIC_RUNTIME_SHA,True)
     def linux_direct14_read(self,run_id,offset,count):
         if (run_id!=1 or not 0<=offset<137 or not 1<=count<=120 or
             offset+count>137):
@@ -358,8 +444,8 @@ class Client:
         if (reply_offset,reply_count,len(data))!=(offset,count,4*count):
             raise ValueError("invalid profile14 read receipt")
         return struct.unpack("<"+"I"*count,data)
-    def linux_direct14_snapshot(self):
-        before=self.linux_direct14_status()
+    def _linux_direct14_snapshot(self,status_reader,diagnostic):
+        before=status_reader()
         if before["state"] not in (3,4) or before["mailbox_words"]!=137:
             raise ValueError("profile14 snapshot is not safely available")
         values=list(self.linux_direct14_read(before["run_id"],0,120))
@@ -367,15 +453,27 @@ class Client:
         raw=struct.pack("<137I",*values)
         if hashlib.sha256(raw).hexdigest()!=before["snapshot_sha256"]:
             raise ValueError("profile14 snapshot SHA256 mismatch")
-        after=self.linux_direct14_status()
+        after=status_reader()
         if after!=before:
             raise ValueError("profile14 status changed during snapshot read")
         strict=verify_linux_direct14(values)
         if before["state"]==3 and strict!=(before["verdict"]==1):
             raise ValueError("profile14 firmware/host verdict mismatch")
+        progress=decode_linux_direct14_progress(values) if diagnostic else None
         return dict(status=before,strict_content_pass=strict,
                     lifecycle_pass=before["state"]==3 and before["verdict"]==1,
-                    linux_boot=False,checkpoint="page-fault-elf4",words=values)
+                    linux_boot=False,checkpoint=("page-fault-elf4-progress"
+                        if diagnostic else "page-fault-elf4"),
+                    progress_valid=progress is not None,
+                    progress=progress,words=values)
+    def linux_direct14_snapshot(self):
+        result=self._linux_direct14_snapshot(self.linux_direct14_status,False)
+        result.pop("progress")
+        result.pop("progress_valid")
+        return result
+    def linux_direct14_diagnostic_snapshot(self):
+        return self._linux_direct14_snapshot(
+            self.linux_direct14_diagnostic_status,True)
     def ab_status(self):
         st,version,size,data=self.request(words(0x20f))
         if (version,size,len(data))!=(1,96,96):
@@ -393,11 +491,11 @@ class Client:
                     slots={ "AB"[i]:dict(sha256=hashes[i].hex() if mask&(1<<i) else None,
                          matches_journal=bool(match&(1<<i))) for i in range(2)})
     @staticmethod
-    def _ld14_asset(name):
-        try:return LD14_ASSETS[name]
+    def _ld14_asset(name,assets=LD14_ASSETS):
+        try:return assets[name]
         except KeyError:raise ValueError("unknown profile14 asset") from None
-    def profile14_asset_status(self,name):
-        asset_id,expected_size,expected_sha=self._ld14_asset(name)
+    def _profile14_asset_status(self,name,assets,by_id):
+        asset_id,expected_size,expected_sha=self._ld14_asset(name,assets)
         st,version,size,data=self.request(words(0x214,asset_id))
         if (version,size,len(data))!=(LD14_ASSET_VERSION,96,96):
             raise ValueError("invalid profile14 asset status envelope")
@@ -408,8 +506,8 @@ class Client:
             canonical>4 or session>2 or active>3 or wire_size!=expected_size or
             expected_wire!=expected_sha or flags&~3 or received>0x01088200 or
             (session==0 and (active or received)) or
-            (session==1 and (active not in LD14_ASSET_BY_ID or
-                received>LD14_ASSET_BY_ID[active][1])) or
+            (session==1 and (active not in by_id or
+                received>by_id[active][1])) or
             (canonical==2 and actual!=expected_sha) or
             (canonical==1 and any(actual)) or
             (flags&2 and (not flags&1 or canonical!=2 or session or active or
@@ -420,6 +518,12 @@ class Client:
             canonical_state=canonical,session_state=session,
             active_asset_id=active,received=received,
             trial_gate_open=bool(flags&1),all_assets_ready=bool(flags&2))
+    def profile14_asset_status(self,name):
+        return self._profile14_asset_status(name,LD14_ASSETS,
+            LD14_ASSET_BY_ID)
+    def profile14_diagnostic_asset_status(self,name):
+        return self._profile14_asset_status(name,LD14_DIAGNOSTIC_ASSETS,
+            LD14_DIAGNOSTIC_ASSET_BY_ID)
     def _profile14_mutation(self,body):
         try:return self.request(body)
         except CommandRejected as exc:
@@ -439,8 +543,8 @@ class Client:
             self.failed=True
             raise ValueError(message)
         return result
-    def profile14_stage_asset(self,name,path):
-        asset_id,expected_size,expected_sha=self._ld14_asset(name)
+    def _profile14_stage_asset(self,name,path,assets,status_reader):
+        asset_id,expected_size,expected_sha=self._ld14_asset(name,assets)
         path=Path(path)
         if path.stat().st_size!=expected_size:
             raise ValueError("profile14 asset size mismatch")
@@ -450,7 +554,7 @@ class Client:
                 digest.update(chunk)
         if digest.digest()!=expected_sha:
             raise ValueError("profile14 asset SHA256 mismatch")
-        before=self.profile14_asset_status(name)
+        before=status_reader(name)
         if before["canonical_state"]==2:
             return dict(status=before,uploaded=False,idempotent=True)
         result=self._profile14_receipt(
@@ -458,7 +562,7 @@ class Client:
             ((0,1,expected_size,b""),(0,2,expected_size,b"")),
             "invalid profile14 asset begin receipt")
         if result[1]==2:
-            after=self.profile14_asset_status(name)
+            after=status_reader(name)
             if after["canonical_state"]!=2:
                 raise ValueError("profile14 idempotent begin without READY")
             return dict(status=after,uploaded=False,idempotent=True)
@@ -479,10 +583,16 @@ class Client:
             self._profile14_mutation(words(0x217,asset_id)),
             ((0,2,expected_size,b""),),
             "invalid profile14 asset finish receipt")
-        after=self.profile14_asset_status(name)
+        after=status_reader(name)
         if after["canonical_state"]!=2 or after["observed_sha256"]!=expected_sha.hex():
             raise ValueError("profile14 asset not READY after finish")
         return dict(status=after,uploaded=True,idempotent=False)
+    def profile14_stage_asset(self,name,path):
+        return self._profile14_stage_asset(name,path,LD14_ASSETS,
+            self.profile14_asset_status)
+    def profile14_stage_diagnostic_asset(self,name,path):
+        return self._profile14_stage_asset(name,path,LD14_DIAGNOSTIC_ASSETS,
+            self.profile14_diagnostic_asset_status)
     def profile14_asset_abort(self):
         result=self._profile14_mutation(words(0x218))
         if result[0] or result[1] or result[3] or result[2]>3:
@@ -676,9 +786,19 @@ def main():
     asset_stage.add_argument("asset",choices=tuple(LD14_ASSETS))
     asset_stage.add_argument("file",type=Path)
     s.add_parser("profile14-assets-abort")
+    diagnostic_assets=s.add_parser("profile14-diagnostic-assets-status")
+    diagnostic_assets.add_argument("asset",nargs="?",
+        choices=("all",*LD14_DIAGNOSTIC_ASSETS),default="all")
+    diagnostic_stage=s.add_parser("profile14-stage-diagnostic-asset")
+    diagnostic_stage.add_argument("asset",choices=tuple(LD14_DIAGNOSTIC_ASSETS))
+    diagnostic_stage.add_argument("file",type=Path)
+    s.add_parser("profile14-diagnostic-assets-abort")
     s.add_parser("linux-direct14-start")
     s.add_parser("linux-direct14-status")
     s.add_parser("linux-direct14-snapshot")
+    s.add_parser("linux-direct14-diagnostic-start")
+    s.add_parser("linux-direct14-diagnostic-status")
+    s.add_parser("linux-direct14-diagnostic-snapshot")
     s.add_parser("abort")
     s.add_parser("reload")
     s.add_parser("reboot")
@@ -753,6 +873,20 @@ def main():
         elif a.cmd=="profile14-assets-abort":
             import json
             print(json.dumps(c.profile14_asset_abort(),sort_keys=True))
+        elif a.cmd=="profile14-diagnostic-assets-status":
+            import json
+            names=(tuple(LD14_DIAGNOSTIC_ASSETS) if a.asset=="all" else
+                   (a.asset,))
+            result={name:c.profile14_diagnostic_asset_status(name)
+                    for name in names}
+            print(json.dumps(result,sort_keys=True))
+        elif a.cmd=="profile14-stage-diagnostic-asset":
+            import json
+            print(json.dumps(c.profile14_stage_diagnostic_asset(
+                a.asset,a.file),sort_keys=True))
+        elif a.cmd=="profile14-diagnostic-assets-abort":
+            import json
+            print(json.dumps(c.profile14_asset_abort(),sort_keys=True))
         elif a.cmd=="linux-direct14-start":
             import json
             result=c.linux_direct14_start();expected_disconnect=True
@@ -763,6 +897,16 @@ def main():
         elif a.cmd=="linux-direct14-snapshot":
             import json
             print(json.dumps(c.linux_direct14_snapshot(),sort_keys=True))
+        elif a.cmd=="linux-direct14-diagnostic-start":
+            import json
+            result=c.linux_direct14_diagnostic_start();expected_disconnect=True
+            print(json.dumps(result,sort_keys=True))
+        elif a.cmd=="linux-direct14-diagnostic-status":
+            import json
+            print(json.dumps(c.linux_direct14_diagnostic_status(),sort_keys=True))
+        elif a.cmd=="linux-direct14-diagnostic-snapshot":
+            import json
+            print(json.dumps(c.linux_direct14_diagnostic_snapshot(),sort_keys=True))
         elif a.cmd=="pcie-fps":
             import json
             from pcie_readiness import fps_report

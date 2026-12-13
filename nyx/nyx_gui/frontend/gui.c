@@ -68,6 +68,11 @@ extern lv_res_t launch_payload(lv_obj_t *list);
 
 static bool disp_init_done = false;
 static bool do_auto_reload = false;
+#ifdef EXO_R228_PROFILE14_DIAGNOSTIC
+/* Full-fan fail-safe survives the blocked job and subsequent GUI ticks.  It
+ * is released only after checked CPU cleanup and a fresh sensor sample. */
+static bool exo_linux_direct14_fan_hold = false;
+#endif
 
 lv_style_t hint_small_style;
 lv_style_t hint_small_style_white;
@@ -1956,6 +1961,9 @@ static void _update_status_bar(void *params)
 
 	// Enable fan if more than 41 oC.
 	u32 soc_temp_dec = soc_temp >> 8;
+#ifdef EXO_R228_PROFILE14_DIAGNOSTIC
+	if (!exo_linux_direct14_fan_hold)
+#endif
 	fan_set_from_temp(soc_temp_dec);
 
 	if (!label)
@@ -3528,6 +3536,9 @@ static int _exo_run_r227(lv_obj_t *label,u32 *snapshot)
 #include "../../../exoboot/remote/linux_direct14.h"
 #include "../../../exoboot/remote/linux_direct14_lab.h"
 #include "../../../exoboot/remote/linux_direct14_transaction.h"
+#ifdef EXO_R228_PROFILE14_DIAGNOSTIC
+#include "../../../exoboot/remote/linux_direct14_diagnostic.h"
+#endif
 #include "../../../exoboot/remote/meapi_admin.h"
 #include "../../../exoboot/core/sha256_stream.h"
 #include "../../../bootloader/skrillex_r228_profile13_platform_ownership.h"

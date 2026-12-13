@@ -10,6 +10,8 @@ on:
       - 'bdk/soc/bpmp.c'
       - 'bdk/soc/bpmp_p0_observe.h'
       - 'bdk/soc/ccplex.c'
+      - 'bdk/thermal/tmp451.c'
+      - 'bdk/thermal/tmp451.h'
       - 'bdk/storage/**'
       - 'bdk/usb/usb_gadget_exr.c'
       - 'bdk/usb/usbd.h'
@@ -17,6 +19,7 @@ on:
       - 'exoboot/core/p0_*.h'
       - 'exoboot/core/sha256_stream.h'
       - 'exoboot/remote/linux_direct14*.h'
+      - 'docs/exoboot-linux-direct14-diagnostic-v2.md'
       - 'exoboot/remote/meapi_admin.h'
       - 'exoboot/remote/meapi_link.h'
       - 'nyx/Makefile'
@@ -27,6 +30,8 @@ on:
       - 'tests/exoboot_sha256_stream.c'
       - 'tests/exoboot_meapi_link.c'
       - 'tests/test_meapi_linux_direct14.py'
+      - 'tests/test_meapi_linux_direct14_diagnostic.py'
+      - 'tests/test_linux_direct14_diagnostic_source.py'
       - 'tools/exoboot/meapi_admin.py'
   pull_request:
     paths:
@@ -38,6 +43,8 @@ on:
       - 'bdk/soc/bpmp.c'
       - 'bdk/soc/bpmp_p0_observe.h'
       - 'bdk/soc/ccplex.c'
+      - 'bdk/thermal/tmp451.c'
+      - 'bdk/thermal/tmp451.h'
       - 'bdk/storage/**'
       - 'bdk/usb/usb_gadget_exr.c'
       - 'bdk/usb/usbd.h'
@@ -45,6 +52,7 @@ on:
       - 'exoboot/core/p0_*.h'
       - 'exoboot/core/sha256_stream.h'
       - 'exoboot/remote/linux_direct14*.h'
+      - 'docs/exoboot-linux-direct14-diagnostic-v2.md'
       - 'exoboot/remote/meapi_admin.h'
       - 'exoboot/remote/meapi_link.h'
       - 'nyx/Makefile'
@@ -55,6 +63,8 @@ on:
       - 'tests/exoboot_sha256_stream.c'
       - 'tests/exoboot_meapi_link.c'
       - 'tests/test_meapi_linux_direct14.py'
+      - 'tests/test_meapi_linux_direct14_diagnostic.py'
+      - 'tests/test_linux_direct14_diagnostic_source.py'
       - 'tools/exoboot/meapi_admin.py'
 permissions:
   contents: read
@@ -73,14 +83,18 @@ jobs:
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_linux_direct14.c -o /tmp/ld14
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_linux_direct14_lab.c -o /tmp/ld14-lab
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_linux_direct14_transaction.c -o /tmp/ld14-tx
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_linux_direct14_diagnostic.c -o /tmp/ld14-diag
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_sha256_stream.c -lcrypto -o /tmp/sha-stream
           cc -std=c11 -O2 -Wall -Wextra -Werror -DEXO_R228_PROFILE14_LAB tests/exoboot_meapi_link.c -o /tmp/meapi-link
           /tmp/ld14
           /tmp/ld14-lab
           /tmp/ld14-tx
+          /tmp/ld14-diag
           /tmp/sha-stream
           /tmp/meapi-link
-          python3 -B -m unittest tests.test_meapi_linux_direct14 -v
+          python3 -B -m unittest tests.test_meapi_linux_direct14 \
+            tests.test_meapi_linux_direct14_diagnostic \
+            tests.test_linux_direct14_diagnostic_source -v
       - name: GCC and Clang sanitizers
         shell: bash
         run: |
@@ -137,6 +151,28 @@ jobs:
           } > build/r228-profile14-receipt/PROFILE14_LINK.txt
           test -s build/r228-profile14-receipt/PROFILE14_LINK.txt
           sha256sum output/nyx.bin
+          test "$(sha256sum output/nyx.bin | cut -d' ' -f1)" = \
+            ae23c9819c1462de7009da6701b75e59821eeeb0bdecf9b479c025f250f97617
+      - name: Link isolated profile14 diagnostic v2 image
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$DEVKITARM/bin:$PATH"
+          make -C nyx clean
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 \
+            EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE14_DIAGNOSTIC=1
+          test -s output/nyx.bin
+          "$DEVKITARM/bin/arm-none-eabi-objdump" -dr build/nyx/gui.o | \
+            grep -E 'R_ARM_CALL[[:space:]]+fan_set_duty$'
+          "$DEVKITARM/bin/arm-none-eabi-objdump" -dr build/nyx/gui.o | \
+            grep -E 'R_ARM_CALL[[:space:]]+tmp451_get_soc_temp_checked$'
+          {
+            printf 'nyx_bytes=%s\n' "$(stat -c %s output/nyx.bin)"
+            printf 'nyx_sha256=%s\n' "$(sha256sum output/nyx.bin | cut -d' ' -f1)"
+            printf 'management_version=2\ntimeout_ms=600000\nfan_duty=235\nthermal_limit_c=70\n'
+          } > build/r228-profile14-receipt/PROFILE14_DIAGNOSTIC_LINK.txt
+          test "$(sha256sum output/nyx.bin | cut -d' ' -f1)" = \
+            dc06e5c52ecf5bd24f392a097f2361aeea1b908a120c0784fe6220e6083f10c6
       - name: Prove default and physical profile7 remain byte-identical
         shell: bash
         run: |
@@ -173,7 +209,8 @@ jobs:
           printf 'source_commit=%s\nworkflow_run=%s\nrun_attempt=%s\ncompiler=%s\nprofile=14\nqualification=lab-build-only\nphysical_switch=not-run\ntimeout_ms=600000\npoll_ms=100\nnyx_bytes=%s\nnyx_sha256=%s\n' \
             "$source_sha" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$compiler" \
             "$firmware_size" "$firmware_sha" > BUILD_INFO.txt
-          sha256sum BUILD_INFO.txt PROFILE14_LINK.txt > RECEIPT_SHA256SUMS
+          sha256sum BUILD_INFO.txt PROFILE14_LINK.txt \
+            PROFILE14_DIAGNOSTIC_LINK.txt > RECEIPT_SHA256SUMS
           sha256sum --strict --check RECEIPT_SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
@@ -181,6 +218,7 @@ jobs:
           path: |
             build/r228-profile14-receipt/BUILD_INFO.txt
             build/r228-profile14-receipt/PROFILE14_LINK.txt
+            build/r228-profile14-receipt/PROFILE14_DIAGNOSTIC_LINK.txt
             build/r228-profile14-receipt/RECEIPT_SHA256SUMS
           if-no-files-found: error
           retention-days: 7
