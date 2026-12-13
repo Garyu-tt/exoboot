@@ -669,16 +669,24 @@ void exo_usb_watchdog_status(u32 *completed,u32 *overruns,u32 *max_ms)
     *overruns=passive_watchdog.overruns;
     *max_ms=passive_watchdog.max_ms;
 }
+#if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
 /* Kept as a source-level qualification hook. No UI, USB or network caller.
- * Production builds cannot arm the hardware timer. */
+ * The receipt is supplied by an independent lab qualifier and is consumed
+ * by the next guarded poll. Production builds cannot arm the timer. */
+bool exo_usb_watchdog_request_trial(const struct mw_trial_receipt *receipt)
+{
+    if(passive.phase==EXOP_OFF&&mux_link.phase==ML_OFF)return false;
+    return mw_request_trial(&passive_watchdog,receipt,
+        MW_PROVIDER_WDT4_TMR9_PMCRESET,PASSIVE_WDT_OPS,&exo_wdt_lease);
+}
+#else
+/* Preserve the production ABI and implementation when the lab candidate is
+ * absent. There is deliberately no receipt or arm path in this build. */
 bool exo_usb_watchdog_request_trial(void)
 {
-#if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
-    return mw_request_trial(&passive_watchdog,passive.phase!=EXOP_OFF||mux_link.phase!=ML_OFF);
-#else
     return false;
-#endif
 }
+#endif
 static int passive_result(int r)
 {
     return r==USB_RES_OK?EXOP_OK:r==USB_ERROR_TIMEOUT?EXOP_WAIT:EXOP_FAIL;
