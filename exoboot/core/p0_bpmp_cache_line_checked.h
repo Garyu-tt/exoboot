@@ -20,7 +20,8 @@ enum exo_p0_bpmp_cache_line_flag {
     EXO_P0_BPMP_LINE_REQUEST_ISSUED = 1u << 6,
     EXO_P0_BPMP_LINE_FINAL_READ = 1u << 7,
     EXO_P0_BPMP_LINE_FINAL_ADDRESS_MATCHED = 1u << 8,
-    EXO_P0_BPMP_LINE_FINAL_CLEAR = 1u << 9
+    EXO_P0_BPMP_LINE_FINAL_CLEAR_ATTEMPTED = 1u << 9,
+    EXO_P0_BPMP_LINE_FINAL_CLEAR_VERIFIED = 1u << 10
 };
 
 enum exo_p0_bpmp_cache_line_failure {
@@ -38,6 +39,8 @@ enum exo_p0_bpmp_cache_line_failure {
     EXO_P0_BPMP_LINE_FAILURE_FINAL_ADDRESS_MISMATCH,
     EXO_P0_BPMP_LINE_FAILURE_TERMINAL_ERROR,
     EXO_P0_BPMP_LINE_FAILURE_DONE_MISSING,
+    EXO_P0_BPMP_LINE_FAILURE_FINAL_CLEAR_READ,
+    EXO_P0_BPMP_LINE_FAILURE_FINAL_CLEAR_STUCK,
     EXO_P0_BPMP_LINE_FAILURE_WAIT
 };
 
@@ -64,6 +67,7 @@ struct exo_p0_bpmp_cache_line_receipt {
     uint32_t final_config;
     uint32_t final_events;
     uint32_t final_address;
+    uint32_t post_clear_events;
     uint32_t request;
     uint32_t flags;
     uint32_t clear_count;
@@ -106,13 +110,33 @@ static inline enum exo_p0_wait_result exo_p0_bpmp_cache_line_result(
     return result;
 }
 
-static inline void exo_p0_bpmp_cache_line_final_clear(
+static inline enum exo_p0_bpmp_cache_line_failure
+exo_p0_bpmp_cache_line_final_clear(
     const struct exo_p0_bpmp_cache_line_ops *ops, void *context,
     uint32_t terminal, struct exo_p0_bpmp_cache_line_receipt *receipt)
 {
     ops->clear(context, terminal);
     ++receipt->clear_count;
-    receipt->flags |= EXO_P0_BPMP_LINE_FINAL_CLEAR;
+    receipt->flags |= EXO_P0_BPMP_LINE_FINAL_CLEAR_ATTEMPTED;
+    receipt->post_clear_events = ops->events(context);
+    if (receipt->post_clear_events == UINT32_MAX)
+        return EXO_P0_BPMP_LINE_FAILURE_FINAL_CLEAR_READ;
+    if (receipt->post_clear_events & terminal)
+        return EXO_P0_BPMP_LINE_FAILURE_FINAL_CLEAR_STUCK;
+    receipt->flags |= EXO_P0_BPMP_LINE_FINAL_CLEAR_VERIFIED;
+    return EXO_P0_BPMP_LINE_FAILURE_NONE;
+}
+
+static inline enum exo_p0_wait_result
+exo_p0_bpmp_cache_line_fail_after_clear(
+    const struct exo_p0_bpmp_cache_line_ops *ops, void *context,
+    uint32_t terminal, struct exo_p0_bpmp_cache_line_receipt *receipt,
+    enum exo_p0_bpmp_cache_line_failure failure)
+{
+    enum exo_p0_bpmp_cache_line_failure cleanup =
+        exo_p0_bpmp_cache_line_final_clear(ops, context, terminal, receipt);
+    return exo_p0_bpmp_cache_line_result(receipt, EXO_P0_WAIT_READ_FAULT,
+        cleanup == EXO_P0_BPMP_LINE_FAILURE_NONE ? failure : cleanup);
 }
 
 /* Perform exactly BPMP INVALID_LINE for one 32-byte DRAM line. The request
@@ -120,7 +144,9 @@ static inline void exo_p0_bpmp_cache_line_final_clear(
  * when BPMP_CACHE_MAINT_ADDR is readable; an exact readback is then required
  * both before and after the bounded transaction. Stale DONE/ERROR bits must
  * clear before the request. ERROR wins over DONE, and once the first clear is
- * attempted a final clear is issued on every return path. */
+ * attempted a final clear and its post-clear observation are issued on every
+ * return path. A transaction cannot succeed unless that final clear is
+ * observed to remove both terminal bits. */
 static inline enum exo_p0_wait_result exo_p0_bpmp_cache_invalid_line_checked(
     const struct exo_p0_bpmp_cache_line_ops *ops, void *context,
     uint32_t address, uint32_t enabled, uint32_t done, uint32_t error,
@@ -138,6 +164,7 @@ static inline enum exo_p0_wait_result exo_p0_bpmp_cache_invalid_line_checked(
             .final_config = UINT32_MAX,
             .final_events = UINT32_MAX,
             .final_address = UINT32_MAX,
+            .post_clear_events = UINT32_MAX,
             .request = EXO_P0_BPMP_CACHE_INVALID_LINE_REQUEST,
             .result = EXO_P0_WAIT_INVALID,
             .failure = EXO_P0_BPMP_LINE_FAILURE_ARGUMENT
@@ -178,14 +205,12 @@ static inline enum exo_p0_wait_result exo_p0_bpmp_cache_invalid_line_checked(
     receipt->armed_events = events;
     if (config == UINT32_MAX || events == UINT32_MAX ||
         !(config & enabled)) {
-        exo_p0_bpmp_cache_line_final_clear(ops, context, terminal, receipt);
-        return exo_p0_bpmp_cache_line_result(receipt, EXO_P0_WAIT_READ_FAULT,
-            EXO_P0_BPMP_LINE_FAILURE_ARMED_READ);
+        return exo_p0_bpmp_cache_line_fail_after_clear(ops, context,
+            terminal, receipt, EXO_P0_BPMP_LINE_FAILURE_ARMED_READ);
     }
     if (events & terminal) {
-        exo_p0_bpmp_cache_line_final_clear(ops, context, terminal, receipt);
-        return exo_p0_bpmp_cache_line_result(receipt, EXO_P0_WAIT_READ_FAULT,
-            EXO_P0_BPMP_LINE_FAILURE_STALE_TERMINAL);
+        return exo_p0_bpmp_cache_line_fail_after_clear(ops, context,
+            terminal, receipt, EXO_P0_BPMP_LINE_FAILURE_STALE_TERMINAL);
     }
     receipt->flags |= EXO_P0_BPMP_LINE_ARMED_READ;
 
@@ -195,15 +220,12 @@ static inline enum exo_p0_wait_result exo_p0_bpmp_cache_invalid_line_checked(
         receipt->flags |= EXO_P0_BPMP_LINE_READBACK_SUPPORTED;
         receipt->observed_address = ops->address(context);
         if (receipt->observed_address == UINT32_MAX) {
-            exo_p0_bpmp_cache_line_final_clear(ops, context, terminal, receipt);
-            return exo_p0_bpmp_cache_line_result(receipt,
-                EXO_P0_WAIT_READ_FAULT,
-                EXO_P0_BPMP_LINE_FAILURE_ADDRESS_READ);
+            return exo_p0_bpmp_cache_line_fail_after_clear(ops, context,
+                terminal, receipt, EXO_P0_BPMP_LINE_FAILURE_ADDRESS_READ);
         }
         if (receipt->observed_address != address) {
-            exo_p0_bpmp_cache_line_final_clear(ops, context, terminal, receipt);
-            return exo_p0_bpmp_cache_line_result(receipt,
-                EXO_P0_WAIT_READ_FAULT,
+            return exo_p0_bpmp_cache_line_fail_after_clear(ops, context,
+                terminal, receipt,
                 EXO_P0_BPMP_LINE_FAILURE_ADDRESS_MISMATCH);
         }
         receipt->flags |= EXO_P0_BPMP_LINE_ADDRESS_MATCHED;
@@ -227,7 +249,11 @@ static inline enum exo_p0_wait_result exo_p0_bpmp_cache_invalid_line_checked(
     if (ops->address)
         receipt->final_address = ops->address(context);
     receipt->flags |= EXO_P0_BPMP_LINE_FINAL_READ;
-    exo_p0_bpmp_cache_line_final_clear(ops, context, terminal, receipt);
+    enum exo_p0_bpmp_cache_line_failure cleanup =
+        exo_p0_bpmp_cache_line_final_clear(ops, context, terminal, receipt);
+    if (cleanup != EXO_P0_BPMP_LINE_FAILURE_NONE)
+        return exo_p0_bpmp_cache_line_result(receipt,
+            EXO_P0_WAIT_READ_FAULT, cleanup);
 
     if (receipt->final_config == UINT32_MAX ||
         receipt->final_events == UINT32_MAX ||

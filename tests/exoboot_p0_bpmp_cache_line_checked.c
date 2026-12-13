@@ -25,6 +25,7 @@ struct mock {
     unsigned address_fault_at;
     unsigned address_mismatch_at;
     unsigned drop_done_at;
+    unsigned stuck_clear_at;
     enum mode mode;
     int stopped_clock;
     int stuck_clear;
@@ -75,7 +76,7 @@ static void clear(void *opaque, uint32_t mask)
 {
     struct mock *mock = opaque;
     ++mock->clears;
-    if (!mock->stuck_clear)
+    if (!mock->stuck_clear && mock->stuck_clear_at != mock->clears)
         mock->events &= ~mask;
     if (mock->disable_on_clear && mock->clears == 1)
         mock->config = 0;
@@ -136,7 +137,8 @@ int main(void)
     CHECK(receipt.requested_address == line &&
         receipt.observed_address == line && receipt.final_address == line);
     CHECK(receipt.initial_events == (DONE | ERROR) &&
-        receipt.armed_events == 0 && receipt.final_events == DONE);
+        receipt.armed_events == 0 && receipt.final_events == DONE &&
+        receipt.post_clear_events == 0);
     CHECK(receipt.clear_count == 2 && mock.clears == 2 &&
         mock.address_writes == 1 && mock.requests == 1);
     CHECK(mock.request == EXO_P0_BPMP_CACHE_INVALID_LINE_REQUEST);
@@ -149,7 +151,8 @@ int main(void)
         EXO_P0_BPMP_LINE_REQUEST_ISSUED |
         EXO_P0_BPMP_LINE_FINAL_READ |
         EXO_P0_BPMP_LINE_FINAL_ADDRESS_MATCHED |
-        EXO_P0_BPMP_LINE_FINAL_CLEAR));
+        EXO_P0_BPMP_LINE_FINAL_CLEAR_ATTEMPTED |
+        EXO_P0_BPMP_LINE_FINAL_CLEAR_VERIFIED));
     CHECK(mock.events == 0);
 
     mock = (struct mock){ .config = ENABLED, .mode = COMPLETE };
@@ -195,7 +198,7 @@ int main(void)
     CHECK(receipt.clear_count == 2 && !mock.requests);
 
     mock = (struct mock){ .config = ENABLED, .events = DONE,
-        .mode = COMPLETE, .stuck_clear = 1 };
+        .mode = COMPLETE, .stuck_clear_at = 1 };
     CHECK(run(&mock, line, 20, 20, &receipt) == EXO_P0_WAIT_READ_FAULT);
     CHECK(receipt.failure == EXO_P0_BPMP_LINE_FAILURE_STALE_TERMINAL);
     CHECK(receipt.clear_count == 2 && mock.clears == 2 && !mock.requests);
@@ -223,7 +226,28 @@ int main(void)
     CHECK(run(&mock, line, 20, 20, &receipt) == EXO_P0_WAIT_READ_FAULT);
     CHECK(receipt.failure == EXO_P0_BPMP_LINE_FAILURE_TERMINAL_ERROR);
     CHECK(receipt.final_events == (DONE | ERROR));
-    CHECK(receipt.clear_count == 2 && mock.requests == 1 && mock.events == 0);
+    CHECK(receipt.post_clear_events == 0 && receipt.clear_count == 2 &&
+        mock.requests == 1 && mock.events == 0);
+
+    mock = (struct mock){ .config = ENABLED, .mode = COMPLETE,
+        .stuck_clear_at = 2 };
+    CHECK(run(&mock, line, 20, 20, &receipt) == EXO_P0_WAIT_READ_FAULT);
+    CHECK(receipt.failure == EXO_P0_BPMP_LINE_FAILURE_FINAL_CLEAR_STUCK);
+    CHECK(receipt.final_events == DONE && receipt.post_clear_events == DONE);
+    CHECK((receipt.flags & EXO_P0_BPMP_LINE_FINAL_CLEAR_ATTEMPTED) != 0);
+    CHECK((receipt.flags & EXO_P0_BPMP_LINE_FINAL_CLEAR_VERIFIED) == 0);
+    CHECK(receipt.clear_count == 2 && mock.requests == 1 &&
+        mock.events == DONE);
+
+    mock = (struct mock){ .config = ENABLED, .mode = COMPLETE,
+        .event_fault_at = 5 };
+    CHECK(run(&mock, line, 20, 20, &receipt) == EXO_P0_WAIT_READ_FAULT);
+    CHECK(receipt.failure == EXO_P0_BPMP_LINE_FAILURE_FINAL_CLEAR_READ);
+    CHECK(receipt.post_clear_events == UINT32_MAX);
+    CHECK((receipt.flags & EXO_P0_BPMP_LINE_FINAL_CLEAR_ATTEMPTED) != 0);
+    CHECK((receipt.flags & EXO_P0_BPMP_LINE_FINAL_CLEAR_VERIFIED) == 0);
+    CHECK(receipt.clear_count == 2 && mock.requests == 1 &&
+        mock.events == 0);
 
     mock = (struct mock){ .config = ENABLED, .mode = PENDING };
     CHECK(run(&mock, line, 4, 20, &receipt) == EXO_P0_WAIT_DEADLINE);
