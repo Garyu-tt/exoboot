@@ -8,7 +8,13 @@
 #include "linux_direct14.h"
 
 enum {
+#if defined(EXO_R228_PROFILE14_CACHE_MMU)
+    LINUX_DIRECT14_DIAGNOSTIC_VERSION = 3,
+    LINUX_DIRECT14_PROGRESS_PHASE_MAX = 19,
+#else
     LINUX_DIRECT14_DIAGNOSTIC_VERSION = 2,
+    LINUX_DIRECT14_PROGRESS_PHASE_MAX = 16,
+#endif
     LINUX_DIRECT14_DIAGNOSTIC_FAN_DUTY = 235,
     LINUX_DIRECT14_DIAGNOSTIC_THERMAL_PERIOD_MS = 5000,
     /* Conservative project cutoff, not a Tegra210 silicon limit. */
@@ -19,6 +25,12 @@ enum {
     LINUX_DIRECT14_PROGRESS_WORD = 88,
     LINUX_DIRECT14_PROGRESS_WORDS = 8,
     LINUX_DIRECT14_PROGRESS_CRC_WORD = 95
+};
+
+enum linux_direct14_cache_mmu_phase {
+    LINUX_DIRECT14_PROGRESS_MMU_BEGIN = 17,
+    LINUX_DIRECT14_PROGRESS_MMU_READY = 18,
+    LINUX_DIRECT14_PROGRESS_MMU_FAILED = 19
 };
 
 #define LINUX_DIRECT14_PROGRESS_MAGIC UINT32_C(0x3250444c) /* "LDP2" */
@@ -68,7 +80,8 @@ static inline int linux_direct14_progress_decode(const uint32_t *snapshot,
     uint32_t phase_status =
         snapshot[LINUX_DIRECT14_PROGRESS_PHASE_STATUS];
     uint32_t phase = phase_status & 0xffu;
-    if ((phase_status & UINT32_C(0xffff0000)) || !phase || phase > 16)
+    if ((phase_status & UINT32_C(0xffff0000)) || !phase ||
+        phase > LINUX_DIRECT14_PROGRESS_PHASE_MAX)
         return 0;
     progress->sequence = snapshot[LINUX_DIRECT14_PROGRESS_SEQUENCE];
     progress->phase_status = snapshot[LINUX_DIRECT14_PROGRESS_PHASE_STATUS];
