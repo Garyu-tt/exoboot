@@ -1,0 +1,44 @@
+name: Exoboot Linux direct profile14 ABI
+on:
+  push:
+    paths:
+      - '.github/workflows/exoboot-linux-direct14-abi.yml'
+      - 'exoboot/remote/linux_direct14.h'
+      - 'tests/exoboot_linux_direct14.c'
+  pull_request:
+    paths:
+      - '.github/workflows/exoboot-linux-direct14-abi.yml'
+      - 'exoboot/remote/linux_direct14.h'
+      - 'tests/exoboot_linux_direct14.c'
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: >-
+          ${{ matrix.cc }} -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic
+          -fsanitize=address,undefined tests/exoboot_linux_direct14.c
+          -o /tmp/exoboot-linux-direct14
+      - run: /tmp/exoboot-linux-direct14
+  arm-compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: >-
+          "$DEVKITARM/bin/arm-none-eabi-gcc"
+          -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic
+          -ffreestanding -mcpu=arm7tdmi -marm
+          -c tests/exoboot_linux_direct14.c
+          -o /tmp/exoboot-linux-direct14.o
