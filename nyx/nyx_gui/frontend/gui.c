@@ -2560,6 +2560,7 @@ static lv_obj_t *exo_root_rows[EXO_LEGACY_COUNT];
 static unsigned exo_root_last[EXO_ROOT_COUNT];
 static struct {
 	lv_obj_t *title, *summary, *details;
+	lv_obj_t *page, *count, *hint;
 } exo_root_inspector[EXO_ROOT_COUNT];
 
 /* Read-only, bounded media inventory. Never auto-boot or create files.
@@ -4611,6 +4612,54 @@ static const char *_exo_root_detail(unsigned id)
 	}
 }
 
+/* The inspector has its own content coordinates and scroll range.
+ * Reflow only when the selected item's text actually changes. */
+static void _exo_inspector_reflow(unsigned slot)
+{
+	lv_obj_t *page = exo_root_inspector[slot].page;
+	if (!page) return;
+	lv_obj_t *labels[] = {
+		exo_root_inspector[slot].title, exo_root_inspector[slot].summary,
+		exo_root_inspector[slot].details, exo_root_inspector[slot].count,
+		exo_root_inspector[slot].hint
+	};
+	int y = 8;
+	for (unsigned i = 0; i < sizeof(labels) / sizeof(labels[0]); ++i)
+	{
+		if (!labels[i]) continue;
+		lv_obj_set_pos(labels[i], 12, y);
+		y += lv_obj_get_height(labels[i]) + (i == 2 ? 32 : 20);
+	}
+	lv_obj_t *scrl = lv_page_get_scrl(page);
+#if USE_LV_ANIMATION
+	lv_anim_del(scrl, (lv_anim_fp_t)lv_obj_set_y);
+#endif
+	/* New item starts at the beginning; revisiting the same item keeps
+	 * the reader's position because the selection path is idempotent. */
+	lv_page_set_scrl_height(page, y + 8);
+	lv_obj_set_y(scrl, 0);
+}
+
+static lv_obj_t *_exo_inspector_page(lv_obj_t *parent)
+{
+	static lv_style_t flat;
+	lv_style_copy(&flat, &lv_style_transp);
+	flat.body.padding.hor = 0;
+	flat.body.padding.ver = 0;
+	flat.body.padding.inner = 0;
+	lv_obj_t *page = lv_page_create(parent, NULL);
+	if (!page) return NULL;
+	lv_page_set_style(page, LV_PAGE_STYLE_BG, &flat);
+	lv_page_set_style(page, LV_PAGE_STYLE_SCRL, &flat);
+	lv_page_set_scrl_layout(page, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(page, false, false);
+	lv_obj_set_size(page, 420, EXO_VIEW_H - 108);
+	lv_obj_set_pos(page, 610, 96);
+	_exo_scroll_page(page);
+	lv_page_set_scroll_propagation(page, false);
+	return page;
+}
+
 static void _exo_root_select(unsigned root, unsigned id)
 {
 	if (root < EXO_ROOT_HOME || root >= EXO_PAGE_COUNT ||
@@ -4637,6 +4686,7 @@ static void _exo_root_select(unsigned root, unsigned id)
 	lv_label_set_text(exo_root_inspector[slot].title, name);
 	lv_label_set_text(exo_root_inspector[slot].summary, summary);
 	lv_label_set_text(exo_root_inspector[slot].details, detail);
+	_exo_inspector_reflow(slot);
 }
 
 static bool _exo_shell_target_live(lv_obj_t *target);
@@ -4667,6 +4717,7 @@ static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
 	_exo_menu_row_palette(&row_style, &row_active);
 
 	exo_ui_page(parent, name, summary);
+	lv_page_set_scrl_height(parent, lv_obj_get_height(parent));
 	/* Vertical boundary between the list and inspector. */
 	lv_obj_t *line = lv_cont_create(parent, NULL);
 	lv_cont_set_fit(line, false, false);
@@ -4715,11 +4766,25 @@ static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
 	char count_text[48];
 	s_printf(count_text, "%u sections", count);
 	unsigned slot = root - EXO_ROOT_HOME;
-	exo_root_inspector[slot].title = _exo_root_text(parent, name, &exo_heading, 622, 100, 376);
-	exo_root_inspector[slot].summary = _exo_root_text(parent, summary, &exo_sub, 622, 170, 376);
-	exo_root_inspector[slot].details = _exo_root_text(parent, "", &exo_sub, 622, 245, 376);
-	_exo_root_text(parent, count_text, &exo_row_text, 622, 465, 376);
-	_exo_root_text(parent, "A / tap: open section", &exo_sub, 622, 505, 376);
+	lv_obj_t *inspector = _exo_inspector_page(parent);
+	exo_root_inspector[slot].page = inspector;
+	if (inspector)
+	{
+		exo_root_inspector[slot].title = _exo_root_text(inspector, name, &exo_heading, 12, 8, 376);
+		exo_root_inspector[slot].summary = _exo_root_text(inspector, summary, &exo_sub, 12, 70, 376);
+		exo_root_inspector[slot].details = _exo_root_text(inspector, "", &exo_sub, 12, 145, 376);
+		exo_root_inspector[slot].count = _exo_root_text(inspector, count_text, &exo_row_text, 12, 365, 376);
+		exo_root_inspector[slot].hint = _exo_root_text(inspector, "A / tap: open section", &exo_sub, 12, 405, 376);
+	}
+	else
+	{
+		/* Retain read-only preview if the nested page cannot be allocated. */
+		exo_root_inspector[slot].title = _exo_root_text(parent, name, &exo_heading, 622, 100, 376);
+		exo_root_inspector[slot].summary = _exo_root_text(parent, summary, &exo_sub, 622, 170, 376);
+		exo_root_inspector[slot].details = _exo_root_text(parent, "", &exo_sub, 622, 245, 376);
+		_exo_root_text(parent, count_text, &exo_row_text, 622, 465, 376);
+		_exo_root_text(parent, "A / tap: open section", &exo_sub, 622, 505, 376);
+	}
 	unsigned first = exo_root_step(root, root, 1, 0, EXO_PAGE_COUNT);
 	_exo_root_select(root, first);
 }
