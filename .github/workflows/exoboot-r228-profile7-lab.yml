@@ -63,6 +63,7 @@ jobs:
     container: devkitpro/devkitarm:20260610
     steps:
       - uses: actions/checkout@v4
+        id: lab_checkout
         with:
           persist-credentials: false
       - name: Link bounded lab-only Nyx image
@@ -89,6 +90,7 @@ jobs:
             grep -E 'R_ARM_CALL[[:space:]]+bpmp_mmu_maintenance$'
           python3 - <<'PY'
           import os, subprocess
+          from pathlib import Path
           nm=os.path.join(os.environ["DEVKITARM"],"bin","arm-none-eabi-nm")
           rows=subprocess.check_output([nm,"-n","build/nyx/nyx.elf"],text=True).splitlines()
           symbols={parts[2]:int(parts[0],16) for row in rows
@@ -101,5 +103,44 @@ jobs:
           assert end-start==0x200000+1436
           assert end<=0x82000000
           print(f"R228 lab lease: {start:#010x}..{end:#010x} ({end-start:#x} bytes)")
+          receipt = Path("build/r228-profile7-receipt")
+          receipt.mkdir(exist_ok=True)
+          (receipt / "R228_LAYOUT.txt").write_text(
+              f"layout_start={start:#010x}\nlayout_end={end:#010x}\nlayout_bytes={end-start}\n",
+              encoding="ascii",
+          )
           PY
           sha256sum output/nyx.bin
+
+      - name: Record lab link evidence without publishing firmware
+        shell: bash
+        env:
+          CHECKED_OUT_SOURCE_SHA: ${{ steps.lab_checkout.outputs.commit }}
+        run: |
+          set -euo pipefail
+          source_sha=${CHECKED_OUT_SOURCE_SHA:?checkout did not return a commit}
+          test "$source_sha" = "$GITHUB_SHA"
+          compiler=$("$DEVKITARM/bin/arm-none-eabi-gcc" --version)
+          compiler=${compiler%%$'\n'*}
+          test -n "$compiler"
+          firmware_sha=$(sha256sum output/nyx.bin)
+          firmware_sha=${firmware_sha%% *}
+          firmware_size=$(stat -c %s output/nyx.bin)
+          test "$firmware_size" -gt 0
+          cd build/r228-profile7-receipt
+          test -s R228_LAYOUT.txt
+          printf 'source_commit=%s\nworkflow_run=%s\nrun_attempt=%s\ncompiler=%s\nprofile=7\nqualification=lab-build-only\nphysical_switch=not-run\nnyx_bytes=%s\nnyx_sha256=%s\n' \
+            "$source_sha" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$compiler" "$firmware_size" "$firmware_sha" > BUILD_INFO.txt
+          sha256sum BUILD_INFO.txt R228_LAYOUT.txt > RECEIPT_SHA256SUMS
+          sha256sum --strict --check RECEIPT_SHA256SUMS
+
+      - name: Upload the lab build receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: exoboot-r228-profile7-link-receipt-${{ github.run_attempt }}
+          path: |
+            build/r228-profile7-receipt/BUILD_INFO.txt
+            build/r228-profile7-receipt/R228_LAYOUT.txt
+            build/r228-profile7-receipt/RECEIPT_SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
