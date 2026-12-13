@@ -37,6 +37,9 @@
 #include "widgets/link_telemetry.h"
 #include "widgets/telemetry_registry.h"
 #include "widgets/telemetry_engine.h"
+#ifdef EXO_ACTMON_DIAG_EXPERIMENTAL
+#include "widgets/actmon_service.h"
+#endif
 #include "widgets/telemetry_wire.h"
 #include <libs/lvgl/lv_draw/lv_draw_line.h>
 #include <mem/heap.h>
@@ -5049,6 +5052,17 @@ static int32_t _exo_tm_u64(u64 value)
 {
     return value <= INT32_MAX ? (int32_t)value : EXO_TM_NA;
 }
+#ifdef EXO_ACTMON_DIAG_EXPERIMENTAL
+static struct exo_actmon_service exo_actmon_monitor;
+static void _exo_actmon_tick(void)
+{
+    unsigned allowed=disp_init_done&&!do_auto_reload&&
+        ((exo_tabview&&lv_tabview_get_tab_act(exo_tabview)==EXO_ROOT_HOME)||
+         (exo_passive_live&&exo_mux_trial));
+    exo_actmon_step(&exo_actmon_monitor,&exo_telemetry,get_tmr_ms(),allowed);
+}
+#endif
+
 static void _exo_tm_passive_sample(u32 now)
 {
     static sdmmc_io_totals_t prev[2];
@@ -5091,6 +5105,7 @@ static void _exo_tm_passive_sample(u32 now)
     TM(EXO_TM_SAMPLER_LAST_US,exo_telemetry_engine.started?_exo_tm_u64(exo_telemetry_engine.last_us):EXO_TM_NA);
     TM(EXO_TM_SAMPLER_PEAK_US,exo_telemetry_engine.started?_exo_tm_u64(exo_telemetry_engine.peak_us):EXO_TM_NA);
     TM(EXO_TM_SAMPLER_OVERRUNS,_exo_tm_u64(exo_telemetry_engine.overruns));
+#ifndef EXO_ACTMON_DIAG_EXPERIMENTAL
     u32 act_count=0;
     int act_ok=actmon_read_existing_count(ACTMON_DEV_CPU,&act_count);
     TM(EXO_TM_ACTMON_CPU_COUNT,act_ok?(int32_t)act_count:EXO_TM_NA);
@@ -5098,6 +5113,7 @@ static void _exo_tm_passive_sample(u32 now)
     TM(EXO_TM_ACTMON_MC_COUNT,act_ok?(int32_t)act_count:EXO_TM_NA);
     act_ok=actmon_read_existing_count(ACTMON_DEV_BPMP,&act_count);
     TM(EXO_TM_ACTMON_BPMP_COUNT,act_ok?(int32_t)act_count:EXO_TM_NA);
+#endif
     old_usb=usb;stamp=now;have=true;
 #undef TM
 }
@@ -5948,6 +5964,9 @@ void nyx_load_and_run()
 			tach_allowed = tach_allowed && exo_usb_linux_direct14_assets_idle();
 #endif
 			_exo_home_fan_tick(tach_allowed);
+#ifdef EXO_ACTMON_DIAG_EXPERIMENTAL
+			_exo_actmon_tick();
+#endif
 			usleep(400);
 		}
 	}
@@ -5972,6 +5991,9 @@ void nyx_load_and_run()
 			tach_allowed = tach_allowed && exo_usb_linux_direct14_assets_idle();
 #endif
 			_exo_home_fan_tick(tach_allowed);
+#ifdef EXO_ACTMON_DIAG_EXPERIMENTAL
+			_exo_actmon_tick();
+#endif
 
 			minerva_change_freq(FREQ_800);   // Takes 80 us.
 			usleep(125); // Min 20us.
