@@ -803,18 +803,16 @@ int main(void){
                        check=True)
         # Active capture stays outside normal UI and remote polling until
         # physical validation of ownership, timing and restoration.
-        active_call = r"\bactmon_diag_(?:capture|begin|poll|cancel)\b"
+        active_diagnostic = r"\bactmon_diag_(?:capture|begin|poll|cancel)\b"
         for path in (FRONT / "gui.c", ROOT / "bdk/usb/usb_gadget_exr.c"):
             with self.subTest(path=path.name):
-                self.assertNotRegex(path.read_text(), active_call)
+                self.assertNotRegex(path.read_text(), active_diagnostic)
 
     def test_r18_actmon_existing_counter_only(self):
         driver = (ROOT / "bdk/soc/actmon.c").read_text()
-        passive = function(driver, "int actmon_read_existing_count")
-        self.assertRegex(
-            passive, r"return\s+!actmon_diag_running\s*&&\s*actmon_read_count\(",
-        )
         read = function(driver, "static int actmon_read_count")
+        public = function(driver, "int actmon_read_existing_count")
+        self.assertIn("!actmon_diag_running && actmon_read_count", public)
         for guard in ("CLK_RST_CONTROLLER_CLK_OUT_ENB_V", "CLK_RST_CONTROLLER_RST_DEVICES_V",
                       "ACTMON_GLB_PERIOD_CTRL", "regs->count_weight", "ACTMON_DEV_ISTS_WHEN_OVERFLOW"):
             self.assertIn(guard, read)
