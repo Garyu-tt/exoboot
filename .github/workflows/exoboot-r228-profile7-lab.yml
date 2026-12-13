@@ -63,6 +63,7 @@ jobs:
     container: devkitpro/devkitarm:20260610
     steps:
       - uses: actions/checkout@v4
+        id: lab_checkout
         with:
           persist-credentials: false
       - name: Link bounded lab-only Nyx image
@@ -113,9 +114,11 @@ jobs:
 
       - name: Record lab link evidence without publishing firmware
         shell: bash
+        env:
+          CHECKED_OUT_SOURCE_SHA: ${{ steps.lab_checkout.outputs.commit }}
         run: |
           set -euo pipefail
-          source_sha=$(git rev-parse --verify HEAD)
+          source_sha=${CHECKED_OUT_SOURCE_SHA:?checkout did not return a commit}
           test "$source_sha" = "$GITHUB_SHA"
           compiler=$("$DEVKITARM/bin/arm-none-eabi-gcc" --version)
           compiler=${compiler%%$'\n'*}
