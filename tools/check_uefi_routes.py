@@ -56,8 +56,8 @@ class FirmwareRoutes(unittest.TestCase):
         gui = (FRONT / "gui.c").read_text()
         self.assertIn("lv_tabview_set_btns_hidden(tv, true);", gui)
         self.assertIn("lv_tabview_set_sliding(tv, false);", gui)
-        self.assertIn("lv_obj_set_size(tv, 1040, 592);", gui)
-        self.assertIn("lv_obj_set_pos(tv, 240, 64);", gui)
+        self.assertIn("lv_obj_set_size(tv, EXO_VIEW_W, EXO_VIEW_H);", gui)
+        self.assertIn("lv_obj_set_pos(tv, EXO_RAIL_W, EXO_HEADER_H);", gui)
         nav = gui.split("static void _exo_create_sidebar", 1)[1].split("static lv_res_t _save_options_action", 1)[0]
         self.assertIn("EXO_ROOT_ROUTES(EXO_ROOT_ENTRY)", nav)
         self.assertNotIn('#include "registry/sidebar_routes.inc"', nav)
