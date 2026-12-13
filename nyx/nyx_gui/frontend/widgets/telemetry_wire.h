@@ -15,8 +15,10 @@
 #define EXO_TM_WIRE_HISTORY_MAX 32u
 #define EXO_TM_WIRE_V1_COUNT 9u
 #define EXO_TM_WIRE_SNAPSHOT_BYTES (12u + 16u * EXO_TM_WIRE_V1_COUNT)
-#define EXO_TM_WIRE_V2_BYTES (12u + 16u * EXO_TM_COUNT)
-_Static_assert(EXO_TM_WIRE_V2_BYTES <= 500u, "MEAPI reply capacity");
+#define EXO_TM_WIRE_V2_COUNT 27u
+#define EXO_TM_WIRE_V2_BYTES (12u + 16u * EXO_TM_WIRE_V2_COUNT)
+#define EXO_TM_WIRE_V3_BYTES (12u + 16u * EXO_TM_COUNT)
+_Static_assert(EXO_TM_WIRE_V3_BYTES <= 500u, "MEAPI reply capacity");
 static inline void exo_tm_put32(uint8_t *p,uint32_t v)
 {
     for(unsigned i=0;i<4;i++) p[i]=(uint8_t)(v>>(8*i));
@@ -30,7 +32,7 @@ static inline void exo_tm_wire_sample(uint8_t *p,struct exo_tm_sample s)
 static inline size_t exo_tm_wire_snapshot_version(const struct exo_tm_registry *r,
     uint32_t version,uint32_t now,uint8_t *out,size_t cap)
 {
-    unsigned count=version==1?EXO_TM_WIRE_V1_COUNT:version==2?EXO_TM_COUNT:0;
+    unsigned count=version==1?EXO_TM_WIRE_V1_COUNT:version==2?EXO_TM_WIRE_V2_COUNT:version==3?EXO_TM_COUNT:0;
     size_t bytes=12u+16u*count;
     if(!r||!out||!count||cap<bytes)return 0;
     exo_tm_put32(out,version);
