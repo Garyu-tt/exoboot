@@ -11,6 +11,7 @@
 #include "../nyx/nyx_gui/frontend/widgets/ui_timing.h"
 #include "../nyx/nyx_gui/frontend/widgets/home_telemetry.h"
 #include "../bdk/thermal/fan_telemetry.h"
+#include "../nyx/nyx_gui/frontend/widgets/storage_telemetry.h"
 
 _Static_assert(EXO_PAGE_ABOUT == 0 && EXO_PAGE_BOOT == 1 &&
     EXO_PAGE_TOOLS == 2 && EXO_PAGE_HARDWARE == 3 &&
@@ -322,5 +323,19 @@ int main(void)
     assert(exo_fan_tach_read(&stopped, EXO_FAN_WINDOW_US, &stopped_rpm));
     assert(stopped_rpm == 0);
     printf("PASS: %u tachometer windows, wrap, gap rejection and zero observed speed\n", tach_cases);
+    unsigned storage_cases = 0;
+    for (uint32_t ms = 1000; ms <= 10000; ms += 1000)
+        for (uint32_t sectors = 0; sectors <= 200000; sectors += 1000) {
+            assert(exo_storage_rate(123456, 123456 + sectors, ms) ==
+                   (uint64_t)sectors * 500 / ms);
+            ++storage_cases;
+        }
+    assert(exo_storage_rate(100, 99, 1000) == EXO_STORAGE_RATE_NA);
+    assert(exo_storage_rate(0, 100, 999) == EXO_STORAGE_RATE_NA);
+    assert(exo_storage_rate(0, 100, 10001) == EXO_STORAGE_RATE_NA);
+    assert(exo_storage_rate(0, UINT64_MAX, 1000) == EXO_STORAGE_RATE_NA);
+    assert(exo_storage_rate(0, (uint64_t)UINT32_MAX * 2, 1000) == EXO_STORAGE_RATE_NA);
+    assert(exo_storage_rate(100, 100, 5000) == 0);
+    printf("PASS: %u logical storage rate cases and six boundaries\n", storage_cases);
     return 0;
 }
