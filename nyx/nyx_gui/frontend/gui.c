@@ -36,6 +36,7 @@
 #include "widgets/storage_telemetry.h"
 #include "widgets/link_telemetry.h"
 #include "widgets/telemetry_registry.h"
+#include "widgets/telemetry_wire.h"
 #include <libs/lvgl/lv_draw/lv_draw_line.h>
 #include <mem/heap.h>
 #include <thermal/tmp451.h>
@@ -156,6 +157,15 @@ static lv_obj_t *exo_status_links;
 static void _exo_status_update_links(void);
 static void _exo_home_sample(void);
 static struct exo_tm_registry exo_telemetry;
+
+static u32 _exo_telemetry_snapshot(u8 *out,u32 cap)
+{
+    return (u32)exo_tm_wire_snapshot(&exo_telemetry,get_tmr_ms(),out,cap);
+}
+static u32 _exo_telemetry_history(u32 id,u32 age,u32 limit,u32 anchor,u8 *out,u32 cap)
+{
+    return (u32)exo_tm_wire_history(&exo_telemetry,id,age,limit,anchor,get_tmr_ms(),out,cap);
+}
 static void _exo_link_render(void);
 
 static int _nyx_vic_configure(void)
@@ -5810,6 +5820,7 @@ void nyx_load_and_run()
 	}
 
 	exo_usb_admin_set_ui(_exo_admin_route,_exo_admin_power_allowed);
+	exo_usb_admin_set_telemetry(_exo_telemetry_snapshot,_exo_telemetry_history);
 	exo_usb_admin_set_pcie_evidence(_exo_admin_pcie_evidence);
 	exo_usb_admin_set_pcie_supplies(_exo_admin_pcie_supplies);
 	exo_usb_admin_set_uphy_clock(_exo_admin_uphy_clock);
