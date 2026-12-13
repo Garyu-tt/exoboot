@@ -4,6 +4,7 @@
 #include <string.h>
 #include "../nyx/nyx_gui/frontend/registry/root_routes.h"
 #include "../nyx/nyx_gui/frontend/widgets/menu_icons.h"
+#include "../nyx/nyx_gui/frontend/widgets/status_links.h"
 
 _Static_assert(EXO_PAGE_ABOUT == 0 && EXO_PAGE_BOOT == 1 &&
     EXO_PAGE_TOOLS == 2 && EXO_PAGE_HARDWARE == 3 &&
@@ -114,5 +115,21 @@ int main(void)
     assert(!exo_menu_icon_for(EXO_PAGE_COUNT));
     assert(!exo_menu_icon_for(~0u));
     printf("PASS: %u distinct antialiased icons, %u packed bytes\n", masks, masks * EXO_ICON_BYTES);
+    static const enum exo_link_service_state expected[8] = {
+        EXO_LINK_OFF, EXO_LINK_OFF, EXO_LINK_OFF, EXO_LINK_OFF,
+        EXO_LINK_WAIT, EXO_LINK_WAIT, EXO_LINK_DISCOVERY, EXO_LINK_MEAPI_READY
+    };
+    for (unsigned i = 0; i < 8; ++i) {
+        enum exo_link_service_state state =
+            exo_link_service_state((i >> 2) & 1, (i >> 1) & 1, i & 1);
+        assert(state == expected[i]);
+        assert(exo_link_service_label(state)[0]);
+    }
+    assert(!strcmp(exo_link_service_label(EXO_LINK_OFF), "USB: idle"));
+    assert(!strcmp(exo_link_service_label(EXO_LINK_WAIT), "USB: wait"));
+    assert(!strcmp(exo_link_service_label(EXO_LINK_DISCOVERY), "USB: ready"));
+    assert(!strcmp(exo_link_service_label(EXO_LINK_MEAPI_READY), "MEAPI: ready"));
+    assert(!strcmp(exo_link_service_label((enum exo_link_service_state)99), "USB: ?"));
+    puts("PASS: 8 passive service flag combinations; 5 label states");
     return 0;
 }
