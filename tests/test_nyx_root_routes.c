@@ -404,7 +404,12 @@ int main(void)
     uint8_t extended[EXO_TM_WIRE_V2_BYTES];
     exo_tm_publish(&wire_registry, EXO_TM_SAMPLER_OVERRUNS, 10, 7);
     assert(!exo_tm_wire_snapshot_version(&wire_registry,2,10,extended,sizeof extended-1));
-    assert(!exo_tm_wire_snapshot_version(&wire_registry,3,10,extended,sizeof extended));
+    assert(!exo_tm_wire_snapshot_version(&wire_registry,4,10,extended,sizeof extended));
+    uint8_t newest[EXO_TM_WIRE_V3_BYTES];
+    exo_tm_publish(&wire_registry, EXO_TM_STATUS_DUTY_PPM, 10, 3000);
+    assert(!exo_tm_wire_snapshot_version(&wire_registry,3,10,newest,sizeof newest-1));
+    assert(exo_tm_wire_snapshot_version(&wire_registry,3,10,newest,sizeof newest)==492);
+    assert(newest[0]==3 && newest[4]==30 && newest[476]==29 && newest[484]==0xb8 && newest[485]==0x0b && newest[488]==EXO_TM_VALID);
     assert(exo_tm_wire_snapshot_version(&wire_registry,2,10,extended,sizeof extended)==444);
     assert(extended[0]==2 && extended[4]==27 && extended[428]==26 && extended[436]==7 && extended[440]==EXO_TM_VALID);
     assert(wire[24] == EXO_TM_UNOBSERVED && wire[23] == 0x80);
