@@ -14,6 +14,7 @@
 #include "../nyx/nyx_gui/frontend/widgets/storage_telemetry.h"
 #include "../nyx/nyx_gui/frontend/widgets/link_telemetry.h"
 #include "../nyx/nyx_gui/frontend/widgets/telemetry_registry.h"
+#include "../nyx/nyx_gui/frontend/widgets/telemetry_wire.h"
 
 _Static_assert(EXO_PAGE_ABOUT == 0 && EXO_PAGE_BOOT == 1 &&
     EXO_PAGE_TOOLS == 2 && EXO_PAGE_HARDWARE == 3 &&
@@ -392,5 +393,26 @@ int main(void)
     assert(!exo_tm_due(&registry, EXO_TM_COUNT, 0));
     assert(exo_tm_read(&registry, EXO_TM_COUNT, 0).state == EXO_TM_UNOBSERVED);
     printf("PASS: %u timestamped telemetry history entries, wrap, failure and freshness\n", tm_cases);
+    uint8_t wire[400];
+    struct exo_tm_registry wire_registry = {0};
+    memset(wire, 0xa5, sizeof wire);
+    assert(!exo_tm_wire_snapshot(&wire_registry, 0, wire, EXO_TM_WIRE_SNAPSHOT_BYTES-1));
+    assert(wire[0] == 0xa5);
+    assert(exo_tm_wire_snapshot(&wire_registry, 0, wire, sizeof wire) == EXO_TM_WIRE_SNAPSHOT_BYTES);
+    assert(wire[0] == 1 && wire[4] == EXO_TM_COUNT);
+    assert(wire[24] == EXO_TM_UNOBSERVED && wire[23] == 0x80);
+    for (unsigned i=0;i<60;i++)
+        exo_tm_publish(&wire_registry, EXO_TM_BAT_UA, 1000+i*5000, -(int32_t)i);
+    assert(exo_tm_wire_history(&wire_registry, EXO_TM_BAT_UA, 0, 32, 0, 296000, wire, sizeof wire) == 400);
+    assert(wire[8] == 32 && wire[20] == (uint8_t)-59);
+    assert(exo_tm_wire_history(&wire_registry, EXO_TM_BAT_UA, 32, 32, 296000, 296000, wire, sizeof wire) == 352);
+    assert(wire[8] == 28 && wire[20] == (uint8_t)-27);
+    assert(!exo_tm_wire_history(&wire_registry, EXO_TM_BAT_UA, 32, 32, 295999, 296000, wire, sizeof wire));
+    assert(!exo_tm_wire_history(&wire_registry, EXO_TM_BAT_UA, 0, 33, 0, 296000, wire, sizeof wire));
+    assert(!exo_tm_wire_history(&wire_registry, EXO_TM_COUNT, 0, 32, 0, 296000, wire, sizeof wire));
+    assert(!exo_tm_wire_history(&wire_registry, EXO_TM_BAT_UA, 0, 32, 0, 296000, wire, 399));
+    exo_tm_publish(&wire_registry, EXO_TM_BAT_UA, 301000, -60);
+    assert(!exo_tm_wire_history(&wire_registry, EXO_TM_BAT_UA, 32, 32, 296000, 301000, wire, sizeof wire));
+    puts("PASS: telemetry wire size, signed value, paging, stale anchor and bounds");
     return 0;
 }
