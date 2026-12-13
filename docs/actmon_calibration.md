@@ -64,3 +64,31 @@ https://github.com/torvalds/linux/blob/master/arch/arm64/boot/dts/nvidia/tegra21
 The driver uses SoC-specific counter weights for memory activity. Its
 frequency-management counters are not proof of the semantics of the
 CPU/BPMP counters used in this diagnostic.
+
+## R24: bounded workload engine
+
+`bdk/soc/actmon_bench.h` provides an explicit begin/step/cancel interface
+for a diagnostic caller. It supports no-work baseline, dependent integer
+operations on the bootloader's BPMP, and volatile logical copying between
+two caller-owned disjoint scratch buffers (up to 64 KiB each).
+
+Each work step performs at most 64 iterations or copies 256 bytes. The
+driver lease starts before the workload timer, and the result is accepted
+only when both the benchmark and the underlying ACTMON timing checks pass.
+The receipt reports raw ACTMON counts with validity mask, elapsed wall time,
+measured workload-step wall time, slice count, logical bytes copied and
+checksum. It is not a calibrated reference: cache hits, interrupt time,
+other workloads, and the ACTMON 20 ms integration window are not isolated.
+The idle mode generates no benchmark workload, not necessarily an idle BPMP.
+
+Run the deterministic host regression:
+```sh
+python tools/check_actmon_bench.py
+```
+
+The benchmark is not yet invoked by Nyx, MEAPI or the boot path. Before
+enabling it on a device, provide a dedicated serialized diagnostic caller,
+allocated RAM-only scratch, fixed clock configuration, cancellation on every
+exit, and capture of independent references during the actual counter
+integration interval. No arbitrary memory addresses may come from a remote
+request. No boot media writes or GPU engine tests are performed.
