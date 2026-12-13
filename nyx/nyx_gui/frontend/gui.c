@@ -1537,6 +1537,7 @@ static void _exo_scroll_page(lv_obj_t *page)
 	scrollbar.body.padding.ver = EXO_SCROLL_INSET;
 	lv_page_set_style(page, LV_PAGE_STYLE_SB, &scrollbar);
 	lv_page_set_sb_mode(page, LV_SB_MODE_AUTO);
+	lv_page_enable_sb_drag(page);
 	lv_obj_set_drag(lv_page_get_scrl(page), true);
 	lv_obj_set_drag_throw(lv_page_get_scrl(page), true);
 }
