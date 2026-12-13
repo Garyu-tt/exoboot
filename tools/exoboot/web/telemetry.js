@@ -10,9 +10,9 @@
     "Fan command","Fan tachometer","Firmware heap used","Firmware heap span","Configured DRAM","VPR",
     "SD capacity","eMMC user capacity","SD logical read","SD logical write","eMMC logical read","eMMC logical write",
     "Passive USB RX","Passive USB TX","USB bulk poll failures","Sampler last elapsed","Sampler peak elapsed","Sampler budget overruns",
-    "ACTMON CPU weighted count","ACTMON MC weighted count","Status task elapsed share"];
+    "ACTMON CPU weighted count","ACTMON MC weighted count","Status task elapsed share","ACTMON BPMP weighted count"];
   const units = ["°C","mV","mA","W","ms","°C","MHz","MHz","MHz",
-    "%","RPM","KiB","KiB","MiB","MiB","MiB","MiB","KiB/s","KiB/s","KiB/s","KiB/s","B/s","B/s","count","ms","ms","count","count","count","%"];
+    "%","RPM","KiB","KiB","MiB","MiB","MiB","MiB","KiB/s","KiB/s","KiB/s","KiB/s","B/s","B/s","count","ms","ms","count","count","count","%","count"];
   function clear(message) {
     epoch=null; schema=null; rows.clear(); grid.replaceChildren(); status.textContent=message;
     exportButton.disabled=true;
@@ -57,8 +57,8 @@
       typeof data.available!=="boolean")throw Error("Invalid telemetry response");
     if(!data.available)return null;
     const s=data.snapshot;
-    if(!s || ![1,2,3].includes(s.version) || !Number.isInteger(s.device_ms) || s.device_ms<0 || s.device_ms>0xffffffff ||
-      !Array.isArray(s.metrics) || s.metrics.length!==(s.version===1?9:s.version===2?27:names.length))throw Error("Invalid telemetry schema");
+    if(!s || ![1,2,3,4].includes(s.version) || !Number.isInteger(s.device_ms) || s.device_ms<0 || s.device_ms>0xffffffff ||
+      !Array.isArray(s.metrics) || s.metrics.length!==(s.version===1?9:s.version===2?27:s.version===3?30:names.length))throw Error("Invalid telemetry schema");
     for(let i=0;i<s.metrics.length;i++){
       const m=s.metrics[i];
       if(!m || m.id!==i || !["unobserved","valid","failed","stale"].includes(m.state) ||
