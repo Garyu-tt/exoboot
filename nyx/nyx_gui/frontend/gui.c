@@ -161,8 +161,9 @@ static void _exo_home_sample(void);
 static struct exo_tm_registry exo_telemetry;
 static struct exo_tm_engine exo_telemetry_engine;
 
-static u32 _exo_telemetry_snapshot(u32 version,u8 *out,u32 cap)
+static u32 _exo_telemetry_snapshot(u32 version,u32 offset,u32 anchor,u8 *out,u32 cap)
 {
+    if(version==4)return (u32)exo_tm_wire_page(&exo_telemetry,offset,anchor,get_tmr_ms(),out,cap);
     return (u32)exo_tm_wire_snapshot_version(&exo_telemetry,version,get_tmr_ms(),out,cap);
 }
 static u32 _exo_telemetry_history(u32 id,u32 age,u32 limit,u32 anchor,u8 *out,u32 cap)
@@ -5095,6 +5096,8 @@ static void _exo_tm_passive_sample(u32 now)
     TM(EXO_TM_ACTMON_CPU_COUNT,act_ok?(int32_t)act_count:EXO_TM_NA);
     act_ok=actmon_read_existing_count(ACTMON_DEV_MC_ALL,&act_count);
     TM(EXO_TM_ACTMON_MC_COUNT,act_ok?(int32_t)act_count:EXO_TM_NA);
+    act_ok=actmon_read_existing_count(ACTMON_DEV_BPMP,&act_count);
+    TM(EXO_TM_ACTMON_BPMP_COUNT,act_ok?(int32_t)act_count:EXO_TM_NA);
     old_usb=usb;stamp=now;have=true;
 #undef TM
 }
