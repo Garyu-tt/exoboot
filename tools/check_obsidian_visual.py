@@ -75,6 +75,84 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertNotIn("lv_btn_set_action", home)
         self.assertIn("return;", home)
 
+
+    def test_r02_root_inspector_selection(self):
+        root = function(GUI, "static void _exo_create_root_page")
+        self.assertIn("lv_btn_set_action(row, LV_BTN_ACTION_PR, _exo_root_press_preview);", root)
+        self.assertIn("lv_btn_set_action(row, LV_BTN_ACTION_CLICK, _exo_sidebar_route);", root)
+        self.assertIn("_exo_root_select(root, first);", root)
+        preview = function(GUI, "static lv_res_t _exo_root_press_preview")
+        self.assertIn("_exo_shell_target_live(row)", preview)
+        self.assertIn("_exo_detail_window_target()", preview)
+        self.assertNotIn("_exo_sidebar_route(", preview)
+        self.assertNotIn("lv_tabview_set_tab_act(", preview)
+        # Compile the actual read-only inspector implementation against
+        # a minimal LVGL label model, including every route and invalid IDs.
+        detail = "static const char *_exo_root_detail(" + function(GUI, "static const char *_exo_root_detail") + "\n}\n"
+        select = "static void _exo_root_select(" + function(GUI, "static void _exo_root_select") + "\n}\n"
+        preamble = r"""
+#include <assert.h>
+#include <stddef.h>
+#include <string.h>
+#include "registry/root_routes.h"
+typedef struct { const char *text; } lv_obj_t;
+static lv_obj_t *exo_root_rows[EXO_LEGACY_COUNT];
+static unsigned exo_root_last[EXO_ROOT_COUNT];
+static struct { lv_obj_t *title, *summary, *details; } exo_root_inspector[EXO_ROOT_COUNT];
+static unsigned updates;
+static void lv_label_set_text(lv_obj_t *obj, const char *text)
+{
+    assert(obj && text && *text);
+    obj->text = text;
+    ++updates;
+}
+"""
+        harness = r"""
+int main(void)
+{
+    static lv_obj_t rows[EXO_LEGACY_COUNT], labels[EXO_ROOT_COUNT][3];
+    for (unsigned i = 0; i < EXO_LEGACY_COUNT; ++i) exo_root_rows[i] = &rows[i];
+    for (unsigned i = 1; i < EXO_ROOT_COUNT; ++i) {
+        exo_root_inspector[i].title = &labels[i][0];
+        exo_root_inspector[i].summary = &labels[i][1];
+        exo_root_inspector[i].details = &labels[i][2];
+    }
+#define CHECK(root, id, name, description) do { \
+    unsigned slot = root - EXO_ROOT_HOME; \
+    unsigned before = updates; \
+    _exo_root_select(root, id); \
+    assert(updates == before + 3); \
+    assert(exo_root_last[slot] == id + 1); \
+    assert(!strcmp(labels[slot][0].text, name)); \
+    assert(!strcmp(labels[slot][1].text, description)); \
+    assert(strlen(labels[slot][2].text) > strlen(description)); \
+    _exo_root_select(root, id); \
+    assert(updates == before + 3); \
+    for (unsigned other = EXO_ROOT_HOME; other < EXO_PAGE_COUNT; ++other) { \
+        if (other == root) continue; \
+        _exo_root_select(other, id); \
+        assert(updates == before + 3); \
+    } \
+} while (0);
+    EXO_CHILD_ROUTES(CHECK)
+#undef CHECK
+    unsigned before = updates;
+    _exo_root_select(EXO_PAGE_COUNT, EXO_PAGE_BOOT);
+    _exo_root_select(EXO_ROOT_BOOT, EXO_PAGE_COUNT);
+    _exo_root_select(~0u, ~0u);
+    assert(updates == before && before == 36);
+    return 0;
+}
+"""
+        with tempfile.TemporaryDirectory() as td:
+            source = Path(td) / "inspector.c"
+            binary = Path(td) / "inspector"
+            source.write_text(preamble + detail + select + harness)
+            subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra",
+                            "-Werror", "-pedantic", "-I" + str(FRONT), str(source),
+                            "-o", str(binary)], check=True)
+            subprocess.run([str(binary)], check=True)
+
     def test_r2_management_rows(self):
         body = function(GUI, "static void _create_tab_management")
         rows = [4*int(c)+int(row) for c,row in re.findall(
