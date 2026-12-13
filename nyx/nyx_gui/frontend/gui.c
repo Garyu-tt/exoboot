@@ -32,6 +32,10 @@
 #include "widgets/input_origin.h"
 #include "widgets/stick_nav.h"
 #include "widgets/ui_timing.h"
+#include "widgets/home_telemetry.h"
+#include <libs/lvgl/lv_draw/lv_draw_line.h>
+#include <mem/heap.h>
+#include <thermal/tmp451.h>
 #include "widgets/ipmi_settings.h"
 #include "widgets/ipmi_store.h"
 #include "gui_emummc_tools.h"
@@ -145,6 +149,7 @@ static jc_lv_driver_t jc_drv_ctx;
 gui_status_bar_ctx status_bar;
 static lv_obj_t *exo_status_links;
 static void _exo_status_update_links(void);
+static void _exo_home_sample(void);
 
 static int _nyx_vic_configure(void)
 {
@@ -2240,6 +2245,7 @@ static void _update_status_bar(void *params)
 
 	_exo_status_set_text(status_bar.battery_more, label);
 	_exo_status_update_links();
+	_exo_home_sample();
 }
 
 static lv_res_t _create_mbox_payloads(lv_obj_t *btn)
@@ -4794,6 +4800,129 @@ static lv_res_t _exo_root_press_preview(lv_obj_t *row)
 	return LV_RES_OK;
 }
 
+static struct exo_home_history exo_home_history;
+static lv_obj_t *exo_home_graph[EXO_HOME_METRICS], *exo_home_value[EXO_HOME_METRICS];
+static lv_obj_t *exo_home_heap, *exo_home_perf, *exo_home_poll;
+static u32 exo_home_last_frame;
+
+static bool _exo_home_graph_design(lv_obj_t *obj, const lv_area_t *mask, lv_design_mode_t mode)
+{
+	if (mode == LV_DESIGN_COVER_CHK) return false;
+	if (mode != LV_DESIGN_DRAW_MAIN) return true;
+	unsigned metric = lv_obj_get_free_num(obj);
+	if (metric >= EXO_HOME_METRICS) return true;
+	static const int32_t low[] = {0,-20000,0}, high[] = {100,20000,50000};
+	lv_area_t a;
+	lv_obj_get_coords(obj, &a);
+	int width = lv_obj_get_width(obj), height = lv_obj_get_height(obj);
+	lv_style_t pen;
+	lv_style_copy(&pen, &lv_style_plain);
+	pen.line.width = 1;
+	pen.line.color = exo_rule.body.main_color;
+	pen.line.opa = LV_OPA_COVER;
+	for (int i = 0; i < 3; ++i)
+	{
+		int y = a.y1 + i*(height-1)/2;
+		lv_point_t left = {a.x1,y}, right = {a.x2,y};
+		lv_draw_line(&left, &right, mask, &pen, lv_obj_get_opa_scale(obj));
+	}
+	pen.line.width = 2;
+	pen.line.color = exo_heading.text.color;
+	lv_point_t previous = {0,0};
+	bool have_previous = false;
+	for (unsigned i = 0; i < EXO_HOME_POINTS; ++i)
+	{
+		int32_t value = exo_home_at(&exo_home_history, i, metric);
+		int y = exo_home_y(value, low[metric], high[metric], height);
+		if (y < 0) { have_previous = false; continue; }
+		lv_point_t point = {a.x1 + (int)i*(width-1)/(EXO_HOME_POINTS-1), a.y1+y};
+		if (have_previous) lv_draw_line(&previous, &point, mask, &pen, lv_obj_get_opa_scale(obj));
+		else {
+			lv_point_t dot = {point.x, point.y+1 <= a.y2 ? point.y+1 : point.y-1};
+			lv_draw_line(&point, &dot, mask, &pen, lv_obj_get_opa_scale(obj));
+		}
+		previous = point;
+		have_previous = true;
+	}
+	return true;
+}
+
+static void _exo_home_render(void)
+{
+	if (!exo_tabview || lv_tabview_get_tab_act(exo_tabview) != EXO_ROOT_HOME ||
+	    !exo_home_heap || !exo_home_perf || !exo_home_poll) return;
+	char text[192];
+	static const char *unit[] = {"C","mW","us"};
+	for (unsigned i=0;i<EXO_HOME_METRICS;++i)
+	{
+		int32_t v = exo_home_at(&exo_home_history, EXO_HOME_POINTS-1, i);
+		if (v == EXO_HOME_MISSING) s_printf(text, "No sample");
+		else s_printf(text, "%d %s", v, unit[i]);
+		_exo_status_set_text(exo_home_value[i], text);
+		if (exo_home_graph[i]) lv_obj_invalidate(exo_home_graph[i]);
+	}
+	heap_monitor_t heap;
+	heap_monitor(&heap, false);
+	s_printf(text, "Firmware heap: %u KiB used\n%u KiB tracked span\n%u live allocations",
+	         heap.used / 1024, heap.total / 1024, heap.nodes_used);
+	_exo_status_set_text(exo_home_heap, text);
+	s_printf(text, "Presented updates: %u\nVIC failures: %u\nWork >16.667 ms: %u / %u\nPeak work: %u us",
+	         disp_stats.frames, disp_stats.failures, disp_work.over_budget, disp_work.count, disp_work.max_us);
+	_exo_status_set_text(exo_home_perf, text);
+	s_printf(text, "Input poll gap (us)\nPad: %u | touch: %u\nRemote: %u",
+	         pad_poll_timing.gap_us, touch_poll_timing.gap_us, remote_poll_timing.gap_us);
+	_exo_status_set_text(exo_home_poll, text);
+}
+
+/* Share the existing five-second status cadence; checked I2C reads
+ * distinguish missing samples from genuine zero. No fan policy changes. */
+static void _exo_home_sample(void)
+{
+	u8 temp = 0;
+	int mv = 0, ua = 0;
+	int32_t t = EXO_HOME_MISSING, p = EXO_HOME_MISSING, w = EXO_HOME_MISSING;
+	if (!i2c_recv_buf_small(&temp, 1, I2C_1, TMP451_I2C_ADDR, TMP451_SOC_TEMP_REG) && temp <= 127)
+		t = temp;
+	if (!max17050_get_power_sample(&mv, &ua)) p = exo_home_power_mw(mv, ua);
+	if (disp_stats.frames != exo_home_last_frame && disp_work.count)
+	{
+		u32 sample = disp_work.work_us[(disp_work.next+EXO_UI_TIMING_SAMPLES-1)%EXO_UI_TIMING_SAMPLES];
+		w = sample > INT32_MAX ? INT32_MAX : (int32_t)sample;
+		exo_home_last_frame = disp_stats.frames;
+	}
+	exo_home_push(&exo_home_history, t, p, w);
+	_exo_home_render();
+}
+
+static void _exo_home_create(lv_obj_t *parent, const char *version)
+{
+	static const char *names[] = {
+		"SoC temperature (0..100 C)", "Battery net power (-20..+20 W)",
+		"Last UI work (0..50 ms)"
+	};
+	for (unsigned i=0;i<EXO_HOME_METRICS;++i)
+	{
+		int y=92+i*160;
+		_exo_root_text(parent, names[i], &exo_row_text, 24, y, 550);
+		exo_home_value[i] = _exo_root_text(parent, "No sample", &exo_sub, 24, y+32, 550);
+		lv_obj_t *graph = lv_obj_create(parent, NULL);
+		exo_home_graph[i] = graph;
+		if (!graph) continue;
+		lv_obj_set_size(graph, 550, 78);
+		lv_obj_set_pos(graph, 24, y+64);
+		lv_obj_set_free_num(graph, i);
+		lv_obj_set_click(graph, false);
+		lv_obj_set_design_func(graph, _exo_home_graph_design);
+	}
+	_exo_root_text(parent, "60 samples / nominal 5 s; gaps = no sample", &exo_sub, 24, 588, 550);
+	_exo_root_text(parent, version, &exo_row_text, 622, 100, 376);
+	_exo_root_text(parent, h_cfg.t210b01 ? "Tegra T210B01 (Mariko)" : "Tegra T210 (Erista)", &exo_sub, 622, 135, 376);
+	exo_home_heap = _exo_root_text(parent, "Heap: waiting for sample", &exo_row_text, 622, 180, 376);
+	exo_home_perf = _exo_root_text(parent, "UI: waiting for sample", &exo_row_text, 622, 300, 376);
+	exo_home_poll = _exo_root_text(parent, "Input: waiting for sample", &exo_row_text, 622, 440, 376);
+	_exo_root_text(parent, "CPU/GPU load and total RAM usage: unavailable. Battery power is not total system power.", &exo_sub, 622, 550, 376);
+}
+
 static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
                                   const char *name, const char *summary, const char *version)
 {
@@ -4818,15 +4947,7 @@ static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
 
 	if (root == EXO_ROOT_HOME)
 	{
-		_exo_root_text(parent, "System overview", &exo_heading, 24, 100, 550);
-		_exo_root_text(parent, version, &exo_row_text, 24, 155, 550);
-		_exo_root_text(parent, h_cfg.t210b01 ? "SoC: Tegra T210B01 (Mariko)" : "SoC: Tegra T210 (Erista)",
-		               &exo_sub, 24, 193, 550);
-		_exo_root_text(parent, "Live charts and sensor history are not available in this revision.",
-		               &exo_sub, 24, 246, 550);
-		_exo_root_text(parent, "Monitoring", &exo_heading, 622, 100, 376);
-		_exo_root_text(parent, "Read-only dashboard. Hardware tools and diagnostics are under Device.",
-		               &exo_sub, 622, 155, 376);
+		_exo_home_create(parent, version);
 		return;
 	}
 
@@ -5136,6 +5257,7 @@ void nyx_check_ini_changes()
 static lv_res_t _show_hide_save_button(lv_obj_t *tv, uint16_t tab_idx)
 {
 	_exo_nav_highlight(tab_idx);
+	if (tab_idx == EXO_ROOT_HOME) _exo_home_render();
 	if (tab_idx == EXO_PAGE_SETUP) // Options.
 	{
 		lv_btn_set_action(status_bar.mid, LV_BTN_ACTION_CLICK, _save_options_action);
