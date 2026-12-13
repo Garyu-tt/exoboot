@@ -158,6 +158,29 @@ void atmon_dev_all_disable()
 	// TODO: do a global reset?
 }
 
+int actmon_read_existing_count(actmon_dev_t dev,u32 *count)
+{
+    if (!count || (dev != ACTMON_DEV_CPU && dev != ACTMON_DEV_MC_ALL))
+        return 0;
+    const u32 mask = BIT(CLK_V_ACTMON);
+    /* CAR is accessible even if ACTMON is gated. Never touch a gated IP. */
+    if (!(CLOCK(CLK_RST_CONTROLLER_CLK_OUT_ENB_V) & mask) ||
+        (CLOCK(CLK_RST_CONTROLLER_RST_DEVICES_V) & mask))
+        return 0;
+    if (ACTMON(ACTMON_GLB_PERIOD_CTRL) != ACTMON_GLB_PERIOD_SAMPLE(ACTMON_PERIOD_MS))
+        return 0;
+    actmon_dev_reg_t *regs = (actmon_dev_reg_t *)(ACTMON_DEV_BASE + (dev * ACTMON_DEV_SIZE));
+    const u32 needed = ACTMON_DEV_CTRL_ENB | ACTMON_DEV_CTRL_ENB_PERIODIC;
+    if ((regs->ctrl & needed) != needed || regs->count_weight != DEV_COUNT_WEIGHT ||
+        (regs->intr_status & ACTMON_DEV_ISTS_WHEN_OVERFLOW))
+        return 0;
+    u32 value = regs->count;
+    if (value > 0x7fffffffu || (regs->intr_status & ACTMON_DEV_ISTS_WHEN_OVERFLOW))
+        return 0;
+    *count = value;
+    return 1;
+}
+
 void actmon_init()
 {
 	clock_enable_actmon();
