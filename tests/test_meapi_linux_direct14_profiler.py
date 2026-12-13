@@ -31,7 +31,7 @@ class RuntimeProfiler(unittest.TestCase):
 
     def test_both_variants(self):
         for fixed in (False,True):
-            for elapsed in (100,10260,600000):
+            for elapsed in (100,10260,600000,610000):
                 with self.subTest(fixed=fixed,elapsed=elapsed):
                     r=self.snapshot(fixed,elapsed)
                     p=r["profiler"]

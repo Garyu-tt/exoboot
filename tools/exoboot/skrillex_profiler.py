@@ -55,7 +55,7 @@ def profile_snapshot(snapshot):
     elapsed = status["elapsed_ms"]
     retired = words[9] | (words[10] << 32)
     calls = words[11]
-    if (not 0 < elapsed <= 600001 or not 0 < retired <= words[8]
+    if (not 0 < elapsed <= 610000 or not 0 < retired <= words[8]
             or not 0 < calls <= words[8]
             or words[13] != 1 or words[130] != 0xef000
             or not 0 < words[131] <= words[130]
