@@ -815,6 +815,9 @@ int main(void){
         deinit = function((ROOT / "bdk/soc/hw_init.c").read_text(), "void hw_deinit")
         self.assertLess(deinit.index("actmon_diag_cancel()"), deinit.index("exo_usb_passive_quiesce()"))
         subprocess.run([sys.executable, str(ROOT / "tools/check_actmon_service.py")], check=True)
+        subprocess.run([sys.executable, str(ROOT / "tools/check_actmon_calibration.py")], check=True)
+        subprocess.run([sys.executable, str(ROOT / "tools/check_actmon_bench.py")], check=True)
+        self.assertNotIn("exo_bench_begin(", GUI)
 
     def test_r18_actmon_existing_counter_only(self):
         driver = (ROOT / "bdk/soc/actmon.c").read_text()
