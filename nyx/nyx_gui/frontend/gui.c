@@ -4806,7 +4806,31 @@ static struct exo_home_history exo_home_history;
 static lv_obj_t *exo_home_graph[EXO_HOME_METRICS], *exo_home_value[EXO_HOME_METRICS];
 static lv_obj_t *exo_home_heap, *exo_home_perf, *exo_home_poll;
 static u32 exo_home_last_frame;
-static lv_obj_t *exo_home_hw;
+static lv_obj_t *exo_home_hw, *exo_home_storage;
+
+/* The MC size is configured DRAM, not a physical probe or a free-memory count. */
+static void _exo_home_media_text(char *out, bool ready, u32 sectors)
+{
+	if (!ready || !sectors) s_printf(out, "N/A");
+	else s_printf(out, "%u MiB", sectors >> 11);
+}
+
+static void _exo_home_render_storage(void)
+{
+	if (!exo_home_storage) return;
+	char text[192], sd[32], emmc[32], ram[24];
+	u32 configured_mib = MC(MC_EMEM_CFG);
+	if (configured_mib && configured_mib <= 8192u) s_printf(ram, "%u MiB", configured_mib);
+	else s_printf(ram, "N/A");
+	bool inserted = sdmmc_get_sd_inserted();
+	bool sd_ready = inserted && sd_get_card_initialized() && sd_storage.initialized;
+	_exo_home_media_text(sd, sd_ready, sd_storage.sec_cnt);
+	_exo_home_media_text(emmc, emmc_storage.initialized, emmc_storage.sec_cnt);
+	s_printf(text, "Configured DRAM: %s | VPR: %u MiB\nSD: %s | %s\neMMC user area (cached): %s", ram,
+	         MC(MC_VIDEO_PROTECT_SIZE_MB), sd,
+	         !inserted ? "absent" : !sd_ready ? "not initialized" : sd_get_card_mounted() ? "mounted" : "initialized", emmc);
+	_exo_status_set_text(exo_home_storage, text);
+}
 static u32 exo_home_cpu_khz, exo_home_sclk_khz, exo_home_emc_khz;
 static int32_t exo_home_pcb = EXO_HOME_MISSING;
 static u32 exo_home_fan_rpm, exo_home_fan_stamp, exo_home_fan_duty;
@@ -4893,6 +4917,7 @@ static void _exo_home_render(void)
 	s_printf(text, "Input poll gap (us)\nPad: %u | touch: %u\nRemote: %u",
 	         pad_poll_timing.gap_us, touch_poll_timing.gap_us, remote_poll_timing.gap_us);
 	_exo_status_set_text(exo_home_poll, text);
+	_exo_home_render_storage();
 	if (exo_home_hw)
 	{
 		char cpu[24], sys[24], emc[24], pcb[24], fan[24], rpm[24];
@@ -4953,19 +4978,20 @@ static void _exo_home_create(lv_obj_t *parent, const char *version)
 	};
 	for (unsigned i=0;i<EXO_HOME_METRICS;++i)
 	{
-		int y=92+i*160;
+		int y=92+i*125;
 		_exo_root_text(parent, names[i], &exo_row_text, 24, y, 550);
 		exo_home_value[i] = _exo_root_text(parent, "No sample", &exo_sub, 24, y+32, 550);
 		lv_obj_t *graph = lv_obj_create(parent, NULL);
 		exo_home_graph[i] = graph;
 		if (!graph) continue;
-		lv_obj_set_size(graph, 550, 78);
+		lv_obj_set_size(graph, 550, 58);
 		lv_obj_set_pos(graph, 24, y+64);
 		lv_obj_set_free_num(graph, i);
 		lv_obj_set_click(graph, false);
 		lv_obj_set_design_func(graph, _exo_home_graph_design);
 	}
-	_exo_root_text(parent, "60 samples / nominal 5 s; gaps = no sample", &exo_sub, 24, 588, 550);
+	_exo_root_text(parent, "60 samples / nominal 5 s; gaps = no sample", &exo_sub, 24, 470, 550);
+	exo_home_storage = _exo_root_text(parent, "Storage / DRAM: waiting for sample", &exo_row_text, 24, 510, 550);
 	_exo_root_text(parent, version, &exo_row_text, 622, 100, 376);
 	_exo_root_text(parent, h_cfg.t210b01 ? "Tegra T210B01 (Mariko)" : "Tegra T210 (Erista)", &exo_sub, 622, 135, 376);
 	exo_home_heap = _exo_root_text(parent, "Heap: waiting for sample", &exo_row_text, 622, 180, 376);
