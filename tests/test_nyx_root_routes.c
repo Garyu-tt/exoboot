@@ -45,6 +45,46 @@ int main(void)
     assert(per_root[EXO_ROOT_SETTINGS] == 4);
     assert(exo_root_for_page(EXO_PAGE_COUNT) == EXO_PAGE_COUNT);
     assert(exo_root_for_page(~0u) == EXO_PAGE_COUNT);
-    puts("PASS: five roots, twelve stable legacy routes, no Home actions");
+    /* Directional navigation is a pure proposal, not an activation. */
+    unsigned transitions = 0;
+    for (unsigned root = EXO_ROOT_HOME; root < EXO_PAGE_COUNT; ++root) {
+        assert(exo_root_step(root, root, 0, -1, EXO_PAGE_COUNT) ==
+               (root == EXO_ROOT_HOME ? root : root - 1));
+        assert(exo_root_step(root, root, 0, 1, EXO_PAGE_COUNT) ==
+               (root == EXO_ROOT_SETTINGS ? root : root + 1));
+        assert(exo_root_step(root, root, -1, 0, EXO_PAGE_COUNT) == root);
+        unsigned first = exo_root_step(root, root, 1, 0, EXO_PAGE_COUNT);
+        assert(root == EXO_ROOT_HOME ? first == root : first < EXO_LEGACY_COUNT);
+        assert(exo_root_for_page(first) == root);
+        transitions += 4;
+        for (unsigned child = 0; child < EXO_LEGACY_COUNT; ++child) {
+            unsigned selected = exo_root_step(root, root, 1, 0, child);
+            assert(selected == (exo_root_for_page(child) == root ? child : first));
+            ++transitions;
+            if (exo_root_for_page(child) != root) {
+                assert(exo_root_step(root, child, 0, 1, EXO_PAGE_COUNT) == EXO_PAGE_COUNT);
+                ++transitions;
+                continue;
+            }
+            assert(exo_root_step(root, child, -1, 0, EXO_PAGE_COUNT) == root);
+            assert(exo_root_step(root, child, 1, 0, EXO_PAGE_COUNT) == child);
+            unsigned next = exo_root_step(root, child, 0, 1, EXO_PAGE_COUNT);
+            unsigned prev = exo_root_step(root, child, 0, -1, EXO_PAGE_COUNT);
+            assert(exo_root_for_page(next) == root && exo_root_for_page(prev) == root);
+            if (next != child) assert(exo_root_step(root, next, 0, -1, EXO_PAGE_COUNT) == child);
+            if (prev != child) assert(exo_root_step(root, prev, 0, 1, EXO_PAGE_COUNT) == child);
+            transitions += 4;
+        }
+    }
+    assert(exo_root_step(EXO_ROOT_BOOT, EXO_ROOT_DEVICE, 1, 0, EXO_PAGE_COUNT) == EXO_ROOT_DEVICE);
+    assert(exo_root_step(EXO_ROOT_HOME, EXO_PAGE_COUNT, 0, 1, EXO_PAGE_COUNT) == EXO_PAGE_COUNT);
+    assert(exo_root_step(EXO_ROOT_HOME, EXO_ROOT_HOME, 1, 1, EXO_PAGE_COUNT) == EXO_PAGE_COUNT);
+    assert(exo_root_step(EXO_ROOT_HOME, EXO_ROOT_HOME, 0, 0, EXO_PAGE_COUNT) == EXO_PAGE_COUNT);
+    assert(exo_root_step(EXO_ROOT_HOME, EXO_ROOT_HOME, 2, 0, EXO_PAGE_COUNT) == EXO_PAGE_COUNT);
+    assert(exo_root_step(EXO_ROOT_DEVICE, EXO_PAGE_HARDWARE, 0, 1, EXO_PAGE_COUNT) == EXO_PAGE_TOOLS);
+    assert(exo_root_step(EXO_ROOT_DEVICE, EXO_PAGE_TOOLS, 0, 1, EXO_PAGE_COUNT) == EXO_PAGE_DIAGNOSTICS);
+    assert(exo_root_step(EXO_ROOT_DEVICE, EXO_PAGE_DIAGNOSTICS, 0, 1, EXO_PAGE_COUNT) == EXO_PAGE_POWER);
+    assert(exo_root_step(EXO_ROOT_DEVICE, EXO_PAGE_POWER, 0, 1, EXO_PAGE_COUNT) == EXO_PAGE_POWER);
+    printf("PASS: five roots, twelve stable legacy routes, no Home actions; %u directional cases plus boundaries\n", transitions);
     return 0;
 }
