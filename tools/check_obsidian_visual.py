@@ -404,10 +404,22 @@ int main(void)
         self.assertIn("lv_obj_set_size(label, width, 24);", label)
         self.assertIn("lv_obj_set_pos(label, x, 4);", label)
         self.assertLessEqual(4 + 24, 32)
-        slots = [(12, 198), (214, 138)]
+        slots = [(12, 32), (52, 158), (214, 138)]
+        brand = function(GUI, "static void _exo_brand_create")
+        draw = function(GUI, "static bool _exo_brand_design")
+        self.assertIn("_exo_brand_create(header);", GUI)
+        self.assertIn("lv_obj_set_size(mark, 32, 24);", brand)
+        self.assertIn("lv_obj_set_pos(mark, 12, 4);", brand)
+        self.assertIn("lv_obj_set_click(mark, false);", brand)
+        self.assertIn("exo_mark_contains(x, y, 32, 24)", draw)
+        self.assertIn("exo_heading.text.color", draw)
+        boot = (ROOT / "bootloader/gfx/logos.c").read_text()
+        self.assertIn("#include <exo_brand_mark.h>", boot)
+        self.assertIn("exo_mark_offset(row)", boot)
+        self.assertIn("EXO_MARK_PITCH + offset", boot)
         slots += [(int(x), int(w)) for x, w in re.findall(
             r"_exo_status_label\(header, (\d+), (\d+),", bar)]
-        self.assertEqual(len(slots), 9)
+        self.assertEqual(len(slots), 10)
         for (x, width), (next_x, _) in zip(slots, slots[1:]):
             self.assertLessEqual(x + width, next_x)
         self.assertLessEqual(sum(slots[-1]), 1280)
