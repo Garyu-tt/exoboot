@@ -2429,6 +2429,9 @@ static lv_obj_t *exo_nav[EXO_PAGE_COUNT];
 static lv_obj_t *exo_root_rows[EXO_LEGACY_COUNT];
 /* Stored as ID + 1, zero means no previous selection. */
 static unsigned exo_root_last[EXO_ROOT_COUNT];
+static struct {
+	lv_obj_t *title, *summary, *details;
+} exo_root_inspector[EXO_ROOT_COUNT];
 
 /* Read-only, bounded media inventory. Never auto-boot or create files.
  * Existing emuMMC tools remain a separate native workflow. */
@@ -4350,6 +4353,71 @@ static lv_obj_t *_exo_root_text(lv_obj_t *parent, const char *text,
 	return label;
 }
 
+/* Read-only metadata; opening a section still uses its original click
+ * handler. The inspector never calls any device or configuration action. */
+static const char *_exo_root_detail(unsigned id)
+{
+	switch (id)
+	{
+	case EXO_PAGE_BOOT: return "Choose a configured OS or payload, inspect additional INI entries, or open boot setup. A selection alone does not start a system.";
+	case EXO_PAGE_VIRTUAL: return "Browse optical images, virtual disks and emuMMC. Guest execution remains subject to runtime availability.";
+	case EXO_PAGE_HARDWARE: return "Inspect system, SoC, memory, battery and storage hardware information.";
+	case EXO_PAGE_TOOLS: return "Access SD and eMMC service tools, backup, restore and partition management. Some operations modify storage.";
+	case EXO_PAGE_DIAGNOSTICS: return "Open diagnostic tests and export tools. Exporting a frame requires an explicit action.";
+	case EXO_PAGE_POWER: return "Restart or shut down the console. Unsaved changes may be lost. Requires explicit activation.";
+	case EXO_PAGE_USB: return "USB device services and wireless network configuration. Read/write storage access and unavailable drivers are indicated in the section.";
+	case EXO_PAGE_MANAGEMENT: return "USB control session and IPMI configuration. Remote access and network services depend on available providers.";
+	case EXO_PAGE_SETUP: return "Boot policies, interface settings and system options. Existing save and discard controls remain available.";
+	case EXO_PAGE_SECURITY: return "Security policies and native recovery controls. Changes may affect boot behavior.";
+	case EXO_PAGE_MAINTENANCE: return "Reload Exoboot or open native maintenance and storage service tools.";
+	case EXO_PAGE_ABOUT: return "System overview and project acknowledgements.";
+	default: return NULL;
+	}
+}
+
+static void _exo_root_select(unsigned root, unsigned id)
+{
+	if (root < EXO_ROOT_HOME || root >= EXO_PAGE_COUNT ||
+	    id >= EXO_LEGACY_COUNT || exo_root_for_page(id) != root)
+		return;
+	unsigned slot = root - EXO_ROOT_HOME;
+	if (!exo_root_inspector[slot].title || !exo_root_inspector[slot].summary ||
+	    !exo_root_inspector[slot].details || !exo_root_rows[id])
+		return;
+	if (exo_root_last[slot] == id + 1)
+		return; /* Avoid invalidating unchanged labels on repeated input. */
+	const char *name = NULL, *summary = NULL;
+	switch (id)
+	{
+#define EXO_PREVIEW_ENTRY(root_id, page_id, label, description) \
+		case page_id: name = label; summary = description; break;
+		EXO_CHILD_ROUTES(EXO_PREVIEW_ENTRY)
+#undef EXO_PREVIEW_ENTRY
+	default: return;
+	}
+	const char *detail = _exo_root_detail(id);
+	if (!detail) return;
+	exo_root_last[slot] = id + 1;
+	lv_label_set_text(exo_root_inspector[slot].title, name);
+	lv_label_set_text(exo_root_inspector[slot].summary, summary);
+	lv_label_set_text(exo_root_inspector[slot].details, detail);
+}
+
+static bool _exo_shell_target_live(lv_obj_t *target);
+static lv_res_t _exo_root_press_preview(lv_obj_t *row)
+{
+	if (!exo_tabview || close_btn || _exo_detail_window_target() ||
+	    !_exo_shell_target_live(row))
+		return LV_RES_OK;
+	for (unsigned id = 0; id < EXO_LEGACY_COUNT; ++id)
+		if (exo_root_rows[id] == row)
+		{
+			_exo_root_select(lv_tabview_get_tab_act(exo_tabview), id);
+			break;
+		}
+	return LV_RES_OK;
+}
+
 static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
                                   const char *name, const char *summary, const char *version)
 {
@@ -4399,6 +4467,7 @@ static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
 		lv_obj_set_pos(row, 24, y);
 		((lv_btn_ext_t *)lv_obj_get_ext_attr(row))->idx = children[i].page;
 		lv_btn_set_action(row, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
+		lv_btn_set_action(row, LV_BTN_ACTION_PR, _exo_root_press_preview);
 		exo_root_rows[children[i].page] = row;
 		_exo_root_text(row, children[i].name, &exo_row_text, 12, 8, 510);
 		_exo_root_text(row, children[i].summary, &exo_sub, 12, 39, 510);
@@ -4408,11 +4477,14 @@ static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
 	}
 	char count_text[48];
 	s_printf(count_text, "%u sections", count);
-	_exo_root_text(parent, name, &exo_heading, 622, 100, 376);
-	_exo_root_text(parent, summary, &exo_sub, 622, 155, 376);
-	_exo_root_text(parent, count_text, &exo_row_text, 622, 245, 376);
-	_exo_root_text(parent, "Open a section to access its existing tools. Select this tab again to return.",
-	               &exo_sub, 622, 285, 376);
+	unsigned slot = root - EXO_ROOT_HOME;
+	exo_root_inspector[slot].title = _exo_root_text(parent, name, &exo_heading, 622, 100, 376);
+	exo_root_inspector[slot].summary = _exo_root_text(parent, summary, &exo_sub, 622, 170, 376);
+	exo_root_inspector[slot].details = _exo_root_text(parent, "", &exo_sub, 622, 245, 376);
+	_exo_root_text(parent, count_text, &exo_row_text, 622, 465, 376);
+	_exo_root_text(parent, "A / tap: open section", &exo_sub, 622, 505, 376);
+	unsigned first = exo_root_step(root, root, 1, 0, EXO_PAGE_COUNT);
+	_exo_root_select(root, first);
 }
 
 /* Navigation is restricted to known shell objects and actual visible hits.
@@ -4474,7 +4546,7 @@ static bool _exo_root_focus_preview(lv_obj_t *target)
 	}
 	unsigned root = exo_root_for_page(id);
 	if (root == lv_tabview_get_tab_act(exo_tabview))
-		exo_root_last[root - EXO_ROOT_HOME] = id + 1;
+		_exo_root_select(root, id);
 	return true;
 }
 
@@ -4756,6 +4828,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	memset(exo_nav, 0, sizeof(exo_nav));
 	memset(exo_root_rows, 0, sizeof(exo_root_rows));
 	memset(exo_root_last, 0, sizeof(exo_root_last));
+	memset(exo_root_inspector, 0, sizeof(exo_root_inspector));
 	lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BG, &base_bg_style);
 	lv_tabview_set_sliding(tv, false);
 	lv_tabview_set_btns_hidden(tv, true);
