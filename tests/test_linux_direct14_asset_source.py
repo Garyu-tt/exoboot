@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODULE = (ROOT / "bdk/usb/meapi_linux_direct14_assets.c").read_text()
 USB = (ROOT / "bdk/usb/usb_gadget_exr.c").read_text()
 GUI = (ROOT / "nyx/nyx_gui/frontend/gui.c").read_text()
+LAB = (ROOT / "nyx/nyx_gui/frontend/linux_direct14_lab_job.h").read_text()
 
 
 def section(source, start, end):
@@ -123,6 +124,20 @@ class Profile14AssetSource(unittest.TestCase):
             "unsigned exo_usb_linux_direct14_asset_begin(")
         self.assertLess(status.index("_asset_ticket_current("),
                         status.index("_asset_write_status("))
+
+    def test_execute_captures_strong_ready_before_running_transition(self):
+        execute = section(LAB,
+            "static void _exo_linux_direct14_execute(void)",
+            "\n}\n\n#endif")
+        capture = "const bool assets_ready=exo_usb_linux_direct14_assets_ready&&"
+        reset = "memset(&exo_linux_direct14_job,0,sizeof exo_linux_direct14_job);"
+        running = "exo_linux_direct14_job.state=LINUX_DIRECT14_LAB_RUNNING;"
+        self.assertLess(execute.index(capture), execute.index(reset))
+        self.assertLess(execute.index(capture), execute.index(running))
+        after_running = execute[execute.index(running):]
+        self.assertIn("if(!assets_ready||", after_running)
+        self.assertNotIn("exo_usb_linux_direct14_assets_ready()",
+                         after_running)
 
 
 if __name__ == "__main__":

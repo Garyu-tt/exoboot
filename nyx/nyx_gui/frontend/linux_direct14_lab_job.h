@@ -390,6 +390,8 @@ static int _exo_linux_direct14_transaction_call(void *opaque,
 
 static void _exo_linux_direct14_execute(void)
 {
+    const bool assets_ready=exo_usb_linux_direct14_assets_ready&&
+        exo_usb_linux_direct14_assets_ready();
     memset(&exo_linux_direct14_job,0,sizeof exo_linux_direct14_job);
     exo_linux_direct14_quarantined=false;
     exo_linux_direct14_job.state=LINUX_DIRECT14_LAB_RUNNING;
@@ -405,9 +407,7 @@ static void _exo_linux_direct14_execute(void)
         _exo_linux_direct14_fail(
             LINUX_DIRECT14_LAB_ERROR_CHAINLOADER_BUSY);return;
     }
-    if(!exo_usb_linux_direct14_assets_ready||
-       !exo_usb_linux_direct14_assets_ready()||
-       !exo_passive_trial||!exo_mux_trial||do_auto_reload||
+    if(!assets_ready||!exo_passive_trial||!exo_mux_trial||do_auto_reload||
        nyx_options_get_ini_changes_made()||exo_interface_dirty()){
         _exo_linux_direct14_fail(LINUX_DIRECT14_LAB_ERROR_PRECONDITION);return;
     }
