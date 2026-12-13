@@ -1956,9 +1956,16 @@ static void _create_tab_about(lv_theme_t * th, lv_obj_t * parent)
 
 }
 
+static void _exo_status_set_text(lv_obj_t *obj, const char *text)
+{
+	if (obj && strcmp(lv_label_get_text(obj), text))
+		lv_label_set_text(obj, text);
+}
+
 static void _update_status_bar(void *params)
 {
-	static char *label = NULL;
+	(void)params;
+	char label[128];
 
 	u16 soc_temp = 0;
 	u32 batt_percent = 0;
@@ -1982,17 +1989,11 @@ static void _update_status_bar(void *params)
 #endif
 	fan_set_from_temp(soc_temp_dec);
 
-	if (!label)
-		label = (char *)malloc(512);
-
 	// Set time and SoC temperature.
-	s_printf(label, "%02d:%02d "SYMBOL_DOT" "SYMBOL_TEMPERATURE" %02d.%d",
+	s_printf(label, "%02d:%02d "SYMBOL_DOT" "SYMBOL_TEMPERATURE" %02d.%d C",
 		time.hour, time.min, soc_temp_dec, (soc_temp & 0xFF) / 10);
 
-	lv_label_set_text(status_bar.time_temp, label);
-
-	lv_obj_realign(status_bar.temp_symbol);
-	lv_obj_realign(status_bar.temp_degrees);
+	_exo_status_set_text(status_bar.time_temp, label);
 
 	// Set battery percent and charging symbol.
 	s_printf(label, " "SYMBOL_DOT" %d.%d%% ", (batt_percent >> 8) & 0xFF, (batt_percent & 0xFF) / 26);
@@ -2013,8 +2014,7 @@ static void _update_status_bar(void *params)
 	if (charge_status)
 		strcat(label, " #FFDD00 "SYMBOL_CHARGE"#");
 
-	lv_label_set_text(status_bar.battery, label);
-	lv_obj_realign(status_bar.battery);
+	_exo_status_set_text(status_bar.battery, label);
 
 	// Set battery current draw and voltage.
 	s_printf(label, "#%s%d", batt_curr >= 0 ? "96FF00 +" : "FF3C28 ", batt_curr / 1000);
@@ -2023,8 +2023,7 @@ static void _update_status_bar(void *params)
 	s_printf(label + strlen(label), " mA# (%s%d mV%s)",
 		voltage_empty ? "#FF8000 " : "", batt_volt,  voltage_empty ? " "SYMBOL_WARNING"#" : "");
 
-	lv_label_set_text(status_bar.battery_more, label);
-	lv_obj_realign(status_bar.battery_more);
+	_exo_status_set_text(status_bar.battery_more, label);
 }
 
 static lv_res_t _create_mbox_payloads(lv_obj_t *btn)
@@ -4686,67 +4685,38 @@ static lv_res_t _save_options_action(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
-static void _create_status_bar(lv_theme_t * th)
+/* The top bar is part of the screen, not a full-screen overlay. A modal
+ * remains above it and the existing setup save callback keeps ownership. */
+static lv_obj_t *_exo_status_label(lv_obj_t *parent, int x, int width, const char *initial)
 {
-	static lv_obj_t *status_bar_bg;
-	status_bar_bg = lv_cont_create(lv_layer_top(), NULL);
-	status_bar.bar_bg = status_bar_bg;
+	lv_obj_t *label = lv_label_create(parent, NULL);
+	lv_obj_set_style(label, &hint_small_style_white);
+	lv_label_set_recolor(label, true);
+	lv_label_set_long_mode(label, LV_LABEL_LONG_CROP);
+	lv_obj_set_size(label, width, 24);
+	lv_obj_set_pos(label, x, 4);
+	lv_label_set_align(label, LV_LABEL_ALIGN_RIGHT);
+	lv_label_set_text(label, initial);
+	lv_obj_set_click(label, false);
+	return label;
+}
 
-	static lv_style_t status_bar_style;
-	lv_style_copy(&status_bar_style, &lv_style_plain_color);
-	status_bar_style.body.opa = LV_OPA_0;
-	status_bar_style.body.shadow.width = 0;
+static void _create_status_bar(lv_obj_t *header)
+{
+	status_bar.bar_bg = header;
+	/* Fixed-width telemetry slots avoid jumping when digits change. */
+	status_bar.time_temp = _exo_status_label(header, 520, 232, "--:--");
+	status_bar.battery_more = _exo_status_label(header, 760, 292, "-- mA (-- mV)");
+	status_bar.battery = _exo_status_label(header, 1060, 196, "--%");
+	status_bar.temp_symbol = NULL;
+	status_bar.temp_degrees = NULL;
 
-	lv_obj_set_style(status_bar_bg, &status_bar_style);
-	lv_obj_set_size(status_bar_bg, LV_HOR_RES, LV_DPI * 9 / 14);
-	lv_obj_align(status_bar_bg, NULL, LV_ALIGN_IN_BOTTOM_LEFT, 0, 0);
-
-	// Battery percentages.
-	lv_obj_t *lbl_battery = lv_label_create(status_bar_bg, NULL);
-	lv_label_set_recolor(lbl_battery, true);
-	lv_label_set_text(lbl_battery, " "SYMBOL_DOT" 00.0% "SYMBOL_BATTERY_1" #FFDD00 "SYMBOL_CHARGE"#");
-	lv_obj_align(lbl_battery, NULL, LV_ALIGN_IN_RIGHT_MID, -LV_DPI * 6 / 11, 0);
-	status_bar.battery = lbl_battery;
-
-	// Amperages, voltages.
-	lbl_battery = lv_label_create(status_bar_bg, lbl_battery);
-	lv_obj_set_style(lbl_battery, &hint_small_style_white);
-	lv_label_set_text(lbl_battery, "#96FF00 +0 mA# (0 mV)");
-	lv_obj_align(lbl_battery, status_bar.battery, LV_ALIGN_OUT_LEFT_MID, -LV_DPI / 25, -1);
-	status_bar.battery_more = lbl_battery;
-
-	lv_obj_t *lbl_left = lv_label_create(status_bar_bg, NULL);
-	lv_label_set_text(lbl_left, SYMBOL_CLOCK" ");
-	lv_obj_align(lbl_left, NULL, LV_ALIGN_IN_LEFT_MID, LV_DPI * 6 / 11, 0);
-
-	// Time, temperature.
-	lv_obj_t *lbl_time_temp = lv_label_create(status_bar_bg, NULL);
-	lv_label_set_text(lbl_time_temp, "00:00 "SYMBOL_DOT" "SYMBOL_TEMPERATURE" 00.0");
-	lv_obj_align(lbl_time_temp, lbl_left, LV_ALIGN_OUT_RIGHT_MID, 0, 0);
-	status_bar.time_temp = lbl_time_temp;
-
-	lbl_left = lv_label_create(status_bar_bg, NULL);
-	lv_label_set_text(lbl_left, " "SYMBOL_DOT);
-	lv_obj_align(lbl_left, lbl_time_temp, LV_ALIGN_OUT_RIGHT_MID, 0, -LV_DPI / 14);
-	status_bar.temp_symbol = lbl_left;
-
-	lv_obj_t *lbl_degrees = lv_label_create(status_bar_bg, NULL);
-	lv_label_set_text(lbl_degrees, "C");
-	lv_obj_align(lbl_degrees, lbl_left, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 50, LV_DPI / 14);
-	status_bar.temp_degrees = lbl_degrees;
-
-	// Middle button.
-	//! TODO: Utilize it for more.
-	lv_obj_t *btn_mid = lv_btn_create(status_bar_bg, NULL);
-	lv_obj_t *lbl_mid = lv_label_create(btn_mid, NULL);
-	lv_label_set_static_text(lbl_mid, "Save Options");
-	lv_obj_set_size(btn_mid, LV_DPI * 17 / 8, LV_DPI / 2);
-	lv_obj_align(btn_mid, NULL, LV_ALIGN_CENTER, 0, 0);
+	lv_obj_t *btn_mid = exo_ui_compact_action(header, 356, 2, 156, 28,
+	                                        "Save Options", _save_options_action);
 	status_bar.mid = btn_mid;
-	lv_obj_set_opa_scale(btn_mid, LV_OPA_0);
 	lv_obj_set_opa_scale_enable(btn_mid, true);
+	lv_obj_set_opa_scale(btn_mid, LV_OPA_0);
 	lv_obj_set_click(btn_mid, false);
-	lv_btn_set_action(btn_mid, LV_BTN_ACTION_CLICK, _save_options_action);
 }
 
 static lv_res_t _create_mbox_save_changes_action(lv_obj_t *btns, const char * txt)
@@ -5009,23 +4979,21 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *header = lv_cont_create(scr, NULL);
 	lv_cont_set_fit(header, false, false);
 	lv_cont_set_style(header, &header_style);
-	lv_obj_set_size(header, 1280, 63);
+	lv_obj_set_size(header, 1280, 32);
 	lv_obj_set_pos(header, 0, 0);
 	lv_obj_set_click(header, false);
-	lv_obj_t *title = lv_label_create(scr, NULL);
-	lv_obj_set_style(title, &exo_heading);
+	lv_obj_t *title = lv_label_create(header, NULL);
+	lv_obj_set_style(title, &hint_small_style_white);
+	lv_label_set_long_mode(title, LV_LABEL_LONG_CROP);
+	lv_obj_set_size(title, 320, 24);
 	lv_label_set_text(title, version);
-	lv_obj_set_pos(title, 24, 16);
-	lv_obj_t *mode = lv_label_create(scr, NULL);
-	lv_obj_set_style(mode, &exo_sub);
-	lv_label_set_static_text(mode, "OBSIDIAN / FIRMWARE SETUP");
-	lv_obj_align(mode, header, LV_ALIGN_IN_RIGHT_MID, -24, 0);
-	lv_obj_set_click(mode, false);
+	lv_obj_set_pos(title, 24, 4);
+	lv_obj_set_click(title, false);
 
 	lv_tabview_set_tab_act(tv, EXO_ROOT_HOME, false);
 
 	// Create status bar.
-	_create_status_bar(th);
+	_create_status_bar(header);
 
 	// Create tasks.
 	system_tasks.task.dram_periodic_comp = lv_task_create(minerva_periodic_training, EMC_PERIODIC_TRAIN_MS, LV_TASK_PRIO_HIGHEST, NULL);
@@ -5054,10 +5022,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_set_pos(line, LV_DPI * 3 / 10, 63);
 
 	lv_obj_set_top(line, true);
-
-	line = lv_cont_create(lv_layer_top(), line);
-	lv_obj_set_pos(line, LV_DPI * 3 / 10, 656);
-	lv_obj_set_top(line, true);
+	lv_obj_set_click(line, false);
 
 	// Option save button.
 	lv_tabview_set_tab_load_action(tv, _show_hide_save_button);
