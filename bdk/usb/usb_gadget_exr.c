@@ -217,6 +217,18 @@ done:
  * explicit local-consent path until authentication and arbitration exist. */
 static struct exo_passive passive;
 static struct meapi_link mux_link;
+static u64 passive_rx_bytes, passive_tx_bytes, passive_bulk_errors;
+
+void exo_usb_link_stats(exo_usb_link_stats_t *out)
+{
+    if (!out) return;
+    out->rx_bytes = passive_rx_bytes;
+    out->tx_bytes = passive_tx_bytes;
+    out->bulk_errors = passive_bulk_errors;
+    out->enumerated = exo_usb_gadget_session.owner == EXO_USB_PASSIVE &&
+        exo_usb_gadget_session.phase == EXO_USB_RUNNING;
+    out->mux_hello = out->enumerated && mux_link.phase == ML_RUN && mux_link.generation != 0;
+}
 static u8 *screen_pixels,*delta_base;
 static u32 delta_id;
 static u32 screen_started,mux_tx_started;
@@ -892,14 +904,17 @@ static int passive_receive(void *ctx,uint8_t *buf,size_t n)
 }
 static int passive_bulk(bool in,size_t *n)
 {
-    if(passive_ops.usb_device_get_suspended())return EXOP_FAIL;
+    if(passive_ops.usb_device_get_suspended()){++passive_bulk_errors;return EXOP_FAIL;}
     int r=passive_ops.usbd_handle_ep0_ctrl_setup(NULL);
-    if(r)return EXOP_FAIL;
+    if(r){++passive_bulk_errors;return EXOP_FAIL;}
     u32 bytes=0;
-    if(!mw_begin(&passive_watchdog,MW_BULK,get_tmr_ms(),PASSIVE_WDT_OPS,&exo_wdt_lease))return EXOP_FAIL;
+    if(!mw_begin(&passive_watchdog,MW_BULK,get_tmr_ms(),PASSIVE_WDT_OPS,&exo_wdt_lease)){++passive_bulk_errors;return EXOP_FAIL;}
     r=passive_edci?usb_device_exr_bulk_poll(in,&bytes):xusb_device_exr_bulk_poll(in,&bytes);
-    if(!mw_end(&passive_watchdog,MW_BULK,get_tmr_ms(),PASSIVE_WDT_OPS))return EXOP_FAIL;
+    if(!mw_end(&passive_watchdog,MW_BULK,get_tmr_ms(),PASSIVE_WDT_OPS)){++passive_bulk_errors;return EXOP_FAIL;}
     *n=bytes;
+    if(r==USB_RES_OK){
+        if(in)passive_tx_bytes+=bytes;else passive_rx_bytes+=bytes;
+    }else if(r!=USB_ERROR_TIMEOUT)++passive_bulk_errors;
     return passive_result(r);
 }
 static int passive_received(void *ctx,size_t *n){(void)ctx;return passive_bulk(false,n);}
