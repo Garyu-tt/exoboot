@@ -1,14 +1,16 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 #ifndef MEAPI_ADMIN_H
 #define MEAPI_ADMIN_H
+#include <stdint.h>
 #include "meapi_mux.h"
 #include "../core/profile_paths.h"
 enum { MA_CHALLENGE=0x200, MA_POWER=0x201, MA_BEGIN=0x202, MA_DATA=0x203,
        MA_FINISH=0x204, MA_ACTIVATE=0x205, MA_POINTER=0x206, MA_ABORT=0x207, MA_INFO=0x208, MA_GAMEPAD=0x209, MA_PCIE_EVIDENCE=0x20a, MA_UPDATE_PREFLIGHT=0x20b, MA_PCIE_SUPPLIES=0x20c, MA_UPHY_CLOCK=0x20d, MA_PCIE_FPS=0x20e, MA_AB_STATUS=0x20f, MA_WATCHDOG_STATUS=0x210,
        MA_R228_START=0x211, MA_R228_STATUS=0x212, MA_R228_READ=0x213,
-       MA_R228_ACTION=0x80000211u,
        MA_PCIE_EVIDENCE_VERSION=1, MA_PCIE_EVIDENCE_WORDS=8, MA_PCIE_SUPPLY_WORDS=8,
        MA_TAG=32, MA_MAX_BODY=480, MA_MAX_IMAGE=2*1024*1024 };
+/* Keep the unsigned wire action outside the C11 enum. */
+#define MA_R228_ACTION UINT32_C(0x80000211)
 static inline int ma_r228_quarantine_allowed(uint32_t op){
     return op==MA_R228_STATUS||op==MA_R228_READ;
 }
