@@ -11,17 +11,21 @@ The request is accepted only while the lease is idle and unquarantined. The
 next guarded poll consumes it before acquiring ownership or calling a provider.
 A different scope/provider/lease, replay, ownership race, epoch exhaustion or
 uncertain state cannot arm. A raced acquisition is released before any
-provider call. As before, a completed experimental disarm quarantines the
-lease because the legacy callback has no stop acknowledgement.
+provider call. The experimental provider now requires exact, stable
+PTV/CONFIG receipts for arm and stop. A completed disarm still quarantines the
+lease because WDT4 COMMAND/counter state is not readable and therefore is not
+acknowledged.
 
-Proof bits are caller assertions, not physical evidence. This change does not
-qualify WDT4/TMR9 ownership, PMC reset routing, storage/DMA safety, PicoFly
-recovery or an autonomous reset. It adds no command or caller and performs no
-MMIO. The ordinary build retains the existing no-argument hook that always
-returns false; the receipt type and arm admission code are compiled only with
-the experimental define.
+Proof bits are caller assertions, not physical evidence. The checked provider
+does not qualify WDT4/TMR9 ownership outside the cooperative lease, PMC reset
+delivery, storage/DMA safety, PicoFly recovery or an autonomous reset. It adds
+no command or caller; the MMIO adapter is linked only with the experimental
+define and was not activated on hardware. The ordinary build retains the
+existing no-argument hook that always returns false.
 
-Required before physical activation remains: an acknowledged arm/stop
-provider, stable register/readback identity, verified reset destination and
-recovery, measured timeout, both USB-controller paths, and bounded A/B retry
-behavior. The watchdog is not a prerequisite for Skrillex trial activation.
+Required before physical activation remains: observable COMMAND/counter stop
+acknowledgement or a separately safe cold-reset policy, verified reset
+destination and recovery, measured timeout, both USB-controller paths, and
+bounded A/B retry behavior. The watchdog is not a prerequisite for Skrillex
+trial activation. See `exoboot-wdt4-checked-provider.md` for the exact bounded
+register transaction and its limits.
