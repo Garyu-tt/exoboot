@@ -45,4 +45,42 @@ static inline unsigned exo_root_for_page(unsigned page)
     default: return EXO_PAGE_COUNT;
     }
 }
+
+/* Pure route navigation. The UI validates actual visibility and modal
+ * ownership before applying this proposal. No callbacks or storage I/O. */
+static inline unsigned exo_root_step(unsigned active, unsigned focused,
+                                     int dx, int dy, unsigned remembered)
+{
+    static const struct { unsigned root, page; } children[] = {
+#define EXO_NAV_CHILD(root, page, name, description) {root, page},
+        EXO_CHILD_ROUTES(EXO_NAV_CHILD)
+#undef EXO_NAV_CHILD
+    };
+    if ((dx != 0) == (dy != 0) || dx < -1 || dx > 1 || dy < -1 || dy > 1)
+        return EXO_PAGE_COUNT;
+    if (focused >= EXO_ROOT_HOME && focused < EXO_PAGE_COUNT) {
+        if (dy < 0) return focused == EXO_ROOT_HOME ? focused : focused - 1;
+        if (dy > 0) return focused == EXO_ROOT_SETTINGS ? focused : focused + 1;
+        if (dx < 0 || active != focused) return focused;
+        if (remembered < EXO_LEGACY_COUNT && exo_root_for_page(remembered) == focused)
+            return remembered;
+        for (unsigned i = 0; i < EXO_LEGACY_COUNT; ++i)
+            if (children[i].root == focused) return children[i].page;
+        return focused; /* Home has no actionable middle list. */
+    }
+    if (focused >= EXO_LEGACY_COUNT || active < EXO_ROOT_HOME ||
+        active >= EXO_PAGE_COUNT || exo_root_for_page(focused) != active)
+        return EXO_PAGE_COUNT;
+    if (dx < 0) return active;
+    if (dx > 0) return focused;
+    for (unsigned i = 0; i < EXO_LEGACY_COUNT; ++i) {
+        if (children[i].page != focused) continue;
+        if (dy < 0 && i && children[i - 1].root == active)
+            return children[i - 1].page;
+        if (dy > 0 && i + 1 < EXO_LEGACY_COUNT && children[i + 1].root == active)
+            return children[i + 1].page;
+        return focused;
+    }
+    return EXO_PAGE_COUNT;
+}
 #endif
