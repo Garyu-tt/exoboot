@@ -26,6 +26,7 @@
 #include <soc/bpmp_p0_observe.h>
 #include "../../exoboot/core/p0_bpmp_cache_sample.h"
 #include "../../exoboot/core/p0_bpmp_cache_checked.h"
+#include "../../exoboot/core/p0_bpmp_cache_line_checked.h"
 #endif
 
 #define BPMP_MMU_CACHE_LINE_SIZE        0x20
@@ -177,9 +178,27 @@ static void bpmp_p0_cache_request(void *unused, uint32_t request)
 	BPMP_CACHE_CTRL(BPMP_CACHE_MAINT_REQ) = request;
 }
 
+static uint32_t bpmp_p0_cache_address(void *unused)
+{
+	(void)unused;
+	return BPMP_CACHE_CTRL(BPMP_CACHE_MAINT_ADDR);
+}
+
+static void bpmp_p0_cache_write_address(void *unused, uint32_t address)
+{
+	(void)unused;
+	BPMP_CACHE_CTRL(BPMP_CACHE_MAINT_ADDR) = address;
+}
+
 static const struct exo_p0_bpmp_cache_ops bpmp_p0_cache_ops = {
 	bpmp_p0_clock, bpmp_p0_cache_config, bpmp_p0_cache_events,
 	bpmp_p0_cache_clear, bpmp_p0_cache_request
+};
+
+static const struct exo_p0_bpmp_cache_line_ops bpmp_p0_cache_line_ops = {
+	bpmp_p0_clock, bpmp_p0_cache_config, bpmp_p0_cache_events,
+	bpmp_p0_cache_address, bpmp_p0_cache_clear,
+	bpmp_p0_cache_write_address, bpmp_p0_cache_request
 };
 
 enum exo_p0_wait_result bpmp_p0_cache_maintenance_checked(uint32_t op,
@@ -191,6 +210,15 @@ enum exo_p0_wait_result bpmp_p0_cache_maintenance_checked(uint32_t op,
 	return exo_p0_bpmp_cache_checked(&bpmp_p0_cache_ops, 0,
 		MAINT_REQ_WAY_BITMAP(0xF) | op, CFG_ENABLE_CACHE,
 		INT_MAINT_DONE, INT_MAINT_ERROR, budget_us, max_reads);
+}
+
+enum exo_p0_wait_result bpmp_p0_cache_invalid_line_checked(uint32_t address,
+	uint32_t budget_us, uint32_t max_reads,
+	struct exo_p0_bpmp_cache_line_receipt *receipt)
+{
+	return exo_p0_bpmp_cache_invalid_line_checked(&bpmp_p0_cache_line_ops, 0,
+		address, CFG_ENABLE_CACHE, INT_MAINT_DONE, INT_MAINT_ERROR,
+		budget_us, max_reads, receipt);
 }
 #endif
 
