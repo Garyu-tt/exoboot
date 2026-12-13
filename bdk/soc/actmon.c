@@ -160,7 +160,7 @@ void atmon_dev_all_disable()
 
 int actmon_read_existing_count(actmon_dev_t dev,u32 *count)
 {
-    if (!count || (dev != ACTMON_DEV_CPU && dev != ACTMON_DEV_MC_ALL))
+    if (!count || (dev != ACTMON_DEV_CPU && dev != ACTMON_DEV_MC_ALL && dev != ACTMON_DEV_BPMP))
         return 0;
     const u32 mask = BIT(CLK_V_ACTMON);
     /* CAR is accessible even if ACTMON is gated. Never touch a gated IP. */
