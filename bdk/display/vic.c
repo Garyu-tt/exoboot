@@ -391,7 +391,7 @@ int vic_wait_idle()
 	return 0;
 }
 
-void vic_set_surface(const vic_surface_t *sfc)
+int vic_set_surface_checked(const vic_surface_t *sfc)
 {
 	u32 flip_x  = 0;
 	u32 flip_y  = 0;
@@ -509,7 +509,7 @@ void vic_set_surface(const vic_surface_t *sfc)
 	_vic_write_priv(VIC_SC_PRAMSIZE, sizeof(vic_config_t) >> 6);
 
 	// Wait for surface cache to get ready.
-	vic_wait_idle();
+	if (vic_wait_idle()) return 1;
 
 	// Set slot mapping.
 	_vic_write_priv(VIC_FC_SLOT_MAP, 0xFFFFFFF0);
@@ -524,18 +524,23 @@ void vic_set_surface(const vic_surface_t *sfc)
 	_vic_write_priv(VIC_BL_CONFIG, SLOTMASK(0x1F) | PROCESS_CFG_STRUCT_TRIGGER | SUBPARTITION_MODE);
 
 	// Wait for surface cache to get ready.
-	vic_wait_idle();
+	return vic_wait_idle();
+}
+
+void vic_set_surface(const vic_surface_t *sfc)
+{
+	(void)vic_set_surface_checked(sfc);
 }
 
 int vic_compose()
 {
 	// Wait for surface cache to get ready. Otherwise VIC will hang.
-	int res = vic_wait_idle();
+	if (vic_wait_idle()) return 1;
 
 	// Start composition of a single frame.
 	_vic_write_priv(VIC_FC_COMPOSE, COMPOSE_START);
 
-	return res;
+	return 0;
 }
 
 int vic_init()
