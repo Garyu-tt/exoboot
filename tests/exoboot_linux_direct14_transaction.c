@@ -148,9 +148,17 @@ int main(void)
     assert(!f.calls[LINUX_DIRECT14_TX_SNAPSHOT]);
 
     f = fresh(); f.fail_step = LINUX_DIRECT14_TX_SNAPSHOT;
+    f.fail_status = -1;
     r = linux_direct14_transaction_run(invoke, &f);
     assert(r.outcome == LINUX_DIRECT14_TX_SNAPSHOT_FAILED);
     assert(r.cpu_started && r.cpu_stopped && !r.snapshot_ready);
+    assert(r.failed_step == LINUX_DIRECT14_TX_SNAPSHOT && r.quarantined);
+
+    f = fresh(); f.fail_step = LINUX_DIRECT14_TX_SNAPSHOT;
+    r = linux_direct14_transaction_run(invoke, &f);
+    assert(r.outcome == LINUX_DIRECT14_TX_SNAPSHOT_FAILED);
+    assert(r.failed_step == LINUX_DIRECT14_TX_SNAPSHOT);
+    assert(r.cpu_started && r.cpu_stopped && !r.snapshot_ready && !r.quarantined);
 
     puts("Linux direct profile14 lifecycle order/failure injection: PASS");
     return 0;
