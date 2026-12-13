@@ -1,4 +1,4 @@
-"""Strict decoder for MEAPI telemetry v1/v2; no USB or browser dependencies."""
+"""Strict decoder for MEAPI telemetry v1/v2/v3; no USB or browser dependencies."""
 import struct
 
 METRICS = (
@@ -16,6 +16,8 @@ METRICS = (
     ("Passive USB RX", "B/s", 1), ("Passive USB TX", "B/s", 1),
     ("USB bulk poll failures", "count", 1), ("Sampler last elapsed", "ms", 1000),
     ("Sampler peak elapsed", "ms", 1000), ("Sampler budget overruns", "count", 1),
+    ("ACTMON CPU weighted count", "count", 1), ("ACTMON MC weighted count", "count", 1),
+    ("Status task elapsed share", "%", 10000),
 )
 STATES = ("unobserved", "valid", "failed", "stale")
 NA = -2147483648
@@ -30,7 +32,7 @@ def _sample(at, value, state):
 
 def decode_snapshot(result):
     st, version, size, data = result
-    expected = {1: 9, 2: len(METRICS)}.get(version)
+    expected = {1: 9, 2: 27, 3: len(METRICS)}.get(version)
     if st or expected is None or size != 12 + 16*expected or len(data) != size:
         raise ValueError("invalid telemetry envelope")
     v, count, now = struct.unpack_from("<3I", data)
