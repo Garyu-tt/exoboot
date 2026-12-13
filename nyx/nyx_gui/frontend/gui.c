@@ -43,6 +43,7 @@
 #include <thermal/tmp451.h>
 #include <thermal/fan.h>
 #include <soc/clock.h>
+#include <soc/actmon.h>
 #include "widgets/ipmi_settings.h"
 #include "widgets/ipmi_store.h"
 #include "gui_emummc_tools.h"
@@ -2204,6 +2205,9 @@ static void _exo_status_set_text(lv_obj_t *obj, const char *text)
 static void _update_status_bar(void *params)
 {
 	(void)params;
+	static u32 previous_start;
+	static bool have_start;
+	u32 start_us=get_tmr_us();
 	char label[128];
 
 	u8 soc_whole = 0, soc_fraction = 0;
@@ -2276,6 +2280,13 @@ static void _update_status_bar(void *params)
 	_exo_status_update_links();
 	_exo_home_sample();
 	_exo_link_render();
+	/* Entire status task elapsed time, including render work, not CPU utilization. */
+	u32 elapsed=get_tmr_us()-start_us, period=start_us-previous_start;
+	int32_t share=EXO_TM_NA;
+	if(have_start&&period>=1000000u&&period<=15000000u&&elapsed<=period)
+		share=(int32_t)((u64)elapsed*1000000u/period);
+	exo_tm_publish(&exo_telemetry,EXO_TM_STATUS_DUTY_PPM,get_tmr_ms(),share);
+	previous_start=start_us;have_start=true;
 }
 
 static lv_res_t _create_mbox_payloads(lv_obj_t *btn)
@@ -5079,6 +5090,11 @@ static void _exo_tm_passive_sample(u32 now)
     TM(EXO_TM_SAMPLER_LAST_US,exo_telemetry_engine.started?_exo_tm_u64(exo_telemetry_engine.last_us):EXO_TM_NA);
     TM(EXO_TM_SAMPLER_PEAK_US,exo_telemetry_engine.started?_exo_tm_u64(exo_telemetry_engine.peak_us):EXO_TM_NA);
     TM(EXO_TM_SAMPLER_OVERRUNS,_exo_tm_u64(exo_telemetry_engine.overruns));
+    u32 act_count=0;
+    int act_ok=actmon_read_existing_count(ACTMON_DEV_CPU,&act_count);
+    TM(EXO_TM_ACTMON_CPU_COUNT,act_ok?(int32_t)act_count:EXO_TM_NA);
+    act_ok=actmon_read_existing_count(ACTMON_DEV_MC_ALL,&act_count);
+    TM(EXO_TM_ACTMON_MC_COUNT,act_ok?(int32_t)act_count:EXO_TM_NA);
     old_usb=usb;stamp=now;have=true;
 #undef TM
 }
