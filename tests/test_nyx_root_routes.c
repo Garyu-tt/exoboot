@@ -400,7 +400,13 @@ int main(void)
     assert(!exo_tm_wire_snapshot(&wire_registry, 0, wire, EXO_TM_WIRE_SNAPSHOT_BYTES-1));
     assert(wire[0] == 0xa5);
     assert(exo_tm_wire_snapshot(&wire_registry, 0, wire, sizeof wire) == EXO_TM_WIRE_SNAPSHOT_BYTES);
-    assert(wire[0] == 1 && wire[4] == EXO_TM_COUNT);
+    assert(wire[0] == 1 && wire[4] == EXO_TM_WIRE_V1_COUNT);
+    uint8_t extended[EXO_TM_WIRE_V2_BYTES];
+    exo_tm_publish(&wire_registry, EXO_TM_SAMPLER_OVERRUNS, 10, 7);
+    assert(!exo_tm_wire_snapshot_version(&wire_registry,2,10,extended,sizeof extended-1));
+    assert(!exo_tm_wire_snapshot_version(&wire_registry,3,10,extended,sizeof extended));
+    assert(exo_tm_wire_snapshot_version(&wire_registry,2,10,extended,sizeof extended)==444);
+    assert(extended[0]==2 && extended[4]==27 && extended[428]==26 && extended[436]==7 && extended[440]==EXO_TM_VALID);
     assert(wire[24] == EXO_TM_UNOBSERVED && wire[23] == 0x80);
     for (unsigned i=0;i<60;i++)
         exo_tm_publish(&wire_registry, EXO_TM_BAT_UA, 1000+i*5000, -(int32_t)i);
