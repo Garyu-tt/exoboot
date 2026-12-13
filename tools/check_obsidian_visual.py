@@ -832,6 +832,55 @@ int main(void){
         self.assertIn("EXO_TM_STATUS_DUTY_PPM", status)
         self.assertIn("elapsed<=period", status)
 
+    def test_actmon_trial_makefile_excludes_other_lab_profiles(self):
+        makefile = (ROOT / "nyx/Makefile").read_text()
+        conflicts = (
+            "EXO_R228_PROFILE7_LAB",
+            "EXO_R228_PROFILE14_LAB",
+            "EXO_R228_PROFILE14_DIAGNOSTIC",
+            "EXO_R228_PROFILE14_CACHE_MMU",
+            "EXO_R228_PROFILE15_NATIVE",
+            "EXO_MEAPI_WDT_EXPERIMENTAL",
+        )
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            nyx = root / "nyx"
+            kit = root / "devkit"
+            nyx.mkdir()
+            kit.mkdir()
+            (kit / "base_rules").touch()
+            (root / "Versions.inc").write_text((ROOT / "Versions.inc").read_text())
+            (nyx / "Makefile").write_text(makefile)
+            (nyx / "probe.mk").write_text(
+                'obsidian-probe:\n\t@echo "$(CUSTOMDEFINES)"\n',
+            )
+
+            def probe(active=0, held=0, conflict=None):
+                flags = [f"{name}={int(name == conflict)}" for name in conflicts]
+                return subprocess.run(
+                    ["make", "-s", "-C", str(nyx), "-f", "Makefile", "-f", "probe.mk",
+                     f"DEVKITARM={kit}", "NYXECHO=1",
+                     f"EXO_ACTMON_DIAG_EXPERIMENTAL={active}",
+                     f"EXO_AB_TRIAL_HOLD={held}", "EXO_CCPLEX_CHECKED_POWER=1",
+                     *flags, "obsidian-probe"],
+                    env={"PATH": os.environ.get("PATH", os.defpath), "LC_ALL": "C"},
+                    capture_output=True, text=True, check=False, timeout=10,
+                )
+
+            for active in (0, 1):
+                result = probe(active=active, held=active)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual("-DEXO_ACTMON_DIAG_EXPERIMENTAL" in result.stdout.split(),
+                                 bool(active))
+            result = probe(active=1)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("requires EXO_AB_TRIAL_HOLD=1", result.stderr)
+            for name in conflicts:
+                with self.subTest(profile=name):
+                    result = probe(active=1, held=1, conflict=name)
+                    self.assertNotEqual(result.returncode, 0, name)
+                    self.assertIn("cannot share other hardware trials", result.stderr)
+
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
             body = function(GUI, "static void " + page)
