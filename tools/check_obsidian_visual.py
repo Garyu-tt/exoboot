@@ -697,7 +697,7 @@ int main(void){
         self.assertNotIn("lv_btn_set_action", create)
         self.assertIn("CPU/GPU load and total RAM usage: unavailable", create)
         self.assertIn("Battery power is not total system power", create)
-        self.assertLessEqual(92 + 2*160 + 64 + 78, 588)
+        self.assertLessEqual(92 + 2*125 + 64 + 58, 470)
         self.assertLessEqual(24+550, 600)
         self.assertLessEqual(622+376, 1040)
         driver = (ROOT / "bdk/power/max17050.c").read_text()
@@ -725,6 +725,25 @@ int main(void){
         self.assertIn("(u32)(get_tmr_us() - start) >= 2000u", measure)
         self.assertIn("timed_out ? 0", measure)
         self.assertIn("PTO_CLK_CNT_CNTL) = 0", measure)
+
+    def test_r11_home_storage_is_passive(self):
+        render = function(GUI, "static void _exo_home_render_storage")
+        self.assertIn("MC(MC_EMEM_CFG)", render)
+        self.assertIn("MC(MC_VIDEO_PROTECT_SIZE_MB)", render)
+        self.assertIn("sdmmc_get_sd_inserted()", render)
+        self.assertIn("sd_get_card_initialized()", render)
+        self.assertIn("sd_storage.sec_cnt", render)
+        self.assertIn("emmc_storage.sec_cnt", render)
+        self.assertIn("Configured DRAM:", render)
+        for forbidden in ("sd_mount(", "emmc_initialize(", "sdmmc_storage_read(", "sdmmc_storage_write(", "sdram_read_mrx("):
+            self.assertNotIn(forbidden, render)
+        rate = function(GUI, "static void _exo_home_io_text")
+        self.assertIn("sdmmc_storage_io_totals", rate)
+        self.assertIn("exo_storage_rate", rate)
+        driver = (ROOT / "bdk/storage/sdmmc.c").read_text()
+        transfer = function(driver, "static int _sdmmc_storage_readwrite")
+        self.assertIn("if (!result) _sdmmc_io_complete", transfer)
+        self.assertIn("_sdmmc_io_complete(storage->sdmmc->id, num_sectors, is_write);", transfer)
 
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
