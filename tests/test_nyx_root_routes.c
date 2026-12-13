@@ -27,7 +27,7 @@ int main(void)
     EXO_ROOT_ROUTES(CHECK_ROOT)
 #undef CHECK_ROOT
 #define CHECK_CHILD(root, id, name, description) do { \
-    assert((id) < EXO_LEGACY_COUNT && roots[root]); \
+    assert((unsigned)(id) < (unsigned)EXO_LEGACY_COUNT && roots[root]); \
     assert(++children[id] == 1); \
     assert(exo_root_for_page(id) == (root)); \
     assert((root) != EXO_ROOT_HOME); \
