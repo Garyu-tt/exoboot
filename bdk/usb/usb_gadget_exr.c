@@ -319,10 +319,10 @@ static bool admin_pointer;
 static struct meapi_pad admin_pad;
 static u32 admin_pointer_samples;
 static u32 (*admin_route)(void);
-static u32 (*admin_telemetry_snapshot)(u32,u8 *,u32);
+static u32 (*admin_telemetry_snapshot)(u32,u32,u32,u8 *,u32);
 static u32 (*admin_telemetry_history)(u32,u32,u32,u32,u8 *,u32);
 
-void exo_usb_admin_set_telemetry(u32 (*snapshot)(u32,u8 *,u32),
+void exo_usb_admin_set_telemetry(u32 (*snapshot)(u32,u32,u32,u8 *,u32),
     u32 (*history)(u32,u32,u32,u32,u8 *,u32))
 {
     admin_telemetry_snapshot=snapshot;
@@ -606,10 +606,13 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
 #endif
     switch(op){
     case MA_TELEMETRY_SNAPSHOT:
-        if(n==4||(n==8&&(exo_cmd_get(q+4)==2||exo_cmd_get(q+4)==3))){
+        if(n==4||(n==8&&(exo_cmd_get(q+4)==2||exo_cmd_get(q+4)==3))||
+           (n==16&&exo_cmd_get(q+4)==4)){
             u32 version=n==4?1:exo_cmd_get(q+4);
+            u32 offset=version==4?exo_cmd_get(q+8):0;
+            u32 anchor=version==4?exo_cmd_get(q+12):0;
             u32 bytes=admin_telemetry_snapshot?
-                admin_telemetry_snapshot(version,out,MEAPI_MUX_PAYLOAD-12):0;
+                admin_telemetry_snapshot(version,offset,anchor,out,MEAPI_MUX_PAYLOAD-12):0;
             if(bytes&&bytes<=MEAPI_MUX_PAYLOAD-12){
                 *st=ML_OK;*a=version;*b=bytes;return bytes;
             }
