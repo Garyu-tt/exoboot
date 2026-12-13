@@ -30,6 +30,24 @@ class CalibrationTests(unittest.TestCase):
     def test_groups_not_pooled(self):
         groups=report(fixture(clock=204000)+fixture(clock=408000))["groups"]
         self.assertEqual(len(groups),2)
+    def test_run_id_whitespace_does_not_hide_overlap(self):
+        rows=fixture()
+        for r in rows:
+            if r["split"] == "validation" and r["run_id"] == "val-0":
+                r["run_id"] = " train-0\t"
+        fit=report(rows)["groups"][0]
+        self.assertFalse(fit["accepted"])
+        self.assertEqual(fit["reason"],"acquisition run leaks across splits")
+
+    def test_run_id_whitespace_does_not_inflate_run_count(self):
+        rows=fixture()
+        for r in rows:
+            if r["split"] == "validation":
+                r["run_id"] = "validation" if r["run_id"] == "val-0" else "\tvalidation "
+        fit=report(rows)["groups"][0]
+        self.assertFalse(fit["accepted"])
+        self.assertEqual(fit["reason"],"insufficient independent acquisition runs")
+
     def test_rejections(self):
         for field,value in (("period_ms","12"),("weight","1024"),("raw","-1"),
                             ("reference","nan"),("reference","101"),("run_id","")):

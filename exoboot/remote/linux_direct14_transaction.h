@@ -134,6 +134,7 @@ linux_direct14_transaction_run(linux_direct14_transaction_call call,
     if (status != 1) {
         result.outcome = LINUX_DIRECT14_TX_SNAPSHOT_FAILED;
         result.failed_step = LINUX_DIRECT14_TX_SNAPSHOT;
+        result.quarantined = status < 0;
         return result;
     }
     result.snapshot_ready = 1;
