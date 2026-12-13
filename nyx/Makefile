@@ -143,6 +143,13 @@ $(error EXO_R228_PROFILE14_LAB cannot be combined with EXO_R228_PROFILE7_LAB)
 endif
 CUSTOMDEFINES += -DEXO_R228_PROFILE14_LAB -DEXO_BPMP_P0_OBSERVER
 endif
+# Fixed128 is a separate asset selection, not an implicit upgrade of V4.
+ifeq ($(EXO_R228_PROFILE15_FIXED128),1)
+ifneq ($(EXO_R228_PROFILE15_NATIVE),1)
+$(error EXO_R228_PROFILE15_FIXED128 requires EXO_R228_PROFILE15_NATIVE=1)
+endif
+CUSTOMDEFINES += -DEXO_R228_PROFILE15_FIXED128
+endif
 # Profile15 layers the heapless native runtime on the checked cache/MMU,
 # thermal and A/B trial lifecycle.  Its compiler selectors deliberately reuse
 # those mechanisms while its path, digest, report and management version stay

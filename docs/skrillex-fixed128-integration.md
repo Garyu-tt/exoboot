@@ -1,0 +1,11 @@
+# Exoboot R24 + Skrillex Fixed128
+
+Source commits: Nyx R24 `41bc400445b4815858f3760ada1fa7d8a150902a`; Profile15 `379bdfb9ce467c7fedb960ac0943387ca6387282`; Skrillex `cb07058c1ab4fe54e91e80656cf54bb846785e12`.
+
+Build the separate Skrillex asset from the exact source commit:
+
+    sh tools/exoboot/build_linux_direct_runtime.sh build/linux-direct-runtime-native-fixed-cache cache-native-fixed
+
+Expected size 2097152 bytes, SHA-256 `2d12fcc95237fa0367f076b502cf586d37bd3f64de3abd12465e0f2f9802a077`. Verify independently before staging. Firmware selects `skrillex/linux-direct-elf4-native-fixed128.bin` and an isolated .part file; the original V4 path and digest remain unchanged. The existing 8 MiB executable arena is reused. Management v4 and report ABI are unchanged; the runtime digest distinguishes the two profiles. Report equality is the upstream requirement, not hardware evidence.
+
+Build Exoboot with `EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE15_NATIVE=1 EXO_R228_PROFILE15_FIXED128=1`. Omit the final flag for original V4. Active ACTMON is excluded from both Profile15 builds. Passive telemetry and the Nyx R24 UI are retained. Use `--profile15-fixed128` before the Profile15 MEAPI command to select the exact asset/status pin. Do not stage or START until the combined image passes CI and the physical recovery gate. No NAND writes, confirmed slot changes or deployment are part of this integration.

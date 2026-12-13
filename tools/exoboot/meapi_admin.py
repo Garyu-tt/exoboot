@@ -60,6 +60,10 @@ LD15_NATIVE_ASSETS={
 LD15_NATIVE_ASSET_BY_ID={
     v[0]:(name,*v[1:]) for name,v in LD15_NATIVE_ASSETS.items()
 }
+LD15_FIXED128_RUNTIME_SHA=bytes.fromhex(
+    "2d12fcc95237fa0367f076b502cf586d37bd3f64de3abd12465e0f2f9802a077")
+LD15_FIXED128_ASSETS={**LD15_NATIVE_ASSETS,"runtime":(1,0x00200000,LD15_FIXED128_RUNTIME_SHA)}
+LD15_FIXED128_ASSET_BY_ID={v[0]:(name,*v[1:]) for name,v in LD15_FIXED128_ASSETS.items()}
 LD14_ASSET_RESULT_UNCERTAIN=12
 LINUX_DIRECT14_VERSION=1
 LINUX_DIRECT14_DIAGNOSTIC_VERSION=2
@@ -152,9 +156,10 @@ class CommandRejected(RuntimeError):
         super().__init__(f"command {words(opcode).hex()} rejected: {result[:3]}")
 
 class Client:
-    def __init__(self,exchange,key,gen,read_window=None):
+    def __init__(self,exchange,key,gen,read_window=None,profile15_fixed128=False):
         self.exchange=exchange;self.key=key;self.gen=gen;self.seq=0
         self.nonce=None;self.read_window=read_window;self.failed=False;self._telemetry_version=None
+        self.profile15_fixed128=bool(profile15_fixed128)
     def request(self,body,auth=True):
         if self.failed:raise RuntimeError("session unusable; reconnect explicitly")
         self.seq+=1
@@ -548,7 +553,7 @@ class Client:
             LD14_CACHE_V3_RUNTIME_SHA,True)
     def linux_direct15_native_status(self):
         return self._linux_direct14_status(LINUX_DIRECT15_NATIVE_VERSION,
-            LD15_NATIVE_RUNTIME_SHA,True)
+            LD15_FIXED128_RUNTIME_SHA if self.profile15_fixed128 else LD15_NATIVE_RUNTIME_SHA,True)
     def linux_direct14_read(self,run_id,offset,count):
         if (run_id!=1 or not 0<=offset<137 or not 1<=count<=120 or
             offset+count>137):
@@ -665,8 +670,9 @@ class Client:
         return self._profile14_asset_status(name,LD14_CACHE_V3_ASSETS,
             LD14_CACHE_V3_ASSET_BY_ID)
     def profile15_native_asset_status(self,name):
-        return self._profile14_asset_status(name,LD15_NATIVE_ASSETS,
-            LD15_NATIVE_ASSET_BY_ID)
+        return self._profile14_asset_status(name,
+            LD15_FIXED128_ASSETS if self.profile15_fixed128 else LD15_NATIVE_ASSETS,
+            LD15_FIXED128_ASSET_BY_ID if self.profile15_fixed128 else LD15_NATIVE_ASSET_BY_ID)
     def _profile14_mutation(self,body):
         try:return self.request(body)
         except CommandRejected as exc:
@@ -740,7 +746,8 @@ class Client:
         return self._profile14_stage_asset(name,path,LD14_CACHE_V3_ASSETS,
             self.profile14_cache_v3_asset_status)
     def profile15_stage_native_asset(self,name,path):
-        return self._profile14_stage_asset(name,path,LD15_NATIVE_ASSETS,
+        return self._profile14_stage_asset(name,path,
+            LD15_FIXED128_ASSETS if self.profile15_fixed128 else LD15_NATIVE_ASSETS,
             self.profile15_native_asset_status)
     def profile14_asset_abort(self):
         result=self._profile14_mutation(words(0x218))
@@ -913,6 +920,7 @@ def main():
     p.add_argument("--vid",type=lambda s:int(s,0),required=True)
     p.add_argument("--pid",type=lambda s:int(s,0),required=True)
     p.add_argument("--key",type=Path,required=True)
+    p.add_argument("--profile15-fixed128",action="store_true",help="select only the pinned Fixed128 candidate for Profile15 commands")
     s=p.add_subparsers(dest="cmd",required=True)
     s.add_parser("probe")
     s.add_parser("info")
@@ -1001,7 +1009,7 @@ def main():
         return reply(bytes(dev.read(0x81,SLOT,timeout=15000)),gen,seq)
     expected_disconnect=False;c=None
     try:
-        c=Client(exchange,key,gen);c.open()
+        c=Client(exchange,key,gen,profile15_fixed128=a.profile15_fixed128);c.open()
         if a.cmd=="probe":c.request(words(0x207));print("Authenticated management PASS")
         elif a.cmd=="info":
             rev,route,samples,can_power=c.info()
