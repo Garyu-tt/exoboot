@@ -12,6 +12,7 @@
 #include "../nyx/nyx_gui/frontend/widgets/home_telemetry.h"
 #include "../bdk/thermal/fan_telemetry.h"
 #include "../nyx/nyx_gui/frontend/widgets/storage_telemetry.h"
+#include "../nyx/nyx_gui/frontend/widgets/link_telemetry.h"
 
 _Static_assert(EXO_PAGE_ABOUT == 0 && EXO_PAGE_BOOT == 1 &&
     EXO_PAGE_TOOLS == 2 && EXO_PAGE_HARDWARE == 3 &&
@@ -337,5 +338,28 @@ int main(void)
     assert(exo_storage_rate(0, (uint64_t)UINT32_MAX * 2, 1000) == EXO_STORAGE_RATE_NA);
     assert(exo_storage_rate(100, 100, 5000) == 0);
     printf("PASS: %u logical storage rate cases and six boundaries\n", storage_cases);
+    unsigned link_cases = 0;
+    for (uint32_t ms = 1000; ms <= 10000; ms += 1000)
+        for (uint32_t bytes = 0; bytes <= 1000000; bytes += 10000) {
+            assert(exo_link_rate(765432, 765432u + bytes, ms) ==
+                   (uint64_t)bytes * 1000 / ms);
+            ++link_cases;
+        }
+    assert(exo_link_rate(0, 1, 999) == EXO_LINK_RATE_NA);
+    assert(exo_link_rate(0, 1, 10001) == EXO_LINK_RATE_NA);
+    assert(exo_link_rate(2, 1, 5000) == EXO_LINK_RATE_NA);
+    assert(exo_link_rate(0, UINT64_MAX, 5000) == EXO_LINK_RATE_NA);
+    assert(exo_link_rate(0, UINT32_MAX, 1000) == EXO_LINK_RATE_NA);
+    assert(exo_link_rate(7, 7, 5000) == 0);
+    assert(!strcmp(exo_link_owner_label(EXO_USB_PASSIVE), "passive service"));
+    assert(!strcmp(exo_link_owner_label(99), "unknown"));
+    assert(!strcmp(exo_link_phase_label(EXO_USB_RUNNING), "running"));
+    assert(!strcmp(exo_link_phase_label(99), "unknown"));
+    assert(!strcmp(exo_link_wlan_label(NW_VIEW_NO_SAMPLE), "no sample"));
+    assert(!strcmp(exo_link_wlan_label(NW_VIEW_EXPIRED), "expired"));
+    assert(!strcmp(exo_link_wlan_label(NW_VIEW_EMPTY), "empty scan"));
+    assert(!strcmp(exo_link_wlan_label(NW_VIEW_AVAILABLE), "cached scan"));
+    assert(!strcmp(exo_link_wlan_label(NW_VIEW_INVALID), "invalid"));
+    printf("PASS: %u link rate cases, six boundaries and nine state labels\n", link_cases);
     return 0;
 }
