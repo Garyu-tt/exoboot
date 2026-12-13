@@ -47,6 +47,21 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(decode_history((0,1,len(h),h),2,32)["samples"][0]["state"],"failed")
         with self.assertRaises(ValueError):
             decode_history((0,1,len(h),h),1,32)
+    def test_extended_telemetry_decoder(self):
+        raw=struct.pack("<3I",2,27,100)+b"".join(
+            struct.pack("<IIiI",i,90,i*1000,1) for i in range(27))
+        result=decode_snapshot((0,2,len(raw),raw))
+        self.assertEqual(len(result["metrics"]),27)
+        self.assertEqual(result["metrics"][24]["value"],24)
+        self.assertEqual(result["metrics"][26]["value"],26000)
+        for offset,value in ((0,1),(4,9),(428,25),(440,4)):
+            bad=bytearray(raw);struct.pack_into("<I",bad,offset,value)
+            with self.assertRaises(ValueError):
+                decode_snapshot((0,2,len(bad),bad))
+        with self.assertRaises(ValueError):
+            decode_snapshot((0,1,len(raw),raw))
+        h=struct.pack("<4IIiI",1,26,1,100,90,7,1)
+        self.assertEqual(decode_history((0,1,len(h),h),26,32)["samples"][0]["raw"],7)
     def test_local_access_and_scope(self):
         self.assertEqual(self.server.server_address[0],"127.0.0.1")
         self.assertEqual(self.req("/api/v1/status")[0],200)
