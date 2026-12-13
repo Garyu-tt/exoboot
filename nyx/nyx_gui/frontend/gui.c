@@ -67,6 +67,8 @@ extern volatile nyx_storage_t *nyx_str;
 extern lv_res_t launch_payload(lv_obj_t *list);
 
 static bool disp_init_done = false;
+static bool disp_refresh_dirty;
+static bool disp_init_pending;
 static bool do_auto_reload = false;
 #ifdef EXO_R228_PROFILE14_DIAGNOSTIC
 /* Full-fan fail-safe survives the blocked job and subsequent GUI ticks.  It
@@ -425,21 +427,42 @@ notify:
 
 static void _disp_fb_flush(int32_t x1, int32_t y1, int32_t x2, int32_t y2, const lv_color_t *color_p)
 {
-	// Draw to intermediate non-rotated framebuffer.
+	// Each LVGL flush only updates its rectangle in the intermediate surface.
+	// The refresh monitor submits a single full-surface VIC job afterwards.
 	gfx_set_rect_pitch((u32 *)NYX_FB2_ADDRESS, (u32 *)color_p, 1280, x1, y1, x2, y2);
+	disp_refresh_dirty = true;
 
-	// Rotate and copy to visible framebuffer.
-	if (disp_init_done)
-		vic_compose();
-
-	// Check if display init was done. If it's the first big draw, init.
+	// Preserve Nyx's first-large-draw gate, but initialize after all tiles.
 	if (!disp_init_done && ((x2 - x1 + 1) > 600))
+		disp_init_pending = true;
+
+	// LVGL may reuse its draw buffer immediately: the CPU copy is complete.
+	lv_flush_ready();
+}
+
+static void _disp_refresh_complete(uint32_t time_ms, uint32_t px_num)
+{
+	(void)time_ms;
+	(void)px_num;
+	if (!disp_refresh_dirty)
+		return;
+
+	disp_refresh_dirty = false;
+	if (!disp_init_done)
 	{
-		disp_init_done = true;
+		if (!disp_init_pending)
+			return;
+		disp_init_pending = false;
 		_nyx_disp_init();
+		disp_init_done = true;
+		return;
 	}
 
-	lv_flush_ready();
+	// Present once per refresh (including explicit lv_refr_now calls).
+	// Wait before returning so the next refresh cannot normally overwrite
+	// the intermediate framebuffer while VIC is reading it.
+	if (!vic_compose())
+		vic_wait_idle();
 }
 
 static touch_event_t touchpad;
@@ -4726,6 +4749,7 @@ void nyx_load_and_run()
 	lv_disp_drv_init(&disp_drv);
 	disp_drv.disp_flush = _disp_fb_flush;
 	lv_disp_drv_register(&disp_drv);
+	lv_refr_set_monitor_cb(_disp_refresh_complete);
 
 	// Initialize Joy-Con.
 	if (!n_cfg.jc_disable)
