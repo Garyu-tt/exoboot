@@ -25,7 +25,8 @@ jobs:
           persist-credentials: false
       - run: >-
           ${{ matrix.cc }} -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic
-          -fsanitize=address,undefined tests/exoboot_linux_direct14.c
+          -fsanitize=address,undefined -fno-sanitize-recover=all
+          tests/exoboot_linux_direct14.c
           -o /tmp/exoboot-linux-direct14
       - run: /tmp/exoboot-linux-direct14
   arm-compile:
