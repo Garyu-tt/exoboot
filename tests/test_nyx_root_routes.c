@@ -7,6 +7,7 @@
 #include "../nyx/nyx_gui/frontend/widgets/status_links.h"
 #include "../bdk/exo_brand_mark.h"
 #include "../bdk/libs/lvgl/lv_objx/exo_scroll_math.h"
+#include "../nyx/nyx_gui/frontend/widgets/stick_nav.h"
 
 _Static_assert(EXO_PAGE_ABOUT == 0 && EXO_PAGE_BOOT == 1 &&
     EXO_PAGE_TOOLS == 2 && EXO_PAGE_HARDWARE == 3 &&
@@ -202,5 +203,40 @@ int main(void)
     assert(exo_scroll_reveal(50, 100, 500, 200, 350) == 200);
     assert(exo_scroll_reveal(50, 0, 500, 20, 30) == 0);
     printf("PASS: %u focus reveal cases, idempotence and boundaries\n", reveal_cases);
+    unsigned stick_cases = 0;
+    const unsigned previous[] = {0,1,2,4,8};
+    for (int x = -2048; x <= 2048; x += 32)
+        for (int y = -2048; y <= 2048; y += 32)
+            for (unsigned i = 0; i < sizeof(previous)/sizeof(previous[0]); ++i) {
+                unsigned d = exo_stick_direction(x, y, previous[i]);
+                assert(d == 0 || d == 1 || d == 2 || d == 4 || d == 8);
+                if (d == 1) assert(y > 0);
+                if (d == 2) assert(y < 0);
+                if (d == 4) assert(x > 0);
+                if (d == 8) assert(x < 0);
+                if (x > -300 && x < 300 && y > -300 && y < 300) assert(!d);
+                assert(exo_stick_direction(x, y, d) == d);
+                ++stick_cases;
+            }
+    assert(exo_stick_direction(479,0,0) == 0);
+    assert(exo_stick_direction(480,0,0) == EXO_STICK_RIGHT);
+    assert(exo_stick_direction(300,0,EXO_STICK_RIGHT) == EXO_STICK_RIGHT);
+    assert(exo_stick_direction(299,0,EXO_STICK_RIGHT) == 0);
+    assert(exo_stick_direction(600,600,EXO_STICK_DOWN) == EXO_STICK_DOWN);
+    assert(exo_stick_direction(600,800,EXO_STICK_RIGHT) == EXO_STICK_DOWN);
+    for (int y = -4095; y <= 4095; ++y) {
+        int step = exo_stick_read_step(y);
+        assert(step >= -32 && step <= 32);
+        assert(step == -exo_stick_read_step(-y));
+        if (y > -480 && y < 480) assert(!step);
+        for (int pos=0;pos<=100;pos+=10) {
+            int next=exo_stick_scroll_clamp(pos,step,100);
+            assert(next>=0&&next<=100);
+            if (step>0) assert(next>=pos);
+            if (step<0) assert(next<=pos);
+        }
+    }
+    assert(exo_stick_scroll_clamp(10,10,0)==0);
+    printf("PASS: %u cardinal stick samples; hysteresis, reading speed and scroll clamps\n",stick_cases);
     return 0;
 }
