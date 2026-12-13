@@ -2428,6 +2428,7 @@ static lv_res_t _uefi_more_entries(lv_obj_t *btn)
 static lv_obj_t *exo_tabview;
 #include "registry/root_routes.h"
 #include "widgets/menu_icons.h"
+#include <exo_brand_mark.h>
 #include <libs/lvgl/lv_draw/lv_draw.h>
 static lv_obj_t *exo_nav[EXO_PAGE_COUNT];
 static lv_obj_t *exo_root_rows[EXO_LEGACY_COUNT];
@@ -4694,6 +4695,45 @@ static lv_res_t _save_options_action(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+/* Render the bootloader's original double-chevron geometry in the header.
+ * A single noninteractive object draws bounded scanline runs. */
+static bool _exo_brand_design(lv_obj_t *obj, const lv_area_t *mask, lv_design_mode_t mode)
+{
+	if (mode == LV_DESIGN_COVER_CHK) return false;
+	if (mode != LV_DESIGN_DRAW_MAIN) return true;
+	lv_area_t area;
+	lv_obj_get_coords(obj, &area);
+	lv_style_t style;
+	lv_style_copy(&style, &lv_style_plain_color);
+	style.body.main_color = exo_heading.text.color;
+	style.body.grad_color = style.body.main_color;
+	style.body.radius = 0;
+	style.body.border.width = 0;
+	style.body.shadow.width = 0;
+	style.body.opa = LV_OPA_COVER;
+	style.body.empty = 0;
+	for (unsigned y = 0; y < 24; ++y)
+		for (unsigned x = 0; x < 32;)
+		{
+			if (!exo_mark_contains(x, y, 32, 24)) { ++x; continue; }
+			unsigned start = x++;
+			while (x < 32 && exo_mark_contains(x, y, 32, 24)) ++x;
+			lv_area_t run = {area.x1 + start, area.y1 + y, area.x1 + x - 1, area.y1 + y};
+			lv_draw_rect(&run, mask, &style, lv_obj_get_opa_scale(obj));
+		}
+	return true;
+}
+
+static void _exo_brand_create(lv_obj_t *header)
+{
+	lv_obj_t *mark = lv_obj_create(header, NULL);
+	if (!mark) return;
+	lv_obj_set_size(mark, 32, 24);
+	lv_obj_set_pos(mark, 12, 4);
+	lv_obj_set_design_func(mark, _exo_brand_design);
+	lv_obj_set_click(mark, false);
+}
+
 /* The top bar is part of the screen, not a full-screen overlay. A modal
  * remains above it and the existing setup save callback keeps ownership. */
 static lv_obj_t *_exo_status_label(lv_obj_t *parent, int x, int width, const char *initial)
@@ -5001,9 +5041,10 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *title = lv_label_create(header, NULL);
 	lv_obj_set_style(title, &hint_small_style_white);
 	lv_label_set_long_mode(title, LV_LABEL_LONG_CROP);
-	lv_obj_set_size(title, 198, 24);
+	_exo_brand_create(header);
+	lv_obj_set_size(title, 158, 24);
 	lv_label_set_text(title, version);
-	lv_obj_set_pos(title, 12, 4);
+	lv_obj_set_pos(title, 52, 4);
 	lv_obj_set_click(title, false);
 
 	lv_tabview_set_tab_act(tv, EXO_ROOT_HOME, false);
