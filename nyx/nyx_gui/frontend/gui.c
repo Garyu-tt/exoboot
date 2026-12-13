@@ -69,6 +69,14 @@ extern volatile nyx_storage_t *nyx_str;
 extern lv_res_t launch_payload(lv_obj_t *list);
 
 static bool disp_init_done = false;
+/* The refresh task owns the staging buffer and VIC submission serially.
+ * Counters measure software rendering/presentation, not panel scanout. */
+static bool disp_vic_ready, disp_dirty, disp_first_draw;
+static u32 disp_retry_at;
+static struct {
+	u32 frames, failures, pending_rects, last_rects, last_pixels;
+	u32 render_ms, present_us, max_present_us;
+} disp_stats;
 static bool do_auto_reload = false;
 #ifdef EXO_R228_PROFILE14_DIAGNOSTIC
 /* Full-fan fail-safe survives the blocked job and subsequent GUI ticks.  It
@@ -134,7 +142,7 @@ gui_status_bar_ctx status_bar;
 static lv_obj_t *exo_status_links;
 static void _exo_status_update_links(void);
 
-static void _nyx_disp_init()
+static int _nyx_vic_configure(void)
 {
 	vic_surface_t vic_sfc;
 	vic_sfc.src_buf  = NYX_FB2_ADDRESS;
@@ -144,16 +152,15 @@ static void _nyx_disp_init()
 	vic_sfc.pix_fmt  = VIC_PIX_FORMAT_X8R8G8B8;
 	vic_sfc.rotation = VIC_ROTATION_270;
 
-	// Set hardware rotation via VIC.
-	vic_init();
-	vic_set_surface(&vic_sfc);
+	// Set hardware rotation via VIC and propagate hardware timeouts.
+	if (vic_init()) return 1;
+	return vic_set_surface_checked(&vic_sfc);
+}
 
-	// Turn off backlight to hide the transition.
+static void _nyx_disp_first_present(void)
+{
+	// Turn off backlight only after a completed first composition.
 	display_backlight_brightness(0, 1000);
-
-	// Rotate and copy the first frame.
-	vic_compose();
-	vic_wait_idle();
 
 	// Switch to new window configuration.
 	display_init_window_a_pitch_vic();
@@ -162,7 +169,8 @@ static void _nyx_disp_init()
 	display_init_window_d_console();
 
 	// Switch back the backlight.
-	display_backlight_brightness(h_cfg.backlight - 20, 1000);
+	display_backlight_brightness(h_cfg.backlight > 20 ? h_cfg.backlight - 20 : 0, 1000);
+	disp_init_done = true;
 }
 
 static void _save_log_to_bmp(char *fname)
@@ -435,18 +443,48 @@ static void _disp_fb_flush(int32_t x1, int32_t y1, int32_t x2, int32_t y2, const
 	// Draw to intermediate non-rotated framebuffer.
 	gfx_set_rect_pitch((u32 *)NYX_FB2_ADDRESS, (u32 *)color_p, 1280, x1, y1, x2, y2);
 
-	// Rotate and copy to visible framebuffer.
-	if (disp_init_done)
-		vic_compose();
-
-	// Check if display init was done. If it's the first big draw, init.
-	if (!disp_init_done && ((x2 - x1 + 1) > 600))
-	{
-		disp_init_done = true;
-		_nyx_disp_init();
-	}
-
+	// Release the VDB after copying, not after a full-frame composition.
+	disp_dirty = true;
+	++disp_stats.pending_rects;
+	if ((x2 - x1 + 1) > 600) disp_first_draw = true;
 	lv_flush_ready();
+}
+
+/* LVGL calls the monitor after every dirty region has been flushed.
+ * Never leave a timed-out engine reading the staging buffer on return. */
+static void _disp_refresh_complete(uint32_t render_ms, uint32_t pixels)
+{
+	if (!disp_dirty || !disp_first_draw || do_auto_reload) return;
+	u32 now = get_tmr_ms();
+	if (!disp_vic_ready && disp_stats.failures &&
+	    (s32)(now - disp_retry_at) < 0) return;
+	u32 start = get_tmr_us();
+	if (!disp_vic_ready)
+	{
+		if (_nyx_vic_configure()) goto failed;
+		disp_vic_ready = true;
+	}
+	/* Publish CPU-written staging pixels before the VIC reads them. */
+	bpmp_mmu_maintenance(BPMP_MMU_MAINT_CLEAN_WAY, false);
+	if (vic_compose() || vic_wait_idle()) goto failed;
+	disp_stats.present_us = get_tmr_us() - start;
+	if (disp_stats.present_us > disp_stats.max_present_us)
+		disp_stats.max_present_us = disp_stats.present_us;
+	++disp_stats.frames;
+	disp_stats.render_ms = render_ms;
+	disp_stats.last_pixels = pixels;
+	disp_stats.last_rects = disp_stats.pending_rects;
+	disp_stats.pending_rects = 0;
+	disp_dirty = false;
+	if (!disp_init_done) _nyx_disp_first_present();
+	return;
+failed:
+	/* Existing BDK teardown asserts the VIC reset and gates its clock.
+	 * Reconfigure no sooner than one second on a later dirty refresh. */
+	vic_end();
+	disp_vic_ready = false;
+	++disp_stats.failures;
+	disp_retry_at = get_tmr_ms() + 1000;
 }
 
 static touch_event_t touchpad;
@@ -5398,6 +5436,7 @@ void nyx_load_and_run()
 	lv_disp_drv_init(&disp_drv);
 	disp_drv.disp_flush = _disp_fb_flush;
 	lv_disp_drv_register(&disp_drv);
+	lv_refr_set_monitor_cb(_disp_refresh_complete);
 
 	// Initialize Joy-Con.
 	if (!n_cfg.jc_disable)
