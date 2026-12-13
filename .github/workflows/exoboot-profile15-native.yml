@@ -1,0 +1,76 @@
+name: Profile15 native runtime qualification
+on:
+  push:
+    paths:
+      - '.github/workflows/exoboot-profile15-native.yml'
+      - 'bdk/**'
+      - 'exoboot/**'
+      - 'nyx/**'
+      - 'tests/exoboot_linux_direct14*.c'
+      - 'tests/test_meapi_linux_direct14*.py'
+      - 'tools/exoboot/meapi_admin.py'
+  pull_request:
+    paths:
+      - '.github/workflows/exoboot-profile15-native.yml'
+      - 'bdk/**'
+      - 'exoboot/**'
+      - 'nyx/**'
+      - 'tests/exoboot_linux_direct14*.c'
+      - 'tests/test_meapi_linux_direct14*.py'
+      - 'tools/exoboot/meapi_admin.py'
+permissions:
+  contents: read
+jobs:
+  native-abi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify reference and native report contracts
+        run: |
+          set -euo pipefail
+          for mode in reference native; do
+            flags=()
+            if [ "$mode" = native ]; then flags=(-DEXO_R228_PROFILE15_NATIVE); fi
+            cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" tests/exoboot_linux_direct14.c -o /tmp/exo-report
+            /tmp/exo-report
+          done
+          flags=(-DEXO_R228_PROFILE14_LAB -DEXO_R228_PROFILE14_DIAGNOSTIC -DEXO_R228_PROFILE14_CACHE_MMU -DEXO_R228_PROFILE15_NATIVE)
+          for test in exoboot_linux_direct14_lab exoboot_linux_direct14_transaction exoboot_linux_direct14_cache_v3 exoboot_meapi_link; do
+            cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" "tests/$test.c" -o /tmp/exo-native-policy
+            /tmp/exo-native-policy
+          done
+          python3 -B -m unittest discover -s tests -p 'test_meapi_linux_direct14*.py'
+          python3 -B -m unittest discover -s tests -p 'test_linux_direct14*.py'
+  native-nyx:
+    runs-on: ubuntu-24.04
+    container: devkitpro/devkitarm:20260610
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build nonconfirming Profile15 candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$DEVKITARM/bin:$PATH"
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE15_NATIVE=1
+          test -s output/nyx.bin
+          test -s build/nyx/nyx.map
+          grep -q -- '-DEXO_R228_PROFILE15_NATIVE' build/nyx/.cflags
+          "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only build/nyx/nyx.elf > /tmp/native-symbols
+          for symbol in ccplex_boot_cpu0_checked ccplex_powergate_cpu0_checked bpmp_p0_cache_invalid_line_checked; do
+            grep -E " T ${symbol}$" /tmp/native-symbols
+          done
+          sha256sum output/nyx.bin | tee output/PROFILE15_SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: profile15-nyx-candidate
+          path: |
+            output/nyx.bin
+            output/PROFILE15_SHA256SUMS
+            build/nyx/nyx.map
+          if-no-files-found: error

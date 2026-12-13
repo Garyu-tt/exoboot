@@ -5,8 +5,8 @@ image. It reuses the authenticated profile-14 transport, full-fan/TMP451
 fail-safe and checked CPU/cache cleanup from diagnostic v2, but pins management
 version 3 and the distinct runtime paths:
 
-- `skrillex/linux-direct-elf4-cache-v3.bin`
-- `skrillex/linux-direct-elf4-cache-v3.bin.part`
+- `skrillex/linux-direct-elf4-cache-v31.bin`
+- `skrillex/linux-direct-elf4-cache-v31.bin.part`
 
 Two independent clean Skrillex builds produced the same exact 2 MiB runtime:
 
@@ -17,10 +17,19 @@ The digest is pinned atomically in the firmware header, host client, tests and
 CI receipt. Two independent clean Exoboot builds then produced the same Nyx
 image:
 
-- size: `629093` bytes
-- SHA-256: `d2ee0224d065c58823ceafbda48d7422b2ecf5e8ea968b6e66b01e16b3385529`
+- size: `629101` bytes
+- SHA-256: `5ad6c00fb6573f2f33cc361055aa2b0bae5abcf7a3ce731fff0068892da0ea6c`
 
 CI checks both exact values before qualifying a physical candidate.
+
+The v3.1 path is intentionally versioned instead of reusing the original
+`skrillex/linux-direct-elf4-cache-v3.bin` name. The physical upgrade trial
+proved why this is part of the safety contract: the old v3 file was a valid
+canonical asset with the previous digest, so the fail-closed stager returned
+`CANONICAL_MISMATCH` before accepting any bytes. A distinct v3.1 canonical and
+`.part` path preserves the old evidence, begins from `MISSING`, and permits the
+existing atomic write/sync/hash/rename/readback protocol without weakening the
+mismatch refusal.
 
 Standard v1 and progress v2 remain separate and retain their existing runtime
 digests, paths, management versions and strict verifier. v3 keeps the same

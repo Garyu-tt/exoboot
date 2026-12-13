@@ -31,6 +31,11 @@ _Static_assert(LINUX_DIRECT14_GUEST_ADDRESS==SDMMC_ALT_DMA_BUFFER,
     "profile14 guest must match the retired alternate SD DMA window");
 _Static_assert(LINUX_DIRECT14_GUEST_END<=NYX_STORAGE_ADDR,
     "profile14 guest overlaps persistent Nyx storage");
+#ifdef EXO_R228_PROFILE15_NATIVE
+_Static_assert(LINUX_DIRECT15_NATIVE_ARENA_ADDRESS>=RAM_DISK_ADDR&&
+    LINUX_DIRECT15_NATIVE_ARENA_END<=RAM_DISK_ADDR+RAM_DISK_SZ,
+    "profile15 native arena must stay inside the retired RAM-disk window");
+#endif
 
 static struct exo_linux_direct14_job exo_linux_direct14_job;
 static bool exo_linux_direct14_trial_active;
@@ -390,6 +395,10 @@ static int _exo_linux_direct14_transaction_call(void *opaque,
     case LINUX_DIRECT14_TX_GUEST_ZERO:
         memset((void *)(uintptr_t)LINUX_DIRECT14_GUEST_ADDRESS,0,
             LINUX_DIRECT14_GUEST_BYTES);
+#ifdef EXO_R228_PROFILE15_NATIVE
+        memset((void *)(uintptr_t)LINUX_DIRECT15_NATIVE_ARENA_ADDRESS,0,
+            LINUX_DIRECT15_NATIVE_ARENA_BYTES);
+#endif
         return 1;
     case LINUX_DIRECT14_TX_INPUT_PREPARE:{
         volatile uint32_t *mailbox=(volatile uint32_t *)(uintptr_t)
