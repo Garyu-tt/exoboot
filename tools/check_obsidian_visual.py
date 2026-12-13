@@ -461,12 +461,16 @@ int main(void)
         self.assertLessEqual(sum(slots[-1]), 1280)
         self.assertIn("lv_obj_set_click(btn_mid, false);", bar)
         self.assertIn('"Save Options", _save_options_action', bar)
-        for sensor in ("max77620_rtc_get_time_adjusted(", "tmp451_get_soc_temp(",
-                       "bq24193_get_property(", "MAX17050_RepSOC", "MAX17050_VCELL",
-                       "MAX17050_Current", "fan_set_from_temp("):
+        for sensor in ("max77620_rtc_get_time_adjusted(", "TMP451_SOC_TEMP_REG",
+                       "TMP451_SOC_TMP_DEC_REG", "bq24193_get_property(", "MAX17050_RepSOC",
+                       "max17050_get_power_sample(", "fan_set_from_temp("):
             self.assertIn(sensor, update)
-        for field in ("time_temp", "battery", "battery_more"):
+        for field in ("time_temp", "battery"):
             self.assertIn("_exo_status_set_text(status_bar." + field + ", label);", update)
+        self.assertIn('_exo_status_set_text(status_bar.battery_more, power_ok ? label : "Battery V/I: N/A");', update)
+        self.assertIn('if (fraction_ok)', update)
+        self.assertIn('if (soc_ok)', update)
+        self.assertNotIn("tmp451_get_soc_temp(", update)
         self.assertIn("strcmp(lv_label_get_text(obj), text)", changed)
         self.assertNotIn("malloc(", update)
         self.assertNotIn("lv_obj_realign(", update)
