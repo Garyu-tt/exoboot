@@ -9,6 +9,7 @@ import itertools
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -796,6 +797,13 @@ int main(void){
             for forbidden in ("i2c_", "clock_get_dev_freq(", "sd_mount(", "fan_set_"):
                 self.assertNotIn(forbidden, provider)
         self.assertIn("exo_usb_admin_set_telemetry(_exo_telemetry_snapshot,_exo_telemetry_history);", GUI)
+
+    def test_r20_actmon_scoped_diagnostic(self):
+        subprocess.run([sys.executable, str(ROOT / "tools/check_actmon_diag.py")],
+                       check=True)
+        # Active capture stays outside normal UI and remote polling until
+        # physical validation of ownership, timing and restoration.
+        self.assertNotIn("actmon_diag_capture(", GUI)
 
     def test_r18_actmon_existing_counter_only(self):
         driver = (ROOT / "bdk/soc/actmon.c").read_text()
