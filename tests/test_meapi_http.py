@@ -1,8 +1,10 @@
-import sys,struct,zlib,http.client,queue,unittest
+import sys,struct,zlib,http.client,queue,unittest,json
+from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools/exoboot"))
 from meapi_http import GatewayView,PPM_HEADER,WIDTH,HEIGHT,start_gateway,stop_gateway,ppm_to_png
 from meapi_reconnect import SessionState
+from meapi_telemetry import decode_snapshot,decode_history,NA
 RAW=PPM_HEADER+bytes((17,33,65))*(WIDTH*HEIGHT)
 class HTTPTests(unittest.TestCase):
     def setUp(self):
@@ -17,6 +19,34 @@ class HTTPTests(unittest.TestCase):
             c.request(method,path,headers=h);res=c.getresponse()
             return res.status,dict(res.getheaders()),res.read()
         finally:c.close()
+    def test_telemetry_cache_epoch_and_access(self):
+        self.view.reset(4);self.view.connected(4)
+        data={"version":1,"device_ms":10,"metrics":[]}
+        self.view.publish_telemetry(3,data)
+        self.assertFalse(json.loads(self.req("/api/v1/telemetry")[2])["available"])
+        self.view.publish_telemetry(4,data)
+        payload=json.loads(self.req("/api/v1/telemetry")[2])
+        self.assertEqual(payload["snapshot"],data)
+        self.assertEqual(payload["epoch"],4)
+        self.assertEqual(self.req("/api/v1/telemetry",headers={"Origin":"https://other.invalid"})[0],403)
+        self.assertEqual(self.req("/api/v1/telemetry","POST")[0],405)
+        with patch("meapi_http.time.monotonic",return_value=self.view.telemetry_at+16):
+            self.assertFalse(self.view.telemetry()["available"])
+        self.view.reset(5);self.view.connected(5)
+        self.assertIsNone(self.view.telemetry()["snapshot"])
+        self.assertEqual(self.req("/telemetry.js")[0],200)
+    def test_telemetry_decoder(self):
+        raw=struct.pack("<3I",1,9,100)+b"".join(
+            struct.pack("<IIiI",i,90,-1234 if i==2 else 0,1) for i in range(9))
+        self.assertEqual(decode_snapshot((0,1,len(raw),raw))["metrics"][2]["value"],-1.234)
+        for offset,value in ((0,2),(4,10),(12,8),(24,4),(24,3)):
+            bad=bytearray(raw);struct.pack_into("<I",bad,offset,value)
+            with self.assertRaises(ValueError):
+                decode_snapshot((0,1,len(bad),bad))
+        h=struct.pack("<4IIiI",1,2,1,100,90,NA,2)
+        self.assertEqual(decode_history((0,1,len(h),h),2,32)["samples"][0]["state"],"failed")
+        with self.assertRaises(ValueError):
+            decode_history((0,1,len(h),h),1,32)
     def test_local_access_and_scope(self):
         self.assertEqual(self.server.server_address[0],"127.0.0.1")
         self.assertEqual(self.req("/api/v1/status")[0],200)
