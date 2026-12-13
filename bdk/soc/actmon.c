@@ -159,9 +159,11 @@ void atmon_dev_all_disable()
 	// TODO: do a global reset?
 }
 
+static int actmon_diag_quarantined;
+
 int actmon_read_existing_count(actmon_dev_t dev,u32 *count)
 {
-    if (!count || (dev != ACTMON_DEV_CPU && dev != ACTMON_DEV_MC_ALL && dev != ACTMON_DEV_BPMP))
+    if (actmon_diag_quarantined || !count || (dev != ACTMON_DEV_CPU && dev != ACTMON_DEV_MC_ALL && dev != ACTMON_DEV_BPMP))
         return 0;
     const u32 mask = BIT(CLK_V_ACTMON);
     /* CAR is accessible even if ACTMON is gated. Never touch a gated IP. */
@@ -185,7 +187,6 @@ int actmon_read_existing_count(actmon_dev_t dev,u32 *count)
 /* This diagnostic intentionally owns ACTMON only within one synchronous call.
  * Never use it in a UI tick or a concurrent execution context. The 40 ms
  * observation is a diagnostic dwell, not a calibrated utilization window. */
-static int actmon_diag_quarantined;
 static int actmon_diag_running;
 
 static int actmon_diag_idle(void)
