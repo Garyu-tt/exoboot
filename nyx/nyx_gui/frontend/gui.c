@@ -36,6 +36,7 @@
 #include <libs/lvgl/lv_draw/lv_draw_line.h>
 #include <mem/heap.h>
 #include <thermal/tmp451.h>
+#include <soc/clock.h>
 #include "widgets/ipmi_settings.h"
 #include "widgets/ipmi_store.h"
 #include "gui_emummc_tools.h"
@@ -4804,6 +4805,15 @@ static struct exo_home_history exo_home_history;
 static lv_obj_t *exo_home_graph[EXO_HOME_METRICS], *exo_home_value[EXO_HOME_METRICS];
 static lv_obj_t *exo_home_heap, *exo_home_perf, *exo_home_poll;
 static u32 exo_home_last_frame;
+static lv_obj_t *exo_home_hw;
+static u32 exo_home_cpu_khz, exo_home_sclk_khz, exo_home_emc_khz;
+static int32_t exo_home_pcb = EXO_HOME_MISSING;
+
+static void _exo_home_format_clock(char *out, u32 khz)
+{
+	if (!khz) s_printf(out, "N/A");
+	else s_printf(out, "%u kHz", khz);
+}
 
 static bool _exo_home_graph_design(lv_obj_t *obj, const lv_area_t *mask, lv_design_mode_t mode)
 {
@@ -4872,6 +4882,17 @@ static void _exo_home_render(void)
 	s_printf(text, "Input poll gap (us)\nPad: %u | touch: %u\nRemote: %u",
 	         pad_poll_timing.gap_us, touch_poll_timing.gap_us, remote_poll_timing.gap_us);
 	_exo_status_set_text(exo_home_poll, text);
+	if (exo_home_hw)
+	{
+		char cpu[24], sys[24], emc[24], pcb[24];
+		_exo_home_format_clock(cpu, exo_home_cpu_khz);
+		_exo_home_format_clock(sys, exo_home_sclk_khz);
+		_exo_home_format_clock(emc, exo_home_emc_khz);
+		if (exo_home_pcb == EXO_HOME_MISSING) s_printf(pcb, "N/A");
+		else s_printf(pcb, "%d C", exo_home_pcb);
+		s_printf(text, "CPU clock: %s\nSCLK: %s\nEMC clock: %s\nPCB temp: %s", cpu, sys, emc, pcb);
+		_exo_status_set_text(exo_home_hw, text);
+	}
 }
 
 /* Share the existing five-second status cadence; checked I2C reads
@@ -4891,6 +4912,17 @@ static void _exo_home_sample(void)
 		exo_home_last_frame = disp_stats.frames;
 	}
 	exo_home_push(&exo_home_history, t, p, w);
+	/* PTO is a shared measurement peripheral; sample only on Home. */
+	exo_home_cpu_khz = exo_home_sclk_khz = exo_home_emc_khz = 0;
+	exo_home_pcb = EXO_HOME_MISSING;
+	if (exo_tabview && lv_tabview_get_tab_act(exo_tabview) == EXO_ROOT_HOME)
+	{
+		if (!i2c_recv_buf_small(&temp, 1, I2C_1, TMP451_I2C_ADDR, TMP451_PCB_TEMP_REG) && temp <= 127)
+			exo_home_pcb = temp;
+		exo_home_cpu_khz = clock_get_dev_freq(CLK_PTO_CCLK_G);
+		exo_home_sclk_khz = clock_get_dev_freq(CLK_PTO_SCLK);
+		exo_home_emc_khz = clock_get_dev_freq(CLK_PTO_EMC);
+	}
 	_exo_home_render();
 }
 
@@ -4918,9 +4950,10 @@ static void _exo_home_create(lv_obj_t *parent, const char *version)
 	_exo_root_text(parent, version, &exo_row_text, 622, 100, 376);
 	_exo_root_text(parent, h_cfg.t210b01 ? "Tegra T210B01 (Mariko)" : "Tegra T210 (Erista)", &exo_sub, 622, 135, 376);
 	exo_home_heap = _exo_root_text(parent, "Heap: waiting for sample", &exo_row_text, 622, 180, 376);
-	exo_home_perf = _exo_root_text(parent, "UI: waiting for sample", &exo_row_text, 622, 300, 376);
-	exo_home_poll = _exo_root_text(parent, "Input: waiting for sample", &exo_row_text, 622, 440, 376);
-	_exo_root_text(parent, "CPU/GPU load and total RAM usage: unavailable. Battery power is not total system power.", &exo_sub, 622, 550, 376);
+	exo_home_perf = _exo_root_text(parent, "UI: waiting for sample", &exo_row_text, 622, 265, 376);
+	exo_home_poll = _exo_root_text(parent, "Input: waiting for sample", &exo_row_text, 622, 380, 376);
+	exo_home_hw = _exo_root_text(parent, "Clocks / PCB: waiting for sample", &exo_row_text, 622, 465, 376);
+	_exo_root_text(parent, "CPU/GPU load and total RAM usage: unavailable. Battery power is not total system power.", &exo_sub, 622, 575, 376);
 }
 
 static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
