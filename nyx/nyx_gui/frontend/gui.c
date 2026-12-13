@@ -2396,9 +2396,7 @@ static lv_res_t _uefi_more_entries(lv_obj_t *btn)
 }
 
 static lv_obj_t *exo_tabview;
-enum { EXO_PAGE_ABOUT, EXO_PAGE_BOOT, EXO_PAGE_TOOLS, EXO_PAGE_HARDWARE,
-       EXO_PAGE_SETUP, EXO_PAGE_VIRTUAL, EXO_PAGE_USB, EXO_PAGE_MANAGEMENT,
-       EXO_PAGE_MAINTENANCE, EXO_PAGE_DIAGNOSTICS, EXO_PAGE_SECURITY, EXO_PAGE_POWER, EXO_PAGE_COUNT };
+#include "registry/root_routes.h"
 static lv_obj_t *exo_nav[EXO_PAGE_COUNT];
 
 /* Read-only, bounded media inventory. Never auto-boot or create files.
@@ -4213,7 +4211,8 @@ static lv_res_t _exo_sidebar_route(lv_obj_t *btn)
 
 static void _exo_nav_highlight(unsigned page)
 {
-	for (unsigned i = 0; i < EXO_PAGE_COUNT; ++i)
+	page = exo_root_for_page(page);
+	for (unsigned i = EXO_ROOT_HOME; i < EXO_PAGE_COUNT; ++i)
 	{
 		if (!exo_nav[i]) continue;
 		lv_btn_set_state(exo_nav[i], i == page ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
@@ -4224,12 +4223,13 @@ static void _exo_nav_highlight(unsigned page)
 
 static void _exo_create_sidebar(lv_obj_t *scr)
 {
-	static const struct { unsigned page; const char *name; const char *group; } routes[] = {
-#define EXO_ROUTE(page, name, group) { page, name, group },
-#include "registry/sidebar_routes.inc"
-#undef EXO_ROUTE
+	static const struct { unsigned page; const char *name; } routes[] = {
+#define EXO_ROOT_ENTRY(page, name, description) { page, name },
+		EXO_ROOT_ROUTES(EXO_ROOT_ENTRY)
+#undef EXO_ROOT_ENTRY
 	};
-	static lv_style_t rail_style, nav_normal, nav_press, nav_selected, group_style;
+	_Static_assert(sizeof(routes) / sizeof(routes[0]) == EXO_ROOT_COUNT, "exactly five sidebar routes");
+	static lv_style_t rail_style, nav_normal, nav_press, nav_selected;
 	lv_style_copy(&rail_style, &lv_style_plain_color);
 	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
 		rail_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);
@@ -4247,9 +4247,6 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	exo_nav_label.text.letter_space = 0;
 	lv_style_copy(&exo_nav_selected_label, &exo_nav_label);
 	exo_nav_selected_label.text.color = exo_heading.text.color;
-	lv_style_copy(&group_style, &exo_sub);
-	group_style.text.color = exo_heading.text.color;
-	group_style.text.letter_space = 0;
 	lv_style_copy(&nav_normal, &exo_normal);
 	nav_normal.body.opa = LV_OPA_TRANSP;
 	nav_normal.body.border.width = 0;
@@ -4265,19 +4262,9 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	lv_obj_set_size(edge, 1, 592);
 	lv_obj_set_pos(edge, 239, 64);
 	lv_obj_set_click(edge, false);
-	int y = 72;
-	const char *group = NULL;
+	int y = 84;
 	for (unsigned i = 0; i < sizeof(routes) / sizeof(routes[0]); ++i)
 	{
-		if (!group || strcmp(group, routes[i].group))
-		{
-			group = routes[i].group;
-			lv_obj_t *heading = lv_label_create(scr, NULL);
-			lv_obj_set_style(heading, &group_style);
-			lv_label_set_static_text(heading, group);
-			lv_obj_set_pos(heading, 16, y);
-			y += 24;
-		}
 		lv_obj_t *button = lv_btn_create(scr, NULL);
 		lv_btn_set_fit(button, false, false);
 		lv_btn_set_layout(button, LV_LAYOUT_OFF);
@@ -4285,9 +4272,9 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 		lv_btn_set_style(button, LV_BTN_STYLE_PR, &nav_press);
 		lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &nav_selected);
 		lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &nav_press);
-		lv_obj_set_size(button, 218, 38);
+		lv_obj_set_size(button, 218, 64);
 		lv_obj_set_pos(button, 12, y);
-		y += 42;
+		y += 72;
 		((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx = routes[i].page;
 		lv_btn_set_action(button, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
 		lv_obj_t *label = lv_label_create(button, NULL);
@@ -4298,7 +4285,92 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 		lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
 		exo_nav[routes[i].page] = button;
 	}
-	_exo_nav_highlight(EXO_PAGE_BOOT);
+	_exo_nav_highlight(EXO_ROOT_HOME);
+}
+
+/* R01: the root landing page owns the middle list and the right summary.
+ * Existing leaf pages keep their geometry and original action handlers
+ * until each is migrated, so no native tool disappears. */
+static lv_obj_t *_exo_root_text(lv_obj_t *parent, const char *text,
+                                lv_style_t *style, int x, int y, int width)
+{
+	lv_obj_t *label = lv_label_create(parent, NULL);
+	lv_obj_set_style(label, style);
+	lv_label_set_long_mode(label, LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(label, width);
+	lv_label_set_text(label, text);
+	lv_obj_set_pos(label, x, y);
+	lv_obj_set_click(label, false);
+	return label;
+}
+
+static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
+                                  const char *name, const char *summary, const char *version)
+{
+	static const struct { unsigned root, page; const char *name, *summary; } children[] = {
+#define EXO_CHILD_ENTRY(root, page, name, description) { root, page, name, description },
+		EXO_CHILD_ROUTES(EXO_CHILD_ENTRY)
+#undef EXO_CHILD_ENTRY
+	};
+	_Static_assert(sizeof(children) / sizeof(children[0]) == EXO_LEGACY_COUNT, "all legacy routes required");
+	static lv_style_t row_style, row_active;
+	_exo_row_palette(&row_style, &row_active);
+	row_style.body.opa = LV_OPA_TRANSP;
+	row_style.body.border.width = 0;
+	row_style.body.radius = 0;
+	row_active.body.border.width = 0;
+	row_active.body.radius = 0;
+
+	exo_ui_page(parent, name, summary);
+	/* Vertical boundary between the list and inspector. */
+	lv_obj_t *line = lv_cont_create(parent, NULL);
+	lv_cont_set_fit(line, false, false);
+	lv_cont_set_style(line, &exo_rule);
+	lv_obj_set_size(line, 1, 470);
+	lv_obj_set_pos(line, 600, 96);
+	lv_obj_set_click(line, false);
+
+	if (root == EXO_ROOT_HOME)
+	{
+		_exo_root_text(parent, "System overview", &exo_heading, 24, 100, 550);
+		_exo_root_text(parent, version, &exo_row_text, 24, 155, 550);
+		_exo_root_text(parent, h_cfg.t210b01 ? "SoC: Tegra T210B01 (Mariko)" : "SoC: Tegra T210 (Erista)",
+		               &exo_sub, 24, 193, 550);
+		_exo_root_text(parent, "Live charts and sensor history are not available in this revision.",
+		               &exo_sub, 24, 246, 550);
+		_exo_root_text(parent, "Monitoring", &exo_heading, 622, 100, 376);
+		_exo_root_text(parent, "Read-only dashboard. Hardware tools and diagnostics are under Device.",
+		               &exo_sub, 622, 155, 376);
+		return;
+	}
+
+	unsigned count = 0;
+	for (unsigned i = 0; i < sizeof(children) / sizeof(children[0]); ++i)
+	{
+		if (children[i].root != root) continue;
+		int y = 92 + count * 84;
+		lv_obj_t *row = lv_btn_create(parent, NULL);
+		lv_btn_set_fit(row, false, false);
+		lv_btn_set_layout(row, LV_LAYOUT_OFF);
+		lv_btn_set_style(row, LV_BTN_STYLE_REL, &row_style);
+		lv_btn_set_style(row, LV_BTN_STYLE_PR, &row_active);
+		lv_obj_set_size(row, 565, 78);
+		lv_obj_set_pos(row, 24, y);
+		((lv_btn_ext_t *)lv_obj_get_ext_attr(row))->idx = children[i].page;
+		lv_btn_set_action(row, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
+		_exo_root_text(row, children[i].name, &exo_row_text, 12, 8, 510);
+		_exo_root_text(row, children[i].summary, &exo_sub, 12, 39, 510);
+		_exo_root_text(row, ">", &exo_row_text, 538, 25, 22);
+		_exo_divider(parent, 24, y + 80, 565);
+		++count;
+	}
+	char count_text[48];
+	s_printf(count_text, "%u sections", count);
+	_exo_root_text(parent, name, &exo_heading, 622, 100, 376);
+	_exo_root_text(parent, summary, &exo_sub, 622, 155, 376);
+	_exo_root_text(parent, count_text, &exo_row_text, 622, 245, 376);
+	_exo_root_text(parent, "Open a section to access its existing tools. Select this tab again to return.",
+	               &exo_sub, 622, 285, 376);
 }
 
 static lv_res_t _save_options_action(lv_obj_t *btn)
@@ -4610,7 +4682,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *tab_power = lv_tabview_add_tab(tv, "Power");
 	lv_obj_t *pages[] = { tab_about, tab_home, tab_tools, tab_info, tab_options, tab_virtual, tab_usb, tab_management,
 	                     tab_maintenance, tab_diagnostics, tab_security, tab_power };
-	_Static_assert(sizeof(pages) / sizeof(pages[0]) == EXO_PAGE_COUNT, "page registry mismatch");
+	_Static_assert(sizeof(pages) / sizeof(pages[0]) == EXO_LEGACY_COUNT, "legacy page registry mismatch");
 	for (unsigned i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i)
 	{
 		lv_page_set_style(pages[i], LV_PAGE_STYLE_BG, &no_padding);
@@ -4630,6 +4702,17 @@ static void _nyx_main_menu(lv_theme_t * th)
 	exo_ui_row(tab_diagnostics, 0, 3, "Export EXR Frame", EXO_HELP_EXPORT "Write a screenshot to SD.", _exo_save_frame);
 	create_tab_security(th, tab_security);
 	_create_tab_power(tab_power);
+
+	/* Append roots after the existing route IDs; the legacy tab strip is
+	 * hidden. Only these five roots are exposed in the persistent sidebar. */
+#define EXO_ADD_ROOT(id, name, description) do { \
+		lv_obj_t *page = lv_tabview_add_tab(tv, name); \
+		lv_page_set_style(page, LV_PAGE_STYLE_BG, &no_padding); \
+		lv_page_set_style(page, LV_PAGE_STYLE_SCRL, &no_padding); \
+		_exo_create_root_page(page, id, name, description, version); \
+	} while (0);
+	EXO_ROOT_ROUTES(EXO_ADD_ROOT)
+#undef EXO_ADD_ROOT
 	_exo_create_sidebar(scr);
 	static lv_style_t header_style;
 	lv_style_copy(&header_style, &lv_style_plain_color);
@@ -4654,7 +4737,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_align(mode, header, LV_ALIGN_IN_RIGHT_MID, -24, 0);
 	lv_obj_set_click(mode, false);
 
-	lv_tabview_set_tab_act(tv, EXO_PAGE_BOOT, false);
+	lv_tabview_set_tab_act(tv, EXO_ROOT_HOME, false);
 
 	// Create status bar.
 	_create_status_bar(th);
