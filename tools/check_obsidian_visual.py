@@ -797,6 +797,22 @@ int main(void){
                 self.assertNotIn(forbidden, provider)
         self.assertIn("exo_usb_admin_set_telemetry(_exo_telemetry_snapshot,_exo_telemetry_history);", GUI)
 
+    def test_r18_actmon_existing_counter_only(self):
+        driver = (ROOT / "bdk/soc/actmon.c").read_text()
+        read = function(driver, "int actmon_read_existing_count")
+        for guard in ("CLK_RST_CONTROLLER_CLK_OUT_ENB_V", "CLK_RST_CONTROLLER_RST_DEVICES_V",
+                      "ACTMON_GLB_PERIOD_CTRL", "regs->count_weight", "ACTMON_DEV_ISTS_WHEN_OVERFLOW"):
+            self.assertIn(guard, read)
+        self.assertLess(read.index("CLK_RST_CONTROLLER_RST_DEVICES_V"), read.index("ACTMON(ACTMON_GLB_PERIOD_CTRL)"))
+        for forbidden in ("clock_enable", "clock_disable", "regs->ctrl =", "regs->count =", "actmon_init("):
+            self.assertNotIn(forbidden, read)
+        sample = function(GUI, "static void _exo_tm_passive_sample")
+        self.assertIn("actmon_read_existing_count(ACTMON_DEV_CPU", sample)
+        self.assertIn("actmon_read_existing_count(ACTMON_DEV_MC_ALL", sample)
+        status = function(GUI, "static void _update_status_bar")
+        self.assertIn("EXO_TM_STATUS_DUTY_PPM", status)
+        self.assertIn("elapsed<=period", status)
+
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
             body = function(GUI, "static void " + page)
