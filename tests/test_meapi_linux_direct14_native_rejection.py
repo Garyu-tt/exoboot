@@ -4,11 +4,12 @@
 import struct
 import unittest
 
+# Import the shared fixture first; it locates the host-side tools.
+from test_meapi_linux_direct14 import completed_status, exact_snapshot
 from meapi_admin import (
     Client, LD15_NATIVE_RUNTIME_SHA, LINUX_DIRECT14_PROGRESS_MAGIC,
     LINUX_DIRECT15_NATIVE_VERSION, linux_direct14_crc32c,
 )
-from test_meapi_linux_direct14 import completed_status, exact_snapshot
 
 
 def rejected_snapshot():
