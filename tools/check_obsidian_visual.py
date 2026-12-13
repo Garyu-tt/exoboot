@@ -801,12 +801,20 @@ int main(void){
     def test_r20_actmon_scoped_diagnostic(self):
         subprocess.run([sys.executable, str(ROOT / "tools/check_actmon_diag.py")],
                        check=True)
-        # Active capture stays outside normal UI and remote polling until
-        # physical validation of ownership, timing and restoration.
-        active_diagnostic = r"\bactmon_diag_(?:capture|begin|poll|cancel)\b"
-        for path in (FRONT / "gui.c", ROOT / "bdk/usb/usb_gadget_exr.c"):
-            with self.subTest(path=path.name):
-                self.assertNotRegex(path.read_text(), active_diagnostic)
+        # Raw driver APIs remain outside the GUI; one opt-in service owns them.
+        for entry in ("actmon_diag_capture(", "actmon_diag_begin(", "actmon_diag_poll(", "actmon_diag_cancel("):
+            self.assertNotIn(entry, GUI)
+        dispatch = (ROOT / "bdk/usb/usb_gadget_exr.c").read_text()
+        self.assertNotRegex(dispatch, r"\bactmon_diag_(?:capture|begin|poll|cancel)\b")
+        self.assertEqual(GUI.count("_exo_actmon_tick();"), 2)
+        self.assertEqual(GUI.count("#ifdef EXO_ACTMON_DIAG_EXPERIMENTAL\n\t\t\t_exo_actmon_tick();"), 2)
+        self.assertIn("#ifndef EXO_ACTMON_DIAG_EXPERIMENTAL\n    u32 act_count=0;", GUI)
+        make = (ROOT / "nyx/Makefile").read_text()
+        self.assertIn("EXO_ACTMON_DIAG_EXPERIMENTAL requires EXO_AB_TRIAL_HOLD=1", make)
+        self.assertIn("EXO_ACTMON_DIAG_EXPERIMENTAL cannot share other hardware trials", make)
+        deinit = function((ROOT / "bdk/soc/hw_init.c").read_text(), "void hw_deinit")
+        self.assertLess(deinit.index("actmon_diag_cancel()"), deinit.index("exo_usb_passive_quiesce()"))
+        subprocess.run([sys.executable, str(ROOT / "tools/check_actmon_service.py")], check=True)
 
     def test_r18_actmon_existing_counter_only(self):
         driver = (ROOT / "bdk/soc/actmon.c").read_text()
