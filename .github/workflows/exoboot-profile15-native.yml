@@ -66,6 +66,23 @@ jobs:
           test -s output/nyx.bin
           test -s build/nyx/nyx.map
           grep -q -- '-DEXO_R228_PROFILE15_NATIVE' build/nyx/.cflags
+          if [ '${{ matrix.fixed128 }}' = 1 ]; then
+            selected=native-fixed128
+            alternate=native-v4
+          else
+            selected=native-v4
+            alternate=native-fixed128
+          fi
+          "$DEVKITARM/bin/arm-none-eabi-strings" -a output/nyx.bin > /tmp/profile15-asset-paths
+          for suffix in .bin .bin.part; do
+            wanted="skrillex/linux-direct-elf4-${selected}${suffix}"
+            unwanted="skrillex/linux-direct-elf4-${alternate}${suffix}"
+            if ! grep -Fxq -- "$wanted" /tmp/profile15-asset-paths ||
+               grep -Fxq -- "$unwanted" /tmp/profile15-asset-paths; then
+              echo "Linked Nyx runtime path mismatch: expected $wanted only" >&2
+              exit 1
+            fi
+          done
           "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only build/nyx/nyx.elf > /tmp/native-symbols
           for symbol in ccplex_boot_cpu0_checked ccplex_powergate_cpu0_checked bpmp_p0_cache_invalid_line_checked; do
             grep -E " T ${symbol}$" /tmp/native-symbols
