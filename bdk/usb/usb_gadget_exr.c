@@ -319,6 +319,15 @@ static bool admin_pointer;
 static struct meapi_pad admin_pad;
 static u32 admin_pointer_samples;
 static u32 (*admin_route)(void);
+static u32 (*admin_telemetry_snapshot)(u8 *,u32);
+static u32 (*admin_telemetry_history)(u32,u32,u32,u32,u8 *,u32);
+
+void exo_usb_admin_set_telemetry(u32 (*snapshot)(u8 *,u32),
+    u32 (*history)(u32,u32,u32,u32,u8 *,u32))
+{
+    admin_telemetry_snapshot=snapshot;
+    admin_telemetry_history=history;
+}
 static bool (*admin_power_allowed)(void);
 static bool (*admin_pcie_evidence)(u32 words[8]);
 static bool (*admin_pcie_supplies)(u32 words[8]);
@@ -596,6 +605,27 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
        !ma_linux_direct14_quarantine_allowed(op)){*st=ML_DENIED;return 0;}
 #endif
     switch(op){
+    case MA_TELEMETRY_SNAPSHOT:
+        if(n==4){
+            u32 bytes=admin_telemetry_snapshot?
+                admin_telemetry_snapshot(out,MEAPI_MUX_PAYLOAD-12):0;
+            if(bytes&&bytes<=MEAPI_MUX_PAYLOAD-12){
+                *st=ML_OK;*a=1;*b=bytes;return bytes;
+            }
+            *st=ML_DENIED;
+        }break;
+    case MA_TELEMETRY_HISTORY:
+        if(n==20){
+            /* Decode all arguments before writing the aliased reply buffer. */
+            u32 id=exo_cmd_get(q+4),age=exo_cmd_get(q+8);
+            u32 limit=exo_cmd_get(q+12),anchor=exo_cmd_get(q+16);
+            u32 bytes=admin_telemetry_history?
+                admin_telemetry_history(id,age,limit,anchor,out,MEAPI_MUX_PAYLOAD-12):0;
+            if(bytes&&bytes<=MEAPI_MUX_PAYLOAD-12){
+                *st=ML_OK;*a=1;*b=bytes;return bytes;
+            }
+            *st=ML_DENIED;
+        }break;
     case MA_INFO:
         if(n==4){
             *st=ML_OK;*a=48;*b=admin_route?admin_route():0xffffffffu;
