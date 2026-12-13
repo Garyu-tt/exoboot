@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/exoboot-profile15-native.yml'
+      - 'Versions.inc'
       - 'bdk/**'
       - 'exoboot/**'
       - 'nyx/**'
@@ -20,6 +21,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/exoboot-profile15-native.yml'
+      - 'Versions.inc'
       - 'bdk/**'
       - 'exoboot/**'
       - 'nyx/**'
