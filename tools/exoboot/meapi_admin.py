@@ -41,9 +41,21 @@ LD14_DIAGNOSTIC_ASSETS={
 LD14_DIAGNOSTIC_ASSET_BY_ID={
     v[0]:(name,*v[1:]) for name,v in LD14_DIAGNOSTIC_ASSETS.items()
 }
+LD14_CACHE_V3_RUNTIME_SHA=bytes.fromhex(
+    "1647f15be60a54eb9a392e856d7930cf46492598a7cca69767582ea986734cc2")
+LD14_CACHE_V3_ASSETS={
+    **LD14_ASSETS,
+    "runtime":(1,0x00200000,LD14_CACHE_V3_RUNTIME_SHA),
+}
+LD14_CACHE_V3_ASSET_BY_ID={
+    v[0]:(name,*v[1:]) for name,v in LD14_CACHE_V3_ASSETS.items()
+}
 LD14_ASSET_RESULT_UNCERTAIN=12
 LINUX_DIRECT14_VERSION=1
 LINUX_DIRECT14_DIAGNOSTIC_VERSION=2
+LINUX_DIRECT14_CACHE_V3_VERSION=3
+LINUX_DIRECT14_DIAGNOSTIC_PROGRESS_PHASE_MAX=16
+LINUX_DIRECT14_CACHE_V3_PROGRESS_PHASE_MAX=19
 LINUX_DIRECT14_TIMEOUT_MS=600000
 LINUX_DIRECT14_MAX_ELAPSED_MS=LINUX_DIRECT14_TIMEOUT_MS+10000
 LINUX_DIRECT14_RUNTIME_SHA=bytes.fromhex(
@@ -68,25 +80,36 @@ def linux_direct14_crc32c(values):
             for _ in range(8):crc=(crc>>1)^((-(crc&1))&0x82f63b78)
     return (~crc)&0xffffffff
 
-def decode_linux_direct14_progress(values):
+def decode_linux_direct14_progress(
+        values,phase_max=LINUX_DIRECT14_DIAGNOSTIC_PROGRESS_PHASE_MAX):
     r=tuple(values)
+    if phase_max not in (LINUX_DIRECT14_DIAGNOSTIC_PROGRESS_PHASE_MAX,
+                         LINUX_DIRECT14_CACHE_V3_PROGRESS_PHASE_MAX):
+        raise ValueError("invalid profile14 progress phase ceiling")
     if (len(r)!=137 or r[88]!=LINUX_DIRECT14_PROGRESS_MAGIC or not r[89]
             or r[90]&0xffff0000):
         return None
     phase=r[90]&0xff;runner_status=(r[90]>>8)&0xff
-    if not 1<=phase<=16:return None
+    if not 1<=phase<=phase_max:return None
     crc=linux_direct14_crc32c(r[88:95])
     if crc is None or crc!=r[95]:return None
     packed=r[92];runner_calls=packed>>16
     unit=("bytes" if 5<=phase<=11 else
-          "instructions" if 12<=phase<=15 else "none")
-    return dict(sequence=r[89],phase=phase,
+          "instructions" if 12<=phase<=15 else
+          "registers" if 17<=phase<=19 else "none")
+    result=dict(sequence=r[89],phase=phase,
                 runner_status=runner_status,progress_value=r[91],unit=unit,
                 retired=(r[91] if unit=="instructions" else None),
                 runner_calls=runner_calls,
                 runner_calls_saturated=runner_calls==0xffff,
                 heartbeat=packed&0xffff,
                 rip=(r[94]<<32)|r[93],crc32c=r[95])
+    if unit=="registers":
+        result["mmu_readback"]={"tcr_el3_low32":r[91],
+            "mair_el3_low16":runner_calls,
+            "sctlr_el3_low16":packed&0xffff,
+            "ttbr0_el3":(r[94]<<32)|r[93]}
+    return result
 
 def verify_r228_profile7(values):
     r=tuple(values)
@@ -316,6 +339,20 @@ class Client:
                     timeout_ms=LINUX_DIRECT14_TIMEOUT_MS,poll_ms=100,
                     preflight_state=preflight["state"],expected_disconnect=True,
                     linux_boot=False,checkpoint="page-fault-elf4-progress")
+    def linux_direct14_cache_v3_start(self):
+        preflight=self.linux_direct14_cache_v3_status()
+        if preflight["state"]!=1:
+            raise ValueError("profile14 cache v3 start requires IDLE v3 preflight")
+        result=self.request(words(0x219,LINUX_DIRECT14_CACHE_V3_VERSION,
+                                  LINUX_DIRECT14_TIMEOUT_MS))
+        expected=(0,LINUX_DIRECT14_CACHE_V3_VERSION,
+                  LINUX_DIRECT14_TIMEOUT_MS,b"")
+        if result!=expected:
+            raise ValueError("invalid profile14 cache v3 start receipt")
+        return dict(accepted=True,version=LINUX_DIRECT14_CACHE_V3_VERSION,
+                    timeout_ms=LINUX_DIRECT14_TIMEOUT_MS,poll_ms=100,
+                    preflight_state=preflight["state"],expected_disconnect=True,
+                    linux_boot=False,checkpoint="page-fault-elf4-cache-v3")
     def _linux_direct14_status(self,expected_version,expected_runtime_sha,
                                diagnostic):
         st,version,size,data=self.request(words(0x21a))
@@ -435,6 +472,9 @@ class Client:
     def linux_direct14_diagnostic_status(self):
         return self._linux_direct14_status(LINUX_DIRECT14_DIAGNOSTIC_VERSION,
             LD14_DIAGNOSTIC_RUNTIME_SHA,True)
+    def linux_direct14_cache_v3_status(self):
+        return self._linux_direct14_status(LINUX_DIRECT14_CACHE_V3_VERSION,
+            LD14_CACHE_V3_RUNTIME_SHA,True)
     def linux_direct14_read(self,run_id,offset,count):
         if (run_id!=1 or not 0<=offset<137 or not 1<=count<=120 or
             offset+count>137):
@@ -444,7 +484,8 @@ class Client:
         if (reply_offset,reply_count,len(data))!=(offset,count,4*count):
             raise ValueError("invalid profile14 read receipt")
         return struct.unpack("<"+"I"*count,data)
-    def _linux_direct14_snapshot(self,status_reader,diagnostic):
+    def _linux_direct14_snapshot(self,status_reader,diagnostic,
+                                 progress_phase_max=None,checkpoint=None):
         before=status_reader()
         if before["state"] not in (3,4) or before["mailbox_words"]!=137:
             raise ValueError("profile14 snapshot is not safely available")
@@ -459,11 +500,17 @@ class Client:
         strict=verify_linux_direct14(values)
         if before["state"]==3 and strict!=(before["verdict"]==1):
             raise ValueError("profile14 firmware/host verdict mismatch")
-        progress=decode_linux_direct14_progress(values) if diagnostic else None
+        if diagnostic:
+            progress=decode_linux_direct14_progress(
+                values,progress_phase_max or
+                LINUX_DIRECT14_DIAGNOSTIC_PROGRESS_PHASE_MAX)
+        else:
+            progress=None
         return dict(status=before,strict_content_pass=strict,
                     lifecycle_pass=before["state"]==3 and before["verdict"]==1,
-                    linux_boot=False,checkpoint=("page-fault-elf4-progress"
-                        if diagnostic else "page-fault-elf4"),
+                    linux_boot=False,checkpoint=(checkpoint or
+                        ("page-fault-elf4-progress" if diagnostic else
+                         "page-fault-elf4")),
                     progress_valid=progress is not None,
                     progress=progress,words=values)
     def linux_direct14_snapshot(self):
@@ -473,7 +520,14 @@ class Client:
         return result
     def linux_direct14_diagnostic_snapshot(self):
         return self._linux_direct14_snapshot(
-            self.linux_direct14_diagnostic_status,True)
+            self.linux_direct14_diagnostic_status,True,
+            LINUX_DIRECT14_DIAGNOSTIC_PROGRESS_PHASE_MAX,
+            "page-fault-elf4-progress")
+    def linux_direct14_cache_v3_snapshot(self):
+        return self._linux_direct14_snapshot(
+            self.linux_direct14_cache_v3_status,True,
+            LINUX_DIRECT14_CACHE_V3_PROGRESS_PHASE_MAX,
+            "page-fault-elf4-cache-v3")
     def ab_status(self):
         st,version,size,data=self.request(words(0x20f))
         if (version,size,len(data))!=(1,96,96):
@@ -524,6 +578,9 @@ class Client:
     def profile14_diagnostic_asset_status(self,name):
         return self._profile14_asset_status(name,LD14_DIAGNOSTIC_ASSETS,
             LD14_DIAGNOSTIC_ASSET_BY_ID)
+    def profile14_cache_v3_asset_status(self,name):
+        return self._profile14_asset_status(name,LD14_CACHE_V3_ASSETS,
+            LD14_CACHE_V3_ASSET_BY_ID)
     def _profile14_mutation(self,body):
         try:return self.request(body)
         except CommandRejected as exc:
@@ -593,6 +650,9 @@ class Client:
     def profile14_stage_diagnostic_asset(self,name,path):
         return self._profile14_stage_asset(name,path,LD14_DIAGNOSTIC_ASSETS,
             self.profile14_diagnostic_asset_status)
+    def profile14_stage_cache_v3_asset(self,name,path):
+        return self._profile14_stage_asset(name,path,LD14_CACHE_V3_ASSETS,
+            self.profile14_cache_v3_asset_status)
     def profile14_asset_abort(self):
         result=self._profile14_mutation(words(0x218))
         if result[0] or result[1] or result[3] or result[2]>3:
@@ -793,12 +853,22 @@ def main():
     diagnostic_stage.add_argument("asset",choices=tuple(LD14_DIAGNOSTIC_ASSETS))
     diagnostic_stage.add_argument("file",type=Path)
     s.add_parser("profile14-diagnostic-assets-abort")
+    cache_v3_assets=s.add_parser("profile14-cache-v3-assets-status")
+    cache_v3_assets.add_argument("asset",nargs="?",
+        choices=("all",*LD14_CACHE_V3_ASSETS),default="all")
+    cache_v3_stage=s.add_parser("profile14-stage-cache-v3-asset")
+    cache_v3_stage.add_argument("asset",choices=tuple(LD14_CACHE_V3_ASSETS))
+    cache_v3_stage.add_argument("file",type=Path)
+    s.add_parser("profile14-cache-v3-assets-abort")
     s.add_parser("linux-direct14-start")
     s.add_parser("linux-direct14-status")
     s.add_parser("linux-direct14-snapshot")
     s.add_parser("linux-direct14-diagnostic-start")
     s.add_parser("linux-direct14-diagnostic-status")
     s.add_parser("linux-direct14-diagnostic-snapshot")
+    s.add_parser("linux-direct14-cache-v3-start")
+    s.add_parser("linux-direct14-cache-v3-status")
+    s.add_parser("linux-direct14-cache-v3-snapshot")
     s.add_parser("abort")
     s.add_parser("reload")
     s.add_parser("reboot")
@@ -887,6 +957,20 @@ def main():
         elif a.cmd=="profile14-diagnostic-assets-abort":
             import json
             print(json.dumps(c.profile14_asset_abort(),sort_keys=True))
+        elif a.cmd=="profile14-cache-v3-assets-status":
+            import json
+            names=(tuple(LD14_CACHE_V3_ASSETS) if a.asset=="all" else
+                   (a.asset,))
+            result={name:c.profile14_cache_v3_asset_status(name)
+                    for name in names}
+            print(json.dumps(result,sort_keys=True))
+        elif a.cmd=="profile14-stage-cache-v3-asset":
+            import json
+            print(json.dumps(c.profile14_stage_cache_v3_asset(
+                a.asset,a.file),sort_keys=True))
+        elif a.cmd=="profile14-cache-v3-assets-abort":
+            import json
+            print(json.dumps(c.profile14_asset_abort(),sort_keys=True))
         elif a.cmd=="linux-direct14-start":
             import json
             result=c.linux_direct14_start();expected_disconnect=True
@@ -907,6 +991,16 @@ def main():
         elif a.cmd=="linux-direct14-diagnostic-snapshot":
             import json
             print(json.dumps(c.linux_direct14_diagnostic_snapshot(),sort_keys=True))
+        elif a.cmd=="linux-direct14-cache-v3-start":
+            import json
+            result=c.linux_direct14_cache_v3_start();expected_disconnect=True
+            print(json.dumps(result,sort_keys=True))
+        elif a.cmd=="linux-direct14-cache-v3-status":
+            import json
+            print(json.dumps(c.linux_direct14_cache_v3_status(),sort_keys=True))
+        elif a.cmd=="linux-direct14-cache-v3-snapshot":
+            import json
+            print(json.dumps(c.linux_direct14_cache_v3_snapshot(),sort_keys=True))
         elif a.cmd=="pcie-fps":
             import json
             from pcie_readiness import fps_report

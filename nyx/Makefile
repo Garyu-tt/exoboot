@@ -61,7 +61,9 @@ OBJS += diskio ff ffunicode ffsystem \
 		lv_page lv_roller lv_slider lv_sw lv_tabview lv_ta lv_win lv_log lv_imgbtn \
 		lv_theme lv_theme_hekate
 
-ifeq ($(EXO_R228_PROFILE14_LAB),1)
+ifeq ($(EXO_R228_PROFILE14_CACHE_MMU),1)
+OBJS += meapi_linux_direct14_assets
+else ifeq ($(EXO_R228_PROFILE14_LAB),1)
 OBJS += meapi_linux_direct14_assets
 else ifeq ($(EXO_R228_PROFILE14_DIAGNOSTIC),1)
 OBJS += meapi_linux_direct14_assets
@@ -128,6 +130,32 @@ ifeq ($(EXO_R228_PROFILE7_LAB),1)
 $(error EXO_R228_PROFILE14_LAB cannot be combined with EXO_R228_PROFILE7_LAB)
 endif
 CUSTOMDEFINES += -DEXO_R228_PROFILE14_LAB -DEXO_BPMP_P0_OBSERVER
+endif
+# Isolated profile-14 cache/MMU qualification.  It reuses the already checked
+# diagnostic fan, thermal and cleanup path, while selecting its own versioned
+# runtime contract before the older diagnostic selector.
+ifeq ($(EXO_R228_PROFILE14_CACHE_MMU),1)
+ifeq ($(EXO_R228_PROFILE14_LAB),1)
+$(error EXO_R228_PROFILE14_CACHE_MMU cannot be combined with EXO_R228_PROFILE14_LAB)
+endif
+ifeq ($(EXO_R228_PROFILE14_DIAGNOSTIC),1)
+$(error EXO_R228_PROFILE14_CACHE_MMU cannot be combined with EXO_R228_PROFILE14_DIAGNOSTIC)
+endif
+ifneq ($(EXO_AB_TRIAL_HOLD),1)
+$(error EXO_R228_PROFILE14_CACHE_MMU requires EXO_AB_TRIAL_HOLD=1)
+endif
+ifneq ($(EXO_CCPLEX_CHECKED_POWER),1)
+$(error EXO_R228_PROFILE14_CACHE_MMU requires EXO_CCPLEX_CHECKED_POWER=1)
+endif
+ifeq ($(EXO_MEAPI_WDT_EXPERIMENTAL),1)
+$(error EXO_R228_PROFILE14_CACHE_MMU cannot be combined with EXO_MEAPI_WDT_EXPERIMENTAL)
+endif
+ifeq ($(EXO_R228_PROFILE7_LAB),1)
+$(error EXO_R228_PROFILE14_CACHE_MMU cannot be combined with EXO_R228_PROFILE7_LAB)
+endif
+CUSTOMDEFINES += -DEXO_R228_PROFILE14_LAB \
+	-DEXO_R228_PROFILE14_DIAGNOSTIC \
+	-DEXO_R228_PROFILE14_CACHE_MMU -DEXO_BPMP_P0_OBSERVER
 endif
 # Instrumented profile-14 runtime qualification.  This intentionally selects
 # the existing authenticated route while pinning a distinct management

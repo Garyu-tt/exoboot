@@ -12,7 +12,9 @@
  * timeout: all of those remain fixed by the reviewed firmware image.
  */
 enum {
-#ifdef EXO_R228_PROFILE14_DIAGNOSTIC
+#if defined(EXO_R228_PROFILE14_CACHE_MMU)
+    LINUX_DIRECT14_LAB_VERSION = 3,
+#elif defined(EXO_R228_PROFILE14_DIAGNOSTIC)
     LINUX_DIRECT14_LAB_VERSION = 2,
 #else
     LINUX_DIRECT14_LAB_VERSION = 1,
