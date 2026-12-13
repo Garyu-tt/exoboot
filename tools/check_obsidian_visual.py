@@ -675,6 +675,39 @@ int main(void){
         self.assertIn("exo_ui_timing_record(&disp_work, render_ms, disp_stats.present_us);",
                       function(GUI, "static void _disp_refresh_complete"))
 
+    def test_r08_home_dashboard_real_sources(self):
+        create = function(GUI, "static void _exo_home_create")
+        sample = GUI.split("static void _exo_home_sample(void)\n{",1)[1].split("\n}\n",1)[0]
+        render = function(GUI, "static void _exo_home_render")
+        draw = function(GUI, "static bool _exo_home_graph_design")
+        status = function(GUI, "static void _update_status_bar")
+        self.assertIn("_exo_home_sample();", status)
+        self.assertIn("TMP451_SOC_TEMP_REG", sample)
+        self.assertIn("max17050_get_power_sample(&mv, &ua)", sample)
+        self.assertIn("exo_home_power_mw(mv, ua)", sample)
+        self.assertIn("disp_stats.frames != exo_home_last_frame", sample)
+        self.assertIn("EXO_HOME_MISSING", sample)
+        self.assertIn("exo_home_push(&exo_home_history, t, p, w);", sample)
+        self.assertIn("lv_tabview_get_tab_act(exo_tabview) != EXO_ROOT_HOME", render)
+        self.assertIn("heap_monitor(&heap, false);", render)
+        self.assertIn("disp_work.over_budget", render)
+        self.assertIn("if (y < 0) { have_previous = false; continue; }", draw)
+        self.assertIn("lv_obj_set_click(graph, false);", create)
+        self.assertNotIn("lv_btn_create", create)
+        self.assertNotIn("lv_btn_set_action", create)
+        self.assertIn("CPU/GPU load and total RAM usage: unavailable", create)
+        self.assertIn("Battery power is not total system power", create)
+        self.assertLessEqual(92 + 2*160 + 64 + 78, 588)
+        self.assertLessEqual(24+550, 600)
+        self.assertLessEqual(622+376, 1040)
+        driver = (ROOT / "bdk/power/max17050.c").read_text()
+        checked = function(driver, "int max17050_get_power_sample")
+        self.assertIn("MAX17050_VCELL", checked)
+        self.assertIn("MAX17050_Current", checked)
+        self.assertIn("return 1;", checked)
+        self.assertIn("(int)(s16)current", checked)
+        self.assertNotIn("i2c_send", checked)
+
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
             body = function(GUI, "static void " + page)
