@@ -486,6 +486,27 @@ int main(void)
         self.assertIn("lv_obj_set_hidden(track, !visible);", refresh)
         self.assertIn("lv_obj_set_click(track, visible);", refresh)
 
+    def test_r06_focus_reveal_scope(self):
+        scope = function(GUI, "static lv_obj_t *_exo_focus_page")
+        find = function(GUI, "static void _exo_find_scroll_focus")
+        move = function(GUI, "static bool _exo_scroll_dpad_target")
+        dpad = function(GUI, "static bool _exo_dpad_move")
+        self.assertIn("ext->sb.drag_track ? p : NULL", scope)
+        self.assertIn("lv_obj_get_hidden(obj)", find)
+        self.assertIn("_exo_selectable(obj) && _exo_focus_page(obj) == page", find)
+        self.assertIn("parent != page", find)
+        self.assertIn("_exo_live_hit(q->x, q->y) != q->current", move)
+        self.assertIn("exo_scroll_reveal(", move)
+        self.assertIn("_exo_live_hit(x, y) != q->next", move)
+        self.assertIn("lv_obj_set_y(scrl, original);", move)
+        self.assertIn("q->next = NULL;", move)
+        self.assertNotIn("lv_btn_get_action(", move)
+        self.assertNotIn("lv_tabview_set_tab_act(", move)
+        self.assertLess(dpad.index("_exo_root_dpad_target("),
+                        dpad.index("_exo_scroll_dpad_target(&q)"))
+        self.assertLess(dpad.index("_exo_scroll_dpad_target(&q)"),
+                        dpad.index("_exo_find_focus("))
+
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
             body = function(GUI, "static void " + page)
