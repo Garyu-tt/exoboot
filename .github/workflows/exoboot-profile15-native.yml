@@ -11,6 +11,12 @@ on:
       - 'tests/test_linux_direct14*.py'
       - 'tests/test_meapi_linux_direct14*.py'
       - 'tools/exoboot/meapi_admin.py'
+      - '.github/workflows/exoboot-r228-profile14-lab.yml'
+      - 'tools/exoboot/frame_decode.py'
+      - 'tools/exoboot/meapi_lz4.py'
+      - 'tools/exoboot/meapi_screen.py'
+      - 'tools/exoboot/meapi_usb.py'
+      - 'tools/exoboot/usb_snapshot.py'
   pull_request:
     paths:
       - '.github/workflows/exoboot-profile15-native.yml'
@@ -22,6 +28,12 @@ on:
       - 'tests/test_linux_direct14*.py'
       - 'tests/test_meapi_linux_direct14*.py'
       - 'tools/exoboot/meapi_admin.py'
+      - '.github/workflows/exoboot-r228-profile14-lab.yml'
+      - 'tools/exoboot/frame_decode.py'
+      - 'tools/exoboot/meapi_lz4.py'
+      - 'tools/exoboot/meapi_screen.py'
+      - 'tools/exoboot/meapi_usb.py'
+      - 'tools/exoboot/usb_snapshot.py'
 permissions:
   contents: read
 jobs:
