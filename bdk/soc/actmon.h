@@ -56,6 +56,9 @@ void actmon_dev_disable(actmon_dev_t dev);
 u32  actmon_dev_get_load(actmon_dev_t dev);
 u32  actmon_dev_get_load_avg(actmon_dev_t dev);
 void atmon_dev_all_disable();
+/* Read an already configured periodic counter; never enable, reset or
+ * reconfigure ACTMON. Raw weighted count, not utilization or bytes. */
+int actmon_read_existing_count(actmon_dev_t dev,u32 *count);
 void actmon_init();
 void actmon_end();
 
