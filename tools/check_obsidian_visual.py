@@ -593,6 +593,8 @@ static struct {
     u32 frames, failures, pending_rects, last_rects, last_pixels;
     u32 render_ms, present_us, max_present_us;
 } disp_stats;
+#include "widgets/ui_timing.h"
+static struct exo_ui_timing disp_work;
 static unsigned copies, releases, configs, submits, waits, resets, clean, first;
 static int configure_fail, submit_fail, wait_fail;
 static u32 get_tmr_ms(void){return ms;}
@@ -622,6 +624,7 @@ int main(void){
     assert(submits==1&&waits==1&&configs==1&&first==1&&clean==1);
     assert(disp_stats.frames==1&&disp_stats.last_rects==10&&!disp_dirty);
     assert(disp_stats.present_us==250&&disp_stats.render_ms==4);
+    assert(disp_work.count==1&&disp_work.work_us[0]==4250);
     _disp_refresh_complete(0,0);
     assert(submits==1);
     _disp_fb_flush(0,0,9,9,&p);
@@ -653,8 +656,24 @@ int main(void){
             binary=Path(td)/"vic_refresh"
             source.write_text(preamble+flush+present+harness)
             subprocess.run([os.environ.get("CC","cc"),"-std=c11","-Wall","-Wextra",
-                            "-Werror","-pedantic",str(source),"-o",str(binary)],check=True)
+                            "-Werror","-pedantic","-I"+str(FRONT),str(source),"-o",str(binary)],check=True)
             subprocess.run([str(binary)],check=True)
+
+    def test_r07_timing_policy(self):
+        conf = (ROOT / "bdk/libs/lv_conf.h").read_text()
+        for name,value in (("LV_REFR_PERIOD",16),("LV_INDEV_READ_PERIOD",16),
+                           ("LV_INDEV_DRAG_THROW",10)):
+            self.assertRegex(conf, rf"(?m)^#define\s+{name}\s+{value}\b")
+        self.assertIn("#define JC_CAL_MAX_STEPS ((264 + LV_INDEV_READ_PERIOD - 1) / LV_INDEV_READ_PERIOD)", GUI)
+        self.assertIn("#define JC_CURSOR_DIV ((30 * 33 + LV_INDEV_READ_PERIOD / 2) / LV_INDEV_READ_PERIOD)", GUI)
+        self.assertEqual((264+16-1)//16,17)
+        self.assertEqual((30*33+16//2)//16,62)
+        for name,kind in (("_jc_virt_mouse_read","pad"),("_fts_touch_read","touch"),
+                          ("_exo_remote_pointer_read","remote")):
+            self.assertIn(f"exo_ui_poll_record(&{kind}_poll_timing, get_tmr_us());",
+                          function(GUI, "static bool "+name))
+        self.assertIn("exo_ui_timing_record(&disp_work, render_ms, disp_stats.present_us);",
+                      function(GUI, "static void _disp_refresh_complete"))
 
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
