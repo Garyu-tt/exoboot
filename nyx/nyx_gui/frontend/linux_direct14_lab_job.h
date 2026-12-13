@@ -286,6 +286,19 @@ static int _exo_linux_direct14_poll_stop(void)
     return stop? -2:0;
 }
 
+#ifdef EXO_R228_PROFILE14_CACHE_MMU
+static int _exo_linux_direct14_record_stop_poll(void)
+{
+    ++exo_linux_direct14_job.poll_count;
+    int observed=_exo_linux_direct14_poll_stop();
+    if(observed<0)
+        exo_linux_direct14_job.error=observed==-1?
+            LINUX_DIRECT14_LAB_ERROR_STOP_INVALIDATE:
+            LINUX_DIRECT14_LAB_ERROR_STOP_VALUE;
+    return observed;
+}
+#endif
+
 static int _exo_linux_direct14_capture(void)
 {
     volatile uint32_t *mailbox=(volatile uint32_t *)(uintptr_t)
@@ -437,6 +450,11 @@ static int _exo_linux_direct14_transaction_call(void *opaque,
     case LINUX_DIRECT14_TX_STOP_POLL:
         while((u32)(get_tmr_ms()-context->started)<
               LINUX_DIRECT14_LAB_TIMEOUT_MS){
+#ifdef EXO_R228_PROFILE14_CACHE_MMU
+            int observed=_exo_linux_direct14_record_stop_poll();
+            if(observed>0)return 1;
+            if(observed<0)return observed==-1?-1:0;
+#else
             ++exo_linux_direct14_job.poll_count;
             int observed=_exo_linux_direct14_poll_stop();
             if(observed>0)return 1;
@@ -446,6 +464,7 @@ static int _exo_linux_direct14_transaction_call(void *opaque,
                     LINUX_DIRECT14_LAB_ERROR_STOP_VALUE;
                 return observed==-1?-1:0;
             }
+#endif
 #ifdef EXO_R228_PROFILE14_DIAGNOSTIC
             u32 now=get_tmr_ms();
             if(linux_direct14_thermal_due(now,context->thermal_last_ms)){
@@ -459,6 +478,15 @@ static int _exo_linux_direct14_transaction_call(void *opaque,
             msleep(remaining<LINUX_DIRECT14_LAB_POLL_MS?remaining:
                 LINUX_DIRECT14_LAB_POLL_MS);
         }
+#ifdef EXO_R228_PROFILE14_CACHE_MMU
+        /* The last bounded sleep may end at the deadline after STOP became
+         * visible. Take exactly one terminal cache-line sample so that the
+         * interval between the final pre-deadline poll and the deadline is
+         * not a blind window. This adds no second guest execution period. */
+        int observed=_exo_linux_direct14_record_stop_poll();
+        if(observed>0)return 1;
+        if(observed<0)return observed==-1?-1:0;
+#endif
         exo_linux_direct14_job.error=LINUX_DIRECT14_LAB_ERROR_TIMEOUT;
         return 0;
     case LINUX_DIRECT14_TX_CPU_STOP:{

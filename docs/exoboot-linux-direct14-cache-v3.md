@@ -11,14 +11,14 @@ version 3 and the distinct runtime paths:
 Two independent clean Skrillex builds produced the same exact 2 MiB runtime:
 
 - size: `2097152` bytes
-- SHA-256: `1647f15be60a54eb9a392e856d7930cf46492598a7cca69767582ea986734cc2`
+- SHA-256: `fc396a9f7adae01b340dcc32c765ae4bb3ac599532fc4bd2a507ca361226a90e`
 
 The digest is pinned atomically in the firmware header, host client, tests and
 CI receipt. Two independent clean Exoboot builds then produced the same Nyx
 image:
 
-- size: `628973` bytes
-- SHA-256: `483f48e012760fca3b48232a121a111f50ebd526b04d61e72802c7eeaec06a2f`
+- size: `629093` bytes
+- SHA-256: `d2ee0224d065c58823ceafbda48d7422b2ecf5e8ea968b6e66b01e16b3385529`
 
 CI checks both exact values before qualifying a physical candidate.
 
@@ -46,6 +46,14 @@ The cache/MMU runtime assumes the checked Exoboot handoff: BPMP cleans and
 invalidates the fixed runtime/assets/input ranges before releasing cold-reset
 CPU0. Firmware does not describe or authorize any broader memory map.
 
+The follow-up runtime keeps executable code and private guest state WBWA, but
+splits the 2 MiB runtime block through a dedicated L3 table. Its single 4 KiB
+mailbox/input/progress/runtime-state/STOP page is identity-mapped as Normal
+Non-cacheable and XN. `MAIR_EL3` is therefore pinned to `0x44ff`: Attr0 `0xff`
+for Normal WBWA and Attr1 `0x44` for Normal Non-cacheable. The v3 progress
+readback records the low 16 bits as `0x44ff`; ordinary mailbox stores followed
+by `DSB SY` no longer depend on A57 data-cache clean visibility.
+
 ## Build and physical safety gates
 
 The v3 image requires both `EXO_AB_TRIAL_HOLD=1` and
@@ -68,3 +76,22 @@ Distinct host commands are:
 - `linux-direct14-cache-v3-start`
 - `linux-direct14-cache-v3-status`
 - `linux-direct14-cache-v3-snapshot`
+
+## First physical v3 result
+
+The first physical Switch trial completed the strict profile-14 runtime
+content: 542,408 x86-64 instructions retired in 10,541 runner calls, the
+expected page fault was recovered, ELF4 was observed, the report passed all
+nine predicates, `CurrentEL` was EL3, no AArch64 exception was recorded, and
+mailbox word 136 contained `STOP`. The immutable snapshot SHA-256 was
+`e46df76cf80e93be5ef2a0789e7c890351121820a543276bfc28b98264767ee0`.
+This is real physical x86-64 execution evidence, not a Linux boot result.
+
+The lifecycle still timed out at 600,003 ms because the polling path did not
+observe STOP before checked CCPLEX shutdown. That result does not uniquely
+prove failed cache visibility: the old loop slept to the deadline and then
+exited without one final invalidate/read, leaving a sub-poll-interval blind
+window. The v3 follow-up therefore takes exactly one additional bounded STOP
+sample at the deadline, before declaring timeout. It does not extend the guest
+execution by another polling period. Skrillex separately maps the single 4 KiB
+mailbox/STOP page as Normal Non-cacheable so both possible causes are removed.

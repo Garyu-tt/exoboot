@@ -16,6 +16,28 @@ class LinuxDirect14DiagnosticSource(unittest.TestCase):
             self.assertNotIn(forbidden, poll)
         self.assertIn("tmp451_get_soc_temp_checked", JOB)
 
+    def test_deadline_has_one_final_bounded_stop_sample(self):
+        self.assertIn(
+            "#ifdef EXO_R228_PROFILE14_CACHE_MMU\n"
+            "static int _exo_linux_direct14_record_stop_poll", JOB
+        )
+        helper = JOB.split(
+            "static int _exo_linux_direct14_record_stop_poll", 1
+        )[1].split("static int _exo_linux_direct14_capture", 1)[0]
+        self.assertEqual(helper.count("++exo_linux_direct14_job.poll_count"), 1)
+        self.assertEqual(helper.count("_exo_linux_direct14_poll_stop()"), 1)
+
+        poll = JOB.split("case LINUX_DIRECT14_TX_STOP_POLL:", 1)[1].split(
+            "case LINUX_DIRECT14_TX_CPU_STOP:", 1)[0]
+        self.assertEqual(
+            poll.count("#ifdef EXO_R228_PROFILE14_CACHE_MMU"), 2
+        )
+        self.assertEqual(poll.count("_exo_linux_direct14_record_stop_poll()"), 2)
+        terminal = poll.rindex("_exo_linux_direct14_record_stop_poll()")
+        timeout = poll.index("LINUX_DIRECT14_LAB_ERROR_TIMEOUT", terminal)
+        self.assertLess(poll.index("not a blind window"), terminal)
+        self.assertLess(terminal, timeout)
+
     def test_fan_is_armed_before_checked_cpu_release(self):
         start = JOB.split("case LINUX_DIRECT14_TX_CPU_START:", 1)[1].split(
             "case LINUX_DIRECT14_TX_STOP_POLL:", 1)[0]
