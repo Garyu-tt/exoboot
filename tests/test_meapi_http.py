@@ -62,6 +62,20 @@ class HTTPTests(unittest.TestCase):
             decode_snapshot((0,1,len(raw),raw))
         h=struct.pack("<4IIiI",1,26,1,100,90,7,1)
         self.assertEqual(decode_history((0,1,len(h),h),26,32)["samples"][0]["raw"],7)
+    def test_v3_telemetry_decoder(self):
+        raw=struct.pack("<3I",3,30,100)+b"".join(
+            struct.pack("<IIiI",i,90,2500 if i==29 else 0,1) for i in range(30))
+        result=decode_snapshot((0,3,len(raw),raw))
+        self.assertEqual(len(result["metrics"]),30)
+        self.assertEqual(result["metrics"][29]["value"],0.25)
+        self.assertEqual(result["metrics"][27]["unit"],"count")
+        for offset,value in ((0,2),(4,27),(476,28),(488,4)):
+            bad=bytearray(raw);struct.pack_into("<I",bad,offset,value)
+            with self.assertRaises(ValueError):
+                decode_snapshot((0,3,len(bad),bad))
+        for version in (1,2,4):
+            with self.assertRaises(ValueError):
+                decode_snapshot((0,version,len(raw),raw))
     def test_local_access_and_scope(self):
         self.assertEqual(self.server.server_address[0],"127.0.0.1")
         self.assertEqual(self.req("/api/v1/status")[0],200)
