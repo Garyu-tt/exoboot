@@ -49,15 +49,32 @@ def luminance(rgb):
 class ObsidianGeometry(unittest.TestCase):
     def test_sidebar(self):
         body = function(GUI, "static void _exo_create_sidebar")
-        entries = re.findall(r'^EXO_ROUTE\(', (FRONT / 'registry/sidebar_routes.inc').read_text(), re.M)
-        self.assertIn('#include "registry/sidebar_routes.inc"', body)
-        self.assertEqual(len(entries), 12)
-        self.assertIn("lv_obj_set_size(button, 218, 38);", body)
+        entries = re.findall(r'^\s*X\((EXO_ROOT_\w+),\s*"',
+                             (FRONT / 'registry/root_routes.h').read_text(), re.M)
+        self.assertIn("EXO_ROOT_ROUTES(EXO_ROOT_ENTRY)", body)
+        self.assertEqual(len(entries), 5)
+        self.assertIn("lv_obj_set_size(button, 218, 64);", body)
         self.assertIn("lv_obj_set_pos(button, 12, y);", body)
         self.assertLessEqual(12 + 218, 240)
-        self.assertIn("y += 24;", body)
-        self.assertIn("y += 42;", body)
-        self.assertLessEqual(72 + 3 * 24 + 11 * 42 + 38, 656)
+        self.assertIn("int y = 84;", body)
+        self.assertIn("y += 72;", body)
+        self.assertLessEqual(84 + 4 * 72 + 64, 656)
+
+    def test_r01_root_landing_geometry(self):
+        body = function(GUI, "static void _exo_create_root_page")
+        self.assertIn("lv_obj_set_pos(line, 600, 96);", body)
+        self.assertIn("int y = 92 + count * 84;", body)
+        self.assertIn("lv_obj_set_size(row, 565, 78);", body)
+        self.assertIn("row_style.body.border.width = 0;", body)
+        self.assertIn("row_style.body.opa = LV_OPA_TRANSP;", body)
+        self.assertLessEqual(24 + 565, 600)
+        self.assertLessEqual(622 + 376, 1040)
+        self.assertLessEqual(92 + 3 * 84 + 80 + 1, 592)
+        self.assertLessEqual(96 + 470, 592)
+        home = body.split("if (root == EXO_ROOT_HOME)", 1)[1].split("unsigned count", 1)[0]
+        self.assertNotIn("lv_btn_create", home)
+        self.assertNotIn("lv_btn_set_action", home)
+        self.assertIn("return;", home)
 
     def test_r2_management_rows(self):
         body = function(GUI, "static void _create_tab_management")
@@ -243,7 +260,7 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("nav_selected.body.border.part = LV_BORDER_LEFT;", nav)
         self.assertIn("nav_selected.body.border.width = 4;", nav)
         self.assertIn("lv_obj_set_size(edge, 1, 592);", nav)
-        self.assertIn("_exo_nav_highlight(EXO_PAGE_BOOT);", nav)
+        self.assertIn("_exo_nav_highlight(EXO_ROOT_HOME);", nav)
         self.assertIn("_exo_nav_highlight(tab_idx);", GUI)
         self.assertIn("exo_heading.text.font = &interui_30;", GUI)
         self.assertIn("_exo_divider(parent, 24, 80, 980);", GUI)
