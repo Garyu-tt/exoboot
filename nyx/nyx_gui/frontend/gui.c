@@ -706,6 +706,8 @@ static void _exo_find_focus(lv_obj_t *obj, exo_focus_search_t *q)
 		_exo_find_focus(child, q);
 }
 
+static lv_obj_t *_exo_sidebar_focus_target(lv_obj_t *current, lv_obj_t *candidate, int dx, int dy);
+
 static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
 {
 	u32 direction = pad->buttons & JC_BTNS_DIRECTION_PAD;
@@ -728,10 +730,13 @@ static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
 	};
 	_exo_find_focus(lv_layer_top(), &q);
 	_exo_find_focus(lv_scr_act(), &q);
+	q.next = _exo_sidebar_focus_target(q.current, q.next, dx, dy);
 	if (q.next)
 	{
-		jc_drv_ctx.pos_x = q.next_x;
-		jc_drv_ctx.pos_y = q.next_y;
+		lv_area_t a;
+		lv_obj_get_coords(q.next, &a);
+		jc_drv_ctx.pos_x = (a.x1 + a.x2) / 2;
+		jc_drv_ctx.pos_y = (a.y1 + a.y2) / 2;
 		jc_drv_ctx.dpad_focus = q.next;
 		exo_setup_focus(q.next);
 	}
@@ -4299,6 +4304,58 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 		exo_nav[routes[i].page] = button;
 	}
 	_exo_nav_highlight(EXO_PAGE_BOOT);
+}
+
+/* Sidebar selection is navigation, never a synthesized action click.
+ * Keep the existing modal and legacy pointer paths intact. */
+static lv_obj_t *_exo_sidebar_focus_target(lv_obj_t *current, lv_obj_t *candidate, int dx, int dy)
+{
+	static const unsigned order[] = {
+#define EXO_ROUTE(page, name, group) page,
+#include "registry/sidebar_routes.inc"
+#undef EXO_ROUTE
+	};
+	const unsigned count = sizeof(order) / sizeof(order[0]);
+	if (!exo_tabview || _exo_detail_window_target())
+		return candidate;
+
+	int from = -1, to = -1;
+	for (unsigned i = 0; i < count; ++i)
+	{
+		if (exo_nav[order[i]] && exo_nav[order[i]] == current) from = (int)i;
+		if (exo_nav[order[i]] && exo_nav[order[i]] == candidate) to = (int)i;
+	}
+
+	/* Up/down within the sidebar follows its declared order, not geometry. */
+	if (from >= 0 && dy)
+	{
+		to = from + dy;
+		if (to < 0 || to >= (int)count)
+			return current;
+	}
+	else if (to >= 0 && dx < 0 && from < 0)
+	{
+		/* Returning from content restores the active route. */
+		unsigned active = lv_tabview_get_tab_act(exo_tabview);
+		for (unsigned i = 0; i < count; ++i)
+			if (order[i] == active) { to = (int)i; break; }
+	}
+	if (to < 0)
+		return candidate;
+
+	lv_obj_t *target = exo_nav[order[to]];
+	if (!_exo_selectable(target))
+		return from >= 0 ? current : NULL;
+	lv_area_t a;
+	lv_obj_get_coords(target, &a);
+	if (_exo_live_hit((a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2) != target)
+		return from >= 0 ? current : NULL;
+
+	/* Use the tabview's original load hook (including unsaved changes).
+	 * Never call the sidebar click handler: it may close detail windows. */
+	if (lv_tabview_get_tab_act(exo_tabview) != order[to])
+		lv_tabview_set_tab_act(exo_tabview, order[to], false);
+	return target;
 }
 
 static lv_res_t _save_options_action(lv_obj_t *btn)
