@@ -995,10 +995,19 @@ u32 clock_get_dev_freq(clock_pto_id_t id)
 	(void)CLOCK(CLK_RST_CONTROLLER_PTO_CLK_CNT_CNTL);
 	usleep((1000000 * pto_win / pto_osc) + 12 + 2);
 
+	/* A gated or unresponsive clock must not stall the UI. */
+	u32 start = get_tmr_us();
+	bool timed_out = false;
 	while (CLOCK(CLK_RST_CONTROLLER_PTO_CLK_CNT_STATUS) & PTO_CLK_CNT_BUSY)
-		;
+	{
+		if ((u32)(get_tmr_us() - start) >= 2000u)
+		{
+			timed_out = true;
+			break;
+		}
+	}
 
-	u32 cnt = CLOCK(CLK_RST_CONTROLLER_PTO_CLK_CNT_STATUS) & PTO_CLK_CNT;
+	u32 cnt = timed_out ? 0 : CLOCK(CLK_RST_CONTROLLER_PTO_CLK_CNT_STATUS) & PTO_CLK_CNT;
 
 	CLOCK(CLK_RST_CONTROLLER_PTO_CLK_CNT_CNTL) = 0;
 	(void)CLOCK(CLK_RST_CONTROLLER_PTO_CLK_CNT_CNTL);
