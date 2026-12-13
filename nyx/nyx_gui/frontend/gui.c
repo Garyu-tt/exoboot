@@ -4809,13 +4809,14 @@ static u32 exo_home_last_frame;
 static lv_obj_t *exo_home_hw;
 static u32 exo_home_cpu_khz, exo_home_sclk_khz, exo_home_emc_khz;
 static int32_t exo_home_pcb = EXO_HOME_MISSING;
-static u32 exo_home_fan_rpm, exo_home_fan_stamp;
+static u32 exo_home_fan_rpm, exo_home_fan_stamp, exo_home_fan_duty;
 static bool exo_home_fan_valid;
 
 static void _exo_home_fan_tick(bool enabled)
 {
 	fan_telemetry_poll(enabled);
-	exo_home_fan_valid = fan_telemetry_rpm(&exo_home_fan_rpm);
+	exo_home_fan_valid = fan_telemetry_rpm(&exo_home_fan_rpm) &&
+		fan_telemetry_duty(&exo_home_fan_duty);
 	if (exo_home_fan_valid) exo_home_fan_stamp = get_tmr_us();
 }
 
@@ -4896,9 +4897,11 @@ static void _exo_home_render(void)
 	{
 		char cpu[24], sys[24], emc[24], pcb[24], fan[24], rpm[24];
 		u32 duty;
-		if (fan_telemetry_duty(&duty)) s_printf(fan, "%u%%", (duty * 100u + 118u) / 236u);
+		bool duty_valid = fan_telemetry_duty(&duty);
+		if (duty_valid) s_printf(fan, "%u%%", (duty * 100u + 118u) / 236u);
 		else s_printf(fan, "N/A");
-		if (exo_home_fan_valid && (u32)(get_tmr_us() - exo_home_fan_stamp) < 100000u)
+		if (exo_home_fan_valid && duty_valid && duty == exo_home_fan_duty &&
+		    (u32)(get_tmr_us() - exo_home_fan_stamp) < 100000u)
 			s_printf(rpm, "%u", exo_home_fan_rpm);
 		else s_printf(rpm, "N/A");
 		_exo_home_format_clock(cpu, exo_home_cpu_khz);
