@@ -5,6 +5,7 @@
 #include "../nyx/nyx_gui/frontend/registry/root_routes.h"
 #include "../nyx/nyx_gui/frontend/widgets/menu_icons.h"
 #include "../nyx/nyx_gui/frontend/widgets/status_links.h"
+#include "../bdk/exo_brand_mark.h"
 
 _Static_assert(EXO_PAGE_ABOUT == 0 && EXO_PAGE_BOOT == 1 &&
     EXO_PAGE_TOOLS == 2 && EXO_PAGE_HARDWARE == 3 &&
@@ -131,5 +132,28 @@ int main(void)
     assert(!strcmp(exo_link_service_label(EXO_LINK_MEAPI_READY), "MEAPI: ready"));
     assert(!strcmp(exo_link_service_label((enum exo_link_service_state)99), "USB: ?"));
     puts("PASS: 8 passive service flag combinations; 5 label states");
+    unsigned ink = 0;
+    for (unsigned y = 0; y < 100; ++y)
+        for (unsigned x = 0; x < 134; ++x) {
+            unsigned off = y < 50 ? y : 99 - y;
+            unsigned expected = (x >= off && x < off + 34) ||
+                                (x >= off + 50 && x < off + 84);
+            assert(exo_mark_contains(x, y, 134, 100) == expected);
+            ink += expected;
+        }
+    assert(ink == 6800);
+    for (unsigned y = 0; y < 24; ++y) {
+        unsigned runs = 0, prev = 0;
+        for (unsigned x = 0; x < 32; ++x) {
+            unsigned on = exo_mark_contains(x, y, 32, 24);
+            runs += on && !prev;
+            prev = on;
+        }
+        assert(runs == 2);
+    }
+    assert(!exo_mark_contains(0, 0, 0, 24));
+    assert(!exo_mark_contains(32, 0, 32, 24));
+    assert(!exo_mark_contains(0, 24, 32, 24));
+    puts("PASS: 13400 original brand pixels and 24 scaled two-chevron scanlines");
     return 0;
 }
