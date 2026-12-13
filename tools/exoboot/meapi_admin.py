@@ -419,6 +419,11 @@ class Client:
         preflight=self.linux_direct15_native_status()
         if preflight["state"]!=1:
             raise ValueError("profile15 native start requires IDLE v4 preflight")
+        # IDLE has no observed runtime digest. Verify the exact selected
+        # canonical asset and the firmware readiness gate before START.
+        asset=self.profile15_native_asset_status("runtime")
+        if asset["canonical_state"]!=2 or not asset["all_assets_ready"]:
+            raise ValueError("profile15 selected runtime is not ready")
         result=self.request(words(0x219,LINUX_DIRECT15_NATIVE_VERSION,
                                   LINUX_DIRECT14_TIMEOUT_MS))
         expected=(0,LINUX_DIRECT15_NATIVE_VERSION,

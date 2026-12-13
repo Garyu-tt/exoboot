@@ -62,6 +62,40 @@ def completed_status(values=None,**changes):
 
 
 class LinuxDirect14Admin(unittest.TestCase):
+    def test_profile15_fixed128_pin_and_start_gate(self):
+        from meapi_admin import LD15_NATIVE_RUNTIME_SHA, LD15_FIXED128_RUNTIME_SHA
+        self.assertNotEqual(LD15_NATIVE_RUNTIME_SHA,LD15_FIXED128_RUNTIME_SHA)
+        calls=[]
+        selected=LD15_FIXED128_RUNTIME_SHA
+        ready=True
+        def exchange(packet,seq):
+            opcode=struct.unpack_from("<I",packet,24)[0]
+            calls.append(opcode)
+            if opcode==0x21a:
+                return 0,4,300,words(4,1,*([0]*14))+bytes(236)
+            if opcode==0x214:
+                return 0,1,96,words(1,1,2,0,0,0,0x200000,3 if ready else 1)+selected+selected
+            if opcode==0x219:
+                return 0,4,LINUX_DIRECT14_TIMEOUT_MS,b""
+            self.fail(f"unexpected opcode {opcode:x}")
+        fixed=Client(exchange,b"k"*32,7,profile15_fixed128=True);fixed.nonce=b"n"*32
+        original=Client(exchange,b"k"*32,7);original.nonce=b"n"*32
+        self.assertEqual(fixed.profile15_native_asset_status("runtime")["expected_sha256"],
+                         LD15_FIXED128_RUNTIME_SHA.hex())
+        calls.clear()
+        with self.assertRaises(ValueError):original.linux_direct15_native_start()
+        self.assertNotIn(0x219,calls)
+        calls.clear();ready=False
+        with self.assertRaises(ValueError):fixed.linux_direct15_native_start()
+        self.assertNotIn(0x219,calls)
+        calls.clear();ready=True
+        self.assertTrue(fixed.linux_direct15_native_start()["accepted"])
+        self.assertEqual(calls,[0x21a,0x214,0x219])
+        calls.clear();selected=LD15_NATIVE_RUNTIME_SHA
+        with self.assertRaises(ValueError):fixed.linux_direct15_native_start()
+        self.assertNotIn(0x219,calls)
+        self.assertTrue(original.linux_direct15_native_start()["accepted"])
+
     def test_native_report_is_distinct_and_exact(self):
         from meapi_admin import (LINUX_DIRECT15_NATIVE_REPORT_SHA,
                                  LINUX_DIRECT15_NATIVE_REPORT_CRC32C)
