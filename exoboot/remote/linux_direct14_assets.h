@@ -17,8 +17,13 @@ enum {
     LINUX_DIRECT14_ASSET_STATUS_BYTES = 96
 };
 
+#ifdef EXO_R228_PROFILE14_DIAGNOSTIC
+#define LINUX_DIRECT14_RUNTIME_PART_PATH \
+    "skrillex/linux-direct-elf4-progress-v2.bin.part"
+#else
 #define LINUX_DIRECT14_RUNTIME_PART_PATH \
     "skrillex/linux-direct-elf4.bin.part"
+#endif
 #define LINUX_DIRECT14_KERNEL_PART_PATH \
     "skrillex/linux-direct-kernel.bin.part"
 #define LINUX_DIRECT14_INITRAMFS_PART_PATH \

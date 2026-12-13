@@ -96,8 +96,9 @@ int main(void)
     assert(r.outcome == LINUX_DIRECT14_TX_START_FAILED);
     assert(!r.cpu_started && !f.calls[LINUX_DIRECT14_TX_CPU_STOP]);
 
-    /* A clean timeout/difference still performs checked stop, final invalid,
-     * and diagnostic snapshot in exactly that order. */
+    /* A clean timeout, thermal cutoff, sensor refusal or content difference
+     * from STOP_POLL still performs checked stop, final invalid and snapshot
+     * in exactly that order. */
     f = fresh(); f.poll_status = 0;
     r = linux_direct14_transaction_run(invoke, &f);
     assert(r.outcome == LINUX_DIRECT14_TX_POLL_FAILED);
@@ -105,6 +106,14 @@ int main(void)
     assert(f.calls[LINUX_DIRECT14_TX_CPU_STOP] == 1);
     assert(f.calls[LINUX_DIRECT14_TX_FINAL_INVALID] == 1);
     assert(f.calls[LINUX_DIRECT14_TX_SNAPSHOT] == 1);
+    assert(f.trace[LINUX_DIRECT14_TX_STOP_POLL] ==
+        LINUX_DIRECT14_TX_STOP_POLL);
+    assert(f.trace[LINUX_DIRECT14_TX_CPU_STOP] ==
+        LINUX_DIRECT14_TX_CPU_STOP);
+    assert(f.trace[LINUX_DIRECT14_TX_FINAL_INVALID] ==
+        LINUX_DIRECT14_TX_FINAL_INVALID);
+    assert(f.trace[LINUX_DIRECT14_TX_SNAPSHOT] ==
+        LINUX_DIRECT14_TX_SNAPSHOT);
 
     /* Addressed-cache uncertainty still forces checked stop and the mandatory
      * final whole-cache invalidation, then quarantines without a snapshot. */
