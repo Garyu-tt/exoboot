@@ -34,6 +34,7 @@
 #include "widgets/ui_timing.h"
 #include "widgets/home_telemetry.h"
 #include "widgets/storage_telemetry.h"
+#include "widgets/link_telemetry.h"
 #include <libs/lvgl/lv_draw/lv_draw_line.h>
 #include <mem/heap.h>
 #include <thermal/tmp451.h>
@@ -153,6 +154,7 @@ gui_status_bar_ctx status_bar;
 static lv_obj_t *exo_status_links;
 static void _exo_status_update_links(void);
 static void _exo_home_sample(void);
+static void _exo_link_render(void);
 
 static int _nyx_vic_configure(void)
 {
@@ -2249,6 +2251,7 @@ static void _update_status_bar(void *params)
 	_exo_status_set_text(status_bar.battery_more, label);
 	_exo_status_update_links();
 	_exo_home_sample();
+	_exo_link_render();
 }
 
 static lv_res_t _create_mbox_payloads(lv_obj_t *btn)
@@ -4807,7 +4810,42 @@ static struct exo_home_history exo_home_history;
 static lv_obj_t *exo_home_graph[EXO_HOME_METRICS], *exo_home_value[EXO_HOME_METRICS];
 static lv_obj_t *exo_home_heap, *exo_home_perf, *exo_home_poll;
 static u32 exo_home_last_frame;
-static lv_obj_t *exo_home_hw, *exo_home_storage;
+static lv_obj_t *exo_home_hw, *exo_home_storage, *exo_connections_telemetry;
+
+static void _exo_link_render(void)
+{
+    if (!exo_connections_telemetry || !exo_tabview ||
+        lv_tabview_get_tab_act(exo_tabview) != EXO_ROOT_CONNECTIONS) return;
+    static exo_usb_link_stats_t previous;
+    static u32 stamp, rx_rate = EXO_LINK_RATE_NA, tx_rate = EXO_LINK_RATE_NA;
+    static bool have;
+    exo_usb_link_stats_t stats;
+    exo_usb_link_stats(&stats);
+    u32 now = get_tmr_ms(), elapsed = now - stamp;
+    if (!have || elapsed >= 1000u) {
+        rx_rate = have ? exo_link_rate(previous.rx_bytes, stats.rx_bytes, elapsed) : EXO_LINK_RATE_NA;
+        tx_rate = have ? exo_link_rate(previous.tx_bytes, stats.tx_bytes, elapsed) : EXO_LINK_RATE_NA;
+        previous = stats;
+        stamp = now;
+        have = true;
+    }
+    char text[512], rx[24], tx[24], wifi[48], errors[24];
+    if (rx_rate == EXO_LINK_RATE_NA) s_printf(rx, "N/A"); else s_printf(rx, "%u B/s", rx_rate);
+    if (tx_rate == EXO_LINK_RATE_NA) s_printf(tx, "N/A"); else s_printf(tx, "%u B/s", tx_rate);
+    if (stats.bulk_errors > UINT32_MAX) s_printf(errors, ">4294967295");
+    else s_printf(errors, "%u", (u32)stats.bulk_errors);
+    const struct nw_cache *cache = nw_runtime_cache();
+    enum nw_view_state wlan = nw_view_state(cache, now);
+    if (wlan == NW_VIEW_AVAILABLE || wlan == NW_VIEW_EMPTY)
+        s_printf(wifi, "%s: %u AP", exo_link_wlan_label(wlan), nw_count(cache, now));
+    else s_printf(wifi, "%s", exo_link_wlan_label(wlan));
+    s_printf(text, "USB owner: %s | %s\nPassive USB enumeration: %s\nMEAPI HELLO: %s (not authentication)\nPassive USB RX: %s | TX: %s\nBulk poll failures (since boot): %s\nWLAN observations: %s\nIP address / RTT: unavailable",
+        exo_link_owner_label(exo_usb_gadget_session.owner),
+        exo_link_phase_label(exo_usb_gadget_session.phase),
+        stats.enumerated ? "complete" : "not confirmed",
+        stats.mux_hello ? "received" : "not confirmed", rx, tx, errors, wifi);
+    _exo_status_set_text(exo_connections_telemetry, text);
+}
 
 /* The MC size is configured DRAM, not a physical probe or a free-memory count. */
 static void _exo_home_media_text(char *out, bool ready, u32 sectors)
@@ -5081,6 +5119,8 @@ static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
 		_exo_divider(parent, 24, y + 80, 565);
 		++count;
 	}
+	if (root == EXO_ROOT_CONNECTIONS)
+		exo_connections_telemetry = _exo_root_text(parent, "Link telemetry: waiting for sample", &exo_row_text, 24, 280, 550);
 	char count_text[48];
 	s_printf(count_text, "%u sections", count);
 	unsigned slot = root - EXO_ROOT_HOME;
@@ -5365,6 +5405,7 @@ static lv_res_t _show_hide_save_button(lv_obj_t *tv, uint16_t tab_idx)
 {
 	_exo_nav_highlight(tab_idx);
 	if (tab_idx == EXO_ROOT_HOME) _exo_home_render();
+	if (tab_idx == EXO_ROOT_CONNECTIONS) _exo_link_render();
 	if (tab_idx == EXO_PAGE_SETUP) // Options.
 	{
 		lv_btn_set_action(status_bar.mid, LV_BTN_ACTION_CLICK, _save_options_action);
