@@ -55,7 +55,11 @@ static size_t admin_test(uint32_t gen,const struct meapi_packet *p,uint8_t *out,
     (void)gen;(void)out;
     uint32_t op=exo_cmd_get(p->payload);
     assert(op==MA_GAMEPAD||op==MA_PCIE_EVIDENCE||op==MA_UPDATE_PREFLIGHT||op==MA_PCIE_SUPPLIES||op==MA_UPHY_CLOCK||op==MA_PCIE_FPS||op==MA_AB_STATUS||op==MA_WATCHDOG_STATUS
-#ifdef EXO_R228_PROFILE7_LAB
+#ifdef EXO_R228_PROFILE14_LAB
+        ||op==MA_LD14_ASSET_STATUS||op==MA_LD14_ASSET_BEGIN||
+          op==MA_LD14_ASSET_DATA||op==MA_LD14_ASSET_FINISH||
+          op==MA_LD14_ASSET_ABORT
+#elif defined(EXO_R228_PROFILE7_LAB)
         ||op==MA_R228_START||op==MA_R228_STATUS||op==MA_R228_READ
 #endif
     );
@@ -90,7 +94,16 @@ int main(void){
     assert(pad_calls==7&&f.responses[f.replies-1][2]==ML_OK);
     request(0,8,4000,MA_WATCHDOG_STATUS);steps(24);
     assert(pad_calls==8&&f.responses[f.replies-1][2]==ML_OK);
-#ifdef EXO_R228_PROFILE7_LAB
+#ifdef EXO_R228_PROFILE14_LAB
+    request(0,9,4000,MA_LD14_ASSET_STATUS);steps(24);
+    request(0,10,4000,MA_LD14_ASSET_BEGIN);steps(24);
+    request(0,11,4000,MA_LD14_ASSET_DATA);steps(24);
+    request(0,12,4000,MA_LD14_ASSET_FINISH);steps(24);
+    request(0,13,4000,MA_LD14_ASSET_ABORT);steps(24);
+    assert(pad_calls==13&&f.responses[f.replies-1][2]==ML_OK);
+    request(0,14,4000,MA_LD14_ASSET_ABORT+1);steps(24);
+    assert(pad_calls==13&&f.responses[f.replies-1][2]==ML_DENIED);
+#elif defined(EXO_R228_PROFILE7_LAB)
     request(0,9,4000,MA_R228_START);steps(24);
     request(0,10,4000,MA_R228_STATUS);steps(24);
     request(0,11,4000,MA_R228_READ);steps(24);
@@ -105,6 +118,8 @@ int main(void){
     assert(pad_calls==
 #ifdef EXO_R228_PROFILE7_LAB
         11
+#elif defined(EXO_R228_PROFILE14_LAB)
+        13
 #else
         8
 #endif

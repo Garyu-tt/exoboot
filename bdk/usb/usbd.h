@@ -292,6 +292,11 @@ void exo_usb_admin_set_r228(bool (*can_start)(void),bool (*quarantined)(void),
 	size_t (*status)(u8 *out,size_t capacity),
 	size_t (*read)(u32 run_id,u32 offset,u32 words,u8 *out,size_t capacity));
 #endif
+#ifdef EXO_R228_PROFILE14_LAB
+void exo_usb_linux_direct14_assets_set_gate(bool (*can_stage)(void));
+bool exo_usb_linux_direct14_assets_idle(void);
+bool exo_usb_linux_direct14_assets_ready(void);
+#endif
 u32 exo_usb_admin_take_action(void);
 int exo_usb_admin_pointer(u32 *x,u32 *y);
 void exo_usb_admin_cancel_pointer(void);

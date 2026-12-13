@@ -3494,6 +3494,9 @@ static int _exo_run_r227(lv_obj_t *label,u32 *snapshot)
 #include "../../../exoboot/remote/meapi_admin.h"
 #include <soc/bpmp_p0_observe.h>
 #endif
+#ifdef EXO_R228_PROFILE14_LAB
+#include "../../../exoboot/remote/linux_direct14_assets.h"
+#endif
 #include <net/meapi_pcie_resource.h>
 #include <net/meapi_pcie_phy.h>
 #include <net/meapi_pcie_power.h>
@@ -3505,6 +3508,15 @@ static lv_obj_t *exo_remote_status;
 static bool exo_passive_trial,exo_passive_live,exo_mux_trial;
 static u16 exo_passive_vid,exo_passive_pid;
 static u32 exo_passive_last;
+#ifdef EXO_R228_PROFILE14_LAB
+static bool exo_ld14_trial_active;
+static bool _exo_ld14_assets_can_stage(void)
+{
+    return exo_ld14_trial_active&&exo_passive_trial&&exo_mux_trial&&
+        !do_auto_reload&&!nyx_options_get_ini_changes_made()&&
+        !exo_interface_dirty();
+}
+#endif
 #ifdef EXO_R228_PROFILE7_LAB
 struct exo_r228_profile7_job {
     u32 state,run_id,verdict,error,elapsed_ms,mailbox_words,timeout_ms;
@@ -3882,6 +3894,10 @@ static void _exo_boot_confirm_tick(void)
                 if(exo_r228_job.state==R228_PROFILE7_DISABLED)
                     exo_r228_job.state=R228_PROFILE7_IDLE;
             }
+#endif
+#ifdef EXO_R228_PROFILE14_LAB
+            if(linux_direct14_asset_trial_allowed(ab.good,ab.trial,marker))
+                exo_ld14_trial_active=true;
 #endif
             if(exo_remote_status)exo_status_set(exo_remote_status,EXO_STATUS_BUSY,
                 "A/B trial active; confirmed slot retained.");
@@ -4699,6 +4715,9 @@ void nyx_load_and_run()
 #ifdef EXO_R228_PROFILE7_LAB
 	exo_usb_admin_set_r228(_exo_r228_can_start,_exo_r228_is_quarantined,
 		_exo_r228_status,_exo_r228_read);
+#endif
+#ifdef EXO_R228_PROFILE14_LAB
+	exo_usb_linux_direct14_assets_set_gate(_exo_ld14_assets_can_stage);
 #endif
 	_exo_passive_load();
 	// Gui loop.

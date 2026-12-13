@@ -24,6 +24,15 @@ R228_TIMEOUT_MS=30000
 R228_MAX_ELAPSED_MS=R228_TIMEOUT_MS+5000
 R228_TRANSCRIPT=(b"../systemd/src/boot/boot.c:3469@run: No loader found. "
                  b"Configuration files in \\loader\\entries\\*.conf are needed.\r\n")
+LD14_ASSET_VERSION=1
+LD14_ASSET_CHUNK=472
+LD14_ASSETS={
+    "runtime":(1,0x00200000,bytes.fromhex("70cfe0f3896bd819ea04165d2196bbe4f6db4b926559a72d920ac00c20a1511f")),
+    "kernel":(2,0x01088200,bytes.fromhex("d540850bfbf1beba3ded6b2965b9d0249b23fbcb3e90e7dc0845ac7ad86bc861")),
+    "initramfs":(3,0x000000d1,bytes.fromhex("1d4f46893301bd15c214524dab0e44c33d79cf549bc0bb14711ab2224b548d40")),
+}
+LD14_ASSET_BY_ID={v[0]:(name,*v[1:]) for name,v in LD14_ASSETS.items()}
+LD14_ASSET_RESULT_UNCERTAIN=12
 
 def verify_r228_profile7(values):
     r=tuple(values)
@@ -230,6 +239,103 @@ class Client:
                     running_slot=None if running==2 else "AB"[running],record_index=index,
                     slots={ "AB"[i]:dict(sha256=hashes[i].hex() if mask&(1<<i) else None,
                          matches_journal=bool(match&(1<<i))) for i in range(2)})
+    @staticmethod
+    def _ld14_asset(name):
+        try:return LD14_ASSETS[name]
+        except KeyError:raise ValueError("unknown profile14 asset") from None
+    def profile14_asset_status(self,name):
+        asset_id,expected_size,expected_sha=self._ld14_asset(name)
+        st,version,size,data=self.request(words(0x214,asset_id))
+        if (version,size,len(data))!=(LD14_ASSET_VERSION,96,96):
+            raise ValueError("invalid profile14 asset status envelope")
+        fields=struct.unpack_from("<8I",data)
+        wire_version,reply_id,canonical,session,active,received,wire_size,flags=fields
+        expected_wire,actual=data[32:64],data[64:96]
+        if (wire_version!=LD14_ASSET_VERSION or reply_id!=asset_id or
+            canonical>4 or session>2 or active>3 or wire_size!=expected_size or
+            expected_wire!=expected_sha or flags&~3 or received>0x01088200 or
+            (session==0 and (active or received)) or
+            (session==1 and (active not in LD14_ASSET_BY_ID or
+                received>LD14_ASSET_BY_ID[active][1])) or
+            (canonical==2 and actual!=expected_sha) or
+            (canonical==1 and any(actual)) or
+            (flags&2 and (not flags&1 or canonical!=2 or session or active or
+                received))):
+            raise ValueError("invalid profile14 asset status")
+        return dict(name=name,asset_id=asset_id,size=wire_size,
+            expected_sha256=expected_sha.hex(),observed_sha256=actual.hex(),
+            canonical_state=canonical,session_state=session,
+            active_asset_id=active,received=received,
+            trial_gate_open=bool(flags&1),all_assets_ready=bool(flags&2))
+    def _profile14_mutation(self,body):
+        try:return self.request(body)
+        except CommandRejected as exc:
+            if exc.detail_a==LD14_ASSET_RESULT_UNCERTAIN:
+                self.failed=True
+            raise
+        except BaseException:
+            # A lost receipt is ambiguous.  Never reuse this generation or
+            # automatically replay a chunk/rename operation.
+            self.failed=True
+            raise
+    def _profile14_receipt(self,result,allowed,message):
+        if result not in allowed:
+            # An authenticated success with an incoherent receipt leaves the
+            # target state unknowable to this client.  Reconnect explicitly;
+            # never continue mutating in the same generation.
+            self.failed=True
+            raise ValueError(message)
+        return result
+    def profile14_stage_asset(self,name,path):
+        asset_id,expected_size,expected_sha=self._ld14_asset(name)
+        path=Path(path)
+        if path.stat().st_size!=expected_size:
+            raise ValueError("profile14 asset size mismatch")
+        digest=hashlib.sha256()
+        with path.open("rb") as source:
+            for chunk in iter(lambda:source.read(1024*1024),b""):
+                digest.update(chunk)
+        if digest.digest()!=expected_sha:
+            raise ValueError("profile14 asset SHA256 mismatch")
+        before=self.profile14_asset_status(name)
+        if before["canonical_state"]==2:
+            return dict(status=before,uploaded=False,idempotent=True)
+        result=self._profile14_receipt(
+            self._profile14_mutation(words(0x215,asset_id)),
+            ((0,1,expected_size,b""),(0,2,expected_size,b"")),
+            "invalid profile14 asset begin receipt")
+        if result[1]==2:
+            after=self.profile14_asset_status(name)
+            if after["canonical_state"]!=2:
+                raise ValueError("profile14 idempotent begin without READY")
+            return dict(status=after,uploaded=False,idempotent=True)
+        offset=0
+        with path.open("rb") as source:
+            while offset<expected_size:
+                chunk=source.read(min(LD14_ASSET_CHUNK,expected_size-offset))
+                if not chunk:raise ValueError("profile14 asset shortened during upload")
+                receipt=self._profile14_mutation(words(0x216,offset)+chunk)
+                offset+=len(chunk)
+                self._profile14_receipt(receipt,
+                    ((0,offset,expected_size,b""),),
+                    "invalid profile14 asset data receipt")
+                if (offset-len(chunk))//(1024*1024)!=offset//(1024*1024):
+                    print(f"{name}: {offset}/{expected_size}",flush=True)
+            if source.read(1):raise ValueError("profile14 asset grew during upload")
+        self._profile14_receipt(
+            self._profile14_mutation(words(0x217,asset_id)),
+            ((0,2,expected_size,b""),),
+            "invalid profile14 asset finish receipt")
+        after=self.profile14_asset_status(name)
+        if after["canonical_state"]!=2 or after["observed_sha256"]!=expected_sha.hex():
+            raise ValueError("profile14 asset not READY after finish")
+        return dict(status=after,uploaded=True,idempotent=False)
+    def profile14_asset_abort(self):
+        result=self._profile14_mutation(words(0x218))
+        if result[0] or result[1] or result[3] or result[2]>3:
+            self.failed=True
+            raise ValueError("invalid profile14 asset abort receipt")
+        return dict(aborted_asset_id=result[2])
     def pcie_fps(self):
         st,version,size,data=self.request(words(0x20e))
         if (version,size,len(data))!=(1,32,32):
@@ -377,6 +483,12 @@ def main():
     s.add_parser("r228-start")
     s.add_parser("r228-status")
     s.add_parser("r228-snapshot")
+    assets=s.add_parser("profile14-assets-status")
+    assets.add_argument("asset",nargs="?",choices=("all",*LD14_ASSETS),default="all")
+    asset_stage=s.add_parser("profile14-stage-asset")
+    asset_stage.add_argument("asset",choices=tuple(LD14_ASSETS))
+    asset_stage.add_argument("file",type=Path)
+    s.add_parser("profile14-assets-abort")
     s.add_parser("abort")
     s.add_parser("reload")
     s.add_parser("reboot")
@@ -440,6 +552,17 @@ def main():
         elif a.cmd=="r228-snapshot":
             import json
             print(json.dumps(c.r228_snapshot(),sort_keys=True))
+        elif a.cmd=="profile14-assets-status":
+            import json
+            names=tuple(LD14_ASSETS) if a.asset=="all" else (a.asset,)
+            result={name:c.profile14_asset_status(name) for name in names}
+            print(json.dumps(result,sort_keys=True))
+        elif a.cmd=="profile14-stage-asset":
+            import json
+            print(json.dumps(c.profile14_stage_asset(a.asset,a.file),sort_keys=True))
+        elif a.cmd=="profile14-assets-abort":
+            import json
+            print(json.dumps(c.profile14_asset_abort(),sort_keys=True))
         elif a.cmd=="pcie-fps":
             import json
             from pcie_readiness import fps_report

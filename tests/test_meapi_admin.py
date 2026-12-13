@@ -1,6 +1,7 @@
-import sys,unittest,hashlib,hmac,struct,re
+import sys,unittest,hashlib,hmac,struct,re,tempfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools/exoboot"))
+import meapi_admin as ma
 from meapi_admin import (Client,sign,words,verify_r228_profile7,
     R228_RUNTIME_SHA,R228_LOADER_SHA,R228_SNAPSHOT_SHA,R228_TRANSCRIPT,
     R228_VERSION,R228_TIMEOUT_MS,R228_MAX_ELAPSED_MS)
@@ -137,6 +138,79 @@ class Admin(unittest.TestCase):
         for payload in bad_states:
             client.exchange=lambda packet,seq,payload=payload:(0,R228_VERSION,176,payload)
             with self.assertRaises(ValueError):client.r228_status()
+    def test_profile14_fixed_asset_stream(self):
+        content=bytes((i*17+3)&255 for i in range(1000))
+        spec=(3,len(content),hashlib.sha256(content).digest())
+        old=ma.LD14_ASSETS.get("test")
+        old_by_id=ma.LD14_ASSET_BY_ID.get(3)
+        ma.LD14_ASSETS["test"]=spec
+        ma.LD14_ASSET_BY_ID[3]=("test",len(content),spec[2])
+        canonical=1;received=0;data=bytearray();calls=[]
+        def status_payload():
+            actual=spec[2] if canonical==2 else bytes(32)
+            return words(1,3,canonical,0,0,0,len(content),3 if canonical==2 else 1)+spec[2]+actual
+        def exchange(raw,seq):
+            nonlocal canonical,received
+            op=struct.unpack_from("<I",raw,24)[0];calls.append(op)
+            if op==0x214:return 0,1,96,status_payload()
+            if op==0x215:return 0,1,len(content),b""
+            if op==0x216:
+                offset=struct.unpack_from("<I",raw,28)[0]
+                body_len=HEADER.unpack_from(raw)[4]-32
+                chunk=raw[32:24+body_len]
+                self.assertEqual(offset,received);self.assertLessEqual(len(chunk),472)
+                data.extend(chunk);received+=len(chunk)
+                return 0,received,len(content),b""
+            if op==0x217:
+                self.assertEqual(bytes(data),content);canonical=2
+                return 0,2,len(content),b""
+            self.fail(f"unexpected opcode {op:x}")
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                path=Path(d)/"asset.bin";path.write_bytes(content)
+                c=Client(exchange,b"k"*32,7);c.nonce=b"n"*32
+                result=c.profile14_stage_asset("test",path)
+            self.assertTrue(result["uploaded"])
+            self.assertFalse(result["idempotent"])
+            self.assertEqual(received,len(content))
+            self.assertEqual(calls,[0x214,0x215,0x216,0x216,0x216,0x217,0x214])
+        finally:
+            if old is None:ma.LD14_ASSETS.pop("test",None)
+            else:ma.LD14_ASSETS["test"]=old
+            if old_by_id is None:ma.LD14_ASSET_BY_ID.pop(3,None)
+            else:ma.LD14_ASSET_BY_ID[3]=old_by_id
+
+    def test_profile14_uncertain_receipt_poisoning(self):
+        c=Client(lambda raw,seq:(2,ma.LD14_ASSET_RESULT_UNCERTAIN,0,b""),
+                 b"k"*32,7);c.nonce=b"n"*32
+        with self.assertRaises(Exception):c.profile14_asset_abort()
+        self.assertTrue(c.failed)
+        with self.assertRaisesRegex(RuntimeError,"session unusable"):
+            c.profile14_asset_status("runtime")
+
+    def test_profile14_incoherent_success_poisoning(self):
+        c=Client(lambda raw,seq:(0,99,0,b""),b"k"*32,7);c.nonce=b"n"*32
+        with self.assertRaisesRegex(ValueError,"abort receipt"):
+            c.profile14_asset_abort()
+        self.assertTrue(c.failed)
+        with self.assertRaisesRegex(RuntimeError,"session unusable"):
+            c.profile14_asset_status("runtime")
+
+    def test_profile14_status_rejects_incoherence(self):
+        asset_id,size,digest=ma.LD14_ASSETS["runtime"]
+        payload=words(1,asset_id,2,0,0,0,size,3)+digest+digest
+        c=Client(lambda raw,seq:(0,1,96,payload),b"k"*32,7)
+        c.nonce=b"n"*32
+        self.assertTrue(c.profile14_asset_status("runtime")["all_assets_ready"])
+        for bad in (
+            words(1,asset_id,2,0,0,1,size,3)+digest+digest,
+            words(1,asset_id,2,1,0,0,size,1)+digest+digest,
+            words(1,asset_id,2,0,0,0,size,2)+digest+digest,
+            words(1,asset_id,2,0,0,0,size,1)+bytes(32)+digest,
+            words(1,asset_id,1,0,0,0,size,1)+digest+digest,
+        ):
+            payload=bad
+            with self.assertRaises(ValueError):c.profile14_asset_status("runtime")
     def test_activation_diagnostics(self):
         c=Client(lambda raw,seq:(2,7,0,b""),b"k"*32,7)
         c.nonce=b"n"*32

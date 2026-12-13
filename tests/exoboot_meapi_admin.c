@@ -1,4 +1,5 @@
 #include "../exoboot/remote/meapi_admin.h"
+#include "../exoboot/remote/linux_direct14_assets.h"
 #include <openssl/sha.h>
 #include <assert.h>
 #include <stdio.h>
@@ -21,6 +22,10 @@ int main(void){
     assert(ma_chunk_valid(0,472,0,500));assert(!ma_chunk_valid(1,472,0,500));
     assert(!ma_chunk_valid(0,473,0,500));assert(!ma_chunk_valid(500,1,500,500));
     assert(!ma_chunk_valid(501,1,501,500));
+    assert(MA_LD14_ASSET_STATUS==0x214&&MA_LD14_ASSET_BEGIN==0x215&&
+           MA_LD14_ASSET_DATA==0x216&&MA_LD14_ASSET_FINISH==0x217&&
+           MA_LD14_ASSET_ABORT==0x218);
+    assert(LINUX_DIRECT14_ASSET_MAX_CHUNK==MA_MAX_BODY-8);
     assert(ma_r228_quarantine_allowed(MA_R228_STATUS));
     assert(ma_r228_quarantine_allowed(MA_R228_READ));
     for(uint32_t op=MA_CHALLENGE;op<=MA_R228_READ;op++)

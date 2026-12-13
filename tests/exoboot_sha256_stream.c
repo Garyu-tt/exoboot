@@ -98,6 +98,9 @@ static void exercise_failure(uint32_t size,unsigned fail_stage)
 
 int main(int argc,char **argv)
 {
+    /* The three fixed profile14 assets exercise both provider paths. */
+    exercise_boundary(0x000000d1);
+    exercise_boundary(0x00200000);
     exercise_boundary(EXO_SHA256_STREAM_MAX_CHUNK);
     exercise_boundary(EXO_SHA256_STREAM_MAX_CHUNK+1);
     exercise_boundary(2*EXO_SHA256_STREAM_MAX_CHUNK);

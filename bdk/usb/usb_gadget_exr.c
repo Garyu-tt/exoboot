@@ -19,6 +19,10 @@ static unsigned ab_stage_mounted(u8 *,u32,const u8 *,const struct ab_state *);
 #ifdef EXO_R228_PROFILE7_LAB
 #include "../../exoboot/remote/r228_profile7.h"
 #endif
+#ifdef EXO_R228_PROFILE14_LAB
+#include "meapi_linux_direct14_assets.h"
+#include "../../exoboot/remote/linux_direct14_assets.h"
+#endif
 #include <libs/compr/lz4.h>
 #include <usb/usbd.h>
 #include <usb/usb_session.h>
@@ -307,6 +311,14 @@ static bool (*admin_pcie_evidence)(u32 words[8]);
 static bool (*admin_pcie_supplies)(u32 words[8]);
 static bool (*admin_uphy_clock)(u32 words[4]);
 static bool (*admin_pcie_fps)(u32 words[8]);
+static bool admin_assets_idle(void)
+{
+#ifdef EXO_R228_PROFILE14_LAB
+    return exo_usb_linux_direct14_assets_idle();
+#else
+    return true;
+#endif
+}
 #ifdef EXO_R228_PROFILE7_LAB
 static bool (*admin_r228_can_start)(void);
 static bool (*admin_r228_quarantined)(void);
@@ -345,6 +357,9 @@ void exo_usb_admin_set_ui(u32 (*route)(void),bool (*power_allowed)(void))
 }
 static void admin_drop(void)
 {
+#ifdef EXO_R228_PROFILE14_LAB
+    exo_usb_linux_direct14_assets_drop();
+#endif
     if(admin_image)free(admin_image);
     admin_image=NULL;admin_size=admin_received=0;
     admin_gen=0;admin_challenged=false;admin_pending=admin_ready=0;admin_pointer=false;
@@ -598,7 +613,7 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
             *st=ML_OK;*a=1;*b=sizeof words;return sizeof words;
         }break;
     case MA_AB_STATUS:
-        if(n==4&&!admin_image&&!admin_pending&&!admin_ready){
+        if(n==4&&!admin_image&&!admin_pending&&!admin_ready&&admin_assets_idle()){
             if(!ab_status(out)){*st=ML_DENIED;return 0;}
             *st=ML_OK;*a=1;*b=96;return 96;
         }break;
@@ -606,6 +621,7 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     case MA_R228_START:
         if(n==12&&r228_profile7_start_request_allowed(n,exo_cmd_get(q+4),
            exo_cmd_get(q+8))&&!admin_image&&!admin_pending&&!admin_ready&&
+           admin_assets_idle()&&
            admin_power_allowed&&admin_power_allowed()&&
            admin_r228_can_start&&admin_r228_can_start()){
             /* The cooperative poller exposes this action only after the ACK
@@ -629,13 +645,52 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
             *st=ML_DENIED;
         }break;
 #endif
+#ifdef EXO_R228_PROFILE14_LAB
+    case MA_LD14_ASSET_STATUS:
+        if(n==8&&!admin_image&&!admin_pending&&!admin_ready){
+            size_t bytes=exo_usb_linux_direct14_asset_status(
+                exo_cmd_get(q+4),out,MEAPI_MUX_PAYLOAD-12);
+            if(bytes==LINUX_DIRECT14_ASSET_STATUS_BYTES){
+                *st=ML_OK;*a=LINUX_DIRECT14_ASSET_PROTOCOL_VERSION;
+                *b=(u32)bytes;return bytes;
+            }
+            *st=ML_DENIED;
+        }break;
+    case MA_LD14_ASSET_BEGIN:
+        if(n==8&&!admin_image&&!admin_pending&&!admin_ready){
+            u32 receipt=0,size=0;
+            unsigned result=exo_usb_linux_direct14_asset_begin(
+                exo_cmd_get(q+4),&receipt,&size);
+            *st=result?ML_DENIED:ML_OK;*a=result?result:receipt;*b=size;
+        }break;
+    case MA_LD14_ASSET_DATA:
+        if(n>8&&!admin_image&&!admin_pending&&!admin_ready){
+            u32 received=0,size=0;
+            unsigned result=exo_usb_linux_direct14_asset_data(
+                exo_cmd_get(q+4),q+8,n-8,&received,&size);
+            *st=result?ML_DENIED:ML_OK;*a=result?result:received;*b=size;
+        }break;
+    case MA_LD14_ASSET_FINISH:
+        if(n==8&&!admin_image&&!admin_pending&&!admin_ready){
+            u32 receipt=0,size=0;
+            unsigned result=exo_usb_linux_direct14_asset_finish(
+                exo_cmd_get(q+4),&receipt,&size);
+            *st=result?ML_DENIED:ML_OK;*a=result?result:receipt;*b=size;
+        }break;
+    case MA_LD14_ASSET_ABORT:
+        if(n==4&&!admin_image&&!admin_pending&&!admin_ready){
+            u32 previous=0;
+            unsigned result=exo_usb_linux_direct14_asset_abort(&previous);
+            *st=result?ML_DENIED:ML_OK;*a=result?result:0;*b=previous;
+        }break;
+#endif
     case MA_POWER:
-        if(n==8&&!admin_image&&!admin_pending&&!admin_ready&&admin_power_allowed&&admin_power_allowed()){
+        if(n==8&&!admin_image&&!admin_pending&&!admin_ready&&admin_assets_idle()&&admin_power_allowed&&admin_power_allowed()){
             u32 action=exo_cmd_get(q+4);
             if(action>=EXO_RELOAD&&action<=EXO_POWEROFF){admin_pending=action;*st=ML_OK;*a=action;}
         }break;
     case MA_BEGIN:
-        if(n==8&&!admin_image){
+        if(n==8&&!admin_image&&admin_assets_idle()){
             u32 size=exo_cmd_get(q+4);
             if(size>=0xa0&&size<=MA_MAX_IMAGE){
                 admin_image=malloc(size);
@@ -657,13 +712,15 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
         }break;
     case MA_UPDATE_PREFLIGHT:
     case MA_ACTIVATE:
-        if(n==36&&!admin_image&&!admin_pending&&!admin_ready){
+        if(n==36&&!admin_image&&!admin_pending&&!admin_ready&&admin_assets_idle()){
             struct ma_act_report v=admin_activate(q+4,op==MA_UPDATE_PREFLIGHT);
             *st=v.code?ML_DENIED:ML_OK;*a=v.code;*b=v.detail;
         }else if(n==36){*st=ML_DENIED;*a=ACT_BUSY;}
         break;
     case MA_ABORT:
-        if(n==4){free(admin_image);admin_image=NULL;admin_size=admin_received=0;*st=ML_OK;}
+        if(n==4&&admin_assets_idle()){
+            free(admin_image);admin_image=NULL;admin_size=admin_received=0;*st=ML_OK;
+        }
         break;
     case MA_GAMEPAD:
         if(mp_set(&admin_pad,q,n,get_tmr_ms()))*st=ML_OK;
