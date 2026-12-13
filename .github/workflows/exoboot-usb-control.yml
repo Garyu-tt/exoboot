@@ -27,6 +27,8 @@ jobs:
           /tmp/exo-mux
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_link.c -o /tmp/exo-link
           /tmp/exo-link
+          cc -std=c11 -O2 -Wall -Wextra -Werror -DEXO_R228_PROFILE7_LAB tests/exoboot_meapi_link.c -o /tmp/exo-link-r228
+          /tmp/exo-link-r228
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_watchdog.c -o /tmp/exo-wdt
           /tmp/exo-wdt
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_resident.c -o /tmp/exo-resident
@@ -102,4 +104,6 @@ jobs:
           python3 -B tests/test_meapi_screen.py
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_meapi_admin.c -lcrypto -o /tmp/exo-admin
           /tmp/exo-admin
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/exoboot_r228_profile7.c -o /tmp/exo-r228-profile7
+          /tmp/exo-r228-profile7
           python3 -B tests/test_meapi_admin.py

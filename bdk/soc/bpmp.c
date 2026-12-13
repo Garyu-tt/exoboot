@@ -25,6 +25,7 @@
 #if defined(EXO_BPMP_P0_OBSERVER)
 #include <soc/bpmp_p0_observe.h>
 #include "../../exoboot/core/p0_bpmp_cache_sample.h"
+#include "../../exoboot/core/p0_bpmp_cache_checked.h"
 #endif
 
 #define BPMP_MMU_CACHE_LINE_SIZE        0x20
@@ -150,6 +151,46 @@ static enum exo_p0_sample bpmp_p0_cache_status(void *unused)
 enum exo_p0_wait_result bpmp_p0_wait_cache_completion(uint32_t budget_us, uint32_t max_reads)
 {
 	return exo_p0_wait_bounded(bpmp_p0_clock, bpmp_p0_cache_status, 0, budget_us, max_reads);
+}
+
+static uint32_t bpmp_p0_cache_config(void *unused)
+{
+	(void)unused;
+	return BPMP_CACHE_CTRL(BPMP_CACHE_CONFIG);
+}
+
+static uint32_t bpmp_p0_cache_events(void *unused)
+{
+	(void)unused;
+	return BPMP_CACHE_CTRL(BPMP_CACHE_INT_RAW_EVENT);
+}
+
+static void bpmp_p0_cache_clear(void *unused, uint32_t mask)
+{
+	(void)unused;
+	BPMP_CACHE_CTRL(BPMP_CACHE_INT_CLEAR) = mask;
+}
+
+static void bpmp_p0_cache_request(void *unused, uint32_t request)
+{
+	(void)unused;
+	BPMP_CACHE_CTRL(BPMP_CACHE_MAINT_REQ) = request;
+}
+
+static const struct exo_p0_bpmp_cache_ops bpmp_p0_cache_ops = {
+	bpmp_p0_clock, bpmp_p0_cache_config, bpmp_p0_cache_events,
+	bpmp_p0_cache_clear, bpmp_p0_cache_request
+};
+
+enum exo_p0_wait_result bpmp_p0_cache_maintenance_checked(uint32_t op,
+	uint32_t budget_us, uint32_t max_reads)
+{
+	if (op != BPMP_MMU_MAINT_INVALID_WAY &&
+		op != BPMP_MMU_MAINT_CLN_INV_WAY)
+		return EXO_P0_WAIT_INVALID;
+	return exo_p0_bpmp_cache_checked(&bpmp_p0_cache_ops, 0,
+		MAINT_REQ_WAY_BITMAP(0xF) | op, CFG_ENABLE_CACHE,
+		INT_MAINT_DONE, INT_MAINT_ERROR, budget_us, max_reads);
 }
 #endif
 

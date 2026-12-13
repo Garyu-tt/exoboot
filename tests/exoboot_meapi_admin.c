@@ -21,5 +21,10 @@ int main(void){
     assert(ma_chunk_valid(0,472,0,500));assert(!ma_chunk_valid(1,472,0,500));
     assert(!ma_chunk_valid(0,473,0,500));assert(!ma_chunk_valid(500,1,500,500));
     assert(!ma_chunk_valid(501,1,501,500));
+    assert(ma_r228_quarantine_allowed(MA_R228_STATUS));
+    assert(ma_r228_quarantine_allowed(MA_R228_READ));
+    for(uint32_t op=MA_CHALLENGE;op<=MA_R228_READ;op++)
+        if(op!=MA_R228_STATUS&&op!=MA_R228_READ)
+            assert(!ma_r228_quarantine_allowed(op));
     puts("HMAC tampering, replay, bounds PASS");
 }

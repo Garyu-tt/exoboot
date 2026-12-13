@@ -1,0 +1,105 @@
+name: R228 profile7 bounded lab build
+on:
+  push:
+    paths:
+      - '.github/workflows/exoboot-r228-profile7-lab.yml'
+      - 'bdk/power/max7762x.c'
+      - 'bdk/power/max7762x_p0_observe.h'
+      - 'bdk/soc/bpmp.c'
+      - 'bdk/soc/bpmp.h'
+      - 'bdk/soc/bpmp_p0_observe.h'
+      - 'bdk/soc/ccplex.c'
+      - 'bdk/soc/ccplex.h'
+      - 'bdk/soc/clock.h'
+      - 'bdk/usb/usb_gadget_exr.c'
+      - 'bdk/usb/usbd.h'
+      - 'exoboot/core/p0_ccplex_checked.h'
+      - 'exoboot/core/p0_bounded_wait.h'
+      - 'exoboot/core/p0_bpmp_cache_checked.h'
+      - 'exoboot/core/p0_bpmp_cache_sample.h'
+      - 'exoboot/remote/meapi_admin.h'
+      - 'exoboot/remote/meapi_link.h'
+      - 'exoboot/remote/r228_profile7.h'
+      - 'nyx/Makefile'
+      - 'nyx/nyx_gui/frontend/gui.c'
+      - 'nyx/nyx_gui/link.ld'
+      - 'tests/exoboot_r228_profile7.c'
+      - 'tests/exoboot_p0_bpmp_cache_checked.c'
+      - 'tests/test_meapi_admin.py'
+      - 'tools/exoboot/meapi_admin.py'
+  pull_request:
+    paths:
+      - '.github/workflows/exoboot-r228-profile7-lab.yml'
+      - 'bdk/power/max7762x.c'
+      - 'bdk/power/max7762x_p0_observe.h'
+      - 'bdk/soc/bpmp.c'
+      - 'bdk/soc/bpmp.h'
+      - 'bdk/soc/bpmp_p0_observe.h'
+      - 'bdk/soc/ccplex.c'
+      - 'bdk/soc/ccplex.h'
+      - 'bdk/soc/clock.h'
+      - 'bdk/usb/usb_gadget_exr.c'
+      - 'bdk/usb/usbd.h'
+      - 'exoboot/core/p0_ccplex_checked.h'
+      - 'exoboot/core/p0_bounded_wait.h'
+      - 'exoboot/core/p0_bpmp_cache_checked.h'
+      - 'exoboot/core/p0_bpmp_cache_sample.h'
+      - 'exoboot/remote/meapi_admin.h'
+      - 'exoboot/remote/meapi_link.h'
+      - 'exoboot/remote/r228_profile7.h'
+      - 'nyx/Makefile'
+      - 'nyx/nyx_gui/frontend/gui.c'
+      - 'nyx/nyx_gui/link.ld'
+      - 'tests/exoboot_r228_profile7.c'
+      - 'tests/exoboot_p0_bpmp_cache_checked.c'
+      - 'tests/test_meapi_admin.py'
+      - 'tools/exoboot/meapi_admin.py'
+permissions:
+  contents: read
+jobs:
+  firmware-lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Link bounded lab-only Nyx image
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$DEVKITARM/bin:$PATH"
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 \
+            EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE7_LAB=1
+          test -s output/nyx.bin
+          test -s build/nyx/nyx.map
+          "$DEVKITARM/bin/arm-none-eabi-readelf" -SW build/nyx/nyx.elf | \
+            grep -E '[.]r228_lab_bss +NOBITS'
+          "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only build/nyx/nyx.elf | \
+            grep -E ' T ccplex_boot_cpu0_checked$'
+          "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only build/nyx/nyx.elf | \
+            grep -E ' T ccplex_powergate_cpu0_checked$'
+          "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only build/nyx/nyx.elf | \
+            grep -E ' T bpmp_p0_cache_maintenance_checked$'
+          "$DEVKITARM/bin/arm-none-eabi-objdump" -dr build/nyx/gui.o | \
+            grep -E 'R_ARM_CALL[[:space:]]+bpmp_p0_cache_maintenance_checked$'
+          ! "$DEVKITARM/bin/arm-none-eabi-objdump" -dr \
+            --disassemble=_exo_r228_cache_maintenance build/nyx/gui.o | \
+            grep -E 'R_ARM_CALL[[:space:]]+bpmp_mmu_maintenance$'
+          python3 - <<'PY'
+          import os, subprocess
+          nm=os.path.join(os.environ["DEVKITARM"],"bin","arm-none-eabi-nm")
+          rows=subprocess.check_output([nm,"-n","build/nyx/nyx.elf"],text=True).splitlines()
+          symbols={parts[2]:int(parts[0],16) for row in rows
+                   if len(parts:=row.split())==3}
+          required=("__bss_main_end","__r228_lab_start","__r228_lab_end","__bss_end")
+          assert all(name in symbols for name in required),symbols.keys()
+          main,start,end,bss_end=(symbols[name] for name in required)
+          assert main<=start<=end==bss_end
+          assert start&0xfff==0
+          assert end-start==0x200000+1436
+          assert end<=0x82000000
+          print(f"R228 lab lease: {start:#010x}..{end:#010x} ({end-start:#x} bytes)")
+          PY
+          sha256sum output/nyx.bin

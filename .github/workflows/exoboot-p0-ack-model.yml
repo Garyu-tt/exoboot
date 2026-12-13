@@ -39,6 +39,8 @@ on:
       - 'bdk/soc/bpmp_p0_observe.h'
       - 'exoboot/core/p0_bpmp_cache_sample.h'
       - 'tests/exoboot_p0_bpmp_cache.c'
+      - 'exoboot/core/p0_bpmp_cache_checked.h'
+      - 'tests/exoboot_p0_bpmp_cache_checked.c'
       - 'bdk/soc/i2c.c'
       - 'bdk/soc/i2c_p0_observe.h'
       - 'exoboot/core/p0_i2c_config_sample.h'
@@ -89,6 +91,8 @@ on:
       - 'bdk/soc/bpmp_p0_observe.h'
       - 'exoboot/core/p0_bpmp_cache_sample.h'
       - 'tests/exoboot_p0_bpmp_cache.c'
+      - 'exoboot/core/p0_bpmp_cache_checked.h'
+      - 'tests/exoboot_p0_bpmp_cache_checked.c'
       - 'bdk/soc/i2c.c'
       - 'bdk/soc/i2c_p0_observe.h'
       - 'exoboot/core/p0_i2c_config_sample.h'
@@ -175,6 +179,12 @@ jobs:
           cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
              -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_bpmp_cache.c -o "$RUNNER_TEMP/p0-cache"
           "$RUNNER_TEMP/p0-cache"
+      - name: Check fresh bounded BPMP cache transactions without MMIO
+        run: |
+          set -eu
+          cc -std=c11 -O2 -DNDEBUG -Wall -Wextra -Werror -Wpedantic \
+             -fsanitize=undefined -fno-sanitize-recover=all tests/exoboot_p0_bpmp_cache_checked.c -o "$RUNNER_TEMP/p0-cache-checked"
+          "$RUNNER_TEMP/p0-cache-checked"
       - name: Check I2C configuration readback without hardware
         run: |
           set -eu
@@ -267,6 +277,8 @@ jobs:
              bdk/soc/bpmp.c -o "$RUNNER_TEMP/p0-bpmp-cache-NOT-FIRMWARE.o"
           "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only "$RUNNER_TEMP/p0-bpmp-cache-NOT-FIRMWARE.o" \
              | grep -E ' T bpmp_p0_wait_cache_completion$'
+          "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only "$RUNNER_TEMP/p0-bpmp-cache-NOT-FIRMWARE.o" \
+             | grep -E ' T bpmp_p0_cache_maintenance_checked$'
           "$DEVKITARM/bin/arm-none-eabi-gcc" -march=armv4t -mtune=arm7tdmi -mthumb \
              -std=gnu11 -O2 -ffreestanding -Wall -Werror -Ibdk -DEXO_I2C_P0_OBSERVER -c \
              bdk/soc/i2c.c -o "$RUNNER_TEMP/p0-i2c-NOT-FIRMWARE.o"

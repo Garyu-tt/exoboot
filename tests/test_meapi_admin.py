@@ -1,12 +1,118 @@
-import sys,unittest,hashlib,hmac,struct
+import sys,unittest,hashlib,hmac,struct,re
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools/exoboot"))
-from meapi_admin import Client,sign,words
+from meapi_admin import (Client,sign,words,verify_r228_profile7,
+    R228_RUNTIME_SHA,R228_LOADER_SHA,R228_SNAPSHOT_SHA,R228_TRANSCRIPT)
 from meapi_usb import HEADER,HELLO
+
+def r228_expected_words():
+    header=(Path(__file__).resolve().parents[1]/"exoboot/remote/r228_profile7.h").read_text()
+    block=header.split("r228_profile7_expected[R228_PROFILE7_MAILBOX_WORDS]",1)[1].split("};",1)[0]
+    result=tuple(int(value,16) for value in re.findall(r"UINT32_C\(0x([0-9a-fA-F]{8})\)",block))
+    if len(result)!=320:raise AssertionError(f"R228 fixture has {len(result)} words")
+    return result
+
 class Admin(unittest.TestCase):
     def test_tag(self):
         key=bytes(range(32));nonce=bytes(range(32,64));body=b"abcd"
         self.assertEqual(sign(key,nonce,7,9,body),body+hmac.digest(key,nonce+words(7,9)+body,"sha256"))
+
+    def test_r228_exact_checkpoint(self):
+        expected=r228_expected_words()
+        raw=struct.pack("<320I",*expected)
+        self.assertEqual(hashlib.sha256(raw).digest(),R228_SNAPSHOT_SHA)
+        self.assertEqual(expected[128],len(R228_TRANSCRIPT))
+        self.assertEqual(raw[129*4:129*4+expected[128]],R228_TRANSCRIPT)
+        self.assertTrue(verify_r228_profile7(expected))
+        for index in range(320):
+            changed=list(expected);changed[index]^=1
+            self.assertFalse(verify_r228_profile7(changed),index)
+        self.assertFalse(verify_r228_profile7(expected[:-1]))
+        self.assertFalse(verify_r228_profile7(tuple(expected[:-1])+(1<<32,)))
+        self.assertFalse(verify_r228_profile7(tuple(expected[:-1])+(None,)))
+
+    def test_r228_start_and_snapshot(self):
+        expected=r228_expected_words()
+        raw=struct.pack("<320I",*expected)
+        power=words(2,4,0,0,8,1,2,6,1,0,6,2)
+        status=(words(1,3,1,1,0,15001,320,15000)+R228_RUNTIME_SHA+
+                R228_LOADER_SHA+hashlib.sha256(raw).digest()+power)
+        calls=[]
+        def exchange(packet,seq):
+            opcode=struct.unpack_from("<I",packet,24)[0]
+            calls.append(opcode)
+            if opcode==0x211:return 0,1,15000,b""
+            if opcode==0x212:return 0,1,176,status
+            if opcode==0x213:
+                run_id,offset,count=struct.unpack_from("<3I",packet,28)
+                self.assertEqual(run_id,1)
+                return 0,offset,count,raw[4*offset:4*(offset+count)]
+            self.fail(f"unexpected opcode {opcode:x}")
+        client=Client(exchange,b"k"*32,7);client.nonce=b"n"*32
+        self.assertTrue(client.r228_start()["expected_disconnect"])
+        result=client.r228_snapshot()
+        self.assertTrue(result["strict_pass"])
+        self.assertFalse(result["linux_boot"])
+        self.assertEqual(result["words"],list(expected))
+        self.assertEqual(result["transcript"],R228_TRANSCRIPT.decode("ascii"))
+        self.assertEqual(calls,[0x211,0x212,0x213,0x213,0x213,0x212])
+        for args in ((0,0,1),(1,-1,1),(1,0,0),(1,0,121),(1,319,2)):
+            with self.assertRaises(ValueError):client.r228_read(*args)
+
+    def test_r228_rejects_incoherent_evidence(self):
+        expected=list(r228_expected_words());expected[17]^=1
+        raw=struct.pack("<320I",*expected)
+        digest=hashlib.sha256(raw).digest()
+        power=words(2,4,0,0,8,1,2,6,1,0,6,2)
+        status=words(1,3,1,1,0,15000,320,15000)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+power
+        def exchange(packet,seq):
+            opcode=struct.unpack_from("<I",packet,24)[0]
+            if opcode==0x212:return 0,1,176,status
+            _,offset,count=struct.unpack_from("<3I",packet,28)
+            return 0,offset,count,raw[4*offset:4*(offset+count)]
+        client=Client(exchange,b"k"*32,7);client.nonce=b"n"*32
+        with self.assertRaisesRegex(ValueError,"verdict mismatch"):
+            client.r228_snapshot()
+        status=words(1,3,1,2,0,15000,320,15000)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+power
+        different=client.r228_snapshot()
+        self.assertFalse(different["strict_pass"])
+        self.assertEqual(different["words"],expected)
+        uncertain_start=(words(1,4,1,3,10,20,0,15000)+R228_RUNTIME_SHA+
+            R228_LOADER_SHA+bytes(32)+words(4,7,2,0x100,14,3)+bytes(24))
+        client.exchange=lambda packet,seq:(0,1,176,uncertain_start)
+        quarantined=client.r228_status()
+        self.assertEqual((quarantined["state"],quarantined["error"]),(4,10))
+        self.assertTrue(quarantined["quarantined"])
+        self.assertEqual((quarantined["start_power"]["result"],
+                          quarantined["start_power"]["phase"]),(4,7))
+        with self.assertRaisesRegex(ValueError,"not complete"):
+            client.r228_snapshot()
+        uncertain_stop=(words(1,4,1,3,11,15010,0,15000)+R228_RUNTIME_SHA+
+            R228_LOADER_SHA+bytes(32)+words(2,4,0,0,8,1,4,7,1,0x4000,6,2))
+        client.exchange=lambda packet,seq:(0,1,176,uncertain_stop)
+        quarantined=client.r228_status()
+        self.assertEqual((quarantined["stop_power"]["result"],
+                          quarantined["stop_power"]["phase"]),(4,7))
+        self.assertTrue(quarantined["quarantined"])
+        cache_clean=(words(1,4,1,3,13,0,0,15000)+R228_RUNTIME_SHA+
+            R228_LOADER_SHA+bytes(32)+bytes(48))
+        client.exchange=lambda packet,seq:(0,1,176,cache_clean)
+        self.assertTrue(client.r228_status()["quarantined"])
+        cache_invalid=(words(1,4,1,3,14,15010,0,15000)+R228_RUNTIME_SHA+
+            R228_LOADER_SHA+bytes(32)+power)
+        client.exchange=lambda packet,seq:(0,1,176,cache_invalid)
+        self.assertTrue(client.r228_status()["quarantined"])
+        bad_states=[
+            words(1,3,1,0,0,15000,320,15000)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+power,
+            words(1,3,1,1,1,15000,320,15000)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+power,
+            words(1,4,1,3,0,0,0,15000)+bytes(144),
+            words(1,1,1,0,0,0,0,0)+bytes(144),
+            words(1,3,1,1,0,20001,320,15000)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+power,
+            words(1,3,1,1,0,15000,320,15000)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+words(2,4,0,0,7,1,2,6,1,0,6,2),
+        ]
+        for payload in bad_states:
+            client.exchange=lambda packet,seq,payload=payload:(0,1,176,payload)
+            with self.assertRaises(ValueError):client.r228_status()
     def test_activation_diagnostics(self):
         c=Client(lambda raw,seq:(2,7,0,b""),b"k"*32,7)
         c.nonce=b"n"*32
