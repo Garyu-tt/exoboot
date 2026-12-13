@@ -745,6 +745,24 @@ int main(void){
         self.assertIn("if (!result) _sdmmc_io_complete", transfer)
         self.assertIn("_sdmmc_io_complete(storage->sdmmc->id, num_sectors, is_write);", transfer)
 
+    def test_r12_link_telemetry_passive_sources(self):
+        render = GUI.split("static void _exo_link_render(void)\n{", 1)[1].split("\n}\n", 1)[0]
+        for source in ("exo_usb_link_stats(&stats)", "nw_runtime_cache()", "nw_view_state(cache, now)", "exo_usb_gadget_session.owner", "exo_link_rate("):
+            self.assertIn(source, render)
+        self.assertIn("not authentication", render)
+        self.assertIn("IP address / RTT: unavailable", render)
+        for action in ("exo_usb_passive_poll(", "exo_usb_mux_begin(", "nw_publish(", "nw_reset(", "meapi_usb_request("):
+            self.assertNotIn(action, render)
+        driver = (ROOT / "bdk/usb/usb_gadget_exr.c").read_text()
+        bulk = function(driver, "static int passive_bulk")
+        self.assertIn("if(r==USB_RES_OK)", bulk)
+        self.assertIn("passive_tx_bytes+=bytes", bulk)
+        self.assertIn("passive_rx_bytes+=bytes", bulk)
+        self.assertIn("r!=USB_ERROR_TIMEOUT", bulk)
+        snapshot = function(driver, "void exo_usb_link_stats")
+        self.assertIn("EXO_USB_RUNNING", snapshot)
+        self.assertIn("mux_link.generation != 0", snapshot)
+
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
             body = function(GUI, "static void " + page)
