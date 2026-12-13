@@ -10,6 +10,7 @@
 #include "../nyx/nyx_gui/frontend/widgets/stick_nav.h"
 #include "../nyx/nyx_gui/frontend/widgets/ui_timing.h"
 #include "../nyx/nyx_gui/frontend/widgets/home_telemetry.h"
+#include "../bdk/thermal/fan_telemetry.h"
 
 _Static_assert(EXO_PAGE_ABOUT == 0 && EXO_PAGE_BOOT == 1 &&
     EXO_PAGE_TOOLS == 2 && EXO_PAGE_HARDWARE == 3 &&
@@ -294,5 +295,32 @@ int main(void)
     assert(exo_home_power_mw(4000,0)==0);
     assert(exo_home_power_mw(0,0)==EXO_HOME_MISSING);
     printf("PASS: %u chronological dashboard slots, missing data, signed power and plot bounds\n",history_cases);
+    unsigned tach_cases = 0;
+    for (unsigned base_case = 0; base_case < 2; ++base_case) {
+        uint32_t base = base_case ? UINT32_MAX - 1000000u : 0;
+        for (unsigned period = 3000; period <= 30000; period += 3000) {
+            struct exo_fan_tach tach = {0};
+            uint32_t rpm = 0;
+            assert(!exo_fan_tach_read(&tach, base, &rpm));
+            for (uint32_t t = 0; t <= EXO_FAN_WINDOW_US; t += 250)
+                exo_fan_tach_poll(&tach, base + t, (t % period) < period / 2);
+            assert(exo_fan_tach_read(&tach, base + EXO_FAN_WINDOW_US, &rpm));
+            unsigned expected = 30000000u / period;
+            assert(rpm + 16 >= expected && rpm <= expected + 16);
+            assert(!exo_fan_tach_read(&tach, base + EXO_FAN_WINDOW_US + 501, &rpm));
+            exo_fan_tach_poll(&tach, base + EXO_FAN_WINDOW_US + 501, 0);
+            assert(!exo_fan_tach_read(&tach, base + EXO_FAN_WINDOW_US + 501, &rpm));
+            exo_fan_tach_reset(&tach);
+            assert(!tach.active && !tach.valid);
+            ++tach_cases;
+        }
+    }
+    struct exo_fan_tach stopped = {0};
+    uint32_t stopped_rpm = 99;
+    for (uint32_t t = 0; t <= EXO_FAN_WINDOW_US; t += 500)
+        exo_fan_tach_poll(&stopped, t, 0);
+    assert(exo_fan_tach_read(&stopped, EXO_FAN_WINDOW_US, &stopped_rpm));
+    assert(stopped_rpm == 0);
+    printf("PASS: %u tachometer windows, wrap, gap rejection and zero observed speed\n", tach_cases);
     return 0;
 }
