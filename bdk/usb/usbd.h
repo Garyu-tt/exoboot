@@ -307,6 +307,14 @@ void exo_usb_admin_cancel_pointer(void);
 int exo_usb_admin_gamepad(u32 *buttons,u16 axes[4]);
 void exo_usb_admin_cancel_gamepad(void);
 
+/* Passive discovery/mux transport only. Firmware lifetime counters, not
+ * all USB traffic, and a HELLO is not authentication or IP connectivity. */
+typedef struct {
+    u64 rx_bytes, tx_bytes, bulk_errors;
+    u32 enumerated, mux_hello;
+} exo_usb_link_stats_t;
+void exo_usb_link_stats(exo_usb_link_stats_t *out);
+
 int exo_usb_passive_poll(void);
 void exo_usb_watchdog_status(u32 *completed,u32 *overruns,u32 *max_ms);
 #if defined(EXO_MEAPI_WDT_EXPERIMENTAL)
