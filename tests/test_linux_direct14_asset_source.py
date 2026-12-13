@@ -90,6 +90,10 @@ class Profile14AssetSource(unittest.TestCase):
                       "!touchpad.touch", "exo_local_input_at)>=250u",
                       "exo_usb_admin_input_idle()"):
             self.assertIn(token, quiet)
+        confirm = section(GUI, "static void _exo_boot_confirm_tick(void)",
+                          "static void _exo_passive_tick(void)")
+        self.assertIn("if(!exo_usb_linux_direct14_assets_idle())return;",
+                      confirm)
         self.assertGreaterEqual(
             GUI.count("if(exo_usb_linux_direct14_assets_idle()){"), 2)
         self.assertGreaterEqual(

@@ -3902,6 +3902,11 @@ static void _exo_boot_confirm_tick(void)
     static bool done,started;
     static u32 at;
     static struct ab_confirm_job job;
+#ifdef EXO_R228_PROFILE14_LAB
+    /* The profile14 stager can hold the sole FatFS ticket across requests.
+     * Keep the confirmation job from attempting an independent SD mount. */
+    if(!exo_usb_linux_direct14_assets_idle())return;
+#endif
     const struct ab_confirm_ops ops={_exo_ab_confirm_mount,_exo_ab_confirm_unmount,
         ab_load,ab_commit};
     if(done)return;
@@ -4806,12 +4811,11 @@ void nyx_load_and_run()
              * the stager owns or distrusts its ticket. */
             if(exo_usb_linux_direct14_assets_idle()){
                 lv_task_handler();
-                _exo_boot_confirm_tick();
             }else manual_system_maintenance(false);
 #else
 			lv_task_handler();
-            _exo_boot_confirm_tick();
 #endif
+            _exo_boot_confirm_tick();
             _exo_passive_tick();
 			usleep(400);
 		}
@@ -4826,12 +4830,11 @@ void nyx_load_and_run()
 #ifdef EXO_R228_PROFILE14_LAB
             if(exo_usb_linux_direct14_assets_idle()){
                 lv_task_handler();
-                _exo_boot_confirm_tick();
             }else manual_system_maintenance(false);
 #else
 			lv_task_handler();
-            _exo_boot_confirm_tick();
 #endif
+            _exo_boot_confirm_tick();
             _exo_passive_tick();
 
 			minerva_change_freq(FREQ_800);   // Takes 80 us.
