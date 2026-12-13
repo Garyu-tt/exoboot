@@ -19,6 +19,7 @@
 #include "actmon.h"
 #include "clock.h"
 #include "t210.h"
+#include "timer.h"
 
 /* Global registers */
 #define ACTMON_GLB_STATUS          0x0
@@ -179,6 +180,78 @@ int actmon_read_existing_count(actmon_dev_t dev,u32 *count)
         return 0;
     *count = value;
     return 1;
+}
+
+/* This diagnostic intentionally owns ACTMON only within one synchronous call.
+ * Never use it in a UI tick or a concurrent execution context. The 40 ms
+ * observation is a diagnostic dwell, not a calibrated utilization window. */
+static int actmon_diag_quarantined;
+static int actmon_diag_running;
+
+static int actmon_diag_idle(void)
+{
+    const u32 mask = BIT(CLK_V_ACTMON);
+    return !(CLOCK(CLK_RST_CONTROLLER_CLK_OUT_ENB_V) & mask) &&
+            (CLOCK(CLK_RST_CONTROLLER_RST_DEVICES_V) & mask);
+}
+
+static int actmon_diag_live(void)
+{
+    const u32 mask = BIT(CLK_V_ACTMON);
+    return (CLOCK(CLK_RST_CONTROLLER_CLK_OUT_ENB_V) & mask) &&
+           !(CLOCK(CLK_RST_CONTROLLER_RST_DEVICES_V) & mask);
+}
+
+int actmon_diag_capture(actmon_diag_sample_t *out)
+{
+    if (!out) return ACTMON_DIAG_INVALID;
+    *out = (actmon_diag_sample_t){0};
+    if (actmon_diag_quarantined) return ACTMON_DIAG_RESTORE_FAILED;
+    /* A gated but out-of-reset peripheral is not evidence of free ownership. */
+    if (actmon_diag_running || !actmon_diag_idle()) return ACTMON_DIAG_BUSY;
+
+    actmon_diag_running = 1;
+    const u32 source = CLOCK(CLK_RST_CONTROLLER_CLK_SOURCE_ACTMON);
+    actmon_diag_sample_t sample = {0};
+    int result = ACTMON_DIAG_INVALID;
+
+    /* Only the positively idle, reset-asserted block may be reset/configured. */
+    clock_enable_actmon();
+    if (actmon_diag_live() &&
+        CLOCK(CLK_RST_CONTROLLER_CLK_SOURCE_ACTMON) == ((6u << 29) | CLK_SRC_DIV(1))) {
+        ACTMON(ACTMON_GLB_PERIOD_CTRL) = ACTMON_GLB_PERIOD_SAMPLE(ACTMON_PERIOD_MS);
+        actmon_dev_enable(ACTMON_DEV_CPU);
+        actmon_dev_enable(ACTMON_DEV_BPMP);
+        actmon_dev_enable(ACTMON_DEV_MC_ALL);
+        (void)ACTMON(ACTMON_GLB_PERIOD_CTRL);
+        u32 start = get_tmr_us();
+        usleep(40000u);
+        u32 elapsed = get_tmr_us() - start;
+        /* Reject early wakeups or excessively interrupted diagnostic windows. */
+        if (elapsed >= 40000u && elapsed <= 60000u) {
+            if (actmon_read_existing_count(ACTMON_DEV_CPU,&sample.cpu))
+                sample.valid_mask |= ACTMON_DIAG_CPU;
+            if (actmon_read_existing_count(ACTMON_DEV_BPMP,&sample.bpmp))
+                sample.valid_mask |= ACTMON_DIAG_BPMP;
+            if (actmon_read_existing_count(ACTMON_DEV_MC_ALL,&sample.mc))
+                sample.valid_mask |= ACTMON_DIAG_MC;
+            if (sample.valid_mask) result = ACTMON_DIAG_OK;
+        }
+    }
+    /* Common cleanup even after a failed clock/configuration readback.
+     * Reset and gate only the block acquired by this diagnostic. */
+    clock_disable_actmon();
+    if (actmon_diag_idle()) {
+        CLOCK(CLK_RST_CONTROLLER_CLK_SOURCE_ACTMON) = source;
+        (void)CLOCK(CLK_RST_CONTROLLER_CLK_SOURCE_ACTMON);
+    }
+    if (!actmon_diag_idle() || CLOCK(CLK_RST_CONTROLLER_CLK_SOURCE_ACTMON) != source) {
+        actmon_diag_quarantined = 1;
+        result = ACTMON_DIAG_RESTORE_FAILED;
+    }
+    actmon_diag_running = 0;
+    if (result == ACTMON_DIAG_OK) *out = sample;
+    return result;
 }
 
 void actmon_init()
