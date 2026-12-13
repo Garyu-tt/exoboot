@@ -29,6 +29,7 @@ struct obj {
 static lv_obj_t pool[64],*close_btn,*exo_tabview;
 static unsigned used,signals,cleanups,tab,tab_changes,occluded;
 #include "../nyx/nyx_gui/frontend/registry/root_routes.h"
+#include "../nyx/nyx_gui/frontend/widgets/viewport.h"
 #define LV_BTN_ACTION_CLICK 0
 static lv_res_t normal_signal(lv_obj_t *obj,lv_signal_t sign,void *p)
 {
@@ -97,7 +98,7 @@ int main(void)
         lv_obj_t *w[4];bool live[4]={true,true,true,true};
         for(unsigned i=0;i<4;i++){
             w[i]=exo_create_detail_window("detail",NULL);
-            assert(w[i]->width==1040&&w[i]->height==592&&w[i]->x==240&&w[i]->y==64);
+            assert(w[i]->width==EXO_VIEW_W&&w[i]->height==EXO_VIEW_H&&w[i]->x==EXO_RAIL_W&&w[i]->y==EXO_HEADER_H);
             assert(w[i]->signal(w[i],LV_SIGNAL_TEST,NULL)==LV_RES_OK);
         }
         unsigned order[4]={a,b,c,d};
@@ -119,7 +120,7 @@ int main(void)
     child->back->enabled=0;
     _exo_sidebar_route(&route);assert(exo_detail_count==2&&!tab_changes);
     exo_detail_restore_viewport(child);
-    assert(child->width==1040&&child->height==592&&child->x==240&&child->y==64);
+    assert(child->width==EXO_VIEW_W&&child->height==EXO_VIEW_H&&child->x==EXO_RAIL_W&&child->y==EXO_HEADER_H);
     assert(_exo_detail_window_target()==child&&exo_detail_count==2);
     child->back->enabled=1;occluded=1;
     _exo_sidebar_route(&route);assert(exo_detail_count==2&&!tab_changes);
