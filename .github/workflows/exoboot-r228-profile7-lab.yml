@@ -16,6 +16,7 @@ on:
       - 'exoboot/core/p0_ccplex_checked.h'
       - 'exoboot/core/p0_bounded_wait.h'
       - 'exoboot/core/p0_bpmp_cache_checked.h'
+      - 'exoboot/core/p0_bpmp_cache_line_checked.h'
       - 'exoboot/core/p0_bpmp_cache_sample.h'
       - 'exoboot/remote/meapi_admin.h'
       - 'exoboot/remote/meapi_link.h'
@@ -25,6 +26,7 @@ on:
       - 'nyx/nyx_gui/link.ld'
       - 'tests/exoboot_r228_profile7.c'
       - 'tests/exoboot_p0_bpmp_cache_checked.c'
+      - 'tests/exoboot_p0_bpmp_cache_line_checked.c'
       - 'tests/test_meapi_admin.py'
       - 'tools/exoboot/meapi_admin.py'
   pull_request:
@@ -43,6 +45,7 @@ on:
       - 'exoboot/core/p0_ccplex_checked.h'
       - 'exoboot/core/p0_bounded_wait.h'
       - 'exoboot/core/p0_bpmp_cache_checked.h'
+      - 'exoboot/core/p0_bpmp_cache_line_checked.h'
       - 'exoboot/core/p0_bpmp_cache_sample.h'
       - 'exoboot/remote/meapi_admin.h'
       - 'exoboot/remote/meapi_link.h'
@@ -52,6 +55,7 @@ on:
       - 'nyx/nyx_gui/link.ld'
       - 'tests/exoboot_r228_profile7.c'
       - 'tests/exoboot_p0_bpmp_cache_checked.c'
+      - 'tests/exoboot_p0_bpmp_cache_line_checked.c'
       - 'tests/test_meapi_admin.py'
       - 'tools/exoboot/meapi_admin.py'
 permissions:
