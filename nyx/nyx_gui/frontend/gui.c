@@ -33,6 +33,7 @@
 #include "widgets/stick_nav.h"
 #include "widgets/ui_timing.h"
 #include "widgets/home_telemetry.h"
+#include "widgets/storage_telemetry.h"
 #include <libs/lvgl/lv_draw/lv_draw_line.h>
 #include <mem/heap.h>
 #include <thermal/tmp451.h>
@@ -4815,10 +4816,35 @@ static void _exo_home_media_text(char *out, bool ready, u32 sectors)
 	else s_printf(out, "%u MiB", sectors >> 11);
 }
 
+static void _exo_home_io_text(char *out, u32 controller, unsigned slot, u32 now)
+{
+    static sdmmc_io_totals_t prev[2];
+    static u32 stamp[2], read_rate[2], write_rate[2];
+    static bool have[2];
+    sdmmc_io_totals_t current;
+    if (!sdmmc_storage_io_totals(controller, &current)) {
+        s_printf(out, "N/A");
+        return;
+    }
+    u32 elapsed = now - stamp[slot];
+    if (!have[slot] || elapsed >= 1000u) {
+        read_rate[slot] = have[slot] ?
+            exo_storage_rate(prev[slot].read_sectors, current.read_sectors, elapsed) : EXO_STORAGE_RATE_NA;
+        write_rate[slot] = have[slot] ?
+            exo_storage_rate(prev[slot].write_sectors, current.write_sectors, elapsed) : EXO_STORAGE_RATE_NA;
+        prev[slot] = current;
+        stamp[slot] = now;
+        have[slot] = true;
+    }
+    if (read_rate[slot] == EXO_STORAGE_RATE_NA || write_rate[slot] == EXO_STORAGE_RATE_NA)
+        s_printf(out, "N/A");
+    else s_printf(out, "%u/%u", read_rate[slot], write_rate[slot]);
+}
+
 static void _exo_home_render_storage(void)
 {
 	if (!exo_home_storage) return;
-	char text[192], sd[32], emmc[32], ram[24];
+	char text[256], sd[32], emmc[32], ram[24], sd_io[32], emmc_io[32];
 	u32 configured_mib = MC(MC_EMEM_CFG);
 	if (configured_mib && configured_mib <= 8192u) s_printf(ram, "%u MiB", configured_mib);
 	else s_printf(ram, "N/A");
@@ -4826,9 +4852,12 @@ static void _exo_home_render_storage(void)
 	bool sd_ready = inserted && sd_get_card_initialized() && sd_storage.initialized;
 	_exo_home_media_text(sd, sd_ready, sd_storage.sec_cnt);
 	_exo_home_media_text(emmc, emmc_storage.initialized, emmc_storage.sec_cnt);
-	s_printf(text, "Configured DRAM: %s | VPR: %u MiB\nSD: %s | %s\neMMC user area (cached): %s", ram,
-	         MC(MC_VIDEO_PROTECT_SIZE_MB), sd,
-	         !inserted ? "absent" : !sd_ready ? "not initialized" : sd_get_card_mounted() ? "mounted" : "initialized", emmc);
+	u32 now = get_tmr_ms();
+    _exo_home_io_text(sd_io, SDMMC_1, 0, now);
+    _exo_home_io_text(emmc_io, SDMMC_4, 1, now);
+    s_printf(text, "Configured DRAM: %s | VPR: %u MiB\nSD: %s | %s\neMMC user area (cached): %s\nLogical R/W KiB/s: SD %s | eMMC %s", ram,
+             MC(MC_VIDEO_PROTECT_SIZE_MB), sd,
+             !inserted ? "absent" : !sd_ready ? "not initialized" : sd_get_card_mounted() ? "mounted" : "initialized", emmc, sd_io, emmc_io);
 	_exo_status_set_text(exo_home_storage, text);
 }
 static u32 exo_home_cpu_khz, exo_home_sclk_khz, exo_home_emc_khz;
