@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 TEST=r"""
 #include <assert.h>
 #include <stdio.h>
-#include "actmon_bench.h"
+#include "soc/actmon_bench.h"
 
 static uint32_t clock_us, tick, start, active, begins, cancels, polls;
 static int begin_rc=ACTMON_DIAG_PENDING, cancel_rc=ACTMON_DIAG_OK;
