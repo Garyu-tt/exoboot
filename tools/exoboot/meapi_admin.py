@@ -50,10 +50,20 @@ LD14_CACHE_V3_ASSETS={
 LD14_CACHE_V3_ASSET_BY_ID={
     v[0]:(name,*v[1:]) for name,v in LD14_CACHE_V3_ASSETS.items()
 }
+LD15_NATIVE_RUNTIME_SHA=bytes.fromhex(
+    "537173a33d6d8e349a04346a0859a56e4350d7c004362de8043fcd6db87649c2")
+LD15_NATIVE_ASSETS={
+    **LD14_ASSETS,
+    "runtime":(1,0x00200000,LD15_NATIVE_RUNTIME_SHA),
+}
+LD15_NATIVE_ASSET_BY_ID={
+    v[0]:(name,*v[1:]) for name,v in LD15_NATIVE_ASSETS.items()
+}
 LD14_ASSET_RESULT_UNCERTAIN=12
 LINUX_DIRECT14_VERSION=1
 LINUX_DIRECT14_DIAGNOSTIC_VERSION=2
 LINUX_DIRECT14_CACHE_V3_VERSION=3
+LINUX_DIRECT15_NATIVE_VERSION=4
 LINUX_DIRECT14_DIAGNOSTIC_PROGRESS_PHASE_MAX=16
 LINUX_DIRECT14_CACHE_V3_PROGRESS_PHASE_MAX=19
 LINUX_DIRECT14_TIMEOUT_MS=600000
@@ -66,6 +76,9 @@ LINUX_DIRECT14_INITRAMFS_SHA=bytes.fromhex(
     "1d4f46893301bd15c214524dab0e44c33d79cf549bc0bb14711ab2224b548d40")
 LINUX_DIRECT14_REPORT_SHA=bytes.fromhex(
     "b79d00cf54e0c33199fae9585de0c711af7f41ddc08dafcc931a8fe61b23e64f")
+LINUX_DIRECT15_NATIVE_REPORT_SHA=bytes.fromhex(
+    "464171e68d8448b8ce83a977a40541b572dae334b0a43f05610e67cfa05815b2")
+LINUX_DIRECT15_NATIVE_REPORT_CRC32C=0x3ff09a2b
 LINUX_DIRECT14_INPUT=(0x3431444c,1,24,14,1,0,
     0xb4000000,0,0x01088200,0,0xb5100000,0,0xd1,0,
     0xe5000000,0,0x05000000,0,0xb0201220,0,0x504f5453,0,0,0)
@@ -118,16 +131,17 @@ def verify_r228_profile7(values):
     except (struct.error,TypeError):return False
     return hashlib.sha256(raw).digest()==R228_SNAPSHOT_SHA
 
-def verify_linux_direct14(values):
+def verify_linux_direct14(values,report_sha=LINUX_DIRECT14_REPORT_SHA,
+                          report_crc=0x6682f6a2):
     r=tuple(values)
     if len(r)!=137:return False
     try:raw=struct.pack("<137I",*r)
     except (struct.error,TypeError):return False
-    if hashlib.sha256(raw[:87*4]).digest()!=LINUX_DIRECT14_REPORT_SHA:return False
+    if hashlib.sha256(raw[:87*4]).digest()!=report_sha:return False
     if any(r[87:96]) or tuple(r[96:120])!=LINUX_DIRECT14_INPUT:return False
     if (r[120]!=5 or r[121]!=12 or any(r[122:129]) or
         r[129]!=0xf0000 or r[130]!=0xef000 or not 0<r[131]<=0xef000 or
-        r[132]!=1 or r[133]!=0 or r[134]!=1 or r[135]!=0x6682f6a2 or
+        r[132]!=1 or r[133]!=0 or r[134]!=1 or r[135]!=report_crc or
         r[136]!=0x504f5453):return False
     return True
 class CommandRejected(RuntimeError):
@@ -353,6 +367,20 @@ class Client:
                     timeout_ms=LINUX_DIRECT14_TIMEOUT_MS,poll_ms=100,
                     preflight_state=preflight["state"],expected_disconnect=True,
                     linux_boot=False,checkpoint="page-fault-elf4-cache-v3")
+    def linux_direct15_native_start(self):
+        preflight=self.linux_direct15_native_status()
+        if preflight["state"]!=1:
+            raise ValueError("profile15 native start requires IDLE v4 preflight")
+        result=self.request(words(0x219,LINUX_DIRECT15_NATIVE_VERSION,
+                                  LINUX_DIRECT14_TIMEOUT_MS))
+        expected=(0,LINUX_DIRECT15_NATIVE_VERSION,
+                  LINUX_DIRECT14_TIMEOUT_MS,b"")
+        if result!=expected:
+            raise ValueError("invalid profile15 native start receipt")
+        return dict(accepted=True,version=LINUX_DIRECT15_NATIVE_VERSION,
+                    timeout_ms=LINUX_DIRECT14_TIMEOUT_MS,poll_ms=100,
+                    preflight_state=preflight["state"],expected_disconnect=True,
+                    linux_boot=False,checkpoint="page-fault-elf4-native-v4")
     def _linux_direct14_status(self,expected_version,expected_runtime_sha,
                                diagnostic):
         st,version,size,data=self.request(words(0x21a))
@@ -475,6 +503,9 @@ class Client:
     def linux_direct14_cache_v3_status(self):
         return self._linux_direct14_status(LINUX_DIRECT14_CACHE_V3_VERSION,
             LD14_CACHE_V3_RUNTIME_SHA,True)
+    def linux_direct15_native_status(self):
+        return self._linux_direct14_status(LINUX_DIRECT15_NATIVE_VERSION,
+            LD15_NATIVE_RUNTIME_SHA,True)
     def linux_direct14_read(self,run_id,offset,count):
         if (run_id!=1 or not 0<=offset<137 or not 1<=count<=120 or
             offset+count>137):
@@ -485,7 +516,9 @@ class Client:
             raise ValueError("invalid profile14 read receipt")
         return struct.unpack("<"+"I"*count,data)
     def _linux_direct14_snapshot(self,status_reader,diagnostic,
-                                 progress_phase_max=None,checkpoint=None):
+                                 progress_phase_max=None,checkpoint=None,
+                                 report_sha=LINUX_DIRECT14_REPORT_SHA,
+                                 report_crc=0x6682f6a2):
         before=status_reader()
         if before["state"] not in (3,4) or before["mailbox_words"]!=137:
             raise ValueError("profile14 snapshot is not safely available")
@@ -497,7 +530,7 @@ class Client:
         after=status_reader()
         if after!=before:
             raise ValueError("profile14 status changed during snapshot read")
-        strict=verify_linux_direct14(values)
+        strict=verify_linux_direct14(values,report_sha,report_crc)
         if before["state"]==3 and strict!=(before["verdict"]==1):
             raise ValueError("profile14 firmware/host verdict mismatch")
         if diagnostic:
@@ -528,6 +561,13 @@ class Client:
             self.linux_direct14_cache_v3_status,True,
             LINUX_DIRECT14_CACHE_V3_PROGRESS_PHASE_MAX,
             "page-fault-elf4-cache-v3")
+    def linux_direct15_native_snapshot(self):
+        return self._linux_direct14_snapshot(
+            self.linux_direct15_native_status,True,
+            LINUX_DIRECT14_CACHE_V3_PROGRESS_PHASE_MAX,
+            "page-fault-elf4-native-v4",
+            LINUX_DIRECT15_NATIVE_REPORT_SHA,
+            LINUX_DIRECT15_NATIVE_REPORT_CRC32C)
     def ab_status(self):
         st,version,size,data=self.request(words(0x20f))
         if (version,size,len(data))!=(1,96,96):
@@ -581,6 +621,9 @@ class Client:
     def profile14_cache_v3_asset_status(self,name):
         return self._profile14_asset_status(name,LD14_CACHE_V3_ASSETS,
             LD14_CACHE_V3_ASSET_BY_ID)
+    def profile15_native_asset_status(self,name):
+        return self._profile14_asset_status(name,LD15_NATIVE_ASSETS,
+            LD15_NATIVE_ASSET_BY_ID)
     def _profile14_mutation(self,body):
         try:return self.request(body)
         except CommandRejected as exc:
@@ -653,6 +696,9 @@ class Client:
     def profile14_stage_cache_v3_asset(self,name,path):
         return self._profile14_stage_asset(name,path,LD14_CACHE_V3_ASSETS,
             self.profile14_cache_v3_asset_status)
+    def profile15_stage_native_asset(self,name,path):
+        return self._profile14_stage_asset(name,path,LD15_NATIVE_ASSETS,
+            self.profile15_native_asset_status)
     def profile14_asset_abort(self):
         result=self._profile14_mutation(words(0x218))
         if result[0] or result[1] or result[3] or result[2]>3:
@@ -860,6 +906,13 @@ def main():
     cache_v3_stage.add_argument("asset",choices=tuple(LD14_CACHE_V3_ASSETS))
     cache_v3_stage.add_argument("file",type=Path)
     s.add_parser("profile14-cache-v3-assets-abort")
+    native_assets=s.add_parser("profile15-native-assets-status")
+    native_assets.add_argument("asset",nargs="?",
+        choices=("all",*LD15_NATIVE_ASSETS),default="all")
+    native_stage=s.add_parser("profile15-stage-native-asset")
+    native_stage.add_argument("asset",choices=tuple(LD15_NATIVE_ASSETS))
+    native_stage.add_argument("file",type=Path)
+    s.add_parser("profile15-native-assets-abort")
     s.add_parser("linux-direct14-start")
     s.add_parser("linux-direct14-status")
     s.add_parser("linux-direct14-snapshot")
@@ -869,6 +922,9 @@ def main():
     s.add_parser("linux-direct14-cache-v3-start")
     s.add_parser("linux-direct14-cache-v3-status")
     s.add_parser("linux-direct14-cache-v3-snapshot")
+    s.add_parser("linux-direct15-native-start")
+    s.add_parser("linux-direct15-native-status")
+    s.add_parser("linux-direct15-native-snapshot")
     s.add_parser("abort")
     s.add_parser("reload")
     s.add_parser("reboot")
@@ -971,6 +1027,20 @@ def main():
         elif a.cmd=="profile14-cache-v3-assets-abort":
             import json
             print(json.dumps(c.profile14_asset_abort(),sort_keys=True))
+        elif a.cmd=="profile15-native-assets-status":
+            import json
+            names=(tuple(LD15_NATIVE_ASSETS) if a.asset=="all" else
+                   (a.asset,))
+            result={name:c.profile15_native_asset_status(name)
+                    for name in names}
+            print(json.dumps(result,sort_keys=True))
+        elif a.cmd=="profile15-stage-native-asset":
+            import json
+            print(json.dumps(c.profile15_stage_native_asset(
+                a.asset,a.file),sort_keys=True))
+        elif a.cmd=="profile15-native-assets-abort":
+            import json
+            print(json.dumps(c.profile14_asset_abort(),sort_keys=True))
         elif a.cmd=="linux-direct14-start":
             import json
             result=c.linux_direct14_start();expected_disconnect=True
@@ -1001,6 +1071,16 @@ def main():
         elif a.cmd=="linux-direct14-cache-v3-snapshot":
             import json
             print(json.dumps(c.linux_direct14_cache_v3_snapshot(),sort_keys=True))
+        elif a.cmd=="linux-direct15-native-start":
+            import json
+            result=c.linux_direct15_native_start();expected_disconnect=True
+            print(json.dumps(result,sort_keys=True))
+        elif a.cmd=="linux-direct15-native-status":
+            import json
+            print(json.dumps(c.linux_direct15_native_status(),sort_keys=True))
+        elif a.cmd=="linux-direct15-native-snapshot":
+            import json
+            print(json.dumps(c.linux_direct15_native_snapshot(),sort_keys=True))
         elif a.cmd=="pcie-fps":
             import json
             from pcie_readiness import fps_report
