@@ -143,6 +143,31 @@ The host reads chunks `0+120`, `120+120`, and `240+80`, validates their SHA,
 then rereads status and requires it to be byte-for-byte stable. Firmware and
 host exact verdicts must agree.
 
+## Physical trial evidence: 2026-12-13
+
+Verified trial slot A ran lab Nyx SHA-256
+`2805524b38b0c622bb75f5a39e7d11eb094a30ac0c7c0ca27492b07306fc1546`
+while confirmed B remained intact. The job verified runtime SHA-256
+`846e1b195f4b9bce30c20f93b678bfd55573633c226262c3099ba6d69f5e7bcd`
+and loader SHA-256
+`08a90dd9953adf1e8da62c8c71505e35bba1e1f107bf5c3fd0fef115055d0035`.
+
+Checked power start stopped after 5 ms with only failure bit `0x80`
+(`EXO_P0_CCPLEX_FAIL_REPAIR_REQUEST`). Its report had `repair_wait=INVALID`,
+`release_attempted=false`, verified phase `STOPPED`, and no quarantine. Thus
+the reset vector, reset release, runtime, mailbox, EFI and Linux were not
+reached. The old adapter could return this failure for an already asserted
+level `RAM_REPAIR_STS` or an isolated all-ones read. Surrounding verified
+readbacks and clean stop make the level-DONE rejection the dominant diagnosis,
+although the old report did not retain raw before/after values. The checked
+path now reissues the exact request for either readable initial level, still
+rejects all-ones before or after the write, and retains its bounded wait and
+full cleanup.
+
+After the two authorized A attempts, sequence 21 returned to confirmed B and
+cleared the trial slot. MEAPI reconnected normally. No manual reset, NAND
+write or eFuse operation was needed.
+
 ## Controlled lab sequence
 
 The following is an operator procedure, not an automatic test. Keep confirmed
