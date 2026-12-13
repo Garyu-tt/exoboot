@@ -1,0 +1,115 @@
+"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  const grid = $("telemetry-grid"), status = $("telemetry-state");
+  const interval = $("telemetry-interval"), exportButton = $("telemetry-export");
+  if (!grid || !status || !interval || !exportButton) return;
+  let epoch = null, rows = new Map(), timer, active = null, generation = 0;
+  const names = ["SoC temperature","Battery voltage","Battery current","Battery net power",
+    "Last UI work","PCB temperature","CPU clock","System clock","EMC clock"];
+  const units = ["°C","mV","mA","W","ms","°C","MHz","MHz","MHz"];
+  function clear(message) {
+    epoch=null; rows.clear(); grid.replaceChildren(); status.textContent=message;
+    exportButton.disabled=true;
+  }
+  function graph(row) {
+    const c=row.canvas, ctx=c.getContext("2d"); if(!ctx)return;
+    const w=c.width,h=c.height; ctx.clearRect(0,0,w,h);
+    const samples=row.history, finite=samples.filter(s=>Number.isFinite(s.value));
+    if(!finite.length)return;
+    const min=Math.min(...finite.map(s=>s.value)),max=Math.max(...finite.map(s=>s.value));
+    const span=Math.max(max-min,Math.abs(max)*0.02,0.01), low=min-(span-(max-min))/2;
+    ctx.strokeStyle="#34414b";ctx.lineWidth=1;ctx.beginPath();
+    for(let i=1;i<4;i++){const y=i*h/4;ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.stroke();
+    ctx.strokeStyle="#72d6ce";ctx.fillStyle="#72d6ce";ctx.lineWidth=2;
+    ctx.beginPath();let previous=false;
+    for(let i=0;i<samples.length;i++){
+      const s=samples[i],x=4+i*(w-8)/Math.max(1,samples.length-1);
+      if(!Number.isFinite(s.value)){previous=false;continue}
+      const y=h-5-(s.value-low)*(h-10)/span;
+      if(previous)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+      previous=true;
+    }
+    ctx.stroke();
+    const last=samples[samples.length-1];
+    if(Number.isFinite(last.value)){
+      const x=4+(samples.length-1)*(w-8)/Math.max(1,samples.length-1);
+      const y=h-5-(last.value-low)*(h-10)/span;
+      ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
+    }
+  }
+  function create(id) {
+    const card=document.createElement("article"), title=document.createElement("h3");
+    const value=document.createElement("strong"), state=document.createElement("small"), canvas=document.createElement("canvas");
+    card.className="telemetry-card"; title.textContent=names[id]; value.textContent="N/A";
+    state.className="muted";canvas.width=300;canvas.height=90;
+    canvas.setAttribute("aria-label",names[id]+" recent observations");
+    card.append(title,value,state,canvas);grid.append(card);
+    const row={value,state,canvas,history:[]};rows.set(id,row);return row;
+  }
+  function validate(data) {
+    if(!data || data.api_version!==1 || !Number.isSafeInteger(data.epoch) || data.epoch<0 ||
+      typeof data.available!=="boolean")throw Error("Invalid telemetry response");
+    if(!data.available)return null;
+    const s=data.snapshot;
+    if(!s || s.version!==1 || !Number.isInteger(s.device_ms) || s.device_ms<0 || s.device_ms>0xffffffff ||
+      !Array.isArray(s.metrics) || s.metrics.length!==names.length)throw Error("Invalid telemetry schema");
+    for(let i=0;i<names.length;i++){
+      const m=s.metrics[i];
+      if(!m || m.id!==i || !["unobserved","valid","failed","stale"].includes(m.state) ||
+        !Number.isInteger(m.at_ms) || m.at_ms<0 || m.at_ms>0xffffffff ||
+        (m.state==="valid"?!Number.isFinite(m.value):m.value!==null))throw Error("Invalid metric");
+    }
+    return s;
+  }
+  function render(data,s) {
+    if(epoch!==data.epoch){clear("New device session");epoch=data.epoch}
+    if(!s){status.textContent="Telemetry unavailable or expired";exportButton.disabled=true;
+      for(const row of rows.values()){row.value.textContent="N/A";row.state.textContent="No current sample"}return}
+    status.textContent="Device telemetry · cached "+Math.max(0,Math.round(data.age_ms/1000))+" s ago";
+    for(const m of s.metrics){
+      const row=rows.get(m.id)||create(m.id);
+      row.value.textContent=m.state==="valid"?m.value.toLocaleString(undefined,{maximumFractionDigits:2})+" "+units[m.id]:"N/A";
+      row.state.textContent=m.state;
+      const prev=row.history[row.history.length-1];
+      if(m.state!=="unobserved"&&(!prev||prev.at!==m.at_ms||prev.state!==m.state)){
+        row.history.push({at:m.at_ms,state:m.state,value:m.value});
+        if(row.history.length>60)row.history.shift();
+      }
+      graph(row);
+    }
+    exportButton.disabled=![...rows.values()].some(row=>row.history.length);
+  }
+  function connected(){return $("connection")?.dataset.online==="true"}
+  async function poll(run){
+    if(run!==generation)return;
+    if(!connected()){clear("Waiting for device telemetry");}
+    else{
+      const ctl=new AbortController();active=ctl;
+      const deadline=setTimeout(()=>ctl.abort(),4000);
+      try{
+        const r=await fetch("/api/v1/telemetry",{cache:"no-store",credentials:"omit",redirect:"error",signal:ctl.signal});
+        if(!r.ok)throw Error("Telemetry unavailable");
+        const data=await r.json(), s=validate(data);
+        if(run===generation&&connected())render(data,s);
+      }catch(_){if(run===generation){clear("Telemetry unavailable")}}
+      finally{clearTimeout(deadline);if(active===ctl)active=null}
+    }
+    if(run===generation)timer=setTimeout(()=>poll(run),Number(interval.value)*1000);
+  }
+  function restart(){generation++;clearTimeout(timer);if(active)active.abort();poll(generation)}
+  interval.addEventListener("change",restart);
+  exportButton.addEventListener("click",()=>{
+    if(epoch===null||!connected())return;
+    const lines=["epoch,metric_id,metric,device_ms,state,value,unit"];
+    for(const [id,row] of rows)for(const s of row.history)
+      lines.push([epoch,id,names[id],s.at,s.state,s.value??"",units[id]].join(","));
+    const url=URL.createObjectURL(new Blob([lines.join("\n")+"\n"],{type:"text/csv;charset=utf-8"}));
+    const a=document.createElement("a");a.href=url;a.download="exoboot-telemetry.csv";a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  $("disconnect").addEventListener("click",()=>{clear("Disconnected");restart()});
+  window.addEventListener("pagehide",()=>{generation++;clearTimeout(timer);if(active)active.abort();clear("Disconnected")});
+  window.addEventListener("pageshow",e=>{if(e.persisted)restart()});
+  restart();
+})();
