@@ -7,12 +7,12 @@
 #include <string.h>
 
 enum {
-    R228_PROFILE7_VERSION = 1,
+    R228_PROFILE7_VERSION = 2,
     R228_PROFILE7_MAILBOX_WORDS = 320,
     R228_PROFILE7_RUNTIME_SIZE = 0x200000,
     R228_PROFILE7_LOADER_SIZE = 160256,
     R228_PROFILE7_LOADER_OFFSET = 0x150000,
-    R228_PROFILE7_TIMEOUT_MS = 15000,
+    R228_PROFILE7_TIMEOUT_MS = 30000,
     R228_PROFILE7_CACHE_BUDGET_US = 10000,
     R228_PROFILE7_CACHE_MAX_READS = 100000,
     R228_PROFILE7_READ_WORDS = 120,
@@ -52,6 +52,13 @@ enum r228_profile7_error {
     R228_PROFILE7_ERROR_CACHE_INVALID = 14
 };
 
+static inline int r228_profile7_start_request_allowed(size_t bytes,
+    uint32_t version, uint32_t timeout_ms)
+{
+    return bytes == 12 && version == R228_PROFILE7_VERSION &&
+        timeout_ms == R228_PROFILE7_TIMEOUT_MS;
+}
+
 static inline int r228_profile7_trial_allowed(uint32_t good, uint32_t trial,
     uint32_t runtime_marker)
 {
@@ -72,21 +79,22 @@ static const uint8_t r228_profile7_loader_sha256[32] = {
     0xd0,0xfe,0xf1,0x15,0x05,0x5d,0x00,0x35
 };
 static const uint8_t r228_profile7_snapshot_sha256[32] = {
-    0xc4,0x39,0xc7,0xa4,0x86,0x7a,0x85,0x80,
-    0xd6,0x4f,0x62,0xd5,0x32,0x6f,0x7a,0xa9,
-    0xb8,0x8e,0x98,0xa9,0x3b,0x02,0x0a,0x04,
-    0xf8,0x1d,0x6d,0x68,0x4e,0xba,0x70,0xad
+    0xfd,0x55,0x80,0xd4,0xc5,0x38,0x30,0x8b,
+    0xc4,0x8e,0x09,0x07,0x40,0x5e,0x72,0xf8,
+    0xe2,0x58,0xef,0x06,0x60,0xcc,0x90,0x18,
+    0x31,0x2b,0xc2,0x52,0x7a,0xcd,0x23,0x5d
 };
 
-/* Exact 1280-byte checkpoint independently reproduced from the pinned R228
- * runtime and unmodified loader.  A full comparison is deliberate: a partial
- * tuple must never be reported as the known no-loader result.  This is not a
- * Linux-boot verdict; it proves only that the original EFI loader returned. */
+/* Exact 1280-byte physical checkpoint for the pinned R228 runtime and
+ * unmodified loader.  Words 18, 28 and 30 retain the Switch EL3 entry probe.
+ * A full comparison is deliberate: a partial tuple must never be reported as
+ * the known no-loader result.  This is not a Linux-boot verdict; it proves
+ * only that the original EFI loader returned. */
 static const uint32_t r228_profile7_expected[R228_PROFILE7_MAILBOX_WORDS] = {
     UINT32_C(0x534b523c),UINT32_C(0x00000000),UINT32_C(0x0000000e),UINT32_C(0x80000000),UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x00000000),
     UINT32_C(0x00600000),UINT32_C(0x00000000),UINT32_C(0x00002e79),UINT32_C(0x000fd34c),UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x004e0a48),UINT32_C(0x00000000),
-    UINT32_C(0x00027200),UINT32_C(0x0000000a),UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x00000000),
-    UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x00600000),UINT32_C(0x00002e79),UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x00001836),
+    UINT32_C(0x00027200),UINT32_C(0x0000000a),UINT32_C(0x0000000c),UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x00000000),
+    UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x00600000),UINT32_C(0x00002e79),UINT32_C(0x00000400),UINT32_C(0x00000000),UINT32_C(0x00000001),UINT32_C(0x00001836),
     UINT32_C(0x00001175),UINT32_C(0x00000007),UINT32_C(0x004db930),UINT32_C(0x00000000),UINT32_C(0x0001e327),UINT32_C(0x004c0000),UINT32_C(0x00000000),UINT32_C(0x00000103),
     UINT32_C(0x00000104),UINT32_C(0x00000002),UINT32_C(0x00000002),UINT32_C(0x0050ffe0),UINT32_C(0x00000a0d),UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x00000000),
     UINT32_C(0x00000000),UINT32_C(0x0000004e),UINT32_C(0x00000007),UINT32_C(0x0002d000),UINT32_C(0x004e088b),UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x00000000),

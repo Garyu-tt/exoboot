@@ -5,8 +5,8 @@ R228 AArch64 Skrillex runtime with the original systemd-boot 262.2 image in
 profile 7, then returns the complete 320-word mailbox over authenticated MEAPI.
 An exact pass means only that systemd-boot returned because no loader entry was
 present. It is **not** evidence of a menu, x86-64 kernel entry, initramfs,
-Linux, or userspace execution. This integration change performs host/QEMU and
-firmware-build qualification only; it does not execute the probe on a Switch.
+Linux, or userspace execution. The physical trial evidence below records the
+actual Switch run separately from host/QEMU and firmware-build qualification.
 
 The path is compiled out of normal firmware. A lab build requires both
 `EXO_R228_PROFILE7_LAB=1` and `EXO_AB_TRIAL_HOLD=1`, is incompatible with
@@ -20,7 +20,7 @@ make -C nyx -j2 EXO_AB_TRIAL_HOLD=1 EXO_R228_PROFILE7_LAB=1 \
 
 The lab image is only eligible while unconfirmed slot A is running and the
 confirmed slot remains B. The probe never confirms A. Ordinary builds from
-current master `61490d758c5665cf8a106dcf74d43f129ea54528` and the original
+current master `c61eb73d8915b4ef85be983bf6572b1fe68374c1` and the original
 integration base `f6e5f501476a73b5bdab08dd2557d6ab990bab0e` were compared to
 the pre-integration baseline: every `output/nyx.bin` was 605149 bytes with SHA-256
 `7a2d5fa91e9fa536943401a3cd9bc94d6ca89806684c9e97e3759372cffba950`.
@@ -36,8 +36,12 @@ and Skrillex `c46b914ff468c95183df820b7512afc0bc60b4e6` under
 | `ccplex-real-r228.bin` | 2097152 | `846e1b195f4b9bce30c20f93b678bfd55573633c226262c3099ba6d69f5e7bcd` |
 | original `BOOTX64.EFI` | 160256 | `08a90dd9953adf1e8da62c8c71505e35bba1e1f107bf5c3fd0fef115055d0035` |
 
-The exact 1280-byte profile-7 mailbox has SHA-256
-`c439c7a4867a8580d64f62d5326f7aa9b88e98a93b020a04f81d6d684eba70ad`.
+The exact physical 1280-byte profile-7 mailbox has SHA-256
+`fd5580d4c538308bc48e0907405e72f8e258ef0660cc9018312bc2527acd235d`.
+It retains the Switch EL3 entry observations in words 18, 28 and 30
+(`CurrentEL=12`, original `CPTR_EL3=0x400`, SIMD probe passed). The old
+host-only fixture had zeros in those words because it entered `worker_c`
+directly and therefore could never produce an exact physical pass.
 The firmware and host both reject any one-word difference. Its bounded console
 record is 113 bytes, including CRLF:
 
@@ -65,7 +69,11 @@ Nyx heap boundary `0x82000000`. Startup clears the section through
 `__bss_end`.
 
 The start operation is admitted only after an authenticated challenge and HMAC
-request. Its ACK is transmitted before the action becomes runnable. Nyx then
+request. The v2 host first requires a read-only `IDLE` v2 status preflight, so
+it will not send the mutation to a v1 lab image. The mutation request itself
+contains the exact protocol version and timeout; firmware rejects legacy
+four-byte, wrong-version and wrong-timeout requests before scheduling the
+action. Its ACK is transmitted before the action becomes runnable. Nyx then
 retires the MEAPI USB session, releases screen data and USB DMA ownership, and
 checks the shared USB owner, phase, PHY and DMA-quiesced state before touching
 CCPLEX. SD is mounted only long enough to read and hash the two pinned inputs.
@@ -73,7 +81,9 @@ No arbitrary address, image, path, profile or timeout is accepted.
 
 The checked CCPLEX start must bound RAM-repair polling and verify its rail,
 clock, reset-vector and reset state. A successful launch gets one fixed
-15000-ms observation window. Before release, a checked BPMP cache transaction
+30000-ms observation window. The pinned runtime returns from `worker_c` into a
+permanent `WFE` loop, so completing before the deadline cannot run past the
+tested program. Before release, a checked BPMP cache transaction
 clears stale terminal events, issues the exact clean/invalidate-way request,
 and waits with both a 10000-us deadline and 100000-read cap. Cleanup always asserts reset and attempts to
 powergate CE0, C0NC and CRAIL, disable the CPU clock and PMIC, then invalidates
@@ -115,7 +125,7 @@ generation and HMAC envelope:
 
 | Opcode | Operation | Reply |
 | ---: | --- | --- |
-| `0x211` | `R228_START` | version 1, fixed timeout 15000 ms; disconnect follows |
+| `0x211` | `R228_START` | request: version 2 + timeout 30000 ms; matching receipt, then disconnect |
 | `0x212` | `R228_STATUS` | fixed 176-byte immutable job record |
 | `0x213` | `R228_READ` | 1–120 words from the completed 320-word snapshot |
 
@@ -137,7 +147,7 @@ failure mask, mutation count, and release/stop-attempt flags. A completed run
 requires the exact verified lifecycle (`RUNNING/OK`, then `STOPPED/OK`); a
 failed or uncertain cleanup cannot be mistaken for mailbox evidence. Target
 elapsed time uses unsigned millisecond subtraction (safe across one counter
-wrap); the host accepts a completed fixed-window job only in 15000–20000 ms.
+wrap); the host accepts a completed fixed-window job only in 30000–35000 ms.
 
 The host reads chunks `0+120`, `120+120`, and `240+80`, validates their SHA,
 then rereads status and requires it to be byte-for-byte stable. Firmware and
@@ -168,6 +178,21 @@ After the two authorized A attempts, sequence 21 returned to confirmed B and
 cleared the trial slot. MEAPI reconnected normally. No manual reset, NAND
 write or eFuse operation was needed.
 
+The repaired image SHA-256
+`21937992786dedbe8878323d5bf8d46e76c6a584adafe22a9effc65119ee32ef`
+then ran as trial A while B remained confirmed. Checked start reached `RUNNING`
+with no failure bits, released reset, and checked stop returned `STOPPED/OK`
+with no quarantine. After 15006 ms the immutable mailbox SHA-256 was
+`c774ae170b1df1bb947f90ef1be90dbd08c8df97d59872c61b51e3d0e19fd933`.
+It was a coherent in-progress checkpoint: stage 9, generated x86-64 PC
+`0x4dc622`, 7626 dispatches versus 11897 in the terminal fixture, no terminal
+marker and no transcript. More than 83% of the final cache misses were already
+complete and no exception or terminal error was present. This is physical
+execution evidence, not a semantic mismatch. Version 2 therefore extends only
+the fixed observation window to 30000 ms and corrects the exact fixture for
+the deterministic EL3 entry words; pinned inputs and power lifecycle are
+unchanged.
+
 ## Controlled lab sequence
 
 The following is an operator procedure, not an automatic test. Keep confirmed
@@ -196,7 +221,7 @@ slot B and its recovery image untouched. Do not write NAND or eFuses.
 
    A successful receipt precedes USB teardown. Do not retry `r228-start` if
    transport state is uncertain.
-5. After the 15-second window and USB re-enumeration, reconnect explicitly and
+5. After the 30-second window and USB re-enumeration, reconnect explicitly and
    fetch the immutable evidence:
 
    ```sh

@@ -2,7 +2,8 @@ import sys,unittest,hashlib,hmac,struct,re
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools/exoboot"))
 from meapi_admin import (Client,sign,words,verify_r228_profile7,
-    R228_RUNTIME_SHA,R228_LOADER_SHA,R228_SNAPSHOT_SHA,R228_TRANSCRIPT)
+    R228_RUNTIME_SHA,R228_LOADER_SHA,R228_SNAPSHOT_SHA,R228_TRANSCRIPT,
+    R228_VERSION,R228_TIMEOUT_MS,R228_MAX_ELAPSED_MS)
 from meapi_usb import HEADER,HELLO
 
 def r228_expected_words():
@@ -35,51 +36,74 @@ class Admin(unittest.TestCase):
         expected=r228_expected_words()
         raw=struct.pack("<320I",*expected)
         power=words(2,4,0,0,8,1,2,6,1,0,6,2)
-        status=(words(1,3,1,1,0,15001,320,15000)+R228_RUNTIME_SHA+
+        status=(words(R228_VERSION,3,1,1,0,R228_TIMEOUT_MS+1,320,R228_TIMEOUT_MS)+R228_RUNTIME_SHA+
                 R228_LOADER_SHA+hashlib.sha256(raw).digest()+power)
+        idle=words(R228_VERSION,1,0,0,0,0,0,0)+bytes(144)
         calls=[]
+        started=False
         def exchange(packet,seq):
+            nonlocal started
             opcode=struct.unpack_from("<I",packet,24)[0]
             calls.append(opcode)
-            if opcode==0x211:return 0,1,15000,b""
-            if opcode==0x212:return 0,1,176,status
+            if opcode==0x211:
+                self.assertEqual(struct.unpack_from("<3I",packet,24),
+                                 (0x211,R228_VERSION,R228_TIMEOUT_MS))
+                started=True
+                return 0,R228_VERSION,R228_TIMEOUT_MS,b""
+            if opcode==0x212:
+                return 0,R228_VERSION,176,status if started else idle
             if opcode==0x213:
                 run_id,offset,count=struct.unpack_from("<3I",packet,28)
                 self.assertEqual(run_id,1)
                 return 0,offset,count,raw[4*offset:4*(offset+count)]
             self.fail(f"unexpected opcode {opcode:x}")
         client=Client(exchange,b"k"*32,7);client.nonce=b"n"*32
-        self.assertTrue(client.r228_start()["expected_disconnect"])
+        start=client.r228_start()
+        self.assertTrue(start["expected_disconnect"])
+        self.assertEqual(start["preflight_state"],1)
         result=client.r228_snapshot()
         self.assertTrue(result["strict_pass"])
         self.assertFalse(result["linux_boot"])
         self.assertEqual(result["words"],list(expected))
         self.assertEqual(result["transcript"],R228_TRANSCRIPT.decode("ascii"))
-        self.assertEqual(calls,[0x211,0x212,0x213,0x213,0x213,0x212])
+        self.assertEqual(calls,[0x212,0x211,0x212,0x213,0x213,0x213,0x212])
         for args in ((0,0,1),(1,-1,1),(1,0,0),(1,0,121),(1,319,2)):
             with self.assertRaises(ValueError):client.r228_read(*args)
+
+    def test_r228_start_rejects_old_firmware_before_mutation(self):
+        calls=[]
+        old_idle=words(1,1,0,0,0,0,0,0)+bytes(144)
+        def exchange(packet,seq):
+            opcode=struct.unpack_from("<I",packet,24)[0]
+            calls.append(opcode)
+            if opcode==0x212:return 0,1,176,old_idle
+            self.fail("old firmware must not receive R228_START")
+        client=Client(exchange,b"k"*32,7);client.nonce=b"n"*32
+        with self.assertRaisesRegex(ValueError,"status envelope"):
+            client.r228_start()
+        self.assertEqual(calls,[0x212])
 
     def test_r228_rejects_incoherent_evidence(self):
         expected=list(r228_expected_words());expected[17]^=1
         raw=struct.pack("<320I",*expected)
         digest=hashlib.sha256(raw).digest()
         power=words(2,4,0,0,8,1,2,6,1,0,6,2)
-        status=words(1,3,1,1,0,15000,320,15000)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+power
+        status=words(R228_VERSION,3,1,1,0,R228_TIMEOUT_MS,320,R228_TIMEOUT_MS)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+power
         def exchange(packet,seq):
             opcode=struct.unpack_from("<I",packet,24)[0]
-            if opcode==0x212:return 0,1,176,status
+            if opcode==0x212:return 0,R228_VERSION,176,status
             _,offset,count=struct.unpack_from("<3I",packet,28)
             return 0,offset,count,raw[4*offset:4*(offset+count)]
         client=Client(exchange,b"k"*32,7);client.nonce=b"n"*32
         with self.assertRaisesRegex(ValueError,"verdict mismatch"):
             client.r228_snapshot()
-        status=words(1,3,1,2,0,15000,320,15000)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+power
+        status=words(R228_VERSION,3,1,2,0,R228_TIMEOUT_MS,320,R228_TIMEOUT_MS)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+power
         different=client.r228_snapshot()
         self.assertFalse(different["strict_pass"])
         self.assertEqual(different["words"],expected)
-        uncertain_start=(words(1,4,1,3,10,20,0,15000)+R228_RUNTIME_SHA+
+        uncertain_start=(words(R228_VERSION,4,1,3,10,20,0,R228_TIMEOUT_MS)+R228_RUNTIME_SHA+
             R228_LOADER_SHA+bytes(32)+words(4,7,2,0x100,14,3)+bytes(24))
-        client.exchange=lambda packet,seq:(0,1,176,uncertain_start)
+        client.exchange=lambda packet,seq:(0,R228_VERSION,176,uncertain_start)
         quarantined=client.r228_status()
         self.assertEqual((quarantined["state"],quarantined["error"]),(4,10))
         self.assertTrue(quarantined["quarantined"])
@@ -87,31 +111,31 @@ class Admin(unittest.TestCase):
                           quarantined["start_power"]["phase"]),(4,7))
         with self.assertRaisesRegex(ValueError,"not complete"):
             client.r228_snapshot()
-        uncertain_stop=(words(1,4,1,3,11,15010,0,15000)+R228_RUNTIME_SHA+
+        uncertain_stop=(words(R228_VERSION,4,1,3,11,R228_TIMEOUT_MS+10,0,R228_TIMEOUT_MS)+R228_RUNTIME_SHA+
             R228_LOADER_SHA+bytes(32)+words(2,4,0,0,8,1,4,7,1,0x4000,6,2))
-        client.exchange=lambda packet,seq:(0,1,176,uncertain_stop)
+        client.exchange=lambda packet,seq:(0,R228_VERSION,176,uncertain_stop)
         quarantined=client.r228_status()
         self.assertEqual((quarantined["stop_power"]["result"],
                           quarantined["stop_power"]["phase"]),(4,7))
         self.assertTrue(quarantined["quarantined"])
-        cache_clean=(words(1,4,1,3,13,0,0,15000)+R228_RUNTIME_SHA+
+        cache_clean=(words(R228_VERSION,4,1,3,13,0,0,R228_TIMEOUT_MS)+R228_RUNTIME_SHA+
             R228_LOADER_SHA+bytes(32)+bytes(48))
-        client.exchange=lambda packet,seq:(0,1,176,cache_clean)
+        client.exchange=lambda packet,seq:(0,R228_VERSION,176,cache_clean)
         self.assertTrue(client.r228_status()["quarantined"])
-        cache_invalid=(words(1,4,1,3,14,15010,0,15000)+R228_RUNTIME_SHA+
+        cache_invalid=(words(R228_VERSION,4,1,3,14,R228_TIMEOUT_MS+10,0,R228_TIMEOUT_MS)+R228_RUNTIME_SHA+
             R228_LOADER_SHA+bytes(32)+power)
-        client.exchange=lambda packet,seq:(0,1,176,cache_invalid)
+        client.exchange=lambda packet,seq:(0,R228_VERSION,176,cache_invalid)
         self.assertTrue(client.r228_status()["quarantined"])
         bad_states=[
-            words(1,3,1,0,0,15000,320,15000)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+power,
-            words(1,3,1,1,1,15000,320,15000)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+power,
-            words(1,4,1,3,0,0,0,15000)+bytes(144),
-            words(1,1,1,0,0,0,0,0)+bytes(144),
-            words(1,3,1,1,0,20001,320,15000)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+power,
-            words(1,3,1,1,0,15000,320,15000)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+words(2,4,0,0,7,1,2,6,1,0,6,2),
+            words(R228_VERSION,3,1,0,0,R228_TIMEOUT_MS,320,R228_TIMEOUT_MS)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+power,
+            words(R228_VERSION,3,1,1,1,R228_TIMEOUT_MS,320,R228_TIMEOUT_MS)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+power,
+            words(R228_VERSION,4,1,3,0,0,0,R228_TIMEOUT_MS)+bytes(144),
+            words(R228_VERSION,1,1,0,0,0,0,0)+bytes(144),
+            words(R228_VERSION,3,1,1,0,R228_MAX_ELAPSED_MS+1,320,R228_TIMEOUT_MS)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+power,
+            words(R228_VERSION,3,1,1,0,R228_TIMEOUT_MS,320,R228_TIMEOUT_MS)+R228_RUNTIME_SHA+R228_LOADER_SHA+digest+words(2,4,0,0,7,1,2,6,1,0,6,2),
         ]
         for payload in bad_states:
-            client.exchange=lambda packet,seq,payload=payload:(0,1,176,payload)
+            client.exchange=lambda packet,seq,payload=payload:(0,R228_VERSION,176,payload)
             with self.assertRaises(ValueError):client.r228_status()
     def test_activation_diagnostics(self):
         c=Client(lambda raw,seq:(2,7,0,b""),b"k"*32,7)

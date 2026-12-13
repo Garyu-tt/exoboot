@@ -11,13 +11,22 @@ int main(void)
         "../systemd/src/boot/boot.c:3469@run: No loader found. "
         "Configuration files in \\loader\\entries\\*.conf are needed.\r\n";
     static const uint8_t snapshot_sha[32] = {
-        0xc4,0x39,0xc7,0xa4,0x86,0x7a,0x85,0x80,
-        0xd6,0x4f,0x62,0xd5,0x32,0x6f,0x7a,0xa9,
-        0xb8,0x8e,0x98,0xa9,0x3b,0x02,0x0a,0x04,
-        0xf8,0x1d,0x6d,0x68,0x4e,0xba,0x70,0xad
+        0xfd,0x55,0x80,0xd4,0xc5,0x38,0x30,0x8b,
+        0xc4,0x8e,0x09,0x07,0x40,0x5e,0x72,0xf8,
+        0xe2,0x58,0xef,0x06,0x60,0xcc,0x90,0x18,
+        0x31,0x2b,0xc2,0x52,0x7a,0xcd,0x23,0x5d
     };
     uint32_t sample[R228_PROFILE7_MAILBOX_WORDS];
 
+    assert(R228_PROFILE7_VERSION == 2);
+    assert(R228_PROFILE7_TIMEOUT_MS == 30000);
+    assert(r228_profile7_start_request_allowed(12, 2, 30000));
+    assert(!r228_profile7_start_request_allowed(4, 2, 30000));
+    assert(!r228_profile7_start_request_allowed(16, 2, 30000));
+    assert(!r228_profile7_start_request_allowed(12, 1, 30000));
+    assert(!r228_profile7_start_request_allowed(12, 2, 15000));
+    assert(!r228_profile7_start_request_allowed(12, 3, 30000));
+    assert(!r228_profile7_start_request_allowed(12, 2, 45000));
     assert(sizeof r228_profile7_expected == 1280);
     assert(sizeof transcript - 1 == 113);
     assert(r228_profile7_expected[128] == sizeof transcript - 1);
@@ -25,6 +34,9 @@ int main(void)
                    sizeof transcript - 1));
     assert(!memcmp(r228_profile7_snapshot_sha256, snapshot_sha,
                    sizeof snapshot_sha));
+    assert(r228_profile7_expected[18] == 12);
+    assert(r228_profile7_expected[28] == UINT32_C(0x400));
+    assert(r228_profile7_expected[30] == 1);
     assert(r228_profile7_verify(r228_profile7_expected,
                                 R228_PROFILE7_MAILBOX_WORDS));
     assert(!r228_profile7_verify(NULL, R228_PROFILE7_MAILBOX_WORDS));
