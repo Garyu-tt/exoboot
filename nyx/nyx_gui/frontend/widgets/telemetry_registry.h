@@ -17,6 +17,7 @@ enum exo_tm_id {
     EXO_TM_USB_RX_B_S, EXO_TM_USB_TX_B_S, EXO_TM_USB_ERRORS,
     EXO_TM_SAMPLER_LAST_US, EXO_TM_SAMPLER_PEAK_US, EXO_TM_SAMPLER_OVERRUNS,
     EXO_TM_ACTMON_CPU_COUNT, EXO_TM_ACTMON_MC_COUNT, EXO_TM_STATUS_DUTY_PPM,
+    EXO_TM_ACTMON_BPMP_COUNT,
     EXO_TM_COUNT
 };
 enum exo_tm_state { EXO_TM_UNOBSERVED, EXO_TM_VALID, EXO_TM_FAILED, EXO_TM_STALE };
@@ -25,7 +26,10 @@ struct exo_tm_series {
     struct exo_tm_sample sample[EXO_TM_HISTORY];
     unsigned next, count;
 };
-struct exo_tm_registry { struct exo_tm_series metric[EXO_TM_COUNT]; };
+struct exo_tm_registry {
+    struct exo_tm_series metric[EXO_TM_COUNT];
+    uint32_t generation; /* Publication epoch; zero reserved for first-page requests. */
+};
 
 static inline uint32_t exo_tm_interval(unsigned id)
 {
@@ -57,6 +61,7 @@ static inline void exo_tm_publish(struct exo_tm_registry *r, unsigned id, uint32
     s->sample[s->next] = v;
     s->next = (s->next + 1u) % EXO_TM_HISTORY;
     if (s->count < EXO_TM_HISTORY) ++s->count;
+    if (++r->generation == 0) ++r->generation;
 }
 static inline struct exo_tm_sample exo_tm_read(const struct exo_tm_registry *r, unsigned id, uint32_t now)
 {
