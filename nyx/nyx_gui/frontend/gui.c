@@ -1518,6 +1518,29 @@ lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_ac
 	return win;
 }
 
+/* Use LVGL's native proportional scrollbar and scrollable content, not an
+ * extra overlay that captures input. The bar is hidden when content fits.
+ * Preserve each page object and its scroll offset across route changes. */
+static void _exo_scroll_page(lv_obj_t *page)
+{
+	static lv_style_t scrollbar;
+	lv_style_copy(&scrollbar, &lv_style_plain_color);
+	scrollbar.body.main_color = EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)
+		? LV_COLOR_HEX(EXO_ACCENT) : COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
+	scrollbar.body.grad_color = scrollbar.body.main_color;
+	scrollbar.body.radius = EXO_SCROLL_WIDTH / 2;
+	scrollbar.body.opa = LV_OPA_COVER;
+	scrollbar.body.border.width = 0;
+	scrollbar.body.shadow.width = 0;
+	scrollbar.body.padding.inner = EXO_SCROLL_WIDTH;
+	scrollbar.body.padding.hor = EXO_SCROLL_INSET;
+	scrollbar.body.padding.ver = EXO_SCROLL_INSET;
+	lv_page_set_style(page, LV_PAGE_STYLE_SB, &scrollbar);
+	lv_page_set_sb_mode(page, LV_SB_MODE_AUTO);
+	lv_obj_set_drag(lv_page_get_scrl(page), true);
+	lv_obj_set_drag_throw(lv_page_get_scrl(page), true);
+}
+
 /* Only migrated, measured screens use this viewport. Legacy tool windows
  * retain their original geometry until their contents are ported. */
 lv_obj_t *exo_create_detail_window(const char *title, lv_action_t close_action)
@@ -1525,8 +1548,8 @@ lv_obj_t *exo_create_detail_window(const char *title, lv_action_t close_action)
 	lv_obj_t *win = nyx_create_standard_window(title, close_action);
 	/* Overflow retains legacy modal geometry and input isolation. */
 	if (exo_detail_count >= EXO_DETAIL_LIMIT) return win;
-	lv_obj_set_size(win, 1040, 592);
-	lv_obj_set_pos(win, 240, 64);
+	lv_obj_set_size(win, EXO_VIEW_W, EXO_VIEW_H);
+	lv_obj_set_pos(win, EXO_RAIL_W, EXO_HEADER_H);
 	exo_details[exo_detail_count++] = (exo_detail_entry_t){
 		win, close_btn, lv_obj_get_signal_func(win)};
 	lv_obj_set_signal_func(win, _exo_detail_signal);
@@ -1538,8 +1561,8 @@ void exo_detail_restore_viewport(lv_obj_t *win)
 	for (unsigned i = 0; i < exo_detail_count; ++i)
 	{
 		if (exo_details[i].win != win) continue;
-		lv_obj_set_size(win, 1040, 592);
-		lv_obj_set_pos(win, 240, 64);
+		lv_obj_set_size(win, EXO_VIEW_W, EXO_VIEW_H);
+		lv_obj_set_pos(win, EXO_RAIL_W, EXO_HEADER_H);
 		return;
 	}
 }
@@ -1560,7 +1583,7 @@ void exo_detail_enable_scroll(lv_obj_t *win)
 {
 	lv_win_add_btn(win, NULL, "Down", _exo_detail_down);
 	lv_win_add_btn(win, NULL, "Up", _exo_detail_up);
-	lv_page_set_sb_mode(lv_win_get_content(win), LV_SB_MODE_AUTO);
+	_exo_scroll_page(lv_win_get_content(win));
 }
 
 static bool launch_logs_enable = false;
@@ -2428,6 +2451,7 @@ static lv_res_t _uefi_more_entries(lv_obj_t *btn)
 static lv_obj_t *exo_tabview;
 #include "registry/root_routes.h"
 #include "widgets/menu_icons.h"
+#include "widgets/viewport.h"
 #include <exo_brand_mark.h>
 #include <libs/lvgl/lv_draw/lv_draw.h>
 static lv_obj_t *exo_nav[EXO_PAGE_COUNT];
@@ -4398,8 +4422,8 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	lv_obj_t *rail = lv_cont_create(scr, NULL);
 	lv_cont_set_style(rail, &rail_style);
 	lv_cont_set_fit(rail, false, false);
-	lv_obj_set_size(rail, 240, 592);
-	lv_obj_set_pos(rail, 0, 64);
+	lv_obj_set_size(rail, EXO_RAIL_W, EXO_VIEW_H);
+	lv_obj_set_pos(rail, 0, EXO_HEADER_H);
 	lv_obj_set_click(rail, false);
 	lv_style_copy(&exo_nav_label, &exo_sub);
 	exo_nav_label.text.color = LV_COLOR_HEX(EXO_TEXT);
@@ -4418,10 +4442,10 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	lv_obj_t *edge = lv_cont_create(scr, NULL);
 	lv_cont_set_fit(edge, false, false);
 	lv_cont_set_style(edge, &exo_rule);
-	lv_obj_set_size(edge, 1, 592);
-	lv_obj_set_pos(edge, 239, 64);
+	lv_obj_set_size(edge, 1, EXO_VIEW_H);
+	lv_obj_set_pos(edge, EXO_RAIL_W - 1, EXO_HEADER_H);
 	lv_obj_set_click(edge, false);
-	int y = 84;
+	int y = EXO_HEADER_H + 20;
 	for (unsigned i = 0; i < sizeof(routes) / sizeof(routes[0]); ++i)
 	{
 		lv_obj_t *button = lv_btn_create(scr, NULL);
@@ -4962,8 +4986,8 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BG, &base_bg_style);
 	lv_tabview_set_sliding(tv, false);
 	lv_tabview_set_btns_hidden(tv, true);
-	lv_obj_set_size(tv, 1040, 592);
-	lv_obj_set_pos(tv, 240, 64);
+	lv_obj_set_size(tv, EXO_VIEW_W, EXO_VIEW_H);
+	lv_obj_set_pos(tv, EXO_RAIL_W, EXO_HEADER_H);
 
 	// Add all tabs content.
 	char version[32];
@@ -5013,6 +5037,8 @@ static void _nyx_main_menu(lv_theme_t * th)
 	exo_ui_row(tab_diagnostics, 0, 3, "Export EXR Frame", EXO_HELP_EXPORT "Write a screenshot to SD.", _exo_save_frame);
 	create_tab_security(th, tab_security);
 	_create_tab_power(tab_power);
+	for (unsigned i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i)
+		_exo_scroll_page(pages[i]);
 
 	/* Append roots after the existing route IDs; the legacy tab strip is
 	 * hidden. Only these five roots are exposed in the persistent sidebar. */
@@ -5021,6 +5047,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 		lv_page_set_style(page, LV_PAGE_STYLE_BG, &no_padding); \
 		lv_page_set_style(page, LV_PAGE_STYLE_SCRL, &no_padding); \
 		_exo_create_root_page(page, id, name, description, version); \
+		_exo_scroll_page(page); \
 	} while (0);
 	EXO_ROOT_ROUTES(EXO_ADD_ROOT)
 #undef EXO_ADD_ROOT
@@ -5035,7 +5062,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *header = lv_cont_create(scr, NULL);
 	lv_cont_set_fit(header, false, false);
 	lv_cont_set_style(header, &header_style);
-	lv_obj_set_size(header, 1280, 32);
+	lv_obj_set_size(header, EXO_SCREEN_W, EXO_HEADER_H);
 	lv_obj_set_pos(header, 0, 0);
 	lv_obj_set_click(header, false);
 	lv_obj_t *title = lv_label_create(header, NULL);
@@ -5064,8 +5091,9 @@ static void _nyx_main_menu(lv_theme_t * th)
 	task_emmc_errors = lv_task_create(_nyx_emmc_issues_warning, 2000, LV_TASK_PRIO_LOWEST, NULL);
 	lv_task_ready(task_emmc_errors);
 
-	// Create top level global line separators.
-	lv_obj_t *line = lv_cont_create(lv_layer_top(), NULL);
+	// Header boundary belongs to the header, not the modal overlay layer.
+	lv_obj_t *line = lv_cont_create(header, NULL);
+	lv_cont_set_fit(line, false, false);
 
 	static lv_style_t line_style;
 	lv_style_copy(&line_style, &lv_style_plain_color);
@@ -5075,10 +5103,8 @@ static void _nyx_main_menu(lv_theme_t * th)
 	line_style.body.shadow.width = 0;
 
 	lv_cont_set_style(line, &line_style);
-	lv_obj_set_size(line, LV_HOR_RES - LV_DPI * 3 / 5, 1);
-	lv_obj_set_pos(line, LV_DPI * 3 / 10, 63);
-
-	lv_obj_set_top(line, true);
+	lv_obj_set_size(line, EXO_SCREEN_W, 1);
+	lv_obj_set_pos(line, 0, EXO_HEADER_H - 1);
 	lv_obj_set_click(line, false);
 
 	// Option save button.
