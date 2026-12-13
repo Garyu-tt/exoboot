@@ -17,6 +17,7 @@
  */
 
 #include <thermal/fan.h>
+#include <thermal/fan_telemetry.h>
 #include <power/regulator_5v.h>
 #include <soc/bpmp.h>
 #include <soc/clock.h>
@@ -27,10 +28,12 @@
 #include <soc/timer.h>
 #include <soc/t210.h>
 
+static bool fan_init;
+static u16 curr_duty = (u16)-1;
+static struct exo_fan_tach tach;
+
 void fan_set_duty(u32 duty)
 {
-	static bool fan_init = false;
-	static u16  curr_duty = -1;
 
 	if (duty > 236)
 		duty = 236;
@@ -39,6 +42,7 @@ void fan_set_duty(u32 duty)
 		return;
 
 	curr_duty = duty;
+	exo_fan_tach_reset(&tach);
 
 	if (!fan_init)
 	{
@@ -81,6 +85,29 @@ void fan_set_duty(u32 duty)
 		// Enable fan.
 		PINMUX_AUX(PINMUX_AUX_LCD_GPIO2) = 1; // Set source to PWM1.
 	}
+}
+
+/* Cached command, not an independent PWM measurement. */
+bool fan_telemetry_duty(u32 *duty)
+{
+	if (!fan_init || !duty) return false;
+	*duty = curr_duty;
+	return true;
+}
+
+void fan_telemetry_poll(bool enabled)
+{
+	if (!enabled || !fan_init)
+	{
+		exo_fan_tach_reset(&tach);
+		return;
+	}
+	exo_fan_tach_poll(&tach, get_tmr_us(), !!gpio_read(GPIO_PORT_S, GPIO_PIN_7));
+}
+
+bool fan_telemetry_rpm(u32 *rpm)
+{
+	return rpm && fan_init && exo_fan_tach_read(&tach, get_tmr_us(), rpm);
 }
 
 void fan_get_speed(u32 *duty, u32 *rpm)
