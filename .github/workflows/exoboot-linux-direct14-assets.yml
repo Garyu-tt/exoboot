@@ -147,9 +147,20 @@ jobs:
             echo 'profile14 unexpectedly built without trial hold' >&2
             exit 1
           fi
+          if make -C nyx EXO_AB_TRIAL_HOLD=1 \
+              EXO_R228_PROFILE14_LAB=1; then
+            echo 'profile14 unexpectedly built without checked CPU power' >&2
+            exit 1
+          fi
           if make -C nyx EXO_AB_TRIAL_HOLD=1 EXO_R228_PROFILE7_LAB=1 \
               EXO_R228_PROFILE14_LAB=1 EXO_CCPLEX_CHECKED_POWER=1; then
             echo 'profile7/profile14 combination unexpectedly built' >&2
+            exit 1
+          fi
+          if make -C nyx EXO_AB_TRIAL_HOLD=1 \
+              EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE14_LAB=1 \
+              EXO_MEAPI_WDT_EXPERIMENTAL=1; then
+            echo 'watchdog/profile14 combination unexpectedly built' >&2
             exit 1
           fi
       - name: Link profile14 authenticated asset candidate
