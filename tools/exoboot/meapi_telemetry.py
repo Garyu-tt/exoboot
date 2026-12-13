@@ -1,4 +1,4 @@
-"""Strict decoder for MEAPI telemetry v1/v2/v3; no USB or browser dependencies."""
+"""Strict decoder for MEAPI telemetry v1/v2/v3/v4; no USB or browser dependencies."""
 import struct
 
 METRICS = (
@@ -18,6 +18,7 @@ METRICS = (
     ("Sampler peak elapsed", "ms", 1000), ("Sampler budget overruns", "count", 1),
     ("ACTMON CPU weighted count", "count", 1), ("ACTMON MC weighted count", "count", 1),
     ("Status task elapsed share", "%", 10000),
+    ("ACTMON BPMP weighted count", "count", 1),
 )
 STATES = ("unobserved", "valid", "failed", "stale")
 NA = -2147483648
@@ -32,7 +33,7 @@ def _sample(at, value, state):
 
 def decode_snapshot(result):
     st, version, size, data = result
-    expected = {1: 9, 2: 27, 3: len(METRICS)}.get(version)
+    expected = {1: 9, 2: 27, 3: 30}.get(version)
     if st or expected is None or size != 12 + 16*expected or len(data) != size:
         raise ValueError("invalid telemetry envelope")
     v, count, now = struct.unpack_from("<3I", data)
@@ -48,6 +49,28 @@ def decode_snapshot(result):
                    value=value/scale if state == 1 else None)
         rows.append(row)
     return {"version": v, "device_ms": now, "metrics": rows}
+
+def decode_snapshot_page(result, offset, anchor=None):
+    st, version, size, data = result
+    if st or version != 4 or size != len(data) or not 40 <= size <= 488:
+        raise ValueError("invalid telemetry page envelope")
+    v, total, start, count, generation, now = struct.unpack_from("<6I", data)
+    if (v != 4 or total != len(METRICS) or start != offset or
+            not 0 <= start < total or count != min(29, total-start) or
+            size != 24+16*count or (anchor is not None and generation != anchor)):
+        raise ValueError("invalid telemetry page schema")
+    rows = []
+    for i in range(count):
+        ident, at, value, state = struct.unpack_from("<IIiI", data, 24+16*i)
+        if ident != start+i:
+            raise ValueError("invalid page metric identity")
+        name, unit, scale = METRICS[ident]
+        row = _sample(at, value, state)
+        row.update(id=ident, name=name, unit=unit,
+                   value=value/scale if state == 1 else None)
+        rows.append(row)
+    return {"version": 4, "total": total, "offset": start, "generation": generation,
+            "device_ms": now, "metrics": rows}
 
 def decode_history(result, ident, limit):
     st, version, size, data = result
