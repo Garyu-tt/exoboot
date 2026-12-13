@@ -6,6 +6,7 @@ from meapi_usb import encode, HELLO, REQUEST, SLOT
 from meapi_screen import reply
 from usb_snapshot import select_interface
 from meapi_telemetry import decode_snapshot, decode_snapshot_page, decode_history, METRICS
+from skrillex_profiler import profile_snapshot
 
 def sign(key,nonce,gen,seq,body):
     if len(key)!=32 or len(nonce)!=32 or not 4<=len(body)<=480:
@@ -615,12 +616,14 @@ class Client:
             LINUX_DIRECT14_CACHE_V3_PROGRESS_PHASE_MAX,
             "page-fault-elf4-cache-v3")
     def linux_direct15_native_snapshot(self):
-        return self._linux_direct14_snapshot(
+        result=self._linux_direct14_snapshot(
             self.linux_direct15_native_status,True,
             LINUX_DIRECT14_CACHE_V3_PROGRESS_PHASE_MAX,
-            "page-fault-elf4-native-v4",
+            "page-fault-elf4-native-fixed128" if self.profile15_fixed128 else "page-fault-elf4-native-v4",
             LINUX_DIRECT15_NATIVE_REPORT_SHA,
             LINUX_DIRECT15_NATIVE_REPORT_CRC32C)
+        result["profiler"]=profile_snapshot(result)
+        return result
     def ab_status(self):
         st,version,size,data=self.request(words(0x20f))
         if (version,size,len(data))!=(1,96,96):
