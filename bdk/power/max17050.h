@@ -119,6 +119,8 @@ enum MAX17050_reg {
 	MAX17050_VFSOC			= 0xFF,
 };
 
+/* Checked voltage/current pair for read-only telemetry. */
+int  max17050_get_power_sample(int *mv, int *ua);
 int  max17050_get_version(u32 *value);
 int  max17050_get_property(enum MAX17050_reg reg, int *value);
 void max17050_fix_configuration();
