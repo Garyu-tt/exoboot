@@ -71,3 +71,22 @@ complete checked start/STOP/stop/invalidate sequence with exact content.
 The standalone caller build intentionally has a fail-closed weak asset-ready
 gate. The fixed-ID asset stager supplies the strong current-boot predicate;
 the caller still rereads and rehashes every asset before CPU power changes.
+
+## State-driven A/B deployment
+
+Hardware deployment is driven only by a fresh authenticated `ab-status`, not
+by the exit status of the preceding mutation. A valid reload ACK may be
+followed immediately by USB disappearance; the host marks that disconnect as
+expected and the next reload is not issued until the new A/B state has been
+observed. The `activate` command performs a read-only A/B preflight, requires
+the exact target-slot receipt, and then proves the durable transition with a
+second `ab-status`. A missing or incoherent mutation receipt poisons the
+current host generation and is never replayed automatically.
+
+For the authorized A-trial/B-confirmed sequence, activation must leave B
+confirmed and running, arm A with two attempts, advance the journal once and
+preserve B's exact digest. The subsequent candidate boot must report A
+running with one attempt remaining. A is never confirmed. `probe` is not used
+for reconnect polling because it sends the mutating generic `MA_ABORT`;
+polling after START uses only `linux-direct14-status` until the bounded target
+deadline plus reconnect margin expires.

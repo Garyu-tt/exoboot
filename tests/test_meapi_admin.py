@@ -212,13 +212,65 @@ class Admin(unittest.TestCase):
             payload=bad
             with self.assertRaises(ValueError):c.profile14_asset_status("runtime")
     def test_activation_diagnostics(self):
-        c=Client(lambda raw,seq:(2,7,0,b""),b"k"*32,7)
-        c.nonce=b"n"*32
-        with self.assertRaisesRegex(RuntimeError,"HASH_MISMATCH"):c.activate(bytes(32))
-        self.assertEqual(c.seq,1)
-        c.exchange=lambda raw,seq:(2,0,0,b"")
-        with self.assertRaisesRegex(RuntimeError,"rejected"):c.activate(bytes(32))
-        self.assertEqual(c.seq,2)
+        candidate=b"c"*32;confirmed=b"b"*32
+        before=words(27,1,2,0,1,3,2,0)+candidate+confirmed
+        def rejected(code):
+            def exchange(raw,seq):
+                opcode=struct.unpack_from("<I",raw,24)[0]
+                if opcode==0x20f:return 0,1,96,before
+                if opcode==0x20b:return 0,0,0,b""
+                self.assertEqual(opcode,0x205)
+                return 2,code,0,b""
+            client=Client(exchange,b"k"*32,7);client.nonce=b"n"*32
+            return client
+        c=rejected(7)
+        with self.assertRaisesRegex(RuntimeError,"HASH_MISMATCH"):
+            c.activate(candidate)
+        self.assertTrue(c.failed)
+        c=rejected(0)
+        with self.assertRaisesRegex(RuntimeError,"rejected"):
+            c.activate(candidate)
+        self.assertTrue(c.failed)
+
+    def test_activation_receipt_and_post_state(self):
+        candidate=b"c"*32;confirmed=b"b"*32;activated=False;calls=[]
+        before=words(27,1,2,0,1,3,2,0)+candidate+confirmed
+        after=words(28,1,0,2,1,3,3,1)+candidate+confirmed
+        def exchange(raw,seq):
+            nonlocal activated
+            opcode=struct.unpack_from("<I",raw,24)[0];calls.append(opcode)
+            if opcode==0x20f:return 0,1,96,after if activated else before
+            if opcode==0x20b:return 0,0,0,b""
+            self.assertEqual(opcode,0x205);activated=True
+            return 0,0,0,b""
+        c=Client(exchange,b"k"*32,7);c.nonce=b"n"*32
+        result=c.activate(candidate)
+        self.assertEqual((result["activated"],result["previous_sequence"],
+                          result["sequence"],result["trial_slot"],
+                          result["attempts_remaining"]),(True,27,28,"A",2))
+        self.assertEqual(calls,[0x20f,0x20b,0x20f,0x205,0x20f])
+
+        # A coherent mutation receipt without the exact durable transition is
+        # ambiguous; poison this generation and require a fresh status read.
+        activated=False
+        def stale_after(raw,seq):
+            nonlocal activated
+            opcode=struct.unpack_from("<I",raw,24)[0]
+            if opcode==0x20f:return 0,1,96,before
+            if opcode==0x20b:return 0,0,0,b""
+            activated=True;return 0,0,0,b""
+        c=Client(stale_after,b"k"*32,8);c.nonce=b"n"*32
+        with self.assertRaisesRegex(ValueError,"state not proven"):
+            c.activate(candidate)
+        self.assertTrue(c.failed and activated)
+
+    def test_power_receipt_marks_expected_disconnect(self):
+        c=Client(lambda raw,seq:(0,4,0,b""),b"k"*32,7);c.nonce=b"n"*32
+        self.assertEqual(c.power(4),dict(action=4,expected_disconnect=True))
+        with self.assertRaisesRegex(ValueError,"invalid power action"):c.power(3)
+        c=Client(lambda raw,seq:(0,99,0,b""),b"k"*32,8);c.nonce=b"n"*32
+        with self.assertRaisesRegex(ValueError,"power receipt"):c.power(4)
+        self.assertTrue(c.failed)
     def test_gamepad(self):
         calls=[]
         key=b"k"*32;nonce=b"n"*32

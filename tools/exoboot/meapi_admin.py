@@ -582,7 +582,7 @@ class Client:
         if code or slot>=100 or data:
             raise ValueError("invalid update preflight response")
         return slot
-    def ab_preflight(self,digest):
+    def _ab_preflight_state(self,digest):
         if len(digest)!=32:raise ValueError("SHA256 must be 32 bytes")
         before=self.ab_status()
         good=before["confirmed_slot"]
@@ -598,14 +598,48 @@ class Client:
             raise ValueError("unexpected A/B target")
         if self.ab_status()!=before:
             raise ValueError("A/B state changed during preflight")
-        return dict(confirmed_slot=good,target_slot=target,
+        return before,target
+    def ab_preflight(self,digest):
+        before,target=self._ab_preflight_state(digest)
+        return dict(confirmed_slot=before["confirmed_slot"],target_slot=target,
                     sequence=before["sequence"],sha256=digest.hex(),activated=False)
     def activate(self,digest):
-        if len(digest)!=32:raise ValueError("SHA256 must be 32 bytes")
-        self.request(words(0x205)+digest)
+        before,target=self._ab_preflight_state(digest)
+        target_index="AB".index(target)
+        try:result=self.request(words(0x205)+digest)
+        except BaseException:
+            self.failed=True
+            raise
+        if result!=(0,0,target_index,b""):
+            self.failed=True
+            raise ValueError("unexpected activation receipt; reconnect and inspect A/B state")
+        try:after=self.ab_status()
+        except BaseException:
+            self.failed=True
+            raise
+        good=before["confirmed_slot"]
+        expected=(before["sequence"]+1,good,target,2,good,
+                  1-before["record_index"])
+        observed=(after["sequence"],after["confirmed_slot"],
+                  after["trial_slot"],after["attempts_remaining"],
+                  after["running_slot"],after["record_index"])
+        if (observed!=expected or
+            after["slots"][target]["sha256"]!=digest.hex() or
+            not after["slots"][target]["matches_journal"] or
+            after["slots"][good]!=before["slots"][good]):
+            self.failed=True
+            raise ValueError("activation state not proven; reconnect and inspect A/B state")
+        return dict(after,activated=True,previous_sequence=before["sequence"])
     def power(self,action):
-        if self.request(words(0x201,action))!=(0,action,0,b""):
+        if action not in (4,5,6):raise ValueError("invalid power action")
+        try:result=self.request(words(0x201,action))
+        except BaseException:
+            self.failed=True
+            raise
+        if result!=(0,action,0,b""):
+            self.failed=True
             raise ValueError("unexpected power receipt")
+        return dict(action=action,expected_disconnect=True)
     def gamepad(self,buttons,axes=(2048,2048,2048,2048),triggers=(0,0)):
         if not 0<=buttons<=0x00ff3fff or buttons & ~0x00ff3fff or len(axes)!=4 or len(triggers)!=2 or any(not 0<=v<=4095 for v in axes) or any(not 0<=v<=255 for v in triggers):
             raise ValueError("invalid gamepad state")
@@ -676,7 +710,7 @@ def main():
     def exchange(raw,seq):
         if dev.write(1,raw,timeout=5000)!=SLOT:raise IOError("short write")
         return reply(bytes(dev.read(0x81,SLOT,timeout=15000)),gen,seq)
-    expected_disconnect=False
+    expected_disconnect=False;c=None
     try:
         c=Client(exchange,key,gen);c.open()
         if a.cmd=="probe":c.request(words(0x207));print("Authenticated management PASS")
@@ -753,7 +787,9 @@ def main():
         elif a.cmd=="update-preflight":
             slot=c.update_preflight(bytes.fromhex(a.sha256))
             print(f"Read-only preflight passed; backup slot={slot:02d}; not activated")
-        elif a.cmd=="activate":c.activate(bytes.fromhex(a.sha256));print("Activated; reload separately")
+        elif a.cmd=="activate":
+            import json
+            print(json.dumps(c.activate(bytes.fromhex(a.sha256)),sort_keys=True))
         elif a.cmd=="click":c.click(a.x,a.y);print("Pointer pulse accepted")
         elif a.cmd=="gamepad":
             deadline=time.monotonic()+a.hold_ms/1000
@@ -767,12 +803,15 @@ def main():
             except BaseException:
                 # Do not retry ambiguous commands; target watchdog releases state.
                 raise
-        else:c.power({"reload":4,"reboot":5,"poweroff":6}[a.cmd]);print("Power ACK")
+        else:
+            result=c.power({"reload":4,"reboot":5,"poweroff":6}[a.cmd])
+            expected_disconnect=result["expected_disconnect"]
+            print("Power ACK; verify fresh state after reconnect")
     finally:
         try:usb.util.release_interface(dev,intf.bInterfaceNumber)
         except BaseException:
-            if not expected_disconnect:raise
+            if not expected_disconnect and not (c and c.failed):raise
         try:usb.util.dispose_resources(dev)
         except BaseException:
-            if not expected_disconnect:raise
+            if not expected_disconnect and not (c and c.failed):raise
 if __name__=="__main__":main()
