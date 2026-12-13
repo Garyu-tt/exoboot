@@ -107,7 +107,10 @@ void fan_telemetry_poll(bool enabled)
 
 bool fan_telemetry_rpm(u32 *rpm)
 {
-	return rpm && fan_init && exo_fan_tach_read(&tach, get_tmr_us(), rpm);
+	uint32_t value;
+	if (!rpm || !fan_init || !exo_fan_tach_read(&tach, get_tmr_us(), &value)) return false;
+	*rpm = value;
+	return true;
 }
 
 void fan_get_speed(u32 *duty, u32 *rpm)
