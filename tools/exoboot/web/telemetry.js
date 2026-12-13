@@ -4,12 +4,16 @@
   const grid = $("telemetry-grid"), status = $("telemetry-state");
   const interval = $("telemetry-interval"), exportButton = $("telemetry-export");
   if (!grid || !status || !interval || !exportButton) return;
-  let epoch = null, rows = new Map(), timer, active = null, generation = 0;
+  let schema = null, epoch = null, rows = new Map(), timer, active = null, generation = 0;
   const names = ["SoC temperature","Battery voltage","Battery current","Battery net power",
-    "Last UI work","PCB temperature","CPU clock","System clock","EMC clock"];
-  const units = ["°C","mV","mA","W","ms","°C","MHz","MHz","MHz"];
+    "Last UI work","PCB temperature","CPU clock","System clock","EMC clock",
+    "Fan command","Fan tachometer","Firmware heap used","Firmware heap span","Configured DRAM","VPR",
+    "SD capacity","eMMC user capacity","SD logical read","SD logical write","eMMC logical read","eMMC logical write",
+    "Passive USB RX","Passive USB TX","USB bulk poll failures","Sampler last elapsed","Sampler peak elapsed","Sampler budget overruns"];
+  const units = ["°C","mV","mA","W","ms","°C","MHz","MHz","MHz",
+    "%","RPM","KiB","KiB","MiB","MiB","MiB","MiB","KiB/s","KiB/s","KiB/s","KiB/s","B/s","B/s","count","ms","ms","count"];
   function clear(message) {
-    epoch=null; rows.clear(); grid.replaceChildren(); status.textContent=message;
+    epoch=null; schema=null; rows.clear(); grid.replaceChildren(); status.textContent=message;
     exportButton.disabled=true;
   }
   function graph(row) {
@@ -52,9 +56,9 @@
       typeof data.available!=="boolean")throw Error("Invalid telemetry response");
     if(!data.available)return null;
     const s=data.snapshot;
-    if(!s || s.version!==1 || !Number.isInteger(s.device_ms) || s.device_ms<0 || s.device_ms>0xffffffff ||
-      !Array.isArray(s.metrics) || s.metrics.length!==names.length)throw Error("Invalid telemetry schema");
-    for(let i=0;i<names.length;i++){
+    if(!s || ![1,2].includes(s.version) || !Number.isInteger(s.device_ms) || s.device_ms<0 || s.device_ms>0xffffffff ||
+      !Array.isArray(s.metrics) || s.metrics.length!==(s.version===1?9:names.length))throw Error("Invalid telemetry schema");
+    for(let i=0;i<s.metrics.length;i++){
       const m=s.metrics[i];
       if(!m || m.id!==i || !["unobserved","valid","failed","stale"].includes(m.state) ||
         !Number.isInteger(m.at_ms) || m.at_ms<0 || m.at_ms>0xffffffff ||
@@ -63,7 +67,7 @@
     return s;
   }
   function render(data,s) {
-    if(epoch!==data.epoch){clear("New device session");epoch=data.epoch}
+    if(epoch!==data.epoch || (s && schema!==s.version)){clear("New device session or schema");epoch=data.epoch;schema=s?.version??null}
     if(!s){status.textContent="Telemetry unavailable or expired";exportButton.disabled=true;
       for(const row of rows.values()){row.value.textContent="N/A";row.state.textContent="No current sample"}return}
     status.textContent="Device telemetry · cached "+Math.max(0,Math.round(data.age_ms/1000))+" s ago";
