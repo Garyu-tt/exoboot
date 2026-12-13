@@ -51,6 +51,7 @@
 #include "../../../exoboot/core/nyx_boot_sd.h"
 #include "../../../exoboot/core/nyx_ab_sd.h"
 #include "../../../exoboot/core/nyx_ab_confirm.h"
+#include "../../../exoboot/core/x86_accent.h"
 #include <exo_ui_theme.h>
 #include <usb/usbd.h>
 #include <net/meapi_wlan.h>
@@ -2646,6 +2647,57 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
 }
 
 
+/* Static, low-cost architectural accent; not a claim of runtime availability.
+ * The animated renderer can use the same spectrum after #236 qualification. */
+static void _exo_x86_badge(lv_obj_t *parent, lv_obj_t *row,
+                           enum exo_guest_isa_capability isa)
+{
+	const char *caption = exo_x86_accent_label(isa);
+	if (!caption)
+		return;
+
+	static lv_style_t bands[EXO_X86_SPECTRUM_COUNT];
+	static bool initialized;
+	if (!initialized)
+	{
+		for (unsigned i = 0; i < EXO_X86_SPECTRUM_COUNT; ++i)
+		{
+			lv_style_copy(&bands[i], &lv_style_plain_color);
+			bands[i].body.main_color = LV_COLOR_HEX(exo_x86_accent_rgb(i * 256u));
+			bands[i].body.grad_color = bands[i].body.main_color;
+			bands[i].body.border.width = 0;
+			bands[i].body.shadow.width = 0;
+			bands[i].body.radius = 0;
+			bands[i].body.opa = LV_OPA_COVER;
+		}
+		initialized = true;
+	}
+
+	/* A sibling preserves the row's label and existing action ABI. */
+	lv_obj_t *badge = lv_cont_create(parent, NULL);
+	lv_cont_set_fit(badge, false, false);
+	lv_cont_set_layout(badge, LV_LAYOUT_OFF);
+	lv_cont_set_style(badge, &lv_style_transp);
+	lv_obj_set_size(badge, 100, 38);
+	lv_obj_align(badge, row, LV_ALIGN_IN_RIGHT_MID, -12, 0);
+	lv_obj_set_click(badge, false);
+
+	lv_obj_t *label = lv_label_create(badge, NULL);
+	lv_obj_set_style(label, &exo_row_text);
+	lv_label_set_static_text(label, caption);
+	lv_obj_align(label, badge, LV_ALIGN_IN_TOP_MID, 0, 0);
+	lv_obj_set_click(label, false);
+
+	for (unsigned i = 0; i < EXO_X86_SPECTRUM_COUNT; ++i)
+	{
+		lv_obj_t *band = lv_obj_create(badge, NULL);
+		lv_obj_set_style(band, &bands[i]);
+		lv_obj_set_size(band, 14, 3);
+		lv_obj_set_pos(band, 8 + 14 * i, 32);
+		lv_obj_set_click(band, false);
+	}
+}
+
 static void _create_tab_virtual_platform(lv_obj_t *parent)
 {
 	exo_ui_page(parent, "Virtual Platform",
@@ -2660,6 +2712,7 @@ static void _create_tab_virtual_platform(lv_obj_t *parent)
 	           EXO_HELP_UNAVAILABLE "Guest execution not enabled.", NULL);
 	lv_obj_set_click(guest, false);
 	lv_btn_set_state(guest, LV_BTN_STATE_INA);
+	_exo_x86_badge(parent, guest, EXO_ISA_X86_FAMILY);
 }
 
 static struct im_settings ipmi_draft={.hostname="exoboot",.port=443};
