@@ -461,5 +461,24 @@ int main(void)
     assert(exo_tm_engine_pick(&engine,&scheduled,tick+3999,1)==EXO_TM_COUNT);
     assert(exo_tm_engine_pick(&engine,&scheduled,tick+4900,1)<EXO_TM_COUNT);
     puts("PASS: 1000 scheduler ticks, fair rotation, wrap, disabled gate, backoff and recovery");
+    struct exo_tm_registry paged = {0};
+    uint8_t page[488];
+    assert(EXO_TM_COUNT==31);
+    assert(exo_tm_wire_page(&paged,0,0,0,page,sizeof page)==488);
+    assert(page[0]==4 && page[4]==31 && page[12]==29 && page[16]==0);
+    assert(exo_tm_wire_page(&paged,29,0,0,page,sizeof page)==56);
+    assert(page[8]==29 && page[12]==2 && page[24]==29 && page[40]==30);
+    exo_tm_publish(&paged,EXO_TM_ACTMON_BPMP_COUNT,10,1234);
+    assert(!exo_tm_wire_page(&paged,29,0,10,page,sizeof page));
+    assert(!exo_tm_wire_page(&paged,0,1,10,page,sizeof page));
+    assert(!exo_tm_wire_page(&paged,31,1,10,page,sizeof page));
+    assert(!exo_tm_wire_page(&paged,0,0,10,page,487));
+    assert(exo_tm_wire_page(&paged,0,0,10,page,sizeof page)==488 && page[16]==1);
+    assert(exo_tm_wire_page(&paged,29,1,10,page,sizeof page)==56);
+    assert(page[40]==30 && page[48]==0xd2 && page[49]==4 && page[52]==EXO_TM_VALID);
+    paged.generation=UINT32_MAX;
+    exo_tm_publish(&paged,EXO_TM_ACTMON_BPMP_COUNT,20,4321);
+    assert(paged.generation==1);
+    puts("PASS: v4 paging, generation changes, bounds and wrap");
     return 0;
 }
