@@ -61,7 +61,7 @@ enum {
 
 #if defined(EXO_R228_PROFILE14_CACHE_MMU)
 #define LINUX_DIRECT14_RUNTIME_PATH \
-    "skrillex/linux-direct-elf4-cache-v3.bin"
+    "skrillex/linux-direct-elf4-cache-v31.bin"
 #elif defined(EXO_R228_PROFILE14_DIAGNOSTIC)
 #define LINUX_DIRECT14_RUNTIME_PATH \
     "skrillex/linux-direct-elf4-progress-v2.bin"
