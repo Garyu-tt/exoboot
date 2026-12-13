@@ -2,10 +2,10 @@
 """Offline ACTMON calibration candidate; never changes firmware or hardware.
 
 Input CSV columns:
-board,firmware,source,clock_khz,period_ms,weight,metric,split,raw,reference
+board,firmware,source,clock_khz,period_ms,weight,metric,configuration,split,run_id,raw,reference
 source: cpu,bpmp,mc; metric: busy_percent (cpu/bpmp/mc) or bytes_per_second (mc)
 split: train or validation; reference must be an independent measured value,
-not a conversion of raw. Each clock/configuration is fitted independently.
+not a conversion of raw. Each clock/configuration is fitted independently. configuration identifies\nall other clocks, source selection, board and capture method; run_id identifies\nan independent acquisition run.
 """
 import argparse
 import csv
@@ -14,13 +14,13 @@ import math
 from collections import defaultdict
 from statistics import mean
 
-FIELDS = ("board", "firmware", "source", "clock_khz", "period_ms", "weight", "metric")
+FIELDS = ("board", "firmware", "source", "clock_khz", "period_ms", "weight", "metric", "configuration")
 LIMITS = {"busy_percent": (100.0, 5.0), "bytes_per_second": (100_000_000_000.0, None)}
 
 def read_groups(rows):
-    groups = defaultdict(lambda: {"train": [], "validation": []})
+    groups = defaultdict(lambda: {"train": [], "validation": [], "train_runs": set(), "validation_runs": set()})
     for row in rows:
-        board, firmware, source, clock, period, weight, metric = (row[k] for k in FIELDS)
+        board, firmware, source, clock, period, weight, metric, configuration = (row[k] for k in FIELDS)
         if board not in ("T210", "T210B01") or not firmware or source not in ("cpu","bpmp","mc"):
             raise ValueError("invalid board, firmware or source")
         clock, period, weight = int(clock), int(period), int(weight)
@@ -29,10 +29,15 @@ def read_groups(rows):
         if metric not in LIMITS or (metric == "bytes_per_second" and source != "mc"):
             raise ValueError("unsupported reference metric")
         split = row["split"]
+        run = row["run_id"]
+        if not configuration.strip() or not run.strip():
+            raise ValueError("missing configuration or run identity")
         raw, reference = int(row["raw"]), float(row["reference"])
         if split not in ("train","validation") or not 0 <= raw <= 0x7fffffff or not math.isfinite(reference) or not 0 <= reference <= LIMITS[metric][0]:
             raise ValueError("invalid calibration sample")
-        groups[(board,firmware,source,clock,period,weight,metric)][split].append((raw,reference))
+        group = groups[(board,firmware,source,clock,period,weight,metric,configuration)]
+        group[split].append((raw,reference))
+        group[split+"_runs"].add(run)
     if not groups:
         raise ValueError("no calibration samples")
     return groups
@@ -44,13 +49,15 @@ def fit_group(key, samples):
         return {"context": context, "accepted": False, "reason": reason}
     if len(train) < 12 or len(validation) < 6:
         return reject("insufficient independent train/validation samples")
-    if set(train) & set(validation):
-        return reject("identical sample pairs leak across splits")
+    if samples["train_runs"] & samples["validation_runs"]:
+        return reject("acquisition run leaks across splits")
+    if len(samples["train_runs"]) < 2 or len(samples["validation_runs"]) < 2:
+        return reject("insufficient independent acquisition runs")
     xs, ys = zip(*train)
     low, high = min(xs), max(xs)
     span = max(ys)-min(ys)
-    metric = key[-1]
-    if high == low or span < (60 if metric == "busy_percent" else 1_000_000):
+    metric = context["metric"]
+    if len(set(xs)) < 6 or high == low or span < (60 if metric == "busy_percent" else 1_000_000):
         return reject("insufficient reference coverage")
     if metric == "busy_percent" and (min(ys)>10 or max(ys)<90):
         return reject("missing idle or high-load reference")
@@ -61,7 +68,7 @@ def fit_group(key, samples):
     if not math.isfinite(slope) or not math.isfinite(intercept) or slope <= 0:
         return reject("nonpositive or invalid slope")
     vx,vy = zip(*validation)
-    if min(vx)<low or max(vx)>high or max(vy)-min(vy)<span*0.6:
+    if len(set(vx))<4 or min(vx)<low or max(vx)>high or max(vy)-min(vy)<span*0.6:
         return reject("validation lacks coverage or extrapolates")
     tolerance = LIMITS[metric][1] or span*0.05
     # Check fit and independently held-out error. Do not clamp predictions.
@@ -71,6 +78,7 @@ def fit_group(key, samples):
         return reject("reference error exceeds tolerance")
     return {"context":context,"accepted":True,"slope":slope,"intercept":intercept,
             "raw_min":low,"raw_max":high,"train_n":len(train),"validation_n":len(validation),
+            "train_runs":len(samples["train_runs"]),"validation_runs":len(samples["validation_runs"]),
             "train_max_error":training_error,"validation_max_error":validation_error,
             "tolerance":tolerance}
 
