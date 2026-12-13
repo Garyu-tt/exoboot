@@ -4301,8 +4301,9 @@ static void _exo_nav_highlight(unsigned page)
 	}
 }
 
-/* One decorative object per icon, no per-segment allocations or hit targets.
- * Geometry is shared with future Web renderers; the brand logo is separate. */
+/* One decorative object per icon. Nyx uses cached antialiased coverage;
+ * the original Lucide SVG symbol is available to future Web renderers.
+ * The brand logo is a separate resource. */
 static bool _exo_menu_icon_design(lv_obj_t *obj, const lv_area_t *mask, lv_design_mode_t mode)
 {
 	if (mode == LV_DESIGN_COVER_CHK) return false;
@@ -4313,17 +4314,46 @@ static bool _exo_menu_icon_design(lv_obj_t *obj, const lv_area_t *mask, lv_desig
 	lv_obj_get_coords(obj, &area);
 	lv_style_t style;
 	lv_style_copy(&style, &lv_style_plain);
-	style.line.color = lv_obj_get_style(obj)->text.color;
-	style.line.width = 2;
-	style.line.opa = LV_OPA_COVER;
-	style.line.rounded = 0;
-	for (unsigned i = 0; i < icon->count; ++i)
-	{
-		const struct exo_icon_segment *s = &icon->lines[i];
-		lv_point_t a = {area.x1 + s->x1, area.y1 + s->y1};
-		lv_point_t b = {area.x1 + s->x2, area.y1 + s->y2};
-		lv_draw_line(&a, &b, mask, &style, lv_obj_get_opa_scale(obj));
-	}
+	lv_color_t color = lv_obj_get_style(obj)->text.color;
+	lv_opa_t opacity = lv_obj_get_opa_scale(obj);
+#if LV_IMG_CF_ALPHA
+	/* LVGL's native packed-alpha decoder performs the color blend. */
+	const lv_img_dsc_t image = {
+		.header = { .cf = LV_IMG_CF_ALPHA_4BIT, .w = EXO_ICON_SIZE, .h = EXO_ICON_SIZE },
+		.data_size = EXO_ICON_BYTES, .data = icon->alpha
+	};
+	style.image.color = color;
+	style.image.opa = LV_OPA_COVER;
+	style.image.intense = 0;
+	lv_draw_img(&area, mask, &image, &style, opacity);
+#else
+	/* Same antialiased artwork even in profiles without the image decoder.
+	 * Coalesce runs rather than creating per-pixel LVGL objects. */
+	style.body.main_color = color;
+	style.body.grad_color = color;
+	style.body.radius = 0;
+	style.body.border.width = 0;
+	style.body.shadow.width = 0;
+	style.body.empty = 0;
+	for (unsigned y = 0; y < EXO_ICON_SIZE; ++y)
+		for (unsigned x = 0; x < EXO_ICON_SIZE;)
+		{
+			unsigned start = x;
+			unsigned char byte = icon->alpha[y * (EXO_ICON_SIZE / 2) + x / 2];
+			unsigned a = (x & 1) ? byte & 15 : byte >> 4;
+			do {
+				++x;
+				if (x == EXO_ICON_SIZE) break;
+				byte = icon->alpha[y * (EXO_ICON_SIZE / 2) + x / 2];
+			} while (((x & 1) ? byte & 15 : byte >> 4) == a);
+			if (a)
+			{
+				lv_area_t run = {area.x1 + start, area.y1 + y, area.x1 + x - 1, area.y1 + y};
+				style.body.opa = a * 17;
+				lv_draw_rect(&run, mask, &style, opacity);
+			}
+		}
+#endif
 	return true;
 }
 
