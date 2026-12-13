@@ -5,6 +5,7 @@ from pathlib import Path
 from meapi_usb import encode, HELLO, REQUEST, SLOT
 from meapi_screen import reply
 from usb_snapshot import select_interface
+from meapi_telemetry import decode_snapshot, decode_history, METRICS
 
 def sign(key,nonce,gen,seq,body):
     if len(key)!=32 or len(nonce)!=32 or not 4<=len(body)<=480:
@@ -182,6 +183,14 @@ class Client:
         if len(data)!=8:raise ValueError("invalid info response")
         samples,can_power=struct.unpack("<II",data)
         return rev,route,samples,can_power
+    def telemetry_snapshot(self):
+        return decode_snapshot(self.request(words(0x21c)))
+    def telemetry_history(self, ident, age=0, limit=32, anchor=0):
+        if (not all(type(v) is int for v in (ident,age,limit,anchor)) or
+                not 0<=ident<len(METRICS) or not 0<=age<60 or
+                not 1<=limit<=32 or not 0<=anchor<=0xffffffff or (not age and anchor)):
+            raise ValueError("invalid telemetry history request")
+        return decode_history(self.request(words(0x21d,ident,age,limit,anchor)),ident,limit)
     def pcie_evidence(self):
         st,version,size,data=self.request(words(0x20a))
         if version!=1 or size!=32 or len(data)!=32:
