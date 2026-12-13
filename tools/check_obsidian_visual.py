@@ -385,11 +385,43 @@ int main(void)
         self.assertIn("exo_heading.text.font = &interui_30;", GUI)
         self.assertIn("_exo_divider(parent, 24, 80, 980);", GUI)
         self.assertLess(80, 88)
-        self.assertIn("lv_obj_set_size(header, 1280, 63);", GUI)
+        self.assertIn("lv_obj_set_size(header, 1280, 32);", GUI)
         self.assertIn("lv_obj_set_click(header, false);", GUI)
         row = function(GUI, "lv_obj_t *exo_ui_row")
         self.assertEqual(row.count("lv_label_create(button, NULL)"), 1)
         self.assertIn("lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);", row)
+
+    def test_r06_compact_top_status(self):
+        bar = function(GUI, "static void _create_status_bar")
+        label = function(GUI, "static lv_obj_t *_exo_status_label")
+        update = function(GUI, "static void _update_status_bar")
+        changed = function(GUI, "static void _exo_status_set_text")
+        self.assertIn("status_bar.bar_bg = header;", bar)
+        self.assertIn("_create_status_bar(header);", GUI)
+        self.assertNotIn("LV_ALIGN_IN_BOTTOM_LEFT", bar)
+        self.assertNotIn("lv_obj_set_pos(line, LV_DPI * 3 / 10, 656);", GUI)
+        self.assertIn("lv_obj_set_click(label, false);", label)
+        self.assertIn("lv_obj_set_size(label, width, 24);", label)
+        self.assertIn("lv_obj_set_pos(label, x, 4);", label)
+        self.assertLessEqual(4 + 24, 32)
+        slots = [(24, 320), (356, 156)]
+        slots += [(int(x), int(w)) for x, w in re.findall(
+            r"_exo_status_label\(header, (\d+), (\d+),", bar)]
+        self.assertEqual(len(slots), 5)
+        for (x, width), (next_x, _) in zip(slots, slots[1:]):
+            self.assertLessEqual(x + width, next_x)
+        self.assertLessEqual(sum(slots[-1]), 1280)
+        self.assertIn("lv_obj_set_click(btn_mid, false);", bar)
+        self.assertIn('"Save Options", _save_options_action', bar)
+        for sensor in ("max77620_rtc_get_time_adjusted(", "tmp451_get_soc_temp(",
+                       "bq24193_get_property(", "MAX17050_RepSOC", "MAX17050_VCELL",
+                       "MAX17050_Current", "fan_set_from_temp("):
+            self.assertIn(sensor, update)
+        for field in ("time_temp", "battery", "battery_more"):
+            self.assertIn("_exo_status_set_text(status_bar." + field + ", label);", update)
+        self.assertIn("strcmp(lv_label_get_text(obj), text)", changed)
+        self.assertNotIn("malloc(", update)
+        self.assertNotIn("lv_obj_realign(", update)
 
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
