@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 #include "../nyx/nyx_gui/frontend/registry/root_routes.h"
+#include "../nyx/nyx_gui/frontend/widgets/menu_icons.h"
 
 _Static_assert(EXO_PAGE_ABOUT == 0 && EXO_PAGE_BOOT == 1 &&
     EXO_PAGE_TOOLS == 2 && EXO_PAGE_HARDWARE == 3 &&
@@ -86,5 +88,23 @@ int main(void)
     assert(exo_root_step(EXO_ROOT_DEVICE, EXO_PAGE_DIAGNOSTICS, 0, 1, EXO_PAGE_COUNT) == EXO_PAGE_POWER);
     assert(exo_root_step(EXO_ROOT_DEVICE, EXO_PAGE_POWER, 0, 1, EXO_PAGE_COUNT) == EXO_PAGE_POWER);
     printf("PASS: five roots, twelve stable legacy routes, no Home actions; %u directional cases plus boundaries\n", transitions);
+    unsigned segments = 0;
+    for (unsigned id = 0; id < EXO_PAGE_COUNT; ++id) {
+        const struct exo_menu_icon *icon = exo_menu_icon_for(id);
+        assert(icon && icon->key && *icon->key);
+        assert(icon->count > 0 && icon->count <= sizeof(icon->lines) / sizeof(icon->lines[0]));
+        for (unsigned j = 0; j < id; ++j)
+            assert(strcmp(icon->key, exo_menu_icon_for(j)->key));
+        for (unsigned j = 0; j < icon->count; ++j) {
+            const struct exo_icon_segment *s = &icon->lines[j];
+            assert(s->x1 >= 2 && s->x1 <= 22 && s->x2 >= 2 && s->x2 <= 22);
+            assert(s->y1 >= 2 && s->y1 <= 22 && s->y2 >= 2 && s->y2 <= 22);
+            assert(s->x1 != s->x2 || s->y1 != s->y2);
+            ++segments;
+        }
+    }
+    assert(!exo_menu_icon_for(EXO_PAGE_COUNT));
+    assert(!exo_menu_icon_for(~0u));
+    printf("PASS: %u menu icons, %u bounded vector segments, unique keys\n", (unsigned)EXO_PAGE_COUNT, segments);
     return 0;
 }
