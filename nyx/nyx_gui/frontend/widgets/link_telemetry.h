@@ -2,8 +2,8 @@
 #ifndef EXO_LINK_TELEMETRY_H
 #define EXO_LINK_TELEMETRY_H
 #include <stdint.h>
-#include "../../../../../bdk/net/meapi_wlan.h"
-#include "../../../../../bdk/usb/usb_session.h"
+#include "../../../../bdk/net/meapi_wlan.h"
+#include "../../../../bdk/usb/usb_session.h"
 
 #define EXO_LINK_RATE_NA UINT32_MAX
 static inline uint32_t exo_link_rate(uint64_t prev, uint64_t now, uint32_t ms)
