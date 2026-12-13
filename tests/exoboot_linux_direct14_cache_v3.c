@@ -29,7 +29,46 @@ int main(void)
     uint32_t snapshot[LINUX_DIRECT14_SNAPSHOT_WORDS];
     struct linux_direct14_progress progress;
 
-#if defined(EXO_R228_PROFILE14_CACHE_MMU)
+#if defined(EXO_R228_PROFILE15_NATIVE)
+    assert(LINUX_DIRECT14_LAB_VERSION == 4);
+    assert(LINUX_DIRECT14_DIAGNOSTIC_VERSION == 4);
+    assert(LINUX_DIRECT14_PROGRESS_PHASE_MAX == 19);
+    const struct linux_direct14_asset *runtime =
+        linux_direct14_asset_by_id(LINUX_DIRECT14_ASSET_RUNTIME);
+    assert(runtime && runtime->size == 2097152);
+    assert(!strcmp(runtime->path, "skrillex/linux-direct-elf4-native-v4.bin"));
+    assert(!strcmp(runtime->part_path, "skrillex/linux-direct-elf4-native-v4.bin.part"));
+    static const uint8_t expected_runtime_sha256[32] = {
+        0x53,0x71,0x73,0xa3,0x3d,0x6d,0x8e,0x34,
+        0x9a,0x04,0x34,0x6a,0x08,0x59,0xa5,0x6e,
+        0x43,0x50,0xd7,0xc0,0x04,0x36,0x2d,0xe8,
+        0x04,0x3f,0xcd,0x6d,0xb8,0x76,0x49,0xc2
+    };
+    assert(!memcmp(runtime->sha256, expected_runtime_sha256, 32));
+    assert(LINUX_DIRECT15_NATIVE_ARENA_ADDRESS == LINUX_DIRECT14_RUNTIME_END);
+    assert(LINUX_DIRECT15_NATIVE_ARENA_BYTES == UINT32_C(0x800000));
+    assert(LINUX_DIRECT15_NATIVE_ARENA_END <= LINUX_DIRECT14_KERNEL_ADDRESS);
+    struct linux_direct14_asset_session session;
+    linux_direct14_asset_session_init(&session);
+    assert(linux_direct14_asset_session_begin(&session,
+        LINUX_DIRECT14_ASSET_RUNTIME, 1, 1,
+        LINUX_DIRECT14_ASSET_CANONICAL_MISMATCH) ==
+        LINUX_DIRECT14_ASSET_RESULT_CANONICAL_MISMATCH);
+    assert(linux_direct14_asset_session_safe_for_start(&session));
+    linux_direct14_asset_session_init(&session);
+    assert(linux_direct14_asset_session_begin(&session,
+        LINUX_DIRECT14_ASSET_RUNTIME, 1, 1,
+        LINUX_DIRECT14_ASSET_CANONICAL_MISSING) ==
+        LINUX_DIRECT14_ASSET_RESULT_OK);
+    assert(session.phase == LINUX_DIRECT14_ASSET_PHASE_WRITING);
+    assert(!linux_direct14_asset_session_safe_for_start(&session));
+    make_progress(snapshot, LINUX_DIRECT14_PROGRESS_MMU_BEGIN);
+    assert(linux_direct14_progress_decode(snapshot,
+        LINUX_DIRECT14_SNAPSHOT_WORDS, &progress));
+    make_progress(snapshot, LINUX_DIRECT14_PROGRESS_MMU_FAILED);
+    assert(linux_direct14_progress_decode(snapshot,
+        LINUX_DIRECT14_SNAPSHOT_WORDS, &progress));
+#elif defined(EXO_R228_PROFILE14_CACHE_MMU)
     static const char old_cache_v3_runtime_path[] =
         "skrillex/linux-direct-elf4-cache-v3.bin";
     static const char old_cache_v3_part_path[] =

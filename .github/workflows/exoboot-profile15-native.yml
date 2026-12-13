@@ -37,7 +37,13 @@ jobs:
             cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" tests/exoboot_linux_direct14.c -o /tmp/exo-report
             /tmp/exo-report
           done
+          flags=(-DEXO_R228_PROFILE14_LAB -DEXO_R228_PROFILE14_DIAGNOSTIC -DEXO_R228_PROFILE14_CACHE_MMU -DEXO_R228_PROFILE15_NATIVE)
+          for test in exoboot_linux_direct14_lab exoboot_linux_direct14_transaction exoboot_linux_direct14_cache_v3 exoboot_meapi_link; do
+            cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" "tests/$test.c" -o /tmp/exo-native-policy
+            /tmp/exo-native-policy
+          done
           python3 -B -m unittest discover -s tests -p 'test_meapi_linux_direct14*.py'
+          python3 -B -m unittest discover -s tests -p 'test_linux_direct14*.py'
   native-nyx:
     runs-on: ubuntu-24.04
     container: devkitpro/devkitarm:20260610
