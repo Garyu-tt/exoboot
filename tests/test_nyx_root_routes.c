@@ -9,6 +9,7 @@
 #include "../bdk/libs/lvgl/lv_objx/exo_scroll_math.h"
 #include "../nyx/nyx_gui/frontend/widgets/stick_nav.h"
 #include "../nyx/nyx_gui/frontend/widgets/ui_timing.h"
+#include "../nyx/nyx_gui/frontend/widgets/home_telemetry.h"
 
 _Static_assert(EXO_PAGE_ABOUT == 0 && EXO_PAGE_BOOT == 1 &&
     EXO_PAGE_TOOLS == 2 && EXO_PAGE_HARDWARE == 3 &&
@@ -267,5 +268,31 @@ int main(void)
     exo_ui_poll_record(&poll,48000);
     assert(poll.gap_us==16000&&poll.max_gap_us==24000&&poll.count==4);
     puts("PASS: 1024 rolling frame samples, budget boundary, saturation and poll timer wrap");
+    struct exo_home_history history={0};
+    assert(exo_home_at(&history,59,0)==EXO_HOME_MISSING);
+    unsigned history_cases=0;
+    for (unsigned i=0;i<1000;++i) {
+        exo_home_push(&history,(int)i,-(int)i,i%5?1000*(int)i:EXO_HOME_MISSING);
+        for(unsigned slot=0;slot<60;++slot) {
+            int n=(int)i-59+(int)slot;
+            assert(exo_home_at(&history,slot,0)==(n<0?EXO_HOME_MISSING:n));
+            assert(exo_home_at(&history,slot,1)==(n<0?EXO_HOME_MISSING:-n));
+            assert(exo_home_at(&history,slot,2)==(n<0||n%5==0?EXO_HOME_MISSING:1000*n));
+            ++history_cases;
+        }
+    }
+    assert(exo_home_at(&history,60,0)==EXO_HOME_MISSING);
+    assert(exo_home_at(&history,0,3)==EXO_HOME_MISSING);
+    assert(exo_home_y(EXO_HOME_MISSING,0,100,78)==-1);
+    assert(exo_home_y(0,0,100,78)==77);
+    assert(exo_home_y(100,0,100,78)==0);
+    assert(exo_home_y(50,0,100,78)==38);
+    assert(exo_home_y(120,0,100,78)==0);
+    assert(exo_home_y(-20001,-20000,20000,78)==77);
+    assert(exo_home_power_mw(4000,-500000)==-2000);
+    assert(exo_home_power_mw(4000,500000)==2000);
+    assert(exo_home_power_mw(4000,0)==0);
+    assert(exo_home_power_mw(0,0)==EXO_HOME_MISSING);
+    printf("PASS: %u chronological dashboard slots, missing data, signed power and plot bounds\n",history_cases);
     return 0;
 }
