@@ -88,23 +88,31 @@ int main(void)
     assert(exo_root_step(EXO_ROOT_DEVICE, EXO_PAGE_DIAGNOSTICS, 0, 1, EXO_PAGE_COUNT) == EXO_PAGE_POWER);
     assert(exo_root_step(EXO_ROOT_DEVICE, EXO_PAGE_POWER, 0, 1, EXO_PAGE_COUNT) == EXO_PAGE_POWER);
     printf("PASS: five roots, twelve stable legacy routes, no Home actions; %u directional cases plus boundaries\n", transitions);
-    unsigned segments = 0;
+    _Static_assert(EXO_ICON_SIZE == 24 && EXO_ICON_BYTES == 288, "packed icon ABI");
+    unsigned masks = 0;
     for (unsigned id = 0; id < EXO_PAGE_COUNT; ++id) {
         const struct exo_menu_icon *icon = exo_menu_icon_for(id);
         assert(icon && icon->key && *icon->key);
-        assert(icon->count > 0 && icon->count <= sizeof(icon->lines) / sizeof(icon->lines[0]));
-        for (unsigned j = 0; j < id; ++j)
-            assert(strcmp(icon->key, exo_menu_icon_for(j)->key));
-        for (unsigned j = 0; j < icon->count; ++j) {
-            const struct exo_icon_segment *s = &icon->lines[j];
-            assert(s->x1 >= 2 && s->x1 <= 22 && s->x2 >= 2 && s->x2 <= 22);
-            assert(s->y1 >= 2 && s->y1 <= 22 && s->y2 >= 2 && s->y2 <= 22);
-            assert(s->x1 != s->x2 || s->y1 != s->y2);
-            ++segments;
+        unsigned coverage = 0, transparent = 0, partial = 0, opaque = 0;
+        for (unsigned j = 0; j < sizeof(icon->alpha); ++j) {
+            for (unsigned k = 0; k < 2; ++k) {
+                unsigned a = (icon->alpha[j] >> (k * 4)) & 15;
+                coverage += a;
+                transparent += a == 0;
+                partial += a > 0 && a < 15;
+                opaque += a == 15;
+            }
         }
+        assert(coverage > 200 && coverage < 6000);
+        assert(transparent && partial && opaque);
+        for (unsigned j = 0; j < id; ++j) {
+            assert(strcmp(icon->key, exo_menu_icon_for(j)->key));
+            assert(memcmp(icon->alpha, exo_menu_icon_for(j)->alpha, EXO_ICON_BYTES));
+        }
+        ++masks;
     }
     assert(!exo_menu_icon_for(EXO_PAGE_COUNT));
     assert(!exo_menu_icon_for(~0u));
-    printf("PASS: %u menu icons, %u bounded vector segments, unique keys\n", (unsigned)EXO_PAGE_COUNT, segments);
+    printf("PASS: %u distinct antialiased icons, %u packed bytes\n", masks, masks * EXO_ICON_BYTES);
     return 0;
 }
