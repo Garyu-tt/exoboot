@@ -100,8 +100,8 @@ static inline void meapi_link_dispatch(struct meapi_link *s,const struct exo_pas
      * All other channels are admitted for isolation testing, then denied. */
     if(s->admin&&p->channel==MEAPI_MANAGEMENT&&p->length>=4&&
        exo_cmd_get(p->payload)>=MA_CHALLENGE&&exo_cmd_get(p->payload)<=
-#ifdef EXO_R228_PROFILE14_LAB
-       MA_LD14_ASSET_ABORT
+#if defined(EXO_R228_PROFILE14_LAB)
+       MA_LINUX_DIRECT14_READ
 #elif defined(EXO_R228_PROFILE7_LAB)
        MA_R228_READ
 #else

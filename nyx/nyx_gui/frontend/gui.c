@@ -3496,6 +3496,13 @@ static int _exo_run_r227(lv_obj_t *label,u32 *snapshot)
 #endif
 #ifdef EXO_R228_PROFILE14_LAB
 #include "../../../exoboot/remote/linux_direct14_assets.h"
+#include "../../../exoboot/remote/linux_direct14.h"
+#include "../../../exoboot/remote/linux_direct14_lab.h"
+#include "../../../exoboot/remote/linux_direct14_transaction.h"
+#include "../../../exoboot/remote/meapi_admin.h"
+#include "../../../exoboot/core/sha256_stream.h"
+#include "../../../bootloader/skrillex_r228_profile13_platform_ownership.h"
+#include <soc/bpmp_p0_observe.h>
 #endif
 #include <net/meapi_pcie_resource.h>
 #include <net/meapi_pcie_phy.h>
@@ -3510,12 +3517,6 @@ static u16 exo_passive_vid,exo_passive_pid;
 static u32 exo_passive_last;
 #ifdef EXO_R228_PROFILE14_LAB
 static bool exo_ld14_trial_active;
-static bool _exo_ld14_assets_can_stage(void)
-{
-    return exo_ld14_trial_active&&exo_passive_trial&&exo_mux_trial&&
-        !do_auto_reload&&!nyx_options_get_ini_changes_made()&&
-        !exo_interface_dirty();
-}
 #endif
 #ifdef EXO_R228_PROFILE7_LAB
 struct exo_r228_profile7_job {
@@ -3751,6 +3752,17 @@ static void _exo_r228_execute(void)
     exo_r228_job.state=R228_PROFILE7_COMPLETE;
 }
 #endif
+#ifdef EXO_R228_PROFILE14_LAB
+#include "linux_direct14_lab_job.h"
+static bool _exo_ld14_assets_can_stage(void)
+{
+    return exo_ld14_trial_active&&exo_passive_trial&&exo_mux_trial&&
+        exo_linux_direct14_job.state==LINUX_DIRECT14_LAB_IDLE&&
+        !exo_linux_direct14_quarantined&&
+        nyx_payload_chainloader_is_inactive()&&!do_auto_reload&&
+        !nyx_options_get_ini_changes_made()&&!exo_interface_dirty();
+}
+#endif
 /* Read-only, explicit pilot provisioning. Normal firmware stays on the
  * hardware-accepted manual path unless the owner provisions the pilot. */
 static const void *_exo_screen_source(void)
@@ -3896,8 +3908,14 @@ static void _exo_boot_confirm_tick(void)
             }
 #endif
 #ifdef EXO_R228_PROFILE14_LAB
-            if(linux_direct14_asset_trial_allowed(ab.good,ab.trial,marker))
+            if(linux_direct14_asset_trial_allowed(ab.good,ab.trial,marker)&&
+               linux_direct14_lab_trial_allowed(ab.good,ab.trial,marker)){
                 exo_ld14_trial_active=true;
+                exo_linux_direct14_trial_active=true;
+                if(exo_linux_direct14_job.state==
+                   LINUX_DIRECT14_LAB_DISABLED)
+                    exo_linux_direct14_job.state=LINUX_DIRECT14_LAB_IDLE;
+            }
 #endif
             if(exo_remote_status)exo_status_set(exo_remote_status,EXO_STATUS_BUSY,
                 "A/B trial active; confirmed slot retained.");
@@ -3952,6 +3970,20 @@ static void _exo_passive_tick(void)
                 return;
             }
 #endif
+#ifdef EXO_R228_PROFILE14_LAB
+            if(action==MA_LINUX_DIRECT14_ACTION){
+                exo_passive_live=false;
+                _exo_linux_direct14_execute();
+                if(exo_linux_direct14_quarantined){
+                    exo_usb_screen_set_source(NULL);
+                    if(exo_remote_status)exo_status_set(exo_remote_status,
+                        EXO_STATUS_UNAVAILABLE,
+                        "Profile14 cleanup uncertain; status only; manually reset.");
+                }
+                exo_passive_last=get_tmr_ms()-2000;
+                return;
+            }
+#endif
             if(action==EXO_RELOAD)reload_nyx(NULL,false);
             else if(action==EXO_REBOOT)power_set_state(POWER_OFF_REBOOT);
             else if(action==EXO_POWEROFF)power_set_state(POWER_OFF_RESET);
@@ -3962,11 +3994,19 @@ static void _exo_passive_tick(void)
             exo_usb_passive_begin(exo_passive_vid,exo_passive_pid,true);
         exo_passive_live=r==USB_RES_OK;
         if(exo_passive_live&&exo_remote_status)
-#ifdef EXO_R228_PROFILE7_LAB
+#if defined(EXO_R228_PROFILE7_LAB)
             exo_status_set(exo_remote_status,
                 exo_r228_quarantined?EXO_STATUS_UNAVAILABLE:EXO_STATUS_ACTIVE,
                 exo_r228_quarantined?"MEAPI status only; manually reset with PicoFly.":
                 exo_mux_trial?"MEAPI USB active: diagnostics and screen viewing.":"Passive discovery active (read only).");
+#elif defined(EXO_R228_PROFILE14_LAB)
+            exo_status_set(exo_remote_status,
+                exo_linux_direct14_quarantined?EXO_STATUS_UNAVAILABLE:
+                EXO_STATUS_ACTIVE,
+                exo_linux_direct14_quarantined?
+                "Profile14 status only; manually reset with PicoFly.":
+                exo_mux_trial?"MEAPI USB active: profile14 lab ready.":
+                "Passive discovery active (read only).");
 #else
             exo_status_set(exo_remote_status, EXO_STATUS_ACTIVE, exo_mux_trial?"MEAPI USB active: diagnostics and screen viewing.":"Passive discovery active (read only).");
 #endif
@@ -4718,6 +4758,9 @@ void nyx_load_and_run()
 #endif
 #ifdef EXO_R228_PROFILE14_LAB
 	exo_usb_linux_direct14_assets_set_gate(_exo_ld14_assets_can_stage);
+	exo_usb_admin_set_linux_direct14(_exo_linux_direct14_can_start,
+		_exo_linux_direct14_is_quarantined,
+		_exo_linux_direct14_status,_exo_linux_direct14_read);
 #endif
 	_exo_passive_load();
 	// Gui loop.

@@ -62,6 +62,10 @@ static size_t admin_test(uint32_t gen,const struct meapi_packet *p,uint8_t *out,
 #elif defined(EXO_R228_PROFILE7_LAB)
         ||op==MA_R228_START||op==MA_R228_STATUS||op==MA_R228_READ
 #endif
+#ifdef EXO_R228_PROFILE14_LAB
+        ||op==MA_LINUX_DIRECT14_START||op==MA_LINUX_DIRECT14_STATUS||
+          op==MA_LINUX_DIRECT14_READ
+#endif
     );
     ++pad_calls;*st=ML_OK;*a=*b=0;
     if(op==MA_PCIE_EVIDENCE){
@@ -101,8 +105,12 @@ int main(void){
     request(0,12,4000,MA_LD14_ASSET_FINISH);steps(24);
     request(0,13,4000,MA_LD14_ASSET_ABORT);steps(24);
     assert(pad_calls==13&&f.responses[f.replies-1][2]==ML_OK);
-    request(0,14,4000,MA_LD14_ASSET_ABORT+1);steps(24);
-    assert(pad_calls==13&&f.responses[f.replies-1][2]==ML_DENIED);
+    request(0,14,4000,MA_LINUX_DIRECT14_START);steps(24);
+    request(0,15,4000,MA_LINUX_DIRECT14_STATUS);steps(24);
+    request(0,16,4000,MA_LINUX_DIRECT14_READ);steps(24);
+    assert(pad_calls==16&&f.responses[f.replies-1][2]==ML_OK);
+    request(0,17,4000,MA_LINUX_DIRECT14_READ+1);steps(24);
+    assert(pad_calls==16&&f.responses[f.replies-1][2]==ML_DENIED);
 #elif defined(EXO_R228_PROFILE7_LAB)
     request(0,9,4000,MA_R228_START);steps(24);
     request(0,10,4000,MA_R228_STATUS);steps(24);
@@ -119,7 +127,7 @@ int main(void){
 #ifdef EXO_R228_PROFILE7_LAB
         11
 #elif defined(EXO_R228_PROFILE14_LAB)
-        13
+        16
 #else
         8
 #endif

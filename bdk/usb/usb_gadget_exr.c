@@ -22,6 +22,7 @@ static unsigned ab_stage_mounted(u8 *,u32,const u8 *,const struct ab_state *);
 #ifdef EXO_R228_PROFILE14_LAB
 #include "meapi_linux_direct14_assets.h"
 #include "../../exoboot/remote/linux_direct14_assets.h"
+#include "../../exoboot/remote/linux_direct14_lab.h"
 #endif
 #include <libs/compr/lz4.h>
 #include <usb/usbd.h>
@@ -335,6 +336,22 @@ void exo_usb_admin_set_r228(bool (*can_start)(void),bool (*quarantined)(void),
     admin_r228_read=read;
 }
 #endif
+#ifdef EXO_R228_PROFILE14_LAB
+static bool (*admin_linux_direct14_can_start)(void);
+static bool (*admin_linux_direct14_quarantined)(void);
+static size_t (*admin_linux_direct14_status)(u8 *out,size_t capacity);
+static size_t (*admin_linux_direct14_read)(u32 run_id,u32 offset,u32 words,
+                                          u8 *out,size_t capacity);
+void exo_usb_admin_set_linux_direct14(bool (*can_start)(void),
+    bool (*quarantined)(void), size_t (*status)(u8 *,size_t),
+    size_t (*read)(u32,u32,u32,u8 *,size_t))
+{
+    admin_linux_direct14_can_start=can_start;
+    admin_linux_direct14_quarantined=quarantined;
+    admin_linux_direct14_status=status;
+    admin_linux_direct14_read=read;
+}
+#endif
 void exo_usb_admin_set_pcie_fps(bool (*capture)(u32 words[8]))
 {
     admin_pcie_fps=capture;
@@ -555,6 +572,11 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     if(admin_r228_quarantined&&admin_r228_quarantined()&&
        !ma_r228_quarantine_allowed(op)){*st=ML_DENIED;return 0;}
 #endif
+#ifdef EXO_R228_PROFILE14_LAB
+    /* Preserve read-only evidence after any uncertain cache/CPU cleanup. */
+    if(admin_linux_direct14_quarantined&&admin_linux_direct14_quarantined()&&
+       !ma_linux_direct14_quarantine_allowed(op)){*st=ML_DENIED;return 0;}
+#endif
     switch(op){
     case MA_INFO:
         if(n==4){
@@ -682,6 +704,38 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
             u32 previous=0;
             unsigned result=exo_usb_linux_direct14_asset_abort(&previous);
             *st=result?ML_DENIED:ML_OK;*a=result?result:0;*b=previous;
+        }break;
+    case MA_LINUX_DIRECT14_START:
+        if(n==12&&linux_direct14_lab_start_request_allowed(n,
+           exo_cmd_get(q+4),exo_cmd_get(q+8))&&!admin_image&&!admin_pending&&
+           !admin_ready&&admin_power_allowed&&admin_power_allowed()&&
+           admin_linux_direct14_can_start&&admin_linux_direct14_can_start()){
+            /* Action is released only after the authenticated ACK retires and
+             * the cooperative GUI poller has relinquished USB ownership. */
+            admin_pending=MA_LINUX_DIRECT14_ACTION;
+            *st=ML_OK;*a=LINUX_DIRECT14_LAB_VERSION;
+            *b=LINUX_DIRECT14_LAB_TIMEOUT_MS;
+        }break;
+    case MA_LINUX_DIRECT14_STATUS:
+        if(n==4&&admin_linux_direct14_status){
+            size_t bytes=admin_linux_direct14_status(out,
+                MEAPI_MUX_PAYLOAD-12);
+            if(bytes==LINUX_DIRECT14_LAB_STATUS_BYTES){
+                *st=ML_OK;*a=LINUX_DIRECT14_LAB_VERSION;*b=(u32)bytes;
+                return bytes;
+            }
+            *st=ML_DENIED;
+        }break;
+    case MA_LINUX_DIRECT14_READ:
+        if(n==16&&admin_linux_direct14_read){
+            u32 run_id=exo_cmd_get(q+4),offset=exo_cmd_get(q+8);
+            u32 words=exo_cmd_get(q+12);
+            size_t bytes=admin_linux_direct14_read(run_id,offset,words,out,
+                MEAPI_MUX_PAYLOAD-12);
+            if(bytes&&bytes==4u*words){
+                *st=ML_OK;*a=offset;*b=words;return bytes;
+            }
+            *st=ML_DENIED;
         }break;
 #endif
     case MA_POWER:

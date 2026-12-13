@@ -9,11 +9,17 @@ enum { MA_CHALLENGE=0x200, MA_POWER=0x201, MA_BEGIN=0x202, MA_DATA=0x203,
        MA_LD14_ASSET_STATUS=0x214, MA_LD14_ASSET_BEGIN=0x215,
        MA_LD14_ASSET_DATA=0x216, MA_LD14_ASSET_FINISH=0x217,
        MA_LD14_ASSET_ABORT=0x218,
+       MA_LINUX_DIRECT14_START=0x219, MA_LINUX_DIRECT14_STATUS=0x21a,
+       MA_LINUX_DIRECT14_READ=0x21b,
        MA_PCIE_EVIDENCE_VERSION=1, MA_PCIE_EVIDENCE_WORDS=8, MA_PCIE_SUPPLY_WORDS=8,
        MA_TAG=32, MA_MAX_BODY=480, MA_MAX_IMAGE=2*1024*1024 };
 #define MA_R228_ACTION ((uint32_t)0x80000211u)
+#define MA_LINUX_DIRECT14_ACTION ((uint32_t)0x80000219u)
 static inline int ma_r228_quarantine_allowed(uint32_t op){
     return op==MA_R228_STATUS||op==MA_R228_READ;
+}
+static inline int ma_linux_direct14_quarantine_allowed(uint32_t op){
+    return op==MA_LINUX_DIRECT14_STATUS||op==MA_LINUX_DIRECT14_READ;
 }
 typedef int (*ma_sha)(void*,const void*,uint32_t);
 static inline int ma_tag(ma_sha sha,const uint8_t *key,const uint8_t *nonce,

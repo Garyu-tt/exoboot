@@ -90,6 +90,8 @@ static void exercise_failure(uint32_t size,unsigned fail_stage)
     struct exo_sha256_stream_ops ops={oneshot,start,update,end,&m};
     unsigned char actual[32];
     assert(exo_sha256_stream_memory(actual,input,size,&ops)!=0);
+    if(fail_stage==1)assert(m.oneshot_calls==1&&!m.start_calls&&
+        !m.update_calls&&!m.end_calls);
     if(fail_stage==2)assert(m.start_calls==1&&!m.update_calls&&!m.end_calls);
     if(fail_stage==3)assert(m.start_calls==1&&m.update_calls==1&&!m.end_calls);
     if(fail_stage==4)assert(m.start_calls==1&&m.end_calls==1);
@@ -105,6 +107,7 @@ int main(int argc,char **argv)
     exercise_boundary(EXO_SHA256_STREAM_MAX_CHUNK+1);
     exercise_boundary(2*EXO_SHA256_STREAM_MAX_CHUNK);
     exercise_boundary(2*EXO_SHA256_STREAM_MAX_CHUNK+1);
+    exercise_failure(EXO_SHA256_STREAM_MAX_CHUNK,1);
     exercise_failure(EXO_SHA256_STREAM_MAX_CHUNK+1,2);
     exercise_failure(2*EXO_SHA256_STREAM_MAX_CHUNK+1,3);
     exercise_failure(EXO_SHA256_STREAM_MAX_CHUNK+1,4);
