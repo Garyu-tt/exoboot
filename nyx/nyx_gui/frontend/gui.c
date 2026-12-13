@@ -31,6 +31,7 @@
 #include "widgets/wlan_draft_scan.h"
 #include "widgets/input_origin.h"
 #include "widgets/stick_nav.h"
+#include "widgets/ui_timing.h"
 #include "widgets/ipmi_settings.h"
 #include "widgets/ipmi_store.h"
 #include "gui_emummc_tools.h"
@@ -77,6 +78,8 @@ static struct {
 	u32 frames, failures, pending_rects, last_rects, last_pixels;
 	u32 render_ms, present_us, max_present_us;
 } disp_stats;
+static struct exo_ui_timing disp_work;
+static struct exo_ui_poll_timing pad_poll_timing, touch_poll_timing, remote_poll_timing;
 static bool do_auto_reload = false;
 #ifdef EXO_R228_PROFILE14_DIAGNOSTIC
 /* Full-fan fail-safe survives the blocked job and subsequent GUI ticks.  It
@@ -110,8 +113,9 @@ typedef struct _jc_lv_driver_t
 {
 	lv_indev_t *indev_jc;
 	lv_indev_t *indev_touch;
-// LV_INDEV_READ_PERIOD * JC_CAL_MAX_STEPS = 264 ms.
-#define JC_CAL_MAX_STEPS 8
+// Preserve the original minimum calibration duration at the faster cadence.
+#define JC_CAL_MAX_STEPS ((264 + LV_INDEV_READ_PERIOD - 1) / LV_INDEV_READ_PERIOD)
+#define JC_CURSOR_DIV ((30 * 33 + LV_INDEV_READ_PERIOD / 2) / LV_INDEV_READ_PERIOD)
 	u32 calibration_step;
 	u16 cx_max;
 	u16 cx_min;
@@ -472,6 +476,7 @@ static void _disp_refresh_complete(uint32_t render_ms, uint32_t pixels)
 		disp_stats.max_present_us = disp_stats.present_us;
 	++disp_stats.frames;
 	disp_stats.render_ms = render_ms;
+	exo_ui_timing_record(&disp_work, render_ms, disp_stats.present_us);
 	disp_stats.last_pixels = pixels;
 	disp_stats.last_rects = disp_stats.pending_rects;
 	disp_stats.pending_rects = 0;
@@ -520,6 +525,7 @@ static enum io_origin _exo_input_origin(lv_obj_t *target)
 }
 static bool _exo_remote_pointer_read(lv_indev_data_t *data)
 {
+    exo_ui_poll_record(&remote_poll_timing, get_tmr_us());
 #ifdef EXO_R228_PROFILE14_LAB
     if(!exo_usb_linux_direct14_assets_idle()){
         exo_usb_admin_cancel_pointer();
@@ -596,6 +602,7 @@ static bool _fts_touch_read_raw(lv_indev_data_t *data)
 
 static bool _fts_touch_read(lv_indev_data_t *data)
 {
+    exo_ui_poll_record(&touch_poll_timing, get_tmr_us());
     touch_sample=IO_UNKNOWN;touch_origin.gesture.released=IO_UNKNOWN;
 #ifdef EXO_R228_PROFILE14_LAB
     if(!exo_usb_linux_direct14_assets_idle()){
@@ -1120,16 +1127,16 @@ console:
 		if (jc_pad->lstick_x <= jc_drv_ctx.cx_max && jc_pad->lstick_x >= jc_drv_ctx.cx_min)
 			jc_drv_ctx.pos_x += 0;
 		else if (jc_pad->lstick_x > jc_drv_ctx.cx_max)
-			jc_drv_ctx.pos_x += ((jc_pad->lstick_x - jc_drv_ctx.cx_max) / 30);
+			jc_drv_ctx.pos_x += ((jc_pad->lstick_x - jc_drv_ctx.cx_max) / JC_CURSOR_DIV);
 		else
-			jc_drv_ctx.pos_x -= ((jc_drv_ctx.cx_min - jc_pad->lstick_x) / 30);
+			jc_drv_ctx.pos_x -= ((jc_drv_ctx.cx_min - jc_pad->lstick_x) / JC_CURSOR_DIV);
 
 		// Left stick Y.
 		if (jc_pad->lstick_y <= jc_drv_ctx.cy_max && jc_pad->lstick_y >= jc_drv_ctx.cy_min)
 			jc_drv_ctx.pos_y += 0;
 		else if (jc_pad->lstick_y > jc_drv_ctx.cy_max)
 		{
-			s16 val = (jc_pad->lstick_y - jc_drv_ctx.cy_max) / 30;
+			s16 val = (jc_pad->lstick_y - jc_drv_ctx.cy_max) / JC_CURSOR_DIV;
 			// Hoag has inverted Y axis.
 			if (jc_pad->sio_mode)
 				val *= -1;
@@ -1137,7 +1144,7 @@ console:
 		}
 		else
 		{
-			s16 val = (jc_drv_ctx.cy_min - jc_pad->lstick_y) / 30;
+			s16 val = (jc_drv_ctx.cy_min - jc_pad->lstick_y) / JC_CURSOR_DIV;
 			// Hoag has inverted Y axis.
 			if (jc_pad->sio_mode)
 				val *= -1;
@@ -1150,16 +1157,16 @@ console:
 		if (jc_pad->rstick_x <= jc_drv_ctx.cx_max && jc_pad->rstick_x >= jc_drv_ctx.cx_min)
 			jc_drv_ctx.pos_x += 0;
 		else if (jc_pad->rstick_x > jc_drv_ctx.cx_max)
-			jc_drv_ctx.pos_x += ((jc_pad->rstick_x - jc_drv_ctx.cx_max) / 30);
+			jc_drv_ctx.pos_x += ((jc_pad->rstick_x - jc_drv_ctx.cx_max) / JC_CURSOR_DIV);
 		else
-			jc_drv_ctx.pos_x -= ((jc_drv_ctx.cx_min - jc_pad->rstick_x) / 30);
+			jc_drv_ctx.pos_x -= ((jc_drv_ctx.cx_min - jc_pad->rstick_x) / JC_CURSOR_DIV);
 
 		// Right stick Y.
 		if (jc_pad->rstick_y <= jc_drv_ctx.cy_max && jc_pad->rstick_y >= jc_drv_ctx.cy_min)
 			jc_drv_ctx.pos_y += 0;
 		else if (jc_pad->rstick_y > jc_drv_ctx.cy_max)
 		{
-			s16 val = (jc_pad->rstick_y - jc_drv_ctx.cy_max) / 30;
+			s16 val = (jc_pad->rstick_y - jc_drv_ctx.cy_max) / JC_CURSOR_DIV;
 			// Hoag has inverted Y axis.
 			if (jc_pad->sio_mode)
 				val *= -1;
@@ -1167,7 +1174,7 @@ console:
 		}
 		else
 		{
-			s16 val = (jc_drv_ctx.cy_min - jc_pad->rstick_y) / 30;
+			s16 val = (jc_drv_ctx.cy_min - jc_pad->rstick_y) / JC_CURSOR_DIV;
 			// Hoag has inverted Y axis.
 			if (jc_pad->sio_mode)
 				val *= -1;
@@ -1283,6 +1290,7 @@ console:
 
 static bool _jc_virt_mouse_read(lv_indev_data_t *data)
 {
+    exo_ui_poll_record(&pad_poll_timing, get_tmr_us());
     pad_sample=IO_UNKNOWN;pad_origin.gesture.released=IO_UNKNOWN;
 #ifdef EXO_R228_PROFILE14_LAB
     if(!exo_usb_linux_direct14_assets_idle()){
