@@ -90,32 +90,44 @@ class ObsidianGeometry(unittest.TestCase):
         # a minimal LVGL label model, including every route and invalid IDs.
         detail = "static const char *_exo_root_detail(" + function(GUI, "static const char *_exo_root_detail") + "\n}\n"
         select = "static void _exo_root_select(" + function(GUI, "static void _exo_root_select") + "\n}\n"
+        reflow = "static void _exo_inspector_reflow(" + function(GUI, "static void _exo_inspector_reflow") + "\n}\n"
         preamble = r"""
 #include <assert.h>
 #include <stddef.h>
 #include <string.h>
 #include "registry/root_routes.h"
-typedef struct { const char *text; } lv_obj_t;
+typedef struct { const char *text; int x, y, height; } lv_obj_t;
 static lv_obj_t *exo_root_rows[EXO_LEGACY_COUNT];
 static unsigned exo_root_last[EXO_ROOT_COUNT];
-static struct { lv_obj_t *title, *summary, *details; } exo_root_inspector[EXO_ROOT_COUNT];
-static unsigned updates;
+static struct { lv_obj_t *title, *summary, *details, *page, *count, *hint; } exo_root_inspector[EXO_ROOT_COUNT];
+static unsigned updates, resets;
+static void lv_obj_set_pos(lv_obj_t *obj, int x, int y) { obj->x=x; obj->y=y; }
+static int lv_obj_get_height(lv_obj_t *obj) { return obj->height; }
+static lv_obj_t *lv_page_get_scrl(lv_obj_t *page) { return page; }
+static void lv_page_set_scrl_height(lv_obj_t *page, int h) { page->height=h; }
+static void lv_obj_set_y(lv_obj_t *obj, int y) { obj->y=y; ++resets; }
+#define USE_LV_ANIMATION 0
 static void lv_label_set_text(lv_obj_t *obj, const char *text)
 {
     assert(obj && text && *text);
     obj->text = text;
+    obj->height = 24 + (int)strlen(text) / 20 * 24;
     ++updates;
 }
 """
         harness = r"""
 int main(void)
 {
-    static lv_obj_t rows[EXO_LEGACY_COUNT], labels[EXO_ROOT_COUNT][3];
+    static lv_obj_t rows[EXO_LEGACY_COUNT], labels[EXO_ROOT_COUNT][5], pages[EXO_ROOT_COUNT];
     for (unsigned i = 0; i < EXO_LEGACY_COUNT; ++i) exo_root_rows[i] = &rows[i];
     for (unsigned i = 1; i < EXO_ROOT_COUNT; ++i) {
         exo_root_inspector[i].title = &labels[i][0];
         exo_root_inspector[i].summary = &labels[i][1];
         exo_root_inspector[i].details = &labels[i][2];
+        exo_root_inspector[i].count = &labels[i][3];
+        exo_root_inspector[i].hint = &labels[i][4];
+        exo_root_inspector[i].page = &pages[i];
+        labels[i][3].height = labels[i][4].height = 24;
     }
 #define CHECK(root, id, name, description) do { \
     unsigned slot = root - EXO_ROOT_HOME; \
@@ -140,18 +152,42 @@ int main(void)
     _exo_root_select(EXO_PAGE_COUNT, EXO_PAGE_BOOT);
     _exo_root_select(EXO_ROOT_BOOT, EXO_PAGE_COUNT);
     _exo_root_select(~0u, ~0u);
-    assert(updates == before && before == 36);
+    assert(updates == before && before == 36 && resets == 12);
+    for (unsigned i = 1; i < EXO_ROOT_COUNT; ++i) {
+        for (unsigned j = 1; j < 5; ++j)
+            assert(labels[i][j].y >= labels[i][j-1].y + labels[i][j-1].height);
+        assert(pages[i].height >= labels[i][4].y + labels[i][4].height);
+        assert(pages[i].y == 0);
+    }
     return 0;
 }
 """
         with tempfile.TemporaryDirectory() as td:
             source = Path(td) / "inspector.c"
             binary = Path(td) / "inspector"
-            source.write_text(preamble + detail + select + harness)
+            source.write_text(preamble + detail + reflow + select + harness)
             subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra",
                             "-Werror", "-pedantic", "-I" + str(FRONT), str(source),
                             "-o", str(binary)], check=True)
             subprocess.run([str(binary)], check=True)
+
+    def test_r06_independent_inspector_page(self):
+        page = function(GUI, "static lv_obj_t *_exo_inspector_page")
+        root = function(GUI, "static void _exo_create_root_page")
+        flow = function(GUI, "static void _exo_inspector_reflow")
+        self.assertIn("lv_page_create(parent, NULL)", page)
+        self.assertIn("lv_obj_set_size(page, 420, EXO_VIEW_H - 108);", page)
+        self.assertIn("lv_obj_set_pos(page, 610, 96);", page)
+        self.assertIn("_exo_scroll_page(page);", page)
+        self.assertIn("lv_page_set_scroll_propagation(page, false);", page)
+        self.assertIn("_exo_root_text(inspector,", root)
+        self.assertIn("lv_page_set_scrl_height(parent, lv_obj_get_height(parent));", root)
+        self.assertIn("lv_page_get_scrl(page)", flow)
+        self.assertIn("lv_obj_get_height(labels[i])", flow)
+        self.assertIn("lv_page_set_scrl_height(page, y + 8);", flow)
+        self.assertIn("lv_obj_set_y(scrl, 0);", flow)
+        self.assertLessEqual(610 + 420, 1040)
+        self.assertLessEqual(96 + 688 - 108, 688)
 
     def test_r2_management_rows(self):
         body = function(GUI, "static void _create_tab_management")
