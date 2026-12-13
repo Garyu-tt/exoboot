@@ -7,6 +7,8 @@ on:
       - 'exoboot/**'
       - 'nyx/**'
       - 'tests/exoboot_linux_direct14*.c'
+      - 'tests/exoboot_meapi_link.c'
+      - 'tests/test_linux_direct14*.py'
       - 'tests/test_meapi_linux_direct14*.py'
       - 'tools/exoboot/meapi_admin.py'
   pull_request:
@@ -16,6 +18,8 @@ on:
       - 'exoboot/**'
       - 'nyx/**'
       - 'tests/exoboot_linux_direct14*.c'
+      - 'tests/exoboot_meapi_link.c'
+      - 'tests/test_linux_direct14*.py'
       - 'tests/test_meapi_linux_direct14*.py'
       - 'tools/exoboot/meapi_admin.py'
 permissions:
