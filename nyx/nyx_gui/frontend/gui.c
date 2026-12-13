@@ -36,6 +36,7 @@
 #include <libs/lvgl/lv_draw/lv_draw_line.h>
 #include <mem/heap.h>
 #include <thermal/tmp451.h>
+#include <thermal/fan.h>
 #include <soc/clock.h>
 #include "widgets/ipmi_settings.h"
 #include "widgets/ipmi_store.h"
@@ -4884,13 +4885,18 @@ static void _exo_home_render(void)
 	_exo_status_set_text(exo_home_poll, text);
 	if (exo_home_hw)
 	{
-		char cpu[24], sys[24], emc[24], pcb[24];
+		char cpu[24], sys[24], emc[24], pcb[24], fan[24], rpm[24];
+		u32 duty, speed;
+		if (fan_telemetry_duty(&duty)) s_printf(fan, "%u%%", (duty * 100u + 118u) / 236u);
+		else s_printf(fan, "N/A");
+		if (fan_telemetry_rpm(&speed)) s_printf(rpm, "%u", speed);
+		else s_printf(rpm, "N/A");
 		_exo_home_format_clock(cpu, exo_home_cpu_khz);
 		_exo_home_format_clock(sys, exo_home_sclk_khz);
 		_exo_home_format_clock(emc, exo_home_emc_khz);
 		if (exo_home_pcb == EXO_HOME_MISSING) s_printf(pcb, "N/A");
 		else s_printf(pcb, "%d C", exo_home_pcb);
-		s_printf(text, "CPU clock: %s\nSCLK: %s\nEMC clock: %s\nPCB temp: %s", cpu, sys, emc, pcb);
+		s_printf(text, "CPU: %s | SCLK: %s\nEMC: %s | PCB: %s\nFan command: %s | RPM: %s", cpu, sys, emc, pcb, fan, rpm);
 		_exo_status_set_text(exo_home_hw, text);
 	}
 }
@@ -5702,6 +5708,11 @@ void nyx_load_and_run()
 #endif
             _exo_boot_confirm_tick();
             _exo_passive_tick();
+			bool tach_allowed = exo_tabview && lv_tabview_get_tab_act(exo_tabview) == EXO_ROOT_HOME;
+#ifdef EXO_R228_PROFILE14_LAB
+			tach_allowed = tach_allowed && exo_usb_linux_direct14_assets_idle();
+#endif
+			fan_telemetry_poll(tach_allowed);
 			usleep(400);
 		}
 	}
@@ -5721,6 +5732,11 @@ void nyx_load_and_run()
 #endif
             _exo_boot_confirm_tick();
             _exo_passive_tick();
+			bool tach_allowed = exo_tabview && lv_tabview_get_tab_act(exo_tabview) == EXO_ROOT_HOME;
+#ifdef EXO_R228_PROFILE14_LAB
+			tach_allowed = tach_allowed && exo_usb_linux_direct14_assets_idle();
+#endif
+			fan_telemetry_poll(tach_allowed);
 
 			minerva_change_freq(FREQ_800);   // Takes 80 us.
 			usleep(125); // Min 20us.
