@@ -5,7 +5,7 @@ from pathlib import Path
 from meapi_usb import encode, HELLO, REQUEST, SLOT
 from meapi_screen import reply
 from usb_snapshot import select_interface
-from meapi_telemetry import decode_snapshot, decode_history, METRICS
+from meapi_telemetry import decode_snapshot, decode_snapshot_page, decode_history, METRICS
 
 def sign(key,nonce,gen,seq,body):
     if len(key)!=32 or len(nonce)!=32 or not 4<=len(body)<=480:
@@ -183,12 +183,32 @@ class Client:
         if len(data)!=8:raise ValueError("invalid info response")
         samples,can_power=struct.unpack("<II",data)
         return rev,route,samples,can_power
+    def _telemetry_finish_pages(self, first):
+        rows=list(first['metrics'])
+        now=first['device_ms']
+        while len(rows)<first['total']:
+            page=decode_snapshot_page(self.request(words(0x21c,4,len(rows),first['generation'])),
+                                      len(rows),first['generation'])
+            rows.extend(page['metrics'])
+            now=page['device_ms']
+        return {'version':4,'device_ms':now,'metrics':rows}
     def telemetry_snapshot(self):
         version=getattr(self,'_telemetry_version',None)
+        if version==4:
+            return self._telemetry_finish_pages(decode_snapshot_page(self.request(words(0x21c,4,0,0)),0))
         if version is not None:
             snapshot=decode_snapshot(self.request(words(0x21c,version) if version>1 else words(0x21c)))
             if snapshot['version']!=version:raise ValueError('unexpected snapshot version')
             return snapshot
+        # Only the initial negotiation may fall back. A failed continuation
+        # never returns a partial snapshot or silently downgrades the schema.
+        try:
+            first=decode_snapshot_page(self.request(words(0x21c,4,0,0)),0)
+        except CommandRejected as exc:
+            if exc.status not in (2,3):raise
+        else:
+            self._telemetry_version=4
+            return self._telemetry_finish_pages(first)
         for candidate in (3,2,1):
             try:
                 snapshot=decode_snapshot(self.request(words(0x21c,candidate) if candidate>1 else words(0x21c)))
