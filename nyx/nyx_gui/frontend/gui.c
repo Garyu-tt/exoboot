@@ -160,9 +160,9 @@ static void _exo_home_sample(void);
 static struct exo_tm_registry exo_telemetry;
 static struct exo_tm_engine exo_telemetry_engine;
 
-static u32 _exo_telemetry_snapshot(u8 *out,u32 cap)
+static u32 _exo_telemetry_snapshot(u32 version,u8 *out,u32 cap)
 {
-    return (u32)exo_tm_wire_snapshot(&exo_telemetry,get_tmr_ms(),out,cap);
+    return (u32)exo_tm_wire_snapshot_version(&exo_telemetry,version,get_tmr_ms(),out,cap);
 }
 static u32 _exo_telemetry_history(u32 id,u32 age,u32 limit,u32 anchor,u8 *out,u32 cap)
 {
@@ -5033,6 +5033,56 @@ static void _exo_home_render(void)
 
 /* Share the existing five-second status cadence; checked I2C reads
  * distinguish missing samples from genuine zero. No fan policy changes. */
+static int32_t _exo_tm_u64(u64 value)
+{
+    return value <= INT32_MAX ? (int32_t)value : EXO_TM_NA;
+}
+static void _exo_tm_passive_sample(u32 now)
+{
+    static sdmmc_io_totals_t prev[2];
+    static exo_usb_link_stats_t old_usb;
+    static u32 stamp;
+    static bool have, have_disk[2];
+    u32 elapsed=now-stamp;
+    heap_monitor_t heap;
+    heap_monitor(&heap,false);
+#define TM(id,value) exo_tm_publish(&exo_telemetry,id,now,value)
+    TM(EXO_TM_HEAP_USED_KIB,_exo_tm_u64(heap.used/1024));
+    TM(EXO_TM_HEAP_SPAN_KIB,_exo_tm_u64(heap.total/1024));
+    u32 ram=MC(MC_EMEM_CFG);
+    TM(EXO_TM_DRAM_CONFIG_MIB,ram&&ram<=8192?(int32_t)ram:EXO_TM_NA);
+    TM(EXO_TM_VPR_MIB,_exo_tm_u64(MC(MC_VIDEO_PROTECT_SIZE_MB)));
+    bool inserted=sdmmc_get_sd_inserted();
+    TM(EXO_TM_SD_MIB,inserted&&sd_get_card_initialized()&&sd_storage.initialized&&sd_storage.sec_cnt?
+        _exo_tm_u64(sd_storage.sec_cnt>>11):EXO_TM_NA);
+    TM(EXO_TM_EMMC_MIB,emmc_storage.initialized&&emmc_storage.sec_cnt?
+        _exo_tm_u64(emmc_storage.sec_cnt>>11):EXO_TM_NA);
+    u32 duty=0;
+    bool duty_valid=fan_telemetry_duty(&duty);
+    TM(EXO_TM_FAN_PERCENT,duty_valid?(int32_t)((duty*100u+118u)/236u):EXO_TM_NA);
+    TM(EXO_TM_FAN_RPM,exo_home_fan_valid&&duty_valid&&duty==exo_home_fan_duty&&
+        (u32)(get_tmr_us()-exo_home_fan_stamp)<100000u?_exo_tm_u64(exo_home_fan_rpm):EXO_TM_NA);
+    for(unsigned i=0;i<2;i++){
+        sdmmc_io_totals_t current;
+        unsigned base=i?EXO_TM_EMMC_READ_KIB_S:EXO_TM_SD_READ_KIB_S;
+        bool ok=sdmmc_storage_io_totals(i?SDMMC_4:SDMMC_1,&current);
+        TM(base,ok&&have_disk[i]?_exo_tm_u64(exo_storage_rate(prev[i].read_sectors,current.read_sectors,elapsed)):EXO_TM_NA);
+        TM(base+1,ok&&have_disk[i]?_exo_tm_u64(exo_storage_rate(prev[i].write_sectors,current.write_sectors,elapsed)):EXO_TM_NA);
+        if(ok)prev[i]=current;
+        have_disk[i]=ok;
+    }
+    exo_usb_link_stats_t usb;
+    exo_usb_link_stats(&usb);
+    TM(EXO_TM_USB_RX_B_S,have?_exo_tm_u64(exo_link_rate(old_usb.rx_bytes,usb.rx_bytes,elapsed)):EXO_TM_NA);
+    TM(EXO_TM_USB_TX_B_S,have?_exo_tm_u64(exo_link_rate(old_usb.tx_bytes,usb.tx_bytes,elapsed)):EXO_TM_NA);
+    TM(EXO_TM_USB_ERRORS,_exo_tm_u64(usb.bulk_errors));
+    TM(EXO_TM_SAMPLER_LAST_US,exo_telemetry_engine.started?_exo_tm_u64(exo_telemetry_engine.last_us):EXO_TM_NA);
+    TM(EXO_TM_SAMPLER_PEAK_US,exo_telemetry_engine.started?_exo_tm_u64(exo_telemetry_engine.peak_us):EXO_TM_NA);
+    TM(EXO_TM_SAMPLER_OVERRUNS,_exo_tm_u64(exo_telemetry_engine.overruns));
+    old_usb=usb;stamp=now;have=true;
+#undef TM
+}
+
 static void _exo_home_sample(void)
 {
 	u8 temp = 0;
@@ -5089,6 +5139,7 @@ static void _exo_home_sample(void)
 	exo_home_cpu_khz = cpu.state == EXO_TM_VALID ? (u32)cpu.value : 0;
 	exo_home_sclk_khz = sys.state == EXO_TM_VALID ? (u32)sys.value : 0;
 	exo_home_emc_khz = emc.state == EXO_TM_VALID ? (u32)emc.value : 0;
+	if (allowed) _exo_tm_passive_sample(now);
 	_exo_home_render();
 }
 
