@@ -404,10 +404,10 @@ int main(void)
         self.assertIn("lv_obj_set_size(label, width, 24);", label)
         self.assertIn("lv_obj_set_pos(label, x, 4);", label)
         self.assertLessEqual(4 + 24, 32)
-        slots = [(24, 320), (356, 156)]
+        slots = [(12, 198), (214, 138)]
         slots += [(int(x), int(w)) for x, w in re.findall(
             r"_exo_status_label\(header, (\d+), (\d+),", bar)]
-        self.assertEqual(len(slots), 5)
+        self.assertEqual(len(slots), 9)
         for (x, width), (next_x, _) in zip(slots, slots[1:]):
             self.assertLessEqual(x + width, next_x)
         self.assertLessEqual(sum(slots[-1]), 1280)
@@ -422,6 +422,15 @@ int main(void)
         self.assertIn("strcmp(lv_label_get_text(obj), text)", changed)
         self.assertNotIn("malloc(", update)
         self.assertNotIn("lv_obj_realign(", update)
+        self.assertIn("_exo_status_update_links();", update)
+        self.assertIn('_exo_status_label(header, 358, 80, "WiFi --");', bar)
+        self.assertIn('_exo_status_label(header, 442, 52, "BT ?");', bar)
+        self.assertIn('_exo_status_label(header, 648, 76, "IPMI ?");', bar)
+        self.assertIn("exo_link_service_state(exo_passive_trial, exo_passive_live, exo_mux_trial)", GUI)
+        links = GUI.split("static void _exo_status_update_links(void)\n{", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn("_exo_status_set_text(exo_status_links,", links)
+        self.assertNotIn("exo_usb_passive_poll(", links)
+        self.assertNotIn("sd_mount(", links)
 
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
