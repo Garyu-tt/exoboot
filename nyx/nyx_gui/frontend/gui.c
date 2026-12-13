@@ -30,6 +30,7 @@
 #include "widgets/wlan_draft_add.h"
 #include "widgets/wlan_draft_scan.h"
 #include "widgets/input_origin.h"
+#include "widgets/stick_nav.h"
 #include "widgets/ipmi_settings.h"
 #include "widgets/ipmi_store.h"
 #include "gui_emummc_tools.h"
@@ -119,6 +120,9 @@ typedef struct _jc_lv_driver_t
 	u32 console_timeout;
 	u32 dpad_previous;
 	u32 dpad_time;
+	unsigned stick_direction;
+	u32 inspector_scroll_time;
+	bool confirm_previous;
 	lv_obj_t *dpad_focus; /* Identity only; validate with live hit testing before use. */
 	bool dpad_block_press;
 	bool back_held;
@@ -808,9 +812,12 @@ static bool _exo_scroll_dpad_target(exo_focus_search_t *q)
 static bool _exo_root_dpad_target(lv_obj_t *current, int dx, int dy, lv_obj_t **target);
 static bool _exo_root_focus_preview(lv_obj_t *target);
 
-static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
+static bool _exo_native_stick_scope(void);
+static bool _exo_native_seed_focus(void);
+static void _exo_native_inspector_scroll(int step);
+
+static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad, u32 direction)
 {
-	u32 direction = pad->buttons & JC_BTNS_DIRECTION_PAD;
 	u32 now = get_tmr_ms();
 	bool changed = direction != jc_drv_ctx.dpad_previous;
 	jc_drv_ctx.dpad_previous = direction;
@@ -819,8 +826,8 @@ static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
 	if (!changed && (u32)(now - jc_drv_ctx.dpad_time) < 150)
 		return false;
 	jc_drv_ctx.dpad_time = now;
-	int dx = (int)pad->right - (int)pad->left;
-	int dy = (int)pad->down - (int)pad->up;
+	int dx = !!(direction & (1u << 18)) - !!(direction & (1u << 19));
+	int dy = !!(direction & (1u << 16)) - !!(direction & (1u << 17));
 	if (dx && dy) dy = 0;
 	if (!dx && !dy) return false;
 	exo_focus_search_t q = {
@@ -895,6 +902,8 @@ static bool _jc_virt_mouse_read_raw(lv_indev_data_t *data)
     }else if(virtual_last){
         jc_drv_ctx.calibration_step=0;
         jc_drv_ctx.dpad_previous=0;
+        jc_drv_ctx.stick_direction=0;
+        jc_drv_ctx.confirm_previous=false;
         jc_drv_ctx.dpad_block_press=false;
         jc_drv_ctx.back_held=false;
         _exo_clear_focus();
@@ -908,6 +917,8 @@ static bool _jc_virt_mouse_read_raw(lv_indev_data_t *data)
 	if (!jc_pad)
 	{
 		jc_drv_ctx.dpad_previous = 0;
+		jc_drv_ctx.stick_direction = 0;
+		jc_drv_ctx.confirm_previous = false;
 		_exo_clear_focus();
 		jc_drv_ctx.dpad_block_press = false;
 		jc_drv_ctx.back_held = false;
@@ -1030,9 +1041,42 @@ console:
 		return false;
 	}
 
-	// Calculate new cursor position.
+	bool confirm = jc_pad->a || jc_pad->zl || jc_pad->zr;
+	bool held_or_released = confirm || jc_drv_ctx.confirm_previous;
+	jc_drv_ctx.confirm_previous = confirm;
+	bool native = _exo_native_stick_scope();
+	u32 direction = jc_pad->buttons & JC_BTNS_DIRECTION_PAD;
+	// Calculate new cursor position only for legacy pages and dialogs.
 	int old_x = jc_drv_ctx.pos_x, old_y = jc_drv_ctx.pos_y;
-	if (!n_cfg.jc_force_right)
+	if (native)
+	{
+		bool connected = n_cfg.jc_force_right ? jc_pad->conn_r : jc_pad->conn_l;
+		int x = n_cfg.jc_force_right ? jc_pad->rstick_x : jc_pad->lstick_x;
+		int y = n_cfg.jc_force_right ? jc_pad->rstick_y : jc_pad->lstick_y;
+		x -= (jc_drv_ctx.cx_min + jc_drv_ctx.cx_max) / 2;
+		y -= (jc_drv_ctx.cy_min + jc_drv_ctx.cy_max) / 2;
+		if (!jc_pad->sio_mode) y = -y;
+		jc_drv_ctx.stick_direction = connected && !held_or_released && !jc_pad->b ?
+			exo_stick_direction(x, y, jc_drv_ctx.stick_direction) : 0;
+		if (!direction) direction = jc_drv_ctx.stick_direction << 16;
+		if (held_or_released || jc_pad->b) direction = 0;
+		/* Seed only on explicit navigation input; never move a held A. */
+		if (direction && !_exo_native_seed_focus()) direction = 0;
+		if (!direction && !held_or_released && !jc_pad->b &&
+		    !n_cfg.jc_force_right && jc_pad->conn_r &&
+		    (u32)(now - jc_drv_ctx.inspector_scroll_time) >= 40)
+		{
+			int ry = (int)jc_pad->rstick_y - 0x800;
+			if (!jc_pad->sio_mode) ry = -ry;
+			int step = exo_stick_read_step(ry);
+			if (step)
+			{
+				_exo_native_inspector_scroll(step);
+				jc_drv_ctx.inspector_scroll_time = now;
+			}
+		}
+	}
+	else if (!n_cfg.jc_force_right)
 	{
 		// Left stick X.
 		if (jc_pad->lstick_x <= jc_drv_ctx.cx_max && jc_pad->lstick_x >= jc_drv_ctx.cx_min)
@@ -1093,10 +1137,10 @@ console:
 		}
 	}
 
-	bool confirm = jc_pad->a || jc_pad->zl || jc_pad->zr;
-	if (old_x != jc_drv_ctx.pos_x || old_y != jc_drv_ctx.pos_y)
+	if (!native) jc_drv_ctx.stick_direction = 0;
+	if (!native && (old_x != jc_drv_ctx.pos_x || old_y != jc_drv_ctx.pos_y))
 	{
-		if (jc_drv_ctx.dpad_focus && confirm)
+		if (jc_drv_ctx.dpad_focus && held_or_released)
 		{
 			/* A held confirm cannot retarget a different button. */
 			jc_drv_ctx.pos_x = old_x;
@@ -1105,7 +1149,7 @@ console:
 		else
 			_exo_clear_focus();
 	}
-	bool dpad_moved = _exo_dpad_move(jc_pad);
+	bool dpad_moved = _exo_dpad_move(jc_pad, held_or_released ? 0 : direction);
 
 	// Ensure value inside screen limits.
 	if (jc_drv_ctx.pos_x < 0)
@@ -1134,7 +1178,7 @@ console:
 	data->point.x = jc_drv_ctx.pos_x;
 	data->point.y = jc_drv_ctx.pos_y;
 
-	// D-pad focus uses an outline; the analog stick retains its pointer.
+	// Native root navigation uses an outline; legacy pages retain their pointer.
 	if (jc_drv_ctx.dpad_focus)
 	{
 		lv_indev_set_cursor(jc_drv_ctx.indev_jc, NULL);
@@ -4808,6 +4852,53 @@ static unsigned _exo_shell_id(lv_obj_t *obj)
 	for (unsigned i = 0; i < EXO_LEGACY_COUNT; ++i)
 		if (exo_root_rows[i] == obj) return i;
 	return EXO_PAGE_COUNT;
+}
+
+/* Native stick mode is intentionally limited to the five root landing
+ * pages. A live sidebar hit is required so a modal cannot be bypassed. */
+static bool _exo_native_stick_scope(void)
+{
+	if (!exo_tabview || close_btn || _exo_detail_window_target()) return false;
+	unsigned active = lv_tabview_get_tab_act(exo_tabview);
+	return active >= EXO_ROOT_HOME && active < EXO_PAGE_COUNT &&
+	       _exo_shell_target_live(exo_nav[active]);
+}
+
+static bool _exo_native_seed_focus(void)
+{
+	if (!_exo_native_stick_scope()) return false;
+	lv_obj_t *current = _exo_live_hit(jc_drv_ctx.pos_x, jc_drv_ctx.pos_y);
+	unsigned id = _exo_shell_id(current);
+	if (id < EXO_PAGE_COUNT && _exo_shell_target_live(current)) return true;
+	unsigned active = lv_tabview_get_tab_act(exo_tabview);
+	lv_obj_t *nav = exo_nav[active];
+	lv_area_t a;
+	lv_obj_get_coords(nav, &a);
+	jc_drv_ctx.pos_x = (a.x1 + a.x2) / 2;
+	jc_drv_ctx.pos_y = (a.y1 + a.y2) / 2;
+	jc_drv_ctx.dpad_focus = nav;
+	return true;
+}
+
+static void _exo_native_inspector_scroll(int step)
+{
+	if (!_exo_native_stick_scope()) return;
+	unsigned active = lv_tabview_get_tab_act(exo_tabview);
+	lv_obj_t *page = exo_root_inspector[active - EXO_ROOT_HOME].page;
+	if (!page || !_exo_find_live(lv_scr_act(), page)) return;
+	lv_area_t a;
+	lv_obj_get_coords(page, &a);
+	lv_obj_t *hit = _exo_live_hit((a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2);
+	if (!hit || !_exo_find_live(page, hit)) return;
+	lv_obj_t *scrl = lv_page_get_scrl(page);
+	int range = lv_obj_get_height(scrl) - lv_obj_get_height(page);
+	int current = -lv_obj_get_y(scrl);
+	int next = exo_stick_scroll_clamp(current, step, range);
+	if (next == current) return;
+#if USE_LV_ANIMATION
+	lv_anim_del(scrl, (lv_anim_fp_t)lv_obj_set_y);
+#endif
+	lv_obj_set_y(scrl, -next);
 }
 
 static bool _exo_root_dpad_target(lv_obj_t *current, int dx, int dy, lv_obj_t **target)
