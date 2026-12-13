@@ -98,9 +98,21 @@ static void restored(void)
     assert(!(GATE&MASK)&&(RESET&MASK)&&SOURCE==0x12345678);
     assert(enables==1&&disables==1);
 }
-int main(void)
+int main(int argc,char **argv)
 {
     actmon_diag_sample_t s;
+    (void)argv;
+    if(argc>1){
+        setup(0,1,0);
+        assert(actmon_diag_begin()==ACTMON_DIAG_PENDING);
+        SOURCE=0x87654321;
+        assert(actmon_diag_poll(&s)==ACTMON_DIAG_RESTORE_FAILED);
+        assert(!s.valid_mask&&!disables&&SOURCE==0x87654321);
+        assert(actmon_diag_cancel()==ACTMON_DIAG_RESTORE_FAILED);
+        assert(actmon_diag_begin()==ACTMON_DIAG_RESTORE_FAILED);
+        puts("PASS: foreign clock change quarantines without resetting another owner");
+        return 0;
+    }
     assert(actmon_diag_capture(NULL)==ACTMON_DIAG_INVALID);
     for(unsigned g=0;g<2;g++)for(unsigned r=0;r<2;r++){
         if(!g&&r)continue;
@@ -127,6 +139,43 @@ int main(void)
     assert(actmon_diag_capture(&s)==ACTMON_DIAG_OK);
     assert(s.valid_mask==(ACTMON_DIAG_CPU|ACTMON_DIAG_MC)&&s.bpmp==0);
     restored();
+    /* Cooperative windows cross timer wrap and never sleep during polling. */
+    for(unsigned i=0;i<1000;i++){
+        setup(0,1,0);
+        assert(actmon_diag_begin()==ACTMON_DIAG_PENDING);
+        assert(actmon_diag_begin()==ACTMON_DIAG_BUSY);
+        u32 hidden=0xdeadbeef;
+        assert(!actmon_read_existing_count(ACTMON_DEV_CPU,&hidden)&&hidden==0xdeadbeef);
+        for(unsigned step=0;step<40;step++){
+            assert(actmon_diag_poll(&s)==ACTMON_DIAG_PENDING);
+            assert(!s.valid_mask&&!sleeps&&!disables);
+            time_us+=1000;
+        }
+        COUNT(ACTMON_DEV_CPU)=123;
+        COUNT(ACTMON_DEV_BPMP)=456;
+        COUNT(ACTMON_DEV_MC_ALL)=789;
+        assert(actmon_diag_poll(&s)==ACTMON_DIAG_OK);
+        assert(s.valid_mask==7&&s.cpu==123&&s.bpmp==456&&s.mc==789);
+        restored();
+        assert(!sleeps);
+        assert(actmon_diag_poll(&s)==ACTMON_DIAG_INVALID&&!s.valid_mask);
+        assert(actmon_diag_cancel()==ACTMON_DIAG_OK&&disables==1);
+    }
+    setup(0,1,0);
+    assert(actmon_diag_begin()==ACTMON_DIAG_PENDING);
+    assert(actmon_diag_cancel()==ACTMON_DIAG_OK);
+    restored();
+    assert(!sleeps);
+    setup(0,1,0);
+    assert(actmon_diag_begin()==ACTMON_DIAG_PENDING);
+    time_us+=60001u;
+    assert(actmon_diag_poll(&s)==ACTMON_DIAG_INVALID&&!s.valid_mask);
+    restored();
+    setup(0,1,0);
+    assert(actmon_diag_begin()==ACTMON_DIAG_PENDING);
+    time_us+=60000u;
+    assert(actmon_diag_poll(&s)==ACTMON_DIAG_OK);
+    restored();
     setup(0,1,6);
     assert(actmon_diag_capture(&s)==ACTMON_DIAG_RESTORE_FAILED);
     assert(!s.valid_mask&&enables==1&&disables==1);
@@ -135,7 +184,7 @@ int main(void)
     setup(0,1,0);
     assert(actmon_diag_capture(&s)==ACTMON_DIAG_RESTORE_FAILED);
     assert(!enables&&!disables&&!sleeps);
-    puts("PASS: 1000 successful scoped captures, 3 busy states, 4 invalid paths, partial overflow, restoration failure and quarantine");
+    puts("PASS: 1000 synchronous captures, 1000 cooperative captures, 40000 pending polls, cancel, deadline, wrap and quarantine");
     return 0;
 }
 """,
@@ -155,6 +204,7 @@ def main():
                         str(d / "actmon.c"), str(d / "test.c"), "-o", str(d / "test")],
                        check=True)
         subprocess.run([str(d / "test")], check=True)
+        subprocess.run([str(d / "test"), "lost"], check=True)
 
 if __name__ == "__main__":
     main()
