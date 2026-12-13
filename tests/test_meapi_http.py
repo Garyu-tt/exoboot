@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools/exoboot"))
 from meapi_http import GatewayView,PPM_HEADER,WIDTH,HEIGHT,start_gateway,stop_gateway,ppm_to_png
 from meapi_reconnect import SessionState
-from meapi_telemetry import decode_snapshot,decode_history,NA
+from meapi_telemetry import decode_snapshot,decode_snapshot_page,decode_history,NA
 RAW=PPM_HEADER+bytes((17,33,65))*(WIDTH*HEIGHT)
 class HTTPTests(unittest.TestCase):
     def setUp(self):
@@ -76,6 +76,19 @@ class HTTPTests(unittest.TestCase):
         for version in (1,2,4):
             with self.assertRaises(ValueError):
                 decode_snapshot((0,version,len(raw),raw))
+    def test_v4_telemetry_pages(self):
+        def frame(start,count,generation):
+            raw=struct.pack("<6I",4,31,start,count,generation,100)+b"".join(
+                struct.pack("<IIiI",i,90,i,1) for i in range(start,start+count))
+            return (0,4,len(raw),raw)
+        first=decode_snapshot_page(frame(0,29,7),0)
+        last=decode_snapshot_page(frame(29,2,7),29,7)
+        self.assertEqual([r["id"] for r in first["metrics"]+last["metrics"]],list(range(31)))
+        self.assertEqual(last["metrics"][-1]["name"],"ACTMON BPMP weighted count")
+        for bad,offset,anchor in ((frame(29,2,8),29,7),(frame(29,2,7),28,7),
+                                  (frame(0,28,7),0,None),(frame(0,30,7),0,None)):
+            with self.assertRaises(ValueError):
+                decode_snapshot_page(bad,offset,anchor)
     def test_local_access_and_scope(self):
         self.assertEqual(self.server.server_address[0],"127.0.0.1")
         self.assertEqual(self.req("/api/v1/status")[0],200)
