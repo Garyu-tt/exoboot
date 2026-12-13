@@ -2148,6 +2148,18 @@ static void _exo_row_palette(lv_style_t *normal, lv_style_t *active)
 	}
 }
 
+/* Shared console-menu palette. Keep legacy command buttons separate:
+ * menu rows are flat, with an accent edge only when active. */
+static void _exo_menu_row_palette(lv_style_t *normal, lv_style_t *active)
+{
+	_exo_row_palette(normal, active);
+	normal->body.opa = LV_OPA_TRANSP;
+	normal->body.border.width = 0;
+	normal->body.radius = 0;
+	active->body.radius = 0;
+	active->body.border.part = LV_BORDER_LEFT;
+	active->body.border.width = 3;
+}
 
 static lv_obj_t *_boot_button(lv_obj_t *parent, int x, int y, int width,
                               const char *label, lv_action_t action)
@@ -2590,7 +2602,7 @@ void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 	lv_page_set_scrl_layout(parent, LV_LAYOUT_OFF);
 	lv_page_set_scrl_fit(parent, false, false);
 	lv_page_set_scrl_height(parent, 592);
-	_exo_row_palette(&exo_normal, &exo_pressed);
+	_exo_menu_row_palette(&exo_normal, &exo_pressed);
 	lv_style_copy(&exo_disabled, &exo_normal);
 	exo_disabled.body.opa = LV_OPA_COVER;
 	exo_disabled.body.main_color = LV_COLOR_HEX(EXO_DISABLED);
@@ -2648,9 +2660,20 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
 	lv_obj_set_style(text, &exo_row_text);
 	lv_label_set_recolor(text, true);
 	lv_label_set_static_text(text, label);
-	lv_obj_align(text, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
+	/* Retain the title as the sole child: several existing callbacks read
+	 * or replace lv_obj_get_child(button, NULL) as the command identity.
+	 * A noninteractive sibling draws the short line within the row. */
 	if (description)
 	{
+		lv_obj_align(text, NULL, LV_ALIGN_IN_TOP_LEFT, 12, 2);
+		lv_obj_t *brief = lv_label_create(parent, NULL);
+		lv_obj_set_style(brief, &exo_sub);
+		lv_label_set_recolor(brief, true);
+		lv_label_set_long_mode(brief, LV_LABEL_LONG_CROP);
+		lv_label_set_text(brief, description);
+		lv_obj_set_size(brief, 541, 24);
+		lv_obj_set_pos(brief, x + 12, y + 27);
+		lv_obj_set_click(brief, false);
 		lv_obj_t *detail = lv_label_create(parent, NULL);
 		lv_obj_set_style(detail, &exo_sub);
 		lv_label_set_recolor(detail, true);
@@ -2658,7 +2681,11 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
 		lv_label_set_long_mode(detail, LV_LABEL_LONG_BREAK);
 		lv_obj_set_width(detail, 388);
 		lv_obj_set_pos(detail, 610, y + 3);
+		lv_obj_set_click(detail, false);
 	}
+	else
+		lv_obj_align(text, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
+	_exo_divider(parent, x, y + 56, 565);
 	return button;
 }
 
@@ -4333,12 +4360,7 @@ static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
 	};
 	_Static_assert(sizeof(children) / sizeof(children[0]) == EXO_LEGACY_COUNT, "all legacy routes required");
 	static lv_style_t row_style, row_active;
-	_exo_row_palette(&row_style, &row_active);
-	row_style.body.opa = LV_OPA_TRANSP;
-	row_style.body.border.width = 0;
-	row_style.body.radius = 0;
-	row_active.body.border.width = 0;
-	row_active.body.radius = 0;
+	_exo_menu_row_palette(&row_style, &row_active);
 
 	exo_ui_page(parent, name, summary);
 	/* Vertical boundary between the list and inspector. */
