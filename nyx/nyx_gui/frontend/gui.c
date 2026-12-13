@@ -706,6 +706,9 @@ static void _exo_find_focus(lv_obj_t *obj, exo_focus_search_t *q)
 		_exo_find_focus(child, q);
 }
 
+static bool _exo_root_dpad_target(lv_obj_t *current, int dx, int dy, lv_obj_t **target);
+static bool _exo_root_focus_preview(lv_obj_t *target);
+
 static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
 {
 	u32 direction = pad->buttons & JC_BTNS_DIRECTION_PAD;
@@ -726,15 +729,28 @@ static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
 		.dx = dx, .dy = dy, .score = 0x7FFFFFFF,
 		.current = _exo_live_hit(jc_drv_ctx.pos_x, jc_drv_ctx.pos_y)
 	};
-	_exo_find_focus(lv_layer_top(), &q);
-	_exo_find_focus(lv_scr_act(), &q);
+	bool semantic = _exo_root_dpad_target(q.current, dx, dy, &q.next);
+	if (!semantic)
+	{
+		_exo_find_focus(lv_layer_top(), &q);
+		_exo_find_focus(lv_scr_act(), &q);
+	}
 	if (q.next)
 	{
-		jc_drv_ctx.pos_x = q.next_x;
-		jc_drv_ctx.pos_y = q.next_y;
+		if (!_exo_root_focus_preview(q.next))
+		{
+			_exo_clear_focus();
+			return true;
+		}
+		lv_area_t a;
+		lv_obj_get_coords(q.next, &a);
+		jc_drv_ctx.pos_x = (a.x1 + a.x2) / 2;
+		jc_drv_ctx.pos_y = (a.y1 + a.y2) / 2;
 		jc_drv_ctx.dpad_focus = q.next;
 		exo_setup_focus(q.next);
 	}
+	else if (semantic)
+		return true; /* An unavailable target must not fall through to pointer movement. */
 	else if (_exo_selectable(q.current))
 	{
 		/* Stop at an edge rather than jumping into a different control. */
@@ -2398,6 +2414,9 @@ static lv_res_t _uefi_more_entries(lv_obj_t *btn)
 static lv_obj_t *exo_tabview;
 #include "registry/root_routes.h"
 static lv_obj_t *exo_nav[EXO_PAGE_COUNT];
+static lv_obj_t *exo_root_rows[EXO_LEGACY_COUNT];
+/* Stored as ID + 1, zero means no previous selection. */
+static unsigned exo_root_last[EXO_ROOT_COUNT];
 
 /* Read-only, bounded media inventory. Never auto-boot or create files.
  * Existing emuMMC tools remain a separate native workflow. */
@@ -4358,6 +4377,7 @@ static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
 		lv_obj_set_pos(row, 24, y);
 		((lv_btn_ext_t *)lv_obj_get_ext_attr(row))->idx = children[i].page;
 		lv_btn_set_action(row, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
+		exo_root_rows[children[i].page] = row;
 		_exo_root_text(row, children[i].name, &exo_row_text, 12, 8, 510);
 		_exo_root_text(row, children[i].summary, &exo_sub, 12, 39, 510);
 		_exo_root_text(row, ">", &exo_row_text, 538, 25, 22);
@@ -4371,6 +4391,69 @@ static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
 	_exo_root_text(parent, count_text, &exo_row_text, 622, 245, 376);
 	_exo_root_text(parent, "Open a section to access its existing tools. Select this tab again to return.",
 	               &exo_sub, 622, 285, 376);
+}
+
+/* Navigation is restricted to known shell objects and actual visible hits.
+ * Legacy windows retain their native input path. Never synthesize A/click. */
+static bool _exo_shell_target_live(lv_obj_t *target)
+{
+	if (!target || !_exo_find_live(lv_scr_act(), target) || !_exo_selectable(target))
+		return false;
+	lv_area_t a;
+	lv_obj_get_coords(target, &a);
+	return _exo_live_hit((a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2) == target;
+}
+
+static unsigned _exo_shell_id(lv_obj_t *obj)
+{
+	if (!obj) return EXO_PAGE_COUNT;
+	for (unsigned i = EXO_ROOT_HOME; i < EXO_PAGE_COUNT; ++i)
+		if (exo_nav[i] == obj) return i;
+	for (unsigned i = 0; i < EXO_LEGACY_COUNT; ++i)
+		if (exo_root_rows[i] == obj) return i;
+	return EXO_PAGE_COUNT;
+}
+
+static bool _exo_root_dpad_target(lv_obj_t *current, int dx, int dy, lv_obj_t **target)
+{
+	*target = NULL;
+	if (!exo_tabview || close_btn || _exo_detail_window_target())
+		return false;
+	unsigned active = lv_tabview_get_tab_act(exo_tabview);
+	unsigned id = _exo_shell_id(current);
+	if (id == EXO_PAGE_COUNT || !_exo_shell_target_live(current))
+		return false;
+	unsigned root = exo_root_for_page(id);
+	if (root < EXO_ROOT_HOME || root >= EXO_PAGE_COUNT)
+		return false;
+	unsigned saved = exo_root_last[root - EXO_ROOT_HOME];
+	unsigned next = exo_root_step(active, id, dx, dy, saved ? saved - 1 : EXO_PAGE_COUNT);
+	if (next == EXO_PAGE_COUNT)
+		return false;
+	lv_obj_t *obj = next < EXO_LEGACY_COUNT ? exo_root_rows[next] : exo_nav[next];
+	if (_exo_shell_target_live(obj))
+		*target = obj;
+	return true;
+}
+
+static bool _exo_root_focus_preview(lv_obj_t *target)
+{
+	unsigned id = _exo_shell_id(target);
+	if (id == EXO_PAGE_COUNT || !exo_tabview || close_btn || _exo_detail_window_target())
+		return true; /* Legacy focus is unchanged. */
+	if (!_exo_shell_target_live(target))
+		return false;
+	if (id >= EXO_ROOT_HOME)
+	{
+		if (lv_tabview_get_tab_act(exo_tabview) != id)
+			lv_tabview_set_tab_act(exo_tabview, id, false);
+		/* The existing load hook may present an unsaved-changes modal. */
+		return lv_tabview_get_tab_act(exo_tabview) == id && _exo_shell_target_live(target);
+	}
+	unsigned root = exo_root_for_page(id);
+	if (root == lv_tabview_get_tab_act(exo_tabview))
+		exo_root_last[root - EXO_ROOT_HOME] = id + 1;
+	return true;
 }
 
 static lv_res_t _save_options_action(lv_obj_t *btn)
@@ -4648,6 +4731,9 @@ static void _nyx_main_menu(lv_theme_t * th)
 	// Hide the legacy horizontal tab strip; the vertical router owns navigation.
 	lv_obj_t *tv = lv_tabview_create(scr, NULL);
 	exo_tabview = tv;
+	memset(exo_nav, 0, sizeof(exo_nav));
+	memset(exo_root_rows, 0, sizeof(exo_root_rows));
+	memset(exo_root_last, 0, sizeof(exo_root_last));
 	lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BG, &base_bg_style);
 	lv_tabview_set_sliding(tv, false);
 	lv_tabview_set_btns_hidden(tv, true);
