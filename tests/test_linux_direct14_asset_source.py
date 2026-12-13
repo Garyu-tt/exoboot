@@ -84,7 +84,10 @@ class Profile14AssetSource(unittest.TestCase):
                           section(GUI, start, end), start)
         quiet = section(GUI, "static bool _exo_ld14_assets_can_stage(",
                         "#endif")
-        for token in ("!touchpad.touch", "exo_local_input_at)>=250u",
+        for token in ("exo_linux_direct14_job.state==LINUX_DIRECT14_LAB_IDLE",
+                      "!exo_linux_direct14_quarantined",
+                      "nyx_payload_chainloader_is_inactive()",
+                      "!touchpad.touch", "exo_local_input_at)>=250u",
                       "exo_usb_admin_input_idle()"):
             self.assertIn(token, quiet)
         self.assertGreaterEqual(
