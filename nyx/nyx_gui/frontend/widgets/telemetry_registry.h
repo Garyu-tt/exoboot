@@ -23,8 +23,9 @@ struct exo_tm_registry { struct exo_tm_series metric[EXO_TM_COUNT]; };
 static inline uint32_t exo_tm_interval(unsigned id)
 {
     switch (id) {
+    case EXO_TM_PCB_C: return 10000u;
     case EXO_TM_CPU_KHZ: case EXO_TM_SCLK_KHZ: case EXO_TM_EMC_KHZ:
-        return 10000u;
+        return 15000u;
     default: return 5000u;
     }
 }
