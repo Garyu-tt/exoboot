@@ -775,6 +775,24 @@ int main(void){
         self.assertIn("EXO_USB_RUNNING", snapshot)
         self.assertIn("mux_link.generation != 0", snapshot)
 
+    def test_r14_telemetry_authenticated_read_only(self):
+        driver = (ROOT / "bdk/usb/usb_gadget_exr.c").read_text()
+        dispatch = function(driver, "static size_t admin_dispatch")
+        verify = dispatch.index("ma_verify(")
+        for op in ("MA_TELEMETRY_SNAPSHOT", "MA_TELEMETRY_HISTORY"):
+            self.assertLess(verify, dispatch.index("case " + op))
+        self.assertIn("if(n==20)", dispatch)
+        self.assertIn("MEAPI_MUX_PAYLOAD-12", dispatch)
+        link = (ROOT / "exoboot/remote/meapi_link.h").read_text()
+        self.assertIn("exo_cmd_get(p->payload)==MA_TELEMETRY_SNAPSHOT", link)
+        self.assertIn("exo_cmd_get(p->payload)==MA_TELEMETRY_HISTORY", link)
+        for callback in ("_exo_telemetry_snapshot", "_exo_telemetry_history"):
+            provider = function(GUI, "static u32 " + callback)
+            self.assertIn("exo_tm_wire_", provider)
+            for forbidden in ("i2c_", "clock_get_dev_freq(", "sd_mount(", "fan_set_"):
+                self.assertNotIn(forbidden, provider)
+        self.assertIn("exo_usb_admin_set_telemetry(_exo_telemetry_snapshot,_exo_telemetry_history);", GUI)
+
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
             body = function(GUI, "static void " + page)
