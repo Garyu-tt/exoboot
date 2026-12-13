@@ -567,6 +567,95 @@ int main(void)
         self.assertIn("else if (!n_cfg.jc_force_right)", raw)
         self.assertIn("if (!native && (old_x", raw)
 
+    def test_r07_vic_refresh_batch(self):
+        flush = "static void _disp_fb_flush(" + function(GUI, "static void _disp_fb_flush") + "\n}\n"
+        present = "static void _disp_refresh_complete(" + function(GUI, "static void _disp_refresh_complete") + "\n}\n"
+        self.assertIn("lv_refr_set_monitor_cb(_disp_refresh_complete);", GUI)
+        self.assertNotIn("vic_compose(", flush)
+        self.assertIn("vic_compose() || vic_wait_idle()", present)
+        self.assertLess(present.index("BPMP_MMU_MAINT_CLEAN_WAY"), present.index("vic_compose()"))
+        vic = (ROOT / "bdk/display/vic.c").read_text()
+        submit = function(vic, "int vic_compose")
+        self.assertLess(submit.index("if (vic_wait_idle()) return 1;"), submit.index("VIC_FC_COMPOSE"))
+        self.assertIn("return vic_wait_idle();", function(vic, "int vic_set_surface_checked"))
+        preamble = r"""
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+typedef uint32_t u32;
+typedef int32_t s32;
+typedef uint32_t lv_color_t;
+#define NYX_FB2_ADDRESS 0x1000u
+#define BPMP_MMU_MAINT_CLEAN_WAY 1
+static bool disp_init_done, do_auto_reload, disp_vic_ready, disp_dirty, disp_first_draw;
+static u32 disp_retry_at, ms, us;
+static struct {
+    u32 frames, failures, pending_rects, last_rects, last_pixels;
+    u32 render_ms, present_us, max_present_us;
+} disp_stats;
+static unsigned copies, releases, configs, submits, waits, resets, clean, first;
+static int configure_fail, submit_fail, wait_fail;
+static u32 get_tmr_ms(void){return ms;}
+static u32 get_tmr_us(void){us+=250;return us;}
+static void gfx_set_rect_pitch(u32 *dst,u32 *src,int pitch,int x,int y,int X,int Y)
+{(void)dst;(void)src;(void)pitch;(void)x;(void)y;(void)X;(void)Y;++copies;}
+static void lv_flush_ready(void){++releases;}
+static int _nyx_vic_configure(void){++configs;return configure_fail;}
+static void _nyx_disp_first_present(void){++first;disp_init_done=true;}
+static void bpmp_mmu_maintenance(int mode,bool wait){(void)mode;(void)wait;++clean;}
+static int vic_compose(void){++submits;return submit_fail;}
+static int vic_wait_idle(void){++waits;return wait_fail;}
+static void vic_end(void){++resets;}
+"""
+        harness = r"""
+int main(void){
+    lv_color_t p=0;
+    _disp_refresh_complete(0,0);
+    assert(!submits&&!configs);
+    _disp_fb_flush(0,0,20,20,&p);
+    _disp_refresh_complete(1,441);
+    assert(!submits&&!configs);
+    _disp_fb_flush(0,0,1279,719,&p);
+    for(int i=0;i<8;i++)_disp_fb_flush(0,0,30,30,&p);
+    assert(copies==10&&releases==10&&!submits);
+    _disp_refresh_complete(4,921600);
+    assert(submits==1&&waits==1&&configs==1&&first==1&&clean==1);
+    assert(disp_stats.frames==1&&disp_stats.last_rects==10&&!disp_dirty);
+    assert(disp_stats.present_us==250&&disp_stats.render_ms==4);
+    _disp_refresh_complete(0,0);
+    assert(submits==1);
+    _disp_fb_flush(0,0,9,9,&p);
+    wait_fail=1;
+    _disp_refresh_complete(1,100);
+    assert(resets==1&&disp_stats.failures==1&&disp_dirty&&!disp_vic_ready);
+    ms=999;wait_fail=0;
+    _disp_refresh_complete(1,100);
+    assert(submits==2&&configs==1);
+    ms=1000;configure_fail=1;
+    _disp_refresh_complete(1,100);
+    assert(resets==2&&submits==2&&configs==2);
+    ms=2000;configure_fail=0;submit_fail=1;
+    _disp_refresh_complete(1,100);
+    assert(resets==3&&waits==2&&submits==3);
+    ms=3000;submit_fail=0;
+    _disp_refresh_complete(1,100);
+    assert(disp_stats.frames==2&&first==1&&!disp_dirty&&disp_vic_ready);
+    assert(disp_stats.last_rects==1&&disp_stats.last_pixels==100);
+    do_auto_reload=true;
+    _disp_fb_flush(0,0,9,9,&p);
+    _disp_refresh_complete(1,100);
+    assert(submits==4&&disp_stats.frames==2);
+    return 0;
+}
+"""
+        with tempfile.TemporaryDirectory() as td:
+            source=Path(td)/"vic_refresh.c"
+            binary=Path(td)/"vic_refresh"
+            source.write_text(preamble+flush+present+harness)
+            subprocess.run([os.environ.get("CC","cc"),"-std=c11","-Wall","-Wextra",
+                            "-Werror","-pedantic",str(source),"-o",str(binary)],check=True)
+            subprocess.run([str(binary)],check=True)
+
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
             body = function(GUI, "static void " + page)
