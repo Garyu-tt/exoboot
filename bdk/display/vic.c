@@ -531,11 +531,13 @@ int vic_compose()
 {
 	// Wait for surface cache to get ready. Otherwise VIC will hang.
 	int res = vic_wait_idle();
+	if (res)
+		return res;
 
-	// Start composition of a single frame.
+	// Start composition only after the previous job has completed.
 	_vic_write_priv(VIC_FC_COMPOSE, COMPOSE_START);
 
-	return res;
+	return 0;
 }
 
 int vic_init()
