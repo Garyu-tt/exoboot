@@ -8,6 +8,7 @@
 #include "../bdk/exo_brand_mark.h"
 #include "../bdk/libs/lvgl/lv_objx/exo_scroll_math.h"
 #include "../nyx/nyx_gui/frontend/widgets/stick_nav.h"
+#include "../nyx/nyx_gui/frontend/widgets/ui_timing.h"
 
 _Static_assert(EXO_PAGE_ABOUT == 0 && EXO_PAGE_BOOT == 1 &&
     EXO_PAGE_TOOLS == 2 && EXO_PAGE_HARDWARE == 3 &&
@@ -238,5 +239,33 @@ int main(void)
     }
     assert(exo_stick_scroll_clamp(10,10,0)==0);
     printf("PASS: %u cardinal stick samples; hysteresis, reading speed and scroll clamps\n",stick_cases);
+    struct exo_ui_timing timing = {0};
+    for (unsigned i=0;i<1024;++i) {
+        uint32_t ms=i%41, us=i%1000;
+        exo_ui_timing_record(&timing,ms,us);
+        unsigned expected=0;
+        for (unsigned j=0;j<timing.count;++j)
+            expected += timing.work_us[j]>EXO_UI_BUDGET_US;
+        assert(timing.over_budget==expected);
+        assert(timing.count==(i<128?i+1:128));
+        assert(timing.next==(i+1)%128);
+        assert(timing.max_us>=ms*1000+us);
+    }
+    exo_ui_timing_record(&timing,UINT32_MAX,UINT32_MAX);
+    assert(timing.max_us==UINT32_MAX);
+    struct exo_ui_timing boundary={0};
+    exo_ui_timing_record(&boundary,16,667);
+    assert(!boundary.over_budget);
+    exo_ui_timing_record(&boundary,16,668);
+    assert(boundary.over_budget==1);
+    struct exo_ui_poll_timing poll={0};
+    exo_ui_poll_record(&poll,UINT32_MAX-7999);
+    exo_ui_poll_record(&poll,8000);
+    assert(poll.gap_us==16000&&poll.max_gap_us==16000);
+    exo_ui_poll_record(&poll,32000);
+    assert(poll.gap_us==24000&&poll.max_gap_us==24000);
+    exo_ui_poll_record(&poll,48000);
+    assert(poll.gap_us==16000&&poll.max_gap_us==24000&&poll.count==4);
+    puts("PASS: 1024 rolling frame samples, budget boundary, saturation and poll timer wrap");
     return 0;
 }
