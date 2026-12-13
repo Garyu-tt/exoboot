@@ -470,6 +470,16 @@ static enum io_origin _exo_input_origin(lv_obj_t *target)
 }
 static bool _exo_remote_pointer_read(lv_indev_data_t *data)
 {
+#ifdef EXO_R228_PROFILE14_LAB
+    if(!exo_usb_linux_direct14_assets_idle()){
+        exo_usb_admin_cancel_pointer();
+        data->point.x=data->point.y=0;
+        data->state=LV_INDEV_STATE_REL;
+        io_context_sample(&pointer_origin,lv_indev_get_reset_serial(),
+            IO_UNKNOWN,false);
+        return false;
+    }
+#endif
     u32 x=0,y=0;
     if(touchpad.touch||(u32)(get_tmr_ms()-exo_local_input_at)<200u)
         exo_usb_admin_cancel_pointer();
@@ -537,6 +547,15 @@ static bool _fts_touch_read_raw(lv_indev_data_t *data)
 static bool _fts_touch_read(lv_indev_data_t *data)
 {
     touch_sample=IO_UNKNOWN;touch_origin.gesture.released=IO_UNKNOWN;
+#ifdef EXO_R228_PROFILE14_LAB
+    if(!exo_usb_linux_direct14_assets_idle()){
+        touchpad.touch=false;
+        data->state=LV_INDEV_STATE_REL;
+        io_context_sample(&touch_origin,lv_indev_get_reset_serial(),
+            IO_UNKNOWN,false);
+        return false;
+    }
+#endif
     bool more=_fts_touch_read_raw(data);
     io_context_sample(&touch_origin,lv_indev_get_reset_serial(),console_enabled?IO_UNKNOWN:touch_sample,data->state==LV_INDEV_STATE_PR);
     return more;
@@ -1061,6 +1080,16 @@ console:
 static bool _jc_virt_mouse_read(lv_indev_data_t *data)
 {
     pad_sample=IO_UNKNOWN;pad_origin.gesture.released=IO_UNKNOWN;
+#ifdef EXO_R228_PROFILE14_LAB
+    if(!exo_usb_linux_direct14_assets_idle()){
+        exo_usb_admin_cancel_gamepad();
+        _exo_clear_focus();
+        data->state=LV_INDEV_STATE_REL;
+        io_context_sample(&pad_origin,lv_indev_get_reset_serial(),
+            IO_UNKNOWN,false);
+        return false;
+    }
+#endif
     bool more=_jc_virt_mouse_read_raw(data);
     io_context_sample(&pad_origin,lv_indev_get_reset_serial(),console_enabled?IO_UNKNOWN:pad_sample,data->state==LV_INDEV_STATE_PR);
     return more;
@@ -3760,7 +3789,9 @@ static bool _exo_ld14_assets_can_stage(void)
         exo_linux_direct14_job.state==LINUX_DIRECT14_LAB_IDLE&&
         !exo_linux_direct14_quarantined&&
         nyx_payload_chainloader_is_inactive()&&!do_auto_reload&&
-        !nyx_options_get_ini_changes_made()&&!exo_interface_dirty();
+        !nyx_options_get_ini_changes_made()&&!exo_interface_dirty()&&
+        !touchpad.touch&&(u32)(get_tmr_ms()-exo_local_input_at)>=250u&&
+        exo_usb_admin_input_idle();
 }
 #endif
 /* Read-only, explicit pilot provisioning. Normal firmware stays on the
@@ -4769,8 +4800,18 @@ void nyx_load_and_run()
 		// Minerva not supported on T210B01 yet. Slight power saving via spinlock.
 		while (true)
 		{
+#ifdef EXO_R228_PROFILE14_LAB
+            /* A guarded mount still admits direct FatFS calls. Run only the
+             * two explicit DRAM-training and thermal-maintenance tasks while
+             * the stager owns or distrusts its ticket. */
+            if(exo_usb_linux_direct14_assets_idle()){
+                lv_task_handler();
+                _exo_boot_confirm_tick();
+            }else manual_system_maintenance(false);
+#else
 			lv_task_handler();
             _exo_boot_confirm_tick();
+#endif
             _exo_passive_tick();
 			usleep(400);
 		}
@@ -4782,8 +4823,15 @@ void nyx_load_and_run()
 		{
 			minerva_change_freq(FREQ_1600);  // Takes 295 us.
 
+#ifdef EXO_R228_PROFILE14_LAB
+            if(exo_usb_linux_direct14_assets_idle()){
+                lv_task_handler();
+                _exo_boot_confirm_tick();
+            }else manual_system_maintenance(false);
+#else
 			lv_task_handler();
             _exo_boot_confirm_tick();
+#endif
             _exo_passive_tick();
 
 			minerva_change_freq(FREQ_800);   // Takes 80 us.

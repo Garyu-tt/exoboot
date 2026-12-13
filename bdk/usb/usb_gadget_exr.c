@@ -320,6 +320,12 @@ static bool admin_assets_idle(void)
     return true;
 #endif
 }
+#ifdef EXO_R228_PROFILE14_LAB
+static bool admin_input_idle(void)
+{
+    return !admin_pointer && !mp_live(&admin_pad, get_tmr_ms());
+}
+#endif
 #ifdef EXO_R228_PROFILE7_LAB
 static bool (*admin_r228_can_start)(void);
 static bool (*admin_r228_quarantined)(void);
@@ -679,10 +685,12 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
             *st=ML_DENIED;
         }break;
     case MA_LD14_ASSET_BEGIN:
-        if(n==8&&!admin_image&&!admin_pending&&!admin_ready){
+        if(n==8&&!admin_image&&!admin_pending&&!admin_ready&&
+           admin_input_idle()){
             u32 receipt=0,size=0;
             unsigned result=exo_usb_linux_direct14_asset_begin(
                 exo_cmd_get(q+4),&receipt,&size);
+            if(!result){admin_pointer=false;mp_clear(&admin_pad);}
             *st=result?ML_DENIED:ML_OK;*a=result?result:receipt;*b=size;
         }break;
     case MA_LD14_ASSET_DATA:
@@ -777,10 +785,10 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
         }
         break;
     case MA_GAMEPAD:
-        if(mp_set(&admin_pad,q,n,get_tmr_ms()))*st=ML_OK;
+        if(admin_assets_idle()&&mp_set(&admin_pad,q,n,get_tmr_ms()))*st=ML_OK;
         break;
     case MA_POINTER:
-        if(n==12){
+        if(n==12&&admin_assets_idle()){
             u32 x=exo_cmd_get(q+4),y=exo_cmd_get(q+8);
             if(x<MS_WIDTH&&y<MS_HEIGHT&&!admin_pointer){
                 admin_x=x;admin_y=y;admin_pressed_at=get_tmr_ms();admin_pointer=true;*st=ML_OK;
@@ -797,14 +805,19 @@ u32 exo_usb_admin_take_action(void)
 int exo_usb_admin_pointer(u32 *x,u32 *y)
 {
     *x=admin_x;*y=admin_y;
+    if(!admin_assets_idle()){admin_pointer=false;return 0;}
     if(admin_pointer&&(u32)(get_tmr_ms()-admin_pressed_at)>=100u)admin_pointer=false;
     if(admin_pointer)++admin_pointer_samples;
     return admin_pointer;
 }
 void exo_usb_admin_cancel_pointer(void){admin_pointer=false;}
 void exo_usb_admin_cancel_gamepad(void){mp_clear(&admin_pad);}
+#ifdef EXO_R228_PROFILE14_LAB
+bool exo_usb_admin_input_idle(void){return admin_input_idle();}
+#endif
 int exo_usb_admin_gamepad(u32 *buttons,u16 axes[4])
 {
+    if(!admin_assets_idle()){mp_clear(&admin_pad);return 0;}
     if(!mp_live(&admin_pad,get_tmr_ms()))return 0;
     *buttons=admin_pad.buttons;
     if(admin_pad.triggers[0]>=128)*buttons|=1u<<23;

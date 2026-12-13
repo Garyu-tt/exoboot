@@ -299,6 +299,7 @@ bool exo_usb_linux_direct14_assets_ready(void);
 void exo_usb_admin_set_linux_direct14(bool (*can_start)(void),
 	bool (*quarantined)(void), size_t (*status)(u8 *out,size_t capacity),
 	size_t (*read)(u32 run_id,u32 offset,u32 words,u8 *out,size_t capacity));
+bool exo_usb_admin_input_idle(void);
 #endif
 u32 exo_usb_admin_take_action(void);
 int exo_usb_admin_pointer(u32 *x,u32 *y);
