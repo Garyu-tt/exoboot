@@ -60,10 +60,11 @@ void atmon_dev_all_disable();
  * reconfigure ACTMON. Raw weighted count, not utilization or bytes. */
 int actmon_read_existing_count(actmon_dev_t dev,u32 *count);
 /* Exclusive, bounded diagnostic capture. The caller must serialize all
- * ACTMON users. Refuses to reset an existing/live block. Does not yield
- * into the GUI or OS loader while it owns the hardware. */
+ * ACTMON users. Refuses to reset an existing/live block. The split-phase
+ * API has a single owner; poll or cancel it before any boot/handoff or
+ * other ACTMON use. Never call from interrupt or concurrent contexts. */
 enum actmon_diag_result {
-    ACTMON_DIAG_BUSY = 0, ACTMON_DIAG_OK = 1,
+    ACTMON_DIAG_BUSY = 0, ACTMON_DIAG_OK = 1, ACTMON_DIAG_PENDING = 2,
     ACTMON_DIAG_INVALID = -1, ACTMON_DIAG_RESTORE_FAILED = -2
 };
 typedef struct {
@@ -72,6 +73,13 @@ typedef struct {
 #define ACTMON_DIAG_CPU  1u
 #define ACTMON_DIAG_BPMP 2u
 #define ACTMON_DIAG_MC   4u
+/* Begin returns PENDING after acquisition. Poll returns PENDING before
+ * 40 ms, collects in [40,60] ms, and restores on timeout. Cancel restores
+ * without exposing a sample. A restoration failure latches quarantine.
+ * Caller MUST poll/cancel; timeout is cooperative, not a hardware watchdog. */
+int actmon_diag_begin(void);
+int actmon_diag_poll(actmon_diag_sample_t *out);
+int actmon_diag_cancel(void);
 int actmon_diag_capture(actmon_diag_sample_t *out);
 void actmon_init();
 void actmon_end();
