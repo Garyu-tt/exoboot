@@ -38,6 +38,7 @@
 #include "gui_options.h"
 #include <libs/lvgl/lv_themes/lv_theme_hekate.h>
 #include <libs/lvgl/lvgl.h>
+#include <libs/lvgl/lv_objx/exo_scroll_math.h>
 #include "../gfx/logos-gui.h"
 
 #include "../config.h"
@@ -708,6 +709,102 @@ static void _exo_find_focus(lv_obj_t *obj, exo_focus_search_t *q)
 		_exo_find_focus(child, q);
 }
 
+/* A live current hit is the authority for the scroll scope. Do not search
+ * inactive tabs, sibling windows, or unported nested scrolling widgets. */
+static lv_obj_t *_exo_focus_page(lv_obj_t *obj)
+{
+	for (lv_obj_t *p = lv_obj_get_parent(obj); p; p = lv_obj_get_parent(p))
+	{
+		lv_obj_type_t type;
+		lv_obj_get_type(p, &type);
+		for (unsigned i = 0; i < LV_MAX_ANCESTOR_NUM && type.type[i]; ++i)
+			if (!strcmp(type.type[i], "lv_page"))
+			{
+				lv_page_ext_t *ext = lv_obj_get_ext_attr(p);
+				return ext->sb.drag_track ? p : NULL;
+			}
+	}
+	return NULL;
+}
+
+/* Offscreen candidates must be actual visible-in-tree controls belonging
+ * to this scrollable. Ancestor clipping inside the content still applies. */
+static void _exo_find_scroll_focus(lv_obj_t *obj, lv_obj_t *page,
+                                  lv_obj_t *scrl, exo_focus_search_t *q)
+{
+	if (lv_obj_get_hidden(obj)) return;
+	if (obj != q->current && _exo_selectable(obj) && _exo_focus_page(obj) == page)
+	{
+		lv_area_t a, p;
+		lv_obj_get_coords(obj, &a);
+		lv_obj_get_coords(page, &p);
+		int x = (a.x1 + a.x2) / 2, y = (a.y1 + a.y2) / 2;
+		int forward = (y - q->y) * q->dy;
+		int cross = x - q->x;
+		if (cross < 0) cross = -cross;
+		bool eligible = forward > 0 && x >= p.x1 && x <= p.x2 &&
+		                x >= 0 && x < LV_HOR_RES;
+		for (lv_obj_t *parent = lv_obj_get_parent(obj); eligible && parent && parent != page;
+		     parent = lv_obj_get_parent(parent))
+		{
+			lv_area_t clip;
+			lv_obj_get_coords(parent, &clip);
+			eligible = x >= clip.x1 && x <= clip.x2 && y >= clip.y1 && y <= clip.y2;
+		}
+		bool onscreen = y >= p.y1 && y <= p.y2;
+		if (eligible && (!onscreen || _exo_live_hit(x, y) == obj))
+		{
+			int score = forward + 4 * cross;
+			if (score < q->score)
+			{
+				q->score = score;
+				q->next = obj;
+			}
+		}
+	}
+	for (lv_obj_t *child = lv_obj_get_child(obj, NULL); child;
+	     child = lv_obj_get_child(obj, child))
+		_exo_find_scroll_focus(child, page, scrl, q);
+}
+
+static bool _exo_scroll_dpad_target(exo_focus_search_t *q)
+{
+	if (!q->dy || q->dx || !_exo_selectable(q->current) ||
+	    _exo_live_hit(q->x, q->y) != q->current)
+		return false;
+	lv_obj_t *page = _exo_focus_page(q->current);
+	if (!page) return false;
+	lv_obj_t *scrl = lv_page_get_scrl(page);
+	int pad = lv_obj_get_style(page)->body.padding.ver;
+	int viewport = lv_obj_get_height(page) - 2 * pad;
+	int content = lv_obj_get_height(scrl);
+	if (viewport <= 0 || content <= viewport) return false;
+	_exo_find_scroll_focus(scrl, page, scrl, q);
+	if (!q->next) return true; /* Stop at this list's edge. */
+
+	lv_area_t item, area;
+	lv_obj_get_coords(q->next, &item);
+	lv_obj_get_coords(scrl, &area);
+	int original = lv_obj_get_y(scrl);
+	int offset = exo_scroll_reveal(pad - original, viewport, content,
+	                               item.y1 - area.y1, item.y2 - area.y1 + 1);
+#if USE_LV_ANIMATION
+	lv_anim_del(scrl, (lv_anim_fp_t)lv_obj_set_y);
+#endif
+	lv_obj_set_y(scrl, pad - offset);
+	lv_obj_get_coords(q->next, &item);
+	int x = (item.x1 + item.x2) / 2, y = (item.y1 + item.y2) / 2;
+	/* A reveal never grants focus through a modal, overlay or disabled row.
+	 * Restore position on rejection; there is no action callback here. */
+	if (x < 0 || x >= LV_HOR_RES || y < 0 || y >= LV_VER_RES ||
+	    _exo_live_hit(x, y) != q->next || !_exo_selectable(q->next))
+	{
+		lv_obj_set_y(scrl, original);
+		q->next = NULL;
+	}
+	return true;
+}
+
 static bool _exo_root_dpad_target(lv_obj_t *current, int dx, int dy, lv_obj_t **target);
 static bool _exo_root_focus_preview(lv_obj_t *target);
 
@@ -732,6 +829,8 @@ static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
 		.current = _exo_live_hit(jc_drv_ctx.pos_x, jc_drv_ctx.pos_y)
 	};
 	bool semantic = _exo_root_dpad_target(q.current, dx, dy, &q.next);
+	if (!semantic)
+		semantic = _exo_scroll_dpad_target(&q);
 	if (!semantic)
 	{
 		_exo_find_focus(lv_layer_top(), &q);
