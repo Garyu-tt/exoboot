@@ -140,7 +140,7 @@ class CommandRejected(RuntimeError):
 class Client:
     def __init__(self,exchange,key,gen,read_window=None):
         self.exchange=exchange;self.key=key;self.gen=gen;self.seq=0
-        self.nonce=None;self.read_window=read_window;self.failed=False;self._telemetry_v2=None
+        self.nonce=None;self.read_window=read_window;self.failed=False;self._telemetry_version=None
     def request(self,body,auth=True):
         if self.failed:raise RuntimeError("session unusable; reconnect explicitly")
         self.seq+=1
@@ -184,16 +184,21 @@ class Client:
         samples,can_power=struct.unpack("<II",data)
         return rev,route,samples,can_power
     def telemetry_snapshot(self):
-        if getattr(self, '_telemetry_v2', None) is not False:
+        version=getattr(self,'_telemetry_version',None)
+        if version is not None:
+            snapshot=decode_snapshot(self.request(words(0x21c,version) if version>1 else words(0x21c)))
+            if snapshot['version']!=version:raise ValueError('unexpected snapshot version')
+            return snapshot
+        for candidate in (3,2,1):
             try:
-                snapshot=decode_snapshot(self.request(words(0x21c,2)))
-                if snapshot['version']!=2:raise ValueError('unexpected snapshot version')
-                self._telemetry_v2=True
-                return snapshot
+                snapshot=decode_snapshot(self.request(words(0x21c,candidate) if candidate>1 else words(0x21c)))
             except CommandRejected as exc:
-                if exc.status not in (2,3) or self._telemetry_v2 is True:raise
-                self._telemetry_v2=False
-        return decode_snapshot(self.request(words(0x21c)))
+                if candidate==1 or exc.status not in (2,3):raise
+                continue
+            if snapshot['version']!=candidate:raise ValueError('unexpected snapshot version')
+            self._telemetry_version=candidate
+            return snapshot
+        raise ValueError('no supported telemetry version')
     def telemetry_history(self, ident, age=0, limit=32, anchor=0):
         if (not all(type(v) is int for v in (ident,age,limit,anchor)) or
                 not 0<=ident<len(METRICS) or not 0<=age<60 or
