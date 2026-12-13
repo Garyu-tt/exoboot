@@ -425,14 +425,22 @@ static int _ccplex_checked_power_readback(void *opaque, int enabled)
 		_ccplex_checked_reset_state(1);
 }
 
-static int _ccplex_checked_repair_request(void *opaque)
+static uint32_t _ccplex_checked_repair_read(void *opaque)
 {
 	(void)opaque;
-	u32 before = FLOW_CTLR(FLOW_CTLR_RAM_REPAIR);
-	if (!_ccplex_checked_read(before) || (before & RAM_REPAIR_STS))
-		return 0;
-	FLOW_CTLR(FLOW_CTLR_RAM_REPAIR) = RAM_REPAIR_REQ;
-	return _ccplex_checked_read(FLOW_CTLR(FLOW_CTLR_RAM_REPAIR));
+	return FLOW_CTLR(FLOW_CTLR_RAM_REPAIR);
+}
+
+static void _ccplex_checked_repair_write(void *opaque, uint32_t value)
+{
+	(void)opaque;
+	FLOW_CTLR(FLOW_CTLR_RAM_REPAIR) = value;
+}
+
+static int _ccplex_checked_repair_request(void *opaque)
+{
+	return exo_p0_ccplex_issue_repair_request(_ccplex_checked_repair_read,
+		_ccplex_checked_repair_write, opaque, RAM_REPAIR_REQ);
 }
 
 static enum exo_p0_wait_result _ccplex_checked_repair_wait(void *opaque)

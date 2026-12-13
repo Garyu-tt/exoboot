@@ -36,6 +36,24 @@ struct mock {
     unsigned log[64], count;
 };
 
+struct repair_mmio {
+    uint32_t before, after, written;
+    unsigned reads, writes;
+};
+
+static uint32_t repair_mmio_read(void *context)
+{
+    struct repair_mmio *mmio = context;
+    return mmio->reads++ ? mmio->after : mmio->before;
+}
+
+static void repair_mmio_write(void *context, uint32_t value)
+{
+    struct repair_mmio *mmio = context;
+    ++mmio->writes;
+    mmio->written = value;
+}
+
 static int event(struct mock *mock, unsigned value)
 {
     mock->log[mock->count++] = value;
@@ -171,6 +189,47 @@ int main(void)
         EXO_P0_CCPLEX_GPIO5_OUTPUT_HIGH));
     CHECK(!exo_p0_ccplex_gpio5_readback(0, 0,
         (enum exo_p0_ccplex_gpio5_expect)99));
+
+    CHECK(exo_p0_ccplex_repair_observation_readable(0));
+    CHECK(exo_p0_ccplex_repair_observation_readable(UINT32_C(1)));
+    CHECK(exo_p0_ccplex_repair_observation_readable(UINT32_C(2)));
+    CHECK(exo_p0_ccplex_repair_observation_readable(UINT32_C(3)));
+    CHECK(!exo_p0_ccplex_repair_observation_readable(UINT32_MAX));
+
+    static const uint32_t accepted_before[] = {
+        UINT32_C(0), UINT32_C(2), UINT32_C(3)
+    };
+    for (unsigned i = 0;
+         i < sizeof accepted_before / sizeof accepted_before[0]; ++i) {
+        struct repair_mmio mmio = {
+            .before = accepted_before[i], .after = UINT32_C(2)
+        };
+        CHECK(exo_p0_ccplex_issue_repair_request(repair_mmio_read,
+            repair_mmio_write, &mmio, UINT32_C(1)));
+        CHECK(mmio.reads == 2 && mmio.writes == 1 &&
+            mmio.written == UINT32_C(1));
+    }
+    struct repair_mmio repair_fault = {
+        .before = UINT32_MAX, .after = UINT32_C(2)
+    };
+    CHECK(!exo_p0_ccplex_issue_repair_request(repair_mmio_read,
+        repair_mmio_write, &repair_fault, UINT32_C(1)));
+    CHECK(repair_fault.reads == 1 && repair_fault.writes == 0);
+    repair_fault = (struct repair_mmio){
+        .before = UINT32_C(0), .after = UINT32_MAX
+    };
+    CHECK(!exo_p0_ccplex_issue_repair_request(repair_mmio_read,
+        repair_mmio_write, &repair_fault, UINT32_C(1)));
+    CHECK(repair_fault.reads == 2 && repair_fault.writes == 1 &&
+        repair_fault.written == UINT32_C(1));
+    CHECK(!exo_p0_ccplex_issue_repair_request(NULL, repair_mmio_write,
+        &repair_fault, UINT32_C(1)));
+    CHECK(!exo_p0_ccplex_issue_repair_request(repair_mmio_read, NULL,
+        &repair_fault, UINT32_C(1)));
+    CHECK(!exo_p0_ccplex_issue_repair_request(repair_mmio_read,
+        repair_mmio_write, NULL, UINT32_C(1)));
+    CHECK(!exo_p0_ccplex_issue_repair_request(repair_mmio_read,
+        repair_mmio_write, &repair_fault, 0));
 
     struct mock mock = { .wait = EXO_P0_WAIT_READY };
     CHECK(exo_p0_ccplex_start(&ops, &mock, entry, &report) == EXO_P0_CCPLEX_OK);

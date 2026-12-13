@@ -46,8 +46,9 @@ After admission, the owner performs and checks each stage in order:
    voltage and finally enable/read back the regulator;
 2. enable PLLX, MSELECT and CPUG and verify PLL lock, source and clock state;
 3. enable CRAIL, C0NC and CE0, checking every PMC request and partition bit;
-4. reject a stale RAM-repair DONE bit, issue a fresh request, then wait with
-   both a 10,000 microsecond deadline and a 100,000-read cap;
+4. require readable RAM-repair state, issue the exact request even if the
+   level DONE bit is already asserted, require readable post-write state, then
+   wait with both a 10,000 microsecond deadline and a 100,000-read cap;
 5. program and read back the legacy and AArch64 reset vectors;
 6. verify resets are still asserted, release MSELECT/non-CPU/CPU0 resets, then
    read back rails, clocks, reset state and the vector.
@@ -68,10 +69,11 @@ and finally verify the stopped state.
 verified.  Any unverified cleanup yields `EXO_P0_CCPLEX_UNCERTAIN`; the adapter
 then stays quarantined until the next Nyx boot and will not retry a launch or
 stop.  A verified failed launch or successful stop is also terminal for the
-current Nyx boot, preventing a stale RAM-repair DONE bit from authorizing a
-second run.  `EXO_P0_CCPLEX_OK` from start proves only the platform transition
-and readbacks, not guest progress.  `OK` from stop proves only the checked
-stopped state.
+current Nyx boot.  This single-owner terminal rule prevents a second run;
+RAM-repair DONE itself is a hardware level that may remain asserted and is not
+treated as a fresh-event token.  `EXO_P0_CCPLEX_OK` from start proves only the
+platform transition and readbacks, not guest progress.  `OK` from stop proves
+only the checked stopped state.
 
 The report records phase, detailed failure bits, RAM-repair wait result,
 mutation count, reset-release attempt and stop attempt.  A higher-level MEAPI
@@ -79,8 +81,10 @@ job must persist this report together with its workload-specific mailbox.
 
 ## Verification
 
-`tests/exoboot_p0_ccplex_checked.c` injects every start, cleanup and standalone
-stop failure and every non-ready bounded-wait result.  It checks that cleanup
+`tests/exoboot_p0_ccplex_checked.c` accepts readable initial RAM-repair states
+with DONE clear or set, proves one exact request write, rejects pre/post
+all-ones reads, injects every start, cleanup and standalone stop failure and
+every non-ready bounded-wait result.  It checks that cleanup
 always reaches all eight observations and that reset release is never attempted
 after an earlier launch failure.  CI also compiles the real adapter for ARMv4T
 and checks that both public symbols exist.
@@ -97,5 +101,12 @@ strobes in 5.2.154-5.2.155.  CPU0 clock stop is bit 8.  These offsets and bit
 positions are also cross-checked against upstream U-Boot's NVIDIA-authored
 `arch/arm/include/asm/arch-tegra/clk_rst.h` register layout.
 
-This code has not yet been invoked on hardware.  It does not write NAND, eFuse
-or A/B metadata, and it is not an autonomous watchdog.
+The first physical trial on 2026-12-13 verified PMIC, clocks, all three rails
+and safe cleanup, then stopped at `FAIL_REPAIR_REQUEST` without reset release.
+The old adapter could return that failure for a pre-existing DONE level or an
+isolated all-ones read; surrounding hardware readbacks and clean stop make the
+DONE rejection the dominant diagnosis, but the old report did not retain the
+raw register samples.  The CPU did not execute, confirmed slot B remained
+intact, and a controlled reload returned to B.  The corrected policy preserves
+both all-ones read faults and is awaiting its next physical trial.  The path
+does not write NAND or eFuse, and it is not an autonomous watchdog.

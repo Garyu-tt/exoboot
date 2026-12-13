@@ -61,6 +61,30 @@ static inline int exo_p0_ccplex_gpio5_readback(uint8_t alternate,
     }
 }
 
+/* RAM_REPAIR_STS is a level completion indication, not a fresh-event bit.
+ * It can remain asserted across a later checked CPU0 start.  A readable
+ * pre-existing DONE state must therefore still allow an idempotent request;
+ * all-ones remains the explicit MMIO read-fault sentinel. */
+static inline int exo_p0_ccplex_repair_observation_readable(uint32_t value)
+{
+    return value != UINT32_MAX;
+}
+
+typedef uint32_t (*exo_p0_ccplex_repair_read)(void *context);
+typedef void (*exo_p0_ccplex_repair_write)(void *context, uint32_t value);
+
+static inline int exo_p0_ccplex_issue_repair_request(
+    exo_p0_ccplex_repair_read read, exo_p0_ccplex_repair_write write,
+    void *context, uint32_t request)
+{
+    if (!read || !write || !context || !request)
+        return 0;
+    if (!exo_p0_ccplex_repair_observation_readable(read(context)))
+        return 0;
+    write(context, request);
+    return exo_p0_ccplex_repair_observation_readable(read(context));
+}
+
 enum exo_p0_ccplex_failure {
     EXO_P0_CCPLEX_FAIL_PREFLIGHT       = UINT32_C(1) << 0,
     EXO_P0_CCPLEX_FAIL_PMIC_ON         = UINT32_C(1) << 1,
