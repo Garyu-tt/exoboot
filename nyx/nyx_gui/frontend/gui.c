@@ -126,6 +126,8 @@ typedef struct _jc_lv_driver_t
 static jc_lv_driver_t jc_drv_ctx;
 
 gui_status_bar_ctx status_bar;
+static lv_obj_t *exo_status_links;
+static void _exo_status_update_links(void);
 
 static void _nyx_disp_init()
 {
@@ -2024,6 +2026,7 @@ static void _update_status_bar(void *params)
 		voltage_empty ? "#FF8000 " : "", batt_volt,  voltage_empty ? " "SYMBOL_WARNING"#" : "");
 
 	_exo_status_set_text(status_bar.battery_more, label);
+	_exo_status_update_links();
 }
 
 static lv_res_t _create_mbox_payloads(lv_obj_t *btn)
@@ -3630,6 +3633,12 @@ extern int exo_usb_command_session(u16 vid,u16 pid,u32 *action,void (*maintenanc
                                    int (*probe)(u32 *),void (*notify)(const char *));
 static lv_obj_t *exo_remote_status;
 static bool exo_passive_trial,exo_passive_live,exo_mux_trial;
+#include "widgets/status_links.h"
+static void _exo_status_update_links(void)
+{
+	_exo_status_set_text(exo_status_links, exo_link_service_label(
+		exo_link_service_state(exo_passive_trial, exo_passive_live, exo_mux_trial)));
+}
 static u16 exo_passive_vid,exo_passive_pid;
 static u32 exo_passive_last;
 #ifdef EXO_R228_PROFILE14_LAB
@@ -4705,13 +4714,20 @@ static void _create_status_bar(lv_obj_t *header)
 {
 	status_bar.bar_bg = header;
 	/* Fixed-width telemetry slots avoid jumping when digits change. */
-	status_bar.time_temp = _exo_status_label(header, 520, 232, "--:--");
-	status_bar.battery_more = _exo_status_label(header, 760, 292, "-- mA (-- mV)");
-	status_bar.battery = _exo_status_label(header, 1060, 196, "--%");
+	/* WLAN is an offline candidate; BT and browser IPMI have no live
+	 * provider here. Neither a saved profile nor USB readiness is login. */
+	_exo_status_label(header, 358, 80, "WiFi --");
+	_exo_status_label(header, 442, 52, "BT ?");
+	exo_status_links = _exo_status_label(header, 498, 146, "USB: ?");
+	_exo_status_label(header, 648, 76, "IPMI ?");
+	status_bar.time_temp = _exo_status_label(header, 728, 168, "--:--");
+	status_bar.battery_more = _exo_status_label(header, 900, 196, "-- mA (-- mV)");
+	status_bar.battery = _exo_status_label(header, 1100, 168, "--%");
+	_exo_status_update_links();
 	status_bar.temp_symbol = NULL;
 	status_bar.temp_degrees = NULL;
 
-	lv_obj_t *btn_mid = exo_ui_compact_action(header, 356, 2, 156, 28,
+	lv_obj_t *btn_mid = exo_ui_compact_action(header, 214, 2, 138, 28,
 	                                        "Save Options", _save_options_action);
 	status_bar.mid = btn_mid;
 	lv_obj_set_opa_scale_enable(btn_mid, true);
@@ -4985,9 +5001,9 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *title = lv_label_create(header, NULL);
 	lv_obj_set_style(title, &hint_small_style_white);
 	lv_label_set_long_mode(title, LV_LABEL_LONG_CROP);
-	lv_obj_set_size(title, 320, 24);
+	lv_obj_set_size(title, 198, 24);
 	lv_label_set_text(title, version);
-	lv_obj_set_pos(title, 24, 4);
+	lv_obj_set_pos(title, 12, 4);
 	lv_obj_set_click(title, false);
 
 	lv_tabview_set_tab_act(tv, EXO_ROOT_HOME, false);
