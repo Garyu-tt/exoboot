@@ -49,3 +49,7 @@ Live candidate Skrillex SHA-256 `1d6529f6ab67fa009cf55bf983806748eee04e61ff5a29a
 ## R36: post-job runtime history export
 
 MEAPI 0x21f reads immutable retained records in pages of at most two (308 or 484 bytes), bound to run ID and the runtime, terminal snapshot and extension digests. The host validates page accounting and monotonic records, then checks final counters against the terminal receipt. CLI `linux-direct15-live-history` returns graph data; `--runtime-live` enables one retrieval per USB session in the loopback gateway and KVM web observer. Between history pages the USB owner services existing control callbacks. Four browser graphs show IPS, hit-attempt ratio, occupied slots and resident bytes against elapsed timer time, explicitly as post-job history. No changes to live USB ownership or ordinary runtime pins. Nyx retains its terminal view; native history graphs and physical qualification remain pending.
+
+## R37: Nyx native history dashboard
+
+The live trial build adds four read-only plots below the terminal metrics: guest IPS, hit-attempt ratio (basis points), occupied slots and resident code bytes. The integer graph model verifies every retained record and interval, places samples by elapsed generic timer ticks, preserves missing rates, and refuses overflowing arithmetic. It uses existing LVGL draw callbacks, no extra hardware polling. Only terminal-matched successful job history is displayed. No firmware deployment or physical rendering acceptance.
