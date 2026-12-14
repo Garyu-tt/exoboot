@@ -59,6 +59,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        id: profile15_checkout
         with:
           persist-credentials: false
       - name: Build nonconfirming Profile15 candidate
@@ -79,11 +80,40 @@ jobs:
           sh tools/exoboot/check_profile15_nyx_assets.sh \
             "$DEVKITARM/bin/arm-none-eabi-strings" "$variant" output/nyx.bin
           sha256sum output/nyx.bin | tee output/PROFILE15_SHA256SUMS
+      - name: Record Profile15 build-only receipt
+        shell: bash
+        env:
+          PROFILE15_MATRIX_VALUE: ${{ matrix.fixed128 }}
+          PROFILE15_SOURCE_COMMIT: ${{ steps.profile15_checkout.outputs.commit }}
+          PROFILE15_PR_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          case "$PROFILE15_MATRIX_VALUE" in
+            0) variant=native-v4 ;;
+            1) variant=native-fixed128 ;;
+            *) echo "Unknown Profile15 matrix value" >&2; exit 1 ;;
+          esac
+          source_commit="${PROFILE15_SOURCE_COMMIT:?checkout did not report a commit}"
+          [[ "$source_commit" =~ ^[0-9a-f]{40}$ && "$source_commit" == "$GITHUB_SHA" ]]
+          [[ "$PROFILE15_PR_HEAD" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ && "$GITHUB_RUN_ATTEMPT" =~ ^[0-9]+$ ]]
+          sha256sum --strict --check output/PROFILE15_SHA256SUMS
+          nyx_bytes="$(stat -c %s output/nyx.bin)"
+          [[ "$nyx_bytes" =~ ^[1-9][0-9]*$ && -s build/nyx/nyx.map ]]
+          nyx_sha="$(sha256sum output/nyx.bin | cut -d' ' -f1)"
+          map_sha="$(sha256sum build/nyx/nyx.map | cut -d' ' -f1)"
+          printf 'source_commit=%s\npr_head_commit=%s\nworkflow_run=%s\nrun_attempt=%s\nprofile=15\nvariant=%s\nqualification=lab-build-only\nphysical_switch=not-run\nnyx_bytes=%s\nnyx_sha256=%s\nlink_map_sha256=%s\n' \
+            "$source_commit" "$PROFILE15_PR_HEAD" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
+            "$variant" "$nyx_bytes" "$nyx_sha" "$map_sha" > output/PROFILE15_BUILD_INFO.txt
+          sha256sum output/PROFILE15_BUILD_INFO.txt output/PROFILE15_SHA256SUMS build/nyx/nyx.map > output/PROFILE15_RECEIPT_SHA256SUMS
+          sha256sum --strict --check output/PROFILE15_RECEIPT_SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: profile15-nyx-candidate-fixed128-${{ matrix.fixed128 }}
           path: |
             output/nyx.bin
             output/PROFILE15_SHA256SUMS
+            output/PROFILE15_BUILD_INFO.txt
+            output/PROFILE15_RECEIPT_SHA256SUMS
             build/nyx/nyx.map
           if-no-files-found: error
