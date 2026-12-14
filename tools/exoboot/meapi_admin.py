@@ -9,6 +9,7 @@ from meapi_telemetry import decode_snapshot, decode_snapshot_page, decode_histor
 from skrillex_profiler import profile_snapshot
 from skrillex_profile_bus import decode_terminal_profile
 from skrillex_live_profile import LIVE_RUNTIME_SHA, history_page, history_result
+from skrillex_stage_timing import TIMED_RUNTIME_SHA, decode_timing
 
 def sign(key,nonce,gen,seq,body):
     if len(key)!=32 or len(nonce)!=32 or not 4<=len(body)<=480:
@@ -634,9 +635,13 @@ class Client:
     def linux_direct15_live_status(self):
         return self._linux_direct14_status(LINUX_DIRECT15_NATIVE_VERSION,
             bytes.fromhex(LIVE_RUNTIME_SHA),True)
-    def linux_direct15_profile_snapshot(self,live=False):
-        status_read=self.linux_direct15_live_status if live else self.linux_direct15_profile_status
-        expected=bytes.fromhex(LIVE_RUNTIME_SHA) if live else LD15_PROFILE_RUNTIME_SHA
+    def linux_direct15_timed_status(self):
+        return self._linux_direct14_status(LINUX_DIRECT15_NATIVE_VERSION,
+            bytes.fromhex(TIMED_RUNTIME_SHA),True)
+    def linux_direct15_profile_snapshot(self,live=False,timed=False):
+        if live and timed:raise ValueError("ambiguous profile selector")
+        status_read=self.linux_direct15_timed_status if timed else self.linux_direct15_live_status if live else self.linux_direct15_profile_status
+        expected=bytes.fromhex(TIMED_RUNTIME_SHA if timed else LIVE_RUNTIME_SHA) if timed or live else LD15_PROFILE_RUNTIME_SHA
         result=self._linux_direct14_snapshot(
             status_read,True,
             LINUX_DIRECT14_CACHE_V3_PROGRESS_PHASE_MAX,
@@ -660,6 +665,23 @@ class Client:
             runtime_sha256=data[8:40].hex(),run_id=status["run_id"],
             qualification="device-report-not-independent-hardware-qualification")
         result["runtime_profile"]=profile
+        return result
+    def linux_direct15_stage_timing(self):
+        result=self.linux_direct15_profile_snapshot(timed=True)
+        status=result["status"];profile=result["runtime_profile"]
+        st,version,size,data=self.request(words(0x220,status["run_id"]))
+        if (st,version,size,len(data))!=(0,1,236,236):
+            raise ValueError("invalid timing receipt")
+        if (struct.unpack_from("<2I",data)!=(1,status["run_id"]) or
+            data[8:40].hex()!=TIMED_RUNTIME_SHA or
+            data[40:72].hex()!=status["snapshot_sha256"] or
+            data[72:104].hex()!=profile["extension_sha256"] or
+            hashlib.sha256(data[136:]).digest()!=data[104:136]):
+            raise ValueError("timing receipt identity mismatch")
+        timing=decode_timing(data[136:],result["words"],profile["counters"])
+        if self.linux_direct15_timed_status()!=status:
+            raise ValueError("timing status changed")
+        profile["timing"]=timing
         return result
     def linux_direct15_live_history(self,between=None):
         result=self.linux_direct15_profile_snapshot(live=True)
@@ -1045,6 +1067,7 @@ def main():
     s.add_parser("linux-direct15-native-snapshot")
     s.add_parser("linux-direct15-profile-snapshot")
     s.add_parser("linux-direct15-live-history")
+    s.add_parser("linux-direct15-stage-timing")
     s.add_parser("abort")
     s.add_parser("reload")
     s.add_parser("reboot")
@@ -1198,6 +1221,9 @@ def main():
         elif a.cmd=="linux-direct15-native-status":
             import json
             print(json.dumps(c.linux_direct15_native_status(),sort_keys=True))
+        elif a.cmd=="linux-direct15-stage-timing":
+            import json
+            print(json.dumps(c.linux_direct15_stage_timing(),sort_keys=True))
         elif a.cmd=="linux-direct15-live-history":
             import json
             print(json.dumps(c.linux_direct15_live_history(),sort_keys=True))

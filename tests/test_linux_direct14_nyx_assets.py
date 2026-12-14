@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "tools/exoboot/check_profile15_nyx_assets.sh"
-VARIANTS = ("native-v4", "native-fixed128", "native-profile", "native-live")
+VARIANTS = ("native-v4", "native-fixed128", "native-profile", "native-live", "native-timed")
 
 
 def paths(variant):
@@ -35,15 +35,15 @@ class NyxAssetGuard(unittest.TestCase):
     def test_unqualified_and_other_native_paths_are_rejected(self):
         for selected in VARIANTS:
             other = tuple(v for v in VARIANTS if v != selected)
-            for variant in (*other, "native-timed", "native-next.dev"):
+            for variant in (*other, "native-next.dev"):
                 for unexpected in paths(variant):
                     with self.subTest(selected=selected, unexpected=unexpected):
                         out = self.check_image(selected, paths(selected) + [unexpected])
                         self.assertNotEqual(out.returncode, 0)
                         self.assertIn(unexpected, out.stderr)
 
-    def test_timed_cannot_be_selected_and_partial_results_fail(self):
-        out = self.check_image("native-timed", paths("native-timed"))
+    def test_unknown_cannot_be_selected_and_partial_results_fail(self):
+        out = self.check_image("native-next.dev", paths("native-next.dev"))
         self.assertEqual(out.returncode, 2)
         for selected in VARIANTS:
             with self.subTest(selected=selected):

@@ -17,6 +17,7 @@ on:
       - 'tools/exoboot/skrillex_profiler.py'
       - 'tools/exoboot/skrillex_profile_bus.py'
       - 'tools/exoboot/skrillex_live_profile.py'
+      - 'tools/exoboot/skrillex_stage_timing.py'
       - 'tools/exoboot/meapi_http.py'
       - 'tools/exoboot/meapi_kvm.py'
       - 'tools/exoboot/meapi_gateway.py'
@@ -46,6 +47,7 @@ on:
       - 'tools/exoboot/skrillex_profiler.py'
       - 'tools/exoboot/skrillex_profile_bus.py'
       - 'tools/exoboot/skrillex_live_profile.py'
+      - 'tools/exoboot/skrillex_stage_timing.py'
       - 'tools/exoboot/meapi_http.py'
       - 'tools/exoboot/meapi_kvm.py'
       - 'tools/exoboot/meapi_gateway.py'
@@ -162,6 +164,12 @@ jobs:
           test -s output/nyx.bin
           grep -qw -- '-DEXO_R228_PROFILE15_LIVE' build/nyx/.cflags
           sh tools/exoboot/check_profile15_nyx_assets.sh "$DEVKITARM/bin/arm-none-eabi-strings" native-live output/nyx.bin
+          sha256sum output/nyx.bin
+          make -C nyx clean
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE15_NATIVE=1 EXO_R228_PROFILE15_PROFILE=1 EXO_R228_PROFILE15_LIVE=1 EXO_R228_PROFILE15_TIMED=1
+          test -s output/nyx.bin
+          grep -qw -- '-DEXO_R228_PROFILE15_TIMED' build/nyx/.cflags
+          sh tools/exoboot/check_profile15_nyx_assets.sh "$DEVKITARM/bin/arm-none-eabi-strings" native-timed output/nyx.bin
           sha256sum output/nyx.bin
   native-nyx:
     needs: [native-abi, skrillex-runtime]

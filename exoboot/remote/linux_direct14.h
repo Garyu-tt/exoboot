@@ -83,7 +83,12 @@ enum {
 #if defined(EXO_R228_PROFILE15_LIVE) && !defined(EXO_R228_PROFILE15_PROFILE)
 #error "Live collection requires Profile15 diagnostic build"
 #endif
-#if defined(EXO_R228_PROFILE15_LIVE)
+#if defined(EXO_R228_PROFILE15_TIMED) && !defined(EXO_R228_PROFILE15_LIVE)
+#error "Timed requires Live"
+#endif
+#if defined(EXO_R228_PROFILE15_TIMED)
+#define LINUX_DIRECT14_RUNTIME_PATH "skrillex/linux-direct-elf4-native-timed.bin"
+#elif defined(EXO_R228_PROFILE15_LIVE)
 #define LINUX_DIRECT14_RUNTIME_PATH "skrillex/linux-direct-elf4-native-live.bin"
 #elif defined(EXO_R228_PROFILE15_PROFILE)
 #define LINUX_DIRECT14_RUNTIME_PATH "skrillex/linux-direct-elf4-native-profile.bin"
@@ -163,7 +168,12 @@ enum linux_direct14_snapshot_check {
 };
 
 static const uint8_t linux_direct14_runtime_sha256[32] = {
-#if defined(EXO_R228_PROFILE15_LIVE)
+#if defined(EXO_R228_PROFILE15_TIMED)
+    0xec,0x7f,0x39,0x24,0x11,0xfd,0xdf,0xec,
+    0xad,0xe3,0xe2,0x80,0xab,0x75,0xf6,0x65,
+    0xff,0xef,0xd5,0xaa,0xd5,0xcb,0x47,0x0e,
+    0x05,0xc3,0xf2,0xc9,0x40,0x6c,0xd6,0x2c
+#elif defined(EXO_R228_PROFILE15_LIVE)
     0x1d,0x65,0x29,0xf6,0xab,0x67,0xfa,0x00,
     0x9c,0xf5,0x5b,0xf9,0x83,0x80,0x67,0x48,
     0xee,0xe0,0x4e,0x61,0xff,0x5a,0x29,0xa6,

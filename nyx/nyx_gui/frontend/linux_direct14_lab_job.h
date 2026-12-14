@@ -10,6 +10,11 @@
 _Static_assert(LD15_LIVE_OFFSET>=LD15_PROFILE_OFFSET+LD15_PROFILE_WORDS*4u,"live overlaps receipt");
 _Static_assert(LD15_LIVE_OFFSET+LD15_LIVE_WORDS*4u<=0x1000u,"live exceeds mailbox");
 #endif
+#ifdef EXO_R228_PROFILE15_TIMED
+#include "../../../exoboot/remote/linux_direct15_timing.h"
+_Static_assert(LD15_TIMING_OFFSET>=LD15_LIVE_OFFSET+LD15_LIVE_WORDS*4u,"timing overlaps live");
+_Static_assert(LD15_TIMING_OFFSET+LD15_TIMING_WORDS*4u<=0x1000u,"timing exceeds mailbox");
+#endif
 /* Included only by gui.c after its MEAPI/UI ownership state is declared. */
 struct exo_linux_direct14_job {
     u32 state,run_id,verdict,error,elapsed_ms,mailbox_words,timeout_ms;
@@ -29,6 +34,10 @@ struct exo_linux_direct14_job {
 #ifdef EXO_R228_PROFILE15_LIVE
     struct ld15_live_ring live;
     u32 live_ready;
+#endif
+#ifdef EXO_R228_PROFILE15_TIMED
+    u32 timing[LD15_TIMING_WORDS],timing_ready;
+    u8 timing_sha[32];
 #endif
 };
 
@@ -328,6 +337,21 @@ static size_t _exo_linux_direct15_history_read(u32 run,u32 offset,u8 *out,size_t
 }
 #endif
 
+#ifdef EXO_R228_PROFILE15_TIMED
+static size_t _exo_linux_direct15_timing_read(u32 run,u8 *out,size_t cap)
+{
+    const struct exo_linux_direct14_job *j=&exo_linux_direct14_job;
+    if(!out||cap<236||!run||run!=j->run_id||j->state!=LINUX_DIRECT14_LAB_COMPLETE||
+       j->verdict!=LINUX_DIRECT14_LAB_PASS||j->flags!=0xfe||exo_linux_direct14_quarantined||
+       !j->timing_ready||!j->profile_ready||memcmp(j->runtime_sha,linux_direct14_runtime_sha256,32))return 0;
+    exo_cmd_put(out,1);exo_cmd_put(out+4,run);
+    memcpy(out+8,j->runtime_sha,32);memcpy(out+40,j->snapshot_sha,32);
+    memcpy(out+72,j->profile_sha,32);memcpy(out+104,j->timing_sha,32);
+    for(unsigned i=0;i<LD15_TIMING_WORDS;i++)exo_cmd_put(out+136+4*i,j->timing[i]);
+    return 236;
+}
+#endif
+
 static int _exo_linux_direct14_cache_maintenance(u32 op,u32 failure)
 {
     enum exo_p0_wait_result result=bpmp_p0_cache_maintenance_checked(op,
@@ -439,6 +463,17 @@ static int _exo_linux_direct14_capture(void)
             exo_linux_direct14_job.profile_ready=1;
         else memset(exo_linux_direct14_job.profile,0,sizeof exo_linux_direct14_job.profile);
 #ifdef EXO_R228_PROFILE15_LIVE
+#ifdef EXO_R228_PROFILE15_TIMED
+        if(exo_linux_direct14_job.profile_ready){
+            for(unsigned i=0;i<LD15_TIMING_WORDS;i++)
+                exo_linux_direct14_job.timing[i]=mailbox[LD15_TIMING_OFFSET/4u+i];
+            if(ld15_timing_valid(exo_linux_direct14_job.timing,exo_linux_direct14_job.mailbox,
+                exo_linux_direct14_job.profile)&&
+               !se_sha_hash_256_oneshot(exo_linux_direct14_job.timing_sha,
+                exo_linux_direct14_job.timing,sizeof exo_linux_direct14_job.timing))
+                exo_linux_direct14_job.timing_ready=1;
+        }
+#endif
         if(exo_linux_direct14_job.profile_ready){
             u32 final[LD15_LIVE_WORDS];
             for(unsigned i=0;i<LD15_LIVE_WORDS;i++)final[i]=mailbox[LD15_LIVE_OFFSET/4u+i];
@@ -542,6 +577,9 @@ static int _exo_linux_direct14_transaction_call(void *opaque,
 #endif
 #ifdef EXO_R228_PROFILE15_LIVE
         memset((void *)(mailbox+LD15_LIVE_OFFSET/4u),0,LD15_LIVE_WORDS*4u);
+#endif
+#ifdef EXO_R228_PROFILE15_TIMED
+        memset((void *)(mailbox+LD15_TIMING_OFFSET/4u),0,LD15_TIMING_WORDS*4u);
 #endif
         if(!linux_direct14_write_inputs((uint32_t *)mailbox,
            LINUX_DIRECT14_SNAPSHOT_WORDS)){

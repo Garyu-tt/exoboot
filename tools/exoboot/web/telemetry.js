@@ -12,7 +12,9 @@
     full_syncs:"Full cache syncs",short_syncs:"Short ISB syncs",occupied_slots:"Occupied slots",
     resident_code_bytes:"Resident code bytes",peak_slots:"Peak occupied slots",peak_code_bytes:"Peak code bytes"};
   const historyGrid=$("runtime-history-grid"),historyState=$("runtime-history-state");
+  const timingGrid=$("runtime-timing-grid"),timingState=$("runtime-timing-state");
   function clearRuntime(message){
+    if(timingGrid&&timingState){timingGrid.replaceChildren();timingState.textContent="No verified stage timing"}
     if(historyGrid&&historyState){historyGrid.replaceChildren();historyState.textContent="No retained history"}
     if(runtimeGrid&&runtimeState){runtimeGrid.replaceChildren();runtimeState.textContent=message}
   }
@@ -21,7 +23,7 @@
     if(!runtimeGrid||!runtimeState)return;
     const p=data.runtime_profile;
     if(!data.runtime_profile_enabled||!p||p.source!=="authenticated-meapi-terminal-receipt"||
-      p.run_id!==1||!["bfb110761c61edf4eecc09a7b470040e9e8704d3c3967026eb0de6009142e493","1d6529f6ab67fa009cf55bf983806748eee04e61ff5a29a63809a91f0e39c530"].includes(p.runtime_sha256)||
+      p.run_id!==1||!["bfb110761c61edf4eecc09a7b470040e9e8704d3c3967026eb0de6009142e493","1d6529f6ab67fa009cf55bf983806748eee04e61ff5a29a63809a91f0e39c530","ec7f392411fddfecade3e280ab75f665ffefd5aad5cb470e05c3f2c9406cd62c"].includes(p.runtime_sha256)||
       !/^[0-9a-f]{64}$/.test(p.extension_sha256)||!p.counters)return;
     for(const k of Object.keys(runtimeFields)){
       const v=p.counters[k];
@@ -37,6 +39,34 @@
     item("Hit attempt ratio",percent===null?"N/A":percent.toFixed(2)+"%");
     for(const [k,name] of Object.entries(runtimeFields))item(name,BigInt(p.counters[k]).toLocaleString());
     if(p.runtime_sha256==="1d6529f6ab67fa009cf55bf983806748eee04e61ff5a29a63809a91f0e39c530")renderHistory(p.history);
+    if(p.runtime_sha256==="ec7f392411fddfecade3e280ab75f665ffefd5aad5cb470e05c3f2c9406cd62c")renderTiming(p.timing);
+  }
+  function renderTiming(t){
+    if(!timingGrid||!timingState||!t||t.source!=="device-reported-terminal-stage-timing"||
+       t.calibrated!==false||!Array.isArray(t.stages)||t.stages.length!==4)return;
+    const names=["Lift x86 to IR","Emit ARM64","Cache sync","Execute ARM64"];
+    const expected=["lift","emit","sync","execute"];
+    for(let i=0;i<4;i++){
+      const s=t.stages[i];
+      if(!s||s.stage!==expected[i]||typeof s.ticks!=="string"||typeof s.samples!=="string"||
+         !/^(0|[1-9][0-9]{0,19})$/.test(s.ticks)||!/^(0|[1-9][0-9]{0,19})$/.test(s.samples)||
+         BigInt(s.ticks)>18446744073709551615n||BigInt(s.samples)>18446744073709551615n||
+         !Number.isFinite(s.elapsed_us)||s.elapsed_us<0||
+         (s.mean_us!==null&&(!Number.isFinite(s.mean_us)||s.mean_us<0))||
+         (s.measured_share_percent!==null&&(!Number.isFinite(s.measured_share_percent)||s.measured_share_percent<0||s.measured_share_percent>100)))return;
+    }
+    timingState.textContent="Completed job · shares of measured stages only · timer overhead not calibrated";
+    for(let i=0;i<4;i++){
+      const s=t.stages[i],card=document.createElement("article"),title=document.createElement("h3"),
+        bar=document.createElement("progress"),note=document.createElement("small");
+      card.className="telemetry-card";title.textContent=names[i];bar.max=100;
+      if(s.measured_share_percent!==null)bar.value=s.measured_share_percent;
+      else bar.hidden=true;
+      bar.setAttribute("aria-label",names[i]+" measured share");
+      note.textContent=(s.measured_share_percent===null?"N/A":s.measured_share_percent.toFixed(2)+"%")+" · "+
+        s.elapsed_us.toLocaleString()+" us · "+BigInt(s.samples).toLocaleString()+" samples";
+      card.append(title,bar,note);timingGrid.append(card);
+    }
   }
   function renderHistory(h){
     if(!historyGrid||!historyState||!h||h.source!=="device-reported-post-job-history"||

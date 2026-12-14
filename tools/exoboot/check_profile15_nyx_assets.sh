@@ -9,7 +9,7 @@ inspector=$1
 selected=$2
 image=$3
 case "$selected" in
-    native-v4|native-fixed128|native-profile|native-live) ;;
+    native-v4|native-fixed128|native-profile|native-live|native-timed) ;;
     *) echo "Unknown Profile15 variant: $selected" >&2; exit 2 ;;
 esac
 test -s "$image"

@@ -31,14 +31,16 @@ def ppm_to_png(frame):
             +png_chunk(b"IDAT",zlib.compress(rows,3))+png_chunk(b"IEND",b""))
 
 class GatewayView:
-    def __init__(self,demo=False,headless=False,runtime_profile=False,runtime_live=False):
+    def __init__(self,demo=False,headless=False,runtime_profile=False,runtime_live=False,runtime_timed=False):
         self.lock=threading.Lock();self.changed=threading.Condition(self.lock);self.revision=0
         self.demo=demo;self.headless=headless;self.message="Waiting for USB session";self.epoch=0;self.online=False;self.frame=None
         self.control_session=None;self.input_supported=False
         self.number=0;self.cached=None
         self.telemetry_data=None;self.telemetry_at=None
+        if runtime_live and runtime_timed:raise ValueError('choose live or timed mode')
+        self.runtime_timed_enabled=bool(runtime_timed and not demo)
         self.runtime_live_enabled=bool(runtime_live and not demo)
-        self.runtime_profile_enabled=bool((runtime_profile or runtime_live) and not demo)
+        self.runtime_profile_enabled=bool((runtime_profile or runtime_live or runtime_timed) and not demo)
         self.runtime_profile=None
     def _changed(self):
         self.revision+=1;self.changed.notify_all()
@@ -76,7 +78,8 @@ class GatewayView:
                 "hit_attempt_percent":data["hit_attempt_percent"],
                 "counters":{k:str(v) for k,v in data["counters"].items()},
                 "scope":"completed ELF4 job, not live load",
-                "history":data.get("history") if self.runtime_live_enabled else None}
+                "history":data.get("history") if self.runtime_live_enabled else None,
+                "timing":data.get("timing") if self.runtime_timed_enabled else None}
     def telemetry(self):
         with self.lock:
             age=round((time.monotonic()-self.telemetry_at)*1000) if self.telemetry_at is not None else None

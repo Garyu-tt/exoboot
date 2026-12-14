@@ -143,6 +143,13 @@ $(error EXO_R228_PROFILE14_LAB cannot be combined with EXO_R228_PROFILE7_LAB)
 endif
 CUSTOMDEFINES += -DEXO_R228_PROFILE14_LAB -DEXO_BPMP_P0_OBSERVER
 endif
+# Timed candidate uses the same checked trial lifecycle as Live.
+ifeq ($(EXO_R228_PROFILE15_TIMED),1)
+ifneq ($(EXO_R228_PROFILE15_LIVE),1)
+$(error EXO_R228_PROFILE15_TIMED requires EXO_R228_PROFILE15_LIVE=1)
+endif
+CUSTOMDEFINES += -DEXO_R228_PROFILE15_TIMED
+endif
 # Live collection is a separate compile-only trial candidate.
 ifeq ($(EXO_R228_PROFILE15_LIVE),1)
 ifneq ($(EXO_R228_PROFILE15_PROFILE),1)
