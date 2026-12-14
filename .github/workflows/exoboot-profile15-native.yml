@@ -1,0 +1,237 @@
+name: Profile15 native runtime qualification
+on:
+  push:
+    paths:
+      - '.github/workflows/exoboot-profile15-native.yml'
+      - 'Versions.inc'
+      - 'bdk/**'
+      - 'exoboot/**'
+      - 'nyx/**'
+      - 'tests/exoboot_linux_direct14*.c'
+      - 'tests/exoboot_meapi_link.c'
+      - 'tests/test_linux_direct14*.py'
+      - 'tests/test_meapi_linux_direct14*.py'
+      - 'tools/exoboot/meapi_admin.py'
+      - 'tools/exoboot/meapi_telemetry.py'
+      - 'tools/exoboot/skrillex_profiler.py'
+      - 'tools/exoboot/skrillex_profile_bus.py'
+      - 'tools/exoboot/skrillex_live_profile.py'
+      - 'tools/exoboot/skrillex_stage_timing.py'
+      - 'tools/exoboot/meapi_http.py'
+      - 'tools/exoboot/meapi_kvm.py'
+      - 'tools/exoboot/meapi_gateway.py'
+      - 'tools/exoboot/web/**'
+      - 'tests/test_meapi_http.py'
+      - 'tools/check_obsidian_visual.py'
+      - '.github/workflows/exoboot-r228-profile14-lab.yml'
+      - 'tools/exoboot/frame_decode.py'
+      - 'tools/exoboot/meapi_lz4.py'
+      - 'tools/exoboot/meapi_screen.py'
+      - 'tools/exoboot/meapi_usb.py'
+      - 'tools/exoboot/usb_snapshot.py'
+  pull_request:
+    paths:
+      - '.github/workflows/exoboot-profile15-native.yml'
+      - 'Versions.inc'
+      - 'bdk/**'
+      - 'exoboot/**'
+      - 'nyx/**'
+      - 'tests/exoboot_linux_direct14*.c'
+      - 'tests/exoboot_meapi_link.c'
+      - 'tests/test_linux_direct14*.py'
+      - 'tests/test_meapi_linux_direct14*.py'
+      - 'tools/exoboot/meapi_admin.py'
+      - 'tools/exoboot/meapi_telemetry.py'
+      - 'tools/exoboot/skrillex_profiler.py'
+      - 'tools/exoboot/skrillex_profile_bus.py'
+      - 'tools/exoboot/skrillex_live_profile.py'
+      - 'tools/exoboot/skrillex_stage_timing.py'
+      - 'tools/exoboot/meapi_http.py'
+      - 'tools/exoboot/meapi_kvm.py'
+      - 'tools/exoboot/meapi_gateway.py'
+      - 'tools/exoboot/web/**'
+      - 'tests/test_meapi_http.py'
+      - 'tools/check_obsidian_visual.py'
+      - '.github/workflows/exoboot-r228-profile14-lab.yml'
+      - 'tools/exoboot/frame_decode.py'
+      - 'tools/exoboot/meapi_lz4.py'
+      - 'tools/exoboot/meapi_screen.py'
+      - 'tools/exoboot/meapi_usb.py'
+      - 'tools/exoboot/usb_snapshot.py'
+permissions:
+  contents: read
+jobs:
+  native-abi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify reference and native report contracts
+        run: |
+          set -euo pipefail
+          for mode in reference native; do
+            flags=()
+            if [ "$mode" = native ]; then flags=(-DEXO_R228_PROFILE15_NATIVE); fi
+            cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" tests/exoboot_linux_direct14.c -o /tmp/exo-report
+            /tmp/exo-report
+          done
+          flags=(-DEXO_R228_PROFILE14_LAB -DEXO_R228_PROFILE14_DIAGNOSTIC -DEXO_R228_PROFILE14_CACHE_MMU -DEXO_R228_PROFILE15_NATIVE)
+          for test in exoboot_linux_direct14_lab exoboot_linux_direct14_transaction exoboot_linux_direct14_cache_v3 exoboot_meapi_link; do
+            cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" "tests/$test.c" -o /tmp/exo-native-policy
+            /tmp/exo-native-policy
+          done
+          cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" -DEXO_R228_PROFILE15_FIXED128 tests/exoboot_linux_direct14_cache_v3.c -o /tmp/exo-fixed128-policy
+          /tmp/exo-fixed128-policy
+          cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" -DEXO_R228_PROFILE15_PROFILE tests/exoboot_linux_direct14_profile.c -o /tmp/exo-profile-policy
+          /tmp/exo-profile-policy
+          cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" tests/exoboot_linux_direct14_live.c -o /tmp/exo-live-ring
+          /tmp/exo-live-ring
+          cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" tests/exoboot_linux_direct14_graph.c -o /tmp/exo-history-graph
+          /tmp/exo-history-graph
+          cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" -DEXO_R228_PROFILE15_PROFILE -DEXO_R228_PROFILE15_LIVE -DEXO_R228_PROFILE15_TIMED tests/exoboot_linux_direct14_timing.c -o /tmp/exo-timing
+          /tmp/exo-timing
+          python3 -B -m unittest discover -s tests -p 'test_meapi_linux_direct14*.py'
+          python3 -B -m unittest discover -s tests -p 'test_linux_direct14*.py'
+          python3 -B -m unittest discover -s tests -p 'test_meapi_http.py'
+  skrillex-runtime:
+    runs-on: ubuntu-24.04
+    container: ubuntu:26.04
+    timeout-minutes: 20
+    steps:
+      - name: Install pinned toolchain family
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            git ca-certificates python3 build-essential binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu \
+            libc6-dev-arm64-cross qemu-user
+          test "$(aarch64-linux-gnu-gcc -dumpfullversion | cut -d. -f1)" = 15
+          aarch64-linux-gnu-ld --version | head -1 | grep -F '2.46'
+      - uses: actions/checkout@v4
+        with:
+          repository: Garyu-tt/skrillex
+          ref: cb07058c1ab4fe54e91e80656cf54bb846785e12
+          path: skrillex-source
+          persist-credentials: false
+      - name: Build and verify both runtime variants
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd skrillex-source
+          test "$(git rev-parse HEAD)" = cb07058c1ab4fe54e91e80656cf54bb846785e12
+          sh tests/check_x64_native_fixed_cache.sh
+          sh tools/exoboot/build_linux_direct_runtime.sh build/native cache-native
+          sh tools/exoboot/build_linux_direct_runtime.sh build/fixed cache-native-fixed
+          mkdir -p ../verified-runtime
+          cp build/native/linux-direct-elf4-native-v4.bin ../verified-runtime/
+          cp build/fixed/linux-direct-elf4-native-fixed-cache.bin ../verified-runtime/linux-direct-elf4-native-fixed128.bin
+          cd ../verified-runtime
+          test "$(stat -c %s linux-direct-elf4-native-v4.bin)" -eq 2097152
+          test "$(stat -c %s linux-direct-elf4-native-fixed128.bin)" -eq 2097152
+          printf '%s  %s\n' \
+            537173a33d6d8e349a04346a0859a56e4350d7c004362de8043fcd6db87649c2 linux-direct-elf4-native-v4.bin \
+            2d12fcc95237fa0367f076b502cf586d37bd3f64de3abd12465e0f2f9802a077 linux-direct-elf4-native-fixed128.bin > SHA256SUMS
+          sha256sum --strict --check SHA256SUMS
+          printf 'source_commit=cb07058c1ab4fe54e91e80656cf54bb846785e12\nqualification=build-and-host-test-only\nphysical_switch=not-run\n' > RUNTIME_BUILD_INFO.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: profile15-verified-runtime
+          path: verified-runtime/
+          if-no-files-found: error
+  profile-nyx-compile-only:
+    runs-on: ubuntu-24.04
+    container: devkitpro/devkitarm:20260610
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile isolated profile capture path (not a deployable artifact)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$DEVKITARM/bin:$PATH"
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE15_NATIVE=1 EXO_R228_PROFILE15_PROFILE=1
+          test -s output/nyx.bin
+          grep -qw -- '-DEXO_R228_PROFILE15_PROFILE' build/nyx/.cflags
+          ! grep -qw -- '-DEXO_R228_PROFILE15_FIXED128' build/nyx/.cflags
+          ! grep -qw -- '-DEXO_ACTMON_DIAG_EXPERIMENTAL' build/nyx/.cflags
+          sha256sum output/nyx.bin
+          make -C nyx clean
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE15_NATIVE=1 EXO_R228_PROFILE15_PROFILE=1 EXO_R228_PROFILE15_LIVE=1
+          test -s output/nyx.bin
+          grep -qw -- '-DEXO_R228_PROFILE15_LIVE' build/nyx/.cflags
+          sha256sum output/nyx.bin
+          make -C nyx clean
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE15_NATIVE=1 EXO_R228_PROFILE15_PROFILE=1 EXO_R228_PROFILE15_LIVE=1 EXO_R228_PROFILE15_TIMED=1
+          test -s output/nyx.bin
+          grep -qw -- '-DEXO_R228_PROFILE15_TIMED' build/nyx/.cflags
+          sha256sum output/nyx.bin
+  native-nyx:
+    needs: [native-abi, skrillex-runtime]
+    strategy:
+      matrix:
+        fixed128: [0, 1]
+    runs-on: ubuntu-24.04
+    container: devkitpro/devkitarm:20260610
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build nonconfirming Profile15 candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$DEVKITARM/bin:$PATH"
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE15_NATIVE=1 EXO_R228_PROFILE15_FIXED128=${{ matrix.fixed128 }}
+          test -s output/nyx.bin
+          test -s build/nyx/nyx.map
+          grep -q -- '-DEXO_R228_PROFILE15_NATIVE' build/nyx/.cflags
+          if [ "${{ matrix.fixed128 }}" = 1 ]; then
+            grep -qw -- '-DEXO_R228_PROFILE15_FIXED128' build/nyx/.cflags
+          else
+            ! grep -qw -- '-DEXO_R228_PROFILE15_FIXED128' build/nyx/.cflags
+          fi
+          ! grep -qw -- '-DEXO_ACTMON_DIAG_EXPERIMENTAL' build/nyx/.cflags
+          "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only build/nyx/nyx.elf > /tmp/native-symbols
+          for symbol in ccplex_boot_cpu0_checked ccplex_powergate_cpu0_checked bpmp_p0_cache_invalid_line_checked; do
+            grep -E " T ${symbol}$" /tmp/native-symbols
+          done
+          cp output/nyx.bin /tmp/profile15-first.bin
+          make -C nyx clean
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE15_NATIVE=1 EXO_R228_PROFILE15_FIXED128=${{ matrix.fixed128 }}
+          cmp /tmp/profile15-first.bin output/nyx.bin
+      - uses: actions/download-artifact@v4
+        with:
+          name: profile15-verified-runtime
+          path: verified-runtime
+      - name: Package matched firmware and runtime candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd verified-runtime && sha256sum --strict --check SHA256SUMS)
+          mkdir -p output/profile15/skrillex
+          if [ "${{ matrix.fixed128 }}" = 1 ]; then
+            runtime=linux-direct-elf4-native-fixed128.bin
+            expected=2d12fcc95237fa0367f076b502cf586d37bd3f64de3abd12465e0f2f9802a077
+          else
+            runtime=linux-direct-elf4-native-v4.bin
+            expected=537173a33d6d8e349a04346a0859a56e4350d7c004362de8043fcd6db87649c2
+          fi
+          test "$(sha256sum "verified-runtime/$runtime" | cut -d' ' -f1)" = "$expected"
+          cp "verified-runtime/$runtime" output/profile15/skrillex/
+          cp output/nyx.bin output/profile15/nyx.bin
+          cp verified-runtime/RUNTIME_BUILD_INFO.txt output/profile15/
+          cd output/profile15
+          printf 'exoboot_commit=%s\nfixed128=%s\nqualification=reproducible-build-only\nphysical_switch=not-run\n' "$GITHUB_SHA" "${{ matrix.fixed128 }}" > BUILD_INFO.txt
+          sha256sum nyx.bin "skrillex/$runtime" BUILD_INFO.txt RUNTIME_BUILD_INFO.txt > SHA256SUMS
+          sha256sum --strict --check SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: profile15-nyx-candidate-fixed128-${{ matrix.fixed128 }}
+          path: |
+            output/profile15/
+            build/nyx/nyx.map
+          if-no-files-found: error

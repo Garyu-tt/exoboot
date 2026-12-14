@@ -20,6 +20,7 @@
 #include <libs/compr/blz.h>
 #include "logos.h"
 #include <exo_ui_theme.h>
+#include <exo_brand_mark.h>
 
 u8 battery_icons_blz[] = {
 	0x17, 0xC0, 0x5D, 0x51, 0x79, 0x12, 0x79, 0x48, 0x69, 0x00, 0x0D, 0x46, 0xE3, 0x0F, 0xF0, 0x20,
@@ -101,11 +102,11 @@ void render_static_bootlogo(void)
 	};
 	gfx_clear_color(EXO_LOGO_BG);
 	/* Geometric double-chevron, consistent with the Obsidian identity. */
-	for (u32 row = 0; row < 100; row++)
+	for (u32 row = 0; row < EXO_MARK_HEIGHT; row++)
 	{
-		u32 offset = row < 50 ? row : 99 - row;
-		_exo_logo_rect(575 + offset, 200 + row, 34, 1, EXO_LOGO_ACCENT);
-		_exo_logo_rect(625 + offset, 200 + row, 34, 1, EXO_LOGO_ACCENT);
+		u32 offset = exo_mark_offset(row);
+		_exo_logo_rect(575 + offset, 200 + row, EXO_MARK_STROKE, 1, EXO_LOGO_ACCENT);
+		_exo_logo_rect(575 + EXO_MARK_PITCH + offset, 200 + row, EXO_MARK_STROKE, 1, EXO_LOGO_ACCENT);
 	}
 	for (u32 g = 0; g < 7; g++)
 		for (u32 y = 0; y < 7; y++)

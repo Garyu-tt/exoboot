@@ -99,7 +99,7 @@ static inline void meapi_link_dispatch(struct meapi_link *s,const struct exo_pas
     /* Read-only pilot: management opcodes PING and STATUS, no other effects.
      * All other channels are admitted for isolation testing, then denied. */
     if(s->admin&&p->channel==MEAPI_MANAGEMENT&&p->length>=4&&
-       exo_cmd_get(p->payload)>=MA_CHALLENGE&&exo_cmd_get(p->payload)<=
+       ((exo_cmd_get(p->payload)>=MA_CHALLENGE&&exo_cmd_get(p->payload)<=
 #if defined(EXO_R228_PROFILE14_LAB)
        MA_LINUX_DIRECT14_READ
 #elif defined(EXO_R228_PROFILE7_LAB)
@@ -107,7 +107,11 @@ static inline void meapi_link_dispatch(struct meapi_link *s,const struct exo_pas
 #else
        MA_WATCHDOG_STATUS
 #endif
-       ){
+       )||exo_cmd_get(p->payload)==MA_TELEMETRY_SNAPSHOT||
+          exo_cmd_get(p->payload)==MA_TELEMETRY_HISTORY||
+          exo_cmd_get(p->payload)==MA_LINUX_DIRECT15_PROFILE||
+          exo_cmd_get(p->payload)==MA_LINUX_DIRECT15_HISTORY||
+          exo_cmd_get(p->payload)==MA_LINUX_DIRECT15_TIMING)){
         size_t n=s->admin(s->generation,p,s->packet.payload,&status,&a,&b);
         if(n>MEAPI_MUX_PAYLOAD-12){s->phase=ML_STOP;return;}
         meapi_link_reply_data(s,p->channel,p->sequence,status,a,b,s->packet.payload,n);

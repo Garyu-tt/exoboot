@@ -6,7 +6,7 @@ import secrets
 import threading
 import time
 from pathlib import Path
-from meapi_admin import Client
+from meapi_admin import Client,CommandRejected
 from meapi_screen import download,reply,WIDTH,HEIGHT
 from meapi_usb import SLOT
 from meapi_delta import Delta
@@ -33,6 +33,12 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
     if session is not None:session.connected(browser_input=pad is not None and rev>=45)
     checked=clock() if power is not None else 0
     batch=None
+    # The existing USB owner alone samples the registry; HTTP never touches USB.
+    telemetry_view=getattr(session,'view',None)
+    telemetry_read=getattr(client,'telemetry_snapshot',None)
+    telemetry_due=clock()
+    profile_due=clock()
+    profile_done=False
     pad_service=PadService(pad) if pad is not None and rev>=45 else None
     if pad is not None:pad.enable(pad_service is not None)
     if rev>=46 and grab is download:
@@ -75,7 +81,31 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
         if session is None:latest(frames,(frame,wire[0],elapsed))
         else:session.publish((frame,wire[0],elapsed))
         between()
-        delay=max(0,min_interval-elapsed)
+        if telemetry_view is not None and telemetry_read is not None and clock()>=telemetry_due:
+            epoch,online,_=session.snapshot()
+            if online:
+                try:
+                    telemetry_view.publish_telemetry(epoch,telemetry_read())
+                    telemetry_due=clock()+5
+                except (CommandRejected,ValueError):
+                    # Older firmware or malformed optional data: keep KVM alive.
+                    telemetry_view.publish_telemetry(epoch,None)
+                    telemetry_due=clock()+30
+        if (telemetry_view is not None and getattr(telemetry_view,"runtime_profile_enabled",False)
+                and not profile_done and clock()>=profile_due):
+            epoch,online,_=session.snapshot()
+            if online:
+                try:
+                    data=(client.linux_direct15_stage_timing() if getattr(telemetry_view,"runtime_timed_enabled",False) else
+                          client.linux_direct15_live_history(between=between) if
+                          getattr(telemetry_view,"runtime_live_enabled",False) else
+                          client.linux_direct15_profile_snapshot())["runtime_profile"]
+                    telemetry_view.publish_runtime_profile(epoch,data)
+                    profile_done=True
+                except (CommandRejected,ValueError):
+                    telemetry_view.publish_runtime_profile(epoch,None)
+                    profile_due=clock()+30
+        delay=max(0,min_interval-(clock()-start))
         if not pad_service:stop.wait(delay)
         else:
             while delay>0 and not stop.is_set():
@@ -140,6 +170,9 @@ def main():
     p.add_argument("--pid",required=True,type=lambda s:int(s,0))
     p.add_argument("--key",required=True,type=Path)
     p.add_argument("--http-port",type=int,help="optional loopback web console")
+    p.add_argument("--runtime-profile",action="store_true",help="read terminal diagnostic receipt once per USB session")
+    p.add_argument("--runtime-live",action="store_true",help="read retained post-job history once per USB session")
+    p.add_argument("--runtime-timed",action="store_true",help="read terminal stage timing once per USB session")
     a=p.parse_args()
     if not 0<a.vid<65535 or not 0<a.pid<65535:p.error("invalid USB identity")
     key=a.key.read_bytes()
@@ -156,7 +189,7 @@ def main():
     view=None;gateway=None
     if a.http_port is not None:
         from meapi_http import GatewayView,start_gateway,stop_gateway
-        view=GatewayView()
+        view=GatewayView(runtime_profile=a.runtime_profile,runtime_live=a.runtime_live,runtime_timed=a.runtime_timed)
     session=SessionState(commands,frames,pad,power,view);displayed_epoch=-1
     from tkinter import messagebox
     powerbar=tk.Frame(root);powerbar.pack(fill="x")

@@ -1557,7 +1557,9 @@ static void _setup_tabs_create(lv_obj_t *panel, unsigned current)
     };
     for (unsigned i = 0; i < sizeof(tabs) / sizeof(tabs[0]); ++i)
     {
-        lv_obj_t *button = exo_ui_row(panel, 0, 0, tabs[i].label, NULL, _setup_open);
+        lv_obj_t *button = exo_ui_compact_action(panel,
+            EXO_SETUP_TAB_X + i * EXO_SETUP_TAB_STEP, EXO_SETUP_TAB_Y,
+            EXO_SETUP_TAB_W, EXO_SETUP_TAB_H, tabs[i].label, _setup_open);
         ((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx = tabs[i].section;
         exo_tab_position(button, i, tabs[i].section == current);
     }
@@ -1634,9 +1636,7 @@ static lv_res_t _setup_brightness_up(lv_obj_t *btn)
 static void _setup_step(lv_obj_t *panel, int x, int y, const char *label, lv_action_t action,
                         const setup_setting_t *setting)
 {
-	lv_obj_t *button = exo_ui_row(panel, 0, 0, label, NULL, action);
-	lv_obj_set_size(button, 48, 42);
-	lv_obj_set_pos(button, x, y);
+	lv_obj_t *button = exo_ui_compact_action(panel, x, y, 48, 42, label, action);
 	_setup_bind_focus(button, setting);
 }
 static void _setup_help(lv_obj_t *panel, int y, const char *text)

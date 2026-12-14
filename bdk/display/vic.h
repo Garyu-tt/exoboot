@@ -58,6 +58,8 @@ typedef struct _vic_surface_t
 	u32 rotation;
 } vic_surface_t;
 
+/* Checked surface setup; legacy callers may keep the void wrapper. */
+int  vic_set_surface_checked(const vic_surface_t *sfc);
 void vic_set_surface(const vic_surface_t *sfc);
 int  vic_wait_idle();
 int  vic_compose();

@@ -54,7 +54,7 @@ static size_t admin_test(uint32_t gen,const struct meapi_packet *p,uint8_t *out,
         uint32_t *st,uint32_t *a,uint32_t *b){
     (void)gen;(void)out;
     uint32_t op=exo_cmd_get(p->payload);
-    assert(op==MA_GAMEPAD||op==MA_PCIE_EVIDENCE||op==MA_UPDATE_PREFLIGHT||op==MA_PCIE_SUPPLIES||op==MA_UPHY_CLOCK||op==MA_PCIE_FPS||op==MA_AB_STATUS||op==MA_WATCHDOG_STATUS
+    assert(op==MA_LINUX_DIRECT15_TIMING||op==MA_LINUX_DIRECT15_HISTORY||op==MA_LINUX_DIRECT15_PROFILE||op==MA_GAMEPAD||op==MA_PCIE_EVIDENCE||op==MA_UPDATE_PREFLIGHT||op==MA_PCIE_SUPPLIES||op==MA_UPHY_CLOCK||op==MA_PCIE_FPS||op==MA_AB_STATUS||op==MA_WATCHDOG_STATUS
 #ifdef EXO_R228_PROFILE14_LAB
         ||op==MA_LD14_ASSET_STATUS||op==MA_LD14_ASSET_BEGIN||
           op==MA_LD14_ASSET_DATA||op==MA_LD14_ASSET_FINISH||
@@ -109,7 +109,7 @@ int main(void){
     request(0,15,4000,MA_LINUX_DIRECT14_STATUS);steps(24);
     request(0,16,4000,MA_LINUX_DIRECT14_READ);steps(24);
     assert(pad_calls==16&&f.responses[f.replies-1][2]==ML_OK);
-    request(0,17,4000,MA_LINUX_DIRECT14_READ+1);steps(24);
+    request(0,17,4000,MA_LINUX_DIRECT15_TIMING+1);steps(24);
     assert(pad_calls==16&&f.responses[f.replies-1][2]==ML_DENIED);
 #elif defined(EXO_R228_PROFILE7_LAB)
     request(0,9,4000,MA_R228_START);steps(24);
@@ -132,6 +132,14 @@ int main(void){
         8
 #endif
         &&f.responses[f.replies-1][2]==ML_DENIED);
+    unsigned before_profile=pad_calls;
+    request(0,18,4000,MA_LINUX_DIRECT15_PROFILE);steps(24);
+    assert(pad_calls==before_profile+1&&f.responses[f.replies-1][2]==ML_OK);
+    assert(!ma_linux_direct14_quarantine_allowed(MA_LINUX_DIRECT15_PROFILE));
+    request(0,19,4000,MA_LINUX_DIRECT15_HISTORY);steps(24);
+    assert(pad_calls==before_profile+2&&f.responses[f.replies-1][2]==ML_OK);
+    assert(!ma_linux_direct14_quarantine_allowed(MA_LINUX_DIRECT15_HISTORY));
+    assert(!ma_linux_direct14_quarantine_allowed(MA_LINUX_DIRECT15_TIMING));
   for(unsigned cycle=1;cycle<=200;cycle++){
     memset(&f,0,sizeof f);
     assert(meapi_link_start(&f.link,f.rx,f.tx));hello(cycle);steps(24);

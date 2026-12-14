@@ -13,16 +13,25 @@ from meapi_admin import (Client,words,verify_linux_direct14,
     LINUX_DIRECT14_INPUT)
 
 
-def exact_snapshot():
+def exact_snapshot(native=False):
     header=(Path(__file__).resolve().parents[1]/
             "exoboot/remote/linux_direct14.h").read_text()
     block=header.split(
         "linux_direct14_expected_report[LINUX_DIRECT14_REPORT_WORDS]",1
     )[1].split("};",1)[0]
+    # Resolve only the three conditional report constants. Keep the independent
+    # reference digest and native digest checks below.
+    constants = {
+        "LINUX_DIRECT14_EXPECTED_FLAGS": 0x37f if native else 0x1ff,
+        "LINUX_DIRECT14_EXPECTED_RUN_MODE": 1 if native else 0,
+        "LINUX_DIRECT14_REPORT_CRC32C": 0x3ff09a2b if native else 0x6682f6a2,
+    }
+    for name, value in constants.items():
+        block = block.replace(name, f"UINT32_C(0x{value:08x})")
     report=[int(value,16) for value in re.findall(
         r"UINT32_C\(0x([0-9a-fA-F]{8})\)",block)]
     if len(report)!=87:raise AssertionError(f"profile14 report has {len(report)} words")
-    runtime=[5,12,0,0,0,0,0,0,0,0xf0000,0xef000,121840,1,0,1,0x6682f6a2]
+    runtime=[5,12,0,0,0,0,0,0,0,0xf0000,0xef000,121840,1,0,1,constants["LINUX_DIRECT14_REPORT_CRC32C"]]
     values=report+[0]*9+list(LINUX_DIRECT14_INPUT)+runtime+[0x504f5453]
     if len(values)!=137:raise AssertionError(len(values))
     return values
@@ -53,6 +62,57 @@ def completed_status(values=None,**changes):
 
 
 class LinuxDirect14Admin(unittest.TestCase):
+    def test_profile15_fixed128_pin_and_start_gate(self):
+        from meapi_admin import LD15_NATIVE_RUNTIME_SHA, LD15_FIXED128_RUNTIME_SHA
+        self.assertNotEqual(LD15_NATIVE_RUNTIME_SHA,LD15_FIXED128_RUNTIME_SHA)
+        calls=[]
+        selected=LD15_FIXED128_RUNTIME_SHA
+        ready=True
+        def exchange(packet,seq):
+            opcode=struct.unpack_from("<I",packet,24)[0]
+            calls.append(opcode)
+            if opcode==0x21a:
+                return 0,4,300,words(4,1,*([0]*14))+bytes(236)
+            if opcode==0x214:
+                return 0,1,96,words(1,1,2,0,0,0,0x200000,3 if ready else 1)+selected+selected
+            if opcode==0x219:
+                return 0,4,LINUX_DIRECT14_TIMEOUT_MS,b""
+            self.fail(f"unexpected opcode {opcode:x}")
+        fixed=Client(exchange,b"k"*32,7,profile15_fixed128=True);fixed.nonce=b"n"*32
+        original=Client(exchange,b"k"*32,7);original.nonce=b"n"*32
+        self.assertEqual(fixed.profile15_native_asset_status("runtime")["expected_sha256"],
+                         LD15_FIXED128_RUNTIME_SHA.hex())
+        calls.clear()
+        with self.assertRaises(ValueError):original.linux_direct15_native_start()
+        self.assertNotIn(0x219,calls)
+        calls.clear();ready=False
+        with self.assertRaises(ValueError):fixed.linux_direct15_native_start()
+        self.assertNotIn(0x219,calls)
+        calls.clear();ready=True
+        self.assertTrue(fixed.linux_direct15_native_start()["accepted"])
+        self.assertEqual(calls,[0x21a,0x214,0x219])
+        calls.clear();selected=LD15_NATIVE_RUNTIME_SHA
+        with self.assertRaises(ValueError):fixed.linux_direct15_native_start()
+        self.assertNotIn(0x219,calls)
+        self.assertTrue(original.linux_direct15_native_start()["accepted"])
+
+    def test_native_report_is_distinct_and_exact(self):
+        from meapi_admin import (LINUX_DIRECT15_NATIVE_REPORT_SHA,
+                                 LINUX_DIRECT15_NATIVE_REPORT_CRC32C)
+        values = exact_snapshot(native=True)
+        self.assertEqual(hashlib.sha256(struct.pack("<87I", *values[:87])).digest(),
+                         LINUX_DIRECT15_NATIVE_REPORT_SHA)
+        self.assertTrue(verify_linux_direct14(values, LINUX_DIRECT15_NATIVE_REPORT_SHA,
+                                              LINUX_DIRECT15_NATIVE_REPORT_CRC32C))
+        self.assertFalse(verify_linux_direct14(values))
+        self.assertFalse(verify_linux_direct14(exact_snapshot(),
+                         LINUX_DIRECT15_NATIVE_REPORT_SHA, LINUX_DIRECT15_NATIVE_REPORT_CRC32C))
+        for index in (7, 13, 86, 135, 136):
+            changed = list(values)
+            changed[index] ^= 1
+            self.assertFalse(verify_linux_direct14(changed, LINUX_DIRECT15_NATIVE_REPORT_SHA,
+                                                  LINUX_DIRECT15_NATIVE_REPORT_CRC32C))
+
     def test_exact_content_verifier(self):
         values=exact_snapshot()
         self.assertEqual(hashlib.sha256(struct.pack("<87I",*values[:87])).digest(),

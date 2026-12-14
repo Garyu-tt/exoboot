@@ -61,7 +61,9 @@ OBJS += diskio ff ffunicode ffsystem \
 		lv_page lv_roller lv_slider lv_sw lv_tabview lv_ta lv_win lv_log lv_imgbtn \
 		lv_theme lv_theme_hekate
 
-ifeq ($(EXO_R228_PROFILE14_CACHE_MMU),1)
+ifeq ($(EXO_R228_PROFILE15_NATIVE),1)
+OBJS += meapi_linux_direct14_assets
+else ifeq ($(EXO_R228_PROFILE14_CACHE_MMU),1)
 OBJS += meapi_linux_direct14_assets
 else ifeq ($(EXO_R228_PROFILE14_LAB),1)
 OBJS += meapi_linux_direct14_assets
@@ -82,6 +84,16 @@ CUSTOMDEFINES += -DNYX_VER_MJ=$(NYXVERSION_MAJOR) -DNYX_VER_MN=$(NYXVERSION_MINO
 
 # BDK defines.
 CUSTOMDEFINES += -DBDK_MINERVA_CFG_FROM_RAM -DBDK_HW_EXTRA_DEINIT -DBDK_SDMMC_EXTRA_PRINT -DEXO_PCIE_POWER_BDK
+# Active ACTMON is an unqualified, non-confirming diagnostic image only.
+ifeq ($(EXO_ACTMON_DIAG_EXPERIMENTAL),1)
+ifneq ($(EXO_AB_TRIAL_HOLD),1)
+$(error EXO_ACTMON_DIAG_EXPERIMENTAL requires EXO_AB_TRIAL_HOLD=1)
+endif
+ifneq ($(filter 1,$(EXO_R228_PROFILE7_LAB) $(EXO_R228_PROFILE14_LAB) $(EXO_R228_PROFILE14_DIAGNOSTIC) $(EXO_R228_PROFILE14_CACHE_MMU) $(EXO_MEAPI_WDT_EXPERIMENTAL) $(EXO_R228_PROFILE15_NATIVE)),)
+$(error EXO_ACTMON_DIAG_EXPERIMENTAL cannot share other hardware trials)
+endif
+CUSTOMDEFINES += -DEXO_ACTMON_DIAG_EXPERIMENTAL
+endif
 # Lab-only candidate. No production code invokes the trial hook.
 ifeq ($(EXO_MEAPI_WDT_EXPERIMENTAL),1)
 CUSTOMDEFINES += -DEXO_MEAPI_WDT_EXPERIMENTAL
@@ -130,6 +142,68 @@ ifeq ($(EXO_R228_PROFILE7_LAB),1)
 $(error EXO_R228_PROFILE14_LAB cannot be combined with EXO_R228_PROFILE7_LAB)
 endif
 CUSTOMDEFINES += -DEXO_R228_PROFILE14_LAB -DEXO_BPMP_P0_OBSERVER
+endif
+# Timed candidate uses the same checked trial lifecycle as Live.
+ifeq ($(EXO_R228_PROFILE15_TIMED),1)
+ifneq ($(EXO_R228_PROFILE15_LIVE),1)
+$(error EXO_R228_PROFILE15_TIMED requires EXO_R228_PROFILE15_LIVE=1)
+endif
+CUSTOMDEFINES += -DEXO_R228_PROFILE15_TIMED
+endif
+# Live collection is a separate compile-only trial candidate.
+ifeq ($(EXO_R228_PROFILE15_LIVE),1)
+ifneq ($(EXO_R228_PROFILE15_PROFILE),1)
+$(error EXO_R228_PROFILE15_LIVE requires EXO_R228_PROFILE15_PROFILE=1)
+endif
+CUSTOMDEFINES += -DEXO_R228_PROFILE15_LIVE
+endif
+# Instrumented Runtime is an independent, unconfirmed candidate.
+ifeq ($(EXO_R228_PROFILE15_PROFILE),1)
+ifneq ($(EXO_R228_PROFILE15_NATIVE),1)
+$(error EXO_R228_PROFILE15_PROFILE requires EXO_R228_PROFILE15_NATIVE=1)
+endif
+ifeq ($(EXO_R228_PROFILE15_FIXED128),1)
+$(error EXO_R228_PROFILE15_PROFILE cannot share Fixed128 selection)
+endif
+CUSTOMDEFINES += -DEXO_R228_PROFILE15_PROFILE
+endif
+# Fixed128 is a separate asset selection, not an implicit upgrade of V4.
+ifeq ($(EXO_R228_PROFILE15_FIXED128),1)
+ifneq ($(EXO_R228_PROFILE15_NATIVE),1)
+$(error EXO_R228_PROFILE15_FIXED128 requires EXO_R228_PROFILE15_NATIVE=1)
+endif
+CUSTOMDEFINES += -DEXO_R228_PROFILE15_FIXED128
+endif
+# Profile15 layers the heapless native runtime on the checked cache/MMU,
+# thermal and A/B trial lifecycle.  Its compiler selectors deliberately reuse
+# those mechanisms while its path, digest, report and management version stay
+# distinct.
+ifeq ($(EXO_R228_PROFILE15_NATIVE),1)
+ifeq ($(EXO_R228_PROFILE14_LAB),1)
+$(error EXO_R228_PROFILE15_NATIVE cannot be combined with EXO_R228_PROFILE14_LAB)
+endif
+ifeq ($(EXO_R228_PROFILE14_DIAGNOSTIC),1)
+$(error EXO_R228_PROFILE15_NATIVE cannot be combined with EXO_R228_PROFILE14_DIAGNOSTIC)
+endif
+ifeq ($(EXO_R228_PROFILE14_CACHE_MMU),1)
+$(error EXO_R228_PROFILE15_NATIVE cannot be combined with EXO_R228_PROFILE14_CACHE_MMU)
+endif
+ifneq ($(EXO_AB_TRIAL_HOLD),1)
+$(error EXO_R228_PROFILE15_NATIVE requires EXO_AB_TRIAL_HOLD=1)
+endif
+ifneq ($(EXO_CCPLEX_CHECKED_POWER),1)
+$(error EXO_R228_PROFILE15_NATIVE requires EXO_CCPLEX_CHECKED_POWER=1)
+endif
+ifeq ($(EXO_MEAPI_WDT_EXPERIMENTAL),1)
+$(error EXO_R228_PROFILE15_NATIVE cannot be combined with EXO_MEAPI_WDT_EXPERIMENTAL)
+endif
+ifeq ($(EXO_R228_PROFILE7_LAB),1)
+$(error EXO_R228_PROFILE15_NATIVE cannot be combined with EXO_R228_PROFILE7_LAB)
+endif
+CUSTOMDEFINES += -DEXO_R228_PROFILE14_LAB \
+	-DEXO_R228_PROFILE14_DIAGNOSTIC \
+	-DEXO_R228_PROFILE14_CACHE_MMU \
+	-DEXO_R228_PROFILE15_NATIVE -DEXO_BPMP_P0_OBSERVER
 endif
 # Isolated profile-14 cache/MMU qualification.  It reuses the already checked
 # diagnostic fan, thermal and cleanup path, while selecting its own versioned

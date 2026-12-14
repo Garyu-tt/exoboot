@@ -40,6 +40,9 @@ static inline lv_obj_t *exo_select_value_create(lv_obj_t *row)
     value_style.text.color = LV_COLOR_HEX(EXO_ACCENT);
     lv_obj_t *value = lv_label_create(row, NULL);
     lv_obj_set_style(value, &value_style);
+    lv_label_set_long_mode(value, LV_LABEL_LONG_CROP);
+    lv_obj_set_size(value, 175, 24);
+    lv_label_set_align(value, LV_LABEL_ALIGN_RIGHT);
     lv_obj_set_click(value, false);
     return value;
 }

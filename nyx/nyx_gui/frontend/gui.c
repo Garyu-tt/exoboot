@@ -30,6 +30,23 @@
 #include "widgets/wlan_draft_add.h"
 #include "widgets/wlan_draft_scan.h"
 #include "widgets/input_origin.h"
+#include "widgets/stick_nav.h"
+#include "widgets/ui_timing.h"
+#include "widgets/home_telemetry.h"
+#include "widgets/storage_telemetry.h"
+#include "widgets/link_telemetry.h"
+#include "widgets/telemetry_registry.h"
+#include "widgets/telemetry_engine.h"
+#ifdef EXO_ACTMON_DIAG_EXPERIMENTAL
+#include "widgets/actmon_service.h"
+#endif
+#include "widgets/telemetry_wire.h"
+#include <libs/lvgl/lv_draw/lv_draw_line.h>
+#include <mem/heap.h>
+#include <thermal/tmp451.h>
+#include <thermal/fan.h>
+#include <soc/clock.h>
+#include <soc/actmon.h>
 #include "widgets/ipmi_settings.h"
 #include "widgets/ipmi_store.h"
 #include "gui_emummc_tools.h"
@@ -38,6 +55,7 @@
 #include "gui_options.h"
 #include <libs/lvgl/lv_themes/lv_theme_hekate.h>
 #include <libs/lvgl/lvgl.h>
+#include <libs/lvgl/lv_objx/exo_scroll_math.h>
 #include "../gfx/logos-gui.h"
 
 #include "../config.h"
@@ -67,6 +85,16 @@ extern volatile nyx_storage_t *nyx_str;
 extern lv_res_t launch_payload(lv_obj_t *list);
 
 static bool disp_init_done = false;
+/* The refresh task owns the staging buffer and VIC submission serially.
+ * Counters measure software rendering/presentation, not panel scanout. */
+static bool disp_vic_ready, disp_dirty, disp_first_draw;
+static u32 disp_retry_at;
+static struct {
+	u32 frames, failures, pending_rects, last_rects, last_pixels;
+	u32 render_ms, present_us, max_present_us;
+} disp_stats;
+static struct exo_ui_timing disp_work;
+static struct exo_ui_poll_timing pad_poll_timing, touch_poll_timing, remote_poll_timing;
 static bool do_auto_reload = false;
 #ifdef EXO_R228_PROFILE14_DIAGNOSTIC
 /* Full-fan fail-safe survives the blocked job and subsequent GUI ticks.  It
@@ -100,8 +128,9 @@ typedef struct _jc_lv_driver_t
 {
 	lv_indev_t *indev_jc;
 	lv_indev_t *indev_touch;
-// LV_INDEV_READ_PERIOD * JC_CAL_MAX_STEPS = 264 ms.
-#define JC_CAL_MAX_STEPS 8
+// Preserve the original minimum calibration duration at the faster cadence.
+#define JC_CAL_MAX_STEPS ((264 + LV_INDEV_READ_PERIOD - 1) / LV_INDEV_READ_PERIOD)
+#define JC_CURSOR_DIV ((30 * 33 + LV_INDEV_READ_PERIOD / 2) / LV_INDEV_READ_PERIOD)
 	u32 calibration_step;
 	u16 cx_max;
 	u16 cx_min;
@@ -118,6 +147,9 @@ typedef struct _jc_lv_driver_t
 	u32 console_timeout;
 	u32 dpad_previous;
 	u32 dpad_time;
+	unsigned stick_direction;
+	u32 inspector_scroll_time;
+	bool confirm_previous;
 	lv_obj_t *dpad_focus; /* Identity only; validate with live hit testing before use. */
 	bool dpad_block_press;
 	bool back_held;
@@ -126,8 +158,24 @@ typedef struct _jc_lv_driver_t
 static jc_lv_driver_t jc_drv_ctx;
 
 gui_status_bar_ctx status_bar;
+static lv_obj_t *exo_status_links;
+static void _exo_status_update_links(void);
+static void _exo_home_sample(void);
+static struct exo_tm_registry exo_telemetry;
+static struct exo_tm_engine exo_telemetry_engine;
 
-static void _nyx_disp_init()
+static u32 _exo_telemetry_snapshot(u32 version,u32 offset,u32 anchor,u8 *out,u32 cap)
+{
+    if(version==4)return (u32)exo_tm_wire_page(&exo_telemetry,offset,anchor,get_tmr_ms(),out,cap);
+    return (u32)exo_tm_wire_snapshot_version(&exo_telemetry,version,get_tmr_ms(),out,cap);
+}
+static u32 _exo_telemetry_history(u32 id,u32 age,u32 limit,u32 anchor,u8 *out,u32 cap)
+{
+    return (u32)exo_tm_wire_history(&exo_telemetry,id,age,limit,anchor,get_tmr_ms(),out,cap);
+}
+static void _exo_link_render(void);
+
+static int _nyx_vic_configure(void)
 {
 	vic_surface_t vic_sfc;
 	vic_sfc.src_buf  = NYX_FB2_ADDRESS;
@@ -137,16 +185,15 @@ static void _nyx_disp_init()
 	vic_sfc.pix_fmt  = VIC_PIX_FORMAT_X8R8G8B8;
 	vic_sfc.rotation = VIC_ROTATION_270;
 
-	// Set hardware rotation via VIC.
-	vic_init();
-	vic_set_surface(&vic_sfc);
+	// Set hardware rotation via VIC and propagate hardware timeouts.
+	if (vic_init()) return 1;
+	return vic_set_surface_checked(&vic_sfc);
+}
 
-	// Turn off backlight to hide the transition.
+static void _nyx_disp_first_present(void)
+{
+	// Turn off backlight only after a completed first composition.
 	display_backlight_brightness(0, 1000);
-
-	// Rotate and copy the first frame.
-	vic_compose();
-	vic_wait_idle();
 
 	// Switch to new window configuration.
 	display_init_window_a_pitch_vic();
@@ -155,7 +202,8 @@ static void _nyx_disp_init()
 	display_init_window_d_console();
 
 	// Switch back the backlight.
-	display_backlight_brightness(h_cfg.backlight - 20, 1000);
+	display_backlight_brightness(h_cfg.backlight > 20 ? h_cfg.backlight - 20 : 0, 1000);
+	disp_init_done = true;
 }
 
 static void _save_log_to_bmp(char *fname)
@@ -428,18 +476,49 @@ static void _disp_fb_flush(int32_t x1, int32_t y1, int32_t x2, int32_t y2, const
 	// Draw to intermediate non-rotated framebuffer.
 	gfx_set_rect_pitch((u32 *)NYX_FB2_ADDRESS, (u32 *)color_p, 1280, x1, y1, x2, y2);
 
-	// Rotate and copy to visible framebuffer.
-	if (disp_init_done)
-		vic_compose();
-
-	// Check if display init was done. If it's the first big draw, init.
-	if (!disp_init_done && ((x2 - x1 + 1) > 600))
-	{
-		disp_init_done = true;
-		_nyx_disp_init();
-	}
-
+	// Release the VDB after copying, not after a full-frame composition.
+	disp_dirty = true;
+	++disp_stats.pending_rects;
+	if ((x2 - x1 + 1) > 600) disp_first_draw = true;
 	lv_flush_ready();
+}
+
+/* LVGL calls the monitor after every dirty region has been flushed.
+ * Never leave a timed-out engine reading the staging buffer on return. */
+static void _disp_refresh_complete(uint32_t render_ms, uint32_t pixels)
+{
+	if (!disp_dirty || !disp_first_draw || do_auto_reload) return;
+	u32 now = get_tmr_ms();
+	if (!disp_vic_ready && disp_stats.failures &&
+	    (s32)(now - disp_retry_at) < 0) return;
+	u32 start = get_tmr_us();
+	if (!disp_vic_ready)
+	{
+		if (_nyx_vic_configure()) goto failed;
+		disp_vic_ready = true;
+	}
+	/* Publish CPU-written staging pixels before the VIC reads them. */
+	bpmp_mmu_maintenance(BPMP_MMU_MAINT_CLEAN_WAY, false);
+	if (vic_compose() || vic_wait_idle()) goto failed;
+	disp_stats.present_us = get_tmr_us() - start;
+	if (disp_stats.present_us > disp_stats.max_present_us)
+		disp_stats.max_present_us = disp_stats.present_us;
+	++disp_stats.frames;
+	disp_stats.render_ms = render_ms;
+	exo_ui_timing_record(&disp_work, render_ms, disp_stats.present_us);
+	disp_stats.last_pixels = pixels;
+	disp_stats.last_rects = disp_stats.pending_rects;
+	disp_stats.pending_rects = 0;
+	disp_dirty = false;
+	if (!disp_init_done) _nyx_disp_first_present();
+	return;
+failed:
+	/* Existing BDK teardown asserts the VIC reset and gates its clock.
+	 * Reconfigure no sooner than one second on a later dirty refresh. */
+	vic_end();
+	disp_vic_ready = false;
+	++disp_stats.failures;
+	disp_retry_at = get_tmr_ms() + 1000;
 }
 
 static touch_event_t touchpad;
@@ -475,6 +554,7 @@ static enum io_origin _exo_input_origin(lv_obj_t *target)
 }
 static bool _exo_remote_pointer_read(lv_indev_data_t *data)
 {
+    exo_ui_poll_record(&remote_poll_timing, get_tmr_us());
 #ifdef EXO_R228_PROFILE14_LAB
     if(!exo_usb_linux_direct14_assets_idle()){
         exo_usb_admin_cancel_pointer();
@@ -551,6 +631,7 @@ static bool _fts_touch_read_raw(lv_indev_data_t *data)
 
 static bool _fts_touch_read(lv_indev_data_t *data)
 {
+    exo_ui_poll_record(&touch_poll_timing, get_tmr_us());
     touch_sample=IO_UNKNOWN;touch_origin.gesture.released=IO_UNKNOWN;
 #ifdef EXO_R228_PROFILE14_LAB
     if(!exo_usb_linux_direct14_assets_idle()){
@@ -706,9 +787,111 @@ static void _exo_find_focus(lv_obj_t *obj, exo_focus_search_t *q)
 		_exo_find_focus(child, q);
 }
 
-static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
+/* A live current hit is the authority for the scroll scope. Do not search
+ * inactive tabs, sibling windows, or unported nested scrolling widgets. */
+static lv_obj_t *_exo_focus_page(lv_obj_t *obj)
 {
-	u32 direction = pad->buttons & JC_BTNS_DIRECTION_PAD;
+	for (lv_obj_t *p = lv_obj_get_parent(obj); p; p = lv_obj_get_parent(p))
+	{
+		lv_obj_type_t type;
+		lv_obj_get_type(p, &type);
+		for (unsigned i = 0; i < LV_MAX_ANCESTOR_NUM && type.type[i]; ++i)
+			if (!strcmp(type.type[i], "lv_page"))
+			{
+				lv_page_ext_t *ext = lv_obj_get_ext_attr(p);
+				return ext->sb.drag_track ? p : NULL;
+			}
+	}
+	return NULL;
+}
+
+/* Offscreen candidates must be actual visible-in-tree controls belonging
+ * to this scrollable. Ancestor clipping inside the content still applies. */
+static void _exo_find_scroll_focus(lv_obj_t *obj, lv_obj_t *page,
+                                  lv_obj_t *scrl, exo_focus_search_t *q)
+{
+	if (lv_obj_get_hidden(obj)) return;
+	if (obj != q->current && _exo_selectable(obj) && _exo_focus_page(obj) == page)
+	{
+		lv_area_t a, p;
+		lv_obj_get_coords(obj, &a);
+		lv_obj_get_coords(page, &p);
+		int x = (a.x1 + a.x2) / 2, y = (a.y1 + a.y2) / 2;
+		int forward = (y - q->y) * q->dy;
+		int cross = x - q->x;
+		if (cross < 0) cross = -cross;
+		bool eligible = forward > 0 && x >= p.x1 && x <= p.x2 &&
+		                x >= 0 && x < LV_HOR_RES;
+		for (lv_obj_t *parent = lv_obj_get_parent(obj); eligible && parent && parent != page;
+		     parent = lv_obj_get_parent(parent))
+		{
+			lv_area_t clip;
+			lv_obj_get_coords(parent, &clip);
+			eligible = x >= clip.x1 && x <= clip.x2 && y >= clip.y1 && y <= clip.y2;
+		}
+		bool onscreen = y >= p.y1 && y <= p.y2;
+		if (eligible && (!onscreen || _exo_live_hit(x, y) == obj))
+		{
+			int score = forward + 4 * cross;
+			if (score < q->score)
+			{
+				q->score = score;
+				q->next = obj;
+			}
+		}
+	}
+	for (lv_obj_t *child = lv_obj_get_child(obj, NULL); child;
+	     child = lv_obj_get_child(obj, child))
+		_exo_find_scroll_focus(child, page, scrl, q);
+}
+
+static bool _exo_scroll_dpad_target(exo_focus_search_t *q)
+{
+	if (!q->dy || q->dx || !_exo_selectable(q->current) ||
+	    _exo_live_hit(q->x, q->y) != q->current)
+		return false;
+	lv_obj_t *page = _exo_focus_page(q->current);
+	if (!page) return false;
+	lv_obj_t *scrl = lv_page_get_scrl(page);
+	int pad = lv_obj_get_style(page)->body.padding.ver;
+	int viewport = lv_obj_get_height(page) - 2 * pad;
+	int content = lv_obj_get_height(scrl);
+	if (viewport <= 0 || content <= viewport) return false;
+	_exo_find_scroll_focus(scrl, page, scrl, q);
+	if (!q->next) return true; /* Stop at this list's edge. */
+
+	lv_area_t item, area;
+	lv_obj_get_coords(q->next, &item);
+	lv_obj_get_coords(scrl, &area);
+	int original = lv_obj_get_y(scrl);
+	int offset = exo_scroll_reveal(pad - original, viewport, content,
+	                               item.y1 - area.y1, item.y2 - area.y1 + 1);
+#if USE_LV_ANIMATION
+	lv_anim_del(scrl, (lv_anim_fp_t)lv_obj_set_y);
+#endif
+	lv_obj_set_y(scrl, pad - offset);
+	lv_obj_get_coords(q->next, &item);
+	int x = (item.x1 + item.x2) / 2, y = (item.y1 + item.y2) / 2;
+	/* A reveal never grants focus through a modal, overlay or disabled row.
+	 * Restore position on rejection; there is no action callback here. */
+	if (x < 0 || x >= LV_HOR_RES || y < 0 || y >= LV_VER_RES ||
+	    _exo_live_hit(x, y) != q->next || !_exo_selectable(q->next))
+	{
+		lv_obj_set_y(scrl, original);
+		q->next = NULL;
+	}
+	return true;
+}
+
+static bool _exo_root_dpad_target(lv_obj_t *current, int dx, int dy, lv_obj_t **target);
+static bool _exo_root_focus_preview(lv_obj_t *target);
+
+static bool _exo_native_stick_scope(void);
+static bool _exo_native_seed_focus(void);
+static void _exo_native_inspector_scroll(int step);
+
+static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad, u32 direction)
+{
 	u32 now = get_tmr_ms();
 	bool changed = direction != jc_drv_ctx.dpad_previous;
 	jc_drv_ctx.dpad_previous = direction;
@@ -717,8 +900,8 @@ static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
 	if (!changed && (u32)(now - jc_drv_ctx.dpad_time) < 150)
 		return false;
 	jc_drv_ctx.dpad_time = now;
-	int dx = (int)pad->right - (int)pad->left;
-	int dy = (int)pad->down - (int)pad->up;
+	int dx = !!(direction & (1u << 18)) - !!(direction & (1u << 19));
+	int dy = !!(direction & (1u << 16)) - !!(direction & (1u << 17));
 	if (dx && dy) dy = 0;
 	if (!dx && !dy) return false;
 	exo_focus_search_t q = {
@@ -726,15 +909,30 @@ static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
 		.dx = dx, .dy = dy, .score = 0x7FFFFFFF,
 		.current = _exo_live_hit(jc_drv_ctx.pos_x, jc_drv_ctx.pos_y)
 	};
-	_exo_find_focus(lv_layer_top(), &q);
-	_exo_find_focus(lv_scr_act(), &q);
+	bool semantic = _exo_root_dpad_target(q.current, dx, dy, &q.next);
+	if (!semantic)
+		semantic = _exo_scroll_dpad_target(&q);
+	if (!semantic)
+	{
+		_exo_find_focus(lv_layer_top(), &q);
+		_exo_find_focus(lv_scr_act(), &q);
+	}
 	if (q.next)
 	{
-		jc_drv_ctx.pos_x = q.next_x;
-		jc_drv_ctx.pos_y = q.next_y;
+		if (!_exo_root_focus_preview(q.next))
+		{
+			_exo_clear_focus();
+			return true;
+		}
+		lv_area_t a;
+		lv_obj_get_coords(q.next, &a);
+		jc_drv_ctx.pos_x = (a.x1 + a.x2) / 2;
+		jc_drv_ctx.pos_y = (a.y1 + a.y2) / 2;
 		jc_drv_ctx.dpad_focus = q.next;
 		exo_setup_focus(q.next);
 	}
+	else if (semantic)
+		return true; /* An unavailable target must not fall through to pointer movement. */
 	else if (_exo_selectable(q.current))
 	{
 		/* Stop at an edge rather than jumping into a different control. */
@@ -778,6 +976,8 @@ static bool _jc_virt_mouse_read_raw(lv_indev_data_t *data)
     }else if(virtual_last){
         jc_drv_ctx.calibration_step=0;
         jc_drv_ctx.dpad_previous=0;
+        jc_drv_ctx.stick_direction=0;
+        jc_drv_ctx.confirm_previous=false;
         jc_drv_ctx.dpad_block_press=false;
         jc_drv_ctx.back_held=false;
         _exo_clear_focus();
@@ -791,6 +991,8 @@ static bool _jc_virt_mouse_read_raw(lv_indev_data_t *data)
 	if (!jc_pad)
 	{
 		jc_drv_ctx.dpad_previous = 0;
+		jc_drv_ctx.stick_direction = 0;
+		jc_drv_ctx.confirm_previous = false;
 		_exo_clear_focus();
 		jc_drv_ctx.dpad_block_press = false;
 		jc_drv_ctx.back_held = false;
@@ -913,24 +1115,57 @@ console:
 		return false;
 	}
 
-	// Calculate new cursor position.
+	bool confirm = jc_pad->a || jc_pad->zl || jc_pad->zr;
+	bool held_or_released = confirm || jc_drv_ctx.confirm_previous;
+	jc_drv_ctx.confirm_previous = confirm;
+	bool native = _exo_native_stick_scope();
+	u32 direction = jc_pad->buttons & JC_BTNS_DIRECTION_PAD;
+	// Calculate new cursor position only for legacy pages and dialogs.
 	int old_x = jc_drv_ctx.pos_x, old_y = jc_drv_ctx.pos_y;
-	if (!n_cfg.jc_force_right)
+	if (native)
+	{
+		bool connected = n_cfg.jc_force_right ? jc_pad->conn_r : jc_pad->conn_l;
+		int x = n_cfg.jc_force_right ? jc_pad->rstick_x : jc_pad->lstick_x;
+		int y = n_cfg.jc_force_right ? jc_pad->rstick_y : jc_pad->lstick_y;
+		x -= (jc_drv_ctx.cx_min + jc_drv_ctx.cx_max) / 2;
+		y -= (jc_drv_ctx.cy_min + jc_drv_ctx.cy_max) / 2;
+		if (!jc_pad->sio_mode) y = -y;
+		jc_drv_ctx.stick_direction = connected && !held_or_released && !jc_pad->b ?
+			exo_stick_direction(x, y, jc_drv_ctx.stick_direction) : 0;
+		if (!direction) direction = jc_drv_ctx.stick_direction << 16;
+		if (held_or_released || jc_pad->b) direction = 0;
+		/* Seed only on explicit navigation input; never move a held A. */
+		if (direction && !_exo_native_seed_focus()) direction = 0;
+		if (!direction && !held_or_released && !jc_pad->b &&
+		    !n_cfg.jc_force_right && jc_pad->conn_r &&
+		    (u32)(now - jc_drv_ctx.inspector_scroll_time) >= 40)
+		{
+			int ry = (int)jc_pad->rstick_y - 0x800;
+			if (!jc_pad->sio_mode) ry = -ry;
+			int step = exo_stick_read_step(ry);
+			if (step)
+			{
+				_exo_native_inspector_scroll(step);
+				jc_drv_ctx.inspector_scroll_time = now;
+			}
+		}
+	}
+	else if (!n_cfg.jc_force_right)
 	{
 		// Left stick X.
 		if (jc_pad->lstick_x <= jc_drv_ctx.cx_max && jc_pad->lstick_x >= jc_drv_ctx.cx_min)
 			jc_drv_ctx.pos_x += 0;
 		else if (jc_pad->lstick_x > jc_drv_ctx.cx_max)
-			jc_drv_ctx.pos_x += ((jc_pad->lstick_x - jc_drv_ctx.cx_max) / 30);
+			jc_drv_ctx.pos_x += ((jc_pad->lstick_x - jc_drv_ctx.cx_max) / JC_CURSOR_DIV);
 		else
-			jc_drv_ctx.pos_x -= ((jc_drv_ctx.cx_min - jc_pad->lstick_x) / 30);
+			jc_drv_ctx.pos_x -= ((jc_drv_ctx.cx_min - jc_pad->lstick_x) / JC_CURSOR_DIV);
 
 		// Left stick Y.
 		if (jc_pad->lstick_y <= jc_drv_ctx.cy_max && jc_pad->lstick_y >= jc_drv_ctx.cy_min)
 			jc_drv_ctx.pos_y += 0;
 		else if (jc_pad->lstick_y > jc_drv_ctx.cy_max)
 		{
-			s16 val = (jc_pad->lstick_y - jc_drv_ctx.cy_max) / 30;
+			s16 val = (jc_pad->lstick_y - jc_drv_ctx.cy_max) / JC_CURSOR_DIV;
 			// Hoag has inverted Y axis.
 			if (jc_pad->sio_mode)
 				val *= -1;
@@ -938,7 +1173,7 @@ console:
 		}
 		else
 		{
-			s16 val = (jc_drv_ctx.cy_min - jc_pad->lstick_y) / 30;
+			s16 val = (jc_drv_ctx.cy_min - jc_pad->lstick_y) / JC_CURSOR_DIV;
 			// Hoag has inverted Y axis.
 			if (jc_pad->sio_mode)
 				val *= -1;
@@ -951,16 +1186,16 @@ console:
 		if (jc_pad->rstick_x <= jc_drv_ctx.cx_max && jc_pad->rstick_x >= jc_drv_ctx.cx_min)
 			jc_drv_ctx.pos_x += 0;
 		else if (jc_pad->rstick_x > jc_drv_ctx.cx_max)
-			jc_drv_ctx.pos_x += ((jc_pad->rstick_x - jc_drv_ctx.cx_max) / 30);
+			jc_drv_ctx.pos_x += ((jc_pad->rstick_x - jc_drv_ctx.cx_max) / JC_CURSOR_DIV);
 		else
-			jc_drv_ctx.pos_x -= ((jc_drv_ctx.cx_min - jc_pad->rstick_x) / 30);
+			jc_drv_ctx.pos_x -= ((jc_drv_ctx.cx_min - jc_pad->rstick_x) / JC_CURSOR_DIV);
 
 		// Right stick Y.
 		if (jc_pad->rstick_y <= jc_drv_ctx.cy_max && jc_pad->rstick_y >= jc_drv_ctx.cy_min)
 			jc_drv_ctx.pos_y += 0;
 		else if (jc_pad->rstick_y > jc_drv_ctx.cy_max)
 		{
-			s16 val = (jc_pad->rstick_y - jc_drv_ctx.cy_max) / 30;
+			s16 val = (jc_pad->rstick_y - jc_drv_ctx.cy_max) / JC_CURSOR_DIV;
 			// Hoag has inverted Y axis.
 			if (jc_pad->sio_mode)
 				val *= -1;
@@ -968,7 +1203,7 @@ console:
 		}
 		else
 		{
-			s16 val = (jc_drv_ctx.cy_min - jc_pad->rstick_y) / 30;
+			s16 val = (jc_drv_ctx.cy_min - jc_pad->rstick_y) / JC_CURSOR_DIV;
 			// Hoag has inverted Y axis.
 			if (jc_pad->sio_mode)
 				val *= -1;
@@ -976,10 +1211,10 @@ console:
 		}
 	}
 
-	bool confirm = jc_pad->a || jc_pad->zl || jc_pad->zr;
-	if (old_x != jc_drv_ctx.pos_x || old_y != jc_drv_ctx.pos_y)
+	if (!native) jc_drv_ctx.stick_direction = 0;
+	if (!native && (old_x != jc_drv_ctx.pos_x || old_y != jc_drv_ctx.pos_y))
 	{
-		if (jc_drv_ctx.dpad_focus && confirm)
+		if (jc_drv_ctx.dpad_focus && held_or_released)
 		{
 			/* A held confirm cannot retarget a different button. */
 			jc_drv_ctx.pos_x = old_x;
@@ -988,7 +1223,7 @@ console:
 		else
 			_exo_clear_focus();
 	}
-	bool dpad_moved = _exo_dpad_move(jc_pad);
+	bool dpad_moved = _exo_dpad_move(jc_pad, held_or_released ? 0 : direction);
 
 	// Ensure value inside screen limits.
 	if (jc_drv_ctx.pos_x < 0)
@@ -1017,7 +1252,7 @@ console:
 	data->point.x = jc_drv_ctx.pos_x;
 	data->point.y = jc_drv_ctx.pos_y;
 
-	// D-pad focus uses an outline; the analog stick retains its pointer.
+	// Native root navigation uses an outline; legacy pages retain their pointer.
 	if (jc_drv_ctx.dpad_focus)
 	{
 		lv_indev_set_cursor(jc_drv_ctx.indev_jc, NULL);
@@ -1084,6 +1319,7 @@ console:
 
 static bool _jc_virt_mouse_read(lv_indev_data_t *data)
 {
+    exo_ui_poll_record(&pad_poll_timing, get_tmr_us());
     pad_sample=IO_UNKNOWN;pad_origin.gesture.released=IO_UNKNOWN;
 #ifdef EXO_R228_PROFILE14_LAB
     if(!exo_usb_linux_direct14_assets_idle()){
@@ -1500,6 +1736,30 @@ lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_ac
 	return win;
 }
 
+/* Use LVGL's native proportional scrollbar and scrollable content, not an
+ * extra overlay that captures input. The bar is hidden when content fits.
+ * Preserve each page object and its scroll offset across route changes. */
+static void _exo_scroll_page(lv_obj_t *page)
+{
+	static lv_style_t scrollbar;
+	lv_style_copy(&scrollbar, &lv_style_plain_color);
+	scrollbar.body.main_color = EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)
+		? LV_COLOR_HEX(EXO_ACCENT) : COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
+	scrollbar.body.grad_color = scrollbar.body.main_color;
+	scrollbar.body.radius = EXO_SCROLL_WIDTH / 2;
+	scrollbar.body.opa = LV_OPA_COVER;
+	scrollbar.body.border.width = 0;
+	scrollbar.body.shadow.width = 0;
+	scrollbar.body.padding.inner = EXO_SCROLL_WIDTH;
+	scrollbar.body.padding.hor = EXO_SCROLL_INSET;
+	scrollbar.body.padding.ver = EXO_SCROLL_INSET;
+	lv_page_set_style(page, LV_PAGE_STYLE_SB, &scrollbar);
+	lv_page_set_sb_mode(page, LV_SB_MODE_AUTO);
+	lv_page_enable_sb_drag(page);
+	lv_obj_set_drag(lv_page_get_scrl(page), true);
+	lv_obj_set_drag_throw(lv_page_get_scrl(page), true);
+}
+
 /* Only migrated, measured screens use this viewport. Legacy tool windows
  * retain their original geometry until their contents are ported. */
 lv_obj_t *exo_create_detail_window(const char *title, lv_action_t close_action)
@@ -1507,8 +1767,8 @@ lv_obj_t *exo_create_detail_window(const char *title, lv_action_t close_action)
 	lv_obj_t *win = nyx_create_standard_window(title, close_action);
 	/* Overflow retains legacy modal geometry and input isolation. */
 	if (exo_detail_count >= EXO_DETAIL_LIMIT) return win;
-	lv_obj_set_size(win, 1040, 592);
-	lv_obj_set_pos(win, 240, 64);
+	lv_obj_set_size(win, EXO_VIEW_W, EXO_VIEW_H);
+	lv_obj_set_pos(win, EXO_RAIL_W, EXO_HEADER_H);
 	exo_details[exo_detail_count++] = (exo_detail_entry_t){
 		win, close_btn, lv_obj_get_signal_func(win)};
 	lv_obj_set_signal_func(win, _exo_detail_signal);
@@ -1520,8 +1780,8 @@ void exo_detail_restore_viewport(lv_obj_t *win)
 	for (unsigned i = 0; i < exo_detail_count; ++i)
 	{
 		if (exo_details[i].win != win) continue;
-		lv_obj_set_size(win, 1040, 592);
-		lv_obj_set_pos(win, 240, 64);
+		lv_obj_set_size(win, EXO_VIEW_W, EXO_VIEW_H);
+		lv_obj_set_pos(win, EXO_RAIL_W, EXO_HEADER_H);
 		return;
 	}
 }
@@ -1542,7 +1802,7 @@ void exo_detail_enable_scroll(lv_obj_t *win)
 {
 	lv_win_add_btn(win, NULL, "Down", _exo_detail_down);
 	lv_win_add_btn(win, NULL, "Up", _exo_detail_up);
-	lv_page_set_sb_mode(lv_win_get_content(win), LV_SB_MODE_AUTO);
+	_exo_scroll_page(lv_win_get_content(win));
 }
 
 static bool launch_logs_enable = false;
@@ -1940,11 +2200,21 @@ static void _create_tab_about(lv_theme_t * th, lv_obj_t * parent)
 
 }
 
+static void _exo_status_set_text(lv_obj_t *obj, const char *text)
+{
+	if (obj && strcmp(lv_label_get_text(obj), text))
+		lv_label_set_text(obj, text);
+}
+
 static void _update_status_bar(void *params)
 {
-	static char *label = NULL;
+	(void)params;
+	static u32 previous_start;
+	static bool have_start;
+	u32 start_us=get_tmr_us();
+	char label[128];
 
-	u16 soc_temp = 0;
+	u8 soc_whole = 0, soc_fraction = 0;
 	u32 batt_percent = 0;
 	int charge_status = 0;
 	int batt_volt = 0;
@@ -1953,30 +2223,34 @@ static void _update_status_bar(void *params)
 
 	// Get sensor data.
 	max77620_rtc_get_time_adjusted(&time);
-	soc_temp = tmp451_get_soc_temp(false);
+	bool soc_ok = !i2c_recv_buf_small(&soc_whole, 1, I2C_1, TMP451_I2C_ADDR, TMP451_SOC_TEMP_REG) && soc_whole <= 127;
+	bool fraction_ok = soc_ok && !i2c_recv_buf_small(&soc_fraction, 1, I2C_1, TMP451_I2C_ADDR, TMP451_SOC_TMP_DEC_REG);
+	u32 sample_at = get_tmr_ms();
+	int32_t soc_centi = fraction_ok ? (int32_t)soc_whole * 100 + ((soc_fraction >> 4) * 625) / 100 : EXO_TM_NA;
+	exo_tm_publish(&exo_telemetry, EXO_TM_SOC_CENTIC, sample_at, soc_centi);
 	bq24193_get_property(BQ24193_ChargeStatus, &charge_status);
 	max17050_get_property(MAX17050_RepSOC, (int *)&batt_percent);
-	max17050_get_property(MAX17050_VCELL, &batt_volt);
-	max17050_get_property(MAX17050_Current, &batt_curr);
+	bool power_ok = !max17050_get_power_sample(&batt_volt, &batt_curr);
+	exo_tm_publish(&exo_telemetry, EXO_TM_BAT_MV, sample_at, power_ok ? batt_volt : EXO_TM_NA);
+	exo_tm_publish(&exo_telemetry, EXO_TM_BAT_UA, sample_at, power_ok ? batt_curr : EXO_TM_NA);
+	exo_tm_publish(&exo_telemetry, EXO_TM_BAT_MW, sample_at, power_ok ? exo_home_power_mw(batt_volt, batt_curr) : EXO_TM_NA);
 
 	// Enable fan if more than 41 oC.
-	u32 soc_temp_dec = soc_temp >> 8;
+	/* A failed temperature read is not a cold SoC; retain the previous fan command. */
 #ifdef EXO_R228_PROFILE14_DIAGNOSTIC
-	if (!exo_linux_direct14_fan_hold)
+	if (!exo_linux_direct14_fan_hold && soc_ok)
+#else
+	if (soc_ok)
 #endif
-	fan_set_from_temp(soc_temp_dec);
-
-	if (!label)
-		label = (char *)malloc(512);
+		fan_set_from_temp(soc_whole);
 
 	// Set time and SoC temperature.
-	s_printf(label, "%02d:%02d "SYMBOL_DOT" "SYMBOL_TEMPERATURE" %02d.%d",
-		time.hour, time.min, soc_temp_dec, (soc_temp & 0xFF) / 10);
+	if (fraction_ok)
+		s_printf(label, "%02d:%02d "SYMBOL_DOT" "SYMBOL_TEMPERATURE" %02d.%d C",
+			time.hour, time.min, soc_whole, (soc_centi % 100) / 10);
+	else s_printf(label, "%02d:%02d "SYMBOL_DOT" "SYMBOL_TEMPERATURE" N/A", time.hour, time.min);
 
-	lv_label_set_text(status_bar.time_temp, label);
-
-	lv_obj_realign(status_bar.temp_symbol);
-	lv_obj_realign(status_bar.temp_degrees);
+	_exo_status_set_text(status_bar.time_temp, label);
 
 	// Set battery percent and charging symbol.
 	s_printf(label, " "SYMBOL_DOT" %d.%d%% ", (batt_percent >> 8) & 0xFF, (batt_percent & 0xFF) / 26);
@@ -1997,8 +2271,7 @@ static void _update_status_bar(void *params)
 	if (charge_status)
 		strcat(label, " #FFDD00 "SYMBOL_CHARGE"#");
 
-	lv_label_set_text(status_bar.battery, label);
-	lv_obj_realign(status_bar.battery);
+	_exo_status_set_text(status_bar.battery, label);
 
 	// Set battery current draw and voltage.
 	s_printf(label, "#%s%d", batt_curr >= 0 ? "96FF00 +" : "FF3C28 ", batt_curr / 1000);
@@ -2007,8 +2280,17 @@ static void _update_status_bar(void *params)
 	s_printf(label + strlen(label), " mA# (%s%d mV%s)",
 		voltage_empty ? "#FF8000 " : "", batt_volt,  voltage_empty ? " "SYMBOL_WARNING"#" : "");
 
-	lv_label_set_text(status_bar.battery_more, label);
-	lv_obj_realign(status_bar.battery_more);
+	_exo_status_set_text(status_bar.battery_more, power_ok ? label : "Battery V/I: N/A");
+	_exo_status_update_links();
+	_exo_home_sample();
+	_exo_link_render();
+	/* Entire status task elapsed time, including render work, not CPU utilization. */
+	u32 elapsed=get_tmr_us()-start_us, period=start_us-previous_start;
+	int32_t share=EXO_TM_NA;
+	if(have_start&&period>=1000000u&&period<=15000000u&&elapsed<=period)
+		share=(int32_t)((u64)elapsed*1000000u/period);
+	exo_tm_publish(&exo_telemetry,EXO_TM_STATUS_DUTY_PPM,get_tmr_ms(),share);
+	previous_start=start_us;have_start=true;
 }
 
 static lv_res_t _create_mbox_payloads(lv_obj_t *btn)
@@ -2132,6 +2414,18 @@ static void _exo_row_palette(lv_style_t *normal, lv_style_t *active)
 	}
 }
 
+/* Shared console-menu palette. Keep legacy command buttons separate:
+ * menu rows are flat, with an accent edge only when active. */
+static void _exo_menu_row_palette(lv_style_t *normal, lv_style_t *active)
+{
+	_exo_row_palette(normal, active);
+	normal->body.opa = LV_OPA_TRANSP;
+	normal->body.border.width = 0;
+	normal->body.radius = 0;
+	active->body.radius = 0;
+	active->body.border.part = LV_BORDER_LEFT;
+	active->body.border.width = 3;
+}
 
 static lv_obj_t *_boot_button(lv_obj_t *parent, int x, int y, int width,
                               const char *label, lv_action_t action)
@@ -2396,10 +2690,19 @@ static lv_res_t _uefi_more_entries(lv_obj_t *btn)
 }
 
 static lv_obj_t *exo_tabview;
-enum { EXO_PAGE_ABOUT, EXO_PAGE_BOOT, EXO_PAGE_TOOLS, EXO_PAGE_HARDWARE,
-       EXO_PAGE_SETUP, EXO_PAGE_VIRTUAL, EXO_PAGE_USB, EXO_PAGE_MANAGEMENT,
-       EXO_PAGE_MAINTENANCE, EXO_PAGE_DIAGNOSTICS, EXO_PAGE_SECURITY, EXO_PAGE_POWER, EXO_PAGE_COUNT };
+#include "registry/root_routes.h"
+#include "widgets/menu_icons.h"
+#include "widgets/viewport.h"
+#include <exo_brand_mark.h>
+#include <libs/lvgl/lv_draw/lv_draw.h>
 static lv_obj_t *exo_nav[EXO_PAGE_COUNT];
+static lv_obj_t *exo_root_rows[EXO_LEGACY_COUNT];
+/* Stored as ID + 1, zero means no previous selection. */
+static unsigned exo_root_last[EXO_ROOT_COUNT];
+static struct {
+	lv_obj_t *title, *summary, *details;
+	lv_obj_t *page, *count, *hint;
+} exo_root_inspector[EXO_ROOT_COUNT];
 
 /* Read-only, bounded media inventory. Never auto-boot or create files.
  * Existing emuMMC tools remain a separate native workflow. */
@@ -2573,7 +2876,7 @@ void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 	lv_page_set_scrl_layout(parent, LV_LAYOUT_OFF);
 	lv_page_set_scrl_fit(parent, false, false);
 	lv_page_set_scrl_height(parent, 592);
-	_exo_row_palette(&exo_normal, &exo_pressed);
+	_exo_menu_row_palette(&exo_normal, &exo_pressed);
 	lv_style_copy(&exo_disabled, &exo_normal);
 	exo_disabled.body.opa = LV_OPA_COVER;
 	exo_disabled.body.main_color = LV_COLOR_HEX(EXO_DISABLED);
@@ -2631,9 +2934,24 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
 	lv_obj_set_style(text, &exo_row_text);
 	lv_label_set_recolor(text, true);
 	lv_label_set_static_text(text, label);
-	lv_obj_align(text, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
+	/* Retain the title as the sole child: several existing callbacks read
+	 * or replace lv_obj_get_child(button, NULL) as the command identity.
+	 * A noninteractive sibling draws the short line within the row. */
 	if (description)
 	{
+		/* Reserve a common trailing slot for a switch or selected value.
+		 * Crop only the display, never the underlying command string. */
+		lv_label_set_long_mode(text, LV_LABEL_LONG_CROP);
+		lv_obj_set_size(text, 350, 24);
+		lv_obj_align(text, NULL, LV_ALIGN_IN_TOP_LEFT, 12, 2);
+		lv_obj_t *brief = lv_label_create(parent, NULL);
+		lv_obj_set_style(brief, &exo_sub);
+		lv_label_set_recolor(brief, true);
+		lv_label_set_long_mode(brief, LV_LABEL_LONG_CROP);
+		lv_label_set_text(brief, description);
+		lv_obj_set_size(brief, 350, 24);
+		lv_obj_set_pos(brief, x + 12, y + 27);
+		lv_obj_set_click(brief, false);
 		lv_obj_t *detail = lv_label_create(parent, NULL);
 		lv_obj_set_style(detail, &exo_sub);
 		lv_label_set_recolor(detail, true);
@@ -2641,10 +2959,39 @@ lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
 		lv_label_set_long_mode(detail, LV_LABEL_LONG_BREAK);
 		lv_obj_set_width(detail, 388);
 		lv_obj_set_pos(detail, 610, y + 3);
+		lv_obj_set_click(detail, false);
+		_exo_divider(parent, x, y + 56, 565);
 	}
+	else
+		lv_obj_align(text, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
 	return button;
 }
 
+
+/* Compact controls own no row-level decorations or preview siblings.
+ * The same native click callback remains the single activation path. */
+lv_obj_t *exo_ui_compact_action(lv_obj_t *parent, int x, int y, int width,
+                                int height, const char *label, lv_action_t action)
+{
+	lv_obj_t *button = lv_btn_create(parent, NULL);
+	lv_btn_set_fit(button, false, false);
+	lv_btn_set_layout(button, LV_LAYOUT_OFF);
+	lv_btn_set_style(button, LV_BTN_STYLE_REL, &exo_normal);
+	lv_btn_set_style(button, LV_BTN_STYLE_PR, &exo_pressed);
+	lv_btn_set_style(button, LV_BTN_STYLE_INA, &exo_disabled);
+	lv_obj_set_size(button, width, height);
+	lv_obj_set_pos(button, x, y);
+	lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);
+	lv_obj_t *text = lv_label_create(button, NULL);
+	lv_obj_set_style(text, &exo_row_text);
+	lv_label_set_long_mode(text, LV_LABEL_LONG_CROP);
+	lv_label_set_text(text, label);
+	lv_obj_set_size(text, width - 8, 24);
+	lv_label_set_align(text, LV_LABEL_ALIGN_CENTER);
+	lv_obj_align(text, NULL, LV_ALIGN_CENTER, 0, 0);
+	lv_obj_set_click(text, false);
+	return button;
+}
 
 static void _create_tab_virtual_platform(lv_obj_t *parent)
 {
@@ -3553,6 +3900,12 @@ extern int exo_usb_command_session(u16 vid,u16 pid,u32 *action,void (*maintenanc
                                    int (*probe)(u32 *),void (*notify)(const char *));
 static lv_obj_t *exo_remote_status;
 static bool exo_passive_trial,exo_passive_live,exo_mux_trial;
+#include "widgets/status_links.h"
+static void _exo_status_update_links(void)
+{
+	_exo_status_set_text(exo_status_links, exo_link_service_label(
+		exo_link_service_state(exo_passive_trial, exo_passive_live, exo_mux_trial)));
+}
 static u16 exo_passive_vid,exo_passive_pid;
 static u32 exo_passive_last;
 #ifdef EXO_R228_PROFILE14_LAB
@@ -4213,7 +4566,8 @@ static lv_res_t _exo_sidebar_route(lv_obj_t *btn)
 
 static void _exo_nav_highlight(unsigned page)
 {
-	for (unsigned i = 0; i < EXO_PAGE_COUNT; ++i)
+	page = exo_root_for_page(page);
+	for (unsigned i = EXO_ROOT_HOME; i < EXO_PAGE_COUNT; ++i)
 	{
 		if (!exo_nav[i]) continue;
 		lv_btn_set_state(exo_nav[i], i == page ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
@@ -4222,14 +4576,85 @@ static void _exo_nav_highlight(unsigned page)
 	}
 }
 
+/* One decorative object per icon. Nyx uses cached antialiased coverage;
+ * the original Lucide SVG symbol is available to future Web renderers.
+ * The brand logo is a separate resource. */
+static bool _exo_menu_icon_design(lv_obj_t *obj, const lv_area_t *mask, lv_design_mode_t mode)
+{
+	if (mode == LV_DESIGN_COVER_CHK) return false;
+	if (mode != LV_DESIGN_DRAW_MAIN) return true;
+	const struct exo_menu_icon *icon = exo_menu_icon_for(lv_obj_get_free_num(obj));
+	if (!icon) return true;
+	lv_area_t area;
+	lv_obj_get_coords(obj, &area);
+	lv_style_t style;
+	lv_style_copy(&style, &lv_style_plain);
+	lv_color_t color = lv_obj_get_style(obj)->text.color;
+	lv_opa_t opacity = lv_obj_get_opa_scale(obj);
+#if LV_IMG_CF_ALPHA
+	/* LVGL's native packed-alpha decoder performs the color blend. */
+	const lv_img_dsc_t image = {
+		.header = { .cf = LV_IMG_CF_ALPHA_4BIT, .w = EXO_ICON_SIZE, .h = EXO_ICON_SIZE },
+		.data_size = EXO_ICON_BYTES, .data = icon->alpha
+	};
+	style.image.color = color;
+	style.image.opa = LV_OPA_COVER;
+	style.image.intense = 0;
+	lv_draw_img(&area, mask, &image, &style, opacity);
+#else
+	/* Same antialiased artwork even in profiles without the image decoder.
+	 * Coalesce runs rather than creating per-pixel LVGL objects. */
+	style.body.main_color = color;
+	style.body.grad_color = color;
+	style.body.radius = 0;
+	style.body.border.width = 0;
+	style.body.shadow.width = 0;
+	style.body.empty = 0;
+	for (unsigned y = 0; y < EXO_ICON_SIZE; ++y)
+		for (unsigned x = 0; x < EXO_ICON_SIZE;)
+		{
+			unsigned start = x;
+			unsigned char byte = icon->alpha[y * (EXO_ICON_SIZE / 2) + x / 2];
+			unsigned a = (x & 1) ? byte & 15 : byte >> 4;
+			do {
+				++x;
+				if (x == EXO_ICON_SIZE) break;
+				byte = icon->alpha[y * (EXO_ICON_SIZE / 2) + x / 2];
+			} while (((x & 1) ? byte & 15 : byte >> 4) == a);
+			if (a)
+			{
+				lv_area_t run = {area.x1 + start, area.y1 + y, area.x1 + x - 1, area.y1 + y};
+				style.body.opa = a * 17;
+				lv_draw_rect(&run, mask, &style, opacity);
+			}
+		}
+#endif
+	return true;
+}
+
+static lv_obj_t *_exo_menu_icon_create(lv_obj_t *parent, unsigned id, int x, int y)
+{
+	if (!exo_menu_icon_for(id)) return NULL;
+	lv_obj_t *obj = lv_obj_create(parent, NULL);
+	if (!obj) return NULL;
+	lv_obj_set_style(obj, &exo_row_text);
+	lv_obj_set_size(obj, 24, 24);
+	lv_obj_set_pos(obj, x, y);
+	lv_obj_set_free_num(obj, id);
+	lv_obj_set_design_func(obj, _exo_menu_icon_design);
+	lv_obj_set_click(obj, false);
+	return obj;
+}
+
 static void _exo_create_sidebar(lv_obj_t *scr)
 {
-	static const struct { unsigned page; const char *name; const char *group; } routes[] = {
-#define EXO_ROUTE(page, name, group) { page, name, group },
-#include "registry/sidebar_routes.inc"
-#undef EXO_ROUTE
+	static const struct { unsigned page; const char *name; } routes[] = {
+#define EXO_ROOT_ENTRY(page, name, description) { page, name },
+		EXO_ROOT_ROUTES(EXO_ROOT_ENTRY)
+#undef EXO_ROOT_ENTRY
 	};
-	static lv_style_t rail_style, nav_normal, nav_press, nav_selected, group_style;
+	_Static_assert(sizeof(routes) / sizeof(routes[0]) == EXO_ROOT_COUNT, "exactly five sidebar routes");
+	static lv_style_t rail_style, nav_normal, nav_press, nav_selected;
 	lv_style_copy(&rail_style, &lv_style_plain_color);
 	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
 		rail_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);
@@ -4239,17 +4664,14 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	lv_obj_t *rail = lv_cont_create(scr, NULL);
 	lv_cont_set_style(rail, &rail_style);
 	lv_cont_set_fit(rail, false, false);
-	lv_obj_set_size(rail, 240, 592);
-	lv_obj_set_pos(rail, 0, 64);
+	lv_obj_set_size(rail, EXO_RAIL_W, EXO_VIEW_H);
+	lv_obj_set_pos(rail, 0, EXO_HEADER_H);
 	lv_obj_set_click(rail, false);
 	lv_style_copy(&exo_nav_label, &exo_sub);
 	exo_nav_label.text.color = LV_COLOR_HEX(EXO_TEXT);
 	exo_nav_label.text.letter_space = 0;
 	lv_style_copy(&exo_nav_selected_label, &exo_nav_label);
 	exo_nav_selected_label.text.color = exo_heading.text.color;
-	lv_style_copy(&group_style, &exo_sub);
-	group_style.text.color = exo_heading.text.color;
-	group_style.text.letter_space = 0;
 	lv_style_copy(&nav_normal, &exo_normal);
 	nav_normal.body.opa = LV_OPA_TRANSP;
 	nav_normal.body.border.width = 0;
@@ -4262,22 +4684,12 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	lv_obj_t *edge = lv_cont_create(scr, NULL);
 	lv_cont_set_fit(edge, false, false);
 	lv_cont_set_style(edge, &exo_rule);
-	lv_obj_set_size(edge, 1, 592);
-	lv_obj_set_pos(edge, 239, 64);
+	lv_obj_set_size(edge, 1, EXO_VIEW_H);
+	lv_obj_set_pos(edge, EXO_RAIL_W - 1, EXO_HEADER_H);
 	lv_obj_set_click(edge, false);
-	int y = 72;
-	const char *group = NULL;
+	int y = EXO_HEADER_H + 20;
 	for (unsigned i = 0; i < sizeof(routes) / sizeof(routes[0]); ++i)
 	{
-		if (!group || strcmp(group, routes[i].group))
-		{
-			group = routes[i].group;
-			lv_obj_t *heading = lv_label_create(scr, NULL);
-			lv_obj_set_style(heading, &group_style);
-			lv_label_set_static_text(heading, group);
-			lv_obj_set_pos(heading, 16, y);
-			y += 24;
-		}
 		lv_obj_t *button = lv_btn_create(scr, NULL);
 		lv_btn_set_fit(button, false, false);
 		lv_btn_set_layout(button, LV_LAYOUT_OFF);
@@ -4285,20 +4697,864 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 		lv_btn_set_style(button, LV_BTN_STYLE_PR, &nav_press);
 		lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &nav_selected);
 		lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &nav_press);
-		lv_obj_set_size(button, 218, 38);
+		lv_obj_set_size(button, 218, 64);
 		lv_obj_set_pos(button, 12, y);
-		y += 42;
+		y += 72;
 		((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx = routes[i].page;
 		lv_btn_set_action(button, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
+		_exo_menu_icon_create(button, routes[i].page, 12, 20);
 		lv_obj_t *label = lv_label_create(button, NULL);
 		lv_obj_set_style(label, &exo_nav_label);
 		lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
-		lv_obj_set_width(label, 194);
+		lv_obj_set_width(label, 158);
 		lv_label_set_static_text(label, routes[i].name);
-		lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
+		lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 48, 0);
+		lv_obj_set_click(label, false);
 		exo_nav[routes[i].page] = button;
 	}
-	_exo_nav_highlight(EXO_PAGE_BOOT);
+	_exo_nav_highlight(EXO_ROOT_HOME);
+}
+
+/* R01: the root landing page owns the middle list and the right summary.
+ * Existing leaf pages keep their geometry and original action handlers
+ * until each is migrated, so no native tool disappears. */
+static lv_obj_t *_exo_root_text(lv_obj_t *parent, const char *text,
+                                lv_style_t *style, int x, int y, int width)
+{
+	lv_obj_t *label = lv_label_create(parent, NULL);
+	lv_obj_set_style(label, style);
+	lv_label_set_long_mode(label, LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(label, width);
+	lv_label_set_text(label, text);
+	lv_obj_set_pos(label, x, y);
+	lv_obj_set_click(label, false);
+	return label;
+}
+
+/* Read-only metadata; opening a section still uses its original click
+ * handler. The inspector never calls any device or configuration action. */
+static const char *_exo_root_detail(unsigned id)
+{
+	switch (id)
+	{
+	case EXO_PAGE_BOOT: return "Choose a configured OS or payload, inspect additional INI entries, or open boot setup. A selection alone does not start a system.";
+	case EXO_PAGE_VIRTUAL: return "Browse optical images, virtual disks and emuMMC. Guest execution remains subject to runtime availability.";
+	case EXO_PAGE_HARDWARE: return "Inspect system, SoC, memory, battery and storage hardware information.";
+	case EXO_PAGE_TOOLS: return "Access SD and eMMC service tools, backup, restore and partition management. Some operations modify storage.";
+	case EXO_PAGE_DIAGNOSTICS: return "Open diagnostic tests and export tools. Exporting a frame requires an explicit action.";
+	case EXO_PAGE_POWER: return "Restart or shut down the console. Unsaved changes may be lost. Requires explicit activation.";
+	case EXO_PAGE_USB: return "USB device services and wireless network configuration. Read/write storage access and unavailable drivers are indicated in the section.";
+	case EXO_PAGE_MANAGEMENT: return "USB control session and IPMI configuration. Remote access and network services depend on available providers.";
+	case EXO_PAGE_SETUP: return "Boot policies, interface settings and system options. Existing save and discard controls remain available.";
+	case EXO_PAGE_SECURITY: return "Security policies and native recovery controls. Changes may affect boot behavior.";
+	case EXO_PAGE_MAINTENANCE: return "Reload Exoboot or open native maintenance and storage service tools.";
+	case EXO_PAGE_ABOUT: return "System overview and project acknowledgements.";
+	default: return NULL;
+	}
+}
+
+/* The inspector has its own content coordinates and scroll range.
+ * Reflow only when the selected item's text actually changes. */
+static void _exo_inspector_reflow(unsigned slot)
+{
+	lv_obj_t *page = exo_root_inspector[slot].page;
+	if (!page) return;
+	lv_obj_t *labels[] = {
+		exo_root_inspector[slot].title, exo_root_inspector[slot].summary,
+		exo_root_inspector[slot].details, exo_root_inspector[slot].count,
+		exo_root_inspector[slot].hint
+	};
+	int y = 8;
+	for (unsigned i = 0; i < sizeof(labels) / sizeof(labels[0]); ++i)
+	{
+		if (!labels[i]) continue;
+		lv_obj_set_pos(labels[i], 12, y);
+		y += lv_obj_get_height(labels[i]) + (i == 2 ? 32 : 20);
+	}
+	lv_obj_t *scrl = lv_page_get_scrl(page);
+#if USE_LV_ANIMATION
+	lv_anim_del(scrl, (lv_anim_fp_t)lv_obj_set_y);
+#endif
+	/* New item starts at the beginning; revisiting the same item keeps
+	 * the reader's position because the selection path is idempotent. */
+	lv_page_set_scrl_height(page, y + 8);
+	lv_obj_set_y(scrl, 0);
+}
+
+static lv_obj_t *_exo_inspector_page(lv_obj_t *parent)
+{
+	static lv_style_t flat;
+	lv_style_copy(&flat, &lv_style_transp);
+	flat.body.padding.hor = 0;
+	flat.body.padding.ver = 0;
+	flat.body.padding.inner = 0;
+	lv_obj_t *page = lv_page_create(parent, NULL);
+	if (!page) return NULL;
+	lv_page_set_style(page, LV_PAGE_STYLE_BG, &flat);
+	lv_page_set_style(page, LV_PAGE_STYLE_SCRL, &flat);
+	lv_page_set_scrl_layout(page, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(page, false, false);
+	lv_obj_set_size(page, 420, EXO_VIEW_H - 108);
+	lv_obj_set_pos(page, 610, 96);
+	_exo_scroll_page(page);
+	lv_page_set_scroll_propagation(page, false);
+	return page;
+}
+
+static void _exo_root_select(unsigned root, unsigned id)
+{
+	if (root < EXO_ROOT_HOME || root >= EXO_PAGE_COUNT ||
+	    id >= EXO_LEGACY_COUNT || exo_root_for_page(id) != root)
+		return;
+	unsigned slot = root - EXO_ROOT_HOME;
+	if (!exo_root_inspector[slot].title || !exo_root_inspector[slot].summary ||
+	    !exo_root_inspector[slot].details || !exo_root_rows[id])
+		return;
+	if (exo_root_last[slot] == id + 1)
+		return; /* Avoid invalidating unchanged labels on repeated input. */
+	const char *name = NULL, *summary = NULL;
+	switch (id)
+	{
+#define EXO_PREVIEW_ENTRY(root_id, page_id, label, description) \
+		case page_id: name = label; summary = description; break;
+		EXO_CHILD_ROUTES(EXO_PREVIEW_ENTRY)
+#undef EXO_PREVIEW_ENTRY
+	default: return;
+	}
+	const char *detail = _exo_root_detail(id);
+	if (!detail) return;
+	exo_root_last[slot] = id + 1;
+	lv_label_set_text(exo_root_inspector[slot].title, name);
+	lv_label_set_text(exo_root_inspector[slot].summary, summary);
+	lv_label_set_text(exo_root_inspector[slot].details, detail);
+	_exo_inspector_reflow(slot);
+}
+
+static bool _exo_shell_target_live(lv_obj_t *target);
+static lv_res_t _exo_root_press_preview(lv_obj_t *row)
+{
+	if (!exo_tabview || close_btn || _exo_detail_window_target() ||
+	    !_exo_shell_target_live(row))
+		return LV_RES_OK;
+	for (unsigned id = 0; id < EXO_LEGACY_COUNT; ++id)
+		if (exo_root_rows[id] == row)
+		{
+			_exo_root_select(lv_tabview_get_tab_act(exo_tabview), id);
+			break;
+		}
+	return LV_RES_OK;
+}
+
+static struct exo_home_history exo_home_history;
+static lv_obj_t *exo_home_graph[EXO_HOME_METRICS], *exo_home_value[EXO_HOME_METRICS];
+static lv_obj_t *exo_home_heap, *exo_home_perf, *exo_home_poll;
+static u32 exo_home_last_frame;
+static lv_obj_t *exo_home_hw, *exo_home_storage, *exo_connections_telemetry;
+#ifdef EXO_R228_PROFILE15_PROFILE
+static lv_obj_t *exo_home_runtime[15], *exo_home_runtime_ratio;
+#ifdef EXO_R228_PROFILE15_TIMED
+static lv_obj_t *exo_stage_label[4], *exo_stage_status;
+static const char *const exo_stage_names[]={"Lift x86 to IR","Emit ARM64","Cache sync","Execute ARM64"};
+#endif
+#ifdef EXO_R228_PROFILE15_LIVE
+#include "../../../exoboot/remote/linux_direct15_graph.h"
+static struct ld15_graph exo_runtime_graph_data;
+static lv_obj_t *exo_runtime_graph[LD15_GRAPH_METRICS], *exo_runtime_graph_label[LD15_GRAPH_METRICS], *exo_runtime_history_status;
+static bool _exo_runtime_graph_design(lv_obj_t *obj,const lv_area_t *mask,lv_design_mode_t mode)
+{
+    if(mode==LV_DESIGN_COVER_CHK)return false;
+    if(mode!=LV_DESIGN_DRAW_MAIN)return true;
+    unsigned m=lv_obj_get_free_num(obj);
+    if(m>=LD15_GRAPH_METRICS)return true;
+    lv_area_t a;lv_obj_get_coords(obj,&a);
+    int w=lv_obj_get_width(obj),h=lv_obj_get_height(obj);
+    if(w<2||h<2)return true;
+    lv_style_t pen;lv_style_copy(&pen,&lv_style_plain);
+    pen.line.width=1;pen.line.color=exo_rule.body.main_color;pen.line.opa=LV_OPA_COVER;
+    for(int i=0;i<3;i++){
+        int y=a.y1+i*(h-1)/2;
+        lv_point_t left={a.x1,y},right={a.x2,y};
+        lv_draw_line(&left,&right,mask,&pen,lv_obj_get_opa_scale(obj));
+    }
+    pen.line.width=2;pen.line.color=exo_heading.text.color;
+    lv_point_t prev={0,0};bool have=false;
+    const struct ld15_graph *g=&exo_runtime_graph_data;
+    for(unsigned i=0;i<g->count;i++){
+        const struct ld15_graph_point *p=&g->points[i];u64 y;
+        if(!(p->valid&(1u<<m))||!ld15_graph_muldiv(p->value[m],(u32)(h-1),g->max[m],&y)){
+            have=false;continue;
+        }
+        lv_point_t at={a.x1+(int)(p->x*(u32)(w-1)/LD15_GRAPH_SCALE),a.y2-(int)y};
+        if(have)lv_draw_line(&prev,&at,mask,&pen,lv_obj_get_opa_scale(obj));
+        else {
+            lv_point_t dot={at.x,at.y<a.y2?at.y+1:at.y-1};
+            lv_draw_line(&at,&dot,mask,&pen,lv_obj_get_opa_scale(obj));
+        }
+        prev=at;have=true;
+    }
+    return true;
+}
+#endif
+static const char *const exo_runtime_names[15]={"Runner calls","Guest instructions","Native blocks",
+    "Cache hits","Hit attempts","Miss attempts","Emitted blocks","Emitted bytes","Replaced slots",
+    "Full syncs","Short ISB syncs","Occupied slots","Resident code bytes","Peak slots","Peak code bytes"};
+static void _exo_runtime_decimal(char out[21],u64 v)
+{
+    char rev[20];unsigned n=0;
+    do{rev[n++]=(char)('0'+v%10u);v/=10u;}while(v);
+    for(unsigned i=0;i<n;i++)out[i]=rev[n-1-i];
+    out[n]=0;
+}
+static void _exo_home_render_runtime(void)
+{
+    const struct exo_linux_direct14_job *j=&exo_linux_direct14_job;
+    bool valid=j->profile_ready&&j->state==LINUX_DIRECT14_LAB_COMPLETE&&
+        j->verdict==LINUX_DIRECT14_LAB_PASS&&!exo_linux_direct14_quarantined&&j->flags==0xfe;
+    for(unsigned i=0;i<15;i++){
+        if(!exo_home_runtime[i])continue;
+        char num[21],text[80];
+        if(valid)_exo_runtime_decimal(num,ld15_profile_counter(j->profile,i));
+        else memcpy(num,"N/A",4);
+        s_printf(text,"%s: %s",exo_runtime_names[i],num);
+        _exo_status_set_text(exo_home_runtime[i],text);
+    }
+    if(exo_home_runtime_ratio){
+        char text[80];
+        u64 hits=valid?ld15_profile_counter(j->profile,4):0;
+        u64 misses=valid?ld15_profile_counter(j->profile,5):0;
+        if(valid&&hits<=UINT64_MAX-misses&&hits+misses&&hits<=UINT64_MAX/10000u){
+            u32 ratio=(u32)(hits*10000u/(hits+misses));
+            s_printf(text,"Hit attempts: %u.%02u%% | completed job",ratio/100u,ratio%100u);
+        }else s_printf(text,valid?"Hit attempt ratio: N/A":"No verified terminal receipt");
+        _exo_status_set_text(exo_home_runtime_ratio,text);
+    }
+#ifdef EXO_R228_PROFILE15_LIVE
+    struct ld15_graph *g=&exo_runtime_graph_data;
+    if(!valid||!j->live_ready||!ld15_graph_build(g,&j->live))memset(g,0,sizeof *g);
+    if(exo_runtime_history_status){
+        char text[128],duration[21];
+        _exo_runtime_decimal(duration,g->duration_ms);
+        if(g->count)s_printf(text,"%u retained samples | %s ms | post-job history",g->count,duration);
+        else s_printf(text,"No verified retained history");
+        _exo_status_set_text(exo_runtime_history_status,text);
+    }
+    static const char *const units[]={"instructions/s","0.01 percent","slots","bytes"};
+    for(unsigned m=0;m<LD15_GRAPH_METRICS;m++){
+        if(exo_runtime_graph_label[m]){
+            char text[100],max[21];_exo_runtime_decimal(max,g->max[m]);
+            if(g->count)s_printf(text,"0..%s %s",max,units[m]);
+            else s_printf(text,"N/A");
+            _exo_status_set_text(exo_runtime_graph_label[m],text);
+        }
+        if(exo_runtime_graph[m])lv_obj_invalidate(exo_runtime_graph[m]);
+    }
+#endif
+#ifdef EXO_R228_PROFILE15_TIMED
+    bool timed=valid&&j->timing_ready;
+    u64 total=0;
+    if(timed)for(unsigned i=0;i<4;i++)total+=ld15_timing_u64(j->timing,8+4*i);
+    if(exo_stage_status)_exo_status_set_text(exo_stage_status,timed?"Measured stages only; timer overhead not calibrated":"No verified stage timing");
+    for(unsigned i=0;i<4;i++){
+        if(!exo_stage_label[i])continue;
+        char text[112],ticks[21],samples[21],share[32];
+        if(timed){
+            u64 v=ld15_timing_u64(j->timing,8+4*i),pct;
+            _exo_runtime_decimal(ticks,v);
+            _exo_runtime_decimal(samples,ld15_timing_u64(j->timing,10+4*i));
+            if(ld15_graph_muldiv(v,10000,total,&pct))s_printf(share,"%u.%02u%%",(u32)(pct/100),(u32)(pct%100));
+            else memcpy(share,"N/A",4);
+            s_printf(text,"%s: %s | %s ticks | %s samples",exo_stage_names[i],share,ticks,samples);
+        }else s_printf(text,"%s: N/A",exo_stage_names[i]);
+        _exo_status_set_text(exo_stage_label[i],text);
+    }
+#endif
+}
+#endif
+
+static void _exo_link_render(void)
+{
+    if (!exo_connections_telemetry || !exo_tabview ||
+        lv_tabview_get_tab_act(exo_tabview) != EXO_ROOT_CONNECTIONS) return;
+    static exo_usb_link_stats_t previous;
+    static u32 stamp, rx_rate = EXO_LINK_RATE_NA, tx_rate = EXO_LINK_RATE_NA;
+    static bool have;
+    exo_usb_link_stats_t stats;
+    exo_usb_link_stats(&stats);
+    u32 now = get_tmr_ms(), elapsed = now - stamp;
+    if (!have || elapsed >= 1000u) {
+        rx_rate = have ? exo_link_rate(previous.rx_bytes, stats.rx_bytes, elapsed) : EXO_LINK_RATE_NA;
+        tx_rate = have ? exo_link_rate(previous.tx_bytes, stats.tx_bytes, elapsed) : EXO_LINK_RATE_NA;
+        previous = stats;
+        stamp = now;
+        have = true;
+    }
+    char text[512], rx[24], tx[24], wifi[48], errors[24];
+    if (rx_rate == EXO_LINK_RATE_NA) s_printf(rx, "N/A"); else s_printf(rx, "%u B/s", rx_rate);
+    if (tx_rate == EXO_LINK_RATE_NA) s_printf(tx, "N/A"); else s_printf(tx, "%u B/s", tx_rate);
+    if (stats.bulk_errors > UINT32_MAX) s_printf(errors, ">4294967295");
+    else s_printf(errors, "%u", (u32)stats.bulk_errors);
+    const struct nw_cache *cache = nw_runtime_cache();
+    enum nw_view_state wlan = nw_view_state(cache, now);
+    if (wlan == NW_VIEW_AVAILABLE || wlan == NW_VIEW_EMPTY)
+        s_printf(wifi, "%s: %u AP", exo_link_wlan_label(wlan), nw_count(cache, now));
+    else s_printf(wifi, "%s", exo_link_wlan_label(wlan));
+    s_printf(text, "USB owner: %s | %s\nPassive USB enumeration: %s\nMEAPI HELLO: %s (not authentication)\nPassive USB RX: %s | TX: %s\nBulk poll failures (since boot): %s\nWLAN observations: %s\nIP address / RTT: unavailable",
+        exo_link_owner_label(exo_usb_gadget_session.owner),
+        exo_link_phase_label(exo_usb_gadget_session.phase),
+        stats.enumerated ? "complete" : "not confirmed",
+        stats.mux_hello ? "received" : "not confirmed", rx, tx, errors, wifi);
+    _exo_status_set_text(exo_connections_telemetry, text);
+}
+
+/* The MC size is configured DRAM, not a physical probe or a free-memory count. */
+static void _exo_home_media_text(char *out, bool ready, u32 sectors)
+{
+	if (!ready || !sectors) s_printf(out, "N/A");
+	else s_printf(out, "%u MiB", sectors >> 11);
+}
+
+static void _exo_home_io_text(char *out, u32 controller, unsigned slot, u32 now)
+{
+    static sdmmc_io_totals_t prev[2];
+    static u32 stamp[2], read_rate[2], write_rate[2];
+    static bool have[2];
+    sdmmc_io_totals_t current;
+    if (!sdmmc_storage_io_totals(controller, &current)) {
+        s_printf(out, "N/A");
+        return;
+    }
+    u32 elapsed = now - stamp[slot];
+    if (!have[slot] || elapsed >= 1000u) {
+        read_rate[slot] = have[slot] ?
+            exo_storage_rate(prev[slot].read_sectors, current.read_sectors, elapsed) : EXO_STORAGE_RATE_NA;
+        write_rate[slot] = have[slot] ?
+            exo_storage_rate(prev[slot].write_sectors, current.write_sectors, elapsed) : EXO_STORAGE_RATE_NA;
+        prev[slot] = current;
+        stamp[slot] = now;
+        have[slot] = true;
+    }
+    if (read_rate[slot] == EXO_STORAGE_RATE_NA || write_rate[slot] == EXO_STORAGE_RATE_NA)
+        s_printf(out, "N/A");
+    else s_printf(out, "%u/%u", read_rate[slot], write_rate[slot]);
+}
+
+static void _exo_home_render_storage(void)
+{
+	if (!exo_home_storage) return;
+	char text[256], sd[32], emmc[32], ram[24], sd_io[32], emmc_io[32];
+	u32 configured_mib = MC(MC_EMEM_CFG);
+	if (configured_mib && configured_mib <= 8192u) s_printf(ram, "%u MiB", configured_mib);
+	else s_printf(ram, "N/A");
+	bool inserted = sdmmc_get_sd_inserted();
+	bool sd_ready = inserted && sd_get_card_initialized() && sd_storage.initialized;
+	_exo_home_media_text(sd, sd_ready, sd_storage.sec_cnt);
+	_exo_home_media_text(emmc, emmc_storage.initialized, emmc_storage.sec_cnt);
+	u32 now = get_tmr_ms();
+    _exo_home_io_text(sd_io, SDMMC_1, 0, now);
+    _exo_home_io_text(emmc_io, SDMMC_4, 1, now);
+    s_printf(text, "Configured DRAM: %s | VPR: %u MiB\nSD: %s | %s\neMMC user area (cached): %s\nLogical R/W KiB/s: SD %s | eMMC %s", ram,
+             MC(MC_VIDEO_PROTECT_SIZE_MB), sd,
+             !inserted ? "absent" : !sd_ready ? "not initialized" : sd_get_card_mounted() ? "mounted" : "initialized", emmc, sd_io, emmc_io);
+	_exo_status_set_text(exo_home_storage, text);
+}
+static u32 exo_home_cpu_khz, exo_home_sclk_khz, exo_home_emc_khz;
+static int32_t exo_home_pcb = EXO_HOME_MISSING;
+static u32 exo_home_fan_rpm, exo_home_fan_stamp, exo_home_fan_duty;
+static bool exo_home_fan_valid;
+
+static void _exo_home_fan_tick(bool enabled)
+{
+	fan_telemetry_poll(enabled);
+	exo_home_fan_valid = fan_telemetry_rpm(&exo_home_fan_rpm) &&
+		fan_telemetry_duty(&exo_home_fan_duty);
+	if (exo_home_fan_valid) exo_home_fan_stamp = get_tmr_us();
+}
+
+static void _exo_home_format_clock(char *out, u32 khz)
+{
+	if (!khz) s_printf(out, "N/A");
+	else s_printf(out, "%u kHz", khz);
+}
+
+static bool _exo_home_graph_design(lv_obj_t *obj, const lv_area_t *mask, lv_design_mode_t mode)
+{
+	if (mode == LV_DESIGN_COVER_CHK) return false;
+	if (mode != LV_DESIGN_DRAW_MAIN) return true;
+	unsigned metric = lv_obj_get_free_num(obj);
+	if (metric >= EXO_HOME_METRICS) return true;
+	static const int32_t low[] = {0,-20000,0}, high[] = {100,20000,50000};
+	lv_area_t a;
+	lv_obj_get_coords(obj, &a);
+	int width = lv_obj_get_width(obj), height = lv_obj_get_height(obj);
+	lv_style_t pen;
+	lv_style_copy(&pen, &lv_style_plain);
+	pen.line.width = 1;
+	pen.line.color = exo_rule.body.main_color;
+	pen.line.opa = LV_OPA_COVER;
+	for (int i = 0; i < 3; ++i)
+	{
+		int y = a.y1 + i*(height-1)/2;
+		lv_point_t left = {a.x1,y}, right = {a.x2,y};
+		lv_draw_line(&left, &right, mask, &pen, lv_obj_get_opa_scale(obj));
+	}
+	pen.line.width = 2;
+	pen.line.color = exo_heading.text.color;
+	lv_point_t previous = {0,0};
+	bool have_previous = false;
+	for (unsigned i = 0; i < EXO_HOME_POINTS; ++i)
+	{
+		int32_t value = exo_home_at(&exo_home_history, i, metric);
+		int y = exo_home_y(value, low[metric], high[metric], height);
+		if (y < 0) { have_previous = false; continue; }
+		lv_point_t point = {a.x1 + (int)i*(width-1)/(EXO_HOME_POINTS-1), a.y1+y};
+		if (have_previous) lv_draw_line(&previous, &point, mask, &pen, lv_obj_get_opa_scale(obj));
+		else {
+			lv_point_t dot = {point.x, point.y+1 <= a.y2 ? point.y+1 : point.y-1};
+			lv_draw_line(&point, &dot, mask, &pen, lv_obj_get_opa_scale(obj));
+		}
+		previous = point;
+		have_previous = true;
+	}
+	return true;
+}
+
+static void _exo_home_render(void)
+{
+	if (!exo_tabview || lv_tabview_get_tab_act(exo_tabview) != EXO_ROOT_HOME ||
+	    !exo_home_heap || !exo_home_perf || !exo_home_poll) return;
+	char text[192];
+	static const char *unit[] = {"C","mW","us"};
+	for (unsigned i=0;i<EXO_HOME_METRICS;++i)
+	{
+		int32_t v = exo_home_at(&exo_home_history, EXO_HOME_POINTS-1, i);
+		if (v == EXO_HOME_MISSING) s_printf(text, "No sample");
+		else s_printf(text, "%d %s", v, unit[i]);
+		_exo_status_set_text(exo_home_value[i], text);
+		if (exo_home_graph[i]) lv_obj_invalidate(exo_home_graph[i]);
+	}
+	heap_monitor_t heap;
+	heap_monitor(&heap, false);
+	s_printf(text, "Firmware heap: %u KiB used\n%u KiB tracked span\n%u live allocations",
+	         heap.used / 1024, heap.total / 1024, heap.nodes_used);
+	_exo_status_set_text(exo_home_heap, text);
+	s_printf(text, "Presented updates: %u\nVIC failures: %u\nWork >16.667 ms: %u / %u\nPeak work: %u us",
+	         disp_stats.frames, disp_stats.failures, disp_work.over_budget, disp_work.count, disp_work.max_us);
+	_exo_status_set_text(exo_home_perf, text);
+	s_printf(text, "Input poll gap (us)\nPad: %u | touch: %u\nRemote: %u",
+	         pad_poll_timing.gap_us, touch_poll_timing.gap_us, remote_poll_timing.gap_us);
+	_exo_status_set_text(exo_home_poll, text);
+	_exo_home_render_storage();
+#ifdef EXO_R228_PROFILE15_PROFILE
+    _exo_home_render_runtime();
+#endif
+	if (exo_home_hw)
+	{
+		char cpu[24], sys[24], emc[24], pcb[24], fan[24], rpm[24];
+		u32 duty;
+		bool duty_valid = fan_telemetry_duty(&duty);
+		if (duty_valid) s_printf(fan, "%u%%", (duty * 100u + 118u) / 236u);
+		else s_printf(fan, "N/A");
+		if (exo_home_fan_valid && duty_valid && duty == exo_home_fan_duty &&
+		    (u32)(get_tmr_us() - exo_home_fan_stamp) < 100000u)
+			s_printf(rpm, "%u", exo_home_fan_rpm);
+		else s_printf(rpm, "N/A");
+		_exo_home_format_clock(cpu, exo_home_cpu_khz);
+		_exo_home_format_clock(sys, exo_home_sclk_khz);
+		_exo_home_format_clock(emc, exo_home_emc_khz);
+		if (exo_home_pcb == EXO_HOME_MISSING) s_printf(pcb, "N/A");
+		else s_printf(pcb, "%d C", exo_home_pcb);
+		s_printf(text, "CPU: %s | SCLK: %s\nEMC: %s | PCB temp: %s\nFan command: %s | RPM: %s\nSampler: %u us | peak %u us", cpu, sys, emc, pcb, fan, rpm,
+		         exo_telemetry_engine.last_us, exo_telemetry_engine.peak_us);
+		_exo_status_set_text(exo_home_hw, text);
+	}
+}
+
+/* Share the existing five-second status cadence; checked I2C reads
+ * distinguish missing samples from genuine zero. No fan policy changes. */
+static int32_t _exo_tm_u64(u64 value)
+{
+    return value <= INT32_MAX ? (int32_t)value : EXO_TM_NA;
+}
+#ifdef EXO_ACTMON_DIAG_EXPERIMENTAL
+static struct exo_actmon_service exo_actmon_monitor;
+static void _exo_actmon_tick(void)
+{
+    unsigned allowed=disp_init_done&&!do_auto_reload&&
+        ((exo_tabview&&lv_tabview_get_tab_act(exo_tabview)==EXO_ROOT_HOME)||
+         (exo_passive_live&&exo_mux_trial));
+    exo_actmon_step(&exo_actmon_monitor,&exo_telemetry,get_tmr_ms(),allowed);
+}
+#endif
+
+static void _exo_tm_passive_sample(u32 now)
+{
+    static sdmmc_io_totals_t prev[2];
+    static exo_usb_link_stats_t old_usb;
+    static u32 stamp;
+    static bool have, have_disk[2];
+    u32 elapsed=now-stamp;
+    heap_monitor_t heap;
+    heap_monitor(&heap,false);
+#define TM(id,value) exo_tm_publish(&exo_telemetry,id,now,value)
+    TM(EXO_TM_HEAP_USED_KIB,_exo_tm_u64(heap.used/1024));
+    TM(EXO_TM_HEAP_SPAN_KIB,_exo_tm_u64(heap.total/1024));
+    u32 ram=MC(MC_EMEM_CFG);
+    TM(EXO_TM_DRAM_CONFIG_MIB,ram&&ram<=8192?(int32_t)ram:EXO_TM_NA);
+    TM(EXO_TM_VPR_MIB,_exo_tm_u64(MC(MC_VIDEO_PROTECT_SIZE_MB)));
+    bool inserted=sdmmc_get_sd_inserted();
+    TM(EXO_TM_SD_MIB,inserted&&sd_get_card_initialized()&&sd_storage.initialized&&sd_storage.sec_cnt?
+        _exo_tm_u64(sd_storage.sec_cnt>>11):EXO_TM_NA);
+    TM(EXO_TM_EMMC_MIB,emmc_storage.initialized&&emmc_storage.sec_cnt?
+        _exo_tm_u64(emmc_storage.sec_cnt>>11):EXO_TM_NA);
+    u32 duty=0;
+    bool duty_valid=fan_telemetry_duty(&duty);
+    TM(EXO_TM_FAN_PERCENT,duty_valid?(int32_t)((duty*100u+118u)/236u):EXO_TM_NA);
+    TM(EXO_TM_FAN_RPM,exo_home_fan_valid&&duty_valid&&duty==exo_home_fan_duty&&
+        (u32)(get_tmr_us()-exo_home_fan_stamp)<100000u?_exo_tm_u64(exo_home_fan_rpm):EXO_TM_NA);
+    for(unsigned i=0;i<2;i++){
+        sdmmc_io_totals_t current;
+        unsigned base=i?EXO_TM_EMMC_READ_KIB_S:EXO_TM_SD_READ_KIB_S;
+        bool ok=sdmmc_storage_io_totals(i?SDMMC_4:SDMMC_1,&current);
+        TM(base,ok&&have_disk[i]?_exo_tm_u64(exo_storage_rate(prev[i].read_sectors,current.read_sectors,elapsed)):EXO_TM_NA);
+        TM(base+1,ok&&have_disk[i]?_exo_tm_u64(exo_storage_rate(prev[i].write_sectors,current.write_sectors,elapsed)):EXO_TM_NA);
+        if(ok)prev[i]=current;
+        have_disk[i]=ok;
+    }
+    exo_usb_link_stats_t usb;
+    exo_usb_link_stats(&usb);
+    TM(EXO_TM_USB_RX_B_S,have?_exo_tm_u64(exo_link_rate(old_usb.rx_bytes,usb.rx_bytes,elapsed)):EXO_TM_NA);
+    TM(EXO_TM_USB_TX_B_S,have?_exo_tm_u64(exo_link_rate(old_usb.tx_bytes,usb.tx_bytes,elapsed)):EXO_TM_NA);
+    TM(EXO_TM_USB_ERRORS,_exo_tm_u64(usb.bulk_errors));
+    TM(EXO_TM_SAMPLER_LAST_US,exo_telemetry_engine.started?_exo_tm_u64(exo_telemetry_engine.last_us):EXO_TM_NA);
+    TM(EXO_TM_SAMPLER_PEAK_US,exo_telemetry_engine.started?_exo_tm_u64(exo_telemetry_engine.peak_us):EXO_TM_NA);
+    TM(EXO_TM_SAMPLER_OVERRUNS,_exo_tm_u64(exo_telemetry_engine.overruns));
+#ifndef EXO_ACTMON_DIAG_EXPERIMENTAL
+    u32 act_count=0;
+    int act_ok=actmon_read_existing_count(ACTMON_DEV_CPU,&act_count);
+    TM(EXO_TM_ACTMON_CPU_COUNT,act_ok?(int32_t)act_count:EXO_TM_NA);
+    act_ok=actmon_read_existing_count(ACTMON_DEV_MC_ALL,&act_count);
+    TM(EXO_TM_ACTMON_MC_COUNT,act_ok?(int32_t)act_count:EXO_TM_NA);
+    act_ok=actmon_read_existing_count(ACTMON_DEV_BPMP,&act_count);
+    TM(EXO_TM_ACTMON_BPMP_COUNT,act_ok?(int32_t)act_count:EXO_TM_NA);
+#endif
+    old_usb=usb;stamp=now;have=true;
+#undef TM
+}
+
+static void _exo_home_sample(void)
+{
+	u8 temp = 0;
+	u32 now = get_tmr_ms();
+	struct exo_tm_sample soc = exo_tm_read(&exo_telemetry, EXO_TM_SOC_CENTIC, now);
+	struct exo_tm_sample battery = exo_tm_read(&exo_telemetry, EXO_TM_BAT_MW, now);
+	int32_t t = soc.state == EXO_TM_VALID ? soc.value / 100 : EXO_HOME_MISSING;
+	int32_t p = battery.state == EXO_TM_VALID ? battery.value : EXO_HOME_MISSING;
+	int32_t w = EXO_HOME_MISSING;
+	if (disp_stats.frames != exo_home_last_frame && disp_work.count)
+	{
+		u32 sample = disp_work.work_us[(disp_work.next+EXO_UI_TIMING_SAMPLES-1)%EXO_UI_TIMING_SAMPLES];
+		w = sample > INT32_MAX ? INT32_MAX : (int32_t)sample;
+		exo_home_last_frame = disp_stats.frames;
+	}
+	exo_tm_publish(&exo_telemetry, EXO_TM_UI_US, now, w);
+	exo_home_push(&exo_home_history, t, p, w);
+	/* Optional acquisition is shared between Home and the active MEAPI
+	 * service. No remote request directly accesses the hardware. */
+	bool allowed = exo_tabview && lv_tabview_get_tab_act(exo_tabview) == EXO_ROOT_HOME;
+	allowed = allowed || (exo_passive_live && exo_mux_trial);
+#ifdef EXO_R228_PROFILE7_LAB
+	allowed = allowed && !exo_r228_quarantined;
+#endif
+#ifdef EXO_R228_PROFILE14_LAB
+	allowed = allowed && !exo_linux_direct14_quarantined && exo_usb_linux_direct14_assets_idle();
+#endif
+	unsigned id = exo_tm_engine_pick(&exo_telemetry_engine, &exo_telemetry, now, allowed);
+	if (id != EXO_TM_COUNT)
+	{
+		u32 started = get_tmr_us();
+		u32 clock = 0;
+		int32_t value = EXO_TM_NA;
+		switch (id) {
+		case EXO_TM_PCB_C:
+			if (!i2c_recv_buf_small(&temp, 1, I2C_1, TMP451_I2C_ADDR, TMP451_PCB_TEMP_REG) && temp <= 127)
+				value = temp;
+			break;
+		case EXO_TM_CPU_KHZ: clock = clock_get_dev_freq(CLK_PTO_CCLK_G); break;
+		case EXO_TM_SCLK_KHZ: clock = clock_get_dev_freq(CLK_PTO_SCLK); break;
+		case EXO_TM_EMC_KHZ: clock = clock_get_dev_freq(CLK_PTO_EMC); break;
+		default: break;
+		}
+		if (clock && clock <= INT32_MAX) value = (int32_t)clock;
+		exo_tm_publish(&exo_telemetry, id, get_tmr_ms(), value);
+		exo_tm_engine_complete(&exo_telemetry_engine, get_tmr_ms(), get_tmr_us()-started);
+	}
+	now = get_tmr_ms();
+	struct exo_tm_sample pcb = exo_tm_read(&exo_telemetry, EXO_TM_PCB_C, now);
+	struct exo_tm_sample cpu = exo_tm_read(&exo_telemetry, EXO_TM_CPU_KHZ, now);
+	struct exo_tm_sample sys = exo_tm_read(&exo_telemetry, EXO_TM_SCLK_KHZ, now);
+	struct exo_tm_sample emc = exo_tm_read(&exo_telemetry, EXO_TM_EMC_KHZ, now);
+	exo_home_pcb = pcb.state == EXO_TM_VALID ? pcb.value : EXO_HOME_MISSING;
+	exo_home_cpu_khz = cpu.state == EXO_TM_VALID ? (u32)cpu.value : 0;
+	exo_home_sclk_khz = sys.state == EXO_TM_VALID ? (u32)sys.value : 0;
+	exo_home_emc_khz = emc.state == EXO_TM_VALID ? (u32)emc.value : 0;
+	if (allowed) _exo_tm_passive_sample(now);
+	_exo_home_render();
+}
+
+static void _exo_home_create(lv_obj_t *parent, const char *version)
+{
+	static const char *names[] = {
+		"SoC temperature (0..100 C)", "Battery net power (-20..+20 W)",
+		"Last UI work (0..50 ms)"
+	};
+	for (unsigned i=0;i<EXO_HOME_METRICS;++i)
+	{
+		int y=92+i*125;
+		_exo_root_text(parent, names[i], &exo_row_text, 24, y, 550);
+		exo_home_value[i] = _exo_root_text(parent, "No sample", &exo_sub, 24, y+32, 550);
+		lv_obj_t *graph = lv_obj_create(parent, NULL);
+		exo_home_graph[i] = graph;
+		if (!graph) continue;
+		lv_obj_set_size(graph, 550, 58);
+		lv_obj_set_pos(graph, 24, y+64);
+		lv_obj_set_free_num(graph, i);
+		lv_obj_set_click(graph, false);
+		lv_obj_set_design_func(graph, _exo_home_graph_design);
+	}
+	_exo_root_text(parent, "60 samples / nominal 5 s; gaps = no sample", &exo_sub, 24, 470, 550);
+	exo_home_storage = _exo_root_text(parent, "Storage / DRAM: waiting for sample", &exo_row_text, 24, 510, 550);
+	_exo_root_text(parent, version, &exo_row_text, 622, 100, 376);
+	_exo_root_text(parent, h_cfg.t210b01 ? "Tegra T210B01 (Mariko)" : "Tegra T210 (Erista)", &exo_sub, 622, 135, 376);
+	exo_home_heap = _exo_root_text(parent, "Heap: waiting for sample", &exo_row_text, 622, 180, 376);
+	exo_home_perf = _exo_root_text(parent, "UI: waiting for sample", &exo_row_text, 622, 265, 376);
+	exo_home_poll = _exo_root_text(parent, "Input: waiting for sample", &exo_row_text, 622, 380, 376);
+	exo_home_hw = _exo_root_text(parent, "Clocks / PCB: waiting for sample", &exo_row_text, 622, 465, 376);
+	_exo_root_text(parent, "CPU/GPU load and total RAM usage: unavailable. Battery power is not total system power.", &exo_sub, 622, 575, 376);
+#ifdef EXO_R228_PROFILE15_PROFILE
+    /* Separate terminal statistics below live hardware widgets. */
+    lv_page_set_scrl_height(parent, 1080);
+    _exo_root_text(parent, "Skrillex Runtime / last completed ELF4 job", &exo_row_text, 24, 670, 974);
+    exo_home_runtime_ratio = _exo_root_text(parent, "No verified terminal receipt", &exo_sub, 24, 708, 974);
+    for(unsigned i=0;i<15;i++){
+        int x=i<8?24:522;
+        int y=750+(int)(i%8)*36;
+        exo_home_runtime[i]=_exo_root_text(parent,"N/A",&exo_sub,x,y,470);
+    }
+    _exo_root_text(parent,"Terminal statistics, not live CPU/GPU load. Code bytes are not total RAM usage.",&exo_sub,24,1040,974);
+#ifdef EXO_R228_PROFILE15_LIVE
+    lv_page_set_scrl_height(parent,1480);
+    _exo_root_text(parent,"Runtime history / elapsed timer time",&exo_row_text,24,1090,974);
+    exo_runtime_history_status=_exo_root_text(parent,"No verified retained history",&exo_sub,24,1124,974);
+    static const char *const history_names[]={"Guest IPS","Cache hit attempts","Occupied slots","Resident code bytes"};
+    for(unsigned m=0;m<LD15_GRAPH_METRICS;m++){
+        int x=24+(int)(m%2)*498,y=1162+(int)(m/2)*146;
+        _exo_root_text(parent,history_names[m],&exo_row_text,x,y,470);
+        exo_runtime_graph_label[m]=_exo_root_text(parent,"N/A",&exo_sub,x,y+29,470);
+        lv_obj_t *graph=lv_obj_create(parent,NULL);
+        exo_runtime_graph[m]=graph;
+        if(!graph)continue;
+        lv_obj_set_size(graph,470,82);lv_obj_set_pos(graph,x,y+55);
+        lv_obj_set_free_num(graph,m);lv_obj_set_click(graph,false);
+        lv_obj_set_design_func(graph,_exo_runtime_graph_design);
+    }
+#endif
+#ifdef EXO_R228_PROFILE15_TIMED
+    lv_page_set_scrl_height(parent,1720);
+    _exo_root_text(parent,"Translation stage timing",&exo_row_text,24,1480,974);
+    exo_stage_status=_exo_root_text(parent,"No verified stage timing",&exo_sub,24,1516,974);
+    for(unsigned i=0;i<4;i++)
+        exo_stage_label[i]=_exo_root_text(parent,"N/A",&exo_sub,24,1552+i*36,974);
+#endif
+#endif
+}
+
+static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
+                                  const char *name, const char *summary, const char *version)
+{
+	static const struct { unsigned root, page; const char *name, *summary; } children[] = {
+#define EXO_CHILD_ENTRY(root, page, name, description) { root, page, name, description },
+		EXO_CHILD_ROUTES(EXO_CHILD_ENTRY)
+#undef EXO_CHILD_ENTRY
+	};
+	_Static_assert(sizeof(children) / sizeof(children[0]) == EXO_LEGACY_COUNT, "all legacy routes required");
+	static lv_style_t row_style, row_active;
+	_exo_menu_row_palette(&row_style, &row_active);
+
+	exo_ui_page(parent, name, summary);
+	lv_page_set_scrl_height(parent, lv_obj_get_height(parent));
+	/* Vertical boundary between the list and inspector. */
+	lv_obj_t *line = lv_cont_create(parent, NULL);
+	lv_cont_set_fit(line, false, false);
+	lv_cont_set_style(line, &exo_rule);
+	lv_obj_set_size(line, 1, 470);
+	lv_obj_set_pos(line, 600, 96);
+	lv_obj_set_click(line, false);
+
+	if (root == EXO_ROOT_HOME)
+	{
+		_exo_home_create(parent, version);
+		return;
+	}
+
+	unsigned count = 0;
+	for (unsigned i = 0; i < sizeof(children) / sizeof(children[0]); ++i)
+	{
+		if (children[i].root != root) continue;
+		int y = 92 + count * 84;
+		lv_obj_t *row = lv_btn_create(parent, NULL);
+		lv_btn_set_fit(row, false, false);
+		lv_btn_set_layout(row, LV_LAYOUT_OFF);
+		lv_btn_set_style(row, LV_BTN_STYLE_REL, &row_style);
+		lv_btn_set_style(row, LV_BTN_STYLE_PR, &row_active);
+		lv_obj_set_size(row, 565, 78);
+		lv_obj_set_pos(row, 24, y);
+		((lv_btn_ext_t *)lv_obj_get_ext_attr(row))->idx = children[i].page;
+		lv_btn_set_action(row, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
+		lv_btn_set_action(row, LV_BTN_ACTION_PR, _exo_root_press_preview);
+		exo_root_rows[children[i].page] = row;
+		_exo_menu_icon_create(row, children[i].page, 12, 27);
+		_exo_root_text(row, children[i].name, &exo_row_text, 48, 8, 472);
+		_exo_root_text(row, children[i].summary, &exo_sub, 48, 39, 472);
+		_exo_root_text(row, ">", &exo_row_text, 538, 25, 22);
+		_exo_divider(parent, 24, y + 80, 565);
+		++count;
+	}
+	if (root == EXO_ROOT_CONNECTIONS)
+		exo_connections_telemetry = _exo_root_text(parent, "Link telemetry: waiting for sample", &exo_row_text, 24, 280, 550);
+	char count_text[48];
+	s_printf(count_text, "%u sections", count);
+	unsigned slot = root - EXO_ROOT_HOME;
+	lv_obj_t *inspector = _exo_inspector_page(parent);
+	exo_root_inspector[slot].page = inspector;
+	if (inspector)
+	{
+		exo_root_inspector[slot].title = _exo_root_text(inspector, name, &exo_heading, 12, 8, 376);
+		exo_root_inspector[slot].summary = _exo_root_text(inspector, summary, &exo_sub, 12, 70, 376);
+		exo_root_inspector[slot].details = _exo_root_text(inspector, "", &exo_sub, 12, 145, 376);
+		exo_root_inspector[slot].count = _exo_root_text(inspector, count_text, &exo_row_text, 12, 365, 376);
+		exo_root_inspector[slot].hint = _exo_root_text(inspector, "A / tap: open section", &exo_sub, 12, 405, 376);
+	}
+	else
+	{
+		/* Retain read-only preview if the nested page cannot be allocated. */
+		exo_root_inspector[slot].title = _exo_root_text(parent, name, &exo_heading, 622, 100, 376);
+		exo_root_inspector[slot].summary = _exo_root_text(parent, summary, &exo_sub, 622, 170, 376);
+		exo_root_inspector[slot].details = _exo_root_text(parent, "", &exo_sub, 622, 245, 376);
+		_exo_root_text(parent, count_text, &exo_row_text, 622, 465, 376);
+		_exo_root_text(parent, "A / tap: open section", &exo_sub, 622, 505, 376);
+	}
+	unsigned first = exo_root_step(root, root, 1, 0, EXO_PAGE_COUNT);
+	_exo_root_select(root, first);
+}
+
+/* Navigation is restricted to known shell objects and actual visible hits.
+ * Legacy windows retain their native input path. Never synthesize A/click. */
+static bool _exo_shell_target_live(lv_obj_t *target)
+{
+	if (!target || !_exo_find_live(lv_scr_act(), target) || !_exo_selectable(target))
+		return false;
+	lv_area_t a;
+	lv_obj_get_coords(target, &a);
+	return _exo_live_hit((a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2) == target;
+}
+
+static unsigned _exo_shell_id(lv_obj_t *obj)
+{
+	if (!obj) return EXO_PAGE_COUNT;
+	for (unsigned i = EXO_ROOT_HOME; i < EXO_PAGE_COUNT; ++i)
+		if (exo_nav[i] == obj) return i;
+	for (unsigned i = 0; i < EXO_LEGACY_COUNT; ++i)
+		if (exo_root_rows[i] == obj) return i;
+	return EXO_PAGE_COUNT;
+}
+
+/* Native stick mode is intentionally limited to the five root landing
+ * pages. A live sidebar hit is required so a modal cannot be bypassed. */
+static bool _exo_native_stick_scope(void)
+{
+	if (!exo_tabview || close_btn || _exo_detail_window_target()) return false;
+	unsigned active = lv_tabview_get_tab_act(exo_tabview);
+	return active >= EXO_ROOT_HOME && active < EXO_PAGE_COUNT &&
+	       _exo_shell_target_live(exo_nav[active]);
+}
+
+static bool _exo_native_seed_focus(void)
+{
+	if (!_exo_native_stick_scope()) return false;
+	lv_obj_t *current = _exo_live_hit(jc_drv_ctx.pos_x, jc_drv_ctx.pos_y);
+	unsigned id = _exo_shell_id(current);
+	if (id < EXO_PAGE_COUNT && _exo_shell_target_live(current)) return true;
+	unsigned active = lv_tabview_get_tab_act(exo_tabview);
+	lv_obj_t *nav = exo_nav[active];
+	lv_area_t a;
+	lv_obj_get_coords(nav, &a);
+	jc_drv_ctx.pos_x = (a.x1 + a.x2) / 2;
+	jc_drv_ctx.pos_y = (a.y1 + a.y2) / 2;
+	jc_drv_ctx.dpad_focus = nav;
+	return true;
+}
+
+static void _exo_native_inspector_scroll(int step)
+{
+	if (!_exo_native_stick_scope()) return;
+	unsigned active = lv_tabview_get_tab_act(exo_tabview);
+	lv_obj_t *page = exo_root_inspector[active - EXO_ROOT_HOME].page;
+	if (!page || !_exo_find_live(lv_scr_act(), page)) return;
+	lv_area_t a;
+	lv_obj_get_coords(page, &a);
+	lv_obj_t *hit = _exo_live_hit((a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2);
+	if (!hit || !_exo_find_live(page, hit)) return;
+	lv_obj_t *scrl = lv_page_get_scrl(page);
+	int range = lv_obj_get_height(scrl) - lv_obj_get_height(page);
+	int current = -lv_obj_get_y(scrl);
+	int next = exo_stick_scroll_clamp(current, step, range);
+	if (next == current) return;
+#if USE_LV_ANIMATION
+	lv_anim_del(scrl, (lv_anim_fp_t)lv_obj_set_y);
+#endif
+	lv_obj_set_y(scrl, -next);
+}
+
+static bool _exo_root_dpad_target(lv_obj_t *current, int dx, int dy, lv_obj_t **target)
+{
+	*target = NULL;
+	if (!exo_tabview || close_btn || _exo_detail_window_target())
+		return false;
+	unsigned active = lv_tabview_get_tab_act(exo_tabview);
+	unsigned id = _exo_shell_id(current);
+	if (id == EXO_PAGE_COUNT || !_exo_shell_target_live(current))
+		return false;
+	unsigned root = exo_root_for_page(id);
+	if (root < EXO_ROOT_HOME || root >= EXO_PAGE_COUNT)
+		return false;
+	unsigned saved = exo_root_last[root - EXO_ROOT_HOME];
+	unsigned next = exo_root_step(active, id, dx, dy, saved ? saved - 1 : EXO_PAGE_COUNT);
+	if (next == EXO_PAGE_COUNT)
+		return false;
+	lv_obj_t *obj = next < EXO_LEGACY_COUNT ? exo_root_rows[next] : exo_nav[next];
+	if (_exo_shell_target_live(obj))
+		*target = obj;
+	return true;
+}
+
+static bool _exo_root_focus_preview(lv_obj_t *target)
+{
+	unsigned id = _exo_shell_id(target);
+	if (id == EXO_PAGE_COUNT || !exo_tabview || close_btn || _exo_detail_window_target())
+		return true; /* Legacy focus is unchanged. */
+	if (!_exo_shell_target_live(target))
+		return false;
+	if (id >= EXO_ROOT_HOME)
+	{
+		if (lv_tabview_get_tab_act(exo_tabview) != id)
+			lv_tabview_set_tab_act(exo_tabview, id, false);
+		/* The existing load hook may present an unsaved-changes modal. */
+		return lv_tabview_get_tab_act(exo_tabview) == id && _exo_shell_target_live(target);
+	}
+	unsigned root = exo_root_for_page(id);
+	if (root == lv_tabview_get_tab_act(exo_tabview))
+		_exo_root_select(root, id);
+	return true;
 }
 
 static lv_res_t _save_options_action(lv_obj_t *btn)
@@ -4333,67 +5589,84 @@ static lv_res_t _save_options_action(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
-static void _create_status_bar(lv_theme_t * th)
+/* Render the bootloader's original double-chevron geometry in the header.
+ * A single noninteractive object draws bounded scanline runs. */
+static bool _exo_brand_design(lv_obj_t *obj, const lv_area_t *mask, lv_design_mode_t mode)
 {
-	static lv_obj_t *status_bar_bg;
-	status_bar_bg = lv_cont_create(lv_layer_top(), NULL);
-	status_bar.bar_bg = status_bar_bg;
+	if (mode == LV_DESIGN_COVER_CHK) return false;
+	if (mode != LV_DESIGN_DRAW_MAIN) return true;
+	lv_area_t area;
+	lv_obj_get_coords(obj, &area);
+	lv_style_t style;
+	lv_style_copy(&style, &lv_style_plain_color);
+	style.body.main_color = exo_heading.text.color;
+	style.body.grad_color = style.body.main_color;
+	style.body.radius = 0;
+	style.body.border.width = 0;
+	style.body.shadow.width = 0;
+	style.body.opa = LV_OPA_COVER;
+	style.body.empty = 0;
+	for (unsigned y = 0; y < 24; ++y)
+		for (unsigned x = 0; x < 32;)
+		{
+			if (!exo_mark_contains(x, y, 32, 24)) { ++x; continue; }
+			unsigned start = x++;
+			while (x < 32 && exo_mark_contains(x, y, 32, 24)) ++x;
+			lv_area_t run = {area.x1 + start, area.y1 + y, area.x1 + x - 1, area.y1 + y};
+			lv_draw_rect(&run, mask, &style, lv_obj_get_opa_scale(obj));
+		}
+	return true;
+}
 
-	static lv_style_t status_bar_style;
-	lv_style_copy(&status_bar_style, &lv_style_plain_color);
-	status_bar_style.body.opa = LV_OPA_0;
-	status_bar_style.body.shadow.width = 0;
+static void _exo_brand_create(lv_obj_t *header)
+{
+	lv_obj_t *mark = lv_obj_create(header, NULL);
+	if (!mark) return;
+	lv_obj_set_size(mark, 32, 24);
+	lv_obj_set_pos(mark, 12, 4);
+	lv_obj_set_design_func(mark, _exo_brand_design);
+	lv_obj_set_click(mark, false);
+}
 
-	lv_obj_set_style(status_bar_bg, &status_bar_style);
-	lv_obj_set_size(status_bar_bg, LV_HOR_RES, LV_DPI * 9 / 14);
-	lv_obj_align(status_bar_bg, NULL, LV_ALIGN_IN_BOTTOM_LEFT, 0, 0);
+/* The top bar is part of the screen, not a full-screen overlay. A modal
+ * remains above it and the existing setup save callback keeps ownership. */
+static lv_obj_t *_exo_status_label(lv_obj_t *parent, int x, int width, const char *initial)
+{
+	lv_obj_t *label = lv_label_create(parent, NULL);
+	lv_obj_set_style(label, &hint_small_style_white);
+	lv_label_set_recolor(label, true);
+	lv_label_set_long_mode(label, LV_LABEL_LONG_CROP);
+	lv_obj_set_size(label, width, 24);
+	lv_obj_set_pos(label, x, 4);
+	lv_label_set_align(label, LV_LABEL_ALIGN_RIGHT);
+	lv_label_set_text(label, initial);
+	lv_obj_set_click(label, false);
+	return label;
+}
 
-	// Battery percentages.
-	lv_obj_t *lbl_battery = lv_label_create(status_bar_bg, NULL);
-	lv_label_set_recolor(lbl_battery, true);
-	lv_label_set_text(lbl_battery, " "SYMBOL_DOT" 00.0% "SYMBOL_BATTERY_1" #FFDD00 "SYMBOL_CHARGE"#");
-	lv_obj_align(lbl_battery, NULL, LV_ALIGN_IN_RIGHT_MID, -LV_DPI * 6 / 11, 0);
-	status_bar.battery = lbl_battery;
+static void _create_status_bar(lv_obj_t *header)
+{
+	status_bar.bar_bg = header;
+	/* Fixed-width telemetry slots avoid jumping when digits change. */
+	/* WLAN is an offline candidate; BT and browser IPMI have no live
+	 * provider here. Neither a saved profile nor USB readiness is login. */
+	_exo_status_label(header, 358, 80, "WiFi --");
+	_exo_status_label(header, 442, 52, "BT ?");
+	exo_status_links = _exo_status_label(header, 498, 146, "USB: ?");
+	_exo_status_label(header, 648, 76, "IPMI ?");
+	status_bar.time_temp = _exo_status_label(header, 728, 168, "--:--");
+	status_bar.battery_more = _exo_status_label(header, 900, 196, "-- mA (-- mV)");
+	status_bar.battery = _exo_status_label(header, 1100, 168, "--%");
+	_exo_status_update_links();
+	status_bar.temp_symbol = NULL;
+	status_bar.temp_degrees = NULL;
 
-	// Amperages, voltages.
-	lbl_battery = lv_label_create(status_bar_bg, lbl_battery);
-	lv_obj_set_style(lbl_battery, &hint_small_style_white);
-	lv_label_set_text(lbl_battery, "#96FF00 +0 mA# (0 mV)");
-	lv_obj_align(lbl_battery, status_bar.battery, LV_ALIGN_OUT_LEFT_MID, -LV_DPI / 25, -1);
-	status_bar.battery_more = lbl_battery;
-
-	lv_obj_t *lbl_left = lv_label_create(status_bar_bg, NULL);
-	lv_label_set_text(lbl_left, SYMBOL_CLOCK" ");
-	lv_obj_align(lbl_left, NULL, LV_ALIGN_IN_LEFT_MID, LV_DPI * 6 / 11, 0);
-
-	// Time, temperature.
-	lv_obj_t *lbl_time_temp = lv_label_create(status_bar_bg, NULL);
-	lv_label_set_text(lbl_time_temp, "00:00 "SYMBOL_DOT" "SYMBOL_TEMPERATURE" 00.0");
-	lv_obj_align(lbl_time_temp, lbl_left, LV_ALIGN_OUT_RIGHT_MID, 0, 0);
-	status_bar.time_temp = lbl_time_temp;
-
-	lbl_left = lv_label_create(status_bar_bg, NULL);
-	lv_label_set_text(lbl_left, " "SYMBOL_DOT);
-	lv_obj_align(lbl_left, lbl_time_temp, LV_ALIGN_OUT_RIGHT_MID, 0, -LV_DPI / 14);
-	status_bar.temp_symbol = lbl_left;
-
-	lv_obj_t *lbl_degrees = lv_label_create(status_bar_bg, NULL);
-	lv_label_set_text(lbl_degrees, "C");
-	lv_obj_align(lbl_degrees, lbl_left, LV_ALIGN_OUT_RIGHT_MID, LV_DPI / 50, LV_DPI / 14);
-	status_bar.temp_degrees = lbl_degrees;
-
-	// Middle button.
-	//! TODO: Utilize it for more.
-	lv_obj_t *btn_mid = lv_btn_create(status_bar_bg, NULL);
-	lv_obj_t *lbl_mid = lv_label_create(btn_mid, NULL);
-	lv_label_set_static_text(lbl_mid, "Save Options");
-	lv_obj_set_size(btn_mid, LV_DPI * 17 / 8, LV_DPI / 2);
-	lv_obj_align(btn_mid, NULL, LV_ALIGN_CENTER, 0, 0);
+	lv_obj_t *btn_mid = exo_ui_compact_action(header, 214, 2, 138, 28,
+	                                        "Save Options", _save_options_action);
 	status_bar.mid = btn_mid;
-	lv_obj_set_opa_scale(btn_mid, LV_OPA_0);
 	lv_obj_set_opa_scale_enable(btn_mid, true);
+	lv_obj_set_opa_scale(btn_mid, LV_OPA_0);
 	lv_obj_set_click(btn_mid, false);
-	lv_btn_set_action(btn_mid, LV_BTN_ACTION_CLICK, _save_options_action);
 }
 
 static lv_res_t _create_mbox_save_changes_action(lv_obj_t *btns, const char * txt)
@@ -4431,6 +5704,8 @@ void nyx_check_ini_changes()
 static lv_res_t _show_hide_save_button(lv_obj_t *tv, uint16_t tab_idx)
 {
 	_exo_nav_highlight(tab_idx);
+	if (tab_idx == EXO_ROOT_HOME) _exo_home_render();
+	if (tab_idx == EXO_ROOT_CONNECTIONS) _exo_link_render();
 	if (tab_idx == EXO_PAGE_SETUP) // Options.
 	{
 		lv_btn_set_action(status_bar.mid, LV_BTN_ACTION_CLICK, _save_options_action);
@@ -4576,11 +5851,15 @@ static void _nyx_main_menu(lv_theme_t * th)
 	// Hide the legacy horizontal tab strip; the vertical router owns navigation.
 	lv_obj_t *tv = lv_tabview_create(scr, NULL);
 	exo_tabview = tv;
+	memset(exo_nav, 0, sizeof(exo_nav));
+	memset(exo_root_rows, 0, sizeof(exo_root_rows));
+	memset(exo_root_last, 0, sizeof(exo_root_last));
+	memset(exo_root_inspector, 0, sizeof(exo_root_inspector));
 	lv_tabview_set_style(tv, LV_TABVIEW_STYLE_BG, &base_bg_style);
 	lv_tabview_set_sliding(tv, false);
 	lv_tabview_set_btns_hidden(tv, true);
-	lv_obj_set_size(tv, 1040, 592);
-	lv_obj_set_pos(tv, 240, 64);
+	lv_obj_set_size(tv, EXO_VIEW_W, EXO_VIEW_H);
+	lv_obj_set_pos(tv, EXO_RAIL_W, EXO_HEADER_H);
 
 	// Add all tabs content.
 	char version[32];
@@ -4610,7 +5889,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *tab_power = lv_tabview_add_tab(tv, "Power");
 	lv_obj_t *pages[] = { tab_about, tab_home, tab_tools, tab_info, tab_options, tab_virtual, tab_usb, tab_management,
 	                     tab_maintenance, tab_diagnostics, tab_security, tab_power };
-	_Static_assert(sizeof(pages) / sizeof(pages[0]) == EXO_PAGE_COUNT, "page registry mismatch");
+	_Static_assert(sizeof(pages) / sizeof(pages[0]) == EXO_LEGACY_COUNT, "legacy page registry mismatch");
 	for (unsigned i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i)
 	{
 		lv_page_set_style(pages[i], LV_PAGE_STYLE_BG, &no_padding);
@@ -4630,6 +5909,20 @@ static void _nyx_main_menu(lv_theme_t * th)
 	exo_ui_row(tab_diagnostics, 0, 3, "Export EXR Frame", EXO_HELP_EXPORT "Write a screenshot to SD.", _exo_save_frame);
 	create_tab_security(th, tab_security);
 	_create_tab_power(tab_power);
+	for (unsigned i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i)
+		_exo_scroll_page(pages[i]);
+
+	/* Append roots after the existing route IDs; the legacy tab strip is
+	 * hidden. Only these five roots are exposed in the persistent sidebar. */
+#define EXO_ADD_ROOT(id, name, description) do { \
+		lv_obj_t *page = lv_tabview_add_tab(tv, name); \
+		lv_page_set_style(page, LV_PAGE_STYLE_BG, &no_padding); \
+		lv_page_set_style(page, LV_PAGE_STYLE_SCRL, &no_padding); \
+		_exo_create_root_page(page, id, name, description, version); \
+		_exo_scroll_page(page); \
+	} while (0);
+	EXO_ROOT_ROUTES(EXO_ADD_ROOT)
+#undef EXO_ADD_ROOT
 	_exo_create_sidebar(scr);
 	static lv_style_t header_style;
 	lv_style_copy(&header_style, &lv_style_plain_color);
@@ -4641,23 +5934,22 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *header = lv_cont_create(scr, NULL);
 	lv_cont_set_fit(header, false, false);
 	lv_cont_set_style(header, &header_style);
-	lv_obj_set_size(header, 1280, 63);
+	lv_obj_set_size(header, EXO_SCREEN_W, EXO_HEADER_H);
 	lv_obj_set_pos(header, 0, 0);
 	lv_obj_set_click(header, false);
-	lv_obj_t *title = lv_label_create(scr, NULL);
-	lv_obj_set_style(title, &exo_heading);
+	lv_obj_t *title = lv_label_create(header, NULL);
+	lv_obj_set_style(title, &hint_small_style_white);
+	lv_label_set_long_mode(title, LV_LABEL_LONG_CROP);
+	_exo_brand_create(header);
+	lv_obj_set_size(title, 158, 24);
 	lv_label_set_text(title, version);
-	lv_obj_set_pos(title, 24, 16);
-	lv_obj_t *mode = lv_label_create(scr, NULL);
-	lv_obj_set_style(mode, &exo_sub);
-	lv_label_set_static_text(mode, "OBSIDIAN / FIRMWARE SETUP");
-	lv_obj_align(mode, header, LV_ALIGN_IN_RIGHT_MID, -24, 0);
-	lv_obj_set_click(mode, false);
+	lv_obj_set_pos(title, 52, 4);
+	lv_obj_set_click(title, false);
 
-	lv_tabview_set_tab_act(tv, EXO_PAGE_BOOT, false);
+	lv_tabview_set_tab_act(tv, EXO_ROOT_HOME, false);
 
 	// Create status bar.
-	_create_status_bar(th);
+	_create_status_bar(header);
 
 	// Create tasks.
 	system_tasks.task.dram_periodic_comp = lv_task_create(minerva_periodic_training, EMC_PERIODIC_TRAIN_MS, LV_TASK_PRIO_HIGHEST, NULL);
@@ -4671,8 +5963,9 @@ static void _nyx_main_menu(lv_theme_t * th)
 	task_emmc_errors = lv_task_create(_nyx_emmc_issues_warning, 2000, LV_TASK_PRIO_LOWEST, NULL);
 	lv_task_ready(task_emmc_errors);
 
-	// Create top level global line separators.
-	lv_obj_t *line = lv_cont_create(lv_layer_top(), NULL);
+	// Header boundary belongs to the header, not the modal overlay layer.
+	lv_obj_t *line = lv_cont_create(header, NULL);
+	lv_cont_set_fit(line, false, false);
 
 	static lv_style_t line_style;
 	lv_style_copy(&line_style, &lv_style_plain_color);
@@ -4682,14 +5975,9 @@ static void _nyx_main_menu(lv_theme_t * th)
 	line_style.body.shadow.width = 0;
 
 	lv_cont_set_style(line, &line_style);
-	lv_obj_set_size(line, LV_HOR_RES - LV_DPI * 3 / 5, 1);
-	lv_obj_set_pos(line, LV_DPI * 3 / 10, 63);
-
-	lv_obj_set_top(line, true);
-
-	line = lv_cont_create(lv_layer_top(), line);
-	lv_obj_set_pos(line, LV_DPI * 3 / 10, 656);
-	lv_obj_set_top(line, true);
+	lv_obj_set_size(line, EXO_SCREEN_W, 1);
+	lv_obj_set_pos(line, 0, EXO_HEADER_H - 1);
+	lv_obj_set_click(line, false);
 
 	// Option save button.
 	lv_tabview_set_tab_load_action(tv, _show_hide_save_button);
@@ -4726,6 +6014,7 @@ void nyx_load_and_run()
 	lv_disp_drv_init(&disp_drv);
 	disp_drv.disp_flush = _disp_fb_flush;
 	lv_disp_drv_register(&disp_drv);
+	lv_refr_set_monitor_cb(_disp_refresh_complete);
 
 	// Initialize Joy-Con.
 	if (!n_cfg.jc_disable)
@@ -4795,6 +6084,7 @@ void nyx_load_and_run()
 	}
 
 	exo_usb_admin_set_ui(_exo_admin_route,_exo_admin_power_allowed);
+	exo_usb_admin_set_telemetry(_exo_telemetry_snapshot,_exo_telemetry_history);
 	exo_usb_admin_set_pcie_evidence(_exo_admin_pcie_evidence);
 	exo_usb_admin_set_pcie_supplies(_exo_admin_pcie_supplies);
 	exo_usb_admin_set_uphy_clock(_exo_admin_uphy_clock);
@@ -4808,6 +6098,15 @@ void nyx_load_and_run()
 	exo_usb_admin_set_linux_direct14(_exo_linux_direct14_can_start,
 		_exo_linux_direct14_is_quarantined,
 		_exo_linux_direct14_status,_exo_linux_direct14_read);
+#ifdef EXO_R228_PROFILE15_PROFILE
+    exo_usb_admin_set_linux_direct15_profile(_exo_linux_direct15_profile_read);
+#ifdef EXO_R228_PROFILE15_LIVE
+    exo_usb_admin_set_linux_direct15_history(_exo_linux_direct15_history_read);
+#ifdef EXO_R228_PROFILE15_TIMED
+    exo_usb_admin_set_linux_direct15_timing(_exo_linux_direct15_timing_read);
+#endif
+#endif
+#endif
 #endif
 	_exo_passive_load();
 	// Gui loop.
@@ -4828,6 +6127,14 @@ void nyx_load_and_run()
 #endif
             _exo_boot_confirm_tick();
             _exo_passive_tick();
+			bool tach_allowed = exo_tabview && lv_tabview_get_tab_act(exo_tabview) == EXO_ROOT_HOME;
+#ifdef EXO_R228_PROFILE14_LAB
+			tach_allowed = tach_allowed && exo_usb_linux_direct14_assets_idle();
+#endif
+			_exo_home_fan_tick(tach_allowed);
+#ifdef EXO_ACTMON_DIAG_EXPERIMENTAL
+			_exo_actmon_tick();
+#endif
 			usleep(400);
 		}
 	}
@@ -4847,6 +6154,14 @@ void nyx_load_and_run()
 #endif
             _exo_boot_confirm_tick();
             _exo_passive_tick();
+			bool tach_allowed = exo_tabview && lv_tabview_get_tab_act(exo_tabview) == EXO_ROOT_HOME;
+#ifdef EXO_R228_PROFILE14_LAB
+			tach_allowed = tach_allowed && exo_usb_linux_direct14_assets_idle();
+#endif
+			_exo_home_fan_tick(tach_allowed);
+#ifdef EXO_ACTMON_DIAG_EXPERIMENTAL
+			_exo_actmon_tick();
+#endif
 
 			minerva_change_freq(FREQ_800);   // Takes 80 us.
 			usleep(125); // Min 20us.

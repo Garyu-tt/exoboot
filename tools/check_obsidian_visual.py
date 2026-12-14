@@ -9,6 +9,7 @@ import itertools
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -49,15 +50,145 @@ def luminance(rgb):
 class ObsidianGeometry(unittest.TestCase):
     def test_sidebar(self):
         body = function(GUI, "static void _exo_create_sidebar")
-        entries = re.findall(r'^EXO_ROUTE\(', (FRONT / 'registry/sidebar_routes.inc').read_text(), re.M)
-        self.assertIn('#include "registry/sidebar_routes.inc"', body)
-        self.assertEqual(len(entries), 12)
-        self.assertIn("lv_obj_set_size(button, 218, 38);", body)
+        entries = re.findall(r'^\s*X\((EXO_ROOT_\w+),\s*"',
+                             (FRONT / 'registry/root_routes.h').read_text(), re.M)
+        self.assertIn("EXO_ROOT_ROUTES(EXO_ROOT_ENTRY)", body)
+        self.assertEqual(len(entries), 5)
+        self.assertIn("lv_obj_set_size(button, 218, 64);", body)
         self.assertIn("lv_obj_set_pos(button, 12, y);", body)
         self.assertLessEqual(12 + 218, 240)
-        self.assertIn("y += 24;", body)
-        self.assertIn("y += 42;", body)
-        self.assertLessEqual(72 + 3 * 24 + 11 * 42 + 38, 656)
+        self.assertIn("int y = EXO_HEADER_H + 20;", body)
+        self.assertIn("y += 72;", body)
+        self.assertLessEqual(32 + 20 + 4 * 72 + 64, 720)
+
+    def test_r01_root_landing_geometry(self):
+        body = function(GUI, "static void _exo_create_root_page")
+        self.assertIn("lv_obj_set_pos(line, 600, 96);", body)
+        self.assertIn("int y = 92 + count * 84;", body)
+        self.assertIn("lv_obj_set_size(row, 565, 78);", body)
+        self.assertIn("_exo_menu_row_palette(&row_style, &row_active);", body)
+        self.assertLessEqual(24 + 565, 600)
+        self.assertLessEqual(622 + 376, 1040)
+        self.assertLessEqual(92 + 3 * 84 + 80 + 1, 592)
+        self.assertLessEqual(96 + 470, 592)
+        home = body.split("if (root == EXO_ROOT_HOME)", 1)[1].split("unsigned count", 1)[0]
+        self.assertNotIn("lv_btn_create", home)
+        self.assertNotIn("lv_btn_set_action", home)
+        self.assertIn("return;", home)
+
+
+    def test_r02_root_inspector_selection(self):
+        root = function(GUI, "static void _exo_create_root_page")
+        self.assertIn("lv_btn_set_action(row, LV_BTN_ACTION_PR, _exo_root_press_preview);", root)
+        self.assertIn("lv_btn_set_action(row, LV_BTN_ACTION_CLICK, _exo_sidebar_route);", root)
+        self.assertIn("_exo_root_select(root, first);", root)
+        preview = function(GUI, "static lv_res_t _exo_root_press_preview")
+        self.assertIn("_exo_shell_target_live(row)", preview)
+        self.assertIn("_exo_detail_window_target()", preview)
+        self.assertNotIn("_exo_sidebar_route(", preview)
+        self.assertNotIn("lv_tabview_set_tab_act(", preview)
+        # Compile the actual read-only inspector implementation against
+        # a minimal LVGL label model, including every route and invalid IDs.
+        detail = "static const char *_exo_root_detail(" + function(GUI, "static const char *_exo_root_detail") + "\n}\n"
+        select = "static void _exo_root_select(" + function(GUI, "static void _exo_root_select") + "\n}\n"
+        reflow = "static void _exo_inspector_reflow(" + function(GUI, "static void _exo_inspector_reflow") + "\n}\n"
+        preamble = r"""
+#include <assert.h>
+#include <stddef.h>
+#include <string.h>
+#include "registry/root_routes.h"
+typedef struct { const char *text; int x, y, height; } lv_obj_t;
+static lv_obj_t *exo_root_rows[EXO_LEGACY_COUNT];
+static unsigned exo_root_last[EXO_ROOT_COUNT];
+static struct { lv_obj_t *title, *summary, *details, *page, *count, *hint; } exo_root_inspector[EXO_ROOT_COUNT];
+static unsigned updates, resets;
+static void lv_obj_set_pos(lv_obj_t *obj, int x, int y) { obj->x=x; obj->y=y; }
+static int lv_obj_get_height(lv_obj_t *obj) { return obj->height; }
+static lv_obj_t *lv_page_get_scrl(lv_obj_t *page) { return page; }
+static void lv_page_set_scrl_height(lv_obj_t *page, int h) { page->height=h; }
+static void lv_obj_set_y(lv_obj_t *obj, int y) { obj->y=y; ++resets; }
+#define USE_LV_ANIMATION 0
+static void lv_label_set_text(lv_obj_t *obj, const char *text)
+{
+    assert(obj && text && *text);
+    obj->text = text;
+    obj->height = 24 + (int)strlen(text) / 20 * 24;
+    ++updates;
+}
+"""
+        harness = r"""
+int main(void)
+{
+    static lv_obj_t rows[EXO_LEGACY_COUNT], labels[EXO_ROOT_COUNT][5], pages[EXO_ROOT_COUNT];
+    for (unsigned i = 0; i < EXO_LEGACY_COUNT; ++i) exo_root_rows[i] = &rows[i];
+    for (unsigned i = 1; i < EXO_ROOT_COUNT; ++i) {
+        exo_root_inspector[i].title = &labels[i][0];
+        exo_root_inspector[i].summary = &labels[i][1];
+        exo_root_inspector[i].details = &labels[i][2];
+        exo_root_inspector[i].count = &labels[i][3];
+        exo_root_inspector[i].hint = &labels[i][4];
+        exo_root_inspector[i].page = &pages[i];
+        labels[i][3].height = labels[i][4].height = 24;
+    }
+#define CHECK(root, id, name, description) do { \
+    unsigned slot = root - EXO_ROOT_HOME; \
+    unsigned before = updates; \
+    _exo_root_select(root, id); \
+    assert(updates == before + 3); \
+    assert(exo_root_last[slot] == id + 1); \
+    assert(!strcmp(labels[slot][0].text, name)); \
+    assert(!strcmp(labels[slot][1].text, description)); \
+    assert(strlen(labels[slot][2].text) > strlen(description)); \
+    _exo_root_select(root, id); \
+    assert(updates == before + 3); \
+    for (unsigned other = EXO_ROOT_HOME; other < EXO_PAGE_COUNT; ++other) { \
+        if (other == root) continue; \
+        _exo_root_select(other, id); \
+        assert(updates == before + 3); \
+    } \
+} while (0);
+    EXO_CHILD_ROUTES(CHECK)
+#undef CHECK
+    unsigned before = updates;
+    _exo_root_select(EXO_PAGE_COUNT, EXO_PAGE_BOOT);
+    _exo_root_select(EXO_ROOT_BOOT, EXO_PAGE_COUNT);
+    _exo_root_select(~0u, ~0u);
+    assert(updates == before && before == 36 && resets == 12);
+    for (unsigned i = 1; i < EXO_ROOT_COUNT; ++i) {
+        for (unsigned j = 1; j < 5; ++j)
+            assert(labels[i][j].y >= labels[i][j-1].y + labels[i][j-1].height);
+        assert(pages[i].height >= labels[i][4].y + labels[i][4].height);
+        assert(pages[i].y == 0);
+    }
+    return 0;
+}
+"""
+        with tempfile.TemporaryDirectory() as td:
+            source = Path(td) / "inspector.c"
+            binary = Path(td) / "inspector"
+            source.write_text(preamble + detail + reflow + select + harness)
+            subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra",
+                            "-Werror", "-pedantic", "-I" + str(FRONT), str(source),
+                            "-o", str(binary)], check=True)
+            subprocess.run([str(binary)], check=True)
+
+    def test_r06_independent_inspector_page(self):
+        page = function(GUI, "static lv_obj_t *_exo_inspector_page")
+        root = function(GUI, "static void _exo_create_root_page")
+        flow = function(GUI, "static void _exo_inspector_reflow")
+        self.assertIn("lv_page_create(parent, NULL)", page)
+        self.assertIn("lv_obj_set_size(page, 420, EXO_VIEW_H - 108);", page)
+        self.assertIn("lv_obj_set_pos(page, 610, 96);", page)
+        self.assertIn("_exo_scroll_page(page);", page)
+        self.assertIn("lv_page_set_scroll_propagation(page, false);", page)
+        self.assertIn("_exo_root_text(inspector,", root)
+        self.assertIn("lv_page_set_scrl_height(parent, lv_obj_get_height(parent));", root)
+        self.assertIn("lv_page_get_scrl(page)", flow)
+        self.assertIn("lv_obj_get_height(labels[i])", flow)
+        self.assertIn("lv_page_set_scrl_height(page, y + 8);", flow)
+        self.assertIn("lv_obj_set_y(scrl, 0);", flow)
+        self.assertLessEqual(610 + 420, 1040)
+        self.assertLessEqual(96 + 688 - 108, 688)
 
     def test_r2_management_rows(self):
         body = function(GUI, "static void _create_tab_management")
@@ -72,21 +203,31 @@ class ObsidianGeometry(unittest.TestCase):
         row = function(GUI, "lv_obj_t *exo_ui_row")
         self.assertIn("int y = 88 + (column * 4 + row) * 62;",row)
         self.assertIn("lv_obj_set_size(button, 565, 52);",row)
+        self.assertIn("lv_obj_set_size(brief, 350, 24);", row)
+        self.assertIn("lv_obj_set_size(text, 350, 24);", row)
+        self.assertLessEqual(12 + 350, 565 - 14 - 175)
+        self.assertLessEqual(12 + 350, 565 - 14 - 74)
+        self.assertIn("lv_obj_set_pos(brief, x + 12, y + 27);", row)
+        self.assertIn("lv_obj_set_click(brief, false);", row)
+        self.assertIn("lv_obj_set_click(detail, false);", row)
+        self.assertIn("_exo_divider(parent, x, y + 56, 565);", row)
+        self.assertLessEqual(27 + 24, 52)
+        self.assertLess(56, 62)
         self.assertLessEqual(24+565,610)
         self.assertLessEqual(610+388,1040)
         self.assertLessEqual(88+7*62+52,592)
-        self.assertIn("lv_obj_set_size(tv, 1040, 592);",GUI)
-        self.assertIn("lv_obj_set_pos(tv, 240, 64);",GUI)
+        self.assertIn("lv_obj_set_size(tv, EXO_VIEW_W, EXO_VIEW_H);",GUI)
+        self.assertIn("lv_obj_set_pos(tv, EXO_RAIL_W, EXO_HEADER_H);",GUI)
 
     def test_r3_detail_viewport(self):
         detail = function(GUI, "lv_obj_t *exo_create_detail_window")
-        self.assertIn("lv_obj_set_size(win, 1040, 592);", detail)
-        self.assertIn("lv_obj_set_pos(win, 240, 64);", detail)
+        self.assertIn("lv_obj_set_size(win, EXO_VIEW_W, EXO_VIEW_H);", detail)
+        self.assertIn("lv_obj_set_pos(win, EXO_RAIL_W, EXO_HEADER_H);", detail)
         self.assertIn("lv_obj_set_signal_func(win, _exo_detail_signal);", detail)
         self.assertLessEqual(24 + 610, 650)
         self.assertLessEqual(650 + 320, 980)
         self.assertLessEqual(240 + 1040, 1280)
-        self.assertLessEqual(64 + 592, 656)
+        self.assertEqual(32 + 688, 720)
         self.assertIn("boot_picker.win = exo_create_detail_window(", GUI)
         self.assertIn('exo_create_detail_window("Hardware - System Overview", NULL)', (FRONT / "gui_info.c").read_text())
         route = function(GUI, "static lv_res_t _exo_sidebar_route")
@@ -227,11 +368,44 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("normal->body.border.width = 1;", style)
         self.assertIn("active->body.opa = LV_OPA_COVER;", style)
         self.assertIn("active->body.border.color = LV_COLOR_HEX(EXO_ACCENT);", style)
-        self.assertIn("_exo_row_palette(&exo_normal, &exo_pressed);", GUI)
+        self.assertIn("_exo_menu_row_palette(&exo_normal, &exo_pressed);", GUI)
         self.assertIn("exo_flat_row_styles(normal, active, th->btn.rel);", GUI)
         self.assertIn("active->body.border.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);", GUI)
         self.assertIn("rail_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);", GUI)
         self.assertIn("base_bg_style.body.main_color = LV_COLOR_HEX(EXO_BASE);", GUI)
+
+    def test_r02_shared_menu_palette(self):
+        palette = function(GUI, "static void _exo_menu_row_palette")
+        self.assertIn("_exo_row_palette(normal, active);", palette)
+        self.assertIn("normal->body.opa = LV_OPA_TRANSP;", palette)
+        self.assertIn("normal->body.border.width = 0;", palette)
+        self.assertIn("active->body.border.part = LV_BORDER_LEFT;", palette)
+        row = function(GUI, "lv_obj_t *exo_ui_row")
+        self.assertEqual(row.count("lv_label_create(button, NULL)"), 1)
+        self.assertIn("lv_label_create(parent, NULL)", row)
+        self.assertIn("lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);", row)
+
+    def test_r02_compact_control_geometry(self):
+        compact = function(GUI, "lv_obj_t *exo_ui_compact_action")
+        self.assertIn("lv_obj_set_size(button, width, height);", compact)
+        self.assertIn("lv_obj_set_pos(button, x, y);", compact)
+        self.assertIn("lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);", compact)
+        self.assertIn("lv_obj_set_click(text, false);", compact)
+        self.assertNotIn("_exo_divider(", compact)
+        self.assertNotIn("exo_ui_row(", compact)
+        source = (FRONT / "gui_options.c").read_text()
+        tabs = function(source, "static void _setup_tabs_create")
+        step = function(source, "static void _setup_step")
+        for body in (tabs, step):
+            self.assertIn("exo_ui_compact_action(", body)
+            self.assertNotIn("exo_ui_row(", body)
+        self.assertIn("_setup_bind_focus(button, setting);", step)
+        self.assertLessEqual(480 + 48, 536)
+        self.assertLessEqual(536 + 48, 24 + 565)
+        select = (FRONT / "widgets/select.h").read_text()
+        self.assertIn("lv_obj_set_size(value, 175, 24);", select)
+        self.assertIn("lv_label_set_align(value, LV_LABEL_ALIGN_RIGHT);", select)
+        self.assertIn("lv_obj_set_click(value, false);", select)
 
     def test_r13_visual_hierarchy(self):
         style = (FRONT / "theme/flat_rows.h").read_text()
@@ -242,17 +416,475 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("nav_normal.body.opa = LV_OPA_TRANSP;", nav)
         self.assertIn("nav_selected.body.border.part = LV_BORDER_LEFT;", nav)
         self.assertIn("nav_selected.body.border.width = 4;", nav)
-        self.assertIn("lv_obj_set_size(edge, 1, 592);", nav)
-        self.assertIn("_exo_nav_highlight(EXO_PAGE_BOOT);", nav)
+        self.assertIn("lv_obj_set_size(edge, 1, EXO_VIEW_H);", nav)
+        self.assertIn("_exo_nav_highlight(EXO_ROOT_HOME);", nav)
         self.assertIn("_exo_nav_highlight(tab_idx);", GUI)
         self.assertIn("exo_heading.text.font = &interui_30;", GUI)
         self.assertIn("_exo_divider(parent, 24, 80, 980);", GUI)
         self.assertLess(80, 88)
-        self.assertIn("lv_obj_set_size(header, 1280, 63);", GUI)
+        self.assertIn("lv_obj_set_size(header, EXO_SCREEN_W, EXO_HEADER_H);", GUI)
         self.assertIn("lv_obj_set_click(header, false);", GUI)
         row = function(GUI, "lv_obj_t *exo_ui_row")
         self.assertEqual(row.count("lv_label_create(button, NULL)"), 1)
         self.assertIn("lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);", row)
+
+    def test_r06_compact_top_status(self):
+        bar = function(GUI, "static void _create_status_bar")
+        label = function(GUI, "static lv_obj_t *_exo_status_label")
+        update = function(GUI, "static void _update_status_bar")
+        changed = function(GUI, "static void _exo_status_set_text")
+        self.assertIn("status_bar.bar_bg = header;", bar)
+        self.assertIn("_create_status_bar(header);", GUI)
+        self.assertNotIn("LV_ALIGN_IN_BOTTOM_LEFT", bar)
+        self.assertNotIn("lv_obj_set_pos(line, LV_DPI * 3 / 10, 656);", GUI)
+        self.assertIn("lv_obj_set_click(label, false);", label)
+        self.assertIn("lv_obj_set_size(label, width, 24);", label)
+        self.assertIn("lv_obj_set_pos(label, x, 4);", label)
+        self.assertLessEqual(4 + 24, 32)
+        slots = [(12, 32), (52, 158), (214, 138)]
+        brand = function(GUI, "static void _exo_brand_create")
+        draw = function(GUI, "static bool _exo_brand_design")
+        self.assertIn("_exo_brand_create(header);", GUI)
+        self.assertIn("lv_obj_set_size(mark, 32, 24);", brand)
+        self.assertIn("lv_obj_set_pos(mark, 12, 4);", brand)
+        self.assertIn("lv_obj_set_click(mark, false);", brand)
+        self.assertIn("exo_mark_contains(x, y, 32, 24)", draw)
+        self.assertIn("exo_heading.text.color", draw)
+        boot = (ROOT / "bootloader/gfx/logos.c").read_text()
+        self.assertIn("#include <exo_brand_mark.h>", boot)
+        self.assertIn("exo_mark_offset(row)", boot)
+        self.assertIn("EXO_MARK_PITCH + offset", boot)
+        slots += [(int(x), int(w)) for x, w in re.findall(
+            r"_exo_status_label\(header, (\d+), (\d+),", bar)]
+        self.assertEqual(len(slots), 10)
+        for (x, width), (next_x, _) in zip(slots, slots[1:]):
+            self.assertLessEqual(x + width, next_x)
+        self.assertLessEqual(sum(slots[-1]), 1280)
+        self.assertIn("lv_obj_set_click(btn_mid, false);", bar)
+        self.assertIn('"Save Options", _save_options_action', bar)
+        for sensor in ("max77620_rtc_get_time_adjusted(", "TMP451_SOC_TEMP_REG",
+                       "TMP451_SOC_TMP_DEC_REG", "bq24193_get_property(", "MAX17050_RepSOC",
+                       "max17050_get_power_sample(", "fan_set_from_temp("):
+            self.assertIn(sensor, update)
+        for field in ("time_temp", "battery"):
+            self.assertIn("_exo_status_set_text(status_bar." + field + ", label);", update)
+        self.assertIn('_exo_status_set_text(status_bar.battery_more, power_ok ? label : "Battery V/I: N/A");', update)
+        self.assertIn('if (fraction_ok)', update)
+        self.assertIn('if (soc_ok)', update)
+        self.assertNotIn("tmp451_get_soc_temp(", update)
+        self.assertIn("strcmp(lv_label_get_text(obj), text)", changed)
+        self.assertNotIn("malloc(", update)
+        self.assertNotIn("lv_obj_realign(", update)
+        self.assertIn("_exo_status_update_links();", update)
+        self.assertIn('_exo_status_label(header, 358, 80, "WiFi --");', bar)
+        self.assertIn('_exo_status_label(header, 442, 52, "BT ?");', bar)
+        self.assertIn('_exo_status_label(header, 648, 76, "IPMI ?");', bar)
+        self.assertIn("exo_link_service_state(exo_passive_trial, exo_passive_live, exo_mux_trial)", GUI)
+        links = GUI.split("static void _exo_status_update_links(void)\n{", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn("_exo_status_set_text(exo_status_links,", links)
+        self.assertNotIn("exo_usb_passive_poll(", links)
+        self.assertNotIn("sd_mount(", links)
+
+    def test_r06_full_viewport_scroll_policy(self):
+        viewport = (FRONT / "widgets/viewport.h").read_text()
+        self.assertIn("#define EXO_VIEW_H (EXO_SCREEN_H - EXO_HEADER_H)", viewport)
+        self.assertIn("#define EXO_VIEW_W (EXO_SCREEN_W - EXO_RAIL_W)", viewport)
+        self.assertIn("#define EXO_SCREEN_H 720", viewport)
+        self.assertIn("#define EXO_HEADER_H 32", viewport)
+        self.assertIn("#define EXO_SCROLL_WIDTH 6", viewport)
+        self.assertIn("#define EXO_SCROLL_INSET 4", viewport)
+        scroll = function(GUI, "static void _exo_scroll_page")
+        self.assertIn("LV_PAGE_STYLE_SB", scroll)
+        self.assertIn("LV_SB_MODE_AUTO", scroll)
+        self.assertIn("lv_obj_set_drag(lv_page_get_scrl(page), true);", scroll)
+        self.assertIn("lv_obj_set_drag_throw(lv_page_get_scrl(page), true);", scroll)
+        self.assertIn("EXO_IS_DEFAULT_THEME", scroll)
+        self.assertIn("_exo_scroll_page(pages[i]);", GUI)
+        self.assertIn("_exo_scroll_page(page);", GUI)
+        self.assertIn("_exo_scroll_page(lv_win_get_content(win));", GUI)
+        self.assertIn("lv_obj_set_pos(line, 0, EXO_HEADER_H - 1);", GUI)
+        self.assertNotIn("lv_obj_set_pos(line, LV_DPI * 3 / 10, 63);", GUI)
+        self.assertLessEqual(998, 1040 - 6 - 4)
+
+    def test_r06_direct_scrollbar_isolation(self):
+        self.assertIn("lv_page_enable_sb_drag(page);", function(GUI, "static void _exo_scroll_page"))
+        source = (ROOT / "bdk/libs/lvgl/lv_objx/lv_page.c").read_text()
+        enable = function(source, "void lv_page_enable_sb_drag")
+        signal = function(source, "static lv_res_t lv_page_sb_track_signal")
+        refresh = function(source, "static void lv_page_sb_track_refresh") if "static void lv_page_sb_track_refresh(lv_obj_t *page)\n{" not in source else source.split("static void lv_page_sb_track_refresh(lv_obj_t *page)\n{", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn("lv_obj_set_parent(track, page);", enable)
+        self.assertIn("LV_PROTECT_PARENT | LV_PROTECT_POS", enable)
+        self.assertIn("LV_PROTECT_PRESS_LOST | LV_PROTECT_CLICK_FOCUS", enable)
+        self.assertIn("lv_obj_set_click(track, false);", enable)
+        self.assertIn("LV_SIGNAL_CLEANUP", signal)
+        self.assertIn("ext->sb.drag_track = NULL;", signal)
+        self.assertIn("LV_INDEV_TYPE_POINTER", signal)
+        self.assertIn("lv_indev_get_reset_serial()", signal)
+        self.assertIn("exo_scroll_offset(", signal)
+        self.assertIn("lv_obj_set_y(ext->scrl, pad - offset);", signal)
+        self.assertNotIn("pr_action(", signal)
+        self.assertNotIn("rel_action(", signal)
+        self.assertIn("lv_obj_set_hidden(track, !visible);", refresh)
+        self.assertIn("lv_obj_set_click(track, visible);", refresh)
+
+    def test_r06_focus_reveal_scope(self):
+        scope = function(GUI, "static lv_obj_t *_exo_focus_page")
+        find = function(GUI, "static void _exo_find_scroll_focus")
+        move = function(GUI, "static bool _exo_scroll_dpad_target")
+        dpad = function(GUI, "static bool _exo_dpad_move")
+        self.assertIn("ext->sb.drag_track ? p : NULL", scope)
+        self.assertIn("lv_obj_get_hidden(obj)", find)
+        self.assertIn("_exo_selectable(obj) && _exo_focus_page(obj) == page", find)
+        self.assertIn("parent != page", find)
+        self.assertIn("_exo_live_hit(q->x, q->y) != q->current", move)
+        self.assertIn("exo_scroll_reveal(", move)
+        self.assertIn("_exo_live_hit(x, y) != q->next", move)
+        self.assertIn("lv_obj_set_y(scrl, original);", move)
+        self.assertIn("q->next = NULL;", move)
+        self.assertNotIn("lv_btn_get_action(", move)
+        self.assertNotIn("lv_tabview_set_tab_act(", move)
+        self.assertLess(dpad.index("_exo_root_dpad_target("),
+                        dpad.index("_exo_scroll_dpad_target(&q)"))
+        self.assertLess(dpad.index("_exo_scroll_dpad_target(&q)"),
+                        dpad.index("_exo_find_focus("))
+
+    def test_r06_native_stick_scope(self):
+        raw = function(GUI, "static bool _jc_virt_mouse_read_raw")
+        scope = GUI.split("static bool _exo_native_stick_scope(void)\n{", 1)[1].split("\n}\n", 1)[0]
+        seed = GUI.split("static bool _exo_native_seed_focus(void)\n{", 1)[1].split("\n}\n", 1)[0]
+        read = GUI.split("static void _exo_native_inspector_scroll(int step)\n{", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn("close_btn || _exo_detail_window_target()", scope)
+        self.assertIn("_exo_shell_target_live(exo_nav[active])", scope)
+        self.assertIn("active >= EXO_ROOT_HOME", scope)
+        self.assertIn("_exo_native_stick_scope()", seed)
+        self.assertIn("_exo_native_stick_scope()", read)
+        self.assertIn("_exo_find_live(page, hit)", read)
+        self.assertIn("exo_stick_scroll_clamp(current, step, range)", read)
+        self.assertIn("lv_obj_set_y(scrl, -next);", read)
+        self.assertNotIn("lv_tabview_set_tab_act(", read)
+        self.assertNotIn("lv_btn_get_action(", read)
+        self.assertIn("confirm || jc_drv_ctx.confirm_previous", raw)
+        self.assertIn("if (!direction) direction = jc_drv_ctx.stick_direction << 16;", raw)
+        self.assertIn("if (held_or_released || jc_pad->b) direction = 0;", raw)
+        self.assertIn("_exo_dpad_move(jc_pad, held_or_released ? 0 : direction)", raw)
+        self.assertIn("!n_cfg.jc_force_right && jc_pad->conn_r", raw)
+        self.assertIn("if (!jc_pad->sio_mode) y = -y;", raw)
+        self.assertIn("else if (!n_cfg.jc_force_right)", raw)
+        self.assertIn("if (!native && (old_x", raw)
+
+    def test_r07_vic_refresh_batch(self):
+        flush = "static void _disp_fb_flush(" + function(GUI, "static void _disp_fb_flush") + "\n}\n"
+        present = "static void _disp_refresh_complete(" + function(GUI, "static void _disp_refresh_complete") + "\n}\n"
+        self.assertIn("lv_refr_set_monitor_cb(_disp_refresh_complete);", GUI)
+        self.assertNotIn("vic_compose(", flush)
+        self.assertIn("vic_compose() || vic_wait_idle()", present)
+        self.assertLess(present.index("BPMP_MMU_MAINT_CLEAN_WAY"), present.index("vic_compose()"))
+        vic = (ROOT / "bdk/display/vic.c").read_text()
+        submit = function(vic, "int vic_compose")
+        self.assertLess(submit.index("if (vic_wait_idle()) return 1;"), submit.index("VIC_FC_COMPOSE"))
+        self.assertIn("return vic_wait_idle();", function(vic, "int vic_set_surface_checked"))
+        preamble = r"""
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+typedef uint32_t u32;
+typedef int32_t s32;
+typedef uint32_t lv_color_t;
+#define NYX_FB2_ADDRESS 0x1000u
+#define BPMP_MMU_MAINT_CLEAN_WAY 1
+static bool disp_init_done, do_auto_reload, disp_vic_ready, disp_dirty, disp_first_draw;
+static u32 disp_retry_at, ms, us;
+static struct {
+    u32 frames, failures, pending_rects, last_rects, last_pixels;
+    u32 render_ms, present_us, max_present_us;
+} disp_stats;
+#include "widgets/ui_timing.h"
+static struct exo_ui_timing disp_work;
+static unsigned copies, releases, configs, submits, waits, resets, clean, first;
+static int configure_fail, submit_fail, wait_fail;
+static u32 get_tmr_ms(void){return ms;}
+static u32 get_tmr_us(void){us+=250;return us;}
+static void gfx_set_rect_pitch(u32 *dst,u32 *src,int pitch,int x,int y,int X,int Y)
+{(void)dst;(void)src;(void)pitch;(void)x;(void)y;(void)X;(void)Y;++copies;}
+static void lv_flush_ready(void){++releases;}
+static int _nyx_vic_configure(void){++configs;return configure_fail;}
+static void _nyx_disp_first_present(void){++first;disp_init_done=true;}
+static void bpmp_mmu_maintenance(int mode,bool wait){(void)mode;(void)wait;++clean;}
+static int vic_compose(void){++submits;return submit_fail;}
+static int vic_wait_idle(void){++waits;return wait_fail;}
+static void vic_end(void){++resets;}
+"""
+        harness = r"""
+int main(void){
+    lv_color_t p=0;
+    _disp_refresh_complete(0,0);
+    assert(!submits&&!configs);
+    _disp_fb_flush(0,0,20,20,&p);
+    _disp_refresh_complete(1,441);
+    assert(!submits&&!configs);
+    _disp_fb_flush(0,0,1279,719,&p);
+    for(int i=0;i<8;i++)_disp_fb_flush(0,0,30,30,&p);
+    assert(copies==10&&releases==10&&!submits);
+    _disp_refresh_complete(4,921600);
+    assert(submits==1&&waits==1&&configs==1&&first==1&&clean==1);
+    assert(disp_stats.frames==1&&disp_stats.last_rects==10&&!disp_dirty);
+    assert(disp_stats.present_us==250&&disp_stats.render_ms==4);
+    assert(disp_work.count==1&&disp_work.work_us[0]==4250);
+    _disp_refresh_complete(0,0);
+    assert(submits==1);
+    _disp_fb_flush(0,0,9,9,&p);
+    wait_fail=1;
+    _disp_refresh_complete(1,100);
+    assert(resets==1&&disp_stats.failures==1&&disp_dirty&&!disp_vic_ready);
+    ms=999;wait_fail=0;
+    _disp_refresh_complete(1,100);
+    assert(submits==2&&configs==1);
+    ms=1000;configure_fail=1;
+    _disp_refresh_complete(1,100);
+    assert(resets==2&&submits==2&&configs==2);
+    ms=2000;configure_fail=0;submit_fail=1;
+    _disp_refresh_complete(1,100);
+    assert(resets==3&&waits==2&&submits==3);
+    ms=3000;submit_fail=0;
+    _disp_refresh_complete(1,100);
+    assert(disp_stats.frames==2&&first==1&&!disp_dirty&&disp_vic_ready);
+    assert(disp_stats.last_rects==1&&disp_stats.last_pixels==100);
+    do_auto_reload=true;
+    _disp_fb_flush(0,0,9,9,&p);
+    _disp_refresh_complete(1,100);
+    assert(submits==4&&disp_stats.frames==2);
+    return 0;
+}
+"""
+        with tempfile.TemporaryDirectory() as td:
+            source=Path(td)/"vic_refresh.c"
+            binary=Path(td)/"vic_refresh"
+            source.write_text(preamble+flush+present+harness)
+            subprocess.run([os.environ.get("CC","cc"),"-std=c11","-Wall","-Wextra",
+                            "-Werror","-pedantic","-I"+str(FRONT),str(source),"-o",str(binary)],check=True)
+            subprocess.run([str(binary)],check=True)
+
+    def test_r07_timing_policy(self):
+        conf = (ROOT / "bdk/libs/lv_conf.h").read_text()
+        for name,value in (("LV_REFR_PERIOD",16),("LV_INDEV_READ_PERIOD",16),
+                           ("LV_INDEV_DRAG_THROW",10)):
+            self.assertRegex(conf, rf"(?m)^#define\s+{name}\s+{value}\b")
+        self.assertIn("#define JC_CAL_MAX_STEPS ((264 + LV_INDEV_READ_PERIOD - 1) / LV_INDEV_READ_PERIOD)", GUI)
+        self.assertIn("#define JC_CURSOR_DIV ((30 * 33 + LV_INDEV_READ_PERIOD / 2) / LV_INDEV_READ_PERIOD)", GUI)
+        self.assertEqual((264+16-1)//16,17)
+        self.assertEqual((30*33+16//2)//16,62)
+        for name,kind in (("_jc_virt_mouse_read","pad"),("_fts_touch_read","touch"),
+                          ("_exo_remote_pointer_read","remote")):
+            self.assertIn(f"exo_ui_poll_record(&{kind}_poll_timing, get_tmr_us());",
+                          function(GUI, "static bool "+name))
+        self.assertIn("exo_ui_timing_record(&disp_work, render_ms, disp_stats.present_us);",
+                      function(GUI, "static void _disp_refresh_complete"))
+
+    def test_r08_home_dashboard_real_sources(self):
+        create = function(GUI, "static void _exo_home_create")
+        sample = GUI.split("static void _exo_home_sample(void)\n{",1)[1].split("\n}\n",1)[0]
+        render = function(GUI, "static void _exo_home_render")
+        draw = function(GUI, "static bool _exo_home_graph_design")
+        status = function(GUI, "static void _update_status_bar")
+        self.assertIn("_exo_home_sample();", status)
+        self.assertIn("TMP451_SOC_TEMP_REG", status)
+        self.assertIn("max17050_get_power_sample(&batt_volt, &batt_curr)", status)
+        self.assertIn("exo_home_power_mw(batt_volt, batt_curr)", status)
+        self.assertIn("exo_tm_read(&exo_telemetry, EXO_TM_SOC_CENTIC", sample)
+        self.assertIn("exo_tm_read(&exo_telemetry, EXO_TM_BAT_MW", sample)
+        self.assertNotIn("TMP451_SOC_TEMP_REG", sample)
+        self.assertNotIn("max17050_get_power_sample", sample)
+        self.assertNotIn("max17050_get_property(MAX17050_VCELL", status)
+        self.assertNotIn("max17050_get_property(MAX17050_Current", status)
+        self.assertIn("if (soc_ok)", status)
+        self.assertIn("exo_tm_engine_pick(&exo_telemetry_engine, &exo_telemetry, now, allowed)", sample)
+        self.assertIn("disp_stats.frames != exo_home_last_frame", sample)
+        self.assertIn("EXO_HOME_MISSING", sample)
+        self.assertIn("exo_home_push(&exo_home_history, t, p, w);", sample)
+        self.assertIn("lv_tabview_get_tab_act(exo_tabview) != EXO_ROOT_HOME", render)
+        self.assertIn("heap_monitor(&heap, false);", render)
+        self.assertIn("disp_work.over_budget", render)
+        self.assertIn("if (y < 0) { have_previous = false; continue; }", draw)
+        self.assertIn("lv_obj_set_click(graph, false);", create)
+        self.assertNotIn("lv_btn_create", create)
+        self.assertNotIn("lv_btn_set_action", create)
+        self.assertIn("CPU/GPU load and total RAM usage: unavailable", create)
+        self.assertIn("Battery power is not total system power", create)
+        self.assertLessEqual(92 + 2*125 + 64 + 58, 470)
+        self.assertLessEqual(24+550, 600)
+        self.assertLessEqual(622+376, 1040)
+        driver = (ROOT / "bdk/power/max17050.c").read_text()
+        checked = function(driver, "int max17050_get_power_sample")
+        self.assertIn("MAX17050_VCELL", checked)
+        self.assertIn("MAX17050_Current", checked)
+        self.assertIn("return 1;", checked)
+        self.assertIn("(int)(s16)current", checked)
+        self.assertNotIn("i2c_send", checked)
+
+    def test_r09_home_clock_and_pcb_sources(self):
+        sample = GUI.split("static void _exo_home_sample(void)\n{", 1)[1].split("\n}\n", 1)[0]
+        render = function(GUI, "static void _exo_home_render")
+        self.assertIn("TMP451_PCB_TEMP_REG", sample)
+        self.assertIn("exo_home_pcb = pcb.state == EXO_TM_VALID ? pcb.value : EXO_HOME_MISSING", sample)
+        self.assertIn("lv_tabview_get_tab_act(exo_tabview) == EXO_ROOT_HOME", sample)
+        for clock in ("CLK_PTO_CCLK_G", "CLK_PTO_SCLK", "CLK_PTO_EMC"):
+            self.assertIn("clock_get_dev_freq(" + clock + ")", sample)
+        self.assertIn("allowed = allowed || (exo_passive_live && exo_mux_trial)", sample)
+        self.assertIn("exo_usb_linux_direct14_assets_idle()", sample)
+        self.assertIn("exo_tm_engine_complete(&exo_telemetry_engine", sample)
+        self.assertIn("get_tmr_us()-started", sample)
+        self.assertNotIn("clock_enable", sample)
+        self.assertNotIn("fan_get_speed", sample)
+        self.assertIn("PCB temp:", render)
+        self.assertIn("N/A", render)
+        driver = (ROOT / "bdk/soc/clock.c").read_text()
+        measure = function(driver, "u32 clock_get_dev_freq")
+        self.assertIn("(u32)(get_tmr_us() - start) >= 2000u", measure)
+        self.assertIn("timed_out ? 0", measure)
+        self.assertIn("PTO_CLK_CNT_CNTL) = 0", measure)
+
+    def test_r11_home_storage_is_passive(self):
+        render = function(GUI, "static void _exo_home_render_storage")
+        self.assertIn("MC(MC_EMEM_CFG)", render)
+        self.assertIn("MC(MC_VIDEO_PROTECT_SIZE_MB)", render)
+        self.assertIn("sdmmc_get_sd_inserted()", render)
+        self.assertIn("sd_get_card_initialized()", render)
+        self.assertIn("sd_storage.sec_cnt", render)
+        self.assertIn("emmc_storage.sec_cnt", render)
+        self.assertIn("Configured DRAM:", render)
+        for forbidden in ("sd_mount(", "emmc_initialize(", "sdmmc_storage_read(", "sdmmc_storage_write(", "sdram_read_mrx("):
+            self.assertNotIn(forbidden, render)
+        rate = function(GUI, "static void _exo_home_io_text")
+        self.assertIn("sdmmc_storage_io_totals", rate)
+        self.assertIn("exo_storage_rate", rate)
+        driver = (ROOT / "bdk/storage/sdmmc.c").read_text()
+        transfer = function(driver, "static int _sdmmc_storage_readwrite")
+        self.assertIn("if (!result) _sdmmc_io_complete", transfer)
+        self.assertIn("_sdmmc_io_complete(storage->sdmmc->id, num_sectors, is_write);", transfer)
+
+    def test_r12_link_telemetry_passive_sources(self):
+        render = GUI.split("static void _exo_link_render(void)\n{", 1)[1].split("\n}\n", 1)[0]
+        for source in ("exo_usb_link_stats(&stats)", "nw_runtime_cache()", "nw_view_state(cache, now)", "exo_usb_gadget_session.owner", "exo_link_rate("):
+            self.assertIn(source, render)
+        self.assertIn("not authentication", render)
+        self.assertIn("IP address / RTT: unavailable", render)
+        for action in ("exo_usb_passive_poll(", "exo_usb_mux_begin(", "nw_publish(", "nw_reset(", "meapi_usb_request("):
+            self.assertNotIn(action, render)
+        driver = (ROOT / "bdk/usb/usb_gadget_exr.c").read_text()
+        bulk = function(driver, "static int passive_bulk")
+        self.assertIn("if(r==USB_RES_OK)", bulk)
+        self.assertIn("passive_tx_bytes+=bytes", bulk)
+        self.assertIn("passive_rx_bytes+=bytes", bulk)
+        self.assertIn("r!=USB_ERROR_TIMEOUT", bulk)
+        snapshot = function(driver, "void exo_usb_link_stats")
+        self.assertIn("EXO_USB_RUNNING", snapshot)
+        self.assertIn("mux_link.generation != 0", snapshot)
+
+    def test_r14_telemetry_authenticated_read_only(self):
+        driver = (ROOT / "bdk/usb/usb_gadget_exr.c").read_text()
+        dispatch = function(driver, "static size_t admin_dispatch")
+        verify = dispatch.index("ma_verify(")
+        for op in ("MA_TELEMETRY_SNAPSHOT", "MA_TELEMETRY_HISTORY"):
+            self.assertLess(verify, dispatch.index("case " + op))
+        self.assertIn("if(n==20)", dispatch)
+        self.assertIn("MEAPI_MUX_PAYLOAD-12", dispatch)
+        link = (ROOT / "exoboot/remote/meapi_link.h").read_text()
+        self.assertIn("exo_cmd_get(p->payload)==MA_TELEMETRY_SNAPSHOT", link)
+        self.assertIn("exo_cmd_get(p->payload)==MA_TELEMETRY_HISTORY", link)
+        for callback in ("_exo_telemetry_snapshot", "_exo_telemetry_history"):
+            provider = function(GUI, "static u32 " + callback)
+            self.assertIn("exo_tm_wire_", provider)
+            for forbidden in ("i2c_", "clock_get_dev_freq(", "sd_mount(", "fan_set_"):
+                self.assertNotIn(forbidden, provider)
+        self.assertIn("exo_usb_admin_set_telemetry(_exo_telemetry_snapshot,_exo_telemetry_history);", GUI)
+
+    def test_r20_actmon_scoped_diagnostic(self):
+        subprocess.run([sys.executable, str(ROOT / "tools/check_actmon_diag.py")],
+                       check=True)
+        # Raw driver APIs remain outside the GUI; one opt-in service owns them.
+        for entry in ("actmon_diag_capture(", "actmon_diag_begin(", "actmon_diag_poll(", "actmon_diag_cancel("):
+            self.assertNotIn(entry, GUI)
+        dispatch = (ROOT / "bdk/usb/usb_gadget_exr.c").read_text()
+        self.assertNotRegex(dispatch, r"\bactmon_diag_(?:capture|begin|poll|cancel)\b")
+        self.assertEqual(GUI.count("_exo_actmon_tick();"), 2)
+        self.assertEqual(GUI.count("#ifdef EXO_ACTMON_DIAG_EXPERIMENTAL\n\t\t\t_exo_actmon_tick();"), 2)
+        self.assertIn("#ifndef EXO_ACTMON_DIAG_EXPERIMENTAL\n    u32 act_count=0;", GUI)
+        make = (ROOT / "nyx/Makefile").read_text()
+        self.assertIn("EXO_ACTMON_DIAG_EXPERIMENTAL requires EXO_AB_TRIAL_HOLD=1", make)
+        self.assertIn("EXO_ACTMON_DIAG_EXPERIMENTAL cannot share other hardware trials", make)
+        deinit = function((ROOT / "bdk/soc/hw_init.c").read_text(), "void hw_deinit")
+        self.assertLess(deinit.index("actmon_diag_cancel()"), deinit.index("exo_usb_passive_quiesce()"))
+        subprocess.run([sys.executable, str(ROOT / "tools/check_actmon_service.py")], check=True)
+        subprocess.run([sys.executable, str(ROOT / "tools/check_actmon_calibration.py")], check=True)
+        subprocess.run([sys.executable, str(ROOT / "tools/check_actmon_bench.py")], check=True)
+        self.assertNotIn("exo_bench_begin(", GUI)
+
+    def test_r18_actmon_existing_counter_only(self):
+        driver = (ROOT / "bdk/soc/actmon.c").read_text()
+        read = function(driver, "static int actmon_read_count")
+        public = function(driver, "int actmon_read_existing_count")
+        self.assertIn("!actmon_diag_running && actmon_read_count", public)
+        for guard in ("CLK_RST_CONTROLLER_CLK_OUT_ENB_V", "CLK_RST_CONTROLLER_RST_DEVICES_V",
+                      "ACTMON_GLB_PERIOD_CTRL", "regs->count_weight", "ACTMON_DEV_ISTS_WHEN_OVERFLOW"):
+            self.assertIn(guard, read)
+        self.assertLess(read.index("CLK_RST_CONTROLLER_RST_DEVICES_V"), read.index("ACTMON(ACTMON_GLB_PERIOD_CTRL)"))
+        for forbidden in ("clock_enable", "clock_disable", "regs->ctrl =", "regs->count =", "actmon_init("):
+            self.assertNotIn(forbidden, read)
+        sample = function(GUI, "static void _exo_tm_passive_sample")
+        self.assertIn("actmon_read_existing_count(ACTMON_DEV_CPU", sample)
+        self.assertIn("actmon_read_existing_count(ACTMON_DEV_MC_ALL", sample)
+        status = function(GUI, "static void _update_status_bar")
+        self.assertIn("EXO_TM_STATUS_DUTY_PPM", status)
+        self.assertIn("elapsed<=period", status)
+
+    def test_actmon_trial_makefile_excludes_other_lab_profiles(self):
+        makefile = (ROOT / "nyx/Makefile").read_text()
+        conflicts = (
+            "EXO_R228_PROFILE7_LAB",
+            "EXO_R228_PROFILE14_LAB",
+            "EXO_R228_PROFILE14_DIAGNOSTIC",
+            "EXO_R228_PROFILE14_CACHE_MMU",
+            "EXO_R228_PROFILE15_NATIVE",
+            "EXO_MEAPI_WDT_EXPERIMENTAL",
+        )
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            nyx = root / "nyx"
+            kit = root / "devkit"
+            nyx.mkdir()
+            kit.mkdir()
+            (kit / "base_rules").touch()
+            (root / "Versions.inc").write_text((ROOT / "Versions.inc").read_text())
+            (nyx / "Makefile").write_text(makefile)
+            (nyx / "probe.mk").write_text(
+                'obsidian-probe:\n\t@echo "$(CUSTOMDEFINES)"\n',
+            )
+
+            def probe(active=0, held=0, conflict=None):
+                flags = [f"{name}={int(name == conflict)}" for name in conflicts]
+                return subprocess.run(
+                    ["make", "-s", "-C", str(nyx), "-f", "Makefile", "-f", "probe.mk",
+                     f"DEVKITARM={kit}", "NYXECHO=1",
+                     f"EXO_ACTMON_DIAG_EXPERIMENTAL={active}",
+                     f"EXO_AB_TRIAL_HOLD={held}", "EXO_CCPLEX_CHECKED_POWER=1",
+                     *flags, "obsidian-probe"],
+                    env={"PATH": os.environ.get("PATH", os.defpath), "LC_ALL": "C"},
+                    capture_output=True, text=True, check=False, timeout=10,
+                )
+
+            for active in (0, 1):
+                result = probe(active=active, held=active)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual("-DEXO_ACTMON_DIAG_EXPERIMENTAL" in result.stdout.split(),
+                                 bool(active))
+            result = probe(active=1)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("requires EXO_AB_TRIAL_HOLD=1", result.stderr)
+            for name in conflicts:
+                with self.subTest(profile=name):
+                    result = probe(active=1, held=1, conflict=name)
+                    self.assertNotEqual(result.returncode, 0, name)
+                    self.assertIn("cannot share other hardware trials", result.stderr)
 
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):

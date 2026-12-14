@@ -207,12 +207,12 @@ jobs:
             grep -E 'R_ARM_CALL[[:space:]]+tmp451_get_soc_temp_checked$'
           nyx_bytes="$(stat -c %s output/nyx.bin)"
           nyx_sha="$(sha256sum output/nyx.bin | cut -d' ' -f1)"
-          test "$nyx_bytes" = 629093
+          test "$nyx_bytes" = 629101
           test "$nyx_sha" = \
-            d2ee0224d065c58823ceafbda48d7422b2ecf5e8ea968b6e66b01e16b3385529
+            5ad6c00fb6573f2f33cc361055aa2b0bae5abcf7a3ce731fff0068892da0ea6c
           {
             printf 'management_version=3\n'
-            printf 'runtime_path=skrillex/linux-direct-elf4-cache-v3.bin\n'
+            printf 'runtime_path=skrillex/linux-direct-elf4-cache-v31.bin\n'
             printf 'runtime_sha256=%s\n' "$runtime_sha"
             printf 'progress_phase_max=19\n'
             printf 'timeout_ms=600000\nfan_duty=235\nthermal_limit_c=70\n'

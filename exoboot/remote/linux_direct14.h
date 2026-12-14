@@ -43,6 +43,13 @@ enum {
 #define LINUX_DIRECT14_KERNEL_ADDRESS  UINT32_C(0xb4000000)
 #define LINUX_DIRECT14_INITRAMFS_ADDRESS UINT32_C(0xb5100000)
 #define LINUX_DIRECT14_GUEST_ADDRESS   UINT32_C(0xe5000000)
+#if defined(EXO_R228_PROFILE15_NATIVE)
+#define LINUX_DIRECT15_NATIVE_ARENA_ADDRESS UINT32_C(0xb0400000)
+#define LINUX_DIRECT15_NATIVE_ARENA_BYTES   UINT32_C(0x00800000)
+#define LINUX_DIRECT15_NATIVE_ARENA_END \
+    (LINUX_DIRECT15_NATIVE_ARENA_ADDRESS + \
+     LINUX_DIRECT15_NATIVE_ARENA_BYTES)
+#endif
 
 #define LINUX_DIRECT14_RUNTIME_END \
     (LINUX_DIRECT14_RUNTIME_ADDRESS + (uint32_t)LINUX_DIRECT14_RUNTIME_BYTES)
@@ -57,11 +64,42 @@ enum {
 #define LINUX_DIRECT14_REPORT_MAGIC UINT32_C(0x34524b53) /* "SKR4" */
 #define LINUX_DIRECT14_INPUT_MAGIC  UINT32_C(0x3431444c) /* "LD14" */
 #define LINUX_DIRECT14_STOP_VALUE   UINT32_C(0x504f5453) /* "STOP" */
+#if defined(EXO_R228_PROFILE15_NATIVE)
+#define LINUX_DIRECT14_REPORT_CRC32C UINT32_C(0x3ff09a2b)
+#define LINUX_DIRECT14_EXPECTED_FLAGS UINT32_C(0x0000037f)
+#define LINUX_DIRECT14_EXPECTED_RUN_MODE UINT32_C(0x00000001)
+#else
 #define LINUX_DIRECT14_REPORT_CRC32C UINT32_C(0x6682f6a2)
+#define LINUX_DIRECT14_EXPECTED_FLAGS UINT32_C(0x000001ff)
+#define LINUX_DIRECT14_EXPECTED_RUN_MODE UINT32_C(0x00000000)
+#endif
 
-#if defined(EXO_R228_PROFILE14_CACHE_MMU)
+#if defined(EXO_R228_PROFILE15_FIXED128) && !defined(EXO_R228_PROFILE15_NATIVE)
+#error "Fixed128 requires Profile15 Native"
+#endif
+#if defined(EXO_R228_PROFILE15_PROFILE) && (!defined(EXO_R228_PROFILE15_NATIVE) || defined(EXO_R228_PROFILE15_FIXED128))
+#error "Profile Runtime requires exclusive Profile15 Native selection"
+#endif
+#if defined(EXO_R228_PROFILE15_LIVE) && !defined(EXO_R228_PROFILE15_PROFILE)
+#error "Live collection requires Profile15 diagnostic build"
+#endif
+#if defined(EXO_R228_PROFILE15_TIMED) && !defined(EXO_R228_PROFILE15_LIVE)
+#error "Timed requires Live"
+#endif
+#if defined(EXO_R228_PROFILE15_TIMED)
+#define LINUX_DIRECT14_RUNTIME_PATH "skrillex/linux-direct-elf4-native-timed.bin"
+#elif defined(EXO_R228_PROFILE15_LIVE)
+#define LINUX_DIRECT14_RUNTIME_PATH "skrillex/linux-direct-elf4-native-live.bin"
+#elif defined(EXO_R228_PROFILE15_PROFILE)
+#define LINUX_DIRECT14_RUNTIME_PATH "skrillex/linux-direct-elf4-native-profile.bin"
+#elif defined(EXO_R228_PROFILE15_FIXED128)
+#define LINUX_DIRECT14_RUNTIME_PATH "skrillex/linux-direct-elf4-native-fixed128.bin"
+#elif defined(EXO_R228_PROFILE15_NATIVE)
 #define LINUX_DIRECT14_RUNTIME_PATH \
-    "skrillex/linux-direct-elf4-cache-v3.bin"
+    "skrillex/linux-direct-elf4-native-v4.bin"
+#elif defined(EXO_R228_PROFILE14_CACHE_MMU)
+#define LINUX_DIRECT14_RUNTIME_PATH \
+    "skrillex/linux-direct-elf4-cache-v31.bin"
 #elif defined(EXO_R228_PROFILE14_DIAGNOSTIC)
 #define LINUX_DIRECT14_RUNTIME_PATH \
     "skrillex/linux-direct-elf4-progress-v2.bin"
@@ -130,7 +168,32 @@ enum linux_direct14_snapshot_check {
 };
 
 static const uint8_t linux_direct14_runtime_sha256[32] = {
-#if defined(EXO_R228_PROFILE14_CACHE_MMU)
+#if defined(EXO_R228_PROFILE15_TIMED)
+    0xec,0x7f,0x39,0x24,0x11,0xfd,0xdf,0xec,
+    0xad,0xe3,0xe2,0x80,0xab,0x75,0xf6,0x65,
+    0xff,0xef,0xd5,0xaa,0xd5,0xcb,0x47,0x0e,
+    0x05,0xc3,0xf2,0xc9,0x40,0x6c,0xd6,0x2c
+#elif defined(EXO_R228_PROFILE15_LIVE)
+    0x1d,0x65,0x29,0xf6,0xab,0x67,0xfa,0x00,
+    0x9c,0xf5,0x5b,0xf9,0x83,0x80,0x67,0x48,
+    0xee,0xe0,0x4e,0x61,0xff,0x5a,0x29,0xa6,
+    0x38,0x09,0xa9,0x1f,0x0e,0x39,0xc5,0x30
+#elif defined(EXO_R228_PROFILE15_PROFILE)
+    0xbf,0xb1,0x10,0x76,0x1c,0x61,0xed,0xf4,
+    0xee,0xcc,0x09,0xa7,0xb4,0x70,0x04,0x0e,
+    0x9e,0x87,0x04,0xd3,0xc3,0x96,0x70,0x26,
+    0xeb,0x0d,0xe6,0x00,0x91,0x42,0xe4,0x93
+#elif defined(EXO_R228_PROFILE15_FIXED128)
+    0x2d,0x12,0xfc,0xc9,0x52,0x37,0xfa,0x03,
+    0x67,0xf0,0x76,0xb5,0x02,0xcf,0x58,0x6d,
+    0x37,0xbd,0x3f,0x64,0xde,0x3a,0xbd,0x12,
+    0x46,0x5e,0x0f,0x2f,0x98,0x02,0xa0,0x77
+#elif defined(EXO_R228_PROFILE15_NATIVE)
+    0x53,0x71,0x73,0xa3,0x3d,0x6d,0x8e,0x34,
+    0x9a,0x04,0x34,0x6a,0x08,0x59,0xa5,0x6e,
+    0x43,0x50,0xd7,0xc0,0x04,0x36,0x2d,0xe8,
+    0x04,0x3f,0xcd,0x6d,0xb8,0x76,0x49,0xc2
+#elif defined(EXO_R228_PROFILE14_CACHE_MMU)
     0xfc,0x39,0x6a,0x9f,0x7a,0xda,0xe0,0x1b,
     0x34,0x0d,0xcc,0x32,0xc7,0x65,0xae,0x4b,
     0xb3,0xac,0x59,0x95,0x32,0xfc,0x4b,0xd2,
@@ -163,10 +226,17 @@ static const uint8_t linux_direct14_initramfs_sha256[32] = {
 };
 
 static const uint8_t linux_direct14_report_sha256[32] = {
+#if defined(EXO_R228_PROFILE15_NATIVE)
+    0x46,0x41,0x71,0xe6,0x8d,0x84,0x48,0xb8,
+    0xce,0x83,0xa9,0x77,0xa4,0x05,0x41,0xb5,
+    0x72,0xda,0xe3,0x34,0xb0,0xa4,0x3f,0x05,
+    0x61,0x0e,0x67,0xcf,0xa0,0x58,0x15,0xb2
+#else
     0xb7,0x9d,0x00,0xcf,0x54,0xe0,0xc3,0x31,
     0x99,0xfa,0xe9,0x58,0x5d,0xe0,0xc7,0x11,
     0xaf,0x7f,0x41,0xdd,0xc0,0x8d,0xaf,0xcc,
     0x93,0x1a,0x8f,0xe6,0x1b,0x23,0xe6,0x4f
+#endif
 };
 
 /* Exact core report independently reproduced from the pinned assets. */
@@ -174,9 +244,11 @@ static const uint32_t
 linux_direct14_expected_report[LINUX_DIRECT14_REPORT_WORDS] = {
     UINT32_C(0x34524b53),UINT32_C(0x00000001),UINT32_C(0x00000057),
     UINT32_C(0x00000010),UINT32_C(0x0000000e),UINT32_C(0x00000001),
-    UINT32_C(0x00000001),UINT32_C(0x000001ff),UINT32_C(0x000927c0),
+    UINT32_C(0x00000001),LINUX_DIRECT14_EXPECTED_FLAGS,
+    UINT32_C(0x000927c0),
     UINT32_C(0x000846c8),UINT32_C(0x00000000),UINT32_C(0x0000292d),
-    UINT32_C(0x00000006),UINT32_C(0x00000000),UINT32_C(0x00000000),
+    UINT32_C(0x00000006),LINUX_DIRECT14_EXPECTED_RUN_MODE,
+    UINT32_C(0x00000000),
     UINT32_C(0x00000001),UINT32_C(0x00000001),UINT32_C(0x0000000e),
     UINT32_C(0x00000001),UINT32_C(0x00000000),UINT32_C(0x01000000),
     UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x00000000),
@@ -200,7 +272,8 @@ linux_direct14_expected_report[LINUX_DIRECT14_REPORT_WORDS] = {
     UINT32_C(0x05000000),UINT32_C(0x00070000),UINT32_C(0x00071000),
     UINT32_C(0x00072000),UINT32_C(0x00073000),UINT32_C(0x0008f000),
     UINT32_C(0x00090000),UINT32_C(0x00091000),UINT32_C(0x00000000),
-    UINT32_C(0x00000000),UINT32_C(0x00000000),UINT32_C(0x6682f6a2)
+    UINT32_C(0x00000000),UINT32_C(0x00000000),
+    LINUX_DIRECT14_REPORT_CRC32C
 };
 
 static const uint32_t
@@ -242,6 +315,14 @@ _Static_assert((LINUX_DIRECT14_GUEST_ADDRESS & UINT32_C(0xfff)) == 0,
     "profile14 guest is not page aligned");
 _Static_assert(LINUX_DIRECT14_RUNTIME_END <= LINUX_DIRECT14_KERNEL_ADDRESS,
     "profile14 runtime overlaps kernel");
+#if defined(EXO_R228_PROFILE15_NATIVE)
+_Static_assert(LINUX_DIRECT14_RUNTIME_END ==
+        LINUX_DIRECT15_NATIVE_ARENA_ADDRESS,
+    "profile15 native arena must follow the runtime lease");
+_Static_assert(LINUX_DIRECT15_NATIVE_ARENA_END <=
+        LINUX_DIRECT14_KERNEL_ADDRESS,
+    "profile15 native arena overlaps the kernel");
+#endif
 _Static_assert(LINUX_DIRECT14_KERNEL_END <= LINUX_DIRECT14_INITRAMFS_ADDRESS,
     "profile14 kernel overlaps initramfs");
 _Static_assert(LINUX_DIRECT14_INITRAMFS_END <= LINUX_DIRECT14_GUEST_ADDRESS,

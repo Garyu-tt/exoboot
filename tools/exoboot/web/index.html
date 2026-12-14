@@ -6,6 +6,7 @@
 <title>Exoboot | MEAPI Console</title>
 <link rel="stylesheet" href="/console.css">
 <script defer src="/console.js"></script>
+<script defer src="/telemetry.js"></script>
 </head>
 <body>
 <header><div class="brand"><span class="mark" aria-hidden="true">EX</span><div><strong>EXOBOOT</strong><small>MEAPI / MANAGEMENT CONSOLE</small></div></div><span id="connection" class="state" role="status">Offline</span></header>
@@ -29,5 +30,14 @@
 <h3>Worker</h3><p class="muted" id="worker-state">Waiting for connection</p><h3>Capabilities</h3><dl class="caps" id="capabilities"><div><dt>Status / screen</dt><dd>Awaiting session</dd></div></dl>
 <p class="muted">Pointer and virtual Joy-Con are available with the local control lease. Power requires confirmation. Firmware updates remain in the desktop client.</p></aside>
 </div>
+<section class="panel telemetry-panel" aria-labelledby="telemetry-title">
+<div class="section-head"><div><p class="eyebrow">DEVICE MONITOR</p><h2 id="telemetry-title">Hardware telemetry</h2><p id="telemetry-state" class="muted" role="status">Waiting for device telemetry</p></div>
+<div class="form-row"><label for="telemetry-interval">Display refresh</label><select id="telemetry-interval"><option value="2">2 s</option><option value="5" selected>5 s</option><option value="10">10 s</option></select><button class="secondary" type="button" id="telemetry-export" disabled>Export CSV</button></div></div>
+<p class="muted">Last 60 observations collected in this browser session. Refresh reads the gateway cache; it does not change sensor sampling. Battery net power is not total system power.</p>
+<div id="telemetry-grid" class="telemetry-grid"></div></section>
+<section class="panel telemetry-panel" aria-labelledby="runtime-title">
+<div class="section-head"><div><p class="eyebrow">SKRILLEX / TERMINAL RECEIPT</p><h2 id="runtime-title">Runtime performance</h2><p class="muted" id="runtime-state" role="status">No diagnostic receipt</p></div></div>
+<p class="muted">Last completed ELF4 job, not live CPU/GPU load. Counters are exact 64-bit decimal values. Code bytes are not total RAM usage.</p>
+<div id="runtime-grid" class="telemetry-grid"></div><p id="runtime-history-state" class="muted" role="status">No retained history</p><div id="runtime-history-grid" class="telemetry-grid"></div><h3>Stage timing</h3><p id="runtime-timing-state" class="muted" role="status">No verified stage timing</p><div id="runtime-timing-grid" class="telemetry-grid"></div></section>
 </main><footer>EXOBOOT / MEAPI R59 <span>Local observer В· No external services</span></footer>
 </body></html>

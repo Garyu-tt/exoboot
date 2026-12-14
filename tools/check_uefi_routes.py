@@ -2,6 +2,9 @@
 """Source-level route inventory, not a firmware or hardware execution test."""
 from pathlib import Path
 import re
+import os
+import subprocess
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,14 +56,19 @@ class FirmwareRoutes(unittest.TestCase):
         gui = (FRONT / "gui.c").read_text()
         self.assertIn("lv_tabview_set_btns_hidden(tv, true);", gui)
         self.assertIn("lv_tabview_set_sliding(tv, false);", gui)
-        self.assertIn("lv_obj_set_size(tv, 1040, 592);", gui)
-        self.assertIn("lv_obj_set_pos(tv, 240, 64);", gui)
+        self.assertIn("lv_obj_set_size(tv, EXO_VIEW_W, EXO_VIEW_H);", gui)
+        self.assertIn("lv_obj_set_pos(tv, EXO_RAIL_W, EXO_HEADER_H);", gui)
         nav = gui.split("static void _exo_create_sidebar", 1)[1].split("static lv_res_t _save_options_action", 1)[0]
-        self.assertIn('#include "registry/sidebar_routes.inc"', nav)
-        routes = (FRONT / "registry/sidebar_routes.inc").read_text()
-        entries = re.findall(r'^EXO_ROUTE\((EXO_PAGE_\w+),\s*"[^"]+",\s*"[^"]+"\)$', routes, re.M)
-        self.assertEqual(len(entries), 12)
-        self.assertEqual(len(set(entries)), 12)
+        self.assertIn("EXO_ROOT_ROUTES(EXO_ROOT_ENTRY)", nav)
+        self.assertNotIn('#include "registry/sidebar_routes.inc"', nav)
+        self.assertIn("EXO_ROOT_ROUTES(EXO_ADD_ROOT)", gui)
+        routes = (FRONT / "registry/root_routes.h").read_text()
+        roots = re.findall(r'^\s*X\((EXO_ROOT_\w+),\s*"[^"]+",\s*"[^"]+"\)', routes, re.M)
+        self.assertEqual(roots, ["EXO_ROOT_HOME", "EXO_ROOT_BOOT", "EXO_ROOT_DEVICE",
+                                 "EXO_ROOT_CONNECTIONS", "EXO_ROOT_SETTINGS"])
+        self.assertIn("page = exo_root_for_page(page);", gui)
+        self.assertIn("EXO_CHILD_ROUTES(EXO_CHILD_ENTRY)", gui)
+        self.assertIn("lv_btn_set_action(row, LV_BTN_ACTION_CLICK, _exo_sidebar_route);", gui)
         home = gui.split("static void _create_tab_home", 1)[1].split("static void _create_tab_management", 1)[0]
         self.assertEqual(home.count("exo_ui_row("), 4)
         self.assertNotIn("_create_mbox_poweroff", home)
@@ -73,15 +81,23 @@ class FirmwareRoutes(unittest.TestCase):
             "Overview","Boot","Hardware","Storage","Virtual Platform","Connectivity",
             "Remote Management","System Setup","Maintenance","Diagnostics","Security","Power"])
         self.assertEqual([group for _,_,group in entries], ["SYSTEM"]*4 + ["PLATFORM"]*3 + ["ADMINISTRATION"]*5)
-        enum = re.search(r'enum \{ EXO_PAGE_ABOUT,([^}]+)\};', gui).group(1)
-        ids = ["EXO_PAGE_ABOUT"] + re.findall(r'EXO_PAGE_\w+', enum)
-        self.assertEqual(ids[:8], ["EXO_PAGE_ABOUT","EXO_PAGE_BOOT","EXO_PAGE_TOOLS","EXO_PAGE_HARDWARE",
-                                  "EXO_PAGE_SETUP","EXO_PAGE_VIRTUAL","EXO_PAGE_USB","EXO_PAGE_MANAGEMENT"])
-        self.assertEqual(set(ids[:-1]), {page for page,_,_ in entries})
+        registry = (FRONT / "registry/root_routes.h").read_text()
+        enum = re.search(r'enum\s*\{\s*EXO_PAGE_ABOUT,([^}]+)\};', registry).group(1)
+        ids = ["EXO_PAGE_ABOUT"] + re.findall(r'EXO_(?:PAGE|ROOT)_\w+', enum)
+        self.assertEqual(ids[:12], ["EXO_PAGE_ABOUT","EXO_PAGE_BOOT","EXO_PAGE_TOOLS","EXO_PAGE_HARDWARE",
+                                   "EXO_PAGE_SETUP","EXO_PAGE_VIRTUAL","EXO_PAGE_USB","EXO_PAGE_MANAGEMENT",
+                                   "EXO_PAGE_MAINTENANCE","EXO_PAGE_DIAGNOSTICS","EXO_PAGE_SECURITY","EXO_PAGE_POWER"])
+        self.assertEqual(set(ids[:12]), {page for page,_,_ in entries})
+        children = re.findall(r'^\s*X\((EXO_ROOT_\w+),\s*(EXO_PAGE_\w+),', registry, re.M)
+        self.assertEqual(len(children), 12)
+        self.assertEqual({page for _, page in children}, set(ids[:12]))
+        self.assertNotIn("EXO_ROOT_HOME", {root for root, _ in children})
+        self.assertEqual(ids[12:], ["EXO_ROOT_HOME","EXO_ROOT_BOOT","EXO_ROOT_DEVICE",
+                                    "EXO_ROOT_CONNECTIONS","EXO_ROOT_SETTINGS","EXO_PAGE_COUNT"])
         creation = re.findall(r'lv_obj_t \*(tab_\w+) = lv_tabview_add_tab\(tv,', gui)
         self.assertEqual(creation, ["tab_about","tab_home","tab_tools","tab_info","tab_options","tab_virtual",
                                     "tab_usb","tab_management","tab_maintenance","tab_diagnostics","tab_security","tab_power"])
-        self.assertIn("lv_tabview_set_tab_act(tv, EXO_PAGE_BOOT, false);", gui)
+        self.assertIn("lv_tabview_set_tab_act(tv, EXO_ROOT_HOME, false);", gui)
         self.assertIn("return exo_tabview?lv_tabview_get_tab_act(exo_tabview):0xffffffffu;", gui)
         tools = (FRONT / "gui_tools.c").read_text()
         storage, security = tools.split("void create_tab_security(",1)
@@ -90,6 +106,14 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("if (h_cfg.rcm_patched)", security)
         self.assertIn("_create_mbox_autorcm_status", security)
         self.assertIn("_create_tab_about(lv_theme_get_current(), content);", gui)
+
+    def test_five_root_registry_compiled(self):
+        with tempfile.TemporaryDirectory() as td:
+            binary = Path(td) / "root-routes"
+            subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra",
+                            "-Werror", "-pedantic", str(ROOT / "tests/test_nyx_root_routes.c"),
+                            "-o", str(binary)], check=True)
+            subprocess.run([str(binary)], check=True)
 
     def test_management_boot_has_no_pcie_mmio(self):
         gui = (FRONT / "gui.c").read_text()
