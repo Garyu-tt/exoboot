@@ -98,6 +98,7 @@ int main(void){
     assert(pad_calls==7&&f.responses[f.replies-1][2]==ML_OK);
     request(0,8,4000,MA_WATCHDOG_STATUS);steps(24);
     assert(pad_calls==8&&f.responses[f.replies-1][2]==ML_OK);
+    unsigned management_sequence;
 #ifdef EXO_R228_PROFILE14_LAB
     request(0,9,4000,MA_LD14_ASSET_STATUS);steps(24);
     request(0,10,4000,MA_LD14_ASSET_BEGIN);steps(24);
@@ -109,17 +110,20 @@ int main(void){
     request(0,15,4000,MA_LINUX_DIRECT14_STATUS);steps(24);
     request(0,16,4000,MA_LINUX_DIRECT14_READ);steps(24);
     assert(pad_calls==16&&f.responses[f.replies-1][2]==ML_OK);
-    request(0,17,4000,MA_LINUX_DIRECT15_TIMING+1);steps(24);
+    management_sequence=17;
+    request(0,management_sequence,4000,MA_LINUX_DIRECT15_TIMING+1);steps(24);
     assert(pad_calls==16&&f.responses[f.replies-1][2]==ML_DENIED);
 #elif defined(EXO_R228_PROFILE7_LAB)
     request(0,9,4000,MA_R228_START);steps(24);
     request(0,10,4000,MA_R228_STATUS);steps(24);
     request(0,11,4000,MA_R228_READ);steps(24);
     assert(pad_calls==11&&f.responses[f.replies-1][2]==ML_OK);
-    request(0,12,4000,MA_R228_READ+1);steps(24);
+    management_sequence=12;
+    request(0,management_sequence,4000,MA_R228_READ+1);steps(24);
     assert(pad_calls==11&&f.responses[f.replies-1][2]==ML_DENIED);
 #else
-    request(0,9,4000,MA_WATCHDOG_STATUS+1);steps(24);
+    management_sequence=9;
+    request(0,management_sequence,4000,MA_WATCHDOG_STATUS+1);steps(24);
     assert(pad_calls==8&&f.responses[f.replies-1][2]==ML_DENIED);
 #endif
     request(1,1,4000,MA_WATCHDOG_STATUS);steps(24);
@@ -133,10 +137,11 @@ int main(void){
 #endif
         &&f.responses[f.replies-1][2]==ML_DENIED);
     unsigned before_profile=pad_calls;
-    request(0,18,4000,MA_LINUX_DIRECT15_PROFILE);steps(24);
+    /* Foreign-channel denial does not advance the management sequence. */
+    request(0,++management_sequence,4000,MA_LINUX_DIRECT15_PROFILE);steps(24);
     assert(pad_calls==before_profile+1&&f.responses[f.replies-1][2]==ML_OK);
     assert(!ma_linux_direct14_quarantine_allowed(MA_LINUX_DIRECT15_PROFILE));
-    request(0,19,4000,MA_LINUX_DIRECT15_HISTORY);steps(24);
+    request(0,++management_sequence,4000,MA_LINUX_DIRECT15_HISTORY);steps(24);
     assert(pad_calls==before_profile+2&&f.responses[f.replies-1][2]==ML_OK);
     assert(!ma_linux_direct14_quarantine_allowed(MA_LINUX_DIRECT15_HISTORY));
     assert(!ma_linux_direct14_quarantine_allowed(MA_LINUX_DIRECT15_TIMING));
