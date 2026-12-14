@@ -21,3 +21,7 @@ Skrillex [PR #1272](https://github.com/Garyu-tt/skrillex/pull/1272), candidate H
 ## R29: diagnostic performance bus
 
 Skrillex #1272 candidate adds a lease-protected session snapshot of 136 bytes: four little-endian u32 header fields (magic SFP1, version 1, size, saturation flags), followed by 15 u64 counters/gauges. The offline host decoder `python tools/exoboot/skrillex_profile_bus.py record.bin` validates bounds and labels the input unverified. It does not poll the device or modify the legacy 137-word report. The next integration must bind the snapshot to the runtime digest and authenticated run identity. Current runtime pins remain unchanged.
+
+## R30: terminal mailbox extension
+
+Instrumented Skrillex build variant `cache-native-profile` writes a separate 160-byte record at mailbox +0x400 (runtime +0x1400), within the existing non-cacheable mailbox page. It clears the extension on entry, publishes only after a passing report and before STOP, with magic written last. Header: LDP1, version 1, 40 words, input generation, legacy report CRC32C; then 136-byte SFP1 and CRC32C over the first 156 bytes. The offline decoder supports `python tools/exoboot/skrillex_profile_bus.py extension.bin --report mailbox548.bin`. The decoder correlates generation, CRC, job completion, calls and retirement but cannot attest physical provenance. BPMP capture and MEAPI binding are deliberately disabled until the new runtime binary has a verified distinct digest. Neither the existing report nor the deployed Fixed128 pin is changed.
