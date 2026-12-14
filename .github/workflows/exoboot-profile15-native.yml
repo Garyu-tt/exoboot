@@ -15,6 +15,11 @@ on:
       - 'tools/exoboot/meapi_telemetry.py'
       - 'tools/exoboot/skrillex_profiler.py'
       - 'tools/exoboot/skrillex_profile_bus.py'
+      - 'tools/exoboot/meapi_http.py'
+      - 'tools/exoboot/meapi_kvm.py'
+      - 'tools/exoboot/meapi_gateway.py'
+      - 'tools/exoboot/web/**'
+      - 'tests/test_meapi_http.py'
       - 'tools/check_obsidian_visual.py'
       - '.github/workflows/exoboot-r228-profile14-lab.yml'
       - 'tools/exoboot/frame_decode.py'
@@ -37,6 +42,11 @@ on:
       - 'tools/exoboot/meapi_telemetry.py'
       - 'tools/exoboot/skrillex_profiler.py'
       - 'tools/exoboot/skrillex_profile_bus.py'
+      - 'tools/exoboot/meapi_http.py'
+      - 'tools/exoboot/meapi_kvm.py'
+      - 'tools/exoboot/meapi_gateway.py'
+      - 'tools/exoboot/web/**'
+      - 'tests/test_meapi_http.py'
       - 'tools/check_obsidian_visual.py'
       - '.github/workflows/exoboot-r228-profile14-lab.yml'
       - 'tools/exoboot/frame_decode.py'
@@ -74,6 +84,7 @@ jobs:
           /tmp/exo-profile-policy
           python3 -B -m unittest discover -s tests -p 'test_meapi_linux_direct14*.py'
           python3 -B -m unittest discover -s tests -p 'test_linux_direct14*.py'
+          python3 -B -m unittest discover -s tests -p 'test_meapi_http.py'
   skrillex-runtime:
     runs-on: ubuntu-24.04
     container: ubuntu:26.04
