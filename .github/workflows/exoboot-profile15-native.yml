@@ -59,6 +59,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        id: profile15_checkout
         with:
           persist-credentials: false
       - name: Build nonconfirming Profile15 candidate
@@ -83,6 +84,7 @@ jobs:
         shell: bash
         env:
           PROFILE15_MATRIX_VALUE: ${{ matrix.fixed128 }}
+          PROFILE15_SOURCE_COMMIT: ${{ steps.profile15_checkout.outputs.commit }}
           PROFILE15_PR_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
@@ -91,7 +93,7 @@ jobs:
             1) variant=native-fixed128 ;;
             *) echo "Unknown Profile15 matrix value" >&2; exit 1 ;;
           esac
-          source_commit="$(git rev-parse HEAD)"
+          source_commit="${PROFILE15_SOURCE_COMMIT:?checkout did not report a commit}"
           [[ "$source_commit" =~ ^[0-9a-f]{40}$ && "$source_commit" == "$GITHUB_SHA" ]]
           [[ "$PROFILE15_PR_HEAD" =~ ^[0-9a-f]{40}$ ]]
           [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ && "$GITHUB_RUN_ATTEMPT" =~ ^[0-9]+$ ]]

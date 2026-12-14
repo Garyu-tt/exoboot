@@ -73,11 +73,13 @@ class Profile15BuildReceipt(unittest.TestCase):
             (kit / "PROFILE15_SHA256SUMS").write_text(
                 f"{'0' * 64 if corrupt else digest}  output/nyx.bin\n"
             )
+            # Receipt generation must not reopen the checkout using Git.
             git = root / "git"
-            git.write_text("#!/bin/sh\nprintf '%s\\n' '" + source + "'\n")
+            git.write_text("#!/bin/sh\nexit 127\n")
             git.chmod(0o755)
             env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}",
-                       GITHUB_SHA="a" * 40, PROFILE15_PR_HEAD="b" * 40,
+                       GITHUB_SHA="a" * 40, PROFILE15_SOURCE_COMMIT=source,
+                       PROFILE15_PR_HEAD="b" * 40,
                        PROFILE15_MATRIX_VALUE=selector, GITHUB_RUN_ID="921",
                        GITHUB_RUN_ATTEMPT="2")
             out = subprocess.run(["bash", "-c", textwrap.dedent(shell)], cwd=root,
@@ -109,5 +111,6 @@ class Profile15BuildReceipt(unittest.TestCase):
 
     def test_mismatch_or_missing_artifact_fails_before_receipt(self):
         self.assertIsNone(self.exercise("0", source="c" * 40))
+        self.assertIsNone(self.exercise("0", source=""))
         self.assertIsNone(self.exercise("0", corrupt=True))
         self.assertIsNone(self.exercise("1", missing_map=True))
