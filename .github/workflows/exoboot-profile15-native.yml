@@ -42,9 +42,14 @@ jobs:
             cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" "tests/$test.c" -o /tmp/exo-native-policy
             /tmp/exo-native-policy
           done
+          cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" -DEXO_R228_PROFILE15_FIXED128 tests/exoboot_linux_direct14_cache_v3.c -o /tmp/exo-fixed128-policy
+          /tmp/exo-fixed128-policy
           python3 -B -m unittest discover -s tests -p 'test_meapi_linux_direct14*.py'
           python3 -B -m unittest discover -s tests -p 'test_linux_direct14*.py'
   native-nyx:
+    strategy:
+      matrix:
+        fixed128: [0, 1]
     runs-on: ubuntu-24.04
     container: devkitpro/devkitarm:20260610
     timeout-minutes: 20
@@ -57,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$DEVKITARM/bin:$PATH"
-          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE15_NATIVE=1
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE15_NATIVE=1 EXO_R228_PROFILE15_FIXED128=${{ matrix.fixed128 }}
           test -s output/nyx.bin
           test -s build/nyx/nyx.map
           grep -q -- '-DEXO_R228_PROFILE15_NATIVE' build/nyx/.cflags
@@ -68,7 +73,7 @@ jobs:
           sha256sum output/nyx.bin | tee output/PROFILE15_SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: profile15-nyx-candidate
+          name: profile15-nyx-candidate-fixed128-${{ matrix.fixed128 }}
           path: |
             output/nyx.bin
             output/PROFILE15_SHA256SUMS

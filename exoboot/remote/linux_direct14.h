@@ -74,7 +74,12 @@ enum {
 #define LINUX_DIRECT14_EXPECTED_RUN_MODE UINT32_C(0x00000000)
 #endif
 
-#if defined(EXO_R228_PROFILE15_NATIVE)
+#if defined(EXO_R228_PROFILE15_FIXED128) && !defined(EXO_R228_PROFILE15_NATIVE)
+#error "Fixed128 requires Profile15 Native"
+#endif
+#if defined(EXO_R228_PROFILE15_FIXED128)
+#define LINUX_DIRECT14_RUNTIME_PATH "skrillex/linux-direct-elf4-native-fixed128.bin"
+#elif defined(EXO_R228_PROFILE15_NATIVE)
 #define LINUX_DIRECT14_RUNTIME_PATH \
     "skrillex/linux-direct-elf4-native-v4.bin"
 #elif defined(EXO_R228_PROFILE14_CACHE_MMU)
@@ -148,7 +153,12 @@ enum linux_direct14_snapshot_check {
 };
 
 static const uint8_t linux_direct14_runtime_sha256[32] = {
-#if defined(EXO_R228_PROFILE15_NATIVE)
+#if defined(EXO_R228_PROFILE15_FIXED128)
+    0x2d,0x12,0xfc,0xc9,0x52,0x37,0xfa,0x03,
+    0x67,0xf0,0x76,0xb5,0x02,0xcf,0x58,0x6d,
+    0x37,0xbd,0x3f,0x64,0xde,0x3a,0xbd,0x12,
+    0x46,0x5e,0x0f,0x2f,0x98,0x02,0xa0,0x77
+#elif defined(EXO_R228_PROFILE15_NATIVE)
     0x53,0x71,0x73,0xa3,0x3d,0x6d,0x8e,0x34,
     0x9a,0x04,0x34,0x6a,0x08,0x59,0xa5,0x6e,
     0x43,0x50,0xd7,0xc0,0x04,0x36,0x2d,0xe8,

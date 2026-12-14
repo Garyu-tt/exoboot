@@ -17,7 +17,9 @@ enum {
     LINUX_DIRECT14_ASSET_STATUS_BYTES = 96
 };
 
-#if defined(EXO_R228_PROFILE15_NATIVE)
+#if defined(EXO_R228_PROFILE15_FIXED128)
+#define LINUX_DIRECT14_RUNTIME_PART_PATH "skrillex/linux-direct-elf4-native-fixed128.bin.part"
+#elif defined(EXO_R228_PROFILE15_NATIVE)
 #define LINUX_DIRECT14_RUNTIME_PART_PATH \
     "skrillex/linux-direct-elf4-native-v4.bin.part"
 #elif defined(EXO_R228_PROFILE14_CACHE_MMU)

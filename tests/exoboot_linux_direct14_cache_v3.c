@@ -36,6 +36,16 @@ int main(void)
     const struct linux_direct14_asset *runtime =
         linux_direct14_asset_by_id(LINUX_DIRECT14_ASSET_RUNTIME);
     assert(runtime && runtime->size == 2097152);
+#if defined(EXO_R228_PROFILE15_FIXED128)
+    assert(!strcmp(runtime->path, "skrillex/linux-direct-elf4-native-fixed128.bin"));
+    assert(!strcmp(runtime->part_path, "skrillex/linux-direct-elf4-native-fixed128.bin.part"));
+    static const uint8_t expected_runtime_sha256[32] = {
+    0x2d,0x12,0xfc,0xc9,0x52,0x37,0xfa,0x03,
+    0x67,0xf0,0x76,0xb5,0x02,0xcf,0x58,0x6d,
+    0x37,0xbd,0x3f,0x64,0xde,0x3a,0xbd,0x12,
+    0x46,0x5e,0x0f,0x2f,0x98,0x02,0xa0,0x77
+    };
+#else
     assert(!strcmp(runtime->path, "skrillex/linux-direct-elf4-native-v4.bin"));
     assert(!strcmp(runtime->part_path, "skrillex/linux-direct-elf4-native-v4.bin.part"));
     static const uint8_t expected_runtime_sha256[32] = {
@@ -44,6 +54,7 @@ int main(void)
         0x43,0x50,0xd7,0xc0,0x04,0x36,0x2d,0xe8,
         0x04,0x3f,0xcd,0x6d,0xb8,0x76,0x49,0xc2
     };
+#endif
     assert(!memcmp(runtime->sha256, expected_runtime_sha256, 32));
     assert(LINUX_DIRECT15_NATIVE_ARENA_ADDRESS == LINUX_DIRECT14_RUNTIME_END);
     assert(LINUX_DIRECT15_NATIVE_ARENA_BYTES == UINT32_C(0x800000));
