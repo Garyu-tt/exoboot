@@ -53,3 +53,7 @@ MEAPI 0x21f reads immutable retained records in pages of at most two (308 or 484
 ## R37: Nyx native history dashboard
 
 The live trial build adds four read-only plots below the terminal metrics: guest IPS, hit-attempt ratio (basis points), occupied slots and resident code bytes. The integer graph model verifies every retained record and interval, places samples by elapsed generic timer ticks, preserves missing rates, and refuses overflowing arithmetic. It uses existing LVGL draw callbacks, no extra hardware polling. Only terminal-matched successful job history is displayed. No firmware deployment or physical rendering acceptance.
+
+## R38: stage timing analysis
+
+Timed runtime cbfe8f6 passed all three Skrillex CI workflows, binary SHA-256 `ec7f392411fddfecade3e280ab75f665ffefd5aad5cb470e05c3f2c9406cd62c`. The isolated EXO_R228_PROFILE15_TIMED selector retains the checked trial lifecycle. BPMP accepts a 100-byte stage receipt only after terminal capture and cross-checks its counts with the native profile. Read-only opcode 0x220 returns 236 bytes including run ID and four SHA-256 identities. CLI `linux-direct15-stage-timing` reports totals, averages and shares of four measured stages; it does not attribute unmeasured MMU/system/management work to any stage. Timing overhead and physical timer accuracy are not calibrated. No deployment, new START, staging or changes to the old pins.
