@@ -33,3 +33,7 @@ Skrillex c4d8a97 passed all three CI workflows and reproduced the profile binary
 ## R32: authenticated read-only profile receipt
 
 Management opcode 0x21e accepts only a run ID and returns a 264-byte immutable receipt (version/run, pinned runtime SHA-256, legacy snapshot SHA-256, extension SHA-256, 160-byte terminal extension). Existing admin HMAC request gate and quarantine restrictions apply; no live MMIO or new execution is performed. The CLI `linux-direct15-profile-snapshot` verifies the pinned diagnostic identity, the legacy snapshot/lifecycle, extension hash, CRC and cross-counter consistency, then rereads status. This identifies the device report within the management session, not hardware attestation. No new START or asset staging command, no web polling, and no physical deployment are introduced.
+
+## R33: monitor UI
+
+The diagnostic Nyx Home page adds a scrollable terminal receipt section with 15 exact decimal counters and a hit-attempt ratio. Normal firmware is unchanged by the compile gate. The loopback gateway and desktop KVM web observer accept `--runtime-profile` to request the verified receipt once per USB session; refusals are retried no sooner than 30 seconds. HTTP reads cached values only. The browser shows 64-bit counts as decimal strings/BigInt, separately from live hardware history. Session reset clears the receipt; demo mode never advertises a physical result. No new device execution or firmware install occurs. The optional USB read is sequential and may delay frame/input servicing; no physical latency acceptance yet.
