@@ -96,7 +96,9 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
             epoch,online,_=session.snapshot()
             if online:
                 try:
-                    data=client.linux_direct15_profile_snapshot()["runtime_profile"]
+                    data=(client.linux_direct15_live_history(between=between) if
+                          getattr(telemetry_view,"runtime_live_enabled",False) else
+                          client.linux_direct15_profile_snapshot())["runtime_profile"]
                     telemetry_view.publish_runtime_profile(epoch,data)
                     profile_done=True
                 except (CommandRejected,ValueError):
@@ -168,6 +170,7 @@ def main():
     p.add_argument("--key",required=True,type=Path)
     p.add_argument("--http-port",type=int,help="optional loopback web console")
     p.add_argument("--runtime-profile",action="store_true",help="read terminal diagnostic receipt once per USB session")
+    p.add_argument("--runtime-live",action="store_true",help="read retained post-job history once per USB session")
     a=p.parse_args()
     if not 0<a.vid<65535 or not 0<a.pid<65535:p.error("invalid USB identity")
     key=a.key.read_bytes()
@@ -184,7 +187,7 @@ def main():
     view=None;gateway=None
     if a.http_port is not None:
         from meapi_http import GatewayView,start_gateway,stop_gateway
-        view=GatewayView(runtime_profile=a.runtime_profile)
+        view=GatewayView(runtime_profile=a.runtime_profile,runtime_live=a.runtime_live)
     session=SessionState(commands,frames,pad,power,view);displayed_epoch=-1
     from tkinter import messagebox
     powerbar=tk.Frame(root);powerbar.pack(fill="x")
