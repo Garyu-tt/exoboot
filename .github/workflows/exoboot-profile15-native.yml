@@ -12,6 +12,7 @@ on:
       - 'tests/test_linux_direct14*.py'
       - 'tests/test_meapi_linux_direct14*.py'
       - 'tools/exoboot/meapi_admin.py'
+      - 'tools/exoboot/check_profile15_nyx_assets.sh'
       - 'tools/exoboot/meapi_telemetry.py'
       - 'tools/exoboot/skrillex_profiler.py'
       - 'tools/exoboot/skrillex_profile_bus.py'
@@ -41,6 +42,7 @@ on:
       - 'tests/test_linux_direct14*.py'
       - 'tests/test_meapi_linux_direct14*.py'
       - 'tools/exoboot/meapi_admin.py'
+      - 'tools/exoboot/check_profile15_nyx_assets.sh'
       - 'tools/exoboot/meapi_telemetry.py'
       - 'tools/exoboot/skrillex_profiler.py'
       - 'tools/exoboot/skrillex_profile_bus.py'
@@ -155,16 +157,19 @@ jobs:
           grep -qw -- '-DEXO_R228_PROFILE15_PROFILE' build/nyx/.cflags
           ! grep -qw -- '-DEXO_R228_PROFILE15_FIXED128' build/nyx/.cflags
           ! grep -qw -- '-DEXO_ACTMON_DIAG_EXPERIMENTAL' build/nyx/.cflags
+          sh tools/exoboot/check_profile15_nyx_assets.sh "$DEVKITARM/bin/arm-none-eabi-strings" native-profile output/nyx.bin
           sha256sum output/nyx.bin
           make -C nyx clean
           make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE15_NATIVE=1 EXO_R228_PROFILE15_PROFILE=1 EXO_R228_PROFILE15_LIVE=1
           test -s output/nyx.bin
           grep -qw -- '-DEXO_R228_PROFILE15_LIVE' build/nyx/.cflags
+          sh tools/exoboot/check_profile15_nyx_assets.sh "$DEVKITARM/bin/arm-none-eabi-strings" native-live output/nyx.bin
           sha256sum output/nyx.bin
           make -C nyx clean
           make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE15_NATIVE=1 EXO_R228_PROFILE15_PROFILE=1 EXO_R228_PROFILE15_LIVE=1 EXO_R228_PROFILE15_TIMED=1
           test -s output/nyx.bin
           grep -qw -- '-DEXO_R228_PROFILE15_TIMED' build/nyx/.cflags
+          sh tools/exoboot/check_profile15_nyx_assets.sh "$DEVKITARM/bin/arm-none-eabi-strings" native-timed output/nyx.bin
           sha256sum output/nyx.bin
   native-nyx:
     needs: [native-abi, skrillex-runtime]
@@ -193,6 +198,12 @@ jobs:
             ! grep -qw -- '-DEXO_R228_PROFILE15_FIXED128' build/nyx/.cflags
           fi
           ! grep -qw -- '-DEXO_ACTMON_DIAG_EXPERIMENTAL' build/nyx/.cflags
+          if [ "${{ matrix.fixed128 }}" = 1 ]; then
+            selected=native-fixed128
+          else
+            selected=native-v4
+          fi
+          sh tools/exoboot/check_profile15_nyx_assets.sh "$DEVKITARM/bin/arm-none-eabi-strings" "$selected" output/nyx.bin
           "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only build/nyx/nyx.elf > /tmp/native-symbols
           for symbol in ccplex_boot_cpu0_checked ccplex_powergate_cpu0_checked bpmp_p0_cache_invalid_line_checked; do
             grep -E " T ${symbol}$" /tmp/native-symbols
