@@ -220,6 +220,11 @@ jobs:
             printf 'nyx_sha256=%s\n' "$nyx_sha"
           } > build/r228-profile14-receipt/PROFILE14_CACHE_V3_LINK.txt
           test -s build/r228-profile14-receipt/PROFILE14_CACHE_V3_LINK.txt
+          # Preserve only the qualified v3.1 bytes before other builds replace output/nyx.bin.
+          mkdir -p build/r228-profile14-v31-build-only
+          cp -- output/nyx.bin build/r228-profile14-v31-build-only/nyx-profile14-v31.build-only.bin
+          cp -- build/r228-profile14-receipt/PROFILE14_CACHE_V3_LINK.txt \
+            build/r228-profile14-v31-build-only/PROFILE14_CACHE_V3_LINK.txt
       - name: Prove default and physical profile7 remain byte-identical
         shell: bash
         run: |
@@ -269,5 +274,42 @@ jobs:
             build/r228-profile14-receipt/PROFILE14_DIAGNOSTIC_LINK.txt
             build/r228-profile14-receipt/PROFILE14_CACHE_V3_LINK.txt
             build/r228-profile14-receipt/RECEIPT_SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+      - name: Verify v3.1 build-only artifact after legacy qualification
+        shell: bash
+        env:
+          CHECKED_OUT_SOURCE_SHA: ${{ steps.lab_checkout.outputs.commit }}
+          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          source_sha=${CHECKED_OUT_SOURCE_SHA:?checkout did not return a commit}
+          test "$source_sha" = "$GITHUB_SHA"
+          [[ $EXPECTED_HEAD_SHA =~ ^[0-9a-f]{40}$ ]]
+          cd build/r228-profile14-v31-build-only
+          image=nyx-profile14-v31.build-only.bin
+          receipt=PROFILE14_CACHE_V3_LINK.txt
+          bytes="$(stat -c %s "$image")"
+          digest="$(sha256sum "$image" | cut -d' ' -f1)"
+          test "$bytes" = 629101
+          test "$digest" = 5ad6c00fb6573f2f33cc361055aa2b0bae5abcf7a3ce731fff0068892da0ea6c
+          grep -Fxq "runtime_path=skrillex/linux-direct-elf4-cache-v31.bin" "$receipt"
+          grep -Fxq "nyx_bytes=$bytes" "$receipt"
+          grep -Fxq "nyx_sha256=$digest" "$receipt"
+          {
+            printf 'source_commit=%s\npr_head_commit=%s\nworkflow_run=%s\nrun_attempt=%s\n' \
+              "$source_sha" "$EXPECTED_HEAD_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+            printf 'profile=14\nvariant=cache-mmu-v3.1\nqualification=lab-build-only\nphysical_switch=not-run\n'
+          } > BUILD_INFO.txt
+          sha256sum "$image" "$receipt" BUILD_INFO.txt > SHA256SUMS
+          sha256sum --strict --check SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exoboot-profile14-v31-build-only-${{ github.run_attempt }}
+          path: |
+            build/r228-profile14-v31-build-only/nyx-profile14-v31.build-only.bin
+            build/r228-profile14-v31-build-only/PROFILE14_CACHE_V3_LINK.txt
+            build/r228-profile14-v31-build-only/BUILD_INFO.txt
+            build/r228-profile14-v31-build-only/SHA256SUMS
           if-no-files-found: error
           retention-days: 7

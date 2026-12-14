@@ -104,3 +104,17 @@ window. The v3 follow-up therefore takes exactly one additional bounded STOP
 sample at the deadline, before declaring timeout. It does not extend the guest
 execution by another polling period. Skrillex separately maps the single 4 KiB
 mailbox/STOP page as Normal Non-cacheable so both possible causes are removed.
+
+## Build-only v3.1 CI artifact
+
+The Profile14 workflow keeps the already-qualified v3.1 Nyx bytes separate
+from the legacy builds that follow. The Actions artifact
+`exoboot-profile14-v31-build-only-<attempt>` contains only those Nyx bytes,
+the v3.1 link receipt, build provenance, and their SHA-256 manifest.
+The legacy link-receipt artifact remains unchanged.
+
+Verify the archive digest against the exact Actions run and check the
+recorded checkout commit and PR head independently. This archive contains
+neither the Skrillex runtime nor deployment approval. A valid checksum
+does not establish a physical STOP, recovery, guest boot, or permission
+to stage or activate a trial.
