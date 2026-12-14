@@ -118,6 +118,25 @@ jobs:
           name: profile15-verified-runtime
           path: verified-runtime/
           if-no-files-found: error
+  profile-nyx-compile-only:
+    runs-on: ubuntu-24.04
+    container: devkitpro/devkitarm:20260610
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile isolated profile capture path (not a deployable artifact)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$DEVKITARM/bin:$PATH"
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE15_NATIVE=1 EXO_R228_PROFILE15_PROFILE=1
+          test -s output/nyx.bin
+          grep -qw -- '-DEXO_R228_PROFILE15_PROFILE' build/nyx/.cflags
+          ! grep -qw -- '-DEXO_R228_PROFILE15_FIXED128' build/nyx/.cflags
+          ! grep -qw -- '-DEXO_ACTMON_DIAG_EXPERIMENTAL' build/nyx/.cflags
+          sha256sum output/nyx.bin
   native-nyx:
     needs: [native-abi, skrillex-runtime]
     strategy:
