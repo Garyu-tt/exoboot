@@ -36,7 +36,8 @@ struct exo_linux_direct14_job {
     u32 live_ready;
 #endif
 #ifdef EXO_R228_PROFILE15_TIMED
-    u32 timing[LD15_TIMING_WORDS],timing_ready;
+    uint32_t timing[LD15_TIMING_WORDS];
+    u32 timing_ready;
     u8 timing_sha[32];
 #endif
 };
@@ -330,7 +331,7 @@ static size_t _exo_linux_direct15_history_read(u32 run,u32 offset,u8 *out,size_t
     memcpy(out+68,j->snapshot_sha,32);
     memcpy(out+100,j->profile_sha,32);
     for(unsigned i=0;i<count;i++){
-        const u32 *record=ld15_live_at(r,offset+i);
+        const uint32_t *record=ld15_live_at(r,offset+i);
         for(unsigned k=0;k<LD15_LIVE_WORDS;k++)exo_cmd_put(out+132+i*176u+k*4u,record[k]);
     }
     return bytes;
@@ -417,7 +418,8 @@ static int _exo_ld15_live_tick(void)
 {
     struct ld15_live_ring *ring=&exo_linux_direct14_job.live;
     if(!ld15_live_due(ring,get_tmr_ms()))return 1;
-    u32 a[LD15_LIVE_WORDS],b[LD15_LIVE_WORDS],started=get_tmr_us();
+    uint32_t a[LD15_LIVE_WORDS],b[LD15_LIVE_WORDS];
+    u32 started=get_tmr_us();
     int status=_exo_ld15_live_read(a,started);
     if(status>0)status=_exo_ld15_live_read(b,started);
     if(status<0){
@@ -475,7 +477,7 @@ static int _exo_linux_direct14_capture(void)
         }
 #endif
         if(exo_linux_direct14_job.profile_ready){
-            u32 final[LD15_LIVE_WORDS];
+            uint32_t final[LD15_LIVE_WORDS];
             for(unsigned i=0;i<LD15_LIVE_WORDS;i++)final[i]=mailbox[LD15_LIVE_OFFSET/4u+i];
             /* Only publish the retained history if its terminal boundary
              * equals the immutable, independently validated SFP1 receipt. */

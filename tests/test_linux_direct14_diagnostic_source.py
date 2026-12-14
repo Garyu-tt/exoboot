@@ -73,6 +73,12 @@ class LinuxDirect14DiagnosticSource(unittest.TestCase):
         self.assertLess(GUI.index(include), GUI.index("scrollbar.body.radius = EXO_SCROLL_WIDTH"))
         self.assertLess(GUI.index(include), GUI.index("lv_obj_set_size(win, EXO_VIEW_W"))
 
+    def test_live_and_timing_buffers_use_the_portable_abi_word_type(self):
+        self.assertIn("const uint32_t *record=ld15_live_at(", JOB)
+        self.assertIn("uint32_t a[LD15_LIVE_WORDS],b[LD15_LIVE_WORDS];", JOB)
+        self.assertIn("uint32_t final[LD15_LIVE_WORDS];", JOB)
+        self.assertIn("uint32_t timing[LD15_TIMING_WORDS];", JOB)
+
     def test_diagnostic_gate_keeps_recovery_profiles_separate(self):
         block = MAKE.split("ifeq ($(EXO_R228_PROFILE14_DIAGNOSTIC),1)", 2)[2]
         self.assertIn("cannot be combined with EXO_MEAPI_WDT_EXPERIMENTAL", block)
