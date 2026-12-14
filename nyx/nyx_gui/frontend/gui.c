@@ -6072,6 +6072,9 @@ void nyx_load_and_run()
     exo_usb_admin_set_linux_direct15_profile(_exo_linux_direct15_profile_read);
 #ifdef EXO_R228_PROFILE15_LIVE
     exo_usb_admin_set_linux_direct15_history(_exo_linux_direct15_history_read);
+#ifdef EXO_R228_PROFILE15_TIMED
+    exo_usb_admin_set_linux_direct15_timing(_exo_linux_direct15_timing_read);
+#endif
 #endif
 #endif
 #endif

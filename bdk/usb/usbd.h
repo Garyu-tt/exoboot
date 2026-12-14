@@ -306,6 +306,9 @@ void exo_usb_admin_set_linux_direct14(bool (*can_start)(void),
 void exo_usb_admin_set_linux_direct15_profile(size_t (*read)(u32,u8 *,size_t));
 #ifdef EXO_R228_PROFILE15_LIVE
 void exo_usb_admin_set_linux_direct15_history(size_t (*read)(u32,u32,u8 *,size_t));
+#ifdef EXO_R228_PROFILE15_TIMED
+void exo_usb_admin_set_linux_direct15_timing(size_t (*read)(u32,u8 *,size_t));
+#endif
 #endif
 #endif
 bool exo_usb_admin_input_idle(void);
