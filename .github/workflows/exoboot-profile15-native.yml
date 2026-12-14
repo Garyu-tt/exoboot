@@ -12,6 +12,7 @@ on:
       - 'tests/test_linux_direct14*.py'
       - 'tests/test_meapi_linux_direct14*.py'
       - 'tools/exoboot/meapi_admin.py'
+      - 'tools/exoboot/check_profile15_nyx_assets.sh'
       - 'tools/exoboot/meapi_telemetry.py'
       - 'tools/exoboot/skrillex_profiler.py'
       - 'tools/exoboot/skrillex_profile_bus.py'
@@ -34,6 +35,7 @@ on:
       - 'tests/test_linux_direct14*.py'
       - 'tests/test_meapi_linux_direct14*.py'
       - 'tools/exoboot/meapi_admin.py'
+      - 'tools/exoboot/check_profile15_nyx_assets.sh'
       - 'tools/exoboot/meapi_telemetry.py'
       - 'tools/exoboot/skrillex_profiler.py'
       - 'tools/exoboot/skrillex_profile_bus.py'
@@ -70,6 +72,8 @@ jobs:
           done
           cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" -DEXO_R228_PROFILE15_FIXED128 tests/exoboot_linux_direct14_cache_v3.c -o /tmp/exo-fixed128-policy
           /tmp/exo-fixed128-policy
+          cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" -DEXO_R228_PROFILE15_PROFILE tests/exoboot_linux_direct14_profile.c -o /tmp/exo-profile-policy
+          /tmp/exo-profile-policy
           python3 -B -m unittest discover -s tests -p 'test_meapi_linux_direct14*.py'
           python3 -B -m unittest discover -s tests -p 'test_linux_direct14*.py'
   skrillex-runtime:
@@ -116,6 +120,26 @@ jobs:
           name: profile15-verified-runtime
           path: verified-runtime/
           if-no-files-found: error
+  profile-nyx-compile-only:
+    runs-on: ubuntu-24.04
+    container: devkitpro/devkitarm:20260610
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile isolated profile capture path (not a deployable artifact)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$DEVKITARM/bin:$PATH"
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE15_NATIVE=1 EXO_R228_PROFILE15_PROFILE=1
+          test -s output/nyx.bin
+          grep -qw -- '-DEXO_R228_PROFILE15_PROFILE' build/nyx/.cflags
+          ! grep -qw -- '-DEXO_R228_PROFILE15_FIXED128' build/nyx/.cflags
+          ! grep -qw -- '-DEXO_ACTMON_DIAG_EXPERIMENTAL' build/nyx/.cflags
+          sh tools/exoboot/check_profile15_nyx_assets.sh "$DEVKITARM/bin/arm-none-eabi-strings" native-profile output/nyx.bin
+          sha256sum output/nyx.bin
   native-nyx:
     needs: [native-abi, skrillex-runtime]
     strategy:
@@ -143,23 +167,12 @@ jobs:
             ! grep -qw -- '-DEXO_R228_PROFILE15_FIXED128' build/nyx/.cflags
           fi
           ! grep -qw -- '-DEXO_ACTMON_DIAG_EXPERIMENTAL' build/nyx/.cflags
-          if [ '${{ matrix.fixed128 }}' = 1 ]; then
+          if [ "${{ matrix.fixed128 }}" = 1 ]; then
             selected=native-fixed128
-            alternate=native-v4
           else
             selected=native-v4
-            alternate=native-fixed128
           fi
-          "$DEVKITARM/bin/arm-none-eabi-strings" -a output/nyx.bin > /tmp/profile15-asset-paths
-          for suffix in .bin .bin.part; do
-            wanted="skrillex/linux-direct-elf4-${selected}${suffix}"
-            unwanted="skrillex/linux-direct-elf4-${alternate}${suffix}"
-            if ! grep -Fxq -- "$wanted" /tmp/profile15-asset-paths ||
-               grep -Fxq -- "$unwanted" /tmp/profile15-asset-paths; then
-              echo "Linked Nyx runtime path mismatch: expected $wanted only" >&2
-              exit 1
-            fi
-          done
+          sh tools/exoboot/check_profile15_nyx_assets.sh "$DEVKITARM/bin/arm-none-eabi-strings" "$selected" output/nyx.bin
           "$DEVKITARM/bin/arm-none-eabi-nm" -g --defined-only build/nyx/nyx.elf > /tmp/native-symbols
           for symbol in ccplex_boot_cpu0_checked ccplex_powergate_cpu0_checked bpmp_p0_cache_invalid_line_checked; do
             grep -E " T ${symbol}$" /tmp/native-symbols

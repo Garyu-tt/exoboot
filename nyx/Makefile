@@ -143,6 +143,16 @@ $(error EXO_R228_PROFILE14_LAB cannot be combined with EXO_R228_PROFILE7_LAB)
 endif
 CUSTOMDEFINES += -DEXO_R228_PROFILE14_LAB -DEXO_BPMP_P0_OBSERVER
 endif
+# Instrumented Runtime is an independent, unconfirmed candidate.
+ifeq ($(EXO_R228_PROFILE15_PROFILE),1)
+ifneq ($(EXO_R228_PROFILE15_NATIVE),1)
+$(error EXO_R228_PROFILE15_PROFILE requires EXO_R228_PROFILE15_NATIVE=1)
+endif
+ifeq ($(EXO_R228_PROFILE15_FIXED128),1)
+$(error EXO_R228_PROFILE15_PROFILE cannot share Fixed128 selection)
+endif
+CUSTOMDEFINES += -DEXO_R228_PROFILE15_PROFILE
+endif
 # Fixed128 is a separate asset selection, not an implicit upgrade of V4.
 ifeq ($(EXO_R228_PROFILE15_FIXED128),1)
 ifneq ($(EXO_R228_PROFILE15_NATIVE),1)
