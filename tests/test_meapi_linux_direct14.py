@@ -79,6 +79,27 @@ class LinuxDirect14Admin(unittest.TestCase):
             self.assertFalse(verify_linux_direct14(changed, LINUX_DIRECT15_NATIVE_REPORT_SHA,
                                                   LINUX_DIRECT15_NATIVE_REPORT_CRC32C))
 
+    def test_native_variants_refuse_each_others_runtime_pin(self):
+        from meapi_admin import (LD15_FIXED128_RUNTIME_SHA, LD15_NATIVE_RUNTIME_SHA,
+                                 LINUX_DIRECT15_NATIVE_VERSION)
+        version = LINUX_DIRECT15_NATIVE_VERSION
+        status = completed_status(exact_snapshot(native=True), version=version)
+        for fixed, selected, other in (
+            (False, LD15_NATIVE_RUNTIME_SHA, LD15_FIXED128_RUNTIME_SHA),
+            (True, LD15_FIXED128_RUNTIME_SHA, LD15_NATIVE_RUNTIME_SHA),
+        ):
+            with self.subTest(fixed128=fixed):
+                good = status[:64] + selected + status[96:]
+                bad = status[:64] + other + status[96:]
+                client = Client(lambda packet, seq: (0, version, 300, good),
+                                b"k"*32, 7, profile15_fixed128=fixed)
+                client.nonce = b"n"*32
+                self.assertEqual(client.linux_direct15_native_status()["runtime_sha256"],
+                                 selected.hex())
+                client.exchange = lambda packet, seq: (0, version, 300, bad)
+                with self.assertRaisesRegex(ValueError, "completed state"):
+                    client.linux_direct15_native_status()
+
     def test_exact_content_verifier(self):
         values=exact_snapshot()
         self.assertEqual(hashlib.sha256(struct.pack("<87I",*values[:87])).digest(),
