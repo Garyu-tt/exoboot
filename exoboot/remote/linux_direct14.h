@@ -77,7 +77,12 @@ enum {
 #if defined(EXO_R228_PROFILE15_FIXED128) && !defined(EXO_R228_PROFILE15_NATIVE)
 #error "Fixed128 requires Profile15 Native"
 #endif
-#if defined(EXO_R228_PROFILE15_FIXED128)
+#if defined(EXO_R228_PROFILE15_PROFILE) && (!defined(EXO_R228_PROFILE15_NATIVE) || defined(EXO_R228_PROFILE15_FIXED128))
+#error "Profile Runtime requires exclusive Profile15 Native selection"
+#endif
+#if defined(EXO_R228_PROFILE15_PROFILE)
+#define LINUX_DIRECT14_RUNTIME_PATH "skrillex/linux-direct-elf4-native-profile.bin"
+#elif defined(EXO_R228_PROFILE15_FIXED128)
 #define LINUX_DIRECT14_RUNTIME_PATH "skrillex/linux-direct-elf4-native-fixed128.bin"
 #elif defined(EXO_R228_PROFILE15_NATIVE)
 #define LINUX_DIRECT14_RUNTIME_PATH \
@@ -153,7 +158,12 @@ enum linux_direct14_snapshot_check {
 };
 
 static const uint8_t linux_direct14_runtime_sha256[32] = {
-#if defined(EXO_R228_PROFILE15_FIXED128)
+#if defined(EXO_R228_PROFILE15_PROFILE)
+    0xbf,0xb1,0x10,0x76,0x1c,0x61,0xed,0xf4,
+    0xee,0xcc,0x09,0xa7,0xb4,0x70,0x04,0x0e,
+    0x9e,0x87,0x04,0xd3,0xc3,0x96,0x70,0x26,
+    0xeb,0x0d,0xe6,0x00,0x91,0x42,0xe4,0x93
+#elif defined(EXO_R228_PROFILE15_FIXED128)
     0x2d,0x12,0xfc,0xc9,0x52,0x37,0xfa,0x03,
     0x67,0xf0,0x76,0xb5,0x02,0xcf,0x58,0x6d,
     0x37,0xbd,0x3f,0x64,0xde,0x3a,0xbd,0x12,

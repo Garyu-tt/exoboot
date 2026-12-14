@@ -70,6 +70,8 @@ jobs:
           done
           cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" -DEXO_R228_PROFILE15_FIXED128 tests/exoboot_linux_direct14_cache_v3.c -o /tmp/exo-fixed128-policy
           /tmp/exo-fixed128-policy
+          cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" -DEXO_R228_PROFILE15_PROFILE tests/exoboot_linux_direct14_profile.c -o /tmp/exo-profile-policy
+          /tmp/exo-profile-policy
           python3 -B -m unittest discover -s tests -p 'test_meapi_linux_direct14*.py'
           python3 -B -m unittest discover -s tests -p 'test_linux_direct14*.py'
   skrillex-runtime:

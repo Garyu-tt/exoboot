@@ -2,6 +2,9 @@
 #ifndef EXOBOOT_LINUX_DIRECT14_LAB_JOB_H
 #define EXOBOOT_LINUX_DIRECT14_LAB_JOB_H
 
+#ifdef EXO_R228_PROFILE15_PROFILE
+#include "../../../exoboot/remote/linux_direct15_profile.h"
+#endif
 /* Included only by gui.c after its MEAPI/UI ownership state is declared. */
 struct exo_linux_direct14_job {
     u32 state,run_id,verdict,error,elapsed_ms,mailbox_words,timeout_ms;
@@ -14,6 +17,10 @@ struct exo_linux_direct14_job {
     struct exo_p0_ccplex_report start_power,stop_power;
     struct exo_p0_bpmp_cache_line_receipt stop_invalidate;
     uint32_t mailbox[LINUX_DIRECT14_SNAPSHOT_WORDS];
+#ifdef EXO_R228_PROFILE15_PROFILE
+    uint32_t profile[LD15_PROFILE_WORDS],profile_ready;
+    u8 profile_sha[32];
+#endif
 };
 
 _Static_assert(sizeof(struct exo_p0_ccplex_report)==16,
@@ -319,6 +326,24 @@ static int _exo_linux_direct14_capture(void)
     }
     exo_linux_direct14_job.content_check=linux_direct14_check_snapshot_content(
         exo_linux_direct14_job.mailbox,LINUX_DIRECT14_SNAPSHOT_WORDS);
+#ifdef EXO_R228_PROFILE15_PROFILE
+    const u32 required=LINUX_DIRECT14_LAB_FLAG_CPU_STOPPED|
+        LINUX_DIRECT14_LAB_FLAG_FINAL_INVALID|LINUX_DIRECT14_LAB_FLAG_ASSETS_VERIFIED|
+        LINUX_DIRECT14_LAB_FLAG_STOP_OBSERVED;
+    if((exo_linux_direct14_job.flags&required)==required &&
+       !exo_linux_direct14_quarantined &&
+       exo_linux_direct14_job.content_check==LINUX_DIRECT14_CHECK_PASS &&
+       !memcmp(exo_linux_direct14_job.runtime_sha,linux_direct14_runtime_sha256,32)){
+        for(unsigned i=0;i<LD15_PROFILE_WORDS;i++)
+            exo_linux_direct14_job.profile[i]=mailbox[LD15_PROFILE_OFFSET/4u+i];
+        if(ld15_profile_valid(exo_linux_direct14_job.profile,LD15_PROFILE_WORDS,
+           exo_linux_direct14_job.mailbox,LINUX_DIRECT14_SNAPSHOT_WORDS) &&
+           !se_sha_hash_256_oneshot(exo_linux_direct14_job.profile_sha,
+              exo_linux_direct14_job.profile,sizeof exo_linux_direct14_job.profile))
+            exo_linux_direct14_job.profile_ready=1;
+        else memset(exo_linux_direct14_job.profile,0,sizeof exo_linux_direct14_job.profile);
+    }
+#endif
     return 1;
 }
 
@@ -404,6 +429,9 @@ static int _exo_linux_direct14_transaction_call(void *opaque,
         volatile uint32_t *mailbox=(volatile uint32_t *)(uintptr_t)
             LINUX_DIRECT14_MAILBOX_ADDRESS;
         memset((void *)mailbox,0,LINUX_DIRECT14_SNAPSHOT_BYTES);
+#ifdef EXO_R228_PROFILE15_PROFILE
+        memset((void *)(mailbox+LD15_PROFILE_OFFSET/4u),0,LD15_PROFILE_WORDS*4u);
+#endif
         if(!linux_direct14_write_inputs((uint32_t *)mailbox,
            LINUX_DIRECT14_SNAPSHOT_WORDS)){
             _exo_linux_direct14_fail(
