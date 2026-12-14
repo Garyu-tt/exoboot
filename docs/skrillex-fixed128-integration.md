@@ -17,3 +17,7 @@ The existing `linux-direct15-native-snapshot` CLI command includes a `profiler` 
 ## R28: instrumented native-cache candidate (not deployed)
 
 Skrillex [PR #1272](https://github.com/Garyu-tt/skrillex/pull/1272), candidate HEAD `9a7b4f4b1c4a4c693c1b261db229db07a7268f2e`, adds opt-in `SKR_X64_NATIVE_PROFILE` per-call counters for native-path attempts, emitted blocks/bytes, slot replacement, full D/I maintenance and same-PE ISB, plus occupancy gauges. Ordinary Profile15 builds remain pinned to cb07058c and the existing binary digests. No transport is defined for the new diagnostic C ABI yet. Do not repin or expose these as measured device values until separately qualified runtime export and host validation exist. Hosted AArch64 CI is requested, not evidence of device execution.
+
+## R29: diagnostic performance bus
+
+Skrillex #1272 candidate adds a lease-protected session snapshot of 136 bytes: four little-endian u32 header fields (magic SFP1, version 1, size, saturation flags), followed by 15 u64 counters/gauges. The offline host decoder `python tools/exoboot/skrillex_profile_bus.py record.bin` validates bounds and labels the input unverified. It does not poll the device or modify the legacy 137-word report. The next integration must bind the snapshot to the runtime digest and authenticated run identity. Current runtime pins remain unchanged.
