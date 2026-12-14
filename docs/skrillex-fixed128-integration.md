@@ -29,3 +29,7 @@ Instrumented Skrillex build variant `cache-native-profile` writes a separate 160
 ## R31: guarded BPMP capture candidate
 
 Skrillex c4d8a97 passed all three CI workflows and reproduced the profile binary SHA-256 `bfb110761c61edf4eecc09a7b470040e9e8704d3c3967026eb0de6009142e493`. The independent `EXO_R228_PROFILE15_PROFILE=1` selector requires native checked-power nonconfirming trial and excludes Fixed128 selection. It pins a distinct asset/part path. BPMP clears the extension before CPU start, copies it only after STOP, checked CPU powergate, final cache invalidation and verified asset identity, and validates the legacy receipt plus extension CRC and counter bounds. An invalid extension remains unavailable and does not alter the legacy verdict. No MEAPI exposure or UI activation yet; this is not physical qualification.
+
+## R32: authenticated read-only profile receipt
+
+Management opcode 0x21e accepts only a run ID and returns a 264-byte immutable receipt (version/run, pinned runtime SHA-256, legacy snapshot SHA-256, extension SHA-256, 160-byte terminal extension). Existing admin HMAC request gate and quarantine restrictions apply; no live MMIO or new execution is performed. The CLI `linux-direct15-profile-snapshot` verifies the pinned diagnostic identity, the legacy snapshot/lifecycle, extension hash, CRC and cross-counter consistency, then rereads status. This identifies the device report within the management session, not hardware attestation. No new START or asset staging command, no web polling, and no physical deployment are introduced.

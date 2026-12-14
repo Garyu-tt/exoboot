@@ -366,6 +366,13 @@ void exo_usb_admin_set_r228(bool (*can_start)(void),bool (*quarantined)(void),
 #ifdef EXO_R228_PROFILE14_LAB
 static bool (*admin_linux_direct14_can_start)(void);
 static bool (*admin_linux_direct14_quarantined)(void);
+#ifdef EXO_R228_PROFILE15_PROFILE
+static size_t (*admin_linux_direct15_profile)(u32,u8 *,size_t);
+void exo_usb_admin_set_linux_direct15_profile(size_t (*read)(u32,u8 *,size_t))
+{
+    admin_linux_direct15_profile=read;
+}
+#endif
 static size_t (*admin_linux_direct14_status)(u8 *out,size_t capacity);
 static size_t (*admin_linux_direct14_read)(u32 run_id,u32 offset,u32 words,
                                           u8 *out,size_t capacity);
@@ -618,6 +625,17 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
             }
             *st=ML_DENIED;
         }break;
+    case MA_LINUX_DIRECT15_PROFILE:
+#ifdef EXO_R228_PROFILE15_PROFILE
+        if(n==8){
+            u32 run_id=exo_cmd_get(q+4);
+            size_t bytes=admin_linux_direct15_profile?
+                admin_linux_direct15_profile(run_id,out,MEAPI_MUX_PAYLOAD-12):0;
+            if(bytes==264){*st=ML_OK;*a=1;*b=264;return bytes;}
+            *st=ML_DENIED;
+        }
+#endif
+        break;
     case MA_TELEMETRY_HISTORY:
         if(n==20){
             /* Decode all arguments before writing the aliased reply buffer. */

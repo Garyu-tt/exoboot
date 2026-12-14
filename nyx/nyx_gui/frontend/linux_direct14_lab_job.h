@@ -268,6 +268,27 @@ static size_t _exo_linux_direct14_read(u32 run_id,u32 offset,u32 words,
     return 4u*words;
 }
 
+#ifdef EXO_R228_PROFILE15_PROFILE
+/* Immutable terminal receipt; never read live shared memory here. */
+static size_t _exo_linux_direct15_profile_read(u32 run_id,u8 *out,size_t capacity)
+{
+    const struct exo_linux_direct14_job *j=&exo_linux_direct14_job;
+    if(!out || capacity<264 || !run_id || run_id!=j->run_id ||
+       j->state!=LINUX_DIRECT14_LAB_COMPLETE || j->verdict!=LINUX_DIRECT14_LAB_PASS ||
+       exo_linux_direct14_quarantined || j->flags!=0xfe ||
+       !j->profile_ready || j->mailbox_words!=LINUX_DIRECT14_SNAPSHOT_WORDS ||
+       memcmp(j->runtime_sha,linux_direct14_runtime_sha256,32))
+        return 0;
+    exo_cmd_put(out,1);exo_cmd_put(out+4,run_id);
+    memcpy(out+8,j->runtime_sha,32);
+    memcpy(out+40,j->snapshot_sha,32);
+    memcpy(out+72,j->profile_sha,32);
+    for(unsigned i=0;i<LD15_PROFILE_WORDS;i++)
+        exo_cmd_put(out+104+4*i,j->profile[i]);
+    return 264;
+}
+#endif
+
 static int _exo_linux_direct14_cache_maintenance(u32 op,u32 failure)
 {
     enum exo_p0_wait_result result=bpmp_p0_cache_maintenance_checked(op,

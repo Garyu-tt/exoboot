@@ -5939,6 +5939,9 @@ void nyx_load_and_run()
 	exo_usb_admin_set_linux_direct14(_exo_linux_direct14_can_start,
 		_exo_linux_direct14_is_quarantined,
 		_exo_linux_direct14_status,_exo_linux_direct14_read);
+#ifdef EXO_R228_PROFILE15_PROFILE
+    exo_usb_admin_set_linux_direct15_profile(_exo_linux_direct15_profile_read);
+#endif
 #endif
 	_exo_passive_load();
 	// Gui loop.
