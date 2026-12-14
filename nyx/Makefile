@@ -134,11 +134,15 @@ endif
 CUSTOMDEFINES += -DEXO_R228_PROFILE14_LAB -DEXO_BPMP_P0_OBSERVER
 endif
 # Fixed128 is a separate asset selection, not an implicit upgrade of V4.
+# Do not silently emit the V4 image for an invalid explicit selector.
+EXO_R228_PROFILE15_FIXED128 ?= 0
 ifeq ($(EXO_R228_PROFILE15_FIXED128),1)
 ifneq ($(EXO_R228_PROFILE15_NATIVE),1)
 $(error EXO_R228_PROFILE15_FIXED128 requires EXO_R228_PROFILE15_NATIVE=1)
 endif
 CUSTOMDEFINES += -DEXO_R228_PROFILE15_FIXED128
+else ifneq ($(EXO_R228_PROFILE15_FIXED128),0)
+$(error EXO_R228_PROFILE15_FIXED128 must be 0 or 1)
 endif
 # Profile15 layers the heapless native runtime on the checked cache/MMU,
 # thermal and A/B trial lifecycle.  Its compiler selectors deliberately reuse
