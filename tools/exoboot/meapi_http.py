@@ -31,12 +31,14 @@ def ppm_to_png(frame):
             +png_chunk(b"IDAT",zlib.compress(rows,3))+png_chunk(b"IEND",b""))
 
 class GatewayView:
-    def __init__(self,demo=False,headless=False):
+    def __init__(self,demo=False,headless=False,runtime_profile=False):
         self.lock=threading.Lock();self.changed=threading.Condition(self.lock);self.revision=0
         self.demo=demo;self.headless=headless;self.message="Waiting for USB session";self.epoch=0;self.online=False;self.frame=None
         self.control_session=None;self.input_supported=False
         self.number=0;self.cached=None
         self.telemetry_data=None;self.telemetry_at=None
+        self.runtime_profile_enabled=bool(runtime_profile and not demo)
+        self.runtime_profile=None
     def _changed(self):
         self.revision+=1;self.changed.notify_all()
     def set_message(self,message):
@@ -44,7 +46,7 @@ class GatewayView:
     def reset(self,epoch):
         with self.lock:
             self.epoch=epoch;self.online=False;self.frame=None;self.cached=None;self.number=0;self.input_supported=False
-            self.telemetry_data=None;self.telemetry_at=None;self._changed()
+            self.telemetry_data=None;self.telemetry_at=None;self.runtime_profile=None;self._changed()
     def connected(self,epoch,browser_input=False):
         with self.lock:
             if self.epoch==epoch:
@@ -61,12 +63,26 @@ class GatewayView:
             if self.online and self.epoch==epoch:
                 self.telemetry_data=data
                 self.telemetry_at=time.monotonic() if data is not None else None
+    def publish_runtime_profile(self,epoch,data):
+        # USB owner supplies an already validated terminal receipt.
+        # Decimal strings preserve all 64 bits in the browser.
+        with self.lock:
+            if not self.online or self.epoch!=epoch or not self.runtime_profile_enabled:return
+            self.runtime_profile=None if data is None else {
+                "source":data["source"],"run_id":data["run_id"],
+                "runtime_sha256":data["runtime_sha256"],
+                "extension_sha256":data["extension_sha256"],
+                "hit_attempt_percent":data["hit_attempt_percent"],
+                "counters":{k:str(v) for k,v in data["counters"].items()},
+                "scope":"completed ELF4 job, not live load"}
     def telemetry(self):
         with self.lock:
             age=round((time.monotonic()-self.telemetry_at)*1000) if self.telemetry_at is not None else None
             available=self.online and age is not None and age<15000 and self.telemetry_data is not None
             return {"api_version":1,"epoch":self.epoch,"available":bool(available),
-                    "age_ms":age,"snapshot":self.telemetry_data if available else None}
+                    "age_ms":age,"snapshot":self.telemetry_data if available else None,
+                    "runtime_profile_enabled":self.runtime_profile_enabled,
+                    "runtime_profile":self.runtime_profile if self.online else None}
     def _status_locked(self):
         frame=self.frame
         panel=self.control_session.power if self.control_session is not None else None

@@ -12,11 +12,11 @@ from meapi_kvm_pad import PadState
 from meapi_kvm_power import PowerPanel
 
 class Gateway:
-    def __init__(self,port,vid=None,pid=None,key=None,demo=False,worker_fn=worker):
+    def __init__(self,port,vid=None,pid=None,key=None,demo=False,worker_fn=worker,runtime_profile=False):
         self.port=port;self.vid=vid;self.pid=pid;self.key=key;self.demo=demo
         self.stop=threading.Event();self.commands=queue.Queue(8);self.frames=queue.Queue(1)
         self.pad=PadState();self.power=PowerPanel()
-        self.view=GatewayView(demo=demo,headless=True)
+        self.view=GatewayView(demo=demo,headless=True,runtime_profile=runtime_profile)
         self.session=SessionState(self.commands,self.frames,self.pad,self.power,self.view)
         self.worker_fn=worker_fn;self.http=None;self.thread=None
     def notify(self,message):
@@ -67,6 +67,7 @@ def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--demo",action="store_true",help="synthetic local session, no hardware access")
     p.add_argument("--port",type=int,default=8765)
+    p.add_argument("--runtime-profile",action="store_true",help="read terminal diagnostic receipt once per USB session")
     p.add_argument("--vid",type=lambda s:int(s,0))
     p.add_argument("--pid",type=lambda s:int(s,0))
     p.add_argument("--key",type=Path)
@@ -81,7 +82,7 @@ def main(argv=None):
         try:key=a.key.read_bytes()
         except OSError:p.error("cannot read key file")
         if len(key)!=32:p.error("expected 32-byte key")
-    app=Gateway(a.port,a.vid,a.pid,key,a.demo)
+    app=Gateway(a.port,a.vid,a.pid,key,a.demo,runtime_profile=a.runtime_profile)
     requested_shutdown=False
     def shutdown(*_):
         nonlocal requested_shutdown

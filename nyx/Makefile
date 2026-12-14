@@ -143,6 +143,13 @@ $(error EXO_R228_PROFILE14_LAB cannot be combined with EXO_R228_PROFILE7_LAB)
 endif
 CUSTOMDEFINES += -DEXO_R228_PROFILE14_LAB -DEXO_BPMP_P0_OBSERVER
 endif
+# Live collection is a separate compile-only trial candidate.
+ifeq ($(EXO_R228_PROFILE15_LIVE),1)
+ifneq ($(EXO_R228_PROFILE15_PROFILE),1)
+$(error EXO_R228_PROFILE15_LIVE requires EXO_R228_PROFILE15_PROFILE=1)
+endif
+CUSTOMDEFINES += -DEXO_R228_PROFILE15_LIVE
+endif
 # Instrumented Runtime is an independent, unconfirmed candidate.
 ifeq ($(EXO_R228_PROFILE15_PROFILE),1)
 ifneq ($(EXO_R228_PROFILE15_NATIVE),1)

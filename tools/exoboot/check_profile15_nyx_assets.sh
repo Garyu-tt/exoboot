@@ -9,7 +9,7 @@ inspector=$1
 selected=$2
 image=$3
 case "$selected" in
-    native-v4|native-fixed128|native-profile) ;;
+    native-v4|native-fixed128|native-profile|native-live) ;;
     *) echo "Unknown Profile15 variant: $selected" >&2; exit 2 ;;
 esac
 test -s "$image"
@@ -23,7 +23,7 @@ for suffix in .bin .bin.part; do
         echo "Linked Nyx is missing $wanted" >&2
         exit 1
     fi
-    for other in native-v4 native-fixed128 native-profile; do
+    for other in native-v4 native-fixed128 native-profile native-live; do
         [ "$other" = "$selected" ] && continue
         unwanted="skrillex/linux-direct-elf4-${other}${suffix}"
         if grep -Fxq -- "$unwanted" "$paths"; then

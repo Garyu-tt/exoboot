@@ -5,6 +5,36 @@
   const interval = $("telemetry-interval"), exportButton = $("telemetry-export");
   if (!grid || !status || !interval || !exportButton) return;
   let schema = null, epoch = null, rows = new Map(), timer, active = null, generation = 0;
+  const runtimeGrid=$("runtime-grid"), runtimeState=$("runtime-state");
+  const runtimeFields={calls:"Runner calls",retired:"Guest instructions",native_blocks:"Native blocks",
+    cache_hits:"Successful cache hits",hit_attempts:"Hit attempts",miss_attempts:"Miss attempts",
+    emitted_blocks:"Emitted blocks",emitted_bytes:"Emitted bytes",replaced_slots:"Replaced slots",
+    full_syncs:"Full cache syncs",short_syncs:"Short ISB syncs",occupied_slots:"Occupied slots",
+    resident_code_bytes:"Resident code bytes",peak_slots:"Peak occupied slots",peak_code_bytes:"Peak code bytes"};
+  function clearRuntime(message){
+    if(runtimeGrid&&runtimeState){runtimeGrid.replaceChildren();runtimeState.textContent=message}
+  }
+  function renderRuntime(data){
+    clearRuntime(data.runtime_profile_enabled?"No verified terminal receipt":"Diagnostic polling disabled");
+    if(!runtimeGrid||!runtimeState)return;
+    const p=data.runtime_profile;
+    if(!data.runtime_profile_enabled||!p||p.source!=="authenticated-meapi-terminal-receipt"||
+      p.run_id!==1||p.runtime_sha256!=="bfb110761c61edf4eecc09a7b470040e9e8704d3c3967026eb0de6009142e493"||
+      !/^[0-9a-f]{64}$/.test(p.extension_sha256)||!p.counters)return;
+    for(const k of Object.keys(runtimeFields)){
+      const v=p.counters[k];
+      if(typeof v!=="string"||! /^(0|[1-9][0-9]{0,19})$/.test(v)||BigInt(v)>18446744073709551615n)return;
+    }
+    const percent=p.hit_attempt_percent;
+    if(percent!==null&&(!Number.isFinite(percent)||percent<0||percent>100))return;
+    runtimeState.textContent="Completed job "+p.run_id+" · verified receipt · not live";
+    function item(name,value){
+      const card=document.createElement("article"),title=document.createElement("h3"),val=document.createElement("strong");
+      card.className="telemetry-card";title.textContent=name;val.textContent=value;card.append(title,val);runtimeGrid.append(card);
+    }
+    item("Hit attempt ratio",percent===null?"N/A":percent.toFixed(2)+"%");
+    for(const [k,name] of Object.entries(runtimeFields))item(name,BigInt(p.counters[k]).toLocaleString());
+  }
   const names = ["SoC temperature","Battery voltage","Battery current","Battery net power",
     "Last UI work","PCB temperature","CPU clock","System clock","EMC clock",
     "Fan command","Fan tachometer","Firmware heap used","Firmware heap span","Configured DRAM","VPR",
@@ -16,6 +46,7 @@
   function clear(message) {
     epoch=null; schema=null; rows.clear(); grid.replaceChildren(); status.textContent=message;
     exportButton.disabled=true;
+    clearRuntime(message);
   }
   function graph(row) {
     const c=row.canvas, ctx=c.getContext("2d"); if(!ctx)return;
@@ -69,6 +100,7 @@
   }
   function render(data,s) {
     if(epoch!==data.epoch || (s && schema!==s.version)){clear("New device session or schema");epoch=data.epoch;schema=s?.version??null}
+    renderRuntime(data);
     if(!s){status.textContent="Telemetry unavailable or expired";exportButton.disabled=true;
       for(const row of rows.values()){row.value.textContent="N/A";row.state.textContent="No current sample"}return}
     status.textContent="Device telemetry · cached "+Math.max(0,Math.round(data.age_ms/1000))+" s ago";

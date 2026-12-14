@@ -7,6 +7,7 @@ from meapi_screen import reply
 from usb_snapshot import select_interface
 from meapi_telemetry import decode_snapshot, decode_snapshot_page, decode_history, METRICS
 from skrillex_profiler import profile_snapshot
+from skrillex_profile_bus import decode_terminal_profile
 
 def sign(key,nonce,gen,seq,body):
     if len(key)!=32 or len(nonce)!=32 or not 4<=len(body)<=480:
@@ -70,6 +71,8 @@ LINUX_DIRECT14_VERSION=1
 LINUX_DIRECT14_DIAGNOSTIC_VERSION=2
 LINUX_DIRECT14_CACHE_V3_VERSION=3
 LINUX_DIRECT15_NATIVE_VERSION=4
+LD15_PROFILE_RUNTIME_SHA=bytes.fromhex(
+    "bfb110761c61edf4eecc09a7b470040e9e8704d3c3967026eb0de6009142e493")
 LINUX_DIRECT14_DIAGNOSTIC_PROGRESS_PHASE_MAX=16
 LINUX_DIRECT14_CACHE_V3_PROGRESS_PHASE_MAX=19
 LINUX_DIRECT14_TIMEOUT_MS=600000
@@ -624,6 +627,34 @@ class Client:
             LINUX_DIRECT15_NATIVE_REPORT_CRC32C)
         result["profiler"]=profile_snapshot(result)
         return result
+    def linux_direct15_profile_status(self):
+        return self._linux_direct14_status(LINUX_DIRECT15_NATIVE_VERSION,
+            LD15_PROFILE_RUNTIME_SHA,True)
+    def linux_direct15_profile_snapshot(self):
+        result=self._linux_direct14_snapshot(
+            self.linux_direct15_profile_status,True,
+            LINUX_DIRECT14_CACHE_V3_PROGRESS_PHASE_MAX,
+            "page-fault-elf4-native-profile",LINUX_DIRECT15_NATIVE_REPORT_SHA,
+            LINUX_DIRECT15_NATIVE_REPORT_CRC32C)
+        status=result["status"]
+        if not result["strict_content_pass"] or not result["lifecycle_pass"]:
+            raise ValueError("profile requires successful terminal report")
+        st,version,size,data=self.request(words(0x21e,status["run_id"]))
+        if (st,version,size,len(data))!=(0,1,264,264):
+            raise ValueError("invalid profile receipt envelope")
+        if (struct.unpack_from("<2I",data)!=(1,status["run_id"]) or
+            data[8:40]!=LD15_PROFILE_RUNTIME_SHA or
+            data[40:72].hex()!=status["snapshot_sha256"] or
+            hashlib.sha256(data[104:]).digest()!=data[72:104]):
+            raise ValueError("profile receipt identity mismatch")
+        profile=decode_terminal_profile(data[104:],struct.pack("<137I",*result["words"]))
+        if self.linux_direct15_profile_status()!=status:
+            raise ValueError("profile status changed during receipt read")
+        profile.update(source="authenticated-meapi-terminal-receipt",
+            runtime_sha256=data[8:40].hex(),run_id=status["run_id"],
+            qualification="device-report-not-independent-hardware-qualification")
+        result["runtime_profile"]=profile
+        return result
     def ab_status(self):
         st,version,size,data=self.request(words(0x20f))
         if (version,size,len(data))!=(1,96,96):
@@ -984,6 +1015,7 @@ def main():
     s.add_parser("linux-direct15-native-start")
     s.add_parser("linux-direct15-native-status")
     s.add_parser("linux-direct15-native-snapshot")
+    s.add_parser("linux-direct15-profile-snapshot")
     s.add_parser("abort")
     s.add_parser("reload")
     s.add_parser("reboot")
@@ -1137,6 +1169,9 @@ def main():
         elif a.cmd=="linux-direct15-native-status":
             import json
             print(json.dumps(c.linux_direct15_native_status(),sort_keys=True))
+        elif a.cmd=="linux-direct15-profile-snapshot":
+            import json
+            print(json.dumps(c.linux_direct15_profile_snapshot(),sort_keys=True))
         elif a.cmd=="linux-direct15-native-snapshot":
             import json
             print(json.dumps(c.linux_direct15_native_snapshot(),sort_keys=True))

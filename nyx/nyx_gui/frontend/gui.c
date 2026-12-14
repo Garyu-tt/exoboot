@@ -4850,6 +4850,43 @@ static lv_obj_t *exo_home_graph[EXO_HOME_METRICS], *exo_home_value[EXO_HOME_METR
 static lv_obj_t *exo_home_heap, *exo_home_perf, *exo_home_poll;
 static u32 exo_home_last_frame;
 static lv_obj_t *exo_home_hw, *exo_home_storage, *exo_connections_telemetry;
+#ifdef EXO_R228_PROFILE15_PROFILE
+static lv_obj_t *exo_home_runtime[15], *exo_home_runtime_ratio;
+static const char *const exo_runtime_names[15]={"Runner calls","Guest instructions","Native blocks",
+    "Cache hits","Hit attempts","Miss attempts","Emitted blocks","Emitted bytes","Replaced slots",
+    "Full syncs","Short ISB syncs","Occupied slots","Resident code bytes","Peak slots","Peak code bytes"};
+static void _exo_runtime_decimal(char out[21],u64 v)
+{
+    char rev[20];unsigned n=0;
+    do{rev[n++]=(char)('0'+v%10u);v/=10u;}while(v);
+    for(unsigned i=0;i<n;i++)out[i]=rev[n-1-i];
+    out[n]=0;
+}
+static void _exo_home_render_runtime(void)
+{
+    const struct exo_linux_direct14_job *j=&exo_linux_direct14_job;
+    bool valid=j->profile_ready&&j->state==LINUX_DIRECT14_LAB_COMPLETE&&
+        j->verdict==LINUX_DIRECT14_LAB_PASS&&!exo_linux_direct14_quarantined&&j->flags==0xfe;
+    for(unsigned i=0;i<15;i++){
+        if(!exo_home_runtime[i])continue;
+        char num[21],text[80];
+        if(valid)_exo_runtime_decimal(num,ld15_profile_counter(j->profile,i));
+        else memcpy(num,"N/A",4);
+        s_printf(text,"%s: %s",exo_runtime_names[i],num);
+        _exo_status_set_text(exo_home_runtime[i],text);
+    }
+    if(exo_home_runtime_ratio){
+        char text[80];
+        u64 hits=valid?ld15_profile_counter(j->profile,4):0;
+        u64 misses=valid?ld15_profile_counter(j->profile,5):0;
+        if(valid&&hits<=UINT64_MAX-misses&&hits+misses&&hits<=UINT64_MAX/10000u){
+            u32 ratio=(u32)(hits*10000u/(hits+misses));
+            s_printf(text,"Hit attempts: %u.%02u%% | completed job",ratio/100u,ratio%100u);
+        }else s_printf(text,valid?"Hit attempt ratio: N/A":"No verified terminal receipt");
+        _exo_status_set_text(exo_home_runtime_ratio,text);
+    }
+}
+#endif
 
 static void _exo_link_render(void)
 {
@@ -5024,6 +5061,9 @@ static void _exo_home_render(void)
 	         pad_poll_timing.gap_us, touch_poll_timing.gap_us, remote_poll_timing.gap_us);
 	_exo_status_set_text(exo_home_poll, text);
 	_exo_home_render_storage();
+#ifdef EXO_R228_PROFILE15_PROFILE
+    _exo_home_render_runtime();
+#endif
 	if (exo_home_hw)
 	{
 		char cpu[24], sys[24], emc[24], pcb[24], fan[24], rpm[24];
@@ -5207,6 +5247,18 @@ static void _exo_home_create(lv_obj_t *parent, const char *version)
 	exo_home_poll = _exo_root_text(parent, "Input: waiting for sample", &exo_row_text, 622, 380, 376);
 	exo_home_hw = _exo_root_text(parent, "Clocks / PCB: waiting for sample", &exo_row_text, 622, 465, 376);
 	_exo_root_text(parent, "CPU/GPU load and total RAM usage: unavailable. Battery power is not total system power.", &exo_sub, 622, 575, 376);
+#ifdef EXO_R228_PROFILE15_PROFILE
+    /* Separate terminal statistics below live hardware widgets. */
+    lv_page_set_scrl_height(parent, 1080);
+    _exo_root_text(parent, "Skrillex Runtime / last completed ELF4 job", &exo_row_text, 24, 670, 974);
+    exo_home_runtime_ratio = _exo_root_text(parent, "No verified terminal receipt", &exo_sub, 24, 708, 974);
+    for(unsigned i=0;i<15;i++){
+        int x=i<8?24:522;
+        int y=750+(int)(i%8)*36;
+        exo_home_runtime[i]=_exo_root_text(parent,"N/A",&exo_sub,x,y,470);
+    }
+    _exo_root_text(parent,"Terminal statistics, not live CPU/GPU load. Code bytes are not total RAM usage.",&exo_sub,24,1040,974);
+#endif
 }
 
 static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
@@ -5939,6 +5991,9 @@ void nyx_load_and_run()
 	exo_usb_admin_set_linux_direct14(_exo_linux_direct14_can_start,
 		_exo_linux_direct14_is_quarantined,
 		_exo_linux_direct14_status,_exo_linux_direct14_read);
+#ifdef EXO_R228_PROFILE15_PROFILE
+    exo_usb_admin_set_linux_direct15_profile(_exo_linux_direct15_profile_read);
+#endif
 #endif
 	_exo_passive_load();
 	// Gui loop.

@@ -37,6 +37,8 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
     telemetry_view=getattr(session,'view',None)
     telemetry_read=getattr(client,'telemetry_snapshot',None)
     telemetry_due=clock()
+    profile_due=clock()
+    profile_done=False
     pad_service=PadService(pad) if pad is not None and rev>=45 else None
     if pad is not None:pad.enable(pad_service is not None)
     if rev>=46 and grab is download:
@@ -89,6 +91,17 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
                     # Older firmware or malformed optional data: keep KVM alive.
                     telemetry_view.publish_telemetry(epoch,None)
                     telemetry_due=clock()+30
+        if (telemetry_view is not None and getattr(telemetry_view,"runtime_profile_enabled",False)
+                and not profile_done and clock()>=profile_due):
+            epoch,online,_=session.snapshot()
+            if online:
+                try:
+                    data=client.linux_direct15_profile_snapshot()["runtime_profile"]
+                    telemetry_view.publish_runtime_profile(epoch,data)
+                    profile_done=True
+                except (CommandRejected,ValueError):
+                    telemetry_view.publish_runtime_profile(epoch,None)
+                    profile_due=clock()+30
         delay=max(0,min_interval-(clock()-start))
         if not pad_service:stop.wait(delay)
         else:
@@ -154,6 +167,7 @@ def main():
     p.add_argument("--pid",required=True,type=lambda s:int(s,0))
     p.add_argument("--key",required=True,type=Path)
     p.add_argument("--http-port",type=int,help="optional loopback web console")
+    p.add_argument("--runtime-profile",action="store_true",help="read terminal diagnostic receipt once per USB session")
     a=p.parse_args()
     if not 0<a.vid<65535 or not 0<a.pid<65535:p.error("invalid USB identity")
     key=a.key.read_bytes()
@@ -170,7 +184,7 @@ def main():
     view=None;gateway=None
     if a.http_port is not None:
         from meapi_http import GatewayView,start_gateway,stop_gateway
-        view=GatewayView()
+        view=GatewayView(runtime_profile=a.runtime_profile)
     session=SessionState(commands,frames,pad,power,view);displayed_epoch=-1
     from tkinter import messagebox
     powerbar=tk.Frame(root);powerbar.pack(fill="x")

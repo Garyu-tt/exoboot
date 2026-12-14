@@ -35,5 +35,9 @@
 <div class="form-row"><label for="telemetry-interval">Display refresh</label><select id="telemetry-interval"><option value="2">2 s</option><option value="5" selected>5 s</option><option value="10">10 s</option></select><button class="secondary" type="button" id="telemetry-export" disabled>Export CSV</button></div></div>
 <p class="muted">Last 60 observations collected in this browser session. Refresh reads the gateway cache; it does not change sensor sampling. Battery net power is not total system power.</p>
 <div id="telemetry-grid" class="telemetry-grid"></div></section>
+<section class="panel telemetry-panel" aria-labelledby="runtime-title">
+<div class="section-head"><div><p class="eyebrow">SKRILLEX / TERMINAL RECEIPT</p><h2 id="runtime-title">Runtime performance</h2><p class="muted" id="runtime-state" role="status">No diagnostic receipt</p></div></div>
+<p class="muted">Last completed ELF4 job, not live CPU/GPU load. Counters are exact 64-bit decimal values. Code bytes are not total RAM usage.</p>
+<div id="runtime-grid" class="telemetry-grid"></div></section>
 </main><footer>EXOBOOT / MEAPI R59 <span>Local observer В· No external services</span></footer>
 </body></html>
