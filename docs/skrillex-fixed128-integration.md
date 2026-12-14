@@ -13,3 +13,7 @@ Build Exoboot with `EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROF
 ## R27: read-only runtime profiler
 
 The existing `linux-direct15-native-snapshot` CLI command includes a `profiler` object; use `--profile15-fixed128` for the fixed-cache candidate. The profiler requires a verified immutable snapshot and successful job lifecycle. Job instructions per second includes firmware management time, not isolated A57 throughput. Configured arena capacity is not arena occupancy. Cache hits, misses, native blocks and synchronization counts/times remain null until a separately qualified instrumented runtime can export them. No runtime image or report ABI was changed, and no automatic USB polling or browser/GUI display is introduced in this revision.
+
+## R28: instrumented native-cache candidate (not deployed)
+
+Skrillex [PR #1272](https://github.com/Garyu-tt/skrillex/pull/1272), candidate HEAD `9a7b4f4b1c4a4c693c1b261db229db07a7268f2e`, adds opt-in `SKR_X64_NATIVE_PROFILE` per-call counters for native-path attempts, emitted blocks/bytes, slot replacement, full D/I maintenance and same-PE ISB, plus occupancy gauges. Ordinary Profile15 builds remain pinned to cb07058c and the existing binary digests. No transport is defined for the new diagnostic C ABI yet. Do not repin or expose these as measured device values until separately qualified runtime export and host validation exist. Hosted AArch64 CI is requested, not evidence of device execution.
