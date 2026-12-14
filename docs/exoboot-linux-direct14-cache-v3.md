@@ -118,3 +118,19 @@ recorded checkout commit and PR head independently. This archive contains
 neither the Skrillex runtime nor deployment approval. A valid checksum
 does not establish a physical STOP, recovery, guest boot, or permission
 to stage or activate a trial.
+
+To compare this Nyx package with the separate Skrillex CI ZIP without
+unpacking either, use the pinned local verifier:
+
+```sh
+python3 tools/exoboot/verify_profile14_v31_pair.py "$nyx_zip" "$skrillex_zip" \
+  --nyx-zip-sha "$nyx_artifact_sha" --runtime-zip-sha "$skrillex_artifact_sha" \
+  --head "$exoboot_head" --checkout "$exoboot_checkout" \
+  --run "$exoboot_workflow_run" --attempt "$exoboot_run_attempt"
+```
+
+Get the archive hashes independently from the corresponding Actions runs,
+and verify the Exoboot checkout/PR head relationship in GitHub. The
+Skrillex CI archive still calls its selected member v3; only the pinned
+v3.1 content is accepted. The verifier emits build-only provenance. It
+does not extract or run either image or approve any hardware operation.

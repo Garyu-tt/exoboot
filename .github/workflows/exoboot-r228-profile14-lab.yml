@@ -35,6 +35,8 @@ on:
       - 'tests/test_linux_direct14_diagnostic_source.py'
       - 'tests/test_meapi_linux_direct14_cache_v3.py'
       - 'tests/test_linux_direct14_cache_v3_source.py'
+      - 'tests/test_linux_direct14_v31_pair.py'
+      - 'tools/exoboot/verify_profile14_v31_pair.py'
       - 'tools/exoboot/meapi_admin.py'
   pull_request:
     paths:
@@ -71,6 +73,8 @@ on:
       - 'tests/test_linux_direct14_diagnostic_source.py'
       - 'tests/test_meapi_linux_direct14_cache_v3.py'
       - 'tests/test_linux_direct14_cache_v3_source.py'
+      - 'tests/test_linux_direct14_v31_pair.py'
+      - 'tools/exoboot/verify_profile14_v31_pair.py'
       - 'tools/exoboot/meapi_admin.py'
 permissions:
   contents: read
@@ -110,7 +114,7 @@ jobs:
             tests.test_meapi_linux_direct14_diagnostic \
             tests.test_linux_direct14_diagnostic_source \
             tests.test_meapi_linux_direct14_cache_v3 \
-            tests.test_linux_direct14_cache_v3_source -v
+            tests.test_linux_direct14_cache_v3_source tests.test_linux_direct14_v31_pair -v
       - name: GCC and Clang sanitizers
         shell: bash
         run: |
