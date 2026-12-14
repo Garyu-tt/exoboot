@@ -12,3 +12,22 @@ This stack preserves trial hold and checked-power requirements. Both ARM
 builds and the old default, Profile7 and Profile14 qualification jobs
 must pass together. A build or host test does not qualify deployment,
 reset recovery, or execution on a physical Switch.
+
+## Verify a downloaded build-only artifact
+
+Keep the archive intact. Obtain the expected ZIP SHA-256, PR head, checkout
+commit, run ID and attempt independently from the exact GitHub Actions run,
+not from the ZIP. For a pull request, check that the checkout commit is the
+recorded merge preview of the expected base and PR head.
+
+```sh
+python3 tools/exoboot/verify_profile15_candidate.py "$zip" \
+  --archive-sha "$artifact_sha256" --variant native-fixed128 \
+  --head "$pr_head_sha" --checkout "$checkout_sha" \
+  --run "$workflow_run_id" --attempt "$attempt"
+```
+
+Select `native-v4` for the corresponding V4 artifact. The verifier never
+extracts files or touches a device. Success only checks the integrity and
+build-only identity of the artifact. It does not approve installation,
+trial activation, hardware recovery, or guest boot.

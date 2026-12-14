@@ -11,6 +11,7 @@ on:
       - 'tests/test_linux_direct14*.py'
       - 'tools/exoboot/meapi_admin.py'
       - 'tools/exoboot/check_profile15_nyx_assets.sh'
+      - 'tools/exoboot/verify_profile15_candidate.py'
   pull_request:
     paths:
       - '.github/workflows/exoboot-profile15-native.yml'
@@ -22,6 +23,7 @@ on:
       - 'tests/test_linux_direct14*.py'
       - 'tools/exoboot/meapi_admin.py'
       - 'tools/exoboot/check_profile15_nyx_assets.sh'
+      - 'tools/exoboot/verify_profile15_candidate.py'
 permissions:
   contents: read
 jobs:
