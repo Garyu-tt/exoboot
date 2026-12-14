@@ -100,6 +100,56 @@ class LinuxDirect14Admin(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "completed state"):
                     client.linux_direct15_native_status()
 
+    def test_native_start_validates_selected_asset_before_start(self):
+        from meapi_admin import (LD14_ASSET_VERSION, LD15_FIXED128_RUNTIME_SHA,
+                                 LD15_NATIVE_RUNTIME_SHA,
+                                 LINUX_DIRECT14_TIMEOUT_MS,
+                                 LINUX_DIRECT15_NATIVE_VERSION)
+        version = LINUX_DIRECT15_NATIVE_VERSION
+        idle = struct.pack("<2I", version, 1) + bytes(292)
+        for fixed, selected, other in (
+            (False, LD15_NATIVE_RUNTIME_SHA, LD15_FIXED128_RUNTIME_SHA),
+            (True, LD15_FIXED128_RUNTIME_SHA, LD15_NATIVE_RUNTIME_SHA),
+        ):
+            cases = (
+                ("ready", 2, 0, 0, 0, 3, selected, selected, None),
+                ("other variant", 2, 0, 0, 0, 3, other, other, "asset status"),
+                ("bad readback", 2, 0, 0, 0, 3, selected, other, "asset status"),
+                ("not all ready", 2, 0, 0, 0, 1, selected, selected, "not ready"),
+                ("missing", 1, 0, 0, 0, 1, selected, bytes(32), "not ready"),
+                ("staging active", 2, 1, 1, 4096, 3, selected, selected, "asset status"),
+            )
+            for name, canonical, session, active, received, flags, expected, observed, error in cases:
+                with self.subTest(fixed=fixed, case=name):
+                    trace = []
+                    asset = struct.pack("<8I", LD14_ASSET_VERSION, 1, canonical,
+                                        session, active, received, 0x200000, flags)
+                    asset += expected + observed
+
+                    def exchange(packet, _seq):
+                        opcode, arg = struct.unpack_from("<2I", packet, 24)
+                        trace.append(opcode)
+                        if opcode == 0x21a:
+                            return 0, version, 300, idle
+                        if opcode == 0x214:
+                            self.assertEqual(arg, 1)
+                            return 0, LD14_ASSET_VERSION, 96, asset
+                        self.assertEqual((opcode, arg), (0x219, version))
+                        self.assertIsNone(error, "START must not be sent on refusal")
+                        return 0, version, LINUX_DIRECT14_TIMEOUT_MS, b""
+
+                    client = Client(exchange, b"k" * 32, 7, profile15_fixed128=fixed)
+                    client.nonce = b"n" * 32
+                    if error:
+                        with self.assertRaisesRegex(ValueError, error):
+                            client.linux_direct15_native_start()
+                        self.assertEqual(trace, [0x21a, 0x214])
+                    else:
+                        result = client.linux_direct15_native_start()
+                        self.assertTrue(result["accepted"])
+                        self.assertFalse(result["linux_boot"])
+                        self.assertEqual(trace, [0x21a, 0x214, 0x219])
+
     def test_exact_content_verifier(self):
         values=exact_snapshot()
         self.assertEqual(hashlib.sha256(struct.pack("<87I",*values[:87])).digest(),
