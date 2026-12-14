@@ -13,3 +13,15 @@ Build Exoboot with `EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROF
 ## R27: read-only runtime profiler
 
 The existing `linux-direct15-native-snapshot` CLI command includes a `profiler` object; use `--profile15-fixed128` for the fixed-cache candidate. The profiler requires a verified immutable snapshot and successful job lifecycle. Job instructions per second includes firmware management time, not isolated A57 throughput. Configured arena capacity is not arena occupancy. Cache hits, misses, native blocks and synchronization counts/times remain null until a separately qualified instrumented runtime can export them. No runtime image or report ABI was changed, and no automatic USB polling or browser/GUI display is introduced in this revision.
+
+## R28: instrumented native-cache candidate (not deployed)
+
+Skrillex [PR #1272](https://github.com/Garyu-tt/skrillex/pull/1272), candidate HEAD `9a7b4f4b1c4a4c693c1b261db229db07a7268f2e`, adds opt-in `SKR_X64_NATIVE_PROFILE` per-call counters for native-path attempts, emitted blocks/bytes, slot replacement, full D/I maintenance and same-PE ISB, plus occupancy gauges. Ordinary Profile15 builds remain pinned to cb07058c and the existing binary digests. No transport is defined for the new diagnostic C ABI yet. Do not repin or expose these as measured device values until separately qualified runtime export and host validation exist. Hosted AArch64 CI is requested, not evidence of device execution.
+
+## R29: diagnostic performance bus
+
+Skrillex #1272 candidate adds a lease-protected session snapshot of 136 bytes: four little-endian u32 header fields (magic SFP1, version 1, size, saturation flags), followed by 15 u64 counters/gauges. The offline host decoder `python tools/exoboot/skrillex_profile_bus.py record.bin` validates bounds and labels the input unverified. It does not poll the device or modify the legacy 137-word report. The next integration must bind the snapshot to the runtime digest and authenticated run identity. Current runtime pins remain unchanged.
+
+## R30: terminal mailbox extension
+
+Instrumented Skrillex build variant `cache-native-profile` writes a separate 160-byte record at mailbox +0x400 (runtime +0x1400), within the existing non-cacheable mailbox page. It clears the extension on entry, publishes only after a passing report and before STOP, with magic written last. Header: LDP1, version 1, 40 words, input generation, legacy report CRC32C; then 136-byte SFP1 and CRC32C over the first 156 bytes. The offline decoder supports `python tools/exoboot/skrillex_profile_bus.py extension.bin --report mailbox548.bin`. The decoder correlates generation, CRC, job completion, calls and retirement but cannot attest physical provenance. BPMP capture and MEAPI binding are deliberately disabled until the new runtime binary has a verified distinct digest. Neither the existing report nor the deployed Fixed128 pin is changed.
