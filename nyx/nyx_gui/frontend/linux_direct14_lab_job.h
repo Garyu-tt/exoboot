@@ -5,6 +5,11 @@
 #ifdef EXO_R228_PROFILE15_PROFILE
 #include "../../../exoboot/remote/linux_direct15_profile.h"
 #endif
+#ifdef EXO_R228_PROFILE15_LIVE
+#include "../../../exoboot/remote/linux_direct15_live.h"
+_Static_assert(LD15_LIVE_OFFSET>=LD15_PROFILE_OFFSET+LD15_PROFILE_WORDS*4u,"live overlaps receipt");
+_Static_assert(LD15_LIVE_OFFSET+LD15_LIVE_WORDS*4u<=0x1000u,"live exceeds mailbox");
+#endif
 /* Included only by gui.c after its MEAPI/UI ownership state is declared. */
 struct exo_linux_direct14_job {
     u32 state,run_id,verdict,error,elapsed_ms,mailbox_words,timeout_ms;
@@ -20,6 +25,10 @@ struct exo_linux_direct14_job {
 #ifdef EXO_R228_PROFILE15_PROFILE
     uint32_t profile[LD15_PROFILE_WORDS],profile_ready;
     u8 profile_sha[32];
+#endif
+#ifdef EXO_R228_PROFILE15_LIVE
+    struct ld15_live_ring live;
+    u32 live_ready;
 #endif
 };
 
@@ -332,6 +341,42 @@ static int _exo_linux_direct14_record_stop_poll(void)
 }
 #endif
 
+#ifdef EXO_R228_PROFILE15_LIVE
+/* Invalidate only the six lines covering the fixed read-only journal.
+ * Never touch the STOP-line receipt or enable USB while the guest runs. */
+static int _exo_ld15_live_read(uint32_t out[LD15_LIVE_WORDS],u32 started)
+{
+    const u32 address=LINUX_DIRECT14_MAILBOX_ADDRESS+LD15_LIVE_OFFSET;
+    struct exo_p0_bpmp_cache_line_receipt receipt;
+    for(unsigned offset=0;offset<LD15_LIVE_WORDS*4u;offset+=32u){
+        u32 elapsed=(u32)(get_tmr_us()-started);
+        if(elapsed>=2000u)return 0;
+        if(bpmp_p0_cache_invalid_line_checked(address+offset,2000u-elapsed,
+            LINUX_DIRECT14_LAB_CACHE_MAX_READS,&receipt)!=EXO_P0_WAIT_READY)
+            return -1;
+    }
+    volatile const u32 *mailbox=(volatile const u32 *)(uintptr_t)address;
+    for(unsigned i=0;i<LD15_LIVE_WORDS;i++)out[i]=mailbox[i];
+    return 1;
+}
+static int _exo_ld15_live_tick(void)
+{
+    struct ld15_live_ring *ring=&exo_linux_direct14_job.live;
+    if(!ld15_live_due(ring,get_tmr_ms()))return 1;
+    u32 a[LD15_LIVE_WORDS],b[LD15_LIVE_WORDS],started=get_tmr_us();
+    int status=_exo_ld15_live_read(a,started);
+    if(status>0)status=_exo_ld15_live_read(b,started);
+    if(status<0){
+        _exo_linux_direct14_quarantine();
+        exo_linux_direct14_job.error=LINUX_DIRECT14_LAB_ERROR_STOP_INVALIDATE;
+        return -1;
+    }
+    if(status>0)(void)ld15_live_push(ring,a,b);
+    else ++ring->rejected;
+    return 1;
+}
+#endif
+
 static int _exo_linux_direct14_capture(void)
 {
     volatile uint32_t *mailbox=(volatile uint32_t *)(uintptr_t)
@@ -363,6 +408,18 @@ static int _exo_linux_direct14_capture(void)
               exo_linux_direct14_job.profile,sizeof exo_linux_direct14_job.profile))
             exo_linux_direct14_job.profile_ready=1;
         else memset(exo_linux_direct14_job.profile,0,sizeof exo_linux_direct14_job.profile);
+#ifdef EXO_R228_PROFILE15_LIVE
+        if(exo_linux_direct14_job.profile_ready){
+            u32 final[LD15_LIVE_WORDS];
+            for(unsigned i=0;i<LD15_LIVE_WORDS;i++)final[i]=mailbox[LD15_LIVE_OFFSET/4u+i];
+            /* Only publish the retained history if its terminal boundary
+             * equals the immutable, independently validated SFP1 receipt. */
+            if(ld15_live_valid(final)&&
+               !memcmp(final+8,exo_linux_direct14_job.profile+5,136)&&
+               ld15_live_push(&exo_linux_direct14_job.live,final,final)>=0)
+                exo_linux_direct14_job.live_ready=1;
+        }
+#endif
     }
 #endif
     return 1;
@@ -453,6 +510,9 @@ static int _exo_linux_direct14_transaction_call(void *opaque,
 #ifdef EXO_R228_PROFILE15_PROFILE
         memset((void *)(mailbox+LD15_PROFILE_OFFSET/4u),0,LD15_PROFILE_WORDS*4u);
 #endif
+#ifdef EXO_R228_PROFILE15_LIVE
+        memset((void *)(mailbox+LD15_LIVE_OFFSET/4u),0,LD15_LIVE_WORDS*4u);
+#endif
         if(!linux_direct14_write_inputs((uint32_t *)mailbox,
            LINUX_DIRECT14_SNAPSHOT_WORDS)){
             _exo_linux_direct14_fail(
@@ -529,6 +589,10 @@ static int _exo_linux_direct14_transaction_call(void *opaque,
                 context->thermal_last_ms=now;
                 if(!_exo_linux_direct14_sample_thermal())return 0;
             }
+#endif
+#ifdef EXO_R228_PROFILE15_LIVE
+            if((u32)(get_tmr_ms()-context->started)<LINUX_DIRECT14_LAB_TIMEOUT_MS-10u &&
+               _exo_ld15_live_tick()<0)return -1;
 #endif
             u32 elapsed=(u32)(get_tmr_ms()-context->started);
             if(elapsed>=LINUX_DIRECT14_LAB_TIMEOUT_MS)break;

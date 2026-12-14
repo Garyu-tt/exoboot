@@ -84,6 +84,8 @@ jobs:
           /tmp/exo-fixed128-policy
           cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" -DEXO_R228_PROFILE15_PROFILE tests/exoboot_linux_direct14_profile.c -o /tmp/exo-profile-policy
           /tmp/exo-profile-policy
+          cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" tests/exoboot_linux_direct14_live.c -o /tmp/exo-live-ring
+          /tmp/exo-live-ring
           python3 -B -m unittest discover -s tests -p 'test_meapi_linux_direct14*.py'
           python3 -B -m unittest discover -s tests -p 'test_linux_direct14*.py'
           python3 -B -m unittest discover -s tests -p 'test_meapi_http.py'
@@ -149,6 +151,11 @@ jobs:
           grep -qw -- '-DEXO_R228_PROFILE15_PROFILE' build/nyx/.cflags
           ! grep -qw -- '-DEXO_R228_PROFILE15_FIXED128' build/nyx/.cflags
           ! grep -qw -- '-DEXO_ACTMON_DIAG_EXPERIMENTAL' build/nyx/.cflags
+          sha256sum output/nyx.bin
+          make -C nyx clean
+          make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE15_NATIVE=1 EXO_R228_PROFILE15_PROFILE=1 EXO_R228_PROFILE15_LIVE=1
+          test -s output/nyx.bin
+          grep -qw -- '-DEXO_R228_PROFILE15_LIVE' build/nyx/.cflags
           sha256sum output/nyx.bin
   native-nyx:
     needs: [native-abi, skrillex-runtime]
