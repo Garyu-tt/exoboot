@@ -90,6 +90,8 @@ jobs:
           /tmp/exo-live-ring
           cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" tests/exoboot_linux_direct14_graph.c -o /tmp/exo-history-graph
           /tmp/exo-history-graph
+          cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" -DEXO_R228_PROFILE15_PROFILE -DEXO_R228_PROFILE15_LIVE -DEXO_R228_PROFILE15_TIMED tests/exoboot_linux_direct14_timing.c -o /tmp/exo-timing
+          /tmp/exo-timing
           python3 -B -m unittest discover -s tests -p 'test_meapi_linux_direct14*.py'
           python3 -B -m unittest discover -s tests -p 'test_linux_direct14*.py'
           python3 -B -m unittest discover -s tests -p 'test_meapi_http.py'
