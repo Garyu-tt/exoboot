@@ -88,6 +88,8 @@ jobs:
           /tmp/exo-profile-policy
           cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" tests/exoboot_linux_direct14_live.c -o /tmp/exo-live-ring
           /tmp/exo-live-ring
+          cc -std=c11 -O2 -Wall -Wextra -Werror "${flags[@]}" tests/exoboot_linux_direct14_graph.c -o /tmp/exo-history-graph
+          /tmp/exo-history-graph
           python3 -B -m unittest discover -s tests -p 'test_meapi_linux_direct14*.py'
           python3 -B -m unittest discover -s tests -p 'test_linux_direct14*.py'
           python3 -B -m unittest discover -s tests -p 'test_meapi_http.py'

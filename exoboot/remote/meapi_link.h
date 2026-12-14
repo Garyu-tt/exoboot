@@ -109,7 +109,8 @@ static inline void meapi_link_dispatch(struct meapi_link *s,const struct exo_pas
 #endif
        )||exo_cmd_get(p->payload)==MA_TELEMETRY_SNAPSHOT||
           exo_cmd_get(p->payload)==MA_TELEMETRY_HISTORY||
-          exo_cmd_get(p->payload)==MA_LINUX_DIRECT15_PROFILE)){
+          exo_cmd_get(p->payload)==MA_LINUX_DIRECT15_PROFILE||
+          exo_cmd_get(p->payload)==MA_LINUX_DIRECT15_HISTORY)){
         size_t n=s->admin(s->generation,p,s->packet.payload,&status,&a,&b);
         if(n>MEAPI_MUX_PAYLOAD-12){s->phase=ML_STOP;return;}
         meapi_link_reply_data(s,p->channel,p->sequence,status,a,b,s->packet.payload,n);

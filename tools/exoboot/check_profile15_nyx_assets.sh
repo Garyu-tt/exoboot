@@ -23,15 +23,15 @@ for suffix in .bin .bin.part; do
         echo "Linked Nyx is missing $wanted" >&2
         exit 1
     fi
-    for other in native-v4 native-fixed128 native-profile native-live; do
-        [ "$other" = "$selected" ] && continue
-        unwanted="skrillex/linux-direct-elf4-${other}${suffix}"
-        if grep -Fxq -- "$unwanted" "$paths"; then
-            echo "Linked Nyx contains unexpected path $unwanted" >&2
-            exit 1
-        elif [ "$?" -ne 1 ]; then
-            echo "Could not inspect linked Nyx path $unwanted" >&2
-            exit 1
-        fi
-    done
 done
+
+# A new diagnostic variant must not leak into an already-qualified image.
+linked=$(grep -E '^skrillex/linux-direct-elf4-native-[^/]+[.]bin([.]part)?$' "$paths")
+while IFS= read -r path; do
+    case "$path" in
+        "skrillex/linux-direct-elf4-${selected}.bin" | "skrillex/linux-direct-elf4-${selected}.bin.part") ;;
+        *) echo "Linked Nyx contains unexpected path $path" >&2; exit 1 ;;
+    esac
+done <<EOF
+$linked
+EOF

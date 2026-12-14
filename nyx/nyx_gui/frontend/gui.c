@@ -4852,6 +4852,45 @@ static u32 exo_home_last_frame;
 static lv_obj_t *exo_home_hw, *exo_home_storage, *exo_connections_telemetry;
 #ifdef EXO_R228_PROFILE15_PROFILE
 static lv_obj_t *exo_home_runtime[15], *exo_home_runtime_ratio;
+#ifdef EXO_R228_PROFILE15_LIVE
+#include "../../../exoboot/remote/linux_direct15_graph.h"
+static struct ld15_graph exo_runtime_graph_data;
+static lv_obj_t *exo_runtime_graph[LD15_GRAPH_METRICS], *exo_runtime_graph_label[LD15_GRAPH_METRICS], *exo_runtime_history_status;
+static bool _exo_runtime_graph_design(lv_obj_t *obj,const lv_area_t *mask,lv_design_mode_t mode)
+{
+    if(mode==LV_DESIGN_COVER_CHK)return false;
+    if(mode!=LV_DESIGN_DRAW_MAIN)return true;
+    unsigned m=lv_obj_get_free_num(obj);
+    if(m>=LD15_GRAPH_METRICS)return true;
+    lv_area_t a;lv_obj_get_coords(obj,&a);
+    int w=lv_obj_get_width(obj),h=lv_obj_get_height(obj);
+    if(w<2||h<2)return true;
+    lv_style_t pen;lv_style_copy(&pen,&lv_style_plain);
+    pen.line.width=1;pen.line.color=exo_rule.body.main_color;pen.line.opa=LV_OPA_COVER;
+    for(int i=0;i<3;i++){
+        int y=a.y1+i*(h-1)/2;
+        lv_point_t left={a.x1,y},right={a.x2,y};
+        lv_draw_line(&left,&right,mask,&pen,lv_obj_get_opa_scale(obj));
+    }
+    pen.line.width=2;pen.line.color=exo_heading.text.color;
+    lv_point_t prev={0,0};bool have=false;
+    const struct ld15_graph *g=&exo_runtime_graph_data;
+    for(unsigned i=0;i<g->count;i++){
+        const struct ld15_graph_point *p=&g->points[i];u64 y;
+        if(!(p->valid&(1u<<m))||!ld15_graph_muldiv(p->value[m],(u32)(h-1),g->max[m],&y)){
+            have=false;continue;
+        }
+        lv_point_t at={a.x1+(int)(p->x*(u32)(w-1)/LD15_GRAPH_SCALE),a.y2-(int)y};
+        if(have)lv_draw_line(&prev,&at,mask,&pen,lv_obj_get_opa_scale(obj));
+        else {
+            lv_point_t dot={at.x,at.y<a.y2?at.y+1:at.y-1};
+            lv_draw_line(&at,&dot,mask,&pen,lv_obj_get_opa_scale(obj));
+        }
+        prev=at;have=true;
+    }
+    return true;
+}
+#endif
 static const char *const exo_runtime_names[15]={"Runner calls","Guest instructions","Native blocks",
     "Cache hits","Hit attempts","Miss attempts","Emitted blocks","Emitted bytes","Replaced slots",
     "Full syncs","Short ISB syncs","Occupied slots","Resident code bytes","Peak slots","Peak code bytes"};
@@ -4885,6 +4924,27 @@ static void _exo_home_render_runtime(void)
         }else s_printf(text,valid?"Hit attempt ratio: N/A":"No verified terminal receipt");
         _exo_status_set_text(exo_home_runtime_ratio,text);
     }
+#ifdef EXO_R228_PROFILE15_LIVE
+    struct ld15_graph *g=&exo_runtime_graph_data;
+    if(!valid||!j->live_ready||!ld15_graph_build(g,&j->live))memset(g,0,sizeof *g);
+    if(exo_runtime_history_status){
+        char text[128],duration[21];
+        _exo_runtime_decimal(duration,g->duration_ms);
+        if(g->count)s_printf(text,"%u retained samples | %s ms | post-job history",g->count,duration);
+        else s_printf(text,"No verified retained history");
+        _exo_status_set_text(exo_runtime_history_status,text);
+    }
+    static const char *const units[]={"instructions/s","0.01 percent","slots","bytes"};
+    for(unsigned m=0;m<LD15_GRAPH_METRICS;m++){
+        if(exo_runtime_graph_label[m]){
+            char text[100],max[21];_exo_runtime_decimal(max,g->max[m]);
+            if(g->count)s_printf(text,"0..%s %s",max,units[m]);
+            else s_printf(text,"N/A");
+            _exo_status_set_text(exo_runtime_graph_label[m],text);
+        }
+        if(exo_runtime_graph[m])lv_obj_invalidate(exo_runtime_graph[m]);
+    }
+#endif
 }
 #endif
 
@@ -5258,6 +5318,23 @@ static void _exo_home_create(lv_obj_t *parent, const char *version)
         exo_home_runtime[i]=_exo_root_text(parent,"N/A",&exo_sub,x,y,470);
     }
     _exo_root_text(parent,"Terminal statistics, not live CPU/GPU load. Code bytes are not total RAM usage.",&exo_sub,24,1040,974);
+#ifdef EXO_R228_PROFILE15_LIVE
+    lv_page_set_scrl_height(parent,1480);
+    _exo_root_text(parent,"Runtime history / elapsed timer time",&exo_row_text,24,1090,974);
+    exo_runtime_history_status=_exo_root_text(parent,"No verified retained history",&exo_sub,24,1124,974);
+    static const char *const history_names[]={"Guest IPS","Cache hit attempts","Occupied slots","Resident code bytes"};
+    for(unsigned m=0;m<LD15_GRAPH_METRICS;m++){
+        int x=24+(int)(m%2)*498,y=1162+(int)(m/2)*146;
+        _exo_root_text(parent,history_names[m],&exo_row_text,x,y,470);
+        exo_runtime_graph_label[m]=_exo_root_text(parent,"N/A",&exo_sub,x,y+29,470);
+        lv_obj_t *graph=lv_obj_create(parent,NULL);
+        exo_runtime_graph[m]=graph;
+        if(!graph)continue;
+        lv_obj_set_size(graph,470,82);lv_obj_set_pos(graph,x,y+55);
+        lv_obj_set_free_num(graph,m);lv_obj_set_click(graph,false);
+        lv_obj_set_design_func(graph,_exo_runtime_graph_design);
+    }
+#endif
 #endif
 }
 
@@ -5993,6 +6070,9 @@ void nyx_load_and_run()
 		_exo_linux_direct14_status,_exo_linux_direct14_read);
 #ifdef EXO_R228_PROFILE15_PROFILE
     exo_usb_admin_set_linux_direct15_profile(_exo_linux_direct15_profile_read);
+#ifdef EXO_R228_PROFILE15_LIVE
+    exo_usb_admin_set_linux_direct15_history(_exo_linux_direct15_history_read);
+#endif
 #endif
 #endif
 	_exo_passive_load();

@@ -11,7 +11,9 @@
     emitted_blocks:"Emitted blocks",emitted_bytes:"Emitted bytes",replaced_slots:"Replaced slots",
     full_syncs:"Full cache syncs",short_syncs:"Short ISB syncs",occupied_slots:"Occupied slots",
     resident_code_bytes:"Resident code bytes",peak_slots:"Peak occupied slots",peak_code_bytes:"Peak code bytes"};
+  const historyGrid=$("runtime-history-grid"),historyState=$("runtime-history-state");
   function clearRuntime(message){
+    if(historyGrid&&historyState){historyGrid.replaceChildren();historyState.textContent="No retained history"}
     if(runtimeGrid&&runtimeState){runtimeGrid.replaceChildren();runtimeState.textContent=message}
   }
   function renderRuntime(data){
@@ -19,7 +21,7 @@
     if(!runtimeGrid||!runtimeState)return;
     const p=data.runtime_profile;
     if(!data.runtime_profile_enabled||!p||p.source!=="authenticated-meapi-terminal-receipt"||
-      p.run_id!==1||p.runtime_sha256!=="bfb110761c61edf4eecc09a7b470040e9e8704d3c3967026eb0de6009142e493"||
+      p.run_id!==1||!["bfb110761c61edf4eecc09a7b470040e9e8704d3c3967026eb0de6009142e493","1d6529f6ab67fa009cf55bf983806748eee04e61ff5a29a63809a91f0e39c530"].includes(p.runtime_sha256)||
       !/^[0-9a-f]{64}$/.test(p.extension_sha256)||!p.counters)return;
     for(const k of Object.keys(runtimeFields)){
       const v=p.counters[k];
@@ -34,6 +36,43 @@
     }
     item("Hit attempt ratio",percent===null?"N/A":percent.toFixed(2)+"%");
     for(const [k,name] of Object.entries(runtimeFields))item(name,BigInt(p.counters[k]).toLocaleString());
+    if(p.runtime_sha256==="1d6529f6ab67fa009cf55bf983806748eee04e61ff5a29a63809a91f0e39c530")renderHistory(p.history);
+  }
+  function renderHistory(h){
+    if(!historyGrid||!historyState||!h||h.source!=="device-reported-post-job-history"||
+       !Array.isArray(h.samples)||h.samples.length<1||h.samples.length>32)return;
+    const rows=h.samples;
+    for(let i=0;i<rows.length;i++){
+      const p=rows[i];
+      if(!p||!Number.isFinite(p.elapsed_seconds)||p.elapsed_seconds<0||
+         (i&&p.elapsed_seconds<rows[i-1].elapsed_seconds)||
+         !Number.isSafeInteger(p.sequence)||p.sequence<2||(i&&p.sequence<=rows[i-1].sequence)||
+         !Number.isInteger(p.occupied_slots)||p.occupied_slots<0||p.occupied_slots>128||
+         !Number.isInteger(p.resident_code_bytes)||p.resident_code_bytes<0||p.resident_code_bytes>8388608||
+         (p.guest_ips!==null&&(!Number.isFinite(p.guest_ips)||p.guest_ips<0))||
+         (p.hit_attempt_percent!==null&&(!Number.isFinite(p.hit_attempt_percent)||p.hit_attempt_percent<0||p.hit_attempt_percent>100)))return;
+    }
+    historyState.textContent=rows.length+" retained snapshots · post-job history · not live";
+    for(const [key,name,fixedMax] of [["guest_ips","Guest instructions/s",0],["hit_attempt_percent","Cache hit attempts (%)",100],["occupied_slots","Occupied slots / 128",128],["resident_code_bytes","Resident bytes / 8 MiB",8388608]]){
+      const card=document.createElement("article"),title=document.createElement("h3"),c=document.createElement("canvas"),note=document.createElement("small");
+      card.className="telemetry-card";title.textContent=name;c.width=300;c.height=100;c.setAttribute("aria-label",name+" versus elapsed seconds");
+      const valid=rows.filter(p=>p[key]!==null),max=fixedMax||Math.max(1,...valid.map(p=>p[key]));
+      const duration=rows[rows.length-1].elapsed_seconds,span=Math.max(duration,0.000001);
+      const ctx=c.getContext("2d");
+      if(ctx){
+        ctx.strokeStyle="#34414b";ctx.beginPath();ctx.moveTo(4,4);ctx.lineTo(4,95);ctx.lineTo(296,95);ctx.stroke();
+        ctx.strokeStyle="#72d6ce";ctx.fillStyle="#72d6ce";ctx.lineWidth=2;
+        let previous=null;
+        for(const p of rows){
+          if(p[key]===null){previous=null;continue}
+          const x=4+292*p.elapsed_seconds/span,y=95-90*p[key]/max;
+          if(previous){ctx.beginPath();ctx.moveTo(...previous);ctx.lineTo(x,y);ctx.stroke()}
+          ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fill();previous=[x,y];
+        }
+      }
+      note.textContent=valid.length? "0–"+max.toLocaleString()+" · "+duration.toFixed(3)+" s":"No interval available";
+      card.append(title,c,note);historyGrid.append(card);
+    }
   }
   const names = ["SoC temperature","Battery voltage","Battery current","Battery net power",
     "Last UI work","PCB temperature","CPU clock","System clock","EMC clock",

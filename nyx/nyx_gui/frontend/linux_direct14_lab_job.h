@@ -298,6 +298,36 @@ static size_t _exo_linux_direct15_profile_read(u32 run_id,u8 *out,size_t capacit
 }
 #endif
 
+#ifdef EXO_R228_PROFILE15_LIVE
+/* Read retained, immutable history only after successful checked cleanup.
+ * Two records fit in a single management response. All pages bind to the
+ * same run, runtime, legacy receipt and terminal extension identity. */
+static size_t _exo_linux_direct15_history_read(u32 run,u32 offset,u8 *out,size_t cap)
+{
+    const struct exo_linux_direct14_job *j=&exo_linux_direct14_job;
+    const struct ld15_live_ring *r=&j->live;
+    if(!out||!run||run!=j->run_id||j->state!=LINUX_DIRECT14_LAB_COMPLETE||
+       j->verdict!=LINUX_DIRECT14_LAB_PASS||j->flags!=0xfe||
+       exo_linux_direct14_quarantined||!j->profile_ready||!j->live_ready||
+       memcmp(j->runtime_sha,linux_direct14_runtime_sha256,32)||
+       !r->count||r->count>LD15_LIVE_CAPACITY||offset>=r->count||(offset&1u))return 0;
+    u32 count=r->count-offset;
+    if(count>2)count=2;
+    size_t bytes=132+count*176u;
+    if(cap<bytes)return 0;
+    u32 header[9]={1,run,r->count,offset,count,r->attempts,r->rejected,r->duplicates,r->overwritten};
+    for(unsigned i=0;i<9;i++)exo_cmd_put(out+4*i,header[i]);
+    memcpy(out+36,j->runtime_sha,32);
+    memcpy(out+68,j->snapshot_sha,32);
+    memcpy(out+100,j->profile_sha,32);
+    for(unsigned i=0;i<count;i++){
+        const u32 *record=ld15_live_at(r,offset+i);
+        for(unsigned k=0;k<LD15_LIVE_WORDS;k++)exo_cmd_put(out+132+i*176u+k*4u,record[k]);
+    }
+    return bytes;
+}
+#endif
+
 static int _exo_linux_direct14_cache_maintenance(u32 op,u32 failure)
 {
     enum exo_p0_wait_result result=bpmp_p0_cache_maintenance_checked(op,

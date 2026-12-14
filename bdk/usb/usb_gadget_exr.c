@@ -367,6 +367,13 @@ void exo_usb_admin_set_r228(bool (*can_start)(void),bool (*quarantined)(void),
 static bool (*admin_linux_direct14_can_start)(void);
 static bool (*admin_linux_direct14_quarantined)(void);
 #ifdef EXO_R228_PROFILE15_PROFILE
+#ifdef EXO_R228_PROFILE15_LIVE
+static size_t (*admin_linux_direct15_history)(u32,u32,u8 *,size_t);
+void exo_usb_admin_set_linux_direct15_history(size_t (*read)(u32,u32,u8 *,size_t))
+{
+    admin_linux_direct15_history=read;
+}
+#endif
 static size_t (*admin_linux_direct15_profile)(u32,u8 *,size_t);
 void exo_usb_admin_set_linux_direct15_profile(size_t (*read)(u32,u8 *,size_t))
 {
@@ -625,6 +632,17 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
             }
             *st=ML_DENIED;
         }break;
+    case MA_LINUX_DIRECT15_HISTORY:
+#ifdef EXO_R228_PROFILE15_LIVE
+        if(n==12){
+            u32 run=exo_cmd_get(q+4),offset=exo_cmd_get(q+8);
+            size_t bytes=admin_linux_direct15_history?
+                admin_linux_direct15_history(run,offset,out,MEAPI_MUX_PAYLOAD-12):0;
+            if(bytes==308||bytes==484){*st=ML_OK;*a=1;*b=bytes;return bytes;}
+            *st=ML_DENIED;
+        }
+#endif
+        break;
     case MA_LINUX_DIRECT15_PROFILE:
 #ifdef EXO_R228_PROFILE15_PROFILE
         if(n==8){
