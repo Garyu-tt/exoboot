@@ -4852,6 +4852,10 @@ static u32 exo_home_last_frame;
 static lv_obj_t *exo_home_hw, *exo_home_storage, *exo_connections_telemetry;
 #ifdef EXO_R228_PROFILE15_PROFILE
 static lv_obj_t *exo_home_runtime[15], *exo_home_runtime_ratio;
+#ifdef EXO_R228_PROFILE15_TIMED
+static lv_obj_t *exo_stage_label[4], *exo_stage_status;
+static const char *const exo_stage_names[]={"Lift x86 to IR","Emit ARM64","Cache sync","Execute ARM64"};
+#endif
 #ifdef EXO_R228_PROFILE15_LIVE
 #include "../../../exoboot/remote/linux_direct15_graph.h"
 static struct ld15_graph exo_runtime_graph_data;
@@ -4943,6 +4947,25 @@ static void _exo_home_render_runtime(void)
             _exo_status_set_text(exo_runtime_graph_label[m],text);
         }
         if(exo_runtime_graph[m])lv_obj_invalidate(exo_runtime_graph[m]);
+    }
+#endif
+#ifdef EXO_R228_PROFILE15_TIMED
+    bool timed=valid&&j->timing_ready;
+    u64 total=0;
+    if(timed)for(unsigned i=0;i<4;i++)total+=ld15_timing_u64(j->timing,8+4*i);
+    if(exo_stage_status)_exo_status_set_text(exo_stage_status,timed?"Measured stages only; timer overhead not calibrated":"No verified stage timing");
+    for(unsigned i=0;i<4;i++){
+        if(!exo_stage_label[i])continue;
+        char text[112],ticks[21],samples[21],share[32];
+        if(timed){
+            u64 v=ld15_timing_u64(j->timing,8+4*i),pct;
+            _exo_runtime_decimal(ticks,v);
+            _exo_runtime_decimal(samples,ld15_timing_u64(j->timing,10+4*i));
+            if(ld15_graph_muldiv(v,10000,total,&pct))s_printf(share,"%u.%02u%%",(u32)(pct/100),(u32)(pct%100));
+            else memcpy(share,"N/A",4);
+            s_printf(text,"%s: %s | %s ticks | %s samples",exo_stage_names[i],share,ticks,samples);
+        }else s_printf(text,"%s: N/A",exo_stage_names[i]);
+        _exo_status_set_text(exo_stage_label[i],text);
     }
 #endif
 }
@@ -5334,6 +5357,13 @@ static void _exo_home_create(lv_obj_t *parent, const char *version)
         lv_obj_set_free_num(graph,m);lv_obj_set_click(graph,false);
         lv_obj_set_design_func(graph,_exo_runtime_graph_design);
     }
+#endif
+#ifdef EXO_R228_PROFILE15_TIMED
+    lv_page_set_scrl_height(parent,1720);
+    _exo_root_text(parent,"Translation stage timing",&exo_row_text,24,1480,974);
+    exo_stage_status=_exo_root_text(parent,"No verified stage timing",&exo_sub,24,1516,974);
+    for(unsigned i=0;i<4;i++)
+        exo_stage_label[i]=_exo_root_text(parent,"N/A",&exo_sub,24,1552+i*36,974);
 #endif
 #endif
 }
