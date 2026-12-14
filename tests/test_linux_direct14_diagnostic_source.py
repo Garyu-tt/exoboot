@@ -61,7 +61,17 @@ class LinuxDirect14DiagnosticSource(unittest.TestCase):
                         release.index("exo_linux_direct14_fan_hold=false"))
         status_bar = GUI.split("static void _update_status_bar",1)[1].split(
             "static lv_res_t _create_mbox_payloads",1)[0]
-        self.assertIn("if (!exo_linux_direct14_fan_hold)",status_bar)
+        self.assertIn("if (!exo_linux_direct14_fan_hold && soc_ok)",
+                      status_bar)
+        self.assertIn("if (soc_ok)", status_bar)
+        self.assertLess(status_bar.index("if (!exo_linux_direct14_fan_hold && soc_ok)"),
+                        status_bar.index("fan_set_from_temp(soc_whole)"))
+
+    def test_viewport_header_precedes_detail_and_scroll_helpers(self):
+        include = '#include "widgets/viewport.h"'
+        self.assertEqual(GUI.count(include), 1)
+        self.assertLess(GUI.index(include), GUI.index("scrollbar.body.radius = EXO_SCROLL_WIDTH"))
+        self.assertLess(GUI.index(include), GUI.index("lv_obj_set_size(win, EXO_VIEW_W"))
 
     def test_diagnostic_gate_keeps_recovery_profiles_separate(self):
         block = MAKE.split("ifeq ($(EXO_R228_PROFILE14_DIAGNOSTIC),1)", 2)[2]
