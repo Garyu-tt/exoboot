@@ -2699,6 +2699,8 @@ static lv_obj_t *exo_nav[EXO_PAGE_COUNT];
 static lv_obj_t *exo_root_rows[EXO_LEGACY_COUNT];
 /* Stored as ID + 1, zero means no previous selection. */
 static unsigned exo_root_last[EXO_ROOT_COUNT];
+/* Persistent selection is independent of the transient LVGL press state. */
+static lv_style_t exo_root_row_normal, exo_root_row_selected;
 static struct {
 	lv_obj_t *title, *summary, *details;
 	lv_obj_t *page, *count, *hint;
@@ -4823,6 +4825,11 @@ static void _exo_root_select(unsigned root, unsigned id)
 	}
 	const char *detail = _exo_root_detail(id);
 	if (!detail) return;
+	unsigned previous = exo_root_last[slot];
+	if (previous && previous <= EXO_LEGACY_COUNT &&
+	    exo_root_for_page(previous - 1) == root && exo_root_rows[previous - 1])
+		lv_btn_set_style(exo_root_rows[previous - 1], LV_BTN_STYLE_REL, &exo_root_row_normal);
+	lv_btn_set_style(exo_root_rows[id], LV_BTN_STYLE_REL, &exo_root_row_selected);
 	exo_root_last[slot] = id + 1;
 	lv_label_set_text(exo_root_inspector[slot].title, name);
 	lv_label_set_text(exo_root_inspector[slot].summary, summary);
@@ -5218,8 +5225,7 @@ static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
 #undef EXO_CHILD_ENTRY
 	};
 	_Static_assert(sizeof(children) / sizeof(children[0]) == EXO_LEGACY_COUNT, "all legacy routes required");
-	static lv_style_t row_style, row_active;
-	_exo_menu_row_palette(&row_style, &row_active);
+	_exo_menu_row_palette(&exo_root_row_normal, &exo_root_row_selected);
 
 	exo_ui_page(parent, name, summary);
 	lv_page_set_scrl_height(parent, lv_obj_get_height(parent));
@@ -5245,8 +5251,8 @@ static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
 		lv_obj_t *row = lv_btn_create(parent, NULL);
 		lv_btn_set_fit(row, false, false);
 		lv_btn_set_layout(row, LV_LAYOUT_OFF);
-		lv_btn_set_style(row, LV_BTN_STYLE_REL, &row_style);
-		lv_btn_set_style(row, LV_BTN_STYLE_PR, &row_active);
+		lv_btn_set_style(row, LV_BTN_STYLE_REL, &exo_root_row_normal);
+		lv_btn_set_style(row, LV_BTN_STYLE_PR, &exo_root_row_selected);
 		lv_obj_set_size(row, 565, 78);
 		lv_obj_set_pos(row, 24, y);
 		((lv_btn_ext_t *)lv_obj_get_ext_attr(row))->idx = children[i].page;
