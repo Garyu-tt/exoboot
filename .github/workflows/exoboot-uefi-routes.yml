@@ -9,6 +9,8 @@ on:
       - 'tools/check_obsidian_visual.py'
       - 'tests/exoboot_detail_navigation.c'
       - 'tests/test_zephyr_modules.c'
+      - 'tests/test_zephyr_capabilities.c'
+      - 'exoboot/core/zephyr_capabilities.h'
 
       - 'bdk/storage/config_commit.h'
       - 'nyx/nyx_gui/config.c'
@@ -26,6 +28,8 @@ on:
       - 'tools/check_obsidian_visual.py'
       - 'tests/exoboot_detail_navigation.c'
       - 'tests/test_zephyr_modules.c'
+      - 'tests/test_zephyr_capabilities.c'
+      - 'exoboot/core/zephyr_capabilities.h'
 
       - 'bdk/storage/config_commit.h'
       - 'nyx/nyx_gui/config.c'
@@ -52,3 +56,4 @@ jobs:
 
       - run: cc -std=c99 -Wall -Wextra -Werror -Itests/config_commit_mock -Ibdk tests/exoboot_config_commit.c -o /tmp/exoboot-config-commit && /tmp/exoboot-config-commit
       - run: cc -std=c99 -Wall -Wextra -Werror -pedantic tests/test_zephyr_modules.c -o /tmp/exo-zephyr-modules && /tmp/exo-zephyr-modules
+      - run: cc -std=c99 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/test_zephyr_capabilities.c -o /tmp/exo-zephyr-caps && /tmp/exo-zephyr-caps

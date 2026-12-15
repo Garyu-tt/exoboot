@@ -2974,7 +2974,7 @@ static lv_obj_t *exo_tabview;
 #include "registry/root_routes.h"
 #include "widgets/menu_icons.h"
 #include "widgets/zephyr_wind.h"
-#include "registry/zephyr_modules.h"
+#include "registry/zephyr_native_caps.h"
 #include "widgets/viewport.h"
 #include <exo_brand_mark.h>
 #include <libs/lvgl/lv_draw/lv_draw.h>
@@ -5624,14 +5624,17 @@ static void _exo_zephyr_open(void)
 	if (wind) lv_obj_set_style(wind, &zephyr_icon_style);
 	/* exo_ui_row retains detail text by reference. Each catalog row needs
 	 * independent storage for the entire lifetime of this singleton window. */
-	static char descriptions[EXO_ZEPHYR_COUNT][160];
+	static char descriptions[EXO_ZEPHYR_COUNT][192];
+	struct exo_zcap_registry caps={0};
+	(void)exo_zephyr_native_snapshot(&caps);
 	for (unsigned i=0;i<EXO_ZEPHYR_COUNT;++i) {
 		const struct exo_zephyr_module *m=exo_zephyr_module_for(i);
-		unsigned route=exo_zephyr_route_for(i);
+		unsigned route=exo_zephyr_native_route(&caps,i);
+		enum exo_zcap_state state=exo_zcap_get(&caps,exo_zephyr_primary_cap(i));
 		char *description=descriptions[i];
 		const char *prefix=route==EXO_PAGE_COUNT ? EXO_HELP_UNAVAILABLE :
 			m->access==EXO_ZEPHYR_NATIVE_READ ? EXO_HELP_READ : EXO_HELP_MENU;
-		s_printf(description,"%s%s",prefix,m->description);
+		s_printf(description,"%s%s: %s",prefix,exo_zcap_state_text(state),m->description);
 		if (route==EXO_PAGE_COUNT)
 			_exo_zephyr_unavailable(content,i,m->title,description);
 		else
