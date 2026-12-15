@@ -13,6 +13,8 @@ on:
       - 'tests/test_zephyr_shell.c'
       - 'tests/test_zephyr_runtime.c'
       - 'tests/test_zephyr_compose.c'
+      - 'tests/test_iris_compose.c'
+      - 'exoboot/core/iris_compose.h'
       - 'exoboot/core/zephyr_compose.h'
       - 'exoboot/core/zephyr_shell.h'
       - 'exoboot/core/zephyr_runtime.h'
@@ -38,6 +40,8 @@ on:
       - 'tests/test_zephyr_shell.c'
       - 'tests/test_zephyr_runtime.c'
       - 'tests/test_zephyr_compose.c'
+      - 'tests/test_iris_compose.c'
+      - 'exoboot/core/iris_compose.h'
       - 'exoboot/core/zephyr_compose.h'
       - 'exoboot/core/zephyr_shell.h'
       - 'exoboot/core/zephyr_runtime.h'
@@ -78,3 +82,10 @@ jobs:
       - run: cc -std=c99 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/test_zephyr_shell.c -o /tmp/exo-zephyr-shell && /tmp/exo-zephyr-shell
       - run: cc -std=c99 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/test_zephyr_runtime.c -o /tmp/exo-zephyr-runtime && /tmp/exo-zephyr-runtime
       - run: cc -std=c99 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/test_zephyr_compose.c -o /tmp/exo-zephyr-compose && /tmp/exo-zephyr-compose
+  iris-compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cc -std=c99 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/test_iris_compose.c -o /tmp/exo-iris-compose && /tmp/exo-iris-compose
