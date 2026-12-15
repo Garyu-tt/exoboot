@@ -61,7 +61,8 @@ class LinuxDirect14DiagnosticSource(unittest.TestCase):
                         release.index("exo_linux_direct14_fan_hold=false"))
         status_bar = GUI.split("static void _update_status_bar",1)[1].split(
             "static lv_res_t _create_mbox_payloads",1)[0]
-        self.assertIn("if (!exo_linux_direct14_fan_hold)",status_bar)
+        self.assertIn("if (!exo_linux_direct14_fan_hold && soc_ok)", status_bar)
+        self.assertIn("#else\n\tif (soc_ok)\n#endif", status_bar)
 
     def test_diagnostic_gate_keeps_recovery_profiles_separate(self):
         block = MAKE.split("ifeq ($(EXO_R228_PROFILE14_DIAGNOSTIC),1)", 2)[2]
