@@ -1609,6 +1609,7 @@ typedef struct {
 } exo_detail_entry_t;
 static exo_detail_entry_t exo_details[EXO_DETAIL_LIMIT];
 static unsigned exo_detail_count;
+static lv_obj_t *zephyr_win;
 static lv_obj_t *wlan_keyboard_win, *wlan_keyboard_mask, *wlan_keyboard_keys[WK_KEYS];
 static struct wk_preview wlan_keyboard_preview;
 static lv_obj_t *input_origin_preview;
@@ -1673,6 +1674,7 @@ static lv_res_t _exo_detail_signal(lv_obj_t *obj, lv_signal_t sign, void *param)
 		lv_signal_func_t original = exo_details[i].signal;
 		if (sign == LV_SIGNAL_CLEANUP)
 		{
+			if (obj == zephyr_win) zephyr_win = NULL;
 			_exo_wlan_keyboard_cleanup(obj);
             _exo_wlan_pick_cleanup(obj);
             _exo_wlan_add_cleanup(obj);
@@ -3277,7 +3279,7 @@ lv_obj_t *exo_ui_compact_action(lv_obj_t *parent, int x, int y, int width,
 static void _create_tab_virtual_platform(lv_obj_t *parent)
 {
 	exo_ui_page(parent, "Virtual Platform",
-	            "HOME + Capture: media menu. Image inspection only; guest hotplug unavailable.");
+	            "ZEPHYR > Virtual Media. Image inspection only; guest hotplug unavailable.");
 	exo_ui_row(parent, 0, 0, "Optical Images",
 	           EXO_HELP_READ "Inspect ISO boot metadata.", _uefi_iso);
 	exo_ui_row(parent, 0, 1, "Virtual Disks",
@@ -5589,8 +5591,51 @@ static bool _exo_shell_target_live(lv_obj_t *target)
 	return _exo_live_hit((a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2) == target;
 }
 
-/* Local firmware shortcut; never dismiss an existing modal or detail.
- * No mount, media attachment, boot or writes occur on hotkey activation. */
+/* ZEPHYR #265: presentation only, reuse the existing native route owner.
+ * No separate hardware control path and no changes on opening the center. */
+static void _exo_zephyr_route(lv_obj_t *parent,int row,unsigned page,
+                              const char *name,const char *description)
+{
+	lv_obj_t *btn=exo_ui_row(parent,0,row,name,description,_exo_sidebar_route);
+	((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx=page;
+}
+static void _exo_zephyr_unavailable(lv_obj_t *parent,int row,
+                                    const char *name,const char *description)
+{
+	lv_obj_t *btn=exo_ui_row(parent,0,row,name,description,NULL);
+	lv_btn_set_state(btn,LV_BTN_STATE_INA);
+	lv_obj_set_click(btn,false);
+}
+static void _exo_zephyr_open(void)
+{
+	zephyr_win=exo_create_detail_window("ZEPHYR Control Center",NULL);
+	lv_obj_t *content=lv_win_get_content(zephyr_win);
+	lv_win_set_layout(zephyr_win,LV_LAYOUT_OFF);
+	exo_ui_page(content,"ZEPHYR","HOME + Capture: close. Native firmware controls only.");
+	_exo_zephyr_route(content,0,EXO_PAGE_VIRTUAL,"Virtual Media",
+	                 EXO_HELP_MENU "ISO and disk inspection. Guest USB hotplug unavailable.");
+	_exo_zephyr_route(content,1,EXO_PAGE_USB,"Connectivity",
+	                 EXO_HELP_MENU "Existing USB and wireless tools.");
+	_exo_zephyr_route(content,2,EXO_PAGE_MANAGEMENT,"MEAPI",
+	                 EXO_HELP_MENU "Existing authenticated management tools.");
+	_exo_zephyr_route(content,3,EXO_PAGE_HARDWARE,"Hardware",
+	                 EXO_HELP_READ "Existing board and system information.");
+	_exo_zephyr_route(content,4,EXO_PAGE_DIAGNOSTICS,"Diagnostics",
+	                 EXO_HELP_MENU "Existing tests and diagnostics.");
+	_exo_zephyr_route(content,5,EXO_PAGE_SETUP,"System Settings",
+	                 EXO_HELP_MENU "Existing firmware options.");
+	_exo_zephyr_route(content,6,EXO_PAGE_POWER,"Power",
+	                 EXO_HELP_MENU "Open existing restart and shutdown controls.");
+	_exo_zephyr_unavailable(content,7,"ASMODEUS",
+	                       EXO_HELP_UNAVAILABLE "Runtime policy provider not integrated.");
+	_exo_zephyr_unavailable(content,8,"Runtime audio / display / Bluetooth",
+	                       EXO_HELP_UNAVAILABLE "Supported OS adapters required.");
+	lv_page_set_scrl_height(content,668);
+	exo_detail_enable_scroll(zephyr_win);
+}
+
+/* Chord toggles ZEPHYR itself, never dismisses an unrelated detail or
+ * modal. The original route remains selected until a module is chosen. */
 static void _exo_media_hotkey_tick(void)
 {
 	if (!media_hotkey_pending) return;
@@ -5598,12 +5643,22 @@ static void _exo_media_hotkey_tick(void)
 #ifdef EXO_R228_PROFILE14_LAB
 	if (!exo_usb_linux_direct14_assets_idle()) return;
 #endif
-	if (!exo_tabview || close_btn || _exo_detail_window_target() ||
-	    console_enabled || do_auto_reload) return;
-	unsigned root = exo_root_for_page(lv_tabview_get_tab_act(exo_tabview));
-	if (root >= EXO_PAGE_COUNT || !_exo_shell_target_live(exo_nav[root])) return;
+	if (!exo_tabview || console_enabled || do_auto_reload) return;
+	if (zephyr_win) {
+		if (_exo_detail_window_target()!=zephyr_win) return;
+		lv_obj_t *back=_exo_detail_back_target();
+		if (!back || !_exo_shell_target_live(back)) return;
+		lv_action_t action=lv_btn_get_action(back,LV_BTN_ACTION_CLICK);
+		if (!action) return;
+		_exo_clear_focus();
+		action(back);
+		return;
+	}
+	if (close_btn || _exo_detail_window_target()) return;
+	unsigned root=exo_root_for_page(lv_tabview_get_tab_act(exo_tabview));
+	if (root>=EXO_PAGE_COUNT || !_exo_shell_target_live(exo_nav[root])) return;
 	_exo_clear_focus();
-	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_VIRTUAL, false);
+	_exo_zephyr_open();
 }
 
 static unsigned _exo_shell_id(lv_obj_t *obj)

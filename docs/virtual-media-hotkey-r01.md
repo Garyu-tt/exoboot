@@ -16,3 +16,7 @@ A bootloader-only shortcut cannot intercept inputs after native handoff.
 No claim of global runtime hotplug, no physical qualification.
 
 Host test: cc -std=c11 -Wall -Wextra -Werror -pedantic tests/test_media_hotkey.c -o /tmp/test-media-hotkey && /tmp/test-media-hotkey
+
+## Superseded entry point (#265)
+The direct Virtual Platform shortcut is superseded by ZEPHYR native entry R01.
+See [ZEPHYR native entry](zephyr-native-entry-r01.md) for the new menu.
