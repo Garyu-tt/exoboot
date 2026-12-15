@@ -28,3 +28,5 @@ jobs:
           /tmp/exo-xhci-slots
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_virtual_msc_device.c -o /tmp/exo-msc-device
           /tmp/exo-msc-device
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_xhci_transfer.c -o /tmp/exo-xhci-transfer
+          /tmp/exo-xhci-transfer
