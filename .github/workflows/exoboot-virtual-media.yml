@@ -22,3 +22,5 @@ jobs:
           /tmp/exo-msc-bot
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_xhci_registers.c -o /tmp/exo-xhci-registers
           /tmp/exo-xhci-registers
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_xhci_rings.c -o /tmp/exo-xhci-rings
+          /tmp/exo-xhci-rings
