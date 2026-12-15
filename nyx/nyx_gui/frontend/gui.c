@@ -37,6 +37,7 @@
 #include "widgets/link_telemetry.h"
 #include "widgets/telemetry_registry.h"
 #include "widgets/asmodeus_telemetry.h"
+#include "../asmodeus_snapshot.h"
 #include "../../../exoboot/zephyr/assets/wind_alpha4.h"
 #include "widgets/telemetry_engine.h"
 #ifdef EXO_ACTMON_DIAG_EXPERIMENTAL
@@ -5690,6 +5691,44 @@ static lv_res_t _exo_zephyr_telemetry(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+/* Startup training metadata is distinct from live EMC telemetry. */
+static lv_res_t _exo_zephyr_memory(lv_obj_t *btn)
+{
+	(void)btn;
+	if (exo_detail_count >= EXO_DETAIL_LIMIT) return LV_RES_OK;
+	struct as_startup_memory v = nyx_asmodeus_memory_snapshot();
+	lv_obj_t *win = exo_create_detail_window("ZEPHYR / Memory", NULL);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	exo_ui_page(content, "Memory", "Startup observation only. Not live clocks or validated tuning points.");
+	const char *status;
+	switch (v.state)
+	{
+	case AS_STARTUP_OBSERVED: status = "Erista: Minerva table observed."; break;
+	case AS_STARTUP_INIT_FAILED: status = "Minerva initialization failed."; break;
+	case AS_STARTUP_UNSUPPORTED: status = v.soc == AS_CAP_MARIKO ?
+		"Mariko: native table provider unavailable." : "Unknown SoC: provider unavailable."; break;
+	case AS_STARTUP_EMPTY: status = "No memory table returned."; break;
+	case AS_STARTUP_INVALID: status = "Invalid memory table. Values hidden."; break;
+	default: status = "Startup observation not captured."; break;
+	}
+	lv_obj_t *label = lv_label_create(content, NULL);
+	lv_label_set_text(label, status);
+	lv_obj_set_pos(label, 24, 90);
+	if (v.state == AS_STARTUP_OBSERVED)
+		for (unsigned i = 0; i < v.table.count && i < AS_CAP_MAX_POINTS; ++i)
+		{
+			char text[96];
+			s_printf(text, "%u kHz  |  Training marker: 0x%08X",
+				v.table.points[i].rate_khz, v.table.points[i].trained);
+			lv_obj_t *row = lv_label_create(content, NULL);
+			lv_label_set_text(row, text);
+			lv_obj_set_pos(row, 24, 126 + i * 32);
+		}
+	lv_page_set_scrl_height(content, 540);
+	return LV_RES_OK;
+}
+
 static lv_res_t _exo_zephyr_group(lv_obj_t *btn)
 {
 	unsigned root = ((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx;
@@ -5723,7 +5762,10 @@ static lv_res_t _exo_zephyr_group(lv_obj_t *btn)
 			children[i].page == EXO_PAGE_VIRTUAL ? "Virtual Media" : children[i].name, children[i].desc);
 	}
 	if (root == EXO_ROOT_DEVICE)
+	{
+		exo_ui_row(content, 0, row++, "Memory / Minerva", EXO_HELP_READ "Startup table; no clock or voltage changes.", _exo_zephyr_memory);
 		_exo_zephyr_unavailable(content, row++, "ASMODEUS Policy", EXO_HELP_UNAVAILABLE "Runtime tuning not integrated.");
+	}
 	lv_page_set_scrl_height(content, MAX(540, 96 + row * 62));
 	if (row > 6) exo_detail_enable_scroll(win);
 	return LV_RES_OK;
