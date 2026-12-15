@@ -36,6 +36,12 @@
 
 /* Immutable startup observation: live clocks remain in the telemetry registry. */
 static struct as_startup_memory asmodeus_startup_memory;
+static struct as_board_memory asmodeus_board_memory;
+
+struct as_board_memory nyx_asmodeus_board_snapshot(void)
+{
+	return asmodeus_board_memory;
+}
 
 struct as_startup_memory nyx_asmodeus_memory_snapshot(void)
 {
@@ -478,6 +484,10 @@ void nyx_init_load_res()
 		asmodeus_chip == GP_HIDREV_MAJOR_T210B01 ? AS_CAP_MARIKO : AS_CAP_UNKNOWN;
 	asmodeus_startup_memory = as_startup_capture(asmodeus_soc,
 		asmodeus_minerva_status, _asmodeus_startup_reader, NULL);
+	/* Read the native identifiers after any existing DRAM override; no writes. */
+	if (asmodeus_soc != AS_CAP_UNKNOWN)
+		asmodeus_board_memory = as_board_observe(asmodeus_soc,
+			fuse_read_dramid(true), fuse_read_dramid(false));
 
 	// Load hekate/Nyx configuration.
 	_load_saved_configuration();
