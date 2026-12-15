@@ -2974,7 +2974,7 @@ static lv_obj_t *exo_tabview;
 #include "registry/root_routes.h"
 #include "widgets/menu_icons.h"
 #include "widgets/zephyr_wind.h"
-#include "registry/zephyr_native_caps.h"
+#include "registry/zephyr_builtins.h"
 #include "widgets/viewport.h"
 #include <exo_brand_mark.h>
 #include <libs/lvgl/lv_draw/lv_draw.h>
@@ -5595,59 +5595,163 @@ static bool _exo_shell_target_live(lv_obj_t *target)
 	return _exo_live_hit((a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2) == target;
 }
 
-/* ZEPHYR #265: presentation only, reuse the existing native route owner.
- * No separate hardware control path and no changes on opening the center. */
-static void _exo_zephyr_route(lv_obj_t *parent,int row,unsigned page,
-                              const char *name,const char *description)
+/* ZEPHYR shell: right module rail, left provider workspace. */
+static struct exo_zs_registry zephyr_registry;
+static struct exo_zs_nav zephyr_nav;
+static lv_obj_t *zephyr_workspace;
+static lv_obj_t *zephyr_rail;
+static unsigned zephyr_dirty;
+static int zephyr_left_width,zephyr_body_height;
+static struct exo_zcap_registry zephyr_caps;
+
+static lv_res_t _exo_zephyr_module_click(lv_obj_t *btn)
 {
-	lv_obj_t *btn=exo_ui_row(parent,0,row,name,description,_exo_sidebar_route);
-	((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx=page;
+	if (_exo_detail_window_target()!=zephyr_win) return LV_RES_OK;
+	if (!exo_zs_select(&zephyr_registry,&zephyr_nav,
+	    ((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx)) zephyr_dirty=1;
+	return LV_RES_OK;
 }
-static void _exo_zephyr_unavailable(lv_obj_t *parent,int row,
-                                    const char *name,const char *description)
+static lv_res_t _exo_zephyr_folder_click(lv_obj_t *btn)
 {
-	lv_obj_t *btn=exo_ui_row(parent,0,row,name,description,NULL);
-	lv_btn_set_state(btn,LV_BTN_STATE_INA);
-	lv_obj_set_click(btn,false);
+	if (_exo_detail_window_target()!=zephyr_win) return LV_RES_OK;
+	if (!exo_zs_folder(&zephyr_registry,&zephyr_nav,
+	    ((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx)) zephyr_dirty=1;
+	return LV_RES_OK;
+}
+static lv_res_t _exo_zephyr_back_click(lv_obj_t *btn)
+{
+	(void)btn;
+	if (_exo_detail_window_target()==zephyr_win) {
+		exo_zs_back(&zephyr_nav); zephyr_dirty=1;
+	}
+	return LV_RES_OK;
+}
+static lv_res_t _exo_zephyr_leaf_click(lv_obj_t *btn)
+{
+	if (_exo_detail_window_target()!=zephyr_win) return LV_RES_OK;
+	unsigned id=((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx;
+	/* The provider adapter resolves only existing native actions. */
+	if (id==EXO_ZA_ISO||id==EXO_ZA_DISKS) {
+		if (exo_zephyr_native_route(&zephyr_caps,EXO_ZEPHYR_MEDIA)!=EXO_PAGE_VIRTUAL)
+			return LV_RES_OK;
+		return id==EXO_ZA_ISO?_uefi_iso(btn):_uefi_disks(btn);
+	}
+	unsigned route=exo_zephyr_native_route(&zephyr_caps,id);
+	if (route>=EXO_LEGACY_COUNT) return LV_RES_OK;
+	((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx=route;
+	lv_res_t result=_exo_sidebar_route(btn);
+	/* Existing route handler may have closed the window and deleted btn. */
+	if (!zephyr_win) return LV_RES_INV;
+	((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx=id;
+	return result;
+}
+static void _exo_zephyr_label(lv_obj_t *parent,const char *value,int x,int y,int width)
+{
+	lv_obj_t *label=lv_label_create(parent,NULL);
+	lv_obj_set_style(label,&exo_sub);
+	lv_label_set_long_mode(label,LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(label,width);
+	lv_label_set_text(label,value);
+	lv_obj_set_pos(label,x,y);
+	lv_obj_set_click(label,false);
+}
+static void _exo_zephyr_render_workspace(void)
+{
+	if (!zephyr_win||_exo_detail_window_target()!=zephyr_win||!zephyr_workspace) return;
+	_exo_clear_focus();
+	lv_obj_clean(lv_page_get_scrl(zephyr_workspace));
+	lv_obj_set_y(lv_page_get_scrl(zephyr_workspace),0);
+	lv_page_set_scrl_height(zephyr_workspace,zephyr_body_height);
+	int width=zephyr_left_width-32;
+	if (zephyr_nav.module>=zephyr_registry.count) {
+		_exo_zephyr_label(zephyr_workspace,"Select a module on the right.",16,20,width);
+		return;
+	}
+	const struct exo_zs_module *m=zephyr_registry.modules[zephyr_nav.module];
+	_exo_zephyr_label(zephyr_workspace,m->title,16,8,width);
+	exo_ui_compact_action(zephyr_workspace,16,40,110,38,"Back",_exo_zephyr_back_click);
+	if (zephyr_nav.section>=EXO_ZS_SECTIONS) {
+		for(unsigned i=0;i<EXO_ZS_SECTIONS;++i) {
+			lv_obj_t *b=exo_ui_compact_action(zephyr_workspace,16,90+62*i,width,52,
+				m->sections[i].title,_exo_zephyr_folder_click);
+			((lv_btn_ext_t *)lv_obj_get_ext_attr(b))->idx=i;
+		}
+		return;
+	}
+	const struct exo_zs_section *s=&m->sections[zephyr_nav.section];
+	_exo_zephyr_label(zephyr_workspace,s->title,16,90,width);
+	if (!s->count) {
+		_exo_zephyr_label(zephyr_workspace,"No provider controls registered.",16,130,width);
+		return;
+	}
+	int height=140+(int)s->count*62;
+	if(height>zephyr_body_height)lv_page_set_scrl_height(zephyr_workspace,height);
+	for(unsigned i=0;i<s->count;++i) {
+		unsigned id=s->leaves[i].action;
+		bool enabled=exo_zephyr_native_route(&zephyr_caps,id)<EXO_LEGACY_COUNT;
+		if(id==EXO_ZA_ISO||id==EXO_ZA_DISKS)
+			enabled=exo_zephyr_native_route(&zephyr_caps,EXO_ZEPHYR_MEDIA)==EXO_PAGE_VIRTUAL;
+		lv_obj_t *b=exo_ui_compact_action(zephyr_workspace,16,130+62*i,width,52,
+			s->leaves[i].title,enabled?_exo_zephyr_leaf_click:NULL);
+		((lv_btn_ext_t *)lv_obj_get_ext_attr(b))->idx=id;
+		if(!enabled){lv_btn_set_state(b,LV_BTN_STATE_INA);lv_obj_set_click(b,false);}
+	}
+}
+static lv_obj_t *_exo_zephyr_panel(lv_obj_t *content,int x,int y,int w,int h)
+{
+	lv_obj_t *page=lv_page_create(content,NULL);
+	lv_page_set_scrl_layout(page,LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(page,false,false);
+	lv_obj_set_size(page,w,h);
+	lv_obj_set_pos(page,x,y);
+	lv_page_set_scrl_width(page,w);
+	lv_page_set_scrl_height(page,h);
+	_exo_scroll_page(page);
+	return page;
 }
 static void _exo_zephyr_open(void)
 {
 	zephyr_win=exo_create_detail_window("ZEPHYR Control Center",NULL);
 	lv_obj_t *content=lv_win_get_content(zephyr_win);
 	lv_win_set_layout(zephyr_win,LV_LAYOUT_OFF);
-	exo_ui_page(content,"ZEPHYR","HOME + Capture: close. Native firmware controls only.");
-	/* Approved wind silhouette, decorative only; route IDs stay intact. */
+	exo_ui_page(content,"ZEPHYR","HOME + Capture: close.");
 	static lv_style_t zephyr_icon_style;
-	lv_style_copy(&zephyr_icon_style, &exo_row_text);
-	zephyr_icon_style.text.color = LV_COLOR_HEX(0x8DE1D3);
-	lv_obj_t *wind = _exo_menu_icon_create(content, EXO_ZEPHYR_ICON_ID, 208, 16);
-	if (wind) lv_obj_set_style(wind, &zephyr_icon_style);
-	/* exo_ui_row retains detail text by reference. Each catalog row needs
-	 * independent storage for the entire lifetime of this singleton window. */
-	static char descriptions[EXO_ZEPHYR_COUNT][192];
-	struct exo_zcap_registry caps={0};
-	(void)exo_zephyr_native_snapshot(&caps);
-	for (unsigned i=0;i<EXO_ZEPHYR_COUNT;++i) {
-		const struct exo_zephyr_module *m=exo_zephyr_module_for(i);
-		unsigned route=exo_zephyr_native_route(&caps,i);
-		enum exo_zcap_state state=exo_zcap_get(&caps,exo_zephyr_primary_cap(i));
-		char *description=descriptions[i];
-		const char *prefix=route==EXO_PAGE_COUNT ? EXO_HELP_UNAVAILABLE :
-			m->access==EXO_ZEPHYR_NATIVE_READ ? EXO_HELP_READ : EXO_HELP_MENU;
-		s_printf(description,"%s%s: %s",prefix,exo_zcap_state_text(state),m->description);
-		if (route==EXO_PAGE_COUNT)
-			_exo_zephyr_unavailable(content,i,m->title,description);
-		else
-			_exo_zephyr_route(content,i,route,m->title,description);
+	lv_style_copy(&zephyr_icon_style,&exo_row_text);
+	zephyr_icon_style.text.color=LV_COLOR_HEX(0x8DE1D3);
+	lv_obj_t *wind=_exo_menu_icon_create(content,EXO_ZEPHYR_ICON_ID,208,16);
+	if(wind)lv_obj_set_style(wind,&zephyr_icon_style);
+	zephyr_registry=(struct exo_zs_registry){0};
+	exo_zs_reset(&zephyr_nav);zephyr_dirty=0;
+	(void)exo_zs_register_native(&zephyr_registry);
+	(void)exo_zephyr_native_snapshot(&zephyr_caps);
+	int width=lv_obj_get_width(content),height=lv_obj_get_height(content);
+	int rail=(int)exo_zs_rail_width(width);
+	zephyr_left_width=width-rail;
+	zephyr_body_height=height-88;
+	lv_page_set_scrl_width(content,width);
+	lv_page_set_scrl_height(content,height);
+	zephyr_workspace=_exo_zephyr_panel(content,0,88,zephyr_left_width,zephyr_body_height);
+	zephyr_rail=_exo_zephyr_panel(content,zephyr_left_width,88,rail,zephyr_body_height);
+	_exo_zephyr_label(zephyr_rail,"Modules",12,8,rail-24);
+	int rail_height=46+(int)zephyr_registry.count*62;
+	if(rail_height>zephyr_body_height)lv_page_set_scrl_height(zephyr_rail,rail_height);
+	for(unsigned i=0;i<zephyr_registry.count;++i) {
+		lv_obj_t *b=exo_ui_compact_action(zephyr_rail,12,40+62*i,rail-24,52,
+			zephyr_registry.modules[i]->title,_exo_zephyr_module_click);
+		((lv_btn_ext_t *)lv_obj_get_ext_attr(b))->idx=i;
 	}
-	lv_page_set_scrl_height(content,exo_zephyr_content_height());
-	exo_detail_enable_scroll(zephyr_win);
+	_exo_zephyr_render_workspace();
 }
 
 /* Chord toggles ZEPHYR itself, never dismisses an unrelated detail or
  * modal. The original route remains selected until a module is chosen. */
 static void _exo_media_hotkey_tick(void)
 {
+	/* Defer child replacement until LVGL has returned from input dispatch. */
+	if (zephyr_dirty && zephyr_win && _exo_detail_window_target()==zephyr_win) {
+		zephyr_dirty=0;
+		_exo_zephyr_render_workspace();
+	}
 	if (!media_hotkey_pending) return;
 	media_hotkey_pending = false;
 #ifdef EXO_R228_PROFILE14_LAB
