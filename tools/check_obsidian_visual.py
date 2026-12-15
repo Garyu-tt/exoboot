@@ -66,7 +66,7 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("lv_obj_set_pos(line, 600, 96);", body)
         self.assertIn("int y = 92 + count * 84;", body)
         self.assertIn("lv_obj_set_size(row, 565, 78);", body)
-        self.assertIn("_exo_menu_row_palette(&row_style, &row_active);", body)
+        self.assertIn("_exo_menu_row_palette(&exo_root_row_normal, &exo_root_row_selected);", body)
         self.assertLessEqual(24 + 565, 600)
         self.assertLessEqual(622 + 376, 1040)
         self.assertLessEqual(92 + 3 * 84 + 80 + 1, 592)
@@ -97,11 +97,20 @@ class ObsidianGeometry(unittest.TestCase):
 #include <stddef.h>
 #include <string.h>
 #include "registry/root_routes.h"
-typedef struct { const char *text; int x, y, height; } lv_obj_t;
+typedef struct { unsigned token; } lv_style_t;
+typedef struct { const char *text; int x, y, height; const lv_style_t *style; } lv_obj_t;
+static lv_style_t exo_root_row_normal = { 1 }, exo_root_row_selected = { 2 };
 static lv_obj_t *exo_root_rows[EXO_LEGACY_COUNT];
 static unsigned exo_root_last[EXO_ROOT_COUNT];
 static struct { lv_obj_t *title, *summary, *details, *page, *count, *hint; } exo_root_inspector[EXO_ROOT_COUNT];
-static unsigned updates, resets;
+static unsigned updates, resets, style_updates;
+enum { LV_BTN_STYLE_REL };
+static void lv_btn_set_style(lv_obj_t *obj, int type, const lv_style_t *style)
+{
+    assert(obj && type == LV_BTN_STYLE_REL);
+    obj->style = style;
+    ++style_updates;
+}
 static void lv_obj_set_pos(lv_obj_t *obj, int x, int y) { obj->x=x; obj->y=y; }
 static int lv_obj_get_height(lv_obj_t *obj) { return obj->height; }
 static lv_obj_t *lv_page_get_scrl(lv_obj_t *page) { return page; }
@@ -133,18 +142,26 @@ int main(void)
 #define CHECK(root, id, name, description) do { \
     unsigned slot = root - EXO_ROOT_HOME; \
     unsigned before = updates; \
+    unsigned previous = exo_root_last[slot]; \
+    unsigned styles_before = style_updates; \
     _exo_root_select(root, id); \
     assert(updates == before + 3); \
+    assert(style_updates == styles_before + (previous ? 2u : 1u)); \
     assert(exo_root_last[slot] == id + 1); \
+    assert(rows[id].style == &exo_root_row_selected); \
+    if (previous) assert(rows[previous - 1].style == &exo_root_row_normal); \
     assert(!strcmp(labels[slot][0].text, name)); \
     assert(!strcmp(labels[slot][1].text, description)); \
     assert(strlen(labels[slot][2].text) > strlen(description)); \
+    unsigned stable_styles = style_updates; \
     _exo_root_select(root, id); \
     assert(updates == before + 3); \
+    assert(style_updates == stable_styles); \
     for (unsigned other = EXO_ROOT_HOME; other < EXO_PAGE_COUNT; ++other) { \
         if (other == root) continue; \
         _exo_root_select(other, id); \
         assert(updates == before + 3); \
+        assert(style_updates == stable_styles); \
     } \
 } while (0);
     EXO_CHILD_ROUTES(CHECK)
@@ -836,11 +853,12 @@ int main(void){
         self.assertIn("elapsed<=period", status)
 
     def test_r14b_contiguous_platform_rows(self):
-        for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
+        expected = {"_create_tab_usb": 8, "_create_tab_virtual_platform": 5}
+        for page, count in expected.items():
             body = function(GUI, "static void " + page)
             rows = [4*int(c)+int(r) for c,r in re.findall(
                 r"exo_ui_row\(parent,\s*(\d+),\s*(\d+),", body)]
-            self.assertEqual(rows, list(range(8 if page == "_create_tab_usb" else 4)), page)
+            self.assertEqual(rows, list(range(count)), page)
         self.assertIn("lv_obj_set_click(guest, false);", GUI)
         self.assertIn("lv_obj_set_click(runtime, false);", GUI)
 
