@@ -16,3 +16,5 @@ jobs:
           /tmp/exo-removable
           cc -std=c11 -Wall -Wextra -Werror -pedantic tests/test_media_hotkey.c -o /tmp/exo-media-hotkey
           /tmp/exo-media-hotkey
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_removable_scsi.c -o /tmp/exo-removable-scsi
+          /tmp/exo-removable-scsi
