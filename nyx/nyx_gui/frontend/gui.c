@@ -36,6 +36,8 @@
 #include "widgets/storage_telemetry.h"
 #include "widgets/link_telemetry.h"
 #include "widgets/telemetry_registry.h"
+#include "widgets/asmodeus_telemetry.h"
+#include "../../../exoboot/zephyr/assets/wind_alpha4.h"
 #include "widgets/telemetry_engine.h"
 #ifdef EXO_ACTMON_DIAG_EXPERIMENTAL
 #include "widgets/actmon_service.h"
@@ -5606,32 +5608,146 @@ static void _exo_zephyr_unavailable(lv_obj_t *parent,int row,
 	lv_btn_set_state(btn,LV_BTN_STATE_INA);
 	lv_obj_set_click(btn,false);
 }
+/* Render the approved asset through the existing native drawing API.
+ * The fallback retains the same mask when the alpha decoder is disabled. */
+_Static_assert(sizeof(zephyr_wind_alpha4) == 512, "ZEPHYR wind asset");
+static bool _zephyr_wind_design(lv_obj_t *obj, const lv_area_t *mask, lv_design_mode_t mode)
+{
+	if (mode == LV_DESIGN_COVER_CHK) return false;
+	if (mode != LV_DESIGN_DRAW_MAIN) return true;
+	lv_area_t area;
+	lv_obj_get_coords(obj, &area);
+	lv_style_t style;
+	lv_style_copy(&style, &lv_style_plain);
+	lv_color_t color = LV_COLOR_HEX(0x8DE1D3);
+	lv_opa_t opacity = lv_obj_get_opa_scale(obj);
+#if LV_IMG_CF_ALPHA
+	const lv_img_dsc_t image = {
+		.header = { .cf = LV_IMG_CF_ALPHA_4BIT, .w = ZEPHYR_WIND_WIDTH, .h = ZEPHYR_WIND_HEIGHT },
+		.data_size = sizeof(zephyr_wind_alpha4), .data = zephyr_wind_alpha4
+	};
+	style.image.color = color;
+	style.image.opa = LV_OPA_COVER;
+	style.image.intense = 0;
+	lv_draw_img(&area, mask, &image, &style, opacity);
+#else
+	style.body.main_color = style.body.grad_color = color;
+	style.body.radius = 0;
+	style.body.border.width = 0;
+	style.body.shadow.width = 0;
+	style.body.empty = 0;
+	for (unsigned y = 0; y < ZEPHYR_WIND_HEIGHT; ++y)
+		for (unsigned x = 0; x < ZEPHYR_WIND_WIDTH; ++x)
+		{
+			unsigned b = zephyr_wind_alpha4[y * (ZEPHYR_WIND_WIDTH / 2) + x / 2];
+			unsigned a = (x & 1) ? b & 15 : b >> 4;
+			if (!a) continue;
+			lv_area_t pixel = {area.x1 + x, area.y1 + y, area.x1 + x, area.y1 + y};
+			style.body.opa = a * 17;
+			lv_draw_rect(&pixel, mask, &style, opacity);
+		}
+#endif
+	return true;
+}
+static void _zephyr_wind_add(lv_obj_t *parent)
+{
+	lv_obj_t *obj = lv_obj_create(parent, NULL);
+	if (!obj) return;
+	lv_obj_set_size(obj, ZEPHYR_WIND_WIDTH, ZEPHYR_WIND_HEIGHT);
+	lv_obj_set_pos(obj, 948, 12);
+	lv_obj_set_design_func(obj, _zephyr_wind_design);
+	lv_obj_set_click(obj, false);
+}
+
+/* The registry remains the sole sampler. This screen is a copy at opening,
+ * with every sample retaining its own freshness state and timestamp. */
+static lv_res_t _exo_zephyr_telemetry(lv_obj_t *btn)
+{
+	(void)btn;
+	if (exo_detail_count >= EXO_DETAIL_LIMIT) return LV_RES_OK;
+	struct as_tel_view view = as_tel_read(&exo_telemetry, get_tmr_ms());
+	lv_obj_t *win = exo_create_detail_window("ZEPHYR / ASMODEUS Telemetry", NULL);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	exo_ui_page(content, "ASMODEUS", "Read-only sample at opening. Battery power is not total system power.");
+	static const char *const names[] = {"SoC (0.01 C)", "PCB (C)", "CPU (kHz)", "System bus (kHz)",
+		"EMC (kHz)", "Fan (%)", "Fan (RPM)", "Battery (mV)", "Battery (uA)", "Battery (mW)", "GPU (kHz)"};
+	_Static_assert(sizeof(names) / sizeof(names[0]) == AS_TEL_COUNT, "metric labels");
+	for (unsigned i = 0; i < AS_TEL_COUNT; ++i)
+	{
+		char text[128];
+		struct exo_tm_sample sample = view.metric[i];
+		if (sample.state == EXO_TM_VALID)
+			s_printf(text, "%s: %d  |  age %u ms", names[i], sample.value, view.observed_at_ms - sample.at_ms);
+		else
+			s_printf(text, "%s: %s", names[i], sample.state == EXO_TM_STALE ? "stale" :
+				sample.state == EXO_TM_FAILED ? "read failed" : "unavailable");
+		lv_obj_t *label = lv_label_create(content, NULL);
+		lv_label_set_text(label, text);
+		lv_obj_set_pos(label, 24, 90 + i * 34);
+	}
+	lv_page_set_scrl_height(content, 540);
+	return LV_RES_OK;
+}
+
+static lv_res_t _exo_zephyr_group(lv_obj_t *btn)
+{
+	unsigned root = ((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx;
+	if (root < EXO_ROOT_HOME || root >= EXO_PAGE_COUNT || exo_detail_count >= EXO_DETAIL_LIMIT)
+		return LV_RES_OK;
+	static const struct {unsigned root; const char *name, *desc;} groups[] = {
+#define Z_ROOT(id, name, desc) {id, name, desc},
+		EXO_ROOT_ROUTES(Z_ROOT)
+#undef Z_ROOT
+	};
+	static const struct {unsigned root, page; const char *name, *desc;} children[] = {
+#define Z_CHILD(root, page, name, desc) {root, page, name, desc},
+		EXO_CHILD_ROUTES(Z_CHILD)
+#undef Z_CHILD
+	};
+	unsigned slot = root - EXO_ROOT_HOME;
+	if (slot >= sizeof(groups)/sizeof(groups[0]) || groups[slot].root != root) return LV_RES_OK;
+	lv_obj_t *win = exo_create_detail_window(groups[slot].name, NULL);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_win_set_layout(win, LV_LAYOUT_OFF);
+	exo_ui_page(content, groups[slot].name, groups[slot].desc);
+	unsigned row = 0;
+	if (root == EXO_ROOT_HOME)
+		_exo_zephyr_route(content, row++, root, "System Dashboard", EXO_HELP_READ "Existing live dashboard.");
+	if (root == EXO_ROOT_HOME || root == EXO_ROOT_DEVICE)
+		exo_ui_row(content, 0, row++, "ASMODEUS Telemetry", EXO_HELP_READ "Registry snapshot; no new hardware read.", _exo_zephyr_telemetry);
+	for (unsigned i = 0; i < sizeof(children)/sizeof(children[0]); ++i)
+	{
+		if (children[i].root != root) continue;
+		_exo_zephyr_route(content, row++, children[i].page,
+			children[i].page == EXO_PAGE_VIRTUAL ? "Virtual Media" : children[i].name, children[i].desc);
+	}
+	if (root == EXO_ROOT_DEVICE)
+		_exo_zephyr_unavailable(content, row++, "ASMODEUS Policy", EXO_HELP_UNAVAILABLE "Runtime tuning not integrated.");
+	lv_page_set_scrl_height(content, MAX(540, 96 + row * 62));
+	if (row > 6) exo_detail_enable_scroll(win);
+	return LV_RES_OK;
+}
+
 static void _exo_zephyr_open(void)
 {
 	zephyr_win=exo_create_detail_window("ZEPHYR Control Center",NULL);
 	lv_obj_t *content=lv_win_get_content(zephyr_win);
 	lv_win_set_layout(zephyr_win,LV_LAYOUT_OFF);
 	exo_ui_page(content,"ZEPHYR","HOME + Capture: close. Native firmware controls only.");
-	_exo_zephyr_route(content,0,EXO_PAGE_VIRTUAL,"Virtual Media",
-	                 EXO_HELP_MENU "ISO and disk inspection. Guest USB hotplug unavailable.");
-	_exo_zephyr_route(content,1,EXO_PAGE_USB,"Connectivity",
-	                 EXO_HELP_MENU "Existing USB and wireless tools.");
-	_exo_zephyr_route(content,2,EXO_PAGE_MANAGEMENT,"MEAPI",
-	                 EXO_HELP_MENU "Existing authenticated management tools.");
-	_exo_zephyr_route(content,3,EXO_PAGE_HARDWARE,"Hardware",
-	                 EXO_HELP_READ "Existing board and system information.");
-	_exo_zephyr_route(content,4,EXO_PAGE_DIAGNOSTICS,"Diagnostics",
-	                 EXO_HELP_MENU "Existing tests and diagnostics.");
-	_exo_zephyr_route(content,5,EXO_PAGE_SETUP,"System Settings",
-	                 EXO_HELP_MENU "Existing firmware options.");
-	_exo_zephyr_route(content,6,EXO_PAGE_POWER,"Power",
-	                 EXO_HELP_MENU "Open existing restart and shutdown controls.");
-	_exo_zephyr_unavailable(content,7,"ASMODEUS",
-	                       EXO_HELP_UNAVAILABLE "Runtime policy provider not integrated.");
-	_exo_zephyr_unavailable(content,8,"Runtime audio / display / Bluetooth",
-	                       EXO_HELP_UNAVAILABLE "Supported OS adapters required.");
-	lv_page_set_scrl_height(content,668);
-	exo_detail_enable_scroll(zephyr_win);
+	_zephyr_wind_add(content);
+	static const struct {unsigned root; const char *name, *desc;} groups[] = {
+#define Z_ROOT(id, name, desc) {id, name, desc},
+		EXO_ROOT_ROUTES(Z_ROOT)
+#undef Z_ROOT
+	};
+	_Static_assert(sizeof(groups)/sizeof(groups[0]) == 5, "ZEPHYR five primary sections");
+	for (unsigned i = 0; i < sizeof(groups)/sizeof(groups[0]); ++i)
+	{
+		lv_obj_t *row = exo_ui_row(content, 0, i, groups[i].name, groups[i].desc, _exo_zephyr_group);
+		((lv_btn_ext_t *)lv_obj_get_ext_attr(row))->idx = groups[i].root;
+	}
+	lv_page_set_scrl_height(content,540);
 }
 
 /* Chord toggles ZEPHYR itself, never dismisses an unrelated detail or
