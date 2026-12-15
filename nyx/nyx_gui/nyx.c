@@ -31,6 +31,16 @@
 
 #include "frontend/fe_emmc_tools.h"
 #include "frontend/gui.h"
+#include "asmodeus_snapshot.h"
+#include "../../bootloader/asmodeus/minerva_reader.h"
+
+/* Immutable startup observation, not a live operating point or tuning request. */
+static struct as_cap_memory asmodeus_startup_memory;
+
+struct as_cap_memory nyx_asmodeus_memory_snapshot(void)
+{
+	return asmodeus_startup_memory;
+}
 
 nyx_config n_cfg;
 hekate_config h_cfg;
@@ -453,8 +463,11 @@ void nyx_init_load_res()
 	}
 
 	// Train DRAM and switch to max frequency.
-	minerva_init((minerva_str_t *)&nyx_str->minerva);
+	int asmodeus_minerva_status = minerva_init((minerva_str_t *)&nyx_str->minerva);
 	minerva_change_freq(FREQ_1600);
+	/* Existing initialization and frequency selection are unchanged. Capture once
+	 * before the GUI starts, while the boot owner serializes table access. */
+	asmodeus_startup_memory = as_minerva_read(AS_CAP_PREBOOT, asmodeus_minerva_status == 0);
 
 	// Load hekate/Nyx configuration.
 	_load_saved_configuration();
