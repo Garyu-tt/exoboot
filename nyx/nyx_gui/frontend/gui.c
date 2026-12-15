@@ -156,9 +156,6 @@ typedef struct _jc_lv_driver_t
 } jc_lv_driver_t;
 
 static jc_lv_driver_t jc_drv_ctx;
-#include "widgets/media_hotkey.h"
-static struct exo_media_hotkey media_hotkey;
-static bool media_hotkey_pending;
 
 gui_status_bar_ctx status_bar;
 static lv_obj_t *exo_status_links;
@@ -977,7 +974,6 @@ static bool _jc_virt_mouse_read_raw(lv_indev_data_t *data)
         jc_drv_ctx.cx_min=jc_drv_ctx.cy_min=0x800-0x96;
         jc_drv_ctx.cx_max=jc_drv_ctx.cy_max=0x800+0x96;
     }else if(virtual_last){
-        media_hotkey=(struct exo_media_hotkey){0};
         jc_drv_ctx.calibration_step=0;
         jc_drv_ctx.dpad_previous=0;
         jc_drv_ctx.stick_direction=0;
@@ -991,9 +987,6 @@ static bool _jc_virt_mouse_read_raw(lv_indev_data_t *data)
     }
     virtual_last=virtual_now;
     enum io_origin source=virtual_now?IO_REMOTE_PAD:jc_pad?IO_PHYSICAL_PAD:IO_UNKNOWN;
-    unsigned media_action=exo_media_hotkey_step(&media_hotkey,
-        !virtual_now&&jc_pad&&(jc_pad->conn_l||jc_pad->conn_r||jc_pad->sio_mode),
-        jc_pad&&jc_pad->home,jc_pad&&jc_pad->cap);
 
 	if (!jc_pad)
 	{
@@ -1008,18 +1001,10 @@ static bool _jc_virt_mouse_read_raw(lv_indev_data_t *data)
 	}
 
     if(!virtual_now&&jc_pad->buttons)exo_local_input_at=get_tmr_ms();
-	/* Chord takes precedence over screenshot. Defer route changes until
-	 * after LVGL dispatch; remote gamepad retains its old Capture action. */
-	if (media_action & EXO_HOTKEY_CONSUME)
-	{
-		if (media_action & EXO_HOTKEY_MEDIA) media_hotkey_pending = true;
-		if (media_action & EXO_HOTKEY_SCREENSHOT) _save_fb_to_bmp();
-		data->state = LV_INDEV_STATE_REL;
-		return false;
-	}
+	/* Keep ordinary firmware Capture behavior. */
 	if (jc_pad->cap)
 	{
-		if (virtual_now) _save_fb_to_bmp();
+		_save_fb_to_bmp();
 		data->state = LV_INDEV_STATE_REL;
 		return false;
 	}
@@ -1337,8 +1322,6 @@ static bool _jc_virt_mouse_read(lv_indev_data_t *data)
     pad_sample=IO_UNKNOWN;pad_origin.gesture.released=IO_UNKNOWN;
 #ifdef EXO_R228_PROFILE14_LAB
     if(!exo_usb_linux_direct14_assets_idle()){
-        media_hotkey=(struct exo_media_hotkey){0};
-        media_hotkey_pending=false;
         exo_usb_admin_cancel_gamepad();
         _exo_clear_focus();
         data->state=LV_INDEV_STATE_REL;
@@ -1609,7 +1592,6 @@ typedef struct {
 } exo_detail_entry_t;
 static exo_detail_entry_t exo_details[EXO_DETAIL_LIMIT];
 static unsigned exo_detail_count;
-static lv_obj_t *zephyr_win;
 static lv_obj_t *wlan_keyboard_win, *wlan_keyboard_mask, *wlan_keyboard_keys[WK_KEYS];
 static struct wk_preview wlan_keyboard_preview;
 static lv_obj_t *input_origin_preview;
@@ -1674,7 +1656,6 @@ static lv_res_t _exo_detail_signal(lv_obj_t *obj, lv_signal_t sign, void *param)
 		lv_signal_func_t original = exo_details[i].signal;
 		if (sign == LV_SIGNAL_CLEANUP)
 		{
-			if (obj == zephyr_win) zephyr_win = NULL;
 			_exo_wlan_keyboard_cleanup(obj);
             _exo_wlan_pick_cleanup(obj);
             _exo_wlan_add_cleanup(obj);
@@ -2973,8 +2954,6 @@ static lv_res_t _uefi_more_entries(lv_obj_t *btn)
 static lv_obj_t *exo_tabview;
 #include "registry/root_routes.h"
 #include "widgets/menu_icons.h"
-#include "widgets/zephyr_wind.h"
-#include "registry/zephyr_builtins.h"
 #include "widgets/viewport.h"
 #include <exo_brand_mark.h>
 #include <libs/lvgl/lv_draw/lv_draw.h>
@@ -3281,7 +3260,7 @@ lv_obj_t *exo_ui_compact_action(lv_obj_t *parent, int x, int y, int width,
 static void _create_tab_virtual_platform(lv_obj_t *parent)
 {
 	exo_ui_page(parent, "Virtual Platform",
-	            "ZEPHYR > Virtual Media. Image inspection only; guest hotplug unavailable.");
+	            "Image inspection and configuration. Guest USB hotplug unavailable.");
 	exo_ui_row(parent, 0, 0, "Optical Images",
 	           EXO_HELP_READ "Inspect ISO boot metadata.", _uefi_iso);
 	exo_ui_row(parent, 0, 1, "Virtual Disks",
@@ -4873,9 +4852,7 @@ static bool _exo_menu_icon_design(lv_obj_t *obj, const lv_area_t *mask, lv_desig
 {
 	if (mode == LV_DESIGN_COVER_CHK) return false;
 	if (mode != LV_DESIGN_DRAW_MAIN) return true;
-	unsigned id = lv_obj_get_free_num(obj);
-	const struct exo_menu_icon *icon = id == EXO_ZEPHYR_ICON_ID ?
-		&exo_zephyr_wind : exo_menu_icon_for(id);
+	const struct exo_menu_icon *icon = exo_menu_icon_for(lv_obj_get_free_num(obj));
 	if (!icon) return true;
 	lv_area_t area;
 	lv_obj_get_coords(obj, &area);
@@ -4926,7 +4903,7 @@ static bool _exo_menu_icon_design(lv_obj_t *obj, const lv_area_t *mask, lv_desig
 
 static lv_obj_t *_exo_menu_icon_create(lv_obj_t *parent, unsigned id, int x, int y)
 {
-	if (id != EXO_ZEPHYR_ICON_ID && !exo_menu_icon_for(id)) return NULL;
+	if (!exo_menu_icon_for(id)) return NULL;
 	lv_obj_t *obj = lv_obj_create(parent, NULL);
 	if (!obj) return NULL;
 	lv_obj_set_style(obj, &exo_row_text);
@@ -5595,193 +5572,6 @@ static bool _exo_shell_target_live(lv_obj_t *target)
 	return _exo_live_hit((a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2) == target;
 }
 
-/* ZEPHYR: one right-edge drawer, all navigation inside its own bounds. */
-static struct exo_zs_registry zephyr_registry;
-static struct exo_zs_nav zephyr_nav;
-static lv_obj_t *zephyr_workspace;
-static unsigned zephyr_dirty;
-static int zephyr_panel_width,zephyr_body_height;
-static struct exo_zcap_registry zephyr_caps;
-
-static lv_res_t _exo_zephyr_module_click(lv_obj_t *btn)
-{
-	if (_exo_detail_window_target()!=zephyr_win) return LV_RES_OK;
-	if (!exo_zs_select(&zephyr_registry,&zephyr_nav,
-	    ((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx)) zephyr_dirty=1;
-	return LV_RES_OK;
-}
-static lv_res_t _exo_zephyr_folder_click(lv_obj_t *btn)
-{
-	if (_exo_detail_window_target()!=zephyr_win) return LV_RES_OK;
-	if (!exo_zs_folder(&zephyr_registry,&zephyr_nav,
-	    ((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx)) zephyr_dirty=1;
-	return LV_RES_OK;
-}
-static lv_res_t _exo_zephyr_back_click(lv_obj_t *btn)
-{
-	(void)btn;
-	if (_exo_detail_window_target()==zephyr_win) {
-		exo_zs_back(&zephyr_nav); zephyr_dirty=1;
-	}
-	return LV_RES_OK;
-}
-static lv_res_t _exo_zephyr_leaf_click(lv_obj_t *btn)
-{
-	if (_exo_detail_window_target()!=zephyr_win) return LV_RES_OK;
-	unsigned id=((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx;
-	/* The provider adapter resolves only existing native actions. */
-	if (id==EXO_ZA_ISO||id==EXO_ZA_DISKS) {
-		if (exo_zephyr_native_route(&zephyr_caps,EXO_ZEPHYR_MEDIA)!=EXO_PAGE_VIRTUAL)
-			return LV_RES_OK;
-		return id==EXO_ZA_ISO?_uefi_iso(btn):_uefi_disks(btn);
-	}
-	unsigned route=exo_zephyr_native_route(&zephyr_caps,id);
-	if (route>=EXO_LEGACY_COUNT) return LV_RES_OK;
-	((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx=route;
-	lv_res_t result=_exo_sidebar_route(btn);
-	/* Existing route handler may have closed the window and deleted btn. */
-	if (!zephyr_win) return LV_RES_INV;
-	((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx=id;
-	return result;
-}
-static void _exo_zephyr_label(lv_obj_t *parent,const char *value,int x,int y,int width)
-{
-	lv_obj_t *label=lv_label_create(parent,NULL);
-	lv_obj_set_style(label,&exo_sub);
-	lv_label_set_long_mode(label,LV_LABEL_LONG_BREAK);
-	lv_obj_set_width(label,width);
-	lv_label_set_text(label,value);
-	lv_obj_set_pos(label,x,y);
-	lv_obj_set_click(label,false);
-}
-static void _exo_zephyr_render_workspace(void)
-{
-	if (!zephyr_win||_exo_detail_window_target()!=zephyr_win||!zephyr_workspace) return;
-	_exo_clear_focus();
-	lv_obj_clean(lv_page_get_scrl(zephyr_workspace));
-	lv_obj_set_y(lv_page_get_scrl(zephyr_workspace),0);
-	lv_page_set_scrl_height(zephyr_workspace,zephyr_body_height);
-	int width=zephyr_panel_width-32;
-	if (zephyr_nav.module>=zephyr_registry.count) {
-		_exo_zephyr_label(zephyr_workspace,"Modules",16,8,width);
-		int height=58+(int)zephyr_registry.count*62;
-		if(height>zephyr_body_height)lv_page_set_scrl_height(zephyr_workspace,height);
-		for(unsigned i=0;i<zephyr_registry.count;++i) {
-			lv_obj_t *b=exo_ui_compact_action(zephyr_workspace,16,48+62*i,width,52,
-				zephyr_registry.modules[i]->title,_exo_zephyr_module_click);
-			((lv_btn_ext_t *)lv_obj_get_ext_attr(b))->idx=i;
-		}
-		return;
-	}
-	const struct exo_zs_module *m=zephyr_registry.modules[zephyr_nav.module];
-	_exo_zephyr_label(zephyr_workspace,m->title,16,8,width);
-	exo_ui_compact_action(zephyr_workspace,16,40,110,38,"Back",_exo_zephyr_back_click);
-	if (zephyr_nav.section>=EXO_ZS_SECTIONS) {
-		int height=100+EXO_ZS_SECTIONS*62;
-		if(height>zephyr_body_height)lv_page_set_scrl_height(zephyr_workspace,height);
-		for(unsigned i=0;i<EXO_ZS_SECTIONS;++i) {
-			lv_obj_t *b=exo_ui_compact_action(zephyr_workspace,16,90+62*i,width,52,
-				m->sections[i].title,_exo_zephyr_folder_click);
-			((lv_btn_ext_t *)lv_obj_get_ext_attr(b))->idx=i;
-		}
-		return;
-	}
-	const struct exo_zs_section *s=&m->sections[zephyr_nav.section];
-	_exo_zephyr_label(zephyr_workspace,s->title,16,90,width);
-	if (!s->count) {
-		_exo_zephyr_label(zephyr_workspace,"No provider controls registered.",16,130,width);
-		return;
-	}
-	int height=140+(int)s->count*62;
-	if(height>zephyr_body_height)lv_page_set_scrl_height(zephyr_workspace,height);
-	for(unsigned i=0;i<s->count;++i) {
-		unsigned id=s->leaves[i].action;
-		bool enabled=exo_zephyr_native_route(&zephyr_caps,id)<EXO_LEGACY_COUNT;
-		if(id==EXO_ZA_ISO||id==EXO_ZA_DISKS)
-			enabled=exo_zephyr_native_route(&zephyr_caps,EXO_ZEPHYR_MEDIA)==EXO_PAGE_VIRTUAL;
-		lv_obj_t *b=exo_ui_compact_action(zephyr_workspace,16,130+62*i,width,52,
-			s->leaves[i].title,enabled?_exo_zephyr_leaf_click:NULL);
-		((lv_btn_ext_t *)lv_obj_get_ext_attr(b))->idx=id;
-		if(!enabled){lv_btn_set_state(b,LV_BTN_STATE_INA);lv_obj_set_click(b,false);}
-	}
-}
-static void _exo_zephyr_open(void)
-{
-	/* Native preview only. Do not resize or replace the underlying UI. */
-	unsigned screen_width=lv_obj_get_width(lv_scr_act());
-	unsigned screen_height=lv_obj_get_height(lv_scr_act());
-	struct exo_zs_rect rect=exo_zs_overlay_rect(screen_width,screen_height);
-	if(rect.width<180||rect.height<220)return;
-	zephyr_win=exo_create_detail_window("ZEPHYR",NULL);
-	lv_obj_set_size(zephyr_win,rect.width,rect.height);
-	lv_obj_set_pos(zephyr_win,rect.x,rect.y);
-	lv_obj_t *content=lv_win_get_content(zephyr_win);
-	lv_win_set_layout(zephyr_win,LV_LAYOUT_OFF);
-	/* Initialize shared Nyx styles, then discard the wide-page decorations. */
-	exo_ui_page(content,"ZEPHYR","HOME + Capture: close.");
-	lv_obj_clean(lv_page_get_scrl(content));
-	int width=lv_obj_get_width(content)-16,height=lv_obj_get_height(content)-8;
-	if(width<100||height<100){
-		lv_obj_del(zephyr_win);
-		return;
-	}
-	lv_page_set_scrl_width(content,width);
-	lv_page_set_scrl_height(content,height);
-	static lv_style_t zephyr_icon_style;
-	lv_style_copy(&zephyr_icon_style,&exo_row_text);
-	zephyr_icon_style.text.color=LV_COLOR_HEX(0x8DE1D3);
-	lv_obj_t *wind=_exo_menu_icon_create(content,EXO_ZEPHYR_ICON_ID,12,8);
-	if(wind)lv_obj_set_style(wind,&zephyr_icon_style);
-	_exo_zephyr_label(content,"HOME + Capture: close",44,8,width-52);
-	zephyr_registry=(struct exo_zs_registry){0};
-	exo_zs_reset(&zephyr_nav);zephyr_dirty=0;
-	(void)exo_zs_register_native(&zephyr_registry);
-	(void)exo_zephyr_native_snapshot(&zephyr_caps);
-	zephyr_workspace=lv_page_create(content,NULL);
-	lv_page_set_scrl_layout(zephyr_workspace,LV_LAYOUT_OFF);
-	lv_page_set_scrl_fit(zephyr_workspace,false,false);
-	lv_obj_set_size(zephyr_workspace,width,height-44);
-	lv_obj_set_pos(zephyr_workspace,0,44);
-	zephyr_panel_width=width-12;
-	zephyr_body_height=height-52;
-	lv_page_set_scrl_width(zephyr_workspace,zephyr_panel_width);
-	lv_page_set_scrl_height(zephyr_workspace,zephyr_body_height);
-	_exo_scroll_page(zephyr_workspace);
-	_exo_zephyr_render_workspace();
-}
-
-/* Chord toggles ZEPHYR itself, never dismisses an unrelated detail or
- * modal. The original route remains selected until a module is chosen. */
-static void _exo_media_hotkey_tick(void)
-{
-	/* Defer child replacement until LVGL has returned from input dispatch. */
-	if (zephyr_dirty && zephyr_win && _exo_detail_window_target()==zephyr_win) {
-		zephyr_dirty=0;
-		_exo_zephyr_render_workspace();
-	}
-	if (!media_hotkey_pending) return;
-	media_hotkey_pending = false;
-#ifdef EXO_R228_PROFILE14_LAB
-	if (!exo_usb_linux_direct14_assets_idle()) return;
-#endif
-	if (!exo_tabview || console_enabled || do_auto_reload) return;
-	if (zephyr_win) {
-		if (_exo_detail_window_target()!=zephyr_win) return;
-		lv_obj_t *back=_exo_detail_back_target();
-		if (!back || !_exo_shell_target_live(back)) return;
-		lv_action_t action=lv_btn_get_action(back,LV_BTN_ACTION_CLICK);
-		if (!action) return;
-		_exo_clear_focus();
-		action(back);
-		return;
-	}
-	if (close_btn || _exo_detail_window_target()) return;
-	unsigned root=exo_root_for_page(lv_tabview_get_tab_act(exo_tabview));
-	if (root>=EXO_PAGE_COUNT || !_exo_shell_target_live(exo_nav[root])) return;
-	_exo_clear_focus();
-	_exo_zephyr_open();
-}
-
 static unsigned _exo_shell_id(lv_obj_t *obj)
 {
 	if (!obj) return EXO_PAGE_COUNT;
@@ -6355,8 +6145,6 @@ void nyx_load_and_run()
 	indev_drv_jc.type = LV_INDEV_TYPE_POINTER;
 	indev_drv_jc.read = _jc_virt_mouse_read;
 	memset(&jc_drv_ctx, 0, sizeof(jc_lv_driver_t));
-	media_hotkey=(struct exo_media_hotkey){0};
-	media_hotkey_pending=false;
 	jc_drv_ctx.indev_jc = lv_indev_drv_register(&indev_drv_jc);
 	close_btn = NULL;
 
@@ -6446,7 +6234,6 @@ void nyx_load_and_run()
 #else
 			lv_task_handler();
 #endif
-            _exo_media_hotkey_tick();
             _exo_boot_confirm_tick();
             _exo_passive_tick();
 			bool tach_allowed = exo_tabview && lv_tabview_get_tab_act(exo_tabview) == EXO_ROOT_HOME;
@@ -6474,7 +6261,6 @@ void nyx_load_and_run()
 #else
 			lv_task_handler();
 #endif
-            _exo_media_hotkey_tick();
             _exo_boot_confirm_tick();
             _exo_passive_tick();
 			bool tach_allowed = exo_tabview && lv_tabview_get_tab_act(exo_tabview) == EXO_ROOT_HOME;
