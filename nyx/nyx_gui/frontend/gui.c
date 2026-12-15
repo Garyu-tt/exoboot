@@ -5697,17 +5697,21 @@ static lv_res_t _exo_zephyr_memory(lv_obj_t *btn)
 	(void)btn;
 	if (exo_detail_count >= EXO_DETAIL_LIMIT) return LV_RES_OK;
 	struct as_startup_memory v = nyx_asmodeus_memory_snapshot();
+	struct as_board_memory board = nyx_asmodeus_board_snapshot();
+	uint32_t now = get_tmr_ms();
+	struct exo_tm_sample capacity = exo_tm_read(&exo_telemetry, EXO_TM_DRAM_CONFIG_MIB, now);
+	struct exo_tm_sample emc = exo_tm_read(&exo_telemetry, EXO_TM_EMC_KHZ, now);
 	lv_obj_t *win = exo_create_detail_window("ZEPHYR / Memory", NULL);
 	lv_obj_t *content = lv_win_get_content(win);
 	lv_win_set_layout(win, LV_LAYOUT_OFF);
-	exo_ui_page(content, "Memory", "Startup observation only. Not live clocks or validated tuning points.");
+	exo_ui_page(content, "Memory", "Board metadata, cached measurements and startup training. No tuning.");
 	const char *status;
 	switch (v.state)
 	{
 	case AS_STARTUP_OBSERVED: status = "Erista: Minerva table observed."; break;
 	case AS_STARTUP_INIT_FAILED: status = "Minerva initialization failed."; break;
 	case AS_STARTUP_UNSUPPORTED: status = v.soc == AS_CAP_MARIKO ?
-		"Mariko: native table provider unavailable." : "Unknown SoC: provider unavailable."; break;
+		"Mariko: Minerva has no exported training table." : "Unknown SoC: provider unavailable."; break;
 	case AS_STARTUP_EMPTY: status = "No memory table returned."; break;
 	case AS_STARTUP_INVALID: status = "Invalid memory table. Values hidden."; break;
 	default: status = "Startup observation not captured."; break;
@@ -5715,6 +5719,31 @@ static lv_res_t _exo_zephyr_memory(lv_obj_t *btn)
 	lv_obj_t *label = lv_label_create(content, NULL);
 	lv_label_set_text(label, status);
 	lv_obj_set_pos(label, 24, 90);
+	char info[128];
+	if (board.state == AS_BOARD_IDENTIFIED)
+		s_printf(info, "DRAM fuse ID: %u | BDK selection: %u%s",
+			board.raw_id, board.effective_id, board.raw_id != board.effective_id ? " (differs)" : "");
+	else
+		s_printf(info, "DRAM identity: %s", board.state == AS_BOARD_INVALID ? "invalid" : "unavailable");
+	label = lv_label_create(content, NULL);
+	lv_label_set_text(label, info);
+	lv_obj_set_pos(label, 24, 126);
+	if (capacity.state == EXO_TM_VALID)
+		s_printf(info, "Configured DRAM: %d MiB (cached)", capacity.value);
+	else
+		s_printf(info, "Configured DRAM: %s", capacity.state == EXO_TM_STALE ? "stale" :
+			capacity.state == EXO_TM_FAILED ? "read failed" : "unavailable");
+	label = lv_label_create(content, NULL);
+	lv_label_set_text(label, info);
+	lv_obj_set_pos(label, 24, 162);
+	if (emc.state == EXO_TM_VALID)
+		s_printf(info, "EMC: %d kHz (cached, age %u ms)", emc.value, now - emc.at_ms);
+	else
+		s_printf(info, "EMC: %s", emc.state == EXO_TM_STALE ? "stale" :
+			emc.state == EXO_TM_FAILED ? "read failed" : "unavailable");
+	label = lv_label_create(content, NULL);
+	lv_label_set_text(label, info);
+	lv_obj_set_pos(label, 24, 198);
 	if (v.state == AS_STARTUP_OBSERVED)
 		for (unsigned i = 0; i < v.table.count && i < AS_CAP_MAX_POINTS; ++i)
 		{
@@ -5723,9 +5752,10 @@ static lv_res_t _exo_zephyr_memory(lv_obj_t *btn)
 				v.table.points[i].rate_khz, v.table.points[i].trained);
 			lv_obj_t *row = lv_label_create(content, NULL);
 			lv_label_set_text(row, text);
-			lv_obj_set_pos(row, 24, 126 + i * 32);
+			lv_obj_set_pos(row, 24, 240 + i * 32);
 		}
-	lv_page_set_scrl_height(content, 540);
+	lv_page_set_scrl_height(content, MAX(540, 248 + v.table.count * 32));
+	if (v.table.count > 8) exo_detail_enable_scroll(win);
 	return LV_RES_OK;
 }
 
@@ -5763,7 +5793,7 @@ static lv_res_t _exo_zephyr_group(lv_obj_t *btn)
 	}
 	if (root == EXO_ROOT_DEVICE)
 	{
-		exo_ui_row(content, 0, row++, "Memory / Minerva", EXO_HELP_READ "Startup table; no clock or voltage changes.", _exo_zephyr_memory);
+		exo_ui_row(content, 0, row++, "Memory / DRAM", EXO_HELP_READ "Board identity, cached EMC and startup table.", _exo_zephyr_memory);
 		_exo_zephyr_unavailable(content, row++, "ASMODEUS Policy", EXO_HELP_UNAVAILABLE "Runtime tuning not integrated.");
 	}
 	lv_page_set_scrl_height(content, MAX(540, 96 + row * 62));
