@@ -31,6 +31,22 @@
 
 #include "frontend/fe_emmc_tools.h"
 #include "frontend/gui.h"
+#include "asmodeus_snapshot.h"
+#include "../../bootloader/asmodeus/minerva_reader.h"
+
+/* Immutable startup observation: live clocks remain in the telemetry registry. */
+static struct as_startup_memory asmodeus_startup_memory;
+
+struct as_startup_memory nyx_asmodeus_memory_snapshot(void)
+{
+	return asmodeus_startup_memory;
+}
+
+static struct as_cap_memory _asmodeus_startup_reader(void *ctx)
+{
+	(void)ctx;
+	return as_minerva_read(AS_CAP_PREBOOT, 1);
+}
 
 nyx_config n_cfg;
 hekate_config h_cfg;
@@ -453,8 +469,15 @@ void nyx_init_load_res()
 	}
 
 	// Train DRAM and switch to max frequency.
-	minerva_init((minerva_str_t *)&nyx_str->minerva);
+	int asmodeus_minerva_status = minerva_init((minerva_str_t *)&nyx_str->minerva);
 	minerva_change_freq(FREQ_1600);
+	/* Preserve native initialization/frequency selection. The table is copied
+	 * before GUI tasks begin; no live Minerva pointer escapes the boot owner. */
+	u32 asmodeus_chip = hw_get_chip_id();
+	enum as_cap_soc asmodeus_soc = asmodeus_chip == GP_HIDREV_MAJOR_T210 ? AS_CAP_ERISTA :
+		asmodeus_chip == GP_HIDREV_MAJOR_T210B01 ? AS_CAP_MARIKO : AS_CAP_UNKNOWN;
+	asmodeus_startup_memory = as_startup_capture(asmodeus_soc,
+		asmodeus_minerva_status, _asmodeus_startup_reader, NULL);
 
 	// Load hekate/Nyx configuration.
 	_load_saved_configuration();
