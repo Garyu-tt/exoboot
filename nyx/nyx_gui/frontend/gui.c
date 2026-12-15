@@ -5551,6 +5551,10 @@ void nyx_check_ini_changes()
 static lv_res_t _show_hide_save_button(lv_obj_t *tv, uint16_t tab_idx)
 {
 	_exo_nav_highlight(tab_idx);
+	/* Every actual leaf transition updates the root selection, including
+	 * direct routes that did not pass through the middle-list press handler. */
+	if (tab_idx < EXO_LEGACY_COUNT)
+		_exo_root_select(exo_root_for_page(tab_idx), tab_idx);
 	if (tab_idx == EXO_ROOT_HOME) _exo_home_render();
 	if (tab_idx == EXO_ROOT_CONNECTIONS) _exo_link_render();
 	if (tab_idx == EXO_PAGE_SETUP) // Options.
