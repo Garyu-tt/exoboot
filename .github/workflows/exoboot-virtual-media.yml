@@ -12,3 +12,7 @@ jobs:
       - run: |
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_virtual_media.c -o /tmp/exo-media
           /tmp/exo-media
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_removable_media.c -o /tmp/exo-removable
+          /tmp/exo-removable
+          cc -std=c11 -Wall -Wextra -Werror -pedantic tests/test_media_hotkey.c -o /tmp/exo-media-hotkey
+          /tmp/exo-media-hotkey
