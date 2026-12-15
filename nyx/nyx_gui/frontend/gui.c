@@ -2352,7 +2352,7 @@ struct exo_boot_preview {
 };
 static struct {
 	lv_obj_t *win, *rows, *status, *previous, *next;
-	lv_obj_t *preview, *launch, *selected;
+	lv_obj_t *preview, *preview_page, *inspect, *launch, *selected;
 	struct exo_boot_preview entries[EXO_BOOT_VISIBLE_MAX];
 	unsigned page, total, page_size;
 	bool more, combined, automatic, truncated, invalid_main;
@@ -2492,6 +2492,74 @@ static void _boot_preview_copy(char *dst, size_t cap, const char *src)
 	dst[n] = 0;
 }
 
+static void _boot_preview_text(const char *text)
+{
+	lv_label_set_text(boot_picker.preview, text);
+	lv_obj_t *page = boot_picker.preview_page;
+	lv_page_set_scrl_height(page, MAX(300, lv_obj_get_height(boot_picker.preview) + 16));
+	lv_obj_t *scrl = lv_page_get_scrl(page);
+#if USE_LV_ANIMATION
+	lv_anim_del(scrl, (lv_anim_fp_t)lv_obj_set_y);
+#endif
+	lv_obj_set_y(scrl, 0);
+}
+
+/* The handoff ABI specifies a path, not an INI schema. Do not invent
+ * editable keys or rewrite a machine file belonging to another runtime. */
+static lv_res_t _boot_inspect_machine(lv_obj_t *btn)
+{
+	(void)btn;
+	if (boot_picker.automatic || !boot_picker.selected)
+		return LV_RES_OK;
+	const struct exo_boot_preview *entry = NULL;
+	for (unsigned i = 0; i < EXO_BOOT_VISIBLE_MAX; ++i)
+		if (boot_picker.entries[i].row == boot_picker.selected &&
+		    boot_picker.entries[i].source && boot_picker.entries[i].translated)
+			entry = &boot_picker.entries[i];
+	if (!entry || !skr_machine_path_ok(entry->machine))
+		return LV_RES_OK;
+
+	bool mounted_here = !sd_get_card_mounted();
+	if (mounted_here && sd_mount())
+	{
+		_boot_preview_text("SD mount failed. Profile not read.");
+		return LV_RES_OK;
+	}
+
+	FIL file;
+	char raw[1025];
+	UINT got = 0;
+	bool truncated = false;
+	FRESULT result = f_open(&file, entry->machine, FA_READ | FA_OPEN_EXISTING);
+	if (result == FR_OK)
+	{
+		truncated = f_size(&file) > sizeof raw - 1;
+		result = f_read(&file, raw, sizeof raw - 1, &got);
+		FRESULT closed = f_close(&file);
+		if (result == FR_OK) result = closed;
+	}
+	if (mounted_here) sd_unmount();
+	if (result != FR_OK)
+	{
+		_boot_preview_text("Cannot read machine profile. No data changed.");
+		return LV_RES_OK;
+	}
+	/* LVGL receives plain bounded text, never markup or binary controls. */
+	for (UINT i = 0; i < got; ++i)
+	{
+		unsigned char ch = (unsigned char)raw[i];
+		if (ch == '\r' || ch == '\t') raw[i] = ' ';
+		else if (ch != '\n' && (ch < 32 || ch > 126)) raw[i] = '?';
+	}
+	raw[got] = 0;
+	char detail[1248];
+	s_printf(detail, "Machine profile (read-only)\n%s\n\n%s%s",
+		entry->machine, got ? raw : "(empty file)",
+		truncated ? "\n\n[First 1024 bytes only]" : "");
+	_boot_preview_text(detail);
+	return LV_RES_OK;
+}
+
 static lv_res_t _boot_preview_select(lv_obj_t *btn)
 {
 	for (unsigned i = 0; i < EXO_BOOT_VISIBLE_MAX; ++i)
@@ -2505,8 +2573,10 @@ static lv_res_t _boot_preview_select(lv_obj_t *btn)
 			entry->translated ? entry->machine : "Architecture/resources not inferred from INI.",
 			entry->translated ? "\n\nRuntime:\n" : "",
 			entry->translated ? entry->runtime : "");
-		lv_label_set_text(boot_picker.preview, detail);
+		_boot_preview_text(detail);
 		boot_picker.selected = btn;
+		_boot_enable_button(boot_picker.inspect,
+			entry->translated && skr_machine_path_ok(entry->machine));
 		_boot_enable_button(boot_picker.launch, true);
 		break;
 	}
@@ -2655,8 +2725,8 @@ static void _boot_render(void)
 	memset(boot_picker.entries, 0, sizeof(boot_picker.entries));
 	if (!boot_picker.automatic)
 	{
-		lv_label_set_static_text(boot_picker.preview,
-			"Select a boot entry to inspect its configuration.\n\nLaunch requires a separate action.");
+		_boot_preview_text("Select a boot entry to inspect its configuration.\n\nLaunch requires a separate action.");
+		_boot_enable_button(boot_picker.inspect, false);
 		_boot_enable_button(boot_picker.launch, false);
 	}
 	lv_obj_clean(boot_picker.rows);
@@ -2748,12 +2818,23 @@ static lv_res_t _open_boot_entries(bool more, bool combined, bool default_mode,
 	lv_obj_set_click(boot_picker.rows, false);
 	if (!boot_picker.automatic)
 	{
-		boot_picker.preview = lv_label_create(content, NULL);
+		boot_picker.preview_page = lv_page_create(content, NULL);
+		lv_page_set_style(boot_picker.preview_page, LV_PAGE_STYLE_BG, &lv_style_transp);
+		lv_page_set_style(boot_picker.preview_page, LV_PAGE_STYLE_SCRL, &lv_style_transp);
+		lv_page_set_scrl_layout(boot_picker.preview_page, LV_LAYOUT_OFF);
+		lv_page_set_scrl_fit(boot_picker.preview_page, false, false);
+		lv_obj_set_size(boot_picker.preview_page, 320, 312);
+		lv_obj_set_pos(boot_picker.preview_page, 650, 8);
+		_exo_scroll_page(boot_picker.preview_page);
+		lv_page_set_scroll_propagation(boot_picker.preview_page, false);
+		boot_picker.preview = lv_label_create(boot_picker.preview_page, NULL);
 		lv_obj_set_style(boot_picker.preview, &hint_small_style_white);
+		lv_label_set_recolor(boot_picker.preview, false);
 		lv_label_set_long_mode(boot_picker.preview, LV_LABEL_LONG_BREAK);
-		lv_obj_set_width(boot_picker.preview, 320);
-		lv_obj_set_pos(boot_picker.preview, 650, 8);
+		lv_obj_set_width(boot_picker.preview, 290);
+		lv_obj_set_pos(boot_picker.preview, 8, 8);
 		lv_obj_set_click(boot_picker.preview, false);
+		boot_picker.inspect = _boot_button(content, 650, 330, 320, "Read machine profile", _boot_inspect_machine);
 		boot_picker.launch = _boot_button(content, 650, 382, 320, "Launch selected", _boot_launch_selected);
 	}
 	boot_picker.previous = _boot_button(content, 24, 450, 180, "Previous", _boot_previous);
