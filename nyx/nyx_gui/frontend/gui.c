@@ -156,6 +156,9 @@ typedef struct _jc_lv_driver_t
 } jc_lv_driver_t;
 
 static jc_lv_driver_t jc_drv_ctx;
+#include "widgets/media_hotkey.h"
+static struct exo_media_hotkey media_hotkey;
+static bool media_hotkey_pending;
 
 gui_status_bar_ctx status_bar;
 static lv_obj_t *exo_status_links;
@@ -974,6 +977,7 @@ static bool _jc_virt_mouse_read_raw(lv_indev_data_t *data)
         jc_drv_ctx.cx_min=jc_drv_ctx.cy_min=0x800-0x96;
         jc_drv_ctx.cx_max=jc_drv_ctx.cy_max=0x800+0x96;
     }else if(virtual_last){
+        media_hotkey=(struct exo_media_hotkey){0};
         jc_drv_ctx.calibration_step=0;
         jc_drv_ctx.dpad_previous=0;
         jc_drv_ctx.stick_direction=0;
@@ -987,6 +991,9 @@ static bool _jc_virt_mouse_read_raw(lv_indev_data_t *data)
     }
     virtual_last=virtual_now;
     enum io_origin source=virtual_now?IO_REMOTE_PAD:jc_pad?IO_PHYSICAL_PAD:IO_UNKNOWN;
+    unsigned media_action=exo_media_hotkey_step(&media_hotkey,
+        !virtual_now&&jc_pad&&(jc_pad->conn_l||jc_pad->conn_r||jc_pad->sio_mode),
+        jc_pad&&jc_pad->home,jc_pad&&jc_pad->cap);
 
 	if (!jc_pad)
 	{
@@ -1001,11 +1008,18 @@ static bool _jc_virt_mouse_read_raw(lv_indev_data_t *data)
 	}
 
     if(!virtual_now&&jc_pad->buttons)exo_local_input_at=get_tmr_ms();
-	// Take a screenshot if Capture button is pressed.
+	/* Chord takes precedence over screenshot. Defer route changes until
+	 * after LVGL dispatch; remote gamepad retains its old Capture action. */
+	if (media_action & EXO_HOTKEY_CONSUME)
+	{
+		if (media_action & EXO_HOTKEY_MEDIA) media_hotkey_pending = true;
+		if (media_action & EXO_HOTKEY_SCREENSHOT) _save_fb_to_bmp();
+		data->state = LV_INDEV_STATE_REL;
+		return false;
+	}
 	if (jc_pad->cap)
 	{
-		_save_fb_to_bmp();
-
+		if (virtual_now) _save_fb_to_bmp();
 		data->state = LV_INDEV_STATE_REL;
 		return false;
 	}
@@ -1323,6 +1337,8 @@ static bool _jc_virt_mouse_read(lv_indev_data_t *data)
     pad_sample=IO_UNKNOWN;pad_origin.gesture.released=IO_UNKNOWN;
 #ifdef EXO_R228_PROFILE14_LAB
     if(!exo_usb_linux_direct14_assets_idle()){
+        media_hotkey=(struct exo_media_hotkey){0};
+        media_hotkey_pending=false;
         exo_usb_admin_cancel_gamepad();
         _exo_clear_focus();
         data->state=LV_INDEV_STATE_REL;
@@ -3261,7 +3277,7 @@ lv_obj_t *exo_ui_compact_action(lv_obj_t *parent, int x, int y, int width,
 static void _create_tab_virtual_platform(lv_obj_t *parent)
 {
 	exo_ui_page(parent, "Virtual Platform",
-	            "Image inspection is available. Guest execution is not qualified.");
+	            "HOME + Capture: media menu. Image inspection only; guest hotplug unavailable.");
 	exo_ui_row(parent, 0, 0, "Optical Images",
 	           EXO_HELP_READ "Inspect ISO boot metadata.", _uefi_iso);
 	exo_ui_row(parent, 0, 1, "Virtual Disks",
@@ -3272,6 +3288,11 @@ static void _create_tab_virtual_platform(lv_obj_t *parent)
 	           EXO_HELP_UNAVAILABLE "Guest execution not enabled.", NULL);
 	lv_obj_set_click(guest, false);
 	lv_btn_set_state(guest, LV_BTN_STATE_INA);
+	lv_obj_t *usb = exo_ui_row(parent, 0, 4, "Virtual USB drives",
+	           EXO_HELP_UNAVAILABLE "Guest USB attachment is not yet implemented.", NULL);
+	lv_obj_set_click(usb, false);
+	lv_btn_set_state(usb, LV_BTN_STATE_INA);
+	lv_page_set_scrl_height(parent,592);
 }
 
 static struct im_settings ipmi_draft={.hostname="exoboot",.port=443};
@@ -5568,6 +5589,23 @@ static bool _exo_shell_target_live(lv_obj_t *target)
 	return _exo_live_hit((a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2) == target;
 }
 
+/* Local firmware shortcut; never dismiss an existing modal or detail.
+ * No mount, media attachment, boot or writes occur on hotkey activation. */
+static void _exo_media_hotkey_tick(void)
+{
+	if (!media_hotkey_pending) return;
+	media_hotkey_pending = false;
+#ifdef EXO_R228_PROFILE14_LAB
+	if (!exo_usb_linux_direct14_assets_idle()) return;
+#endif
+	if (!exo_tabview || close_btn || _exo_detail_window_target() ||
+	    console_enabled || do_auto_reload) return;
+	unsigned root = exo_root_for_page(lv_tabview_get_tab_act(exo_tabview));
+	if (root >= EXO_PAGE_COUNT || !_exo_shell_target_live(exo_nav[root])) return;
+	_exo_clear_focus();
+	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_VIRTUAL, false);
+}
+
 static unsigned _exo_shell_id(lv_obj_t *obj)
 {
 	if (!obj) return EXO_PAGE_COUNT;
@@ -6141,6 +6179,8 @@ void nyx_load_and_run()
 	indev_drv_jc.type = LV_INDEV_TYPE_POINTER;
 	indev_drv_jc.read = _jc_virt_mouse_read;
 	memset(&jc_drv_ctx, 0, sizeof(jc_lv_driver_t));
+	media_hotkey=(struct exo_media_hotkey){0};
+	media_hotkey_pending=false;
 	jc_drv_ctx.indev_jc = lv_indev_drv_register(&indev_drv_jc);
 	close_btn = NULL;
 
@@ -6230,6 +6270,7 @@ void nyx_load_and_run()
 #else
 			lv_task_handler();
 #endif
+            _exo_media_hotkey_tick();
             _exo_boot_confirm_tick();
             _exo_passive_tick();
 			bool tach_allowed = exo_tabview && lv_tabview_get_tab_act(exo_tabview) == EXO_ROOT_HOME;
@@ -6257,6 +6298,7 @@ void nyx_load_and_run()
 #else
 			lv_task_handler();
 #endif
+            _exo_media_hotkey_tick();
             _exo_boot_confirm_tick();
             _exo_passive_tick();
 			bool tach_allowed = exo_tabview && lv_tabview_get_tab_act(exo_tabview) == EXO_ROOT_HOME;
