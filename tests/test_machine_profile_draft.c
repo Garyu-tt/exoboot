@@ -37,6 +37,30 @@ int main(void)
     memset(oversized, '\n', sizeof oversized);
     memcpy(oversized, ok, strlen(ok));
     assert(exo_machine_profile_parse(oversized, sizeof oversized, &d) == EXO_MACHINE_INVALID);
-    puts("Machine profile draft: PASS");
+    unsigned edits = 0;
+    for (unsigned cpu = 1; cpu <= 64; ++cpu) {
+        struct exo_machine_profile_draft e = {cpu, 512};
+        assert(exo_machine_draft_adjust(&e, EXO_MACHINE_CPU_UP) == (cpu < 64));
+        assert(e.vcpus == (cpu < 64 ? cpu + 1 : cpu) && e.ram_mib == 512);
+        e.vcpus = cpu;
+        assert(exo_machine_draft_adjust(&e, EXO_MACHINE_CPU_DOWN) == (cpu > 1));
+        assert(e.vcpus == (cpu > 1 ? cpu - 1 : cpu) && e.ram_mib == 512);
+        edits += 2;
+    }
+    for (unsigned ram = 1; ram <= 65536; ++ram) {
+        struct exo_machine_profile_draft e = {1, ram};
+        assert(exo_machine_draft_adjust(&e, EXO_MACHINE_RAM_UP) == (ram < 65536));
+        assert(e.vcpus == 1 && e.ram_mib == (ram <= 65408 ? ram + 128 : 65536));
+        e.ram_mib = ram;
+        assert(exo_machine_draft_adjust(&e, EXO_MACHINE_RAM_DOWN) == (ram > 1));
+        assert(e.vcpus == 1 && e.ram_mib == (ram > 128 ? ram - 128 : 1));
+        edits += 2;
+    }
+    struct exo_machine_profile_draft bad_draft = {0, 512};
+    assert(!exo_machine_draft_adjust(&bad_draft, EXO_MACHINE_CPU_UP));
+    assert(bad_draft.vcpus == 0 && bad_draft.ram_mib == 512);
+    assert(!exo_machine_draft_adjust(NULL, EXO_MACHINE_CPU_UP));
+    assert(!exo_machine_draft_adjust(&d, (enum exo_machine_edit_action)99));
+    printf("Machine profile draft: PASS; %u edit boundaries\n", edits);
     return 0;
 }

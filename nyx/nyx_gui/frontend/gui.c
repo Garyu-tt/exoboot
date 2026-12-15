@@ -2354,6 +2354,9 @@ struct exo_boot_preview {
 static struct {
 	lv_obj_t *win, *rows, *status, *previous, *next;
 	lv_obj_t *preview, *preview_page, *inspect, *launch, *selected;
+	lv_obj_t *edit[5];
+	struct exo_machine_profile_draft original, draft;
+	bool editing, dirty;
 	struct exo_boot_preview entries[EXO_BOOT_VISIBLE_MAX];
 	unsigned page, total, page_size;
 	bool more, combined, automatic, truncated, invalid_main;
@@ -2505,13 +2508,69 @@ static void _boot_preview_text(const char *text)
 	lv_obj_set_y(scrl, 0);
 }
 
-/* The handoff ABI specifies a path, not an INI schema. Do not invent
- * editable keys or rewrite a machine file belonging to another runtime. */
+/* Only explicitly marked editor drafts can be changed, in RAM only. */
+static void _boot_edit_clear(void)
+{
+	boot_picker.editing = boot_picker.dirty = false;
+	memset(&boot_picker.original, 0, sizeof boot_picker.original);
+	memset(&boot_picker.draft, 0, sizeof boot_picker.draft);
+	for (unsigned i = 0; i < 5; ++i)
+	{
+		lv_obj_set_hidden(boot_picker.edit[i], true);
+		_boot_enable_button(boot_picker.edit[i], false);
+	}
+}
+
+static void _boot_edit_render(void)
+{
+	char summary[320];
+	struct exo_machine_profile_draft *d = &boot_picker.draft;
+	boot_picker.dirty = d->vcpus != boot_picker.original.vcpus ||
+		d->ram_mib != boot_picker.original.ram_mib;
+	s_printf(summary, "Machine draft v1 | x86_64\nRequested vCPU: %u\nRequested RAM: %u MiB\n%s\nNot runtime-approved. No SD writes.",
+		d->vcpus, d->ram_mib, boot_picker.dirty ? "Unsaved preview; reset before launch." : "Temporary editor; launch uses saved file.");
+	_boot_preview_text(summary);
+	int y = lv_obj_get_height(boot_picker.preview) + 16;
+	for (unsigned i = 0; i < 5; ++i)
+	{
+		lv_obj_set_pos(boot_picker.edit[i], 8 + (i % 2) * 148, y + (i / 2) * 52);
+		lv_obj_set_hidden(boot_picker.edit[i], false);
+	}
+	_boot_enable_button(boot_picker.edit[0], d->vcpus > 1);
+	_boot_enable_button(boot_picker.edit[1], d->vcpus < 64);
+	_boot_enable_button(boot_picker.edit[2], d->ram_mib > 1);
+	_boot_enable_button(boot_picker.edit[3], d->ram_mib < 65536);
+	_boot_enable_button(boot_picker.edit[4], boot_picker.dirty);
+	lv_page_set_scrl_height(boot_picker.preview_page, MAX(300, y + 164));
+	_boot_enable_button(boot_picker.launch, !boot_picker.dirty);
+	_boot_enable_button(boot_picker.inspect, !boot_picker.dirty);
+}
+
+static lv_res_t _boot_edit_action(lv_obj_t *btn)
+{
+	if (!boot_picker.editing || !boot_picker.selected || boot_picker.automatic)
+		return LV_RES_OK;
+	for (unsigned i = 0; i < 5; ++i)
+	{
+		if (btn != boot_picker.edit[i]) continue;
+		if (i == 4)
+			boot_picker.draft = boot_picker.original;
+		else if (!exo_machine_draft_adjust(&boot_picker.draft, (enum exo_machine_edit_action)i))
+			return LV_RES_OK;
+		_boot_edit_render();
+		break;
+	}
+	return LV_RES_OK;
+}
+
+/* The handoff ABI does not negotiate this editor schema. Never rewrite
+ * a machine file or interpret requested resources as runtime capacity. */
 static lv_res_t _boot_inspect_machine(lv_obj_t *btn)
 {
 	(void)btn;
-	if (boot_picker.automatic || !boot_picker.selected)
+	if (boot_picker.automatic || !boot_picker.selected || boot_picker.dirty)
 		return LV_RES_OK;
+	_boot_edit_clear();
 	const struct exo_boot_preview *entry = NULL;
 	for (unsigned i = 0; i < EXO_BOOT_VISIBLE_MAX; ++i)
 		if (boot_picker.entries[i].row == boot_picker.selected &&
@@ -2550,10 +2609,9 @@ static lv_res_t _boot_inspect_machine(lv_obj_t *btn)
 		exo_machine_profile_parse(raw, got, &draft);
 	if (schema == EXO_MACHINE_DRAFT)
 	{
-		char summary[320];
-		s_printf(summary, "Editor draft v1 (read-only)\n%s\n\nRequested ISA: x86_64\nRequested vCPU: %u\nRequested RAM: %u MiB\n\nRuntime support not verified. No resources allocated.",
-			entry->machine, draft.vcpus, draft.ram_mib);
-		_boot_preview_text(summary);
+		boot_picker.original = boot_picker.draft = draft;
+		boot_picker.editing = true;
+		_boot_edit_render();
 		return LV_RES_OK;
 	}
 	if (schema == EXO_MACHINE_INVALID)
@@ -2579,10 +2637,13 @@ static lv_res_t _boot_inspect_machine(lv_obj_t *btn)
 
 static lv_res_t _boot_preview_select(lv_obj_t *btn)
 {
+	if (boot_picker.dirty)
+		return LV_RES_OK; /* Explicit Reset before switching profiles. */
 	for (unsigned i = 0; i < EXO_BOOT_VISIBLE_MAX; ++i)
 	{
 		const struct exo_boot_preview *entry = &boot_picker.entries[i];
 		if (entry->row != btn || !entry->source) continue;
+		_boot_edit_clear();
 		char detail[400];
 		s_printf(detail, "%s\n\nSource: %s\n\n%s%s%s%s",
 			entry->name, entry->source,
@@ -2603,7 +2664,7 @@ static lv_res_t _boot_preview_select(lv_obj_t *btn)
 static lv_res_t _boot_launch_selected(lv_obj_t *btn)
 {
 	(void)btn;
-	if (!boot_picker.selected || boot_picker.automatic)
+	if (!boot_picker.selected || boot_picker.automatic || boot_picker.dirty)
 		return LV_RES_OK;
 	/* Reuse the existing validated row and source-local identity. */
 	for (unsigned i = 0; i < EXO_BOOT_VISIBLE_MAX; ++i)
@@ -2742,6 +2803,7 @@ static void _boot_render(void)
 	memset(boot_picker.entries, 0, sizeof(boot_picker.entries));
 	if (!boot_picker.automatic)
 	{
+		_boot_edit_clear();
 		_boot_preview_text("Select a boot entry to inspect its configuration.\n\nLaunch requires a separate action.");
 		_boot_enable_button(boot_picker.inspect, false);
 		_boot_enable_button(boot_picker.launch, false);
@@ -2785,7 +2847,7 @@ static void _boot_render(void)
 static lv_res_t _boot_previous(lv_obj_t *btn)
 {
 	(void)btn;
-	if (boot_picker.page)
+	if (!boot_picker.dirty && boot_picker.page)
 	{
 		--boot_picker.page;
 		_boot_render();
@@ -2796,7 +2858,7 @@ static lv_res_t _boot_previous(lv_obj_t *btn)
 static lv_res_t _boot_next(lv_obj_t *btn)
 {
 	(void)btn;
-	if ((boot_picker.page + 1) * boot_picker.page_size < boot_picker.total)
+	if (!boot_picker.dirty && (boot_picker.page + 1) * boot_picker.page_size < boot_picker.total)
 	{
 		++boot_picker.page;
 		_boot_render();
@@ -2851,6 +2913,10 @@ static lv_res_t _open_boot_entries(bool more, bool combined, bool default_mode,
 		lv_obj_set_width(boot_picker.preview, 290);
 		lv_obj_set_pos(boot_picker.preview, 8, 8);
 		lv_obj_set_click(boot_picker.preview, false);
+		static const char *const edit_labels[] = {"vCPU -", "vCPU +", "RAM -128", "RAM +128", "Reset"};
+		for (unsigned i = 0; i < 5; ++i)
+			boot_picker.edit[i] = _boot_button(boot_picker.preview_page, 8, 160,
+				i == 4 ? 288 : 140, edit_labels[i], _boot_edit_action);
 		boot_picker.inspect = _boot_button(content, 650, 330, 320, "Read machine profile", _boot_inspect_machine);
 		boot_picker.launch = _boot_button(content, 650, 382, 320, "Launch selected", _boot_launch_selected);
 	}

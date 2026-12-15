@@ -75,4 +75,27 @@ static inline enum exo_machine_profile_status exo_machine_profile_parse(
     *out = draft;
     return EXO_MACHINE_DRAFT;
 }
+/* Representation limits only. This does not approve or allocate resources. */
+enum exo_machine_edit_action {
+    EXO_MACHINE_CPU_DOWN, EXO_MACHINE_CPU_UP,
+    EXO_MACHINE_RAM_DOWN, EXO_MACHINE_RAM_UP
+};
+static inline int exo_machine_draft_adjust(struct exo_machine_profile_draft *d,
+                                          enum exo_machine_edit_action action)
+{
+    if (!d || !d->vcpus || d->vcpus > 64 || !d->ram_mib || d->ram_mib > 65536)
+        return 0;
+    unsigned cpu = d->vcpus, ram = d->ram_mib;
+    switch (action) {
+    case EXO_MACHINE_CPU_DOWN: if (cpu > 1) --cpu; break;
+    case EXO_MACHINE_CPU_UP: if (cpu < 64) ++cpu; break;
+    case EXO_MACHINE_RAM_DOWN: ram = ram > 128 ? ram - 128 : 1; break;
+    case EXO_MACHINE_RAM_UP: ram = ram <= 65536 - 128 ? ram + 128 : 65536; break;
+    default: return 0;
+    }
+    if (cpu == d->vcpus && ram == d->ram_mib) return 0;
+    d->vcpus = cpu;
+    d->ram_mib = ram;
+    return 1;
+}
 #endif
