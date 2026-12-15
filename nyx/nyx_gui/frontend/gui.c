@@ -2343,8 +2343,17 @@ out_end:
  * indices are preserved across pages, including disabled entries. */
 #define EXO_BOOT_PAGE_SIZE 8u
 #define EXO_BOOT_SOURCE_LIMIT 255u
+#define EXO_BOOT_VISIBLE_MAX 10u
+struct exo_boot_preview {
+	lv_obj_t *row;
+	char name[80], machine[96], runtime[96];
+	const char *source;
+	bool translated;
+};
 static struct {
 	lv_obj_t *win, *rows, *status, *previous, *next;
+	lv_obj_t *preview, *launch, *selected;
+	struct exo_boot_preview entries[EXO_BOOT_VISIBLE_MAX];
 	unsigned page, total, page_size;
 	bool more, combined, automatic, truncated, invalid_main;
 	void (*select)(unsigned index, bool more);
@@ -2471,6 +2480,52 @@ lv_obj_t *exo_ui_window_row(lv_obj_t *parent, unsigned row, const char *label,
 	return button;
 }
 
+/* Selection is presentation-only; the existing source-local launch
+ * callback is reached only through explicit Launch (or Auto Boot). */
+static void _boot_enable_button(lv_obj_t *button, bool enabled);
+
+static void _boot_preview_copy(char *dst, size_t cap, const char *src)
+{
+	size_t n = src ? strlen(src) : 0;
+	if (n >= cap) n = cap - 1;
+	if (n) memcpy(dst, src, n);
+	dst[n] = 0;
+}
+
+static lv_res_t _boot_preview_select(lv_obj_t *btn)
+{
+	for (unsigned i = 0; i < EXO_BOOT_VISIBLE_MAX; ++i)
+	{
+		const struct exo_boot_preview *entry = &boot_picker.entries[i];
+		if (entry->row != btn || !entry->source) continue;
+		char detail[400];
+		s_printf(detail, "%s\n\nSource: %s\n\n%s%s%s%s",
+			entry->name, entry->source,
+			entry->translated ? "Machine profile:\n" : "Native boot entry.\n",
+			entry->translated ? entry->machine : "Architecture/resources not inferred from INI.",
+			entry->translated ? "\n\nRuntime:\n" : "",
+			entry->translated ? entry->runtime : "");
+		lv_label_set_text(boot_picker.preview, detail);
+		boot_picker.selected = btn;
+		_boot_enable_button(boot_picker.launch, true);
+		break;
+	}
+	return LV_RES_OK;
+}
+
+static lv_res_t _boot_launch_selected(lv_obj_t *btn)
+{
+	(void)btn;
+	if (!boot_picker.selected || boot_picker.automatic)
+		return LV_RES_OK;
+	/* Reuse the existing validated row and source-local identity. */
+	for (unsigned i = 0; i < EXO_BOOT_VISIBLE_MAX; ++i)
+		if (boot_picker.entries[i].row == boot_picker.selected &&
+		    boot_picker.entries[i].source)
+			return _boot_choose(boot_picker.selected);
+	return LV_RES_OK;
+}
+
 /* Parse the same choice order as the native launcher. Never derive identity
  * from a displayed (possibly truncated or duplicated) name. */
 static void _boot_list_source(bool more, bool validate_only)
@@ -2539,20 +2594,45 @@ static void _boot_list_source(bool more, bool validate_only)
 		enum skr_route route = skr_entry_route(&skr);
 		int pitch = boot_picker.page_size == 10 ? 43 : 54;
 		int y = 6 + (absolute - start) * pitch;
-		lv_obj_t *button = _boot_button(boot_picker.rows, 24, y, 610, sec->name, _boot_choose);
+		lv_obj_t *button = _boot_button(boot_picker.rows, 24, y, 610, sec->name,
+			boot_picker.automatic ? _boot_choose : _boot_preview_select);
 		lv_obj_set_height(button, pitch - 5);
 		lv_obj_align(lv_obj_get_child(button, NULL), NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
 		lv_btn_ext_t *ext = lv_obj_get_ext_attr(button);
 		ext->idx = idx | (more ? 256u : 0u);
-		lv_obj_t *source = lv_label_create(boot_picker.rows, NULL);
-		lv_obj_set_style(source, &hint_small_style_white);
-		lv_label_set_static_text(source, route == SKR_INVALID ? "Invalid Skrillex entry" :
+		const char *source_text = route == SKR_INVALID ? "Invalid Skrillex entry" :
 			route == SKR_PAYLOAD ? (more ? "Additional / Skrillex" : "Main / Skrillex") :
 			more ? (payload ? "Additional / Payload" : "Additional / System") :
-			(payload ? "Main / Payload" : "Main / System"));
-		lv_label_set_long_mode(source, LV_LABEL_LONG_DOT);
-		lv_obj_set_width(source, 320);
-		lv_obj_set_pos(source, 650, y + 12);
+			(payload ? "Main / Payload" : "Main / System");
+		if (boot_picker.automatic)
+		{
+			lv_obj_t *source = lv_label_create(boot_picker.rows, NULL);
+			lv_obj_set_style(source, &hint_small_style_white);
+			lv_label_set_static_text(source, source_text);
+			lv_label_set_long_mode(source, LV_LABEL_LONG_DOT);
+			lv_obj_set_width(source, 320);
+			lv_obj_set_pos(source, 650, y + 12);
+		}
+		else if (route != SKR_INVALID && absolute - start < EXO_BOOT_VISIBLE_MAX)
+		{
+			struct exo_boot_preview *entry = &boot_picker.entries[absolute - start];
+			entry->row = button;
+			entry->source = source_text;
+			entry->translated = route == SKR_PAYLOAD;
+			_boot_preview_copy(entry->name, sizeof entry->name, sec->name);
+			if (entry->translated)
+			{
+				_boot_preview_copy(entry->machine, sizeof entry->machine,
+					skr.machine_seen ? skr.machine : "Not specified");
+				_boot_preview_copy(entry->runtime, sizeof entry->runtime,
+					skr_entry_payload(&skr));
+			}
+		}
+		if (!boot_picker.automatic && route == SKR_INVALID)
+		{
+			lv_obj_t *name = lv_obj_get_child(button, NULL);
+			lv_label_set_static_text(name, "Invalid Skrillex entry (disabled)");
+		}
 		if (route == SKR_INVALID)
 		{
 			lv_obj_set_click(button, false);
@@ -2570,6 +2650,15 @@ static void _boot_enable_button(lv_obj_t *button, bool enabled)
 
 static void _boot_render(void)
 {
+	/* Never carry a selected row across a list rebuild or page change. */
+	boot_picker.selected = NULL;
+	memset(boot_picker.entries, 0, sizeof(boot_picker.entries));
+	if (!boot_picker.automatic)
+	{
+		lv_label_set_static_text(boot_picker.preview,
+			"Select a boot entry to inspect its configuration.\n\nLaunch requires a separate action.");
+		_boot_enable_button(boot_picker.launch, false);
+	}
 	lv_obj_clean(boot_picker.rows);
 	boot_picker.total = 0;
 	boot_picker.truncated = false;
@@ -2657,6 +2746,16 @@ static lv_res_t _open_boot_entries(bool more, bool combined, bool default_mode,
 	lv_obj_set_size(boot_picker.rows, 980, 440);
 	lv_obj_set_pos(boot_picker.rows, 0, 0);
 	lv_obj_set_click(boot_picker.rows, false);
+	if (!boot_picker.automatic)
+	{
+		boot_picker.preview = lv_label_create(content, NULL);
+		lv_obj_set_style(boot_picker.preview, &hint_small_style_white);
+		lv_label_set_long_mode(boot_picker.preview, LV_LABEL_LONG_BREAK);
+		lv_obj_set_width(boot_picker.preview, 320);
+		lv_obj_set_pos(boot_picker.preview, 650, 8);
+		lv_obj_set_click(boot_picker.preview, false);
+		boot_picker.launch = _boot_button(content, 650, 382, 320, "Launch selected", _boot_launch_selected);
+	}
 	boot_picker.previous = _boot_button(content, 24, 450, 180, "Previous", _boot_previous);
 	boot_picker.next = _boot_button(content, 220, 450, 180, "Next", _boot_next);
 	boot_picker.status = lv_label_create(content, NULL);
