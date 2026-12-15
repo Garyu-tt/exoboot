@@ -2344,6 +2344,7 @@ out_end:
 #define EXO_BOOT_PAGE_SIZE 8u
 #define EXO_BOOT_SOURCE_LIMIT 255u
 #define EXO_BOOT_VISIBLE_MAX 10u
+#include "registry/machine_profile_draft.h"
 struct exo_boot_preview {
 	lv_obj_t *row;
 	char name[80], machine[96], runtime[96];
@@ -2542,6 +2543,22 @@ static lv_res_t _boot_inspect_machine(lv_obj_t *btn)
 	if (result != FR_OK)
 	{
 		_boot_preview_text("Cannot read machine profile. No data changed.");
+		return LV_RES_OK;
+	}
+	struct exo_machine_profile_draft draft;
+	enum exo_machine_profile_status schema = truncated ? EXO_MACHINE_OPAQUE :
+		exo_machine_profile_parse(raw, got, &draft);
+	if (schema == EXO_MACHINE_DRAFT)
+	{
+		char summary[320];
+		s_printf(summary, "Editor draft v1 (read-only)\n%s\n\nRequested ISA: x86_64\nRequested vCPU: %u\nRequested RAM: %u MiB\n\nRuntime support not verified. No resources allocated.",
+			entry->machine, draft.vcpus, draft.ram_mib);
+		_boot_preview_text(summary);
+		return LV_RES_OK;
+	}
+	if (schema == EXO_MACHINE_INVALID)
+	{
+		_boot_preview_text("Invalid editor draft v1. Missing, duplicate or unsupported fields. No data changed.");
 		return LV_RES_OK;
 	}
 	/* LVGL receives plain bounded text, never markup or binary controls. */
