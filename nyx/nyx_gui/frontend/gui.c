@@ -32,6 +32,7 @@
 #include "widgets/input_origin.h"
 #include "widgets/stick_nav.h"
 #include "widgets/ui_timing.h"
+#include "widgets/viewport.h"
 #include "widgets/home_telemetry.h"
 #include "widgets/storage_telemetry.h"
 #include "widgets/link_telemetry.h"
@@ -2954,7 +2955,6 @@ static lv_res_t _uefi_more_entries(lv_obj_t *btn)
 static lv_obj_t *exo_tabview;
 #include "registry/root_routes.h"
 #include "widgets/menu_icons.h"
-#include "widgets/viewport.h"
 #include <exo_brand_mark.h>
 #include <libs/lvgl/lv_draw/lv_draw.h>
 static lv_obj_t *exo_nav[EXO_PAGE_COUNT];
