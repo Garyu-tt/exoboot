@@ -5622,10 +5622,13 @@ static void _exo_zephyr_open(void)
 	zephyr_icon_style.text.color = LV_COLOR_HEX(0x8DE1D3);
 	lv_obj_t *wind = _exo_menu_icon_create(content, EXO_ZEPHYR_ICON_ID, 208, 16);
 	if (wind) lv_obj_set_style(wind, &zephyr_icon_style);
+	/* exo_ui_row retains detail text by reference. Each catalog row needs
+	 * independent storage for the entire lifetime of this singleton window. */
+	static char descriptions[EXO_ZEPHYR_COUNT][160];
 	for (unsigned i=0;i<EXO_ZEPHYR_COUNT;++i) {
 		const struct exo_zephyr_module *m=exo_zephyr_module_for(i);
 		unsigned route=exo_zephyr_route_for(i);
-		char description[160];
+		char *description=descriptions[i];
 		const char *prefix=route==EXO_PAGE_COUNT ? EXO_HELP_UNAVAILABLE :
 			m->access==EXO_ZEPHYR_NATIVE_READ ? EXO_HELP_READ : EXO_HELP_MENU;
 		s_printf(description,"%s%s",prefix,m->description);

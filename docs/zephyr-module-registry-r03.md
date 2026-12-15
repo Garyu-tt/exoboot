@@ -12,3 +12,6 @@ and reuses existing modal-safe route callbacks. This is a catalog, not
 dynamic runtime discovery, OS adapter registration or hardware ownership.
 No firmware deployment, hardware changes or HOS integration. Regression
 added to the route preservation workflow.
+
+Each formatted row description has its own static storage: the existing
+Nyx detail label retains a reference until its window is destroyed.
