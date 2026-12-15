@@ -14,6 +14,8 @@ on:
       - 'tests/test_zephyr_runtime.c'
       - 'tests/test_zephyr_compose.c'
       - 'tests/test_iris_compose.c'
+      - 'tests/test_iris_scene.c'
+      - 'exoboot/core/iris_scene.h'
       - 'exoboot/core/iris_compose.h'
       - 'exoboot/core/zephyr_compose.h'
       - 'exoboot/core/zephyr_shell.h'
@@ -41,6 +43,8 @@ on:
       - 'tests/test_zephyr_runtime.c'
       - 'tests/test_zephyr_compose.c'
       - 'tests/test_iris_compose.c'
+      - 'tests/test_iris_scene.c'
+      - 'exoboot/core/iris_scene.h'
       - 'exoboot/core/iris_compose.h'
       - 'exoboot/core/zephyr_compose.h'
       - 'exoboot/core/zephyr_shell.h'
@@ -89,3 +93,4 @@ jobs:
         with:
           persist-credentials: false
       - run: cc -std=c99 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/test_iris_compose.c -o /tmp/exo-iris-compose && /tmp/exo-iris-compose
+      - run: cc -std=c99 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/test_iris_scene.c -o /tmp/exo-iris-scene && /tmp/exo-iris-scene
