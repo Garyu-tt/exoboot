@@ -21,6 +21,7 @@
 
 #include "gui.h"
 #include "../asmodeus_snapshot.h"
+#include "../../../exoboot/zephyr/chord.h"
 #include "overlays/modal.h"
 #include "overlays/file_picker.h"
 #include "widgets/status.h"
@@ -752,6 +753,10 @@ static bool _exo_dpad_move(const jc_gamepad_rpt_t *pad)
 	return true;
 }
 
+static struct z_chord zephyr_chord;
+static unsigned zephyr_pad_mask;
+static void _exo_zephyr_toggle(void);
+
 static bool _jc_virt_mouse_read_raw(lv_indev_data_t *data)
 {
 	// Poll Joy-Con.
@@ -767,6 +772,13 @@ static bool _jc_virt_mouse_read_raw(lv_indev_data_t *data)
     if(physical_active||touchpad.touch||(u32)(now-exo_local_input_at)<200u)
         exo_usb_admin_cancel_gamepad();
     bool virtual_now=exo_usb_admin_gamepad(&remote_buttons,axes);
+    unsigned local_mask=jc_pad?((jc_pad->conn_l?1u:0u)|(jc_pad->conn_r?2u:0u)):0u;
+    if(local_mask!=zephyr_pad_mask){
+        zephyr_chord=(struct z_chord){0};
+        zephyr_pad_mask=local_mask;
+    }
+    enum z_event zephyr_event=z_step(&zephyr_chord,!virtual_now&&local_mask,
+        jc_pad&&jc_pad->cap,jc_pad&&jc_pad->home,now);
     if(virtual_now){
         virtual_pad.buttons=remote_buttons;
         virtual_pad.lstick_x=axes[0];virtual_pad.lstick_y=axes[1];
@@ -800,11 +812,23 @@ static bool _jc_virt_mouse_read_raw(lv_indev_data_t *data)
 	}
 
     if(!virtual_now&&jc_pad->buttons)exo_local_input_at=get_tmr_ms();
-	// Take a screenshot if Capture button is pressed.
-	if (jc_pad->cap)
+	// Physical Capture is resolved before screenshots; remote behavior stays unchanged.
+	if (zephyr_event == Z_TOGGLE)
+	{
+		_exo_clear_focus();
+		data->state = LV_INDEV_STATE_REL;
+		if (!jc_pad->a && !jc_pad->zl && !jc_pad->zr && !touchpad.touch)
+			_exo_zephyr_toggle();
+		return false;
+	}
+	if (zephyr_event == Z_CAPTURE || (virtual_now && jc_pad->cap))
 	{
 		_save_fb_to_bmp();
-
+		data->state = LV_INDEV_STATE_REL;
+		return false;
+	}
+	if (!virtual_now && jc_pad->cap)
+	{
 		data->state = LV_INDEV_STATE_REL;
 		return false;
 	}
@@ -1088,6 +1112,8 @@ static bool _jc_virt_mouse_read(lv_indev_data_t *data)
     pad_sample=IO_UNKNOWN;pad_origin.gesture.released=IO_UNKNOWN;
 #ifdef EXO_R228_PROFILE14_LAB
     if(!exo_usb_linux_direct14_assets_idle()){
+        zephyr_chord=(struct z_chord){0};
+        zephyr_pad_mask=0;
         exo_usb_admin_cancel_gamepad();
         _exo_clear_focus();
         data->state=LV_INDEV_STATE_REL;
@@ -1358,6 +1384,13 @@ typedef struct {
 } exo_detail_entry_t;
 static exo_detail_entry_t exo_details[EXO_DETAIL_LIMIT];
 static unsigned exo_detail_count;
+static lv_obj_t *zephyr_window;
+#define ZEPHYR_BASE_CHILDREN 32u
+static lv_obj_t *zephyr_base_screen, *zephyr_base_top;
+static lv_obj_t *zephyr_screen_children[ZEPHYR_BASE_CHILDREN];
+static lv_obj_t *zephyr_top_children[ZEPHYR_BASE_CHILDREN];
+static unsigned zephyr_screen_count, zephyr_top_count;
+static bool zephyr_base_valid;
 static lv_obj_t *wlan_keyboard_win, *wlan_keyboard_mask, *wlan_keyboard_keys[WK_KEYS];
 static struct wk_preview wlan_keyboard_preview;
 static lv_obj_t *input_origin_preview;
@@ -1422,6 +1455,7 @@ static lv_res_t _exo_detail_signal(lv_obj_t *obj, lv_signal_t sign, void *param)
 		lv_signal_func_t original = exo_details[i].signal;
 		if (sign == LV_SIGNAL_CLEANUP)
 		{
+			if (obj == zephyr_window) zephyr_window = NULL;
 			_exo_wlan_keyboard_cleanup(obj);
             _exo_wlan_pick_cleanup(obj);
             _exo_wlan_add_cleanup(obj);
@@ -4201,7 +4235,9 @@ static lv_res_t _exo_zephyr_memory(lv_obj_t *btn)
 static lv_res_t _exo_zephyr(lv_obj_t *btn)
 {
 	(void)btn;
+	if (zephyr_window || exo_detail_count >= EXO_DETAIL_LIMIT) return LV_RES_OK;
 	lv_obj_t *win = exo_create_detail_window("ZEPHYR", NULL);
+	zephyr_window = win;
 	lv_obj_t *content = lv_win_get_content(win);
 	lv_page_set_scrl_layout(content, LV_LAYOUT_OFF);
 	lv_page_set_scrl_fit(content, false, false);
@@ -4212,6 +4248,69 @@ static lv_res_t _exo_zephyr(lv_obj_t *btn)
 	exo_ui_row(content, 0, 2, "Virtual Disks", EXO_HELP_READ "Existing disk inspection.", _uefi_disks);
 	exo_ui_row(content, 0, 3, "System Overview", EXO_HELP_READ "Existing platform information.", exo_open_platform_overview);
 	return LV_RES_OK;
+}
+
+/* Hotkey is intentionally restricted to the native base screen or the
+ * ZEPHYR root itself. Additional top-level UI objects block the chord,
+ * including legacy modal scrims and nested tools. No implicit close/unwind. */
+static unsigned _zephyr_save_children(lv_obj_t *root, lv_obj_t **out)
+{
+	unsigned n = 0;
+	for (lv_obj_t *child = lv_obj_get_child(root, NULL); child;
+	     child = lv_obj_get_child(root, child))
+	{
+		if (n == ZEPHYR_BASE_CHILDREN) return n + 1;
+		out[n++] = child;
+	}
+	return n;
+}
+static void _zephyr_capture_base(void)
+{
+	zephyr_base_screen = lv_scr_act();
+	zephyr_base_top = lv_layer_top();
+	zephyr_screen_count = _zephyr_save_children(zephyr_base_screen, zephyr_screen_children);
+	zephyr_top_count = _zephyr_save_children(zephyr_base_top, zephyr_top_children);
+	zephyr_base_valid = zephyr_screen_count <= ZEPHYR_BASE_CHILDREN &&
+	                    zephyr_top_count <= ZEPHYR_BASE_CHILDREN;
+}
+static bool _zephyr_match_children(lv_obj_t *root, lv_obj_t **base,
+	unsigned count, lv_obj_t *allowed)
+{
+	unsigned matched = 0;
+	for (lv_obj_t *child = lv_obj_get_child(root, NULL); child;
+	     child = lv_obj_get_child(root, child))
+	{
+		if (child == allowed || child == jc_drv_ctx.cursor ||
+		    child == jc_drv_ctx.focus_ring) continue;
+		unsigned i = 0;
+		while (i < count && child != base[i]) ++i;
+		if (i == count) return false;
+		++matched;
+	}
+	return matched == count;
+}
+static void _exo_zephyr_toggle(void)
+{
+	if (!zephyr_base_valid || console_enabled || do_auto_reload ||
+	    lv_scr_act() != zephyr_base_screen || lv_layer_top() != zephyr_base_top ||
+	    !_zephyr_match_children(zephyr_base_screen, zephyr_screen_children,
+	        zephyr_screen_count, zephyr_window) ||
+	    !_zephyr_match_children(zephyr_base_top, zephyr_top_children,
+	        zephyr_top_count, NULL)) return;
+	if (!zephyr_window)
+	{
+		if (!exo_detail_count && !close_btn) _exo_zephyr(NULL);
+		return;
+	}
+	if (exo_detail_count != 1 || _exo_detail_window_target() != zephyr_window)
+		return;
+	lv_obj_t *target = _exo_find_live(zephyr_window, _exo_detail_back_target());
+	if (!target || !_exo_selectable(target)) return;
+	lv_area_t a;
+	lv_obj_get_coords(target, &a);
+	if (_exo_live_hit((a.x1+a.x2)/2, (a.y1+a.y2)/2) != target) return;
+	lv_action_t action = lv_btn_get_action(target, LV_BTN_ACTION_CLICK);
+	action(target);
 }
 
 static lv_res_t _uefi_home(lv_obj_t *btn);
@@ -4745,6 +4844,9 @@ static void _nyx_main_menu(lv_theme_t * th)
 
 	// Option save button.
 	lv_tabview_set_tab_load_action(tv, _show_hide_save_button);
+
+	// Capture the native base before startup dialogs and cursor decorations.
+	_zephyr_capture_base();
 
 	// Check if Nyx was launched with a function set.
 	if (nyx_str->cfg & NYX_CFG_UMS)
