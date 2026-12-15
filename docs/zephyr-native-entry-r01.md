@@ -22,3 +22,12 @@ No claim of a compiled Nyx build or on-device verification.
 The separate R02-R09 media backend remains intact; further development
 must register its capabilities through ZEPHYR rather than competing for
 the same hotkey.
+
+## R02 native icon
+
+The approved Lucide wind v0.456.0 SVG is retained with upstream license
+and a 24x24 packed 4-bit alpha raster, generated from its three circular
+arcs and horizontal segments with round stroke caps and 5x5 sampling.
+Nyx reuses its existing decorative icon renderer, mint #8DE1D3, without
+allocating a navigation route or adding an input target. The original SVG
+is available for later web reuse. No build or hardware verification yet.

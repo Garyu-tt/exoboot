@@ -2973,6 +2973,7 @@ static lv_res_t _uefi_more_entries(lv_obj_t *btn)
 static lv_obj_t *exo_tabview;
 #include "registry/root_routes.h"
 #include "widgets/menu_icons.h"
+#include "widgets/zephyr_wind.h"
 #include "widgets/viewport.h"
 #include <exo_brand_mark.h>
 #include <libs/lvgl/lv_draw/lv_draw.h>
@@ -4871,7 +4872,9 @@ static bool _exo_menu_icon_design(lv_obj_t *obj, const lv_area_t *mask, lv_desig
 {
 	if (mode == LV_DESIGN_COVER_CHK) return false;
 	if (mode != LV_DESIGN_DRAW_MAIN) return true;
-	const struct exo_menu_icon *icon = exo_menu_icon_for(lv_obj_get_free_num(obj));
+	unsigned id = lv_obj_get_free_num(obj);
+	const struct exo_menu_icon *icon = id == EXO_ZEPHYR_ICON_ID ?
+		&exo_zephyr_wind : exo_menu_icon_for(id);
 	if (!icon) return true;
 	lv_area_t area;
 	lv_obj_get_coords(obj, &area);
@@ -4922,7 +4925,7 @@ static bool _exo_menu_icon_design(lv_obj_t *obj, const lv_area_t *mask, lv_desig
 
 static lv_obj_t *_exo_menu_icon_create(lv_obj_t *parent, unsigned id, int x, int y)
 {
-	if (!exo_menu_icon_for(id)) return NULL;
+	if (id != EXO_ZEPHYR_ICON_ID && !exo_menu_icon_for(id)) return NULL;
 	lv_obj_t *obj = lv_obj_create(parent, NULL);
 	if (!obj) return NULL;
 	lv_obj_set_style(obj, &exo_row_text);
@@ -5612,6 +5615,12 @@ static void _exo_zephyr_open(void)
 	lv_obj_t *content=lv_win_get_content(zephyr_win);
 	lv_win_set_layout(zephyr_win,LV_LAYOUT_OFF);
 	exo_ui_page(content,"ZEPHYR","HOME + Capture: close. Native firmware controls only.");
+	/* Approved wind silhouette, decorative only; route IDs stay intact. */
+	static lv_style_t zephyr_icon_style;
+	lv_style_copy(&zephyr_icon_style, &exo_row_text);
+	zephyr_icon_style.text.color = LV_COLOR_HEX(0x8DE1D3);
+	lv_obj_t *wind = _exo_menu_icon_create(content, EXO_ZEPHYR_ICON_ID, 208, 16);
+	if (wind) lv_obj_set_style(wind, &zephyr_icon_style);
 	_exo_zephyr_route(content,0,EXO_PAGE_VIRTUAL,"Virtual Media",
 	                 EXO_HELP_MENU "ISO and disk inspection. Guest USB hotplug unavailable.");
 	_exo_zephyr_route(content,1,EXO_PAGE_USB,"Connectivity",
