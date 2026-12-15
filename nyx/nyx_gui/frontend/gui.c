@@ -20,6 +20,7 @@
 #include <storage/config_commit.h>
 
 #include "gui.h"
+#include "../asmodeus_snapshot.h"
 #include "overlays/modal.h"
 #include "overlays/file_picker.h"
 #include "widgets/status.h"
@@ -4163,6 +4164,56 @@ static lv_res_t _exo_credits(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+/* First ZEPHYR native view: presentation only. All values are startup observations. */
+static lv_res_t _exo_zephyr_memory(lv_obj_t *btn)
+{
+	(void)btn;
+	struct as_cap_memory snapshot = nyx_asmodeus_memory_snapshot();
+	lv_obj_t *win = exo_create_detail_window("ZEPHYR / Memory", NULL);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_page_set_scrl_layout(content, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	lv_page_set_scrl_height(content, 540);
+	lv_obj_t *label = lv_label_create(content, NULL);
+	lv_label_set_long_mode(label, LV_LABEL_LONG_BREAK);
+	lv_obj_set_width(label, 950);
+	lv_obj_set_pos(label, 24, 12);
+	if (snapshot.state != AS_CAP_READ_ONLY)
+	{
+		lv_label_set_text(label, snapshot.state == AS_CAP_INVALID ?
+			"Startup memory table invalid. No values displayed." :
+			"Startup memory table unavailable on this backend.");
+		return LV_RES_OK;
+	}
+	lv_label_set_text(label, "Startup Minerva table (read-only). Not current clocks or approved tuning values.");
+	for (unsigned i = 0; i < snapshot.count && i < AS_CAP_MAX_POINTS; ++i)
+	{
+		char line[96];
+		s_printf(line, "%d kHz  |  Training marker: 0x%08X",
+			(int)snapshot.points[i].rate_khz, snapshot.points[i].trained);
+		lv_obj_t *row = lv_label_create(content, NULL);
+		lv_label_set_text(row, line);
+		lv_obj_set_pos(row, 24, 72 + i * 36);
+	}
+	return LV_RES_OK;
+}
+
+static lv_res_t _exo_zephyr(lv_obj_t *btn)
+{
+	(void)btn;
+	lv_obj_t *win = exo_create_detail_window("ZEPHYR", NULL);
+	lv_obj_t *content = lv_win_get_content(win);
+	lv_page_set_scrl_layout(content, LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(content, false, false);
+	lv_page_set_scrl_height(content, 540);
+	exo_ui_page(content, "ZEPHYR", "Platform control center / initial native view");
+	exo_ui_row(content, 0, 0, "Memory / ASMODEUS", EXO_HELP_READ "Startup training table; no tuning.", _exo_zephyr_memory);
+	exo_ui_row(content, 0, 1, "Wi-Fi", EXO_HELP_READ "Existing cached network view; radio unavailable.", _exo_wlan_networks);
+	exo_ui_row(content, 0, 2, "Virtual Disks", EXO_HELP_READ "Existing disk inspection.", _uefi_disks);
+	exo_ui_row(content, 0, 3, "System Overview", EXO_HELP_READ "Existing platform information.", exo_open_platform_overview);
+	return LV_RES_OK;
+}
+
 static lv_res_t _uefi_home(lv_obj_t *btn);
 static void _create_tab_overview(lv_obj_t *parent)
 {
@@ -4170,6 +4221,7 @@ static void _create_tab_overview(lv_obj_t *parent)
 	exo_ui_row(parent, 0, 0, "System Overview", EXO_HELP_READ "Read model, SoC and battery.", exo_open_platform_overview);
 	exo_ui_row(parent, 0, 1, "Boot", EXO_HELP_MENU "Choose a boot source.", _uefi_home);
 	exo_ui_row(parent, 0, 2, "Credits", EXO_HELP_READ "View project acknowledgements.", _exo_credits);
+	exo_ui_row(parent, 0, 3, "ZEPHYR", EXO_HELP_MENU "Open platform control center.", _exo_zephyr);
 }
 
 static void _create_tab_maintenance(lv_obj_t *parent)
