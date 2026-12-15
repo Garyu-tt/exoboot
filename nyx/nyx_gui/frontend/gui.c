@@ -2247,7 +2247,7 @@ static void _update_status_bar(void *params)
 	// Set time and SoC temperature.
 	if (fraction_ok)
 		s_printf(label, "%02d:%02d "SYMBOL_DOT" "SYMBOL_TEMPERATURE" %02d.%d C",
-			time.hour, time.min, soc_whole, (soc_centi % 100) / 10);
+			time.hour, time.min, soc_whole, (int)((soc_centi % 100) / 10));
 	else s_printf(label, "%02d:%02d "SYMBOL_DOT" "SYMBOL_TEMPERATURE" N/A", time.hour, time.min);
 
 	_exo_status_set_text(status_bar.time_temp, label);
@@ -5282,7 +5282,7 @@ static void _exo_home_render(void)
 	{
 		int32_t v = exo_home_at(&exo_home_history, EXO_HOME_POINTS-1, i);
 		if (v == EXO_HOME_MISSING) s_printf(text, "No sample");
-		else s_printf(text, "%d %s", v, unit[i]);
+		else s_printf(text, "%d %s", (int)v, unit[i]);
 		_exo_status_set_text(exo_home_value[i], text);
 		if (exo_home_graph[i]) lv_obj_invalidate(exo_home_graph[i]);
 	}
@@ -5292,10 +5292,12 @@ static void _exo_home_render(void)
 	         heap.used / 1024, heap.total / 1024, heap.nodes_used);
 	_exo_status_set_text(exo_home_heap, text);
 	s_printf(text, "Presented updates: %u\nVIC failures: %u\nWork >16.667 ms: %u / %u\nPeak work: %u us",
-	         disp_stats.frames, disp_stats.failures, disp_work.over_budget, disp_work.count, disp_work.max_us);
+	         disp_stats.frames, disp_stats.failures, (unsigned)disp_work.over_budget,
+	         (unsigned)disp_work.count, (unsigned)disp_work.max_us);
 	_exo_status_set_text(exo_home_perf, text);
 	s_printf(text, "Input poll gap (us)\nPad: %u | touch: %u\nRemote: %u",
-	         pad_poll_timing.gap_us, touch_poll_timing.gap_us, remote_poll_timing.gap_us);
+	         (unsigned)pad_poll_timing.gap_us, (unsigned)touch_poll_timing.gap_us,
+	         (unsigned)remote_poll_timing.gap_us);
 	_exo_status_set_text(exo_home_poll, text);
 	_exo_home_render_storage();
 	if (exo_home_hw)
@@ -5313,9 +5315,10 @@ static void _exo_home_render(void)
 		_exo_home_format_clock(sys, exo_home_sclk_khz);
 		_exo_home_format_clock(emc, exo_home_emc_khz);
 		if (exo_home_pcb == EXO_HOME_MISSING) s_printf(pcb, "N/A");
-		else s_printf(pcb, "%d C", exo_home_pcb);
+		else s_printf(pcb, "%d C", (int)exo_home_pcb);
 		s_printf(text, "CPU: %s | SCLK: %s\nEMC: %s | PCB temp: %s\nFan command: %s | RPM: %s\nSampler: %u us | peak %u us", cpu, sys, emc, pcb, fan, rpm,
-		         exo_telemetry_engine.last_us, exo_telemetry_engine.peak_us);
+		         (unsigned)exo_telemetry_engine.last_us,
+		         (unsigned)exo_telemetry_engine.peak_us);
 		_exo_status_set_text(exo_home_hw, text);
 	}
 }
