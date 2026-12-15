@@ -298,6 +298,14 @@ static inline bool sdmmc_storage_is_quiesced_for(const sdmmc_storage_t *storage,
 
 int  sdmmc_storage_end(sdmmc_storage_t *storage);
 int  sdmmc_storage_sd_ready(sdmmc_storage_t *storage);
+/* Successful logical block requests since firmware start, by controller.
+ * Serialized BDK callers only; not a physical-media traffic counter. */
+typedef struct {
+    u64 read_sectors, write_sectors;
+    u64 read_ops, write_ops;
+} sdmmc_io_totals_t;
+int sdmmc_storage_io_totals(u32 controller, sdmmc_io_totals_t *out);
+
 int  sdmmc_storage_read(sdmmc_storage_t *storage, u32 sector, u32 num_sectors, void *buf);
 int  sdmmc_storage_write(sdmmc_storage_t *storage, u32 sector, u32 num_sectors, void *buf);
 /* Nyx FatFs glue; same storage profile and transfer checks as raw I/O. */

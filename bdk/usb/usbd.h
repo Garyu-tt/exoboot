@@ -283,6 +283,9 @@ int exo_usb_mux_begin(u16 vid,u16 pid,bool provisioned);
 void exo_usb_screen_set_source(const void *(*source)(void));
 void exo_usb_admin_set_key(const u8 *key);
 void exo_usb_admin_set_ui(u32 (*route)(void),bool (*power_allowed)(void));
+/* Read-only callbacks: return encoded byte count or zero on rejection. */
+void exo_usb_admin_set_telemetry(u32 (*snapshot)(u32,u32,u32,u8 *,u32),
+    u32 (*history)(u32,u32,u32,u32,u8 *,u32));
 void exo_usb_admin_set_pcie_evidence(bool (*capture)(u32 words[8]));
 void exo_usb_admin_set_pcie_supplies(bool (*capture)(u32 words[8]));
 void exo_usb_admin_set_uphy_clock(bool (*capture)(u32 words[4]));
@@ -306,6 +309,14 @@ int exo_usb_admin_pointer(u32 *x,u32 *y);
 void exo_usb_admin_cancel_pointer(void);
 int exo_usb_admin_gamepad(u32 *buttons,u16 axes[4]);
 void exo_usb_admin_cancel_gamepad(void);
+
+/* Passive discovery/mux transport only. Firmware lifetime counters, not
+ * all USB traffic, and a HELLO is not authentication or IP connectivity. */
+typedef struct {
+    u64 rx_bytes, tx_bytes, bulk_errors;
+    u32 enumerated, mux_hello;
+} exo_usb_link_stats_t;
+void exo_usb_link_stats(exo_usb_link_stats_t *out);
 
 int exo_usb_passive_poll(void);
 void exo_usb_watchdog_status(u32 *completed,u32 *overruns,u32 *max_ms);

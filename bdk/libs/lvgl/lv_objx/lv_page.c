@@ -31,6 +31,7 @@
 #include "../lv_core/lv_refr.h"
 #include "../lv_misc/lv_anim.h"
 #include "../lv_misc/lv_math.h"
+#include "exo_scroll_math.h"
 
 /*********************
  *      DEFINES
@@ -49,6 +50,7 @@
  *  STATIC PROTOTYPES
  **********************/
 static void lv_page_sb_refresh(lv_obj_t * page);
+static void lv_page_sb_track_refresh(lv_obj_t *page);
 static bool lv_page_design(lv_obj_t * page, const lv_area_t * mask, lv_design_mode_t mode);
 static bool lv_scrl_design(lv_obj_t * scrl, const lv_area_t * mask, lv_design_mode_t mode);
 static lv_res_t lv_page_signal(lv_obj_t * page, lv_signal_t sign, void * param);
@@ -104,6 +106,10 @@ lv_obj_t * lv_page_create(lv_obj_t * par, const lv_obj_t * copy)
 	ext->pr = NULL;
     ext->sb.style = &lv_style_pretty;
     ext->sb.mode = LV_SB_MODE_AUTO;
+    ext->sb.drag_track = NULL;
+    ext->sb.drag_owner = NULL;
+    ext->sb.drag_serial = 0;
+    ext->sb.grab_offset = 0;
     ext->edge_flash.enabled = 0;
     ext->edge_flash.bottom_ip = 0;
     ext->edge_flash.top_ip = 0;
@@ -241,6 +247,101 @@ void lv_page_set_sb_mode(lv_obj_t * page, lv_sb_mode_t sb_mode)
 
     lv_page_sb_refresh(page);
     lv_obj_invalidate(page);
+}
+
+/* The invisible hit target is a protected child of the page, not of scrl.
+ * Its lifetime follows the page; it never invokes page or row actions. */
+static lv_signal_func_t sb_track_ancestor;
+static lv_res_t lv_page_sb_track_signal(lv_obj_t *track, lv_signal_t sign, void *param)
+{
+    lv_res_t res = sb_track_ancestor(track, sign, param);
+    if (res != LV_RES_OK) return res;
+    lv_obj_t *page = lv_obj_get_parent(track);
+    lv_page_ext_t *ext = lv_obj_get_ext_attr(page);
+    if (sign == LV_SIGNAL_CLEANUP) {
+        ext->sb.drag_track = NULL;
+        ext->sb.drag_owner = NULL;
+        return LV_RES_OK;
+    }
+    if (sign == LV_SIGNAL_RELEASED || sign == LV_SIGNAL_PRESS_LOST) {
+        ext->sb.drag_owner = NULL;
+        return LV_RES_OK;
+    }
+    if (sign != LV_SIGNAL_PRESSED && sign != LV_SIGNAL_PRESSING)
+        return LV_RES_OK;
+    lv_indev_t *indev = lv_indev_get_act();
+    if (!indev || indev->driver.type != LV_INDEV_TYPE_POINTER ||
+        !ext->sb.ver_draw || (ext->sb.mode & LV_SB_MODE_HIDE) ||
+        lv_obj_get_hidden(track)) return LV_RES_OK;
+    lv_point_t point;
+    lv_indev_get_point(indev, &point);
+    int y = point.y - page->coords.y1;
+    int thumb = lv_area_get_height(&ext->sb.ver_area);
+    if (sign == LV_SIGNAL_PRESSED) {
+        ext->sb.drag_owner = indev;
+        ext->sb.drag_serial = lv_indev_get_reset_serial();
+        ext->sb.grab_offset = exo_scroll_grab(y, ext->sb.ver_area.y1, thumb);
+#if USE_LV_ANIMATION
+        lv_anim_del(ext->scrl, (lv_anim_fp_t)lv_obj_set_y);
+#endif
+    }
+    if (ext->sb.drag_owner != indev ||
+        ext->sb.drag_serial != lv_indev_get_reset_serial()) return LV_RES_OK;
+    int pad = lv_obj_get_style(page)->body.padding.ver;
+    int inset = LV_MATH_MAX(ext->sb.style->body.padding.inner, pad);
+    int height = lv_obj_get_height(page);
+    int range = lv_obj_get_height(ext->scrl) + 2 * pad - height;
+    int offset = exo_scroll_offset(y, ext->sb.grab_offset, inset,
+                                   height - 2 * inset, thumb, range);
+    lv_obj_set_y(ext->scrl, pad - offset);
+    return LV_RES_OK;
+}
+
+static void lv_page_sb_track_refresh(lv_obj_t *page)
+{
+    lv_page_ext_t *ext = lv_obj_get_ext_attr(page);
+    lv_obj_t *track = ext->sb.drag_track;
+    if (!track) return;
+    int height = lv_obj_get_height(page);
+    int pad = lv_obj_get_style(page)->body.padding.ver;
+    int inset = LV_MATH_MAX(ext->sb.style->body.padding.inner, pad);
+    bool visible = ext->sb.ver_draw && ext->sb.mode != LV_SB_MODE_OFF &&
+        !(ext->sb.mode & LV_SB_MODE_HIDE) &&
+        lv_obj_get_height(ext->scrl) + 2 * pad > height &&
+        height > 2 * inset;
+    if (!visible) ext->sb.drag_owner = NULL;
+    if (lv_obj_get_hidden(track) == visible)
+        lv_obj_set_hidden(track, !visible);
+    lv_obj_set_click(track, visible);
+    if (visible) {
+        /* Cover only the rendered bar and its right-hand inset. */
+        int x = ext->sb.ver_area.x1;
+        int width = lv_obj_get_width(page) - x;
+        if (width > 0) {
+            lv_obj_set_size(track, width, height - 2 * inset);
+            lv_obj_set_pos(track, x, inset);
+        }
+    }
+}
+
+void lv_page_enable_sb_drag(lv_obj_t *page)
+{
+    lv_page_ext_t *ext = lv_obj_get_ext_attr(page);
+    if (!ext->sb.drag_track) {
+        lv_obj_t *track = lv_obj_create(ext->scrl, NULL);
+        if (!track) return;
+        lv_obj_set_protect(track, LV_PROTECT_PARENT | LV_PROTECT_POS |
+                          LV_PROTECT_PRESS_LOST | LV_PROTECT_CLICK_FOCUS);
+        lv_obj_set_hidden(track, true);
+        lv_obj_set_click(track, false);
+        lv_obj_set_style(track, &lv_style_transp);
+        lv_obj_set_parent(track, page);
+        if (!sb_track_ancestor) sb_track_ancestor = lv_obj_get_signal_func(track);
+        lv_obj_set_signal_func(track, lv_page_sb_track_signal);
+        ext->sb.drag_track = track;
+    }
+    lv_page_sb_refresh(page);
+    lv_page_sb_track_refresh(page);
 }
 
 /**
@@ -1094,7 +1195,10 @@ static void lv_page_sb_refresh(lv_obj_t * page)
     lv_coord_t sb_hor_pad = LV_MATH_MAX(ext->sb.style->body.padding.inner, style->body.padding.hor);
     lv_coord_t sb_ver_pad = LV_MATH_MAX(ext->sb.style->body.padding.inner, style->body.padding.ver);
 
-    if(ext->sb.mode == LV_SB_MODE_OFF) return;
+    if(ext->sb.mode == LV_SB_MODE_OFF) {
+        lv_page_sb_track_refresh(page);
+        return;
+    }
 
     if(ext->sb.mode == LV_SB_MODE_ON) {
         ext->sb.hor_draw = 1;
@@ -1124,6 +1228,7 @@ static void lv_page_sb_refresh(lv_obj_t * page)
     if(ext->sb.mode == LV_SB_MODE_DRAG && lv_indev_is_dragging(lv_indev_get_act()) == false) {
         ext->sb.hor_draw = 0;
         ext->sb.ver_draw = 0;
+        lv_page_sb_track_refresh(page);
         return;
 
     }
@@ -1181,6 +1286,7 @@ static void lv_page_sb_refresh(lv_obj_t * page)
         sb_area_tmp.y2 += page->coords.y1;
         lv_inv_area(&sb_area_tmp);
     }
+    lv_page_sb_track_refresh(page);
 }
 
 #if USE_LV_ANIMATION

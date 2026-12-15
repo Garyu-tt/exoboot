@@ -26,6 +26,9 @@
 #include <sec/se_t210.h>
 #include <soc/bpmp.h>
 #include <soc/clock.h>
+#ifdef EXO_ACTMON_DIAG_EXPERIMENTAL
+#include <soc/actmon.h>
+#endif
 #include <soc/fuse.h>
 #include <soc/gpio.h>
 #include <soc/i2c.h>
@@ -472,6 +475,11 @@ void hw_init()
 extern void exo_usb_passive_quiesce(void) __attribute__((weak));
 void hw_deinit(bool keep_display)
 {
+#ifdef EXO_ACTMON_DIAG_EXPERIMENTAL
+    /* Best-effort lease restoration before teardown. Do not reset a
+     * foreign owner or obstruct a recovery/power-off path on failure. */
+    (void)actmon_diag_cancel();
+#endif
 	if(exo_usb_passive_quiesce)exo_usb_passive_quiesce();
     // Seamless display or display power off.
 	if (!keep_display)

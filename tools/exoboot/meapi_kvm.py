@@ -6,7 +6,7 @@ import secrets
 import threading
 import time
 from pathlib import Path
-from meapi_admin import Client
+from meapi_admin import Client,CommandRejected
 from meapi_screen import download,reply,WIDTH,HEIGHT
 from meapi_usb import SLOT
 from meapi_delta import Delta
@@ -33,6 +33,10 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
     if session is not None:session.connected(browser_input=pad is not None and rev>=45)
     checked=clock() if power is not None else 0
     batch=None
+    # The existing USB owner alone samples the registry; HTTP never touches USB.
+    telemetry_view=getattr(session,'view',None)
+    telemetry_read=getattr(client,'telemetry_snapshot',None)
+    telemetry_due=clock()
     pad_service=PadService(pad) if pad is not None and rev>=45 else None
     if pad is not None:pad.enable(pad_service is not None)
     if rev>=46 and grab is download:
@@ -75,7 +79,17 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
         if session is None:latest(frames,(frame,wire[0],elapsed))
         else:session.publish((frame,wire[0],elapsed))
         between()
-        delay=max(0,min_interval-elapsed)
+        if telemetry_view is not None and telemetry_read is not None and clock()>=telemetry_due:
+            epoch,online,_=session.snapshot()
+            if online:
+                try:
+                    telemetry_view.publish_telemetry(epoch,telemetry_read())
+                    telemetry_due=clock()+5
+                except (CommandRejected,ValueError):
+                    # Older firmware or malformed optional data: keep KVM alive.
+                    telemetry_view.publish_telemetry(epoch,None)
+                    telemetry_due=clock()+30
+        delay=max(0,min_interval-(clock()-start))
         if not pad_service:stop.wait(delay)
         else:
             while delay>0 and not stop.is_set():

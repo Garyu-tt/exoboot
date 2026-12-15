@@ -14,7 +14,7 @@ from meapi_ws import AVAILABLE as WS_AVAILABLE,stream
 WIDTH,HEIGHT=1280,720
 PPM_HEADER=b"P6\n1280 720\n255\n"
 WEB_ROOT=Path(__file__).resolve().parent/"web"
-ASSETS={"/":("index.html","text/html; charset=utf-8"),"/console.css":("console.css","text/css; charset=utf-8"),"/console.js":("console.js","text/javascript; charset=utf-8")}
+ASSETS={"/":("index.html","text/html; charset=utf-8"),"/console.css":("console.css","text/css; charset=utf-8"),"/console.js":("console.js","text/javascript; charset=utf-8"),"/telemetry.js":("telemetry.js","text/javascript; charset=utf-8")}
 WEB_CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
 CAPABILITIES={"status":True,"snapshot":True,"input":False,"power":False,"update":False,"websocket":WS_AVAILABLE}
 
@@ -36,13 +36,15 @@ class GatewayView:
         self.demo=demo;self.headless=headless;self.message="Waiting for USB session";self.epoch=0;self.online=False;self.frame=None
         self.control_session=None;self.input_supported=False
         self.number=0;self.cached=None
+        self.telemetry_data=None;self.telemetry_at=None
     def _changed(self):
         self.revision+=1;self.changed.notify_all()
     def set_message(self,message):
         with self.lock:self.message=message[:512];self._changed()
     def reset(self,epoch):
         with self.lock:
-            self.epoch=epoch;self.online=False;self.frame=None;self.cached=None;self.number=0;self.input_supported=False;self._changed()
+            self.epoch=epoch;self.online=False;self.frame=None;self.cached=None;self.number=0;self.input_supported=False
+            self.telemetry_data=None;self.telemetry_at=None;self._changed()
     def connected(self,epoch,browser_input=False):
         with self.lock:
             if self.epoch==epoch:
@@ -54,6 +56,17 @@ class GatewayView:
         with self.lock:
             if self.online and self.epoch==epoch:
                 self.number+=1;self.frame=(raw,wire,elapsed,time.monotonic());self.cached=None;self._changed()
+    def publish_telemetry(self,epoch,data):
+        with self.lock:
+            if self.online and self.epoch==epoch:
+                self.telemetry_data=data
+                self.telemetry_at=time.monotonic() if data is not None else None
+    def telemetry(self):
+        with self.lock:
+            age=round((time.monotonic()-self.telemetry_at)*1000) if self.telemetry_at is not None else None
+            available=self.online and age is not None and age<15000 and self.telemetry_data is not None
+            return {"api_version":1,"epoch":self.epoch,"available":bool(available),
+                    "age_ms":age,"snapshot":self.telemetry_data if available else None}
     def _status_locked(self):
         frame=self.frame
         panel=self.control_session.power if self.control_session is not None else None
@@ -168,6 +181,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=="/api/v1/stream":stream(self);return
         if self.path=="/api/v1/status":
             self.respond(200,json.dumps(self.server.view.status(),allow_nan=False).encode())
+        elif self.path=="/api/v1/telemetry":
+            self.respond(200,json.dumps(self.server.view.telemetry(),allow_nan=False).encode())
         elif self.path=="/api/v1/frame.png":
             frame=self.server.view.snapshot()
             if frame is None:self.error_json(503,"no current frame");return
