@@ -22,6 +22,7 @@
 #include "gui.h"
 #include "../asmodeus_snapshot.h"
 #include "../../../exoboot/zephyr/chord.h"
+#include "../../../exoboot/zephyr/assets/wind_alpha4.h"
 #include "overlays/modal.h"
 #include "overlays/file_picker.h"
 #include "widgets/status.h"
@@ -4232,6 +4233,31 @@ static lv_res_t _exo_zephyr_memory(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+/* Lucide wind, derived from the approved SVG, ISC notice in zephyr/assets. */
+static const lv_img_dsc_t zephyr_wind = {
+	.header.always_zero = 0,
+	.header.w = ZEPHYR_WIND_WIDTH,
+	.header.h = ZEPHYR_WIND_HEIGHT,
+	.header.cf = LV_IMG_CF_ALPHA_4BIT,
+	.data_size = sizeof(zephyr_wind_alpha4),
+	.data = zephyr_wind_alpha4,
+};
+_Static_assert(sizeof(zephyr_wind_alpha4) == ZEPHYR_WIND_WIDTH * ZEPHYR_WIND_HEIGHT / 2,
+	"ZEPHYR alpha4 asset size");
+static void _zephyr_add_wind(lv_obj_t *parent)
+{
+	static lv_style_t style;
+	lv_style_copy(&style, &lv_style_plain);
+	style.image.color = LV_COLOR_HEX(0x8DE1D3);
+	style.image.intense = LV_OPA_TRANSP;
+	style.image.opa = LV_OPA_COVER;
+	lv_obj_t *icon = lv_img_create(parent, NULL);
+	lv_obj_set_style(icon, &style);
+	lv_img_set_src(icon, &zephyr_wind);
+	lv_obj_set_pos(icon, 948, 12);
+	lv_obj_set_click(icon, false);
+}
+
 static lv_res_t _exo_zephyr(lv_obj_t *btn)
 {
 	(void)btn;
@@ -4242,11 +4268,27 @@ static lv_res_t _exo_zephyr(lv_obj_t *btn)
 	lv_page_set_scrl_layout(content, LV_LAYOUT_OFF);
 	lv_page_set_scrl_fit(content, false, false);
 	lv_page_set_scrl_height(content, 540);
-	exo_ui_page(content, "ZEPHYR", "Platform control center / initial native view");
-	exo_ui_row(content, 0, 0, "Memory / ASMODEUS", EXO_HELP_READ "Startup training table; no tuning.", _exo_zephyr_memory);
-	exo_ui_row(content, 0, 1, "Wi-Fi", EXO_HELP_READ "Existing cached network view; radio unavailable.", _exo_wlan_networks);
-	exo_ui_row(content, 0, 2, "Virtual Disks", EXO_HELP_READ "Existing disk inspection.", _uefi_disks);
-	exo_ui_row(content, 0, 3, "System Overview", EXO_HELP_READ "Existing platform information.", exo_open_platform_overview);
+	exo_ui_page(content, "ZEPHYR", "Platform control center / preboot");
+	_zephyr_add_wind(content);
+	/* Use the native screen entry points; never start a service as a side effect
+	 * of opening the control center. Explicit USB actions keep their own UI. */
+	static const struct {
+		const char *label, *help;
+		lv_action_t action;
+	} routes[] = {
+		{"Memory / ASMODEUS", EXO_HELP_READ "Startup training table; no tuning.", _exo_zephyr_memory},
+		{"Wi-Fi", EXO_HELP_READ "Cached scan only; radio unavailable.", _exo_wlan_networks},
+		{"Saved Wi-Fi Networks", EXO_HELP_READ "Public profiles; no connection.", _exo_wlan_saved},
+		{"Virtual Disks", EXO_HELP_READ "Inspect disks and partitions.", _uefi_disks},
+		{"Optical Images", EXO_HELP_READ "Inspect ISO metadata.", _uefi_iso},
+		{"USB Device Services", EXO_HELP_MENU "Choose export target and access mode.", exo_open_usb_tools},
+		{"MEAPI / IPMI Draft", EXO_HELP_READ "Public draft; not live network state.", _exo_ipmi_summary},
+		{"System Overview", EXO_HELP_READ "Existing platform information.", exo_open_platform_overview},
+	};
+	for (unsigned i = 0; i < sizeof(routes) / sizeof(routes[0]); ++i)
+		exo_ui_row(content, 0, i, routes[i].label, routes[i].help, routes[i].action);
+	lv_page_set_scrl_height(content, 592);
+	exo_detail_enable_scroll(win);
 	return LV_RES_OK;
 }
 
