@@ -1,21 +1,26 @@
 # ZEPHYR R05 — shell and module folders
 
-Owner clarification supersedes the flat R03 menu: ZEPHYR is a presentation
-host. Right rail occupies one third of its content width, one entry per
-registered module. Left workspace starts empty; selecting a module opens
-its five top-level folders, selecting a folder opens its provider leaf
-list. The right rail stays in place. Back returns one level. Current
-native registrations: Virtual Media, Connectivity, MEAPI, ASMODEUS, System.
-Module count is independent of five folders; current static capacity 16.
-The shell descriptor contract has no hardware actions or capability logic.
-The native adapter retains the R04 capability registry and existing routes.
-Only ISO/disk inspection use direct existing native read-only tools;
-other qualified entries link to native routes, missing controls disabled
-or empty. No new physical access, runtime providers, or HOS changes.
+> **SUPERSEDED by ZEPHYR R07:** This Nyx-oriented shell design is historical
+> and is not linked in current firmware. ZEPHYR is runtime-only; see
+> [ZEPHYR runtime R07](zephyr-runtime-r07.md).
 
-Static linked module descriptors, not a dynamic binary plugin loader.
-Folder contents can contain multiple leaves, bounded at 32 per folder in
-this revision. Arbitrary deeper folder trees and OS renderers are future
-extensions. Actual LVGL geometry/input requires Nyx build and hardware
-qualification. Regression covers registration, five-section validation,
-navigation, a sixth module and one-third width formula.
+The historical R05 design superseded the flat R03 menu and described ZEPHYR as
+a presentation host. Its right rail occupied one third of its content width,
+with one entry per registered module. The left workspace started empty;
+selecting a module opened its five top-level folders, and selecting a folder
+opened its provider leaf list. The right rail stayed in place. Back returned
+one level. Native registrations were Virtual Media, Connectivity, MEAPI,
+ASMODEUS and System. Module count was independent of five folders; static
+capacity was 16. The shell descriptor contract had no hardware actions or
+capability logic. The prototype's native adapter retained the R04 capability
+registry and existing routes. Only ISO/disk inspection used direct existing
+native read-only tools; other qualified entries linked to native routes, with
+missing controls disabled or empty. It added no physical access, runtime
+providers or HOS changes.
+
+This revision used static linked module descriptors, not a dynamic binary
+plugin loader. Folder contents could contain multiple leaves, bounded at 32
+per folder. Arbitrary deeper folder trees and OS renderers were left as future
+extensions. Actual LVGL geometry/input required Nyx build and hardware
+qualification. Regression covered registration, five-section validation,
+navigation, a sixth module and the one-third-width formula.

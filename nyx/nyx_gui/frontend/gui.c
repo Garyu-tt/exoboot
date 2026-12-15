@@ -5007,7 +5007,7 @@ static const char *_exo_root_detail(unsigned id)
 	switch (id)
 	{
 	case EXO_PAGE_BOOT: return "Choose a configured OS or payload, inspect additional INI entries, or open boot setup. A selection alone does not start a system.";
-	case EXO_PAGE_VIRTUAL: return "Browse optical images, virtual disks and emuMMC. Guest execution remains subject to runtime availability.";
+	case EXO_PAGE_VIRTUAL: return "Inspect optical images and virtual disks, or manage emuMMC. Guest execution and guest USB attachment are unavailable in this firmware.";
 	case EXO_PAGE_HARDWARE: return "Inspect system, SoC, memory, battery and storage hardware information.";
 	case EXO_PAGE_TOOLS: return "Access SD and eMMC service tools, backup, restore and partition management. Some operations modify storage.";
 	case EXO_PAGE_DIAGNOSTICS: return "Open diagnostic tests and export tools. Exporting a frame requires an explicit action.";

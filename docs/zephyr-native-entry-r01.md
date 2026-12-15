@@ -1,16 +1,20 @@
 # ZEPHYR native entry R01 (#265)
 
-The existing HOME+Capture hotkey now opens a single ZEPHYR detail window
-rather than navigating directly to Virtual Platform. The same chord
-dismisses that window if its live close control is unobstructed. No
-unrelated modal is dismissed; closing the window restores the existing
-underlying route. Module links invoke the existing sidebar route handler,
+> **SUPERSEDED by ZEPHYR R07:** This Nyx entry prototype is historical and is
+> not linked in current firmware. ZEPHYR is runtime-only; see
+> [ZEPHYR runtime R07](zephyr-runtime-r07.md).
+
+The R01 prototype made the existing HOME+Capture hotkey open a single ZEPHYR
+detail window rather than navigate directly to Virtual Platform. The same
+chord dismissed that window if its live close control was unobstructed. No
+unrelated modal was dismissed; closing the window restored the existing
+underlying route. Module links invoked the existing sidebar route handler,
 not new hardware or configuration owners.
 
-Virtual Media opens the existing Virtual Platform page. Connectivity,
-MEAPI, Hardware, Diagnostics, System Settings and Power open their
-existing native pages; the shortcut itself performs no hardware changes.
-ASMODEUS and runtime audio/display/Bluetooth are explicitly unavailable.
+Virtual Media opened the existing Virtual Platform page. Connectivity,
+MEAPI, Hardware, Diagnostics, System Settings and Power opened their
+existing native pages; the shortcut itself performed no hardware changes.
+ASMODEUS and runtime audio/display/Bluetooth were explicitly unavailable.
 The five primary routes and twelve legacy route IDs are unchanged.
 No HOS runtime overlay, no guest hotplug, no new storage writes.
 

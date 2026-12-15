@@ -21,7 +21,7 @@ enum { EXO_LEGACY_COUNT = EXO_ROOT_HOME, EXO_ROOT_COUNT = 5 };
 /* Every legacy route appears exactly once. Home contains no action routes. */
 #define EXO_CHILD_ROUTES(X) \
     X(EXO_ROOT_BOOT, EXO_PAGE_BOOT, "Boot Manager", "Configured systems and payloads") \
-    X(EXO_ROOT_BOOT, EXO_PAGE_VIRTUAL, "Virtual Platform", "Images, virtual disks and guest execution") \
+    X(EXO_ROOT_BOOT, EXO_PAGE_VIRTUAL, "Virtual Platform", "Image/disk inspection and emuMMC; guest execution/USB unavailable") \
     X(EXO_ROOT_DEVICE, EXO_PAGE_HARDWARE, "Hardware", "SoC, memory and hardware information") \
     X(EXO_ROOT_DEVICE, EXO_PAGE_TOOLS, "Storage", "SD, eMMC and emuMMC tools") \
     X(EXO_ROOT_DEVICE, EXO_PAGE_DIAGNOSTICS, "Diagnostics", "System tests and diagnostic export") \
