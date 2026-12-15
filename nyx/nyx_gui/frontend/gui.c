@@ -2974,6 +2974,7 @@ static lv_obj_t *exo_tabview;
 #include "registry/root_routes.h"
 #include "widgets/menu_icons.h"
 #include "widgets/zephyr_wind.h"
+#include "registry/zephyr_modules.h"
 #include "widgets/viewport.h"
 #include <exo_brand_mark.h>
 #include <libs/lvgl/lv_draw/lv_draw.h>
@@ -5621,25 +5622,19 @@ static void _exo_zephyr_open(void)
 	zephyr_icon_style.text.color = LV_COLOR_HEX(0x8DE1D3);
 	lv_obj_t *wind = _exo_menu_icon_create(content, EXO_ZEPHYR_ICON_ID, 208, 16);
 	if (wind) lv_obj_set_style(wind, &zephyr_icon_style);
-	_exo_zephyr_route(content,0,EXO_PAGE_VIRTUAL,"Virtual Media",
-	                 EXO_HELP_MENU "ISO and disk inspection. Guest USB hotplug unavailable.");
-	_exo_zephyr_route(content,1,EXO_PAGE_USB,"Connectivity",
-	                 EXO_HELP_MENU "Existing USB and wireless tools.");
-	_exo_zephyr_route(content,2,EXO_PAGE_MANAGEMENT,"MEAPI",
-	                 EXO_HELP_MENU "Existing authenticated management tools.");
-	_exo_zephyr_route(content,3,EXO_PAGE_HARDWARE,"Hardware",
-	                 EXO_HELP_READ "Existing board and system information.");
-	_exo_zephyr_route(content,4,EXO_PAGE_DIAGNOSTICS,"Diagnostics",
-	                 EXO_HELP_MENU "Existing tests and diagnostics.");
-	_exo_zephyr_route(content,5,EXO_PAGE_SETUP,"System Settings",
-	                 EXO_HELP_MENU "Existing firmware options.");
-	_exo_zephyr_route(content,6,EXO_PAGE_POWER,"Power",
-	                 EXO_HELP_MENU "Open existing restart and shutdown controls.");
-	_exo_zephyr_unavailable(content,7,"ASMODEUS",
-	                       EXO_HELP_UNAVAILABLE "Runtime policy provider not integrated.");
-	_exo_zephyr_unavailable(content,8,"Runtime audio / display / Bluetooth",
-	                       EXO_HELP_UNAVAILABLE "Supported OS adapters required.");
-	lv_page_set_scrl_height(content,668);
+	for (unsigned i=0;i<EXO_ZEPHYR_COUNT;++i) {
+		const struct exo_zephyr_module *m=exo_zephyr_module_for(i);
+		unsigned route=exo_zephyr_route_for(i);
+		char description[160];
+		const char *prefix=route==EXO_PAGE_COUNT ? EXO_HELP_UNAVAILABLE :
+			m->access==EXO_ZEPHYR_NATIVE_READ ? EXO_HELP_READ : EXO_HELP_MENU;
+		s_printf(description,"%s%s",prefix,m->description);
+		if (route==EXO_PAGE_COUNT)
+			_exo_zephyr_unavailable(content,i,m->title,description);
+		else
+			_exo_zephyr_route(content,i,route,m->title,description);
+	}
+	lv_page_set_scrl_height(content,exo_zephyr_content_height());
 	exo_detail_enable_scroll(zephyr_win);
 }
 
