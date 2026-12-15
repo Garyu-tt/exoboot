@@ -27,5 +27,11 @@ int main(void)
     assert(exo_zs_select(&r,&n,6)==-1);
     exo_zs_back(&n);assert(n.module==EXO_ZS_NONE);
     assert(exo_zs_rail_width(1020)==340&&exo_zs_rail_width(1280)==426);
+    for(unsigned w=1;w<=4096;++w){
+        struct exo_zs_rect g=exo_zs_overlay_rect(w,720);
+        assert(g.width==w/3&&g.x+g.width==w&&g.y==0&&g.height==720);
+    }
+    struct exo_zs_rect g=exo_zs_overlay_rect(1280,720);
+    assert(g.x==854&&g.width==426);
     puts("ZEPHYR shell: PASS");return 0;
 }

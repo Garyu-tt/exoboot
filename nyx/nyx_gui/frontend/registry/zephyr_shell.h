@@ -58,5 +58,12 @@ static inline void exo_zs_back(struct exo_zs_nav *n)
     if(n->section!=EXO_ZS_NONE)n->section=EXO_ZS_NONE;
     else exo_zs_reset(n);
 }
+/* Physical display coordinates, no change to the underlying viewport. */
+struct exo_zs_rect { unsigned x,y,width,height; };
 static inline unsigned exo_zs_rail_width(unsigned width){return width/3;}
+static inline struct exo_zs_rect exo_zs_overlay_rect(unsigned width,unsigned height)
+{
+    unsigned drawer=exo_zs_rail_width(width);
+    return (struct exo_zs_rect){width-drawer,0,drawer,height};
+}
 #endif

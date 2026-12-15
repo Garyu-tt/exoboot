@@ -5595,13 +5595,12 @@ static bool _exo_shell_target_live(lv_obj_t *target)
 	return _exo_live_hit((a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2) == target;
 }
 
-/* ZEPHYR shell: right module rail, left provider workspace. */
+/* ZEPHYR: one right-edge drawer, all navigation inside its own bounds. */
 static struct exo_zs_registry zephyr_registry;
 static struct exo_zs_nav zephyr_nav;
 static lv_obj_t *zephyr_workspace;
-static lv_obj_t *zephyr_rail;
 static unsigned zephyr_dirty;
-static int zephyr_left_width,zephyr_body_height;
+static int zephyr_panel_width,zephyr_body_height;
 static struct exo_zcap_registry zephyr_caps;
 
 static lv_res_t _exo_zephyr_module_click(lv_obj_t *btn)
@@ -5662,15 +5661,24 @@ static void _exo_zephyr_render_workspace(void)
 	lv_obj_clean(lv_page_get_scrl(zephyr_workspace));
 	lv_obj_set_y(lv_page_get_scrl(zephyr_workspace),0);
 	lv_page_set_scrl_height(zephyr_workspace,zephyr_body_height);
-	int width=zephyr_left_width-32;
+	int width=zephyr_panel_width-32;
 	if (zephyr_nav.module>=zephyr_registry.count) {
-		_exo_zephyr_label(zephyr_workspace,"Select a module on the right.",16,20,width);
+		_exo_zephyr_label(zephyr_workspace,"Modules",16,8,width);
+		int height=58+(int)zephyr_registry.count*62;
+		if(height>zephyr_body_height)lv_page_set_scrl_height(zephyr_workspace,height);
+		for(unsigned i=0;i<zephyr_registry.count;++i) {
+			lv_obj_t *b=exo_ui_compact_action(zephyr_workspace,16,48+62*i,width,52,
+				zephyr_registry.modules[i]->title,_exo_zephyr_module_click);
+			((lv_btn_ext_t *)lv_obj_get_ext_attr(b))->idx=i;
+		}
 		return;
 	}
 	const struct exo_zs_module *m=zephyr_registry.modules[zephyr_nav.module];
 	_exo_zephyr_label(zephyr_workspace,m->title,16,8,width);
 	exo_ui_compact_action(zephyr_workspace,16,40,110,38,"Back",_exo_zephyr_back_click);
 	if (zephyr_nav.section>=EXO_ZS_SECTIONS) {
+		int height=100+EXO_ZS_SECTIONS*62;
+		if(height>zephyr_body_height)lv_page_set_scrl_height(zephyr_workspace,height);
 		for(unsigned i=0;i<EXO_ZS_SECTIONS;++i) {
 			lv_obj_t *b=exo_ui_compact_action(zephyr_workspace,16,90+62*i,width,52,
 				m->sections[i].title,_exo_zephyr_folder_click);
@@ -5697,49 +5705,48 @@ static void _exo_zephyr_render_workspace(void)
 		if(!enabled){lv_btn_set_state(b,LV_BTN_STATE_INA);lv_obj_set_click(b,false);}
 	}
 }
-static lv_obj_t *_exo_zephyr_panel(lv_obj_t *content,int x,int y,int w,int h)
-{
-	lv_obj_t *page=lv_page_create(content,NULL);
-	lv_page_set_scrl_layout(page,LV_LAYOUT_OFF);
-	lv_page_set_scrl_fit(page,false,false);
-	lv_obj_set_size(page,w,h);
-	lv_obj_set_pos(page,x,y);
-	lv_page_set_scrl_width(page,w);
-	lv_page_set_scrl_height(page,h);
-	_exo_scroll_page(page);
-	return page;
-}
 static void _exo_zephyr_open(void)
 {
-	zephyr_win=exo_create_detail_window("ZEPHYR Control Center",NULL);
+	/* Native preview only. Do not resize or replace the underlying UI. */
+	unsigned screen_width=lv_obj_get_width(lv_scr_act());
+	unsigned screen_height=lv_obj_get_height(lv_scr_act());
+	struct exo_zs_rect rect=exo_zs_overlay_rect(screen_width,screen_height);
+	if(rect.width<180||rect.height<220)return;
+	zephyr_win=exo_create_detail_window("ZEPHYR",NULL);
+	lv_obj_set_size(zephyr_win,rect.width,rect.height);
+	lv_obj_set_pos(zephyr_win,rect.x,rect.y);
 	lv_obj_t *content=lv_win_get_content(zephyr_win);
 	lv_win_set_layout(zephyr_win,LV_LAYOUT_OFF);
+	/* Initialize shared Nyx styles, then discard the wide-page decorations. */
 	exo_ui_page(content,"ZEPHYR","HOME + Capture: close.");
+	lv_obj_clean(lv_page_get_scrl(content));
+	int width=lv_obj_get_width(content)-16,height=lv_obj_get_height(content)-8;
+	if(width<100||height<100){
+		lv_obj_del(zephyr_win);
+		return;
+	}
+	lv_page_set_scrl_width(content,width);
+	lv_page_set_scrl_height(content,height);
 	static lv_style_t zephyr_icon_style;
 	lv_style_copy(&zephyr_icon_style,&exo_row_text);
 	zephyr_icon_style.text.color=LV_COLOR_HEX(0x8DE1D3);
-	lv_obj_t *wind=_exo_menu_icon_create(content,EXO_ZEPHYR_ICON_ID,208,16);
+	lv_obj_t *wind=_exo_menu_icon_create(content,EXO_ZEPHYR_ICON_ID,12,8);
 	if(wind)lv_obj_set_style(wind,&zephyr_icon_style);
+	_exo_zephyr_label(content,"HOME + Capture: close",44,8,width-52);
 	zephyr_registry=(struct exo_zs_registry){0};
 	exo_zs_reset(&zephyr_nav);zephyr_dirty=0;
 	(void)exo_zs_register_native(&zephyr_registry);
 	(void)exo_zephyr_native_snapshot(&zephyr_caps);
-	int width=lv_obj_get_width(content),height=lv_obj_get_height(content);
-	int rail=(int)exo_zs_rail_width(width);
-	zephyr_left_width=width-rail;
-	zephyr_body_height=height-88;
-	lv_page_set_scrl_width(content,width);
-	lv_page_set_scrl_height(content,height);
-	zephyr_workspace=_exo_zephyr_panel(content,0,88,zephyr_left_width,zephyr_body_height);
-	zephyr_rail=_exo_zephyr_panel(content,zephyr_left_width,88,rail,zephyr_body_height);
-	_exo_zephyr_label(zephyr_rail,"Modules",12,8,rail-24);
-	int rail_height=46+(int)zephyr_registry.count*62;
-	if(rail_height>zephyr_body_height)lv_page_set_scrl_height(zephyr_rail,rail_height);
-	for(unsigned i=0;i<zephyr_registry.count;++i) {
-		lv_obj_t *b=exo_ui_compact_action(zephyr_rail,12,40+62*i,rail-24,52,
-			zephyr_registry.modules[i]->title,_exo_zephyr_module_click);
-		((lv_btn_ext_t *)lv_obj_get_ext_attr(b))->idx=i;
-	}
+	zephyr_workspace=lv_page_create(content,NULL);
+	lv_page_set_scrl_layout(zephyr_workspace,LV_LAYOUT_OFF);
+	lv_page_set_scrl_fit(zephyr_workspace,false,false);
+	lv_obj_set_size(zephyr_workspace,width,height-44);
+	lv_obj_set_pos(zephyr_workspace,0,44);
+	zephyr_panel_width=width-12;
+	zephyr_body_height=height-52;
+	lv_page_set_scrl_width(zephyr_workspace,zephyr_panel_width);
+	lv_page_set_scrl_height(zephyr_workspace,zephyr_body_height);
+	_exo_scroll_page(zephyr_workspace);
 	_exo_zephyr_render_workspace();
 }
 
