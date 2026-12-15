@@ -20,3 +20,5 @@ jobs:
           /tmp/exo-removable-scsi
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_usb_msc_bot.c -o /tmp/exo-msc-bot
           /tmp/exo-msc-bot
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined tests/exoboot_xhci_registers.c -o /tmp/exo-xhci-registers
+          /tmp/exo-xhci-registers
