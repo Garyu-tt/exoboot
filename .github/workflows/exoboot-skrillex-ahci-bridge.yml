@@ -70,4 +70,6 @@ jobs:
             /tmp/bridge-aarch64.raw /tmp/bridge.iso native
       - name: Record persisted backing-file receipts
         run: |
+          cmp -s /tmp/bridge-gcc.raw /tmp/bridge-clang.raw
+          cmp -s /tmp/bridge-gcc.raw /tmp/bridge-aarch64.raw
           sha256sum /tmp/bridge-gcc.raw /tmp/bridge-clang.raw /tmp/bridge-aarch64.raw /tmp/bridge.iso

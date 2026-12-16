@@ -22,7 +22,8 @@ The workflow pins Skrillex commit
 `GPL-2.0-only` controller.  GPL-3-only Linux-direct, PIC, PIT, UART and PCI
 helpers are deliberately excluded.  GCC and Clang sanitizer runs use
 disposable regular files; a static AArch64 binary exercises the generated
-native runner under QEMU.
+native runner under QEMU.  The workflow requires the GCC, Clang and AArch64
+writable backing files to be byte-identical before recording their hashes.
 
 This regression does **not** prove a firmware handoff, interrupt delivery,
 Linux/libata compatibility, Ubuntu boot or operation on Nintendo Switch.
