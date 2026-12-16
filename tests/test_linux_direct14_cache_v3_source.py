@@ -8,7 +8,7 @@ ASSETS=(ROOT/"exoboot/remote/linux_direct14_assets.h").read_text()
 ADMIN=(ROOT/"tools/exoboot/meapi_admin.py").read_text()
 WORKFLOW=(ROOT/".github/workflows/exoboot-r228-profile14-lab.yml").read_text()
 EXPECTED_SHA="fc396a9f7adae01b340dcc32c765ae4bb3ac599532fc4bd2a507ca361226a90e"
-EXPECTED_NYX_SHA="06fa15a3002eb4bfa9f38e98c03b6362c1506a0893bb8387ee66b54b5daf6406"
+EXPECTED_NYX_SHA="815a109ffe842b2d684e852f9792fef3c2745149c745557afafc456fb0d3ccc8"
 
 
 class LinuxDirect14CacheV3Source(unittest.TestCase):
@@ -27,8 +27,13 @@ class LinuxDirect14CacheV3Source(unittest.TestCase):
     def test_v3_selector_precedes_v2_and_paths_are_distinct(self):
         self.assertLess(RUNTIME.index("defined(EXO_R228_PROFILE14_CACHE_MMU)"),
                         RUNTIME.index("defined(EXO_R228_PROFILE14_DIAGNOSTIC)"))
-        self.assertIn("linux-direct-elf4-cache-v3.bin\"",RUNTIME)
-        self.assertIn("linux-direct-elf4-cache-v3.bin.part",ASSETS)
+        self.assertIn("linux-direct-elf4-cache-v31.bin\"",RUNTIME)
+        self.assertIn("linux-direct-elf4-cache-v31.bin.part",ASSETS)
+        self.assertNotIn('"skrillex/linux-direct-elf4-cache-v3.bin"',RUNTIME)
+        self.assertNotIn(
+            '"skrillex/linux-direct-elf4-cache-v3.bin.part"',ASSETS)
+        self.assertIn("old_cache_v3_runtime_path",(
+            ROOT/"tests/exoboot_linux_direct14_cache_v3.c").read_text())
         expected_bytes=",".join(
             f"0x{EXPECTED_SHA[i:i+2]}" for i in range(0,len(EXPECTED_SHA),2))
         self.assertIn(expected_bytes,"".join(RUNTIME.split()))
@@ -36,8 +41,10 @@ class LinuxDirect14CacheV3Source(unittest.TestCase):
         pending="PENDING_"+"SKRLX_CACHE_V3_SHA256"
         self.assertNotIn(pending,RUNTIME)
         self.assertNotIn(pending,ADMIN)
-        self.assertIn('test "$nyx_bytes" = 671557',WORKFLOW)
+        self.assertIn('test "$nyx_bytes" = 671565',WORKFLOW)
         self.assertIn(EXPECTED_NYX_SHA,WORKFLOW)
+        self.assertIn(
+            "runtime_path=skrillex/linux-direct-elf4-cache-v31.bin",WORKFLOW)
 
     def test_host_commands_are_separate(self):
         for command in ("profile14-cache-v3-assets-status",

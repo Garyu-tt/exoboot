@@ -1,12 +1,12 @@
-# Profile 14 cache/MMU diagnostic v3
+# Profile 14 cache/MMU diagnostic v3.1
 
 `EXO_R228_PROFILE14_CACHE_MMU=1` selects an isolated physical qualification
 image. It reuses the authenticated profile-14 transport, full-fan/TMP451
 fail-safe and checked CPU/cache cleanup from diagnostic v2, but pins management
 version 3 and the distinct runtime paths:
 
-- `skrillex/linux-direct-elf4-cache-v3.bin`
-- `skrillex/linux-direct-elf4-cache-v3.bin.part`
+- `skrillex/linux-direct-elf4-cache-v31.bin`
+- `skrillex/linux-direct-elf4-cache-v31.bin.part`
 
 Two independent clean Skrillex builds produced the same exact 2 MiB runtime:
 
@@ -14,15 +14,18 @@ Two independent clean Skrillex builds produced the same exact 2 MiB runtime:
 - SHA-256: `fc396a9f7adae01b340dcc32c765ae4bb3ac599532fc4bd2a507ca361226a90e`
 
 The digest is pinned atomically in the firmware header, host client, tests and
-CI receipt. For the reviewed R01 source state, two independent clean Exoboot
-builds produced the same current Nyx build-only receipt:
+CI receipt. Two independent devkitARM builds of the R01 integration with
+[the versioned path change](https://github.com/Garyu-tt/exoboot/pull/245)
+produced identical local Nyx images.
 
-- size: `671557` bytes
-- SHA-256: `06fa15a3002eb4bfa9f38e98c03b6362c1506a0893bb8387ee66b54b5daf6406`
+- size: `671565` bytes
+- SHA-256: `815a109ffe842b2d684e852f9792fef3c2745149c745557afafc456fb0d3ccc8`
 
-CI checks both exact values before qualifying a future physical candidate.
-This receipt rebase is not physical evidence and does not replace the earlier
-candidate used for the hardware result below.
+The workflow checks these build values. Physical qualification is pending.
+The original v3 runtime must stay at its existing path. On the first v3.1
+trial with the separated paths, require an idle session, zero received
+bytes, the exact expected runtime digest, an all-zero observed digest and
+`MISSING` at the new path before staging. A mismatch still blocks upload.
 
 Standard v1 and progress v2 remain separate and retain their existing runtime
 digests, paths, management versions and strict verifier. v3 keeps the same
@@ -81,15 +84,18 @@ Distinct host commands are:
 
 ## First physical v3 result
 
-That trial used the earlier 629,093-byte Nyx candidate with SHA-256
-`d2ee0224d065c58823ceafbda48d7422b2ecf5e8ea968b6e66b01e16b3385529`.
+The [v3 trial](https://github.com/Garyu-tt/exoboot/pull/232#issuecomment-7677673518)
+used 628,973-byte Nyx with SHA-256
+`483f48e012760fca3b48232a121a111f50ebd526b04d61e72802c7eeaec06a2f`
+and runtime `1647f15be60a54eb9a392e856d7930cf46492598a7cca69767582ea986734cc2`.
 The first physical Switch trial completed the strict profile-14 runtime
 content: 542,408 x86-64 instructions retired in 10,541 runner calls, the
 expected page fault was recovered, ELF4 was observed, the report passed all
 nine predicates, `CurrentEL` was EL3, no AArch64 exception was recorded, and
 mailbox word 136 contained `STOP`. The immutable snapshot SHA-256 was
 `e46df76cf80e93be5ef2a0789e7c890351121820a543276bfc28b98264767ee0`.
-This is real physical x86-64 execution evidence, not a Linux boot result.
+The trial returned to confirmed B at journal sequence 45. Linux boot remains
+unverified.
 
 The lifecycle still timed out at 600,003 ms because the polling path did not
 observe STOP before checked CCPLEX shutdown. That result does not uniquely
@@ -98,4 +104,15 @@ exited without one final invalidate/read, leaving a sub-poll-interval blind
 window. The v3 follow-up therefore takes exactly one additional bounded STOP
 sample at the deadline, before declaring timeout. It does not extend the guest
 execution by another polling period. Skrillex separately maps the single 4 KiB
-mailbox/STOP page as Normal Non-cacheable so both possible causes are removed.
+mailbox/STOP page as Normal Non-cacheable to address the second hypothesis.
+
+## First physical v3.1 trial
+
+The [follow-up](https://github.com/Garyu-tt/exoboot/pull/237#issuecomment-7678356298)
+used the 629,093-byte Nyx image with SHA-256
+`d2ee0224d065c58823ceafbda48d7422b2ecf5e8ea968b6e66b01e16b3385529`.
+It still looked up `skrillex/linux-direct-elf4-cache-v3.bin`. The previous
+runtime at that path caused `ASSET_BEGIN` to return `CANONICAL_MISMATCH`
+(detail 6). The session stayed idle with zero bytes received. START was
+never issued. Two reloads returned the board to confirmed B at sequence 49.
+The post-deadline polling fix has no execution result from this trial.
