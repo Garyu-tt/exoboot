@@ -43,24 +43,29 @@ static inline int ab_store(unsigned slot,const struct ab_state *s){
 }
 /* Compare-and-commit under the existing serialized SD owner. The newest
  * record must still match the caller's observation. This is not a lock. */
-static inline int ab_commit_policy(unsigned index,const struct ab_state *before,
-    const struct ab_state *next,int once){
+static inline int ab_commit(unsigned index,const struct ab_state *before,
+    const struct ab_state *next){
     struct ab_state r[2],v;
     if(index>1||!ab_valid(before)||!ab_valid(next)||before->seq==UINT32_MAX||
        next->seq!=before->seq+1)return 0;
     int legal=(ab_arm(&v,before,next->digest[1-before->good])&&!memcmp(&v,next,sizeof v))||
-       ((once?ab_attempt_once(&v,before):ab_attempt(&v,before))&&!memcmp(&v,next,sizeof v))||
+       (ab_attempt(&v,before)&&!memcmp(&v,next,sizeof v))||
        (ab_rollback(&v,before)&&!memcmp(&v,next,sizeof v))||
        (ab_confirm(&v,before,before)&&!memcmp(&v,next,sizeof v));
     if(!legal||ab_load(r)!=(int)index||memcmp(&r[index],before,sizeof *before))return 0;
     return ab_store(1-index,next);
 }
-static inline int ab_commit(unsigned index,const struct ab_state *before,
-    const struct ab_state *next){
-    return ab_commit_policy(index,before,next,0);
-}
+/* Isolate the desktop-only transition. Keep the production journal
+ * validator and its accepted transitions unchanged. Both trial markers
+ * remain set only for an attempt. All other operations use ab_commit. */
 static inline int ab_commit_once(unsigned index,const struct ab_state *before,
     const struct ab_state *next){
-    return ab_commit_policy(index,before,next,1);
+    if(index>1||!before||!next)return 0;
+    if(before->trial==AB_NONE||next->trial==AB_NONE)
+        return ab_commit(index,before,next);
+    struct ab_state expected,r[2];
+    if(!ab_attempt_once(&expected,before)||memcmp(&expected,next,sizeof expected)||
+       ab_load(r)!=(int)index||memcmp(&r[index],before,sizeof *before))return 0;
+    return ab_store(1-index,next);
 }
 #endif
