@@ -2,6 +2,15 @@
 #include "../exoboot/remote/meapi_link.h"
 #include <assert.h>
 #include <stdio.h>
+#define MEAPI_DENIED_TEST_OPCODE UINT32_MAX
+/* Keep the negative probe outside the broadest production admin allowlist.
+ * Deriving it from the last feature opcode is unsafe when a new opcode is
+ * allocated immediately afterwards. */
+_Static_assert(!((MEAPI_DENIED_TEST_OPCODE>=MA_CHALLENGE&&
+                  MEAPI_DENIED_TEST_OPCODE<=MA_LINUX_DIRECT14_READ)||
+                 MEAPI_DENIED_TEST_OPCODE==MA_TELEMETRY_SNAPSHOT||
+                 MEAPI_DENIED_TEST_OPCODE==MA_TELEMETRY_HISTORY),
+               "negative test opcode overlaps the admin allowlist");
 struct fixture {
     struct meapi_link link;
     uint8_t rx[MEAPI_MUX_FRAME],tx[MEAPI_MUX_FRAME],request[MEAPI_MUX_FRAME];
@@ -109,17 +118,17 @@ int main(void){
     request(0,15,4000,MA_LINUX_DIRECT14_STATUS);steps(24);
     request(0,16,4000,MA_LINUX_DIRECT14_READ);steps(24);
     assert(pad_calls==16&&f.responses[f.replies-1][2]==ML_OK);
-    request(0,17,4000,MA_LINUX_DIRECT14_READ+1);steps(24);
+    request(0,17,4000,MEAPI_DENIED_TEST_OPCODE);steps(24);
     assert(pad_calls==16&&f.responses[f.replies-1][2]==ML_DENIED);
 #elif defined(EXO_R228_PROFILE7_LAB)
     request(0,9,4000,MA_R228_START);steps(24);
     request(0,10,4000,MA_R228_STATUS);steps(24);
     request(0,11,4000,MA_R228_READ);steps(24);
     assert(pad_calls==11&&f.responses[f.replies-1][2]==ML_OK);
-    request(0,12,4000,MA_R228_READ+1);steps(24);
+    request(0,12,4000,MEAPI_DENIED_TEST_OPCODE);steps(24);
     assert(pad_calls==11&&f.responses[f.replies-1][2]==ML_DENIED);
 #else
-    request(0,9,4000,MA_WATCHDOG_STATUS+1);steps(24);
+    request(0,9,4000,MEAPI_DENIED_TEST_OPCODE);steps(24);
     assert(pad_calls==8&&f.responses[f.replies-1][2]==ML_DENIED);
 #endif
     request(1,1,4000,MA_WATCHDOG_STATUS);steps(24);
