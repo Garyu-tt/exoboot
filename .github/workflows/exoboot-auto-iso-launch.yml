@@ -1,0 +1,47 @@
+name: Exoboot automatic ISO launch decision
+on:
+  push:
+    paths:
+      - 'exoboot/core/auto_iso_launch.h'
+      - 'tests/exoboot_auto_iso_launch.c'
+      - 'docs/exoboot-auto-iso-launch.md'
+      - '.github/workflows/exoboot-auto-iso-launch.yml'
+  pull_request:
+    paths:
+      - 'exoboot/core/auto_iso_launch.h'
+      - 'tests/exoboot_auto_iso_launch.c'
+      - 'docs/exoboot-auto-iso-launch.md'
+      - '.github/workflows/exoboot-auto-iso-launch.yml'
+permissions:
+  contents: read
+jobs:
+  host-and-aarch64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Ubuntu-packaged cross tools
+        run: |
+          ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+          test -s "$ubuntu_sources"
+          apt_scope=(-o "Dir::Etc::sourcelist=$ubuntu_sources" -o Dir::Etc::sourceparts=-)
+          sudo apt-get "${apt_scope[@]}" update
+          sudo apt-get "${apt_scope[@]}" install -y gcc-aarch64-linux-gnu qemu-user
+      - name: Run warning-clean host sanitizer contract
+        run: |
+          cc -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tests/exoboot_auto_iso_launch.c \
+            -fsanitize=address,undefined -o /tmp/exo-auto-iso
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 \
+          UBSAN_OPTIONS=halt_on_error=1 \
+            /tmp/exo-auto-iso
+      - name: Run static AArch64 contract under Cortex-A57 QEMU
+        run: |
+          aarch64-linux-gnu-gcc -static -std=c11 -O2 \
+            -Wall -Wextra -Werror -pedantic \
+            tests/exoboot_auto_iso_launch.c \
+            -o /tmp/exo-auto-iso-aarch64
+          qemu-aarch64 -cpu cortex-a57 /tmp/exo-auto-iso-aarch64
