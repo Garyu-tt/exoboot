@@ -1,0 +1,44 @@
+name: Exoboot installer media lifecycle
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host-and-aarch64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Ubuntu-packaged fixture tools
+        run: |
+          ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+          test -s "$ubuntu_sources"
+          apt_scope=(-o "Dir::Etc::sourcelist=$ubuntu_sources" -o Dir::Etc::sourceparts=-)
+          sudo apt-get "${apt_scope[@]}" update
+          sudo apt-get "${apt_scope[@]}" install -y gcc-aarch64-linux-gnu qemu-user xorriso
+      - name: Create disposable disk and ISO fixtures
+        run: |
+          truncate -s 67108864 /tmp/installer-base.raw
+          mkdir -p /tmp/installer-iso-tree
+          printf 'EXOBOOT INSTALLER LIFECYCLE\n' >/tmp/installer-iso-tree/fixture.txt
+          xorriso -as mkisofs -V EXOBOOT_INSTALL -o /tmp/installer.iso /tmp/installer-iso-tree
+          cp /tmp/installer-base.raw /tmp/installer-host.raw
+          cp /tmp/installer-base.raw /tmp/installer-aarch64.raw
+      - name: Run warning-clean host sanitizer regression
+        run: |
+          cc -std=gnu11 -O1 -g -Wall -Wextra -Werror -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tests/exoboot_installer_media_lifecycle.c \
+            -fsanitize=address,undefined -o /tmp/exo-installer-media
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 \
+          UBSAN_OPTIONS=halt_on_error=1 \
+            /tmp/exo-installer-media /tmp/installer-host.raw /tmp/installer.iso
+      - name: Run static AArch64 regression under QEMU
+        run: |
+          aarch64-linux-gnu-gcc -static -std=gnu11 -O2 \
+            -Wall -Wextra -Werror -pedantic \
+            tests/exoboot_installer_media_lifecycle.c \
+            -o /tmp/exo-installer-media-aarch64
+          qemu-aarch64 -cpu cortex-a57 /tmp/exo-installer-media-aarch64 \
+            /tmp/installer-aarch64.raw /tmp/installer.iso
