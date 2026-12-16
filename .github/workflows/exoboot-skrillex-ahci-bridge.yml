@@ -34,15 +34,11 @@ jobs:
           sources=set(open('tests/exoboot_skrillex_sources.txt').read().split())
           assert sources=={item['path'] for item in result['files'] if item['path'].endswith('.c')}
           PY
-      - name: Create disposable writable disks and read-only ISO
+      - name: Create ISO fixture
         run: |
-          truncate -s 67108864 /tmp/bridge-base.raw
           mkdir -p /tmp/bridge-iso-tree
           printf 'EXOBOOT GUEST AHCI BRIDGE\n' >/tmp/bridge-iso-tree/fixture.txt
           xorriso -as mkisofs -V EXOBOOT_BRIDGE -o /tmp/bridge.iso /tmp/bridge-iso-tree
-          cp /tmp/bridge-base.raw /tmp/bridge-gcc.raw
-          cp /tmp/bridge-base.raw /tmp/bridge-clang.raw
-          cp /tmp/bridge-base.raw /tmp/bridge-aarch64.raw
       - name: Run GCC and Clang sanitizer regressions
         run: |
           mapfile -t sources < tests/exoboot_skrillex_sources.txt
@@ -56,7 +52,8 @@ jobs:
               "${sources[@]}" -lm -fsanitize=address,undefined -o "$output"
             ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 \
             UBSAN_OPTIONS=halt_on_error=1 \
-              "$output" "$disk" /tmp/bridge.iso
+              python3 tests/exoboot_skrillex_ahci_persistence.py \
+                /tmp/bridge.iso "$disk" "$output"
           done
       - name: Run static AArch64 native-code regression under QEMU
         run: |
@@ -66,8 +63,8 @@ jobs:
             -Wall -Wextra -Werror -pedantic -I_skr/include \
             tests/exoboot_skrillex_ahci_bridge.c "${sources[@]}" -lm \
             -o /tmp/exo-ahci-bridge-aarch64
-          qemu-aarch64 -cpu cortex-a57 /tmp/exo-ahci-bridge-aarch64 \
-            /tmp/bridge-aarch64.raw /tmp/bridge.iso native
+          python3 tests/exoboot_skrillex_ahci_persistence.py \
+            /tmp/bridge.iso /tmp/bridge-aarch64.raw /tmp/exo-ahci-bridge-aarch64 --native
       - name: Record persisted backing-file receipts
         run: |
           cmp -s /tmp/bridge-gcc.raw /tmp/bridge-clang.raw

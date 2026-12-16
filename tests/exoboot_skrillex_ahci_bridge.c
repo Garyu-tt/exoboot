@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
 
@@ -37,6 +38,9 @@ enum {
     OPTICAL_DATA = 0x5000,
     INSTALL_LBA = 64,
     INSTALL_SECTORS = 4,
+    ISO_LBA = 16,
+    ISO_BYTES = 2048,
+    TRANSFER_BYTES = INSTALL_SECTORS * 512 + ISO_BYTES,
     PROGRAM_BYTES = 1024,
     PROGRAM_BUDGET = 512
 };
@@ -132,7 +136,10 @@ static const struct exo_block_ops readonly_ops = {
 static int attach_file(struct file_media *media, struct exo_block *block,
                        FILE *file, uint32_t sector_size, unsigned writable)
 {
+    struct stat st;
     if (!media || !block || !file ||
+        fstat(fileno(file), &st) || !S_ISREG(st.st_mode) ||
+        (writable && st.st_nlink != 1) ||
         (sector_size != 512 && sector_size != 2048) ||
         fseeko(file, 0, SEEK_END))
         return -1;
@@ -505,8 +512,9 @@ static void setup_optical_command(struct bridge_runtime *runtime,
                               table, mode);
 }
 
-static void issue_guest_command(struct bridge_runtime *runtime,
-                                unsigned optical, SkrX64RunMode mode)
+static void issue_guest_command_status(struct bridge_runtime *runtime,
+                                       unsigned optical, SkrX64RunMode mode,
+                                       unsigned expected_error)
 {
     uint32_t base = optical ? 0x180u : 0x100u;
     struct program program = {0};
@@ -521,9 +529,34 @@ static void issue_guest_command(struct bridge_runtime *runtime,
     halt(&program);
     run_to_halt(runtime, &program, mode, 0, 5);
     assert(exo_ahci_le32(guest + RECEIPT) == 0);
-    assert(!(exo_ahci_le32(guest + RECEIPT + 4) &
-             (EXO_PX_HBFS | EXO_PX_TFES)));
-    assert((exo_ahci_le32(guest + RECEIPT + 8) & 0xffu) == 0x50);
+    uint32_t events = exo_ahci_le32(guest + RECEIPT + 4);
+    assert(events & EXO_PX_DHRS);
+    assert((events & (EXO_PX_HBFS | EXO_PX_TFES)) ==
+           (expected_error ? EXO_PX_TFES : 0));
+    assert(exo_ahci_le32(guest + RECEIPT + 8) ==
+           (expected_error ? (expected_error << 8) | 0x51u : 0x50u));
+}
+
+static void issue_guest_command(struct bridge_runtime *runtime,
+                                unsigned optical, SkrX64RunMode mode)
+{
+    issue_guest_command_status(runtime, optical, mode, 0);
+}
+
+static void guest_check_empty_drive(struct bridge_runtime *runtime,
+                                    SkrX64RunMode mode)
+{
+    /* The ATAPI drive remains present even when no medium is attached. */
+    const unsigned char ready[12] = {0};
+    setup_optical_command(runtime, mode, ready, 0);
+    issue_guest_command_status(runtime, 1, mode, (2u << 4) | EXO_ATA_ABRT);
+    assert(!exo_ahci_le32(guest + OPTICAL_CLB + 4));
+    const unsigned char sense[12] = {3, 0, 0, 0, 18};
+    setup_optical_command(runtime, mode, sense, 18);
+    issue_guest_command(runtime, 1, mode);
+    assert(exo_ahci_le32(guest + OPTICAL_CLB + 4) == 18);
+    assert(guest[OPTICAL_DATA + 2] == 2 && guest[OPTICAL_DATA + 12] == 0x3a &&
+           guest[OPTICAL_DATA + 13] == 0);
 }
 
 static void guest_rejection_guards(struct bridge_runtime *runtime,
@@ -576,7 +609,7 @@ static void guest_rejection_guards(struct bridge_runtime *runtime,
 
 static void attached_media_session(
     const char *disk_path, const char *iso_path, SkrX64RunMode mode,
-    unsigned char expected[INSTALL_SECTORS * 512])
+    const unsigned char expected[INSTALL_SECTORS * 512])
 {
     FILE *disk_file = fopen(disk_path, "r+b");
     FILE *iso_file = fopen(iso_path, "rb");
@@ -585,6 +618,11 @@ static void attached_media_session(
     struct exo_block disk, iso;
     assert(!attach_file(&disk_media, &disk, disk_file, 512, 1));
     assert(!attach_file(&iso_media, &iso, iso_file, 2048, 0));
+    struct stat raw_stat, iso_stat;
+    assert(!fstat(fileno(disk_file), &raw_stat));
+    assert(!fstat(fileno(iso_file), &iso_stat));
+    assert(raw_stat.st_dev != iso_stat.st_dev || raw_stat.st_ino != iso_stat.st_ino);
+    assert(disk_media.bytes >= INSTALL_LBA * 512 + TRANSFER_BYTES);
     struct exo_media_bus bus = {0};
     assert(!exo_media_attach(&bus, EXO_MEDIA_SYSTEM, &disk));
     assert(!exo_media_attach(&bus, EXO_MEDIA_OPTICAL, &iso));
@@ -600,25 +638,6 @@ static void attached_media_session(
     issue_guest_command(&runtime, 0, mode);
     assert(exo_ahci_le32(guest + DISK_CLB + 4) == 512);
     assert(guest[DISK_DATA + 510] == 0xa5);
-
-    for (unsigned i = 0; i < INSTALL_SECTORS * 512; ++i)
-        expected[i] = (unsigned char)(i * 37u + i / 512u + 11u);
-    memcpy(guest + DISK_DATA, expected, INSTALL_SECTORS * 512);
-    setup_disk_command(&runtime, mode, 0x35, INSTALL_LBA, INSTALL_SECTORS,
-                       DISK_DATA);
-    issue_guest_command(&runtime, 0, mode);
-    assert(exo_ahci_le32(guest + DISK_CLB + 4) ==
-           INSTALL_SECTORS * 512 && disk_media.writes == 1);
-
-    setup_disk_command(&runtime, mode, 0xea, 0, 0, 0);
-    issue_guest_command(&runtime, 0, mode);
-    assert(!exo_ahci_le32(guest + DISK_CLB + 4) && disk_media.flushes == 1);
-
-    memset(guest + DISK_DATA, 0, INSTALL_SECTORS * 512);
-    setup_disk_command(&runtime, mode, 0x25, INSTALL_LBA, INSTALL_SECTORS,
-                       DISK_DATA);
-    issue_guest_command(&runtime, 0, mode);
-    assert(!memcmp(guest + DISK_DATA, expected, INSTALL_SECTORS * 512));
 
     unsigned char inquiry[12] = {0x12, 0, 0, 0, 36, 0};
     memset(guest + OPTICAL_DATA, 0, 2048);
@@ -637,14 +656,39 @@ static void attached_media_session(
            get_be32(guest + OPTICAL_DATA + 4) == 2048);
 
     unsigned char read10[12] = {0x28};
-    read10[5] = 16;
+    read10[5] = ISO_LBA;
     read10[8] = 1;
     memset(guest + OPTICAL_DATA, 0, 2048);
     setup_optical_command(&runtime, mode, read10, 2048);
     issue_guest_command(&runtime, 1, mode);
     assert(exo_ahci_le32(guest + OPTICAL_CLB + 4) == 2048);
     assert(!memcmp(guest + OPTICAL_DATA + 1, "CD001", 5));
-    assert(iso_media.reads == 1);
+    assert(iso_media.reads == 1 && !iso_media.writes && !iso_media.flushes);
+
+    memcpy(guest + DISK_DATA, expected, INSTALL_SECTORS * 512);
+    setup_disk_command(&runtime, mode, 0x35, INSTALL_LBA, INSTALL_SECTORS,
+                       DISK_DATA);
+    issue_guest_command(&runtime, 0, mode);
+    assert(exo_ahci_le32(guest + DISK_CLB + 4) ==
+           INSTALL_SECTORS * 512 && disk_media.writes == 1);
+
+    /* Reuse the guest buffer populated by ATAPI DMA, without host copying. */
+    setup_disk_command(&runtime, mode, 0x35, INSTALL_LBA + INSTALL_SECTORS,
+                       ISO_BYTES / 512, OPTICAL_DATA);
+    issue_guest_command(&runtime, 0, mode);
+    assert(exo_ahci_le32(guest + DISK_CLB + 4) == ISO_BYTES &&
+           disk_media.writes == 2);
+    setup_disk_command(&runtime, mode, 0xea, 0, 0, 0);
+    issue_guest_command(&runtime, 0, mode);
+    assert(!exo_ahci_le32(guest + DISK_CLB + 4) && disk_media.flushes == 1);
+
+    memset(guest + DISK_DATA, 0, TRANSFER_BYTES);
+    setup_disk_command(&runtime, mode, 0x25, INSTALL_LBA, TRANSFER_BYTES / 512,
+                       DISK_DATA);
+    issue_guest_command(&runtime, 0, mode);
+    assert(!memcmp(guest + DISK_DATA, expected, INSTALL_SECTORS * 512));
+    assert(!memcmp(guest + DISK_DATA + INSTALL_SECTORS * 512,
+                   guest + OPTICAL_DATA, ISO_BYTES));
 
     exo_dual_device_stop(&runtime.device);
     assert(!runtime.device.active && !runtime.irq.level);
@@ -676,10 +720,14 @@ static void reopen_disk_without_iso(
     struct bridge_runtime runtime;
     runtime_init(&runtime, &bus);
     guest_configure(&runtime, mode);
-    setup_disk_command(&runtime, mode, 0x25, INSTALL_LBA, INSTALL_SECTORS,
+    guest_check_empty_drive(&runtime, mode);
+    setup_disk_command(&runtime, mode, 0x25, INSTALL_LBA, TRANSFER_BYTES / 512,
                        DISK_DATA);
     issue_guest_command(&runtime, 0, mode);
+    assert(exo_ahci_le32(guest + DISK_CLB + 4) == TRANSFER_BYTES);
+    assert(disk_media.reads == 1 && !disk_media.writes);
     assert(!memcmp(guest + DISK_DATA, expected, INSTALL_SECTORS * 512));
+    assert(!memcmp(guest + DISK_DATA + INSTALL_SECTORS * 512 + 1, "CD001", 5));
 
     exo_dual_device_stop(&runtime.device);
     runtime.machine = (SkrMachine){0};
@@ -732,6 +780,14 @@ int main(int argc, char **argv)
         return 2;
     overlapping_aperture_is_rejected();
     unsigned char expected[INSTALL_SECTORS * 512];
+    for (unsigned i = 0; i < sizeof expected; ++i)
+        expected[i] = (unsigned char)(i * 37u + i / 512u + 11u);
+    if (!strcmp(argv[1], "--readback")) {
+        /* Only guest DMA output crosses the process boundary. No ISO input. */
+        reopen_disk_without_iso(argv[2], mode, expected);
+        return fwrite(guest + DISK_DATA, 1, TRANSFER_BYTES, stdout) ==
+               TRANSFER_BYTES && !fflush(stdout) ? 0 : 1;
+    }
     attached_media_session(argv[1], argv[2], mode, expected);
     reopen_disk_without_iso(argv[1], mode, expected);
     failed_flush_retains_ownership(argv[1], expected);
