@@ -1,0 +1,73 @@
+name: Exoboot Skrillex guest AHCI bridge
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host-and-aarch64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Garyu-tt/skrillex
+          ref: 7a30ba1587046054021b2b48d8fb75b56418392f
+          path: _skr
+          persist-credentials: false
+      - name: Install Ubuntu-packaged fixture tools
+        run: |
+          ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+          test -s "$ubuntu_sources"
+          apt_scope=(-o "Dir::Etc::sourcelist=$ubuntu_sources" -o Dir::Etc::sourceparts=-)
+          sudo apt-get "${apt_scope[@]}" update
+          sudo apt-get "${apt_scope[@]}" install -y clang gcc-aarch64-linux-gnu qemu-user xorriso
+      - name: Verify the exact GPLv2-compatible Skrillex closure
+        run: |
+          python3 _skr/tools/amd64_license_closure.py > /tmp/closure.json
+          python3 - <<'PY'
+          import json
+          result=json.load(open('/tmp/closure.json'))
+          assert len(result['files'])==34
+          assert all(item['spdx']==['GPL-2.0-or-later'] for item in result['files'])
+          sources=set(open('tests/exoboot_skrillex_sources.txt').read().split())
+          assert sources=={item['path'] for item in result['files'] if item['path'].endswith('.c')}
+          PY
+      - name: Create disposable writable disks and read-only ISO
+        run: |
+          truncate -s 67108864 /tmp/bridge-base.raw
+          mkdir -p /tmp/bridge-iso-tree
+          printf 'EXOBOOT GUEST AHCI BRIDGE\n' >/tmp/bridge-iso-tree/fixture.txt
+          xorriso -as mkisofs -V EXOBOOT_BRIDGE -o /tmp/bridge.iso /tmp/bridge-iso-tree
+          cp /tmp/bridge-base.raw /tmp/bridge-gcc.raw
+          cp /tmp/bridge-base.raw /tmp/bridge-clang.raw
+          cp /tmp/bridge-base.raw /tmp/bridge-aarch64.raw
+      - name: Run GCC and Clang sanitizer regressions
+        run: |
+          mapfile -t sources < tests/exoboot_skrillex_sources.txt
+          sources=("${sources[@]/#/_skr/}")
+          for compiler in cc clang; do
+            output="/tmp/exo-ahci-bridge-$compiler"
+            disk="/tmp/bridge-$([ "$compiler" = cc ] && printf gcc || printf clang).raw"
+            "$compiler" -std=gnu11 -O1 -g -Wall -Wextra -Werror -pedantic \
+              -fsanitize=address,undefined -fno-omit-frame-pointer \
+              -I_skr/include tests/exoboot_skrillex_ahci_bridge.c \
+              "${sources[@]}" -lm -fsanitize=address,undefined -o "$output"
+            ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 \
+            UBSAN_OPTIONS=halt_on_error=1 \
+              "$output" "$disk" /tmp/bridge.iso
+          done
+      - name: Run static AArch64 native-code regression under QEMU
+        run: |
+          mapfile -t sources < tests/exoboot_skrillex_sources.txt
+          sources=("${sources[@]/#/_skr/}")
+          aarch64-linux-gnu-gcc -static -std=gnu11 -O2 \
+            -Wall -Wextra -Werror -pedantic -I_skr/include \
+            tests/exoboot_skrillex_ahci_bridge.c "${sources[@]}" -lm \
+            -o /tmp/exo-ahci-bridge-aarch64
+          qemu-aarch64 -cpu cortex-a57 /tmp/exo-ahci-bridge-aarch64 \
+            /tmp/bridge-aarch64.raw /tmp/bridge.iso native
+      - name: Record persisted backing-file receipts
+        run: |
+          sha256sum /tmp/bridge-gcc.raw /tmp/bridge-clang.raw /tmp/bridge-aarch64.raw /tmp/bridge.iso
