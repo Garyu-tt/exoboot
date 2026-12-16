@@ -42,3 +42,13 @@ jobs:
             -o /tmp/exo-installer-media-aarch64
           qemu-aarch64 -cpu cortex-a57 /tmp/exo-installer-media-aarch64 \
             /tmp/installer-aarch64.raw /tmp/installer.iso
+      - name: Verify a 16 GiB segmented RAW disk through AHCI on host and AArch64
+        run: |
+          build=$(mktemp -d /tmp/exo-segmented-build.XXXXXX)
+          flags=(-std=c11 -Wall -Wextra -Werror -pedantic -UNDEBUG)
+          cc "${flags[@]}" -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tests/exoboot_segmented_ahci.c -o "$build/host"
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "$build/host"
+          aarch64-linux-gnu-gcc "${flags[@]}" -O2 -static \
+            tests/exoboot_segmented_ahci.c -o "$build/arm64"
+          qemu-aarch64 -cpu cortex-a57 "$build/arm64"
