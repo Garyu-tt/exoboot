@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "../bootloader/skrillex_r228_profile13_platform_ownership.h"
+#include "../bootloader/skrillex_linux_direct16_platform.h"
 
 static bool ram_active;
 static bool sd_idle;
@@ -212,10 +213,54 @@ static void check_observed_prepare(void)
 	assert(memcmp(mailbox, before, sizeof mailbox) == 0);
 }
 
+static void check_ld16_observation(void)
+{
+	const struct exo_ld16_bank bank = {0, 0x96000000, SZ_256M, 0, 0};
+	const struct exo_ld16_plan plan = {
+		.generation = 1, .lease_generation = 1, .lease_digest = {1},
+		.kernel = {0xb4000000, 1, SZ_32M}, .initramfs = {0xb6000000, 1, SZ_2M},
+		.banks = &bank, .bank_count = 1
+	};
+	const struct exo_ld16_receipt owned[] = {
+		{0xb0200000, SZ_2M, 1}, {0xb0400000, SZ_8M, 1},
+		{0xb4000000, SZ_32M, 1}, {0xb6000000, SZ_2M, 1},
+		{0x96000000, SZ_256M, 1}
+	};
+	struct exo_ld16_observation owner = {
+		.generation = 1, .digest = {1}, .ram_disk_exclusive = 1,
+		.chainloader_inactive = 1, .storage_dma_quiesced = 1,
+		.owned = owned, .owned_count = 5
+	};
+
+	reset_state();
+	assert(exo_ld16_check_platform(&plan, NULL) == EXO_LD16_UNCONFIRMED);
+	assert(exo_ld16_check_platform(&plan, &owner) == EXO_LD16_UNCONFIRMED);
+	ram_active = false;
+	assert(exo_ld16_check_platform(&plan, &owner) == EXO_LD16_UNCONFIRMED);
+	sd_idle = true;
+	assert(exo_ld16_check_platform(&plan, &owner) == EXO_LD16_UNCONFIRMED);
+	emmc_idle = true;
+	usb_ums_active = true;
+	assert(exo_ld16_check_platform(&plan, &owner) == EXO_LD16_UNCONFIRMED);
+	usb_ums_active = false;
+	usb_idle = false;
+	assert(exo_ld16_check_platform(&plan, &owner) == EXO_LD16_UNCONFIRMED);
+	assert(owner.storage_dma_quiesced == 1);
+	usb_idle = true;
+	owner.storage_dma_quiesced = 0;
+	assert(exo_ld16_check_platform(&plan, &owner) == EXO_LD16_CAPACITY);
+	assert(owner.storage_dma_quiesced == 0);
+	owner.ram_disk_exclusive = 0;
+	assert(exo_ld16_check_platform(&plan, &owner) == EXO_LD16_UNCONFIRMED);
+	assert(!ram_end_calls && !sd_end_calls && !emmc_end_calls);
+}
+
 int main(void)
 {
 	check_quiesce_sequence();
 	check_observed_prepare();
+	check_ld16_observation();
+	puts("LD16 storage observation without teardown: PASS");
 	puts("R228 profile13 platform ownership adapter: PASS; "
 		"policy/readback only, no physical lease or hardware claim");
 	return 0;

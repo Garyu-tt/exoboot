@@ -13,7 +13,7 @@ jobs:
           set -eu
           cc -std=gnu11 -O2 -Wall -Wextra -Werror -Wpedantic -fno-builtin -ffunction-sections -fdata-sections -Ibdk -I. -include tests/exoboot_storage_gfx_stub.h tests/exoboot_storage_ownership.c bdk/storage/ramdisk.c bdk/storage/sd.c bdk/storage/emmc.c -Wl,--gc-sections -o /tmp/r228-storage
           /tmp/r228-storage
-          for t in exoboot_sdmmc_end_policy exoboot_usb_ownership exoboot_usb_ums_teardown exoboot_usb_teardown_ops skrillex_r228_profile13_platform_ownership skrillex_r228_profile13_live_layout skrillex_r228_profile13_layout; do
+          for t in exoboot_linux_direct16_ownership exoboot_sdmmc_end_policy exoboot_usb_ownership exoboot_usb_ums_teardown exoboot_usb_teardown_ops skrillex_r228_profile13_platform_ownership skrillex_r228_profile13_live_layout skrillex_r228_profile13_layout; do
             cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -Ibdk "tests/$t.c" -o "/tmp/$t"
             "/tmp/$t"
           done
