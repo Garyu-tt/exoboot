@@ -43,16 +43,24 @@ static inline int ab_store(unsigned slot,const struct ab_state *s){
 }
 /* Compare-and-commit under the existing serialized SD owner. The newest
  * record must still match the caller's observation. This is not a lock. */
-static inline int ab_commit(unsigned index,const struct ab_state *before,
-    const struct ab_state *next){
+static inline int ab_commit_policy(unsigned index,const struct ab_state *before,
+    const struct ab_state *next,int once){
     struct ab_state r[2],v;
     if(index>1||!ab_valid(before)||!ab_valid(next)||before->seq==UINT32_MAX||
        next->seq!=before->seq+1)return 0;
     int legal=(ab_arm(&v,before,next->digest[1-before->good])&&!memcmp(&v,next,sizeof v))||
-       (ab_attempt(&v,before)&&!memcmp(&v,next,sizeof v))||
+       ((once?ab_attempt_once(&v,before):ab_attempt(&v,before))&&!memcmp(&v,next,sizeof v))||
        (ab_rollback(&v,before)&&!memcmp(&v,next,sizeof v))||
        (ab_confirm(&v,before,before)&&!memcmp(&v,next,sizeof v));
     if(!legal||ab_load(r)!=(int)index||memcmp(&r[index],before,sizeof *before))return 0;
     return ab_store(1-index,next);
+}
+static inline int ab_commit(unsigned index,const struct ab_state *before,
+    const struct ab_state *next){
+    return ab_commit_policy(index,before,next,0);
+}
+static inline int ab_commit_once(unsigned index,const struct ab_state *before,
+    const struct ab_state *next){
+    return ab_commit_policy(index,before,next,1);
 }
 #endif

@@ -16,7 +16,7 @@ static void release(void *p){assert(p==&handles[0]||p==&handles[1]);++releases;}
 static int commit(unsigned i,const struct ab_state *before,const struct ab_state *next){
     assert(i<2&&!memcmp(before,&records[i],sizeof *before));++commits;
     if(!fail_commit||commit_unknown)records[1-i]=*next;
-    return !fail_commit;
+    return fail_commit==2?-1:!fail_commit;
 }
 static const struct ab_boot_ops ops={load,read_image,release,commit};
 static void setup(unsigned good){
@@ -96,7 +96,112 @@ static void watchdog_tests(void){
     }
     puts("A/B watchdog contract: 64 proof masks, identity, one-shot, uncertain timer results and simulated expiry rollback PASS");
 }
+/* Model only. No timer registers, live storage, USB or desktop client. */
+struct desktop_timer {
+    uint32_t now,start,stop_delay;
+    int arm_result,stop_result;
+    unsigned arms,stops;
+};
+static uint32_t desktop_clock(void *ctx){return ((struct desktop_timer *)ctx)->now;}
+static int desktop_arm(void *ctx,unsigned timeout){
+    struct desktop_timer *t=ctx;
+    assert(timeout==60000&&++t->arms==1);
+    int j=ab_latest(&records[0],&records[1]);
+    assert(j>=0&&records[j].tries==0&&records[j].trial<2&&commits==1);
+    t->start=t->now;
+    return t->arm_result;
+}
+static int desktop_stop(void *ctx){
+    struct desktop_timer *t=ctx;
+    assert(++t->stops==1);
+    t->now+=t->stop_delay;
+    return (uint32_t)(t->now-t->start)<60000?t->stop_result:0;
+}
+static const struct ab_wd_ops desktop_ops={desktop_arm,desktop_stop};
+static void desktop_tests(void){
+    for(unsigned good=0;good<2;++good){
+        /* Final millisecond, exact deadline, past deadline, racing stop,
+         * unknown arm, unknown stop and reset before any readiness message. */
+        for(unsigned scenario=0;scenario<7;++scenario){
+            setup(good);
+            struct ab_state h,next;
+            struct ab_wd_guard guard={0};
+            struct wd_lease lease={0};
+            struct desktop_timer timer={
+                .now=UINT32_MAX-20000,.stop_delay=scenario==3,
+                .arm_result=scenario==4?-1:1,.stop_result=scenario==5?-1:1
+            };
+            unsigned slot=AB_NONE;
+            void *image=ab_wd_select_once(&ops,&h,&slot,&guard,&desktop_ops,
+                &timer,desktop_clock,AB_WD_PROOFS,&lease);
+            assert(timer.arms==1&&commits==1);
+            assert(!ab_wd_select_once(&ops,&h,&slot,&guard,&desktop_ops,
+                &timer,desktop_clock,AB_WD_PROOFS,&lease));
+            assert(reads==2&&commits==1);
+            if(scenario==4){
+                assert(!image&&slot==AB_NONE&&!ab_valid(&h)&&releases==2);
+                assert(guard.phase==AB_WD_UNCERTAIN&&lease.quarantined);
+            }else{
+                assert(image==&handles[1-good]&&slot==1-good&&ab_valid(&h)&&!h.tries);
+                uint32_t marker=0xa0u+slot;
+                assert(!ab_wd_finish(&guard,&desktop_ops,&timer,&h,marker,0));
+                assert(!ab_wd_finish(&guard,&desktop_ops,&timer,&h,0xa0u+good,1));
+                assert(timer.stops==0);
+                if(scenario!=6){
+                    timer.now+=scenario==1?60000:scenario==2?60001:59999;
+                    int stopped=ab_wd_finish(&guard,&desktop_ops,&timer,&h,marker,1);
+                    assert(stopped==(scenario==0));
+                    assert(timer.stops==(scenario!=1&&scenario!=2));
+                    if(stopped){
+                        int j=ab_latest(&records[0],&records[1]);
+                        assert(guard.phase==AB_WD_STOPPED&&lease.owner==WD_OWNER_NONE);
+                        assert(ab_confirm_running(&next,&records[j],&h,marker));
+                        assert(commit(j,&records[j],&next));
+                    }else{
+                        assert(guard.phase==AB_WD_UNCERTAIN&&lease.quarantined);
+                    }
+                }
+            }
+            /* Simulate a new IPL entry. No watchdog reset is claimed here. */
+            assert(boot(&h)==(scenario==0?1-good:good));
+            assert(commits==2&&!ab_valid(&h));
+            int j=ab_latest(&records[0],&records[1]);
+            assert(records[j].trial==AB_NONE&&records[j].digest[good][0]==good+1);
+        }
+        for(unsigned scenario=0;scenario<6;++scenario){
+            setup(good);
+            struct ab_state h;
+            unsigned slot;
+            struct ab_wd_guard guard={0};
+            struct wd_lease lease={0};
+            struct desktop_timer timer={0};
+            fail_commit=scenario==5?2:scenario>=3;
+            commit_unknown=scenario==4;
+            void *image=ab_wd_select_once(&ops,&h,&slot,&guard,
+                scenario==0?NULL:&desktop_ops,&timer,scenario==1?NULL:desktop_clock,
+                scenario==2?0:AB_WD_PROOFS,&lease);
+            assert(image==&handles[good]&&slot==good&&!ab_valid(&h));
+            assert(!timer.arms&&!timer.stops&&commits==(scenario>=3));
+            if(scenario==4){
+                fail_commit=0;
+                assert(boot(&h)==good&&commits==2);
+            }
+        }
+        setup(good);
+        struct ab_state h;
+        unsigned slot;
+        struct ab_wd_guard guard={0};
+        struct wd_lease lease={0};
+        struct desktop_timer timer={0};
+        assert(boot(&h)==1-good&&h.tries==1);
+        assert(ab_wd_select_once(&ops,&h,&slot,&guard,&desktop_ops,&timer,
+            desktop_clock,AB_WD_PROOFS,&lease)==&handles[good]);
+        assert(!timer.arms&&commits==2&&slot==good);
+    }
+    puts("Desktop A/B model: both directions, single attempt, 59999/60000/60001 ms, wrap, late disarm, missing readiness, ambiguous journal PASS");
+}
 int main(void){
+    desktop_tests();
     watchdog_tests();
     struct ab_state h,next;
     for(unsigned good=0;good<2;good++){

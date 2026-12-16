@@ -44,6 +44,11 @@ static inline int ab_attempt(struct ab_state *out,const struct ab_state *s){
     if(!ab_valid(s)||s->trial==AB_NONE||!s->tries||!ab_next(out,s))return 0;
     out->tries--;out->checksum=ab_checksum(out);return 1;
 }
+/* Single desktop attempt. Only a fresh activation can enter this path. */
+static inline int ab_attempt_once(struct ab_state *out,const struct ab_state *s){
+    if(s->tries!=AB_TRIES||!ab_attempt(out,s))return 0;
+    out->tries=0;out->checksum=ab_checksum(out);return 1;
+}
 static inline int ab_rollback(struct ab_state *out,const struct ab_state *s){
     if(!ab_valid(s)||s->trial==AB_NONE||!ab_next(out,s))return 0;
     memset(out->digest[s->trial],0,32);out->trial=AB_NONE;out->tries=0;

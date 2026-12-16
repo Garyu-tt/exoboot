@@ -10,8 +10,9 @@ struct ab_boot_ops {
     void (*release)(void *);
     int (*commit)(unsigned,const struct ab_state *,const struct ab_state *);
 };
-static inline void *ab_boot_select(const struct ab_boot_ops *ops,
-    struct ab_state *handoff,unsigned *boot_slot){
+enum ab_boot_policy { AB_BOOT_LEGACY, AB_BOOT_ONCE, AB_BOOT_CONFIRMED_ONLY };
+static inline void *ab_boot_select_policy(const struct ab_boot_ops *ops,
+    struct ab_state *handoff,unsigned *boot_slot,enum ab_boot_policy policy){
     if(!handoff||!boot_slot)return NULL;
     memset(handoff,0,sizeof *handoff);*boot_slot=AB_NONE;
     if(!ops||!ops->load||!ops->read||!ops->release||!ops->commit)return NULL;
@@ -22,11 +23,12 @@ static inline void *ab_boot_select(const struct ab_boot_ops *ops,
     void *good=ops->read(s->good,s->digest[s->good]);
     if(!good)return NULL;
     *boot_slot=s->good;
+    if(policy!=AB_BOOT_LEGACY&&policy!=AB_BOOT_ONCE)return good;
     if(s->trial!=AB_NONE){
-        if(s->tries&&ab_attempt(&next,s)){
+        if(policy==AB_BOOT_ONCE?ab_attempt_once(&next,s):ab_attempt(&next,s)){
             void *p=ops->read(s->trial,s->digest[s->trial]);
             if(p){
-                if(ops->commit(i,s,&next)){
+                if(ops->commit(i,s,&next)==1){
                     ops->release(good);*handoff=next;*boot_slot=s->trial;return p;
                 }
                 ops->release(p);
@@ -37,5 +39,9 @@ static inline void *ab_boot_select(const struct ab_boot_ops *ops,
         if(ab_rollback(&next,s))ops->commit(i,s,&next);
     }
     return good;
+}
+static inline void *ab_boot_select(const struct ab_boot_ops *ops,
+    struct ab_state *handoff,unsigned *boot_slot){
+    return ab_boot_select_policy(ops,handoff,boot_slot,AB_BOOT_LEGACY);
 }
 #endif
