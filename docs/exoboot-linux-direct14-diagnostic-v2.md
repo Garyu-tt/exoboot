@@ -8,12 +8,15 @@ asset digest and strict content verifier remain unchanged.
 
 The diagnostic asset contract pins the 2 MiB progress runtime to SHA-256
 `f14742d0fb014d0a3486f9ed3d4cf4c3136b5c98a6f9d579dc34e2207a52ecb6`.
-The corresponding 628,981-byte diagnostic Nyx image is pinned to SHA-256
-`dc06e5c52ecf5bd24f392a097f2361aeea1b908a120c0784fe6220e6083f10c6`.
+For the reviewed R01 source state, the corresponding 671,445-byte diagnostic
+Nyx image is pinned to SHA-256
+`af25f0d686e05decddc93650b66aa5125990ba9c28a7ab8018abac38e60bc560`.
 For comparison, the standard runtime remains pinned to
 `70cfe0f3896bd819ea04165d2196bbe4f6db4b926559a72d920ac00c20a1511f`,
-and the standard profile-14 Nyx image remains byte-identical with SHA-256
-`ae23c9819c1462de7009da6701b75e59821eeeb0bdecf9b479c025f250f97617`.
+and the 670,677-byte standard profile-14 Nyx image is pinned to SHA-256
+`79d8eedb3f17b75e97676b51d9213e49c52d9bec04fd5543aa3353540c41462c`.
+These are deterministic build-only receipts; they do not claim a new physical
+qualification or replace the receipt of any earlier hardware trial.
 
 The image is build-gated by the non-confirming A/B trial hold and checked
 CCPLEX power controller. It cannot be combined with profile 7 or the
