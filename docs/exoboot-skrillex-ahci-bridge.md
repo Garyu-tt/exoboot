@@ -1,10 +1,25 @@
 # Guest PCI/AHCI bridge regression
 
-`tests/exoboot_skrillex_ahci_bridge.c` closes one integration gap without
-changing either production runtime.  It maps the existing Exoboot dual-port
-AHCI device directly into `SkrMachine`, uses one shared caller-owned RAM
-backing for CPU and controller DMA, and runs real AMD64 guest instructions
-through `skr_x64_run_system`.
+`exoboot/core/skrillex_ahci.h` binds the existing Exoboot dual-port AHCI
+device to `SkrMachine`. The optional adapter requires Skrillex's machine
+header and implementation. The Nyx and bootloader targets do not link it.
+`tests/exoboot_skrillex_ahci_bridge.c` exercises the adapter with AMD64
+guest instructions through `skr_x64_run_system`.
+
+## Controller lifetime
+
+1. Map CPU RAM, select an explicit DMA subset, and reserve a disjoint
+   bounce buffer. Initialize the controller with `exo_dual_device_init`.
+2. Before guest execution call `exo_skr_ahci_map`. It checks each DMA
+   region against one CPU RAM span, including address, backing pointer,
+   length and permissions. Missing RAM, insufficient permissions, different
+   backing, BAR collision and a stopped controller leave the map unchanged.
+   On failure stop the controller before releasing its resources.
+3. For a single PCI function use `exo_skr_ahci_port_io` with the device
+   as context. A multi-device machine needs a shared PCI dispatcher.
+4. Freeze mappings throughout execution. Stop the CPU and controller,
+   discard the mapping table and detach both media before closing files.
+   Keep the disk attached on a failed flush and retry before releasing it.
 
 The guest performs CF8/CFC discovery, validates the AHCI class and fixed BAR,
 enables memory space and bus mastering, configures both ports through BAR5,
@@ -50,9 +65,24 @@ It then flips the final payload byte in a separate copy and requires that
 change to survive another guest read, including under native translation.
 The fixture is a persistence probe and contains no bootable installation.
 
-This regression does **not** prove a firmware handoff, interrupt delivery,
-Linux/libata compatibility, Ubuntu boot or operation on Nintendo Switch.
-Production still needs a versioned declarative media descriptor, Skrillex-
-owned storage lifetime after Exoboot calls `sd_end()`, a licensed interrupt
-route and a physical AArch64 guest-memory allocation large enough for the
-installer.
+## Remaining hardware dependencies
+
+- The V1 trailer in `bootloader/skrillex_handoff.h` carries a machine
+  filename. The launcher in `bootloader/main.c` calls `sd_end()`. An A57
+  runtime must take ownership of storage, resolve the selected media,
+  reopen a dedicated writable RAW and optional read-only ISO and provide
+  durable flush. Existing `exoboot/storage/fatfs_raw.h` expects an already
+  open, exclusively owned file. Host FILE pointers cannot cross the handoff.
+- The fixture uses 64 KiB of guest RAM and a BAR at 1 MiB. The BAR would
+  overlap the larger RAM mapping in Skrillex's profile 14. Reserve a new
+  aperture outside guest RAM and other devices. Profile 14 is a bounded
+  diagnostic with 80 MiB of RAM and a 600,000-instruction budget. Preserve
+  that diagnostic and qualify a separate installer memory layout and entry.
+- Polling bypasses interrupt delivery. Skrillex's LAPIC accepts fixed edges.
+  AHCI needs a level-triggered INTx route with EOI and reassertion. Validate
+  Linux PCI enumeration, libata probing, transfer modes, DMA and flush with
+  a real kernel. The separate GPL-3.0-or-later VirtIO and Linux-direct
+  implementations are outside this build's audited source set.
+- Physical acceptance requires a verified recovery path, installation on
+  the selected virtual disk and an independent boot without optical media.
+  The fixture provides no evidence for these steps.

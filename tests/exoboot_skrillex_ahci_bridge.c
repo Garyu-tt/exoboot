@@ -11,7 +11,7 @@
 #include <unistd.h>
 
 #include "skrillex/x64_run.h"
-#include "../exoboot/core/ahci_dual_device.h"
+#include "../exoboot/core/skrillex_ahci.h"
 
 /*
  * GPLv2-compatible integration regression only.  Trusted host code creates
@@ -300,20 +300,6 @@ static void pci_write32(struct program *program, uint32_t address,
     out_eax(program);
 }
 
-static SkrMachineStatus bridge_port_io(void *context, uint16_t port,
-                                       unsigned width, unsigned write,
-                                       uint32_t *value)
-{
-    struct exo_ahci_dual_device *device = context;
-    unsigned owned = port == 0xcf8 || (port >= 0xcfc && port <= 0xcff);
-    if (!owned)
-        return SKR_MACHINE_UNMAPPED;
-    if (!value || (width != 1 && width != 2 && width != 4) || write > 1)
-        return SKR_MACHINE_INVALID_ARGUMENT;
-    return exo_dual_device_io(device, port, width, (int)write, value) ?
-        SKR_MACHINE_DEVICE_FAULT : SKR_MACHINE_OK;
-}
-
 static void build_tables(unsigned char tables[3 * 4096])
 {
     memset(tables, 0, 3 * 4096);
@@ -338,9 +324,7 @@ static void runtime_init(struct bridge_runtime *runtime,
     assert(skr_machine_map_ram(&runtime->machine, TABLE_BASE, runtime->tables,
         sizeof runtime->tables, SKR_MACHINE_READ | SKR_MACHINE_WRITE) ==
         SKR_MACHINE_OK);
-    assert(skr_machine_map_mmio(&runtime->machine, AHCI_BAR,
-        EXO_PCI_BAR5_SIZE, SKR_MACHINE_READ | SKR_MACHINE_WRITE,
-        &runtime->device, exo_dual_device_read, exo_dual_device_write) ==
+    assert(exo_skr_ahci_map(&runtime->machine, &runtime->device) ==
         SKR_MACHINE_OK);
     assert(skr_x64_lapic_map(&runtime->lapic, &runtime->machine,
         SKR_X64_LAPIC_BASE) == SKR_MACHINE_OK);
@@ -363,7 +347,7 @@ static SkrX64RunStatus run_program(struct bridge_runtime *runtime,
     const SkrX64SystemConfig system = {
         .idt = {.cs = 8, .ss = 16},
         .lapic = &runtime->lapic,
-        .port_io = bridge_port_io,
+        .port_io = exo_skr_ahci_port_io,
         .port_io_context = &runtime->device
     };
     SkrX64SystemState state = {
@@ -770,6 +754,41 @@ static void overlapping_aperture_is_rejected(void)
     assert(!irq.calls);
 }
 
+static void dma_mapping_guards(void)
+{
+    struct exo_media_bus bus = {0};
+    struct exo_ahci_dual_device device;
+    struct irq_trace irq = {0};
+    assert(!exo_dual_device_init(&device, &guest_memory, &bus, bounce,
+        sizeof bounce, 0x1b36, 0x000d, 0, 5, 0, AHCI_BAR, irq_set, &irq));
+    SkrMachine machine = {0};
+    assert(exo_skr_ahci_map(&machine, &device) == SKR_MACHINE_UNMAPPED);
+    assert(!machine.region_count);
+
+    assert(skr_machine_map_ram(&machine, 0, guest, sizeof guest,
+        SKR_MACHINE_READ) == SKR_MACHINE_OK);
+    assert(exo_skr_ahci_map(&machine, &device) == SKR_MACHINE_PERMISSION);
+    assert(machine.region_count == 1);
+
+    static unsigned char different[GUEST_BYTES];
+    machine = (SkrMachine){0};
+    assert(skr_machine_map_ram(&machine, 0, different, sizeof different,
+        SKR_MACHINE_READ | SKR_MACHINE_WRITE) == SKR_MACHINE_OK);
+    assert(exo_skr_ahci_map(&machine, &device) == SKR_MACHINE_INVALID_ARGUMENT);
+    assert(machine.region_count == 1);
+
+    machine = (SkrMachine){0};
+    assert(skr_machine_map_ram(&machine, 0, guest, sizeof guest,
+        SKR_MACHINE_READ | SKR_MACHINE_WRITE) == SKR_MACHINE_OK);
+    assert(skr_machine_map_ram(&machine, AHCI_BAR, different, sizeof different,
+        SKR_MACHINE_READ) == SKR_MACHINE_OK);
+    assert(exo_skr_ahci_map(&machine, &device) == SKR_MACHINE_OVERLAP);
+    assert(machine.region_count == 2);
+    exo_dual_device_stop(&device);
+    assert(exo_skr_ahci_map(&machine, &device) == SKR_MACHINE_INVALID_ARGUMENT);
+    assert(machine.region_count == 2);
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 3 && argc != 4)
@@ -779,6 +798,7 @@ int main(int argc, char **argv)
     if (argc == 4 && strcmp(argv[3], "native"))
         return 2;
     overlapping_aperture_is_rejected();
+    dma_mapping_guards();
     unsigned char expected[INSTALL_SECTORS * 512];
     for (unsigned i = 0; i < sizeof expected; ++i)
         expected[i] = (unsigned char)(i * 37u + i / 512u + 11u);
