@@ -23,6 +23,7 @@
 #include "overlays/modal.h"
 #include "overlays/file_picker.h"
 #include "widgets/status.h"
+#include "theme/exo_components.h"
 #include "widgets/wlan_keyboard.h"
 #include "widgets/wlan_profiles_store.h"
 #include "widgets/wlan_draft.h"
@@ -2571,6 +2572,15 @@ static lv_res_t _uefi_disks(lv_obj_t *btn)
 
 static lv_style_t exo_normal, exo_pressed, exo_heading, exo_sub, exo_disabled, exo_row_text;
 static lv_style_t exo_rule, exo_nav_label, exo_nav_selected_label;
+/* One shared component set. Every screen resolves its rows, headings, rules
+ * and glyph strokes through this struct, so a menu can no longer drift from
+ * the standard by building its own styles. */
+static exo_style_set_t exo_ui;
+
+static void _exo_ui_init(void)
+{
+	exo_components_init(&exo_ui, n_cfg.theme_bg, n_cfg.theme_color);
+}
 
 static void _exo_divider(lv_obj_t *parent, int x, int y, int width)
 {
@@ -2584,79 +2594,33 @@ static void _exo_divider(lv_obj_t *parent, int x, int y, int width)
 
 void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 {
-	lv_theme_t *th = lv_theme_get_current();
 	lv_page_set_scrl_layout(parent, LV_LAYOUT_OFF);
 	lv_page_set_scrl_fit(parent, false, false);
 	lv_page_set_scrl_height(parent, 592);
-	_exo_row_palette(&exo_normal, &exo_pressed);
-	lv_style_copy(&exo_disabled, &exo_normal);
-	exo_disabled.body.opa = LV_OPA_COVER;
-	exo_disabled.body.main_color = LV_COLOR_HEX(EXO_DISABLED);
-	exo_disabled.body.grad_color = exo_disabled.body.main_color;
-	exo_disabled.text.color = LV_COLOR_HEX(EXO_DISABLED_TEXT);
-	lv_style_copy(&exo_heading, th->label.prim);
-	exo_heading.text.font = &interui_30;
-	exo_heading.text.letter_space = 1;
-	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
-		exo_heading.text.color = LV_COLOR_HEX(EXO_ACCENT);
-	else
-		exo_heading.text.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
-	lv_style_copy(&exo_sub, &hint_small_style_white);
-	exo_sub.text.color = LV_COLOR_HEX(EXO_MUTED);
-	lv_style_copy(&exo_row_text, &exo_sub);
-	exo_row_text.text.color = LV_COLOR_HEX(EXO_TEXT);
-	exo_row_text.text.letter_space = 0;
-	lv_style_copy(&exo_rule, &lv_style_plain_color);
-	exo_rule.body.main_color = EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color) ?
-		LV_COLOR_HEX(EXO_BORDER) : th->btn.rel->body.border.color;
-	exo_rule.body.grad_color = exo_rule.body.main_color;
-	exo_rule.body.border.width = 0;
-	exo_rule.body.shadow.width = 0;
-	exo_rule.body.opa = LV_OPA_COVER;
-	lv_obj_t *heading = lv_label_create(parent, NULL);
-	lv_obj_set_style(heading, &exo_heading);
-	lv_label_set_static_text(heading, title);
-	lv_obj_set_pos(heading, 24, 12);
-	lv_obj_t *hint = lv_label_create(parent, NULL);
-	lv_obj_set_style(hint, &exo_sub);
-	lv_label_set_static_text(hint, subtitle);
-	lv_label_set_long_mode(hint, LV_LABEL_LONG_BREAK);
-	lv_obj_set_width(hint, 980);
-	lv_obj_set_pos(hint, 24, 46);
-	_exo_divider(parent, 24, 80, 980);
+	/* Shared set: one heading band, one rule position, one row rhythm on
+	 * every screen. The legacy aliases below stay in sync so components
+	 * that still reference them render identically. */
+	_exo_ui_init();
+	lv_style_copy(&exo_normal, &exo_ui.normal);
+	lv_style_copy(&exo_pressed, &exo_ui.active);
+	lv_style_copy(&exo_disabled, &exo_ui.disabled);
+	lv_style_copy(&exo_heading, &exo_ui.title);
+	lv_style_copy(&exo_sub, &exo_ui.hint);
+	lv_style_copy(&exo_row_text, &exo_ui.body);
+	lv_style_copy(&exo_rule, &exo_ui.rule);
+	exo_page_header(parent, &exo_ui, title, subtitle, 980);
 }
 
 lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
                     const char *description, lv_action_t action)
 {
-	int x = 24;
-	int y = 88 + (column * 4 + row) * 62;
-	lv_obj_t *button = lv_btn_create(parent, NULL);
-	lv_btn_set_fit(button, false, false);
-	lv_btn_set_layout(button, LV_LAYOUT_OFF);
-	lv_btn_set_style(button, LV_BTN_STYLE_REL, &exo_normal);
-	lv_btn_set_style(button, LV_BTN_STYLE_PR, &exo_pressed);
-	lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &exo_normal);
-	lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &exo_pressed);
-	lv_btn_set_style(button, LV_BTN_STYLE_INA, &exo_disabled);
-	lv_obj_set_size(button, 565, 52);
-	lv_obj_set_pos(button, x, y);
-	lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);
-	lv_obj_t *text = lv_label_create(button, NULL);
-	lv_obj_set_style(text, &exo_row_text);
-	lv_label_set_recolor(text, true);
-	lv_label_set_static_text(text, label);
-	lv_obj_align(text, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
-	if (description)
-	{
-		lv_obj_t *detail = lv_label_create(parent, NULL);
-		lv_obj_set_style(detail, &exo_sub);
-		lv_label_set_recolor(detail, true);
-		lv_label_set_static_text(detail, description);
-		lv_label_set_long_mode(detail, LV_LABEL_LONG_BREAK);
-		lv_obj_set_width(detail, 388);
-		lv_obj_set_pos(detail, 610, y + 3);
-	}
+	/* Column/row map onto one continuous slot sequence so a two-column page
+	 * and a one-column page share the same pitch. */
+	_exo_ui_init();
+	int slot = column * 4 + row;
+	lv_obj_t *button = exo_detail_row(parent, &exo_ui, slot, label, description, action);
+	lv_obj_t *text = lv_obj_get_child(button, NULL);
+	if (text) lv_label_set_recolor(text, true);
 	return button;
 }
 

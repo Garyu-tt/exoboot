@@ -210,8 +210,16 @@ class ObsidianGeometry(unittest.TestCase):
 
     def test_r2_shell_geometry(self):
         row = function(GUI, "lv_obj_t *exo_ui_row")
-        self.assertIn("int y = 88 + (column * 4 + row) * 62;",row)
-        self.assertIn("lv_obj_set_size(button, 565, 52);",row)
+        # The row box is now owned by the shared component library: the screen
+        # wrapper only maps column/row onto a slot and delegates.
+        self.assertIn("int slot = column * 4 + row;", row)
+        self.assertIn("exo_detail_row(parent, &exo_ui, slot, label, description, action);", row)
+        lib = (FRONT / "theme/exo_components.h").read_text()
+        self.assertIn("#define EXO_C_ROW_W           565", lib)
+        self.assertIn("#define EXO_C_ROW_H           52", lib)
+        self.assertIn("#define EXO_C_ROW_STEP        62", lib)
+        self.assertIn("#define EXO_C_HELP_X          610", lib)
+        self.assertIn("#define EXO_C_HELP_W          388", lib)
         self.assertLessEqual(24+565,610)
         self.assertLessEqual(610+388,1040)
         self.assertLessEqual(88+7*62+52,592)
@@ -369,9 +377,11 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("normal->body.border.width = EXO_UI_BORDER_WIDTH;", style)
         self.assertIn("active->body.opa = LV_OPA_COVER;", style)
         self.assertIn("active->body.border.color = LV_COLOR_HEX(EXO_ACCENT);", style)
-        self.assertIn("_exo_row_palette(&exo_normal, &exo_pressed);", GUI)
-        self.assertIn("exo_flat_row_styles(normal, active, th->btn.rel);", GUI)
-        self.assertIn("active->body.border.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);", GUI)
+        # The row palette now lives once, in the shared component library.
+        lib = (FRONT / "theme/exo_components.h").read_text()
+        self.assertIn("s->active.body.border.color = LV_COLOR_HEX(EXO_ACCENT);", lib)
+        self.assertIn("s->active.body.border.color = COLOR_HOS_TURQUOISE_EX(theme_hue);", lib)
+        self.assertIn("exo_components_init(&exo_ui, n_cfg.theme_bg, n_cfg.theme_color);", GUI)
         self.assertIn("rail_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);", GUI)
         self.assertIn("base_bg_style.body.main_color = LV_COLOR_HEX(EXO_BASE);", GUI)
 
@@ -394,14 +404,16 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("_exo_nav_highlight(EXO_PAGE_BOOT);", nav)
         self.assertIn("_exo_nav_highlight(tab_idx);", GUI)
         self.assertIn("_exo_sync_section(tab_idx);", GUI)
-        self.assertIn("exo_heading.text.font = &interui_30;", GUI)
-        self.assertIn("_exo_divider(parent, 24, 80, 980);", GUI)
+        # Typography and the heading rule are library-owned now.
+        lib = (FRONT / "theme/exo_components.h").read_text()
+        self.assertIn("s->title.text.font = &interui_30;", lib)
+        self.assertIn("exo_rule_create(parent, s, EXO_C_PAGE_X, EXO_C_RULE_Y, width);", lib)
+        self.assertIn("exo_page_header(parent, &exo_ui, title, subtitle, 980);", GUI)
         self.assertLess(80, 88)
         self.assertIn("lv_obj_set_size(header, 1280, 63);", GUI)
         self.assertIn("lv_obj_set_click(header, false);", GUI)
         row = function(GUI, "lv_obj_t *exo_ui_row")
-        self.assertEqual(row.count("lv_label_create(button, NULL)"), 1)
-        self.assertIn("lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);", row)
+        self.assertIn("exo_detail_row(", row)
 
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
