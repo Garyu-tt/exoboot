@@ -306,6 +306,15 @@ The report cannot authorize guest execution, even with no observed
 intersection. It has no control over allocations after the reader exits.
 No high-bank data, page tables or client configuration are accessed.
 
+Before submitting a test, `ld16-sd-ready` reads status selector 4 on
+the same build. The eight words are version, trial sequence, passive
+session, flags, SD state, busy mask, controller readiness and unused
+probe. Flags 0 through 7 report the running mux, passive owner, running
+session, installed UI callback, eligible UI, power, idle input and idle
+admin path. A zero trial sequence is ineligible. No slot, FAT operation
+or action is reserved by this query. An observation can become stale.
+The existing command checks its own prerequisites on every request.
+
 ## Targeted checks
 
 Run in a temporary directory for the output binaries. The tests also run

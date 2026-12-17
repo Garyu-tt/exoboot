@@ -337,6 +337,53 @@ class Admin(unittest.TestCase):
                 pair[index]=bad
                 reject((0,2,128,refused+b"".join(pair)))
 
+    def test_ld16_sd_ready(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        def check(fields,ready):
+            client.request=Mock(return_value=(0,4,32,words(*fields)))
+            result=client.ld16_sd_ready()
+            client.request.assert_called_once_with(words(0x228,4))
+            self.assertEqual(result,dict(version=4,sequence=fields[1],session=fields[2],
+                flags=fields[3],card=fields[4],busy=fields[5],controller_ready=fields[6],
+                unused=fields[7],ready=ready,launch_authorized=False))
+            self.assertIs(result["ready"],ready)
+            self.assertIs(result["launch_authorized"],False)
+        base=[4,74,1,255,449,18,1,1]
+        check(base,True)
+        check([4,0xfffffffd,0xfffffffe,255,449,18,1,1],True)
+        check([4,0,1,0,0,0,0,0],False)
+        check([4,0,1,255,449,18,1,1],False)
+        for index,width in ((3,8),(4,9),(5,5),(6,1),(7,1)):
+            for bit in range(width):
+                fields=base.copy()
+                fields[index]^=1<<bit
+                check(fields,False)
+
+    def test_ld16_sd_ready_strict(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        fields=[4,74,1,255,449,18,1,1]
+        data=words(*fields)
+        def reject(reply):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_sd_ready()
+            client.request.assert_called_once_with(words(0x228,4))
+        for reply in ((1,4,32,data),(0,3,32,data),(0,4,28,data),(0,3,80,bytes(80)),
+                      (0,4,32,None),(0,4,32,data[:-1]),(0,4,32,data+b"\0")):
+            reject(reply)
+        for index,value in ((0,3),(1,0xfffffffe),(1,0xffffffff),(2,0),(2,0xffffffff),
+                            (3,256),(4,512),(5,32),(6,2),(7,2)):
+            bad=fields.copy()
+            bad[index]=value
+            reject((0,4,32,words(*bad)))
+        client.request=Mock(side_effect=[(0,4,32,data),ma.CommandRejected(0x228,(2,0,0,b""))])
+        self.assertIs(client.ld16_sd_ready()["ready"],True)
+        with self.assertRaises(ma.CommandRejected):
+            client.ld16_sd_ready()
+        self.assertEqual(client.request.call_count,2)
+
     def test_ld16_window(self):
         import json
         from unittest.mock import Mock

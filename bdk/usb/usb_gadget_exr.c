@@ -415,6 +415,29 @@ static struct exo_ld16_sd_stage ld16_stage;
 #ifdef EXO_LD16_WINDOW
 #include "meapi_linux_direct16_window.h"
 static struct ld16_window ld16_window;
+/* Observe the first-trial admission conditions without reserving the
+ * probe, opening a volume, issuing CMD13 or changing the UI. The action
+ * always re-evaluates its own gate regardless of a previous sample. */
+static size_t ld16_admission_report(u8 *out,size_t cap)
+{
+    const u32 flags=(mux_link.phase==ML_RUN?1u:0u)|
+        (exo_usb_gadget_session.owner==EXO_USB_PASSIVE?2u:0u)|
+        (exo_usb_gadget_session.phase==EXO_USB_RUNNING?4u:0u)|
+        (ld16_sd_ui_allowed?8u:0u)|
+        (ld16_sd_ui_allowed&&ld16_sd_ui_allowed()?16u:0u)|
+        (admin_power_allowed&&admin_power_allowed()?32u:0u)|
+        (admin_input_idle()?64u:0u)|
+        (!admin_image&&!admin_pending&&!admin_ready?128u:0u);
+    const u32 fields[]={4,ld16_probe.sequence,ld16_release.current,flags,
+        ld16_sd_card_state(),ld16_busy_mask(),!!sd_ld16_controller_ready(),
+        !ld16_probe.session&&!ld16_probe.result};
+    _Static_assert(sizeof fields==32,"LD16 admission schema");
+    if(!out||cap<sizeof fields||!ld16_release.current||ld16_release.current==UINT32_MAX)
+        return 0;
+    for(unsigned i=0;i<8;++i)exo_cmd_put(out+i*4,fields[i]);
+    return sizeof fields;
+}
+
 void ld16_observe_window(unsigned phase, u32 ticket)
 {
     struct exo_ld16_mc_snapshot first={0}, last={0};
@@ -737,6 +760,11 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
         break;
     case MA_LD16_SD_STATUS:
 #ifdef EXO_LD16_WINDOW
+        if(n==8&&exo_cmd_get(q+4)==4){
+            const u32 bytes=ld16_admission_report(out,MEAPI_MUX_PAYLOAD-12);
+            if(!bytes){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=4;*b=bytes;return bytes;
+        }
         if(n==8&&exo_cmd_get(q+4)==LD16_WINDOW_VERSION){
             if(ld16_stage.quarantined||ld16_stage.ram_ticket||ld16_stage.ticket.generation||
                ld16_results[0].code!=LD16_INPUT_VERIFIED||

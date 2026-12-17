@@ -343,6 +343,20 @@ class Client:
                 status[name]=_ld16_sd_input(data,48+40*i,result,length,digest)
             status["inputs_verified"]=all(status[name]["code"]==1 for name,_,_ in LD16_SD_INPUTS)
         return status
+    def ld16_sd_ready(self):
+        """Observe the live SD test gates without reserving an attempt."""
+        st,version,size,data=self.request(words(0x228,4))
+        if (st,version,size)!=(0,4,32) or not data or len(data)!=32:
+            raise ValueError("invalid LD16 SD readiness envelope")
+        schema,sequence,session,flags,card,busy,controller,unused=struct.unpack("<8I",data)
+        if schema!=4 or sequence>0xfffffffd or not 1<=session<=0xfffffffe:
+            raise ValueError("invalid LD16 SD readiness identity")
+        if flags & ~0xff or card & ~0x1ff or busy & ~0x1f or controller>1 or unused>1:
+            raise ValueError("unknown LD16 SD readiness flags")
+        ready=sequence!=0 and (flags,card,busy,controller,unused)==(0xff,0x1c1,0x12,1,1)
+        return dict(version=schema,sequence=sequence,session=session,flags=flags,
+                    card=card,busy=busy,controller_ready=controller,unused=unused,
+                    ready=ready,launch_authorized=False)
     def ld16_window(self):
         """Read the guarded observations around SD retirement. No memory grant is implied."""
         st,version,size,data=self.request(words(0x228,3))
@@ -1024,6 +1038,7 @@ def main():
     for parser in (ld16sd,ld16status):
         parser.add_argument("--verify-inputs",action="store_true",
                             help="require the v2 diagnostic for the fixed kernel and initramfs")
+    s.add_parser("ld16-sd-ready",help="read the SD test gates as JSON without reserving an attempt")
     s.add_parser("ld16-window",help="read the historical guarded memory observations as JSON")
     s.add_parser("pcie-evidence")
     s.add_parser("pcie-supplies")
@@ -1120,6 +1135,9 @@ def main():
         elif a.cmd=="ld16-sd-status":
             import json
             print(json.dumps(c.ld16_sd_status(verify_inputs=a.verify_inputs),sort_keys=True))
+        elif a.cmd=="ld16-sd-ready":
+            import json
+            print(json.dumps(c.ld16_sd_ready(),sort_keys=True))
         elif a.cmd=="ld16-window":
             import json
             print(json.dumps(c.ld16_window(),sort_keys=True))
