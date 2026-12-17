@@ -1,0 +1,26 @@
+{
+  "state": "finished",
+  "started_unix": 1797475881.4855576,
+  "base_commit": "46b741f4f51efd6525c22e1aa53caa2538a34815",
+  "stage": "post-R20",
+  "hardware": false,
+  "command": [
+    "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+    "-C",
+    "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/nyx-r02/nyx",
+    "-j2",
+    "NYXECHO=echo",
+    "EXOBOOT_LINK_MAPS=1",
+    "all"
+  ],
+  "pid": 1979931,
+  "exit_code": 0,
+  "elapsed_seconds": 29.69395899772644,
+  "outputs": [
+    {
+      "path": "output/nyx.bin",
+      "bytes": 745261,
+      "sha256": "a5b71604a7dcaa3f32c5f2e4105be5e41d172388a1e612fbbc5ec9c107b97cc8"
+    }
+  ]
+}

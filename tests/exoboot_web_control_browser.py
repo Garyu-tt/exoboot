@@ -18,6 +18,8 @@ try:
         browser=pw.chromium.launch(executable_path=os.environ.get("MEAPI_EDGE",r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),headless=True)
         page=browser.new_page(viewport={"width":1100,"height":850})
         page.goto("http://"+server.authority+"/")
+        page.locator('[data-root="EXO_ROOT_CONNECTIONS"]').focus()
+        page.locator('[data-route="EXO_PAGE_MANAGEMENT"]').click()
         page.locator("#frame").wait_for(state="visible")
         page.get_by_role("button",name="Take control").click()
         until(page,lambda:page.locator("#control-state").inner_text()=="Controlling")

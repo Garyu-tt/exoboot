@@ -1,0 +1,19 @@
+{
+  "source": "assets/connect.svg",
+  "source_sha256": "12f9beb0bbcfc44cbe7f60c7310abcbd3e3f1c5c5de376c052bd3801e9713429",
+  "ico_sha256": "536eeb46a31aa4f601173ccc8aaf69d0526e402864a185743033a7f56036484d",
+  "sizes": [
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64,
+    128,
+    256
+  ],
+  "supersampling": 8,
+  "rgba": "straight-alpha PNG; each target directly rasterized from SVG",
+  "upstream_geometry": "design/exoboot-vector-r01/svg/brand/exoboot.svg @ cf9ff9b9ada756b3314d289116637a037e3af9f6"
+}
