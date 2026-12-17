@@ -7,21 +7,24 @@ evidence, and what "done" means. Blocked items say why.
 
 ### 1. First column does not match the approved architecture
 
-**Evidence.** `nyx/nyx_gui/frontend/gui.c` (`_exo_create_sidebar`) builds a
-flat vertical list: 12 `EXO_ROUTE` entries as 218x38 buttons at a 42px pitch,
-grouped by three text headings (`SYSTEM`, `PLATFORM`, `ADMINISTRATION`).
-The mission requires five primary sections, evenly distributed over the
-available height, icon above label. `registry/README.md` states the same
-gap in its own words.
+**Was.** `_exo_create_sidebar` built a flat vertical list: 12 `EXO_ROUTE`
+entries as 218x38 buttons at a 42px pitch, grouped by three text headings
+(`SYSTEM`, `PLATFORM`, `ADMINISTRATION`).
 
-**Done when.** Five sections exist with icon+label; all 12 existing page IDs
-remain reachable; `_exo_sidebar_route` keeps its current unwinding semantics;
-the route registry is the only place the mapping is described; a host test
-asserts the five-section layout and the ID set.
+**Now.** Column 1 is exactly five sections, evenly stacked over the 592px
+content band, each an icon above its own label and with no background plate.
+Column 2 is a separate container (`exo_nav_column`) rebuilt from the registry
+on every section change and holding only that section's routes. The section
+mapping lives in `registry/sidebar_routes.inc` and nowhere else; the page ID
+set is unchanged (12) and `_exo_sidebar_route` keeps its exact unwinding
+semantics, because the section handler re-enters it through the real button.
+`_exo_sync_section` keeps both columns correct when the tabview changes page
+from anywhere else (boot, save reload).
 
-**Blocker.** Needs an owner decision, because it changes the approved
-architecture and the visual identity of the primary navigation. Prepared as
-a separate branch, not a direct edit to `master`.
+**Verified.** `test_sidebar` and `test_r13_visual_hierarchy` assert the
+five-section geometry, the second container, the stripe and the sync call.
+Full Nyx ARM build: 153/153 objects, `output/nyx.bin` 606309 bytes.
+Device acceptance still pending.
 
 ## P2
 
@@ -46,17 +49,20 @@ LVGL theme provides, which is not a designed light theme.
 through tokens rather than dark-only literals, and contrast is verified for
 both palettes.
 
-### 4. Host visual gate cannot build its C harnesses here
+### 4. Host visual gate still skips its four C harnesses
 
-**Evidence.** `cc`/`gcc` from devkitPro MSYS2 abort at startup with
-`couldn't create signal pipe, Win32 error 5`. Four tests are skipped with that
-reason. They cover the boot-logo framebuffer golden hashes, the theme
-migration predicate, the detail-navigation lifecycle and the native release
-context.
+**Evidence.** `cc`/`gcc`/`make` from devkitPro MSYS2 abort at startup with
+`couldn't create signal pipe, Win32 error 5`. Only the MSYS2 runtime is
+affected: `arm-none-eabi-gcc` (devkitARM 16.1.0) and `aarch64-none-elf-gcc`
+(devkitA64 16.1.0) both run and produce objects.
 
-**Done when.** A working toolchain exists in the verification environment and
-the suite reports 27 passed, 0 skipped. Until then the skip is the honest
-state and must not be described as a pass.
+**Remaining gap.** The four skipped tests are host C harnesses, so they need a
+*host* compiler, not an ARM one. The Nyx build itself is no longer blocked: it
+is driven by devkitARM and completes. Closing this item needs a working host
+`cc` (a different machine, a non-MSYS2 toolchain, or `CC=` pointing at one).
+
+**Not a pass.** The suite reports `OK (skipped=4)`; that is the honest state
+and must not be described as full coverage.
 
 ## P3
 

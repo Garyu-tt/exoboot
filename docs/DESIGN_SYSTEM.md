@@ -64,6 +64,11 @@ This is enforced by `tools/check_obsidian_visual.py::test_palette_contrast`.
 | `EXO_UI_BORDER_FOCUS` | 2 | Focused/selected border |
 | `EXO_UI_FOCUS_WIDTH` | 3 | Keyboard/controller focus ring |
 | `EXO_UI_STRIPE_WIDTH` | 4 | Sidebar selection stripe |
+| `EXO_UI_SECTION_COUNT` | 5 | Primary router sections (fixed) |
+| `EXO_UI_SECTION_X` / `Y` / `W` | 12 / 8 / 216 | Section button box in column 1 |
+| `EXO_UI_SECTION_ICON` / `GAP` | 26 / 6 | Section glyph box, gap between sections |
+| `EXO_UI_NAVCOL_X` / `W` / `Y` | 240 / 200 / 8 | Column 2 origin and width |
+| `EXO_UI_NAVCOL_ROW_H` / `ROW_STEP` | 44 / 46 | Column 2 route row box and pitch |
 | `EXO_UI_METRIC_WIDTH` / `HEIGHT` / `STEP` | 304 / 100 / 316 | Metric tiles |
 
 Corner and border widths are tokens, never literals. `EXO_UI_RADIUS` was
@@ -111,10 +116,27 @@ the legacy factory pair. Any genuinely custom background keeps the user's
 palette; components take their colours from `lv_theme_get_current()` in that
 case. Configuration files are never rewritten.
 
-## 7. What this system does not yet cover
+## 7. Navigation model
 
-- A five-section icon-and-label first column. The current sidebar is a flat
-  12-route list with text group headings; see `UI_BACKLOG.md`.
+The primary router is two columns inside the 240px rail:
+
+- **Column 1** вЂ” exactly five sections (`EXO_UI_SECTION_COUNT`), stacked evenly
+  over the 592px content band. Each section is an icon above a label, with no
+  background plate at rest; the selected one carries the left accent stripe.
+  Section glyphs are drawn from LVGL primitives (three thin `lv_cont` bars in
+  a 26x26 box), so no image asset and no SVG parser is required.
+- **Column 2** вЂ” a transparent container at `EXO_UI_NAVCOL_X` holding only the
+  routes of the active section. It is emptied and rebuilt on every section
+  change, so the route set can never drift from the registry.
+- **Column 3** вЂ” the existing tabview content, unchanged.
+
+Switching happens on press only (`LV_BTN_ACTION_CLICK`); there is no hover
+state. `registry/sidebar_routes.inc` is the single source of truth for the
+page в†’ section mapping.
+
+## 8. What this system does not yet cover
+
 - Vector (SVG) icon sources. There are none in this checkout; the only
-  bitmaps are four legacy `nyx/resources/icon_*.bmp` buttons.
+  bitmaps are four legacy `nyx/resources/icon_*.bmp` buttons, and the section
+  glyphs are LVGL primitives rather than designed artwork.
 - Light theme. Only Obsidian dark is implemented in the Nyx UI.

@@ -5,6 +5,32 @@ verified. A skipped test is never listed as a pass.
 
 ## 2026-12-17 (this session)
 
+### five-section primary router
+
+The sidebar was a flat list of 12 rows under three text group headings. It is
+now the approved two-column router: column 1 holds exactly five sections
+(Boot, Hardware, Platform, Storage, System), evenly stacked over the content
+band with an icon above each label and no background plate; column 2 is a
+separate container rebuilt from the registry on every section change.
+
+`registry/sidebar_routes.inc` gained the section field and remains the only
+place the mapping is written. All 12 page IDs are preserved, and
+`_exo_sidebar_route` was not modified, so detail-window unwinding behaves
+exactly as before. `_exo_sync_section` was added to `_show_hide_save_button`
+so a page change from boot or save-reload also corrects both columns.
+
+Section glyphs are drawn from LVGL primitives (three thin `lv_cont` bars in a
+26x26 box). The repository contains no SVG source, and a runtime SVG parser is
+not added.
+
+The status band now calls `_update_status_bar(NULL)` immediately after
+`_create_status_bar`, so real readings replace the placeholder zeros before the
+first frame instead of after the first 5s task tick.
+
+Verified: `check_obsidian_visual.py` 27 tests OK (4 host-compiler harnesses
+skipped); full Nyx cross-build with devkitARM 16.1.0, 153/153 objects, link
+rc=0, `output/nyx.bin` 606309 bytes. Physical acceptance pending.
+
 ### `ff2ebe4a` — refactor(ui): finish the corner-token migration in the remaining views
 
 Six remaining literal corner values and one literal border width moved onto

@@ -13,7 +13,7 @@ What is verified, how, and what is explicitly not covered.
 
 | Test | What it proves |
 |---|---|
-| `test_sidebar` | Route count, button geometry, group heading spacing |
+| `test_sidebar` | Route count (12 IDs), five-section column 1 geometry, icon+label, column 2 container and row pitch |
 | `test_r2_management_rows`, `test_r2_shell_geometry` | Management rows and shell boxes |
 | `test_r3_detail_viewport` | Detail window viewport bounds |
 | `test_r3b_service_viewport`, `test_r3c_diagnostic_and_emummc_viewports` | Service, diagnostic and emuMMC viewports |
@@ -32,17 +32,20 @@ What is verified, how, and what is explicitly not covered.
 
 ## Known gaps
 
-- **Four compiler-dependent tests are skipped here.** `cc`/`gcc` from devkitPro
-  MSYS2 abort at startup with `couldn't create signal pipe, Win32 error 5`, and
-  no alternative toolchain (clang, MSVC) is installed. The suite reports
-  `OK (skipped=4)`; that is not an endorsement of the skipped logic.
+- **Four host-compiler tests are skipped here.** `cc`/`gcc` from devkitPro
+  MSYS2 abort at startup with `couldn't create signal pipe, Win32 error 5`.
+  The suite reports `OK (skipped=4)`; that is not an endorsement of the
+  skipped logic. Only the MSYS2 runtime is affected вЂ” `arm-none-eabi-gcc`
+  and `aarch64-none-elf-gcc` both run, so this blocks host harnesses only.
 - **No framebuffer or screenshot regression** for any screen except the
   boot-logo hashes, which are themselves skipped here.
 - **No physical hardware acceptance.** Font metrics, panel rotation, Joy-Con
   focus traversal and actual touch targets are unverified on device.
-- **No ARM build performed in this session.** The Nyx build needs the same
-  broken toolchain, so the changed translation units are not compile-checked
-  locally. CI or a host with a working compiler must confirm them.
+- **ARM build is performed, but by a checked-in driver.** `make` from MSYS2
+  cannot start, so `arm-none-eabi-gcc` is invoked with the exact Makefile
+  flags, include set and link line. The result (153/153 objects, link rc=0,
+  `output/nyx.bin` 606309 bytes) is a real cross-build, but it is not the
+  `make all` target and must be re-run through `make` wherever that works.
 
 ## Input coverage
 
