@@ -595,9 +595,9 @@ class Admin(unittest.TestCase):
                words(7,98,1,64,0,64000,7,0,0,0,0,0),
                words(8,98,1,64,64000,15128968,209)+b"".join(h for _,_,h in ma.LD16_SD_INPUTS),
                sample(131)]
-        def run(data,seq=98):
+        def run(data,seq=98,**opts):
             client.request=Mock(side_effect=[(0,d[0],len(d),d) for d in data])
-            return client.ld16_boundary(seq)
+            return client.ld16_boundary(seq,**opts)
         result=run(blobs)
         self.assertEqual(client.request.call_args_list,[call(words(op,v)) for op,v in
             ((0x226,2),(0x226,3),(0x228,2),(0x228,7),(0x228,8),(0x226,2))])
@@ -613,6 +613,24 @@ class Admin(unittest.TestCase):
         with self.assertRaises(ValueError):run(blobs,97)
         with self.assertRaises(ValueError):run(blobs,0)
         client.request.assert_not_called()
+        fence=words(9,98,1,8,7030,13,13,50,50,2,2,8)
+        hand=words(11,98,1,2,2,2,13,50,2,2,8,7030,255,255,255)
+        paired=blobs[:-1]+[fence,hand,blobs[-1]]
+        got=run(paired,handoff=True)
+        self.assertEqual(client.request.call_args_list[-3:],[
+            call(words(0x228,9)),call(words(0x228,11)),call(words(0x226,2))])
+        self.assertEqual(got["fence"]["sequence"],got["handoff"]["sequence"])
+        self.assertEqual(got["handoff"]["vic_guard_mask"],255)
+        for i,offset,value in ((5,1,99),(5,2,2),(6,1,99),(6,6,15),
+                               (6,7,51),(6,8,3),(6,9,0),(6,11,7031)):
+            changed=paired[:]
+            d=paired[i]
+            changed[i]=d[:offset*4]+words(value)+d[offset*4+4:]
+            with self.assertRaises(ValueError):run(changed,handoff=True)
+        # Both internally consistent, but from a different trial.
+        with self.assertRaises(ValueError):
+            run(blobs[:-1]+[words(9,99)+fence[8:],words(11,99)+hand[8:],blobs[-1]],handoff=True)
+        with self.assertRaises(ValueError):run(paired[:-1]+[sample(131,18)],handoff=True)
 
     def test_ld16_retained(self):
         import json

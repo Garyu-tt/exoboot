@@ -437,7 +437,7 @@ class Client:
                     high_overlap_mask=overlap,se_write_pending=pending,smmu_local_enabled=local,
                     smmu_pages=pages,driver_hold_verified=True,all_dma_verified=False,
                     memory_ownership_verified=False,launch_authorized=False)
-    def ld16_boundary(self,sequence):
+    def ld16_boundary(self,sequence,*,handoff=False):
         """Observe both sides of the receipt reads without reopening SD.
         These v2 endpoints are samples, never an exclusion guarantee.
         """
@@ -449,6 +449,17 @@ class Client:
         sd=self.ld16_sd_status(verify_inputs=True)
         hold=self.ld16_hold()
         retained=self.ld16_retained()
+        extra={}
+        if handoff:
+            fence=self.ld16_fence()
+            entry=self.ld16_handoff()
+            shared=("sequence","released_session","samples","elapsed_us",
+                    "clocks_all","reset_any","cpu_rails_any","cpu_rails_all")
+            if (fence["sequence"]!=sequence or
+                    fence["released_session"]!=release["released_session"] or
+                    any(fence[k]!=entry[k] for k in shared)):
+                raise ValueError("LD16 handoff does not match the fenced session")
+            extra=dict(fence=fence,handoff=entry)
         after=self.ld16_reservations(observation=True)
         if (any(row["sequence"]!=sequence or row["released_session"]!=release["released_session"]
                 for row in (sd,hold,retained)) or not release["usb_released"] or
@@ -467,7 +478,7 @@ class Client:
             raise ValueError("LD16 device timestamps or observations changed")
         return dict(sequence=sequence,release=release,sd=sd,hold=hold,retained=retained,
                     before=before,after=after,memory_ownership_verified=False,
-                    all_dma_verified=False,launch_authorized=False)
+                    all_dma_verified=False,launch_authorized=False,**extra)
     def ld16_retained(self):
         """Read the historical rehash of both #1523 inputs held in the Nyx heap.
 
@@ -1239,6 +1250,8 @@ def main():
     s.add_parser("ld16-handoff",help="read the first trial's rail history and post-SD VIC samples as JSON")
     boundary=s.add_parser("ld16-boundary",help="read v2 observations around the receipts before SD remount")
     boundary.add_argument("sequence",type=lambda s:_ld16_sd_sequence(int(s,0)))
+    boundary.add_argument("--handoff",action="store_true",
+                          help="require matching v9 and v11 evidence inside the USB-only interval")
     s.add_parser("pcie-evidence")
     s.add_parser("pcie-supplies")
     s.add_parser("pcie-readiness")
@@ -1351,7 +1364,7 @@ def main():
             print(json.dumps(c.ld16_hold(),sort_keys=True))
         elif a.cmd=="ld16-boundary":
             import json
-            print(json.dumps(c.ld16_boundary(a.sequence),sort_keys=True))
+            print(json.dumps(c.ld16_boundary(a.sequence,handoff=a.handoff),sort_keys=True))
         elif a.cmd=="ld16-retained":
             import json
             print(json.dumps(c.ld16_retained(),sort_keys=True))
