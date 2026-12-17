@@ -821,6 +821,8 @@ int main(void){
         # Raw driver APIs remain outside the GUI; one opt-in service owns them.
         for entry in ("actmon_diag_capture(", "actmon_diag_begin(", "actmon_diag_poll(", "actmon_diag_cancel("):
             self.assertNotIn(entry, GUI)
+        dispatch = (ROOT / "bdk/usb/usb_gadget_exr.c").read_text()
+        self.assertNotRegex(dispatch, r"\bactmon_diag_(?:capture|begin|poll|cancel)\b")
         self.assertEqual(GUI.count("_exo_actmon_tick();"), 2)
         self.assertEqual(GUI.count("#ifdef EXO_ACTMON_DIAG_EXPERIMENTAL\n\t\t\t_exo_actmon_tick();"), 2)
         self.assertIn("#ifndef EXO_ACTMON_DIAG_EXPERIMENTAL\n    u32 act_count=0;", GUI)
