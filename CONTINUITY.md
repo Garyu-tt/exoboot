@@ -6,18 +6,51 @@ This file records the owner's current constraints for the B130 continuation.
 Start with [docs/B130-TAKEOVER-20261217.md](docs/B130-TAKEOVER-20261217.md) and
 its linked receipts. Historical chats, R228 documents, review logs and old
 handoff plans are evidence of earlier work; they do not override these current
-instructions or authorize a new physical operation.
+instructions. The new P0 direction below supersedes the earlier source-only
+scope; it does not convert an old build or diagnostic into physical evidence.
+
+## Current P0 direction
+
+The owner now explicitly requests physical x86-64 Linux execution on the Switch,
+with launch, captured logs and focused fixes continuing toward an interactive
+shell. Synchronize the current repositories and unfinished Codex work, integrate
+Skrillex, and defer cosmetic UI work. Supported physical attempts are authorized;
+working slot A and the common IPL must remain unchanged, with the established
+rollback path retained. Real ownership, DMA, CPU/reset and launch admission
+checks remain prerequisites and must not be bypassed.
+
+The source branch `p0/physical-linux-20261217` starts at reviewed integration
+`12c5ad8fd2e63def425c6a6b42ca98fda6c80d8e`. Git ancestry confirms that current
+master `fbf9cde4ddf26039fd1df3af3aa38d9f5fca9781` is already represented.
+Do not merge the divergent older `codex/r228` branch wholesale.
+
+Its first focused change adds optional `EXO_R228_PROFILE14_TRIAL_B=1` to an
+existing Profile14 lab variant. It shares one journal-based policy between
+fixed-asset admission and START: confirmed A, actual running B marker, first
+B attempt only, and sequence room for remaining recovery. The selector requires
+`EXO_AB_TRIAL_HOLD=1` and `EXO_CCPLEX_CHECKED_POWER=1`; omitted or exact zero
+retains the original trial-A policy. For the existing cache/MMU diagnostic,
+select it together with `EXO_R228_PROFILE14_CACHE_MMU=1`. This policy change
+does not alter asset paths/digests, authorize LD16 memory, clear the CPU veto,
+or confirm B. It needs review and its own build receipt before deployment;
+earlier firmware hashes are not receipts for this new variant.
+
+This source task has not deployed firmware or operated the Switch. Record any
+subsequent physical attempt separately with its actual source, image, live slot
+and journal identity. Distinguish a START ACK, A57 execution, the bounded ELF4
+checkpoint, cold Linux `/init`, and an interactive input/response shell. Native
+AArch64 Linux and an emulated x86-64 guest are separate results.
 
 ## Required working boundaries
 
 1. **Keep the working slot A and common IPL unchanged.** Do not flash or replace
    either, activate trial A, or follow older R228/trial-A instructions. This
-   owner authorized safe source integration and supported tests. This run made
-   no deployment, SD/device mutation, trial selection, reboot or CPU start.
-   Its build receipts do not establish eligibility for a physical launch.
-   Resolve the documented ownership, DMA and CPU/reset prerequisites before
-   considering a supported physical test; keep A and the common IPL unchanged.
-   Do not use a successful build or historical approval to bypass those blockers.
+   owner now authorizes supported physical attempts under the P0 direction.
+   The earlier B130 integration made no deployment, SD/device mutation, trial
+   selection, reboot or CPU start. Its build receipts do not establish physical
+   launch eligibility. Resolve the ownership, DMA and CPU/reset prerequisites
+   of the selected path; do not use a successful build or historical approval
+   to bypass them.
 2. **Continue from the integration branches.** Exoboot development belongs on
    `integration/b130-shared-ui-20261217` or an isolated branch descending from
    its reviewed tip. The paired Skrillex branch is

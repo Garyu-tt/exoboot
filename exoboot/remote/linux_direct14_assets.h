@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "linux_direct14.h"
+#include "linux_direct14_trial.h"
 
 /* Paths, addresses and digests never cross the authenticated wire. */
 enum {
@@ -99,11 +100,10 @@ enum linux_direct14_asset_result {
     LINUX_DIRECT14_ASSET_RESULT_UNCERTAIN
 };
 
-static inline int linux_direct14_asset_trial_allowed(uint32_t good,
-    uint32_t trial, uint32_t runtime_marker)
+static inline int linux_direct14_asset_trial_allowed(
+    const struct ab_state *handoff, uint32_t runtime_marker)
 {
-    /* Slot B remains confirmed while unconfirmed slot A is running. */
-    return good == 1 && trial == 0 && runtime_marker == UINT32_C(0xa0);
+    return linux_direct14_trial_allowed(handoff, runtime_marker);
 }
 
 struct linux_direct14_asset_session {

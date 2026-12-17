@@ -4727,8 +4727,8 @@ static void _exo_boot_confirm_tick(void)
             }
 #endif
 #ifdef EXO_R228_PROFILE14_LAB
-            if(linux_direct14_asset_trial_allowed(ab.good,ab.trial,marker)&&
-               linux_direct14_lab_trial_allowed(ab.good,ab.trial,marker)){
+            if(linux_direct14_asset_trial_allowed(&ab,marker)&&
+               linux_direct14_lab_trial_allowed(&ab,marker)){
                 exo_ld14_trial_active=true;
                 exo_linux_direct14_trial_active=true;
                 if(exo_linux_direct14_job.state==

@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "linux_direct14_trial.h"
+
 /*
  * Compile-gated physical launcher contract for linux_direct14.h.  These are
  * management/lifecycle values, not part of the opaque runtime's mailbox ABI.
@@ -92,12 +94,10 @@ static inline int linux_direct14_lab_start_request_allowed(size_t bytes,
         timeout_ms == LINUX_DIRECT14_LAB_TIMEOUT_MS;
 }
 
-/* Physical qualification is intentionally one-directional: unconfirmed A
- * may run only while verified B remains the confirmed rollback slot. */
-static inline int linux_direct14_lab_trial_allowed(uint32_t good,
-    uint32_t trial, uint32_t runtime_marker)
+static inline int linux_direct14_lab_trial_allowed(
+    const struct ab_state *handoff, uint32_t runtime_marker)
 {
-    return good == 1 && trial == 0 && runtime_marker == UINT32_C(0xa0);
+    return linux_direct14_trial_allowed(handoff, runtime_marker);
 }
 
 static inline int linux_direct14_lab_ownership_allowed(int usb_owner_none,

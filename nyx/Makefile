@@ -263,6 +263,27 @@ endif
 CUSTOMDEFINES += -DEXO_R228_PROFILE14_LAB \
 	-DEXO_R228_PROFILE14_DIAGNOSTIC -DEXO_BPMP_P0_OBSERVER
 endif
+# Optional first-B-attempt qualification with confirmed A retained. Omitted
+# or exact 0 preserves the original trial-A policy; reject misspelled modes.
+ifneq ($(origin EXO_R228_PROFILE14_TRIAL_B),undefined)
+ifneq ($(EXO_R228_PROFILE14_TRIAL_B),0)
+ifneq ($(EXO_R228_PROFILE14_TRIAL_B),1)
+$(error EXO_R228_PROFILE14_TRIAL_B must be 0 or 1)
+endif
+endif
+endif
+ifeq ($(EXO_R228_PROFILE14_TRIAL_B),1)
+ifeq ($(filter 1,$(EXO_R228_PROFILE14_LAB) $(EXO_R228_PROFILE14_DIAGNOSTIC) $(EXO_R228_PROFILE14_CACHE_MMU)),)
+$(error EXO_R228_PROFILE14_TRIAL_B requires a Profile14 lab variant)
+endif
+ifneq ($(EXO_AB_TRIAL_HOLD),1)
+$(error EXO_R228_PROFILE14_TRIAL_B requires EXO_AB_TRIAL_HOLD=1)
+endif
+ifneq ($(EXO_CCPLEX_CHECKED_POWER),1)
+$(error EXO_R228_PROFILE14_TRIAL_B requires EXO_CCPLEX_CHECKED_POWER=1)
+endif
+CUSTOMDEFINES += -DEXO_R228_PROFILE14_TRIAL_B=1
+endif
 CUSTOMDEFINES += -DGFX_INC=$(GFX_INC) -DFFCFG_INC=$(FFCFG_INC)
 
 #CUSTOMDEFINES += -DDEBUG
