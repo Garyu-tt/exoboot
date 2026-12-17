@@ -428,6 +428,57 @@ class Admin(unittest.TestCase):
             client.ld16_ui_status()
         self.assertEqual(client.request.call_count,2)
 
+    def test_ld16_sio_status(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        def check(sequence,session,reports,age_ms,raw,effective,flags):
+            data=words(6,sequence,session,reports,age_ms,raw,effective,flags)
+            client.request=Mock(return_value=(0,6,32,data))
+            result=client.ld16_sio_status()
+            client.request.assert_called_once_with(words(0x228,6))
+            self.assertEqual(result,dict(version=6,sequence=sequence,session=session,
+                reports=reports,age_ms=age_ms,raw=raw,effective=effective,flags=flags,
+                launch_authorized=False))
+            self.assertIs(result["launch_authorized"],False)
+        check(1,1,1,0,0,0,1)
+        check(0xfffffffd,0xfffffffe,0xffffffff,0xffffffff,0xffffff,0xffffff,15)
+        # A disconnected controller or mismatched cache is a valid observation.
+        for flags in range(1,16,2):
+            for raw in (0,0x1000,0x30c030,0xffffff):
+                effective=(raw & ~0x1000) | (0x1000 if flags&4 else 0)
+                check(86,1,123,7,raw,effective,flags)
+
+    def test_ld16_sio_status_strict(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        fields=[6,86,1,32,13,0,0,11]
+        data=words(*fields)
+        def reject(reply):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_sio_status()
+            client.request.assert_called_once_with(words(0x228,6))
+        for reply in ((1,6,32,data),(0,4,32,data),(0,6,28,data),(0,5,24,bytes(24)),
+                      (0,6,32,None),(0,6,32,data[:-1]),(0,6,32,data+b"\0")):
+            reject(reply)
+        for index,value in ((0,5),(1,0),(1,0xfffffffe),(1,0xffffffff),(2,0),
+                            (2,0xffffffff),(3,0),(6,0x1000),(7,15),(7,10),(7,17)):
+            bad=fields.copy()
+            bad[index]=value
+            reject((0,6,32,words(*bad)))
+        for bit in range(32):
+            if bit==12:
+                continue
+            for raw,effective in ((1<<bit,0),(0,1<<bit)):
+                reject((0,6,32,words(*fields[:5],raw,effective,11)))
+            if bit>=24:
+                reject((0,6,32,words(*fields[:5],1<<bit,1<<bit,11)))
+        client.request=Mock(side_effect=[(0,6,32,data),ma.CommandRejected(0x228,(2,0,0,b""))])
+        self.assertEqual(client.ld16_sio_status()["reports"],32)
+        with self.assertRaises(ma.CommandRejected):
+            client.ld16_sio_status()
+        self.assertEqual(client.request.call_count,2)
+
     def test_ld16_window(self):
         import json
         from unittest.mock import Mock

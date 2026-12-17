@@ -105,6 +105,13 @@ typedef struct _jc_calib_t
 void jc_init_hw();
 void jc_deinit();
 jc_gamepad_rpt_t *joycon_poll();
+#ifdef EXO_LD16_WINDOW
+/* Latest parsed SIO STATUS only. No UART read or input injection. */
+struct jc_sio_observation {
+	u32 reports, age_ms, raw, effective, flags;
+};
+bool jc_sio_observe(struct jc_sio_observation *out);
+#endif
 jc_gamepad_rpt_t *jc_get_bt_pairing_info(bool *is_l_hos, bool *is_r_hos);
 
 #endif

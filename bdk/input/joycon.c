@@ -440,6 +440,23 @@ static jc_dev_t jc_r = {0};
 static bool jc_init_done = false;
 
 static jc_gamepad_rpt_t jc_gamepad;
+#ifdef EXO_LD16_WINDOW
+static u32 sio_reports, sio_status_ms, sio_raw, sio_effective;
+
+bool jc_sio_observe(struct jc_sio_observation *out)
+{
+	if (!out || !jc_init_done || !jc_gamepad.sio_mode || !sio_reports)
+		return false;
+	out->reports = sio_reports;
+	out->age_ms = get_tmr_ms() - sio_status_ms;
+	out->raw = sio_raw;
+	out->effective = sio_effective;
+	out->flags = 1u | (jc_l.connected ? 2u : 0u) |
+		((sio_effective & (1u << 12)) ? 4u : 0u) |
+		(jc_gamepad.buttons == sio_effective ? 8u : 0u);
+	return true;
+}
+#endif
 
 static void _jc_rcv_pkt(jc_dev_t *jc);
 
@@ -854,7 +871,17 @@ static void _jc_sio_parse_payload(jc_dev_t *jc, u8 cmd, const u8 *payload, int s
 
 		jc_sio_hid_in_rpt_t *hid_pkt = (jc_sio_hid_in_rpt_t *)payload;
 		jc_gamepad.buttons = hid_pkt->btn_right | hid_pkt->btn_left << 12;
+#ifdef EXO_LD16_WINDOW
+		sio_raw = jc_gamepad.buttons;
+#endif
 		jc_gamepad.home    = !gpio_read(GPIO_PORT_V, GPIO_PIN_3);
+#ifdef EXO_LD16_WINDOW
+		/* Count consumed STATUS payloads, not ACKs or GUI polls of the cache. */
+		sio_effective = jc_gamepad.buttons;
+		sio_status_ms = get_tmr_ms();
+		if (sio_reports != 0xffffffffu)
+			++sio_reports;
+#endif
 
 		jc_gamepad.lstick_x = hid_pkt->stick_left_x;
 		jc_gamepad.lstick_y = hid_pkt->stick_left_y;
@@ -1414,6 +1441,9 @@ void jc_init_hw()
 
 	jc_l.sio_mode = fuse_read_hw_type() == FUSE_NX_HW_TYPE_HOAG;
 	jc_gamepad.sio_mode = jc_l.sio_mode;
+#ifdef EXO_LD16_WINDOW
+	sio_reports = 0;
+#endif
 
 #if !defined(DEBUG_UART_PORT) || !(DEBUG_UART_PORT)
 	// Sio Initialization.

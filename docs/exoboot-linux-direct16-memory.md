@@ -331,6 +331,17 @@ the last Joy-Con poll. They contain no key codes or coordinates. The
 touch sample can differ from the current UI state. This observation
 does not change either input arbitration or the admission policy.
 
+On a Switch Lite (HOAG), `ld16-sio-status` reads selector 6 on the
+first held B trial only. The eight words are version 6, sequence,
+session, parsed SIO STATUS count, age in milliseconds, the 24 button
+bits from the latest consumed STATUS, the same bits after HOME GPIO
+substitution, and flags. Flags 0..3 mean SIO mode, connection, sampled
+HOME asserted and current button cache matching that STATUS. The count
+saturates at UINT32_MAX. Other ACKs and GUI polling never advance it.
+This is a snapshot of what the input driver consumed, not an independent
+integrity check on the packet. The handler performs no UART or GPIO
+operation and keeps no event history. It grants no access to storage.
+
 ## Targeted checks
 
 Run in a temporary directory for the output binaries. The tests also run

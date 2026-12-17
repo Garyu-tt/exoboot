@@ -439,6 +439,20 @@ static size_t ld16_admission_report(u8 *out,size_t cap)
     return sizeof fields;
 }
 
+/* Authenticated first-trial observation. Compare SIO with the existing
+ * HOME GPIO substitution. Never poll the controller from the USB handler. */
+static size_t ld16_sio_report(u8 *out,size_t cap)
+{
+    struct jc_sio_observation s;
+    if(!out||cap<32||!ld16_probe.sequence||!ld16_release.current||
+       ld16_release.current==UINT32_MAX||!jc_sio_observe(&s))return 0;
+    const u32 fields[]={6,ld16_probe.sequence,ld16_release.current,s.reports,
+        s.age_ms,s.raw,s.effective,s.flags};
+    _Static_assert(sizeof fields==32,"LD16 SIO schema");
+    for(unsigned i=0;i<8;++i)exo_cmd_put(out+i*4,fields[i]);
+    return sizeof fields;
+}
+
 static size_t ld16_ui_report(u8 *out,size_t cap)
 {
     struct exo_ld16_ui_sample ui={0};
@@ -775,6 +789,11 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
         break;
     case MA_LD16_SD_STATUS:
 #ifdef EXO_LD16_WINDOW
+        if(n==8&&exo_cmd_get(q+4)==6){
+            const u32 bytes=ld16_sio_report(out,MEAPI_MUX_PAYLOAD-12);
+            if(!bytes){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=6;*b=bytes;return bytes;
+        }
         if(n==8&&exo_cmd_get(q+4)==5){
             const u32 bytes=ld16_ui_report(out,MEAPI_MUX_PAYLOAD-12);
             if(!bytes){*st=ML_DENIED;return 0;}

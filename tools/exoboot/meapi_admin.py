@@ -372,6 +372,21 @@ class Client:
         return dict(version=schema,sequence=sequence,session=session,passed=passed,
                     activity=activity,age_ms=age_ms,ui_eligible=passed==0xff,
                     launch_authorized=False)
+    def ld16_sio_status(self):
+        """Read the latest Switch Lite SIO button sample before and after HOME substitution."""
+        st,version,size,data=self.request(words(0x228,6))
+        if (st,version,size)!=(0,6,32) or not data or len(data)!=32:
+            raise ValueError("invalid LD16 SIO status envelope")
+        schema,sequence,session,reports,age_ms,raw,effective,flags=struct.unpack("<8I",data)
+        _ld16_sd_sequence(sequence)
+        if schema!=6 or not 1<=session<=0xfffffffe or not reports:
+            raise ValueError("invalid LD16 SIO status identity or counter")
+        if flags & ~0xf or not flags & 1 or (raw|effective) & ~0xffffff:
+            raise ValueError("invalid LD16 SIO mode, flags or button mask")
+        if (raw^effective) & ~0x1000 or bool(flags & 4)!=bool(effective & 0x1000):
+            raise ValueError("inconsistent LD16 SIO HOME substitution")
+        return dict(version=schema,sequence=sequence,session=session,reports=reports,
+                    age_ms=age_ms,raw=raw,effective=effective,flags=flags,launch_authorized=False)
     def ld16_window(self):
         """Read the guarded observations around SD retirement. No memory grant is implied."""
         st,version,size,data=self.request(words(0x228,3))
@@ -1055,6 +1070,7 @@ def main():
                             help="require the v2 diagnostic for the fixed kernel and initramfs")
     s.add_parser("ld16-sd-ready",help="read the SD test gates as JSON without reserving an attempt")
     s.add_parser("ld16-ui-status",help="read the UI gates and last Joy-Con activity as JSON")
+    s.add_parser("ld16-sio-status",help="read the latest Switch Lite SIO button sample as JSON")
     s.add_parser("ld16-window",help="read the historical guarded memory observations as JSON")
     s.add_parser("pcie-evidence")
     s.add_parser("pcie-supplies")
@@ -1157,6 +1173,9 @@ def main():
         elif a.cmd=="ld16-ui-status":
             import json
             print(json.dumps(c.ld16_ui_status(),sort_keys=True))
+        elif a.cmd=="ld16-sio-status":
+            import json
+            print(json.dumps(c.ld16_sio_status(),sort_keys=True))
         elif a.cmd=="ld16-window":
             import json
             print(json.dumps(c.ld16_window(),sort_keys=True))
