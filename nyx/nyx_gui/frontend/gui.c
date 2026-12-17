@@ -539,6 +539,9 @@ static void _exo_clear_focus(void)
 }
 
 static u32 exo_local_input_at;
+#ifdef EXO_LD16_WINDOW
+static u32 exo_ld16_last_activity;
+#endif
 static struct io_context touch_origin,pad_origin,pointer_origin;
 static enum io_origin touch_sample,pad_sample;
 static lv_indev_t *remote_pointer_indev;
@@ -958,9 +961,14 @@ static bool _jc_virt_mouse_read_raw(lv_indev_data_t *data)
     jc_gamepad_rpt_t virtual_pad = {0};
     u16 axes[4];
     u32 remote_buttons=0,now=get_tmr_ms();
-    bool physical_active=jc_pad&&((jc_pad->buttons&0x00ff3fffu)||
-        (jc_pad->conn_l&&(jc_pad->lstick_x<0x500||jc_pad->lstick_x>0xb00||jc_pad->lstick_y<0x500||jc_pad->lstick_y>0xb00))||
-        (jc_pad->conn_r&&(jc_pad->rstick_x<0x500||jc_pad->rstick_x>0xb00||jc_pad->rstick_y<0x500||jc_pad->rstick_y>0xb00)));
+    bool pressed=jc_pad&&(jc_pad->buttons&0x00ff3fffu);
+    bool left=jc_pad&&jc_pad->conn_l&&(jc_pad->lstick_x<0x500||jc_pad->lstick_x>0xb00||jc_pad->lstick_y<0x500||jc_pad->lstick_y>0xb00);
+    bool right=jc_pad&&jc_pad->conn_r&&(jc_pad->rstick_x<0x500||jc_pad->rstick_x>0xb00||jc_pad->rstick_y<0x500||jc_pad->rstick_y>0xb00);
+    bool physical_active=pressed||left||right;
+#ifdef EXO_LD16_WINDOW
+    exo_ld16_last_activity=(pressed?1u:0u)|(jc_pad&&(jc_pad->buttons&0xc000u)?2u:0u)|
+        (left?4u:0u)|(right?8u:0u)|(touchpad.touch?16u:0u);
+#endif
     if(physical_active||touchpad.touch)exo_local_input_at=now;
     if(physical_active||touchpad.touch||(u32)(now-exo_local_input_at)<200u)
         exo_usb_admin_cancel_gamepad();
@@ -4495,8 +4503,21 @@ static bool _exo_admin_power_allowed(void)
     return !do_auto_reload&&!nyx_options_get_ini_changes_made()&&!exo_interface_dirty();
 }
 #ifdef EXO_LD16_SD_TRIAL
-static bool _exo_ld16_sd_eligible(void)
+static bool _exo_ld16_sd_eligible(struct exo_ld16_ui_sample *sample)
 {
+#ifdef EXO_LD16_WINDOW
+    if(sample){
+        sample->activity=exo_ld16_last_activity;
+        sample->age_ms=get_tmr_ms()-exo_local_input_at;
+        sample->passed=(disp_init_done?1u:0u)|(exo_passive_trial?2u:0u)|
+            (exo_mux_trial?4u:0u)|(!exo_ld16_sd_quarantined?8u:0u)|
+            (_exo_admin_route()==EXO_ROOT_HOME?16u:0u)|(_exo_admin_power_allowed()?32u:0u)|
+            (!touchpad.touch?64u:0u)|(sample->age_ms>=250u?128u:0u);
+        return sample->passed==255u;
+    }
+#else
+    (void)sample;
+#endif
     return disp_init_done && exo_passive_trial && exo_mux_trial &&
         !exo_ld16_sd_quarantined && _exo_admin_route() == EXO_ROOT_HOME &&
         _exo_admin_power_allowed() && !touchpad.touch &&

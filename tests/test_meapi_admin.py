@@ -384,6 +384,50 @@ class Admin(unittest.TestCase):
             client.ld16_sd_ready()
         self.assertEqual(client.request.call_count,2)
 
+    def test_ld16_ui_status(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        def check(seq,session,passed,activity,age):
+            data=words(5,seq,session,passed,activity,age)
+            client.request=Mock(return_value=(0,5,24,data))
+            result=client.ld16_ui_status()
+            client.request.assert_called_once_with(words(0x228,5))
+            self.assertEqual(result,dict(version=5,sequence=seq,session=session,passed=passed,
+                activity=activity,age_ms=age,ui_eligible=passed==255,launch_authorized=False))
+            self.assertIs(result["ui_eligible"],passed==255)
+            self.assertIs(result["launch_authorized"],False)
+        check(0,1,0,31,0)
+        check(0xfffffffd,0xfffffffe,255,0,0xffffffff)
+        check(78,1,255,2,250)
+        for bit in range(8):
+            check(78,1,255^(1<<bit),0,249 if bit==7 else 250)
+        for activity in range(32):
+            check(78,1,127,activity,249)
+
+    def test_ld16_ui_status_strict(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        fields=[5,78,1,255,2,250]
+        data=words(*fields)
+        def reject(reply):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_ui_status()
+            client.request.assert_called_once_with(words(0x228,5))
+        for reply in ((1,5,24,data),(0,4,24,data),(0,5,20,data),(0,4,32,bytes(32)),
+                      (0,5,24,None),(0,5,24,data[:-1]),(0,5,24,data+b"\0")):
+            reject(reply)
+        for index,value in ((0,4),(1,0xfffffffe),(1,0xffffffff),(2,0),(2,0xffffffff),
+                            (3,0x1ff),(4,32),(3,127),(5,249)):
+            bad=fields.copy()
+            bad[index]=value
+            reject((0,5,24,words(*bad)))
+        client.request=Mock(side_effect=[(0,5,24,data),ma.CommandRejected(0x228,(2,0,0,b""))])
+        self.assertIs(client.ld16_ui_status()["ui_eligible"],True)
+        with self.assertRaises(ma.CommandRejected):
+            client.ld16_ui_status()
+        self.assertEqual(client.request.call_count,2)
+
     def test_ld16_window(self):
         import json
         from unittest.mock import Mock

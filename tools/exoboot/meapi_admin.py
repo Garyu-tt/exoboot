@@ -357,6 +357,21 @@ class Client:
         return dict(version=schema,sequence=sequence,session=session,flags=flags,
                     card=card,busy=busy,controller_ready=controller,unused=unused,
                     ready=ready,launch_authorized=False)
+    def ld16_ui_status(self):
+        """Read the current UI gates and the last physical input sample."""
+        st,version,size,data=self.request(words(0x228,5))
+        if (st,version,size)!=(0,5,24) or not data or len(data)!=24:
+            raise ValueError("invalid LD16 UI status envelope")
+        schema,sequence,session,passed,activity,age_ms=struct.unpack("<6I",data)
+        if schema!=5 or sequence>0xfffffffd or not 1<=session<=0xfffffffe:
+            raise ValueError("invalid LD16 UI status identity")
+        if passed & ~0xff or activity & ~0x1f:
+            raise ValueError("unknown LD16 UI status flags")
+        if bool(passed & 0x80)!=(age_ms>=250):
+            raise ValueError("inconsistent LD16 UI input age")
+        return dict(version=schema,sequence=sequence,session=session,passed=passed,
+                    activity=activity,age_ms=age_ms,ui_eligible=passed==0xff,
+                    launch_authorized=False)
     def ld16_window(self):
         """Read the guarded observations around SD retirement. No memory grant is implied."""
         st,version,size,data=self.request(words(0x228,3))
@@ -1039,6 +1054,7 @@ def main():
         parser.add_argument("--verify-inputs",action="store_true",
                             help="require the v2 diagnostic for the fixed kernel and initramfs")
     s.add_parser("ld16-sd-ready",help="read the SD test gates as JSON without reserving an attempt")
+    s.add_parser("ld16-ui-status",help="read the UI gates and last Joy-Con activity as JSON")
     s.add_parser("ld16-window",help="read the historical guarded memory observations as JSON")
     s.add_parser("pcie-evidence")
     s.add_parser("pcie-supplies")
@@ -1138,6 +1154,9 @@ def main():
         elif a.cmd=="ld16-sd-ready":
             import json
             print(json.dumps(c.ld16_sd_ready(),sort_keys=True))
+        elif a.cmd=="ld16-ui-status":
+            import json
+            print(json.dumps(c.ld16_ui_status(),sort_keys=True))
         elif a.cmd=="ld16-window":
             import json
             print(json.dumps(c.ld16_window(),sort_keys=True))

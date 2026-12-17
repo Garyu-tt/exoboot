@@ -381,8 +381,9 @@ static bool admin_input_idle(void)
 #endif
 #ifdef EXO_LD16_SD_TRIAL
 static struct ld16_sd_probe ld16_probe;
-static bool (*ld16_sd_ui_allowed)(void);
-void exo_usb_ld16_sd_bind(const struct ab_state *ab, u32 marker, bool (*eligible)(void))
+static bool (*ld16_sd_ui_allowed)(struct exo_ld16_ui_sample *);
+void exo_usb_ld16_sd_bind(const struct ab_state *ab, u32 marker,
+    bool (*eligible)(struct exo_ld16_ui_sample *))
 {
     if(ld16_probe.sequence||hw_get_chip_id()!=GP_HIDREV_MAJOR_T210B01)return;
     ld16_probe.sequence=ld16_sd_trial_sequence(ab,marker);
@@ -398,7 +399,7 @@ static uint32_t ld16_sd_card_state(void)
 }
 static int ld16_sd_gate(void)
 {
-    return ld16_sd_ui_allowed&&ld16_sd_ui_allowed()&&admin_power_allowed&&
+    return ld16_sd_ui_allowed&&ld16_sd_ui_allowed(NULL)&&admin_power_allowed&&
         admin_power_allowed()&&admin_input_idle()&&!admin_image&&!admin_pending&&
         !admin_ready&&sd_ld16_controller_ready();
 }
@@ -424,7 +425,7 @@ static size_t ld16_admission_report(u8 *out,size_t cap)
         (exo_usb_gadget_session.owner==EXO_USB_PASSIVE?2u:0u)|
         (exo_usb_gadget_session.phase==EXO_USB_RUNNING?4u:0u)|
         (ld16_sd_ui_allowed?8u:0u)|
-        (ld16_sd_ui_allowed&&ld16_sd_ui_allowed()?16u:0u)|
+        (ld16_sd_ui_allowed&&ld16_sd_ui_allowed(NULL)?16u:0u)|
         (admin_power_allowed&&admin_power_allowed()?32u:0u)|
         (admin_input_idle()?64u:0u)|
         (!admin_image&&!admin_pending&&!admin_ready?128u:0u);
@@ -435,6 +436,20 @@ static size_t ld16_admission_report(u8 *out,size_t cap)
     if(!out||cap<sizeof fields||!ld16_release.current||ld16_release.current==UINT32_MAX)
         return 0;
     for(unsigned i=0;i<8;++i)exo_cmd_put(out+i*4,fields[i]);
+    return sizeof fields;
+}
+
+static size_t ld16_ui_report(u8 *out,size_t cap)
+{
+    struct exo_ld16_ui_sample ui={0};
+    if(!out||cap<24||!ld16_sd_ui_allowed||!ld16_release.current||
+       ld16_release.current==UINT32_MAX)return 0;
+    const bool eligible=ld16_sd_ui_allowed(&ui);
+    if(eligible!=(ui.passed==255u))return 0;
+    const u32 fields[]={5,ld16_probe.sequence,ld16_release.current,
+        ui.passed,ui.activity,ui.age_ms};
+    _Static_assert(sizeof fields==24,"LD16 UI schema");
+    for(unsigned i=0;i<6;++i)exo_cmd_put(out+i*4,fields[i]);
     return sizeof fields;
 }
 
@@ -760,6 +775,11 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
         break;
     case MA_LD16_SD_STATUS:
 #ifdef EXO_LD16_WINDOW
+        if(n==8&&exo_cmd_get(q+4)==5){
+            const u32 bytes=ld16_ui_report(out,MEAPI_MUX_PAYLOAD-12);
+            if(!bytes){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=5;*b=bytes;return bytes;
+        }
         if(n==8&&exo_cmd_get(q+4)==4){
             const u32 bytes=ld16_admission_report(out,MEAPI_MUX_PAYLOAD-12);
             if(!bytes){*st=ML_DENIED;return 0;}

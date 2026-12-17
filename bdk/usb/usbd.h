@@ -306,7 +306,9 @@ bool exo_usb_admin_input_idle(void);
 #endif
 #ifdef EXO_LD16_SD_TRIAL
 struct ab_state;
-void exo_usb_ld16_sd_bind(const struct ab_state *ab, u32 marker, bool (*eligible)(void));
+struct exo_ld16_ui_sample { u32 passed, activity, age_ms; };
+void exo_usb_ld16_sd_bind(const struct ab_state *ab, u32 marker,
+	bool (*eligible)(struct exo_ld16_ui_sample *));
 int exo_usb_ld16_sd_finish(void);
 #endif
 u32 exo_usb_admin_take_action(void);

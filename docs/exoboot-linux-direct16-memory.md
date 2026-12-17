@@ -315,6 +315,18 @@ admin path. A zero trial sequence is ineligible. No slot, FAT operation
 or action is reserved by this query. An observation can become stale.
 The existing command checks its own prerequisites on every request.
 
+If the UI bit is clear, `ld16-ui-status` reads selector 5 without
+polling a controller, sending input or reserving a test. The six words
+are version 5, sequence, session, passed checks, last observed physical
+activity classes and age since the local input timestamp in ms. Passed
+bits 0..7 represent display ready, passive enabled, mux enabled, no
+quarantine, Home, power allowed, no current touch and age at least
+250 ms. Activity bits 0..4 represent buttons, pad/wired metadata,
+left or right stick outside the neutral range, and touch as seen at
+the last Joy-Con poll. They contain no key codes or coordinates. The
+touch sample can differ from the current UI state. This observation
+does not change either input arbitration or the admission policy.
+
 ## Targeted checks
 
 Run in a temporary directory for the output binaries. The tests also run
