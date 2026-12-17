@@ -437,6 +437,37 @@ class Client:
                     high_overlap_mask=overlap,se_write_pending=pending,smmu_local_enabled=local,
                     smmu_pages=pages,driver_hold_verified=True,all_dma_verified=False,
                     memory_ownership_verified=False,launch_authorized=False)
+    def ld16_boundary(self,sequence):
+        """Observe both sides of the receipt reads without reopening SD.
+        These v2 endpoints are samples, never an exclusion guarantee.
+        """
+        _ld16_sd_sequence(sequence)
+        before=self.ld16_reservations(observation=True)
+        if before["busy_mask"]!=16:
+            raise ValueError("expected only USB active before remount")
+        release=self.ld16_release()
+        sd=self.ld16_sd_status(verify_inputs=True)
+        hold=self.ld16_hold()
+        retained=self.ld16_retained()
+        after=self.ld16_reservations(observation=True)
+        if (any(row["sequence"]!=sequence or row["released_session"]!=release["released_session"]
+                for row in (sd,hold,retained)) or not release["usb_released"] or
+                (release["flags_before"],release["busy_before"])!=(7,2) or
+                not sd["sd_retired"] or not sd["inputs_verified"] or
+                not hold["driver_hold_verified"] or not retained["retained_verified"] or
+                not retained["buffers_released"] or
+                any(hold[k]!=retained[k] for k in ("samples","elapsed_us")) or
+                any(sd[name][k]!=retained[name+"_"+k]
+                    for name,_,_ in LD16_SD_INPUTS for k in ("size","sha256"))):
+            raise ValueError("LD16 boundary receipt mismatch")
+        times=(release["release_ms"],sd["start_ms"],sd["end_ms"],
+               before["device_ms"],after["device_ms"])
+        if (dict(before,device_ms=after["device_ms"])!=after or
+                any(((b-a)&0xffffffff)>=0x80000000 for a,b in zip(times,times[1:]))):
+            raise ValueError("LD16 device timestamps or observations changed")
+        return dict(sequence=sequence,release=release,sd=sd,hold=hold,retained=retained,
+                    before=before,after=after,memory_ownership_verified=False,
+                    all_dma_verified=False,launch_authorized=False)
     def ld16_retained(self):
         """Read the historical rehash of both #1523 inputs held in the Nyx heap.
 
@@ -1122,6 +1153,8 @@ def main():
     s.add_parser("ld16-window",help="read the historical guarded memory observations as JSON")
     s.add_parser("ld16-hold",help="read the historical 64-sample software driver hold as JSON")
     s.add_parser("ld16-retained",help="read the retained kernel and initramfs rehash receipt as JSON")
+    boundary=s.add_parser("ld16-boundary",help="read v2 observations around the receipts before SD remount")
+    boundary.add_argument("sequence",type=lambda s:_ld16_sd_sequence(int(s,0)))
     s.add_parser("pcie-evidence")
     s.add_parser("pcie-supplies")
     s.add_parser("pcie-readiness")
@@ -1232,6 +1265,9 @@ def main():
         elif a.cmd=="ld16-hold":
             import json
             print(json.dumps(c.ld16_hold(),sort_keys=True))
+        elif a.cmd=="ld16-boundary":
+            import json
+            print(json.dumps(c.ld16_boundary(a.sequence),sort_keys=True))
         elif a.cmd=="ld16-retained":
             import json
             print(json.dumps(c.ld16_retained(),sort_keys=True))

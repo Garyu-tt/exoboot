@@ -584,6 +584,36 @@ class Admin(unittest.TestCase):
             client.ld16_hold()
         self.assertEqual(client.request.call_count,2)
 
+    def test_ld16_boundary(self):
+        from unittest.mock import Mock, call
+        client=Client.__new__(Client)
+        def sample(ms,busy=16,mask=7):
+            return words(2,2,ms,4096,8,0)+bytes(128)+words(mask,busy)
+        blobs=[sample(130),words(3,2,2,1,0xfffffff0,2,2,7,7),
+               words(2,98,1,1,0xfffffff2,105,2,0,7,7,449,256)+
+               b"".join(words(1,n)+h for _,n,h in ma.LD16_SD_INPUTS),
+               words(7,98,1,64,0,64000,7,0,0,0,0,0),
+               words(8,98,1,64,64000,15128968,209)+b"".join(h for _,_,h in ma.LD16_SD_INPUTS),
+               sample(131)]
+        def run(data,seq=98):
+            client.request=Mock(side_effect=[(0,d[0],len(d),d) for d in data])
+            return client.ld16_boundary(seq)
+        result=run(blobs)
+        self.assertEqual(client.request.call_args_list,[call(words(op,v)) for op,v in
+            ((0x226,2),(0x226,3),(0x228,2),(0x228,7),(0x228,8),(0x226,2))])
+        self.assertEqual(result["before"]["busy_mask"],16)
+        self.assertEqual(result["after"]["device_ms"],131)
+        for flag in ("launch_authorized","memory_ownership_verified","all_dma_verified"):
+            self.assertIs(result[flag],False)
+        for i,d in ((0,sample(130,18)),(5,sample(129)),(5,sample(131,18)),
+                    (5,sample(131,16,3)),(0,words(1)+blobs[0][4:-8]),
+                    (4,words(8,98,2)+blobs[4][12:]),(4,words(8,98,1,64,65000)+blobs[4][20:]),
+                    (3,words(7,97)+blobs[3][8:]),(1,words(3,2,2,1,0xfffffff0,0,0,7,7))):
+            with self.assertRaises(ValueError):run(blobs[:i]+[d]+blobs[i+1:])
+        with self.assertRaises(ValueError):run(blobs,97)
+        with self.assertRaises(ValueError):run(blobs,0)
+        client.request.assert_not_called()
+
     def test_ld16_retained(self):
         import json
         from unittest.mock import Mock
