@@ -513,6 +513,10 @@ void nyx_init_load_res()
 
 void ipl_main()
 {
+#ifdef EXO_LD16_ORIGIN
+	extern void ld16_origin_capture(unsigned phase);
+	ld16_origin_capture(0);
+#endif
 	// Set heap address.
 	heap_init((void *)IPL_HEAP_START);
 
@@ -536,6 +540,9 @@ void ipl_main()
 
 	// Initialize the rest of hw and load Nyx resources.
 	nyx_init_load_res();
+#ifdef EXO_LD16_ORIGIN
+	ld16_origin_capture(1);
+#endif
 
 	// Initialize Nyx GUI and show it.
 	nyx_load_and_run();

@@ -520,6 +520,29 @@ class Client:
                     cpu_rails_all=rails_all,se_idle_samples=idle,se_fence_verified=True,
                     memory_ownership_verified=False,cpu_stop_verified=False,
                     all_dma_verified=False,launch_authorized=False)
+    def ld16_origin(self):
+        """Read Nyx entry, post-resource and live masks without reading guest files.
+
+        The three snapshots use the same bit order as ld16_fence and cannot
+        establish CPU stop, complete DMA quiescence or memory ownership.
+        """
+        st,version,size,data=self.request(words(0x228,10))
+        if (st,version,size)!=(0,10,48) or not data or len(data)!=48:
+            raise ValueError("invalid LD16 origin envelope")
+        fields=struct.unpack("<12I",data)
+        schema,sequence,session=fields[:3]
+        _ld16_sd_sequence(sequence)
+        if schema!=10 or session!=1:
+            raise ValueError("invalid LD16 origin identity")
+        def sample(offset):
+            clocks,resets,rails=fields[offset:offset+3]
+            if clocks>0x7f or resets>0x7f or rails>7:
+                raise ValueError("invalid LD16 origin observation masks")
+            return dict(clocks=clocks,resets=resets,rails=rails)
+        return dict(version=schema,sequence=sequence,session=session,
+                    entry=sample(3),resources=sample(6),live=sample(9),
+                    cpu_stop_verified=False,launch_authorized=False,
+                    memory_ownership_verified=False,all_dma_verified=False)
     def pcie_evidence(self):
         st,version,size,data=self.request(words(0x20a))
         if version!=1 or size!=32 or len(data)!=32:
@@ -1183,6 +1206,7 @@ def main():
     s.add_parser("ld16-hold",help="read the historical 64-sample software driver hold as JSON")
     s.add_parser("ld16-retained",help="read the retained kernel and initramfs rehash receipt as JSON")
     s.add_parser("ld16-fence",help="read the post-rehash SE fence and clock, reset and rail masks as JSON")
+    s.add_parser("ld16-origin",help="read Nyx entry, post-resource and live hardware masks as JSON")
     boundary=s.add_parser("ld16-boundary",help="read v2 observations around the receipts before SD remount")
     boundary.add_argument("sequence",type=lambda s:_ld16_sd_sequence(int(s,0)))
     s.add_parser("pcie-evidence")
@@ -1304,6 +1328,9 @@ def main():
         elif a.cmd=="ld16-fence":
             import json
             print(json.dumps(c.ld16_fence(),sort_keys=True))
+        elif a.cmd=="ld16-origin":
+            import json
+            print(json.dumps(c.ld16_origin(),sort_keys=True))
         elif a.cmd=="pcie-evidence":
             import json
             print(json.dumps(c.pcie_evidence(),sort_keys=True))

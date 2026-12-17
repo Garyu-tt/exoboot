@@ -545,6 +545,41 @@ static int ld16_client_sample(struct ld16_fence_sample *s)
         (((regs[8]>>POWER_RAIL_CE0)&1u)<<2);
     return 1;
 }
+#ifdef EXO_LD16_ORIGIN
+/* No timers, storage, SE operations, writes to hardware, or CPU control.
+ * Keep the two initial snapshots private until the first held USB trial. */
+static struct ld16_fence_sample ld16_initial[2];
+static unsigned ld16_origin_count;
+static int ld16_origin_read(struct ld16_fence_sample *s)
+{
+    struct ld16_fence_sample second;
+    return ld16_client_sample(s) && ld16_client_sample(&second) &&
+        s->clocks==second.clocks && s->resets==second.resets && s->rails==second.rails;
+}
+void ld16_origin_capture(unsigned phase)
+{
+    if (phase>=2 || phase!=ld16_origin_count ||
+        !ld16_origin_read(&ld16_initial[phase])) {
+        ld16_origin_count=UINT32_MAX;
+        return;
+    }
+    ++ld16_origin_count;
+}
+static size_t ld16_origin_reply(u8 *out,size_t cap)
+{
+    struct ld16_fence_sample live;
+    if (!out || cap<48 || ld16_origin_count!=2 || !ld16_probe.sequence ||
+        ld16_release.current!=1 || ld16_probe.session || ld16_probe.result ||
+        !ld16_origin_read(&live)) return 0;
+    const u32 fields[]={10,ld16_probe.sequence,ld16_release.current,
+        ld16_initial[0].clocks,ld16_initial[0].resets,ld16_initial[0].rails,
+        ld16_initial[1].clocks,ld16_initial[1].resets,ld16_initial[1].rails,
+        live.clocks,live.resets,live.rails};
+    _Static_assert(sizeof fields==48,"origin schema");
+    for (unsigned i=0;i<12;++i) exo_cmd_put(out+4*i,fields[i]);
+    return sizeof fields;
+}
+#endif
 int ld16_after_recheck(unsigned ticket,const struct ld16_hold_ops *ops)
 {
     struct ld16_fence_context ctx={&ld16_fence,ops,ld16_se_idle,ld16_client_sample};
@@ -868,6 +903,13 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
 #ifdef EXO_LD16_HOLD
 #ifdef EXO_LD16_RETAIN
 #ifdef EXO_LD16_FENCE
+#ifdef EXO_LD16_ORIGIN
+        if(n==8&&exo_cmd_get(q+4)==10){
+            const u32 bytes=ld16_origin_reply(out,MEAPI_MUX_PAYLOAD-12);
+            if(!bytes){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=10;*b=bytes;return bytes;
+        }
+#endif
         if(n==8&&exo_cmd_get(q+4)==LD16_FENCE_VERSION){
             if(ld16_stage.quarantined||ld16_stage.ram_ticket||ld16_stage.ticket.generation){
                 *st=ML_DENIED;return 0;

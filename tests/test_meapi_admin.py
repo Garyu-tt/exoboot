@@ -723,6 +723,53 @@ class Admin(unittest.TestCase):
             client.ld16_fence()
         self.assertEqual(client.request.call_count,2)
 
+    def test_ld16_origin(self):
+        import json
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        for sequence in (1,0xfffffffd):
+            data=words(10,sequence,1,0,0,0,0x41,0x20,5,127,127,7)
+            client.request=Mock(return_value=(0,10,48,data))
+            result=json.loads(json.dumps(client.ld16_origin()))
+            client.request.assert_called_once_with(words(0x228,10))
+            self.assertEqual(result,dict(version=10,sequence=sequence,session=1,
+                entry=dict(clocks=0,resets=0,rails=0),
+                resources=dict(clocks=0x41,resets=0x20,rails=5),
+                live=dict(clocks=127,resets=127,rails=7),
+                cpu_stop_verified=False,launch_authorized=False,
+                memory_ownership_verified=False,all_dma_verified=False))
+            for name in ("cpu_stop_verified","launch_authorized","memory_ownership_verified",
+                         "all_dma_verified"):
+                self.assertIs(result[name],False)
+
+    def test_ld16_origin_strict(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        fields=[10,42,1,0,0,0,0,0,0,0,0,0]
+        data=words(*fields)
+        def reject(reply):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_origin()
+            client.request.assert_called_once_with(words(0x228,10))
+        for reply in ((1,10,48,data),(0,9,48,data),(0,10,44,data),(0,10,48,None),
+                      (0,10,48,data[:-1]),(0,10,48,data+b"\0")):
+            reject(reply)
+        for index,value in ((0,9),(1,0),(1,0xfffffffe),(1,0xffffffff),(2,0),(2,2),(2,0xffffffff)):
+            bad=fields.copy()
+            bad[index]=value
+            reject((0,10,48,words(*bad)))
+        for start in (3,6,9):
+            for offset,value in enumerate((128,128,8)):
+                bad=fields.copy()
+                bad[start+offset]=value
+                reject((0,10,48,words(*bad)))
+        client.request=Mock(side_effect=[(0,10,48,data),ma.CommandRejected(0x228,(2,0,0,b""))])
+        self.assertEqual(client.ld16_origin()["sequence"],42)
+        with self.assertRaises(ma.CommandRejected):
+            client.ld16_origin()
+        self.assertEqual(client.request.call_count,2)
+
     def test_telemetry_read_only_pages(self):
         calls=[]
         def request(body):
