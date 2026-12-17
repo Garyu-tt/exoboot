@@ -80,7 +80,21 @@ GOLDEN = {
 
 
 def function(source, name):
-    return source.split(name + "(", 1)[1].split("\n}\n", 1)[0]
+    """Return the body of the definition of `name`, not a prototype.
+
+    A forward declaration ends with ");" on the same logical line, so splitting
+    on the first occurrence of the name can land on a prototype. Prefer the
+    first occurrence whose parameter list is followed by a body.
+    """
+    index = 0
+    while True:
+        index = source.find(name + "(", index)
+        if index < 0:
+            raise AssertionError("no definition of %r" % (name,))
+        tail = source[index + len(name) + 1:]
+        if not re.match(r"[^()]*\)\s*;", tail):
+            return tail.split("\n}\n", 1)[0]
+        index += len(name)
 
 
 def tok(name):
@@ -104,14 +118,25 @@ class ObsidianGeometry(unittest.TestCase):
     def test_sidebar(self):
         body = function(GUI, "static void _exo_create_sidebar")
         entries = re.findall(r'^EXO_ROUTE\(', (FRONT / 'registry/sidebar_routes.inc').read_text(), re.M)
-        self.assertIn('#include "registry/sidebar_routes.inc"', body)
+        # The registry is the only place the page->section mapping lives.
+        self.assertIn('#include "registry/sidebar_routes.inc"', GUI)
         self.assertEqual(len(entries), 12)
-        self.assertIn("lv_obj_set_size(button, 218, 38);", body)
-        self.assertIn("lv_obj_set_pos(button, 12, y);", body)
-        self.assertLessEqual(12 + 218, 240)
-        self.assertIn("y += 24;", body)
-        self.assertIn("y += 42;", body)
-        self.assertLessEqual(72 + 3 * 24 + 11 * 42 + 38, 656)
+        # Column 1 is exactly five sections, evenly stacked, icon above label.
+        self.assertIn("for (unsigned s = 0; s < EXO_SECTION_COUNT; ++s)", body)
+        self.assertIn("const int step = (592 - EXO_UI_SECTION_Y * 2) / EXO_SECTION_COUNT;", body)
+        self.assertIn("lv_obj_set_size(button, EXO_UI_SECTION_W, step - EXO_UI_SECTION_GAP);", body)
+        self.assertIn("_exo_section_icon(icon, s, &icon_style);", body)
+        self.assertIn("lv_obj_align(label, NULL, LV_ALIGN_IN_BOTTOM_MID, 0, -10);", body)
+        self.assertEqual(tok("UI_SECTION_COUNT"), 5)
+        self.assertLessEqual(tok("UI_SECTION_X") + tok("UI_SECTION_W"), 240)
+        self.assertLessEqual(tok("UI_SECTION_Y") + 5 * ((592 - 2 * tok("UI_SECTION_Y")) // 5), 592)
+        # Column 2 is a separate container holding only the active section.
+        self.assertIn("lv_obj_set_size(exo_nav_column, EXO_UI_NAVCOL_W, 592 - EXO_UI_NAVCOL_Y);", body)
+        self.assertLessEqual(tok("UI_NAVCOL_X") + tok("UI_NAVCOL_W"), 1040)
+        navcol = function(GUI, "static void _exo_fill_nav_column")
+        self.assertIn("if (exo_routes[i].section != section) continue;", navcol)
+        self.assertIn("lv_btn_create(exo_nav_column, NULL)", navcol)
+        self.assertIn("lv_obj_set_size(button, EXO_UI_NAVCOL_W - 8, EXO_UI_NAVCOL_ROW_H);", navcol)
 
     def test_r2_management_rows(self):
         body = function(GUI, "static void _create_tab_management")
@@ -295,12 +320,19 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("normal->body.border.part = LV_BORDER_FULL;", style)
         self.assertIn("normal->body.empty = 0;", style)
         nav = function(GUI, "static void _exo_create_sidebar")
-        self.assertIn("nav_normal.body.opa = LV_OPA_TRANSP;", nav)
-        self.assertIn("nav_selected.body.border.part = LV_BORDER_LEFT;", nav)
-        self.assertIn("nav_selected.body.border.width = EXO_UI_STRIPE_WIDTH;", nav)
+        # Both columns keep transparent inactive rows and a left accent stripe
+        # on the selected row; the styles are built once, in one place each.
+        self.assertIn("section_normal.body.opa = LV_OPA_TRANSP;", nav)
+        self.assertIn("section_selected.body.border.part = LV_BORDER_LEFT;", nav)
+        self.assertIn("section_selected.body.border.width = EXO_UI_STRIPE_WIDTH;", nav)
+        navcol = function(GUI, "static void _exo_fill_nav_column")
+        self.assertIn("nav_normal.body.opa = LV_OPA_TRANSP;", navcol)
+        self.assertIn("nav_selected.body.border.part = LV_BORDER_LEFT;", navcol)
+        self.assertIn("nav_selected.body.border.width = EXO_UI_STRIPE_WIDTH;", navcol)
         self.assertIn("lv_obj_set_size(edge, 1, 592);", nav)
         self.assertIn("_exo_nav_highlight(EXO_PAGE_BOOT);", nav)
         self.assertIn("_exo_nav_highlight(tab_idx);", GUI)
+        self.assertIn("_exo_sync_section(tab_idx);", GUI)
         self.assertIn("exo_heading.text.font = &interui_30;", GUI)
         self.assertIn("_exo_divider(parent, 24, 80, 980);", GUI)
         self.assertLess(80, 88)
