@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
-#include "../exoboot/core/linux_direct16_pool.h"
+#include "exoboot_linux_direct16_fragments.h"
 #include "../exoboot/remote/linux_direct16_completion.h"
 #include <assert.h>
 #include <stdio.h>
@@ -144,13 +144,7 @@ static void fragmentation(void)
 {
     span runs[17];
     struct exo_ld16_pool p = fixture;
-    p.allocated = runs;
-    p.allocated_count = 17;
-    runs[0] = (span){HIGH, HIGH + BLOCK};
-    for (unsigned i = 1; i <= 16; ++i) {
-        uint64_t start = HIGH + (2 + (16 - i) * 49) * BLOCK;
-        runs[i] = (span){start, start + 48 * BLOCK};
-    }
+    ld16_fragmented_pool(&p, runs);
     assert(verify(&p) == 16); /* Must skip the first small fragment. */
     runs[1].end -= BLOCK;
     reject(&p, EXO_LD16_CAPACITY); /* Exactly 1536 MiB but 17 banks. */

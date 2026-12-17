@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
-#include "../exoboot/remote/linux_direct16_preflight.h"
+#include "exoboot_linux_direct16_preflight_fixture.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -8,9 +8,6 @@
 #define TOP UINT64_C(0x180000000)
 #define END (HIGH + EXO_LD16_MIN_RAM)
 
-static const struct exo_ld16_mc_snapshot empty = {
-    .present = EXO_LD16_MC_COMPLETE, .chip = GP_HIDREV_MAJOR_T210B01, .emem_cfg = 4096
-};
 static const struct exo_ld16_bank high = { 0, HIGH, EXO_LD16_MIN_RAM, 0, 0 };
 static const struct exo_ld16_plan plan = {
     .generation = 1, .lease_generation = 17, .lease_digest = {0x42},
@@ -19,19 +16,8 @@ static const struct exo_ld16_plan plan = {
     .banks = &high, .bank_count = 1
 };
 
-/* Synthetic BDK observations. No device access or destructive operations. */
-static unsigned busy, seen;
-struct exo_usb_session exo_usb_gadget_session;
-static bool chain_active;
-bool nyx_payload_chainloader_is_inactive(void) { return !chain_active; }
 bool ram_disk_is_active(void) { seen |= 1; return (busy & 1) != 0; }
-bool sd_is_quiesced(void) { seen |= 2; return !(busy & 2); }
-bool emmc_is_quiesced(void) { seen |= 4; return !(busy & 4); }
-bool usb_device_gadget_ums_is_active(void) { seen |= 8; return (busy & 8) != 0; }
-bool usb_device_dma_is_quiesced(void) { seen |= 16; return !(busy & 16); }
 int ram_disk_deinit(void) { assert(0); return 1; }
-int sd_end_checked(void) { assert(0); return 1; }
-int emmc_end_checked(void) { assert(0); return 1; }
 
 static void reject(const struct exo_ld16_plan *input, const struct exo_ld16_mc_snapshot *mc,
                    const struct skr_r228_profile13_physical_span *active, size_t count,

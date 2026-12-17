@@ -2,7 +2,8 @@
 /* Test-only independent provider. All addresses are numbers. Each case
  * starts in a fresh process so quarantine cannot be reset by the test. */
 #include "../exoboot/remote/linux_direct16_lifetime.h"
-#include "../bdk/storage/ramdisk.h"
+#include "exoboot_linux_direct16_fragments.h"
+#include "exoboot_linux_direct16_preflight_fixture.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -11,11 +12,13 @@ enum mode { GOOD, EMPTY, DECLINE, NO_POOL, POWERED_DOMAIN,
     TTBR_ZERO, TTBR_UNALIGNED, TTBR_BELOW, TTBR_GUARD, TTBR_HIGH, EARLY_RELEASE_FAIL,
     START_REFUSED,
     START_UNCERTAIN, BAD_START, TIMEOUT, STOP_UNKNOWN, LOST_HOLD, STOP_FAIL,
-    FALSE_STOP, INVALIDATE_FAIL, SNAPSHOT_FAIL, WRONG_PAGE, RELEASE_FAIL, RELEASE_INVALID, COUNT };
+    FALSE_STOP, INVALIDATE_FAIL, SNAPSHOT_FAIL, WRONG_PAGE, RELEASE_FAIL, RELEASE_INVALID,
+    FRAGMENT_SHORT, FRAGMENT_PREFLIGHT, FRAGMENT_HALT, FRAGMENT_FOREIGN, COUNT };
 struct fixture {
     unsigned mode,step,ticket,stops,releases;
     int acquired;
     const struct exo_ld16_session *session;
+    struct skr_r228_profile13_physical_span runs[17];
 };
 static const uint64_t gen=UINT64_C(0x100000011);
 static void check(struct fixture *f)
@@ -45,6 +48,10 @@ static int acquire(void *ctx,unsigned ticket,struct exo_ld16_allocation *a)
         .allocated=&whole,.allocated_count=f->mode==NO_POOL?0:1,.dram_end=whole.end,
         .kernel={0xb4000000,15128968,SZ_32M},.initramfs={0xb6000000,209,SZ_2M}
     };
+    if (f->mode>=FRAGMENT_SHORT) {
+        ld16_fragmented_pool(&a->pool,f->runs);
+        if (f->mode==FRAGMENT_SHORT) f->runs[1].end-=SZ_2M;
+    }
     return 1;
 }
 static int held(void *ctx,unsigned ticket,uint64_t generation,const uint8_t *digest)
@@ -57,15 +64,43 @@ static int held(void *ctx,unsigned ticket,uint64_t generation,const uint8_t *dig
 static int power_sample(void *ctx,uint32_t *clocks,uint32_t *rails)
 {
     struct fixture *f=ctx;check(f);
-    assert(f->mode<TTBR_ZERO || f->mode>TTBR_HIGH);
+    assert((f->mode<TTBR_ZERO || f->mode>TTBR_HIGH) && f->mode!=FRAGMENT_SHORT);
     *clocks=13; /* B102 samples had DISP1, HOST1X and VIC enabled. */
     *rails=f->mode==POWERED_DOMAIN?2:0;
     return 1;
 }
+/* Exercise the unchanged Nyx veto separately from synthetic CPU cases.
+ * Build the observation from the fixture's allocations, never the request. */
+static int check_fragmented(struct fixture *f,const struct exo_ld16_plan *plan)
+{
+    struct exo_ld16_receipt receipts[EXO_LD16_FIXED_SPANS+16]={
+        {0xb0200000,SZ_2M,1},{0xb0400000,SZ_8M,1},
+        {0xb4000000,SZ_32M,1},{0xb6000000,SZ_2M,1}
+    };
+    assert(plan->bank_count==16);
+    for (unsigned i=0;i<16;++i) {
+        const struct skr_r228_profile13_physical_span r=f->runs[16-i];
+        assert(plan->banks[i].backing_physical==r.begin && plan->banks[i].bytes==r.end-r.begin);
+        receipts[EXO_LD16_FIXED_SPANS+i]=(struct exo_ld16_receipt){r.begin,r.end-r.begin,1};
+    }
+    struct exo_ld16_exclusions geometry;
+    assert(exo_ld16_check_geometry(plan,&empty,NULL,0,&geometry)==EXO_LD16_MATCH);
+    if (f->mode!=FRAGMENT_PREFLIGHT) return 1;
+    struct exo_ld16_observation owner={
+        .generation=gen,.ram_disk_exclusive=1,.chainloader_inactive=1,
+        .owned=receipts,.owned_count=sizeof receipts/sizeof receipts[0]
+    };
+    for (unsigned i=0;i<32;++i) owner.digest[i]=i+1;
+    enum exo_ld16_check rc=exo_ld16_preflight(plan,&empty,&owner);
+    assert(rc==EXO_LD16_RANGE && seen==(2|4|8|16));
+    return rc==EXO_LD16_MATCH;
+}
 static int accept(void *ctx,const struct exo_ld16_plan *plan)
 {
     struct fixture *f=ctx;check(f);
-    assert(f->step++==1 && plan->bank_count==1 &&
+    assert(f->step++==1);
+    if (f->mode>=FRAGMENT_SHORT) return check_fragmented(f,plan);
+    assert(plan->bank_count==1 &&
         plan->banks[0].backing_physical==UINT64_C(0x100000000) &&
         plan->banks[0].bytes==EXO_LD16_MIN_RAM);
     return f->mode!=DECLINE && f->mode!=EARLY_RELEASE_FAIL;
@@ -145,14 +180,22 @@ int main(int argc,char **argv)
     assert(f.ticket && ld16_drivers_pin(f.ticket));
     assert(!exo_ld16_run_fenced(&session,f.ticket) && !session.ticket);
     int safe=ld16_with_fence(f.ticket,exo_ld16_run_fenced,&session);
-    const int clean=mode<=TTBR_HIGH || mode==START_REFUSED || mode==TIMEOUT || mode==WRONG_PAGE;
-    assert(safe==clean && session.quarantine==!clean && session.terminal==(mode==GOOD));
-    assert(f.stops==(mode==GOOD || mode>=BAD_START));
+    const int clean=mode<=TTBR_HIGH || mode==START_REFUSED || mode==TIMEOUT ||
+        mode==WRONG_PAGE || mode>=FRAGMENT_SHORT;
+    assert(safe==clean && session.quarantine==!clean &&
+        session.terminal==(mode==GOOD || mode==FRAGMENT_HALT));
+    assert(f.stops==(mode==GOOD || (mode>=BAD_START && mode<=RELEASE_INVALID) ||
+        mode==FRAGMENT_HALT || mode==FRAGMENT_FOREIGN));
     assert(session.released==(clean && mode!=EMPTY));
     assert(f.releases==(session.released || mode==EARLY_RELEASE_FAIL ||
                        mode==RELEASE_FAIL || mode==RELEASE_INVALID));
     if (mode==POWERED_DOMAIN || (mode>=TTBR_ZERO && mode<=TTBR_HIGH)) assert(f.step==1);
     if (mode==TIMEOUT) assert(session.result.outcome==LINUX_DIRECT14_TX_POLL_FAILED);
+    if (mode==FRAGMENT_SHORT) assert(f.step==1 && !session.layout.bank_count);
+    if (mode==FRAGMENT_PREFLIGHT) assert(f.step==2 && !session.result.cpu_started);
+    if (mode==FRAGMENT_HALT || mode==FRAGMENT_FOREIGN)
+        assert(f.step==8 && session.result.outcome==LINUX_DIRECT14_TX_COMPLETE &&
+            session.result.cpu_stopped && session.result.snapshot_ready);
     if (clean) {
         assert(!ld16_se_submissions_blocked() && !f.acquired);
         assert(ld16_drivers_unpin(f.ticket) && ram_disk_guard_end(f.ticket));

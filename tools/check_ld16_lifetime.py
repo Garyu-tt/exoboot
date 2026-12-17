@@ -13,13 +13,22 @@ if len(sys.argv) != 2:
     raise SystemExit("usage: check_ld16_lifetime.py /path/to/ld16-completion")
 peer = Path(sys.argv[1]).resolve(strict=True)
 runner = shlex.split(os.environ.get("LD16_PEER_RUNNER", ""))
-unpublished = ("no owner", "owner veto", "empty pool", "B102 C0NC",
-               "zero TTBR0", "misaligned TTBR0", "TTBR0 below tables",
-               "TTBR0 overlaps guard", "TTBR0 high alias", "veto release failed")
-names = ("halt", *unpublished, "start veto",
+early = ("no owner", "owner veto", "empty pool", "B102 C0NC",
+         "zero TTBR0", "misaligned TTBR0", "TTBR0 below tables",
+         "TTBR0 overlaps guard", "TTBR0 high alias", "veto release failed")
+denied = ("17 banks exceed capacity", "geometry MATCH, Nyx RANGE")
+unpublished = (*early, *denied)
+fragmented = ("16 banks halt", "16 banks foreign snapshot")
+names = ("halt", *early, "start veto",
          "start uncertain", "bad start report", "timeout", "poll uncertain",
          "lost exclusion", "stop failed", "false stop", "invalidate failed",
-         "snapshot failed", "corrupt terminal", "release failed", "invalid release result")
+         "snapshot failed", "corrupt terminal", "release failed", "invalid release result",
+         *denied, *fragmented)
+
+def refused(mode, bad):
+    result = sp.run([*runner, peer, mode], input=bad, capture_output=True, timeout=5)
+    if result.returncode != 1 or result.stdout:
+        raise ValueError(f"{mode}: peer failed to reject the other bank layout")
 
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp)
@@ -38,6 +47,7 @@ with tempfile.TemporaryDirectory() as tmp:
     sp.run([*cc, "-c", "bdk/storage/ramdisk.c", "-o", path / "ram.o"], cwd=root, check=True)
     sp.run([*cc, "-Wall", "-Wextra", "-Werror", "tests/exoboot_linux_direct16_lifetime.c",
             path / "ram.o", "-Wl,--gc-sections", "-o", exe], cwd=root, check=True)
+    single_page = single_reply = None
     for i, name in enumerate(names):
         with sp.Popen([exe, str(i)], stdin=sp.PIPE, stdout=sp.PIPE, stderr=sp.PIPE) as p:
             try:
@@ -50,10 +60,21 @@ with tempfile.TemporaryDirectory() as tmp:
                     raise RuntimeError(f"{name}: unexpected publication")
                 reply = b""
                 if page:
-                    reply = sp.run([*runner, peer, "--transaction"], input=page, stdout=sp.PIPE,
+                    mode = "--transaction-fragmented" if name in fragmented else "--transaction"
+                    reply = sp.run([*runner, peer, mode], input=page, stdout=sp.PIPE,
                                    timeout=5, check=True).stdout
-                    if len(reply) != 4096:
-                        raise ValueError("incomplete test peer reply")
+                    request = slice(160 * 4, 336 * 4)
+                    if len(reply) != 4096 or reply[request] != page[request]:
+                        raise ValueError("incomplete or unbound test peer reply")
+                    if name == "halt":
+                        single_page, single_reply = page, reply
+                    elif name == "16 banks halt":
+                        refused("--transaction", page)
+                        refused(mode, single_page)
+                        print("Both mismatched bank layouts refused by Skrillex")
+                    elif name == "16 banks foreign snapshot":
+                        # Replay a complete, previously accepted one-bank response.
+                        reply = single_reply
                 # The controller may never request a snapshot after a failure.
                 more, err = p.communicate(reply, timeout=5)
                 if p.returncode or more:
