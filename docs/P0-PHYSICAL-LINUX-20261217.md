@@ -5,9 +5,10 @@
 The physical Nintendo Switch Lite has booted the recovered **ARM64 Linux
 4.9.140-l4t** RAM host through the existing Exoboot/L4T launch path. Its USB ACM
 host shell answered commands, verified the packaged inputs, and ran the actual
-Skrillex on AArch64 against an x86-64 Linux guest. Six bounded physical samples
-are preserved, including a preconfigured 600-second native timeout and three
-supported-runner comparisons. The second reached 8,000,000 retired guest
+Skrillex on AArch64 against an x86-64 Linux guest. Nine bounded physical samples
+are preserved, including a preconfigured 600-second native timeout, three
+supported-runner comparisons, and three minimal-kernel diagnostics. The
+second reached 8,000,000 retired guest
 instructions and emitted the guest kernel message
 `KASLR disabled: 'nokaslr' on cmdline.`
 
@@ -64,9 +65,9 @@ added one final LF. Parsed JSON contents are identical; input, output and
 manifest hashes are unchanged. This corrects evidence serialization only,
 without a new build or physical run. The earlier commit is retained in history.
 
-## Completed samples
+## Completed Ubuntu-input samples 01–06
 
-All six samples use a 1,536 MiB guest and profile 16, no attached guest disks,
+Samples 01–06 use a 1,536 MiB guest and profile 16, no attached guest disks,
 and guest stdin redirected from `/dev/null`. Samples 01–03 use the original
 fixed native runner; the comparison variants are identified below. The RAM
 host performs no
@@ -142,10 +143,140 @@ regular native 16.33 s, and fixed two-way 8.92 s. The two-way cache reduces
 reported syncs from 170,788 to 143,746 without a material elapsed-time gain in
 this sample. These single bounded comparisons demonstrate no useful speedup
 for the cold-start problem. Guest `/init` and an interactive guest shell remain
-unverified. A separate minimal x86-64 Linux source artifact is being prepared
-to reduce diagnostic cold-start cost; its results belong in a later receipt.
+unverified. A separate minimal x86-64 Linux source artifact was prepared
+to reduce diagnostic cold-start cost; sample 07 records its distinct result below.
 The Ubuntu kernel identified by `fc6f2a37...` remains the unchanged primary
 compatibility target and has not completed boot.
+
+## Minimal-kernel diagnostics, samples 07–09
+
+Sample 07 uses a separately built **Debian Linux 6.12.117-1** diagnostic kernel,
+1,168,384 bytes, SHA256
+`5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7`.
+Its source, configuration, final build and clean reproduction are recorded at
+[Skrillex `8a90763e`](https://github.com/Garyu-tt/skrillex/tree/8a90763ed174fca36645e8dc039864b35d9c76ca/docs/evidence/p0-physical-linux-shell-20261217/minimal-kernel).
+The paired `vmlinux` SHA256 is
+`7aa8ea8008c66211b06e9ce4db5b6a105974ee8c6a381efe0794005c5c199a06`.
+This changes the diagnostic kernel input; it does not replace the primary
+Ubuntu compatibility target or establish a successful boot of either kernel.
+
+The actual native fixed runner remains Skrillex `366337e5`, ELF SHA256
+`4e896162cc16c3c54b4aa78a267d4c33d1c1beb6e413a5bdbf7b47ac7dcd6a67`.
+The guest initramfs remains `f70507a9...`. This sample uses the existing legacy
+128 MiB memory layout, no attached disks, a FIFO for guest stdin, and
+`--serial-stdin`. The FIFO is preparation for later bidirectional input; no
+guest command/response was observed. The exact
+[launch07.sh](evidence/p0-physical-linux-20261217/first-physical/launch07.sh)
+sets 3,200,000,000 retired instructions, 440,000 calls, and a 600-second TERM
+budget with a five-second kill grace. The guest command line is:
+
+```text
+console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable
+```
+
+| Sample | Guest instructions retired | Runner calls | Native syncs | Host uptime interval | Actual stop |
+|---|---:|---:|---:|---|---|
+| 07, minimal kernel / original fixed native | 12,500,315 | 3,268 | 48,162 | 2449.70 → 2460.23 s (10.53 s) | Raw status `3`; unsupported `FE /1` |
+
+The [complete sample archive](evidence/p0-physical-linux-20261217/first-physical/sample-07.tgz)
+and [member index](evidence/p0-physical-linux-20261217/first-physical/sample-07-index.json)
+preserve the command, uptime, status, PID, full runner/guest serial files,
+exact launch script and kernel transfer log. The stop is
+`rip=ffffffff8104e8b2`, `opcode=fe`,
+`guest-bytes=fe4d0048837c2410007401fb4881c4`; `fe 4d 00` is the byte-decrement
+form `FE /1`. The retained
+[decode receipt](evidence/p0-physical-linux-20261217/first-physical/physical-s7-decode.json)
+matches the exact pinned `vmlinux` location to `vprintk_store+0x342`,
+`dec BYTE PTR [rbp+0x0]`. RBP was not captured; the runner's `memory` field
+does not establish the address of this operand. Guest serial is **empty**.
+There is no guest `/init`
+or interactive guest-shell witness, and this result is not a timeout or the
+configured instruction/call boundary. It identified the concrete decoder gap
+fixed for the subsequent physical sample 08.
+
+The cumulative capture also retains a transport preparation failure. An
+initial 1,539-byte interactive host command was truncated while the BusyBox
+shell parser awaited a closing quote. Ctrl-D ended it with an unterminated
+quoted-string error. The following preflight found no sample-07 directory or
+final kernel path and retained the 1,168,384-byte `.part` file. No guest launch
+is assigned to that parser abort. The exact 1,406-byte script was then staged
+using short base64 lines; its SHA256
+`c84ceb3d3d7839e84d1134f6c64bcb4ed24721a81e480b4f83ebbf1b04699a0e`
+and `sh -n` status zero were verified before **one actual sample-07 launch**.
+The script rechecked the kernel hash before renaming it and running Skrillex.
+
+The [kernel transfer manifest](evidence/p0-physical-linux-20261217/first-physical/tiny612-transfer-manifest.json)
+and [original laptop receipt](evidence/p0-physical-linux-20261217/first-physical/tiny612-laptop-receipt.json)
+retain their original bytes and historical transfer-time false execution flags.
+The host-printed wire and decoded kernel hashes agree with those records.
+[Driver source context](evidence/p0-physical-linux-20261217/first-physical/tiny612-transfer-source.txt)
+is normalized LF; its
+[line-ending receipt](evidence/p0-physical-linux-20261217/first-physical/tiny612-transfer-line-endings.json)
+does not claim that a derived CRLF hash independently proves the executed
+Windows source bytes. The kernel, script and sample output remain under
+`/run/p0`; no new SD staging or firmware replacement belongs to this sample.
+
+### Samples 08–09: fixes advance physical guest output
+
+Both later samples retain the exact minimal kernel and guest initramfs above,
+the legacy 128 MiB layout, FIFO input, and the same command line and limits.
+Only the separate RAM runner and its corresponding recorded launch script
+change. Each sample has one actual guest launch.
+
+| Sample | Runner source | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
+|---|---|---:|---:|---:|---|---|
+| 08 | `f889b46384cd33f9f322f8ef181c463de71b3bb5` | 12,698,078 | 3,294 | 66,653 | 3095.21 → 3105.96 s (10.75 s) | Raw `3`; unsupported `66 ff c8` (`DEC AX`) |
+| 09 | `2b44e5f0109c14d5348c80a2428ae5fc019dde7c` | 12,876,659 | 3,315 | 91,093 | 3757.58 → 3768.71 s (11.13 s) | Raw `3`; guest system-call or MSR fault, RCX `0x1b` |
+
+The [sample 08 build receipt](evidence/p0-physical-linux-20261217/first-physical/f889-build-receipt.json)
+records the byte INC/DEC fix in a static AArch64 ELF of 926,152 bytes,
+SHA256 `0f17ba97b20660586e00c3c26c243eb843a8e10f98505a7ac81987f504b1c1e0`.
+The [transfer manifest](evidence/p0-physical-linux-20261217/first-physical/f889-transfer-manifest.json)
+matches its decoded hash on the physical host. The actual launch passes the
+sample-07 failure and emits the **Linux 6.12.117-skrillex-p0 version banner**
+in 151 bytes of guest serial. It then stops at RIP `ffffffff8105864e`,
+`guest-bytes=66ffc8751b8a470584c0741466f705`. The pinned
+[decode receipt](evidence/p0-physical-linux-20261217/first-physical/physical-s8-decode.json)
+identifies `__srcu_read_unlock+0xe`, `dec ax`, in the 16-bit SRCU nesting path.
+The [sample archive](evidence/p0-physical-linux-20261217/first-physical/sample-08.tgz)
+and [index](evidence/p0-physical-linux-20261217/first-physical/sample-08-index.json)
+preserve the complete command, status, logs and exact
+[launch08.sh](evidence/p0-physical-linux-20261217/first-physical/launch08.sh).
+
+The [sample 09 build receipt](evidence/p0-physical-linux-20261217/first-physical/word-build-receipt.json)
+records the subsequent word INC/DEC fix: another 926,152-byte static ELF,
+SHA256 `bbfa52805805e558e8ca84ead3ae4dfd3acbfb129a858e80b0aa966030f3fa52`.
+The [successful transfer](evidence/p0-physical-linux-20261217/first-physical/word-transfer-manifest.json)
+is independently bound by the host-printed wire and decoded binary hashes.
+Its 855 bytes of guest serial now include the Linux version, actual guest
+command line, E820 RAM map, legacy early console, NX protection, APIC static
+calls and PAT configuration messages. The complete log also retains the
+unknown CPU vendor warning. This advances beyond the sample-08 `DEC AX` stop.
+The new boundary is reported exactly as
+`stop=guest system call or MSR fault`, RIP `ffffffff816cca95`, opcode `0x0f`,
+RCX `0x1b`. The runner record alone does not establish additional instruction
+bytes or the underlying MSR fault cause. These are the next focused source
+investigation; they are not classified as successful guest `/init` or a shell.
+The [sample 09 archive](evidence/p0-physical-linux-20261217/first-physical/sample-09.tgz),
+[index](evidence/p0-physical-linux-20261217/first-physical/sample-09-index.json)
+and exact [launch09.sh](evidence/p0-physical-linux-20261217/first-physical/launch09.sh)
+preserve its actual execution configuration and result.
+
+Before sample 09, the first `cab492-word-v1` transfer receiver ended at its
+timeout with raw status 143 and **zero received bytes**, SHA256
+`e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`.
+Root reported that data had not yet been queued; the cumulative transcript
+shows the zero-byte file and restored host prompt. The replacement transfer
+uses fresh `cab492-word-v2` paths and succeeds with 553,023 wire bytes,
+SHA256 `5dba7b7545439e967b211dfa1b7505aee3f5c106de56527fa0ab997ef379fe24`.
+This timeout is a transport event, not an additional guest run or guest boot
+failure. The later script's three input hashes are checked before its one
+actual launch. All build-time `physical_execution=false` fields stay unchanged
+in their original receipts; physical results are recorded separately here.
+
+**S8–S9 prove physical guest kernel output and progress past the two repaired
+instruction boundaries. Guest `/init`, bidirectional guest-shell interaction,
+Ubuntu cold-boot completion and direct bare-metal admission remain unverified.**
 
 ## Evidence and retained boundaries
 
@@ -157,9 +288,16 @@ compatibility target and has not completed boot.
 | [samples-01-03.tgz](evidence/p0-physical-linux-20261217/first-physical/samples-01-03.tgz) | 37,648 | `c771c413677cfce97d66146b4806610370ed90420880d3f505b22ee246ee0c14` |
 | [first-physical-sample-06.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-06.serial) | 76,761 | `ee9abe59414993175c163dd3005bdaed0a8ac8f2fb89f204b8eeca70a7ca6274` |
 | [samples-04-06.tgz](evidence/p0-physical-linux-20261217/first-physical/samples-04-06.tgz) | 2,374 | `5a4bf1bce4f6d47d07044cc466af89ca24af9db55ec4cfcf40109bbbbf546cd1` |
+| [first-physical-sample-07.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-07.serial) | 86,610 | `ab922719c02fcf3e00c5ca5ca2ec544bd41895aae46dc3457e406535fb453a6b` |
+| [sample-07.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-07.tgz) | 1,151 | `d427974409ba7e2b69e9ead51b2ec89a2b7f1483662a5a7b71da611ce2a6332d` |
+| [first-physical-sample-08.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-08.serial) | 95,329 | `54400f94f3680097cf443537a30da26183430c55220dd96fa602341a9c30797c` |
+| [sample-08.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-08.tgz) | 1,361 | `896a7a419cdc3ae37afd3395b93569828e45676ea60a9aefb2f77809474d51a4` |
+| [first-physical-sample-09.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-09.serial) | 107,197 | `7f8f13603ab8643cf0ab9d9fd3a372b4101b99fb828c249cc0dce9806412b55c` |
+| [sample-09.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-09.tgz) | 1,681 | `05a59bce842ee9d6b45f4f8e299f5c1451eb44b9f06491ea996d6b6fcf6be28c` |
 
 Captures are cumulative: 02 starts with the exact bytes of 01, and 06 starts
-with the exact bytes of 03. The two archives preserve individual sample files.
+with the exact bytes of 03; 07 starts with 06, 08 with 07, and 09 with 08. The archives
+preserve individual sample files.
 Do not count earlier samples twice. Original CRLF and terminal control bytes
 are preserved; scoped Git attributes prevent newline conversion. The
 machine-readable summary is
@@ -218,8 +356,8 @@ PRs, unmerged at this observation:
   `p0/physical-linux-shell-20261217` → `integration/b130-ubuntu-20261217`,
   stacked on [#1656](https://github.com/Garyu-tt/skrillex/pull/1656).
 
-This report closes the evidence intake for samples 01–06. Subsequent minimal
-kernel builds or physical results extend it in a separate commit; they must
+This report includes evidence through sample 09. Subsequent fixes or physical
+results extend it in a separate commit; they must
 not replace these Ubuntu-input observations or promote pending guest-boot
 criteria to success.
 

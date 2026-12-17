@@ -122,9 +122,121 @@
     "samples-04-06-index.json": {
       "bytes": 3007,
       "sha256": "e67d97d29cc9ad1b1a7f51586655724223f5cad62d12c078d3d6fa6ceda29309"
+    },
+    "sample-07.tgz": {
+      "bytes": 1151,
+      "sha256": "d427974409ba7e2b69e9ead51b2ec89a2b7f1483662a5a7b71da611ce2a6332d"
+    },
+    "first-physical-sample-07.serial": {
+      "bytes": 86610,
+      "sha256": "ab922719c02fcf3e00c5ca5ca2ec544bd41895aae46dc3457e406535fb453a6b"
+    },
+    "launch07.sh": {
+      "bytes": 1406,
+      "sha256": "c84ceb3d3d7839e84d1134f6c64bcb4ed24721a81e480b4f83ebbf1b04699a0e"
+    },
+    "tiny612-transfer-manifest.json": {
+      "bytes": 582,
+      "sha256": "2881790ea8e47042ec3ca97b8e24b13a8933f6ae311730f247296ec8766a48a9"
+    },
+    "tiny612-laptop-receipt.json": {
+      "bytes": 214,
+      "sha256": "86e5bd5f251c2fceee8a7d1fd93d052c2fcd0eb7d296b28e7987e33aad6509bf"
+    },
+    "tiny612-transfer-source.txt": {
+      "bytes": 5114,
+      "sha256": "17a4717876f386e14c680a4ab9a56f237ddb519afef00144533519272c5fc2e1"
+    },
+    "sample-07-index.json": {
+      "bytes": 1827,
+      "sha256": "0e86466ffba8dcb6866f1264d6279af4680ddc969f547a351671e7d1c78e7240"
+    },
+    "tiny612-transfer-line-endings.json": {
+      "bytes": 732,
+      "sha256": "e025fbfcf715185b343f2bda7af415b5e6525181866a78a53b411994e1e19a43"
+    },
+    "physical-s7-decode.json": {
+      "bytes": 3996,
+      "sha256": "b1fd42e313314209e155008d0fd924a7f8c30b55407d26e46bee38e2f8b44c95"
+    },
+    "sample-08.tgz": {
+      "bytes": 1361,
+      "sha256": "896a7a419cdc3ae37afd3395b93569828e45676ea60a9aefb2f77809474d51a4"
+    },
+    "first-physical-sample-08.serial": {
+      "bytes": 95329,
+      "sha256": "54400f94f3680097cf443537a30da26183430c55220dd96fa602341a9c30797c"
+    },
+    "f889-transfer-manifest.json": {
+      "bytes": 577,
+      "sha256": "33387066c4f2295ea74963c2821377c39944caa2b26752732b1210f1c10daa00"
+    },
+    "f889-build-receipt.json": {
+      "bytes": 1408,
+      "sha256": "2bdde98e16df12b3177f1c2d3e1f951bf3e57c37e7618261a0ffd7564843264b"
+    },
+    "f889-build.log": {
+      "bytes": 1168,
+      "sha256": "edd3750848c35985976476ce66b2f91f22ad4cd7d6acf4f6cf59a28776adefbe"
+    },
+    "f889-readelf.txt": {
+      "bytes": 2519,
+      "sha256": "442615a315a044962cc697433494289048853093fc6969d66fcbaa201addded2"
+    },
+    "export05-manifest.json": {
+      "bytes": 732,
+      "sha256": "38aa2ee50cb60419da8e723a795c0422764fcaf7daea6207b352cf3b2a0947e1"
+    },
+    "sample-09.tgz": {
+      "bytes": 1681,
+      "sha256": "05a59bce842ee9d6b45f4f8e299f5c1451eb44b9f06491ea996d6b6fcf6be28c"
+    },
+    "first-physical-sample-09.serial": {
+      "bytes": 107197,
+      "sha256": "7f8f13603ab8643cf0ab9d9fd3a372b4101b99fb828c249cc0dce9806412b55c"
+    },
+    "word-transfer-manifest.json": {
+      "bytes": 576,
+      "sha256": "d11178601ae83992d53b197bb684084a50f531aea12c39e27916ab1bdfa3bb3e"
+    },
+    "word-build-receipt.json": {
+      "bytes": 1408,
+      "sha256": "4ac0ead0a0fcc6e78d36f92c4ff142b8d6e055a896a25a1d1d005f1cf775427a"
+    },
+    "word-build.log": {
+      "bytes": 1168,
+      "sha256": "edd3750848c35985976476ce66b2f91f22ad4cd7d6acf4f6cf59a28776adefbe"
+    },
+    "word-readelf.txt": {
+      "bytes": 2519,
+      "sha256": "c7ac584916a00e8b10ab618a9f4e189cc332a5ad32b144f2502c60c2b3f0de23"
+    },
+    "export06-manifest.json": {
+      "bytes": 733,
+      "sha256": "5903a07ba8a93e660956a2cae363a05410ad6a7edcaed2fc3e2e7d9790285ae7"
+    },
+    "launch08.sh": {
+      "bytes": 1488,
+      "sha256": "c1aa9a5e05f4c325727c98cbe8c7beae312f24a0bd1b9e53cc2f66a33ab5fa01"
+    },
+    "sample-08-index.json": {
+      "bytes": 1827,
+      "sha256": "d8f6e6a63726298d7830e66807af02be7744e4f5b5421dba3e8f4faf2c3a1f9d"
+    },
+    "launch09.sh": {
+      "bytes": 1501,
+      "sha256": "d12551fe0ec86bed954b0f3c9d3d5a6b6b591f521b40460820414b6dfa77372a"
+    },
+    "sample-09-index.json": {
+      "bytes": 1826,
+      "sha256": "5d5d033241897167aa92036a93d988fe60804f73daedb847e72eb1a21e5e6169"
+    },
+    "physical-s8-decode.json": {
+      "bytes": 3603,
+      "sha256": "879da09a3fb978a5e7e611c3b51a9680bcdeb20e640f78ef439fbc8a3f988e96"
     }
   },
-  "capture_relationship": "sample-02 is prefixed by sample-01; sample-06 is prefixed by sample-03. Captures are cumulative. The two archives contain each actual sample log/status once; do not double count earlier samples.",
+  "capture_relationship": "sample-02 is prefixed by sample-01; sample-06 by sample-03; sample-07 by sample-06; sample-08 by sample-07; sample-09 by sample-08. Captures are cumulative. Archives contain each actual sample log/status once; do not double count earlier samples.",
   "physical_path": "Existing Exoboot/L4T launch -> recovered ARM64 Linux RAM host -> native AArch64 Skrillex runner -> x86-64 guest instructions",
   "host": {
     "model": "Nintendo Switch Lite",
@@ -229,7 +341,8 @@
     "guest_disks": [],
     "guest_stdin": "/dev/null",
     "sd_mount_requested": false,
-    "suspend_requested": false
+    "suspend_requested": false,
+    "scope": "Samples 01\u201306; subsequent samples explicitly record configuration overrides."
   },
   "samples": [
     {
@@ -431,6 +544,167 @@
       "raw_serial_capture": "first-physical-sample-06.serial",
       "provenance": "Verified directly against complete exported physical run logs/status/uptime and cumulative console command/transfer transcript.",
       "build_option": "SKR_X64_FIXED_CACHE_2WAY=1"
+    },
+    {
+      "id": "07",
+      "state": "completed_unsupported_instruction",
+      "automatic": false,
+      "engine": "fixed-native",
+      "binary_sha256": "4e896162cc16c3c54b4aa78a267d4c33d1c1beb6e413a5bdbf7b47ac7dcd6a67",
+      "binary_bytes": 926152,
+      "runner_source_commit": "366337e59c799df2ec7b2c2d0fc3b1fbcde3dc68",
+      "kernel": {
+        "description": "Minimal diagnostic Debian Linux 6.12.117-1; not the primary Ubuntu kernel",
+        "bytes": 1168384,
+        "sha256": "5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7",
+        "build_evidence_commit": "8a90763ed174fca36645e8dc039864b35d9c76ca"
+      },
+      "initramfs_sha256": "f70507a9ce1f00baac2b7b4c6b087221154edade07dabd3509e5e231515b355c",
+      "guest_ram_mib": 128,
+      "profile16": false,
+      "memory_layout": "legacy128",
+      "guest_disks": [],
+      "guest_stdin": "sample-07/input FIFO with --serial-stdin; no guest input/response established",
+      "guest_cmdline": "console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable",
+      "retired_limit": 3200000000,
+      "max_calls": 440000,
+      "progress_interval": 4000000,
+      "timeout_term_seconds": 600,
+      "timeout_kill_after_seconds": 5,
+      "raw_status": 3,
+      "boundary": "unsupported guest instruction FE /1, bytes fe4d00",
+      "retired": 12500315,
+      "runner_calls": 3268,
+      "native_syncs": 48162,
+      "guest_rip": "0xffffffff8104e8b2",
+      "guest_memory_field": "0xffffffff81603da0",
+      "guest_rcx": "0x0000000000000001",
+      "guest_bytes": "fe4d0048837c2410007401fb4881c4",
+      "start_host_uptime_seconds": 2449.7,
+      "end_host_uptime_seconds": 2460.23,
+      "elapsed_uptime_seconds": 10.53,
+      "guest_serial_bytes": 0,
+      "guest_serial_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "guest_serial": "",
+      "raw_archive": "sample-07.tgz",
+      "raw_serial_capture": "first-physical-sample-07.serial",
+      "launch_script": "launch07.sh",
+      "actual_guest_launches": 1,
+      "guest_init_verified": false,
+      "guest_interactive_shell_verified": false,
+      "provenance": "Verified directly against complete exported physical command/logs/status/uptime and cumulative console transcript; symbol attribution separately supplied by the pinned kernel evidence.",
+      "guest_operand_address_verified": false,
+      "guest_memory_field_qualification": "Last runner memory field; RBP was not captured, so this is not proof of the FE operand address.",
+      "decode_receipt": "physical-s7-decode.json"
+    },
+    {
+      "id": "08",
+      "state": "completed_unsupported_instruction",
+      "automatic": false,
+      "engine": "fixed-native",
+      "binary_sha256": "0f17ba97b20660586e00c3c26c243eb843a8e10f98505a7ac81987f504b1c1e0",
+      "binary_bytes": 926152,
+      "runner_source_commit": "f889b46384cd33f9f322f8ef181c463de71b3bb5",
+      "kernel": {
+        "description": "Minimal diagnostic Debian Linux 6.12.117-1; not the primary Ubuntu kernel",
+        "bytes": 1168384,
+        "sha256": "5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7",
+        "build_evidence_commit": "8a90763ed174fca36645e8dc039864b35d9c76ca"
+      },
+      "initramfs_sha256": "f70507a9ce1f00baac2b7b4c6b087221154edade07dabd3509e5e231515b355c",
+      "guest_ram_mib": 128,
+      "profile16": false,
+      "memory_layout": "legacy128",
+      "guest_disks": [],
+      "guest_stdin": "sample-08/input FIFO with --serial-stdin; no guest input/response established",
+      "guest_cmdline": "console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable",
+      "retired_limit": 3200000000,
+      "max_calls": 440000,
+      "progress_interval": 4000000,
+      "timeout_term_seconds": 600,
+      "timeout_kill_after_seconds": 5,
+      "raw_status": 3,
+      "boundary": "unsupported 16-bit DEC AX, bytes 66ffc8",
+      "retired": 12698078,
+      "runner_calls": 3294,
+      "native_syncs": 66653,
+      "guest_rip": "0xffffffff8105864e",
+      "guest_memory_field": "0xffffffff816ad9e0",
+      "guest_rcx": "0xffffffff81603cf8",
+      "guest_bytes": "66ffc8751b8a470584c0741466f705",
+      "start_host_uptime_seconds": 3095.21,
+      "end_host_uptime_seconds": 3105.96,
+      "elapsed_uptime_seconds": 10.75,
+      "guest_serial_bytes": 151,
+      "guest_serial_sha256": "e28d965a773dae4de8fa5ee7e9cb1f8ba5e59330e1e2888adcbee160f9666b96",
+      "guest_serial": "Linux version 6.12.117-skrillex-p0 (exoboot@p0) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Jan 1 00:00:00 UTC 1970\r\n",
+      "raw_archive": "sample-08.tgz",
+      "raw_serial_capture": "first-physical-sample-08.serial",
+      "launch_script": "launch08.sh",
+      "actual_guest_launches": 1,
+      "guest_init_verified": false,
+      "guest_interactive_shell_verified": false,
+      "provenance": "Verified directly against complete exported physical command/logs/status/uptime and cumulative console transcript; symbol attribution separately supplied by the pinned kernel evidence.",
+      "guest_operand_address_verified": false,
+      "guest_memory_field_qualification": "Last runner memory field; not a captured operand-address proof for this stop.",
+      "decode_receipt": "physical-s8-decode.json",
+      "build_receipt": "f889-build-receipt.json",
+      "transfer_manifest": "f889-transfer-manifest.json",
+      "progress_witness": "Linux version banner emitted after the FE byte INC/DEC fix."
+    },
+    {
+      "id": "09",
+      "state": "completed_system_call_or_msr_fault",
+      "automatic": false,
+      "engine": "fixed-native",
+      "binary_sha256": "bbfa52805805e558e8ca84ead3ae4dfd3acbfb129a858e80b0aa966030f3fa52",
+      "binary_bytes": 926152,
+      "runner_source_commit": "2b44e5f0109c14d5348c80a2428ae5fc019dde7c",
+      "kernel": {
+        "description": "Minimal diagnostic Debian Linux 6.12.117-1; not the primary Ubuntu kernel",
+        "bytes": 1168384,
+        "sha256": "5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7",
+        "build_evidence_commit": "8a90763ed174fca36645e8dc039864b35d9c76ca"
+      },
+      "initramfs_sha256": "f70507a9ce1f00baac2b7b4c6b087221154edade07dabd3509e5e231515b355c",
+      "guest_ram_mib": 128,
+      "profile16": false,
+      "memory_layout": "legacy128",
+      "guest_disks": [],
+      "guest_stdin": "sample-09/input FIFO with --serial-stdin; no guest input/response established",
+      "guest_cmdline": "console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable",
+      "retired_limit": 3200000000,
+      "max_calls": 440000,
+      "progress_interval": 4000000,
+      "timeout_term_seconds": 600,
+      "timeout_kill_after_seconds": 5,
+      "raw_status": 3,
+      "boundary": "guest system call or MSR fault; opcode 0x0f, RCX 0x1b",
+      "retired": 12876659,
+      "runner_calls": 3315,
+      "native_syncs": 91093,
+      "guest_rip": "0xffffffff816cca95",
+      "guest_memory_field": "0xffffffff81603eb8",
+      "guest_rcx": "0x000000000000001b",
+      "start_host_uptime_seconds": 3757.58,
+      "end_host_uptime_seconds": 3768.71,
+      "elapsed_uptime_seconds": 11.13,
+      "guest_serial_bytes": 855,
+      "guest_serial_sha256": "c2dad610279299ec6789df13eafb756a538e98fa2cda5cc5983ae4709cfb0fd5",
+      "guest_serial": "Linux version 6.12.117-skrillex-p0 (exoboot@p0) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Jan 1 00:00:00 UTC 1970\r\nCommand line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable\r\nCPU: vendor_id 'SkrillexCPU!' unknown, using generic init.\r\nCPU: Your system may be unstable.\r\nBIOS-provided physical RAM map:\r\nBIOS-e820: [mem 0x0000000000000000-0x00000000000fffff] reserved\r\nBIOS-e820: [mem 0x0000000000100000-0x0000000007ffffff] usable\r\nprintk: legacy bootconsole [earlyser0] enabled\r\nNX (Execute Disable) protection: active\r\nAPIC: Static calls initialized\r\nlast_pfn = 0x8000 max_arch_pfn = 0x400000000\r\nx86/PAT: PAT support disabled because CONFIG_X86_PAT is disabled in the kernel.\r\nx86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  \r\n",
+      "raw_archive": "sample-09.tgz",
+      "raw_serial_capture": "first-physical-sample-09.serial",
+      "launch_script": "launch09.sh",
+      "actual_guest_launches": 1,
+      "guest_init_verified": false,
+      "guest_interactive_shell_verified": false,
+      "provenance": "Verified directly against complete exported physical command/logs/status/uptime and cumulative console transcript; no unrecorded fault cause or MSR instruction bytes inferred.",
+      "guest_operand_address_verified": false,
+      "guest_memory_field_qualification": "Last runner memory field; not a captured operand-address proof for this stop.",
+      "build_receipt": "word-build-receipt.json",
+      "transfer_manifest": "word-transfer-manifest.json",
+      "guest_opcode": "0x0f",
+      "progress_witness": "Linux banner, guest cmdline and E820 RAM map, legacy early console, NX, APIC static-call and PAT messages after the DEC AX fix."
     }
   ],
   "qualification": {
@@ -523,11 +797,7 @@
     "skrillex_parent_pr": "https://github.com/Garyu-tt/skrillex/pull/1656",
     "state_observed": "Both open, draft, unmerged through the Primary GitHub connector before this progress commit."
   },
-  "next_step": {
-    "reported_plan": "Separate minimal Linux x86-64 source artifact to reduce cold-start cost; preserve the Ubuntu fc6f2a37... kernel as the primary compatibility target.",
-    "minimal_kernel_physical_result_included": false,
-    "ubuntu_guest_boot_completed": false
-  },
+  "next_step": "Resolve the focused sample09 system-call/MSR stop under independent review, then use a new bounded physical receipt. Minimal diagnostic kernel banner is proven; guest /init and interactive x86-64 shell remain unverified. Ubuntu FC6 remains unchanged primary compatibility target.",
   "latest_default_ref_check": {
     "observed_utc": "2026-12-17T23:05:00Z",
     "time_precision": "minute",
@@ -569,5 +839,48 @@
       "binary_input_and_output_hashes_unchanged": true,
       "all_other_artifact_hashes_unchanged": true
     }
-  ]
+  ],
+  "sample07_transport_abort": {
+    "counts_as_guest_launch": false,
+    "attempted_interactive_command_bytes": 1539,
+    "observed_failure": "BusyBox interactive command was truncated while the parser still awaited closing quote; no command execution occurred. Ctrl-D ended parser with unterminated quoted string.",
+    "preflight_after_abort": {
+      "sample_directory_absent": true,
+      "final_kernel_path_absent": true,
+      "part_kernel_bytes": 1168384,
+      "part_kernel_preserved": true
+    },
+    "recovery": "Stage exact launch07.sh with short base64 command lines; verify 1406 bytes, c84ceb3d3d7839e84d1134f6c64bcb4ed24721a81e480b4f83ebbf1b04699a0e, and sh -n raw0 before the single real launch. Script rechecks kernel hash before rename/execution.",
+    "scope": "Transport/parser recovery; no extra guest boot or decoder retry."
+  },
+  "minimal_kernel_diagnostic": {
+    "status": "sample09_system_call_or_msr_fault",
+    "primary_ubuntu_kernel_unchanged": true,
+    "primary_ubuntu_boot_complete": false,
+    "kernel_source": "Debian Linux6.12.117-1",
+    "kernel_build_evidence": "https://github.com/Garyu-tt/skrillex/tree/8a90763ed174fca36645e8dc039864b35d9c76ca/docs/evidence/p0-physical-linux-shell-20261217/minimal-kernel",
+    "kernel_build_receipt": "build-final.json",
+    "clean_reproduction_receipt": "build-clean-2.json",
+    "kernel_vmlinux_sha256": "7aa8ea8008c66211b06e9ce4db5b6a105974ee8c6a381efe0794005c5c199a06",
+    "reported_symbol": "vprintk_store+0x342",
+    "symbol_attribution_source": "physical-s7-decode.json",
+    "fe_byte_fix_source": "f889b46384cd33f9f322f8ef181c463de71b3bb5",
+    "word_incdec_fix_source": "2b44e5f0109c14d5348c80a2428ae5fc019dde7c",
+    "guest_banner_verified": true,
+    "guest_init_verified": false,
+    "guest_interactive_shell_verified": false
+  },
+  "sample09_transport_timeout": {
+    "counts_as_guest_launch": false,
+    "failed_transfer_tag": "cab492-word-v1",
+    "raw_status": 143,
+    "wire_bytes": 0,
+    "wire_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "terminal_restored": true,
+    "source": "Exact zero-byte transfer and restored HOST-ARM64 prompt in cumulative capture09; root reported no data had been queued.",
+    "successful_retry_tag": "cab492-word-v2",
+    "successful_wire_bytes": 553023,
+    "successful_wire_sha256": "5dba7b7545439e967b211dfa1b7505aee3f5c106de56527fa0ab997ef379fe24",
+    "qualification": "New transfer tag/paths, then one real sample09 launch. Transport timeout is not a guest execution failure."
+  }
 }

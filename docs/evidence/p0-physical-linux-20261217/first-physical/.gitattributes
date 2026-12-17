@@ -13,3 +13,12 @@ reference-*.log -text -whitespace
 fixed2way-*.txt -text -whitespace
 fixed2way-*.log -text -whitespace
 *.tgz binary
+tiny612-laptop-receipt.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+tiny612-transfer-source.txt -text
+launch07.sh -text -whitespace
+launch08.sh -text -whitespace
+launch09.sh -text -whitespace
+f889-*.log -text -whitespace
+f889-*.txt -text -whitespace
+word-*.log -text -whitespace
+word-*.txt -text -whitespace

@@ -1,0 +1,14 @@
+{
+  "schema": "exoboot.p0.transfer-source-line-endings.v1",
+  "source": "tiny612-transfer-source.txt",
+  "local_normalized_lf": {
+    "bytes": 5114,
+    "sha256": "17a4717876f386e14c680a4ab9a56f237ddb519afef00144533519272c5fc2e1"
+  },
+  "derived_crlf": {
+    "bytes": 5222,
+    "sha256": "d1b35fbbd37e09f64300c7507300c4ae329704b962209eb7459fbd6c014061b4"
+  },
+  "executed_windows_source_hash_independently_captured": false,
+  "qualification": "Local LF driver source is retained for context. The derived CRLF variant is not an independent capture of the executed Windows source. Actual wire and decoded kernel SHA256 are separately printed by the physical host in sample07 cumulative serial and agree with the transfer manifest."
+}

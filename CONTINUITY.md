@@ -76,14 +76,46 @@ the existing two-way cache option 8.92 s, versus original fixed native 8.90 s.
 The two-way run reports 143,746 native syncs versus 170,788. This does not
 demonstrate a useful speedup for the cold-start problem or complete
 machine-state equivalence. Guest `/init` and guest interactive input remain
-unverified. A separate minimal x86-64 Linux source artifact is being prepared
+unverified. A separate minimal x86-64 Linux source artifact was prepared
 to reduce diagnostic cold-start cost. Keep the Ubuntu `fc6f2a37...` input
 unchanged as the primary compatibility target; its boot is not completed.
+
+Sample 07 executes that distinct Debian Linux 6.12.117-1 kernel, 1,168,384 bytes,
+SHA256 `5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7`,
+with original fixed native Skrillex `366337e5`, unchanged guest initramfs,
+legacy 128 MiB memory, no disks, and a FIFO plus `--serial-stdin`. It stopped
+after 12,500,315 retired instructions / 3,268 calls / 48,162 native syncs in
+10.53 seconds of captured host uptime (2449.70 to 2460.23), raw status 3.
+The actual boundary is unsupported `FE /1`, bytes `fe4d00`, RIP
+`ffffffff8104e8b2`. Pinned `vmlinux` disassembly identifies
+`vprintk_store+0x342`, `dec BYTE PTR [rbp+0x0]`; RBP was not captured.
+Guest serial is empty, with `/init` and interactive guest shell still false.
+The complete archive and cumulative capture are attached to the P0 report.
+An initial truncated host command failed in the shell parser before execution;
+preflight confirmed absent sample/final-kernel paths. It is not an extra guest
+boot. The exact 1,406-byte script was then checked by SHA and `sh -n`, and
+the actual sample launched once. Preserve that failure receipt alongside the
+later fixes and their distinct physical results.
+
+Samples 08–09 retain the same minimal kernel, initramfs, legacy 128 MiB layout
+and bounded command. S8 runs `f889b463` (ELF SHA `0f17ba97...`), passes the
+FE-byte fix, and emits the actual Linux banner. It stops after 12,698,078
+retired / 3,294 calls / 66,653 syncs in 10.75 seconds at `66 ff c8`, `DEC AX`,
+RIP `ffffffff8105864e`, pinned `__srcu_read_unlock+0xe`. S9 runs the word fix
+`2b44e5f0` (ELF SHA `bbfa5280...`) and advances to 12,876,659 retired / 3,315
+calls / 91,093 syncs in 11.13 seconds. Its 855-byte guest serial includes the
+command line, RAM map, early console, NX/APIC/PAT messages. Its actual new
+stop is system-call or MSR fault, RIP `ffffffff816cca95`, opcode `0x0f`,
+RCX `0x1b`; the cause requires the next focused source analysis. Both return
+raw 3. Neither reaches guest `/init` or proves an interactive guest shell.
+The zero-byte first word-runner transfer timeout is recorded separately from
+the successful fresh transfer and one S9 guest launch. Complete sample 08/09
+archives, cumulative captures, build/transfer receipts and scripts are retained.
 
 Current P0 review branches are Draft [Exoboot #284](https://github.com/Garyu-tt/exoboot/pull/284)
 stacked on #283 and Draft [Skrillex #1668](https://github.com/Garyu-tt/skrillex/pull/1668)
 stacked on #1656. Both remain unmerged at this observation. This progress
-record covers samples 01–06; extend it with later receipts rather than
+record covers samples 01–09; extend it with later receipts rather than
 rewriting the original observations.
 
 Preserve the exact raw captures and historical build manifest. Its original
