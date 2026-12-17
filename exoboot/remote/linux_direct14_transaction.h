@@ -65,39 +65,16 @@ static inline int linux_direct14_transaction_checked_quiesce(int complete)
     return complete ? 1 : -1;
 }
 
+/* Shared tail for a caller already holding inputs, memory and DMA
+ * exclusion. STOP never substitutes for checked CPU retirement. */
 static inline struct linux_direct14_transaction_result
-linux_direct14_transaction_run(linux_direct14_transaction_call call,
-    void *context)
+linux_direct14_transaction_cpu(linux_direct14_transaction_call call,void *context)
 {
     struct linux_direct14_transaction_result result = {
         .outcome = LINUX_DIRECT14_TX_PREPOWER_FAILED,
         .failed_step = UINT32_MAX
     };
-    if (!call)
-        return result;
-
-    for (unsigned step = LINUX_DIRECT14_TX_RAMDISK_RETIRE;
-         step < LINUX_DIRECT14_TX_CPU_START; ++step) {
-        int status = call(context,
-            (enum linux_direct14_transaction_step)step);
-        if (status != 1) {
-            result.failed_step = step;
-            result.quarantined = status < 0;
-            /* Once mount succeeded, every asset read/hash failure must retire
-             * SD before USB can reconnect. A failed retirement supersedes
-             * the clean asset failure because controller state is unknown. */
-            if (step >= LINUX_DIRECT14_TX_SD_MOUNT &&
-                step < LINUX_DIRECT14_TX_SD_UNMOUNT) {
-                int cleanup = call(context, LINUX_DIRECT14_TX_SD_UNMOUNT);
-                if (cleanup != 1) {
-                    result.failed_step = LINUX_DIRECT14_TX_SD_UNMOUNT;
-                    result.quarantined = 1;
-                }
-            }
-            return result;
-        }
-    }
-
+    if (!call) return result;
     int status = call(context, LINUX_DIRECT14_TX_CPU_START);
     if (status != 1) {
         result.outcome = LINUX_DIRECT14_TX_START_FAILED;
@@ -144,6 +121,42 @@ linux_direct14_transaction_run(linux_direct14_transaction_call call,
         result.failed_step = LINUX_DIRECT14_TX_STOP_POLL;
     }
     return result;
+}
+
+static inline struct linux_direct14_transaction_result
+linux_direct14_transaction_run(linux_direct14_transaction_call call,
+    void *context)
+{
+    struct linux_direct14_transaction_result result = {
+        .outcome = LINUX_DIRECT14_TX_PREPOWER_FAILED,
+        .failed_step = UINT32_MAX
+    };
+    if (!call)
+        return result;
+
+    for (unsigned step = LINUX_DIRECT14_TX_RAMDISK_RETIRE;
+         step < LINUX_DIRECT14_TX_CPU_START; ++step) {
+        int status = call(context,
+            (enum linux_direct14_transaction_step)step);
+        if (status != 1) {
+            result.failed_step = step;
+            result.quarantined = status < 0;
+            /* Once mount succeeded, every asset read/hash failure must retire
+             * SD before USB can reconnect. A failed retirement supersedes
+             * the clean asset failure because controller state is unknown. */
+            if (step >= LINUX_DIRECT14_TX_SD_MOUNT &&
+                step < LINUX_DIRECT14_TX_SD_UNMOUNT) {
+                int cleanup = call(context, LINUX_DIRECT14_TX_SD_UNMOUNT);
+                if (cleanup != 1) {
+                    result.failed_step = LINUX_DIRECT14_TX_SD_UNMOUNT;
+                    result.quarantined = 1;
+                }
+            }
+            return result;
+        }
+    }
+
+    return linux_direct14_transaction_cpu(call, context);
 }
 
 #endif

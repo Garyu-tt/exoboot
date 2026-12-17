@@ -418,3 +418,37 @@ The buffers cannot serve as a live A57 handoff or a DMA exclusion grant.
 Use `sh tools/check_sd_mount.sh KERNEL INITRAMFS` for the positive case,
 the two last-byte corruptions, allocation denial and provider failure.
 The separate 32-bit heap fixture is documented in tests/exoboot_ld16_heap.c.
+
+## Post-hash fence and lifetime
+
+The separate held `EXO_LD16_FENCE=1` image requires RETAIN. It enters
+`ld16_with_fence` only after the synchronous hash of both retained
+files. The BDK submission path refuses new SE operations in this scope.
+The driver pin cannot be dropped inside it. An uncertain completion
+leaves both exclusions latched. Only serialized BPMP use is supported.
+
+The diagnostic polls the SE state and memory interface, operation result,
+errors and AHB write queue around each of eight samples. The v9
+`ld16-fence` receipt reports OR and AND of clock and reset masks for
+DISP1, DISP2, HOST1X, VIC, AHBDMA, APBDMA and CPUG (bits 0 through 6)
+and of rail masks for CRAIL, C0NC and CE0 (bits 0 through 2).
+Clock presence does not describe DMA activity. A set rail bit vetoes
+the existing checked preflight. Zero bits alone cannot admit launch.
+
+The separate integration in exoboot/remote/linux_direct16_lifetime.h
+uses the shared Profile14 CPU tail. The provider must independently
+reserve every resource, validate the selected layout, keep all DMA
+conflicts excluded, issue checked operations and release only its own
+generation. The allocation planner starts with zero available bytes.
+MC geometry or a mailbox cannot add available blocks. On loss of ownership
+or uncertainty the integration retains the allocation and driver pins.
+Even on timeout, a successful start requires a checked stop and final
+cache invalidation. A valid terminal report only establishes the ABI2 halt.
+
+The diagnostic build has no platform grant or CPU launch callback.
+For the test-only synthetic provider, compile the Skrillex
+`ld16-completion` target, then run
+`python3 -B tools/check_ld16_lifetime.py /path/to/ld16-completion` on
+Linux. Set LD16_PEER_RUNNER for a cross-compiled test peer. The tests use
+the actual RAM-disk pins and communicate by pipes. No board state or
+hardware authority can be inferred from the fixture.

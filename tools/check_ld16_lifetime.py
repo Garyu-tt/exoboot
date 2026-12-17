@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Host-only, full duplex ABI2 lifetime test with the Skrillex test peer."""
+from pathlib import Path
+import os
+import select
+import shlex
+import subprocess as sp
+import sys
+import tempfile
+
+root = Path(__file__).resolve().parents[1]
+if len(sys.argv) != 2:
+    raise SystemExit("usage: check_ld16_lifetime.py /path/to/ld16-completion")
+peer = Path(sys.argv[1]).resolve(strict=True)
+runner = shlex.split(os.environ.get("LD16_PEER_RUNNER", ""))
+names = ("halt", "no owner", "owner veto", "empty pool", "B102 C0NC", "start veto",
+         "start uncertain", "bad start report", "timeout", "poll uncertain",
+         "lost exclusion", "stop failed", "false stop", "invalidate failed",
+         "snapshot failed", "corrupt terminal", "release failed")
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)
+    (path / "utils").mkdir()
+    # Match the BDK's 32-bit FatFs ABI, as in check_sd_mount.sh.
+    types = (root / "bdk/utils/types.h").read_text()
+    (path / "utils/types.h").write_text(types.replace("long LONG;", "int LONG;")
+                                       .replace("long DWORD;", "int DWORD;"))
+    exe = path / "lifetime"
+    flags = ["-std=gnu11", "-O2", "-ffunction-sections", "-fdata-sections",
+             "-Itests/sd_mount_mock", "-I" + tmp, "-Ibdk",
+             '-DFFCFG_INC="../nyx/nyx_gui/libs/fatfs/ffconf.h"', '-DGFX_INC="gfx_utils.h"',
+             "-DEXO_LD16_WINDOW", "-DEXO_LD16_RAM_GUARD", "-DEXO_LD16_HOLD",
+             "-DEXO_LD16_RETAIN", "-DEXO_LD16_FENCE"]
+    cc = [os.environ.get("CC", "cc"), *flags, *shlex.split(os.environ.get("EXTRA_CFLAGS", ""))]
+    sp.run([*cc, "-c", "bdk/storage/ramdisk.c", "-o", path / "ram.o"], cwd=root, check=True)
+    sp.run([*cc, "-Wall", "-Wextra", "-Werror", "tests/exoboot_linux_direct16_lifetime.c",
+            path / "ram.o", "-Wl,--gc-sections", "-o", exe], cwd=root, check=True)
+    for i, name in enumerate(names):
+        with sp.Popen([exe, str(i)], stdin=sp.PIPE, stdout=sp.PIPE, stderr=sp.PIPE) as p:
+            try:
+                if not select.select([p.stdout], [], [], 5)[0]:
+                    raise TimeoutError(f"{name}: missing request")
+                page = os.read(p.stdout.fileno(), 4096)
+                if len(page) not in (0, 4096):
+                    raise ValueError("truncated test request")
+                if bool(page) != (i == 0 or i >= 5):
+                    raise RuntimeError(f"{name}: unexpected publication")
+                reply = b""
+                if page:
+                    reply = sp.run([*runner, peer, "--transaction"], input=page, stdout=sp.PIPE,
+                                   timeout=5, check=True).stdout
+                    if len(reply) != 4096:
+                        raise ValueError("incomplete test peer reply")
+                # The controller may never request a snapshot after a failure.
+                more, err = p.communicate(reply, timeout=5)
+                if p.returncode or more:
+                    raise RuntimeError(f"{name}: producer exit {p.returncode}, {err!r}")
+                print(name, err.decode().strip())
+                if i == 0:
+                    stale = bytearray(page)
+                    stale[368*4:369*4] = b"STOP"
+                    for bad in (page[:-1], page+b"!", bytes(stale), reply):
+                        rejected = sp.run([*runner, peer, "--transaction"], input=bad,
+                                          capture_output=True, timeout=5)
+                        if rejected.returncode not in (1, 2) or rejected.stdout:
+                            raise ValueError("peer accepted invalid length or stale state")
+                    print("Four stale/length refusals PASS")
+            finally:
+                if p.poll() is None:
+                    p.kill()
+    print("PASS: real driver pins, synthetic owner and CPU, ABI2 test peer only")
