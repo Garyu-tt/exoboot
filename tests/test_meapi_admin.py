@@ -770,6 +770,60 @@ class Admin(unittest.TestCase):
             client.ld16_origin()
         self.assertEqual(client.request.call_count,2)
 
+    def test_ld16_handoff(self):
+        import json
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        for seq,elapsed,vector,entry,resources,clocks,reset,rails,common,readable,idle in (
+                (1,7000,0,0,0,0,0,0,0,0,0),
+                (42,7300,1,2,4,0x41,0x7f,5,4,0xa1,0x81),
+                (43,7100,0,1,7,8,0,6,2,0xff,0),
+                (0xfffffffd,500000,7,7,7,0x7f,0x77,7,7,0xff,0xff)):
+            data=words(11,seq,1,vector,entry,resources,clocks,reset,rails,common,
+                       8,elapsed,readable,idle,0xff)
+            client.request=Mock(return_value=(0,11,60,data))
+            result=json.loads(json.dumps(client.ld16_handoff()))
+            client.request.assert_called_once_with(words(0x228,11))
+            self.assertEqual(result,dict(version=11,sequence=seq,released_session=1,
+                vector_rails=vector,entry_rails=entry,resources_rails=resources,
+                clocks_all=clocks,reset_any=reset,cpu_rails_any=rails,cpu_rails_all=common,
+                samples=8,elapsed_us=elapsed,vic_readable_mask=readable,vic_idle_mask=idle,
+                vic_guard_mask=255,cpu_stop_verified=False,launch_authorized=False,
+                memory_ownership_verified=False,all_dma_verified=False))
+            for name in ("cpu_stop_verified","launch_authorized","memory_ownership_verified",
+                         "all_dma_verified"):
+                self.assertIs(result[name],False)
+
+    def test_ld16_handoff_strict(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        fields=[11,42,1,1,2,4,8,0,7,2,8,7010,255,0,255]
+        data=words(*fields)
+        def reject(reply):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_handoff()
+            client.request.assert_called_once_with(words(0x228,11))
+        for reply in ((1,11,60,data),(0,10,60,data),(0,11,56,data),(0,10,48,bytes(48)),
+                      (0,11,60,None),(0,11,60,data[:-1]),(0,11,60,data+b"\0")):
+            reject(reply)
+        for index,value in ((0,10),(1,0),(1,0xfffffffe),(1,0xffffffff),(2,0),(2,2),
+                            (3,8),(4,8),(5,8),(6,0x88),(6,0x77),(7,128),(7,8),
+                            (8,8),(8,5),(9,8),(10,7),(10,9),(11,6999),(11,500001),
+                            (12,256),(13,256),(14,0x1ff)):
+            bad=fields.copy()
+            bad[index]=value
+            reject((0,11,60,words(*bad)))
+        for bit in range(8):
+            missing=0xff^(1<<bit)
+            for masks in ((missing,1<<bit,255),(missing,0,missing),(255,0,missing)):
+                reject((0,11,60,words(*fields[:12],*masks)))
+        client.request=Mock(side_effect=[(0,11,60,data),ma.CommandRejected(0x228,(2,0,0,b""))])
+        self.assertEqual(client.ld16_handoff()["sequence"],42)
+        with self.assertRaises(ma.CommandRejected):
+            client.ld16_handoff()
+        self.assertEqual(client.request.call_count,2)
+
     def test_telemetry_read_only_pages(self):
         calls=[]
         def request(body):

@@ -543,6 +543,35 @@ class Client:
                     entry=sample(3),resources=sample(6),live=sample(9),
                     cpu_stop_verified=False,launch_authorized=False,
                     memory_ownership_verified=False,all_dma_verified=False)
+    def ld16_handoff(self):
+        """Read the first held trial's rail history and post-SD VIC samples.
+
+        Each VIC bit represents one guarded sample. An unreadable sample
+        cannot establish idle. CPU stop and DMA ownership remain unverified.
+        """
+        st,version,size,data=self.request(words(0x228,11))
+        if (st,version,size)!=(0,11,60) or not data or len(data)!=60:
+            raise ValueError("invalid LD16 handoff envelope")
+        (schema,sequence,released,vector,entry,resources,clocks,reset,rails_any,rails_all,
+         samples,elapsed,readable,idle,guard)=struct.unpack("<15I",data)
+        _ld16_sd_sequence(sequence)
+        if schema!=11 or released!=1:
+            raise ValueError("invalid LD16 handoff identity")
+        if samples!=8 or not 7000<=elapsed<=500000:
+            raise ValueError("invalid LD16 handoff samples or elapsed time")
+        if ((clocks|reset) & ~0x7f or (vector|entry|resources|rails_any) & ~7 or
+                rails_all & ~rails_any):
+            raise ValueError("invalid LD16 handoff clock, reset or rail masks")
+        if guard!=0xff or readable & ~guard or idle & ~readable:
+            raise ValueError("invalid LD16 handoff VIC sample masks")
+        if readable==0xff and (not clocks & 8 or reset & 8):
+            raise ValueError("inconsistent LD16 handoff VIC clock or reset")
+        return dict(version=schema,sequence=sequence,released_session=released,
+                    vector_rails=vector,entry_rails=entry,resources_rails=resources,
+                    clocks_all=clocks,reset_any=reset,cpu_rails_any=rails_any,cpu_rails_all=rails_all,
+                    samples=samples,elapsed_us=elapsed,vic_readable_mask=readable,
+                    vic_idle_mask=idle,vic_guard_mask=guard,cpu_stop_verified=False,
+                    launch_authorized=False,memory_ownership_verified=False,all_dma_verified=False)
     def pcie_evidence(self):
         st,version,size,data=self.request(words(0x20a))
         if version!=1 or size!=32 or len(data)!=32:
@@ -1207,6 +1236,7 @@ def main():
     s.add_parser("ld16-retained",help="read the retained kernel and initramfs rehash receipt as JSON")
     s.add_parser("ld16-fence",help="read the post-rehash SE fence and clock, reset and rail masks as JSON")
     s.add_parser("ld16-origin",help="read Nyx entry, post-resource and live hardware masks as JSON")
+    s.add_parser("ld16-handoff",help="read the first trial's rail history and post-SD VIC samples as JSON")
     boundary=s.add_parser("ld16-boundary",help="read v2 observations around the receipts before SD remount")
     boundary.add_argument("sequence",type=lambda s:_ld16_sd_sequence(int(s,0)))
     s.add_parser("pcie-evidence")
@@ -1331,6 +1361,9 @@ def main():
         elif a.cmd=="ld16-origin":
             import json
             print(json.dumps(c.ld16_origin(),sort_keys=True))
+        elif a.cmd=="ld16-handoff":
+            import json
+            print(json.dumps(c.ld16_handoff(),sort_keys=True))
         elif a.cmd=="pcie-evidence":
             import json
             print(json.dumps(c.pcie_evidence(),sort_keys=True))

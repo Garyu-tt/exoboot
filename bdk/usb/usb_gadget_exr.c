@@ -531,6 +531,11 @@ static u32 ld16_clients(u32 l,u32 h,u32 x,u32 v)
         (((h>>CLK_H_AHBDMA)&1u)<<4) | (((h>>CLK_H_APBDMA)&1u)<<5) |
         (((v>>CLK_V_CPUG)&1u)<<6);
 }
+static u32 ld16_rails(u32 status)
+{
+    return ((status>>POWER_RAIL_CRAIL)&1u) | (((status>>POWER_RAIL_C0NC)&1u)<<1) |
+        (((status>>POWER_RAIL_CE0)&1u)<<2);
+}
 static int ld16_client_sample(struct ld16_fence_sample *s)
 {
     const u32 regs[]={CLOCK(CLK_RST_CONTROLLER_CLK_OUT_ENB_L),
@@ -541,8 +546,7 @@ static int ld16_client_sample(struct ld16_fence_sample *s)
     for(unsigned i=0;i<sizeof regs/sizeof *regs;++i) if(regs[i]==UINT32_MAX)return 0;
     s->clocks=ld16_clients(regs[0],regs[1],regs[2],regs[3]);
     s->resets=ld16_clients(regs[4],regs[5],regs[6],regs[7]);
-    s->rails=((regs[8]>>POWER_RAIL_CRAIL)&1u) | (((regs[8]>>POWER_RAIL_C0NC)&1u)<<1) |
-        (((regs[8]>>POWER_RAIL_CE0)&1u)<<2);
+    s->rails=ld16_rails(regs[8]);
     return 1;
 }
 #ifdef EXO_LD16_ORIGIN
@@ -580,9 +584,39 @@ static size_t ld16_origin_reply(u8 *out,size_t cap)
     return sizeof fields;
 }
 #endif
+#ifdef EXO_LD16_HANDOFF
+#include <display/vic.h>
+_Static_assert(PMC_BASE+APBDEV_PMC_PWRGATE_STATUS==0x7000e438,"Nyx vector read");
+_Static_assert(LD16_FENCE_SAMPLES==8,"VIC masks");
+volatile u32 ld16_vector_pair[3];
+static size_t ld16_handoff_reply(u8 *out,size_t cap)
+{
+    u8 scratch[LD16_FENCE_BYTES];
+    const struct ld16_fence *f=&ld16_fence;
+    const u32 first=ld16_vector_pair[0], second=ld16_vector_pair[1];
+    if (!out || cap<60 || ld16_vector_pair[2]!=1 || first==UINT32_MAX ||
+        second==UINT32_MAX || ld16_rails(first)!=ld16_rails(second) ||
+        ld16_origin_count!=2 || ld16_probe.session!=1 || f->guarded!=255 ||
+        (f->readable & ~f->guarded) || (f->idle & ~f->readable) ||
+        (f->readable==255 && (!(f->all.clocks&8) || (f->any.resets&8))) ||
+        !ld16_fence_reply(f,&ld16_hold,&ld16_window,&ld16_probe,ld16_results,
+                          ld16_release.current,scratch,sizeof scratch)) return 0;
+    const u32 fields[]={11,ld16_probe.sequence,ld16_probe.session,
+        ld16_rails(first),ld16_initial[0].rails,ld16_initial[1].rails,
+        f->all.clocks,f->any.resets,f->any.rails,f->all.rails,
+        f->count,f->elapsed,f->readable,f->idle,f->guarded};
+    _Static_assert(sizeof fields==60,"handoff schema");
+    for (unsigned i=0;i<15;++i) exo_cmd_put(out+4*i,fields[i]);
+    return sizeof fields;
+}
+#endif
 int ld16_after_recheck(unsigned ticket,const struct ld16_hold_ops *ops)
 {
-    struct ld16_fence_context ctx={&ld16_fence,ops,ld16_se_idle,ld16_client_sample};
+    struct ld16_fence_context ctx={&ld16_fence,ops,ld16_se_idle,ld16_client_sample
+#ifdef EXO_LD16_HANDOFF
+        ,vic_ld16_sample
+#endif
+    };
     return ld16_with_fence(ticket,ld16_fence_probe,&ctx);
 }
 #endif
@@ -904,6 +938,16 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
 #ifdef EXO_LD16_RETAIN
 #ifdef EXO_LD16_FENCE
 #ifdef EXO_LD16_ORIGIN
+#ifdef EXO_LD16_HANDOFF
+        if(n==8&&exo_cmd_get(q+4)==11){
+            if(ld16_stage.quarantined||ld16_stage.ram_ticket||ld16_stage.ticket.generation){
+                *st=ML_DENIED;return 0;
+            }
+            const u32 bytes=ld16_handoff_reply(out,MEAPI_MUX_PAYLOAD-12);
+            if(!bytes){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=11;*b=bytes;return bytes;
+        }
+#endif
         if(n==8&&exo_cmd_get(q+4)==10){
             const u32 bytes=ld16_origin_reply(out,MEAPI_MUX_PAYLOAD-12);
             if(!bytes){*st=ML_DENIED;return 0;}

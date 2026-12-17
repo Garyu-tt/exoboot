@@ -19,6 +19,9 @@
 #include <string.h>
 
 #include "vic.h"
+#ifdef EXO_LD16_HANDOFF
+#include <storage/ld16_hold.h>
+#endif
 #include <mem/heap.h>
 #include <soc/bpmp.h>
 #include <soc/clock.h>
@@ -375,6 +378,29 @@ static void _vic_write_priv(u32 addr, u32 data)
 		VIC(PVIC_FALCON_ADDR) = 0;
 }
 
+#ifdef EXO_LD16_HANDOFF
+/* Only observe the same status used by vic_wait_idle. No indexed
+ * private-register accesses, clock changes or waiting in a held task.
+ * A positive idle observation says nothing about display scanout. */
+static int vic_ld16_accessible(void)
+{
+	const u32 enable = CLOCK(CLK_RST_CONTROLLER_CLK_OUT_ENB_X);
+	const u32 reset = CLOCK(CLK_RST_CONTROLLER_RST_DEVICES_X);
+	return enable != UINT32_MAX && reset != UINT32_MAX &&
+		(enable & BIT(CLK_X_VIC)) && !(reset & BIT(CLK_X_VIC));
+}
+int vic_ld16_sample(void)
+{
+	if (!ld16_drivers_blocked() || !vic_ld16_accessible())
+		return -1;
+	const u32 first = VIC(PVIC_FALCON_IDLESTATE);
+	const u32 last = VIC(PVIC_FALCON_IDLESTATE);
+	if (first == UINT32_MAX || last == UINT32_MAX || !vic_ld16_accessible())
+		return -1;
+	return !(first | last);
+}
+#endif
+
 int vic_wait_idle()
 {
 	u32 timeout_count = 15000; // 150ms.
@@ -393,6 +419,9 @@ int vic_wait_idle()
 
 int vic_set_surface_checked(const vic_surface_t *sfc)
 {
+#ifdef EXO_LD16_HANDOFF
+	if (ld16_drivers_blocked()) return 1;
+#endif
 	u32 flip_x  = 0;
 	u32 flip_y  = 0;
 	u32 swap_xy = 0;
@@ -534,6 +563,9 @@ void vic_set_surface(const vic_surface_t *sfc)
 
 int vic_compose()
 {
+#ifdef EXO_LD16_HANDOFF
+	if (ld16_drivers_blocked()) return 1;
+#endif
 	// Wait for surface cache to get ready. Otherwise VIC will hang.
 	if (vic_wait_idle()) return 1;
 
@@ -545,6 +577,9 @@ int vic_compose()
 
 int vic_init()
 {
+#ifdef EXO_LD16_HANDOFF
+	if (ld16_drivers_blocked()) return 1;
+#endif
 	clock_enable_vic();
 
 	// Load Fetch Control Engine microcode.
@@ -562,5 +597,8 @@ int vic_init()
 
 void vic_end()
 {
+#ifdef EXO_LD16_HANDOFF
+	if (ld16_drivers_blocked()) return;
+#endif
 	clock_disable_vic();
 }

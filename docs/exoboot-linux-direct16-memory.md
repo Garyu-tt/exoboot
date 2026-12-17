@@ -452,3 +452,31 @@ For the test-only synthetic provider, compile the Skrillex
 Linux. Set LD16_PEER_RUNNER for a cross-compiled test peer. The tests use
 the actual RAM-disk pins and communicate by pipes. No board state or
 hardware authority can be inferred from the fixture.
+
+### Nyx entry and VIC observation
+
+The non-confirming diagnostic adds `EXO_LD16_ORIGIN=1 EXO_LD16_HANDOFF=1`
+to the fence build. Entry executes two reads of PMC power status after
+computing the two image addresses, before relocation or stack setup. The
+comparison still decides whether to relocate. R8/R9 carry the pair past
+the relocator and memset. A marker in private BSS invalidates the pair
+on exception re-entry. Version and profile bytes stay at their usual offsets.
+The additional ORIGIN samples bracket Nyx resource initialization.
+This is the first observation possible in the slot image. The IPL executes
+earlier. A reload calls its cached copy without a hardware reset.
+
+During the entire serialized driver pin, the BDK refuses VIC initialization,
+surface setup, composition and shutdown. The post-hash fence samples the
+direct idle register only with the clock on and reset released. No change
+to the clock or reset is requested. `ld16-handoff` (selector 11) requires
+the complete v9 record for the same first session. Its 15 little-endian
+words encode version, sequence, released session, three rail masks (vector,
+C entry, post-resource), clocks AND, resets OR, rails OR and AND, count,
+elapsed microseconds and the readable, idle and guarded VIC masks. Bit i
+refers to sample i. Missing readings are unknown. A complete receipt cannot
+certify scanout, other DMA clients, a memory grant, or a CPU state change.
+
+Use `EXTRA_CFLAGS=-DEXO_LD16_HANDOFF sh tools/check_sd_mount.sh KERNEL INITRAMFS`
+for the VIC-aware FatFs fixture. The independent lifetime test checks the
+table-root range before publication and requires an unsuccessful release
+to retain every reservation and exclusion.

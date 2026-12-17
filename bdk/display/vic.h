@@ -65,5 +65,8 @@ int  vic_wait_idle();
 int  vic_compose();
 int  vic_init();
 void vic_end();
+#ifdef EXO_LD16_HANDOFF
+int vic_ld16_sample(void);
+#endif
 
 #endif

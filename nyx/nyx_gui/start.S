@@ -31,7 +31,11 @@
 _start:
 	ADR R0, _start
 	LDR R1, =__ipl_start
+#ifdef EXO_LD16_HANDOFF
+	BL ld16_vector_sample
+#else
 	CMP R0, R1
+#endif
 	BEQ _real_start
 
 	/* If we are not in the right location already, copy a relocator to upper IRAM. */
@@ -67,7 +71,11 @@ _real_start:
 	LDR R2, =__bss_end
 	SUB R2, R2, R0
 	BL memset
+#ifdef EXO_LD16_HANDOFF
+	BL ld16_vector_save
+#else
 	BL _irq_setup
+#endif
 	B .
 
 .globl pivot_stack
@@ -75,3 +83,28 @@ _real_start:
 pivot_stack:
 	MOV SP, R0
 	BX LR
+
+#ifdef EXO_LD16_HANDOFF
+	/* Keep the entry section and version offsets identical. The BL is
+	 * relative even before relocation. No stack or data storage yet.
+	 * The relocator uses only R0-R7. memset preserves R8 and R9. */
+	.ltorg
+	.section .text.ld16_vector, "ax", %progbits
+	.arm
+	.type ld16_vector_sample, %function
+ld16_vector_sample:
+	LDR R2, =0x7000E438 /* PMC_BASE + APBDEV_PMC_PWRGATE_STATUS */
+	LDR R8, [R2]
+	LDR R9, [R2]
+	CMP R0, R1
+	BX LR
+	.type ld16_vector_save, %function
+ld16_vector_save:
+	/* Only record after relocation and zeroing of the private BSS.
+	 * Exception re-entry clears this marker and skips capture. */
+	LDR R2, =ld16_vector_pair
+	STMIA R2!, {R8, R9}
+	MOV R3, #1
+	STR R3, [R2]
+	B _irq_setup
+#endif

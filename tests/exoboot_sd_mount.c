@@ -225,9 +225,21 @@ static int mock_client_sample(struct ld16_fence_sample *s)
     *s=(struct ld16_fence_sample){fence_calls==2?13:5,fence_calls==4?3:2,fence_calls==5?7:0};
     return !(fence_lost && fence_calls==3);
 }
+#ifdef EXO_LD16_HANDOFF
+static int mock_vic_sample(void)
+{
+    assert(fence_calls==2 && ld16_drivers_pinned(ld16_copy.ticket));
+    assert(ld16_se_submissions_blocked() && ld16_drivers_blocked());
+    return 1;
+}
+#endif
 int ld16_after_recheck(unsigned ticket,const struct ld16_hold_ops *ops)
 {
-    struct ld16_fence_context ctx={&fence,ops,mock_se_idle,mock_client_sample};
+    struct ld16_fence_context ctx={&fence,ops,mock_se_idle,mock_client_sample
+#ifdef EXO_LD16_HANDOFF
+        ,mock_vic_sample
+#endif
+    };
     assert(!ld16_with_fence(ticket+1,ld16_fence_probe,&ctx));
     assert(!ld16_with_fence(ticket,NULL,&ctx));
     assert(!ld16_se_submissions_blocked());
@@ -381,6 +393,10 @@ static void check_input_wire(struct exo_ld16_input_result results[2])
         assert(FENCE(2,48)==(good&&!fence_lost?48:0));
         if (good&&!fence_lost) {
             const u32 receipt[]={9,70,1,8,7000,13,5,3,2,7,0,8};
+#ifdef EXO_LD16_HANDOFF
+            assert(fence.guarded==255 && fence.readable==2 && fence.idle==2);
+            puts("LD16 VIC guarded on all samples, only clocked sample read PASS");
+#endif
             for(unsigned i=0;i<12;++i)assert(exo_cmd_get(wire+4*i)==receipt[i]);
             ++fence.ticket; assert(!FENCE(2,48)); --fence.ticket;
             fence.all.rails=8; assert(!FENCE(2,48));

@@ -11,12 +11,18 @@ struct ld16_fence_sample {
 struct ld16_fence {
     uint32_t ticket, count, elapsed;
     struct ld16_fence_sample any, all;
+#ifdef EXO_LD16_HANDOFF
+    uint32_t guarded, readable, idle;
+#endif
 };
 struct ld16_fence_context {
     struct ld16_fence *saved;
     const struct ld16_hold_ops *ops;
     int (*se_idle)(void);
     int (*sample)(struct ld16_fence_sample *);
+#ifdef EXO_LD16_HANDOFF
+    int (*vic)(void);
+#endif
 };
 
 /* Only the no-launch diagnostic runs here. Observe clocks, resets and rails
@@ -40,6 +46,18 @@ static inline int ld16_fence_probe(void *opaque,unsigned ticket)
             ops->idle()!=1 || ctx->se_idle()!=1) return 0;
         if ((i && now-previous<1000u) || now-first>500000u ||
             ctx->sample(&s)!=1 || (s.clocks|s.resets)>127 || s.rails>7) break;
+#ifdef EXO_LD16_HANDOFF
+        /* The same driver pin gates VIC submissions throughout the scope.
+         * Never access an unclocked controller. Missing evidence vetoes a
+         * positive observation without impeding a clean diagnostic return. */
+        if (!ld16_drivers_blocked() || !ld16_drivers_pinned(ticket)) return 0;
+        f.guarded|=1u<<i;
+        if (ctx->vic && (s.clocks&8) && !(s.resets&8)) {
+            const int idle=ctx->vic();
+            if (idle==0 || idle==1) f.readable|=1u<<i;
+            if (idle==1) f.idle|=1u<<i;
+        }
+#endif
         if (ctx->se_idle()!=1 || ops->idle()!=1) return 0;
         f.any.clocks|=s.clocks; f.all.clocks&=s.clocks;
         f.any.resets|=s.resets; f.all.resets&=s.resets;
