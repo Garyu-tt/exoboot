@@ -63,6 +63,20 @@ int main(void){
             }else assert(!r.copied_bytes);
         }
     }
+    for(unsigned mode=EXO_BENCH_IDLE;mode<=EXO_BENCH_COPY;mode++){
+        for(uint32_t elapsed=40000;elapsed<=60000;elapsed+=20000){
+            reset();
+            assert(exo_bench_begin(&b,mode,mode==EXO_BENCH_COPY?src:NULL,
+                mode==EXO_BENCH_COPY?dst:NULL,mode==EXO_BENCH_COPY?129:0,now)==ACTMON_DIAG_PENDING);
+            clock_us=b.started_us+elapsed;
+            int rc=exo_bench_step(&b,now,&r);
+            assert(!active&&!b.running&&!r.slices&&!r.copied_bytes);
+            if(mode==EXO_BENCH_IDLE)
+                assert(rc==ACTMON_DIAG_OK&&r.counter.valid_mask==7&&polls==1&&!cancels);
+            else
+                assert(rc==ACTMON_DIAG_INVALID&&!r.counter.valid_mask&&!polls&&cancels==1);
+        }
+    }
     reset();
     assert(exo_bench_begin(&b,EXO_BENCH_COPY,src,src+1,128,now)==ACTMON_DIAG_INVALID);
     assert(exo_bench_begin(&b,EXO_BENCH_COPY,src,dst,0,now)==ACTMON_DIAG_INVALID);
