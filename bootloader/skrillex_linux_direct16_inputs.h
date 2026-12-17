@@ -101,6 +101,9 @@ static inline int ld16_read_input(const struct exo_ld16_sd_stage *stage,
 /* Diagnostic observer only. It must never alter storage cleanup. */
 void ld16_observe_window(unsigned phase, u32 ticket);
 #endif
+#ifdef EXO_LD16_HOLD
+int ld16_measure_hold(u32 ticket);
+#endif
 
 /* A cleanly retired scan can still report a missing or mismatched file.
  * No image has been staged and no memory grant is produced. */
@@ -133,6 +136,13 @@ static inline int exo_ld16_verify_inputs(struct exo_ld16_sd_stage *stage,
     }
 #ifdef EXO_LD16_WINDOW
     ld16_observe_window(1, stage->ram_ticket);
+#endif
+#ifdef EXO_LD16_HOLD
+    if (result[0].code == LD16_INPUT_VERIFIED && result[1].code == LD16_INPUT_VERIFIED &&
+        !ld16_measure_hold(stage->ram_ticket)) {
+        stage->quarantined = 1;
+        return 0;
+    }
 #endif
     if (!sd_ld16_readonly_end() || !ram_disk_guard_end(stage->ram_ticket)) {
         stage->quarantined = 1;

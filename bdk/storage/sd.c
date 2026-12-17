@@ -16,6 +16,7 @@
  */
 
 #include <storage/sd.h>
+#include "ld16_hold.h"
 #include <storage/sdmmc.h>
 #include <storage/sdmmc_driver.h>
 #include <gfx_utils.h>
@@ -104,6 +105,7 @@ int sd_guard_active(void)
 }
 int sd_init_retry(bool power_cycle)
 {
+    if (ld16_drivers_blocked()) return 1;
     if (sd_guard_active()) return 1;
     sdi_invalidate(&sd_identity_state);
 	u32 bus_width = SDMMC_BUS_WIDTH_4;
@@ -169,6 +171,7 @@ int sd_init_retry(bool power_cycle)
 
 int sd_initialize(bool power_cycle)
 {
+    if (ld16_drivers_blocked()) return 1;
     if (sd_guard_active()) return 1;
     sdi_invalidate(&sd_identity_state);
 	if (power_cycle)
@@ -203,6 +206,7 @@ int sd_initialize(bool power_cycle)
 
 int sd_mount()
 {
+    if (ld16_drivers_blocked()) return 1;
 #if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
     if (sd_fat_phase != SD_FAT_IDLE) return 1;
 #endif
@@ -346,6 +350,7 @@ int sd_unmount_checked(void)
  * A token is cooperative lifetime accounting, not an auth capability. */
 int sd_fat_begin(struct sd_fat_ticket *out)
 {
+    if (ld16_drivers_blocked()) return 0;
     if (sd_fat_phase == SD_FAT_FAULT) return -1;
     if (!out || sd_fat_phase != SD_FAT_IDLE || f_volume_occupied("0:"))
         return 0;
@@ -419,6 +424,7 @@ int sd_ld16_readonly_begin(void)
 int sd_ld16_readonly_active(void) { return sd_ld16_readonly; }
 int sd_ld16_readonly_end(void)
 {
+    if (ld16_drivers_blocked()) return 0;
     if (!sd_ld16_readonly || !sd_is_quiesced() || f_volume_occupied("0:"))
         return 0;
     sd_ld16_readonly = false;

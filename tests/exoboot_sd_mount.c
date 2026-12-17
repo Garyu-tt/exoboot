@@ -189,6 +189,47 @@ static void ld16_retire(unsigned mode)
 #include "../bdk/usb/meapi_linux_direct16_window.h"
 
 static struct ld16_window window;
+#ifdef EXO_LD16_HOLD
+#include "../bdk/usb/meapi_linux_direct16_hold.h"
+static struct ld16_hold hold;
+static unsigned hold_calls,hold_busy,hold_short;
+static u32 hold_us=UINT32_MAX-17000u;
+static u32 ticks_hold(void){return hold_us;}
+static void delay_hold(u32 us){hold_us+=us-(hold_short&&hold_calls==7);}
+static int idle_hold(void){
+    return sd_ld16_readonly_active() && sd_is_quiesced() &&
+        exo_ld16_sd_exclusive_window() && !(hold_busy&&hold_calls==17);
+}
+static int sample_hold(u32 ticket,struct ld16_window_point *sample)
+{
+    ++hold_calls;
+    const unsigned activity=starts+ends+reads+writes+syncs;
+    struct sd_fat_ticket other={0};
+    assert(ld16_drivers_pinned(ticket)&&!ld16_drivers_pin(ticket));
+    assert(!ld16_drivers_unpin(ticket+1)&&!ld16_drivers_pinned(ticket+1));
+    assert(!ram_disk_guard_end(ticket)&&!sd_ld16_readonly_end());
+    assert(sd_mount()!=0&&sd_init_retry(true)!=0&&sd_initialize(true)!=0);
+    assert(!sd_fat_begin(&other)&&!other.generation);
+    assert(ram_disk_init(NULL,RAMDISK_SECTOR_SZ)!=0&&!ram_disk_guard_begin());
+    for(unsigned n=EXO_USB_UMS;n<=EXO_USB_PASSIVE;n++){
+        assert(!exo_usb_acquire(&exo_usb_gadget_session,n));
+        assert(!exo_usb_request(&exo_usb_gadget_session,n,NULL,NULL));
+    }
+    assert(!exo_usb_phy_reserve(&exo_usb_gadget_session,1));
+    assert(activity==starts+ends+reads+writes+syncs);
+    *sample=window.point[1];
+    sample->se_pending=hold_calls==2;
+    sample->local_enabled=hold_calls==5;
+    sample->pages=hold_calls==7?17:0;
+    return 1;
+}
+int ld16_measure_hold(u32 ticket)
+{
+    const struct ld16_hold_ops ops={ticks_hold,delay_hold,idle_hold,sample_hold};
+    assert(!ld16_drivers_pin(ticket+1)&&!ld16_drivers_blocked());
+    return ld16_hold_run(&hold,&window,ticket,&ops);
+}
+#endif
 void ld16_observe_window(unsigned phase, u32 ticket)
 {
     assert(phase==window.samples&&sd_ld16_readonly_active());
@@ -247,6 +288,27 @@ static void check_input_wire(struct exo_ld16_input_result results[2])
     p.sd_before=0x1c1;
     p.sd_after=0x100;
     check_window(&p);
+#ifdef EXO_LD16_HOLD
+    assert(!ld16_drivers_blocked());
+    if(results[1].code==LD16_INPUT_VERIFIED&&!hold_short){
+        assert(hold_calls==64&&hold.last_us<hold.first_us);
+        assert(!ld16_hold_reply(&hold,&window,&p,1,wire,sizeof wire));
+        assert(!ld16_hold_reply(&hold,&window,&p,2,wire,47));
+        assert(ld16_hold_reply(&hold,&window,&p,2,wire,sizeof wire)==48);
+        const u32 expected[]={7,70,1,64,hold.first_us,hold.first_us+63000u,7,0,128,1,1,17};
+        for(unsigned k=0;k<12;++k) assert(exo_cmd_get(wire+4*k)==expected[k]);
+        struct ld16_hold bad=hold;
+        bad.ticket++;
+        assert(!ld16_hold_reply(&bad,&window,&p,2,wire,sizeof wire));
+        assert(exo_usb_acquire(&exo_usb_gadget_session,EXO_USB_PASSIVE));
+        assert(exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_PASSIVE));
+        assert(exo_usb_release(&exo_usb_gadget_session,EXO_USB_PASSIVE));
+        puts("LD16 driver hold: 64 exclusion probes, timer wrap, aggregates, stale ticket PASS");
+    } else {
+        assert(hold_calls==(hold_short?7u:0u));
+        assert(!ld16_hold_reply(&hold,&window,&p,2,wire,sizeof wire));
+    }
+#endif
     assert(!ld16_sd_input_report(&p,1,results,wire,sizeof wire));
     assert(!ld16_sd_input_report(&p,2,results,wire,sizeof wire-1));
     assert(ld16_sd_input_report(&p,2,results,wire,sizeof wire)==128);
@@ -382,8 +444,13 @@ static void test_ld16_inputs(const char *mode,const char *kernel,const char *ini
     assert(sd_ld16_readonly_active()&&!p.calls&&activity==reads+writes+starts+ends+syncs);
     assert(exo_ld16_stop_unmounted_sd()&&sd_ld16_readonly_end());
     assert(sd_mount()==0&&sd_unmount_checked()==0);
-    const unsigned code=!strcmp(mode,"verified")?1:!strcmp(mode,"missing")?2:
+    unsigned code=!strcmp(mode,"verified")?1:!strcmp(mode,"missing")?2:
         !strcmp(mode,"size")?3:!strcmp(mode,"hash")?4:0;
+#ifdef EXO_LD16_HOLD
+    hold_busy=!strcmp(mode,"hold-busy");
+    hold_short=!strcmp(mode,"hold-short");
+    if(hold_short)code=1;
+#endif
     fail_sync=!strcmp(mode,"sync");
     fail_end=!strcmp(mode,"retire");
     int ok=exo_ld16_verify_inputs(&stage,&ops,out);
@@ -405,6 +472,13 @@ static void test_ld16_inputs(const char *mode,const char *kernel,const char *ini
     }else{
         const struct exo_ld16_input_result empty[2]={0};
         assert(stage.quarantined&&sd_ld16_readonly_active()&&!memcmp(out,empty,sizeof out));
+#ifdef EXO_LD16_HOLD
+        if(hold_busy){
+            assert(window.samples==2&&hold_calls==17&&!hold.samples);
+            assert(ld16_drivers_pinned(stage.ram_ticket));
+            assert(!sd_ld16_readonly_end()&&!ram_disk_guard_end(stage.ram_ticket));
+        }else
+#endif
         assert(window.samples==1);
         assert(!ram_disk_guard_begin()&&stage.ram_ticket);
         if(p.replacement)assert(p.calls==1&&ram_disk_guard_held(p.replacement));

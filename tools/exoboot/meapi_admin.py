@@ -412,6 +412,31 @@ class Client:
         return dict(version=schema,sequence=sequence,released_session=released,dram_mib=dram,
                     before=before,after=after,memory_ownership_verified=False,
                     launch_authorized=False,all_dma_verified=False)
+    def ld16_hold(self):
+        """Read the historical 64-sample software driver hold.
+
+        Conflict masks and flags are bitwise ORs across samples. The SMMU
+        page count is the maximum observed. This software check cannot
+        establish exclusive memory ownership or quiescence of all DMA.
+        """
+        st,version,size,data=self.request(words(0x228,7))
+        if (st,version,size)!=(0,7,48) or not data or len(data)!=48:
+            raise ValueError("invalid LD16 hold envelope")
+        (schema,sequence,released,samples,start,end,flags,busy,
+         overlap,pending,local,pages)=struct.unpack("<12I",data)
+        _ld16_sd_sequence(sequence)
+        if schema!=7 or not 1<=released<=0xfffffffe:
+            raise ValueError("invalid LD16 hold identity")
+        elapsed=(end-start)&0xffffffff
+        if samples!=64 or not 63000<=elapsed<=500000:
+            raise ValueError("invalid LD16 hold sample count or elapsed time")
+        if flags!=7 or busy or overlap>0xff or pending>1 or local>1 or pages>12288:
+            raise ValueError("invalid LD16 hold observation")
+        return dict(version=schema,sequence=sequence,released_session=released,samples=samples,
+                    start_us=start,end_us=end,elapsed_us=elapsed,flags=flags,busy=busy,
+                    high_overlap_mask=overlap,se_write_pending=pending,smmu_local_enabled=local,
+                    smmu_pages=pages,driver_hold_verified=True,all_dma_verified=False,
+                    memory_ownership_verified=False,launch_authorized=False)
     def pcie_evidence(self):
         st,version,size,data=self.request(words(0x20a))
         if version!=1 or size!=32 or len(data)!=32:
@@ -1072,6 +1097,7 @@ def main():
     s.add_parser("ld16-ui-status",help="read the UI gates and last Joy-Con activity as JSON")
     s.add_parser("ld16-sio-status",help="read the latest Switch Lite SIO button sample as JSON")
     s.add_parser("ld16-window",help="read the historical guarded memory observations as JSON")
+    s.add_parser("ld16-hold",help="read the historical 64-sample software driver hold as JSON")
     s.add_parser("pcie-evidence")
     s.add_parser("pcie-supplies")
     s.add_parser("pcie-readiness")
@@ -1179,6 +1205,9 @@ def main():
         elif a.cmd=="ld16-window":
             import json
             print(json.dumps(c.ld16_window(),sort_keys=True))
+        elif a.cmd=="ld16-hold":
+            import json
+            print(json.dumps(c.ld16_hold(),sort_keys=True))
         elif a.cmd=="pcie-evidence":
             import json
             print(json.dumps(c.pcie_evidence(),sort_keys=True))

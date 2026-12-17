@@ -342,6 +342,36 @@ This is a snapshot of what the input driver consumed, not an independent
 integrity check on the packet. The handler performs no UART or GPIO
 operation and keeps no event history. It grants no access to storage.
 
+## Post-retirement driver hold
+
+Add `EXO_LD16_HOLD=1` to a held window build. After the two input
+digests match and the SD controller stops, the reader pins its current
+RAM-disk ticket. During that interval the serialized BPMP paths for
+USB acquisition, foreground USB requests, shared PHY reservation, SD
+mount/init and FAT entry, eMMC initialization and SDMMC init/command
+submission refuse re-entry before changing driver state. The read-only
+fence and the original RAM-disk ticket cannot be released while pinned.
+Loss of ownership or a failed final idle check quarantines the reader.
+An invalid auxiliary observation, including a short interval or a torn
+MC sample, withholds the report. Ordinary cleanup still requires a
+successful independent final idle check.
+
+The diagnostic takes 64 samples separated by at least 1000 us, within
+500000 us. Each requires an idle Profile13 storage observation and
+Profile14 USB/chainloader gates, matching geometry, the same guard,
+zero busy mask and flags 7. Only the immediately following passive
+session can read the historical result using `ld16-hold`, selector 7.
+The 12 words are version, sequence, released session, count, first and
+last microsecond timestamps (unsigned wrap), flags, busy, high overlap
+mask, SE write pending, local SMMU enabled and maximum BDK pages. Masks
+and single-bit conflicts are ORed. The fixed interval never maps, reads
+or writes guest backing. No arbitrary interval is accepted over USB.
+
+The driver hold only covers the named cooperative entry points. It
+cannot establish the state of every DMA client, make a reservation in
+an independent DRAM allocator or authorize a guest. The hold ends
+before USB returns. Never reuse this receipt to start the A57.
+
 ## Targeted checks
 
 Run in a temporary directory for the output binaries. The tests also run

@@ -18,6 +18,7 @@
 #include <string.h>
 
 #include <storage/mmc_def.h>
+#include "ld16_hold.h"
 #include <storage/sdmmc.h>
 #include <gfx_utils.h>
 #include <power/max7762x.h>
@@ -1333,6 +1334,7 @@ static void _sdmmc_config_emmc(u32 id, bool t210b01)
 
 int sdmmc_init(sdmmc_t *sdmmc, u32 id, u32 power, u32 bus_width, u32 type)
 {
+	if (ld16_drivers_blocked()) return 1;
 	u32 clock;
 	u16 divisor;
 	u8 vref_sel = 7;
@@ -1483,6 +1485,7 @@ void sdmmc_init_cmd(sdmmc_cmd_t *cmdbuf, u16 cmd, u32 arg, u32 rsp_type, u32 che
 
 int sdmmc_execute_cmd(sdmmc_t *sdmmc, sdmmc_cmd_t *cmd, sdmmc_req_t *request, u32 *blkcnt_out)
 {
+	if (ld16_drivers_blocked()) return 1;
 	if (!sdmmc->card_clock_enabled)
 		return 1;
 

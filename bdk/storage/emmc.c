@@ -18,6 +18,7 @@
 #include <string.h>
 
 #include "emmc.h"
+#include "ld16_hold.h"
 #include <mem/heap.h>
 #include <soc/fuse.h>
 #include <storage/mbr_gpt.h>
@@ -78,6 +79,7 @@ int emmc_end_checked(void)
 
 int emmc_init_retry(bool power_cycle)
 {
+	if (ld16_drivers_blocked()) return 1;
 	u32 bus_width = SDMMC_BUS_WIDTH_8;
 	u32 type = SDHCI_TIMING_MMC_HS400;
 
@@ -115,6 +117,7 @@ int emmc_init_retry(bool power_cycle)
 
 int emmc_initialize(bool power_cycle)
 {
+	if (ld16_drivers_blocked()) return 1;
 	// Reset mode in case of previous failure.
 	if (emmc_mode == EMMC_INIT_FAIL)
 		emmc_mode = EMMC_MMC_HS400;

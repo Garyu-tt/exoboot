@@ -22,6 +22,7 @@
 #endif
 
 #include "ramdisk.h"
+#include "ld16_hold.h"
 #include <libs/fatfs/diskio.h>
 #include <libs/fatfs/ff.h>
 #include <mem/heap.h>
@@ -51,9 +52,33 @@ bool ram_disk_guard_held(u32 ticket)
 	return disk_guard_active && ticket == disk_guard_generation;
 }
 
+#ifdef EXO_LD16_HOLD
+static u32 pinned_ticket;
+
+int ld16_drivers_blocked(void) { return pinned_ticket != 0; }
+int ld16_drivers_pin(uint32_t ticket)
+{
+	if (pinned_ticket || !ticket || !ram_disk_guard_held(ticket))
+		return 0;
+	pinned_ticket = ticket;
+	return 1;
+}
+int ld16_drivers_pinned(uint32_t ticket)
+{
+	return ticket && pinned_ticket == ticket && ram_disk_guard_held(ticket);
+}
+int ld16_drivers_unpin(uint32_t ticket)
+{
+	if (!ld16_drivers_pinned(ticket))
+		return 0;
+	pinned_ticket = 0;
+	return 1;
+}
+#endif
+
 bool ram_disk_guard_end(u32 ticket)
 {
-	if (!ram_disk_guard_held(ticket))
+	if (ld16_drivers_blocked() || !ram_disk_guard_held(ticket))
 		return false;
 
 	disk_guard_active = false;

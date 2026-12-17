@@ -531,6 +531,59 @@ class Admin(unittest.TestCase):
             client.ld16_window()
         self.assertEqual(client.request.call_count,2)
 
+    def test_ld16_hold(self):
+        import json
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        for seq,session,start,elapsed,mask,pending,local,pages in (
+                (1,1,0,63000,0,0,0,0),
+                (42,17,1042,65120,0x81,1,0,52),
+                (42,17,0xfffffff0,63000,0x10,0,1,1024),
+                (0xfffffffd,0xfffffffe,0xffffffff,500000,0xff,1,1,12288)):
+            end=(start+elapsed)&0xffffffff
+            data=words(7,seq,session,64,start,end,7,0,mask,pending,local,pages)
+            client.request=Mock(return_value=(0,7,48,data))
+            result=json.loads(json.dumps(client.ld16_hold()))
+            client.request.assert_called_once_with(words(0x228,7))
+            self.assertEqual(result,dict(version=7,sequence=seq,released_session=session,
+                samples=64,start_us=start,end_us=end,elapsed_us=elapsed,flags=7,busy=0,
+                high_overlap_mask=mask,se_write_pending=pending,smmu_local_enabled=local,
+                smmu_pages=pages,driver_hold_verified=True,all_dma_verified=False,
+                memory_ownership_verified=False,launch_authorized=False))
+            self.assertIs(result["driver_hold_verified"],True)
+            for name in ("memory_ownership_verified","launch_authorized","all_dma_verified"):
+                self.assertIs(result[name],False)
+
+    def test_ld16_hold_strict(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        fields=[7,42,17,64,100,64100,7,0,0,0,0,0]
+        data=words(*fields)
+        def reject(reply):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_hold()
+            client.request.assert_called_once_with(words(0x228,7))
+        for reply in ((1,7,48,data),(0,3,48,data),(0,7,44,data),(0,3,80,bytes(80)),
+                      (0,7,48,None),(0,7,48,data[:-1]),(0,7,48,data+b"\0")):
+            reject(reply)
+        for index,value in ((0,6),(1,0),(1,0xfffffffe),(1,0xffffffff),(2,0),(2,0xffffffff),
+                            (3,0),(3,63),(3,65),(6,6),(6,15),(7,1),(7,0x80000000),
+                            (8,256),(9,2),(10,2),(11,12289)):
+            bad=fields.copy()
+            bad[index]=value
+            reject((0,7,48,words(*bad)))
+        for start in (100,0xfffffff0):
+            for elapsed in (0,62999,500001,0xffffffff):
+                bad=fields.copy()
+                bad[4:6]=[start,(start+elapsed)&0xffffffff]
+                reject((0,7,48,words(*bad)))
+        client.request=Mock(side_effect=[(0,7,48,data),ma.CommandRejected(0x228,(2,0,0,b""))])
+        self.assertTrue(client.ld16_hold()["driver_hold_verified"])
+        with self.assertRaises(ma.CommandRejected):
+            client.ld16_hold()
+        self.assertEqual(client.request.call_count,2)
+
     def test_telemetry_read_only_pages(self):
         calls=[]
         def request(body):

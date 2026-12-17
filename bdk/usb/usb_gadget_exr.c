@@ -467,7 +467,8 @@ static size_t ld16_ui_report(u8 *out,size_t cap)
     return sizeof fields;
 }
 
-void ld16_observe_window(unsigned phase, u32 ticket)
+static int ld16_sample_point(u32 ticket, struct ld16_window_point *out,
+    struct exo_ld16_mc_snapshot *geometry)
 {
     struct exo_ld16_mc_snapshot first={0}, last={0};
     struct ld16_window_point point={0};
@@ -479,7 +480,7 @@ void ld16_observe_window(unsigned phase, u32 ticket)
     if(!ram_disk_guard_held(ticket)||!sd_ld16_readonly_active()||
        chip!=GP_HIDREV_MAJOR_T210B01||
        !exo_ld16_sample_geometry(chip,ld16_sample_mc,&first)||
-       !smmu_ld16_observe(&pages,&enabled))return;
+       !smmu_ld16_observe(&pages,&enabled))return 0;
     point.pages=pages;
     point.local_enabled=enabled;
     /* Same software heap monitor used for telemetry. Only the SE write
@@ -489,10 +490,40 @@ void ld16_observe_window(unsigned phase, u32 ticket)
     point.se_pending=!!(AHB_GIZMO(AHB_ARBITRATION_AHB_MEM_WRQUE_MST_ID)&MEM_WRQUE_SE_MST_ID);
     if(!exo_ld16_sample_geometry(chip,ld16_sample_mc,&last)||
        point.busy!=ld16_busy_mask()||point.flags!=ld16_release_flags()||
-       !sd_ld16_readonly_active())return;
+       !sd_ld16_readonly_active()||memcmp(&first,&last,sizeof first))return 0;
     point.held=ram_disk_guard_held(ticket);
-    ld16_window_record(&ld16_window,phase,ticket,point,&first,&last);
+    *geometry=first;
+    *out=point;
+    return 1;
 }
+void ld16_observe_window(unsigned phase, u32 ticket)
+{
+    struct exo_ld16_mc_snapshot mc;
+    struct ld16_window_point point;
+    if(ld16_sample_point(ticket,&point,&mc))
+        ld16_window_record(&ld16_window,phase,ticket,point,&mc,&mc);
+}
+#ifdef EXO_LD16_HOLD
+#include "meapi_linux_direct16_hold.h"
+static struct ld16_hold ld16_hold;
+static int ld16_hold_idle(void)
+{
+    return sd_ld16_readonly_active() && !f_volume_occupied("0:") && !sd_fs.open_handles &&
+        clock_sdmmc1_is_stopped() && !ld16_busy_mask() && ld16_release_flags()==7 &&
+        exo_ld16_sd_exclusive_window();
+}
+static int ld16_hold_observe(u32 ticket,struct ld16_window_point *p)
+{
+    struct exo_ld16_mc_snapshot mc;
+    return ld16_sample_point(ticket,p,&mc) && !memcmp(&mc,&ld16_window.mc,sizeof mc) &&
+        ld16_window_overlap(&mc,&p->overlaps);
+}
+int ld16_measure_hold(u32 ticket)
+{
+    const struct ld16_hold_ops ops={get_tmr_us,usleep,ld16_hold_idle,ld16_hold_observe};
+    return ld16_hold_run(&ld16_hold,&ld16_window,ticket,&ops);
+}
+#endif
 #endif
 #endif
 static int ld16_sd_retire(void)
@@ -789,6 +820,17 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
         break;
     case MA_LD16_SD_STATUS:
 #ifdef EXO_LD16_WINDOW
+#ifdef EXO_LD16_HOLD
+        if(n==8&&exo_cmd_get(q+4)==LD16_HOLD_VERSION){
+            if(ld16_stage.quarantined||ld16_stage.ram_ticket||ld16_stage.ticket.generation||
+               ld16_results[0].code!=LD16_INPUT_VERIFIED||
+               ld16_results[1].code!=LD16_INPUT_VERIFIED){*st=ML_DENIED;return 0;}
+            const u32 bytes=ld16_hold_reply(&ld16_hold,&ld16_window,&ld16_probe,
+                ld16_release.current,out,MEAPI_MUX_PAYLOAD-12);
+            if(!bytes){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=LD16_HOLD_VERSION;*b=bytes;return bytes;
+        }
+#endif
         if(n==8&&exo_cmd_get(q+4)==6){
             const u32 bytes=ld16_sio_report(out,MEAPI_MUX_PAYLOAD-12);
             if(!bytes){*st=ML_DENIED;return 0;}
