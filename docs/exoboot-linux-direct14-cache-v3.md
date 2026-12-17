@@ -14,13 +14,15 @@ Two independent clean Skrillex builds produced the same exact 2 MiB runtime:
 - SHA-256: `fc396a9f7adae01b340dcc32c765ae4bb3ac599532fc4bd2a507ca361226a90e`
 
 The digest is pinned atomically in the firmware header, host client, tests and
-CI receipt. Two independent clean Exoboot builds then produced the same Nyx
-image:
+CI receipt. For the reviewed R02 source state, two independent clean Exoboot
+builds produced the same current Nyx build-only receipt:
 
-- size: `629093` bytes
-- SHA-256: `d2ee0224d065c58823ceafbda48d7422b2ecf5e8ea968b6e66b01e16b3385529`
+- size: `769141` bytes
+- SHA-256: `71011f3dd24055f67fde1fb14f9806ab779bb292b63c3994e4e53e9c0385c6d3`
 
-CI checks both exact values before qualifying a physical candidate.
+CI checks both exact values before qualifying a future physical candidate.
+These R02 artifacts have not been physically qualified. The receipt update
+does not replace the earlier candidate used for the hardware result below.
 
 Standard v1 and progress v2 remain separate and retain their existing runtime
 digests, paths, management versions and strict verifier. v3 keeps the same
@@ -79,6 +81,8 @@ Distinct host commands are:
 
 ## First physical v3 result
 
+That trial used the earlier 629,093-byte Nyx candidate with SHA-256
+`d2ee0224d065c58823ceafbda48d7422b2ecf5e8ea968b6e66b01e16b3385529`.
 The first physical Switch trial completed the strict profile-14 runtime
 content: 542,408 x86-64 instructions retired in 10,541 runner calls, the
 expected page fault was recovered, ELF4 was observed, the report passed all

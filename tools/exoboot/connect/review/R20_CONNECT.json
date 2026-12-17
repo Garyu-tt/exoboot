@@ -2,16 +2,16 @@
   "schema": 1,
   "gate": "R20_CONNECT",
   "status": "PASS_SOURCE_REVIEW",
-  "recorded_utc": "2026-12-17T03:14:13.259060+00:00",
+  "recorded_utc": "2026-12-17T03:52:21.304383+00:00",
   "project": "Exoboot Connect 0.1.0",
   "source_base_commit": "46b741f4f51efd6525c22e1aa53caa2538a34815",
   "authorization": "Parent/root explicitly authorized isolated mirbi-linux Windows x64 compilation after verification of this 22-file freeze and independent reviews. No device/Windows execution authorized by this gate.",
   "freeze": {
     "path": "tools/exoboot/connect/review/source-freeze.json",
-    "sha256": "0a81622592aa622320622cee0890f44de0c33cf5e6f524b7a0cbaf7db6783224"
+    "sha256": "4ae7cc581b395e1779b0d04fbf53a746186bb1c23484f4714e0bb98d352e50b6"
   },
   "file_count": 22,
-  "file_set_digest": "2984341dc90b2ca25ef46e2d980e8a98f54ea7ec842f130dd85d10af62740d77",
+  "file_set_digest": "8850fd3dad94bfaec357e2ef25b0d88d5003d2a87bc46a041c1e89353fa72aae",
   "files": {
     "tools/exoboot/connect/CMakeLists.txt": {
       "bytes": 2417,
@@ -74,8 +74,8 @@
       "sha256": "cf7dc8739a900fc3f1d0366c9263de2be7b6c147a763e3316ce619e1150b4aac"
     },
     "tools/exoboot/connect/src/app.cpp": {
-      "bytes": 74277,
-      "sha256": "0237817a838c2aa90a2273ab8ffd393762a3d94ea71f18214dbbf907051db324"
+      "bytes": 77131,
+      "sha256": "f8ff8ee52e3f026f67bbae10dfe814e72a567ed38a5f7a66b81eb274263cc915"
     },
     "tools/exoboot/connect/src/core.cpp": {
       "bytes": 13537,
@@ -127,19 +127,44 @@
       "path": "tools/exoboot/connect/review/CONNECT_CONTROLS_PEER_REVIEW.md",
       "sha256": "830e680d7fd8fb386074bb5fd0aa8af24c89e7cfb9eb0d4f3a20af5026455807",
       "kind": "independent semantic-control source review"
+    },
+    {
+      "path": "tools/exoboot/connect/review/CAPTION_ESCAPE_SOURCE_REVIEW.md",
+      "sha256": "cd8ef071fa4d17c9929c20ad7ddd44a01374a3055e7c3c79b550a8e3dca925ac",
+      "kind": "scoped root source review"
+    },
+    {
+      "path": "tools/exoboot/connect/review/CONNECT_CAPTION_PEER_REVIEW.md",
+      "sha256": "40645f8dc99781c94b5c47c122bf8d45b7c329f06056be444ef57ae7433b5928",
+      "kind": "independent caption and native dropdown review"
+    },
+    {
+      "path": "tools/exoboot/connect/review/POPUP_REFRESH_SOURCE_REVIEW.md",
+      "sha256": "07cdf85ec0e059806c3c6e44f2c8124676986968e061ac17627ed6c2c157bc19",
+      "kind": "scoped root native-list source review"
+    },
+    {
+      "path": "tools/exoboot/connect/review/CONNECT_POPUP_PEER_REVIEW.md",
+      "sha256": "4661e9ff445718ccb8729608e3b9caa1919c0ba07b204490983d418fabc89f8a",
+      "kind": "independent native-list transaction/source review"
     }
   ],
   "closed_findings": [
     "CUI-01: short-work-area overlap closed by independent source reread of app.cpp e57fa411eb61bb0509918e3f7a7f62453a8745a354324794373d0ef9f0cb00ca",
-    "Native checkbox/combo visual parity: reviewed semantic painting, native role/keyboard behavior retained; runtime pending."
+    "Native checkbox/combo visual parity: reviewed semantic painting, native role/keyboard behavior retained; runtime pending.",
+    "Native Button HWND semantic caption names; separate unchanged symbol painting; resize and tray recreation name refresh.",
+    "Open native ComboBox owns Escape before application close; original native message dispatch exactly once.",
+    "Observer updates no longer rebind HWND selection/layout during an open native dropdown.",
+    "Native open-list draft commits only on SELENDOK after close; Cancel and late SELCHANGE cannot persist cancelled draft."
   ],
   "compile_started_at_record": false,
   "runtime_tests_passed": false,
   "physical_device_acceptance": false,
   "limitations": [
-    "Native Windows UIA, actual closed/popup ComboBox paint, DPI, tray, flyout and gateway fixture execution remain separate acceptance steps.",
-    "No physical console or device authorization is established by this build gate."
+    "Actual Windows must confirm both dropdowns stay open across observer updates, Cancel restores selection, explicit commit and Tab work.",
+    "No physical device, live gateway or taskbar/OS setting qualification is established by a source gate."
   ],
-  "parent_source_approval": "Root independently read app.cpp 0237817a838c2aa90a2273ab8ffd393762a3d94ea71f18214dbbf907051db324 and authorized fresh freeze/build after desktop peer closure, now present.",
-  "supersedes_gate_sha256": "ce1b09cfa1a72934871e3f87aa57934f8706ff6b458861ca955381c9e26b8b82"
+  "parent_source_approval": "Root reviewed exact f8ff8ee5 presentation delta and independent popup review. Isolated attempts05/06 server build authorized after every frozen input and review hash passes.",
+  "supersedes_gate_sha256": "9d2561bc14aa3e6afef22cf156aebd27d152be3f0c46bd36bca1fe2b0baae991",
+  "file_set_digest_format": "SHA-256 of UTF-8 JSON(files, sort_keys=True, separators=(comma,colon))"
 }

@@ -1,52 +1,32 @@
 {
-  "schema": 1,
-  "product": "Exoboot Connect",
-  "version": "0.1.0",
-  "current_attempt": "attempt02",
-  "source_sha256": "0237817a838c2aa90a2273ab8ffd393762a3d94ea71f18214dbbf907051db324",
-  "gate_sha256": "80b935604655c45bcbf00551ad7741709033fe692488a1c14e4239cb9a2ed2b4",
+  "status": "PASS_BUILD_AND_REPRODUCIBILITY",
+  "current_attempt": "attempt05",
+  "repeat_attempt": "attempt06",
+  "source_gate_sha256": "c12568163efe5cc3ed9a536cd20192498698df71a9074805ff0a19d5d93e88bb",
+  "source_file_set_digest": "8850fd3dad94bfaec357e2ef25b0d88d5003d2a87bc46a041c1e89353fa72aae",
+  "app_source_sha256": "f8ff8ee52e3f026f67bbae10dfe814e72a567ed38a5f7a66b81eb274263cc915",
+  "source_base_commit": "46b741f4f51efd6525c22e1aa53caa2538a34815",
   "artifacts": [
     {
-      "path": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r02/build/attempt02/ExobootConnect.exe",
-      "bytes": 1469440,
-      "sha256": "c5d54ac09ee233f2939b84fa859e0ec314d1fa88ff1898aee70f553086e783c4",
-      "format": "PE32+ x86_64"
+      "bytes": 1470976,
+      "sha256": "ba5804546a9bd42b3900e30f444229b8f6a08d9e82219d41a5ff36ca9dfcc851",
+      "format": "PE32+ x86_64",
+      "name": "ExobootConnect.exe"
     },
     {
-      "path": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r02/build/attempt02/ExobootConnectTests.exe",
       "bytes": 1511424,
       "sha256": "a378b709800d3ce25efddf1d404e60c05ba017244804496009949693b2c77008",
-      "format": "PE32+ x86_64"
+      "format": "PE32+ x86_64",
+      "name": "ExobootConnectTests.exe"
     }
   ],
-  "build_result_sha256": "e91f36634f0a24f7df2d1c02c03475edecfb4b418e8e0bbf27a8419c506a943b",
-  "windows_execution": false,
-  "physical_device_acceptance": false,
-  "native_fixture_result": {
-    "gate_sha256": "90cf914bdcdce679981a6f062abbe0ef6fdd25693b9c8aa25dc60a3969efc429",
-    "verified_files": 19,
-    "command": [
-      "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/wrappers/cc",
-      "-std=c11",
-      "-O2",
-      "-Wall",
-      "-Wextra",
-      "-Werror",
-      "tests/test_exoboot_visual_r02.c",
-      "design/exoboot-ui-r02/native/vector_cache.c",
-      "design/exoboot-ui-r02/native/zephyr_view.c",
-      "-o",
-      "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r02/native-fixture/test_exoboot_visual_r02"
-    ],
-    "environment": {
-      "PATH": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/wrappers:/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
-      "LD_LIBRARY_PATH": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu:/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu/pulseaudio:/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib"
-    },
-    "device_operations": false,
-    "windows_execution": false,
-    "compile_exit": 0,
-    "test_exit": 0,
-    "test_binary_sha256": "04fbb56f2cad6a11301508639a8900a0717ed409600a00464b014aa4b946df0a",
-    "status": "PASS_SYNTHETIC_FIXTURE"
-  }
+  "reproducibility": "server-build/attempt05-06/attempt05-06-reproducibility.json",
+  "previous_builds": [
+    "server-build/attempt01",
+    "server-build/attempt02",
+    "server-build/attempt03-04"
+  ],
+  "current_build_proofs": "server-build/attempt05-06",
+  "windows_qualification": "windows-r02/CONNECT_WINDOWS_QA.md",
+  "physical_device_acceptance": false
 }

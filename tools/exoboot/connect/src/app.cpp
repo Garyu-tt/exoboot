@@ -28,7 +28,7 @@
 namespace exoboot::connect {
 namespace {
 constexpr wchar_t kClassName[]=L"ExobootConnect.R02.Window";
-constexpr UINT kResultMessage=WM_APP+61,kTrayMessage=WM_APP+62,kFocusMessage=WM_APP+63;
+constexpr UINT kResultMessage=WM_APP+61,kTrayMessage=WM_APP+62,kFocusMessage=WM_APP+63,kComboCloseMessage=WM_APP+64;
 constexpr UINT_PTR kUiTimer=1;
 constexpr float kBodyTop=152.f,kFooterSpace=40.f;
 enum : int { kNavHome=100,kNavDevices,kNavHistory,kNavSettings,kOpen=200,kRefresh,kHelp,kUrl,kSaveUrl,kGuest,kNotifications,kAutostart,kTheme,kLanguage,kClear,kMinimize,kMaximize,kClose,kTrayExit=300,kTrayShow,kTrayOpen,kTraySettings,kTrayPause };
@@ -78,6 +78,8 @@ class App final {
     HINSTANCE instance_;HWND window_{};bool offline_{},background_{},paused_{},quitting_{},tray_{},flyout_{};
     RECT normal_bounds_{};unsigned normal_page_{};
     bool autostart_{},previously_online_{},syncing_{},high_contrast_{};unsigned page_{};UINT dpi_{96},taskbar_created_{},show_message_{};
+    struct ComboEdit {bool active{},accepted{};LRESULT value{CB_ERR};};
+    ComboEdit combo_edits_[2]{};
     float scale_{1.f},width_{680.f},height_{620.f};
     float scroll_{},scroll_max_{},content_height_{},drag_offset_{};bool dragging_{};
     Preferences prefs_;std::wstring warning_,footer_;
@@ -153,7 +155,14 @@ public:
         MSG message{};BOOL result{};
         while((result=GetMessageW(&message,nullptr,0,0))>0){
             if(message.message==WM_KEYDOWN&&message.wParam==VK_F5){observer_.request();continue;}
-            if(message.message==WM_KEYDOWN&&message.wParam==VK_ESCAPE&&IsWindowVisible(window_)){SendMessageW(window_,WM_CLOSE,0,0);continue;}
+            if(message.message==WM_KEYDOWN&&message.wParam==VK_ESCAPE&&IsWindowVisible(window_)){
+                const HWND focused=GetFocus();bool dropdown=false;
+                for(int id:{kTheme,kLanguage}){const HWND combo=control(id);
+                    if(combo&&(focused==combo||IsChild(combo,focused))&&SendMessageW(combo,CB_GETDROPPEDSTATE,0,0)){dropdown=true;break;}}
+                // The native dropdown owns Escape until it has cancelled its list.
+                if(dropdown){TranslateMessage(&message);DispatchMessageW(&message);continue;}
+                SendMessageW(window_,WM_CLOSE,0,0);continue;
+            }
             if(message.message==WM_KEYDOWN&&scroll_max_>0){const HWND focus=GetFocus();const bool native=focus==control(kUrl)||focus==control(kTheme)||focus==control(kLanguage)||focus==device_list_||focus==history_list_;
                 if(!native){const float step=std::max(44.f,body_height()-44.f);if(message.wParam==VK_PRIOR){set_scroll(scroll_-step);continue;}if(message.wParam==VK_NEXT){set_scroll(scroll_+step);continue;}if(message.wParam==VK_HOME){set_scroll(0);continue;}if(message.wParam==VK_END){set_scroll(scroll_max_);continue;}}}
             if(!IsDialogMessageW(window_,&message)){TranslateMessage(&message);DispatchMessageW(&message);}
@@ -285,6 +294,9 @@ private:
     }
     unsigned phase_color()const{return high_contrast_?palette_.text:view_.phase==Phase::Ready?palette_.mint:view_.phase==Phase::AccessDenied||view_.phase==Phase::GatewayError?palette_.danger:view_.phase==Phase::Unsupported||view_.phase==Phase::Reconnecting?palette_.warning:palette_.accent;}
     void update_text(){
+        // Receive continues to update the authoritative model and Open admission.
+        // Rebinding HWNDs/font/layout while a native list is open cancels that list.
+        if(combo_edits_[0].active||combo_edits_[1].active){update_tray();InvalidateRect(window_,nullptr,FALSE);return;}
         syncing_=true;
         SetWindowTextW(title_,L"Exoboot Connect");SetWindowTextW(subtitle_,tr(L"Связь с существующей сессией",L"A connection to your existing session"));
         const wchar_t* ru[]={L"Состояние",L"Устройства",L"Уведомления",L"Настройки"};const wchar_t* en[]={L"Status",L"Devices",L"Notifications",L"Settings"};
@@ -308,10 +320,9 @@ private:
         SetWindowTextW(theme_label_,tr(L"Тема",L"Theme"));SetWindowTextW(language_label_,tr(L"Язык",L"Language"));
         SetWindowTextW(settings_note_,offline_?tr(L"Автономная проверка: настройки действуют только в этом окне. Закрытие завершает Connect; внешний доступ отключён.",L"Offline validation: settings apply to this window only. Closing exits Connect; external access is disabled."):
             tr(L"Стандартное уведомление Windows открывает Connect. Веб-интерфейс открывается отдельной кнопкой после проверки сессии. Закрытие окна оставляет Connect в трее.",L"Standard Windows notifications open Connect. A separate button opens the Web console after checking the session. Closing keeps Connect in the tray."));
-        SetWindowTextW(control(kMinimize),L"−");SetWindowTextW(control(kMaximize),IsZoomed(window_)?L"❐":L"□");SetWindowTextW(control(kClose),L"×");
+        caption_names();
         if(accessibility_){
             const auto name=[&](int id,const wchar_t* text){accessibility_->SetHwndPropStr(control(id),OBJID_CLIENT,CHILDID_SELF,PROPID_ACC_NAME,text);};
-            name(kMinimize,tr(L"Свернуть окно",L"Minimize window"));name(kMaximize,IsZoomed(window_)?tr(L"Восстановить окно",L"Restore window"):tr(L"Развернуть окно",L"Maximize window"));name(kClose,offline_||!tray_?tr(L"Закрыть Connect",L"Close Connect"):tr(L"Скрыть в трей",L"Hide to tray"));
             name(kUrl,tr(L"Адрес существующего локального gateway",L"Existing local gateway address"));name(kTheme,tr(L"Тема Connect",L"Connect theme"));name(kLanguage,tr(L"Язык Connect",L"Connect language"));
             accessibility_->SetHwndPropStr(device_list_,OBJID_CLIENT,CHILDID_SELF,PROPID_ACC_NAME,tr(L"Обнаруженные интерфейсы Exoboot",L"Discovered Exoboot interfaces"));
             accessibility_->SetHwndPropStr(history_list_,OBJID_CLIENT,CHILDID_SELF,PROPID_ACC_NAME,tr(L"История состояния Connect",L"Connect state history"));
@@ -396,8 +407,39 @@ private:
             L"Connect читает сведения Windows и состояние уже работающего gateway.\n\nУкажите его адрес http://127.0.0.1:PORT/. Gateway должен владеть единственным USB-сеансом и существующим ключом MEAPI. Не запускайте второй клиент управления той же консолью.\n\nConnect не устанавливает драйверы, не запускает Python и не выполняет сопряжение. Если gateway отсутствует, этот компонент требуется подготовить отдельно. В гостевом режиме доступен только статус.\n\nСистемное уведомление открывает Connect. Кнопка «Открыть Exoboot» заново проверяет текущую сессию. В обычном режиме закрытие окна оставляет трей. Выход завершает только Connect.",
             L"Connect reads Windows metadata and the status of an existing gateway.\n\nEnter its http://127.0.0.1:PORT/ address. The gateway must own the single USB session and an existing MEAPI key. Do not run a second control client for that console.\n\nConnect installs no driver, launches no Python and performs no pairing. If no gateway is available, that component must be prepared separately. Guest mode provides status only.\n\nA system notification opens Connect. The Open Exoboot button rechecks the current session. In normal mode, closing keeps the tray. Exit stops only Connect."),L"Exoboot Connect",MB_OK|MB_ICONINFORMATION);
     }
+    void commit_combo(int id,LRESULT value){
+        if(id==kTheme&&value>=0&&value<=2){
+            const Theme next=value==0?Theme::Dark:value==1?Theme::Light:Theme::System;
+            if(next==prefs_.theme)return;prefs_.theme=next;save();theme();update_text();
+        }else if(id==kLanguage&&value>=0&&value<=1){
+            const Language next=value==0?Language::Russian:Language::English;
+            if(next==prefs_.language)return;prefs_.language=next;save();list_inventory();update_text();
+        }
+    }
+    void finish_combo_edits(){
+        for(int i=0;i<2;++i)if(combo_edits_[i].active&&SendMessageW(control(i==0?kTheme:kLanguage),CB_GETDROPPEDSTATE,0,0))return;
+        const ComboEdit edits[]={combo_edits_[0],combo_edits_[1]};
+        combo_edits_[0]={};combo_edits_[1]={};
+        for(int i=0;i<2;++i)if(edits[i].active&&edits[i].accepted)commit_combo(i==0?kTheme:kLanguage,edits[i].value);
+        update_text();
+    }
     void command(int id,int code){
         if(syncing_)return;
+        if(id==kTheme||id==kLanguage){
+            auto& edit=combo_edits_[id==kTheme?0:1];
+            if(code==CBN_DROPDOWN){edit={true,false,CB_ERR};return;}
+            if(code==CBN_SELENDOK){
+                if(edit.active){edit.accepted=true;edit.value=SendMessageW(control(id),CB_GETCURSEL,0,0);}
+                else commit_combo(id,SendMessageW(control(id),CB_GETCURSEL,0,0));
+                PostMessageW(window_,kComboCloseMessage,0,0);return;
+            }
+            if(code==CBN_SELENDCANCEL){edit.accepted=false;return;}
+            // SELCHANGE may arrive after CLOSEUP: keep the transaction until
+            // this posted message runs, so a cancelled draft cannot be saved.
+            if(code==CBN_CLOSEUP){PostMessageW(window_,kComboCloseMessage,0,0);return;}
+            if(code==CBN_SELCHANGE&&!edit.active)commit_combo(id,SendMessageW(control(id),CB_GETCURSEL,0,0));
+            return;
+        }
         if(id>=kNavHome&&id<=kNavSettings&&code==BN_CLICKED){page_=static_cast<unsigned>(id-kNavHome);scroll_=0;update_text();return;}
         switch(id){
         case kOpen:if(code==BN_CLICKED)request_open();break;case kRefresh:if(code==BN_CLICKED&&!offline_&&!paused_)observer_.request();break;
@@ -409,8 +451,6 @@ private:
         case kNotifications:if(code==BN_CLICKED){prefs_.notifications=SendMessageW(control(kNotifications),BM_GETCHECK,0,0)==BST_CHECKED;save();if(!prefs_.notifications)remove_balloon();update_text();}break;
         case kAutostart:if(code==BN_CLICKED){if(offline_||prefs_.guest){update_text();break;}const bool enabled=SendMessageW(control(kAutostart),BM_GETCHECK,0,0)==BST_CHECKED;std::wstring error;
             if(!WriteAutostart(enabled,error))footer_=error;autostart_=ReadAutostart();update_text();}break;
-        case kTheme:if(code==CBN_SELCHANGE){const auto value=SendMessageW(control(kTheme),CB_GETCURSEL,0,0);prefs_.theme=value==0?Theme::Dark:value==1?Theme::Light:Theme::System;save();theme();update_text();}break;
-        case kLanguage:if(code==CBN_SELCHANGE){prefs_.language=SendMessageW(control(kLanguage),CB_GETCURSEL,0,0)==0?Language::Russian:Language::English;save();list_inventory();update_text();}break;
         case kClear:if(code==BN_CLICKED){history_.clear();SendMessageW(history_list_,LB_RESETCONTENT,0,0);update_text();}break;
         case kMinimize:if(code==BN_CLICKED){if(flyout_)show();ShowWindow(window_,SW_MINIMIZE);}break;
         case kMaximize:if(code==BN_CLICKED){if(flyout_)show();ShowWindow(window_,IsZoomed(window_)?SW_RESTORE:SW_MAXIMIZE);update_text();}break;
@@ -581,19 +621,31 @@ private:
         if(saved)RestoreDC(item.hDC,saved);
         return true;
     }
+    void caption_names(){
+        if(!control(kMinimize))return;
+        // Native UIA's button provider reads HWND text, not every MSAA override.
+        // Keep semantic text on the real control and paint its symbol separately.
+        SetWindowTextW(control(kMinimize),tr(L"Свернуть окно",L"Minimize window"));
+        SetWindowTextW(control(kMaximize),IsZoomed(window_)?tr(L"Восстановить окно",L"Restore window"):tr(L"Развернуть окно",L"Maximize window"));
+        SetWindowTextW(control(kClose),offline_||!tray_?tr(L"Закрыть Connect",L"Close Connect"):tr(L"Скрыть в трей",L"Hide to tray"));
+    }
     LRESULT custom_draw(NMCUSTOMDRAW* draw){
-        if(high_contrast_)return CDRF_DODEFAULT;
-        if(draw->dwDrawStage!=CDDS_PREPAINT)return CDRF_DODEFAULT;const int id=GetDlgCtrlID(draw->hdr.hwndFrom);
+        const int id=GetDlgCtrlID(draw->hdr.hwndFrom);
+        const bool caption=id==kMinimize||id==kMaximize||id==kClose;
+        if(high_contrast_&&!caption)return CDRF_DODEFAULT;
+        if(draw->dwDrawStage!=CDDS_PREPAINT)return CDRF_DODEFAULT;
         const bool nav=id>=kNavHome&&id<=kNavSettings;const bool selected=nav&&static_cast<unsigned>(id-kNavHome)==page_;
         const bool enabled=IsWindowEnabled(draw->hdr.hwndFrom)!=FALSE;unsigned bg=selected?palette_.active:(draw->uItemState&CDIS_HOT)?palette_.surface:palette_.base;
         HBRUSH fill=CreateSolidBrush(Gdi(bg));FillRect(draw->hdc,&draw->rc,fill);DeleteObject(fill);
         SetBkMode(draw->hdc,TRANSPARENT);SetTextColor(draw->hdc,Gdi(enabled?palette_.text:palette_.muted));auto previous=SelectObject(draw->hdc,font_);
-        wchar_t text[256]{};GetWindowTextW(draw->hdr.hwndFrom,text,256);RECT area=draw->rc;InflateRect(&area,-6,-3);DrawTextW(draw->hdc,text,-1,&area,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS|DT_NOPREFIX);SelectObject(draw->hdc,previous);
+        wchar_t text[256]{};GetWindowTextW(draw->hdr.hwndFrom,text,256);
+        const wchar_t* visual=id==kMinimize?L"−":id==kMaximize?(IsZoomed(window_)?L"❐":L"□"):id==kClose?L"×":text;
+        RECT area=draw->rc;InflateRect(&area,-6,-3);DrawTextW(draw->hdc,visual,-1,&area,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS|DT_NOPREFIX);SelectObject(draw->hdc,previous);
         if(selected||id==kOpen){HPEN pen=CreatePen(PS_SOLID,selected?2:1,Gdi(enabled?palette_.accent:palette_.border));auto old=SelectObject(draw->hdc,pen);MoveToEx(draw->hdc,draw->rc.left+6,draw->rc.bottom-2,nullptr);LineTo(draw->hdc,draw->rc.right-6,draw->rc.bottom-2);SelectObject(draw->hdc,old);DeleteObject(pen);}
         if(draw->uItemState&CDIS_FOCUS){InflateRect(&area,-2,-2);DrawFocusRect(draw->hdc,&area);}return CDRF_SKIPDEFAULT;
     }
     LRESULT handle(UINT message,WPARAM w,LPARAM l){
-        if(message==show_message_&&show_message_){show();return 0;}if(message==taskbar_created_&&taskbar_created_){tray_=false;add_tray();update_tray();return 0;}
+        if(message==show_message_&&show_message_){show();return 0;}if(message==taskbar_created_&&taskbar_created_){tray_=false;add_tray();update_tray();caption_names();return 0;}
         switch(message){
         case WM_NCCREATE:return DefWindowProcW(window_,message,w,l);
         case WM_CREATE:{
@@ -611,7 +663,7 @@ private:
             if(!IsZoomed(window_)){const int edge=std::max(5,static_cast<int>(6*scale_));RECT r{};GetClientRect(window_,&r);const bool left=p.x<edge,right=p.x>=r.right-edge,top=p.y<edge,bottom=p.y>=r.bottom-edge;
                 if(top&&left)return HTTOPLEFT;if(top&&right)return HTTOPRIGHT;if(bottom&&left)return HTBOTTOMLEFT;if(bottom&&right)return HTBOTTOMRIGHT;if(left)return HTLEFT;if(right)return HTRIGHT;if(top)return HTTOP;if(bottom)return HTBOTTOM;}
             if(p.y<static_cast<int>(90*scale_)&&p.x<static_cast<int>((width_-144)*scale_))return HTCAPTION;return HTCLIENT;}
-        case WM_SIZE:if(w!=SIZE_MINIMIZED){if(dragging_){dragging_=false;if(GetCapture()==window_)ReleaseCapture();}if(target_)target_->Resize(D2D1::SizeU(LOWORD(l),HIWORD(l)));layout();reveal(GetFocus());}return 0;
+        case WM_SIZE:if(w!=SIZE_MINIMIZED){caption_names();if(dragging_){dragging_=false;if(GetCapture()==window_)ReleaseCapture();}if(target_)target_->Resize(D2D1::SizeU(LOWORD(l),HIWORD(l)));layout();reveal(GetFocus());}return 0;
         case WM_DPICHANGED:{dpi_=HIWORD(w);scale_=static_cast<float>(dpi_)/96.f;const RECT r=fit_bounds(*reinterpret_cast<RECT*>(l));SetWindowPos(window_,nullptr,r.left,r.top,r.right-r.left,r.bottom-r.top,SWP_NOACTIVATE|SWP_NOZORDER);theme();refresh_icons();layout();reveal(GetFocus());return 0;}
         case WM_MOUSEWHEEL:if(scroll_max_>0){set_scroll(scroll_-static_cast<float>(GET_WHEEL_DELTA_WPARAM(w))*36.f/WHEEL_DELTA);return 0;}break;
         case WM_LBUTTONDOWN:if(scroll_max_>0){const float x=GET_X_LPARAM(l)/scale_,y=GET_Y_LPARAM(l)/scale_;const auto track=scroll_track(),thumb=scroll_thumb();
@@ -648,6 +700,7 @@ private:
         case WM_DEVICECHANGE:if(!offline_&&(w==DBT_DEVICEARRIVAL||w==DBT_DEVICEREMOVECOMPLETE||w==DBT_DEVNODES_CHANGED))observer_.request();return TRUE;
         case kResultMessage:receive();return 0;
         case kFocusMessage:if(GetFocus()==reinterpret_cast<HWND>(w))reveal(reinterpret_cast<HWND>(w));return 0;
+        case kComboCloseMessage:finish_combo_edits();return 0;
         case WM_TIMER:if(w==kUiTimer){const auto before=view_.phase;view_=Reduce(inputs(),observation_);if(before!=view_.phase)update_text();}return 0;
         case kTrayMessage:{const UINT event=LOWORD(l);if(event==WM_CONTEXTMENU||event==WM_RBUTTONUP)tray_menu();else if(event==NIN_BALLOONUSERCLICK){show();if(!offline_&&!paused_)observer_.request();}else if(event==NIN_SELECT||event==NIN_KEYSELECT||event==WM_LBUTTONUP)show_flyout();return 0;}
         case WM_CLOSE:open_intent_.reset();if(tray_&&!quitting_&&!offline_){ShowWindow(window_,SW_HIDE);return 0;}DestroyWindow(window_);return 0;

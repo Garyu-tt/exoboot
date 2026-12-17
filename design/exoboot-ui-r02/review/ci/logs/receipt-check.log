@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "scope": "read-only exact source/receipt check",
+  "mode": "repository",
+  "metadata_files": 5,
+  "protected_source_and_history": 10,
+  "strict_hash_size_workflow_structure_preserved": true,
+  "runtime_digests_unchanged": true,
+  "historical_physical_receipts_preserved": true,
+  "source_commit": "e510e3dcff6d56fe66c7f26324c48ed9780f37b6",
+  "source_tree": "d28c711cb53e2a608f0c6fc16971532fcba4e84d"
+}

@@ -14,7 +14,7 @@
 | Existing Nyx regressions | 35 route checks and 46 Obsidian checks passed | `review/legacy-visual/`; three obsolete visual expectations updated after independent review, other assertions retained |
 | Nyx target | Reviewed ARM build exit 0 | `review/nyx-build-status.json` and full log; binary 745,261 bytes |
 | Companion Windows target | Two independent clean server builds exit 0; all eight output executables byte-identical | Companion `review/R02-reproducibility.json`, both logs/status files |
-| Connect Windows target | Final semantic-control revision compiled successfully | `tools/exoboot/connect/review/server-build/attempt02`; separate Windows receipt |
+| Connect Windows target | Final native-control/caption/dropdown revision; two clean builds byte-identical | `tools/exoboot/connect/review/server-build/attempt05-06`; separate Windows receipt |
 | Exodus | Host navigation fixture and SDL dummy smoke passed; two-directory NRO/ELF reproduction passed | Separate EXODUSx1 `docs/visual-r02` receipts |
 
 Web checks cover original root/page identities, actual live control identities,
@@ -33,7 +33,7 @@ review records are retained as point-in-time gates, not rewritten as test report
 | Artifact | Bytes | SHA-256 |
 | --- | ---: | --- |
 | ExobootCompanion.exe | 1,814,528 | `cf8d7fa114d6ba2a963bef6f247bc4a3f771d37c3cf924c535576335a8e7cedf` |
-| ExobootConnect.exe | 1,469,440 | `c5d54ac09ee233f2939b84fa859e0ec314d1fa88ff1898aee70f553086e783c4` |
+| ExobootConnect.exe | 1,470,976 | `ba5804546a9bd42b3900e30f444229b8f6a08d9e82219d41a5ff36ca9dfcc851` |
 | ZephyrHostPanel.exe | 102,912 | `16a40e383c51eaaa06c3e60f91b910f5e4f639ada7862cf19963980e90111af5` |
 | nyx.bin | 745,261 | `a5b71604a7dcaa3f32c5f2e4105be5e41d172388a1e612fbbc5ec9c107b97cc8` |
 | Exodus NRO | 9,465,912 | `6e04317abcfa9237a06195c093f534c1725d40f1235a6abab3a12d8c5dd41b28` |

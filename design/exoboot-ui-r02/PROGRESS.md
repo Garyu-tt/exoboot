@@ -32,8 +32,11 @@ runtime screenshots and exact validation results are recorded separately.
 - Existing route and Obsidian regression suites passed: 35 + 46. Three obsolete
   visual expectations were corrected after independent review; no assertions
   were skipped, no golden boot frames changed, no production source changed.
-- The final Connect shared-control-paint revision built successfully:
-  1,469,440 bytes, SHA-256 `c5d54ac09ee233f2939b84fa859e0ec314d1fa88ff1898aee70f553086e783c4`.
+- The final Connect caption/dropdown-stability revision built twice identically:
+  1,470,976 bytes, SHA-256 `ba5804546a9bd42b3900e30f444229b8f6a08d9e82219d41a5ff36ca9dfcc851`.
+  Exact-source review preceded each changed build. Windows evidence separates
+  the earlier 498-check suite/UI passes from the latest binary; new physical
+  popup/tray checks require a released mouse button and are not inferred.
 - Companion compiled twice in separate clean directories. All eight outputs were
   byte-identical. The new 1,814,528-byte EXE has SHA-256
   `cf8d7fa114d6ba2a963bef6f247bc4a3f771d37c3cf924c535576335a8e7cedf`.
@@ -56,3 +59,19 @@ old EXE/build evidence does not validate these new visual sources. The current
 R02 receipts explicitly identify the new inputs and outputs. No Switch
 flash, device command, new console authentication or hardware acceptance has
 occurred in this visual lane.
+
+## Review corrections and CI reproduction
+
+- Actual Windows execution found caption UIA glyph names, Escape preempting a
+  native dropdown, and observer-driven layout closing an open list. Scoped
+  reviewed corrections preserve semantic HWND names and native draft/accept/
+  cancel behavior while state observation and Open admission remain active.
+- The inherited MEAPI negative test now reuses the exact denied-sentinel fix
+  from PR272; production command IDs and dispatch are unchanged.
+- Five Nyx profiles were rebuilt twice from the exact reviewed source. All ten
+  images match within their pairs. Strict workflow SHA/size checks were updated
+  to these receipts, with historical physical hashes retained separately.
+- Exodus PR428 corrected two isolated build fixtures and passed both complete
+  Actions workflows on head 05437946dfe9ac1b08d72346bc204d9fa29d69ed.
+- Final published-head Actions and Windows input availability are reported in
+  delivery receipts; this source record does not predict a future result.

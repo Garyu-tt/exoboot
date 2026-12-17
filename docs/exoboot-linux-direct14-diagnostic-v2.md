@@ -8,11 +8,20 @@ asset digest and strict content verifier remain unchanged.
 
 The diagnostic asset contract pins the 2 MiB progress runtime to SHA-256
 `f14742d0fb014d0a3486f9ed3d4cf4c3136b5c98a6f9d579dc34e2207a52ecb6`.
-The corresponding 628,981-byte diagnostic Nyx image is pinned to SHA-256
-`dc06e5c52ecf5bd24f392a097f2361aeea1b908a120c0784fe6220e6083f10c6`.
+For the reviewed R02 source state, the corresponding 769,029-byte diagnostic
+Nyx image is pinned to SHA-256
+`e5e0815d04ffde2625fecc7b9cfddd3e8290d7e81ecd5b599eeae39413efa24c`.
 For comparison, the standard runtime remains pinned to
 `70cfe0f3896bd819ea04165d2196bbe4f6db4b926559a72d920ac00c20a1511f`,
-and the standard profile-14 Nyx image remains byte-identical with SHA-256
+and the 768,269-byte standard profile-14 Nyx image is pinned to SHA-256
+`b05d1a5a4500880ea30186a513e26fd2a4b6bb9bfde7df40f4044a9736056166`.
+Two independent clean builds reproduced each current R02 image. These are
+build-only receipts: the R02 artifacts have not been physically qualified
+and do not replace the receipt of an earlier hardware trial.
+
+For provenance, the earlier 628,981-byte diagnostic receipt remains
+`dc06e5c52ecf5bd24f392a097f2361aeea1b908a120c0784fe6220e6083f10c6`;
+the earlier standard profile-14 receipt remains
 `ae23c9819c1462de7009da6701b75e59821eeeb0bdecf9b479c025f250f97617`.
 
 The image is build-gated by the non-confirming A/B trial hold and checked

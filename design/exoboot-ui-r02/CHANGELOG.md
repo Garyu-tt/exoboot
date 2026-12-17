@@ -17,3 +17,13 @@
 - Preserved actual update checks, consent semantics and owner theme boundaries.
 - Kept physical hardware, low-level boot/Skrillex work and active backend branches
   outside this frontend change set.
+
+### Acceptance corrections
+
+- Preserved SVG/control identities and fixed narrow Russian labels in real Web rendering.
+- Corrected native caption accessibility, native dropdown Escape, and open-list
+  stability across observer refreshes; cancellation no longer persists a draft.
+- Reused the existing PR272 negative-test sentinel and refreshed strict firmware
+  build receipts after ten reproducible builds, preserving physical history.
+- Corrected Exodus build-fixture inputs without changing production logic.
+- Added exact-source build, reproduction and per-binary Windows qualification receipts.

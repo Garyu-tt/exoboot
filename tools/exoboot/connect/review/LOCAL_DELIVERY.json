@@ -1,11 +1,9 @@
 {
-  "local_file": "/workspace/scratch/3eb8805dcb6e/deliverables/visual-r02/windows/ExobootConnect.exe",
-  "bytes": 1469440,
-  "sha256": "c5d54ac09ee233f2939b84fa859e0ec314d1fa88ff1898aee70f553086e783c4",
-  "server_file": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r02/build/attempt02/ExobootConnect.exe",
-  "compressed_sha256": "ddcabd3c473b6d347d3adecc4e3a41f7664a0aa0abfe929ad59990faad69f7ae",
-  "individually_verified_chunks": 8,
-  "server_match": true,
-  "frozen_inputs_still_match": 22,
-  "windows_executed_by_build_lane": false
+  "filename": "ExobootConnect.exe",
+  "bytes": 1470976,
+  "sha256": "ba5804546a9bd42b3900e30f444229b8f6a08d9e82219d41a5ff36ca9dfcc851",
+  "build_attempt": "attempt05",
+  "repeated_build_attempt": "attempt06",
+  "reproduction_status": "PASS_BYTE_IDENTICAL",
+  "source_gate_sha256": "c12568163efe5cc3ed9a536cd20192498698df71a9074805ff0a19d5d93e88bb"
 }
