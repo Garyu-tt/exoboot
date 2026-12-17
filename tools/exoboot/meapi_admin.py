@@ -225,26 +225,42 @@ class Client:
                 not 1<=limit<=32 or not 0<=anchor<=0xffffffff or (not age and anchor)):
             raise ValueError("invalid telemetry history request")
         return decode_history(self.request(words(0x21d,ident,age,limit,anchor)),ident,limit)
-    def ld16_reservations(self):
-        """Read the eight T210B01 reservation slots in hardware order."""
-        st,version,size,data=self.request(words(0x226))
-        if (st,version,size)!=(0,1,152) or len(data)!=152:
+    def ld16_reservations(self,observation=False):
+        """Read the T210B01 slots in hardware order. V2 only observes state."""
+        expected,length=(2,160) if observation else (1,152)
+        st,version,size,data=self.request(words(0x226,2) if observation else words(0x226))
+        if (st,version,size)!=(0,expected,length) or len(data)!=length:
             raise ValueError("invalid LD16 reservation envelope")
         schema,chip,device_ms,dram_mib,slots,flags=struct.unpack_from("<6I",data)
-        if (schema,chip,slots,flags)!=(1,2,8,0) or dram_mib not in (4096,8192):
+        if (schema,chip,slots,flags)!=(expected,2,8,0) or dram_mib not in (4096,8192):
             raise ValueError("invalid LD16 reservation header")
         base=0x80000000
         limit=base+(dram_mib<<20)
+        names=("VPR","SEC","MTS","GEN1","GEN2","GEN3","GEN4","GEN5")
+        if observation:
+            base_mask,busy_mask=struct.unpack_from("<II",data,152)
+            if base_mask & ~0xff or busy_mask & ~0x1f:
+                raise ValueError("invalid LD16 observation masks")
         reservations=[]
-        for i,name in enumerate(("VPR","SEC","MTS","GEN1","GEN2","GEN3","GEN4","GEN5")):
+        for i,name in enumerate(names):
             begin,end=struct.unpack_from("<QQ",data,24+16*i)
             unit=1<<20 if i<3 else 1<<17
             if (begin or end) and (not base<=begin<end<=limit or
                     begin%unit or end%unit or end-begin>4095*unit):
                 raise ValueError(f"invalid LD16 reservation {name}")
+            if observation and begin and not (base_mask & (1<<i)):
+                raise ValueError(f"missing LD16 base bit for {name}")
             reservations.append(dict(name=name,begin=begin,end=end))
-        return dict(version=schema,chip=chip,device_ms=device_ms,dram_mib=dram_mib,
+        result=dict(version=schema,chip=chip,device_ms=device_ms,dram_mib=dram_mib,
                     slots=slots,flags=flags,reservations=reservations)
+        if observation:
+            busy_names=("ram_disk_active","sd_not_quiesced","emmc_not_quiesced",
+                        "ums_active","usb_dma_not_quiesced")
+            result.update(base_nonzero_mask=base_mask,busy_mask=busy_mask,
+                base_nonzero={name:bool(base_mask & (1<<i)) for i,name in enumerate(names)},
+                busy={name:bool(busy_mask & (1<<i)) for i,name in enumerate(busy_names)},
+                memory_ownership_verified=False,launch_authorized=False)
+        return result
     def pcie_evidence(self):
         st,version,size,data=self.request(words(0x20a))
         if version!=1 or size!=32 or len(data)!=32:
@@ -891,7 +907,9 @@ def main():
     s.add_parser("probe")
     s.add_parser("info")
     s.add_parser("telemetry-snapshot",help="read a complete telemetry sample as JSON")
-    s.add_parser("ld16-reservations",help="read T210B01 DRAM reservation ranges as JSON")
+    ld16=s.add_parser("ld16-reservations",help="read T210B01 DRAM reservation ranges as JSON")
+    ld16.add_argument("--observation",action="store_true",
+                      help="require v2 base and busy masks, without ownership or launch authorization")
     s.add_parser("pcie-evidence")
     s.add_parser("pcie-supplies")
     s.add_parser("pcie-readiness")
@@ -977,7 +995,7 @@ def main():
             print(json.dumps(c.telemetry_snapshot(),sort_keys=True))
         elif a.cmd=="ld16-reservations":
             import json
-            print(json.dumps(c.ld16_reservations(),sort_keys=True))
+            print(json.dumps(c.ld16_reservations(observation=a.observation),sort_keys=True))
         elif a.cmd=="pcie-evidence":
             import json
             print(json.dumps(c.pcie_evidence(),sort_keys=True))

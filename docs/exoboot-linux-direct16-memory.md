@@ -70,6 +70,25 @@ sampled size was zero. Masked reads could also give stable zeros. The
 client cannot select register addresses or infer free space. Preserve
 other owners and DMA exclusions independently.
 
+The optional `ld16-reservations --observation` sends the same opcode with
+one additional little-endian word (2). Require an explicit v2 response.
+The first 152 bytes have the v1 layout with version 2. Two little-endian
+words follow, bringing the total to 160 bytes.
+
+* `base_nonzero_mask` uses bits 0 through 7 in interval order. A set bit
+  reports a nonzero low or high base word even when the size was zero.
+  The interval still reads [0,0) for a disabled range. A clear bit cannot
+  distinguish a zero register from a masked read.
+* `busy_mask` uses bits 0 through 4 for an active RAM disk, SD still in
+  use, eMMC still in use, active UMS, and USB DMA still in use. The same
+  BDK checks used by the platform run before and after the two geometry
+  samples. A change or any unknown bit prevents publication.
+
+A live MEAPI session itself uses USB DMA. This query never shuts down
+drivers. A busy result can veto handoff. Even a zero mask cannot certify
+continuous ownership or authorize launch. Verify device retirement on the
+board after closing the transport and before handing control to the A57.
+
 ## ABI2 input page
 
 `exoboot/remote/linux_direct16.h` serializes a validated no-storage plan

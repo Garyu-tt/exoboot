@@ -65,6 +65,71 @@ class Admin(unittest.TestCase):
             client.ld16_reservations()
         client.request.assert_called_once_with(words(0x226))
 
+    def test_ld16_reservations_observation(self):
+        import json
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        names=("VPR","SEC","MTS","GEN1","GEN2","GEN3","GEN4","GEN5")
+        busy_names=("ram_disk_active","sd_not_quiesced","emmc_not_quiesced",
+                    "ums_active","usb_dma_not_quiesced")
+        for i in range(8):
+            # A disabled slot can retain a nonzero base register.
+            base_mask=(1<<i)|(1<<((i+1)%8))
+            busy_mask=1<<(i%5)
+            end=0x180000000
+            spans=[(0,0)]*8
+            spans[i]=(end-(1<<20 if i<3 else 1<<17),end)
+            data=words(2,2,123,4096,8,0)+b"".join(
+                struct.pack("<QQ",*span) for span in spans)+words(base_mask,busy_mask)
+            client.request=Mock(return_value=(0,2,160,data))
+            result=json.loads(json.dumps(client.ld16_reservations(observation=True)))
+            client.request.assert_called_once_with(words(0x226,2))
+            self.assertEqual(result,dict(version=2,chip=2,device_ms=123,dram_mib=4096,
+                slots=8,flags=0,reservations=[
+                    dict(name=n,begin=b,end=e) for n,(b,e) in zip(names,spans)],
+                base_nonzero_mask=base_mask,busy_mask=busy_mask,
+                base_nonzero={n:n in (names[i],names[(i+1)%8]) for n in names},
+                busy={n:n==busy_names[i%5] for n in busy_names},
+                memory_ownership_verified=False,launch_authorized=False))
+        for base_mask,busy_mask in ((0,0),(0xff,0x1f)):
+            data=words(2,2,0,8192,8,0)+bytes(128)+words(base_mask,busy_mask)
+            client.request=Mock(return_value=(0,2,160,data))
+            result=client.ld16_reservations(observation=True)
+            self.assertEqual(set(result["base_nonzero"].values()),{bool(base_mask)})
+            self.assertEqual(set(result["busy"].values()),{bool(busy_mask)})
+            self.assertIs(result["memory_ownership_verified"],False)
+            self.assertIs(result["launch_authorized"],False)
+
+    def test_ld16_reservations_observation_strict(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        data=words(2,2,0,4096,8,0)+bytes(136)
+        def reject(reply):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_reservations(observation=True)
+            client.request.assert_called_once_with(words(0x226,2))
+        for reply in ((1,2,160,data),(0,1,160,data),(0,2,152,data),
+                      (0,1,152,words(1)+data[4:152]),(0,2,160,data[:-1]),
+                      (0,2,160,data+b"\0")):
+            reject(reply)
+        for index,value in ((0,1),(1,1),(3,2048),(4,7),(5,1),
+                            (38,0x100),(38,0x80000000),(39,0x20),(39,0x80000000)):
+            reject((0,2,160,data[:4*index]+words(value)+data[4*index+4:]))
+        for i in range(8):
+            with self.subTest(slot=i):
+                bad=bytearray(data)
+                struct.pack_into("<QQ",bad,24+16*i,0x80000000,0x80100000)
+                struct.pack_into("<I",bad,152,0xff^(1<<i))
+                reject((0,2,160,bytes(bad)))
+                struct.pack_into("<I",bad,152,0xff)
+                struct.pack_into("<QQ",bad,24+16*i,0x80000001,0x80100000)
+                reject((0,2,160,bytes(bad)))
+        client.request=Mock(side_effect=ma.CommandRejected(0x226,(2,0,0,b"")))
+        with self.assertRaises(ma.CommandRejected):
+            client.ld16_reservations(observation=True)
+        client.request.assert_called_once_with(words(0x226,2))
+
     def test_telemetry_read_only_pages(self):
         calls=[]
         def request(body):

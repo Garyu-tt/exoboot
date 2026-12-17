@@ -21,6 +21,22 @@ static unsigned ab_stage_mounted(u8 *,u32,const u8 *,const struct ab_state *);
 #error "LD16 inventory requires its own non-confirming diagnostic build"
 #endif
 #include "meapi_linux_direct16_inventory.h"
+#include <storage/ramdisk.h>
+#include <storage/sd.h>
+#include <storage/emmc.h>
+#include <usb/usbd.h>
+/* Observe the same BDK predicates used by Profile13. Never retire an
+ * active driver here. The current MEAPI session itself owns USB DMA. */
+static uint32_t ld16_busy_mask(void)
+{
+    uint32_t busy = 0;
+    if (ram_disk_is_active()) busy |= EXO_LD16_BUSY_RAMDISK;
+    if (!sd_is_quiesced()) busy |= EXO_LD16_BUSY_SD;
+    if (!emmc_is_quiesced()) busy |= EXO_LD16_BUSY_EMMC;
+    if (usb_device_gadget_ums_is_active()) busy |= EXO_LD16_BUSY_UMS;
+    if (!usb_device_dma_is_quiesced()) busy |= EXO_LD16_BUSY_USB_DMA;
+    return busy;
+}
 static int ld16_sample_mc(uint32_t offset, uint32_t *out)
 {
     *out = MC(offset);
@@ -618,12 +634,13 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     switch(op){
 #ifdef EXO_LD16_INVENTORY
     case MA_LD16_RESERVATIONS:
-        if(n==4){
+        if(n==4||(n==8&&exo_cmd_get(q+4)==EXO_LD16_OBSERVATION_VERSION)){
             const u32 chip=(APB_MISC(APB_MISC_GP_HIDREV)>>4)&0xf;
-            const u32 bytes=exo_ld16_inventory(chip,get_tmr_ms(),ld16_sample_mc,
-                                               out,MEAPI_MUX_PAYLOAD-12);
+            const u32 version=n==4?EXO_LD16_INVENTORY_VERSION:EXO_LD16_OBSERVATION_VERSION;
+            const u32 bytes=exo_ld16_inventory_version(chip,get_tmr_ms(),version,
+                ld16_sample_mc,ld16_busy_mask,out,MEAPI_MUX_PAYLOAD-12);
             if(!bytes){*st=ML_DENIED;return 0;}
-            *st=ML_OK;*a=EXO_LD16_INVENTORY_VERSION;*b=bytes;return bytes;
+            *st=ML_OK;*a=version;*b=bytes;return bytes;
         }break;
 #endif
     case MA_TELEMETRY_SNAPSHOT:
