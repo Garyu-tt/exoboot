@@ -1,0 +1,184 @@
+{
+  "schema": "exoboot.l4t-asset-transport.v1",
+  "source_recovery_manifest": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/ram-host-recovery-20261217-0bc47633/manifest.json",
+  "source_recovery_manifest_sha256": "0b4fedd4b82a81485a3333fbcb98a11e79cd40751248702959577e51138ebd6d",
+  "archive": {
+    "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/ram-host-recovery-20261217-0bc47633/transfer/l4t49-verified-boot-assets.tar.gz",
+    "bytes": 10658971,
+    "sha256": "c7527a6d146c405f12222142164c137a6b2b0fdf10d91a075c0f8d65a5437e99",
+    "members": [
+      "stock-x1steamos/bl31.bin",
+      "stock-x1steamos/bl33.bin",
+      "stock-x1steamos/boot.scr",
+      "stock-x1steamos/nx-plat.dtimg",
+      "stock-x1steamos/uImage",
+      "stock-x1steamos/README_CONFIG.txt",
+      "evidence/kernel.config",
+      "evidence/boot-script.txt",
+      "evidence/usb-serial-mode-start",
+      "manifest.json"
+    ]
+  },
+  "excluded": [
+    "stock initramfs",
+    "stock /init",
+    "all common bootloader firmware",
+    "historical rescue ini"
+  ],
+  "base64_characters": 14211964,
+  "chunks": [
+    {
+      "file": "l4t49-assets.000.b64",
+      "characters": 480000,
+      "sha256": "d10a1e7226c133d435d4bfac92010c23fb95c5da957deedf99a94ed8a5cb893a"
+    },
+    {
+      "file": "l4t49-assets.001.b64",
+      "characters": 480000,
+      "sha256": "4bdfa4de080f00204ddde2ab1951df08da44e52ea4f62c5c1a4d4348e423688a"
+    },
+    {
+      "file": "l4t49-assets.002.b64",
+      "characters": 480000,
+      "sha256": "3e30fac4b5bcbc89d4b764563147b35b793b2ea3ea40eff3e630e25422651959"
+    },
+    {
+      "file": "l4t49-assets.003.b64",
+      "characters": 480000,
+      "sha256": "23816975a1a44057d79b13eed246eed800de921fe42061093374cea81224ab31"
+    },
+    {
+      "file": "l4t49-assets.004.b64",
+      "characters": 480000,
+      "sha256": "11f685cd5a933bb1e34699c4d6e78f81ba5f22fa19f0bf4b5ad23dfb1b2ab910"
+    },
+    {
+      "file": "l4t49-assets.005.b64",
+      "characters": 480000,
+      "sha256": "13697bc4d2de3df917ba288fb1c1e711e8041aecd3c295b59ec2baaf1b62dee1"
+    },
+    {
+      "file": "l4t49-assets.006.b64",
+      "characters": 480000,
+      "sha256": "264e5272f2ef666499cb2e9ec06060f28042dddb54640e11ab89164eda391710"
+    },
+    {
+      "file": "l4t49-assets.007.b64",
+      "characters": 480000,
+      "sha256": "8fccde2a7e0e0b4bd7eb6907301cf394b495fbd0afb56bda08510a0882fc99f8"
+    },
+    {
+      "file": "l4t49-assets.008.b64",
+      "characters": 480000,
+      "sha256": "9f4c0a76aca205923141b6d6cfda23da87ba86b218aa62d9089f41029c1e06ad"
+    },
+    {
+      "file": "l4t49-assets.009.b64",
+      "characters": 480000,
+      "sha256": "381949364a238b56db20da73b5c4d9453ec3f1cf5300b1da6eeeb5e7021e8017"
+    },
+    {
+      "file": "l4t49-assets.010.b64",
+      "characters": 480000,
+      "sha256": "1b6d557a501d51f8b8d3619401379fa45ca7d5cc726cd1227cfe976ea48b7b86"
+    },
+    {
+      "file": "l4t49-assets.011.b64",
+      "characters": 480000,
+      "sha256": "c891affc52ee3045a32ad1773f717ebef0f24dd8c30bdfd0455280f5635c4bcc"
+    },
+    {
+      "file": "l4t49-assets.012.b64",
+      "characters": 480000,
+      "sha256": "a093bb142a04c7b5495ff1106eba367a0f1b515b9ca6233e5e9efdc84ea8050d"
+    },
+    {
+      "file": "l4t49-assets.013.b64",
+      "characters": 480000,
+      "sha256": "8d2591fffc7408072444948e6dfd462171991513c8fec9e81660af3ff59552d9"
+    },
+    {
+      "file": "l4t49-assets.014.b64",
+      "characters": 480000,
+      "sha256": "02d02407c84fcea6a80ec3c494518990daaab1838626fe9adefc7de2e8b748fb"
+    },
+    {
+      "file": "l4t49-assets.015.b64",
+      "characters": 480000,
+      "sha256": "2d6b9db9b77a0659f791ab07ca464db9467b2b33ee02ace750301d92b72d43c0"
+    },
+    {
+      "file": "l4t49-assets.016.b64",
+      "characters": 480000,
+      "sha256": "e6c8311fc1cb81d336c3b1dbe40c31f1bc4083fbbc4a9b8894cb645b6d1f4011"
+    },
+    {
+      "file": "l4t49-assets.017.b64",
+      "characters": 480000,
+      "sha256": "04641301d284295eb1e3407e091eb8446ee9fa958a56b7f7ac493c6f0afd2225"
+    },
+    {
+      "file": "l4t49-assets.018.b64",
+      "characters": 480000,
+      "sha256": "ab4af4f5c7929cc0b669f3a11d163c7f079cbaa4e0f3b021d4eb16d51657d37b"
+    },
+    {
+      "file": "l4t49-assets.019.b64",
+      "characters": 480000,
+      "sha256": "6f4899784c5b15ffc52e435d639a0dd1ed1362dbe8b0949ff71db703ca8ee920"
+    },
+    {
+      "file": "l4t49-assets.020.b64",
+      "characters": 480000,
+      "sha256": "5a0b3189e0b0e8115bdebc659e71962291628f06ce181e0641e4e7b18cffff8a"
+    },
+    {
+      "file": "l4t49-assets.021.b64",
+      "characters": 480000,
+      "sha256": "d79988184fe6843130a4fa4fe4458f3678d2b0f24d4f079e49ddce2860bcab02"
+    },
+    {
+      "file": "l4t49-assets.022.b64",
+      "characters": 480000,
+      "sha256": "71d26a8a77fc4592741f1cc528aca30b7539a65ad3f9c799806eb461ce368006"
+    },
+    {
+      "file": "l4t49-assets.023.b64",
+      "characters": 480000,
+      "sha256": "3d97a4381a75a43ddcfdb1f4f95988076bf22b7e48557f3dc2a7efade11cf23c"
+    },
+    {
+      "file": "l4t49-assets.024.b64",
+      "characters": 480000,
+      "sha256": "cec4c88ed90174cfc57b576cb2aee1b525573910fc8db7f75a214346bf507e0a"
+    },
+    {
+      "file": "l4t49-assets.025.b64",
+      "characters": 480000,
+      "sha256": "80c6e1d51c5ea1be27ed4e7416fabcfbec11dfcdda04ff72b3f410c9a638ba17"
+    },
+    {
+      "file": "l4t49-assets.026.b64",
+      "characters": 480000,
+      "sha256": "47093b747d6361e2c602ceb4de5c19534ea1899274eb2b0aaddc917a92c3f576"
+    },
+    {
+      "file": "l4t49-assets.027.b64",
+      "characters": 480000,
+      "sha256": "1e9fbc03021df902eab3e5c0511459aade953889b25c186386f1e5dcf6f43e57"
+    },
+    {
+      "file": "l4t49-assets.028.b64",
+      "characters": 480000,
+      "sha256": "226d6f9732f2ee69fcb3c2b648ec96d2cc6c05a05444b16bfb1c059b6fedf761"
+    },
+    {
+      "file": "l4t49-assets.029.b64",
+      "characters": 291964,
+      "sha256": "c2ac02a2d9b5fa416fa433fe493893ea232cefc8c74aff0e9ac0ac6d86d2e8ad"
+    }
+  ],
+  "maximum_chunk_characters": 480000,
+  "validation": "tar member bytes equal verified sources; concatenated base64 strict decode equals archive",
+  "qualification": "Only assets and provenance; requires separate reviewed RAM initramfs and private prefix/INI. No deployment or physical launch performed."
+}
