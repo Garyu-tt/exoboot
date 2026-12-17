@@ -480,3 +480,34 @@ Use `EXTRA_CFLAGS=-DEXO_LD16_HANDOFF sh tools/check_sd_mount.sh KERNEL INITRAMFS
 for the VIC-aware FatFs fixture. The independent lifetime test checks the
 table-root range before publication and requires an unsuccessful release
 to retain every reservation and exclusion.
+
+### Separate IPL trace and platform observations
+
+The held Nyx build with `EXO_LD16_PLATFORM=1` additionally requires
+`EXO_LD16_HANDOFF=1`. The existing IPL R101 has no trace producer.
+The optional **offline-only** root build with `EXO_LD16_IPL_TRACE=1`
+samples the three rail bits twice at IPL entry, after hw_init, before
+A/B selection and just before calling Nyx. Only the first B attempt with
+confirmed A can carry the record in rsdv0[192..255]. The reader checks
+format, sequence, journal checksum, slot, phase pairs and integrity.
+Incomplete evidence stays unknown. Nothing in this record allocates memory,
+authenticates a producer or changes the launch decision.
+
+Authenticated `ld16-platform` (selector 12, 18 little-endian words) requires
+the v11 receipt from the same session. Its first six words give version,
+sequence, released session, count, elapsed microseconds and vector rail mask.
+Next come IPL validity, four optional IPL observations and a CPU sample at
+C entry. UINT32_MAX means absent. CPU and display each provide a readability
+mask, union and intersection across valid pairs during the post-hash fence.
+An empty mask has no measured value even if both aggregates are zero.
+
+* CPU bits 0..4 correspond to RST_CPU_CMPLX_SET bits 0,16,24,30,29.
+  Bit 5 observes the CPU0 clock-stop bit, bit 6 observes CPUG clock enable.
+  These are only some of the CCPLEX requirements.
+* Display bits 0..3 indicate enabled A/B/C/D windows, 4 cursor, 5..6
+  display mode, 7 active read mux, 8 pending activation and 9..12 selected
+  windows. A clear bit 7 means shadow settings. The probe never changes the
+  read mux or selector and cannot attest active scanout addresses.
+
+Use the ordinary build without the optional IPL flag for slot testing.
+Do not install an IPL as Nyx. Neither observer includes a launch callback.

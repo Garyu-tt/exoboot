@@ -2,6 +2,12 @@
 #ifndef EXO_MEAPI_LD16_FENCE_H
 #define EXO_MEAPI_LD16_FENCE_H
 #include "meapi_linux_direct16_hold.h"
+#ifdef EXO_LD16_PLATFORM
+#include <soc/clock.h>
+#include <soc/t210.h>
+#include <display/di.h>
+#include "meapi_linux_direct16_platform.h"
+#endif
 
 enum { LD16_FENCE_VERSION=9, LD16_FENCE_SAMPLES=8, LD16_FENCE_BYTES=48 };
 
@@ -13,6 +19,9 @@ struct ld16_fence {
     struct ld16_fence_sample any, all;
 #ifdef EXO_LD16_HANDOFF
     uint32_t guarded, readable, idle;
+#ifdef EXO_LD16_PLATFORM
+    struct ld16_observations cpu, dc;
+#endif
 #endif
 };
 struct ld16_fence_context {
@@ -52,6 +61,9 @@ static inline int ld16_fence_probe(void *opaque,unsigned ticket)
          * positive observation without impeding a clean diagnostic return. */
         if (!ld16_drivers_blocked() || !ld16_drivers_pinned(ticket)) return 0;
         f.guarded|=1u<<i;
+#ifdef EXO_LD16_PLATFORM
+        ld16_sample_platform(i,&f.cpu,&f.dc);
+#endif
         if (ctx->vic && (s.clocks&8) && !(s.resets&8)) {
             const int idle=ctx->vic();
             if (idle==0 || idle==1) f.readable|=1u<<i;

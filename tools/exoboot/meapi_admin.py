@@ -583,6 +583,41 @@ class Client:
                     samples=samples,elapsed_us=elapsed,vic_readable_mask=readable,
                     vic_idle_mask=idle,vic_guard_mask=guard,cpu_stop_verified=False,
                     launch_authorized=False,memory_ownership_verified=False,all_dma_verified=False)
+    def ld16_platform(self):
+        """Read the first trial's IPL, CPU and display controller observations.
+
+        Missing IPL or CPU entry data stays distinct from a measured zero.
+        Readability masks identify which post-SD samples contributed to each
+        union and intersection. The observations do not authorize a launch.
+        """
+        st,version,size,data=self.request(words(0x228,12))
+        if (st,version,size)!=(0,12,72) or not data or len(data)!=72:
+            raise ValueError("invalid LD16 platform envelope")
+        fields=struct.unpack("<18I",data)
+        schema,sequence,released,samples,elapsed,vector,valid=fields[:7]
+        ipl=fields[7:11]
+        entry,cpu_mask,cpu_any,cpu_all,dc_mask,dc_any,dc_all=fields[11:]
+        _ld16_sd_sequence(sequence)
+        if schema!=12 or released!=1:
+            raise ValueError("invalid LD16 platform identity")
+        if samples!=8 or not 7000<=elapsed<=500000:
+            raise ValueError("invalid LD16 platform samples or elapsed time")
+        if vector>7 or valid>1 or (valid and max(ipl)>7) or (not valid and ipl!=(0xffffffff,)*4):
+            raise ValueError("invalid LD16 platform rail observations")
+        if entry!=0xffffffff and entry>0x7f:
+            raise ValueError("invalid LD16 platform CPU entry")
+        for mask,union,common,limit in ((cpu_mask,cpu_any,cpu_all,0x7f),
+                                        (dc_mask,dc_any,dc_all,0x1fff)):
+            if mask>0xff or union>limit or common & ~union or (not mask and union):
+                raise ValueError("invalid LD16 platform observation masks")
+        return dict(version=schema,sequence=sequence,released_session=released,
+                    samples=samples,elapsed_us=elapsed,vector_rails=vector,
+                    ipl_valid=bool(valid),ipl_rails=list(ipl) if valid else None,
+                    cpu_entry=None if entry==0xffffffff else entry,
+                    cpu_readable_mask=cpu_mask,cpu_any=cpu_any,cpu_all=cpu_all,
+                    dc_readable_mask=dc_mask,dc_any=dc_any,dc_all=dc_all,
+                    cpu_stop_verified=False,launch_authorized=False,
+                    memory_ownership_verified=False,all_dma_verified=False)
     def pcie_evidence(self):
         st,version,size,data=self.request(words(0x20a))
         if version!=1 or size!=32 or len(data)!=32:
@@ -1248,6 +1283,7 @@ def main():
     s.add_parser("ld16-fence",help="read the post-rehash SE fence and clock, reset and rail masks as JSON")
     s.add_parser("ld16-origin",help="read Nyx entry, post-resource and live hardware masks as JSON")
     s.add_parser("ld16-handoff",help="read the first trial's rail history and post-SD VIC samples as JSON")
+    s.add_parser("ld16-platform",help="read the first trial's IPL, CPU and display controller observations as JSON")
     boundary=s.add_parser("ld16-boundary",help="read v2 observations around the receipts before SD remount")
     boundary.add_argument("sequence",type=lambda s:_ld16_sd_sequence(int(s,0)))
     boundary.add_argument("--handoff",action="store_true",
@@ -1377,6 +1413,9 @@ def main():
         elif a.cmd=="ld16-handoff":
             import json
             print(json.dumps(c.ld16_handoff(),sort_keys=True))
+        elif a.cmd=="ld16-platform":
+            import json
+            print(json.dumps(c.ld16_platform(),sort_keys=True))
         elif a.cmd=="pcie-evidence":
             import json
             print(json.dumps(c.pcie_evidence(),sort_keys=True))

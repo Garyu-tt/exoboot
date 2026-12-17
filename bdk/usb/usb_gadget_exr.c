@@ -380,6 +380,10 @@ static bool admin_input_idle(void)
 }
 #endif
 #ifdef EXO_LD16_SD_TRIAL
+#ifdef EXO_LD16_PLATFORM
+#include "../../exoboot/core/linux_direct16_ipl_trace.h"
+static uint32_t ld16_pre_nyx[4], ld16_pre_nyx_valid, ld16_entry_cpu;
+#endif
 static struct ld16_sd_probe ld16_probe;
 static bool (*ld16_sd_ui_allowed)(struct exo_ld16_ui_sample *);
 void exo_usb_ld16_sd_bind(const struct ab_state *ab, u32 marker,
@@ -387,6 +391,10 @@ void exo_usb_ld16_sd_bind(const struct ab_state *ab, u32 marker,
 {
     if(ld16_probe.sequence||hw_get_chip_id()!=GP_HIDREV_MAJOR_T210B01)return;
     ld16_probe.sequence=ld16_sd_trial_sequence(ab,marker);
+#ifdef EXO_LD16_PLATFORM
+    if (ld16_probe.sequence)
+        ld16_pre_nyx_valid=exo_ld16_ipl_read(nyx_str->rsdv0,ab,marker,ld16_pre_nyx);
+#endif
     ld16_sd_ui_allowed=eligible;
 }
 static uint32_t ld16_sd_card_state(void)
@@ -562,6 +570,12 @@ static int ld16_origin_read(struct ld16_fence_sample *s)
 }
 void ld16_origin_capture(unsigned phase)
 {
+#ifdef EXO_LD16_PLATFORM
+    if (!phase) {
+        const u32 first=ld16_cpu_read();
+        ld16_entry_cpu=first==ld16_cpu_read()?first:UINT32_MAX;
+    }
+#endif
     if (phase>=2 || phase!=ld16_origin_count ||
         !ld16_origin_read(&ld16_initial[phase])) {
         ld16_origin_count=UINT32_MAX;
@@ -607,6 +621,27 @@ static size_t ld16_handoff_reply(u8 *out,size_t cap)
         f->count,f->elapsed,f->readable,f->idle,f->guarded};
     _Static_assert(sizeof fields==60,"handoff schema");
     for (unsigned i=0;i<15;++i) exo_cmd_put(out+4*i,fields[i]);
+    return sizeof fields;
+}
+#endif
+#ifdef EXO_LD16_PLATFORM
+static size_t ld16_platform_reply(u8 *out,size_t cap)
+{
+    u8 handoff[60];
+    if (!out || cap<72 || ld16_handoff_reply(handoff,sizeof handoff)!=sizeof handoff)
+        return 0;
+    const struct ld16_fence *f=&ld16_fence;
+    const u32 unknown=UINT32_MAX;
+    const u32 fields[]={12,ld16_probe.sequence,ld16_probe.session,f->count,f->elapsed,
+        exo_cmd_get(handoff+12),ld16_pre_nyx_valid,
+        ld16_pre_nyx_valid?ld16_pre_nyx[0]:unknown,
+        ld16_pre_nyx_valid?ld16_pre_nyx[1]:unknown,
+        ld16_pre_nyx_valid?ld16_pre_nyx[2]:unknown,
+        ld16_pre_nyx_valid?ld16_pre_nyx[3]:unknown,
+        ld16_entry_cpu,f->cpu.readable,f->cpu.any,f->cpu.all,
+        f->dc.readable,f->dc.any,f->dc.all};
+    _Static_assert(sizeof fields==72,"platform schema");
+    for (unsigned i=0;i<18;++i) exo_cmd_put(out+4*i,fields[i]);
     return sizeof fields;
 }
 #endif
@@ -939,6 +974,16 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
 #ifdef EXO_LD16_FENCE
 #ifdef EXO_LD16_ORIGIN
 #ifdef EXO_LD16_HANDOFF
+#ifdef EXO_LD16_PLATFORM
+        if(n==8&&exo_cmd_get(q+4)==12){
+            if(ld16_stage.quarantined||ld16_stage.ram_ticket||ld16_stage.ticket.generation){
+                *st=ML_DENIED;return 0;
+            }
+            const u32 bytes=ld16_platform_reply(out,MEAPI_MUX_PAYLOAD-12);
+            if(!bytes){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=12;*b=bytes;return bytes;
+        }
+#endif
         if(n==8&&exo_cmd_get(q+4)==11){
             if(ld16_stage.quarantined||ld16_stage.ram_ticket||ld16_stage.ticket.generation){
                 *st=ML_DENIED;return 0;

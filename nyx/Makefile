@@ -140,6 +140,12 @@ $(error EXO_LD16_HANDOFF requires EXO_LD16_ORIGIN=1)
 endif
 CUSTOMDEFINES += -DEXO_LD16_HANDOFF
 endif
+ifeq ($(EXO_LD16_PLATFORM),1)
+ifneq ($(EXO_LD16_HANDOFF),1)
+$(error EXO_LD16_PLATFORM requires EXO_LD16_HANDOFF=1)
+endif
+CUSTOMDEFINES += -DEXO_LD16_PLATFORM
+endif
 # Active ACTMON is an unqualified, non-confirming diagnostic image only.
 ifeq ($(EXO_ACTMON_DIAG_EXPERIMENTAL),1)
 ifneq ($(EXO_AB_TRIAL_HOLD),1)
