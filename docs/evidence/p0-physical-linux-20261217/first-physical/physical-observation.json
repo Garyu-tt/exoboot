@@ -20,8 +20,8 @@
       "sha256": "4fbd407595b1899f8ed601c93eae6ec55bcf2b5104c94b87317345da0a665867"
     },
     "ram-host-v1-build.json": {
-      "bytes": 3126,
-      "sha256": "ee0c36b66eaf1cd43678b25e8abb9fb7684f233abefb619901225162d8738275"
+      "bytes": 3191,
+      "sha256": "718821c24b694b2119a556d4813818500e0abd98b8908fb5bcb59efa3d42b2ce"
     },
     "stage-v1-plan.json": {
       "bytes": 3761,
@@ -548,5 +548,26 @@
       "behind_by": 0,
       "changed_files": 0
     }
-  }
+  },
+  "provenance_corrections": [
+    {
+      "artifact": "ram-host-v1-build.json",
+      "earlier_progress_commit": "3439ff1d0128c6f638f14bbe5133ae128a8c1b9d",
+      "earlier_import": {
+        "bytes": 3126,
+        "sha256": "ee0c36b66eaf1cd43678b25e8abb9fb7684f233abefb619901225162d8738275"
+      },
+      "actual_windows_original": {
+        "bytes": 3191,
+        "sha256": "718821c24b694b2119a556d4813818500e0abd98b8908fb5bcb59efa3d42b2ce",
+        "crlf_pairs": 66,
+        "final_newline": false
+      },
+      "difference": "The earlier exported copy normalized 66 CRLF line endings to LF and added one final LF.",
+      "json_semantically_equal": true,
+      "correction_scope": "Replace the receipt with the exact original Windows bytes; preserve the earlier commit in history. This is not a new build, source change, transfer or physical run.",
+      "binary_input_and_output_hashes_unchanged": true,
+      "all_other_artifact_hashes_unchanged": true
+    }
+  ]
 }

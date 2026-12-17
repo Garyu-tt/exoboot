@@ -54,6 +54,16 @@ and [ram-host-v1-manifest.json](evidence/p0-physical-linux-20261217/first-physic
 Their build-time `physical_execution` / `physical_execution_verified` false
 fields remain unchanged. The later physical observations are separate records.
 
+**Receipt import correction:** the initial progress commit imported a
+normalized copy of `ram-host-v1-build.json` (3,126 bytes, SHA256
+`ee0c36b66eaf1cd43678b25e8abb9fb7684f233abefb619901225162d8738275`).
+A separate corrective commit restores the exact Windows original: 3,191 bytes,
+SHA256 `718821c24b694b2119a556d4813818500e0abd98b8908fb5bcb59efa3d42b2ce`,
+66 CRLF pairs and no final newline. The earlier import converted CRLF to LF and
+added one final LF. Parsed JSON contents are identical; input, output and
+manifest hashes are unchanged. This corrects evidence serialization only,
+without a new build or physical run. The earlier commit is retained in history.
+
 ## Completed samples
 
 All six samples use a 1,536 MiB guest and profile 16, no attached guest disks,

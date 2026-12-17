@@ -6,6 +6,7 @@ first-physical-sample-*.serial -text -whitespace
 33-after-stage-ab.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 47-launch-p0-v1.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 stage-v1-*.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+ram-host-v1-build.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 stage-driver-source.txt -text
 reference-*.txt -text -whitespace
 reference-*.log -text -whitespace
