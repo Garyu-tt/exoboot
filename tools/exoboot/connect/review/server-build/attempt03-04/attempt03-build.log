@@ -1,0 +1,38 @@
+[1/8] Building CXX object CMakeFiles/connect_core.dir/src/core.cpp.obj
+[2/8] Linking CXX static library libconnect_core.a
+[3/8] Building CXX object CMakeFiles/ExobootConnect.dir/src/windows.cpp.obj
+/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r02/source-attempt03/tools/exoboot/connect/src/windows.cpp:148:115: warning: '&&' within '||' [-Wlogical-op-parentheses]
+  148 |         if(status!=200){out.kind=status==401||status==403?ResultKind::Denied:status==404||status==405||status>=300&&status<400?ResultKind::Unsupported:status==503?ResultKind::Unavailable:ResultKind::Error;out.detail="Local gateway HTTP "+std::to_string(status);}
+      |                                                                                                      ~~~~~~~~~~~~~^~~~~~~~~~~~
+/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r02/source-attempt03/tools/exoboot/connect/src/windows.cpp:148:115: note: place parentheses around the '&&' expression to silence this warning
+  148 |         if(status!=200){out.kind=status==401||status==403?ResultKind::Denied:status==404||status==405||status>=300&&status<400?ResultKind::Unsupported:status==503?ResultKind::Unavailable:ResultKind::Error;out.detail="Local gateway HTTP "+std::to_string(status);}
+      |                                                                                                                   ^           
+      |                                                                                                        (                      )
+1 warning generated.
+[4/8] Building RC object CMakeFiles/ExobootConnect.dir/connect.rc.res
+[5/8] Building CXX object CMakeFiles/ExobootConnect.dir/src/app.cpp.obj
+/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r02/source-attempt03/tools/exoboot/connect/src/app.cpp:141:34: warning: missing field 'style' initializer [-Wmissing-field-initializers]
+  141 |         WNDCLASSEXW wc{sizeof(wc)};wc.lpfnWndProc=Procedure;wc.hInstance=instance_;wc.lpszClassName=class_name;wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.style=CS_HREDRAW|CS_VREDRAW;
+      |                                  ^
+/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r02/source-attempt03/tools/exoboot/connect/src/app.cpp:144:83: warning: missing field 'rcMonitor' initializer [-Wmissing-field-initializers]
+  144 |         POINT pointer{};GetCursorPos(&pointer);MONITORINFO monitor{sizeof(monitor)};
+      |                                                                                   ^
+/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r02/source-attempt03/tools/exoboot/connect/src/app.cpp:472:38: warning: missing field 'rcMonitor' initializer [-Wmissing-field-initializers]
+  472 |         MONITORINFO info{sizeof(info)};if(GetMonitorInfoW(MonitorFromRect(&bounds,MONITOR_DEFAULTTONEAREST),&info)){
+      |                                      ^
+/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r02/source-attempt03/tools/exoboot/connect/src/app.cpp:485:38: warning: missing field 'rcMonitor' initializer [-Wmissing-field-initializers]
+  485 |         MONITORINFO info{sizeof(info)};
+      |                                      ^
+/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r02/source-attempt03/tools/exoboot/connect/src/app.cpp:626:48: warning: missing field 'rcMonitor' initializer [-Wmissing-field-initializers]
+  626 |             MONITORINFO monitor{sizeof(monitor)};if(GetMonitorInfoW(MonitorFromWindow(window_,MONITOR_DEFAULTTONEAREST),&monitor)){m->ptMaxPosition={monitor.rcWork.left-monitor.rcMonitor.left,monitor.rcWork.top-monitor.rcMonitor.top};m->ptMaxSize={monitor.rcWork.right-monitor.rcWork.left,monitor.rcWork.bottom-monitor.rcWork.top};m->ptMinTrackSize.x=std::min(m->ptMinTrackSize.x,m->ptMaxSize.x);m->ptMinTrackSize.y=std::min(m->ptMinTrackSize.y,m->ptMaxSize.y);}return 0;}
+      |                                                ^
+/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r02/source-attempt03/tools/exoboot/connect/src/app.cpp:650:57: warning: misleading indentation; statement is not part of the previous 'if' [-Wmisleading-indentation]
+  650 |                 return paint_semantic(*item)?TRUE:FALSE;break;}
+      |                                                         ^
+/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r02/source-attempt03/tools/exoboot/connect/src/app.cpp:649:13: note: previous statement is here
+  649 |             if(item&&item->CtlType==ODT_COMBOBOX&&control(static_cast<int>(item->CtlID))==item->hwndItem)
+      |             ^
+6 warnings generated.
+[6/8] Linking CXX executable ExobootConnect.exe
+[7/8] Building CXX object CMakeFiles/ExobootConnectTests.dir/tests/core_tests.cpp.obj
+[8/8] Linking CXX executable ExobootConnectTests.exe

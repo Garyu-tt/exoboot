@@ -1,0 +1,9 @@
+{
+  "filename": "ExobootConnect.exe",
+  "bytes": 1470976,
+  "sha256": "ba5804546a9bd42b3900e30f444229b8f6a08d9e82219d41a5ff36ca9dfcc851",
+  "build_attempt": "attempt05",
+  "repeated_build_attempt": "attempt06",
+  "reproduction_status": "PASS_BYTE_IDENTICAL",
+  "source_gate_sha256": "c12568163efe5cc3ed9a536cd20192498698df71a9074805ff0a19d5d93e88bb"
+}

@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "base_commit": "46b741f4f51efd6525c22e1aa53caa2538a34815",
+  "scope": "Nyx frontend + portable vector/Zephyr presentation only",
+  "compile_run": false,
+  "tests_run": false,
+  "hardware_access": false,
+  "diff_check_exit": 0,
+  "diff_check_output": "",
+  "files": [
+    {
+      "path": "nyx/Makefile",
+      "bytes": 12446,
+      "sha256": "0262aa208a82e068ff435fd78ee05babf13e511586a15a7beebeaf33875e3722"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/gui.c",
+      "bytes": 253796,
+      "sha256": "6f92ba522bfc97d282ac4b02ad4a01d33106fbb6ef4bf6c276647a9ecb19a3b6"
+    },
+    {
+      "path": "design/exoboot-ui-r02/native/vector_cache.h",
+      "bytes": 1742,
+      "sha256": "fea94d86c6ff8f3e6509450523967eaf6acd6c3989411c619d65c053d8ea3745"
+    },
+    {
+      "path": "design/exoboot-ui-r02/native/vector_cache.c",
+      "bytes": 15011,
+      "sha256": "18e1738be7c7d4406346de40a716f9b845c0209aaa393d6d49b70bd2fa6667c0"
+    },
+    {
+      "path": "design/exoboot-ui-r02/native/zephyr_view.h",
+      "bytes": 2240,
+      "sha256": "d1dacb92f0e202fefce5fddef6f6c352dbdb1fcd79802ffd4a17e1264cc5a9bc"
+    },
+    {
+      "path": "design/exoboot-ui-r02/native/zephyr_view.c",
+      "bytes": 6616,
+      "sha256": "07e1642b62306512ee28b30e2ce81c8b98d4fa9db74d7c56e0d9d4f734d98363"
+    },
+    {
+      "path": "design/exoboot-ui-r02/native/README.md",
+      "bytes": 7114,
+      "sha256": "128e19242115c5e4c595308277e6c9e0edaa251048ad155bf71672cc82ecdf04"
+    },
+    {
+      "path": "tests/test_exoboot_visual_r02.c",
+      "bytes": 10384,
+      "sha256": "c33a262c698b9fc24bca99da9c372840510b9a107cc01693f5e9ae18185436ad"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "design/exoboot-ui-r02/generated/vectors.h",
+      "bytes": 218923,
+      "sha256": "afc44f6e335f329d845eb01dbda647ef4b79c54aac4d084642c0d20fd225cfdc"
+    },
+    {
+      "path": "design/exoboot-ui-r02/generated/tokens.h",
+      "bytes": 725,
+      "sha256": "ba36e26d90e723ef2d1e050093abb387855f0b54a2211824acc0c267646b5b04"
+    },
+    {
+      "path": "tools/design/compile_vectors.py",
+      "bytes": 14750,
+      "sha256": "780d5aed9e7cf31598330cc1b7764539bcdb6c32fe05abf5b99ae238635e4acf"
+    }
+  ],
+  "review_finding": "Registered non-core modules automatically included; recursive Exoboot alias excluded; regression source added.",
+  "review_findings_closed": [
+    "Modules generically includes registered non-core providers; Exoboot alias excluded; third-party source fixture added",
+    "Removed READ/MENU copy prefixes; unified IPMI label",
+    "Documented inherited32pxheader/30pxbutton versus44pxtarget constraint"
+  ],
+  "dependency_refresh": "118-asset append-only vector set; owned source identities unchanged; metadata-only refresh after independent peer source review",
+  "independent_source_review": "design-audit/NATIVE_R02_PEER_REVIEW.md; no remaining blocking finding in reviewed scope; runtime pending",
+  "approved_for_build": true,
+  "reviewers": [
+    "firmware_contracts self-review",
+    "desktop_services independent source review",
+    "root aggregate review"
+  ],
+  "qualification": "Isolated Nyx and synthetic presentation tests only; no deployment or physical acceptance",
+  "stage": "R20",
+  "reviewed_correction": "Compiler found EXV_CLOSE path/icon collision. Renamed path op identifiers EXV_OP_* only; normalized header, native cache and test source byte-identical to previously reviewed inputs. Asset IDs/geometry/behavior unchanged."
+}

@@ -8,7 +8,7 @@ ASSETS=(ROOT/"exoboot/remote/linux_direct14_assets.h").read_text()
 ADMIN=(ROOT/"tools/exoboot/meapi_admin.py").read_text()
 WORKFLOW=(ROOT/".github/workflows/exoboot-r228-profile14-lab.yml").read_text()
 EXPECTED_SHA="fc396a9f7adae01b340dcc32c765ae4bb3ac599532fc4bd2a507ca361226a90e"
-EXPECTED_NYX_SHA="d2ee0224d065c58823ceafbda48d7422b2ecf5e8ea968b6e66b01e16b3385529"
+EXPECTED_NYX_SHA="71011f3dd24055f67fde1fb14f9806ab779bb292b63c3994e4e53e9c0385c6d3"
 
 
 class LinuxDirect14CacheV3Source(unittest.TestCase):
@@ -36,7 +36,7 @@ class LinuxDirect14CacheV3Source(unittest.TestCase):
         pending="PENDING_"+"SKRLX_CACHE_V3_SHA256"
         self.assertNotIn(pending,RUNTIME)
         self.assertNotIn(pending,ADMIN)
-        self.assertIn('test "$nyx_bytes" = 629093',WORKFLOW)
+        self.assertIn('test "$nyx_bytes" = 769141',WORKFLOW)
         self.assertIn(EXPECTED_NYX_SHA,WORKFLOW)
 
     def test_host_commands_are_separate(self):

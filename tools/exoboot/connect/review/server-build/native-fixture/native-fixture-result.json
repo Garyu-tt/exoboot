@@ -1,0 +1,27 @@
+{
+  "gate_sha256": "90cf914bdcdce679981a6f062abbe0ef6fdd25693b9c8aa25dc60a3969efc429",
+  "verified_files": 19,
+  "command": [
+    "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/wrappers/cc",
+    "-std=c11",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "tests/test_exoboot_visual_r02.c",
+    "design/exoboot-ui-r02/native/vector_cache.c",
+    "design/exoboot-ui-r02/native/zephyr_view.c",
+    "-o",
+    "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r02/native-fixture/test_exoboot_visual_r02"
+  ],
+  "environment": {
+    "PATH": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/wrappers:/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+    "LD_LIBRARY_PATH": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu:/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu/pulseaudio:/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib"
+  },
+  "device_operations": false,
+  "windows_execution": false,
+  "compile_exit": 0,
+  "test_exit": 0,
+  "test_binary_sha256": "04fbb56f2cad6a11301508639a8900a0717ed409600a00464b014aa4b946df0a",
+  "status": "PASS_SYNTHETIC_FIXTURE"
+}

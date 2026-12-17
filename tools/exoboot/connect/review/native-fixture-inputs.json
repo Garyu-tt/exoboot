@@ -1,0 +1,127 @@
+{
+  "gate_sha256": "90cf914bdcdce679981a6f062abbe0ef6fdd25693b9c8aa25dc60a3969efc429",
+  "status": "VERIFIED_REVIEWED_INPUTS",
+  "files": [
+    {
+      "path": "nyx/Makefile",
+      "bytes": 12446,
+      "sha256": "0262aa208a82e068ff435fd78ee05babf13e511586a15a7beebeaf33875e3722"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/gui.c",
+      "bytes": 253796,
+      "sha256": "6f92ba522bfc97d282ac4b02ad4a01d33106fbb6ef4bf6c276647a9ecb19a3b6"
+    },
+    {
+      "path": "design/exoboot-ui-r02/native/vector_cache.h",
+      "bytes": 1742,
+      "sha256": "fea94d86c6ff8f3e6509450523967eaf6acd6c3989411c619d65c053d8ea3745"
+    },
+    {
+      "path": "design/exoboot-ui-r02/native/vector_cache.c",
+      "bytes": 15011,
+      "sha256": "18e1738be7c7d4406346de40a716f9b845c0209aaa393d6d49b70bd2fa6667c0"
+    },
+    {
+      "path": "design/exoboot-ui-r02/native/zephyr_view.h",
+      "bytes": 2240,
+      "sha256": "d1dacb92f0e202fefce5fddef6f6c352dbdb1fcd79802ffd4a17e1264cc5a9bc"
+    },
+    {
+      "path": "design/exoboot-ui-r02/native/zephyr_view.c",
+      "bytes": 6616,
+      "sha256": "07e1642b62306512ee28b30e2ce81c8b98d4fa9db74d7c56e0d9d4f734d98363"
+    },
+    {
+      "path": "design/exoboot-ui-r02/native/README.md",
+      "bytes": 7114,
+      "sha256": "128e19242115c5e4c595308277e6c9e0edaa251048ad155bf71672cc82ecdf04"
+    },
+    {
+      "path": "tests/test_exoboot_visual_r02.c",
+      "bytes": 10384,
+      "sha256": "c33a262c698b9fc24bca99da9c372840510b9a107cc01693f5e9ae18185436ad"
+    },
+    {
+      "path": "design/exoboot-ui-r02/generated/vectors.h",
+      "bytes": 218923,
+      "sha256": "afc44f6e335f329d845eb01dbda647ef4b79c54aac4d084642c0d20fd225cfdc"
+    },
+    {
+      "path": "design/exoboot-ui-r02/generated/tokens.h",
+      "bytes": 725,
+      "sha256": "ba36e26d90e723ef2d1e050093abb387855f0b54a2211824acc0c267646b5b04"
+    },
+    {
+      "path": "tools/design/compile_vectors.py",
+      "bytes": 14750,
+      "sha256": "780d5aed9e7cf31598330cc1b7764539bcdb6c32fe05abf5b99ae238635e4acf"
+    },
+    {
+      "path": "exoboot/core/zephyr_runtime.h",
+      "bytes": 1897,
+      "sha256": "e833e48feb828b35cc8d8f985d0c43d43ca98cc4192e437e8c5c03ccbe4d68eb",
+      "base_commit": "46b741f4f51efd6525c22e1aa53caa2538a34815"
+    },
+    {
+      "path": "exoboot/core/zephyr_capabilities.h",
+      "bytes": 4436,
+      "sha256": "9bcc6cc5b77b2f0f177edab69c6209a7d31d0943228e6f1bd6415e490726e478",
+      "base_commit": "46b741f4f51efd6525c22e1aa53caa2538a34815"
+    },
+    {
+      "path": "exoboot/core/zephyr_shell.h",
+      "bytes": 2672,
+      "sha256": "e1df94baac17d7540b6b9f720c857e1d9a4e948b9c9ccf6b1e4bd526a79cde7e",
+      "base_commit": "46b741f4f51efd6525c22e1aa53caa2538a34815"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/registry/zephyr_builtins.h",
+      "bytes": 3630,
+      "sha256": "b44afbb3f28907f10fb717a01db7b36a77c2386aca9bb0911e06fe4cca8b0566",
+      "base_commit": "46b741f4f51efd6525c22e1aa53caa2538a34815"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/registry/zephyr_native_caps.h",
+      "bytes": 2519,
+      "sha256": "76adfa6d63527bb22a17e28760523e93d6d81c781635fcbec07b57a2b7831ff5",
+      "base_commit": "46b741f4f51efd6525c22e1aa53caa2538a34815"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/registry/zephyr_modules.h",
+      "bytes": 3419,
+      "sha256": "1ad81409a735f3cfd96e9039c0fb38160036894d9fe30e5f610e9172468f0873",
+      "base_commit": "46b741f4f51efd6525c22e1aa53caa2538a34815"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/registry/root_routes.h",
+      "bytes": 4438,
+      "sha256": "046ddca4f7b95429afafc6357db615680141a4cbb6f3cafca3781306fa7b42f3",
+      "base_commit": "46b741f4f51efd6525c22e1aa53caa2538a34815"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/registry/zephyr_shell.h",
+      "bytes": 234,
+      "sha256": "1f5e1edf8dc02c2f4e3d25b2007bdfe306800ad48194f9b370b2a978d957267b",
+      "base_commit": "46b741f4f51efd6525c22e1aa53caa2538a34815"
+    }
+  ],
+  "dependency_closure": [
+    "design/exoboot-ui-r02/generated/tokens.h",
+    "design/exoboot-ui-r02/generated/vectors.h",
+    "design/exoboot-ui-r02/native/vector_cache.c",
+    "design/exoboot-ui-r02/native/vector_cache.h",
+    "design/exoboot-ui-r02/native/zephyr_view.c",
+    "design/exoboot-ui-r02/native/zephyr_view.h",
+    "exoboot/core/zephyr_capabilities.h",
+    "exoboot/core/zephyr_runtime.h",
+    "exoboot/core/zephyr_shell.h",
+    "nyx/nyx_gui/frontend/registry/root_routes.h",
+    "nyx/nyx_gui/frontend/registry/zephyr_builtins.h",
+    "nyx/nyx_gui/frontend/registry/zephyr_modules.h",
+    "nyx/nyx_gui/frontend/registry/zephyr_native_caps.h",
+    "nyx/nyx_gui/frontend/registry/zephyr_shell.h",
+    "tests/test_exoboot_visual_r02.c"
+  ],
+  "hardware_operations": false
+}

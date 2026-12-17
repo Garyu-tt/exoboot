@@ -1,0 +1,207 @@
+make: Entering directory '/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/nyx-r02/nyx'
+Building ../build/nyx/gui.o
+Building ../build/nyx/gui_info.o
+In file included from ./nyx_gui/frontend/registry/zephyr_native_caps.h:5,
+                 from ./nyx_gui/frontend/registry/zephyr_builtins.h:5,
+                 from ./nyx_gui/frontend/gui.c:2959:
+./nyx_gui/frontend/registry/../../../../exoboot/core/zephyr_capabilities.h: In function 'exo_zcap_publish':
+./nyx_gui/frontend/registry/../../../../exoboot/core/zephyr_capabilities.h:81:13: warning: comparison is always false due to limited range of data type [-Wtype-limits]
+   81 |        state<EXO_ZCAP_UNKNOWN||state>EXO_ZCAP_FAULT)return -1;
+      |             ^
+./nyx_gui/frontend/gui.c: At top level:
+./nyx_gui/frontend/gui.c:2127:13: warning: '_create_text_button' defined but not used [-Wunused-function]
+ 2127 | static void _create_text_button(lv_theme_t *th, lv_obj_t *parent, lv_obj_t *btn, const char *btn_name, lv_action_t action)
+      |             ^~~~~~~~~~~~~~~~~~~
+Building ../build/nyx/gui_tools.o
+./nyx_gui/frontend/gui_tools.c:39:18: warning: '_create_container' defined but not used [-Wunused-function]
+   39 | static lv_obj_t *_create_container(lv_obj_t *parent)
+      |                  ^~~~~~~~~~~~~~~~~
+Building ../build/nyx/gui_options.o
+Building ../build/nyx/gui_emmc_tools.o
+Building ../build/nyx/gui_emummc_tools.o
+Building ../build/nyx/gui_tools_partition_manager.o
+Building ../build/nyx/fe_emummc_tools.o
+Building ../build/nyx/fe_emmc_tools.o
+Building ../build/nyx/exo_modal.o
+Building ../build/nyx/exo_operation.o
+Building ../build/nyx/vector_cache.o
+Building ../build/nyx/zephyr_view.o
+In file included from ../design/exoboot-ui-r02/native/../../../exoboot/core/zephyr_runtime.h:5,
+                 from ../design/exoboot-ui-r02/native/zephyr_view.h:5,
+                 from ../design/exoboot-ui-r02/native/zephyr_view.c:2:
+../design/exoboot-ui-r02/native/../../../exoboot/core/zephyr_capabilities.h: In function 'exo_zcap_publish':
+../design/exoboot-ui-r02/native/../../../exoboot/core/zephyr_capabilities.h:81:13: warning: comparison is always false due to limited range of data type [-Wtype-limits]
+   81 |        state<EXO_ZCAP_UNKNOWN||state>EXO_ZCAP_FAULT)return -1;
+      |             ^
+Building ../build/nyx/actmon.o
+Building ../build/nyx/bpmp.o
+Building ../build/nyx/ccplex.o
+Building ../build/nyx/clock.o
+Building ../build/nyx/di.o
+Building ../build/nyx/vic.o
+Building ../build/nyx/i2c.o
+Building ../build/nyx/irq.o
+Building ../build/nyx/timer.o
+Building ../build/nyx/gpio.o
+Building ../build/nyx/pinmux.o
+Building ../build/nyx/pmc.o
+Building ../build/nyx/se.o
+Building ../build/nyx/smmu.o
+Building ../build/nyx/tsec.o
+Building ../build/nyx/uart.o
+Building ../build/nyx/fuse.o
+Building ../build/nyx/kfuse.o
+Building ../build/nyx/mc.o
+Building ../build/nyx/sdram.o
+Building ../build/nyx/minerva.o
+Building ../build/nyx/ramdisk.o
+Building ../build/nyx/sdmmc.o
+Building ../build/nyx/sdmmc_driver.o
+Building ../build/nyx/emmc.o
+Building ../build/nyx/sd.o
+Building ../build/nyx/nx_emmc_bis.o
+Building ../build/nyx/bm92t36.o
+Building ../build/nyx/bq24193.o
+Building ../build/nyx/max17050.o
+Building ../build/nyx/max7762x.o
+Building ../build/nyx/max77620-rtc.o
+Building ../build/nyx/regulator_5v.o
+Building ../build/nyx/touch.o
+Building ../build/nyx/joycon.o
+Building ../build/nyx/tmp451.o
+Building ../build/nyx/fan.o
+Building ../build/nyx/usbd.o
+Building ../build/nyx/xusbd.o
+Building ../build/nyx/usb_descriptors.o
+Building ../build/nyx/usb_gadget_ums.o
+Building ../build/nyx/usb_gadget_hid.o
+Building ../build/nyx/usb_gadget_exr.o
+../bdk/usb/usb_gadget_exr.c: In function 'exo_usb_command_session':
+../bdk/usb/usb_gadget_exr.c:193:17: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  193 |                 if(allocation)free(allocation);allocation=NULL;staged=NULL;size=received=slot=0;break;
+      |                 ^~
+../bdk/usb/usb_gadget_exr.c:193:48: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  193 |                 if(allocation)free(allocation);allocation=NULL;staged=NULL;size=received=slot=0;break;
+      |                                                ^~~~~~~~~~
+../bdk/usb/usb_gadget_exr.c:195:17: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  195 |                 if(allocation)free(allocation);allocation=NULL;staged=NULL;size=received=slot=0;break;
+      |                 ^~
+../bdk/usb/usb_gadget_exr.c:195:48: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  195 |                 if(allocation)free(allocation);allocation=NULL;staged=NULL;size=received=slot=0;break;
+      |                                                ^~~~~~~~~~
+Building ../build/nyx/hw_init.o
+Building ../build/nyx/meapi_wlan.o
+Building ../build/nyx/meapi_pcie.o
+Building ../build/nyx/meapi_wlan_platform.o
+Building ../build/nyx/meapi_fullmac.o
+Building ../build/nyx/meapi_nvram.o
+Building ../build/nyx/meapi_fw_bundle.o
+Building ../build/nyx/meapi_fw_manifest.o
+Building ../build/nyx/meapi_wlan_capture.o
+Building ../build/nyx/meapi_pcie_config.o
+Building ../build/nyx/meapi_pcie_afi.o
+Building ../build/nyx/meapi_pcie_resource.o
+Building ../build/nyx/meapi_pcie_bdk.o
+Building ../build/nyx/meapi_pcie_phy.o
+Building ../build/nyx/meapi_pcie_power.o
+Building ../build/nyx/meapi_pcie_power_bdk.o
+Building ../build/nyx/meapi_pcie_handoff.o
+Building ../build/nyx/btn.o
+Building ../build/nyx/dirlist.o
+Building ../build/nyx/ianos.o
+Building ../build/nyx/ini.o
+Building ../build/nyx/util.o
+Building ../build/nyx/config.o
+Building ../build/nyx/sprintf.o
+Building ../build/nyx/hos.o
+Building ../build/nyx/pkg1.o
+Building ../build/nyx/pkg2.o
+Building ../build/nyx/diskio.o
+Building ../build/nyx/ff.o
+Building ../build/nyx/ffunicode.o
+Building ../build/nyx/ffsystem.o
+Building ../build/nyx/elfload.o
+Building ../build/nyx/elfreloc_arm.o
+Building ../build/nyx/blz.o
+Building ../build/nyx/lz4.o
+Building ../build/nyx/lv_group.o
+Building ../build/nyx/lv_indev.o
+Building ../build/nyx/lv_obj.o
+Building ../build/nyx/lv_refr.o
+Building ../build/nyx/lv_style.o
+Building ../build/nyx/lv_vdb.o
+Building ../build/nyx/lv_draw.o
+Building ../build/nyx/lv_draw_rbasic.o
+Building ../build/nyx/lv_draw_vbasic.o
+../bdk/libs/lvgl/lv_draw/lv_draw_vbasic.c: In function 'lv_vfill':
+../bdk/libs/lvgl/lv_draw/lv_draw_vbasic.c:146:18: warning: variable 'vdb_buf_tmp' set but not used [-Wunused-but-set-variable=]
+  146 |     lv_color_t * vdb_buf_tmp = vdb_p->buf;
+      |                  ^~~~~~~~~~~
+../bdk/libs/lvgl/lv_draw/lv_draw_vbasic.c: In function 'lv_vletter':
+../bdk/libs/lvgl/lv_draw/lv_draw_vbasic.c:309:13: warning: variable 'width_byte_scr' set but not used [-Wunused-but-set-variable=]
+  309 |     uint8_t width_byte_scr = letter_w >> 3;      /*Width in bytes (on the screen finally) (e.g. w = 11 -> 2 bytes wide)*/
+      |             ^~~~~~~~~~~~~~
+Building ../build/nyx/lv_draw_arc.o
+Building ../build/nyx/lv_draw_img.o
+Building ../build/nyx/lv_draw_label.o
+Building ../build/nyx/lv_draw_line.o
+Building ../build/nyx/lv_draw_rect.o
+Building ../build/nyx/lv_draw_triangle.o
+Building ../build/nyx/lv_hal_disp.o
+Building ../build/nyx/lv_hal_indev.o
+Building ../build/nyx/lv_hal_tick.o
+Building ../build/nyx/interui_20.o
+Building ../build/nyx/interui_30.o
+Building ../build/nyx/ubuntu_mono.o
+Building ../build/nyx/hekate_symbol_20.o
+Building ../build/nyx/hekate_symbol_30.o
+Building ../build/nyx/hekate_symbol_120.o
+Building ../build/nyx/lv_font_builtin.o
+Building ../build/nyx/lv_anim.o
+Building ../build/nyx/lv_area.o
+Building ../build/nyx/lv_circ.o
+Building ../build/nyx/lv_color.o
+Building ../build/nyx/lv_font.o
+Building ../build/nyx/lv_ll.o
+Building ../build/nyx/lv_math.o
+Building ../build/nyx/lv_mem.o
+Building ../build/nyx/lv_task.o
+Building ../build/nyx/lv_txt.o
+Building ../build/nyx/lv_gc.o
+Building ../build/nyx/lv_bar.o
+Building ../build/nyx/lv_btn.o
+Building ../build/nyx/lv_btnm.o
+../bdk/libs/lvgl/lv_objx/lv_btnm.c: In function 'lv_btnm_set_map':
+../bdk/libs/lvgl/lv_objx/lv_btnm.c:182:14: warning: variable 'i_tot' set but not used [-Wunused-but-set-variable=]
+  182 |     uint16_t i_tot = 0;     /*Act. index in the str map*/
+      |              ^~~~~
+Building ../build/nyx/lv_cb.o
+Building ../build/nyx/lv_cont.o
+Building ../build/nyx/lv_ddlist.o
+Building ../build/nyx/lv_img.o
+Building ../build/nyx/lv_label.o
+Building ../build/nyx/lv_line.o
+Building ../build/nyx/lv_list.o
+Building ../build/nyx/lv_lmeter.o
+Building ../build/nyx/lv_mbox.o
+Building ../build/nyx/lv_page.o
+Building ../build/nyx/lv_roller.o
+Building ../build/nyx/lv_slider.o
+Building ../build/nyx/lv_sw.o
+Building ../build/nyx/lv_tabview.o
+Building ../build/nyx/lv_ta.o
+Building ../build/nyx/lv_win.o
+Building ../build/nyx/lv_log.o
+Building ../build/nyx/lv_imgbtn.o
+Building ../build/nyx/lv_theme.o
+Building ../build/nyx/lv_theme_hekate.o
+
+[100%] Linking nyx.elf[K/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/opt/devkitpro/devkitARM/arm-none-eabi/bin/ld: warning: ../build/nyx/nyx.elf has a LOAD segment with RWX permissions
+
+nyx was built with the following flags:
+CFLAGS:  -march=armv4t -mtune=arm7tdmi -mthumb-interwork -Wall -Wsign-compare -Wtype-limits -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -O2 -g -gdwarf-4 -nostdlib -ffunction-sections -fdata-sections -fomit-frame-pointer -std=gnu11 -DNYX_LOAD_ADDR=0x81000000 -DNYX_MAGIC=0x43544347  -DNYX_VER_MJ=1 -DNYX_VER_MN=9 -DNYX_VER_HF=5 -DNYX_VER_RL=0 -DBDK_MINERVA_CFG_FROM_RAM -DBDK_HW_EXTRA_DEINIT -DBDK_SDMMC_EXTRA_PRINT -DEXO_PCIE_POWER_BDK -DGFX_INC='../nyx/nyx_gui/gfx/gfx.h' -DFFCFG_INC='../nyx/nyx_gui/libs/fatfs/ffconf.h'
+LDFLAGS: -march=armv4t -mtune=arm7tdmi -mthumb-interwork -Wall -Wsign-compare -Wtype-limits -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -nostartfiles -lgcc -Wl,--nmagic,--gc-sections -Xlinker --defsym=NYX_LOAD_ADDR=0x81000000 -Xlinker -Map -Xlinker ./../build/nyx/nyx.map
+--------------------------------------
+Nyx size: 745261 Bytes
+--------------------------------------
+make: Leaving directory '/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/nyx-r02/nyx'

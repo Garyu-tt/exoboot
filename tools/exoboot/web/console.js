@@ -1,6 +1,9 @@
 "use strict";
 (() => {
   const $ = id => document.getElementById(id);
+  const t = text => window.ExobootText?.t(text) ?? text;
+  const renderedText = new Map();
+  const publish = detail => { if(typeof CustomEvent!=="undefined")window.dispatchEvent?.(new CustomEvent("exoboot:status",{detail})); };
   let running = false, generation = 0, timer = null, controller = null;
   let socket = null, streamTried = false, streamDeadline = null;
   let paused = false, epoch = null, frameId = null, objectURL = null;
@@ -26,8 +29,9 @@
     intent++;controlWanted=false;controlActive=false;claim=false;keys.clear();point=null;controlUI();
   }
   const fields = ["epoch", "frame-id", "age", "capture", "payload","worker-state"];
-  const value = (v, unit = "") => Number.isFinite(v) ? v.toLocaleString() + unit : "вЂ”";
-  const set = (id, text) => { $(id).textContent = text; };
+  const value = (v, unit = "") => Number.isFinite(v) ? v.toLocaleString() + unit : "—";
+  const set = (id, text) => { renderedText.set(id,text);$(id).textContent = t(text); };
+  window.addEventListener("exoboot:languagechange",()=>{for(const [id,text] of renderedText)$(id).textContent=t(text);});
   function clearFrame(message) {
     $("frame").hidden = true; $("frame").removeAttribute("src");
     if (objectURL) URL.revokeObjectURL(objectURL);
@@ -36,10 +40,10 @@
   }
   function clearStatus(message) {
     epoch = null; clearFrame(message);
-    for (const id of fields) set(id, "вЂ”");
+    for (const id of fields) set(id, "—");
     set("source", "No session"); set("connection", "Offline");
     $("connection").dataset.online = "false";
-    $("capabilities").replaceChildren();
+    $("capabilities").replaceChildren(); publish(null);
   }
   function end(message) {
     generation++; running = false; paused = false;
@@ -58,6 +62,7 @@
       s.width === 1280 && s.height === 720 && ["demo","desktop-session","headless-session"].includes(s.source);
   }
   function render(s) {
+    publish(s);
     if (epoch !== s.epoch || !s.connected || !s.frame_available) clearFrame(s.connected ? "Waiting for frame" : "Device disconnected");
     epoch = s.epoch;
     set("connection", s.connected ? "Connected" : "USB offline"); $("connection").dataset.online = String(s.connected);
@@ -66,16 +71,16 @@
     powerReady=s.connected&&s.capabilities?.power===true&&s.power_state==="ready";
     set("power-state",typeof s.power_message==="string"?s.power_message:"Power unavailable");
     powerUI();
-    set("epoch", value(s.epoch)); set("frame-id", s.frame_available ? value(s.frame_id) : "вЂ”");
+    set("epoch", value(s.epoch)); set("frame-id", s.frame_available ? value(s.frame_id) : "—");
     set("age", value(s.frame_age_ms," ms")); set("capture",value(s.capture_ms," ms")); set("payload",value(s.wire_bytes," B"));
     const rows = [];
     for (const [key,label] of [["status","Status"],["snapshot","Screen"],["input","Input"],["power","Power"],["update","Update"],["websocket","WebSocket"]]) {
       const row=document.createElement("div"), dt=document.createElement("dt"), dd=document.createElement("dd");
-      dt.textContent=label;dd.textContent=s.capabilities?.[key] === true ? "Available" : "Unavailable";
+      dt.textContent=t(label);dd.textContent=t(s.capabilities?.[key] === true ? "Available" : "Unavailable");
       row.append(dt,dd);rows.push(row);
     }
     $("capabilities").replaceChildren(...rows);
-    if (s.frame_available && frameId !== null) set("frame-state", (paused ? "Paused В· " : "") + "Displayed frame " + frameId + (s.frame_age_ms > 3000 ? " В· stale source" : ""));
+    if (s.frame_available && frameId !== null) set("frame-state", (paused ? "Paused · " : "") + "Displayed frame " + frameId + (s.frame_age_ms > 3000 ? " · stale source" : ""));
   }
   function displayBlob(blob,n) {
     if (!blob.size || blob.size>4*1024*1024) throw Error("Invalid image size");
@@ -172,7 +177,7 @@
       if (!validStatus(s)) throw Error("Unsupported status");
       render(s);
       if(s.capabilities?.websocket===true && stream(run))return;
-      set("notice",s.source==="demo" ? "Demonstration data вЂ” no physical console." : "Local USB observer.");
+      set("notice",s.source==="demo" ? "Demonstration data — no physical console." : "Local USB observer.");
       if (!paused && s.connected && s.frame_available && frameId !== s.frame_id) {
         const image=await request("/api/v1/frame.png",active.signal);
         if (run !== generation) return;
@@ -204,11 +209,14 @@
   $("disconnect").addEventListener("click",()=>end("Disconnected locally."));
   $("pause").addEventListener("click",()=>{paused=!paused;set("pause",paused?"Resume":"Pause");if(paused){releaseControl();cancelPower();set("frame-state","Paused");}else if(socket){const old=socket;socket=null;clearTimeout(streamDeadline);old.close();streamTried=false;stream(generation);}});
   for(const action of Object.keys(powerActions)){
-    $("power-"+action).addEventListener("click",()=>{
+    $("power-"+action).addEventListener("click",async()=>{
       if(!powerReady||!socket||paused||frameId===null||powerPending!==null||powerSent)return;
-      const captured=epoch;
-      if(!window.confirm(powerActions[action]+"? The console may disconnect."))return;
-      if(!powerReady||!socket||paused||epoch!==captured)return;
+      const captured=epoch,capturedGeneration=generation,capturedSocket=socket;
+      const accepted=window.ExobootUI?.confirmPower
+        ? await window.ExobootUI.confirmPower(powerActions[action])
+        : window.confirm(powerActions[action]+"? The console may disconnect.");
+      if(!accepted)return;
+      if(!powerReady||!socket||socket!==capturedSocket||generation!==capturedGeneration||paused||epoch!==captured||frameId===null||powerPending!==null||powerSent)return;
       releaseControl();powerPending={epoch:captured,action:Number(action),at:Date.now()};
       set("power-receipt","Waiting to submit confirmed request.");powerUI();
     });
@@ -240,6 +248,8 @@
   });
   document.addEventListener?.("visibilitychange",()=>{if(document.hidden)releaseControl()});
   window.addEventListener("blur",releaseControl);
+  // Changing views or opening a dialog never keeps hidden KVM input active.
+  window.addEventListener("exoboot:contextchange",releaseControl);
   $("frame").addEventListener("error",()=>clearFrame("Invalid image"));
   window.addEventListener("pagehide",()=>end("Disconnected locally."));
   window.addEventListener("pageshow",e=>{if(e.persisted)start()});

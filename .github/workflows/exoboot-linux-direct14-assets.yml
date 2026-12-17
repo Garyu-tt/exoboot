@@ -194,17 +194,17 @@ jobs:
             build/nyx/meapi_linux_direct14_assets.o | \
             grep -E 'R_ARM_CALL[[:space:]]+se_sha_hash_256_partial_end$'
           sha256sum output/nyx.bin
-      - name: Prove default and physical profile7 are byte-identical
+      - name: Match reviewed default and profile7 build receipts
         shell: bash
         run: |
           set -euo pipefail
           export PATH="$DEVKITARM/bin:$PATH"
           make -C nyx clean
           make -C nyx -j2 EXOBOOT_LINK_MAPS=1
-          test "$(stat -c %s output/nyx.bin)" = 605149
-          echo '7a2d5fa91e9fa536943401a3cd9bc94d6ca89806684c9e97e3759372cffba950  output/nyx.bin' | sha256sum -c -
+          test "$(stat -c %s output/nyx.bin)" = 745261
+          echo 'a5b71604a7dcaa3f32c5f2e4105be5e41d172388a1e612fbbc5ec9c107b97cc8  output/nyx.bin' | sha256sum -c -
           make -C nyx clean
           make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 \
             EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE7_LAB=1
-          test "$(stat -c %s output/nyx.bin)" = 614069
-          echo '9d8c4d8c5d7a167631539ff26d2d48120d6398e62c66a3d8ff9a61f5286dfbb8  output/nyx.bin' | sha256sum -c -
+          test "$(stat -c %s output/nyx.bin)" = 754165
+          echo '3bf73da4e4508dc9576e487c0886a3a2b485827ecb655345b05dc34e72604631  output/nyx.bin' | sha256sum -c -

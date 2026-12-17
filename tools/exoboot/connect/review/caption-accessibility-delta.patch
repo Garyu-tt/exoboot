@@ -1,0 +1,75 @@
+--- attempt02/src/app.cpp
++++ attempt03/src/app.cpp
+@@ -153,7 +153,14 @@
+         MSG message{};BOOL result{};
+         while((result=GetMessageW(&message,nullptr,0,0))>0){
+             if(message.message==WM_KEYDOWN&&message.wParam==VK_F5){observer_.request();continue;}
+-            if(message.message==WM_KEYDOWN&&message.wParam==VK_ESCAPE&&IsWindowVisible(window_)){SendMessageW(window_,WM_CLOSE,0,0);continue;}
++            if(message.message==WM_KEYDOWN&&message.wParam==VK_ESCAPE&&IsWindowVisible(window_)){
++                const HWND focused=GetFocus();bool dropdown=false;
++                for(int id:{kTheme,kLanguage}){const HWND combo=control(id);
++                    if(combo&&(focused==combo||IsChild(combo,focused))&&SendMessageW(combo,CB_GETDROPPEDSTATE,0,0)){dropdown=true;break;}}
++                // The native dropdown owns Escape until it has cancelled its list.
++                if(dropdown){TranslateMessage(&message);DispatchMessageW(&message);continue;}
++                SendMessageW(window_,WM_CLOSE,0,0);continue;
++            }
+             if(message.message==WM_KEYDOWN&&scroll_max_>0){const HWND focus=GetFocus();const bool native=focus==control(kUrl)||focus==control(kTheme)||focus==control(kLanguage)||focus==device_list_||focus==history_list_;
+                 if(!native){const float step=std::max(44.f,body_height()-44.f);if(message.wParam==VK_PRIOR){set_scroll(scroll_-step);continue;}if(message.wParam==VK_NEXT){set_scroll(scroll_+step);continue;}if(message.wParam==VK_HOME){set_scroll(0);continue;}if(message.wParam==VK_END){set_scroll(scroll_max_);continue;}}}
+             if(!IsDialogMessageW(window_,&message)){TranslateMessage(&message);DispatchMessageW(&message);}
+@@ -308,10 +315,9 @@
+         SetWindowTextW(theme_label_,tr(L"Тема",L"Theme"));SetWindowTextW(language_label_,tr(L"Язык",L"Language"));
+         SetWindowTextW(settings_note_,offline_?tr(L"Автономная проверка: настройки действуют только в этом окне. Закрытие завершает Connect; внешний доступ отключён.",L"Offline validation: settings apply to this window only. Closing exits Connect; external access is disabled."):
+             tr(L"Стандартное уведомление Windows открывает Connect. Веб-интерфейс открывается отдельной кнопкой после проверки сессии. Закрытие окна оставляет Connect в трее.",L"Standard Windows notifications open Connect. A separate button opens the Web console after checking the session. Closing keeps Connect in the tray."));
+-        SetWindowTextW(control(kMinimize),L"−");SetWindowTextW(control(kMaximize),IsZoomed(window_)?L"❐":L"□");SetWindowTextW(control(kClose),L"×");
++        caption_names();
+         if(accessibility_){
+             const auto name=[&](int id,const wchar_t* text){accessibility_->SetHwndPropStr(control(id),OBJID_CLIENT,CHILDID_SELF,PROPID_ACC_NAME,text);};
+-            name(kMinimize,tr(L"Свернуть окно",L"Minimize window"));name(kMaximize,IsZoomed(window_)?tr(L"Восстановить окно",L"Restore window"):tr(L"Развернуть окно",L"Maximize window"));name(kClose,offline_||!tray_?tr(L"Закрыть Connect",L"Close Connect"):tr(L"Скрыть в трей",L"Hide to tray"));
+             name(kUrl,tr(L"Адрес существующего локального gateway",L"Existing local gateway address"));name(kTheme,tr(L"Тема Connect",L"Connect theme"));name(kLanguage,tr(L"Язык Connect",L"Connect language"));
+             accessibility_->SetHwndPropStr(device_list_,OBJID_CLIENT,CHILDID_SELF,PROPID_ACC_NAME,tr(L"Обнаруженные интерфейсы Exoboot",L"Discovered Exoboot interfaces"));
+             accessibility_->SetHwndPropStr(history_list_,OBJID_CLIENT,CHILDID_SELF,PROPID_ACC_NAME,tr(L"История состояния Connect",L"Connect state history"));
+@@ -581,19 +587,31 @@
+         if(saved)RestoreDC(item.hDC,saved);
+         return true;
+     }
++    void caption_names(){
++        if(!control(kMinimize))return;
++        // Native UIA's button provider reads HWND text, not every MSAA override.
++        // Keep semantic text on the real control and paint its symbol separately.
++        SetWindowTextW(control(kMinimize),tr(L"Свернуть окно",L"Minimize window"));
++        SetWindowTextW(control(kMaximize),IsZoomed(window_)?tr(L"Восстановить окно",L"Restore window"):tr(L"Развернуть окно",L"Maximize window"));
++        SetWindowTextW(control(kClose),offline_||!tray_?tr(L"Закрыть Connect",L"Close Connect"):tr(L"Скрыть в трей",L"Hide to tray"));
++    }
+     LRESULT custom_draw(NMCUSTOMDRAW* draw){
+-        if(high_contrast_)return CDRF_DODEFAULT;
+-        if(draw->dwDrawStage!=CDDS_PREPAINT)return CDRF_DODEFAULT;const int id=GetDlgCtrlID(draw->hdr.hwndFrom);
++        const int id=GetDlgCtrlID(draw->hdr.hwndFrom);
++        const bool caption=id==kMinimize||id==kMaximize||id==kClose;
++        if(high_contrast_&&!caption)return CDRF_DODEFAULT;
++        if(draw->dwDrawStage!=CDDS_PREPAINT)return CDRF_DODEFAULT;
+         const bool nav=id>=kNavHome&&id<=kNavSettings;const bool selected=nav&&static_cast<unsigned>(id-kNavHome)==page_;
+         const bool enabled=IsWindowEnabled(draw->hdr.hwndFrom)!=FALSE;unsigned bg=selected?palette_.active:(draw->uItemState&CDIS_HOT)?palette_.surface:palette_.base;
+         HBRUSH fill=CreateSolidBrush(Gdi(bg));FillRect(draw->hdc,&draw->rc,fill);DeleteObject(fill);
+         SetBkMode(draw->hdc,TRANSPARENT);SetTextColor(draw->hdc,Gdi(enabled?palette_.text:palette_.muted));auto previous=SelectObject(draw->hdc,font_);
+-        wchar_t text[256]{};GetWindowTextW(draw->hdr.hwndFrom,text,256);RECT area=draw->rc;InflateRect(&area,-6,-3);DrawTextW(draw->hdc,text,-1,&area,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS|DT_NOPREFIX);SelectObject(draw->hdc,previous);
++        wchar_t text[256]{};GetWindowTextW(draw->hdr.hwndFrom,text,256);
++        const wchar_t* visual=id==kMinimize?L"−":id==kMaximize?(IsZoomed(window_)?L"❐":L"□"):id==kClose?L"×":text;
++        RECT area=draw->rc;InflateRect(&area,-6,-3);DrawTextW(draw->hdc,visual,-1,&area,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS|DT_NOPREFIX);SelectObject(draw->hdc,previous);
+         if(selected||id==kOpen){HPEN pen=CreatePen(PS_SOLID,selected?2:1,Gdi(enabled?palette_.accent:palette_.border));auto old=SelectObject(draw->hdc,pen);MoveToEx(draw->hdc,draw->rc.left+6,draw->rc.bottom-2,nullptr);LineTo(draw->hdc,draw->rc.right-6,draw->rc.bottom-2);SelectObject(draw->hdc,old);DeleteObject(pen);}
+         if(draw->uItemState&CDIS_FOCUS){InflateRect(&area,-2,-2);DrawFocusRect(draw->hdc,&area);}return CDRF_SKIPDEFAULT;
+     }
+     LRESULT handle(UINT message,WPARAM w,LPARAM l){
+-        if(message==show_message_&&show_message_){show();return 0;}if(message==taskbar_created_&&taskbar_created_){tray_=false;add_tray();update_tray();return 0;}
++        if(message==show_message_&&show_message_){show();return 0;}if(message==taskbar_created_&&taskbar_created_){tray_=false;add_tray();update_tray();caption_names();return 0;}
+         switch(message){
+         case WM_NCCREATE:return DefWindowProcW(window_,message,w,l);
+         case WM_CREATE:{
+@@ -611,7 +629,7 @@
+             if(!IsZoomed(window_)){const int edge=std::max(5,static_cast<int>(6*scale_));RECT r{};GetClientRect(window_,&r);const bool left=p.x<edge,right=p.x>=r.right-edge,top=p.y<edge,bottom=p.y>=r.bottom-edge;
+                 if(top&&left)return HTTOPLEFT;if(top&&right)return HTTOPRIGHT;if(bottom&&left)return HTBOTTOMLEFT;if(bottom&&right)return HTBOTTOMRIGHT;if(left)return HTLEFT;if(right)return HTRIGHT;if(top)return HTTOP;if(bottom)return HTBOTTOM;}
+             if(p.y<static_cast<int>(90*scale_)&&p.x<static_cast<int>((width_-144)*scale_))return HTCAPTION;return HTCLIENT;}
+-        case WM_SIZE:if(w!=SIZE_MINIMIZED){if(dragging_){dragging_=false;if(GetCapture()==window_)ReleaseCapture();}if(target_)target_->Resize(D2D1::SizeU(LOWORD(l),HIWORD(l)));layout();reveal(GetFocus());}return 0;
++        case WM_SIZE:if(w!=SIZE_MINIMIZED){caption_names();if(dragging_){dragging_=false;if(GetCapture()==window_)ReleaseCapture();}if(target_)target_->Resize(D2D1::SizeU(LOWORD(l),HIWORD(l)));layout();reveal(GetFocus());}return 0;
+         case WM_DPICHANGED:{dpi_=HIWORD(w);scale_=static_cast<float>(dpi_)/96.f;const RECT r=fit_bounds(*reinterpret_cast<RECT*>(l));SetWindowPos(window_,nullptr,r.left,r.top,r.right-r.left,r.bottom-r.top,SWP_NOACTIVATE|SWP_NOZORDER);theme();refresh_icons();layout();reveal(GetFocus());return 0;}
+         case WM_MOUSEWHEEL:if(scroll_max_>0){set_scroll(scroll_-static_cast<float>(GET_WHEEL_DELTA_WPARAM(w))*36.f/WHEEL_DELTA);return 0;}break;
+         case WM_LBUTTONDOWN:if(scroll_max_>0){const float x=GET_X_LPARAM(l)/scale_,y=GET_Y_LPARAM(l)/scale_;const auto track=scroll_track(),thumb=scroll_thumb();
