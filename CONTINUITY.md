@@ -32,14 +32,71 @@ B attempt only, and sequence room for remaining recovery. The selector requires
 retains the original trial-A policy. For the existing cache/MMU diagnostic,
 select it together with `EXO_R228_PROFILE14_CACHE_MMU=1`. This policy change
 does not alter asset paths/digests, authorize LD16 memory, clear the CPU veto,
-or confirm B. It needs review and its own build receipt before deployment;
-earlier firmware hashes are not receipts for this new variant.
+or confirm B. Independent source review and one separate clean ARM build were
+completed at `0bc476334cb1cb2ce09554523d420c6a3e4775f0`. That result is
+build-only and the new variant was not deployed for the L4T attempt below;
+earlier firmware hashes are not receipts for this variant.
 
-This source task has not deployed firmware or operated the Switch. Record any
-subsequent physical attempt separately with its actual source, image, live slot
-and journal identity. Distinguish a START ACK, A57 execution, the bounded ELF4
-checkpoint, cold Linux `/init`, and an interactive input/response shell. Native
-AArch64 Linux and an emulated x86-64 guest are separate results.
+The initial source/build phase did not deploy the new Profile14 firmware.
+Subsequent physical work now has separate evidence through the supported L4T
+RAM-host path below. Do not assign a new Profile14 firmware hash or direct-path
+approval to that launch. Distinguish a START ACK, A57 execution, the bounded
+ELF4 checkpoint, cold guest Linux `/init`, and an interactive input/response
+guest shell. Native AArch64 Linux and an emulated x86-64 guest are separate
+results.
+
+## First physical RAM-host evidence
+
+[P0-PHYSICAL-LINUX-20261217.md](docs/P0-PHYSICAL-LINUX-20261217.md) records the
+first physical launch through preserved Exoboot/L4T firmware and the private
+`switchroot/p0-skrillex-20261217-v1/` prefix. Root observed Exoboot Launch at
+2026-12-17 22:39:39 UTC and USB ACM COM3 at 22:39:50 UTC. The raw serial
+responses identify Nintendo Switch Lite / Vali and ARM64 Linux 4.9.140-l4t,
+verify all packaged inputs, and demonstrate a responsive **host** shell.
+
+The actual Skrillex native AArch64 runner executes the x86-64 guest with a
+1,536 MiB guest allocation. Sample 01 stops at its 64-call boundary after
+1,453 retired guest instructions; sample 02 reaches its 8,000,000-instruction
+cap in 8.90 seconds of captured host uptime, with 2,855 calls and 170,788 native
+syncs. Both return raw status 3. Sample 02 prints the guest KASLR-disabled
+message. Neither capture reaches guest `/init` or proves an interactive guest
+shell. Sample 03 ended at the preconfigured 600-second TERM budget with raw
+status 143 (host uptime 229.18 to 829.21 seconds). Its last printed counters
+are 352,159,162 retired instructions, 44,866 calls, and 90,170,000 native syncs;
+these are not exact totals at termination. Guest serial still has only the
+KASLR message. The preserved complete raw archive confirms the status, uptime
+and last progress values, without an unsupported-instruction stop. Do not
+describe the timeout as a completed guest boot.
+
+The complete raw comparison archive verifies samples 04–06 on the same
+physical host. All reach the same 8-million-instruction endpoint as sample 02,
+with 2,855 calls, matching RIP/memory/RCX fields, and byte-identical guest serial
+output. Reference takes 10.77 s, regular native 16.33 s, and fixed native with
+the existing two-way cache option 8.92 s, versus original fixed native 8.90 s.
+The two-way run reports 143,746 native syncs versus 170,788. This does not
+demonstrate a useful speedup for the cold-start problem or complete
+machine-state equivalence. Guest `/init` and guest interactive input remain
+unverified. A separate minimal x86-64 Linux source artifact is being prepared
+to reduce diagnostic cold-start cost. Keep the Ubuntu `fc6f2a37...` input
+unchanged as the primary compatibility target; its boot is not completed.
+
+Current P0 review branches are Draft [Exoboot #284](https://github.com/Garyu-tt/exoboot/pull/284)
+stacked on #283 and Draft [Skrillex #1668](https://github.com/Garyu-tt/skrillex/pull/1668)
+stacked on #1656. Both remain unmerged at this observation. This progress
+record covers samples 01–06; extend it with later receipts rather than
+rewriting the original observations.
+
+Preserve the exact raw captures and historical build manifest. Its original
+build-time false execution flags remain evidence of that earlier stage; the
+physical observation is a new receipt. Do not infer direct bare-metal memory,
+DMA, CPU-stop, or launch admission from hosted Linux execution. Working A,
+common IPL, common firmware and both journal records match all 15 pre/post-stage
+protected-file checks in the attached staging receipts. The post-stage live
+A/B receipt confirms running/confirmed A, sequence 132, no trial and zero
+attempts. B does not match its journal; keep it inactive until a separately
+supported and authorized staging operation establishes a valid state. Do not
+infer post-launch file hashes from a serial log. Cosmetic work stays deferred
+while the guest `/init` and bidirectional guest-shell milestones are unresolved.
 
 ## Required working boundaries
 
@@ -216,9 +273,9 @@ the other 112 inputs and the nine compiled PEs are unchanged; do not rebuild or
 repeat successful native/GUI suites merely because the aggregate gate digest
 changed.
 
-## Physical blockers and resolved decoder issue
+## Direct-path physical blockers and resolved decoder issue
 
-The unresolved physical work is independent ownership of the intended RAM,
+The unresolved direct bare-metal work is independent ownership of the intended RAM,
 exclusion of active display/inherited SMMU and other DMA users, and qualified
 CPU/reset handoff. **A local pin is not ownership.** The high local pin and
 bank geometry do not establish those conditions. Preserve the independent
@@ -232,7 +289,9 @@ Skrillex `888f553cfa680d09b8a1fca7ab97e96ff59d22af`, with existing
 `verify_diagnostic_group_coexistence` coverage. Do not reapply the fix, call it
 an unresolved current defect or rerun a long cold replay for that old finding.
 The preserved Ubuntu `/init` witness resumes a trusted checkpoint; full cold
-boot, installation, a persistent installed rootfs and physical Switch Lite
-execution remain separate milestones. New independent evidence is needed to
-resolve the actual ownership/DMA/reset blockers; unchanged historical trials
-are not progress toward that evidence.
+boot, installation, and a persistent installed rootfs remain separate
+milestones. The new physical ARM64 RAM-host and bounded Skrillex execution
+above do not establish guest `/init` or interactive guest input. New
+independent evidence is still needed to resolve the direct-path
+ownership/DMA/reset blockers; unchanged historical trials are not progress
+toward that evidence.

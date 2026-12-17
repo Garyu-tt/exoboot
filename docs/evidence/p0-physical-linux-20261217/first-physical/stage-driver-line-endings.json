@@ -1,0 +1,17 @@
+{
+  "schema": "exoboot.p0.stage-driver-line-endings.v1",
+  "normalized_source": {
+    "file": "stage-driver-source.txt",
+    "bytes": 8222,
+    "sha256": "ad72a124dae4c847a8df89c33d4cee87b6e5b45d5d2d4e54569c89d9e1a1479c",
+    "line_endings": "LF"
+  },
+  "executed_windows_source": {
+    "provenance": "Raw script SHA recorded by the actual Windows plan; CRLF reconstruction from the unchanged LF source matches it exactly.",
+    "bytes": 8409,
+    "sha256": "1e4086297aa78f2c3a70d754817a27d1150ff60fb872c85ea5eba80b6831d52e",
+    "line_endings": "CRLF"
+  },
+  "only_transformation": "Replace each LF byte with CRLF; no source token changes.",
+  "matches_plan_script_sha256": true
+}

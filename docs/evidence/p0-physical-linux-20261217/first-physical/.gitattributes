@@ -1,0 +1,14 @@
+# Preserve raw device transcripts, including CRLF and terminal control bytes.
+first-physical-sample-*.serial -text -whitespace
+# Keep captured JSON receipts byte-identical, including the UTF-16 baseline.
+*.json -text
+# These exact Windows receipts use CRLF; keep other whitespace checks active.
+33-after-stage-ab.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+47-launch-p0-v1.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stage-v1-*.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stage-driver-source.txt -text
+reference-*.txt -text -whitespace
+reference-*.log -text -whitespace
+fixed2way-*.txt -text -whitespace
+fixed2way-*.log -text -whitespace
+*.tgz binary

@@ -1,0 +1,45 @@
+
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nexport TERM=dumb; printf '\n__P0_HOST_EVIDENCE_01__\n'; uname -a;
+ cat /run/p0/dt-model.txt /run/p0/dt-compatible.txt /run/p0/boot_id.txt /run/p0/
+cmdline.txt; printf '\n__INPUTS__\n'; cat /run/p0/input-verification.log; printf
+ '\n__SAMPLE_STATUS__\n'; cat /run/p0/sample-status.txt /run/p0/sample-raw-statu
+s.txt /run/p0/sample-start-uptime.txt /run/p0/sample-end-uptime.txt; printf '\n_
+_RUNNER__\n'; cat /run/p0/runner.log; printf '\n__GUEST_SERIAL__\n'; cat /run/p0
+/serial.log; printf '\n__P0_HOST_EVIDENCE_END_01__\n'
+
+__P0_HOST_EVIDENCE_01__
+Linux (none) 4.9.140-l4t #139 SMP PREEMPT Mon May 4 22:31:12 EDT 2026 aarch64 GNU/Linux
+Nintendo Switch Lite
+nvidia,vali
+nintendo,hoag
+nintendo,nx
+nvidia,tegra210b01
+6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
+usb_logging loglevel=8 rdinit=/init fbcon=rotate:3 panic=0 auto_rootdev_disable latency_allowance.ptsa_rework root=/dev/ram0 rootfstype=ramfs rw   firmware_class.path=/lib/firmware/ access=m2   rootlabel=P0SKR1 rootlabel_retries=1   boot_m=1 boot_p=1 swr_dir=/switchroot/p0-skrillex-20261217-v1/   pmc_r2p.enabled=1 pmc_r2p.action=bootloader   pmc_r2p.param1=1 pmc_r2p.param2=1   fbcon=map:0 consoleblank=0   nvdec_enabled=0 tegra_fbmem=0x400000@0xf5a00000 systemd.unified_cgroup_hierarchy=0 systemd.legacy_systemd_cgroup_controller=1 splash 
+
+__INPUTS__
+/guest/bzImage: OK
+/guest/initramfs.gz: OK
+/lib/firmware/tegra210b01_xusb_firmware: OK
+/lib/firmware/tegra21x_xusb_firmware: OK
+/p0/busybox: OK
+/p0/ld16-fixed-replay: OK
+
+__SAMPLE_STATUS__
+EXITED_RAW_STATUS_3
+3
+2.38 6.02
+2.50 6.38
+
+__RUNNER__
+profile=16 ram-mib=1536 kernel=15128968 initrd=1063719
+stop=guest instruction budget exhausted rip=00000000010002aa retired=1453 opcode=0 memory=0000000000000000 port=0000 calls=64 rcx=00000000001bd201
+runner-call limit reached
+native replay total syncs=83
+
+__GUEST_SERIAL__
+
+__P0_HOST_EVIDENCE_END_01__
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n

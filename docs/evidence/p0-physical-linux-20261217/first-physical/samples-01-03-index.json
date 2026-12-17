@@ -1,0 +1,100 @@
+{
+  "schema": "exoboot.p0.sample-archive-index.v1",
+  "archive": {
+    "bytes": 37648,
+    "sha256": "c771c413677cfce97d66146b4806610370ed90420880d3f505b22ee246ee0c14"
+  },
+  "gzip_crc_validated": true,
+  "directories": [
+    "sample-02",
+    "sample-03"
+  ],
+  "regular_members": [
+    {
+      "name": "runner.log",
+      "bytes": 257,
+      "sha256": "6efc85335c36af043eac415cc84471e3630ed7596c265c4c6a740b97f5c480f6"
+    },
+    {
+      "name": "serial.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sample-command.txt",
+      "bytes": 142,
+      "sha256": "3d9acc331d37adffb0848b578a7583dd812dffbe35ccbe8edaf7d6fd07ed2cfd"
+    },
+    {
+      "name": "sample-start-uptime.txt",
+      "bytes": 10,
+      "sha256": "7325b61c8015a6a9ea7c3cfbaa5b5f28802c6d6e30bbfd45728ba0c4a8a8018d"
+    },
+    {
+      "name": "sample-end-uptime.txt",
+      "bytes": 10,
+      "sha256": "f46e19b9f76cdda1128cb9175dd6e550b9424ecabf48f76b2bc69cb5c95d7113"
+    },
+    {
+      "name": "sample-raw-status.txt",
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    {
+      "name": "sample-status.txt",
+      "bytes": 20,
+      "sha256": "f0ee83522cf845807a99aa7902688a3875e52d4951c0b7df32c5d27a07f7d0fb"
+    },
+    {
+      "name": "sample-02/end",
+      "bytes": 14,
+      "sha256": "61d91c782c3126f2fb7bb2b42dd6554cba9daa90e2ec613fa0ca3c829e5e5cef"
+    },
+    {
+      "name": "sample-02/raw-status",
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    {
+      "name": "sample-02/runner.log",
+      "bytes": 7750,
+      "sha256": "2a197ef5383ac9871dd3b56a9a99eb4012cca11a673b8d11b532f7d96355ed8b"
+    },
+    {
+      "name": "sample-02/serial.log",
+      "bytes": 45,
+      "sha256": "cfa9cadb286d9685f2b9112e22ece9ac3c275a99ff994b01e3cb1e30875b6e39"
+    },
+    {
+      "name": "sample-02/start",
+      "bytes": 14,
+      "sha256": "4e73fc3e9eb72f0f1504aaf61129923e9a8a25a260e2fb6bf1aea4e21f91328b"
+    },
+    {
+      "name": "sample-03/end",
+      "bytes": 15,
+      "sha256": "b3bb2ad7c0e62205b0e92f8fd8e003c5957a7e4ca324b6c64d8e69c3b64da722"
+    },
+    {
+      "name": "sample-03/raw-status",
+      "bytes": 4,
+      "sha256": "9d9b18720961e9b4689fd763b85e7b6f36160ccd3a8a1c9ddc5103bb0f66c396"
+    },
+    {
+      "name": "sample-03/runner.log",
+      "bytes": 326373,
+      "sha256": "b4436f180d6c75e7f85d0867c0805c4af289c4b0a647442e10037f18c984336d"
+    },
+    {
+      "name": "sample-03/serial.log",
+      "bytes": 45,
+      "sha256": "cfa9cadb286d9685f2b9112e22ece9ac3c275a99ff994b01e3cb1e30875b6e39"
+    },
+    {
+      "name": "sample-03/start",
+      "bytes": 14,
+      "sha256": "cc4030f102aa32b854029b896d1eb144245e405f350621b184d98a24291f254d"
+    }
+  ],
+  "qualification": "Entire exported logs and status bytes are preserved in the archive; no symlinks, absolute paths or parent traversal members. No files extracted onto the device."
+}

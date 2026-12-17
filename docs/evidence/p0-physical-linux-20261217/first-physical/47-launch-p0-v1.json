@@ -1,0 +1,13 @@
+{
+  "started_utc": "2026-12-17T22:39:39.625847+00:00",
+  "action": "click",
+  "args": [
+    "1078",
+    "511"
+  ],
+  "outcome": "completed",
+  "device": "Exoboot USB1209:0001",
+  "exit_code": 0,
+  "log_sha256": "c2c23e1f66c88c316e08a7e5e8b1bad40c40f1c9b0dae316cf5fba2a5ae416f1",
+  "output": "Pointer pulse accepted\r\n"
+}

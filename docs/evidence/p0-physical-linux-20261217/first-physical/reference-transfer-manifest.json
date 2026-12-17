@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-17T22:58:30.922873+00:00",
+  "binary_sha256": "e3ff307516f6a92096b52b30984fd40ff96d099b1ecda40ab58c1cc0b8850d79",
+  "binary_bytes": 925680,
+  "gzip_sha256": "e08c2cf3af52fb3ce9268fe88a07955c18f5964bf29f8e2a2af7c2ed88cc9a10",
+  "gzip_bytes": 430519,
+  "wire_sha256": "20f1ae6b4eeff87774324898cbfa21739cf80b022b62538066eb6967f7be4da9",
+  "wire_bytes": 574169,
+  "chunks": 141,
+  "header_sha256": "1f9e0817fcebc1c49677813e737a1f46f006a2426c7eb2f766c13f3f80d2cd9b",
+  "receiver_timeout_seconds": 120,
+  "physical_execution": false,
+  "tag": "cab492-ref366-v2"
+}

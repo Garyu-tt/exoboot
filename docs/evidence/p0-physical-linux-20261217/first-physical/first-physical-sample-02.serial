@@ -1,0 +1,92 @@
+
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nexport TERM=dumb; printf '\n__P0_HOST_EVIDENCE_01__\n'; uname -a;
+ cat /run/p0/dt-model.txt /run/p0/dt-compatible.txt /run/p0/boot_id.txt /run/p0/
+cmdline.txt; printf '\n__INPUTS__\n'; cat /run/p0/input-verification.log; printf
+ '\n__SAMPLE_STATUS__\n'; cat /run/p0/sample-status.txt /run/p0/sample-raw-statu
+s.txt /run/p0/sample-start-uptime.txt /run/p0/sample-end-uptime.txt; printf '\n_
+_RUNNER__\n'; cat /run/p0/runner.log; printf '\n__GUEST_SERIAL__\n'; cat /run/p0
+/serial.log; printf '\n__P0_HOST_EVIDENCE_END_01__\n'
+
+__P0_HOST_EVIDENCE_01__
+Linux (none) 4.9.140-l4t #139 SMP PREEMPT Mon May 4 22:31:12 EDT 2026 aarch64 GNU/Linux
+Nintendo Switch Lite
+nvidia,vali
+nintendo,hoag
+nintendo,nx
+nvidia,tegra210b01
+6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
+usb_logging loglevel=8 rdinit=/init fbcon=rotate:3 panic=0 auto_rootdev_disable latency_allowance.ptsa_rework root=/dev/ram0 rootfstype=ramfs rw   firmware_class.path=/lib/firmware/ access=m2   rootlabel=P0SKR1 rootlabel_retries=1   boot_m=1 boot_p=1 swr_dir=/switchroot/p0-skrillex-20261217-v1/   pmc_r2p.enabled=1 pmc_r2p.action=bootloader   pmc_r2p.param1=1 pmc_r2p.param2=1   fbcon=map:0 consoleblank=0   nvdec_enabled=0 tegra_fbmem=0x400000@0xf5a00000 systemd.unified_cgroup_hierarchy=0 systemd.legacy_systemd_cgroup_controller=1 splash 
+
+__INPUTS__
+/guest/bzImage: OK
+/guest/initramfs.gz: OK
+/lib/firmware/tegra210b01_xusb_firmware: OK
+/lib/firmware/tegra21x_xusb_firmware: OK
+/p0/busybox: OK
+/p0/ld16-fixed-replay: OK
+
+__SAMPLE_STATUS__
+EXITED_RAW_STATUS_3
+3
+2.38 6.02
+2.50 6.38
+
+__RUNNER__
+profile=16 ram-mib=1536 kernel=15128968 initrd=1063719
+stop=guest instruction budget exhausted rip=00000000010002aa retired=1453 opcode=0 memory=0000000000000000 port=0000 calls=64 rcx=00000000001bd201
+runner-call limit reached
+native replay total syncs=83
+
+__GUEST_SERIAL__
+
+__P0_HOST_EVIDENCE_END_01__
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nmkdir /run/p0/sample-02 && (cat /proc/uptime > /run/p0/sample-02/
+start; /p0/busybox timeout -s TERM -k 5 30 /p0/ld16-fixed-replay /guest/bzImage 
+/guest/initramfs.gz 1536 8000000 native --profile16 --max-calls=440000 --progres
+s=65536 < /dev/null > /run/p0/sample-02/serial.log 2> /run/p0/sample-02/runner.l
+og; r=$?; printf '%s\n' "$r" > /run/p0/sample-02/raw-status; cat /proc/uptime > 
+/run/p0/sample-02/end; printf 'SAMPLE02_COMPLETE status=%s\n' "$r") &
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nSAMPLE02_COMPLETE status=3
+printf '\n__P0_SAMPLE02__\n'; if [ -f /run/p0/sample-02/raw-statu
+s ]; then cat /run/p0/sample-02/raw-status /run/p0/sample-02/start /run/p0/sampl
+e-02/end; else printf 'STILL_RUNNING\n'; fi; tail -n 12 /run/p0/sample-02/runner
+.log; printf '\n__GUEST_SERIAL02__\n'; tail -n 35 /run/p0/sample-02/serial.log; 
+printf '\n__P0_SAMPLE02_END__\n'
+
+__P0_SAMPLE02__
+3
+157.61 626.20
+166.51 652.90
+native syncs=120000 last_size=592
+progress retired=7800250 calls=2830 rip=0000000005012743
+native syncs=130000 last_size=612
+progress retired=7865786 calls=2838 rip=000000000501283d
+native syncs=140000 last_size=464
+native syncs=150000 last_size=224
+progress retired=7931322 calls=2846 rip=00000000050134f6
+native syncs=160000 last_size=256
+native syncs=170000 last_size=256
+progress retired=7996858 calls=2854 rip=00000000050127f0
+stop=guest instruction budget exhausted rip=0000000005012711 retired=8000000 opcode=0 memory=0000000005033c38 port=0000 calls=2855 rcx=0000000000000032
+native replay total syncs=170788
+
+__GUEST_SERIAL02__
+
+
+KASLR disabled: 'nokaslr' on cmdline.
+
+
+__P0_SAMPLE02_END__
+[1]+  Done                       mkdir /run/p0/sample-02 && (cat /proc/uptime 1>/run/p0/sample-02/start; /p0/busybox timeout -s TERM -k 5 30 /p0/ld16-fixed-replay /guest/bzImage /guest/initramfs.gz 1536 8000000 native --profile16 --max-calls=440000 --progress=65536 0</dev/null 1>/run/p0/sample-02/serial.log 2>/run/p0/sample-02/runner.log; ; printf "%s\n" "${r}" 1>/run/p0/sample-02/raw-status; cat /proc/uptime 1>/run/p0/sample-02/end; printf "SAMPLE02_COMPLETE status=%s\n" "${r}")
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nmkdir /run/p0/sample-03 && (cat /proc/uptime > /run/p0/sample-03/
+start; /p0/busybox timeout -s TERM -k 5 600 /p0/ld16-fixed-replay /guest/bzImage
+ /guest/initramfs.gz 1536 3200000000 native --profile16 --max-calls=440000 --pro
+gress=8000000 < /dev/null > /run/p0/sample-03/serial.log 2> /run/p0/sample-03/ru
+nner.log; r=$?; printf '%s\n' "$r" > /run/p0/sample-03/raw-status; cat /proc/upt
+ime > /run/p0/sample-03/end; printf 'SAMPLE03_COMPLETE status=%s\n' "$r") &
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n

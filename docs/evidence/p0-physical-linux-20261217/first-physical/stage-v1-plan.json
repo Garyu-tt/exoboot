@@ -1,0 +1,81 @@
+{
+  "schema": "exoboot.p0.new-prefix-stage.v1",
+  "identity": {
+    "partition": {
+      "DiskNumber": 1,
+      "PartitionNumber": 1,
+      "DriveLetter": "D",
+      "Offset": 1048576,
+      "Size": 126436212736
+    },
+    "disk": {
+      "Number": 1,
+      "FriendlyName": "hekate SD RAW",
+      "SerialNumber": "280E4DA3 SD RAW     ",
+      "BusType": "USB",
+      "Size": 126437294080,
+      "IsReadOnly": false,
+      "IsOffline": false
+    },
+    "volume": {
+      "DriveLetter": "D",
+      "FileSystemLabel": "EFI",
+      "FileSystemType": "FAT32"
+    }
+  },
+  "prefix": "switchroot/p0-skrillex-20261217-v1",
+  "entry": "bootloader/ini/90-P0-Skrillex-RAM-v1.ini",
+  "entry_text": "[P0 Skrillex RAM v1]\nl4t=1\nboot_prefixes=/switchroot/p0-skrillex-20261217-v1/\nid=P0SKR1\nrootdev=ram0\nrootfstype=ramfs\nauto_rootdev_disable=1\nr2p_action=bootloader\nuart_port=4\nearlycon=1\nfbconsole=0\nbootargs_extra=rdinit=/init fbcon=rotate:3 panic=0\n",
+  "files": {
+    "bl31.bin": {
+      "bytes": 45655,
+      "sha256": "dea0ecd406cd110b8d475641900ed23223d24d32dd5cef4d8a9ea2459c34e2b4"
+    },
+    "bl33.bin": {
+      "bytes": 390884,
+      "sha256": "b492a4017580ca11c9cd49075a899a65f62069d3750615217fc10308954c9faa"
+    },
+    "boot.scr": {
+      "bytes": 16578,
+      "sha256": "888ddb0918f73a63a7069479357cd072c428228719030ad923ea71201c974bcd"
+    },
+    "nx-plat.dtimg": {
+      "bytes": 668726,
+      "sha256": "e928da0b79efade1571dde5db855b1a6d84b1ce4ca249db4fff7c42a102420df"
+    },
+    "uImage": {
+      "bytes": 10359243,
+      "sha256": "db359bbdc26eb593a9ec44a8d02413c62b0801c851c4e609a3c54b7d789cebba"
+    },
+    "README_CONFIG.txt": {
+      "bytes": 10324,
+      "sha256": "49a75445a52bd0d9af4891c14f9327b8bf35112489af95dbf973343482c94a8c"
+    },
+    "initramfs": {
+      "bytes": 17537974,
+      "sha256": "1251e5a048a40bed0f5053a3d49353a3279649440b4cff6e78c30124c349dbf6"
+    },
+    "p0-host-manifest.json": {
+      "bytes": 16134,
+      "sha256": "4fbd407595b1899f8ed601c93eae6ec55bcf2b5104c94b87317345da0a665867"
+    }
+  },
+  "protected": {
+    "payload.bin": "0d65833b2afd4357e7b21bbb531ba89595a2c531a5c155cd01f02d58c83fe241",
+    "bootloader/exoboot-update.bin": "0d65833b2afd4357e7b21bbb531ba89595a2c531a5c155cd01f02d58c83fe241",
+    "bootloader/update.bin": "5c6d16de5b0aac8a381cce873d96237fe865cf4f69659191c6b789fa9d85ed62",
+    "bootloader/hekate_ipl.ini": "94d85039c3b3ee7269ead85967fcdfa0b160b50032969387983d711c3bd23169",
+    "bootloader/nyx.ini": "96d1ee4de17910ab958a3cc946a38b277c776dd59919921a2b3015ec157d3955",
+    "bootloader/sys/exoboot-nyx-a.bin": "956fe9629aa7c740d185679f5ce0b97aa7dbe92d1de3e3f89310ccf9701ed762",
+    "bootloader/sys/exoboot-nyx-b.bin": "4e93f3e7cceb37ad9bc63091c60c8722de4983513f82f2e53a8a21080d8b6263",
+    "exoboot/nyx-ab.0": "85be6d7384c7619de6fe160eea3bbb8050e2b73df7151075d1d4ce660eaa8d2b",
+    "exoboot/nyx-ab.1": "c5055641f729f99ce040d10e26b2cd55b6f92e57b513727be77450c8e7e8af54",
+    "bootloader/sys/l4t/bpmpfw.bin": "943463950880ae7892a1eb8d3a280b3f86083bca0164c663bf4126210be73ecb",
+    "bootloader/sys/l4t/bpmpfw_b01.bin": "19e907f80a8760da39d6a97fae825955daacccc6c1a382e22df52169e39ac09b",
+    "bootloader/sys/l4t/mtc_tbl_b01.bin": "12e49e9770b61539d072c6145700659977917076325540aeba9022ff51672822",
+    "bootloader/sys/l4t/sc7entry.bin": "676aedce279d0912bb30c1e06c28b6cbfbaee24f7b21cb8e1f7da422b34b28cf",
+    "bootloader/sys/l4t/sc7exit.bin": "5e9ce4dd187145c096043509aa8e5a576668bdf8c6781d7bc70bece2aaca79a3",
+    "bootloader/sys/l4t/sc7exit_b01.bin": "39361cb53efff5b85cc3b97d89610cbb76dbf6d3110afe879d0e87e32a672f59"
+  },
+  "script_sha256": "1e4086297aa78f2c3a70d754817a27d1150ff60fb872c85ea5eba80b6831d52e"
+}

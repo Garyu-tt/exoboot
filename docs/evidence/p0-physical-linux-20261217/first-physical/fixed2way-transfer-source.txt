@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Prepare and queue a bounded, exact-byte transfer to the live P0 RAM host."""
+import base64
+import datetime
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+
+BASE = Path(__file__).resolve().parent
+SESSION = BASE / 'serial-01-p0-v1'
+OUT = BASE / 'fixed2way-transfer-v1'
+EXPECTED = '61c619eabd072ed05564fb7e10476e4317d9e8de61f74ed893d890cc70792a35'
+TAG = 'cab492-2way366-v1'
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+def fresh(path, data):
+    with path.open('xb') as f:
+        f.write(data)
+
+def publish(path, data):
+    if path.exists() or path.with_suffix('.sent.json').exists():
+        raise RuntimeError('Refusing to overwrite queued command: ' + str(path))
+    tmp = path.with_suffix('.pending')
+    fresh(tmp, data)
+    os.rename(tmp, path)
+
+def ensure_idle():
+    state = json.loads((SESSION/'status.json').read_text())
+    assert state['phase'] == 'connected' and state['port'] == 'COM3'
+    for path in (SESSION/'commands').glob('*.txt'):
+        r = json.loads(path.with_suffix('.sent.json').read_text())
+        assert r['outcome'] == 'sent-once'
+
+mode = sys.argv[1]
+if mode == 'prepare':
+    OUT.mkdir(exist_ok=False)
+    binary = (BASE/'fixed2way-366337e5'/'ld16-fixed-replay').read_bytes()
+    assert len(binary) == 926216 and sha(binary) == EXPECTED
+    compressed = gzip.compress(binary, compresslevel=9, mtime=0)
+    encoded = base64.b64encode(compressed)
+    chunks = [encoded[i:i+4096] + b'\n' for i in range(0, len(encoded), 4096)]
+    wire = b''.join(chunks)
+    fresh(OUT/'wire.b64', wire)
+    command = (
+        "if [ ! -e /run/p0/xfer-" + TAG + " ]; then ( "
+        "if mkdir /run/p0/xfer-" + TAG + " && "
+        "p0_saved_tty=$(/p0/busybox stty -g) && /p0/busybox stty raw -echo; then "
+        "trap '/p0/busybox stty \"$p0_saved_tty\"' EXIT; "
+        "trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM; "
+        "printf '\\n__P0_REF_READY_%s__\\n' '" + TAG + "'; "
+        "/p0/busybox timeout -s TERM -k 2 120 /p0/busybox dd bs=1 count=" + str(len(wire)) +
+        " of=/run/p0/xfer-" + TAG + "/wire.b64 2>/run/p0/xfer-" + TAG + "/dd.log; "
+        "p0_transfer_rc=$?; /p0/busybox stty \"$p0_saved_tty\"; "
+        "printf '\\n__P0_REF_DONE_%s__ raw=%s\\n' '" + TAG + "' \"$p0_transfer_rc\"; "
+        "/p0/busybox wc -c /run/p0/xfer-" + TAG + "/wire.b64; "
+        "/p0/busybox sha256sum /run/p0/xfer-" + TAG + "/wire.b64; "
+        "else printf 'RECEIVER_SETUP_FAILED\\n'; fi ); "
+        "else printf 'REFUSED_EXISTING_TRANSFER\\n'; fi\n"
+    ).encode('ascii')
+    fresh(OUT/'header.txt', command)
+    manifest = {'utc': now(), 'binary_sha256': EXPECTED, 'binary_bytes': len(binary),
+                'gzip_sha256': sha(compressed), 'gzip_bytes': len(compressed),
+                'wire_sha256': sha(wire), 'wire_bytes': len(wire), 'chunks': len(chunks),
+                'header_sha256': sha(command), 'receiver_timeout_seconds': 120,
+                'physical_execution': False, 'tag': TAG}
+    fresh(OUT/'manifest.json', (json.dumps(manifest, indent=2)+'\n').encode())
+    print(json.dumps(manifest))
+elif mode == 'header':
+    ensure_idle()
+    snapshot = (SESSION/'received.bin').read_bytes()
+    record = {'utc': now(), 'rx_offset': len(snapshot), 'rx_prefix_sha256': sha(snapshot)}
+    fresh(OUT/'header-queue.json', (json.dumps(record, indent=2)+'\n').encode())
+    publish(SESSION/'commands'/'0306-fixed2way-receiver.txt', (OUT/'header.txt').read_bytes())
+    print(json.dumps(record))
+elif mode == 'data':
+    ensure_idle()
+    header = json.loads((OUT/'header-queue.json').read_text())
+    started = datetime.datetime.fromisoformat(header['utc'])
+    elapsed = (datetime.datetime.now(datetime.timezone.utc)-started).total_seconds()
+    assert elapsed < 60, 'Too late to queue payload within receiver timeout'
+    tail = (SESSION/'received.bin').read_bytes()[header['rx_offset']:]
+    lines = tail.replace(b'\r\n', b'\n').split(b'\n')
+    assert ('__P0_REF_READY_'+TAG+'__').encode() in lines, 'Exact ready marker absent'
+    assert not any(x.startswith(('__P0_REF_DONE_'+TAG+'__').encode()) for x in lines)
+    wire = (OUT/'wire.b64').read_bytes()
+    manifest = json.loads((OUT/'manifest.json').read_text())
+    assert sha(wire) == manifest['wire_sha256']
+    chunks = wire.splitlines(keepends=True)
+    assert len(chunks) == manifest['chunks'] and all(len(x) <= 4097 and x.endswith(b'\n') for x in chunks)
+    record = {'utc': now(), 'receiver_age_seconds': elapsed, 'files': []}
+    fresh(OUT/'data-intent.json', (json.dumps(record, indent=2)+'\n').encode())
+    for i, chunk in enumerate(chunks):
+        name = f'{400+i:04d}-fixed2way-data.txt'
+        publish(SESSION/'commands'/name, chunk)
+        record['files'].append(name)
+    record['completed_utc'] = now()
+    fresh(OUT/'data-queued.json', (json.dumps(record, indent=2)+'\n').encode())
+    print(json.dumps({'files':len(chunks), 'wire_bytes':len(wire), 'queued_utc':record['completed_utc']}))
+else:
+    raise SystemExit('prepare | header | data')

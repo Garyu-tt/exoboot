@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""One reviewed, new-prefix RAM-host addition on the identified Switch SD.
+
+Run --plan while the card is exported read/write, review the receipt, then
+--stage. Never updates an existing entry, firmware file, slot or journal.
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import struct
+import subprocess
+import zlib
+
+BASE = Path(__file__).resolve().parent
+SD = Path('D:/')
+PREFIX = Path('switchroot/p0-skrillex-20261217-v1')
+ENTRY = Path('bootloader/ini/90-P0-Skrillex-RAM-v1.ini')
+INI = '''[P0 Skrillex RAM v1]
+l4t=1
+boot_prefixes=/switchroot/p0-skrillex-20261217-v1/
+id=P0SKR1
+rootdev=ram0
+rootfstype=ramfs
+auto_rootdev_disable=1
+r2p_action=bootloader
+uart_port=4
+earlycon=1
+fbconsole=0
+bootargs_extra=rdinit=/init fbcon=rotate:3 panic=0
+'''
+ASSETS = {
+    'bl31.bin': 'dea0ecd406cd110b8d475641900ed23223d24d32dd5cef4d8a9ea2459c34e2b4',
+    'bl33.bin': 'b492a4017580ca11c9cd49075a899a65f62069d3750615217fc10308954c9faa',
+    'boot.scr': '888ddb0918f73a63a7069479357cd072c428228719030ad923ea71201c974bcd',
+    'nx-plat.dtimg': 'e928da0b79efade1571dde5db855b1a6d84b1ce4ca249db4fff7c42a102420df',
+    'uImage': 'db359bbdc26eb593a9ec44a8d02413c62b0801c851c4e609a3c54b7d789cebba',
+    'README_CONFIG.txt': '49a75445a52bd0d9af4891c14f9327b8bf35112489af95dbf973343482c94a8c',
+}
+PROTECTED = (
+    'payload.bin', 'bootloader/exoboot-update.bin', 'bootloader/update.bin',
+    'bootloader/hekate_ipl.ini', 'bootloader/nyx.ini',
+    'bootloader/sys/exoboot-nyx-a.bin', 'bootloader/sys/exoboot-nyx-b.bin',
+    'exoboot/nyx-ab.0', 'exoboot/nyx-ab.1',
+    'bootloader/sys/l4t/bpmpfw.bin', 'bootloader/sys/l4t/bpmpfw_b01.bin',
+    'bootloader/sys/l4t/mtc_tbl_b01.bin', 'bootloader/sys/l4t/sc7entry.bin',
+    'bootloader/sys/l4t/sc7exit.bin', 'bootloader/sys/l4t/sc7exit_b01.bin',
+)
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def read_json(p):
+    b = p.read_bytes()
+    return json.loads(b.decode('utf-16' if b.startswith((b'\xff\xfe', b'\xfe\xff')) else 'utf-8-sig'))
+
+
+def identity():
+    script = """$ErrorActionPreference='Stop';
+$d=Get-Disk -Number 1;
+$p=Get-Partition -DiskNumber 1 -PartitionNumber 1;
+$v=Get-Volume -DriveLetter D;
+@{disk=$d|Select-Object Number,FriendlyName,SerialNumber,@{Name='BusType';Expression={[string]$_.BusType}},Size,IsReadOnly,IsOffline;
+partition=$p|Select-Object DiskNumber,PartitionNumber,DriveLetter,Offset,Size;
+volume=$v|Select-Object DriveLetter,FileSystemLabel,@{Name='FileSystemType';Expression={[string]$_.FileSystemType}}}|ConvertTo-Json -Depth 5
+"""
+    r = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', script],
+                       check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+    state = json.loads(r.stdout.decode('utf-8-sig'))
+    d, p, v = state['disk'], state['partition'], state['volume']
+    if not (d['Number'] == 1 and d['FriendlyName'] == 'hekate SD RAW'
+            and d['SerialNumber'].strip() == '280E4DA3 SD RAW'
+            and d['BusType'] == 'USB' and d['Size'] == 126437294080
+            and not d['IsReadOnly'] and not d['IsOffline']
+            and p['DiskNumber'] == 1 and p['PartitionNumber'] == 1
+            and p['DriveLetter'] == 'D' and p['Offset'] == 1048576
+            and p['Size'] == 126436212736
+            and v['DriveLetter'] == 'D' and v['FileSystemLabel'] == 'EFI'
+            and v['FileSystemType'] == 'FAT32'):
+        raise RuntimeError('Physical SD identity or export mode differs from the observed card')
+    return state
+
+
+def protected_snapshot():
+    rows = read_json(BASE / 'protected-before/manifest.json')['files']
+    expected = {r['path'].replace('\\', '/'): r for r in rows}
+    if set(expected) != set(PROTECTED):
+        raise RuntimeError('Unexpected protected baseline file set')
+    result = {}
+    for path in PROTECTED:
+        data = (SD / path).read_bytes()
+        if len(data) != expected[path]['bytes'] or sha(data) != expected[path]['sha256'].lower():
+            raise RuntimeError('Protected file changed: ' + path)
+        result[path] = sha(data)
+    return result
+
+
+def package():
+    source = BASE / 'inputs-l4t49/verified/stock-x1steamos'
+    files = {}
+    for name, digest in ASSETS.items():
+        data = (source / name).read_bytes()
+        if sha(data) != digest:
+            raise RuntimeError('Recovered boot input mismatch: ' + name)
+        files[name] = data
+    host = BASE / 'ram-host-v1'
+    manifest = read_json(host / 'manifest.json')
+    data = (host / 'initramfs').read_bytes()
+    info = manifest['outputs']['initramfs']
+    if len(data) != info['bytes'] or sha(data) != info['sha256'] or len(data) > 32*1024*1024:
+        raise RuntimeError('New RAM host image mismatch/size')
+    fields = struct.unpack('>7I4B32s', data[:64])
+    if not (fields[0] == 0x27051956 and fields[2] == 0 and fields[3] == len(data)-64
+            and fields[4] == 0 and fields[5] == 0 and fields[7:11] == (5,22,3,1)
+            and fields[1] == zlib.crc32(data[:4]+b'\0'*4+data[8:64])
+            and fields[6] == zlib.crc32(data[64:])):
+        raise RuntimeError('Invalid U-Boot RAM disk header/payload')
+    files['initramfs'] = data
+    files['p0-host-manifest.json'] = (host / 'manifest.json').read_bytes()
+    return files
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--plan', action='store_true')
+    mode.add_argument('--stage', action='store_true')
+    args = ap.parse_args()
+    if os.name != 'nt':
+        raise RuntimeError('This reviewed driver requires the observed Windows USB export')
+    card = identity()
+    before = protected_snapshot()
+    files = package()
+    if (SD/PREFIX).exists() or (SD/ENTRY).exists():
+        raise RuntimeError('Destination already exists; inspect it, do not replay this operation')
+    if not (SD/'switchroot').is_dir() or not (SD/'bootloader/ini').is_dir():
+        raise RuntimeError('Observed parent directories are absent')
+    plan = {'schema': 'exoboot.p0.new-prefix-stage.v1', 'identity': card,
+            'prefix': PREFIX.as_posix(), 'entry': ENTRY.as_posix(), 'entry_text': INI,
+            'files': {name: {'bytes': len(b), 'sha256': sha(b)} for name,b in files.items()},
+            'protected': before, 'script_sha256': sha(Path(__file__).read_bytes())}
+    plan_path = BASE/'stage-v1-plan.json'
+    if args.plan:
+        with plan_path.open('x') as f:
+            json.dump(plan, f, indent=2)
+        print(json.dumps(plan))
+        return
+    if read_json(plan_path) != plan:
+        raise RuntimeError('Current package or card differs from the reviewed plan')
+    result_path = BASE/'stage-v1-result.json'
+    receipt = {'started_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+               'outcome': 'intent', 'plan_sha256': sha(plan_path.read_bytes()), 'written': []}
+    with result_path.open('x') as f:
+        json.dump(receipt, f, indent=2)
+    (SD/PREFIX).mkdir()
+    for name,b in files.items():
+        target = SD/PREFIX/name
+        with target.open('xb') as f:
+            f.write(b); f.flush(); os.fsync(f.fileno())
+        if target.read_bytes() != b:
+            raise RuntimeError('Read-back mismatch: '+name)
+        receipt['written'].append((PREFIX/name).as_posix())
+    # Publish the single optional entry only after every payload read-back.
+    entry_bytes = INI.encode('ascii')
+    with (SD/ENTRY).open('xb') as f:
+        f.write(entry_bytes); f.flush(); os.fsync(f.fileno())
+    if (SD/ENTRY).read_bytes() != entry_bytes:
+        raise RuntimeError('INI read-back mismatch')
+    receipt['written'].append(ENTRY.as_posix())
+    if protected_snapshot() != before:
+        raise RuntimeError('Protected snapshot changed during staging')
+    receipt.update(outcome='complete', protected_unchanged=True,
+                   ended_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                   physical_boot_attempted=False)
+    temporary = BASE/'stage-v1-result.complete.json'
+    with temporary.open('x') as f:
+        json.dump(receipt, f, indent=2)
+    os.replace(temporary, result_path)
+    print(json.dumps(receipt))
+
+
+if __name__ == '__main__':
+    main()

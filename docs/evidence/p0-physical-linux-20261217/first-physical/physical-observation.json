@@ -1,0 +1,552 @@
+{
+  "schema": "exoboot.p0.physical-host-observation.v1",
+  "session_date": "2026-12-17",
+  "source_of_wall_clock_observations": "Exoboot Launch is recorded in 47-launch-p0-v1.json. Root reported USB ACM enumeration at 22:39:50Z. Serial captures independently contain the responses and sample results.",
+  "launch_observation_utc": "2026-12-17T22:39:39.625847+00:00",
+  "usb_acm_observation_utc": "2026-12-17T22:39:50Z",
+  "usb_com_port": "COM3",
+  "latency_certification": false,
+  "artifacts": {
+    "first-physical-sample-01.serial": {
+      "bytes": 1976,
+      "sha256": "81b3694291d6a85f0d39d1404d531373ddaac6fb26bb3106b9236411b29cf7cc"
+    },
+    "first-physical-sample-02.serial": {
+      "bytes": 4672,
+      "sha256": "c6a3bf7b6c870fef0c97ee6ea14502784e11c91bc1f3e7a1a93cd28a91486576"
+    },
+    "ram-host-v1-manifest.json": {
+      "bytes": 16134,
+      "sha256": "4fbd407595b1899f8ed601c93eae6ec55bcf2b5104c94b87317345da0a665867"
+    },
+    "ram-host-v1-build.json": {
+      "bytes": 3126,
+      "sha256": "ee0c36b66eaf1cd43678b25e8abb9fb7684f233abefb619901225162d8738275"
+    },
+    "stage-v1-plan.json": {
+      "bytes": 3761,
+      "sha256": "39d6efefed7304d096fe9b53366ddc4f52e2a28d8f6677deaab139ee2f3137dc"
+    },
+    "stage-v1-result.json": {
+      "bytes": 802,
+      "sha256": "678211794a16585f54835fd99423fb201c85c3d0b99aff1778a66e4f9553aa6b"
+    },
+    "hosted-366337e5-build-receipt.json": {
+      "bytes": 1297,
+      "sha256": "4ed24a416a2ee71a4e661afd00bf726766a64936ccb062bbf91ab0d97b7128ae"
+    },
+    "protected-before-manifest.json": {
+      "bytes": 10230,
+      "sha256": "2395747584add2c0a64e98489040b51ba9c96fa68825700e89479ee198977bb0"
+    },
+    "47-launch-p0-v1.json": {
+      "bytes": 333,
+      "sha256": "078dae31aefc38e6ad1f1d2424b1f17635a6b392e0ecb9a9747649b8183e6503"
+    },
+    "33-after-stage-ab.json": {
+      "bytes": 678,
+      "sha256": "feb41b6f217cf610b1bfce69ee86d82742582dd7ce16c260067fbf948e547f10"
+    },
+    "stage-driver-source.txt": {
+      "bytes": 8222,
+      "sha256": "ad72a124dae4c847a8df89c33d4cee87b6e5b45d5d2d4e54569c89d9e1a1479c"
+    },
+    "stage-driver-line-endings.json": {
+      "bytes": 682,
+      "sha256": "daed0d67697acccb4e37d5cba634e97d76a6e29a1b69935e312858adcda46ac2"
+    },
+    "samples-01-03.tgz": {
+      "bytes": 37648,
+      "sha256": "c771c413677cfce97d66146b4806610370ed90420880d3f505b22ee246ee0c14"
+    },
+    "first-physical-sample-03.serial": {
+      "bytes": 61058,
+      "sha256": "bac736e48e2451e589eaf25b70d8d3ce93c75f50548d20cc84fd668af19b456a"
+    },
+    "reference-build-receipt.json": {
+      "bytes": 1438,
+      "sha256": "bcd24ce7c651f66d4e9846c81b91c020bef23f78254437a281727b7ad73b5e82"
+    },
+    "reference-readelf.txt": {
+      "bytes": 2519,
+      "sha256": "31423a2b5356ecb12179ebde89b562cd846b9d85238c1ee63ec84634cce795dd"
+    },
+    "reference-build.log": {
+      "bytes": 1017,
+      "sha256": "00f993bc587a31b7bb9e8280e06a06e62114f1cd3f02845abaa6f936639a7f1c"
+    },
+    "samples-01-03-index.json": {
+      "bytes": 3032,
+      "sha256": "faee0668d8edf8260aba866dff2b2a97216de14680531495d966ba066caa9a9d"
+    },
+    "samples-04-06.tgz": {
+      "bytes": 2374,
+      "sha256": "5a4bf1bce4f6d47d07044cc466af89ca24af9db55ec4cfcf40109bbbbf546cd1"
+    },
+    "first-physical-sample-06.serial": {
+      "bytes": 76761,
+      "sha256": "ee9abe59414993175c163dd3005bdaed0a8ac8f2fb89f204b8eeca70a7ca6274"
+    },
+    "fixed2way-build-receipt.json": {
+      "bytes": 1404,
+      "sha256": "bdf6139a4d238f3a1b5eb777bdd962df1c44a55835fb25bc96fdb51ef5f4f72c"
+    },
+    "fixed2way-readelf.txt": {
+      "bytes": 2519,
+      "sha256": "06b4cf70795ce525248a2e08acfa984226722e8089e83563f627f2443388781a"
+    },
+    "fixed2way-build.log": {
+      "bytes": 1223,
+      "sha256": "3f44442eefdd98172f5bed6b753d939af53f2aa7dfcdf9e68a08de944793ce03"
+    },
+    "reference-transfer-manifest.json": {
+      "bytes": 578,
+      "sha256": "351097831db6df9c6cba68591656672599b7892b56df974564295ba495d03bf7"
+    },
+    "fixed2way-transfer-manifest.json": {
+      "bytes": 579,
+      "sha256": "a48124cab302b8939d9d80ba3b69e284563e40fd6354994c17444b1ead7245d5"
+    },
+    "reference-transfer-source.txt": {
+      "bytes": 5120,
+      "sha256": "0f396c70d0b00109f262d2442e14f247a35071c5047402deb32fa2b406553b1f"
+    },
+    "fixed2way-transfer-source.txt": {
+      "bytes": 5124,
+      "sha256": "ab76eb96b88242ac89d2750f8b11062c330f41061c84d95e49f48fe6637f9925"
+    },
+    "transfer-driver-line-endings.json": {
+      "bytes": 1098,
+      "sha256": "e47f27e7ca28b51b3bb0fd363ea46b490b138a54abdb379089e4dd73dd703ecf"
+    },
+    "samples-04-06-index.json": {
+      "bytes": 3007,
+      "sha256": "e67d97d29cc9ad1b1a7f51586655724223f5cad62d12c078d3d6fa6ceda29309"
+    }
+  },
+  "capture_relationship": "sample-02 is prefixed by sample-01; sample-06 is prefixed by sample-03. Captures are cumulative. The two archives contain each actual sample log/status once; do not double count earlier samples.",
+  "physical_path": "Existing Exoboot/L4T launch -> recovered ARM64 Linux RAM host -> native AArch64 Skrillex runner -> x86-64 guest instructions",
+  "host": {
+    "model": "Nintendo Switch Lite",
+    "compatible": [
+      "nvidia,vali",
+      "nintendo,hoag",
+      "nintendo,nx",
+      "nvidia,tegra210b01"
+    ],
+    "kernel": "4.9.140-l4t #139",
+    "architecture": "aarch64",
+    "boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+    "private_prefix": "/switchroot/p0-skrillex-20261217-v1/",
+    "rdinit": "/init",
+    "rootdev": "ram0",
+    "rootfstype": "ramfs",
+    "r2p_action": "bootloader",
+    "fbconsole": 0,
+    "prompt": "HOST-ARM64-p0#",
+    "input_sha_verifications": 6
+  },
+  "inputs": [
+    {
+      "archive_path": "guest/bzImage",
+      "bytes": 15128968,
+      "format_validation": {
+        "boot_protocol": "0x020f",
+        "setup_bytes": 20480,
+        "xloadflags": 127
+      },
+      "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+    },
+    {
+      "archive_path": "guest/initramfs.gz",
+      "bytes": 1063719,
+      "format_validation": {
+        "archive_bytes": 2028544,
+        "archive_sha256": "248313b01516021e96906c71881a6b04a9fd0316fbf6ad24abbd809d65096a9b",
+        "entries": 24
+      },
+      "sha256": "f70507a9ce1f00baac2b7b4c6b087221154edade07dabd3509e5e231515b355c"
+    },
+    {
+      "archive_path": "lib/firmware/tegra210b01_xusb_firmware",
+      "bytes": 122368,
+      "format_validation": {
+        "matches_recovered_stock_firmware": true
+      },
+      "sha256": "de36635ad5680fdcd483dde9fe10b9bdf54633325bdc17bc7ce011e0742be6d3"
+    },
+    {
+      "archive_path": "lib/firmware/tegra21x_xusb_firmware",
+      "bytes": 124416,
+      "format_validation": {
+        "matches_recovered_stock_firmware": true
+      },
+      "sha256": "81aa87872bbe7245b173d6de9e7585ae7110aad5fd2fd0a4c6e6939705875d40"
+    },
+    {
+      "archive_path": "p0/busybox",
+      "bytes": 1975064,
+      "format_validation": {
+        "byte_order": "little",
+        "class": "ELF64",
+        "dt_needed": false,
+        "entry": "0x400680",
+        "load_segments": 2,
+        "machine": "AArch64",
+        "machine_number": 183,
+        "mapped_extent_bytes": 2002272,
+        "pt_interp": false,
+        "type": "ET_EXEC"
+      },
+      "sha256": "7d93682be37cf6ed46699f6fff546b80bf133cf8ec342c2d04bc23387f78bc34"
+    },
+    {
+      "archive_path": "p0/ld16-fixed-replay",
+      "bytes": 926152,
+      "format_validation": {
+        "byte_order": "little",
+        "class": "ELF64",
+        "dt_needed": false,
+        "entry": "0x401700",
+        "load_segments": 2,
+        "machine": "AArch64",
+        "machine_number": 183,
+        "mapped_extent_bytes": 1020360,
+        "pt_interp": false,
+        "type": "ET_EXEC"
+      },
+      "sha256": "4e896162cc16c3c54b4aa78a267d4c33d1c1beb6e413a5bdbf7b47ac7dcd6a67"
+    }
+  ],
+  "host_initramfs": {
+    "bytes": 17537974,
+    "sha256": "1251e5a048a40bed0f5053a3d49353a3279649440b4cff6e78c30124c349dbf6"
+  },
+  "host_generator_commit": "cb2c5ceed864cee807c81025b65bd5c369c08fb1",
+  "execution_configuration": {
+    "profile": 16,
+    "guest_ram_mib": 1536,
+    "guest_disks": [],
+    "guest_stdin": "/dev/null",
+    "sd_mount_requested": false,
+    "suspend_requested": false
+  },
+  "samples": [
+    {
+      "id": "01",
+      "state": "completed_bounded_run",
+      "automatic": true,
+      "raw_status": 3,
+      "boundary": "runner-call limit reached",
+      "retired": 1453,
+      "runner_calls": 64,
+      "native_syncs": 83,
+      "guest_rip": "0x00000000010002aa",
+      "start_host_uptime_seconds": 2.38,
+      "end_host_uptime_seconds": 2.5,
+      "elapsed_uptime_seconds": 0.12,
+      "guest_serial": "",
+      "engine": "fixed-native",
+      "binary_sha256": "4e896162cc16c3c54b4aa78a267d4c33d1c1beb6e413a5bdbf7b47ac7dcd6a67",
+      "binary_bytes": 926152,
+      "retired_limit": 32768,
+      "max_calls": 64,
+      "timeout_term_seconds": 30,
+      "timeout_kill_after_seconds": 5
+    },
+    {
+      "id": "02",
+      "state": "completed_bounded_run",
+      "automatic": false,
+      "raw_status": 3,
+      "boundary": "configured retired-instruction limit reached",
+      "retired": 8000000,
+      "runner_calls": 2855,
+      "native_syncs": 170788,
+      "guest_rip": "0x0000000005012711",
+      "start_host_uptime_seconds": 157.61,
+      "end_host_uptime_seconds": 166.51,
+      "elapsed_uptime_seconds": 8.9,
+      "guest_serial": "KASLR disabled: 'nokaslr' on cmdline.",
+      "engine": "fixed-native",
+      "binary_sha256": "4e896162cc16c3c54b4aa78a267d4c33d1c1beb6e413a5bdbf7b47ac7dcd6a67",
+      "binary_bytes": 926152,
+      "retired_limit": 8000000,
+      "max_calls": 440000,
+      "timeout_term_seconds": 30,
+      "timeout_kill_after_seconds": 5
+    },
+    {
+      "id": "03",
+      "state": "completed_preconfigured_timeout",
+      "automatic": false,
+      "retired_limit": 3200000000,
+      "max_calls": 440000,
+      "timeout_term_seconds": 600,
+      "timeout_kill_after_seconds": 5,
+      "progress_interval": 8000000,
+      "raw_status": 143,
+      "retired": null,
+      "runner_calls": null,
+      "native_syncs": null,
+      "last_progress_reported_by_root": {
+        "host_uptime_seconds": 337.52,
+        "elapsed_seconds_approx": 108,
+        "retired": 72033722,
+        "runner_calls": 10671,
+        "native_syncs_approx": 15000000,
+        "guest_rip": "0x000000000501276e",
+        "guest_serial": "KASLR disabled: 'nokaslr' on cmdline.",
+        "source": "Root progress report while the run was active; no completion receipt or exit code yet."
+      },
+      "boundary": "preconfigured 600-second TERM timeout",
+      "start_host_uptime_seconds": 229.18,
+      "end_host_uptime_seconds": 829.21,
+      "elapsed_uptime_seconds": 600.03,
+      "last_reported_retired": 352159162,
+      "last_reported_runner_calls": 44866,
+      "last_reported_native_syncs": 90170000,
+      "last_reported_rip": "0x0000000005000da5",
+      "runner_last_text": "Terminated",
+      "guest_serial": "KASLR disabled: 'nokaslr' on cmdline.",
+      "unsupported_instruction_stop_reported": false,
+      "completion_provenance": "Verified directly against complete exported sample-03 raw-status, start/end uptime, runner.log and serial.log inside samples-01-03.tgz.",
+      "preceding_progress": [
+        {
+          "retired": 336151994,
+          "runner_calls": 42912,
+          "rip": "0x000000000500cbe4"
+        },
+        {
+          "retired": 344155578,
+          "runner_calls": 43889,
+          "rip": "0x0000000005000f05"
+        }
+      ],
+      "raw_archive": "samples-01-03.tgz",
+      "raw_serial_capture": "first-physical-sample-03.serial",
+      "engine": "fixed-native",
+      "binary_sha256": "4e896162cc16c3c54b4aa78a267d4c33d1c1beb6e413a5bdbf7b47ac7dcd6a67",
+      "binary_bytes": 926152
+    },
+    {
+      "id": "04",
+      "state": "completed_bounded_run",
+      "automatic": false,
+      "engine": "reference",
+      "binary_sha256": "e3ff307516f6a92096b52b30984fd40ff96d099b1ecda40ab58c1cc0b8850d79",
+      "binary_bytes": 925680,
+      "raw_status": 3,
+      "boundary": "configured retired-instruction limit reached",
+      "retired": 8000000,
+      "retired_limit": 8000000,
+      "runner_calls": 2855,
+      "max_calls": 440000,
+      "timeout_term_seconds": 30,
+      "timeout_kill_after_seconds": 5,
+      "guest_ram_mib": 1536,
+      "profile16": true,
+      "guest_disks": [],
+      "guest_stdin": "/dev/null",
+      "guest_rip": "0x0000000005012711",
+      "guest_memory_field": "0x0000000005033c38",
+      "guest_rcx": "0x0000000000000032",
+      "start_host_uptime_seconds": 1187.13,
+      "end_host_uptime_seconds": 1197.9,
+      "elapsed_uptime_seconds": 10.77,
+      "native_syncs": null,
+      "native_syncs_reported": false,
+      "guest_serial_bytes": 45,
+      "guest_serial_sha256": "cfa9cadb286d9685f2b9112e22ece9ac3c275a99ff994b01e3cb1e30875b6e39",
+      "guest_serial": "KASLR disabled: 'nokaslr' on cmdline.",
+      "raw_archive": "samples-04-06.tgz",
+      "raw_serial_capture": "first-physical-sample-06.serial",
+      "provenance": "Verified directly against complete exported physical run logs/status/uptime and cumulative console command/transfer transcript."
+    },
+    {
+      "id": "05",
+      "state": "completed_bounded_run",
+      "automatic": false,
+      "engine": "regular-native",
+      "binary_sha256": "e3ff307516f6a92096b52b30984fd40ff96d099b1ecda40ab58c1cc0b8850d79",
+      "binary_bytes": 925680,
+      "raw_status": 3,
+      "boundary": "configured retired-instruction limit reached",
+      "retired": 8000000,
+      "retired_limit": 8000000,
+      "runner_calls": 2855,
+      "max_calls": 440000,
+      "timeout_term_seconds": 30,
+      "timeout_kill_after_seconds": 5,
+      "guest_ram_mib": 1536,
+      "profile16": true,
+      "guest_disks": [],
+      "guest_stdin": "/dev/null",
+      "guest_rip": "0x0000000005012711",
+      "guest_memory_field": "0x0000000005033c38",
+      "guest_rcx": "0x0000000000000032",
+      "start_host_uptime_seconds": 1207.09,
+      "end_host_uptime_seconds": 1223.42,
+      "elapsed_uptime_seconds": 16.33,
+      "native_syncs": null,
+      "native_syncs_reported": false,
+      "guest_serial_bytes": 45,
+      "guest_serial_sha256": "cfa9cadb286d9685f2b9112e22ece9ac3c275a99ff994b01e3cb1e30875b6e39",
+      "guest_serial": "KASLR disabled: 'nokaslr' on cmdline.",
+      "raw_archive": "samples-04-06.tgz",
+      "raw_serial_capture": "first-physical-sample-06.serial",
+      "provenance": "Verified directly against complete exported physical run logs/status/uptime and cumulative console command/transfer transcript."
+    },
+    {
+      "id": "06",
+      "state": "completed_bounded_run",
+      "automatic": false,
+      "engine": "fixed-native-two-way",
+      "binary_sha256": "61c619eabd072ed05564fb7e10476e4317d9e8de61f74ed893d890cc70792a35",
+      "binary_bytes": 926216,
+      "raw_status": 3,
+      "boundary": "configured retired-instruction limit reached",
+      "retired": 8000000,
+      "retired_limit": 8000000,
+      "runner_calls": 2855,
+      "max_calls": 440000,
+      "timeout_term_seconds": 30,
+      "timeout_kill_after_seconds": 5,
+      "guest_ram_mib": 1536,
+      "profile16": true,
+      "guest_disks": [],
+      "guest_stdin": "/dev/null",
+      "guest_rip": "0x0000000005012711",
+      "guest_memory_field": "0x0000000005033c38",
+      "guest_rcx": "0x0000000000000032",
+      "start_host_uptime_seconds": 1378.65,
+      "end_host_uptime_seconds": 1387.57,
+      "elapsed_uptime_seconds": 8.92,
+      "native_syncs": 143746,
+      "native_syncs_reported": true,
+      "guest_serial_bytes": 45,
+      "guest_serial_sha256": "cfa9cadb286d9685f2b9112e22ece9ac3c275a99ff994b01e3cb1e30875b6e39",
+      "guest_serial": "KASLR disabled: 'nokaslr' on cmdline.",
+      "raw_archive": "samples-04-06.tgz",
+      "raw_serial_capture": "first-physical-sample-06.serial",
+      "provenance": "Verified directly against complete exported physical run logs/status/uptime and cumulative console command/transfer transcript.",
+      "build_option": "SKR_X64_FIXED_CACHE_2WAY=1"
+    }
+  ],
+  "qualification": {
+    "physical_arm64_linux_host_verified": true,
+    "physical_skrillex_guest_execution_verified": true,
+    "host_command_response_shell_verified": true,
+    "guest_init_verified": false,
+    "guest_interactive_shell_verified": false,
+    "persistent_rootfs_installation_verified": false,
+    "baremetal_receiver_verified": false,
+    "memory_ownership_verified": false,
+    "all_dma_verified": false,
+    "cpu_stop_verified": false,
+    "launch_authorized": false,
+    "direct_path_flag_scope": "The last five false fields describe the independent direct bare-metal receiver admission. They do not revoke the owner-authorized hosted L4T attempt.",
+    "stage_protected_hash_receipts_attached": true,
+    "post_launch_protected_hash_verification_claimed": false,
+    "historical_manifest_flags_preserved": true,
+    "note": "This is physical hosted execution evidence. Completion of a guest boot, bidirectional guest shell, or independent direct-path ownership is not established."
+  },
+  "runner_source_commit": "366337e59c799df2ec7b2c2d0fc3b1fbcde3dc68",
+  "runner_build_receipt": "hosted-366337e5-build-receipt.json",
+  "staging": {
+    "plan": "stage-v1-plan.json",
+    "result": "stage-v1-result.json",
+    "protected_before_manifest": "protected-before-manifest.json",
+    "protected_count": 15,
+    "pre_and_post_stage_hashes_verified": true,
+    "after_stage_ab_receipt": "33-after-stage-ab.json",
+    "after_stage_ab": {
+      "attempts_remaining": 0,
+      "confirmed_slot": "A",
+      "record_index": 1,
+      "running_slot": "A",
+      "sequence": 132,
+      "slots": {
+        "A": {
+          "matches_journal": true,
+          "sha256": "956fe9629aa7c740d185679f5ce0b97aa7dbe92d1de3e3f89310ccf9701ed762"
+        },
+        "B": {
+          "matches_journal": false,
+          "sha256": "4e93f3e7cceb37ad9bc63091c60c8722de4983513f82f2e53a8a21080d8b6263"
+        }
+      },
+      "trial_slot": null
+    },
+    "scope": "These hashes cover staging before launch. No post-launch SD hash comparison is inferred."
+  },
+  "reference_comparison": {
+    "status": "completed_s04_s05_s06",
+    "build_receipt": "reference-build-receipt.json",
+    "binary": {
+      "bytes": 925680,
+      "sha256": "e3ff307516f6a92096b52b30984fd40ff96d099b1ecda40ab58c1cc0b8850d79",
+      "source": "366337e59c799df2ec7b2c2d0fc3b1fbcde3dc68"
+    },
+    "reference_sample": "04",
+    "fixed_native_baseline_sample": "02",
+    "qualification": "Single bounded physical comparison of supported runner targets at the same source, not a proof of complete machine-state equivalence or generalized performance.",
+    "fixed_two_way_sample": "06",
+    "regular_native_sample": "05",
+    "raw_runtime_archive": "samples-04-06.tgz",
+    "same_serial_bytes_as_sample02": true,
+    "reference_and_regular_native_runner_logs_byte_identical": true,
+    "result": "No useful speedup demonstrated: fixed native 8.90 s, reference 10.77 s, regular native 16.33 s, fixed two-way 8.92 s. Single bounded observations; fixed two-way lowers reported syncs to 143746 from 170788 without a material elapsed-time gain.",
+    "observed_equal_endpoint_fields": [
+      "retired=8000000",
+      "runner_calls=2855",
+      "rip=0x05012711",
+      "memory=0x05033c38",
+      "rcx=0x32"
+    ],
+    "fixed_two_way_build_receipt": "fixed2way-build-receipt.json"
+  },
+  "raw_export_note": "The cumulative sample-03 serial capture preserves an unsuccessful initial tar/gzip export command and the subsequent successful export. The recovered archive hash matches the physical host hash reported by root; export failure is distinct from the guest run.",
+  "transfer_validation": {
+    "reference_manifest": "reference-transfer-manifest.json",
+    "fixed_two_way_manifest": "fixed2way-transfer-manifest.json",
+    "console_wire_and_decoded_elf_hashes_match_manifests": true,
+    "console_receipt": "first-physical-sample-06.serial",
+    "source_line_endings_receipt": "transfer-driver-line-endings.json"
+  },
+  "publication": {
+    "exoboot_draft_pr": "https://github.com/Garyu-tt/exoboot/pull/284",
+    "exoboot_base_branch": "integration/b130-shared-ui-20261217",
+    "exoboot_parent_pr": "https://github.com/Garyu-tt/exoboot/pull/283",
+    "skrillex_draft_pr": "https://github.com/Garyu-tt/skrillex/pull/1668",
+    "skrillex_base_branch": "integration/b130-ubuntu-20261217",
+    "skrillex_parent_pr": "https://github.com/Garyu-tt/skrillex/pull/1656",
+    "state_observed": "Both open, draft, unmerged through the Primary GitHub connector before this progress commit."
+  },
+  "next_step": {
+    "reported_plan": "Separate minimal Linux x86-64 source artifact to reduce cold-start cost; preserve the Ubuntu fc6f2a37... kernel as the primary compatibility target.",
+    "minimal_kernel_physical_result_included": false,
+    "ubuntu_guest_boot_completed": false
+  },
+  "latest_default_ref_check": {
+    "observed_utc": "2026-12-17T23:05:00Z",
+    "time_precision": "minute",
+    "source": "Root reported the read-only Primary GitHub compare responses; both identical with no new source delta.",
+    "exoboot": {
+      "branch": "master",
+      "sha": "fbf9cde4ddf26039fd1df3af3aa38d9f5fca9781",
+      "status": "identical",
+      "ahead_by": 0,
+      "behind_by": 0,
+      "changed_files": 0
+    },
+    "skrillex": {
+      "branch": "main",
+      "sha": "eb5cd79e192554eef3b8a71f49257730c673d2d2",
+      "status": "identical",
+      "ahead_by": 0,
+      "behind_by": 0,
+      "changed_files": 0
+    }
+  }
+}
