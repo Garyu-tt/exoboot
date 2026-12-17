@@ -3590,10 +3590,8 @@ LRESULT UiHost::handle(UINT message_value,WPARAM wparam,LPARAM lparam) {
         int available_width=monitor.rcWork.right-monitor.rcWork.left,available_height=monitor.rcWork.bottom-monitor.rcWork.top;
         limits->ptMinTrackSize.x=std::min(static_cast<LONG>(760.f*scale_),static_cast<LONG>(available_width>0?available_width:760));
         limits->ptMinTrackSize.y=std::min(static_cast<LONG>(540.f*scale_),static_cast<LONG>(available_height>0?available_height:540));
-        if(available_width>0&&available_height>0){
-            limits->ptMaxPosition={monitor.rcWork.left-monitor.rcMonitor.left,monitor.rcWork.top-monitor.rcMonitor.top};
-            limits->ptMaxSize={available_width,available_height};
-        }
+        // Keep Windows' maximize bounds. WS_THICKFRAME extends beyond the
+        // work area so the client fills it without exposed resize margins.
         return 0;
     }
     case UiStateChangedMessage:refresh_snapshot();return 0;
