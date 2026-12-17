@@ -40,7 +40,14 @@
 #define EXO_UI_DETAIL_STEP 116
 #define EXO_UI_ROW_INSET 20
 #define EXO_UI_FOCUS_WIDTH 3
-#define EXO_UI_RADIUS 0
+/* Row surfaces carry a small radius so a focused row reads as a surface
+ * instead of a bare rectangle; modal panels and rails stay square. Both
+ * values are tokens so no component hardcodes its own corner again. */
+#define EXO_UI_CORNER_ROW 3
+#define EXO_UI_CORNER_PANEL 0
+#define EXO_UI_BORDER_WIDTH 1
+#define EXO_UI_BORDER_FOCUS 2
+#define EXO_UI_STRIPE_WIDTH 4
 #define EXO_UI_METRIC_WIDTH 304
 #define EXO_UI_METRIC_HEIGHT 100
 #define EXO_UI_METRIC_STEP 316

@@ -4253,12 +4253,12 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	lv_style_copy(&nav_normal, &exo_normal);
 	nav_normal.body.opa = LV_OPA_TRANSP;
 	nav_normal.body.border.width = 0;
-	nav_normal.body.radius = 0;
+	nav_normal.body.radius = EXO_UI_CORNER_PANEL;
 	lv_style_copy(&nav_press, &exo_pressed);
-	nav_press.body.radius = 0;
+	nav_press.body.radius = EXO_UI_CORNER_PANEL;
 	lv_style_copy(&nav_selected, &nav_press);
 	nav_selected.body.border.part = LV_BORDER_LEFT;
-	nav_selected.body.border.width = 4;
+	nav_selected.body.border.width = EXO_UI_STRIPE_WIDTH;
 	lv_obj_t *edge = lv_cont_create(scr, NULL);
 	lv_cont_set_fit(edge, false, false);
 	lv_cont_set_style(edge, &exo_rule);

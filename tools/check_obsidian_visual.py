@@ -279,7 +279,8 @@ class ObsidianGeometry(unittest.TestCase):
     def test_r3_palette_is_applied(self):
         style = (FRONT / "theme/flat_rows.h").read_text()
         self.assertIn("normal->body.opa = LV_OPA_COVER;", style)
-        self.assertIn("normal->body.border.width = 1;", style)
+        # Borders and corners come from the shared tokens, never from literals.
+        self.assertIn("normal->body.border.width = EXO_UI_BORDER_WIDTH;", style)
         self.assertIn("active->body.opa = LV_OPA_COVER;", style)
         self.assertIn("active->body.border.color = LV_COLOR_HEX(EXO_ACCENT);", style)
         self.assertIn("_exo_row_palette(&exo_normal, &exo_pressed);", GUI)
@@ -296,7 +297,7 @@ class ObsidianGeometry(unittest.TestCase):
         nav = function(GUI, "static void _exo_create_sidebar")
         self.assertIn("nav_normal.body.opa = LV_OPA_TRANSP;", nav)
         self.assertIn("nav_selected.body.border.part = LV_BORDER_LEFT;", nav)
-        self.assertIn("nav_selected.body.border.width = 4;", nav)
+        self.assertIn("nav_selected.body.border.width = EXO_UI_STRIPE_WIDTH;", nav)
         self.assertIn("lv_obj_set_size(edge, 1, 592);", nav)
         self.assertIn("_exo_nav_highlight(EXO_PAGE_BOOT);", nav)
         self.assertIn("_exo_nav_highlight(tab_idx);", GUI)

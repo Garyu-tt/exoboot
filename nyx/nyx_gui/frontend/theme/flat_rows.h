@@ -1,5 +1,6 @@
 #ifndef EXO_FLAT_ROWS_H
 #define EXO_FLAT_ROWS_H
+#include <exo_ui_theme.h>
 
 /* Visual style only: preserve the native LVGL object and action contracts. */
 static inline void exo_flat_row_styles(lv_style_t *normal, lv_style_t *active,
@@ -8,8 +9,8 @@ static inline void exo_flat_row_styles(lv_style_t *normal, lv_style_t *active,
     lv_style_copy(normal, base);
     normal->body.main_color = LV_COLOR_HEX(EXO_SURFACE);
     normal->body.grad_color = normal->body.main_color;
-    normal->body.radius = 3;
-    normal->body.border.width = 1;
+    normal->body.radius = EXO_UI_CORNER_ROW;
+    normal->body.border.width = EXO_UI_BORDER_WIDTH;
     normal->body.border.part = LV_BORDER_FULL;
     normal->body.border.color = LV_COLOR_HEX(EXO_BORDER);
     normal->body.border.opa = LV_OPA_COVER;
@@ -21,7 +22,7 @@ static inline void exo_flat_row_styles(lv_style_t *normal, lv_style_t *active,
     active->body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
     active->body.grad_color = active->body.main_color;
     active->body.opa = LV_OPA_COVER;
-    active->body.border.width = 2;
+    active->body.border.width = EXO_UI_BORDER_FOCUS;
     active->body.border.color = LV_COLOR_HEX(EXO_ACCENT);
 }
 #endif
