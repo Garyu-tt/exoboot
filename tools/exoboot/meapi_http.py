@@ -6,17 +6,21 @@ import struct
 import threading
 import time
 import zlib
+import socket
 from pathlib import Path
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from socketserver import ThreadingMixIn
 from meapi_ws import AVAILABLE as WS_AVAILABLE,stream
+from meapi_interface import (InterfaceUnavailable, InterfaceEpochMismatch,
+    request_command as interface_command, LIMIT as INTERFACE_LIMIT, PROBE as INTERFACE_PROBE,
+    MAX_GATEWAY_EPOCH)
 
 WIDTH,HEIGHT=1280,720
 PPM_HEADER=b"P6\n1280 720\n255\n"
 WEB_ROOT=Path(__file__).resolve().parent/"web"
-ASSETS={"/":("index.html","text/html; charset=utf-8"),"/console.css":("console.css","text/css; charset=utf-8"),"/console.js":("console.js","text/javascript; charset=utf-8"),"/telemetry.js":("telemetry.js","text/javascript; charset=utf-8"),"/tokens.css":("tokens.css","text/css; charset=utf-8"),"/routes.js":("routes.js","text/javascript; charset=utf-8"),"/navigation.js":("navigation.js","text/javascript; charset=utf-8")}
+ASSETS={"/":("index.html","text/html; charset=utf-8"),"/console.css":("console.css","text/css; charset=utf-8"),"/console.js":("console.js","text/javascript; charset=utf-8"),"/telemetry.js":("telemetry.js","text/javascript; charset=utf-8"),"/tokens.css":("tokens.css","text/css; charset=utf-8"),"/routes.js":("routes.js","text/javascript; charset=utf-8"),"/navigation.js":("navigation.js","text/javascript; charset=utf-8"),"/interface-wire.js":("interface-wire.js","text/javascript; charset=utf-8"),"/interface-theme.js":("interface-theme.js","text/javascript; charset=utf-8")}
 WEB_CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
-CAPABILITIES={"status":True,"snapshot":True,"input":False,"power":False,"update":False,"websocket":WS_AVAILABLE}
+CAPABILITIES={"status":True,"snapshot":True,"input":False,"power":False,"update":False,"interface":False,"websocket":WS_AVAILABLE}
 
 def png_chunk(kind,data):
     return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data))
@@ -35,6 +39,7 @@ class GatewayView:
         self.lock=threading.Lock();self.changed=threading.Condition(self.lock);self.revision=0
         self.demo=demo;self.headless=headless;self.message="Waiting for USB session";self.epoch=0;self.online=False;self.frame=None
         self.control_session=None;self.input_supported=False
+        self.interface=None
         self.number=0;self.cached=None
         self.telemetry_data=None;self.telemetry_at=None
     def _changed(self):
@@ -49,6 +54,9 @@ class GatewayView:
         with self.lock:
             if self.epoch==epoch:
                 self.online=True;self.input_supported=bool(browser_input and self.control_session is not None and WS_AVAILABLE);self._changed()
+    def interface_changed(self,epoch):
+        with self.lock:
+            if self.epoch==epoch:self._changed()
     def publish(self,epoch,frame):
         raw,wire,elapsed=frame
         if not isinstance(raw,bytes) or not raw.startswith(PPM_HEADER) or len(raw)!=len(PPM_HEADER)+WIDTH*HEIGHT*3:
@@ -79,7 +87,9 @@ class GatewayView:
                 "wire_bytes":frame[1] if frame else None,
                 "capture_ms":round(frame[2]*1000) if frame else None,
                 "power_state":power_state,"power_message":power_message,
-                "capabilities":dict(CAPABILITIES,input=self.input_supported,power=bool(WS_AVAILABLE and self.online and power_state=="ready"))}
+                "capabilities":dict(CAPABILITIES,input=self.input_supported,
+                    power=bool(WS_AVAILABLE and self.online and power_state=="ready"),
+                    interface=bool(self.online and self.interface is not None and self.interface.available(self.epoch)))}
     def status(self):
         with self.lock:return self._status_locked()
     def snapshot(self):
@@ -153,22 +163,28 @@ class Handler(BaseHTTPRequestHandler):
         for k,v in extra:self.send_header(k,str(v))
         self.end_headers()
         if self.command!="HEAD":self.wfile.write(data)
-    def error_json(self,status,message):
-        self.respond(status,json.dumps({"error":message}).encode())
-    def allowed(self):
+    def error_json(self,status,message,outcome=None):
+        extra=(("X-Exoboot-Outcome",outcome),) if outcome is not None else ()
+        self.respond(status,json.dumps({"error":message}).encode(),extra=extra)
+    def allowed(self,body=False,require_origin=False):
         if self.headers.get_all("Host")!=[self.server.authority]:
             self.error_json(403,"invalid host");return False
         origin=self.headers.get_all("Origin")
-        if origin is not None and origin!=["http://"+self.server.authority]:
+        if (require_origin or origin is not None) and origin!=["http://"+self.server.authority]:
             self.error_json(403,"invalid origin");return False
         if self.client_address[0]!="127.0.0.1":
             self.error_json(403,"loopback only");return False
         site=self.headers.get_all("Sec-Fetch-Site")
         if site is not None and site not in (["same-origin"],["none"]):
             self.error_json(403,"cross-site request");return False
-        if self.headers.get_all("Transfer-Encoding") or self.headers.get_all("Content-Length") not in (None,["0"]):
+        if self.headers.get_all("Transfer-Encoding") or (not body and self.headers.get_all("Content-Length") not in (None,["0"])):
             self.error_json(400,"request body not accepted");return False
         return True
+    def handle_expect_100(self):
+        # The sole write endpoint accepts at most 480 bytes. It never asks a
+        # client to stream an unbounded/unknown body before origin validation.
+        self.error_json(417,"Expect is not supported")
+        return False
     def do_GET(self):
         asset=ASSETS.get(self.path)
         if asset:
@@ -178,6 +194,8 @@ class Handler(BaseHTTPRequestHandler):
             except OSError:self.error_json(503,"console asset missing");return
             self.respond(200,data,kind,csp=WEB_CSP.replace("connect-src 'self'","connect-src 'self' ws://"+self.server.authority));return
         if not self.allowed():return
+        if self.path=="/api/interface":
+            self.error_json(405,"interface exchange requires POST");return
         if self.path=="/api/v1/stream":stream(self);return
         if self.path=="/api/v1/status":
             self.respond(200,json.dumps(self.server.view.status(),allow_nan=False).encode())
@@ -191,7 +209,59 @@ class Handler(BaseHTTPRequestHandler):
         else:self.error_json(404,"unknown route")
     def reject(self):
         if self.allowed():self.error_json(405,"read-only API")
-    do_POST=do_PUT=do_DELETE=do_PATCH=do_OPTIONS=do_HEAD=reject
+    def do_POST(self):
+        if self.path!="/api/interface":self.reject();return
+        if not self.allowed(body=True,require_origin=True):return
+        if (self.headers.get_all("Content-Type")!=["application/octet-stream"] or
+            self.headers.get_all("X-Exoboot-Interface")!=["1"] or self.headers.get_all("Expect")):
+            self.error_json(400,"invalid interface request headers","not-sent");return
+        lengths=self.headers.get_all("Content-Length")
+        if (lengths is None or len(lengths)!=1 or not lengths[0].isascii() or
+            not lengths[0].isdigit() or len(lengths[0])>3):
+            self.error_json(400,"one bounded Content-Length is required","not-sent");return
+        length=int(lengths[0])
+        if not 12<=length<=INTERFACE_LIMIT or str(length)!=lengths[0]:
+            self.error_json(400,"invalid interface request length","not-sent");return
+        epochs=self.headers.get_all("X-Exoboot-Gateway-Epoch")
+        expected_epoch=None
+        if epochs is not None:
+            if (len(epochs)!=1 or not epochs[0].isascii() or not epochs[0].isdigit() or
+                len(epochs[0])>20 or str(int(epochs[0]))!=epochs[0] or int(epochs[0])>MAX_GATEWAY_EPOCH):
+                self.error_json(400,"invalid gateway session epoch","not-sent");return
+            expected_epoch=int(epochs[0])
+        if self.server.stopping.is_set():
+            self.error_json(503,"gateway is stopping","not-sent");return
+        broker=self.server.view.interface
+        if broker is None:
+            self.error_json(503,"no authenticated shared-interface USB owner","not-sent");return
+        try:
+            # read1 returns available bytes instead of waiting for the whole
+            # body. A trickle cannot restart the total one-second body deadline.
+            deadline=time.monotonic()+1.0
+            chunks=[];remaining=length
+            while remaining:
+                budget=deadline-time.monotonic()
+                if budget<=0:raise TimeoutError("interface body deadline")
+                self.connection.settimeout(budget)
+                part=self.rfile.read1(remaining)
+                if not part:raise ValueError("incomplete interface request body")
+                chunks.append(part);remaining-=len(part)
+            self.connection.settimeout(3)
+            payload=b"".join(chunks)
+            command=interface_command(payload)
+            if command!=INTERFACE_PROBE and expected_epoch is None:
+                raise ValueError("gateway session epoch required")
+        except (TimeoutError,socket.timeout):
+            self.error_json(408,"interface body deadline expired","not-sent");return
+        except (ValueError,OSError):
+            self.error_json(400,"invalid interface request body","not-sent");return
+        try:epoch,data=broker.transact(payload,expected_epoch=expected_epoch)
+        except InterfaceEpochMismatch as exc:
+            self.error_json(409,str(exc),"not-sent");return
+        except InterfaceUnavailable as exc:
+            self.error_json(503,str(exc),"unknown" if exc.unknown else "not-sent");return
+        self.respond(200,data,"application/octet-stream",(("X-Exoboot-Gateway-Epoch",epoch),))
+    do_PUT=do_DELETE=do_PATCH=do_OPTIONS=do_HEAD=reject
 
 def start_gateway(port,view):
     server=LocalHTTP(port,view)

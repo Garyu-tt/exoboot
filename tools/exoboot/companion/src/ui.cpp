@@ -392,7 +392,9 @@ private:
     void open_section(unsigned section, bool focus = true);
     void focus_navigation(bool root = false);
     void focus_column(unsigned column);
-    void focus_control(int id);
+    void focus_control(int id,float inset=6.f);
+    HWND focused_control_before_resize();
+    void reveal_focus_after_resize(HWND focused);
     float content_x() const noexcept { return sidebar_+padding_; }
     float content_width() const noexcept { return std::max(1.f,width_-sidebar_-2.f*padding_); }
     std::wstring page_subtitle(UiPage page) const;
@@ -743,13 +745,13 @@ std::vector<int> UiHost::column_controls(unsigned column) const {
     return ids;
 }
 
-void UiHost::focus_control(int id) {
+void UiHost::focus_control(int id,float inset) {
     const auto* c = control_info(id);
     if (!c || !c->available) return;
     if (c->kind != ControlKind::Nav && c->kind != ControlKind::Chrome && !quick_control(id)) {
-        if(c->box.y-scroll_-kContentShift<kContentTop+6.f)set_scroll(c->box.y-kLogicalTop-6.f);
-        else if(c->box.y+c->box.h-scroll_-kContentShift>height_-kFooterHeight-6.f)
-            set_scroll(c->box.y+c->box.h-kContentShift-height_+kFooterHeight+6.f);
+        if(c->box.y-scroll_-kContentShift<kContentTop+inset)set_scroll(c->box.y-kLogicalTop-inset);
+        else if(c->box.y+c->box.h-scroll_-kContentShift>height_-kFooterHeight-inset)
+            set_scroll(c->box.y+c->box.h-kContentShift-height_+kFooterHeight+inset);
     }
     if(IsWindowVisible(c->hwnd)&&IsWindowEnabled(c->hwnd)){
         if(auto* view=exui_current_view(&router_)){
@@ -758,6 +760,26 @@ void UiHost::focus_control(int id) {
         }
         SetFocus(c->hwnd);
     }
+}
+
+HWND UiHost::focused_control_before_resize() {
+    const HWND focused=GetFocus();
+    const auto* c=focused?control_info(GetDlgCtrlID(focused)):nullptr;
+    return c&&c->hwnd==focused&&c->placed&&c->available&&
+        IsWindowVisible(focused)&&IsWindowEnabled(focused)?focused:nullptr;
+}
+
+void UiHost::reveal_focus_after_resize(HWND focused) {
+    if(!focused||!IsWindowVisible(window_)||IsIconic(window_)||GetForegroundWindow()!=window_)return;
+    const auto* c=control_info(GetDlgCtrlID(focused));
+    if(!c||c->hwnd!=focused||!c->placed||!c->available||!IsWindowEnabled(focused))return;
+    // Fixed navigation and shade controls do not belong to the detail scroll.
+    // Do not revive a control obscured by another presentation or force focus
+    // into a control that cannot fit even after scrolling this work area.
+    const float viewport=std::max(0.f,height_-kContentTop-kFooterHeight);
+    if(c->kind==ControlKind::Nav||c->kind==ControlKind::Chrome||quick_control(c->id)||shade_control(c->id)||
+       shade_open_||(inspecting_&&c->id!=kInspectorOpen)||c->box.h>viewport)return;
+    focus_control(c->id,std::min(6.f,(viewport-c->box.h)/2.f));
 }
 
 void UiHost::focus_navigation(bool root) {
@@ -3536,19 +3558,21 @@ LRESULT UiHost::handle(UINT message_value,WPARAM wparam,LPARAM lparam) {
     }
     case WM_ERASEBKGND:return 1;
     case WM_PAINT:paint();return 0;
-    case WM_SIZE:
+    case WM_SIZE:{
+        const HWND focused=focused_control_before_resize();
         finish_scroll_drag();
         if(wparam!=SIZE_MINIMIZED){
             if(target_){RECT rect{};GetClientRect(window_,&rect);if(rect.right>0&&rect.bottom>0){
                 HRESULT result=target_->Resize(D2D1::SizeU(static_cast<UINT32>(rect.right),static_cast<UINT32>(rect.bottom)));
                 if(FAILED(result))discard_target();
             }}
-            layout();InvalidateRect(window_,nullptr,FALSE);
+            layout();reveal_focus_after_resize(focused);InvalidateRect(window_,nullptr,FALSE);
             if(control(kWindowMaximize))SetWindowTextW(control(kWindowMaximize),control_text(kWindowMaximize).c_str());
             if(state_.busy&&!state_.progress)begin_animation();
         }else notify_webview();
-        return 0;
+        return 0;}
     case WM_DPICHANGED:{
+        const HWND focused=focused_control_before_resize();
         finish_scroll_drag();
         dpi_=static_cast<float>(HIWORD(wparam));if(dpi_<48.f)dpi_=96.f;scale_=dpi_/96.f;
         update_window_icons();
@@ -3557,7 +3581,7 @@ LRESULT UiHost::handle(UINT message_value,WPARAM wparam,LPARAM lparam) {
         const auto* suggested=reinterpret_cast<const RECT*>(lparam);
         SetWindowPos(window_,nullptr,suggested->left,suggested->top,suggested->right-suggested->left,
                      suggested->bottom-suggested->top,SWP_NOZORDER|SWP_NOACTIVATE);
-        layout();InvalidateRect(window_,nullptr,FALSE);return 0;
+        layout();reveal_focus_after_resize(focused);InvalidateRect(window_,nullptr,FALSE);return 0;
     }
     case WM_GETMINMAXINFO:{
         auto* limits=reinterpret_cast<MINMAXINFO*>(lparam);

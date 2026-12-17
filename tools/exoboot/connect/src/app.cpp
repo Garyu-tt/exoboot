@@ -340,6 +340,9 @@ private:
         place(control(kMinimize),width_-138,12,40,40);place(control(kMaximize),width_-94,12,40,40);place(control(kClose),width_-50,12,40,40);
         const float nav=(width_-40)/4.f;for(int i=0;i<4;++i)place(control(kNavHome+i),20+nav*i,96,nav,44);
         const float inner=std::max(1.f,width_-48);place(footer_label_,24,height_-28,inner,22);
+        // A native list must fit the outer viewport: clipping a taller HWND
+        // hides rows that its own keyboard scrolling still considers visible.
+        const float list_viewport=std::floor(body_height()*scale_)/scale_;
         const auto text=[&](HWND item,float& y,float minimum){const float h=text_height(item,inner,minimum);place_body(item,24,y,inner,h);y+=h;};
         if(page_==0){
             float y=9;const float status_height=text_height(status_,width_-92,32);place_body(status_,68,y,width_-92,status_height);y+=status_height+16;
@@ -349,11 +352,14 @@ private:
             else {place_body(control(kOpen),24,y,inner,44,view_.may_open&&!open_intent_);place_body(control(kRefresh),24,y+52,inner,44,!offline_&&!paused_);place_body(control(kHelp),24,y+104,inner,44);}
         }else if(page_==1){
             float y=6;text(devices_label_,y,60);y+=12;const bool row=inner>=326;const float actions=row?44.f:96.f;
-            const float list_height=std::max(80.f,body_height()-y-actions-24);place_body(device_list_,24,y,inner,list_height);y+=list_height+14;
+            const float list_height=std::min(list_viewport,std::max(80.f,body_height()-y-actions-24));
+            if(list_height>=1.f)place_body(device_list_,24,y,inner,list_height);y+=list_height+14;
             if(row){place_body(control(kRefresh),24,y,150,44,!offline_&&!paused_);place_body(control(kHelp),width_-188,y,164,44);}
             else {place_body(control(kRefresh),24,y,inner,44,!offline_&&!paused_);place_body(control(kHelp),24,y+52,inner,44);}
         }else if(page_==2){
-            const float list_height=std::max(120.f,body_height()-80);place_body(history_list_,24,12,inner,list_height);place_body(control(kClear),24,list_height+26,std::min(inner,210.f),44,!history_.empty());
+            const float list_height=std::min(list_viewport,std::max(120.f,body_height()-80));
+            if(list_height>=1.f)place_body(history_list_,24,12,inner,list_height);
+            place_body(control(kClear),24,list_height+26,std::min(inner,210.f),44,!history_.empty());
         }else{
             float y=6;text(url_label_,y,22);y+=6;
             if(inner>=400){place_body(control(kUrl),24,y+3,inner-132,38);place_body(control(kSaveUrl),width_-144,y,120,44);y+=56;}
@@ -537,7 +543,12 @@ private:
         HMENU menu=CreatePopupMenu();if(!menu)return;
         AppendMenuW(menu,MF_STRING,kTrayShow,tr(L"Открыть Connect",L"Open Connect"));AppendMenuW(menu,MF_STRING|(view_.may_open?0:MF_GRAYED),kTrayOpen,tr(L"Открыть Exoboot",L"Open Exoboot"));
         AppendMenuW(menu,MF_STRING,kTraySettings,tr(L"Настройки",L"Settings"));AppendMenuW(menu,MF_STRING|(offline_?MF_GRAYED:0),kTrayPause,paused_?tr(L"Возобновить наблюдение",L"Resume observation"):tr(L"Приостановить наблюдение",L"Pause observation"));AppendMenuW(menu,MF_STRING,kTrayExit,tr(L"Выход",L"Exit"));
-        POINT p{};GetCursorPos(&p);SetForegroundWindow(window_);int choice=static_cast<int>(TrackPopupMenuEx(menu,TPM_RETURNCMD|TPM_NONOTIFY|TPM_RIGHTBUTTON,p.x,p.y,window_,nullptr));DestroyMenu(menu);PostMessageW(window_,WM_NULL,0,0);
+        NOTIFYICONIDENTIFIER identity{};identity.cbSize=sizeof(identity);identity.hWnd=window_;identity.uID=1;
+        RECT anchor{};POINT p{};
+        if(tray_&&SUCCEEDED(Shell_NotifyIconGetRect(&identity,&anchor))&&anchor.right>anchor.left&&anchor.bottom>anchor.top)
+            p={anchor.left,anchor.bottom};
+        else GetCursorPos(&p);
+        SetForegroundWindow(window_);int choice=static_cast<int>(TrackPopupMenuEx(menu,TPM_RETURNCMD|TPM_NONOTIFY|TPM_RIGHTBUTTON,p.x,p.y,window_,nullptr));DestroyMenu(menu);PostMessageW(window_,WM_NULL,0,0);
         if(choice==kTrayShow)show();else if(choice==kTrayOpen)request_open();else if(choice==kTraySettings){show();page_=3;scroll_=0;update_text();}
         else if(choice==kTrayPause&&!offline_){paused_=!paused_;reset_observation();}else if(choice==kTrayExit){quitting_=true;DestroyWindow(window_);}
     }

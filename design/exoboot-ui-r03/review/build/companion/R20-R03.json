@@ -1,0 +1,32 @@
+{
+  "stage": "R20_R03",
+  "approved_for_preview_build": true,
+  "source_sha256": "8b63712537fe436f2f886a7d92046a85afef550c03f8ab1a529a5c3d77de342f",
+  "report": "review/R03_ROOT_SOURCE_REVIEW.md",
+  "qualification": "Two clean server cross-builds only; Windows and physical acceptance remain separate.",
+  "base_tree": "f02bb8a61d99320a084a8dba1ee5c11a489d2be9",
+  "supersedes_gate_sha256": "c21b741f03f2820bc8a8928459281bc919f2ae0972791068978cdaf60fc8b52f",
+  "freeze": {
+    "path": "tools/exoboot/companion/review/source-freeze-r03.json",
+    "sha256": "a37152d51859c171d9aaf87b803d48d9a9e3676258a9c3faccd68bde35b78c3b"
+  },
+  "reviews": [
+    {
+      "path": "tools/exoboot/companion/review/R03_SOURCE_REVIEW.md",
+      "sha256": "c03ba278a460a496e82a3075b199521ac16d955e294a8f2858f1723437d1d3ca",
+      "kind": "R03 scoped source review"
+    },
+    {
+      "path": "tools/exoboot/companion/review/R03_PEER_REVIEW_DESKTOP.md",
+      "sha256": "3ac947272fbcfbef66dca0d7dec614ade6606ff22694f57cc7f1aad1214752b7",
+      "kind": "R03 scoped source review"
+    },
+    {
+      "path": "tools/exoboot/companion/review/R03_ROOT_SOURCE_REVIEW.md",
+      "sha256": "3e74af93f962b3cb2e19a8732250b0dd3963c1b64de9bd90b13cf58d76fd2dae",
+      "kind": "R03 scoped source review"
+    }
+  ],
+  "approval_receipt_sha256": "3e74af93f962b3cb2e19a8732250b0dd3963c1b64de9bd90b13cf58d76fd2dae",
+  "independent_review_sha256": "3ac947272fbcfbef66dca0d7dec614ade6606ff22694f57cc7f1aad1214752b7"
+}

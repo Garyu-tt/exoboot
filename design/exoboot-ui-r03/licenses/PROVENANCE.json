@@ -1,0 +1,57 @@
+{
+  "source_archive": "Exoboot-Visual-R02-Windows-x64.zip",
+  "source_sha256": "a74a11238118ec4079e7da2984e650bea0e10dc631c225f2563d523cf46a2ba5",
+  "reason": "Same existing linked toolchains/runtime/resources; preserve notices from the delivered R02 distribution. No new runtime dependency was added.",
+  "files": [
+    {
+      "file": "Companion-LICENSE",
+      "sha256": "640d90f6ee401241ff62834d0d1b33f83049e99b8bfdfa04ed1b0a1635dde3e7",
+      "bytes": 18093
+    },
+    {
+      "file": "Third-Party-Notices.md",
+      "sha256": "28f555742f9e17b8d261289073fc3ecf554b585be32b977c54d97dc270625e5a",
+      "bytes": 1108
+    },
+    {
+      "file": "LLVM-LICENSE.txt",
+      "sha256": "3340babe8ac7bc6ae294d93aa01c310a250d43d5b760e5c12954882d4e5c83c7",
+      "bytes": 15140
+    },
+    {
+      "file": "MinGW-COPYING.txt",
+      "sha256": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f",
+      "bytes": 2326
+    },
+    {
+      "file": "MinGW-runtime-LICENSE.txt",
+      "sha256": "1db8da07b436c68833c0673ffee3d9fcb2526047f3820b81661865dfedc79a1f",
+      "bytes": 12155
+    },
+    {
+      "file": "MinGW-w64-LICENSE.txt",
+      "sha256": "f38e6194bd3bfa1b654f118e5acefe0aead437bbe669eee43957ccc65a7127f1",
+      "bytes": 5905
+    },
+    {
+      "file": "WebView2-LICENSE.txt",
+      "sha256": "324083bf015092054be9d5851dafa1b79cbfab3331ff983476d502839515d8bb",
+      "bytes": 1488
+    },
+    {
+      "file": "Winpthreads-LICENSE.txt",
+      "sha256": "63263614cdd29f2f93cba85e992f041b31f9fc7b4033692f31269489a8a1b177",
+      "bytes": 2883
+    },
+    {
+      "file": "Connect-LICENSES.md",
+      "sha256": "fe2e2ecfadda3ddb8fa3c1b4fc033e2e85f214af079edc4d50b036a5ef7961bb",
+      "bytes": 1594
+    },
+    {
+      "file": "R01-LICENSES.md",
+      "sha256": "7921acc3e31c5b1612798e801e4c808c839f5070e21dcd8deeefd3eeac9d833b",
+      "bytes": 1461
+    }
+  ]
+}

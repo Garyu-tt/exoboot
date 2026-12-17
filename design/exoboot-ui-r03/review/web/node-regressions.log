@@ -1,0 +1,30 @@
+✔ browser codec can request only bounded read operations (2.620752ms)
+✔ snapshot evidence is immutable at the same owner version (0.973283ms)
+✔ invalid lengths, fields and resource IDs are rejected (0.859022ms)
+✔ preview with no changed pixels is valid; actual mask must be exact (1.126985ms)
+✔ editor ownership and save/cancel/restore transitions match the owner (2.331507ms)
+✔ events reject gaps, replay, mismatched owner epoch and trailing bytes (0.918762ms)
+✔ browser applies semantic owner properties and only changed delta pixels (16.041759ms)
+✔ late snapshot from an old gateway cannot paint the new session (2.953282ms)
+✔ repeat status and visibility events do not overlap active exchanges (2.923247ms)
+✔ opt-out cancels current read, stores only preference, and never writes owner state (4.477795ms)
+✔ local appearance opt-out leaves navigation responsible for one repaint (2.830547ms)
+✔ unsupported and disconnected sessions perform no interface request (3.7429ms)
+✔ bounded stream rejects an oversized chunk and truncated body (5.394364ms)
+✔ noncanonical length, encoded replies and wrong gateway epoch never apply (11.713729ms)
+✔ system reduced motion and forced colors win without a new owner request (2.903056ms)
+✔ localized owner status and synthetic labels do not reset observed version (5.197347ms)
+✔ event gap rereads authoritative snapshot, never sends a stale mutation (13.692865ms)
+✔ media changes cannot revive stale theme while fresh owner state is pending (8.732625ms)
+✔ theme owner versions above the JavaScript safe integer remain exact (2.162188ms)
+✔ automatic local connection, pause, disconnect and revoke (38.444405ms)
+✔ reject cross-epoch response and clear disconnected frame (4.56833ms)
+✔ 401 stops polling and disconnect ignores in-flight response (2.479089ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 286.894675

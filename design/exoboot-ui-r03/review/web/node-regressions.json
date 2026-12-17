@@ -1,0 +1,11 @@
+{
+  "runtime": "Node offline fixtures; no browser or device",
+  "tests": 22,
+  "passed": 22,
+  "failed": 0,
+  "skipped": 0,
+  "log_sha256": "6270d4dd3711c75af16083a8e484208ef770f85eca675bb8310c55f8f37c8169",
+  "source_freeze": "1c64c68f99e58c6c3a5ef75978478fcb2b3e3cc2eb4e6b5e80a2fec2917fbf96",
+  "command": "node --test tests/exoboot_web_console.test.cjs tests/exoboot_interface_theme.test.cjs",
+  "node_version": "v24.24.0"
+}

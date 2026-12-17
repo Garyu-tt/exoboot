@@ -1,0 +1,235 @@
+{
+  "scope": "Exact public R03 build evidence; no executable, transfer archive/chunk, SDK, private Windows capture or profile content",
+  "records": [
+    {
+      "path": "BUILD_RESULTS.json",
+      "bytes": 4389,
+      "sha256": "e9feb00b8800f1a5c0c6bd0b2f623b18672ee361788be3dc84647f162bb94940"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6347,
+      "sha256": "03b4083d460591da5b9c7c83b466a461427dae605ff7d875a9898cfbbffc284d"
+    },
+    {
+      "path": "ROOT_REPRODUCER_REVIEW.md",
+      "bytes": 1375,
+      "sha256": "3e1b07eef4677c849f532a292f55c8ed4211f7eeac714f01376307a83e7ff982"
+    },
+    {
+      "path": "SOURCE_ONLY_VALIDATION.json",
+      "bytes": 5750,
+      "sha256": "62f522eb7532c43fe4660a928e066fb85591a10365bcbcffe56472f1a8a18292"
+    },
+    {
+      "path": "companion/DEPENDENCIES.lock.json",
+      "bytes": 1294,
+      "sha256": "4f2b6153d72eb4163e6752f1aa9a16020557faa3c72ecc39c8525cc408a35d57"
+    },
+    {
+      "path": "companion/R20-R03.json",
+      "bytes": 1476,
+      "sha256": "5071c46fb6ffc363272bbae8c14d90834a62ec1f3506936dcd7ac768196c444b"
+    },
+    {
+      "path": "companion/attempt01-process.json",
+      "bytes": 424,
+      "sha256": "891a358c3945b1158dbbe06f27f498f70c1f95f5c2e09698bbc1607ec8f7db5e"
+    },
+    {
+      "path": "companion/attempt02-process.json",
+      "bytes": 424,
+      "sha256": "c3511fffd80e87453e3ab43060c9b1357e704f9b92a3a6ff197390ee80cc043d"
+    },
+    {
+      "path": "companion/input-manifest.json",
+      "bytes": 38578,
+      "sha256": "23810932e8d9a3e19562536f096a96ed689c9bb65a0614fd8318bde04951fbb3"
+    },
+    {
+      "path": "companion/inputs-verified.json",
+      "bytes": 1106,
+      "sha256": "a15d82737574970f9cdc056d87201ea305554fb966cb1afd4f4ce5ad541f5d1e"
+    },
+    {
+      "path": "companion/native-ux-fixes.patch",
+      "bytes": 9736,
+      "sha256": "20845b9376302ed195ec01b8bd7011bfc4d6f551f67a525b2730dcc8f77d5e9c"
+    },
+    {
+      "path": "companion/r03-logs/attempt01-existing-build-script.log",
+      "bytes": 6545,
+      "sha256": "2529b287932a5e1603b60caafa23bd8d0ce0e6bad771dc7e612fd03be6dd0d80"
+    },
+    {
+      "path": "companion/r03-logs/attempt01-result.json",
+      "bytes": 5204,
+      "sha256": "7ea8cd5653cc5daa8c456c4cc7d518fe929d7f68385ead586d79d0fa98d2c8ee"
+    },
+    {
+      "path": "companion/r03-logs/attempt02-existing-build-script.log",
+      "bytes": 6545,
+      "sha256": "ae2cc1c1ba59ea7c57696d97560ea144ab5a1136ed5fb1c4482ab7abe648c9d8"
+    },
+    {
+      "path": "companion/r03-logs/attempt02-result.json",
+      "bytes": 5205,
+      "sha256": "ebfa4cb58aa672bab9daacee04e2701428ac4d3ec6f3d3f146161a96c0d3baf1"
+    },
+    {
+      "path": "companion/recorded-server-wrapper.py",
+      "bytes": 5752,
+      "sha256": "d9afd39210cfeac63aa14c8a8f8fb84094ebae2bdf79fe66605a8edb462af16e"
+    },
+    {
+      "path": "companion/reproducibility.json",
+      "bytes": 3648,
+      "sha256": "f4d494053286ba6f3f30fb4a581d7c0e0dac398ab8bb19a30ee9242a81598f14"
+    },
+    {
+      "path": "companion/source-attempt01/tools/exoboot/companion/dist/pe-inspection.txt",
+      "bytes": 16435,
+      "sha256": "5152ea33f3cd30703907632d1fab8ec26029229a515ea66d9981dd0202a81908"
+    },
+    {
+      "path": "companion/source-attempt02/tools/exoboot/companion/dist/pe-inspection.txt",
+      "bytes": 16435,
+      "sha256": "6e238598e921362aa1652e610658682a80395dea2ecb8b65b7f27a4bf096179a"
+    },
+    {
+      "path": "companion/source-freeze-r03.json",
+      "bytes": 19800,
+      "sha256": "a37152d51859c171d9aaf87b803d48d9a9e3676258a9c3faccd68bde35b78c3b"
+    },
+    {
+      "path": "connect/DEPENDENCIES.lock.json",
+      "bytes": 1294,
+      "sha256": "4f2b6153d72eb4163e6752f1aa9a16020557faa3c72ecc39c8525cc408a35d57"
+    },
+    {
+      "path": "connect/R20-R03.json",
+      "bytes": 8713,
+      "sha256": "8b87cc5abe8eba4b382489a220a612cca4e0bea8f045139f7bb00e2fd0177244"
+    },
+    {
+      "path": "connect/input-manifest.json",
+      "bytes": 7913,
+      "sha256": "a89b8bb3c3a39639f3fa6c94ed125be64195c872b09638b99c0209e543d889fd"
+    },
+    {
+      "path": "connect/inputs-verified.json",
+      "bytes": 1048,
+      "sha256": "ea7880fd1cc2fa31ba83b01aa2793f327e63e87eac353a03545c830c6889ddcd"
+    },
+    {
+      "path": "connect/logs/attempt01-build.log",
+      "bytes": 4857,
+      "sha256": "ba6e1ecff62935c9f4dc181325b7d045fb5dddc0a7d2db1eb3153e9d3bd089e6"
+    },
+    {
+      "path": "connect/logs/attempt01-cmake-version.log",
+      "bytes": 92,
+      "sha256": "99a8e934d772d7a7ebc118879ef093a381a595488a499ba297e27b6e6729a21e"
+    },
+    {
+      "path": "connect/logs/attempt01-compiler-version.log",
+      "bytes": 451,
+      "sha256": "b1d6ef3ad657b5ed84dbf09d0790efb411e29ff8beab2f02dd08eeccdc543688"
+    },
+    {
+      "path": "connect/logs/attempt01-configure.log",
+      "bytes": 570,
+      "sha256": "d3f054b04eddff5b16fdf361d45f27cb3359bc1f57b675af6ddd73e8d4a7ffb8"
+    },
+    {
+      "path": "connect/logs/attempt01-ninja-version.log",
+      "bytes": 7,
+      "sha256": "810ab97f4b3fccb9adf1db7959945b479635931ccc4a0243c34a41b739eae25a"
+    },
+    {
+      "path": "connect/logs/attempt01-result.json",
+      "bytes": 4488,
+      "sha256": "ad75843e3e95bab7fdb73c0979ab19d93ed426eada7afe172b944cffe0360762"
+    },
+    {
+      "path": "connect/logs/attempt02-build.log",
+      "bytes": 4857,
+      "sha256": "cb697371aeca982d982f4e88ceb8070f31a3af94e13b06827af964ff0713e361"
+    },
+    {
+      "path": "connect/logs/attempt02-cmake-version.log",
+      "bytes": 92,
+      "sha256": "99a8e934d772d7a7ebc118879ef093a381a595488a499ba297e27b6e6729a21e"
+    },
+    {
+      "path": "connect/logs/attempt02-compiler-version.log",
+      "bytes": 451,
+      "sha256": "b1d6ef3ad657b5ed84dbf09d0790efb411e29ff8beab2f02dd08eeccdc543688"
+    },
+    {
+      "path": "connect/logs/attempt02-configure.log",
+      "bytes": 570,
+      "sha256": "d4514ae1152492e34480d7df9ce430de3cfcfddf1c5f6b0d34828cf9f79f3111"
+    },
+    {
+      "path": "connect/logs/attempt02-ninja-version.log",
+      "bytes": 7,
+      "sha256": "810ab97f4b3fccb9adf1db7959945b479635931ccc4a0243c34a41b739eae25a"
+    },
+    {
+      "path": "connect/logs/attempt02-result.json",
+      "bytes": 4488,
+      "sha256": "596cf27060bc1f6cb9f2f76f5947d6f13e8353bb7eb98b0cdb5b71358ce8e0e5"
+    },
+    {
+      "path": "connect/native-ux-fixes.patch",
+      "bytes": 9736,
+      "sha256": "20845b9376302ed195ec01b8bd7011bfc4d6f551f67a525b2730dcc8f77d5e9c"
+    },
+    {
+      "path": "connect/r03-logs/attempt01-existing-runner.log",
+      "bytes": 4488,
+      "sha256": "ad75843e3e95bab7fdb73c0979ab19d93ed426eada7afe172b944cffe0360762"
+    },
+    {
+      "path": "connect/r03-logs/attempt01-result.json",
+      "bytes": 3506,
+      "sha256": "480865664694b5c38bcf33e16d7a9809e25fba83f48c5dfcd6aa1c12cfda8cd4"
+    },
+    {
+      "path": "connect/r03-logs/attempt02-existing-runner.log",
+      "bytes": 4488,
+      "sha256": "596cf27060bc1f6cb9f2f76f5947d6f13e8353bb7eb98b0cdb5b71358ce8e0e5"
+    },
+    {
+      "path": "connect/r03-logs/attempt02-result.json",
+      "bytes": 3507,
+      "sha256": "225c0776dba4c74bca4272cc5b2fadb86293ca41e24b650b579bbcac9cbd1c4f"
+    },
+    {
+      "path": "connect/recorded-connect-recipe.py",
+      "bytes": 4758,
+      "sha256": "575fdb0814415a95abd4d7f63cd44523b69693f2668823581818042bbb0aeae5"
+    },
+    {
+      "path": "connect/recorded-server-wrapper.py",
+      "bytes": 5752,
+      "sha256": "d9afd39210cfeac63aa14c8a8f8fb84094ebae2bdf79fe66605a8edb462af16e"
+    },
+    {
+      "path": "connect/reproducibility.json",
+      "bytes": 1500,
+      "sha256": "80ad49852d7aac3f191ba91df4689ee87736ef41c6ce8f8bdc441b772f63fcb6"
+    },
+    {
+      "path": "connect/source-freeze-r03.json",
+      "bytes": 3793,
+      "sha256": "8238939fae8d6c271333d17f65131576a45bd58ae66ff0078a9f5f133e0e594a"
+    },
+    {
+      "path": "reproduce.py",
+      "bytes": 10471,
+      "sha256": "68acf88eb8d5d6826973eb3cf86a29d3a91c314b5070cd18e30dbff9892c8864"
+    }
+  ]
+}

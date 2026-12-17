@@ -1,0 +1,156 @@
+{
+  "schema": 1,
+  "qualification": "Targeted R03 acceptance; remaining physical-input checks pending",
+  "as_of_utc": "2026-12-17T05:01:47Z",
+  "connect": {
+    "executable_bytes": 1470976,
+    "executable_sha256": "62380bf3ebe7fb4f4741b85cd971d5c9ea2f17a16622b4f9b8ada2acf1f1f502",
+    "source_app_sha256": "00b9f2345f019c2e4e03daafe2488c71c587c96292b50449afa84f8252058ed4",
+    "r20_gate_sha256": "8b87cc5abe8eba4b382489a220a612cca4e0bea8f045139f7bb00e2fd0177244",
+    "mode": "--offline",
+    "measured_dpi": 120,
+    "cases": [
+      {
+        "id": "device-list-short-height",
+        "state": "PASS",
+        "client_height_physical_px": 300,
+        "client_height_dip": 240,
+        "body_height_dip": 48,
+        "native_list_height_physical_px": 60,
+        "native_clip_region_height_physical_px": 60,
+        "actual_rows": 1,
+        "first_row_fully_visible": true,
+        "tab_reached": "Help",
+        "action_invoked": false,
+        "limitation": "Actual list contained one row; multirow scrolling was not exercised."
+      },
+      {
+        "id": "history-list-short-height",
+        "state": "PASS",
+        "client_height_physical_px": 300,
+        "client_height_dip": 240,
+        "body_height_dip": 48,
+        "native_list_height_physical_px": 60,
+        "native_clip_region_height_physical_px": 60,
+        "actual_rows": 1,
+        "first_row_fully_visible": true,
+        "tab_reached": "Clear history",
+        "action_invoked": false,
+        "navigation_method": "native UIA Invoke for the existing History page; native Tab/Home/End within the test"
+      },
+      {
+        "id": "theme-native-combo",
+        "state": "PASS",
+        "expanded_sample_ms": [
+          119,
+          1106,
+          2219,
+          3316
+        ],
+        "escape_cancelled_changed_draft": true,
+        "enter_committed_daylight": true,
+        "tab_next_control": "Language"
+      },
+      {
+        "id": "language-native-combo",
+        "state": "PASS",
+        "expanded_sample_ms": [
+          110,
+          1109,
+          2215,
+          3319
+        ],
+        "escape_cancelled_changed_draft": true,
+        "physical_item_click_committed_english": true,
+        "tab_next_control": "Home"
+      },
+      {
+        "id": "caption-accessible-names",
+        "state": "PASS",
+        "languages": [
+          "ru",
+          "en"
+        ],
+        "native_button_roles": true
+      },
+      {
+        "id": "own-offline-cleanup",
+        "state": "PASS",
+        "method": "WM_CLOSE after exact process, command-line, start-time and HWND ownership checks",
+        "owned_process_gone": true,
+        "global_input_sent": false,
+        "normal_profiles_and_autostart_unchanged": true
+      },
+      {
+        "id": "normal-tray-flyout-keyboard-anchor-exit",
+        "state": "NOT_RUN_INPUT_PREHELD_GUARD",
+        "new_r03_normal_process_started": false
+      }
+    ],
+    "fixture_admission_history": [
+      {
+        "receipt": "r03c-short-lists",
+        "state": "INCOMPLETE",
+        "reason": "Initial owned foreground/focus admission refused input before resizing or Tab; no product failure established."
+      },
+      {
+        "receipt": "r03c-short-lists-seeded",
+        "state": "INCOMPLETE",
+        "passed_case": "device-list-short-height",
+        "reason": "The later physical History navigation point failed the topmost-control guard. Original window bounds were restored."
+      },
+      {
+        "receipt": "r03c-short-history-uia",
+        "state": "PASS",
+        "reason": "Targeted History follow-up used explicit native UIA page navigation and retained native keyboard list/action checks."
+      }
+    ],
+    "unchanged_core_tests": {
+      "sha256": "a378b709800d3ce25efddf1d404e60c05ba017244804496009949693b2c77008",
+      "previous_actual_windows_checks": 498,
+      "previous_failures": 0,
+      "rerun_for_r03": false,
+      "basis": "Server build confirms identical test executable bytes; this report does not present the earlier execution as a new R03 run."
+    }
+  },
+  "companion": {
+    "executable_bytes": 1815552,
+    "executable_sha256": "a5970906c32d54bea02f9023ad9d1034d3aa738e9228ad79d50afa2960740f8e",
+    "source_ui_sha256": "cdb9c9c5629bf930b09451d6c1a0bac9eddbae81dab4f87bf56dad9ccb082216",
+    "r20_gate_sha256": "5071c46fb6ffc363272bbae8c14d90834a62ec1f3506936dcd7ac768196c444b",
+    "inspector_focus_resize": "PENDING_INPUT_GUARD",
+    "new_r03_gui_launched": false,
+    "planned_mode": "--offline --offline-profile VisualR03"
+  },
+  "input_observation": {
+    "last_physical_mouse_action": "Language English item click; its finally path released the button and the completed popup receipt reported LeftButtonReleased=true. Later capture used activation and screen copying without mouse input.",
+    "cleanup_lbutton_signed16": -32767,
+    "later_lbutton_signed16": -32768,
+    "later_high_bit_set": true,
+    "later_low_bit_set": false,
+    "foreground_thread_capture_hwnd_zero": true,
+    "owned_connect_process_alive": false,
+    "any_connect_process_count": 0,
+    "last_input_age_approximately_ms": 31,
+    "cause": "Not established. No unknown mouse-up or forced input release was sent."
+  },
+  "capture": {
+    "file": "connect-r03-settings-daylight.png",
+    "width": 834,
+    "height": 773,
+    "bytes": 29203,
+    "sha256": "9f2daeb4043ae5a440f123e4decfe6097723c69abaad539bdb98e4b836aee554",
+    "method": "Direct screen capture of the verified current owned client, intersected with DWM frame and work area; edge insets exclude foreign pixels.",
+    "binary": "62380bf3ebe7fb4f4741b85cd971d5c9ea2f17a16622b4f9b8ada2acf1f1f502",
+    "note": "Pixels match the older unchanged Settings presentation; this receipt was produced from the new R03 process, not copied from its older run."
+  },
+  "not_tested": [
+    "Physical console, USB handles, owner commands, authentication and firmware changes",
+    "Browser/Open Exoboot",
+    "Ready notifications and WinRT actionable toast behavior",
+    "Global Windows DPI changes",
+    "R03 normal tray interactions and Companion Inspector resizing pending free input"
+  ],
+  "historical_scope": "The ba580 R02 popup follow-up remains separately documented under tools/exoboot/connect/review/windows-r02. It is not R03 binary acceptance.",
+  "privacy": "Raw process identities, profile hashes, local user paths and unsanitized receipt files remain outside the Git publication tree."
+}
