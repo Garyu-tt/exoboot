@@ -3,17 +3,71 @@
 No LVGL font rendering, physical panel rotation or hardware qualification.
 """
 from collections import Counter
+from contextlib import contextmanager
 from hashlib import sha256
 from pathlib import Path
 import itertools
 import os
 import re
+import shutil
 import subprocess
-import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONT = ROOT / "nyx/nyx_gui/frontend"
+
+# Scratch space for the C harnesses compiled by this suite.
+#
+# tempfile.TemporaryDirectory()/mkdtemp() cannot be used here: they create the
+# directory with mode 0o700, which drops the inherited sandbox-write entry a
+# confined child process needs, so the very next write into the new directory
+# fails with PermissionError. A plain mkdir inherits normal permissions instead.
+# Keeping scratch under ROOT also guarantees it stays inside the writable tree.
+SCRATCH = ROOT / ".ui-scratch"
+_scratch_serial = 0
+
+
+@contextmanager
+def scratch_dir():
+    """Provide a fresh writable directory inside the repository checkout."""
+    global _scratch_serial
+    SCRATCH.mkdir(parents=True, exist_ok=True)
+    _scratch_serial += 1
+    path = SCRATCH / ("run%d" % (_scratch_serial,))
+    # mkdir() inherits the real permissions; tempfile would not.
+    path.mkdir()
+    try:
+        yield str(path)
+    finally:
+        shutil.rmtree(path, ignore_errors=True)
+
+
+def cc_command():
+    """Return the C compiler argv[0], or None when none can actually run.
+
+    A toolchain that exists on PATH is not enough: the bundled MSYS2 gcc in
+    this checkout aborts at startup with "couldn't create signal pipe,
+    Win32 error 5" under the host sandbox. Probe it once so the C harness
+    tests report a skip with a real reason instead of a cryptic crash.
+    """
+    candidate = os.environ.get("CC", "cc")
+    try:
+        probe = subprocess.run([candidate, "--version"], capture_output=True,
+                               timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return candidate if probe.returncode == 0 else None
+
+
+CC = cc_command()
+
+
+def require_cc(test):
+    """Skip a harness test when no working C compiler is available."""
+    return unittest.skipUnless(
+        CC, "no working C compiler (%r): harness build skipped" % (
+            os.environ.get("CC", "cc"),))(test)
+
 TOKENS = {name: int(value, 0) for name, value in re.findall(
     r"^#define\s+(EXO_\w+)\s+(0x[0-9A-Fa-f]+|\d+)u?\s*$",
     (ROOT / "bdk/exo_ui_theme.h").read_text(), re.M)}
@@ -185,13 +239,14 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("emummc_img = NULL;", function(emu, "static lv_res_t _action_win_change_emummc_close"))
         self.assertIn("if (attempt >= EXO_DETAIL_LIMIT) return LV_RES_OK;", GUI)
 
+    @require_cc
     def test_r3f_runtime_detail_lifecycle(self):
         stack = GUI.split("#define EXO_DETAIL_LIMIT", 1)[1].split("lv_obj_t *nyx_create_standard_window", 1)[0]
         source = "#define EXO_DETAIL_LIMIT" + stack
         source += "lv_obj_t *exo_create_detail_window(" + function(GUI, "lv_obj_t *exo_create_detail_window") + "\n}\n"
         source += "void exo_detail_restore_viewport(" + function(GUI, "void exo_detail_restore_viewport") + "\n}\n"
         source += "static lv_res_t _exo_sidebar_route(" + function(GUI, "static lv_res_t _exo_sidebar_route") + "\n}\n"
-        with tempfile.TemporaryDirectory() as td:
+        with scratch_dir() as td:
             folder = Path(td)
             (folder / "exo_detail_under_test.inc").write_text(source)
             binary = folder / "detail-test"
@@ -318,6 +373,7 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("input_origin_preview=NULL",GUI)
         self.assertIn("touch_origin.gesture.released=IO_UNKNOWN",GUI)
 
+    @require_cc
     def test_r68n25_native_release_context(self):
         core=(ROOT/"bdk/libs/lvgl/lv_core/lv_indev.c").read_text()
         # Compile the exact helper implementation with minimal LVGL types.
@@ -366,7 +422,7 @@ int main(void){
     return 0;
 }
 """
-        with tempfile.TemporaryDirectory() as td:
+        with scratch_dir() as td:
             src=Path(td)/"release.c"
             exe=Path(td)/"release"
             src.write_text(preamble+core[start:end]+harness)
@@ -433,8 +489,9 @@ int main(void){
         self.assertLessEqual(24+950,980)
         self.assertLessEqual(88+31*74+60,108+32*74)
 
+    @require_cc
     def test_r14_legacy_neutral_theme_migration(self):
-        with tempfile.TemporaryDirectory() as td:
+        with scratch_dir() as td:
             source = Path(td) / "theme.c"
             source.write_text('#include "exo_ui_theme.h"\n#include <assert.h>\nint main(void){\n'
                               'for(unsigned hue=0;hue<=360;hue++){\n'
@@ -541,8 +598,9 @@ int main(void) {
 
 
 class BootFramebuffer(unittest.TestCase):
+    @require_cc
     def test_actual_c_renderer(self):
-        with tempfile.TemporaryDirectory() as directory:
+        with scratch_dir() as directory:
             work = Path(directory)
             (work / "libs/compr").mkdir(parents=True)
             (work / "libs/compr/blz.h").write_text("")
