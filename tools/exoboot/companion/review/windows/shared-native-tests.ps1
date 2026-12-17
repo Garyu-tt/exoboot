@@ -124,8 +124,10 @@ try {
     $exoReceipt.Stdout=$exoStdout;$exoReceipt.Stderr=$exoStderr
     $exoReceipt.State=if($exoTimedOut -or $exoProcess.ExitCode -ne 0){'Failed'}else{'Passed'}
     if($Suite -eq 'SyntheticHost' -and $exoReceipt.State -eq 'Passed') {
+        # Context aliases open their first canonical section (or restore the
+        # remembered section); this fresh host enters Home, then System.
         if($exoStdout -notmatch 'SYNTHETIC HOST' -or $exoStdout -notmatch 'view route=zephyr visible=0 focus=0' -or
-            $exoStdout -notmatch 'view route=exoboot visible=1 focus=1' -or $exoStdout -notmatch 'view route=zephyr visible=1 focus=1' -or
+            $exoStdout -notmatch 'view route=exoboot/home visible=1 focus=1' -or $exoStdout -notmatch 'view route=zephyr/system visible=1 focus=1' -or
             [regex]::Matches($exoStdout,'(?m)^result=Ready\r?$').Count -ne 12) { throw 'Synthetic host route/result transcript does not match the explicit command script' }
         $exoHeader=[Text.Encoding]::ASCII.GetBytes("P6`n# Synthetic host; not a console image`n480 270`n255`n")
         $exoFrames=@(foreach($name in @('host-accent.ppm','host-cancelled.ppm')) {

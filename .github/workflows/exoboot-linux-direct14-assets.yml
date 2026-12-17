@@ -203,10 +203,10 @@ jobs:
           export PATH="$DEVKITARM/bin:$PATH"
           make -C nyx clean
           make -C nyx -j2 EXOBOOT_LINK_MAPS=1
-          test "$(stat -c %s output/nyx.bin)" = 647677
-          echo '956fe9629aa7c740d185679f5ce0b97aa7dbe92d1de3e3f89310ccf9701ed762  output/nyx.bin' | sha256sum -c -
+          test "$(stat -c %s output/nyx.bin)" = 800317
+          echo 'e478dc58f227a1aeae356a44654154ecfd7a9482fad68f7a369bf12a08839490  output/nyx.bin' | sha256sum -c -
           make -C nyx clean
           make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 \
             EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE7_LAB=1
-          test "$(stat -c %s output/nyx.bin)" = 656565
-          echo '34ab827c170bdc0f6132234f8f801a5b20eda8e5a66069efaa3e70c0278f03f4  output/nyx.bin' | sha256sum -c -
+          test "$(stat -c %s output/nyx.bin)" = 809557
+          echo '8bed429637da35475992f28c14cc54692ad3d9e2663dd2cc0f0272112ec1df9b  output/nyx.bin' | sha256sum -c -

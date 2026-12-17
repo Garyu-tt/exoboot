@@ -1,10 +1,24 @@
 # Profile 14 diagnostic v2
 
-> Integration provenance: Nyx image sizes and hashes below are historical
-> receipts for their stated source revisions. The B130/R03/R04 integration
-> requires a new build receipt after the firmware UI port. Runtime digest
-> and path contracts remain unchanged; existing CI image pins stay enforced
-> until a new merged-source build is independently reproduced.
+## Current integration build receipts
+
+The current CI Nyx pins come from source
+`8ecee23e1cfec7d658bda75b9b80017c62e6e3f6`, built with devkitARM GCC 16.1.0.
+The [final build ledger](evidence/b130-takeover-20261217/nyx-final-builds.json)
+records the exact arguments, tool hashes, artifacts and warnings.
+
+| Configuration | Nyx bytes | SHA-256 |
+| --- | ---: | --- |
+| Standard profile 14 | 824085 | `8373cfa4c8c93473b12749841b4ad5928230bbec4b82ced6b476b4db6138f486` |
+| Profile 14 diagnostic v2 | 824837 | `fec4de15beeae105c16459db2f1152e05bf614128a0474f17bbcebeeea626a78` |
+
+Each row records one clean build. The same eight-build matrix also includes
+two clean default builds and two clean LD16 banks builds; each pair produced
+identical Nyx binaries and ELFs. These results are build-only. No hardware
+test or deployment was performed; working slot A and the common IPL remain
+unchanged. Runtime digests and path contracts retain their existing values.
+
+## Historical R01 receipts and runtime contract
 
 `EXO_R228_PROFILE14_DIAGNOSTIC=1` is an isolated physical qualification
 image. It reuses the authenticated profile-14 transport and fixed memory
