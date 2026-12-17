@@ -1,0 +1,79 @@
+{
+  "reviewer": "firmware_contracts",
+  "status": "source review complete; fixes frozen for independent reread; NOT compiled or executed",
+  "companion_base": "1607c3fc7eecbae742677c7c757c2d38a6589116",
+  "firmware_base": "575b521debadb94074cf71643db8207a4ccdf3e0",
+  "core": [
+    {
+      "path": "shared/exo_ui/core.h",
+      "bytes": 6541,
+      "sha256": "41c0979f357b157b25d3d4d8ced437c259773a5caca06be863a75368db96ef8c"
+    },
+    {
+      "path": "shared/exo_ui/core.c",
+      "bytes": 26080,
+      "sha256": "a2b628642217ec531158739888c460649309a988cd870ee91100b158acd679fc"
+    },
+    {
+      "path": "shared/exo_ui/theme.h",
+      "bytes": 4568,
+      "sha256": "d404075f6d497e87276429f7268e9cf04d2bf682791f6428c700014b396673ed"
+    },
+    {
+      "path": "shared/exo_ui/theme.c",
+      "bytes": 17974,
+      "sha256": "888e135488c8d43572fd31d299337c8ff25eb13af9e5bfc78bcc15dfcc47deb1"
+    },
+    {
+      "path": "shared/exo_ui/wire.h",
+      "bytes": 1653,
+      "sha256": "ad271deb256e137a547058c2782871c76aac8b62f51bb14dffc15be6c1192dfe"
+    },
+    {
+      "path": "shared/exo_ui/wire.c",
+      "bytes": 14770,
+      "sha256": "dd2195124ecc2e9c3cb1049630a7685824b9b69d208ee8cfece6ab49cdee92c6"
+    },
+    {
+      "path": "tests/shared_ui_tests.c",
+      "bytes": 46969,
+      "sha256": "1e686d460fc477ede2c7d5bfc4778edf7a75c47842104397912c6cbf2bf5545d"
+    }
+  ],
+  "adapter": [
+    {
+      "path": "shared/exo_ui/zephyr_interface.h",
+      "bytes": 5307,
+      "sha256": "502a4ac8ad180162b54d91c8501befc41a2c6d9ab05c011b9d7bf1143f60786b"
+    },
+    {
+      "path": "shared/exo_ui/zephyr_interface.c",
+      "bytes": 16356,
+      "sha256": "403b88b841436e5a1992ae814c6763b86de1f9598bc91473bf254ff59c40e180"
+    },
+    {
+      "path": "tests/zephyr_interface_tests.c",
+      "bytes": 14555,
+      "sha256": "92e64a4a8297a10557025c6065e3e698e60572bd97be95c8e0a6a9fe83526b00"
+    }
+  ],
+  "firmware": [
+    {
+      "path": "exoboot/remote/meapi_link.h",
+      "bytes": 8944,
+      "sha256": "6b7d1bf1c0c105d278fd545b25ccd1f2eb1d9940b31dd63d6cea053c68fa12b4"
+    },
+    {
+      "path": "tests/exoboot_meapi_link.c",
+      "bytes": 12242,
+      "sha256": "020368d4e6de5a44c23a95e9212685b4dc6730ae6a09d8255bb8dac7e237a7f9"
+    },
+    {
+      "path": "docs/companion-shared-interface-review.md",
+      "bytes": 6388,
+      "sha256": "28b5055f45f1d9f8f77144f04d31e5acd4223253244eccb8f206de7082404c34"
+    }
+  ],
+  "compilation_started": false,
+  "hardware_operations": false
+}

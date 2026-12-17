@@ -1,0 +1,28 @@
+{
+  "project": "connect",
+  "manifest_sha256": "a89b8bb3c3a39639f3fa6c94ed125be64195c872b09638b99c0209e543d889fd",
+  "gate_sha256": "8b87cc5abe8eba4b382489a220a612cca4e0bea8f045139f7bb00e2fd0177244",
+  "freeze_sha256": "8238939fae8d6c271333d17f65131576a45bd58ae66ff0078a9f5f133e0e594a",
+  "approval_receipt_sha256": "3e74af93f962b3cb2e19a8732250b0dd3963c1b64de9bd90b13cf58d76fd2dae",
+  "verified_inputs": 41,
+  "native_gate": "Connect22-file gate PASS_SOURCE_REVIEW",
+  "dependency_archives": [
+    {
+      "name": "llvm_mingw",
+      "archive_sha256": "e7a15a49a2ea95e9f3d8a9d0cfabe5052a4b10fb4777cc54de5a8c27b64bb701"
+    },
+    {
+      "name": "cmake",
+      "archive_sha256": "0dc2e9a6860f06bf10bd8fadc03e35d9eeb4df46e33763a7e480e987758f385c"
+    },
+    {
+      "name": "ninja",
+      "archive_sha256": "5749cbc4e668273514150a80e387a957f933c6ed3f5f11e03fb30955e2bbead6"
+    },
+    {
+      "name": "webview2",
+      "archive_sha256": "70bd381c5d67f97a6a80294001cde125ab5b24b6d36098ad901d8e15efd752d0"
+    }
+  ],
+  "compilation_started": false
+}

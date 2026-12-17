@@ -2,6 +2,7 @@
 #ifndef EXO_WIDGET_SELECT_H
 #define EXO_WIDGET_SELECT_H
 #include <exo_ui_theme.h>
+#include "../theme/shared_palette.h"
 
 /* Closed selector is flat; the expanded list must be opaque to cover rows. */
 static inline void exo_select_style(lv_obj_t *obj)
@@ -25,6 +26,9 @@ static inline void exo_select_style(lv_obj_t *obj)
     selected.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
     selected.body.grad_color = selected.body.main_color;
     selected.text.color = LV_COLOR_HEX(EXO_ACCENT);
+    exo_interface_style_bind(&closed, EXUI_THEME_BASE, EXUI_THEME_ACCENT, EXUI_THEME_FIELD_COUNT);
+    exo_interface_style_bind(&opened, EXUI_THEME_RAISED, EXUI_THEME_TEXT, EXUI_THEME_FIELD_COUNT);
+    exo_interface_style_bind(&selected, EXUI_THEME_ACTIVE, EXUI_THEME_ACCENT, EXUI_THEME_FIELD_COUNT);
     lv_ddlist_set_style(obj, LV_DDLIST_STYLE_BG, &closed);
     lv_ddlist_set_style(obj, LV_DDLIST_STYLE_PR, &closed);
     lv_ddlist_set_style(obj, LV_DDLIST_STYLE_BGO, &opened);
@@ -38,6 +42,7 @@ static inline lv_obj_t *exo_select_value_create(lv_obj_t *row)
     lv_style_copy(&value_style, &lv_style_plain);
     value_style.text.font = &interui_20;
     value_style.text.color = LV_COLOR_HEX(EXO_ACCENT);
+    exo_interface_style_bind(&value_style, EXUI_THEME_FIELD_COUNT, EXUI_THEME_ACCENT, EXUI_THEME_FIELD_COUNT);
     lv_obj_t *value = lv_label_create(row, NULL);
     lv_obj_set_style(value, &value_style);
     lv_label_set_long_mode(value, LV_LABEL_LONG_CROP);

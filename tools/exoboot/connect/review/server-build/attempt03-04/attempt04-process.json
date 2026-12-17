@@ -1,0 +1,18 @@
+{
+  "pid": 2334218,
+  "argv": [
+    "python3",
+    "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r02/source-attempt03/tools/exoboot/connect/review/reproduce_server_build.py",
+    "--base",
+    "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r02",
+    "--deps",
+    "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps",
+    "--attempt",
+    "attempt04",
+    "--source-subdir",
+    "source-attempt03",
+    "--gate-sha256",
+    "9d2561bc14aa3e6afef22cf156aebd27d152be3f0c46bd36bca1fe2b0baae991"
+  ],
+  "scope": "same frozen source, fresh clean build output; reproducibility only"
+}

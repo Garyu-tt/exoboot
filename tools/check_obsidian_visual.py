@@ -53,13 +53,39 @@ class ObsidianGeometry(unittest.TestCase):
         entries = re.findall(r'^\s*X\((EXO_ROOT_\w+),\s*"',
                              (FRONT / 'registry/root_routes.h').read_text(), re.M)
         self.assertIn("EXO_ROOT_ROUTES(EXO_ROOT_ENTRY)", body)
-        self.assertEqual(len(entries), 5)
-        self.assertIn("lv_obj_set_size(button, 218, 64);", body)
-        self.assertIn("lv_obj_set_pos(button, 12, y);", body)
-        self.assertLessEqual(12 + 218, 240)
-        self.assertIn("int y = EXO_HEADER_H + 20;", body)
-        self.assertIn("y += 72;", body)
-        self.assertLessEqual(32 + 20 + 4 * 72 + 64, 720)
+        self.assertEqual(entries, ["EXO_ROOT_HOME", "EXO_ROOT_BOOT", "EXO_ROOT_DEVICE",
+                                   "EXO_ROOT_CONNECTIONS", "EXO_ROOT_SETTINGS"])
+        self.assertIn("lv_obj_set_size(rail, EXO_RAIL_W, EXO_VIEW_H);", body)
+        self.assertIn("lv_obj_set_pos(rail, 0, EXO_HEADER_H);", body)
+        self.assertIn("lv_obj_set_size(button, EXO_RAIL_W - 1, height);", body)
+        self.assertIn("lv_obj_set_pos(button, 0, y);", body)
+        self.assertIn("int y = EXO_HEADER_H + (int)(i * EXO_VIEW_H / EXO_ROOT_COUNT);", body)
+        self.assertRegex(body, r"int height = \(int\)\(\(i \+ 1\) \* EXO_VIEW_H / EXO_ROOT_COUNT\) -\s*"
+                              r"\(int\)\(i \* EXO_VIEW_H / EXO_ROOT_COUNT\);")
+        # Full-height touching zones distribute remainder pixels; there must
+        # be neither the old fixed-height gaps nor an uncovered bottom strip.
+        viewport = {name: int(value) for name, value in re.findall(
+            r"^#define\s+(EXO_\w+)\s+(\d+)\s*$",
+            (FRONT / "widgets/viewport.h").read_text(), re.M)}
+        header, screen, rail = (viewport[name] for name in
+                                ("EXO_HEADER_H", "EXO_SCREEN_H", "EXO_RAIL_W"))
+        height = screen - header
+        edges = [header + i * height // len(entries) for i in range(len(entries) + 1)]
+        heights = [end - start for start, end in zip(edges, edges[1:])]
+        self.assertEqual(edges[0], header)
+        self.assertEqual(edges[-1], screen)
+        self.assertEqual(sum(heights), height)
+        self.assertLessEqual(max(heights) - min(heights), 1)
+        self.assertGreaterEqual(min(heights), 44)
+        self.assertEqual(len(heights), 5)
+        self.assertGreater(rail - 1, 0)
+        self.assertIn("lv_obj_set_pos(edge, EXO_RAIL_W - 1, EXO_HEADER_H);", body)
+        self.assertIn("((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx = routes[i].page;", body)
+        self.assertIn("lv_btn_set_action(button, LV_BTN_ACTION_CLICK, _exo_sidebar_route);", body)
+        self.assertIn("exo_nav[routes[i].page] = button;", body)
+        self.assertIn("exv_route_icons[routes[i].page]", body)
+        self.assertIn("lv_label_set_static_text(label, routes[i].name);", body)
+        self.assertIn("_exo_nav_highlight(EXO_ROOT_HOME);", body)
 
     def test_r01_root_landing_geometry(self):
         body = function(GUI, "static void _exo_create_root_page")
@@ -388,8 +414,21 @@ int main(void)
         self.assertIn("_exo_menu_row_palette(&exo_normal, &exo_pressed);", GUI)
         self.assertIn("exo_flat_row_styles(normal, active, th->btn.rel);", GUI)
         self.assertIn("active->body.border.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);", GUI)
-        self.assertIn("rail_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);", GUI)
-        self.assertIn("base_bg_style.body.main_color = LV_COLOR_HEX(EXO_BASE);", GUI)
+        self.assertIn('#include "../../../design/exoboot-ui-r02/generated/tokens.h"', GUI)
+        sidebar = function(GUI, "static void _exo_create_sidebar")
+        main = function(GUI, "static void _nyx_main_menu")
+        # Factory/legacy-neutral themes use canonical shared R02 roles. A
+        # genuinely custom theme must still retain the original owner colors.
+        default = r"if \(EXO_IS_DEFAULT_THEME\(n_cfg.theme_bg, n_cfg.theme_color\)\)\s*"
+        self.assertRegex(sidebar, default +
+            r"rail_style.body.main_color = LV_COLOR_HEX\(exd_obsidian.chrome\);\s*else\s*"
+            r"rail_style.body.main_color = lv_theme_get_current\(\)->win.header->body.main_color;")
+        self.assertRegex(main, default +
+            r"base_bg_style.body.main_color = LV_COLOR_HEX\(exd_obsidian.base\);\s*else\s*"
+            r"base_bg_style.body.main_color = th->bg->body.main_color;")
+        self.assertRegex(main,
+            r"header_style.body.main_color = EXO_IS_DEFAULT_THEME\(n_cfg.theme_bg, n_cfg.theme_color\) \?\s*"
+            r"LV_COLOR_HEX\(exd_obsidian.chrome\) : th->win.header->body.main_color;")
 
     def test_r02_shared_menu_palette(self):
         palette = function(GUI, "static void _exo_menu_row_palette")
@@ -458,23 +497,51 @@ int main(void)
         self.assertIn("lv_obj_set_size(label, width, 24);", label)
         self.assertIn("lv_obj_set_pos(label, x, 4);", label)
         self.assertLessEqual(4 + 24, 32)
-        slots = [(12, 32), (52, 158), (214, 138)]
-        brand = function(GUI, "static void _exo_brand_create")
-        draw = function(GUI, "static bool _exo_brand_design")
-        self.assertIn("_exo_brand_create(header);", GUI)
-        self.assertIn("lv_obj_set_size(mark, 32, 24);", brand)
-        self.assertIn("lv_obj_set_pos(mark, 12, 4);", brand)
-        self.assertIn("lv_obj_set_click(mark, false);", brand)
-        self.assertIn("exo_mark_contains(x, y, 32, 24)", draw)
-        self.assertIn("exo_heading.text.color", draw)
+        # R02's header owns the Zephyr drawer button. The Exoboot brand moved
+        # to Home and uses the shared target-size vector renderer.
+        controls = re.findall(r'exo_ui_compact_action\(header,\s*(\d+),\s*(\d+),\s*'
+                              r'(\d+),\s*(\d+),\s*"([^"]+)"', bar)
+        self.assertEqual([name for _, _, _, _, name in controls], ["Zephyr", "Save Options"])
+        self.assertIn('"Zephyr", _exo_drawer_open);', bar)
+        slots = []
+        for x, y, width, height, _ in controls:
+            self.assertGreaterEqual(int(y), 0)
+            self.assertLessEqual(int(y) + int(height), 32)
+            slots.append((int(x), int(width)))
+        home = function(GUI, "static void _exo_home_create")
+        vector = function(GUI, "static lv_obj_t *_exo_vector_create")
+        draw = function(GUI, "static bool _exo_vector_design")
+        self.assertIn("_exo_vector_create(parent, EXV_BRAND_EXOBOOT, 622, 96, 100, 76);", home)
+        self.assertIn("lv_obj_set_size(obj, width, height);", vector)
+        self.assertIn("lv_obj_set_click(obj, false);", vector)
+        self.assertIn("lv_obj_set_design_func(obj, _exo_vector_design);", vector)
+        self.assertIn("ExvGet((exv_id)lv_obj_get_free_num(obj))", draw)
+        self.assertIn("exv_cache_get(&exo_vector_cache, asset,", draw)
+        self.assertIn("lv_obj_get_width(obj), lv_obj_get_height(obj)", draw)
+        self.assertLessEqual(622 + 100, 738)  # Home mark cannot cover its version label.
+        self.assertLessEqual(96 + 76, 180)   # Nor the next Inspector metric.
         boot = (ROOT / "bootloader/gfx/logos.c").read_text()
         self.assertIn("#include <exo_brand_mark.h>", boot)
         self.assertIn("exo_mark_offset(row)", boot)
         self.assertIn("EXO_MARK_PITCH + offset", boot)
-        slots += [(int(x), int(w)) for x, w in re.findall(
+        status_icon_size = int(re.search(r"\bEXD_ICON_STATUS\s*=\s*(\d+)",
+            (ROOT / "design/exoboot-ui-r02/generated/tokens.h").read_text()).group(1))
+        icons = re.findall(r"_exo_vector_create\(header, (EXV_\w+), (\d+), (\d+), "
+                           r"EXD_ICON_STATUS, EXD_ICON_STATUS\);", bar)
+        self.assertEqual([name for name, _, _ in icons],
+                         ["EXV_WIFI_OFF", "EXV_BLUETOOTH", "EXV_USB", "EXV_IPMI"])
+        for _, x, y in icons:
+            self.assertLessEqual(int(y) + status_icon_size, 32)
+            slots.append((int(x), status_icon_size))
+        labels = [(int(x), int(w)) for x, w in re.findall(
             r"_exo_status_label\(header, (\d+), (\d+),", bar)]
-        self.assertEqual(len(slots), 10)
+        self.assertEqual(len(labels), 7)
+        slots += labels
+        slots.sort()
+        self.assertEqual(len(slots), 13)
         for (x, width), (next_x, _) in zip(slots, slots[1:]):
+            self.assertGreaterEqual(x, 0)
+            self.assertGreater(width, 0)
             self.assertLessEqual(x + width, next_x)
         self.assertLessEqual(sum(slots[-1]), 1280)
         self.assertIn("lv_obj_set_click(btn_mid, false);", bar)
@@ -493,9 +560,9 @@ int main(void)
         self.assertNotIn("malloc(", update)
         self.assertNotIn("lv_obj_realign(", update)
         self.assertIn("_exo_status_update_links();", update)
-        self.assertIn('_exo_status_label(header, 358, 80, "WiFi --");', bar)
-        self.assertIn('_exo_status_label(header, 442, 52, "BT ?");', bar)
-        self.assertIn('_exo_status_label(header, 648, 76, "IPMI ?");', bar)
+        self.assertIn('_exo_status_label(header, 380, 58, "--");', bar)
+        self.assertIn('_exo_status_label(header, 466, 28, "?");', bar)
+        self.assertIn('_exo_status_label(header, 672, 52, "?");', bar)
         self.assertIn("exo_link_service_state(exo_passive_trial, exo_passive_live, exo_mux_trial)", GUI)
         links = GUI.split("static void _exo_status_update_links(void)\n{", 1)[1].split("\n}\n", 1)[0]
         self.assertIn("_exo_status_set_text(exo_status_links,", links)

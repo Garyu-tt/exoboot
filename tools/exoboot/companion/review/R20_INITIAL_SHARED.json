@@ -1,0 +1,7 @@
+{
+  "stage": "R20",
+  "approved_for_preview_build": true,
+  "source_sha256": "7242ccce8a02177692162971ef6ef9638743b78d3d007dad14154176025917b3",
+  "report": "review/R20_REVIEW.md",
+  "qualification": "Offline native preview; hardware and full firmware feature acceptance are separate gates"
+}

@@ -26,6 +26,8 @@
 #include "widgets/slider.h"
 #include "widgets/tabs.h"
 #include "../config.h"
+#include "../interface_owner.h"
+#include "../../../exoboot/interface/setup_catalog.h"
 #include <libs/lvgl/lv_themes/lv_theme_hekate.h>
 #include <libs/lvgl/lvgl.h>
 
@@ -167,12 +169,8 @@ static lv_res_t _slider_brightness_action(lv_obj_t * slider)
 	return LV_RES_OK;
 }
 
-static const char * const setup_home_choices[] = {
-	"Main menu", "All Configs", "Main entries", "Additional entries"
-};
-static const char * const setup_verify_choices[] = {
-	"Off", "Sparse", "Full", "Full (Hashes)"
-};
+#define setup_home_choices exui_setup_home_choices
+#define setup_verify_choices exui_setup_verify_choices
 
 static struct {
     lv_obj_t *row, *label, *value;
@@ -218,8 +216,8 @@ static lv_res_t _entries_columns_action(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
-/* Only editable staged interface fields. Theme application remains an
- * explicit save/reload operation; BPMP calibration is not a UI setting. */
+/* Only editable staged interface fields. The common theme owner is separate
+ * from these existing settings; BPMP calibration is not a UI setting. */
 static struct {
 	u32 home_screen, entries_5_col, verification, timeoffset, timedst;
 } interface_saved;
@@ -365,27 +363,20 @@ static void _setup_notice(const char *text)
 
 static lv_res_t _action_win_nyx_colors_save(lv_obj_t *btn)
 {
-	if (nyx_options_get_ini_changes_made() || exo_interface_dirty())
+	exui_result result=exo_interface_editor_finish(EXUI_THEME_SAVE);
+	if (result!=EXUI_OK)
 	{
-		_setup_notice("Save or discard pending settings before applying the theme.");
+		_setup_notice(exui_result_text(result));
 		return LV_RES_OK;
 	}
-	u32 previous_bg = n_cfg.theme_bg;
-	u32 previous_hue = n_cfg.theme_color;
-	n_cfg.theme_bg = color_test.bg;
-	n_cfg.theme_color = color_test.hue;
-	if (exo_interface_save())
-	{
-		n_cfg.theme_bg = previous_bg;
-		n_cfg.theme_color = previous_hue;
-		_setup_notice("Failed to save interface configuration. Theme not reloaded.");
-		return LV_RES_OK;
-	}
-	reload_nyx(NULL, false);
-	return LV_RES_OK;
+	exo_interface_tick();
+	color_test.window=NULL;
+	lv_obj_set_opa_scale(status_bar.mid,LV_OPA_COVER);
+	lv_obj_set_click(status_bar.mid,true);
+	return nyx_win_close_action(btn);
 }
 
-static void _show_new_nyx_color(bool update_bg)
+static void _render_nyx_color(bool update_bg)
 {
 	u32 bg = color_test.bg;
 	u16 hue = color_test.hue;
@@ -395,13 +386,14 @@ static void _show_new_nyx_color(bool update_bg)
 	lv_color_t bgc_press = LV_COLOR_HEX(bg ? (bg + 0x232323) : 0x404040); // 0x505050.
 	lv_color_t bg_border = LV_COLOR_HEX(bg ? (bg + 0x202020) : 0x3D3D3D); // COLOR_HOS_BG_LIGHTER.
 	lv_color_t color     = hue ? lv_color_hsv_to_rgb(hue, 100, 100) : lv_color_hsv_to_rgb(53, 8, 90);
-	if (EXO_IS_DEFAULT_THEME(bg, hue))
+	const exui_theme_snapshot *snapshot=exo_interface_theme_snapshot();
+	if (snapshot)
 	{
-		bgc = LV_COLOR_HEX(EXO_BASE);
-		bgc_light = LV_COLOR_HEX(EXO_SURFACE);
-		bgc_press = LV_COLOR_HEX(EXO_ACTIVE);
-		bg_border = LV_COLOR_HEX(EXO_BORDER);
-		color = LV_COLOR_HEX(EXO_ACCENT);
+		bgc = LV_COLOR_HEX(snapshot->values.value[EXUI_THEME_BASE]);
+		bgc_light = LV_COLOR_HEX(snapshot->values.value[EXUI_THEME_SURFACE]);
+		bgc_press = LV_COLOR_HEX(snapshot->values.value[EXUI_THEME_ACTIVE]);
+		bg_border = LV_COLOR_HEX(snapshot->values.value[EXUI_THEME_BORDER]);
+		color = LV_COLOR_HEX(snapshot->values.value[EXUI_THEME_ACCENT]);
 	}
 
 	static lv_style_t btn_tgl_pr_test;
@@ -488,6 +480,17 @@ static void _show_new_nyx_color(bool update_bg)
 	}
 
 	lv_btn_set_style(color_test.button, LV_BTN_STATE_TGL_PR, &btn_tgl_pr_test);
+}
+
+static void _show_new_nyx_color(bool update_bg)
+{
+	exui_result result=exo_interface_editor_legacy(color_test.bg,color_test.hue);
+	if (result!=EXUI_OK) {
+		_setup_notice(exui_result_text(result));
+		return;
+	}
+	exo_interface_tick();
+	_render_nyx_color(update_bg);
 }
 
 static lv_res_t _slider_hue_action(lv_obj_t *slider)
@@ -626,10 +629,44 @@ static const u16 theme_colors[18] = {
 
 lv_res_t _action_win_nyx_colors_close(lv_obj_t * btn)
 {
+	(void)exo_interface_editor_finish(EXUI_THEME_CANCEL);
+	color_test.window=NULL;
+	exo_interface_tick();
 	lv_obj_set_opa_scale(status_bar.mid, LV_OPA_COVER);
 	lv_obj_set_click(status_bar.mid, true);
 
 	return nyx_win_close_action(btn);
+}
+
+void exo_theme_editor_cleanup(lv_obj_t *window)
+{
+	if (color_test.window!=window) return;
+	(void)exo_interface_editor_finish(EXUI_THEME_CANCEL);
+	color_test.window=NULL;
+}
+
+static lv_res_t _restore_nyx_color(lv_obj_t *button)
+{
+	(void)button;
+	exui_result result=exo_interface_editor_restore();
+	if (result!=EXUI_OK) { _setup_notice(exui_result_text(result));return LV_RES_OK; }
+	const exui_theme_snapshot *snapshot=exo_interface_theme_snapshot();
+	color_test.bg=snapshot->values.value[EXUI_THEME_LEGACY_BG];
+	color_test.hue=snapshot->values.value[EXUI_THEME_LEGACY_HUE];
+	color_test.r=color_test.bg>>16;color_test.g=color_test.bg>>8;color_test.b=color_test.bg;
+	lv_bar_set_value(color_test.hue_slider,color_test.hue);
+	lv_bar_set_value(color_test.r_slider,color_test.r);
+	lv_bar_set_value(color_test.g_slider,color_test.g);
+	lv_bar_set_value(color_test.b_slider,color_test.b);
+	char text[8];s_printf(text,"%03d",color_test.hue);lv_label_set_text(color_test.hue_label,text);
+	s_printf(text,"%03d",color_test.r);lv_label_set_text(color_test.r_label,text);
+	s_printf(text,"%03d",color_test.g);lv_label_set_text(color_test.g_label,text);
+	s_printf(text,"%03d",color_test.b);lv_label_set_text(color_test.b_label,text);
+	color_test.box_style.body.main_color=LV_COLOR_HEX(color_test.bg);
+	color_test.box_style.body.grad_color=color_test.box_style.body.main_color;
+	lv_obj_set_style(color_test.box,&color_test.box_style);
+	exo_interface_tick();_render_nyx_color(true);
+	return LV_RES_OK;
 }
 
 static lv_obj_t *_editor_button(lv_obj_t *parent, int x, int y, int width,
@@ -666,8 +703,13 @@ static lv_res_t _theme_step(lv_obj_t *button)
 
 static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 {
+	(void)btn;
+	exui_result result=exo_interface_editor_begin();
+	if (result!=EXUI_OK) { _setup_notice(exui_result_text(result));return LV_RES_OK; }
 	lv_obj_t *win = exo_create_detail_window("Setup / Color Theme", _action_win_nyx_colors_close);
-	lv_win_add_btn(win, NULL, SYMBOL_SAVE" Save & Reload", _action_win_nyx_colors_save);
+	if (!win) { (void)exo_interface_editor_finish(EXUI_THEME_CANCEL);return LV_RES_OK; }
+	lv_win_add_btn(win, NULL, SYMBOL_SAVE" Save", _action_win_nyx_colors_save);
+	lv_win_add_btn(win, NULL, SYMBOL_REFRESH" Restore previous", _restore_nyx_color);
 	color_test.window = win;
 	lv_win_set_layout(win, LV_LAYOUT_OFF);
 	lv_obj_t *content = lv_win_get_content(win);
@@ -675,9 +717,10 @@ static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 	lv_page_set_scrl_height(content, 572);
 
 	// Set current theme colors.
-	color_test.bg  = n_cfg.theme_bg;
-	color_test.hue = n_cfg.theme_color;
-	u32 bg = n_cfg.theme_bg ? n_cfg.theme_bg : 0x2D2D2D;
+	const exui_theme_snapshot *snapshot=exo_interface_theme_snapshot();
+	color_test.bg = snapshot->values.value[EXUI_THEME_LEGACY_BG];
+	color_test.hue = snapshot->values.value[EXUI_THEME_LEGACY_HUE];
+	u32 bg = color_test.bg;
 	color_test.r = (bg >> 16) & 0xFF;
 	color_test.g = (bg >>  8) & 0xFF;
 	color_test.b = (bg >>  0) & 0xFF;
@@ -751,7 +794,7 @@ static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 	lv_obj_t *r_slider = lv_slider_create(content, NULL);
 	lv_obj_set_width(r_slider, LV_DPI * 85 / 16);
 	lv_obj_set_height(r_slider, LV_DPI * 4 / 10);
-	lv_bar_set_range(r_slider, 11, 100);
+	lv_bar_set_range(r_slider, 0, 255);
 	lv_bar_set_value(r_slider, color_test.r);
 	lv_slider_set_action(r_slider, _slider_r_action);
 	lv_obj_set_size(r_slider, 300, 28);
@@ -885,7 +928,7 @@ static lv_res_t _create_window_nyx_colors(lv_obj_t *btn)
 			lv_obj_set_free_num(step, i * 2 + plus);
 		}
 	}
-	_show_new_nyx_color(true);
+	_render_nyx_color(true);
 
 	lv_obj_set_opa_scale(status_bar.mid, LV_OPA_0);
 	lv_obj_set_click(status_bar.mid, false);
@@ -1464,6 +1507,7 @@ static lv_res_t _home_screen_action(lv_obj_t *btn)
 /* Setup routes are persistent: changing section never rebuilds controls or
  * loses pending configuration values. All native setting handlers stay intact. */
 enum exo_setup_section { SETUP_INDEX, SETUP_BOOT, SETUP_POWER, SETUP_INTERFACE, SETUP_BEHAVIOR, SETUP_COUNT };
+static lv_obj_t *setup_page;
 static lv_obj_t *setup_panels[SETUP_COUNT];
 static lv_obj_t *setup_context[SETUP_COUNT];
 static lv_obj_t *setup_delay;
@@ -1487,6 +1531,102 @@ static lv_obj_t *setup_setting_buttons[SETTING_COUNT];
 static const setup_setting_t setup_settings[SETTING_COUNT] = {
 #include "registry/setup_settings.inc"
 };
+_Static_assert((unsigned)SETTING_COUNT==(unsigned)EXUI_SETUP_COUNT,"shared setup descriptor count");
+
+/* Observation stamps only; actual values continue to live in h_cfg/n_cfg and
+ * every write invokes the existing native handler below. No mirrored settings
+ * owner or extra persistence path is introduced. */
+static uint32_t setup_observed[SETTING_COUNT+4];
+static uint64_t setup_revision=1;
+static bool setup_observed_valid;
+static struct {
+	unsigned index;
+	exui_change request;
+	exui_version response;
+	bool valid;
+} setup_replies[8];
+static unsigned setup_reply_next;
+
+static void _setup_observe(void)
+{
+	uint32_t current[SETTING_COUNT+4];
+	for (unsigned i=0;i<SETTING_COUNT;i++) current[i]=setup_settings[i].value?*setup_settings[i].value:0;
+	current[SETTING_COUNT]=h_cfg.autoboot_list;
+	current[SETTING_COUNT+1]=n_cfg.timeoffset;current[SETTING_COUNT+2]=n_cfg.timedst;
+	current[SETTING_COUNT+3]=(ini_changes_made?1u:0u)|(nyx_changes_made?2u:0u);
+	if (setup_observed_valid && memcmp(current,setup_observed,sizeof(current)) && setup_revision<UINT64_MAX)
+		setup_revision++;
+	memcpy(setup_observed,current,sizeof(current));setup_observed_valid=true;
+}
+
+static unsigned _setup_index(const char *id)
+{
+	for (unsigned i=0;i<SETTING_COUNT;i++) if (!strcmp(id,setup_settings[i].id)) return i;
+	return SETTING_COUNT;
+}
+
+static exui_result _setup_owner_read(void *unused,const exui_feature *feature,
+                                    exui_value *value,exui_version *version)
+{
+	(void)unused;
+	const exui_access *access=exo_interface_access();
+	if (!access || !feature || !value || !version) return EXUI_UNAVAILABLE;
+	unsigned index=_setup_index(feature->id);
+	if (index==SETTING_COUNT) return EXUI_NOT_FOUND;
+	_setup_observe();memset(value,0,sizeof(*value));value->type=feature->type;
+	if (feature->type!=EXUI_ACTION && setup_settings[index].value) value->number=*setup_settings[index].value;
+	*version=(exui_version){access->session_epoch,setup_revision};
+	return EXUI_OK;
+}
+
+static exui_result _setup_owner_change(void *unused,const exui_feature *feature,
+                                      const exui_change *change,exui_version *version)
+{
+	(void)unused;
+	const exui_access *access=exo_interface_access();
+	if (!access || !feature || !change || !version) return EXUI_UNAVAILABLE;
+	unsigned index=_setup_index(feature->id);
+	if (index==SETTING_COUNT) return EXUI_NOT_FOUND;
+	if (change->expected.epoch!=access->session_epoch) return EXUI_STALE_SESSION;
+	for (unsigned i=0;i<8;i++) {
+		if (!setup_replies[i].valid || setup_replies[i].request.origin!=change->origin ||
+		    setup_replies[i].request.request_id!=change->request_id) continue;
+		const exui_change *old=&setup_replies[i].request;
+		if (setup_replies[i].index!=index || old->expected.epoch!=change->expected.epoch ||
+		    old->expected.revision!=change->expected.revision || old->value.type!=change->value.type ||
+		    old->value.number!=change->value.number || strcmp(old->value.text,change->value.text)) return EXUI_CONFLICT;
+		*version=setup_replies[i].response;return EXUI_OK;
+	}
+	_setup_observe();
+	if (change->expected.revision!=setup_revision) return EXUI_CONFLICT;
+	if (setup_revision==UINT64_MAX) return EXUI_CAPACITY;
+	exui_result valid=exui_validate(feature,&change->value);
+	if (valid!=EXUI_OK) return valid;
+	const setup_setting_t *setting=&setup_settings[index];
+	lv_obj_t *widget=index==SET_DELAY?setup_delay:index==SET_BACKLIGHT?setup_backlight:setup_setting_buttons[index];
+	if (!widget || !setting->action) return EXUI_UNAVAILABLE;
+	if (setting->kind==SETUP_ACTION) {
+		/* Common feature permissions require LOCAL for these actions. Native
+		 * dialogs/confirmation, export and persistence remain the real owner. */
+		(void)setting->action(widget);
+	} else if (index==SET_DELAY) {
+		lv_ddlist_set_selected(widget,(uint16_t)change->value.number);(void)setting->action(widget);
+	} else if (index==SET_BACKLIGHT) {
+		lv_bar_set_value(widget,(int16_t)change->value.number);(void)setting->action(widget);
+	} else {
+		/* Original Boolean/choice actions cycle at most four valid values. */
+		for (unsigned attempt=0;attempt<=setting->maximum-setting->minimum &&
+		     *setting->value!=(uint32_t)change->value.number;attempt++) (void)setting->action(widget);
+	}
+	_setup_observe();
+	if (setting->kind!=SETUP_ACTION && (!setting->value || *setting->value!=(uint32_t)change->value.number))
+		return EXUI_UNSUPPORTED;
+	*version=(exui_version){access->session_epoch,setup_revision};
+	setup_replies[setup_reply_next].index=index;setup_replies[setup_reply_next].request=*change;
+	setup_replies[setup_reply_next].response=*version;setup_replies[setup_reply_next].valid=true;
+	setup_reply_next=(setup_reply_next+1)%8;
+	return EXUI_OK;
+}
 
 /* Persistent setup objects only. No focus-time allocation or stale window
  * pointers; the table is cleared whenever Setup Utility is constructed. */
@@ -1496,20 +1636,39 @@ static struct {
 } setup_focus_bindings[SETTING_COUNT + 4];
 static unsigned setup_focus_count;
 
+static void _setup_describe(const setup_setting_t *setting)
+{
+	const char *risk = setting->risk == SETUP_LIVE ? "Live preview" :
+		setting->risk == SETUP_BOOT_POLICY ? "Boot policy; save to persist" : "Configuration";
+	char text[256];
+	s_printf(text, "%s | %s\n%s", setting->label, risk, setting->help);
+	lv_label_set_text(setup_context[setting->section], text);
+}
+
 void exo_setup_focus(lv_obj_t *button)
 {
 	for (unsigned i = 0; i < setup_focus_count; ++i)
 	{
 		if (setup_focus_bindings[i].button != button)
 			continue;
-		const setup_setting_t *setting = setup_focus_bindings[i].setting;
-		const char *risk = setting->risk == SETUP_LIVE ? "Live preview" :
-			setting->risk == SETUP_BOOT_POLICY ? "Boot policy; save to persist" : "Configuration";
-		char text[256];
-		s_printf(text, "%s | %s\n%s", setting->label, risk, setting->help);
-		lv_label_set_text(setup_context[setting->section], text);
+		_setup_describe(setup_focus_bindings[i].setting);
 		return;
 	}
+}
+
+bool exo_setup_reveal_feature(const char *id)
+{
+	if (!id || !setup_page) return false;
+	unsigned index=_setup_index(id);
+	if (index==SETTING_COUNT) return false;
+	const setup_setting_t *setting=&setup_settings[index];
+	lv_obj_t *control=index==SET_DELAY?setup_delay:index==SET_BACKLIGHT?setup_backlight:setup_setting_buttons[index];
+	if (!control || !setup_context[setting->section]) return false;
+	for (unsigned i=0;i<SETUP_COUNT;i++) if (!setup_panels[i]) return false;
+	for (unsigned i=0;i<SETUP_COUNT;i++) lv_obj_set_hidden(setup_panels[i],i!=setting->section);
+	_setup_describe(setting);
+	lv_page_focus(setup_page,control,0);
+	return true;
 }
 
 static lv_res_t _setup_press_help(lv_obj_t *button)
@@ -1772,6 +1931,7 @@ static lv_obj_t *_setup_render_setting(const setup_setting_t *setting)
 void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 {
 	(void)th;
+	setup_page=parent;
 	setup_focus_count = 0;
 	setup_toggle_count = 0;
 	setup_choice_count = 0;
@@ -1853,4 +2013,14 @@ void create_tab_options(lv_theme_t *th, lv_obj_t *parent)
 	lv_obj_set_top(setup_delay, true);
 	for (unsigned i = 0; i < SETUP_COUNT; ++i)
 		lv_obj_set_hidden(setup_panels[i], i != SETUP_INDEX);
+	if (exo_interface_ready()) {
+		exui_provider provider={"exoboot.setup",NULL,_setup_owner_read,_setup_owner_change};
+		(void)exui_bind(exo_interface_registry(),&provider);
+		_setup_observe();
+	}
+}
+
+lv_res_t exo_theme_editor_open(lv_obj_t *button)
+{
+	return _create_window_nyx_colors(button);
 }

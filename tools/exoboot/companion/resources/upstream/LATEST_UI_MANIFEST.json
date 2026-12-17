@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "repository": "https://github.com/Garyu-tt/exoboot",
+  "commit": "46b741f4f51efd6525c22e1aa53caa2538a34815",
+  "branch_at_retrieval": "feat/nyx-r01-five-root-shell-20261213",
+  "integration_base": "575b521debadb94074cf71643db8207a4ccdf3e0",
+  "license": "ISC/Lucide v0.468.0 (menu icon header and SVG contain complete original notices); root_routes.h GPL-2.0-only",
+  "files": {
+    "nyx/nyx_gui/frontend/widgets/menu_icons.h": {
+      "bytes": 34937,
+      "sha256": "8e7d9dc13bceccd06302d552bbee369b708b333b15c0d33939274207d1b0969b",
+      "url": "https://github.com/Garyu-tt/exoboot/blob/46b741f4f51efd6525c22e1aa53caa2538a34815/nyx/nyx_gui/frontend/widgets/menu_icons.h"
+    },
+    "nyx/nyx_gui/frontend/widgets/menu_icons.svg": {
+      "bytes": 8115,
+      "sha256": "6ef377093df3270c2c151063c9237d0a40183d658be9549a50a80631854b0bee",
+      "url": "https://github.com/Garyu-tt/exoboot/blob/46b741f4f51efd6525c22e1aa53caa2538a34815/nyx/nyx_gui/frontend/widgets/menu_icons.svg"
+    },
+    "nyx/nyx_gui/frontend/registry/root_routes.h": {
+      "bytes": 4438,
+      "sha256": "046ddca4f7b95429afafc6357db615680141a4cbb6f3cafca3781306fa7b42f3",
+      "url": "https://github.com/Garyu-tt/exoboot/blob/46b741f4f51efd6525c22e1aa53caa2538a34815/nyx/nyx_gui/frontend/registry/root_routes.h"
+    }
+  }
+}

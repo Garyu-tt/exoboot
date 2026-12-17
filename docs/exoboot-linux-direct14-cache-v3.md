@@ -1,5 +1,11 @@
 # Profile 14 cache/MMU diagnostic v3.1
 
+> Integration provenance: Nyx image sizes and hashes below are historical
+> receipts for their stated source revisions. The B130/R03/R04 integration
+> requires a new build receipt after the firmware UI port. Runtime digest
+> and path contracts remain unchanged; existing CI image pins stay enforced
+> until a new merged-source build is independently reproduced.
+
 `EXO_R228_PROFILE14_CACHE_MMU=1` selects an isolated physical qualification
 image. It reuses the authenticated profile-14 transport, full-fan/TMP451
 fail-safe and checked CPU/cache cleanup from diagnostic v2, but pins management

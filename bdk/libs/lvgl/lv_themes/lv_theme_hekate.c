@@ -19,6 +19,7 @@
  *********************/
 #include "lv_theme.h"
 #include <exo_ui_theme.h>
+#include "../../../../exoboot/interface/theme.h"
 
 #if USE_LV_THEME_HEKATE
 
@@ -27,22 +28,26 @@
  *********************/
 #define DEF_RADIUS             4
 
-#define COLOR_HOS_TURQUOISE (_obsidian_default ? LV_COLOR_HEX(EXO_ACCENT) : (_hue ? lv_color_hsv_to_rgb(_hue, 100, 100) : lv_color_hsv_to_rgb(53, 8, 90)))
-#define COLOR_HOS_TEAL_LIGHTER (_obsidian_default ? LV_COLOR_HEX(EXO_ACCENT) : (_hue ? lv_color_hsv_to_rgb(_hue, 100,  93) : lv_color_hsv_to_rgb(53, 8, 81)))
-#define COLOR_HOS_TEAL_LIGHT (_obsidian_default ? LV_COLOR_HEX(EXO_ACCENT_MID) : (_hue ? lv_color_hsv_to_rgb(_hue, 100,  72) : lv_color_hsv_to_rgb(53, 8, 65)))
-#define COLOR_HOS_TEAL (_obsidian_default ? LV_COLOR_HEX(EXO_ACCENT_DARK) : (_hue ? lv_color_hsv_to_rgb(_hue, 100,  64) : lv_color_hsv_to_rgb(53, 8, 58)))
+/* Renderer borrows the single owner's palette; no configuration copy. */
+static const uint32_t *_interface_palette;
+#define INTERFACE_COLOR(field, fallback) (_interface_palette ? LV_COLOR_HEX(_interface_palette[field]) : (fallback))
+
+#define COLOR_HOS_TURQUOISE INTERFACE_COLOR(EXUI_THEME_ACCENT, (_obsidian_default ? LV_COLOR_HEX(EXO_ACCENT) : (_hue ? lv_color_hsv_to_rgb(_hue, 100, 100) : lv_color_hsv_to_rgb(53, 8, 90))))
+#define COLOR_HOS_TEAL_LIGHTER INTERFACE_COLOR(EXUI_THEME_ACCENT, (_obsidian_default ? LV_COLOR_HEX(EXO_ACCENT) : (_hue ? lv_color_hsv_to_rgb(_hue, 100,  93) : lv_color_hsv_to_rgb(53, 8, 81))))
+#define COLOR_HOS_TEAL_LIGHT INTERFACE_COLOR(EXUI_THEME_ACCENT_MID, (_obsidian_default ? LV_COLOR_HEX(EXO_ACCENT_MID) : (_hue ? lv_color_hsv_to_rgb(_hue, 100,  72) : lv_color_hsv_to_rgb(53, 8, 65))))
+#define COLOR_HOS_TEAL INTERFACE_COLOR(EXUI_THEME_ACCENT_DARK, (_obsidian_default ? LV_COLOR_HEX(EXO_ACCENT_DARK) : (_hue ? lv_color_hsv_to_rgb(_hue, 100,  64) : lv_color_hsv_to_rgb(53, 8, 58))))
 #define COLOR_HOS_ORANGE       LV_COLOR_HEX(0xFF5500)
-#define COLOR_HOS_TXT_WHITE    LV_COLOR_HEX(0xFBFBFB)
+#define COLOR_HOS_TXT_WHITE INTERFACE_COLOR(EXUI_THEME_TEXT, LV_COLOR_HEX(0xFBFBFB))
 
-#define COLOR_BG_DARK (_obsidian_default ? LV_COLOR_HEX(EXO_DEEP) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color - 0x0B0B0B) : 0x121212))
-#define COLOR_BG               LV_COLOR_HEX(theme_bg_color)                                          // 0x2D2D2D.
-#define COLOR_BG_LIGHT (_obsidian_default ? LV_COLOR_HEX(EXO_SURFACE) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x101010) : 0x2D2D2D))
-#define COLOR_BG_LIGHTER (_obsidian_default ? LV_COLOR_HEX(EXO_RAISED) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x191919) : 0x363636))
+#define COLOR_BG_DARK INTERFACE_COLOR(EXUI_THEME_DEEP, (_obsidian_default ? LV_COLOR_HEX(EXO_DEEP) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color - 0x0B0B0B) : 0x121212)))
+#define COLOR_BG INTERFACE_COLOR(EXUI_THEME_BASE, LV_COLOR_HEX(theme_bg_color))
+#define COLOR_BG_LIGHT INTERFACE_COLOR(EXUI_THEME_SURFACE, (_obsidian_default ? LV_COLOR_HEX(EXO_SURFACE) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x101010) : 0x2D2D2D)))
+#define COLOR_BG_LIGHTER INTERFACE_COLOR(EXUI_THEME_RAISED, (_obsidian_default ? LV_COLOR_HEX(EXO_RAISED) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x191919) : 0x363636)))
 
-#define COLOR_INACTIVE (_obsidian_default ? LV_COLOR_HEX(EXO_DISABLED) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x171717) : 0x343434))
-#define COLOR_BAR (_obsidian_default ? LV_COLOR_HEX(EXO_BORDER) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x202020) : 0x3D3D3D))
-#define COLOR_PRESS (_obsidian_default ? LV_COLOR_HEX(EXO_ACTIVE) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x232323) : 0x404040))
-#define COLOR_LINE (_obsidian_default ? LV_COLOR_HEX(EXO_BORDER) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x383838) : 0x555555))
+#define COLOR_INACTIVE INTERFACE_COLOR(EXUI_THEME_DISABLED, (_obsidian_default ? LV_COLOR_HEX(EXO_DISABLED) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x171717) : 0x343434)))
+#define COLOR_BAR INTERFACE_COLOR(EXUI_THEME_BORDER, (_obsidian_default ? LV_COLOR_HEX(EXO_BORDER) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x202020) : 0x3D3D3D)))
+#define COLOR_PRESS INTERFACE_COLOR(EXUI_THEME_ACTIVE, (_obsidian_default ? LV_COLOR_HEX(EXO_ACTIVE) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x232323) : 0x404040)))
+#define COLOR_LINE INTERFACE_COLOR(EXUI_THEME_BORDER, (_obsidian_default ? LV_COLOR_HEX(EXO_BORDER) : LV_COLOR_HEX(theme_bg_color ? (theme_bg_color + 0x383838) : 0x555555)))
 
 #define COLOR_SHADOW_LIGHT     LV_COLOR_HEX(0xAAAAAA)
 #define COLOR_SHADOW           LV_COLOR_HEX(theme_bg_color ? theme_bg_color : 0x181818) // 0x2D2D2D.
@@ -175,7 +180,7 @@ static void btn_init(void)
 	ina.body.main_color = COLOR_BG_DARK;
 	ina.body.grad_color = ina.body.main_color;
 	//ina.body.shadow.width = 0;
-	ina.text.color = LV_COLOR_HEX(0x888888);
+	ina.text.color = INTERFACE_COLOR(EXUI_THEME_DISABLED_TEXT, LV_COLOR_HEX(0x888888));
 	ina.body.border.width = 1;
 
 	theme.btn.rel = &rel;
@@ -200,7 +205,7 @@ static void label_init(void)
 	sec.text.color = COLOR_HOS_ORANGE;
 
 	lv_style_copy(&hint, &prim);
-	hint.text.color = LV_COLOR_HEX(0xCCCCCC);
+	hint.text.color = INTERFACE_COLOR(EXUI_THEME_MUTED, LV_COLOR_HEX(0xCCCCCC));
 
 	theme.label.prim = &prim;
 	theme.label.sec = &sec;
@@ -546,27 +551,27 @@ static void mbox_init(void)
 	theme.mbox.btn.rel = theme.btn.rel;
 	theme.mbox.btn.pr = theme.btn.pr;
 
-	if (_obsidian_default)
+	if (_obsidian_default || _interface_palette)
 	{
 		/* Deliberately keep padding/metrics: clock, partition and
 		 * progress dialogs may supply their own child geometry. */
-		bg.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
+		bg.body.main_color = INTERFACE_COLOR(EXUI_THEME_SURFACE, LV_COLOR_HEX(EXO_SURFACE));
 		bg.body.grad_color = bg.body.main_color;
-		bg.body.border.color = LV_COLOR_HEX(EXO_BORDER);
-		bg.text.color = LV_COLOR_HEX(EXO_TEXT);
+		bg.body.border.color = INTERFACE_COLOR(EXUI_THEME_BORDER, LV_COLOR_HEX(EXO_BORDER));
+		bg.text.color = INTERFACE_COLOR(EXUI_THEME_TEXT, LV_COLOR_HEX(EXO_TEXT));
 
 		lv_style_copy(&actions_bg, &lv_style_transp);
 		lv_style_copy(&actions_rel, theme.btn.rel);
-		actions_rel.body.main_color = LV_COLOR_HEX(EXO_CHROME);
+		actions_rel.body.main_color = INTERFACE_COLOR(EXUI_THEME_CHROME, LV_COLOR_HEX(EXO_CHROME));
 		actions_rel.body.grad_color = actions_rel.body.main_color;
-		actions_rel.body.border.color = LV_COLOR_HEX(EXO_BORDER);
-		actions_rel.text.color = LV_COLOR_HEX(EXO_TEXT);
+		actions_rel.body.border.color = INTERFACE_COLOR(EXUI_THEME_BORDER, LV_COLOR_HEX(EXO_BORDER));
+		actions_rel.text.color = INTERFACE_COLOR(EXUI_THEME_TEXT, LV_COLOR_HEX(EXO_TEXT));
 
 		lv_style_copy(&actions_pr, theme.btn.pr);
-		actions_pr.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
+		actions_pr.body.main_color = INTERFACE_COLOR(EXUI_THEME_ACTIVE, LV_COLOR_HEX(EXO_ACTIVE));
 		actions_pr.body.grad_color = actions_pr.body.main_color;
-		actions_pr.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
-		actions_pr.text.color = LV_COLOR_HEX(EXO_ACCENT);
+		actions_pr.body.border.color = INTERFACE_COLOR(EXUI_THEME_ACCENT, LV_COLOR_HEX(EXO_ACCENT));
+		actions_pr.text.color = INTERFACE_COLOR(EXUI_THEME_ACCENT, LV_COLOR_HEX(EXO_ACCENT));
 
 		theme.mbox.btn.bg = &actions_bg;
 		theme.mbox.btn.rel = &actions_rel;
@@ -824,7 +829,7 @@ static void win_init(void)
 	static lv_style_t header, rel, pr;
 
 	lv_style_copy(&header, &def);
-	header.body.main_color = COLOR_BG_LIGHT;
+	header.body.main_color = INTERFACE_COLOR(EXUI_THEME_CHROME, COLOR_BG_LIGHT);
 	header.body.grad_color = header.body.main_color;
 	header.body.radius = 0;
 	header.body.border.width = 1;
@@ -870,12 +875,17 @@ static void win_init(void)
  * @param font pointer to a font (NULL to use the default)
  * @return pointer to the initialized theme
  */
+void lv_theme_hekate_set_interface_palette(const uint32_t *palette)
+{
+	_interface_palette = palette;
+}
+
 lv_theme_t * lv_theme_hekate_init(uint32_t bg_color, uint16_t hue, lv_font_t * font)
 {
 	if(font == NULL) font = LV_FONT_DEFAULT;
 
 	_obsidian_default = EXO_IS_DEFAULT_THEME(bg_color, hue);
-	theme_bg_color = _obsidian_default ? EXO_BASE : bg_color;
+	theme_bg_color = _interface_palette ? _interface_palette[EXUI_THEME_BASE] : (_obsidian_default ? EXO_BASE : bg_color);
 	_hue = hue;
 	_font = font;
 

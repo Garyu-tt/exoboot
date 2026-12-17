@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "gate": "R20_CONNECT_R03",
+  "status": "PASS_SOURCE_REVIEW",
+  "recorded_utc": "2026-12-17T04:46:29.596851+00:00",
+  "project": "Exoboot Connect 0.1.0",
+  "source_base_commit": "aaa0acc8e060c3acb1d8448ba2ee458674650e17",
+  "authorization": "Two clean builds on mirbi-linux, no Windows execution or physical device action.",
+  "freeze": {
+    "path": "tools/exoboot/connect/review/source-freeze-r03.json",
+    "sha256": "8238939fae8d6c271333d17f65131576a45bd58ae66ff0078a9f5f133e0e594a"
+  },
+  "file_count": 22,
+  "file_set_digest": "0c3774809bf5e0d661542d61e17dab372b11829df98c05df88c7181fcb77f6be",
+  "files": {
+    "tools/exoboot/connect/CMakeLists.txt": {
+      "bytes": 2417,
+      "sha256": "917d401e9563430f79b8152f770538cd41a0bb6e81d15db25725a0e5646e9c3e"
+    },
+    "tools/exoboot/connect/LICENSES.md": {
+      "bytes": 1594,
+      "sha256": "fe2e2ecfadda3ddb8fa3c1b4fc033e2e85f214af079edc4d50b036a5ef7961bb"
+    },
+    "tools/exoboot/connect/LIMITATIONS.md": {
+      "bytes": 4185,
+      "sha256": "2392d17b914515605a8413af14a16cea2c8675ca6cd31ddcf20f0ad88c2b4efe"
+    },
+    "tools/exoboot/connect/README.md": {
+      "bytes": 10166,
+      "sha256": "8f1aa487b348853b0c953528668a4e6d7659fe2e4453f08115b98a4d7c44aef3"
+    },
+    "tools/exoboot/connect/assets/connect-icon.json": {
+      "bytes": 512,
+      "sha256": "7d8df1bf18d595cf615de0ceca5dfef2a246fd88bf6c5091213e326c93791b53"
+    },
+    "tools/exoboot/connect/assets/connect.ico": {
+      "bytes": 4201,
+      "sha256": "536eeb46a31aa4f601173ccc8aaf69d0526e402864a185743033a7f56036484d"
+    },
+    "tools/exoboot/connect/assets/connect.svg": {
+      "bytes": 472,
+      "sha256": "12f9beb0bbcfc44cbe7f60c7310abcbd3e3f1c5c5de376c052bd3801e9713429"
+    },
+    "tools/exoboot/connect/cmake/mingw-x64.cmake": {
+      "bytes": 819,
+      "sha256": "fca9e880a2ec6ba443628a2b99b368eb5b93df9616c1c0a38529fa3599e05f83"
+    },
+    "tools/exoboot/connect/include/connect/core.hpp": {
+      "bytes": 3246,
+      "sha256": "5cf09fe78ae1e8505998e45eed11629c38d5d6c3318938647f217fdcd0d7a432"
+    },
+    "tools/exoboot/connect/include/connect/windows.hpp": {
+      "bytes": 1416,
+      "sha256": "3d8246ec7f47d5bacd25ece623502a24f790d199fc194bc461dc9565c161da1e"
+    },
+    "tools/exoboot/connect/resources/connect.manifest": {
+      "bytes": 1312,
+      "sha256": "5232ef0bdf9d6badda8f4fb31a92355d2ddfc5542791a9927d0cf82991a833c0"
+    },
+    "tools/exoboot/connect/resources/connect.rc.in": {
+      "bytes": 883,
+      "sha256": "df8d4dafd47fff91a657eca90debbc9ba24183112ae57046481659329b6e6f51"
+    },
+    "tools/exoboot/connect/review/SOURCE_REVIEW.md": {
+      "bytes": 9114,
+      "sha256": "837024439d8402c5ae676df9787746c1e56604241f189d0b4ce39322cbb1b9bd"
+    },
+    "tools/exoboot/connect/review/connect-icon-256.png": {
+      "bytes": 1609,
+      "sha256": "38d820d34aa09f1ba861cc188b08ee5c95ec85ca42c7858240ba27f36fc8a2b8"
+    },
+    "tools/exoboot/connect/scripts/generate_icon.py": {
+      "bytes": 9016,
+      "sha256": "cf7dc8739a900fc3f1d0366c9263de2be7b6c147a763e3316ce619e1150b4aac"
+    },
+    "tools/exoboot/connect/src/app.cpp": {
+      "bytes": 77805,
+      "sha256": "00b9f2345f019c2e4e03daafe2488c71c587c96292b50449afa84f8252058ed4"
+    },
+    "tools/exoboot/connect/src/core.cpp": {
+      "bytes": 13537,
+      "sha256": "2c6183cfdbfe504ee9440b95e8a751e1a3da7bc9eee559d8c58d9799613af36e"
+    },
+    "tools/exoboot/connect/src/windows.cpp": {
+      "bytes": 18938,
+      "sha256": "393fe7090ac268a9970f47c7e8eca8617ae9a98adb3ae8dce73e705aebfa9b22"
+    },
+    "tools/exoboot/connect/tests/core_tests.cpp": {
+      "bytes": 10747,
+      "sha256": "fd393f189c7919e4784089e703ae56585cba5d908c16416a1c9b2d021f992463"
+    },
+    "design/exoboot-ui-r02/windows/vector_d2d.hpp": {
+      "bytes": 5459,
+      "sha256": "7404f46d8418ea329212b7ff99e0b678e35ec8df7dac24d9c065ee014367bcf9"
+    },
+    "design/exoboot-ui-r02/generated/vectors.h": {
+      "bytes": 218923,
+      "sha256": "afc44f6e335f329d845eb01dbda647ef4b79c54aac4d084642c0d20fd225cfdc"
+    },
+    "design/exoboot-ui-r02/generated/tokens.h": {
+      "bytes": 725,
+      "sha256": "ba36e26d90e723ef2d1e050093abb387855f0b54a2211824acc0c267646b5b04"
+    }
+  },
+  "reviews": [
+    {
+      "path": "tools/exoboot/connect/review/SOURCE_REVIEW.md",
+      "sha256": "837024439d8402c5ae676df9787746c1e56604241f189d0b4ce39322cbb1b9bd",
+      "kind": "author self-review"
+    },
+    {
+      "path": "tools/exoboot/connect/review/CONNECT_CORE_PEER_REVIEW.md",
+      "sha256": "ae01837a448b4f8a5a4515f0faa88930c8404e0795eed1826deb6694a4cd9628",
+      "kind": "independent source review; runtime not claimed"
+    },
+    {
+      "path": "tools/exoboot/connect/review/CONNECT_UI_PEER_REVIEW.md",
+      "sha256": "1aae43e7c5f23c63a794c560927f48024ea075249268d32483b57c6fff8922f6",
+      "kind": "independent source review; runtime not claimed"
+    },
+    {
+      "path": "tools/exoboot/connect/review/CONTROL_PAINT_SOURCE_REVIEW.md",
+      "sha256": "2d3d0359a8262cb3b0c1b5d66e4a16414da3b5bcff1d87f171df11557175bdbf",
+      "kind": "scoped author self-review"
+    },
+    {
+      "path": "tools/exoboot/connect/review/CONNECT_CONTROLS_PEER_REVIEW.md",
+      "sha256": "830e680d7fd8fb386074bb5fd0aa8af24c89e7cfb9eb0d4f3a20af5026455807",
+      "kind": "independent semantic-control source review"
+    },
+    {
+      "path": "tools/exoboot/connect/review/CAPTION_ESCAPE_SOURCE_REVIEW.md",
+      "sha256": "cd8ef071fa4d17c9929c20ad7ddd44a01374a3055e7c3c79b550a8e3dca925ac",
+      "kind": "scoped root source review"
+    },
+    {
+      "path": "tools/exoboot/connect/review/CONNECT_CAPTION_PEER_REVIEW.md",
+      "sha256": "40645f8dc99781c94b5c47c122bf8d45b7c329f06056be444ef57ae7433b5928",
+      "kind": "independent caption and native dropdown review"
+    },
+    {
+      "path": "tools/exoboot/connect/review/POPUP_REFRESH_SOURCE_REVIEW.md",
+      "sha256": "07cdf85ec0e059806c3c6e44f2c8124676986968e061ac17627ed6c2c157bc19",
+      "kind": "scoped root native-list source review"
+    },
+    {
+      "path": "tools/exoboot/connect/review/CONNECT_POPUP_PEER_REVIEW.md",
+      "sha256": "4661e9ff445718ccb8729608e3b9caa1919c0ba07b204490983d418fabc89f8a",
+      "kind": "independent native-list transaction/source review"
+    },
+    {
+      "path": "tools/exoboot/connect/review/R03_SOURCE_REVIEW.md",
+      "sha256": "c03ba278a460a496e82a3075b199521ac16d955e294a8f2858f1723437d1d3ca",
+      "kind": "R03 scoped source review"
+    },
+    {
+      "path": "tools/exoboot/connect/review/R03_PEER_REVIEW_DESKTOP.md",
+      "sha256": "3ac947272fbcfbef66dca0d7dec614ade6606ff22694f57cc7f1aad1214752b7",
+      "kind": "R03 scoped source review"
+    },
+    {
+      "path": "tools/exoboot/connect/review/R03_ROOT_SOURCE_REVIEW.md",
+      "sha256": "3e74af93f962b3cb2e19a8732250b0dd3963c1b64de9bd90b13cf58d76fd2dae",
+      "kind": "R03 scoped source review"
+    }
+  ],
+  "closed_findings": [
+    "CUI-01: short-work-area overlap closed by independent source reread of app.cpp e57fa411eb61bb0509918e3f7a7f62453a8745a354324794373d0ef9f0cb00ca",
+    "Native checkbox/combo visual parity: reviewed semantic painting, native role/keyboard behavior retained; runtime pending.",
+    "Native Button HWND semantic caption names; separate unchanged symbol painting; resize and tray recreation name refresh.",
+    "Open native ComboBox owns Escape before application close; original native message dispatch exactly once.",
+    "Observer updates no longer rebind HWND selection/layout during an open native dropdown.",
+    "Native open-list draft commits only on SELENDOK after close; Cancel and late SELCHANGE cannot persist cancelled draft.",
+    "R03 native LISTBOX bounds match the actual available body viewport.",
+    "R03 tray menu uses the exact own notification icon rectangle, with cursor fallback."
+  ],
+  "compile_started_at_record": false,
+  "runtime_tests_passed": false,
+  "physical_device_acceptance": false,
+  "limitations": [
+    "Actual Windows must confirm both dropdowns stay open across observer updates, Cancel restores selection, explicit commit and Tab work.",
+    "No physical device, live gateway or taskbar/OS setting qualification is established by a source gate."
+  ],
+  "parent_source_approval": "Exact R03 root and independent desktop source approval; isolated Linux cross-build only.",
+  "supersedes_gate_sha256": "c12568163efe5cc3ed9a536cd20192498698df71a9074805ff0a19d5d93e88bb",
+  "file_set_digest_format": "SHA-256 of UTF-8 JSON(files, sort_keys=True, separators=(comma,colon))",
+  "approval_receipt_sha256": "3e74af93f962b3cb2e19a8732250b0dd3963c1b64de9bd90b13cf58d76fd2dae",
+  "independent_review_sha256": "3ac947272fbcfbef66dca0d7dec614ade6606ff22694f57cc7f1aad1214752b7"
+}

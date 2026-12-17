@@ -1,0 +1,32 @@
+{
+  "status": "PASS_BUILD_AND_REPRODUCIBILITY",
+  "current_attempt": "attempt05",
+  "repeat_attempt": "attempt06",
+  "source_gate_sha256": "c12568163efe5cc3ed9a536cd20192498698df71a9074805ff0a19d5d93e88bb",
+  "source_file_set_digest": "8850fd3dad94bfaec357e2ef25b0d88d5003d2a87bc46a041c1e89353fa72aae",
+  "app_source_sha256": "f8ff8ee52e3f026f67bbae10dfe814e72a567ed38a5f7a66b81eb274263cc915",
+  "source_base_commit": "46b741f4f51efd6525c22e1aa53caa2538a34815",
+  "artifacts": [
+    {
+      "bytes": 1470976,
+      "sha256": "ba5804546a9bd42b3900e30f444229b8f6a08d9e82219d41a5ff36ca9dfcc851",
+      "format": "PE32+ x86_64",
+      "name": "ExobootConnect.exe"
+    },
+    {
+      "bytes": 1511424,
+      "sha256": "a378b709800d3ce25efddf1d404e60c05ba017244804496009949693b2c77008",
+      "format": "PE32+ x86_64",
+      "name": "ExobootConnectTests.exe"
+    }
+  ],
+  "reproducibility": "server-build/attempt05-06/attempt05-06-reproducibility.json",
+  "previous_builds": [
+    "server-build/attempt01",
+    "server-build/attempt02",
+    "server-build/attempt03-04"
+  ],
+  "current_build_proofs": "server-build/attempt05-06",
+  "windows_qualification": "windows-r02/CONNECT_WINDOWS_QA.md",
+  "physical_device_acceptance": false
+}

@@ -1,0 +1,7 @@
+{
+  "stage": "R20",
+  "approved_for_preview_build": true,
+  "source_sha256": "4124d13b48326212d7f5c2c1c0830799cade93b43167cb04a34b84ad9d60f3ec",
+  "report": "review/B130-HOME-INTEGRATION-REVIEW.md",
+  "qualification": "Offline native preview; hardware and full firmware feature acceptance are separate gates"
+}

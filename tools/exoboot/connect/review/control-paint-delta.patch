@@ -1,0 +1,202 @@
+--- attempt01/tools/exoboot/connect/src/app.cpp
++++ semantic-controls/tools/exoboot/connect/src/app.cpp
+@@ -77,7 +77,7 @@
+ class App final {
+     HINSTANCE instance_;HWND window_{};bool offline_{},background_{},paused_{},quitting_{},tray_{},flyout_{};
+     RECT normal_bounds_{};unsigned normal_page_{};
+-    bool autostart_{},previously_online_{},syncing_{};unsigned page_{};UINT dpi_{96},taskbar_created_{},show_message_{};
++    bool autostart_{},previously_online_{},syncing_{},high_contrast_{};unsigned page_{};UINT dpi_{96},taskbar_created_{},show_message_{};
+     float scale_{1.f},width_{680.f},height_{620.f};
+     float scroll_{},scroll_max_{},content_height_{},drag_offset_{};bool dragging_{};
+     Preferences prefs_;std::wstring warning_,footer_;
+@@ -86,6 +86,7 @@
+     std::optional<TransitionKey> notified_;
+     std::deque<Line> history_;
+     ID2D1Factory* factory_{};ID2D1HwndRenderTarget* target_{};ID2D1SolidColorBrush* brush_{};
++    ID2D1DCRenderTarget* control_target_{};ID2D1SolidColorBrush* control_brush_{};
+     IAccPropServices* accessibility_{};
+     exv::D2dPainter painter_;exd_palette palette_{exd_obsidian};
+     HBRUSH background_brush_{},field_brush_{};HFONT font_{},title_font_{};HICON icon_{},large_icon_{};HDEVNOTIFY devices_notify_{};
+@@ -107,6 +108,19 @@
+         auto* app=reinterpret_cast<App*>(data);
+         if(message==WM_NCDESTROY)RemoveWindowSubclass(window,ChildProcedure,id);
+         if(message==WM_SETFOCUS&&app&&app->window_)PostMessageW(app->window_,kFocusMessage,reinterpret_cast<WPARAM>(window),0);
++        const int control_id=GetDlgCtrlID(window);
++        if(app&&!app->high_contrast_&&(control_id==kTheme||control_id==kLanguage)&&
++           (message==WM_PAINT||message==WM_PRINTCLIENT)){
++            const LRESULT native=message==WM_PAINT?DefSubclassProc(window,message,w,l):0;
++            HDC dc=message==WM_PAINT?GetDC(window):reinterpret_cast<HDC>(w);
++            bool painted=false;
++            if(dc){DRAWITEMSTRUCT item{};item.CtlType=ODT_BUTTON;item.CtlID=static_cast<UINT>(control_id);item.hwndItem=window;item.hDC=dc;GetClientRect(window,&item.rcItem);
++                if(!IsWindowEnabled(window))item.itemState|=ODS_DISABLED;
++                if(GetFocus()==window)item.itemState|=ODS_FOCUS;
++                if(SendMessageW(window,WM_QUERYUISTATE,0,0)&UISF_HIDEFOCUS)item.itemState|=ODS_NOFOCUSRECT;
++                painted=app->paint_semantic(item);if(message==WM_PAINT)ReleaseDC(window,dc);}
++            if(painted||message==WM_PAINT)return native;
++        }
+         return DefSubclassProc(window,message,w,l);
+     }
+ public:
+@@ -118,7 +132,7 @@
+     ~App(){
+         observer_.stop();if(window_&&IsWindow(window_))DestroyWindow(window_);remove_tray();
+         if(devices_notify_)UnregisterDeviceNotification(devices_notify_);devices_notify_=nullptr;
+-        Release(accessibility_);Release(brush_);Release(target_);painter_.Reset();Release(factory_);
++        Release(accessibility_);discard_control_target();Release(brush_);Release(target_);painter_.Reset();Release(factory_);
+         if(icon_)DestroyIcon(icon_);if(large_icon_)DestroyIcon(large_icon_);if(font_)DeleteObject(font_);if(title_font_)DeleteObject(title_font_);
+         if(background_brush_)DeleteObject(background_brush_);if(field_brush_)DeleteObject(field_brush_);
+     }
+@@ -203,8 +217,8 @@
+         for(int id:{kOpen,kRefresh,kHelp,kSaveUrl,kClear,kMinimize,kMaximize,kClose})button(id);
+         create(kUrl,L"EDIT",WS_TABSTOP|ES_AUTOHSCROLL);SendMessageW(control(kUrl),EM_SETLIMITTEXT,96,0);
+         for(int id:{kGuest,kNotifications,kAutostart})create(id,L"BUTTON",WS_TABSTOP|BS_AUTOCHECKBOX|BS_MULTILINE);
+-        create(kTheme,L"COMBOBOX",WS_TABSTOP|CBS_DROPDOWNLIST|WS_VSCROLL);
+-        create(kLanguage,L"COMBOBOX",WS_TABSTOP|CBS_DROPDOWNLIST|WS_VSCROLL);
++        create(kTheme,L"COMBOBOX",WS_TABSTOP|CBS_DROPDOWNLIST|CBS_OWNERDRAWFIXED|CBS_HASSTRINGS|WS_VSCROLL);
++        create(kLanguage,L"COMBOBOX",WS_TABSTOP|CBS_DROPDOWNLIST|CBS_OWNERDRAWFIXED|CBS_HASSTRINGS|WS_VSCROLL);
+         SendMessageW(control(kTheme),CB_ADDSTRING,0,reinterpret_cast<LPARAM>(L"Obsidian"));
+         SendMessageW(control(kTheme),CB_ADDSTRING,0,reinterpret_cast<LPARAM>(L"Daylight"));
+         SendMessageW(control(kTheme),CB_ADDSTRING,0,reinterpret_cast<LPARAM>(L"Windows"));
+@@ -216,12 +230,24 @@
+     }
+     void theme(){
+         const bool dark=prefs_.theme==Theme::Dark||(prefs_.theme==Theme::System&&SystemDark());palette_=dark?exd_obsidian:exd_daylight;
++        HIGHCONTRASTW contrast{};contrast.cbSize=sizeof(contrast);
++        high_contrast_=SystemParametersInfoW(SPI_GETHIGHCONTRAST,sizeof(contrast),&contrast,0)&&(contrast.dwFlags&HCF_HIGHCONTRASTON);
++        if(high_contrast_){
++            const auto rgb=[](int role){const COLORREF c=GetSysColor(role);return (static_cast<unsigned>(GetRValue(c))<<16)|(static_cast<unsigned>(GetGValue(c))<<8)|GetBValue(c);};
++            palette_.base=palette_.chrome=palette_.surface=rgb(COLOR_WINDOW);palette_.border=palette_.text=rgb(COLOR_WINDOWTEXT);
++            palette_.active=palette_.accent=palette_.mint=rgb(COLOR_HIGHLIGHT);palette_.muted=rgb(COLOR_GRAYTEXT);
++        }
++        discard_control_target();
+         if(background_brush_)DeleteObject(background_brush_);background_brush_=CreateSolidBrush(Gdi(palette_.base));
+         if(field_brush_)DeleteObject(field_brush_);field_brush_=CreateSolidBrush(Gdi(palette_.surface));
+         if(font_)DeleteObject(font_);if(title_font_)DeleteObject(title_font_);
+         font_=CreateFontW(-MulDiv(15,static_cast<int>(dpi_),96),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Segoe UI");
+         title_font_=CreateFontW(-MulDiv(26,static_cast<int>(dpi_),96),0,0,0,FW_SEMIBOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Segoe UI");
+         for(const auto& c:controls_)SendMessageW(c.hwnd,WM_SETFONT,reinterpret_cast<WPARAM>(c.hwnd==title_?title_font_:font_),TRUE);
++        for(int id:{kTheme,kLanguage}){
++            SendMessageW(control(id),CB_SETITEMHEIGHT,static_cast<WPARAM>(-1),static_cast<LPARAM>(28.f*scale_));
++            SendMessageW(control(id),CB_SETITEMHEIGHT,0,static_cast<LPARAM>(32.f*scale_));
++        }
+         if(target_)target_->SetDpi(static_cast<float>(dpi_),static_cast<float>(dpi_));InvalidateRect(window_,nullptr,TRUE);
+     }
+     std::wstring phase_title()const{
+@@ -257,7 +283,7 @@
+     exv_id phase_icon()const{
+         switch(view_.phase){case Phase::Ready:return EXV_CHECK;case Phase::AccessDenied:return EXV_LOCK;case Phase::Unsupported:return EXV_WARNING;case Phase::GatewayError:return EXV_ERROR;case Phase::Reconnecting:return EXV_SYNC;case Phase::GuestObservation:return EXV_SECURITY;default:return EXV_CONNECTIONS;}
+     }
+-    unsigned phase_color()const{return view_.phase==Phase::Ready?palette_.mint:view_.phase==Phase::AccessDenied||view_.phase==Phase::GatewayError?palette_.danger:view_.phase==Phase::Unsupported||view_.phase==Phase::Reconnecting?palette_.warning:palette_.accent;}
++    unsigned phase_color()const{return high_contrast_?palette_.text:view_.phase==Phase::Ready?palette_.mint:view_.phase==Phase::AccessDenied||view_.phase==Phase::GatewayError?palette_.danger:view_.phase==Phase::Unsupported||view_.phase==Phase::Reconnecting?palette_.warning:palette_.accent;}
+     void update_text(){
+         syncing_=true;
+         SetWindowTextW(title_,L"Exoboot Connect");SetWindowTextW(subtitle_,tr(L"Связь с существующей сессией",L"A connection to your existing session"));
+@@ -321,7 +347,7 @@
+             float y=6;text(url_label_,y,22);y+=6;
+             if(inner>=400){place_body(control(kUrl),24,y+3,inner-132,38);place_body(control(kSaveUrl),width_-144,y,120,44);y+=56;}
+             else {place_body(control(kUrl),24,y,inner,38);y+=46;place_body(control(kSaveUrl),24,y,inner,44);y+=56;}
+-            for(int id:{kGuest,kNotifications,kAutostart}){const float h=text_height(control(id),std::max(1.f,inner-28),40);place_body(control(id),24,y,inner,h,id!=kAutostart||(!offline_&&!prefs_.guest));y+=h+4;}y+=8;
++            for(int id:{kGuest,kNotifications,kAutostart}){const float h=text_height(control(id),std::max(1.f,inner-64),40);place_body(control(id),24,y,inner,h,id!=kAutostart||(!offline_&&!prefs_.guest));y+=h+4;}y+=8;
+             if(inner>=440){const float half=(inner-16)/2;place_body(theme_label_,24,y,half,22);place_body(language_label_,40+half,y,half,22);y+=28;place_body(control(kTheme),24,y,half,160);place_body(control(kLanguage),40+half,y,half,120);y+=46;}
+             else {for(const auto pair:{std::pair{theme_label_,control(kTheme)},std::pair{language_label_,control(kLanguage)}}){text(pair.first,y,22);y+=6;place_body(pair.second,24,y,inner,160);y+=46;}}
+             text(settings_note_,y,62);y+=12;y=std::max(y,body_height()-54);place_body(control(kHelp),24,y,std::min(inner,190.f),44);
+@@ -487,7 +513,76 @@
+         if(scroll_max_>0){brush_->SetColor(Color(palette_.border));target_->FillRectangle(scroll_track(),brush_);brush_->SetColor(Color(palette_.accent,dragging_?1.f:.7f));target_->FillRectangle(scroll_thumb(),brush_);}
+         const auto hr=target_->EndDraw();if(hr==D2DERR_RECREATE_TARGET){Release(brush_);Release(target_);}EndPaint(window_,&ps);
+     }
++    void discard_control_target() noexcept {Release(control_brush_);Release(control_target_);}
++    bool paint_semantic(const DRAWITEMSTRUCT& item) noexcept {
++        const int id=static_cast<int>(item.CtlID);
++        const bool combo=id==kTheme||id==kLanguage;
++        const bool toggle=id==kGuest||id==kNotifications||id==kAutostart;
++        if((!combo&&!toggle)||!item.hDC||item.rcItem.right<=item.rcItem.left||item.rcItem.bottom<=item.rcItem.top)return false;
++        const bool enabled=IsWindowEnabled(control(id))&&(item.itemState&ODS_DISABLED)==0;
++        const bool popup=combo&&item.CtlType==ODT_COMBOBOX&&(item.itemState&ODS_COMBOBOXEDIT)==0;
++        const bool selected=popup&&(item.itemState&ODS_SELECTED);
++        const bool checked=toggle&&SendMessageW(control(id),BM_GETCHECK,0,0)==BST_CHECKED;
++        const unsigned background=selected?palette_.active:combo?palette_.surface:palette_.base;
++        const float width=static_cast<float>(item.rcItem.right-item.rcItem.left)/scale_;
++        const float height=static_cast<float>(item.rcItem.bottom-item.rcItem.top)/scale_;
++        bool drawn=false;
++        if(!high_contrast_){
++            if(!control_target_){
++                const auto properties=D2D1::RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_DEFAULT,
++                    D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM,D2D1_ALPHA_MODE_IGNORE),static_cast<float>(dpi_),static_cast<float>(dpi_));
++                HRESULT hr=factory_->CreateDCRenderTarget(&properties,&control_target_);
++                if(SUCCEEDED(hr))hr=control_target_->CreateSolidColorBrush(Color(palette_.text),&control_brush_);
++                if(FAILED(hr))discard_control_target();
++            }
++            if(control_target_){
++                control_target_->SetDpi(static_cast<float>(dpi_),static_cast<float>(dpi_));
++                if(FAILED(control_target_->BindDC(item.hDC,&item.rcItem)))discard_control_target();
++                else {
++                    control_target_->SetTransform(D2D1::Matrix3x2F::Identity());control_target_->BeginDraw();control_target_->Clear(Color(background));
++                    HRESULT icon_result=S_OK;
++                    if(toggle){
++                        const float y=(height-18.f)/2.f;
++                        control_brush_->SetColor(Color(enabled&&checked?palette_.accent:enabled&&(item.itemState&ODS_HOTLIGHT)?palette_.muted:palette_.border));
++                        control_target_->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(8.f,y,40.f,y+18.f),9.f,9.f),control_brush_);
++                        control_brush_->SetColor(Color(enabled?checked?palette_.base:palette_.text:palette_.muted));
++                        control_target_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(checked?31.f:17.f,y+9.f),6.f,6.f),control_brush_);
++                    }else if(!popup){
++                        control_brush_->SetColor(Color(enabled?palette_.border:palette_.muted));
++                        control_target_->DrawLine(D2D1::Point2F(8.f,height-1.f),D2D1::Point2F(width-8.f,height-1.f),control_brush_);
++                        icon_result=painter_.Draw(control_target_,EXV_CHEVRON_DOWN,D2D1::RectF(width-27.f,(height-18.f)/2.f,width-9.f,(height+18.f)/2.f),Color(enabled?palette_.text:palette_.muted),control_brush_);
++                    }
++                    const HRESULT ended=control_target_->EndDraw();drawn=SUCCEEDED(ended)&&SUCCEEDED(icon_result);
++                    if(FAILED(ended))discard_control_target();
++                }
++            }
++        }
++        if(!drawn){
++            // Text remains readable during target recreation and in high contrast.
++            HBRUSH fill=CreateSolidBrush(high_contrast_?GetSysColor(selected?COLOR_HIGHLIGHT:COLOR_WINDOW):Gdi(background));
++            if(fill){FillRect(item.hDC,&item.rcItem,fill);DeleteObject(fill);}
++            if(toggle)return false; // The native checkbox draws its HC/failure state.
++        }
++        wchar_t text[512]{};
++        if(combo){
++            const LRESULT index=item.CtlType==ODT_COMBOBOX&&item.itemID!=static_cast<UINT>(-1)?static_cast<LRESULT>(item.itemID):SendMessageW(control(id),CB_GETCURSEL,0,0);
++            const LRESULT length=index>=0?SendMessageW(control(id),CB_GETLBTEXTLEN,static_cast<WPARAM>(index),0):CB_ERR;
++            if(length>=0&&length<static_cast<LRESULT>(std::size(text)))SendMessageW(control(id),CB_GETLBTEXT,static_cast<WPARAM>(index),reinterpret_cast<LPARAM>(text));
++        }else GetWindowTextW(control(id),text,static_cast<int>(std::size(text)));
++        const int saved=SaveDC(item.hDC);
++        SetBkMode(item.hDC,TRANSPARENT);
++        SetTextColor(item.hDC,high_contrast_?GetSysColor(!enabled?COLOR_GRAYTEXT:selected?COLOR_HIGHLIGHTTEXT:COLOR_WINDOWTEXT):Gdi(enabled?palette_.text:palette_.muted));
++        const auto previous=SelectObject(item.hDC,font_?reinterpret_cast<HGDIOBJ>(font_):GetStockObject(DEFAULT_GUI_FONT));
++        RECT label=item.rcItem;label.left+=static_cast<LONG>((toggle?52.f:12.f)*scale_);label.right-=static_cast<LONG>((combo&&!popup?36.f:10.f)*scale_);
++        if(toggle){RECT measured=label;DrawTextW(item.hDC,text,-1,&measured,DT_CALCRECT|DT_WORDBREAK|DT_NOPREFIX);label.top+=std::max(0L,((label.bottom-label.top)-(measured.bottom-measured.top))/2);}
++        DrawTextW(item.hDC,text,-1,&label,DT_NOPREFIX|(toggle?DT_WORDBREAK:DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS));
++        if(previous&&previous!=HGDI_ERROR)SelectObject(item.hDC,previous);
++        if((item.itemState&ODS_FOCUS)&&!(item.itemState&ODS_NOFOCUSRECT)){RECT focus=item.rcItem;InflateRect(&focus,-static_cast<int>(3*scale_),-static_cast<int>(3*scale_));DrawFocusRect(item.hDC,&focus);}
++        if(saved)RestoreDC(item.hDC,saved);
++        return true;
++    }
+     LRESULT custom_draw(NMCUSTOMDRAW* draw){
++        if(high_contrast_)return CDRF_DODEFAULT;
+         if(draw->dwDrawStage!=CDDS_PREPAINT)return CDRF_DODEFAULT;const int id=GetDlgCtrlID(draw->hdr.hwndFrom);
+         const bool nav=id>=kNavHome&&id<=kNavSettings;const bool selected=nav&&static_cast<unsigned>(id-kNavHome)==page_;
+         const bool enabled=IsWindowEnabled(draw->hdr.hwndFrom)!=FALSE;unsigned bg=selected?palette_.active:(draw->uItemState&CDIS_HOT)?palette_.surface:palette_.base;
+@@ -530,8 +625,22 @@
+         case WM_CTLCOLORSTATIC:{HDC dc=reinterpret_cast<HDC>(w);SetBkColor(dc,Gdi(palette_.base));SetTextColor(dc,Gdi(reinterpret_cast<HWND>(l)==status_?phase_color():reinterpret_cast<HWND>(l)==description_||reinterpret_cast<HWND>(l)==footer_label_?palette_.muted:palette_.text));return reinterpret_cast<LRESULT>(background_brush_);}
+         case WM_CTLCOLORBTN:{HDC dc=reinterpret_cast<HDC>(w);SetBkColor(dc,Gdi(palette_.base));SetTextColor(dc,Gdi(palette_.text));return reinterpret_cast<LRESULT>(background_brush_);}
+         case WM_CTLCOLOREDIT:case WM_CTLCOLORLISTBOX:{HDC dc=reinterpret_cast<HDC>(w);SetBkColor(dc,Gdi(palette_.surface));SetTextColor(dc,Gdi(palette_.text));return reinterpret_cast<LRESULT>(field_brush_);}
++        case WM_MEASUREITEM:{auto* item=reinterpret_cast<MEASUREITEMSTRUCT*>(l);
++            if(item&&item->CtlType==ODT_COMBOBOX&&(item->CtlID==kTheme||item->CtlID==kLanguage)){item->itemHeight=static_cast<UINT>(32.f*scale_);return TRUE;}break;}
++        case WM_DRAWITEM:{auto* item=reinterpret_cast<DRAWITEMSTRUCT*>(l);
++            if(item&&item->CtlType==ODT_COMBOBOX&&control(static_cast<int>(item->CtlID))==item->hwndItem)
++                return paint_semantic(*item)?TRUE:FALSE;break;}
+         case WM_NOTIFY:{auto* header=reinterpret_cast<NMHDR*>(l);if(header&&header->code==NM_CUSTOMDRAW){const int id=GetDlgCtrlID(header->hwndFrom);
+             const bool push=(id>=kNavHome&&id<=kNavSettings)||id==kOpen||id==kRefresh||id==kHelp||id==kSaveUrl||id==kClear||id==kMinimize||id==kMaximize||id==kClose;
++            const bool toggle=id==kGuest||id==kNotifications||id==kAutostart;
++            if(toggle&&!high_contrast_&&control(id)==header->hwndFrom){const auto* draw=reinterpret_cast<NMCUSTOMDRAW*>(l);
++                if(draw->dwDrawStage!=CDDS_PREPAINT)return CDRF_DODEFAULT;
++                DRAWITEMSTRUCT item{};item.CtlType=ODT_BUTTON;item.CtlID=static_cast<UINT>(id);item.hwndItem=header->hwndFrom;item.hDC=draw->hdc;item.rcItem=draw->rc;
++                if(!IsWindowEnabled(item.hwndItem)||(draw->uItemState&CDIS_DISABLED))item.itemState|=ODS_DISABLED;
++                if(GetFocus()==item.hwndItem||(draw->uItemState&CDIS_FOCUS))item.itemState|=ODS_FOCUS;
++                if(draw->uItemState&CDIS_HOT)item.itemState|=ODS_HOTLIGHT;
++                if(SendMessageW(item.hwndItem,WM_QUERYUISTATE,0,0)&UISF_HIDEFOCUS)item.itemState|=ODS_NOFOCUSRECT;
++                return paint_semantic(item)?CDRF_SKIPDEFAULT:CDRF_DODEFAULT;}
+             if(push&&control(id)==header->hwndFrom)return custom_draw(reinterpret_cast<NMCUSTOMDRAW*>(l));}break;}
+         case WM_COMMAND:{const int id=LOWORD(w);if(l&&control(id)==reinterpret_cast<HWND>(l))command(id,HIWORD(w));return 0;}
+         case WM_ACTIVATE:if(LOWORD(w)==WA_INACTIVE&&flyout_){DWORD next_process{};if(l)GetWindowThreadProcessId(reinterpret_cast<HWND>(l),&next_process);

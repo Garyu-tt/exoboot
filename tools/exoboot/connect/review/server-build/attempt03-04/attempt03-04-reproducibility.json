@@ -1,0 +1,25 @@
+{
+  "status": "PASS_BYTE_IDENTICAL",
+  "source_app_sha256": "9f7484617d04bd1512ccdc07135094036e6981f802c45256418a326ed9ee910d",
+  "gate_sha256": "9d2561bc14aa3e6afef22cf156aebd27d152be3f0c46bd36bca1fe2b0baae991",
+  "builds": [
+    "attempt03",
+    "attempt04"
+  ],
+  "artifacts": [
+    {
+      "bytes": 1469440,
+      "sha256": "1765cbc5a61c6ee310810c548bb4eefe483f5f3d44cb7fd86ae1e86d10c7ee5f",
+      "format": "PE32+ x86_64",
+      "name": "ExobootConnect.exe"
+    },
+    {
+      "bytes": 1511424,
+      "sha256": "a378b709800d3ce25efddf1d404e60c05ba017244804496009949693b2c77008",
+      "format": "PE32+ x86_64",
+      "name": "ExobootConnectTests.exe"
+    }
+  ],
+  "device_operations": false,
+  "windows_execution": false
+}

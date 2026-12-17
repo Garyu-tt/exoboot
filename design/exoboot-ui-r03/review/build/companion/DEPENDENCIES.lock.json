@@ -1,0 +1,31 @@
+{
+  "llvm_mingw": {
+    "version": "20261117",
+    "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20261117/llvm-mingw-20261117-ucrt-ubuntu-22.04-x86_64.tar.xz",
+    "sha256": "e7a15a49a2ea95e9f3d8a9d0cfabe5052a4b10fb4777cc54de5a8c27b64bb701",
+    "directory": "llvm-mingw-20261117-ucrt-ubuntu-22.04-x86_64"
+  },
+  "cmake": {
+    "version": "3.31.12",
+    "url": "https://github.com/Kitware/CMake/releases/download/v3.31.12/cmake-3.31.12-linux-x86_64.tar.gz",
+    "sha256": "0dc2e9a6860f06bf10bd8fadc03e35d9eeb4df46e33763a7e480e987758f385c",
+    "directory": "cmake-3.31.12-linux-x86_64"
+  },
+  "ninja": {
+    "version": "1.13.2",
+    "url": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-linux.zip",
+    "sha256": "5749cbc4e668273514150a80e387a957f933c6ed3f5f11e03fb30955e2bbead6",
+    "directory": "ninja"
+  },
+  "webview2": {
+    "version": "1.0.3179.45",
+    "url": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.3179.45/microsoft.web.webview2.1.0.3179.45.nupkg",
+    "sha256": "70bd381c5d67f97a6a80294001cde125ab5b24b6d36098ad901d8e15efd752d0",
+    "directory": "webview2"
+  },
+  "puff": {
+    "version": "zlib-1.3.1/contrib/puff",
+    "url": "https://github.com/madler/zlib/tree/v1.3.1/contrib/puff",
+    "vendored": true
+  }
+}

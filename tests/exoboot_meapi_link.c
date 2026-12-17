@@ -10,6 +10,7 @@ _Static_assert(!((MEAPI_DENIED_TEST_OPCODE>=MA_CHALLENGE&&
                   MEAPI_DENIED_TEST_OPCODE<=MA_LINUX_DIRECT14_READ)||
                  MEAPI_DENIED_TEST_OPCODE==MA_TELEMETRY_SNAPSHOT||
                  MEAPI_DENIED_TEST_OPCODE==MA_TELEMETRY_HISTORY||
+                 MEAPI_DENIED_TEST_OPCODE==MA_INTERFACE||
                  MEAPI_DENIED_TEST_OPCODE==MA_LD16_RESERVATIONS||
                  MEAPI_DENIED_TEST_OPCODE==MA_LD16_SD_TEST||
                  MEAPI_DENIED_TEST_OPCODE==MA_LD16_SD_STATUS),
@@ -41,6 +42,10 @@ static void step(void){unsigned n=f.calls;meapi_link_step(&f.link,&io,&f);assert
 static void steps(unsigned n){while(n--)step();}
 static void hello(uint32_t gen){assert(!f.have);memset(f.request,0,sizeof f.request);exo_cmd_put(f.request,MEAPI_HELLO);exo_cmd_put(f.request+8,gen);exo_cmd_put(f.request+20,meapi_mux_crc(f.request,24));f.have=1;}
 static void request(unsigned ch,unsigned seq,uint32_t gen,unsigned op){uint8_t v[4];exo_cmd_put(v,op);assert(!f.have);memset(f.request,0,sizeof f.request);assert(meapi_mux_encode(f.request,sizeof f.request,gen,ch,seq,v,4)==28);f.have=1;}
+static void body_request(unsigned ch,unsigned seq,uint32_t gen,const uint8_t *body,size_t n){
+    assert(!f.have);memset(f.request,0,sizeof f.request);
+    assert(meapi_mux_encode(f.request,sizeof f.request,gen,ch,seq,body,n)==24+n);f.have=1;
+}
 static void admit(void){for(unsigned i=0;i<30;i++){step();if(!f.have&&f.link.in!=ML_READY)return;}assert(!"admission stalled");}
 static uint8_t image[MS_SIZE];
 static void read_request(unsigned seq,unsigned offset){
@@ -117,8 +122,52 @@ static void sd_route_test(void){
     }
     assert(pad_calls==initial+2*TEST_SD_ROUTE);
 }
+static unsigned extension_calls;
+static uint8_t extension_body[MEAPI_MUX_PAYLOAD];
+static size_t extension_length;
+static size_t extension_admin(uint32_t gen,const struct meapi_packet *p,uint8_t *out,
+        uint32_t *st,uint32_t *a,uint32_t *b){
+    (void)out;
+    assert(gen==6000&&p->channel==MEAPI_MANAGEMENT&&p->length>=4);
+    uint32_t op=exo_cmd_get(p->payload);
+    assert(op==MA_INTERFACE||op==MA_TELEMETRY_SNAPSHOT||op==MA_TELEMETRY_HISTORY);
+    ++extension_calls;extension_length=p->length;
+    memcpy(extension_body,p->payload,p->length);
+    /* Routing only: this fixture grants no authentication or mutation.
+     * The real callback must still verify its nonce/HMAC and wire schema. */
+    *st=ML_DENIED;*a=0x1234;*b=gen;return 0;
+}
+static void extension_routing_test(void){
+    memset(&f,0,sizeof f);extension_calls=0;extension_length=0;
+    assert(meapi_link_start(&f.link,f.rx,f.tx));hello(6000);steps(24);
+    f.link.admin=extension_admin;
+    uint8_t body[44];
+    memset(body,0x91,sizeof body);
+    exo_cmd_put(body,MA_INTERFACE);exo_cmd_put(body+4,1);exo_cmd_put(body+8,1);
+    body_request(0,1,6000,body,sizeof body);steps(24);
+    assert(extension_calls==1&&extension_length==sizeof body&&!memcmp(extension_body,body,sizeof body));
+    assert(f.responses[f.replies-1][2]==ML_DENIED&&exo_cmd_get(f.tx+28)==0x1234&&exo_cmd_get(f.tx+32)==6000);
+    request(0,2,6000,MA_INTERFACE);steps(24);
+    assert(extension_calls==2&&extension_length==4&&f.responses[f.replies-1][2]==ML_DENIED);
+    request(0,3,6000,MA_TELEMETRY_SNAPSHOT);steps(24);
+    request(0,4,6000,MA_TELEMETRY_HISTORY);steps(24);
+    assert(extension_calls==4&&f.responses[f.replies-1][2]==ML_DENIED);
+    for(unsigned lane=1;lane<MEAPI_CHANNELS;++lane){
+        request(lane,1,6000,MA_INTERFACE);steps(24);
+        assert(extension_calls==4&&f.responses[f.replies-1][2]==ML_DENIED);
+    }
+    request(0,5,6000,MEAPI_DENIED_TEST_OPCODE);steps(24);
+    assert(extension_calls==4&&f.responses[f.replies-1][2]==ML_DENIED);
+    body_request(0,6,6000,body,3);steps(24);
+    assert(extension_calls==4&&f.responses[f.replies-1][2]==ML_BAD_REQUEST);
+    f.link.admin=NULL;
+    request(0,7,6000,MA_INTERFACE);steps(24);
+    assert(extension_calls==4&&f.responses[f.replies-1][2]==ML_DENIED);
+    puts("MEAPI extension routing: management-only admin dispatch; no authentication grant PASS");
+}
 int main(void){
     window_test();
+    extension_routing_test();
     memset(&f,0,sizeof f);
     assert(meapi_link_start(&f.link,f.rx,f.tx));hello(4000);steps(24);
     f.link.admin=admin_test;

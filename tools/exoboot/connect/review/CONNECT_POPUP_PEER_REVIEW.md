@@ -1,0 +1,96 @@
+# Connect native dropdown refresh — independent source review
+
+Date: 2026-12-17. Disposition: **PASS for the scoped source delta.**
+The replacement executable has not been compiled or exercised by this reviewer.
+The previously observed Windows failure remains a runtime acceptance item until
+the corrected build is checked.
+
+## Exact reviewed inputs
+
+Paths below are relative to `tools/exoboot/connect/`.
+
+| Input | SHA-256 |
+|---|---|
+| `src/app.cpp` | `f8ff8ee52e3f026f67bbae10dfe814e72a567ed38a5f7a66b81eb274263cc915` |
+| `review/popup-refresh-delta.patch` | `326e6657b068771873f6c352e84f97949469cb31cf932041a8dcd60b44f3c12d` |
+| Previous attempt03 `src/app.cpp` | `9f7484617d04bd1512ccdc07135094036e6981f802c45256418a326ed9ee910d` |
+
+The complete attempt03 → attempt05 patch and the adjoining observer, result
+delivery, control creation, text refresh, layout, selection, painting, focus,
+resize, DPI, system-theme and close paths were read. The source diff has no
+whitespace errors. No production source was edited; no compiler, Windows input,
+network observation or physical-device action was invoked for this review.
+
+## Observed defect and scope
+
+Desktop QA reported an ordinary physical Theme-arrow click opening the list at
+128/514 ms, followed by collapse at 1610/2812 ms, with the tested application
+still foreground and focused and no intervening user input. This is attributed
+to that QA receipt, not to a new execution by this reviewer.
+
+Source confirms that the observer posts results periodically even in offline
+mode. Previously every accepted result called `update_text()`, which sent
+`CB_SETCURSEL` and then invoked layout. Layout moves the child HWNDs and resets
+their clipping regions. In addition, an open-list `CBN_SELCHANGE` immediately
+saved a preference; a Theme change recreated fonts and rebound all controls.
+Both paths could disturb an in-progress native selection.
+
+The patch changes only presentation/selection coordination. It does not change
+the observer, reducer, USB/network boundary, gateway admission or preferences
+storage format.
+
+## Source checks
+
+- Each known combo has its own draft state. `CBN_DROPDOWN` starts the draft
+  before routine text synchronization can touch the native list.
+- `update_text()` checks either active draft **before** setting `syncing_`.
+  The deferred branch updates the tray tooltip and invalidates the main paint
+  surface; it does not send selection/font messages or enter layout.
+  Ordinary `receive()` and timer refresh therefore cannot execute the
+  previous popup-closing rebind while a draft is active.
+- Observer results, inventory/history updates, current reduced state and
+  `CanCompleteOpen` still run. This is not a freeze of authority or of the
+  pending Open decision. Open also retains its existing current-state check.
+- A selection change during a draft does not save. `CBN_SELENDOK` records the
+  accepted native selection; `CBN_SELENDCANCEL` clears acceptance.
+  `CBN_CLOSEUP` posts a flush instead of immediately clearing the draft.
+  Consequently a late `CBN_SELCHANGE` in the same native close sequence cannot
+  save an Escape-cancelled value.
+- The posted flush first waits for every active native list to report closed.
+  It copies and clears both draft records before applying accepted changes.
+  Theme indices are restricted to 0–2 and Language to 0–1; invalid values are
+  not persisted. A cancelled list is rebound from unchanged preferences.
+  Repeated close messages cannot replay an accepted preference mutation.
+- Theme application, localization, inventory relabeling, caption-name refresh
+  and layout happen after native close for accepted drafts. The existing
+  closed-combo arrow-key selection path remains functional and validated.
+- `WM_COMMAND` still validates the actual registered child HWND before
+  dispatching these notifications. The new private posted-message ID does not
+  collide with the existing result, tray or focus messages.
+- Painting and tray refresh do not rebind combo geometry. Explicit resize,
+  focus reveal, scroll, DPI and system-theme handling remain unchanged and can
+  still cause the native control to close/cancel its list. Such explicit
+  transitions are distinct from the periodic refresh defect; the patch does
+  not promise to preserve an open list across them.
+- The previous semantic-caption and open-list Escape fixes are preserved.
+
+## Win32 contract used
+
+Microsoft documents that the order of
+[`CBN_SELCHANGE` and `CBN_CLOSEUP`](https://learn.microsoft.com/en-us/windows/win32/controls/cbn-closeup)
+is not predictable. The deferred draft lifetime is therefore material.
+[`CBN_SELENDOK`](https://learn.microsoft.com/en-us/windows/win32/controls/cbn-selendok)
+and [`CBN_SELENDCANCEL`](https://learn.microsoft.com/en-us/windows/win32/controls/cbn-selendcancel)
+distinguish accepted and cancelled selections.
+[`CBN_SELCHANGE`](https://learn.microsoft.com/en-us/windows/win32/controls/cbn-selchange)
+is not generated by `CB_SETCURSEL`, so the final preference-to-control rebind
+does not itself create a user-selection loop.
+
+## Remaining runtime acceptance
+
+The next source-gated build needs the already planned bounded Windows checks:
+keep each list open across several observer periods, cancel a changed draft
+with Escape while the app remains alive, accept Theme/Language changes, and
+confirm normal refresh resumes afterward. Existing caption names and visible
+symbols should remain intact. Source review does not establish those outcomes,
+dynamic high-contrast/DPI behavior or any live console/gateway acceptance.

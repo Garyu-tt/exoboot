@@ -1,0 +1,274 @@
+{
+  "schema": 1,
+  "report_date": "2026-12-17",
+  "result": "PASS_WITH_SCOPE_LIMITS",
+  "scope": "Actual offline Windows execution and bounded GUI acceptance for the identified R02 binary; synthetic native suites. No device acceptance.",
+  "artifact": {
+    "Name": "ExobootCompanion.exe",
+    "Bytes": 1814528,
+    "SHA256": "cf8d7fa114d6ba2a963bef6f247bc4a3f771d37c3cf924c535576335a8e7cedf"
+  },
+  "source_review_digest": "ad091a7f60efbe5c065c1b88f4d20ed27a0c5ef546a5f486867064341b3a9fd0",
+  "execution": {
+    "arguments": [
+      "--offline",
+      "--offline-profile",
+      "VisualR02"
+    ],
+    "launches": 2,
+    "all_owned_processes_exited": true,
+    "dpi": 120,
+    "observed_outer_window_sizes": [
+      {
+        "width": 1475,
+        "height": 1000
+      },
+      {
+        "width": 950,
+        "height": 675
+      }
+    ],
+    "normal_profile_unchanged": true,
+    "autostart_registration_unchanged": true,
+    "device_operations": false,
+    "open_ipmi_invoked": false,
+    "normal_profile_application_started": false
+  },
+  "native_suites": [
+    {
+      "suite": "Protocol",
+      "result": "PASS",
+      "exit_code": 0,
+      "binary_sha256": "efbf1fb4abe8ab549fd5b994db4864be3583a79432ffec622ebf6510b22a1bb3",
+      "duration_ms": 55,
+      "stdout": "MEAPI protocol: 910 checks passed",
+      "stderr": "",
+      "receipt_sha256": "f6376d4354b6bd5309cf140f72e9e4ed0a73ebdb40c2a73e6dc44ab105b29f76"
+    },
+    {
+      "suite": "Package",
+      "result": "PASS",
+      "exit_code": 0,
+      "binary_sha256": "30bb7f77ad6f7441f85ed01852c31bfac6097f9d1f0d98fb196bd0330a37ef9a",
+      "duration_ms": 35,
+      "stdout": "PASS: 4 accepted, 12 rejected, 512 boundary cases; SHA256 vector",
+      "stderr": "",
+      "receipt_sha256": "2812e1f23f3f34655421c13abfc8400d91bc64ae1b269f5bfe5b950cf3cb375b"
+    },
+    {
+      "suite": "SharedUi",
+      "result": "PASS",
+      "exit_code": 0,
+      "binary_sha256": "6a1ef1cb3459bd8fdd0c7316c439f25b1f06739bb4893767f0005d13b287cb0e",
+      "duration_ms": 26,
+      "stdout": "Shared UI core: 3024 checks passed (registry/router/theme/wire, synthetic owners only)",
+      "stderr": "",
+      "receipt_sha256": "3dffd982fff3efeef9b21c97852228ff8079dc61cc01afcd85ea2423555b96e4"
+    },
+    {
+      "suite": "Telemetry",
+      "result": "PASS",
+      "exit_code": 0,
+      "binary_sha256": "1a76c73fc2e870b7afbe704b254a717f2267ddae63a9dc72e60e84bb3dd1ccf4",
+      "duration_ms": 24,
+      "stdout": "Telemetry v1: 299 checks passed (synthetic reply bytes only)",
+      "stderr": "",
+      "receipt_sha256": "09414f1aadb26678c7ad4ba4f10d188cccea75cd1608574cc479bc30a79bcc0c"
+    },
+    {
+      "suite": "Gateway",
+      "result": "PASS",
+      "exit_code": 0,
+      "binary_sha256": "dd04d23b759554477347d58aa1db525f635e4c5ee6958ba0062720419a12cbdf",
+      "duration_ms": 866,
+      "stdout": "Gateway transport: 62 checks passed (own ephemeral loopback, synthetic owner; no USB/settings/keys)",
+      "stderr": "",
+      "receipt_sha256": "2c97c1c663cd780e9597c531b1b2c9f13cd2c62c6445a63151009c7cb0b15483"
+    },
+    {
+      "suite": "Zephyr",
+      "result": "PASS",
+      "exit_code": 0,
+      "binary_sha256": "76ff14bf53dc65f38163dc597af3cef35c5134ba51cecb9cfc6aeefe9211c326",
+      "duration_ms": 28,
+      "stdout": "Zephyr shared adapter: 1354 checks passed (synthetic OS host only)",
+      "stderr": "",
+      "receipt_sha256": "ab8b5aef29c6260f322c77bb64b9d310f4f453a239c7adb96c3f9f78304b83c7"
+    }
+  ],
+  "gui_checks": [
+    {
+      "id": "roots",
+      "result": "PASS",
+      "observation": "All five roots selected in turn; each exposed exactly five root controls with Button/Invoke semantics."
+    },
+    {
+      "id": "zephyr_drawer",
+      "result": "PASS",
+      "observation": "Four groups: System, Modules, Connections, Settings. Tab cycle remained in the drawer. Escape closed it and restored focus to the opening header control."
+    },
+    {
+      "id": "locale_appearance",
+      "result": "PASS",
+      "observation": "RU and EN, local dark and light appearance observed; unrelated system appearance was not changed."
+    },
+    {
+      "id": "narrow_layout",
+      "result": "PASS",
+      "observation": "Own window resized to 950 by 675 at the existing 120 DPI; five roots and working settings controls remained available."
+    },
+    {
+      "id": "keyboard_focus",
+      "result": "PASS_WITH_HARNESS_CAVEAT",
+      "observation": "After a physical click seeded the Theme combo focus, Tab reached the Language combo and revealed it; F6 visited root, hierarchy and inspector zones. Earlier UIA SetFocus-based attempt did not establish the intended focus and is retained as non-passing harness evidence."
+    },
+    {
+      "id": "caption",
+      "result": "PASS",
+      "observation": "Physical clicks on own maximize, restore and minimize controls produced the expected native states. Restore after minimize used ShowWindow on the verified own window; this is not a tray-restoration test."
+    },
+    {
+      "id": "scrolling",
+      "result": "PASS",
+      "observation": "Physical wheel and thumb drag moved right-pane controls; all five root rectangles stayed unchanged. The left mouse button was released."
+    },
+    {
+      "id": "guest",
+      "result": "PASS",
+      "observation": "Guest toggled from Off to On and remained On after a fresh isolated-profile launch."
+    },
+    {
+      "id": "owner_action_guard",
+      "result": "PASS",
+      "observation": "Owner theme request/preview actions and value edits were disabled offline/in Guest. Browsing local property metadata remained enabled and was not treated as a mutation."
+    },
+    {
+      "id": "manual_update_guard",
+      "result": "PASS_LIMITED",
+      "observation": "The manual-risk acknowledgement control was visible and disabled in the tested Guest/offline state. No archive was installed, no consent was used and no update was attempted."
+    },
+    {
+      "id": "autostart_guard",
+      "result": "PASS",
+      "observation": "Autostart checkbox was Off and disabled; before/after registry values were unchanged."
+    },
+    {
+      "id": "cleanup",
+      "result": "PASS_WITH_TRANSPORT_CAVEAT",
+      "observation": "Both owned processes exited. The second close command channel timed out; a separate read-only check confirmed exit, so close was not repeated. Normal settings and autostart values remained unchanged."
+    }
+  ],
+  "not_run": [
+    "Live USB/session/device reads",
+    "Console theme negotiation, Preview/Save/Cancel/Restore or live synchronization",
+    "Real IPMI or WebView gateway integration in this R02 GUI pass",
+    "Gamepad/XInput physical acceptance",
+    "Touch gestures or alternate monitor DPI",
+    "Archive selection/install UI, A/B flashing, rollback or boot confirmation",
+    "Diagnostics export and tray restore/notifications on this exact R02 binary",
+    "End-to-end latency, frame rate or hardware performance qualification"
+  ],
+  "screenshots": [
+    {
+      "file": "r02-public-home.png",
+      "bytes": 50190,
+      "sha256": "8e49dd152214b253b22721a2381912265682fbc541dbbbbe64e60fbb183c776e",
+      "width": 1457,
+      "height": 982,
+      "method": "Direct screen capture of the verified owned client, intersected with its visible DWM frame and inset one physical pixel. No historical image editing."
+    },
+    {
+      "file": "r02-public-settings-light.png",
+      "bytes": 62534,
+      "sha256": "6be523809ff978a26666f3d5d6a04d0bc202d9f5146c55c0fd0cea91dbdc3f3e",
+      "width": 1457,
+      "height": 982,
+      "method": "Direct screen capture of the verified owned client, intersected with its visible DWM frame and inset one physical pixel. No historical image editing."
+    },
+    {
+      "file": "r02-public-shade.png",
+      "bytes": 48776,
+      "sha256": "12024c3998ee2d3a0f23f18b478d52bc260a3b54c20df4f219ede3a6aeeabce3",
+      "width": 1457,
+      "height": 982,
+      "method": "Direct screen capture of the verified owned client, intersected with its visible DWM frame and inset one physical pixel. No historical image editing."
+    }
+  ],
+  "evidence": {
+    "private_archive_sha256": "7f5554da142dc65f3d74c33ab4887b01a768d53abe248a6e1e480cf46c4e8cb0",
+    "private_archive_file_count": 50,
+    "publication_policy": "Publish this sanitized summary and the three named public PNGs only; private raw receipts, paths and edge screenshots are excluded.",
+    "selected_private_receipts": [
+      {
+        "name": "transfer-verification.json",
+        "sha256": "de438e031d3dfc4f0f95cd744ac1e2e76f0cc07bb54cc17af867d75eaeb6f829"
+      },
+      {
+        "name": "r02-initial-ui.json",
+        "sha256": "43f1b39a7f41b31965e86c9ff692e320887bc02aa97578ef2ed2c612f7cc019e"
+      },
+      {
+        "name": "r02-navigation.json",
+        "sha256": "a74b56f55fa1083598df224110747cc4e44a39504e7a8733ba96424f9eddc384"
+      },
+      {
+        "name": "r02-light-english.json",
+        "sha256": "673aedaf5b41bab578621d656d9f3408abc5732a179f23f3dc2343e014785b4a"
+      },
+      {
+        "name": "r02-zephyr-shade.json",
+        "sha256": "7de8f19fec153a6aa7fd662741c1160c7e901d476bd865726aec860cbef749f0"
+      },
+      {
+        "name": "r02-narrow-settings.json",
+        "sha256": "f71b4f5be1f9e88e71e305d641695b04fd426a678a99637c10d475e3ad9ce6ca"
+      },
+      {
+        "name": "r02-keyboard-scroll.json",
+        "sha256": "ea6bfd9dd7cfb3332f7a19de1ba7ccefd8ed7421a0a2cd13c61eb1f81f63a1de"
+      },
+      {
+        "name": "r02-physical-focus-scroll.json",
+        "sha256": "7f40d918456ab7080e9f681edbdfc2470b64d5c6754eedc0eeebaa76948e1385"
+      },
+      {
+        "name": "r02-final-wheel.json",
+        "sha256": "a5d9c63eab8b1dd3f03a403d3cea906bbe27ca5f620cffcfcfbda5d257867476"
+      },
+      {
+        "name": "r02-final-drag.json",
+        "sha256": "46363f01979e7402174bdb39ce065145cdf19f0e5046db0caa1e64d1e5c93a42"
+      },
+      {
+        "name": "r02-guest.json",
+        "sha256": "a1a3f0396ff503fdd4f4752d0c7fe9c8f24cb19afdf629ae48ab5fed994bf855"
+      },
+      {
+        "name": "r02-guest-persistence.json",
+        "sha256": "c1f77ad82187afb1acc7749096a9b07a689f5d1c7ccbdea63eab5d3e419fd2e9"
+      },
+      {
+        "name": "r02-theme-guard.json",
+        "sha256": "d3773a9d5dc5f9b2cbf206c8a03a2328dd9e3a3cbf0f70c809ef941a13a3b581"
+      },
+      {
+        "name": "r02-update-guest.json",
+        "sha256": "f36773a93f95faa52e14d24cfe16d957833ef946b7eead54ccb1d9eb43dc76a7"
+      },
+      {
+        "name": "r02-guest-settings.json",
+        "sha256": "62aee078d30d7893ce33a26e2c7a154c20243df2fb455294fc9fdd79421a5bcf"
+      },
+      {
+        "name": "r02-first-close.json",
+        "sha256": "594b5fec95513d63fe3fa90cc1a1fda0707e5d36ed8ed786e5391c163cee6c3b"
+      },
+      {
+        "name": "r02-final-cleanup.json",
+        "sha256": "b051cf6167ab559403c810676d2cac7dcf3da86e9ae9cbffaf16cd14f41a3a32"
+      }
+    ],
+    "caption_receipt_sha256": "6535aca93ce396c2dc410be290394625e9c2581effa6e295f90f02841ad65b3d"
+  },
+  "report_preparation": "Prepared from existing saved receipts and independently viewed public crops; no application or test was rerun to produce this report."
+}
