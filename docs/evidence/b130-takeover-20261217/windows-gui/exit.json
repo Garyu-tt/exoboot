@@ -1,0 +1,11 @@
+﻿{
+    "schema":  "exoboot.b130.windows-gui.exit.v1",
+    "time_utc":  "2026-12-17T20:51:31.6812966Z",
+    "PID":  25576,
+    "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\ExobootCompanion.exe",
+    "StartTicks":  "639331370259457596",
+    "HasExited":  true,
+    "ExitCode":  0,
+    "Method":  "UIA Invoke 9003",
+    "HomeRetainedAfterShade":  true
+}

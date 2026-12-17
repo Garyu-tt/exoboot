@@ -1,0 +1,26 @@
+{
+    "State":  "Passed",
+    "Suite":  "Telemetry",
+    "Executable":  "ExobootTelemetryTests.exe",
+    "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\ExobootTelemetryTests.exe",
+    "SHA256":  "14d3857470993618ec47616200b2611e59798ab532e161cd9ea396d3fcabc21b",
+    "ManifestSHA256":  "9fd5b65b7b2283e05637e144b2f056e6152f7dc94406a95da367b339b16e1ccc",
+    "Host":  "DESKTOP-PUHG2PP",
+    "OS":  "Microsoft Windows NT 10.0.26300.0",
+    "OS64Bit":  true,
+    "PowerShell":  "5.1.26100.10248",
+    "Fixtures":  [
+
+                 ],
+    "MainApplicationLaunched":  false,
+    "ExecutionContract":  "Reviewed synthetic fixture only; no USB, owner keys or ordinary settings",
+    "PID":  26272,
+    "StartTicks":  "639331364413100336",
+    "StartedUtc":  "2026-12-17T20:34:01.3100336Z",
+    "Arguments":  "",
+    "ExitCode":  0,
+    "TimedOut":  false,
+    "Stdout":  "Telemetry v1: 573 checks passed (synthetic replies and host-time UI projections only)\r\n",
+    "Stderr":  "",
+    "DurationMilliseconds":  44
+}

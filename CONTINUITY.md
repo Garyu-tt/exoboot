@@ -1,0 +1,157 @@
+# Continuity for the B130 integration
+
+Updated: 2026-12-17 (Europe/Kyiv).
+
+This file records the owner's current constraints for the B130 continuation.
+Start with [docs/B130-TAKEOVER-20261217.md](docs/B130-TAKEOVER-20261217.md) and
+its linked receipts. Historical chats, R228 documents, review logs and old
+handoff plans are evidence of earlier work; they do not override these current
+instructions or authorize a new physical operation.
+
+## Required working boundaries
+
+1. **Keep the working slot A and common IPL unchanged.** Do not flash or replace
+   either, activate trial A, or follow older R228/trial-A instructions. This
+   owner authorized safe source integration and supported tests. This run made
+   no deployment, SD/device mutation, trial selection, reboot or CPU start.
+   Its build receipts do not establish eligibility for a physical launch.
+   Resolve the documented ownership, DMA and CPU/reset prerequisites before
+   considering a supported physical test; keep A and the common IPL unchanged.
+   Do not use a successful build or historical approval to bypass those blockers.
+2. **Continue from the integration branches.** Exoboot development belongs on
+   `integration/b130-shared-ui-20261217` or an isolated branch descending from
+   its reviewed tip. The paired Skrillex branch is
+   `integration/b130-ubuntu-20261217`, published for review in
+   [Skrillex PR #1656](https://github.com/Garyu-tt/skrillex/pull/1656). Preserve
+   the original `handoff/b130-20261217` baselines and all recovery branches.
+   Do not force-move historical refs or overlay older snapshots onto newer
+   integration code.
+3. **Preserve the original handoff exactly.** Keep the original
+   `B130-20261217-213655` package, bundles, snapshots, manifests and receipts
+   unchanged. The original Windows location is
+   `C:\Users\mIrbI\Documents\Exoboot-Skrillex-Handoff\B130-20261217-213655`.
+   The imported material is under
+   `/workspace/scratch/cab492c50379/handoff`. Store derived reports and new
+   evidence separately from original inputs; do not rewrite old results or
+   normalize historical files to make them match current source.
+4. **Reuse completed evidence when inputs have not changed.** Do not repeat
+   old hardware trials, long replay sessions, complete build matrices or broad
+   test suites merely because a new agent took over. Identify the changed
+   inputs or concrete unresolved risk, then run the smallest supported check
+   that resolves it. Preserve failures and superseded attempts with their
+   original source identities.
+
+## Known source state
+
+The fixed B130 pair is Exoboot
+`965380620dc0f23f4b975fa1b462eb6da7cea4c9` and Skrillex
+`704b7117047be380b02634d2673022a04a2b4084`. The current reviewed Exoboot
+firmware source is `8ecee23e1cfec7d658bda75b9b80017c62e6e3f6`.
+Commit `db0cc75a063965c29d437b6dd6b69cc43c550435` records measured pins,
+build receipts and the corrected Windows runner without changing compiled
+firmware or Companion inputs. Later receipt, documentation and CI pin commits
+must identify whether they change product inputs before treating earlier
+builds as stale.
+
+The paired Skrillex PR head is
+`366337e59c799df2ec7b2c2d0fc3b1fbcde3dc68`; its
+[factory evidence intake run](https://github.com/Garyu-tt/skrillex/actions/runs/50155179606)
+completed successfully. Keep that repository-specific intake result separate
+from Exoboot CI and physical acceptance.
+
+R03 `b0737db6` and the verified R04 product export are integrated. The canonical
+13-file shared core is mirrored in firmware. The native owner is reached only
+through authenticated management opcode `0x21e`, the existing session checks,
+asset-idle admission and LD16 refusal. Do not create a second owner/USB worker,
+remove these boundaries or automatically replay a mutation with an unknown
+outcome. The double-delete on failed attach and profile14 tick/admission pause
+bypass found in review are closed.
+
+Both Companion and native Nyx expand **only** canonical `exoboot/home` by
+hiding its hierarchy and joining that space to detail. Hardware and A/B slots
+retain three columns even though they reuse Dashboard content. Preserve
+hidden-control focus exclusion, width/scroll restoration and the shade's own
+geometry. The Companion product digest is
+`4124d13b48326212d7f5c2c1c0830799cade93b43167cb04a34b84ad9d60f3ec`;
+only `ui.cpp` differs from the original 113 R04 frozen inputs. Keep the original
+freeze unchanged; use the supported review gate for a newly reviewed digest.
+
+The SMMU/TSEC/HOS guard and bounds fixes from `46ca19fe` are integrated as
+`b6f26923`. Preserve early refusal before MMIO, explicit mapping failures,
+allocator/window and address-width checks, and domain retirement after a
+partial map failure. This is not atomic mapping rollback or independent
+physical ownership. `8ecee23e` additionally fixes native Home and makes
+`usbd.h` include `<stddef.h>` in default builds.
+
+The 2,968-file snapshot inventory contains only 16 source files outside build
+and cache output. Nine already equal B130, six are superseded, and the useful
+ABI2 Make test registration is integrated in Skrillex. RTC/timebase work is
+already in B130. Keep the newer common device clock, replay implementation and
+memory checks; exact recovery branches exist for historical reconstruction.
+
+## Evidence that is complete, and evidence still required
+
+- [nyx-final-builds.json](docs/evidence/b130-takeover-20261217/nyx-final-builds.json):
+  eight clean runs at `8ecee23e`, all PASS. Six configurations are covered;
+  default and LD16 banks were repeated. Their BIN and ELF pairs match; map
+  files contain different build paths. Nyx pins come from these results.
+- [companion-reproducibility.json](docs/evidence/b130-takeover-20261217/companion-reproducibility.json):
+  two clean builds at `b6f26923`, all nine PE outputs byte-identical. The
+  Companion product inputs are unchanged at `8ecee23e`. This is
+  `PASS_BUILD_ONLY`; later Windows execution is recorded separately below.
+- [superseded-native-build-b6f26923.json](docs/evidence/b130-takeover-20261217/superseded-native-build-b6f26923.json):
+  retain the failed default `size_t` build and cancelled diagnostic attempt.
+  Do not replace them with the later pass or reuse that matrix as final proof.
+- [windows-native.json](docs/evidence/b130-takeover-20261217/windows-native.json):
+  Protocol, Package, SharedUi, Telemetry, Gateway and Zephyr pass on Windows.
+  SyntheticHost initially failed the runner's outdated context-root
+  expectations, despite exit code zero and all 12 `Ready` results. Preserve
+  that failure. One retry passes after the reviewed expectations were corrected
+  to canonical `exoboot/home` and `zephyr/system`. The product digest,
+  executable, transcript and compositor-frame hashes are unchanged. No product
+  rebuild or repetition of the six successful suites was needed.
+- [windows-qa.json](docs/evidence/b130-takeover-20261217/windows-qa.json):
+  all nine PE outputs have Windows runtime evidence. The actual offline main
+  application passes scoped Home/Hardware/A-B/shade visual/UIA checks at the
+  observed 120 DPI. Home F6/Tab/Left/Right focus is recorded as
+  `2000/2002/2000/2002`; the main application exits zero via UIA `9003`.
+  The telemetry fixture passes only startup and its five-second timer exit,
+  also zero. The four authoritative frames are `home-restored`,
+  `hardware-confirmed`, `slots` and `shade-on-home-confirmed`; `home` adds a
+  valid maximized Home frame. Preserve the preliminary images and harness
+  notes, but do not treat misleading exploratory filenames as route evidence.
+  Full DPI/controller, screen-reader, all-control pointer and complete GUI
+  matrix acceptance remain outside this result. The Exoboot integration branch
+  is `integration/b130-shared-ui-20261217`, with PR target
+  `handoff/b130-20261217`; the exact PR URL and publication status are recorded
+  in GitHub and the external completion receipt.
+
+Keep the hard CI gates. Update Nyx hashes/sizes only from exact final build
+receipts; preserve runtime asset hashes/paths and historical trial evidence.
+Build approval, Windows offline acceptance and physical acceptance are
+separate claims. Do not infer one from another. These Exoboot receipts do not
+report an Exoboot GitHub Actions CI run or an end-to-end 100 ms latency
+measurement; native suite durations are process runtimes. The portable archive
+SHA-256 is `f575fa3c225a4624b86b92c147da85c9fda4e1c04798d4f7508eb4eca6758c62`;
+keep archive identity distinct from each executable's runtime scope.
+
+## Physical blockers and resolved decoder issue
+
+The unresolved physical work is independent ownership of the intended RAM,
+exclusion of active display/inherited SMMU and other DMA users, and qualified
+CPU/reset handoff. **A local pin is not ownership.** The high local pin and
+bank geometry do not establish those conditions. Preserve the independent
+`skr_linux_direct16_platform_owns` dependency and all refusal/link gates.
+`memory_ownership_verified`, `all_dma_verified`, `cpu_stop_verified` and
+`launch_authorized` remain false. Do not bypass these facts to produce a
+launchable physical image.
+
+The specific cold LTR/diagnostic VERW conflict is already fixed in B130 by
+Skrillex `888f553cfa680d09b8a1fca7ab97e96ff59d22af`, with existing
+`verify_diagnostic_group_coexistence` coverage. Do not reapply the fix, call it
+an unresolved current defect or rerun a long cold replay for that old finding.
+The preserved Ubuntu `/init` witness resumes a trusted checkpoint; full cold
+boot, installation, a persistent installed rootfs and physical Switch Lite
+execution remain separate milestones. New independent evidence is needed to
+resolve the actual ownership/DMA/reset blockers; unchanged historical trials
+are not progress toward that evidence.

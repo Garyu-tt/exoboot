@@ -1,0 +1,1 @@
+Gateway transport: 62 checks passed (own ephemeral loopback, synthetic owner; no USB/settings/keys)

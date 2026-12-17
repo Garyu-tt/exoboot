@@ -1,0 +1,1 @@
+Telemetry v1: 573 checks passed (synthetic replies and host-time UI projections only)

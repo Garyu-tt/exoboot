@@ -1,0 +1,121 @@
+{
+    "State":  "Passed",
+    "Suite":  "Package",
+    "Executable":  "ExobootPackageTests.exe",
+    "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\ExobootPackageTests.exe",
+    "SHA256":  "30bb7f77ad6f7441f85ed01852c31bfac6097f9d1f0d98fb196bd0330a37ef9a",
+    "ManifestSHA256":  "9fd5b65b7b2283e05637e144b2f056e6152f7dc94406a95da367b339b16e1ccc",
+    "Host":  "DESKTOP-PUHG2PP",
+    "OS":  "Microsoft Windows NT 10.0.26300.0",
+    "OS64Bit":  true,
+    "PowerShell":  "5.1.26100.10248",
+    "Fixtures":  [
+                     {
+                         "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\\valid-deflate.zip",
+                         "Name":  "fixtures/valid-deflate.zip",
+                         "SHA256":  "2aae5fcf774b441e9b58f33160bea079896552425406f81a5dcc2b722492d16e",
+                         "Bytes":  797
+                     },
+                     {
+                         "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\\valid-stored.zip",
+                         "Name":  "fixtures/valid-stored.zip",
+                         "SHA256":  "8c5d2080ce047a2202c3b9dafd9f1078f3f3c660e1885dc9575bbd39ee26636f",
+                         "Bytes":  2002
+                     },
+                     {
+                         "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\\valid-native.zip",
+                         "Name":  "fixtures/valid-native.zip",
+                         "SHA256":  "b1758ad0d167f830e4b0ec34d613133ac1f5f5aa52a8e8fd612ded22eb9b3397",
+                         "Bytes":  796
+                     },
+                     {
+                         "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\\valid-legacy.zip",
+                         "Name":  "fixtures/valid-legacy.zip",
+                         "SHA256":  "5df078e50c619fc192689abdf23f6c67bd4aaa846d584f5e1b8330d11f4e7794",
+                         "Bytes":  795
+                     },
+                     {
+                         "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\\reject-sha.zip",
+                         "Name":  "fixtures/reject-sha.zip",
+                         "SHA256":  "a317a7dc3d0db1e7f911b969503bdac17e706816770a16b9829522589f5e63e7",
+                         "Bytes":  798
+                     },
+                     {
+                         "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\\reject-magic.zip",
+                         "Name":  "fixtures/reject-magic.zip",
+                         "SHA256":  "d5b9eaf3c686c9dfd37f6a0e6c3aa592ba508b01e7409806458b737844c0de24",
+                         "Bytes":  794
+                     },
+                     {
+                         "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\\reject-profile.zip",
+                         "Name":  "fixtures/reject-profile.zip",
+                         "SHA256":  "76c8e517af57303ea108af598e36915309ede9ea83906541ea629a82c78a5419",
+                         "Bytes":  796
+                     },
+                     {
+                         "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\\reject-revision.zip",
+                         "Name":  "fixtures/reject-revision.zip",
+                         "SHA256":  "d0980c3ac83e2bc84724dbaf161471a5114729fa859d33e7b0ce3d76d0662585",
+                         "Bytes":  747
+                     },
+                     {
+                         "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\\reject-traversal.zip",
+                         "Name":  "fixtures/reject-traversal.zip",
+                         "SHA256":  "67c419a7f096654caad6c3a1ca8549fbee6dad016a5548939396d931cb8e8eae",
+                         "Bytes":  779
+                     },
+                     {
+                         "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\\reject-duplicate.zip",
+                         "Name":  "fixtures/reject-duplicate.zip",
+                         "SHA256":  "76cdea2d58613d1ca5819a9c97c05a15aecdb60fb13ed1192e3c60c482299a05",
+                         "Bytes":  968
+                     },
+                     {
+                         "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\\reject-symlink.zip",
+                         "Name":  "fixtures/reject-symlink.zip",
+                         "SHA256":  "829ff41828b3366f65f983daa6646dfc1b6b4a594c069f51ecc4b7c646484e64",
+                         "Bytes":  797
+                     },
+                     {
+                         "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\\reject-truncated.zip",
+                         "Name":  "fixtures/reject-truncated.zip",
+                         "SHA256":  "bc192c4176711c8021087bb6d294a8177eff3d8cfdcad63e8e534e245379873e",
+                         "Bytes":  788
+                     },
+                     {
+                         "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\\reject-appended.zip",
+                         "Name":  "fixtures/reject-appended.zip",
+                         "SHA256":  "88f42240a6567bf19045004e95f2b3a294928edd23bf41937a00022c66a616dd",
+                         "Bytes":  803
+                     },
+                     {
+                         "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\\reject-encrypted.zip",
+                         "Name":  "fixtures/reject-encrypted.zip",
+                         "SHA256":  "2e6ff80e451b0e620a42f57ffc40e2818879a98823912c6a4d51bfd93fb8dfb9",
+                         "Bytes":  797
+                     },
+                     {
+                         "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\\reject-local-crc.zip",
+                         "Name":  "fixtures/reject-local-crc.zip",
+                         "SHA256":  "a392b4c97d77df07e4b10450c104a29c3d3157771c370fb0701089bb82689dff",
+                         "Bytes":  797
+                     },
+                     {
+                         "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\\reject-bomb.zip",
+                         "Name":  "fixtures/reject-bomb.zip",
+                         "SHA256":  "13191a6c6c37211f30fec71a3d9075cbf952db2cd872617ce954d406aecf64b9",
+                         "Bytes":  797
+                     }
+                 ],
+    "MainApplicationLaunched":  false,
+    "ExecutionContract":  "Reviewed synthetic fixture only; no USB, owner keys or ordinary settings",
+    "PID":  368,
+    "StartTicks":  "639331364225939463",
+    "StartedUtc":  "2026-12-17T20:33:42.5939463Z",
+    "Arguments":  "\"C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\fixtures\"",
+    "ExitCode":  0,
+    "TimedOut":  false,
+    "Stdout":  "PASS: 4 accepted, 12 rejected, 512 boundary cases; SHA256 vector\r\n",
+    "Stderr":  "",
+    "DurationMilliseconds":  46
+}

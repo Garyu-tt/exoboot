@@ -1,0 +1,604 @@
+{
+  "schema": "exoboot.b130.windows-qa.v1",
+  "status": "PASS_WINDOWS_OFFLINE_SCOPED",
+  "review_date": "2026-12-17",
+  "review_timezone": "Europe/Kyiv",
+  "evidence_operator": "root for actual GUI; native suite operator recorded in windows-native.json",
+  "independent_reviewer": "extract_requirements",
+  "review_method": "Read-only local review of receipts, exact executable/image hashes, transferred JSON and five actual PNGs; no laptop interaction or rerun by reviewer",
+  "source": {
+    "companion_build_commit": "b6f26923c6f2076f4addf4db873c51f1ae32a96e",
+    "firmware_build_commit": "8ecee23e1cfec7d658bda75b9b80017c62e6e3f6",
+    "product_digest": "4124d13b48326212d7f5c2c1c0830799cade93b43167cb04a34b84ad9d60f3ec",
+    "product_unchanged_by_native_runner_fix": true,
+    "product_unchanged_by_gui_harness": true,
+    "build_receipt": {
+      "path": "companion-reproducibility.json",
+      "bytes": 17191,
+      "sha256": "30529b1359341a92c893780be46f06f2a648efad842f21a2af8e70ed80dac886"
+    },
+    "native_receipt": {
+      "path": "windows-native.json",
+      "bytes": 12987,
+      "sha256": "2a7abee8c3bd7a04adc19e9a831b3490f34395644f4ca3fd8cb5585106e21b99"
+    }
+  },
+  "scope": "All nine PE executables have actual Windows runtime evidence, with distinct per-executable scopes. Six offline native suites, one corrected synthetic host retry, actual main-application Home/Hardware/A-B/shade checks at observed 120 DPI, and a five-second telemetry-fixture startup/timer smoke. No complete GUI, DPI, input-device, screen-reader or physical-device matrix.",
+  "runtime_executable_count": 9,
+  "runtime_executables": [
+    {
+      "executable": "ExobootProtocolTests.exe",
+      "sha256": "efbf1fb4abe8ab549fd5b994db4864be3583a79432ffec622ebf6510b22a1bb3",
+      "scope": "Offline native Protocol suite",
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout_summary": "MEAPI protocol: 910 checks passed",
+      "receipt": {
+        "path": "windows-native/protocol/receipt.json",
+        "bytes": 1049,
+        "sha256": "f1f41a8d7d6090ba600417922745a959442d1eaba1392e95df00a5aaf7a047b2"
+      }
+    },
+    {
+      "executable": "ExobootPackageTests.exe",
+      "sha256": "30bb7f77ad6f7441f85ed01852c31bfac6097f9d1f0d98fb196bd0330a37ef9a",
+      "scope": "Offline native Package suite",
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout_summary": "PASS: 4 accepted, 12 rejected, 512 boundary cases; SHA256 vector",
+      "receipt": {
+        "path": "windows-native/package/receipt.json",
+        "bytes": 8095,
+        "sha256": "1ce37bdd3d4c8861986d67af87548eb951560ba19243870b87b4fc3a8265b73e"
+      }
+    },
+    {
+      "executable": "ExobootSharedUiTests.exe",
+      "sha256": "6a1ef1cb3459bd8fdd0c7316c439f25b1f06739bb4893767f0005d13b287cb0e",
+      "scope": "Offline native SharedUi suite",
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout_summary": "Shared UI core: 3024 checks passed (registry/router/theme/wire, synthetic owners only)",
+      "receipt": {
+        "path": "windows-native/sharedui/receipt.json",
+        "bytes": 1102,
+        "sha256": "f4653af55ddcfd36e65cb543df1030f9550a7a1213093e9dc4aa14716c712bfa"
+      }
+    },
+    {
+      "executable": "ExobootTelemetryTests.exe",
+      "sha256": "14d3857470993618ec47616200b2611e59798ab532e161cd9ea396d3fcabc21b",
+      "scope": "Offline native Telemetry suite",
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout_summary": "Telemetry v1: 573 checks passed (synthetic replies and host-time UI projections only)",
+      "receipt": {
+        "path": "windows-native/telemetry/receipt.json",
+        "bytes": 1105,
+        "sha256": "d246cfea2c6f438f1953886757deec70623ef2e53df17e1fb10bf84f6ddc661f"
+      }
+    },
+    {
+      "executable": "ExobootGatewayTests.exe",
+      "sha256": "ba973908d9223695d0ca93031e71a65684c69b5ecc09132a3be87e9920da7b5c",
+      "scope": "Offline native Gateway suite",
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout_summary": "Gateway transport: 62 checks passed (own ephemeral loopback, synthetic owner; no USB/settings/keys)",
+      "receipt": {
+        "path": "windows-native/gateway/receipt.json",
+        "bytes": 1114,
+        "sha256": "13e190a33567d7750ffe65b9062253fcfb336f2704d17258260468de661b1f26"
+      }
+    },
+    {
+      "executable": "ExobootZephyrTests.exe",
+      "sha256": "76ff14bf53dc65f38163dc597af3cef35c5134ba51cecb9cfc6aeefe9211c326",
+      "scope": "Offline native Zephyr suite",
+      "status": "PASS",
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout_summary": "Zephyr shared adapter: 1354 checks passed (synthetic OS host only)",
+      "receipt": {
+        "path": "windows-native/zephyr/receipt.json",
+        "bytes": 1077,
+        "sha256": "5b69c6977063ff4a76fbab075aeda359c1422a1f26e6cfb4285acde6d2b9c5f6"
+      }
+    },
+    {
+      "executable": "ZephyrHostPanel.exe",
+      "sha256": "16a40e383c51eaaa06c3e60f91b910f5e4f639ada7862cf19963980e90111af5",
+      "scope": "Synthetic compositor host only; no installed Zephyr OS adapter or persistent owner",
+      "status": "PASS_AFTER_RUNNER_EXPECTATION_CORRECTION",
+      "exit_code": 0,
+      "receipt": {
+        "path": "windows-native/synthetichost-hostfix/receipt.json",
+        "bytes": 2853,
+        "sha256": "2642f435c2d2d5b323bf741632ae81df8b92cfe2700fc54bb7615173ccef8293"
+      },
+      "initial_receipt": {
+        "path": "windows-native/synthetichost/receipt.json",
+        "bytes": 2329,
+        "sha256": "e792a1f5559cce407bd19eb6438f496eb631f145f1691d76d7ab8e7bbf549202"
+      },
+      "initial_runner_state": "Failed",
+      "initial_exit_code": 0,
+      "retry_count": 1,
+      "product_rebuilt": false,
+      "same_executable_and_transcript": true,
+      "ready_results": 12
+    },
+    {
+      "executable": "ExobootCompanion.exe",
+      "sha256": "40fafdb528c7a19f1043f588f1309f35b8c122ac2a7e132f74fc6004fedaeaca",
+      "scope": "Actual main application in isolated offline profile; Home/Hardware/A-B/shade visual and UIA checks plus recorded keyboard sequence at observed 120 DPI",
+      "status": "PASS_OFFLINE_GUI_SCOPED",
+      "arguments": "--offline --offline-profile b130-cab492",
+      "pid": 25576,
+      "start_ticks": "639331370259457596",
+      "launch_receipt": {
+        "path": "windows-gui/launch.json",
+        "bytes": 521,
+        "sha256": "c033b0f96fc5962cec7f03931b0b8f26b1e36bdff00bf23b49eef81c5f1da602"
+      },
+      "exit_receipt": {
+        "path": "windows-gui/exit.json",
+        "bytes": 434,
+        "sha256": "d51fe1e05466b059042374fd80e7cc1fbdf78b693faf3134950f0a438c4db358"
+      },
+      "exit_code": 0,
+      "exit_method": "UIA Invoke 9003",
+      "home_retained_after_shade_recorded_in_exit_receipt": true
+    },
+    {
+      "executable": "ExobootTelemetryUiFixture.exe",
+      "sha256": "63573c2b7332a46b665b4461e8da1b47da2755a9043c6710a71e7af0340d6f57",
+      "scope": "Synthetic telemetry GUI startup and existing lifetime timer exit only; no fixture screenshot or route/UIA matrix claimed",
+      "status": "PASS_STARTUP_TIMER_SMOKE",
+      "arguments": "--synthetic-telemetry --lifetime-ms 5000 --age-ms 0",
+      "caption": "Exoboot telemetry fixture — SYNTHETIC / NO CONSOLE",
+      "pid": 24716,
+      "start_ticks": "639331374960966731",
+      "hwnd": 136250948,
+      "exit_code": 0,
+      "exit_method": "existing fixture lifetime timer",
+      "receipt": {
+        "path": "windows-gui/telemetry-fixture.json",
+        "bytes": 768,
+        "sha256": "46e4d7cce99acd277fa2c6e3105fd4e4c06db7eff2454d46cb13ac7b495fbd1e"
+      }
+    }
+  ],
+  "gui_transfer_integrity": {
+    "manifest": {
+      "path": "windows-gui/transfer-manifest.json",
+      "bytes": 4826,
+      "sha256": "8fa7b2afb0d8eff03615f55de0f3472dfc925d2256771b76be81b1f5f5c93dfe"
+    },
+    "manifest_entries": 27,
+    "verified_files": 27,
+    "all_file_sizes_and_sha256_match": true,
+    "source_zip_bytes": 427611,
+    "source_zip_sha256": "5ef241e6ccd4e27d618e307949eb5687ab5b5413bdd12c5ca9f0d2a7cb7faff3",
+    "zip_identity_source": "transfer manifest; root performed transfer verification"
+  },
+  "gui_frames": [
+    {
+      "name": "home-restored",
+      "role": "authoritative",
+      "image": {
+        "path": "windows-gui/home-restored.png",
+        "bytes": 49773,
+        "sha256": "aec8862cba762df8aa2b1956c6ff6a65ec6a9306aea263a77a3eb9cbcad7876a"
+      },
+      "snapshot": {
+        "path": "windows-gui/home-restored.json",
+        "bytes": 12334,
+        "sha256": "44df9374a89dbe882ee914fd586bc9311c00b8a80c664d9c68baf7a6413e1f5f"
+      },
+      "image_dimensions_px": [
+        1459,
+        984
+      ],
+      "window_bounds": "222,15,1475,1000",
+      "capture_bounds_xywh": [
+        230,
+        23,
+        1459,
+        984
+      ],
+      "observed_dpi": [
+        120,
+        120
+      ],
+      "ownership_points": 9,
+      "all_ownership_points_match_pid": true,
+      "uia_provider_count": 40,
+      "focused": {
+        "ProcessId": 25576,
+        "Name": "Развернуть",
+        "Id": "9002"
+      },
+      "visible_automation_ids": [
+        "1050",
+        "1051",
+        "1052",
+        "1053",
+        "1054",
+        "9000",
+        "9001",
+        "9002",
+        "9003",
+        "9004",
+        "9005",
+        "9006",
+        "9007",
+        "9008",
+        "2000",
+        "2001",
+        "2002"
+      ],
+      "independent_visual_review": "PASS",
+      "observation": "Home is selected; hierarchy is absent, detail spans the area after the rail, and UIA lists no hierarchy rows."
+    },
+    {
+      "name": "hardware-confirmed",
+      "role": "authoritative",
+      "image": {
+        "path": "windows-gui/hardware-confirmed.png",
+        "bytes": 60687,
+        "sha256": "f82f176b8fc3e2aa90dbe55be752bf86b1d145b886e482dbe4abc52dcddcc112"
+      },
+      "snapshot": {
+        "path": "windows-gui/hardware-confirmed.json",
+        "bytes": 13246,
+        "sha256": "5a0b1db5fae5305e1922922c665a59b4e6cda9e215c6a1f918051d7f510e5a9d"
+      },
+      "image_dimensions_px": [
+        1904,
+        1014
+      ],
+      "window_bounds": "0,0,1920,1030",
+      "capture_bounds_xywh": [
+        8,
+        8,
+        1904,
+        1014
+      ],
+      "observed_dpi": [
+        120,
+        120
+      ],
+      "ownership_points": 9,
+      "all_ownership_points_match_pid": true,
+      "uia_provider_count": 40,
+      "focused": {
+        "ProcessId": 25576,
+        "Name": "Exoboot Companion",
+        "Id": ""
+      },
+      "visible_automation_ids": [
+        "1050",
+        "1051",
+        "1052",
+        "1053",
+        "1054",
+        "1000",
+        "1001",
+        "1002",
+        "1003",
+        "9000",
+        "9001",
+        "9002",
+        "9003",
+        "9004",
+        "9005",
+        "9006",
+        "9007",
+        "9008",
+        "9200"
+      ],
+      "independent_visual_review": "PASS",
+      "observation": "Device and Hardware are selected; rail, visible hierarchy and detail remain three separate columns."
+    },
+    {
+      "name": "slots",
+      "role": "authoritative",
+      "image": {
+        "path": "windows-gui/slots.png",
+        "bytes": 61303,
+        "sha256": "6ad71b8cf0db69525dd7b8715e0957bce0f126c4e43f9766608b421da882ccd5"
+      },
+      "snapshot": {
+        "path": "windows-gui/slots.json",
+        "bytes": 12779,
+        "sha256": "aaa0909a8cb633f9efb32ee0501e659cade528c061e66005154a57cd991ea54f"
+      },
+      "image_dimensions_px": [
+        1904,
+        1014
+      ],
+      "window_bounds": "0,0,1920,1030",
+      "capture_bounds_xywh": [
+        8,
+        8,
+        1904,
+        1014
+      ],
+      "observed_dpi": [
+        120,
+        120
+      ],
+      "ownership_points": 9,
+      "all_ownership_points_match_pid": true,
+      "uia_provider_count": 40,
+      "focused": {
+        "ProcessId": 25576,
+        "Name": "Подключить",
+        "Id": "2000"
+      },
+      "visible_automation_ids": [
+        "1050",
+        "1051",
+        "1052",
+        "1053",
+        "1054",
+        "1000",
+        "9000",
+        "9001",
+        "9002",
+        "9003",
+        "9004",
+        "9005",
+        "9006",
+        "9007",
+        "9008",
+        "2000",
+        "2001",
+        "2002"
+      ],
+      "independent_visual_review": "PASS",
+      "observation": "Boot and A/B slots are selected; hierarchy remains visible beside Dashboard detail."
+    },
+    {
+      "name": "shade-on-home-confirmed",
+      "role": "authoritative",
+      "image": {
+        "path": "windows-gui/shade-on-home-confirmed.png",
+        "bytes": 54781,
+        "sha256": "9f4777daff93e3aa5a72b88f00474c446bb06295bbc3e90ef95560ab6a36411d"
+      },
+      "snapshot": {
+        "path": "windows-gui/shade-on-home-confirmed.json",
+        "bytes": 13692,
+        "sha256": "cceb0de13230fadddd8e92ae84cda8f279c316cc2f3cec6e1666a02c8ec78eed"
+      },
+      "image_dimensions_px": [
+        1904,
+        1014
+      ],
+      "window_bounds": "0,0,1920,1030",
+      "capture_bounds_xywh": [
+        8,
+        8,
+        1904,
+        1014
+      ],
+      "observed_dpi": [
+        120,
+        120
+      ],
+      "ownership_points": 9,
+      "all_ownership_points_match_pid": true,
+      "uia_provider_count": 40,
+      "focused": {
+        "ProcessId": 25576,
+        "Name": "Система",
+        "Id": "9100"
+      },
+      "visible_automation_ids": [
+        "1050",
+        "1051",
+        "1052",
+        "1053",
+        "1054",
+        "9000",
+        "9001",
+        "9002",
+        "9003",
+        "9004",
+        "9005",
+        "9006",
+        "9007",
+        "9008",
+        "9100",
+        "9101",
+        "9102",
+        "9103",
+        "9104",
+        "9105"
+      ],
+      "independent_visual_review": "PASS",
+      "observation": "Home remains selected under an open Zephyr shade; four shade section controls and separate detail action are visible without overlap; background roots are disabled."
+    },
+    {
+      "name": "home",
+      "role": "supplemental_maximized_home",
+      "image": {
+        "path": "windows-gui/home.png",
+        "bytes": 51762,
+        "sha256": "c1c8618a426e157363b99f4cd4f54f2428950ee8303a97b7dc765287af6f9a44"
+      },
+      "snapshot": {
+        "path": "windows-gui/home.json",
+        "bytes": 12314,
+        "sha256": "23f4df0c3d008587e10e8273aa0e6834d8b39017de9bf94709a6e9dff3bcb6b7"
+      },
+      "image_dimensions_px": [
+        1904,
+        1014
+      ],
+      "window_bounds": "0,0,1920,1030",
+      "capture_bounds_xywh": [
+        8,
+        8,
+        1904,
+        1014
+      ],
+      "observed_dpi": [
+        120,
+        120
+      ],
+      "ownership_points": 9,
+      "all_ownership_points_match_pid": true,
+      "uia_provider_count": 40,
+      "focused": {
+        "ProcessId": 25576,
+        "Name": "Подключить",
+        "Id": "2000"
+      },
+      "visible_automation_ids": [
+        "1050",
+        "1051",
+        "1052",
+        "1053",
+        "1054",
+        "9000",
+        "9001",
+        "9002",
+        "9003",
+        "9004",
+        "9005",
+        "9006",
+        "9007",
+        "9008",
+        "2000",
+        "2001",
+        "2002"
+      ],
+      "independent_visual_review": "PASS",
+      "observation": "Supplemental maximized Home; expanded detail and no hierarchy are visible. This is the valid maximized Home frame, distinct from preliminary home-maximized."
+    }
+  ],
+  "keyboard_observations": {
+    "source": {
+      "path": "windows-gui/audit-notes.json",
+      "bytes": 2666,
+      "sha256": "355904be854ce5980e837af4b6ebed9f951823d706a7e38a81d12c3359c7fee1"
+    },
+    "origin": "Operator-recorded focused UIA elements; no independent live replay",
+    "sequence": [
+      {
+        "Step": "after_f6",
+        "Id": "2000",
+        "Name": "Подключить",
+        "PID": 25576
+      },
+      {
+        "Step": "after_tab",
+        "Id": "2002",
+        "Name": "Диагностика",
+        "PID": 25576
+      },
+      {
+        "Step": "after_left",
+        "Id": "2000",
+        "Name": "Подключить",
+        "PID": 25576
+      },
+      {
+        "Step": "after_right",
+        "Id": "2002",
+        "Name": "Диагностика",
+        "PID": 25576
+      }
+    ],
+    "scope": "One recorded Home sequence: F6 -> 2000, Tab -> 2002, Left -> 2000, Right -> 2002; supports skipping the hidden middle in this sequence, not a full keyboard/controller matrix"
+  },
+  "actual_pointer_observations": {
+    "source": {
+      "path": "windows-gui/audit-notes.json",
+      "bytes": 2666,
+      "sha256": "355904be854ce5980e837af4b6ebed9f951823d706a7e38a81d12c3359c7fee1"
+    },
+    "accepted_checks": [
+      {
+        "target": "1051 Boot",
+        "point": [
+          88,
+          340
+        ],
+        "precondition": "FromPoint owned PID25576/id1051",
+        "observation": "Boot became selected; middle Boot Manager appeared"
+      },
+      {
+        "target": "9004 Zephyr shade",
+        "point": [
+          39,
+          28
+        ],
+        "precondition": "FromPoint owned PID25576/id9004",
+        "observation": "shade with 9100..9103 appeared over underlying Boot"
+      }
+    ],
+    "scope": "The two listed fresh owned-point checks only; later stale-coordinate attempts are excluded from target hit-test acceptance"
+  },
+  "gui_capture_scope": {
+    "observed_dpi": [
+      [
+        120,
+        120
+      ]
+    ],
+    "window_states": [
+      "maximized 1920x1030 outer bounds; 1904x1014 cropped image",
+      "restored 1475x1000 outer bounds; 1459x984 cropped image"
+    ],
+    "crop": "Eight pixels inset on all sides of the owned window",
+    "ownership_scope": "Nine FromPoint samples for each accepted image; does not establish exhaustive occlusion or all-control hit testing",
+    "uia_registration": "Initial provider registration failed with NullReferenceException; a same-process retry loaded 40 providers and is retained in each snapshot"
+  },
+  "preliminary_frames_excluded_from_route_acceptance": {
+    "home-maximized": "Observed Connections, not Home; exploratory label only",
+    "hardware": "Hardware snapshot before explicit idempotent UIA selection",
+    "shade": "Underlying Boot retained due root hover preview; not Home evidence",
+    "shade-on-home": "Home without shade after stale-coordinate checks; not shade acceptance evidence"
+  },
+  "harness_limitations": [
+    "PowerShell array arithmetic in initial crop helper failed before capture; parenthesized arithmetic corrected.",
+    "Initial owned-window capture attempts rejected occlusion; no unrelated desktop image saved.",
+    "Standard UIA provider first registration threw known NullReferenceException; one same-process retry succeeded with 40 providers.",
+    "Two later pointer target checks rejected stale restored-window coordinates after maximization. Subsequent coordinate clicks did not qualify those targets. Final shade-on-Home acceptance uses fresh owned UIA elements and nine-point-checked image.",
+    "Underlying root changes on hover/focus by existing select_preview behavior. Final Home and shade route confirmed explicitly."
+  ],
+  "harness_notes_receipt": {
+    "path": "windows-gui/audit-notes.json",
+    "bytes": 2666,
+    "sha256": "355904be854ce5980e837af4b6ebed9f951823d706a7e38a81d12c3359c7fee1"
+  },
+  "unqualified_or_not_executed": [
+    "physical console boot",
+    "USB connection",
+    "physical Zephyr OS adapter",
+    "real 100ms theme synchronization",
+    "screen-reader full acceptance",
+    "full DPI/controller matrix",
+    "complete GUI route/scroll/resize matrix",
+    "every control pointer hit test",
+    "native Nyx rendering on Switch",
+    "GitHub Actions workflow execution"
+  ],
+  "physical_device_operations": false,
+  "slot_a_changed": false,
+  "common_ipl_changed": false,
+  "full_dpi_or_controller_acceptance": false,
+  "end_to_end_100ms_latency_claim": false,
+  "github_actions_ci_claim": false,
+  "open_findings_within_reviewed_scope": [],
+  "remaining_publication": "GitHub publication and merge status are tracked separately; this receipt only records local Windows execution"
+}

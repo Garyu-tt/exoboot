@@ -1,0 +1,159 @@
+{
+  "zip": "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\windows-gui-b130.zip",
+  "bytes": 427611,
+  "sha256": "5ef241e6ccd4e27d618e307949eb5687ab5b5413bdd12c5ca9f0d2a7cb7faff3",
+  "parts": [
+    {
+      "name": "gui-part-000.b64",
+      "chars": 240000,
+      "sha256": "34b41eb76ee2b6979e0f0848f24101f351077157f54ef72be996cd3078b847e0"
+    },
+    {
+      "name": "gui-part-001.b64",
+      "chars": 240000,
+      "sha256": "953e4f8d0b99127906c6bb79dcb303e30b56b8bb6305892696925b6c0bf7a73d"
+    },
+    {
+      "name": "gui-part-002.b64",
+      "chars": 90148,
+      "sha256": "19f0979552c0d73f4c1a18532b32fc5f0ddc33aad66937ae814fe5ba40d4b9f4"
+    }
+  ],
+  "files": [
+    {
+      "name": "audit-notes.json",
+      "bytes": 2666,
+      "sha256": "355904be854ce5980e837af4b6ebed9f951823d706a7e38a81d12c3359c7fee1"
+    },
+    {
+      "name": "exit.json",
+      "bytes": 434,
+      "sha256": "d51fe1e05466b059042374fd80e7cc1fbdf78b693faf3134950f0a438c4db358"
+    },
+    {
+      "name": "fixture-smoke.ps1",
+      "bytes": 1541,
+      "sha256": "236c134c78ef580c35e2bb167948f9c7a8d0431ff46e63a2f1bd5cd1a7551b13"
+    },
+    {
+      "name": "gui-record.ps1",
+      "bytes": 3012,
+      "sha256": "5e2a5a1b802c7c913f4481c9e609b7a5d716c882dd2e06241aa612fcc5fe8572"
+    },
+    {
+      "name": "hardware-confirmed.json",
+      "bytes": 13246,
+      "sha256": "5a0b1db5fae5305e1922922c665a59b4e6cda9e215c6a1f918051d7f510e5a9d"
+    },
+    {
+      "name": "hardware-confirmed.png",
+      "bytes": 60687,
+      "sha256": "f82f176b8fc3e2aa90dbe55be752bf86b1d145b886e482dbe4abc52dcddcc112"
+    },
+    {
+      "name": "hardware.json",
+      "bytes": 13236,
+      "sha256": "27cbe0ceb0d320534611d706db10d45be27c3cab3f6a91441ccbd9101c9b3624"
+    },
+    {
+      "name": "hardware.png",
+      "bytes": 60687,
+      "sha256": "f82f176b8fc3e2aa90dbe55be752bf86b1d145b886e482dbe4abc52dcddcc112"
+    },
+    {
+      "name": "home-maximized.json",
+      "bytes": 12331,
+      "sha256": "2c9322417046dbc2399ece77413794b0671423cd697d32c3339501c19741294a"
+    },
+    {
+      "name": "home-maximized.png",
+      "bytes": 55240,
+      "sha256": "3606391d6842c867c23b511739f0579894365b36567823ec67dea89a9f0cff37"
+    },
+    {
+      "name": "home-restored.json",
+      "bytes": 12334,
+      "sha256": "44df9374a89dbe882ee914fd586bc9311c00b8a80c664d9c68baf7a6413e1f5f"
+    },
+    {
+      "name": "home-restored.png",
+      "bytes": 49773,
+      "sha256": "aec8862cba762df8aa2b1956c6ff6a65ec6a9306aea263a77a3eb9cbcad7876a"
+    },
+    {
+      "name": "home.json",
+      "bytes": 12314,
+      "sha256": "23f4df0c3d008587e10e8273aa0e6834d8b39017de9bf94709a6e9dff3bcb6b7"
+    },
+    {
+      "name": "home.png",
+      "bytes": 51762,
+      "sha256": "c1c8618a426e157363b99f4cd4f54f2428950ee8303a97b7dc765287af6f9a44"
+    },
+    {
+      "name": "launch-offline.ps1",
+      "bytes": 1787,
+      "sha256": "7c87ff196bc93fcbe0707aad7912b05430214814c82e70760cb8586a58fd4028"
+    },
+    {
+      "name": "launch.json",
+      "bytes": 521,
+      "sha256": "c033b0f96fc5962cec7f03931b0b8f26b1e36bdff00bf23b49eef81c5f1da602"
+    },
+    {
+      "name": "shade-on-home-confirmed.json",
+      "bytes": 13692,
+      "sha256": "cceb0de13230fadddd8e92ae84cda8f279c316cc2f3cec6e1666a02c8ec78eed"
+    },
+    {
+      "name": "shade-on-home-confirmed.png",
+      "bytes": 54781,
+      "sha256": "9f4777daff93e3aa5a72b88f00474c446bb06295bbc3e90ef95560ab6a36411d"
+    },
+    {
+      "name": "shade-on-home.json",
+      "bytes": 12325,
+      "sha256": "2930d96232ecd6ceb31cf597f575f4b738a3636e87b2eb3279efe9be67eccec5"
+    },
+    {
+      "name": "shade-on-home.png",
+      "bytes": 52930,
+      "sha256": "7fe80c82aad247b0650e0f5506fa1eee2285a4255dbc13abcffcb7badd5fccbf"
+    },
+    {
+      "name": "shade.json",
+      "bytes": 13674,
+      "sha256": "ee846f8e1602d1668bd37e8fe0348b731fbe370752f79aab24e2da0aeb72ffd7"
+    },
+    {
+      "name": "shade.png",
+      "bytes": 50025,
+      "sha256": "75f01638b8a793f84df50d80ed250ae0e5c94b57b0a7eb9de4a77f2c8f78c927"
+    },
+    {
+      "name": "slots.json",
+      "bytes": 12779,
+      "sha256": "aaa0909a8cb633f9efb32ee0501e659cade528c061e66005154a57cd991ea54f"
+    },
+    {
+      "name": "slots.png",
+      "bytes": 61303,
+      "sha256": "6ad71b8cf0db69525dd7b8715e0957bce0f126c4e43f9766608b421da882ccd5"
+    },
+    {
+      "name": "telemetry-fixture.json",
+      "bytes": 768,
+      "sha256": "46e4d7cce99acd277fa2c6e3105fd4e4c06db7eff2454d46cb13ac7b495fbd1e"
+    },
+    {
+      "name": "visual-ui-current.ps1",
+      "bytes": 1762,
+      "sha256": "8802ac8a3566c302dced27fb7f7f365fd9dca37b0fb8188383a12cb55d12babf"
+    },
+    {
+      "name": "visual-ui-registered.ps1",
+      "bytes": 2323,
+      "sha256": "e0b07634804d71c4f6025f7cd039f43b24833adf7a401f0366ba36167a864e97"
+    }
+  ]
+}

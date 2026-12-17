@@ -1,0 +1,279 @@
+{
+  "status": "PASS_WINDOWS_NATIVE_SYNTHETIC",
+  "source_commit": "b6f26923c6f2076f4addf4db873c51f1ae32a96e",
+  "product_digest": "4124d13b48326212d7f5c2c1c0830799cade93b43167cb04a34b84ad9d60f3ec",
+  "device_id": "dev_whuCadpo5GPcDxNy",
+  "host": "DESKTOP-PUHG2PP",
+  "qa_path": "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home",
+  "preflight": {
+    "QaPath": "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home",
+    "SourceCommit": "b6f26923c6f2076f4addf4db873c51f1ae32a96e",
+    "ProductDigest": "4124d13b48326212d7f5c2c1c0830799cade93b43167cb04a34b84ad9d60f3ec",
+    "ManifestSHA256": "9fd5b65b7b2283e05637e144b2f056e6152f7dc94406a95da367b339b16e1ccc",
+    "RunnerSHA256": "1c02c3d2f3db034888f9bba9ac663d81addf0a4820383adbc431918320250c2c",
+    "ExistingSuiteDirectories": [
+      null
+    ],
+    "PayloadEntries": 25
+  },
+  "manifest_sha256": "9fd5b65b7b2283e05637e144b2f056e6152f7dc94406a95da367b339b16e1ccc",
+  "original_runner_sha256": "1c02c3d2f3db034888f9bba9ac663d81addf0a4820383adbc431918320250c2c",
+  "six_native_suites_passed": true,
+  "synthetic_host_original_state": "Failed",
+  "synthetic_host_original_failure": "Runner expected context roots after aliases; canonical fresh-host routes are exoboot/home and zephyr/system. Executable exited 0 and all 12 Ready results were present.",
+  "runs": [
+    {
+      "suite": "Protocol",
+      "state": "Passed",
+      "executable_sha256": "efbf1fb4abe8ab549fd5b994db4864be3583a79432ffec622ebf6510b22a1bb3",
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": "MEAPI protocol: 910 checks passed\r\n",
+      "duration_ms": 52,
+      "receipt": "windows-native/protocol/receipt.json"
+    },
+    {
+      "suite": "Package",
+      "state": "Passed",
+      "executable_sha256": "30bb7f77ad6f7441f85ed01852c31bfac6097f9d1f0d98fb196bd0330a37ef9a",
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": "PASS: 4 accepted, 12 rejected, 512 boundary cases; SHA256 vector\r\n",
+      "duration_ms": 46,
+      "receipt": "windows-native/package/receipt.json"
+    },
+    {
+      "suite": "SharedUi",
+      "state": "Passed",
+      "executable_sha256": "6a1ef1cb3459bd8fdd0c7316c439f25b1f06739bb4893767f0005d13b287cb0e",
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": "Shared UI core: 3024 checks passed (registry/router/theme/wire, synthetic owners only)\r\n",
+      "duration_ms": 51,
+      "receipt": "windows-native/sharedui/receipt.json"
+    },
+    {
+      "suite": "Telemetry",
+      "state": "Passed",
+      "executable_sha256": "14d3857470993618ec47616200b2611e59798ab532e161cd9ea396d3fcabc21b",
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": "Telemetry v1: 573 checks passed (synthetic replies and host-time UI projections only)\r\n",
+      "duration_ms": 44,
+      "receipt": "windows-native/telemetry/receipt.json"
+    },
+    {
+      "suite": "Gateway",
+      "state": "Passed",
+      "executable_sha256": "ba973908d9223695d0ca93031e71a65684c69b5ecc09132a3be87e9920da7b5c",
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": "Gateway transport: 62 checks passed (own ephemeral loopback, synthetic owner; no USB/settings/keys)\r\n",
+      "duration_ms": 967,
+      "receipt": "windows-native/gateway/receipt.json"
+    },
+    {
+      "suite": "Zephyr",
+      "state": "Passed",
+      "executable_sha256": "76ff14bf53dc65f38163dc597af3cef35c5134ba51cecb9cfc6aeefe9211c326",
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": "Zephyr shared adapter: 1354 checks passed (synthetic OS host only)\r\n",
+      "duration_ms": 75,
+      "receipt": "windows-native/zephyr/receipt.json"
+    },
+    {
+      "suite": "SyntheticHost",
+      "state": "Failed",
+      "executable_sha256": "16a40e383c51eaaa06c3e60f91b910f5e4f639ada7862cf19963980e90111af5",
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": "Zephyr shared host service: SYNTHETIC HOST, no installed OS adapter; Save unavailable (no persistent owner).\r\nText labels are reported in view records; PPM is a compositor/damage fixture, not the final product UI.\r\nview route=zephyr visible=0 focus=0 rows=5 total=5 page=0\r\nrow selected=1 route=zephyr/system label=System state=Ready\r\nrow selected=0 route=zephyr/modules label=Modules state=Ready\r\nrow selected=0 route=zephyr/connections label=Connections state=Ready\r\nrow selected=0 route=zephyr/exoboot label=Exoboot state=Ready\r\nrow selected=0 route=zephyr/settings label=Settings state=Ready\r\nresult=Ready\r\nresult=Ready\r\nresult=Ready\r\nview route=exoboot/home visible=1 focus=1 rows=0 total=0 page=0\r\ndetail state=Ready\r\nresult=Ready\r\nresult=Ready\r\nview route=zephyr/system visible=1 focus=1 rows=2 total=2 page=0\r\nrow selected=1 route=zephyr/system/audio label=Audio state=Provider unavailable\r\nrow selected=0 route=zephyr/system/status label=Runtime state=Ready\r\nresult=Ready\r\nresult=Ready\r\nview route=exoboot/home visible=1 focus=1 rows=0 total=0 page=0\r\ndetail state=Ready\r\nresult=Ready\r\nresult=Ready\r\nresult=Ready\r\nresult=Ready\r\nresult=Ready\r\n",
+      "duration_ms": 87,
+      "receipt": "windows-native/synthetichost/receipt.json"
+    }
+  ],
+  "captured_files": [
+    {
+      "relative": "protocol/receipt.json",
+      "bytes": 1049,
+      "sha256": "f1f41a8d7d6090ba600417922745a959442d1eaba1392e95df00a5aaf7a047b2"
+    },
+    {
+      "relative": "protocol/stdout.txt",
+      "bytes": 35,
+      "sha256": "1bf0a0abcb74a14db0b55eb291a5b3709c2226772cdca2845ebd35e4db9428fd"
+    },
+    {
+      "relative": "protocol/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relative": "package/receipt.json",
+      "bytes": 8095,
+      "sha256": "1ce37bdd3d4c8861986d67af87548eb951560ba19243870b87b4fc3a8265b73e"
+    },
+    {
+      "relative": "package/stdout.txt",
+      "bytes": 66,
+      "sha256": "a033103154a67e3a0e2a48aed44f842422a540ea032866cd98c9d2dd869e585c"
+    },
+    {
+      "relative": "package/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relative": "sharedui/receipt.json",
+      "bytes": 1102,
+      "sha256": "f4653af55ddcfd36e65cb543df1030f9550a7a1213093e9dc4aa14716c712bfa"
+    },
+    {
+      "relative": "sharedui/stdout.txt",
+      "bytes": 88,
+      "sha256": "03ed0fd300b585b3095f884619509e11ae1b559ed8272fdbd053d74ce98dbbf7"
+    },
+    {
+      "relative": "sharedui/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relative": "telemetry/receipt.json",
+      "bytes": 1105,
+      "sha256": "d246cfea2c6f438f1953886757deec70623ef2e53df17e1fb10bf84f6ddc661f"
+    },
+    {
+      "relative": "telemetry/stdout.txt",
+      "bytes": 87,
+      "sha256": "2a091fedc0e08e9e4c6053f165ab637b0241b34d82ff1b04f884b10b642f2f94"
+    },
+    {
+      "relative": "telemetry/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relative": "gateway/receipt.json",
+      "bytes": 1114,
+      "sha256": "13e190a33567d7750ffe65b9062253fcfb336f2704d17258260468de661b1f26"
+    },
+    {
+      "relative": "gateway/stdout.txt",
+      "bytes": 101,
+      "sha256": "0149de8d8812d84bc45c2f94b38c07b1581c1d08b5c42ee08f54fad162a76b65"
+    },
+    {
+      "relative": "gateway/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relative": "zephyr/receipt.json",
+      "bytes": 1077,
+      "sha256": "5b69c6977063ff4a76fbab075aeda359c1422a1f26e6cfb4285acde6d2b9c5f6"
+    },
+    {
+      "relative": "zephyr/stdout.txt",
+      "bytes": 68,
+      "sha256": "4f65106d54c2a9449aa5c06b45167bb7f0cfc28c9fe252f78e5f4c82d85df4af"
+    },
+    {
+      "relative": "zephyr/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relative": "synthetichost/receipt.json",
+      "bytes": 2329,
+      "sha256": "e792a1f5559cce407bd19eb6438f496eb631f145f1691d76d7ab8e7bbf549202"
+    },
+    {
+      "relative": "synthetichost/stdout.txt",
+      "bytes": 1151,
+      "sha256": "9f893b230d8a5754b38351d8f93c67fbc8a3da1d99fc9542359ec6102b88f06a"
+    },
+    {
+      "relative": "synthetichost/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "original_synthetic_frames": [
+    {
+      "name": "host-accent.ppm",
+      "bytes": 388853,
+      "sha256": "a3eac54134d35157dfff93886fee0e7bbe8dd6ee85c1e7ed9f8252f733f2f83a"
+    },
+    {
+      "name": "host-cancelled.ppm",
+      "bytes": 388853,
+      "sha256": "f3865a892ac50fb67070461a4fa6192b5eff222562d55c53456e5a1bf9047095"
+    }
+  ],
+  "physical_device_operations": false,
+  "main_application_launched": false,
+  "gui_acceptance_performed": false,
+  "synthetic_host_final_state": "Passed",
+  "source_product_unchanged_after_runner_fix": true,
+  "synthetic_host_retry_count": 1,
+  "retained_initial_failure": "windows-native/synthetichost/receipt.json",
+  "hostfix": {
+    "qa_path": "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-hostfix",
+    "review": "Root independently approved the exact two canonical-route expectation updates before deployment and retry.",
+    "runner_sha256": "2d0ca079909c27c6dce13cac9dd3ddbf6fed217128c788ae0d68309644ce83cd",
+    "preflight": {
+      "source_commit": "b6f26923c6f2076f4addf4db873c51f1ae32a96e",
+      "product_digest": "4124d13b48326212d7f5c2c1c0830799cade93b43167cb04a34b84ad9d60f3ec",
+      "manifest_sha256": "9fd5b65b7b2283e05637e144b2f056e6152f7dc94406a95da367b339b16e1ccc",
+      "runner_sha256": "2d0ca079909c27c6dce13cac9dd3ddbf6fed217128c788ae0d68309644ce83cd",
+      "payload_checked": 25,
+      "bad_payload": [],
+      "native_directories": 0,
+      "runner_newline_note": "Alsalibi text write used CRLF; exact inspected LF source bytes restored before any invocation"
+    },
+    "suite": "SyntheticHost",
+    "state": "Passed",
+    "executable_sha256": "16a40e383c51eaaa06c3e60f91b910f5e4f639ada7862cf19963980e90111af5",
+    "manifest_sha256": "9fd5b65b7b2283e05637e144b2f056e6152f7dc94406a95da367b339b16e1ccc",
+    "exit_code": 0,
+    "timed_out": false,
+    "duration_ms": 87,
+    "receipt": "windows-native/synthetichost-hostfix/receipt.json",
+    "stdout": "Zephyr shared host service: SYNTHETIC HOST, no installed OS adapter; Save unavailable (no persistent owner).\r\nText labels are reported in view records; PPM is a compositor/damage fixture, not the final product UI.\r\nview route=zephyr visible=0 focus=0 rows=5 total=5 page=0\r\nrow selected=1 route=zephyr/system label=System state=Ready\r\nrow selected=0 route=zephyr/modules label=Modules state=Ready\r\nrow selected=0 route=zephyr/connections label=Connections state=Ready\r\nrow selected=0 route=zephyr/exoboot label=Exoboot state=Ready\r\nrow selected=0 route=zephyr/settings label=Settings state=Ready\r\nresult=Ready\r\nresult=Ready\r\nresult=Ready\r\nview route=exoboot/home visible=1 focus=1 rows=0 total=0 page=0\r\ndetail state=Ready\r\nresult=Ready\r\nresult=Ready\r\nview route=zephyr/system visible=1 focus=1 rows=2 total=2 page=0\r\nrow selected=1 route=zephyr/system/audio label=Audio state=Provider unavailable\r\nrow selected=0 route=zephyr/system/status label=Runtime state=Ready\r\nresult=Ready\r\nresult=Ready\r\nview route=exoboot/home visible=1 focus=1 rows=0 total=0 page=0\r\ndetail state=Ready\r\nresult=Ready\r\nresult=Ready\r\nresult=Ready\r\nresult=Ready\r\nresult=Ready\r\n",
+    "captured_files": [
+      {
+        "name": "receipt.json",
+        "bytes": 2853,
+        "sha256": "2642f435c2d2d5b323bf741632ae81df8b92cfe2700fc54bb7615173ccef8293"
+      },
+      {
+        "name": "stdout.txt",
+        "bytes": 1151,
+        "sha256": "9f893b230d8a5754b38351d8f93c67fbc8a3da1d99fc9542359ec6102b88f06a"
+      },
+      {
+        "name": "stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "frames": [
+      {
+        "Name": "host-accent.ppm",
+        "Bytes": 388853,
+        "SHA256": "a3eac54134d35157dfff93886fee0e7bbe8dd6ee85c1e7ed9f8252f733f2f83a"
+      },
+      {
+        "Name": "host-cancelled.ppm",
+        "Bytes": 388853,
+        "SHA256": "f3865a892ac50fb67070461a4fa6192b5eff222562d55c53456e5a1bf9047095"
+      }
+    ],
+    "frame_storage": "The retry frame hashes match the exact original PPM bytes retained under windows-native/synthetichost/.",
+    "product_rebuilt": false,
+    "successful_suites_repeated": false
+  },
+  "known_scope": "Six offline native suites and a synthetic compositor host only; no main application, GUI acceptance, physical Switch, USB, slot A or common IPL operations."
+}

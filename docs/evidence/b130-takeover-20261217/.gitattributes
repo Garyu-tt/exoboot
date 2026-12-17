@@ -1,0 +1,6 @@
+# Preserve captured Windows bytes and their recorded SHA-256 on every platform.
+# CRLF belongs to the evidence; normal source whitespace checks still apply.
+windows-gui/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+windows-native/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+windows-gui/*.png binary
+windows-native/**/*.ppm binary

@@ -1,0 +1,15 @@
+﻿{
+    "schema":  "exoboot.b130.windows-telemetry-fixture.v1",
+    "time_utc":  "2026-12-17T20:51:41.1672048Z",
+    "PID":  24716,
+    "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\ExobootTelemetryUiFixture.exe",
+    "StartTicks":  "639331374960966731",
+    "SHA256":  "63573c2b7332a46b665b4461e8da1b47da2755a9043c6710a71e7af0340d6f57",
+    "Arguments":  "--synthetic-telemetry --lifetime-ms 5000 --age-ms 0",
+    "Caption":  "Exoboot telemetry fixture — SYNTHETIC / NO CONSOLE",
+    "HWND":  136250948,
+    "HasExited":  true,
+    "ExitCode":  0,
+    "Method":  "existing fixture lifetime timer",
+    "Scope":  "synthetic GUI startup/normal timeout close; no physical console"
+}

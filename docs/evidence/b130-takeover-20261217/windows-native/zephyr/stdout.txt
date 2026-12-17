@@ -1,0 +1,1 @@
+Zephyr shared adapter: 1354 checks passed (synthetic OS host only)
