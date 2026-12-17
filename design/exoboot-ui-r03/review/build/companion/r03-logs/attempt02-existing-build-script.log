@@ -1,0 +1,78 @@
+R20 content digest verified: 8b63712537fe436f2f886a7d92046a85afef550c03f8ab1a529a5c3d77de342f
+-- The C compiler identification is Clang 23.1.6
+-- The CXX compiler identification is Clang 23.1.6
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/llvm-mingw-20261117-ucrt-ubuntu-22.04-x86_64/bin/x86_64-w64-mingw32-clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/llvm-mingw-20261117-ucrt-ubuntu-22.04-x86_64/bin/x86_64-w64-mingw32-clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.8s)
+-- Generating done (0.0s)
+-- Build files have been written to: /srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/source-attempt02/tools/exoboot/companion/build-windows-x64
+[1/43] Building C object CMakeFiles/exo_interface.dir/shared/exo_ui/core.c.obj
+[2/43] Building C object CMakeFiles/exo_interface.dir/shared/exo_ui/catalog.c.obj
+[3/43] Building C object CMakeFiles/exo_interface.dir/shared/exo_ui/setup_catalog.c.obj
+[4/43] Building C object CMakeFiles/exo_interface.dir/shared/exo_ui/theme.c.obj
+[5/43] Building C object CMakeFiles/exo_interface.dir/shared/exo_ui/wire.c.obj
+[6/43] Building C object CMakeFiles/exo_puff.dir/third_party/puff/puff.c.obj
+[7/43] Linking C static library libexo_interface.a
+[8/43] Building CXX object CMakeFiles/exo_protocol.dir/src/protocol.cpp.obj
+[9/43] Linking CXX static library libexo_protocol.a
+[10/43] Linking C static library libexo_puff.a
+[11/43] Building C object CMakeFiles/exo_zephyr_interface.dir/shared/exo_ui/zephyr_interface.c.obj
+[12/43] Linking C static library libexo_zephyr_interface.a
+[13/43] Building CXX object CMakeFiles/ExobootCompanion.dir/src/main.cpp.obj
+[14/43] Building CXX object CMakeFiles/exo_package.dir/src/package.cpp.obj
+[15/43] Linking CXX static library libexo_package.a
+[16/43] Building CXX object CMakeFiles/ExobootCompanion.dir/src/ui.cpp.obj
+/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/source-attempt02/tools/exoboot/companion/src/ui.cpp:2937:28: warning: '&&' within '||' [-Wlogical-op-parentheses]
+ 2937 |     const bool selected=nav&&(root?c->id==kSectionBase+static_cast<int>(nav_section_):
+      |                         ~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 2938 |         c->id>=kNavBase&&c->id<kNavBase+static_cast<int>(middle_count_)&&middle_routes_[static_cast<unsigned>(c->id-kNavBase)]==(inspecting_?preview_route_:active_route)) ||
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ~~
+/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/source-attempt02/tools/exoboot/companion/src/ui.cpp:2937:28: note: place parentheses around the '&&' expression to silence this warning
+ 2937 |     const bool selected=nav&&(root?c->id==kSectionBase+static_cast<int>(nav_section_):
+      |                            ^
+      |                         (
+ 2938 |         c->id>=kNavBase&&c->id<kNavBase+static_cast<int>(middle_count_)&&middle_routes_[static_cast<unsigned>(c->id-kNavBase)]==(inspecting_?preview_route_:active_route)) ||
+      |                                                                                                                                                                           )
+1 warning generated.
+[17/43] Building CXX object CMakeFiles/ExobootCompanion.dir/src/services.cpp.obj
+/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/source-attempt02/tools/exoboot/companion/src/services.cpp:29:60: warning: misleading indentation; statement is not part of the previous 'if' [-Wmisleading-indentation]
+   29 |         throw std::runtime_error("Invalid version number");number=number*10u+static_cast<unsigned>(c-L'0');}
+      |                                                            ^
+/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/source-attempt02/tools/exoboot/companion/src/services.cpp:28:26: note: previous statement is here
+   28 |     for(wchar_t c:value){if(c<L'0'||c>L'9'||number>(UINT64_MAX-static_cast<unsigned>(c-L'0'))/10u)
+      |                          ^
+1 warning generated.
+[18/43] Building CXX object CMakeFiles/ExobootCompanion.dir/src/gateway.cpp.obj
+[19/43] Building CXX object CMakeFiles/ExobootCompanion.dir/src/telemetry.cpp.obj
+[20/43] Building CXX object CMakeFiles/ExobootCompanion.dir/src/device.cpp.obj
+[21/43] Building CXX object CMakeFiles/ExobootCompanion.dir/src/webview.cpp.obj
+[22/43] Building RC object CMakeFiles/ExobootCompanion.dir/app.rc.res
+[23/43] Building CXX object CMakeFiles/ExobootCompanion.dir/src/platform.cpp.obj
+[24/43] Building CXX object CMakeFiles/ExobootProtocolTests.dir/tests/protocol_tests.cpp.obj
+[25/43] Building CXX object CMakeFiles/ExobootPackageTests.dir/tests/package_tests.cpp.obj
+[26/43] Building C object CMakeFiles/ExobootSharedUiTests.dir/tests/shared_ui_tests.c.obj
+[27/43] Building CXX object CMakeFiles/ExobootTelemetryTests.dir/src/telemetry.cpp.obj
+[28/43] Building CXX object CMakeFiles/ExobootTelemetryTests.dir/tests/telemetry_tests.cpp.obj
+[29/43] Building CXX object CMakeFiles/ExobootGatewayTests.dir/src/gateway.cpp.obj
+[30/43] Building CXX object CMakeFiles/ExobootGatewayTests.dir/tests/gateway_tests.cpp.obj
+[31/43] Building CXX object CMakeFiles/ExobootGatewayTests.dir/src/device.cpp.obj
+[32/43] Building CXX object CMakeFiles/ExobootGatewayTests.dir/src/telemetry.cpp.obj
+[33/43] Building C object CMakeFiles/ExobootZephyrTests.dir/tests/zephyr_interface_tests.c.obj
+[34/43] Building C object CMakeFiles/ZephyrHostPanel.dir/tools/zephyr_host_panel.c.obj
+[35/43] Building CXX object CMakeFiles/ExobootGatewayTests.dir/src/platform.cpp.obj
+[36/43] Linking CXX executable ExobootCompanion.exe
+[37/43] Linking CXX executable ExobootProtocolTests.exe
+[38/43] Linking CXX executable ExobootPackageTests.exe
+[39/43] Linking C executable ExobootSharedUiTests.exe
+[40/43] Linking CXX executable ExobootTelemetryTests.exe
+[41/43] Linking CXX executable ExobootGatewayTests.exe
+[42/43] Linking C executable ExobootZephyrTests.exe
+[43/43] Linking C executable ZephyrHostPanel.exe

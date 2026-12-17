@@ -3,7 +3,15 @@
   const $ = id => document.getElementById(id);
   const t = text => window.ExobootText?.t(text) ?? text;
   const renderedText = new Map();
-  const publish = detail => { if(typeof CustomEvent!=="undefined")window.dispatchEvent?.(new CustomEvent("exoboot:status",{detail})); };
+  const publish = detail => {
+    if(typeof CustomEvent!=="undefined") {
+      window.dispatchEvent?.(new CustomEvent("exoboot:status",{detail}));
+      window.dispatchEvent?.(new CustomEvent("exoboot-session",{detail:{
+        running,connected:detail?.connected===true,epoch:detail?.epoch??null,
+        interfaceAvailable:detail?.capabilities?.interface===true,source:detail?.source??null
+      }}));
+    }
+  };
   let running = false, generation = 0, timer = null, controller = null;
   let socket = null, streamTried = false, streamDeadline = null;
   let paused = false, epoch = null, frameId = null, objectURL = null;

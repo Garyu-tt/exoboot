@@ -1,0 +1,106 @@
+{
+  "scope": "R03 host interface source review snapshot; no execution",
+  "published_base_commit": "aaa0acc8e060c3acb1d8448ba2ee458674650e17",
+  "published_base_tree": "f02bb8a61d99320a084a8dba1ee5c11a489d2be9",
+  "donor_commit": "88caf8a684a0e04f5938b4895a2f1224573c8318",
+  "entries": [
+    {
+      "path": "tools/exoboot/meapi_interface.py",
+      "bytes": 15267,
+      "sha256": "7c1d9439bac92fb21792cefce9c58557b22bdb8fff5e7c55506633aced8be117"
+    },
+    {
+      "path": "tools/exoboot/meapi_admin.py",
+      "bytes": 61813,
+      "sha256": "b7675b512923912c583af140917fa1b1b65e0a74edf933ccaf714e99832f109f"
+    },
+    {
+      "path": "tools/exoboot/meapi_http.py",
+      "bytes": 16173,
+      "sha256": "3d7f700f57a9ee9911bb86c6710c92796e9835913c58c3a4e31056663a98abc6"
+    },
+    {
+      "path": "tools/exoboot/meapi_reconnect.py",
+      "bytes": 8540,
+      "sha256": "492fb2262e556df8576a6dffe15dd46315ac6ca2b4db02b2c8b2ef10ed314384"
+    },
+    {
+      "path": "tools/exoboot/meapi_kvm.py",
+      "bytes": 13344,
+      "sha256": "2de1d3bc99d9e64a067ae28ff14308b12caaa7cf82ac896a92acb7ebc9aaec2f"
+    },
+    {
+      "path": "tools/exoboot/web/interface-wire.js",
+      "bytes": 6450,
+      "sha256": "445675750876bdbdcbb12cfad792ace95959a23b98cb93e5f8cbb08ca68955d1"
+    },
+    {
+      "path": "tests/test_meapi_interface.py",
+      "bytes": 11204,
+      "sha256": "b1be3c53a07c9d2873d7fe769ca9c26c90654f8a28401ef17bd1a6241e154c18"
+    },
+    {
+      "path": "tests/test_meapi_interface_http.py",
+      "bytes": 7751,
+      "sha256": "09b19955d08882e360d9ca60b80e211aa786d6841fef9bba357e6f5d399fbd56"
+    },
+    {
+      "path": "tests/test_meapi_interface_lifecycle.py",
+      "bytes": 9820,
+      "sha256": "a094996ec0bcab705e76d19baab18832225c840d917a96fda10dd6300cc6bc1b"
+    }
+  ],
+  "contract_comparison": [
+    {
+      "name": "core.h",
+      "published_sha256": "41c0979f357b157b25d3d4d8ced437c259773a5caca06be863a75368db96ef8c",
+      "donor_sha256": "41c0979f357b157b25d3d4d8ced437c259773a5caca06be863a75368db96ef8c",
+      "equal": true
+    },
+    {
+      "name": "core.c",
+      "published_sha256": "a2b628642217ec531158739888c460649309a988cd870ee91100b158acd679fc",
+      "donor_sha256": "a2b628642217ec531158739888c460649309a988cd870ee91100b158acd679fc",
+      "equal": true
+    },
+    {
+      "name": "catalog.h",
+      "published_sha256": "ad1d438fde08c4424e9afe487b6f523f323fdf3d1eb9db7f554ae18122c631cb",
+      "donor_sha256": "ad1d438fde08c4424e9afe487b6f523f323fdf3d1eb9db7f554ae18122c631cb",
+      "equal": true
+    },
+    {
+      "name": "catalog.c",
+      "published_sha256": "6ce17bbe38ed95bc70bee9407d5a570746f763534aa8258ba38696a2fbeaa827",
+      "donor_sha256": "6ce17bbe38ed95bc70bee9407d5a570746f763534aa8258ba38696a2fbeaa827",
+      "equal": true
+    },
+    {
+      "name": "theme.h",
+      "published_sha256": "d404075f6d497e87276429f7268e9cf04d2bf682791f6428c700014b396673ed",
+      "donor_sha256": "d404075f6d497e87276429f7268e9cf04d2bf682791f6428c700014b396673ed",
+      "equal": true
+    },
+    {
+      "name": "theme.c",
+      "published_sha256": "888e135488c8d43572fd31d299337c8ff25eb13af9e5bfc78bcc15dfcc47deb1",
+      "donor_sha256": "888e135488c8d43572fd31d299337c8ff25eb13af9e5bfc78bcc15dfcc47deb1",
+      "equal": true
+    },
+    {
+      "name": "wire.h",
+      "published_sha256": "ad271deb256e137a547058c2782871c76aac8b62f51bb14dffc15be6c1192dfe",
+      "donor_sha256": "ad271deb256e137a547058c2782871c76aac8b62f51bb14dffc15be6c1192dfe",
+      "equal": true
+    },
+    {
+      "name": "wire.c",
+      "published_sha256": "dd2195124ecc2e9c3cb1049630a7685824b9b69d208ee8cfece6ab49cdee92c6",
+      "donor_sha256": "dd2195124ecc2e9c3cb1049630a7685824b9b69d208ee8cfece6ab49cdee92c6",
+      "equal": true
+    }
+  ],
+  "executed_tests": false,
+  "compiled_cpp_or_firmware": false,
+  "physical_device_requests": false
+}

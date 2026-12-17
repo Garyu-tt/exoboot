@@ -1,0 +1,621 @@
+
+File: /srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/source-attempt01/tools/exoboot/companion/dist/ExobootCompanion.exe
+Format: COFF-x86-64
+Arch: x86_64
+AddressSize: 64bit
+ImageFileHeader {
+  Machine: IMAGE_FILE_MACHINE_AMD64 (0x8664)
+  SectionCount: 8
+  TimeDateStamp: 1970-01-01 00:00:00 (0x0)
+  PointerToSymbolTable: 0x0
+  SymbolCount: 0
+  StringTableSize: 0
+  OptionalHeaderSize: 240
+  Characteristics [ (0x22)
+    IMAGE_FILE_EXECUTABLE_IMAGE (0x2)
+    IMAGE_FILE_LARGE_ADDRESS_AWARE (0x20)
+  ]
+}
+ImageOptionalHeader {
+  Magic: 0x20B
+  MajorLinkerVersion: 14
+  MinorLinkerVersion: 0
+  SizeOfCode: 1063424
+  SizeOfInitializedData: 751104
+  SizeOfUninitializedData: 0
+  AddressOfEntryPoint: 0x1000
+  BaseOfCode: 0x1000
+  ImageBase: 0x140000000
+  SectionAlignment: 4096
+  FileAlignment: 512
+  MajorOperatingSystemVersion: 6
+  MinorOperatingSystemVersion: 0
+  MajorImageVersion: 0
+  MinorImageVersion: 0
+  MajorSubsystemVersion: 6
+  MinorSubsystemVersion: 0
+  SizeOfImage: 1839104
+  SizeOfHeaders: 1024
+  CheckSum: 0x0
+  Subsystem: IMAGE_SUBSYSTEM_WINDOWS_GUI (0x2)
+  Characteristics [ (0x8160)
+    IMAGE_DLL_CHARACTERISTICS_DYNAMIC_BASE (0x40)
+    IMAGE_DLL_CHARACTERISTICS_HIGH_ENTROPY_VA (0x20)
+    IMAGE_DLL_CHARACTERISTICS_NX_COMPAT (0x100)
+    IMAGE_DLL_CHARACTERISTICS_TERMINAL_SERVER_AWARE (0x8000)
+  ]
+  SizeOfStackReserve: 1048576
+  SizeOfStackCommit: 4096
+  SizeOfHeapReserve: 1048576
+  SizeOfHeapCommit: 4096
+  NumberOfRvaAndSize: 16
+  DataDirectory {
+    ExportTableRVA: 0x0
+    ExportTableSize: 0x0
+    ImportTableRVA: 0x161390
+    ImportTableSize: 0x26C
+    ResourceTableRVA: 0x192000
+    ResourceTableSize: 0x2BDB0
+    ExceptionTableRVA: 0x189000
+    ExceptionTableSize: 0x7D7C
+    CertificateTableRVA: 0x0
+    CertificateTableSize: 0x0
+    BaseRelocationTableRVA: 0x1BE000
+    BaseRelocationTableSize: 0x2F54
+    DebugRVA: 0x185000
+    DebugSize: 0x1C
+    ArchitectureRVA: 0x0
+    ArchitectureSize: 0x0
+    GlobalPtrRVA: 0x0
+    GlobalPtrSize: 0x0
+    TLSTableRVA: 0x161330
+    TLSTableSize: 0x28
+    LoadConfigTableRVA: 0x1611B0
+    LoadConfigTableSize: 0x138
+    BoundImportRVA: 0x0
+    BoundImportSize: 0x0
+    IATRVA: 0x162260
+    IATSize: 0xC60
+    DelayImportDescriptorRVA: 0x0
+    DelayImportDescriptorSize: 0x0
+    CLRRuntimeHeaderRVA: 0x0
+    CLRRuntimeHeaderSize: 0x0
+    ReservedRVA: 0x0
+    ReservedSize: 0x0
+  }
+}
+DOSHeader {
+  Magic: MZ
+  UsedBytesInTheLastPage: 120
+  FileSizeInPages: 1
+  NumberOfRelocationItems: 0
+  HeaderSizeInParagraphs: 4
+  MinimumExtraParagraphs: 0
+  MaximumExtraParagraphs: 0
+  InitialRelativeSS: 0
+  InitialSP: 0
+  Checksum: 0
+  InitialIP: 0
+  InitialRelativeCS: 0
+  AddressOfRelocationTable: 64
+  OverlayNumber: 0
+  OEMid: 0
+  OEMinfo: 0
+  AddressOfNewExeHeader: 120
+}
+Import {
+  Name: d2d1.dll
+  ImportLookupTableRVA: 0x161600
+  ImportAddressTableRVA: 0x162260
+  Symbol: D2D1CreateFactory (0)
+}
+Import {
+  Name: DWrite.dll
+  ImportLookupTableRVA: 0x161610
+  ImportAddressTableRVA: 0x162270
+  Symbol: DWriteCreateFactory (0)
+}
+Import {
+  Name: dwmapi.dll
+  ImportLookupTableRVA: 0x161620
+  ImportAddressTableRVA: 0x162280
+  Symbol: DwmSetWindowAttribute (0)
+}
+Import {
+  Name: COMCTL32.dll
+  ImportLookupTableRVA: 0x161630
+  ImportAddressTableRVA: 0x162290
+  Symbol: DefSubclassProc (0)
+  Symbol: InitCommonControlsEx (0)
+  Symbol: RemoveWindowSubclass (0)
+  Symbol: SetWindowSubclass (0)
+}
+Import {
+  Name: comdlg32.dll
+  ImportLookupTableRVA: 0x161658
+  ImportAddressTableRVA: 0x1622B8
+  Symbol: CommDlgExtendedError (0)
+  Symbol: GetOpenFileNameW (0)
+  Symbol: GetSaveFileNameW (0)
+}
+Import {
+  Name: SHELL32.dll
+  ImportLookupTableRVA: 0x161678
+  ImportAddressTableRVA: 0x1622D8
+  Symbol: CommandLineToArgvW (0)
+  Symbol: SHGetKnownFolderPath (0)
+  Symbol: Shell_NotifyIconW (0)
+}
+Import {
+  Name: USER32.dll
+  ImportLookupTableRVA: 0x161698
+  ImportAddressTableRVA: 0x1622F8
+  Symbol: AppendMenuW (0)
+  Symbol: BeginPaint (0)
+  Symbol: ChildWindowFromPointEx (0)
+  Symbol: CreatePopupMenu (0)
+  Symbol: CreateWindowExW (0)
+  Symbol: DefWindowProcW (0)
+  Symbol: DestroyIcon (0)
+  Symbol: DestroyMenu (0)
+  Symbol: DestroyWindow (0)
+  Symbol: DispatchMessageW (0)
+  Symbol: DrawTextW (0)
+  Symbol: EnableWindow (0)
+  Symbol: EndPaint (0)
+  Symbol: FillRect (0)
+  Symbol: GetCapture (0)
+  Symbol: GetClientRect (0)
+  Symbol: GetCursorPos (0)
+  Symbol: GetDC (0)
+  Symbol: GetDlgCtrlID (0)
+  Symbol: GetDpiForWindow (0)
+  Symbol: GetFocus (0)
+  Symbol: GetForegroundWindow (0)
+  Symbol: GetKeyState (0)
+  Symbol: GetMessageW (0)
+  Symbol: GetMonitorInfoW (0)
+  Symbol: GetSysColor (0)
+  Symbol: GetSysColorBrush (0)
+  Symbol: GetSystemMetrics (0)
+  Symbol: GetWindowLongPtrW (0)
+  Symbol: GetWindowTextLengthW (0)
+  Symbol: GetWindowTextW (0)
+  Symbol: GetWindowThreadProcessId (0)
+  Symbol: InvalidateRect (0)
+  Symbol: IsDialogMessageW (0)
+  Symbol: IsIconic (0)
+  Symbol: IsWindow (0)
+  Symbol: IsWindowEnabled (0)
+  Symbol: IsWindowVisible (0)
+  Symbol: IsZoomed (0)
+  Symbol: KillTimer (0)
+  Symbol: LoadCursorW (0)
+  Symbol: LoadImageW (0)
+  Symbol: MessageBoxW (0)
+  Symbol: MonitorFromWindow (0)
+  Symbol: PostMessageW (0)
+  Symbol: PostQuitMessage (0)
+  Symbol: RegisterClassExW (0)
+  Symbol: RegisterWindowMessageW (0)
+  Symbol: ReleaseCapture (0)
+  Symbol: ReleaseDC (0)
+  Symbol: ScreenToClient (0)
+  Symbol: SendMessageW (0)
+  Symbol: SetCapture (0)
+  Symbol: SetClassLongPtrW (0)
+  Symbol: SetFocus (0)
+  Symbol: SetForegroundWindow (0)
+  Symbol: SetProcessDpiAwarenessContext (0)
+  Symbol: SetTimer (0)
+  Symbol: SetWindowLongPtrW (0)
+  Symbol: SetWindowPos (0)
+  Symbol: SetWindowTextW (0)
+  Symbol: ShowWindow (0)
+  Symbol: SystemParametersInfoW (0)
+  Symbol: TrackMouseEvent (0)
+  Symbol: TrackPopupMenuEx (0)
+  Symbol: TranslateMessage (0)
+  Symbol: UpdateWindow (0)
+}
+Import {
+  Name: GDI32.dll
+  ImportLookupTableRVA: 0x1618B8
+  ImportAddressTableRVA: 0x162518
+  Symbol: CreateFontW (0)
+  Symbol: CreateSolidBrush (0)
+  Symbol: DeleteObject (0)
+  Symbol: SetBkColor (0)
+  Symbol: SetBkMode (0)
+  Symbol: SetTextColor (0)
+}
+Import {
+  Name: ole32.dll
+  ImportLookupTableRVA: 0x1618F0
+  ImportAddressTableRVA: 0x162550
+  Symbol: CoCreateInstance (0)
+  Symbol: CoGetApartmentType (0)
+  Symbol: CoInitializeEx (0)
+  Symbol: CoTaskMemFree (0)
+  Symbol: CoUninitialize (0)
+}
+Import {
+  Name: ADVAPI32.dll
+  ImportLookupTableRVA: 0x161920
+  ImportAddressTableRVA: 0x162580
+  Symbol: RegCloseKey (0)
+  Symbol: RegCreateKeyExW (0)
+  Symbol: RegDeleteValueW (0)
+  Symbol: RegGetValueW (0)
+  Symbol: RegOpenKeyExW (0)
+  Symbol: RegSetValueExW (0)
+}
+Import {
+  Name: CRYPT32.dll
+  ImportLookupTableRVA: 0x161958
+  ImportAddressTableRVA: 0x1625B8
+  Symbol: CryptProtectData (0)
+  Symbol: CryptUnprotectData (0)
+}
+Import {
+  Name: bcrypt.dll
+  ImportLookupTableRVA: 0x161970
+  ImportAddressTableRVA: 0x1625D0
+  Symbol: BCryptCloseAlgorithmProvider (0)
+  Symbol: BCryptCreateHash (0)
+  Symbol: BCryptDestroyHash (0)
+  Symbol: BCryptFinishHash (0)
+  Symbol: BCryptGenRandom (0)
+  Symbol: BCryptGetProperty (0)
+  Symbol: BCryptHashData (0)
+  Symbol: BCryptOpenAlgorithmProvider (0)
+}
+Import {
+  Name: WINUSB.DLL
+  ImportLookupTableRVA: 0x1619B8
+  ImportAddressTableRVA: 0x162618
+  Symbol: WinUsb_Free (0)
+  Symbol: WinUsb_GetCurrentAlternateSetting (0)
+  Symbol: WinUsb_GetOverlappedResult (0)
+  Symbol: WinUsb_Initialize (0)
+  Symbol: WinUsb_QueryInterfaceSettings (0)
+  Symbol: WinUsb_QueryPipe (0)
+  Symbol: WinUsb_ReadPipe (0)
+  Symbol: WinUsb_SetPipePolicy (0)
+  Symbol: WinUsb_WritePipe (0)
+}
+Import {
+  Name: WINHTTP.dll
+  ImportLookupTableRVA: 0x161A08
+  ImportAddressTableRVA: 0x162668
+  Symbol: WinHttpCloseHandle (0)
+  Symbol: WinHttpConnect (0)
+  Symbol: WinHttpCrackUrl (0)
+  Symbol: WinHttpOpen (0)
+  Symbol: WinHttpOpenRequest (0)
+  Symbol: WinHttpQueryDataAvailable (0)
+  Symbol: WinHttpQueryHeaders (0)
+  Symbol: WinHttpReadData (0)
+  Symbol: WinHttpReceiveResponse (0)
+  Symbol: WinHttpSendRequest (0)
+  Symbol: WinHttpSetOption (0)
+  Symbol: WinHttpSetTimeouts (0)
+}
+Import {
+  Name: SETUPAPI.dll
+  ImportLookupTableRVA: 0x161A70
+  ImportAddressTableRVA: 0x1626D0
+  Symbol: SetupDiDestroyDeviceInfoList (0)
+  Symbol: SetupDiEnumDeviceInterfaces (0)
+  Symbol: SetupDiGetClassDevsW (0)
+  Symbol: SetupDiGetDeviceInterfaceDetailW (0)
+  Symbol: SetupDiGetDeviceRegistryPropertyW (0)
+}
+Import {
+  Name: VERSION.dll
+  ImportLookupTableRVA: 0x161AA0
+  ImportAddressTableRVA: 0x162700
+  Symbol: GetFileVersionInfoSizeW (0)
+  Symbol: GetFileVersionInfoW (0)
+  Symbol: VerQueryValueW (0)
+}
+Import {
+  Name: UxTheme.dll
+  ImportLookupTableRVA: 0x161AC0
+  ImportAddressTableRVA: 0x162720
+  Symbol: SetWindowTheme (0)
+}
+Import {
+  Name: KERNEL32.dll
+  ImportLookupTableRVA: 0x161AD0
+  ImportAddressTableRVA: 0x162730
+  Symbol: AcquireSRWLockExclusive (0)
+  Symbol: AreFileApisANSI (0)
+  Symbol: CancelIoEx (0)
+  Symbol: CloseHandle (0)
+  Symbol: CompareStringOrdinal (0)
+  Symbol: CreateDirectoryW (0)
+  Symbol: CreateEventW (0)
+  Symbol: CreateFileW (0)
+  Symbol: CreateHardLinkW (0)
+  Symbol: CreateSymbolicLinkW (0)
+  Symbol: DeleteCriticalSection (0)
+  Symbol: DeleteFileW (0)
+  Symbol: DeviceIoControl (0)
+  Symbol: EnterCriticalSection (0)
+  Symbol: FindClose (0)
+  Symbol: FindFirstFileW (0)
+  Symbol: FindNextFileW (0)
+  Symbol: FindResourceW (0)
+  Symbol: FlsAlloc (0)
+  Symbol: FlsGetValue (0)
+  Symbol: FlsSetValue (0)
+  Symbol: FlushFileBuffers (0)
+  Symbol: FormatMessageA (0)
+  Symbol: FormatMessageW (0)
+  Symbol: FreeLibrary (0)
+  Symbol: GetACP (0)
+  Symbol: GetActiveProcessorCount (0)
+  Symbol: GetCommandLineW (0)
+  Symbol: GetCurrentDirectoryW (0)
+  Symbol: GetCurrentThreadId (0)
+  Symbol: GetDiskFreeSpaceExW (0)
+  Symbol: GetFileAttributesW (0)
+  Symbol: GetFileInformationByHandle (0)
+  Symbol: GetFileInformationByHandleEx (0)
+  Symbol: GetFileSizeEx (0)
+  Symbol: GetFinalPathNameByHandleW (0)
+  Symbol: GetLastError (0)
+  Symbol: GetLocalTime (0)
+  Symbol: GetLocaleInfoEx (0)
+  Symbol: GetModuleFileNameW (0)
+  Symbol: GetModuleHandleW (0)
+  Symbol: GetProcAddress (0)
+  Symbol: GetStartupInfoW (0)
+  Symbol: GetSystemTime (0)
+  Symbol: GetSystemTimeAsFileTime (0)
+  Symbol: GetTempPathW (0)
+  Symbol: GetThreadId (0)
+  Symbol: GetTickCount64 (0)
+  Symbol: GetUserDefaultUILanguage (0)
+  Symbol: InitOnceExecuteOnce (0)
+  Symbol: InitializeCriticalSection (0)
+  Symbol: LeaveCriticalSection (0)
+  Symbol: LoadLibraryExW (0)
+  Symbol: LoadResource (0)
+  Symbol: LocalFree (0)
+  Symbol: LockResource (0)
+  Symbol: MoveFileExW (0)
+  Symbol: MultiByteToWideChar (0)
+  Symbol: OutputDebugStringW (0)
+  Symbol: QueryPerformanceCounter (0)
+  Symbol: QueryPerformanceFrequency (0)
+  Symbol: RaiseException (0)
+  Symbol: ReadFile (0)
+  Symbol: ReleaseSRWLockExclusive (0)
+  Symbol: ReplaceFileW (0)
+  Symbol: ResetEvent (0)
+  Symbol: RtlCaptureContext (0)
+  Symbol: RtlLookupFunctionEntry (0)
+  Symbol: RtlRestoreContext (0)
+  Symbol: RtlUnwindEx (0)
+  Symbol: RtlVirtualUnwind (0)
+  Symbol: SetCurrentDirectoryW (0)
+  Symbol: SetEndOfFile (0)
+  Symbol: SetEvent (0)
+  Symbol: SetFileAttributesW (0)
+  Symbol: SetFileInformationByHandle (0)
+  Symbol: SetFilePointerEx (0)
+  Symbol: SetFileTime (0)
+  Symbol: SetLastError (0)
+  Symbol: SetUnhandledExceptionFilter (0)
+  Symbol: SizeofResource (0)
+  Symbol: Sleep (0)
+  Symbol: SleepConditionVariableSRW (0)
+  Symbol: SwitchToThread (0)
+  Symbol: TlsAlloc (0)
+  Symbol: TlsFree (0)
+  Symbol: TlsGetValue (0)
+  Symbol: TlsSetValue (0)
+  Symbol: TryAcquireSRWLockExclusive (0)
+  Symbol: TryEnterCriticalSection (0)
+  Symbol: VirtualLock (0)
+  Symbol: VirtualProtect (0)
+  Symbol: VirtualQuery (0)
+  Symbol: VirtualUnlock (0)
+  Symbol: WaitForMultipleObjects (0)
+  Symbol: WaitForSingleObjectEx (0)
+  Symbol: WakeAllConditionVariable (0)
+  Symbol: WakeConditionVariable (0)
+  Symbol: WideCharToMultiByte (0)
+  Symbol: WriteFile (0)
+  Symbol: lstrcpynW (0)
+}
+Import {
+  Name: api-ms-win-crt-stdio-l1-1-0.dll
+  ImportLookupTableRVA: 0x161E00
+  ImportAddressTableRVA: 0x162A60
+  Symbol: __acrt_iob_func (0)
+  Symbol: __p__commode (0)
+  Symbol: __p__fmode (0)
+  Symbol: __stdio_common_vfprintf (0)
+  Symbol: __stdio_common_vfwprintf (0)
+  Symbol: __stdio_common_vswprintf (0)
+  Symbol: _close (0)
+  Symbol: _fseeki64 (0)
+  Symbol: _ftelli64 (0)
+  Symbol: _get_osfhandle (0)
+  Symbol: _wfopen (0)
+  Symbol: _wopen (0)
+  Symbol: fclose (0)
+  Symbol: fflush (0)
+  Symbol: fopen (0)
+  Symbol: fputc (0)
+  Symbol: fputwc (0)
+  Symbol: fread (0)
+  Symbol: fseek (0)
+  Symbol: fwrite (0)
+  Symbol: getc (0)
+  Symbol: setbuf (0)
+  Symbol: setvbuf (0)
+  Symbol: ungetc (0)
+}
+Import {
+  Name: api-ms-win-crt-string-l1-1-0.dll
+  ImportLookupTableRVA: 0x161EC8
+  ImportAddressTableRVA: 0x162B28
+  Symbol: _iswalpha_l (0)
+  Symbol: _iswcntrl_l (0)
+  Symbol: _iswdigit_l (0)
+  Symbol: _iswlower_l (0)
+  Symbol: _iswprint_l (0)
+  Symbol: _iswpunct_l (0)
+  Symbol: _iswspace_l (0)
+  Symbol: _iswupper_l (0)
+  Symbol: _iswxdigit_l (0)
+  Symbol: _strcoll_l (0)
+  Symbol: _strdup (0)
+  Symbol: _strxfrm_l (0)
+  Symbol: _tolower_l (0)
+  Symbol: _toupper_l (0)
+  Symbol: _towlower_l (0)
+  Symbol: _towupper_l (0)
+  Symbol: _wcscoll_l (0)
+  Symbol: _wcsxfrm_l (0)
+  Symbol: isdigit (0)
+  Symbol: isspace (0)
+  Symbol: isxdigit (0)
+  Symbol: mbrlen (0)
+  Symbol: memset (0)
+  Symbol: strcmp (0)
+  Symbol: strlen (0)
+  Symbol: strncmp (0)
+  Symbol: strnlen (0)
+  Symbol: tolower (0)
+  Symbol: toupper (0)
+  Symbol: towlower (0)
+  Symbol: towupper (0)
+  Symbol: wcscmp (0)
+  Symbol: wcscpy (0)
+  Symbol: wcslen (0)
+  Symbol: wcsncmp (0)
+  Symbol: wcsnlen (0)
+}
+Import {
+  Name: api-ms-win-crt-runtime-l1-1-0.dll
+  ImportLookupTableRVA: 0x161FF0
+  ImportAddressTableRVA: 0x162C50
+  Symbol: __p___argc (0)
+  Symbol: __p___wargv (0)
+  Symbol: __p__wcmdln (0)
+  Symbol: __sys_nerr (0)
+  Symbol: _assert (0)
+  Symbol: _beginthreadex (0)
+  Symbol: _cexit (0)
+  Symbol: _configure_wide_argv (0)
+  Symbol: _crt_atexit (0)
+  Symbol: _errno (0)
+  Symbol: _exit (0)
+  Symbol: _fpreset (0)
+  Symbol: _initialize_wide_environment (0)
+  Symbol: _initterm (0)
+  Symbol: _initterm_e (0)
+  Symbol: _register_thread_local_exe_atexit_callback (0)
+  Symbol: _seh_filter_exe (0)
+  Symbol: _set_app_type (0)
+  Symbol: _set_invalid_parameter_handler (0)
+  Symbol: abort (0)
+  Symbol: exit (0)
+  Symbol: strerror (0)
+  Symbol: strerror_s (0)
+}
+Import {
+  Name: api-ms-win-crt-locale-l1-1-0.dll
+  ImportLookupTableRVA: 0x1620B0
+  ImportAddressTableRVA: 0x162D10
+  Symbol: ___lc_codepage_func (0)
+  Symbol: ___mb_cur_max_func (0)
+  Symbol: __pctype_func (0)
+  Symbol: _configthreadlocale (0)
+  Symbol: _create_locale (0)
+  Symbol: _free_locale (0)
+  Symbol: localeconv (0)
+  Symbol: setlocale (0)
+}
+Import {
+  Name: api-ms-win-crt-math-l1-1-0.dll
+  ImportLookupTableRVA: 0x1620F8
+  ImportAddressTableRVA: 0x162D58
+  Symbol: __setusermatherr (0)
+  Symbol: _fdopen (0)
+  Symbol: floorf (0)
+}
+Import {
+  Name: api-ms-win-crt-heap-l1-1-0.dll
+  ImportLookupTableRVA: 0x162118
+  ImportAddressTableRVA: 0x162D78
+  Symbol: _aligned_free (0)
+  Symbol: _aligned_malloc (0)
+  Symbol: _set_new_mode (0)
+  Symbol: calloc (0)
+  Symbol: free (0)
+  Symbol: malloc (0)
+  Symbol: realloc (0)
+}
+Import {
+  Name: api-ms-win-crt-private-l1-1-0.dll
+  ImportLookupTableRVA: 0x162158
+  ImportAddressTableRVA: 0x162DB8
+  Symbol: __intrinsic_setjmp (0)
+  Symbol: longjmp (0)
+  Symbol: memchr (0)
+  Symbol: memcmp (0)
+  Symbol: memcpy (0)
+  Symbol: memmove (0)
+}
+Import {
+  Name: api-ms-win-crt-convert-l1-1-0.dll
+  ImportLookupTableRVA: 0x162190
+  ImportAddressTableRVA: 0x162DF0
+  Symbol: _strtod_l (0)
+  Symbol: mbrtowc (0)
+  Symbol: mbsrtowcs (0)
+  Symbol: strtol (0)
+  Symbol: strtoll (0)
+  Symbol: strtoul (0)
+  Symbol: strtoull (0)
+  Symbol: wcrtomb (0)
+  Symbol: wcrtomb_s (0)
+  Symbol: wcstod (0)
+  Symbol: wcstof (0)
+  Symbol: wcstol (0)
+  Symbol: wcstoll (0)
+  Symbol: wcstoul (0)
+  Symbol: wcstoull (0)
+}
+Import {
+  Name: api-ms-win-crt-time-l1-1-0.dll
+  ImportLookupTableRVA: 0x162210
+  ImportAddressTableRVA: 0x162E70
+  Symbol: _strftime_l (0)
+}
+Import {
+  Name: api-ms-win-crt-multibyte-l1-1-0.dll
+  ImportLookupTableRVA: 0x162220
+  ImportAddressTableRVA: 0x162E80
+  Symbol: _mbtowc_l (0)
+}
+Import {
+  Name: api-ms-win-crt-environment-l1-1-0.dll
+  ImportLookupTableRVA: 0x162230
+  ImportAddressTableRVA: 0x162E90
+  Symbol: __p__wenviron (0)
+  Symbol: getenv (0)
+}
+Import {
+  Name: api-ms-win-crt-filesystem-l1-1-0.dll
+  ImportLookupTableRVA: 0x162248
+  ImportAddressTableRVA: 0x162EA8
+  Symbol: _lock_file (0)
+  Symbol: _unlock_file (0)
+}

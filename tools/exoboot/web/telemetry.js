@@ -42,16 +42,27 @@
     if(!finite.length)return;
     const min=Math.min(...finite.map(s=>s.value)),max=Math.max(...finite.map(s=>s.value));
     const span=Math.max(max-min,Math.abs(max)*0.02,0.01), low=min-(span-(max-min))/2;
+    // Preserve gaps in unavailable samples for both the trace and its fill.
+    const segments=[];let segment=[];
+    for(let i=0;i<samples.length;i++){
+      if(!Number.isFinite(samples[i].value)){if(segment.length)segments.push(segment);segment=[];continue;}
+      segment.push([4+i*(w-8)/Math.max(1,samples.length-1),h-5-(samples[i].value-low)*(h-10)/span]);
+    }
+    if(segment.length)segments.push(segment);
+    ctx.fillStyle=theme.getPropertyValue("--graph-fill").trim()||theme.getPropertyValue("--active").trim();
+    for(const points of segments){
+      if(points.length<2)continue;
+      ctx.beginPath();ctx.moveTo(points[0][0],h-5);
+      for(const [x,y]of points)ctx.lineTo(x,y);
+      ctx.lineTo(points[points.length-1][0],h-5);ctx.closePath();ctx.fill();
+    }
     ctx.strokeStyle=theme.getPropertyValue("--border").trim();ctx.lineWidth=1;ctx.beginPath();
     for(let i=1;i<4;i++){const y=i*h/4;ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.stroke();
-    ctx.strokeStyle=theme.getPropertyValue("--mint").trim();ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;
-    ctx.beginPath();let previous=false;
-    for(let i=0;i<samples.length;i++){
-      const s=samples[i],x=4+i*(w-8)/Math.max(1,samples.length-1);
-      if(!Number.isFinite(s.value)){previous=false;continue}
-      const y=h-5-(s.value-low)*(h-10)/span;
-      if(previous)ctx.lineTo(x,y);else ctx.moveTo(x,y);
-      previous=true;
+    ctx.strokeStyle=theme.getPropertyValue("--graph-line").trim()||theme.getPropertyValue("--mint").trim();
+    ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;ctx.beginPath();
+    for(const points of segments){
+      ctx.moveTo(points[0][0],points[0][1]);
+      for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
     }
     ctx.stroke();
     const last=samples[samples.length-1];

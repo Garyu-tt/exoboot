@@ -1,0 +1,103 @@
+{
+  "format": 1,
+  "scope": "Selected public source-review and synthetic validation evidence; excludes private transport, Windows profiles and browser stderr",
+  "published_base_commit": "aaa0acc8e060c3acb1d8448ba2ee458674650e17",
+  "published_base_tree": "f02bb8a61d99320a084a8dba1ee5c11a489d2be9",
+  "source_freeze_sha256": "50c4c8b277f77de435c2faac08fec47d6c9638fc071ec5746039e8ef07cb0e38",
+  "entries": [
+    {
+      "path": "host-import-provenance.json",
+      "original_artifact": "host-import-provenance.json",
+      "original_bytes": 2485,
+      "original_sha256": "7f1249d90c32ffd20cd745fa81f1f1064c5deb6ca47974f80456239bacc12773",
+      "public_bytes": 2485,
+      "public_sha256": "7f1249d90c32ffd20cd745fa81f1f1064c5deb6ca47974f80456239bacc12773",
+      "treatment": "byte-exact",
+      "changes": []
+    },
+    {
+      "path": "host-source-freeze.json",
+      "original_artifact": "host-source-freeze.json",
+      "original_bytes": 3864,
+      "original_sha256": "50c4c8b277f77de435c2faac08fec47d6c9638fc071ec5746039e8ef07cb0e38",
+      "public_bytes": 3864,
+      "public_sha256": "50c4c8b277f77de435c2faac08fec47d6c9638fc071ec5746039e8ef07cb0e38",
+      "treatment": "byte-exact",
+      "changes": []
+    },
+    {
+      "path": "HOST_SOURCE_REVIEW.md",
+      "original_artifact": "HOST_SOURCE_REVIEW.md",
+      "original_bytes": 8681,
+      "original_sha256": "e147e6180d8a6b99742437951d252e02fe95bcebe01433f0fe07cd7e4cda34a3",
+      "public_bytes": 8681,
+      "public_sha256": "e147e6180d8a6b99742437951d252e02fe95bcebe01433f0fe07cd7e4cda34a3",
+      "treatment": "byte-exact",
+      "changes": []
+    },
+    {
+      "path": "HOST_PEER_REVIEW.md",
+      "original_artifact": "HOST_PEER_REVIEW.md",
+      "original_bytes": 3779,
+      "original_sha256": "542dd2840f7d63fe6ccb084d1c3235a511d82321ab5baf5862dc2bd723849056",
+      "public_bytes": 3779,
+      "public_sha256": "542dd2840f7d63fe6ccb084d1c3235a511d82321ab5baf5862dc2bd723849056",
+      "treatment": "byte-exact",
+      "changes": []
+    },
+    {
+      "path": "HOST_VALIDATION.md",
+      "original_artifact": "HOST_VALIDATION.md",
+      "original_bytes": 4596,
+      "original_sha256": "891129d13b8e240444d35372dbb7764ddfaaafa089634a0911b56fe726bd348d",
+      "public_bytes": 4675,
+      "public_sha256": "69fd341e5c623045acd94cb8f34414d84909bc5a092398d9390e51b5affa5c5a",
+      "treatment": "portability-only adaptation",
+      "changes": [
+        "Document portable runner output argument and repository-root command guide; validation facts unchanged"
+      ]
+    },
+    {
+      "path": "host-regressions.json",
+      "original_artifact": "host-regressions.json",
+      "original_bytes": 1438,
+      "original_sha256": "b6e8e22dc6348c46326dd70e180c2760e69c6a2f65ba62fb3b7a8a705b7fb79a",
+      "public_bytes": 1438,
+      "public_sha256": "b6e8e22dc6348c46326dd70e180c2760e69c6a2f65ba62fb3b7a8a705b7fb79a",
+      "treatment": "byte-exact",
+      "changes": []
+    },
+    {
+      "path": "host-regressions.log",
+      "original_artifact": "host-regressions.log",
+      "original_bytes": 9561,
+      "original_sha256": "099381b901b031202fc91dddb77e22b7b94eb1420feede059f3fc0c8a106ac1f",
+      "public_bytes": 9561,
+      "public_sha256": "099381b901b031202fc91dddb77e22b7b94eb1420feede059f3fc0c8a106ac1f",
+      "treatment": "byte-exact",
+      "changes": []
+    },
+    {
+      "path": "run_host_regressions.py",
+      "original_artifact": "run_host_regressions.py",
+      "original_bytes": 3924,
+      "original_sha256": "f5875ea2d339ec97b0066f3c9dd41e01281859e5f4e4aaf3228cc8eff6e63c46",
+      "public_bytes": 4197,
+      "public_sha256": "62e51d9dd7e78d45f770617582d79bf6629f5ed46d79f571cef6fe0822646833",
+      "treatment": "portability-only adaptation",
+      "changes": [
+        "Resolve source root from published review/host location; no workspace directory dependency",
+        "Require a new caller-selected --output directory so reproduction cannot overwrite the published receipts",
+        "Test modules, source-pin checks, deadlines and result schema unchanged"
+      ]
+    }
+  ],
+  "new_public_documents": [
+    {
+      "path": "VALIDATE.md",
+      "bytes": 3745,
+      "sha256": "a83705d0d6c6ac3452cdc215f710c97af8112bd5265b8e7d121677f9bff61663",
+      "role": "repository-root reproduction/source review or evidence index; no new execution"
+    }
+  ]
+}

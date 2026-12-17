@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "gate": "R20_CONNECT",
+  "gate": "R20_CONNECT_R03",
   "status": "PASS_SOURCE_REVIEW",
-  "recorded_utc": "2026-12-17T03:52:21.304383+00:00",
+  "recorded_utc": "2026-12-17T04:46:29.596851+00:00",
   "project": "Exoboot Connect 0.1.0",
-  "source_base_commit": "46b741f4f51efd6525c22e1aa53caa2538a34815",
-  "authorization": "Parent/root explicitly authorized isolated mirbi-linux Windows x64 compilation after verification of this 22-file freeze and independent reviews. No device/Windows execution authorized by this gate.",
+  "source_base_commit": "aaa0acc8e060c3acb1d8448ba2ee458674650e17",
+  "authorization": "Two clean builds on mirbi-linux, no Windows execution or physical device action.",
   "freeze": {
-    "path": "tools/exoboot/connect/review/source-freeze.json",
-    "sha256": "4ae7cc581b395e1779b0d04fbf53a746186bb1c23484f4714e0bb98d352e50b6"
+    "path": "tools/exoboot/connect/review/source-freeze-r03.json",
+    "sha256": "8238939fae8d6c271333d17f65131576a45bd58ae66ff0078a9f5f133e0e594a"
   },
   "file_count": 22,
-  "file_set_digest": "8850fd3dad94bfaec357e2ef25b0d88d5003d2a87bc46a041c1e89353fa72aae",
+  "file_set_digest": "0c3774809bf5e0d661542d61e17dab372b11829df98c05df88c7181fcb77f6be",
   "files": {
     "tools/exoboot/connect/CMakeLists.txt": {
       "bytes": 2417,
@@ -74,8 +74,8 @@
       "sha256": "cf7dc8739a900fc3f1d0366c9263de2be7b6c147a763e3316ce619e1150b4aac"
     },
     "tools/exoboot/connect/src/app.cpp": {
-      "bytes": 77131,
-      "sha256": "f8ff8ee52e3f026f67bbae10dfe814e72a567ed38a5f7a66b81eb274263cc915"
+      "bytes": 77805,
+      "sha256": "00b9f2345f019c2e4e03daafe2488c71c587c96292b50449afa84f8252058ed4"
     },
     "tools/exoboot/connect/src/core.cpp": {
       "bytes": 13537,
@@ -147,6 +147,21 @@
       "path": "tools/exoboot/connect/review/CONNECT_POPUP_PEER_REVIEW.md",
       "sha256": "4661e9ff445718ccb8729608e3b9caa1919c0ba07b204490983d418fabc89f8a",
       "kind": "independent native-list transaction/source review"
+    },
+    {
+      "path": "tools/exoboot/connect/review/R03_SOURCE_REVIEW.md",
+      "sha256": "c03ba278a460a496e82a3075b199521ac16d955e294a8f2858f1723437d1d3ca",
+      "kind": "R03 scoped source review"
+    },
+    {
+      "path": "tools/exoboot/connect/review/R03_PEER_REVIEW_DESKTOP.md",
+      "sha256": "3ac947272fbcfbef66dca0d7dec614ade6606ff22694f57cc7f1aad1214752b7",
+      "kind": "R03 scoped source review"
+    },
+    {
+      "path": "tools/exoboot/connect/review/R03_ROOT_SOURCE_REVIEW.md",
+      "sha256": "3e74af93f962b3cb2e19a8732250b0dd3963c1b64de9bd90b13cf58d76fd2dae",
+      "kind": "R03 scoped source review"
     }
   ],
   "closed_findings": [
@@ -155,7 +170,9 @@
     "Native Button HWND semantic caption names; separate unchanged symbol painting; resize and tray recreation name refresh.",
     "Open native ComboBox owns Escape before application close; original native message dispatch exactly once.",
     "Observer updates no longer rebind HWND selection/layout during an open native dropdown.",
-    "Native open-list draft commits only on SELENDOK after close; Cancel and late SELCHANGE cannot persist cancelled draft."
+    "Native open-list draft commits only on SELENDOK after close; Cancel and late SELCHANGE cannot persist cancelled draft.",
+    "R03 native LISTBOX bounds match the actual available body viewport.",
+    "R03 tray menu uses the exact own notification icon rectangle, with cursor fallback."
   ],
   "compile_started_at_record": false,
   "runtime_tests_passed": false,
@@ -164,7 +181,9 @@
     "Actual Windows must confirm both dropdowns stay open across observer updates, Cancel restores selection, explicit commit and Tab work.",
     "No physical device, live gateway or taskbar/OS setting qualification is established by a source gate."
   ],
-  "parent_source_approval": "Root reviewed exact f8ff8ee5 presentation delta and independent popup review. Isolated attempts05/06 server build authorized after every frozen input and review hash passes.",
-  "supersedes_gate_sha256": "9d2561bc14aa3e6afef22cf156aebd27d152be3f0c46bd36bca1fe2b0baae991",
-  "file_set_digest_format": "SHA-256 of UTF-8 JSON(files, sort_keys=True, separators=(comma,colon))"
+  "parent_source_approval": "Exact R03 root and independent desktop source approval; isolated Linux cross-build only.",
+  "supersedes_gate_sha256": "c12568163efe5cc3ed9a536cd20192498698df71a9074805ff0a19d5d93e88bb",
+  "file_set_digest_format": "SHA-256 of UTF-8 JSON(files, sort_keys=True, separators=(comma,colon))",
+  "approval_receipt_sha256": "3e74af93f962b3cb2e19a8732250b0dd3963c1b64de9bd90b13cf58d76fd2dae",
+  "independent_review_sha256": "3ac947272fbcfbef66dca0d7dec614ade6606ff22694f57cc7f1aad1214752b7"
 }

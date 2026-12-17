@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "project": "connect",
+  "source_base_tree": "f02bb8a61d99320a084a8dba1ee5c11a489d2be9",
+  "source_inputs": {
+    "DEPENDENCIES.lock.json": {
+      "bytes": 1294,
+      "sha256": "4f2b6153d72eb4163e6752f1aa9a16020557faa3c72ecc39c8525cc408a35d57"
+    },
+    "native-ux-fixes.patch": {
+      "bytes": 9736,
+      "sha256": "20845b9376302ed195ec01b8bd7011bfc4d6f551f67a525b2730dcc8f77d5e9c"
+    },
+    "reproduce_server_build_r02.py": {
+      "bytes": 4758,
+      "sha256": "575fdb0814415a95abd4d7f63cd44523b69693f2668823581818042bbb0aeae5"
+    },
+    "run_native_build.py": {
+      "bytes": 5752,
+      "sha256": "d9afd39210cfeac63aa14c8a8f8fb84094ebae2bdf79fe66605a8edb462af16e"
+    },
+    "source/design/exoboot-ui-r02/generated/tokens.h": {
+      "bytes": 725,
+      "sha256": "ba36e26d90e723ef2d1e050093abb387855f0b54a2211824acc0c267646b5b04"
+    },
+    "source/design/exoboot-ui-r02/generated/vectors.h": {
+      "bytes": 218923,
+      "sha256": "afc44f6e335f329d845eb01dbda647ef4b79c54aac4d084642c0d20fd225cfdc"
+    },
+    "source/design/exoboot-ui-r02/windows/vector_d2d.hpp": {
+      "bytes": 5459,
+      "sha256": "7404f46d8418ea329212b7ff99e0b678e35ec8df7dac24d9c065ee014367bcf9"
+    },
+    "source/tools/exoboot/connect/CMakeLists.txt": {
+      "bytes": 2417,
+      "sha256": "917d401e9563430f79b8152f770538cd41a0bb6e81d15db25725a0e5646e9c3e"
+    },
+    "source/tools/exoboot/connect/LICENSES.md": {
+      "bytes": 1594,
+      "sha256": "fe2e2ecfadda3ddb8fa3c1b4fc033e2e85f214af079edc4d50b036a5ef7961bb"
+    },
+    "source/tools/exoboot/connect/LIMITATIONS.md": {
+      "bytes": 4185,
+      "sha256": "2392d17b914515605a8413af14a16cea2c8675ca6cd31ddcf20f0ad88c2b4efe"
+    },
+    "source/tools/exoboot/connect/README.md": {
+      "bytes": 10166,
+      "sha256": "8f1aa487b348853b0c953528668a4e6d7659fe2e4453f08115b98a4d7c44aef3"
+    },
+    "source/tools/exoboot/connect/assets/connect-icon.json": {
+      "bytes": 512,
+      "sha256": "7d8df1bf18d595cf615de0ceca5dfef2a246fd88bf6c5091213e326c93791b53"
+    },
+    "source/tools/exoboot/connect/assets/connect.ico": {
+      "bytes": 4201,
+      "sha256": "536eeb46a31aa4f601173ccc8aaf69d0526e402864a185743033a7f56036484d"
+    },
+    "source/tools/exoboot/connect/assets/connect.svg": {
+      "bytes": 472,
+      "sha256": "12f9beb0bbcfc44cbe7f60c7310abcbd3e3f1c5c5de376c052bd3801e9713429"
+    },
+    "source/tools/exoboot/connect/cmake/mingw-x64.cmake": {
+      "bytes": 819,
+      "sha256": "fca9e880a2ec6ba443628a2b99b368eb5b93df9616c1c0a38529fa3599e05f83"
+    },
+    "source/tools/exoboot/connect/include/connect/core.hpp": {
+      "bytes": 3246,
+      "sha256": "5cf09fe78ae1e8505998e45eed11629c38d5d6c3318938647f217fdcd0d7a432"
+    },
+    "source/tools/exoboot/connect/include/connect/windows.hpp": {
+      "bytes": 1416,
+      "sha256": "3d8246ec7f47d5bacd25ece623502a24f790d199fc194bc461dc9565c161da1e"
+    },
+    "source/tools/exoboot/connect/resources/connect.manifest": {
+      "bytes": 1312,
+      "sha256": "5232ef0bdf9d6badda8f4fb31a92355d2ddfc5542791a9927d0cf82991a833c0"
+    },
+    "source/tools/exoboot/connect/resources/connect.rc.in": {
+      "bytes": 883,
+      "sha256": "df8d4dafd47fff91a657eca90debbc9ba24183112ae57046481659329b6e6f51"
+    },
+    "source/tools/exoboot/connect/review/CAPTION_ESCAPE_SOURCE_REVIEW.md": {
+      "bytes": 1853,
+      "sha256": "cd8ef071fa4d17c9929c20ad7ddd44a01374a3055e7c3c79b550a8e3dca925ac"
+    },
+    "source/tools/exoboot/connect/review/CONNECT_CAPTION_PEER_REVIEW.md": {
+      "bytes": 4487,
+      "sha256": "40645f8dc99781c94b5c47c122bf8d45b7c329f06056be444ef57ae7433b5928"
+    },
+    "source/tools/exoboot/connect/review/CONNECT_CONTROLS_PEER_REVIEW.md": {
+      "bytes": 1693,
+      "sha256": "830e680d7fd8fb386074bb5fd0aa8af24c89e7cfb9eb0d4f3a20af5026455807"
+    },
+    "source/tools/exoboot/connect/review/CONNECT_CORE_PEER_REVIEW.md": {
+      "bytes": 1951,
+      "sha256": "ae01837a448b4f8a5a4515f0faa88930c8404e0795eed1826deb6694a4cd9628"
+    },
+    "source/tools/exoboot/connect/review/CONNECT_POPUP_PEER_REVIEW.md": {
+      "bytes": 5569,
+      "sha256": "4661e9ff445718ccb8729608e3b9caa1919c0ba07b204490983d418fabc89f8a"
+    },
+    "source/tools/exoboot/connect/review/CONNECT_UI_PEER_REVIEW.md": {
+      "bytes": 5009,
+      "sha256": "1aae43e7c5f23c63a794c560927f48024ea075249268d32483b57c6fff8922f6"
+    },
+    "source/tools/exoboot/connect/review/CONTROL_PAINT_SOURCE_REVIEW.md": {
+      "bytes": 2824,
+      "sha256": "2d3d0359a8262cb3b0c1b5d66e4a16414da3b5bcff1d87f171df11557175bdbf"
+    },
+    "source/tools/exoboot/connect/review/POPUP_REFRESH_SOURCE_REVIEW.md": {
+      "bytes": 2468,
+      "sha256": "07cdf85ec0e059806c3c6e44f2c8124676986968e061ac17627ed6c2c157bc19"
+    },
+    "source/tools/exoboot/connect/review/R03_PEER_REVIEW_DESKTOP.md": {
+      "bytes": 4824,
+      "sha256": "3ac947272fbcfbef66dca0d7dec614ade6606ff22694f57cc7f1aad1214752b7"
+    },
+    "source/tools/exoboot/connect/review/R03_ROOT_SOURCE_REVIEW.md": {
+      "bytes": 2304,
+      "sha256": "3e74af93f962b3cb2e19a8732250b0dd3963c1b64de9bd90b13cf58d76fd2dae"
+    },
+    "source/tools/exoboot/connect/review/R03_SOURCE_REVIEW.md": {
+      "bytes": 6194,
+      "sha256": "c03ba278a460a496e82a3075b199521ac16d955e294a8f2858f1723437d1d3ca"
+    },
+    "source/tools/exoboot/connect/review/R20_CONNECT.json": {
+      "bytes": 8713,
+      "sha256": "8b87cc5abe8eba4b382489a220a612cca4e0bea8f045139f7bb00e2fd0177244"
+    },
+    "source/tools/exoboot/connect/review/R20_CONNECT_R02.json": {
+      "bytes": 7920,
+      "sha256": "c12568163efe5cc3ed9a536cd20192498698df71a9074805ff0a19d5d93e88bb"
+    },
+    "source/tools/exoboot/connect/review/SOURCE_REVIEW.md": {
+      "bytes": 9114,
+      "sha256": "837024439d8402c5ae676df9787746c1e56604241f189d0b4ce39322cbb1b9bd"
+    },
+    "source/tools/exoboot/connect/review/connect-icon-256.png": {
+      "bytes": 1609,
+      "sha256": "38d820d34aa09f1ba861cc188b08ee5c95ec85ca42c7858240ba27f36fc8a2b8"
+    },
+    "source/tools/exoboot/connect/review/source-freeze-r03.json": {
+      "bytes": 3793,
+      "sha256": "8238939fae8d6c271333d17f65131576a45bd58ae66ff0078a9f5f133e0e594a"
+    },
+    "source/tools/exoboot/connect/review/source-freeze.json": {
+      "bytes": 4201,
+      "sha256": "4ae7cc581b395e1779b0d04fbf53a746186bb1c23484f4714e0bb98d352e50b6"
+    },
+    "source/tools/exoboot/connect/scripts/generate_icon.py": {
+      "bytes": 9016,
+      "sha256": "cf7dc8739a900fc3f1d0366c9263de2be7b6c147a763e3316ce619e1150b4aac"
+    },
+    "source/tools/exoboot/connect/src/app.cpp": {
+      "bytes": 77805,
+      "sha256": "00b9f2345f019c2e4e03daafe2488c71c587c96292b50449afa84f8252058ed4"
+    },
+    "source/tools/exoboot/connect/src/core.cpp": {
+      "bytes": 13537,
+      "sha256": "2c6183cfdbfe504ee9440b95e8a751e1a3da7bc9eee559d8c58d9799613af36e"
+    },
+    "source/tools/exoboot/connect/src/windows.cpp": {
+      "bytes": 18938,
+      "sha256": "393fe7090ac268a9970f47c7e8eca8617ae9a98adb3ae8dce73e705aebfa9b22"
+    },
+    "source/tools/exoboot/connect/tests/core_tests.cpp": {
+      "bytes": 10747,
+      "sha256": "fd393f189c7919e4784089e703ae56585cba5d908c16416a1c9b2d021f992463"
+    }
+  },
+  "gate_path": "source/tools/exoboot/connect/review/R20_CONNECT.json",
+  "gate_sha256": "8b87cc5abe8eba4b382489a220a612cca4e0bea8f045139f7bb00e2fd0177244",
+  "freeze_path": "source/tools/exoboot/connect/review/source-freeze-r03.json",
+  "freeze_sha256": "8238939fae8d6c271333d17f65131576a45bd58ae66ff0078a9f5f133e0e594a",
+  "approval_receipt_path": "source/tools/exoboot/connect/review/R03_ROOT_SOURCE_REVIEW.md",
+  "approval_receipt_sha256": "3e74af93f962b3cb2e19a8732250b0dd3963c1b64de9bd90b13cf58d76fd2dae",
+  "independent_review_sha256": "3ac947272fbcfbef66dca0d7dec614ade6606ff22694f57cc7f1aad1214752b7",
+  "production_changes": [
+    "tools/exoboot/connect/src/app.cpp"
+  ],
+  "runtime_accepted": false,
+  "physical_device_operations": false
+}
