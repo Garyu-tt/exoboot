@@ -115,6 +115,10 @@ Geometry alone can describe upper banks. The board adapter rechecks the
 Profile14 live USB and chainloader gate, then the Profile13 storage
 predicates and original LD16 ownership policy. The latter still prohibits
 unverified high banks. The release report cannot serve as an owner receipt.
+The SD handoff and the board preflight also reject any shared USB PHY
+reservation or quarantine. Both can coexist with an idle gadget and no
+gadget owner. Only the live checks cover this separate software exclusion.
+The historical USB release flags retain their original meaning.
 
 ### Retiring the asset reader's SD session
 

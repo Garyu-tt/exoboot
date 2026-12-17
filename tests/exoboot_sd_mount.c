@@ -139,6 +139,14 @@ static void ld16_retire(unsigned mode)
     exo_usb_gadget_session.phase=EXO_USB_STOPPING;
     assert(exo_ld16_finish_sd(&stage)==EXO_LD16_SD_BUSY);
     exo_usb_gadget_session.phase=EXO_USB_IDLE;
+    uint32_t token=exo_usb_phy_reserve(&exo_usb_gadget_session,1);
+    assert(token && exo_usb_phy_held(&exo_usb_gadget_session,token));
+    assert(exo_ld16_finish_sd(&stage)==EXO_LD16_SD_BUSY && sd_guard_active());
+    assert(exo_usb_phy_quarantine(&exo_usb_gadget_session,token));
+    assert(exo_ld16_finish_sd(&stage)==EXO_LD16_SD_BUSY && sd_guard_active());
+    assert(!exo_usb_phy_release(&exo_usb_gadget_session,token,1));
+    /* Reset the mock between owners. Production quarantine persists. */
+    exo_usb_gadget_session=(struct exo_usb_session){0};
     assert(ends==before && syncs==barrier && writes==written);
     DIR dir;
     assert(f_opendir(&dir,"0:/")==FR_OK);

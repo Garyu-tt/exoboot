@@ -12,9 +12,16 @@ struct exo_usb_session {
     unsigned phy_reserved,phy_quarantined;
 };
 
+/* A separate PHY owner can keep the shared hardware reserved even when no
+ * gadget is running. This tests software exclusion only, never DMA idle. */
+static inline int exo_usb_phy_available(const struct exo_usb_session *s)
+{
+    return s && !s->phy_reserved && !s->phy_quarantined;
+}
+
 static inline int exo_usb_acquire(struct exo_usb_session *s, enum exo_usb_owner owner)
 {
-    if (!s || s->phy_reserved || s->phy_quarantined || s->phase != EXO_USB_IDLE || s->owner != EXO_USB_NONE ||
+    if (!exo_usb_phy_available(s) || s->phase != EXO_USB_IDLE || s->owner != EXO_USB_NONE ||
         (owner != EXO_USB_UMS && owner != EXO_USB_HID && owner != EXO_USB_REMOTE && owner != EXO_USB_PASSIVE))
         return 0;
     s->owner = owner;
@@ -81,8 +88,8 @@ static inline int exo_usb_stop_teardown_release(
 static inline uint32_t exo_usb_phy_reserve(struct exo_usb_session *s,
     unsigned recovery_ready)
 {
-    if(!s||recovery_ready!=1||s->owner!=EXO_USB_NONE||s->phase!=EXO_USB_IDLE||
-       s->phy_reserved||s->phy_quarantined||s->phy_epoch==UINT32_MAX)return 0;
+    if(!exo_usb_phy_available(s)||recovery_ready!=1||s->owner!=EXO_USB_NONE||
+       s->phase!=EXO_USB_IDLE||s->phy_epoch==UINT32_MAX)return 0;
     s->phy_reserved=1;
     return ++s->phy_epoch;
 }
@@ -114,7 +121,7 @@ static inline int exo_usb_phy_release(struct exo_usb_session *s,uint32_t token,
 static inline int exo_usb_request(struct exo_usb_session *s,
     enum exo_usb_owner owner, void (*quiesce)(void *), void *ctx)
 {
-    if (!s || s->phy_reserved || s->phy_quarantined || (owner!=EXO_USB_UMS && owner!=EXO_USB_HID &&
+    if (!exo_usb_phy_available(s) || (owner!=EXO_USB_UMS && owner!=EXO_USB_HID &&
                owner!=EXO_USB_REMOTE && owner!=EXO_USB_PASSIVE))
         return 0;
     if (s->owner==EXO_USB_PASSIVE && owner!=EXO_USB_PASSIVE && quiesce)

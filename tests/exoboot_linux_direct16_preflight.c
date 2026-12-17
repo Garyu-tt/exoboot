@@ -141,6 +141,14 @@ static void check_platform(void)
     exo_usb_gadget_session.phase = EXO_USB_STOPPING;
     assert(exo_ld16_preflight(&plan, &empty, &owner) == EXO_LD16_UNCONFIRMED);
     exo_usb_gadget_session.phase = EXO_USB_IDLE;
+    uint32_t token = exo_usb_phy_reserve(&exo_usb_gadget_session, 1);
+    assert(token && exo_usb_phy_held(&exo_usb_gadget_session, token));
+    assert(exo_ld16_preflight(&plan, &empty, &owner) == EXO_LD16_UNCONFIRMED);
+    assert(exo_usb_phy_release(&exo_usb_gadget_session, token, 1));
+    /* An inconsistent snapshot must also fail without a reservation bit. */
+    exo_usb_gadget_session.phy_quarantined = 1;
+    assert(exo_ld16_preflight(&plan, &empty, &owner) == EXO_LD16_UNCONFIRMED);
+    exo_usb_gadget_session = (struct exo_usb_session){0};
     chain_active = true;
     assert(exo_ld16_preflight(&plan, &empty, &owner) == EXO_LD16_UNCONFIRMED);
     chain_active = false;

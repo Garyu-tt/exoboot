@@ -27,7 +27,8 @@ enum exo_ld16_sd_end {
 
 static inline int exo_ld16_sd_exclusive_window(void)
 {
-    return linux_direct14_lab_ownership_allowed(
+    return exo_usb_phy_available(&exo_usb_gadget_session) &&
+        linux_direct14_lab_ownership_allowed(
         exo_usb_gadget_session.owner == EXO_USB_NONE,
         exo_usb_gadget_session.phase == EXO_USB_IDLE,
         usb_device_dma_is_quiesced(), nyx_payload_chainloader_is_inactive()) &&
