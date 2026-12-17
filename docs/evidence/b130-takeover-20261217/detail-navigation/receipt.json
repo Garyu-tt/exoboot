@@ -1,0 +1,47 @@
+{
+  "status": "PASS_TARGETED_HARNESS_AND_NEGATIVE_CONTROLS",
+  "harness": "tests/exoboot_detail_navigation.c",
+  "harness_sha256": "68bc89f4614f559cea0b96661655d10fb06f571d6806ab7c9ee819d8598d5221",
+  "extractor_sha256": "7860722a54fe874a0a9ee2ddf94e73f49ecdeba29ef7c51fe9fce19644c27acf",
+  "production_gui_sha256": "d378ac98fcb1cc23b74eede612965eee5e0e365e223af3302b0ef44174d73cbf",
+  "flags": [
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "baseline_after_controls_exit_code": 0,
+  "cases": [
+    {
+      "case": "baseline",
+      "compiler_exit_code": 0,
+      "runtime_exit_code": 0,
+      "runtime_stdout": "Detail navigation: 48 cleanup permutations; legacy/shared admission, child lifetime, refresh/stall/overflow/reload, Home bounds and delegation history PASS\n",
+      "runtime_stderr": "",
+      "extracted_source_sha256": "38978b01cd395034f7830cd561e1a97b5262489fdb090e7a07938a04b2fba47c",
+      "binary_sha256": "723c31b14588c99e3a405fe0e88694c3a22c3eff7d62c9ef0650f56c6d8c1e63"
+    },
+    {
+      "case": "weakened-progress",
+      "compiler_exit_code": 0,
+      "runtime_exit_code": -6,
+      "runtime_stdout": "",
+      "runtime_stderr": "detail-test: /workspace/scratch/cab492c50379/exoboot-integration/tests/exoboot_detail_navigation.c:224: routing_guards: Assertion `exo_detail_count==1&&!tab_changes&&!child->live' failed.\n",
+      "extracted_source_sha256": "75def10e59e3dce44a8cab7f7f0dc30ad145020856f1e364ded42d5871d9acd4",
+      "binary_sha256": "010d8bf0c778ba6a6a7e6a8cf736cb923a11374fe61e12b26adcec0d4edf2be1"
+    },
+    {
+      "case": "cleanup-before-retirement",
+      "compiler_exit_code": 0,
+      "runtime_exit_code": -6,
+      "runtime_stdout": "",
+      "runtime_stderr": "detail-test: /workspace/scratch/cab492c50379/exoboot-integration/tests/exoboot_detail_navigation.c:125: exo_theme_editor_cleanup: Assertion `exo_details[i].win!=obj' failed.\n",
+      "extracted_source_sha256": "3c3b0c056c816178b1204981599852d6e7aa798087028c1f9d882189be740c1c",
+      "binary_sha256": "67386bbf6c936350044e663a962cc120a2bdf5af11cd2eeb6d1100ed05600ab6"
+    }
+  ],
+  "scope": "Actual GUI detail stack/admission/sidebar fragments; LVGL lifetime and shared-presenter recording mocks. No full shared renderer, physical display or canonical-core requalification.",
+  "production_files_modified": false,
+  "firmware_or_pe_rebuilt": false,
+  "physical_device_operations": false
+}

@@ -1,0 +1,1 @@
+detail-test: /workspace/scratch/cab492c50379/exoboot-integration/tests/exoboot_detail_navigation.c:224: routing_guards: Assertion `exo_detail_count==1&&!tab_changes&&!child->live' failed.

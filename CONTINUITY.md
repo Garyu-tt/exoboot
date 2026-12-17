@@ -149,6 +149,22 @@ all [three independent negative controls](docs/evidence/b130-takeover-20261217/u
 fail by assertion. Production code did not change. Preserve the original failed
 result; later-head CI status must come from its own GitHub observation.
 
+The [next complete CI observation](docs/evidence/b130-takeover-20261217/ci-775e7617-visual.json)
+at `775e761706c144d55208d2e30a45362c0e1e0cc6` records 69/70 successful push
+runs and 74/75 successful pull-request runs. Both remaining failures are the
+same visual step, reached after the corrected route step passed. The visual
+assertions and C lifecycle mocks now follow the actual shared admission,
+theme owner and legacy importer. The final local sequence passes: 35 route
+tests / 47 source references, 46 visual tests (including 48 detail cleanup
+permutations), and the config-commit fault matrix. Independent review and
+negative controls are recorded in
+[VISUAL_TEST_MIGRATION_REVIEW.md](docs/evidence/b130-takeover-20261217/VISUAL_TEST_MIGRATION_REVIEW.md).
+The first local importer attempt stopped on an unrelated encoder indentation
+warning. It is retained; the final test extracts the four actual importer
+definitions and preserves all strict compiler flags. Production inputs,
+firmware/PE artifacts and the portable archive are unchanged. Use the new
+head's GitHub runs for publication acceptance, not the superseded failed runs.
+
 The portable source-gate fix replaces host-dependent `Path` sorting with exact
 relative POSIX-name sorting. Only that Python script changes among the 113
 selected inputs. After independent review and the supported `--record`,

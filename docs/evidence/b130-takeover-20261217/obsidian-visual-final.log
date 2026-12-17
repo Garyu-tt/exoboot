@@ -1,0 +1,21 @@
+pre_commit_head=775e761706c144d55208d2e30a45362c0e1e0cc6
+command=python3 -B tools/check_obsidian_visual.py
+tools/check_obsidian_visual.py sha256=02aa7492be1d11923d80ba6eb2bdba9e74b84538a4a9ef1e79af029a5e43316e
+tests/exoboot_detail_navigation.c sha256=68bc89f4614f559cea0b96661655d10fb06f571d6806ab7c9ee819d8598d5221
+........................PASS: 1000 synchronous captures, 1000 cooperative captures, 40000 pending polls, cancel, deadline, wrap and quarantine
+PASS: foreign clock change quarantines without resetting another owner
+PASS: 1000 captures, 40000 pending polls, wrap, backoff, passive fallback, partial results and quarantine
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.005s
+
+OK
+PASS: 3000 benchmark windows, 120000 pending steps, copy guards, wrap, cancellation and timeout
+..........Detail navigation: 48 cleanup permutations; legacy/shared admission, child lifetime, refresh/stall/overflow/reload, Home bounds and delegation history PASS
+............
+----------------------------------------------------------------------
+Ran 46 tests in 1.022s
+
+OK
+
+exit_code=0

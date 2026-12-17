@@ -274,8 +274,20 @@ int main(void)
         self.assertIn("boot_picker.win = exo_create_detail_window(", GUI)
         self.assertIn('exo_create_detail_window("Hardware - System Overview", NULL)', (FRONT / "gui_info.c").read_text())
         route = function(GUI, "static lv_res_t _exo_sidebar_route")
-        self.assertLess(route.index("close(target);"), route.index("lv_tabview_set_tab_act("))
-        self.assertIn("if (exo_detail_count >= before) return LV_RES_OK;", route)
+        admit = function(GUI, "static bool _exo_shared_navigation_admit")
+        self.assertIn("if (!_exo_shared_navigation_admit()) return LV_RES_OK;", route)
+        self.assertLess(route.index("_exo_shared_navigation_admit()"), route.index("lv_tabview_set_tab_act("))
+        self.assertLess(admit.index("close(target);"), admit.index("if (exo_detail_count >= before) return false;"))
+        self.assertIn("return !do_auto_reload;", admit)
+        self.assertIn("exo_shared_nav_open_legacy(page)", route)
+        main = function(GUI, "static void _nyx_main_menu")
+        self.assertIn("_exo_shared_navigation_admit, _exo_shell_target_live", main)
+        self.assertIn("exo_shared_nav_attach(scr, tv, shared_pages, EXO_PAGE_COUNT, &hooks)", main)
+        self.assertIn("if (exo_shared_nav_active())", detail)
+        self.assertIn("exui_rect area = exo_shared_nav_detail_bounds();", detail)
+        self.assertIn("lv_obj_set_size(win, area.width, area.height);", detail)
+        self.assertIn("lv_obj_set_pos(win, area.x, area.y);", detail)
+        self.assertIn("lv_page_set_scrl_width(lv_win_get_content(win), EXO_VIEW_W);", detail)
 
     def test_r3b_service_viewport(self):
         tools = (FRONT / "gui_tools.c").read_text()
@@ -367,13 +379,19 @@ int main(void)
                         "_save_disable_emummc_cfg_action"):
             self.assertIn(handler, body)
         self.assertIn("emummc_img = NULL;", function(emu, "static lv_res_t _action_win_change_emummc_close"))
-        self.assertIn("if (attempt >= EXO_DETAIL_LIMIT) return LV_RES_OK;", GUI)
+        admit = function(GUI, "static bool _exo_shared_navigation_admit")
+        self.assertIn("if (attempt >= EXO_DETAIL_LIMIT) return false;", admit)
+        self.assertIn("if(!target||!_exo_selectable(target))return false;", admit)
+        self.assertIn("if(_exo_live_hit((a.x1+a.x2)/2,(a.y1+a.y2)/2)!=target)return false;", admit)
+        self.assertLess(admit.index("if (attempt >= EXO_DETAIL_LIMIT)"), admit.index("close(target);"))
+        self.assertIn("if (exo_detail_count >= before) return false;", admit)
 
     def test_r3f_runtime_detail_lifecycle(self):
         stack = GUI.split("#define EXO_DETAIL_LIMIT", 1)[1].split("lv_obj_t *nyx_create_standard_window", 1)[0]
         source = "#define EXO_DETAIL_LIMIT" + stack
         source += "lv_obj_t *exo_create_detail_window(" + function(GUI, "lv_obj_t *exo_create_detail_window") + "\n}\n"
         source += "void exo_detail_restore_viewport(" + function(GUI, "void exo_detail_restore_viewport") + "\n}\n"
+        source += "static bool _exo_shared_navigation_admit(" + function(GUI, "static bool _exo_shared_navigation_admit") + "\n}\n"
         source += "static lv_res_t _exo_sidebar_route(" + function(GUI, "static lv_res_t _exo_sidebar_route") + "\n}\n"
         with tempfile.TemporaryDirectory() as td:
             folder = Path(td)
@@ -417,18 +435,34 @@ int main(void)
         self.assertIn('#include "../../../design/exoboot-ui-r02/generated/tokens.h"', GUI)
         sidebar = function(GUI, "static void _exo_create_sidebar")
         main = function(GUI, "static void _nyx_main_menu")
-        # Factory/legacy-neutral themes use canonical shared R02 roles. A
-        # genuinely custom theme must still retain the original owner colors.
-        default = r"if \(EXO_IS_DEFAULT_THEME\(n_cfg.theme_bg, n_cfg.theme_color\)\)\s*"
-        self.assertRegex(sidebar, default +
-            r"rail_style.body.main_color = LV_COLOR_HEX\(exd_obsidian.chrome\);\s*else\s*"
+        # The ready owner supplies live roles. Before owner startup, neutral
+        # themes use canonical constants and custom themes retain LVGL colors.
+        shared = r"if \(\(exo_interface_ready\(\) \|\| EXO_IS_DEFAULT_THEME\(n_cfg.theme_bg, n_cfg.theme_color\)\)\)\s*"
+        self.assertRegex(sidebar, shared +
+            r"rail_style.body.main_color = LV_COLOR_HEX\(exo_interface_ready\(\) \? "
+            r"exo_interface_theme_rgb\(EXUI_THEME_CHROME\) : EXO_CHROME\);\s*else\s*"
             r"rail_style.body.main_color = lv_theme_get_current\(\)->win.header->body.main_color;")
-        self.assertRegex(main, default +
-            r"base_bg_style.body.main_color = LV_COLOR_HEX\(exd_obsidian.base\);\s*else\s*"
+        self.assertRegex(main, shared +
+            r"base_bg_style.body.main_color = LV_COLOR_HEX\(exo_interface_ready\(\) \? "
+            r"exo_interface_theme_rgb\(EXUI_THEME_BASE\) : EXO_BASE\);\s*else\s*"
             r"base_bg_style.body.main_color = th->bg->body.main_color;")
         self.assertRegex(main,
-            r"header_style.body.main_color = EXO_IS_DEFAULT_THEME\(n_cfg.theme_bg, n_cfg.theme_color\) \?\s*"
-            r"LV_COLOR_HEX\(exd_obsidian.chrome\) : th->win.header->body.main_color;")
+            r"header_style.body.main_color = \(exo_interface_ready\(\) \|\| "
+            r"EXO_IS_DEFAULT_THEME\(n_cfg.theme_bg, n_cfg.theme_color\)\) \?\s*"
+            r"LV_COLOR_HEX\(exo_interface_ready\(\) \? exo_interface_theme_rgb\(EXUI_THEME_CHROME\) : "
+            r"EXO_CHROME\) : th->win.header->body.main_color;")
+        self.assertIn("_exo_theme_style(&rail_style,EXUI_THEME_CHROME,NO_THEME_ROLE,NO_THEME_ROLE);", sidebar)
+        self.assertIn("_exo_theme_style(&base_bg_style,EXUI_THEME_BASE,NO_THEME_ROLE,NO_THEME_ROLE);", main)
+        self.assertIn("_exo_theme_style(&header_style,EXUI_THEME_CHROME,EXUI_THEME_TEXT,EXUI_THEME_BORDER);", main)
+        self.assertIn("exo_interface_attach_renderer(_exo_interface_apply_theme);", GUI)
+        apply = function(GUI, "static void _exo_interface_apply_theme")
+        self.assertIn("lv_theme_hekate_set_interface_palette(values->value);", apply)
+        self.assertIn("_exo_theme_style_apply(i);", apply)
+        self.assertLess(apply.index("_exo_theme_style_apply(i);"), apply.index("lv_obj_report_style_mod(NULL);"))
+        self.assertIn("exo_shared_nav_palette_changed();", apply)
+        style_apply = function(GUI, "static void _exo_theme_style_apply")
+        for member in ("body.main_color", "text.color", "body.border.color"):
+            self.assertIn("style->" + member + "=LV_COLOR_HEX(exo_interface_theme_rgb(role));", style_apply)
 
     def test_r02_shared_menu_palette(self):
         palette = function(GUI, "static void _exo_menu_row_palette")
@@ -1102,21 +1136,73 @@ int main(void){
     def test_r14_legacy_neutral_theme_migration(self):
         with tempfile.TemporaryDirectory() as td:
             source = Path(td) / "theme.c"
-            source.write_text('#include "exo_ui_theme.h"\n#include <assert.h>\nint main(void){\n'
-                              'for(unsigned hue=0;hue<=360;hue++){\n'
-                              'assert(EXO_IS_DEFAULT_THEME(0,hue));\n'
-                              'assert(EXO_IS_DEFAULT_THEME(0x2D2D2D,hue));\n'
-                              'assert(!EXO_IS_DEFAULT_THEME(0x282838,hue));\n'
-                              'assert(!EXO_IS_DEFAULT_THEME(0x333333,hue));\n'
-                              'assert(EXO_IS_DEFAULT_THEME(EXO_THEME_LEGACY_BG,hue)==(hue==205));}\n'
-                              'return 0;}\n')
+            shared = (ROOT / "exoboot/interface/theme.c").read_text()
+            # Compile the actual importer and its exact dependencies, following
+            # the detail-lifecycle extraction pattern; wire decoding is separate.
+            actual = "\n".join(name + "(" + function(shared, name) + "\n}\n" for name in (
+                "void exui_theme_defaults", "static uint32_t legacy_hsv",
+                "static uint32_t blend", "exui_result exui_theme_from_legacy"))
+            source.write_text('''#include "exo_ui_theme.h"
+#include "exoboot/interface/theme.h"
+#include <assert.h>
+#include <string.h>
+''' + actual + r'''int main(void) {
+    /* Classification remains defined at 360; the actual importer rejects it. */
+    for (unsigned hue=0;hue<=360;hue++) {
+        assert(EXO_IS_DEFAULT_THEME(0,hue));
+        assert(EXO_IS_DEFAULT_THEME(0x2D2D2D,hue));
+        assert(!EXO_IS_DEFAULT_THEME(0x282838,hue));
+        assert(!EXO_IS_DEFAULT_THEME(0x333333,hue));
+        assert(EXO_IS_DEFAULT_THEME(EXO_THEME_LEGACY_BG,hue)==(hue==205));
+    }
+    exui_theme_values defaults, value, before;
+    exui_theme_defaults(&defaults);
+    assert(defaults.value[EXUI_THEME_BASE]==EXO_BASE);
+    assert(defaults.value[EXUI_THEME_CHROME]==EXO_CHROME);
+    assert(defaults.value[EXUI_THEME_SURFACE]==EXO_SURFACE);
+    assert(defaults.value[EXUI_THEME_BORDER]==EXO_BORDER);
+    assert(defaults.value[EXUI_THEME_ACTIVE]==EXO_ACTIVE);
+    assert(defaults.value[EXUI_THEME_ACCENT]==EXO_ACCENT);
+    const unsigned backgrounds[]={0,0x2D2D2D,EXO_THEME_LEGACY_BG,0x282838,0x333333,1};
+    for (unsigned i=0;i<sizeof(backgrounds)/sizeof(backgrounds[0]);i++) {
+        unsigned bg=backgrounds[i];
+        for (unsigned hue=0;hue<360;hue++) {
+            assert(exui_theme_from_legacy(&value,bg,hue)==EXUI_OK);
+            assert(value.value[EXUI_THEME_LEGACY_BG]==bg);
+            assert(value.value[EXUI_THEME_LEGACY_HUE]==hue);
+            if (EXO_IS_DEFAULT_THEME(bg,hue)) {
+                for (unsigned role=0;role<EXUI_THEME_FONT;role++)
+                    assert(value.value[role]==defaults.value[role]);
+            } else assert(value.value[EXUI_THEME_BASE]==bg);
+        }
+    }
+    assert(exui_theme_from_legacy(&value,0x282838,120)==EXUI_OK);
+    /* Existing LVGL integer HSV rounding at 120 degrees: (1, 255, 0). */
+    assert(value.value[EXUI_THEME_ACCENT]==0x01ff00);
+    before=value;
+    assert(exui_theme_from_legacy(&value,0,360)==EXUI_INVALID);
+    assert(!memcmp(&value,&before,sizeof value));
+    assert(exui_theme_from_legacy(&value,0,UINT32_MAX)==EXUI_INVALID);
+    assert(!memcmp(&value,&before,sizeof value));
+    assert(exui_theme_from_legacy(&value,0x1000000,205)==EXUI_INVALID);
+    assert(!memcmp(&value,&before,sizeof value));
+    assert(exui_theme_from_legacy(NULL,0,0)==EXUI_INVALID);
+    return 0;
+}
+''')
             binary = Path(td) / "theme-test"
-            subprocess.run([os.environ.get("CC","cc"),"-std=c11","-Wall","-Wextra","-Werror",
-                            "-I"+str(ROOT/"bdk"),str(source),"-o",str(binary)],check=True)
+            subprocess.run([os.environ.get("CC","cc"),"-std=c11","-Wall","-Wextra","-Werror","-UNDEBUG",
+                            "-I"+str(ROOT/"bdk"),"-I"+str(ROOT),str(source),"-o",str(binary)],check=True)
             subprocess.run([str(binary)],check=True)
+        owner = (ROOT / "nyx/nyx_gui/interface_owner.c").read_text()
+        self.assertIn("exui_theme_from_legacy(&values,n_cfg.theme_bg,n_cfg.theme_color)", owner)
         options = (FRONT / "gui_options.c").read_text()
-        self.assertIn("if (EXO_IS_DEFAULT_THEME(bg, hue))",options)
-        self.assertIn("bgc_press = LV_COLOR_HEX(EXO_ACTIVE);",options)
+        render = function(options, "static void _render_nyx_color")
+        self.assertIn("const exui_theme_snapshot *snapshot=exo_interface_theme_snapshot();", render)
+        self.assertIn("if (snapshot)", render)
+        for variable, role in (("bgc", "BASE"), ("bgc_light", "SURFACE"), ("bgc_press", "ACTIVE"),
+                               ("bg_border", "BORDER"), ("color", "ACCENT")):
+            self.assertIn(variable + " = LV_COLOR_HEX(snapshot->values.value[EXUI_THEME_" + role + "]);", render)
 
     def test_palette_contrast(self):
         for fg, bg in (("TEXT", "SURFACE"), ("MUTED", "SURFACE"),
