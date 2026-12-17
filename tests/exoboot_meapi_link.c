@@ -10,8 +10,16 @@ _Static_assert(!((MEAPI_DENIED_TEST_OPCODE>=MA_CHALLENGE&&
                   MEAPI_DENIED_TEST_OPCODE<=MA_LINUX_DIRECT14_READ)||
                  MEAPI_DENIED_TEST_OPCODE==MA_TELEMETRY_SNAPSHOT||
                  MEAPI_DENIED_TEST_OPCODE==MA_TELEMETRY_HISTORY||
-                 MEAPI_DENIED_TEST_OPCODE==MA_LD16_RESERVATIONS),
+                 MEAPI_DENIED_TEST_OPCODE==MA_LD16_RESERVATIONS||
+                 MEAPI_DENIED_TEST_OPCODE==MA_LD16_SD_TEST||
+                 MEAPI_DENIED_TEST_OPCODE==MA_LD16_SD_STATUS),
                "negative test opcode overlaps the admin allowlist");
+_Static_assert(MA_LD16_SD_TEST==0x227&&MA_LD16_SD_STATUS==0x228,"LD16 SD opcode ABI");
+#if defined(EXO_LD16_INVENTORY) && defined(EXO_AB_TRIAL_HOLD) && defined(EXO_LD16_SD_TRIAL)
+#define TEST_SD_ROUTE 1
+#else
+#define TEST_SD_ROUTE 0
+#endif
 struct fixture {
     struct meapi_link link;
     uint8_t rx[MEAPI_MUX_FRAME],tx[MEAPI_MUX_FRAME],request[MEAPI_MUX_FRAME];
@@ -68,6 +76,7 @@ static size_t admin_test(uint32_t gen,const struct meapi_packet *p,uint8_t *out,
 #ifdef EXO_LD16_INVENTORY
         ||op==MA_LD16_RESERVATIONS
 #endif
+        ||(TEST_SD_ROUTE&&(op==MA_LD16_SD_TEST||op==MA_LD16_SD_STATUS))
 #ifdef EXO_R228_PROFILE14_LAB
         ||op==MA_LD14_ASSET_STATUS||op==MA_LD14_ASSET_BEGIN||
           op==MA_LD14_ASSET_DATA||op==MA_LD14_ASSET_FINISH||
@@ -87,6 +96,26 @@ static size_t admin_test(uint32_t gen,const struct meapi_packet *p,uint8_t *out,
         return *b;
     }
     return 0;
+}
+/* This fixture substitutes admin_test at the routing boundary. Body checks
+ * belong to the authenticated handler, not to the link dispatcher. */
+static void sd_route_test(void){
+    memset(&f,0,sizeof f);
+    assert(meapi_link_start(&f.link,f.rx,f.tx));hello(6000);steps(24);
+    f.link.admin=admin_test;
+    const unsigned initial=pad_calls;
+    const uint32_t op[]={MA_LD16_SD_TEST,MA_LD16_SD_STATUS,MA_LD16_SD_ACTION,0x229};
+    for(unsigned i=0;i<sizeof op/sizeof *op;i++){
+        for(unsigned ch=0;ch<2;ch++){
+            unsigned dispatch=TEST_SD_ROUTE&&ch==0&&i<2;
+            unsigned before=pad_calls,replies=f.replies;
+            request(ch,i+1,6000,op[i]);steps(24);
+            assert(pad_calls==before+dispatch&&f.replies==replies+1);
+            assert(f.responses[replies][0]==ch&&f.responses[replies][1]==i+1);
+            assert(f.responses[replies][2]==(dispatch?ML_OK:ML_DENIED));
+        }
+    }
+    assert(pad_calls==initial+2*TEST_SD_ROUTE);
 }
 int main(void){
     window_test();
@@ -143,8 +172,6 @@ int main(void){
     /* Adjacent LD16 job numbers must still be denied. */
     request(0,11,4000,0x225);steps(24);
     assert(f.responses[f.replies-1][2]==ML_DENIED);
-    request(0,12,4000,0x227);steps(24);
-    assert(f.responses[f.replies-1][2]==ML_DENIED);
 #endif
     request(1,1,4000,MA_WATCHDOG_STATUS);steps(24);
     assert(pad_calls==
@@ -158,6 +185,7 @@ int main(void){
         8
 #endif
         &&f.responses[f.replies-1][2]==ML_DENIED);
+  sd_route_test();
   for(unsigned cycle=1;cycle<=200;cycle++){
     memset(&f,0,sizeof f);
     assert(meapi_link_start(&f.link,f.rx,f.tx));hello(cycle);steps(24);

@@ -404,6 +404,23 @@ bool sd_is_quiesced(void)
 		sdmmc_storage_is_quiesced_for(&sd_storage, SDMMC_1);
 }
 
+#ifdef EXO_LD16_SD_TRIAL
+#include <soc/t210.h>
+/* No mount, status command or unmount. Only the fixed SDMMC1 instance
+ * can be considered for the single unmounted controller trial. */
+bool sd_ld16_controller_ready(void)
+{
+    return sd_fat_phase == SD_FAT_IDLE && sd_init_done && !sd_mounted &&
+        !f_volume_occupied("0:") && !sd_fs.guarded_mount && !sd_fs.open_handles &&
+        !sd_fs.wflag && !(sd_fs.fsi_flag & 1) &&
+        sd_storage.initialized && sd_storage.rca && sd_storage.sdmmc == &sd_sdmmc &&
+        sd_sdmmc.id == SDMMC_1 && (uptr)sd_sdmmc.regs == SDMMC_BASE &&
+        sd_sdmmc.t210b01 && sd_sdmmc.card_clock && sd_sdmmc.card_clock_enabled &&
+        !sd_sdmmc.clock_stopped && clock_sdmmc_is_active(SDMMC_1) &&
+        sdmmc_get_sd_inserted();
+}
+#endif
+
 int sd_end_checked(void)
 {
 #if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE

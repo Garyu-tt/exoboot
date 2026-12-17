@@ -31,6 +31,17 @@ static inline int exo_ld16_sd_exclusive_window(void)
         !usb_device_gadget_ums_is_active() && !ram_disk_is_active() && emmc_is_quiesced();
 }
 
+/* Only in a serialized window after a confirmed unmount. Never use
+ * sd_end_checked to remove somebody else's volume registration. */
+static inline int exo_ld16_stop_unmounted_sd(void)
+{
+    return exo_ld16_sd_exclusive_window() && !sd_get_card_mounted() &&
+        !f_volume_occupied("0:") && !sd_guard_active() && !sd_fs.open_handles &&
+        !sd_end_checked() && linux_direct14_transaction_checked_quiesce(
+            skr_r228_profile13_platform_storage_is_quiesced() &&
+            exo_ld16_sd_exclusive_window()) > 0;
+}
+
 /* Synchronous, serialized handoff only. The asset reader must own the ticket
  * from sd_fat_begin and close every handle. No LVGL/MEAPI callbacks or
  * remounts may run across this boundary. A busy result retains the ticket.
@@ -48,13 +59,7 @@ static inline enum exo_ld16_sd_end exo_ld16_finish_sd(struct exo_ld16_sd_stage *
     if (linux_direct14_transaction_checked_unmount(!sd_fat_end(&stage->ticket)) < 0)
         goto uncertain;
     stage->ticket.generation = 0;
-    /* sd_end_checked() alone can discard a legacy registration. Require a
-     * vacant volume first, then check the hardware and aggregate readback. */
-    if (!exo_ld16_sd_exclusive_window() || sd_get_card_mounted() ||
-        f_volume_occupied("0:") || sd_end_checked() ||
-        linux_direct14_transaction_checked_quiesce(
-            skr_r228_profile13_platform_storage_is_quiesced() &&
-            exo_ld16_sd_exclusive_window()) < 0)
+    if (!exo_ld16_stop_unmounted_sd())
         goto uncertain;
     return EXO_LD16_SD_RETIRED;
 uncertain:

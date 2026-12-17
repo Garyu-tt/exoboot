@@ -16,6 +16,13 @@ static unsigned ab_stage_mounted(u8 *,u32,const u8 *,const struct ab_state *);
 #include "../../exoboot/remote/meapi_screen_pack.h"
 #include "../../exoboot/remote/meapi_delta.h"
 #include "../../exoboot/remote/meapi_watchdog.h"
+#ifdef EXO_LD16_SD_TRIAL
+#if !defined(EXO_LD16_INVENTORY) || !defined(EXO_AB_TRIAL_HOLD)
+#error "SD test requires a non-confirming inventory trial"
+#endif
+#include "meapi_linux_direct16_sd.h"
+#include "../../bootloader/skrillex_linux_direct16_sd.h"
+#endif
 #ifdef EXO_LD16_INVENTORY
 #if !defined(EXO_AB_TRIAL_HOLD) || defined(EXO_R228_PROFILE7_LAB) || defined(EXO_R228_PROFILE14_LAB)
 #error "LD16 inventory requires its own non-confirming diagnostic build"
@@ -366,10 +373,55 @@ static bool admin_assets_idle(void)
     return true;
 #endif
 }
-#ifdef EXO_R228_PROFILE14_LAB
+#if defined(EXO_R228_PROFILE14_LAB) || defined(EXO_LD16_SD_TRIAL)
 static bool admin_input_idle(void)
 {
     return !admin_pointer && !mp_live(&admin_pad, get_tmr_ms());
+}
+#endif
+#ifdef EXO_LD16_SD_TRIAL
+static struct ld16_sd_probe ld16_probe;
+static bool (*ld16_sd_ui_allowed)(void);
+void exo_usb_ld16_sd_bind(const struct ab_state *ab, u32 marker, bool (*eligible)(void))
+{
+    if(ld16_probe.sequence||hw_get_chip_id()!=GP_HIDREV_MAJOR_T210B01)return;
+    ld16_probe.sequence=ld16_sd_trial_sequence(ab,marker);
+    ld16_sd_ui_allowed=eligible;
+}
+static uint32_t ld16_sd_card_state(void)
+{
+    return (sd_get_card_initialized()?1u:0u)|(sd_get_card_mounted()?2u:0u)|
+        (f_volume_occupied("0:")?4u:0u)|(sd_guard_active()?8u:0u)|
+        (sd_fs.open_handles?16u:0u)|((sd_fs.wflag||(sd_fs.fsi_flag&1))?32u:0u)|
+        (sd_storage.initialized?64u:0u)|(clock_sdmmc_is_active(SDMMC_1)?128u:0u)|
+        (sdmmc_get_sd_inserted()?256u:0u);
+}
+static int ld16_sd_gate(void)
+{
+    return ld16_sd_ui_allowed&&ld16_sd_ui_allowed()&&admin_power_allowed&&
+        admin_power_allowed()&&admin_input_idle()&&!admin_image&&!admin_pending&&
+        !admin_ready&&sd_ld16_controller_ready();
+}
+static int ld16_sd_after_release(void)
+{
+    return mux_link.phase==ML_OFF&&passive.phase==EXOP_OFF&&
+        exo_ld16_sd_exclusive_window()&&ld16_sd_gate();
+}
+static int ld16_sd_ready(void){return sdmmc_storage_sd_ready(&sd_storage)==0;}
+static int ld16_sd_retire(void)
+{
+    return exo_ld16_stop_unmounted_sd() && clock_sdmmc1_is_stopped();
+}
+static uint32_t ld16_sd_ticks(void){return get_tmr_ms();}
+int exo_usb_ld16_sd_finish(void)
+{
+    const struct ld16_sd_ops ops={ld16_sd_ticks,ld16_busy_mask,ld16_release_flags,
+        ld16_sd_card_state,ld16_sd_after_release,ld16_sd_ready,ld16_sd_retire};
+    /* A failed USB stop is not a clean refusal. Do not start discovery
+     * or the GUI again while hardware ownership is uncertain. */
+    if(mux_link.phase!=ML_OFF||passive.phase!=EXOP_OFF||
+       !usb_device_dma_is_quiesced())return 0;
+    return ld16_sd_run(&ld16_probe,&ld16_release,&ops);
 }
 #endif
 #ifdef EXO_R228_PROFILE7_LAB
@@ -631,6 +683,25 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
 #endif
     switch(op){
 #ifdef EXO_LD16_INVENTORY
+#ifdef EXO_LD16_SD_TRIAL
+    case MA_LD16_SD_TEST:
+        if(n==12&&mux_link.phase==ML_RUN&&
+           exo_usb_gadget_session.owner==EXO_USB_PASSIVE&&
+           exo_usb_gadget_session.phase==EXO_USB_RUNNING&&ld16_sd_gate()&&
+           ld16_busy_mask()==(EXO_LD16_BUSY_SD|EXO_LD16_BUSY_USB_DMA)&&
+           ld16_sd_card_state()==LD16_SD_READY_MASK&&
+           ld16_sd_reserve(&ld16_probe,exo_cmd_get(q+4),exo_cmd_get(q+8),ld16_release.current)){
+            admin_pending=MA_LD16_SD_ACTION;
+            *st=ML_OK;*a=LD16_SD_VERSION;*b=ld16_probe.sequence;
+        }else *st=ML_DENIED;
+        break;
+    case MA_LD16_SD_STATUS:
+        if(n==4){
+            const u32 bytes=ld16_sd_report(&ld16_probe,ld16_release.current,out,MEAPI_MUX_PAYLOAD-12);
+            if(!bytes){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=LD16_SD_VERSION;*b=bytes;return bytes;
+        }break;
+#endif
     case MA_LD16_RESERVATIONS:
         if(n==8&&exo_cmd_get(q+4)==EXO_LD16_RELEASE_VERSION){
             const u32 chip=(APB_MISC(APB_MISC_GP_HIDREV)>>4)&0xf;

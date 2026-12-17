@@ -924,6 +924,15 @@ int clock_sdmmc_is_active(u32 id)
 	return !_clock_sdmmc_in_reset(id) && _clock_sdmmc_is_enabled(id);
 }
 
+#ifdef EXO_LD16_SD_TRIAL
+/* A partially completed transition also reads as inactive. Check both
+ * SDMMC1 CAR bits explicitly after the standard shutdown. */
+int clock_sdmmc1_is_stopped(void)
+{
+	return _clock_sdmmc_in_reset(SDMMC_1) && !_clock_sdmmc_is_enabled(SDMMC_1);
+}
+#endif
+
 void clock_sdmmc_enable(u32 id, u32 clock)
 {
 	u32 pclock = 0;

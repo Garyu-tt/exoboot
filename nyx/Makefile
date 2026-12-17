@@ -92,6 +92,12 @@ $(error EXO_LD16_INVENTORY cannot share other hardware trials)
 endif
 CUSTOMDEFINES += -DEXO_LD16_INVENTORY
 endif
+ifeq ($(EXO_LD16_SD_TRIAL),1)
+ifneq ($(EXO_LD16_INVENTORY),1)
+$(error EXO_LD16_SD_TRIAL requires the separate LD16 inventory trial)
+endif
+CUSTOMDEFINES += -DEXO_LD16_SD_TRIAL
+endif
 # Active ACTMON is an unqualified, non-confirming diagnostic image only.
 ifeq ($(EXO_ACTMON_DIAG_EXPERIMENTAL),1)
 ifneq ($(EXO_AB_TRIAL_HOLD),1)

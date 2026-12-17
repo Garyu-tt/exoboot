@@ -181,6 +181,77 @@ class Admin(unittest.TestCase):
         self.assertEqual(client.request.call_count,2)
         client.request.assert_called_with(words(0x226,3))
 
+    def test_ld16_sd_test(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        client.request=Mock()
+        for sequence in (-1,0,0xfffffffe,0xffffffff,1<<32,True,1.0,"1",None):
+            with self.assertRaises(ValueError):
+                client.ld16_sd_test(sequence)
+        client.request.assert_not_called()
+        for sequence in (1,0xfffffffd):
+            client.request=Mock(return_value=(0,1,sequence,b""))
+            self.assertEqual(client.ld16_sd_test(sequence),dict(accepted=True,sequence=sequence))
+            client.request.assert_called_once_with(words(0x227,1,sequence))
+        for reply in ((1,1,17,b""),(0,2,17,b""),(0,1,16,b""),(0,1,17,b"x"),(0,1,17,None)):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_sd_test(17)
+            client.request.assert_called_once_with(words(0x227,1,17))
+        for error in (ma.CommandRejected(0x227,(2,0,0,b"")),TimeoutError()):
+            client.request=Mock(side_effect=error)
+            with self.assertRaises(type(error)):
+                client.ld16_sd_test(17)
+            client.request.assert_called_once_with(words(0x227,1,17))
+
+    def test_ld16_sd_status(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        for code,b0,b1,f0,f1,s0,s1 in ((1,2,0,7,7,0x1c1,0x100),
+                                      (2,31,31,0,0,0x1ff,0x1ff),
+                                      (3,2,2,7,3,0x1c1,0x101),(3,2,0,7,7,0x1c1,0x100)):
+            data=words(1,0xfffffffd,0xfffffffe,code,0xffffffff,0,b0,b1,f0,f1,s0,s1)
+            client.request=Mock(return_value=(0,1,48,data))
+            result=client.ld16_sd_status()
+            client.request.assert_called_once_with(words(0x228))
+            self.assertEqual(result,dict(version=1,sequence=0xfffffffd,released_session=0xfffffffe,
+                result=code,start_ms=0xffffffff,end_ms=0,busy_before=b0,busy_after=b1,
+                flags_before=f0,flags_after=f1,sd_before=s0,sd_after=s1,
+                sd_retired=code==1,memory_ownership_verified=False,launch_authorized=False))
+            self.assertIs(result["sd_retired"],code==1)
+            self.assertIs(result["memory_ownership_verified"],False)
+            self.assertIs(result["launch_authorized"],False)
+
+    def test_ld16_sd_status_strict(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        fields=[1,1,1,1,100,101,2,0,7,7,0x1c1,0x100]
+        data=words(*fields)
+        def reject(reply):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_sd_status()
+            client.request.assert_called_once_with(words(0x228))
+        for reply in ((1,1,48,data),(0,2,48,data),(0,1,44,data),(0,1,48,None),
+                      (0,1,48,b""),(0,1,48,data[:-1]),(0,1,48,data+b"\0")):
+            reject(reply)
+        for i,value in ((0,2),(1,0),(1,0xfffffffe),(1,0xffffffff),(2,0),(2,0xffffffff),
+                        (3,0),(3,4),(6,0),(7,2),(8,3),(9,3),(10,0x1c3),(11,0)):
+            changed=fields.copy()
+            changed[i]=value
+            reject((0,1,48,words(*changed)))
+        for code in (2,3):
+            for i,bit in enumerate((5,5,3,3,9,9),6):
+                changed=fields.copy()
+                changed[3]=code
+                changed[i]|=1<<bit
+                reject((0,1,48,words(*changed)))
+        client.request=Mock(side_effect=[(0,1,48,data),ma.CommandRejected(0x228,(2,0,0,b""))])
+        self.assertIs(client.ld16_sd_status()["sd_retired"],True)
+        with self.assertRaises(ma.CommandRejected):
+            client.ld16_sd_status()
+        self.assertEqual(client.request.call_count,2)
+
     def test_telemetry_read_only_pages(self):
         calls=[]
         def request(body):

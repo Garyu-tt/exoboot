@@ -198,6 +198,39 @@ for the cross-project test.
 The transport is host-only. Neither handler registers a Nyx launch command
 or grants a lease over memory or a physical disk.
 
+## Attended SDMMC1 retirement trial
+
+Add `EXO_LD16_SD_TRIAL=1` to the non-confirming inventory build above.
+This diagnostic requires the first running B attempt with confirmed A,
+the T210B01 chip, the idle home screen and a matching journal sequence.
+Verify both images and the return path before activation. An operator
+must be present for a manual restart if the device stops responding.
+
+The authenticated `ld16-sd-test SEQUENCE` request (0x227, version 1)
+reserves the only attempt in this boot. Never resend a lost request.
+The ACK reports acceptance only. After the response retires, Nyx shuts
+down passive discovery and checks both observations of that USB release.
+The sole remaining busy bit must be SD. The volume must already be
+unregistered with zero dirty flags and open files. Only then can Nyx
+check card readiness with CMD13, recheck ownership and call the existing
+SD shutdown. SDMMC1 must read back in reset with its clock disabled.
+Uncertain completion leaves discovery and normal GUI processing stopped
+until manual restart. No file, A/B journal, or eMMC write is involved
+in the diagnostic operation.
+
+In the first new passive session read `ld16-sd-status` (0x228) and
+`ld16-release` before any command that may reinitialize the card.
+Match the original sequence and released session. The 48-byte report
+contains 12 little-endian words covering version, sequence, released
+session, result (1 retired or 2 refused), start and end ms, then pairs
+of busy, release and SD masks before and after. Success requires
+2 to 0, 7 to 7 and 0x1c1 to 0x100 respectively. The SD bits in ascending
+order indicate initialization, mount, volume occupancy, guard, open
+handles, dirty state, storage initialization, active clock and card
+presence. A later `ab-status` provides a separate remount check.
+The observation expires on further reconnect or reboot and cannot
+authorize A57 launch or certify exclusive DRAM ownership.
+
 ## Targeted checks
 
 Run in a temporary directory for the output binaries. The tests also run
@@ -209,7 +242,7 @@ for t in exoboot_linux_direct16 exoboot_linux_direct16_reservations \
          exoboot_linux_direct16_completion exoboot_linux_direct16_storage \
          exoboot_linux_direct16_inventory exoboot_linux_direct16_ownership \
          exoboot_linux_direct16_release exoboot_linux_direct16_preflight \
-         skrillex_r228_profile13_platform_ownership
+         exoboot_linux_direct16_sd_trial skrillex_r228_profile13_platform_ownership
 do
     cc -std=c11 -Wall -Wextra -Wpedantic -Werror -O2 -Ibdk "tests/$t.c" -o "$d/$t"
     "$d/$t"

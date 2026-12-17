@@ -4142,6 +4142,10 @@ static int _exo_run_r227(lv_obj_t *label,u32 *snapshot)
     return 0;
 }
 #include "../../../exoboot/remote/usb_command.h"
+#ifdef EXO_LD16_SD_TRIAL
+#include "../../../exoboot/remote/meapi_admin.h"
+static bool exo_ld16_sd_quarantined;
+#endif
 #ifdef EXO_R228_PROFILE7_LAB
 #include "../../../exoboot/remote/r228_profile7.h"
 #include "../../../exoboot/remote/meapi_admin.h"
@@ -4490,6 +4494,15 @@ static bool _exo_admin_power_allowed(void)
 {
     return !do_auto_reload&&!nyx_options_get_ini_changes_made()&&!exo_interface_dirty();
 }
+#ifdef EXO_LD16_SD_TRIAL
+static bool _exo_ld16_sd_eligible(void)
+{
+    return disp_init_done && exo_passive_trial && exo_mux_trial &&
+        !exo_ld16_sd_quarantined && _exo_admin_route() == EXO_ROOT_HOME &&
+        _exo_admin_power_allowed() && !touchpad.touch &&
+        (u32)(get_tmr_ms() - exo_local_input_at) >= 250u;
+}
+#endif
 static void _exo_passive_load(void)
 {
     bool mounted_here=!sd_get_card_mounted();
@@ -4566,6 +4579,9 @@ static void _exo_boot_confirm_tick(void)
         bool here=false;u32 marker=nyx_str->rsdv0[AB_RUNTIME_OFFSET];
 #ifdef EXO_AB_TRIAL_HOLD
         if(!ab_auto_confirm_allowed(&ab,marker,0u)){
+#ifdef EXO_LD16_SD_TRIAL
+            exo_usb_ld16_sd_bind(&ab,marker,_exo_ld16_sd_eligible);
+#endif
 #ifdef EXO_R228_PROFILE7_LAB
             /* This hardware stage is intentionally narrower than the generic
              * trial hold: only unconfirmed A may run while confirmed B stays
@@ -4625,6 +4641,17 @@ static void _exo_passive_tick(void)
         u32 action=exo_usb_admin_take_action();
         if(action){
             exo_usb_passive_quiesce();
+#ifdef EXO_LD16_SD_TRIAL
+            if(action==MA_LD16_SD_ACTION){
+                exo_passive_live=false;
+                if(!exo_usb_ld16_sd_finish()){
+                    exo_ld16_sd_quarantined=true;
+                    exo_passive_trial=false;
+                }
+                exo_passive_last=get_tmr_ms();
+                return;
+            }
+#endif
 #ifdef EXO_R228_PROFILE7_LAB
             if(action==MA_R228_ACTION){
                 exo_passive_live=false;
@@ -6227,6 +6254,13 @@ void nyx_load_and_run()
 		// Minerva not supported on T210B01 yet. Slight power saving via spinlock.
 		while (true)
 		{
+#ifdef EXO_LD16_SD_TRIAL
+            if(exo_ld16_sd_quarantined){
+                manual_system_maintenance(false);
+                usleep(1000);
+                continue;
+            }
+#endif
 #ifdef EXO_R228_PROFILE14_LAB
             /* A guarded mount still admits direct FatFS calls. Run only the
              * two explicit DRAM-training and thermal-maintenance tasks while
@@ -6255,6 +6289,13 @@ void nyx_load_and_run()
 		// Alternate DRAM frequencies. Total stall < 1ms. Saves 300+ mW.
 		while (true)
 		{
+#ifdef EXO_LD16_SD_TRIAL
+            if(exo_ld16_sd_quarantined){
+                manual_system_maintenance(false);
+                usleep(1000);
+                continue;
+            }
+#endif
 			minerva_change_freq(FREQ_1600);  // Takes 295 us.
 
 #ifdef EXO_R228_PROFILE14_LAB

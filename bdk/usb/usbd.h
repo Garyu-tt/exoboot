@@ -304,6 +304,11 @@ void exo_usb_admin_set_linux_direct14(bool (*can_start)(void),
 	size_t (*read)(u32 run_id,u32 offset,u32 words,u8 *out,size_t capacity));
 bool exo_usb_admin_input_idle(void);
 #endif
+#ifdef EXO_LD16_SD_TRIAL
+struct ab_state;
+void exo_usb_ld16_sd_bind(const struct ab_state *ab, u32 marker, bool (*eligible)(void));
+int exo_usb_ld16_sd_finish(void);
+#endif
 u32 exo_usb_admin_take_action(void);
 int exo_usb_admin_pointer(u32 *x,u32 *y);
 void exo_usb_admin_cancel_pointer(void);

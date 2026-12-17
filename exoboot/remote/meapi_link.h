@@ -110,6 +110,9 @@ static inline void meapi_link_dispatch(struct meapi_link *s,const struct exo_pas
        )
 #ifdef EXO_LD16_INVENTORY
        ||exo_cmd_get(p->payload)==MA_LD16_RESERVATIONS
+#if defined(EXO_LD16_SD_TRIAL) && defined(EXO_AB_TRIAL_HOLD)
+       ||exo_cmd_get(p->payload)==MA_LD16_SD_TEST||exo_cmd_get(p->payload)==MA_LD16_SD_STATUS
+#endif
 #endif
        ||exo_cmd_get(p->payload)==MA_TELEMETRY_SNAPSHOT||
           exo_cmd_get(p->payload)==MA_TELEMETRY_HISTORY)){

@@ -79,6 +79,9 @@ int sd_fat_end(const struct sd_fat_ticket *ticket);
 void sd_end();
 int  sd_end_checked(void);
 bool sd_is_quiesced(void);
+#ifdef EXO_LD16_SD_TRIAL
+bool sd_ld16_controller_ready(void);
+#endif
 bool sd_is_gpt();
 void *sd_file_read(const char *path, u32 *fsize);
 int  sd_save_to_file(const void *buf, u32 size, const char *filename);
