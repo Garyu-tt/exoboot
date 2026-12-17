@@ -53,6 +53,23 @@ const volatile ipl_ver_meta_t __attribute__((section ("._ipl_version"))) ipl_ver
 
 volatile nyx_storage_t *nyx_str = (nyx_storage_t *)NYX_STORAGE_ADDR;
 
+#if defined(EXO_LD16_IPL_TRACE) && EXO_LD16_IPL_TRACE == 1
+#include "../exoboot/core/linux_direct16_ipl_trace.h"
+_Static_assert(POWER_RAIL_CRAIL == 0 && POWER_RAIL_C0NC == 15 && POWER_RAIL_CE0 == 14,
+               "IPL trace rail mask");
+_Static_assert(EXO_LD16_IPL_OFFSET + EXO_LD16_IPL_BYTES <= sizeof nyx_str->rsdv0,
+               "IPL trace outside handoff");
+
+/* Private IPL BSS is already cleared on entry. Do not touch DRAM before hw_init. */
+static struct exo_ld16_ipl_samples ld16_ipl_samples;
+static void _ld16_ipl_capture(unsigned phase)
+{
+    const u32 first = PMC(APBDEV_PMC_PWRGATE_STATUS);
+    const u32 second = PMC(APBDEV_PMC_PWRGATE_STATUS);
+    exo_ld16_ipl_sample(&ld16_ipl_samples, phase, first, second);
+}
+#endif
+
 static void _check_power_off_from_hos()
 {
 	// Power off on alarm wakeup from HOS shutdown. For modchips/dongles.
@@ -705,6 +722,9 @@ static void _nyx_load_run()
     unsigned boot_slot=AB_NONE;
     for(unsigned i=0;i<sizeof ab;i++)nyx_str->rsdv0[AB_HANDOFF_OFFSET+i]=0;
     nyx_str->rsdv0[AB_RUNTIME_OFFSET]=0;
+#if defined(EXO_LD16_IPL_TRACE) && EXO_LD16_IPL_TRACE == 1
+    _ld16_ipl_capture(2);
+#endif
     u8 *nyx=_nyx_ab_select(&ab,&boot_slot);
     slot=EXO_NYX_NONE;
     if(nyx&&boot_slot<2){
@@ -790,6 +810,13 @@ static void _nyx_load_run()
 	sdmmc_storage_init_wait_sd();
 
 	void (*nyx_ptr)() = (void *)nyx;
+#if defined(EXO_LD16_IPL_TRACE) && EXO_LD16_IPL_TRACE == 1
+	if (h_cfg.t210b01 && boot_slot == 1) {
+		_ld16_ipl_capture(3);
+		exo_ld16_ipl_publish(nyx_str->rsdv0, &ab, nyx_str->rsdv0[AB_RUNTIME_OFFSET],
+		                     &ld16_ipl_samples);
+	}
+#endif
 	(*nyx_ptr)();
 }
 
@@ -1567,12 +1594,18 @@ extern void pivot_stack(u32 stack_top);
 
 void ipl_main()
 {
+#if defined(EXO_LD16_IPL_TRACE) && EXO_LD16_IPL_TRACE == 1
+	_ld16_ipl_capture(0);
+#endif
 	// Override DRAM ID if needed.
 	if (ipl_ver.rcfg.rsvd_flags & RSVD_FLAG_DRAM_8GB)
 		fuse_force_8gb_dramid();
 
 	// Do initial HW configuration. This is compatible with consecutive reruns without a reset.
 	hw_init();
+#if defined(EXO_LD16_IPL_TRACE) && EXO_LD16_IPL_TRACE == 1
+	_ld16_ipl_capture(1);
+#endif
 
 	// Pivot the stack under IPL. (Only max 4KB is needed).
 	pivot_stack(IPL_LOAD_ADDR);

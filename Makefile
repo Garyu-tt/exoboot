@@ -64,6 +64,17 @@ CUSTOMDEFINES += -DBDK_MALLOC_NO_DEFRAG -DBDK_EMUMMC_ENABLE
 CUSTOMDEFINES += -DBDK_WATCHDOG_FIQ_ENABLE -DBDK_RESTART_BL_ON_WDT
 CUSTOMDEFINES += -DGFX_INC=$(GFX_INC) -DFFCFG_INC=$(FFCFG_INC)
 
+# Offline, non-confirming diagnostics only. No change to the A/B selector.
+ifeq ($(EXO_LD16_IPL_TRACE),1)
+ifneq ($(EXO_LD16_PLATFORM),1)
+$(error EXO_LD16_IPL_TRACE requires EXO_LD16_PLATFORM=1)
+endif
+ifneq ($(EXO_AB_TRIAL_HOLD),1)
+$(error EXO_LD16_IPL_TRACE requires EXO_AB_TRIAL_HOLD=1)
+endif
+CUSTOMDEFINES += -DEXO_LD16_IPL_TRACE=1
+endif
+
 #CUSTOMDEFINES += -DDEBUG
 
 # UART Logging: Max baudrate 12.5M.
@@ -164,6 +175,11 @@ $(BUILDTDIR):
 	@mkdir -p "$(OUTPUTDIR)"
 
 # Non objects change detectors.
+# Recheck flags even when switching out of the diagnostic in a reused tree.
+ifneq ($(filter -DEXO_LD16_IPL_TRACE=1,$(CUSTOMDEFINES) $(file <$(TRACK_CFLAGS))),)
+.PHONY: force-ipl-trace-flags
+$(TRACK_CFLAGS): force-ipl-trace-flags
+endif
 $(TRACK_CFLAGS): $(BUILDTDIR)
 	@echo '$(CFLAGS)' | cmp -s - $@ || echo '$(CFLAGS)' > $@
 $(TRACK_LDFLAGS): $(BUILDTDIR)
