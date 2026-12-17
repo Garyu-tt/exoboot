@@ -1,0 +1,184 @@
+{
+  "source": "handoff/shared-r20-firmware",
+  "integration_base": "B130 plus R03 plus exact R04 Companion inputs",
+  "files": [
+    {
+      "path": "bdk/libs/lvgl/lv_themes/lv_theme_hekate.c",
+      "sha256": "6fa5129a62fbe2706e88db14bf33e248fd03cf0676cfe143b60c7a8273076bbe",
+      "merge_index_sha256": "cdee2771748a89886524c18712f0a0439e70ad7b4920e9a8ee0b4e21117c1a22"
+    },
+    {
+      "path": "bdk/libs/lvgl/lv_themes/lv_theme_hekate.h",
+      "sha256": "83100044fb6443c4801d2dbda5cd1b7fdedddfb68d8f3d95ebf2e7c53cda9853",
+      "merge_index_sha256": "0fd4124c999fa92d410ade5251d4053179b8cb3cefe864d442a0e5f4e5d592e4"
+    },
+    {
+      "path": "bdk/usb/usb_gadget_exr.c",
+      "sha256": "a91a65cf6cc2b02d89e08d3f31bd65a80aa4ebb358e3f26a11921adf20195879",
+      "merge_index_sha256": "5e25f5ff99227dbc178a192b4d42174c3da4298fb8275610add54f3e2329e72c"
+    },
+    {
+      "path": "bdk/usb/usbd.h",
+      "sha256": "10239244d564eb2725385b110be99c9f8e43b36a7183fe31c7c7bb147b39f2bb",
+      "merge_index_sha256": "390ba6ac9f8a0e310a62c2b696c557b9e384bc7569b9354cb2ee0639d87fe4af"
+    },
+    {
+      "path": "exoboot/interface/catalog.c",
+      "sha256": "6ce17bbe38ed95bc70bee9407d5a570746f763534aa8258ba38696a2fbeaa827"
+    },
+    {
+      "path": "exoboot/interface/catalog.h",
+      "sha256": "ad1d438fde08c4424e9afe487b6f523f323fdf3d1eb9db7f554ae18122c631cb"
+    },
+    {
+      "path": "exoboot/interface/core.c",
+      "sha256": "a2b628642217ec531158739888c460649309a988cd870ee91100b158acd679fc"
+    },
+    {
+      "path": "exoboot/interface/core.h",
+      "sha256": "41c0979f357b157b25d3d4d8ced437c259773a5caca06be863a75368db96ef8c"
+    },
+    {
+      "path": "exoboot/interface/setup_catalog.c",
+      "sha256": "c0d479d622e29df37dc8d3ebba463cf41568d37d44e8468f1c242fceffd0737d"
+    },
+    {
+      "path": "exoboot/interface/setup_catalog.h",
+      "sha256": "ac1226c1a8833cb1db606e96e7eeda3e872adf3418a7ba7bbce087ec53fa6c57"
+    },
+    {
+      "path": "exoboot/interface/setup_catalog.inc",
+      "sha256": "508f7086a29dbb4dd83ee1c13b8f1e3c16a4180bd0d28bdbf9306e2703b5649e"
+    },
+    {
+      "path": "exoboot/interface/theme.c",
+      "sha256": "888e135488c8d43572fd31d299337c8ff25eb13af9e5bfc78bcc15dfcc47deb1"
+    },
+    {
+      "path": "exoboot/interface/theme.h",
+      "sha256": "d404075f6d497e87276429f7268e9cf04d2bf682791f6428c700014b396673ed"
+    },
+    {
+      "path": "exoboot/interface/wire.c",
+      "sha256": "dd2195124ecc2e9c3cb1049630a7685824b9b69d208ee8cfece6ab49cdee92c6"
+    },
+    {
+      "path": "exoboot/interface/wire.h",
+      "sha256": "ad271deb256e137a547058c2782871c76aac8b62f51bb14dffc15be6c1192dfe"
+    },
+    {
+      "path": "exoboot/interface/zephyr_interface.c",
+      "sha256": "403b88b841436e5a1992ae814c6763b86de1f9598bc91473bf254ff59c40e180"
+    },
+    {
+      "path": "exoboot/interface/zephyr_interface.h",
+      "sha256": "502a4ac8ad180162b54d91c8501befc41a2c6d9ab05c011b9d7bf1143f60786b"
+    },
+    {
+      "path": "exoboot/remote/meapi_admin.h",
+      "sha256": "145ec7d6bb02e509be5e061ff283998dfc3e77e61fa525142ff60d685a0054ab",
+      "merge_index_sha256": "6c617dbe135f6a1ffcce2c65395070bc2f0292c327013165493d9f99d6585099"
+    },
+    {
+      "path": "exoboot/remote/meapi_link.h",
+      "sha256": "0899f126547315805b8d9b9cbadc2550e338bb94b3e31500901756296d94b115",
+      "merge_index_sha256": "b7cbe5fb656631e6e831bce0086b8fc85e03a327f12651ec3f68df8dacd03046"
+    },
+    {
+      "path": "nyx/Makefile",
+      "sha256": "2c2935b6ab9e3c7655becd53ca5ab13c076c3d28699772f16ee1ea98f5ad244a",
+      "merge_index_sha256": "3433448be23ccc7a1693de9a1216dd9f40e8a8ac29e5fe225eea7688f62de919"
+    },
+    {
+      "path": "nyx/nyx_gui/config.c",
+      "sha256": "ca9d1b088629bb1e1bd5ab707369529d738fb948ac27b28200ae2f889c486ecd",
+      "merge_index_sha256": "464361865723455a8c16acf3ca6476e602e7131825f41f6ccff7f2cb06be540a"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/gui.c",
+      "sha256": "d378ac98fcb1cc23b74eede612965eee5e0e365e223af3302b0ef44174d73cbf",
+      "merge_index_sha256": "0aab5d671a4e133f60ac384f5cd73caa24122a42ca18a217831931f8bd6a3aa9"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/gui_options.c",
+      "sha256": "f1ab2afe30d857ad1ef2a0515d7c6790b5cab2970b581a884288c0b332570b6f",
+      "merge_index_sha256": "25db94b09dc2f45ee4703596241eae87438eaa35e9fa75e9c7bb4d780bf11121"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/gui_options.h",
+      "sha256": "97c96bdf3a3dd673fb23f0e3a9dce5349ce76a2422c76aeb223e5c46b92bf310",
+      "merge_index_sha256": "54283f85e1be339d1ffbb95f14b285649ad9dc8e61eeb3ade43b0ae563b605b0"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/shared_navigation.c",
+      "sha256": "34cde6bed9d2bcb32917d2abe17b25c68cc739401576ea61b6ab97d9a25175df"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/shared_navigation.h",
+      "sha256": "6673edc5f0d8e063ae522b2540c88c2d00c542630ba97fe8e80aa3120078b1e7"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/theme/shared_palette.h",
+      "sha256": "e1a4bdccea9525f91b73d4383280c4334167b46c121669de1b07954705cd6437"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/widgets/select.h",
+      "sha256": "ebac2ca61006aeb1faac6861a82e868751aa80b0ec311474f5b8ee5fb58183f5",
+      "merge_index_sha256": "ac9e4ebde37e0f4a8595eaec43fec55e070f55f4bdfb8df4eb5a35fff02a35b6"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/widgets/slider.h",
+      "sha256": "f791bee54196c9fb7387074209c91621077872fa471d6f3fe7c226438ca0171a",
+      "merge_index_sha256": "fc15d785d4241a5c168803659d6a95da5fb0cfe53fa117533ee44c803c7cc0a8"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/widgets/tabs.h",
+      "sha256": "77455f9ab528e9afb910a2babdb317ff7f5633b4e10f47883c6fe7535a14501a",
+      "merge_index_sha256": "251efacd1513890bed796e2b06c964fbf146bfdfe8253243c9fea49aafb506dc"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/widgets/toggle.h",
+      "sha256": "6db79e593e5542329a2a4c1508ed58a44df49a66cda6ad8c2728ae639db655f3",
+      "merge_index_sha256": "037bbd9c22f930e8d42cbb2cbb33fee8ada1257e87d18aefbdc1831fe5050a2e"
+    },
+    {
+      "path": "nyx/nyx_gui/interface_owner.c",
+      "sha256": "8a1218de11e044802afe67fd46e595bb404f4f05716e27dd6c05888130422f63"
+    },
+    {
+      "path": "nyx/nyx_gui/interface_owner.h",
+      "sha256": "f5b48726307b805184bdeda0938cf2e11e03fb58ffbd6cd22d1a894fbdc56504"
+    },
+    {
+      "path": "nyx/nyx_gui/nyx.c",
+      "sha256": "3eec8b8c17175f292eb6a25e2715d64fb4cfc27392b5ae30e61566fa4b2ae90d",
+      "merge_index_sha256": "c96787abaf97de9b6af1e90acf5762e8a705afaf1db665918462d648a5bc5caf"
+    },
+    {
+      "path": "tests/exoboot_meapi_link.c",
+      "sha256": "71c568fffe0dd3c59f492426e51ec3b9f07fc87bc5343632862784882741fece",
+      "merge_index_sha256": "408eac2c10f4a63160b71761510fc73615816d3311a06d7416d3dcdb407f7914"
+    },
+    {
+      "path": "tests/test_linux_direct14_asset_source.py",
+      "sha256": "c2620405dcb53ba92cb010c38766fbf3f3fd426616f017024f30e7c0230c799a",
+      "merge_index_sha256": "d4ee0c30e9aa12c39dc74674e5abccffef0a94255caac48b0a766e0e9125f13e"
+    }
+  ],
+  "tests": {
+    "portable_core_checks": 3024,
+    "portable_zephyr_checks": 1354,
+    "python_interface_cases": 28,
+    "js_theme_cases": 19,
+    "meapi_routing_configs": [
+      "production",
+      "profile14",
+      "profile7",
+      "ld16-inventory",
+      "ld16-sd"
+    ],
+    "profile14_source_admission_cases": 7,
+    "source_fence_negative_controls_rejected": 2
+  },
+  "qualification": "source and host tests only; no hardware deployment or timing measurement"
+}

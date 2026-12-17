@@ -10,7 +10,7 @@
 /* One set of reusable LVGL views. Canonical identity, selected child, focus,
  * history and scroll belong to exo_interface_router(), not this presenter. */
 static struct {
-    bool active,rendering,list_updating;
+    bool active,rendering,list_updating,home;
     exo_shared_nav_hooks hooks;
     lv_obj_t *screen,*tabs,*legacy[EXO_PAGE_COUNT],*generic;
     lv_obj_t *rail,*middle,*list,*back,*heading,*range,*empty;
@@ -310,7 +310,7 @@ static lv_res_t hierarchy_signal(lv_obj_t *scroll,lv_signal_t sign,void *param)
     lv_res_t result=shell.list_signal?shell.list_signal(scroll,sign,param):LV_RES_OK;
     shell.list_updating=updating;
     if (sign==LV_SIGNAL_CLEANUP) {shell.active=false;return result;}
-    if (result!=LV_RES_OK||!shell.active||updating||shell.rendering||sign!=LV_SIGNAL_CORD_CHG) return result;
+    if (result!=LV_RES_OK||!shell.active||shell.home||updating||shell.rendering||sign!=LV_SIGNAL_CORD_CHG) return result;
     const int offset=-lv_obj_get_y(scroll);
     unsigned first=offset>0?(unsigned)offset/94u:0;
     const unsigned last=shell.total>EXUI_VISIBLE_ITEMS?shell.total-EXUI_VISIBLE_ITEMS:0;
@@ -332,6 +332,25 @@ static void render(bool activate)
     const exui_route *route=current();if (!shell.active||shell.rendering||!route) return;
     shell.rendering=true;
     const bool changed=route!=shell.presented;
+    /* Only canonical Home combines hierarchy and detail. Other Dashboard
+     * routes retain their hierarchy; the registry and legacy content stay put. */
+    const bool home=!strcmp(route->id,"exoboot/home");
+    if (home!=shell.home) {
+        shell.home=home;
+        shell.layout=exui_arrange(EXUI_LAYOUT_FULL,EXO_SCREEN_W,EXO_SCREEN_H);
+        if (home) {
+            shell.layout.detail.x=shell.layout.hierarchy.x;
+            shell.layout.detail.width+=shell.layout.hierarchy.width;
+        }
+        lv_obj_set_hidden(shell.middle,home);
+        lv_obj_set_pos(shell.tabs,shell.layout.detail.x,shell.layout.detail.y);
+        lv_obj_set_size(shell.tabs,shell.layout.detail.width,shell.layout.detail.height);
+        /* Tab resize constrains every native scrollable to its viewport.
+         * Restore measured content width, then restore the selected route's
+         * saved/clamped scroll below. Home now fits without a horizontal pan. */
+        for (unsigned i=0;i<EXO_PAGE_COUNT;i++) lv_page_set_scrl_width(shell.legacy[i],EXO_VIEW_W);
+    }
+    if (home&&view()&&view()->focus_region==1) view()->focus_region=0;
     refresh_roots(route);refresh_rows();
     unsigned native=EXO_PAGE_COUNT;
     if (route->legacy_page>=0&&route->legacy_page<EXO_PAGE_COUNT&&
@@ -490,7 +509,7 @@ void exo_shared_nav_palette_changed(void)
 
 lv_obj_t *exo_shared_nav_back_target(void)
 {
-    return shell.active&&shell.back&&lv_obj_get_click(shell.back)?shell.back:NULL;
+    return shell.active&&!shell.home&&shell.back&&lv_obj_get_click(shell.back)?shell.back:NULL;
 }
 lv_obj_t *exo_shared_nav_root_target(void)
 {
@@ -499,9 +518,9 @@ lv_obj_t *exo_shared_nav_root_target(void)
 bool exo_shared_nav_owns(lv_obj_t *object)
 {
     if (!shell.active||!object) return false;
-    if (object==shell.back||object==shell.native_action) return true;
+    if (!shell.home&&(object==shell.back||object==shell.native_action)) return true;
     for (unsigned i=0;i<shell.root_count;i++) if (object==shell.roots[i]) return true;
-    for (unsigned i=0;i<shell.row_count;i++) if (object==shell.rows[i]) return true;
+    if (!shell.home) for (unsigned i=0;i<shell.row_count;i++) if (object==shell.rows[i]) return true;
     return false;
 }
 bool exo_shared_nav_focus(lv_obj_t *target)
@@ -532,6 +551,10 @@ bool exo_shared_nav_move(lv_obj_t *from,int dx,int dy,lv_obj_t **target)
         v->focus_region=0;
         if (dy) *target=shell.roots[exui_focus_step(shell.root_count,i,dy>0?EXUI_INPUT_DOWN:EXUI_INPUT_UP)];
         else if (dx>0&&i==shell.root_selected) {
+            /* Home is a read-only dashboard with no actionable detail rows.
+             * Keep focus on its root; never propose the hidden hierarchy or
+             * Back. Its original right-stick/touch scrolling remains active. */
+            if (shell.home) {*target=from;return true;}
             exui_navigate(router(),registry(),EXUI_INPUT_RIGHT);
             *target=shell.row_count?shell.rows[v->selected_child-shell.row_first]:
                 lv_obj_get_click(shell.back)?shell.back:from;

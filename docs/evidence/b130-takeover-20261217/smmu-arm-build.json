@@ -1,0 +1,84 @@
+{
+  "status": "PASS",
+  "source_commit": "46ca19fefe1f7d62415f622f94568d16ca7a04dc",
+  "compiler": "devkitARM GCC 16.1.0",
+  "scope": "source build only; no device deployment",
+  "builds": [
+    {
+      "name": "default",
+      "argv": [
+        "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+        "-j2",
+        "NYXECHO=echo",
+        "EXOBOOT_LINK_MAPS=1",
+        "BUILDDIR=../build/default",
+        "OUTPUTDIR=../output/default"
+      ],
+      "log": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/nyx-default.build.log",
+      "status": "PASS",
+      "returncode": 0,
+      "seconds": 28.535,
+      "artifacts": [
+        {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-fix-build/output/default/nyx.bin",
+          "bytes": 648197,
+          "sha256": "f8318f8372033d8a541c321fb341cc0f62699f63bcab53dd23117c36cb7395c9"
+        },
+        {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-fix-build/build/default/nyx.elf",
+          "bytes": 4683384,
+          "sha256": "2327935496d7d4449c1c840695035eacc5aa3b58581d10236161888341663131"
+        },
+        {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-fix-build/build/default/nyx.map",
+          "bytes": 568661,
+          "sha256": "bb673322c1a623bd68c0c648b23944b88b00531d2273f5074cfc395edb0cb33c"
+        }
+      ]
+    },
+    {
+      "name": "ld16-banks",
+      "argv": [
+        "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+        "-j2",
+        "NYXECHO=echo",
+        "EXOBOOT_LINK_MAPS=1",
+        "BUILDDIR=../build/ld16-banks",
+        "OUTPUTDIR=../output/ld16-banks",
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_LD16_INVENTORY=1",
+        "EXO_LD16_SD_TRIAL=1",
+        "EXO_LD16_SD_INPUTS=1",
+        "EXO_LD16_WINDOW=1",
+        "EXO_LD16_HOLD=1",
+        "EXO_LD16_RETAIN=1",
+        "EXO_LD16_FENCE=1",
+        "EXO_LD16_ORIGIN=1",
+        "EXO_LD16_HANDOFF=1",
+        "EXO_LD16_PLATFORM=1",
+        "EXO_LD16_BANKS=1"
+      ],
+      "log": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/nyx-ld16-banks.build.log",
+      "status": "PASS",
+      "returncode": 0,
+      "seconds": 29.637,
+      "artifacts": [
+        {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-fix-build/output/ld16-banks/nyx.bin",
+          "bytes": 678165,
+          "sha256": "27e133d1edb00f38800b755bb93bc0c272964fcb4fd94de61b07efd175870343"
+        },
+        {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-fix-build/build/ld16-banks/nyx.elf",
+          "bytes": 4849172,
+          "sha256": "6dc78002f93409c649a68c689b9c055113d2d13bf4f6043bb1023a13e575b07d"
+        },
+        {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-fix-build/build/ld16-banks/nyx.map",
+          "bytes": 596870,
+          "sha256": "2617e4657f917ecfcd0f76dd971fc2090593b4ab9466aafa14fa6f6d33b28161"
+        }
+      ]
+    }
+  ]
+}

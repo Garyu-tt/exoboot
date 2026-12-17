@@ -1,0 +1,5 @@
+$ gcc -std=c99 -O2 -Iexoboot/interface -Iexoboot/core tools/exoboot/companion/tests/shared_ui_tests.c exoboot/interface/core.c exoboot/interface/catalog.c exoboot/interface/setup_catalog.c exoboot/interface/theme.c exoboot/interface/wire.c -o build/b131-shared-interface/shared_ui_tests
+Shared UI core: 3024 checks passed (registry/router/theme/wire, synthetic owners only)
+$ gcc -std=c99 -O2 -Iexoboot/interface -Iexoboot/core tools/exoboot/companion/tests/zephyr_interface_tests.c exoboot/interface/core.c exoboot/interface/catalog.c exoboot/interface/setup_catalog.c exoboot/interface/theme.c exoboot/interface/wire.c exoboot/interface/zephyr_interface.c -o build/b131-shared-interface/zephyr_interface_tests
+Zephyr shared adapter: 1354 checks passed (synthetic OS host only)
+All portable shared interface checks passed.

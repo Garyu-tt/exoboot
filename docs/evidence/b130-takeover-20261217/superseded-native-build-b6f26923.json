@@ -1,0 +1,361 @@
+{
+  "schema": 1,
+  "status": "SUPERSEDED",
+  "scope": "source-build-only",
+  "physical_switch": "not-run",
+  "deployment": "not-run",
+  "source_commit": "b6f26923c6f2076f4addf4db873c51f1ae32a96e",
+  "source_tree": "97ba3ba4ce30a574d59992f22583e74cdcf9c672",
+  "source_tracked_clean": true,
+  "repo": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-integration-build",
+  "driver": {
+    "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/build-exoboot-integration.py",
+    "bytes": 11337,
+    "sha256": "8bee7b933aca0606411d47e3bde197203d2fa007d69e055c906decef653cd0a5"
+  },
+  "started_utc": "2026-12-17T20:21:22.552716+00:00",
+  "host": "Linux-6.12.118+deb13-cloud-amd64-x86_64-with-glibc2.41",
+  "environment": {
+    "DEVKITARM": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/opt/devkitpro/devkitARM",
+    "DEVKITPRO": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/opt/devkitpro",
+    "PATH": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/opt/devkitpro/devkitARM/bin:/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+  },
+  "toolchain": [
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+      "bytes": 240280,
+      "sha256": "00b2c2071bf57aa52559a91bf8a4ddcd0fcfd4718da2f83100593a45896c1fec",
+      "version": "GNU Make 4.3\nBuilt for x86_64-pc-linux-gnu\nCopyright (C) 1988-2020 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law."
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc",
+      "bytes": 2407112,
+      "sha256": "b5b42377907a7dd28dd1a13b1c3df709f2dce69a900a3f7669c269cc120ddf17",
+      "version": "arm-none-eabi-gcc (devkitARM) 16.1.0\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/opt/devkitpro/devkitARM/bin/arm-none-eabi-as",
+      "bytes": 2914664,
+      "sha256": "bc2333a89a68083edd4c76a463626f72a316981d9d2db1e8676680d1a8a941e0",
+      "version": "GNU assembler (GNU Binutils) 2.46.0.20260210\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or later.\nThis program has absolutely no warranty.\nThis assembler was configured for a target of `arm-none-eabi'."
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/opt/devkitpro/devkitARM/bin/arm-none-eabi-ld",
+      "bytes": 2811368,
+      "sha256": "d9110cc362568e2cc721125203cb179646bb95eadd7a339a0ba87a945caad681",
+      "version": "GNU ld (GNU Binutils) 2.46.0.20260210\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) a later version.\nThis program has absolutely no warranty."
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/opt/devkitpro/devkitARM/bin/arm-none-eabi-objcopy",
+      "bytes": 2106176,
+      "sha256": "d62efb3a21b6ca39fbb2bfa92c4d14a6f65fe5dd49f53555e5bcb6f62dea13de",
+      "version": "GNU objcopy (GNU Binutils) 2.46.0.20260210\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty."
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/opt/devkitpro/devkitARM/bin/arm-none-eabi-nm",
+      "bytes": 1989240,
+      "sha256": "1d470ebd28fe2fd7b1a730b2c461b264fb6a1c953bc13b4f5fd2d50d01e7433e",
+      "version": "GNU nm (GNU Binutils) 2.46.0.20260210\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty."
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/opt/devkitpro/devkitARM/bin/arm-none-eabi-objdump",
+      "bytes": 2806776,
+      "sha256": "669d230316910ca487a66ffe9aef53f8952679c964a68c725fa7b937ba30e75f",
+      "version": "GNU objdump (GNU Binutils) 2.46.0.20260210\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty."
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/opt/devkitpro/devkitARM/bin/arm-none-eabi-readelf",
+      "bytes": 1396304,
+      "sha256": "1551eca31e8f8632b109f00d521ac05c8d72e943f65a79ce26bc1163e9bee11f",
+      "version": "GNU readelf (GNU Binutils) 2.46.0.20260210\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty."
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/opt/devkitpro/devkitARM/bin/../libexec/gcc/arm-none-eabi/16.1.0/cc1",
+      "bytes": 37193568,
+      "sha256": "9d1d420f0202ba68e4559ba4be905c73cb00782e382f62ee4605db934728bf8a",
+      "component": "cc1"
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/opt/devkitpro/devkitARM/bin/../lib/gcc/arm-none-eabi/16.1.0/libgcc.a",
+      "bytes": 10181580,
+      "sha256": "a6ed94a8f652e289d59492d2ca7ff51056443559ff863827497c266bef57f58c",
+      "component": "libgcc.a"
+    }
+  ],
+  "builds": [
+    {
+      "config": "default",
+      "run": 1,
+      "status": "FAIL",
+      "started_utc": "2026-12-17T20:21:22.894933+00:00",
+      "argv": [
+        "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+        "-j2",
+        "NYXECHO=echo",
+        "EXOBOOT_LINK_MAPS=1",
+        "BUILDDIR=../build/integration/b6f26923c6f2-final/default-run1",
+        "OUTPUTDIR=../output/integration/b6f26923c6f2-final/default-run1"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-integration-build/nyx",
+      "flags": [],
+      "clean_build_directory_absent": true,
+      "log_path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/nyx-integration-matrix/b6f26923c6f2-final/default-run1.log",
+      "returncode": 2,
+      "error": "make failed with code 2",
+      "seconds": 17.068,
+      "finished_utc": "2026-12-17T20:21:39.963320+00:00",
+      "log": {
+        "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/nyx-integration-matrix/b6f26923c6f2-final/default-run1.log",
+        "bytes": 13652,
+        "sha256": "df75f57cad51c95c95b7e7235d933b71bf6b3df1375768f02bbf66b3d6b34a95"
+      },
+      "warnings": [
+        "./nyx_gui/frontend/registry/../../../../exoboot/core/zephyr_capabilities.h:81:13: warning: comparison is always false due to limited range of data type [-Wtype-limits]",
+        "./nyx_gui/frontend/gui.c:2230:13: warning: '_create_text_button' defined but not used [-Wunused-function]",
+        "./nyx_gui/frontend/gui_tools.c:39:18: warning: '_create_container' defined but not used [-Wunused-function]",
+        "../design/exoboot-ui-r02/native/../../../exoboot/core/zephyr_capabilities.h:81:13: warning: comparison is always false due to limited range of data type [-Wtype-limits]",
+        "./nyx_gui/frontend/shared_navigation.c:42:5: warning: this 'while' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:113:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:114:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:115:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:299:5: warning: this 'else' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:434:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:521:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/interface/core.c:196:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/interface/core.c:211:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/interface/theme.c:247:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/interface/wire.c:193:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/interface/wire.c:211:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/core/zephyr_capabilities.h:81:13: warning: comparison is always false due to limited range of data type [-Wtype-limits]"
+      ],
+      "errors": [
+        "../bdk/usb/usbd.h:287:34: error: unknown type name 'size_t'"
+      ]
+    },
+    {
+      "config": "profile7",
+      "run": 1,
+      "status": "PASS",
+      "started_utc": "2026-12-17T20:21:39.973048+00:00",
+      "argv": [
+        "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+        "-j2",
+        "NYXECHO=echo",
+        "EXOBOOT_LINK_MAPS=1",
+        "BUILDDIR=../build/integration/b6f26923c6f2-final/profile7-run1",
+        "OUTPUTDIR=../output/integration/b6f26923c6f2-final/profile7-run1",
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_CCPLEX_CHECKED_POWER=1",
+        "EXO_R228_PROFILE7_LAB=1"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-integration-build/nyx",
+      "flags": [
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_CCPLEX_CHECKED_POWER=1",
+        "EXO_R228_PROFILE7_LAB=1"
+      ],
+      "clean_build_directory_absent": true,
+      "log_path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/nyx-integration-matrix/b6f26923c6f2-final/profile7-run1.log",
+      "returncode": 0,
+      "artifacts": {
+        "nyx.bin": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-integration-build/output/integration/b6f26923c6f2-final/profile7-run1/nyx.bin",
+          "bytes": 809117,
+          "sha256": "c08797a453788b40c1b25877e5d2d4c0c1a9ef8c76a68dca30885aa889ac9acf"
+        },
+        "nyx.elf": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-integration-build/build/integration/b6f26923c6f2-final/profile7-run1/nyx.elf",
+          "bytes": 5359900,
+          "sha256": "99652aae6a1a63d529e0c7fdc7d1ff94d2ec14f4b44e2e70193f9dac3201f510"
+        },
+        "nyx.map": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-integration-build/build/integration/b6f26923c6f2-final/profile7-run1/nyx.map",
+          "bytes": 1012126,
+          "sha256": "ff594d6cd4354e69e026c0946d84e2e35a2c5eb3246ca170a9db5215b9c26bad"
+        }
+      },
+      "link_checks": {
+        "status": "PASS",
+        "required_symbols": [
+          "ccplex_boot_cpu0_checked",
+          "ccplex_powergate_cpu0_checked",
+          "bpmp_p0_cache_maintenance_checked"
+        ],
+        "required_relocations": [
+          "bpmp_p0_cache_maintenance_checked"
+        ],
+        "lab_layout": {
+          "start": "0x81309000",
+          "end": "0x8150959c",
+          "bytes": 2098588
+        }
+      },
+      "seconds": 33.447,
+      "finished_utc": "2026-12-17T20:22:13.420160+00:00",
+      "log": {
+        "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/nyx-integration-matrix/b6f26923c6f2-final/profile7-run1.log",
+        "bytes": 23870,
+        "sha256": "dee6dcc21d0c8e8a5fb1055403c871119eceb35f71bc5342146f52f81d670f68"
+      },
+      "warnings": [
+        "./nyx_gui/frontend/registry/../../../../exoboot/core/zephyr_capabilities.h:81:13: warning: comparison is always false due to limited range of data type [-Wtype-limits]",
+        "./nyx_gui/frontend/gui.c:2230:13: warning: '_create_text_button' defined but not used [-Wunused-function]",
+        "./nyx_gui/frontend/gui_tools.c:39:18: warning: '_create_container' defined but not used [-Wunused-function]",
+        "../design/exoboot-ui-r02/native/../../../exoboot/core/zephyr_capabilities.h:81:13: warning: comparison is always false due to limited range of data type [-Wtype-limits]",
+        "./nyx_gui/frontend/shared_navigation.c:42:5: warning: this 'while' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:113:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:114:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:115:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:299:5: warning: this 'else' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:434:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:521:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/interface/core.c:196:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/interface/core.c:211:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/interface/theme.c:247:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/interface/wire.c:193:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/interface/wire.c:211:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/core/zephyr_capabilities.h:81:13: warning: comparison is always false due to limited range of data type [-Wtype-limits]",
+        "../bdk/usb/usb_gadget_exr.c:225:17: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../bdk/usb/usb_gadget_exr.c:227:17: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../bdk/libs/lvgl/lv_draw/lv_draw_vbasic.c:146:18: warning: variable 'vdb_buf_tmp' set but not used [-Wunused-but-set-variable=]",
+        "../bdk/libs/lvgl/lv_draw/lv_draw_vbasic.c:309:13: warning: variable 'width_byte_scr' set but not used [-Wunused-but-set-variable=]",
+        "../bdk/libs/lvgl/lv_objx/lv_btnm.c:182:14: warning: variable 'i_tot' set but not used [-Wunused-but-set-variable=]",
+        "[100%] Linking nyx.elf/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/opt/devkitpro/devkitARM/arm-none-eabi/bin/ld: warning: ../build/integration/b6f26923c6f2-final/profile7-run1/nyx.elf has a LOAD segment with RWX permissions"
+      ],
+      "errors": []
+    },
+    {
+      "config": "profile14",
+      "run": 1,
+      "status": "PASS",
+      "started_utc": "2026-12-17T20:22:13.431288+00:00",
+      "argv": [
+        "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+        "-j2",
+        "NYXECHO=echo",
+        "EXOBOOT_LINK_MAPS=1",
+        "BUILDDIR=../build/integration/b6f26923c6f2-final/profile14-run1",
+        "OUTPUTDIR=../output/integration/b6f26923c6f2-final/profile14-run1",
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_CCPLEX_CHECKED_POWER=1",
+        "EXO_R228_PROFILE14_LAB=1"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-integration-build/nyx",
+      "flags": [
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_CCPLEX_CHECKED_POWER=1",
+        "EXO_R228_PROFILE14_LAB=1"
+      ],
+      "clean_build_directory_absent": true,
+      "log_path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/nyx-integration-matrix/b6f26923c6f2-final/profile14-run1.log",
+      "returncode": 0,
+      "artifacts": {
+        "nyx.bin": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-integration-build/output/integration/b6f26923c6f2-final/profile14-run1/nyx.bin",
+          "bytes": 823637,
+          "sha256": "0128f7525e3f8398e43c3c7756f1d9580cb1bcd3170ab59e453892b504e4ac5d"
+        },
+        "nyx.elf": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-integration-build/build/integration/b6f26923c6f2-final/profile14-run1/nyx.elf",
+          "bytes": 5456228,
+          "sha256": "53935a7cf71a871590188069c970e362f427bda617f5971e2f1d417f38f9641f"
+        },
+        "nyx.map": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-integration-build/build/integration/b6f26923c6f2-final/profile14-run1/nyx.map",
+          "bytes": 1030504,
+          "sha256": "55067bfc46b57928a064af2ee41b6b65d72325848ec92a4089142be7b6d6ac24"
+        }
+      },
+      "link_checks": {
+        "status": "PASS",
+        "required_symbols": [
+          "ccplex_boot_cpu0_checked",
+          "ccplex_powergate_cpu0_checked",
+          "bpmp_p0_cache_invalid_line_checked"
+        ],
+        "required_relocations": [
+          "bpmp_p0_cache_invalid_line_checked",
+          "se_sha_hash_256_partial_start",
+          "se_sha_hash_256_partial_end",
+          "nyx_payload_chainloader_is_inactive"
+        ]
+      },
+      "seconds": 33.31,
+      "finished_utc": "2026-12-17T20:22:46.741974+00:00",
+      "log": {
+        "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/nyx-integration-matrix/b6f26923c6f2-final/profile14-run1.log",
+        "bytes": 24130,
+        "sha256": "dcff897c451ba81b6a810effefdcc91892c021f256dadf89abf0b454087b3483"
+      },
+      "warnings": [
+        "./nyx_gui/frontend/registry/../../../../exoboot/core/zephyr_capabilities.h:81:13: warning: comparison is always false due to limited range of data type [-Wtype-limits]",
+        "./nyx_gui/frontend/gui.c:2230:13: warning: '_create_text_button' defined but not used [-Wunused-function]",
+        "./nyx_gui/frontend/gui_tools.c:39:18: warning: '_create_container' defined but not used [-Wunused-function]",
+        "../design/exoboot-ui-r02/native/../../../exoboot/core/zephyr_capabilities.h:81:13: warning: comparison is always false due to limited range of data type [-Wtype-limits]",
+        "./nyx_gui/frontend/shared_navigation.c:42:5: warning: this 'while' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:113:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:114:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:115:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:299:5: warning: this 'else' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:434:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "./nyx_gui/frontend/shared_navigation.c:521:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/interface/core.c:196:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/interface/core.c:211:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/interface/theme.c:247:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/interface/wire.c:193:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/interface/wire.c:211:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../exoboot/core/zephyr_capabilities.h:81:13: warning: comparison is always false due to limited range of data type [-Wtype-limits]",
+        "../bdk/usb/usb_gadget_exr.c:225:17: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../bdk/usb/usb_gadget_exr.c:227:17: warning: this 'if' clause does not guard... [-Wmisleading-indentation]",
+        "../bdk/libs/lvgl/lv_draw/lv_draw_vbasic.c:146:18: warning: variable 'vdb_buf_tmp' set but not used [-Wunused-but-set-variable=]",
+        "../bdk/libs/lvgl/lv_draw/lv_draw_vbasic.c:309:13: warning: variable 'width_byte_scr' set but not used [-Wunused-but-set-variable=]",
+        "../bdk/libs/lvgl/lv_objx/lv_btnm.c:182:14: warning: variable 'i_tot' set but not used [-Wunused-but-set-variable=]",
+        "[100%] Linking nyx.elf/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/opt/devkitpro/devkitARM/arm-none-eabi/bin/ld: warning: ../build/integration/b6f26923c6f2-final/profile14-run1/nyx.elf has a LOAD segment with RWX permissions"
+      ],
+      "errors": []
+    },
+    {
+      "config": "profile14-diagnostic",
+      "run": 1,
+      "status": "CANCELLED",
+      "started_utc": "2026-12-17T20:22:46.752378+00:00",
+      "argv": [
+        "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+        "-j2",
+        "NYXECHO=echo",
+        "EXOBOOT_LINK_MAPS=1",
+        "BUILDDIR=../build/integration/b6f26923c6f2-final/profile14-diagnostic-run1",
+        "OUTPUTDIR=../output/integration/b6f26923c6f2-final/profile14-diagnostic-run1",
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_CCPLEX_CHECKED_POWER=1",
+        "EXO_R228_PROFILE14_DIAGNOSTIC=1"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/exoboot-integration-build/nyx",
+      "flags": [
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_CCPLEX_CHECKED_POWER=1",
+        "EXO_R228_PROFILE14_DIAGNOSTIC=1"
+      ],
+      "clean_build_directory_absent": true,
+      "log_path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/nyx-integration-matrix/b6f26923c6f2-final/profile14-diagnostic-run1.log",
+      "finished_utc": "2026-12-17T20:22:50.196217+00:00",
+      "cancel_reason": "Root stopped this matrix pending reviewed native Home geometry and default usbd.h size_t declaration fixes; no physical operation.",
+      "log": {
+        "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/nyx-integration-matrix/b6f26923c6f2-final/profile14-diagnostic-run1.log",
+        "bytes": 1697,
+        "sha256": "998174be64232b921cae52411c832674bdc6c141a14fac0520322e583e0be574"
+      },
+      "warnings": [
+        "./nyx_gui/frontend/registry/../../../../exoboot/core/zephyr_capabilities.h:81:13: warning: comparison is always false due to limited range of data type [-Wtype-limits]",
+        "./nyx_gui/frontend/gui.c:2230:13: warning: '_create_text_button' defined but not used [-Wunused-function]"
+      ],
+      "errors": []
+    }
+  ],
+  "reproducibility": {},
+  "prior_status": "RUNNING",
+  "finished_utc": "2026-12-17T20:22:50.196217+00:00",
+  "superseded_reason": "Root stopped this matrix pending reviewed native Home geometry and default usbd.h size_t declaration fixes; no physical operation."
+}

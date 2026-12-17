@@ -1,0 +1,20 @@
+$ gcc -std=c11 -O2 -Wall -Wextra -Werror -Wno-misleading-indentation tests/exoboot_meapi_link.c -o build/b131-shared-interface/meapi-link-production
+MEAPI screenshot window: 48 ordered reads, 12 windows PASS
+MEAPI extension routing: management-only admin dispatch; no authentication grant PASS
+MEAPI link: 200 simulated sessions PASS
+$ gcc -std=c11 -O2 -Wall -Wextra -Werror -Wno-misleading-indentation -DEXO_R228_PROFILE14_LAB tests/exoboot_meapi_link.c -o build/b131-shared-interface/meapi-link-profile14
+MEAPI screenshot window: 48 ordered reads, 12 windows PASS
+MEAPI extension routing: management-only admin dispatch; no authentication grant PASS
+MEAPI link: 200 simulated sessions PASS
+$ gcc -std=c11 -O2 -Wall -Wextra -Werror -Wno-misleading-indentation -DEXO_R228_PROFILE7_LAB tests/exoboot_meapi_link.c -o build/b131-shared-interface/meapi-link-profile7
+MEAPI screenshot window: 48 ordered reads, 12 windows PASS
+MEAPI extension routing: management-only admin dispatch; no authentication grant PASS
+MEAPI link: 200 simulated sessions PASS
+$ gcc -std=c11 -O2 -Wall -Wextra -Werror -Wno-misleading-indentation -DEXO_LD16_INVENTORY tests/exoboot_meapi_link.c -o build/b131-shared-interface/meapi-link-ld16-inventory
+MEAPI screenshot window: 48 ordered reads, 12 windows PASS
+MEAPI extension routing: management-only admin dispatch; no authentication grant PASS
+MEAPI link: 200 simulated sessions PASS
+$ gcc -std=c11 -O2 -Wall -Wextra -Werror -Wno-misleading-indentation -DEXO_LD16_INVENTORY -DEXO_LD16_SD_TRIAL -DEXO_AB_TRIAL_HOLD tests/exoboot_meapi_link.c -o build/b131-shared-interface/meapi-link-ld16-sd
+MEAPI screenshot window: 48 ordered reads, 12 windows PASS
+MEAPI extension routing: management-only admin dispatch; no authentication grant PASS
+MEAPI link: 200 simulated sessions PASS

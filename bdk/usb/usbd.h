@@ -22,9 +22,7 @@
 #include <usb/usb_ownership.h>
 #include <usb/usb_session.h>
 #include <utils/types.h>
-#if defined(EXO_R228_PROFILE7_LAB) || defined(EXO_R228_PROFILE14_LAB)
 #include <stddef.h>
-#endif
 
 #define USB_TD_BUFFER_PAGE_SIZE 0x1000
 #define USB_TD_BUFFER_MAX_SIZE  (USB_TD_BUFFER_PAGE_SIZE * 4)
