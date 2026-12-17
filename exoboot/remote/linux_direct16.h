@@ -42,14 +42,13 @@ static inline enum exo_ld16_check exo_ld16_reservation(
     return EXO_LD16_MATCH;
 }
 
-/* Serialize into caller-owned scratch memory only. MATCH means encodable.
- * Asset identity, independent board ownership and power admission remain
- * separate checks. No output byte changes on failure. */
-static inline enum exo_ld16_check exo_ld16_encode_inputs(
-    const struct exo_ld16_plan *plan, uint8_t *page, size_t size)
+/* Scratch is private to the encoder or completion checker. Use the words
+ * only on success. No pointers from the returned page are trusted. */
+static inline enum exo_ld16_check exo_ld16_build_request(
+    const struct exo_ld16_plan *plan, uint32_t request[EXO_LD16_INPUT_WORDS])
 {
     static const unsigned char empty_digest[32] = {0};
-    if (!page || size != EXO_LD16_PAGE_BYTES || !plan || plan->generation != 1 ||
+    if (!request || !plan || plan->generation != 1 ||
         plan->flags || plan->storage_address || plan->storage_reservation ||
         plan->storage_generation || !plan->banks || !plan->bank_count ||
         plan->bank_count > EXO_LD16_MAX_BANKS)
@@ -59,10 +58,14 @@ static inline enum exo_ld16_check exo_ld16_encode_inputs(
         return EXO_LD16_UNCONFIRMED;
 
     /* Offsets below are relative to the start of the immutable request. */
-    uint32_t request[EXO_LD16_INPUT_WORDS] = {
-        UINT32_C(0x3631444c), 2, EXO_LD16_HEADER_WORDS, 16,
-        plan->generation, 0, (uint32_t)plan->bank_count, EXO_LD16_BANK_WORDS
-    };
+    for (size_t i = 0; i < EXO_LD16_INPUT_WORDS; ++i) request[i] = 0;
+    request[0] = UINT32_C(0x3631444c);
+    request[1] = 2;
+    request[2] = EXO_LD16_HEADER_WORDS;
+    request[3] = 16;
+    request[4] = plan->generation;
+    request[6] = (uint32_t)plan->bank_count;
+    request[7] = EXO_LD16_BANK_WORDS;
     exo_ld16_word_pair(request + 14, plan->lease_generation);
     for (unsigned i = 0; i < sizeof plan->lease_digest; ++i)
         request[16 + i / 4] |= (uint32_t)plan->lease_digest[i] << (8 * (i % 4));
@@ -121,7 +124,19 @@ static inline enum exo_ld16_check exo_ld16_encode_inputs(
      * with the second CRC field still zero. */
     request[12] = linux_direct14_crc32c(table, plan->bank_count * EXO_LD16_BANK_WORDS);
     request[13] = linux_direct14_crc32c(request, EXO_LD16_INPUT_WORDS);
+    return EXO_LD16_MATCH;
+}
 
+/* Serialize into caller-owned scratch memory only. MATCH means encodable.
+ * Asset identity, independent board ownership and power admission remain
+ * separate checks. No output byte changes on failure. */
+static inline enum exo_ld16_check exo_ld16_encode_inputs(
+    const struct exo_ld16_plan *plan, uint8_t *page, size_t size)
+{
+    if (!page || size != EXO_LD16_PAGE_BYTES) return EXO_LD16_CONTRACT;
+    uint32_t request[EXO_LD16_INPUT_WORDS];
+    enum exo_ld16_check result = exo_ld16_build_request(plan, request);
+    if (result != EXO_LD16_MATCH) return result;
     for (size_t i = 0; i < size; ++i)
         page[i] = 0;
     for (size_t i = 0; i < EXO_LD16_INPUT_WORDS; ++i)

@@ -79,6 +79,52 @@ interoperability test, pipe `exoboot_linux_direct16 --emit` to the
 Skrillex `ld16-abi-map --compare` test process. The synthetic 1.5 GiB
 bank starting at 4 GiB must still fail the Nyx ownership check.
 
+## Completion and storage tests
+
+`exoboot/remote/linux_direct16_completion.h` consumes a stable, private
+4096-byte snapshot. The caller retains the original plan and the expected
+TTBR0 from the linked runtime. It checks the exact input and report,
+projected memory ranges, A57 register state, guard, stack, STOP, terminal
+HLT and the complete serial ring CRC. Test it with the independent
+Skrillex test executable by piping `ld16-completion --emit` to
+`exoboot_linux_direct16_completion --check`. The vector is synthetic.
+A valid halt does not establish userspace execution.
+
+`exoboot/remote/linux_direct16_storage.h` implements synchronous sector
+requests using existing `exo_block` operations. Each 64-byte frame has
+16 little-endian words. Each request borrows one of two 64 KiB buffers.
+The server also owns a separate private 64 KiB scratch buffer.
+
+| Word | Request | Response |
+| --- | --- | --- |
+| 0 | 0x3153444c | 0x3152444c |
+| 1 | Version 1 | Echo |
+| 2–3 | Nonzero session generation, low word first | Echo |
+| 4 | Sequence starting at 1, UINT32_MAX reserved | Echo |
+| 5 | READ 1, WRITE 2, FLUSH 3 | Echo |
+| 6–7 | RAW 0 or ISO 1, then sequence modulo 2 | Echo |
+| 8–9 | LBA, low word first | Echo |
+| 10–11 | Sector count, bytes per sector (512 RAW, 2048 ISO) | Echo |
+| 12 | CRC32C of WRITE payload, otherwise zero | CRC32C of successful READ payload, otherwise zero |
+| 13 | Zero | Success 0 or backend failure 1 |
+| 14 | Zero | Request CRC32C |
+| 15 | CRC32C of bytes 0 through 59 | CRC32C of response bytes 0 through 59 |
+
+ISO is read-only. FLUSH requires writable RAW, LBA zero and count zero.
+Both devices share a sequence. The server consumes it before any I/O.
+Invalid frames receive no reply. A backend failure or reentry quarantines
+both devices. The client treats missing or inconsistent replies as uncertain
+completion and cannot replay the operation. The platform must enforce
+deadlines, stable device bindings, cache visibility and exclusive ownership
+until transfers have retired. Frame checksums are integrity checks only.
+
+The test executable `tests/exoboot_linux_direct16_storage_peer.c` uses
+pipes and a private temporary RAW file. It syncs, closes and reopens the
+same inode read-only after FLUSH, then serves a second generation without
+the ISO. See the Skrillex LD16 A57 document for the cross-project test.
+The transport is host-only. Neither handler registers a Nyx launch command
+or grants a lease over memory or a physical disk.
+
 ## Targeted checks
 
 Run in a temporary directory for the output binaries. The tests also run
@@ -87,6 +133,7 @@ in the existing R228 ownership workflow.
 ```sh
 d=$(mktemp -d)
 for t in exoboot_linux_direct16 exoboot_linux_direct16_reservations \
+         exoboot_linux_direct16_completion exoboot_linux_direct16_storage \
          exoboot_linux_direct16_inventory exoboot_linux_direct16_ownership \
          skrillex_r228_profile13_platform_ownership
 do
