@@ -11,9 +11,11 @@
 #define SDHCI_TIMING_UHS_SDR104 3
 typedef struct { int unused; } sdmmc_t;
 typedef struct { int initialized; u32 sec_cnt; u8 raw_cid[16]; } sdmmc_storage_t;
+int clock_sdmmc_is_active(u32 id);
 static inline bool sdmmc_storage_is_quiesced_for(const sdmmc_storage_t *storage, u32 id)
 {
-    return storage && id == SDMMC_1 && !storage->initialized;
+    /* Like the driver, a detached context still needs the CAR gate off. */
+    return storage && id == SDMMC_1 && !storage->initialized && !clock_sdmmc_is_active(id);
 }
 int sdmmc_storage_init_sd(sdmmc_storage_t *,sdmmc_t *,u32,u32);
 int sdmmc_storage_end(sdmmc_storage_t *);

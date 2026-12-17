@@ -116,6 +116,28 @@ Profile14 live USB and chainloader gate, then the Profile13 storage
 predicates and original LD16 ownership policy. The latter still prohibits
 unverified high banks. The release report cannot serve as an owner receipt.
 
+### Retiring the asset reader's SD session
+
+An SD busy bit is compatible with an unmounted card and a live controller.
+For example, the slot status reader can mount and unmount SD without
+stopping the controller. Do not infer outstanding writes from this bit.
+
+`bootloader/skrillex_linux_direct16_sd.h` provides a synchronous handoff
+for an asset reader that already holds its own `sd_fat_begin` ticket.
+Keep the GUI, USB discovery and A/B polling outside this window. Close
+all files and directories first. The adapter checks the Profile14 USB and
+chainloader predicates, leaves eMMC and RAM disks alone, retires the
+guarded FAT session and checks for a vacant volume before stopping SD.
+The final readback includes the Profile13 platform checks. A busy result
+retains the ticket. On uncertainty the same stage remains quarantined.
+There is no automatic retry, remount, startup action or USB command for
+this operation. It is not invoked by the inventory image.
+
+`sh tools/check_sd_mount.sh` exercises the production FAT and SD code on
+a memory-backed controller. Modes 4–8 cover success, failed sync, failed
+controller shutdown, a stuck clock and a stale ticket. Hardware retirement
+and upper RAM ownership must still be verified separately.
+
 ## ABI2 input page
 
 `exoboot/remote/linux_direct16.h` serializes a validated no-storage plan

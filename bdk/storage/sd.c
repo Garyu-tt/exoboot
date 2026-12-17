@@ -393,7 +393,7 @@ int sd_fat_end(const struct sd_fat_ticket *ticket)
 void sd_unmount() { _sd_deinit(false); }
 void sd_end()     { _sd_deinit(true); }
 
-bool sd_is_quiesced()
+bool sd_is_quiesced(void)
 {
 #if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
 	if (sd_fat_phase != SD_FAT_IDLE || f_volume_registered(&sd_fs, "0:"))
@@ -404,7 +404,7 @@ bool sd_is_quiesced()
 		sdmmc_storage_is_quiesced_for(&sd_storage, SDMMC_1);
 }
 
-int sd_end_checked()
+int sd_end_checked(void)
 {
 #if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
 	/* A protected or in-flight FAT session owns the controller. */

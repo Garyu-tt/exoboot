@@ -8,9 +8,20 @@
 #include <gfx_utils.h>
 #include <libs/fatfs/diskio.h>
 #include "../nyx/nyx_gui/frontend/widgets/wlan_sd_save.h"
+#include "../bootloader/skrillex_linux_direct16_sd.h"
 #define SECTORS 131072u
 static u8 disk[SECTORS*512u];
 static unsigned present=1,starts,ends,reads,writes,syncs,fail_sync;
+static unsigned stuck_clock,fail_end,usb_busy,ums,chain,ram_active,emmc_busy;
+struct exo_usb_session exo_usb_gadget_session;
+int clock_sdmmc_is_active(u32 id){assert(id==SDMMC_1);return stuck_clock;}
+bool nyx_payload_chainloader_is_inactive(void){return !chain;}
+bool usb_device_gadget_ums_is_active(void){return !!ums;}
+bool usb_device_dma_is_quiesced(void){return !usb_busy;}
+bool ram_disk_is_active(void){return !!ram_active;}
+bool emmc_is_quiesced(void){return !emmc_busy;}
+int ram_disk_deinit(void){assert(0);return 1;}
+int emmc_end_checked(void){assert(0);return 1;}
 struct mock_console gfx_con;
 sdmmc_storage_t emmc_storage;
 bool sdmmc_get_sd_inserted(void){return present;}
@@ -20,7 +31,8 @@ int sdmmc_storage_init_sd(sdmmc_storage_t *s,sdmmc_t *c,u32 w,u32 t)
     if(!present)return 1;
     s->initialized=1;s->sec_cnt=SECTORS;s->raw_cid[0]=1;return 0;
 }
-int sdmmc_storage_end(sdmmc_storage_t *s){ends++;s->initialized=0;return 0;}
+int sdmmc_storage_end(sdmmc_storage_t *s)
+{assert(s==&sd_storage);ends++;if(fail_end)return 1;s->initialized=0;return 0;}
 int sdmmc_storage_read(sdmmc_storage_t *s,u32 a,u32 n,void *p)
 {
     if(!present||!s->initialized||a>=SECTORS||n>SECTORS-a)return 1;
@@ -38,7 +50,7 @@ int sdmmc_storage_fat_write(u32 a,u32 n,void *p)
 int sdmmc_storage_sd_ready(sdmmc_storage_t *s)
 {syncs++;return fail_sync||!present||!s->initialized;}
 int ram_disk_read(u32 a,u32 n,void *p){(void)a;(void)n;(void)p;return 1;}
-int ram_disk_write(u32 a,u32 n,void *p){return ram_disk_read(a,n,p);}
+int ram_disk_write(u32 a,u32 n,const void *p){(void)a;(void)n;(void)p;return 1;}
 int nx_emmc_bis_read(u32 a,u32 n,void *p){return ram_disk_read(a,n,p);}
 int nx_emmc_bis_write(u32 a,u32 n,void *p){return ram_disk_read(a,n,p);}
 void gfx_printf(const char *s,...){(void)s;}
@@ -102,12 +114,72 @@ static void wlan_transaction(unsigned mode)
     }
     printf("Nyx WLAN SD transaction mode %u PASS\n",mode);
 }
+/* Exercise the actual Nyx FatFs and SD retirement code with a RAM-backed
+ * controller. This is not proof of physical SD retirement. */
+static void ld16_retire(unsigned mode)
+{
+    struct exo_ld16_sd_stage stage={0};
+    assert(sd_mount()==0);
+    assert(exo_ld16_finish_sd(&stage)==EXO_LD16_SD_BUSY && sd_get_card_mounted());
+    sd_unmount();
+    assert(!sd_get_card_mounted() && sd_get_card_initialized() && !sd_is_quiesced());
+    assert(sd_fat_begin(&stage.ticket)==1);
+    unsigned before=ends, barrier=syncs, written=writes;
+    unsigned *blocker[]={&usb_busy,&ums,&chain,&ram_active,&emmc_busy};
+    for(unsigned i=0;i<sizeof blocker/sizeof *blocker;++i){
+        *blocker[i]=1;
+        assert(exo_ld16_finish_sd(&stage)==EXO_LD16_SD_BUSY);
+        *blocker[i]=0;
+    }
+    exo_usb_gadget_session.owner=EXO_USB_PASSIVE;
+    assert(exo_ld16_finish_sd(&stage)==EXO_LD16_SD_BUSY);
+    exo_usb_gadget_session.owner=EXO_USB_NONE;
+    exo_usb_gadget_session.phase=EXO_USB_STOPPING;
+    assert(exo_ld16_finish_sd(&stage)==EXO_LD16_SD_BUSY);
+    exo_usb_gadget_session.phase=EXO_USB_IDLE;
+    assert(ends==before && syncs==barrier && writes==written);
+    DIR dir;
+    assert(f_opendir(&dir,"0:/")==FR_OK);
+    assert(exo_ld16_finish_sd(&stage)==EXO_LD16_SD_BUSY && sd_guard_active());
+    assert(f_closedir(&dir)==FR_OK);
+    FIL file;
+    assert(f_open(&file,"0:/stage",FA_CREATE_NEW|FA_WRITE)==FR_OK);
+    barrier=syncs;
+    assert(exo_ld16_finish_sd(&stage)==EXO_LD16_SD_BUSY && sd_guard_active());
+    assert(syncs==barrier && ends==before && !stage.quarantined);
+    assert(f_close(&file)==FR_OK);
+    written=writes;
+    barrier=syncs;
+    if(mode==5)fail_sync=1;
+    if(mode==6)fail_end=1;
+    if(mode==7)stuck_clock=1;
+    if(mode==8)++stage.ticket.generation;
+    if(mode==4){
+        assert(exo_ld16_finish_sd(&stage)==EXO_LD16_SD_RETIRED);
+        assert(!stage.ticket.generation && !stage.quarantined && sd_is_quiesced());
+        assert(syncs>barrier && ends==before+1 && !f_volume_occupied("0:"));
+        assert(exo_ld16_finish_sd(&stage)==EXO_LD16_SD_BUSY);
+    }else{
+        assert(exo_ld16_finish_sd(&stage)==EXO_LD16_SD_UNCERTAIN && stage.quarantined);
+        assert(ends==before+(mode==6||mode==7));
+        assert((stage.ticket.generation!=0)==(mode==5||mode==8));
+        assert(sd_guard_active()==(mode==5||mode==8));
+        unsigned attempts=ends+syncs+reads+writes;
+        fail_sync=fail_end=stuck_clock=0;
+        assert(exo_ld16_finish_sd(&stage)==EXO_LD16_SD_UNCERTAIN);
+        assert(ends+syncs+reads+writes==attempts);
+    }
+    assert(writes==written);
+    printf("LD16 guarded SD retirement mode %u PASS\n",mode);
+}
+
 int main(int argc,char **argv)
 {
     unsigned cases=0;
     assert(sd_mount()!=0&&!f_volume_registered(&sd_fs,"0:")&&!sd_get_card_mounted());cases++;
     u8 work[4096];assert(f_mkfs("0:",FM_FAT|FM_SFD,0,work,sizeof work)==FR_OK);
-    if(argc==2){unsigned mode=(unsigned)atoi(argv[1]);assert(mode>=1&&mode<=3);
+    if(argc==2){unsigned mode=(unsigned)atoi(argv[1]);assert(mode>=1&&mode<=8);
+        if(mode>=4){ld16_retire(mode);return 0;}
         wlan_transaction(mode);return 0;}
     assert(sd_mount()==0&&f_volume_ready(&sd_fs,"0:"));cases++;
     unsigned r=reads,w=writes,y=syncs,s=starts,e=ends;

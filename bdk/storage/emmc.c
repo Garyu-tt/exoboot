@@ -63,12 +63,12 @@ u32 emmc_get_mode()
 
 void emmc_end() { sdmmc_storage_end(&emmc_storage); }
 
-bool emmc_is_quiesced()
+bool emmc_is_quiesced(void)
 {
 	return sdmmc_storage_is_quiesced_for(&emmc_storage, SDMMC_4);
 }
 
-int emmc_end_checked()
+int emmc_end_checked(void)
 {
 	if (sdmmc_storage_end(&emmc_storage))
 		return 1;

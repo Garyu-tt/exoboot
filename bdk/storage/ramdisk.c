@@ -82,7 +82,7 @@ int ram_disk_init(void *ram_fs, u32 ramdisk_size)
 	return res;
 }
 
-int ram_disk_deinit()
+int ram_disk_deinit(void)
 {
 	if (!disk_size)
 		return 0;
@@ -100,7 +100,7 @@ int ram_disk_deinit()
 	return 0;
 }
 
-bool ram_disk_is_active()
+bool ram_disk_is_active(void)
 {
 	return disk_size != 0;
 }
