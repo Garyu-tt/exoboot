@@ -48,7 +48,8 @@ void msleep(u32 ms) { (void)ms; ++touches; }
 
 int main(void)
 {
-	static pde_t directory[SMMU_PDIR_COUNT], arena[SMMU_PDIR_COUNT];
+	static pde_t directory[SMMU_PDIR_COUNT];
+	static pte_t arena[SMMU_PTBL_COUNT];
 	static const pde_t empty[SMMU_PDIR_COUNT];
 	u8 payload[sizeof(smmu_enable_payload)];
 	memcpy(payload, smmu_enable_payload, sizeof(payload));
@@ -67,15 +68,27 @@ int main(void)
 	REFUSED(smmu_domain_deinit(0, 0));
 	REFUSED(smmu_domain_bypass(0, true));
 	REFUSED(smmu_domain_bypass(0, false));
-	REFUSED(smmu_map(directory, 0, SZ_PAGE, 1, 0));
-	REFUSED(smmu_map_huge(directory, 0, SZ_4M, 1, 0));
+	REFUSED(assert(!smmu_map(directory, 0, SZ_PAGE, 1, 0)));
+	REFUSED(assert(!smmu_map_huge(directory, 0, SZ_4M, 1, 0)));
 	assert(!memcmp(directory, empty, sizeof(directory)));
 	assert(!memcmp(arena, empty, sizeof(arena)));
+	pinned = 0;
+	REFUSED(assert(!smmu_map(NULL, 0, SZ_PAGE, 1, 0)));
+	REFUSED(assert(!smmu_map_huge(NULL, 0, SZ_4M, 1, 0)));
 
 	/* The read-only cursor observation must still work while pinned. */
+	pinned = 1;
 	u32 pages = 0, enabled = 0;
 	smmu_heap = (void *)(SMMU_HEAP_ADDR + SZ_PAGE);
 	assert(smmu_ld16_observe(&pages, &enabled));
 	assert(pages == 1 && enabled == 1 && !touches);
+
+	/* Unpinned valid mappings still report success and install permissions. */
+	pinned = 0;
+	smmu_heap = arena;
+	assert(smmu_map_huge(directory, SZ_4M, 2 * SZ_4M, 1, SMMU_ATTR_ALL));
+	assert(touches);
+	assert(directory[1].huge.page == 2 && !directory[1].huge.next);
+	assert(directory[1].huge.attr == SMMU_ATTR_ALL);
 	return 0;
 }
