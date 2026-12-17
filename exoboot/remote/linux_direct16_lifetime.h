@@ -38,6 +38,9 @@ struct exo_ld16_provider {
     enum exo_p0_ccplex_result (*stop_checked)(void *, struct exo_p0_ccplex_report *);
     int (*invalidate)(void *);
     int (*snapshot)(void *, uint8_t *, size_t);
+    /* All-or-nothing for the exact ticket and generation. Return 1 only
+     * after retiring the entire grant. Every other result must retain all
+     * ranges and exclusions. The caller quarantines without retrying. */
     int (*release)(void *, unsigned, uint64_t);
 };
 struct exo_ld16_session {
@@ -127,6 +130,7 @@ static inline int exo_ld16_run_fenced(void *opaque,unsigned ticket)
         .outcome=LINUX_DIRECT14_TX_PREPOWER_FAILED, .failed_step=UINT32_MAX
     };
     struct exo_ld16_allocation a={0};
+    unsigned terminal=0;
     int rc=ops->acquire(s->context,ticket,&a);
     if (rc==0) return 1;
     if (rc!=1 || !a.generation) goto uncertain;
@@ -136,7 +140,8 @@ static inline int exo_ld16_run_fenced(void *opaque,unsigned ticket)
     };
     for (unsigned i=0;i<sizeof a.digest;++i) s->plan.lease_digest[i]=a.digest[i];
     if (!exo_ld16_still_held(s)) goto uncertain;
-    if (!a.ttbr0 || exo_ld16_pool_plan(&a.pool,&s->layout)!=EXO_LD16_MATCH) goto release;
+    if (!exo_ld16_ttbr0_valid(a.ttbr0) ||
+        exo_ld16_pool_plan(&a.pool,&s->layout)!=EXO_LD16_MATCH) goto release;
     s->plan.bank_count=s->layout.bank_count;
     if (exo_ld16_encode_inputs(&s->plan,s->page,sizeof s->page)!=EXO_LD16_MATCH) goto release;
     /* Necessary subset of checked CCPLEX preflight, never sufficient. */
@@ -152,11 +157,12 @@ static inline int exo_ld16_run_fenced(void *opaque,unsigned ticket)
         (s->result.cpu_started && (!s->result.cpu_stopped || !s->result.snapshot_ready)))
         goto uncertain;
     if (s->result.outcome==LINUX_DIRECT14_TX_COMPLETE)
-        s->terminal=exo_ld16_terminal_halt(&s->plan,a.ttbr0,s->page,sizeof s->page);
+        terminal=exo_ld16_terminal_halt(&s->plan,a.ttbr0,s->page,sizeof s->page);
 release:
     if (!exo_ld16_still_held(s) || ops->release(s->context,ticket,a.generation)!=1)
         goto uncertain;
     s->released=1;
+    s->terminal=terminal;
     return 1;
 uncertain:
     s->terminal=0;

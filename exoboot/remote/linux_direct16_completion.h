@@ -40,6 +40,15 @@ static inline int exo_ld16_add_windows(uint16_t windows[4], unsigned *count,
     return 1;
 }
 
+/* The linked A57 root and all five following table pages must fit before
+ * the stack guard. Check the full address before launch and on readback. */
+static inline int exo_ld16_ttbr0_valid(uint64_t ttbr0)
+{
+    const uint64_t runtime = PSTORE_ADDR + PSTORE_SZ;
+    return !(ttbr0 & (SZ_4K - 1u)) && ttbr0 >= runtime + 0x4000 &&
+        ttbr0 <= runtime + SZ_1M - 6 * SZ_4K;
+}
+
 /* Match the no-storage A57 profile. A valid terminal halt supplies no
  * evidence of userspace, CPU shutdown, ownership or permission to release
  * the lease. expected_ttbr0 comes from the independently pinned image.
@@ -105,15 +114,13 @@ static inline int exo_ld16_terminal_halt(const struct exo_ld16_plan *plan,
     }
     if (!contained || maximum != LD16_Q(56) || maximum > (UINT64_C(1) << 39)) return 0;
 
-    /* Lowest sufficient PS for this identity window, with 4 KiB pages.
-     * All six table pages must precede the stack guard. */
+    /* Lowest sufficient PS for this identity window, with 4 KiB pages. */
     const uint32_t ps = maximum <= (UINT64_C(1) << 32) ? 0 :
                         maximum <= (UINT64_C(1) << 36) ? 1 : 2;
     const uint32_t pa = LD16_W(33) & 15;
     if (pa > 6 || pa < ps || LD16_W(35) != pa || (LD16_W(33) >> 28) ||
         LD16_Q(36) != (UINT64_C(0x80803519) | ((uint64_t)ps << 16)) ||
-        (expected_ttbr0 & 4095) || expected_ttbr0 < runtime + 0x4000 ||
-        expected_ttbr0 > runtime + SZ_1M - 6 * SZ_4K || LD16_Q(38) != expected_ttbr0 ||
+        !exo_ld16_ttbr0_valid(expected_ttbr0) || LD16_Q(38) != expected_ttbr0 ||
         LD16_Q(40) != 0x44ff || LD16_Q(42) != 0x30c51835 ||
         (LD16_Q(363) & UINT64_C(0xff00fff0)) != 0x4100d070 || !(LD16_Q(365) & 64))
         return 0;

@@ -13,10 +13,13 @@ if len(sys.argv) != 2:
     raise SystemExit("usage: check_ld16_lifetime.py /path/to/ld16-completion")
 peer = Path(sys.argv[1]).resolve(strict=True)
 runner = shlex.split(os.environ.get("LD16_PEER_RUNNER", ""))
-names = ("halt", "no owner", "owner veto", "empty pool", "B102 C0NC", "start veto",
+unpublished = ("no owner", "owner veto", "empty pool", "B102 C0NC",
+               "zero TTBR0", "misaligned TTBR0", "TTBR0 below tables",
+               "TTBR0 overlaps guard", "TTBR0 high alias", "veto release failed")
+names = ("halt", *unpublished, "start veto",
          "start uncertain", "bad start report", "timeout", "poll uncertain",
          "lost exclusion", "stop failed", "false stop", "invalidate failed",
-         "snapshot failed", "corrupt terminal", "release failed")
+         "snapshot failed", "corrupt terminal", "release failed", "invalid release result")
 
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp)
@@ -43,7 +46,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 page = os.read(p.stdout.fileno(), 4096)
                 if len(page) not in (0, 4096):
                     raise ValueError("truncated test request")
-                if bool(page) != (i == 0 or i >= 5):
+                if bool(page) != (name not in unpublished):
                     raise RuntimeError(f"{name}: unexpected publication")
                 reply = b""
                 if page:
