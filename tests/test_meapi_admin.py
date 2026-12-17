@@ -337,6 +337,58 @@ class Admin(unittest.TestCase):
                 pair[index]=bad
                 reject((0,2,128,refused+b"".join(pair)))
 
+    def test_ld16_window(self):
+        import json
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        for sequence,session,dram,mask in ((1,1,4096,0),(0xfffffffd,0xfffffffe,8192,255)):
+            data=words(3,sequence,session,dram,2,7,1,0,0,1,1,mask,
+                       0,7,0x10000000,12288,1,0,1,mask)
+            client.request=Mock(return_value=(0,3,80,data))
+            result=json.loads(json.dumps(client.ld16_window()))
+            client.request.assert_called_once_with(words(0x228,3))
+            self.assertEqual(result,dict(version=3,sequence=sequence,released_session=session,
+                dram_mib=dram,memory_ownership_verified=False,launch_authorized=False,all_dma_verified=False,
+                before=dict(busy=2,flags=7,heap_span_bytes=1,smmu_pages=0,smmu_local_enabled=0,
+                            se_write_pending=1,ram_guard_held=1,high_overlap_mask=mask),
+                after=dict(busy=0,flags=7,heap_span_bytes=0x10000000,smmu_pages=12288,smmu_local_enabled=1,
+                           se_write_pending=0,ram_guard_held=1,high_overlap_mask=mask)))
+            for name in ("memory_ownership_verified","launch_authorized","all_dma_verified"):
+                self.assertIs(result[name],False)
+
+    def test_ld16_window_strict(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        fields=[3,42,17,4096,2,7,4096,1,0,0,1,5,0,7,4096,1,0,0,1,5]
+        data=words(*fields)
+        def reject(reply):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_window()
+            client.request.assert_called_once_with(words(0x228,3))
+        for reply in ((1,3,80,data),(0,2,80,data),(0,3,76,data),(0,2,128,bytes(128)),
+                      (0,3,80,None),(0,3,80,data[:-1]),(0,3,80,data+b"\0")):
+            reject(reply)
+        for index,value in ((0,2),(1,0),(1,0xfffffffe),(1,0xffffffff),(2,0),(2,0xffffffff),
+                            (3,0),(3,6144),(4,0),(12,2)):
+            bad=fields.copy()
+            bad[index]=value
+            reject((0,3,80,words(*bad)))
+        for start in (4,12):
+            for index,value in ((0,32),(1,3),(1,15),(2,0),(2,0x10000001),(3,12289),
+                                (4,2),(5,2),(6,0),(6,2),(7,4)):
+                bad=fields.copy()
+                bad[start+index]=value
+                reject((0,3,80,words(*bad)))
+        bad=fields.copy()
+        bad[11]=bad[19]=0x100
+        reject((0,3,80,words(*bad)))
+        client.request=Mock(side_effect=[(0,3,80,data),ma.CommandRejected(0x228,(2,0,0,b""))])
+        self.assertEqual(client.ld16_window()["sequence"],42)
+        with self.assertRaises(ma.CommandRejected):
+            client.ld16_window()
+        self.assertEqual(client.request.call_count,2)
+
     def test_telemetry_read_only_pages(self):
         calls=[]
         def request(body):

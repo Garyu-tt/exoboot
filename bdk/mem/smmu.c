@@ -17,6 +17,9 @@
  */
 
 #include <string.h>
+#ifdef EXO_LD16_WINDOW
+#include <stdint.h>
+#endif
 
 #include <soc/bpmp.h>
 #include <soc/ccplex.h>
@@ -71,6 +74,24 @@ static u8 smmu_enable_payload[] = {
 
 static void *smmu_heap    = (void *)SMMU_HEAP_ADDR;
 static bool  smmu_enabled = false;
+
+#ifdef EXO_LD16_WINDOW
+bool smmu_ld16_observe(u32 *pages, u32 *enabled)
+{
+	static_assert(SMMU_HEAP_ADDR < RAM_DISK_ADDR &&
+		SMMU_HEAP_ADDR % SZ_PAGE == 0 && RAM_DISK_ADDR % SZ_PAGE == 0,
+		"Invalid SMMU allocator window");
+	const uintptr_t cursor = (uintptr_t)smmu_heap;
+	if (!pages || !enabled || pages == enabled || cursor < SMMU_HEAP_ADDR ||
+		cursor > RAM_DISK_ADDR || cursor % SZ_PAGE)
+		return false;
+
+	/* A full window has its next free page at the exclusive end. */
+	*pages = (u32)((cursor - SMMU_HEAP_ADDR) / SZ_PAGE);
+	*enabled = smmu_enabled ? 1u : 0u;
+	return true;
+}
+#endif
 
 void *smmu_page_zalloc(u32 num)
 {

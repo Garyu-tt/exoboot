@@ -61,6 +61,12 @@ typedef struct _pte_t {
 static_assert(sizeof(pde_t) == sizeof(u32), "pde_t size is wrong!");
 static_assert(sizeof(pte_t) == sizeof(u32), "pte_t size is wrong!");
 
+#ifdef EXO_LD16_WINDOW
+/* BPMP software state since the last allocator reset. Neither page tables
+ * nor hardware registers are read. Failure leaves both outputs unchanged. */
+bool smmu_ld16_observe(u32 *pages, u32 *enabled);
+#endif
+
 void *smmu_page_zalloc(u32 num);
 void  smmu_flush_all();
 void  smmu_init();

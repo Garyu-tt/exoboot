@@ -343,6 +343,31 @@ class Client:
                 status[name]=_ld16_sd_input(data,48+40*i,result,length,digest)
             status["inputs_verified"]=all(status[name]["code"]==1 for name,_,_ in LD16_SD_INPUTS)
         return status
+    def ld16_window(self):
+        """Read the guarded observations around SD retirement. No memory grant is implied."""
+        st,version,size,data=self.request(words(0x228,3))
+        if (st,version,size)!=(0,3,80) or not data or len(data)!=80:
+            raise ValueError("invalid LD16 window envelope")
+        fields=struct.unpack("<20I",data)
+        schema,sequence,released,dram=fields[:4]
+        _ld16_sd_sequence(sequence)
+        if schema!=3 or not 1<=released<=0xfffffffe or dram not in (4096,8192):
+            raise ValueError("invalid LD16 window identity or DRAM size")
+        def sample(values,expected_busy):
+            busy,flags,heap,pages,local,pending,guard,overlap=values
+            if (busy!=expected_busy or flags!=7 or not 1<=heap<=0x10000000 or
+                    pages>12288 or local>1 or pending>1 or guard!=1 or overlap>0xff):
+                raise ValueError("invalid LD16 window observation")
+            return dict(busy=busy,flags=flags,heap_span_bytes=heap,smmu_pages=pages,
+                        smmu_local_enabled=local,se_write_pending=pending,ram_guard_held=guard,
+                        high_overlap_mask=overlap)
+        before=sample(fields[4:12],2)
+        after=sample(fields[12:20],0)
+        if before["high_overlap_mask"]!=after["high_overlap_mask"]:
+            raise ValueError("inconsistent LD16 window overlap masks")
+        return dict(version=schema,sequence=sequence,released_session=released,dram_mib=dram,
+                    before=before,after=after,memory_ownership_verified=False,
+                    launch_authorized=False,all_dma_verified=False)
     def pcie_evidence(self):
         st,version,size,data=self.request(words(0x20a))
         if version!=1 or size!=32 or len(data)!=32:
@@ -999,6 +1024,7 @@ def main():
     for parser in (ld16sd,ld16status):
         parser.add_argument("--verify-inputs",action="store_true",
                             help="require the v2 diagnostic for the fixed kernel and initramfs")
+    s.add_parser("ld16-window",help="read the historical guarded memory observations as JSON")
     s.add_parser("pcie-evidence")
     s.add_parser("pcie-supplies")
     s.add_parser("pcie-readiness")
@@ -1094,6 +1120,9 @@ def main():
         elif a.cmd=="ld16-sd-status":
             import json
             print(json.dumps(c.ld16_sd_status(verify_inputs=a.verify_inputs),sort_keys=True))
+        elif a.cmd=="ld16-window":
+            import json
+            print(json.dumps(c.ld16_window(),sort_keys=True))
         elif a.cmd=="pcie-evidence":
             import json
             print(json.dumps(c.pcie_evidence(),sort_keys=True))

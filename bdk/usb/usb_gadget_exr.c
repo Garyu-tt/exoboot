@@ -412,6 +412,36 @@ static int ld16_sd_ready(void){return sdmmc_storage_sd_ready(&sd_storage)==0;}
 #include "meapi_asset_sha.h"
 static struct exo_ld16_input_result ld16_results[2];
 static struct exo_ld16_sd_stage ld16_stage;
+#ifdef EXO_LD16_WINDOW
+#include "meapi_linux_direct16_window.h"
+static struct ld16_window ld16_window;
+void ld16_observe_window(unsigned phase, u32 ticket)
+{
+    struct exo_ld16_mc_snapshot first={0}, last={0};
+    struct ld16_window_point point={0};
+    heap_monitor_t heap={0};
+    u32 pages=0, enabled=0;
+    const u32 chip=hw_get_chip_id();
+    point.busy=ld16_busy_mask();
+    point.flags=ld16_release_flags();
+    if(!ram_disk_guard_held(ticket)||!sd_ld16_readonly_active()||
+       chip!=GP_HIDREV_MAJOR_T210B01||
+       !exo_ld16_sample_geometry(chip,ld16_sample_mc,&first)||
+       !smmu_ld16_observe(&pages,&enabled))return;
+    point.pages=pages;
+    point.local_enabled=enabled;
+    /* Same software heap monitor used for telemetry. Only the SE write
+     * queue bit is sampled. No table walk or configuration change. */
+    heap_monitor(&heap,false);
+    point.heap_span=heap.total;
+    point.se_pending=!!(AHB_GIZMO(AHB_ARBITRATION_AHB_MEM_WRQUE_MST_ID)&MEM_WRQUE_SE_MST_ID);
+    if(!exo_ld16_sample_geometry(chip,ld16_sample_mc,&last)||
+       point.busy!=ld16_busy_mask()||point.flags!=ld16_release_flags()||
+       !sd_ld16_readonly_active())return;
+    point.held=ram_disk_guard_held(ticket);
+    ld16_window_record(&ld16_window,phase,ticket,point,&first,&last);
+}
+#endif
 #endif
 static int ld16_sd_retire(void)
 {
@@ -706,6 +736,17 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
         }else *st=ML_DENIED;
         break;
     case MA_LD16_SD_STATUS:
+#ifdef EXO_LD16_WINDOW
+        if(n==8&&exo_cmd_get(q+4)==LD16_WINDOW_VERSION){
+            if(ld16_stage.quarantined||ld16_stage.ram_ticket||ld16_stage.ticket.generation||
+               ld16_results[0].code!=LD16_INPUT_VERIFIED||
+               ld16_results[1].code!=LD16_INPUT_VERIFIED){*st=ML_DENIED;return 0;}
+            const u32 bytes=ld16_window_reply(&ld16_window,&ld16_probe,
+                ld16_release.current,out,MEAPI_MUX_PAYLOAD-12);
+            if(!bytes){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=LD16_WINDOW_VERSION;*b=bytes;return bytes;
+        }
+#endif
 #ifdef EXO_LD16_SD_INPUTS
         if(n==8&&exo_cmd_get(q+4)==LD16_SD_VERSION){
             const u32 bytes=ld16_sd_input_report(&ld16_probe,ld16_release.current,

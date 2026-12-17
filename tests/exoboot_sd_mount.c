@@ -178,6 +178,54 @@ static void ld16_retire(unsigned mode)
 #ifdef TEST_LD16_INPUTS
 #include "../bootloader/skrillex_linux_direct16_inputs.h"
 #include "../bdk/usb/meapi_linux_direct16_sd.h"
+#include "../bdk/usb/meapi_linux_direct16_window.h"
+
+static struct ld16_window window;
+void ld16_observe_window(unsigned phase, u32 ticket)
+{
+    assert(phase==window.samples&&sd_ld16_readonly_active());
+    assert(ram_disk_guard_held(ticket)&&!ram_disk_guard_begin());
+    assert(!sd_fs.open_handles&&!f_volume_occupied("0:"));
+    assert(!!sd_is_quiesced()==phase);
+    struct exo_ld16_mc_snapshot mc={.present=EXO_LD16_MC_COMPLETE,
+        .chip=GP_HIDREV_MAJOR_T210B01,.emem_cfg=4096};
+    /* The final GEN5 block overlaps by 128 KiB. SEC starts at the end. */
+    mc.region[EXO_LD16_MC_SEC]=(struct exo_ld16_mc_range){0x60000000,1,2};
+    mc.region[EXO_LD16_MC_GEN5]=(struct exo_ld16_mc_range){0x5ffe0000,1,1};
+    struct ld16_window_point point={.busy=phase?0:2,.flags=7,.heap_span=1024,
+        .pages=phase?0:12288,.local_enabled=phase,.se_pending=1-phase,.held=1};
+    ld16_window_record(&window,phase,ticket,point,&mc,&mc);
+    assert(window.samples==phase+1&&window.point[phase].overlaps==128);
+}
+
+static void check_window(const struct ld16_sd_probe *p)
+{
+    u8 wire[80]={0};
+    assert(!ld16_window_reply(&window,p,3,wire,sizeof wire));
+    assert(!ld16_window_reply(&window,p,2,wire,sizeof wire-1));
+    assert(ld16_window_reply(&window,p,2,wire,sizeof wire)==80);
+    const u32 fields[]={3,70,1,4096, 2,7,1024,12288,0,1,1,128, 0,7,1024,0,1,0,1,128};
+    for(unsigned i=0;i<20;++i)assert(exo_cmd_get(wire+4*i)==fields[i]);
+    struct ld16_window copy=window;
+    struct exo_ld16_mc_snapshot mc=window.mc;
+    copy.samples=1;
+    ld16_window_record(&copy,1,window.ticket+1,window.point[1],&mc,&mc);
+    assert(!ld16_window_reply(&copy,p,2,wire,sizeof wire));
+    copy=window;copy.samples=1;mc.region[EXO_LD16_MC_GEN5].size_units=0;
+    ld16_window_record(&copy,1,window.ticket,window.point[1],&mc,&mc);
+    assert(!ld16_window_reply(&copy,p,2,wire,sizeof wire));
+    copy=window;copy.samples=0;
+    ld16_window_record(&copy,0,window.ticket,window.point[0],&mc,&window.mc);
+    assert(!ld16_window_reply(&copy,p,2,wire,sizeof wire));
+    copy=window;copy.point[1].held=0;
+    assert(!ld16_window_reply(&copy,p,2,wire,sizeof wire));
+    copy=window;copy.point[0].pages++;
+    assert(!ld16_window_reply(&copy,p,2,wire,sizeof wire));
+    copy=window;copy.point[1].overlaps=0;
+    assert(!ld16_window_reply(&copy,p,2,wire,sizeof wire));
+    for(unsigned i=0;i<20;++i)assert(exo_cmd_get(wire+4*i)==fields[i]);
+    puts("LD16 window: two guarded samples, high collision, torn/stale rejection PASS");
+}
 
 static void check_input_wire(struct exo_ld16_input_result results[2])
 {
@@ -190,6 +238,7 @@ static void check_input_wire(struct exo_ld16_input_result results[2])
     p.busy_before=2;
     p.sd_before=0x1c1;
     p.sd_after=0x100;
+    check_window(&p);
     assert(!ld16_sd_input_report(&p,1,results,wire,sizeof wire));
     assert(!ld16_sd_input_report(&p,2,results,wire,sizeof wire-1));
     assert(ld16_sd_input_report(&p,2,results,wire,sizeof wire)==128);
@@ -348,6 +397,7 @@ static void test_ld16_inputs(const char *mode,const char *kernel,const char *ini
     }else{
         const struct exo_ld16_input_result empty[2]={0};
         assert(stage.quarantined&&sd_ld16_readonly_active()&&!memcmp(out,empty,sizeof out));
+        assert(window.samples==1);
         assert(!ram_disk_guard_begin()&&stage.ram_ticket);
         if(p.replacement)assert(p.calls==1&&ram_disk_guard_held(p.replacement));
         else assert(ram_disk_guard_held(stage.ram_ticket));

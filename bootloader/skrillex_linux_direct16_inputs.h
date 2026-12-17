@@ -97,6 +97,11 @@ static inline int ld16_read_input(const struct exo_ld16_sd_stage *stage,
     return ld16_input_current(stage) && fr == FR_OK && !sd_fs.open_handles;
 }
 
+#ifdef EXO_LD16_WINDOW
+/* Diagnostic observer only. It must never alter storage cleanup. */
+void ld16_observe_window(unsigned phase, u32 ticket);
+#endif
+
 /* A cleanly retired scan can still report a missing or mismatched file.
  * No image has been staged and no memory grant is produced. */
 static inline int exo_ld16_verify_inputs(struct exo_ld16_sd_stage *stage,
@@ -114,13 +119,22 @@ static inline int exo_ld16_verify_inputs(struct exo_ld16_sd_stage *stage,
         else stage->quarantined = 1;
         return 0;
     }
+#ifdef EXO_LD16_WINDOW
+    ld16_observe_window(0, stage->ram_ticket);
+#endif
     if (sd_fat_begin(&stage->ticket) != 1 ||
         !ld16_read_input(stage, ops, &ld16_inputs[0], &result[0]) ||
         !ld16_read_input(stage, ops, &ld16_inputs[1], &result[1]) ||
         !ld16_input_current(stage) || sd_fs.open_handles ||
         exo_ld16_finish_sd(stage) != EXO_LD16_SD_RETIRED ||
-        !ram_disk_guard_held(stage->ram_ticket) ||
-        !sd_ld16_readonly_end() || !ram_disk_guard_end(stage->ram_ticket)) {
+        !ram_disk_guard_held(stage->ram_ticket)) {
+        stage->quarantined = 1;
+        return 0;
+    }
+#ifdef EXO_LD16_WINDOW
+    ld16_observe_window(1, stage->ram_ticket);
+#endif
+    if (!sd_ld16_readonly_end() || !ram_disk_guard_end(stage->ram_ticket)) {
         stage->quarantined = 1;
         return 0;
     }

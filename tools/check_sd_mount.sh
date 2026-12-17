@@ -4,7 +4,7 @@ input_flags=
 input_libs=
 case $# in
     0) ;;
-    2) input_flags="-DTEST_LD16_INPUTS -DEXO_LD16_SD_INPUTS -DEXO_LD16_RAM_GUARD"; input_libs=-lcrypto ;;
+    2) input_flags="-DTEST_LD16_INPUTS -DEXO_LD16_SD_INPUTS -DEXO_LD16_RAM_GUARD -DEXO_LD16_WINDOW"; input_libs=-lcrypto ;;
     *) echo "Usage: $0 [KERNEL INITRAMFS]" >&2; exit 2 ;;
 esac
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)

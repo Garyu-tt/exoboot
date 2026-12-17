@@ -276,6 +276,36 @@ conflicting initialization at each hash call and replaces a ticket in a
 separate fault case. The original zero-argument checks need
 neither private inputs nor OpenSSL.
 
+## Observing the guarded read and retirement
+
+With `EXO_LD16_WINDOW=1` on the non-confirming input build, the same
+serialized read records one sample before opening FAT and one after
+SD retirement. Both require the same active RAM disk ticket, the
+read-only fence and two matching MC geometry reads. Inconsistent
+observations suppress the window report without changing storage cleanup.
+Only a successfully retired and verified input pair permits readout.
+
+In the first reconnected session use `ld16-window` alongside the v2
+status and `ld16-release`. This authenticated status request uses
+`0x228,3` with no address, length, or action argument. The 80 bytes
+hold 20 little-endian words. Version 3, trial sequence, released session
+and DRAM MiB precede two records of eight words each.
+
+* Busy and flags reuse the storage and USB observations above.
+* Heap span in bytes comes from Nyx heap telemetry and includes free nodes.
+* SMMU pages and local enable are the BDK allocation cursor since the
+  last reset and the software flag. They do not establish hardware state.
+* SE write pending observes just the SE bit of the AHB write queue.
+  An empty queue cannot rule out reads or other DMA clients.
+* RAM guard held refers to the same driver ticket at both sample points.
+* The overlap mask uses the MC interval order above. Bits denote
+  intersections with the hypothetical 1536 MiB interval starting at
+  4 GiB. Only arithmetic is performed on these endpoints.
+
+The report cannot authorize guest execution, even with no observed
+intersection. It has no control over allocations after the reader exits.
+No high-bank data, page tables or client configuration are accessed.
+
 ## Targeted checks
 
 Run in a temporary directory for the output binaries. The tests also run
