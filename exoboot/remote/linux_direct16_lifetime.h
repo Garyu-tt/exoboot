@@ -25,9 +25,10 @@ struct exo_ld16_provider {
      * descriptors, MC inventory or host addresses flow into acquisition. */
     int (*acquire)(void *, unsigned, struct exo_ld16_allocation *);
     int (*held)(void *, unsigned, uint64_t, const uint8_t *);
-    /* Fresh board read only. Same normalized fields as the v9 census.
+    /* Fresh board reads only. Use v9 clocks and rails and the v12
+     * ld16_cpu_fields encoding. A missing or unstable pair must fail.
      * Never feed historical MEAPI receipts into the launch path. */
-    int (*power_sample)(void *,uint32_t *clocks,uint32_t *rails);
+    int (*power_sample)(void *,uint32_t *clocks,uint32_t *rails,uint32_t *cpu);
     /* Validate the entire placement against independently held ranges,
      * including all low reservations. Check board admission before use. */
     int (*accept)(void *, const struct exo_ld16_plan *);
@@ -61,6 +62,17 @@ static inline int exo_ld16_still_held(struct exo_ld16_session *s)
                           s->plan.lease_digest)!=1)
         s->quarantine=1;
     return !s->quarantine;
+}
+
+/* Reject known conflicts before preparing the guest. The full checked
+ * owner must still perform its own live preflight at START. CPU bits 0..4
+ * are the five required resets, bit 5 is only required at checked STOP.
+ * Both clock observations must independently show CPUG disabled. */
+static inline int exo_ld16_power_conflict(uint32_t clocks,uint32_t rails,uint32_t cpu)
+{
+    const uint32_t resets=0x1fu, clock_stop=1u<<5;
+    return rails!=0 || clocks>127 || (clocks & (1u<<6)) ||
+        (cpu & ~clock_stop)!=resets;
 }
 
 /* Always let the shared Profile14 tail attempt checked stop after START,
@@ -148,9 +160,9 @@ static inline int exo_ld16_run_fenced(void *opaque,unsigned ticket)
     s->plan.bank_count=s->layout.bank_count;
     if (exo_ld16_encode_inputs(&s->plan,s->page,sizeof s->page)!=EXO_LD16_MATCH) goto release;
     /* Necessary subset of checked CCPLEX preflight, never sufficient. */
-    uint32_t clocks=UINT32_MAX,rails=UINT32_MAX;
-    if (ops->power_sample(s->context,&clocks,&rails)!=1 ||
-        clocks>127 || (clocks & (1u<<6)) || rails) goto release;
+    uint32_t clocks=UINT32_MAX,rails=UINT32_MAX,cpu=UINT32_MAX;
+    if (ops->power_sample(s->context,&clocks,&rails,&cpu)!=1 ||
+        exo_ld16_power_conflict(clocks,rails,cpu)) goto release;
     if (!exo_ld16_still_held(s)) goto uncertain;
     rc=ops->accept(s->context,&s->plan);
     if (rc==0) goto release;

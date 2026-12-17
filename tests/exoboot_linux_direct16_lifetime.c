@@ -4,11 +4,26 @@
 #include "../exoboot/remote/linux_direct16_lifetime.h"
 #include "exoboot_linux_direct16_fragments.h"
 #include "exoboot_linux_direct16_preflight_fixture.h"
+#include <libs/fatfs/diskio.h>
+#include <libs/fatfs/ff.h>
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
 
-enum mode { GOOD, EMPTY, DECLINE, NO_POOL, POWERED_DOMAIN,
+/* Instrumented builds can retain ram_disk_deinit. No lease transition may
+ * mount, unmount or reconfigure the disk, including failure recovery. */
+FRESULT f_mount(FATFS *fs,const TCHAR *path,BYTE opt)
+{
+    (void)fs; (void)path; (void)opt;
+    __builtin_trap();
+}
+DRESULT disk_set_info(BYTE drive,BYTE cmd,void *buf)
+{
+    (void)drive; (void)cmd; (void)buf;
+    __builtin_trap();
+}
+
+enum mode { GOOD, EMPTY, DECLINE, NO_POOL, POWERED_DOMAIN, PARTIAL_RESET, CPU_UNKNOWN, CPUG_MISMATCH,
     TTBR_ZERO, TTBR_UNALIGNED, TTBR_BELOW, TTBR_GUARD, TTBR_HIGH, EARLY_RELEASE_FAIL,
     START_REFUSED,
     START_UNCERTAIN, BAD_START, TIMEOUT, STOP_UNKNOWN, LOST_HOLD, STOP_FAIL,
@@ -83,13 +98,17 @@ static int held(void *ctx,unsigned ticket,uint64_t generation,const uint8_t *dig
     }
     return 1;
 }
-static int power_sample(void *ctx,uint32_t *clocks,uint32_t *rails)
+static int power_sample(void *ctx,uint32_t *clocks,uint32_t *rails,uint32_t *cpu)
 {
     struct fixture *f=ctx;check(f);
     assert(!f->lost && !f->sampled++);
     assert((f->mode<TTBR_ZERO || f->mode>TTBR_HIGH) && f->mode!=FRAGMENT_SHORT);
     *clocks=13; /* B102 samples had DISP1, HOST1X and VIC enabled. */
     *rails=f->mode==POWERED_DOMAIN?2:0;
+    /* Isolate the reset mismatch from the separate C0NC veto. Omit the
+     * field entirely in CPU_UNKNOWN to exercise the initial sentinel. */
+    if (f->mode!=CPU_UNKNOWN)
+        *cpu=f->mode==PARTIAL_RESET?17:f->mode==CPUG_MISMATCH?95:31;
     return 1;
 }
 /* Exercise the unchanged Nyx veto separately from synthetic CPU cases.
@@ -209,6 +228,17 @@ int main(int argc,char **argv)
     }
     struct exo_ld16_session session={.provider=&ops,.context=&f};
     f.session=&session;
+    if (mode==GOOD) {
+        for (unsigned rails=0; rails<8; ++rails)
+            for (unsigned cpu=0; cpu<128; ++cpu)
+                for (unsigned clk=0; clk<2; ++clk)
+                    assert(!exo_ld16_power_conflict(13u|(clk<<6),rails,cpu)==
+                        (!rails && !clk && (cpu==31 || cpu==63)));
+        assert(exo_ld16_power_conflict(13,2,17));
+        assert(exo_ld16_power_conflict(128,0,31));
+        assert(exo_ld16_power_conflict(0,0,159));
+        assert(exo_ld16_power_conflict(0,UINT32_MAX,63));
+    }
     assert(exo_ld16_ttbr0_valid(0xb0204000) && exo_ld16_ttbr0_valid(0xb02fa000));
     assert(f.ticket && ld16_drivers_pin(f.ticket));
     assert(!exo_ld16_run_fenced(&session,f.ticket) && !session.ticket);
@@ -231,7 +261,8 @@ int main(int argc,char **argv)
     assert(session.released==(clean && mode!=EMPTY));
     assert(f.releases==(session.released || mode==EARLY_RELEASE_FAIL ||
                        mode==RELEASE_FAIL || mode==RELEASE_INVALID));
-    if (mode==POWERED_DOMAIN || (mode>=TTBR_ZERO && mode<=TTBR_HIGH)) assert(f.step==1);
+    if (mode>=POWERED_DOMAIN && mode<=TTBR_HIGH)
+        assert(f.step==1 && !f.starts && !f.stops && !f.snapshots && !f.invalidates);
     if (mode==TIMEOUT) assert(session.result.outcome==LINUX_DIRECT14_TX_POLL_FAILED);
     if (mode==FRAGMENT_SHORT) assert(f.step==1 && !session.layout.bank_count);
     if (mode==FRAGMENT_PREFLIGHT) assert(f.step==2 && !session.result.cpu_started);

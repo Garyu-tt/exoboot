@@ -14,6 +14,7 @@ if len(sys.argv) != 2:
 peer = Path(sys.argv[1]).resolve(strict=True)
 runner = shlex.split(os.environ.get("LD16_PEER_RUNNER", ""))
 early = ("no owner", "owner veto", "empty pool", "B102 C0NC",
+         "B122 reset mask alone", "missing CPU read", "CPUG mismatch",
          "zero TTBR0", "misaligned TTBR0", "TTBR0 below tables",
          "TTBR0 overlaps guard", "TTBR0 high alias", "veto release failed")
 denied = ("17 banks exceed capacity", "geometry MATCH, Nyx RANGE")

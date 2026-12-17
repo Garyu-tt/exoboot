@@ -442,8 +442,18 @@ conflicts excluded, issue checked operations and release only its own
 generation. The allocation planner starts with zero available bytes.
 MC geometry or a mailbox cannot add available blocks. On loss of ownership
 or uncertainty the integration retains the allocation and driver pins.
-Even on timeout, a successful start requires a checked stop and final
-cache invalidation. A valid terminal report only establishes the ABI2 halt.
+Even on timeout, a successful start requires a checked stop. The caller
+checks the lease again before cache invalidation and keeps the pins and
+allocation quarantined if the check fails. No snapshot or release follows
+a missed invalidation. A valid terminal report only establishes the ABI2 halt.
+
+Before accepting the plan the provider must sample live clocks and rails
+and a stable CPU pair using the v12 field layout. Either CPUG enable,
+any active CPU rail, a missing reset or an unreadable sample vetoes
+preparation. CPU bit 5 (clock stop) is required at checked STOP only.
+This earlier veto cannot replace the checked CPU owner's preflight.
+The 16-bank fixture exercises lost ownership on eleven boundaries including
+after CPU stop. It supplies synthetic CPU and memory operations only.
 
 The diagnostic build has no platform grant or CPU launch callback.
 For the test-only synthetic provider, compile the Skrillex
