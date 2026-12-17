@@ -252,6 +252,91 @@ class Admin(unittest.TestCase):
             client.ld16_sd_status()
         self.assertEqual(client.request.call_count,2)
 
+    def test_ld16_sd_inputs_ack(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        client.request=Mock(return_value=(0,2,66,b""))
+        self.assertEqual(client.ld16_sd_test(66,verify_inputs=True),dict(accepted=True,sequence=66))
+        client.request.assert_called_once_with(words(0x227,2,66))
+        for reply in ((0,1,66,b""),(0,2,65,b""),(0,2,66,b"x"),(1,2,66,b"")):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_sd_test(66,verify_inputs=True)
+            client.request.assert_called_once_with(words(0x227,2,66))
+        client.request=Mock(side_effect=TimeoutError())
+        with self.assertRaises(TimeoutError):
+            client.ld16_sd_test(66,verify_inputs=True)
+        client.request.assert_called_once_with(words(0x227,2,66))
+        client.request=Mock()
+        for flag in (None,0,1,"false"):
+            with self.assertRaises(ValueError):
+                client.ld16_sd_test(66,verify_inputs=flag)
+            with self.assertRaises(ValueError):
+                client.ld16_sd_status(verify_inputs=flag)
+        client.request.assert_not_called()
+
+    def test_ld16_sd_inputs_status(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        kernel=(15128968,bytes.fromhex("fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"))
+        initrd=(209,bytes.fromhex("b16de6eb52651e62bd363383c1e5f6d7bc33f9386ee83050fe31d886b6eec85d"))
+        zero=bytes(32)
+        other=bytes(range(32))
+        def record(code,spec):
+            length,digest=spec
+            size,sha=((0,zero),spec,(0,zero),(length-1,zero),(length,other))[code]
+            return words(code,size)+sha,dict(code=code,size=size,sha256=sha.hex())
+        for k,i in [(0,0)]+[(k,i) for k in range(1,5) for i in range(1,5)]:
+            with self.subTest(kernel=k,initramfs=i):
+                result=1 if k else 2
+                head=words(2,66,1,result,100,115,2,0 if k else 2,7,7,0x1c1,0x100 if k else 0x1c1)
+                kr,expected_k=record(k,kernel)
+                ir,expected_i=record(i,initrd)
+                client.request=Mock(return_value=(0,2,128,head+kr+ir))
+                reply=client.ld16_sd_status(verify_inputs=True)
+                client.request.assert_called_once_with(words(0x228,2))
+                self.assertEqual(reply["version"],2)
+                self.assertEqual(reply["sequence"],66)
+                self.assertEqual(reply["released_session"],1)
+                self.assertEqual(reply["kernel"],expected_k)
+                self.assertEqual(reply["initramfs"],expected_i)
+                self.assertIs(reply["inputs_verified"],k==i==1)
+                self.assertIs(reply["sd_retired"],result==1)
+                self.assertIs(reply["memory_ownership_verified"],False)
+                self.assertIs(reply["launch_authorized"],False)
+
+    def test_ld16_sd_inputs_reject_false_proofs(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        header=words(2,66,1,1,100,115,2,0,7,7,0x1c1,0x100)
+        records=[words(1,size)+digest for _,size,digest in ma.LD16_SD_INPUTS]
+        data=header+b"".join(records)
+        def reject(reply):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_sd_status(verify_inputs=True)
+            client.request.assert_called_once_with(words(0x228,2))
+        for reply in ((1,2,128,data),(0,1,128,data),(0,2,48,data),(0,1,48,words(1)+data[4:48]),
+                      (0,2,128,None),(0,2,128,data[:-1]),(0,2,128,data+b"\0")):
+            reject(reply)
+        for index,value in ((0,1),(1,0),(2,0),(3,0),(3,2),(3,3),(3,4),(6,0),(7,2),(8,3),(11,0)):
+            offset=index*4
+            reject((0,2,128,data[:offset]+words(value)+data[offset+4:]))
+        reject((0,2,128,header+records[1]+records[0]))
+        for index,(_,size,digest) in enumerate(ma.LD16_SD_INPUTS):
+            for code,length,sha in ((0,0,bytes(32)),(1,size+1,digest),(1,size,bytes(32)),
+                                    (1,size,bytes(range(32))),(2,1,bytes(32)),(2,0,digest),
+                                    (3,size,bytes(32)),(3,size-1,digest),(4,size,digest),
+                                    (4,size,bytes(32)),(4,size+1,bytes(range(32))),(5,0,bytes(32))):
+                bad=records.copy()
+                bad[index]=words(code,length)+sha
+                reject((0,2,128,header+b"".join(bad)))
+            refused=header[:12]+words(2)+header[16:]
+            for bad in (words(0,1)+bytes(32),words(0,0)+digest,words(2,0)+bytes(32),records[index]):
+                pair=[bytes(40),bytes(40)]
+                pair[index]=bad
+                reject((0,2,128,refused+b"".join(pair)))
+
     def test_telemetry_read_only_pages(self):
         calls=[]
         def request(body):

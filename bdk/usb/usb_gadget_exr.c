@@ -408,9 +408,19 @@ static int ld16_sd_after_release(void)
         exo_ld16_sd_exclusive_window()&&ld16_sd_gate();
 }
 static int ld16_sd_ready(void){return sdmmc_storage_sd_ready(&sd_storage)==0;}
+#ifdef EXO_LD16_SD_INPUTS
+#include "meapi_asset_sha.h"
+static struct exo_ld16_input_result ld16_results[2];
+static struct exo_ld16_sd_stage ld16_stage;
+#endif
 static int ld16_sd_retire(void)
 {
+#ifdef EXO_LD16_SD_INPUTS
+    return exo_ld16_verify_inputs(&ld16_stage, &asset_sha_ops, ld16_results) &&
+        clock_sdmmc1_is_stopped();
+#else
     return exo_ld16_stop_unmounted_sd() && clock_sdmmc1_is_stopped();
+#endif
 }
 static uint32_t ld16_sd_ticks(void){return get_tmr_ms();}
 int exo_usb_ld16_sd_finish(void)
@@ -696,8 +706,14 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
         }else *st=ML_DENIED;
         break;
     case MA_LD16_SD_STATUS:
+#ifdef EXO_LD16_SD_INPUTS
+        if(n==8&&exo_cmd_get(q+4)==LD16_SD_VERSION){
+            const u32 bytes=ld16_sd_input_report(&ld16_probe,ld16_release.current,
+                ld16_results,out,MEAPI_MUX_PAYLOAD-12);
+#else
         if(n==4){
             const u32 bytes=ld16_sd_report(&ld16_probe,ld16_release.current,out,MEAPI_MUX_PAYLOAD-12);
+#endif
             if(!bytes){*st=ML_DENIED;return 0;}
             *st=ML_OK;*a=LD16_SD_VERSION;*b=bytes;return bytes;
         }break;

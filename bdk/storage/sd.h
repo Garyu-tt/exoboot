@@ -74,6 +74,11 @@ struct sd_fat_ticket { uint64_t generation; };
 int sd_fat_begin(struct sd_fat_ticket *out);
 int sd_fat_current(const struct sd_fat_ticket *ticket);
 int sd_fat_end(const struct sd_fat_ticket *ticket);
+#ifdef EXO_LD16_SD_INPUTS
+int sd_ld16_readonly_begin(void);
+int sd_ld16_readonly_active(void);
+int sd_ld16_readonly_end(void);
+#endif
 #endif
 #endif
 void sd_end();

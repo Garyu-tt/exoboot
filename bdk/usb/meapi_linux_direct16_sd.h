@@ -4,7 +4,13 @@
 #include "meapi_linux_direct16_release.h"
 #include "../../exoboot/core/nyx_ab.h"
 
-enum { LD16_SD_VERSION = 1, LD16_SD_RETIRED = 1, LD16_SD_REFUSED, LD16_SD_UNCERTAIN,
+#ifdef EXO_LD16_SD_INPUTS
+#include "../../bootloader/skrillex_linux_direct16_inputs.h"
+enum { LD16_SD_VERSION = 2, LD16_SD_INPUT_BYTES = 128 };
+#else
+enum { LD16_SD_VERSION = 1 };
+#endif
+enum { LD16_SD_RETIRED = 1, LD16_SD_REFUSED, LD16_SD_UNCERTAIN,
        LD16_SD_READY_MASK = 0x1c1, LD16_SD_OFF_MASK = 0x100, LD16_SD_BYTES = 48 };
 
 struct ld16_sd_probe {
@@ -46,7 +52,8 @@ struct ld16_sd_ops {
     int (*eligible)(void), (*ready)(void), (*retire)(void);
 };
 
-/* No post-ACK host input, filesystem calls or retries in the transaction.
+/* No post-ACK host input or retries. Only the v2 retirement callback
+ * reads files, using a fresh read-only, guarded SD transaction.
  * The card-ready barrier uses the regular SD status command. Any failure
  * from this point is uncertain and must prevent automatic remount. */
 static inline int ld16_sd_run(struct ld16_sd_probe *p,
@@ -104,4 +111,33 @@ static inline size_t ld16_sd_report(const struct ld16_sd_probe *p, uint32_t curr
         exo_cmd_put(out + 4*i, fields[i]);
     return sizeof fields;
 }
+#ifdef EXO_LD16_SD_INPUTS
+static inline size_t ld16_sd_input_report(const struct ld16_sd_probe *p, uint32_t current,
+    const struct exo_ld16_input_result result[2], uint8_t *out, size_t cap)
+{
+    static const uint8_t zero[32] = {0};
+    if (!p || !result || !out || cap < LD16_SD_INPUT_BYTES) return 0;
+    for (size_t i = 0; i < 2; ++i) {
+        const struct exo_ld16_input_result *r = result + i;
+        const int empty = skr_r228_profile13_digest_matches(r->sha256, zero);
+        const int match = skr_r228_profile13_digest_matches(r->sha256, ld16_inputs[i].sha256);
+        if (p->result == LD16_SD_REFUSED) {
+            if (r->code || r->size || !empty) return 0;
+        } else if (r->code == LD16_INPUT_MISSING) {
+            if (r->size || !empty) return 0;
+        } else if (r->code == LD16_INPUT_SIZE) {
+            if (r->size == ld16_inputs[i].size || !empty) return 0;
+        } else if (r->size != ld16_inputs[i].size || empty ||
+                   r->code != (match ? LD16_INPUT_VERIFIED : LD16_INPUT_HASH)) return 0;
+    }
+    if (ld16_sd_report(p,current,out,cap) != LD16_SD_BYTES) return 0;
+    for (size_t i = 0; i < 2; ++i) {
+        uint8_t *item = out + LD16_SD_BYTES + 40 * i;
+        exo_cmd_put(item, result[i].code);
+        exo_cmd_put(item + 4, result[i].size);
+        for (size_t b = 0; b < 32; ++b) item[8+b] = result[i].sha256[b];
+    }
+    return LD16_SD_INPUT_BYTES;
+}
+#endif
 #endif

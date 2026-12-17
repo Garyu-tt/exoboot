@@ -137,6 +137,10 @@ DRESULT disk_write (
 	UINT count			/* Number of sectors to write */
 )
 {
+#ifdef EXO_LD16_SD_INPUTS
+	if (sd_ld16_readonly_active())
+		return RES_WRPRT;
+#endif
 	switch (pdrv)
 	{
 	case DRIVE_SD:

@@ -231,6 +231,35 @@ presence. A later `ab-status` provides a separate remount check.
 The observation expires on further reconnect or reboot and cannot
 authorize A57 launch or certify exclusive DRAM ownership.
 
+### Attended input check
+
+Adding `EXO_LD16_SD_INPUTS=1` to the SD trial build selects version 2.
+It accepts only `ld16-sd-test SEQUENCE --verify-inputs`. The v1 request
+cannot start this variant. Read `ld16-sd-status --verify-inputs` in the
+next session before requesting the A/B journal.
+
+The reader uses the two fixed names `0:/skrillex/ld16-1523-bzImage.bin`
+and `0:/skrillex/ld16-1523-initramfs.gz`. Their sizes and hashes come
+from the diagnostic input pair preserved with Skrillex #1523. This is
+an independent file identity check. Neither file is executed. The
+reader acquires a fresh FatFs ticket after USB retirement. FatFs writes
+are refused for the duration of the scan, including checked unmount.
+Each file is hashed synchronously using the Profile14 SE provider and
+a single 64 KiB Nyx buffer. SD operations and SE use are serialized.
+
+The v2 report appends two 40-byte records to the original fields.
+Each contains a little-endian result and byte count, then the SHA-256
+bytes. Result 0 means no scan, 1 verified, 2 missing, 3 size mismatch,
+and 4 digest mismatch. An SD retirement may succeed even when one or
+both files differ. Require both exact matches separately. Staging into
+owned memory for launch will require fresh verification of those bytes.
+
+With the two input paths available, run `sh tools/check_sd_mount.sh
+"$kernel" "$initrd"` on Linux with OpenSSL development headers. The
+test uses real FatFs on a RAM-backed FAT32 volume, the host SHA provider,
+and the same receipt encoder. The original zero-argument checks need
+neither private inputs nor OpenSSL.
+
 ## Targeted checks
 
 Run in a temporary directory for the output binaries. The tests also run

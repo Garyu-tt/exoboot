@@ -142,6 +142,33 @@ def _ld16_sd_sequence(sequence):
         raise ValueError("invalid LD16 SD test sequence")
     return sequence
 
+# The v2 response is ordered. Neither request carries a path or a digest.
+LD16_SD_INPUTS=(
+    ("kernel",15128968,bytes.fromhex("fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be")),
+    ("initramfs",209,bytes.fromhex("b16de6eb52651e62bd363383c1e5f6d7bc33f9386ee83050fe31d886b6eec85d")),
+)
+
+def _ld16_sd_version(verify_inputs):
+    if type(verify_inputs) is not bool:
+        raise ValueError("LD16 input verification requires a boolean")
+    return 2 if verify_inputs else 1
+
+def _ld16_sd_input(data,offset,result,expected_size,expected_sha):
+    code,size,digest=struct.unpack_from("<II32s",data,offset)
+    if code not in ((1,2,3,4) if result==1 else (0,)):
+        raise ValueError("LD16 input code inconsistent with SD result")
+    if code in (0,2):  # NOT_RUN or MISSING
+        valid=size==0 and digest==bytes(32)
+    elif code==1:  # VERIFIED
+        valid=size==expected_size and digest==expected_sha
+    elif code==3:  # SIZE
+        valid=size!=expected_size and digest==bytes(32)
+    else:  # HASH
+        valid=size==expected_size and digest not in (bytes(32),expected_sha)
+    if not valid:
+        raise ValueError("inconsistent LD16 input size or SHA-256")
+    return dict(code=code,size=size,sha256=digest.hex())
+
 class Client:
     def __init__(self,exchange,key,gen,read_window=None):
         self.exchange=exchange;self.key=key;self.gen=gen;self.seq=0
@@ -284,29 +311,38 @@ class Client:
                     usb_released=(flags0 & 3)==3 and not (busy0 & 0x18),
                     handoff_observed_idle=flags0==7 and busy0==0,
                     memory_ownership_verified=False,launch_authorized=False)
-    def ld16_sd_test(self,sequence):
+    def ld16_sd_test(self,sequence,verify_inputs=False):
         """Arm one diagnostic on a supporting build. An ACK is not an observation."""
         _ld16_sd_sequence(sequence)
-        if self.request(words(0x227,1,sequence))!=(0,1,sequence,b""):
+        version=_ld16_sd_version(verify_inputs)
+        if self.request(words(0x227,version,sequence))!=(0,version,sequence,b""):
             raise ValueError("invalid LD16 SD test acknowledgement")
         return dict(accepted=True,sequence=sequence)
-    def ld16_sd_status(self):
+    def ld16_sd_status(self,verify_inputs=False):
         """Read the most recent SD diagnostic. Match sequence to the original ACK."""
-        st,version,size,data=self.request(words(0x228))
-        if (st,version,size)!=(0,1,48) or not data or len(data)!=48:
+        version=_ld16_sd_version(verify_inputs)
+        size=128 if verify_inputs else 48
+        st,v,n,data=self.request(words(0x228,version) if verify_inputs else words(0x228))
+        if (st,v,n)!=(0,version,size) or not data or len(data)!=size:
             raise ValueError("invalid LD16 SD status envelope")
-        schema,sequence,released,result,start,end,busy0,busy1,flags0,flags1,sd0,sd1=struct.unpack("<12I",data)
+        schema,sequence,released,result,start,end,busy0,busy1,flags0,flags1,sd0,sd1=struct.unpack_from("<12I",data)
         _ld16_sd_sequence(sequence)
-        if schema!=1 or not 1<=released<=0xfffffffe or result not in (1,2,3):
+        results=(1,2) if verify_inputs else (1,2,3)
+        if schema!=version or not 1<=released<=0xfffffffe or result not in results:
             raise ValueError("invalid LD16 SD status identity or result")
         if (busy0|busy1)&~0x1f or (flags0|flags1)&~7 or (sd0|sd1)&~0x1ff:
             raise ValueError("unknown LD16 SD status flags")
         if result==1 and (busy0,busy1,flags0,flags1,sd0,sd1)!=(2,0,7,7,0x1c1,0x100):
             raise ValueError("inconsistent LD16 SD retirement")
-        return dict(version=schema,sequence=sequence,released_session=released,result=result,
+        status=dict(version=schema,sequence=sequence,released_session=released,result=result,
                     start_ms=start,end_ms=end,busy_before=busy0,busy_after=busy1,
                     flags_before=flags0,flags_after=flags1,sd_before=sd0,sd_after=sd1,
                     sd_retired=result==1,memory_ownership_verified=False,launch_authorized=False)
+        if verify_inputs:
+            for i,(name,length,digest) in enumerate(LD16_SD_INPUTS):
+                status[name]=_ld16_sd_input(data,48+40*i,result,length,digest)
+            status["inputs_verified"]=all(status[name]["code"]==1 for name,_,_ in LD16_SD_INPUTS)
+        return status
     def pcie_evidence(self):
         st,version,size,data=self.request(words(0x20a))
         if version!=1 or size!=32 or len(data)!=32:
@@ -959,7 +995,10 @@ def main():
     s.add_parser("ld16-release",help="read the previous USB session's release snapshot as JSON")
     ld16sd=s.add_parser("ld16-sd-test",help="arm one SD retirement test on a diagnostic build")
     ld16sd.add_argument("sequence",type=lambda s:_ld16_sd_sequence(int(s,0)),help="1..4294967293")
-    s.add_parser("ld16-sd-status",help="read the latest SD test result as JSON for comparison with the ACK sequence")
+    ld16status=s.add_parser("ld16-sd-status",help="read the latest SD test result as JSON for comparison with the ACK sequence")
+    for parser in (ld16sd,ld16status):
+        parser.add_argument("--verify-inputs",action="store_true",
+                            help="require the v2 diagnostic for the fixed kernel and initramfs")
     s.add_parser("pcie-evidence")
     s.add_parser("pcie-supplies")
     s.add_parser("pcie-readiness")
@@ -1051,10 +1090,10 @@ def main():
             print(json.dumps(c.ld16_release(),sort_keys=True))
         elif a.cmd=="ld16-sd-test":
             import json
-            print(json.dumps(c.ld16_sd_test(a.sequence),sort_keys=True))
+            print(json.dumps(c.ld16_sd_test(a.sequence,verify_inputs=a.verify_inputs),sort_keys=True))
         elif a.cmd=="ld16-sd-status":
             import json
-            print(json.dumps(c.ld16_sd_status(),sort_keys=True))
+            print(json.dumps(c.ld16_sd_status(verify_inputs=a.verify_inputs),sort_keys=True))
         elif a.cmd=="pcie-evidence":
             import json
             print(json.dumps(c.pcie_evidence(),sort_keys=True))

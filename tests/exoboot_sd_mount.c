@@ -4,6 +4,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef TEST_LD16_INPUTS
+#include <openssl/evp.h>
+#endif
 #include <bdk.h>
 #include <gfx_utils.h>
 #include <libs/fatfs/diskio.h>
@@ -173,11 +176,183 @@ static void ld16_retire(unsigned mode)
     printf("LD16 guarded SD retirement mode %u PASS\n",mode);
 }
 
+#ifdef TEST_LD16_INPUTS
+#include "../bootloader/skrillex_linux_direct16_inputs.h"
+#include "../bdk/usb/meapi_linux_direct16_sd.h"
+
+static void check_input_wire(struct exo_ld16_input_result results[2])
+{
+    struct ld16_sd_probe p={.sequence=70};
+    u8 wire[128];
+    assert(!ld16_sd_reserve(&p,1,70,1));
+    assert(ld16_sd_reserve(&p,2,70,1));
+    p.result=LD16_SD_RETIRED;
+    p.flags_before=p.flags_after=7;
+    p.busy_before=2;
+    p.sd_before=0x1c1;
+    p.sd_after=0x100;
+    assert(!ld16_sd_input_report(&p,1,results,wire,sizeof wire));
+    assert(!ld16_sd_input_report(&p,2,results,wire,sizeof wire-1));
+    assert(ld16_sd_input_report(&p,2,results,wire,sizeof wire)==128);
+    assert(exo_cmd_get(wire)==2&&exo_cmd_get(wire+4)==70);
+    for(unsigned i=0;i<2;++i){
+        u8 *item=wire+48+i*40;
+        assert(exo_cmd_get(item)==results[i].code);
+        assert(exo_cmd_get(item+4)==results[i].size);
+        assert(!memcmp(item+8,results[i].sha256,32));
+    }
+    results[0].sha256[31]^=1;
+    assert(!ld16_sd_input_report(&p,2,results,wire,sizeof wire));
+    results[0].sha256[31]^=1;
+    p.result=LD16_SD_REFUSED;
+    assert(!ld16_sd_input_report(&p,2,results,wire,sizeof wire));
+    struct exo_ld16_input_result empty[2]={0};
+    assert(ld16_sd_input_report(&p,2,empty,wire,sizeof wire)==128);
+}
+
+/* Only fixture construction writes, and only to the RAM-backed FatFs.
+ * Hash the host input separately from the streaming provider below. */
+static void input_fixture(const char *host,const char *path,size_t size,
+    const char *mode,u8 expected[32])
+{
+    FILE *source=fopen(host,"rb");
+    u8 *bytes=malloc(size);
+    assert(source&&bytes);
+    assert(fread(bytes,1,size,source)==size&&fgetc(source)==EOF&&!ferror(source));
+    assert(!fclose(source));
+    if(!strcmp(mode,"hash"))bytes[size-1]^=1;
+    if(!strcmp(mode,"size"))--size;
+    unsigned len=0;
+    assert(EVP_Digest(bytes,size,expected,&len,EVP_sha256(),NULL)==1&&len==32);
+    if(strcmp(mode,"missing")){
+        FIL file;
+        UINT written=0;
+        assert(f_open(&file,path,FA_WRITE|FA_CREATE_NEW)==FR_OK);
+        assert(f_write(&file,bytes,size,&written)==FR_OK&&written==size);
+        assert(f_close(&file)==FR_OK);
+    }
+    free(bytes);
+}
+
+struct input_provider {
+    EVP_MD_CTX *ctx;
+    struct exo_ld16_sd_stage *stage;
+    const char *mode;
+    const void *buffer;
+    unsigned bytes,calls,failed,completed,oneshot;
+};
+
+static int input_piece(struct input_provider *p,const void *src,uint32_t n,const char *op)
+{
+    assert(!p->failed&&src&&n&&n<=65536&&sd_fat_current(&p->stage->ticket));
+    if(!p->calls++){
+        p->buffer=src;
+        const BYTE sector[512]={0};
+        assert(disk_write(0,sector,0,1)==RES_WRPRT);
+        if(!strcmp(p->mode,"stale"))++p->stage->ticket.generation;
+        if(!strcmp(p->mode,"dirty"))sd_fs.wflag=1;
+        if(!strcmp(p->mode,"fsinfo"))sd_fs.fsi_flag|=1;
+    }
+    assert(src==p->buffer&&!((uintptr_t)src&63)&&sd_ld16_readonly_active());
+    if(!strcmp(p->mode,op)){p->failed=1;return 1;}
+    p->bytes+=n;
+    assert(EVP_DigestUpdate(p->ctx,src,n)==1);
+    return 0;
+}
+
+static int input_start(void *ctx,void *hash,const void *src,uint32_t n)
+{
+    struct input_provider *p=ctx;
+    assert(hash&&!p->calls&&n==65536&&EVP_DigestInit_ex(p->ctx,EVP_sha256(),NULL)==1);
+    return input_piece(p,src,n,"start");
+}
+static int input_update(void *ctx,void *hash,const void *src,uint32_t n)
+{
+    struct input_provider *p=ctx;
+    assert(hash&&p->bytes&&!p->completed&&n==65536);
+    return input_piece(p,src,n,"update");
+}
+static int input_end(void *ctx,void *hash,uint64_t total,const void *src,uint32_t n)
+{
+    struct input_provider *p=ctx;
+    unsigned len=0;
+    assert(!p->completed&&total==15128968&&p->bytes+n==total);
+    if(input_piece(p,src,n,"end"))return 1;
+    assert(EVP_DigestFinal_ex(p->ctx,hash,&len)==1&&len==32);
+    p->completed=1;
+    return 0;
+}
+static int input_oneshot(void *ctx,void *hash,const void *src,uint32_t n)
+{
+    struct input_provider *p=ctx;
+    unsigned len=0;
+    assert(p->completed&&!p->oneshot&&n==209);
+    assert(EVP_DigestInit_ex(p->ctx,EVP_sha256(),NULL)==1);
+    if(input_piece(p,src,n,"oneshot"))return 1;
+    assert(EVP_DigestFinal_ex(p->ctx,hash,&len)==1&&len==32);
+    p->oneshot=1;
+    return 0;
+}
+
+static void test_ld16_inputs(const char *mode,const char *kernel,const char *initramfs)
+{
+    u8 expected[2][32];
+    assert(sd_mount()==0&&f_mkdir("0:/skrillex")==FR_OK);
+    input_fixture(kernel,EXO_LD16_KERNEL_PATH,15128968,"verified",expected[0]);
+    input_fixture(initramfs,EXO_LD16_INITRAMFS_PATH,209,mode,expected[1]);
+    assert(sd_unmount_checked()==0);
+    const unsigned written=writes,retired=ends;
+    struct exo_ld16_sd_stage stage={0};
+    struct input_provider p={.ctx=EVP_MD_CTX_new(),.mode=mode,.stage=&stage};
+    assert(p.ctx);
+    const struct exo_sha256_stream_ops ops={input_oneshot,input_start,input_update,input_end,&p};
+    struct exo_ld16_input_result out[2]={0};
+    const unsigned code=!strcmp(mode,"verified")?1:!strcmp(mode,"missing")?2:
+        !strcmp(mode,"size")?3:!strcmp(mode,"hash")?4:0;
+    fail_sync=!strcmp(mode,"sync");
+    fail_end=!strcmp(mode,"retire");
+    int ok=exo_ld16_verify_inputs(&stage,&ops,out);
+    if(writes!=written||ok!=(code!=0)||!p.calls)
+        fprintf(stderr,"%s ok=%d calls=%u writes=%u quarantine=%u guard=%u handles=%u wflag=%u fsi=%u\n",
+            mode,ok,p.calls,writes-written,stage.quarantined,sd_guard_active(),sd_fs.open_handles,
+            sd_fs.wflag,sd_fs.fsi_flag);
+    assert(writes==written&&ok==(code!=0)&&p.calls);
+    if(ok){
+        assert(!stage.ticket.generation&&!stage.quarantined&&ends==retired+1);
+        assert(!f_volume_occupied("0:")&&sd_is_quiesced()&&!sd_ld16_readonly_active());
+        assert(out[0].code==1&&out[0].size==15128968&&!memcmp(out[0].sha256,expected[0],32));
+        assert(out[1].code==code&&out[1].size==(code==2?0u:code==3?208u:209u));
+        assert(p.completed&&p.oneshot==(code==1||code==4));
+        if(p.oneshot)assert(!memcmp(out[1].sha256,expected[1],32));
+        check_input_wire(out);
+    }else{
+        const struct exo_ld16_input_result empty[2]={0};
+        assert(stage.quarantined&&sd_ld16_readonly_active()&&!memcmp(out,empty,sizeof out));
+        if(!strcmp(mode,"start")||!strcmp(mode,"update")||
+           !strcmp(mode,"end")||!strcmp(mode,"oneshot"))assert(p.failed);
+        unsigned before=reads+writes+starts+ends+syncs+p.calls;
+        fail_sync=fail_end=0;
+        assert(!exo_ld16_verify_inputs(&stage,&ops,out));
+        assert(before==reads+writes+starts+ends+syncs+p.calls&&!memcmp(out,empty,sizeof out));
+    }
+    EVP_MD_CTX_free(p.ctx);
+    printf("LD16 input scan on RAM FatFs, %s, %u provider calls, zero SD writes PASS\n",mode,p.calls);
+}
+#endif
+
 int main(int argc,char **argv)
 {
     unsigned cases=0;
     assert(sd_mount()!=0&&!f_volume_registered(&sd_fs,"0:")&&!sd_get_card_mounted());cases++;
-    u8 work[4096];assert(f_mkfs("0:",FM_FAT|FM_SFD,0,work,sizeof work)==FR_OK);
+    u8 work[4096];
+#ifdef TEST_LD16_INPUTS
+    if(argc==4){
+        /* FAT32 enables real FSInfo updates when preparing the fixture. */
+        assert(f_mkfs("0:",FM_FAT32|FM_SFD,512,work,sizeof work)==FR_OK);
+        test_ld16_inputs(argv[1],argv[2],argv[3]);return 0;
+    }
+#endif
+    assert(f_mkfs("0:",FM_FAT|FM_SFD,0,work,sizeof work)==FR_OK);
     if(argc==2){unsigned mode=(unsigned)atoi(argv[1]);assert(mode>=1&&mode<=8);
         if(mode>=4){ld16_retire(mode);return 0;}
         wlan_transaction(mode);return 0;}

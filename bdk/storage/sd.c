@@ -404,6 +404,28 @@ bool sd_is_quiesced(void)
 		sdmmc_storage_is_quiesced_for(&sd_storage, SDMMC_1);
 }
 
+#ifdef EXO_LD16_SD_INPUTS
+/* The serialized reader sets this before mounting. A failed teardown
+ * never drops write protection, even if no file was opened. */
+static bool sd_ld16_readonly;
+int sd_ld16_readonly_begin(void)
+{
+    if (sd_ld16_readonly || sd_fat_phase != SD_FAT_IDLE || sd_mounted ||
+        f_volume_occupied("0:") || sd_fs.open_handles || sd_fs.guarded_mount ||
+        sd_fs.wflag || (sd_fs.fsi_flag & 1)) return 0;
+    sd_ld16_readonly = true;
+    return 1;
+}
+int sd_ld16_readonly_active(void) { return sd_ld16_readonly; }
+int sd_ld16_readonly_end(void)
+{
+    if (!sd_ld16_readonly || !sd_is_quiesced() || f_volume_occupied("0:"))
+        return 0;
+    sd_ld16_readonly = false;
+    return 1;
+}
+#endif
+
 #ifdef EXO_LD16_SD_TRIAL
 #include <soc/t210.h>
 /* No mount, status command or unmount. Only the fixed SDMMC1 instance
