@@ -121,7 +121,12 @@ until transfers have retired. Frame checksums are integrity checks only.
 The test executable `tests/exoboot_linux_direct16_storage_peer.c` uses
 pipes and a private temporary RAW file. It syncs, closes and reopens the
 same inode read-only after FLUSH, then serves a second generation without
-the ISO. See the Skrillex LD16 A57 document for the cross-project test.
+the ISO. With `--segmented` after the ISO path it instead attaches eight
+private sparse files of 2 GiB through `exo_segments_attach`, checks both
+sides of the 4 GiB offset and requires one sync of every part. The guest
+reads back four sectors starting at LBA 8388607 without the ISO. No
+physical FAT32 volume is involved. See the Skrillex LD16 A57 document
+for the cross-project test.
 The transport is host-only. Neither handler registers a Nyx launch command
 or grants a lease over memory or a physical disk.
 
