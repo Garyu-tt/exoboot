@@ -539,3 +539,53 @@ The last word is the same early veto used by the lifetime code. A clear
 veto cannot authorize launch. The CPU word at C entry and the live CPU
 word use the full v12 format. ACTIVE_SLOW reports a selector bit only.
 No reading here predates entry into Nyx or verifies physical CPU execution.
+
+### Cooperative reservation of high addresses
+
+The BPMP lifetime pins the exact pool layout while inside the existing
+driver and SE fence. The reservation is private to the serialized Nyx
+driver domain. It covers 768 blocks of 2 MiB in 1 to 16 non-overlapping
+banks. A second reservation, a changed layout and a stale ticket fail.
+The pin ends only on a clean return from the fenced callback. A CPU
+start requires the Profile14 checked stop and cache retirement before a
+successful return. An uncertain transition retains all acquired pins.
+No new independent release entry point is provided.
+
+During the existing driver pin, the BDK refuses SMMU changes, USB device
+initialization and submission, APB/AHB DMA clock enables and changes via
+the display buffer setters. Normal GUI and payload paths must remain
+outside this interval. SMMU allocation and domain initialization return
+NULL while pinned. No existing mappings are removed or read back. The
+hold does not establish safety of ongoing scanout, inherited translations,
+other processors or DMA outside these entry points.
+
+Add EXO_LD16_BANKS=1 to the PLATFORM diagnostic for an attended B trial.
+After USB/SD retirement, input rehash and before unpinning, the firmware
+reserves the numeric window [4 GiB, 5.5 GiB) locally. No access to these
+physical addresses occurs. Each post-hash sample checks the same pin,
+attempts a duplicate claim and repeats the window observation. Selector
+14 (`ld16-banks`) returns twelve little-endian words after the reservation
+has been retired. They are version, sequence, released USB session, sample
+count, elapsed microseconds, first 2 MiB block, block count, bank count,
+held mask, duplicate refusal mask, stable observation mask and release.
+Missing samples do not establish stable observations. The receipt cannot
+substitute for the physical owner or for continuous DMA isolation.
+
+For host coverage run `EXTRA_CFLAGS="-DEXO_LD16_HANDOFF -DEXO_LD16_BANKS"
+sh tools/check_sd_mount.sh KERNEL INITRAMFS`. Omit those extra flags for
+the separate overlapping-carveout fixture.
+
+### Independent allocation description
+
+L16G v1 transports an owner's description between architectures with
+different pointer widths. The encoder consumes the independent allocation,
+ordered layout, epoch, digest, fixed ranges, asset sizes and digests.
+It has no input page argument. The receiver compares two 1024-byte
+little-endian snapshots against independently held identity. This is a
+codec only. CRC32C checks integrity, without establishing authority.
+
+Pipe `exoboot_linux_direct16_lease_wire --emit-lease` to Skrillex
+`ld16-completion --check-lease` on the host. That synthetic fixture uses
+16 disjoint banks. The board still needs a separate verified provider to
+exclude incompatible users, bind both processors and preserve the actual
+resources continuously through checked retirement.

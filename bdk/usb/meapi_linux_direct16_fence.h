@@ -17,6 +17,9 @@ struct ld16_fence_sample {
 struct ld16_fence {
     uint32_t ticket, count, elapsed;
     struct ld16_fence_sample any, all;
+#ifdef EXO_LD16_BANKS
+    uint32_t banks_held, duplicate_refused, stable;
+#endif
 #ifdef EXO_LD16_HANDOFF
     uint32_t guarded, readable, idle;
 #ifdef EXO_LD16_PLATFORM
@@ -46,6 +49,17 @@ static inline int ld16_fence_probe(void *opaque,unsigned ticket)
         !ops->delay || !ctx->sample || !ctx->se_idle || !ld16_copy.checked ||
         ld16_copy.ticket!=ticket || ld16_copy.released || !ld16_copy.allocation) return 0;
     uint32_t first=0,previous=0;
+#ifdef EXO_LD16_BANKS
+    /* Exclude competing Nyx users of the numeric window checked by
+     * ld16_window_overlap. This does not give physical access rights. */
+    static const struct exo_ld16_bank candidate={
+        0,UINT64_C(0x100000000),EXO_LD16_MIN_RAM,0,0
+    };
+    struct ld16_window_point p={0};
+    if (!ops->observe || ops->observe(ticket,&p)!=1 || !ld16_window_point_ok(&p,1) ||
+        p.overlaps || p.pages || p.local_enabled || p.se_pending) return 1;
+    if (!ld16_banks_pin(ticket,&candidate,1)) return 0;
+#endif
     for (unsigned i=0;i<LD16_FENCE_SAMPLES;++i) {
         if (i) ops->delay(1000);
         const uint32_t now=ops->now();
@@ -55,6 +69,15 @@ static inline int ld16_fence_probe(void *opaque,unsigned ticket)
             ops->idle()!=1 || ctx->se_idle()!=1) return 0;
         if ((i && now-previous<1000u) || now-first>500000u ||
             ctx->sample(&s)!=1 || (s.clocks|s.resets)>127 || s.rails>7) break;
+#ifdef EXO_LD16_BANKS
+        if (!ld16_banks_held(ticket,&candidate,1)) return 0;
+        f.banks_held|=1u<<i;
+        if (ld16_banks_pin(ticket,&candidate,1)) return 0;
+        f.duplicate_refused|=1u<<i;
+        struct ld16_window_point current={0};
+        if (ops->observe(ticket,&current)==1 && !memcmp(&p,&current,sizeof p))
+            f.stable|=1u<<i;
+#endif
 #ifdef EXO_LD16_HANDOFF
         /* The same driver pin gates VIC submissions throughout the scope.
          * Never access an unclocked controller. Missing evidence vetoes a
@@ -80,6 +103,9 @@ static inline int ld16_fence_probe(void *opaque,unsigned ticket)
     }
     if (!ld16_drivers_pinned(ticket) || !ld16_se_submissions_blocked() ||
         ctx->se_idle()!=1 || ops->idle()!=1) return 0;
+#ifdef EXO_LD16_BANKS
+    if (!ld16_banks_held(ticket,&candidate,1)) return 0;
+#endif
     if (f.count==LD16_FENCE_SAMPLES) *ctx->saved=f;
     return 1;
 }

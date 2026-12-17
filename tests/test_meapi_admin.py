@@ -973,6 +973,56 @@ class Admin(unittest.TestCase):
             client.ld16_vector()
         self.assertEqual(client.request.call_count,2)
 
+    def test_ld16_banks(self):
+        import json
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        for seq,elapsed,stable in ((1,7000,0),(42,7521,0x85),(0xfffffffd,500000,255)):
+            data=words(14,seq,1,8,elapsed,2048,768,1,255,255,stable,1)
+            client.request=Mock(return_value=(0,14,48,data))
+            result=json.loads(json.dumps(client.ld16_banks()))
+            client.request.assert_called_once_with(words(0x228,14))
+            self.assertEqual(result,dict(version=14,sequence=seq,released_session=1,
+                samples=8,elapsed_us=elapsed,first_2m_block=2048,blocks=768,bank_count=1,
+                held_mask=255,duplicate_refused_mask=255,stable_mask=stable,released=True,
+                cpu_stop_verified=False,launch_authorized=False,
+                memory_ownership_verified=False,all_dma_verified=False))
+            self.assertIs(result["released"],True)
+            for name in ("cpu_stop_verified","launch_authorized","memory_ownership_verified",
+                         "all_dma_verified"):
+                self.assertIs(result[name],False)
+
+    def test_ld16_banks_strict(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        fields=[14,42,1,8,7510,2048,768,1,255,255,255,1]
+        data=words(*fields)
+        def reject(reply):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_banks()
+            client.request.assert_called_once_with(words(0x228,14))
+        for reply in ((1,14,48,data),(0,10,48,data),(0,14,44,data),(0,13,52,bytes(52)),
+                      (0,14,48,None),(0,14,48,data[:-1]),(0,14,48,data+b"\0")):
+            reject(reply)
+        for index,value in ((0,10),(1,0),(1,0xfffffffe),(1,0xffffffff),(2,0),(2,2),
+                            (3,7),(3,9),(4,6999),(4,500001),(5,2047),(5,2049),
+                            (6,767),(6,769),(7,0),(7,2),(8,511),(9,511),(10,256),
+                            (11,0),(11,2)):
+            bad=fields.copy()
+            bad[index]=value
+            reject((0,14,48,words(*bad)))
+        for index in (8,9):
+            for bit in range(8):
+                bad=fields.copy()
+                bad[index]^=1<<bit
+                reject((0,14,48,words(*bad)))
+        client.request=Mock(side_effect=[(0,14,48,data),ma.CommandRejected(0x228,(2,0,0,b""))])
+        self.assertTrue(client.ld16_banks()["released"])
+        with self.assertRaises(ma.CommandRejected):
+            client.ld16_banks()
+        self.assertEqual(client.request.call_count,2)
+
     def test_telemetry_read_only_pages(self):
         calls=[]
         def request(body):

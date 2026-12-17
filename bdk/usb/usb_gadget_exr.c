@@ -686,6 +686,21 @@ static size_t ld16_platform_reply(u8 *out,size_t cap)
     for (unsigned i=0;i<18;++i) exo_cmd_put(out+4*i,fields[i]);
     return sizeof fields;
 }
+#ifdef EXO_LD16_BANKS
+static size_t ld16_banks_reply(u8 *out,size_t cap)
+{
+    u8 scratch[72];
+    const struct ld16_fence *f=&ld16_fence;
+    if (!out || cap<48 || ld16_banks_busy() || f->banks_held!=255 ||
+        f->duplicate_refused!=255 || f->stable>255 ||
+        ld16_platform_reply(scratch,sizeof scratch)!=sizeof scratch) return 0;
+    const u32 fields[]={14,ld16_probe.sequence,ld16_probe.session,f->count,f->elapsed,
+        2048,EXO_LD16_MIN_RAM/SZ_2M,1,f->banks_held,f->duplicate_refused,f->stable,1};
+    _Static_assert(sizeof fields==48,"local bank schema");
+    for (unsigned i=0;i<12;++i) exo_cmd_put(out+4*i,fields[i]);
+    return sizeof fields;
+}
+#endif
 #endif
 int ld16_after_recheck(unsigned ticket,const struct ld16_hold_ops *ops)
 {
@@ -1017,6 +1032,16 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
 #ifdef EXO_LD16_ORIGIN
 #ifdef EXO_LD16_HANDOFF
 #ifdef EXO_LD16_PLATFORM
+#ifdef EXO_LD16_BANKS
+        if(n==8&&exo_cmd_get(q+4)==14){
+            if(ld16_stage.quarantined||ld16_stage.ram_ticket||ld16_stage.ticket.generation){
+                *st=ML_DENIED;return 0;
+            }
+            const u32 bytes=ld16_banks_reply(out,MEAPI_MUX_PAYLOAD-12);
+            if(!bytes){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=14;*b=bytes;return bytes;
+        }
+#endif
         if(n==8&&exo_cmd_get(q+4)==13){
             if(ld16_stage.quarantined||ld16_stage.ram_ticket||ld16_stage.ticket.generation){
                 *st=ML_DENIED;return 0;

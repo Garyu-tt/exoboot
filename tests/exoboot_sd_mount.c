@@ -255,6 +255,13 @@ static int idle_hold(void){
 }
 static int sample_hold(u32 ticket,struct ld16_window_point *sample)
 {
+#ifdef EXO_LD16_BANKS
+    if (ld16_se_submissions_blocked()) {
+        assert(ld16_drivers_pinned(ticket) && ticket==window.ticket && hold_calls==64);
+        *sample=window.point[1];
+        return 1;
+    }
+#endif
     ++hold_calls;
 #ifdef EXO_LD16_RETAIN
     if (!no_space) {
@@ -291,6 +298,11 @@ int ld16_measure_hold(u32 ticket)
     return ld16_hold_run(&hold,&window,ticket,&ops);
 }
 #endif
+#ifdef EXO_LD16_BANKS
+enum { EXPECT_OVERLAP=0, EXPECT_SMMU=0 };
+#else
+enum { EXPECT_OVERLAP=128, EXPECT_SMMU=1 };
+#endif
 void ld16_observe_window(unsigned phase, u32 ticket)
 {
     assert(phase==window.samples&&sd_ld16_readonly_active());
@@ -301,11 +313,11 @@ void ld16_observe_window(unsigned phase, u32 ticket)
         .chip=GP_HIDREV_MAJOR_T210B01,.emem_cfg=4096};
     /* The final GEN5 block overlaps by 128 KiB. SEC starts at the end. */
     mc.region[EXO_LD16_MC_SEC]=(struct exo_ld16_mc_range){0x60000000,1,2};
-    mc.region[EXO_LD16_MC_GEN5]=(struct exo_ld16_mc_range){0x5ffe0000,1,1};
+    mc.region[EXO_LD16_MC_GEN5]=(struct exo_ld16_mc_range){EXPECT_OVERLAP?0x5ffe0000:0x60200000,1,1};
     struct ld16_window_point point={.busy=phase?0:2,.flags=7,.heap_span=1024,
-        .pages=phase?0:12288,.local_enabled=phase,.se_pending=1-phase,.held=1};
+        .pages=phase?0:12288,.local_enabled=phase*EXPECT_SMMU,.se_pending=1-phase,.held=1};
     ld16_window_record(&window,phase,ticket,point,&mc,&mc);
-    assert(window.samples==phase+1&&window.point[phase].overlaps==128);
+    assert(window.samples==phase+1&&window.point[phase].overlaps==EXPECT_OVERLAP);
 }
 
 static void check_window(const struct ld16_sd_probe *p)
@@ -314,7 +326,8 @@ static void check_window(const struct ld16_sd_probe *p)
     assert(!ld16_window_reply(&window,p,3,wire,sizeof wire));
     assert(!ld16_window_reply(&window,p,2,wire,sizeof wire-1));
     assert(ld16_window_reply(&window,p,2,wire,sizeof wire)==80);
-    const u32 fields[]={3,70,1,4096, 2,7,1024,12288,0,1,1,128, 0,7,1024,0,1,0,1,128};
+    const u32 fields[]={3,70,1,4096, 2,7,1024,12288,0,1,1,EXPECT_OVERLAP,
+        0,7,1024,0,EXPECT_SMMU,0,1,EXPECT_OVERLAP};
     for(unsigned i=0;i<20;++i)assert(exo_cmd_get(wire+4*i)==fields[i]);
     struct ld16_window copy=window;
     struct exo_ld16_mc_snapshot mc=window.mc;
@@ -331,10 +344,10 @@ static void check_window(const struct ld16_sd_probe *p)
     assert(!ld16_window_reply(&copy,p,2,wire,sizeof wire));
     copy=window;copy.point[0].pages++;
     assert(!ld16_window_reply(&copy,p,2,wire,sizeof wire));
-    copy=window;copy.point[1].overlaps=0;
+    copy=window;copy.point[1].overlaps^=128;
     assert(!ld16_window_reply(&copy,p,2,wire,sizeof wire));
     for(unsigned i=0;i<20;++i)assert(exo_cmd_get(wire+4*i)==fields[i]);
-    puts("LD16 window: two guarded samples, high collision, torn/stale rejection PASS");
+    puts("LD16 window: two guarded samples, conflict mask, torn/stale rejection PASS");
 }
 
 static void check_input_wire(struct exo_ld16_input_result results[2])
@@ -356,7 +369,7 @@ static void check_input_wire(struct exo_ld16_input_result results[2])
         assert(!ld16_hold_reply(&hold,&window,&p,1,wire,sizeof wire));
         assert(!ld16_hold_reply(&hold,&window,&p,2,wire,47));
         assert(ld16_hold_reply(&hold,&window,&p,2,wire,sizeof wire)==48);
-        const u32 expected[]={7,70,1,64,hold.first_us,hold.first_us+63000u,7,0,128,1,1,17};
+        const u32 expected[]={7,70,1,64,hold.first_us,hold.first_us+63000u,7,0,EXPECT_OVERLAP,1,1,17};
         for(unsigned k=0;k<12;++k) assert(exo_cmd_get(wire+4*k)==expected[k]);
         struct ld16_hold bad=hold;
         bad.ticket++;
@@ -388,6 +401,13 @@ static void check_input_wire(struct exo_ld16_input_result results[2])
 #ifdef EXO_LD16_FENCE
         assert(!ld16_se_submissions_blocked());
         assert(fence_calls==(!good?0:fence_lost?3:8));
+#ifdef EXO_LD16_BANKS
+        assert(!ld16_banks_busy());
+        if(good && !fence_lost) {
+            assert(fence.banks_held==255 && fence.duplicate_refused==255 && fence.stable==255);
+            puts("LD16 cooperative bank pin, duplicate refusal and retirement PASS");
+        }
+#endif
 #define FENCE(s,n) ld16_fence_reply(&fence,&hold,&window,&p,results,s,wire,n)
         assert(!FENCE(3,48) && !FENCE(2,47));
         assert(FENCE(2,48)==(good&&!fence_lost?48:0));

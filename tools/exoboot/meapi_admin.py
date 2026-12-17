@@ -644,6 +644,31 @@ class Client:
                     live_cpu=live_cpu,live_slow=live_slow,live_power_conflict=live_conflict,
                     cpu_stop_verified=False,launch_authorized=False,
                     memory_ownership_verified=False,all_dma_verified=False)
+    def ld16_banks(self):
+        """Read the historical cooperative Nyx range lock observation.
+
+        Only participating Nyx users honor the lock. Even a full stability
+        mask cannot establish CPU stop, DMA quiescence or memory ownership.
+        """
+        st,version,size,data=self.request(words(0x228,14))
+        if (st,version,size)!=(0,14,48) or not data or len(data)!=48:
+            raise ValueError("invalid LD16 banks envelope")
+        (schema,sequence,session,samples,elapsed,first,blocks,count,
+         held,refused,stable,released)=struct.unpack("<12I",data)
+        _ld16_sd_sequence(sequence)
+        if schema!=14 or session!=1:
+            raise ValueError("invalid LD16 banks identity")
+        if samples!=8 or not 7000<=elapsed<=500000:
+            raise ValueError("invalid LD16 banks samples or elapsed time")
+        if (first,blocks,count)!=(2048,768,1):
+            raise ValueError("unexpected LD16 bank range")
+        if held!=0xff or refused!=0xff or stable>0xff or released!=1:
+            raise ValueError("invalid LD16 cooperative lock observation")
+        return dict(version=schema,sequence=sequence,released_session=session,
+                    samples=samples,elapsed_us=elapsed,first_2m_block=first,blocks=blocks,
+                    bank_count=count,held_mask=held,duplicate_refused_mask=refused,
+                    stable_mask=stable,released=bool(released),cpu_stop_verified=False,
+                    launch_authorized=False,memory_ownership_verified=False,all_dma_verified=False)
     def pcie_evidence(self):
         st,version,size,data=self.request(words(0x20a))
         if version!=1 or size!=32 or len(data)!=32:
@@ -1311,6 +1336,7 @@ def main():
     s.add_parser("ld16-handoff",help="read the first trial's rail history and post-SD VIC samples as JSON")
     s.add_parser("ld16-platform",help="read the first trial's IPL, CPU and display controller observations as JSON")
     s.add_parser("ld16-vector",help="read pre-SD vector, entry and live power observations as JSON")
+    s.add_parser("ld16-banks",help="read the cooperative Nyx range lock observation as JSON")
     boundary=s.add_parser("ld16-boundary",help="read v2 observations around the receipts before SD remount")
     boundary.add_argument("sequence",type=lambda s:_ld16_sd_sequence(int(s,0)))
     boundary.add_argument("--handoff",action="store_true",
@@ -1446,6 +1472,9 @@ def main():
         elif a.cmd=="ld16-vector":
             import json
             print(json.dumps(c.ld16_vector(),sort_keys=True))
+        elif a.cmd=="ld16-banks":
+            import json
+            print(json.dumps(c.ld16_banks(),sort_keys=True))
         elif a.cmd=="pcie-evidence":
             import json
             print(json.dumps(c.pcie_evidence(),sort_keys=True))
