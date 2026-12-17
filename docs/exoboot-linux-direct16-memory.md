@@ -30,22 +30,65 @@ must also keep those resources idle for the duration of the lease.
 The 976 MiB value is an upper bound before considering additional active
 users. No arrangement of banks in these windows can meet the minimum.
 The three 512 MiB banks used by QEMU virt each violate the policy. No
-high-memory range has been granted by the board. The current A57 identity
-map also ends at 4 GiB. Changing only the mailbox cannot resolve this.
+high-memory range has been granted by the board. The separate LD16 table builder in Skrillex
+can represent high guest banks offline. Its virt-only runtime still admits
+just the low test ranges. The Nyx ownership check rejects high banks.
 
 The Nyx launch path remains unchanged. A board launcher still needs an
 independent owner for sufficient physical RAM, a compatible A57 mapping,
 asset identity checks, a matching ABI2 receiver and a qualified recovery path.
 Do not deploy the virt runtime to a Switch.
 
+## Reservation inventory
+
+The existing MEAPI Admin `telemetry-snapshot` command exposes the same
+complete sample as the KVM client. The v4 sample contains configured DRAM
+and VPR sizes. Zero throughput in one sample cannot prove DMA quiescence.
+
+A separate Nyx diagnostic build enables a single authenticated, read-only
+`ld16-reservations` request (local opcode `0x226`, no arguments). Build in
+empty output directories with devkitARM.
+
+```sh
+make -C nyx EXO_AB_TRIAL_HOLD=1 EXO_LD16_INVENTORY=1 EXOBOOT_LINK_MAPS=1 \
+  BUILDDIR=../build/ld16-inventory/objects OUTPUTDIR=../build/ld16-inventory/out
+```
+
+The normal image excludes the handler. The diagnostic image leaves the
+confirmed slot selected for recovery. No autonomous reset has been
+qualified. An operator must verify the actual running trial, confirmed slot,
+hashes and recovery before any attended hardware experiment. No LD16
+asset transfer, power-up or START operation is added here.
+
+The device reads the same fixed geometry fields twice. Mismatches,
+unsupported chip or density, and invalid intervals prevent publication.
+The v1 response contains 38 little-endian words (152 bytes). Its header
+holds version 1, chip major 2, device time in ms, DRAM MiB, count 8 and
+flags 0. The remaining eight pairs of 64-bit bounds give half-open intervals
+in VPR, SEC, MTS, GEN1 through GEN5 order. The interval [0,0) means the
+sampled size was zero. Masked reads could also give stable zeros. The
+client cannot select register addresses or infer free space. Preserve
+other owners and DMA exclusions independently.
+
+## ABI2 input page
+
+`exoboot/remote/linux_direct16.h` serializes a validated no-storage plan
+into a fresh scratch page. It never dereferences the addresses in the
+plan. Success establishes wire validity only. For the independent
+interoperability test, pipe `exoboot_linux_direct16 --emit` to the
+Skrillex `ld16-abi-map --compare` test process. The synthetic 1.5 GiB
+bank starting at 4 GiB must still fail the Nyx ownership check.
+
 ## Targeted checks
 
-Run in a temporary directory for the output binaries. The two tests also run
+Run in a temporary directory for the output binaries. The tests also run
 in the existing R228 ownership workflow.
 
 ```sh
 d=$(mktemp -d)
-for t in exoboot_linux_direct16_ownership skrillex_r228_profile13_platform_ownership
+for t in exoboot_linux_direct16 exoboot_linux_direct16_reservations \
+         exoboot_linux_direct16_inventory exoboot_linux_direct16_ownership \
+         skrillex_r228_profile13_platform_ownership
 do
     cc -std=c11 -Wall -Wextra -Wpedantic -Werror -O2 -Ibdk "tests/$t.c" -o "$d/$t"
     "$d/$t"

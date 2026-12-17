@@ -9,7 +9,8 @@
 _Static_assert(!((MEAPI_DENIED_TEST_OPCODE>=MA_CHALLENGE&&
                   MEAPI_DENIED_TEST_OPCODE<=MA_LINUX_DIRECT14_READ)||
                  MEAPI_DENIED_TEST_OPCODE==MA_TELEMETRY_SNAPSHOT||
-                 MEAPI_DENIED_TEST_OPCODE==MA_TELEMETRY_HISTORY),
+                 MEAPI_DENIED_TEST_OPCODE==MA_TELEMETRY_HISTORY||
+                 MEAPI_DENIED_TEST_OPCODE==MA_LD16_RESERVATIONS),
                "negative test opcode overlaps the admin allowlist");
 struct fixture {
     struct meapi_link link;
@@ -64,6 +65,9 @@ static size_t admin_test(uint32_t gen,const struct meapi_packet *p,uint8_t *out,
     (void)gen;(void)out;
     uint32_t op=exo_cmd_get(p->payload);
     assert(op==MA_GAMEPAD||op==MA_PCIE_EVIDENCE||op==MA_UPDATE_PREFLIGHT||op==MA_PCIE_SUPPLIES||op==MA_UPHY_CLOCK||op==MA_PCIE_FPS||op==MA_AB_STATUS||op==MA_WATCHDOG_STATUS
+#ifdef EXO_LD16_INVENTORY
+        ||op==MA_LD16_RESERVATIONS
+#endif
 #ifdef EXO_R228_PROFILE14_LAB
         ||op==MA_LD14_ASSET_STATUS||op==MA_LD14_ASSET_BEGIN||
           op==MA_LD14_ASSET_DATA||op==MA_LD14_ASSET_FINISH||
@@ -130,6 +134,17 @@ int main(void){
 #else
     request(0,9,4000,MEAPI_DENIED_TEST_OPCODE);steps(24);
     assert(pad_calls==8&&f.responses[f.replies-1][2]==ML_DENIED);
+    request(0,10,4000,MA_LD16_RESERVATIONS);steps(24);
+#ifdef EXO_LD16_INVENTORY
+    assert(pad_calls==9&&f.responses[f.replies-1][2]==ML_OK);
+#else
+    assert(pad_calls==8&&f.responses[f.replies-1][2]==ML_DENIED);
+#endif
+    /* Adjacent LD16 job numbers must still be denied. */
+    request(0,11,4000,0x225);steps(24);
+    assert(f.responses[f.replies-1][2]==ML_DENIED);
+    request(0,12,4000,0x227);steps(24);
+    assert(f.responses[f.replies-1][2]==ML_DENIED);
 #endif
     request(1,1,4000,MA_WATCHDOG_STATUS);steps(24);
     assert(pad_calls==
@@ -137,6 +152,8 @@ int main(void){
         11
 #elif defined(EXO_R228_PROFILE14_LAB)
         16
+#elif defined(EXO_LD16_INVENTORY)
+        9
 #else
         8
 #endif

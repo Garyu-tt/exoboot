@@ -225,6 +225,26 @@ class Client:
                 not 1<=limit<=32 or not 0<=anchor<=0xffffffff or (not age and anchor)):
             raise ValueError("invalid telemetry history request")
         return decode_history(self.request(words(0x21d,ident,age,limit,anchor)),ident,limit)
+    def ld16_reservations(self):
+        """Read the eight T210B01 reservation slots in hardware order."""
+        st,version,size,data=self.request(words(0x226))
+        if (st,version,size)!=(0,1,152) or len(data)!=152:
+            raise ValueError("invalid LD16 reservation envelope")
+        schema,chip,device_ms,dram_mib,slots,flags=struct.unpack_from("<6I",data)
+        if (schema,chip,slots,flags)!=(1,2,8,0) or dram_mib not in (4096,8192):
+            raise ValueError("invalid LD16 reservation header")
+        base=0x80000000
+        limit=base+(dram_mib<<20)
+        reservations=[]
+        for i,name in enumerate(("VPR","SEC","MTS","GEN1","GEN2","GEN3","GEN4","GEN5")):
+            begin,end=struct.unpack_from("<QQ",data,24+16*i)
+            unit=1<<20 if i<3 else 1<<17
+            if (begin or end) and (not base<=begin<end<=limit or
+                    begin%unit or end%unit or end-begin>4095*unit):
+                raise ValueError(f"invalid LD16 reservation {name}")
+            reservations.append(dict(name=name,begin=begin,end=end))
+        return dict(version=schema,chip=chip,device_ms=device_ms,dram_mib=dram_mib,
+                    slots=slots,flags=flags,reservations=reservations)
     def pcie_evidence(self):
         st,version,size,data=self.request(words(0x20a))
         if version!=1 or size!=32 or len(data)!=32:
@@ -870,6 +890,8 @@ def main():
     s=p.add_subparsers(dest="cmd",required=True)
     s.add_parser("probe")
     s.add_parser("info")
+    s.add_parser("telemetry-snapshot",help="read a complete telemetry sample as JSON")
+    s.add_parser("ld16-reservations",help="read T210B01 DRAM reservation ranges as JSON")
     s.add_parser("pcie-evidence")
     s.add_parser("pcie-supplies")
     s.add_parser("pcie-readiness")
@@ -950,6 +972,12 @@ def main():
         elif a.cmd=="info":
             rev,route,samples,can_power=c.info()
             print(f"Revision={rev} Route={route} PointerSamples={samples} PowerAllowed={can_power}")
+        elif a.cmd=="telemetry-snapshot":
+            import json
+            print(json.dumps(c.telemetry_snapshot(),sort_keys=True))
+        elif a.cmd=="ld16-reservations":
+            import json
+            print(json.dumps(c.ld16_reservations(),sort_keys=True))
         elif a.cmd=="pcie-evidence":
             import json
             print(json.dumps(c.pcie_evidence(),sort_keys=True))

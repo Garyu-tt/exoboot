@@ -15,6 +15,76 @@ def r228_expected_words():
     return result
 
 class Admin(unittest.TestCase):
+    def test_ld16_reservations(self):
+        import json
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        base=0x80000000
+        for mib in (4096,8192):
+            end=base+(mib<<20)
+            # Include adjacent, overlapping, disabled and high physical ranges.
+            spans=[(base,base+(4095<<20)),(base,base+(1<<20)),(0,0),
+                   (end-(1<<17),end),(base+(1<<17),base+(2<<17)),
+                   (base,base+(4095<<17)),(0,0),(0,0)]
+            data=words(1,2,0xffffffff,mib,8,0)+b"".join(
+                struct.pack("<QQ",*span) for span in spans)
+            client.request=Mock(return_value=(0,1,152,data))
+            result=json.loads(json.dumps(client.ld16_reservations()))
+            client.request.assert_called_once_with(words(0x226))
+            names=("VPR","SEC","MTS","GEN1","GEN2","GEN3","GEN4","GEN5")
+            self.assertEqual(result,dict(version=1,chip=2,device_ms=0xffffffff,
+                dram_mib=mib,slots=8,flags=0,reservations=[
+                    dict(name=n,begin=b,end=e) for n,(b,e) in zip(names,spans)]))
+
+    def test_ld16_reservations_reject_invalid_reply(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        data=words(1,2,0,4096,8,0)+bytes(128)
+        def reject(reply):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_reservations()
+            client.request.assert_called_once_with(words(0x226))
+        for reply in ((1,1,152,data),(0,2,152,data),(0,1,148,data),
+                      (0,1,152,data[:-1]),(0,1,152,data+b"\0")):
+            reject(reply)
+        for index,value in ((0,2),(1,1),(3,6144),(4,7),(5,1)):
+            reject((0,1,152,data[:4*index]+words(value)+data[4*index+4:]))
+        base,limit=0x80000000,0x180000000
+        for i in range(8):
+            unit=1<<20 if i<3 else 1<<17
+            for begin,end in ((0,base),(base,0),(base,base),(base+unit,base),
+                              (base-unit,base),(limit,limit+unit),(base+1,base+unit),
+                              (base,base+unit-1),(base,base+4096*unit)):
+                with self.subTest(slot=i,begin=begin,end=end):
+                    bad=bytearray(data)
+                    struct.pack_into("<QQ",bad,24+16*i,begin,end)
+                    reject((0,1,152,bytes(bad)))
+        client.request=Mock(side_effect=ma.CommandRejected(0x226,(2,0,0,b"")))
+        with self.assertRaises(ma.CommandRejected):
+            client.ld16_reservations()
+        client.request.assert_called_once_with(words(0x226))
+
+    def test_telemetry_read_only_pages(self):
+        calls=[]
+        def request(body):
+            calls.append(body)
+            offset=0 if len(calls)==1 else 29
+            count=min(29,len(ma.METRICS)-offset)
+            data=words(4,len(ma.METRICS),offset,count,77,110)
+            data+=b"".join(words(i,100,4096 if i==13 else 0,1)
+                            for i in range(offset,offset+count))
+            return 0,4,len(data),data
+        client=Client(None,bytes(32),1)
+        client.request=request
+        rows=client.telemetry_snapshot()["metrics"]
+        self.assertEqual(calls,[words(0x21c,4,0,0),words(0x21c,4,29,77)])
+        self.assertEqual(len(rows),len(ma.METRICS))
+        self.assertEqual((rows[13]["name"],rows[13]["value"],rows[13]["unit"]),
+                         ("Configured DRAM",4096,"MiB"))
+        self.assertEqual((rows[14]["name"],rows[14]["state"],rows[14]["raw"]),
+                         ("VPR","valid",0))
+
     def test_tag(self):
         key=bytes(range(32));nonce=bytes(range(32,64));body=b"abcd"
         self.assertEqual(sign(key,nonce,7,9,body),body+hmac.digest(key,nonce+words(7,9)+body,"sha256"))

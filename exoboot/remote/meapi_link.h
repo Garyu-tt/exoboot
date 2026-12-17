@@ -107,7 +107,11 @@ static inline void meapi_link_dispatch(struct meapi_link *s,const struct exo_pas
 #else
        MA_WATCHDOG_STATUS
 #endif
-       )||exo_cmd_get(p->payload)==MA_TELEMETRY_SNAPSHOT||
+       )
+#ifdef EXO_LD16_INVENTORY
+       ||exo_cmd_get(p->payload)==MA_LD16_RESERVATIONS
+#endif
+       ||exo_cmd_get(p->payload)==MA_TELEMETRY_SNAPSHOT||
           exo_cmd_get(p->payload)==MA_TELEMETRY_HISTORY)){
         size_t n=s->admin(s->generation,p,s->packet.payload,&status,&a,&b);
         if(n>MEAPI_MUX_PAYLOAD-12){s->phase=ML_STOP;return;}

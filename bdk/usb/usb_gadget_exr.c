@@ -16,6 +16,17 @@ static unsigned ab_stage_mounted(u8 *,u32,const u8 *,const struct ab_state *);
 #include "../../exoboot/remote/meapi_screen_pack.h"
 #include "../../exoboot/remote/meapi_delta.h"
 #include "../../exoboot/remote/meapi_watchdog.h"
+#ifdef EXO_LD16_INVENTORY
+#if !defined(EXO_AB_TRIAL_HOLD) || defined(EXO_R228_PROFILE7_LAB) || defined(EXO_R228_PROFILE14_LAB)
+#error "LD16 inventory requires its own non-confirming diagnostic build"
+#endif
+#include "meapi_linux_direct16_inventory.h"
+static int ld16_sample_mc(uint32_t offset, uint32_t *out)
+{
+    *out = MC(offset);
+    return 1;
+}
+#endif
 #ifdef EXO_R228_PROFILE7_LAB
 #include "../../exoboot/remote/r228_profile7.h"
 #endif
@@ -605,6 +616,16 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
        !ma_linux_direct14_quarantine_allowed(op)){*st=ML_DENIED;return 0;}
 #endif
     switch(op){
+#ifdef EXO_LD16_INVENTORY
+    case MA_LD16_RESERVATIONS:
+        if(n==4){
+            const u32 chip=(APB_MISC(APB_MISC_GP_HIDREV)>>4)&0xf;
+            const u32 bytes=exo_ld16_inventory(chip,get_tmr_ms(),ld16_sample_mc,
+                                               out,MEAPI_MUX_PAYLOAD-12);
+            if(!bytes){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=EXO_LD16_INVENTORY_VERSION;*b=bytes;return bytes;
+        }break;
+#endif
     case MA_TELEMETRY_SNAPSHOT:
         if(n==4||(n==8&&(exo_cmd_get(q+4)==2||exo_cmd_get(q+4)==3))||
            (n==16&&exo_cmd_get(q+4)==4)){
