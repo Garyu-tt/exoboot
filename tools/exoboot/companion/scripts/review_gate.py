@@ -16,7 +16,9 @@ def digest():
         files.extend(p for p in (ROOT / name).rglob('*')
                      if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc')
     sha = hashlib.sha256()
-    for p in sorted(set(files)):
+    # Path ordering differs by host (Windows folds case). Order the exact
+    # case-sensitive relative POSIX names that are included in the digest.
+    for p in sorted(set(files), key=lambda p: p.relative_to(ROOT).as_posix()):
         sha.update(p.relative_to(ROOT).as_posix().encode() + b'\0')
         sha.update(hashlib.sha256(p.read_bytes()).digest())
     return sha.hexdigest()

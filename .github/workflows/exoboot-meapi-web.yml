@@ -27,6 +27,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: python -B tools/exoboot/tests/test_companion_review_gate.py
       - run: python -B -m unittest discover -s tests -p 'test_meapi*.py'
       - run: python -m pip install -r tools/exoboot/requirements-web.txt
       - run: python -B -m unittest discover -s tests -p 'test_meapi*.py'

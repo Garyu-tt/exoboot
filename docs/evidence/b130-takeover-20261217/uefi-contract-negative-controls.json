@@ -1,0 +1,35 @@
+{
+  "schema": "exoboot.b130.uefi-contract-independent-review.v1",
+  "reviewer": "root",
+  "source_commit": "fa15f72b1d5119d8f19d5755b819556752f11e84",
+  "test_working_tree_sha256": "241fe4daa9adaace89d6294ba508777c60b32bb4a3bbf0b66df6c2174f23afcc",
+  "production_files_modified": false,
+  "test_method": "in-memory Path.read_text substitution only; no source or hardware writes",
+  "negative_controls": [
+    {
+      "case": "focus_cannot_execute",
+      "test": "test_setup_context_focus_is_nonexecuting",
+      "mutation_function": "_setup_describe",
+      "expected": "rejected by assertion",
+      "observed": "rejected by assertion",
+      "errors": 0
+    },
+    {
+      "case": "save_failure_cannot_close",
+      "test": "test_interface_registry_migration",
+      "mutation_function": "_action_win_nyx_colors_save",
+      "expected": "rejected by assertion",
+      "observed": "rejected by assertion",
+      "errors": 0
+    },
+    {
+      "case": "initial_render_cannot_mutate_preview",
+      "test": "test_specialist_editor_step_controls",
+      "mutation_function": "_create_window_nyx_colors",
+      "expected": "rejected by assertion",
+      "observed": "rejected by assertion",
+      "errors": 0
+    }
+  ],
+  "status": "PASS"
+}

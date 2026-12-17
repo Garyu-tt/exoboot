@@ -40,6 +40,28 @@ ROUTES = {
 }
 
 
+def c_code(source):
+    """Mask comments/literals while keeping offsets for bounded function checks."""
+    return re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'',
+                  lambda match: " " * len(match.group()), source, flags=re.S)
+
+
+def c_function(source, name):
+    code = c_code(source)
+    match = re.search(r"(?m)^[\w *]+\b" + re.escape(name) + r"\s*\([^;{}]*\)\s*\{", code)
+    if not match:
+        raise AssertionError("missing function definition: " + name)
+    start, depth = match.end(), 1
+    for pos in range(start, len(code)):
+        if code[pos] == "{":
+            depth += 1
+        elif code[pos] == "}":
+            depth -= 1
+            if depth == 0:
+                return source[start:pos]
+    raise AssertionError("unclosed function definition: " + name)
+
+
 class FirmwareRoutes(unittest.TestCase):
     def test_native_route_references(self):
         for file, callbacks in ROUTES.items():
@@ -159,9 +181,18 @@ class FirmwareRoutes(unittest.TestCase):
     def test_setup_context_focus_is_nonexecuting(self):
         source = (FRONT / "gui_options.c").read_text()
         gui = (FRONT / "gui.c").read_text()
-        focus = source.split("void exo_setup_focus(", 1)[1].split("static lv_res_t _setup_press_help", 1)[0]
-        self.assertIn("lv_label_set_text(setup_context[setting->section], text);", focus)
-        self.assertNotIn("setting->action(", focus)
+        focus = c_function(source, "exo_setup_focus")
+        describe = c_function(source, "_setup_describe")
+        self.assertIn("if (setup_focus_bindings[i].button != button)", focus)
+        self.assertIn("_setup_describe(setup_focus_bindings[i].setting);", focus)
+        self.assertIn("lv_label_set_text(setup_context[setting->section], text);", describe)
+        # Follow the extracted helper: focus may describe a setting, never dispatch it.
+        for body, allowed in ((focus, {"for", "if", "_setup_describe"}),
+                              (describe, {"s_printf", "lv_label_set_text"})):
+            calls = set(re.findall(r"\b(\w+)\s*\(", c_code(body)))
+            self.assertEqual(calls, allowed)
+            self.assertNotIn("->action", body)
+            self.assertNotRegex(body, r"\b(?:h_cfg|n_cfg)\s*\.")
         self.assertIn("lv_btn_set_action(button, LV_BTN_ACTION_PR, _setup_press_help);", source)
         self.assertIn("setup_focus_count = 0;", source)
         self.assertIn("exo_setup_focus(q.next);", gui)
@@ -176,11 +207,51 @@ class FirmwareRoutes(unittest.TestCase):
         self.assertIn("SETUP_CHOICE", source)
         self.assertIn("boot_picker.page_size = n_cfg.entries_5_col ? 10 : EXO_BOOT_PAGE_SIZE;", gui)
         self.assertLess(6 + 9 * 43 + 38, 440)
-        theme = source.split("static lv_res_t _action_win_nyx_colors_save", 1)[1].split("static void _show_new_nyx_color", 1)[0]
-        self.assertIn("if (nyx_options_get_ini_changes_made() || exo_interface_dirty())", theme)
-        self.assertIn("if (exo_interface_save())", theme)
-        self.assertIn("n_cfg.theme_bg = previous_bg;", theme)
-        self.assertLess(theme.index("if (exo_interface_save())"), theme.index("reload_nyx(NULL, false);"))
+        save = c_function(source, "_action_win_nyx_colors_save")
+        self.assertIn("exo_interface_editor_finish(EXUI_THEME_SAVE)", save)
+        refusal = re.search(r"if\s*\(result\s*!=\s*EXUI_OK\)\s*\{([^{}]*)\}", save).group(1)
+        self.assertIn("_setup_notice(exui_result_text(result));", refusal)
+        self.assertIn("return LV_RES_OK;", refusal)
+        self.assertLess(save.index("return LV_RES_OK;"), save.index("color_test.window=NULL;"))
+        self.assertLess(save.index("color_test.window=NULL;"), save.index("nyx_win_close_action(btn)"))
+        for name in ("_action_win_nyx_colors_close", "exo_theme_editor_cleanup"):
+            cancel = c_function(source, name)
+            self.assertIn("exo_interface_editor_finish(EXUI_THEME_CANCEL)", cancel)
+            self.assertNotIn("EXUI_THEME_SAVE", cancel)
+            self.assertLess(cancel.index("EXUI_THEME_CANCEL"), cancel.index("color_test.window=NULL;"))
+
+        # The shared owner now owns dirty admission, persistence and rollback.
+        owner = (ROOT / "nyx/nyx_gui/interface_owner.c").read_text()
+        compact = lambda text: re.sub(r"\s+", "", c_code(text))
+        begin = compact(c_function(owner, "exo_interface_editor_begin"))
+        dirty = "nyx_options_get_ini_changes_made()||exo_interface_dirty()"
+        self.assertIn("if(" + dirty + ")returnEXUI_BUSY;", begin)
+        self.assertLess(begin.index(dirty), begin.index("local_apply(EXUI_THEME_PREVIEW"))
+        self.assertIn("if(theme.live.editing_origin)returnEXUI_BUSY;", begin)
+        self.assertIn("exui_theme_owner_init(&theme,epoch,&values,NYX_THEME_FIELDS,persist_theme,NULL)", compact(owner))
+        persist = compact(c_function(owner, "persist_theme"))
+        self.assertIn("if(persisting||" + dirty + ")returnEXUI_BUSY;", persist)
+        self.assertLess(persist.index(dirty), persist.index("n_cfg.theme_bg="))
+        self.assertIn("intfailed=create_nyx_config_entry(false);persisting=NULL;", persist)
+        self.assertIn("if(failed){n_cfg.theme_bg=old_bg;n_cfg.theme_color=old_hue;returnEXUI_IO;}", persist)
+        finish = compact(c_function(owner, "exo_interface_editor_finish"))
+        self.assertIn("if(operation!=EXUI_THEME_SAVE&&operation!=EXUI_THEME_CANCEL)returnEXUI_INVALID;", finish)
+        self.assertIn("local_apply(operation,0,NULL)", finish)
+        self.assertIn("if(result==EXUI_OK)local_editor_alive=0;", finish)
+        local = compact(c_function(owner, "local_apply"))
+        self.assertIn("request.operation=operation;request.expected=theme.live.version;", local)
+        self.assertIn("returnexui_theme_apply(&theme,&request,&event);", local)
+        theme = (ROOT / "exoboot/interface/theme.c").read_text()
+        apply = compact(c_function(theme, "exui_theme_apply"))
+        self.assertIn("q->operation==EXUI_THEME_CANCEL)next=o->saved;", apply)
+        self.assertIn("save=q->operation==EXUI_THEME_SAVE||q->operation==EXUI_THEME_RESTORE;", apply)
+        self.assertIn("if(save){if(!o->persist)returnEXUI_READ_ONLY;", apply)
+        self.assertLess(apply.index("o->persist(o->persist_context"), apply.index("if(result!=EXUI_OK)returnresult;"))
+        self.assertLess(apply.index("if(result!=EXUI_OK)returnresult;"), apply.index("o->saved=next;"))
+        self.assertLess(apply.index("o->saved=next;"), apply.index("o->live.values=next;"))
+        for body in (save, c_function(source, "_action_win_nyx_colors_close")):
+            self.assertNotIn("reload_nyx(", body)
+            self.assertNotIn("create_nyx_config_entry(", body)
         config = (ROOT / "nyx/nyx_gui/config.c").read_text()
         self.assertEqual(config.count("puts_failed || write_failed || sync_failed || close_failed"), 2)
 
@@ -351,7 +422,17 @@ class FirmwareRoutes(unittest.TestCase):
             self.assertIn(callback, theme)
         self.assertIn("lv_obj_set_pos(h2, 690, 122);", theme)
         self.assertNotIn("Lorem ipsum", theme)
-        self.assertIn("_show_new_nyx_color(true);", theme)
+        self.assertIn("exo_interface_editor_begin()", theme)
+        self.assertIn("_render_nyx_color(true);", theme)
+        self.assertNotIn("_show_new_nyx_color(", theme)
+        preview = c_function(source, "_show_new_nyx_color")
+        self.assertIn("exo_interface_editor_legacy(color_test.bg,color_test.hue)", preview)
+        self.assertLess(preview.index("if (result!=EXUI_OK)"), preview.index("_render_nyx_color(update_bg);"))
+        owner = (ROOT / "nyx/nyx_gui/interface_owner.c").read_text()
+        legacy = c_function(owner, "exo_interface_editor_legacy")
+        self.assertIn("theme.live.editing_origin!=local_origin", legacy)
+        self.assertIn("theme.live.transaction!=local_transaction", legacy)
+        self.assertIn("local_apply(EXUI_THEME_PREVIEW,NYX_THEME_FIELDS,&values)", legacy)
         step = source.split("static lv_res_t _theme_step", 1)[1].split("static lv_res_t _create_window_nyx_colors", 1)[0]
         self.assertIn("lv_slider_get_min_value(slider)", step)
         self.assertIn("lv_slider_get_max_value(slider)", step)

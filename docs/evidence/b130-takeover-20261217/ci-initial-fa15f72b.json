@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "scope": "Initial published-head GitHub Actions observation and targeted local follow-up",
+  "repo": "Garyu-tt/exoboot",
+  "head_sha": "fa15f72b1d5119d8f19d5755b819556752f11e84",
+  "event": "push",
+  "observed_at_utc": "2026-12-17 21:06:53 UTC",
+  "counts": {
+    "total": 78,
+    "completed": 78,
+    "success": 77,
+    "failure": 1
+  },
+  "critical_runs": [
+    {
+      "run_id": 50156293761,
+      "name": "Linux direct profile14 fixed asset transport",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Garyu-tt/exoboot/actions/runs/50156293761"
+    },
+    {
+      "run_id": 50156293370,
+      "name": "R228 profile7 bounded lab build",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Garyu-tt/exoboot/actions/runs/50156293370"
+    },
+    {
+      "run_id": 50156290972,
+      "name": "R228 resource ownership and layout contracts",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Garyu-tt/exoboot/actions/runs/50156290972"
+    },
+    {
+      "run_id": 50156291588,
+      "name": "R228 profile14 direct-Linux lab build",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Garyu-tt/exoboot/actions/runs/50156291588"
+    }
+  ],
+  "failure": {
+    "run_id": 50156293481,
+    "name": "Exoboot UEFI route preservation",
+    "run_url": "https://github.com/Garyu-tt/exoboot/actions/runs/50156293481",
+    "job_id": 154667003759,
+    "job": "route-inventory",
+    "job_url": "https://github.com/Garyu-tt/exoboot/actions/runs/50156293481/job/154667003759",
+    "step": "Run python3 tools/check_uefi_routes.py",
+    "exit_code": 1,
+    "reasons": [
+      {
+        "test": "test_interface_registry_migration",
+        "old_expectation": "Theme save performs inline dirty/save/rollback and reload",
+        "reviewed_flow": "The GUI calls editor_finish(SAVE); the shared owner enforces dirty admission and persistence rollback, then publishes success."
+      },
+      {
+        "test": "test_setup_context_focus_is_nonexecuting",
+        "old_expectation": "Context label update is inline in exo_setup_focus",
+        "reviewed_flow": "Focus calls the extracted _setup_describe helper; both bodies must remain nonexecuting."
+      },
+      {
+        "test": "test_specialist_editor_step_controls",
+        "old_expectation": "Editor construction calls _show_new_nyx_color(true)",
+        "reviewed_flow": "Construction begins the owner lease and renders its snapshot; edits preview through editor_legacy and local_apply(PREVIEW)."
+      }
+    ],
+    "other_jobs": {
+      "zephyr-runtime": "success",
+      "iris-compose": "success"
+    }
+  },
+  "followup": {
+    "scope": "Local changed source-contract test; this is not a new GitHub Actions result",
+    "base_head": "fa15f72b1d5119d8f19d5755b819556752f11e84",
+    "command": "python3 -B tools/check_uefi_routes.py",
+    "result": "PASS",
+    "tests": 35,
+    "source_route_references": 47,
+    "test_path": "tools/check_uefi_routes.py",
+    "test_sha256": "241fe4daa9adaace89d6294ba508777c60b32bb4a3bbf0b66df6c2174f23afcc",
+    "log": "uefi-routes-owner-contracts.log",
+    "log_sha256": "18d4e9985e7a7f30d8a50d61bce5fe252d2a9fc7d9328925ea78468ba8cb0e10",
+    "production_files_modified": false
+  },
+  "remote_reruns_requested": false,
+  "hardware_operations": false
+}
