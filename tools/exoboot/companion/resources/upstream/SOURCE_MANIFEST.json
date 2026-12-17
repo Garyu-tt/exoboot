@@ -1,0 +1,72 @@
+{
+  "repository": "https://github.com/Garyu-tt/exoboot",
+  "commit": "fbf9cde4ddf26039fd1df3af3aa38d9f5fca9781",
+  "source_root": "isolated firmware-reference",
+  "files": {
+    "bdk/exo_ui_theme.h": {
+      "bytes": 1826,
+      "sha256": "09f0f72a3e6820819ea9cbfaf33da63c0fa7247ad4741d8dbf2f801a24f26cea"
+    },
+    "bdk/libs/lvgl/lv_misc/lv_symbol_def.h": {
+      "bytes": 9202,
+      "sha256": "8dfbbf603a5232717ac5543306d50252dd81a1cafa42db630202bc9fc832f7dd"
+    },
+    "bdk/libs/lvgl/lv_fonts/hekate_symbol_20.c": {
+      "bytes": 8699,
+      "sha256": "d19a0583ac4b75f475891dc8d39e69c9281316d1b47373490e46111ac90e4676"
+    },
+    "bdk/libs/lvgl/lv_fonts/hekate_symbol_30.c": {
+      "bytes": 8749,
+      "sha256": "15473fe019f96fbe412596fcd30eb066fe4eef7ba0fe9a5c19a598b37d90dc32"
+    },
+    "bdk/libs/lvgl/lv_fonts/hekate_symbol_120.c": {
+      "bytes": 2381,
+      "sha256": "41d19a7aec9fd6b8598637426ffacf7d793ee1256ffafd999214b411e1debc93"
+    },
+    "nyx/README_RES.md": {
+      "bytes": 1237,
+      "sha256": "ca3fba3d4155d8085245ccac5baa85161cb496099195190a34e38770c4e7946d"
+    },
+    "nyx/resources/icon_payload.bmp": {
+      "bytes": 147512,
+      "sha256": "69ab9e410962878ee419777d29415b967e7a67ca3e984e384d0ef212baee9c0d"
+    },
+    "nyx/resources/icon_switch.bmp": {
+      "bytes": 147512,
+      "sha256": "0c0f95889f874e6de0e04d55adfcbca127b251e31d358f27244869b5e80fa073"
+    },
+    "nyx/nyx_gui/frontend/registry/sidebar_routes.inc": {
+      "bytes": 728,
+      "sha256": "abea9a76db7392e3564098c1dcc4dd6f67b3243ef9a70f6d51cd473e47e7c82b"
+    },
+    "bootloader/gfx/logos.c": {
+      "bytes": 8590,
+      "sha256": "8e40f9ee918bf708b7b83433d5f8efcd16e1bd6deab61be68e2cce33f5998df9"
+    },
+    "tools/exoboot/web/console.css": {
+      "bytes": 3163,
+      "sha256": "13239ae0052bdec4474153cadf99eabac691f6b73f8fef888beff05b19921326"
+    },
+    "LICENSE": {
+      "bytes": 18092,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    "bdk/libs/lv_conf.h": {
+      "bytes": 14739,
+      "sha256": "8c0bffc90855f959c4922f12c5c31e7d2242b58ddbb3326e6a95be0df7482f36"
+    }
+  },
+  "external_files": {
+    "external/res.pak": {
+      "repository": "https://github.com/CTCaer/hekate",
+      "release_tag": "v6.5.5",
+      "nyx_version": "1.9.5",
+      "release_artifact_url": "https://github.com/CTCaer/hekate/releases/download/v6.5.5/hekate_ctcaer_6.5.5_Nyx_1.9.5.zip",
+      "release_artifact_sha256": "e3c6613fc9e099d00683063855812a6059247da6e9d75f2caa203f9e78e5df56",
+      "archive_member": "bootloader/sys/res.pak",
+      "bytes": 405504,
+      "sha256": "3570aa7a28b6c7cc3bd1003f3e0aa6e3ef58064da9708717b18ab1e178f959bc",
+      "compatibility_evidence": "Root independently compared hekate_symbol_20.c, hekate_symbol_30.c, hekate_symbol_120.c and lv_symbol_def.h at this tag against the pinned Exoboot commit: all byte-for-byte identical. Exoboot Versions.inc declares Hekate 6.5.5 / Nyx 1.9.5."
+    }
+  }
+}

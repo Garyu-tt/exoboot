@@ -1,0 +1,51 @@
+{
+  "state": "finished",
+  "stage": "post-R20",
+  "source_digest": "ad091a7f60efbe5c065c1b88f4d20ed27a0c5ef546a5f486867064341b3a9fd0",
+  "physical_device": false,
+  "pid": 2021339,
+  "exit_code": 0,
+  "elapsed_seconds": 34.11861062049866,
+  "outputs": [
+    {
+      "path": "companion/build-windows-x64/ExobootProtocolTests.exe",
+      "bytes": 1548288,
+      "sha256": "efbf1fb4abe8ab549fd5b994db4864be3583a79432ffec622ebf6510b22a1bb3"
+    },
+    {
+      "path": "companion/build-windows-x64/ExobootPackageTests.exe",
+      "bytes": 1611776,
+      "sha256": "30bb7f77ad6f7441f85ed01852c31bfac6097f9d1f0d98fb196bd0330a37ef9a"
+    },
+    {
+      "path": "companion/build-windows-x64/ZephyrHostPanel.exe",
+      "bytes": 102912,
+      "sha256": "16a40e383c51eaaa06c3e60f91b910f5e4f639ada7862cf19963980e90111af5"
+    },
+    {
+      "path": "companion/build-windows-x64/ExobootGatewayTests.exe",
+      "bytes": 2055168,
+      "sha256": "dd04d23b759554477347d58aa1db525f635e4c5ee6958ba0062720419a12cbdf"
+    },
+    {
+      "path": "companion/build-windows-x64/ExobootCompanion.exe",
+      "bytes": 1814528,
+      "sha256": "cf8d7fa114d6ba2a963bef6f247bc4a3f771d37c3cf924c535576335a8e7cedf"
+    },
+    {
+      "path": "companion/build-windows-x64/ExobootZephyrTests.exe",
+      "bytes": 107008,
+      "sha256": "76ff14bf53dc65f38163dc597af3cef35c5134ba51cecb9cfc6aeefe9211c326"
+    },
+    {
+      "path": "companion/build-windows-x64/ExobootTelemetryTests.exe",
+      "bytes": 1457152,
+      "sha256": "1a76c73fc2e870b7afbe704b254a717f2267ddae63a9dc72e60e84bb3dd1ccf4"
+    },
+    {
+      "path": "companion/build-windows-x64/ExobootSharedUiTests.exe",
+      "bytes": 156672,
+      "sha256": "6a1ef1cb3459bd8fdd0c7316c439f25b1f06739bb4893767f0005d13b287cb0e"
+    }
+  ]
+}

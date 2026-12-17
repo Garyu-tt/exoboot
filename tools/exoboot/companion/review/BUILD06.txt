@@ -1,0 +1,34 @@
+R20 content digest verified: 0fa0e2091da9ca2633dac072056c341b437852a6435c16ec4d81e0fb73b65476
+-- The C compiler identification is Clang 23.1.6
+-- The CXX compiler identification is Clang 23.1.6
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/llvm-mingw-20261117-ucrt-ubuntu-22.04-x86_64/bin/x86_64-w64-mingw32-clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/llvm-mingw-20261117-ucrt-ubuntu-22.04-x86_64/bin/x86_64-w64-mingw32-clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.8s)
+-- Generating done (0.0s)
+-- Build files have been written to: /srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/source-guest/build-windows-x64
+[1/18] Building C object CMakeFiles/exo_puff.dir/third_party/puff/puff.c.obj
+[2/18] Linking C static library libexo_puff.a
+[3/18] Building CXX object CMakeFiles/exo_protocol.dir/src/protocol.cpp.obj
+[4/18] Linking CXX static library libexo_protocol.a
+[5/18] Building CXX object CMakeFiles/ExobootCompanion.dir/src/main.cpp.obj
+[6/18] Building CXX object CMakeFiles/exo_package.dir/src/package.cpp.obj
+[7/18] Linking CXX static library libexo_package.a
+[8/18] Building CXX object CMakeFiles/ExobootCompanion.dir/src/ui.cpp.obj
+[9/18] Building CXX object CMakeFiles/ExobootCompanion.dir/src/services.cpp.obj
+[10/18] Building CXX object CMakeFiles/ExobootCompanion.dir/src/device.cpp.obj
+[11/18] Building CXX object CMakeFiles/ExobootCompanion.dir/src/platform.cpp.obj
+[12/18] Building RC object CMakeFiles/ExobootCompanion.dir/app.rc.res
+[13/18] Building CXX object CMakeFiles/ExobootCompanion.dir/src/webview.cpp.obj
+[14/18] Building CXX object CMakeFiles/ExobootProtocolTests.dir/tests/protocol_tests.cpp.obj
+[15/18] Linking CXX executable ExobootCompanion.exe
+[16/18] Linking CXX executable ExobootProtocolTests.exe
+[17/18] Building CXX object CMakeFiles/ExobootPackageTests.dir/tests/package_tests.cpp.obj
+[18/18] Linking CXX executable ExobootPackageTests.exe
