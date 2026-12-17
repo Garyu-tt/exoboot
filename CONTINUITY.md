@@ -71,10 +71,13 @@ Both Companion and native Nyx expand **only** canonical `exoboot/home` by
 hiding its hierarchy and joining that space to detail. Hardware and A/B slots
 retain three columns even though they reuse Dashboard content. Preserve
 hidden-control focus exclusion, width/scroll restoration and the shade's own
-geometry. The Companion product digest is
+geometry. The nine built and executed Companion PEs belong to historical
+source digest
 `4124d13b48326212d7f5c2c1c0830799cade93b43167cb04a34b84ad9d60f3ec`;
-only `ui.cpp` differs from the original 113 R04 frozen inputs. Keep the original
-freeze unchanged; use the supported review gate for a newly reviewed digest.
+Home changed only `ui.cpp` relative to the original 113 R04 frozen inputs. The
+later portable-gate correction also changes `scripts/review_gate.py`, while
+leaving compiled inputs unchanged. Keep historical freezes unchanged; the new
+R20 and separate portable-gate freeze are described below.
 
 The SMMU/TSEC/HOS guard and bounds fixes from `46ca19fe` are integrated as
 `b6f26923`. Preserve early refusal before MMIO, explicit mapping failures,
@@ -121,19 +124,48 @@ memory checks; exact recovery branches exist for historical reconstruction.
   valid maximized Home frame. Preserve the preliminary images and harness
   notes, but do not treat misleading exploratory filenames as route evidence.
   Full DPI/controller, screen-reader, all-control pointer and complete GUI
-  matrix acceptance remain outside this result. The Exoboot integration branch
-  is `integration/b130-shared-ui-20261217`, with PR target
-  `handoff/b130-20261217`; the exact PR URL and publication status are recorded
-  in GitHub and the external completion receipt.
+  matrix acceptance remain outside this result. The Exoboot continuation is
+  [PR #283](https://github.com/Garyu-tt/exoboot/pull/283), from
+  `integration/b130-shared-ui-20261217` to `handoff/b130-20261217`.
+  Its current CI and merge status are recorded in GitHub and the external
+  completion receipt.
 
 Keep the hard CI gates. Update Nyx hashes/sizes only from exact final build
 receipts; preserve runtime asset hashes/paths and historical trial evidence.
-Build approval, Windows offline acceptance and physical acceptance are
-separate claims. Do not infer one from another. These Exoboot receipts do not
-report an Exoboot GitHub Actions CI run or an end-to-end 100 ms latency
-measurement; native suite durations are process runtimes. The portable archive
+Build approval, Windows offline acceptance, GitHub check results and physical
+acceptance are separate claims. Do not infer one from another. The local
+runtime receipts do not establish an end-to-end 100 ms latency measurement;
+native suite durations are process runtimes. The portable archive
 SHA-256 is `f575fa3c225a4624b86b92c147da85c9fda4e1c04798d4f7508eb4eca6758c62`;
 keep archive identity distinct from each executable's runtime scope.
+
+## Post-publication tooling state
+
+The [initial fa15f72b CI receipt](docs/evidence/b130-takeover-20261217/ci-initial-fa15f72b.json)
+records 77/78 successful checks, with one UEFI route check failing three stale
+implementation-shape expectations. The corrected test follows the shared owner
+and extracted focus helper: 35 tests / 47 source references pass locally, and
+all [three independent negative controls](docs/evidence/b130-takeover-20261217/uefi-contract-negative-controls.json)
+fail by assertion. Production code did not change. Preserve the original failed
+result; later-head CI status must come from its own GitHub observation.
+
+The portable source-gate fix replaces host-dependent `Path` sorting with exact
+relative POSIX-name sorting. Only that Python script changes among the 113
+selected inputs. After independent review and the supported `--record`,
+current [R20](tools/exoboot/companion/review/R20.json) points to
+[B130-PORTABLE-GATE-REVIEW.md](tools/exoboot/companion/review/B130-PORTABLE-GATE-REVIEW.md)
+with digest `e990ace6a81e38b5aa101b3c2b22fa3fc9d0ab0040fdf1d3e621c099fd567122`.
+Linux `--check` and the actual
+[Windows post-record check](docs/evidence/b130-takeover-20261217/portable-gate/windows-after.json)
+both pass at source commit `a9744aa550aa0d7c1b0122ca19d1cd995f9fa2c0`.
+Windows Python 3.14.5 also passes all five focused regressions; the checkout
+is clean and no compiler, native PE or device operation was invoked. Use the new
+[source-freeze-b130-portable-gate.json](tools/exoboot/companion/review/source-freeze-b130-portable-gate.json)
+for current tooling. Keep the original integration/R04 freezes and all build /
+runtime receipts at their historical `4124d13b...` identity. CMake admission,
+the other 112 inputs and the nine compiled PEs are unchanged; do not rebuild or
+repeat successful native/GUI suites merely because the aggregate gate digest
+changed.
 
 ## Physical blockers and resolved decoder issue
 
