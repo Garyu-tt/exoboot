@@ -173,6 +173,32 @@ class ObsidianGeometry(unittest.TestCase):
             self.assertTrue(nums, "%s has no points" % name)
             self.assertLessEqual(max(nums), limit, "%s escapes the icon box" % name)
 
+    def test_nav_column_is_a_bounded_stack(self):
+        """Column 2 is a depth stack with a Back row, not a flat page list."""
+        self.assertIn("#define EXO_NAV_STACK_MAX 4", GUI)
+        # Depth is bounded: push refuses at the cap, and the render clamps too.
+        push = function(GUI, "static void _exo_nav_push")
+        self.assertIn("if (exo_nav_depth + 1 >= EXO_NAV_STACK_MAX) return;", push)
+        fill = function(GUI, "static void _exo_fill_nav_column")
+        self.assertIn("if (exo_nav_depth >= EXO_NAV_STACK_MAX) exo_nav_depth = EXO_NAV_STACK_MAX - 1;", fill)
+        # The Back row exists only above the root and is always laid out first.
+        self.assertIn("if (exo_nav_depth > 0)", fill)
+        self.assertLess(fill.index("lv_label_set_static_text(title, \"< Back\");"),
+                        fill.index("for (unsigned i = 0; i < child_count; ++i)"))
+        back = function(GUI, "static lv_res_t _exo_nav_back")
+        self.assertIn("if (exo_nav_depth == 0) return LV_RES_OK;", back)
+        self.assertIn("exo_nav_depth--;", back)
+        # Opening a section from column 1 always returns column 2 to its root.
+        self.assertIn("_exo_nav_clear_stack();",
+                      function(GUI, "static lv_res_t _exo_section_route"))
+        # A side channel page change invalidates a level that belonged to the
+        # old page, so the stack can never describe a stale page.
+        self.assertIn("_exo_nav_clear_stack();", function(GUI, "static void _exo_sync_section"))
+        # Pushing only happens for levels that actually own sub-entries.
+        can_push = function(GUI, "static int exo_nav_can_push")
+        self.assertIn("exo_nav_children(page, &count)", can_push)
+        self.assertIn("count == 0", can_push)
+
     def test_r2_management_rows(self):
         body = function(GUI, "static void _create_tab_management")
         rows = [4*int(c)+int(row) for c,row in re.findall(

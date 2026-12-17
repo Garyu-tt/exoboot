@@ -2412,6 +2412,9 @@ static unsigned exo_active_section = EXO_SECTION_BOOT;
 static void _exo_fill_nav_column(unsigned section);
 static void _exo_section_highlight(unsigned section);
 static void _exo_sync_section(unsigned page);
+static lv_res_t _exo_nav_back(lv_obj_t *btn);
+static lv_res_t _exo_sidebar_route(lv_obj_t *btn);
+static unsigned _exo_section_of_page(unsigned page);
 
 /* Read-only, bounded media inventory. Never auto-boot or create files.
  * Existing emuMMC tools remain a separate native workflow. */
@@ -4198,10 +4201,20 @@ static lv_res_t _uefi_home(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+/* Column-2 navigation stack (defined with the router, used here). */
+static unsigned _exo_nav_depth_page(void);
+static int exo_nav_can_push(unsigned page);
+static void _exo_nav_push(unsigned page);
+
 static lv_res_t _exo_sidebar_route(lv_obj_t *btn)
 {
 	unsigned page = ((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx;
 	if(page >= EXO_PAGE_COUNT)return LV_RES_OK;
+	/* Entering a route that owns sub-entries pushes one level, so column 2
+	 * replaces the section list with that route's contents. Leaf pages keep
+	 * the flat behaviour and only change the tabview page. */
+	if (_exo_nav_depth_page() != page && exo_nav_can_push(page))
+		_exo_nav_push(page);
 	/* Close only a live migrated detail through its original callback.
 	 * A nested legacy tool/modal must be closed by its own controls. */
 	/* A single sidebar click unwinds nested details through their own
@@ -4341,6 +4354,90 @@ static void _exo_section_icon(lv_obj_t *parent, unsigned section, lv_style_t *ac
 	}
 }
 
+/* Column 2 is a navigation stack: depth 0 lists the routes of the active
+ * section, and entering a route pushes one level whose rows replace the
+ * column. A Back row is the first entry of every level above depth 0, so the
+ * column never needs a separate toolbar and the stack depth is bounded. */
+#define EXO_NAV_STACK_MAX 4
+
+static struct {
+	unsigned page;              /* page that opened this level, EXO_PAGE_COUNT = root */
+	const char *title;
+} exo_nav_stack[EXO_NAV_STACK_MAX];
+static unsigned exo_nav_depth;   /* 0 = section root, 1.. = pushed levels */
+
+/* Each pushed level owns a list of sub-entries. The registry stays the single
+ * source of truth for top-level routes; sub-entries are declared here so a
+ * level can describe what it contains without a second global registry. */
+typedef struct {
+	unsigned page;              /* page a sub-entry navigates to (EXO_PAGE_COUNT = none) */
+	const char *label;
+	unsigned target_depth;      /* depth to restore when activated */
+} exo_nav_entry_t;
+
+static void _exo_nav_clear_stack(void)
+{
+	exo_nav_depth = 0;
+	for (unsigned i = 0; i < EXO_NAV_STACK_MAX; ++i)
+		exo_nav_stack[i].page = EXO_PAGE_COUNT;
+	exo_nav_stack[0].page = EXO_PAGE_COUNT;
+	exo_nav_stack[0].title = NULL;
+}
+
+static const exo_nav_entry_t *exo_nav_children(unsigned page, unsigned *count);
+static void _exo_nav_push(unsigned page);
+
+/* Map a page back to the section that owns it. */
+static unsigned _exo_section_of_page(unsigned page)
+{
+	for (unsigned i = 0; i < sizeof(exo_routes) / sizeof(exo_routes[0]); ++i)
+		if (exo_routes[i].page == page) return exo_routes[i].section;
+	return EXO_SECTION_BOOT;
+}
+
+/* Page of the level currently on screen; EXO_PAGE_COUNT at the section root. */
+static unsigned _exo_nav_depth_page(void)
+{
+	if (exo_nav_depth >= EXO_NAV_STACK_MAX) return EXO_PAGE_COUNT;
+	return exo_nav_stack[exo_nav_depth].page;
+}
+
+/* True when `page` owns sub-entries and there is room for another level. */
+static int exo_nav_can_push(unsigned page)
+{
+	unsigned count = 0;
+	if (exo_nav_depth + 1 >= EXO_NAV_STACK_MAX) return 0;
+	if (!exo_nav_children(page, &count) || count == 0) return 0;
+	return 1;
+}
+
+/* Push the sub-level that belongs to `page`, then redraw column 2. Returning
+ * to a depth is always through _exo_nav_back, so depth only grows here. */
+static void _exo_nav_push(unsigned page)
+{
+	if (exo_nav_depth + 1 >= EXO_NAV_STACK_MAX) return;
+	unsigned count = 0;
+	if (!exo_nav_children(page, &count) || count == 0) return;
+	exo_nav_stack[++exo_nav_depth].page = page;
+	exo_nav_stack[exo_nav_depth].title = NULL;
+	_exo_fill_nav_column(_exo_section_of_page(page));
+}
+
+/* Back row handler: pop one level and redraw. Column 1 stays on the section
+ * so the user keeps the context the level belongs to. */
+static lv_res_t _exo_nav_back(lv_obj_t *btn)
+{
+	(void)btn;
+	if (exo_nav_depth == 0) return LV_RES_OK;
+	unsigned page = exo_nav_stack[exo_nav_depth].page;
+	exo_nav_stack[exo_nav_depth].page = EXO_PAGE_COUNT;
+	exo_nav_stack[exo_nav_depth].title = NULL;
+	exo_nav_depth--;
+	_exo_fill_nav_column(page == EXO_PAGE_COUNT ? exo_active_section
+	                                            : _exo_section_of_page(page));
+	return LV_RES_OK;
+}
+
 /* The tabview can change page without a section click (boot, save reload).
  * Keep column 1 and column 2 consistent with whatever page is active. */
 static void _exo_sync_section(unsigned page)
@@ -4348,6 +4445,10 @@ static void _exo_sync_section(unsigned page)
 	unsigned section = EXO_SECTION_BOOT;
 	for (unsigned i = 0; i < sizeof(exo_routes) / sizeof(exo_routes[0]); ++i)
 		if (exo_routes[i].page == page) { section = exo_routes[i].section; break; }
+	/* A page change that did not come from a section click still invalidates
+	 * any pushed level, because the level belonged to the old page. */
+	if (exo_nav_depth > 0 && exo_nav_stack[exo_nav_depth].page != page)
+		_exo_nav_clear_stack();
 	if (section != exo_active_section)
 	{
 		exo_active_section = section;
@@ -4356,11 +4457,51 @@ static void _exo_sync_section(unsigned page)
 	_exo_section_highlight(section);
 }
 
-/* Column 2 is rebuilt on every section change; only the routes of the active
- * section plus the section label are present at any time. */
+/* Sub-entries of a pushed level. Kind 0 is a leaf that routes to `page`;
+ * kind 1 expands in place to `target_depth`. */
+static const exo_nav_entry_t *exo_nav_children(unsigned page, unsigned *count)
+{
+	static const exo_nav_entry_t hardware[] = {
+		{ EXO_PAGE_ABOUT,       "Overview",    0 },
+		{ EXO_PAGE_HARDWARE,    "Hardware",    0 },
+		{ EXO_PAGE_DIAGNOSTICS, "Diagnostics", 0 },
+	};
+	static const exo_nav_entry_t platform[] = {
+		{ EXO_PAGE_VIRTUAL,    "Virtual Platform",  0 },
+		{ EXO_PAGE_USB,        "Connectivity",      0 },
+		{ EXO_PAGE_MANAGEMENT, "Remote Management", 0 },
+	};
+	static const exo_nav_entry_t storage[] = {
+		{ EXO_PAGE_TOOLS,       "Storage",     0 },
+		{ EXO_PAGE_MAINTENANCE, "Maintenance", 0 },
+	};
+	static const exo_nav_entry_t system[] = {
+		{ EXO_PAGE_SETUP,    "System Setup", 0 },
+		{ EXO_PAGE_SECURITY, "Security",     0 },
+		{ EXO_PAGE_POWER,    "Power",        0 },
+	};
+	switch (page)
+	{
+	case EXO_PAGE_ABOUT:       *count = 3; return hardware;
+	case EXO_PAGE_HARDWARE:    *count = 3; return hardware;
+	case EXO_PAGE_DIAGNOSTICS: *count = 3; return hardware;
+	case EXO_PAGE_VIRTUAL:
+	case EXO_PAGE_USB:
+	case EXO_PAGE_MANAGEMENT:  *count = 3; return platform;
+	case EXO_PAGE_TOOLS:
+	case EXO_PAGE_MAINTENANCE: *count = 2; return storage;
+	case EXO_PAGE_SETUP:
+	case EXO_PAGE_SECURITY:
+	case EXO_PAGE_POWER:       *count = 3; return system;
+	default:                   *count = 0; return NULL;
+	}
+}
+
+/* Column 2 is rebuilt on every section change and every push/pop; only the
+ * rows of the current stack level are present at any time. */
 static void _exo_fill_nav_column(unsigned section)
 {
-	static lv_style_t nav_normal, nav_press, nav_selected;
+	static lv_style_t nav_normal, nav_press, nav_selected, back_normal;
 	static bool styles_ready;
 	if (!exo_nav_column) return;
 	lv_obj_clean(exo_nav_column);
@@ -4375,10 +4516,63 @@ static void _exo_fill_nav_column(unsigned section)
 		lv_style_copy(&nav_selected, &nav_press);
 		nav_selected.body.border.part = LV_BORDER_LEFT;
 		nav_selected.body.border.width = EXO_UI_STRIPE_WIDTH;
+		lv_style_copy(&back_normal, &nav_normal);
+		back_normal.text.color = LV_COLOR_HEX(EXO_MUTED);
 		styles_ready = true;
 	}
 	for (unsigned i = 0; i < EXO_PAGE_COUNT; ++i) exo_nav[i] = NULL;
+	if (exo_nav_depth >= EXO_NAV_STACK_MAX) exo_nav_depth = EXO_NAV_STACK_MAX - 1;
+	const unsigned level_page = exo_nav_stack[exo_nav_depth].page;
+	unsigned child_count = 0;
+	const exo_nav_entry_t *children = level_page == EXO_PAGE_COUNT ? NULL :
+		exo_nav_children(level_page, &child_count);
 	int y = 0;
+	/* Back row: only above the section root, and always the first entry. */
+	if (exo_nav_depth > 0)
+	{
+		lv_obj_t *back = lv_btn_create(exo_nav_column, NULL);
+		lv_btn_set_fit(back, false, false);
+		lv_btn_set_layout(back, LV_LAYOUT_OFF);
+		lv_btn_set_style(back, LV_BTN_STYLE_REL, &back_normal);
+		lv_btn_set_style(back, LV_BTN_STYLE_PR, &nav_press);
+		lv_obj_set_size(back, EXO_UI_NAVCOL_W - 8, EXO_UI_NAVCOL_ROW_H);
+		lv_obj_set_pos(back, 4, y);
+		y += EXO_UI_NAVCOL_ROW_STEP;
+		((lv_btn_ext_t *)lv_obj_get_ext_attr(back))->idx = EXO_PAGE_COUNT;
+		lv_btn_set_action(back, LV_BTN_ACTION_CLICK, _exo_nav_back);
+		lv_obj_t *title = lv_label_create(back, NULL);
+		lv_obj_set_style(title, &exo_nav_label);
+		lv_label_set_long_mode(title, LV_LABEL_LONG_DOT);
+		lv_obj_set_width(title, EXO_UI_NAVCOL_W - 32);
+		lv_label_set_static_text(title, "< Back");
+		lv_obj_align(title, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
+	}
+	if (children)
+	{
+		for (unsigned i = 0; i < child_count; ++i)
+		{
+			lv_obj_t *button = lv_btn_create(exo_nav_column, NULL);
+			lv_btn_set_fit(button, false, false);
+			lv_btn_set_layout(button, LV_LAYOUT_OFF);
+			lv_btn_set_style(button, LV_BTN_STYLE_REL, &nav_normal);
+			lv_btn_set_style(button, LV_BTN_STYLE_PR, &nav_press);
+			lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &nav_selected);
+			lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &nav_press);
+			lv_obj_set_size(button, EXO_UI_NAVCOL_W - 8, EXO_UI_NAVCOL_ROW_H);
+			lv_obj_set_pos(button, 4, y);
+			y += EXO_UI_NAVCOL_ROW_STEP;
+			((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx = children[i].page;
+			lv_btn_set_action(button, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
+			lv_obj_t *label = lv_label_create(button, NULL);
+			lv_obj_set_style(label, &exo_nav_label);
+			lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
+			lv_obj_set_width(label, EXO_UI_NAVCOL_W - 32);
+			lv_label_set_static_text(label, children[i].label);
+			lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
+			exo_nav[children[i].page] = button;
+		}
+		return;
+	}
 	for (unsigned i = 0; i < sizeof(exo_routes) / sizeof(exo_routes[0]); ++i)
 	{
 		if (exo_routes[i].section != section) continue;
@@ -4423,6 +4617,8 @@ static lv_res_t _exo_section_route(lv_obj_t *btn)
 	unsigned section = ((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx;
 	if (section >= EXO_SECTION_COUNT) return LV_RES_OK;
 	exo_active_section = section;
+	/* Opening a section always returns column 2 to its root level. */
+	_exo_nav_clear_stack();
 	_exo_fill_nav_column(section);
 	_exo_section_highlight(section);
 	for (unsigned i = 0; i < sizeof(exo_routes) / sizeof(exo_routes[0]); ++i)
