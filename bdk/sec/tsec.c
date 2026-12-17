@@ -31,6 +31,7 @@
 #include <soc/pmc.h>
 #include <soc/t210.h>
 #include <soc/timer.h>
+#include <storage/ld16_hold.h>
 
 // #include <gfx_utils.h>
 
@@ -67,12 +68,16 @@ static int _tsec_dma_pa_to_internal_100(int not_imem, int i_offset, int pa_offse
 
 int tsec_query(void *tsec_keys, tsec_ctxt_t *tsec_ctxt)
 {
+	/* Refuse before clock, aperture or CPU state changes during an LD16 pin. */
+	if (ld16_drivers_blocked())
+		return -7;
+
 	int res = 0;
 	u8 *fwbuf = NULL;
 	u32 type = tsec_ctxt->type;
 	u32 *car, *fuse, *pmc, *flowctrl, *se, *mc, *iram, *evec;
 	u32 *pkg11_magic_off;
-	void *ptb;
+	void *ptb = NULL;
 
 	bpmp_mmu_disable();
 	bpmp_clk_rate_relaxed(true);
@@ -128,6 +133,11 @@ int tsec_query(void *tsec_keys, tsec_ctxt_t *tsec_ctxt)
 	else
 	{
 		fwbuf = (u8 *)malloc(SZ_16K);
+		if (!fwbuf)
+		{
+			res = -7;
+			goto out;
+		}
 		u8 *fwbuf_aligned = (u8 *)ALIGN((u32)fwbuf, 0x100);
 		memcpy(fwbuf_aligned, tsec_ctxt->fw, tsec_ctxt->size);
 
@@ -145,8 +155,11 @@ int tsec_query(void *tsec_keys, tsec_ctxt_t *tsec_ctxt)
 
 	if (type == TSEC_FW_TYPE_EMU)
 	{
+		/* No firmware execution until every backing page and mapping exists. */
+		res = -7;
 		// Init SMMU translation for TSEC.
 		ptb = smmu_domain_init(MC_SMMU_TSEC_ASID, 1);
+		if (!ptb) goto out_smmu;
 		smmu_init();
 
 		// Enable SMMU.
@@ -154,49 +167,63 @@ int tsec_query(void *tsec_keys, tsec_ctxt_t *tsec_ctxt)
 
 		// Clock reset controller.
 		car = smmu_page_zalloc(1);
+		if (!car) goto out_smmu;
 		memcpy(car, (void *)CLOCK_BASE, SZ_PAGE);
 		car[CLK_RST_CONTROLLER_CLK_SOURCE_TSEC / 4] = CLK_SRC_DIV(2);
-		smmu_map(ptb, CLOCK_BASE, (u32)car, 1, SMMU_WRITE | SMMU_READ | SMMU_NS);
+		if (!smmu_map(ptb, CLOCK_BASE, (u32)car, 1, SMMU_WRITE | SMMU_READ | SMMU_NS))
+			goto out_smmu;
 
 		// Fuse driver.
 		fuse = smmu_page_zalloc(1);
+		if (!fuse) goto out_smmu;
 		memcpy((void *)&fuse[0x800/4], (void *)FUSE_BASE, SZ_1K);
 		fuse[0x82C / 4] = 0;
 		fuse[0x9E0 / 4] = (1 << (TSEC_HOS_KB_620 + 2)) - 1;
 		fuse[0x9E4 / 4] = (1 << (TSEC_HOS_KB_620 + 2)) - 1;
-		smmu_map(ptb, (FUSE_BASE - 0x800), (u32)fuse, 1, SMMU_READ | SMMU_NS);
+		if (!smmu_map(ptb, (FUSE_BASE - 0x800), (u32)fuse, 1, SMMU_READ | SMMU_NS))
+			goto out_smmu;
 
 		// Power management controller.
 		pmc = smmu_page_zalloc(1);
-		smmu_map(ptb, RTC_BASE, (u32)pmc, 1, SMMU_READ | SMMU_NS);
+		if (!pmc || !smmu_map(ptb, RTC_BASE, (u32)pmc, 1, SMMU_READ | SMMU_NS))
+			goto out_smmu;
 
 		// Flow control.
 		flowctrl = smmu_page_zalloc(1);
-		smmu_map(ptb, FLOW_CTLR_BASE, (u32)flowctrl, 1, SMMU_WRITE | SMMU_NS);
+		if (!flowctrl || !smmu_map(ptb, FLOW_CTLR_BASE, (u32)flowctrl, 1, SMMU_WRITE | SMMU_NS))
+			goto out_smmu;
 
 		// Security engine.
 		se = smmu_page_zalloc(1);
+		if (!se) goto out_smmu;
 		memcpy(se, (void *)SE_BASE, SZ_PAGE);
-		smmu_map(ptb, SE_BASE, (u32)se, 1, SMMU_READ | SMMU_WRITE | SMMU_NS);
+		if (!smmu_map(ptb, SE_BASE, (u32)se, 1, SMMU_READ | SMMU_WRITE | SMMU_NS))
+			goto out_smmu;
 
 		// Memory controller.
 		mc = smmu_page_zalloc(1);
+		if (!mc) goto out_smmu;
 		memcpy(mc, (void *)MC_BASE, SZ_PAGE);
 		mc[MC_IRAM_BOM / 4] = 0;
 		mc[MC_IRAM_TOM / 4] = DRAM_START;
-		smmu_map(ptb, MC_BASE, (u32)mc, 1, SMMU_READ | SMMU_NS);
+		if (!smmu_map(ptb, MC_BASE, (u32)mc, 1, SMMU_READ | SMMU_NS))
+			goto out_smmu;
 
 		// IRAM
 		iram = smmu_page_zalloc(0x30);
+		if (!iram) goto out_smmu;
 		memcpy(iram, tsec_ctxt->pkg1, 0x30000);
 		// PKG1.1 magic offset.
 		pkg11_magic_off = (u32 *)(iram + ((tsec_ctxt->pkg11_off + 0x20) / sizeof(u32)));
-		smmu_map(ptb, 0x40010000, (u32)iram, 0x30, SMMU_READ | SMMU_WRITE | SMMU_NS);
+		if (!smmu_map(ptb, 0x40010000, (u32)iram, 0x30, SMMU_READ | SMMU_WRITE | SMMU_NS))
+			goto out_smmu;
 
 		// Exception vectors
 		evec = smmu_page_zalloc(1);
-		smmu_map(ptb, EXCP_VEC_BASE, (u32)evec, 1, SMMU_READ | SMMU_WRITE | SMMU_NS);
+		if (!evec || !smmu_map(ptb, EXCP_VEC_BASE, (u32)evec, 1, SMMU_READ | SMMU_WRITE | SMMU_NS))
+			goto out_smmu;
 	}
+	res = 0;
 
 	// Execute firmware.
 	HOST1X(HOST1X_CH0_SYNC_SYNCPT_160) = 0x34C2E1DA;
@@ -230,9 +257,7 @@ int tsec_query(void *tsec_keys, tsec_ctxt_t *tsec_ctxt)
 		if (kidx != 8)
 		{
 			res = -6;
-			smmu_domain_deinit(MC_SMMU_TSEC_ASID, 1);
-
-			goto out_free;
+			goto out_smmu;
 		}
 
 		// Give some extra time to make sure PKG1.1 is decrypted.
@@ -240,8 +265,6 @@ int tsec_query(void *tsec_keys, tsec_ctxt_t *tsec_ctxt)
 
 		memcpy(tsec_keys, &key, 0x20);
 		memcpy(tsec_ctxt->pkg1, iram, 0x30000);
-
-		smmu_domain_deinit(MC_SMMU_TSEC_ASID, 1);
 
 		// for (int i = 0; i < kidx; i++)
 		// 	gfx_printf("key %08X\n", key[i]);
@@ -294,6 +317,9 @@ int tsec_query(void *tsec_keys, tsec_ctxt_t *tsec_ctxt)
 		memcpy(tsec_keys, &buf, SE_KEY_128_SIZE);
 	}
 
+out_smmu:
+	if (ptb)
+		smmu_domain_deinit(MC_SMMU_TSEC_ASID, 1);
 out_free:
 	free(fwbuf);
 
