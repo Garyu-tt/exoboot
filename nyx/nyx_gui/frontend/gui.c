@@ -961,14 +961,24 @@ static bool _jc_virt_mouse_read_raw(lv_indev_data_t *data)
     jc_gamepad_rpt_t virtual_pad = {0};
     u16 axes[4];
     u32 remote_buttons=0,now=get_tmr_ms();
-    bool pressed=jc_pad&&(jc_pad->buttons&0x00ff3fffu);
-    bool left=jc_pad&&jc_pad->conn_l&&(jc_pad->lstick_x<0x500||jc_pad->lstick_x>0xb00||jc_pad->lstick_y<0x500||jc_pad->lstick_y>0xb00);
-    bool right=jc_pad&&jc_pad->conn_r&&(jc_pad->rstick_x<0x500||jc_pad->rstick_x>0xb00||jc_pad->rstick_y<0x500||jc_pad->rstick_y>0xb00);
-    bool physical_active=pressed||left||right;
+    /* Preserve short-circuit reads outside the diagnostic image. */
+#define JC_BUTTONS_ACTIVE(p) ((p)->buttons & 0x00ff3fffu)
+#define JC_STICK_ACTIVE(connected,x,y) ((connected) && \
+    ((x)<0x500 || (x)>0xb00 || (y)<0x500 || (y)>0xb00))
 #ifdef EXO_LD16_WINDOW
+    bool pressed=jc_pad&&JC_BUTTONS_ACTIVE(jc_pad);
+    bool left=jc_pad&&JC_STICK_ACTIVE(jc_pad->conn_l,jc_pad->lstick_x,jc_pad->lstick_y);
+    bool right=jc_pad&&JC_STICK_ACTIVE(jc_pad->conn_r,jc_pad->rstick_x,jc_pad->rstick_y);
+    bool physical_active=pressed||left||right;
     exo_ld16_last_activity=(pressed?1u:0u)|(jc_pad&&(jc_pad->buttons&0xc000u)?2u:0u)|
         (left?4u:0u)|(right?8u:0u)|(touchpad.touch?16u:0u);
+#else
+    bool physical_active=jc_pad&&(JC_BUTTONS_ACTIVE(jc_pad)||
+        JC_STICK_ACTIVE(jc_pad->conn_l,jc_pad->lstick_x,jc_pad->lstick_y)||
+        JC_STICK_ACTIVE(jc_pad->conn_r,jc_pad->rstick_x,jc_pad->rstick_y));
 #endif
+#undef JC_STICK_ACTIVE
+#undef JC_BUTTONS_ACTIVE
     if(physical_active||touchpad.touch)exo_local_input_at=now;
     if(physical_active||touchpad.touch||(u32)(now-exo_local_input_at)<200u)
         exo_usb_admin_cancel_gamepad();
