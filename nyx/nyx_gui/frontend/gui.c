@@ -4245,26 +4245,99 @@ static const char *const exo_section_names[EXO_SECTION_COUNT] = {
 	"Boot", "Hardware", "Platform", "Storage", "System"
 };
 
-/* Section icons are drawn from LVGL primitives: a 26x26 box holding one
- * accent rule and two to three short bars. No image assets, no SVG. */
+/* Section icons are individual vector glyphs stroked from static point
+ * arrays through LVGL's line primitive. No image assets and no SVG engine are
+ * involved, so the same geometry can be replayed on any host that provides
+ * line drawing. All coordinates live inside the EXO_UI_SECTION_ICON box. */
+typedef struct {
+	const lv_point_t *points;
+	uint16_t count;
+} exo_icon_stroke_t;
+
+/* Boot: a chip outline with an arrow leaving its top edge. */
+static const lv_point_t icon_boot_chip[] = {
+	{  8, 17 }, {  8, 21 }, { 18, 21 }, { 18, 17 }, {  8, 17 },
+};
+static const lv_point_t icon_boot_arrow[] = {
+	{ 13, 14 }, { 13,  6 },
+};
+static const lv_point_t icon_boot_head[] = {
+	{ 10,  9 }, { 13,  6 }, { 16,  9 },
+};
+/* Hardware: a circuit die with three pins on each side. */
+static const lv_point_t icon_hw_die[] = {
+	{  9,  8 }, { 17,  8 }, { 17, 18 }, {  9, 18 }, {  9,  8 },
+};
+static const lv_point_t icon_hw_pins[] = {
+	{  9, 11 }, {  5, 11 }, {  5, 11 }, {  9, 15 }, {  5, 15 },
+	{  5, 15 }, { 17, 11 }, { 21, 11 }, { 21, 11 }, { 17, 15 },
+	{ 21, 15 }, { 21, 15 },
+};
+/* Platform: three stacked layers joined by a vertical spine. */
+static const lv_point_t icon_plat_spine[] = {
+	{ 13,  6 }, { 13, 20 },
+};
+static const lv_point_t icon_plat_layers[] = {
+	{  6,  9 }, { 20,  9 }, { 20,  9 }, {  6, 14 }, { 20, 14 },
+	{ 20, 14 }, {  6, 19 }, { 20, 19 },
+};
+/* Storage: a drive platter with a spindle and a read head. */
+static const lv_point_t icon_store_disc[] = {
+	{ 13,  6 }, { 18,  8 }, { 20, 13 }, { 18, 19 }, { 13, 21 },
+	{  8, 19 }, {  6, 13 }, {  8,  8 }, { 13,  6 },
+};
+static const lv_point_t icon_store_spindle[] = {
+	{ 11, 13 }, { 15, 13 }, { 13, 13 }, { 13, 17 },
+};
+/* System: a gear with four teeth and a hollow hub. */
+static const lv_point_t icon_sys_ring[] = {
+	{  9,  8 }, { 17,  8 }, { 18, 11 }, { 18, 15 }, { 17, 18 },
+	{  9, 18 }, {  8, 15 }, {  8, 11 }, {  9,  8 },
+};
+static const lv_point_t icon_sys_teeth[] = {
+	{ 13,  8 }, { 13,  5 }, { 13, 18 }, { 13, 21 },
+	{  9, 13 }, {  6, 13 }, { 17, 13 }, { 20, 13 },
+};
+static const lv_point_t icon_sys_hub[] = {
+	{ 11, 13 }, { 15, 13 },
+};
+
+static const exo_icon_stroke_t exo_section_icons[EXO_SECTION_COUNT][3] = {
+	/* Boot */
+	{ { icon_boot_chip,  5 }, { icon_boot_arrow, 2 }, { icon_boot_head, 3 } },
+	/* Hardware */
+	{ { icon_hw_die,     5 }, { icon_hw_pins,   12 }, { NULL, 0 } },
+	/* Platform */
+	{ { icon_plat_spine, 2 }, { icon_plat_layers, 8 }, { NULL, 0 } },
+	/* Storage */
+	{ { icon_store_disc, 9 }, { icon_store_spindle, 4 }, { NULL, 0 } },
+	/* System */
+	{ { icon_sys_ring,   9 }, { icon_sys_teeth,  8 }, { icon_sys_hub, 2 } },
+};
+
 static void _exo_section_icon(lv_obj_t *parent, unsigned section, lv_style_t *accent)
 {
-	static const uint8_t glyphs[EXO_SECTION_COUNT][3] = {
-		{ 26,  8,  8 },  /* Boot:     full bar + two feet */
-		{ 26, 14, 26 },  /* Hardware: three stacked bars */
-		{ 26, 26,  8 },  /* Platform: two rails + a short link */
-		{ 26, 14, 26 },  /* Storage:  three stacked bars */
-		{ 26, 14,  8 },  /* System:   bar, gap, short bar */
-	};
-	static const lv_coord_t rows[3] = { 3, 11, 19 };
-	for (unsigned r = 0; r < 3; ++r)
+	if (section >= EXO_SECTION_COUNT) return;
+	/* Strokes come from the button's own accent style, so an active section
+	 * icon follows the selected text colour without a second style table. */
+	static lv_style_t stroke;
+	lv_style_copy(&stroke, accent);
+	stroke.body.opa = LV_OPA_TRANSP;
+	stroke.body.border.width = 0;
+	stroke.line.width = 2;
+	stroke.line.rounded = 0;
+	stroke.line.opa = LV_OPA_COVER;
+	stroke.line.color = accent->body.main_color;
+	for (unsigned s = 0; s < 3; ++s)
 	{
-		lv_obj_t *bar = lv_cont_create(parent, NULL);
-		lv_cont_set_fit(bar, false, false);
-		lv_cont_set_style(bar, accent);
-		lv_obj_set_size(bar, glyphs[section][r], 3);
-		lv_obj_set_pos(bar, 0, rows[r]);
-		lv_obj_set_click(bar, false);
+		const exo_icon_stroke_t *desc = &exo_section_icons[section][s];
+		if (!desc->points || !desc->count) continue;
+		lv_obj_t *line = lv_line_create(parent, NULL);
+		lv_line_set_auto_size(line, false);
+		lv_obj_set_size(line, EXO_UI_SECTION_ICON, EXO_UI_SECTION_ICON);
+		lv_obj_set_style(line, &stroke);
+		lv_line_set_points(line, desc->points, desc->count);
+		lv_obj_set_click(line, false);
 	}
 }
 

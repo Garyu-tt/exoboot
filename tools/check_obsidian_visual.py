@@ -138,6 +138,41 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("lv_btn_create(exo_nav_column, NULL)", navcol)
         self.assertIn("lv_obj_set_size(button, EXO_UI_NAVCOL_W - 8, EXO_UI_NAVCOL_ROW_H);", navcol)
 
+    def test_section_icons_are_distinct_vectors(self):
+        """Each section owns its own vector glyph, not a shared placeholder."""
+        icon = function(GUI, "static void _exo_section_icon")
+        self.assertIn("lv_line_create(parent, NULL)", icon)
+        self.assertIn("lv_line_set_points(line, desc->points, desc->count)", icon)
+        self.assertIn("stroke.line.width = 2;", icon)
+        # Exactly one icon-stroke table, indexed by section.
+        self.assertIn("static const exo_icon_stroke_t exo_section_icons[EXO_SECTION_COUNT][3]", GUI)
+        # Slice out the stroke table itself (an array, so `function()` does not
+        # apply) and check the five documented section rows.
+        table_start = GUI.index("static const exo_icon_stroke_t exo_section_icons")
+        table = GUI[table_start:].split("\n};", 1)[0]
+        for section in ("Boot", "Hardware", "Platform", "Storage", "System"):
+            self.assertIn("/* %s */" % section, table)
+        rows = re.split(r"/\* (?:Boot|Hardware|Platform|Storage|System) \*/", table)[1:]
+        self.assertEqual(len(rows), 5)
+        seen = set()
+        for row in rows:
+            glyphs = set(re.findall(r"\b(icon_[a-z0-9_]+)\b", row))
+            self.assertTrue(glyphs, "a section row has no glyph")
+            # Two sections must never share a glyph: each icon is distinct.
+            self.assertFalse(glyphs & seen, "two sections reuse the same glyph")
+            seen |= glyphs
+        # Every referenced glyph is a defined point array whose coordinates all
+        # stay inside the icon box, so no stroke can be clipped at draw time.
+        limit = tok("UI_SECTION_ICON")
+        for name in sorted(seen):
+            marker = "static const lv_point_t " + name
+            self.assertIn(marker, GUI, "%s is not defined" % name)
+            body = GUI[GUI.index(marker):].split("\n};", 1)[0]
+            points = body.split("[", 1)[-1]
+            nums = [int(v) for v in re.findall(r"\b(\d+)\b", points)]
+            self.assertTrue(nums, "%s has no points" % name)
+            self.assertLessEqual(max(nums), limit, "%s escapes the icon box" % name)
+
     def test_r2_management_rows(self):
         body = function(GUI, "static void _create_tab_management")
         rows = [4*int(c)+int(row) for c,row in re.findall(
