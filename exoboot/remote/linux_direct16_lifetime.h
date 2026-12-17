@@ -59,6 +59,10 @@ struct exo_ld16_session {
 static inline int exo_ld16_still_held(struct exo_ld16_session *s)
 {
     if (!ld16_se_submissions_blocked() || !ld16_drivers_pinned(s->ticket) ||
+        ((s->plan.bank_count || ld16_banks_busy()) &&
+         (s->plan.bank_count!=s->layout.bank_count ||
+          s->plan.banks!=s->layout.banks ||
+          !ld16_banks_held(s->ticket,s->layout.banks,s->layout.bank_count))) ||
         s->provider->held(s->context,s->ticket,s->plan.lease_generation,
                           s->plan.lease_digest)!=1)
         s->quarantine=1;
@@ -147,6 +151,7 @@ static inline int exo_ld16_run_fenced(void *opaque,unsigned ticket)
     if (!exo_ld16_still_held(s)) goto uncertain;
     if (!exo_ld16_ttbr0_valid(a.ttbr0) ||
         exo_ld16_pool_plan(&a.pool,&s->layout)!=EXO_LD16_MATCH) goto release;
+    if (!ld16_banks_pin(ticket,s->layout.banks,s->layout.bank_count)) goto uncertain;
     s->plan.bank_count=s->layout.bank_count;
     if (exo_ld16_encode_inputs(&s->plan,s->page,sizeof s->page)!=EXO_LD16_MATCH) goto release;
     /* Necessary subset of checked CCPLEX preflight, never sufficient. */

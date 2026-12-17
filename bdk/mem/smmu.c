@@ -28,6 +28,7 @@
 #include <mem/mc_t210.h>
 #include <mem/smmu.h>
 #include <memory_map.h>
+#include <storage/ld16_hold.h>
 
 /*! SMMU register defines */
 #define SMMU_ASID(asid)          (((asid) << 24u) | ((asid) << 16u) | ((asid) << 8u) | (asid))
@@ -95,6 +96,7 @@ bool smmu_ld16_observe(u32 *pages, u32 *enabled)
 
 void *smmu_page_zalloc(u32 num)
 {
+	if (ld16_drivers_blocked()) return NULL;
 	void *page = smmu_heap;
 	memset(page, 0, SZ_PAGE * num);
 
@@ -106,6 +108,9 @@ void *smmu_page_zalloc(u32 num)
 static pde_t *_smmu_pdir_alloc()
 {
 	pde_t *pdir = (pde_t *)smmu_page_zalloc(1);
+#ifdef EXO_LD16_HOLD
+	if (!pdir) return NULL;
+#endif
 
 	// Initialize pdes with no permissions.
 	for (u32 pdn = 0; pdn < SMMU_PDIR_COUNT; pdn++)
@@ -121,6 +126,7 @@ static void _smmu_flush_regs()
 
 void smmu_flush_all()
 {
+	if (ld16_drivers_blocked()) return;
 	// Flush the entire page table cache.
 	MC(MC_SMMU_PTC_FLUSH) = 0;
 	_smmu_flush_regs();
@@ -132,6 +138,7 @@ void smmu_flush_all()
 
 void smmu_init()
 {
+	if (ld16_drivers_blocked()) return;
 	MC(MC_SMMU_PTB_ASID)   = 0;
 	MC(MC_SMMU_PTB_DATA)   = 0;
 	MC(MC_SMMU_TLB_CONFIG) = SMMU_TLB_HIT_UNDER_MISS | SMMU_TLB_RR_ARBITRATION | SMMU_TLB_ACTIVE_LINES(48);
@@ -142,7 +149,7 @@ void smmu_init()
 
 void smmu_enable()
 {
-	if (smmu_enabled)
+	if (ld16_drivers_blocked() || smmu_enabled)
 		return;
 
 	// Launch payload on CCPLEX in order to set SMMU enable bit.
@@ -157,7 +164,7 @@ void smmu_enable()
 
 void smmu_disable()
 {
-	if (!smmu_enabled)
+	if (ld16_drivers_blocked() || !smmu_enabled)
 		return;
 
 	// Set payload to disable SMMU.
@@ -182,12 +189,16 @@ void smmu_disable()
 
 void smmu_reset_heap()
 {
+	if (ld16_drivers_blocked()) return;
 	smmu_heap = (void *)SMMU_HEAP_ADDR;
 }
 
 void *smmu_domain_init(u32 dev_base, u32 asid)
 {
 	void *ptb = _smmu_pdir_alloc();
+#ifdef EXO_LD16_HOLD
+	if (!ptb) return NULL;
+#endif
 
 	MC(MC_SMMU_PTB_ASID) = asid;
 	MC(MC_SMMU_PTB_DATA) = SMMU_PTB((u32)ptb, SMMU_ATTR_ALL);
@@ -202,6 +213,7 @@ void *smmu_domain_init(u32 dev_base, u32 asid)
 
 void smmu_domain_deinit(u32 dev_base, u32 asid)
 {
+	if (ld16_drivers_blocked()) return;
 	MC(MC_SMMU_PTB_ASID) = asid;
 	MC(MC_SMMU_PTB_DATA) = 0;
 	MC(dev_base)         = 0;
@@ -210,6 +222,7 @@ void smmu_domain_deinit(u32 dev_base, u32 asid)
 
 void smmu_domain_bypass(u32 dev_base, bool bypass)
 {
+	if (ld16_drivers_blocked()) return;
 	if (bypass)
 	{
 		smmu_flush_all();
@@ -237,6 +250,9 @@ static pte_t *_smmu_get_pte(pde_t *pdir, u32 iova)
 	{
 		// Allocate page table.
 		ptbl = (pte_t *)smmu_page_zalloc(1);
+#ifdef EXO_LD16_HOLD
+		if (!ptbl) return NULL;
+#endif
 
 		// Get address.
 		u32 addr = SMMU_PDN_TO_ADDR(pdn);
@@ -258,10 +274,14 @@ static pte_t *_smmu_get_pte(pde_t *pdir, u32 iova)
 
 void smmu_map(void *ptb, u32 iova, u64 iopa, u32 pages, u32 attr)
 {
+	if (ld16_drivers_blocked()) return;
 	// Map pages to page table entries. VA/PA should be aligned to 4KB.
 	for (u32 i = 0; i < pages; i++)
 	{
 		pte_t *pte = _smmu_get_pte((pde_t *)ptb, iova);
+#ifdef EXO_LD16_HOLD
+		if (!pte) return;
+#endif
 
 		pte->page = SMMU_ADDR_TO_PFN(iopa);
 		pte->attr = attr;
@@ -275,6 +295,7 @@ void smmu_map(void *ptb, u32 iova, u64 iopa, u32 pages, u32 attr)
 
 void smmu_map_huge(void *ptb, u32 iova, u64 iopa, u32 regions, u32 attr)
 {
+	if (ld16_drivers_blocked()) return;
 	pde_t *pdir = (pde_t *)ptb;
 
 	// Map 4MB regions to page directory entries. VA/PA should be aligned to 4MB.

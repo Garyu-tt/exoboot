@@ -9,6 +9,12 @@
 int ld16_se_submissions_blocked(void);
 typedef int (*ld16_fenced_task)(void *context, unsigned ticket);
 int ld16_with_fence(unsigned ticket, ld16_fenced_task run, void *context);
+/* Cooperative high address reservations. No physical access right is
+ * implied. The enclosing fence owns retirement, never a client callback. */
+struct exo_ld16_bank;
+int ld16_banks_pin(unsigned ticket,const struct exo_ld16_bank *banks,unsigned count);
+int ld16_banks_held(unsigned ticket,const struct exo_ld16_bank *banks,unsigned count);
+int ld16_banks_busy(void);
 #endif
 #ifdef EXO_LD16_HOLD
 #include <stdint.h>

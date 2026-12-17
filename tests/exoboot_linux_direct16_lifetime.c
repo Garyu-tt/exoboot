@@ -43,6 +43,16 @@ static void check(struct fixture *f)
 {
     assert(ld16_drivers_pinned(f->ticket) && ld16_se_submissions_blocked());
     assert(!ld16_drivers_unpin(f->ticket) && !ram_disk_guard_end(f->ticket));
+    const struct exo_ld16_plan *plan=&f->session->plan;
+    if (plan->bank_count) {
+        assert(ld16_banks_busy() && ld16_banks_held(f->ticket,plan->banks,plan->bank_count));
+        assert(!ld16_banks_held(f->ticket+1,plan->banks,plan->bank_count));
+        assert(!ld16_banks_pin(f->ticket,plan->banks,plan->bank_count));
+        struct exo_ld16_bank changed[EXO_LD16_MAX_BANKS];
+        memcpy(changed,plan->banks,plan->bank_count*sizeof changed[0]);
+        changed[plan->bank_count-1].backing_physical+=SZ_2M;
+        assert(!ld16_banks_held(f->ticket,changed,plan->bank_count));
+    } else assert(!ld16_banks_busy());
 }
 static int acquire(void *ctx,unsigned ticket,struct exo_ld16_allocation *a)
 {
@@ -270,7 +280,7 @@ int main(int argc,char **argv)
         assert(f.step==8 && session.result.outcome==LINUX_DIRECT14_TX_COMPLETE &&
             session.result.cpu_stopped && session.result.snapshot_ready);
     if (clean) {
-        assert(!ld16_se_submissions_blocked() && !f.acquired);
+        assert(!ld16_se_submissions_blocked() && !f.acquired && !ld16_banks_busy());
         assert(ld16_drivers_unpin(f.ticket) && ram_disk_guard_end(f.ticket));
     } else {
         check(&f);

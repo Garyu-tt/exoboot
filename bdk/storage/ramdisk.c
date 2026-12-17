@@ -55,18 +55,69 @@ bool ram_disk_guard_held(u32 ticket)
 #ifdef EXO_LD16_HOLD
 static u32 pinned_ticket;
 #ifdef EXO_LD16_FENCE
+#include "../../exoboot/core/linux_direct16_ownership.h"
 static u32 se_fence;
 int ld16_se_submissions_blocked(void) { return se_fence != 0; }
+
+/* One serialized BPMP owner. Snapshot the allocation instead of borrowing
+ * the caller's array. Physical ownership, T210 carveouts and external DMA
+ * must still be checked by the independent board provider. */
+static struct exo_ld16_bank held_banks[EXO_LD16_MAX_BANKS];
+static u32 held_count, last_bank_ticket;
+int ld16_banks_busy(void) { return held_count!=0; }
+
+int ld16_banks_pin(unsigned ticket,const struct exo_ld16_bank *banks,unsigned count)
+{
+	if (!banks || !count || count>EXO_LD16_MAX_BANKS || held_count ||
+		se_fence!=ticket || !ld16_drivers_pinned(ticket) || ticket==last_bank_ticket)
+		return 0;
+	const uint64_t high=SKR_R228_PROFILE13_PHYSICAL_END;
+	const uint64_t limit=DRAM_START+UINT64_C(8)*SZ_1G;
+	uint64_t total=0, guest_end=0;
+	for (unsigned i=0;i<count;++i) {
+		const struct exo_ld16_bank *b=banks+i;
+		uint64_t pa=b->backing_physical;
+		if (b->flags || b->reserved || !b->bytes ||
+			((b->bytes|pa|b->guest_base)&(EXO_LD16_ALIGNMENT-1u)) ||
+			pa<high || pa>=limit || b->bytes>limit-pa ||
+			(i ? b->guest_base<guest_end+EXO_LD16_ALIGNMENT : b->guest_base!=0) ||
+			b->guest_base>=UINT64_C(0xe0000000) ||
+			b->bytes>UINT64_C(0xe0000000)-b->guest_base)
+			return 0;
+		for (unsigned j=0;j<i;++j)
+			if (pa<banks[j].backing_physical+banks[j].bytes &&
+				banks[j].backing_physical<pa+b->bytes) return 0;
+		total+=b->bytes;
+		guest_end=b->guest_base+b->bytes;
+	}
+	if (total!=EXO_LD16_MIN_RAM) return 0;
+	memcpy(held_banks,banks,count*sizeof *banks);
+	last_bank_ticket=ticket;
+	held_count=count;
+	return 1;
+}
+
+int ld16_banks_held(unsigned ticket,const struct exo_ld16_bank *banks,unsigned count)
+{
+	return banks && count && count==held_count && count<=EXO_LD16_MAX_BANKS &&
+		last_bank_ticket==ticket && se_fence==ticket && ld16_drivers_pinned(ticket) &&
+		!memcmp(held_banks,banks,count*sizeof *banks);
+}
 /* There is no independent unlock entry point. The driver ticket, storage
  * exclusion and retained inputs stay live throughout run(), including its
  * checked CPU retirement. A failed callback quarantines both reservations. */
 int ld16_with_fence(unsigned ticket, ld16_fenced_task run, void *context)
 {
-	if (se_fence || !run || !context || !ld16_drivers_pinned(ticket))
+	if (se_fence || held_count || !run || !context || !ld16_drivers_pinned(ticket))
 		return 0;
 	se_fence = ticket;
 	if (run(context, ticket) != 1 || se_fence != ticket || !ld16_drivers_pinned(ticket))
 		return 0;
+	if (held_count) {
+		if (last_bank_ticket!=ticket || held_count>EXO_LD16_MAX_BANKS) return 0;
+		memset(held_banks,0,sizeof held_banks);
+		held_count=0;
+	}
 	se_fence = 0;
 	return 1;
 }

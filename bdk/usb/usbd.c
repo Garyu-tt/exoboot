@@ -373,6 +373,7 @@ static void _usb_init_phy()
 
 int usb_device_init()
 {
+	if (ld16_drivers_blocked()) return USB_ERROR_INIT;
 	if (usb_init_done)
 		return USB_RES_OK;
 
@@ -788,6 +789,7 @@ static usb_ep_status_t _usbd_get_ep_status(usb_ep_t endpoint)
 
 static int _usbd_ep_operation(usb_ep_t endpoint, u8 *buf, u32 len, u32 sync_timeout)
 {
+	if (ld16_drivers_blocked()) return USB_ERROR_XFER_ERROR;
 	if (!buf)
 		len = 0;
 

@@ -18,6 +18,7 @@
 #include <string.h>
 
 #include "di.h"
+#include <storage/ld16_hold.h>
 #include <power/max77620.h>
 #include <power/max7762x.h>
 #include <soc/clock.h>
@@ -915,6 +916,7 @@ void display_window_disable(u32 window)
 
 void display_set_framebuffer(u32 window, void *fb)
 {
+	if (ld16_drivers_blocked()) return;
 	// Select window.
 	DISPLAY_A(DC_CMD_DISPLAY_WINDOW_HEADER) = BIT(WINDOW_SELECT + window);
 
@@ -928,6 +930,7 @@ void display_set_framebuffer(u32 window, void *fb)
 
 void display_move_framebuffer(u32 window, void *fb)
 {
+	if (ld16_drivers_blocked()) return;
 	// Select window.
 	DISPLAY_A(DC_CMD_DISPLAY_WINDOW_HEADER) = BIT(WINDOW_SELECT + window);
 
@@ -949,6 +952,7 @@ void display_move_framebuffer(u32 window, void *fb)
 
 void display_window_d_console_enable()
 {
+	if (ld16_drivers_blocked()) return;
 	// Only update active registers on vsync.
 	DISPLAY_A(DC_CMD_REG_ACT_CONTROL) = DISPLAY_A(DC_CMD_REG_ACT_CONTROL) & ~WIN_D_ACT_HCNTR_SEL;
 
@@ -1010,6 +1014,7 @@ void display_window_d_console_disable()
 
 void display_cursor_init(void *crs_fb, u32 size)
 {
+	if (ld16_drivers_blocked()) return;
 	// Setup cursor.
 	DISPLAY_A(DC_DISP_CURSOR_START_ADDR)    = CURSOR_CLIPPING(CURSOR_CLIP_WIN_A) | size | ((u32)crs_fb >> 10);
 	DISPLAY_A(DC_DISP_BLEND_CURSOR_CONTROL) = CURSOR_BLEND_R8G8B8A8                    |

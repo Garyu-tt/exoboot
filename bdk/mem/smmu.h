@@ -67,6 +67,8 @@ static_assert(sizeof(pte_t) == sizeof(u32), "pte_t size is wrong!");
 bool smmu_ld16_observe(u32 *pages, u32 *enabled);
 #endif
 
+/* On a serialized LD16 driver pin all mutators decline immediately
+ * (NULL for allocations). Existing translations remain unverified. */
 void *smmu_page_zalloc(u32 num);
 void  smmu_flush_all();
 void  smmu_init();

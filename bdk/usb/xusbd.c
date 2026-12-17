@@ -20,6 +20,7 @@
 #include <string.h>
 
 #include <usb/usbd.h>
+#include <storage/ld16_hold.h>
 #include <usb/usb_descriptor_types.h>
 #include <usb/usb_t210.h>
 
@@ -890,6 +891,7 @@ static void _xusbd_init_device_clocks()
 
 int xusb_device_init()
 {
+	if (ld16_drivers_blocked()) return USB_ERROR_INIT;
 	/* Any failed or partial init retains cleanup responsibility. */
 	xusbd_dma_owner_active = true;
 
@@ -1048,6 +1050,7 @@ bool xusbd_is_quiesced(void)
 
 static int _xusb_queue_trb(u32 ep_idx, const void *trb, bool ring_doorbell)
 {
+	if (ld16_drivers_blocked()) return USB_ERROR_XFER_ERROR;
 	int res = USB_RES_OK;
 	data_trb_t *next_trb;
 	link_trb_t *link_trb;

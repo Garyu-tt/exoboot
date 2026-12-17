@@ -17,6 +17,7 @@
 
 #include <soc/bpmp.h>
 #include <soc/clock.h>
+#include <storage/ld16_hold.h>
 #include <soc/hw_init.h>
 #include <soc/pmc.h>
 #include <soc/timer.h>
@@ -414,6 +415,7 @@ void clock_disable_pwm()
 
 void clock_enable_apbdma()
 {
+	if (ld16_drivers_blocked()) return;
 	clock_enable(&_clock_apbdma);
 }
 
@@ -424,6 +426,7 @@ void clock_disable_apbdma()
 
 void clock_enable_ahbdma()
 {
+	if (ld16_drivers_blocked()) return;
 	clock_enable(&_clock_ahbdma);
 }
 
