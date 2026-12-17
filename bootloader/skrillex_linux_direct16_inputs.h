@@ -5,6 +5,10 @@
 #include "../exoboot/core/sha256_stream.h"
 #include "skrillex_r228_profile13_layout.h"
 
+#ifndef EXO_LD16_RAM_GUARD
+#error "The input reader must fence the RAM disk driver"
+#endif
+
 /* #1523 diagnostic archive. These two names never alias Profile14.
  * No path or hash comes from a management request. */
 #define EXO_LD16_KERNEL_PATH "0:/skrillex/ld16-1523-bzImage.bin"
@@ -37,7 +41,8 @@ static const struct exo_ld16_input ld16_inputs[2] = {
 
 static inline int ld16_input_current(const struct exo_ld16_sd_stage *stage)
 {
-    return sd_ld16_readonly_active() && sd_fat_current(&stage->ticket) &&
+    return ram_disk_guard_held(stage->ram_ticket) &&
+        sd_ld16_readonly_active() && sd_fat_current(&stage->ticket) &&
         !sd_fs.wflag && !(sd_fs.fsi_flag & 1) && exo_ld16_sd_exclusive_window();
 }
 
@@ -98,18 +103,28 @@ static inline int exo_ld16_verify_inputs(struct exo_ld16_sd_stage *stage,
     const struct exo_sha256_stream_ops *ops, struct exo_ld16_input_result out[2])
 {
     struct exo_ld16_input_result result[2] = {0};
-    if (!stage || !out || stage->quarantined || stage->ticket.generation ||
-        !exo_sha256_stream_ops_valid(ops) || !exo_ld16_sd_exclusive_window() ||
-        !sd_ld16_readonly_begin()) return 0;
+    if (!stage || !out || stage->quarantined || stage->ticket.generation || stage->ram_ticket ||
+        !exo_sha256_stream_ops_valid(ops) || !exo_ld16_sd_exclusive_window()) return 0;
+    /* Exclude re-entry through ram_disk_init for this serialized scan only.
+     * No range is granted by this ticket. Do not release on uncertain I/O. */
+    stage->ram_ticket = ram_disk_guard_begin();
+    if (!stage->ram_ticket) return 0;
+    if (!sd_ld16_readonly_begin()) {
+        if (ram_disk_guard_end(stage->ram_ticket)) stage->ram_ticket = 0;
+        else stage->quarantined = 1;
+        return 0;
+    }
     if (sd_fat_begin(&stage->ticket) != 1 ||
         !ld16_read_input(stage, ops, &ld16_inputs[0], &result[0]) ||
         !ld16_read_input(stage, ops, &ld16_inputs[1], &result[1]) ||
         !ld16_input_current(stage) || sd_fs.open_handles ||
         exo_ld16_finish_sd(stage) != EXO_LD16_SD_RETIRED ||
-        !sd_ld16_readonly_end()) {
+        !ram_disk_guard_held(stage->ram_ticket) ||
+        !sd_ld16_readonly_end() || !ram_disk_guard_end(stage->ram_ticket)) {
         stage->quarantined = 1;
         return 0;
     }
+    stage->ram_ticket = 0;
     out[0] = result[0];
     out[1] = result[1];
     return 1;

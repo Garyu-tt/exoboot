@@ -304,6 +304,35 @@ static void check_ram_disk_ownership_contract(void)
 	assert(set_info_calls == 8);
 }
 
+#ifdef EXO_LD16_RAM_GUARD
+static void check_ram_disk_guard(void)
+{
+	FATFS ram_fs = { 0 };
+	const unsigned info_before = set_info_calls;
+	const unsigned detach_before = ram_unmount_calls;
+
+	assert(!ram_disk_guard_held(0) && !ram_disk_guard_end(0));
+	const u32 first = ram_disk_guard_begin();
+	assert(first == 1 && ram_disk_guard_held(first));
+	assert(!ram_disk_guard_begin() && !ram_disk_guard_end(0));
+	assert(ram_disk_init(&ram_fs, RAMDISK_SECTOR_SZ) != 0);
+	assert(ram_disk_deinit() == 0 && ram_disk_guard_held(first));
+	assert(ram_disk_init(NULL, RAMDISK_SECTOR_SZ) != 0);
+	assert(!ram_disk_is_active() && !ram_disk_get_size() && !ram_sector_count);
+	assert(set_info_calls == info_before && ram_unmount_calls == detach_before);
+	assert(ram_disk_guard_end(first) && !ram_disk_guard_held(first));
+	assert(!ram_disk_guard_end(first));
+
+	assert(ram_disk_init(NULL, RAMDISK_SECTOR_SZ) == 0);
+	assert(!ram_disk_guard_begin() && ram_disk_is_active());
+	assert(ram_disk_deinit() == 0 && set_info_calls == info_before + 2);
+	const u32 second = ram_disk_guard_begin();
+	assert(second == first + 1 && !ram_disk_guard_held(first));
+	assert(!ram_disk_guard_end(first) && ram_disk_guard_held(second));
+	assert(ram_disk_guard_end(second) && !ram_disk_guard_held(second));
+}
+#endif
+
 static void check_integrated_platform_observation(void)
 {
 	assert(!ram_disk_is_active());
@@ -325,6 +354,9 @@ int main(void)
 	check_sdmmc_quiescence_contract();
 	check_checked_end_wrappers();
 	check_ram_disk_ownership_contract();
+#ifdef EXO_LD16_RAM_GUARD
+	check_ram_disk_guard();
+#endif
 	check_integrated_platform_observation();
 
 	printf("Exoboot storage quiescence and RAM-disk ownership: PASS\n");

@@ -102,7 +102,7 @@ ifeq ($(EXO_LD16_SD_INPUTS),1)
 ifneq ($(EXO_LD16_SD_TRIAL),1)
 $(error EXO_LD16_SD_INPUTS requires EXO_LD16_SD_TRIAL=1)
 endif
-CUSTOMDEFINES += -DEXO_LD16_SD_INPUTS
+CUSTOMDEFINES += -DEXO_LD16_SD_INPUTS -DEXO_LD16_RAM_GUARD
 endif
 # Active ACTMON is an unqualified, non-confirming diagnostic image only.
 ifeq ($(EXO_ACTMON_DIAG_EXPERIMENTAL),1)

@@ -17,6 +17,9 @@
  */
 
 #include <string.h>
+#ifdef EXO_LD16_RAM_GUARD
+#include <stdint.h>
+#endif
 
 #include "ramdisk.h"
 #include <libs/fatfs/diskio.h>
@@ -28,6 +31,35 @@
 
 static u32 disk_size = 0;
 static bool disk_needs_unmount = false;
+
+#ifdef EXO_LD16_RAM_GUARD
+static u32 disk_guard_generation;
+static bool disk_guard_active;
+
+u32 ram_disk_guard_begin(void)
+{
+	if (disk_guard_active || disk_size || disk_needs_unmount ||
+		disk_guard_generation == UINT32_MAX)
+		return 0;
+
+	disk_guard_active = true;
+	return ++disk_guard_generation;
+}
+
+bool ram_disk_guard_held(u32 ticket)
+{
+	return disk_guard_active && ticket == disk_guard_generation;
+}
+
+bool ram_disk_guard_end(u32 ticket)
+{
+	if (!ram_disk_guard_held(ticket))
+		return false;
+
+	disk_guard_active = false;
+	return true;
+}
+#endif
 
 static bool _ram_disk_range_valid(u32 sector, u32 sector_count)
 {
@@ -44,6 +76,10 @@ int ram_disk_init(void *ram_fs, u32 ramdisk_size)
 {
 	int res = 0;
 
+#ifdef EXO_LD16_RAM_GUARD
+	if (disk_guard_active)
+		return 1;
+#endif
 	if (disk_size || !ramdisk_size || ramdisk_size > RAM_DISK_SZ ||
 		(ramdisk_size & (RAMDISK_SECTOR_SZ - 1)))
 		return 1;

@@ -247,6 +247,20 @@ are refused for the duration of the scan, including checked unmount.
 Each file is hashed synchronously using the Profile14 SE provider and
 a single 64 KiB Nyx buffer. SD operations and SE use are serialized.
 
+The input build also enables `EXO_LD16_RAM_GUARD`. Its per-boot ticket
+blocks re-entry through `ram_disk_init` before the driver changes disk
+metadata. The reader takes the ticket before entering the read-only SD
+transaction and checks it alongside the FAT generation. A clean stop
+releases it after SD retirement. A failure to enter the SD transaction
+returns only the new ticket. Once I/O starts, uncertainty quarantines
+the reader without freeing any ticket. A stale ticket cannot release a
+newer one. The driver refuses to wrap the generation.
+
+This check covers serialized BPMP calls to the RAM disk driver only.
+It cannot reserve memory against another user, DMA, or the chainloader.
+It is absent from the original v2 image at ea974126. The unchanged v2
+wire report makes no claim about the ticket or exclusive DRAM access.
+
 The v2 report appends two 40-byte records to the original fields.
 Each contains a little-endian result and byte count, then the SHA-256
 bytes. Result 0 means no scan, 1 verified, 2 missing, 3 size mismatch,
@@ -256,8 +270,10 @@ owned memory for launch will require fresh verification of those bytes.
 
 With the two input paths available, run `sh tools/check_sd_mount.sh
 "$kernel" "$initrd"` on Linux with OpenSSL development headers. The
-test uses real FatFs on a RAM-backed FAT32 volume, the host SHA provider,
-and the same receipt encoder. The original zero-argument checks need
+test uses real FatFs on a RAM-backed FAT32 volume, the actual RAM disk
+driver, the host SHA provider, and the same receipt encoder. It tries a
+conflicting initialization at each hash call and replaces a ticket in a
+separate fault case. The original zero-argument checks need
 neither private inputs nor OpenSSL.
 
 ## Targeted checks

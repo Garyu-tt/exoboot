@@ -24,6 +24,15 @@
 #define RAMDISK_CLUSTER_SZ 32768
 #define RAMDISK_SECTOR_SZ  512
 
+#ifdef EXO_LD16_RAM_GUARD
+/* Serialized BPMP callers only. Blocks this driver's initialization.
+ * Provides no thread synchronization or ownership of physical memory.
+ * Zero indicates refusal. Tickets are never reused during this boot. */
+u32 ram_disk_guard_begin(void);
+bool ram_disk_guard_held(u32 ticket);
+bool ram_disk_guard_end(u32 ticket);
+#endif
+
 int ram_disk_init(void *ram_fs, u32 ramdisk_size);
 int ram_disk_deinit(void);
 bool ram_disk_is_active(void);

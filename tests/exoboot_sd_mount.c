@@ -15,15 +15,13 @@
 #define SECTORS 131072u
 static u8 disk[SECTORS*512u];
 static unsigned present=1,starts,ends,reads,writes,syncs,fail_sync;
-static unsigned stuck_clock,fail_end,usb_busy,ums,chain,ram_active,emmc_busy;
+static unsigned stuck_clock,fail_end,usb_busy,ums,chain,emmc_busy;
 struct exo_usb_session exo_usb_gadget_session;
 int clock_sdmmc_is_active(u32 id){assert(id==SDMMC_1);return stuck_clock;}
 bool nyx_payload_chainloader_is_inactive(void){return !chain;}
 bool usb_device_gadget_ums_is_active(void){return !!ums;}
 bool usb_device_dma_is_quiesced(void){return !usb_busy;}
-bool ram_disk_is_active(void){return !!ram_active;}
 bool emmc_is_quiesced(void){return !emmc_busy;}
-int ram_disk_deinit(void){assert(0);return 1;}
 int emmc_end_checked(void){assert(0);return 1;}
 struct mock_console gfx_con;
 sdmmc_storage_t emmc_storage;
@@ -52,10 +50,8 @@ int sdmmc_storage_fat_write(u32 a,u32 n,void *p)
 {return sdmmc_storage_write(&sd_storage,a,n,p);}
 int sdmmc_storage_sd_ready(sdmmc_storage_t *s)
 {syncs++;return fail_sync||!present||!s->initialized;}
-int ram_disk_read(u32 a,u32 n,void *p){(void)a;(void)n;(void)p;return 1;}
-int ram_disk_write(u32 a,u32 n,const void *p){(void)a;(void)n;(void)p;return 1;}
-int nx_emmc_bis_read(u32 a,u32 n,void *p){return ram_disk_read(a,n,p);}
-int nx_emmc_bis_write(u32 a,u32 n,void *p){return ram_disk_read(a,n,p);}
+int nx_emmc_bis_read(u32 a,u32 n,void *p){(void)a;(void)n;(void)p;return 1;}
+int nx_emmc_bis_write(u32 a,u32 n,void *p){(void)a;(void)n;(void)p;return 1;}
 void gfx_printf(const char *s,...){(void)s;}
 void *ff_memalloc(UINT n){return malloc(n);}
 void ff_memfree(void *p){free(p);}
@@ -128,7 +124,10 @@ static void ld16_retire(unsigned mode)
     assert(!sd_get_card_mounted() && sd_get_card_initialized() && !sd_is_quiesced());
     assert(sd_fat_begin(&stage.ticket)==1);
     unsigned before=ends, barrier=syncs, written=writes;
-    unsigned *blocker[]={&usb_busy,&ums,&chain,&ram_active,&emmc_busy};
+    assert(!ram_disk_init(NULL,RAMDISK_SECTOR_SZ));
+    assert(exo_ld16_finish_sd(&stage)==EXO_LD16_SD_BUSY && ram_disk_is_active());
+    assert(!ram_disk_deinit());
+    unsigned *blocker[]={&usb_busy,&ums,&chain,&emmc_busy};
     for(unsigned i=0;i<sizeof blocker/sizeof *blocker;++i){
         *blocker[i]=1;
         assert(exo_ld16_finish_sd(&stage)==EXO_LD16_SD_BUSY);
@@ -240,11 +239,14 @@ struct input_provider {
     const char *mode;
     const void *buffer;
     unsigned bytes,calls,failed,completed,oneshot;
+    u32 replacement;
 };
 
 static int input_piece(struct input_provider *p,const void *src,uint32_t n,const char *op)
 {
     assert(!p->failed&&src&&n&&n<=65536&&sd_fat_current(&p->stage->ticket));
+    assert(ram_disk_guard_held(p->stage->ram_ticket));
+    assert(ram_disk_init(NULL,RAMDISK_SECTOR_SZ)!=0&&!ram_disk_is_active());
     if(!p->calls++){
         p->buffer=src;
         const BYTE sector[512]={0};
@@ -252,6 +254,11 @@ static int input_piece(struct input_provider *p,const void *src,uint32_t n,const
         if(!strcmp(p->mode,"stale"))++p->stage->ticket.generation;
         if(!strcmp(p->mode,"dirty"))sd_fs.wflag=1;
         if(!strcmp(p->mode,"fsinfo"))sd_fs.fsi_flag|=1;
+        if(!strcmp(p->mode,"ram-replaced")){
+            assert(ram_disk_guard_end(p->stage->ram_ticket));
+            p->replacement=ram_disk_guard_begin();
+            assert(p->replacement&&p->replacement!=p->stage->ram_ticket);
+        }
     }
     assert(src==p->buffer&&!((uintptr_t)src&63)&&sd_ld16_readonly_active());
     if(!strcmp(p->mode,op)){p->failed=1;return 1;}
@@ -307,6 +314,17 @@ static void test_ld16_inputs(const char *mode,const char *kernel,const char *ini
     assert(p.ctx);
     const struct exo_sha256_stream_ops ops={input_oneshot,input_start,input_update,input_end,&p};
     struct exo_ld16_input_result out[2]={0};
+    const u32 foreign=ram_disk_guard_begin();
+    unsigned activity=reads+writes+starts+ends+syncs;
+    assert(foreign&&!exo_ld16_verify_inputs(&stage,&ops,out));
+    assert(!stage.ram_ticket&&!stage.quarantined&&!sd_ld16_readonly_active());
+    assert(!p.calls&&activity==reads+writes+starts+ends+syncs&&ram_disk_guard_end(foreign));
+    /* A pre-existing reader keeps its fence. Undo just our own acquisition. */
+    assert(sd_ld16_readonly_begin());
+    assert(!exo_ld16_verify_inputs(&stage,&ops,out)&&!stage.ram_ticket&&!stage.quarantined);
+    assert(sd_ld16_readonly_active()&&!p.calls&&activity==reads+writes+starts+ends+syncs);
+    assert(exo_ld16_stop_unmounted_sd()&&sd_ld16_readonly_end());
+    assert(sd_mount()==0&&sd_unmount_checked()==0);
     const unsigned code=!strcmp(mode,"verified")?1:!strcmp(mode,"missing")?2:
         !strcmp(mode,"size")?3:!strcmp(mode,"hash")?4:0;
     fail_sync=!strcmp(mode,"sync");
@@ -318,7 +336,9 @@ static void test_ld16_inputs(const char *mode,const char *kernel,const char *ini
             sd_fs.wflag,sd_fs.fsi_flag);
     assert(writes==written&&ok==(code!=0)&&p.calls);
     if(ok){
-        assert(!stage.ticket.generation&&!stage.quarantined&&ends==retired+1);
+        assert(!stage.ticket.generation&&!stage.quarantined&&ends==retired+2);
+        assert(!stage.ram_ticket&&!ram_disk_init(NULL,RAMDISK_SECTOR_SZ));
+        assert(!ram_disk_deinit());
         assert(!f_volume_occupied("0:")&&sd_is_quiesced()&&!sd_ld16_readonly_active());
         assert(out[0].code==1&&out[0].size==15128968&&!memcmp(out[0].sha256,expected[0],32));
         assert(out[1].code==code&&out[1].size==(code==2?0u:code==3?208u:209u));
@@ -328,6 +348,9 @@ static void test_ld16_inputs(const char *mode,const char *kernel,const char *ini
     }else{
         const struct exo_ld16_input_result empty[2]={0};
         assert(stage.quarantined&&sd_ld16_readonly_active()&&!memcmp(out,empty,sizeof out));
+        assert(!ram_disk_guard_begin()&&stage.ram_ticket);
+        if(p.replacement)assert(p.calls==1&&ram_disk_guard_held(p.replacement));
+        else assert(ram_disk_guard_held(stage.ram_ticket));
         if(!strcmp(mode,"start")||!strcmp(mode,"update")||
            !strcmp(mode,"end")||!strcmp(mode,"oneshot"))assert(p.failed);
         unsigned before=reads+writes+starts+ends+syncs+p.calls;

@@ -15,6 +15,9 @@ extern bool nyx_payload_chainloader_is_inactive(void);
 
 struct exo_ld16_sd_stage {
     struct sd_fat_ticket ticket;
+#ifdef EXO_LD16_RAM_GUARD
+    u32 ram_ticket;
+#endif
     unsigned quarantined;
 };
 
