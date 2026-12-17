@@ -437,6 +437,29 @@ class Client:
                     high_overlap_mask=overlap,se_write_pending=pending,smmu_local_enabled=local,
                     smmu_pages=pages,driver_hold_verified=True,all_dma_verified=False,
                     memory_ownership_verified=False,launch_authorized=False)
+    def ld16_retained(self):
+        """Read the historical rehash of both #1523 inputs held in the Nyx heap.
+
+        The device publishes this receipt after releasing both buffers.
+        It cannot establish a guest memory lease or quiescence of all DMA.
+        """
+        st,version,size,data=self.request(words(0x228,8))
+        if (st,version,size)!=(0,8,92) or not data or len(data)!=92:
+            raise ValueError("invalid LD16 retained input envelope")
+        (schema,sequence,released,samples,elapsed,kernel_size,initramfs_size,
+         kernel,initramfs)=struct.unpack("<7I32s32s",data)
+        _ld16_sd_sequence(sequence)
+        if schema!=8 or not 1<=released<=0xfffffffe:
+            raise ValueError("invalid LD16 retained input identity")
+        if samples!=64 or not 63000<=elapsed<=500000:
+            raise ValueError("invalid LD16 retained sample count or elapsed time")
+        if (("kernel",kernel_size,kernel),("initramfs",initramfs_size,initramfs))!=LD16_SD_INPUTS:
+            raise ValueError("invalid LD16 retained input size or SHA-256")
+        return dict(version=schema,sequence=sequence,released_session=released,samples=samples,
+                    elapsed_us=elapsed,kernel_size=kernel_size,initramfs_size=initramfs_size,
+                    kernel_sha256=kernel.hex(),initramfs_sha256=initramfs.hex(),
+                    retained_verified=True,buffers_released=True,memory_ownership_verified=False,
+                    all_dma_verified=False,launch_authorized=False)
     def pcie_evidence(self):
         st,version,size,data=self.request(words(0x20a))
         if version!=1 or size!=32 or len(data)!=32:
@@ -1098,6 +1121,7 @@ def main():
     s.add_parser("ld16-sio-status",help="read the latest Switch Lite SIO button sample as JSON")
     s.add_parser("ld16-window",help="read the historical guarded memory observations as JSON")
     s.add_parser("ld16-hold",help="read the historical 64-sample software driver hold as JSON")
+    s.add_parser("ld16-retained",help="read the retained kernel and initramfs rehash receipt as JSON")
     s.add_parser("pcie-evidence")
     s.add_parser("pcie-supplies")
     s.add_parser("pcie-readiness")
@@ -1208,6 +1232,9 @@ def main():
         elif a.cmd=="ld16-hold":
             import json
             print(json.dumps(c.ld16_hold(),sort_keys=True))
+        elif a.cmd=="ld16-retained":
+            import json
+            print(json.dumps(c.ld16_retained(),sort_keys=True))
         elif a.cmd=="pcie-evidence":
             import json
             print(json.dumps(c.pcie_evidence(),sort_keys=True))

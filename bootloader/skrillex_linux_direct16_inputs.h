@@ -39,6 +39,11 @@ static const struct exo_ld16_input ld16_inputs[2] = {
     } }
 };
 
+#ifdef EXO_LD16_RETAIN
+#include "../bdk/storage/ld16_hold.h"
+#include "skrillex_linux_direct16_retain.h"
+#endif
+
 static inline int ld16_input_current(const struct exo_ld16_sd_stage *stage)
 {
     return ram_disk_guard_held(stage->ram_ticket) &&
@@ -87,6 +92,9 @@ static inline int ld16_read_input(const struct exo_ld16_sd_stage *stage,
             else
                 rc = ops->partial_update(ops->context, result->sha256, scratch, n);
             if (rc || !ld16_input_current(stage)) return 0;
+#ifdef EXO_LD16_RETAIN
+            if (!ld16_retain_piece(stage->ram_ticket,input,input->size-remaining,scratch,n)) return 0;
+#endif
             remaining -= n;
         }
         result->code = skr_r228_profile13_digest_matches(result->sha256, input->sha256)
@@ -124,6 +132,9 @@ static inline int exo_ld16_verify_inputs(struct exo_ld16_sd_stage *stage,
     }
 #ifdef EXO_LD16_WINDOW
     ld16_observe_window(0, stage->ram_ticket);
+#ifdef EXO_LD16_RETAIN
+    ld16_retain_begin(stage->ram_ticket,ops);
+#endif
 #endif
     if (sd_fat_begin(&stage->ticket) != 1 ||
         !ld16_read_input(stage, ops, &ld16_inputs[0], &result[0]) ||
@@ -148,6 +159,9 @@ static inline int exo_ld16_verify_inputs(struct exo_ld16_sd_stage *stage,
         stage->quarantined = 1;
         return 0;
     }
+#ifdef EXO_LD16_RETAIN
+    ld16_retain_finish();
+#endif
     stage->ram_ticket = 0;
     out[0] = result[0];
     out[1] = result[1];

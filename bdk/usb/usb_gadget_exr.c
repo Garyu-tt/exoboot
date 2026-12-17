@@ -821,6 +821,17 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     case MA_LD16_SD_STATUS:
 #ifdef EXO_LD16_WINDOW
 #ifdef EXO_LD16_HOLD
+#ifdef EXO_LD16_RETAIN
+        if(n==8&&exo_cmd_get(q+4)==LD16_RETAIN_VERSION){
+            if(ld16_stage.quarantined||ld16_stage.ram_ticket||ld16_stage.ticket.generation){
+                *st=ML_DENIED;return 0;
+            }
+            const u32 bytes=ld16_retained_reply(&ld16_copy,&ld16_hold,&ld16_window,&ld16_probe,
+                ld16_results,ld16_release.current,out,MEAPI_MUX_PAYLOAD-12);
+            if(!bytes){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=LD16_RETAIN_VERSION;*b=bytes;return bytes;
+        }
+#endif
         if(n==8&&exo_cmd_get(q+4)==LD16_HOLD_VERSION){
             if(ld16_stage.quarantined||ld16_stage.ram_ticket||ld16_stage.ticket.generation||
                ld16_results[0].code!=LD16_INPUT_VERIFIED||

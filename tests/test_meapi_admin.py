@@ -584,6 +584,58 @@ class Admin(unittest.TestCase):
             client.ld16_hold()
         self.assertEqual(client.request.call_count,2)
 
+    def test_ld16_retained(self):
+        import json
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        kernel="fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+        initramfs="b16de6eb52651e62bd363383c1e5f6d7bc33f9386ee83050fe31d886b6eec85d"
+        for seq,session,elapsed in ((1,1,63000),(42,17,65120),(0xfffffffd,0xfffffffe,500000)):
+            data=words(8,seq,session,64,elapsed,15128968,209)+bytes.fromhex(kernel+initramfs)
+            client.request=Mock(return_value=(0,8,92,data))
+            result=json.loads(json.dumps(client.ld16_retained()))
+            client.request.assert_called_once_with(words(0x228,8))
+            self.assertEqual(result,dict(version=8,sequence=seq,released_session=session,
+                samples=64,elapsed_us=elapsed,kernel_size=15128968,initramfs_size=209,
+                kernel_sha256=kernel,initramfs_sha256=initramfs,retained_verified=True,
+                buffers_released=True,memory_ownership_verified=False,all_dma_verified=False,
+                launch_authorized=False))
+            for name in ("retained_verified","buffers_released"):
+                self.assertIs(result[name],True)
+            for name in ("memory_ownership_verified","launch_authorized","all_dma_verified"):
+                self.assertIs(result[name],False)
+
+    def test_ld16_retained_strict(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        (_,ks,kernel),(_,rs,initramfs)=ma.LD16_SD_INPUTS
+        fields=[8,42,17,64,64000,ks,rs]
+        data=words(*fields)+kernel+initramfs
+        def reject(reply):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_retained()
+            client.request.assert_called_once_with(words(0x228,8))
+        for reply in ((1,8,92,data),(0,7,92,data),(0,8,88,data),(0,7,48,bytes(48)),
+                      (0,8,92,None),(0,8,92,data[:-1]),(0,8,92,data+b"\0")):
+            reject(reply)
+        for index,value in ((0,7),(1,0),(1,0xfffffffe),(1,0xffffffff),(2,0),(2,0xffffffff),
+                            (3,0),(3,63),(3,65),(4,62999),(4,500001),(4,0xffffffff),
+                            (5,0),(5,ks+1),(6,0),(6,rs-1)):
+            bad=fields.copy()
+            bad[index]=value
+            reject((0,8,92,words(*bad)+kernel+initramfs))
+        reject((0,8,92,words(*fields)+initramfs+kernel))
+        for offset in range(28,92):
+            bad=bytearray(data)
+            bad[offset]^=1
+            reject((0,8,92,bytes(bad)))
+        client.request=Mock(side_effect=[(0,8,92,data),ma.CommandRejected(0x228,(2,0,0,b""))])
+        self.assertTrue(client.ld16_retained()["retained_verified"])
+        with self.assertRaises(ma.CommandRejected):
+            client.ld16_retained()
+        self.assertEqual(client.request.call_count,2)
+
     def test_telemetry_read_only_pages(self):
         calls=[]
         def request(body):

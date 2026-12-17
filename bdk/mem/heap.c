@@ -18,6 +18,9 @@
 #include <string.h>
 #include "heap.h"
 #include <gfx_utils.h>
+#if defined(EXO_LD16_RETAIN) && !defined(BDK_MALLOC_NO_DEFRAG)
+#include <memory_map.h>
+#endif
 
 #define HEAP_USED_MAGIC 0x50414548 // "HEAP".
 
@@ -168,6 +171,51 @@ void *malloc(u32 size)
 {
 	return _heap_alloc(size);
 }
+
+#if defined(EXO_LD16_RETAIN) && !defined(BDK_MALLOC_NO_DEFRAG)
+/* The caller excludes all other heap users until this call returns. Walk
+ * the complete first-fit chain before allowing even a split of a free node.
+ * _heap_free can leave last inside a merged block, so never follow it. */
+void *heap_ld16_alloc(u32 bytes)
+{
+	const u32 header = sizeof(hnode_t);
+	const uptr base = (uptr)_heap.start;
+	u32 remaining = IPL_HEAP_SZ - SZ_1M;
+	_Static_assert((sizeof(hnode_t) & (sizeof(hnode_t) - 1)) == 0, "heap alignment");
+	_Static_assert(IPL_HEAP_SZ > SZ_1M + sizeof(hnode_t), "LD16 heap reserve");
+	if (!bytes || bytes > remaining - header || base != (uptr)IPL_HEAP_START ||
+	    (base & (header - 1)) || base > (uptr)-1 - IPL_HEAP_SZ)
+		return NULL;
+
+	const u32 need = ALIGN(bytes, header);
+	uptr cursor = base;
+	const hnode_t *prev = NULL;
+	bool reuse = false;
+	for (const hnode_t *node = _heap.first; node; node = node->next)
+	{
+		if ((uptr)node != cursor || remaining < header)
+			return NULL;
+		remaining -= header;
+		if (node->prev != prev || (node->used && node->used != HEAP_USED_MAGIC) ||
+		    !node->size || (node->size & (header - 1)) || node->size > remaining)
+			return NULL;
+		if (!node->used && node->size >= need)
+			reuse = true;
+		remaining -= node->size;
+		cursor += header + node->size;
+		prev = node;
+	}
+
+	/* A stale last is still inside the validated span. A pointer beyond
+	 * it can indicate a severed chain and must prevent a tail allocation. */
+	if (prev ? ((uptr)_heap.last < base || (uptr)_heap.last >= cursor ||
+	            ((uptr)_heap.last & (header - 1))) : _heap.last != NULL)
+		return NULL;
+	if (!reuse && (remaining < header || need > remaining - header))
+		return NULL;
+	return _heap_alloc(need);
+}
+#endif
 
 void *zalloc(u32 size)
 {

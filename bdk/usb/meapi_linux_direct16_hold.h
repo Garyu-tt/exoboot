@@ -45,6 +45,10 @@ static inline int ld16_hold_run(struct ld16_hold *saved, const struct ld16_windo
         h.last_us=now;
         ++h.samples;
     }
+#ifdef EXO_LD16_RETAIN
+    if (valid && h.samples==LD16_HOLD_SAMPLES && !ld16_retain_recheck(ticket,ops->idle))
+        return 0;
+#endif
     if (!ld16_drivers_pinned(ticket) || ops->idle()!=1 || !ld16_drivers_unpin(ticket))
         return 0;
     if (valid && h.samples==LD16_HOLD_SAMPLES) *saved=h;
@@ -69,4 +73,26 @@ static inline size_t ld16_hold_reply(const struct ld16_hold *h, const struct ld1
     for (unsigned i=0;i<sizeof fields/4;++i) exo_cmd_put(out+4*i,fields[i]);
     return sizeof fields;
 }
+#ifdef EXO_LD16_RETAIN
+enum { LD16_RETAIN_VERSION=8, LD16_RETAIN_BYTES=92 };
+static inline size_t ld16_retained_reply(const struct ld16_retention *c,
+    const struct ld16_hold *h,const struct ld16_window *w,const struct ld16_sd_probe *probe,
+    const struct exo_ld16_input_result results[2],uint32_t current,uint8_t *out,size_t cap)
+{
+    uint8_t tmp[LD16_SD_INPUT_BYTES];
+    if (!out || cap<LD16_RETAIN_BYTES || !c || !h || !c->ticket || c->ticket!=h->ticket ||
+        c->checked!=1 || c->released!=1 || c->allocation || c->ops || c->data[0] || c->data[1] ||
+        !ld16_hold_reply(h,w,probe,current,tmp,sizeof tmp) ||
+        !ld16_sd_input_report(probe,current,results,tmp,sizeof tmp)) return 0;
+    for (unsigned i=0;i<2;++i)
+        if (results[i].code!=LD16_INPUT_VERIFIED || c->copied[i]!=results[i].size ||
+            !skr_r228_profile13_digest_matches(c->digest[i],results[i].sha256)) return 0;
+    const uint32_t fields[]={LD16_RETAIN_VERSION,probe->sequence,probe->session,h->samples,
+        h->last_us-h->first_us,c->copied[0],c->copied[1]};
+    _Static_assert(sizeof fields+sizeof c->digest==LD16_RETAIN_BYTES,"retention receipt size");
+    for (unsigned i=0;i<sizeof fields/4;++i) exo_cmd_put(out+4*i,fields[i]);
+    memcpy(out+sizeof fields,c->digest,sizeof c->digest);
+    return LD16_RETAIN_BYTES;
+}
+#endif
 #endif

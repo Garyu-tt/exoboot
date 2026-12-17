@@ -184,6 +184,15 @@ static void ld16_retire(unsigned mode)
 }
 
 #ifdef TEST_LD16_INPUTS
+#ifdef EXO_LD16_RETAIN
+static int no_space,corrupt_copy,fail_recheck;
+static unsigned rechecks;
+static void *heap_ld16_alloc(u32 bytes)
+{
+    assert(bytes==15129343 && sd_ld16_readonly_active() && !sd_fs.open_handles);
+    return no_space?NULL:malloc(bytes);
+}
+#endif
 #include "../bootloader/skrillex_linux_direct16_inputs.h"
 #include "../bdk/usb/meapi_linux_direct16_sd.h"
 #include "../bdk/usb/meapi_linux_direct16_window.h"
@@ -203,6 +212,14 @@ static int idle_hold(void){
 static int sample_hold(u32 ticket,struct ld16_window_point *sample)
 {
     ++hold_calls;
+#ifdef EXO_LD16_RETAIN
+    if (!no_space) {
+        assert(ld16_copy.ticket==ticket && ld16_copy.allocation && !ld16_copy.checked);
+        assert(ld16_copy.copied[0]==15128968 && ld16_copy.copied[1]==209);
+        if (corrupt_copy && hold_calls==64)
+            ld16_copy.data[corrupt_copy-1][ld16_copy.copied[corrupt_copy-1]-1]^=1;
+    }
+#endif
     const unsigned activity=starts+ends+reads+writes+syncs;
     struct sd_fat_ticket other={0};
     assert(ld16_drivers_pinned(ticket)&&!ld16_drivers_pin(ticket));
@@ -304,6 +321,27 @@ static void check_input_wire(struct exo_ld16_input_result results[2])
         assert(exo_usb_stopping(&exo_usb_gadget_session,EXO_USB_PASSIVE));
         assert(exo_usb_release(&exo_usb_gadget_session,EXO_USB_PASSIVE));
         puts("LD16 driver hold: 64 exclusion probes, timer wrap, aggregates, stale ticket PASS");
+#ifdef EXO_LD16_RETAIN
+        const unsigned good=!no_space&&!corrupt_copy;
+        assert(ld16_copy.checked==good && ld16_copy.released==!no_space);
+        assert(!ld16_copy.ops && !ld16_copy.data[0] && !ld16_copy.data[1] && !ld16_copy.allocation);
+        assert(rechecks==(no_space?0:corrupt_copy==1?1:2));
+        struct ld16_retention r=ld16_copy;
+#define RECEIPT(s,n) ld16_retained_reply(&r,&hold,&window,&p,results,s,wire,n)
+        assert(!RECEIPT(3,92) && !RECEIPT(2,91));
+        assert(RECEIPT(2,92)==(good?92:0));
+        if (good) {
+            const u32 header[]={8,70,1,64,63000,15128968,209};
+            for(unsigned i=0;i<7;++i)assert(exo_cmd_get(wire+4*i)==header[i]);
+            for(unsigned i=0;i<2;++i)assert(!memcmp(wire+28+32*i,results[i].sha256,32));
+            r.released=0;assert(!RECEIPT(2,92));r=ld16_copy;
+            ++r.ticket;assert(!RECEIPT(2,92));r=ld16_copy;
+            --r.copied[0];assert(!RECEIPT(2,92));r=ld16_copy;
+            r.digest[1][0]^=1;assert(!RECEIPT(2,92));
+            puts("LD16 retained both inputs through SD retirement and 64 samples, SHA after hold PASS");
+        }
+#undef RECEIPT
+#endif
     } else {
         assert(hold_calls==(hold_short?7u:0u));
         assert(!ld16_hold_reply(&hold,&window,&p,2,wire,sizeof wire));
@@ -412,6 +450,18 @@ static int input_oneshot(void *ctx,void *hash,const void *src,uint32_t n)
 {
     struct input_provider *p=ctx;
     unsigned len=0;
+#ifdef EXO_LD16_RETAIN
+    if (p->oneshot) {
+        assert(rechecks<2 && ld16_drivers_pinned(p->stage->ram_ticket) && idle_hold());
+        assert(!sd_fs.open_handles && !f_volume_occupied("0:") && hold_calls==64);
+        assert(src==ld16_copy.data[rechecks] && n==ld16_inputs[rechecks].size &&
+            !((uintptr_t)src&63u));
+        ++rechecks;
+        if (fail_recheck) return 1;
+        assert(EVP_Digest(src,n,hash,&len,EVP_sha256(),NULL)==1 && len==32);
+        return 0;
+    }
+#endif
     assert(p->completed&&!p->oneshot&&n==209);
     assert(EVP_DigestInit_ex(p->ctx,EVP_sha256(),NULL)==1);
     if(input_piece(p,src,n,"oneshot"))return 1;
@@ -450,6 +500,12 @@ static void test_ld16_inputs(const char *mode,const char *kernel,const char *ini
     hold_busy=!strcmp(mode,"hold-busy");
     hold_short=!strcmp(mode,"hold-short");
     if(hold_short)code=1;
+#ifdef EXO_LD16_RETAIN
+    corrupt_copy=!strcmp(mode,"retain-kernel")?1:!strcmp(mode,"retain-initrd")?2:0;
+    no_space=!strcmp(mode,"retain-full");
+    fail_recheck=!strcmp(mode,"retain-provider");
+    if(corrupt_copy||no_space)code=1;
+#endif
 #endif
     fail_sync=!strcmp(mode,"sync");
     fail_end=!strcmp(mode,"retire");
@@ -473,8 +529,15 @@ static void test_ld16_inputs(const char *mode,const char *kernel,const char *ini
         const struct exo_ld16_input_result empty[2]={0};
         assert(stage.quarantined&&sd_ld16_readonly_active()&&!memcmp(out,empty,sizeof out));
 #ifdef EXO_LD16_HOLD
-        if(hold_busy){
-            assert(window.samples==2&&hold_calls==17&&!hold.samples);
+        if(hold_busy
+#ifdef EXO_LD16_RETAIN
+           || fail_recheck
+#endif
+        ){
+            assert(window.samples==2&&hold_calls==(hold_busy?17u:64u)&&!hold.samples);
+#ifdef EXO_LD16_RETAIN
+            assert(ld16_copy.allocation && !ld16_copy.released && !ld16_copy.checked);
+#endif
             assert(ld16_drivers_pinned(stage.ram_ticket));
             assert(!sd_ld16_readonly_end()&&!ram_disk_guard_end(stage.ram_ticket));
         }else

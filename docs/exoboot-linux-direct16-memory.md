@@ -393,3 +393,28 @@ done
 The tests enumerate aligned blocks, exercise missing or inconsistent receipts,
 and verify that simulated busy peripherals veto the plan without any storage
 teardown. None of these tests accesses physical DRAM or starts a guest.
+
+## LD16 retained input check on a held trial
+
+Add `EXO_LD16_RETAIN=1` to the hold build. The serialized reader validates
+the Nyx heap chain before allocating a single block and leaves 1 MiB free
+at the end of the heap. It copies each verified-length chunk of the two
+fixed files while streaming. No second file read is needed. Allocation
+refusal leaves the ordinary streaming test available.
+
+After SD retirement and the 64th observation, while the same driver pin is
+held, the Profile14 synchronous SE hash provider rechecks both copies. This
+uses the SE after the measured interval. A provider failure quarantines
+the pin and allocation. A digest mismatch with clean completion suppresses
+the receipt. The normal path frees the original allocation before USB returns.
+
+Authenticated `ld16-retained` (selector 8) returns seven little-endian words
+and two binary SHA-256 digests. The words are version, trial sequence,
+released session, sample count, elapsed sample time in microseconds and the
+two exact file lengths. The 92-byte receipt binds to the v2 and v7 records
+and expires with the session. It confirms content at recheck time only.
+The buffers cannot serve as a live A57 handoff or a DMA exclusion grant.
+
+Use `sh tools/check_sd_mount.sh KERNEL INITRAMFS` for the positive case,
+the two last-byte corruptions, allocation denial and provider failure.
+The separate 32-bit heap fixture is documented in tests/exoboot_ld16_heap.c.

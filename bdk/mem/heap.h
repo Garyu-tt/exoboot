@@ -46,6 +46,10 @@ typedef struct
 
 void heap_init(void *base);
 void heap_set(heap_t *heap);
+#if defined(EXO_LD16_RETAIN) && !defined(BDK_MALLOC_NO_DEFRAG)
+/* Serialized Nyx allocation. Release the returned pointer with free(). */
+void *heap_ld16_alloc(u32 bytes);
+#endif
 void *malloc(u32 size);
 void *calloc(u32 num, u32 size);
 void *zalloc(u32 size);

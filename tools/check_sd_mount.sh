@@ -4,7 +4,7 @@ input_flags=
 input_libs=
 case $# in
     0) ;;
-    2) input_flags="-DTEST_LD16_INPUTS -DEXO_LD16_SD_INPUTS -DEXO_LD16_RAM_GUARD -DEXO_LD16_WINDOW -DEXO_LD16_HOLD"; input_libs=-lcrypto ;;
+    2) input_flags="-DTEST_LD16_INPUTS -DEXO_LD16_SD_INPUTS -DEXO_LD16_RAM_GUARD -DEXO_LD16_WINDOW -DEXO_LD16_HOLD -DEXO_LD16_RETAIN"; input_libs=-lcrypto ;;
     *) echo "Usage: $0 [KERNEL INITRAMFS]" >&2; exit 2 ;;
 esac
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -23,7 +23,7 @@ for mode in 1 2 3 4 5 6 7 8; do
     ${RUNNER:-} "$tmp/test" "$mode"
 done
 if [ "$#" -eq 2 ]; then
-    for mode in verified missing size hash start update end oneshot stale dirty fsinfo sync retire ram-replaced hold-busy hold-short; do
+    for mode in verified missing size hash start update end oneshot stale dirty fsinfo sync retire ram-replaced hold-busy hold-short retain-kernel retain-initrd retain-full retain-provider; do
         ${RUNNER:-} "$tmp/test" "$mode" "$1" "$2"
     done
 fi
