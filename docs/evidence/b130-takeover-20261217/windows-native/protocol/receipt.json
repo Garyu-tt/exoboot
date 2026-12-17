@@ -1,0 +1,26 @@
+{
+    "State":  "Passed",
+    "Suite":  "Protocol",
+    "Executable":  "ExobootProtocolTests.exe",
+    "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\ExobootProtocolTests.exe",
+    "SHA256":  "efbf1fb4abe8ab549fd5b994db4864be3583a79432ffec622ebf6510b22a1bb3",
+    "ManifestSHA256":  "9fd5b65b7b2283e05637e144b2f056e6152f7dc94406a95da367b339b16e1ccc",
+    "Host":  "DESKTOP-PUHG2PP",
+    "OS":  "Microsoft Windows NT 10.0.26300.0",
+    "OS64Bit":  true,
+    "PowerShell":  "5.1.26100.10248",
+    "Fixtures":  [
+
+                 ],
+    "MainApplicationLaunched":  false,
+    "ExecutionContract":  "Reviewed synthetic fixture only; no USB, owner keys or ordinary settings",
+    "PID":  5984,
+    "StartTicks":  "639331364110809533",
+    "StartedUtc":  "2026-12-17T20:33:31.0809533Z",
+    "Arguments":  "",
+    "ExitCode":  0,
+    "TimedOut":  false,
+    "Stdout":  "MEAPI protocol: 910 checks passed\r\n",
+    "Stderr":  "",
+    "DurationMilliseconds":  52
+}

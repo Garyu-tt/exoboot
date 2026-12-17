@@ -1,0 +1,255 @@
+﻿{
+    "schema":  "exoboot.b130.windows-gui.snapshot.v1",
+    "label":  "home-restored",
+    "time_utc":  "2026-12-17T20:48:20.7538028Z",
+    "launch":  {
+                   "PID":  25576,
+                   "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\ExobootCompanion.exe",
+                   "StartTicks":  "639331370259457596",
+                   "HWND":  26545288,
+                   "Arguments":  "--offline --offline-profile b130-cab492",
+                   "SHA256":  "40fafdb528c7a19f1043f588f1309f35b8c122ac2a7e132f74fc6004fedaeaca",
+                   "Profile":  "C:\\Users\\mIrbI\\AppData\\Local\\ExobootCompanion-QA-b130-cab492",
+                   "StartedUTC":  "2026-12-17T20:43:45.9822612Z"
+               },
+    "window_name":  "Exoboot Companion",
+    "window_class":  "ExobootCompanion.NativeWindow",
+    "window_bounds":  "222,15,1475,1000",
+    "capture_bounds":  [
+                           230,
+                           23,
+                           1459,
+                           984
+                       ],
+    "dpi":  [
+                120,
+                120
+            ],
+    "ownership":  [
+                      {
+                          "X":  232,
+                          "Y":  25,
+                          "ProcessId":  25576
+                      },
+                      {
+                          "X":  232,
+                          "Y":  515,
+                          "ProcessId":  25576
+                      },
+                      {
+                          "X":  232,
+                          "Y":  1004,
+                          "ProcessId":  25576
+                      },
+                      {
+                          "X":  960,
+                          "Y":  25,
+                          "ProcessId":  25576
+                      },
+                      {
+                          "X":  960,
+                          "Y":  515,
+                          "ProcessId":  25576
+                      },
+                      {
+                          "X":  960,
+                          "Y":  1004,
+                          "ProcessId":  25576
+                      },
+                      {
+                          "X":  1686,
+                          "Y":  25,
+                          "ProcessId":  25576
+                      },
+                      {
+                          "X":  1686,
+                          "Y":  515,
+                          "ProcessId":  25576
+                      },
+                      {
+                          "X":  1686,
+                          "Y":  1004,
+                          "ProcessId":  25576
+                      }
+                  ],
+    "provider_count":  40,
+    "initial_provider_failure":  "System.Management.Automation.MethodInvocationException: Исключение при вызове \"RegisterClientSideProviders\" с \"1\" аргументами: \"Ссылка на объект не указывает на экземпляр объекта.\" ---\u003e System.NullReferenceException: Ссылка на объект не указывает на экземпляр объекта.\r\n   в MS.Internal.Automation.ProxyManager.LoadDefaultProxies()\r\n   в MS.Internal.Automation.ProxyManager.RegisterWindowHandlers(ClientSideProviderDescription[] proxyInfo)\r\n   в CallSite.Target(Closure , CallSite , Type , Object )\r\n   --- Конец трассировки внутреннего стека исключений ---\r\n   в System.Management.Automation.ExceptionHandlingOps.CheckActionPreference(FunctionContext funcContext, Exception exception)\r\n   в System.Management.Automation.Interpreter.ActionCallInstruction`2.Run(InterpretedFrame frame)\r\n   в System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)\r\n   в System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)",
+    "focused":  {
+                    "ProcessId":  25576,
+                    "Name":  "Развернуть",
+                    "Id":  "9002"
+                },
+    "visible":  [
+                    {
+                        "Id":  "1050",
+                        "Name":  "Главная — открыт",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  true,
+                        "Rect":  "240,75,125,175",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    },
+                    {
+                        "Id":  "1051",
+                        "Name":  "Загрузка",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  true,
+                        "Rect":  "240,258,125,175",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    },
+                    {
+                        "Id":  "1052",
+                        "Name":  "Устройство",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  true,
+                        "Rect":  "240,442,125,175",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    },
+                    {
+                        "Id":  "1053",
+                        "Name":  "Подключения",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  true,
+                        "Rect":  "240,625,125,175",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    },
+                    {
+                        "Id":  "1054",
+                        "Name":  "Настройки",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  true,
+                        "Rect":  "240,808,125,175",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    },
+                    {
+                        "Id":  "9000",
+                        "Name":  "Назад",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  true,
+                        "Rect":  "287,24,40,37",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    },
+                    {
+                        "Id":  "9001",
+                        "Name":  "Свернуть",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  true,
+                        "Rect":  "1554,24,45,37",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    },
+                    {
+                        "Id":  "9002",
+                        "Name":  "Развернуть",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  true,
+                        "Rect":  "1599,24,45,37",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    },
+                    {
+                        "Id":  "9003",
+                        "Name":  "Закрыть",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  true,
+                        "Rect":  "1644,24,45,37",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    },
+                    {
+                        "Id":  "9004",
+                        "Name":  "Быстрые настройки Zephyr",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  true,
+                        "Rect":  "240,24,42,37",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    },
+                    {
+                        "Id":  "9005",
+                        "Name":  "Wi-Fi — состояние радио не получено",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  true,
+                        "Rect":  "332,24,37,37",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    },
+                    {
+                        "Id":  "9006",
+                        "Name":  "Bluetooth — состояние радио не получено",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  true,
+                        "Rect":  "370,24,37,37",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    },
+                    {
+                        "Id":  "9007",
+                        "Name":  "IPMI — сведения о сеансе шлюза",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  true,
+                        "Rect":  "407,24,37,37",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    },
+                    {
+                        "Id":  "9008",
+                        "Name":  "Заряд: недоступно. Напряжение: недоступно. Температура: недоступно. Часы ПК: 22:48",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  true,
+                        "Rect":  "1207,24,346,37",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    },
+                    {
+                        "Id":  "2000",
+                        "Name":  "Подключить",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  true,
+                        "Rect":  "1439,220,220,50",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    },
+                    {
+                        "Id":  "2001",
+                        "Name":  "Обновить данные",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  false,
+                        "Rect":  "405,905,619,50",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    },
+                    {
+                        "Id":  "2002",
+                        "Name":  "Диагностика",
+                        "Type":  "ControlType.Button",
+                        "Enabled":  true,
+                        "Rect":  "1039,905,619,50",
+                        "Patterns":  [
+                                         "InvokePatternIdentifiers.Pattern"
+                                     ]
+                    }
+                ],
+    "image_sha256":  "aec8862cba762df8aa2b1956c6ff6a65ec6a9306aea263a77a3eb9cbcad7876a"
+}

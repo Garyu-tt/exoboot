@@ -1,0 +1,10 @@
+test_approved_unchanged_files_pass_without_rewriting_record (gate_regression.ReviewGateTests.test_approved_unchanged_files_pass_without_rewriting_record) ... ok
+test_changed_file_fails_without_rewriting_record (gate_regression.ReviewGateTests.test_changed_file_fails_without_rewriting_record) ... ok
+test_digest_uses_one_canonical_order_for_both_path_flavours (gate_regression.ReviewGateTests.test_digest_uses_one_canonical_order_for_both_path_flavours) ... ok
+test_missing_record_fails_without_creating_one (gate_regression.ReviewGateTests.test_missing_record_fails_without_creating_one) ... ok
+test_unapproved_record_fails (gate_regression.ReviewGateTests.test_unapproved_record_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.009s
+
+OK

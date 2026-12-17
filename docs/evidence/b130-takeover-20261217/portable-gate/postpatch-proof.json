@@ -1,0 +1,29 @@
+{
+  "regression_tests": 5,
+  "regression_pass": true,
+  "legacy_negative_control_rejected": true,
+  "legacy_failure_count": 2,
+  "legacy_error_count": 1,
+  "file_count": 113,
+  "changed_product_inputs": [
+    "scripts/review_gate.py"
+  ],
+  "unchanged_product_inputs": 112,
+  "fixed_digest_by_path_flavour": {
+    "PurePosixPath": "e990ace6a81e38b5aa101b3c2b22fa3fc9d0ab0040fdf1d3e621c099fd567122",
+    "PureWindowsPath": "e990ace6a81e38b5aa101b3c2b22fa3fc9d0ab0040fdf1d3e621c099fd567122"
+  },
+  "old_gate_check": {
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Source changed after R20 review. Review the change before compilation.\n"
+  },
+  "old_gate_byte_unchanged": true,
+  "gate_sha256": "e13277c60f2b36e2c1fc22c3760babd3dce2e55e851fd3f18b8afbef31a8f5e5",
+  "script_sha256": "997fe570f172d1cc9740b6222362d56acda99363fd2e681cbc74bcd9ffb71e9b",
+  "test_sha256": "a67aceb20c5565d905c7afeabde7e69b9ed9778030a8c95aac4d01c16252436e",
+  "regression_location_outside_product_trees": true,
+  "ci_workflow": ".github/workflows/exoboot-meapi-web.yml",
+  "compiler_invoked": false,
+  "windows_checkout_modified": false
+}

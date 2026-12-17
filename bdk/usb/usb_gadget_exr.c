@@ -350,6 +350,8 @@ static u8 *admin_image;
 static bool admin_pointer;
 static struct meapi_pad admin_pad;
 static u32 admin_pointer_samples;
+static size_t (*admin_interface)(u32,const u8 *,size_t,u8 *,size_t,int);
+static void (*admin_interface_disconnected)(u32);
 static u32 (*admin_route)(void);
 static u32 (*admin_telemetry_snapshot)(u32,u32,u32,u8 *,u32);
 static u32 (*admin_telemetry_history)(u32,u32,u32,u32,u8 *,u32);
@@ -805,8 +807,14 @@ void exo_usb_admin_set_ui(u32 (*route)(void),bool (*power_allowed)(void))
 {
     admin_route=route;admin_power_allowed=power_allowed;
 }
+void exo_usb_admin_set_interface(size_t (*exchange)(u32,const u8 *,size_t,u8 *,size_t,int),
+    void (*disconnected)(u32))
+{
+    admin_interface=exchange;admin_interface_disconnected=disconnected;
+}
 static void admin_drop(void)
 {
+    if(admin_interface_disconnected)admin_interface_disconnected(admin_gen);
 #ifdef EXO_R228_PROFILE14_LAB
     exo_usb_linux_direct14_assets_drop();
 #endif
@@ -1157,6 +1165,26 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
             *st=ML_OK;*a=version;*b=bytes;return bytes;
         }break;
 #endif
+    case MA_INTERFACE:
+        if(n>=12&&n<=MA_MAX_BODY&&admin_interface&&admin_assets_idle()){
+#ifdef EXO_LD16_SD_INPUTS
+            /* The owner may tick a preview or repaint even on a read. Keep
+             * the retained-memory/quarantine boundary before that callback. */
+            if(ld16_stage.quarantined||ld16_stage.ram_ticket||ld16_stage.ticket.generation){
+                *st=ML_DENIED;return 0;
+            }
+#endif
+            /* Decode/copy before reply writes: packet and output may alias.
+             * Other SD/activation owners keep exclusive mutation access. */
+            u8 request[MA_MAX_BODY];memcpy(request,q,n);
+            int writable=!admin_image&&!admin_pending&&!admin_ready;
+            /* The interface owner also applies its live frontend gate. The
+             * power gate additionally rejects unsaved settings, which would
+             * incorrectly block a second scalar edit in this transaction. */
+            size_t bytes=admin_interface(gen,request,n,out,MEAPI_MUX_PAYLOAD-12,writable);
+            if(bytes&&bytes<=MEAPI_MUX_PAYLOAD-12){*st=ML_OK;*a=1;*b=bytes;return bytes;}
+            *st=ML_DENIED;
+        }break;
     case MA_TELEMETRY_SNAPSHOT:
         if(n==4||(n==8&&(exo_cmd_get(q+4)==2||exo_cmd_get(q+4)==3))||
            (n==16&&exo_cmd_get(q+4)==4)){

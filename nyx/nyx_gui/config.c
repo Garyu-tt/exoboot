@@ -21,6 +21,7 @@
 #include <exo_ui_theme.h>
 
 #include "config.h"
+#include "interface_owner.h"
 #include <libs/fatfs/ff.h>
 #include <storage/config_commit.h>
 
@@ -50,6 +51,7 @@ void set_default_configuration()
 
 void set_nyx_default_configuration()
 {
+	exo_interface_config_reset();
 	n_cfg.theme_bg       = EXO_THEME_LEGACY_BG;
 	n_cfg.theme_color    = EXO_THEME_LEGACY_HUE;
 	n_cfg.entries_5_col  = 0;
@@ -264,6 +266,7 @@ int create_nyx_config_entry(bool force_unmount)
 	itoa(n_cfg.bpmp_clock, lbuf, 10);
 	puts_failed |= f_puts(lbuf, &fp) < 0;
 
+	puts_failed |= exo_interface_config_write(&fp);
 	puts_failed |= f_puts("\n", &fp) < 0;
 
 	int write_failed = f_error(&fp);

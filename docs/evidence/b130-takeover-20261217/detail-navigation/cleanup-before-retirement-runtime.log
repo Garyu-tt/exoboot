@@ -1,0 +1,1 @@
+detail-test: /workspace/scratch/cab492c50379/exoboot-integration/tests/exoboot_detail_navigation.c:125: exo_theme_editor_cleanup: Assertion `exo_details[i].win!=obj' failed.

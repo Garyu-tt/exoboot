@@ -21,6 +21,7 @@
 #include <string.h>
 
 #include <bdk.h>
+#include <storage/ld16_hold.h>
 
 #include "hos.h"
 #include "../config.h"
@@ -333,6 +334,9 @@ typedef struct _tsec_keys_t
 
 int hos_keygen(pkg1_eks_t *eks, u32 mkey, tsec_ctxt_t *tsec_ctxt)
 {
+	if (ld16_drivers_blocked())
+		return 1;
+
 	u32 retries = 0;
 	bool use_tsec = false;
 	tsec_keys_t tsec_keys;
@@ -377,6 +381,8 @@ int hos_keygen(pkg1_eks_t *eks, u32 mkey, tsec_ctxt_t *tsec_ctxt)
 
 		// Prepare smmu tsec page for 6.2.0.
 		u8 *tsec_paged = (u8 *)smmu_page_zalloc(3);
+		if (!tsec_paged)
+			return 1;
 		memcpy(tsec_paged, (void *)tsec_ctxt->fw, tsec_ctxt->size);
 		tsec_ctxt->fw = tsec_paged;
 	}

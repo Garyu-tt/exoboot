@@ -1,0 +1,26 @@
+{
+    "State":  "Passed",
+    "Suite":  "Zephyr",
+    "Executable":  "ExobootZephyrTests.exe",
+    "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\ExobootZephyrTests.exe",
+    "SHA256":  "76ff14bf53dc65f38163dc597af3cef35c5134ba51cecb9cfc6aeefe9211c326",
+    "ManifestSHA256":  "9fd5b65b7b2283e05637e144b2f056e6152f7dc94406a95da367b339b16e1ccc",
+    "Host":  "DESKTOP-PUHG2PP",
+    "OS":  "Microsoft Windows NT 10.0.26300.0",
+    "OS64Bit":  true,
+    "PowerShell":  "5.1.26100.10248",
+    "Fixtures":  [
+
+                 ],
+    "MainApplicationLaunched":  false,
+    "ExecutionContract":  "Reviewed synthetic fixture only; no USB, owner keys or ordinary settings",
+    "PID":  25480,
+    "StartTicks":  "639331364712572136",
+    "StartedUtc":  "2026-12-17T20:34:31.2572136Z",
+    "Arguments":  "",
+    "ExitCode":  0,
+    "TimedOut":  false,
+    "Stdout":  "Zephyr shared adapter: 1354 checks passed (synthetic OS host only)\r\n",
+    "Stderr":  "",
+    "DurationMilliseconds":  75
+}

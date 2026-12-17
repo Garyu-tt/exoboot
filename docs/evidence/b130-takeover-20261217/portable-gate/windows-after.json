@@ -1,0 +1,38 @@
+﻿{
+    "schema":  "exoboot.b130.portable-gate.windows-after.v1",
+    "time_utc":  "2026-12-17T21:12:04.0751479Z",
+    "head":  "a9744aa550aa0d7c1b0122ca19d1cd995f9fa2c0",
+    "python":  "Python 3.14.5",
+    "status":  "PASS",
+    "gate_check":  {
+                       "Arguments":  [
+                                         "-B",
+                                         "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\exoboot\\tools\\exoboot\\companion\\scripts\\review_gate.py",
+                                         "--check"
+                                     ],
+                       "PID":  15064,
+                       "ExitCode":  0,
+                       "Stdout":  "R20 content digest verified: e990ace6a81e38b5aa101b3c2b22fa3fc9d0ab0040fdf1d3e621c099fd567122\r\n",
+                       "Stderr":  ""
+                   },
+    "regression":  {
+                       "Arguments":  [
+                                         "-B",
+                                         "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\exoboot\\tools\\exoboot\\tests\\test_companion_review_gate.py"
+                                     ],
+                       "PID":  7960,
+                       "ExitCode":  0,
+                       "Stdout":  "",
+                       "Stderr":  ".....\r\n----------------------------------------------------------------------\r\nRan 5 tests in 0.052s\r\n\r\nOK\r\n"
+                   },
+    "source_sha256":  "e990ace6a81e38b5aa101b3c2b22fa3fc9d0ab0040fdf1d3e621c099fd567122",
+    "gate_script_sha256":  "997fe570f172d1cc9740b6222362d56acda99363fd2e681cbc74bcd9ffb71e9b",
+    "r20_sha256":  "9e19291500c6a6a16600882bcba8b5243dadec17769a59eb3a47937986d9a77a",
+    "source_freeze_sha256":  "52f9d2f927048ffc4ee945a21b7732a5759527f3cbb029467a282ff5892fffdd",
+    "git_status":  [
+
+                   ],
+    "compiler_invoked":  false,
+    "native_pe_reexecuted":  false,
+    "device_io":  false
+}

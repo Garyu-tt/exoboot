@@ -2,6 +2,7 @@
 import queue,threading,time
 from meapi_kvm_pad import BUTTONS,STICKS
 from meapi_kvm_power import ACTIONS
+from meapi_interface import InterfaceBroker
 
 BROWSER_TTL=1.5
 
@@ -37,7 +38,10 @@ class SessionState:
         self.lock=threading.Lock();self.epoch=0;self.online=False;self.visible=False;self.keyboard_armed=False
         self.commands=commands;self.frames=frames;self.pad=pad;self.power=power;self.view=view
         self.browser_owner=None;self.browser_until=0;self.browser_input=False
-        if self.view:self.view.control_session=self
+        self.interface=InterfaceBroker()
+        if self.view:
+            self.view.control_session=self
+            self.view.interface=self.interface
     def _release_browser(self):
         self.browser_owner=None;self.browser_until=0
         drain(self.commands)
@@ -94,6 +98,7 @@ class SessionState:
     def reset(self):
         with self.lock:
             self.epoch+=1;self.online=False;self.visible=False;self.keyboard_armed=False
+            self.interface.reset(self.epoch)
             self._release_browser();self.browser_input=False
             drain(self.commands);drain(self.frames)
             if self.pad:self.pad.enable(False)

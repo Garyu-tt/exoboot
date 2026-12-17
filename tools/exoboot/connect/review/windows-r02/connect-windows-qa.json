@@ -1,0 +1,312 @@
+{
+  "schema": 1,
+  "date": "2026-12-17",
+  "status": "BASELINE_OFFLINE_POPUP_PASS_NORMAL_STARTUP_PASS_TRAY_GEOMETRY_GUARD",
+  "final_candidate": {
+    "attempt": "attempt05",
+    "name": "ExobootConnect.exe",
+    "bytes": 1470976,
+    "sha256": "ba5804546a9bd42b3900e30f444229b8f6a08d9e82219d41a5ff36ca9dfcc851",
+    "source_app_sha256": "f8ff8ee52e3f026f67bbae10dfe814e72a567ed38a5f7a66b81eb274263cc915",
+    "r20_gate_sha256": "c12568163efe5cc3ed9a536cd20192498698df71a9074805ff0a19d5d93e88bb",
+    "independent_builds": [
+      "attempt05",
+      "attempt06"
+    ],
+    "independent_builds_byte_identical": true,
+    "arguments": [
+      "--offline"
+    ],
+    "transfer_length_hash_allowlist": "PASS",
+    "offline_launch_and_window_identity": "PASS",
+    "responding_after_launch": true,
+    "observed_dpi": 120,
+    "initial_theme": "Obsidian",
+    "initial_language": "ru",
+    "caption_native_button_invoke_observed": true,
+    "completed_physical_regression_steps": 6,
+    "physical_regression": "PASS_BOTH_COMBO_STABILITY_CANCEL_COMMIT_TAB_CAPTIONS",
+    "normal_tray_check": "PARTIAL_BACKGROUND_STARTUP_PASS_PHYSICAL_TRAY_NOT_RUN_RECT_GUARD",
+    "owned_process_cleanup": "PASS_OFFLINE_WM_CLOSE_AND_NORMAL_OWNED_MESSAGE_LOOP_QUIT",
+    "final_profile_guard": "PASS_ORDINARY_SETTINGS_AUTOSTART_UNCHANGED_EMPTY_PROBE_DIRECTORY_REMOVED",
+    "public_screenshots": [
+      {
+        "file": "r03-public-settings-light.png",
+        "sha256": "9f2daeb4043ae5a440f123e4decfe6097723c69abaad539bdb98e4b836aee554",
+        "bytes": 29203,
+        "width": 834,
+        "height": 773,
+        "scope": "Actual unchanged ba580 offline client; Daylight/English after accepted changes"
+      }
+    ],
+    "screenshot_status": "PASS_GUARDED_DIRECT_OWNED_CLIENT_CAPTURE_NO_FOREIGN_PIXELS",
+    "normal_mode_arguments": [
+      "--background"
+    ]
+  },
+  "core_suite": {
+    "name": "ExobootConnectTests.exe",
+    "sha256": "a378b709800d3ce25efddf1d404e60c05ba017244804496009949693b2c77008",
+    "bytes": 1511424,
+    "status": "PASS",
+    "checks": 498,
+    "failures": 0,
+    "exit_code": 0,
+    "stdout": "Connect core: 498 checks, 0 failures\r\n",
+    "stderr": "",
+    "execution_count": 1,
+    "final_build_test_bytes_identical": true,
+    "receipt_sha256": "68cff309a0ff5140959a6a90ad2f8b28f49510a02bb3dc1d75234095c398453b",
+    "scope": "Synthetic parser, URL and state inputs; no USB, HTTP, owner keys or ordinary settings"
+  },
+  "historical_attempt02": {
+    "application_sha256": "c5d54ac09ee233f2939b84fa859e0ec314d1fa88ff1898aee70f553086e783c4",
+    "application_bytes": 1469440,
+    "arguments": [
+      "--offline"
+    ],
+    "pages_exercised": [
+      "Status",
+      "Devices",
+      "Notifications",
+      "Settings"
+    ],
+    "language_exercised": [
+      "ru",
+      "en"
+    ],
+    "theme_exercised": [
+      "Obsidian",
+      "Daylight"
+    ],
+    "native_checkbox_toggle": "PASS",
+    "physical_guest_checkbox_click": "PASS",
+    "native_combo_expand_select": "OBSERVED",
+    "open_refresh_autostart_disabled": true,
+    "nonnumeric_loopback_url_rejected": true,
+    "numeric_loopback_restored_without_network": true,
+    "initial_window_physical": [
+      850,
+      775
+    ],
+    "smallest_observed_window_physical": [
+      775,
+      775
+    ],
+    "requested_700_by_620_clamped": true,
+    "caption_semantic_names": "FAILED_GLYPH_TEXT_FIXED_IN_LATER_SOURCE",
+    "escape_while_combo_focused": "FAILED_APP_EXIT_FIXED_IN_LATER_SOURCE",
+    "tab_after_failed_escape": "NOT_CLAIMED",
+    "owned_process_exited": true,
+    "ordinary_profile_and_autostart_guard": "PASS",
+    "private_archive_sha256": "0f915c79b02a9e3e38168eab331395c7eb90044242d323b2a5c7aa90e04760b4"
+  },
+  "historical_attempt03": {
+    "application_sha256": "1765cbc5a61c6ee310810c548bb4eefe483f5f3d44cb7fd86ae1e86d10c7ee5f",
+    "application_bytes": 1469440,
+    "arguments": [
+      "--offline"
+    ],
+    "semantic_caption_hwnd_uia_agreement": "PASS",
+    "physical_maximize_restore_names": "PASS",
+    "physical_minimize": "PASS",
+    "restore_for_test": "Only owned window through ShowWindow; not a tray test",
+    "immediate_physical_theme_arrow_escape": "PASS_APP_ALIVE_SELECTION_PRESERVED",
+    "guarded_tab_to_language": "PASS",
+    "popup_stability": {
+      "status": "FAILED_OBSERVER_PRESENTATION_COLLAPSED_POPUP",
+      "sample_milliseconds": [
+        128,
+        514,
+        1610,
+        2812
+      ],
+      "popup_states": [
+        "Expanded",
+        "Expanded",
+        "Collapsed",
+        "Collapsed"
+      ],
+      "owned_focus_and_foreground_throughout": true,
+      "keyboard_sent": false,
+      "left_button_released": true,
+      "source_fix_present_in_final_candidate": true,
+      "final_runtime_fix_acceptance": "PASS_ON_UNCHANGED_BA580_NEW_OFFLINE_PROCESS"
+    },
+    "owned_process_exited": true,
+    "ordinary_profile_and_autostart_guard": "PASS",
+    "private_archive_sha256": "e098eeac76468c3c5a467e220dc7b98697d47a3d1fd7fc4bf33b9c23bb0809a1"
+  },
+  "not_run": [
+    "Physical normal tray left/right click, hide/restoration/flyout and menu Exit: geometry guard stopped before first action",
+    "Ready notification delivery or actionable WinRT Toast activation",
+    "Real signed console readiness, reconnect and device discovery acceptance; normal observer launch alone does not establish them",
+    "Open external browser",
+    "Physical console, USB handles, owner commands, firmware writes or reboot",
+    "200 percent DPI, short monitor work area, screen reader end-to-end qualification",
+    "New separately edited R03 product-source binaries: pending fresh source gate, build and targeted acceptance"
+  ],
+  "windows_compiler_or_sdk_installed": false,
+  "product_source_modified_by_qa": false,
+  "private_paths_or_unrelated_desktop_images_in_public_record": false,
+  "scope_note": "Follow-up executes unchanged reviewed R02 ba580 binary; this does not qualify the separate newly edited R03 product sources.",
+  "historical_input_guard": {
+    "sample_utc": "2026-12-17T03:59:19.9425905Z",
+    "get_async_key_state_signed16": -32768,
+    "high_bit_currently_held": true,
+    "low_bit_pressed_since_query": false,
+    "own_gui_thread_query_succeeded": true,
+    "capture_present": true,
+    "capture_owned_by_app": true,
+    "capture_foreign": false,
+    "gui_flags": 0,
+    "move_size_active": false,
+    "input_sent_by_guard_check": false,
+    "activation_attempted_by_guard_check": false,
+    "unknown_hold_release_injected": false,
+    "raw_harness_state": "Failed",
+    "raw_harness_error": "Owned point or preheld button guard refused click",
+    "classification": "Harness safety refusal before first physical step; not a final-application test failure"
+  },
+  "historical_input_blocked_cleanup": {
+    "utc": "2026-12-17T04:10:37.3865306Z",
+    "final_get_async_key_state_signed16": -32768,
+    "final_high_bit_currently_held": true,
+    "final_low_bit_pressed_since_query": false,
+    "exact_executable_hash_path_start_time_offline_arguments_verified": true,
+    "window_class_and_process_ownership_verified": true,
+    "action": "One WM_CLOSE posted only to the owned offline window",
+    "close_message_sent": true,
+    "wait_for_exit_timeout_ms": 5000,
+    "wait_for_exit_confirmed_termination": true,
+    "application_exit_code": null,
+    "application_exit_zero_claimed": false,
+    "global_input_sent": false,
+    "mouse_up_sent": false,
+    "activation_attempted": false,
+    "normal_profile_and_autostart_before_after_match": true,
+    "normal_state_matches_historical_baseline": true,
+    "normal_connect_directory_exists_after": false,
+    "normal_connect_settings_exists_after": false,
+    "normal_companion_settings_sha256_unchanged": true,
+    "normal_companion_autostart_value_absent": true,
+    "normal_connect_autostart_value_absent": true,
+    "normal_mode_launched": false,
+    "profile_restore_or_overwrite_performed": false
+  },
+  "resumed_preflight": {
+    "utc": "2026-12-17T04:29:38.2070310Z",
+    "exact_application_hash_and_length_verified": true,
+    "existing_connect_processes": 0,
+    "left_button_raw_signed16": 1,
+    "left_button_high_bit_held": false,
+    "left_button_low_bit_prior_press": true,
+    "all_mouse_modifier_high_bits_clear": true,
+    "foreground_thread_capture_present": false,
+    "ordinary_profile_and_autostart_match": true
+  },
+  "resumed_offline_regression": {
+    "status": "PASS",
+    "arguments": [
+      "--offline"
+    ],
+    "new_owned_process": true,
+    "reused_old_pid": false,
+    "dpi": 120,
+    "theme": {
+      "open_method": "Physical arrow click",
+      "expanded_sample_ms": [
+        120,
+        1124,
+        2227,
+        3316
+      ],
+      "initial": "Obsidian",
+      "draft_after_down": "Daylight",
+      "after_escape": "Obsidian",
+      "escape_cancel": "PASS",
+      "enter_commit": "Daylight"
+    },
+    "language": {
+      "open_method": "Physical arrow click",
+      "expanded_sample_ms": [
+        107,
+        1110,
+        2226,
+        3320
+      ],
+      "initial": "ru",
+      "draft_after_down": "en",
+      "after_escape": "ru",
+      "escape_cancel": "PASS",
+      "physical_item_click_commit": "en"
+    },
+    "tab_after_theme": "Language control 209",
+    "tab_after_language": "First navigation control 100",
+    "caption_native_names_ru_en": "PASS",
+    "offline_autostart_disabled": true,
+    "left_button_released_after": true,
+    "harness_exit_code": 0,
+    "cleanup": "One WM_CLOSE to exact owned offline window; termination confirmed",
+    "normal_profile_and_autostart_unchanged": true
+  },
+  "resumed_normal_probe": {
+    "launch_utc": "2026-12-17T04:36:22.7580561Z",
+    "arguments": [
+      "--background"
+    ],
+    "status": "PARTIAL_STARTUP_PASS_PHYSICAL_TRAY_NOT_RUN_RECT_GUARD",
+    "fresh_no_connect_processes_and_no_normal_preferences_guard": true,
+    "same_exact_application_binary": true,
+    "window_initially_hidden": true,
+    "normal_directory_created_empty": true,
+    "settings_file_created": false,
+    "exact_notification_icon_query": {
+      "hwnd": "Verified own main window",
+      "id": 1,
+      "hresult": 0,
+      "rectangle_guard": "REFUSED_UNEXPECTED_OWNED_RECTANGLE",
+      "raw_rectangle_logged": false,
+      "visible_icon_or_overflow_location_claimed": false
+    },
+    "physical_tray_steps_completed": 0,
+    "harness_state": "Incomplete",
+    "harness_error": "Unexpected owned tray rectangle",
+    "harness_exit_code": 1,
+    "classification": "Harness geometry refusal before physical actions; not an established application failure",
+    "cleanup": "WM_QUIT posted only to exact owned UI thread; process termination confirmed",
+    "cleanup_used_in_place_of_menu_exit": true,
+    "tray_exit_acceptance_claimed": false,
+    "left_button_released_after": true,
+    "right_button_released_after": true,
+    "browser_open_invoked": false,
+    "owner_command_sent": false,
+    "notification_delivery": "NOT_RUN_NOT_OBSERVED",
+    "watcher_scope": "Reviewed normal observer may read documented PnP metadata and the existing numeric-loopback cached status endpoint; no USB handle or console-command path"
+  },
+  "final_cleanup": {
+    "utc": "2026-12-17T04:36:47.9455740Z",
+    "all_qa_owned_processes_gone": true,
+    "normal_directory_absent_before": true,
+    "normal_directory_created_by_probe": true,
+    "directory_verified_nonreparse_and_empty": true,
+    "no_connect_processes_before_directory_cleanup": true,
+    "empty_created_directory_removed": true,
+    "file_deleted": false,
+    "unexpected_contents_retained": false,
+    "normal_profile_and_autostart_before_after_match": true,
+    "normal_connect_directory_exists_after": false,
+    "normal_connect_settings_exists_after": false,
+    "normal_companion_settings_sha256_unchanged": true,
+    "normal_companion_autostart_value_absent": true,
+    "normal_connect_autostart_value_absent": true,
+    "profile_restore_or_overwrite_performed": false
+  },
+  "resumed_private_evidence": {
+    "archive": "r03-baseline-ba580-receipts-private.zip",
+    "bytes": 29816,
+    "sha256": "6d77dd405d32f334ad86b0807a591ae3298fc5afb67231300aa70bc99197fe68",
+    "files": 22,
+    "publication": "Not included: contains raw private process paths; sanitized facts and guarded client PNG only are public"
+  }
+}

@@ -13,6 +13,7 @@ from meapi_delta import Delta
 from meapi_kvm_pad import PadState,PadService
 from meapi_kvm_power import PowerPanel,service_power,ACTIONS
 from meapi_reconnect import SessionState,DevicePin,ReconnectRequested,run_reconnect
+from meapi_interface import InterfaceUnavailable, OPCODE as INTERFACE_OPCODE
 from usb_snapshot import select_interface
 
 def latest(q,item):
@@ -31,6 +32,16 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
     rev,_,_,allowed=client.info()
     if power is not None:power.connected(allowed)
     if session is not None:session.connected(browser_input=pad is not None and rev>=45)
+    interface=getattr(session,"interface",None)
+    if interface is not None and hasattr(client,"interface_exchange"):
+        epoch,_,_=session.snapshot()
+        try:interface.attach(client,epoch)
+        except InterfaceUnavailable:
+            # Optional new firmware extension. Existing KVM stays usable when
+            # this authenticated capability is absent or not understood.
+            pass
+        view=getattr(session,"view",None)
+        if view is not None:view.interface_changed(epoch)
     checked=clock() if power is not None else 0
     batch=None
     # The existing USB owner alone samples the registry; HTTP never touches USB.
@@ -62,6 +73,9 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
                 power.connected(client.info()[3]);checked=now
         if session:session.expire_browser()
         if pad_service:pad_service.tick(client,clock())
+        if interface is not None:
+            epoch,online,_=session.snapshot()
+            if online:interface.service_one(client,epoch)
         # Bounded queue; process at most one click between video chunks.
         try:x,y=commands.get_nowait()
         except queue.Empty:return
@@ -90,14 +104,17 @@ def capture_loop(client,stop,commands,frames,notify,clock=time.monotonic,
                     telemetry_view.publish_telemetry(epoch,None)
                     telemetry_due=clock()+30
         delay=max(0,min_interval-(clock()-start))
-        if not pad_service:stop.wait(delay)
+        if not pad_service and interface is None:stop.wait(delay)
         else:
             while delay>0 and not stop.is_set():
-                interval=min(delay,0.075)
+                interval=min(delay,0.020 if interface is not None else 0.075)
                 stop.wait(interval);delay-=interval
                 if not stop.is_set():
                     if session:session.expire_browser()
-                    pad_service.tick(client,clock())
+                    if pad_service:pad_service.tick(client,clock())
+                    if interface is not None:
+                        epoch,online,_=session.snapshot()
+                        if online:interface.service_one(client,epoch)
     if pad_service:pad_service.release(client)
 
 def transfer_window(requests,send,receive):
@@ -105,6 +122,21 @@ def transfer_window(requests,send,receive):
     if not 1<=len(requests)<=4:raise ValueError("invalid transfer window")
     for raw,_ in requests:send(raw)
     return [receive(seq) for _,seq in requests]
+
+def interface_transfer(raw,sequence,send,receive,clock=time.monotonic):
+    """One bounded EXUI transfer on the existing USB worker and endpoints.
+
+    Ordinary screenshots retain their established transport timeouts. This
+    small optional request cannot occupy their owner for a 15-second read.
+    A timeout propagates to the existing session failure policy; no replay.
+    """
+    deadline=clock()+1.5
+    send(raw,500)
+    remaining=deadline-clock()
+    if remaining<=0:raise TimeoutError("shared interface USB deadline after send")
+    result=receive(sequence,max(1,min(1500,int(remaining*1000))))
+    if clock()>deadline:raise TimeoutError("shared interface USB receipt after deadline")
+    return result
 
 def worker(vid,pid,key,stop,commands,frames,notify,pad=None,power=None,session=None):
     session=session or SessionState(commands,frames,pad,power)
@@ -125,11 +157,13 @@ def worker(vid,pid,key,stop,commands,frames,notify,pad=None,power=None,session=N
             dev=pin.select(devices);intf=select_interface(dev.get_active_configuration())
             usb.util.claim_interface(dev,intf.bInterfaceNumber);claimed=True
             gen=secrets.randbelow(0xffffffff)+1
-            def send(raw):
-                if dev.write(1,raw,timeout=5000)!=SLOT:raise IOError("short USB write")
-            def receive(seq):
-                return reply(bytes(dev.read(0x81,SLOT,timeout=15000)),gen,seq)
+            def send(raw,timeout=5000):
+                if dev.write(1,raw,timeout=timeout)!=SLOT:raise IOError("short USB write")
+            def receive(seq,timeout=15000):
+                return reply(bytes(dev.read(0x81,SLOT,timeout=timeout)),gen,seq)
             def exchange(raw,seq):
+                if raw[24:28]==INTERFACE_OPCODE.to_bytes(4,"little"):
+                    return interface_transfer(raw,seq,send,receive)
                 send(raw);return receive(seq)
             def read_window(requests):
                 return transfer_window(requests,send,receive)

@@ -1,0 +1,15 @@
+........................PASS: 1000 synchronous captures, 1000 cooperative captures, 40000 pending polls, cancel, deadline, wrap and quarantine
+PASS: foreign clock change quarantines without resetting another owner
+PASS: 1000 captures, 40000 pending polls, wrap, backoff, passive fallback, partial results and quarantine
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.009s
+
+OK
+PASS: 3000 benchmark windows, 120000 pending steps, copy guards, wrap, cancellation and timeout
+..........Detail navigation: 24 cleanup permutations, modal/disabled/refresh/overflow/viewport/invalid route PASS
+............
+----------------------------------------------------------------------
+Ran 46 tests in 1.478s
+
+OK

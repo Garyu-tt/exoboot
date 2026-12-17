@@ -1,0 +1,26 @@
+{
+    "State":  "Passed",
+    "Suite":  "SharedUi",
+    "Executable":  "ExobootSharedUiTests.exe",
+    "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\ExobootSharedUiTests.exe",
+    "SHA256":  "6a1ef1cb3459bd8fdd0c7316c439f25b1f06739bb4893767f0005d13b287cb0e",
+    "ManifestSHA256":  "9fd5b65b7b2283e05637e144b2f056e6152f7dc94406a95da367b339b16e1ccc",
+    "Host":  "DESKTOP-PUHG2PP",
+    "OS":  "Microsoft Windows NT 10.0.26300.0",
+    "OS64Bit":  true,
+    "PowerShell":  "5.1.26100.10248",
+    "Fixtures":  [
+
+                 ],
+    "MainApplicationLaunched":  false,
+    "ExecutionContract":  "Reviewed synthetic fixture only; no USB, owner keys or ordinary settings",
+    "PID":  9392,
+    "StartTicks":  "639331364309372044",
+    "StartedUtc":  "2026-12-17T20:33:50.9372044Z",
+    "Arguments":  "",
+    "ExitCode":  0,
+    "TimedOut":  false,
+    "Stdout":  "Shared UI core: 3024 checks passed (registry/router/theme/wire, synthetic owners only)\r\n",
+    "Stderr":  "",
+    "DurationMilliseconds":  51
+}

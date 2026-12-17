@@ -22,9 +22,7 @@
 #include <usb/usb_ownership.h>
 #include <usb/usb_session.h>
 #include <utils/types.h>
-#if defined(EXO_R228_PROFILE7_LAB) || defined(EXO_R228_PROFILE14_LAB)
 #include <stddef.h>
-#endif
 
 #define USB_TD_BUFFER_PAGE_SIZE 0x1000
 #define USB_TD_BUFFER_MAX_SIZE  (USB_TD_BUFFER_PAGE_SIZE * 4)
@@ -283,6 +281,9 @@ int exo_usb_mux_begin(u16 vid,u16 pid,bool provisioned);
 void exo_usb_screen_set_source(const void *(*source)(void));
 void exo_usb_admin_set_key(const u8 *key);
 void exo_usb_admin_set_ui(u32 (*route)(void),bool (*power_allowed)(void));
+/* Called only after owner HMAC verification; generation drop cancels its preview. */
+void exo_usb_admin_set_interface(size_t (*exchange)(u32,const u8 *,size_t,u8 *,size_t,int),
+    void (*disconnected)(u32));
 /* Read-only callbacks: return encoded byte count or zero on rejection. */
 void exo_usb_admin_set_telemetry(u32 (*snapshot)(u32,u32,u32,u8 *,u32),
     u32 (*history)(u32,u32,u32,u32,u8 *,u32));

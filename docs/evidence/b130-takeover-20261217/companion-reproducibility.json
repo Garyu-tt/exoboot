@@ -1,0 +1,307 @@
+{
+  "status": "PASS_BUILD_ONLY",
+  "host": "mirbi-linux",
+  "platform": "Linux-6.12.118+deb13-cloud-amd64-x86_64-with-glibc2.41",
+  "started_utc": "2026-12-17T20:26:24.956293+00:00",
+  "source_commit": "b6f26923c6f2076f4addf4db873c51f1ae32a96e",
+  "source_sha256": "4124d13b48326212d7f5c2c1c0830799cade93b43167cb04a34b84ad9d60f3ec",
+  "gate_sha256": "e13277c60f2b36e2c1fc22c3760babd3dce2e55e851fd3f18b8afbef31a8f5e5",
+  "source_review": "review/B130-HOME-INTEGRATION-REVIEW.md",
+  "source_review_sha256": "ff1b1b1a062c818bcf001dcbc94392c65bd6d293168fb642e299023f7cead6d9",
+  "runner_sha256": "c3cc3f548f353e77b9624add2fae3f4895a12e6a66a4e34bbf2dff1bb232bbad",
+  "build_script_sha256": "9ff6c974cfdade0bcf253ca2d58a27354e2639c3790789e546559f3cdc2ed402",
+  "dependency_lock_sha256": "4f2b6153d72eb4163e6752f1aa9a16020557faa3c72ecc39c8525cc408a35d57",
+  "dependency_verification": [
+    {
+      "name": "llvm_mingw",
+      "version": "20261117",
+      "archive": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/llvm-mingw-20261117-ucrt-ubuntu-22.04-x86_64.tar.xz",
+      "archive_sha256": "e7a15a49a2ea95e9f3d8a9d0cfabe5052a4b10fb4777cc54de5a8c27b64bb701",
+      "installed_root": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/llvm-mingw-20261117-ucrt-ubuntu-22.04-x86_64",
+      "installed_entries_verified_against_archive": 7693,
+      "extra_files": [],
+      "provenance_marker": {
+        "path": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/llvm-mingw-20261117-ucrt-ubuntu-22.04-x86_64/.verified-download",
+        "sha256": "54473d8618e142e84b02d495452aea2a7c501cae1bae773a773a07d4ee215c15"
+      },
+      "selection": "complete archive"
+    },
+    {
+      "name": "cmake",
+      "version": "3.31.12",
+      "archive": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/cmake-3.31.12-linux-x86_64.tar.gz",
+      "archive_sha256": "0dc2e9a6860f06bf10bd8fadc03e35d9eeb4df46e33763a7e480e987758f385c",
+      "installed_root": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/cmake-3.31.12-linux-x86_64",
+      "installed_entries_verified_against_archive": 8035,
+      "extra_files": [],
+      "provenance_marker": {
+        "path": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/cmake-3.31.12-linux-x86_64/.verified-download",
+        "sha256": "13f9f3ae1902daef44586e3e5b48d5f522d47aac2632e40fd04cf60f33c851b5"
+      },
+      "selection": "complete archive"
+    },
+    {
+      "name": "ninja",
+      "version": "1.13.2",
+      "archive": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/ninja-linux.zip",
+      "archive_sha256": "5749cbc4e668273514150a80e387a957f933c6ed3f5f11e03fb30955e2bbead6",
+      "installed_root": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/ninja",
+      "installed_entries_verified_against_archive": 1,
+      "extra_files": [],
+      "provenance_marker": {
+        "path": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/ninja/.verified-download",
+        "sha256": "86357cc67434a16bf90af1a244139828b27e5ac6afb4464d17a91c10248c5401"
+      },
+      "selection": "complete archive"
+    },
+    {
+      "name": "webview2",
+      "version": "1.0.3179.45",
+      "archive": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/microsoft.web.webview2.1.0.3179.45.nupkg",
+      "archive_sha256": "70bd381c5d67f97a6a80294001cde125ab5b24b6d36098ad901d8e15efd752d0",
+      "installed_root": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/webview2",
+      "installed_entries_verified_against_archive": 3,
+      "extra_files": [],
+      "provenance_marker": {
+        "path": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/webview2/.verified-download",
+        "sha256": "4d76defc6d360ee57f0acc68d4c72eb2a7872942493d2539359bf7d78aef77d7"
+      },
+      "selection": "R04 WebView2 header, x64 loader and license"
+    }
+  ],
+  "versions": {
+    "compiler": {
+      "executable": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/llvm-mingw-20261117-ucrt-ubuntu-22.04-x86_64/bin/x86_64-w64-mingw32-clang",
+      "executable_sha256": "c9b86311ade81d53235c93fafabdf98328d094de344ea9a9038e0dab6695ee9f",
+      "text": "clang version 23.1.6 (https://github.com/llvm/llvm-project.git 5b10d2d74929eae78912771222c9855af97496f4)\nTarget: x86_64-w64-windows-gnu\nThread model: posix\nInstalledDir: /srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/llvm-mingw-20261117-ucrt-ubuntu-22.04-x86_64/bin\nConfiguration file: /srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/llvm-mingw-20261117-ucrt-ubuntu-22.04-x86_64/bin/x86_64-w64-windows-gnu.cfg\n",
+      "log_sha256": "b1d6ef3ad657b5ed84dbf09d0790efb411e29ff8beab2f02dd08eeccdc543688"
+    },
+    "cmake": {
+      "executable": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/cmake-3.31.12-linux-x86_64/bin/cmake",
+      "executable_sha256": "d8ed20c9688adaf5ee8d387072424aa732c5f589e860347e0dfa51cca37dc863",
+      "text": "cmake version 3.31.12\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).\n",
+      "log_sha256": "99a8e934d772d7a7ebc118879ef093a381a595488a499ba297e27b6e6729a21e"
+    },
+    "ninja": {
+      "executable": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/ninja/ninja",
+      "executable_sha256": "607e668f90dd6cd82e1a42ae572647ad1b1fd43063964295b9547836d8c15d99",
+      "text": "1.13.2\n",
+      "log_sha256": "810ab97f4b3fccb9adf1db7959945b479635931ccc4a0243c34a41b739eae25a"
+    },
+    "strip": {
+      "executable": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/llvm-mingw-20261117-ucrt-ubuntu-22.04-x86_64/bin/llvm-strip",
+      "executable_sha256": "e1b4193718fbb241e5c4f5df6c36ad7c342033ad68a55c1e01d200b171414821",
+      "text": "llvm-strip, compatible with GNU strip\nLLVM (http://llvm.org/):\n  LLVM version 23.1.6\n  Optimized build.\n",
+      "log_sha256": "e72940e39f2928200498c61315d8966cb78c49675375112df1cf4f0792c26cc5"
+    }
+  },
+  "windows_executed": false,
+  "physical_device_operations": false,
+  "environment": {
+    "SOURCE_DATE_EPOCH": "1797120000",
+    "LC_ALL": "C.UTF-8"
+  },
+  "attempts": [
+    {
+      "label": "attempt01",
+      "source_directory": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt01-source",
+      "commands": [
+        {
+          "argv": [
+            "sh",
+            "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt01-source/tools/exoboot/companion/scripts/build_server.sh"
+          ],
+          "exit_code": 0,
+          "seconds": 39.814715499058366,
+          "log": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt01-build.log",
+          "log_sha256": "73ecf8afc0c89aee9656f4c23954c438ba426dcdb8167b88ec1f2abb9b1ef7ce"
+        }
+      ],
+      "artifacts": {
+        "ExobootCompanion.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt01-source/tools/exoboot/companion/build-windows-x64/ExobootCompanion.exe",
+          "bytes": 1822208,
+          "sha256": "40fafdb528c7a19f1043f588f1309f35b8c122ac2a7e132f74fc6004fedaeaca",
+          "coff_timestamp": 0
+        },
+        "ExobootGatewayTests.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt01-source/tools/exoboot/companion/build-windows-x64/ExobootGatewayTests.exe",
+          "bytes": 2055168,
+          "sha256": "ba973908d9223695d0ca93031e71a65684c69b5ecc09132a3be87e9920da7b5c",
+          "coff_timestamp": 0
+        },
+        "ExobootPackageTests.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt01-source/tools/exoboot/companion/build-windows-x64/ExobootPackageTests.exe",
+          "bytes": 1611776,
+          "sha256": "30bb7f77ad6f7441f85ed01852c31bfac6097f9d1f0d98fb196bd0330a37ef9a",
+          "coff_timestamp": 0
+        },
+        "ExobootProtocolTests.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt01-source/tools/exoboot/companion/build-windows-x64/ExobootProtocolTests.exe",
+          "bytes": 1548288,
+          "sha256": "efbf1fb4abe8ab549fd5b994db4864be3583a79432ffec622ebf6510b22a1bb3",
+          "coff_timestamp": 0
+        },
+        "ExobootSharedUiTests.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt01-source/tools/exoboot/companion/build-windows-x64/ExobootSharedUiTests.exe",
+          "bytes": 156672,
+          "sha256": "6a1ef1cb3459bd8fdd0c7316c439f25b1f06739bb4893767f0005d13b287cb0e",
+          "coff_timestamp": 0
+        },
+        "ExobootTelemetryTests.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt01-source/tools/exoboot/companion/build-windows-x64/ExobootTelemetryTests.exe",
+          "bytes": 1519104,
+          "sha256": "14d3857470993618ec47616200b2611e59798ab532e161cd9ea396d3fcabc21b",
+          "coff_timestamp": 0
+        },
+        "ExobootTelemetryUiFixture.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt01-source/tools/exoboot/companion/build-windows-x64/ExobootTelemetryUiFixture.exe",
+          "bytes": 2546688,
+          "sha256": "63573c2b7332a46b665b4461e8da1b47da2755a9043c6710a71e7af0340d6f57",
+          "coff_timestamp": 0
+        },
+        "ExobootZephyrTests.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt01-source/tools/exoboot/companion/build-windows-x64/ExobootZephyrTests.exe",
+          "bytes": 107008,
+          "sha256": "76ff14bf53dc65f38163dc597af3cef35c5134ba51cecb9cfc6aeefe9211c326",
+          "coff_timestamp": 0
+        },
+        "ZephyrHostPanel.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt01-source/tools/exoboot/companion/build-windows-x64/ZephyrHostPanel.exe",
+          "bytes": 102912,
+          "sha256": "16a40e383c51eaaa06c3e60f91b910f5e4f639ada7862cf19963980e90111af5",
+          "coff_timestamp": 0
+        }
+      }
+    },
+    {
+      "label": "attempt02",
+      "source_directory": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt02-source",
+      "commands": [
+        {
+          "argv": [
+            "sh",
+            "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt02-source/tools/exoboot/companion/scripts/build_server.sh"
+          ],
+          "exit_code": 0,
+          "seconds": 40.29160054703243,
+          "log": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt02-build.log",
+          "log_sha256": "822ad1f6e3909021d492eb25aa0bfee0b4fd0611c83b3976cc731b71698501f5"
+        }
+      ],
+      "artifacts": {
+        "ExobootCompanion.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt02-source/tools/exoboot/companion/build-windows-x64/ExobootCompanion.exe",
+          "bytes": 1822208,
+          "sha256": "40fafdb528c7a19f1043f588f1309f35b8c122ac2a7e132f74fc6004fedaeaca",
+          "coff_timestamp": 0
+        },
+        "ExobootGatewayTests.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt02-source/tools/exoboot/companion/build-windows-x64/ExobootGatewayTests.exe",
+          "bytes": 2055168,
+          "sha256": "ba973908d9223695d0ca93031e71a65684c69b5ecc09132a3be87e9920da7b5c",
+          "coff_timestamp": 0
+        },
+        "ExobootPackageTests.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt02-source/tools/exoboot/companion/build-windows-x64/ExobootPackageTests.exe",
+          "bytes": 1611776,
+          "sha256": "30bb7f77ad6f7441f85ed01852c31bfac6097f9d1f0d98fb196bd0330a37ef9a",
+          "coff_timestamp": 0
+        },
+        "ExobootProtocolTests.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt02-source/tools/exoboot/companion/build-windows-x64/ExobootProtocolTests.exe",
+          "bytes": 1548288,
+          "sha256": "efbf1fb4abe8ab549fd5b994db4864be3583a79432ffec622ebf6510b22a1bb3",
+          "coff_timestamp": 0
+        },
+        "ExobootSharedUiTests.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt02-source/tools/exoboot/companion/build-windows-x64/ExobootSharedUiTests.exe",
+          "bytes": 156672,
+          "sha256": "6a1ef1cb3459bd8fdd0c7316c439f25b1f06739bb4893767f0005d13b287cb0e",
+          "coff_timestamp": 0
+        },
+        "ExobootTelemetryTests.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt02-source/tools/exoboot/companion/build-windows-x64/ExobootTelemetryTests.exe",
+          "bytes": 1519104,
+          "sha256": "14d3857470993618ec47616200b2611e59798ab532e161cd9ea396d3fcabc21b",
+          "coff_timestamp": 0
+        },
+        "ExobootTelemetryUiFixture.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt02-source/tools/exoboot/companion/build-windows-x64/ExobootTelemetryUiFixture.exe",
+          "bytes": 2546688,
+          "sha256": "63573c2b7332a46b665b4461e8da1b47da2755a9043c6710a71e7af0340d6f57",
+          "coff_timestamp": 0
+        },
+        "ExobootZephyrTests.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt02-source/tools/exoboot/companion/build-windows-x64/ExobootZephyrTests.exe",
+          "bytes": 107008,
+          "sha256": "76ff14bf53dc65f38163dc597af3cef35c5134ba51cecb9cfc6aeefe9211c326",
+          "coff_timestamp": 0
+        },
+        "ZephyrHostPanel.exe": {
+          "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/attempt02-source/tools/exoboot/companion/build-windows-x64/ZephyrHostPanel.exe",
+          "bytes": 102912,
+          "sha256": "16a40e383c51eaaa06c3e60f91b910f5e4f639ada7862cf19963980e90111af5",
+          "coff_timestamp": 0
+        }
+      }
+    }
+  ],
+  "source_gate_check": {
+    "argv": [
+      "python3",
+      "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-integration-build/tools/exoboot/companion/scripts/review_gate.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "seconds": 0.11432419810444117,
+    "log": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/source-gate.log",
+    "log_sha256": "1872e80c6b2eb8ea55c164c34e5f5e811891cee18637535bf83c604510529aae"
+  },
+  "webview2": {
+    "header_sha256": "cbcdc6a5135b7b09cc82cafac983505aa36fb61c1af12a1020b7605cf1da3829",
+    "loader_x64_sha256": "1970ae5e398666304483203dae64f8bc3327811114ae38bb3484ecbce1386b41",
+    "version": "1.0.3179.45"
+  },
+  "comparisons": {
+    "ExobootCompanion.exe": {
+      "byte_equal": true,
+      "sha256": "40fafdb528c7a19f1043f588f1309f35b8c122ac2a7e132f74fc6004fedaeaca"
+    },
+    "ExobootGatewayTests.exe": {
+      "byte_equal": true,
+      "sha256": "ba973908d9223695d0ca93031e71a65684c69b5ecc09132a3be87e9920da7b5c"
+    },
+    "ExobootPackageTests.exe": {
+      "byte_equal": true,
+      "sha256": "30bb7f77ad6f7441f85ed01852c31bfac6097f9d1f0d98fb196bd0330a37ef9a"
+    },
+    "ExobootProtocolTests.exe": {
+      "byte_equal": true,
+      "sha256": "efbf1fb4abe8ab549fd5b994db4864be3583a79432ffec622ebf6510b22a1bb3"
+    },
+    "ExobootSharedUiTests.exe": {
+      "byte_equal": true,
+      "sha256": "6a1ef1cb3459bd8fdd0c7316c439f25b1f06739bb4893767f0005d13b287cb0e"
+    },
+    "ExobootTelemetryTests.exe": {
+      "byte_equal": true,
+      "sha256": "14d3857470993618ec47616200b2611e59798ab532e161cd9ea396d3fcabc21b"
+    },
+    "ExobootTelemetryUiFixture.exe": {
+      "byte_equal": true,
+      "sha256": "63573c2b7332a46b665b4461e8da1b47da2755a9043c6710a71e7af0340d6f57"
+    },
+    "ExobootZephyrTests.exe": {
+      "byte_equal": true,
+      "sha256": "76ff14bf53dc65f38163dc597af3cef35c5134ba51cecb9cfc6aeefe9211c326"
+    },
+    "ZephyrHostPanel.exe": {
+      "byte_equal": true,
+      "sha256": "16a40e383c51eaaa06c3e60f91b910f5e4f639ada7862cf19963980e90111af5"
+    }
+  },
+  "artifact_directory": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/companion-build-b6f26923-r2/artifacts",
+  "source_unchanged_after_build": true,
+  "finished_utc": "2026-12-17T20:28:04.389074+00:00"
+}

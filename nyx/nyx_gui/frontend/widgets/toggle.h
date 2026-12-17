@@ -2,6 +2,7 @@
 #ifndef EXO_WIDGET_TOGGLE_H
 #define EXO_WIDGET_TOGGLE_H
 #include <exo_ui_theme.h>
+#include "../theme/shared_palette.h"
 
 /* The row is the sole input owner for touch, Joy-Con and remote pointer.
  * The indicator uses only LVGL objects enabled in the Nyx configuration. */
@@ -22,6 +23,9 @@ static inline lv_obj_t *exo_toggle_create(lv_obj_t *row)
     lv_style_copy(&exo_toggle_knob, &exo_toggle_off);
     exo_toggle_knob.body.main_color = LV_COLOR_HEX(EXO_TEXT);
     exo_toggle_knob.body.grad_color = exo_toggle_knob.body.main_color;
+    exo_interface_style_bind(&exo_toggle_off, EXUI_THEME_BORDER, EXUI_THEME_FIELD_COUNT, EXUI_THEME_FIELD_COUNT);
+    exo_interface_style_bind(&exo_toggle_on, EXUI_THEME_ACCENT_MID, EXUI_THEME_FIELD_COUNT, EXUI_THEME_FIELD_COUNT);
+    exo_interface_style_bind(&exo_toggle_knob, EXUI_THEME_TEXT, EXUI_THEME_FIELD_COUNT, EXUI_THEME_FIELD_COUNT);
     lv_obj_t *sw = lv_obj_create(row, NULL);
     lv_obj_set_style(sw, &exo_toggle_off);
     lv_obj_set_size(sw, 74, 34);

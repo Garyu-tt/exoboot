@@ -1,5 +1,24 @@
 # Profile 14 cache/MMU diagnostic v3.1
 
+## Current integration build receipt
+
+The current CI Nyx pin comes from source
+`8ecee23e1cfec7d658bda75b9b80017c62e6e3f6`, built with devkitARM GCC 16.1.0.
+The [final build ledger](evidence/b130-takeover-20261217/nyx-final-builds.json)
+records the exact arguments, tool hashes, artifacts and warnings.
+
+| Configuration | Nyx bytes | SHA-256 |
+| --- | ---: | --- |
+| Profile 14 cache/MMU v3.1 | 824957 | `6fe356936f1dc18f9ab0fb2dc14309854d370a0a6f7b231d9ef2db1c62f702c2` |
+
+This row records one clean build. The same eight-build matrix also includes
+two clean default builds and two clean LD16 banks builds; each pair produced
+identical Nyx binaries and ELFs. These results are build-only. No hardware
+test or deployment was performed; working slot A and the common IPL remain
+unchanged. Runtime digests and path contracts retain their existing values.
+
+## Historical R01 receipt and runtime contract
+
 `EXO_R228_PROFILE14_CACHE_MMU=1` selects an isolated physical qualification
 image. It reuses the authenticated profile-14 transport, full-fan/TMP451
 fail-safe and checked CPU/cache cleanup from diagnostic v2, but pins management
@@ -21,7 +40,7 @@ produced identical local Nyx images.
 - size: `671565` bytes
 - SHA-256: `815a109ffe842b2d684e852f9792fef3c2745149c745557afafc456fb0d3ccc8`
 
-The workflow checks these build values. Physical qualification is pending.
+The R01 workflow checked these build values. Physical qualification is pending.
 The original v3 runtime must stay at its existing path. On the first v3.1
 trial with the separated paths, require an idle session, zero received
 bytes, the exact expected runtime digest, an all-zero observed digest and

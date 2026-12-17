@@ -17,10 +17,11 @@ BUILDDIR := ./../build/$(TARGET)
 OUTPUTDIR := ./../output
 SOURCEDIR = nyx_gui
 BDKDIR := bdk
-BDKINC := -I../$(BDKDIR)
+BDKINC := -I../$(BDKDIR) -I../exoboot/interface -I../exoboot/core
 VPATH = $(dir $(wildcard ./$(SOURCEDIR)/)) $(dir $(wildcard ./$(SOURCEDIR)/*/)) $(dir $(wildcard ./$(SOURCEDIR)/*/*/))
 VPATH += $(dir $(wildcard ./$(SOURCEDIR)/*/*/*/)) $(dir $(wildcard ./$(SOURCEDIR)/*/*/*/*/))
 VPATH += $(dir $(wildcard ../$(BDKDIR)/)) $(dir $(wildcard ../$(BDKDIR)/*/)) $(dir $(wildcard ../$(BDKDIR)/*/*/)) $(dir $(wildcard ../$(BDKDIR)/*/*/*/))
+VPATH += ../design/exoboot-ui-r02/native
 
 # Track compiler flags
 TRACK_CFLAGS = $(BUILDDIR)/.cflags
@@ -29,7 +30,10 @@ TRACK_LDFLAGS = $(BUILDDIR)/.ldflags
 # Main and graphics.
 OBJS =  start exception_handlers nyx heap gfx \
 		gui gui_info gui_tools gui_options gui_emmc_tools gui_emummc_tools gui_tools_partition_manager \
-		fe_emummc_tools fe_emmc_tools exo_modal exo_operation
+		fe_emummc_tools fe_emmc_tools exo_modal exo_operation vector_cache zephyr_view
+
+# Identical portable interface core; unique object names avoid VPATH collisions.
+OBJS += interface_owner shared_navigation exui_core exui_catalog exui_theme exui_wire exui_setup_catalog exui_zephyr_interface
 
 # Hardware.
 OBJS += actmon bpmp ccplex clock di vic i2c irq timer \
@@ -313,6 +317,10 @@ $(BUILDDIR)/$(TARGET).elf: $(OBJS) $(TRACK_LDFLAGS)
 	@echo -ne "\r[100%] Linking $(TARGET).elf\033[K"
 	@$(CC) $(LDFLAGS) -T $(SOURCEDIR)/link.ld $(OBJS) -o $@
 	@printf "\n$(TARGET) was built with the following flags:\nCFLAGS:  $(CFLAGS)\nLDFLAGS: $(LDFLAGS)\n"
+
+$(BUILDDIR)/exui_%.o: ../exoboot/interface/%.c $(TRACK_CFLAGS) | $(BUILDDIR)
+	@$(NYXECHO) Building $@
+	@$(CC) $(CFLAGS) $(BDKINC) -MMD -MP -c $< -o $@
 
 $(BUILDDIR)/%.o: %.c $(TRACK_CFLAGS) | $(BUILDDIR)
 	@$(NYXECHO) Building $@

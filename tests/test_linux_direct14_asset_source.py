@@ -106,6 +106,33 @@ class Profile14AssetSource(unittest.TestCase):
         self.assertIn("lv_task_t *status_bar", maintenance)
         self.assertIn("lv_task_t *dram_periodic_comp", maintenance)
 
+    def test_shared_interface_observation_keeps_the_gui_ticket_fence(self):
+        # A nominal read can expire a preview lease and invoke LVGL. Merely
+        # setting can_write=0 after admission does not preserve this fence.
+        interface = section(USB, "case MA_INTERFACE:",
+                            "case MA_TELEMETRY_SNAPSHOT:")
+        self.assertRegex(interface,
+            r"if\(n>=12&&n<=MA_MAX_BODY&&admin_interface&&admin_assets_idle\(\)\)\{")
+        self.assertLess(interface.index("admin_assets_idle()"),
+                        interface.index("admin_interface(gen"))
+
+        loops = GUI.split("// Gui loop.", 1)[1]
+        idle_block = re.compile(
+            r"#ifdef EXO_R228_PROFILE14_LAB\s+"
+            r"(?:/\*.*?\*/\s*)?"
+            r"if\(exo_usb_linux_direct14_assets_idle\(\)\)\{(.*?)"
+            r"\}else manual_system_maintenance\(false\);\s*"
+            r"#else.*?#endif", re.S)
+        blocks = idle_block.findall(loops)
+        self.assertEqual(len(blocks), 2)
+        for body in blocks:
+            self.assertIn("lv_task_handler();", body)
+            self.assertIn("exo_interface_tick();", body)
+            self.assertIn("exo_shared_nav_tick();", body)
+        outside = idle_block.sub("", loops)
+        self.assertNotIn("exo_interface_tick();", outside)
+        self.assertNotIn("exo_shared_nav_tick();", outside)
+
     def test_offsets_phases_and_ready_follow_checked_operations(self):
         data = section(MODULE,
             "unsigned exo_usb_linux_direct14_asset_data(",

@@ -1,0 +1,86 @@
+{
+  "canonical": "shared/exo_ui",
+  "mirror": "exoboot/interface",
+  "operation": "write-and-verify",
+  "identical": true,
+  "files": [
+    {
+      "file": "core.h",
+      "bytes": 6541,
+      "sha256": "41c0979f357b157b25d3d4d8ced437c259773a5caca06be863a75368db96ef8c",
+      "identical": true
+    },
+    {
+      "file": "core.c",
+      "bytes": 26080,
+      "sha256": "a2b628642217ec531158739888c460649309a988cd870ee91100b158acd679fc",
+      "identical": true
+    },
+    {
+      "file": "catalog.h",
+      "bytes": 985,
+      "sha256": "ad1d438fde08c4424e9afe487b6f523f323fdf3d1eb9db7f554ae18122c631cb",
+      "identical": true
+    },
+    {
+      "file": "catalog.c",
+      "bytes": 6937,
+      "sha256": "6ce17bbe38ed95bc70bee9407d5a570746f763534aa8258ba38696a2fbeaa827",
+      "identical": true
+    },
+    {
+      "file": "setup_catalog.h",
+      "bytes": 639,
+      "sha256": "ac1226c1a8833cb1db606e96e7eeda3e872adf3418a7ba7bbce087ec53fa6c57",
+      "identical": true
+    },
+    {
+      "file": "setup_catalog.c",
+      "bytes": 3720,
+      "sha256": "c0d479d622e29df37dc8d3ebba463cf41568d37d44e8468f1c242fceffd0737d",
+      "identical": true
+    },
+    {
+      "file": "setup_catalog.inc",
+      "bytes": 4019,
+      "sha256": "508f7086a29dbb4dd83ee1c13b8f1e3c16a4180bd0d28bdbf9306e2703b5649e",
+      "identical": true
+    },
+    {
+      "file": "theme.h",
+      "bytes": 4568,
+      "sha256": "d404075f6d497e87276429f7268e9cf04d2bf682791f6428c700014b396673ed",
+      "identical": true
+    },
+    {
+      "file": "theme.c",
+      "bytes": 17974,
+      "sha256": "888e135488c8d43572fd31d299337c8ff25eb13af9e5bfc78bcc15dfcc47deb1",
+      "identical": true
+    },
+    {
+      "file": "wire.h",
+      "bytes": 1653,
+      "sha256": "ad271deb256e137a547058c2782871c76aac8b62f51bb14dffc15be6c1192dfe",
+      "identical": true
+    },
+    {
+      "file": "wire.c",
+      "bytes": 14770,
+      "sha256": "dd2195124ecc2e9c3cb1049630a7685824b9b69d208ee8cfece6ab49cdee92c6",
+      "identical": true
+    },
+    {
+      "file": "zephyr_interface.h",
+      "bytes": 5307,
+      "sha256": "502a4ac8ad180162b54d91c8501befc41a2c6d9ab05c011b9d7bf1143f60786b",
+      "identical": true
+    },
+    {
+      "file": "zephyr_interface.c",
+      "bytes": 16356,
+      "sha256": "403b88b841436e5a1992ae814c6763b86de1f9598bc91473bf254ff59c40e180",
+      "identical": true
+    }
+  ]
+}

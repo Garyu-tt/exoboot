@@ -1,0 +1,26 @@
+pre_commit_head=775e761706c144d55208d2e30a45362c0e1e0cc6
+command=python3 -B tools/check_uefi_routes.py
+......PASS: five roots, twelve stable legacy routes, no Home actions; 176 directional cases plus boundaries
+PASS: 17 distinct antialiased icons, 4896 packed bytes
+PASS: 8 passive service flag combinations; 5 label states
+PASS: 13400 original brand pixels and 24 scaled two-chevron scanlines
+PASS: 4373391 monotonic scrollbar mapping samples, bounds and grab point
+PASS: 82006 focus reveal cases, idempotence and boundaries
+PASS: 83205 cardinal stick samples; hysteresis, reading speed and scroll clamps
+PASS: 1024 rolling frame samples, budget boundary, saturation and poll timer wrap
+PASS: 60000 chronological dashboard slots, missing data, signed power and plot bounds
+PASS: 20 tachometer windows, wrap, gap rejection and zero observed speed
+PASS: 2010 logical storage rate cases and six boundaries
+PASS: 1010 link rate cases, six boundaries and nine state labels
+PASS: 1805130 timestamped telemetry history entries, wrap, failure and freshness
+PASS: telemetry wire size, signed value, paging, stale anchor and bounds
+PASS: 1000 scheduler ticks, fair rotation, wrap, disabled gate, backoff and recovery
+PASS: v4 paging, generation changes, bounds and wrap
+.............................
+----------------------------------------------------------------------
+Ran 35 tests in 0.273s
+
+OK
+Checking 47 source-level route references
+
+exit_code=0

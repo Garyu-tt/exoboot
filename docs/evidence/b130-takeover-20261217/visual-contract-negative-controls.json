@@ -1,0 +1,69 @@
+{
+  "schema": "exoboot.b130.visual-contract-independent-controls.v1",
+  "reviewer": "extract_requirements",
+  "base_commit": "775e761706c144d55208d2e30a45362c0e1e0cc6",
+  "test_path": "tools/check_obsidian_visual.py",
+  "test_sha256": "02aa7492be1d11923d80ba6eb2bdba9e74b84538a4a9ef1e79af029a5e43316e",
+  "production_files_modified": false,
+  "firmware_or_pe_build": false,
+  "physical_or_pc_operations": false,
+  "full_visual_suite_executed": false,
+  "resolved_review_finding": "Initial whole-theme.c baseline hit an unrelated existing encoder misleading-indentation warning under -Werror. The final probe extracts only actual defaults/HSV/blend/importer functions with unchanged strict warnings; no suppression was added. Failed full-run log retained as obsidian-visual-first-attempt.log.",
+  "compiler_flags": [
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-UNDEBUG"
+  ],
+  "controls": [
+    {
+      "case": "palette_baseline",
+      "observed": "PASS",
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "case": "custom_fallback_removed",
+      "method": "in-memory GUI string substitution",
+      "expected": "source assertion refusal",
+      "observed": "rejected by assertion",
+      "failures": 1,
+      "errors": 0
+    },
+    {
+      "case": "owner_chrome_role_replaced",
+      "method": "in-memory GUI string substitution",
+      "expected": "source assertion refusal",
+      "observed": "rejected by assertion",
+      "failures": 1,
+      "errors": 0
+    },
+    {
+      "case": "actual_importer_baseline",
+      "observed": "PASS",
+      "valid_background_hue_pairs": 2160,
+      "macro_hues_checked": "0..360",
+      "invalid_inputs": "hue360, UINT32_MAX, background0x1000000, NULL",
+      "compiler_exit": 0,
+      "executable_exit": 0
+    },
+    {
+      "case": "legacy_neutral_import_removed",
+      "method": "temporary copy of actual theme.c; removed only the 0x2d2d2d neutral-import branch",
+      "expected": "compiled importer assertion refusal, not compile error",
+      "observed": "rejected by C assertion",
+      "compiler_exit": 0,
+      "executable_exit": -6,
+      "assertion": "value.value[role]==defaults.value[role]",
+      "python_result_note": "Expected CalledProcessError from the assertion-aborting C child; compilation succeeds"
+    },
+    {
+      "case": "actual_importer_baseline_after_control",
+      "observed": "PASS",
+      "compiler_exit": 0,
+      "executable_exit": 0
+    }
+  ],
+  "status": "PASS"
+}

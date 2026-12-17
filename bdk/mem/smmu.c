@@ -17,9 +17,7 @@
  */
 
 #include <string.h>
-#ifdef EXO_LD16_WINDOW
 #include <stdint.h>
-#endif
 
 #include <soc/bpmp.h>
 #include <soc/ccplex.h>
@@ -57,6 +55,8 @@
 #define SMMU_PTN_TO_ADDR(ptn)  ((ptn)  << SMMU_PTN_SHIFT)
 #define SMMU_PDN_TO_ADDR(pdn)  ((pdn)  << SMMU_PDN_SHIFT)
 #define SMMU_PTB(page, attr) (((attr) << 29u) | ((page) >> SMMU_PAGE_SHIFT))
+#define SMMU_IOVA_LIMIT (1ull << 32)
+#define SMMU_PA_LIMIT   (1ull << 34)
 
 #define SMMU_PAYLOAD_EN_SHIFT 4
 #define SMMU_PAYLOAD_EN_SET   0x20
@@ -76,12 +76,14 @@ static u8 smmu_enable_payload[] = {
 static void *smmu_heap    = (void *)SMMU_HEAP_ADDR;
 static bool  smmu_enabled = false;
 
+/* The next reservation in memory_map.h is the RAM disk, not allocator space. */
+static_assert(SMMU_HEAP_ADDR < RAM_DISK_ADDR &&
+	SMMU_HEAP_ADDR % SZ_PAGE == 0 && RAM_DISK_ADDR % SZ_PAGE == 0,
+	"Invalid SMMU allocator window");
+
 #ifdef EXO_LD16_WINDOW
 bool smmu_ld16_observe(u32 *pages, u32 *enabled)
 {
-	static_assert(SMMU_HEAP_ADDR < RAM_DISK_ADDR &&
-		SMMU_HEAP_ADDR % SZ_PAGE == 0 && RAM_DISK_ADDR % SZ_PAGE == 0,
-		"Invalid SMMU allocator window");
 	const uintptr_t cursor = (uintptr_t)smmu_heap;
 	if (!pages || !enabled || pages == enabled || cursor < SMMU_HEAP_ADDR ||
 		cursor > RAM_DISK_ADDR || cursor % SZ_PAGE)
@@ -97,10 +99,15 @@ bool smmu_ld16_observe(u32 *pages, u32 *enabled)
 void *smmu_page_zalloc(u32 num)
 {
 	if (ld16_drivers_blocked()) return NULL;
+	const uintptr_t cursor = (uintptr_t)smmu_heap;
+	const u64 bytes = (u64)num * SZ_PAGE;
+	if (!num || cursor < SMMU_HEAP_ADDR || cursor > RAM_DISK_ADDR ||
+		cursor % SZ_PAGE || bytes > (u64)(RAM_DISK_ADDR - cursor))
+		return NULL;
 	void *page = smmu_heap;
-	memset(page, 0, SZ_PAGE * num);
+	memset(page, 0, (u32)bytes);
 
-	smmu_heap += SZ_PAGE * num;
+	smmu_heap = (void *)(cursor + (u32)bytes);
 
 	return page;
 }
@@ -108,9 +115,7 @@ void *smmu_page_zalloc(u32 num)
 static pde_t *_smmu_pdir_alloc()
 {
 	pde_t *pdir = (pde_t *)smmu_page_zalloc(1);
-#ifdef EXO_LD16_HOLD
 	if (!pdir) return NULL;
-#endif
 
 	// Initialize pdes with no permissions.
 	for (u32 pdn = 0; pdn < SMMU_PDIR_COUNT; pdn++)
@@ -196,9 +201,7 @@ void smmu_reset_heap()
 void *smmu_domain_init(u32 dev_base, u32 asid)
 {
 	void *ptb = _smmu_pdir_alloc();
-#ifdef EXO_LD16_HOLD
 	if (!ptb) return NULL;
-#endif
 
 	MC(MC_SMMU_PTB_ASID) = asid;
 	MC(MC_SMMU_PTB_DATA) = SMMU_PTB((u32)ptb, SMMU_ATTR_ALL);
@@ -250,9 +253,7 @@ static pte_t *_smmu_get_pte(pde_t *pdir, u32 iova)
 	{
 		// Allocate page table.
 		ptbl = (pte_t *)smmu_page_zalloc(1);
-#ifdef EXO_LD16_HOLD
 		if (!ptbl) return NULL;
-#endif
 
 		// Get address.
 		u32 addr = SMMU_PDN_TO_ADDR(pdn);
@@ -272,16 +273,25 @@ static pte_t *_smmu_get_pte(pde_t *pdir, u32 iova)
 	return &ptbl[SMMU_ADDR_TO_PTN(iova) % SMMU_PTBL_COUNT];
 }
 
-void smmu_map(void *ptb, u32 iova, u64 iopa, u32 pages, u32 attr)
+static bool _smmu_map_valid(void *ptb, u32 iova, u64 iopa, u32 count, u32 unit, u32 attr)
 {
-	if (ld16_drivers_blocked()) return;
+	const u64 bytes = (u64)count * unit;
+	return ptb && !((uintptr_t)ptb % sizeof(pde_t)) && count &&
+		!(iova & (unit - 1u)) && !(iopa & (unit - 1u)) && !(attr & ~SMMU_ATTR_ALL) &&
+		bytes <= SMMU_IOVA_LIMIT - iova && iopa < SMMU_PA_LIMIT &&
+		bytes <= SMMU_PA_LIMIT - iopa;
+}
+
+bool smmu_map(void *ptb, u32 iova, u64 iopa, u32 pages, u32 attr)
+{
+	if (ld16_drivers_blocked() ||
+		!_smmu_map_valid(ptb, iova, iopa, pages, SZ_PAGE, attr))
+		return false;
 	// Map pages to page table entries. VA/PA should be aligned to 4KB.
 	for (u32 i = 0; i < pages; i++)
 	{
 		pte_t *pte = _smmu_get_pte((pde_t *)ptb, iova);
-#ifdef EXO_LD16_HOLD
-		if (!pte) return;
-#endif
+		if (!pte) return false;
 
 		pte->page = SMMU_ADDR_TO_PFN(iopa);
 		pte->attr = attr;
@@ -291,11 +301,14 @@ void smmu_map(void *ptb, u32 iova, u64 iopa, u32 pages, u32 attr)
 	}
 
 	smmu_flush_all();
+	return true;
 }
 
-void smmu_map_huge(void *ptb, u32 iova, u64 iopa, u32 regions, u32 attr)
+bool smmu_map_huge(void *ptb, u32 iova, u64 iopa, u32 regions, u32 attr)
 {
-	if (ld16_drivers_blocked()) return;
+	if (ld16_drivers_blocked() ||
+		!_smmu_map_valid(ptb, iova, iopa, regions, SZ_4M, attr))
+		return false;
 	pde_t *pdir = (pde_t *)ptb;
 
 	// Map 4MB regions to page directory entries. VA/PA should be aligned to 4MB.
@@ -311,4 +324,5 @@ void smmu_map_huge(void *ptb, u32 iova, u64 iopa, u32 regions, u32 attr)
 	}
 
 	smmu_flush_all();
+	return true;
 }

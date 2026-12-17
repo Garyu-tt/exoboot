@@ -1,0 +1,77 @@
+{
+  "schema": "exoboot.b130.windows-gui.notes.v1",
+  "scope": "Offline GUI only; physical console not connected or qualified",
+  "authoritative_frames": [
+    "home-restored",
+    "hardware-confirmed",
+    "slots",
+    "shade-on-home-confirmed"
+  ],
+  "keyboard": [
+    {
+      "Step": "after_f6",
+      "Id": "2000",
+      "Name": "Подключить",
+      "PID": 25576
+    },
+    {
+      "Step": "after_tab",
+      "Id": "2002",
+      "Name": "Диагностика",
+      "PID": 25576
+    },
+    {
+      "Step": "after_left",
+      "Id": "2000",
+      "Name": "Подключить",
+      "PID": 25576
+    },
+    {
+      "Step": "after_right",
+      "Id": "2002",
+      "Name": "Диагностика",
+      "PID": 25576
+    }
+  ],
+  "actual_pointer_checks": [
+    {
+      "target": "1051 Boot",
+      "point": [
+        88,
+        340
+      ],
+      "precondition": "FromPoint owned PID25576/id1051",
+      "observation": "Boot became selected; middle Boot Manager appeared"
+    },
+    {
+      "target": "9004 Zephyr shade",
+      "point": [
+        39,
+        28
+      ],
+      "precondition": "FromPoint owned PID25576/id9004",
+      "observation": "shade with 9100..9103 appeared over underlying Boot"
+    }
+  ],
+  "preliminary_frames": {
+    "home-maximized": "Observed Connections, not Home; exploratory label only",
+    "hardware": "Hardware snapshot before explicit idempotent UIA selection",
+    "shade": "Underlying Boot retained due root hover preview; not Home evidence",
+    "shade-on-home": "Home without shade after stale-coordinate checks; not shade acceptance evidence"
+  },
+  "harness_notes": [
+    "PowerShell array arithmetic in initial crop helper failed before capture; parenthesized arithmetic corrected.",
+    "Initial owned-window capture attempts rejected occlusion; no unrelated desktop image saved.",
+    "Standard UIA provider first registration threw known NullReferenceException; one same-process retry succeeded with 40 providers.",
+    "Two later pointer target checks rejected stale restored-window coordinates after maximization. Subsequent coordinate clicks did not qualify those targets. Final shade-on-Home acceptance uses fresh owned UIA elements and nine-point-checked image.",
+    "Underlying root changes on hover/focus by existing select_preview behavior. Final Home and shade route confirmed explicitly."
+  ],
+  "not_executed": [
+    "physical console boot",
+    "USB connection",
+    "physical Zephyr OS adapter",
+    "real 100ms theme synchronization",
+    "screen-reader full acceptance",
+    "full DPI/controller matrix"
+  ]
+}

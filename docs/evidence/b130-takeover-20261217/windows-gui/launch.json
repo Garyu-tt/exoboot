@@ -1,0 +1,10 @@
+﻿{
+    "PID":  25576,
+    "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\ExobootCompanion.exe",
+    "StartTicks":  "639331370259457596",
+    "HWND":  26545288,
+    "Arguments":  "--offline --offline-profile b130-cab492",
+    "SHA256":  "40fafdb528c7a19f1043f588f1309f35b8c122ac2a7e132f74fc6004fedaeaca",
+    "Profile":  "C:\\Users\\mIrbI\\AppData\\Local\\ExobootCompanion-QA-b130-cab492",
+    "StartedUTC":  "2026-12-17T20:43:45.9822612Z"
+}

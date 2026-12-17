@@ -1,0 +1,36 @@
+{
+  "project": "connect",
+  "status": "PASS_TWO_CLEAN_BUILDS_EXACT",
+  "source_app_sha256": "00b9f2345f019c2e4e03daafe2488c71c587c96292b50449afa84f8252058ed4",
+  "artifacts": [
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r03/build/attempt02/ExobootConnect.exe",
+      "bytes": 1470976,
+      "sha256": "62380bf3ebe7fb4f4741b85cd971d5c9ea2f17a16622b4f9b8ada2acf1f1f502",
+      "format": "PE32+ x86_64"
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r03/build/attempt02/ExobootConnectTests.exe",
+      "bytes": 1511424,
+      "sha256": "a378b709800d3ce25efddf1d404e60c05ba017244804496009949693b2c77008",
+      "format": "PE32+ x86_64"
+    }
+  ],
+  "attempt_receipts": [
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r03/r03-logs/attempt01-result.json",
+      "sha256": "480865664694b5c38bcf33e16d7a9809e25fba83f48c5dfcd6aa1c12cfda8cd4"
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r03/r03-logs/attempt02-result.json",
+      "sha256": "225c0776dba4c74bca4272cc5b2fadb86293ca41e24b650b579bbcac9cbd1c4f"
+    }
+  ],
+  "download": {
+    "path": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/connect-r03/artifacts/ExobootConnect.exe.gz",
+    "bytes": 498087,
+    "sha256": "05de4014111bf6c4e12007f905b33ffb3e6ab709bb7c6ca7db6194a15328f61c"
+  },
+  "windows_executed": false,
+  "device_operations": false
+}

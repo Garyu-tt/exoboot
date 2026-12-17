@@ -1,0 +1,1 @@
+Shared UI core: 3024 checks passed (registry/router/theme/wire, synthetic owners only)

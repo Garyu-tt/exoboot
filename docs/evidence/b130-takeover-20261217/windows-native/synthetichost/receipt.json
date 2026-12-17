@@ -1,0 +1,27 @@
+{
+    "State":  "Failed",
+    "Suite":  "SyntheticHost",
+    "Executable":  "ZephyrHostPanel.exe",
+    "Path":  "C:\\Users\\mIrbI\\AppData\\Local\\Temp\\ExobootCompanion-QA-20261217-3eb8805d\\shared-ui-b130-home\\app\\ZephyrHostPanel.exe",
+    "SHA256":  "16a40e383c51eaaa06c3e60f91b910f5e4f639ada7862cf19963980e90111af5",
+    "ManifestSHA256":  "9fd5b65b7b2283e05637e144b2f056e6152f7dc94406a95da367b339b16e1ccc",
+    "Host":  "DESKTOP-PUHG2PP",
+    "OS":  "Microsoft Windows NT 10.0.26300.0",
+    "OS64Bit":  true,
+    "PowerShell":  "5.1.26100.10248",
+    "Fixtures":  [
+
+                 ],
+    "MainApplicationLaunched":  false,
+    "ExecutionContract":  "Reviewed synthetic fixture only; no USB, owner keys or ordinary settings",
+    "PID":  17268,
+    "StartTicks":  "639331364783557465",
+    "StartedUtc":  "2026-12-17T20:34:38.3557465Z",
+    "Arguments":  "--synthetic-host",
+    "ExitCode":  0,
+    "TimedOut":  false,
+    "Stdout":  "Zephyr shared host service: SYNTHETIC HOST, no installed OS adapter; Save unavailable (no persistent owner).\r\nText labels are reported in view records; PPM is a compositor/damage fixture, not the final product UI.\r\nview route=zephyr visible=0 focus=0 rows=5 total=5 page=0\r\nrow selected=1 route=zephyr/system label=System state=Ready\r\nrow selected=0 route=zephyr/modules label=Modules state=Ready\r\nrow selected=0 route=zephyr/connections label=Connections state=Ready\r\nrow selected=0 route=zephyr/exoboot label=Exoboot state=Ready\r\nrow selected=0 route=zephyr/settings label=Settings state=Ready\r\nresult=Ready\r\nresult=Ready\r\nresult=Ready\r\nview route=exoboot/home visible=1 focus=1 rows=0 total=0 page=0\r\ndetail state=Ready\r\nresult=Ready\r\nresult=Ready\r\nview route=zephyr/system visible=1 focus=1 rows=2 total=2 page=0\r\nrow selected=1 route=zephyr/system/audio label=Audio state=Provider unavailable\r\nrow selected=0 route=zephyr/system/status label=Runtime state=Ready\r\nresult=Ready\r\nresult=Ready\r\nview route=exoboot/home visible=1 focus=1 rows=0 total=0 page=0\r\ndetail state=Ready\r\nresult=Ready\r\nresult=Ready\r\nresult=Ready\r\nresult=Ready\r\nresult=Ready\r\n",
+    "Stderr":  "",
+    "Error":  "Synthetic host route/result transcript does not match the explicit command script",
+    "DurationMilliseconds":  87
+}

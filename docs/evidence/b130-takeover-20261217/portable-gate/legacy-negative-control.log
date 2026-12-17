@@ -1,0 +1,47 @@
+test_approved_unchanged_files_pass_without_rewriting_record (gate_regression.ReviewGateTests.test_approved_unchanged_files_pass_without_rewriting_record) ... ERROR
+test_changed_file_fails_without_rewriting_record (gate_regression.ReviewGateTests.test_changed_file_fails_without_rewriting_record) ... ok
+test_digest_uses_one_canonical_order_for_both_path_flavours (gate_regression.ReviewGateTests.test_digest_uses_one_canonical_order_for_both_path_flavours) ... 
+  test_digest_uses_one_canonical_order_for_both_path_flavours (gate_regression.ReviewGateTests.test_digest_uses_one_canonical_order_for_both_path_flavours) (flavour='PurePosixPath') ... FAIL
+  test_digest_uses_one_canonical_order_for_both_path_flavours (gate_regression.ReviewGateTests.test_digest_uses_one_canonical_order_for_both_path_flavours) (flavour='PureWindowsPath') ... FAIL
+test_missing_record_fails_without_creating_one (gate_regression.ReviewGateTests.test_missing_record_fails_without_creating_one) ... ok
+test_unapproved_record_fails (gate_regression.ReviewGateTests.test_unapproved_record_fails) ... ok
+
+======================================================================
+ERROR: test_approved_unchanged_files_pass_without_rewriting_record (gate_regression.ReviewGateTests.test_approved_unchanged_files_pass_without_rewriting_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/cab492c50379/exoboot-integration/tools/exoboot/tests/test_companion_review_gate.py", line 108, in test_approved_unchanged_files_pass_without_rewriting_record
+    self.check()
+  File "/workspace/scratch/cab492c50379/exoboot-integration/tools/exoboot/tests/test_companion_review_gate.py", line 97, in check
+    gate.main()
+  File "/workspace/scratch/cab492c50379/exoboot-integration/tools/exoboot/companion/scripts/review_gate.py", line 45, in main
+    gate = json.loads(GATE.read_text())
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SystemExit: Source changed after R20 review. Review the change before compilation.
+
+======================================================================
+FAIL: test_digest_uses_one_canonical_order_for_both_path_flavours (gate_regression.ReviewGateTests.test_digest_uses_one_canonical_order_for_both_path_flavours) (flavour='PurePosixPath')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/cab492c50379/exoboot-integration/tools/exoboot/tests/test_companion_review_gate.py", line 103, in test_digest_uses_one_canonical_order_for_both_path_flavours
+    self.assertEqual(gate.digest(), EXPECTED_DIGEST)
+AssertionError: '39b0d80956e82f5256d3e1719461d35a84079c8f5dcf8e105d37e717cb0848b0' != 'dc7816664d2737b56dffc46458ab5630fba22ae02d08b7d159ca06e9f47769a8'
+- 39b0d80956e82f5256d3e1719461d35a84079c8f5dcf8e105d37e717cb0848b0
++ dc7816664d2737b56dffc46458ab5630fba22ae02d08b7d159ca06e9f47769a8
+
+
+======================================================================
+FAIL: test_digest_uses_one_canonical_order_for_both_path_flavours (gate_regression.ReviewGateTests.test_digest_uses_one_canonical_order_for_both_path_flavours) (flavour='PureWindowsPath')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/cab492c50379/exoboot-integration/tools/exoboot/tests/test_companion_review_gate.py", line 103, in test_digest_uses_one_canonical_order_for_both_path_flavours
+    self.assertEqual(gate.digest(), EXPECTED_DIGEST)
+AssertionError: '7378cc83d8f939aa90f98eba9bada5dd431f840c836fd83ab8bed590d6f2f799' != 'dc7816664d2737b56dffc46458ab5630fba22ae02d08b7d159ca06e9f47769a8'
+- 7378cc83d8f939aa90f98eba9bada5dd431f840c836fd83ab8bed590d6f2f799
++ dc7816664d2737b56dffc46458ab5630fba22ae02d08b7d159ca06e9f47769a8
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.009s
+
+FAILED (failures=2, errors=1)

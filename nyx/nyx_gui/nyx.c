@@ -23,6 +23,7 @@
 #include <storage/config_commit.h>
 
 #include "config.h"
+#include "interface_owner.h"
 #include "../../exoboot/core/profile_paths.h"
 #include "hos/hos.h"
 #include <ianos/ianos.h>
@@ -245,6 +246,8 @@ skip_main_cfg_parse:
 					n_cfg.theme_bg       = strtol(kv->val, NULL, 16);
 				else if (!strcmp("themecolor",   kv->key))
 					n_cfg.theme_color    = atoi(kv->val);
+				else if (!strcmp("interface_theme", kv->key))
+					exo_interface_config_read(kv->val);
 				else if (!strcmp("entries5col",  kv->key))
 					n_cfg.entries_5_col  = atoi(kv->val) == 1;
 				else if (!strcmp("timeoffset",   kv->key))

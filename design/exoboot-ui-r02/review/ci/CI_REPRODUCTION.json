@@ -1,0 +1,750 @@
+{
+  "schema": 1,
+  "result": "PASS",
+  "qualification": "Reproducible build and synthetic host/source receipts only; no physical qualification or deployment",
+  "original_ci": {
+    "run_id": 49967325418,
+    "url": "https://github.com/Garyu-tt/exoboot/actions/runs/49967325418",
+    "head_commit": "e510e3dcff6d56fe66c7f26324c48ed9780f37b6",
+    "head_tree": "d28c711cb53e2a608f0c6fc16971532fcba4e84d",
+    "test_merge_commit": "259db91f753d13f18462c354159554ec38eec99a",
+    "test_merge_tree": "d28c711cb53e2a608f0c6fc16971532fcba4e84d",
+    "original_conclusion": "failure"
+  },
+  "source_gate": {
+    "r20_gate_sha256": "90cf914bdcdce679981a6f062abbe0ef6fdd25693b9c8aa25dc60a3969efc429",
+    "reviewed_input_count": 11
+  },
+  "pinned_sdk": {
+    "state": "verified",
+    "ci_index_digest": "sha256:116afba8df8453961de2936ffab20dd441edf4d682856c1ec8b0e53d7ed0bbf5",
+    "amd64_manifest": "sha256:15b79ce75822c289538d8153da5fa7aafe5e6adc32ad8a575a197beca0f0761b",
+    "sdk_matches_ci_platform": true,
+    "sdk_layers": [
+      {
+        "sha256": "74701f26999d7854982cfa51dafd83beeaf644031b943c4cbd0a245139a742a4",
+        "bytes": 265076006
+      },
+      {
+        "sha256": "3c5026e520aeec9e208399f6d0a62098d5ee4c13d8cca97cdb9adbc6bb56a1c0",
+        "bytes": 215133357
+      }
+    ]
+  },
+  "compiler_versions": {
+    "arm": "arm-none-eabi-gcc (devkitARM) 16.1.0",
+    "host": "gcc (Debian 14.2.0-19) 14.2.0",
+    "make": "GNU Make 4.3"
+  },
+  "profiles": [
+    {
+      "profile": "profile14",
+      "attempts": [
+        {
+          "attempt": 1,
+          "source_commit": "e510e3dcff6d56fe66c7f26324c48ed9780f37b6",
+          "source_tree": "d28c711cb53e2a608f0c6fc16971532fcba4e84d",
+          "review": {
+            "r20_gate_sha256": "90cf914bdcdce679981a6f062abbe0ef6fdd25693b9c8aa25dc60a3969efc429",
+            "reviewed_input_count": 11
+          },
+          "image": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/profile14-01/output/nyx.bin",
+          "bytes": 768269,
+          "sha256": "b05d1a5a4500880ea30186a513e26fd2a4b6bb9bfde7df40f4044a9736056166",
+          "matches_ci_observed": true,
+          "matches_old_guard": false,
+          "existing_symbol_and_relocation_checks": "PASS",
+          "tracked_source_unchanged": true
+        },
+        {
+          "attempt": 2,
+          "source_commit": "e510e3dcff6d56fe66c7f26324c48ed9780f37b6",
+          "source_tree": "d28c711cb53e2a608f0c6fc16971532fcba4e84d",
+          "review": {
+            "r20_gate_sha256": "90cf914bdcdce679981a6f062abbe0ef6fdd25693b9c8aa25dc60a3969efc429",
+            "reviewed_input_count": 11
+          },
+          "image": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/profile14-02/output/nyx.bin",
+          "bytes": 768269,
+          "sha256": "b05d1a5a4500880ea30186a513e26fd2a4b6bb9bfde7df40f4044a9736056166",
+          "matches_ci_observed": true,
+          "matches_old_guard": false,
+          "existing_symbol_and_relocation_checks": "PASS",
+          "tracked_source_unchanged": true
+        }
+      ],
+      "reproducible": true,
+      "result": "PASS"
+    },
+    {
+      "profile": "diagnostic",
+      "old_expected_sha256": "dc06e5c52ecf5bd24f392a097f2361aeea1b908a120c0784fe6220e6083f10c6",
+      "attempts": [
+        {
+          "attempt": 1,
+          "source_commit": "e510e3dcff6d56fe66c7f26324c48ed9780f37b6",
+          "source_tree": "d28c711cb53e2a608f0c6fc16971532fcba4e84d",
+          "flags": [
+            "EXOBOOT_LINK_MAPS=1",
+            "EXO_AB_TRIAL_HOLD=1",
+            "EXO_CCPLEX_CHECKED_POWER=1",
+            "EXO_R228_PROFILE14_DIAGNOSTIC=1"
+          ],
+          "review": {
+            "r20_gate_sha256": "90cf914bdcdce679981a6f062abbe0ef6fdd25693b9c8aa25dc60a3969efc429",
+            "reviewed_input_count": 11
+          },
+          "image": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/diagnostic-01/output/nyx.bin",
+          "bytes": 769029,
+          "sha256": "e5e0815d04ffde2625fecc7b9cfddd3e8290d7e81ecd5b599eeae39413efa24c",
+          "matches_old_guard": false,
+          "existing_profile_specific_relocation_checks": "PASS",
+          "tracked_source_unchanged": true
+        },
+        {
+          "attempt": 2,
+          "source_commit": "e510e3dcff6d56fe66c7f26324c48ed9780f37b6",
+          "source_tree": "d28c711cb53e2a608f0c6fc16971532fcba4e84d",
+          "flags": [
+            "EXOBOOT_LINK_MAPS=1",
+            "EXO_AB_TRIAL_HOLD=1",
+            "EXO_CCPLEX_CHECKED_POWER=1",
+            "EXO_R228_PROFILE14_DIAGNOSTIC=1"
+          ],
+          "review": {
+            "r20_gate_sha256": "90cf914bdcdce679981a6f062abbe0ef6fdd25693b9c8aa25dc60a3969efc429",
+            "reviewed_input_count": 11
+          },
+          "image": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/diagnostic-02/output/nyx.bin",
+          "bytes": 769029,
+          "sha256": "e5e0815d04ffde2625fecc7b9cfddd3e8290d7e81ecd5b599eeae39413efa24c",
+          "matches_old_guard": false,
+          "existing_profile_specific_relocation_checks": "PASS",
+          "tracked_source_unchanged": true
+        }
+      ],
+      "reproducible": true,
+      "result": "PASS"
+    },
+    {
+      "profile": "cache-v3",
+      "old_expected_sha256": "d2ee0224d065c58823ceafbda48d7422b2ecf5e8ea968b6e66b01e16b3385529",
+      "attempts": [
+        {
+          "attempt": 1,
+          "source_commit": "e510e3dcff6d56fe66c7f26324c48ed9780f37b6",
+          "source_tree": "d28c711cb53e2a608f0c6fc16971532fcba4e84d",
+          "flags": [
+            "EXOBOOT_LINK_MAPS=1",
+            "EXO_AB_TRIAL_HOLD=1",
+            "EXO_CCPLEX_CHECKED_POWER=1",
+            "EXO_R228_PROFILE14_CACHE_MMU=1"
+          ],
+          "review": {
+            "r20_gate_sha256": "90cf914bdcdce679981a6f062abbe0ef6fdd25693b9c8aa25dc60a3969efc429",
+            "reviewed_input_count": 11
+          },
+          "image": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/cache-v3-01/output/nyx.bin",
+          "bytes": 769141,
+          "sha256": "71011f3dd24055f67fde1fb14f9806ab779bb292b63c3994e4e53e9c0385c6d3",
+          "matches_old_guard": false,
+          "existing_profile_specific_relocation_checks": "PASS",
+          "tracked_source_unchanged": true
+        },
+        {
+          "attempt": 2,
+          "source_commit": "e510e3dcff6d56fe66c7f26324c48ed9780f37b6",
+          "source_tree": "d28c711cb53e2a608f0c6fc16971532fcba4e84d",
+          "flags": [
+            "EXOBOOT_LINK_MAPS=1",
+            "EXO_AB_TRIAL_HOLD=1",
+            "EXO_CCPLEX_CHECKED_POWER=1",
+            "EXO_R228_PROFILE14_CACHE_MMU=1"
+          ],
+          "review": {
+            "r20_gate_sha256": "90cf914bdcdce679981a6f062abbe0ef6fdd25693b9c8aa25dc60a3969efc429",
+            "reviewed_input_count": 11
+          },
+          "image": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/cache-v3-02/output/nyx.bin",
+          "bytes": 769141,
+          "sha256": "71011f3dd24055f67fde1fb14f9806ab779bb292b63c3994e4e53e9c0385c6d3",
+          "matches_old_guard": false,
+          "existing_profile_specific_relocation_checks": "PASS",
+          "tracked_source_unchanged": true
+        }
+      ],
+      "reproducible": true,
+      "result": "PASS"
+    },
+    {
+      "profile": "default",
+      "old_expected_sha256": "7a2d5fa91e9fa536943401a3cd9bc94d6ca89806684c9e97e3759372cffba950",
+      "attempts": [
+        {
+          "attempt": 1,
+          "source_commit": "e510e3dcff6d56fe66c7f26324c48ed9780f37b6",
+          "source_tree": "d28c711cb53e2a608f0c6fc16971532fcba4e84d",
+          "flags": [],
+          "review": {
+            "r20_gate_sha256": "90cf914bdcdce679981a6f062abbe0ef6fdd25693b9c8aa25dc60a3969efc429",
+            "reviewed_input_count": 11
+          },
+          "image": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/default-01/output/nyx.bin",
+          "bytes": 745261,
+          "sha256": "a5b71604a7dcaa3f32c5f2e4105be5e41d172388a1e612fbbc5ec9c107b97cc8",
+          "matches_old_guard": false,
+          "existing_profile_specific_relocation_checks": "not required by this existing hash-only CI step",
+          "tracked_source_unchanged": true
+        },
+        {
+          "attempt": 2,
+          "source_commit": "e510e3dcff6d56fe66c7f26324c48ed9780f37b6",
+          "source_tree": "d28c711cb53e2a608f0c6fc16971532fcba4e84d",
+          "flags": [],
+          "review": {
+            "r20_gate_sha256": "90cf914bdcdce679981a6f062abbe0ef6fdd25693b9c8aa25dc60a3969efc429",
+            "reviewed_input_count": 11
+          },
+          "image": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/default-02/output/nyx.bin",
+          "bytes": 745261,
+          "sha256": "a5b71604a7dcaa3f32c5f2e4105be5e41d172388a1e612fbbc5ec9c107b97cc8",
+          "matches_old_guard": false,
+          "existing_profile_specific_relocation_checks": "not required by this existing hash-only CI step",
+          "tracked_source_unchanged": true
+        }
+      ],
+      "reproducible": true,
+      "result": "PASS"
+    },
+    {
+      "profile": "profile7",
+      "old_expected_sha256": "9d8c4d8c5d7a167631539ff26d2d48120d6398e62c66a3d8ff9a61f5286dfbb8",
+      "attempts": [
+        {
+          "attempt": 1,
+          "source_commit": "e510e3dcff6d56fe66c7f26324c48ed9780f37b6",
+          "source_tree": "d28c711cb53e2a608f0c6fc16971532fcba4e84d",
+          "flags": [
+            "EXOBOOT_LINK_MAPS=1",
+            "EXO_AB_TRIAL_HOLD=1",
+            "EXO_CCPLEX_CHECKED_POWER=1",
+            "EXO_R228_PROFILE7_LAB=1"
+          ],
+          "review": {
+            "r20_gate_sha256": "90cf914bdcdce679981a6f062abbe0ef6fdd25693b9c8aa25dc60a3969efc429",
+            "reviewed_input_count": 11
+          },
+          "image": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/profile7-01/output/nyx.bin",
+          "bytes": 754165,
+          "sha256": "3bf73da4e4508dc9576e487c0886a3a2b485827ecb655345b05dc34e72604631",
+          "matches_old_guard": false,
+          "existing_profile_specific_relocation_checks": "not required by this existing hash-only CI step",
+          "tracked_source_unchanged": true
+        },
+        {
+          "attempt": 2,
+          "source_commit": "e510e3dcff6d56fe66c7f26324c48ed9780f37b6",
+          "source_tree": "d28c711cb53e2a608f0c6fc16971532fcba4e84d",
+          "flags": [
+            "EXOBOOT_LINK_MAPS=1",
+            "EXO_AB_TRIAL_HOLD=1",
+            "EXO_CCPLEX_CHECKED_POWER=1",
+            "EXO_R228_PROFILE7_LAB=1"
+          ],
+          "review": {
+            "r20_gate_sha256": "90cf914bdcdce679981a6f062abbe0ef6fdd25693b9c8aa25dc60a3969efc429",
+            "reviewed_input_count": 11
+          },
+          "image": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/profile7-02/output/nyx.bin",
+          "bytes": 754165,
+          "sha256": "3bf73da4e4508dc9576e487c0886a3a2b485827ecb655345b05dc34e72604631",
+          "matches_old_guard": false,
+          "existing_profile_specific_relocation_checks": "not required by this existing hash-only CI step",
+          "tracked_source_unchanged": true
+        }
+      ],
+      "reproducible": true,
+      "result": "PASS"
+    }
+  ],
+  "new_guard_values": {
+    "profile14": {
+      "bytes": 768269,
+      "sha256": "b05d1a5a4500880ea30186a513e26fd2a4b6bb9bfde7df40f4044a9736056166",
+      "previous_sha256": "ae23c9819c1462de7009da6701b75e59821eeeb0bdecf9b479c025f250f97617"
+    },
+    "diagnostic": {
+      "bytes": 769029,
+      "sha256": "e5e0815d04ffde2625fecc7b9cfddd3e8290d7e81ecd5b599eeae39413efa24c",
+      "previous_sha256": "dc06e5c52ecf5bd24f392a097f2361aeea1b908a120c0784fe6220e6083f10c6"
+    },
+    "cache-v3": {
+      "bytes": 769141,
+      "sha256": "71011f3dd24055f67fde1fb14f9806ab779bb292b63c3994e4e53e9c0385c6d3",
+      "previous_sha256": "d2ee0224d065c58823ceafbda48d7422b2ecf5e8ea968b6e66b01e16b3385529"
+    },
+    "default": {
+      "bytes": 745261,
+      "sha256": "a5b71604a7dcaa3f32c5f2e4105be5e41d172388a1e612fbbc5ec9c107b97cc8",
+      "previous_sha256": "7a2d5fa91e9fa536943401a3cd9bc94d6ca89806684c9e97e3759372cffba950"
+    },
+    "profile7": {
+      "bytes": 754165,
+      "sha256": "3bf73da4e4508dc9576e487c0886a3a2b485827ecb655345b05dc34e72604631",
+      "previous_sha256": "9d8c4d8c5d7a167631539ff26d2d48120d6398e62c66a3d8ff9a61f5286dfbb8"
+    }
+  },
+  "host_sentinel": {
+    "fixture_sha256": "06174f6211e8ee2778e7c53dae3a3382bd714918802503c0db60d152618786e0",
+    "reused_from_pr": 272,
+    "source_commit": "50ecd142cfc8e783db4036d43d9b3b61ef4de63c",
+    "tests": [
+      {
+        "profile": "default",
+        "exit_code": 0,
+        "stdout": "MEAPI screenshot window: 48 ordered reads, 12 windows PASS\nMEAPI link: 200 simulated sessions PASS\n",
+        "binary_sha256": "8acb2d692b6bd98c15dc81b615bf331b55920841653da3fb919737f9457e37ae",
+        "fixture_sha256": "06174f6211e8ee2778e7c53dae3a3382bd714918802503c0db60d152618786e0"
+      },
+      {
+        "profile": "profile7",
+        "exit_code": 0,
+        "stdout": "MEAPI screenshot window: 48 ordered reads, 12 windows PASS\nMEAPI link: 200 simulated sessions PASS\n",
+        "binary_sha256": "b2402f18348b7819782b9cee108dfb78e6db0d9c2f703b8bcbf861ba703cff4e",
+        "fixture_sha256": "06174f6211e8ee2778e7c53dae3a3382bd714918802503c0db60d152618786e0"
+      },
+      {
+        "profile": "profile14",
+        "exit_code": 0,
+        "stdout": "MEAPI screenshot window: 48 ordered reads, 12 windows PASS\nMEAPI link: 200 simulated sessions PASS\n",
+        "binary_sha256": "3d63be880dd1670e26abf62fd582f2aa3569edc4f239fa05ac732c57de83e2e6",
+        "fixture_sha256": "06174f6211e8ee2778e7c53dae3a3382bd714918802503c0db60d152618786e0"
+      }
+    ],
+    "commands": [
+      {
+        "name": "host-gcc-version",
+        "argv": [
+          "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/wrappers/cc",
+          "--version"
+        ],
+        "cwd": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14",
+        "started_unix": 1797478611.6392593,
+        "log": "host-gcc-version.log",
+        "pid": 2249094,
+        "exit_code": 0,
+        "elapsed_seconds": 0.004337787628173828
+      },
+      {
+        "name": "host-compile-default",
+        "argv": [
+          "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/wrappers/cc",
+          "-std=c11",
+          "-O2",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/source/tests/exoboot_meapi_link.c",
+          "-o",
+          "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/meapi-link-default"
+        ],
+        "cwd": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/source",
+        "started_unix": 1797478611.644301,
+        "log": "host-compile-default.log",
+        "pid": 2249095,
+        "exit_code": 0,
+        "elapsed_seconds": 0.6161706447601318
+      },
+      {
+        "name": "host-run-default",
+        "argv": [
+          "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/meapi-link-default"
+        ],
+        "cwd": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/source",
+        "started_unix": 1797478612.2611094,
+        "log": "host-run-default.log",
+        "pid": 2249102,
+        "exit_code": 0,
+        "elapsed_seconds": 0.01678323745727539
+      },
+      {
+        "name": "host-compile-profile7",
+        "argv": [
+          "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/wrappers/cc",
+          "-std=c11",
+          "-O2",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-DEXO_R228_PROFILE7_LAB",
+          "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/source/tests/exoboot_meapi_link.c",
+          "-o",
+          "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/meapi-link-profile7"
+        ],
+        "cwd": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/source",
+        "started_unix": 1797478612.2788749,
+        "log": "host-compile-profile7.log",
+        "pid": 2249103,
+        "exit_code": 0,
+        "elapsed_seconds": 0.5663902759552002
+      },
+      {
+        "name": "host-run-profile7",
+        "argv": [
+          "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/meapi-link-profile7"
+        ],
+        "cwd": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/source",
+        "started_unix": 1797478612.8459163,
+        "log": "host-run-profile7.log",
+        "pid": 2249127,
+        "exit_code": 0,
+        "elapsed_seconds": 0.016928672790527344
+      },
+      {
+        "name": "host-compile-profile14",
+        "argv": [
+          "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/wrappers/cc",
+          "-std=c11",
+          "-O2",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-DEXO_R228_PROFILE14_LAB",
+          "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/source/tests/exoboot_meapi_link.c",
+          "-o",
+          "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/meapi-link-profile14"
+        ],
+        "cwd": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/source",
+        "started_unix": 1797478612.8640501,
+        "log": "host-compile-profile14.log",
+        "pid": 2249132,
+        "exit_code": 0,
+        "elapsed_seconds": 0.6163756847381592
+      },
+      {
+        "name": "host-run-profile14",
+        "argv": [
+          "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/meapi-link-profile14"
+        ],
+        "cwd": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/source",
+        "started_unix": 1797478613.4811647,
+        "log": "host-run-profile14.log",
+        "pid": 2249164,
+        "exit_code": 0,
+        "elapsed_seconds": 0.016703128814697266
+      }
+    ]
+  },
+  "source_validation": {
+    "result": "PASS",
+    "commands": [
+      {
+        "name": "receipt-check",
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "/workspace/scratch/3eb8805dcb6e/design-audit/ci-pr276/check_receipts.py",
+          "--repo",
+          "/workspace/scratch/3eb8805dcb6e/exoboot-visual-r02"
+        ],
+        "cwd": "/workspace/scratch/3eb8805dcb6e/exoboot-visual-r02",
+        "exit_code": 0,
+        "seconds": 0.06521109900131705,
+        "log": "receipt-check.log",
+        "sha256": "c669cc448746055babcbb5b35d0952459c9ca9aba154b386401b7c9b98dba061"
+      },
+      {
+        "name": "python-source-tests",
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "tests.test_meapi_linux_direct14",
+          "tests.test_meapi_linux_direct14_diagnostic",
+          "tests.test_linux_direct14_diagnostic_source",
+          "tests.test_meapi_linux_direct14_cache_v3",
+          "tests.test_linux_direct14_cache_v3_source",
+          "-v"
+        ],
+        "cwd": "/workspace/scratch/3eb8805dcb6e/exoboot-visual-r02",
+        "exit_code": 0,
+        "seconds": 0.16530565299763111,
+        "log": "python-source-tests.log",
+        "sha256": "8456d2f84ba6baa2aacfaf6bb1b032471988f41bdd488c6ce364ba874dc25cda"
+      },
+      {
+        "name": "scoped-diff-check",
+        "command": [
+          "git",
+          "diff",
+          "--check",
+          "--",
+          "tests/exoboot_meapi_link.c",
+          ".github/workflows/exoboot-r228-profile14-lab.yml",
+          ".github/workflows/exoboot-linux-direct14-assets.yml",
+          "docs/exoboot-linux-direct14-cache-v3.md",
+          "docs/exoboot-linux-direct14-diagnostic-v2.md",
+          "tests/test_linux_direct14_cache_v3_source.py"
+        ],
+        "cwd": "/workspace/scratch/3eb8805dcb6e/exoboot-visual-r02",
+        "exit_code": 0,
+        "seconds": 0.016655282001011074,
+        "log": "scoped-diff-check.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "physical_device": false,
+    "compiler_invoked": false
+  },
+  "reviewed_metadata_files": [
+    {
+      "path": ".github/workflows/exoboot-r228-profile14-lab.yml",
+      "before_sha256": "daf866804335963760c995b95df5448dce38afe856339aa25445ba11e61df38a",
+      "after_sha256": "43c6adced058a4215a69ba8ca698d1ccff28ce89f07072da887de62a6859b076",
+      "bytes": 13056
+    },
+    {
+      "path": ".github/workflows/exoboot-linux-direct14-assets.yml",
+      "before_sha256": "6405c1637a3d3ce0776f868eebc9a3a6a15e10fe89b8f5f9b8a6e38ebeeb5127",
+      "after_sha256": "f9a1b6168173362cc6775332a35e1947779f072ee900304589d0cf7e06de2d33",
+      "bytes": 8513
+    },
+    {
+      "path": "docs/exoboot-linux-direct14-cache-v3.md",
+      "before_sha256": "a8320cabec10c3b157c8757f09c8738eda1611a332868473d019bb59dca1670a",
+      "after_sha256": "665d54a0e7a20bb7439e23c967e43cd44f06faafa97c7d420bdf897fc6a87dfe",
+      "bytes": 5056
+    },
+    {
+      "path": "docs/exoboot-linux-direct14-diagnostic-v2.md",
+      "before_sha256": "5632f91ed72c1e59984dcbbd0cd7fdd42c328515f3019ff204a8215c041e014f",
+      "after_sha256": "71f5532acc2f1a6c2ebd2a05a479bb550cd4d997ad3f4190eb1b4937b7a6df7e",
+      "bytes": 4319
+    },
+    {
+      "path": "tests/test_linux_direct14_cache_v3_source.py",
+      "before_sha256": "46e57a614a90743626efc0ad2c442059002d08a6f2116a3eb319e93a56829f13",
+      "after_sha256": "d4c84241a7bf6fe72a70167b04fc40c4717860a3fd5de2525e3ec4e7b05950db",
+      "bytes": 2635
+    }
+  ],
+  "unchanged_runtime_and_historical_files": [
+    {
+      "path": "exoboot/remote/linux_direct14.h",
+      "sha256": "a718fae841dc5c403d47b02bf41460cee680f5d11ca448f210a5b21bf6679801"
+    },
+    {
+      "path": "exoboot/remote/linux_direct14_assets.h",
+      "sha256": "974d33648d59733aee946794dfb9fbacd41590e079f46b2934536070b2e77a6e"
+    },
+    {
+      "path": "exoboot/remote/meapi_admin.h",
+      "sha256": "f0a0075db4c0465a5c15a74c8452916e8c4fecbe09efb5eab770a6e274ad2080"
+    },
+    {
+      "path": "exoboot/remote/meapi_link.h",
+      "sha256": "d39fb44bb02c915a62830afd74cbba7776984aa01cf71687c29106db6c147a3c"
+    },
+    {
+      "path": "tools/exoboot/meapi_admin.py",
+      "sha256": "fe226b3ae48316d80baf6cae801f3538f0974cc4482bf797d21f66d0f8937987"
+    },
+    {
+      "path": "nyx/Makefile",
+      "sha256": "0262aa208a82e068ff435fd78ee05babf13e511586a15a7beebeaf33875e3722"
+    },
+    {
+      "path": "Versions.inc",
+      "sha256": "575f5bac47499c2eea9bc29f9431dc309f30d86b296ad9d69f486a68952ee8c6"
+    },
+    {
+      "path": "docs/exoboot-physical-stage-evidence-2026-12-12.md",
+      "sha256": "44f51ddab79ea9443625f6cbf9ffb26d413445070d26dc2d4a770e0bb049162c"
+    },
+    {
+      "path": "docs/exoboot-r228-profile7-lab.md",
+      "sha256": "d8f169d5c65c88507300876198a5b9321bfa8197dca6c8f81c838a13442e112e"
+    },
+    {
+      "path": "docs/exoboot-wdt4-checked-provider.md",
+      "sha256": "2cd35a67e88a6a2948d99aee3ea3aa0ae1c746bccc5f7ad9534d2714d59c8ffb"
+    }
+  ],
+  "default_with_link_map_crosscheck": {
+    "existing_receipt": "../nyx-build-status.json",
+    "command": [
+      "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+      "-C",
+      "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/nyx-r02/nyx",
+      "-j2",
+      "NYXECHO=echo",
+      "EXOBOOT_LINK_MAPS=1",
+      "all"
+    ],
+    "bytes": 745261,
+    "sha256": "a5b71604a7dcaa3f32c5f2e4105be5e41d172388a1e612fbbc5ec9c107b97cc8",
+    "matches_clean_pair": true
+  },
+  "logs": [
+    {
+      "path": "logs/profile14-01-make.log",
+      "bytes": 12179,
+      "sha256": "159cfa4e41b93f5d9887058710ac29a43b791d4d177776400a2d1f0a7b81dcca",
+      "command": [
+        "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+        "-C",
+        "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/profile14-01/nyx",
+        "-j2",
+        "EXOBOOT_LINK_MAPS=1",
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_CCPLEX_CHECKED_POWER=1",
+        "EXO_R228_PROFILE14_LAB=1"
+      ]
+    },
+    {
+      "path": "logs/profile14-02-make.log",
+      "bytes": 12179,
+      "sha256": "7ea6bfd82f35c0c417cbb27e1b5f9dcb1370f842c0700af4bbf56fe706daec48",
+      "command": [
+        "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+        "-C",
+        "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/profile14-02/nyx",
+        "-j2",
+        "EXOBOOT_LINK_MAPS=1",
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_CCPLEX_CHECKED_POWER=1",
+        "EXO_R228_PROFILE14_LAB=1"
+      ]
+    },
+    {
+      "path": "logs/diagnostic-01-make.log",
+      "bytes": 12213,
+      "sha256": "be19e6e658873acd32235a40b9a85557be69283ea58296b030289d44a10dfee6",
+      "command": [
+        "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+        "-C",
+        "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/diagnostic-01/nyx",
+        "-j2",
+        "EXOBOOT_LINK_MAPS=1",
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_CCPLEX_CHECKED_POWER=1",
+        "EXO_R228_PROFILE14_DIAGNOSTIC=1"
+      ]
+    },
+    {
+      "path": "logs/diagnostic-02-make.log",
+      "bytes": 12213,
+      "sha256": "d24dec1f50e6969b45a315b65dc0ccec3968068c517407c8adfea7b03c11a3a9",
+      "command": [
+        "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+        "-C",
+        "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/diagnostic-02/nyx",
+        "-j2",
+        "EXOBOOT_LINK_MAPS=1",
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_CCPLEX_CHECKED_POWER=1",
+        "EXO_R228_PROFILE14_DIAGNOSTIC=1"
+      ]
+    },
+    {
+      "path": "logs/cache-v3-01-make.log",
+      "bytes": 12240,
+      "sha256": "fa19ba9a2280a68dea77efcce67e8be6df07e048a1f53d82ad48d20e5e7f4516",
+      "command": [
+        "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+        "-C",
+        "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/cache-v3-01/nyx",
+        "-j2",
+        "EXOBOOT_LINK_MAPS=1",
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_CCPLEX_CHECKED_POWER=1",
+        "EXO_R228_PROFILE14_CACHE_MMU=1"
+      ]
+    },
+    {
+      "path": "logs/cache-v3-02-make.log",
+      "bytes": 12240,
+      "sha256": "6fb53b883bf1fa1a1858a2c70f61e8d60583f63f3d9cd9ac17c2ab3447cfdda4",
+      "command": [
+        "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+        "-C",
+        "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/cache-v3-02/nyx",
+        "-j2",
+        "EXOBOOT_LINK_MAPS=1",
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_CCPLEX_CHECKED_POWER=1",
+        "EXO_R228_PROFILE14_CACHE_MMU=1"
+      ]
+    },
+    {
+      "path": "logs/default-01-make.log",
+      "bytes": 11972,
+      "sha256": "cd166d61230d54b966e553ef2aa5c48402ab172d0dddb5f8dfe960e0b193d167",
+      "command": [
+        "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+        "-C",
+        "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/default-01/nyx",
+        "-j2"
+      ]
+    },
+    {
+      "path": "logs/default-02-make.log",
+      "bytes": 11972,
+      "sha256": "cde76dcee393b3120234c89c89f59d5783e6834d4cd7f5fcbbcbc475375c3b68",
+      "command": [
+        "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+        "-C",
+        "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/default-02/nyx",
+        "-j2"
+      ]
+    },
+    {
+      "path": "logs/profile7-01-make.log",
+      "bytes": 12114,
+      "sha256": "4a6a8dba4f388d360c78ea9bc0230340a669c2cdda2566a8067135ee2d664234",
+      "command": [
+        "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+        "-C",
+        "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/profile7-01/nyx",
+        "-j2",
+        "EXOBOOT_LINK_MAPS=1",
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_CCPLEX_CHECKED_POWER=1",
+        "EXO_R228_PROFILE7_LAB=1"
+      ]
+    },
+    {
+      "path": "logs/profile7-02-make.log",
+      "bytes": 12114,
+      "sha256": "9d299d62804c0943f596e4c4c3f484bf6891523b9b824a93e541490ca73736c1",
+      "command": [
+        "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/usr/bin/make",
+        "-C",
+        "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/ci-pr276-profile14/profile7-02/nyx",
+        "-j2",
+        "EXOBOOT_LINK_MAPS=1",
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_CCPLEX_CHECKED_POWER=1",
+        "EXO_R228_PROFILE7_LAB=1"
+      ]
+    },
+    {
+      "path": "logs/python-source-tests.log",
+      "bytes": 4178,
+      "sha256": "8456d2f84ba6baa2aacfaf6bb1b032471988f41bdd488c6ce364ba874dc25cda"
+    },
+    {
+      "path": "logs/receipt-check.log",
+      "bytes": 427,
+      "sha256": "c669cc448746055babcbb5b35d0952459c9ca9aba154b386401b7c9b98dba061"
+    }
+  ],
+  "physical_device_access": false,
+  "system_packages_installed": false,
+  "workflow_guard_operators_removed": false,
+  "later_github_ci": {
+    "state": "not asserted by this record",
+    "note": "Root publisher must inspect the newly published head; local receipts do not claim that future Actions run passed."
+  },
+  "compiler_invoked_for_server_reproduction": true
+}

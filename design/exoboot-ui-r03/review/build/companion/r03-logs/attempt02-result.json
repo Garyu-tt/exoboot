@@ -1,0 +1,106 @@
+{
+  "status": "PASS_BUILD_ONLY",
+  "server": "mirbi-linux",
+  "platform": "Linux-6.12.118+deb13-cloud-amd64-x86_64-with-glibc2.41",
+  "started_utc": "2026-12-17T04:49:12.588459+00:00",
+  "project": "companion",
+  "attempt": "attempt02",
+  "manifest_sha256": "23810932e8d9a3e19562536f096a96ed689c9bb65a0614fd8318bde04951fbb3",
+  "gate_sha256": "5071c46fb6ffc363272bbae8c14d90834a62ec1f3506936dcd7ac768196c444b",
+  "freeze_sha256": "a37152d51859c171d9aaf87b803d48d9a9e3676258a9c3faccd68bde35b78c3b",
+  "approval_receipt_sha256": "3e74af93f962b3cb2e19a8732250b0dd3963c1b64de9bd90b13cf58d76fd2dae",
+  "runner_sha256": "d9afd39210cfeac63aa14c8a8f8fb84094ebae2bdf79fe66605a8edb462af16e",
+  "source": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/source-attempt02",
+  "dependency_archives": [
+    {
+      "dependency": "llvm_mingw",
+      "archive": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/llvm-mingw-20261117-ucrt-ubuntu-22.04-x86_64.tar.xz",
+      "bytes": 84103316,
+      "sha256": "e7a15a49a2ea95e9f3d8a9d0cfabe5052a4b10fb4777cc54de5a8c27b64bb701"
+    },
+    {
+      "dependency": "cmake",
+      "archive": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/cmake-3.31.12-linux-x86_64.tar.gz",
+      "bytes": 55005786,
+      "sha256": "0dc2e9a6860f06bf10bd8fadc03e35d9eeb4df46e33763a7e480e987758f385c"
+    },
+    {
+      "dependency": "ninja",
+      "archive": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/ninja-linux.zip",
+      "bytes": 134040,
+      "sha256": "5749cbc4e668273514150a80e387a957f933c6ed3f5f11e03fb30955e2bbead6"
+    },
+    {
+      "dependency": "webview2",
+      "archive": "/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/microsoft.web.webview2.1.0.3179.45.nupkg",
+      "bytes": 8800595,
+      "sha256": "70bd381c5d67f97a6a80294001cde125ab5b24b6d36098ad901d8e15efd752d0"
+    }
+  ],
+  "commands": [
+    {
+      "stage": "existing-build-script",
+      "argv": [
+        "sh",
+        "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/source-attempt02/tools/exoboot/companion/scripts/build_server.sh"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 29.235641738865525,
+      "log": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/r03-logs/attempt02-existing-build-script.log",
+      "log_sha256": "ae2cc1c1ba59ea7c57696d97560ea144ab5a1136ed5fb1c4482ab7abe648c9d8"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/source-attempt02/tools/exoboot/companion/build-windows-x64/ExobootCompanion.exe",
+      "bytes": 1815552,
+      "sha256": "a5970906c32d54bea02f9023ad9d1034d3aa738e9228ad79d50afa2960740f8e",
+      "format": "PE32+ x86_64"
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/source-attempt02/tools/exoboot/companion/build-windows-x64/ExobootGatewayTests.exe",
+      "bytes": 2055168,
+      "sha256": "dd04d23b759554477347d58aa1db525f635e4c5ee6958ba0062720419a12cbdf",
+      "format": "PE32+ x86_64"
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/source-attempt02/tools/exoboot/companion/build-windows-x64/ExobootPackageTests.exe",
+      "bytes": 1611776,
+      "sha256": "30bb7f77ad6f7441f85ed01852c31bfac6097f9d1f0d98fb196bd0330a37ef9a",
+      "format": "PE32+ x86_64"
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/source-attempt02/tools/exoboot/companion/build-windows-x64/ExobootProtocolTests.exe",
+      "bytes": 1548288,
+      "sha256": "efbf1fb4abe8ab549fd5b994db4864be3583a79432ffec622ebf6510b22a1bb3",
+      "format": "PE32+ x86_64"
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/source-attempt02/tools/exoboot/companion/build-windows-x64/ExobootSharedUiTests.exe",
+      "bytes": 156672,
+      "sha256": "6a1ef1cb3459bd8fdd0c7316c439f25b1f06739bb4893767f0005d13b287cb0e",
+      "format": "PE32+ x86_64"
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/source-attempt02/tools/exoboot/companion/build-windows-x64/ExobootTelemetryTests.exe",
+      "bytes": 1457152,
+      "sha256": "1a76c73fc2e870b7afbe704b254a717f2267ddae63a9dc72e60e84bb3dd1ccf4",
+      "format": "PE32+ x86_64"
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/source-attempt02/tools/exoboot/companion/build-windows-x64/ExobootZephyrTests.exe",
+      "bytes": 107008,
+      "sha256": "76ff14bf53dc65f38163dc597af3cef35c5134ba51cecb9cfc6aeefe9211c326",
+      "format": "PE32+ x86_64"
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/source-attempt02/tools/exoboot/companion/build-windows-x64/ZephyrHostPanel.exe",
+      "bytes": 102912,
+      "sha256": "16a40e383c51eaaa06c3e60f91b910f5e4f639ada7862cf19963980e90111af5",
+      "format": "PE32+ x86_64"
+    }
+  ],
+  "windows_executed": false,
+  "device_operations": false,
+  "finished_utc": "2026-12-17T04:49:41.862335+00:00"
+}

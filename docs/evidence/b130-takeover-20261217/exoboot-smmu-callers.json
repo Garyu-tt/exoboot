@@ -1,0 +1,110 @@
+{
+  "status": "PASS",
+  "scope": "host-only; no board launch authorization",
+  "platform": "Linux",
+  "machine": "x86_64",
+  "python": "3.12.16",
+  "compiler": [
+    "cc"
+  ],
+  "flags": [
+    "-std=gnu11",
+    "-O1",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-Wno-pointer-to-int-cast",
+    "-Wno-int-to-pointer-cast",
+    "-fno-builtin",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-Ibdk",
+    "-I.",
+    "-g",
+    "-fsanitize=undefined",
+    "-fno-sanitize-recover=undefined",
+    "-fno-omit-frame-pointer"
+  ],
+  "cases": [
+    {
+      "name": "smmu-cursor",
+      "status": "PASS",
+      "phase": "complete",
+      "sources": [
+        "tests/exoboot_ld16_smmu_cursor.c"
+      ],
+      "extra_flags": [
+        "-DEXO_LD16_WINDOW"
+      ]
+    },
+    {
+      "name": "smmu-guard",
+      "status": "PASS",
+      "phase": "complete",
+      "sources": [
+        "tests/exoboot_ld16_smmu_guard.c"
+      ],
+      "extra_flags": []
+    },
+    {
+      "name": "smmu-bounds",
+      "status": "PASS",
+      "phase": "complete",
+      "sources": [
+        "tests/exoboot_ld16_smmu_bounds.c"
+      ],
+      "extra_flags": []
+    },
+    {
+      "name": "tsec-refusal",
+      "status": "PASS",
+      "phase": "complete",
+      "sources": [
+        "tests/exoboot_ld16_tsec_refusal.c"
+      ],
+      "extra_flags": []
+    },
+    {
+      "name": "nyx-hos-refusal",
+      "status": "PASS",
+      "phase": "complete",
+      "sources": [
+        "tests/exoboot_ld16_hos_refusal.c",
+        "tests/exoboot_ld16_hos_unexpected.c"
+      ],
+      "extra_flags": [
+        "-Wno-unused-parameter"
+      ]
+    },
+    {
+      "name": "bootloader-hos-refusal",
+      "status": "PASS",
+      "phase": "complete",
+      "sources": [
+        "tests/exoboot_ld16_hos_refusal.c",
+        "tests/exoboot_ld16_hos_unexpected.c"
+      ],
+      "extra_flags": [
+        "-Wno-unused-parameter",
+        "-DTEST_BOOTLOADER_HOS"
+      ]
+    }
+  ],
+  "compiler_version": "cc (Debian 14.2.0-19) 14.2.0",
+  "source_sha256": {
+    "bdk/mem/smmu.c": "a27c6a2403c88f3eeda7759da4198eb095724908e000f993d748888faa1c9cbe",
+    "bdk/mem/smmu.h": "0eda93aa2b6b396ccef7ea438ac6ae6d39c18d1afb69bf5e32853ae5433d2cc1",
+    "bdk/memory_map.h": "1665f1840707d9959453cb1b1a51c4e3af333f30a5599356aedbbe07f545eafa",
+    "bdk/sec/tsec.c": "5eb95d9b9e417522247c54ec27d290304c24de24ce976450fe318448bc30dcc9",
+    "bdk/storage/ld16_hold.h": "ae875f31faa130017442f6af6c5d06f07a7f8f5bb404338ec8e8858006588413",
+    "bootloader/hos/hos.c": "adf8576a940d37756ac5c376ebe9c9d13c5eb30aa92653e4de0f0e2fef937df7",
+    "nyx/nyx_gui/hos/hos.c": "1e65dbe8688fc0c0e6abb81a85d580db2673c5635d569379add8b4d9d87f813b",
+    "tests/exoboot_ld16_hos_refusal.c": "2a0dbf1de0f3dfc49cf1bcdada6fc688daa5b59828403347763ba71f1e8e0ad4",
+    "tests/exoboot_ld16_hos_unexpected.c": "add543eae5e74e9e3bdd23dd0edf6bef947c1f950b64a97018c617b0c639ce4a",
+    "tests/exoboot_ld16_smmu_bounds.c": "ad06fbe43a9b5aafbd91ac34f885bebcf0a15ede473623c57572d4a674f30b25",
+    "tests/exoboot_ld16_smmu_cursor.c": "421463108e4c1d4ec01f4eaff0839dff8f57a4b632ce29d37d7f5711c7b358bf",
+    "tests/exoboot_ld16_smmu_guard.c": "6ff8e9f7fed39961c2a773a6af4b19df080fefad8b17d5444c1e2f59b6d8d54c",
+    "tests/exoboot_ld16_tsec_refusal.c": "014a17c9f06655cb3987edb4cf5dc985e76c80825c22587e6c34bccd46f1aa44",
+    "tools/check_ld16_smmu_callers.py": "461717bd5d451d212e0c3088ee76b42a6c98975ee5f79d65113aef706fda1c20"
+  }
+}

@@ -96,8 +96,8 @@ static inline void meapi_link_dispatch(struct meapi_link *s,const struct exo_pas
     if(!s->generation||s->out!=ML_IDLE||meapi_mux_next(&s->mux,&s->packet)!=MUX_OK)return;
     const struct meapi_packet *p=&s->packet;
     uint32_t status=ML_DENIED,a=0,b=0;
-    /* Read-only pilot: management opcodes PING and STATUS, no other effects.
-     * All other channels are admitted for isolation testing, then denied. */
+    /* Public PING and STATUS remain read-only. Privileged extensions use
+     * the existing admin authentication boundary on the management lane. */
     if(s->admin&&p->channel==MEAPI_MANAGEMENT&&p->length>=4&&
        ((exo_cmd_get(p->payload)>=MA_CHALLENGE&&exo_cmd_get(p->payload)<=
 #if defined(EXO_R228_PROFILE14_LAB)
@@ -115,7 +115,8 @@ static inline void meapi_link_dispatch(struct meapi_link *s,const struct exo_pas
 #endif
 #endif
        ||exo_cmd_get(p->payload)==MA_TELEMETRY_SNAPSHOT||
-          exo_cmd_get(p->payload)==MA_TELEMETRY_HISTORY)){
+          exo_cmd_get(p->payload)==MA_TELEMETRY_HISTORY||
+          exo_cmd_get(p->payload)==MA_INTERFACE)){
         size_t n=s->admin(s->generation,p,s->packet.payload,&status,&a,&b);
         if(n>MEAPI_MUX_PAYLOAD-12){s->phase=ML_STOP;return;}
         meapi_link_reply_data(s,p->channel,p->sequence,status,a,b,s->packet.payload,n);

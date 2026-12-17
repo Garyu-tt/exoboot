@@ -1,0 +1,143 @@
+{
+  "kind": "synthetic gateway; real renderer; headless focus emulation; no USB",
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/156.0.8078.149",
+    "revision": "@9f3bdf990179fe1c34dbeb23fef51d8b854c6410",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+    "jsVersion": "15.6.75.103"
+  },
+  "checks": [
+    {
+      "name": "SVG symbols cannot shadow live controls",
+      "pass_": true
+    },
+    {
+      "name": "five equally sized full-height tabs",
+      "pass_": true
+    },
+    {
+      "name": "branding belongs to Home",
+      "pass_": true
+    },
+    {
+      "name": "no fabricated firmware version",
+      "pass_": true
+    },
+    {
+      "name": "unavailable owner is explained",
+      "pass_": true
+    },
+    {
+      "name": "locale changes roots and restores selection",
+      "pass_": true
+    },
+    {
+      "name": "unsupported owner is explicit; follow remains a local preference",
+      "pass_": true
+    },
+    {
+      "name": "local daylight applies",
+      "pass_": true
+    },
+    {
+      "name": "four-section drawer preserves shell",
+      "pass_": true
+    },
+    {
+      "name": "controller semantic movement inside drawer",
+      "pass_": true
+    },
+    {
+      "name": "drawer restores focus and canonical route",
+      "pass_": true
+    },
+    {
+      "name": "custom confirmation defaults to cancel",
+      "pass_": true
+    },
+    {
+      "name": "explicit cancel resolves false",
+      "pass_": true
+    },
+    {
+      "name": "held gamepad A cannot cross focus ownership",
+      "pass_": true
+    },
+    {
+      "name": "fresh gamepad A opens explicitly",
+      "pass_": true
+    },
+    {
+      "name": "390px hierarchy has no horizontal overflow",
+      "pass_": true
+    },
+    {
+      "name": "narrow Russian root labels remain inside their tabs",
+      "pass_": true
+    },
+    {
+      "name": "390px context replaces middle column",
+      "pass_": true
+    },
+    {
+      "name": "mobile Back restores selected hierarchy row",
+      "pass_": true
+    },
+    {
+      "name": "31 cached metrics with destination-sized graphs",
+      "pass_": true
+    },
+    {
+      "name": "shared theme uses existing semantic colors and explicit synthetic label",
+      "pass_": true
+    },
+    {
+      "name": "delta keeps KVM DOM, focus, route and a progressing frame",
+      "pass_": true
+    },
+    {
+      "name": "graph tokens follow the same owner delta",
+      "pass_": true
+    },
+    {
+      "name": "system reduced motion overrides owner animation",
+      "pass_": true
+    },
+    {
+      "name": "system forced colors release inline owner colors",
+      "pass_": true
+    },
+    {
+      "name": "leaving high contrast restores only the current observed theme",
+      "pass_": true
+    },
+    {
+      "name": "follow off releases owner overrides and shows local state",
+      "pass_": true
+    },
+    {
+      "name": "follow on receives fresh owner snapshot",
+      "pass_": true
+    },
+    {
+      "name": "browser sent only PROBE/SNAPSHOT/EVENTS through real broker",
+      "pass_": true
+    },
+    {
+      "name": "power cancellation sends no fixture command",
+      "pass_": true
+    },
+    {
+      "name": "explicit power confirmation queues once; fake ACK is not completion",
+      "pass_": true
+    },
+    {
+      "name": "visible disconnect control clears the actual session view",
+      "pass_": true
+    }
+  ],
+  "runtime_errors": [],
+  "synthetic_delta_and_frame_ms": 59.26,
+  "physical_latency_claim": false
+}

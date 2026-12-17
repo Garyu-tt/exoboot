@@ -1,0 +1,32 @@
+{
+  "attempt": 3,
+  "name": "check_obsidian_visual.py",
+  "argv": [
+    "/usr/bin/python3",
+    "-B",
+    "tools/check_obsidian_visual.py"
+  ],
+  "cwd": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/nyx-r02",
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 1.6187248530332,
+  "reviewed_checker_sha256": "77165cc7e27adea3aebb4fb03f66d41b0008f3c352ff7e6c593e6ebe3c028d76",
+  "frozen_gui_sha256": "6f92ba522bfc97d282ac4b02ad4a01d33106fbb6ef4bf6c276647a9ecb19a3b6",
+  "runner_sha256": "bf617f0c83bbbe3a0de7d05283cd5796455bfc34af30d796c83d2de917d7f68e",
+  "compiler_wrapper_sha256": "e89055829cb9e5325459b6732f0374d1ec75e15df88fd8dba3a5378625b87e87",
+  "environment": {
+    "CC": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/wrappers/cc",
+    "LD_LIBRARY_PATH": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu",
+    "TMPDIR": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/legacy-visual-regressions/tmp",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+  },
+  "log": "check_obsidian_visual.py.attempt03.log",
+  "log_sha256": "b0e4b59fa018a32057c401149be2baefdfe7908516f12295d114cad7e3c755d4",
+  "all_46_reported": true,
+  "unittest_ok_reported": true,
+  "physical_operations": false,
+  "production_rebuilt": false,
+  "unchanged_gui_after": true,
+  "pass": true
+}

@@ -1,0 +1,64 @@
+{
+  "source_commit": "fa15f72b1d5119d8f19d5755b819556752f11e84",
+  "files_verified": 113,
+  "windows_linux_bytes_identical": true,
+  "all_files_match_frozen_manifest": true,
+  "freeze_sha256": "78cf0ce62f9acfb92b2de03f5a240012844b95fb563c7a86573870a571660202",
+  "legacy_posix_digest": "4124d13b48326212d7f5c2c1c0830799cade93b43167cb04a34b84ad9d60f3ec",
+  "legacy_windows_digest": "77c8701270a3ddd7d422d6e95006950685d1ef28b51646a075c86d59cc71ec66",
+  "canonical_posix_relative_digest": "4124d13b48326212d7f5c2c1c0830799cade93b43167cb04a34b84ad9d60f3ec",
+  "windows_order_reproduced_with_PureWindowsPath": true,
+  "order_difference_count": 32,
+  "first_differences": [
+    {
+      "index": 0,
+      "posix": "CMakeLists.txt",
+      "windows": "cmake/mingw-compat/EventToken.h"
+    },
+    {
+      "index": 1,
+      "posix": "DEPENDENCIES.lock.json",
+      "windows": "cmake/windows-x64.cmake"
+    },
+    {
+      "index": 2,
+      "posix": "cmake/mingw-compat/EventToken.h",
+      "windows": "CMakeLists.txt"
+    },
+    {
+      "index": 3,
+      "posix": "cmake/windows-x64.cmake",
+      "windows": "DEPENDENCIES.lock.json"
+    },
+    {
+      "index": 22,
+      "posix": "resources/upstream/ICON_ATLAS_MANIFEST.json",
+      "windows": "resources/upstream/bdk/exo_ui_theme.h"
+    },
+    {
+      "index": 23,
+      "posix": "resources/upstream/LATEST_UI_MANIFEST.json",
+      "windows": "resources/upstream/bdk/libs/lv_conf.h"
+    },
+    {
+      "index": 24,
+      "posix": "resources/upstream/LICENSE",
+      "windows": "resources/upstream/bdk/libs/lvgl/lv_fonts/hekate_symbol_120.c"
+    },
+    {
+      "index": 25,
+      "posix": "resources/upstream/README.md",
+      "windows": "resources/upstream/bdk/libs/lvgl/lv_fonts/hekate_symbol_20.c"
+    },
+    {
+      "index": 26,
+      "posix": "resources/upstream/SOURCE_MANIFEST.json",
+      "windows": "resources/upstream/bdk/libs/lvgl/lv_fonts/hekate_symbol_30.c"
+    },
+    {
+      "index": 27,
+      "posix": "resources/upstream/bdk/exo_ui_theme.h",
+      "windows": "resources/upstream/bdk/libs/lvgl/lv_misc/lv_symbol_def.h"
+    }
+  ]
+}

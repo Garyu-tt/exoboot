@@ -1,0 +1,7 @@
+{
+  "stage": "R20",
+  "approved_for_preview_build": true,
+  "source_sha256": "e990ace6a81e38b5aa101b3c2b22fa3fc9d0ab0040fdf1d3e621c099fd567122",
+  "report": "review/B130-PORTABLE-GATE-REVIEW.md",
+  "qualification": "Offline native preview; hardware and full firmware feature acceptance are separate gates"
+}

@@ -60,6 +60,8 @@
 #include "../gfx/logos-gui.h"
 
 #include "../config.h"
+#include "../interface_owner.h"
+#include "shared_navigation.h"
 #include <libs/fatfs/ff.h>
 #include "../../../exoboot/storage/fatfs_raw.h"
 #include "../../../exoboot/storage/image_path.h"
@@ -106,6 +108,48 @@ static bool exo_linux_direct14_fan_hold = false;
 lv_style_t hint_small_style;
 lv_style_t hint_small_style_white;
 lv_style_t monospace_text;
+
+/* Bind only static-lifetime LVGL styles. Rendering reads the single owner's
+ * live values; an update changes colors in place and invalidates existing
+ * objects, without closing windows or recreating the KVM/display pipeline. */
+static struct {
+	lv_style_t *style;
+	unsigned background, text, border;
+} exo_theme_styles[64];
+static unsigned exo_theme_style_count;
+#define NO_THEME_ROLE EXUI_THEME_FIELD_COUNT
+
+static void _exo_theme_style_apply(unsigned index)
+{
+	lv_style_t *style=exo_theme_styles[index].style;
+	unsigned role=exo_theme_styles[index].background;
+	if (role<EXUI_THEME_FIELD_COUNT) {
+		style->body.main_color=LV_COLOR_HEX(exo_interface_theme_rgb(role));
+		style->body.grad_color=style->body.main_color;
+	}
+	role=exo_theme_styles[index].text;
+	if (role<EXUI_THEME_FIELD_COUNT) style->text.color=LV_COLOR_HEX(exo_interface_theme_rgb(role));
+	role=exo_theme_styles[index].border;
+	if (role<EXUI_THEME_FIELD_COUNT) style->body.border.color=LV_COLOR_HEX(exo_interface_theme_rgb(role));
+}
+
+static void _exo_theme_style(lv_style_t *style,unsigned background,unsigned text,unsigned border)
+{
+	unsigned i=0;
+	while (i<exo_theme_style_count && exo_theme_styles[i].style!=style) i++;
+	if (i==exo_theme_style_count) {
+		if (i==sizeof(exo_theme_styles)/sizeof(exo_theme_styles[0])) return;
+		exo_theme_style_count++;
+	}
+	exo_theme_styles[i].style=style;exo_theme_styles[i].background=background;
+	exo_theme_styles[i].text=text;exo_theme_styles[i].border=border;
+	if (exo_interface_ready()) _exo_theme_style_apply(i);
+}
+
+void exo_interface_style_bind(lv_style_t *style,unsigned background,unsigned text,unsigned border)
+{
+	_exo_theme_style(style,background,text,border);
+}
 
 lv_obj_t *payload_list;
 lv_obj_t *autorcm_btn;
@@ -161,6 +205,7 @@ static jc_lv_driver_t jc_drv_ctx;
 gui_status_bar_ctx status_bar;
 static lv_obj_t *exo_status_links;
 static void _exo_status_update_links(void);
+static void _exo_drawer_refresh_status(void);
 static void _exo_home_sample(void);
 static struct exo_tm_registry exo_telemetry;
 static struct exo_tm_engine exo_telemetry_engine;
@@ -821,11 +866,13 @@ static void _exo_find_scroll_focus(lv_obj_t *obj, lv_obj_t *page,
 		lv_obj_get_coords(obj, &a);
 		lv_obj_get_coords(page, &p);
 		int x = (a.x1 + a.x2) / 2, y = (a.y1 + a.y2) / 2;
-		int forward = (y - q->y) * q->dy;
-		int cross = x - q->x;
+		bool horizontal = q->dx != 0;
+		int forward = horizontal ? (x - q->x) * q->dx : (y - q->y) * q->dy;
+		int cross = horizontal ? y - q->y : x - q->x;
 		if (cross < 0) cross = -cross;
-		bool eligible = forward > 0 && x >= p.x1 && x <= p.x2 &&
-		                x >= 0 && x < LV_HOR_RES;
+		bool eligible = forward > 0 && (horizontal ?
+		                y >= p.y1 && y <= p.y2 && y >= 0 && y < LV_VER_RES :
+		                x >= p.x1 && x <= p.x2 && x >= 0 && x < LV_HOR_RES);
 		for (lv_obj_t *parent = lv_obj_get_parent(obj); eligible && parent && parent != page;
 		     parent = lv_obj_get_parent(parent))
 		{
@@ -833,7 +880,7 @@ static void _exo_find_scroll_focus(lv_obj_t *obj, lv_obj_t *page,
 			lv_obj_get_coords(parent, &clip);
 			eligible = x >= clip.x1 && x <= clip.x2 && y >= clip.y1 && y <= clip.y2;
 		}
-		bool onscreen = y >= p.y1 && y <= p.y2;
+		bool onscreen = horizontal ? x >= p.x1 && x <= p.x2 : y >= p.y1 && y <= p.y2;
 		if (eligible && (!onscreen || _exo_live_hit(x, y) == obj))
 		{
 			int score = forward + 4 * cross;
@@ -851,29 +898,41 @@ static void _exo_find_scroll_focus(lv_obj_t *obj, lv_obj_t *page,
 
 static bool _exo_scroll_dpad_target(exo_focus_search_t *q)
 {
-	if (!q->dy || q->dx || !_exo_selectable(q->current) ||
+	const bool horizontal = q->dx != 0;
+	if ((!q->dy && !horizontal) || (q->dy && horizontal) ||
+	    (horizontal && !exo_shared_nav_active()) || !_exo_selectable(q->current) ||
 	    _exo_live_hit(q->x, q->y) != q->current)
 		return false;
 	lv_obj_t *page = _exo_focus_page(q->current);
 	if (!page) return false;
+	if (horizontal) {
+		lv_area_t bounds;lv_obj_get_coords(page, &bounds);
+		exui_rect detail = exo_shared_nav_detail_bounds();
+		/* Only the narrowed canonical detail column gains horizontal reveal;
+		 * full-screen legacy dialogs keep their original input semantics. */
+		if (bounds.x1 < (int)detail.x || bounds.x2 >= LV_HOR_RES) return false;
+	}
 	lv_obj_t *scrl = lv_page_get_scrl(page);
-	int pad = lv_obj_get_style(page)->body.padding.ver;
-	int viewport = lv_obj_get_height(page) - 2 * pad;
-	int content = lv_obj_get_height(scrl);
+	int pad = horizontal ? lv_obj_get_style(page)->body.padding.hor : lv_obj_get_style(page)->body.padding.ver;
+	int viewport = (horizontal ? lv_obj_get_width(page) : lv_obj_get_height(page)) - 2 * pad;
+	int content = horizontal ? lv_obj_get_width(scrl) : lv_obj_get_height(scrl);
 	if (viewport <= 0 || content <= viewport) return false;
 	_exo_find_scroll_focus(scrl, page, scrl, q);
-	if (!q->next) return true; /* Stop at this list's edge. */
+	/* Vertical lists keep their old edge stop. At a horizontal edge let the
+	 * existing visible-hit search return focus to the middle column. */
+	if (!q->next) return !horizontal;
 
 	lv_area_t item, area;
 	lv_obj_get_coords(q->next, &item);
 	lv_obj_get_coords(scrl, &area);
-	int original = lv_obj_get_y(scrl);
+	int original = horizontal ? lv_obj_get_x(scrl) : lv_obj_get_y(scrl);
 	int offset = exo_scroll_reveal(pad - original, viewport, content,
-	                               item.y1 - area.y1, item.y2 - area.y1 + 1);
+	                               horizontal ? item.x1 - area.x1 : item.y1 - area.y1,
+	                               horizontal ? item.x2 - area.x1 + 1 : item.y2 - area.y1 + 1);
 #if USE_LV_ANIMATION
-	lv_anim_del(scrl, (lv_anim_fp_t)lv_obj_set_y);
+	lv_anim_del(scrl, horizontal ? (lv_anim_fp_t)lv_obj_set_x : (lv_anim_fp_t)lv_obj_set_y);
 #endif
-	lv_obj_set_y(scrl, pad - offset);
+	if (horizontal) lv_obj_set_x(scrl, pad - offset);else lv_obj_set_y(scrl, pad - offset);
 	lv_obj_get_coords(q->next, &item);
 	int x = (item.x1 + item.x2) / 2, y = (item.y1 + item.y2) / 2;
 	/* A reveal never grants focus through a modal, overlay or disabled row.
@@ -881,7 +940,7 @@ static bool _exo_scroll_dpad_target(exo_focus_search_t *q)
 	if (x < 0 || x >= LV_HOR_RES || y < 0 || y >= LV_VER_RES ||
 	    _exo_live_hit(x, y) != q->next || !_exo_selectable(q->next))
 	{
-		lv_obj_set_y(scrl, original);
+		if (horizontal) lv_obj_set_x(scrl, original);else lv_obj_set_y(scrl, original);
 		q->next = NULL;
 	}
 	return true;
@@ -1161,9 +1220,11 @@ console:
 			int ry = (int)jc_pad->rstick_y - 0x800;
 			if (!jc_pad->sio_mode) ry = -ry;
 			int step = exo_stick_read_step(ry);
-			if (step)
+			int horizontal = exo_shared_nav_active() ? exo_stick_read_step((int)jc_pad->rstick_x - 0x800) : 0;
+			if (step || horizontal)
 			{
 				_exo_native_inspector_scroll(step);
+				if (horizontal) exo_shared_nav_scroll(horizontal, 0);
 				jc_drv_ctx.inspector_scroll_time = now;
 			}
 		}
@@ -1310,11 +1371,12 @@ console:
 			data->state = LV_INDEV_STATE_REL; // Ensure that no clicks are allowed.
 	}
 
-	if (jc_pad->b && !jc_drv_ctx.back_held && !confirm && !close_btn)
-		close_btn = _exo_detail_back_target();
-	if (jc_pad->b && !jc_drv_ctx.back_held && close_btn && !confirm)
+	lv_obj_t *back_target = close_btn;
+	if (!back_target) back_target = _exo_detail_back_target();
+	if (!back_target) back_target = exo_shared_nav_back_target();
+	if (jc_pad->b && !jc_drv_ctx.back_held && back_target && !confirm)
 	{
-		lv_obj_t *target = _exo_find_live(lv_scr_act(), close_btn);
+		lv_obj_t *target = _exo_find_live(lv_scr_act(), back_target);
 		if (target && _exo_selectable(target))
 		{
 			lv_area_t a;
@@ -1673,17 +1735,22 @@ static lv_res_t _exo_detail_signal(lv_obj_t *obj, lv_signal_t sign, void *param)
 	{
 		if (exo_details[i].win != obj) continue;
 		lv_signal_func_t original = exo_details[i].signal;
+		lv_obj_t *back = exo_details[i].back;
 		if (sign == LV_SIGNAL_CLEANUP)
 		{
-			_exo_wlan_keyboard_cleanup(obj);
-            _exo_wlan_pick_cleanup(obj);
-            _exo_wlan_add_cleanup(obj);
-            _exo_wlan_draft_cleanup(obj);
-			if (close_btn == exo_details[i].back) close_btn = NULL;
+			/* LVGL already deleted the window's children. Theme cancellation
+			 * can render synchronously, so retire this entry before callbacks
+			 * may enumerate live detail viewports. */
+			if (close_btn == back) close_btn = NULL;
 			for (unsigned j = i + 1; j < exo_detail_count; ++j)
 				exo_details[j - 1] = exo_details[j];
 			--exo_detail_count;
 			exo_details[exo_detail_count] = (exo_detail_entry_t){0};
+			exo_theme_editor_cleanup(obj);
+			_exo_wlan_keyboard_cleanup(obj);
+            _exo_wlan_pick_cleanup(obj);
+            _exo_wlan_add_cleanup(obj);
+            _exo_wlan_draft_cleanup(obj);
 		}
 		return original(obj, sign, param);
 	}
@@ -1696,8 +1763,8 @@ lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_ac
 	lv_theme_t *theme = lv_theme_get_current();
 
 	lv_style_copy(&win_bg_style, &lv_style_plain);
-	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
-		win_bg_style.body.main_color = LV_COLOR_HEX(EXO_BASE);
+	if ((exo_interface_ready() || EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)))
+		win_bg_style.body.main_color = LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_BASE) : EXO_BASE);
 	else
 		win_bg_style.body.main_color = theme->bg->body.main_color;
 	win_bg_style.body.grad_color = win_bg_style.body.main_color;
@@ -1706,13 +1773,13 @@ lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_ac
 	lv_win_set_title(win, win_title);
 	lv_win_set_style(win, LV_WIN_STYLE_BG, &win_bg_style);
 	lv_style_copy(&win_header_style, theme->win.header);
-	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
-		win_header_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);
+	if ((exo_interface_ready() || EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)))
+		win_header_style.body.main_color = LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_CHROME) : EXO_CHROME);
 	else
 		win_header_style.body.main_color = theme->win.header->body.main_color;
 	win_header_style.body.grad_color = win_header_style.body.main_color;
-	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
-		win_header_style.text.color = LV_COLOR_HEX(EXO_ACCENT);
+	if ((exo_interface_ready() || EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)))
+		win_header_style.text.color = LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_ACCENT) : EXO_ACCENT);
 	else
 		win_header_style.text.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
 	win_header_style.body.radius = 0;
@@ -1723,24 +1790,28 @@ lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_ac
 	win_button_style.body.opa = LV_OPA_COVER;
 	win_button_style.body.grad_color = win_button_style.body.main_color;
 	win_button_style.body.border.width = 1;
-	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
-		win_button_style.body.border.color = LV_COLOR_HEX(EXO_BORDER);
+	if ((exo_interface_ready() || EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)))
+		win_button_style.body.border.color = LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_BORDER) : EXO_BORDER);
 	else
 		win_button_style.body.border.color = theme->btn.rel->body.border.color;
-	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
-		win_button_style.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
+	if ((exo_interface_ready() || EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)))
+		win_button_style.body.main_color = LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_SURFACE) : EXO_SURFACE);
 	else
 		win_button_style.body.main_color = theme->btn.rel->body.main_color;
 	win_button_style.body.grad_color = win_button_style.body.main_color;
-	win_button_style.text.color = LV_COLOR_HEX(EXO_TEXT);
+	win_button_style.text.color = LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_TEXT) : EXO_TEXT);
 	lv_style_copy(&win_pressed_style, theme->win.btn.pr);
 	win_pressed_style.body.radius = 0;
 	win_pressed_style.body.shadow.width = 0;
-	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
-		win_pressed_style.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
+	if ((exo_interface_ready() || EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)))
+		win_pressed_style.body.main_color = LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_ACTIVE) : EXO_ACTIVE);
 	else
 		win_pressed_style.body.main_color = theme->btn.pr->body.main_color;
 	win_pressed_style.body.grad_color = win_pressed_style.body.main_color;
+	_exo_theme_style(&win_bg_style,EXUI_THEME_BASE,EXUI_THEME_TEXT,NO_THEME_ROLE);
+	_exo_theme_style(&win_header_style,EXUI_THEME_CHROME,EXUI_THEME_ACCENT,EXUI_THEME_BORDER);
+	_exo_theme_style(&win_button_style,EXUI_THEME_SURFACE,EXUI_THEME_TEXT,EXUI_THEME_BORDER);
+	_exo_theme_style(&win_pressed_style,EXUI_THEME_ACTIVE,EXUI_THEME_ACCENT,EXUI_THEME_ACCENT);
 	lv_win_set_style(win, LV_WIN_STYLE_HEADER, &win_header_style);
 	lv_win_set_style(win, LV_WIN_STYLE_BTN_REL, &win_button_style);
 	lv_win_set_style(win, LV_WIN_STYLE_BTN_PR, &win_pressed_style);
@@ -1761,8 +1832,8 @@ static void _exo_scroll_page(lv_obj_t *page)
 {
 	static lv_style_t scrollbar;
 	lv_style_copy(&scrollbar, &lv_style_plain_color);
-	scrollbar.body.main_color = EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)
-		? LV_COLOR_HEX(EXO_ACCENT) : COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
+	scrollbar.body.main_color = (exo_interface_ready() || EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+		? LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_ACCENT) : EXO_ACCENT) : COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
 	scrollbar.body.grad_color = scrollbar.body.main_color;
 	scrollbar.body.radius = EXO_SCROLL_WIDTH / 2;
 	scrollbar.body.opa = LV_OPA_COVER;
@@ -1771,6 +1842,7 @@ static void _exo_scroll_page(lv_obj_t *page)
 	scrollbar.body.padding.inner = EXO_SCROLL_WIDTH;
 	scrollbar.body.padding.hor = EXO_SCROLL_INSET;
 	scrollbar.body.padding.ver = EXO_SCROLL_INSET;
+	_exo_theme_style(&scrollbar,EXUI_THEME_ACCENT,NO_THEME_ROLE,NO_THEME_ROLE);
 	lv_page_set_style(page, LV_PAGE_STYLE_SB, &scrollbar);
 	lv_page_set_sb_mode(page, LV_SB_MODE_AUTO);
 	lv_page_enable_sb_drag(page);
@@ -1785,8 +1857,16 @@ lv_obj_t *exo_create_detail_window(const char *title, lv_action_t close_action)
 	lv_obj_t *win = nyx_create_standard_window(title, close_action);
 	/* Overflow retains legacy modal geometry and input isolation. */
 	if (exo_detail_count >= EXO_DETAIL_LIMIT) return win;
-	lv_obj_set_size(win, EXO_VIEW_W, EXO_VIEW_H);
-	lv_obj_set_pos(win, EXO_RAIL_W, EXO_HEADER_H);
+	if (exo_shared_nav_active()) {
+		exui_rect area = exo_shared_nav_detail_bounds();
+		lv_obj_set_size(win, area.width, area.height);
+		lv_obj_set_pos(win, area.x, area.y);
+		lv_page_set_scrl_fit(lv_win_get_content(win), false, true);
+		lv_page_set_scrl_width(lv_win_get_content(win), EXO_VIEW_W);
+	} else {
+		lv_obj_set_size(win, EXO_VIEW_W, EXO_VIEW_H);
+		lv_obj_set_pos(win, EXO_RAIL_W, EXO_HEADER_H);
+	}
 	exo_details[exo_detail_count++] = (exo_detail_entry_t){
 		win, close_btn, lv_obj_get_signal_func(win)};
 	lv_obj_set_signal_func(win, _exo_detail_signal);
@@ -1798,8 +1878,14 @@ void exo_detail_restore_viewport(lv_obj_t *win)
 	for (unsigned i = 0; i < exo_detail_count; ++i)
 	{
 		if (exo_details[i].win != win) continue;
-		lv_obj_set_size(win, EXO_VIEW_W, EXO_VIEW_H);
-		lv_obj_set_pos(win, EXO_RAIL_W, EXO_HEADER_H);
+		if (exo_shared_nav_active()) {
+			exui_rect area = exo_shared_nav_detail_bounds();
+			lv_obj_set_size(win, area.width, area.height);
+			lv_obj_set_pos(win, area.x, area.y);
+		} else {
+			lv_obj_set_size(win, EXO_VIEW_W, EXO_VIEW_H);
+			lv_obj_set_pos(win, EXO_RAIL_W, EXO_HEADER_H);
+		}
 		return;
 	}
 }
@@ -2302,6 +2388,7 @@ static void _update_status_bar(void *params)
 	_exo_status_update_links();
 	_exo_home_sample();
 	_exo_link_render();
+	_exo_drawer_refresh_status();
 	/* Entire status task elapsed time, including render work, not CPU utilization. */
 	u32 elapsed=get_tmr_us()-start_us, period=start_us-previous_start;
 	int32_t share=EXO_TM_NA;
@@ -2434,7 +2521,7 @@ static void _exo_row_palette(lv_style_t *normal, lv_style_t *active)
 {
 	lv_theme_t *th = lv_theme_get_current();
 	exo_flat_row_styles(normal, active, th->btn.rel);
-	if (!EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
+	if (!(exo_interface_ready() || EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)))
 	{
 		normal->body.main_color = th->btn.rel->body.main_color;
 		normal->body.grad_color = normal->body.main_color;
@@ -2443,6 +2530,8 @@ static void _exo_row_palette(lv_style_t *normal, lv_style_t *active)
 		active->body.grad_color = active->body.main_color;
 		active->body.border.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
 	}
+	_exo_theme_style(normal,EXUI_THEME_SURFACE,EXUI_THEME_TEXT,EXUI_THEME_BORDER);
+	_exo_theme_style(active,EXUI_THEME_ACTIVE,EXUI_THEME_ACCENT,EXUI_THEME_ACCENT);
 }
 
 /* Shared console-menu palette. Keep legacy command buttons separate:
@@ -2972,10 +3061,14 @@ static lv_res_t _uefi_more_entries(lv_obj_t *btn)
 
 static lv_obj_t *exo_tabview;
 #include "registry/root_routes.h"
-#include "widgets/menu_icons.h"
-#include <exo_brand_mark.h>
+#include "registry/zephyr_builtins.h"
+#include "../../../design/exoboot-ui-r02/native/vector_cache.h"
+#include "../../../design/exoboot-ui-r02/native/zephyr_view.h"
+#include "../../../design/exoboot-ui-r02/generated/tokens.h"
 #include <libs/lvgl/lv_draw/lv_draw.h>
 static lv_obj_t *exo_nav[EXO_PAGE_COUNT];
+static lv_obj_t *exo_nav_icon[EXO_PAGE_COUNT], *exo_nav_text[EXO_PAGE_COUNT];
+static struct exv_cache exo_vector_cache;
 static lv_obj_t *exo_root_rows[EXO_LEGACY_COUNT];
 /* Stored as ID + 1, zero means no previous selection. */
 static unsigned exo_root_last[EXO_ROOT_COUNT];
@@ -3161,28 +3254,33 @@ void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 	_exo_menu_row_palette(&exo_normal, &exo_pressed);
 	lv_style_copy(&exo_disabled, &exo_normal);
 	exo_disabled.body.opa = LV_OPA_COVER;
-	exo_disabled.body.main_color = LV_COLOR_HEX(EXO_DISABLED);
+	exo_disabled.body.main_color = LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_DISABLED) : EXO_DISABLED);
 	exo_disabled.body.grad_color = exo_disabled.body.main_color;
-	exo_disabled.text.color = LV_COLOR_HEX(EXO_DISABLED_TEXT);
+	exo_disabled.text.color = LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_DISABLED_TEXT) : EXO_DISABLED_TEXT);
 	lv_style_copy(&exo_heading, th->label.prim);
 	exo_heading.text.font = &interui_30;
 	exo_heading.text.letter_space = 1;
-	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
-		exo_heading.text.color = LV_COLOR_HEX(EXO_ACCENT);
+	if ((exo_interface_ready() || EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)))
+		exo_heading.text.color = LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_ACCENT) : EXO_ACCENT);
 	else
 		exo_heading.text.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
 	lv_style_copy(&exo_sub, &hint_small_style_white);
-	exo_sub.text.color = LV_COLOR_HEX(EXO_MUTED);
+	exo_sub.text.color = LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_MUTED) : EXO_MUTED);
 	lv_style_copy(&exo_row_text, &exo_sub);
-	exo_row_text.text.color = LV_COLOR_HEX(EXO_TEXT);
+	exo_row_text.text.color = LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_TEXT) : EXO_TEXT);
 	exo_row_text.text.letter_space = 0;
 	lv_style_copy(&exo_rule, &lv_style_plain_color);
-	exo_rule.body.main_color = EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color) ?
-		LV_COLOR_HEX(EXO_BORDER) : th->btn.rel->body.border.color;
+	exo_rule.body.main_color = (exo_interface_ready() || EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)) ?
+		LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_BORDER) : EXO_BORDER) : th->btn.rel->body.border.color;
 	exo_rule.body.grad_color = exo_rule.body.main_color;
 	exo_rule.body.border.width = 0;
 	exo_rule.body.shadow.width = 0;
 	exo_rule.body.opa = LV_OPA_COVER;
+	_exo_theme_style(&exo_disabled,EXUI_THEME_DISABLED,EXUI_THEME_DISABLED_TEXT,EXUI_THEME_BORDER);
+	_exo_theme_style(&exo_heading,NO_THEME_ROLE,EXUI_THEME_ACCENT,NO_THEME_ROLE);
+	_exo_theme_style(&exo_sub,NO_THEME_ROLE,EXUI_THEME_MUTED,NO_THEME_ROLE);
+	_exo_theme_style(&exo_row_text,NO_THEME_ROLE,EXUI_THEME_TEXT,NO_THEME_ROLE);
+	_exo_theme_style(&exo_rule,EXUI_THEME_BORDER,NO_THEME_ROLE,NO_THEME_ROLE);
 	lv_obj_t *heading = lv_label_create(parent, NULL);
 	lv_obj_set_style(heading, &exo_heading);
 	lv_label_set_static_text(heading, title);
@@ -4459,6 +4557,7 @@ static const void *_exo_screen_source(void)
 }
 static u32 _exo_admin_route(void)
 {
+	if (exo_shared_nav_active()) return exo_shared_nav_legacy();
     return exo_tabview?lv_tabview_get_tab_act(exo_tabview):0xffffffffu;
 }
 /* Fixed, read-only register evidence. No PADCTL, PCIe aperture, or arbitrary
@@ -4511,6 +4610,10 @@ static bool _exo_admin_pcie_fps(u32 words[8])
 static bool _exo_admin_power_allowed(void)
 {
     return !do_auto_reload&&!nyx_options_get_ini_changes_made()&&!exo_interface_dirty();
+}
+static int _exo_admin_interface_write_allowed(void)
+{
+    return disp_init_done&&!do_auto_reload;
 }
 #ifdef EXO_LD16_SD_TRIAL
 static bool _exo_ld16_sd_eligible(struct exo_ld16_ui_sample *sample)
@@ -4862,31 +4965,45 @@ static void _create_tab_maintenance(lv_obj_t *parent)
 static lv_res_t _uefi_home(lv_obj_t *btn)
 {
 	(void)btn;
+	if (exo_shared_nav_active()) {
+		(void)exo_shared_nav_open_legacy(EXO_PAGE_BOOT);
+		return LV_RES_OK;
+	}
 	lv_tabview_set_tab_act(exo_tabview, EXO_PAGE_BOOT, false);
 	return LV_RES_OK;
+}
+
+static bool _exo_shared_navigation_admit(void)
+{
+	/* Close only a live migrated detail through its original callback.
+	 * A nested legacy tool/modal must be closed by its own controls. */
+	/* A single sidebar click unwinds nested details through their own
+	 * close callbacks. A disabled/occluded close stops the transition. */
+	for (unsigned attempt = 0; _exo_detail_window_target(); ++attempt) {
+		if (attempt >= EXO_DETAIL_LIMIT) return false;
+		lv_obj_t *detail = _exo_detail_window_target();
+		lv_obj_t *target = _exo_find_live(detail, _exo_detail_back_target());
+		if(!target||!_exo_selectable(target))return false;
+		lv_area_t a;
+		lv_obj_get_coords(target, &a);
+		if(_exo_live_hit((a.x1+a.x2)/2,(a.y1+a.y2)/2)!=target)return false;
+		lv_action_t close = lv_btn_get_action(target, LV_BTN_ACTION_CLICK);
+		unsigned before = exo_detail_count;
+		close(target);
+		if (exo_detail_count >= before) return false;
+	}
+	return !do_auto_reload;
 }
 
 static lv_res_t _exo_sidebar_route(lv_obj_t *btn)
 {
 	unsigned page = ((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx;
 	if(page >= EXO_PAGE_COUNT)return LV_RES_OK;
-	/* Close only a live migrated detail through its original callback.
-	 * A nested legacy tool/modal must be closed by its own controls. */
-	/* A single sidebar click unwinds nested details through their own
-	 * close callbacks. A disabled/occluded close stops the transition. */
-	for (unsigned attempt = 0; _exo_detail_window_target(); ++attempt) {
-		if (attempt >= EXO_DETAIL_LIMIT) return LV_RES_OK;
-		lv_obj_t *detail = _exo_detail_window_target();
-		lv_obj_t *target = _exo_find_live(detail, _exo_detail_back_target());
-		if(!target||!_exo_selectable(target))return LV_RES_OK;
-		lv_area_t a;
-		lv_obj_get_coords(target, &a);
-		if(_exo_live_hit((a.x1+a.x2)/2,(a.y1+a.y2)/2)!=target)return LV_RES_OK;
-		lv_action_t close = lv_btn_get_action(target, LV_BTN_ACTION_CLICK);
-		unsigned before = exo_detail_count;
-		close(target);
-		if (exo_detail_count >= before) return LV_RES_OK;
+	if (exo_shared_nav_active()) {
+		(void)exo_shared_nav_open_legacy(page);
+		return LV_RES_OK;
 	}
+	if (!_exo_shared_navigation_admit()) return LV_RES_OK;
 	lv_tabview_set_tab_act(exo_tabview, page, false);
 	return LV_RES_OK;
 }
@@ -4898,60 +5015,57 @@ static void _exo_nav_highlight(unsigned page)
 	{
 		if (!exo_nav[i]) continue;
 		lv_btn_set_state(exo_nav[i], i == page ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
-		lv_obj_t *label = lv_obj_get_child(exo_nav[i], NULL);
-		if (label) lv_obj_set_style(label, i == page ? &exo_nav_selected_label : &exo_nav_label);
+		lv_style_t *style = i == page ? &exo_nav_selected_label : &exo_nav_label;
+		if (exo_nav_text[i]) lv_obj_set_style(exo_nav_text[i], style);
+		if (exo_nav_icon[i]) lv_obj_set_style(exo_nav_icon[i], style);
 	}
 }
 
-/* One decorative object per icon. Nyx uses cached antialiased coverage;
- * the original Lucide SVG symbol is available to future Web renderers.
- * The brand logo is a separate resource. */
-static bool _exo_menu_icon_design(lv_obj_t *obj, const lv_area_t *mask, lv_design_mode_t mode)
+/* R01 vector commands feed every renderer. Nyx caches the final requested
+ * size; no earlier 24px bitmap is enlarged. */
+static bool _exo_vector_design(lv_obj_t *obj, const lv_area_t *mask, lv_design_mode_t mode)
 {
 	if (mode == LV_DESIGN_COVER_CHK) return false;
 	if (mode != LV_DESIGN_DRAW_MAIN) return true;
-	const struct exo_menu_icon *icon = exo_menu_icon_for(lv_obj_get_free_num(obj));
-	if (!icon) return true;
+	const exv_asset *asset = ExvGet((exv_id)lv_obj_get_free_num(obj));
+	if (!asset) return true;
+	lv_color_t color = lv_obj_get_style(obj)->text.color;
+	const struct exv_raster *raster = exv_cache_get(&exo_vector_cache, asset,
+		lv_obj_get_width(obj), lv_obj_get_height(obj), lv_color_to32(color) & 0xffffffu);
+	if (!raster) return true; /* Text/route remain usable on allocation failure. */
 	lv_area_t area;
 	lv_obj_get_coords(obj, &area);
 	lv_style_t style;
 	lv_style_copy(&style, &lv_style_plain);
-	lv_color_t color = lv_obj_get_style(obj)->text.color;
 	lv_opa_t opacity = lv_obj_get_opa_scale(obj);
-#if LV_IMG_CF_ALPHA
-	/* LVGL's native packed-alpha decoder performs the color blend. */
+#if LV_COLOR_DEPTH == 32
+	/* Little-endian BGRA matches straight 0xAARRGGBB. This descriptor exists
+	 * only for this draw; no LVGL object retains a cache pointer. */
 	const lv_img_dsc_t image = {
-		.header = { .cf = LV_IMG_CF_ALPHA_4BIT, .w = EXO_ICON_SIZE, .h = EXO_ICON_SIZE },
-		.data_size = EXO_ICON_BYTES, .data = icon->alpha
+		.header = { .cf = LV_IMG_CF_TRUE_COLOR_ALPHA, .w = raster->width, .h = raster->height },
+		.data_size = raster->width * raster->height * 4, .data = (const u8 *)raster->pixels
 	};
-	style.image.color = color;
 	style.image.opa = LV_OPA_COVER;
 	style.image.intense = 0;
 	lv_draw_img(&area, mask, &image, &style, opacity);
 #else
-	/* Same antialiased artwork even in profiles without the image decoder.
-	 * Coalesce runs rather than creating per-pixel LVGL objects. */
-	style.body.main_color = color;
-	style.body.grad_color = color;
+	/* Preserve coverage and brand RGB on alternate-depth profiles. */
 	style.body.radius = 0;
 	style.body.border.width = 0;
 	style.body.shadow.width = 0;
 	style.body.empty = 0;
-	for (unsigned y = 0; y < EXO_ICON_SIZE; ++y)
-		for (unsigned x = 0; x < EXO_ICON_SIZE;)
+	for (unsigned y = 0; y < raster->height; ++y)
+		for (unsigned x = 0; x < raster->width;)
 		{
 			unsigned start = x;
-			unsigned char byte = icon->alpha[y * (EXO_ICON_SIZE / 2) + x / 2];
-			unsigned a = (x & 1) ? byte & 15 : byte >> 4;
-			do {
-				++x;
-				if (x == EXO_ICON_SIZE) break;
-				byte = icon->alpha[y * (EXO_ICON_SIZE / 2) + x / 2];
-			} while (((x & 1) ? byte & 15 : byte >> 4) == a);
-			if (a)
+			uint32_t pixel = raster->pixels[y * raster->width + x++];
+			while (x < raster->width && raster->pixels[y * raster->width + x] == pixel) ++x;
+			if (pixel >> 24)
 			{
 				lv_area_t run = {area.x1 + start, area.y1 + y, area.x1 + x - 1, area.y1 + y};
-				style.body.opa = a * 17;
+				style.body.main_color = LV_COLOR_HEX(pixel & 0xffffffu);
+				style.body.grad_color = style.body.main_color;
+				style.body.opa = pixel >> 24;
 				lv_draw_rect(&run, mask, &style, opacity);
 			}
 		}
@@ -4959,18 +5073,31 @@ static bool _exo_menu_icon_design(lv_obj_t *obj, const lv_area_t *mask, lv_desig
 	return true;
 }
 
-static lv_obj_t *_exo_menu_icon_create(lv_obj_t *parent, unsigned id, int x, int y)
+static lv_obj_t *_exo_vector_create(lv_obj_t *parent, exv_id id, int x, int y, int width, int height)
 {
-	if (!exo_menu_icon_for(id)) return NULL;
+	if (!ExvGet(id)) return NULL;
 	lv_obj_t *obj = lv_obj_create(parent, NULL);
 	if (!obj) return NULL;
 	lv_obj_set_style(obj, &exo_row_text);
-	lv_obj_set_size(obj, 24, 24);
+	lv_obj_set_size(obj, width, height);
 	lv_obj_set_pos(obj, x, y);
 	lv_obj_set_free_num(obj, id);
-	lv_obj_set_design_func(obj, _exo_menu_icon_design);
+	lv_obj_set_design_func(obj, _exo_vector_design);
 	lv_obj_set_click(obj, false);
 	return obj;
+}
+static lv_obj_t *_exo_menu_icon_create(lv_obj_t *parent, unsigned id, int x, int y)
+{
+	if (id >= EXO_PAGE_COUNT) return NULL;
+	return _exo_vector_create(parent, exv_route_icons[id], x, y, EXD_ICON_ROW, EXD_ICON_ROW);
+}
+static void _exo_menu_icon_update(lv_obj_t *object, unsigned id)
+{
+    if (!object || id >= EXO_PAGE_COUNT) return;
+    /* The shared route stores a legacy icon ID. This renderer owns the
+     * corresponding vector ID and the cache representation. */
+    lv_obj_set_free_num(object, exv_route_icons[id]);
+    lv_obj_invalidate(object);
 }
 
 static void _exo_create_sidebar(lv_obj_t *scr)
@@ -4983,11 +5110,12 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	_Static_assert(sizeof(routes) / sizeof(routes[0]) == EXO_ROOT_COUNT, "exactly five sidebar routes");
 	static lv_style_t rail_style, nav_normal, nav_press, nav_selected;
 	lv_style_copy(&rail_style, &lv_style_plain_color);
-	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
-		rail_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);
+	if ((exo_interface_ready() || EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)))
+		rail_style.body.main_color = LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_CHROME) : EXO_CHROME);
 	else
 		rail_style.body.main_color = lv_theme_get_current()->win.header->body.main_color;
 	rail_style.body.grad_color = rail_style.body.main_color;
+	_exo_theme_style(&rail_style,EXUI_THEME_CHROME,NO_THEME_ROLE,NO_THEME_ROLE);
 	lv_obj_t *rail = lv_cont_create(scr, NULL);
 	lv_cont_set_style(rail, &rail_style);
 	lv_cont_set_fit(rail, false, false);
@@ -4995,7 +5123,7 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	lv_obj_set_pos(rail, 0, EXO_HEADER_H);
 	lv_obj_set_click(rail, false);
 	lv_style_copy(&exo_nav_label, &exo_sub);
-	exo_nav_label.text.color = LV_COLOR_HEX(EXO_TEXT);
+	exo_nav_label.text.color = LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_TEXT) : EXO_TEXT);
 	exo_nav_label.text.letter_space = 0;
 	lv_style_copy(&exo_nav_selected_label, &exo_nav_label);
 	exo_nav_selected_label.text.color = exo_heading.text.color;
@@ -5008,13 +5136,17 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	lv_style_copy(&nav_selected, &nav_press);
 	nav_selected.body.border.part = LV_BORDER_LEFT;
 	nav_selected.body.border.width = 4;
+	_exo_theme_style(&exo_nav_label,NO_THEME_ROLE,EXUI_THEME_TEXT,NO_THEME_ROLE);
+	_exo_theme_style(&exo_nav_selected_label,NO_THEME_ROLE,EXUI_THEME_ACCENT,NO_THEME_ROLE);
+	_exo_theme_style(&nav_normal,EXUI_THEME_SURFACE,EXUI_THEME_TEXT,EXUI_THEME_BORDER);
+	_exo_theme_style(&nav_press,EXUI_THEME_ACTIVE,EXUI_THEME_ACCENT,EXUI_THEME_ACCENT);
+	_exo_theme_style(&nav_selected,EXUI_THEME_ACTIVE,EXUI_THEME_ACCENT,EXUI_THEME_ACCENT);
 	lv_obj_t *edge = lv_cont_create(scr, NULL);
 	lv_cont_set_fit(edge, false, false);
 	lv_cont_set_style(edge, &exo_rule);
 	lv_obj_set_size(edge, 1, EXO_VIEW_H);
 	lv_obj_set_pos(edge, EXO_RAIL_W - 1, EXO_HEADER_H);
 	lv_obj_set_click(edge, false);
-	int y = EXO_HEADER_H + 20;
 	for (unsigned i = 0; i < sizeof(routes) / sizeof(routes[0]); ++i)
 	{
 		lv_obj_t *button = lv_btn_create(scr, NULL);
@@ -5024,20 +5156,27 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 		lv_btn_set_style(button, LV_BTN_STYLE_PR, &nav_press);
 		lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &nav_selected);
 		lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &nav_press);
-		lv_obj_set_size(button, 218, 64);
-		lv_obj_set_pos(button, 12, y);
-		y += 72;
+		/* Five touching zones cover the entire rail, remainder pixels too. */
+		int y = EXO_HEADER_H + (int)(i * EXO_VIEW_H / EXO_ROOT_COUNT);
+		int height = (int)((i + 1) * EXO_VIEW_H / EXO_ROOT_COUNT) -
+		             (int)(i * EXO_VIEW_H / EXO_ROOT_COUNT);
+		lv_obj_set_size(button, EXO_RAIL_W - 1, height);
+		lv_obj_set_pos(button, 0, y);
 		((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx = routes[i].page;
 		lv_btn_set_action(button, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
-		_exo_menu_icon_create(button, routes[i].page, 12, 20);
+		exo_nav_icon[routes[i].page] = _exo_vector_create(button,
+			exv_route_icons[routes[i].page], (EXO_RAIL_W - EXD_ICON_NAV) / 2,
+			(height - EXD_ICON_NAV - 32) / 2, EXD_ICON_NAV, EXD_ICON_NAV);
 		lv_obj_t *label = lv_label_create(button, NULL);
 		lv_obj_set_style(label, &exo_nav_label);
 		lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
-		lv_obj_set_width(label, 158);
+		lv_obj_set_width(label, EXO_RAIL_W - 20);
 		lv_label_set_static_text(label, routes[i].name);
-		lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 48, 0);
+		lv_label_set_align(label, LV_LABEL_ALIGN_CENTER);
+		lv_obj_set_pos(label, 10, (height - EXD_ICON_NAV - 32) / 2 + EXD_ICON_NAV + 8);
 		lv_obj_set_click(label, false);
 		exo_nav[routes[i].page] = button;
+		exo_nav_text[routes[i].page] = label;
 	}
 	_exo_nav_highlight(EXO_ROOT_HOME);
 }
@@ -5535,8 +5674,9 @@ static void _exo_home_create(lv_obj_t *parent, const char *version)
 	}
 	_exo_root_text(parent, "60 samples / nominal 5 s; gaps = no sample", &exo_sub, 24, 470, 550);
 	exo_home_storage = _exo_root_text(parent, "Storage / DRAM: waiting for sample", &exo_row_text, 24, 510, 550);
-	_exo_root_text(parent, version, &exo_row_text, 622, 100, 376);
-	_exo_root_text(parent, h_cfg.t210b01 ? "Tegra T210B01 (Mariko)" : "Tegra T210 (Erista)", &exo_sub, 622, 135, 376);
+	_exo_vector_create(parent, EXV_BRAND_EXOBOOT, 622, 96, 100, 76);
+	_exo_root_text(parent, version, &exo_row_text, 738, 105, 260);
+	_exo_root_text(parent, h_cfg.t210b01 ? "Tegra T210B01 (Mariko)" : "Tegra T210 (Erista)", &exo_sub, 738, 140, 260);
 	exo_home_heap = _exo_root_text(parent, "Heap: waiting for sample", &exo_row_text, 622, 180, 376);
 	exo_home_perf = _exo_root_text(parent, "UI: waiting for sample", &exo_row_text, 622, 265, 376);
 	exo_home_poll = _exo_root_text(parent, "Input: waiting for sample", &exo_row_text, 622, 380, 376);
@@ -5589,8 +5729,11 @@ static void _exo_create_root_page(lv_obj_t *parent, unsigned root,
 		exo_root_rows[children[i].page] = row;
 		_exo_menu_icon_create(row, children[i].page, 12, 27);
 		_exo_root_text(row, children[i].name, &exo_row_text, 48, 8, 472);
-		_exo_root_text(row, children[i].summary, &exo_sub, 48, 39, 472);
-		_exo_root_text(row, ">", &exo_row_text, 538, 25, 22);
+		lv_obj_t *description = _exo_root_text(row, children[i].summary, &exo_sub, 48, 39, 472);
+		/* Keep a true two-line row. Full metadata remains in the Inspector. */
+		lv_label_set_long_mode(description, LV_LABEL_LONG_DOT);
+		lv_obj_set_size(description, 472, 24);
+		_exo_vector_create(row, EXV_CHEVRON_RIGHT, 538, 28, 20, 20);
 		_exo_divider(parent, 24, y + 80, 565);
 		++count;
 	}
@@ -5648,6 +5791,7 @@ static unsigned _exo_shell_id(lv_obj_t *obj)
 static bool _exo_native_stick_scope(void)
 {
 	if (!exo_tabview || close_btn || _exo_detail_window_target()) return false;
+	if (exo_shared_nav_active()) return exo_shared_nav_stick_scope();
 	unsigned active = lv_tabview_get_tab_act(exo_tabview);
 	return active >= EXO_ROOT_HOME && active < EXO_PAGE_COUNT &&
 	       _exo_shell_target_live(exo_nav[active]);
@@ -5657,6 +5801,16 @@ static bool _exo_native_seed_focus(void)
 {
 	if (!_exo_native_stick_scope()) return false;
 	lv_obj_t *current = _exo_live_hit(jc_drv_ctx.pos_x, jc_drv_ctx.pos_y);
+	if (exo_shared_nav_active()) {
+		if (exo_shared_nav_owns(current) && _exo_shell_target_live(current)) return true;
+		lv_obj_t *nav = exo_shared_nav_root_target();
+		if (!nav || !_exo_shell_target_live(nav)) return false;
+		lv_area_t area;lv_obj_get_coords(nav, &area);
+		jc_drv_ctx.pos_x = (area.x1 + area.x2) / 2;
+		jc_drv_ctx.pos_y = (area.y1 + area.y2) / 2;
+		jc_drv_ctx.dpad_focus = nav;
+		return true;
+	}
 	unsigned id = _exo_shell_id(current);
 	if (id < EXO_PAGE_COUNT && _exo_shell_target_live(current)) return true;
 	unsigned active = lv_tabview_get_tab_act(exo_tabview);
@@ -5672,6 +5826,7 @@ static bool _exo_native_seed_focus(void)
 static void _exo_native_inspector_scroll(int step)
 {
 	if (!_exo_native_stick_scope()) return;
+	if (exo_shared_nav_active()) {exo_shared_nav_scroll(0, step);return;}
 	unsigned active = lv_tabview_get_tab_act(exo_tabview);
 	lv_obj_t *page = exo_root_inspector[active - EXO_ROOT_HOME].page;
 	if (!page || !_exo_find_live(lv_scr_act(), page)) return;
@@ -5695,6 +5850,7 @@ static bool _exo_root_dpad_target(lv_obj_t *current, int dx, int dy, lv_obj_t **
 	*target = NULL;
 	if (!exo_tabview || close_btn || _exo_detail_window_target())
 		return false;
+	if (exo_shared_nav_active()) return exo_shared_nav_move(current, dx, dy, target);
 	unsigned active = lv_tabview_get_tab_act(exo_tabview);
 	unsigned id = _exo_shell_id(current);
 	if (id == EXO_PAGE_COUNT || !_exo_shell_target_live(current))
@@ -5714,6 +5870,7 @@ static bool _exo_root_dpad_target(lv_obj_t *current, int dx, int dy, lv_obj_t **
 
 static bool _exo_root_focus_preview(lv_obj_t *target)
 {
+	if (exo_shared_nav_active()) return exo_shared_nav_focus(target);
 	unsigned id = _exo_shell_id(target);
 	if (id == EXO_PAGE_COUNT || !exo_tabview || close_btn || _exo_detail_window_target())
 		return true; /* Legacy focus is unchanged. */
@@ -5764,43 +5921,296 @@ static lv_res_t _save_options_action(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
-/* Render the bootloader's original double-chevron geometry in the header.
- * A single noninteractive object draws bounded scanline runs. */
-static bool _exo_brand_design(lv_obj_t *obj, const lv_area_t *mask, lv_design_mode_t mode)
+/* Boot-only presentation, not an exo_zr runtime or a second service owner.
+ * The underlying root/row/scroll/draft objects remain alive. The generic
+ * OS view uses the same four groups, with its existing right-third/chord
+ * contract in zephyr_view; there is no installed OS binding here. */
+static struct {
+	lv_obj_t *scrim, *panel, *content, *back, *close, *previous_close, *previous_focus;
+	lv_obj_t *group_buttons[EXO_ZP_GROUP_COUNT];
+	lv_obj_t *status;
+	lv_signal_func_t signal;
+	int previous_x, previous_y;
+} exo_drawer;
+static struct exo_zs_registry exo_drawer_registry;
+static struct exo_zcap_registry exo_drawer_caps;
+static struct exo_zs_nav exo_drawer_nav = {EXO_ZS_NONE, EXO_ZS_NONE};
+static unsigned exo_drawer_group, exo_drawer_page;
+static bool exo_drawer_initialized;
+static lv_style_t exo_drawer_normal, exo_drawer_selected, exo_drawer_disabled;
+static void _exo_drawer_render(void);
+static void _exo_drawer_refresh_status(void)
 {
-	if (mode == LV_DESIGN_COVER_CHK) return false;
-	if (mode != LV_DESIGN_DRAW_MAIN) return true;
-	lv_area_t area;
-	lv_obj_get_coords(obj, &area);
-	lv_style_t style;
-	lv_style_copy(&style, &lv_style_plain_color);
-	style.body.main_color = exo_heading.text.color;
-	style.body.grad_color = style.body.main_color;
-	style.body.radius = 0;
-	style.body.border.width = 0;
-	style.body.shadow.width = 0;
-	style.body.opa = LV_OPA_COVER;
-	style.body.empty = 0;
-	for (unsigned y = 0; y < 24; ++y)
-		for (unsigned x = 0; x < 32;)
-		{
-			if (!exo_mark_contains(x, y, 32, 24)) { ++x; continue; }
-			unsigned start = x++;
-			while (x < 32 && exo_mark_contains(x, y, 32, 24)) ++x;
-			lv_area_t run = {area.x1 + start, area.y1 + y, area.x1 + x - 1, area.y1 + y};
-			lv_draw_rect(&run, mask, &style, lv_obj_get_opa_scale(obj));
-		}
-	return true;
+	if (!exo_drawer.status || !status_bar.time_temp || !status_bar.battery) return;
+	/* Existing status-task labels are the source; opening a drawer performs
+	 * no extra sensor, network or filesystem query. */
+	char text[384];
+	const char *clock = lv_label_get_text(status_bar.time_temp);
+	const char *battery = lv_label_get_text(status_bar.battery);
+	if (strlen(clock) > 160 || strlen(battery) > 160) return;
+	s_printf(text, "%s\n%s", clock, battery);
+	_exo_status_set_text(exo_drawer.status, text);
 }
 
-static void _exo_brand_create(lv_obj_t *header)
+static lv_res_t _exo_drawer_signal(lv_obj_t *obj, lv_signal_t sign, void *param)
 {
-	lv_obj_t *mark = lv_obj_create(header, NULL);
-	if (!mark) return;
-	lv_obj_set_size(mark, 32, 24);
-	lv_obj_set_pos(mark, 12, 4);
-	lv_obj_set_design_func(mark, _exo_brand_design);
-	lv_obj_set_click(mark, false);
+	lv_signal_func_t original = exo_drawer.signal;
+	if (sign == LV_SIGNAL_CLEANUP)
+	{
+		if (close_btn == exo_drawer.back || close_btn == exo_drawer.close) close_btn = NULL;
+		memset(&exo_drawer, 0, sizeof(exo_drawer));
+	}
+	return original ? original(obj, sign, param) : LV_RES_OK;
+}
+
+static lv_res_t _exo_drawer_close(lv_obj_t *button)
+{
+	(void)button;
+	if (!exo_drawer.scrim) return LV_RES_OK;
+	lv_obj_t *previous_close = exo_drawer.previous_close;
+	lv_obj_t *previous_focus = exo_drawer.previous_focus;
+	int x = exo_drawer.previous_x, y = exo_drawer.previous_y;
+	lv_obj_t *scrim = exo_drawer.scrim;
+	_exo_clear_focus();
+	lv_obj_del(scrim); /* Signal clears only this presenter's pointers. */
+	close_btn = _exo_find_live(lv_scr_act(), previous_close);
+	jc_drv_ctx.pos_x = x; jc_drv_ctx.pos_y = y;
+	/* Restoring an identity does not activate it. A modal or a deleted
+	 * owner can veto restoration through the same live-hit guard. */
+	lv_obj_t *live = _exo_find_live(lv_scr_act(), previous_focus);
+	if (live && _exo_selectable(live) && _exo_live_hit(x, y) == live)
+		jc_drv_ctx.dpad_focus = live;
+	jc_drv_ctx.dpad_block_press = true;
+	return LV_RES_INV;
+}
+static lv_res_t _exo_drawer_back(lv_obj_t *button)
+{
+	(void)button;
+	if (exo_zp_back(&exo_drawer_nav, exo_drawer_group) > 0)
+	{
+		exo_drawer_page = 0;
+		_exo_drawer_render();
+		return LV_RES_OK;
+	}
+	return _exo_drawer_close(button);
+}
+static lv_res_t _exo_drawer_group_action(lv_obj_t *button)
+{
+	unsigned selected = ((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx;
+	if (!exo_zp_select_group(&exo_drawer_registry, &exo_drawer_nav, &exo_drawer_group, selected))
+	{
+		exo_drawer_page = 0;
+		_exo_drawer_render();
+	}
+	return LV_RES_OK;
+}
+static unsigned _exo_drawer_action_route(unsigned action)
+{
+	if (action == EXO_ZA_ISO || action == EXO_ZA_DISKS)
+		return exo_zephyr_native_route(&exo_drawer_caps, EXO_ZEPHYR_MEDIA);
+	return exo_zephyr_native_route(&exo_drawer_caps, action);
+}
+static void _exo_drawer_dispatch(unsigned action)
+{
+	unsigned page = _exo_drawer_action_route(action);
+	if (page >= EXO_LEGACY_COUNT || !exo_root_rows[page]) return;
+	_exo_drawer_close(NULL);
+	/* Reuse the original route callback and its nested-detail close guard.
+	 * Never call a callback through the just-deleted drawer row. */
+	_exo_sidebar_route(exo_root_rows[page]);
+    lv_obj_t *route_target = exo_shared_nav_active() ? exo_shared_nav_root_target() :
+        exo_nav[exo_root_for_page(page)];
+    if (lv_tabview_get_tab_act(exo_tabview) != page || _exo_detail_window_target() ||
+        !_exo_shell_target_live(route_target)) return;
+	if (action == EXO_ZA_ISO) _uefi_iso(NULL);
+	else if (action == EXO_ZA_DISKS) _uefi_disks(NULL);
+}
+static lv_res_t _exo_drawer_row_action(lv_obj_t *button)
+{
+	unsigned row = ((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx;
+	unsigned action;
+	int result = exo_zp_select(&exo_drawer_registry, &exo_drawer_nav,
+		exo_drawer_group, exo_drawer_page, row, &action);
+	if (result == 1)
+	{
+		if (_exo_drawer_action_route(action) >= EXO_LEGACY_COUNT) return LV_RES_OK;
+		_exo_drawer_dispatch(action);
+		return LV_RES_INV;
+	}
+	if (!result) { exo_drawer_page = 0; _exo_drawer_render(); return LV_RES_INV; }
+	return LV_RES_OK;
+}
+static lv_res_t _exo_drawer_quick_action(lv_obj_t *button)
+{
+	unsigned action = ((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx;
+	if (_exo_drawer_action_route(action) >= EXO_LEGACY_COUNT) return LV_RES_OK;
+	_exo_drawer_dispatch(action);
+	return LV_RES_INV;
+}
+static lv_res_t _exo_drawer_page_action(lv_obj_t *button)
+{
+	unsigned page = ((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx;
+	struct exo_zp_page view;
+	if (!exo_zp_page(&exo_drawer_registry, &exo_drawer_nav, exo_drawer_group, page, &view))
+	{
+		exo_drawer_page = page; _exo_drawer_render(); return LV_RES_INV;
+	}
+	return LV_RES_OK;
+}
+
+static void _exo_drawer_render(void)
+{
+	if (!exo_drawer.content) return;
+	_exo_clear_focus();
+	lv_obj_clean(exo_drawer.content);
+	for (unsigned i = 0; i < EXO_ZP_GROUP_COUNT; ++i)
+		lv_btn_set_style(exo_drawer.group_buttons[i], LV_BTN_STYLE_REL,
+			i == exo_drawer_group ? &exo_drawer_selected : &exo_drawer_normal);
+	struct exo_zp_page view;
+	if (exo_zp_page(&exo_drawer_registry, &exo_drawer_nav,
+		exo_drawer_group, exo_drawer_page, &view))
+	{
+		_exo_root_text(exo_drawer.content, "Provider view unavailable", &exo_row_text, 0, 0, 590);
+		return;
+	}
+	struct exo_zs_nav before = exo_drawer_nav;
+	bool can_back = exo_zp_back(&before, exo_drawer_group) > 0;
+	lv_obj_set_hidden(exo_drawer.back, !can_back);
+	close_btn = can_back ? exo_drawer.back : exo_drawer.close;
+	_exo_root_text(exo_drawer.content, view.title, &exo_heading, 0, 0, 590);
+	if (!view.count)
+		_exo_root_text(exo_drawer.content, "No functions are registered in this folder.", &exo_sub, 0, 56, 590);
+	for (unsigned i = 0; i < view.count; ++i)
+	{
+		const struct exo_zp_item *item = &view.items[i];
+		bool enabled = item->kind != EXO_ZP_ACTION || _exo_drawer_action_route(item->action) < EXO_LEGACY_COUNT;
+		lv_obj_t *row = exo_ui_compact_action(exo_drawer.content, 0, 54 + i * 58, 590, 52,
+			item->title, enabled ? _exo_drawer_row_action : NULL);
+		((lv_btn_ext_t *)lv_obj_get_ext_attr(row))->idx = i;
+		lv_btn_set_style(row, LV_BTN_STYLE_REL, enabled ? &exo_drawer_normal : &exo_drawer_disabled);
+		if (!enabled) lv_obj_set_click(row, false);
+	}
+	if (exo_drawer_page)
+	{
+		lv_obj_t *previous = exo_ui_compact_action(exo_drawer.content, 0, 352, 190, 40,
+			"Previous page", _exo_drawer_page_action);
+		((lv_btn_ext_t *)lv_obj_get_ext_attr(previous))->idx = exo_drawer_page - 1;
+	}
+	if ((exo_drawer_page + 1) * EXO_ZP_ROWS < view.total)
+	{
+		lv_obj_t *next = exo_ui_compact_action(exo_drawer.content, 400, 352, 190, 40,
+			"Next page", _exo_drawer_page_action);
+		((lv_btn_ext_t *)lv_obj_get_ext_attr(next))->idx = exo_drawer_page + 1;
+	}
+}
+
+static lv_res_t _exo_drawer_open(lv_obj_t *button)
+{
+	if (exo_drawer.scrim) return LV_RES_OK;
+	/* The header must actually own the hit. This cannot tunnel through an
+	 * existing modal, remote focus, or a legacy fullscreen window. */
+	if (!button || !_exo_shell_target_live(button)) return LV_RES_OK;
+	if (!exo_drawer_initialized)
+	{
+		memset(&exo_drawer_registry, 0, sizeof(exo_drawer_registry));
+		if (exo_zs_register_native(&exo_drawer_registry) || exo_zephyr_native_snapshot(&exo_drawer_caps))
+			return LV_RES_OK;
+		exo_zp_select_group(&exo_drawer_registry, &exo_drawer_nav, &exo_drawer_group, EXO_ZP_SYSTEM);
+		exo_drawer_initialized = true;
+	}
+	static lv_style_t scrim_style, panel_style;
+	lv_style_copy(&scrim_style, &lv_style_plain_color);
+	scrim_style.body.main_color = scrim_style.body.grad_color = LV_COLOR_BLACK;
+	scrim_style.body.opa = LV_OPA_40;
+	scrim_style.body.border.width = scrim_style.body.shadow.width = 0;
+	lv_style_copy(&panel_style, &exo_normal);
+	panel_style.body.main_color = panel_style.body.grad_color =
+		EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color) ? LV_COLOR_HEX(exd_obsidian.surface) :
+		lv_theme_get_current()->win.header->body.main_color;
+	panel_style.body.opa = LV_OPA_COVER;
+	panel_style.body.radius = 0;
+	panel_style.body.border.width = 0;
+	panel_style.body.shadow.width = 0;
+	lv_style_copy(&exo_drawer_normal, &exo_normal);
+	lv_style_copy(&exo_drawer_selected, &exo_pressed);
+	lv_style_copy(&exo_drawer_disabled, &exo_normal);
+	exo_drawer_disabled.text.color = LV_COLOR_HEX(EXO_DISABLED_TEXT);
+    _exo_theme_style(&panel_style,EXUI_THEME_SURFACE,EXUI_THEME_TEXT,NO_THEME_ROLE);
+    _exo_theme_style(&exo_drawer_normal,EXUI_THEME_SURFACE,EXUI_THEME_TEXT,EXUI_THEME_BORDER);
+    _exo_theme_style(&exo_drawer_selected,EXUI_THEME_ACTIVE,EXUI_THEME_ACCENT,EXUI_THEME_ACCENT);
+    _exo_theme_style(&exo_drawer_disabled,EXUI_THEME_SURFACE,EXUI_THEME_DISABLED_TEXT,EXUI_THEME_BORDER);
+	exo_drawer.previous_close = close_btn;
+	exo_drawer.previous_focus = jc_drv_ctx.dpad_focus;
+	exo_drawer.previous_x = jc_drv_ctx.pos_x;
+	exo_drawer.previous_y = jc_drv_ctx.pos_y;
+	exo_drawer.scrim = lv_obj_create(lv_scr_act(), NULL);
+	if (!exo_drawer.scrim) { memset(&exo_drawer, 0, sizeof(exo_drawer)); return LV_RES_OK; }
+	exo_drawer.signal = lv_obj_get_signal_func(exo_drawer.scrim);
+	lv_obj_set_signal_func(exo_drawer.scrim, _exo_drawer_signal);
+	lv_obj_set_style(exo_drawer.scrim, &scrim_style);
+	lv_obj_set_size(exo_drawer.scrim, EXO_SCREEN_W, EXO_SCREEN_H);
+	lv_obj_set_pos(exo_drawer.scrim, 0, 0);
+	lv_obj_set_click(exo_drawer.scrim, true);
+	exo_drawer.panel = lv_cont_create(exo_drawer.scrim, NULL);
+	if (!exo_drawer.panel) { _exo_drawer_close(NULL); return LV_RES_OK; }
+	lv_cont_set_fit(exo_drawer.panel, false, false);
+	lv_cont_set_layout(exo_drawer.panel, LV_LAYOUT_OFF);
+	lv_obj_set_style(exo_drawer.panel, &panel_style);
+	struct exo_zs_rect bounds = exo_zp_drawer_rect(EXO_SCREEN_W, EXO_SCREEN_H);
+	lv_obj_set_pos(exo_drawer.panel, bounds.x, bounds.y);
+	lv_obj_set_size(exo_drawer.panel, bounds.width, bounds.height);
+	_exo_vector_create(exo_drawer.panel, EXV_BRAND_ZEPHYR, 20, 12, 36, 36);
+	_exo_root_text(exo_drawer.panel, "Zephyr", &exo_heading, 70, 14, 210);
+	exo_drawer.back = exo_ui_compact_action(exo_drawer.panel, 904, 12, 150, 40, "Back", _exo_drawer_back);
+	exo_drawer.close = exo_ui_compact_action(exo_drawer.panel, 1070, 12, 190, 40, "Close drawer", _exo_drawer_close);
+	static const exv_id group_icons[EXO_ZP_GROUP_COUNT] = {EXV_DEVICE, EXV_FOLDER, EXV_CONNECTIONS, EXV_SETTINGS};
+	for (unsigned i = 0; i < EXO_ZP_GROUP_COUNT; ++i)
+	{
+		lv_obj_t *nav = exo_ui_compact_action(exo_drawer.panel, 16, 84 + i * 78, 230, 68,
+			exo_zp_group_title(i), _exo_drawer_group_action);
+		((lv_btn_ext_t *)lv_obj_get_ext_attr(nav))->idx = i;
+		_exo_vector_create(nav, group_icons[i], 12, 22, 24, 24);
+		exo_drawer.group_buttons[i] = nav;
+	}
+	exo_drawer.content = lv_cont_create(exo_drawer.panel, NULL);
+	if (!exo_drawer.content) { _exo_drawer_close(NULL); return LV_RES_OK; }
+	lv_cont_set_style(exo_drawer.content, &lv_style_transp);
+	lv_cont_set_fit(exo_drawer.content, false, false);
+	lv_cont_set_layout(exo_drawer.content, LV_LAYOUT_OFF);
+	lv_obj_set_pos(exo_drawer.content, 278, 72);
+	lv_obj_set_size(exo_drawer.content, 602, 396);
+	_exo_divider(exo_drawer.panel, 904, 72, 356);
+	_exo_root_text(exo_drawer.panel, "Quick access", &exo_row_text, 918, 88, 330);
+	static const struct { unsigned action; const char *title; exv_id icon; } quick[] = {
+		{EXO_ZEPHYR_SETTINGS, "Brightness / appearance", EXV_BRIGHTNESS},
+		{EXO_ZEPHYR_CONNECTIVITY, "Wi-Fi profiles / USB", EXV_WIFI},
+		{EXO_ZEPHYR_MEAPI, "Remote control (IPMI)", EXV_IPMI}
+	};
+	for (unsigned i = 0; i < sizeof(quick) / sizeof(quick[0]); ++i)
+	{
+		lv_obj_t *row = exo_ui_compact_action(exo_drawer.panel, 918, 130 + i * 64, 330, 52,
+			quick[i].title, _exo_drawer_quick_action);
+		((lv_btn_ext_t *)lv_obj_get_ext_attr(row))->idx = quick[i].action;
+		_exo_vector_create(row, quick[i].icon, 8, 16, 20, 20);
+	}
+	_exo_root_text(exo_drawer.panel, "Latest displayed status", &exo_sub, 918, 328, 330);
+	exo_drawer.status = _exo_root_text(exo_drawer.panel, "No sample", &exo_row_text, 918, 360, 330);
+	lv_label_set_recolor(exo_drawer.status, true);
+	_exo_drawer_refresh_status();
+	_exo_root_text(exo_drawer.panel, "Live Wi-Fi / OS providers unavailable", &exo_sub, 918, 432, 330);
+	_exo_clear_focus();
+	_exo_drawer_render();
+#if USE_LV_ANIMATION
+	/* LVGL deletes animations when their object is destroyed; no deferred
+	 * callback can reopen the drawer or act on the underlying route. */
+	lv_anim_t slide = {
+		.var = exo_drawer.panel, .fp = (lv_anim_fp_t)lv_obj_set_y,
+		.path = lv_anim_path_ease_out, .start = (int)bounds.y - (int)bounds.height,
+		.end = bounds.y, .time = EXD_MOTION_PANEL_MS
+	};
+	lv_anim_create(&slide);
+#endif
+	return LV_RES_OK;
 }
 
 /* The top bar is part of the screen, not a full-screen overlay. A modal
@@ -5822,13 +6232,20 @@ static lv_obj_t *_exo_status_label(lv_obj_t *parent, int x, int width, const cha
 static void _create_status_bar(lv_obj_t *header)
 {
 	status_bar.bar_bg = header;
+	lv_obj_t *zephyr = exo_ui_compact_action(header, 8, 1, 170, 30, "Zephyr", _exo_drawer_open);
+	_exo_vector_create(zephyr, EXV_BRAND_ZEPHYR, 6, 3, 24, 24);
+	_exo_vector_create(zephyr, EXV_CHEVRON_DOWN, 144, 5, 20, 20);
 	/* Fixed-width telemetry slots avoid jumping when digits change. */
 	/* WLAN is an offline candidate; BT and browser IPMI have no live
 	 * provider here. Neither a saved profile nor USB readiness is login. */
-	_exo_status_label(header, 358, 80, "WiFi --");
-	_exo_status_label(header, 442, 52, "BT ?");
-	exo_status_links = _exo_status_label(header, 498, 146, "USB: ?");
-	_exo_status_label(header, 648, 76, "IPMI ?");
+	_exo_vector_create(header, EXV_WIFI_OFF, 356, 6, EXD_ICON_STATUS, EXD_ICON_STATUS);
+	_exo_status_label(header, 380, 58, "--");
+	_exo_vector_create(header, EXV_BLUETOOTH, 442, 6, EXD_ICON_STATUS, EXD_ICON_STATUS);
+	_exo_status_label(header, 466, 28, "?");
+	_exo_vector_create(header, EXV_USB, 498, 6, EXD_ICON_STATUS, EXD_ICON_STATUS);
+	exo_status_links = _exo_status_label(header, 522, 122, "USB: ?");
+	_exo_vector_create(header, EXV_IPMI, 648, 6, EXD_ICON_STATUS, EXD_ICON_STATUS);
+	_exo_status_label(header, 672, 52, "?");
 	status_bar.time_temp = _exo_status_label(header, 728, 168, "--:--");
 	status_bar.battery_more = _exo_status_label(header, 900, 196, "-- mA (-- mV)");
 	status_bar.battery = _exo_status_label(header, 1100, 168, "--%");
@@ -5836,7 +6253,7 @@ static void _create_status_bar(lv_obj_t *header)
 	status_bar.temp_symbol = NULL;
 	status_bar.temp_degrees = NULL;
 
-	lv_obj_t *btn_mid = exo_ui_compact_action(header, 214, 2, 138, 28,
+	lv_obj_t *btn_mid = exo_ui_compact_action(header, 186, 2, 166, 28,
 	                                        "Save Options", _save_options_action);
 	status_bar.mid = btn_mid;
 	lv_obj_set_opa_scale_enable(btn_mid, true);
@@ -5878,6 +6295,8 @@ void nyx_check_ini_changes()
 
 static lv_res_t _show_hide_save_button(lv_obj_t *tv, uint16_t tab_idx)
 {
+	(void)tv;
+	exo_shared_nav_observe_legacy(tab_idx);
 	_exo_nav_highlight(tab_idx);
 	/* Every actual leaf transition updates the root selection, including
 	 * direct routes that did not pass through the middle-list press handler. */
@@ -5981,8 +6400,34 @@ static void _nyx_set_default_styles(lv_theme_t * th)
 	tabview_btn_tgl_pr.body.opa = 35; // 13.7%.
 
 	lv_color_t tmp_color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
-	text_color = malloc(32);
-	s_printf(text_color, "#%06X", (u32)(tmp_color.full & 0xFFFFFF));
+	if (!text_color) text_color = malloc(32);
+	if (text_color) s_printf(text_color, "#%06X", (u32)(tmp_color.full & 0xFFFFFF));
+}
+
+static void _exo_interface_apply_theme(const exui_theme_values *values)
+{
+	int detail_x[EXO_DETAIL_LIMIT],detail_y[EXO_DETAIL_LIMIT];
+	for (unsigned i=0;i<exo_detail_count;i++) {
+		lv_obj_t *scroll=lv_page_get_scrl(lv_win_get_content(exo_details[i].win));
+		detail_x[i]=lv_obj_get_x(scroll);detail_y[i]=lv_obj_get_y(scroll);
+	}
+	exo_shared_nav_scroll(0,0);
+	lv_theme_hekate_set_interface_palette(values->value);
+	lv_theme_t *theme=lv_theme_hekate_init(values->value[EXUI_THEME_LEGACY_BG],
+		values->value[EXUI_THEME_LEGACY_HUE],NULL);
+	_nyx_set_default_styles(theme);
+	for (unsigned i=0;i<exo_theme_style_count;i++) _exo_theme_style_apply(i);
+	hint_small_style.text.color=LV_COLOR_HEX(values->value[EXUI_THEME_MUTED]);
+	hint_small_style_white.text.color=LV_COLOR_HEX(values->value[EXUI_THEME_TEXT]);
+	monospace_text.text.color=LV_COLOR_HEX(values->value[EXUI_THEME_TEXT]);
+	if (text_color) s_printf(text_color,"#%06X",(unsigned)values->value[EXUI_THEME_ACCENT]);
+	lv_obj_report_style_mod(NULL);
+	exo_shared_nav_palette_changed();
+	if (exo_shared_nav_active()) for (unsigned i=0;i<exo_detail_count;i++) {
+		lv_obj_t *content=lv_win_get_content(exo_details[i].win);
+		lv_page_set_scrl_width(content,EXO_VIEW_W);
+		lv_obj_set_pos(lv_page_get_scrl(content),detail_x[i],detail_y[i]);
+	}
 }
 
 lv_task_t *task_bpmp_clock;
@@ -5996,8 +6441,16 @@ void first_time_bpmp_clock(void *param)
 	create_nyx_config_entry(false);
 }
 
+static void _exo_shared_show_legacy(unsigned page)
+{
+	if (exo_tabview) lv_tabview_set_tab_act(exo_tabview, page, false);
+}
+
 static void _nyx_main_menu(lv_theme_t * th)
 {
+	if (exo_drawer.scrim) _exo_drawer_close(NULL);
+	exv_cache_clear(&exo_vector_cache);
+	exv_cache_init(&exo_vector_cache, 384u * 1024u);
 	static lv_style_t no_padding;
 	lv_style_copy(&no_padding, &lv_style_transp);
 	no_padding.body.padding.hor = 0;
@@ -6014,11 +6467,12 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *cnr = lv_cont_create(scr, NULL);
 	static lv_style_t base_bg_style;
 	lv_style_copy(&base_bg_style, &lv_style_plain_color);
-	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
-		base_bg_style.body.main_color = LV_COLOR_HEX(EXO_BASE);
+	if ((exo_interface_ready() || EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)))
+		base_bg_style.body.main_color = LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_BASE) : EXO_BASE);
 	else
 		base_bg_style.body.main_color = th->bg->body.main_color;
 	base_bg_style.body.grad_color = base_bg_style.body.main_color;
+	_exo_theme_style(&base_bg_style,EXUI_THEME_BASE,NO_THEME_ROLE,NO_THEME_ROLE);
 	lv_cont_set_style(cnr, &base_bg_style);
 	lv_obj_set_size(cnr, LV_HOR_RES, LV_VER_RES);
 	if (hekate_bg)
@@ -6031,6 +6485,8 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *tv = lv_tabview_create(scr, NULL);
 	exo_tabview = tv;
 	memset(exo_nav, 0, sizeof(exo_nav));
+	memset(exo_nav_icon, 0, sizeof(exo_nav_icon));
+	memset(exo_nav_text, 0, sizeof(exo_nav_text));
 	memset(exo_root_rows, 0, sizeof(exo_root_rows));
 	memset(exo_root_last, 0, sizeof(exo_root_last));
 	memset(exo_root_inspector, 0, sizeof(exo_root_inspector));
@@ -6068,6 +6524,8 @@ static void _nyx_main_menu(lv_theme_t * th)
 	lv_obj_t *tab_power = lv_tabview_add_tab(tv, "Power");
 	lv_obj_t *pages[] = { tab_about, tab_home, tab_tools, tab_info, tab_options, tab_virtual, tab_usb, tab_management,
 	                     tab_maintenance, tab_diagnostics, tab_security, tab_power };
+	lv_obj_t *shared_pages[EXO_PAGE_COUNT] = {0};
+	for (unsigned i = 0; i < EXO_LEGACY_COUNT; i++) shared_pages[i] = pages[i];
 	_Static_assert(sizeof(pages) / sizeof(pages[0]) == EXO_LEGACY_COUNT, "legacy page registry mismatch");
 	for (unsigned i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i)
 	{
@@ -6095,6 +6553,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	 * hidden. Only these five roots are exposed in the persistent sidebar. */
 #define EXO_ADD_ROOT(id, name, description) do { \
 		lv_obj_t *page = lv_tabview_add_tab(tv, name); \
+		shared_pages[id] = page; \
 		lv_page_set_style(page, LV_PAGE_STYLE_BG, &no_padding); \
 		lv_page_set_style(page, LV_PAGE_STYLE_SCRL, &no_padding); \
 		_exo_create_root_page(page, id, name, description, version); \
@@ -6102,29 +6561,21 @@ static void _nyx_main_menu(lv_theme_t * th)
 	} while (0);
 	EXO_ROOT_ROUTES(EXO_ADD_ROOT)
 #undef EXO_ADD_ROOT
-	_exo_create_sidebar(scr);
+	if (!exo_interface_ready()) _exo_create_sidebar(scr);
 	static lv_style_t header_style;
 	lv_style_copy(&header_style, &lv_style_plain_color);
-	header_style.body.main_color = EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color) ?
-		LV_COLOR_HEX(EXO_CHROME) : th->win.header->body.main_color;
+	header_style.body.main_color = (exo_interface_ready() || EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)) ?
+		LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_CHROME) : EXO_CHROME) : th->win.header->body.main_color;
 	header_style.body.grad_color = header_style.body.main_color;
 	header_style.body.border.width = 0;
 	header_style.body.shadow.width = 0;
+	_exo_theme_style(&header_style,EXUI_THEME_CHROME,EXUI_THEME_TEXT,EXUI_THEME_BORDER);
 	lv_obj_t *header = lv_cont_create(scr, NULL);
 	lv_cont_set_fit(header, false, false);
 	lv_cont_set_style(header, &header_style);
 	lv_obj_set_size(header, EXO_SCREEN_W, EXO_HEADER_H);
 	lv_obj_set_pos(header, 0, 0);
 	lv_obj_set_click(header, false);
-	lv_obj_t *title = lv_label_create(header, NULL);
-	lv_obj_set_style(title, &hint_small_style_white);
-	lv_label_set_long_mode(title, LV_LABEL_LONG_CROP);
-	_exo_brand_create(header);
-	lv_obj_set_size(title, 158, 24);
-	lv_label_set_text(title, version);
-	lv_obj_set_pos(title, 52, 4);
-	lv_obj_set_click(title, false);
-
 	lv_tabview_set_tab_act(tv, EXO_ROOT_HOME, false);
 
 	// Create status bar.
@@ -6153,6 +6604,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	line_style.body.grad_color = line_style.body.main_color;
 	line_style.body.shadow.width = 0;
 
+	_exo_theme_style(&line_style,EXUI_THEME_BORDER,NO_THEME_ROLE,NO_THEME_ROLE);
 	lv_cont_set_style(line, &line_style);
 	lv_obj_set_size(line, EXO_SCREEN_W, 1);
 	lv_obj_set_pos(line, 0, EXO_HEADER_H - 1);
@@ -6160,6 +6612,14 @@ static void _nyx_main_menu(lv_theme_t * th)
 
 	// Option save button.
 	lv_tabview_set_tab_load_action(tv, _show_hide_save_button);
+	if (exo_interface_ready()) {
+		const exo_shared_nav_hooks hooks = {
+            _exo_shared_navigation_admit, _exo_shell_target_live, _exo_menu_icon_create, _exo_menu_icon_update,
+			_exo_shared_show_legacy, exo_setup_reveal_feature, exo_theme_editor_open
+		};
+		if (!exo_shared_nav_attach(scr, tv, shared_pages, EXO_PAGE_COUNT, &hooks))
+			_exo_create_sidebar(scr);
+	}
 
 	// Check if Nyx was launched with a function set.
 	if (nyx_str->cfg & NYX_CFG_UMS)
@@ -6226,6 +6686,11 @@ void nyx_load_and_run()
 	// Initialize temperature sensor.
 	tmp451_init();
 
+	/* Initialize the owner before any shell styles borrow its palette. */
+	(void)exo_interface_init();
+	const exui_theme_snapshot *initial_theme=exo_interface_theme_snapshot();
+	if (initial_theme) lv_theme_hekate_set_interface_palette(initial_theme->values.value);
+	exo_theme_style_count=0;
 	// Set hekate theme based on chosen hue.
 	lv_theme_t *th = lv_theme_hekate_init(n_cfg.theme_bg, n_cfg.theme_color, NULL);
 	lv_theme_set_current(th);
@@ -6240,11 +6705,12 @@ void nyx_load_and_run()
 	focus_style.body.border.width = EXO_UI_FOCUS_WIDTH;
 	focus_style.body.border.part = LV_BORDER_FULL;
 	focus_style.body.border.opa = LV_OPA_COVER;
-	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
-		focus_style.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
+	if ((exo_interface_ready() || EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color)))
+		focus_style.body.border.color = LV_COLOR_HEX(exo_interface_ready() ? exo_interface_theme_rgb(EXUI_THEME_ACCENT) : EXO_ACCENT);
 	else
 		focus_style.body.border.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
 	focus_style.body.shadow.width = 0;
+	_exo_theme_style(&focus_style,NO_THEME_ROLE,NO_THEME_ROLE,EXUI_THEME_ACCENT);
 	jc_drv_ctx.focus_ring = lv_obj_create(lv_layer_top(), NULL);
 	lv_obj_set_style(jc_drv_ctx.focus_ring, &focus_style);
 	lv_obj_set_click(jc_drv_ctx.focus_ring, false);
@@ -6262,6 +6728,8 @@ void nyx_load_and_run()
 		lv_task_once(task_run_sd_errors);
 	}
 
+	exo_interface_attach_renderer(_exo_interface_apply_theme);
+	exo_interface_set_write_gate(_exo_admin_interface_write_allowed);
 	exo_usb_admin_set_ui(_exo_admin_route,_exo_admin_power_allowed);
 	exo_usb_admin_set_telemetry(_exo_telemetry_snapshot,_exo_telemetry_history);
 	exo_usb_admin_set_pcie_evidence(_exo_admin_pcie_evidence);
@@ -6298,9 +6766,13 @@ void nyx_load_and_run()
              * the stager owns or distrusts its ticket. */
             if(exo_usb_linux_direct14_assets_idle()){
                 lv_task_handler();
+                exo_interface_tick();
+                exo_shared_nav_tick();
             }else manual_system_maintenance(false);
 #else
 			lv_task_handler();
+            exo_interface_tick();
+            exo_shared_nav_tick();
 #endif
             _exo_boot_confirm_tick();
             _exo_passive_tick();
@@ -6332,9 +6804,13 @@ void nyx_load_and_run()
 #ifdef EXO_R228_PROFILE14_LAB
             if(exo_usb_linux_direct14_assets_idle()){
                 lv_task_handler();
+                exo_interface_tick();
+                exo_shared_nav_tick();
             }else manual_system_maintenance(false);
 #else
 			lv_task_handler();
+            exo_interface_tick();
+            exo_shared_nav_tick();
 #endif
             _exo_boot_confirm_tick();
             _exo_passive_tick();

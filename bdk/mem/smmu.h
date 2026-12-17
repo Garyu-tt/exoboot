@@ -68,7 +68,8 @@ bool smmu_ld16_observe(u32 *pages, u32 *enabled);
 #endif
 
 /* On a serialized LD16 driver pin all mutators decline immediately
- * (NULL for allocations). Existing translations remain unverified. */
+ * (NULL for allocations). Existing translations remain unverified.
+ * Page allocations must fit before RAM_DISK_ADDR; zero pages are refused. */
 void *smmu_page_zalloc(u32 num);
 void  smmu_flush_all();
 void  smmu_init();
@@ -78,7 +79,12 @@ void  smmu_reset_heap();
 void *smmu_domain_init(u32 dev_base, u32 asid);
 void  smmu_domain_deinit(u32 dev_base, u32 asid);
 void  smmu_domain_bypass(u32 dev_base, bool bypass);
-void  smmu_map(void *ptb, u32 iova, u64 iopa, u32 pages, u32 attr);
-void  smmu_map_huge(void *ptb, u32 iova, u64 iopa, u32 regions, u32 attr);
+/* A nonempty mapping must be unit-aligned and fit the 32-bit IOVA and
+ * 34-bit PA spaces. Invalid arguments cause no table or register writes.
+ * attr=0 is valid (no permissions); other bits outside SMMU_ATTR_ALL are not.
+ * Allocation failure can leave earlier pages mapped: the serialized caller
+ * must retire its domain; a live LD16 pin still prevents changing translations. */
+bool  smmu_map(void *ptb, u32 iova, u64 iopa, u32 pages, u32 attr);
+bool  smmu_map_huge(void *ptb, u32 iova, u64 iopa, u32 regions, u32 attr);
 
 #endif

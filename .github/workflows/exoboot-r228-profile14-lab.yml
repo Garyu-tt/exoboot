@@ -168,7 +168,7 @@ jobs:
           test -s build/r228-profile14-receipt/PROFILE14_LINK.txt
           sha256sum output/nyx.bin
           test "$(sha256sum output/nyx.bin | cut -d' ' -f1)" = \
-            79d8eedb3f17b75e97676b51d9213e49c52d9bec04fd5543aa3353540c41462c
+            8373cfa4c8c93473b12749841b4ad5928230bbec4b82ced6b476b4db6138f486
       - name: Link isolated profile14 diagnostic v2 image
         shell: bash
         run: |
@@ -188,7 +188,7 @@ jobs:
             printf 'management_version=2\ntimeout_ms=600000\nfan_duty=235\nthermal_limit_c=70\n'
           } > build/r228-profile14-receipt/PROFILE14_DIAGNOSTIC_LINK.txt
           test "$(sha256sum output/nyx.bin | cut -d' ' -f1)" = \
-            af25f0d686e05decddc93650b66aa5125990ba9c28a7ab8018abac38e60bc560
+            fec4de15beeae105c16459db2f1152e05bf614128a0474f17bbcebeeea626a78
       - name: Link isolated profile14 cache MMU v3 image
         shell: bash
         run: |
@@ -207,9 +207,9 @@ jobs:
             grep -E 'R_ARM_CALL[[:space:]]+tmp451_get_soc_temp_checked$'
           nyx_bytes="$(stat -c %s output/nyx.bin)"
           nyx_sha="$(sha256sum output/nyx.bin | cut -d' ' -f1)"
-          test "$nyx_bytes" = 671565
+          test "$nyx_bytes" = 824957
           test "$nyx_sha" = \
-            815a109ffe842b2d684e852f9792fef3c2745149c745557afafc456fb0d3ccc8
+            6fe356936f1dc18f9ab0fb2dc14309854d370a0a6f7b231d9ef2db1c62f702c2
           {
             printf 'management_version=3\n'
             printf 'runtime_path=skrillex/linux-direct-elf4-cache-v31.bin\n'
@@ -228,12 +228,12 @@ jobs:
           make -C nyx clean
           make -C nyx -j2
           test "$(sha256sum output/nyx.bin | cut -d' ' -f1)" = \
-            956fe9629aa7c740d185679f5ce0b97aa7dbe92d1de3e3f89310ccf9701ed762
+            e478dc58f227a1aeae356a44654154ecfd7a9482fad68f7a369bf12a08839490
           make -C nyx clean
           make -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 \
             EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE7_LAB=1
           test "$(sha256sum output/nyx.bin | cut -d' ' -f1)" = \
-            34ab827c170bdc0f6132234f8f801a5b20eda8e5a66069efaa3e70c0278f03f4
+            8bed429637da35475992f28c14cc54692ad3d9e2663dd2cc0f0272112ec1df9b
       - name: Record build-only receipt
         shell: bash
         env:

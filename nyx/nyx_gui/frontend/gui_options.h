@@ -20,6 +20,11 @@
 #include <libs/lvgl/lvgl.h>
 
 void exo_setup_focus(lv_obj_t *button);
+/* Presentation only: reveal the original control without invoking its action. */
+bool exo_setup_reveal_feature(const char *id);
+/* Explicit route activation reuses the existing local editor/owner lease. */
+lv_res_t exo_theme_editor_open(lv_obj_t *button);
+void exo_theme_editor_cleanup(lv_obj_t *window);
 bool exo_interface_dirty(void);
 int exo_interface_save(void);
 void exo_setup_discard_changes(void);

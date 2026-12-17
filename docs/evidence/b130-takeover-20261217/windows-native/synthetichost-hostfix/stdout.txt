@@ -1,0 +1,27 @@
+Zephyr shared host service: SYNTHETIC HOST, no installed OS adapter; Save unavailable (no persistent owner).
+Text labels are reported in view records; PPM is a compositor/damage fixture, not the final product UI.
+view route=zephyr visible=0 focus=0 rows=5 total=5 page=0
+row selected=1 route=zephyr/system label=System state=Ready
+row selected=0 route=zephyr/modules label=Modules state=Ready
+row selected=0 route=zephyr/connections label=Connections state=Ready
+row selected=0 route=zephyr/exoboot label=Exoboot state=Ready
+row selected=0 route=zephyr/settings label=Settings state=Ready
+result=Ready
+result=Ready
+result=Ready
+view route=exoboot/home visible=1 focus=1 rows=0 total=0 page=0
+detail state=Ready
+result=Ready
+result=Ready
+view route=zephyr/system visible=1 focus=1 rows=2 total=2 page=0
+row selected=1 route=zephyr/system/audio label=Audio state=Provider unavailable
+row selected=0 route=zephyr/system/status label=Runtime state=Ready
+result=Ready
+result=Ready
+view route=exoboot/home visible=1 focus=1 rows=0 total=0 page=0
+detail state=Ready
+result=Ready
+result=Ready
+result=Ready
+result=Ready
+result=Ready

@@ -56,6 +56,8 @@ extern "C" {
  **********************/
 
 extern uint32_t theme_bg_color;
+/* Stable borrowed palette in shared EXUI_THEME_* order; NULL restores legacy. */
+void lv_theme_hekate_set_interface_palette(const uint32_t *palette);
 
 /**
  * Initialize the material theme

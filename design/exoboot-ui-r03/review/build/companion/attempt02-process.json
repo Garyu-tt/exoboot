@@ -1,0 +1,13 @@
+{
+  "pid": 3037392,
+  "argv": [
+    "python3",
+    "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/run_native_build.py",
+    "--attempt",
+    "attempt02",
+    "--manifest-sha256",
+    "23810932e8d9a3e19562536f096a96ed689c9bb65a0614fd8318bde04951fbb3"
+  ],
+  "console_log": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/companion-r03/attempt02-console.log",
+  "status": "LAUNCHED"
+}

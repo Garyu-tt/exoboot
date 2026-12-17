@@ -6,6 +6,10 @@ from meapi_usb import encode, HELLO, REQUEST, SLOT
 from meapi_screen import reply
 from usb_snapshot import select_interface
 from meapi_telemetry import decode_snapshot, decode_snapshot_page, decode_history, METRICS
+from meapi_interface import (ABI as INTERFACE_ABI, PROBE as INTERFACE_PROBE,
+                             MUTATE as INTERFACE_MUTATE, FEATURE_CHANGE as INTERFACE_FEATURE_CHANGE,
+                             InterfaceUnavailable, request_command as interface_command,
+                             reply_header as interface_reply_header)
 
 def sign(key,nonce,gen,seq,body):
     if len(key)!=32 or len(nonce)!=32 or not 4<=len(body)<=480:
@@ -173,6 +177,7 @@ class Client:
     def __init__(self,exchange,key,gen,read_window=None):
         self.exchange=exchange;self.key=key;self.gen=gen;self.seq=0
         self.nonce=None;self.read_window=read_window;self.failed=False;self._telemetry_version=None
+        self._interface_ready=False
     def request(self,body,auth=True):
         if self.failed:raise RuntimeError("session unusable; reconnect explicitly")
         self.seq+=1
@@ -206,6 +211,7 @@ class Client:
             self.failed=True
             raise
     def open(self):
+        self._interface_ready=False
         if self.exchange(encode(HELLO,0,self.gen,0),0)!=(0,512,4,b""):
             raise ValueError("unexpected HELLO")
         st,a,b,self.nonce=self.request(words(0x200),False)
@@ -215,6 +221,46 @@ class Client:
         if len(data)!=8:raise ValueError("invalid info response")
         samples,can_power=struct.unpack("<II",data)
         return rev,route,samples,can_power
+    def interface_exchange(self,body):
+        """One new EXUI extension request on this already opened HMAC session.
+
+        This method never opens another USB owner and never retries a command.
+        Availability comes from a successful authenticated PROBE, not INFO's
+        revision/route or the mere presence of a key file.
+        """
+        command=interface_command(body)
+        if command!=INTERFACE_PROBE and not self._interface_ready:
+            raise InterfaceUnavailable("shared interface has not been negotiated")
+        if self.nonce is None or len(self.nonce)!=32:
+            raise InterfaceUnavailable("authenticated management session is not open")
+        if command==INTERFACE_PROBE:self._interface_ready=False
+        try:
+            st,abi,size,data=self.request(body,auth=True)
+        except CommandRejected as exc:
+            self._interface_ready=False
+            # DENIED/BAD_REQUEST are dispatched replies and consume this
+            # sequence. Mux FULL happens before admission; continuing would
+            # desynchronize this Client. Unknown statuses are not evidence
+            # of a safely consumed optional request either. Retire, no replay.
+            if exc.status not in (2,3):
+                self.failed=True
+                raise
+            raise InterfaceUnavailable("firmware rejected the authenticated shared interface") from exc
+        except BaseException:
+            self._interface_ready=False
+            raise
+        try:
+            if st or abi!=INTERFACE_ABI or size!=len(data):
+                raise ValueError("invalid interface management receipt")
+            result=interface_reply_header(data,command)
+            if command==INTERFACE_PROBE:
+                if result:raise ValueError("shared interface negotiation rejected")
+                self._interface_ready=True
+        except (ValueError,TypeError) as exc:
+            self._interface_ready=False
+            raise InterfaceUnavailable("malformed or unsupported shared-interface receipt",
+                unknown=command in (INTERFACE_MUTATE,INTERFACE_FEATURE_CHANGE)) from exc
+        return data
     def _telemetry_finish_pages(self, first):
         rows=list(first['metrics'])
         now=first['device_ms']
