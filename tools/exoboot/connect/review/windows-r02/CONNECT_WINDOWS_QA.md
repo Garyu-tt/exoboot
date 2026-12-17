@@ -1,6 +1,6 @@
 # Exoboot Connect R02 — Windows qualification record
 
-Recorded on 2026-12-17. This is a cumulative, bounded Windows check, with every result tied to the binary that was actually executed. **The final attempt05 binary has passed transfer verification and offline startup; its final physical ComboBox regression and normal tray check are currently NOT_RUN because a pre-held mouse button prevented safe input. This is a test-environment block, not an observed failure of the final application.**
+Recorded on 2026-12-17. This is a cumulative, bounded Windows check, with every result tied to the binary that was actually executed. **The final attempt05 binary passed transfer verification and offline startup. Its final physical ComboBox regression and normal tray check are NOT_RUN_INPUT_PREHELD_GUARD because a pre-held mouse button prevented safe input. The owned process was then closed and ordinary profile/autostart preservation passed. This is a test-environment block, not an observed failure of the final application.**
 
 The accompanying machine-readable record is [connect-windows-qa.json](connect-windows-qa.json). It deliberately omits user names, absolute Windows paths, process identifiers and unrelated desktop content.
 
@@ -49,7 +49,13 @@ The transferred archive and its sole executable were verified against exact leng
 
 The prepared regression stopped before its first physical click or key. Its raw receipt records an empty `Steps` array and `Owned point or preheld button guard refused click`. An independent read-only check at **03:59:19 UTC** obtained signed `GetAsyncKeyState(VK_LBUTTON) = -32768`: the high bit was set and the low bit was clear. This was a currently held button, not merely the API's low-bit “pressed since last call” indication. `GetGUIThreadInfo` for the owned application thread showed mouse capture owned by the application, no move/size flag, and no foreign capture. That check sent no input and did not activate any window.
 
-No compensating mouse-up was injected. The pending test is both ComboBoxes staying open through more than three seconds of observer updates, changed-selection Escape cancellation, explicit Enter/item-click commit, and subsequent Tab/caption behavior. Normal tray registration, hide, restore, flyout and Exit remain unexecuted. The final offline process remains available while awaiting safe input; final cleanup and a final profile guard are therefore pending at this checkpoint.
+No compensating mouse-up was injected. Both ComboBoxes staying open through more than three seconds of observer updates, changed-selection Escape cancellation, explicit Enter/item-click commit, and subsequent Tab/caption behavior remain unexecuted. Normal tray registration, hide, restore, flyout and Exit also remain unexecuted. Both scopes are recorded as `NOT_RUN_INPUT_PREHELD_GUARD`; neither is counted as a passing GUI test.
+
+### Final cleanup and profile guard: PASS
+
+The final bounded read-only check at **04:10:37 UTC** still returned signed `VK_LBUTTON = -32768`, with high bit set and low bit clear. The exact application hash, executable path, process start time, `--offline` command line, window class and owning process were verified before posting **one `WM_CLOSE` only to the owned offline window**. `WaitForExit(5000)` confirmed process termination. No global input, mouse-up or window activation was sent. An application exit code was not available from the process wrapper and is not asserted as zero.
+
+Before/after snapshots matched, and matched the preserved historical guard: ordinary Companion settings retained the same SHA-256, the normal Connect directory and settings file remained absent, and both applications' autostart registry values remained absent. No profile content was restored or overwritten. The final candidate has no remaining QA-owned process, and no normal-mode Connect launch occurred.
 
 A direct final-candidate screenshot attempt refused capture because its boundary was occluded. No final screenshot is included in this record, and no historical screenshot has been substituted for one.
 
