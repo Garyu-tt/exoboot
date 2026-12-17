@@ -13,10 +13,13 @@ enum mode { GOOD, EMPTY, DECLINE, NO_POOL, POWERED_DOMAIN,
     START_REFUSED,
     START_UNCERTAIN, BAD_START, TIMEOUT, STOP_UNKNOWN, LOST_HOLD, STOP_FAIL,
     FALSE_STOP, INVALIDATE_FAIL, SNAPSHOT_FAIL, WRONG_PAGE, RELEASE_FAIL, RELEASE_INVALID,
-    FRAGMENT_SHORT, FRAGMENT_PREFLIGHT, FRAGMENT_HALT, FRAGMENT_FOREIGN, COUNT };
+    FRAGMENT_SHORT, FRAGMENT_PREFLIGHT, FRAGMENT_HALT, FRAGMENT_FOREIGN, FRAGMENT_LOSS };
+enum boundary { AFTER_ACQUIRE=1, AFTER_POWER, AFTER_ACCEPT, BEFORE_START, BEFORE_POLL,
+    AFTER_POLL, AFTER_STOP, AFTER_INVALIDATE, BEFORE_SNAPSHOT, AFTER_SNAPSHOT, BEFORE_RELEASE };
 struct fixture {
-    unsigned mode,step,ticket,stops,releases;
-    int acquired;
+    unsigned mode,step,ticket,starts,stops,invalidates,snapshots,releases;
+    unsigned loss,checks,sampled,lost;
+    int acquired,held_result;
     const struct exo_ld16_session *session;
     struct skr_r228_profile13_physical_span runs[17];
 };
@@ -59,11 +62,31 @@ static int held(void *ctx,unsigned ticket,uint64_t generation,const uint8_t *dig
     struct fixture *f=ctx;check(f);
     assert(f->acquired && ticket==f->ticket && generation==gen);
     for (unsigned i=0;i<32;++i) assert(digest[i]==i+1);
-    return !(f->mode==LOST_HOLD && f->step==5);
+    /* Match each check to the last operation. The two checks on either
+     * side of a transaction step may share the same operation number. */
+    if (f->mode==FRAGMENT_LOSS && !f->lost) {
+        static const unsigned steps[]={0,1,1,2,3,4,5,6,7,7,8,8};
+        _Static_assert(sizeof steps/sizeof steps[0]==BEFORE_RELEASE+1,"held transitions");
+        ++f->checks;
+        assert(f->checks<=BEFORE_RELEASE && f->step==steps[f->checks]);
+        assert(f->sampled==(f->checks>=AFTER_POWER));
+        if (f->checks==f->loss) {
+            /* A single lost observation must latch quarantine even if the
+             * provider would report success on a later call. */
+            f->lost=1;
+            return f->held_result;
+        }
+    }
+    if (f->mode==LOST_HOLD && f->step==5) {
+        f->lost=1;
+        return 0;
+    }
+    return 1;
 }
 static int power_sample(void *ctx,uint32_t *clocks,uint32_t *rails)
 {
     struct fixture *f=ctx;check(f);
+    assert(!f->lost && !f->sampled++);
     assert((f->mode<TTBR_ZERO || f->mode>TTBR_HIGH) && f->mode!=FRAGMENT_SHORT);
     *clocks=13; /* B102 samples had DISP1, HOST1X and VIC enabled. */
     *rails=f->mode==POWERED_DOMAIN?2:0;
@@ -98,7 +121,7 @@ static int check_fragmented(struct fixture *f,const struct exo_ld16_plan *plan)
 static int accept(void *ctx,const struct exo_ld16_plan *plan)
 {
     struct fixture *f=ctx;check(f);
-    assert(f->step++==1);
+    assert(!f->lost && f->step++==1);
     if (f->mode>=FRAGMENT_SHORT) return check_fragmented(f,plan);
     assert(plan->bank_count==1 &&
         plan->banks[0].backing_physical==UINT64_C(0x100000000) &&
@@ -108,12 +131,14 @@ static int accept(void *ctx,const struct exo_ld16_plan *plan)
 static int publish(void *ctx,const uint8_t *src,size_t n)
 {
     struct fixture *f=ctx;check(f);
+    assert(!f->lost);
     assert(f->step++==2 && n==4096 && fwrite(src,1,n,stdout)==n && !fflush(stdout));
     return 1;
 }
 static enum exo_p0_ccplex_result start(void *ctx,struct exo_p0_ccplex_report *r)
 {
-    struct fixture *f=ctx;check(f);assert(f->step++==3);
+    struct fixture *f=ctx;check(f);
+    assert(!f->lost && !f->starts++ && f->step++==3);
     if (f->mode==START_REFUSED) {
         r->failures=EXO_P0_CCPLEX_FAIL_PREFLIGHT;
         return r->result=EXO_P0_CCPLEX_REFUSED;
@@ -126,13 +151,13 @@ static enum exo_p0_ccplex_result start(void *ctx,struct exo_p0_ccplex_report *r)
 }
 static int poll(void *ctx)
 {
-    struct fixture *f=ctx;check(f);assert(f->step++==4);
+    struct fixture *f=ctx;check(f);assert(!f->lost && f->step++==4);
     return f->mode==TIMEOUT?0:f->mode==STOP_UNKNOWN?-1:1;
 }
 static enum exo_p0_ccplex_result stop(void *ctx,struct exo_p0_ccplex_report *r)
 {
     struct fixture *f=ctx;check(f);assert(f->acquired && !f->stops++);
-    assert(f->step==(f->mode==BAD_START?4u:5u));
+    assert(f->step==(f->mode==BAD_START || f->loss==BEFORE_POLL?4u:5u));
     f->step=6;
     r->mutations=6;
     r->stop_attempted=1;
@@ -143,12 +168,15 @@ static enum exo_p0_ccplex_result stop(void *ctx,struct exo_p0_ccplex_report *r)
 static int invalidate(void *ctx)
 {
     struct fixture *f=ctx;check(f);
+    assert(!f->lost && !f->session->quarantine && !f->invalidates++);
     assert(f->step++==6 && f->stops==1);
     return f->mode!=INVALIDATE_FAIL;
 }
 static int snapshot(void *ctx,uint8_t *page,size_t n)
 {
-    struct fixture *f=ctx;check(f);assert(f->step++==7 && f->stops==1);
+    struct fixture *f=ctx;check(f);
+    assert(!f->lost && !f->session->quarantine && !f->snapshots++);
+    assert(f->step++==7 && f->stops==1);
     if (f->mode==SNAPSHOT_FAIL) return 0;
     assert(n==4096 && fread(page,1,n,stdin)==n && fgetc(stdin)==EOF);
     if (f->mode==WRONG_PAGE) page[0]^=1;
@@ -157,7 +185,7 @@ static int snapshot(void *ctx,uint8_t *page,size_t n)
 static int release(void *ctx,unsigned ticket,uint64_t generation)
 {
     struct fixture *f=ctx;check(f);
-    assert(!f->session->released && !f->session->terminal);
+    assert(!f->lost && !f->session->released && !f->session->terminal);
     assert(f->acquired && !f->releases++ && f->ticket==ticket && generation==gen);
     assert(f->step<3 || f->mode==START_REFUSED || (f->step==8 && f->stops==1));
     if (f->mode==EARLY_RELEASE_FAIL) return -1;
@@ -172,8 +200,13 @@ int main(int argc,char **argv)
         acquire,held,power_sample,accept,publish,start,poll,stop,invalidate,snapshot,release
     };
     unsigned mode=0;
-    assert(argc==2 && sscanf(argv[1],"%u",&mode)==1 && mode<COUNT);
+    if (argc==3) mode=FRAGMENT_LOSS;
+    else assert(argc==2 && sscanf(argv[1],"%u",&mode)==1 && mode<FRAGMENT_LOSS);
     struct fixture f={.mode=mode,.ticket=ram_disk_guard_begin()};
+    if (mode==FRAGMENT_LOSS) {
+        assert(sscanf(argv[1],"%u",&f.loss)==1 && f.loss>=AFTER_ACQUIRE && f.loss<=BEFORE_RELEASE);
+        assert(sscanf(argv[2],"%d",&f.held_result)==1 && f.held_result!=1);
+    }
     struct exo_ld16_session session={.provider=&ops,.context=&f};
     f.session=&session;
     assert(exo_ld16_ttbr0_valid(0xb0204000) && exo_ld16_ttbr0_valid(0xb02fa000));
@@ -181,11 +214,20 @@ int main(int argc,char **argv)
     assert(!exo_ld16_run_fenced(&session,f.ticket) && !session.ticket);
     int safe=ld16_with_fence(f.ticket,exo_ld16_run_fenced,&session);
     const int clean=mode<=TTBR_HIGH || mode==START_REFUSED || mode==TIMEOUT ||
-        mode==WRONG_PAGE || mode>=FRAGMENT_SHORT;
+        mode==WRONG_PAGE || (mode>=FRAGMENT_SHORT && mode<FRAGMENT_LOSS);
     assert(safe==clean && session.quarantine==!clean &&
         session.terminal==(mode==GOOD || mode==FRAGMENT_HALT));
-    assert(f.stops==(mode==GOOD || (mode>=BAD_START && mode<=RELEASE_INVALID) ||
-        mode==FRAGMENT_HALT || mode==FRAGMENT_FOREIGN));
+    if (mode==FRAGMENT_LOSS) {
+        assert(f.lost && f.checks==f.loss && f.starts==(f.loss>=BEFORE_POLL));
+        assert(f.stops==f.starts && session.result.cpu_stopped==f.starts);
+        assert(f.invalidates==(f.loss>=AFTER_INVALIDATE));
+        assert(f.snapshots==(f.loss>=AFTER_SNAPSHOT));
+        assert(!f.releases && !session.terminal);
+    } else {
+        assert(f.stops==(mode==GOOD || (mode>=BAD_START && mode<=RELEASE_INVALID) ||
+            mode==FRAGMENT_HALT || mode==FRAGMENT_FOREIGN));
+    }
+    if (mode==BAD_START || mode==LOST_HOLD) assert(!f.invalidates && !f.snapshots);
     assert(session.released==(clean && mode!=EMPTY));
     assert(f.releases==(session.released || mode==EARLY_RELEASE_FAIL ||
                        mode==RELEASE_FAIL || mode==RELEASE_INVALID));
@@ -205,8 +247,9 @@ int main(int argc,char **argv)
         assert(!ld16_with_fence(f.ticket,exo_ld16_run_fenced,&session));
         assert(f.acquired);
     }
-    fprintf(stderr,"case=%u stop=%u release_calls=%u released=%u retained=%d "
-            "quarantined=%u terminal=%u PASS\n",mode,f.stops,f.releases,session.released,
+    fprintf(stderr,"case=%u start=%u stop=%u invalidate=%u snapshot=%u release_calls=%u "
+            "released=%u retained=%d quarantined=%u terminal=%u PASS\n",
+            mode,f.starts,f.stops,f.invalidates,f.snapshots,f.releases,session.released,
             f.acquired,session.quarantine,session.terminal);
     return 0;
 }

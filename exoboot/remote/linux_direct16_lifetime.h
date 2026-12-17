@@ -102,7 +102,10 @@ static inline int exo_ld16_cpu_step(void *opaque,enum linux_direct14_transaction
         return 1;
     }
     case LINUX_DIRECT14_TX_FINAL_INVALID:
-        if (ops->invalidate(ctx)!=1 || !exo_ld16_still_held(s)) return -1;
+        /* STOP does not restore a lost exclusion. Keep the allocation and
+         * all pins in quarantine rather than touch a possibly reused range. */
+        if (!exo_ld16_still_held(s) || ops->invalidate(ctx)!=1 ||
+            !exo_ld16_still_held(s)) return -1;
         return 1;
     case LINUX_DIRECT14_TX_SNAPSHOT:
         if (!exo_ld16_still_held(s)) return -1;
@@ -148,6 +151,7 @@ static inline int exo_ld16_run_fenced(void *opaque,unsigned ticket)
     uint32_t clocks=UINT32_MAX,rails=UINT32_MAX;
     if (ops->power_sample(s->context,&clocks,&rails)!=1 ||
         clocks>127 || (clocks & (1u<<6)) || rails) goto release;
+    if (!exo_ld16_still_held(s)) goto uncertain;
     rc=ops->accept(s->context,&s->plan);
     if (rc==0) goto release;
     if (rc!=1 || !exo_ld16_still_held(s)) goto uncertain;

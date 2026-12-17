@@ -25,6 +25,17 @@ names = ("halt", *early, "start veto",
          "snapshot failed", "corrupt terminal", "release failed", "invalid release result",
          *denied, *fragmented)
 
+def cases():
+    for i, name in enumerate(names):
+        yield name, [str(i)], name not in unpublished, name in fragmented
+    boundaries = ("after acquire", "after power sample", "after accept", "before start",
+                  "before poll", "after poll", "after stop", "after invalidate",
+                  "before snapshot", "after snapshot", "before release")
+    for i, boundary in enumerate(boundaries, 1):
+        for rc in (0, -1, 2):
+            # prepare_and_clean publishes immediately before the start check.
+            yield f"held={rc} {boundary}", [str(i), str(rc)], i >= 4, True
+
 def refused(mode, bad):
     result = sp.run([*runner, peer, mode], input=bad, capture_output=True, timeout=5)
     if result.returncode != 1 or result.stdout:
@@ -48,19 +59,19 @@ with tempfile.TemporaryDirectory() as tmp:
     sp.run([*cc, "-Wall", "-Wextra", "-Werror", "tests/exoboot_linux_direct16_lifetime.c",
             path / "ram.o", "-Wl,--gc-sections", "-o", exe], cwd=root, check=True)
     single_page = single_reply = None
-    for i, name in enumerate(names):
-        with sp.Popen([exe, str(i)], stdin=sp.PIPE, stdout=sp.PIPE, stderr=sp.PIPE) as p:
+    for name, args, publishes, multi in cases():
+        with sp.Popen([exe, *args], stdin=sp.PIPE, stdout=sp.PIPE, stderr=sp.PIPE) as p:
             try:
                 if not select.select([p.stdout], [], [], 5)[0]:
                     raise TimeoutError(f"{name}: missing request")
                 page = os.read(p.stdout.fileno(), 4096)
                 if len(page) not in (0, 4096):
                     raise ValueError("truncated test request")
-                if bool(page) != (name not in unpublished):
+                if bool(page) != publishes:
                     raise RuntimeError(f"{name}: unexpected publication")
                 reply = b""
                 if page:
-                    mode = "--transaction-fragmented" if name in fragmented else "--transaction"
+                    mode = "--transaction-fragmented" if multi else "--transaction"
                     reply = sp.run([*runner, peer, mode], input=page, stdout=sp.PIPE,
                                    timeout=5, check=True).stdout
                     request = slice(160 * 4, 336 * 4)
@@ -80,7 +91,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 if p.returncode or more:
                     raise RuntimeError(f"{name}: producer exit {p.returncode}, {err!r}")
                 print(name, err.decode().strip())
-                if i == 0:
+                if name == "halt":
                     stale = bytearray(page)
                     stale[368*4:369*4] = b"STOP"
                     for bad in (page[:-1], page+b"!", bytes(stale), reply):
