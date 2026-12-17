@@ -618,6 +618,32 @@ class Client:
                     dc_readable_mask=dc_mask,dc_any=dc_any,dc_all=dc_all,
                     cpu_stop_verified=False,launch_authorized=False,
                     memory_ownership_verified=False,all_dma_verified=False)
+    def ld16_vector(self):
+        """Read vector, entry and live observations before the SD trial.
+
+        Only the live sample determines the power conflict flag. A clear
+        flag cannot establish CPU stop, memory ownership or DMA quiescence.
+        """
+        st,version,size,data=self.request(words(0x228,13))
+        if (st,version,size)!=(0,13,52) or not data or len(data)!=52:
+            raise ValueError("invalid LD16 vector envelope")
+        (schema,sequence,session,vector_rails,vector_resets,vector_slow,entry_cpu,
+         entry_slow,live_clocks,live_rails,live_cpu,live_slow,conflict)=struct.unpack("<13I",data)
+        _ld16_sd_sequence(sequence)
+        if schema!=13 or session!=1:
+            raise ValueError("invalid LD16 vector identity")
+        if ((vector_rails|live_rails)>7 or vector_resets>31 or
+                (entry_cpu|live_clocks|live_cpu)>127 or (vector_slow|entry_slow|live_slow)>1):
+            raise ValueError("invalid LD16 vector observations")
+        live_conflict=bool(live_rails or (live_clocks & 64) or (live_cpu & ~32)!=31)
+        if conflict!=int(live_conflict):
+            raise ValueError("inconsistent LD16 live power conflict")
+        return dict(version=schema,sequence=sequence,session=session,vector_rails=vector_rails,
+                    vector_resets=vector_resets,vector_slow=vector_slow,entry_cpu=entry_cpu,
+                    entry_slow=entry_slow,live_clocks=live_clocks,live_rails=live_rails,
+                    live_cpu=live_cpu,live_slow=live_slow,live_power_conflict=live_conflict,
+                    cpu_stop_verified=False,launch_authorized=False,
+                    memory_ownership_verified=False,all_dma_verified=False)
     def pcie_evidence(self):
         st,version,size,data=self.request(words(0x20a))
         if version!=1 or size!=32 or len(data)!=32:
@@ -1284,6 +1310,7 @@ def main():
     s.add_parser("ld16-origin",help="read Nyx entry, post-resource and live hardware masks as JSON")
     s.add_parser("ld16-handoff",help="read the first trial's rail history and post-SD VIC samples as JSON")
     s.add_parser("ld16-platform",help="read the first trial's IPL, CPU and display controller observations as JSON")
+    s.add_parser("ld16-vector",help="read pre-SD vector, entry and live power observations as JSON")
     boundary=s.add_parser("ld16-boundary",help="read v2 observations around the receipts before SD remount")
     boundary.add_argument("sequence",type=lambda s:_ld16_sd_sequence(int(s,0)))
     boundary.add_argument("--handoff",action="store_true",
@@ -1416,6 +1443,9 @@ def main():
         elif a.cmd=="ld16-platform":
             import json
             print(json.dumps(c.ld16_platform(),sort_keys=True))
+        elif a.cmd=="ld16-vector":
+            import json
+            print(json.dumps(c.ld16_vector(),sort_keys=True))
         elif a.cmd=="pcie-evidence":
             import json
             print(json.dumps(c.pcie_evidence(),sort_keys=True))

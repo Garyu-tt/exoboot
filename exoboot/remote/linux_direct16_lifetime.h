@@ -4,6 +4,7 @@
 #include "linux_direct14_transaction.h"
 #include "linux_direct16_completion.h"
 #include "../core/linux_direct16_pool.h"
+#include "../core/linux_direct16_power.h"
 #include "../core/p0_ccplex_checked.h"
 #include "../../bdk/storage/ld16_hold.h"
 #ifndef EXO_LD16_FENCE
@@ -62,17 +63,6 @@ static inline int exo_ld16_still_held(struct exo_ld16_session *s)
                           s->plan.lease_digest)!=1)
         s->quarantine=1;
     return !s->quarantine;
-}
-
-/* Reject known conflicts before preparing the guest. The full checked
- * owner must still perform its own live preflight at START. CPU bits 0..4
- * are the five required resets, bit 5 is only required at checked STOP.
- * Both clock observations must independently show CPUG disabled. */
-static inline int exo_ld16_power_conflict(uint32_t clocks,uint32_t rails,uint32_t cpu)
-{
-    const uint32_t resets=0x1fu, clock_stop=1u<<5;
-    return rails!=0 || clocks>127 || (clocks & (1u<<6)) ||
-        (cpu & ~clock_stop)!=resets;
 }
 
 /* Always let the shared Profile14 tail attempt checked stop after START,

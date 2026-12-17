@@ -521,3 +521,21 @@ An empty mask has no measured value even if both aggregates are zero.
 
 Use the ordinary build without the optional IPL flag for slot testing.
 Do not install an IPL as Nyx. Neither observer includes a launch callback.
+
+### Nyx vector and live preflight observation
+
+The PLATFORM build also offers authenticated `ld16-vector` (selector 13)
+in the first session of a first held B trial, before the SD test. No SD
+request is required. The vector samples PMC twice and pairs the five CPU0
+reset fields with the ACTIVE_SLOW selector twice before relocation. The
+first three words of ld16_vector_pair remain compatible with selector 11.
+Save the two additional samples only after clearing the private BSS.
+Missing, unstable and stale observations produce no receipt.
+
+The 13 little-endian words are version, sequence, session, vector rails,
+vector resets (bits 0..4 in v12 order), vector ACTIVE_SLOW, C-entry CPU
+and ACTIVE_SLOW, live clocks, rails, CPU, ACTIVE_SLOW and power conflict.
+The last word is the same early veto used by the lifetime code. A clear
+veto cannot authorize launch. The CPU word at C entry and the live CPU
+word use the full v12 format. ACTIVE_SLOW reports a selector bit only.
+No reading here predates entry into Nyx or verifies physical CPU execution.

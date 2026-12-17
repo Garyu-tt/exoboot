@@ -906,6 +906,73 @@ class Admin(unittest.TestCase):
             client.ld16_platform()
         self.assertEqual(client.request.call_count,2)
 
+    def test_ld16_vector(self):
+        import json
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        for sequence,rails,resets,slow,entry,entry_slow,clocks,live_rails,cpu,live_slow,conflict in (
+                (1,0,0,0,0,0,0,0,0,0,True),
+                (42,7,9,1,66,0,63,0,31,1,False),
+                (43,2,0,0,1,1,0,0,63,0,False),
+                (0xfffffffd,7,31,1,127,1,127,7,127,1,True)):
+            data=words(13,sequence,1,rails,resets,slow,entry,entry_slow,clocks,live_rails,
+                       cpu,live_slow,int(conflict))
+            client.request=Mock(return_value=(0,13,52,data))
+            result=json.loads(json.dumps(client.ld16_vector()))
+            client.request.assert_called_once_with(words(0x228,13))
+            self.assertEqual(result,dict(version=13,sequence=sequence,session=1,
+                vector_rails=rails,vector_resets=resets,vector_slow=slow,
+                entry_cpu=entry,entry_slow=entry_slow,live_clocks=clocks,live_rails=live_rails,
+                live_cpu=cpu,live_slow=live_slow,live_power_conflict=conflict,
+                cpu_stop_verified=False,launch_authorized=False,
+                memory_ownership_verified=False,all_dma_verified=False))
+            self.assertIs(result["live_power_conflict"],conflict)
+            for name in ("cpu_stop_verified","launch_authorized","memory_ownership_verified",
+                         "all_dma_verified"):
+                self.assertIs(result[name],False)
+
+    def test_ld16_vector_conflict(self):
+        client=Client.__new__(Client)
+        def request(body):
+            self.assertEqual(body,words(0x228,13))
+            return 0,13,52,data
+        client.request=request
+        # Only the current observations contribute. Bit 5 alone is immaterial.
+        for cpu in range(128):
+            for clocks,rails in ((0,0),(63,0),(64,0),(0,1),(0,2),(0,4)):
+                conflict=bool(rails or clocks>=64 or cpu not in (31,63))
+                header=words(13,42,1,5,1,0,127,1,clocks,rails,cpu,0)
+                data=header+words(int(conflict))
+                self.assertIs(client.ld16_vector()["live_power_conflict"],conflict)
+                data=header+words(int(not conflict))
+                with self.assertRaises(ValueError):
+                    client.ld16_vector()
+
+    def test_ld16_vector_strict(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        fields=[13,42,1,2,4,1,0,1,0,0,0,0,1]
+        data=words(*fields)
+        def reject(reply):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_vector()
+            client.request.assert_called_once_with(words(0x228,13))
+        for reply in ((1,13,52,data),(0,12,52,data),(0,13,48,data),(0,13,48,data[:-4]),
+                      (0,13,52,None),(0,13,52,data[:-1]),(0,13,52,data+b"\0")):
+            reject(reply)
+        for index,value in ((0,12),(1,0),(1,0xfffffffe),(1,0xffffffff),(2,0),(2,2),
+                            (3,8),(4,32),(5,2),(6,128),(7,2),(8,128),(9,8),
+                            (10,128),(11,2),(12,2)):
+            bad=fields.copy()
+            bad[index]=value
+            reject((0,13,52,words(*bad)))
+        client.request=Mock(side_effect=[(0,13,52,data),ma.CommandRejected(0x228,(2,0,0,b""))])
+        self.assertEqual(client.ld16_vector()["sequence"],42)
+        with self.assertRaises(ma.CommandRejected):
+            client.ld16_vector()
+        self.assertEqual(client.request.call_count,2)
+
     def test_telemetry_read_only_pages(self):
         calls=[]
         def request(body):

@@ -382,7 +382,9 @@ static bool admin_input_idle(void)
 #ifdef EXO_LD16_SD_TRIAL
 #ifdef EXO_LD16_PLATFORM
 #include "../../exoboot/core/linux_direct16_ipl_trace.h"
+#include "../../exoboot/core/linux_direct16_power.h"
 static uint32_t ld16_pre_nyx[4], ld16_pre_nyx_valid, ld16_entry_cpu;
+static uint32_t ld16_entry_slow;
 #endif
 static struct ld16_sd_probe ld16_probe;
 static bool (*ld16_sd_ui_allowed)(struct exo_ld16_ui_sample *);
@@ -572,8 +574,12 @@ void ld16_origin_capture(unsigned phase)
 {
 #ifdef EXO_LD16_PLATFORM
     if (!phase) {
+        const u32 cluster=FLOW_CTLR(FLOW_CTLR_BPMP_CLUSTER_CONTROL);
         const u32 first=ld16_cpu_read();
         ld16_entry_cpu=first==ld16_cpu_read()?first:UINT32_MAX;
+        ld16_entry_slow=cluster!=UINT32_MAX &&
+            cluster==FLOW_CTLR(FLOW_CTLR_BPMP_CLUSTER_CONTROL)?
+            (cluster&CLUSTER_CTRL_ACTIVE_SLOW):UINT32_MAX;
     }
 #endif
     if (phase>=2 || phase!=ld16_origin_count ||
@@ -602,7 +608,14 @@ static size_t ld16_origin_reply(u8 *out,size_t cap)
 #include <display/vic.h>
 _Static_assert(PMC_BASE+APBDEV_PMC_PWRGATE_STATUS==0x7000e438,"Nyx vector read");
 _Static_assert(LD16_FENCE_SAMPLES==8,"VIC masks");
+#ifdef EXO_LD16_PLATFORM
+_Static_assert(CLOCK_BASE+CLK_RST_CONTROLLER_RST_CPU_CMPLX_SET==0x60006340 &&
+    FLOW_CTLR_BASE+FLOW_CTLR_BPMP_CLUSTER_CONTROL==0x60007098 &&
+    CLUSTER_CTRL_ACTIVE_SLOW==1,"vector reset and cluster read");
+volatile u32 ld16_vector_pair[5];
+#else
 volatile u32 ld16_vector_pair[3];
+#endif
 static size_t ld16_handoff_reply(u8 *out,size_t cap)
 {
     u8 scratch[LD16_FENCE_BYTES];
@@ -625,6 +638,35 @@ static size_t ld16_handoff_reply(u8 *out,size_t cap)
 }
 #endif
 #ifdef EXO_LD16_PLATFORM
+/* Pre-window observations in a first B trial only. No request for SD,
+ * memory allocation, CPU control or other change of hardware state.
+ * Retain a separately testable function in the diagnostic ELF. */
+__attribute__((noipa))
+static size_t ld16_vector_reply(u8 *out,size_t cap)
+{
+    const u32 rails=ld16_vector_pair[0],rails2=ld16_vector_pair[1];
+    const u32 reset=ld16_vector_pair[3];
+    if (!out || cap<52 || ld16_vector_pair[2]!=1 || rails==UINT32_MAX ||
+        rails2==UINT32_MAX || ld16_rails(rails)!=ld16_rails(rails2) ||
+        reset!=ld16_vector_pair[4] || (reset & ~0x61010003u) ||
+        ld16_entry_cpu>127 || ld16_entry_slow>1 || ld16_origin_count!=2 ||
+        !ld16_probe.sequence || ld16_release.current!=1 ||
+        ld16_probe.session || ld16_probe.result) return 0;
+    const u32 cluster=FLOW_CTLR(FLOW_CTLR_BPMP_CLUSTER_CONTROL);
+    const u32 cpu=ld16_cpu_read();
+    struct ld16_fence_sample live;
+    if (cluster==UINT32_MAX || cpu>127 || !ld16_origin_read(&live) ||
+        cpu!=ld16_cpu_read() ||
+        cluster!=FLOW_CTLR(FLOW_CTLR_BPMP_CLUSTER_CONTROL)) return 0;
+    const u32 fields[]={13,ld16_probe.sequence,ld16_release.current,
+        ld16_rails(rails),ld16_cpu_fields(reset,0,0),(reset>>1)&1u,
+        ld16_entry_cpu,ld16_entry_slow,live.clocks,live.rails,cpu,
+        cluster&CLUSTER_CTRL_ACTIVE_SLOW,
+        exo_ld16_power_conflict(live.clocks,live.rails,cpu)};
+    _Static_assert(sizeof fields==52,"vector schema");
+    for (unsigned i=0;i<13;++i) exo_cmd_put(out+4*i,fields[i]);
+    return sizeof fields;
+}
 static size_t ld16_platform_reply(u8 *out,size_t cap)
 {
     u8 handoff[60];
@@ -975,6 +1017,14 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
 #ifdef EXO_LD16_ORIGIN
 #ifdef EXO_LD16_HANDOFF
 #ifdef EXO_LD16_PLATFORM
+        if(n==8&&exo_cmd_get(q+4)==13){
+            if(ld16_stage.quarantined||ld16_stage.ram_ticket||ld16_stage.ticket.generation){
+                *st=ML_DENIED;return 0;
+            }
+            const u32 bytes=ld16_vector_reply(out,MEAPI_MUX_PAYLOAD-12);
+            if(!bytes){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=13;*b=bytes;return bytes;
+        }
         if(n==8&&exo_cmd_get(q+4)==12){
             if(ld16_stage.quarantined||ld16_stage.ram_ticket||ld16_stage.ticket.generation){
                 *st=ML_DENIED;return 0;
