@@ -48,6 +48,20 @@
 #define EXO_UI_BORDER_WIDTH 1
 #define EXO_UI_BORDER_FOCUS 2
 #define EXO_UI_STRIPE_WIDTH 4
+
+/* Primary router (column 1): fixed set of five sections, evenly stacked.
+ * Column 2 lists the routes of the active section. */
+#define EXO_UI_SECTION_COUNT 5
+#define EXO_UI_SECTION_X 12
+#define EXO_UI_SECTION_Y 8
+#define EXO_UI_SECTION_W 216
+#define EXO_UI_SECTION_ICON 26
+#define EXO_UI_SECTION_GAP 6
+#define EXO_UI_NAVCOL_X 240
+#define EXO_UI_NAVCOL_W 200
+#define EXO_UI_NAVCOL_ROW_H 44
+#define EXO_UI_NAVCOL_ROW_STEP 46
+#define EXO_UI_NAVCOL_Y 8
 #define EXO_UI_METRIC_WIDTH 304
 #define EXO_UI_METRIC_HEIGHT 100
 #define EXO_UI_METRIC_STEP 316
