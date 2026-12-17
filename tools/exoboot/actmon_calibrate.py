@@ -29,8 +29,8 @@ def read_groups(rows):
         if metric not in LIMITS or (metric == "bytes_per_second" and source != "mc"):
             raise ValueError("unsupported reference metric")
         split = row["split"]
-        run = row["run_id"]
-        if not configuration.strip() or not run.strip():
+        run = row["run_id"].strip()
+        if not configuration.strip() or not run:
             raise ValueError("missing configuration or run identity")
         raw, reference = int(row["raw"]), float(row["reference"])
         if split not in ("train","validation") or not 0 <= raw <= 0x7fffffff or not math.isfinite(reference) or not 0 <= reference <= LIMITS[metric][0]:
