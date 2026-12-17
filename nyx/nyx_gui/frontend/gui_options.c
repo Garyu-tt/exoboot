@@ -17,6 +17,7 @@
 #include <stdlib.h>
 
 #include <bdk.h>
+#include <exo_ui_theme.h>
 
 #include "gui.h"
 #include "overlays/modal.h"
@@ -283,7 +284,7 @@ void create_flat_button(lv_obj_t *btn, int color_idx, lv_action_t action)
 	btn_onoff_rel_hos_style->body.main_color  = color;
 	btn_onoff_rel_hos_style->body.grad_color  = btn_onoff_rel_hos_style->body.main_color;
 	btn_onoff_rel_hos_style->body.padding.hor = 0;
-	btn_onoff_rel_hos_style->body.radius      = 0;
+	btn_onoff_rel_hos_style->body.radius      = EXO_UI_CORNER_PANEL;
 
 	if (color_idx == 167)
 	{
@@ -299,7 +300,7 @@ void create_flat_button(lv_obj_t *btn, int color_idx, lv_action_t action)
 	btn_onoff_pr_hos_style->body.border.color = LV_COLOR_HEX(0xFFFFFF);
 	btn_onoff_pr_hos_style->body.border.opa   = LV_OPA_50;
 	btn_onoff_pr_hos_style->body.border.width = 4;
-	btn_onoff_pr_hos_style->body.radius       = 0;
+	btn_onoff_pr_hos_style->body.radius       = EXO_UI_CORNER_PANEL;
 
 	lv_btn_set_style(btn, LV_BTN_STYLE_REL,     btn_onoff_rel_hos_style);
 	lv_btn_set_style(btn, LV_BTN_STYLE_PR,      btn_onoff_pr_hos_style);

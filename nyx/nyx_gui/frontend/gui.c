@@ -1461,14 +1461,14 @@ lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_ac
 		win_header_style.text.color = LV_COLOR_HEX(EXO_ACCENT);
 	else
 		win_header_style.text.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
-	win_header_style.body.radius = 0;
+	win_header_style.body.radius = EXO_UI_CORNER_PANEL;
 	win_header_style.body.shadow.width = 0;
 	lv_style_copy(&win_button_style, theme->win.btn.rel);
-	win_button_style.body.radius = 0;
+	win_button_style.body.radius = EXO_UI_CORNER_PANEL;
 	win_button_style.body.shadow.width = 0;
 	win_button_style.body.opa = LV_OPA_COVER;
 	win_button_style.body.grad_color = win_button_style.body.main_color;
-	win_button_style.body.border.width = 1;
+	win_button_style.body.border.width = EXO_UI_BORDER_WIDTH;
 	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
 		win_button_style.body.border.color = LV_COLOR_HEX(EXO_BORDER);
 	else
@@ -1480,7 +1480,7 @@ lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_ac
 	win_button_style.body.grad_color = win_button_style.body.main_color;
 	win_button_style.text.color = LV_COLOR_HEX(EXO_TEXT);
 	lv_style_copy(&win_pressed_style, theme->win.btn.pr);
-	win_pressed_style.body.radius = 0;
+	win_pressed_style.body.radius = EXO_UI_CORNER_PANEL;
 	win_pressed_style.body.shadow.width = 0;
 	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
 		win_pressed_style.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
@@ -1821,7 +1821,7 @@ void nyx_create_onoff_button(lv_theme_t *th, lv_obj_t *parent, lv_obj_t *btn, co
 	btn_onoff_rel_hos_style.body.shadow.width = 0;
 	btn_onoff_rel_hos_style.body.border.width = 0;
 	btn_onoff_rel_hos_style.body.padding.hor = 0;
-	btn_onoff_rel_hos_style.body.radius = 0;
+	btn_onoff_rel_hos_style.body.radius = EXO_UI_CORNER_PANEL;
 	btn_onoff_rel_hos_style.body.empty = 1;
 
 	lv_style_copy(&btn_onoff_pr_hos_style, &btn_onoff_rel_hos_style);
@@ -1870,7 +1870,7 @@ static void _create_text_button(lv_theme_t *th, lv_obj_t *parent, lv_obj_t *btn,
 	lv_style_copy(&btn_onoff_rel_hos_style, th->btn.rel);
 	btn_onoff_rel_hos_style.body.shadow.width = 0;
 	btn_onoff_rel_hos_style.body.border.width = 0;
-	btn_onoff_rel_hos_style.body.radius = 0;
+	btn_onoff_rel_hos_style.body.radius = EXO_UI_CORNER_PANEL;
 	btn_onoff_rel_hos_style.body.padding.hor = LV_DPI / 4;
 	btn_onoff_rel_hos_style.body.empty = 1;
 
@@ -4768,7 +4768,7 @@ void nyx_load_and_run()
 	lv_style_copy(&focus_style, &lv_style_transp);
 	focus_style.body.empty = 0;
 	focus_style.body.opa = LV_OPA_TRANSP;
-	focus_style.body.radius = 0;
+	focus_style.body.radius = EXO_UI_CORNER_PANEL;
 	focus_style.body.border.width = EXO_UI_FOCUS_WIDTH;
 	focus_style.body.border.part = LV_BORDER_FULL;
 	focus_style.body.border.opa = LV_OPA_COVER;
