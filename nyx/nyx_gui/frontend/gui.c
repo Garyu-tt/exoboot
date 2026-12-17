@@ -2416,6 +2416,8 @@ static void _exo_sync_section(unsigned page);
 static lv_res_t _exo_nav_back(lv_obj_t *btn);
 static lv_res_t _exo_sidebar_route(lv_obj_t *btn);
 static unsigned _exo_section_of_page(unsigned page);
+static unsigned _exo_nav_depth_page(void);
+static lv_res_t _exo_nav_pick(lv_obj_t *btn);
 
 /* Read-only, bounded media inventory. Never auto-boot or create files.
  * Existing emuMMC tools remain a separate native workflow. */
@@ -4330,6 +4332,11 @@ static struct {
 } exo_nav_stack[EXO_NAV_STACK_MAX];
 static unsigned exo_nav_depth;   /* 0 = section root, 1.. = pushed levels */
 
+/* Selected row of the level on screen. EXO_NAV_SELECT_NONE means "the level
+ * has not chosen anything yet", which is a different state from "row 0". */
+#define EXO_NAV_SELECT_NONE 0xFFu
+static unsigned exo_nav_selected = EXO_NAV_SELECT_NONE;
+
 /* Each pushed level owns a list of sub-entries. The registry stays the single
  * source of truth for top-level routes; sub-entries are declared here so a
  * level can describe what it contains without a second global registry. */
@@ -4337,7 +4344,76 @@ typedef struct {
 	unsigned page;              /* page a sub-entry navigates to (EXO_PAGE_COUNT = none) */
 	const char *label;
 	unsigned target_depth;      /* depth to restore when activated */
+	const char *help;           /* one-line description shown in column 3 */
 } exo_nav_entry_t;
+
+/* A level whose rows all share one page (Boot) cannot be keyed by page, so the
+ * row index is carried in the button's low 8 bits and the level page above
+ * it. Pages stay in idx for every other level, which keeps the router intact. */
+#define EXO_NAV_ROW_SHIFT 16
+#define EXO_NAV_ROW_MASK  0xFFu
+static bool exo_nav_indexed;    /* current level addresses rows, not pages */
+
+/* Column-3 pane renderer for the selected column-2 row. Boot installs one so
+ * its list and its details can never disagree about which entry is active. */
+typedef void (*exo_pane_render_t)(lv_obj_t *parent, exo_style_set_t *s,
+                                  unsigned page, unsigned index);
+static exo_pane_render_t exo_pane_render;
+static lv_obj_t *exo_pane;
+static unsigned exo_pane_signature = 0xFFFFFFFFu;
+
+static void _exo_pane_refresh(unsigned page, unsigned index)
+{
+	if (!exo_pane || !exo_pane_render) return;
+	unsigned signature = (page << 8) | (index & 0xFFu);
+	if (signature == exo_pane_signature) return;
+	exo_pane_signature = signature;
+	lv_obj_clean(exo_pane);
+	_exo_ui_init();
+	exo_pane_render(exo_pane, &exo_ui, page, index);
+}
+
+/* Selecting a row only moves the highlight and repaints column 3. Nothing is
+ * activated here: activation stays on the confirm button, exactly as the
+ * interaction model states, so passing over a row can never launch anything. */
+static void _exo_nav_select(unsigned page, unsigned index)
+{
+	if (index == exo_nav_selected && page == _exo_nav_depth_page()) return;
+	exo_nav_selected = index;
+	for (unsigned i = 0; i < EXO_PAGE_COUNT; ++i)
+	{
+		if (!exo_nav[i]) continue;
+		unsigned row = ((lv_btn_ext_t *)lv_obj_get_ext_attr(exo_nav[i]))->idx;
+		bool selected = exo_nav_indexed ? ((row >> EXO_NAV_ROW_SHIFT) == index)
+		                                : (i == page);
+		lv_btn_set_state(exo_nav[i], selected ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
+		lv_obj_t *label = lv_obj_get_child(exo_nav[i], NULL);
+		if (label) lv_obj_set_style(label, selected ? &exo_nav_selected_label : &exo_nav_label);
+	}
+	_exo_pane_refresh(page, index);
+}
+
+/* Let a level install its own column-3 pane without a per-menu style. A NULL
+ * renderer means column 3 belongs to the page itself (Home, Settings, ...). */
+static void exo_pane_bind(lv_obj_t *pane, exo_pane_render_t render)
+{
+	exo_pane = pane;
+	exo_pane_render = render;
+	exo_pane_signature = 0xFFFFFFFFu;
+}
+
+/* Column-2 row handler for an indexed level (Boot). It only selects: the
+ * highlighted row is what column 3 describes, and running it is the job of
+ * the confirm button inside the pane. */
+static lv_res_t _exo_nav_pick(lv_obj_t *btn)
+{
+	unsigned packed = ((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx;
+	unsigned index = packed & EXO_NAV_ROW_MASK;
+	unsigned page = (packed >> EXO_NAV_ROW_SHIFT) & EXO_NAV_ROW_MASK;
+	if (page >= EXO_PAGE_COUNT) page = EXO_PAGE_BOOT;
+	_exo_nav_select(page, index);
+	return LV_RES_OK;
+}
 
 static void _exo_nav_clear_stack(void)
 {
@@ -4346,6 +4422,8 @@ static void _exo_nav_clear_stack(void)
 		exo_nav_stack[i].page = EXO_PAGE_COUNT;
 	exo_nav_stack[0].page = EXO_PAGE_COUNT;
 	exo_nav_stack[0].title = NULL;
+	exo_nav_indexed = false;
+	exo_nav_selected = EXO_NAV_SELECT_NONE;
 }
 
 static const exo_nav_entry_t *exo_nav_children(unsigned page, unsigned *count);
@@ -4384,7 +4462,15 @@ static void _exo_nav_push(unsigned page)
 	if (!exo_nav_children(page, &count) || count == 0) return;
 	exo_nav_stack[++exo_nav_depth].page = page;
 	exo_nav_stack[exo_nav_depth].title = NULL;
+	/* Boot addresses its rows by index; every other level routes by page. */
+	exo_nav_indexed = page == EXO_PAGE_BOOT;
+	exo_nav_selected = EXO_NAV_SELECT_NONE;
 	_exo_fill_nav_column(_exo_section_of_page(page));
+	if (exo_nav_indexed)
+	{
+		exo_pane_signature = 0xFFFFFFFFu;
+		_exo_nav_select(page, 0);
+	}
 }
 
 /* Back row handler: pop one level and redraw. Column 1 stays on the section
@@ -4397,6 +4483,8 @@ static lv_res_t _exo_nav_back(lv_obj_t *btn)
 	exo_nav_stack[exo_nav_depth].page = EXO_PAGE_COUNT;
 	exo_nav_stack[exo_nav_depth].title = NULL;
 	exo_nav_depth--;
+	exo_nav_indexed = false;
+	exo_nav_selected = EXO_NAV_SELECT_NONE;
 	_exo_fill_nav_column(page == EXO_PAGE_COUNT ? exo_active_section
 	                                            : _exo_section_of_page(page));
 	return LV_RES_OK;
@@ -4421,31 +4509,92 @@ static void _exo_sync_section(unsigned page)
 	_exo_section_highlight(section);
 }
 
+/* Boot's column-3 pane. Every Boot row shares one page, so the pane is driven
+ * by the row index rather than by the page ID. Selecting a row only describes
+ * it; the row that performs the work is the confirm button inside the pane. */
+static void _exo_boot_pane(lv_obj_t *parent, exo_style_set_t *s,
+                           unsigned page, unsigned index)
+{
+	(void)page;
+	static const struct {
+		const char *title;
+		const char *lead;
+		const char *detail;
+		lv_action_t action;
+	} entries[] = {
+		{ "Boot Manager", "Start a configured boot entry.",
+		  "Reads the main INI and lists every entry it defines.",
+		  _uefi_boot_manager },
+		{ "Additional Entries", "Boot an entry from extra INI files.",
+		  "Reads bootloader/ini and lists the entries found there.",
+		  _uefi_more_entries },
+		{ "Boot Payload From SD", "Run a native payload, not generic EFI.",
+		  "Loads a payload image from SD instead of an EFI chain.",
+		  _create_mbox_payloads },
+		{ "Auto Boot", "Choose the entry used by Auto Boot.",
+		  "Persists the default entry; nothing launches from here.",
+		  _create_window_home_launch },
+		{ "Setup Utility", "Edit boot and platform settings.",
+		  "Opens the configuration editor for boot and platform.",
+		  _uefi_setup },
+	};
+	if (index >= sizeof(entries) / sizeof(entries[0])) return;
+	exo_pane_header(parent, s, 0, entries[index].title, entries[index].lead,
+	                EXO_D_ROW_W);
+	exo_pane_row(parent, s, 0, 0, EXO_D_ROW_W, "Open",
+	             entries[index].detail, entries[index].action);
+}
+
+/* Build the Boot tab as the reference three-column screen. Column 2 (the
+ * sidebar's second column) lists the boot actions; this page owns only
+ * column 3, so its content starts at the column-2 gutter and never repeats
+ * the list. */
+static void _exo_boot_page(lv_obj_t *parent)
+{
+	exo_ui_page(parent, "Boot", "Choose a boot source or configure the platform");
+	exo_pane = parent;
+	exo_pane_render = _exo_boot_pane;
+	exo_pane_signature = 0xFFFFFFFFu;
+	unsigned index = exo_nav_selected == EXO_NAV_SELECT_NONE ? 0 : exo_nav_selected;
+	_exo_pane_refresh(EXO_PAGE_BOOT, index);
+}
+
 /* Sub-entries of a pushed level. Kind 0 is a leaf that routes to `page`;
  * kind 1 expands in place to `target_depth`. */
 static const exo_nav_entry_t *exo_nav_children(unsigned page, unsigned *count)
 {
+	/* Boot is the reference three-column screen: column 2 holds the boot
+	 * actions themselves, and column 3 renders the selected action's own
+	 * details and controls. Every Boot row stays inside the Boot section. */
+	static const exo_nav_entry_t boot[] = {
+		{ EXO_PAGE_BOOT,   "Boot Manager",          0, "Start a configured boot entry." },
+		{ EXO_PAGE_COUNT,  "Additional Entries",    0, "Boot an entry from extra INI files." },
+		{ EXO_PAGE_COUNT,  "Boot Payload From SD",  0, "Run a native payload, not generic EFI." },
+		{ EXO_PAGE_COUNT,  "Auto Boot",             0, "Choose the entry used by Auto Boot." },
+		{ EXO_PAGE_COUNT,  "Setup Utility",         0, "Edit boot and platform settings." },
+	};
 	static const exo_nav_entry_t hardware[] = {
-		{ EXO_PAGE_ABOUT,       "Overview",    0 },
-		{ EXO_PAGE_HARDWARE,    "Hardware",    0 },
-		{ EXO_PAGE_DIAGNOSTICS, "Diagnostics", 0 },
+		{ EXO_PAGE_ABOUT,       "Overview",    0, NULL },
+		{ EXO_PAGE_HARDWARE,    "Hardware",    0, NULL },
+		{ EXO_PAGE_DIAGNOSTICS, "Diagnostics", 0, NULL },
 	};
 	static const exo_nav_entry_t platform[] = {
-		{ EXO_PAGE_VIRTUAL,    "Virtual Platform",  0 },
-		{ EXO_PAGE_USB,        "Connectivity",      0 },
-		{ EXO_PAGE_MANAGEMENT, "Remote Management", 0 },
+		{ EXO_PAGE_VIRTUAL,    "Virtual Platform",  0, NULL },
+		{ EXO_PAGE_USB,        "Connectivity",      0, NULL },
+		{ EXO_PAGE_MANAGEMENT, "Remote Management", 0, NULL },
 	};
 	static const exo_nav_entry_t storage[] = {
-		{ EXO_PAGE_TOOLS,       "Storage",     0 },
-		{ EXO_PAGE_MAINTENANCE, "Maintenance", 0 },
+		{ EXO_PAGE_TOOLS,       "Storage",     0, NULL },
+		{ EXO_PAGE_MAINTENANCE, "Maintenance", 0, NULL },
 	};
 	static const exo_nav_entry_t system[] = {
-		{ EXO_PAGE_SETUP,    "System Setup", 0 },
-		{ EXO_PAGE_SECURITY, "Security",     0 },
-		{ EXO_PAGE_POWER,    "Power",        0 },
+		{ EXO_PAGE_SETUP,    "System Setup", 0, NULL },
+		{ EXO_PAGE_SECURITY, "Security",     0, NULL },
+		{ EXO_PAGE_POWER,    "Power",        0, NULL },
 	};
 	switch (page)
 	{
+	case EXO_PAGE_BOOT:        *count = 5; return boot;
 	case EXO_PAGE_ABOUT:       *count = 3; return hardware;
 	case EXO_PAGE_HARDWARE:    *count = 3; return hardware;
 	case EXO_PAGE_DIAGNOSTICS: *count = 3; return hardware;
@@ -4525,15 +4674,23 @@ static void _exo_fill_nav_column(unsigned section)
 			lv_obj_set_size(button, EXO_UI_NAVCOL_W - 8, EXO_UI_NAVCOL_ROW_H);
 			lv_obj_set_pos(button, 4, y);
 			y += EXO_UI_NAVCOL_ROW_STEP;
-			((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx = children[i].page;
-			lv_btn_set_action(button, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
+			/* A level whose rows all share one page carries the row index so
+			 * the selection and the column-3 pane can address it exactly. */
+			((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx =
+				exo_nav_indexed ? (i | (level_page << EXO_NAV_ROW_SHIFT))
+				                : children[i].page;
+			lv_btn_set_action(button, LV_BTN_ACTION_CLICK,
+				exo_nav_indexed ? _exo_nav_pick : _exo_sidebar_route);
 			lv_obj_t *label = lv_label_create(button, NULL);
 			lv_obj_set_style(label, &exo_nav_label);
 			lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
 			lv_obj_set_width(label, EXO_UI_NAVCOL_W - 32);
 			lv_label_set_static_text(label, children[i].label);
 			lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
-			exo_nav[children[i].page] = button;
+			if (!exo_nav_indexed && children[i].page < EXO_PAGE_COUNT)
+				exo_nav[children[i].page] = button;
+			if (exo_nav_indexed && i == exo_nav_selected)
+				lv_btn_set_state(button, LV_BTN_STATE_TGL_REL);
 		}
 		return;
 	}
@@ -4995,7 +5152,7 @@ static void _nyx_main_menu(lv_theme_t * th)
 	}
 
 	_create_tab_overview(tab_about);
-	_create_tab_home(th, tab_home);
+	_exo_boot_page(tab_home);
 	create_tab_tools(th, tab_tools);
 	create_tab_info(th, tab_info);
 	create_tab_options(th, tab_options);

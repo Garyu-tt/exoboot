@@ -50,6 +50,18 @@
 #define EXO_W_INSET           24
 #define EXO_W_ROW_STEP        76
 
+/* Column 3 detail pane: the part of the screen that belongs to the selected
+ * column-2 row. Its heading band matches the page heading band so a screen
+ * that selects a row does not shift its own text. */
+#define EXO_D_TITLE_Y         10
+#define EXO_D_SUBTITLE_Y      44
+#define EXO_D_RULE_Y          74
+#define EXO_D_BODY_Y          84
+#define EXO_D_ROW_H           52
+#define EXO_D_ROW_STEP        62
+#define EXO_D_ROW_W           520
+#define EXO_D_HELP_W          520
+
 /* ------------------------------------------------------------------ */
 /* Row roles: what a row does, not what it looks like.                 */
 /* ------------------------------------------------------------------ */
@@ -361,6 +373,92 @@ static inline void exo_vector_icon(lv_obj_t *parent, exo_style_set_t *s,
     lv_obj_set_style(line, &s->icon_stroke);
     lv_line_set_points(line, points, count);
     lv_obj_set_click(line, false);
+}
+
+/* ------------------------------------------------------------------ */
+/* Column 3: the detail pane.                                          */
+/* ------------------------------------------------------------------ */
+
+/* A pane heading. Same band as exo_page_header() but without the page inset,
+ * because the pane already starts at its own left edge. */
+static inline void exo_pane_header(lv_obj_t *parent, exo_style_set_t *s,
+                                   int x, const char *title,
+                                   const char *subtitle, int width)
+{
+    if (title)
+    {
+        lv_obj_t *heading = lv_label_create(parent, NULL);
+        lv_obj_set_style(heading, &s->title);
+        lv_label_set_text(heading, title);
+        lv_obj_set_pos(heading, x, EXO_D_TITLE_Y);
+        lv_obj_set_click(heading, false);
+    }
+    if (subtitle)
+    {
+        lv_obj_t *hint = lv_label_create(parent, NULL);
+        lv_obj_set_style(hint, &s->hint);
+        lv_label_set_text(hint, subtitle);
+        lv_label_set_long_mode(hint, LV_LABEL_LONG_BREAK);
+        lv_obj_set_width(hint, width);
+        lv_obj_set_pos(hint, x, EXO_D_SUBTITLE_Y);
+        lv_obj_set_click(hint, false);
+    }
+    exo_rule_create(parent, s, x, EXO_D_RULE_Y, width);
+}
+
+/* A row inside the detail pane: label in the row, help text underneath, so a
+ * narrow pane never needs a second help gutter. */
+static inline lv_obj_t *exo_pane_row(lv_obj_t *parent, exo_style_set_t *s,
+                                     int x, int slot, int width,
+                                     const char *label, const char *help,
+                                     lv_action_t action)
+{
+    int y = EXO_D_BODY_Y + slot * EXO_D_ROW_STEP;
+    lv_obj_t *row = exo_row_create(parent, s, EXO_ROW_ACTION, x, y,
+                                   width, EXO_D_ROW_H);
+    if (!action)
+    {
+        lv_obj_set_click(row, false);
+        lv_btn_set_state(row, LV_BTN_STATE_INA);
+    }
+    else
+        lv_btn_set_action(row, LV_BTN_ACTION_CLICK, action);
+    exo_row_label(row, s, label, EXO_UI_ROW_INSET);
+    if (help)
+    {
+        lv_obj_t *detail = lv_label_create(row, NULL);
+        lv_obj_set_style(detail, &s->hint);
+        lv_label_set_recolor(detail, true);
+        lv_label_set_text(detail, help);
+        lv_label_set_long_mode(detail, LV_LABEL_LONG_DOT);
+        lv_obj_set_width(detail, width - EXO_UI_ROW_INSET * 2);
+        lv_obj_align(detail, NULL, LV_ALIGN_IN_BOTTOM_LEFT,
+                     EXO_UI_ROW_INSET, -6);
+        lv_obj_set_click(detail, false);
+    }
+    return row;
+}
+
+/* A read-only reading inside the detail pane. */
+static inline lv_obj_t *exo_pane_value(lv_obj_t *parent, exo_style_set_t *s,
+                                       int x, int slot, int width,
+                                       const char *label, const char *value)
+{
+    int y = EXO_D_BODY_Y + slot * EXO_D_ROW_STEP;
+    lv_obj_t *row = exo_row_create(parent, s, EXO_ROW_VALUE, x, y,
+                                   width, EXO_D_ROW_H);
+    lv_obj_set_click(row, false);
+    exo_row_label(row, s, label, EXO_UI_ROW_INSET);
+    if (value)
+    {
+        lv_obj_t *reading = lv_label_create(row, NULL);
+        lv_obj_set_style(reading, &s->hint);
+        lv_label_set_text(reading, value);
+        lv_obj_align(reading, NULL, LV_ALIGN_IN_RIGHT_MID,
+                     -EXO_UI_ROW_INSET, 0);
+        lv_obj_set_click(reading, false);
+    }
+    return row;
 }
 
 #endif
