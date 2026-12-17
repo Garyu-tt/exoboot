@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "date": "2026-12-17",
-  "status": "PARTIAL_FINAL_OFFLINE_STARTUP_PASSED_PHYSICAL_INPUT_BLOCKED",
+  "status": "PARTIAL_FINAL_STARTUP_PASSED_INPUT_BLOCKED_CLEANUP_PASSED",
   "final_candidate": {
     "attempt": "attempt05",
     "name": "ExobootConnect.exe",
@@ -9,9 +9,14 @@
     "sha256": "ba5804546a9bd42b3900e30f444229b8f6a08d9e82219d41a5ff36ca9dfcc851",
     "source_app_sha256": "f8ff8ee52e3f026f67bbae10dfe814e72a567ed38a5f7a66b81eb274263cc915",
     "r20_gate_sha256": "c12568163efe5cc3ed9a536cd20192498698df71a9074805ff0a19d5d93e88bb",
-    "independent_builds": ["attempt05", "attempt06"],
+    "independent_builds": [
+      "attempt05",
+      "attempt06"
+    ],
     "independent_builds_byte_identical": true,
-    "arguments": ["--offline"],
+    "arguments": [
+      "--offline"
+    ],
     "transfer_length_hash_allowlist": "PASS",
     "offline_launch_and_window_identity": "PASS",
     "responding_after_launch": true,
@@ -21,9 +26,9 @@
     "caption_native_button_invoke_observed": true,
     "completed_physical_regression_steps": 0,
     "physical_regression": "NOT_RUN_INPUT_PREHELD_GUARD",
-    "normal_tray_check": "NOT_RUN_PENDING_SAFE_INPUT_AND_OFFLINE_COMPLETION",
-    "owned_process_cleanup": "PENDING_AT_CHECKPOINT",
-    "final_profile_guard": "PENDING_AT_CHECKPOINT",
+    "normal_tray_check": "NOT_RUN_INPUT_PREHELD_GUARD",
+    "owned_process_cleanup": "PASS_WM_CLOSE_OWNED_WINDOW_PROCESS_TERMINATED",
+    "final_profile_guard": "PASS_BEFORE_AFTER_AND_HISTORICAL_BASELINE_MATCH",
     "public_screenshots": [],
     "screenshot_status": "No accepted final capture: boundary ownership check refused an occluded frame"
   },
@@ -45,18 +50,37 @@
   "historical_attempt02": {
     "application_sha256": "c5d54ac09ee233f2939b84fa859e0ec314d1fa88ff1898aee70f553086e783c4",
     "application_bytes": 1469440,
-    "arguments": ["--offline"],
-    "pages_exercised": ["Status", "Devices", "Notifications", "Settings"],
-    "language_exercised": ["ru", "en"],
-    "theme_exercised": ["Obsidian", "Daylight"],
+    "arguments": [
+      "--offline"
+    ],
+    "pages_exercised": [
+      "Status",
+      "Devices",
+      "Notifications",
+      "Settings"
+    ],
+    "language_exercised": [
+      "ru",
+      "en"
+    ],
+    "theme_exercised": [
+      "Obsidian",
+      "Daylight"
+    ],
     "native_checkbox_toggle": "PASS",
     "physical_guest_checkbox_click": "PASS",
     "native_combo_expand_select": "OBSERVED",
     "open_refresh_autostart_disabled": true,
     "nonnumeric_loopback_url_rejected": true,
     "numeric_loopback_restored_without_network": true,
-    "initial_window_physical": [850, 775],
-    "smallest_observed_window_physical": [775, 775],
+    "initial_window_physical": [
+      850,
+      775
+    ],
+    "smallest_observed_window_physical": [
+      775,
+      775
+    ],
     "requested_700_by_620_clamped": true,
     "caption_semantic_names": "FAILED_GLYPH_TEXT_FIXED_IN_LATER_SOURCE",
     "escape_while_combo_focused": "FAILED_APP_EXIT_FIXED_IN_LATER_SOURCE",
@@ -68,7 +92,9 @@
   "historical_attempt03": {
     "application_sha256": "1765cbc5a61c6ee310810c548bb4eefe483f5f3d44cb7fd86ae1e86d10c7ee5f",
     "application_bytes": 1469440,
-    "arguments": ["--offline"],
+    "arguments": [
+      "--offline"
+    ],
     "semantic_caption_hwnd_uia_agreement": "PASS",
     "physical_maximize_restore_names": "PASS",
     "physical_minimize": "PASS",
@@ -77,8 +103,18 @@
     "guarded_tab_to_language": "PASS",
     "popup_stability": {
       "status": "FAILED_OBSERVER_PRESENTATION_COLLAPSED_POPUP",
-      "sample_milliseconds": [128, 514, 1610, 2812],
-      "popup_states": ["Expanded", "Expanded", "Collapsed", "Collapsed"],
+      "sample_milliseconds": [
+        128,
+        514,
+        1610,
+        2812
+      ],
+      "popup_states": [
+        "Expanded",
+        "Expanded",
+        "Collapsed",
+        "Collapsed"
+      ],
       "owned_focus_and_foreground_throughout": true,
       "keyboard_sent": false,
       "left_button_released": true,
@@ -118,5 +154,31 @@
   ],
   "windows_compiler_or_sdk_installed": false,
   "product_source_modified_by_qa": false,
-  "private_paths_or_unrelated_desktop_images_in_public_record": false
+  "private_paths_or_unrelated_desktop_images_in_public_record": false,
+  "final_cleanup": {
+    "utc": "2026-12-17T04:10:37.3865306Z",
+    "final_get_async_key_state_signed16": -32768,
+    "final_high_bit_currently_held": true,
+    "final_low_bit_pressed_since_query": false,
+    "exact_executable_hash_path_start_time_offline_arguments_verified": true,
+    "window_class_and_process_ownership_verified": true,
+    "action": "One WM_CLOSE posted only to the owned offline window",
+    "close_message_sent": true,
+    "wait_for_exit_timeout_ms": 5000,
+    "wait_for_exit_confirmed_termination": true,
+    "application_exit_code": null,
+    "application_exit_zero_claimed": false,
+    "global_input_sent": false,
+    "mouse_up_sent": false,
+    "activation_attempted": false,
+    "normal_profile_and_autostart_before_after_match": true,
+    "normal_state_matches_historical_baseline": true,
+    "normal_connect_directory_exists_after": false,
+    "normal_connect_settings_exists_after": false,
+    "normal_companion_settings_sha256_unchanged": true,
+    "normal_companion_autostart_value_absent": true,
+    "normal_connect_autostart_value_absent": true,
+    "normal_mode_launched": false,
+    "profile_restore_or_overwrite_performed": false
+  }
 }

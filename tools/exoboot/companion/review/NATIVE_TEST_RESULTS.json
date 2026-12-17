@@ -1,0 +1,23 @@
+{
+  "address_sanitizer": true,
+  "undefined_behavior_sanitizer": true,
+  "leak_sanitizer": false,
+  "leak_sanitizer_reason": "Unavailable under the executor ptrace environment",
+  "results": [
+    {
+      "command": [
+        "/workspace/scratch/3eb8805dcb6e/exoboot-companion/build-offline/protocol-tests"
+      ],
+      "exit_code": 0,
+      "output": "MEAPI protocol: 598 checks passed\n"
+    },
+    {
+      "command": [
+        "/workspace/scratch/3eb8805dcb6e/exoboot-companion/build-offline/package-tests",
+        "tests/fixtures"
+      ],
+      "exit_code": 0,
+      "output": "PASS: 4 accepted, 12 rejected, 512 boundary cases; SHA256 vector\n"
+    }
+  ]
+}

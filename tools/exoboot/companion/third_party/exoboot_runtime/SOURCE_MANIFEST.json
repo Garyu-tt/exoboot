@@ -1,0 +1,24 @@
+{
+  "repository": "https://github.com/Garyu-tt/exoboot",
+  "commit": "575b521debadb94074cf71643db8207a4ccdf3e0",
+  "license": "GPL-2.0-only",
+  "role": "Verbatim portable runtime headers used only by the original shared Zephyr adapter and offline tests, no alternate runtime implementation",
+  "files": [
+    {
+      "path": "exoboot/core/zephyr_runtime.h",
+      "sha256": "e833e48feb828b35cc8d8f985d0c43d43ca98cc4192e437e8c5c03ccbe4d68eb"
+    },
+    {
+      "path": "exoboot/core/zephyr_shell.h",
+      "sha256": "e1df94baac17d7540b6b9f720c857e1d9a4e948b9c9ccf6b1e4bd526a79cde7e"
+    },
+    {
+      "path": "exoboot/core/zephyr_capabilities.h",
+      "sha256": "9bcc6cc5b77b2f0f177edab69c6209a7d31d0943228e6f1bd6415e490726e478"
+    },
+    {
+      "path": "exoboot/core/iris_compose.h",
+      "sha256": "cb639ffda2dce42a0b984f9f9f9235ee8ed89ef0abf7c4da3be21d62e8790ce6"
+    }
+  ]
+}

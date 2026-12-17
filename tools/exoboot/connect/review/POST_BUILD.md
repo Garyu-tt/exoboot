@@ -48,8 +48,13 @@ the logs; this is not a warning-free build claim.
 
 ## Runtime qualification
 
-See `windows-r02/CONNECT_WINDOWS_QA.md` and its JSON receipt for bounded offline
-Windows execution, including follow-up checks on the final EXE. Normal tray,
-flyout, Windows notifications, high-contrast OS settings, device discovery, live
-gateway behavior and physical-console acceptance are separate from that pass.
+See `windows-r02/CONNECT_WINDOWS_QA.md` and its JSON receipt for the exact
+qualification of each executable revision. For the final `ba580454…` EXE,
+transfer identity, offline startup, window identity, responsiveness and initial
+theme/language were verified. The physical popup regression stopped before its
+first input because the left mouse button was already held; no final popup or
+tray pass is claimed. Earlier GUI passes belong to their recorded historical
+hashes. Normal tray/flyout, Windows notifications, high-contrast OS settings,
+device discovery, live gateway behavior and physical-console acceptance remain
+separate scenarios, with their actual status recorded in that receipt.
 No build operation installs, flashes, reboots or configures a console.

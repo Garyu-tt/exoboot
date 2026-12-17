@@ -1,0 +1,42 @@
+/* Companion projection of root_routes.h, route-copy.json and presentation.json. */
+/* SPDX-License-Identifier: GPL-2.0-only */
+#ifndef EXO_UI_PRESENTATION_H
+#define EXO_UI_PRESENTATION_H
+#include <stddef.h>
+#include <string.h>
+typedef struct { const char *id; int legacy; const char *short_en,*short_ru,*details_en,*details_ru; } exp_route_copy;
+static const exp_route_copy exp_route_copies[] = {
+    {"", 0, "System overview and credits", "Версия и сведения о проекте", "View actual application and firmware versions and project information.", "Версии приложения и прошивки, полученные сведения о проекте."},
+    {"", 1, "Configured systems and payloads", "Системы и загрузочные профили", "Only advertised profiles are available. Starting a selected profile requires its explicit action and provider support.", "Доступны только объявленные консолью профили. Запуск требует отдельного действия и поддержки поставщика."},
+    {"", 2, "SD, eMMC and emuMMC tools", "SD-карта, eMMC и emuMMC", "Browse files through the supported storage interface. File changes require explicit actions and current permissions.", "Файлы доступны через штатный интерфейс накопителя. Изменения требуют отдельного действия и текущих разрешений."},
+    {"", 3, "SoC, memory and hardware information", "Процессор, память и телеметрия", "Read received hardware observations. A missing or stale value is not interpreted as zero.", "Полученные сведения об оборудовании. Отсутствующее или устаревшее значение не считается нулём."},
+    {"", 4, "Boot and interface configuration", "Оформление и настройки интерфейса", "Local appearance and console-owned settings are separate. Console edits use the version actually displayed.", "Оформление ПК отделено от настроек консоли. Изменения консоли учитывают показанную версию."},
+    {"", 5, "Image/disk inspection and emuMMC; guest execution/USB unavailable", "Образы, устройства и среда исполнения", "Virtual media and guest execution require an actual provider. This row does not enable an unavailable capability.", "Виртуальные носители и запуск гостевой среды требуют реального поставщика. Наличие строки не включает функцию."},
+    {"", 6, "USB and wireless configuration", "USB и беспроводные подключения", "Choose a detected device, then connect explicitly. Offline mode opens no transport; Guest uses public status only.", "Выберите найденное устройство и подключитесь. Офлайн-режим не открывает транспорт; гостю доступно публичное состояние."},
+    {"", 7, "MEAPI and IPMI configuration", "Встроенная консоль IPMI и ввод", "Use the existing IPMI gateway and supported queries. Direct USB and the gateway cannot independently own one console session.", "Штатный шлюз IPMI и поддерживаемые запросы. Прямой USB и шлюз не могут независимо владеть одним сеансом."},
+    {"", 8, "Firmware reload and service tools", "Обновления и восстановление", "Validate an archive before explicit installation. Manual recovery consent does not guarantee automatic rollback.", "Сначала проверка архива, затем явная установка. Согласие на ручное восстановление не гарантирует автоматический откат."},
+    {"", 9, "System tests and diagnostic export", "Измерения, история и экспорт", "Inspect real samples and operation logs, or export a report. Empty graphs mean measurements have not arrived.", "Реальные измерения, журналы и экспорт отчёта. Пустой график означает отсутствие полученных данных."},
+    {"", 10, "Security settings and policies", "Разрешения и доверенные подключения", "Manage the owner key through the authorized interface. Guest never loads, imports or removes owner credentials.", "Управление ключом через разрешённый интерфейс. Гостевой режим не загружает, не импортирует и не удаляет ключ владельца."},
+    {"", 11, "Restart and shutdown controls", "Перезапуск и выключение с подтверждением", "Power operations require a provider and explicit confirmation. Inspecting this row performs no operation.", "Операции питания требуют поставщика и явного подтверждения. Просмотр строки ничего не выполняет."},
+    {"", 12, "Read-only system dashboard", "Обзор консоли и текущего сеанса", "Observe the console without starting an operation. Missing measurements remain unavailable.", "Состояние консоли без запуска операций. Неполученные измерения остаются недоступными."},
+    {"", 13, "Boot sources and execution profiles", "Профили и источники загрузки", "Inspect available boot profiles and execution providers. Selecting a row never starts a system.", "Просмотр загрузочных профилей и доступных сред. Выбор строки не запускает систему."},
+    {"", 14, "Hardware, storage and diagnostics", "Оборудование, накопители, диагностика", "Inspect hardware, storage and diagnostics using the connected provider.", "Сведения об оборудовании, накопителях и диагностике от подключённого поставщика."},
+    {"", 15, "Local and remote interfaces", "Локальные и удалённые интерфейсы", "Manage the USB or authenticated gateway session. Guest and owner access remain distinct.", "Управление USB или авторизованным шлюзом. Гостевой доступ отделён от доступа владельца."},
+    {"", 16, "Configuration, security and service", "Интерфейс, безопасность, обслуживание", "Local preferences and console-owned settings have separate scope. Remote edits use the displayed version.", "Настройки ПК и консоли имеют разную область действия. Удалённые изменения учитывают показанную версию."},
+    {"exoboot/system/theme", -1, "Console appearance", "Оформление консоли", "Preview a versioned theme, then save or cancel. Another editor’s changes never silently replace a pending draft.", "Просмотр темы с учётом версии, сохранение или отмена. Изменения другого редактора не заменяют черновик без уведомления."},
+    {"exoboot/system/companion", -1, "Preferences on this PC", "Настройки этого компьютера", "Language, local appearance and desktop behavior affect this Companion profile. Console theme synchronization still requires an observed owner session.", "Язык, оформление и поведение приложения действуют в этом профиле Companion. Синхронизация темы требует подтверждённого сеанса консоли."},
+    {"exoboot/system/zephyr", -1, "Quick settings and widgets", "Быстрые настройки и виджеты", "Open the four-section Zephyr shade over the current view. Closing restores the existing navigation and focus.", "Шторка Zephyr с четырьмя разделами поверх текущего экрана. Закрытие возвращает прежнюю навигацию и фокус."},
+    {"exoboot/connections/remote/meapi", -1, "Supported management queries", "Поддерживаемые запросы", "Inspect capabilities, storage, slots or telemetry through the existing authenticated boundary.", "Возможности, накопители, слоты и телеметрия через существующую границу авторизации."},
+    {"exoboot/connections/remote/ipmi", -1, "Embedded remote console", "Встроенная удалённая консоль", "Open the configured loopback gateway inside Companion. Guest access and direct USB ownership remain restricted.", "Штатный локальный шлюз внутри Companion. Ограничения гостевого доступа и владения USB сохраняются."},
+    {"exoboot/settings/maintenance/updates", -1, "Validate and install an archive", "Проверка и установка архива", "Installation requires a validated compatible archive and separate manual recovery acknowledgement. Selecting or checking never installs.", "Установка требует проверенного совместимого архива и согласия на ручное восстановление. Выбор и проверка не устанавливают обновление."},
+    {"exoboot/settings/maintenance/modules", -1, "Advertised optional components", "Доступные дополнительные компоненты", "Only components and actions supported by the current provider become available.", "Доступны только компоненты и действия, поддерживаемые текущим поставщиком."},
+    {"exoboot/settings/maintenance/notifications", -1, "Operation history", "История операций", "Review recorded outcomes, warnings and errors. A selected event does not repeat its operation.", "Результаты операций, предупреждения и ошибки. Выбор записи не повторяет действие."},
+};
+static inline const exp_route_copy *ExvPresentation(const char *id,int legacy) {
+    size_t i; if(id) for(i=0;i<sizeof(exp_route_copies)/sizeof(exp_route_copies[0]);++i)
+        if(exp_route_copies[i].id[0] && !strcmp(id,exp_route_copies[i].id)) return &exp_route_copies[i];
+    if(legacy>=0) for(i=0;i<sizeof(exp_route_copies)/sizeof(exp_route_copies[0]);++i)
+        if(exp_route_copies[i].legacy==legacy) return &exp_route_copies[i];
+    return NULL;
+}
+#endif

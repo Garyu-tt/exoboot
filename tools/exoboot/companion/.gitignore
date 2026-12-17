@@ -1,0 +1,9 @@
+/build*/
+/.deps/
+/dist/
+*.user
+*.log
+*.dmp
+*.key
+*.dpapi
+/third_party/webview2/
