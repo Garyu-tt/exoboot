@@ -122,6 +122,12 @@ $(error EXO_LD16_RETAIN requires EXO_LD16_HOLD=1)
 endif
 CUSTOMDEFINES += -DEXO_LD16_RETAIN
 endif
+ifeq ($(EXO_LD16_FENCE),1)
+ifneq ($(EXO_LD16_RETAIN),1)
+$(error EXO_LD16_FENCE requires EXO_LD16_RETAIN=1)
+endif
+CUSTOMDEFINES += -DEXO_LD16_FENCE
+endif
 # Active ACTMON is an unqualified, non-confirming diagnostic image only.
 ifeq ($(EXO_ACTMON_DIAG_EXPERIMENTAL),1)
 ifneq ($(EXO_AB_TRIAL_HOLD),1)

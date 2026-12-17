@@ -48,6 +48,11 @@ static inline int ld16_hold_run(struct ld16_hold *saved, const struct ld16_windo
 #ifdef EXO_LD16_RETAIN
     if (valid && h.samples==LD16_HOLD_SAMPLES && !ld16_retain_recheck(ticket,ops->idle))
         return 0;
+#ifdef EXO_LD16_FENCE
+    extern int ld16_after_recheck(unsigned ticket,const struct ld16_hold_ops *ops);
+    if (valid && h.samples==LD16_HOLD_SAMPLES && ld16_copy.checked &&
+        !ld16_after_recheck(ticket,ops)) return 0;
+#endif
 #endif
     if (!ld16_drivers_pinned(ticket) || ops->idle()!=1 || !ld16_drivers_unpin(ticket))
         return 0;

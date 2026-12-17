@@ -203,6 +203,38 @@ static struct ld16_window window;
 static struct ld16_hold hold;
 static unsigned hold_calls,hold_busy,hold_short;
 static u32 hold_us=UINT32_MAX-17000u;
+#ifdef EXO_LD16_FENCE
+#include "../bdk/usb/meapi_linux_direct16_fence.h"
+static struct ld16_fence fence;
+static unsigned fence_calls,se_fault,fence_lost;
+static int mock_se_idle(void)
+{
+    assert(ld16_se_submissions_blocked() && rechecks==2);
+    return !(se_fault && fence_calls==4);
+}
+static int mock_client_sample(struct ld16_fence_sample *s)
+{
+    const unsigned t=ld16_copy.ticket;
+    ++fence_calls;
+    assert(ld16_drivers_pinned(t) && ld16_se_submissions_blocked());
+    assert(!ld16_drivers_unpin(t) && !ram_disk_guard_end(t) && !sd_ld16_readonly_end());
+    assert(!ld16_with_fence(t,ld16_fence_probe,s));
+    assert(!exo_usb_acquire(&exo_usb_gadget_session,EXO_USB_PASSIVE));
+    assert(sd_mount()!=0 && sd_is_quiesced());
+    assert(ld16_copy.allocation && !ld16_copy.released && ld16_copy.checked);
+    *s=(struct ld16_fence_sample){fence_calls==2?13:5,fence_calls==4?3:2,fence_calls==5?7:0};
+    return !(fence_lost && fence_calls==3);
+}
+int ld16_after_recheck(unsigned ticket,const struct ld16_hold_ops *ops)
+{
+    struct ld16_fence_context ctx={&fence,ops,mock_se_idle,mock_client_sample};
+    assert(!ld16_with_fence(ticket+1,ld16_fence_probe,&ctx));
+    assert(!ld16_with_fence(ticket,NULL,&ctx));
+    assert(!ld16_se_submissions_blocked());
+    hold_us=UINT32_MAX-2048u;
+    return ld16_with_fence(ticket,ld16_fence_probe,&ctx);
+}
+#endif
 static u32 ticks_hold(void){return hold_us;}
 static void delay_hold(u32 us){hold_us+=us-(hold_short&&hold_calls==7);}
 static int idle_hold(void){
@@ -341,6 +373,21 @@ static void check_input_wire(struct exo_ld16_input_result results[2])
             puts("LD16 retained both inputs through SD retirement and 64 samples, SHA after hold PASS");
         }
 #undef RECEIPT
+#ifdef EXO_LD16_FENCE
+        assert(!ld16_se_submissions_blocked());
+        assert(fence_calls==(!good?0:fence_lost?3:8));
+#define FENCE(s,n) ld16_fence_reply(&fence,&hold,&window,&p,results,s,wire,n)
+        assert(!FENCE(3,48) && !FENCE(2,47));
+        assert(FENCE(2,48)==(good&&!fence_lost?48:0));
+        if (good&&!fence_lost) {
+            const u32 receipt[]={9,70,1,8,7000,13,5,3,2,7,0,8};
+            for(unsigned i=0;i<12;++i)assert(exo_cmd_get(wire+4*i)==receipt[i]);
+            ++fence.ticket; assert(!FENCE(2,48)); --fence.ticket;
+            fence.all.rails=8; assert(!FENCE(2,48));
+            puts("LD16 post-SHA submission fence: 8 samples, early release veto, stale evidence PASS");
+        }
+#undef FENCE
+#endif
 #endif
     } else {
         assert(hold_calls==(hold_short?7u:0u));
@@ -505,6 +552,11 @@ static void test_ld16_inputs(const char *mode,const char *kernel,const char *ini
     no_space=!strcmp(mode,"retain-full");
     fail_recheck=!strcmp(mode,"retain-provider");
     if(corrupt_copy||no_space)code=1;
+#ifdef EXO_LD16_FENCE
+    se_fault=!strcmp(mode,"fence-busy");
+    fence_lost=!strcmp(mode,"fence-lost");
+    if(fence_lost)code=1;
+#endif
 #endif
 #endif
     fail_sync=!strcmp(mode,"sync");
@@ -529,6 +581,14 @@ static void test_ld16_inputs(const char *mode,const char *kernel,const char *ini
         const struct exo_ld16_input_result empty[2]={0};
         assert(stage.quarantined&&sd_ld16_readonly_active()&&!memcmp(out,empty,sizeof out));
 #ifdef EXO_LD16_HOLD
+#ifdef EXO_LD16_FENCE
+        if(se_fault) {
+            assert(window.samples==2 && hold_calls==64 && !hold.samples && fence_calls==4);
+            assert(ld16_se_submissions_blocked() && ld16_drivers_pinned(stage.ram_ticket));
+            assert(!ld16_drivers_unpin(stage.ram_ticket));
+            assert(ld16_copy.checked && ld16_copy.allocation && !ld16_copy.released);
+        } else
+#endif
         if(hold_busy
 #ifdef EXO_LD16_RETAIN
            || fail_recheck

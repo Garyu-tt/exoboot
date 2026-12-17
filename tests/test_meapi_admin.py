@@ -666,6 +666,63 @@ class Admin(unittest.TestCase):
             client.ld16_retained()
         self.assertEqual(client.request.call_count,2)
 
+    def test_ld16_fence(self):
+        import json
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        for seq,session,elapsed,ca,cl,ra,rl,pa,pl in (
+                (1,1,7000,0,0,0,0,0,0),
+                (42,17,7013,0x45,0x41,0x3a,0x02,0x5,0x4),
+                (0xfffffffd,0xfffffffe,500000,127,127,127,127,7,7)):
+            data=words(9,seq,session,8,elapsed,ca,cl,ra,rl,pa,pl,8)
+            client.request=Mock(return_value=(0,9,48,data))
+            result=json.loads(json.dumps(client.ld16_fence()))
+            client.request.assert_called_once_with(words(0x228,9))
+            self.assertEqual(result,dict(version=9,sequence=seq,released_session=session,
+                samples=8,elapsed_us=elapsed,clocks_any=ca,clocks_all=cl,reset_any=ra,
+                reset_all=rl,cpu_rails_any=pa,cpu_rails_all=pl,se_idle_samples=8,
+                se_fence_verified=True,memory_ownership_verified=False,cpu_stop_verified=False,
+                all_dma_verified=False,launch_authorized=False))
+            self.assertIs(result["se_fence_verified"],True)
+            for name in ("memory_ownership_verified","cpu_stop_verified","all_dma_verified",
+                         "launch_authorized"):
+                self.assertIs(result[name],False)
+
+    def test_ld16_fence_strict(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        fields=[9,42,17,8,7510,0,0,0,0,0,0,8]
+        data=words(*fields)
+        def reject(reply):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_fence()
+            client.request.assert_called_once_with(words(0x228,9))
+        for reply in ((1,9,48,data),(0,7,48,data),(0,9,44,data),(0,8,92,bytes(92)),
+                      (0,9,48,None),(0,9,48,data[:-1]),(0,9,48,data+b"\0")):
+            reject(reply)
+        for index,value in ((0,7),(1,0),(1,0xfffffffe),(1,0xffffffff),(2,0),(2,0xffffffff),
+                            (3,7),(3,9),(4,6999),(4,500001),(11,0),(11,7),(11,9)):
+            bad=fields.copy()
+            bad[index]=value
+            reject((0,9,48,words(*bad)))
+        for index,width in ((5,7),(7,7),(9,3)):
+            for bit in range(width):
+                bad=fields.copy()
+                # An ALL bit missing from ANY is invalid even when ALL is numerically smaller.
+                bad[index]=(1<<width)-1-(1<<bit)
+                bad[index+1]=1<<bit
+                reject((0,9,48,words(*bad)))
+            for any_mask,all_mask in ((1<<width,0),(1<<width,1<<width)):
+                bad=fields.copy()
+                bad[index:index+2]=[any_mask,all_mask]
+                reject((0,9,48,words(*bad)))
+        client.request=Mock(side_effect=[(0,9,48,data),ma.CommandRejected(0x228,(2,0,0,b""))])
+        self.assertTrue(client.ld16_fence()["se_fence_verified"])
+        with self.assertRaises(ma.CommandRejected):
+            client.ld16_fence()
+        self.assertEqual(client.request.call_count,2)
+
     def test_telemetry_read_only_pages(self):
         calls=[]
         def request(body):

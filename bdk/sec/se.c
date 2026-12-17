@@ -18,6 +18,9 @@
 #include <string.h>
 
 #include "se.h"
+#ifdef EXO_LD16_FENCE
+#include <storage/ld16_hold.h>
+#endif
 #include <memory_map.h>
 #include <soc/bpmp.h>
 #include <soc/hw_init.h>
@@ -136,6 +139,12 @@ static int _se_execute_finalize()
 
 static int _se_execute(u32 op, void *dst, u32 dst_size, const void *src, u32 src_size, bool is_oneshot)
 {
+#ifdef EXO_LD16_FENCE
+	/* The final synchronous input hash has retired. No new BDK DMA
+	 * submissions until the serialized memory owner returns. */
+	if (ld16_se_submissions_blocked())
+		return 1;
+#endif
 	if (dst_size > SE_LL_MAX_SIZE || src_size > SE_LL_MAX_SIZE)
 		return 1;
 

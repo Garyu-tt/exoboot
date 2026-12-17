@@ -1,6 +1,15 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 #ifndef BDK_LD16_HOLD_H
 #define BDK_LD16_HOLD_H
+#ifdef EXO_LD16_FENCE
+#ifndef EXO_LD16_RETAIN
+#error "The LD16 handoff interval must follow retained input verification"
+#endif
+/* Only the serialized holder may open and close this interval. */
+int ld16_se_submissions_blocked(void);
+typedef int (*ld16_fenced_task)(void *context, unsigned ticket);
+int ld16_with_fence(unsigned ticket, ld16_fenced_task run, void *context);
+#endif
 #ifdef EXO_LD16_HOLD
 #include <stdint.h>
 #if !defined(EXO_LD16_WINDOW) || !defined(EXO_LD16_RAM_GUARD)

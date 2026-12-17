@@ -54,6 +54,23 @@ bool ram_disk_guard_held(u32 ticket)
 
 #ifdef EXO_LD16_HOLD
 static u32 pinned_ticket;
+#ifdef EXO_LD16_FENCE
+static u32 se_fence;
+int ld16_se_submissions_blocked(void) { return se_fence != 0; }
+/* There is no independent unlock entry point. The driver ticket, storage
+ * exclusion and retained inputs stay live throughout run(), including its
+ * checked CPU retirement. A failed callback quarantines both reservations. */
+int ld16_with_fence(unsigned ticket, ld16_fenced_task run, void *context)
+{
+	if (se_fence || !run || !context || !ld16_drivers_pinned(ticket))
+		return 0;
+	se_fence = ticket;
+	if (run(context, ticket) != 1 || se_fence != ticket || !ld16_drivers_pinned(ticket))
+		return 0;
+	se_fence = 0;
+	return 1;
+}
+#endif
 
 int ld16_drivers_blocked(void) { return pinned_ticket != 0; }
 int ld16_drivers_pin(uint32_t ticket)
@@ -69,6 +86,10 @@ int ld16_drivers_pinned(uint32_t ticket)
 }
 int ld16_drivers_unpin(uint32_t ticket)
 {
+#ifdef EXO_LD16_FENCE
+	if (se_fence)
+		return 0;
+#endif
 	if (!ld16_drivers_pinned(ticket))
 		return 0;
 	pinned_ticket = 0;

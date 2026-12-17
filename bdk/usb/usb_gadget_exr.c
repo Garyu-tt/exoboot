@@ -506,6 +506,51 @@ void ld16_observe_window(unsigned phase, u32 ticket)
 #ifdef EXO_LD16_HOLD
 #include "meapi_linux_direct16_hold.h"
 static struct ld16_hold ld16_hold;
+#ifdef EXO_LD16_FENCE
+#include "meapi_linux_direct16_fence.h"
+#include <soc/pmc.h>
+#include <soc/clock.h>
+static struct ld16_fence ld16_fence;
+
+static int ld16_se_idle(void)
+{
+    /* Use the same completion/error predicates as _se_op_wait. Also
+     * require the T210B01 memory interface and write queue to be idle
+     * after the input-only SHA operation. No clear-on-write operations. */
+    const u32 status=SE(SE_STATUS_REG), irq=SE(SE_INT_STATUS_REG);
+    return !(status & (SE_STATUS_STATE_MASK|SE_STATUS_MEM_IF_BUSY)) &&
+        (irq & (SE_INT_OP_DONE|SE_INT_ERR_STAT))==SE_INT_OP_DONE &&
+        !SE(SE_ERR_STATUS_REG) &&
+        !(AHB_GIZMO(AHB_ARBITRATION_AHB_MEM_WRQUE_MST_ID)&MEM_WRQUE_SE_MST_ID);
+}
+
+static u32 ld16_clients(u32 l,u32 h,u32 x,u32 v)
+{
+    return ((l>>CLK_L_DISP1)&1u) | (((l>>CLK_L_DISP2)&1u)<<1) |
+        (((l>>CLK_L_HOST1X)&1u)<<2) | (((x>>CLK_X_VIC)&1u)<<3) |
+        (((h>>CLK_H_AHBDMA)&1u)<<4) | (((h>>CLK_H_APBDMA)&1u)<<5) |
+        (((v>>CLK_V_CPUG)&1u)<<6);
+}
+static int ld16_client_sample(struct ld16_fence_sample *s)
+{
+    const u32 regs[]={CLOCK(CLK_RST_CONTROLLER_CLK_OUT_ENB_L),
+        CLOCK(CLK_RST_CONTROLLER_CLK_OUT_ENB_H),CLOCK(CLK_RST_CONTROLLER_CLK_OUT_ENB_X),
+        CLOCK(CLK_RST_CONTROLLER_CLK_OUT_ENB_V),CLOCK(CLK_RST_CONTROLLER_RST_DEVICES_L),
+        CLOCK(CLK_RST_CONTROLLER_RST_DEVICES_H),CLOCK(CLK_RST_CONTROLLER_RST_DEVICES_X),
+        CLOCK(CLK_RST_CONTROLLER_RST_DEVICES_V),PMC(APBDEV_PMC_PWRGATE_STATUS)};
+    for(unsigned i=0;i<sizeof regs/sizeof *regs;++i) if(regs[i]==UINT32_MAX)return 0;
+    s->clocks=ld16_clients(regs[0],regs[1],regs[2],regs[3]);
+    s->resets=ld16_clients(regs[4],regs[5],regs[6],regs[7]);
+    s->rails=((regs[8]>>POWER_RAIL_CRAIL)&1u) | (((regs[8]>>POWER_RAIL_C0NC)&1u)<<1) |
+        (((regs[8]>>POWER_RAIL_CE0)&1u)<<2);
+    return 1;
+}
+int ld16_after_recheck(unsigned ticket,const struct ld16_hold_ops *ops)
+{
+    struct ld16_fence_context ctx={&ld16_fence,ops,ld16_se_idle,ld16_client_sample};
+    return ld16_with_fence(ticket,ld16_fence_probe,&ctx);
+}
+#endif
 static int ld16_hold_idle(void)
 {
     return sd_ld16_readonly_active() && !f_volume_occupied("0:") && !sd_fs.open_handles &&
@@ -822,6 +867,17 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
 #ifdef EXO_LD16_WINDOW
 #ifdef EXO_LD16_HOLD
 #ifdef EXO_LD16_RETAIN
+#ifdef EXO_LD16_FENCE
+        if(n==8&&exo_cmd_get(q+4)==LD16_FENCE_VERSION){
+            if(ld16_stage.quarantined||ld16_stage.ram_ticket||ld16_stage.ticket.generation){
+                *st=ML_DENIED;return 0;
+            }
+            const u32 bytes=ld16_fence_reply(&ld16_fence,&ld16_hold,&ld16_window,&ld16_probe,
+                ld16_results,ld16_release.current,out,MEAPI_MUX_PAYLOAD-12);
+            if(!bytes){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=LD16_FENCE_VERSION;*b=bytes;return bytes;
+        }
+#endif
         if(n==8&&exo_cmd_get(q+4)==LD16_RETAIN_VERSION){
             if(ld16_stage.quarantined||ld16_stage.ram_ticket||ld16_stage.ticket.generation){
                 *st=ML_DENIED;return 0;
