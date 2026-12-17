@@ -20,22 +20,20 @@ static unsigned ab_stage_mounted(u8 *,u32,const u8 *,const struct ab_state *);
 #if !defined(EXO_AB_TRIAL_HOLD) || defined(EXO_R228_PROFILE7_LAB) || defined(EXO_R228_PROFILE14_LAB)
 #error "LD16 inventory requires its own non-confirming diagnostic build"
 #endif
-#include "meapi_linux_direct16_inventory.h"
-#include <storage/ramdisk.h>
-#include <storage/sd.h>
-#include <storage/emmc.h>
-#include <usb/usbd.h>
+#include "meapi_linux_direct16_release.h"
+extern bool nyx_payload_chainloader_is_inactive(void);
+static struct exo_ld16_release ld16_release;
+static uint32_t ld16_release_flags(void)
+{
+    return exo_ld16_release_flags(&exo_usb_gadget_session, nyx_payload_chainloader_is_inactive());
+}
 /* Observe the same BDK predicates used by Profile13. Never retire an
  * active driver here. The current MEAPI session itself owns USB DMA. */
 static uint32_t ld16_busy_mask(void)
 {
-    uint32_t busy = 0;
-    if (ram_disk_is_active()) busy |= EXO_LD16_BUSY_RAMDISK;
-    if (!sd_is_quiesced()) busy |= EXO_LD16_BUSY_SD;
-    if (!emmc_is_quiesced()) busy |= EXO_LD16_BUSY_EMMC;
-    if (usb_device_gadget_ums_is_active()) busy |= EXO_LD16_BUSY_UMS;
-    if (!usb_device_dma_is_quiesced()) busy |= EXO_LD16_BUSY_USB_DMA;
-    return busy;
+    const struct skr_r228_profile13_platform_ownership_ops ops =
+        skr_r228_profile13_platform_current_ops();
+    return exo_ld16_busy_flags(&ops);
 }
 static int ld16_sample_mc(uint32_t offset, uint32_t *out)
 {
@@ -634,6 +632,12 @@ static size_t admin_dispatch(uint32_t gen,const struct meapi_packet *p,uint8_t *
     switch(op){
 #ifdef EXO_LD16_INVENTORY
     case MA_LD16_RESERVATIONS:
+        if(n==8&&exo_cmd_get(q+4)==EXO_LD16_RELEASE_VERSION){
+            const u32 chip=(APB_MISC(APB_MISC_GP_HIDREV)>>4)&0xf;
+            const u32 bytes=exo_ld16_release_reply(&ld16_release,chip,out,MEAPI_MUX_PAYLOAD-12);
+            if(!bytes){*st=ML_DENIED;return 0;}
+            *st=ML_OK;*a=EXO_LD16_RELEASE_VERSION;*b=bytes;return bytes;
+        }
         if(n==4||(n==8&&exo_cmd_get(q+4)==EXO_LD16_OBSERVATION_VERSION)){
             const u32 chip=(APB_MISC(APB_MISC_GP_HIDREV)>>4)&0xf;
             const u32 version=n==4?EXO_LD16_INVENTORY_VERSION:EXO_LD16_OBSERVATION_VERSION;
@@ -1000,8 +1004,17 @@ static int passive_stop(void *ctx)
 {
     (void)ctx;
     passive_watchdog.trial=false;
-    return usb_ops_stop_teardown_release(&passive_ops,
-        &exo_usb_gadget_session,EXO_USB_PASSIVE,true)?EXOP_OK:EXOP_FAIL;
+#ifdef EXO_LD16_INVENTORY
+    const int was_running=exo_usb_gadget_session.owner==EXO_USB_PASSIVE &&
+        exo_usb_gadget_session.phase==EXO_USB_RUNNING && !passive_edci;
+#endif
+    const int stopped=usb_ops_stop_teardown_release(&passive_ops,
+        &exo_usb_gadget_session,EXO_USB_PASSIVE,true);
+#ifdef EXO_LD16_INVENTORY
+    exo_ld16_release_record(&ld16_release,was_running,stopped,get_tmr_ms(),
+        ld16_busy_mask,ld16_release_flags);
+#endif
+    return stopped?EXOP_OK:EXOP_FAIL;
 }
 static void passive_status(void *ctx,uint32_t *a,uint32_t *b)
 {
@@ -1020,6 +1033,9 @@ static int passive_begin(u16 vid,u16 pid,bool provisioned,bool multiplexed)
     if(!passive_ops.usb_device_init||!passive_ops.usbd_end||
        !passive_ops.usbd_is_quiesced)return USB_ERROR_INIT;
     if(!meapi_usb_request(EXO_USB_PASSIVE))return USB_ERROR_INIT;
+#ifdef EXO_LD16_INVENTORY
+    exo_ld16_release_begin(&ld16_release);
+#endif
     int r=passive_ops.usb_device_init();
     if(!r)r=passive_edci?usb_device_exr_begin(vid,pid,true):xusb_device_exr_begin(vid,pid,true);
     if(r){

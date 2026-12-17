@@ -89,6 +89,33 @@ drivers. A busy result can veto handoff. Even a zero mask cannot certify
 continuous ownership or authorize launch. Verify device retirement on the
 board after closing the transport and before handing control to the A57.
 
+### Previous USB release
+
+The optional authenticated `ld16-release` request (0x226, 3) reads the
+immediately preceding passive USB acquisition in the same Nyx boot. It
+never initiates a disconnect. The recorder runs after the existing
+controller teardown, positive hardware readback and software release.
+Only a previously RUNNING passive session qualifies. The session counter
+counts passive acquisitions, not MEAPI HELLOs. Initial idle, skipped
+acquisitions, counter exhaustion, failed retirement and inconsistent
+samples cannot produce a valid reply.
+
+The 36-byte response has nine little-endian words. They carry version 3,
+chip 2, current and released session IDs, release time in device ms, two
+busy masks in v2 order, then two flags words (bits 0–2 mean owner NONE,
+phase IDLE and chainloader inactive). Both pairs are sampled after USB
+retirement. The report is historical and grants no access to memory.
+SD can still be mounted when USB has retired.
+
+### Board preflight
+
+`exoboot/remote/linux_direct16_preflight.h` compares full ABI2 reservations
+against DRAM limits, the MC exclusions and an independent live owner list.
+Geometry alone can describe upper banks. The board adapter rechecks the
+Profile14 live USB and chainloader gate, then the Profile13 storage
+predicates and original LD16 ownership policy. The latter still prohibits
+unverified high banks. The release report cannot serve as an owner receipt.
+
 ## ABI2 input page
 
 `exoboot/remote/linux_direct16.h` serializes a validated no-storage plan
@@ -159,6 +186,7 @@ d=$(mktemp -d)
 for t in exoboot_linux_direct16 exoboot_linux_direct16_reservations \
          exoboot_linux_direct16_completion exoboot_linux_direct16_storage \
          exoboot_linux_direct16_inventory exoboot_linux_direct16_ownership \
+         exoboot_linux_direct16_release exoboot_linux_direct16_preflight \
          skrillex_r228_profile13_platform_ownership
 do
     cc -std=c11 -Wall -Wextra -Wpedantic -Werror -O2 -Ibdk "tests/$t.c" -o "$d/$t"

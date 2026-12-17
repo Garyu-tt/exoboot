@@ -130,6 +130,57 @@ class Admin(unittest.TestCase):
             client.ld16_reservations(observation=True)
         client.request.assert_called_once_with(words(0x226,2))
 
+    def test_ld16_release(self):
+        import json
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        for busy in range(32):
+            for flags in range(8):
+                with self.subTest(busy=busy,flags=flags):
+                    data=struct.pack("<9I",3,2,0xffffffff,0xfffffffe,0,busy,busy,flags,flags)
+                    client.request=Mock(return_value=(0,3,36,data))
+                    result=json.loads(json.dumps(client.ld16_release()))
+                    client.request.assert_called_once_with(words(0x226,3))
+                    self.assertEqual(result,dict(version=3,chip=2,current_session=0xffffffff,
+                        released_session=0xfffffffe,release_ms=0,busy_before=busy,busy_after=busy,
+                        flags_before=flags,flags_after=flags,
+                        usb_released=flags in (3,7) and busy<8,
+                        handoff_observed_idle=flags==7 and busy==0,
+                        memory_ownership_verified=False,launch_authorized=False))
+                    self.assertIs(result["memory_ownership_verified"],False)
+                    self.assertIs(result["launch_authorized"],False)
+
+    def test_ld16_release_strict(self):
+        from unittest.mock import Mock
+        client=Client.__new__(Client)
+        data=words(3,2,2,1,0xffffffff,2,2,7,7)
+        def reject(reply):
+            client.request=Mock(return_value=reply)
+            with self.assertRaises(ValueError):
+                client.ld16_release()
+            client.request.assert_called_once_with(words(0x226,3))
+        for reply in ((1,3,36,data),(0,2,36,data),(0,3,32,data),
+                      (0,3,36,b""),(0,3,36,None),(0,3,36,data[:-1]),(0,3,36,data+b"\0"),
+                      (0,3,0,b""),(0,2,160,bytes(160))):
+            reject(reply)
+        for index,value in ((0,2),(1,1),(5,0),(6,0),(7,3),(8,3)):
+            reject((0,3,36,data[:4*index]+words(value)+data[4*index+4:]))
+        for current,previous in ((1,0),(0,0xffffffff),(1,0xffffffff),(1,2),(2,2),(3,1)):
+            reject((0,3,36,data[:8]+words(current,previous)+data[16:]))
+        for start,first_bit in ((20,5),(28,3)):
+            for bit in range(first_bit,32):
+                reject((0,3,36,data[:start]+words(1<<bit,1<<bit)+data[start+8:]))
+        # A previous good read must never mask an unavailable snapshot.
+        client.request=Mock(side_effect=[(0,3,36,data),ma.CommandRejected(0x226,(2,0,0,b""))])
+        result=client.ld16_release()
+        self.assertEqual(result["release_ms"],0xffffffff)
+        self.assertIs(result["usb_released"],True)
+        self.assertIs(result["handoff_observed_idle"],False)
+        with self.assertRaises(ma.CommandRejected):
+            client.ld16_release()
+        self.assertEqual(client.request.call_count,2)
+        client.request.assert_called_with(words(0x226,3))
+
     def test_telemetry_read_only_pages(self):
         calls=[]
         def request(body):

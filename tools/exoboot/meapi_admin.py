@@ -261,6 +261,24 @@ class Client:
                 busy={name:bool(busy_mask & (1<<i)) for i,name in enumerate(busy_names)},
                 memory_ownership_verified=False,launch_authorized=False)
         return result
+    def ld16_release(self):
+        """Read the previous USB session's release snapshot without changing device state."""
+        st,version,size,data=self.request(words(0x226,3))
+        if (st,version,size)!=(0,3,36) or not data or len(data)!=36:
+            raise ValueError("invalid LD16 release envelope")
+        schema,chip,current,released,ms,busy0,busy1,flags0,flags1=struct.unpack("<9I",data)
+        if (schema,chip)!=(3,2) or not released or current!=released+1:
+            raise ValueError("invalid LD16 release identity or session sequence")
+        if busy0!=busy1 or flags0!=flags1 or busy0 & ~0x1f or flags0 & ~7:
+            raise ValueError("unstable or unknown LD16 release flags")
+        # Owner NONE and phase IDLE require both UMS and USB DMA to be clear.
+        # Full idle also requires an inactive chainloader and all storage idle.
+        return dict(version=schema,chip=chip,current_session=current,released_session=released,
+                    release_ms=ms,busy_before=busy0,busy_after=busy1,
+                    flags_before=flags0,flags_after=flags1,
+                    usb_released=(flags0 & 3)==3 and not (busy0 & 0x18),
+                    handoff_observed_idle=flags0==7 and busy0==0,
+                    memory_ownership_verified=False,launch_authorized=False)
     def pcie_evidence(self):
         st,version,size,data=self.request(words(0x20a))
         if version!=1 or size!=32 or len(data)!=32:
@@ -910,6 +928,7 @@ def main():
     ld16=s.add_parser("ld16-reservations",help="read T210B01 DRAM reservation ranges as JSON")
     ld16.add_argument("--observation",action="store_true",
                       help="require v2 base and busy masks, without ownership or launch authorization")
+    s.add_parser("ld16-release",help="read the previous USB session's release snapshot as JSON")
     s.add_parser("pcie-evidence")
     s.add_parser("pcie-supplies")
     s.add_parser("pcie-readiness")
@@ -996,6 +1015,9 @@ def main():
         elif a.cmd=="ld16-reservations":
             import json
             print(json.dumps(c.ld16_reservations(observation=a.observation),sort_keys=True))
+        elif a.cmd=="ld16-release":
+            import json
+            print(json.dumps(c.ld16_release(),sort_keys=True))
         elif a.cmd=="pcie-evidence":
             import json
             print(json.dumps(c.pcie_evidence(),sort_keys=True))
