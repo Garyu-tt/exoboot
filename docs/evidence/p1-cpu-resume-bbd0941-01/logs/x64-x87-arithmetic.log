@@ -1,0 +1,2 @@
+x87 arithmetic: 121798 guest cases, 0 native oracle, 140 controls, sha256=43686b46d898218442200fd124d065e98f816b74d8e65abf67a1332d0974a36f FPU=clear
+x87 conversions: sha256=fe6f40faea2dec0ece10ee51719ad368649c642949a2c880ba4abd932fb66bbe FPU=clear

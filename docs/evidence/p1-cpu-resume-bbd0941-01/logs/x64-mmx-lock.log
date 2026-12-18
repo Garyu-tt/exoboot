@@ -1,0 +1,2 @@
+MMX LOCK guest reference PASS cases=5921; #UD priority/state/operand controls; CPUID unchanged
+MMX LOCK guest native PASS cases=5921; #UD priority/state/operand controls; CPUID unchanged

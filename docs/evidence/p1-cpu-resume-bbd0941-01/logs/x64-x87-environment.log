@@ -1,0 +1,2 @@
+x87 environments: restore/save, pending #MF/#NM, transaction spans and FS/67 PASS (USIR)
+x87 environments: guest state and fault controls PASS (native AArch64)

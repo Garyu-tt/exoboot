@@ -21,6 +21,8 @@ parser.add_argument('--compressed-base',type=Path,
 parser.add_argument('--compressed-original-sha256',
  help='independently known original guest-image digest; required with --compressed-base')
 parser.add_argument('--package',action='store_true',help='create final addon only after all gates pass')
+parser.add_argument('--cpu-profile',choices=('conservative','experimental-amd64-v1'),default='conservative',
+ help='explicit incomplete-ISA fault-finding profile; never a release capability claim')
 args=parser.parse_args()
 if bool(args.compressed_base)!=bool(args.compressed_original_sha256):
  parser.error('--compressed-base and --compressed-original-sha256 must be supplied together')
@@ -45,17 +47,19 @@ D=B/'p1-integrated-deps-20261218-v2'
 Z=B/'p1-host-zstd-20261218-v1/build-v2'
 A=B/'p1-integrated-atomic-20261218-v1'
 CC=Path('/usr/bin/aarch64-linux-gnu-gcc')
+CXX=Path('/usr/bin/aarch64-linux-gnu-g++')
 def sha(b):return hashlib.sha256(b).hexdigest()
 def file_sha(path):
  digest=hashlib.sha256()
  with path.open('rb') as stream:
   for block in iter(lambda:stream.read(1024*1024),b''):digest.update(block)
  return digest.hexdigest()
-def git(repo,*args):return subprocess.check_output(['git','-C',str(repo),*args],text=True).strip()
+def git(repo,*args):return subprocess.check_output(['git','-c','safe.directory='+str(repo),'-C',str(repo),*args],text=True).strip()
 def save(name,data): (O/name).write_text(json.dumps(data,indent=2)+'\n')
 assert git(S,'rev-parse','HEAD')==COMMIT and git(S,'rev-parse','HEAD^{tree}')==TREE
 assert not git(S,'status','--porcelain')
 assert sha(CC.read_bytes())=='50d0961827e521a7c06d7794d4b15282559a117d365a149aaca5726917ab1603'
+assert sha(CXX.read_bytes())=='ceb85571c9e8f663044c52232059d1e0d32cbb0992e5d1651d0cfde2efc1e075'
 donor=B/'p1-integrated-runtime-20261218-v1/source'
 assert S!=donor.resolve()
 assert sha(SOURCE_BUNDLE.read_bytes())==args.source_bundle_sha256
@@ -111,12 +115,23 @@ libpaths=[netlib,Path(atomic['library']['path']).parent,V/'runtime/lib',E/'runti
 linkpaths=['-Wl,-rpath-link,'+str(p) for p in libpaths]
 virgllibs=[V/'runtime/lib/libvirglrenderer.so.1',V/'runtime/lib/libepoxy.so.0',E/'runtime/lib/libEGL.so.1',E/'runtime/lib/libGLESv2.so.2']+linkpaths+['-ldl','-lm']
 slirplibs=[netlib/'libslirp.so.0']+linkpaths
-common=['make','-j2','BUILD_DIR='+str(M),'CROSS_CC='+str(CC),'CC='+str(CC),'CFLAGS=-O2 -mcpu=cortex-a57 -mno-outline-atomics',
+common=['make','-j2','BUILD_DIR='+str(M),'CROSS_CC='+str(CC),'CROSS_CXX='+str(CXX),'CC='+str(CC),'CFLAGS=-O2 -mcpu=cortex-a57 -mno-outline-atomics',
  'VIRGL_CPPFLAGS='+' '.join('-I'+str(p) for p in includes),'VIRGL_LDLIBS='+' '.join(str(p) for p in virgllibs),
  'SLIRP_CFLAGS=-I'+deps['slirp_headers'],'SLIRP_LIBS='+' '.join(str(p) for p in slirplibs),
  'LIBEVDEV_CFLAGS=-I'+deps['libevdev']['root'],'LIBEVDEV_LIBS='+str(evdev)+' -lm',
  'ZSTD_CFLAGS=-I'+str(Z/'include'),'ZSTD_LIBS='+str(Z/'lib/libzstd.a')]
 run('compiler-identity',[CC,'--version'])
+run('cxx-compiler-identity',[CXX,'--version'])
+cpu_flags=[];cpu_libraries=[]
+if args.cpu_profile=='experimental-amd64-v1':
+ cpu_flags=['-DSKR_DIAGNOSTIC_TRACK_OS_XMM','-DSKR_DIAGNOSTIC_X87_SOFTFLOAT',
+  '-DSKR_DIAGNOSTIC_SSE_SOFTFLOAT','-DSKR_DIAGNOSTIC_SSE_UNMASKED','-DSKR_DIAGNOSTIC_PROBE_AMD64_V1']
+ cpu_libraries=[M/'aarch64/libskrillex-x87-softfloat.a',M/'aarch64/libskrillex-softfloat.a']
+ run('build-experimental-cpu-libraries',common+cpu_libraries,timeout=360)
+ run('build-experimental-stock-isa',common+['CPPFLAGS=-Iinclude '+' '.join(cpu_flags),
+  'LDFLAGS='+' '.join(str(p) for p in cpu_libraries),M/'aarch64/x64-stock-isa-gate'],timeout=360)
+ actual=run('experimental-stock-isa',['qemu-aarch64','-cpu','cortex-a57',M/'aarch64/x64-stock-isa-gate'],timeout=120)
+ assert b'"cpuid_1_edx":"0780a171"' in actual.stdout and b'"rejected":false' in actual.stdout
 # Fresh controls on this exact source. No old source's test result is relabeled.
 controls=['x64-system-sse-move','x64-system-sse-move-default','x64-cet-disabled','replay-input',
           'linux-kernel-elf','virtio-mmio-endpoint','virtio-input','virtio-gpu',
@@ -195,9 +210,11 @@ run('compile-host-net-scope',[CC,'-std=c11','-O2','-Wall','-Wextra','-Werror','-
 objects.append(host_net)
 makefile=O/'integrated.mk'
 makefile.write_text('''$(BUILD_DIR)/aarch64/linux_direct16: tools/linux/replay.c tools/linux/replay_budget.h tools/linux/replay_clock.h tools/linux/replay_fault_report.h $(REPLAY_PLATFORM) $(REPLAY_NET) $(REPLAY_GPU) $(REPLAY_INPUT) $(REPLAY_KERNEL_ZSTD) $(REPLAY_COMPRESSED_BLOCK) $(X64_TEST) $(LD16_FIXED) $(HEADERS) | $(BUILD_DIR)/aarch64
-\t$(CROSS_CC) $(CPPFLAGS) $(SLIRP_CFLAGS) $(VIRGL_CPPFLAGS) $(LIBEVDEV_CFLAGS) $(ZSTD_CFLAGS) $(CFLAGS) $(PEDANTIC) $(LD16_NATIVE_FLAGS) -DSKR_REPLAY_NET_USER -DSKR_REPLAY_GPU_VIRGL -DSKR_REPLAY_INPUT_EVDEV -DSKR_REPLAY_KERNEL_ZSTD -DSKR_REPLAY_HOST_OUTPUT $(filter-out tools/linux/replay_net.c,$(filter %.c,$^)) $(NATIVE_OBJECTS) $(LDFLAGS) -pthread -Wl,--gc-sections $(SLIRP_LIBS) $(VIRGL_LDLIBS) $(LIBEVDEV_LIBS) $(ZSTD_LIBS) -o "$@"
+\t$(CROSS_CC) $(CPPFLAGS) $(REPLAY_CPU_FLAGS) $(SLIRP_CFLAGS) $(VIRGL_CPPFLAGS) $(LIBEVDEV_CFLAGS) $(ZSTD_CFLAGS) $(CFLAGS) $(PEDANTIC) $(LD16_NATIVE_FLAGS) -DSKR_REPLAY_NET_USER -DSKR_REPLAY_GPU_VIRGL -DSKR_REPLAY_INPUT_EVDEV -DSKR_REPLAY_KERNEL_ZSTD -DSKR_REPLAY_HOST_OUTPUT $(filter-out tools/linux/replay_net.c,$(filter %.c,$^)) $(NATIVE_OBJECTS) $(REPLAY_CPU_LIBS) $(LDFLAGS) -pthread -Wl,--gc-sections $(SLIRP_LIBS) $(VIRGL_LDLIBS) $(LIBEVDEV_LIBS) $(ZSTD_LIBS) -o "$@"
 ''')
-run('build-integrated-runtime',common+['-f','Makefile','-f',makefile,'NATIVE_OBJECTS='+' '.join(str(p) for p in objects),M/'aarch64/linux_direct16'],timeout=360)
+run('build-integrated-runtime',common+['-f','Makefile','-f',makefile,
+ 'REPLAY_CPU_FLAGS='+' '.join(cpu_flags),'REPLAY_CPU_LIBS='+' '.join(str(p) for p in cpu_libraries),
+ 'NATIVE_OBJECTS='+' '.join(str(p) for p in objects),M/'aarch64/linux_direct16'],timeout=360)
 runtime=O/'runtime';(runtime/'bin').mkdir(parents=True);(runtime/'lib').mkdir()
 binary=runtime/'bin/linux_direct16';shutil.copyfile(M/'aarch64/linux_direct16',binary);binary.chmod(0o755)
 for item in deps['net_libraries']:
@@ -292,13 +309,14 @@ for suffix,options in [('default',[]),('host-seed',['--rng-seed-host'])]:
  assert r.stdout==b'cI'
 if not args.package:
  save('qualification-receipt.json',{'source_commit':COMMIT,'source_tree':TREE,'exoboot_source':xmanifest,
-  'compiler_sha256':sha(CC.read_bytes()),'binary':str(binary),'binary_sha256':sha(binary.read_bytes()),
-  'commands':commands,'pass':True,'package_created':False,'whole_guest_boot':False,'physical_execution':False,
+  'compiler_sha256':sha(CC.read_bytes()),'cxx_compiler_sha256':sha(CXX.read_bytes()),'binary':str(binary),'binary_sha256':sha(binary.read_bytes()),
+  'commands':commands,'pass':True,'qualification_scope':'build and named unit controls only',
+  'cpu_profile':args.cpu_profile,'cpu_profile_flags':cpu_flags,'cpu_baseline_release_qualified':False,'package_created':False,'whole_guest_boot':False,'physical_execution':False,
   'compressed_artifact_verification':artifact_verification,
   'seed_or_seed_digest_logged':False,'core_dumps':False})
  assert git(S,'rev-parse','HEAD')==COMMIT and not git(S,'status','--porcelain')
  assert [git(donor,'rev-parse','HEAD'),git(donor,'status','--porcelain')]==donor_before
- print(json.dumps({'qualified':True,'package_created':False,'receipt':str(O/'qualification-receipt.json')}),flush=True)
+ print(json.dumps({'build_and_unit_controls_passed':True,'cpu_profile':args.cpu_profile,'cpu_baseline_release_qualified':False,'package_created':False,'receipt':str(O/'qualification-receipt.json')}),flush=True)
  raise SystemExit(0)
 launcher='''#!/bin/sh
 set -eu
@@ -336,11 +354,12 @@ for path in sorted(runtime.rglob('*')):
   if path.is_symlink():item['symlink_target']=os.readlink(path)
   files.append(item)
 manifest={'schema':'p1-integrated-native-runtime-v2','skrillex_commit':COMMIT,'skrillex_tree':TREE,'exoboot_source':xmanifest,
- 'source_bundle_sha256':sha(SOURCE_BUNDLE.read_bytes()),'compiler_sha256':sha(CC.read_bytes()),
+ 'cpu_profile':args.cpu_profile,'cpu_profile_flags':cpu_flags,'cpu_baseline_release_qualified':False,
+ 'source_bundle_sha256':sha(SOURCE_BUNDLE.read_bytes()),'compiler_sha256':sha(CC.read_bytes()),'cxx_compiler_sha256':sha(CXX.read_bytes()),
  'base_egl_manifest_sha256':sha((E/'runtime/MANIFEST.json').read_bytes()),'base_virgl_manifest_sha256':sha((V/'runtime/MANIFEST.json').read_bytes()),
  'host_net_compile_scope':'original replay_net.c is compiled separately from CPU fixed-cache forced includes; no source patch or suppressed warning',
  'features_compiled':['virtio-net/libslirp','virtio-gpu/VirGL','native-output-owner','virtio-input/libevdev','native-Zstd/ELF-loader','Linux-SETUP_RNG_SEED','optional-host-runtime-statistics','indexed-Zstd-block-base','bounded-COW-overlay','early-host-input-release','optional-code-only-fingerprint','native-cache-prefix-revalidation'],
- 'native_source_cpu_gate':'complete current SIMD, default-profile and disabled-CET RDSSP suites plus direct-cache prefix/A-bit-alias and code-fingerprint units under qemu-aarch64',
+ 'native_source_cpu_gate':'named SSE startup/default-profile and disabled-CET RDSSP controls plus direct-cache prefix/A-bit-alias and code-fingerprint units under qemu-aarch64; not complete ISA qualification',
  'controls_scope':'fresh ARM64 CPU/MMIO/input/net/GPU/loader/seed/block units, independent malformed-container/I/O fixtures and synthetic CLI/Zstd/COW/fingerprint records; no whole-guest boot or device execution',
  'compressed_artifact_verification':artifact_verification,
  'seed_or_seed_digest_logged':False,'core_dumps':False,
@@ -358,6 +377,6 @@ with tarfile.open(fileobj=stream,mode='w',format=tarfile.USTAR_FORMAT) as t:
   else:
    data=path.read_bytes();entry.size=len(data);entry.mode=0o755 if os.access(path,os.X_OK) else 0o644;t.addfile(entry,io.BytesIO(data))
 data=gzip.compress(stream.getvalue(),9,mtime=0);archive=O/'integrated-runtime-arm64-addon.tar.gz';archive.write_bytes(data)
-receipt={'archive':str(archive),'bytes':len(data),'sha256':sha(data),'binary_bytes':binary.stat().st_size,'binary_sha256':sha(binary.read_bytes()),
+receipt={'cpu_profile':args.cpu_profile,'cpu_baseline_release_qualified':False,'qualification_scope':'build and named unit controls only','archive':str(archive),'bytes':len(data),'sha256':sha(data),'binary_bytes':binary.stat().st_size,'binary_sha256':sha(binary.read_bytes()),
  'manifest_sha256':sha((runtime/'MANIFEST.json').read_bytes()),'skrillex_commit':COMMIT,'skrillex_tree':TREE,'exoboot_commit':xmanifest['commit'],'physical_execution':False}
 save('bundle-receipt.json',receipt);print(json.dumps(receipt),flush=True)

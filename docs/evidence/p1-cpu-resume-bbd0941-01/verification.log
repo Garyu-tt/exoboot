@@ -1,0 +1,5 @@
+bin/x64-x87-arithmetic: OK
+bin/x64-sse-unmasked: OK
+bin/x64-x87-environment: OK
+bin/x64-mmx-memory: OK
+bin/x64-mmx-lock: OK
