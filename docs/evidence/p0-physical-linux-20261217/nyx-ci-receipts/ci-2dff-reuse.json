@@ -1,0 +1,304 @@
+{
+  "schema": 1,
+  "scope": "Read-only observation and reuse of completed GitHub Actions; no manual rerun",
+  "repository": "Garyu-tt/exoboot",
+  "exact_head": "2dff57c9a0881ffdc4e521fdad991ee4cab70305",
+  "checkout_commit": "4c8bb6a5a86c34543d072e8d88eb1cfd918d8681",
+  "checkout_source_compare": {
+    "repository_full_name": "Garyu-tt/exoboot",
+    "base": "2dff57c9a0881ffdc4e521fdad991ee4cab70305",
+    "head": "4c8bb6a5a86c34543d072e8d88eb1cfd918d8681",
+    "status": "ahead",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "total_commits": 1,
+    "too_large": null,
+    "base_commit": {
+      "sha": "2dff57c9a0881ffdc4e521fdad991ee4cab70305",
+      "url": "https://api.github.com/repos/Garyu-tt/exoboot/commits/2dff57c9a0881ffdc4e521fdad991ee4cab70305",
+      "html_url": "https://github.com/Garyu-tt/exoboot/commit/2dff57c9a0881ffdc4e521fdad991ee4cab70305"
+    },
+    "merge_base_commit": {
+      "sha": "2dff57c9a0881ffdc4e521fdad991ee4cab70305",
+      "url": "https://api.github.com/repos/Garyu-tt/exoboot/commits/2dff57c9a0881ffdc4e521fdad991ee4cab70305",
+      "html_url": "https://github.com/Garyu-tt/exoboot/commit/2dff57c9a0881ffdc4e521fdad991ee4cab70305"
+    },
+    "files": []
+  },
+  "observation_counts": {
+    "push": {
+      "total": 68,
+      "conclusions": {
+        "success": 68
+      }
+    },
+    "pull_request": {
+      "total": 72,
+      "conclusions": {
+        "success": 71,
+        "failure": 1
+      }
+    }
+  },
+  "container": {
+    "image": "devkitpro/devkitarm:20260610",
+    "digest": "sha256:116afba8df8453961de2936ffab20dd441edf4d682856c1ec8b0e53d7ed0bbf5"
+  },
+  "failed_run": {
+    "id": 50189880459,
+    "url": "https://github.com/Garyu-tt/exoboot/actions/runs/50189880459",
+    "jobs": [
+      {
+        "id": 154784159178,
+        "name": "host-policy",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile and inject lifecycle failures",
+            "conclusion": "success"
+          },
+          {
+            "name": "GCC and Clang sanitizers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 154784159861,
+        "name": "firmware-lab",
+        "status": "completed",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Initialize containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Link bounded profile14 Nyx image",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Link isolated profile14 diagnostic v2 image",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Link isolated profile14 cache MMU v3 image",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Match reviewed default and profile7 build receipts",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Record build-only receipt",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Stop containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "reason": "Profile14 compiled and linked; symbol/relocation checks passed; final comparison used the historical 8ece SHA. Diagnostic/cache-v3/default/profile7/receipt/upload steps in this job were skipped."
+  },
+  "reused_run": {
+    "id": 50189878758,
+    "url": "https://github.com/Garyu-tt/exoboot/actions/runs/50189878758",
+    "jobs": [
+      {
+        "id": 154784153270,
+        "name": "host (clang)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile and exercise fixed transport invariants",
+            "conclusion": "success"
+          },
+          {
+            "name": "Exercise host protocol and ambiguity handling",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 154784153579,
+        "name": "host (gcc)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile and exercise fixed transport invariants",
+            "conclusion": "success"
+          },
+          {
+            "name": "Exercise host protocol and ambiguity handling",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 154784153662,
+        "name": "firmware",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Initialize containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Reject unsafe build combinations",
+            "conclusion": "success"
+          },
+          {
+            "name": "Link profile14 authenticated asset candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Match reviewed default and profile7 build receipts",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Stop containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "measurements": [
+    {
+      "config": "profile14",
+      "bytes": 824093,
+      "sha256": "db7bd5247d5640fa7db76dfad9814c69cff21f122e0db981157441e3da55d0d3",
+      "independent_jobs": [
+        154784159861,
+        154784153662
+      ],
+      "flags": [
+        "EXOBOOT_LINK_MAPS=1",
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_CCPLEX_CHECKED_POWER=1",
+        "EXO_R228_PROFILE14_LAB=1"
+      ],
+      "reproducibility": "Matching BIN SHA/size in two independent clean CI jobs; ELF identity not recorded in these logs."
+    },
+    {
+      "config": "default",
+      "bytes": 800317,
+      "sha256": "e478dc58f227a1aeae356a44654154ecfd7a9482fad68f7a369bf12a08839490",
+      "job": 154784153662,
+      "flags": [
+        "EXOBOOT_LINK_MAPS=1"
+      ],
+      "measurement": "Passed size and sha256sum -c checks"
+    },
+    {
+      "config": "profile7",
+      "bytes": 809557,
+      "sha256": "8bed429637da35475992f28c14cc54692ad3d9e2663dd2cc0f0272112ec1df9b",
+      "job": 154784153662,
+      "flags": [
+        "EXOBOOT_LINK_MAPS=1",
+        "EXO_AB_TRIAL_HOLD=1",
+        "EXO_CCPLEX_CHECKED_POWER=1",
+        "EXO_R228_PROFILE7_LAB=1"
+      ],
+      "measurement": "Passed size and sha256sum -c checks"
+    }
+  ],
+  "historical_profile14_pin": {
+    "source_commit": "8ecee23e1cfec7d658bda75b9b80017c62e6e3f6",
+    "bytes": 824085,
+    "sha256": "8373cfa4c8c93473b12749841b4ad5928230bbec4b82ced6b476b4db6138f486"
+  },
+  "production_change": "0bc476334cb1cb2ce09554523d420c6a3e4775f0 shared AB-state policy adds opt-in protected-A/trial-B mode and changes legacy code generation; subsequent source through 47862 differs only in docs/CONTINUITY.",
+  "qualification": "Build evidence only; no firmware deployment or new physical qualification."
+}

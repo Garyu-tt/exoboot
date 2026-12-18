@@ -193,6 +193,20 @@ while the guest init-script body and bidirectional guest-shell milestones are un
 
 ## Required working boundaries
 
+The P0 shared trial-policy source changed legacy Profile14 firmware identities.
+At exact head `2dff57c9`, push CI passed 68/68 workflows and pull-request CI
+passed 71/72; the remaining Profile14 lab job compiled/linked successfully but
+failed its stale `8ecee23e` SHA comparison, skipping later variants. The
+[P0 CI receipt correction](docs/evidence/p0-physical-linux-20261217/nyx-ci-receipts/README.md)
+reuses two matching completed Profile14 CI builds and the passing unchanged
+default/profile7 pins. Only diagnostic and cache-v3 were built again at source
+`47862dbe`, twice each; both pairs match BIN/ELF, with all four builds passing.
+The workflow/test pins now use those measured identities. Old build and trial
+records remain historical evidence. These legacy-mode images were not deployed
+and do not authorize a trial of working A; the separate protected-A/trial-B
+configuration and physical hosted-Linux results retain their own receipts.
+No later full-CI result is inferred from this local pin correction.
+
 1. **Keep the working slot A and common IPL unchanged.** Do not flash or replace
    either, activate trial A, or follow older R228/trial-A instructions. This
    owner now authorizes supported physical attempts under the P0 direction.

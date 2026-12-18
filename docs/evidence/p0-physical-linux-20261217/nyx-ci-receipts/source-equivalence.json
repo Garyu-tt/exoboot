@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "source_commit": "47862dbe3d097b8d97ebcf8e74e0f42cfa801fab",
+  "production_change_commit": "0bc476334cb1cb2ce09554523d420c6a3e4775f0",
+  "later_paths_count": 107,
+  "later_paths_all_docs_or_continuity": true,
+  "previous_ci_head": "2dff57c9a0881ffdc4e521fdad991ee4cab70305",
+  "ci_merge": "4c8bb6a5a86c34543d072e8d88eb1cfd918d8681",
+  "ci_merge_compare_files": [],
+  "production_files_changed_from_12c5": [
+    {
+      "path": "exoboot/remote/linux_direct14_assets.h",
+      "bytes": 10424,
+      "sha256": "bab401a57562d412d49ce71e6dff66db083d006c0a96b8fa94657e595bed274b",
+      "blob": "d97f1b832d0da25ee5bebf9d9d2f7cf4159758c2"
+    },
+    {
+      "path": "exoboot/remote/linux_direct14_lab.h",
+      "bytes": 4301,
+      "sha256": "ce5418a4d21bc57e17f5fbce4f9932508583679f946628b9c86e6e82e19d1e9a",
+      "blob": "9757c1e11840c3bff57f5be14f275b2c8654f544"
+    },
+    {
+      "path": "exoboot/remote/linux_direct14_trial.h",
+      "bytes": 1433,
+      "sha256": "c1beb631e12025fd0e6ac524b0d36085e1cd8ff345011737218a989901c0af3e",
+      "blob": "8c05c51c87d92e5356880b4f7884bdd2e30c82ca"
+    },
+    {
+      "path": "nyx/Makefile",
+      "bytes": 15857,
+      "sha256": "25f97ab11bce883d2cd4ae2a514574d6609f27cf6291da7c32d6fe7597b81a15",
+      "blob": "1ab5f1e3a5145b90d6b3240bff3789aa80a4b23a"
+    },
+    {
+      "path": "nyx/nyx_gui/frontend/gui.c",
+      "bytes": 268510,
+      "sha256": "a77ce03bb0b06ab447ce01b85656aa7a34540ad4002aecf482bdb4b15f8fc86e",
+      "blob": "09605fbe372fd113c6a76dfc129af37a942453c3"
+    }
+  ]
+}

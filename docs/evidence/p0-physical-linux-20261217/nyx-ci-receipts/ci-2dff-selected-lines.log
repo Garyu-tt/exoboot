@@ -1,0 +1,114 @@
+# Selected decoded GitHub job-log lines
+# Scope: exact lines selected from connector-returned log text; not a raw Actions ZIP.
+# Full decoded intake log digests are recorded in ci-log-sources.json.
+
+# failed Profile14 lab https://github.com/Garyu-tt/exoboot/actions/runs/50189880459/job/154784159861
+2026-12-18T00:12:33.2079182Z 3c5026e520ae: Pull complete
+2026-12-18T00:12:33.2129947Z Digest: sha256:116afba8df8453961de2936ffab20dd441edf4d682856c1ec8b0e53d7ed0bbf5
+2026-12-18T00:12:33.2149308Z Status: Downloaded newer image for devkitpro/devkitarm:20260610
+2026-12-18T00:12:33.2153076Z docker.io/devkitpro/devkitarm:20260610
+2026-12-18T00:12:34.1295399Z ##[group]Fetching the repository
+2026-12-18T00:12:34.1308054Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +4c8bb6a5a86c34543d072e8d88eb1cfd918d8681:refs/remotes/pull/284/merge
+2026-12-18T00:12:34.6774974Z From https://github.com/Garyu-tt/exoboot
+2026-12-18T00:12:34.6775825Z  * [new ref]         4c8bb6a5a86c34543d072e8d88eb1cfd918d8681 -> pull/284/merge
+2026-12-18T00:12:34.6802084Z ##[endgroup]
+2026-12-18T00:12:34.6802833Z ##[group]Determining the checkout info
+2026-12-18T00:12:34.8790980Z ##[endgroup]
+2026-12-18T00:12:34.8848570Z [command]/usr/bin/git log -1 --format=%H
+2026-12-18T00:12:34.8889820Z 4c8bb6a5a86c34543d072e8d88eb1cfd918d8681
+2026-12-18T00:12:34.8900798Z ##[group]Removing auth
+2026-12-18T00:12:34.8905690Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-18T00:12:35.0077632Z [36;1mexport PATH="$DEVKITARM/bin:$PATH"[0m
+2026-12-18T00:12:35.0078071Z [36;1mmake -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 \[0m
+2026-12-18T00:12:35.0078558Z [36;1m  EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE14_LAB=1[0m
+2026-12-18T00:12:35.0078947Z [36;1mtest -s output/nyx.bin[0m
+2026-12-18T00:12:35.0091591Z [36;1mtest "$(sha256sum output/nyx.bin | cut -d' ' -f1)" = \[0m
+2026-12-18T00:12:35.0092062Z [36;1m  8373cfa4c8c93473b12749841b4ad5928230bbec4b82ced6b476b4db6138f486[0m
+2026-12-18T00:12:35.0096369Z shell: bash --noprofile --norc -e -o pipefail {0}
+2026-12-18T00:12:35.0096729Z ##[endgroup]
+2026-12-18T00:12:55.4351778Z --------------------------------------
+2026-12-18T00:12:55.4385620Z Nyx size: 824093 Bytes
+2026-12-18T00:12:55.4403634Z --------------------------------------
+2026-12-18T00:12:55.4408912Z make: Leaving directory '/__w/exoboot/exoboot/nyx'
+2026-12-18T00:12:55.4447428Z 8104cde8 T ccplex_boot_cpu0_checked
+2026-12-18T00:12:55.4485062Z 8104d1e0 T ccplex_powergate_cpu0_checked
+2026-12-18T00:12:55.4523381Z 8104b5c4 T bpmp_p0_cache_invalid_line_checked
+2026-12-18T00:12:55.6666641Z 			a0: R_ARM_CALL	bpmp_p0_cache_invalid_line_checked
+2026-12-18T00:12:55.8840281Z 			24: R_ARM_CALL	se_sha_hash_256_partial_end
+2026-12-18T00:12:55.8840696Z 			14: R_ARM_CALL	se_sha_hash_256_partial_start
+2026-12-18T00:12:55.8841033Z 			cc: R_ARM_CALL	se_sha_hash_256_partial_start
+2026-12-18T00:12:55.8841340Z 			100: R_ARM_CALL	se_sha_hash_256_partial_end
+2026-12-18T00:12:56.0939310Z 			70: R_ARM_CALL	nyx_payload_chainloader_is_inactive
+2026-12-18T00:12:56.0939904Z 			68: R_ARM_CALL	nyx_payload_chainloader_is_inactive
+2026-12-18T00:12:56.0940406Z 			3d0: R_ARM_CALL	nyx_payload_chainloader_is_inactive
+2026-12-18T00:12:56.0940960Z 			448: R_ARM_CALL	nyx_payload_chainloader_is_inactive
+2026-12-18T00:12:56.3219454Z db7bd5247d5640fa7db76dfad9814c69cff21f122e0db981157441e3da55d0d3  output/nyx.bin
+2026-12-18T00:12:56.3324589Z ##[error]Process completed with exit code 1.
+2026-12-18T00:12:56.3492178Z Post job cleanup.
+2026-12-18T00:12:56.3500076Z ##[command]/usr/bin/docker exec  c11de89f4c5ec2deca9a90fe23ec97241399ac64243802463988f14426986c65 sh -c "cat /etc/*release | grep ^ID"
+
+# successful fixed assets https://github.com/Garyu-tt/exoboot/actions/runs/50189878758/job/154784153662
+2026-12-18T00:12:23.1776502Z 3c5026e520ae: Pull complete
+2026-12-18T00:12:23.2140154Z Digest: sha256:116afba8df8453961de2936ffab20dd441edf4d682856c1ec8b0e53d7ed0bbf5
+2026-12-18T00:12:23.2455525Z Status: Downloaded newer image for devkitpro/devkitarm:20260610
+2026-12-18T00:12:23.2681582Z docker.io/devkitpro/devkitarm:20260610
+2026-12-18T00:12:26.9455895Z ##[group]Fetching the repository
+2026-12-18T00:12:26.9467347Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +4c8bb6a5a86c34543d072e8d88eb1cfd918d8681:refs/remotes/pull/284/merge
+2026-12-18T00:12:27.5811749Z From https://github.com/Garyu-tt/exoboot
+2026-12-18T00:12:27.5812302Z  * [new ref]         4c8bb6a5a86c34543d072e8d88eb1cfd918d8681 -> pull/284/merge
+2026-12-18T00:12:27.5825741Z ##[endgroup]
+2026-12-18T00:12:27.5826627Z ##[group]Determining the checkout info
+2026-12-18T00:12:27.6936595Z ##[endgroup]
+2026-12-18T00:12:27.6965220Z [command]/usr/bin/git log -1 --format=%H
+2026-12-18T00:12:27.6981330Z 4c8bb6a5a86c34543d072e8d88eb1cfd918d8681
+2026-12-18T00:12:27.6998904Z ##[group]Removing auth
+2026-12-18T00:12:27.7001635Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-18T00:12:27.8356404Z [36;1mexport PATH="$DEVKITARM/bin:$PATH"[0m
+2026-12-18T00:12:27.8356693Z [36;1mmake -C nyx clean[0m
+2026-12-18T00:12:27.8356978Z [36;1mmake -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 \[0m
+2026-12-18T00:12:27.8357364Z [36;1m  EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE14_LAB=1[0m
+2026-12-18T00:12:27.8357665Z [36;1mtest -s output/nyx.bin[0m
+2026-12-18T00:12:41.6333059Z --------------------------------------
+2026-12-18T00:12:41.6352672Z Nyx size: 824093 Bytes
+2026-12-18T00:12:41.6364000Z --------------------------------------
+2026-12-18T00:12:41.6364575Z make: Leaving directory '/__w/exoboot/exoboot/nyx'
+2026-12-18T00:12:41.6410610Z 			c: R_ARM_CALL	sd_fat_begin
+2026-12-18T00:12:41.6410946Z 			118: R_ARM_CALL	sd_fat_begin
+2026-12-18T00:12:41.6453763Z 			28: R_ARM_CALL	sd_fat_current
+2026-12-18T00:12:41.6454194Z 			68: R_ARM_CALL	sd_fat_current
+2026-12-18T00:12:41.6537291Z 			388: R_ARM_CALL	se_sha_hash_256_oneshot
+2026-12-18T00:12:41.6577947Z 			14: R_ARM_CALL	se_sha_hash_256_partial_start
+2026-12-18T00:12:41.6578449Z 			2e0: R_ARM_CALL	se_sha_hash_256_partial_start
+2026-12-18T00:12:41.6619129Z 			14: R_ARM_CALL	se_sha_hash_256_partial_update
+2026-12-18T00:12:41.6619588Z 			334: R_ARM_CALL	se_sha_hash_256_partial_update
+2026-12-18T00:12:41.6660688Z 			24: R_ARM_CALL	se_sha_hash_256_partial_end
+2026-12-18T00:12:41.6661050Z 			404: R_ARM_CALL	se_sha_hash_256_partial_end
+2026-12-18T00:12:41.6690516Z db7bd5247d5640fa7db76dfad9814c69cff21f122e0db981157441e3da55d0d3  output/nyx.bin
+2026-12-18T00:12:41.6753759Z ##[group]Run set -euo pipefail
+2026-12-18T00:12:41.6754107Z [36;1mset -euo pipefail[0m
+2026-12-18T00:12:41.6754378Z [36;1mexport PATH="$DEVKITARM/bin:$PATH"[0m
+2026-12-18T00:12:41.6754703Z [36;1mmake -C nyx clean[0m
+2026-12-18T00:12:41.6754932Z [36;1mmake -C nyx -j2 EXOBOOT_LINK_MAPS=1[0m
+2026-12-18T00:12:41.6755237Z [36;1mtest "$(stat -c %s output/nyx.bin)" = 800317[0m
+2026-12-18T00:12:41.6755688Z [36;1mecho 'e478dc58f227a1aeae356a44654154ecfd7a9482fad68f7a369bf12a08839490  output/nyx.bin' | sha256sum -c -[0m
+2026-12-18T00:12:41.6756145Z [36;1mmake -C nyx clean[0m
+2026-12-18T00:12:41.6756416Z [36;1mmake -C nyx -j2 EXOBOOT_LINK_MAPS=1 EXO_AB_TRIAL_HOLD=1 \[0m
+2026-12-18T00:12:41.6756738Z [36;1m  EXO_CCPLEX_CHECKED_POWER=1 EXO_R228_PROFILE7_LAB=1[0m
+2026-12-18T00:12:41.6757061Z [36;1mtest "$(stat -c %s output/nyx.bin)" = 809557[0m
+2026-12-18T00:12:41.6757564Z [36;1mecho '8bed429637da35475992f28c14cc54692ad3d9e2663dd2cc0f0272112ec1df9b  output/nyx.bin' | sha256sum -c -[0m
+2026-12-18T00:12:41.6758178Z shell: bash --noprofile --norc -e -o pipefail {0}
+2026-12-18T00:12:41.6758445Z ##[endgroup]
+2026-12-18T00:12:54.9227279Z --------------------------------------
+2026-12-18T00:12:54.9247522Z Nyx size: 800317 Bytes
+2026-12-18T00:12:54.9258311Z --------------------------------------
+2026-12-18T00:12:54.9258851Z make: Leaving directory '/__w/exoboot/exoboot/nyx'
+2026-12-18T00:12:54.9299884Z output/nyx.bin: OK
+2026-12-18T00:12:54.9308810Z make: Entering directory '/__w/exoboot/exoboot/nyx'
+2026-12-18T00:12:55.1917619Z make: Leaving directory '/__w/exoboot/exoboot/nyx'
+2026-12-18T00:13:08.3427233Z --------------------------------------
+2026-12-18T00:13:08.3448367Z Nyx size: 809557 Bytes
+2026-12-18T00:13:08.3458968Z --------------------------------------
+2026-12-18T00:13:08.3460888Z make: Leaving directory '/__w/exoboot/exoboot/nyx'
+2026-12-18T00:13:08.3500306Z output/nyx.bin: OK
+2026-12-18T00:13:08.3636741Z Post job cleanup.
+2026-12-18T00:13:08.3643963Z ##[command]/usr/bin/docker exec  533269639ac767e05439351fdb41ff91ca8b87ab252c62e17b1ae01168a9beee sh -c "cat /etc/*release | grep ^ID"

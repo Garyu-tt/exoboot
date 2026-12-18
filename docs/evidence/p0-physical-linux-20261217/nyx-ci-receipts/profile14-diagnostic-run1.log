@@ -1,0 +1,305 @@
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/start.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/exception_handlers.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/nyx.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/heap.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/gfx.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/gui.o
+In file included from ./nyx_gui/frontend/registry/zephyr_native_caps.h:5,
+                 from ./nyx_gui/frontend/registry/zephyr_builtins.h:5,
+                 from ./nyx_gui/frontend/gui.c:3064:
+./nyx_gui/frontend/registry/../../../../exoboot/core/zephyr_capabilities.h: In function 'exo_zcap_publish':
+./nyx_gui/frontend/registry/../../../../exoboot/core/zephyr_capabilities.h:81:13: warning: comparison is always false due to limited range of data type [-Wtype-limits]
+   81 |        state<EXO_ZCAP_UNKNOWN||state>EXO_ZCAP_FAULT)return -1;
+      |             ^
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/gui_info.o
+./nyx_gui/frontend/gui.c: At top level:
+./nyx_gui/frontend/gui.c:2230:13: warning: '_create_text_button' defined but not used [-Wunused-function]
+ 2230 | static void _create_text_button(lv_theme_t *th, lv_obj_t *parent, lv_obj_t *btn, const char *btn_name, lv_action_t action)
+      |             ^~~~~~~~~~~~~~~~~~~
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/gui_tools.o
+./nyx_gui/frontend/gui_tools.c:39:18: warning: '_create_container' defined but not used [-Wunused-function]
+   39 | static lv_obj_t *_create_container(lv_obj_t *parent)
+      |                  ^~~~~~~~~~~~~~~~~
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/gui_options.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/gui_emmc_tools.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/gui_emummc_tools.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/gui_tools_partition_manager.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/fe_emummc_tools.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/fe_emmc_tools.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/exo_modal.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/exo_operation.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/vector_cache.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/zephyr_view.o
+In file included from ../design/exoboot-ui-r02/native/../../../exoboot/core/zephyr_runtime.h:5,
+                 from ../design/exoboot-ui-r02/native/zephyr_view.h:5,
+                 from ../design/exoboot-ui-r02/native/zephyr_view.c:2:
+../design/exoboot-ui-r02/native/../../../exoboot/core/zephyr_capabilities.h: In function 'exo_zcap_publish':
+../design/exoboot-ui-r02/native/../../../exoboot/core/zephyr_capabilities.h:81:13: warning: comparison is always false due to limited range of data type [-Wtype-limits]
+   81 |        state<EXO_ZCAP_UNKNOWN||state>EXO_ZCAP_FAULT)return -1;
+      |             ^
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/interface_owner.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/shared_navigation.o
+./nyx_gui/frontend/shared_navigation.c: In function 'integer_text':
+./nyx_gui/frontend/shared_navigation.c:42:5: warning: this 'while' clause does not guard... [-Wmisleading-indentation]
+   42 |     while (count) out[at++]=reversed[--count];out[at]=0;
+      |     ^~~~~
+./nyx_gui/frontend/shared_navigation.c:42:47: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'while'
+   42 |     while (count) out[at++]=reversed[--count];out[at]=0;
+      |                                               ^~~
+./nyx_gui/frontend/shared_navigation.c: In function 'restore_scroll':
+./nyx_gui/frontend/shared_navigation.c:113:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  113 |     if (max_x<0) max_x=0;if (max_y<0) max_y=0;
+      |     ^~
+./nyx_gui/frontend/shared_navigation.c:113:26: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  113 |     if (max_x<0) max_x=0;if (max_y<0) max_y=0;
+      |                          ^~
+./nyx_gui/frontend/shared_navigation.c:114:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  114 |     if (x<0) x=0;if (x>max_x) x=max_x;
+      |     ^~
+./nyx_gui/frontend/shared_navigation.c:114:18: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  114 |     if (x<0) x=0;if (x>max_x) x=max_x;
+      |                  ^~
+./nyx_gui/frontend/shared_navigation.c:115:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  115 |     if (y<0) y=0;if (y>max_y) y=max_y;
+      |     ^~
+./nyx_gui/frontend/shared_navigation.c:115:18: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  115 |     if (y<0) y=0;if (y>max_y) y=max_y;
+      |                  ^~
+./nyx_gui/frontend/shared_navigation.c: In function 'refresh_rows':
+./nyx_gui/frontend/shared_navigation.c:299:5: warning: this 'else' clause does not guard... [-Wmisleading-indentation]
+  299 |     else s_printf(range,"No child functions");label(shell.range,range);
+      |     ^~~~
+./nyx_gui/frontend/shared_navigation.c:299:47: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'else'
+  299 |     else s_printf(range,"No child functions");label(shell.range,range);
+      |                                               ^~~~~
+./nyx_gui/frontend/shared_navigation.c: In function 'exo_shared_nav_attach':
+./nyx_gui/frontend/shared_navigation.c:453:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  453 |     if (!action_label) goto failed;label(action_label,"Open original Theme Editor");
+      |     ^~
+./nyx_gui/frontend/shared_navigation.c:453:36: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  453 |     if (!action_label) goto failed;label(action_label,"Open original Theme Editor");
+      |                                    ^~~~~
+./nyx_gui/frontend/shared_navigation.c: In function 'exo_shared_nav_move':
+./nyx_gui/frontend/shared_navigation.c:540:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  540 |     if (!target) return false;*target=NULL;
+      |     ^~
+./nyx_gui/frontend/shared_navigation.c:540:31: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  540 |     if (!target) return false;*target=NULL;
+      |                               ^
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/exui_core.o
+../exoboot/interface/core.c: In function 'exui_children':
+../exoboot/interface/core.c:196:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  196 |     if(total)*total=found;return written;
+      |     ^~
+../exoboot/interface/core.c:196:27: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  196 |     if(total)*total=found;return written;
+      |                           ^~~~~~
+../exoboot/interface/core.c: In function 'exui_router_init':
+../exoboot/interface/core.c:211:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  211 |     if(!n)return;memset(n,0,sizeof(*n));n->abi=EXUI_ABI;n->current=EXUI_NONE;
+      |     ^~
+../exoboot/interface/core.c:211:18: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  211 |     if(!n)return;memset(n,0,sizeof(*n));n->abi=EXUI_ABI;n->current=EXUI_NONE;
+      |                  ^~~~~~
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/exui_catalog.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/exui_theme.o
+../exoboot/interface/theme.c: In function 'exui_theme_encode':
+../exoboot/interface/theme.c:247:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  247 |     if(written)*written=0;if(!written||!out||validate_values(values)!=EXUI_OK)return EXUI_INVALID;
+      |     ^~
+../exoboot/interface/theme.c:247:27: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  247 |     if(written)*written=0;if(!written||!out||validate_values(values)!=EXUI_OK)return EXUI_INVALID;
+      |                           ^~
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/exui_wire.o
+../exoboot/interface/wire.c: In function 'exui_wire_decode':
+../exoboot/interface/wire.c:193:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  193 |         if(length<20)return EXUI_INVALID;result.event_count=r32(in+16);used=20;
+      |         ^~
+../exoboot/interface/wire.c:193:42: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  193 |         if(length<20)return EXUI_INVALID;result.event_count=r32(in+16);used=20;
+      |                                          ^~~~~~
+../exoboot/interface/wire.c:211:5: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  211 |     if(used!=length)return EXUI_INVALID;*reply=result;return EXUI_OK;
+      |     ^~
+../exoboot/interface/wire.c:211:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  211 |     if(used!=length)return EXUI_INVALID;*reply=result;return EXUI_OK;
+      |                                         ^
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/exui_setup_catalog.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/exui_zephyr_interface.o
+In file included from ../exoboot/core/zephyr_runtime.h:5,
+                 from ../exoboot/interface/zephyr_interface.c:4:
+../exoboot/core/zephyr_capabilities.h: In function 'exo_zcap_publish':
+../exoboot/core/zephyr_capabilities.h:81:13: warning: comparison is always false due to limited range of data type [-Wtype-limits]
+   81 |        state<EXO_ZCAP_UNKNOWN||state>EXO_ZCAP_FAULT)return -1;
+      |             ^
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/actmon.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/bpmp.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/ccplex.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/clock.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/di.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/vic.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/i2c.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/irq.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/timer.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/gpio.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/pinmux.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/pmc.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/se.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/smmu.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/tsec.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/uart.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/fuse.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/kfuse.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/mc.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/sdram.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/minerva.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/ramdisk.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/sdmmc.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/sdmmc_driver.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/emmc.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/sd.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/nx_emmc_bis.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/bm92t36.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/bq24193.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/max17050.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/max7762x.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/max77620-rtc.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/regulator_5v.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/touch.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/joycon.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/tmp451.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/fan.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/usbd.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/xusbd.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/usb_descriptors.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/usb_gadget_ums.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/usb_gadget_hid.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/usb_gadget_exr.o
+../bdk/usb/usb_gadget_exr.c: In function 'exo_usb_command_session':
+../bdk/usb/usb_gadget_exr.c:225:17: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  225 |                 if(allocation)free(allocation);allocation=NULL;staged=NULL;size=received=slot=0;break;
+      |                 ^~
+../bdk/usb/usb_gadget_exr.c:225:48: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  225 |                 if(allocation)free(allocation);allocation=NULL;staged=NULL;size=received=slot=0;break;
+      |                                                ^~~~~~~~~~
+../bdk/usb/usb_gadget_exr.c:227:17: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  227 |                 if(allocation)free(allocation);allocation=NULL;staged=NULL;size=received=slot=0;break;
+      |                 ^~
+../bdk/usb/usb_gadget_exr.c:227:48: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  227 |                 if(allocation)free(allocation);allocation=NULL;staged=NULL;size=received=slot=0;break;
+      |                                                ^~~~~~~~~~
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/hw_init.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_wlan.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_pcie.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_wlan_platform.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_fullmac.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_nvram.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_fw_bundle.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_fw_manifest.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_wlan_capture.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_pcie_config.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_pcie_afi.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_pcie_resource.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_pcie_bdk.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_pcie_phy.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_pcie_power.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_pcie_power_bdk.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_pcie_handoff.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/btn.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/dirlist.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/ianos.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/ini.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/util.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/config.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/sprintf.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/hos.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/pkg1.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/pkg2.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/diskio.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/ff.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/ffunicode.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/ffsystem.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/elfload.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/elfreloc_arm.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/blz.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lz4.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_group.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_indev.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_obj.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_refr.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_style.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_vdb.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_draw.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_draw_rbasic.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_draw_vbasic.o
+../bdk/libs/lvgl/lv_draw/lv_draw_vbasic.c: In function 'lv_vfill':
+../bdk/libs/lvgl/lv_draw/lv_draw_vbasic.c:146:18: warning: variable 'vdb_buf_tmp' set but not used [-Wunused-but-set-variable=]
+  146 |     lv_color_t * vdb_buf_tmp = vdb_p->buf;
+      |                  ^~~~~~~~~~~
+../bdk/libs/lvgl/lv_draw/lv_draw_vbasic.c: In function 'lv_vletter':
+../bdk/libs/lvgl/lv_draw/lv_draw_vbasic.c:309:13: warning: variable 'width_byte_scr' set but not used [-Wunused-but-set-variable=]
+  309 |     uint8_t width_byte_scr = letter_w >> 3;      /*Width in bytes (on the screen finally) (e.g. w = 11 -> 2 bytes wide)*/
+      |             ^~~~~~~~~~~~~~
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_draw_arc.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_draw_img.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_draw_label.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_draw_line.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_draw_rect.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_draw_triangle.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_hal_disp.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_hal_indev.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_hal_tick.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/interui_20.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/interui_30.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/ubuntu_mono.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/hekate_symbol_20.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/hekate_symbol_30.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/hekate_symbol_120.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_font_builtin.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_anim.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_area.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_circ.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_color.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_font.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_ll.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_math.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_mem.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_task.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_txt.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_gc.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_bar.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_btn.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_btnm.o
+../bdk/libs/lvgl/lv_objx/lv_btnm.c: In function 'lv_btnm_set_map':
+../bdk/libs/lvgl/lv_objx/lv_btnm.c:182:14: warning: variable 'i_tot' set but not used [-Wunused-but-set-variable=]
+  182 |     uint16_t i_tot = 0;     /*Act. index in the str map*/
+      |              ^~~~~
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_cb.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_cont.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_ddlist.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_img.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_label.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_line.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_list.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_lmeter.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_mbox.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_page.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_roller.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_slider.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_sw.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_tabview.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_ta.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_win.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_log.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_imgbtn.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_theme.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/lv_theme_hekate.o
+Building ../build/p0-ci-47862dbe/profile14-diagnostic-run1/meapi_linux_direct14_assets.o
+[100%] Linking nyx.elf[K/srv/mirbi/memory/projects/exoboot-companion-20261217-3eb8805d/deps/devkitpro-20260610/opt/devkitpro/devkitARM/arm-none-eabi/bin/ld: warning: ../build/p0-ci-47862dbe/profile14-diagnostic-run1/nyx.elf has a LOAD segment with RWX permissions
+
+nyx was built with the following flags:
+CFLAGS:  -march=armv4t -mtune=arm7tdmi -mthumb-interwork -Wall -Wsign-compare -Wtype-limits -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -O2 -g -gdwarf-4 -nostdlib -ffunction-sections -fdata-sections -fomit-frame-pointer -std=gnu11 -DNYX_LOAD_ADDR=0x81000000 -DNYX_MAGIC=0x43544347  -DNYX_VER_MJ=1 -DNYX_VER_MN=9 -DNYX_VER_HF=5 -DNYX_VER_RL=0 -DBDK_MINERVA_CFG_FROM_RAM -DBDK_HW_EXTRA_DEINIT -DBDK_SDMMC_EXTRA_PRINT -DEXO_PCIE_POWER_BDK -DEXO_AB_TRIAL_HOLD -DEXO_CCPLEX_CHECKED_POWER -DEXO_R228_PROFILE14_LAB -DEXO_R228_PROFILE14_DIAGNOSTIC -DEXO_BPMP_P0_OBSERVER -DGFX_INC='../nyx/nyx_gui/gfx/gfx.h' -DFFCFG_INC='../nyx/nyx_gui/libs/fatfs/ffconf.h'
+LDFLAGS: -march=armv4t -mtune=arm7tdmi -mthumb-interwork -Wall -Wsign-compare -Wtype-limits -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -nostartfiles -lgcc -Wl,--nmagic,--gc-sections -Xlinker --defsym=NYX_LOAD_ADDR=0x81000000 -Xlinker -Map -Xlinker ../build/p0-ci-47862dbe/profile14-diagnostic-run1/nyx.map
+--------------------------------------
+Nyx size: 824845 Bytes
+--------------------------------------

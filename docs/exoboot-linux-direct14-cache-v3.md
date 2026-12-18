@@ -1,8 +1,33 @@
 # Profile 14 cache/MMU diagnostic v3.1
 
-## Current integration build receipt
+## P0 source build receipt
 
-The current CI Nyx pin comes from source
+The current CI firmware pin is measured from P0 source
+`47862dbe3d097b8d97ebcf8e74e0f42cfa801fab` with devkitARM GCC 16.1.0.
+Only documents changed after the shared trial-policy source change `0bc47633`.
+The [P0 receipt correction](evidence/p0-physical-linux-20261217/nyx-ci-receipts/README.md)
+preserves the original CI failure, reused completed CI builds, exact arguments,
+toolchain hashes and the separate clean-build ledger.
+
+| Configuration | Nyx bytes | SHA-256 |
+| --- | ---: | --- |
+| Profile 14 cache/MMU v3.1, legacy trial policy | 824965 | `9a77de0020653ae16886865e36d6758a723576443de5b25d4541a61b9393aca8` |
+
+Two fresh isolated builds produced identical BIN and ELF files. Their exact
+logs, 23 existing warnings per build, and the three passing affected source
+checks are retained in the P0 receipt directory.
+
+This is the existing CI configuration with `EXO_R228_PROFILE14_TRIAL_B`
+omitted. It is build-only and does not authorize changing working slot A.
+The optional protected-A/trial-B image has a different receipt. Runtime
+digest, authentication, CPU/cache/thermal checks and non-confirming trial hold
+retain their existing contracts. The historical deployment directions below
+describe the older trial-A qualification; the current owner requires working A
+and the common IPL to remain unchanged.
+
+## Historical B130 integration build receipt
+
+The B130 integration CI Nyx pin came from source
 `8ecee23e1cfec7d658bda75b9b80017c62e6e3f6`, built with devkitARM GCC 16.1.0.
 The [final build ledger](evidence/b130-takeover-20261217/nyx-final-builds.json)
 records the exact arguments, tool hashes, artifacts and warnings.
