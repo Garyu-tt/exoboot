@@ -1,0 +1,182 @@
+{
+  "project": "exoboot",
+  "snapshot_date": "2026-12-18",
+  "svg_regeneration_identical": true,
+  "svg_xml_valid": true,
+  "external_references_or_scripts": false,
+  "visual_review": [
+    "dark and light banners",
+    "dark and light architecture diagrams",
+    "instruction schematic where applicable",
+    "S27 ecosystem diagram",
+    "social preview",
+    "24, 32 and 64 pixel marks on both theme backgrounds"
+  ],
+  "assets": [
+    {
+      "file": "docs/assets/brand/ecosystem-dark.png",
+      "bytes": 193923,
+      "sha256": "818a4be819da6864a98cacf1045da185a0ea1f543b2fe17756e090d88d90ec76",
+      "png_dimensions": [
+        1440,
+        848
+      ]
+    },
+    {
+      "file": "docs/assets/brand/ecosystem-dark.svg",
+      "bytes": 295707,
+      "sha256": "2b48ca93d16e40ee255da88f3b920fd1cbfe4ca1133cb3ee1beac41eec665fd1",
+      "svg_dimensions": [
+        "1440",
+        "848"
+      ]
+    },
+    {
+      "file": "docs/assets/brand/ecosystem-light.png",
+      "bytes": 191966,
+      "sha256": "f5bd7b76ae8124b5743266c2cce08b35c309c49fb5c9aea3671d7a52bef29e58",
+      "png_dimensions": [
+        1440,
+        848
+      ]
+    },
+    {
+      "file": "docs/assets/brand/ecosystem-light.svg",
+      "bytes": 295707,
+      "sha256": "cce89e44a930a959bbbf05f05bca426dd7852bf2f0720d7002248aefb4653f33",
+      "svg_dimensions": [
+        "1440",
+        "848"
+      ]
+    },
+    {
+      "file": "docs/assets/brand/exoboot-architecture-dark.png",
+      "bytes": 206946,
+      "sha256": "07bdbced0f0dfb0cd536476003b747389c525a93b46970acfedd94051bdd4bdd",
+      "png_dimensions": [
+        1440,
+        832
+      ]
+    },
+    {
+      "file": "docs/assets/brand/exoboot-architecture-dark.svg",
+      "bytes": 329313,
+      "sha256": "714a4424f4a618450dba76aaffbbf99ed854224ad49d0af658a8fcf33e9085ca",
+      "svg_dimensions": [
+        "1440",
+        "832"
+      ]
+    },
+    {
+      "file": "docs/assets/brand/exoboot-architecture-light.png",
+      "bytes": 205565,
+      "sha256": "2e69e34c3f86f0c65c22b62d8abee28446331872bf8d85922344c9e3b63a6a6f",
+      "png_dimensions": [
+        1440,
+        832
+      ]
+    },
+    {
+      "file": "docs/assets/brand/exoboot-architecture-light.svg",
+      "bytes": 329313,
+      "sha256": "708df5971055b9ed28d0059fe1afe683a0ecb14c4d9996526cb1056ae0a02c00",
+      "svg_dimensions": [
+        "1440",
+        "832"
+      ]
+    },
+    {
+      "file": "docs/assets/brand/exoboot-banner-dark.png",
+      "bytes": 54721,
+      "sha256": "146e2ca6dbad6ef5471a25eee27315c61e20657b1413f52e2cca12d2173e5571",
+      "png_dimensions": [
+        1600,
+        480
+      ]
+    },
+    {
+      "file": "docs/assets/brand/exoboot-banner-dark.svg",
+      "bytes": 38077,
+      "sha256": "781fca39495fa453a88d049dbf11ab38e80b17787f8394d71439b7c81f077e88",
+      "svg_dimensions": [
+        "1600",
+        "480"
+      ]
+    },
+    {
+      "file": "docs/assets/brand/exoboot-banner-light.png",
+      "bytes": 54369,
+      "sha256": "c031cb6935539185d26719fbde98b359069a4b1aad13f3c572a80556ae10a63c",
+      "png_dimensions": [
+        1600,
+        480
+      ]
+    },
+    {
+      "file": "docs/assets/brand/exoboot-banner-light.svg",
+      "bytes": 38077,
+      "sha256": "1bba3e40fee2a983618aee16b21eff77f98a1327432c609dbd5933754282a7e1",
+      "svg_dimensions": [
+        "1600",
+        "480"
+      ]
+    },
+    {
+      "file": "docs/assets/brand/exoboot-logo-dark.svg",
+      "bytes": 404,
+      "sha256": "4c7200f755975e7ae9f1ec58c0c9989a6a8dba0c3de6b0eac3795a3ce657ab33",
+      "svg_dimensions": [
+        "512",
+        "512"
+      ]
+    },
+    {
+      "file": "docs/assets/brand/exoboot-logo-light.svg",
+      "bytes": 404,
+      "sha256": "879ef3e51c9c224c161281becda16cc6b85d11e2c36576f88ba66cc776a1bad7",
+      "svg_dimensions": [
+        "512",
+        "512"
+      ]
+    },
+    {
+      "file": "docs/assets/brand/exoboot-logo-mono.svg",
+      "bytes": 404,
+      "sha256": "cef422590d82257d8b1424cbd53ae2b688cc19041f3c19e3e4f5ba6e9776217e",
+      "svg_dimensions": [
+        "512",
+        "512"
+      ]
+    },
+    {
+      "file": "docs/assets/brand/exoboot-social.png",
+      "bytes": 59239,
+      "sha256": "6aa53c5e04ad2c92f32dba030efb68a13fbbba7a95b349ef5f23f45457ec16ba",
+      "png_dimensions": [
+        1280,
+        640
+      ]
+    },
+    {
+      "file": "docs/assets/brand/exoboot-social.svg",
+      "bytes": 47341,
+      "sha256": "9c3260593383e7bc23bc040a6d83000d16b37fcefeae9b6efe31bdcc2a72669b",
+      "svg_dimensions": [
+        "1280",
+        "640"
+      ]
+    }
+  ],
+  "shared_source_identical": true,
+  "shared_ecosystem_graphics_identical": true,
+  "shared_source_sha256": {
+    "generate.py": "25551a6e529b77d279f102ba8665479e3db06393003e0f87d3cb9bd523517123",
+    "README.md": "2219008ac6a554492d45e62cf71c4acd41241cd780fe6fa1bcf49051ea26d0b8",
+    "tokens.json": "a512187100bafdad26c7cfbac7febfef63488c8ce80fe759aab2711117ca8ae9",
+    "FONT-LICENSE.txt": "749aca05078664ce682dce1b1b10096ac397cb088c1a6df4e1bb56f0092a9272",
+    "fonts/OFL.txt": "749aca05078664ce682dce1b1b10096ac397cb088c1a6df4e1bb56f0092a9272",
+    "fonts/WorkSans_400Regular.ttf": "e67985a843df0d3cdee51a3d0f329eb1774a344ad9ff0c9ab923751f1577e2a4",
+    "fonts/WorkSans_700Bold.ttf": "240d125fc9f8561363dc1ea3f513501253bd70942f41468f48f0b0cafb0c82e2",
+    "ASSET_NOTICES.md": "fb16d57b9eb6abf1d54ec3cc6ce31455820a9403fd8fc8bcbca98bf38dce02fb"
+  }
+}
