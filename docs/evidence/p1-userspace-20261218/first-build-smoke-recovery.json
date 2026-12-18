@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/usr/sbin/chroot",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743/host-root",
+    "/usr/bin/p1-userspace"
+  ],
+  "exit_code": 0,
+  "seconds": 0.004995482042431831,
+  "log_sha256": "90e7a18abad06dab522335d640cad2eea67920e4c033625fc23af042147d7eea",
+  "scope": "native x86_64 Linux host only; exact packaged PT_INTERP and libc; no guest or physical execution",
+  "recovery_reason": "build script PATH omitted /usr/sbin; chroot executable now addressed by absolute path"
+}
+

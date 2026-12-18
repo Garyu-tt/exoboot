@@ -1,0 +1,118 @@
+{
+  "schema": "p1-stock-desktop-delivery-v1",
+  "start_utc": "2026-12-18T07:45:07.882694+00:00",
+  "source_preparation_receipt": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/result.json",
+  "source_preparation_receipt_sha256": "72f45c397e80bd39c53c3910b0660492f02b68e7cc9c3ee1ac101e89f86c0c2b",
+  "guest_source_changes": [],
+  "physical_operations": false,
+  "compression": {
+    "format": "gzip",
+    "level": 1,
+    "mtime": 0,
+    "filename": ""
+  },
+  "raw_image": {
+    "name": "ubuntu-desktop.ext4",
+    "bytes": 3221225472,
+    "sha256": "32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202"
+  },
+  "source_identities": {
+    "image": {
+      "source": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/ubuntu-desktop.ext4",
+      "before": {
+        "st_dev": 2048,
+        "st_ino": 8068964,
+        "st_mode": 33152,
+        "st_size": 3221225472,
+        "st_mtime_ns": 1797575020996721555,
+        "st_ctime_ns": 1797575020996721555
+      },
+      "after": {
+        "st_dev": 2048,
+        "st_ino": 8068964,
+        "st_mode": 33152,
+        "st_size": 3221225472,
+        "st_mtime_ns": 1797575020996721555,
+        "st_ctime_ns": 1797575020996721555
+      },
+      "bytes": 3221225472,
+      "sha256": "32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202",
+      "identity_unchanged": true,
+      "hash_and_gzip_same_read_pass": true
+    },
+    "kernel": {
+      "source": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/rootfs/boot/vmlinuz-6.8.0-151-generic",
+      "before": {
+        "st_dev": 2048,
+        "st_ino": 8068836,
+        "st_mode": 33152,
+        "st_size": 15128968,
+        "st_mtime_ns": 1794357836000000000,
+        "st_ctime_ns": 1797574857272465908
+      },
+      "after": {
+        "st_dev": 2048,
+        "st_ino": 8068836,
+        "st_mode": 33152,
+        "st_size": 15128968,
+        "st_mtime_ns": 1794357836000000000,
+        "st_ctime_ns": 1797574857272465908
+      },
+      "bytes": 15128968,
+      "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+      "identity_unchanged": true
+    },
+    "initrd": {
+      "source": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/rootfs/boot/initrd.img-6.8.0-151-generic",
+      "before": {
+        "st_dev": 2048,
+        "st_ino": 8068841,
+        "st_mode": 33188,
+        "st_size": 19657493,
+        "st_mtime_ns": 1797574724956289193,
+        "st_ctime_ns": 1797574857296465943
+      },
+      "after": {
+        "st_dev": 2048,
+        "st_ino": 8068841,
+        "st_mode": 33188,
+        "st_size": 19657493,
+        "st_mtime_ns": 1797574724956289193,
+        "st_ctime_ns": 1797574857296465943
+      },
+      "bytes": 19657493,
+      "sha256": "6877e6f862d7812c061b192add26ac849f6bd8ed00d15eececda9ba590d35863",
+      "identity_unchanged": true
+    }
+  },
+  "artifacts": [
+    {
+      "name": "ubuntu-desktop.ext4.gz",
+      "bytes": 735428534,
+      "sha256": "17af37c646cbf2f26e4d00d2c62627544e97539cd3aba024cde6a6e51f9918c4"
+    },
+    {
+      "name": "vmlinuz-6.8.0-151-generic",
+      "bytes": 15128968,
+      "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+    },
+    {
+      "name": "initrd.img-6.8.0-151-generic",
+      "bytes": 19657493,
+      "sha256": "6877e6f862d7812c061b192add26ac849f6bd8ed00d15eececda9ba590d35863"
+    },
+    {
+      "name": "README.md",
+      "bytes": 1515,
+      "sha256": "6d4a12ca6ef7029479cb85bc98cd5995b36f3c45eb683157ac95af4b8fd24fcb"
+    },
+    {
+      "name": "receive_windows.py",
+      "bytes": 7874,
+      "sha256": "a8a41a6002ebe373dfc421d11c0118476d104de316ff259cbc4bfabeeb40c5c9"
+    }
+  ],
+  "elapsed_seconds": 67.56683905096725,
+  "end_utc": "2026-12-18T07:46:15.449531+00:00",
+  "status": "SOURCE_VERIFIED_AND_PACKAGE_SEALED"
+}

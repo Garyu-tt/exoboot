@@ -1,0 +1,81 @@
+{
+  "purpose": "P1 isolated VirtIO-blk ext4 read/write/remount probe before Alpine APK",
+  "physical_execution": false,
+  "guest_input_commands_sent": [],
+  "block_probe_nonce": "257a604bd141a8620188ca8c9b4e96f5",
+  "disk_before_sha256": "aa09d16805e6f39f58965c0af3e2cb3020889d4eb0e27cbc72c20ae1fd30d44c",
+  "source_commit": "dd695d8ac60fc93ca94a46e33f37c0f932e13420",
+  "source_tree": "3c2b0529cac1fe59c143c6001c822b3bfd472ecb",
+  "binary_sha256": "f83ec7cb3386fd5a8c0edb2225ce1d6f843f48a11c19cf5e0d58c08250403271",
+  "command": [
+    "/usr/bin/timeout",
+    "-s",
+    "TERM",
+    "-k",
+    "5",
+    "600",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-alpine-movd-a6a743/source/build/ld16-reference",
+    "/srv/mirbi/memory/projects/p1-a6a743/kernel-01/build/arch/x86/boot/bzImage",
+    "/srv/mirbi/memory/projects/p1-a6a743/alpine-rootfs-05-block/initramfs-p1-alpine-3.25.1-x86_64.cpio.gz",
+    "1536",
+    "3200000000",
+    "reference",
+    "--profile16",
+    "--max-calls=440000",
+    "--progress=4000000",
+    "--serial-stdin",
+    "--disk-rw=/srv/mirbi/memory/projects/p1-a6a743/alpine-rootfs-05-block/virtio-block-dd695d8.ext4",
+    "--cmdline=console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable"
+  ],
+  "mem_available_bytes_before": 13201612800,
+  "cgroup_before": {
+    "system.slice/mirbi-infra.service": {
+      "memory_max": "max",
+      "memory_current": 14193819648
+    },
+    "system.slice": {
+      "memory_max": "max",
+      "memory_current": 15913607168
+    }
+  },
+  "rlimit_as_bytes": 4294967296,
+  "nice_increment": 10,
+  "start_utc": "2026-12-18T04:21:38Z",
+  "start_host_uptime": "1761559.44 54654443.84",
+  "timeout_pid": 2249388,
+  "timeout_proc_starttime": "176155944",
+  "completion_markers": [
+    "P1:ALPINE devtmpfs-mounted",
+    "P1BLK-BEGIN:257a604bd141a8620188ca8c9b4e96f5",
+    "P1BLK-INPUT:257a604bd141a8620188ca8c9b4e96f5 value=197",
+    "P1BLK-READBACK:257a604bd141a8620188ca8c9b4e96f5\n610\n",
+    "f914a3811284ffbf907a3ecc99897e430c8f401b200c67643561f3cff73e50ea  /mnt/p1/result-257a604bd141a8620188ca8c9b4e96f5.txt",
+    "P1BLK-END:257a604bd141a8620188ca8c9b4e96f5",
+    "P1:ALPINE block-exit=0",
+    "P1:ALPINE release-exit=0",
+    "P1:ALPINE uname-exit=0",
+    "P1:ALPINE apk-version-exit=0",
+    "P1:ALPINE installed-packages-exit=0",
+    "P1:ALPINE local-userspace PASS",
+    "skrillex-alpine#"
+  ],
+  "completion_triggered_stop": false,
+  "exit_code": 3,
+  "elapsed_seconds": 253.097445,
+  "end_host_uptime": "1761812.53 54661652.98",
+  "child_user_seconds": 252.035351,
+  "child_system_seconds": 0.22936199999999998,
+  "child_max_rss_kib": 65048,
+  "guest_init_acceptance_claim": false,
+  "qualification": "Existing reference engine on hosted x86_64, not Switch native execution. GNU timeout may report 124 at its wall limit; that is not physical raw 143. No guest commands are supplied.",
+  "artifacts": {
+    "serial.log": {
+      "bytes": 7659,
+      "sha256": "b8411a534aeba3e9746780ce365741276913e97a8e57fe495700e75986b6c8a5"
+    },
+    "runner.log": {
+      "bytes": 6155,
+      "sha256": "b7af298132f3dafaa8577fac1fc7a3245f584e38cbed54f8f5c03b775efffff0"
+    }
+  }
+}

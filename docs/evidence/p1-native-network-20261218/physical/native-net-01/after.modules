@@ -1,0 +1,5 @@
+brcmfmac 223556 0 - Live 0xffffff80011a8000
+brcmutil 11339 1 brcmfmac, Live 0xffffff80011a1000
+tegra_udrm 8654 0 - Live 0xffffff800119a000
+joycon_serdev 38523 0 - Live 0xffffff800118b000
+nvgpu 1546033 0 - Live 0xffffff8000fa0000

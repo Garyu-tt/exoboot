@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "/usr/bin/sftp",
+    "-F",
+    "/dev/null",
+    "-i",
+    "/home/mirbi/.ssh/mirbi_laptop_bridge",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "UpdateHostKeys=no",
+    "-o",
+    "UserKnownHostsFile=/home/mirbi/.ssh/known_hosts",
+    "-o",
+    "ConnectTimeout=8",
+    "-b",
+    "/srv/mirbi/memory/projects/p1-a6a743/stock-desktop-delivery-01/receiver-v2/sftp.batch",
+    "mIrbI@10.0.0.2"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 1.0972743018064648,
+  "end_utc": "2026-12-18T07:51:38.731639+00:00",
+  "source_sha256": "8dde73a4a46d4facf991cbfdb706b0ecebcb2e6d1f6374e8f8358e36cac63671",
+  "bytes": 8971,
+  "wall_bound_seconds": 20,
+  "destination": "/C:/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-stock-ubuntu-desktop-a6a743-v1/receiver-v2"
+}

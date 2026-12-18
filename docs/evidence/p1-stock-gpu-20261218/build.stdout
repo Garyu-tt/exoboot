@@ -1,0 +1,85 @@
+{
+  "schema": "p1-original-kernel-gpu-module-diagnostic-v1",
+  "nonce": "fefe3f0326dd25d039414c1ab922d3ee",
+  "kernel": {
+    "file": "vmlinuz-6.8.0-151-generic",
+    "bytes": 15128968,
+    "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+    "modified": false
+  },
+  "module_package": {
+    "file": "linux-modules-6.8.0-151-generic_6.8.0-151.151_amd64.deb",
+    "bytes": 39393472,
+    "sha256": "b1784b7a049c8b1841bcb464bb2b8d101a0c265bf2263059d815bef1f4aed91a",
+    "modified": false
+  },
+  "module_load_order": [
+    {
+      "package_member": "lib/modules/6.8.0-151-generic/kernel/drivers/virtio/virtio_dma_buf.ko.zst",
+      "compressed_bytes": 2506,
+      "compressed_sha256": "868b88d80b598d2f36ff8d199a3182d3e7f1d5cdc76ed4149ef946925a0fc2fe",
+      "guest_path": "/p1/gpu-modules/virtio_dma_buf.ko",
+      "elf_bytes": 9185,
+      "elf_sha256": "3f40e2d987a37e239a680bf74b075882b4fa0a061749648dc97a089c6c333cc1",
+      "modinfo": {
+        "name": "virtio_dma_buf",
+        "vermagic": "6.8.0-151-generic SMP preempt mod_unload modversions",
+        "depends": "",
+        "srcversion": "948E819AB0475A85666144F",
+        "sig_id": "PKCS#7",
+        "sig_hashalgo": "sha512"
+      },
+      "transformation": "zstd decompression only; complete signed ELF bytes retained"
+    },
+    {
+      "package_member": "lib/modules/6.8.0-151-generic/kernel/drivers/gpu/drm/virtio/virtio-gpu.ko.zst",
+      "compressed_bytes": 48967,
+      "compressed_sha256": "81f0462f73d92d08c699a9a33a33a6f08957bbd6e7576d831b4d8c4e3f83a89a",
+      "guest_path": "/p1/gpu-modules/virtio-gpu.ko",
+      "elf_bytes": 224009,
+      "elf_sha256": "629242529fd5e8ae630ca6a07c99e81c0aeb5de06f1ce677efdbe007f3879ef5",
+      "modinfo": {
+        "name": "virtio_gpu",
+        "vermagic": "6.8.0-151-generic SMP preempt mod_unload modversions",
+        "depends": "virtio_dma_buf",
+        "srcversion": "741E8CC4BCAAF2C8D05D976",
+        "sig_id": "PKCS#7",
+        "sig_hashalgo": "sha512"
+      },
+      "transformation": "zstd decompression only; complete signed ELF bytes retained"
+    }
+  ],
+  "kernel_config_sha256": "2a95703373dff24b38861577b0cd79869e2fd7470ed532dca4ec34b37a7701b4",
+  "required_kernel_config": {
+    "CONFIG_DMA_SHARED_BUFFER": "y",
+    "CONFIG_DRM": "y",
+    "CONFIG_DRM_KMS_HELPER": "y",
+    "CONFIG_DRM_GEM_SHMEM_HELPER": "y",
+    "CONFIG_VIRTIO": "y",
+    "CONFIG_VIRTIO_MMIO": "y",
+    "CONFIG_VIRTIO_MMIO_CMDLINE_DEVICES": "y",
+    "CONFIG_DRM_VIRTIO_GPU": "m",
+    "CONFIG_VIRTIO_DMA_SHARED_BUFFER": "m"
+  },
+  "distribution": {
+    "name": "Alpine Linux 3.25.1 x86_64",
+    "source_sha256": "b1382140c8e6c1b83d2aa7a1e2f1ea96d049110e9e75f79ea64af63ec0fa5a53",
+    "members_preserved": 520,
+    "original_bytes_changed": false
+  },
+  "rescue_busybox_sha256": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333",
+  "recipe_sha256": "65866db823f3cb110d91e2cecbfa660507e05824b18b0cd1cf3f20a8bfe217db",
+  "preservation_helper_sha256": "f6d6dbe18e9c2b6c45f4df4ddd274299300dd803d45f6c0298e137d79c761592",
+  "image": {
+    "file": "initramfs-p1-stock-gpu-6.8.0-151.cpio.gz",
+    "bytes": 3896968,
+    "sha256": "59db46916350196baffae6510a08729935d31a92ac48a980bfb4c41894df7550"
+  },
+  "cpio": {
+    "bytes": 8985600,
+    "sha256": "85f563fcb97a1bbb1d412dad8fcd474f11509fc546088a1dbfa1d0a11ad909bc"
+  },
+  "scope": "Original Ubuntu kernel/module loading with original Alpine userspace and a separate diagnostic init; not a full distribution or graphics acceptance.",
+  "guest_execution": false,
+  "physical_execution": false
+}

@@ -1,0 +1,52 @@
+{
+  "purpose": "Actual NOT qword memory instruction after original MOVAPS/shift/ORPS loop",
+  "source_commit": "4466f281a25d554a53d3c187ac4c45a4cb357edd",
+  "guest_rip": "0x7f1a3591ccdd",
+  "guest_bytes": "48f757a448f757ac48f757dc48f757",
+  "retired": 416268834,
+  "calls": 89878,
+  "elf": "/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3",
+  "elf_bytes": 4997904,
+  "elf_sha256": "562391bace1db9f892b4c99fbba2d682b0035eb0374fe7e90e073c7189297c19",
+  "pattern_matches": [
+    {
+      "file_offset": 2546773,
+      "elf_vaddr": 2546773,
+      "candidate_base": "0x7f1a356af088",
+      "base_4k_aligned": false
+    },
+    {
+      "file_offset": 2546814,
+      "elf_vaddr": 2546814,
+      "candidate_base": "0x7f1a356af05f",
+      "base_4k_aligned": false
+    },
+    {
+      "file_offset": 2546909,
+      "elf_vaddr": 2546909,
+      "candidate_base": "0x7f1a356af000",
+      "base_4k_aligned": true
+    },
+    {
+      "file_offset": 2547043,
+      "elf_vaddr": 2547043,
+      "candidate_base": "0x7f1a356aef7a",
+      "base_4k_aligned": false
+    }
+  ],
+  "inferred_file_offset": 2546909,
+  "inferred_aslr_base": "0x7f1a356af000",
+  "attribution_qualification": "Four identical byte patterns exist; only one placement yields the required page-aligned load base. This is a qualified alignment inference, not a unique-byte match.",
+  "effective_address": "0x7f1a353b07e8",
+  "actual_operand_qword": null,
+  "operand_qualification": "RDI-0x5c lies before the captured forward RDI read. Its bytes were not captured; zero-filled RDI output must not be used as the operand.",
+  "neighbor_bytes": "5541564157488d7f644881ece80000004989f1488d74246448f757a448f757ac48f757dc48f757fc48f7572448f7573c4c8d3d448e130048894e744839ca725b48c1e9034c8d479c498b014d8d49084933004d8d40084883ea08498940f84883e90175e44c894e64",
+  "disassembly_command": [
+    "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/bin/objdump",
+    "-d",
+    "-Mintel",
+    "--start-address=0x26dcb0",
+    "--stop-address=0x26dd90",
+    "/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3"
+  ]
+}

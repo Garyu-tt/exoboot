@@ -1,0 +1,8 @@
+mkdir /C:/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-stock-ubuntu-desktop-a6a743-v1
+put /srv/mirbi/memory/projects/p1-a6a743/stock-desktop-delivery-01/package/ubuntu-desktop.ext4.gz /C:/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-stock-ubuntu-desktop-a6a743-v1/ubuntu-desktop.ext4.gz.partial
+put /srv/mirbi/memory/projects/p1-a6a743/stock-desktop-delivery-01/package/vmlinuz-6.8.0-151-generic /C:/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-stock-ubuntu-desktop-a6a743-v1/vmlinuz-6.8.0-151-generic.partial
+put /srv/mirbi/memory/projects/p1-a6a743/stock-desktop-delivery-01/package/initrd.img-6.8.0-151-generic /C:/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-stock-ubuntu-desktop-a6a743-v1/initrd.img-6.8.0-151-generic.partial
+put /srv/mirbi/memory/projects/p1-a6a743/stock-desktop-delivery-01/package/README.md /C:/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-stock-ubuntu-desktop-a6a743-v1/README.md.partial
+put /srv/mirbi/memory/projects/p1-a6a743/stock-desktop-delivery-01/package/receive_windows.py /C:/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-stock-ubuntu-desktop-a6a743-v1/receive_windows.py.partial
+put /srv/mirbi/memory/projects/p1-a6a743/stock-desktop-delivery-01/package/delivery-receipt.json /C:/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-stock-ubuntu-desktop-a6a743-v1/delivery-receipt.json.partial
+quit

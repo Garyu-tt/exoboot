@@ -1,0 +1,12 @@
+{
+  "schema": "p1-stock-session-preparation-summary-v1",
+  "recorded_utc": "2026-12-18T06:27:13.521675+00:00",
+  "session_result_sha256": "cdbd1eb30d9618bb5a4879bec0305ec872676c9eeea366d816c319f0c10853e6",
+  "disk_result_sha256": "72f45c397e80bd39c53c3910b0660492f02b68e7cc9c3ee1ac101e89f86c0c2b",
+  "missing_paths_count": 22516,
+  "nonmissing_verification_lines": [],
+  "qualification": "Original authenticated packages; normal SDDM user/autologin configuration; preparation only, no session acceptance in this receipt",
+  "kernel_sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+  "source_baseline_dpkg_unchanged": true,
+  "source_disk_sha256": "32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202"
+}

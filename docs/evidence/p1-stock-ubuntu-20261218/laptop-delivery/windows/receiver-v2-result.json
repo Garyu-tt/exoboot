@@ -1,0 +1,122 @@
+{
+  "schema": "p1-stock-desktop-receiver-v1",
+  "status": "VERIFIED_DELIVERY_ONLY",
+  "end_utc": "2026-12-18T07:52:38.944659+00:00",
+  "elapsed_seconds": 57.150860900001135,
+  "directory": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\p1-stock-ubuntu-desktop-a6a743-v1",
+  "manifest": {
+    "file": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\p1-stock-ubuntu-desktop-a6a743-v1\\delivery-receipt.json.partial",
+    "bytes": 3842,
+    "sha256": "58b00d906525a0a3997edefba524e42f7e4dfcc74b014b67532c07f3356a82f8",
+    "identity": {
+      "st_dev": 17194852059843831605,
+      "st_ino": 6755399442062458,
+      "st_mode": 33206,
+      "st_size": 3842,
+      "st_mtime_ns": 1797580078842013100,
+      "st_birthtime_ns": 1797580078795796300
+    }
+  },
+  "transferred_artifacts": [
+    {
+      "file": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\p1-stock-ubuntu-desktop-a6a743-v1\\ubuntu-desktop.ext4.gz.partial",
+      "bytes": 735428534,
+      "sha256": "17af37c646cbf2f26e4d00d2c62627544e97539cd3aba024cde6a6e51f9918c4",
+      "identity": {
+        "st_dev": 17194852059843831605,
+        "st_ino": 41376821577473121,
+        "st_mode": 33206,
+        "st_size": 735428534,
+        "st_mtime_ns": 1797580076193499200,
+        "st_birthtime_ns": 1797580033149528200
+      }
+    },
+    {
+      "file": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\p1-stock-ubuntu-desktop-a6a743-v1\\vmlinuz-6.8.0-151-generic.partial",
+      "bytes": 15128968,
+      "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+      "identity": {
+        "st_dev": 17194852059843831605,
+        "st_ino": 351562245912601343,
+        "st_mode": 33206,
+        "st_size": 15128968,
+        "st_mtime_ns": 1797580077148181400,
+        "st_birthtime_ns": 1797580076327226900
+      }
+    },
+    {
+      "file": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\p1-stock-ubuntu-desktop-a6a743-v1\\initrd.img-6.8.0-151-generic.partial",
+      "bytes": 19657493,
+      "sha256": "6877e6f862d7812c061b192add26ac849f6bd8ed00d15eececda9ba590d35863",
+      "identity": {
+        "st_dev": 17194852059843831605,
+        "st_ino": 188588234396980589,
+        "st_mode": 33206,
+        "st_size": 19657493,
+        "st_mtime_ns": 1797580078298448600,
+        "st_birthtime_ns": 1797580077282509800
+      }
+    },
+    {
+      "file": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\p1-stock-ubuntu-desktop-a6a743-v1\\README.md.partial",
+      "bytes": 1515,
+      "sha256": "6d4a12ca6ef7029479cb85bc98cd5995b36f3c45eb683157ac95af4b8fd24fcb",
+      "identity": {
+        "st_dev": 17194852059843831605,
+        "st_ino": 22236523161148515,
+        "st_mode": 33206,
+        "st_size": 1515,
+        "st_mtime_ns": 1797580078479708000,
+        "st_birthtime_ns": 1797580078433908200
+      }
+    },
+    {
+      "file": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\p1-stock-ubuntu-desktop-a6a743-v1\\receive_windows.py.partial",
+      "bytes": 7874,
+      "sha256": "a8a41a6002ebe373dfc421d11c0118476d104de316ff259cbc4bfabeeb40c5c9",
+      "identity": {
+        "st_dev": 17194852059843831605,
+        "st_ino": 4222124651666570,
+        "st_mode": 33206,
+        "st_size": 7874,
+        "st_mtime_ns": 1797580078661866700,
+        "st_birthtime_ns": 1797580078614533500
+      }
+    }
+  ],
+  "raw_image": {
+    "file": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\p1-stock-ubuntu-desktop-a6a743-v1\\ubuntu-desktop.ext4",
+    "bytes": 3221225472,
+    "sha256": "32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202",
+    "identity": {
+      "st_dev": 17194852059843831605,
+      "st_ino": 5629499535220375,
+      "st_mode": 33206,
+      "st_size": 3221225472,
+      "st_mtime_ns": 1797580339269179600,
+      "st_birthtime_ns": 1797580302640186900
+    }
+  },
+  "decompression_bound": 3221225472,
+  "source_sha_matches": true,
+  "written_file_reread_sha_matches": true,
+  "no_overwrite": true,
+  "atomic_rename_per_file": true,
+  "physical_operations": false,
+  "physical_boot_acceptance": false,
+  "verification_program": {
+    "file": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\p1-stock-ubuntu-desktop-a6a743-v1\\receiver-v2\\receive_windows_v2.py",
+    "bytes": 8971,
+    "sha256": "8dde73a4a46d4facf991cbfdb706b0ecebcb2e6d1f6374e8f8358e36cac63671",
+    "identity": {
+      "st_dev": 17194852059843831605,
+      "st_ino": 83598068083996593,
+      "st_mode": 33206,
+      "st_size": 8971,
+      "st_mtime_ns": 1797580298607578200,
+      "st_birthtime_ns": 1797580298562950200
+    }
+  },
+  "identity_policy": "Windows volume/file ID, mode, size, mtime and explicit birthtime; ctime path/fd semantics differ",
+  "prior_failure_preserved": "receiver-supervisor-result.json: exit 1 before decompression due path/fd ctime mismatch"
+}

@@ -1,0 +1,360 @@
+{
+  "archive_sha256": "6b4c06e82c27af9f55e93ccaabb9b655fe2d9371e7ffbf68148438a2484c4177",
+  "regular_files": [
+    {
+      "path": "virgl-preflight-01/fw-path",
+      "bytes": 108,
+      "sha256": "8b0dba9ea4584f2222bd49c7df7b6ae02a42f9d7ef46763a34d3891f7a851191"
+    },
+    {
+      "path": "virgl-preflight-01/base-sha256",
+      "bytes": 102,
+      "sha256": "c77d968ce0ace1261725ad52c75dc4fc0fa09aca23dcef637705c3a69e22c9a8"
+    },
+    {
+      "path": "virgl-preflight-01/dmesg",
+      "bytes": 60887,
+      "sha256": "d21decac9ecfe4ce0715bc1576509a19fbdab96e509107f599858d64cf6bdf78"
+    },
+    {
+      "path": "virgl-preflight-01/meminfo",
+      "bytes": 1417,
+      "sha256": "f51d7645f351d05105468f5249d15ebf9fb7adbc01fc00148943db8955738f0e"
+    },
+    {
+      "path": "virgl-preflight-01/modules",
+      "bytes": 42,
+      "sha256": "7e72958085fa05bdbfc4eec9d0037167a0e3b0ead3209de07043b22c00921d8f"
+    },
+    {
+      "path": "virgl-preflight-01/boot-id",
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    {
+      "path": "virgl-gles-01/artifacts.sha256",
+      "bytes": 444,
+      "sha256": "8ecb705907dcf345d8a440cdc8e6b527f6bfaa85a49696248fbd55e59b4f3060"
+    },
+    {
+      "path": "virgl-gles-01/dmesg-after",
+      "bytes": 64315,
+      "sha256": "cbf8d5c57a1d415ef1dbe1a8565f1e53fe4373ca97743b9ffca9c0ade47f8e1c"
+    },
+    {
+      "path": "virgl-gles-01/end",
+      "bytes": 18,
+      "sha256": "5c7c72147e6516932c1becf177f240af97f938d7c8b18720a902824200dbf543"
+    },
+    {
+      "path": "virgl-gles-01/status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "virgl-gles-01/pixels/draw-003.rgba",
+      "bytes": 16384,
+      "sha256": "1e303de1bd11f71904104f8bfaa0c42352c3e63e00db6850a156e84870eb4791"
+    },
+    {
+      "path": "virgl-gles-01/pixels/commands-007.bin",
+      "bytes": 196,
+      "sha256": "a6af42ab0b2d2be186912d9710ecf24cd602a7a32e1aab8116d3de64aec67e64"
+    },
+    {
+      "path": "virgl-gles-01/pixels/clear-003.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "virgl-gles-01/pixels/commands-006.bin",
+      "bytes": 36,
+      "sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c"
+    },
+    {
+      "path": "virgl-gles-01/pixels/draw-002.rgba",
+      "bytes": 16384,
+      "sha256": "c8a7e867c5f35b0f2c288ea14145d27b3bf869539ac90f85c524d043f6bf7930"
+    },
+    {
+      "path": "virgl-gles-01/pixels/commands-005.bin",
+      "bytes": 196,
+      "sha256": "2fc6ee0c90c1f2ef50666c664a60f2a34d9010db717096f0a87a5e23e3d29aa4"
+    },
+    {
+      "path": "virgl-gles-01/pixels/clear-002.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "virgl-gles-01/pixels/commands-004.bin",
+      "bytes": 36,
+      "sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c"
+    },
+    {
+      "path": "virgl-gles-01/pixels/draw-001.rgba",
+      "bytes": 16384,
+      "sha256": "1e303de1bd11f71904104f8bfaa0c42352c3e63e00db6850a156e84870eb4791"
+    },
+    {
+      "path": "virgl-gles-01/pixels/commands-003.bin",
+      "bytes": 196,
+      "sha256": "a6af42ab0b2d2be186912d9710ecf24cd602a7a32e1aab8116d3de64aec67e64"
+    },
+    {
+      "path": "virgl-gles-01/pixels/clear-001.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "virgl-gles-01/pixels/commands-002.bin",
+      "bytes": 36,
+      "sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c"
+    },
+    {
+      "path": "virgl-gles-01/pixels/draw-000.rgba",
+      "bytes": 16384,
+      "sha256": "c8a7e867c5f35b0f2c288ea14145d27b3bf869539ac90f85c524d043f6bf7930"
+    },
+    {
+      "path": "virgl-gles-01/pixels/commands-001.bin",
+      "bytes": 196,
+      "sha256": "2fc6ee0c90c1f2ef50666c664a60f2a34d9010db717096f0a87a5e23e3d29aa4"
+    },
+    {
+      "path": "virgl-gles-01/pixels/clear-000.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "virgl-gles-01/pixels/commands-000.bin",
+      "bytes": 604,
+      "sha256": "c14c7ca5bca3e552bacc283252b3424ead99abd60a9c46bf2912f70078259115"
+    },
+    {
+      "path": "virgl-gles-01/pixels/caps-2.bin",
+      "bytes": 1408,
+      "sha256": "cfe7198b1aafadde7158f75adbe28ff3cbe2e73ddf8c2a0228e1ba38a0357e92"
+    },
+    {
+      "path": "virgl-gles-01/pixels/caps-1.bin",
+      "bytes": 308,
+      "sha256": "3ac820e3dad77c3c676b60babe3c58418672d929f8ea2c85672351638a9ceb0c"
+    },
+    {
+      "path": "virgl-gles-01/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "virgl-gles-01/stdout.jsonl",
+      "bytes": 8959,
+      "sha256": "27e1f3005327b000111b657b0c0756455a06e4ec78aee90298cc9cd6d8570cc7"
+    },
+    {
+      "path": "virgl-gles-01/dmesg-before",
+      "bytes": 60887,
+      "sha256": "d21decac9ecfe4ce0715bc1576509a19fbdab96e509107f599858d64cf6bdf78"
+    },
+    {
+      "path": "virgl-gles-01/boot-id",
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    {
+      "path": "virgl-gles-01/start",
+      "bytes": 18,
+      "sha256": "d12410733b0dde7896bc7644f25d956b88cdd772661aeaa655581fac2cd1368b"
+    },
+    {
+      "path": "virgl-gl-01/artifacts.sha256",
+      "bytes": 444,
+      "sha256": "8ecb705907dcf345d8a440cdc8e6b527f6bfaa85a49696248fbd55e59b4f3060"
+    },
+    {
+      "path": "virgl-gl-01/dmesg-after",
+      "bytes": 67743,
+      "sha256": "7bc87c0455f974ed07e4519aa52cf45381501345016996e33c7c8c08aee87826"
+    },
+    {
+      "path": "virgl-gl-01/end",
+      "bytes": 18,
+      "sha256": "25b475f6a452ba6d17f5a6c8618582b5ce92be705c384015500273fc11a2fd63"
+    },
+    {
+      "path": "virgl-gl-01/status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "virgl-gl-01/pixels/draw-003.rgba",
+      "bytes": 16384,
+      "sha256": "1e303de1bd11f71904104f8bfaa0c42352c3e63e00db6850a156e84870eb4791"
+    },
+    {
+      "path": "virgl-gl-01/pixels/commands-007.bin",
+      "bytes": 196,
+      "sha256": "a6af42ab0b2d2be186912d9710ecf24cd602a7a32e1aab8116d3de64aec67e64"
+    },
+    {
+      "path": "virgl-gl-01/pixels/clear-003.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "virgl-gl-01/pixels/commands-006.bin",
+      "bytes": 36,
+      "sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c"
+    },
+    {
+      "path": "virgl-gl-01/pixels/draw-002.rgba",
+      "bytes": 16384,
+      "sha256": "c8a7e867c5f35b0f2c288ea14145d27b3bf869539ac90f85c524d043f6bf7930"
+    },
+    {
+      "path": "virgl-gl-01/pixels/commands-005.bin",
+      "bytes": 196,
+      "sha256": "2fc6ee0c90c1f2ef50666c664a60f2a34d9010db717096f0a87a5e23e3d29aa4"
+    },
+    {
+      "path": "virgl-gl-01/pixels/clear-002.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "virgl-gl-01/pixels/commands-004.bin",
+      "bytes": 36,
+      "sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c"
+    },
+    {
+      "path": "virgl-gl-01/pixels/draw-001.rgba",
+      "bytes": 16384,
+      "sha256": "1e303de1bd11f71904104f8bfaa0c42352c3e63e00db6850a156e84870eb4791"
+    },
+    {
+      "path": "virgl-gl-01/pixels/commands-003.bin",
+      "bytes": 196,
+      "sha256": "a6af42ab0b2d2be186912d9710ecf24cd602a7a32e1aab8116d3de64aec67e64"
+    },
+    {
+      "path": "virgl-gl-01/pixels/clear-001.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "virgl-gl-01/pixels/commands-002.bin",
+      "bytes": 36,
+      "sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c"
+    },
+    {
+      "path": "virgl-gl-01/pixels/draw-000.rgba",
+      "bytes": 16384,
+      "sha256": "c8a7e867c5f35b0f2c288ea14145d27b3bf869539ac90f85c524d043f6bf7930"
+    },
+    {
+      "path": "virgl-gl-01/pixels/commands-001.bin",
+      "bytes": 196,
+      "sha256": "2fc6ee0c90c1f2ef50666c664a60f2a34d9010db717096f0a87a5e23e3d29aa4"
+    },
+    {
+      "path": "virgl-gl-01/pixels/clear-000.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "virgl-gl-01/pixels/commands-000.bin",
+      "bytes": 604,
+      "sha256": "c14c7ca5bca3e552bacc283252b3424ead99abd60a9c46bf2912f70078259115"
+    },
+    {
+      "path": "virgl-gl-01/pixels/caps-2.bin",
+      "bytes": 1408,
+      "sha256": "b9856df41c9f44fe4316d17589c5d60d65df04641aa743887d24f313b79ef1ce"
+    },
+    {
+      "path": "virgl-gl-01/pixels/caps-1.bin",
+      "bytes": 308,
+      "sha256": "9e3d026acf0bac0e49cfbd9800c1f72f4268870d59c7fba9fd536a09d3b6fff2"
+    },
+    {
+      "path": "virgl-gl-01/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "virgl-gl-01/stdout.jsonl",
+      "bytes": 8052,
+      "sha256": "a7df894886298c7356f600000076ed152e830d3c961b45ae112f6bc556383f9e"
+    },
+    {
+      "path": "virgl-gl-01/dmesg-before",
+      "bytes": 64315,
+      "sha256": "cbf8d5c57a1d415ef1dbe1a8565f1e53fe4373ca97743b9ffca9c0ade47f8e1c"
+    },
+    {
+      "path": "virgl-gl-01/boot-id",
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    {
+      "path": "virgl-gl-01/start",
+      "bytes": 18,
+      "sha256": "f32879918bc37c627c2103126683b68d6e529e0fdafbfecd1892fcf9cf8936c7"
+    },
+    {
+      "path": "virgl/MANIFEST.json",
+      "bytes": 22298,
+      "sha256": "b3a19ac28524ccdde20dd3fbfa3cc38fdc159139179967923ae0306074ba1f87"
+    },
+    {
+      "path": "virgl/src/testvirgl_encode.h",
+      "bytes": 14817,
+      "sha256": "205b62c7d4c702a72a135fe54bc3aa16488da72633872cce0d767a8e921ee197"
+    },
+    {
+      "path": "virgl/src/testvirgl_encode.c",
+      "bytes": 46156,
+      "sha256": "e0f0ca545a82c0b5fa86f2fdeef1da3bb390c28e405eae291dd82dc31b174058"
+    },
+    {
+      "path": "virgl/src/testvirgl.h",
+      "bytes": 3397,
+      "sha256": "aed28bd1da7819c9fc84c95faf88638ee87ba28436b55b3b82a84d34aada7187"
+    },
+    {
+      "path": "virgl/src/host-virgl-probe.c",
+      "bytes": 28154,
+      "sha256": "7a791c75cba06085c728a99e67701edd943f19556da279a5154cfa6d8fd890c3"
+    },
+    {
+      "path": "virgl/licenses/virglrenderer-COPYING",
+      "bytes": 1098,
+      "sha256": "3b32caf16e2402c2aff2b716858713f3e1feded85c25e71bf829816ee5009402"
+    },
+    {
+      "path": "virgl/licenses/libopengl0-copyright",
+      "bytes": 4283,
+      "sha256": "cf246da9d8979f9be80e5b9c3ce0010c09786f11a55637ff3d09f1a36d269b25"
+    },
+    {
+      "path": "virgl/licenses/libepoxy0-copyright",
+      "bytes": 1352,
+      "sha256": "a8be83fe8a66a6ecc1a9fbcec9cf1b43aacca69d38220a94fb37632f090b611e"
+    },
+    {
+      "path": "virgl/licenses/libepoxy-dev-copyright",
+      "bytes": 1352,
+      "sha256": "a8be83fe8a66a6ecc1a9fbcec9cf1b43aacca69d38220a94fb37632f090b611e"
+    },
+    {
+      "path": "virgl/run-host-virgl-probe.sh",
+      "bytes": 608,
+      "sha256": "757b7d611f4f8833b5afe0cb08fdbae48ad30345167ffc0a82e17835e3f665a2"
+    },
+    {
+      "path": "virgl-gles-01.tgz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

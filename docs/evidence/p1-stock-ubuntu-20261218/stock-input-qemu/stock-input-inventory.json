@@ -1,0 +1,67 @@
+{
+  "scope": "Original official Ubuntu kernel and companion modules, no installation/rebuild/patch",
+  "kernel_package": "linux-image-6.8.0-151-generic_6.8.0-151.151_amd64.deb",
+  "kernel_sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+  "module_package_sha256": "b1784b7a049c8b1841bcb464bb2b8d101a0c265bf2263059d815bef1f4aed91a",
+  "config_file": "/srv/mirbi/memory/projects/p1-a6a743/stock-ubuntu-6.8.0-151/module-inspection/package-root/boot/config-6.8.0-151-generic",
+  "config_sha256": "2a95703373dff24b38861577b0cd79869e2fd7470ed532dca4ec34b37a7701b4",
+  "config_selected": [
+    "CONFIG_BLK_DEV_INITRD=y",
+    "CONFIG_RD_GZIP=y",
+    "CONFIG_RD_BZIP2=y",
+    "CONFIG_RD_LZMA=y",
+    "CONFIG_RD_XZ=y",
+    "CONFIG_RD_LZO=y",
+    "CONFIG_RD_LZ4=y",
+    "CONFIG_RD_ZSTD=y",
+    "CONFIG_X86_64=y",
+    "CONFIG_X86_5LEVEL=y",
+    "CONFIG_EFI=y",
+    "CONFIG_ACPI=y",
+    "CONFIG_MODULE_COMPRESS_ZSTD=y",
+    "CONFIG_MODULE_DECOMPRESS=y",
+    "CONFIG_DEVTMPFS=y",
+    "CONFIG_DEVTMPFS_MOUNT=y",
+    "CONFIG_VIRTIO_BLK=y",
+    "CONFIG_VIRTIO_NET=y",
+    "CONFIG_DRM_GEM_SHMEM_HELPER=y",
+    "CONFIG_DRM_VIRTIO_GPU=m",
+    "CONFIG_DRM_VIRTIO_GPU_KMS=y",
+    "CONFIG_VIRTIO=y",
+    "CONFIG_VIRTIO_PCI=y",
+    "CONFIG_VIRTIO_INPUT=m",
+    "CONFIG_VIRTIO_MMIO=y",
+    "CONFIG_VIRTIO_MMIO_CMDLINE_DEVICES=y",
+    "CONFIG_EXT4_FS=y"
+  ],
+  "stock_modules": [
+    {
+      "file": "/srv/mirbi/memory/projects/p1-a6a743/stock-ubuntu-6.8.0-151/module-inspection/package-root/lib/modules/6.8.0-151-generic/kernel/drivers/gpu/drm/virtio/virtio-gpu.ko.zst",
+      "bytes": 48967,
+      "sha256": "81f0462f73d92d08c699a9a33a33a6f08957bbd6e7576d831b4d8c4e3f83a89a",
+      "depends": "virtio_dma_buf"
+    },
+    {
+      "file": "/srv/mirbi/memory/projects/p1-a6a743/stock-ubuntu-6.8.0-151/module-inspection/package-root/lib/modules/6.8.0-151-generic/kernel/drivers/virtio/virtio_input.ko.zst",
+      "bytes": 7492,
+      "sha256": "a57b2119fe911d31099e48928c33d7e564ab72eac3650630507a7e66044d77c8",
+      "depends": ""
+    },
+    {
+      "file": "/srv/mirbi/memory/projects/p1-a6a743/stock-ubuntu-6.8.0-151/module-inspection/package-root/lib/modules/6.8.0-151-generic/kernel/drivers/virtio/virtio_dma_buf.ko.zst",
+      "bytes": 2506,
+      "sha256": "868b88d80b598d2f36ff8d199a3182d3e7f1d5cdc76ed4149ef946925a0fc2fe",
+      "depends": ""
+    }
+  ],
+  "module_index_generated": false,
+  "release_signature_verified": false,
+  "release_hash_chain_verified": true,
+  "mmio_config_blocker": false,
+  "matching_ubuntu_rootfs_present": false,
+  "stock_os_acceptance": false,
+  "qemu_result": "qemu-stock-01/result.json",
+  "kernel_unchanged": true,
+  "guest_initrd": "unchanged Alpine03 diagnostic cpio, not matching Ubuntu full system",
+  "next_target": "matching official Ubuntu Base 24.04 with stock packages; systemd/KDE/Mesa installation and integration remain pending"
+}

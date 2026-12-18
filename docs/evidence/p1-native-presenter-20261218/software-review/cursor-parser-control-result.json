@@ -1,0 +1,9 @@
+{
+  "kind": "software-only cursor composition and pure parser control",
+  "source_sha256": "1698acfbfd0938e9bff436190dba264a8e22e71f6e953bee09ebb3275216b1f0",
+  "returncode": 0,
+  "renderer": "actual Mesa, forced software",
+  "physical": false,
+  "stdout": "{\"event\":\"bounded_parser\",\"valid\":36,\"rejected\":29}\n{\"event\":\"software_control\",\"renderer\":\"llvmpipe (LLVM 19.1.7, 256 bits)\",\"physical\":false}\n{\"event\":\"negative_hotspot_premultiplied_cursor\",\"rotation\":0,\"pixels\":4800,\"expected_blended\":3600,\"mismatched_pixels\":0}\n{\"event\":\"int32_min_cursor_clipped\",\"rotation\":0,\"pixels\":4800,\"mismatched_pixels\":0}\n{\"event\":\"software_control\",\"renderer\":\"llvmpipe (LLVM 19.1.7, 256 bits)\",\"physical\":false}\n{\"event\":\"negative_hotspot_premultiplied_cursor\",\"rotation\":90,\"pixels\":4800,\"expected_blended\":3600,\"mismatched_pixels\":0}\n{\"event\":\"int32_min_cursor_clipped\",\"rotation\":90,\"pixels\":4800,\"mismatched_pixels\":0}\n",
+  "stderr": "native-presenter frame=1 producer=1 consumer=1 resource=1 cursor=2 readback=1\nnative-presenter frame=2 producer=2 consumer=2 resource=1 cursor=2 readback=1\nnative-presenter frame=1 producer=3 consumer=3 resource=1 cursor=2 readback=1\nnative-presenter frame=2 producer=4 consumer=4 resource=1 cursor=2 readback=1\n"
+}

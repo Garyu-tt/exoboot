@@ -1,0 +1,13 @@
+{
+  "kind": "host_failure_path_control",
+  "source": "source/native-virgl-presenter.c",
+  "source_sha256": "baaea2ef2bae3587c40dc2658e544792ad0f959985a575909cbbbda558a089d7",
+  "native_open": "stub failure, no device/context created",
+  "epoxy": "actual system libepoxy.so.0",
+  "returncode": 0,
+  "stdout": "FAIL_OPEN_RETURNED\n",
+  "stderr": "native-presenter error stage=open egl=0x3000 gl=0x0 errno=0\nnative-presenter close frames=0 success=0\nCLEANUP_REACHED\n",
+  "cleanup_marker": true,
+  "returned_marker": true,
+  "physical_device": false
+}

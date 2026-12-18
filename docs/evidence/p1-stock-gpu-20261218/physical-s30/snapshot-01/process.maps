@@ -1,0 +1,163 @@
+7f45878000-7f46078000 rwxp 00000000 00:00 0 
+7f46078000-7f461f0000 rw-p 00000000 00:00 0 
+7f461f0000-7f46270000 rw-s 00000000 00:0a 1182                           anon_inode:dmabuf
+7f46270000-7f462f0000 rw-s 00000000 00:0a 1182                           anon_inode:dmabuf
+7f462f0000-7f46346000 r-xp 00000000 00:01 12830                          /run/p0/p1-a6a743/virgl/lib/libOpenGL.so.0
+7f46346000-7f46355000 ---p 00056000 00:01 12830                          /run/p0/p1-a6a743/virgl/lib/libOpenGL.so.0
+7f46355000-7f4635a000 r--p 00055000 00:01 12830                          /run/p0/p1-a6a743/virgl/lib/libOpenGL.so.0
+7f4635a000-7f4635b000 rw-p 0005a000 00:01 12830                          /run/p0/p1-a6a743/virgl/lib/libOpenGL.so.0
+7f464e1000-7f46590000 rw-p 00000000 00:00 0 
+7f46590000-7f46610000 rw-s 00000000 00:0a 1182                           anon_inode:dmabuf
+7f46610000-7f46620000 ---p 00000000 00:00 0 
+7f46620000-7f46e20000 rw-p 00000000 00:00 0 
+7f46e20000-7f47e6a000 r-xp 00000000 00:01 11978                          /run/p0/p1-a6a743/egl/lib/libnvidia-eglcore.so.32.3.1
+7f47e6a000-7f47e7a000 ---p 0104a000 00:01 11978                          /run/p0/p1-a6a743/egl/lib/libnvidia-eglcore.so.32.3.1
+7f47e7a000-7f48271000 r--p 0104a000 00:01 11978                          /run/p0/p1-a6a743/egl/lib/libnvidia-eglcore.so.32.3.1
+7f48271000-7f482c2000 rw-p 01441000 00:01 11978                          /run/p0/p1-a6a743/egl/lib/libnvidia-eglcore.so.32.3.1
+7f482c2000-7f482d4000 rw-p 00000000 00:00 0 
+7f482df000-7f482ef000 ---p 00000000 00:00 0 
+7f482ef000-7f48aef000 rw-p 00000000 00:00 0 
+7f48aef000-7f48aff000 ---p 00000000 00:00 0 
+7f48aff000-7f492ff000 rw-p 00000000 00:00 0 
+7f492ff000-7fa98ff000 rw-p 00000000 00:00 0 
+7fa991c000-7fa992c000 rw-s 00000000 00:0a 1182                           anon_inode:dmabuf
+7fa992c000-7fa993c000 rw-s 00000000 00:0a 1182                           anon_inode:dmabuf
+7fa993c000-7fa994c000 rw-s 00000000 00:0a 1182                           anon_inode:dmabuf
+7fa994c000-7fa9a4c000 rw-s 00000000 00:0a 1182                           anon_inode:dmabuf
+7fa9a4c000-7fa9a6c000 rw-s 00000000 00:0a 1182                           anon_inode:dmabuf
+7fa9a6c000-7fa9a7c000 rw-s 00000000 00:0a 1182                           anon_inode:dmabuf
+7fa9a7c000-7fa9a8c000 rw-s 00000000 00:0a 1182                           anon_inode:dmabuf
+7fa9a8c000-7fa9a9c000 rw-s 00000000 00:0a 1182                           anon_inode:dmabuf
+7fa9aac000-7fa9abc000 rw-s 00000000 00:0a 1182                           anon_inode:dmabuf
+7fa9abc000-7fa9acc000 rw-s 00000000 00:0a 1182                           anon_inode:dmabuf
+7fa9acc000-7fa9cb0000 rw-p 00000000 00:00 0 
+7fa9cb0000-7fa9cc0000 ---p 00000000 00:00 0 
+7fa9cc0000-7faa4c0000 rw-p 00000000 00:00 0 
+7faa4c0000-7faa4d0000 ---p 00000000 00:00 0 
+7faa4d0000-7faacd0000 rw-p 00000000 00:00 0 
+7faacd0000-7faacd4000 r-xp 00000000 00:01 11983                          /run/p0/p1-a6a743/egl/lib/libnvimp.so
+7faacd4000-7faace3000 ---p 00004000 00:01 11983                          /run/p0/p1-a6a743/egl/lib/libnvimp.so
+7faace3000-7faace4000 r--p 00003000 00:01 11983                          /run/p0/p1-a6a743/egl/lib/libnvimp.so
+7faace4000-7faace5000 rw-p 00004000 00:01 11983                          /run/p0/p1-a6a743/egl/lib/libnvimp.so
+7faacf0000-7faacfe000 r-xp 00000000 00:01 11977                          /run/p0/p1-a6a743/egl/lib/libnvdc.so
+7faacfe000-7faad0d000 ---p 0000e000 00:01 11977                          /run/p0/p1-a6a743/egl/lib/libnvdc.so
+7faad0d000-7faad0e000 r--p 0000d000 00:01 11977                          /run/p0/p1-a6a743/egl/lib/libnvdc.so
+7faad0e000-7faad0f000 rw-p 0000e000 00:01 11977                          /run/p0/p1-a6a743/egl/lib/libnvdc.so
+7faad10000-7faad17000 r-xp 00000000 00:01 11984                          /run/p0/p1-a6a743/egl/lib/libnvll.so
+7faad17000-7faad26000 ---p 00007000 00:01 11984                          /run/p0/p1-a6a743/egl/lib/libnvll.so
+7faad26000-7faad27000 r--p 00006000 00:01 11984                          /run/p0/p1-a6a743/egl/lib/libnvll.so
+7faad27000-7faad28000 rw-p 00007000 00:01 11984                          /run/p0/p1-a6a743/egl/lib/libnvll.so
+7faad28000-7faad2c000 rw-p 00000000 00:00 0 
+7faad30000-7faad4c000 r-xp 00000000 00:01 11974                          /run/p0/p1-a6a743/egl/lib/libdrm.so.2
+7faad4c000-7faad5b000 ---p 0001c000 00:01 11974                          /run/p0/p1-a6a743/egl/lib/libdrm.so.2
+7faad5b000-7faad5c000 r--p 0001b000 00:01 11974                          /run/p0/p1-a6a743/egl/lib/libdrm.so.2
+7faad5c000-7faad5d000 rw-p 0001c000 00:01 11974                          /run/p0/p1-a6a743/egl/lib/libdrm.so.2
+7faad5d000-7faad62000 rw-p 00000000 00:00 0 
+7faad70000-7faad9f000 r-xp 00000000 00:01 11987                          /run/p0/p1-a6a743/egl/lib/libnvrm_gpu.so
+7faad9f000-7faadaf000 ---p 0002f000 00:01 11987                          /run/p0/p1-a6a743/egl/lib/libnvrm_gpu.so
+7faadaf000-7faadb2000 r--p 0002f000 00:01 11987                          /run/p0/p1-a6a743/egl/lib/libnvrm_gpu.so
+7faadb2000-7faadb3000 rw-p 00032000 00:01 11987                          /run/p0/p1-a6a743/egl/lib/libnvrm_gpu.so
+7faadc0000-7faade5000 r-xp 00000000 00:01 11981                          /run/p0/p1-a6a743/egl/lib/libnvidia-rmapi-tegra.so.32.3.1
+7faade5000-7faadf5000 ---p 00025000 00:01 11981                          /run/p0/p1-a6a743/egl/lib/libnvidia-rmapi-tegra.so.32.3.1
+7faadf5000-7faae01000 r--p 00025000 00:01 11981                          /run/p0/p1-a6a743/egl/lib/libnvidia-rmapi-tegra.so.32.3.1
+7faae01000-7faae02000 rw-p 00031000 00:01 11981                          /run/p0/p1-a6a743/egl/lib/libnvidia-rmapi-tegra.so.32.3.1
+7faae10000-7faae1c000 r-xp 00000000 00:01 11985                          /run/p0/p1-a6a743/egl/lib/libnvos.so
+7faae1c000-7faae2b000 ---p 0000c000 00:01 11985                          /run/p0/p1-a6a743/egl/lib/libnvos.so
+7faae2b000-7faae2c000 r--p 0000b000 00:01 11985                          /run/p0/p1-a6a743/egl/lib/libnvos.so
+7faae2c000-7faae2d000 rw-p 0000c000 00:01 11985                          /run/p0/p1-a6a743/egl/lib/libnvos.so
+7faae2d000-7faae2e000 rw-p 00000000 00:00 0 
+7faae30000-7faae3e000 r-xp 00000000 00:01 11988                          /run/p0/p1-a6a743/egl/lib/libnvrm_graphics.so
+7faae3e000-7faae4d000 ---p 0000e000 00:01 11988                          /run/p0/p1-a6a743/egl/lib/libnvrm_graphics.so
+7faae4d000-7faae4e000 r--p 0000d000 00:01 11988                          /run/p0/p1-a6a743/egl/lib/libnvrm_graphics.so
+7faae4e000-7faae4f000 rw-p 0000e000 00:01 11988                          /run/p0/p1-a6a743/egl/lib/libnvrm_graphics.so
+7faae50000-7faae80000 r-xp 00000000 00:01 11986                          /run/p0/p1-a6a743/egl/lib/libnvrm.so
+7faae80000-7faae8f000 ---p 00030000 00:01 11986                          /run/p0/p1-a6a743/egl/lib/libnvrm.so
+7faae8f000-7faae90000 r--p 0002f000 00:01 11986                          /run/p0/p1-a6a743/egl/lib/libnvrm.so
+7faae90000-7faae92000 rw-p 00030000 00:01 11986                          /run/p0/p1-a6a743/egl/lib/libnvrm.so
+7faaea0000-7faaf0a000 r-xp 00000000 00:01 11979                          /run/p0/p1-a6a743/egl/lib/libnvidia-glsi.so.32.3.1
+7faaf0a000-7faaf19000 ---p 0006a000 00:01 11979                          /run/p0/p1-a6a743/egl/lib/libnvidia-glsi.so.32.3.1
+7faaf19000-7faaf31000 r--p 00069000 00:01 11979                          /run/p0/p1-a6a743/egl/lib/libnvidia-glsi.so.32.3.1
+7faaf31000-7faaf33000 rw-p 00081000 00:01 11979                          /run/p0/p1-a6a743/egl/lib/libnvidia-glsi.so.32.3.1
+7faaf33000-7faaf3a000 rw-p 00000000 00:00 0 
+7faaf40000-7faaf41000 r-xp 00000000 00:01 11973                          /run/p0/p1-a6a743/egl/lib/libdl.so.2
+7faaf41000-7faaf5f000 ---p 00001000 00:01 11973                          /run/p0/p1-a6a743/egl/lib/libdl.so.2
+7faaf5f000-7faaf60000 r--p 0000f000 00:01 11973                          /run/p0/p1-a6a743/egl/lib/libdl.so.2
+7faaf60000-7faaf61000 rw-p 00010000 00:01 11973                          /run/p0/p1-a6a743/egl/lib/libdl.so.2
+7faaf70000-7faaf71000 r-xp 00000000 00:01 11991                          /run/p0/p1-a6a743/egl/lib/librt.so.1
+7faaf71000-7faaf8f000 ---p 00001000 00:01 11991                          /run/p0/p1-a6a743/egl/lib/librt.so.1
+7faaf8f000-7faaf90000 r--p 0000f000 00:01 11991                          /run/p0/p1-a6a743/egl/lib/librt.so.1
+7faaf90000-7faaf91000 rw-p 00010000 00:01 11991                          /run/p0/p1-a6a743/egl/lib/librt.so.1
+7faafa0000-7faafa1000 r-xp 00000000 00:01 11990                          /run/p0/p1-a6a743/egl/lib/libpthread.so.0
+7faafa1000-7faafbf000 ---p 00001000 00:01 11990                          /run/p0/p1-a6a743/egl/lib/libpthread.so.0
+7faafbf000-7faafc0000 r--p 0000f000 00:01 11990                          /run/p0/p1-a6a743/egl/lib/libpthread.so.0
+7faafc0000-7faafc1000 rw-p 00010000 00:01 11990                          /run/p0/p1-a6a743/egl/lib/libpthread.so.0
+7faafd0000-7fab096000 r-xp 00000000 00:01 11968                          /run/p0/p1-a6a743/egl/lib/libEGL_nvidia.so.0
+7fab096000-7fab0a5000 ---p 000c6000 00:01 11968                          /run/p0/p1-a6a743/egl/lib/libEGL_nvidia.so.0
+7fab0a5000-7fab0d6000 r--p 000c5000 00:01 11968                          /run/p0/p1-a6a743/egl/lib/libEGL_nvidia.so.0
+7fab0d6000-7fab0ec000 rw-p 000f6000 00:01 11968                          /run/p0/p1-a6a743/egl/lib/libEGL_nvidia.so.0
+7fab0ec000-7fab0f1000 rw-p 00000000 00:00 0 
+7fab0ff000-7fb02c0000 rw-p 00000000 00:00 0 
+7fb02c0000-7fb0357000 r-xp 00000000 00:01 15751                          /run/p0/p1-a6a743/native-runtime-v1/lib/libpcre2-8.so.0.14.0
+7fb0357000-7fb036f000 ---p 00097000 00:01 15751                          /run/p0/p1-a6a743/native-runtime-v1/lib/libpcre2-8.so.0.14.0
+7fb036f000-7fb0370000 r--p 0009f000 00:01 15751                          /run/p0/p1-a6a743/native-runtime-v1/lib/libpcre2-8.so.0.14.0
+7fb0370000-7fb0371000 rw-p 000a0000 00:01 15751                          /run/p0/p1-a6a743/native-runtime-v1/lib/libpcre2-8.so.0.14.0
+7fb0380000-7fb0389000 r-xp 00000000 00:01 15747                          /run/p0/p1-a6a743/native-runtime-v1/lib/libatomic.so.1.2.0
+7fb0389000-7fb039f000 ---p 00009000 00:01 15747                          /run/p0/p1-a6a743/native-runtime-v1/lib/libatomic.so.1.2.0
+7fb039f000-7fb03a0000 r--p 0000f000 00:01 15747                          /run/p0/p1-a6a743/native-runtime-v1/lib/libatomic.so.1.2.0
+7fb03a0000-7fb03a1000 rw-p 00010000 00:01 15747                          /run/p0/p1-a6a743/native-runtime-v1/lib/libatomic.so.1.2.0
+7fb03a1000-7fb03a2000 rw-p 00000000 00:00 0 
+7fb03b0000-7fb0506000 r-xp 00000000 00:01 11971                          /run/p0/p1-a6a743/egl/lib/libGLdispatch.so.0
+7fb0506000-7fb0516000 ---p 00156000 00:01 11971                          /run/p0/p1-a6a743/egl/lib/libGLdispatch.so.0
+7fb0516000-7fb0532000 r--p 00156000 00:01 11971                          /run/p0/p1-a6a743/egl/lib/libGLdispatch.so.0
+7fb0532000-7fb0533000 rw-p 00172000 00:01 11971                          /run/p0/p1-a6a743/egl/lib/libGLdispatch.so.0
+7fb0533000-7fb053b000 rw-p 00000000 00:00 0 
+7fb0540000-7fb06a2000 r-xp 00000000 00:01 15749                          /run/p0/p1-a6a743/native-runtime-v1/lib/libglib-2.0.so.0.8400.4
+7fb06a2000-7fb06bf000 ---p 00162000 00:01 15749                          /run/p0/p1-a6a743/native-runtime-v1/lib/libglib-2.0.so.0.8400.4
+7fb06bf000-7fb06c0000 r--p 0016f000 00:01 15749                          /run/p0/p1-a6a743/native-runtime-v1/lib/libglib-2.0.so.0.8400.4
+7fb06c0000-7fb06c1000 rw-p 00170000 00:01 15749                          /run/p0/p1-a6a743/native-runtime-v1/lib/libglib-2.0.so.0.8400.4
+7fb06c1000-7fb06c2000 rw-p 00000000 00:00 0 
+7fb06d0000-7fb0878000 r-xp 00000000 00:01 11972                          /run/p0/p1-a6a743/egl/lib/libc.so.6
+7fb0878000-7fb088d000 ---p 001a8000 00:01 11972                          /run/p0/p1-a6a743/egl/lib/libc.so.6
+7fb088d000-7fb0890000 r--p 001ad000 00:01 11972                          /run/p0/p1-a6a743/egl/lib/libc.so.6
+7fb0890000-7fb0892000 rw-p 001b0000 00:01 11972                          /run/p0/p1-a6a743/egl/lib/libc.so.6
+7fb0892000-7fb089e000 rw-p 00000000 00:00 0 
+7fb08a0000-7fb094f000 r-xp 00000000 00:01 11976                          /run/p0/p1-a6a743/egl/lib/libm.so.6
+7fb094f000-7fb095f000 ---p 000af000 00:01 11976                          /run/p0/p1-a6a743/egl/lib/libm.so.6
+7fb095f000-7fb0960000 r--p 000af000 00:01 11976                          /run/p0/p1-a6a743/egl/lib/libm.so.6
+7fb0960000-7fb0961000 rw-p 000b0000 00:01 11976                          /run/p0/p1-a6a743/egl/lib/libm.so.6
+7fb0970000-7fb0993000 r-xp 00000000 00:01 11969                          /run/p0/p1-a6a743/egl/lib/libGLESv2.so.2
+7fb0993000-7fb09a2000 ---p 00023000 00:01 11969                          /run/p0/p1-a6a743/egl/lib/libGLESv2.so.2
+7fb09a2000-7fb09a4000 r--p 00022000 00:01 11969                          /run/p0/p1-a6a743/egl/lib/libGLESv2.so.2
+7fb09a4000-7fb09a5000 rw-p 00024000 00:01 11969                          /run/p0/p1-a6a743/egl/lib/libGLESv2.so.2
+7fb09b0000-7fb09c0000 r-xp 00000000 00:01 11967                          /run/p0/p1-a6a743/egl/lib/libEGL.so.1
+7fb09c0000-7fb09cf000 ---p 00010000 00:01 11967                          /run/p0/p1-a6a743/egl/lib/libEGL.so.1
+7fb09cf000-7fb09d0000 r--p 0000f000 00:01 11967                          /run/p0/p1-a6a743/egl/lib/libEGL.so.1
+7fb09d0000-7fb09d1000 rw-p 00010000 00:01 11967                          /run/p0/p1-a6a743/egl/lib/libEGL.so.1
+7fb09e0000-7fb0b1d000 r-xp 00000000 00:01 12831                          /run/p0/p1-a6a743/virgl/lib/libepoxy.so.0
+7fb0b1d000-7fb0b2c000 ---p 0013d000 00:01 12831                          /run/p0/p1-a6a743/virgl/lib/libepoxy.so.0
+7fb0b2c000-7fb0b34000 r--p 0013c000 00:01 12831                          /run/p0/p1-a6a743/virgl/lib/libepoxy.so.0
+7fb0b34000-7fb0b3b000 rw-p 00144000 00:01 12831                          /run/p0/p1-a6a743/virgl/lib/libepoxy.so.0
+7fb0b40000-7fb0bca000 r-xp 00000000 00:01 12832                          /run/p0/p1-a6a743/virgl/lib/libvirglrenderer.so.1
+7fb0bca000-7fb0bd3000 ---p 0008a000 00:01 12832                          /run/p0/p1-a6a743/virgl/lib/libvirglrenderer.so.1
+7fb0bd3000-7fb0be0000 r--p 00093000 00:01 12832                          /run/p0/p1-a6a743/virgl/lib/libvirglrenderer.so.1
+7fb0be0000-7fb0be3000 rw-p 000a0000 00:01 12832                          /run/p0/p1-a6a743/virgl/lib/libvirglrenderer.so.1
+7fb0be3000-7fb0beb000 rw-p 00000000 00:00 0 
+7fb0bf0000-7fb0c0f000 r-xp 00000000 00:01 15753                          /run/p0/p1-a6a743/native-runtime-v1/lib/libslirp.so.0.4.0
+7fb0c0f000-7fb0c1f000 ---p 0001f000 00:01 15753                          /run/p0/p1-a6a743/native-runtime-v1/lib/libslirp.so.0.4.0
+7fb0c1f000-7fb0c20000 r--p 0001f000 00:01 15753                          /run/p0/p1-a6a743/native-runtime-v1/lib/libslirp.so.0.4.0
+7fb0c20000-7fb0c22000 rw-p 00020000 00:01 15753                          /run/p0/p1-a6a743/native-runtime-v1/lib/libslirp.so.0.4.0
+7fb0c22000-7fb0c23000 rw-p 00000000 00:00 0 
+7fb0c30000-7fb0c96000 r-xp 00000000 00:01 15740                          /run/p0/p1-a6a743/native-runtime-v1/bin/linux_direct16
+7fb0c96000-7fb0caf000 ---p 00066000 00:01 15740                          /run/p0/p1-a6a743/native-runtime-v1/bin/linux_direct16
+7fb0caf000-7fb0cb0000 r--p 0006f000 00:01 15740                          /run/p0/p1-a6a743/native-runtime-v1/bin/linux_direct16
+7fb0cb0000-7fb0cb1000 rw-p 00070000 00:01 15740                          /run/p0/p1-a6a743/native-runtime-v1/bin/linux_direct16
+7fb0cb1000-7fb0cd3000 rw-p 00000000 00:00 0 
+7fb0cd8000-7fb0d03000 r-xp 00000000 00:01 11966                          /run/p0/p1-a6a743/egl/lib/ld-linux-aarch64.so.1
+7fb0d0c000-7fb0d14000 rw-p 00000000 00:00 0 
+7fb0d14000-7fb0d15000 r--p 00000000 00:00 0                              [vvar]
+7fb0d15000-7fb0d16000 r-xp 00000000 00:00 0                              [vdso]
+7fb0d16000-7fb0d18000 r--p 0002e000 00:01 11966                          /run/p0/p1-a6a743/egl/lib/ld-linux-aarch64.so.1
+7fb0d18000-7fb0d19000 rw-p 00030000 00:01 11966                          /run/p0/p1-a6a743/egl/lib/ld-linux-aarch64.so.1
+7fb0d19000-7fb0e00000 rw-p 00000000 00:00 0                              [heap]
+7fb0e00000-7fb1400000 rw-p 00000000 00:00 0                              [heap]
+7ff3ef9000-7ff3f2d000 rw-p 00000000 00:00 0                              [stack]

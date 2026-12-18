@@ -1,0 +1,33 @@
+{
+  "schema": "p1-s30-staging-wrapper-v1",
+  "runtime_sha256": "73cde071b1df44047c75026a5f0f21c2a214a6b7aca2f181cb653e6886845df8",
+  "runtime_manifest_sha256": "df7530d52f1114a7c1c45618f30082bf29db49df85ec342f981de00688fa99df",
+  "input_list_sha256": "177cace0eceaf49f29114d45ca43c2d816605c34db642da5e31c24f236cff539",
+  "checks": 71,
+  "files": [
+    {
+      "path": "integrated-runtime-arm64-addon.tar.gz",
+      "bytes": 1371264,
+      "sha256": "e3c75100fa16565a70d678c7ce549079e7f11719939f09d27015941861d50e00"
+    },
+    {
+      "path": "launch30.sh",
+      "bytes": 3868,
+      "sha256": "ee0d08b2b13eb3a1190d1cf722274bf1807f1072fd5e0abeb4d7dfea333bcf63"
+    },
+    {
+      "path": "guest-accept-once.sh",
+      "bytes": 16854,
+      "sha256": "a3b308a7ea62bc41a45f4510197c1a68f12b14499ab4b4c8529ac1cc6f48ed3e"
+    },
+    {
+      "path": "native-runtime-v1-inputs.sha256",
+      "bytes": 8279,
+      "sha256": "177cace0eceaf49f29114d45ca43c2d816605c34db642da5e31c24f236cff539"
+    }
+  ],
+  "physical_execution": false,
+  "archive": "s30-staging.tar.gz",
+  "bytes": 1377676,
+  "sha256": "a2efa33d53f00b6ace6097e9093ce28e0b3a51740078458d7f6477877af06b42"
+}

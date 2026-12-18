@@ -1,0 +1,42 @@
+{
+  "build-result.json": {
+    "bytes": 8471,
+    "sha256": "cc3cbe59975d16e1070115b42ef4164122dfa68510a3ba2d2e6adac47b640962"
+  },
+  "musl-configure.log": {
+    "bytes": 3821,
+    "sha256": "6e2376a1def1b14e53edf456eaaffcb097340d2f9965b7c4608844f529fd5031"
+  },
+  "musl-build.log": {
+    "bytes": 1428624,
+    "sha256": "26315d5fe757f59d8a317c857015dd95959dd0b80669abe7196315bc2c8fbd44"
+  },
+  "musl-stage.log": {
+    "bytes": 39590,
+    "sha256": "4b126505e6ef922c98a6425658b9d346e300162ece9303890c954c27d606a482"
+  },
+  "probe-build.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "probe-readelf.log": {
+    "bytes": 4290,
+    "sha256": "71e107a359f1e92781506632dbc253c798b1fa5d2cf6d15188be48ac676031dc"
+  },
+  "native-host-smoke.log": {
+    "bytes": 287,
+    "sha256": "98af0b9c964a0496df91749eaba0ac663f56bc874fd45d1cb9b053ab11972e85"
+  },
+  "p1-userspace": {
+    "bytes": 17064,
+    "sha256": "e3ea380e8ec6cef54ca4eb43456fc3b53cbb72faf6e99f2d851ac7f0934b186a"
+  },
+  "initramfs/initramfs-p1-userspace.cpio.gz": {
+    "bytes": 587187,
+    "sha256": "c508233d6ca2400c98e4a61b8cae39463b35d4a9a6b1ff3ae8e39ea99c517940"
+  },
+  "initramfs/manifest.json": {
+    "bytes": 7166,
+    "sha256": "8eb1638832ed4c6961d08491841d8284abd496d7475d77dadcf62218058ec850"
+  }
+}

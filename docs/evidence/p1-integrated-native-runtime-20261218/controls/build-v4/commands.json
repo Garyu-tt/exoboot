@@ -1,0 +1,76 @@
+[
+  {
+    "name": "native-refuse-explicit-missing-nokaslr",
+    "argv": [
+      "qemu-aarch64",
+      "-cpu",
+      "cortex-a57",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/ld-linux-aarch64.so.1",
+      "--inhibit-cache",
+      "--library-path",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/build-v4/runtime/lib:/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib:/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/build-v4/runtime/bin/linux_direct16",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/build-v4/synthetic-bzImage",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/build-v4/synthetic-initrd",
+      "64",
+      "200",
+      "native",
+      "--native-kernel-zstd",
+      "--cmdline=console=ttyS0"
+    ],
+    "cwd": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source",
+    "exit_code": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "1bb2a706d2894b0df5f3eeb0e4644f21b5e18d3d9d2f99a79e2290f2b38554d5"
+  },
+  {
+    "name": "native-refuse-truncated-zstd",
+    "argv": [
+      "qemu-aarch64",
+      "-cpu",
+      "cortex-a57",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/ld-linux-aarch64.so.1",
+      "--inhibit-cache",
+      "--library-path",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/build-v4/runtime/lib:/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib:/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/build-v4/runtime/bin/linux_direct16",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/build-v4/synthetic-bzImage",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/build-v4/synthetic-initrd",
+      "64",
+      "200",
+      "native",
+      "--native-kernel-zstd",
+      "--cmdline=nokaslr"
+    ],
+    "cwd": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source",
+    "exit_code": 2,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "173d0884fff057fc1ee5e9d1b3707f9c3a32c67793c09279e8cdce871fc40ab7"
+  },
+  {
+    "name": "native-original-kernel-entry",
+    "argv": [
+      "qemu-aarch64",
+      "-cpu",
+      "cortex-a57",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/ld-linux-aarch64.so.1",
+      "--inhibit-cache",
+      "--library-path",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/build-v4/runtime/lib:/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib:/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/build-v4/runtime/bin/linux_direct16",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-stock-gpu-prepared-20261218-v1/vmlinuz-6.8.0-151-generic",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/build-v4/synthetic-initrd",
+      "1536",
+      "1000",
+      "native",
+      "--native-kernel-zstd",
+      "--cmdline=console=ttyS0 nokaslr",
+      "--profile16",
+      "--max-calls=1"
+    ],
+    "cwd": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source",
+    "exit_code": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b520f08c43ec13ff7301c32d2ab99570fb02f80037bf3b0208884fa686e33d"
+  }
+]

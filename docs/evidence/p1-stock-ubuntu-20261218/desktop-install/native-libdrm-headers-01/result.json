@@ -1,0 +1,18 @@
+{
+  "purpose": "Original libdrm-dev headers for native host adapter; download only, no installation",
+  "timestamp_utc": "2026-12-18T05:30:35.716407+00:00",
+  "source_cache_receipt": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-package-cache-01/result.json",
+  "source_cache_receipt_sha256": "3d3660d92d6effb42171a0fcc2cc762359b2d928408160df05fa65ccaf169c2d",
+  "index": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-package-cache-01/rootfs/var/lib/apt/lists/archive.ubuntu.com_ubuntu_dists_noble-updates_main_binary-amd64_Packages",
+  "index_sha256": "3d21dd5eb9923d0124ca63d178d38b4c3b6becb501967ecdf1366f62d0eea90f",
+  "apt_signature_verification": "Successful stock apt-get update in referenced cache receipt; no unauthenticated options",
+  "package": "libdrm-dev",
+  "version": "2.4.125-1ubuntu0.1~24.04.2",
+  "architecture": "amd64",
+  "url": "https://archive.ubuntu.com/ubuntu/pool/main/libd/libdrm/libdrm-dev_2.4.125-1ubuntu0.1~24.04.2_amd64.deb",
+  "file": "/srv/mirbi/memory/projects/p1-a6a743/native-libdrm-headers-01/libdrm-dev_2.4.125-1ubuntu0.1~24.04.2_amd64.deb",
+  "bytes": 314338,
+  "sha256": "ffc5f987e5361a1acd7337b9b4e32e3993901453e179f275ce9a338c8004f1a8",
+  "install_performed": false,
+  "target_usage": "Header files only; archive ELF libraries are not ARM64 libraries"
+}

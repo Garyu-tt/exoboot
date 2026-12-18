@@ -1,0 +1,113 @@
+{
+  "start_utc": "2026-12-18T06:25:23.882275+00:00",
+  "source_commit": "066159070224231a1cb5bf14e249c1dcbd7e7837",
+  "steps": [
+    {
+      "command": [
+        "git",
+        "clone",
+        "--no-local",
+        "--no-checkout",
+        "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-net-movaps-loop-a6a743/source",
+        "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-net-not-memory-a6a743/source"
+      ],
+      "cwd": null,
+      "exit_code": 0,
+      "seconds": 0.29539736616425216
+    },
+    {
+      "command": [
+        "git",
+        "fetch",
+        "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-net-not-memory-a6a743/source.bundle",
+        "HEAD"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-net-not-memory-a6a743/source",
+      "exit_code": 0,
+      "seconds": 0.036176913883537054
+    },
+    {
+      "command": [
+        "git",
+        "checkout",
+        "--detach",
+        "066159070224231a1cb5bf14e249c1dcbd7e7837"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-net-not-memory-a6a743/source",
+      "exit_code": 0,
+      "seconds": 0.09167485195212066
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD^{tree}"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-net-not-memory-a6a743/source",
+      "exit_code": 0,
+      "seconds": 0.002777499845251441
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-net-not-memory-a6a743/source",
+      "exit_code": 0,
+      "seconds": 0.04801725596189499
+    },
+    {
+      "command": [
+        "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/tools/usr/bin/make",
+        "-j2",
+        "CC=/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/bin/cc",
+        "SLIRP_CFLAGS=-I/srv/mirbi/memory/projects/p1-a6a743/net-user-deps-01/root/usr/include/slirp",
+        "SLIRP_LIBS=/home/mirbi/projects/noosphere-novm-r02/runtime/usr/lib/x86_64-linux-gnu/libslirp.so.0.4.0",
+        "LDFLAGS=-Wl,-rpath-link,/home/mirbi/projects/noosphere-novm-r02/runtime/usr/lib/x86_64-linux-gnu",
+        "build/ld16-reference-net-user",
+        "build/x64-system-mmu-controls"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-net-not-memory-a6a743/source",
+      "exit_code": 0,
+      "seconds": 11.658379371045157
+    },
+    {
+      "command": [
+        "build/x64-system-mmu-controls"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-net-not-memory-a6a743/source",
+      "exit_code": 0,
+      "seconds": 0.02553495904430747
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-net-not-memory-a6a743/source",
+      "exit_code": 0,
+      "seconds": 0.04831394087523222
+    }
+  ],
+  "physical_execution": false,
+  "source_tree": "d3627f0765d067ac29cec7dad7c37cba5d377377",
+  "build_environment": {
+    "LD_LIBRARY_PATH": "/home/mirbi/projects/noosphere-novm-r02/runtime/usr/lib/x86_64-linux-gnu:/home/mirbi/projects/noosphere-novm-r02/compat:/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu:/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/lib/x86_64-linux-gnu"
+  },
+  "artifacts": [
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-net-not-memory-a6a743/source/build/ld16-reference-net-user",
+      "bytes": 301376,
+      "sha256": "fccb0bc1fce29cd2d9496c58a49803959e554af31d81ac23815d21c8bb1b1018"
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-net-not-memory-a6a743/source/build/x64-system-mmu-controls",
+      "bytes": 399648,
+      "sha256": "468c065da9d2771a290e607d0a7e29af385d1aabb2d3daceac1fc8d6602f309e"
+    }
+  ],
+  "status": "BUILD_AND_CONTRACT_TESTS_PASS",
+  "end_utc": "2026-12-18T06:25:36.095374+00:00"
+}

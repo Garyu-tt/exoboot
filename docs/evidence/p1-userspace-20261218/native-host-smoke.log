@@ -1,0 +1,7 @@
+P1:dynamic-enter machine=x86_64 kernel=6.12.118+deb13-cloud-amd64 pid=1658883
+P1:file-io PASS
+P1:mmap-mprotect PASS
+P1:fork-exec-wait PASS child_exit=37 child_value=526
+P1:pthread-tls PASS workers=2 tls=71,23,41 values=76,130
+P1:futex-wait-wake PASS awakened=1 returned=43
+P1:SUITE PASS

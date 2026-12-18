@@ -1,0 +1,29 @@
+{
+  "physical_operations": false,
+  "start_unix": 1797576682.096364,
+  "inputs": {
+    "/srv/mirbi/memory/projects/p1-a6a743/guest-accept-private-loader-01/guest-accept-once.sh": "a3b308a7ea62bc41a45f4510197c1a68f12b14499ab4b4c8529ac1cc6f48ed3e",
+    "/srv/mirbi/memory/projects/p1-a6a743/guest-accept-private-loader-01/test-guest-accept-once.py": "1439aa8c6fe88f2c5ec773ea9e66344e8a4dadbfe4de8b3e0534c2547b1599fe",
+    "/srv/mirbi/memory/projects/p1-a6a743/guest-accept-private-loader-01/busybox": "42d8304ead2bcfd952b6fc6b17081758f2fda10e0faa3d4392c82a90c01d5ac0",
+    "/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/lib/ld-musl-x86_64.so.1": "cc3e02006173e4d7c11c5d37deded8749cfe7786f71a70a5c87fa6f509714647",
+    "/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/bin/busybox": "3ea1250fe9c1b8f11a9e5ca133d0c1b7820d0247566787d6c91ec02a8c19c21b",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/bin/cc": "b52e2ec908f9cc64e0412b2ce0da3d5501d2244c8c30886b5a2ba30c711d1b2f"
+  },
+  "environment": {
+    "CC": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/bin/cc",
+    "LD_LIBRARY_PATH": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu:/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/lib/x86_64-linux-gnu"
+  },
+  "command": [
+    "/usr/bin/python3",
+    "/srv/mirbi/memory/projects/p1-a6a743/guest-accept-private-loader-01/test-guest-accept-once.py",
+    "--busybox",
+    "/srv/mirbi/memory/projects/p1-a6a743/guest-accept-private-loader-01/busybox",
+    "--out",
+    "/srv/mirbi/memory/projects/p1-a6a743/guest-accept-private-loader-01/busybox-01"
+  ],
+  "exit": 0,
+  "seconds": 20.133705815998837,
+  "stdout_sha256": "b90d221f284ec546691bd2b6b33c27e24e7dca575ef05be7793e7db7450110e3",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "finish_unix": 1797576702.2393844
+}

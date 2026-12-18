@@ -1,0 +1,502 @@
+{
+  "schema": "p1-original-native-network-runtime-v1",
+  "created_utc": "2026-12-18T06:48:24.203428+00:00",
+  "recipe_sha256": "bc65e1785dfcb79915158219566a7b47259969c8199f97cd923480643019f0df",
+  "keyring_sha256": "80a36b0a6de2f69f49d2df75ef473ccde121e9e190b9ea01d20a4f63778d5c31",
+  "verification": {
+    "root": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-rootfs-01/rootfs",
+    "gpgv_sha256": "af794e478e1ed93cdcbbc2cb664093ff9c607d8a4f498f581dcc6558bc1f2c25",
+    "loader_sha256": "cd4df4f3c7b83673d61189bf2eaebd33ca4f2853ab9772b8a25e025ef99b1e81"
+  },
+  "source": "https://ports.ubuntu.com/ubuntu-ports/",
+  "indices": [
+    {
+      "pocket": "jammy",
+      "inrelease_sha256": "c14060cd8c6d625874dfcb9523a35a395bf4865c28b6b6a82569ef326fe92dc6",
+      "index_sha256": "b80d1f097198f4a2d80f84db0252263d902051a695040acbc085f033048bc9bb",
+      "index_bytes": 1368524,
+      "signature_exit_code": 0
+    },
+    {
+      "pocket": "jammy-updates",
+      "inrelease_sha256": "f27cffdba42f312e09f7b0ae78b649f034296312ec41a300a6193785d205dfe4",
+      "index_sha256": "212b4c6e6334692d9157ddc047915517701ee3ca14e1d9d7bdf78d23863cef1e",
+      "index_bytes": 3944772,
+      "signature_exit_code": 0
+    },
+    {
+      "pocket": "jammy-security",
+      "inrelease_sha256": "6a73de173934edfbc052ddea56051d8eaba89b963a437549bbaf25ed21f764e1",
+      "index_sha256": "2c18bbb793eb2ff635f7e6c7707bca378e63cf3299ce40ceeaa1a9266ebc0b7f",
+      "index_bytes": 3701012,
+      "signature_exit_code": 0
+    }
+  ],
+  "packages": [
+    {
+      "Package": "wpasupplicant",
+      "Version": "2:2.10-6ubuntu2.4",
+      "Architecture": "arm64",
+      "Filename": "pool/main/w/wpa/wpasupplicant_2.10-6ubuntu2.4_arm64.deb",
+      "SHA256": "b3f5014f8cb10b0333fa8f9ded7c7cc9993da1660694e4e9258166fba2b6dd67",
+      "Size": "1450508",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libc6",
+      "Version": "2.35-0ubuntu3.19",
+      "Architecture": "arm64",
+      "Filename": "pool/main/g/glibc/libc6_2.35-0ubuntu3.19_arm64.deb",
+      "SHA256": "60928731631c2ee84b7768c6ab09c6d1c6fc80d3bb92633f3c32e8b22c65fa4d",
+      "Size": "2709748",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libgcc-s1",
+      "Version": "12.3.0-1ubuntu1~22.04.5",
+      "Architecture": "arm64",
+      "Filename": "pool/main/g/gcc-12/libgcc-s1_12.3.0-1ubuntu1~22.04.5_arm64.deb",
+      "SHA256": "9cdefb2e2bce06a41cc7a0daa3e61cef289d45218d8b0a95e4dded4a7f33a1cf",
+      "Size": "39700",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libcrypt1",
+      "Version": "1:4.4.27-1",
+      "Architecture": "arm64",
+      "Filename": "pool/main/libx/libxcrypt/libcrypt1_4.4.27-1_arm64.deb",
+      "SHA256": "fb5f8d59de95bbb118a635e83e2a92077e13c6d297980dae3119df057bf88111",
+      "Size": "86850",
+      "pocket": "jammy"
+    },
+    {
+      "Package": "libdbus-1-3",
+      "Version": "1.12.20-2ubuntu4.3",
+      "Architecture": "arm64",
+      "Filename": "pool/main/d/dbus/libdbus-1-3_1.12.20-2ubuntu4.3_arm64.deb",
+      "SHA256": "323523ddb7974386e50fd786d0d2fa654416fa1454518afb80ca96fcd0dd7f27",
+      "Size": "188374",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libnl-3-200",
+      "Version": "3.5.0-0.1",
+      "Architecture": "arm64",
+      "Filename": "pool/main/libn/libnl3/libnl-3-200_3.5.0-0.1_arm64.deb",
+      "SHA256": "49dd99f14ff5b318346621704a0bf678ad2b6b776561bc450717c264fb4d9cc2",
+      "Size": "58062",
+      "pocket": "jammy"
+    },
+    {
+      "Package": "libnl-genl-3-200",
+      "Version": "3.5.0-0.1",
+      "Architecture": "arm64",
+      "Filename": "pool/main/libn/libnl3/libnl-genl-3-200_3.5.0-0.1_arm64.deb",
+      "SHA256": "e588621bcc54064be3bead0cac2632fcc2242eea0f4802e59d39311a5d3d681b",
+      "Size": "12052",
+      "pocket": "jammy"
+    },
+    {
+      "Package": "libnl-route-3-200",
+      "Version": "3.5.0-0.1",
+      "Architecture": "arm64",
+      "Filename": "pool/main/libn/libnl3/libnl-route-3-200_3.5.0-0.1_arm64.deb",
+      "SHA256": "ade640c9bec7c8dc338bc8ea1a95bea362ca57ecf2d566deecd6bc271dc3894f",
+      "Size": "173064",
+      "pocket": "jammy"
+    },
+    {
+      "Package": "libpcsclite1",
+      "Version": "1.9.5-3ubuntu1",
+      "Architecture": "arm64",
+      "Filename": "pool/main/p/pcsc-lite/libpcsclite1_1.9.5-3ubuntu1_arm64.deb",
+      "SHA256": "0ff4343838ed52c6e68aea7f8110dd28d7a268be9ab49c348d92eb06c3d243e3",
+      "Size": "19986",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libreadline8",
+      "Version": "8.1.2-1",
+      "Architecture": "arm64",
+      "Filename": "pool/main/r/readline/libreadline8_8.1.2-1_arm64.deb",
+      "SHA256": "54291f2dd185d3a759227b31b7de4269e495a084fdad89e24a9cc4d0d20888a7",
+      "Size": "153336",
+      "pocket": "jammy"
+    },
+    {
+      "Package": "libssl3",
+      "Version": "3.0.2-0ubuntu1.31",
+      "Architecture": "arm64",
+      "Filename": "pool/main/o/openssl/libssl3_3.0.2-0ubuntu1.31_arm64.deb",
+      "SHA256": "2d22fbeab7d42b8d1b380359d861f0fb5041978e1756c6fe3a2345c2b1c34b51",
+      "Size": "1810002",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libtinfo6",
+      "Version": "6.3-2ubuntu0.4",
+      "Architecture": "arm64",
+      "Filename": "pool/main/n/ncurses/libtinfo6_6.3-2ubuntu0.4_arm64.deb",
+      "SHA256": "c185acb1646c7252e169dcac213fd52f3418f079e6c56ad8f1d36a5fcbe4d786",
+      "Size": "103650",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libsystemd0",
+      "Version": "249.11-0ubuntu3.23",
+      "Architecture": "arm64",
+      "Filename": "pool/main/s/systemd/libsystemd0_249.11-0ubuntu3.23_arm64.deb",
+      "SHA256": "a50379fcab4a6b974c5ee983ab2abd4341768a857715f2e8b855d3610dd73389",
+      "Size": "312454",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libcap2",
+      "Version": "1:2.44-1ubuntu0.22.04.3",
+      "Architecture": "arm64",
+      "Filename": "pool/main/libc/libcap2/libcap2_2.44-1ubuntu0.22.04.3_arm64.deb",
+      "SHA256": "7a8eb6549355a16f327ede574f12e6ebed983b52ab38ce4a618e6e9274b9d4f5",
+      "Size": "18544",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libgcrypt20",
+      "Version": "1.9.4-3ubuntu3.3",
+      "Architecture": "arm64",
+      "Filename": "pool/main/libg/libgcrypt20/libgcrypt20_1.9.4-3ubuntu3.3_arm64.deb",
+      "SHA256": "bd98a709641e7e61c8798bb84030886a96fd56424b053a6e9996a8391ce20597",
+      "Size": "464378",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libgpg-error0",
+      "Version": "1.43-3",
+      "Architecture": "arm64",
+      "Filename": "pool/main/libg/libgpg-error/libgpg-error0_1.43-3_arm64.deb",
+      "SHA256": "ffa9029cdeb2786e0db1f614f3d2205f75f466a66b25e22aa89ecdf814491875",
+      "Size": "69370",
+      "pocket": "jammy"
+    },
+    {
+      "Package": "liblz4-1",
+      "Version": "1.9.3-2build2",
+      "Architecture": "arm64",
+      "Filename": "pool/main/l/lz4/liblz4-1_1.9.3-2build2_arm64.deb",
+      "SHA256": "3e2274893e0963c758f0d18ba80d033736909373247a7deb211e9ff590a09133",
+      "Size": "57640",
+      "pocket": "jammy"
+    },
+    {
+      "Package": "liblzma5",
+      "Version": "5.2.5-2ubuntu1.2",
+      "Architecture": "arm64",
+      "Filename": "pool/main/x/xz-utils/liblzma5_5.2.5-2ubuntu1.2_arm64.deb",
+      "SHA256": "e98ef4ff8c23c34fd2fd13a341d69fd1240a0af790682c3afb93dac6c87d995a",
+      "Size": "98546",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libzstd1",
+      "Version": "1.4.8+dfsg-3build1",
+      "Architecture": "arm64",
+      "Filename": "pool/main/libz/libzstd/libzstd1_1.4.8+dfsg-3build1_arm64.deb",
+      "SHA256": "0102eb80384c2432c4be819663341a1c4e511d05f13ec1467643696531ec6491",
+      "Size": "311026",
+      "pocket": "jammy"
+    }
+  ],
+  "files": [
+    {
+      "path": "bin/wpa_cli",
+      "bytes": 147848,
+      "sha256": "8872a5e3b9060c1a4896c08e9b8f094848950c85b1041d99acddfc2fc9a57d38",
+      "package": "wpasupplicant",
+      "package_member": "sbin/wpa_cli",
+      "needed": [
+        "libreadline.so.8",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "bin/wpa_passphrase",
+      "bytes": 10336,
+      "sha256": "6cd661c6439128a0460c126f2772b38b3d8d7195230a88967bfdecb4571e46a2",
+      "package": "wpasupplicant",
+      "package_member": "usr/bin/wpa_passphrase",
+      "needed": [
+        "libcrypto.so.3",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "bin/wpa_supplicant",
+      "bytes": 3196144,
+      "sha256": "553dd475495159b82da3503ba28cc5995d487b7a74a11df54a1dcb7eef04331d",
+      "package": "wpasupplicant",
+      "package_member": "sbin/wpa_supplicant",
+      "needed": [
+        "libnl-3.so.200",
+        "libnl-genl-3.so.200",
+        "libnl-route-3.so.200",
+        "libm.so.6",
+        "libpcsclite.so.1",
+        "libssl.so.3",
+        "libcrypto.so.3",
+        "libdbus-1.so.3",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ld-linux-aarch64.so.1",
+      "bytes": 187776,
+      "sha256": "0e2d1bd98e02dd5969b39cc5f725318f45e82065da753c5fd3850e24b91ba9b2",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/ld-linux-aarch64.so.1",
+      "needed": []
+    },
+    {
+      "path": "lib/libc.so.6",
+      "bytes": 1661968,
+      "sha256": "9376c1e594549705c8ed879deb4d5ec2e5c53f2e724f7b63b6f8be3aa2a980fb",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libc.so.6",
+      "needed": [
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libcap.so.2",
+      "bytes": 34712,
+      "sha256": "8511f469ce6a8fbe33fe9df4e425b13e965c1e1b6c3b73a984941dd367e8db6a",
+      "package": "libcap2",
+      "package_member": "lib/aarch64-linux-gnu/libcap.so.2.44",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libcrypto.so.3",
+      "bytes": 4135064,
+      "sha256": "20a0e4ac67694b5c75daecb99fa4fe8779b36eb3a5add42784c45bccddfac2cf",
+      "package": "libssl3",
+      "package_member": "usr/lib/aarch64-linux-gnu/libcrypto.so.3",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libdbus-1.so.3",
+      "bytes": 313416,
+      "sha256": "6664d82f8d874ad2007ca2ae951a36d82da4ec69be655205ff2eb49cb0a2c22c",
+      "package": "libdbus-1-3",
+      "package_member": "lib/aarch64-linux-gnu/libdbus-1.so.3.19.13",
+      "needed": [
+        "libsystemd.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libgcrypt.so.20",
+      "bytes": 913840,
+      "sha256": "9007b17d837ca48565070b64f3e5236714617a9d7e89223774a39fdac06b134d",
+      "package": "libgcrypt20",
+      "package_member": "usr/lib/aarch64-linux-gnu/libgcrypt.so.20.3.4",
+      "needed": [
+        "libgpg-error.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libgpg-error.so.0",
+      "bytes": 141304,
+      "sha256": "06777d614f3789db885c7081d41fe6efa5ad4864fda3d5b44b627b7a6df67413",
+      "package": "libgpg-error0",
+      "package_member": "lib/aarch64-linux-gnu/libgpg-error.so.0.32.1",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/liblz4.so.1",
+      "bytes": 112632,
+      "sha256": "72a50edc3a3b9b5879b50d708ab36bc0d29e17522f7f50ff0e5328386509587c",
+      "package": "liblz4-1",
+      "package_member": "usr/lib/aarch64-linux-gnu/liblz4.so.1.9.3",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/liblzma.so.5",
+      "bytes": 157936,
+      "sha256": "56469ac7786588ebdb34f803472b8d2eb8193c6a8da6f494ec8c2d5cddf34efb",
+      "package": "liblzma5",
+      "package_member": "lib/aarch64-linux-gnu/liblzma.so.5.2.5",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libm.so.6",
+      "bytes": 551064,
+      "sha256": "f64a272ea751efbd5625ca3d321976025456b84392ab822d1110b369ef646c41",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libm.so.6",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libnl-3.so.200",
+      "bytes": 137776,
+      "sha256": "4d90b397e7d559bf2afee9fd7e95aa169abfcf4c19db14fcf27b4c5c656764f4",
+      "package": "libnl-3-200",
+      "package_member": "lib/aarch64-linux-gnu/libnl-3.so.200.26.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libnl-genl-3.so.200",
+      "bytes": 23544,
+      "sha256": "a3434a2c5d1e3ff1967ead1f47b870e5f7d501d82d71efb0524a7f04672624c0",
+      "package": "libnl-genl-3-200",
+      "package_member": "lib/aarch64-linux-gnu/libnl-genl-3.so.200.26.0",
+      "needed": [
+        "libnl-3.so.200",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libnl-route-3.so.200",
+      "bytes": 513424,
+      "sha256": "077eda34d5d2b7a4bd4ab988a651b7ffb258d48a0477a3f5e41bf24fb6f2b58f",
+      "package": "libnl-route-3-200",
+      "package_member": "usr/lib/aarch64-linux-gnu/libnl-route-3.so.200.26.0",
+      "needed": [
+        "libnl-3.so.200",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libnss_dns.so.2",
+      "bytes": 6152,
+      "sha256": "c169d11746d43ea9756c084ce382ff0ea9119247b0a404d7497c8e03957891d2",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libnss_dns.so.2",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libnss_files.so.2",
+      "bytes": 6152,
+      "sha256": "697b6e6c3d3afa53cd049a4563059cdbe2264afa5146083410765b7fe7d29c78",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libnss_files.so.2",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libpcsclite.so.1",
+      "bytes": 34712,
+      "sha256": "486b56c9bec9fea2bf220257e5926b3ab593acdfb0c02cf2f0dc5d98c96e2818",
+      "package": "libpcsclite1",
+      "package_member": "usr/lib/aarch64-linux-gnu/libpcsclite.so.1.0.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libreadline.so.8",
+      "bytes": 339640,
+      "sha256": "d32d5a8a75d7169309ddaa2b6fe7c7037780ce0b7153267dba44547fe45c51fb",
+      "package": "libreadline8",
+      "package_member": "lib/aarch64-linux-gnu/libreadline.so.8.1",
+      "needed": [
+        "libtinfo.so.6",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libssl.so.3",
+      "bytes": 630720,
+      "sha256": "43b6131578d83c703210579ecf82f95071d7034b759e593ed76f21287095a9d8",
+      "package": "libssl3",
+      "package_member": "usr/lib/aarch64-linux-gnu/libssl.so.3",
+      "needed": [
+        "libcrypto.so.3",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libsystemd.so.0",
+      "bytes": 817008,
+      "sha256": "9a211ae57cf2e40753c89a472b244f7eb12f342a7f3e15782068384d96ef0155",
+      "package": "libsystemd0",
+      "package_member": "usr/lib/aarch64-linux-gnu/libsystemd.so.0.32.0",
+      "needed": [
+        "liblzma.so.5",
+        "libzstd.so.1",
+        "liblz4.so.1",
+        "libcap.so.2",
+        "libgcrypt.so.20",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libtinfo.so.6",
+      "bytes": 195784,
+      "sha256": "f40733d5d1d86eb60eb51fea3089fb189286b6f24fcd8a94d943b35486d811c5",
+      "package": "libtinfo6",
+      "package_member": "lib/aarch64-linux-gnu/libtinfo.so.6.3",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libzstd.so.1",
+      "bytes": 730992,
+      "sha256": "a1561916ef6f9bfdcf3246b4cb1eab98771a9f689422cae645d89e3cc589035d",
+      "package": "libzstd1",
+      "package_member": "usr/lib/aarch64-linux-gnu/libzstd.so.1.4.8",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    }
+  ],
+  "package_installation": false,
+  "driver_development": false,
+  "credentials_handled": false,
+  "physical_execution": false,
+  "qemu_scope": "original loader and version only",
+  "controls": [],
+  "selection": {
+    "recipe_sha256": "5137e659b015cc2b59b9811c7248733888a6833812d5b27881b13c921dd78b18",
+    "original_manifest_sha256": "bc31ef694146ce78d08996a3fb360a4e4e6052061f55a28146b3068e72f94f15",
+    "purpose": "WPA executables and transitive DT_NEEDED closure, plus original files/DNS NSS modules",
+    "unchanged_original_elf_bytes": true,
+    "qemu_control_required_before_physical": true
+  }
+}

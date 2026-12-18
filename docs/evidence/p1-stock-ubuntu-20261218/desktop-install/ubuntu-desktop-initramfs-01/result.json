@@ -1,0 +1,163 @@
+{
+  "schema": "p1-stock-ubuntu-initramfs-completion-v1",
+  "start_utc": "2026-12-18T05:31:20.274187+00:00",
+  "recipe_sha256": "cf4d0552392ab51a3a176c39045306533deb1a9bb2a7e9167cb3642af8861618",
+  "rootfs": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-rootfs-01/rootfs",
+  "previous_receipt": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-rootfs-01/result.json",
+  "previous_receipt_sha256": "f9b639a524a25dd6281f75d60f3f5e3ac192355644d1685a0196b3b4b308f316",
+  "native_host_architecture": "x86_64",
+  "guest_execution": false,
+  "skrillex_execution": false,
+  "physical_execution": false,
+  "host_mounts": [],
+  "requested_packages": [
+    "initramfs-tools"
+  ],
+  "steps": [
+    {
+      "argv": [
+        "/usr/bin/apt-get",
+        "--download-only",
+        "--yes",
+        "--no-install-recommends",
+        "install",
+        "initramfs-tools"
+      ],
+      "pid": 3471573,
+      "exit_code": 0,
+      "timeout": false,
+      "elapsed_seconds": 1.5709956551436335,
+      "stdout": "step-00.stdout",
+      "stderr": "step-00.stderr",
+      "stdout_sha256": "368bbd764ccadd19383ecad6a9efc37756669b3c0784e77fb8ce2a24bf688620",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/bin/apt-get",
+        "--no-download",
+        "--yes",
+        "--no-install-recommends",
+        "install",
+        "initramfs-tools"
+      ],
+      "pid": 3471844,
+      "exit_code": 0,
+      "timeout": false,
+      "elapsed_seconds": 2.5233469258528203,
+      "stdout": "step-01.stdout",
+      "stderr": "step-01.stderr",
+      "stdout_sha256": "bd3298e4b7413c7f59e7ffa576019e7ea7f56ee8f29abf99bb27b1c0a3cdc60f",
+      "stderr_sha256": "c828732aef4f487d6d521b3400b50b9f5334e467a9401c302372b9458831655a"
+    },
+    {
+      "argv": [
+        "/usr/bin/dpkg",
+        "--audit"
+      ],
+      "pid": 3473453,
+      "exit_code": 0,
+      "timeout": false,
+      "elapsed_seconds": 0.03424824704416096,
+      "stdout": "step-02.stdout",
+      "stderr": "step-02.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/bin/dpkg-query",
+        "--show",
+        "--showformat=${binary:Package}\t${Version}\t${db:Status-Abbrev}\n"
+      ],
+      "pid": 3473488,
+      "exit_code": 0,
+      "timeout": false,
+      "elapsed_seconds": 0.018181245075538754,
+      "stdout": "step-03.stdout",
+      "stderr": "step-03.stderr",
+      "stdout_sha256": "53a8da17f645d85d0063d6d78c535b72622de7f23c0528c7b120021c65ad1c17",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/bin/dpkg",
+        "--verify"
+      ],
+      "pid": 3473507,
+      "exit_code": 0,
+      "timeout": false,
+      "elapsed_seconds": 13.751730469055474,
+      "stdout": "step-04.stdout",
+      "stderr": "step-04.stderr",
+      "stdout_sha256": "49ea917846bff32c902dbcddd81905dc982e911d88df613da4fddd5bdc111bd9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/bin/lsinitramfs",
+        "/boot/initrd.img-6.8.0-151-generic"
+      ],
+      "pid": 3481976,
+      "exit_code": 2,
+      "timeout": false,
+      "elapsed_seconds": 0.018212222028523684,
+      "stdout": "step-05.stdout",
+      "stderr": "step-05.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "dfd76a8b924eea8a3485954dd9e899b4270f78dfadd130b180b6ad076fd5b103"
+    }
+  ],
+  "temporary_service_policy_sha256": "0c98150b4908c98a07229cfe3b8444f4fbeb6f28b409b3f08a25eba73c53d713",
+  "additional_packages": [
+    {
+      "file": "busybox-initramfs_1%3a1.36.1-6ubuntu3.1_amd64.deb",
+      "bytes": 188504,
+      "sha256": "ca306983a443c8a32d99994f3490e8c6366c0f643c85ab12d835f15a043ec52b"
+    },
+    {
+      "file": "cpio_2.15+dfsg-1ubuntu2.1_amd64.deb",
+      "bytes": 83108,
+      "sha256": "fbac731755302d218d785b4c391530e7773527f553e24946f9580636a47641b2"
+    },
+    {
+      "file": "dhcpcd-base_1%3a10.0.6-1ubuntu3.2_amd64.deb",
+      "bytes": 215178,
+      "sha256": "606672ce6eec804b6490e261c0afd77bfeedf73ff29aab165a464e1e8df43a43"
+    },
+    {
+      "file": "dracut-install_060+5-1ubuntu3.4_amd64.deb",
+      "bytes": 32516,
+      "sha256": "89c56859f10c44da8fa6e1fd923511087caaefc733bd8836e6ef6d0f35d73409"
+    },
+    {
+      "file": "initramfs-tools-bin_0.142ubuntu25.8_amd64.deb",
+      "bytes": 21560,
+      "sha256": "556a5afcb16ec4ec36b0bb0f0df6af6eef9a95141b7cca6740d4344cd24a4f0e"
+    },
+    {
+      "file": "initramfs-tools-core_0.142ubuntu25.8_all.deb",
+      "bytes": 50458,
+      "sha256": "1a26fed5136ae049e5abc33995ac362f7af26bd7470e6a49c596474da0c3e1b8"
+    },
+    {
+      "file": "initramfs-tools_0.142ubuntu25.8_all.deb",
+      "bytes": 9076,
+      "sha256": "3a75c03e5d409f4e266b3d908e3278a439a221d0576db55eab588cac9388cefe"
+    },
+    {
+      "file": "klibc-utils_2.0.13-4ubuntu0.2_amd64.deb",
+      "bytes": 100170,
+      "sha256": "b0eae4b03e8c7f2b8c5dfca637183ed62d8e344fdad0aabf623b696eccfa4a36"
+    },
+    {
+      "file": "libklibc_2.0.13-4ubuntu0.2_amd64.deb",
+      "bytes": 47304,
+      "sha256": "bf0f954755593208ea06f921aa27c45585196b7c44fc4d86c4c3f5c10f5d153e"
+    }
+  ],
+  "status": "FAILED",
+  "error": "RuntimeError('Stock command failed at step 5')",
+  "temporary_service_policy_removed": true,
+  "end_utc": "2026-12-18T05:31:38.224258+00:00"
+}

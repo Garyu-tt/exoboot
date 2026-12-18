@@ -1,0 +1,62 @@
+{
+  "destination": "/C:/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-stock-ubuntu-desktop-a6a743-v1",
+  "artifacts": [
+    {
+      "name": "ubuntu-desktop.ext4.gz",
+      "bytes": 735428534,
+      "sha256": "17af37c646cbf2f26e4d00d2c62627544e97539cd3aba024cde6a6e51f9918c4"
+    },
+    {
+      "name": "vmlinuz-6.8.0-151-generic",
+      "bytes": 15128968,
+      "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+    },
+    {
+      "name": "initrd.img-6.8.0-151-generic",
+      "bytes": 19657493,
+      "sha256": "6877e6f862d7812c061b192add26ac849f6bd8ed00d15eececda9ba590d35863"
+    },
+    {
+      "name": "README.md",
+      "bytes": 1515,
+      "sha256": "6d4a12ca6ef7029479cb85bc98cd5995b36f3c45eb683157ac95af4b8fd24fcb"
+    },
+    {
+      "name": "receive_windows.py",
+      "bytes": 7874,
+      "sha256": "a8a41a6002ebe373dfc421d11c0118476d104de316ff259cbc4bfabeeb40c5c9"
+    },
+    {
+      "name": "delivery-receipt.json",
+      "bytes": 3842,
+      "sha256": "58b00d906525a0a3997edefba524e42f7e4dfcc74b014b67532c07f3356a82f8"
+    }
+  ],
+  "total_bytes": 770228226,
+  "command": [
+    "/usr/bin/sftp",
+    "-F",
+    "/dev/null",
+    "-i",
+    "/home/mirbi/.ssh/mirbi_laptop_bridge",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "UpdateHostKeys=no",
+    "-o",
+    "UserKnownHostsFile=/home/mirbi/.ssh/known_hosts",
+    "-o",
+    "ConnectTimeout=8",
+    "-o",
+    "ServerAliveInterval=15",
+    "-o",
+    "ServerAliveCountMax=3",
+    "-b",
+    "/srv/mirbi/memory/projects/p1-a6a743/stock-desktop-delivery-01/sftp.batch",
+    "mIrbI@10.0.0.2"
+  ],
+  "only_partial_destinations": true,
+  "mkdir_must_be_new": true
+}

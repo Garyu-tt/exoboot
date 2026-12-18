@@ -1,0 +1,441 @@
+{
+  "schema": "p1-native-input-display-independent-review-v1",
+  "reviewed_utc": "2026-12-18T05:53:54.764489+00:00",
+  "reviewer": "skrillex_audit independent of root physical operator",
+  "result": "PASS_WITH_EXPLICIT_SCOPE",
+  "physical_actions_by_reviewer": false,
+  "inputs": {
+    "archive": "nativeio-physical-01.tgz",
+    "bytes": 79154,
+    "sha256": "c1ac3c3ee3eb3112d9218cdce23d8e3a66b0839b8e90420a9e2f5ff16d444926",
+    "regular_files": 27,
+    "directory_members": 2,
+    "export_parts_all_match": [
+      {
+        "part": 0,
+        "bytes": 8192,
+        "sha256": "a3e83e02872862e16c2d2ba45c5e644c13b644ca84fd93d8f072ad37bb16cd42"
+      },
+      {
+        "part": 1,
+        "bytes": 8192,
+        "sha256": "c2386988221e962a057b741dabd39e6be809e5b042927aada7117492303dd25d"
+      },
+      {
+        "part": 2,
+        "bytes": 8192,
+        "sha256": "62b9554ebc4b54926a5cd8ae7144982436b5a82d7154f32abffcf0b94fafe45a"
+      },
+      {
+        "part": 3,
+        "bytes": 8192,
+        "sha256": "862e514372d0e5f88bb95e607d1018d79590cfc9b5bd8c09fdfa1021b3336690"
+      },
+      {
+        "part": 4,
+        "bytes": 8192,
+        "sha256": "8c1b96d9e2036df040d387cc79b1eb6669c30994ccf8d288dfbf454b8d88c873"
+      },
+      {
+        "part": 5,
+        "bytes": 8192,
+        "sha256": "a827a7c187139645cb1f7227e2851c7d775c3cb757b8d5a7c5489e2b5824fd3b"
+      },
+      {
+        "part": 6,
+        "bytes": 8192,
+        "sha256": "aa5ad259ab3b77a723136e92fc2c5e1152a1b6be3db2cae9587abd9e743b1198"
+      },
+      {
+        "part": 7,
+        "bytes": 8192,
+        "sha256": "28f59f7c0a04f3ca0e19fd1461ea9a4831b8417110f559851009eefdf18bd10d"
+      },
+      {
+        "part": 8,
+        "bytes": 8192,
+        "sha256": "22662398fb3ba2085778f1f58c721a19bb1dd6106644a6dcf90f5dcc40a48846"
+      },
+      {
+        "part": 9,
+        "bytes": 5426,
+        "sha256": "6c1117bdfad194af113d7afdcdbdcc02b73d9df01c50115803c967c16ccce6a5"
+      }
+    ],
+    "preserved_laptop_preparation_archive": {
+      "path": "p0/p1-native-display-input-a6a743-v1.tgz",
+      "bytes": 86122,
+      "sha256": "3974afbe96d87e8be86bca4c76a1636f16ec9f04ec3371260a7d06abe67b0953"
+    }
+  },
+  "source_closure": {
+    "prepared_files_all_verified": [
+      {
+        "path": "native-gears/MANIFEST.json",
+        "bytes": 2287,
+        "sha256": "8471373fa3ceb5f2d61ad4def310741a80b6dc7f14dc4f88da6f57afda209110"
+      },
+      {
+        "path": "native-gears/gears",
+        "bytes": 72544,
+        "sha256": "7b0730a8918015f5a457bb005dd27a4ba5b032b77bac004b27322a7fac26b33b"
+      },
+      {
+        "path": "native-gears/run-native-gears.sh",
+        "bytes": 388,
+        "sha256": "813132c59a7c5086e2bc658eb9d75d9117811c0a38f57c2f77dd36014ee66c99"
+      },
+      {
+        "path": "native-gears/source/README",
+        "bytes": 1240,
+        "sha256": "a1f93c6f1c9bbebddba4fd48217560c7f7da9de726d26c141ec5ad29bd29d2d0"
+      },
+      {
+        "path": "native-gears/source/gears.c",
+        "bytes": 6001,
+        "sha256": "1d8494e156905d1964c0cb8c53b51996350d726a3394a725e1ab4e76a34dabbc"
+      },
+      {
+        "path": "native-gears/source/nvgldemo_main.c",
+        "bytes": 29601,
+        "sha256": "7d0797217a4e161585444d14b1ea2e131ee3eeca1c35322e25a93722b684490f"
+      },
+      {
+        "path": "native-gears/source/nvgldemo_parse.c",
+        "bytes": 23100,
+        "sha256": "dcde21185f01755b011e962344826762284dcf2427da30b843ddf6697443e50a"
+      },
+      {
+        "path": "native-gears/source/nvgldemo_win_egldevice.c",
+        "bytes": 53240,
+        "sha256": "d996f0c0b6ee4c5cdf89309e36d46ce685a2d9e0fa14d6d511f592514f3514b4"
+      },
+      {
+        "path": "native-modules/modules/joycon-serdev.ko",
+        "bytes": 65360,
+        "sha256": "e64316aac31d4d9b4199142b1a715018609ea0c2b9f37453e53be82552221479"
+      },
+      {
+        "path": "native-modules/modules/tegra-udrm.ko",
+        "bytes": 18824,
+        "sha256": "c9157878f352f893843f40c42320805125500f110742bc698ec11590db183643"
+      },
+      {
+        "path": "native-modules/source-receipt.json",
+        "bytes": 1877,
+        "sha256": "0ece29a99804a4079190367bb905ce6a663e29ff74bc4584b887ab8c326ef80f"
+      }
+    ],
+    "physical_manifests_byte_identical_to_preparation": true,
+    "modules": [
+      {
+        "path": "modules/joycon-serdev.ko",
+        "original_path": "./modules/4.9.140-l4t/kernel/drivers/input/joystick/joycon-serdev.ko",
+        "bytes": 65360,
+        "sha256": "e64316aac31d4d9b4199142b1a715018609ea0c2b9f37453e53be82552221479",
+        "elf_machine": "AArch64",
+        "modinfo_raw": "\nString dump of section '.modinfo':\n  [     0]  description=Driver for Nintendo Switch Joy-Cons over UART\n  [    3a]  author=Daniel J. Ogorchock <djogorchock@gmail.com>\n  [    6d]  license=GPL\n  [    80]  alias=of:N*T*Cnintendo,joycon-serdevC*\n  [    a7]  alias=of:N*T*Cnintendo,joycon-serdev\n  [    d0]  depends=\n  [    d9]  intree=Y\n  [    e2]  vermagic=4.9.140-l4t SMP preempt mod_unload modversions aarch64\n\n"
+      },
+      {
+        "path": "modules/tegra-udrm.ko",
+        "original_path": "./modules/4.9.140-l4t/kernel/drivers/gpu/drm/tegra_udrm/tegra-udrm.ko",
+        "bytes": 18824,
+        "sha256": "c9157878f352f893843f40c42320805125500f110742bc698ec11590db183643",
+        "elf_machine": "AArch64",
+        "modinfo_raw": "\nString dump of section '.modinfo':\n  [     0]  license=GPL v2\n  [     f]  description=Kernel DRM support for user mode DRM driver on NVIDIA Tegra Soc\n  [    5b]  author=NVIDIA CORPORATION\n  [    75]  alias=platform:tegra_udrm\n  [    8f]  parmtype=modeset:bool\n  [    a5]  parm=modeset:Enable/Disable modesetting (1 = enable, 0 = disable (default))\n  [    f8]  alias=of:N*T*Cnvidia,tegra-udrmC*\n  [   11a]  alias=of:N*T*Cnvidia,tegra-udrm\n  [   140]  depends=\n  [   149]  intree=Y\n  [   152]  vermagic=4.9.140-l4t SMP preempt mod_unload modversions aarch64\n\n"
+      }
+    ],
+    "gears_files_all_match_manifest": true,
+    "gears_binary_sha256": "7b0730a8918015f5a457bb005dd27a4ba5b032b77bac004b27322a7fac26b33b",
+    "gears_elf_machine": "AArch64",
+    "original_vendor_package": {
+      "name": "nvidia-l4t-graphics-demos_32.3.1-20191209225816_arm64.deb",
+      "sha256_as_recorded": "457e4f7d055dc2b84849434342c3ceb1f72edd925a99397da4ed52939ac58154",
+      "bsp_sha256_as_recorded": "4c8373045d11aa8ad4836a06a76b1de55004485be76bf62fa95f72e7d23c1bf6",
+      "qualification": "Original whole vendor package/BSP was not re-downloaded for this review; prepared source/binary bytes were independently checked against the pinned source manifest."
+    },
+    "preparation_manifest_flags": "physical_execution=false/presentation=false in preparation manifests describe the preflight stage, not the later physical run. They are preserved unchanged.",
+    "loader_preflight": {
+      "argv": [
+        "wsl.exe",
+        "--exec",
+        "/usr/bin/qemu-aarch64",
+        "-cpu",
+        "cortex-a57",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/ld-linux-aarch64.so.1",
+        "--inhibit-cache",
+        "--library-path",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib",
+        "--list",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-display-input-a6a743-v1/native-gears/gears"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "cc97c75e1aba88306b7096f4926a857054b6f50210f2e2ed39ecffb1d181da53",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "wrapper": "Pinned private AArch64 loader with --inhibit-cache/--library-path, NVIDIA vendor JSON, LD_PRELOAD/LD_AUDIT cleared, bounded -sec 5."
+  },
+  "boot": {
+    "id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+    "same_as_prior_native_gpu_packet": true,
+    "kernel_line": "[    0.000000] Linux version 4.9.140-l4t (theofficialgman@buildbot) (gcc version 7.5.0 (Linaro GCC 7.5-2019.12) ) #139 SMP PREEMPT Mon May 4 22:31:12 EDT 2026"
+  },
+  "native_modules": {
+    "joycon_load_status": 0,
+    "udrm_load_status": 0,
+    "new_dmesg": "[23677.283937] joycon-serdev: init\n[23677.285523] joycon_serdev serial0-0: joycon_serdev_probe\n[23677.287011] joycon_serdev serial0-0: Continuing without charger regulator\n[23677.291564] joycon_serdev serial0-0: Polling based detection\n[23677.292698] joycon_serdev serial0-0: Probe complete\n[23677.395581] joycon_serdev serial0-0: Completed handshake - Sio\n[23677.406829] input: Nintendo Switch Lite Gamepad as /devices/70006200.serial/serial0/serial0-0/input/input6\n[23677.419420] input: Nintendo Switch Lite Gamepad IMU as /devices/70006200.serial/serial0/serial0-0/input/input7\n[23677.437732] joycon_serdev serial0-0: Post detect - success\n[23696.867297] bq2419x 0-006b: Battery temp 30\n[23728.482471] [drm] Initialized tegra-udrm 0.0.0 20182809 on minor 0\n",
+    "modules_final": "tegra_udrm 8654 0 - Live 0xffffff800119a000\njoycon_serdev 38523 0 - Live 0xffffff800118b000\nnvgpu 1546033 0 - Live 0xffffff8000fa0000\n",
+    "module_list_after_equals_final": true,
+    "qualification": "Actual module acceptance, successful Joy-Con handshake and input registration are recorded. Matching vermagic alone is not used as ABI proof; this packet does not exercise every driver path.",
+    "nonfatal_message": "Joy-Con probe explicitly continued without charger regulator; charging behavior is not tested."
+  },
+  "input_discovery": {
+    "initial_count": 6,
+    "final_count": 8,
+    "immediate_after_joycon_equals_before": true,
+    "explanation": "Module initialization returned before asynchronous serial handshake completed; the final snapshot contains both newly registered native devices.",
+    "devices": [
+      {
+        "name": "max77620_onoff",
+        "handlers": "kbd event0",
+        "capabilities": {
+          "PROP": "0",
+          "EV": "3",
+          "KEY": "4000 0 0"
+        },
+        "enabled": "0"
+      },
+      {
+        "name": "RC for stdp2550_cec",
+        "handlers": "kbd event1",
+        "capabilities": {
+          "PROP": "0",
+          "EV": "100013",
+          "KEY": "ffffc000000000 3ff 0 400000320fc200 40830c900000000 0 210300 49d2c040ec00 1e378000000000 8010000010000000",
+          "MSC": "10"
+        },
+        "enabled": "0"
+      },
+      {
+        "name": "tegra-hda HDMI/DP,pcm=3",
+        "handlers": "event2",
+        "capabilities": {
+          "PROP": "0",
+          "EV": "21",
+          "SW": "140"
+        },
+        "enabled": "0"
+      },
+      {
+        "name": "touchscreen",
+        "handlers": "event3",
+        "capabilities": {
+          "PROP": "2",
+          "EV": "b",
+          "KEY": "400 0 0 0 0 0",
+          "ABS": "670800000000000"
+        },
+        "enabled": "0"
+      },
+      {
+        "name": "tegra-snd-t210ref-mobile-rt565x Headphone Jack",
+        "handlers": "kbd event4",
+        "capabilities": {
+          "PROP": "0",
+          "EV": "23",
+          "KEY": "1000000000 0 0",
+          "SW": "14"
+        },
+        "enabled": "0"
+      },
+      {
+        "name": "gpio-keys",
+        "handlers": "kbd event5",
+        "capabilities": {
+          "PROP": "0",
+          "EV": "3",
+          "KEY": "c000000000000 0"
+        },
+        "enabled": "0"
+      },
+      {
+        "name": "Nintendo Switch Lite Gamepad",
+        "handlers": "js0 event6",
+        "capabilities": {
+          "PROP": "0",
+          "EV": "b",
+          "KEY": "f00000000 0 0 0 7ffb000000000000 0 0 0 0",
+          "ABS": "1b"
+        },
+        "enabled": "0"
+      },
+      {
+        "name": "Nintendo Switch Lite Gamepad IMU",
+        "handlers": "js1 event7",
+        "capabilities": {
+          "PROP": "40",
+          "EV": "19",
+          "ABS": "3f",
+          "MSC": "20"
+        },
+        "enabled": "0"
+      }
+    ],
+    "actual_button_or_touch_event_samples": false,
+    "guest_input_driver_delivery": false
+  },
+  "native_gears": {
+    "status": 0,
+    "stderr_bytes": 0,
+    "stdout": "Alpha value specified for constant blending is not in range [0, 1]. Using alpha 1.0.\nDemo Mode: 720 x 1280 @ 60\nAtomic_request\n running for 5.000000 seconds...\nTotal FPS: 60.400002\n",
+    "process_uptime_start": 23812.39,
+    "process_uptime_end": 23818.39,
+    "process_span_seconds": 6.0,
+    "requested_seconds": 5,
+    "reported_fps": 60.400002,
+    "fps_qualification": "Original demo frames divided by whole elapsed seconds, as verified in source. This is native demo self-report, not exact frame timing, guest/KDE FPS or display latency. Raw frame count is not printed.",
+    "alpha_notice": "Upstream code normalizes unspecified/out-of-range displayAlpha to 1.0; the notice alone is not a failure.",
+    "source_swap_check": "An EGL swap failure branches to failure cleanup; raw status zero records completion of the timed loop.",
+    "dmesg_before_equals_after_modules": true,
+    "dmesg_new_bytes": 6991,
+    "display_evidence": [
+      "DC0 enabled with 720x1280 mode",
+      "framebuffer mode database reports 1280x720@60",
+      "check_var rotation=90, set_par, powerdown then unblank",
+      "EglStrmAcq*0041 uses DC0"
+    ],
+    "optical_image_or_video_verified": false,
+    "pixel_readback_verified": false,
+    "guest_os_or_guest_mesa": false,
+    "drm_device_nodes_recorded_in_archive": false,
+    "qualification": "Native EGLDevice/EGLStream/EGLOutput activity and normal process exit are corroborated. Minor0 DRM initialization is captured; card0/renderD128 node listings are not in this archive."
+  },
+  "storage": {
+    "final_mounts": [
+      "rootfs / rootfs rw 0 0",
+      "proc /proc proc rw,relatime 0 0",
+      "sysfs /sys sysfs rw,relatime 0 0",
+      "devtmpfs /dev devtmpfs rw,relatime,size=1771116k,nr_inodes=442779,mode=755 0 0",
+      "configfs /sys/kernel/config configfs rw,relatime 0 0"
+    ],
+    "final_snapshot_contains_no_block_backed_mount": true,
+    "qualification": "This mount snapshot alone cannot prove all earlier/later SD writes absent."
+  },
+  "excluded_claims": [
+    "No physical input event reaching an x86 guest",
+    "No guest standard VirtIO-input or VirtIO-GPU driver test in this packet",
+    "No optical proof of panel image or human interaction",
+    "No KDE/KWin, guest hardware acceleration, stability, power or precise performance acceptance",
+    "No new hardware run or module load by reviewer"
+  ],
+  "raw_files": {
+    "boot-id": {
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    "demo-manifest.json": {
+      "bytes": 2287,
+      "sha256": "8471373fa3ceb5f2d61ad4def310741a80b6dc7f14dc4f88da6f57afda209110"
+    },
+    "dmesg.after-modules": {
+      "bytes": 75453,
+      "sha256": "1a0b99ad74e045a775bb0fac4ca85bb7a33a75bdbfea67f5ab64d14748c8a4fe"
+    },
+    "dmesg.before": {
+      "bytes": 74693,
+      "sha256": "6bdb0a2a81c88356d3a304290a390916760cbbd84447eebc19a1d320db9f3dc9"
+    },
+    "end": {
+      "bytes": 18,
+      "sha256": "39f044cf70ee3029059097fc4c13da41377ad192c70bb0b8289642eda96d24a4"
+    },
+    "gears/dmesg.after": {
+      "bytes": 82444,
+      "sha256": "3064329cfac1cbece682682d32015a81be0b844198fc9bfcc621ff422abdfb5e"
+    },
+    "gears/dmesg.before": {
+      "bytes": 75453,
+      "sha256": "1a0b99ad74e045a775bb0fac4ca85bb7a33a75bdbfea67f5ab64d14748c8a4fe"
+    },
+    "gears/end": {
+      "bytes": 18,
+      "sha256": "cb77f89f13544b2430dd75860fd263c3c0a8bfa181956c5cd3c40fb1e95ed677"
+    },
+    "gears/raw-status": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "gears/start": {
+      "bytes": 18,
+      "sha256": "8a9963d8836bbb19b36ad33bef40b0dc196eac7316b12cddd008058c42e1ff7a"
+    },
+    "gears/stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gears/stdout": {
+      "bytes": 181,
+      "sha256": "21372f0d107bebe88d0f71ba7a6211be833182cee336fb7b7c0ceb66a717ef92"
+    },
+    "input.after-joycon": {
+      "bytes": 1581,
+      "sha256": "210c2dfa7b556793068132f846756ebe3afc4e1a06452ae25c8e21711608dc57"
+    },
+    "input.before": {
+      "bytes": 1581,
+      "sha256": "210c2dfa7b556793068132f846756ebe3afc4e1a06452ae25c8e21711608dc57"
+    },
+    "input.final": {
+      "bytes": 2155,
+      "sha256": "962cf8bc073252b699f76ec1dc7baa030b63663a01c2093b3653320496aaaf0f"
+    },
+    "joycon.status": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "joycon.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "joycon.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "module-source.json": {
+      "bytes": 1877,
+      "sha256": "0ece29a99804a4079190367bb905ce6a663e29ff74bc4584b887ab8c326ef80f"
+    },
+    "modules.after": {
+      "bytes": 134,
+      "sha256": "b0af6eeb13337eab55fc1868a4f2174801f3c66cb4ebea431451bb5c0dded3a6"
+    },
+    "modules.before": {
+      "bytes": 42,
+      "sha256": "7e72958085fa05bdbfc4eec9d0037167a0e3b0ead3209de07043b22c00921d8f"
+    },
+    "modules.final": {
+      "bytes": 134,
+      "sha256": "b0af6eeb13337eab55fc1868a4f2174801f3c66cb4ebea431451bb5c0dded3a6"
+    },
+    "mounts.final": {
+      "bytes": 220,
+      "sha256": "06ff1f4c98fc0ac74627e0056e073c9fe5ecaeeca5ddda21da1c558ae957e788"
+    },
+    "start": {
+      "bytes": 18,
+      "sha256": "d6476e7ec4b253238fbdf3611ebb742af7581d21b7446787de2f371aa60229ee"
+    },
+    "udrm.status": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "udrm.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "udrm.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/srv/mirbi/memory/projects/p1-a6a743/native-network-preparation-01/prepare-native-network-tools.py", line 176, in <module>
+    main()
+    ~~~~^^
+  File "/srv/mirbi/memory/projects/p1-a6a743/native-network-preparation-01/prepare-native-network-tools.py", line 92, in main
+    verify=subprocess.run(["gpgv","--status-fd=1","--keyring",str(keyring),str(release)],capture_output=True,timeout=30)
+  File "/usr/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1972, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'gpgv'

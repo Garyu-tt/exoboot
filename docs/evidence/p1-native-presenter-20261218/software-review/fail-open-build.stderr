@@ -1,0 +1,6 @@
+In file included from /workspace/scratch/a6a743c60dfe/virgl-probe/native-deps/usr/include/epoxy/egl.h:46,
+                 from source/native-virgl-presenter.c:11:
+/workspace/scratch/a6a743c60dfe/virgl-probe/native-deps/usr/include/epoxy/egl_generated.h:11:10: fatal error: EGL/eglplatform.h: No such file or directory
+   11 | #include "EGL/eglplatform.h"
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.

@@ -1,0 +1,17 @@
+{
+  "pid": 365709,
+  "argv": [
+    "/usr/bin/python3",
+    "/srv/mirbi/memory/projects/p1-a6a743/stock-desktop-delivery-01/supervise.py",
+    "prepare",
+    "1200",
+    "/usr/bin/python3",
+    "/srv/mirbi/memory/projects/p1-a6a743/stock-desktop-delivery-01/prepare.py"
+  ],
+  "start_utc": "2026-12-18T07:45:07.797092+00:00",
+  "script_hashes": {
+    "prepare.py": "920f5df1fbdbf6086a6b9c943d2758c11aa6b6fe974f05d8ae8c4943121a4882",
+    "supervise.py": "f89e45a975f0c2cf577c57ee5fc09c21c9863a11a78dcb212dbd524c387988e6",
+    "receive_windows.py": "a8a41a6002ebe373dfc421d11c0118476d104de316ff259cbc4bfabeeb40c5c9"
+  }
+}

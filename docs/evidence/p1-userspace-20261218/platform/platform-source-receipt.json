@@ -1,0 +1,270 @@
+{
+  "schema": "p1-platform-source-audit-v1",
+  "source_repo": "https://github.com/theofficialgman/l4t-debs",
+  "source_ref": "7fa2fcc4b560a814bf70279f24a637e52425c158",
+  "packages": [
+    {
+      "name": "switch-bsp_5.1.2-32_all.deb",
+      "bytes": 41665304,
+      "sha256": "c1d27c9ea156e510e47b10cca463b3228e430000d00f7687814c63ef175f6ed2",
+      "member_path": "pool/jammy/s/switch-bsp/switch-bsp_5.1.2-32_all.deb"
+    },
+    {
+      "name": "nvidia-l4t-firmware_32.3.1-20191209225816_arm64.deb",
+      "bytes": 980154,
+      "sha256": "95d021027cee9ffdb4b65053fe508e0e06a87f261890dfcd1927cfc423bf13ad",
+      "member_path": "pool/main/n/nvidia-l4t-firmware/nvidia-l4t-firmware_32.3.1-20191209225816_arm64.deb"
+    }
+  ],
+  "accepted_boot_matches": [
+    {
+      "member": "./opt/switchroot/bootstack/uImage",
+      "bytes": 10359243,
+      "sha256": "db359bbdc26eb593a9ec44a8d02413c62b0801c851c4e609a3c54b7d789cebba",
+      "matches_accepted_s27": true
+    },
+    {
+      "member": "./opt/switchroot/bootstack/nx-plat.dtimg",
+      "bytes": 668726,
+      "sha256": "e928da0b79efade1571dde5db855b1a6d84b1ce4ca249db4fff7c42a102420df",
+      "matches_accepted_s27": true
+    }
+  ],
+  "modules_archive": {
+    "name": "modules.tar.gz",
+    "bytes": 5073402,
+    "sha256": "9ad727c960d601a6e3fac5a2a3b34fff8abfb47ff2907835351028fac1390b85"
+  },
+  "modules": [
+    {
+      "member": "./modules/4.9.140-l4t/kernel/drivers/gpu/nvgpu/nvgpu.ko",
+      "path": "driver-candidates/modules/nvgpu.ko",
+      "bytes": 2140040,
+      "sha256": "8ec7311330cfa843205d9184b15d2c1c3a3c09adb9c1105273300a54ffc20356",
+      "metadata": [
+        "depends=",
+        "vermagic=4.9.140-l4t SMP preempt mod_unload modversions aarch64"
+      ]
+    },
+    {
+      "member": "./modules/4.9.140-l4t/kernel/drivers/gpu/drm/tegra_udrm/tegra-udrm.ko",
+      "path": "driver-candidates/modules/tegra-udrm.ko",
+      "bytes": 18824,
+      "sha256": "c9157878f352f893843f40c42320805125500f110742bc698ec11590db183643",
+      "metadata": [
+        "depends=",
+        "vermagic=4.9.140-l4t SMP preempt mod_unload modversions aarch64"
+      ]
+    },
+    {
+      "member": "./modules/4.9.140-l4t/kernel/drivers/net/wireless/broadcom/brcm80211/brcmutil/brcmutil.ko",
+      "path": "driver-candidates/modules/brcmutil.ko",
+      "bytes": 17936,
+      "sha256": "43d16edbcd2361796fb9063697c77d0d530b7d702b19c051edf467e59eea4e29",
+      "metadata": [
+        "depends=",
+        "vermagic=4.9.140-l4t SMP preempt mod_unload modversions aarch64"
+      ]
+    },
+    {
+      "member": "./modules/4.9.140-l4t/kernel/drivers/net/wireless/broadcom/brcm80211/brcmfmac/brcmfmac.ko",
+      "path": "driver-candidates/modules/brcmfmac.ko",
+      "bytes": 323640,
+      "sha256": "c58354b5914ba63814197f2a52f77610ffebb25fddf67ba216ba2a1d4abbf6e9",
+      "metadata": [
+        "depends=brcmutil",
+        "vermagic=4.9.140-l4t SMP preempt mod_unload modversions aarch64"
+      ]
+    }
+  ],
+  "gpu_firmware": [
+    {
+      "package_member": "./lib/firmware/gm20b/pmu_bl.bin",
+      "materialized_from": "./lib/firmware/tegra21x/pmu_bl.bin",
+      "path": "driver-candidates/lib/firmware/gm20b/pmu_bl.bin",
+      "bytes": 1280,
+      "sha256": "364cf184d6f3ae0130ae449748e688d76bba3e33de2704ca536a5144751f12e1",
+      "symlink_flattened": true
+    },
+    {
+      "package_member": "./lib/firmware/tegra21x/pmu_bl.bin",
+      "materialized_from": "./lib/firmware/tegra21x/pmu_bl.bin",
+      "path": "driver-candidates/lib/firmware/tegra21x/pmu_bl.bin",
+      "bytes": 1280,
+      "sha256": "364cf184d6f3ae0130ae449748e688d76bba3e33de2704ca536a5144751f12e1",
+      "symlink_flattened": false
+    },
+    {
+      "package_member": "./lib/firmware/gm20b/gpmu_ucode_image.bin",
+      "materialized_from": "./lib/firmware/tegra21x/gpmu_ucode_image.bin",
+      "path": "driver-candidates/lib/firmware/gm20b/gpmu_ucode_image.bin",
+      "bytes": 47872,
+      "sha256": "1e14af6fb9760cfb37c95199bbbb2c01f51ba1ad6b56104a27beac137368e699",
+      "symlink_flattened": true
+    },
+    {
+      "package_member": "./lib/firmware/tegra21x/gpmu_ucode_image.bin",
+      "materialized_from": "./lib/firmware/tegra21x/gpmu_ucode_image.bin",
+      "path": "driver-candidates/lib/firmware/tegra21x/gpmu_ucode_image.bin",
+      "bytes": 47872,
+      "sha256": "1e14af6fb9760cfb37c95199bbbb2c01f51ba1ad6b56104a27beac137368e699",
+      "symlink_flattened": false
+    },
+    {
+      "package_member": "./lib/firmware/gm20b/acr_ucode.bin",
+      "materialized_from": "./lib/firmware/tegra21x/acr_ucode.bin",
+      "path": "driver-candidates/lib/firmware/gm20b/acr_ucode.bin",
+      "bytes": 18944,
+      "sha256": "f948c259ca1c9fc8aad3013fe67372243be025b2790016f0ad9e60f7f4534841",
+      "symlink_flattened": true
+    },
+    {
+      "package_member": "./lib/firmware/tegra21x/acr_ucode.bin",
+      "materialized_from": "./lib/firmware/tegra21x/acr_ucode.bin",
+      "path": "driver-candidates/lib/firmware/tegra21x/acr_ucode.bin",
+      "bytes": 18944,
+      "sha256": "f948c259ca1c9fc8aad3013fe67372243be025b2790016f0ad9e60f7f4534841",
+      "symlink_flattened": false
+    },
+    {
+      "package_member": "./lib/firmware/gm20b/gpu2cde.bin",
+      "materialized_from": "./lib/firmware/tegra21x/gpu2cde.bin",
+      "path": "driver-candidates/lib/firmware/gm20b/gpu2cde.bin",
+      "bytes": 28308,
+      "sha256": "fb8d5b8ca92c85316e1b64f244714e0b14412cda3925b4c229d094fa6b8798ce",
+      "symlink_flattened": true
+    },
+    {
+      "package_member": "./lib/firmware/tegra21x/gpu2cde.bin",
+      "materialized_from": "./lib/firmware/tegra21x/gpu2cde.bin",
+      "path": "driver-candidates/lib/firmware/tegra21x/gpu2cde.bin",
+      "bytes": 28308,
+      "sha256": "fb8d5b8ca92c85316e1b64f244714e0b14412cda3925b4c229d094fa6b8798ce",
+      "symlink_flattened": false
+    },
+    {
+      "package_member": "./lib/firmware/gm20b/fecs.bin",
+      "materialized_from": "./lib/firmware/tegra21x/fecs.bin",
+      "path": "driver-candidates/lib/firmware/gm20b/fecs.bin",
+      "bytes": 528,
+      "sha256": "6b5a3ce1f2fd1381b8aed500e0d034561a8b3054e7702e8447e12fcde7978253",
+      "symlink_flattened": true
+    },
+    {
+      "package_member": "./lib/firmware/tegra21x/fecs.bin",
+      "materialized_from": "./lib/firmware/tegra21x/fecs.bin",
+      "path": "driver-candidates/lib/firmware/tegra21x/fecs.bin",
+      "bytes": 528,
+      "sha256": "6b5a3ce1f2fd1381b8aed500e0d034561a8b3054e7702e8447e12fcde7978253",
+      "symlink_flattened": false
+    },
+    {
+      "package_member": "./lib/firmware/gm20b/gpmu_ucode_desc.bin",
+      "materialized_from": "./lib/firmware/tegra21x/gpmu_ucode_desc.bin",
+      "path": "driver-candidates/lib/firmware/gm20b/gpmu_ucode_desc.bin",
+      "bytes": 652,
+      "sha256": "e76b29528f63ab09ce85e91767c8a3fa5dc6a4704c7ca0efb1faf095f1faf76b",
+      "symlink_flattened": true
+    },
+    {
+      "package_member": "./lib/firmware/tegra21x/gpmu_ucode_desc.bin",
+      "materialized_from": "./lib/firmware/tegra21x/gpmu_ucode_desc.bin",
+      "path": "driver-candidates/lib/firmware/tegra21x/gpmu_ucode_desc.bin",
+      "bytes": 652,
+      "sha256": "e76b29528f63ab09ce85e91767c8a3fa5dc6a4704c7ca0efb1faf095f1faf76b",
+      "symlink_flattened": false
+    },
+    {
+      "package_member": "./lib/firmware/gm20b/pmu_sig.bin",
+      "materialized_from": "./lib/firmware/tegra21x/pmu_sig.bin",
+      "path": "driver-candidates/lib/firmware/gm20b/pmu_sig.bin",
+      "bytes": 76,
+      "sha256": "de3aab7bf47484ce8b8cf4f66de551e43f06d8f3db177bf9e5aaf1b653a5c132",
+      "symlink_flattened": true
+    },
+    {
+      "package_member": "./lib/firmware/tegra21x/pmu_sig.bin",
+      "materialized_from": "./lib/firmware/tegra21x/pmu_sig.bin",
+      "path": "driver-candidates/lib/firmware/tegra21x/pmu_sig.bin",
+      "bytes": 76,
+      "sha256": "de3aab7bf47484ce8b8cf4f66de551e43f06d8f3db177bf9e5aaf1b653a5c132",
+      "symlink_flattened": false
+    },
+    {
+      "package_member": "./lib/firmware/gm20b/gpmu_ucode.bin",
+      "materialized_from": "./lib/firmware/tegra21x/gpmu_ucode.bin",
+      "path": "driver-candidates/lib/firmware/gm20b/gpmu_ucode.bin",
+      "bytes": 48524,
+      "sha256": "83df949177f63e4560f2c50a5fc0affbc6e364d075ae5647946199acf7579d58",
+      "symlink_flattened": true
+    },
+    {
+      "package_member": "./lib/firmware/tegra21x/gpmu_ucode.bin",
+      "materialized_from": "./lib/firmware/tegra21x/gpmu_ucode.bin",
+      "path": "driver-candidates/lib/firmware/tegra21x/gpmu_ucode.bin",
+      "bytes": 48524,
+      "sha256": "83df949177f63e4560f2c50a5fc0affbc6e364d075ae5647946199acf7579d58",
+      "symlink_flattened": false
+    },
+    {
+      "package_member": "./lib/firmware/gm20b/NETB_img.bin",
+      "materialized_from": "./lib/firmware/tegra21x/NETB_img.bin",
+      "path": "driver-candidates/lib/firmware/gm20b/NETB_img.bin",
+      "bytes": 70502,
+      "sha256": "5b285e5de99b935c2619e54b1656b8a2f271ba845e80952faadfd09960d6eea3",
+      "symlink_flattened": true
+    },
+    {
+      "package_member": "./lib/firmware/tegra21x/NETB_img.bin",
+      "materialized_from": "./lib/firmware/tegra21x/NETB_img.bin",
+      "path": "driver-candidates/lib/firmware/tegra21x/NETB_img.bin",
+      "bytes": 70502,
+      "sha256": "5b285e5de99b935c2619e54b1656b8a2f271ba845e80952faadfd09960d6eea3",
+      "symlink_flattened": false
+    },
+    {
+      "package_member": "./lib/firmware/gm20b/fecs_sig.bin",
+      "materialized_from": "./lib/firmware/tegra21x/fecs_sig.bin",
+      "path": "driver-candidates/lib/firmware/gm20b/fecs_sig.bin",
+      "bytes": 108,
+      "sha256": "0cca8b6fb18bdc660ad65970f54ec9dd5c51ae9d9ab68244b1c4dc017f6248fc",
+      "symlink_flattened": true
+    },
+    {
+      "package_member": "./lib/firmware/tegra21x/fecs_sig.bin",
+      "materialized_from": "./lib/firmware/tegra21x/fecs_sig.bin",
+      "path": "driver-candidates/lib/firmware/tegra21x/fecs_sig.bin",
+      "bytes": 108,
+      "sha256": "0cca8b6fb18bdc660ad65970f54ec9dd5c51ae9d9ab68244b1c4dc017f6248fc",
+      "symlink_flattened": false
+    },
+    {
+      "package_member": "./lib/firmware/gm20b/gpccs.bin",
+      "materialized_from": "./lib/firmware/tegra21x/gpccs.bin",
+      "path": "driver-candidates/lib/firmware/gm20b/gpccs.bin",
+      "bytes": 528,
+      "sha256": "97bda367d2b2cffa98b8084dae7803233474e439d1bdf6edc4029b405695f7ba",
+      "symlink_flattened": true
+    },
+    {
+      "package_member": "./lib/firmware/tegra21x/gpccs.bin",
+      "materialized_from": "./lib/firmware/tegra21x/gpccs.bin",
+      "path": "driver-candidates/lib/firmware/tegra21x/gpccs.bin",
+      "bytes": 528,
+      "sha256": "97bda367d2b2cffa98b8084dae7803233474e439d1bdf6edc4029b405695f7ba",
+      "symlink_flattened": false
+    }
+  ],
+  "status": {
+    "downloaded_and_inspected": true,
+    "packages_installed": false,
+    "physical_test_performed": false,
+    "wireless_firmware_qualified": false
+  },
+  "notes": [
+    "Kernel and DTB exact byte identity establishes package provenance; module load and firmware initialization still require a physical test.",
+    "GPU firmware comes from the NVIDIA32.3.1 package selected by the historical repository, not from the missing original physical rootfs.",
+    "Flattened firmware symlinks preserve identical target bytes inside the isolated driver-candidates directory.",
+    "No generic Broadcom nvram.txt or fw_bcmdhd.bin was selected; board-specific brcmfmac firmware/NVRAM remain unqualified."
+  ]
+}

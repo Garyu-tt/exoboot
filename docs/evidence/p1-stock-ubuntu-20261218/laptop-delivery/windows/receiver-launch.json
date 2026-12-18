@@ -1,0 +1,18 @@
+{
+    "pid":  30116,
+    "start_utc":  "2026-12-18T07:48:28.3973159Z",
+    "python":  "C:\\Users\\mIrbI\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "arguments":  [
+                      "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\p1-stock-ubuntu-desktop-a6a743-v1\\receive_windows.py.partial",
+                      "--directory",
+                      "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\p1-stock-ubuntu-desktop-a6a743-v1",
+                      "--manifest-sha",
+                      "58b00d906525a0a3997edefba524e42f7e4dfcc74b014b67532c07f3356a82f8",
+                      "--manifest-bytes",
+                      "3842"
+                  ],
+    "receiver_sha256_verified":  "a8a41a6002ebe373dfc421d11c0118476d104de316ff259cbc4bfabeeb40c5c9",
+    "manifest_sha256_verified":  "58b00d906525a0a3997edefba524e42f7e4dfcc74b014b67532c07f3356a82f8",
+    "outer_supervisor_wall_bound_seconds":  1800,
+    "physical_operations":  false
+}

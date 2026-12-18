@@ -1,0 +1,6 @@
+{
+  "pid": 2243448,
+  "source": "/srv/mirbi/memory/projects/p1-a6a743/alpine-rootfs-05-block/run-qemu-p1-block-roms.py",
+  "change": "Enable Linux boot option ROM for actual SeaBIOS firmware (bios-microvm.bin verified as SeaBIOS, not qboot); unchanged guest image/kernel and new fixture copy",
+  "start_utc": "2026-12-18T04:13:40Z"
+}

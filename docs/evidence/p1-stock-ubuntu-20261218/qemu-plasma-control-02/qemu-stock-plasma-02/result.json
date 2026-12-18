@@ -1,0 +1,137 @@
+{
+  "schema": "p1-qemu-stock-plasma-control-v1",
+  "start_utc": "2026-12-18T06:36:12.080686+00:00",
+  "recipe_sha256": "5dc4401e977279ae092abf076ba9a46a80fcd88c42250ed1973ec158c75efa88",
+  "purpose": "Stock SDDM Plasma Wayland, applications and input software control",
+  "backend": "QEMU kvm CPU with standard 2D VirtIO GPU; no host 3D acceleration",
+  "skrillex_execution": false,
+  "physical_execution": false,
+  "hardware_acceleration_acceptance": false,
+  "guest_source_patches": [],
+  "guest_renderer_override_environment": {},
+  "command": [
+    "/srv/mirbi/memory/homes/mirbi/projects/noosphere-novm-r02/runtime/usr/bin/qemu-system-x86_64",
+    "-L",
+    "/srv/mirbi/memory/homes/mirbi/projects/noosphere-novm-r02/runtime/usr/share/qemu",
+    "-bios",
+    "/srv/mirbi/memory/homes/mirbi/projects/noosphere-novm-r02/runtime/usr/share/seabios/bios-microvm.bin",
+    "-machine",
+    "microvm,accel=kvm,x-option-roms=on,pit=on,pic=on,rtc=on,isa-serial=on,acpi=off",
+    "-cpu",
+    "host",
+    "-smp",
+    "1",
+    "-m",
+    "2048",
+    "-kernel",
+    "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/rootfs/boot/vmlinuz-6.8.0-151-generic",
+    "-initrd",
+    "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/rootfs/boot/initrd.img-6.8.0-151-generic",
+    "-append",
+    "console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 root=UUID=8f40a6a7-43c6-40df-8fe1-000000000002 ro rootwait systemd.unit=graphical.target nolapic noapic acpi=off hpet=disable",
+    "-nodefaults",
+    "-display",
+    "none",
+    "-serial",
+    "stdio",
+    "-qmp",
+    "unix:/srv/mirbi/memory/projects/p1-a6a743/qemu-stock-plasma-02/qmp.sock,server=on,wait=off",
+    "-monitor",
+    "none",
+    "-no-reboot",
+    "-rtc",
+    "base=utc,clock=host",
+    "-global",
+    "virtio-mmio.force-legacy=false",
+    "-drive",
+    "id=p1disk,file=/srv/mirbi/memory/projects/p1-a6a743/qemu-stock-plasma-02/run-disk.ext4,format=raw,if=none",
+    "-device",
+    "virtio-blk-device,drive=p1disk",
+    "-netdev",
+    "user,id=p1net",
+    "-device",
+    "virtio-net-device,netdev=p1net,mac=02:53:4b:52:00:02",
+    "-device",
+    "virtio-gpu-device,edid=off,event_idx=off,indirect_desc=off,packed=off,queue_reset=off,any_layout=off,notify_on_empty=off,max_outputs=1,xres=1280,yres=720",
+    "-device",
+    "virtio-keyboard-device"
+  ],
+  "qemu_sha256": "d3c1a558ad220e77a4412048c8d96b44f8c2b41c7ad2a4ecfe522a4b122fe067",
+  "firmware_sha256": "6661cbd67718d1604ec319fe37c169051592baff63fecf3c05edbb6562b2aad0",
+  "kernel_sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+  "initrd_sha256": "6877e6f862d7812c061b192add26ac849f6bd8ed00d15eececda9ba590d35863",
+  "source_disk_sha256": "32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202",
+  "nonce": "b5af3808a4c0ac07ccbd6fcb6bc8522b",
+  "wall_bound_seconds": 600,
+  "ld_library_path": "/srv/mirbi/memory/homes/mirbi/projects/noosphere-novm-r02/runtime/usr/lib/x86_64-linux-gnu:/srv/mirbi/memory/homes/mirbi/projects/noosphere-novm-r02/compat",
+  "qemu_module_dir": "/srv/mirbi/memory/homes/mirbi/projects/noosphere-novm-r02/runtime/usr/lib/x86_64-linux-gnu/qemu",
+  "probe_sent": true,
+  "final_probe_sent": true,
+  "completion_triggered_stop": true,
+  "qmp_keyboard_sent": true,
+  "pid": 4140909,
+  "proc_starttime": "176966909",
+  "serial_prefix_bytes_before_input": 40638,
+  "serial_prefix_sha256_before_input": "de2ab8fd06d0eefd8b727ab024083418bc0c51e149e0e556b8a1ee9f2233afb1",
+  "probe_sent_utc": "2026-12-18T06:37:09.231635+00:00",
+  "qmp_running_status": {
+    "status": "running",
+    "running": true
+  },
+  "qmp_keyboard_sent_utc": "2026-12-18T06:37:53.291014+00:00",
+  "exit_code": 0,
+  "markers": {
+    "P1-PLASMA-BEGIN:b5af3808a4c0ac07ccbd6fcb6bc8522b": true,
+    "P1-PLASMA-PID1:b5af3808a4c0ac07ccbd6fcb6bc8522b:systemd": true,
+    "P1-PLASMA-KERNEL:b5af3808a4c0ac07ccbd6fcb6bc8522b:6.8.0-151-generic": true,
+    "P1-PLASMA-SESSION:b5af3808a4c0ac07ccbd6fcb6bc8522b:0": true,
+    "P1-PLASMA-SUPPORT:b5af3808a4c0ac07ccbd6fcb6bc8522b:0": true,
+    "P1-PLASMA-APPS:b5af3808a4c0ac07ccbd6fcb6bc8522b:0": true,
+    "P1-PLASMA-READY:b5af3808a4c0ac07ccbd6fcb6bc8522b": true,
+    "P1-PLASMA-KEYBOARD:b5af3808a4c0ac07ccbd6fcb6bc8522b:0": false,
+    "P1-PLASMA-END:b5af3808a4c0ac07ccbd6fcb6bc8522b": true
+  },
+  "session_and_input_control_pass": false,
+  "elapsed_seconds": 75.563224,
+  "end_utc": "2026-12-18T06:38:03.774515+00:00",
+  "source_disk_unchanged": true,
+  "final_disk_sha256": "dc751a4c5a84ca52f0ee8c13768dd65ad24ce36cd90cf0201237ebb7ea9ae44e",
+  "artifacts": {
+    "guest-input.txt": {
+      "bytes": 2251,
+      "sha256": "c05440cffccd3d791197fa8caaf738676b9212b614af4d2769e9563ff3cf000d"
+    },
+    "started.json": {
+      "bytes": 3342,
+      "sha256": "7e3bc4fa40175f5d7df66bf2359451796cf96b629af3cb5ed5aeffedadb1e5c0"
+    },
+    "plasma-after-input.png": {
+      "bytes": 282543,
+      "sha256": "2949ffad16d82fa5873d8e8e84e7853e269abbb8e54ef03a838c62fdbc742dd9"
+    },
+    "plasma-before-input.png": {
+      "bytes": 28481,
+      "sha256": "eaf921f60e6015eec18b90722b1d90422b9adc2a8934260cb67b07b35e50268e"
+    },
+    "qmp-keyboard-input.txt": {
+      "bytes": 56,
+      "sha256": "4480cc6368672e92c813bdf95c5932b7e8e384350e8c65d9d78d82de87a5b18e"
+    },
+    "qmp.jsonl": {
+      "bytes": 14792,
+      "sha256": "43c36b234ede50156ce2a8f6a55d280baa28c8898ea96dc921b45edc5c06e303"
+    },
+    "runner.log": {
+      "bytes": 81,
+      "sha256": "d8e124be7b009a12c4e032aec1e64395e672b5a3b93fd593b89f5f3268634328"
+    },
+    "serial.log": {
+      "bytes": 82640,
+      "sha256": "4f67fc01f8b63a3cd37b156a2bf60d0ef8dc90c9fdbedc151355890f5fbe7610"
+    },
+    "guest-final-input.txt": {
+      "bytes": 818,
+      "sha256": "a1258700e61ede5da2e71f7b4a77279688e046d982f54a2ea500cb94ddc858f7"
+    }
+  }
+}

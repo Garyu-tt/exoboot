@@ -1,0 +1,1055 @@
+{
+  "schema": "p1-native-egloutput-independent-review-v1",
+  "reviewer": "separate CPU/input agent; not implementation author or physical operator",
+  "verdict": "PASS within native GPU-image-to-EGLStream qualification scope",
+  "archive": {
+    "bytes": 142375,
+    "sha256": "3cb46db38d3b503d3e79efed9ffb5b7b49930ea6178ff5c01ae4134a72151cc5",
+    "regular_files": 51,
+    "tar_members": 56,
+    "export_parts_verified": 18,
+    "opened_serial_port_by_exporter": false
+  },
+  "prepared_addon": {
+    "path": "native-egloutput-arm64-addon.tar.gz",
+    "bytes": 209517,
+    "sha256": "bfdf873a8154dbe96c9d67e04665d7ad69174295a2655c3d56f2a1b10d8e4944"
+  },
+  "build_receipt": {
+    "path": "exoboot-p1/docs/evidence/p1-userspace-20261218/platform/egloutput-physical/build-receipt.json",
+    "bytes": 500,
+    "sha256": "a007a84ad14ae45bb4191acdc947ec21fd8626a97c971e26d09880fea0ac3c14"
+  },
+  "binary": {
+    "path": "prepared/host-virgl-egloutput-probe",
+    "bytes": 294312,
+    "sha256": "da755127c5e052400482cabdc810cb0c59cc4e6c3c04564a35e814cae763c909"
+  },
+  "source_chain": {
+    "physical_manifest_identical_to_prepared": true,
+    "all_nine_manifest_files_verified": true,
+    "root_source_byte_equality": [
+      {
+        "path": "exoboot-p1/tools/p1/host-virgl-probe.c",
+        "bytes": 32252,
+        "sha256": "9e7f79239e02f1d356c00b18f3350c71742482e32b5a31cd24ff820e74e328a7"
+      },
+      {
+        "path": "exoboot-p1/tools/p1/native-egloutput.c",
+        "bytes": 9007,
+        "sha256": "34cd8e802ee0d19600d5953fa47926e632f19ee240a236a063fa6ed6a329772e"
+      },
+      {
+        "path": "exoboot-p1/tools/p1/native-egloutput.h",
+        "bytes": 1118,
+        "sha256": "531c1053bbc9d3b1d7d8e12e80420590301cf9f92d91254c6abe21094a5372c3"
+      }
+    ],
+    "recipe": {
+      "prepared_sha256": "b8bc30972d0641c92eeb98f7bd13d568c982289410614670d902a0484554a19d",
+      "root_sha256": "dc8590f0f6837208f2d04c5120901a3b1f68adc9e15ea2452b522d8e771e611e",
+      "byte_identical": false,
+      "difference": "exactly 183 CRLF line endings in Windows build recipe versus LF in root repository; normalized text equal",
+      "normalized_text_equal": true
+    },
+    "nvgldemo_previous_stock_bundle_comparisons": [
+      {
+        "path": "prepared/nvgldemo-mit-sources-v1/nvgldemo_main.c",
+        "bytes": 29601,
+        "sha256": "7d0797217a4e161585444d14b1ea2e131ee3eeca1c35322e25a93722b684490f"
+      },
+      {
+        "path": "prepared/nvgldemo-mit-sources-v1/nvgldemo_parse.c",
+        "bytes": 23100,
+        "sha256": "dcde21185f01755b011e962344826762284dcf2427da30b843ddf6697443e50a"
+      },
+      {
+        "path": "prepared/nvgldemo-mit-sources-v1/nvgldemo_win_egldevice.c",
+        "bytes": 53240,
+        "sha256": "d996f0c0b6ee4c5cdf89309e36d46ce685a2d9e0fa14d6d511f592514f3514b4"
+      }
+    ],
+    "nvgldemo_source_archive": {
+      "path": "prepared/nvgldemo-mit-sources-v1.tgz",
+      "bytes": 39893,
+      "sha256": "81c82e4d4ccdbeb6fbe83cf0a4450dfcca7517e09205746a6c3004abc5b13746"
+    },
+    "drm_header_archive": {
+      "path": "prepared/libdrm-headers-only-v1.tgz",
+      "bytes": 61531,
+      "sha256": "81be549120f3b470e7a46a91065387c746f9f726c3647e8fdf6eb82fd36a3fff"
+    },
+    "compiler": {
+      "path": "/usr/bin/aarch64-linux-gnu-gcc",
+      "sha256": "50d0961827e521a7c06d7794d4b15282559a117d365a149aaca5726917ab1603"
+    },
+    "base_egl_manifest_sha256": "291a18b933acdbf02c42d598e1116c8f2f7517a5ea991c2b887efe6048850c9d",
+    "base_virgl_manifest_sha256": "b3a19ac28524ccdde20dd3fbfa3cc38fdc159139179967923ae0306074ba1f87",
+    "virglrenderer": {
+      "version": "1.3.0",
+      "commit": "ca50e008863837e094747a69974dde3ae148aeaa",
+      "url": "https://gitlab.freedesktop.org/api/v4/projects/virgl%2Fvirglrenderer/repository/archive.tar.gz?sha=ca50e008863837e094747a69974dde3ae148aeaa",
+      "archive_sha256": "a52334a12e2994c88f4a693e0ab6c334ffc054e11da308be2c5bd3a2c30eb21f",
+      "meson_options": [
+        "-Dplatforms=[]",
+        "-Dvenus=false",
+        "-Ddrm-renderers=[]",
+        "-Dvideo=false",
+        "-Dtests=false",
+        "-Dcheck-gl-errors=true",
+        "-Dtracing=none"
+      ],
+      "upstream_source_modified": false
+    },
+    "build_preflight_negative_controls": [
+      {
+        "name": "refuse-software-presentation",
+        "exit_code": 2,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "baseline-no-presentation",
+        "exit_code": 2,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  },
+  "presentation_path_review": {
+    "resource": "virgl_renderer_resource_get_info obtains real renderer texture identifier; eglCreateImageKHR(EGL_GL_TEXTURE_2D_KHR) exports that texture on the same display",
+    "import": "glEGLImageTargetTexture2DOES binds the EGLImage into the output ES context; no texture upload from CPU readback is present",
+    "draw": "GPU nearest-neighbor textured triangle strip into the EGLStream producer surface using unchanged NvGlDemo native display/DRM/EGLOutput ownership",
+    "oracle": "source readback and output glReadPixels buffers are used only for validation/artifact export; expected CPU pixels never feed a texture upload",
+    "synchronization": "each upstream submission fences before transfer/readback; each output calls eglSwapBuffers and verifies producer and consumer counters reach the same increasing value",
+    "context_restore": "virgl_renderer_force_ctx_0 called before resource image export and after the output context changes actual EGL context; source ensures renderer cache invalidation",
+    "cleanup": "each EGLImage destroyed; each output import texture deleted; VirGL callback lifetime is 3 created/3 destroyed per API; anchor and native output contexts are separate from that counter and follow source cleanup; NvGlDemoShutdown has no separate numerical context-destroy receipt"
+  },
+  "geometry": {
+    "source": [
+      64,
+      64
+    ],
+    "producer_surface": [
+      800,
+      480
+    ],
+    "integer_scale": 7,
+    "image_rectangle": [
+      176,
+      16,
+      448,
+      448
+    ],
+    "panel_mode_reported": [
+      720,
+      1280
+    ],
+    "rotation_degrees_reported": 90,
+    "source_pixels_checked": 32768,
+    "producer_pixels_checked": 3072000,
+    "exact_byte_mismatches": 0
+  },
+  "apis": {
+    "gles": {
+      "raw_exit": 0,
+      "stderr_bytes": 0,
+      "elapsed_uptime_seconds": 1.07,
+      "identity": {
+        "gl_vendor": "NVIDIA Corporation",
+        "gl_renderer": "NVIDIA Tegra X1 (rev B) (nvgpu)/integrated",
+        "gl_version": "OpenGL ES 3.2 NVIDIA 32.3.1",
+        "glsl_version": "OpenGL ES GLSL ES 3.20"
+      },
+      "context_callback_successes": 3,
+      "expected_context_version_rejections": 8,
+      "context_callback_destroyed": 3,
+      "fences": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "capsets": [
+        {
+          "path": "egloutput-physical-01/gles/artifacts/caps-1.bin",
+          "bytes": 308,
+          "sha256": "3ac820e3dad77c3c676b60babe3c58418672d929f8ea2c85672351638a9ceb0c",
+          "fnv1a64": "3366e64fa4dce11b",
+          "advertised_glsl_level": 430
+        },
+        {
+          "path": "egloutput-physical-01/gles/artifacts/caps-2.bin",
+          "bytes": 1408,
+          "sha256": "cfe7198b1aafadde7158f75adbe28ff3cbe2e73ddf8c2a0228e1ba38a0357e92",
+          "fnv1a64": "f970e3b249f9dc0e",
+          "advertised_glsl_level": 430
+        }
+      ],
+      "commands": [
+        {
+          "path": "egloutput-physical-01/gles/artifacts/commands-000.bin",
+          "bytes": 604,
+          "sha256": "c14c7ca5bca3e552bacc283252b3424ead99abd60a9c46bf2912f70078259115",
+          "fnv1a64": "088e2f1c0276fd80",
+          "byte_equal_to_previously_reviewed_upstream_encoder_stream": true
+        },
+        {
+          "path": "egloutput-physical-01/gles/artifacts/commands-001.bin",
+          "bytes": 196,
+          "sha256": "2fc6ee0c90c1f2ef50666c664a60f2a34d9010db717096f0a87a5e23e3d29aa4",
+          "fnv1a64": "b0874bbcdecc75c6",
+          "byte_equal_to_previously_reviewed_upstream_encoder_stream": true
+        },
+        {
+          "path": "egloutput-physical-01/gles/artifacts/commands-002.bin",
+          "bytes": 36,
+          "sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c",
+          "fnv1a64": "0f8baa10bed34dbe",
+          "byte_equal_to_previously_reviewed_upstream_encoder_stream": true
+        },
+        {
+          "path": "egloutput-physical-01/gles/artifacts/commands-003.bin",
+          "bytes": 196,
+          "sha256": "a6af42ab0b2d2be186912d9710ecf24cd602a7a32e1aab8116d3de64aec67e64",
+          "fnv1a64": "79af828e7a0b9896",
+          "byte_equal_to_previously_reviewed_upstream_encoder_stream": true
+        }
+      ],
+      "pixels": [
+        {
+          "frame": 0,
+          "stage": "clear",
+          "source": {
+            "path": "egloutput-physical-01/gles/artifacts/clear-000.rgba",
+            "bytes": 16384,
+            "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+          },
+          "source_fnv1a64": "d2bfb75560f4c325",
+          "source_exact_analytic_mismatches": 0,
+          "output": {
+            "path": "egloutput-physical-01/gles/artifacts/output-clear-000.rgba",
+            "bytes": 1536000,
+            "sha256": "c1e0d86d416c7653b092c979494c361780f1ec78c62e4e758b648d482e42f36d"
+          },
+          "output_fnv1a64": "c46c5b98e91ea325",
+          "output_exact_scaled_mismatches": 0,
+          "output_rgba_counts": {
+            "000000ff": 183296,
+            "0000ffff": 200704
+          },
+          "producer_frame": 1,
+          "consumer_frame": 1,
+          "swapped": true
+        },
+        {
+          "frame": 0,
+          "stage": "draw",
+          "source": {
+            "path": "egloutput-physical-01/gles/artifacts/draw-000.rgba",
+            "bytes": 16384,
+            "sha256": "c8a7e867c5f35b0f2c288ea14145d27b3bf869539ac90f85c524d043f6bf7930"
+          },
+          "source_fnv1a64": "a5974c516a3c7525",
+          "source_exact_analytic_mismatches": 0,
+          "output": {
+            "path": "egloutput-physical-01/gles/artifacts/output-draw-000.rgba",
+            "bytes": 1536000,
+            "sha256": "820ddb9478b89918e981787074326e6081ae46ea69ee62e8c4cbaa8ccc03d789"
+          },
+          "output_fnv1a64": "0b3eed0d6510c125",
+          "output_exact_scaled_mismatches": 0,
+          "output_rgba_counts": {
+            "000000ff": 183296,
+            "0000ffff": 144256,
+            "ff0000ff": 56448
+          },
+          "producer_frame": 2,
+          "consumer_frame": 2,
+          "swapped": true
+        },
+        {
+          "frame": 1,
+          "stage": "clear",
+          "source": {
+            "path": "egloutput-physical-01/gles/artifacts/clear-001.rgba",
+            "bytes": 16384,
+            "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+          },
+          "source_fnv1a64": "d2bfb75560f4c325",
+          "source_exact_analytic_mismatches": 0,
+          "output": {
+            "path": "egloutput-physical-01/gles/artifacts/output-clear-001.rgba",
+            "bytes": 1536000,
+            "sha256": "c1e0d86d416c7653b092c979494c361780f1ec78c62e4e758b648d482e42f36d"
+          },
+          "output_fnv1a64": "c46c5b98e91ea325",
+          "output_exact_scaled_mismatches": 0,
+          "output_rgba_counts": {
+            "000000ff": 183296,
+            "0000ffff": 200704
+          },
+          "producer_frame": 3,
+          "consumer_frame": 3,
+          "swapped": true
+        },
+        {
+          "frame": 1,
+          "stage": "draw",
+          "source": {
+            "path": "egloutput-physical-01/gles/artifacts/draw-001.rgba",
+            "bytes": 16384,
+            "sha256": "1e303de1bd11f71904104f8bfaa0c42352c3e63e00db6850a156e84870eb4791"
+          },
+          "source_fnv1a64": "fd935965e7a08e25",
+          "source_exact_analytic_mismatches": 0,
+          "output": {
+            "path": "egloutput-physical-01/gles/artifacts/output-draw-001.rgba",
+            "bytes": 1536000,
+            "sha256": "3afcc1d5b0e34d6e75d77cf2eb3efdf144d017dc11b5771fa58789a8cd5953f0"
+          },
+          "output_fnv1a64": "85d4d93787d22825",
+          "output_exact_scaled_mismatches": 0,
+          "output_rgba_counts": {
+            "000000ff": 183296,
+            "0000ffff": 144256,
+            "00ff00ff": 56448
+          },
+          "producer_frame": 4,
+          "consumer_frame": 4,
+          "swapped": true
+        }
+      ],
+      "loaded_objects": [
+        {
+          "reported_path": "/run/p0/p1-a6a743/virgl/lib/libvirglrenderer.so.1",
+          "qualified_manifest_sha256": "d57b1bf7a269839b196b40ee97b960be77ff1e0ef29db48a84f1e8bcbbfe6e00",
+          "bytes": 734992
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/virgl/lib/libepoxy.so.0",
+          "qualified_manifest_sha256": "2c83adb2f55b4dac4a0e812df5f0192da10e485b54b42b10473657ef4f10f85e",
+          "bytes": 1357328
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libEGL.so.1",
+          "qualified_manifest_sha256": "7621bb50b681ad444a50d3b48677452954784d4747f41b2bfbbfb5c65f72a497",
+          "bytes": 68040
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libGLESv2.so.2",
+          "qualified_manifest_sha256": "edc1c2c436208896b9b103c0ed4cccab181dda344239202d43c5b704d52ed0d5",
+          "bytes": 149600
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libm.so.6",
+          "qualified_manifest_sha256": "2ddac3d7bb6329833a8dec36e17eef45137633b7a6d936583721756d2b62a799",
+          "bytes": 723144
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libc.so.6",
+          "qualified_manifest_sha256": "8f2c2a16a4ee3d5a6e37d1a793ad59f0dfd7dcd216063d230a23e58744dae7ea",
+          "bytes": 1781952
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/ld-linux-aarch64.so.1",
+          "qualified_manifest_sha256": "de9354274cf75ec36e280d3a1a072c4c5736bfb77299b1dba8a10c9ea6efbd3b",
+          "bytes": 200688
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libGLdispatch.so.0",
+          "qualified_manifest_sha256": "912ba2ff2d3aa73e6bd579877a462f9541d5d1df4bb9f67435ee4ef16a0f5caa",
+          "bytes": 1517784
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libEGL_nvidia.so.0",
+          "qualified_manifest_sha256": "b69299ae53eba25d7cb49279c60ef10f58765fbd5fbfeb8f125b0418a5dab54f",
+          "bytes": 1096184
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libpthread.so.0",
+          "qualified_manifest_sha256": "c13ae43cc726020009a9ef8af0bd76dd5a55d5c594f0876b5e7173c9500a16ed",
+          "bytes": 67712
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/librt.so.1",
+          "qualified_manifest_sha256": "6f5d7d53fffbe3507ea7e58c0b860b98fcd964032b034533169c61edc8b73cf3",
+          "bytes": 67784
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libdl.so.2",
+          "qualified_manifest_sha256": "475a715b97f9270d5fcbd8036133097ac7b9b04534161857f0d4d1d92e984402",
+          "bytes": 67712
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvidia-glsi.so.32.3.1",
+          "qualified_manifest_sha256": "a173e65ed47caff48d2663f4cd3d36fa06d4aa9a40ea016057be4d3b0b56b060",
+          "bytes": 534344
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvrm.so",
+          "qualified_manifest_sha256": "8612d95db053a9cedbd76110334097fce7a60974637845221574d5a5fba70964",
+          "bytes": 205032
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvrm_graphics.so",
+          "qualified_manifest_sha256": "bc763e106499a21bf25c46fa4cca0fec7c0373717d5113b3152287f62d9c6a12",
+          "bytes": 59456
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvos.so",
+          "qualified_manifest_sha256": "4d289da2d317ee80e43bf5b0ab0d1e31d9b423921c41c0b2f119b48c8b76e406",
+          "bytes": 51440
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvidia-rmapi-tegra.so.32.3.1",
+          "qualified_manifest_sha256": "7251d8943935a084e24b6d4fbdf2de0550efead1452c5a383f4b8de06ef5a62e",
+          "bytes": 203704
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvrm_gpu.so",
+          "qualified_manifest_sha256": "774f8957e62490ddcfe4419a86f9e7aaf3b45e0599dda87ea8218177fa82cd87",
+          "bytes": 207104
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libdrm.so.2",
+          "qualified_manifest_sha256": "f96041f53992245fe94cd69d0d44d8a4badcc2829babd4a691ab80df21bfcff2",
+          "bytes": 120256
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvll.so",
+          "qualified_manifest_sha256": "a951575c2232282427ea2c00ffd21e8a962fec540083e8f358086b36ee0b2379",
+          "bytes": 30816
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvdc.so",
+          "qualified_manifest_sha256": "21e0358fdc93ff88a95b847311a41d4beb000c54abf0369ef8542727cfd51986",
+          "bytes": 59344
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvimp.so",
+          "qualified_manifest_sha256": "f7e1efdaa8ed2938d24ec23fcad7f44b52319c3439ee8b1852025302deff5a4f",
+          "bytes": 20240
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvidia-eglcore.so.32.3.1",
+          "qualified_manifest_sha256": "c83003ce08f271c210c12f5641e9a785970f2a8ff83d994fb769116b1fb6f364",
+          "bytes": 21568312
+        }
+      ],
+      "dmesg_prefix_preserved": true,
+      "dmesg_delta_bytes": 7139,
+      "dmesg_eglstream_dc0_observed": true,
+      "result": {
+        "event": "result",
+        "pass": true,
+        "scope": "native_host_virgl",
+        "hardware_candidate": true,
+        "software_test": false,
+        "virgl_submissions": 4,
+        "guest_gpu_tested": false,
+        "presentation_tested": true,
+        "native_presentations": 4,
+        "optical_confirmation": false
+      }
+    },
+    "gl": {
+      "raw_exit": 0,
+      "stderr_bytes": 0,
+      "elapsed_uptime_seconds": 0.86,
+      "identity": {
+        "gl_vendor": "NVIDIA Corporation",
+        "gl_renderer": "NVIDIA Tegra X1 (rev B) (nvgpu)/integrated",
+        "gl_version": "4.6.0 NVIDIA 32.3.1",
+        "glsl_version": "4.60 NVIDIA"
+      },
+      "context_callback_successes": 3,
+      "expected_context_version_rejections": 0,
+      "context_callback_destroyed": 3,
+      "fences": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "capsets": [
+        {
+          "path": "egloutput-physical-01/gl/artifacts/caps-1.bin",
+          "bytes": 308,
+          "sha256": "9e3d026acf0bac0e49cfbd9800c1f72f4268870d59c7fba9fd536a09d3b6fff2",
+          "fnv1a64": "8dc30ac9765be378",
+          "advertised_glsl_level": 460
+        },
+        {
+          "path": "egloutput-physical-01/gl/artifacts/caps-2.bin",
+          "bytes": 1408,
+          "sha256": "b9856df41c9f44fe4316d17589c5d60d65df04641aa743887d24f313b79ef1ce",
+          "fnv1a64": "da9b649bdd040c10",
+          "advertised_glsl_level": 460
+        }
+      ],
+      "commands": [
+        {
+          "path": "egloutput-physical-01/gl/artifacts/commands-000.bin",
+          "bytes": 604,
+          "sha256": "c14c7ca5bca3e552bacc283252b3424ead99abd60a9c46bf2912f70078259115",
+          "fnv1a64": "088e2f1c0276fd80",
+          "byte_equal_to_previously_reviewed_upstream_encoder_stream": true
+        },
+        {
+          "path": "egloutput-physical-01/gl/artifacts/commands-001.bin",
+          "bytes": 196,
+          "sha256": "2fc6ee0c90c1f2ef50666c664a60f2a34d9010db717096f0a87a5e23e3d29aa4",
+          "fnv1a64": "b0874bbcdecc75c6",
+          "byte_equal_to_previously_reviewed_upstream_encoder_stream": true
+        },
+        {
+          "path": "egloutput-physical-01/gl/artifacts/commands-002.bin",
+          "bytes": 36,
+          "sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c",
+          "fnv1a64": "0f8baa10bed34dbe",
+          "byte_equal_to_previously_reviewed_upstream_encoder_stream": true
+        },
+        {
+          "path": "egloutput-physical-01/gl/artifacts/commands-003.bin",
+          "bytes": 196,
+          "sha256": "a6af42ab0b2d2be186912d9710ecf24cd602a7a32e1aab8116d3de64aec67e64",
+          "fnv1a64": "79af828e7a0b9896",
+          "byte_equal_to_previously_reviewed_upstream_encoder_stream": true
+        }
+      ],
+      "pixels": [
+        {
+          "frame": 0,
+          "stage": "clear",
+          "source": {
+            "path": "egloutput-physical-01/gl/artifacts/clear-000.rgba",
+            "bytes": 16384,
+            "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+          },
+          "source_fnv1a64": "d2bfb75560f4c325",
+          "source_exact_analytic_mismatches": 0,
+          "output": {
+            "path": "egloutput-physical-01/gl/artifacts/output-clear-000.rgba",
+            "bytes": 1536000,
+            "sha256": "c1e0d86d416c7653b092c979494c361780f1ec78c62e4e758b648d482e42f36d"
+          },
+          "output_fnv1a64": "c46c5b98e91ea325",
+          "output_exact_scaled_mismatches": 0,
+          "output_rgba_counts": {
+            "000000ff": 183296,
+            "0000ffff": 200704
+          },
+          "producer_frame": 1,
+          "consumer_frame": 1,
+          "swapped": true
+        },
+        {
+          "frame": 0,
+          "stage": "draw",
+          "source": {
+            "path": "egloutput-physical-01/gl/artifacts/draw-000.rgba",
+            "bytes": 16384,
+            "sha256": "c8a7e867c5f35b0f2c288ea14145d27b3bf869539ac90f85c524d043f6bf7930"
+          },
+          "source_fnv1a64": "a5974c516a3c7525",
+          "source_exact_analytic_mismatches": 0,
+          "output": {
+            "path": "egloutput-physical-01/gl/artifacts/output-draw-000.rgba",
+            "bytes": 1536000,
+            "sha256": "820ddb9478b89918e981787074326e6081ae46ea69ee62e8c4cbaa8ccc03d789"
+          },
+          "output_fnv1a64": "0b3eed0d6510c125",
+          "output_exact_scaled_mismatches": 0,
+          "output_rgba_counts": {
+            "000000ff": 183296,
+            "0000ffff": 144256,
+            "ff0000ff": 56448
+          },
+          "producer_frame": 2,
+          "consumer_frame": 2,
+          "swapped": true
+        },
+        {
+          "frame": 1,
+          "stage": "clear",
+          "source": {
+            "path": "egloutput-physical-01/gl/artifacts/clear-001.rgba",
+            "bytes": 16384,
+            "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+          },
+          "source_fnv1a64": "d2bfb75560f4c325",
+          "source_exact_analytic_mismatches": 0,
+          "output": {
+            "path": "egloutput-physical-01/gl/artifacts/output-clear-001.rgba",
+            "bytes": 1536000,
+            "sha256": "c1e0d86d416c7653b092c979494c361780f1ec78c62e4e758b648d482e42f36d"
+          },
+          "output_fnv1a64": "c46c5b98e91ea325",
+          "output_exact_scaled_mismatches": 0,
+          "output_rgba_counts": {
+            "000000ff": 183296,
+            "0000ffff": 200704
+          },
+          "producer_frame": 3,
+          "consumer_frame": 3,
+          "swapped": true
+        },
+        {
+          "frame": 1,
+          "stage": "draw",
+          "source": {
+            "path": "egloutput-physical-01/gl/artifacts/draw-001.rgba",
+            "bytes": 16384,
+            "sha256": "1e303de1bd11f71904104f8bfaa0c42352c3e63e00db6850a156e84870eb4791"
+          },
+          "source_fnv1a64": "fd935965e7a08e25",
+          "source_exact_analytic_mismatches": 0,
+          "output": {
+            "path": "egloutput-physical-01/gl/artifacts/output-draw-001.rgba",
+            "bytes": 1536000,
+            "sha256": "3afcc1d5b0e34d6e75d77cf2eb3efdf144d017dc11b5771fa58789a8cd5953f0"
+          },
+          "output_fnv1a64": "85d4d93787d22825",
+          "output_exact_scaled_mismatches": 0,
+          "output_rgba_counts": {
+            "000000ff": 183296,
+            "0000ffff": 144256,
+            "00ff00ff": 56448
+          },
+          "producer_frame": 4,
+          "consumer_frame": 4,
+          "swapped": true
+        }
+      ],
+      "loaded_objects": [
+        {
+          "reported_path": "/run/p0/p1-a6a743/virgl/lib/libvirglrenderer.so.1",
+          "qualified_manifest_sha256": "d57b1bf7a269839b196b40ee97b960be77ff1e0ef29db48a84f1e8bcbbfe6e00",
+          "bytes": 734992
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/virgl/lib/libepoxy.so.0",
+          "qualified_manifest_sha256": "2c83adb2f55b4dac4a0e812df5f0192da10e485b54b42b10473657ef4f10f85e",
+          "bytes": 1357328
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libEGL.so.1",
+          "qualified_manifest_sha256": "7621bb50b681ad444a50d3b48677452954784d4747f41b2bfbbfb5c65f72a497",
+          "bytes": 68040
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libGLESv2.so.2",
+          "qualified_manifest_sha256": "edc1c2c436208896b9b103c0ed4cccab181dda344239202d43c5b704d52ed0d5",
+          "bytes": 149600
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libm.so.6",
+          "qualified_manifest_sha256": "2ddac3d7bb6329833a8dec36e17eef45137633b7a6d936583721756d2b62a799",
+          "bytes": 723144
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libc.so.6",
+          "qualified_manifest_sha256": "8f2c2a16a4ee3d5a6e37d1a793ad59f0dfd7dcd216063d230a23e58744dae7ea",
+          "bytes": 1781952
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/ld-linux-aarch64.so.1",
+          "qualified_manifest_sha256": "de9354274cf75ec36e280d3a1a072c4c5736bfb77299b1dba8a10c9ea6efbd3b",
+          "bytes": 200688
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libGLdispatch.so.0",
+          "qualified_manifest_sha256": "912ba2ff2d3aa73e6bd579877a462f9541d5d1df4bb9f67435ee4ef16a0f5caa",
+          "bytes": 1517784
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libEGL_nvidia.so.0",
+          "qualified_manifest_sha256": "b69299ae53eba25d7cb49279c60ef10f58765fbd5fbfeb8f125b0418a5dab54f",
+          "bytes": 1096184
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libpthread.so.0",
+          "qualified_manifest_sha256": "c13ae43cc726020009a9ef8af0bd76dd5a55d5c594f0876b5e7173c9500a16ed",
+          "bytes": 67712
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/librt.so.1",
+          "qualified_manifest_sha256": "6f5d7d53fffbe3507ea7e58c0b860b98fcd964032b034533169c61edc8b73cf3",
+          "bytes": 67784
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libdl.so.2",
+          "qualified_manifest_sha256": "475a715b97f9270d5fcbd8036133097ac7b9b04534161857f0d4d1d92e984402",
+          "bytes": 67712
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvidia-glsi.so.32.3.1",
+          "qualified_manifest_sha256": "a173e65ed47caff48d2663f4cd3d36fa06d4aa9a40ea016057be4d3b0b56b060",
+          "bytes": 534344
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvrm.so",
+          "qualified_manifest_sha256": "8612d95db053a9cedbd76110334097fce7a60974637845221574d5a5fba70964",
+          "bytes": 205032
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvrm_graphics.so",
+          "qualified_manifest_sha256": "bc763e106499a21bf25c46fa4cca0fec7c0373717d5113b3152287f62d9c6a12",
+          "bytes": 59456
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvos.so",
+          "qualified_manifest_sha256": "4d289da2d317ee80e43bf5b0ab0d1e31d9b423921c41c0b2f119b48c8b76e406",
+          "bytes": 51440
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvidia-rmapi-tegra.so.32.3.1",
+          "qualified_manifest_sha256": "7251d8943935a084e24b6d4fbdf2de0550efead1452c5a383f4b8de06ef5a62e",
+          "bytes": 203704
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvrm_gpu.so",
+          "qualified_manifest_sha256": "774f8957e62490ddcfe4419a86f9e7aaf3b45e0599dda87ea8218177fa82cd87",
+          "bytes": 207104
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libdrm.so.2",
+          "qualified_manifest_sha256": "f96041f53992245fe94cd69d0d44d8a4badcc2829babd4a691ab80df21bfcff2",
+          "bytes": 120256
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvll.so",
+          "qualified_manifest_sha256": "a951575c2232282427ea2c00ffd21e8a962fec540083e8f358086b36ee0b2379",
+          "bytes": 30816
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvdc.so",
+          "qualified_manifest_sha256": "21e0358fdc93ff88a95b847311a41d4beb000c54abf0369ef8542727cfd51986",
+          "bytes": 59344
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvimp.so",
+          "qualified_manifest_sha256": "f7e1efdaa8ed2938d24ec23fcad7f44b52319c3439ee8b1852025302deff5a4f",
+          "bytes": 20240
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/egl/lib/libnvidia-eglcore.so.32.3.1",
+          "qualified_manifest_sha256": "c83003ce08f271c210c12f5641e9a785970f2a8ff83d994fb769116b1fb6f364",
+          "bytes": 21568312
+        },
+        {
+          "reported_path": "/run/p0/p1-a6a743/virgl/lib/libOpenGL.so.0",
+          "qualified_manifest_sha256": "ef81dc02955b9b44f23d83d4c15ed74d26ca74d0489723b6dda3634422018679",
+          "bytes": 370784
+        }
+      ],
+      "dmesg_prefix_preserved": true,
+      "dmesg_delta_bytes": 6991,
+      "dmesg_eglstream_dc0_observed": true,
+      "result": {
+        "event": "result",
+        "pass": true,
+        "scope": "native_host_virgl",
+        "hardware_candidate": true,
+        "software_test": false,
+        "virgl_submissions": 4,
+        "guest_gpu_tested": false,
+        "presentation_tested": true,
+        "native_presentations": 4,
+        "optical_confirmation": false
+      }
+    }
+  },
+  "platform": {
+    "boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+    "same_boot_as_prior_nativeio_and_gpu_packets": true,
+    "modules": [
+      "tegra_udrm 8654 0 - Live 0xffffff800119a000",
+      "joycon_serdev 38523 0 - Live 0xffffff800118b000",
+      "nvgpu 1546033 0 - Live 0xffffff8000fa0000"
+    ],
+    "mounts_before_after_equal": true,
+    "block_backed_mount_in_snapshots": false,
+    "dmesg_gles_after_equals_gl_before": true
+  },
+  "boundaries": {
+    "guest_os_execution": false,
+    "virtio_guest_driver_in_this_test": false,
+    "kde_or_kwin": false,
+    "optical_confirmation": false,
+    "human_input_test": false,
+    "presentation_api_and_stream_consumption": true,
+    "raw_producer_rgba_validated": true,
+    "host_gpu_hardware_path_supported_by_identity_loaded_driver_and_native_resource_operations": true,
+    "software_rendering_allowed": false,
+    "throughput_or_KDE_FPS_claim": false,
+    "sd_write_history_proven_by_mount_snapshots": false,
+    "native_libraries_rehashed_on_device_by_this_reviewer": false,
+    "reviewer_hardware_access": false
+  },
+  "limitations": [
+    "This archived run proves the native producer surface and EGLStream consumer counters, not an optical view of the panel.",
+    "The panel mode differs from the 800x480 NvGlDemo producer surface; full panel pixel coverage is not claimed.",
+    "Dynamic object paths match already qualified driver manifests; this review did not reopen hardware or redownload every original vendor package.",
+    "The source comments at the top of the older base host probe describe the default no-presentation path; actual optional P1_NATIVE_OUTPUT code, flags and explicit result fields are used for this review.",
+    "Unchanged NvGlDemo source archive is pinned; three major files were also compared byte-for-byte to the separately reviewed stock native demo bundle."
+  ],
+  "raw_files": [
+    {
+      "path": "egloutput-physical-01/boot-id",
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    {
+      "path": "egloutput-physical-01/egl-manifest.json",
+      "bytes": 17432,
+      "sha256": "291a18b933acdbf02c42d598e1116c8f2f7517a5ea991c2b887efe6048850c9d"
+    },
+    {
+      "path": "egloutput-physical-01/end",
+      "bytes": 18,
+      "sha256": "8abb5120740b3aee15207f4f844b4e9a14bf44e26e65b41ed64e08ab81136863"
+    },
+    {
+      "path": "egloutput-physical-01/gl/artifacts/caps-1.bin",
+      "bytes": 308,
+      "sha256": "9e3d026acf0bac0e49cfbd9800c1f72f4268870d59c7fba9fd536a09d3b6fff2"
+    },
+    {
+      "path": "egloutput-physical-01/gl/artifacts/caps-2.bin",
+      "bytes": 1408,
+      "sha256": "b9856df41c9f44fe4316d17589c5d60d65df04641aa743887d24f313b79ef1ce"
+    },
+    {
+      "path": "egloutput-physical-01/gl/artifacts/clear-000.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "egloutput-physical-01/gl/artifacts/clear-001.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "egloutput-physical-01/gl/artifacts/commands-000.bin",
+      "bytes": 604,
+      "sha256": "c14c7ca5bca3e552bacc283252b3424ead99abd60a9c46bf2912f70078259115"
+    },
+    {
+      "path": "egloutput-physical-01/gl/artifacts/commands-001.bin",
+      "bytes": 196,
+      "sha256": "2fc6ee0c90c1f2ef50666c664a60f2a34d9010db717096f0a87a5e23e3d29aa4"
+    },
+    {
+      "path": "egloutput-physical-01/gl/artifacts/commands-002.bin",
+      "bytes": 36,
+      "sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c"
+    },
+    {
+      "path": "egloutput-physical-01/gl/artifacts/commands-003.bin",
+      "bytes": 196,
+      "sha256": "a6af42ab0b2d2be186912d9710ecf24cd602a7a32e1aab8116d3de64aec67e64"
+    },
+    {
+      "path": "egloutput-physical-01/gl/artifacts/draw-000.rgba",
+      "bytes": 16384,
+      "sha256": "c8a7e867c5f35b0f2c288ea14145d27b3bf869539ac90f85c524d043f6bf7930"
+    },
+    {
+      "path": "egloutput-physical-01/gl/artifacts/draw-001.rgba",
+      "bytes": 16384,
+      "sha256": "1e303de1bd11f71904104f8bfaa0c42352c3e63e00db6850a156e84870eb4791"
+    },
+    {
+      "path": "egloutput-physical-01/gl/artifacts/output-clear-000.rgba",
+      "bytes": 1536000,
+      "sha256": "c1e0d86d416c7653b092c979494c361780f1ec78c62e4e758b648d482e42f36d"
+    },
+    {
+      "path": "egloutput-physical-01/gl/artifacts/output-clear-001.rgba",
+      "bytes": 1536000,
+      "sha256": "c1e0d86d416c7653b092c979494c361780f1ec78c62e4e758b648d482e42f36d"
+    },
+    {
+      "path": "egloutput-physical-01/gl/artifacts/output-draw-000.rgba",
+      "bytes": 1536000,
+      "sha256": "820ddb9478b89918e981787074326e6081ae46ea69ee62e8c4cbaa8ccc03d789"
+    },
+    {
+      "path": "egloutput-physical-01/gl/artifacts/output-draw-001.rgba",
+      "bytes": 1536000,
+      "sha256": "3afcc1d5b0e34d6e75d77cf2eb3efdf144d017dc11b5771fa58789a8cd5953f0"
+    },
+    {
+      "path": "egloutput-physical-01/gl/dmesg.after",
+      "bytes": 96668,
+      "sha256": "f445dbc50ba98733e3e3f7b85aa0e633f6a25aaf2915754e64f783384d5d4c83"
+    },
+    {
+      "path": "egloutput-physical-01/gl/dmesg.before",
+      "bytes": 89677,
+      "sha256": "efc1d181e2b1a9c04ea55750893b1c933ca392fb95d26c8f8f7636be9a382005"
+    },
+    {
+      "path": "egloutput-physical-01/gl/end",
+      "bytes": 18,
+      "sha256": "8c4a5909a3a1c7350506ea8ddd43a4eab49e4ebd619c41f41cd3527f277c1b26"
+    },
+    {
+      "path": "egloutput-physical-01/gl/raw-status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "egloutput-physical-01/gl/start",
+      "bytes": 18,
+      "sha256": "257907b108fa5f2fb7a5fd08ed14497fa3a165482043e75c83c9fcf59527a797"
+    },
+    {
+      "path": "egloutput-physical-01/gl/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "egloutput-physical-01/gl/stdout",
+      "bytes": 7754,
+      "sha256": "ffcd9944935ce4d54f9806fb29079ac441def87a33a16177b544694d7e475afc"
+    },
+    {
+      "path": "egloutput-physical-01/gles/artifacts/caps-1.bin",
+      "bytes": 308,
+      "sha256": "3ac820e3dad77c3c676b60babe3c58418672d929f8ea2c85672351638a9ceb0c"
+    },
+    {
+      "path": "egloutput-physical-01/gles/artifacts/caps-2.bin",
+      "bytes": 1408,
+      "sha256": "cfe7198b1aafadde7158f75adbe28ff3cbe2e73ddf8c2a0228e1ba38a0357e92"
+    },
+    {
+      "path": "egloutput-physical-01/gles/artifacts/clear-000.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "egloutput-physical-01/gles/artifacts/clear-001.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "egloutput-physical-01/gles/artifacts/commands-000.bin",
+      "bytes": 604,
+      "sha256": "c14c7ca5bca3e552bacc283252b3424ead99abd60a9c46bf2912f70078259115"
+    },
+    {
+      "path": "egloutput-physical-01/gles/artifacts/commands-001.bin",
+      "bytes": 196,
+      "sha256": "2fc6ee0c90c1f2ef50666c664a60f2a34d9010db717096f0a87a5e23e3d29aa4"
+    },
+    {
+      "path": "egloutput-physical-01/gles/artifacts/commands-002.bin",
+      "bytes": 36,
+      "sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c"
+    },
+    {
+      "path": "egloutput-physical-01/gles/artifacts/commands-003.bin",
+      "bytes": 196,
+      "sha256": "a6af42ab0b2d2be186912d9710ecf24cd602a7a32e1aab8116d3de64aec67e64"
+    },
+    {
+      "path": "egloutput-physical-01/gles/artifacts/draw-000.rgba",
+      "bytes": 16384,
+      "sha256": "c8a7e867c5f35b0f2c288ea14145d27b3bf869539ac90f85c524d043f6bf7930"
+    },
+    {
+      "path": "egloutput-physical-01/gles/artifacts/draw-001.rgba",
+      "bytes": 16384,
+      "sha256": "1e303de1bd11f71904104f8bfaa0c42352c3e63e00db6850a156e84870eb4791"
+    },
+    {
+      "path": "egloutput-physical-01/gles/artifacts/output-clear-000.rgba",
+      "bytes": 1536000,
+      "sha256": "c1e0d86d416c7653b092c979494c361780f1ec78c62e4e758b648d482e42f36d"
+    },
+    {
+      "path": "egloutput-physical-01/gles/artifacts/output-clear-001.rgba",
+      "bytes": 1536000,
+      "sha256": "c1e0d86d416c7653b092c979494c361780f1ec78c62e4e758b648d482e42f36d"
+    },
+    {
+      "path": "egloutput-physical-01/gles/artifacts/output-draw-000.rgba",
+      "bytes": 1536000,
+      "sha256": "820ddb9478b89918e981787074326e6081ae46ea69ee62e8c4cbaa8ccc03d789"
+    },
+    {
+      "path": "egloutput-physical-01/gles/artifacts/output-draw-001.rgba",
+      "bytes": 1536000,
+      "sha256": "3afcc1d5b0e34d6e75d77cf2eb3efdf144d017dc11b5771fa58789a8cd5953f0"
+    },
+    {
+      "path": "egloutput-physical-01/gles/dmesg.after",
+      "bytes": 89677,
+      "sha256": "efc1d181e2b1a9c04ea55750893b1c933ca392fb95d26c8f8f7636be9a382005"
+    },
+    {
+      "path": "egloutput-physical-01/gles/dmesg.before",
+      "bytes": 82538,
+      "sha256": "0eef668efa47c3ad30972660979851ed1c43baf7505847a265bcf20805107872"
+    },
+    {
+      "path": "egloutput-physical-01/gles/end",
+      "bytes": 18,
+      "sha256": "f8c3e13307b2e5ea0c041ca9dfced8c7c6ac5116d8c1285d6b6ff1bba2ad2bf9"
+    },
+    {
+      "path": "egloutput-physical-01/gles/raw-status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "egloutput-physical-01/gles/start",
+      "bytes": 18,
+      "sha256": "908cbd7c57ae5908d9ddbde567d402e553188b75f55c43136e243c36434407d8"
+    },
+    {
+      "path": "egloutput-physical-01/gles/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "egloutput-physical-01/gles/stdout",
+      "bytes": 8583,
+      "sha256": "9aaa089a415dfc1459c5caecd4db2d68aa8dcdf95611c7fe54a579aac19b4b8b"
+    },
+    {
+      "path": "egloutput-physical-01/inputs.sha256",
+      "bytes": 243,
+      "sha256": "a604beaa291a4178f862821c2d72d816d81d4d156cddc05f38047a064864f420"
+    },
+    {
+      "path": "egloutput-physical-01/modules",
+      "bytes": 134,
+      "sha256": "b0af6eeb13337eab55fc1868a4f2174801f3c66cb4ebea431451bb5c0dded3a6"
+    },
+    {
+      "path": "egloutput-physical-01/mounts.after",
+      "bytes": 220,
+      "sha256": "06ff1f4c98fc0ac74627e0056e073c9fe5ecaeeca5ddda21da1c558ae957e788"
+    },
+    {
+      "path": "egloutput-physical-01/mounts.before",
+      "bytes": 220,
+      "sha256": "06ff1f4c98fc0ac74627e0056e073c9fe5ecaeeca5ddda21da1c558ae957e788"
+    },
+    {
+      "path": "egloutput-physical-01/probe-manifest.json",
+      "bytes": 43239,
+      "sha256": "4a36afbdaf83a83a0b36783b3e626707eaf26a63aa6e5770f8824a5be01e9057"
+    },
+    {
+      "path": "egloutput-physical-01/virgl-manifest.json",
+      "bytes": 22298,
+      "sha256": "b3a19ac28524ccdde20dd3fbfa3cc38fdc159139179967923ae0306074ba1f87"
+    }
+  ]
+}

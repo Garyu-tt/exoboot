@@ -1,0 +1,60 @@
+{
+  "purpose": "Reacquire existing project-pinned original Ubuntu kernel; no guest rebuild or patch",
+  "url": "https://archive.ubuntu.com/ubuntu/pool/main/l/linux-signed/linux-image-6.8.0-151-generic_6.8.0-151.151_amd64.deb",
+  "source_pin": "Skrillex docs/linux-replay-inputs.sha256 at a6b32be83755ba734ef5290e33118e7c690c81bb",
+  "expected_sha256": "0100b9df02a44fd4038bf4f0b98e3f8699bfb6c398d8eeac3c607af34f96a2f8",
+  "signature_verification": false,
+  "start_utc": "2026-12-18T04:28:48Z",
+  "response_url": "https://archive.ubuntu.com/ubuntu/pool/main/l/linux-signed/linux-image-6.8.0-151-generic_6.8.0-151.151_amd64.deb",
+  "http_status": 200,
+  "response_headers": {
+    "Date": "Fri, 18 Dec 2026 04:28:48 GMT",
+    "Server": "Apache/2.4.52 (Ubuntu)",
+    "Last-Modified": "Fri, 13 Nov 2026 19:34:36 GMT",
+    "ETag": "\"e3314e-6602d84ad3a20\"",
+    "Accept-Ranges": "bytes",
+    "Content-Length": "14889294",
+    "Cache-Control": "max-age=86400",
+    "Connection": "close",
+    "Content-Type": "application/vnd.debian.binary-package"
+  },
+  "bytes": 14889294,
+  "sha256": "0100b9df02a44fd4038bf4f0b98e3f8699bfb6c398d8eeac3c607af34f96a2f8",
+  "control": {
+    "command": [
+      "/usr/bin/dpkg-deb",
+      "-I",
+      "/srv/mirbi/memory/projects/p1-a6a743/stock-ubuntu-6.8.0-151/linux-image-6.8.0-151-generic_6.8.0-151.151_amd64.deb"
+    ],
+    "exit_code": 0
+  },
+  "contents": {
+    "command": [
+      "/usr/bin/dpkg-deb",
+      "-c",
+      "/srv/mirbi/memory/projects/p1-a6a743/stock-ubuntu-6.8.0-151/linux-image-6.8.0-151-generic_6.8.0-151.151_amd64.deb"
+    ],
+    "exit_code": 0
+  },
+  "extract": {
+    "command": [
+      "/usr/bin/dpkg-deb",
+      "-x",
+      "/srv/mirbi/memory/projects/p1-a6a743/stock-ubuntu-6.8.0-151/linux-image-6.8.0-151-generic_6.8.0-151.151_amd64.deb",
+      "/srv/mirbi/memory/projects/p1-a6a743/stock-ubuntu-6.8.0-151/package-root"
+    ],
+    "exit_code": 0
+  },
+  "kernel": {
+    "file": "/srv/mirbi/memory/projects/p1-a6a743/stock-ubuntu-6.8.0-151/package-root/boot/vmlinuz-6.8.0-151-generic",
+    "bytes": 15128968,
+    "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+    "boot_signature": "HdrS",
+    "boot_protocol": "0x20f",
+    "relocatable": 1,
+    "kernel_alignment": 2097152,
+    "preferred_address": "0x1000000",
+    "init_size": 67719168
+  },
+  "end_utc": "2026-12-18T04:28:48Z"
+}

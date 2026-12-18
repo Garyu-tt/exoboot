@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/run-reference-e190f7f.py", line 95, in <module>
+    main()
+    ~~~~^^
+  File "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/run-reference-e190f7f.py", line 36, in main
+    assert subprocess.check_output(['git', '-C', str(SOURCE), 'rev-parse', 'HEAD'], text=True).strip() == 'e190f7f2cedbf06c43a895f79d34b0782e6572fd'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

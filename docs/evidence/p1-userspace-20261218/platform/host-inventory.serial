@@ -1,0 +1,462 @@
+printf '\n__P1_INV1_BEGIN__\n'
+
+__P1_INV1_BEGIN__
+HOST-ARM64-p0# /p0/busybox cat /proc/sys/kernel/random/boot_id /proc/uptime
+6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
+18181.59 68442.07
+HOST-ARM64-p0# /p0/busybox uname -a
+Linux (none) 4.9.140-l4t #139 SMP PREEMPT Mon May 4 22:31:12 EDT 2026 aarch64 GNU/Linux
+HOST-ARM64-p0# /p0/busybox cat /proc/meminfo /proc/mounts /proc/net/dev
+MemTotal:        4087612 kB
+MemFree:         3972948 kB
+MemAvailable:    3934012 kB
+Buffers:               0 kB
+Cached:            66196 kB
+SwapCached:            0 kB
+Active:            61508 kB
+Inactive:           4948 kB
+Active(anon):        260 kB
+Inactive(anon):        0 kB
+Active(file):      61248 kB
+Inactive(file):     4948 kB
+Unevictable:           0 kB
+Mlocked:               0 kB
+SwapTotal:             0 kB
+SwapFree:              0 kB
+Dirty:                 0 kB
+Writeback:             0 kB
+AnonPages:           320 kB
+Mapped:             1480 kB
+Shmem:                 0 kB
+Slab:              21860 kB
+SReclaimable:       6868 kB
+SUnreclaim:        14992 kB
+KernelStack:        2080 kB
+PageTables:           48 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:     2043804 kB
+Committed_AS:       6396 kB
+VmallocTotal:   263061440 kB
+VmallocUsed:           0 kB
+VmallocChunk:          0 kB
+AnonHugePages:         0 kB
+ShmemHugePages:        0 kB
+ShmemPmdMapped:        0 kB
+NvMapCIramUsed:        0 kB
+NvMapCVprUsed:         0 kB
+NvMapCVidMUsed:        0 kB
+NvMapCGenUsed:         0 kB
+NvMapCrvTotal:         0 kB
+NvMapMemFree:          0 kB
+NvMapMemUsed:          0 kB
+CmaTotal:         524288 kB
+CmaFree:          515072 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+rootfs / rootfs rw 0 0
+proc /proc proc rw,relatime 0 0
+sysfs /sys sysfs rw,relatime 0 0
+devtmpfs /dev devtmpfs rw,relatime,size=1771116k,nr_inodes=442779,mode=755 0 0
+configfs /sys/kernel/config configfs rw,relatime 0 0
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ bond0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+    lo:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+HOST-ARM64-p0# /p0/busybox ls -l /dev/dri /dev/nvhost-gpu /dev/nvhost-ctrl-gpu /
+dev/nvmap /sys/class/net /lib /usr/lib /lib/modules
+ls: /dev/dri: No such file or directory
+ls: /dev/nvhost-gpu: No such file or directory
+ls: /dev/nvhost-ctrl-gpu: No such file or directory
+ls: /usr/lib: No such file or directory
+ls: /lib/modules: No such file or directory
+crw-------    1 0        0          10,  61 Jan  1  1970 /dev/nvmap
+
+/lib:
+total 0
+drwxr-xr-x    2 0        0                0 Jan  1  1970 firmware
+
+/sys/class/net:
+total 0
+lrwxrwxrwx    1 0        0                0 Oct  2 13:14 bond0 -> ../../devices/virtual/net/bond0
+-rw-r--r--    1 0        0             4096 Oct  2 13:14 bonding_masters
+lrwxrwxrwx    1 0        0                0 Oct  2 13:14 dummy0 -> ../../devices/virtual/net/dummy0
+lrwxrwxrwx    1 0        0                0 Oct  2 13:14 lo -> ../../devices/virtual/net/lo
+lrwxrwxrwx    1 0        0                0 Oct  2 13:14 sit0 -> ../../devices/virtual/net/sit0
+lrwxrwxrwx    1 0        0                0 Oct  2 13:14 tunl0 -> ../../devices/virtual/net/tunl0
+HOST-ARM64-p0# printf '\n__P1_INV1_END__\n'
+
+__P1_INV1_END__
+HOST-ARM64-p0# [6nprintf '\n__P1_INV2_BEGIN__\n'
+
+__P1_INV2_BEGIN__
+HOST-ARM64-p0# /p0/busybox ls -l /lib/firmware /sys/bus/platform/devices/5700000
+0.gpu /sys/bus/platform/drivers/gk20a /dev
+ls: /sys/bus/platform/drivers/gk20a: No such file or directory
+lrwxrwxrwx    1 0        0                0 Oct  2 13:14 /sys/bus/platform/devices/57000000.gpu -> ../../../devices/57000000.gpu
+
+/dev:
+total 0
+crw-------    1 0        0          10, 235 Jan  1  1970 autofs
+crw-------    1 0        0          10, 234 Jan  1  1970 btrfs-control
+drwxr-xr-x    3 0        0               60 Jan  1  1970 bus
+crw-------    1 0        0         246,   0 Jan  1  1970 cec0
+crw-------    1 0        0           5,   1 Jan  1  1970 console
+crw-------    1 0        0          10,  43 Jan  1  1970 constraint_cpu_freq
+crw-------    1 0        0          10,  42 Jan  1  1970 constraint_gpu_freq
+crw-------    1 0        0          10,  41 Jan  1  1970 constraint_online_cpus
+crw-------    1 0        0          10,  56 Jan  1  1970 cpu_dma_latency
+crw-------    1 0        0          10,  47 Jan  1  1970 cpu_freq_max
+crw-------    1 0        0          10,  48 Jan  1  1970 cpu_freq_min
+crw-------    1 0        0          10, 203 Jan  1  1970 cuse
+crw-------    1 0        0          10,  46 Jan  1  1970 emc_freq_min
+crw-------    1 0        0          29,   0 Jan  1  1970 fb0
+crw-------    1 0        0          29,   1 Jan  1  1970 fb1
+crw-rw-rw-    1 0        0           1,   7 Jan  1  1970 full
+crw-------    1 0        0          10, 229 Jan  1  1970 fuse
+crw-------    1 0        0         254,   0 Jan  1  1970 gpiochip0
+crw-------    1 0        0         254,   1 Jan  1  1970 gpiochip1
+crw-------    1 0        0          10,  51 Jan  1  1970 gpu_freq_max
+crw-------    1 0        0          10,  52 Jan  1  1970 gpu_freq_min
+crw-------    1 0        0          10, 183 Jan  1  1970 hwrng
+crw-------    1 0        0          89,   0 Jan  1  1970 i2c-0
+crw-------    1 0        0          89,   1 Jan  1  1970 i2c-1
+crw-------    1 0        0          89, 101 Jan  1  1970 i2c-101
+crw-------    1 0        0          89,   2 Jan  1  1970 i2c-2
+crw-------    1 0        0          89,   3 Jan  1  1970 i2c-3
+crw-------    1 0        0          89,   4 Jan  1  1970 i2c-4
+crw-------    1 0        0          89,   5 Jan  1  1970 i2c-5
+drwxr-xr-x    2 0        0              180 Jan  1  1970 input
+crw-------    1 0        0          10,  58 Jan  1  1970 keychord
+crw-------    1 0        0           1,   2 Jan  1  1970 kmem
+crw-r--r--    1 0        0           1,  11 Jan  1  1970 kmsg
+crw-------    1 0        0          10, 237 Jan  1  1970 loop-control
+brw-------    1 0        0           7,   0 Jan  1  1970 loop0
+brw-------    1 0        0           7,   1 Jan  1  1970 loop1
+brw-------    1 0        0           7,   2 Jan  1  1970 loop2
+brw-------    1 0        0           7,   3 Jan  1  1970 loop3
+brw-------    1 0        0           7,   4 Jan  1  1970 loop4
+brw-------    1 0        0           7,   5 Jan  1  1970 loop5
+brw-------    1 0        0           7,   6 Jan  1  1970 loop6
+brw-------    1 0        0           7,   7 Jan  1  1970 loop7
+drwxr-xr-x    2 0        0               60 Jan  1  1970 mapper
+crw-------    1 0        0          10,  45 Jan  1  1970 max_cpu_power
+crw-------    1 0        0          10,  44 Jan  1  1970 max_gpu_power
+crw-------    1 0        0          10,  49 Jan  1  1970 max_online_cpus
+crw-------    1 0        0           1,   1 Jan  1  1970 mem
+crw-------    1 0        0          10,  53 Jan  1  1970 memory_bandwidth
+crw-------    1 0        0          10,  50 Jan  1  1970 min_online_cpus
+brw-------    1 0        0         179,   0 Oct  2 08:11 mmcblk0
+brw-------    1 0        0         179,   1 Oct  2 08:11 mmcblk0p1
+drwxr-xr-x    2 0        0               60 Jan  1  1970 net
+crw-------    1 0        0          10,  55 Jan  1  1970 network_latency
+crw-------    1 0        0          10,  54 Jan  1  1970 network_throughput
+crw-rw-rw-    1 0        0           1,   3 Jan  1  1970 null
+crw-------    1 0        0          10,  57 Jan  1  1970 nvhdcp1
+crw-------    1 0        0         242,   0 Jan  1  1970 nvhost-ctrl
+crw-------    1 0        0         242,  10 Jan  1  1970 nvhost-ctrl-nvdec
+crw-------    1 0        0         242,  17 Jan  1  1970 nvhost-msenc
+crw-------    1 0        0         242,   9 Jan  1  1970 nvhost-nvdec
+crw-------    1 0        0         242,  21 Jan  1  1970 nvhost-nvjpg
+crw-------    1 0        0         242,   1 Jan  1  1970 nvhost-tsec
+crw-------    1 0        0         242,   5 Jan  1  1970 nvhost-tsecb
+crw-------    1 0        0         242,  13 Jan  1  1970 nvhost-vic
+crw-------    1 0        0          10,  61 Jan  1  1970 nvmap
+crw-------    1 0        0           1,   4 Jan  1  1970 port
+crw-------    1 0        0         108,   0 Jan  1  1970 ppp
+crw-------    1 0        0          10,   1 Jan  1  1970 psaux
+crw-rw-rw-    1 0        0           5,   2 Jan  1  1970 ptmx
+crw-------    1 0        0           2,   0 Jan  1  1970 ptyp0
+crw-------    1 0        0           2,   1 Jan  1  1970 ptyp1
+crw-------    1 0        0           2,   2 Jan  1  1970 ptyp2
+crw-------    1 0        0           2,   3 Jan  1  1970 ptyp3
+crw-------    1 0        0           2,   4 Jan  1  1970 ptyp4
+crw-------    1 0        0           2,   5 Jan  1  1970 ptyp5
+crw-------    1 0        0           2,   6 Jan  1  1970 ptyp6
+crw-------    1 0        0           2,   7 Jan  1  1970 ptyp7
+crw-------    1 0        0           2,   8 Jan  1  1970 ptyp8
+crw-------    1 0        0           2,   9 Jan  1  1970 ptyp9
+crw-------    1 0        0           2,  10 Jan  1  1970 ptypa
+crw-------    1 0        0           2,  11 Jan  1  1970 ptypb
+crw-------    1 0        0           2,  12 Jan  1  1970 ptypc
+crw-------    1 0        0           2,  13 Jan  1  1970 ptypd
+crw-------    1 0        0           2,  14 Jan  1  1970 ptype
+crw-------    1 0        0           2,  15 Jan  1  1970 ptypf
+crw-------    1 0        0          10,  60 Jan  1  1970 quadd
+crw-------    1 0        0          10,  59 Jan  1  1970 quadd_auth
+brw-------    1 0        0           1,   0 Jan  1  1970 ram0
+brw-------    1 0        0           1,   1 Jan  1  1970 ram1
+brw-------    1 0        0           1,   2 Jan  1  1970 ram2
+brw-------    1 0        0           1,   3 Jan  1  1970 ram3
+crw-rw-rw-    1 0        0           1,   8 Jan  1  1970 random
+crw-------    1 0        0          10,  62 Jan  1  1970 rfkill
+crw-------    1 0        0         252,   0 Jan  1  1970 rtc0
+crw-------    1 0        0         252,   1 Jan  1  1970 rtc1
+drwxr-xr-x    2 0        0              540 Jan  1  1970 snd
+crw-------    1 0        0          10,  40 Oct  2 08:11 tegra-crypto
+crw-------    1 0        0         240,   1 Jan  1  1970 tegra_dc_0
+crw-------    1 0        0         240,   2 Jan  1  1970 tegra_dc_1
+crw-------    1 0        0         240,   0 Jan  1  1970 tegra_dc_ctrl
+crw-------    1 0        0          10,  63 Jan  1  1970 tegra_mipi_cal
+crw-rw-rw-    1 0        0           5,   0 Jan  1  1970 tty
+crw-------    1 0        0           4,   0 Oct  2 12:46 tty0
+crw-------    1 0        0           4,   1 Jan  1  1970 tty1
+crw-------    1 0        0           4,  10 Jan  1  1970 tty10
+crw-------    1 0        0           4,  11 Jan  1  1970 tty11
+crw-------    1 0        0           4,  12 Jan  1  1970 tty12
+crw-------    1 0        0           4,  13 Jan  1  1970 tty13
+crw-------    1 0        0           4,  14 Jan  1  1970 tty14
+crw-------    1 0        0           4,  15 Jan  1  1970 tty15
+crw-------    1 0        0           4,  16 Jan  1  1970 tty16
+crw-------    1 0        0           4,  17 Jan  1  1970 tty17
+crw-------    1 0        0           4,  18 Jan  1  1970 tty18
+crw-------    1 0        0           4,  19 Jan  1  1970 tty19
+crw-------    1 0        0           4,   2 Jan  1  1970 tty2
+crw-------    1 0        0           4,  20 Jan  1  1970 tty20
+crw-------    1 0        0           4,  21 Jan  1  1970 tty21
+crw-------    1 0        0           4,  22 Jan  1  1970 tty22
+crw-------    1 0        0           4,  23 Jan  1  1970 tty23
+crw-------    1 0        0           4,  24 Jan  1  1970 tty24
+crw-------    1 0        0           4,  25 Jan  1  1970 tty25
+crw-------    1 0        0           4,  26 Jan  1  1970 tty26
+crw-------    1 0        0           4,  27 Jan  1  1970 tty27
+crw-------    1 0        0           4,  28 Jan  1  1970 tty28
+crw-------    1 0        0           4,  29 Jan  1  1970 tty29
+crw-------    1 0        0           4,   3 Jan  1  1970 tty3
+crw-------    1 0        0           4,  30 Jan  1  1970 tty30
+crw-------    1 0        0           4,  31 Jan  1  1970 tty31
+crw-------    1 0        0           4,  32 Jan  1  1970 tty32
+crw-------    1 0        0           4,  33 Jan  1  1970 tty33
+crw-------    1 0        0           4,  34 Jan  1  1970 tty34
+crw-------    1 0        0           4,  35 Jan  1  1970 tty35
+crw-------    1 0        0           4,  36 Jan  1  1970 tty36
+crw-------    1 0        0           4,  37 Jan  1  1970 tty37
+crw-------    1 0        0           4,  38 Jan  1  1970 tty38
+crw-------    1 0        0           4,  39 Jan  1  1970 tty39
+crw-------    1 0        0           4,   4 Jan  1  1970 tty4
+crw-------    1 0        0           4,  40 Jan  1  1970 tty40
+crw-------    1 0        0           4,  41 Jan  1  1970 tty41
+crw-------    1 0        0           4,  42 Jan  1  1970 tty42
+crw-------    1 0        0           4,  43 Jan  1  1970 tty43
+crw-------    1 0        0           4,  44 Jan  1  1970 tty44
+crw-------    1 0        0           4,  45 Jan  1  1970 tty45
+crw-------    1 0        0           4,  46 Jan  1  1970 tty46
+crw-------    1 0        0           4,  47 Jan  1  1970 tty47
+crw-------    1 0        0           4,  48 Jan  1  1970 tty48
+crw-------    1 0        0           4,  49 Jan  1  1970 tty49
+crw-------    1 0        0           4,   5 Jan  1  1970 tty5
+crw-------    1 0        0           4,  50 Jan  1  1970 tty50
+crw-------    1 0        0           4,  51 Jan  1  1970 tty51
+crw-------    1 0        0           4,  52 Jan  1  1970 tty52
+crw-------    1 0        0           4,  53 Jan  1  1970 tty53
+crw-------    1 0        0           4,  54 Jan  1  1970 tty54
+crw-------    1 0        0           4,  55 Jan  1  1970 tty55
+crw-------    1 0        0           4,  56 Jan  1  1970 tty56
+crw-------    1 0        0           4,  57 Jan  1  1970 tty57
+crw-------    1 0        0           4,  58 Jan  1  1970 tty58
+crw-------    1 0        0           4,  59 Jan  1  1970 tty59
+crw-------    1 0        0           4,   6 Jan  1  1970 tty6
+crw-------    1 0        0           4,  60 Jan  1  1970 tty60
+crw-------    1 0        0           4,  61 Jan  1  1970 tty61
+crw-------    1 0        0           4,  62 Jan  1  1970 tty62
+crw-------    1 0        0           4,  63 Jan  1  1970 tty63
+crw-------    1 0        0           4,   7 Jan  1  1970 tty7
+crw-------    1 0        0           4,   8 Jan  1  1970 tty8
+crw-------    1 0        0           4,   9 Jan  1  1970 tty9
+crw--w----    1 0        0         236,   0 Oct  2 13:14 ttyGS0
+crw-------    1 0        0           4,  64 Jan  1  1970 ttyS0
+crw-------    1 0        0           4,  65 Jan  1  1970 ttyS1
+crw-------    1 0        0           4,  66 Jan  1  1970 ttyS2
+crw-------    1 0        0           4,  67 Jan  1  1970 ttyS3
+crw-------    1 0        0           3,   0 Jan  1  1970 ttyp0
+crw-------    1 0        0           3,   1 Jan  1  1970 ttyp1
+crw-------    1 0        0           3,   2 Jan  1  1970 ttyp2
+crw-------    1 0        0           3,   3 Jan  1  1970 ttyp3
+crw-------    1 0        0           3,   4 Jan  1  1970 ttyp4
+crw-------    1 0        0           3,   5 Jan  1  1970 ttyp5
+crw-------    1 0        0           3,   6 Jan  1  1970 ttyp6
+crw-------    1 0        0           3,   7 Jan  1  1970 ttyp7
+crw-------    1 0        0           3,   8 Jan  1  1970 ttyp8
+crw-------    1 0        0           3,   9 Jan  1  1970 ttyp9
+crw-------    1 0        0           3,  10 Jan  1  1970 ttypa
+crw-------    1 0        0           3,  11 Jan  1  1970 ttypb
+crw-------    1 0        0           3,  12 Jan  1  1970 ttypc
+crw-------    1 0        0           3,  13 Jan  1  1970 ttypd
+crw-------    1 0        0           3,  14 Jan  1  1970 ttype
+crw-------    1 0        0           3,  15 Jan  1  1970 ttypf
+crw-------    1 0        0          10, 239 Jan  1  1970 uhid
+crw-------    1 0        0          10, 223 Jan  1  1970 uinput
+crw-rw-rw-    1 0        0           1,   9 Jan  1  1970 urandom
+crw-------    1 0        0           7,   0 Jan  1  1970 vcs
+crw-------    1 0        0           7,   1 Jan  1  1970 vcs1
+crw-------    1 0        0           7, 128 Jan  1  1970 vcsa
+crw-------    1 0        0           7, 129 Jan  1  1970 vcsa1
+crw-rw-rw-    1 0        0           1,   5 Jan  1  1970 zero
+brw-------    1 0        0         254,   0 Jan  1  1970 zram0
+
+/lib/firmware:
+total 244
+-r--r--r--    1 0        0           122368 Jan  1  1970 tegra210b01_xusb_firmware
+-r--r--r--    1 0        0           124416 Jan  1  1970 tegra21x_xusb_firmware
+HOST-ARM64-p0# /p0/busybox dmesg | /p0/busybox grep -iE 'gpu|gk20|firmware|brcm|
+wlan|wifi|nvhost'
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] Kernel command line: usb_logging loglevel=8 rdinit=/init fbcon=rotate:3 panic=0 auto_rootdev_disable latency_allowance.ptsa_rework root=/dev/ram0 rootfstype=ramfs rw   firmware_class.path=/lib/firmware/ access=m2   rootlabel=P0SKR1 rootlabel_retries=1   boot_m=1 boot_p=1 swr_dir=/switchroot/p0-skrillex-20261217-v1/   pmc_r2p.enabled=1 pmc_r2p.action=bootloader   pmc_r2p.param1=1 pmc_r2p.param2=1   fbcon=map:0 consoleblank=0   nvdec_enabled=0 tegra_fbmem=0x400000@0xf5a00000 systemd.unified_cgroup_hierarchy=0 systemd.legacy_systemd_cgroup_controller=1 splash 
+[    0.015521] Tegra: CPU Speedo ID 0, SoC Speedo ID 0, GPU Speedo ID 1
+[    0.015536] Tegra: CPU Process ID 1, SoC Process ID 1, GPU Process ID 1
+[    0.015552] Tegra: CPU Speedo Value 1665, SoC Speedo Value 1678, GPU Speedo Value 1664
+[    0.015572] Tegra: CPU IDDQ Value 436, SoC IDDQ Value 412, GPU IDDQ Value 670
+[    0.135576] thermal thermal_zone2: Registering thermal zone thermal_zone2 for type GPU-therm
+[    0.174201] bpmp 70016000.bpmp: firmware tag is 
+[    0.198844] iommu: Adding device 57000000.gpu to group 16
+[    0.198937] platform 57000000.gpu: domain=ffffffc0fa9a46d8 allocates as[0]=ffffffc0fa8e0380
+[    0.198997] platform 57000000.gpu: domain=ffffffc0fa9a46d8 allocates as[1]=ffffffc0fa8e03e8
+[    0.199062] platform 57000000.gpu: domain=ffffffc0fa9a46d8 allocates as[2]=ffffffc0fa8e0450
+[    0.199125] platform 57000000.gpu: domain=ffffffc0fa9a46d8 allocates as[3]=ffffffc0fa8e04b8
+[    0.872877] vdd-gpu: applied init 800000uV constraint
+[    0.873037] vdd-gpu: 250 <--> 1520 mV at 800 mV 
+[    0.917271] tegra-xusb 70090000.xusb: Firmware timestamp: 2019-10-17 16:01:14 UTC, Version: 51.06 release
+[    1.542527] tegra_soctherm 700e2000.soctherm: thermtrip: will shut down when gpu reaches 127000 mC
+[    1.542542] tegra_soctherm 700e2000.soctherm: throttrip: gpu: missing hot temperature
+[    1.544847] parse_throttle_dt_data: clk=gpu type=4
+[    2.116779] tegra dvfs: vdd-gpu: nominal 800mV, offset 250000uV, step 5000uV, scaling enabled
+[    2.124225] tegra_dvfs: vdd-gpu-vts: registered
+HOST-ARM64-p0# printf '\n__P1_INV2_END__\n'
+
+__P1_INV2_END__
+HOST-ARM64-p0# [6nprintf '\n__P1_INV3_BEGIN__\n'
+
+__P1_INV3_BEGIN__
+HOST-ARM64-p0# /p0/busybox cat /sys/bus/platform/devices/57000000.gpu/modalias /
+sys/bus/platform/devices/57000000.gpu/uevent
+of:NgpuT<NULL>Cnvidia,tegra210-gm20bCnvidia,gm20bOF_NAME=gpu
+OF_FULLNAME=/gpu
+OF_COMPATIBLE_0=nvidia,tegra210-gm20b
+OF_COMPATIBLE_1=nvidia,gm20b
+OF_COMPATIBLE_N=2
+MODALIAS=of:NgpuT<NULL>Cnvidia,tegra210-gm20bCnvidia,gm20b
+HOST-ARM64-p0# /p0/busybox ls -l /sys/bus/platform/devices/57000000.gpu/driver
+ls: /sys/bus/platform/devices/57000000.gpu/driver: No such file or directory
+HOST-ARM64-p0# /p0/busybox ls /sys/bus/platform/drivers | /p0/busybox grep -Ei '
+nv|gpu|tegra'
+cpuidle-tegra210
+denver-pmu
+nv-tegra-mc
+nvdec
+pwm-tegra-tachometer
+sdhci-tegra
+serial-tegra
+serial-tegra-nohw
+spi-tegra114
+spi-tegra124-slave
+tegra-aconnect
+tegra-adma
+tegra-ahb
+tegra-aon-spi
+tegra-apbdma
+tegra-asoc:
+tegra-bpmp-i2c
+tegra-bpmp-thermal
+tegra-bpmp-tty
+tegra-carveouts
+tegra-cbb
+tegra-cvnas
+tegra-dvfs
+tegra-fuse
+tegra-fuse-burn
+tegra-gpio
+tegra-hda
+tegra-i2c
+tegra-mselect
+tegra-pcie
+tegra-pmc
+tegra-pmc-iopower
+tegra-pwm
+tegra-qspi
+tegra-r2p
+tegra-reset
+tegra-se
+tegra-se-elp
+tegra-se-nvhost
+tegra-thermal-throttle
+tegra-throttle
+tegra-tj-thermal
+tegra-usb-cd
+tegra-vi4
+tegra-vii2c
+tegra-wdt
+tegra-xudc-new
+tegra-xusb
+tegra-xusb-padctl
+tegra124-dfll
+tegra18-bridge
+tegra186-aowake
+tegra186-cam-rtcpu
+tegra186-cpufreq
+tegra186-hsp
+tegra186-system-config
+tegra18x_actmon
+tegra194-cpufreq
+tegra194-isp5
+tegra194-vi5
+tegra19x_actmon
+tegra210-adx
+tegra210-afc
+tegra210-amx
+tegra210-ape-admaif
+tegra210-axbar
+tegra210-blink-pwm
+tegra210-cpufreq
+tegra210-dmic
+tegra210-emc
+tegra210-i2s
+tegra210-mvc
+tegra210-ope
+tegra210-pinctrl
+tegra210-sfc
+tegra210_mixer
+tegra210b01-pwm-led-soft-blink
+tegra21x_actmon
+tegra_aotag
+tegra_camera_platform
+tegra_core_action
+tegra_dfll_action
+tegra_hv_vse
+tegra_mipi_cal
+tegra_rtc
+tegra_smmu
+tegra_soctherm
+tegradc
+tegradccommon
+HOST-ARM64-p0# /p0/busybox zcat /proc/config.gz | /p0/busybox grep -E 'CONFIG_(N
+VGPU|GK20A|TEGRA_GK20A|BRCMFMAC)'
+CONFIG_BRCMFMAC=m
+CONFIG_BRCMFMAC_PROTO_MSGBUF=y
+# CONFIG_BRCMFMAC_SDIO is not set
+# CONFIG_BRCMFMAC_USB is not set
+CONFIG_BRCMFMAC_PCIE=y
+CONFIG_GK20A=m
+CONFIG_GK20A_PMU=y
+CONFIG_GK20A_DEVFREQ=y
+CONFIG_GK20A_PM_QOS=y
+CONFIG_GK20A_RDMA=y
+# CONFIG_NVGPU_TRACK_MEM_USAGE is not set
+CONFIG_GK20A_CYCLE_STATS=y
+CONFIG_GK20A_CTXSW_TRACE=y
+CONFIG_TEGRA_GK20A_NVHOST=y
+CONFIG_TEGRA_GK20A=y
+CONFIG_GK20A_PCI=y
+CONFIG_GK20A_VIDMEM=y
+CONFIG_NVGPU_SUPPORT_CDE=y
+CONFIG_NVGPU_USE_TEGRA_ALLOC_FD=y
+HOST-ARM64-p0# printf '\n__P1_INV3_END__\n'
+
+__P1_INV3_END__
+HOST-ARM64-p0# [6n

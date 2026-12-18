@@ -1,0 +1,4 @@
+/usr/bin/unmkinitramfs: 64: cannot open /boot/initrd.img-6.8.0-151-generic: No such file
+/usr/bin/unmkinitramfs: 57: cannot open /boot/initrd.img-6.8.0-151-generic: No such file
+/usr/bin/unmkinitramfs: 38: cannot open /boot/initrd.img-6.8.0-151-generic: No such file
+cpio: premature end of archive

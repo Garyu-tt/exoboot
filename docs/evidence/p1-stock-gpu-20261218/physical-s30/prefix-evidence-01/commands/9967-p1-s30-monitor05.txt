@@ -1,0 +1,1 @@
+B=/p0/busybox; D=/run/p0/sample-30; printf '\n__P1_S30_MONITOR_05_BEGIN__\n'; $B cat /proc/uptime; $B tail -n 7 $D/runner.log; $B tail -n 15 $D/serial.log; if [ -e $D/raw-status ]; then $B cat $D/raw-status; else $B grep -E '^(Name|State|VmRSS|Threads):' /proc/3998/status; fi; printf '\n__P1_S30_MONITOR_05_END__\n'

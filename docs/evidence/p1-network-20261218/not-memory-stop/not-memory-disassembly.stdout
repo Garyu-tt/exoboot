@@ -1,0 +1,70 @@
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000026dcb0 <RSA_X931_generate_key_ex@@OPENSSL_3.0.0+0x4ac>:
+  26dcb0:	80 00 00             	add    BYTE PTR [rax],0x0
+  26dcb3:	00 00                	add    BYTE PTR [rax],al
+  26dcb5:	66 66 2e 0f 1f 84 00 	data16 cs nop WORD PTR [rax+rax*1+0x0]
+  26dcbc:	00 00 00 00 
+  26dcc0:	53                   	push   rbx
+  26dcc1:	55                   	push   rbp
+  26dcc2:	41 54                	push   r12
+  26dcc4:	41 55                	push   r13
+  26dcc6:	41 56                	push   r14
+  26dcc8:	41 57                	push   r15
+  26dcca:	48 8d 7f 64          	lea    rdi,[rdi+0x64]
+  26dcce:	48 81 ec e8 00 00 00 	sub    rsp,0xe8
+  26dcd5:	49 89 f1             	mov    r9,rsi
+  26dcd8:	48 8d 74 24 64       	lea    rsi,[rsp+0x64]
+  26dcdd:	48 f7 57 a4          	not    QWORD PTR [rdi-0x5c]
+  26dce1:	48 f7 57 ac          	not    QWORD PTR [rdi-0x54]
+  26dce5:	48 f7 57 dc          	not    QWORD PTR [rdi-0x24]
+  26dce9:	48 f7 57 fc          	not    QWORD PTR [rdi-0x4]
+  26dced:	48 f7 57 24          	not    QWORD PTR [rdi+0x24]
+  26dcf1:	48 f7 57 3c          	not    QWORD PTR [rdi+0x3c]
+  26dcf5:	4c 8d 3d 44 8e 13 00 	lea    r15,[rip+0x138e44]        # 3a6b40 <X509_get0_reject_objects@@OPENSSL_3.0.0+0xd8adf>
+  26dcfc:	48 89 4e 74          	mov    QWORD PTR [rsi+0x74],rcx
+  26dd00:	48 39 ca             	cmp    rdx,rcx
+  26dd03:	72 5b                	jb     26dd60 <RSA_X931_generate_key_ex@@OPENSSL_3.0.0+0x55c>
+  26dd05:	48 c1 e9 03          	shr    rcx,0x3
+  26dd09:	4c 8d 47 9c          	lea    r8,[rdi-0x64]
+  26dd0d:	49 8b 01             	mov    rax,QWORD PTR [r9]
+  26dd10:	4d 8d 49 08          	lea    r9,[r9+0x8]
+  26dd14:	49 33 00             	xor    rax,QWORD PTR [r8]
+  26dd17:	4d 8d 40 08          	lea    r8,[r8+0x8]
+  26dd1b:	48 83 ea 08          	sub    rdx,0x8
+  26dd1f:	49 89 40 f8          	mov    QWORD PTR [r8-0x8],rax
+  26dd23:	48 83 e9 01          	sub    rcx,0x1
+  26dd27:	75 e4                	jne    26dd0d <RSA_X931_generate_key_ex@@OPENSSL_3.0.0+0x509>
+  26dd29:	4c 89 4e 64          	mov    QWORD PTR [rsi+0x64],r9
+  26dd2d:	48 89 56 6c          	mov    QWORD PTR [rsi+0x6c],rdx
+  26dd31:	e8 2a fc ff ff       	call   26d960 <RSA_X931_generate_key_ex@@OPENSSL_3.0.0+0x15c>
+  26dd36:	4c 8b 4e 64          	mov    r9,QWORD PTR [rsi+0x64]
+  26dd3a:	48 8b 56 6c          	mov    rdx,QWORD PTR [rsi+0x6c]
+  26dd3e:	48 8b 4e 74          	mov    rcx,QWORD PTR [rsi+0x74]
+  26dd42:	eb bc                	jmp    26dd00 <RSA_X931_generate_key_ex@@OPENSSL_3.0.0+0x4fc>
+  26dd44:	66 0f 1f 44 00 00    	nop    WORD PTR [rax+rax*1+0x0]
+  26dd4a:	66 66 2e 0f 1f 84 00 	data16 cs nop WORD PTR [rax+rax*1+0x0]
+  26dd51:	00 00 00 00 
+  26dd55:	66 66 2e 0f 1f 84 00 	data16 cs nop WORD PTR [rax+rax*1+0x0]
+  26dd5c:	00 00 00 00 
+  26dd60:	48 89 d0             	mov    rax,rdx
+  26dd63:	48 f7 57 a4          	not    QWORD PTR [rdi-0x5c]
+  26dd67:	48 f7 57 ac          	not    QWORD PTR [rdi-0x54]
+  26dd6b:	48 f7 57 dc          	not    QWORD PTR [rdi-0x24]
+  26dd6f:	48 f7 57 fc          	not    QWORD PTR [rdi-0x4]
+  26dd73:	48 f7 57 24          	not    QWORD PTR [rdi+0x24]
+  26dd77:	48 f7 57 3c          	not    QWORD PTR [rdi+0x3c]
+  26dd7b:	48 81 c4 e8 00 00 00 	add    rsp,0xe8
+  26dd82:	41 5f                	pop    r15
+  26dd84:	41 5e                	pop    r14
+  26dd86:	41 5d                	pop    r13
+  26dd88:	41 5c                	pop    r12
+  26dd8a:	5d                   	pop    rbp
+  26dd8b:	5b                   	pop    rbx
+  26dd8c:	f3 c3                	repz ret
+  26dd8e:	90                   	nop
+  26dd8f:	66                   	data16

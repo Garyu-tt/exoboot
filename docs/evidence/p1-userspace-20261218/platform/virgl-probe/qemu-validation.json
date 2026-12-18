@@ -1,0 +1,24 @@
+{
+  "scope": "QEMU AArch64 startup and absence-of-GPU failure control only",
+  "physical_test_performed": false,
+  "source_sha256": "7a791c75cba06085c728a99e67701edd943f19556da279a5154cfa6d8fd890c3",
+  "binary_sha256": "8616ba09cadd70ef6eea63ab9991dfeaa571342979a03c3dde5c114fd18fd19f",
+  "tests": [
+    {
+      "test": "help",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "seconds": 0.124,
+      "stdout": "host-virgl-probe [--api gles|gl] [--device N] [--frames 1..64] [--timeout 1..300] [--expect-vendor TEXT] [--output NEW_ABSOLUTE_DIRECTORY] [--allow-software-for-testing]\n",
+      "stderr": ""
+    },
+    {
+      "test": "no-device",
+      "returncode": 1,
+      "expected_returncode": 1,
+      "seconds": 0.672,
+      "stdout": "{\"event\":\"host_machine\",\"value\":\"aarch64\"}\n{\"event\":\"host_kernel\",\"value\":\"6.18.33.2-microsoft-standard-WSL2\"}\n{\"event\":\"virglrenderer_commit\",\"value\":\"ca50e008863837e094747a69974dde3ae148aeaa\"}\n{\"event\":\"api\",\"value\":\"gles\"}\n{\"event\":\"configuration\",\"frames\":1,\"timeout_seconds\":15,\"allow_software_for_testing\":false}\n{\"event\":\"egl_client_extensions\",\"value\":\"\"}\n{\"event\":\"error\",\"stage\":\"egl_device_extensions\",\"code\":95}\n{\"event\":\"context_lifetime\",\"created\":0,\"destroyed\":0,\"callback_error\":false}\n{\"event\":\"loaded_object\",\"value\":\"linux-vdso.so.1\"}\n{\"event\":\"loaded_object\",\"value\":\"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib/libvirglrenderer.so.1\"}\n{\"event\":\"loaded_object\",\"value\":\"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib/libepoxy.so.0\"}\n{\"event\":\"loaded_object\",\"value\":\"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/libc.so.6\"}\n{\"event\":\"loaded_object\",\"value\":\"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/ld-linux-aarch64.so.1\"}\n{\"event\":\"loaded_object\",\"value\":\"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/libm.so.6\"}\n{\"event\":\"loaded_object\",\"value\":\"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/libEGL.so.1\"}\n{\"event\":\"loaded_object\",\"value\":\"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/libGLdispatch.so.0\"}\n{\"event\":\"loaded_object\",\"value\":\"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/librt.so.1\"}\n{\"event\":\"result\",\"pass\":false,\"scope\":\"native_host_virgl\",\"hardware_candidate\":false,\"software_test\":false,\"virgl_submissions\":0,\"guest_gpu_tested\":false,\"presentation_tested\":false}\n",
+      "stderr": "NvRmPrivGetChipIdLimited: Could not read Tegra chip id/rev \nExpected on kernels without fuse support, using Tegra K1\nNvRmPrivGetChipPlatform: Could not read platform information \nExpected on kernels without fuse support, using silicon\nlibnvrm_gpu.so: NvRmGpuLibOpen failed\n"
+    }
+  ]
+}

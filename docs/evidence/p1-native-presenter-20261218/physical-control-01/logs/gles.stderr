@@ -1,0 +1,34 @@
+native-presenter open native=720x1280 guest=1280x720 rotation=90 vendor=NVIDIA Corporation renderer=NVIDIA Tegra X1 (rev B) (nvgpu)/integrated cpu_upload=0 readback=0
+native-presenter qualification_readback=1 bytes=3686400
+{"host_gpu":"borrowed_egl_version","value":"1.5"}
+{"host_gpu":"borrowed_egl_device_extensions","value":"EGL_NV_device_cuda EGL_EXT_device_drm"}
+{"host_gpu":"egl_vendor","value":"NVIDIA"}
+{"host_gpu":"egl_display_extensions","value":"EGL_EXT_buffer_age EGL_EXT_client_sync EGL_EXT_create_context_robustness EGL_EXT_image_dma_buf_import EGL_EXT_image_dma_buf_import_modifiers EGL_EXT_output_base EGL_EXT_output_drm EGL_EXT_stream_consumer_egloutput EGL_EXT_stream_acquire_mode EGL_EXT_sync_reuse EGL_IMG_context_priority EGL_KHR_config_attribs EGL_KHR_create_context_no_error EGL_KHR_context_flush_control EGL_KHR_create_context EGL_KHR_display_reference EGL_KHR_fence_sync EGL_KHR_get_all_proc_addresses EGL_KHR_partial_update EGL_KHR_swap_buffers_with_damage EGL_KHR_no_config_context EGL_KHR_gl_colorspace EGL_KHR_gl_renderbuffer_image EGL_KHR_gl_texture_2D_image EGL_KHR_gl_texture_3D_image EGL_KHR_gl_texture_cubemap_image EGL_KHR_image EGL_KHR_image_base EGL_KHR_reusable_sync EGL_KHR_stream EGL_KHR_stream_attrib EGL_KHR_stream_consumer_gltexture EGL_KHR_stream_cross_process_fd EGL_KHR_stream_fifo EGL_KHR_stream_producer_eglsurface EGL_KHR_surfaceless_context EGL_KHR_wait_sync EGL_NV_cuda_event EGL_NV_nvrm_fence_sync EGL_NV_stream_cross_display EGL_NV_stream_cross_object EGL_NV_stream_cross_process EGL_NV_stream_flush EGL_NV_stream_metadata EGL_NV_stream_remote EGL_NV_stream_reset EGL_NV_stream_socket EGL_NV_stream_socket_unix EGL_NV_stream_sync EGL_NV_stream_fifo_next EGL_NV_stream_consumer_gltexture_yuv EGL_NV_stream_attrib EGL_NV_system_time EGL_NV_output_drm_flip_event"}
+{"host_gpu":"gl_vendor","value":"NVIDIA Corporation"}
+{"host_gpu":"gl_renderer","value":"NVIDIA Tegra X1 (rev B) (nvgpu)/integrated"}
+{"host_gpu":"gl_version","value":"OpenGL ES 3.2 NVIDIA 32.3.1"}
+{"host_gpu":"glsl_version","value":"OpenGL ES GLSL ES 3.20"}
+{"host_gpu":"context_create","major":4,"minor":6,"shared":false,"compat":false,"success":false,"egl_error":12297}
+{"host_gpu":"context_create","major":4,"minor":5,"shared":false,"compat":false,"success":false,"egl_error":12297}
+{"host_gpu":"context_create","major":4,"minor":4,"shared":false,"compat":false,"success":false,"egl_error":12297}
+{"host_gpu":"context_create","major":4,"minor":3,"shared":false,"compat":false,"success":false,"egl_error":12297}
+{"host_gpu":"context_create","major":4,"minor":2,"shared":false,"compat":false,"success":false,"egl_error":12297}
+{"host_gpu":"context_create","major":4,"minor":1,"shared":false,"compat":false,"success":false,"egl_error":12297}
+{"host_gpu":"context_create","major":4,"minor":0,"shared":false,"compat":false,"success":false,"egl_error":12297}
+{"host_gpu":"context_create","major":3,"minor":3,"shared":false,"compat":false,"success":false,"egl_error":12297}
+{"host_gpu":"context_create","major":3,"minor":2,"shared":false,"compat":false,"success":true,"egl_error":12288}
+{"host_gpu":"context_create","major":3,"minor":2,"shared":false,"compat":false,"success":true,"egl_error":12288}
+native-presenter import resource=1 texture=1 size=64x64 format=67 flags=0
+native-presenter frame=1 producer=1 consumer=1 resource=1 cursor=0 readback=1
+native-presenter frame=2 producer=2 consumer=2 resource=1 cursor=0 readback=1
+native-presenter import resource=2 texture=2 size=64x64 format=67 flags=1
+native-presenter frame=3 producer=3 consumer=3 resource=2 cursor=0 readback=1
+native-presenter import resource=3 texture=3 size=64x64 format=1 flags=0
+native-presenter frame=4 producer=4 consumer=4 resource=2 cursor=3 readback=1
+native-presenter frame=5 producer=5 consumer=5 resource=2 cursor=3 readback=1
+native-presenter frame=6 producer=6 consumer=6 resource=2 cursor=0 readback=1
+native-presenter frame=7 producer=7 consumer=7 resource=0 cursor=0 readback=1
+native-presenter frame=8 producer=8 consumer=8 resource=0 cursor=0 readback=1
+{"host_gpu":"context_create","major":3,"minor":2,"shared":false,"compat":false,"success":true,"egl_error":12288}
+native-presenter qualification_readback=0 bytes=0
+native-presenter close frames=8 success=1

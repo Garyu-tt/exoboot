@@ -1,0 +1,11 @@
+{
+  "reason": "complete dynamic suite and returned rescue prompt observed; stop auxiliary hosted test to free resources",
+  "pid": 1816297,
+  "proc_starttime": "175966283",
+  "signal": "SIGTERM",
+  "physical_execution": false,
+  "serial_bytes_before": 5751,
+  "serial_sha256_before": "0ac91395fe005c05350716be5595044afc1a6b7ab0406bafaaba13bec8684a59",
+  "marker_matching": "CRLF normalized to LF; saved original bytes unchanged",
+  "utc": "2026-12-18T03:52:42Z"
+}

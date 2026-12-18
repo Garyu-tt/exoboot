@@ -1,0 +1,9 @@
+{
+  "kind": "software-only exact revised scissor control",
+  "source_sha256": "1698acfbfd0938e9bff436190dba264a8e22e71f6e953bee09ebb3275216b1f0",
+  "returncode": 0,
+  "renderer": "actual Mesa, forced software",
+  "physical": false,
+  "stdout": "{\"event\":\"software_control\",\"renderer\":\"llvmpipe (LLVM 19.1.7, 256 bits)\",\"physical\":false}\n{\"event\":\"fractional_scissor\",\"logical_width\":7,\"logical_height\":12,\"expected_red\":24,\"actual_red\":24,\"actual_blue\":0,\"actual_black\":24,\"mismatched_pixels\":0}\n{\"event\":\"software_control\",\"renderer\":\"llvmpipe (LLVM 19.1.7, 256 bits)\",\"physical\":false}\n{\"event\":\"fractional_scissor\",\"logical_width\":3,\"logical_height\":6,\"expected_red\":18,\"actual_red\":18,\"actual_blue\":0,\"actual_black\":30,\"mismatched_pixels\":0}\n",
+  "stderr": "native-presenter frame=1 producer=1 consumer=1 resource=1 cursor=2 readback=1\nnative-presenter frame=1 producer=2 consumer=2 resource=1 cursor=2 readback=1\n"
+}

@@ -1,0 +1,136 @@
+B=/p0/busybox; D=/run/p0/sample-29; printf '\nS29_OBSERVE1\n'; "$
+B" cat /proc/uptime "$D/start" "$D/runner-pid" /run/p0/p1-a6a743/s29/launch29.lo
+g; "$B" tail -n 5 "$D/runner.log"; "$B" tail -n 35 "$D/serial.log"; printf '\nP1
+_NATIVE_INPUT_INVENTORY\n'; "$B" cat /proc/bus/input/devices; "$B" ls -l /dev/in
+put; printf 'S29_OBSERVE1_END\n'
+
+S29_OBSERVE1
+22498.24 84794.31
+22454.03 84663.85
+2772
+/run/p0/p1-a6a743/s29/ld16-12c7a27: OK
+/run/p0/p1-a6a743/s29/bzImage-p1-6.12.117: OK
+/run/p0/p1-a6a743/s29/initramfs-p1-alpine-block.cpio.gz: OK
+/run/p0/p1-a6a743/s29/virtio-block-original.ext4: OK
+/run/p0/sample-29/virtio-block.ext4: OK
+native syncs=630000 last_size=200
+native syncs=640000 last_size=264
+native syncs=650000 last_size=536
+native syncs=660000 last_size=584
+native syncs=670000 last_size=848
+tsc: Fast TSC calibration using PIT
+tsc: Detected 9.545 MHz processor
+last_pfn = 0x60400 max_arch_pfn = 0x400000000
+x86/PAT: PAT support disabled because CONFIG_X86_PAT is disabled in the kernel.
+x86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  
+RAMDISK: [mem 0x60057000-0x603fffff]
+Zone ranges:
+  DMA32    [mem 0x0000000000001000-0x00000000603fffff]
+  Normal   empty
+Movable zone start for each node
+Early memory node ranges
+  node   0: [mem 0x0000000000001000-0x000000000009ffff]
+  node   0: [mem 0x0000000000100000-0x000000001fffffff]
+  node   0: [mem 0x0000000020200000-0x00000000401fffff]
+  node   0: [mem 0x0000000040400000-0x00000000603fffff]
+Initmem setup node 0 [mem 0x0000000000001000-0x00000000603fffff]
+On node 0, zone DMA32: 1 pages in unavailable ranges
+On node 0, zone DMA32: 96 pages in unavailable ranges
+On node 0, zone DMA32: 512 pages in unavailable ranges
+On node 0, zone DMA32: 512 pages in unavailable ranges
+On node 0, zone DMA32: 31744 pages in unavailable ranges
+No local APIC present
+APIC: disable apic facility
+APIC: Switched APIC routing to: noop
+CPU topo: Max. logical packages:   1
+CPU topo: Max. logical dies:       1
+CPU topo: Max. dies per package:   1
+CPU topo: Max. threads per core:   1
+CPU topo: Num. cores per package:     1
+CPU topo: Num. threads per package:   1
+CPU topo: Allowing 1 present CPUs plus 0 hotplug CPUs
+[mem 0x60400000-0xffffffff] available for PCI devices
+clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+Kernel command line: virtio_mmio.device=512@0xf0000000:5 console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable
+Unknown kernel command line parameters "maxcpus=1 acpi=off", will be passed to user space.
+
+P1_NATIVE_INPUT_INVENTORY
+I: Bus=0018 Vendor=0000 Product=0000 Version=0000
+N: Name="max77620_onoff"
+P: Phys=max77620_onoff/input0
+S: Sysfs=/devices/7000d000.i2c/i2c-4/4-003c/max77620-onoff/input/input0
+U: Uniq=
+E: Enabled=0
+H: Handlers=kbd event0 
+B: PROP=0
+B: EV=3
+B: KEY=4000 0 0
+
+I: Bus=001e Vendor=0000 Product=0000 Version=0001
+N: Name="RC for stdp2550_cec"
+P: Phys=stdp2550_cec/input0
+S: Sysfs=/devices/50000000.host1x/tegradc.1/rc/rc0/input2
+U: Uniq=
+E: Enabled=0
+H: Handlers=kbd event1 
+B: PROP=0
+B: EV=100013
+B: KEY=ffffc000000000 3ff 0 400000320fc200 40830c900000000 0 210300 49d2c040ec00 1e378000000000 8010000010000000
+B: MSC=10
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="tegra-hda HDMI/DP,pcm=3"
+P: Phys=ALSA
+S: Sysfs=/devices/70030000.hda/sound/card0/input3
+U: Uniq=
+E: Enabled=0
+H: Handlers=event2 
+B: PROP=0
+B: EV=21
+B: SW=140
+
+I: Bus=0018 Vendor=0000 Product=0000 Version=0000
+N: Name="touchscreen"
+P: Phys=touchscreen/input1
+S: Sysfs=/devices/7000c500.i2c/i2c-2/2-0049/input/input1
+U: Uniq=
+E: Enabled=0
+H: Handlers=event3 
+B: PROP=2
+B: EV=b
+B: KEY=400 0 0 0 0 0
+B: ABS=670800000000000
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="tegra-snd-t210ref-mobile-rt565x Headphone Jack"
+P: Phys=ALSA
+S: Sysfs=/devices/sound/sound/card1/input4
+U: Uniq=
+E: Enabled=0
+H: Handlers=kbd event4 
+B: PROP=0
+B: EV=23
+B: KEY=1000000000 0 0
+B: SW=14
+
+I: Bus=0019 Vendor=0001 Product=0001 Version=0100
+N: Name="gpio-keys"
+P: Phys=gpio-keys/input0
+S: Sysfs=/devices/gpio-keys/input/input5
+U: Uniq=
+E: Enabled=0
+H: Handlers=kbd event5 
+B: PROP=0
+B: EV=3
+B: KEY=c000000000000 0
+
+total 0
+crw-------    1 0        0          13,  64 Jan  1  1970 event0
+crw-------    1 0        0          13,  65 Jan  1  1970 event1
+crw-------    1 0        0          13,  66 Jan  1  1970 event2
+crw-------    1 0        0          13,  67 Jan  1  1970 event3
+crw-------    1 0        0          13,  68 Jan  1  1970 event4
+crw-------    1 0        0          13,  69 Jan  1  1970 event5
+crw-------    1 0        0          13,  63 Jan  1  1970 mice
+S29_OBSERVE1_END
+HOST-ARM64-p0# [6n

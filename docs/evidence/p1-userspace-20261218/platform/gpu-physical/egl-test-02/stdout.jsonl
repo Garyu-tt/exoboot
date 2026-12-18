@@ -1,0 +1,44 @@
+{"event":"host","sysname":"Linux","release":"4.9.140-l4t","machine":"aarch64"}
+{"event":"probe","schema":1,"device":0,"frames":4,"timeout_seconds":30,"expected_vendor":"NVIDIA"}
+{"event":"egl_vendor_library_filenames","value":"/run/p0/p1-a6a743/egl/nvidia.json"}
+{"event":"egl_client_extensions","value":"EGL_EXT_platform_base EGL_EXT_device_base EGL_KHR_client_get_all_proc_addresses EGL_EXT_client_extensions EGL_KHR_debug EGL_KHR_platform_x11 EGL_EXT_platform_x11 EGL_EXT_platform_device"}
+{"event":"device_count","count":1,"selected":0}
+{"event":"device","index":0,"extensions":"EGL_NV_device_cuda EGL_EXT_device_drm","drm_device":"drm-nvdc"}
+{"event":"egl_initialized","major":1,"minor":5}
+{"event":"egl_vendor","value":"NVIDIA"}
+{"event":"egl_version","value":"1.5"}
+{"event":"egl_client_apis","value":"OpenGL_ES OpenGL"}
+{"event":"egl_display_extensions","value":"EGL_EXT_buffer_age EGL_EXT_client_sync EGL_EXT_create_context_robustness EGL_EXT_image_dma_buf_import EGL_EXT_image_dma_buf_import_modifiers EGL_EXT_output_base EGL_EXT_output_drm EGL_EXT_stream_consumer_egloutput EGL_EXT_stream_acquire_mode EGL_EXT_sync_reuse EGL_IMG_context_priority EGL_KHR_config_attribs EGL_KHR_create_context_no_error EGL_KHR_context_flush_control EGL_KHR_create_context EGL_KHR_display_reference EGL_KHR_fence_sync EGL_KHR_get_all_proc_addresses EGL_KHR_partial_update EGL_KHR_swap_buffers_with_damage EGL_KHR_no_config_context EGL_KHR_gl_colorspace EGL_KHR_gl_renderbuffer_image EGL_KHR_gl_texture_2D_image EGL_KHR_gl_texture_3D_image EGL_KHR_gl_texture_cubemap_image EGL_KHR_image EGL_KHR_image_base EGL_KHR_reusable_sync EGL_KHR_stream EGL_KHR_stream_attrib EGL_KHR_stream_consumer_gltexture EGL_KHR_stream_cross_process_fd EGL_KHR_stream_fifo EGL_KHR_stream_producer_eglsurface EGL_KHR_surfaceless_context EGL_KHR_wait_sync EGL_NV_cuda_event EGL_NV_nvrm_fence_sync EGL_NV_stream_cross_display EGL_NV_stream_cross_object EGL_NV_stream_cross_process EGL_NV_stream_flush EGL_NV_stream_metadata EGL_NV_stream_remote EGL_NV_stream_reset EGL_NV_stream_socket EGL_NV_stream_socket_unix EGL_NV_stream_sync EGL_NV_stream_fifo_next EGL_NV_stream_consumer_gltexture_yuv EGL_NV_stream_attrib EGL_NV_system_time EGL_NV_output_drm_flip_event"}
+{"event":"context_request","api":"OpenGL_ES","client_version":2,"surface":"pbuffer","width":64,"height":64,"rgba_min_bits":[8,8,8,8],"samples":0}
+{"event":"config","id":4,"red":8,"green":8,"blue":8,"alpha":8,"depth":0,"stencil":0,"samples":0,"surface_type":2049,"renderable_type":77}
+{"event":"gl_vendor","value":"NVIDIA Corporation"}
+{"event":"gl_renderer","value":"NVIDIA Tegra X1 (rev B) (nvgpu)/integrated"}
+{"event":"gl_version","value":"OpenGL ES 3.2 NVIDIA 32.3.1"}
+{"event":"gl_shading_language_version","value":"OpenGL ES GLSL ES 3.20"}
+{"event":"frame","frame":0,"clear_pixels_verified":4096,"triangle_pixels":1152,"background_pixels":2944,"unknown_pixels":0,"patch_mismatches":0,"center_rgba":[255,0,0,255],"corner_rgba":[0,0,255,255],"expected_triangle_rgba":[255,0,0,255],"framebuffer_fnv1a64":"a5974c516a3c7525","elapsed_ns":4424584,"pass":true}
+{"event":"frame","frame":1,"clear_pixels_verified":4096,"triangle_pixels":1152,"background_pixels":2944,"unknown_pixels":0,"patch_mismatches":0,"center_rgba":[0,255,0,255],"corner_rgba":[0,0,255,255],"expected_triangle_rgba":[0,255,0,255],"framebuffer_fnv1a64":"fd935965e7a08e25","elapsed_ns":986823,"pass":true}
+{"event":"frame","frame":2,"clear_pixels_verified":4096,"triangle_pixels":1152,"background_pixels":2944,"unknown_pixels":0,"patch_mismatches":0,"center_rgba":[255,0,0,255],"corner_rgba":[0,0,255,255],"expected_triangle_rgba":[255,0,0,255],"framebuffer_fnv1a64":"a5974c516a3c7525","elapsed_ns":947604,"pass":true}
+{"event":"frame","frame":3,"clear_pixels_verified":4096,"triangle_pixels":1152,"background_pixels":2944,"unknown_pixels":0,"patch_mismatches":0,"center_rgba":[0,255,0,255],"corner_rgba":[0,0,255,255],"expected_triangle_rgba":[0,255,0,255],"framebuffer_fnv1a64":"fd935965e7a08e25","elapsed_ns":941094,"pass":true}
+{"event":"loaded_object","value":"linux-vdso.so.1"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libc.so.6"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/ld-linux-aarch64.so.1"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libEGL.so.1"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libGLdispatch.so.0"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libEGL_nvidia.so.0"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libpthread.so.0"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/librt.so.1"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libm.so.6"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libdl.so.2"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvidia-glsi.so.32.3.1"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvrm.so"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvrm_graphics.so"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvos.so"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvidia-rmapi-tegra.so.32.3.1"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvrm_gpu.so"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libdrm.so.2"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvll.so"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvdc.so"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvimp.so"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvidia-eglcore.so.32.3.1"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libGLESv2.so.2"}
+{"event":"result","pass":true,"scope":"native_host_offscreen_GLES2","guest_gpu_tested":false,"presentation_tested":false}

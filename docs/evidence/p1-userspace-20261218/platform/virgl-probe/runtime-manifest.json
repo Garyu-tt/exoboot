@@ -1,0 +1,569 @@
+{
+  "schema": "p1-host-virgl-probe-v1",
+  "virglrenderer": {
+    "version": "1.3.0",
+    "commit": "ca50e008863837e094747a69974dde3ae148aeaa",
+    "url": "https://gitlab.freedesktop.org/api/v4/projects/virgl%2Fvirglrenderer/repository/archive.tar.gz?sha=ca50e008863837e094747a69974dde3ae148aeaa",
+    "archive_sha256": "a52334a12e2994c88f4a693e0ab6c334ffc054e11da308be2c5bd3a2c30eb21f",
+    "meson_options": [
+      "-Dplatforms=[]",
+      "-Dvenus=false",
+      "-Ddrm-renderers=[]",
+      "-Dvideo=false",
+      "-Dtests=false",
+      "-Dcheck-gl-errors=true",
+      "-Dtracing=none"
+    ],
+    "upstream_source_modified": false
+  },
+  "packages": [
+    {
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/libe/libepoxy/libepoxy-dev_1.5.10-1_arm64.deb",
+      "sha256": "d7fcaee79487417540281c764af88c3297dad50403904e835b6f8199ddbfe108",
+      "bytes": 132280
+    },
+    {
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/libe/libepoxy/libepoxy0_1.5.10-1_arm64.deb",
+      "sha256": "eb9c207a8fb36deda101ebcaec18218cd041549170a6f03904c50d17f4f726ba",
+      "bytes": 247212
+    },
+    {
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/libg/libglvnd/libopengl0_1.4.0-1_arm64.deb",
+      "sha256": "559907bc5c4d84eabff55b4965b39281fd3091fb4c45c4bb2901e4e8f1b0a012",
+      "bytes": 38624
+    }
+  ],
+  "files": [
+    {
+      "path": "bin/host-virgl-probe",
+      "bytes": 215528,
+      "sha256": "8616ba09cadd70ef6eea63ab9991dfeaa571342979a03c3dde5c114fd18fd19f",
+      "needed": [
+        "libvirglrenderer.so.1",
+        "libepoxy.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libOpenGL.so.0",
+      "bytes": 370784,
+      "sha256": "ef81dc02955b9b44f23d83d4c15ed74d26ca74d0489723b6dda3634422018679",
+      "needed": [
+        "libGLdispatch.so.0",
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libepoxy.so.0",
+      "bytes": 1357328,
+      "sha256": "2c83adb2f55b4dac4a0e812df5f0192da10e485b54b42b10473657ef4f10f85e",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libvirglrenderer.so.1",
+      "bytes": 734992,
+      "sha256": "d57b1bf7a269839b196b40ee97b960be77ff1e0ef29db48a84f1e8bcbbfe6e00",
+      "needed": [
+        "libm.so.6",
+        "libepoxy.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "licenses/libepoxy-dev-copyright",
+      "bytes": 1352,
+      "sha256": "a8be83fe8a66a6ecc1a9fbcec9cf1b43aacca69d38220a94fb37632f090b611e"
+    },
+    {
+      "path": "licenses/libepoxy0-copyright",
+      "bytes": 1352,
+      "sha256": "a8be83fe8a66a6ecc1a9fbcec9cf1b43aacca69d38220a94fb37632f090b611e"
+    },
+    {
+      "path": "licenses/libopengl0-copyright",
+      "bytes": 4283,
+      "sha256": "cf246da9d8979f9be80e5b9c3ce0010c09786f11a55637ff3d09f1a36d269b25"
+    },
+    {
+      "path": "licenses/virglrenderer-COPYING",
+      "bytes": 1098,
+      "sha256": "3b32caf16e2402c2aff2b716858713f3e1feded85c25e71bf829816ee5009402"
+    },
+    {
+      "path": "run-host-virgl-probe.sh",
+      "bytes": 608,
+      "sha256": "757b7d611f4f8833b5afe0cb08fdbae48ad30345167ffc0a82e17835e3f665a2"
+    },
+    {
+      "path": "src/host-virgl-probe.c",
+      "bytes": 28154,
+      "sha256": "7a791c75cba06085c728a99e67701edd943f19556da279a5154cfa6d8fd890c3"
+    },
+    {
+      "path": "src/testvirgl.h",
+      "bytes": 3397,
+      "sha256": "aed28bd1da7819c9fc84c95faf88638ee87ba28436b55b3b82a84d34aada7187"
+    },
+    {
+      "path": "src/testvirgl_encode.c",
+      "bytes": 46156,
+      "sha256": "e0f0ca545a82c0b5fa86f2fdeef1da3bb390c28e405eae291dd82dc31b174058"
+    },
+    {
+      "path": "src/testvirgl_encode.h",
+      "bytes": 14817,
+      "sha256": "205b62c7d4c702a72a135fe54bc3aa16488da72633872cce0d767a8e921ee197"
+    }
+  ],
+  "base_egl_manifest_sha256": "291a18b933acdbf02c42d598e1116c8f2f7517a5ea991c2b887efe6048850c9d",
+  "base_egl_required_files": [
+    {
+      "path": "licenses/nvidia-l4t-core/L4T_End_User_License_Agreement.txt.gz",
+      "bytes": 2777,
+      "sha256": "9b7c1d6ac6819fae6b861365eb245eef3c25de257b1069e818572411def4334b",
+      "source": "nvidia-l4t-core_32.3.1-20191209225816_arm64.deb:./usr/share/doc/nvidia-tegra/L4T_End_User_License_Agreement.txt.gz"
+    },
+    {
+      "path": "licenses/nvidia-l4t-core/LICENSE.minigbm",
+      "bytes": 1566,
+      "sha256": "8610954adbca6c6b85d8b1ae5613b44b0014e437d32fcad6683bb27541411686",
+      "source": "nvidia-l4t-core_32.3.1-20191209225816_arm64.deb:./usr/share/doc/nvidia-tegra/LICENSE.minigbm"
+    },
+    {
+      "path": "licenses/nvidia-l4t-core/LICENSE.tegra_sensors",
+      "bytes": 2094,
+      "sha256": "f3f3ecff94537e7d5944fdbae7c6bd02d5eddca8fe1c29d8699ff2e54d26cebc",
+      "source": "nvidia-l4t-core_32.3.1-20191209225816_arm64.deb:./usr/share/doc/nvidia-tegra/LICENSE.tegra_sensors"
+    },
+    {
+      "path": "licenses/nvidia-l4t-core/copyright",
+      "bytes": 6549,
+      "sha256": "ea03000c68a0556baeaaa6ad3e02778baaa4348322939ff7b82672c309f73bf7",
+      "source": "nvidia-l4t-core_32.3.1-20191209225816_arm64.deb:./usr/share/doc/nvidia-l4t-core/copyright"
+    },
+    {
+      "path": "lib/libnvrm_gpu.so",
+      "bytes": 207104,
+      "sha256": "774f8957e62490ddcfe4419a86f9e7aaf3b45e0599dda87ea8218177fa82cd87",
+      "source": "nvidia-l4t-core_32.3.1-20191209225816_arm64.deb:./usr/lib/aarch64-linux-gnu/tegra/libnvrm_gpu.so",
+      "needed": [
+        "libnvrm.so",
+        "libnvos.so",
+        "libpthread.so.0",
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libdrm.so.2",
+      "bytes": 120256,
+      "sha256": "f96041f53992245fe94cd69d0d44d8a4badcc2829babd4a691ab80df21bfcff2",
+      "source": "nvidia-l4t-core_32.3.1-20191209225816_arm64.deb:./usr/lib/aarch64-linux-gnu/tegra/libdrm.so.2",
+      "needed": [
+        "libnvll.so",
+        "libpthread.so.0",
+        "libdl.so.2",
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libnvll.so",
+      "bytes": 30816,
+      "sha256": "a951575c2232282427ea2c00ffd21e8a962fec540083e8f358086b36ee0b2379",
+      "source": "nvidia-l4t-core_32.3.1-20191209225816_arm64.deb:./usr/lib/aarch64-linux-gnu/tegra/libnvll.so",
+      "needed": [
+        "libnvrm.so",
+        "libnvrm_graphics.so",
+        "libnvdc.so",
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libnvdc.so",
+      "bytes": 59344,
+      "sha256": "21e0358fdc93ff88a95b847311a41d4beb000c54abf0369ef8542727cfd51986",
+      "source": "nvidia-l4t-core_32.3.1-20191209225816_arm64.deb:./usr/lib/aarch64-linux-gnu/tegra/libnvdc.so",
+      "needed": [
+        "libnvimp.so",
+        "libnvrm.so",
+        "libpthread.so.0",
+        "libm.so.6",
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libnvimp.so",
+      "bytes": 20240,
+      "sha256": "f7e1efdaa8ed2938d24ec23fcad7f44b52319c3439ee8b1852025302deff5a4f",
+      "source": "nvidia-l4t-core_32.3.1-20191209225816_arm64.deb:./usr/lib/aarch64-linux-gnu/tegra/libnvimp.so",
+      "needed": [
+        "libnvrm.so",
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libnvrm.so",
+      "bytes": 205032,
+      "sha256": "8612d95db053a9cedbd76110334097fce7a60974637845221574d5a5fba70964",
+      "source": "nvidia-l4t-core_32.3.1-20191209225816_arm64.deb:./usr/lib/aarch64-linux-gnu/tegra/libnvrm.so",
+      "needed": [
+        "libnvos.so",
+        "libpthread.so.0",
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libnvrm_graphics.so",
+      "bytes": 59456,
+      "sha256": "bc763e106499a21bf25c46fa4cca0fec7c0373717d5113b3152287f62d9c6a12",
+      "source": "nvidia-l4t-core_32.3.1-20191209225816_arm64.deb:./usr/lib/aarch64-linux-gnu/tegra/libnvrm_graphics.so",
+      "needed": [
+        "libnvrm.so",
+        "libnvos.so",
+        "libpthread.so.0",
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libnvos.so",
+      "bytes": 51440,
+      "sha256": "4d289da2d317ee80e43bf5b0ab0d1e31d9b423921c41c0b2f119b48c8b76e406",
+      "source": "nvidia-l4t-core_32.3.1-20191209225816_arm64.deb:./usr/lib/aarch64-linux-gnu/tegra/libnvos.so",
+      "needed": [
+        "libpthread.so.0",
+        "libdl.so.2",
+        "librt.so.1",
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libnvidia-tls.so.32.3.1",
+      "bytes": 5664,
+      "sha256": "ae5dfbab9fcf4198100ed07b99c332f739008354d29ec853eb1df42a1b71f7b7",
+      "source": "nvidia-l4t-core_32.3.1-20191209225816_arm64.deb:./usr/lib/aarch64-linux-gnu/tegra/libnvidia-tls.so.32.3.1",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "licenses/nvidia-l4t-3d-core/copyright",
+      "bytes": 6552,
+      "sha256": "6fca32b74f3753dcabffcf5b45a45a9aed14a7594672cd0049761b5ad4da77eb",
+      "source": "nvidia-l4t-3d-core_32.3.1-20191209225816_arm64.deb:./usr/share/doc/nvidia-l4t-3d-core/copyright"
+    },
+    {
+      "path": "lib/libGLESv2_nvidia.so.2",
+      "bytes": 116952,
+      "sha256": "a33d364c90f0e08c1acd7b0637bfdf80796365a09d1730c71cad8c80d100ae00",
+      "source": "nvidia-l4t-3d-core_32.3.1-20191209225816_arm64.deb:./usr/lib/aarch64-linux-gnu/tegra-egl/libGLESv2_nvidia.so.2",
+      "needed": [
+        "libpthread.so.0",
+        "libc.so.6",
+        "libdl.so.2"
+      ]
+    },
+    {
+      "path": "lib/libEGL_nvidia.so.0",
+      "bytes": 1096184,
+      "sha256": "b69299ae53eba25d7cb49279c60ef10f58765fbd5fbfeb8f125b0418a5dab54f",
+      "source": "nvidia-l4t-3d-core_32.3.1-20191209225816_arm64.deb:./usr/lib/aarch64-linux-gnu/tegra-egl/libEGL_nvidia.so.0",
+      "needed": [
+        "libpthread.so.0",
+        "librt.so.1",
+        "libm.so.6",
+        "libc.so.6",
+        "libdl.so.2",
+        "libnvidia-glsi.so.32.3.1",
+        "libnvrm.so",
+        "libnvrm_graphics.so",
+        "libnvos.so"
+      ]
+    },
+    {
+      "path": "lib/libnvwinsys.so",
+      "bytes": 51032,
+      "sha256": "65789ae64c827854e1972be9f4c341b69ecd42efeeb5dac41f3bd9b98600c40c",
+      "source": "nvidia-l4t-3d-core_32.3.1-20191209225816_arm64.deb:./usr/lib/aarch64-linux-gnu/tegra/libnvwinsys.so",
+      "needed": [
+        "libstdc++.so.6",
+        "libdl.so.2",
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libnvidia-eglcore.so.32.3.1",
+      "bytes": 21568312,
+      "sha256": "c83003ce08f271c210c12f5641e9a785970f2a8ff83d994fb769116b1fb6f364",
+      "source": "nvidia-l4t-3d-core_32.3.1-20191209225816_arm64.deb:./usr/lib/aarch64-linux-gnu/tegra/libnvidia-eglcore.so.32.3.1",
+      "needed": [
+        "libpthread.so.0",
+        "libm.so.6",
+        "libc.so.6",
+        "libdl.so.2",
+        "libnvidia-rmapi-tegra.so.32.3.1",
+        "libnvidia-glsi.so.32.3.1",
+        "libnvdc.so"
+      ]
+    },
+    {
+      "path": "lib/libnvidia-glsi.so.32.3.1",
+      "bytes": 534344,
+      "sha256": "a173e65ed47caff48d2663f4cd3d36fa06d4aa9a40ea016057be4d3b0b56b060",
+      "source": "nvidia-l4t-3d-core_32.3.1-20191209225816_arm64.deb:./usr/lib/aarch64-linux-gnu/tegra/libnvidia-glsi.so.32.3.1",
+      "needed": [
+        "libpthread.so.0",
+        "librt.so.1",
+        "libc.so.6",
+        "libdl.so.2",
+        "libnvidia-rmapi-tegra.so.32.3.1",
+        "libnvos.so",
+        "libnvrm.so"
+      ]
+    },
+    {
+      "path": "lib/libnvidia-glvkspirv.so.32.3.1",
+      "bytes": 13427552,
+      "sha256": "2053a8a428f2af91dbc01405c3f7f69458c21e811fa635ce3dfa9a11cf147929",
+      "source": "nvidia-l4t-3d-core_32.3.1-20191209225816_arm64.deb:./usr/lib/aarch64-linux-gnu/tegra/libnvidia-glvkspirv.so.32.3.1",
+      "needed": [
+        "libpthread.so.0",
+        "librt.so.1",
+        "libdl.so.2",
+        "libm.so.6",
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libnvidia-rmapi-tegra.so.32.3.1",
+      "bytes": 203704,
+      "sha256": "7251d8943935a084e24b6d4fbdf2de0550efead1452c5a383f4b8de06ef5a62e",
+      "source": "nvidia-l4t-3d-core_32.3.1-20191209225816_arm64.deb:./usr/lib/aarch64-linux-gnu/tegra/libnvidia-rmapi-tegra.so.32.3.1",
+      "needed": [
+        "libpthread.so.0",
+        "libc.so.6",
+        "libnvrm_gpu.so",
+        "libnvrm.so",
+        "libnvos.so",
+        "libnvrm_graphics.so"
+      ]
+    },
+    {
+      "path": "lib/libEGL.so.1",
+      "bytes": 68040,
+      "sha256": "7621bb50b681ad444a50d3b48677452954784d4747f41b2bfbbfb5c65f72a497",
+      "source": "libegl1_1.4.0-1_arm64.deb:./usr/lib/aarch64-linux-gnu/libEGL.so.1.1.0",
+      "needed": [
+        "libGLdispatch.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "licenses/libegl1/copyright",
+      "bytes": 4283,
+      "sha256": "cf246da9d8979f9be80e5b9c3ce0010c09786f11a55637ff3d09f1a36d269b25",
+      "source": "libegl1_1.4.0-1_arm64.deb:./usr/share/doc/libegl1/copyright"
+    },
+    {
+      "path": "lib/libGLESv2.so.2",
+      "bytes": 149600,
+      "sha256": "edc1c2c436208896b9b103c0ed4cccab181dda344239202d43c5b704d52ed0d5",
+      "source": "libgles2_1.4.0-1_arm64.deb:./usr/lib/aarch64-linux-gnu/libGLESv2.so.2.1.0",
+      "needed": [
+        "libGLdispatch.so.0",
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "licenses/libgles2/copyright",
+      "bytes": 4283,
+      "sha256": "cf246da9d8979f9be80e5b9c3ce0010c09786f11a55637ff3d09f1a36d269b25",
+      "source": "libgles2_1.4.0-1_arm64.deb:./usr/share/doc/libgles2/copyright"
+    },
+    {
+      "path": "lib/libGLdispatch.so.0",
+      "bytes": 1517784,
+      "sha256": "912ba2ff2d3aa73e6bd579877a462f9541d5d1df4bb9f67435ee4ef16a0f5caa",
+      "source": "libglvnd0_1.4.0-1_arm64.deb:./usr/lib/aarch64-linux-gnu/libGLdispatch.so.0.0.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "licenses/libglvnd0/copyright",
+      "bytes": 4283,
+      "sha256": "cf246da9d8979f9be80e5b9c3ce0010c09786f11a55637ff3d09f1a36d269b25",
+      "source": "libglvnd0_1.4.0-1_arm64.deb:./usr/share/doc/libglvnd0/copyright"
+    },
+    {
+      "path": "licenses/libegl-dev/copyright",
+      "bytes": 4283,
+      "sha256": "cf246da9d8979f9be80e5b9c3ce0010c09786f11a55637ff3d09f1a36d269b25",
+      "source": "libegl-dev_1.4.0-1_arm64.deb:./usr/share/doc/libegl-dev/copyright"
+    },
+    {
+      "path": "licenses/libgles-dev/copyright",
+      "bytes": 4283,
+      "sha256": "cf246da9d8979f9be80e5b9c3ce0010c09786f11a55637ff3d09f1a36d269b25",
+      "source": "libgles-dev_1.4.0-1_arm64.deb:./usr/share/doc/libgles-dev/copyright"
+    },
+    {
+      "path": "licenses/libgl-dev/copyright",
+      "bytes": 4283,
+      "sha256": "cf246da9d8979f9be80e5b9c3ce0010c09786f11a55637ff3d09f1a36d269b25",
+      "source": "libgl-dev_1.4.0-1_arm64.deb:./usr/share/doc/libgl-dev/copyright"
+    },
+    {
+      "path": "nvidia.json",
+      "bytes": 76,
+      "sha256": "eb7ddd829aa36278b38cef9a96a21c634d1da208f83ab86fb0f68162cbde3915",
+      "source": "generated"
+    },
+    {
+      "path": "run-host-egl-probe.sh",
+      "bytes": 291,
+      "sha256": "647bc75739e4e12aa36755cf3ad3b4120679f023f214a8e0185e560d3a858c41",
+      "source": "generated"
+    },
+    {
+      "path": "src/host-egl-probe.c",
+      "bytes": 21477,
+      "sha256": "0b59318cc25e1fe4ae95390864ef1a1b96c821e0cc13a8824c18b5fa34204680",
+      "source": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/host-egl-probe.c"
+    },
+    {
+      "path": "lib/ld-linux-aarch64.so.1",
+      "bytes": 200688,
+      "sha256": "de9354274cf75ec36e280d3a1a072c4c5736bfb77299b1dba8a10c9ea6efbd3b",
+      "source": "/usr/aarch64-linux-gnu/lib/ld-linux-aarch64.so.1",
+      "needed": []
+    },
+    {
+      "path": "lib/libc.so.6",
+      "bytes": 1781952,
+      "sha256": "8f2c2a16a4ee3d5a6e37d1a793ad59f0dfd7dcd216063d230a23e58744dae7ea",
+      "source": "/usr/aarch64-linux-gnu/lib/libc.so.6",
+      "needed": [
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libdl.so.2",
+      "bytes": 67712,
+      "sha256": "475a715b97f9270d5fcbd8036133097ac7b9b04534161857f0d4d1d92e984402",
+      "source": "/usr/aarch64-linux-gnu/lib/libdl.so.2",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libm.so.6",
+      "bytes": 723144,
+      "sha256": "2ddac3d7bb6329833a8dec36e17eef45137633b7a6d936583721756d2b62a799",
+      "source": "/usr/aarch64-linux-gnu/lib/libm.so.6",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libpthread.so.0",
+      "bytes": 67712,
+      "sha256": "c13ae43cc726020009a9ef8af0bd76dd5a55d5c594f0876b5e7173c9500a16ed",
+      "source": "/usr/aarch64-linux-gnu/lib/libpthread.so.0",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/librt.so.1",
+      "bytes": 67784,
+      "sha256": "6f5d7d53fffbe3507ea7e58c0b860b98fcd964032b034533169c61edc8b73cf3",
+      "source": "/usr/aarch64-linux-gnu/lib/librt.so.1",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libgcc_s.so.1",
+      "bytes": 133640,
+      "sha256": "3240300c585ee6a85eb24488978b6edfcaedd3f66952ea5263f7f9c5fec34ba1",
+      "source": "/usr/aarch64-linux-gnu/lib/libgcc_s.so.1",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libstdc++.so.6",
+      "bytes": 3364072,
+      "sha256": "aed69103138bd496255e36c0234048d26fd802f1fb3ea6e529b09b5e57e2ba3f",
+      "source": "/usr/aarch64-linux-gnu/lib/libstdc++.so.6.0.35",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1",
+        "libgcc_s.so.1"
+      ]
+    },
+    {
+      "path": "bin/host-egl-probe",
+      "bytes": 74760,
+      "sha256": "9252bebee20b729aebf79aab47350867ddd79920fb6a728ce5ec7c23543f3d8d",
+      "source": "compiled source",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    }
+  ],
+  "compiler": {
+    "path": "/usr/bin/aarch64-linux-gnu-gcc",
+    "sha256": "50d0961827e521a7c06d7794d4b15282559a117d365a149aaca5726917ab1603",
+    "version": "aarch64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "command": [
+      "/usr/bin/aarch64-linux-gnu-gcc",
+      "-std=c11",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-DHAVE_CONFIG_H=1",
+      "-include",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/config.h",
+      "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+      "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build",
+      "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+      "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/tests",
+      "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src/gallium/include",
+      "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src/gallium/auxiliary",
+      "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src/mesa",
+      "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src/mesa/compat",
+      "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src/mesa/pipe",
+      "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src/mesa/util",
+      "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src/gallium",
+      "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+      "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/src/host-virgl-probe.c",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/tests/testvirgl_encode.c",
+      "-L/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib",
+      "-l:libvirglrenderer.so.1",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src/gallium/libgallium.a",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src/mesa/libmesa.a",
+      "-l:libepoxy.so.0",
+      "-lm",
+      "-ldl",
+      "-pthread",
+      "-Wl,-rpath-link,/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib",
+      "-o",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/bin/host-virgl-probe"
+    ]
+  },
+  "scope": "Native host VirGL protocol shader/clear/draw/fence/readback; no guest GPU or presentation",
+  "physical_test_performed": false
+}

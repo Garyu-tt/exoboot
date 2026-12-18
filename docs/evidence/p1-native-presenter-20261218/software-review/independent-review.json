@@ -1,0 +1,283 @@
+{
+  "reviewer": "independent /root/skrillex_audit",
+  "review_kind": "source review plus host software-only controls",
+  "production_path": "/workspace/scratch/a6a743c60dfe/exoboot-native-presenter-p1/tools/p1",
+  "source_snapshots": {
+    "initial_read_sha256": "ee89871c34b8c98f104bf312fa22d938ecf298523ee1d4318e2bcf8f2d161e8a",
+    "initial_read_not_reproduced": true,
+    "failure_and_parser_fixed_sha256": "baaea2ef2bae3587c40dc2658e544792ad0f959985a575909cbbbda558a089d7",
+    "scissor_fixed_sha256": "1698acfbfd0938e9bff436190dba264a8e22e71f6e953bee09ebb3275216b1f0"
+  },
+  "resolved_findings": [
+    {
+      "issue": "unconditional glGetError when native open created no current context",
+      "severity": "P1 failure cleanup",
+      "initial_evidence": "source read; no execution of original revision claimed",
+      "fix": "author checks eglGetCurrentContext before GL dispatch",
+      "control": "fail-open-result.json",
+      "observed": "real libepoxy, failed native-open stub; clean return0, stateNULL, cleanup reached"
+    },
+    {
+      "issue": "unsigned scanf overflow precedes canonical range rejection",
+      "severity": "P2 portable parser correctness",
+      "fix": "author uses bounded digit parser; leading zero, signs, suffixes rejected before native calls",
+      "control": "cursor-parser-control-result.json",
+      "observed": "36 valid canonical combinations,29 invalid/overflow cases pass"
+    },
+    {
+      "issue": "ceil(offset) plus floor(extent) loses left cursor column at fractional scale",
+      "severity": "P2 visible cursor clipping",
+      "control_before": "pixel-control-result.json",
+      "before": {
+        "native": [
+          8,
+          6
+        ],
+        "logical": [
+          7,
+          12
+        ],
+        "offset_x": 2.25,
+        "expected_red": 24,
+        "actual_red": 18,
+        "unexpected_blue": 6
+      },
+      "fix": "author uses pixel-center lower and exclusive upper bounds",
+      "control_after": "pixel-control-r2-result.json",
+      "after": [
+        {
+          "native": [
+            8,
+            6
+          ],
+          "logical": [
+            7,
+            12
+          ],
+          "red": 24,
+          "mismatch": 0
+        },
+        {
+          "native": [
+            8,
+            6
+          ],
+          "logical": [
+            3,
+            6
+          ],
+          "offset_x": 2.5,
+          "red": 18,
+          "mismatch": 0
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "crop_and_orientation": {
+      "source": "source/native-virgl-presenter.c",
+      "asymmetric_texture": [
+        8,
+        8
+      ],
+      "source_crop": [
+        1,
+        2,
+        4,
+        3
+      ],
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "y0_top": [
+        false,
+        true
+      ],
+      "pixels": 384,
+      "mismatch": 0,
+      "note": "draw_image/geometry unchanged in source-r2; only scissor changed"
+    },
+    "premultiplied_cursor": {
+      "source": "source-r2/native-virgl-presenter.c",
+      "wire_x": "0xffffffff",
+      "y": 2,
+      "hotspot": [
+        3,
+        4
+      ],
+      "logical_origin": [
+        -4,
+        -2
+      ],
+      "premultiplied_rgba": [
+        128,
+        0,
+        0,
+        128
+      ],
+      "background_rgba": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "expected_composed_rgba": [
+        128,
+        0,
+        127,
+        255
+      ],
+      "rotations": [
+        0,
+        90
+      ],
+      "pixels": 9600,
+      "mismatch": 0
+    },
+    "extreme_negative_cursor": {
+      "wire_x": "0x80000000",
+      "rotations": [
+        0,
+        90
+      ],
+      "pixels": 9600,
+      "mismatch": 0
+    },
+    "lifecycle": "native owner opens first; renderer borrows initialized display; import checks matching display, separate current source context, real texture; old imports released in native context; renderer/resources/provider must close before output owner",
+    "api_restore": "portable adapter resume before and after each sink callback selects source API and forces context0; native sink deliberately selects ES for output; owner close occurs last",
+    "bounds": "valid_rect uses subtraction; source limits16384, native limits4096; additions use u64; cursor wire signed conversion via double; readback nativeW*H*4 bounded to67108864",
+    "default_data_path": "no glTexImage/glTexSubImage/CPU pixel upload in production file; source is EGLImage sibling; glReadPixels only explicit qualification buffer",
+    "failure_cleanup": "sink failure is terminal; reset clears scanout/cursor imports; close attempts image/texture/program/native cleanup even after failure; no current-context GL query on failed open"
+  },
+  "execution_boundaries": {
+    "renderer": "llvmpipe LLVM19.1.7 software pbuffer",
+    "native_open": "stub failure for failure control; manually initialized real Mesa context for pixel controls",
+    "stream_counters": "deterministic test-only stub",
+    "input_pixels": "CPU fixture seeding only in harness",
+    "production_files_modified_by_reviewer": false,
+    "native_device_opened": false,
+    "hardware_acceleration_evidence": false,
+    "EGLImage_import_tested_here": false,
+    "physical_presentation_tested_here": false,
+    "guest_OS_tested_here": false
+  },
+  "remaining_gate": "real NVIDIA NvGL owner+shared renderer EGLImage import+native stream counters on physical device; ordinary guest driver and desktop separate",
+  "unresolved_source_findings": [],
+  "files": {
+    "cursor-parser-control.stderr": {
+      "bytes": 312,
+      "sha256": "f04d8843145550d04c420258689c80856c45553c234dc8d99e2199d24a657e9a"
+    },
+    "pixel-control-r2-result.json": {
+      "bytes": 984,
+      "sha256": "82acc376d75624261756d6d2a8d0eae55df23e1eba7467a08ac375cb8e44b116"
+    },
+    "fail-open-build.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cursor-parser-control-result.json": {
+      "bytes": 1329,
+      "sha256": "b99a42c60103b08eaa7282fe46a49e01a02d3c4ea2b6f9905efee44e64ba17f4"
+    },
+    "source-manifest-r2.json": {
+      "bytes": 899,
+      "sha256": "f112394539db57a48c68ce7a6bdb3fb8a03f833fda451594fcec5555782a5039"
+    },
+    "pixel-control-build.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cursor-parser-control.stdout": {
+      "bytes": 656,
+      "sha256": "6c052ef6f5af5f88d44f1432520181b98431a957da3be237c1d8f456109f05b3"
+    },
+    "cursor-parser-control-build.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fail-open-build-r2.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "pixel-control.stdout": {
+      "bytes": 1623,
+      "sha256": "8201c5769706e9b27632eadd4b446553bbfd918c6b7b216872325195ece5b506"
+    },
+    "cursor-parser-control.c": {
+      "bytes": 9287,
+      "sha256": "37210cbf6cf45b5a6cb7eb61778d7a0548d1719902d9bb32b700dfe4a16787b0"
+    },
+    "fail-open-build.stderr": {
+      "bytes": 417,
+      "sha256": "d396a267bf1f321786ef8f32099d0042491f5fa3632e87eb8936d1511d888520"
+    },
+    "pixel-control.c": {
+      "bytes": 6680,
+      "sha256": "05d44e003d9d4563c7fc5f7697085d5a60b48e6bfff7eb67e5aa84a5f74a7258"
+    },
+    "pixel-control-result.json": {
+      "bytes": 2871,
+      "sha256": "8e7566eba75a7f40a38910761ca2fe7f23bb61d37d3c52b193b3266cd2d0bb5a"
+    },
+    "fail-open-result.json": {
+      "bytes": 551,
+      "sha256": "30d9fc522fc01a45962947a1bcca5aadba266c47e0ad0315706752e264e675b6"
+    },
+    "pixel-control-r2.stdout": {
+      "bytes": 501,
+      "sha256": "3b7f99d5918c447714d9ca7ec61d3a8d18990a908e30cbc0611ed5c8aa11436c"
+    },
+    "fail-open.stderr": {
+      "bytes": 118,
+      "sha256": "272dd8f59e4fa0680cf195e9e5aee2dc0ba8b1148972c39b45b3211c8f541abb"
+    },
+    "fail-open-build-r2.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "pixel-control-build.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fail-open.c": {
+      "bytes": 529,
+      "sha256": "324c7425f5fe6c344cdf9ef9f5e43506c9322fecaab45f2451de1ffcf278ec1d"
+    },
+    "cursor-parser-control-build.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "pixel-control.stderr": {
+      "bytes": 702,
+      "sha256": "fb14b085b9f03f8008056517ffd6dbd16c128405bd988fd501f9264721a48e21"
+    },
+    "pixel-control-r2.stderr": {
+      "bytes": 156,
+      "sha256": "15c809ea98132c5254b17010ab35e1b3d51afda1433ed736a2968e1fa1068d7c"
+    },
+    "source-manifest.json": {
+      "bytes": 1313,
+      "sha256": "7a00759b229f9e3cb228728697d524e561b48659dcee48cb34f482bd700ad44d"
+    },
+    "pixel-control-r2.c": {
+      "bytes": 6779,
+      "sha256": "78d74a7c0a3109cb9209f6b09d151818a0a6569759c6bcc5848b4754679e6f8c"
+    },
+    "pixel-control-r2-build.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fail-open.stdout": {
+      "bytes": 19,
+      "sha256": "3a92f32b4e9be8d4a87bd6c14054e4164e6db3417deca47a59844b16f66fc7cf"
+    },
+    "pixel-control-r2-build.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

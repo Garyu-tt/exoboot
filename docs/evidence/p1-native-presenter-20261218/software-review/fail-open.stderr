@@ -1,0 +1,3 @@
+native-presenter error stage=open egl=0x3000 gl=0x0 errno=0
+native-presenter close frames=0 success=0
+CLEANUP_REACHED

@@ -1,0 +1,32 @@
+[
+  {
+    "file": "native-virgl-presenter.c",
+    "sha256": "1698acfbfd0938e9bff436190dba264a8e22e71f6e953bee09ebb3275216b1f0",
+    "bytes": 20102
+  },
+  {
+    "file": "native-virgl-presenter.h",
+    "sha256": "280aa204bb96528b6fdcd40b4c25fe7ed5b32aa71c6644f36172e3e894eff8bf",
+    "bytes": 1269
+  },
+  {
+    "file": "native-output-device.c",
+    "sha256": "31755704c2a19267a3049e17520bdf5644f0e7b5c7748244c8149cfd003c216e",
+    "bytes": 1732
+  },
+  {
+    "file": "native-output-device.h",
+    "sha256": "e94b4d981a91c8d152c5084edf4c6a165b8c5c72736ddea5f47193d6c69a5726",
+    "bytes": 774
+  },
+  {
+    "file": "native-presenter-geometry.c",
+    "sha256": "c321a904f7df5f2b483acf6aed464e7f043bbf28efc23b783356446313c29976",
+    "bytes": 2285
+  },
+  {
+    "file": "native-presenter-geometry.h",
+    "sha256": "170c9de19520762958f5b1ace081dd05a7d4aadd69aa959294be47eaf7ff6df2",
+    "bytes": 1150
+  }
+]

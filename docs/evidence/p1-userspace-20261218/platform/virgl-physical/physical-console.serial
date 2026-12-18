@@ -1,0 +1,137 @@
+d=/run/p0/p1-a6a743/virgl-preflight-01; if mkdir "$d"; then cat /
+proc/sys/kernel/random/boot_id > "$d/boot-id"; cat /proc/modules > "$d/modules";
+ cat /proc/meminfo > "$d/meminfo"; /p0/busybox dmesg > "$d/dmesg"; /p0/busybox s
+ha256sum /run/p0/p1-a6a743/egl/MANIFEST.json > "$d/base-sha256"; /p0/busybox od 
+-An -tx1 /sys/module/firmware_class/parameters/path > "$d/fw-path"; printf '\n__
+VIRGL_PREFLIGHT_A6__\n'; cat "$d/boot-id" "$d/base-sha256" "$d/fw-path"; /p0/bus
+ybox readlink /sys/devices/57000000.gpu/driver; cat /proc/uptime; fi
+
+__VIRGL_PREFLIGHT_A6__
+6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
+291a18b933acdbf02c42d598e1116c8f2f7517a5ea991c2b887efe6048850c9d  /run/p0/p1-a6a743/egl/MANIFEST.json
+ 2f 72 75 6e 2f 70 30 2f 70 31 2d 61 36 61 37 34
+ 33 2f 67 70 75 2f 6c 69 62 2f 66 69 72 6d 77 61
+ 72 65 0a
+../../bus/platform/drivers/gk20a
+21085.42 79269.09
+HOST-ARM64-p0# [6nif [ ! -e /run/p0/xfer-a6a743-virgl1 ]; then ( if mkdir /run/p0/x
+fer-a6a743-virgl1 && p0_saved_tty=$(/p0/busybox stty -g) && /p0/busybox stty raw
+ -echo; then trap '/p0/busybox stty "$p0_saved_tty"' EXIT; trap 'exit 129' HUP; 
+trap 'exit 130' INT; trap 'exit 143' TERM; printf '\n__P0_REF_READY_%s__\n' 'a6a
+743-virgl1'; /p0/busybox timeout -s TERM -k 2 120 /p0/busybox dd bs=1 count=8855
+29 of=/run/p0/xfer-a6a743-virgl1/wire.b64 2>/run/p0/xfer-a6a743-virgl1/dd.log; p
+0_transfer_rc=$?; /p0/busybox stty "$p0_saved_tty"; printf '\n__P0_REF_DONE_%s__
+ raw=%s\n' 'a6a743-virgl1' "$p0_transfer_rc"; /p0/busybox wc -c /run/p0/xfer-a6a
+743-virgl1/wire.b64; /p0/busybox sha256sum /run/p0/xfer-a6a743-virgl1/wire.b64; 
+else printf 'RECEIVER_SETUP_FAILED\n'; fi ); else printf 'REFUSED_EXISTING_TRANS
+FER\n'; fi
+
+__P0_REF_READY_a6a743-virgl1__
+
+__P0_REF_DONE_a6a743-virgl1__ raw=0
+885529 /run/p0/xfer-a6a743-virgl1/wire.b64
+4856bcf1ae39cea06bc717e359474f92773dd1426daa2d7fb6efe377a8ab12e1  /run/p0/xfer-a6a743-virgl1/wire.b64
+HOST-ARM64-p0# [6nd=/run/p0/p1-a6a743/virgl; w=/run/p0/xfer-a6a743-virgl1/wire.b64;
+ if [ "$(/p0/busybox sha256sum "$w" | /p0/busybox cut -d' ' -f1)" = 4856bcf1ae39
+cea06bc717e359474f92773dd1426daa2d7fb6efe377a8ab12e1 ] && mkdir "$d"; then /p0/b
+usybox base64 -d "$w" | /p0/busybox gzip -dc > "$d/addon.tgz"; if [ "$(/p0/busyb
+ox sha256sum "$d/addon.tgz" | /p0/busybox cut -d' ' -f1)" = e355bb470cd702502bb1
+17bd907ab3a863da8310684180feda7bbe1c09d7013f ]; then /p0/busybox tar -xzf "$d/ad
+don.tgz" -C "$d" && /p0/busybox sha256sum "$d/MANIFEST.json" "$d/bin/host-virgl-
+probe"; fi; fi
+b3a19ac28524ccdde20dd3fbfa3cc38fdc159139179967923ae0306074ba1f87  /run/p0/p1-a6a743/virgl/MANIFEST.json
+8616ba09cadd70ef6eea63ab9991dfeaa571342979a03c3dde5c114fd18fd19f  /run/p0/p1-a6a743/virgl/bin/host-virgl-probe
+HOST-ARM64-p0# [6nd=/run/p0/p1-a6a743/virgl-gles-01; v=/run/p0/p1-a6a743/virgl; e=/
+run/p0/p1-a6a743/egl; if [ "$(cat /proc/sys/kernel/random/boot_id)" = 6c5e1d11-b
+4f9-4e8d-8a87-6da2f8c8ebe6 ] && mkdir "$d"; then cat /proc/uptime > "$d/start"; 
+cat /proc/sys/kernel/random/boot_id > "$d/boot-id"; /p0/busybox dmesg > "$d/dmes
+g-before"; /p0/busybox timeout -s TERM -k 2 70 /p0/busybox sh "$v/run-host-virgl
+-probe.sh" "$e" --api gles --frames 4 --timeout 60 --output "$d/pixels" > "$d/st
+dout.jsonl" 2> "$d/stderr"; echo $? > "$d/status"; cat /proc/uptime > "$d/end"; 
+/p0/busybox dmesg > "$d/dmesg-after"; printf '\n__VIRGL_GLES_A6_DONE__\n'; cat "
+$d/status" "$d/stderr"; /p0/busybox tail -n 8 "$d/stdout.jsonl"; fi
+
+__VIRGL_GLES_A6_DONE__
+0
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvrm_gpu.so"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libdrm.so.2"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvll.so"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvdc.so"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvimp.so"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvidia-eglcore.so.32.3.1"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libGLESv2.so.2"}
+{"event":"result","pass":true,"scope":"native_host_virgl","hardware_candidate":true,"software_test":false,"virgl_submissions":8,"guest_gpu_tested":false,"presentation_tested":false}
+HOST-ARM64-p0# [6np=/run/p0/p1-a6a743; if [ ! -e "$p/virgl-gles-01.tgz" ]; then /p0
+/busybox sha256sum "$p/virgl/bin/host-virgl-probe" "$p/virgl/lib/"* > "$p/virgl-
+gles-01/artifacts.sha256"; /p0/busybox tar -czf "$p/virgl-gles-01.tgz" -C "$p" v
+irgl-preflight-01 virgl-gles-01 virgl/MANIFEST.json virgl/src virgl/run-host-vir
+gl-probe.sh; /p0/busybox wc -c "$p/virgl-gles-01.tgz"; /p0/busybox sha256sum "$p
+/virgl-gles-01.tgz"; /p0/busybox grep -E 'gl_vendor|gl_renderer|gl_version|virgl
+_caps|virgl_pixels|context_lifetime|fence_retired' "$p/virgl-gles-01/stdout.json
+l"; fi
+tar: can't execute 'gzip': No such file or directory
+0 /run/p0/p1-a6a743/virgl-gles-01.tgz
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /run/p0/p1-a6a743/virgl-gles-01.tgz
+{"event":"egl_version","major":1,"minor":5}
+{"event":"egl_vendor","value":"NVIDIA"}
+{"event":"gl_vendor","value":"NVIDIA Corporation"}
+{"event":"gl_renderer","value":"NVIDIA Tegra X1 (rev B) (nvgpu)/integrated"}
+{"event":"gl_version","value":"OpenGL ES 3.2 NVIDIA 32.3.1"}
+{"event":"virgl_renderer_init","result":0,"callback_version":4}
+{"event":"virgl_caps","id":1,"version":1,"bytes":308,"fnv1a64":"3366e64fa4dce11b","glsl_level":430,"max_render_targets":8,"max_samples":8}
+{"event":"virgl_caps","id":2,"version":2,"bytes":1408,"fnv1a64":"f970e3b249f9dc0e","glsl_level":430,"max_render_targets":8,"max_samples":8,"max_texture_2d_size":16384,"capability_bits":1597957087,"capability_bits_v2":66257}
+{"event":"fence_retired","fence":1}
+{"event":"virgl_pixels","frame":0,"stage":"clear","foreground":"red","background_pixels":4096,"foreground_pixels":0,"unknown_pixels":0,"patch_mismatches":0,"fnv1a64":"d2bfb75560f4c325","pass":true}
+{"event":"fence_retired","fence":2}
+{"event":"virgl_pixels","frame":0,"stage":"draw","foreground":"red","background_pixels":2944,"foreground_pixels":1152,"unknown_pixels":0,"patch_mismatches":0,"fnv1a64":"a5974c516a3c7525","pass":true}
+{"event":"fence_retired","fence":3}
+{"event":"virgl_pixels","frame":1,"stage":"clear","foreground":"green","background_pixels":4096,"foreground_pixels":0,"unknown_pixels":0,"patch_mismatches":0,"fnv1a64":"d2bfb75560f4c325","pass":true}
+{"event":"fence_retired","fence":4}
+{"event":"virgl_pixels","frame":1,"stage":"draw","foreground":"green","background_pixels":2944,"foreground_pixels":1152,"unknown_pixels":0,"patch_mismatches":0,"fnv1a64":"fd935965e7a08e25","pass":true}
+{"event":"fence_retired","fence":5}
+{"event":"virgl_pixels","frame":2,"stage":"clear","foreground":"red","background_pixels":4096,"foreground_pixels":0,"unknown_pixels":0,"patch_mismatches":0,"fnv1a64":"d2bfb75560f4c325","pass":true}
+{"event":"fence_retired","fence":6}
+{"event":"virgl_pixels","frame":2,"stage":"draw","foreground":"red","background_pixels":2944,"foreground_pixels":1152,"unknown_pixels":0,"patch_mismatches":0,"fnv1a64":"a5974c516a3c7525","pass":true}
+{"event":"fence_retired","fence":7}
+{"event":"virgl_pixels","frame":3,"stage":"clear","foreground":"green","background_pixels":4096,"foreground_pixels":0,"unknown_pixels":0,"patch_mismatches":0,"fnv1a64":"d2bfb75560f4c325","pass":true}
+{"event":"fence_retired","fence":8}
+{"event":"virgl_pixels","frame":3,"stage":"draw","foreground":"green","background_pixels":2944,"foreground_pixels":1152,"unknown_pixels":0,"patch_mismatches":0,"fnv1a64":"fd935965e7a08e25","pass":true}
+{"event":"context_lifetime","created":3,"destroyed":3,"callback_error":false}
+HOST-ARM64-p0# [6np=/run/p0/p1-a6a743; if [ ! -e "$p/virgl-gles-01-v2.tgz" ]; then 
+/p0/busybox tar -cf "$p/virgl-gles-01.tar" -C "$p" virgl-preflight-01 virgl-gles
+-01 virgl/MANIFEST.json virgl/src virgl/run-host-virgl-probe.sh && /p0/busybox g
+zip -c "$p/virgl-gles-01.tar" > "$p/virgl-gles-01-v2.tgz" && /p0/busybox wc -c "
+$p/virgl-gles-01-v2.tgz" && /p0/busybox sha256sum "$p/virgl-gles-01-v2.tgz"; fi
+81322 /run/p0/p1-a6a743/virgl-gles-01-v2.tgz
+d01436300296e91eb352d109ad96e6b43662c8227bc750a86ed9b94fde8bba86  /run/p0/p1-a6a743/virgl-gles-01-v2.tgz
+HOST-ARM64-p0# [6nd=/run/p0/p1-a6a743/virgl-gl-01; v=/run/p0/p1-a6a743/virgl; e=/ru
+n/p0/p1-a6a743/egl; if [ "$(cat /proc/sys/kernel/random/boot_id)" = 6c5e1d11-b4f
+9-4e8d-8a87-6da2f8c8ebe6 ] && mkdir "$d"; then cat /proc/uptime > "$d/start"; ca
+t /proc/sys/kernel/random/boot_id > "$d/boot-id"; /p0/busybox dmesg > "$d/dmesg-
+before"; /p0/busybox timeout -s TERM -k 2 70 /p0/busybox sh "$v/run-host-virgl-p
+robe.sh" "$e" --api gl --frames 4 --timeout 60 --output "$d/pixels" > "$d/stdout
+.jsonl" 2> "$d/stderr"; echo $? > "$d/status"; cat /proc/uptime > "$d/end"; /p0/
+busybox dmesg > "$d/dmesg-after"; printf '\n__VIRGL_GL_A6_DONE__\n'; cat "$d/sta
+tus" "$d/stderr"; /p0/busybox tail -n 8 "$d/stdout.jsonl"; fi
+
+__VIRGL_GL_A6_DONE__
+0
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvrm_gpu.so"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libdrm.so.2"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvll.so"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvdc.so"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvimp.so"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/egl/lib/libnvidia-eglcore.so.32.3.1"}
+{"event":"loaded_object","value":"/run/p0/p1-a6a743/virgl/lib/libOpenGL.so.0"}
+{"event":"result","pass":true,"scope":"native_host_virgl","hardware_candidate":true,"software_test":false,"virgl_submissions":8,"guest_gpu_tested":false,"presentation_tested":false}
+HOST-ARM64-p0# [6np=/run/p0/p1-a6a743; if [ ! -e "$p/virgl-physical-01.tgz" ]; then
+ /p0/busybox sha256sum "$p/virgl/bin/host-virgl-probe" "$p/virgl/lib/"* > "$p/vi
+rgl-gl-01/artifacts.sha256"; /p0/busybox tar -cf "$p/virgl-physical-01.tar" -C "
+$p" virgl-preflight-01 virgl-gles-01 virgl-gl-01 virgl/MANIFEST.json virgl/src v
+irgl/licenses virgl/run-host-virgl-probe.sh virgl-gles-01.tgz && /p0/busybox gzi
+p -c "$p/virgl-physical-01.tar" > "$p/virgl-physical-01.tgz" && /p0/busybox wc -
+c "$p/virgl-physical-01.tgz" && /p0/busybox sha256sum "$p/virgl-physical-01.tgz"
+; fi
+123862 /run/p0/p1-a6a743/virgl-physical-01.tgz
+6b4c06e82c27af9f55e93ccaabb9b655fe2d9371e7ffbf68148438a2484c4177  /run/p0/p1-a6a743/virgl-physical-01.tgz
+HOST-ARM64-p0# [6n

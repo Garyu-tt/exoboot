@@ -1,0 +1,142 @@
+{
+  "schema": "p1-qemu-stock-plasma-control-v1",
+  "start_utc": "2026-12-18T06:49:01.851430+00:00",
+  "recipe_sha256": "70a4213f6f5e9fcfb52812e98aa4aac50cb48113d345ed1731fa18ad231645d9",
+  "purpose": "Stock SDDM Plasma Wayland, applications and input software control",
+  "backend": "QEMU kvm CPU with standard 2D VirtIO GPU; no host 3D acceleration",
+  "skrillex_execution": false,
+  "physical_execution": false,
+  "hardware_acceleration_acceptance": false,
+  "guest_source_patches": [],
+  "guest_renderer_override_environment": {},
+  "command": [
+    "/srv/mirbi/memory/homes/mirbi/projects/noosphere-novm-r02/runtime/usr/bin/qemu-system-x86_64",
+    "-L",
+    "/srv/mirbi/memory/homes/mirbi/projects/noosphere-novm-r02/runtime/usr/share/qemu",
+    "-bios",
+    "/srv/mirbi/memory/homes/mirbi/projects/noosphere-novm-r02/runtime/usr/share/seabios/bios-microvm.bin",
+    "-machine",
+    "microvm,accel=kvm,x-option-roms=on,pit=on,pic=on,rtc=on,isa-serial=on,acpi=off",
+    "-cpu",
+    "host",
+    "-smp",
+    "1",
+    "-m",
+    "2048",
+    "-kernel",
+    "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/rootfs/boot/vmlinuz-6.8.0-151-generic",
+    "-initrd",
+    "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/rootfs/boot/initrd.img-6.8.0-151-generic",
+    "-append",
+    "console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 root=UUID=8f40a6a7-43c6-40df-8fe1-000000000002 ro rootwait systemd.unit=graphical.target nolapic noapic acpi=off hpet=disable",
+    "-nodefaults",
+    "-display",
+    "none",
+    "-serial",
+    "stdio",
+    "-qmp",
+    "unix:/srv/mirbi/memory/projects/p1-a6a743/qemu-stock-plasma-03/qmp.sock,server=on,wait=off",
+    "-monitor",
+    "none",
+    "-no-reboot",
+    "-rtc",
+    "base=utc,clock=host",
+    "-global",
+    "virtio-mmio.force-legacy=false",
+    "-drive",
+    "id=p1disk,file=/srv/mirbi/memory/projects/p1-a6a743/qemu-stock-plasma-03/run-disk.ext4,format=raw,if=none",
+    "-device",
+    "virtio-blk-device,drive=p1disk",
+    "-netdev",
+    "user,id=p1net",
+    "-device",
+    "virtio-net-device,netdev=p1net,mac=02:53:4b:52:00:02",
+    "-device",
+    "virtio-gpu-device,edid=off,event_idx=off,indirect_desc=off,packed=off,queue_reset=off,any_layout=off,notify_on_empty=off,max_outputs=1,xres=1280,yres=720",
+    "-device",
+    "virtio-keyboard-device"
+  ],
+  "qemu_sha256": "d3c1a558ad220e77a4412048c8d96b44f8c2b41c7ad2a4ecfe522a4b122fe067",
+  "firmware_sha256": "6661cbd67718d1604ec319fe37c169051592baff63fecf3c05edbb6562b2aad0",
+  "kernel_sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+  "initrd_sha256": "6877e6f862d7812c061b192add26ac849f6bd8ed00d15eececda9ba590d35863",
+  "source_disk_sha256": "32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202",
+  "nonce": "3bc132a46768e489175f8c2e5893b22b",
+  "wall_bound_seconds": 600,
+  "ld_library_path": "/srv/mirbi/memory/homes/mirbi/projects/noosphere-novm-r02/runtime/usr/lib/x86_64-linux-gnu:/srv/mirbi/memory/homes/mirbi/projects/noosphere-novm-r02/compat",
+  "qemu_module_dir": "/srv/mirbi/memory/homes/mirbi/projects/noosphere-novm-r02/runtime/usr/lib/x86_64-linux-gnu/qemu",
+  "probe_sent": true,
+  "final_probe_sent": true,
+  "completion_triggered_stop": true,
+  "qmp_keyboard_sent": true,
+  "pid": 140361,
+  "proc_starttime": "177043373",
+  "serial_prefix_bytes_before_input": 40638,
+  "serial_prefix_sha256_before_input": "1c64e36b5b5e39dc547f0cbf77d666633e2a319e09dcedeefca06a63ac968e9d",
+  "probe_sent_utc": "2026-12-18T06:49:54.372521+00:00",
+  "qmp_running_status": {
+    "status": "running",
+    "running": true
+  },
+  "qmp_terminal_shortcut_utc": "2026-12-18T06:50:32.473931+00:00",
+  "qmp_keyboard_sent_utc": "2026-12-18T06:50:48.074697+00:00",
+  "exit_code": 0,
+  "markers": {
+    "P1-PLASMA-BEGIN:3bc132a46768e489175f8c2e5893b22b": true,
+    "P1-PLASMA-PID1:3bc132a46768e489175f8c2e5893b22b:systemd": true,
+    "P1-PLASMA-KERNEL:3bc132a46768e489175f8c2e5893b22b:6.8.0-151-generic": true,
+    "P1-PLASMA-SESSION:3bc132a46768e489175f8c2e5893b22b:0": true,
+    "P1-PLASMA-SUPPORT:3bc132a46768e489175f8c2e5893b22b:0": true,
+    "P1-PLASMA-READY:3bc132a46768e489175f8c2e5893b22b": true,
+    "P1-PLASMA-APPS:3bc132a46768e489175f8c2e5893b22b:0": true,
+    "P1-PLASMA-KEYBOARD:3bc132a46768e489175f8c2e5893b22b:0": true,
+    "P1-PLASMA-END:3bc132a46768e489175f8c2e5893b22b": true
+  },
+  "session_and_input_control_pass": true,
+  "elapsed_seconds": 82.674371,
+  "end_utc": "2026-12-18T06:50:55.525270+00:00",
+  "source_disk_unchanged": true,
+  "final_disk_sha256": "4742b4d32837f2593935dccc36cfe887c1438abfd793e0fa62107b6502f13105",
+  "artifacts": {
+    "plasma-desktop.png": {
+      "bytes": 11949,
+      "sha256": "267bc5c2d731ca067ddf1add2cc3cab8d06791e6ec4529cb38e933517f9493a8"
+    },
+    "guest-input.txt": {
+      "bytes": 1765,
+      "sha256": "a81c525ff9cde643acec174fc3d6823e32eff6e7bc152e60d45b3200da91cfab"
+    },
+    "started.json": {
+      "bytes": 3341,
+      "sha256": "2711a78d65327ba67d8bdf474c61a184b4324207b918b3bd7412fafc08ad0de2"
+    },
+    "plasma-after-input.png": {
+      "bytes": 286210,
+      "sha256": "bfab19cc7b676fe2ee8f2ac882679c01b5624fb7d64eff7b0bcfeede72187160"
+    },
+    "plasma-before-input.png": {
+      "bytes": 278792,
+      "sha256": "48424c14213647645b8409fb8b475f76327a874914bbf5298bf7828c8d7c8389"
+    },
+    "qmp-keyboard-input.txt": {
+      "bytes": 56,
+      "sha256": "cd5ecf763df89d137e531a8e496c425c5db7d075de1c642da71fbe12533c1573"
+    },
+    "qmp.jsonl": {
+      "bytes": 15400,
+      "sha256": "7af9f3588accb9a5b0f742b90489846e5c4efcfc499a83b9205775f88864714f"
+    },
+    "runner.log": {
+      "bytes": 80,
+      "sha256": "ef7640fb9a9e6c69d64a575877305d60adbe25b9cf401ddac0219eac32bc8cc3"
+    },
+    "serial.log": {
+      "bytes": 83100,
+      "sha256": "a293995b4f867d48dbf70262c0a939b4b519d7fd63e2c5b5e1045f5ec7697313"
+    },
+    "guest-final-input.txt": {
+      "bytes": 1027,
+      "sha256": "d036f598fee0d1e096a68e4fe95b18c1a51b6f240eadc324c3e9da9a29b018ca"
+    }
+  }
+}

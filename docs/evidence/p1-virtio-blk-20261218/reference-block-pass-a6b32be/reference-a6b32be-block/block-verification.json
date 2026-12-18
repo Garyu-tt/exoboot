@@ -1,0 +1,55 @@
+{
+  "source_commit": "a6b32be83755ba734ef5290e33118e7c690c81bb",
+  "source_tree": "4459438e18bf97fa43a972690c65eb48c73bd863",
+  "binary_sha256": "69fe1a9c13cff301ba90879b3b6370eb73de08d9844081961b580a47c787f3b4",
+  "physical_execution": false,
+  "scope": "hosted reference standard VirtIO-blk with real guest ext4; APK subsequently stops at MOVD",
+  "block_markers_ordered": true,
+  "post_guest_checks": {
+    "fsck-after": {
+      "command": [
+        "/usr/sbin/e2fsck",
+        "-f",
+        "-n",
+        "/srv/mirbi/memory/projects/p1-a6a743/alpine-rootfs-05-block/virtio-block-a6b32be.ext4"
+      ],
+      "tool_sha256": "be1f2c99e0dc73640cffb549da5f3f4b15da0f89e7334c6730feb69eff784571",
+      "exit_code": 0,
+      "stdout_sha256": "0a80860fd60312ab13ce056885418bfef34acabec3733bde3e9026af1855e345"
+    },
+    "read-after": {
+      "command": [
+        "/usr/sbin/debugfs",
+        "-R",
+        "cat /result-257a604bd141a8620188ca8c9b4e96f5.txt",
+        "/srv/mirbi/memory/projects/p1-a6a743/alpine-rootfs-05-block/virtio-block-a6b32be.ext4"
+      ],
+      "tool_sha256": "deb37b9515718738f369dfe0546a50a74fdd7d5837046adac272ef6a3381ccee",
+      "exit_code": 0,
+      "stdout_sha256": "f914a3811284ffbf907a3ecc99897e430c8f401b200c67643561f3cff73e50ea",
+      "matches_expected": true
+    },
+    "input-after": {
+      "command": [
+        "/usr/sbin/debugfs",
+        "-R",
+        "cat /input.txt",
+        "/srv/mirbi/memory/projects/p1-a6a743/alpine-rootfs-05-block/virtio-block-a6b32be.ext4"
+      ],
+      "tool_sha256": "deb37b9515718738f369dfe0546a50a74fdd7d5837046adac272ef6a3381ccee",
+      "exit_code": 0,
+      "stdout_sha256": "46b9d3a6b593718297df7eb071f0725bcf72fe988f1a5cfe099ea20ceeb016bd",
+      "matches_expected": true
+    }
+  },
+  "disk_before_sha256": "aa09d16805e6f39f58965c0af3e2cb3020889d4eb0e27cbc72c20ae1fd30d44c",
+  "disk_after_sha256": "542942e2cc9bc29dca814f71f75bb2ef5cafa05c0f1a4438158d401bedd97def",
+  "original_disk_after_sha256": "aa09d16805e6f39f58965c0af3e2cb3020889d4eb0e27cbc72c20ae1fd30d44c",
+  "virtio_backend_counters": {
+    "read_bytes": 474112,
+    "written_bytes": 81920,
+    "guest_flushes": 9
+  },
+  "readback_expected_sha256": "f914a3811284ffbf907a3ecc99897e430c8f401b200c67643561f3cff73e50ea",
+  "block_gate_pass": true
+}

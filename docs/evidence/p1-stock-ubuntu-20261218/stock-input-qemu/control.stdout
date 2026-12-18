@@ -1,0 +1,26 @@
+ new Debian package, version 2.0.
+ size 14889294 bytes: control archive=2158 bytes.
+     933 bytes,    17 lines      control
+     251 bytes,     3 lines      md5sums
+    2175 bytes,    62 lines   *  postinst             #!/bin/sh
+    1419 bytes,    40 lines   *  postrm               #!/bin/sh
+     454 bytes,    22 lines   *  preinst              #!/bin/sh
+     322 bytes,    18 lines   *  prerm                #!/bin/sh
+      40 bytes,     1 lines      triggers
+ Package: linux-image-6.8.0-151-generic
+ Source: linux-signed
+ Version: 6.8.0-151.151
+ Architecture: amd64
+ Maintainer: Canonical Kernel Team <kernel-team@lists.ubuntu.com>
+ Installed-Size: 14802
+ Depends: kmod, linux-base (>= 4.5ubuntu1~16.04.1), linux-modules-6.8.0-151-generic
+ Recommends: grub-pc | grub-efi-amd64 | grub-efi-ia32 | grub | lilo, initramfs-tools | linux-initramfs-tool
+ Suggests: fdutils, linux-tools, linux-headers-6.8.0-151-generic, linux-modules-extra-6.8.0-151-generic
+ Conflicts: linux-image-unsigned-6.8.0-151-generic
+ Provides: fuse-module, ivtv-modules, kvm-api-4, linux-image, redhat-cluster-modules, spl-dkms, spl-modules, v4l2loopback-dkms, v4l2loopback-modules, virtualbox-guest-modules, zfs-dkms, zfs-modules
+ Built-Using: linux (= 6.8.0-151.151)
+ Section: kernel
+ Priority: optional
+ Description: Signed kernel image generic
+  A kernel image for generic.  This version of it is signed with
+  Canonical's signing key.

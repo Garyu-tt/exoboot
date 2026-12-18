@@ -1,0 +1,43 @@
+{
+  "schema": "p1-virtio-blk-first-read-v1",
+  "physical_execution": false,
+  "source_commit": "e190f7f2cedbf06c43a895f79d34b0782e6572fd",
+  "image_sha256": "52e334f772f384a4e24788145b75d37636f248da0d7cc761cbaec48f999c84bd",
+  "nonce": "257a604bd141a8620188ca8c9b4e96f5",
+  "standard_linux_driver": "virtio_blk over virtio-mmio",
+  "guest_ext4_ro_mount": true,
+  "guest_input_value": 197,
+  "backend_read_bytes": 160768,
+  "backend_written_bytes": 0,
+  "backend_guest_flushes": 0,
+  "disk_sha256_before": "aa09d16805e6f39f58965c0af3e2cb3020889d4eb0e27cbc72c20ae1fd30d44c",
+  "disk_sha256_after": "aa09d16805e6f39f58965c0af3e2cb3020889d4eb0e27cbc72c20ae1fd30d44c",
+  "disk_unchanged": true,
+  "write_remount_qualified": false,
+  "blocker": "unsupported SHUFPS xmm0,xmm2,imm0 (0fc6c200) in dynamic BusyBox umount before first write",
+  "stop_rip": "0x7fe85ca58d57",
+  "checks": {
+    "fsck-after": {
+      "command": [
+        "/usr/sbin/e2fsck",
+        "-f",
+        "-n",
+        "/srv/mirbi/memory/projects/p1-a6a743/alpine-rootfs-05-block/virtio-block.ext4"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "4bedd3bc542362104e3e67aeb3f4891aeae1ead7979a1c31b055d56f52accddf",
+      "stderr_sha256": "96fac6afa97813cc34940ffdb2c15ab0880c3e7f858ba3c9c10648baa097b948"
+    },
+    "read-after": {
+      "command": [
+        "/usr/sbin/debugfs",
+        "-R",
+        "cat /input.txt",
+        "/srv/mirbi/memory/projects/p1-a6a743/alpine-rootfs-05-block/virtio-block.ext4"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "46b9d3a6b593718297df7eb071f0725bcf72fe988f1a5cfe099ea20ceeb016bd",
+      "stderr_sha256": "d1f395f3b25e168ae41957e6d34052c014f7ea951493daefffd1b986039396c8"
+    }
+  }
+}

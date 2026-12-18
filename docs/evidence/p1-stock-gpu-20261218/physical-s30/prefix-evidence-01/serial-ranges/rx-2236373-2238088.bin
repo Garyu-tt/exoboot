@@ -1,0 +1,37 @@
+B=/p0/busybox; D=/run/p0/sample-30; printf '\n__P1_S30_MONITOR_05
+_BEGIN__\n'; $B cat /proc/uptime; $B tail -n 7 $D/runner.log; $B tail -n 15 $D/s
+erial.log; if [ -e $D/raw-status ]; then $B cat $D/raw-status; else $B grep -E '
+^(Name|State|VmRSS|Threads):' /proc/3998/status; fi; printf '\n__P1_S30_MONITOR_
+05_END__\n'
+
+__P1_S30_MONITOR_05_BEGIN__
+33330.94 124660.21
+native syncs=160760000 last_size=264
+native syncs=160770000 last_size=708
+native syncs=160780000 last_size=728
+native syncs=160790000 last_size=80
+native syncs=160800000 last_size=264
+native syncs=160810000 last_size=264
+native syncs=160820000 last_size=1728
+[   54.733203] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[   54.945350] smpboot: SMP disabled
+[   55.075945] Performance Events: no PMU driver, software events only.
+[   55.083417] signal: max sigframe size: 1440
+[   55.102945] rcu: Hierarchical SRCU implementation.
+[   55.106445] rcu: 	Max phase no-delay instances is 400.
+[   55.298912] NMI watchdog: Perf NMI watchdog permanently disabled
+[   55.316945] smp: Bringing up secondary CPUs ...
+[   55.320945] smp: Brought up 1 node, 1 CPU
+[   55.325264] smpboot: Max logical packages: 1
+[   55.327275] smpboot: Total of 1 processors activated (19.08 BogoMIPS)
+[   55.418159] devtmpfs: initialized
+[   55.436945] x86/mm: Memory block size: 128MB
+[   55.774347] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[   55.777768] futex hash table entries: 256 (order: 2, 16384 bytes, linear)
+Name:	ld-linux-aarch6
+State:	R (running)
+VmRSS:	  227208 kB
+Threads:	6
+
+__P1_S30_MONITOR_05_END__
+HOST-ARM64-p0# [6n

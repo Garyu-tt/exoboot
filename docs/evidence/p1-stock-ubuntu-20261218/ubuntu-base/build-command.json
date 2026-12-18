@@ -1,0 +1,23 @@
+{
+  "command": [
+    "python3",
+    "/srv/mirbi/memory/projects/p1-a6a743/make-ubuntu-rootfs-01.py",
+    "--rootfs",
+    "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-base-input-01/ubuntu-base-24.04.5-base-amd64.tar.gz",
+    "--rescue-busybox",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-repro-95a3/busybox-x86_64-musl",
+    "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-rootfs-01"
+  ],
+  "exit_code": 0,
+  "recipe_sha256": "a5108b482603853b1839c180302d31608f26a6abbaca9be6cea5d7cd5058c357",
+  "image": {
+    "file": "initramfs-p1-ubuntu-24.04.5-amd64.cpio.gz",
+    "bytes": 29819046,
+    "sha256": "75cc323c39add7aa499b00fcb58dcbb0beb2b8169385b6d3a1da393654a2cac3"
+  },
+  "original_members": 3416,
+  "hardlink_groups": [
+    "usr/bin/gunzip",
+    "usr/bin/perl"
+  ]
+}

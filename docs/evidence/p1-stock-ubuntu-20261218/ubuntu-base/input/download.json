@@ -1,0 +1,275 @@
+{
+  "purpose": "Original matching Ubuntu24.04LTS userspace; no guest source edits or package installation",
+  "start_utc": "2026-12-18T04:54:47Z",
+  "downloads": [
+    {
+      "url": "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/SHA256SUMS",
+      "response_url": "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/SHA256SUMS",
+      "headers": {
+        "Date": "Fri, 18 Dec 2026 04:54:47 GMT",
+        "Server": "Apache/2.4.29 (Ubuntu)",
+        "Last-Modified": "Thu, 10 Sep 2026 16:44:42 GMT",
+        "ETag": "\"75c-65b23af47e463\"",
+        "Accept-Ranges": "bytes",
+        "Content-Length": "1884",
+        "Connection": "close"
+      },
+      "file": "SHA256SUMS",
+      "bytes": 1884,
+      "sha256": "30f23cec3a46679bcf21dbe0c0a0ab51440e9b2f5ac69b3ae1d4a7a71c0ffc69"
+    },
+    {
+      "url": "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/SHA256SUMS.gpg",
+      "response_url": "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/SHA256SUMS.gpg",
+      "headers": {
+        "Date": "Fri, 18 Dec 2026 04:54:47 GMT",
+        "Server": "Apache/2.4.29 (Ubuntu)",
+        "Last-Modified": "Thu, 10 Sep 2026 16:44:43 GMT",
+        "ETag": "\"341-65b23af4f3767\"",
+        "Accept-Ranges": "bytes",
+        "Content-Length": "833",
+        "Connection": "close",
+        "Content-Type": "application/pgp-signature"
+      },
+      "file": "SHA256SUMS.gpg",
+      "bytes": 833,
+      "sha256": "5164e25bab9ff0467fc83415c8f759bb79cbd4e0264b9a11f49ff1e6a10a4c1f"
+    },
+    {
+      "url": "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-amd64.tar.gz",
+      "response_url": "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-amd64.tar.gz",
+      "headers": {
+        "Date": "Fri, 18 Dec 2026 04:54:48 GMT",
+        "Server": "Apache/2.4.29 (Ubuntu)",
+        "Last-Modified": "Tue, 08 Sep 2026 00:24:23 GMT",
+        "ETag": "\"1ca3205-65aedc1a79bc0\"",
+        "Accept-Ranges": "bytes",
+        "Content-Length": "30028293",
+        "Connection": "close",
+        "Content-Type": "application/x-gzip"
+      },
+      "file": "ubuntu-base-24.04.5-base-amd64.tar.gz",
+      "bytes": 30028293,
+      "sha256": "e77b6f10c2590cef872b33ee9f635a0e3fd1f57fb074c0e52b5c7f56147a0c86"
+    }
+  ],
+  "gpg_signature_verified": false,
+  "official_sha256_matches": true,
+  "members": 3416,
+  "unpacked_regular_bytes": 78155264,
+  "symlinks": [
+    {
+      "name": "bin",
+      "target": "usr/bin"
+    },
+    {
+      "name": "etc/alternatives/awk",
+      "target": "/usr/bin/mawk"
+    },
+    {
+      "name": "etc/alternatives/nawk",
+      "target": "/usr/bin/mawk"
+    },
+    {
+      "name": "etc/alternatives/pager",
+      "target": "/bin/more"
+    },
+    {
+      "name": "etc/alternatives/rmt",
+      "target": "/usr/sbin/rmt-tar"
+    },
+    {
+      "name": "etc/alternatives/which",
+      "target": "/usr/bin/which.debianutils"
+    },
+    {
+      "name": "etc/os-release",
+      "target": "../usr/lib/os-release"
+    },
+    {
+      "name": "etc/rcS.d/S01procps",
+      "target": "../init.d/procps"
+    },
+    {
+      "name": "etc/rmt",
+      "target": "/usr/sbin/rmt"
+    },
+    {
+      "name": "lib",
+      "target": "usr/lib"
+    },
+    {
+      "name": "lib64",
+      "target": "usr/lib64"
+    },
+    {
+      "name": "sbin",
+      "target": "usr/sbin"
+    },
+    {
+      "name": "usr/bin/awk",
+      "target": "/etc/alternatives/awk"
+    },
+    {
+      "name": "usr/bin/captoinfo",
+      "target": "tic"
+    },
+    {
+      "name": "usr/bin/dnsdomainname",
+      "target": "hostname"
+    },
+    {
+      "name": "usr/bin/domainname",
+      "target": "hostname"
+    },
+    {
+      "name": "usr/bin/i386",
+      "target": "setarch"
+    },
+    {
+      "name": "usr/bin/infotocap",
+      "target": "tic"
+    },
+    {
+      "name": "usr/bin/lastb",
+      "target": "last"
+    },
+    {
+      "name": "usr/bin/ld.so",
+      "target": "../lib64/ld-linux-x86-64.so.2"
+    },
+    {
+      "name": "usr/bin/linux32",
+      "target": "setarch"
+    },
+    {
+      "name": "usr/bin/linux64",
+      "target": "setarch"
+    },
+    {
+      "name": "usr/bin/md5sum.textutils",
+      "target": "md5sum"
+    },
+    {
+      "name": "usr/bin/nawk",
+      "target": "/etc/alternatives/nawk"
+    },
+    {
+      "name": "usr/bin/nisdomainname",
+      "target": "hostname"
+    },
+    {
+      "name": "usr/bin/pager",
+      "target": "/etc/alternatives/pager"
+    },
+    {
+      "name": "usr/bin/pidof",
+      "target": "../sbin/killall5"
+    },
+    {
+      "name": "usr/bin/pkill",
+      "target": "pgrep"
+    },
+    {
+      "name": "usr/bin/rbash",
+      "target": "bash"
+    },
+    {
+      "name": "usr/bin/reset",
+      "target": "tset"
+    },
+    {
+      "name": "usr/bin/sg",
+      "target": "newgrp"
+    },
+    {
+      "name": "usr/bin/sh",
+      "target": "dash"
+    },
+    {
+      "name": "usr/bin/snice",
+      "target": "skill"
+    },
+    {
+      "name": "usr/bin/which",
+      "target": "/etc/alternatives/which"
+    },
+    {
+      "name": "usr/bin/x86_64",
+      "target": "setarch"
+    },
+    {
+      "name": "usr/bin/ypdomainname",
+      "target": "hostname"
+    },
+    {
+      "name": "usr/lib64/ld-linux-x86-64.so.2",
+      "target": "../lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+    },
+    {
+      "name": "usr/local/man",
+      "target": "share/man"
+    },
+    {
+      "name": "usr/sbin/cpgr",
+      "target": "cppw"
+    },
+    {
+      "name": "usr/sbin/e2label",
+      "target": "tune2fs"
+    },
+    {
+      "name": "usr/sbin/e2mmpstatus",
+      "target": "dumpe2fs"
+    },
+    {
+      "name": "usr/sbin/fsck.ext2",
+      "target": "e2fsck"
+    },
+    {
+      "name": "usr/sbin/fsck.ext3",
+      "target": "e2fsck"
+    },
+    {
+      "name": "usr/sbin/fsck.ext4",
+      "target": "e2fsck"
+    },
+    {
+      "name": "usr/sbin/getty",
+      "target": "agetty"
+    },
+    {
+      "name": "usr/sbin/mkfs.ext2",
+      "target": "mke2fs"
+    },
+    {
+      "name": "usr/sbin/mkfs.ext3",
+      "target": "mke2fs"
+    },
+    {
+      "name": "usr/sbin/mkfs.ext4",
+      "target": "mke2fs"
+    },
+    {
+      "name": "usr/sbin/rmt",
+      "target": "/etc/alternatives/rmt"
+    },
+    {
+      "name": "usr/sbin/vigr",
+      "target": "vipw"
+    },
+    {
+      "name": "var/lock",
+      "target": "/run/lock"
+    },
+    {
+      "name": "var/run",
+      "target": "/run"
+    },
+    {
+      "name": "var/spool/mail",
+      "target": "../mail"
+    }
+  ],
+  "end_utc": "2026-12-18T04:54:50Z"
+}

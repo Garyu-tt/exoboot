@@ -1,0 +1,11 @@
+{
+  "pid": 2168630,
+  "utc": "2026-12-18T04:00:45Z",
+  "image": {
+    "file": "initramfs-p1-alpine-3.25.1-x86_64.cpio.gz",
+    "bytes": 3834349,
+    "sha256": "52e334f772f384a4e24788145b75d37636f248da0d7cc761cbaec48f999c84bd"
+  },
+  "nonce": "257a604bd141a8620188ca8c9b4e96f5",
+  "disk_before_sha256": "aa09d16805e6f39f58965c0af3e2cb3020889d4eb0e27cbc72c20ae1fd30d44c"
+}

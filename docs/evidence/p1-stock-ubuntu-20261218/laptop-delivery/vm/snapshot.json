@@ -1,0 +1,40 @@
+{
+  "final_source_identities": {
+    "image": {
+      "identity_matches_before": true,
+      "current": {
+        "st_dev": 2048,
+        "st_ino": 8068964,
+        "st_mode": 33152,
+        "st_size": 3221225472,
+        "st_mtime_ns": 1797575020996721700,
+        "st_ctime_ns": 1797575020996721700
+      }
+    },
+    "kernel": {
+      "identity_matches_before": true,
+      "current": {
+        "st_dev": 2048,
+        "st_ino": 8068836,
+        "st_mode": 33152,
+        "st_size": 15128968,
+        "st_mtime_ns": 1794357836000000000,
+        "st_ctime_ns": 1797574857272466000
+      }
+    },
+    "initrd": {
+      "identity_matches_before": true,
+      "current": {
+        "st_dev": 2048,
+        "st_ino": 8068841,
+        "st_mode": 33188,
+        "st_size": 19657493,
+        "st_mtime_ns": 1797574724956289300,
+        "st_ctime_ns": 1797574857296466000
+      }
+    }
+  },
+  "python": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]",
+  "zlib_compile_version": "1.3.1",
+  "zlib_runtime_version": "1.3.1"
+}

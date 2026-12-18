@@ -1,0 +1,10 @@
+[
+  "python3",
+  "/srv/mirbi/memory/projects/p1-a6a743/native-network-preparation-03/prepare-native-network-tools.py",
+  "--verification-root",
+  "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-rootfs-01/rootfs",
+  "--keyring",
+  "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-rootfs-01/rootfs/usr/share/keyrings/ubuntu-archive-keyring.gpg",
+  "--output",
+  "/srv/mirbi/memory/projects/p1-a6a743/native-network-preparation-03/prepared"
+]

@@ -1,0 +1,6 @@
+{
+  "pid": 2242733,
+  "source": "/srv/mirbi/memory/projects/p1-a6a743/alpine-rootfs-05-block/run-qemu-p1-block-seabios.py",
+  "change": "Use alternate documented compatible SeaBIOS firmware after qboot produced no guest serial; fix expected readback marker layout to actual unchanged script",
+  "start_utc": "2026-12-18T04:12:30Z"
+}

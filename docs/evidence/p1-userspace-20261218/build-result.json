@@ -1,0 +1,193 @@
+{
+  "schema": "p1-dynamic-userspace-build-v1",
+  "result": "PASS",
+  "steps": [
+    {
+      "name": "musl-configure",
+      "command": [
+        "./configure",
+        "--prefix=/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/musl-prefix",
+        "--syslibdir=/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/musl-prefix/lib",
+        "--enable-shared",
+        "--enable-wrapper=gcc",
+        "CC=/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/bin/cc",
+        "CFLAGS=-O2 -fno-tree-vectorize -fno-tree-slp-vectorize"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/sources/musl-1.2.5",
+      "exit_code": 0,
+      "seconds": 1.122,
+      "log": {
+        "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/musl-configure.log",
+        "bytes": 3821,
+        "sha256": "6e2376a1def1b14e53edf456eaaffcb097340d2f9965b7c4608844f529fd5031"
+      }
+    },
+    {
+      "name": "musl-build",
+      "command": [
+        "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/tools/usr/bin/make",
+        "-j2"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/sources/musl-1.2.5",
+      "exit_code": 0,
+      "seconds": 27.79,
+      "log": {
+        "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/musl-build.log",
+        "bytes": 1428624,
+        "sha256": "26315d5fe757f59d8a317c857015dd95959dd0b80669abe7196315bc2c8fbd44"
+      }
+    },
+    {
+      "name": "musl-stage",
+      "command": [
+        "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/tools/usr/bin/make",
+        "install"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/sources/musl-1.2.5",
+      "exit_code": 0,
+      "seconds": 1.972,
+      "log": {
+        "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/musl-stage.log",
+        "bytes": 39590,
+        "sha256": "4b126505e6ef922c98a6425658b9d346e300162ece9303890c954c27d606a482"
+      }
+    },
+    {
+      "name": "probe-build",
+      "command": [
+        "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/musl-prefix/bin/musl-gcc",
+        "-O2",
+        "-fno-tree-vectorize",
+        "-fno-tree-slp-vectorize",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-Wl,--dynamic-linker=/lib/ld-musl-x86_64.so.1",
+        "-o",
+        "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/p1-userspace",
+        "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-src/userspace_probe.c"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2",
+      "exit_code": 0,
+      "seconds": 0.167,
+      "log": {
+        "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/probe-build.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "probe-readelf",
+      "command": [
+        "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/bin/readelf",
+        "-h",
+        "-l",
+        "-d",
+        "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/p1-userspace"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2",
+      "exit_code": 0,
+      "seconds": 0.006,
+      "log": {
+        "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/probe-readelf.log",
+        "bytes": 4290,
+        "sha256": "71e107a359f1e92781506632dbc253c798b1fa5d2cf6d15188be48ac676031dc"
+      }
+    },
+    {
+      "name": "native-host-smoke",
+      "command": [
+        "/usr/sbin/chroot",
+        "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/host-root",
+        "/usr/bin/p1-userspace"
+      ],
+      "cwd": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2",
+      "exit_code": 0,
+      "seconds": 0.009,
+      "log": {
+        "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/native-host-smoke.log",
+        "bytes": 287,
+        "sha256": "98af0b9c964a0496df91749eaba0ac663f56bc874fd45d1cb9b053ab11972e85"
+      }
+    }
+  ],
+  "physical_execution": false,
+  "guest_execution": false,
+  "system_install": false,
+  "network_download": false,
+  "flags": "-O2 -fno-tree-vectorize -fno-tree-slp-vectorize",
+  "inputs": {
+    "musl_archive": {
+      "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492/sources/musl-1.2.5.tar.gz",
+      "bytes": 1080786,
+      "sha256": "a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4"
+    },
+    "busybox": {
+      "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-repro-95a3/busybox-x86_64-musl",
+      "bytes": 214824,
+      "sha256": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333"
+    },
+    "cc": {
+      "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/bin/cc",
+      "bytes": 302,
+      "sha256": "b52e2ec908f9cc64e0412b2ce0da3d5501d2244c8c30886b5a2ba30c711d1b2f"
+    },
+    "make": {
+      "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/tools/usr/bin/make",
+      "bytes": 278448,
+      "sha256": "8a229baf64671988cfb5af43ba3070c6ce7214cf32bcf96155115559d1466fa7"
+    },
+    "probe_source": {
+      "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-src/userspace_probe.c",
+      "bytes": 6311,
+      "sha256": "db5afcac1fdf5274def773c81af0b8dc243cddb360c4944522e494ed40151a30"
+    }
+  },
+  "compiler": {
+    "path": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/bin/x86_64-linux-gnu-gcc-14",
+    "bytes": 1162264,
+    "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+  },
+  "chroot": {
+    "path": "/usr/sbin/chroot",
+    "bytes": 51624,
+    "sha256": "019aa72e5412a6b0efdd6d94135acbc15ffbd37f7a5fb5ac47a9ef1c515c6c3e"
+  },
+  "recipe": {
+    "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-src/build-userspace-probe-r2.py",
+    "bytes": 14728,
+    "sha256": "5676173825ef1408d56ab1f6c99142275b4abbe3c8c2a522e176e164bc84eaa1"
+  },
+  "environment": {
+    "PATH": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/tools/usr/bin:/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/bin:/usr/bin:/bin",
+    "LD_LIBRARY_PATH": "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu",
+    "SOURCE_DATE_EPOCH": "1735689600",
+    "LC_ALL": "C"
+  },
+  "outputs": {
+    "probe": {
+      "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/p1-userspace",
+      "bytes": 17064,
+      "sha256": "e3ea380e8ec6cef54ca4eb43456fc3b53cbb72faf6e99f2d851ac7f0934b186a"
+    },
+    "libc": {
+      "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/musl-prefix/lib/libc.so",
+      "bytes": 842936,
+      "sha256": "b3cd9ba94264832655f7a9001dbedb016066b757049b4220f40d16103b64bc23"
+    },
+    "image": {
+      "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/initramfs/initramfs-p1-userspace.cpio.gz",
+      "bytes": 587187,
+      "sha256": "c508233d6ca2400c98e4a61b8cae39463b35d4a9a6b1ff3ae8e39ea99c517940"
+    },
+    "manifest": {
+      "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p1-userspace-a6a743-r2/initramfs/manifest.json",
+      "bytes": 7166,
+      "sha256": "8eb1638832ed4c6961d08491841d8284abd496d7475d77dadcf62218058ec850"
+    }
+  },
+  "native_host_smoke": true,
+  "elapsed_seconds": 32.345
+}

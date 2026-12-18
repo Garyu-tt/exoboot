@@ -1,0 +1,129 @@
+{
+  "schema": "p1-stock-ubuntu-desktop-disk-v1",
+  "start_utc": "2026-12-18T06:20:57.248749+00:00",
+  "recipe_sha256": "24670d95caf6c14444e7eb4512e1a4fb1005469135370c8775cbaeacb3603324",
+  "source_rootfs": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-01/rootfs",
+  "completion_receipt_sha256": "cdbd1eb30d9618bb5a4879bec0305ec872676c9eeea366d816c319f0c10853e6",
+  "guest_source_patches": [],
+  "host_mounts": [],
+  "physical_operations": false,
+  "disk_bytes": 3221225472,
+  "filesystem_uuid": "8f40a6a7-43c6-40df-8fe1-000000000002",
+  "steps": [
+    {
+      "argv": [
+        "/usr/bin/cp",
+        "-a",
+        "--reflink=auto",
+        "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-01/rootfs",
+        "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/rootfs"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 21.463252511108294,
+      "stdout": "step-00.stdout",
+      "stderr": "step-00.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/sbin/mke2fs",
+        "-t",
+        "ext4",
+        "-F",
+        "-b",
+        "4096",
+        "-m",
+        "0",
+        "-U",
+        "8f40a6a7-43c6-40df-8fe1-000000000002",
+        "-L",
+        "P1_UBUNTU",
+        "-E",
+        "lazy_itable_init=0,lazy_journal_init=0",
+        "-d",
+        "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/rootfs",
+        "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/ubuntu-desktop.ext4"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 142.04288892890327,
+      "stdout": "step-01.stdout",
+      "stderr": "step-01.stderr",
+      "stdout_sha256": "9a8cdb7cecfc32f3aeee7593d70a41ad25aff788eda9979ea1b62c799fe980c2",
+      "stderr_sha256": "6ce7960c36ed800a70a2d0233b96242a78e4a56d9e4eedd40a22c92e5eca5ab6"
+    },
+    {
+      "argv": [
+        "/usr/sbin/e2fsck",
+        "-f",
+        "-n",
+        "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/ubuntu-desktop.ext4"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.21508615789934993,
+      "stdout": "step-02.stdout",
+      "stderr": "step-02.stderr",
+      "stdout_sha256": "91bc87a8f384d13ee015e06f2a601e055dffb77c4597b6667ff61ef2ecbd52e7",
+      "stderr_sha256": "96fac6afa97813cc34940ffdb2c15ab0880c3e7f858ba3c9c10648baa097b948"
+    }
+  ],
+  "configuration": [
+    {
+      "path": "etc/hostname",
+      "before_sha256": "4796631793e89e4d6b5b2037536ee5aa85ed7a4168b139ecdaee6a4a55b03468",
+      "after_sha256": "e93382cdb4bb2e336f0b1cebe2db109ae58d39bbb81ace626d478ef41f5522bd",
+      "content": "skrillex-ubuntu\n"
+    },
+    {
+      "path": "etc/fstab",
+      "before_sha256": "a6b093c9916c6c54e5d634d3689f1a0132e14cce0b8e50ff445da8e85acfbd17",
+      "after_sha256": "3e3141a847865feb7259fa72b8546f13591485ef6165f61864be509b8762b65f",
+      "content": "UUID=8f40a6a7-43c6-40df-8fe1-000000000002 / ext4 defaults 0 1\n"
+    },
+    {
+      "path": "etc/machine-id",
+      "before_sha256": "66c7044ccdbafea0a1577cfa912b625fbca4e4542db858da8d79e5a65dfcf2e0",
+      "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "content": ""
+    },
+    {
+      "path": "etc/resolv.conf",
+      "before_sha256": "44c9dd65fdd0b421fa1ff90a4217cdaeda7a7a1ae37742600f10674e7b158b17",
+      "after_sha256": "cc002ee0eb2e8702c97d16f4ce628841cd5fe10195875a075432e92248741424",
+      "content": "nameserver 10.0.2.3\n"
+    },
+    {
+      "path": "etc/systemd/network/80-virtio.network",
+      "before_sha256": null,
+      "after_sha256": "229b587cef1c6ed8609f170d273f098d89807f23863fa10a2ff28d7785e1cd51",
+      "content": "[Match]\nDriver=virtio_net\n\n[Network]\nDHCP=ipv4\nIPv6AcceptRA=no\n"
+    },
+    {
+      "path": "etc/systemd/system/serial-getty@ttyS0.service.d/10-p1-console.conf",
+      "before_sha256": null,
+      "after_sha256": "b2876d6547252db3bf6ff8a35eee8b32c316bed3380ec8817d0da5b7d2476518",
+      "content": "[Service]\nExecStart=\nExecStart=-/sbin/agetty --autologin root --noclear --keep-baud 115200,57600,38400,9600 - $TERM\n"
+    },
+    {
+      "path": "etc/systemd/system/multi-user.target.wants/systemd-networkd.service",
+      "symlink": "/usr/lib/systemd/system/systemd-networkd.service"
+    }
+  ],
+  "source_dpkg_state_unchanged": true,
+  "kernel": {
+    "path": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/rootfs/boot/vmlinuz-6.8.0-151-generic",
+    "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+  },
+  "initrd": {
+    "path": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/rootfs/boot/initrd.img-6.8.0-151-generic",
+    "bytes": 19657493,
+    "sha256": "6877e6f862d7812c061b192add26ac849f6bd8ed00d15eececda9ba590d35863"
+  },
+  "image": {
+    "path": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/ubuntu-desktop.ext4",
+    "bytes": 3221225472,
+    "sha256": "32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202"
+  },
+  "status": "STOCK_DESKTOP_DISK_PREPARED",
+  "end_utc": "2026-12-18T06:23:53.993274+00:00"
+}

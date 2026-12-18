@@ -1,0 +1,28 @@
+debconf: delaying package configuration, since apt-utils is not installed
+E: Can not write log (Is /dev/pts mounted?) - posix_openpt (2: No such file or directory)
+Your console font configuration will be updated the next time your system
+boots. If you want to update it now, run 'setupcon' from a virtual console.
+update-initramfs: deferring update (trigger activated)
+/proc/ is not mounted. This is not a supported mode of operation. Please fix
+your invocation environment to mount /proc/ and /sys/ properly. Proceeding anyway.
+Your mileage may vary.
+Created symlink /etc/systemd/user/timers.target.wants/launchpadlib-cache-clean.timer -> /usr/lib/systemd/user/launchpadlib-cache-clean.timer.
+info: Selecting GID from range 100 to 999 ...
+info: Adding group `sddm' (GID 102) ...
+info: Selecting UID from range 100 to 999 ...
+
+info: Adding system user `sddm' (UID 102) ...
+info: Adding new user `sddm' (UID 102) with group `sddm' ...
+info: Creating home directory `/var/lib/sddm' ...
+usermod: no changes
+usermod: no changes
+/proc/ is not mounted. This is not a supported mode of operation. Please fix
+your invocation environment to mount /proc/ and /sys/ properly. Proceeding anyway.
+Your mileage may vary.
+Running in chroot, ignoring request.
+invoke-rc.d: policy-rc.d denied execution of reload.
+/proc/ is not mounted, but required for successful operation of systemd-tmpfiles. Please mount /proc/. Alternatively, consider using the --root= or --image= switches.
+/proc/ is not mounted. This is not a supported mode of operation. Please fix
+your invocation environment to mount /proc/ and /sys/ properly. Proceeding anyway.
+Your mileage may vary.
+W: No zstd in /usr/bin:/sbin:/bin, using gzip

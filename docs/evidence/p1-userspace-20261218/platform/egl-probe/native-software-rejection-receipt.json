@@ -1,0 +1,30 @@
+{
+  "purpose": "Negative validation: a real software EGLDevice must be rejected, never counted as hardware.",
+  "source_sha256": "0b59318cc25e1fe4ae95390864ef1a1b96c821e0cc13a8824c18b5fa34204680",
+  "binary_sha256": "7355c66fa3e0d1cab88d1681a04b96ef1b1933d87d5f5630c71ba19cfc2a570a",
+  "compile_command": [
+    "cc",
+    "-std=c11",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I",
+    "/workspace/scratch/a6a743c60dfe/egl-probe-validation/include",
+    "/workspace/scratch/a6a743c60dfe/exoboot-p1/tools/p1/host-egl-probe.c",
+    "-ldl",
+    "-o",
+    "/workspace/scratch/a6a743c60dfe/egl-probe-validation/host-egl-probe-native-v2"
+  ],
+  "compile_returncode": 0,
+  "run_returncode": 1,
+  "stdout_sha256": "6cc3aad3e33839ed047da5d3a9593da7578c9fd03228930eb4677c8f37a08b8b",
+  "stderr": "",
+  "renderer": [
+    {
+      "event": "gl_renderer",
+      "value": "llvmpipe (LLVM 19.1.7, 256 bits)"
+    }
+  ],
+  "physical_test_performed": false
+}

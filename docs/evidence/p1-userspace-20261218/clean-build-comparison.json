@@ -1,0 +1,31 @@
+{
+  "schema": "p1-userspace-build-comparison-v1",
+  "native_host_only": true,
+  "guest_execution": false,
+  "physical_execution": false,
+  "first_build_result": "FAIL",
+  "first_build_error": "FileNotFoundError(2, 'No such file or directory')",
+  "second_build_result": "PASS",
+  "outputs": {
+    "probe": {
+      "bytes": 17064,
+      "sha256": "e3ea380e8ec6cef54ca4eb43456fc3b53cbb72faf6e99f2d851ac7f0934b186a",
+      "equal": true
+    },
+    "libc": {
+      "bytes": 842936,
+      "sha256": "b3cd9ba94264832655f7a9001dbedb016066b757049b4220f40d16103b64bc23",
+      "equal": true
+    },
+    "image": {
+      "bytes": 587187,
+      "sha256": "c508233d6ca2400c98e4a61b8cae39463b35d4a9a6b1ff3ae8e39ea99c517940",
+      "equal": true
+    },
+    "manifest": {
+      "bytes": 7166,
+      "sha256": "8eb1638832ed4c6961d08491841d8284abd496d7475d77dadcf62218058ec850",
+      "equal": true
+    }
+  }
+}

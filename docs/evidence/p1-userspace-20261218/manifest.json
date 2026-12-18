@@ -1,0 +1,290 @@
+{
+  "schema": "p1-dynamic-userspace-image-v1",
+  "physical_execution": false,
+  "guest_execution": false,
+  "full_distribution": false,
+  "image": {
+    "name": "initramfs-p1-userspace.cpio.gz",
+    "bytes": 587187,
+    "sha256": "c508233d6ca2400c98e4a61b8cae39463b35d4a9a6b1ff3ae8e39ea99c517940"
+  },
+  "archive": {
+    "bytes": 1079808,
+    "sha256": "51705dcc01d4be659cd67dac374fa2eeeaf308c7466e7e3256bde08d0951b396"
+  },
+  "elf": {
+    "rescue_busybox": {
+      "type": "ET_EXEC",
+      "machine": "x86-64",
+      "interpreter": null,
+      "needed": [],
+      "entry": "0x417f87"
+    },
+    "probe": {
+      "type": "ET_DYN",
+      "machine": "x86-64",
+      "interpreter": "/lib/ld-musl-x86_64.so.1",
+      "needed": [
+        "libc.so"
+      ],
+      "entry": "0x18f0"
+    },
+    "libc": {
+      "type": "ET_DYN",
+      "machine": "x86-64",
+      "interpreter": null,
+      "needed": [],
+      "entry": "0x77e5a"
+    }
+  },
+  "entries": [
+    {
+      "name": "bin",
+      "mode": "040755",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "bin/busybox",
+      "mode": "100755",
+      "bytes": 214824,
+      "sha256": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "bin/cat",
+      "mode": "120777",
+      "bytes": 7,
+      "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "bin/cttyhack",
+      "mode": "120777",
+      "bytes": 7,
+      "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "bin/echo",
+      "mode": "120777",
+      "bytes": 7,
+      "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "bin/ls",
+      "mode": "120777",
+      "bytes": 7,
+      "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "bin/mkdir",
+      "mode": "120777",
+      "bytes": 7,
+      "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "bin/mount",
+      "mode": "120777",
+      "bytes": 7,
+      "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "bin/printf",
+      "mode": "120777",
+      "bytes": 7,
+      "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "bin/pwd",
+      "mode": "120777",
+      "bytes": 7,
+      "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "bin/setsid",
+      "mode": "120777",
+      "bytes": 7,
+      "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "bin/sh",
+      "mode": "120777",
+      "bytes": 7,
+      "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "bin/sleep",
+      "mode": "120777",
+      "bytes": 7,
+      "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "bin/uname",
+      "mode": "120777",
+      "bytes": 7,
+      "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "dev",
+      "mode": "040755",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "dev/console",
+      "mode": "020600",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "major": 5,
+      "minor": 1
+    },
+    {
+      "name": "dev/null",
+      "mode": "020666",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "major": 1,
+      "minor": 3
+    },
+    {
+      "name": "dev/pts",
+      "mode": "040755",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "dev/tty",
+      "mode": "020666",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "major": 5,
+      "minor": 0
+    },
+    {
+      "name": "dev/ttyS0",
+      "mode": "020600",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "major": 4,
+      "minor": 64
+    },
+    {
+      "name": "init",
+      "mode": "100755",
+      "bytes": 723,
+      "sha256": "bc2e7bc8a8a8609b3f0d5ecaea650bfb569e293eb8a432ca9db8a8c5c2ff7292",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "lib",
+      "mode": "040755",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "lib/ld-musl-x86_64.so.1",
+      "mode": "120777",
+      "bytes": 7,
+      "sha256": "c91f7f965cae8fff41bc8796733d20c1f405dcf9c92a03860655fea8ea9b4e4c",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "lib/libc.so",
+      "mode": "100755",
+      "bytes": 842936,
+      "sha256": "b3cd9ba94264832655f7a9001dbedb016066b757049b4220f40d16103b64bc23",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "proc",
+      "mode": "040755",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "root",
+      "mode": "040700",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "sys",
+      "mode": "040755",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "tmp",
+      "mode": "041777",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "usr",
+      "mode": "040755",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "usr/bin",
+      "mode": "040755",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "major": 0,
+      "minor": 0
+    },
+    {
+      "name": "usr/bin/p1-userspace",
+      "mode": "100755",
+      "bytes": 17064,
+      "sha256": "e3ea380e8ec6cef54ca4eb43456fc3b53cbb72faf6e99f2d851ac7f0934b186a",
+      "major": 0,
+      "minor": 0
+    }
+  ]
+}

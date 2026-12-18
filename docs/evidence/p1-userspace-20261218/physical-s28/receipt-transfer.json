@@ -1,0 +1,42 @@
+[
+  {
+    "name": "serial-01-p0-v1/received.bin",
+    "out": "console-before-reconnect.serial",
+    "offset": 922156,
+    "limit": 18704,
+    "total_bytes": 940860,
+    "sha256": "6d94b5eecbbe9a288cbf2ae4bbae02fce6a8694499073d6be1c6389995d5a0c3"
+  },
+  {
+    "name": "p1-s28-export-a6a743-v2/result.json",
+    "out": "export-result.json",
+    "offset": 0,
+    "limit": 100000,
+    "total_bytes": 7860,
+    "sha256": "c9c5373596e99d523f6d14ebb2bf5cf0c54511f23071823956c6e5a37b571d55"
+  },
+  {
+    "name": "p1-payloads-transfer-a6a743/manifest.json",
+    "out": "payload-transfer-manifest.json",
+    "offset": 0,
+    "limit": 100000,
+    "total_bytes": 637,
+    "sha256": "4ec77362456d5c2604264ee4e07c0fa44bf92452cf1d305d1cbb1584641a00ef"
+  },
+  {
+    "name": "p1-s28-export-a6a743/result.json",
+    "out": "failed-export-result.json",
+    "offset": 0,
+    "limit": 100000,
+    "total_bytes": 738,
+    "sha256": "394401f07f0b75428f037fdde67e1a3ec93d5e9edbf7fdd3bb751664701b1605"
+  },
+  {
+    "name": "serial-03-p1-a6a743/launch.json",
+    "out": "capture-reconnect-launch.json",
+    "offset": 0,
+    "limit": 100000,
+    "total_bytes": 269,
+    "sha256": "a33bf64a125fd0fd3b48c64e53a7de63a6ad12485fc1779ac497b009b00decbe"
+  }
+]

@@ -1,0 +1,164 @@
+{
+  "schema": "p1-physical-s29-independent-userspace-review-v1",
+  "reviewer": "userspace_probe agent; independent read-only review of parent-captured archive",
+  "reviewed_utc": "2026-12-18T05:09:00.098858+00:00",
+  "archive": {
+    "file": "sample-29-final.tgz",
+    "bytes": 66480,
+    "sha256": "c5e6e946768706fc7814ac60273e251bc87a5ff03f171dc3efc5ec2bbe3885c5"
+  },
+  "checks": {
+    "archive_exact": true,
+    "markers_ordered": true,
+    "before_prefix_valid": true,
+    "prewrite_prefix_valid": true,
+    "after_prefix_valid": true,
+    "observed_prompt_prefix_8368": true,
+    "prewrite_8396": true,
+    "command_and_nonce_match": true,
+    "runner_identity_match": true,
+    "delivery_only_not_ack_claim": true,
+    "fresh_complete_response_after_prewrite": true,
+    "framing_unique": true,
+    "elapsed_642_72": true,
+    "raw143_operator_stop_recorded": true,
+    "mount_snapshots_identical": true,
+    "actual_output_disk_hash": true,
+    "installed_packages_16": true,
+    "original_disk_recorded_unchanged": true,
+    "fresh_disk_input_matches": true,
+    "runtime_receipt_binding": true,
+    "known_diagnostic_kernel": true,
+    "known_unchanged_alpine05": true
+  },
+  "special_members_skipped": [
+    "sample-29/input"
+  ],
+  "archive_extracted_to_host_paths": false,
+  "physical_commands_sent_by_reviewer": false,
+  "marker_positions": {
+    "P1BLK-BEGIN:257a604bd141a8620188ca8c9b4e96f5": 6429,
+    "P1BLK-INPUT:257a604bd141a8620188ca8c9b4e96f5 value=197": 6587,
+    "P1BLK-READBACK:257a604bd141a8620188ca8c9b4e96f5\n610\n": 7026,
+    "f914a3811284ffbf907a3ecc99897e430c8f401b200c67643561f3cff73e50ea  /mnt/p1/result-257a604bd141a8620188ca8c9b4e96f5.txt": 7078,
+    "P1BLK-END:257a604bd141a8620188ca8c9b4e96f5": 7271,
+    "P1:ALPINE block-exit=0": 7314,
+    "P1:ALPINE release-exit=0": 7418,
+    "P1:ALPINE uname-exit=0": 7472,
+    "apk-tools 3.0.12-r0, compiled for x86_64.": 7523,
+    "P1:ALPINE apk-version-exit=0": 7565,
+    "P1:ALPINE installed-packages-exit=0": 8057,
+    "P1:ALPINE local-userspace PASS": 8093,
+    "skrillex-alpine#": 8191
+  },
+  "packages": [
+    "alpine-baselayout",
+    "alpine-baselayout-data",
+    "alpine-keys",
+    "alpine-release",
+    "apk-tools",
+    "busybox",
+    "busybox-binsh",
+    "ca-certificates-bundle",
+    "libapk",
+    "libcrypto3",
+    "libssl3",
+    "musl",
+    "musl-utils",
+    "scanelf",
+    "ssl_client",
+    "zlib"
+  ],
+  "delivery_prefix_checks": {
+    "before": {
+      "bytes": 8368,
+      "sha256": "666b1578eb9f40357305e00282675840c4eef8564a6d1dc0415cc162fc460014",
+      "matches_receipt": true,
+      "exact_final_prefix": true
+    },
+    "prewrite": {
+      "bytes": 8396,
+      "sha256": "9c092fe61ddc6585bc3fd0c2e3f90ef71611603c3c49e1ecdd249546a25dda31",
+      "matches_receipt": true,
+      "exact_final_prefix": true
+    },
+    "after": {
+      "bytes": 8396,
+      "sha256": "9c092fe61ddc6585bc3fd0c2e3f90ef71611603c3c49e1ecdd249546a25dda31",
+      "matches_receipt": true,
+      "exact_final_prefix": true
+    }
+  },
+  "fresh_nonce": "986cc4d775463064250096d6c9b683a3",
+  "raw_status": 143,
+  "termination": "Recorded operator SIGTERM after observed acknowledgement; not successful process exit",
+  "uptime_start": "22454.03",
+  "uptime_end": "23096.75",
+  "elapsed_uptime_seconds": "642.72",
+  "input_sha256_receipt": {
+    "/run/p0/p1-a6a743/s29/ld16-12c7a27": "ded18134789a6906cbdbab64718d4b67a54c2307e63c9142b8b340c168930197",
+    "/run/p0/p1-a6a743/s29/bzImage-p1-6.12.117": "de3590204d4c20df8b56aed4d4d01b9aa2d83bc467e250d3e59d770a383d0e59",
+    "/run/p0/p1-a6a743/s29/initramfs-p1-alpine-block.cpio.gz": "52e334f772f384a4e24788145b75d37636f248da0d7cc761cbaec48f999c84bd",
+    "/run/p0/p1-a6a743/s29/virtio-block-original.ext4": "aa09d16805e6f39f58965c0af3e2cb3020889d4eb0e27cbc72c20ae1fd30d44c",
+    "/run/p0/sample-29/virtio-block.ext4": "aa09d16805e6f39f58965c0af3e2cb3020889d4eb0e27cbc72c20ae1fd30d44c"
+  },
+  "output_sha256_receipt": {
+    "/run/p0/p1-a6a743/s29/virtio-block-original.ext4": "aa09d16805e6f39f58965c0af3e2cb3020889d4eb0e27cbc72c20ae1fd30d44c",
+    "/run/p0/sample-29/virtio-block.ext4": "542942e2cc9bc29dca814f71f75bb2ef5cafa05c0f1a4438158d401bedd97def"
+  },
+  "actual_disk_sha256": "542942e2cc9bc29dca814f71f75bb2ef5cafa05c0f1a4438158d401bedd97def",
+  "serial": {
+    "bytes": 8735,
+    "sha256": "c51b31adf08b216097f21cc677383ac313b8cc55d015f470eee7b70939801e99"
+  },
+  "runner": {
+    "bytes": 273484,
+    "sha256": "ac0e2b19b8b0489e98dcaf21a59b91a1cd9092099e62c1775a8aa21f6439ac09",
+    "last_periodic_progress": {
+      "retired": 376358292,
+      "calls": 116783,
+      "rip": "ffffffff812e6033"
+    },
+    "final_retirement_count_present": false
+  },
+  "scope": "Actual captured native physical S29: original Alpine dynamic userspace, local APK database, standard VirtIO ext4 IO and fresh interactive response with custom diagnostic Linux kernel. Stock Ubuntu kernel, network, GPU and KDE are separate gates.",
+  "independent_read_only_filesystem_checks": {
+    "utc": "2026-12-18T05:07:57.305882+00:00",
+    "source_archive_sha256": "c5e6e946768706fc7814ac60273e251bc87a5ff03f171dc3efc5ec2bbe3885c5",
+    "disk_sha256_before": "542942e2cc9bc29dca814f71f75bb2ef5cafa05c0f1a4438158d401bedd97def",
+    "disk_sha256_after": "542942e2cc9bc29dca814f71f75bb2ef5cafa05c0f1a4438158d401bedd97def",
+    "no_host_mount": true,
+    "physical_commands_sent": false,
+    "checks": [
+      {
+        "command": [
+          "/usr/sbin/debugfs",
+          "-R",
+          "cat /result-257a604bd141a8620188ca8c9b4e96f5.txt",
+          "/srv/mirbi/memory/projects/p1-a6a743/s29-independent-userspace-review/virtio-block.ext4"
+        ],
+        "tool_sha256": "deb37b9515718738f369dfe0546a50a74fdd7d5837046adac272ef6a3381ccee",
+        "exit_code": 0,
+        "stdout": "610\n",
+        "stderr": "debugfs 1.47.2 (1-Jan-2025)\n",
+        "stdout_sha256": "f914a3811284ffbf907a3ecc99897e430c8f401b200c67643561f3cff73e50ea"
+      },
+      {
+        "command": [
+          "/usr/sbin/e2fsck",
+          "-f",
+          "-n",
+          "/srv/mirbi/memory/projects/p1-a6a743/s29-independent-userspace-review/virtio-block.ext4"
+        ],
+        "tool_sha256": "be1f2c99e0dc73640cffb549da5f3f4b15da0f89e7334c6730feb69eff784571",
+        "exit_code": 0,
+        "stdout": "Pass 1: Checking inodes, blocks, and sizes\nPass 2: Checking directory structure\nPass 3: Checking directory connectivity\nPass 4: Checking reference counts\nPass 5: Checking group summary information\nP1BLOCK: 15/4096 files (6.7% non-contiguous), 1326/4096 blocks\n",
+        "stderr": "e2fsck 1.47.2 (1-Jan-2025)\n",
+        "stdout_sha256": "0a80860fd60312ab13ce056885418bfef34acabec3733bde3e9026af1855e345"
+      }
+    ],
+    "readback_exact_610": true,
+    "fsck_clean": true
+  },
+  "pass": true
+}

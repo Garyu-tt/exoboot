@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "C:\Users\mIrbI\Documents\Exoboot-Skrillex-Continuation\cab492c50379\p0\p1-stock-ubuntu-desktop-a6a743-v1\receive_windows.py.partial", line 166, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "C:\Users\mIrbI\Documents\Exoboot-Skrillex-Continuation\cab492c50379\p0\p1-stock-ubuntu-desktop-a6a743-v1\receive_windows.py.partial", line 161, in main
+    worker(args.directory.resolve(), args.manifest_sha, args.manifest_bytes)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mIrbI\Documents\Exoboot-Skrillex-Continuation\cab492c50379\p0\p1-stock-ubuntu-desktop-a6a743-v1\receive_windows.py.partial", line 62, in worker
+    checked_manifest = verify(manifest_path, manifest_bytes, manifest_sha)
+  File "C:\Users\mIrbI\Documents\Exoboot-Skrillex-Continuation\cab492c50379\p0\p1-stock-ubuntu-desktop-a6a743-v1\receive_windows.py.partial", line 44, in verify
+    raise RuntimeError("File changed while opening")
+RuntimeError: File changed while opening

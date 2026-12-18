@@ -1,0 +1,9 @@
+{
+  "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/host-virgl-probe-arm64-addon.tar.gz",
+  "bytes": 679012,
+  "sha256": "e355bb470cd702502bb117bd907ab3a863da8310684180feda7bbe1c09d7013f",
+  "manifest_sha256": "b3a19ac28524ccdde20dd3fbfa3cc38fdc159139179967923ae0306074ba1f87",
+  "source_sha256": "7a791c75cba06085c728a99e67701edd943f19556da279a5154cfa6d8fd890c3",
+  "binary_sha256": "8616ba09cadd70ef6eea63ab9991dfeaa571342979a03c3dde5c114fd18fd19f",
+  "physical_test_performed": false
+}

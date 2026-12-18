@@ -1,0 +1,10 @@
+{
+  "archive": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/native-presenter-arm64-addon.tar.gz",
+  "bytes": 248986,
+  "sha256": "757566d1e2b153d0529bf7aecaf6062f603be0371024df411866b49ff91e1764",
+  "binary_bytes": 156864,
+  "binary_sha256": "436a1695bebdce20d1e056850947ecda86be7f8e86a52528ddd3989fb456297f",
+  "source_archive_sha256": "4ed44b7830199d64cf7de621825ddb76fa548a07804b24aa485e83a9a21f9e79",
+  "manifest_sha256": "a855317b369ccd72fc43dd417a75252375842078001347a506b5ab208b96e0f5",
+  "physical_execution": false
+}

@@ -1,0 +1,1 @@
+{"phase": "prepare", "command": ["/usr/bin/python3", "/srv/mirbi/memory/projects/p1-a6a743/stock-desktop-delivery-01/prepare.py"], "wall_bound_seconds": 1200, "start_utc": "2026-12-18T07:45:07.837762+00:00", "supervisor_pid": 365709, "child_pid": 365710, "exit_code": 0, "timed_out": false, "end_utc": "2026-12-18T07:46:15.492648+00:00", "elapsed_seconds": 67.65487869689241}

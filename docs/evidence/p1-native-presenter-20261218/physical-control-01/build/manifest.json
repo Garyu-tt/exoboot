@@ -1,0 +1,1073 @@
+{
+  "schema": "p1-native-virgl-presenter-probe-arm64-v1",
+  "source": {
+    "schema": "p1-native-presenter-source-v1",
+    "repositories": {
+      "exoboot": {
+        "commit": "9729df83e91bdc47b9249664c54dd78325705ac2",
+        "tree": "d507a287776c89683b9da02dc336374787d9dfe3"
+      },
+      "skrillex": {
+        "commit": "f1d2d97363885e582d1126d14bf8ad444925d2f2",
+        "tree": "1ea4ca22d0027d28f53a607842a24ae6bcab8cd9"
+      }
+    },
+    "immutable_git_objects_only": true,
+    "files": [
+      {
+        "path": "exoboot/tools/p1/build_native_virgl_presenter_probe.py",
+        "bytes": 11838,
+        "sha256": "bc25b529ff55cd885a0560c411990989cc847c5f30664960bf40308a1350179b",
+        "git_blob": "782252e9d48469f1df779eccc1daad6c5b03fdc0"
+      },
+      {
+        "path": "exoboot/tools/p1/export_native_presenter_probe_sources.py",
+        "bytes": 3186,
+        "sha256": "73411570efb4b8a07ed2b9fb4499d68ca28a1268a92596a86c004d147d32cfa8",
+        "git_blob": "614d97e0031526b94ada23ba7c7addeb5b62c536"
+      },
+      {
+        "path": "exoboot/tools/p1/native-output-device.c",
+        "bytes": 1732,
+        "sha256": "31755704c2a19267a3049e17520bdf5644f0e7b5c7748244c8149cfd003c216e",
+        "git_blob": "c47f49923d767c6a0d048b66d9f10040a017c561"
+      },
+      {
+        "path": "exoboot/tools/p1/native-output-device.h",
+        "bytes": 774,
+        "sha256": "e94b4d981a91c8d152c5084edf4c6a165b8c5c72736ddea5f47193d6c69a5726",
+        "git_blob": "0bf1e98d59cd2b3387f9c6e462b5dcbbc0dbcdb5"
+      },
+      {
+        "path": "exoboot/tools/p1/native-presenter-geometry.c",
+        "bytes": 2285,
+        "sha256": "c321a904f7df5f2b483acf6aed464e7f043bbf28efc23b783356446313c29976",
+        "git_blob": "f1fb94b088b1012f71382920cec8a28263377d96"
+      },
+      {
+        "path": "exoboot/tools/p1/native-presenter-geometry.h",
+        "bytes": 1150,
+        "sha256": "170c9de19520762958f5b1ace081dd05a7d4aadd69aa959294be47eaf7ff6df2",
+        "git_blob": "2087357f18ad9722ce3b50abcbbd21634b6cd94e"
+      },
+      {
+        "path": "exoboot/tools/p1/native-virgl-presenter-probe.c",
+        "bytes": 19947,
+        "sha256": "fd900b1b8b7bf986cf081bd5eb5d404c31a6d26f60651d89bc30a66f79b16089",
+        "git_blob": "3ead5b4433e83be9f62c8c1d311e44240919a552"
+      },
+      {
+        "path": "exoboot/tools/p1/native-virgl-presenter.c",
+        "bytes": 20102,
+        "sha256": "1698acfbfd0938e9bff436190dba264a8e22e71f6e953bee09ebb3275216b1f0",
+        "git_blob": "66db29aa7e56231efc3d2781a5dd6ecea3d66920"
+      },
+      {
+        "path": "exoboot/tools/p1/native-virgl-presenter.h",
+        "bytes": 1269,
+        "sha256": "280aa204bb96528b6fdcd40b4c25fe7ed5b32aa71c6644f36172e3e894eff8bf",
+        "git_blob": "8bcd0b3f278658505baca14d996eba6bc30c9fce"
+      },
+      {
+        "path": "skrillex/include/skrillex/aarch64_emit.h",
+        "bytes": 2989,
+        "sha256": "b384960dc4ccfca2a4c65e54b6c92360ab2f1df9b1e69008900a970f668d81ea",
+        "git_blob": "1ee79af6dd852894dd16660454ca89490cf45afe"
+      },
+      {
+        "path": "skrillex/include/skrillex/block_cache.h",
+        "bytes": 5315,
+        "sha256": "839e7cab5ce4c7ffd44282571eeb84823c58a25efdfef64ae6345382a4a8b515",
+        "git_blob": "2cc4a39192f25016fb962733af51de28fbdd66f4"
+      },
+      {
+        "path": "skrillex/include/skrillex/elf64_image.h",
+        "bytes": 3380,
+        "sha256": "8ca39b899ec45a668fa1dc6cd1c2722340bb87ea5fcf3cfc251e4c723e98bbe8",
+        "git_blob": "c4af8bd5d5a95a5dbe7afe4b307968fb94425cf4"
+      },
+      {
+        "path": "skrillex/include/skrillex/exoboot_handoff.h",
+        "bytes": 481,
+        "sha256": "1eb5c414eb8d99d341def2149fe6c5b4dedef0b564b92df5465b4cbfd515d74b",
+        "git_blob": "ab8f6b379e6eb2904142bfaa2a75ee5c7d000cb5"
+      },
+      {
+        "path": "skrillex/include/skrillex/exoboot_machine_draft.h",
+        "bytes": 8422,
+        "sha256": "48dd57442368b47952decea3b50fe7e610ce8c60c1ce339599ce84d96d440262",
+        "git_blob": "96ed890d4623ddb4f98447674c860afe8e4ba9b9"
+      },
+      {
+        "path": "skrillex/include/skrillex/exoboot_p0_witness.h",
+        "bytes": 1981,
+        "sha256": "4ef9017c56cd6c608389507a0259597b232db8fa9e315458d7b09f13a7fa506b",
+        "git_blob": "5a1345260bf738a2937114829db51cf200be7d7c"
+      },
+      {
+        "path": "skrillex/include/skrillex/exoboot_reservation_binding.h",
+        "bytes": 1316,
+        "sha256": "e67f5e5660a004595f19b9955111a1b07209a78183acf7679ee7fcca5f7b5e37",
+        "git_blob": "7d023fa2de617bce9215f64e505cdb4043ba81f5"
+      },
+      {
+        "path": "skrillex/include/skrillex/linux_bzimage.h",
+        "bytes": 3915,
+        "sha256": "fcd2e4531ae33e22c717b53f603beaf5ea5b5d7105ee65c6365cfff5e69299aa",
+        "git_blob": "b388316f982ce6f1831db43fa9cd9597c9073d82"
+      },
+      {
+        "path": "skrillex/include/skrillex/linux_direct.h",
+        "bytes": 12184,
+        "sha256": "1202941d371586ba28af4d5389605a57243a03374b74f886ecbc560616b77773",
+        "git_blob": "b8646f0c660e80d1db44fc576759fcd094dc3f16"
+      },
+      {
+        "path": "skrillex/include/skrillex/linux_direct16.h",
+        "bytes": 15141,
+        "sha256": "be1328ea06b33b6ed55ed05c2eebefa79a451bf03058fd69a04a81c5c3cd2215",
+        "git_blob": "c490fc0226424f83b0518d2c1d601451b20eab1d"
+      },
+      {
+        "path": "skrillex/include/skrillex/linux_direct16_boot.h",
+        "bytes": 817,
+        "sha256": "e623a267c9542f4b549830de45967c6d1d7807acda88e63be42bbd5a0443b968",
+        "git_blob": "2be5b8c2b1191c303550f46baca16a24e3f1204f"
+      },
+      {
+        "path": "skrillex/include/skrillex/linux_direct16_report.h",
+        "bytes": 803,
+        "sha256": "8ee744a18c2455b6db7734535e8f22b922977b2579bdf8d6213fa1c52b451bfb",
+        "git_blob": "25126c6c70c171d84301593a6baf52422d416aca"
+      },
+      {
+        "path": "skrillex/include/skrillex/machine.h",
+        "bytes": 3992,
+        "sha256": "07cd6facb3754729ca7f9ccaaa460deb33eac3638e52e60f91b8f89a61460766",
+        "git_blob": "d582e09f7ffbf2e05b058212bc0a2a7c02f5c8ec"
+      },
+      {
+        "path": "skrillex/include/skrillex/native_code.h",
+        "bytes": 4188,
+        "sha256": "93f4fe3122b4251b82bcc4e2580d06b2878da02f42943a5c51facad73cce13de",
+        "git_blob": "272e86cf0a43bb50d8a399395b5273e0e344c04b"
+      },
+      {
+        "path": "skrillex/include/skrillex/pe64_image.h",
+        "bytes": 3072,
+        "sha256": "9aea73a4a12460baf78727f32271beb95fc3a1728069aa3b707a86bf1ee5d889",
+        "git_blob": "ce0b8f4c514b925bd3fe6391855a88756cb37087"
+      },
+      {
+        "path": "skrillex/include/skrillex/usir.h",
+        "bytes": 8246,
+        "sha256": "951836de1dc57ec33fd344d1aa1b53b228279ef897a61deca150d5d24b853ddd",
+        "git_blob": "e417e35f62f3cb325c542ac41c96dbbd88961de9"
+      },
+      {
+        "path": "skrillex/include/skrillex/usir_opt.h",
+        "bytes": 1156,
+        "sha256": "5f4816be2caa678849f61069b8a1dc38f79ca29bcb9614e95dcd4e73cd513a5b",
+        "git_blob": "e61802ae6508a915ce111b940408642514bfa121"
+      },
+      {
+        "path": "skrillex/include/skrillex/virtio_block.h",
+        "bytes": 2226,
+        "sha256": "b7b2fcdb941356b75dd56dec69ea9b5d5cf6256abab6abce83d6ea6a928ab424",
+        "git_blob": "8e89dac2b6384ba78283805d83aaa3b24273a100"
+      },
+      {
+        "path": "skrillex/include/skrillex/virtio_gpu.h",
+        "bytes": 5529,
+        "sha256": "5a1b372a033ae6cfc241117c9b6e70815fe737c1f6a84ea84280198cb35035c8",
+        "git_blob": "ed1553d463d6471dad320a987c8ec79ff2fb8b9d"
+      },
+      {
+        "path": "skrillex/include/skrillex/virtio_mmio.h",
+        "bytes": 4789,
+        "sha256": "db72036a77f907c25e3a95414c54d09da65f00400f0a64d51f7e60b8403b0d0e",
+        "git_blob": "754dca6c58d74f516a9530d8b8ce5b39dfbaeff2"
+      },
+      {
+        "path": "skrillex/include/skrillex/virtio_net.h",
+        "bytes": 2917,
+        "sha256": "046eccad0da553c81513d192ed45d1bcf9a91db7bb5bd86dbb68d75595faa5aa",
+        "git_blob": "76d692a7a8bb5daeb3c18dfd7335c6c134e86b9e"
+      },
+      {
+        "path": "skrillex/include/skrillex/virtio_split.h",
+        "bytes": 3221,
+        "sha256": "1d28725ce14ca3546a283a19277c7b80c01cb9b3769074022d6c32adcaf1263a",
+        "git_blob": "6c36b454a7cba4bf9c8918f98921977b69390b5a"
+      },
+      {
+        "path": "skrillex/include/skrillex/x64_aot.h",
+        "bytes": 1733,
+        "sha256": "c2e7eabed2823d18f3c54d0c673bed0c7f34b15e8551ca0dae929bcfce0263a5",
+        "git_blob": "c9f0e614d26de4689caa38e5cb5930f679f1233c"
+      },
+      {
+        "path": "skrillex/include/skrillex/x64_cpuid.h",
+        "bytes": 726,
+        "sha256": "9db443ea07bfcd2136a812af2d0adb8151a5cc8e4b53d94bbd62737c0f079820",
+        "git_blob": "2b986f67985d704a9713aab943700a1331500e50"
+      },
+      {
+        "path": "skrillex/include/skrillex/x64_interrupt.h",
+        "bytes": 13161,
+        "sha256": "9c9af326fc0b9d65ae4715d26aabcc7e0bf2069f6af99eac86246c187c4c5165",
+        "git_blob": "dbe6335c0fbf34f812216540930bf859abb17204"
+      },
+      {
+        "path": "skrillex/include/skrillex/x64_lapic.h",
+        "bytes": 3550,
+        "sha256": "5dd8aa8d2bbb2ee269c53537aa718772556d7a27c9defa4e302c96013e7ed4dd",
+        "git_blob": "adf56d1018bf6f412bb272c1dd95736a3a118d6a"
+      },
+      {
+        "path": "skrillex/include/skrillex/x64_lift.h",
+        "bytes": 4985,
+        "sha256": "1d3aa691cb5436f1c04bb8a68365ab2b10da8534c402479a7cbd45f3c732e1a0",
+        "git_blob": "cfcc8d9708bbca0f8b59cf0ae392457953cb770b"
+      },
+      {
+        "path": "skrillex/include/skrillex/x64_mmu.h",
+        "bytes": 6225,
+        "sha256": "ef6bc167e910629eac42fc3b3e71fa634bb1578fe5367ffa7ae0cc26f7da4ad5",
+        "git_blob": "ac67d84d770b28a85d433a0d611554e9f8a670e9"
+      },
+      {
+        "path": "skrillex/include/skrillex/x64_pci_config.h",
+        "bytes": 1006,
+        "sha256": "0e7e26c4f50061ee79b72d32cab7b86c971f326b1521836d1f7e5e01fa66a4ad",
+        "git_blob": "8455cddbf384a117a8b007c1d4461a4c2bd55fd8"
+      },
+      {
+        "path": "skrillex/include/skrillex/x64_pic8259.h",
+        "bytes": 2270,
+        "sha256": "7c44fa59afd44b514d400e0fa25f9617fc3b0643089fdf1f729de91b82f03953",
+        "git_blob": "a3c7ae985e78a19f52cf22d42ec34234583c552b"
+      },
+      {
+        "path": "skrillex/include/skrillex/x64_pit8254.h",
+        "bytes": 2776,
+        "sha256": "0fdf986918c04d291557296014bea1acdf93bba2a96ec2e03b11f7ce1cbdca11",
+        "git_blob": "bce4e0f32b086cb31c4dc582020a92775b6c8b8d"
+      },
+      {
+        "path": "skrillex/include/skrillex/x64_rtc.h",
+        "bytes": 1036,
+        "sha256": "269699937a182598a9cc01a52a628c99cb767c0c57f006c0b69132a775b9a84b",
+        "git_blob": "f44579b82e10fe831a11a9005c5e0422c39cab3f"
+      },
+      {
+        "path": "skrillex/include/skrillex/x64_run.h",
+        "bytes": 15595,
+        "sha256": "0a8ef7bce657c47a467e09b00fe752006239f1866cf593b1af6434ca20311ad6",
+        "git_blob": "8b42d440c23ed8cb85f9d31b037d4d8c6985597a"
+      },
+      {
+        "path": "skrillex/include/skrillex/x64_syscall.h",
+        "bytes": 3117,
+        "sha256": "6454978adf12ceaf7feba3f1bb7fd2816ddb4e13f7c37f93a601b1e0ebc525dc",
+        "git_blob": "a36cda46b02c198bff68b0684c9102c8c12c9462"
+      },
+      {
+        "path": "skrillex/include/skrillex/x64_uart16550.h",
+        "bytes": 3039,
+        "sha256": "e096a69d175d31426a608e7200a5feca6c5b0fafda411e982ca76bcc74482280",
+        "git_blob": "847eebbe99329edba3afe31ff818b1c7c57b964b"
+      },
+      {
+        "path": "skrillex/include/skrillex/x86_lift.h",
+        "bytes": 2093,
+        "sha256": "32ab688bfb3be2e835340b01bcea2877c0a13cb6be229b32c92193fd58aa7d74",
+        "git_blob": "5f7a34ac0d5f0f452489674c40cea6308b11d3fe"
+      },
+      {
+        "path": "skrillex/include/skrillex/x86_translate.h",
+        "bytes": 2471,
+        "sha256": "df82ee3a842c914a455278bf745164f90b495a5d1ec7589382d896dd2279cc37",
+        "git_blob": "5e5834298e69602efcc340d8a0f112a3825765e9"
+      },
+      {
+        "path": "skrillex/include/skrillex/x87_fx64_image.h",
+        "bytes": 3274,
+        "sha256": "df7ceb59a910f9b557d655fa9fdf144eb378bb84c5c9e714e1d4bf425612caa6",
+        "git_blob": "aa5723dc2d5842df263b590d11aa5f3e1cff8180"
+      },
+      {
+        "path": "skrillex/include/skrillex/x87_legacy_state.h",
+        "bytes": 2915,
+        "sha256": "ccba84e18e5f9f0952e5b2376df26c2475db6e9387beb365307eafbe87bf8a01",
+        "git_blob": "a26b473e6264b3d1cb725039d21935b475ad3f9b"
+      },
+      {
+        "path": "skrillex/tools/virgl/egl_device.c",
+        "bytes": 12331,
+        "sha256": "2936030427c07334fbbe22cd42667192343e0e72416c4e21a338895cc484c5df",
+        "git_blob": "7b34d28221781c58c0dfa11de822b2a61b9d6bda"
+      },
+      {
+        "path": "skrillex/tools/virgl/egl_device.h",
+        "bytes": 1882,
+        "sha256": "f85cd68bb2e2764e137d4b4ab95f71369b35c9e1bebb8aef48baf2f9d942de70",
+        "git_blob": "9e951517a2994cfd5602c8e71b638cfa60748e2e"
+      },
+      {
+        "path": "skrillex/tools/virgl/virtio_gpu_virgl.c",
+        "bytes": 16813,
+        "sha256": "33d595f994ac8fed4f41f8bc0cea1c3aeb1dcc70899dc9cf001eef801b095225",
+        "git_blob": "4580747728dd45d2e51a7143f73b2bf29c976acd"
+      },
+      {
+        "path": "skrillex/tools/virgl/virtio_gpu_virgl.h",
+        "bytes": 3970,
+        "sha256": "54899105e9e46aee1e23d565ced0c72931e9d201eeef88b341bb8d9a02300605",
+        "git_blob": "25d373172e94d3cc76a3fe900dfedb01d6177e5d"
+      }
+    ]
+  },
+  "compiler": {
+    "path": "/usr/bin/aarch64-linux-gnu-gcc",
+    "sha256": "50d0961827e521a7c06d7794d4b15282559a117d365a149aaca5726917ab1603"
+  },
+  "qualified_manifests": {
+    "egl": "291a18b933acdbf02c42d598e1116c8f2f7517a5ea991c2b887efe6048850c9d",
+    "virgl": "b3a19ac28524ccdde20dd3fbfa3cc38fdc159139179967923ae0306074ba1f87",
+    "native_v5": "4a36afbdaf83a83a0b36783b3e626707eaf26a63aa6e5770f8824a5be01e9057"
+  },
+  "original_mit_nvgldemo_modified": false,
+  "guest_modified": false,
+  "gpu_or_display_executed_by_builder": false,
+  "qemu_scope": "loader and CLI only",
+  "commands": [
+    {
+      "name": "compiler-identity",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "0958916a79285b07a23628cc3097ec28bdb27f93c67704e33617e97c0f96f7e3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-nvgldemo_main",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo/nvgldemo_main.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_main.o"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-nvgldemo_parse",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo/nvgldemo_parse.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_parse.o"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-nvgldemo_shader",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo/nvgldemo_shader.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_shader.o"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-nvgldemo_math",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo/nvgldemo_math.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_math.o"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-nvgldemo_texture",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo/nvgldemo_texture.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_texture.o"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-nvgldemo_socket",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo/nvgldemo_socket.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_socket.o"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-nvgldemo_os_posix",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo/nvgldemo_os_posix.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_os_posix.o"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-nvgldemo_preswap",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo/nvgldemo_preswap.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_preswap.o"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-nvgldemo_cqueue",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo/nvgldemo_cqueue.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_cqueue.o"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-nvgldemo_win_egldevice",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-include",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/native-drm-headers-compat.h",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo/nvgldemo_win_egldevice.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_win_egldevice.o"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "2c73da4f65621d948325607b0a0a687f7971bf1b655fcfcf0859e6269d074fc4"
+    },
+    {
+      "name": "compile-native-output-device",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-Werror",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1/native-output-device.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/native-output-device.o"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-native-virgl-presenter",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-Werror",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1/native-virgl-presenter.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/native-virgl-presenter.o"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-native-presenter-geometry",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-Werror",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1/native-presenter-geometry.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/native-presenter-geometry.o"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-native-virgl-presenter-probe",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-Werror",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1/native-virgl-presenter-probe.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/native-virgl-presenter-probe.o"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-egl_device",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-Werror",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl/egl_device.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/egl_device.o"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-virtio_gpu_virgl",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/exoboot/tools/p1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-Werror",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/source/skrillex/tools/virgl/virtio_gpu_virgl.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/virtio_gpu_virgl.o"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "link-probe",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_main.o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_parse.o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_shader.o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_math.o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_texture.o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_socket.o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_os_posix.o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_preswap.o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_cqueue.o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/nvgldemo_win_egldevice.o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/native-output-device.o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/native-virgl-presenter.o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/native-presenter-geometry.o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/native-virgl-presenter-probe.o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/egl_device.o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/objects/virtio_gpu_virgl.o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib/libvirglrenderer.so.1",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib/libepoxy.so.0",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/libEGL.so.1",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/libGLESv2.so.2",
+        "-Wl,-rpath-link,/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib",
+        "-Wl,-rpath-link,/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib",
+        "-ldl",
+        "-lm",
+        "-pthread",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/runtime/native-virgl-presenter-probe"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "elf-headers",
+      "argv": [
+        "aarch64-linux-gnu-readelf",
+        "-h",
+        "-d",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/runtime/native-virgl-presenter-probe"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "721ea0aadb38ceb6758bcd289fc22ec0d96a3bae979aaaa17aae87559a80f218",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "loader-list",
+      "argv": [
+        "qemu-aarch64",
+        "-cpu",
+        "cortex-a57",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/ld-linux-aarch64.so.1",
+        "--inhibit-cache",
+        "--library-path",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib:/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib",
+        "--list",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/runtime/native-virgl-presenter-probe"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "7a99b65c088f659ee88dd8230861d6fdd14e2a1b1b949b4150cb004dc4c8e481",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cli-help",
+      "argv": [
+        "qemu-aarch64",
+        "-cpu",
+        "cortex-a57",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/ld-linux-aarch64.so.1",
+        "--inhibit-cache",
+        "--library-path",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib:/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/runtime/native-virgl-presenter-probe",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "067de2a5238adca02d502b8e8e806ca0c9985189e89ff857f56f8053e6a9225b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cli-refuse-implicit-run",
+      "argv": [
+        "qemu-aarch64",
+        "-cpu",
+        "cortex-a57",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/ld-linux-aarch64.so.1",
+        "--inhibit-cache",
+        "--library-path",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib:/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/runtime/native-virgl-presenter-probe"
+      ],
+      "exit_code": 2,
+      "stdout_sha256": "067de2a5238adca02d502b8e8e806ca0c9985189e89ff857f56f8053e6a9225b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cli-require-readback",
+      "argv": [
+        "qemu-aarch64",
+        "-cpu",
+        "cortex-a57",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/ld-linux-aarch64.so.1",
+        "--inhibit-cache",
+        "--library-path",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib:/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/runtime/native-virgl-presenter-probe",
+        "--run-native",
+        "--gles"
+      ],
+      "exit_code": 2,
+      "stdout_sha256": "067de2a5238adca02d502b8e8e806ca0c9985189e89ff857f56f8053e6a9225b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cli-refuse-software",
+      "argv": [
+        "qemu-aarch64",
+        "-cpu",
+        "cortex-a57",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/ld-linux-aarch64.so.1",
+        "--inhibit-cache",
+        "--library-path",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib:/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-presenter-probe-20261218-v1/build-v2/runtime/native-virgl-presenter-probe",
+        "--allow-software-for-testing"
+      ],
+      "exit_code": 2,
+      "stdout_sha256": "067de2a5238adca02d502b8e8e806ca0c9985189e89ff857f56f8053e6a9225b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "files": [
+    {
+      "path": "build_native_virgl_presenter_probe.py",
+      "bytes": 11838,
+      "sha256": "bc25b529ff55cd885a0560c411990989cc847c5f30664960bf40308a1350179b"
+    },
+    {
+      "path": "libdrm-headers-only-v1.tgz",
+      "bytes": 61531,
+      "sha256": "81be549120f3b470e7a46a91065387c746f9f726c3647e8fdf6eb82fd36a3fff"
+    },
+    {
+      "path": "native-virgl-presenter-probe",
+      "bytes": 156864,
+      "sha256": "436a1695bebdce20d1e056850947ecda86be7f8e86a52528ddd3989fb456297f"
+    },
+    {
+      "path": "nvgldemo-mit-sources-v1.tgz",
+      "bytes": 39893,
+      "sha256": "81c82e4d4ccdbeb6fbe83cf0a4450dfcca7517e09205746a6c3004abc5b13746"
+    },
+    {
+      "path": "run-native-virgl-presenter.sh",
+      "bytes": 415,
+      "sha256": "c876e31772d5ed64a946a2fbed69f1c6a40cc1f19eb08e0ffc7057a031261618"
+    },
+    {
+      "path": "sources.tar.gz",
+      "bytes": 75827,
+      "sha256": "4ed44b7830199d64cf7de621825ddb76fa548a07804b24aa485e83a9a21f9e79"
+    }
+  ]
+}

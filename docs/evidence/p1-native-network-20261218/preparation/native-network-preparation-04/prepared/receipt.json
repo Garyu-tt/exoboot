@@ -1,0 +1,10 @@
+{
+  "archive": "native-network-tools.tar.gz",
+  "bytes": 9620926,
+  "sha256": "57030b4784209c0f3208aa82b26104cdd7877258b53305060deb1ce590fdccb0",
+  "manifest_sha256": "bc31ef694146ce78d08996a3fb360a4e4e6052061f55a28146b3068e72f94f15",
+  "original_packages": 19,
+  "original_elf_files": 300,
+  "physical_execution": false,
+  "qemu_controls": []
+}

@@ -1,0 +1,53 @@
+{
+  "files": [
+    {
+      "archive_path": "modules/brcmutil.ko",
+      "bytes": 17936,
+      "sha256": "43d16edbcd2361796fb9063697c77d0d530b7d702b19c051edf467e59eea4e29",
+      "source_member": "./modules/4.9.140-l4t/kernel/drivers/net/wireless/broadcom/brcm80211/brcmutil/brcmutil.ko"
+    },
+    {
+      "archive_path": "modules/brcmfmac.ko",
+      "bytes": 323640,
+      "sha256": "c58354b5914ba63814197f2a52f77610ffebb25fddf67ba216ba2a1d4abbf6e9",
+      "source_member": "./modules/4.9.140-l4t/kernel/drivers/net/wireless/broadcom/brcm80211/brcmfmac/brcmfmac.ko"
+    },
+    {
+      "archive_path": "lib/firmware/brcm/brcmfmac4356A3-pcie.bin",
+      "bytes": 583641,
+      "sha256": "32a16e7b4391ccd248d3677c17cde940f398aaaaa6163571fcbff2bbee026ade",
+      "source_member": "./firmware/brcm/brcmfmac4356A3-pcie.bin"
+    },
+    {
+      "archive_path": "lib/firmware/brcm/brcmfmac4356A3-pcie.txt",
+      "bytes": 2757,
+      "sha256": "89abb8c236dca64e0cbfa79e9b3937c8b6b93230532ea174032831bae45d6f0c",
+      "source_member": "./firmware/brcm/brcmfmac4356A3-pcie.txt"
+    }
+  ],
+  "firmware_version": "7.35.252.108 (c216b7c), 2021-08-29, FWID 01-65333037",
+  "limitations": [
+    "No Bluetooth firmware included.",
+    "Stock Switch initramfs substitutes its device-tree chosen/nvidia,wifi-mac into the board NVRAM macaddr before module loading. Preserve original bytes and record digest of any RAM-only device-specific copy; do not print identifiers or network credentials.",
+    "Only the A3 firmware name present in the exact BSP is included; physical binding and requested filename are unverified.",
+    "The single firmware_class.path must retain the already qualified GPU firmware. Add these brcm files into a newly verified combined private RAM tree or the existing private candidate without overwriting existing files. Write the path with printf %s, without newline.",
+    "No connection credentials, userspace supplicant, DHCP client, guest virtual NIC or network success is included."
+  ],
+  "module_order": [
+    "brcmutil.ko",
+    "brcmfmac.ko"
+  ],
+  "physical_test_performed": false,
+  "schema": "exoboot.p1.wifi-driver-candidate.v1",
+  "scope": "private RAM-only host wireless candidate; no physical action performed",
+  "source": {
+    "modules_tar_sha256": "9ad727c960d601a6e3fac5a2a3b34fff8abfb47ff2907835351028fac1390b85",
+    "package": "switch-bsp_5.1.2-32_all.deb",
+    "publisher_commit": "7fa2fcc4b560a814bf70279f24a637e52425c158",
+    "s27_matching_dtb_sha256": "e928da0b79efade1571dde5db855b1a6d84b1ce4ca249db4fff7c42a102420df",
+    "s27_matching_uimage_sha256": "db359bbdc26eb593a9ec44a8d02413c62b0801c851c4e609a3c54b7d789cebba",
+    "sha256": "c1d27c9ea156e510e47b10cca463b3228e430000d00f7687814c63ef175f6ed2",
+    "url": "https://raw.githubusercontent.com/theofficialgman/l4t-debs/7fa2fcc4b560a814bf70279f24a637e52425c158/pool/jammy/s/switch-bsp/switch-bsp_5.1.2-32_all.deb"
+  },
+  "vermagic": "4.9.140-l4t SMP preempt mod_unload modversions aarch64"
+}

@@ -1,0 +1,3 @@
+tegra_udrm 8654 0 - Live 0xffffff800119a000
+joycon_serdev 38523 0 - Live 0xffffff800118b000
+nvgpu 1546033 0 - Live 0xffffff8000fa0000

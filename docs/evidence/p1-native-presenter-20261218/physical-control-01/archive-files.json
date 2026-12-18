@@ -1,0 +1,203 @@
+{
+  "archive": "native-presenter-physical-02.tgz",
+  "bytes": 165202,
+  "sha256": "213cf25821d1bc02de933f999b84786bbcb798b04abcd25974f60dfac36f064f",
+  "files": [
+    {
+      "path": "end.uptime",
+      "bytes": 19,
+      "sha256": "c75fe505923db56639af3c7ffd94f94ff7cda2de1f8a0b7b3578671740cf1a50",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gl-pixels/01-flags0.rgba",
+      "bytes": 3686400,
+      "sha256": "b3ca9c3b1d8f59edd02f67f267df01a5fc7517dde244771d0306c262f672063d",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gl-pixels/02-flush.rgba",
+      "bytes": 3686400,
+      "sha256": "42a7f51d9d71053ad0c27c34f732de924bd5d9878b1980cdb701b15190a5d8b1",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gl-pixels/03-y0top.rgba",
+      "bytes": 3686400,
+      "sha256": "bceb06a9f7c199d7b88202cb25a08f31b8fe0a08fb37df76a0ca80ad12597dd5",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gl-pixels/04-cursor-negative.rgba",
+      "bytes": 3686400,
+      "sha256": "fc892420dbfe91529d009d74590ec177d8337c7466a037ef3d999816b8ea6762",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gl-pixels/05-cursor-move.rgba",
+      "bytes": 3686400,
+      "sha256": "c7efb1779d8fa78c598a36ecdad776cd140cb5fba57b270e2668a2f0f3d6642f",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gl-pixels/06-cursor-hide.rgba",
+      "bytes": 3686400,
+      "sha256": "bceb06a9f7c199d7b88202cb25a08f31b8fe0a08fb37df76a0ca80ad12597dd5",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gl-pixels/07-unref-disable.rgba",
+      "bytes": 3686400,
+      "sha256": "771fa16b358e3195e00973cb8baa582a84f3c38d9ab2218742169515211b9889",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gl-pixels/08-reset.rgba",
+      "bytes": 3686400,
+      "sha256": "771fa16b358e3195e00973cb8baa582a84f3c38d9ab2218742169515211b9889",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gl-pixels/report.jsonl",
+      "bytes": 4615,
+      "sha256": "e8766f55f4f1661789939c05547cb52d66aaf23fbbb1d4e1b08f10abd2baf1db",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gl.status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gl.stderr",
+      "bytes": 3330,
+      "sha256": "c61408e49663a65e64844d39732d436bd3157fd872a8402d6f13d34269827cd4",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gl.stdout",
+      "bytes": 4742,
+      "sha256": "854beca5807d7bde0102361a8dd4b9bdf5352ffcda2e4716b6cdab6c177ffcc2",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gles-end.uptime",
+      "bytes": 19,
+      "sha256": "5e6b6f2ffb46bbec1135c32b9fe46f0c5d0f13bc5115dc80a37dea9015d9dde4",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gles-pixels/01-flags0.rgba",
+      "bytes": 3686400,
+      "sha256": "b3ca9c3b1d8f59edd02f67f267df01a5fc7517dde244771d0306c262f672063d",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gles-pixels/02-flush.rgba",
+      "bytes": 3686400,
+      "sha256": "42a7f51d9d71053ad0c27c34f732de924bd5d9878b1980cdb701b15190a5d8b1",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gles-pixels/03-y0top.rgba",
+      "bytes": 3686400,
+      "sha256": "bceb06a9f7c199d7b88202cb25a08f31b8fe0a08fb37df76a0ca80ad12597dd5",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gles-pixels/04-cursor-negative.rgba",
+      "bytes": 3686400,
+      "sha256": "fc892420dbfe91529d009d74590ec177d8337c7466a037ef3d999816b8ea6762",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gles-pixels/05-cursor-move.rgba",
+      "bytes": 3686400,
+      "sha256": "c7efb1779d8fa78c598a36ecdad776cd140cb5fba57b270e2668a2f0f3d6642f",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gles-pixels/06-cursor-hide.rgba",
+      "bytes": 3686400,
+      "sha256": "bceb06a9f7c199d7b88202cb25a08f31b8fe0a08fb37df76a0ca80ad12597dd5",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gles-pixels/07-unref-disable.rgba",
+      "bytes": 3686400,
+      "sha256": "771fa16b358e3195e00973cb8baa582a84f3c38d9ab2218742169515211b9889",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gles-pixels/08-reset.rgba",
+      "bytes": 3686400,
+      "sha256": "771fa16b358e3195e00973cb8baa582a84f3c38d9ab2218742169515211b9889",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gles-pixels/report.jsonl",
+      "bytes": 4619,
+      "sha256": "db30a21e80c9db01ce699ef8200575ab544007593973f4857749155724a25011",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gles-start.uptime",
+      "bytes": 19,
+      "sha256": "2200b4f0c473357c03b5bdf819e62748bcafd34fabbe22dc6b8e3123e901730c",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gles.status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gles.stderr",
+      "bytes": 4261,
+      "sha256": "43bfd2984b8507720895296efe7a8cb04a36ec50f7f249c5b5bcb8bcdfc63f4e",
+      "stored_in_archive": true
+    },
+    {
+      "path": "gles.stdout",
+      "bytes": 4746,
+      "sha256": "ecaac2e174be55f3de2f18dcc786edba1408281e6e097cd36c2af14dbe637141",
+      "stored_in_archive": true
+    },
+    {
+      "path": "host-boot-id",
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679",
+      "stored_in_archive": true
+    },
+    {
+      "path": "host-modules",
+      "bytes": 229,
+      "sha256": "61b9672d614919c8de71a0534c54f78ef76da96e9b6e45d47a3264c1c7490449",
+      "stored_in_archive": true
+    },
+    {
+      "path": "host-uname",
+      "bytes": 88,
+      "sha256": "895abc191e5c6609fa339ba1395f01e088b605307bcba65c40609379bc8b6630",
+      "stored_in_archive": true
+    },
+    {
+      "path": "input-hashes",
+      "bytes": 451,
+      "sha256": "e733d480787ba392bd5190538353372a2a1d9e81fd3a9842bb137b32688cfe40",
+      "stored_in_archive": true
+    },
+    {
+      "path": "start.uptime",
+      "bytes": 19,
+      "sha256": "35e86c5faa0267b17c2b1075343dbab737f557857c9e9c45ce82caf1b51de80f",
+      "stored_in_archive": true
+    }
+  ],
+  "physical_gpu_backend": true,
+  "guest_graphics": false,
+  "optical_video": false,
+  "benchmark": false
+}

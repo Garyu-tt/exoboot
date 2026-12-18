@@ -1,0 +1,21 @@
+{
+  "archive_sha256": "e3c75100fa16565a70d678c7ce549079e7f11719939f09d27015941861d50e00",
+  "archive_bytes": 1371264,
+  "regular_files": 30,
+  "relative_soname_symlinks": {
+    "lib/libatomic.so.1": "libatomic.so.1.2.0",
+    "lib/libglib-2.0.so.0": "libglib-2.0.so.0.8400.4",
+    "lib/libpcre2-8.so.0": "libpcre2-8.so.0.14.0",
+    "lib/libslirp.so.0": "libslirp.so.0.4.0"
+  },
+  "manifest_sha256": "df7530d52f1114a7c1c45618f30082bf29db49df85ec342f981de00688fa99df",
+  "checksums_sha256": "5f836e91d8079068319d9d82b3d920e82720e5f1d2ea80496f609ac48d9b6c86",
+  "all_manifest_files_verified": true,
+  "all_regular_files_checksum_listed": true,
+  "native_sources_match_exact_git_commit": "9d8d0e68abaf08244226405255348e5a50bc61e0",
+  "binary_sha256": "73cde071b1df44047c75026a5f0f21c2a214a6b7aca2f181cb653e6886845df8",
+  "binary_bytes": 521496,
+  "physical_execution": false,
+  "guest_boot_claim": false,
+  "optical_claim": false
+}

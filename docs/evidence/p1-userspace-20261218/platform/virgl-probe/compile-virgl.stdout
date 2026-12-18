@@ -1,0 +1,67 @@
+ninja: Entering directory `/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build'
+[1/60] Compiling C object src/mesa/libmesa.a.p/util_bitscan.c.o
+[2/60] Generating src/gallium/u_format_gen.h with a custom command (wrapped by meson to capture output)
+[3/60] Generating src/gallium/u_format_table.c with a custom command (wrapped by meson to capture output)
+[4/60] Compiling C object src/mesa/libmesa.a.p/util_os_file.c.o
+[5/60] Compiling C object src/mesa/libmesa.a.p/util_os_misc.c.o
+[6/60] Compiling C object src/mesa/libmesa.a.p/util_hash_table.c.o
+[7/60] Compiling C object src/mesa/libmesa.a.p/util_ralloc.c.o
+[8/60] Compiling C object src/mesa/libmesa.a.p/util_u_debug.c.o
+[9/60] Compiling C object src/mesa/libmesa.a.p/util_u_cpu_detect.c.o
+[10/60] Compiling C object src/mesa/libmesa.a.p/util_anon_file.c.o
+[11/60] Compiling C object src/mesa/libmesa.a.p/util_u_math.c.o
+[12/60] Compiling C object src/gallium/libgallium.a.p/meson-generated_.._u_format_table.c.o
+[13/60] Compiling C object src/gallium/libgallium.a.p/auxiliary_util_u_texture.c.o
+[14/60] Compiling C object src/gallium/libgallium.a.p/auxiliary_util_u_hash_table.c.o
+[15/60] Compiling C object src/gallium/libgallium.a.p/auxiliary_util_u_format.c.o
+[16/60] Compiling C object src/gallium/libgallium.a.p/auxiliary_util_u_debug_describe.c.o
+[17/60] Compiling C object src/gallium/libgallium.a.p/auxiliary_cso_cache_cso_cache.c.o
+[18/60] Compiling C object src/gallium/libgallium.a.p/auxiliary_cso_cache_cso_hash.c.o
+[19/60] Compiling C object src/gallium/libgallium.a.p/auxiliary_tgsi_tgsi_dump.c.o
+[20/60] Compiling C object src/gallium/libgallium.a.p/auxiliary_tgsi_tgsi_build.c.o
+[21/60] Compiling C object src/gallium/libgallium.a.p/auxiliary_tgsi_tgsi_info.c.o
+[22/60] Compiling C object src/gallium/libgallium.a.p/auxiliary_tgsi_tgsi_scan.c.o
+[23/60] Compiling C object src/gallium/libgallium.a.p/auxiliary_tgsi_tgsi_parse.c.o
+[24/60] Compiling C object src/gallium/libgallium.a.p/auxiliary_tgsi_tgsi_strings.c.o
+[25/60] Compiling C object src/gallium/libgallium.a.p/auxiliary_tgsi_tgsi_sanity.c.o
+[26/60] Compiling C object src/gallium/libgallium.a.p/auxiliary_tgsi_tgsi_iterate.c.o
+[27/60] Compiling C object src/gallium/libgallium.a.p/auxiliary_tgsi_tgsi_util.c.o
+[28/60] Compiling C object src/gallium/libgallium.a.p/auxiliary_tgsi_tgsi_text.c.o
+../source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src/gallium/auxiliary/tgsi/tgsi_text.c: In function ‘skip_n_chars’:
+../source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src/gallium/auxiliary/tgsi/tgsi_text.c:87:16: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+   87 |    char* str = memchr(*pcur, '\0', n);
+      |                ^~~~~~
+[29/60] Compiling C object src/libvirgl.a.p/meson-generated_.._gallium_u_format_table.c.o
+[30/60] Compiling C object src/libvirgl.a.p/virgl_context.c.o
+[31/60] Compiling C object src/libvirgl.a.p/virgl_fence.c.o
+[32/60] Compiling C object src/libvirgl.a.p/vrend_iov.c.o
+[33/60] Compiling C object src/libvirgl.a.p/virgl_resource.c.o
+[34/60] Compiling C object src/libvirgl.a.p/virgl_util.c.o
+[35/60] Compiling C object src/libvirgl.a.p/vrend_vrend_debug.c.o
+[36/60] Compiling C object src/libvirgl.a.p/vrend_vrend_blitter.c.o
+[37/60] Compiling C object src/libvirgl.a.p/vrend_vrend_formats.c.o
+[38/60] Compiling C object src/libvirgl.a.p/vrend_vrend_decode.c.o
+[39/60] Compiling C object src/libvirgl.a.p/vrend_vrend_object.c.o
+[40/60] Compiling C object src/libvirgl.a.p/vrend_vrend_tweaks.c.o
+[41/60] Compiling C object src/libvirgl.a.p/vrend_vrend_winsys.c.o
+[42/60] Linking static target src/mesa/libmesa.a
+[43/60] Linking static target src/gallium/libgallium.a
+[44/60] Compiling C object src/libvirglrenderer.so.1.11.0.p/meson-generated_.._gallium_u_format_table.c.o
+[45/60] Compiling C object src/libvirglrenderer.so.1.11.0.p/virglrenderer.c.o
+[46/60] Compiling C object vtest/libvtest.a.p/meson-generated_.._.._src_gallium_u_format_table.c.o
+[47/60] Compiling C object vtest/libvtest.a.p/util.c.o
+[48/60] Compiling C object vtest/libvtest.a.p/threadpool.c.o
+[49/60] Compiling C object vtest/libvtest.a.p/vtest_shm.c.o
+[50/60] Compiling C object vtest/libvtest.a.p/vtest_server.c.o
+[51/60] Compiling C object src/libvirgl.a.p/vrend_vrend_shader.c.o
+[52/60] Compiling C object vtest/virgl_test_server.p/vtest_main.c.o
+[53/60] Compiling C object src/libvirgl.a.p/vrend_vrend_renderer.c.o
+[54/60] Linking static target src/libvirgl.a
+[55/60] Compiling C object vtest/virgl_test_server.p/meson-generated_.._.._src_gallium_u_format_table.c.o
+[56/60] Linking target src/libvirglrenderer.so.1.11.0
+[57/60] Compiling C object vtest/libvtest.a.p/vtest_renderer.c.o
+[58/60] Generating symbol file src/libvirglrenderer.so.1.11.0.p/libvirglrenderer.so.1.11.0.symbols
+[59/60] Linking static target vtest/libvtest.a
+[60/60] Linking target vtest/virgl_test_server
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: /usr/bin/ninja -C /mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build -j 4

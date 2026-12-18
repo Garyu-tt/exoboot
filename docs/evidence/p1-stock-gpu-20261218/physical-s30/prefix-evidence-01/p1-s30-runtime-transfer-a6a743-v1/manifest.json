@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-18T07:31:49.038744+00:00",
+  "binary_sha256": "a2efa33d53f00b6ace6097e9093ce28e0b3a51740078458d7f6477877af06b42",
+  "binary_bytes": 1377676,
+  "gzip_sha256": "eabcf6a088949ffa72c47eb0d604d553c1dbcd35b52aba107da2d17c3d5855ed",
+  "gzip_bytes": 1378090,
+  "wire_sha256": "72714168072cf0726761106cdfbf841ea1f74a1e17324feb1a9775899f7c201d",
+  "wire_bytes": 1837681,
+  "chunks": 225,
+  "header_sha256": "8f9e6f7f4194961132f44b54e0bb83ea0e079b0c00fb00e550eceeab8455f0ba",
+  "receiver_timeout_seconds": 120,
+  "payload_kind": "Skrillex d664 ARM64 native runtime and S30 control files; qualified private loader and component gates",
+  "physical_execution": false,
+  "tag": "a6a743-s30rt1"
+}

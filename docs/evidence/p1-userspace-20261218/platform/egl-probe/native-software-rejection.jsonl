@@ -1,0 +1,62 @@
+{"event":"host","sysname":"Linux","release":"6.18.64","machine":"x86_64"}
+{"event":"probe","schema":1,"device":0,"frames":4,"timeout_seconds":15,"expected_vendor":"Mesa"}
+{"event":"egl_vendor_library_filenames","value":null}
+{"event":"egl_client_extensions","value":"EGL_EXT_device_base EGL_EXT_device_enumeration EGL_EXT_device_query EGL_EXT_platform_base EGL_KHR_client_get_all_proc_addresses EGL_EXT_client_extensions EGL_KHR_debug EGL_EXT_platform_device EGL_EXT_explicit_device EGL_EXT_platform_wayland EGL_KHR_platform_wayland EGL_EXT_platform_x11 EGL_KHR_platform_x11 EGL_EXT_platform_xcb EGL_MESA_platform_gbm EGL_KHR_platform_gbm EGL_MESA_platform_surfaceless"}
+{"event":"device_count","count":1,"selected":0}
+{"event":"device","index":0,"extensions":"EGL_MESA_device_software EGL_EXT_device_drm_render_node"}
+{"event":"egl_initialized","major":1,"minor":5}
+{"event":"egl_vendor","value":"Mesa Project"}
+{"event":"egl_version","value":"1.5"}
+{"event":"egl_client_apis","value":"OpenGL OpenGL_ES "}
+{"event":"egl_display_extensions","value":"EGL_ANDROID_blob_cache EGL_EXT_config_select_group EGL_EXT_create_context_robustness EGL_EXT_image_dma_buf_import EGL_EXT_image_dma_buf_import_modifiers EGL_EXT_query_reset_notification_strategy EGL_EXT_surface_compression EGL_KHR_cl_event2 EGL_KHR_config_attribs EGL_KHR_context_flush_control EGL_KHR_create_context EGL_KHR_create_context_no_error EGL_KHR_fence_sync EGL_KHR_get_all_proc_addresses EGL_KHR_gl_colorspace EGL_KHR_gl_renderbuffer_image EGL_KHR_gl_texture_2D_image EGL_KHR_gl_texture_3D_image EGL_KHR_gl_texture_cubemap_image EGL_KHR_image_base EGL_KHR_no_config_context EGL_KHR_reusable_sync EGL_KHR_surfaceless_context EGL_EXT_pixel_format_float EGL_KHR_wait_sync EGL_MESA_configless_context EGL_MESA_gl_interop EGL_MESA_query_driver EGL_MESA_x11_native_visual_id "}
+{"event":"context_request","api":"OpenGL_ES","client_version":2,"surface":"pbuffer","width":64,"height":64,"rgba_min_bits":[8,8,8,8],"samples":0}
+{"event":"config","id":21,"red":8,"green":8,"blue":8,"alpha":8,"depth":0,"stencil":0,"samples":0,"surface_type":1,"renderable_type":77}
+{"event":"gl_vendor","value":"Mesa"}
+{"event":"gl_renderer","value":"llvmpipe (LLVM 19.1.7, 256 bits)"}
+{"event":"gl_version","value":"OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1"}
+{"event":"gl_shading_language_version","value":"OpenGL ES GLSL ES 3.20"}
+{"event":"error","step":"renderer_identity","message":"software renderer rejected"}
+{"event":"loaded_object","value":"linux-vdso.so.1"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libc.so.6"}
+{"event":"loaded_object","value":"/lib64/ld-linux-x86-64.so.2"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libEGL.so.1"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libGLdispatch.so.0"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libEGL_mesa.so.0"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libgallium-25.0.7-2+deb13u1.so"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libgbm.so.1"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libexpat.so.1"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libX11-xcb.so.1"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libxcb.so.1"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libxcb-randr.so.0"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libxcb-xfixes.so.0"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libxcb-shm.so.0"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libdrm.so.2"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libwayland-client.so.0"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libwayland-server.so.0"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libxcb-dri3.so.0"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libxcb-present.so.0"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libm.so.6"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libgcc_s.so.1"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libLLVM.so.19.1"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libz.so.1"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libzstd.so.1"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libsensors.so.5"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libxcb-sync.so.1"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libxshmfence.so.1"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libelf.so.1"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libdrm_amdgpu.so.1"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libdrm_intel.so.1"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libstdc++.so.6"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libXau.so.6"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libXdmcp.so.6"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libffi.so.8"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libedit.so.2"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libz3.so.4"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libxml2.so.2"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libpciaccess.so.0"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libtinfo.so.6"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libbsd.so.0"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/liblzma.so.5"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libmd.so.0"}
+{"event":"loaded_object","value":"/lib/x86_64-linux-gnu/libGLESv2.so.2"}
+{"event":"result","pass":false,"scope":"native_host_offscreen_GLES2","guest_gpu_tested":false,"presentation_tested":false}

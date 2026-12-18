@@ -1,0 +1,137 @@
+{
+  "archive": "native-network-tools.tar.gz",
+  "bytes": 6689267,
+  "sha256": "d1842184375c0e7212c15c4f143fc84269b20c1a8ee98e5dc5425ea71e0a6361",
+  "uncompressed_tar_sha256": "9c5e8ba701db8b0b8d9cca0800204703a5f9a50bd2ceb47c82f8f0401b57ce99",
+  "manifest_sha256": "3f0d8753e1f0414bc144b6e05405e6fcca2b9d625e8d04fed3dcf526b8834212",
+  "manifest_transport_sha256": "0e2e0cbc9ad897ccbc7a35f1b81313864d2889ed4a3b50ee9b89cd24ba8cbaaf",
+  "manifest_transport_crlf": 502,
+  "original_elf_files": 24,
+  "package_installation": false,
+  "interfaces_opened": false,
+  "credentials_handled": false,
+  "physical_execution": false,
+  "qemu_sha256": "c5eef910ffe832bf1ac6ef52ea4b2fa050971e10b21027d307a50ce5f87dcd1f",
+  "qemu_scope": "original private loader and original binary -v only",
+  "controls": [
+    {
+      "argv": [
+        "/usr/bin/qemu-aarch64",
+        "-cpu",
+        "cortex-a57",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-network-tools-a6a743-v3/runtime/lib/ld-linux-aarch64.so.1",
+        "--inhibit-cache",
+        "--library-path",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-network-tools-a6a743-v3/runtime/lib",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-network-tools-a6a743-v3/runtime/bin/wpa_supplicant",
+        "-v"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "aa706bb6aa8c68231a8440fff5b787f9ab7ad52ba010a577cbbd4fa4fa3d6598",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/bin/qemu-aarch64",
+        "-cpu",
+        "cortex-a57",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-network-tools-a6a743-v3/runtime/lib/ld-linux-aarch64.so.1",
+        "--inhibit-cache",
+        "--library-path",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-network-tools-a6a743-v3/runtime/lib",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native-network-tools-a6a743-v3/runtime/bin/wpa_cli",
+        "-v"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "39c1935b4807fee488d4537de96770ed96a8b313d179f8d65bec9c83e17c6759",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "sources": [
+    {
+      "package": "libc6",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/g/glibc/libc6_2.35-0ubuntu3.19_arm64.deb",
+      "sha256": "60928731631c2ee84b7768c6ab09c6d1c6fc80d3bb92633f3c32e8b22c65fa4d"
+    },
+    {
+      "package": "libcap2",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/libc/libcap2/libcap2_2.44-1ubuntu0.22.04.3_arm64.deb",
+      "sha256": "7a8eb6549355a16f327ede574f12e6ebed983b52ab38ce4a618e6e9274b9d4f5"
+    },
+    {
+      "package": "libdbus-1-3",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/d/dbus/libdbus-1-3_1.12.20-2ubuntu4.3_arm64.deb",
+      "sha256": "323523ddb7974386e50fd786d0d2fa654416fa1454518afb80ca96fcd0dd7f27"
+    },
+    {
+      "package": "libgcrypt20",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/libg/libgcrypt20/libgcrypt20_1.9.4-3ubuntu3.3_arm64.deb",
+      "sha256": "bd98a709641e7e61c8798bb84030886a96fd56424b053a6e9996a8391ce20597"
+    },
+    {
+      "package": "libgpg-error0",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/libg/libgpg-error/libgpg-error0_1.43-3_arm64.deb",
+      "sha256": "ffa9029cdeb2786e0db1f614f3d2205f75f466a66b25e22aa89ecdf814491875"
+    },
+    {
+      "package": "liblz4-1",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/l/lz4/liblz4-1_1.9.3-2build2_arm64.deb",
+      "sha256": "3e2274893e0963c758f0d18ba80d033736909373247a7deb211e9ff590a09133"
+    },
+    {
+      "package": "liblzma5",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/x/xz-utils/liblzma5_5.2.5-2ubuntu1.2_arm64.deb",
+      "sha256": "e98ef4ff8c23c34fd2fd13a341d69fd1240a0af790682c3afb93dac6c87d995a"
+    },
+    {
+      "package": "libnl-3-200",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/libn/libnl3/libnl-3-200_3.5.0-0.1_arm64.deb",
+      "sha256": "49dd99f14ff5b318346621704a0bf678ad2b6b776561bc450717c264fb4d9cc2"
+    },
+    {
+      "package": "libnl-genl-3-200",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/libn/libnl3/libnl-genl-3-200_3.5.0-0.1_arm64.deb",
+      "sha256": "e588621bcc54064be3bead0cac2632fcc2242eea0f4802e59d39311a5d3d681b"
+    },
+    {
+      "package": "libnl-route-3-200",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/libn/libnl3/libnl-route-3-200_3.5.0-0.1_arm64.deb",
+      "sha256": "ade640c9bec7c8dc338bc8ea1a95bea362ca57ecf2d566deecd6bc271dc3894f"
+    },
+    {
+      "package": "libpcsclite1",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/p/pcsc-lite/libpcsclite1_1.9.5-3ubuntu1_arm64.deb",
+      "sha256": "0ff4343838ed52c6e68aea7f8110dd28d7a268be9ab49c348d92eb06c3d243e3"
+    },
+    {
+      "package": "libreadline8",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/r/readline/libreadline8_8.1.2-1_arm64.deb",
+      "sha256": "54291f2dd185d3a759227b31b7de4269e495a084fdad89e24a9cc4d0d20888a7"
+    },
+    {
+      "package": "libssl3",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/o/openssl/libssl3_3.0.2-0ubuntu1.31_arm64.deb",
+      "sha256": "2d22fbeab7d42b8d1b380359d861f0fb5041978e1756c6fe3a2345c2b1c34b51"
+    },
+    {
+      "package": "libsystemd0",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/s/systemd/libsystemd0_249.11-0ubuntu3.23_arm64.deb",
+      "sha256": "a50379fcab4a6b974c5ee983ab2abd4341768a857715f2e8b855d3610dd73389"
+    },
+    {
+      "package": "libtinfo6",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/n/ncurses/libtinfo6_6.3-2ubuntu0.4_arm64.deb",
+      "sha256": "c185acb1646c7252e169dcac213fd52f3418f079e6c56ad8f1d36a5fcbe4d786"
+    },
+    {
+      "package": "libzstd1",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/libz/libzstd/libzstd1_1.4.8+dfsg-3build1_arm64.deb",
+      "sha256": "0102eb80384c2432c4be819663341a1c4e511d05f13ec1467643696531ec6491"
+    },
+    {
+      "package": "wpasupplicant",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/w/wpa/wpasupplicant_2.10-6ubuntu2.4_arm64.deb",
+      "sha256": "b3f5014f8cb10b0333fa8f9ded7c7cc9993da1660694e4e9258166fba2b6dd67"
+    }
+  ]
+}

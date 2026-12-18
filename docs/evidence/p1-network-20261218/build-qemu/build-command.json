@@ -1,0 +1,22 @@
+{
+  "command": [
+    "python3",
+    "/srv/mirbi/memory/projects/p1-a6a743/make-alpine-rootfs-net-06.py",
+    "--rootfs",
+    "/srv/mirbi/memory/projects/p1-a6a743/alpine-input/alpine-minirootfs-3.25.1-x86_64.tar.gz",
+    "--rescue-busybox",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-repro-95a3/busybox-x86_64-musl",
+    "--network-probe-nonce",
+    "052a81192a30cbed09a439a9ffb2c2a1",
+    "/srv/mirbi/memory/projects/p1-a6a743/alpine-rootfs-06-network"
+  ],
+  "exit_code": 0,
+  "recipe_sha256": "f6d6dbe18e9c2b6c45f4df4ddd274299300dd803d45f6c0298e137d79c761592",
+  "image": {
+    "file": "initramfs-p1-alpine-3.25.1-x86_64.cpio.gz",
+    "bytes": 3834353,
+    "sha256": "0ca2d2b3cacf835c2667a42e10982c7c47c0c91abd962294648e4513df60c169"
+  },
+  "preserved_original_members": 520,
+  "no_guest_files_replaced": true
+}
