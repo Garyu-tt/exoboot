@@ -1,4 +1,4 @@
-[**English**](README.md) · [Русский](README.ru.md)
+[**English**](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/exoboot-banner-dark.svg">
@@ -264,3 +264,5 @@ not affiliated with Nintendo. The SVG/PNG assets live in
 reference live in [`design/public-identity/`](design/public-identity/) and
 [`design/public-media/`](design/public-media/).
 [Media provenance](docs/public/MEDIA_PROVENANCE.md) identifies every capture.
+
+[Ecosystem catalog](https://github.com/Garyu-tt/Garyu-tt) · [ExoUI](https://github.com/Garyu-tt/ExoUI) · [EmergMesh](https://github.com/Garyu-tt/EmergMesh) · [Noosphere](https://github.com/Garyu-tt/noosphere-lite-mcp)

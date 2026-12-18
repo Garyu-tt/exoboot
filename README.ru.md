@@ -1,4 +1,4 @@
-[English](README.md) · [**Русский**](README.ru.md)
+[English](README.md) · [**Русский**](README.ru.md) · [Українська](README.uk.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/exoboot-banner-dark.svg">
@@ -265,3 +265,5 @@ SVG/PNG находятся в [`docs/assets/`](docs/assets/); редактиру
 [`design/public-identity/`](design/public-identity/) и
 [`design/public-media/`](design/public-media/).
 [Происхождение изображений](docs/public/MEDIA_PROVENANCE.md) указано для каждого снимка.
+
+[Каталог экосистемы](https://github.com/Garyu-tt/Garyu-tt) · [ExoUI](https://github.com/Garyu-tt/ExoUI) · [EmergMesh](https://github.com/Garyu-tt/EmergMesh) · [Noosphere](https://github.com/Garyu-tt/noosphere-lite-mcp)
