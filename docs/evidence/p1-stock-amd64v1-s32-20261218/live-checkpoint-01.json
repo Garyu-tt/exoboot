@@ -1,0 +1,30 @@
+{
+  "scope": "live partial physical observation; no KDE acceptance",
+  "boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+  "supervisor_pid": 17738,
+  "runner_pid": 18197,
+  "runner_starttime": 7821507,
+  "source": "9ace70f9b95ead2a92737a22553479ff3855102e",
+  "source_tree": "489fbd9debc4ce680751f55ba5e2df3a1c1bd89a",
+  "launcher_sha256": "4596eef013471bccb364683d69c7b77abc6ea1f34b86cdb7a03836907952eafa",
+  "final_admission_unreserved_bytes": 54976512,
+  "last_observation": {
+    "observed_utc": "2026-12-18T20:36:56.712000+00:00",
+    "snapshot_dir": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s32-stage-bbd0941-01/observations/20261218T203656.712000Z",
+    "start": "2026-12-18T20:23:19Z",
+    "stats": [
+      "runtime-stats final=0 mode=native elapsed-ns=808839086410 clock-valid=1 retired=440633018 calls=53801 rip=ffffffff81233ee3 results=53801 native-blocks=201687896 cache-hits=98471096 counter-overflow=0 status=6 accounting-fault=0"
+    ],
+    "frames": [],
+    "stop": [],
+    "serial_tail": [
+      "[   29.712018] cpuidle: using governor ladder",
+      "[   29.715807] cpuidle: using governor menu",
+      "[   29.837209] PCI: Fatal: No config space access function found",
+      "[   29.958445] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible."
+    ],
+    "memory_tail": [
+      "79025.19\t18197\t7821507\t2530156\t515072\t183500\t258616\t1681584"
+    ]
+  }
+}

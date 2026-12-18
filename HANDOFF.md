@@ -80,3 +80,32 @@ Final CPU source remote9ace70f9b95ead2a92737a22553479ff3855102e equals local
 202587a/tree489fbd9debc4ce680751f55ba5e2df3a1c1bd89a. Cross-build is owned by
 repo_state on laptop only; physical operations remain root. Hosted olderac46
 stock probe was launched independently at20:08:51UTC on Yoda Linux.
+
+## ACTIVE physical S32 — do not relaunch
+
+Actual guest start2026-12-18T20:23:19Z on Switch, boot6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6.
+Supervisor17738; native runner18197, proc starttime7821507. Exact runtime
+source9ace70f9/tree489fbd9d; runtimeSHA559fc83d... . Latest partial checkpoint
+is docs/evidence/p1-stock-amd64v1-s32-20261218/live-checkpoint-01.json.
+At20:36:56UTC the owned native guest had440633018 retired in808.84s, no final
+stop or frame observed in the bounded tail; kernel initialization continues.
+Final live memory gate left54976512 bytes unreserved, all515072KiB CMA kept.
+
+Initial launch invocation0061 was refused before sample/COW creation because
+launcher expects initrd.img while staging used initrd.expanded.cpio. Command0062
+verified the bytes, preserved the refusal log, and made a hardlink: both names
+are inode1:48190 with2links, no extra37MiB allocation. Actual once-only launch
+was0063. No failed guest run was repeated. Preserve both invocation logs.
+
+Last USB command0066 starts a bounded read-only HTTP export of selected live
+logs on172.31.0.2:26366 for1800s; no new ACM owner or network setup. Bounded
+reader tools/p1/read_stock_probe.py uses explicit byte ranges (BusyBox does
+not implement suffix ranges), saves every snapshot on laptop under
+p1-s32-stage-bbd0941-01/observations. Use the existing read_stock_probe_v2.py
+there; never infer completion from an old tail. The full original logs remain
+on Switch under /run/p0/p1-stock-amd64v1-s32-01/sample-32.
+
+Next CPU candidate adds MOVDQU/MOVAPD/SHUFPS/MOVNTDQ and measured STOS/MMU
+optimizations; these do NOT change active S32. Check existing hosted ac46 probe
+before proposing repeat experiments; compare any unsupported opcode against
+newer source first. Native fixed-cache2way qualification is separate work.
