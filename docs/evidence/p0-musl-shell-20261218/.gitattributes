@@ -1,0 +1,5 @@
+# Preserve exact source receipts, image and compressed complete logs.
+*.json -text -whitespace
+*.tgz binary
+*.gz binary
+MUSL_REPRODUCTION.md -text

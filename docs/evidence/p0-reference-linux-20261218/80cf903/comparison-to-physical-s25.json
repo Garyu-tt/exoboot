@@ -1,0 +1,20 @@
+{
+  "source_commit": "80cf9032055c64d01812c80779bdc965bb6eb9c0",
+  "source_tree": "f4ab0624e280f06ce96175021de6d8821d08f126",
+  "host_elapsed_seconds": 112.192817,
+  "physical_s25_elapsed_seconds": 162.57,
+  "physical_archive_sha256": "44e68c5b63b505b8e1630d888f296f98839c30582274d50ec8f3ead66393c35a",
+  "stop_line_identical": true,
+  "all16_gprs_identical": true,
+  "guest_flags_line_identical": true,
+  "guest_fx_line_identical": true,
+  "all16_guest_xmm_lines_identical": true,
+  "guest_bytes_window_identical": true,
+  "guest_operand_read_lines_identical": true,
+  "operand_windows": 2,
+  "operand_window_bytes_each": 64,
+  "guest_serial_byte_identical": true,
+  "exit_code": 3,
+  "qualification": "Hosted reference diagnostic matches this physical S25 captured boundary including flags/defined mask, FX status/MXCSR, all16 XMM byte arrays and both bounded operand windows. Different host hardware; no complete-machine equivalence, same-hardware emulator-performance or physical-acceptance claim.",
+  "physical_archive_repository_path": "docs/evidence/p0-physical-linux-20261217/first-physical/sample-25.tgz"
+}

@@ -1,0 +1,135 @@
+{
+  "schema": "p0-physical-s27-cumulative-live-chain-review-v1",
+  "reviewer": "github_audit",
+  "result": "PHYSICAL_LIVE_CHAIN_VERIFIED",
+  "cumulative_capture": {
+    "path": "first-physical-sample-27-live.serial",
+    "bytes": 795841,
+    "sha256": "53751055e0f9b5299de38ece1a1f6ad5072539b17426859c7b93ffadc485887f",
+    "original_crlf_control_bytes_preserved": true,
+    "exact_prior_s26_prefix_bytes": 661971,
+    "prior_s26_sha256": "5c805ce89570f89182c1cb726989cf0fc82201a91b99850db7d92d57428352c4"
+  },
+  "capture_export_manifest": {
+    "path": "sample27-live-serial-chunks.json",
+    "sha256": "391ef5fe61e38fb4660680c7a060166e34193110a6187dd28ea4ca4d4774440d",
+    "chunks": 3,
+    "original_prefix_plus_exact_decoded_chunks_equals_capture": true
+  },
+  "helper": {
+    "sha256": "7533b025ffcc4eae034c221ef325a39a009621427324733c07b835548acdcde4",
+    "printed_hash_check_ok": true,
+    "target_busybox_syntax_pass": true,
+    "physical_invocation_count_in_new_capture": 1,
+    "exit_code": 0,
+    "raw_printed_delivery_receipt_equals_archive": true
+  },
+  "actual_prompt_observed_before_input_receipt": true,
+  "fresh_complete_response_block_count_in_new_capture": 1,
+  "response_nonce": "9614b411172563a1d28168120ea2464b",
+  "guest_output_mirroring": {
+    "actual_command_verified": "timeout -s TERM -k 2 605 tail -n +1 -f /run/p0/sample-27/serial.log > /dev/tty0",
+    "host_console_mirror_not_guest_framebuffer_driver": true
+  },
+  "framebuffer": {
+    "capture_exit_code": 0,
+    "raw_printed_state_and_helper_metadata_equal_archive": true,
+    "state_field_sources_verified": [
+      "/proc/uptime",
+      "/proc/sys/kernel/random/boot_id",
+      "/sys/class/graphics/fb0/state",
+      "/sys/class/tty/tty0/active",
+      "/sys/class/backlight/*/actual_brightness",
+      "/sys/class/backlight/*/bl_power"
+    ],
+    "raw_export_blocks": [
+      {
+        "archive": "fb27-shell.tgz",
+        "sha256": "162c8b499677aab66af4fd65d9afec36cd9f5f0dc33dbf91203d95ba304cb25f",
+        "bytes": 46141,
+        "raw_chunks": 6,
+        "normalized_slices": [
+          {
+            "index": 0,
+            "normalized_begin": 683709,
+            "normalized_end": 694777,
+            "decoded_bytes": 8192,
+            "sha256": "d58d71177cf868fce150133cb1076d91c37c54ef99bba1bfd8e566cac0b92b51"
+          },
+          {
+            "index": 1,
+            "normalized_begin": 695029,
+            "normalized_end": 706097,
+            "decoded_bytes": 8192,
+            "sha256": "746374adb57deb5c24fcdda47c955e553d8118520e15f2d053255c235a43efaf"
+          },
+          {
+            "index": 2,
+            "normalized_begin": 706349,
+            "normalized_end": 717417,
+            "decoded_bytes": 8192,
+            "sha256": "4f1aadec04d337b5e2f2e51dff7f89cfb64821c133b9afe8af81944293c61a2c"
+          },
+          {
+            "index": 3,
+            "normalized_begin": 717669,
+            "normalized_end": 728737,
+            "decoded_bytes": 8192,
+            "sha256": "f695d15410bb23ba4495e4baa873e579cdf5bccf43f7520ee7770bb47b21156d"
+          },
+          {
+            "index": 4,
+            "normalized_begin": 728989,
+            "normalized_end": 740057,
+            "decoded_bytes": 8192,
+            "sha256": "d112bbf1bfb27f3da270f9a6bb7a561d803707160d9e977b7814839b48a1cefe"
+          },
+          {
+            "index": 5,
+            "normalized_begin": 740309,
+            "normalized_end": 747308,
+            "decoded_bytes": 5181,
+            "sha256": "5e61ced4926ede4a35fca3ec89f625826fba525cad9bdc920bfe80d30c80c917"
+          }
+        ]
+      },
+      {
+        "archive": "sample-27-live.tgz",
+        "sha256": "2d79737d4af5957dd2598d385a1a6b9c1d7614858a9acfb483b069e914e636cb",
+        "bytes": 24272,
+        "raw_chunks": 3,
+        "normalized_slices": [
+          {
+            "index": 0,
+            "normalized_begin": 748466,
+            "normalized_end": 759534,
+            "decoded_bytes": 8192,
+            "sha256": "64810d3e23424e5ab82f4f935cbe870e924538f70ecb640620abff608868e24e"
+          },
+          {
+            "index": 1,
+            "normalized_begin": 759779,
+            "normalized_end": 770847,
+            "decoded_bytes": 8192,
+            "sha256": "2375e75f657b411df70fcbad6ec5a41991c1ed76b859a37865f7c686c118c642"
+          },
+          {
+            "index": 2,
+            "normalized_begin": 771092,
+            "normalized_end": 781751,
+            "decoded_bytes": 7888,
+            "sha256": "12e5d0f8595a899d9885a13ce4fbb97845c61dc99a1cfd2c77f343e9e9b82035"
+          }
+        ]
+      }
+    ]
+  },
+  "links": {
+    "live_review": "sample27-independent-live-review.json",
+    "pixels_review": "fb27-independent-pixels-review.json",
+    "image_provenance": "musl-image-independent-review.json",
+    "clean_reproduction": "musl-reproduction-independent-review.json"
+  },
+  "final_timeout_record_pending": true,
+  "qualification": "Independent read-only review of the actual cumulative physical capture and its exact archived outputs. Normalization was only in memory for parsing; original bytes remain unchanged. Current source/runtime is19f53a8+musl76702, not candidate796 or a hosted reference. Framebuffer proof is electronic memory capture with active-state records, not an optical camera image. No hardware controls or additional guest input were issued by the reviewer."
+}

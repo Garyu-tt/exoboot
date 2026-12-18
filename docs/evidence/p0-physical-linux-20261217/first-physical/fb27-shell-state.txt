@@ -1,0 +1,8 @@
+16503.35 62226.86
+6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
+0
+tty1
+150
+0
+cc22e940e450bf28ae9cb718fec291181a6110d392b3cd065c7bb27732a7cad6  /run/p0/sample-27/serial.log
+5662 /run/p0/sample-27/serial.log

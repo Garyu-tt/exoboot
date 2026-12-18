@@ -1,0 +1,29 @@
+{
+  "purpose": "Bounded post-stop operand telemetry validation",
+  "source_commit": "6412cfb6b727a1695248b856bf1c0274a26ebe5e",
+  "source_tree": "989e8df7fbf3904a05cc0a3f4573c1b1bc6ba27c",
+  "files": [
+    "tools/linux/replay.c"
+  ],
+  "source_file_sha256": "cc7d148eed171c03805227bf9a4d59d143c5c81c6a9057eadeb0e7ace31b5883",
+  "validation": [
+    {
+      "command": "cc -Iinclude -O2 -std=c11 -Wall -Wextra -Werror -Wpedantic -DSKR_X64_SYSTEM_CANONICAL_PAIR -DSKR_DIAGNOSTIC_TRACK_OS_XMM -DSKR_DIAGNOSTIC_ADVERTISE_PARTIAL_X87 -fsyntax-only tools/linux/replay.c",
+      "exit_code": 0
+    },
+    {
+      "command": "make -j2 build/ld16-reference",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -B tests/linux_replay_cli.py build/ld16-reference",
+      "exit_code": 0,
+      "stdout": "Direct bzImage entry, boot_params, initrd, COM1, PIT, CMOS, HLT and rejection: PASS\n"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "physical_execution": false
+}

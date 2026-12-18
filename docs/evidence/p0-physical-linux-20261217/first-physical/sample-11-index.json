@@ -1,0 +1,62 @@
+{
+  "schema": "exoboot.p0.sample-archive-index.v1",
+  "archive": {
+    "bytes": 6545,
+    "sha256": "f29a1aa37678df6163e4eca7f966edf44a4f670ac0f174811031e51f57fa42a4"
+  },
+  "gzip_crc_validated": true,
+  "directories": [],
+  "regular_members": [
+    {
+      "name": "sample-11/command.txt",
+      "bytes": 314,
+      "sha256": "efbbb03c4c4528fe88ea631a06f083044dc4a87a5399438117d7d0439f098877"
+    },
+    {
+      "name": "sample-11/start",
+      "bytes": 17,
+      "sha256": "c434f3858d01c095f3bfa0e5c987d77c5014a90a54608ad81565a2cd2c0dd241"
+    },
+    {
+      "name": "sample-11/end",
+      "bytes": 17,
+      "sha256": "f1ba49438f9b3bb89b7e04a50005f444c90c5551032a101358092f9c2c594624"
+    },
+    {
+      "name": "sample-11/raw-status",
+      "bytes": 4,
+      "sha256": "9d9b18720961e9b4689fd763b85e7b6f36160ccd3a8a1c9ddc5103bb0f66c396"
+    },
+    {
+      "name": "sample-11/runner-pid",
+      "bytes": 4,
+      "sha256": "41192ff47b132470f721e7a1af7903f1f42a6cd97306ae1c4da6e2b5b87757c3"
+    },
+    {
+      "name": "sample-11/operator-stop.txt",
+      "bytes": 96,
+      "sha256": "9b95421b019abe5212f9e70b150ca41099ff41fbd25d98e6b2589a92e4632c20"
+    },
+    {
+      "name": "sample-11/runner.log",
+      "bytes": 26137,
+      "sha256": "29fe263a548fbcad8865ba3bbbab7986543896a1d113495d7865a5a84fe50f46"
+    },
+    {
+      "name": "sample-11/serial.log",
+      "bytes": 3589,
+      "sha256": "0b4a94548f49d28b8e20719362ba8f27aba1dc393f040aedc6a7e99cfd453224"
+    },
+    {
+      "name": "launch11.sh",
+      "bytes": 1503,
+      "sha256": "e396570c02f5b334cc4a1aa8aff49f32bc55fea906c9f513732a493c2e2dee9f"
+    },
+    {
+      "name": "xfer-cab492-neg-v1/dd.log",
+      "bytes": 41,
+      "sha256": "73931bc2cbcc71f02cd56aa7e1a07eeda7fc147a78a9e2309b99ff33055dcf23"
+    }
+  ],
+  "qualification": "Complete physical runtime command, status, uptime, runner/serial logs, explicit operator-stop receipt, exact launch script and successful transfer dd log; only expected regular relative-path members."
+}

@@ -1,0 +1,96 @@
+# Preserve raw device transcripts, including CRLF and terminal control bytes.
+first-physical-sample-*.serial -text -whitespace
+# Keep captured JSON receipts byte-identical, including the UTF-16 baseline.
+*.json -text
+# These exact Windows receipts use CRLF; keep other whitespace checks active.
+33-after-stage-ab.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+47-launch-p0-v1.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stage-v1-*.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+ram-host-v1-build.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stage-driver-source.txt -text
+reference-*.txt -text -whitespace
+reference-*.log -text -whitespace
+fixed2way-*.txt -text -whitespace
+fixed2way-*.log -text -whitespace
+*.tgz binary
+tiny612-laptop-receipt.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+tiny612-transfer-source.txt -text
+launch07.sh -text -whitespace
+launch08.sh -text -whitespace
+launch09.sh -text -whitespace
+f889-*.log -text -whitespace
+f889-*.txt -text -whitespace
+word-*.log -text -whitespace
+word-*.txt -text -whitespace
+launch10.sh -text -whitespace
+apic-*.log -text -whitespace
+apic-*.txt -text -whitespace
+launch11.sh -text -whitespace
+neg-*.log -text -whitespace
+neg-*.txt -text -whitespace
+launch12.sh -text -whitespace
+launch13.sh -text -whitespace
+call67-*.log -text -whitespace
+call67-*.txt -text -whitespace
+launch14.sh -text -whitespace
+launch15.sh -text -whitespace
+pfdiag-*.log -text -whitespace
+pfdiag-*.txt -text -whitespace
+pfreturn-*.log -text -whitespace
+pfreturn-*.txt -text -whitespace
+physical-s14-fault.log -text -whitespace
+launch16.sh -text -whitespace
+sse16-*.log -text -whitespace
+sse16-*.txt -text -whitespace
+launch17.sh -text -whitespace
+movq17-*.log -text -whitespace
+movq17-*.txt -text -whitespace
+fb17-*.serial -text -whitespace
+fbdev-build-receipt.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+fb18-*.serial -text -whitespace
+launch18.sh -text -whitespace
+pointer18-*.log -text -whitespace
+pointer18-*.txt -text -whitespace
+launch19.sh -text -whitespace
+movdqu19-*.log -text -whitespace
+movdqu19-*.txt -text -whitespace
+launch20.sh -text -whitespace
+memset20-*.log -text -whitespace
+memset20-*.txt -text -whitespace
+launch21.sh -text -whitespace
+movdqa21-*.log -text -whitespace
+movdqa21-*.txt -text -whitespace
+launch22.sh -text -whitespace
+movups22-*.log -text -whitespace
+movups22-*.txt -text -whitespace
+launch23.sh -text -whitespace
+strlen23-*.log -text -whitespace
+strlen23-*.txt -text -whitespace
+launch24.sh -text -whitespace
+movlpd24-*.log -text -whitespace
+movlpd24-*.txt -text -whitespace
+guest-accept-once.sh -text -whitespace
+guest-accept-observe.py -text
+test-guest-accept-local.py -text
+guest-acceptance-helper.md -text -whitespace
+launch25.sh -text -whitespace
+strcmp25-*.log -text -whitespace
+strcmp25-*.txt -text -whitespace
+exoboot-s24-github-publication.json -text -whitespace
+launch26.sh -text -whitespace
+pcmpeqb26-*.log -text -whitespace
+pcmpeqb26-*.txt -text -whitespace
+
+# Exact separately reviewed v2 acceptance preparation.
+guest-accept-once-v2.sh -text -whitespace
+test-guest-accept-v2-local.py -text -whitespace
+guest-accept-v2.md -text
+
+# S27 exact successful live response and framebuffer evidence.
+launch27.sh -text -whitespace
+sample-27-input-command.txt -text -whitespace
+fb27-shell-state.txt -text -whitespace
+physical27-boot-bundle.tar.gz binary
+physical27-boot-bundle-README.md -text
+sample-27-response.serial -text -whitespace
+sample-27-final-guest.serial -text -whitespace

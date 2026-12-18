@@ -1,0 +1,23 @@
+{
+  "source_commit": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+  "source_tree": "3503f5a647ef346e73b9ddd15f6d0115e3b50fb0",
+  "host_elapsed_seconds": 112.72179,
+  "physical_s26_elapsed_seconds": 163.61,
+  "physical_archive_sha256": "293dee4a37047d5151d039071fe983e97d22cd7ed577f0e00bf5344ba546a367",
+  "stop_line_identical": true,
+  "all16_gprs_identical": true,
+  "guest_flags_line_identical": true,
+  "guest_fx_line_identical": true,
+  "all16_guest_xmm_lines_identical": true,
+  "guest_bytes_window_identical": true,
+  "guest_operand_read_lines_identical": true,
+  "operand_probe_lengths_bytes": {
+    "rsi": 0,
+    "rdi": 64
+  },
+  "operand_probe_limit_bytes": 64,
+  "guest_serial_byte_identical": true,
+  "exit_code": 3,
+  "qualification": "Primary pinned initramfs on both executions. Hosted reference matches this captured physical S26 boundary; RSI probe returned no bytes and RDI returned64 bytes. No zero-filled RSI buffer or failed-probe cause is inferred. No complete-machine equivalence, same-hardware performance or physical-acceptance claim.",
+  "physical_archive_repository_path": "docs/evidence/p0-physical-linux-20261217/first-physical/sample-26.tgz"
+}

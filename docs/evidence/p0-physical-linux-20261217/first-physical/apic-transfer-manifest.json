@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-17T23:53:26.112008+00:00",
+  "binary_sha256": "161c6495b655e98ba56b01036d3ccd7cbcbcee05dbd4fc3cea61445d9b4c140c",
+  "binary_bytes": 926768,
+  "gzip_sha256": "6b8efa65c85aeffa2986b79576c9b3a28b4f95fd72611b218e061370b25c2248",
+  "gzip_bytes": 415768,
+  "wire_sha256": "4c8942effa7b3fd3606ea6fc5c080318a173a4b793da565aef55642fb8e0f26c",
+  "wire_bytes": 554496,
+  "chunks": 136,
+  "header_sha256": "dcf909b5ec77190b296f5fb80c753f5ce7517c7113c61f6c5451e068f2850d82",
+  "receiver_timeout_seconds": 120,
+  "physical_execution": false,
+  "tag": "cab492-apic-v1"
+}

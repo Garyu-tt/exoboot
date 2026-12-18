@@ -1,0 +1,118 @@
+{
+  "schema": "skrillex.p0.github-publication.v1",
+  "purpose": "Publish independently reviewed pointer-list SSE continuation after physical sample S17.",
+  "repository": "Garyu-tt/skrillex",
+  "branch": "p0/physical-linux-shell-20261217",
+  "pull_request": "https://github.com/Garyu-tt/skrillex/pull/1668",
+  "local_reviewed_commit": "eba785875afb57064d783cdf68e71c665fe5fabc",
+  "remote_commit": "749d920c4bfa0e31d753690c4d018bd2707f7feb",
+  "remote_commit_url": "https://github.com/Garyu-tt/skrillex/commit/749d920c4bfa0e31d753690c4d018bd2707f7feb",
+  "tree": "eb8f9178edea807581c9ddcd3029dbe142b275ea",
+  "expected_tree": "eb8f9178edea807581c9ddcd3029dbe142b275ea",
+  "parent_commits": [
+    "db80144d491ccd9e03de6dd836409e915a1eed57"
+  ],
+  "parent_equivalence": {
+    "local_parent": "c0dad320588feb8ad0da7548874ec7b2ea5f3cca",
+    "remote_parent": "db80144d491ccd9e03de6dd836409e915a1eed57",
+    "identical_tree": "9071a4318d97073df7cc5f7f1f66112b4de4f7fe"
+  },
+  "local_author": {
+    "name": "Codex",
+    "git_timestamp": 1797556429,
+    "git_timezone": "+0200"
+  },
+  "remote_author": {
+    "name": "Garyu-tt",
+    "date": "2026-12-18T01:15:46Z"
+  },
+  "remote_committer": {
+    "name": "Garyu-tt",
+    "date": "2026-12-18T01:15:46Z"
+  },
+  "method": "GitHub plugin create_blob -> create_tree -> create_commit -> update_ref; no TLS verification was disabled.",
+  "metadata_note": "GitHub create_commit does not expose author/committer/date inputs. The remote commit differs in metadata/message and parent commit ID, but the complete tree is identical and the mapped parent trees are identical. The remote message records original local build provenance.",
+  "blob_count_verified": 10,
+  "blobs": [
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s17-pointer-lists/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "50fcd4d1dc42494d692ec6af96201f93079691ce"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s17-pointer-lists/candidate.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "725f12126bd53834d9d5d482e0963f06f9bd0aea"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s17-pointer-lists/candidate.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4963ffa4c7d34a9a596d616691a345e508f45ad5"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s17-pointer-lists/old-negative.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "955533b1545430e3ee34cd3ea5b2e379541c96d4"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s17-pointer-lists/old-negative.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "10b1821636ea706dc55115b320b6f1e13ecb4fdc"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s17-pointer-lists/pinned-busybox-neighbors.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "235837117cebe2dd07b4f15d03e2c962e2cee7a7"
+    },
+    {
+      "path": "source/x64_lift.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8023b54cf70a6d66d6c2c6ef79fca055e556478a"
+    },
+    {
+      "path": "source/x64_lift_internal.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1bc24722fe26f1555fc6a606bbe41508f7aa6aa"
+    },
+    {
+      "path": "source/x64_run.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e4ea410c09e586c8761a6bf6702eab4f9cf21bfb"
+    },
+    {
+      "path": "tests/x64_system_sse_move_regression.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "42e94a7a999f8da3280934aa217d0729285a5118"
+    }
+  ],
+  "lease": {
+    "expected_sha": "db80144d491ccd9e03de6dd836409e915a1eed57",
+    "force": false,
+    "branch_name": "p0/physical-linux-shell-20261217",
+    "requested_sha": "749d920c4bfa0e31d753690c4d018bd2707f7feb",
+    "response": {
+      "success": true
+    }
+  },
+  "readback": {
+    "pr_head": "749d920c4bfa0e31d753690c4d018bd2707f7feb",
+    "pr_commits": 16,
+    "tree_matches": true,
+    "parent_matches": true
+  },
+  "physical_execution_claim": false,
+  "sources": [
+    "https://api.github.com/repos/Garyu-tt/skrillex/git/commits/749d920c4bfa0e31d753690c4d018bd2707f7feb",
+    "https://github.com/Garyu-tt/skrillex/pull/1668"
+  ]
+}

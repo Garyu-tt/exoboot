@@ -1,0 +1,44 @@
+{
+  "checked_utc": "2026-12-18T03:11:42Z",
+  "original_inputs": [
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492/busybox-x86_64-musl",
+      "sha256_before": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333",
+      "sha256_after": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333",
+      "unchanged": true
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492/busybox.config",
+      "sha256_before": "38b0180ddb8e2fde8df202f3403fde19630ddeb7f62412c9f8277c7aa1d41a31",
+      "sha256_after": "38b0180ddb8e2fde8df202f3403fde19630ddeb7f62412c9f8277c7aa1d41a31",
+      "unchanged": true
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492/musl-prefix/lib/libc.a",
+      "sha256_before": "63b58d54623e8c927dcc3c1704c8048ecb35fb87f273579ed4a226a6cc90e77d",
+      "sha256_after": "63b58d54623e8c927dcc3c1704c8048ecb35fb87f273579ed4a226a6cc90e77d",
+      "unchanged": true
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492/initramfs/initramfs-shell.cpio.gz",
+      "sha256_before": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08",
+      "sha256_after": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08",
+      "unchanged": true
+    },
+    {
+      "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492/initramfs/manifest.json",
+      "sha256_before": "df04866608ad42c67f5381b60cd2d0416a556efd6db882dbc2504df8d2b1d428",
+      "sha256_after": "df04866608ad42c67f5381b60cd2d0416a556efd6db882dbc2504df8d2b1d428",
+      "unchanged": true
+    }
+  ],
+  "all_unchanged": true,
+  "byte_comparisons": [
+    "BusyBox",
+    "BusyBox config",
+    "musl libc.a",
+    "initramfs gzip",
+    "initramfs manifest",
+    "UAPI manifest"
+  ]
+}

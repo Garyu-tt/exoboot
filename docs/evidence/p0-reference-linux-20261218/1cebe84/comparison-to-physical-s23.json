@@ -1,0 +1,14 @@
+{
+  "source_commit": "1cebe8407e3f1204cdeeb6f814ac36cb652c5bdc",
+  "source_tree": "d81c4ca799a0e8ee8f57cfabebccc126f4b9ec89",
+  "host_elapsed_seconds": 110.903962,
+  "physical_s23_elapsed_seconds": 166.73,
+  "physical_archive_sha256": "2a53b62b0bc5734f6144dd5b0c9baa231ff27f68366a59b25aba730089bf07f1",
+  "stop_line_identical": true,
+  "all16_gprs_identical": true,
+  "guest_bytes_window_identical": true,
+  "guest_serial_byte_identical": true,
+  "exit_code": 3,
+  "qualification": "Hosted reference diagnostic matches this physical S23 boundary. Different host hardware; no same-hardware emulator-performance or physical-acceptance claim.",
+  "physical_archive_repository_path": "docs/evidence/p0-physical-linux-20261217/first-physical/sample-23.tgz"
+}

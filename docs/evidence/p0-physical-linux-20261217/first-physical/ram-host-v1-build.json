@@ -1,0 +1,67 @@
+{
+  "started_utc": "2026-12-17T22:34:42.574916+00:00",
+  "ended_utc": "2026-12-17T22:34:43.425544+00:00",
+  "source_commit": "cb2c5ceed864cee807c81025b65bd5c369c08fb1",
+  "source_tar_sha256": "05b78283ea32f94f23a05213fc5fe939c7e4bfd54271ef032a6e60816bb289eb",
+  "generator_sha256": "06e728b82d6d6c9bd6765364cd27ebefac841b44664c610324c8c4a1a52a2634",
+  "build_rc": 0,
+  "command": [
+    "C:\\Users\\mIrbI\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-B",
+    "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\ram-host-source-cb2c5ce\\tools\\linux\\make_ram_host_initramfs.py",
+    "--busybox",
+    "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\inputs-arm64\\busybox",
+    "--replay",
+    "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\hosted-366337e5\\ld16-fixed-replay",
+    "--guest-kernel",
+    "C:\\Users\\mIrbI\\Documents\\Codex\\2026-12-16\\garyu-tt-exoboot-267-exoboot-skrillex\\work\\reconcile-1934\\1523\\inputs\\bzImage",
+    "--guest-initramfs",
+    "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\inputs-guest-shell\\initramfs-shell.cpio.gz",
+    "--firmware-dir",
+    "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\inputs-l4t49\\firmware",
+    "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\ram-host-v1"
+  ],
+  "inputs": {
+    "busybox": {
+      "path": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\inputs-arm64\\busybox",
+      "sha256": "7d93682be37cf6ed46699f6fff546b80bf133cf8ec342c2d04bc23387f78bc34"
+    },
+    "replay": {
+      "path": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\hosted-366337e5\\ld16-fixed-replay",
+      "sha256": "4e896162cc16c3c54b4aa78a267d4c33d1c1beb6e413a5bdbf7b47ac7dcd6a67"
+    },
+    "guest-kernel": {
+      "path": "C:\\Users\\mIrbI\\Documents\\Codex\\2026-12-16\\garyu-tt-exoboot-267-exoboot-skrillex\\work\\reconcile-1934\\1523\\inputs\\bzImage",
+      "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+    },
+    "guest-initramfs": {
+      "path": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\inputs-guest-shell\\initramfs-shell.cpio.gz",
+      "sha256": "f70507a9ce1f00baac2b7b4c6b087221154edade07dabd3509e5e231515b355c"
+    }
+  },
+  "physical_execution": false,
+  "outputs": {
+    "initramfs": {
+      "bytes": 17537974,
+      "sha256": "1251e5a048a40bed0f5053a3d49353a3279649440b4cff6e78c30124c349dbf6"
+    },
+    "initramfs-host.cpio.gz": {
+      "bytes": 17537910,
+      "sha256": "5d3b3394c62dd2ae673f77575b2b1a3926667621680d2a505bdafaf4b1aba4a4"
+    }
+  },
+  "legacy_ramdisk": {
+    "arch": 22,
+    "compression": 1,
+    "entry": 0,
+    "header_crc32": "e16c9d2f",
+    "load": 0,
+    "name": "Exoboot P0 RAM host",
+    "os": 5,
+    "payload": "initramfs-host.cpio.gz",
+    "payload_crc32": "4d1e7cfd",
+    "timestamp": 0,
+    "type": 3
+  },
+  "manifest_sha256": "4fbd407595b1899f8ed601c93eae6ec55bcf2b5104c94b87317345da0a665867"
+}

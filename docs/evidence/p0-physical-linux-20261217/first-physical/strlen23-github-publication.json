@@ -1,0 +1,162 @@
+{
+  "schema": "skrillex-p0-exact-tree-github-publication-v1",
+  "repository": "Garyu-tt/skrillex",
+  "branch": "p0/physical-linux-shell-20261217",
+  "pull_request": "https://github.com/Garyu-tt/skrillex/pull/1668",
+  "observed_utc": "2026-12-18T02:16:38.712Z",
+  "local_sha": "1cebe8407e3f1204cdeeb6f814ac36cb652c5bdc",
+  "remote_sha": "f0ddc9721c5a92a1ce94bb94e894414b0d53b878",
+  "tree": "d81c4ca799a0e8ee8f57cfabebccc126f4b9ec89",
+  "local_parent": "84663f7f7035756de939ad434261ad41e9c4d1b2",
+  "remote_parent": "3e7d245202519301f52ce7afd84c448d8d6208e6",
+  "parent_tree": "36fea7728180f42bd7913725c7e890fb2a60b83c",
+  "local_author": {
+    "name": "Codex",
+    "date": "2026-12-18T04:12:11+02:00"
+  },
+  "local_committer": {
+    "name": "Codex",
+    "date": "2026-12-18T04:12:11+02:00"
+  },
+  "remote_author": {
+    "name": "Garyu-tt",
+    "date": "2026-12-18T02:16:16Z"
+  },
+  "remote_committer": {
+    "name": "Garyu-tt",
+    "date": "2026-12-18T02:16:16Z"
+  },
+  "publication_method": "Git data API; immutable reviewed blobs uploaded as base64 and each returned Git blob SHA verified; exact full tree verified; single parent mapped to previously published identical parent tree.",
+  "metadata_note": "GitHub API generated author/committer metadata. Exact local source and test content is preserved; build provenance remains on the original reviewed source commit.",
+  "files": [
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s22-strlen/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d0e168be33dd467cb0f93cacece20888fd9aa379",
+      "bytes": 4752,
+      "sha256": "67c7cfa380cb4d7bc9b7b2ec04b258ea864de6a105837202262f7ae689edc200"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s22-strlen/candidate.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "638d24f4f80c04188d639c0e357a2aa4be468016",
+      "bytes": 1143,
+      "sha256": "903759b69d86804fad1aff9da24a6826a7be0edb3a82f77d63a2667d01e417ef"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s22-strlen/candidate.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "27f5beb3a5a66146a0409916f1fa943275d7d10b",
+      "bytes": 311,
+      "sha256": "4ef2251fdea1a3a49ee4e4db127f774b3480f891bd31b24fd220a48479ddd678"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s22-strlen/old-negative.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "25dcde8676348cb2d3afb2590d495391a6f1326a",
+      "bytes": 2650,
+      "sha256": "ac2fdb81becaadb82df309a4fd40b4bbeada6e68b4879524e2b4f1bedef59ef0"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s22-strlen/old-negative.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f54672e1e212b25f2e010ac606c271b8565d7e0",
+      "bytes": 276,
+      "sha256": "8385eed021204870dc3bad8c7850ff3b70b5f36303c0a6abefeec3500a22f3db"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s22-strlen/pinned-busybox-neighbors.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e2359d440b4c89e5ae6894b16585a00541c58cf",
+      "bytes": 5685,
+      "sha256": "f8c9a9f3893e996b59d5e28a82df742d1382db7c03d4cd564c8c4d6f8b7b6211"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s22-strlen/pinned-input.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19da15babe32bed93e31f99cb520e29c3ebdbe01",
+      "bytes": 909,
+      "sha256": "f5956920e72f9c9b708d205a3a00a01f169b7d18c0997e14867ccaf36b62377c"
+    },
+    {
+      "path": "source/x64_lift.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1b4225f2ac2587f0f889ec6df94421f65d7b5cd0",
+      "bytes": 128142,
+      "sha256": "2e9c3497012a0977e3e54c0622d49437b72d7b0ca4d2520cb7b359afd124b6e9"
+    },
+    {
+      "path": "source/x64_lift_internal.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "850dcf6b90ac161464baa312fe9ecebdaf2a4bcd",
+      "bytes": 4936,
+      "sha256": "f2963c6683b0e6ecafbecafcc74e7c8db0c9a55d661ea09391f474f865f1ba25"
+    },
+    {
+      "path": "source/x64_run.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0e698a2ae8129e85f3daddfb19688f8121abeec2",
+      "bytes": 155313,
+      "sha256": "b91aa0a6b894eabf3b3ee2682fb970a61515b0185548c8aaab874a97c08b94b3"
+    },
+    {
+      "path": "tests/x64_system_sse_move_regression.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b151d5f69d21b3f598e837ebf60b72bb749f7ce",
+      "bytes": 71766,
+      "sha256": "ef4992aafe61c00b2851e245fa3029331a9d2c31bb01e3c5d31ee59eb5b3bf2e"
+    }
+  ],
+  "verification": {
+    "changed_files": 11,
+    "uploaded_unique_blobs": 11,
+    "all_blob_shas_equal": true,
+    "full_tree_equal": true,
+    "parent_tree_equal": true,
+    "sole_remote_parent_verified": true
+  },
+  "ref_update": {
+    "expected_sha": "3e7d245202519301f52ce7afd84c448d8d6208e6",
+    "force": false,
+    "success": true,
+    "fresh_ref_before_update": "3e7d245202519301f52ce7afd84c448d8d6208e6",
+    "direct_ref_readback": "f0ddc9721c5a92a1ce94bb94e894414b0d53b878",
+    "pr_head_readback": "f0ddc9721c5a92a1ce94bb94e894414b0d53b878",
+    "pr_draft": true,
+    "pr_state": "open"
+  },
+  "independent_review": {
+    "status": "approved",
+    "production_scope": "Diagnostic-only register PXOR, PCMPEQB and PMOVMSKB; no new memory comparison/min forms",
+    "full_width_and_alias_semantics": true,
+    "mask_order_zero_extension_esp_sync": true,
+    "control_prefix_default_and_systemless_gates": true,
+    "pinned_short_path_and_input_verified": true,
+    "physical_all16_gprs_matched": true,
+    "synthetic_fixture_state_qualified": true,
+    "focused_diagnostic_and_default_rerun": "PASS",
+    "baseline_source_header_files_verified": 81,
+    "same_test_old_negative": "Unchanged 84663f7 builds successfully then unsupported5 at 0x4bd2b0 with zero retirement",
+    "test_sha256": "ef4992aafe61c00b2851e245fa3029331a9d2c31bb01e3c5d31ee59eb5b3bf2e",
+    "physical_success_claim": false
+  },
+  "physical_execution_claim": false,
+  "qualification": "Publication preserves independently reviewed S23 candidate and host regression evidence for the physically observed S22 boundary. Subsequent native build, physical execution and acceptance remain separate. No init-script body, guest interactive shell, uname output or new screen observation is claimed.",
+  "ci_receipt": "strlen23-github-ci.json",
+  "sources": [
+    "https://api.github.com/repos/Garyu-tt/skrillex/git/commits/f0ddc9721c5a92a1ce94bb94e894414b0d53b878",
+    "https://api.github.com/repos/Garyu-tt/skrillex/git/ref/heads/p0/physical-linux-shell-20261217",
+    "https://api.github.com/repos/Garyu-tt/skrillex/pulls/1668"
+  ]
+}

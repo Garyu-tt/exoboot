@@ -1,0 +1,130 @@
+{
+  "schema": "skrillex.p0.github-publication.v1",
+  "repository": "Garyu-tt/skrillex",
+  "branch": "p0/physical-linux-shell-20261217",
+  "pull_request": "https://github.com/Garyu-tt/skrillex/pull/1668",
+  "local_sha": "50553085575da5f8faff2bdaec6d87030d1ad785",
+  "remote_sha": "d882085821e269f95e8960560a6faedeacc951d4",
+  "tree": "38173813966b4590f5e66698d4a90f65278c751b",
+  "local_parent": "eba785875afb57064d783cdf68e71c665fe5fabc",
+  "remote_parent": "749d920c4bfa0e31d753690c4d018bd2707f7feb",
+  "parent_tree": "eb8f9178edea807581c9ddcd3029dbe142b275ea",
+  "local_author": {
+    "name": "Codex",
+    "unix_seconds": 1797557088,
+    "utc_offset": "+0200"
+  },
+  "local_committer": {
+    "name": "Codex",
+    "unix_seconds": 1797557096,
+    "utc_offset": "+0200"
+  },
+  "remote_author": {
+    "name": "Garyu-tt",
+    "date": "2026-12-18T01:28:06Z"
+  },
+  "remote_committer": {
+    "name": "Garyu-tt",
+    "date": "2026-12-18T01:28:06Z"
+  },
+  "method": "GitHub Git Data API; all changed blobs and full tree SHA verified; expected-head/no-force update",
+  "exact_tree_verified": true,
+  "parent_tree_equivalence_verified": true,
+  "files": [
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s18-movdqu/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9be5b5a03993419e520f281013e5cc76d93631d6",
+      "bytes": 4071,
+      "sha256": "cd9b1b772a26cf2d06c85aa2325c10864c1246f22b10c70d17cab0f8d34aae7c"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s18-movdqu/candidate.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e03fe1ff4dbfcdc2fd86711a5d4f6ceae8cc8b43",
+      "bytes": 1122,
+      "sha256": "406c46e7e30c3b34b40d4d9eec47aab10a171c9d2bef07463d12d41937917730"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s18-movdqu/candidate.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "39baf1458bf0a92d1f0a6e2f30f3792bc2bf9c1d",
+      "bytes": 1110,
+      "sha256": "4c755196968d7cecafda069d2fa9a67140329fb9cb5a9aed2e6eb5189678dc48"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s18-movdqu/old-negative.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c8850f32dee189eb4317432df55380a35e0353c",
+      "bytes": 1547,
+      "sha256": "8952f1c675ef24287651f190cc072b82a033827f16cb98d8919739f7e5c4dc96"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s18-movdqu/old-negative.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5f9d3f21d242ce71ffba9450b2538be015eb2980",
+      "bytes": 259,
+      "sha256": "26fda2aa52164914392e359a1f718b73647e01fe9817cd860d0abc112b23bedc"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s18-movdqu/pinned-busybox-neighbors.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf8cac17efcd8144a12d0fb7a23b147573ed2114",
+      "bytes": 5957,
+      "sha256": "e92352d0d0599046c80dfe9680c365cec57abe6f4c30c7afbc05b0cee3ec0f85"
+    },
+    {
+      "path": "source/x64_lift.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "584f95ca97fb3618452a8b47fd6a00cb6d13358f",
+      "bytes": 126633,
+      "sha256": "aa35d46015674da7924e3979f88a35666c6bb6336fe76f5bf0f3ad0e4701df39"
+    },
+    {
+      "path": "source/x64_lift_internal.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "41f4ee345a8bc61105448d7f05081a62309a3bd3",
+      "bytes": 4567,
+      "sha256": "1139a0d0d27240a3469d8da454e0c0c3769da90662bb2764665689cdf41a755c"
+    },
+    {
+      "path": "source/x64_run.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5d7b6d6591538415e74eb4a18ab3acc5d37a6491",
+      "bytes": 152139,
+      "sha256": "cd75ebdefee92adc67ed1ee0fef1a046cb0ae7d9298e652f91f3f8ab10d0e45e"
+    },
+    {
+      "path": "tests/x64_system_sse_move_regression.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "00a972c585993e119f7d7db5eb18f06e13a4ae50",
+      "bytes": 34269,
+      "sha256": "8eaed0905321058bcbe496133ed4ead24eeeacf869ffa45446c2e370a0aed64e"
+    }
+  ],
+  "ref_update": {
+    "expected_sha": "749d920c4bfa0e31d753690c4d018bd2707f7feb",
+    "force": false,
+    "new_sha": "d882085821e269f95e8960560a6faedeacc951d4",
+    "result": {
+      "success": true
+    },
+    "readback_ref": "refs/heads/p0/physical-linux-shell-20261217",
+    "readback_ref_sha": "d882085821e269f95e8960560a6faedeacc951d4",
+    "readback_pr_head_sha": "d882085821e269f95e8960560a6faedeacc951d4"
+  },
+  "qualification": "GitHub connector cannot set all original commit metadata; remote commit SHA differs while source tree is identical. Local reviewed commit remains the runtime build provenance. Published code includes explicit staged-value capacity16 correction identified during independent review; physical S19 result is not claimed here.",
+  "physical_execution_claim": false,
+  "other_branches_modified": false,
+  "commit_url": "https://github.com/Garyu-tt/skrillex/commit/d882085821e269f95e8960560a6faedeacc951d4"
+}

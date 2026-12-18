@@ -1,0 +1,26 @@
+{
+  "schema": "exoboot.p0.fbdev-source-review.v1",
+  "source_path": "tools/p0/fbdev_read.c",
+  "source_bytes": 9933,
+  "source_sha256": "4ea0f1352c6cbadb2dec6925b566694da5504ef03dab7c88d96b46109cc58ed2",
+  "reviewer": "sse_continuation independent agent",
+  "scope": "Read-only source review and local syntax compilation only; no physical operation or framebuffer capture performed by this review.",
+  "initial_finding": "Generic fbdev mapping can page-align an unaligned framebuffer start; fail closed instead of assuming map offset zero.",
+  "resolution": "Require positive bounded sysconf(_SC_PAGESIZE) and smem_start modulo page size equal zero before mapping.",
+  "final_review": "APPROVE_SOURCE_ONLY for exact final hash; no remaining requested changes.",
+  "reviewed_properties": [
+    "Device O_RDONLY and O_NOFOLLOW; only GET ioctls",
+    "mmap PROT_READ MAP_SHARED; no /dev/mem",
+    "Output O_EXCL O_NOFOLLOW, mode0600, partial/failure preservation",
+    "64MiB and 8192-pixel bounds; offsets/stride checked before mmap",
+    "Read visible rows without padding; before/after layout recheck",
+    "No VT mutation, device write or permissions change",
+    "Capture does not claim atomic scanout or panel illumination"
+  ],
+  "validation": {
+    "command": "cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -fsyntax-only tools/p0/fbdev_read.c",
+    "exit_code": 0,
+    "physical_execution": false
+  },
+  "source_of_review": "Independent agent source review and final hash approval delivered to root and artifact_recovery."
+}

@@ -1,0 +1,62 @@
+{
+  "purpose": "Auxiliary hosted x86_64 reference diagnostic",
+  "physical_execution": false,
+  "guest_input_commands_sent": [],
+  "source_commit": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+  "source_tree": "3503f5a647ef346e73b9ddd15f6d0115e3b50fb0",
+  "binary_sha256": "4b611f3706ddb9a9771aca85f238e5be6b45fdc6c6e4d56c1ffe2a000eb8bb97",
+  "command": [
+    "/usr/bin/timeout",
+    "-s",
+    "TERM",
+    "-k",
+    "5",
+    "600",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/variant-19f53a8/source/build/ld16-reference",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/build-1/arch/x86/boot/bzImage",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-shell-input-0614b9b/shell-input/initramfs-shell.cpio.gz",
+    "1536",
+    "3200000000",
+    "reference",
+    "--profile16",
+    "--max-calls=440000",
+    "--progress=4000000",
+    "--serial-stdin",
+    "--cmdline=console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable"
+  ],
+  "mem_available_bytes_before": 13533876224,
+  "cgroup_before": {
+    "system.slice/mirbi-infra.service": {
+      "memory_max": "max",
+      "memory_current": 15217430528
+    },
+    "system.slice": {
+      "memory_max": "max",
+      "memory_current": 17008750592
+    }
+  },
+  "rlimit_as_bytes": 4294967296,
+  "nice_increment": 10,
+  "start_utc": "2026-12-18T02:51:15Z",
+  "start_host_uptime": "1756136.63 54492802.05",
+  "timeout_pid": 704938,
+  "timeout_proc_starttime": "175613663",
+  "exit_code": 3,
+  "elapsed_seconds": 112.72179,
+  "end_host_uptime": "1756249.35 54496072.75",
+  "child_user_seconds": 112.354411,
+  "child_system_seconds": 0.103042,
+  "child_max_rss_kib": 48588,
+  "guest_init_acceptance_claim": false,
+  "qualification": "Existing reference engine on hosted x86_64, not Switch native execution. GNU timeout may report 124 at its wall limit; that is not physical raw 143. No guest commands are supplied.",
+  "artifacts": {
+    "serial.log": {
+      "bytes": 5269,
+      "sha256": "dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d"
+    },
+    "runner.log": {
+      "bytes": 3514,
+      "sha256": "b70ca0634fe9015922660fa3b38256c49523f4b736d651fa79ad5bb3ae68e877"
+    }
+  }
+}

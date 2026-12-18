@@ -1,0 +1,247 @@
+{
+  "schema": "physical27-boot-bundle-v1",
+  "sample": 27,
+  "purpose": "Pinned replay payloads, complete runtime source, build recipes and reproducibility receipts",
+  "source": {
+    "commit": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+    "tree": "3503f5a647ef346e73b9ddd15f6d0115e3b50fb0"
+  },
+  "physical_acceptance_status": "ROOT_OBSERVED_PROOF_REVIEW_PENDING",
+  "physical_actions_by_packager": false,
+  "payload_total_bytes": 2213535,
+  "reproduction_scope": {
+    "runtime": "Exact original build output and full source snapshot, compiler/libc hashes and command; no independent repeat build in this packaging task",
+    "kernel": "Prior independent clean build byte identity recorded for bzImage, vmlinux, System.map, config and compile.h",
+    "musl_shell": "Independent fresh source build byte identity for seven outputs, reviewed separately",
+    "cross_toolchain_byte_identity_claimed": false,
+    "external_build_dependencies": "Pinned kernel/musl/BusyBox source archives and toolchains remain at recorded paths; not duplicated in bundle"
+  },
+  "packaging": {
+    "archive_format": "sorted USTAR regular files, uid/gid0, empty owner/group names, mtime1735689600; gzip filename empty, mtime0, level9",
+    "checksum_inventory": "SHA256SUMS covers every file except itself; manifest inventory excludes manifest.json and SHA256SUMS to avoid recursion"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 7890,
+      "sha256": "0c639800c7bba032d6620023c9b3130b45dcbb3fe4ad7fcf548a1513928e6aff",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "boot/bzImage-minimal612",
+      "bytes": 1168384,
+      "sha256": "5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "boot/initrd-musl95a3.gz",
+      "bytes": 118215,
+      "sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "boot/ld16-pcm2695a3",
+      "bytes": 926936,
+      "sha256": "7b60e42f90de5e1383891d59a32bc30f8c9f8ce1da7525da353ad88228f9117d",
+      "archive_mode": "0755"
+    },
+    {
+      "path": "evidence/kernel/build-clean-2.json",
+      "bytes": 3081,
+      "sha256": "72ecaf14f21cc0f8f1868b7a5901eb7e8256244ee90314eec5118dfc43e8ba46",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/kernel/build-clean-2.log",
+      "bytes": 46072,
+      "sha256": "7c3d2210ac0b783351c4ac10172d717f699892932f54b9c49d401defa6fdca00",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/kernel/build-final.json",
+      "bytes": 2853,
+      "sha256": "61f6655b5380e3d89922d659486024a0d727b20a89c8058881cc67c7d1a15c55",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/kernel/configure-final.json",
+      "bytes": 7106,
+      "sha256": "a57731ef4fcf2d0e83a9154f9cf172a77c85778cbd41d0b7e906e6dc946c34bc",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/kernel/original-README.md",
+      "bytes": 7271,
+      "sha256": "ec8970097f897b2221d3015728558c95a21c31900b4e253e292892d1ac85040e",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/kernel/original-request-fragment.config",
+      "bytes": 2398,
+      "sha256": "b0dd72bba87360914ae40f9f5cec1cdac947c08b8f62764d37b9d5e28e4ddfb7",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/kernel/source-provenance.json",
+      "bytes": 3850,
+      "sha256": "78a991db347ebfa650a72400c54cdabb3c31d8e54cf58fb6733f5799f127a79e",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/kernel/tool-versions-and-license.json",
+      "bytes": 3956,
+      "sha256": "e2a84c90150add0b771c6a25f239ab969d31607eb104442e4570d6be1e77e60a",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/local-copy-receipt.json",
+      "bytes": 3947,
+      "sha256": "25dacb9bfec80daddd9baa568e2265641649335034696e3d61fb86b2a3641bfd",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/musl/build-result.json",
+      "bytes": 10472,
+      "sha256": "0ef04a4ffd12ab68bb1619061f5c44476a130171989c2197ad6c8cf2e73c27d8",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/musl/image-extraction-check.json",
+      "bytes": 670,
+      "sha256": "b07a09fd6b10a0ad4395a5260af06040b92c2b19235b54dc3080f1cf8b9fa298",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/musl/independent-review.json",
+      "bytes": 7782,
+      "sha256": "2c50865cf726e84639391436b845ea185e20cf092e6186da0ee38be8616965f6",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/musl/initramfs-manifest.json",
+      "bytes": 6826,
+      "sha256": "df04866608ad42c67f5381b60cd2d0416a556efd6db882dbc2504df8d2b1d428",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/musl/musl-repro-evidence.tgz",
+      "bytes": 103643,
+      "sha256": "0b1580c776641f4f31cc1bb9f8857b0e89a450fc1a2770ef65a2fcc106ed1cfa",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/musl/transfer-manifest.json",
+      "bytes": 608,
+      "sha256": "856310f83dcb4163edca98f1ae75d88b8b9a2971b61f59751b8a89f559a3c448",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/physical27-proof-index.json",
+      "bytes": 1769,
+      "sha256": "9cf80fa9b94a571ab39508dfa2d9145f997a73b01a13ad142b834837bd0d80ba",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/remote-read-and-assembly.json",
+      "bytes": 1185,
+      "sha256": "f114f3e38b3b042f0878931c9c0aa3d2e7957c5f2e98bba00d6a8fbcb19e9401",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/runtime/build-receipt.json",
+      "bytes": 1411,
+      "sha256": "30451a23a59c3cb656d971ba4ab403e3afd8afbec7e03e8d334aa878578e8b50",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/runtime/build.log",
+      "bytes": 1168,
+      "sha256": "edd3750848c35985976476ce66b2f91f22ad4cd7d6acf4f6cf59a28776adefbe",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/runtime/readelf.txt",
+      "bytes": 2519,
+      "sha256": "23d186d3fd5556e179cbc4c7c02a883e2cfbea54d1e2331943e9c44254b3eec0",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/runtime/transfer-manifest.json",
+      "bytes": 572,
+      "sha256": "0ab9233c46a366191e71df399faa9c4c49b59a96139d85cb47ab55e029e4b75b",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "evidence/source-materialization.json",
+      "bytes": 2859,
+      "sha256": "d009800f5febe346867b268464c6b2cacd14bb1c46a0ba9298ab90b85f841c30",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "launch27.sh",
+      "bytes": 1555,
+      "sha256": "5b53dcda4b1bd1bb92f22520e5539c217649cc6012b4cf57c8ca7da587c72043",
+      "archive_mode": "0755"
+    },
+    {
+      "path": "recipes/MUSL_REPRODUCTION.md",
+      "bytes": 4855,
+      "sha256": "5ab48cbd3e5eb6ff27edfefbdb8ef873dcfa9fae212eeb80eca4d054bfa5e023",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "recipes/build-minimal-musl-shell.py",
+      "bytes": 13357,
+      "sha256": "34500dc67f79caa52dd6afbf626108c1acf8bd37ab37880f45b2ca730723a4be",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "recipes/busybox-miniconfig",
+      "bytes": 700,
+      "sha256": "07e7225413532236ddee6051d95486fe4c143ef407c18d949a6ae8f993a8286f",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "recipes/busybox.config",
+      "bytes": 38207,
+      "sha256": "38b0180ddb8e2fde8df202f3403fde19630ddeb7f62412c9f8277c7aa1d41a31",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "recipes/configure.py",
+      "bytes": 3953,
+      "sha256": "b4448cc54e9b9777fadf35c1e6c10a219fd33c91a73d0274e5ee0fc991b7c064",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "recipes/init",
+      "bytes": 586,
+      "sha256": "e882b8b18daa0ab48bdfec7d9ee7b93c5f3d42f045925c3fb3796c16087cfab9",
+      "archive_mode": "0755"
+    },
+    {
+      "path": "recipes/kernel-build-clean-2.py",
+      "bytes": 1666,
+      "sha256": "4a9cab4e81eee1e8b2d4fbd849840003965baa49f683a0d45700a5bf5092746e",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "recipes/linux-6.12.117-serial.config",
+      "bytes": 35769,
+      "sha256": "2950548ec391eadca3bfcc1cb25df50b94761264289ed6203427626b63b5bc81",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "recipes/make_shell_initramfs.py",
+      "bytes": 10817,
+      "sha256": "4efcce8f7537cbcc6ba0a375ca78a491787f18dd7f4f374395f82509af28801b",
+      "archive_mode": "0644"
+    },
+    {
+      "path": "sources/skrillex-19f53a8.tar.gz",
+      "bytes": 1454599,
+      "sha256": "cca1ee1448eab4f3e96a9f9bc7f6d0078e6df4475d798f998eda71d786cb4a82",
+      "archive_mode": "0644"
+    }
+  ]
+}

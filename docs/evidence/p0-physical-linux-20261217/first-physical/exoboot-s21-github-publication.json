@@ -1,0 +1,197 @@
+{
+  "schema": "exoboot-p0-exact-tree-github-publication-v1",
+  "repository": "Garyu-tt/exoboot",
+  "branch": "p0/physical-linux-20261217",
+  "pull_request": "https://github.com/Garyu-tt/exoboot/pull/284",
+  "observed_utc": "2026-12-18T02:11:07.793Z",
+  "local_sha": "3edf88b02aff0b5d5252e61dee97c20a61585ae1",
+  "remote_sha": "2a24dd2ddc69daee2cf7d1d6deb2412ff0ddbe6d",
+  "tree": "eb00c260cadefa2f430c2493ff9401e790e85fc9",
+  "local_parent": "d75638c81cd3084c2b19412af96db196f6731b24",
+  "remote_parent": "e466f07fcd8c4adfd0136bdd91c85da9fd2239b9",
+  "parent_tree": "d1185ff89be04796fe74e5c0b305c7e7de980a90",
+  "local_author": {
+    "name": "Codex",
+    "date": "2026-12-18T04:05:10+02:00"
+  },
+  "local_committer": {
+    "name": "Codex",
+    "date": "2026-12-18T04:05:10+02:00"
+  },
+  "remote_author": {
+    "name": "Garyu-tt",
+    "date": "2026-12-18T02:10:40Z"
+  },
+  "remote_committer": {
+    "name": "Garyu-tt",
+    "date": "2026-12-18T02:10:40Z"
+  },
+  "publication_method": "Git data API; immutable local blobs uploaded as base64 and each returned Git blob SHA verified; exact full tree verified; single parent mapped to previously published identical parent tree.",
+  "metadata_note": "GitHub API generated author/committer metadata. Exact local checkpoint content is preserved; original source/build commit identities remain in evidence.",
+  "files": [
+    {
+      "path": "CONTINUITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f8629218a6d8ba8629349756006eea2b93c1e378",
+      "bytes": 29485,
+      "sha256": "3cbe931cb7e523f50b8059930836cff3784c5aa059ec5116382bd0b1ace9fd11"
+    },
+    {
+      "path": "docs/P0-PHYSICAL-LINUX-20261217.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "494526f99365650f8ff450f95aaf28d4cdf99d01",
+      "bytes": 76554,
+      "sha256": "c5942f03b515c5897048543924dd5a23b59c44d6f8313dca3fb33367f954844c"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/.gitattributes",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb9640f321cb8cd5a0e4ebf1848eee117ddeca92",
+      "bytes": 2397,
+      "sha256": "daf2a874357bf287fd36add2078d8d71a7b6720eb8d24c96048bc96206be9dc7"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/exoboot-s20-github-publication.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b70052229f3b53bfea3a47c65baa9ff0683cd705",
+      "bytes": 7221,
+      "sha256": "478d365bad3a4e19ae7192b60d891a89d393ff3cab1da5c8ac2bb6718314b82b"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-21.serial",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cd1b0c59ebbef53af9d2e1c5708c36da6088e258",
+      "bytes": 529846,
+      "sha256": "8b495ff19cf65c1a00271c955c95ff5b5803827001da4ec6cdc42055acaa6dc2"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/launch21.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "115d4011c894f24685035634e103afad2c6fa011",
+      "bytes": 1537,
+      "sha256": "343b7111f94cc89c8a3e68970bd666ea88f19aff0b6b13c88181c2a71f5836db"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/movdqa21-build-receipt.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f12d9bde7b1884034b5eeed9b745c383948b5a9c",
+      "bytes": 1412,
+      "sha256": "98630dce4dedbdbb4395c0fe8036bc2ef7ebb87be0c95eff6dc886f86e94daf8"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/movdqa21-build.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "850703052b448a6fc4876bf8a0a0f54f0432cdf9",
+      "bytes": 1168,
+      "sha256": "edd3750848c35985976476ce66b2f91f22ad4cd7d6acf4f6cf59a28776adefbe"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/movdqa21-github-ci.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4787ea5b36404caac88cb4a627ff63f4e01193cf",
+      "bytes": 1781,
+      "sha256": "b575a99ae5066d7858b8bfe1e7daa582b4962842d02a06e6f671809406c89e6b"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/movdqa21-github-publication.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "74a2b54ba0ad908bb796153c623b083628188aa0",
+      "bytes": 5447,
+      "sha256": "116dd13134c510b4ea74f5bce25db0818d8322ac48eb96dd42c97f35e197a2c3"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/movdqa21-readelf.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e253a7026b0d0408323f48487f708b660a08a53a",
+      "bytes": 2519,
+      "sha256": "7f1faa85e8c7476d90e6ef3d82b29bf4dc861c29ae2389d93dc11f059a5f74d0"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/movdqa21-transfer-manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "74a06b4c9849fa0adc4f81f77090c671c2c53569",
+      "bytes": 572,
+      "sha256": "cf6599a90504f240e0b994e390a4b532fc8a2e214bcc1fce8d10be5991f2e6d8"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/physical-observation.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "43fe2ff953319a3b4da59af2a9538030caeb6399",
+      "bytes": 185068,
+      "sha256": "90fb7505d0c38f5f0cfa2284397fcc9853a5c1c1083d644a584f56d8c7cbe326"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/sample-21-index.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e797bce5ff3605f054fa72f12e6076c9bf6aaff1",
+      "bytes": 2508,
+      "sha256": "d0a3a6f8c30388cb4af255aec08943d95934dbf037c2c203c6bcdcf3433cb985"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/sample-21.tgz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a23a479b46244e51b7512a368f7d77d2bb6fdb48",
+      "bytes": 9954,
+      "sha256": "b7f9ec67a8e50ecf7b6cb4f3dbf06ea2e65a3c956c86d363707044ce70684847"
+    }
+  ],
+  "verification": {
+    "uploaded_blob_count": 15,
+    "all_blob_shas_equal": true,
+    "full_tree_equal": true,
+    "parent_tree_equal": true,
+    "sole_remote_parent_verified": true
+  },
+  "ref_update": {
+    "expected_sha": "e466f07fcd8c4adfd0136bdd91c85da9fd2239b9",
+    "force": false,
+    "success": true,
+    "fresh_ref_before_update": "e466f07fcd8c4adfd0136bdd91c85da9fd2239b9",
+    "direct_ref_readback": "2a24dd2ddc69daee2cf7d1d6deb2412ff0ddbe6d",
+    "pr_head_readback": "2a24dd2ddc69daee2cf7d1d6deb2412ff0ddbe6d",
+    "pr_draft": true,
+    "pr_state": "open"
+  },
+  "independent_review": {
+    "artifacts_verified": 195,
+    "previous_samples_unchanged": 20,
+    "previous_artifacts_unchanged": 184,
+    "archive_identical_root": true,
+    "archive_index_verified": true,
+    "raw_prefix_exact": true,
+    "source_runtime_chain_verified": true,
+    "all16_gprs_parsed_and_equal": true,
+    "raw_status": 3,
+    "retired": 121362601,
+    "calls": 29283,
+    "native_syncs": 13436233,
+    "elapsed_seconds": 163.6,
+    "stop_rip": "0x41619d",
+    "screen_capture_for_s21": false,
+    "init_body_shell_uname_claim": false,
+    "scope": "Immutable S21 checkpoint reviewed; later S22 worktree edits not touched."
+  },
+  "physical_execution_claim": false,
+  "qualification": "Publication preserves S21 raw observations and provenance. No additional hardware run, init-script body, guest interactive shell, uname output, new screen observation or CI-completion claim is made by this receipt.",
+  "ci_polling": "No new broad workflow poll; earlier fixed snapshots remain attached to their observed commit.",
+  "sources": [
+    "https://api.github.com/repos/Garyu-tt/exoboot/git/commits/2a24dd2ddc69daee2cf7d1d6deb2412ff0ddbe6d",
+    "https://api.github.com/repos/Garyu-tt/exoboot/git/ref/heads/p0/physical-linux-20261217",
+    "https://api.github.com/repos/Garyu-tt/exoboot/pulls/284"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "purpose": "Preserved live alternative hosted prompt prefixes",
+  "physical_execution": false,
+  "metadata_recorded_utc": "2026-12-18T03:06:11Z",
+  "source_commit": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+  "initramfs_sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08",
+  "guest_init_body_marker_present": true,
+  "guest_prompt_present": true,
+  "strict_prompt_suffix_guard_failed": true,
+  "guard_failure_reason": "Kernel random: crng init done message appended after prompt before snapshot; suffix-only assertion rejected after both raw prefix files were written. No input or new guest run occurred in that snapshot call.",
+  "captured_serial_prompt_at_suffix": false,
+  "recovered_initial_prefix": {
+    "bytes": 5337,
+    "sha256": "073073599ad42cec98b803f62a84063b68a2e9539b3c10d647319c6bfec9c648",
+    "observed_utc": "2026-12-18T03:01:52Z",
+    "qualification": "Exact prefix recovered from later append-only raw capture and verified against the earlier live tool observation length/hash; not presented as an independently captured file at the earlier time."
+  },
+  "prefix_files": {
+    "serial-prefix.log": {
+      "bytes": 5361,
+      "sha256": "9d053c9479a219892c29821b987837cf85f3d44cbd741c7344aed3c36c53f34f",
+      "file_mtime_ns": 1797562957708299460,
+      "prefix_only": true
+    },
+    "runner-prefix.log": {
+      "bytes": 1935,
+      "sha256": "60c85f44bad9cc245c4965b3d0f855c4b2f52885641ccc0d5f19065d03c9079a",
+      "file_mtime_ns": 1797562957708299460,
+      "prefix_only": true
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "archive": "sample-24.tgz",
+  "archive_bytes": 12487,
+  "archive_sha256": "5c479f35c0737ab9dbe3033024e6ce395faded1ec7ae66b64f6769d56fb8b747",
+  "members": [
+    {
+      "name": "sample-24",
+      "type": "directory",
+      "bytes": 0,
+      "extracted": false
+    },
+    {
+      "name": "sample-24/raw-status",
+      "type": "regular",
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    {
+      "name": "sample-24/end",
+      "type": "regular",
+      "bytes": 18,
+      "sha256": "0ac4da4984d06d7f3b7d7229ac697ec44704f975cd7749abce0a4ff6efbc2df8"
+    },
+    {
+      "name": "sample-24/display.log",
+      "type": "regular",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sample-24/runner.log",
+      "type": "regular",
+      "bytes": 50052,
+      "sha256": "ef6c44f8068b74388f2b77644e567503a6c2480533b9bc1c95fa4d4858c0f11b"
+    },
+    {
+      "name": "sample-24/serial.log",
+      "type": "regular",
+      "bytes": 5269,
+      "sha256": "dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d"
+    },
+    {
+      "name": "sample-24/runner-pid",
+      "type": "regular",
+      "bytes": 5,
+      "sha256": "91fabb1b8fb5198de0bd37e050569c4a6c02e36fe9f3767c5c0266043018cf1d"
+    },
+    {
+      "name": "sample-24/start",
+      "type": "regular",
+      "bytes": 18,
+      "sha256": "8e7266f01e7890e0f5c2bea43d6d728e4d83c1ca155ab1ee5cfee95c44b543ea"
+    },
+    {
+      "name": "sample-24/command.txt",
+      "type": "regular",
+      "bytes": 329,
+      "sha256": "858795cc404a11587df9a8c3f025c189a8591277f359eac5296a8e9c97fa6ee9"
+    },
+    {
+      "name": "sample-24/input",
+      "type": "fifo",
+      "bytes": 0,
+      "extracted": false
+    },
+    {
+      "name": "launch24-95a3.sh",
+      "type": "regular",
+      "bytes": 1537,
+      "sha256": "08b26106c7f0d14e7819720c1491dfe5ab5f31708efc24dae1d9fcf60791c88e"
+    },
+    {
+      "name": "xfer-95a3-mov24/dd.log",
+      "type": "regular",
+      "bytes": 41,
+      "sha256": "f1b343c3232f574c7c634945bff35ae21cf320c48870efddbe01d5682e3ad1ad"
+    },
+    {
+      "name": "driver24.log",
+      "type": "regular",
+      "bytes": 110,
+      "sha256": "dabc5e2cc99bfaa24541d8f6c60f13e5d93c4b5f77af8e20bcd818f71946db59"
+    },
+    {
+      "name": "guest-accept-once95a3.sh",
+      "type": "regular",
+      "bytes": 8173,
+      "sha256": "57cd56b39feeeb44c2ace9c0f7fa659a2739f1f68a6b8e7ccb35fe6087119f62"
+    }
+  ],
+  "validation": "Unique relative members and bounded sizes checked. Only regular members read in memory; directory and input FIFO are metadata only, never extracted or opened."
+}

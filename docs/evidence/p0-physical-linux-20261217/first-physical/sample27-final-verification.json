@@ -1,0 +1,50 @@
+{
+  "schema": "exoboot.p0.physical-final-verification.v1",
+  "sample": "27",
+  "archive": {
+    "bytes": 71550,
+    "sha256": "461308e674527e4045c2140e26a28a76d2e0e8e0bff156072bde88535aee1bbc"
+  },
+  "cumulative_raw": {
+    "bytes": 899595,
+    "sha256": "f1c7c2778bdf5e6f5801dedc1625681661475ce03a8f3ffa298cda67706d9be1"
+  },
+  "previous_live_prefix_bytes": 795841,
+  "previous_live_prefix_identical": true,
+  "nine_export_chunks_reconstructed_from_actual_raw": true,
+  "all_live_regular_members_except_growing_driver_identical_in_final_archive": true,
+  "exact_launcher_and_reviewed_v2_helper_retained": true,
+  "raw_status": 143,
+  "start_host_uptime_seconds": 16314.12,
+  "end_host_uptime_seconds": 16914.16,
+  "elapsed_uptime_seconds": 600.04,
+  "termination": "Original preconfigured 600-second TERM deadline; driver reports Terminated and SAMPLE27_COMPLETE status=143.",
+  "final_uart": {
+    "bytes": 5686,
+    "sha256": "d3bf58927f45110dbd9eb9b8a30588b3da2a9575cf1dec0d11b0d74b45321fd7"
+  },
+  "accepted_response": {
+    "bytes": 5662,
+    "sha256": "cc22e940e450bf28ae9cb718fec291181a6110d392b3cd065c7bb27732a7cad6"
+  },
+  "only_later_uart_bytes": "random: crng init done\r\n",
+  "additional_input_sent": false,
+  "response_parser_applied_to_saved_response_snapshot": true,
+  "last_printed_progress": {
+    "retired": 264112079,
+    "calls": 158245,
+    "rip": "0xffffffff8113d0f3",
+    "native_syncs": 97520000
+  },
+  "exact_final_counter_totals_claimed": false,
+  "unsupported_or_guest_page_fault_stop_emitted": false,
+  "post_termination_host_display_readback": {
+    "uptime_seconds": 16959.21,
+    "same_boot_id": true,
+    "fb0_state": 0,
+    "active_vt": "tty1",
+    "brightness": 150,
+    "bl_power": 0
+  },
+  "qualification": "The earlier init/interactive/display evidence remains valid. The bounded guest and its 605-second display relay have ended; this is not a clean guest shutdown or a persistent shell service. Later kernel text after the accepted prompt is retained without requiring the final log to end in a prompt."
+}

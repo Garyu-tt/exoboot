@@ -1,0 +1,66 @@
+{
+  "recorded_at_utc": "2026-12-17T22:08:35.537063+00:00",
+  "scope": "source and narrow host policy validation only",
+  "baseline": "12c5ad8fd2e63def425c6a6b42ca98fda6c80d8e",
+  "branch": "p0/physical-linux-20261217",
+  "source_state": "uncommitted reviewed diff; SHA256 below identifies tested files",
+  "master_ancestry": {
+    "master": "fbf9cde4ddf26039fd1df3af3aa38d9f5fca9781",
+    "is_ancestor_exit": 0
+  },
+  "test": {
+    "command": "python3 -B -m unittest tests.test_linux_direct14_trial -v",
+    "exit_code": 0,
+    "unittest_count": 6,
+    "result": "PASS",
+    "reported_seconds": 1.644,
+    "c_compiles_and_runs": 4,
+    "c_flags": [
+      "-std=c11",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-UNDEBUG",
+      "-fsanitize=undefined",
+      "-fno-sanitize-recover=all"
+    ],
+    "recording": "Recorded from the completed exec result; no rerun to create this receipt."
+  },
+  "independent_review": {
+    "reviewer": "extract_requirements",
+    "verdict": "APPROVE_SOURCE",
+    "findings": [],
+    "scope": "source policy, journal/marker/tries/sequence, default semantics, Make guards, call sites and CI wiring; did not rerun tests or build firmware"
+  },
+  "files_sha256": {
+    "exoboot/remote/linux_direct14_trial.h": "c1beb631e12025fd0e6ac524b0d36085e1cd8ff345011737218a989901c0af3e",
+    "exoboot/remote/linux_direct14_lab.h": "ce5418a4d21bc57e17f5fbce4f9932508583679f946628b9c86e6e82e19d1e9a",
+    "exoboot/remote/linux_direct14_assets.h": "bab401a57562d412d49ce71e6dff66db083d006c0a96b8fa94657e595bed274b",
+    "nyx/Makefile": "25f97ab11bce883d2cd4ae2a514574d6609f27cf6291da7c32d6fe7597b81a15",
+    "nyx/nyx_gui/frontend/gui.c": "a77ce03bb0b06ab447ce01b85656aa7a34540ad4002aecf482bdb4b15f8fc86e",
+    "tests/exoboot_linux_direct14_trial.c": "5e6afe41fd3a3339a488f913f05dca2225135ee3fd1242d979968ce52091715c",
+    "tests/test_linux_direct14_trial.py": "8a51783f163b448bbc054c9b01965fb86be367a6a55c7e5fe8c50040202a548b",
+    "tests/exoboot_linux_direct14_lab.c": "eff4a70f43298a6d9e3179ed2170de799379a57eb2880bfde52a39db110154f0",
+    "tests/exoboot_linux_direct14_assets.c": "ae8fdff81a06f52f6bce44eeb947896fbd6afa974199f0518f4baf5e1d2ac31e",
+    ".github/workflows/exoboot-r228-profile14-lab.yml": "f06c156a4b7978bef2b28f0c8552f0df29fea39e64ea562249a8d63079622027",
+    "CONTINUITY.md": "617cff6eeb935df591b327634bd1c9f1f12aafb673de43eec5350dfe91071158"
+  },
+  "unchanged_from_baseline": {
+    "exoboot/remote/linux_direct14.h": "743a69be1308d3429b056567453c88ec3b2bfe7e4ffe8e1a6fe600541998aa9b",
+    "nyx/nyx_gui/frontend/linux_direct14_lab_job.h": "50479247584530487641ceae76d5b8bcc315f19d7daa83375e6997db9362a41f",
+    "bdk/soc/ccplex.c": "67f9849fb59fb72d7796b3e43bba928846a7ae02b39ff7c827b599601bdc6e61",
+    "bdk/usb/meapi_linux_direct14_assets.c": "b83a0976632a406b474ce1b50c8759e96469ce390c83183f08713ee35d2bae81",
+    "bdk/usb/usb_gadget_exr.c": "a91a65cf6cc2b02d89e08d3f31bd65a80aa4ebb358e3f26a11921adf20195879",
+    "exoboot/core/nyx_ab.h": "494ad3c3deedd977c6b0f3851d3101e313fdc9672caa98f3807a3432fb0217d0",
+    "exoboot/core/nyx_ab_confirm.h": "e010b00fa4df84451c27f08aa76e120feaf73e13303fd09efd4680c660a9e791"
+  },
+  "git_diff_check_exit": 0,
+  "firmware_build": "not run",
+  "firmware_binary_identity": "not measured for this source diff",
+  "hardware": "not accessed by this source task",
+  "deployment": "not performed",
+  "physical_linux_boot": "not claimed",
+  "slot_a_and_common_ipl": "not modified",
+  "commit_push": "not performed"
+}

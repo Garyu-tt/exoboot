@@ -1,0 +1,19 @@
+{
+  "started_utc": "2026-12-17T22:36:38.602650+00:00",
+  "outcome": "complete",
+  "plan_sha256": "39d6efefed7304d096fe9b53366ddc4f52e2a28d8f6677deaab139ee2f3137dc",
+  "written": [
+    "switchroot/p0-skrillex-20261217-v1/bl31.bin",
+    "switchroot/p0-skrillex-20261217-v1/bl33.bin",
+    "switchroot/p0-skrillex-20261217-v1/boot.scr",
+    "switchroot/p0-skrillex-20261217-v1/nx-plat.dtimg",
+    "switchroot/p0-skrillex-20261217-v1/uImage",
+    "switchroot/p0-skrillex-20261217-v1/README_CONFIG.txt",
+    "switchroot/p0-skrillex-20261217-v1/initramfs",
+    "switchroot/p0-skrillex-20261217-v1/p0-host-manifest.json",
+    "bootloader/ini/90-P0-Skrillex-RAM-v1.ini"
+  ],
+  "protected_unchanged": true,
+  "ended_utc": "2026-12-17T22:36:40.471352+00:00",
+  "physical_boot_attempted": false
+}

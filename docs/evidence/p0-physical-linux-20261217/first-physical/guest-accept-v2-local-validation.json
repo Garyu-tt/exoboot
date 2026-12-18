@@ -1,0 +1,90 @@
+{
+  "scope": "Synthetic local FIFO/process tests with host POSIX shell and GNU applets through a multiplexer. No physical commands or guest execution occurred. BusyBox runtime compatibility remains a separate host check.",
+  "cases": [
+    {
+      "case": "delivery",
+      "exit": 0,
+      "elapsed_seconds": 0.238,
+      "result": "PASS"
+    },
+    {
+      "case": "kernel_tail",
+      "exit": 0,
+      "elapsed_seconds": 0.224,
+      "result": "PASS"
+    },
+    {
+      "case": "kernel_append_before_child",
+      "exit": 0,
+      "elapsed_seconds": 0.23,
+      "result": "PASS"
+    },
+    {
+      "case": "wrong_hash",
+      "exit": 3,
+      "elapsed_seconds": 0.04,
+      "result": "PASS"
+    },
+    {
+      "case": "missing_prompt",
+      "exit": 3,
+      "elapsed_seconds": 0.057,
+      "result": "PASS"
+    },
+    {
+      "case": "finished",
+      "exit": 2,
+      "elapsed_seconds": 0.005,
+      "result": "PASS"
+    },
+    {
+      "case": "old_nonce",
+      "exit": 3,
+      "elapsed_seconds": 0.071,
+      "result": "PASS"
+    },
+    {
+      "case": "nonce_in_kernel_tail",
+      "exit": 1,
+      "elapsed_seconds": 0.195,
+      "result": "PASS"
+    },
+    {
+      "case": "shorter_than_observed",
+      "exit": 3,
+      "elapsed_seconds": 0.056,
+      "result": "PASS"
+    },
+    {
+      "case": "uart_over_limit",
+      "exit": 3,
+      "elapsed_seconds": 0.048,
+      "result": "PASS"
+    },
+    {
+      "case": "prefix_changed_before_child",
+      "exit": 1,
+      "elapsed_seconds": 0.187,
+      "result": "PASS"
+    },
+    {
+      "case": "serial_replaced_before_child",
+      "exit": 1,
+      "elapsed_seconds": 0.133,
+      "result": "PASS"
+    },
+    {
+      "case": "blocked_open",
+      "exit": 1,
+      "elapsed_seconds": 3.107,
+      "result": "PASS"
+    }
+  ],
+  "response_parser": "Unchanged observer accepts complete nonce/architecture/kernel/arithmetic/prompt block after retained kernel text. Echo-only, wrong arch/kernel/arithmetic/nonce, missing subsequent prompt and changed prefix rejected.",
+  "files": {
+    "guest-accept-once-v2.sh": "7533b025ffcc4eae034c221ef325a39a009621427324733c07b835548acdcde4",
+    "guest-accept-once.sh": "57cd56b39feeeb44c2ace9c0f7fa659a2739f1f68a6b8e7ccb35fe6087119f62",
+    "guest-accept-observe.py": "ea1b87fdfcaeb66039316a505e1d417cf5f6821dd77754b546d89cbd82069095",
+    "test-guest-accept-v2-local.py": "6cd5ecb8b19ba567dd4bbd8a19931b5f2b66eee733545ae9b5b471b9535f0ad8"
+  }
+}

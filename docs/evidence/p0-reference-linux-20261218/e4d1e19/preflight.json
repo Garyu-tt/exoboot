@@ -1,0 +1,28 @@
+{
+  "purpose": "Auxiliary x86_64 reference replay; not physical Switch acceptance",
+  "utc": "2026-12-18T01:57:07Z",
+  "mem_available_bytes": 13520896000,
+  "cgroup": {
+    "/proc/self/cgroup": "0::/system.slice/mirbi-infra.service"
+  },
+  "guest_ram_mib": 1536,
+  "reference_rlimit_as_bytes": 4294967296,
+  "inputs": {
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/build-1/arch/x86/boot/bzImage": {
+      "bytes": 1168384,
+      "sha256": "5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7"
+    },
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-shell-input-0614b9b/shell-input/initramfs-shell.cpio.gz": {
+      "bytes": 1063719,
+      "sha256": "f70507a9ce1f00baac2b7b4c6b087221154edade07dabd3509e5e231515b355c"
+    }
+  },
+  "existing_libc_a_sha256": "5450b7b306c09f265deefdda05976d697bff2a6e1d699cf7fcabb8910be282f4",
+  "source_commit": "e4d1e19e37df77f501d615cb795ee9dd4d0c847a",
+  "expected_tree": "7b8b79fccba415ee0175eaa6ccc8718739d3b374",
+  "base_source_commit": "704b7117047be380b02634d2673022a04a2b4084",
+  "bundle_bytes": 378597,
+  "bundle_sha256": "6556e6cee72fa3df68166019a9202c42242799a89e23c89454846068dfb6609d",
+  "system_install": false,
+  "physical_execution": false
+}

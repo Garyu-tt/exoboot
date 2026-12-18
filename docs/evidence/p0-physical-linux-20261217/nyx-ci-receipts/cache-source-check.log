@@ -1,0 +1,8 @@
+test_host_commands_are_separate (tests.test_linux_direct14_cache_v3_source.LinuxDirect14CacheV3Source.test_host_commands_are_separate) ... ok
+test_make_gate_is_nonconfirming_checked_and_isolated (tests.test_linux_direct14_cache_v3_source.LinuxDirect14CacheV3Source.test_make_gate_is_nonconfirming_checked_and_isolated) ... ok
+test_v3_selector_precedes_v2_and_paths_are_distinct (tests.test_linux_direct14_cache_v3_source.LinuxDirect14CacheV3Source.test_v3_selector_precedes_v2_and_paths_are_distinct) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK

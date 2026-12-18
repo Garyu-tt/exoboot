@@ -1,0 +1,26 @@
+{
+  "source": "1cebe8407e3f1204cdeeb6f814ac36cb652c5bdc",
+  "physical_execution": false,
+  "started_utc": "2026-12-18T02:13:24.406484+00:00",
+  "tree": "d81c4ca799a0e8ee8f57cfabebccc126f4b9ec89",
+  "checkout_head_unchanged": "366337e59c799df2ec7b2c2d0fc3b1fbcde3dc68",
+  "source_tar_sha256": "44573425029603acd738532c0cc6a29ea9b2384d232e3fe71f08610252ecec04",
+  "source_tar_bytes": 6553600,
+  "compiler": "aarch64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+  "compiler_sha256": "50d0961827e521a7c06d7794d4b15282559a117d365a149aaca5726917ab1603",
+  "libc_a": "/usr/lib/gcc-cross/aarch64-linux-gnu/15/../../../../aarch64-linux-gnu/lib/../lib/libc.a",
+  "libc_sha256": "76a89dad8c7ecb9ccd4efdfa190315c04f8172c08d3fac1623d98dd07002bac7",
+  "command": [
+    "make",
+    "-j2",
+    "CROSS_CC=aarch64-linux-gnu-gcc",
+    "build/aarch64/ld16-fixed-replay"
+  ],
+  "build_rc": 0,
+  "result": "PASS",
+  "bytes": 926728,
+  "sha256": "6363852dd9f377b5f6864920c4c2744f2c8b8e99108b274ea47ce6ba68aeb475",
+  "static_aarch64": true,
+  "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/runtime-1cebe84-strlen95a3/ld16-fixed-replay",
+  "ended_utc": "2026-12-18T02:13:33.674765+00:00"
+}

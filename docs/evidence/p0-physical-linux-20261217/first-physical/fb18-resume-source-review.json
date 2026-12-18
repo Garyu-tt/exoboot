@@ -1,0 +1,32 @@
+{
+  "schema": "exoboot.p0.framebuffer-resume-source-review.v1",
+  "reviewer": "sse_continuation independent agent; root used the result before the physical resume",
+  "retrieval": "Reviewer retrieved these primary-source files through existing Yoda Linux; no physical Switch commands were issued by the review. Exact files were not archived locally. Hashes below are the reviewer-reported retrieval identities, not a reconstruction of the live binary.",
+  "repository": "CTCaer/switch-l4t-kernel-4.9",
+  "ref": "linux-dev",
+  "files": [
+    {
+      "url": "https://raw.githubusercontent.com/CTCaer/switch-l4t-kernel-4.9/linux-dev/drivers/video/fbdev/core/fbsysfs.c",
+      "reviewer_reported_sha256": "76b54944014e6c60202fb669ca83c0e1cd51d0b579410545e6687f09ffc132c3",
+      "relevant_semantics": "state store takes console/framebuffer locks and calls fb_set_suspend; state show returns fb_info->state."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/CTCaer/switch-l4t-kernel-4.9/linux-dev/drivers/video/fbdev/core/fbmem.c",
+      "reviewer_reported_sha256": "a7528bf6cf9abfafb4f51bc848877f9f444c634ac0a260e7fcac6cbd2d2963c3",
+      "relevant_semantics": "fb_set_suspend zero sets RUNNING and dispatches FB_EVENT_RESUME; nonzero dispatches suspend and sets SUSPENDED."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/CTCaer/switch-l4t-kernel-4.9/linux-dev/drivers/video/console/fbcon.c",
+      "reviewer_reported_sha256": "149a0eaf895d844fb1866c1ec9f3632fd32399a7039268a1d6231b47af5b8bdb",
+      "relevant_semantics": "Rendering is suppressed when fb state is not RUNNING, VT is not KD_TEXT or fbcon is in graphics mode; resume updates current console screen."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/CTCaer/switch-l4t-kernel-4.9/linux-dev/include/linux/fb.h",
+      "reviewer_reported_sha256": "c4790b9b3eb8a46d4f1e2972573351f1fa2b272c86a30122b8bbd89469fc2575",
+      "relevant_semantics": "Defines FBINFO_STATE_RUNNING=0 and FBINFO_STATE_SUSPENDED=1."
+    }
+  ],
+  "inference": "The observed fb0/state=1 is consistent with suspended fbcon rendering and terminal text remaining in vcs1 while pixels are zero. The supported state0 operation requests resume and current-console repaint.",
+  "physical_result_scope": "Separate fb18-resume evidence records root-observed state1 to state0 and a nonzero read-only pixel capture of S17 guest kernel text. No optical panel observation or guest init-body/shell acceptance follows from source review.",
+  "qualification": "Public Switch L4T 4.9 linux-dev sources, not a byte-for-byte reconstruction or pinned source receipt of live Linux4.9.140-l4t #139."
+}

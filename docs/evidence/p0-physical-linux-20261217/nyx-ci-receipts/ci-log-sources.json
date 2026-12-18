@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "sources": [
+    {
+      "local_intake": "/workspace/scratch/cab492c50379/p0-build-transfer/ci-2dff-lab-firmware-decoded.log",
+      "bytes": 49630,
+      "sha256": "d61ffb788f695cfcb0d32c8b29dddb75e9a4b31f8c156d6e54d2554b9f072aa0",
+      "format": "connector-decoded job text, persisted with one final LF; not a raw Actions ZIP"
+    },
+    {
+      "local_intake": "/workspace/scratch/cab492c50379/p0-build-transfer/ci-2dff-fixed-assets-decoded.log",
+      "bytes": 108691,
+      "sha256": "494a086b310f36d6138542b925f88ba547b0eeb4327823aae1f12636f040bb41",
+      "format": "connector-decoded job text, persisted with one final LF; not a raw Actions ZIP"
+    }
+  ],
+  "git_evidence": "ci-2dff-selected-lines.log contains selected complete lines; CI links and jobs retained in ci-2dff-reuse.json"
+}

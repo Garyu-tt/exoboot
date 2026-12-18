@@ -1,0 +1,52 @@
+{
+  "schema": "skrillex-p0-exact-head-ci-observation-v1",
+  "repository": "Garyu-tt/skrillex",
+  "branch": "p0/physical-linux-shell-20261217",
+  "local_sha": "80cf9032055c64d01812c80779bdc965bb6eb9c0",
+  "head_sha": "d4904512876e22409da63cbbddfc520ff4e725c4",
+  "tree": "f4ab0624e280f06ce96175021de6d8821d08f126",
+  "observed_utc": "2026-12-18T02:39:49.091Z",
+  "source_url": "https://api.github.com/repos/Garyu-tt/skrillex/actions/runs?head_sha=d4904512876e22409da63cbbddfc520ff4e725c4&per_page=20",
+  "total_count": 3,
+  "all_returned_runs_match_head": true,
+  "all_observed_success": true,
+  "workflow_runs": [
+    {
+      "id": 50211059651,
+      "name": "P0 Linux input packaging",
+      "event": "pull_request",
+      "head_sha": "d4904512876e22409da63cbbddfc520ff4e725c4",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-12-18T02:39:08Z",
+      "updated_at": "2026-12-18T02:39:19Z",
+      "html_url": "https://github.com/Garyu-tt/skrillex/actions/runs/50211059651"
+    },
+    {
+      "id": 50211059618,
+      "name": "Skrillex factory evidence intake",
+      "event": "pull_request",
+      "head_sha": "d4904512876e22409da63cbbddfc520ff4e725c4",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-12-18T02:39:08Z",
+      "updated_at": "2026-12-18T02:39:17Z",
+      "html_url": "https://github.com/Garyu-tt/skrillex/actions/runs/50211059618"
+    },
+    {
+      "id": 50211053913,
+      "name": "Skrillex factory evidence intake",
+      "event": "push",
+      "head_sha": "d4904512876e22409da63cbbddfc520ff4e725c4",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-12-18T02:39:05Z",
+      "updated_at": "2026-12-18T02:39:15Z",
+      "html_url": "https://github.com/Garyu-tt/skrillex/actions/runs/50211053913"
+    }
+  ],
+  "qualification": "Exact published combined head workflow observation only; CI is not evidence of physical guest init-body, interactive shell, uname, screen or direct XMM capture."
+}

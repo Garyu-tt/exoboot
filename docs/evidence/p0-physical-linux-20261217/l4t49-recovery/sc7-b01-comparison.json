@@ -1,0 +1,37 @@
+{
+  "schema": "exoboot.l4t-sc7-b01-comparison.v1",
+  "session_date": "2026-12-17",
+  "archived": {
+    "provenance": "Complete regular member recovered from the explicitly incomplete historical FAT archive; bytes read directly on Yoda.",
+    "path": "stock-l4t-firmware/sc7exit_b01.bin",
+    "bytes": 3624,
+    "sha256": "2d3b3ed34af6fcdcf386220d25c7690243b9acf92cbcd5e8b8facd1a9f86963c",
+    "fuse_version_header_le_u32": 23,
+    "footer_ascii": "VER7",
+    "payload_bytes": 3616,
+    "payload_sha256": "2079b691a696ed1dc6366a7dc1594fd8f9e9b826796b44274658d36d62fb719b"
+  },
+  "current_sd": {
+    "provenance": "Root reported these values from a read-only laptop protected SD snapshot. This agent did not access the laptop or device.",
+    "path": "bootloader/sys/l4t/sc7exit_b01.bin",
+    "bytes": 3624,
+    "sha256": "39361cb53efff5b85cc3b97d89610cbb76dbf6d3110afe879d0e87e32a672f59",
+    "fuse_version_header_le_u32": 25,
+    "footer_ascii": "VER7",
+    "payload_bytes": 3616,
+    "payload_sha256": "e7e4b61c1d91155ce0440cd4ee3749cf39c76aa3e59eea579d7fae0dd40e66ea"
+  },
+  "source_contract": {
+    "source_commit": "0bc476334cb1cb2ce09554523d420c6a3e4775f0",
+    "caller": "bootloader/l4t/l4t.c::_l4t_sc7_exit_config",
+    "loader": "bootloader/hos/pkg1.c::pkg1_warmboot_config",
+    "admission": "The first little-endian u32 must cover the actual burned-fuse count; the live check is retained.",
+    "payload": "First and last four-byte words are removed before the 3616-byte payload is copied into the 4096-byte reserved region.",
+    "qualification": "Equal size and VER7 footer do not prove equal payloads or fuse compatibility. The actual current fuse count is not established by this receipt."
+  },
+  "decision": "Preserve the current SD file without replacement. Enforce the existing launch guard. Do not request suspend during the RAM-host attempt.",
+  "physical_launch_observed_by_this_agent": false,
+  "common_firmware_modified": false,
+  "slot_a_modified": false,
+  "shared_ipl_modified": false
+}

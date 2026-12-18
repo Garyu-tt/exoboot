@@ -1,0 +1,92 @@
+{
+  "archive": "sample-17.tgz",
+  "archive_bytes": 9873,
+  "archive_sha256": "5d31b0e98cd9c346a334d907262990c38a09af3c0091d1b3f50b36de89fa10da",
+  "members": [
+    {
+      "name": "sample-17",
+      "type": "directory",
+      "bytes": 0,
+      "extracted": false
+    },
+    {
+      "name": "sample-17/raw-status",
+      "type": "regular",
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    {
+      "name": "sample-17/end",
+      "type": "regular",
+      "bytes": 17,
+      "sha256": "5c364c0257110112efa003467675133f148e0ea5eba7bff794ce78a0d83b647f"
+    },
+    {
+      "name": "sample-17/display-errors.log",
+      "type": "regular",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sample-17/display-pid",
+      "type": "regular",
+      "bytes": 5,
+      "sha256": "b1f399641fe8b9556a1f0106c4c5e7eaeb932ccdf84d265edd2593e0adadc8a5"
+    },
+    {
+      "name": "sample-17/runner.log",
+      "type": "regular",
+      "bytes": 49218,
+      "sha256": "b743bd99f7a4266a1d0147e0105a39673ebc9fdd1108275a32752004c6b23b46"
+    },
+    {
+      "name": "sample-17/serial.log",
+      "type": "regular",
+      "bytes": 5269,
+      "sha256": "dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d"
+    },
+    {
+      "name": "sample-17/runner-pid",
+      "type": "regular",
+      "bytes": 5,
+      "sha256": "e22fbab8aa79551324a68a0ae53342a41f175c0fb27bf287bdd7558bfc9ee5a6"
+    },
+    {
+      "name": "sample-17/start",
+      "type": "regular",
+      "bytes": 17,
+      "sha256": "54a871e483f857bbf73eaf6cb416a068663670efae97e35529ec0d3761cf7967"
+    },
+    {
+      "name": "sample-17/command.txt",
+      "type": "regular",
+      "bytes": 327,
+      "sha256": "84ed288f2ba0c03906a22233a08c1f5c0d20a3057231289c415f6ac3171aa0d5"
+    },
+    {
+      "name": "sample-17/input",
+      "type": "fifo",
+      "bytes": 0,
+      "extracted": false
+    },
+    {
+      "name": "launch17-95a3.sh",
+      "type": "regular",
+      "bytes": 1531,
+      "sha256": "dcd7a06b6e6ab3c829d20d1734eeeb76c3d7c28cd46ba995557604aeb9ed072a"
+    },
+    {
+      "name": "xfer-95a3-movq17/dd.log",
+      "type": "regular",
+      "bytes": 41,
+      "sha256": "8f6a73f9f5f12d4aa5fc81cee05032cebb9f97145d2b201b2a010bc7af25d0c8"
+    },
+    {
+      "name": "driver17.log",
+      "type": "regular",
+      "bytes": 108,
+      "sha256": "a687b24d61f10e29cb47812a1a0d853b7eb52b59e0069f08f5ccca6f991cf47e"
+    }
+  ],
+  "validation": "Unique relative members; sizes bounded before regular-file reads; no member extracted and no special member opened."
+}

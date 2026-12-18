@@ -1,0 +1,14 @@
+{
+  "source_commit": "e4d1e19e37df77f501d615cb795ee9dd4d0c847a",
+  "source_tree": "7b8b79fccba415ee0175eaa6ccc8718739d3b374",
+  "host_elapsed_seconds": 111.719039,
+  "physical_s21_elapsed_seconds": 163.6,
+  "stop_line_identical": true,
+  "all16_gprs_identical": true,
+  "guest_bytes_window_identical": true,
+  "guest_serial_byte_identical": true,
+  "exit_code": 3,
+  "qualification": "Hosted reference diagnostic matches this physical S21 boundary. Elapsed times are from different hardware and are useful only for scheduling auxiliary diagnostics, not a same-hardware emulator benchmark or physical acceptance.",
+  "physical_archive_repository_path": "docs/evidence/p0-physical-linux-20261217/first-physical/sample-21.tgz",
+  "physical_archive_sha256": "b7f9ec67a8e50ecf7b6cb4f3dbf06ea2e65a3c956c86d363707044ce70684847"
+}

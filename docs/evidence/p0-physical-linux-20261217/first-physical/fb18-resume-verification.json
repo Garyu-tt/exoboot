@@ -1,0 +1,11 @@
+{
+  "archive_sha256": "7b666618948b7bdd32745e1e1b0ef8a1921fdb0398f6117311d3b8fab9740e3a",
+  "archive_bytes": 45952,
+  "pixels_sha256": "fcc146fba14ffb9314b19a87688334c957cff13b90f1bca929280f06e693a5de",
+  "nonzero_pixel_bytes": 193518,
+  "resume_operation": "fb0/state 1 -> 0; cat unchanged sample-17/serial.log > /dev/tty0",
+  "display_png_transform": "BGRA to RGB, rotate270 degrees to readable panel orientation",
+  "first_export_valid": false,
+  "first_export_reason": "Single-pass serial base64 lost 500 base64 characters; compressed CRC and printed SHA did not match. Raw and corrupt copy preserved; six bounded chunks matched source exact45952 bytes and SHA.",
+  "source_capture": "before S18; actual S17 kernel text, not an init-body or shell success"
+}

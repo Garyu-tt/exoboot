@@ -1,0 +1,22 @@
+{
+  "schema": "exoboot.p0.transfer-driver-line-endings.v1",
+  "files": [
+    {
+      "local_source": "reference-transfer-source.txt",
+      "lf_bytes": 5120,
+      "lf_sha256": "0f396c70d0b00109f262d2442e14f247a35071c5047402deb32fa2b406553b1f",
+      "derived_crlf_bytes": 5228,
+      "derived_crlf_sha256": "aec3b9719cd00bd77fa26d2540a3f3d48a55aa3316451b989b9048458bb6f898",
+      "executed_pc_source_bytes_provided": false
+    },
+    {
+      "local_source": "fixed2way-transfer-source.txt",
+      "lf_bytes": 5124,
+      "lf_sha256": "ab76eb96b88242ac89d2750f8b11062c330f41061c84d95e49f48fe6637f9925",
+      "derived_crlf_bytes": 5232,
+      "derived_crlf_sha256": "1b4303d3528994b08f1225c53b7fe503d8466731612011635e501d63393f966e",
+      "executed_pc_source_bytes_provided": false
+    }
+  ],
+  "qualification": "Local driver copies are normalized LF context. Derived CRLF hashes identify a transformation, not a separately captured PC source file. Do not equate the local LF SHA with the executed Windows script SHA. Actual wire and decoded ELF hashes are captured in the console transcript."
+}

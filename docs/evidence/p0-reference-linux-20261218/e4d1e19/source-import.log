@@ -1,0 +1,11 @@
+Cloning into '/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/source'...
+done.
+/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/source.bundle is okay
+The bundle contains this ref:
+e4d1e19e37df77f501d615cb795ee9dd4d0c847a HEAD
+The bundle requires this ref:
+704b7117047be380b02634d2673022a04a2b4084 
+The bundle uses this hash algorithm: sha1
+From /srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/source.bundle
+ * branch            HEAD       -> FETCH_HEAD
+HEAD is now at e4d1e19 diag: handle observed aligned MOVDQA startup load

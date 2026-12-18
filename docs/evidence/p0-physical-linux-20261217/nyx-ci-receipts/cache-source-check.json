@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "tests.test_linux_direct14_cache_v3_source",
+    "-v"
+  ],
+  "returncode": 0,
+  "test_count": 3,
+  "log_bytes": 606,
+  "log_sha256": "eb3c44334729490e96336ae41af4d7807b9436adf0d46396f996073fb3c2243f",
+  "scope": "Only the affected cache-v3 source receipt contract; no broad retest"
+}

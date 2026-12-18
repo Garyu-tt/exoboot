@@ -1,0 +1,29 @@
+{
+  "schema": "exoboot.p0.framebuffer-evidence-review.v1",
+  "reviewer": "github_audit independent agent",
+  "scope": "Independent byte/provenance checks and visual inspection of the retained framebuffer evidence; no hardware operation by this review.",
+  "result": "APPROVE_EVIDENCE_SCOPE; no framebuffer evidence blockers remain. Final source/runtime S18 checkpoint review follows separately.",
+  "checked": {
+    "bounded_export": "Six chunks of 8192, 8192, 8192, 8192, 8192, 4992 bytes reconstruct the exact accepted archive.",
+    "archive": "fb18-resume-exact.tgz",
+    "archive_bytes": 45952,
+    "archive_sha256": "7b666618948b7bdd32745e1e1b0ef8a1921fdb0398f6117311d3b8fab9740e3a",
+    "gzip_and_regular_member_hashes": true,
+    "pixels_bytes": 3686400,
+    "pixels_sha256": "fcc146fba14ffb9314b19a87688334c957cff13b90f1bca929280f06e693a5de",
+    "nonzero_pixel_bytes": 193518,
+    "derived_png": "fb18-resume-landscape.png",
+    "derived_png_byte_equivalence": "Exact BGRA to RGB then rotate 270 transform matches retained PNG.",
+    "failed_first_export": "Single-pass transcript decodes exactly to retained corrupt archive. A single contiguous 500-character base64 deletion is confirmed; gzip CRC fails and the archive is excluded from accepted evidence.",
+    "raw_resume_command_and_result": "The cumulative S18 raw has a unique standalone __P0_FB_RESUME_BEGIN__/END frame with 1 then 0 and completed 3,686,400-byte capture. Echoed command binds sample-17 serial.log to tty0 before capture.",
+    "cumulative_serial": "first-physical-sample-18.serial",
+    "cumulative_serial_bytes": 459096,
+    "cumulative_serial_sha256": "e5a08ff4a37eadee14f1ca9511b733cb4a56fa90ee855c037609986a03eabfad",
+    "cumulative_serial_crlf_count": 6742,
+    "cumulative_serial_bare_lf_count": 30,
+    "later_host_state": "__P0_S18_POLL3__ at uptime 9637.23 retains the same boot ID, actual_brightness 150, bl_power 0 and fb0/state 0."
+  },
+  "visual_inspection": "Readable S17 guest kernel text through Run /init as init process plus two ARM host fbmem diagnostics. No init-script body, guest prompt or uname response appears.",
+  "qualification": "Frame buffer source capture precedes S18 and is attributed to S17 output. Memory pixels are verified; no independent optical/panel observation is claimed.",
+  "source_of_review": "Independent agent review messages delivered to artifact_recovery and root before final checkpoint commit."
+}

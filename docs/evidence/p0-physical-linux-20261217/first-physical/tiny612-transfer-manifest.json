@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-17T23:17:05.837909+00:00",
+  "binary_sha256": "5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7",
+  "binary_bytes": 1168384,
+  "gzip_sha256": "bec2f8b790947888980b1e83da471b762b202cf3279366ad1e41b392410c4267",
+  "gzip_bytes": 1035648,
+  "wire_sha256": "b4e6c48a740ce0a7e946066f651494931df29b0d9c38f53412bef90d2bcfb346",
+  "wire_bytes": 1381202,
+  "chunks": 338,
+  "header_sha256": "b88656f164ad3ddc4c8894103a351ff6dcf9642b53d85b7f05ec0a808ed5427e",
+  "receiver_timeout_seconds": 120,
+  "physical_execution": false,
+  "tag": "cab492-tiny612-v1"
+}

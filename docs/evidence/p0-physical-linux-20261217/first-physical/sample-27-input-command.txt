@@ -1,0 +1,1 @@
+printf '\nP0-BEGIN:%s\n' '9614b411172563a1d28168120ea2464b'; uname -m; uname -r; printf 'P0-ARITH:%s\n' "$((17 * 19 + 23))"; printf 'P0-END:%s\n' '9614b411172563a1d28168120ea2464b'

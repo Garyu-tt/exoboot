@@ -1,0 +1,14 @@
+{
+  "source_commit": "84663f7f7035756de939ad434261ad41e9c4d1b2",
+  "source_tree": "36fea7728180f42bd7913725c7e890fb2a60b83c",
+  "host_elapsed_seconds": 111.423989,
+  "physical_s22_elapsed_seconds": 166.31,
+  "physical_archive_sha256": "2f2fbf03c35083d3e660c083bd7c76126e03431fb30cbab35a53df59cbbfb953",
+  "stop_line_identical": true,
+  "all16_gprs_identical": true,
+  "guest_bytes_window_identical": true,
+  "guest_serial_byte_identical": true,
+  "exit_code": 3,
+  "qualification": "Hosted reference diagnostic matches this physical S22 boundary. Different host hardware; no same-hardware emulator-performance or physical-acceptance claim.",
+  "physical_archive_repository_path": "docs/evidence/p0-physical-linux-20261217/first-physical/sample-22.tgz"
+}

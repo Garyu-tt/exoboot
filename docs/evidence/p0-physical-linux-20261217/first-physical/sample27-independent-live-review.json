@@ -1,0 +1,160 @@
+{
+  "schema": "p0-physical-s27-live-acceptance-independent-review-v1",
+  "reviewer": "github_audit",
+  "result": "LIVE_GUEST_RESPONSE_VERIFIED",
+  "archive": {
+    "path": "sample-27-live.tgz",
+    "bytes": 24272,
+    "sha256": "2d79737d4af5957dd2598d385a1a6b9c1d7614858a9acfb483b069e914e636cb"
+  },
+  "members": {
+    "sample-27/acceptance-once/end.uptime": {
+      "bytes": 18,
+      "sha256": "da29a8bab98cfa8afe379db30c745ba7b3c05dcc938dced01b6e0c4035320c0d"
+    },
+    "sample-27/acceptance-once/start.uptime": {
+      "bytes": 18,
+      "sha256": "f906f367036fb25eb2508b6d14a0bc5ae8fc24171d9e3f26e1adb9718d609fbc"
+    },
+    "sample-27/acceptance-once/delivery.json": {
+      "bytes": 1525,
+      "sha256": "1b90615e5f15b7b7f1f4b6d76269fc0d960a3737f710266c6ccbf96a1a1a3d72"
+    },
+    "sample-27/acceptance-once/after.serial": {
+      "bytes": 5338,
+      "sha256": "c0beb9ac179443ee8d6a8e1c80853df03082d250df777d23801c823bb455f865"
+    },
+    "sample-27/acceptance-once/prewrite.validated": {
+      "bytes": 70,
+      "sha256": "ea38768750614344a0cca7ca0d7697dcf944c3766c5055f30ba4b0f8a1a1fd61"
+    },
+    "sample-27/acceptance-once/prewrite.serial": {
+      "bytes": 5337,
+      "sha256": "073073599ad42cec98b803f62a84063b68a2e9539b3c10d647319c6bfec9c648"
+    },
+    "sample-27/acceptance-once/writer.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sample-27/acceptance-once/writer.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sample-27/acceptance-once/command.txt": {
+      "bytes": 181,
+      "sha256": "74f76ba0434a2ff6f56d207d302074d5121ded147ce63f9de7d4207527a62e84"
+    },
+    "sample-27/acceptance-once/before.serial": {
+      "bytes": 5337,
+      "sha256": "073073599ad42cec98b803f62a84063b68a2e9539b3c10d647319c6bfec9c648"
+    },
+    "sample-27/response.serial": {
+      "bytes": 5662,
+      "sha256": "cc22e940e450bf28ae9cb718fec291181a6110d392b3cd065c7bb27732a7cad6"
+    },
+    "sample-27/runner-at-accept.log": {
+      "bytes": 164927,
+      "sha256": "ea6c6e76da1ecc80e1545cde0f279f350ff2cc80b5eb1865791787f340589c3a"
+    },
+    "sample-27/accept-snapshot.uptime": {
+      "bytes": 18,
+      "sha256": "0a5741aa43906db3c22bb87b18d674d2a7316adf34d41f2e724ea7ee7c4b11c2"
+    },
+    "sample-27/command.txt": {
+      "bytes": 335,
+      "sha256": "973a9b378abe6be573c9868483dfc3af12b20f3a8d36c92da8123ff329015297"
+    },
+    "sample-27/start": {
+      "bytes": 18,
+      "sha256": "969a77bc05cbdaedc24804a2b549c6ffc3fa34e9f72acd0eb1bfd3ad195dfc2c"
+    },
+    "sample-27/runner-pid": {
+      "bytes": 5,
+      "sha256": "797507ec24e28df8a406410a7a29e5ccf15e833f515342cafdc6113fd80c68d7"
+    },
+    "sample-27/display.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "launch27-95a3.sh": {
+      "bytes": 1555,
+      "sha256": "5b53dcda4b1bd1bb92f22520e5539c217649cc6012b4cf57c8ca7da587c72043"
+    },
+    "driver27.log": {
+      "bytes": 89,
+      "sha256": "b24034a1d08d3b63ea5ae6937d97bac2660f1f0235793e960a5fe2939ec2790d"
+    }
+  },
+  "runtime_source_local": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+  "runtime_source_remote": "e1bda71c0515d03f6f1f3f421e4a15189058e3b3",
+  "runtime_tree": "3503f5a647ef346e73b9ddd15f6d0115e3b50fb0",
+  "runtime_sha256": "7b60e42f90de5e1383891d59a32bc30f8c9f8ce1da7525da353ad88228f9117d",
+  "initramfs_sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08",
+  "kernel_sha256": "5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7",
+  "delivery": {
+    "schema": "p0-guest-input-delivery-v2",
+    "sample_dir": "/run/p0/sample-27",
+    "runtime": "/run/p0/ld16-pcm2695a3",
+    "runtime_sha256": "7b60e42f90de5e1383891d59a32bc30f8c9f8ce1da7525da353ad88228f9117d",
+    "runner_pid": 1832,
+    "runner_starttime": "1631412",
+    "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+    "fifo_device_inode": "1:3939",
+    "serial_device_inode": "1:11575",
+    "nonce": "9614b411172563a1d28168120ea2464b",
+    "observed_prompt_bytes": 5337,
+    "serial_before_sha256": "073073599ad42cec98b803f62a84063b68a2e9539b3c10d647319c6bfec9c648",
+    "serial_prewrite_bytes": 5337,
+    "serial_prewrite_sha256": "073073599ad42cec98b803f62a84063b68a2e9539b3c10d647319c6bfec9c648",
+    "serial_prewrite_validated": true,
+    "command_sha256": "74f76ba0434a2ff6f56d207d302074d5121ded147ce63f9de7d4207527a62e84",
+    "write_attempted": true,
+    "writer_status": 0,
+    "writer_timeout_seconds": 3,
+    "identity_after_valid": true,
+    "serial_after_bytes": 5338,
+    "serial_after_sha256": "c0beb9ac179443ee8d6a8e1c80853df03082d250df777d23801c823bb455f865",
+    "result": "writer_completed_identity_stable",
+    "guest_acknowledgement_claimed": false,
+    "qualification": "FIFO writer success is delivery evidence only. before.serial pins the operator-observed prompt prefix; prewrite.serial pins the full bounded UART prefix captured inside the timed child before writing. Later UART append is permitted. A complete later nonce/architecture/kernel/arithmetic/prompt response must be assessed separately; never retry this sample after an uncertain attempt."
+  },
+  "observed_response": {
+    "schema": "p0-guest-response-observation-v1",
+    "nonce": "9614b411172563a1d28168120ea2464b",
+    "serial_sha256": "cc22e940e450bf28ae9cb718fec291181a6110d392b3cd065c7bb27732a7cad6",
+    "serial_bytes": 5662,
+    "observed_tail_bytes": 325,
+    "fresh_begin_line": true,
+    "standalone_x86_64": true,
+    "standalone_expected_kernel": true,
+    "computed_arithmetic_line": true,
+    "fresh_end_line": true,
+    "ordered_contiguous_response_block": true,
+    "subsequent_standalone_prompt": true,
+    "complete_expected_response_pattern": true,
+    "delivery_writer_status": 0,
+    "delivery_identity_after_valid": true,
+    "guest_acceptance_claimed": false,
+    "qualification": "Pattern observation only. Echoed command text cannot satisfy these complete anchored lines. Confirm the physical source, runner identity and screen separately; this does not assert uncaptured machine state or panel visibility."
+  },
+  "exact_generated_challenge_matches": true,
+  "echo_alone_rejected": true,
+  "init_body_banner_and_initial_prompt_verified": true,
+  "driver_and_pinned_launcher_match": true,
+  "runner_pid_matches_delivery": true,
+  "timeline_host_uptime_seconds": {
+    "launch": 16314.12,
+    "input_begin": 16484.8,
+    "input_end": 16484.93,
+    "framebuffer_capture_begin": 16503.353030995,
+    "later_live_archive_snapshot": 16624.01
+  },
+  "timeline_qualification": "Framebuffer state already binds the exact completed response before the later live-archive snapshot; the live export time is not the first-response time.",
+  "framebuffer_binds_exact_response_sha256": "cc22e940e450bf28ae9cb718fec291181a6110d392b3cd065c7bb27732a7cad6",
+  "normal_uname_implementation_review": "musl-image-independent-review.json: upstream BusyBox uname_main selects uname result.machine/release; musl syscall SYS_uname63; clean reproduction reviewed separately.",
+  "physical_input_commands_in_retained_attempt": 1,
+  "live_archive_contains_final_status": false,
+  "cumulative_host_capture_review_pending": true,
+  "reviewer_sent_physical_input": false,
+  "qualification": "Independent validation of the exported physical live archive, identity receipt, one challenge and fresh complete UART response. Not inferred from hosted reference output or candidate796464fa. The process was still live at this snapshot; final bounded-stop evidence is separate. Framebuffer pixels are verified separately and no optical photograph is claimed."
+}

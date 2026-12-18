@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-18T00:34:24.691729+00:00",
+  "binary_sha256": "0aa70095c23a9ad7e3b0ad3b7a705005a3e119740a791bd3b509c8184ca70d27",
+  "binary_bytes": 926768,
+  "gzip_sha256": "7bc27c42736b5c546dd3bd5763ad33113cb1078c6d06e457ce0a437f32f67b20",
+  "gzip_bytes": 416429,
+  "wire_sha256": "e1571f8ce96d10b1cd60db929e2fa4cf53da1e67da4ae1e3bf3cada28ccb8de3",
+  "wire_bytes": 555376,
+  "chunks": 136,
+  "header_sha256": "c66c571fce5f8a9be32b112c15ab04fcbb74369eb7163bd408353db9efe894ec",
+  "receiver_timeout_seconds": 120,
+  "physical_execution": false,
+  "tag": "cab492-pfr-v1"
+}

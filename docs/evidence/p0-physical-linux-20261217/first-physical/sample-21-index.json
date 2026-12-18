@@ -1,0 +1,86 @@
+{
+  "archive": "sample-21.tgz",
+  "archive_bytes": 9954,
+  "archive_sha256": "b7f9ec67a8e50ecf7b6cb4f3dbf06ea2e65a3c956c86d363707044ce70684847",
+  "members": [
+    {
+      "name": "sample-21",
+      "type": "directory",
+      "bytes": 0,
+      "extracted": false
+    },
+    {
+      "name": "sample-21/raw-status",
+      "type": "regular",
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    {
+      "name": "sample-21/end",
+      "type": "regular",
+      "bytes": 18,
+      "sha256": "5eb4e4d7630a8d4bb17ee6b60327d5db01687174f278432e4c4e54edf3852155"
+    },
+    {
+      "name": "sample-21/display.log",
+      "type": "regular",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sample-21/runner.log",
+      "type": "regular",
+      "bytes": 49626,
+      "sha256": "682cbccf47307001d115526b44cf93b4b6ccb1b262199fce7c8c286b7ded11d4"
+    },
+    {
+      "name": "sample-21/serial.log",
+      "type": "regular",
+      "bytes": 5269,
+      "sha256": "dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d"
+    },
+    {
+      "name": "sample-21/runner-pid",
+      "type": "regular",
+      "bytes": 5,
+      "sha256": "8d458c8768b0e4b571124ae9ab735283b6ba58b39ec4b6d030c6b04fb9a330f3"
+    },
+    {
+      "name": "sample-21/start",
+      "type": "regular",
+      "bytes": 18,
+      "sha256": "72127bb1e3825acc7dd17ed52343a7c657ccd6372f927b34c0162437e8c64680"
+    },
+    {
+      "name": "sample-21/command.txt",
+      "type": "regular",
+      "bytes": 329,
+      "sha256": "5d150e18464eb360744669c47258864234825d6fb4f8b11143f8bc54bdbce057"
+    },
+    {
+      "name": "sample-21/input",
+      "type": "fifo",
+      "bytes": 0,
+      "extracted": false
+    },
+    {
+      "name": "launch21-95a3.sh",
+      "type": "regular",
+      "bytes": 1537,
+      "sha256": "343b7111f94cc89c8a3e68970bd666ea88f19aff0b6b13c88181c2a71f5836db"
+    },
+    {
+      "name": "xfer-95a3-dqa21/dd.log",
+      "type": "regular",
+      "bytes": 41,
+      "sha256": "4816c3d5e5fe7babbec202fa9e5400b23d8f635fe82bdb0a59edbf032871f1d1"
+    },
+    {
+      "name": "driver21.log",
+      "type": "regular",
+      "bytes": 110,
+      "sha256": "2044e4cbc76ef8f9e25735f1cc693597a81aac804c7d2d565388f16ab0204bcd"
+    }
+  ],
+  "validation": "Unique relative members and bounded sizes checked. Only regular members read in memory; directory and input FIFO are metadata only, never extracted or opened."
+}

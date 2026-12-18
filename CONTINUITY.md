@@ -1,23 +1,287 @@
 # Continuity for the B130 integration
 
-Updated: 2026-12-17 (Europe/Kyiv).
+Updated: 2026-12-18 (Europe/Kyiv).
 
 This file records the owner's current constraints for the B130 continuation.
 Start with [docs/B130-TAKEOVER-20261217.md](docs/B130-TAKEOVER-20261217.md) and
 its linked receipts. Historical chats, R228 documents, review logs and old
 handoff plans are evidence of earlier work; they do not override these current
-instructions or authorize a new physical operation.
+instructions. The new P0 direction below supersedes the earlier source-only
+scope; it does not convert an old build or diagnostic into physical evidence.
+
+## Current P0 direction
+
+**Accepted physical checkpoint: S27, 18 December.** Start with the concise
+[current handoff](docs/P0-PHYSICAL-SHELL-20261218-HANDOFF.md). The real Switch
+Lite, on its preserved ARM64 Exoboot/L4T RAM host, executes the x86-64 Linux
+6.12.117 guest through Skrillex, runs the actual `/init` body, accepts one
+verified nonce command and returns standalone `x86_64`, expected kernel release,
+arithmetic 346 and a subsequent guest prompt. A read-only capture of actual
+active `tegra_fb` pixels contains that response; VT1, running fb0 and backlight
+readbacks accompany it. No optical photograph was obtained.
+
+The working runtime is local `19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8`,
+published metadata variant `e1bda71c0515d03f6f1f3f421e4a15189058e3b3`, identical
+tree `3503f5a647ef346e73b9ddd15f6d0115e3b50fb0`. Its reused RAM executable is
+`/run/p0/ld16-pcm2695a3`, SHA256
+`7b60e42f90de5e1383891d59a32bc30f8c9f8ce1da7525da353ad88228f9117d`.
+The accepted initramfs is the separate musl image, 118,215 bytes, SHA256
+`76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08`.
+The kernel remains `5e43f34f…`, profile16 / 1536 MiB, no disks. Preserve this
+combination and its exact [boot bundle](docs/evidence/p0-physical-linux-20261217/first-physical/physical27-boot-bundle.tar.gz),
+complete runtime source, recipe/configuration/build receipts and successful logs.
+The independent fresh musl build reproduces BusyBox/image byte for byte;
+prior clean kernel reproduction and original AArch64 build identity are retained.
+
+The sole physical input uses nonce `9614b411172563a1d28168120ea2464b`; its saved
+5,662-byte response is separate from the writer's earlier partial snapshot.
+The final log adds only a 24-byte kernel RNG message after the prompt. S27 ends
+at the original 600-second TERM boundary, raw 143, uptime 16314.12 → 16914.16
+(600.04 s). The earlier successful response/display observation remains valid.
+The guest and 605-second display relay have ended; the existing RAM host and
+active display state remain. Last printed 264,112,079 retirements / 158,245 calls
+and 97,520,000 syncs are not exact totals. Do not retry the same reserved sample
+or describe it as a persistent guest service.
+
+All 26 prior physical sample records and original input identities remain
+unchanged. The original Ubuntu target remains incomplete. Newer approved
+source `796464f` (published `4bc036c8`, tree `d873f62d`) was tested only in the
+hosted original-initramfs reference and reports a guest page fault at
+`0x4e18ce`, linear `0x7ffe16955758`. It was not the S27 runtime. Its complete
+trace is retained for later work, without rerunning it for this milestone.
+The [separate hosted musl challenge](docs/evidence/p0-reference-linux-20261218/README.md)
+uses another nonce and raw GNU-timeout 124; it is not substituted for physical proof.
+
+Preserve working slot A / common IPL and the established rollback path. S27 used
+RAM-only transfers and the existing Companion/MEAPI transport; no reboot,
+firmware/SD update, pending v2 host deployment or persistent rootfs installation
+was needed. No new post-launch protected-SD hash readback is asserted. Existing
+uncommitted source work and other agents' build directories remain intact.
+Future JIT/AOT/PGO, caches, performance comparisons and OS switching are separate
+stages; the current request's concrete init/shell/uname/display evidence is saved.
+
+The owner now explicitly requests physical x86-64 Linux execution on the Switch,
+with launch, captured logs and focused fixes continuing toward an interactive
+shell. Synchronize the current repositories and unfinished Codex work, integrate
+Skrillex, and defer cosmetic UI work. Supported physical attempts are authorized;
+working slot A and the common IPL must remain unchanged, with the established
+rollback path retained. Real ownership, DMA, CPU/reset and launch admission
+checks remain prerequisites and must not be bypassed.
+
+The source branch `p0/physical-linux-20261217` starts at reviewed integration
+`12c5ad8fd2e63def425c6a6b42ca98fda6c80d8e`. Git ancestry confirms that current
+master `fbf9cde4ddf26039fd1df3af3aa38d9f5fca9781` is already represented.
+Do not merge the divergent older `codex/r228` branch wholesale.
+
+Its first focused change adds optional `EXO_R228_PROFILE14_TRIAL_B=1` to an
+existing Profile14 lab variant. It shares one journal-based policy between
+fixed-asset admission and START: confirmed A, actual running B marker, first
+B attempt only, and sequence room for remaining recovery. The selector requires
+`EXO_AB_TRIAL_HOLD=1` and `EXO_CCPLEX_CHECKED_POWER=1`; omitted or exact zero
+retains the original trial-A policy. For the existing cache/MMU diagnostic,
+select it together with `EXO_R228_PROFILE14_CACHE_MMU=1`. This policy change
+does not alter asset paths/digests, authorize LD16 memory, clear the CPU veto,
+or confirm B. Independent source review and one separate clean ARM build were
+completed at `0bc476334cb1cb2ce09554523d420c6a3e4775f0`. That result is
+build-only and the new variant was not deployed for the L4T attempt below;
+earlier firmware hashes are not receipts for this variant.
+
+The initial source/build phase did not deploy the new Profile14 firmware.
+Subsequent physical work now has separate evidence through the supported L4T
+RAM-host path below. Do not assign a new Profile14 firmware hash or direct-path
+approval to that launch. Distinguish a START ACK, A57 execution, the bounded
+ELF4 checkpoint, cold guest Linux `/init`, and an interactive input/response
+guest shell. Native AArch64 Linux and an emulated x86-64 guest are separate
+results.
+
+## First physical RAM-host evidence
+
+[P0-PHYSICAL-LINUX-20261217.md](docs/P0-PHYSICAL-LINUX-20261217.md) records the
+first physical launch through preserved Exoboot/L4T firmware and the private
+`switchroot/p0-skrillex-20261217-v1/` prefix. Root observed Exoboot Launch at
+2026-12-17 22:39:39 UTC and USB ACM COM3 at 22:39:50 UTC. The raw serial
+responses identify Nintendo Switch Lite / Vali and ARM64 Linux 4.9.140-l4t,
+verify all packaged inputs, and demonstrate a responsive **host** shell.
+
+The actual Skrillex native AArch64 runner executes the x86-64 guest with a
+1,536 MiB guest allocation. Sample 01 stops at its 64-call boundary after
+1,453 retired guest instructions; sample 02 reaches its 8,000,000-instruction
+cap in 8.90 seconds of captured host uptime, with 2,855 calls and 170,788 native
+syncs. Both return raw status 3. Sample 02 prints the guest KASLR-disabled
+message. Neither capture reaches guest `/init` or proves an interactive guest
+shell. Sample 03 ended at the preconfigured 600-second TERM budget with raw
+status 143 (host uptime 229.18 to 829.21 seconds). Its last printed counters
+are 352,159,162 retired instructions, 44,866 calls, and 90,170,000 native syncs;
+these are not exact totals at termination. Guest serial still has only the
+KASLR message. The preserved complete raw archive confirms the status, uptime
+and last progress values, without an unsupported-instruction stop. Do not
+describe the timeout as a completed guest boot.
+
+The complete raw comparison archive verifies samples 04–06 on the same
+physical host. All reach the same 8-million-instruction endpoint as sample 02,
+with 2,855 calls, matching RIP/memory/RCX fields, and byte-identical guest serial
+output. Reference takes 10.77 s, regular native 16.33 s, and fixed native with
+the existing two-way cache option 8.92 s, versus original fixed native 8.90 s.
+The two-way run reports 143,746 native syncs versus 170,788. This does not
+demonstrate a useful speedup for the cold-start problem or complete
+machine-state equivalence. Guest `/init` and guest interactive input remain
+unverified. A separate minimal x86-64 Linux source artifact was prepared
+to reduce diagnostic cold-start cost. Keep the Ubuntu `fc6f2a37...` input
+unchanged as the primary compatibility target; its boot is not completed.
+
+Sample 07 executes that distinct Debian Linux 6.12.117-1 kernel, 1,168,384 bytes,
+SHA256 `5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7`,
+with original fixed native Skrillex `366337e5`, unchanged guest initramfs,
+legacy 128 MiB memory, no disks, and a FIFO plus `--serial-stdin`. It stopped
+after 12,500,315 retired instructions / 3,268 calls / 48,162 native syncs in
+10.53 seconds of captured host uptime (2449.70 to 2460.23), raw status 3.
+The actual boundary is unsupported `FE /1`, bytes `fe4d00`, RIP
+`ffffffff8104e8b2`. Pinned `vmlinux` disassembly identifies
+`vprintk_store+0x342`, `dec BYTE PTR [rbp+0x0]`; RBP was not captured.
+Guest serial is empty, with `/init` and interactive guest shell still false.
+The complete archive and cumulative capture are attached to the P0 report.
+An initial truncated host command failed in the shell parser before execution;
+preflight confirmed absent sample/final-kernel paths. It is not an extra guest
+boot. The exact 1,406-byte script was then checked by SHA and `sh -n`, and
+the actual sample launched once. Preserve that failure receipt alongside the
+later fixes and their distinct physical results.
+
+Samples 08–09 retain the same minimal kernel, initramfs, legacy 128 MiB layout
+and bounded command. S8 runs `f889b463` (ELF SHA `0f17ba97...`), passes the
+FE-byte fix, and emits the actual Linux banner. It stops after 12,698,078
+retired / 3,294 calls / 66,653 syncs in 10.75 seconds at `66 ff c8`, `DEC AX`,
+RIP `ffffffff8105864e`, pinned `__srcu_read_unlock+0xe`. S9 runs the word fix
+`2b44e5f0` (ELF SHA `bbfa5280...`) and advances to 12,876,659 retired / 3,315
+calls / 91,093 syncs in 11.13 seconds. Its 855-byte guest serial includes the
+command line, RAM map, early console, NX/APIC/PAT messages. Its actual new
+stop is system-call or MSR fault, RIP `ffffffff816cca95`, opcode `0x0f`,
+RCX `0x1b`; the cause requires the next focused source analysis. Both return
+raw 3. Neither reaches guest `/init` or proves an interactive guest shell.
+The zero-byte first word-runner transfer timeout is recorded separately from
+the successful fresh transfer and one S9 guest launch. Complete sample 08/09
+archives, cumulative captures, build/transfer receipts and scripts are retained.
+
+The later pinned attribution identifies S9 as `RDMSR IA32_APIC_BASE`,
+`check_x2apic+0x5`. S10 executes APIC-base source `c2c98e2b` (static ELF
+926,768 bytes, SHA `161c6495...`) and passes that boundary. It reaches
+20,384,135 retired / 4,519 calls / 602,239 syncs in 17.99 seconds, raw 3,
+with 2,373 bytes of guest serial through RAMDISK/memory zones, APIC disable,
+topology, clocksource and SLUB setup. It stops at `alloc_workqueue+0x29b`,
+RIP `ffffffff8103e63b`, `41 f6 dc` / `NEG R12B`; the actual R12B value is
+not recorded. Guest `/init` and interactive guest shell remain unverified.
+The next reviewed NEG fix is `cfae3186`; S11 records its separate physical
+outcome below. The failed source-import preflight before S10 is preserved as an
+operator/source-object availability failure, separately from the successful
+build and one actual guest run. No new SD operation belongs to this iteration.
+
+S11 executes that NEG fix (static ELF 926,768 bytes, SHA `328c926a...`),
+passes the prior instruction boundary and reaches a guest-kernel panic:
+`Real mode trampoline was not allocated`. Its 3,589-byte serial log reserves
+the first MiB and reports no sub-1M memory available for the trampoline in
+legacy128. After confirming PID 694, executable and `/proc` start time 492124,
+root sent targeted TERM; raw status 143 is an operator stop after the panic,
+not expiration of the 600-second limit. Host uptime is 4921.24 to 5016.08
+(94.84 seconds). Last printed counters are 116,162,062 retired / 16,288 calls /
+7,040,000 syncs, RIP `ffffffff81135b00`; do not present them as exact totals.
+The complete archive preserves `operator-stop.txt` with the logs/status.
+Root has started a bounded existing profile16 / 1,536 MiB attempt with the same
+runner, minimal kernel, initramfs and budgets; S12 records its completed result
+below. Future image packaging must select the layout explicitly rather
+than silently repeat the known legacy128 trampoline failure. Guest `/init`
+and interactive x86-64 shell remain unverified; working A/common IPL and the
+primary Ubuntu input stay unchanged.
+
+S12 changes to the existing profile16 / 1,536 MiB mode with the same cfae3186
+runner, kernel, initramfs and execution budgets. Profile16 also selects its
+8:1 CPU/device clock, canonical-pair execution and boot-state/banked-memory
+layout; do not describe this as a RAM-size-only comparison. The guest passes
+the trampoline panic and reports `Run /init as init process`, then stops at
+the pinned x86-64 BusyBox ELF entry + `0x1b`, RIP `0x004a659b`, bytes
+`67 e8 bf 2a 00 00` (address-size-prefixed relative CALL). Exact target is
+`0x4a9060`, return `0x4a65a1`; symbols are stripped. The raw result is 3,
+121,284,085 retired / 29,264 calls / 13,407,424 native syncs, host uptime
+5133.79 to 5293.50 (159.71 seconds). Its 5,269-byte guest serial and complete
+archive are preserved. Kernel init-exec and actual user ELF entry are new
+verified milestones. Guest init-script body and bidirectional shell remain
+false; do not relabel the ARM64 host shell as that guest result. No actual
+trampoline address was observed. The focused CALL fix and later physical
+result belong to separate evidence below, and no new SD write belongs to S12.
+
+S13 runs the reviewed CALL fix `a0a10b5b` (static ELF 926,768 bytes,
+SHA `35eab094...`) under the same profile16 setup. It passes the CALL and
+records 121,284,100 retired / 29,264 calls / 13,407,432 syncs in 161.38 seconds
+(host uptime 5788.15 to 5949.53), raw 3. The next stop is guest page fault at
+RIP `0x4a9089`, memory field `0x5f5f48`. Pinned BusyBox disassembly identifies
+an eight-byte `MOV [RIP+0x14ceb8],RDI` into its ELF read/write `.bss`, outside
+RELRO. Live guest page-table and fault-delivery state are not yet captured;
+do not promote a suspected stale latch or other explanation to a proven cause.
+The full archive and exact decode are attached. Its 5,269-byte guest serial
+equals S12 byte-for-byte; the init-script body and guest shell remain false.
+An outer-base64 evidence-export parsing correction is recorded separately,
+with every raw artifact hash verified; it is not an extra guest launch.
+Continue with focused fault-state diagnostics, preserving the existing guards
+and bounded runtime. No new SD operation belongs to S13.
+
+S14 runs diagnostics-only `5128110f` and reproduces the same BSS/PF stop,
+121,284,100 retired / 29,264 calls / 13,407,432 syncs, in 163.75 seconds.
+It captures CPL3 (`CS=0x33`, `SS=0x2b`) with `pf-active=1`, saved old frame
+`0xfffffe0000002fd8`, one final-slice IRET, and error 6 for the user write to
+non-present `0x5f5f48`; WP and NX remain enabled. Reviewed source analysis
+identified the relocated outer-IRET frame leaving a stale internal PF latch.
+S15 executes the narrow fix `8ccef3e3` (static ELF 926,768 bytes,
+SHA `0aa70095...`) and passes that boundary: 121,308,081 retired / 29,270 calls /
+13,415,840 syncs in 162.30 seconds, raw 3. The next unsupported instruction is
+at user RIP `0x4a8045`, bytes `66 0f 6e 44 24 64`, memory MOVD. Its separate
+focused compatibility fix and next physical result remain pending. The 5,269
+guest serial bytes remain identical to S12–S14, ending in the kernel init-exec
+message. Init script body and interactive guest shell remain unverified.
+Exact archives, cumulative captures, build/transfer receipts, launch scripts
+and the S14 fault-state record are retained. Both iterations use the same
+profile16, kernel, initramfs and limits, with RAM-only transfers and no new
+SD, working-A, common-IPL or common-firmware write.
+
+Current P0 review branches are Draft [Exoboot #284](https://github.com/Garyu-tt/exoboot/pull/284)
+stacked on #283 and Draft [Skrillex #1668](https://github.com/Garyu-tt/skrillex/pull/1668)
+stacked on #1656. Both remain unmerged at this observation. This progress
+record covers samples 01–15; extend it with later receipts rather than
+rewriting the original observations.
+
+Preserve the exact raw captures and historical build manifest. Its original
+build-time false execution flags remain evidence of that earlier stage; the
+physical observation is a new receipt. Do not infer direct bare-metal memory,
+DMA, CPU-stop, or launch admission from hosted Linux execution. Working A,
+common IPL, common firmware and both journal records match all 15 pre/post-stage
+protected-file checks in the attached staging receipts. The post-stage live
+A/B receipt confirms running/confirmed A, sequence 132, no trial and zero
+attempts. B does not match its journal; keep it inactive until a separately
+supported and authorized staging operation establishes a valid state. Do not
+infer post-launch file hashes from a serial log. Cosmetic work stays deferred
+while the guest init-script body and bidirectional guest-shell milestones are unresolved.
 
 ## Required working boundaries
 
+The P0 shared trial-policy source changed legacy Profile14 firmware identities.
+At exact head `2dff57c9`, push CI passed 68/68 workflows and pull-request CI
+passed 71/72; the remaining Profile14 lab job compiled/linked successfully but
+failed its stale `8ecee23e` SHA comparison, skipping later variants. The
+[P0 CI receipt correction](docs/evidence/p0-physical-linux-20261217/nyx-ci-receipts/README.md)
+reuses two matching completed Profile14 CI builds and the passing unchanged
+default/profile7 pins. Only diagnostic and cache-v3 were built again at source
+`47862dbe`, twice each; both pairs match BIN/ELF, with all four builds passing.
+The workflow/test pins now use those measured identities. Old build and trial
+records remain historical evidence. These legacy-mode images were not deployed
+and do not authorize a trial of working A; the separate protected-A/trial-B
+configuration and physical hosted-Linux results retain their own receipts.
+No later full-CI result is inferred from this local pin correction.
+
 1. **Keep the working slot A and common IPL unchanged.** Do not flash or replace
    either, activate trial A, or follow older R228/trial-A instructions. This
-   owner authorized safe source integration and supported tests. This run made
-   no deployment, SD/device mutation, trial selection, reboot or CPU start.
-   Its build receipts do not establish eligibility for a physical launch.
-   Resolve the documented ownership, DMA and CPU/reset prerequisites before
-   considering a supported physical test; keep A and the common IPL unchanged.
-   Do not use a successful build or historical approval to bypass those blockers.
+   owner now authorizes supported physical attempts under the P0 direction.
+   The earlier B130 integration made no deployment, SD/device mutation, trial
+   selection, reboot or CPU start. Its build receipts do not establish physical
+   launch eligibility. Resolve the ownership, DMA and CPU/reset prerequisites
+   of the selected path; do not use a successful build or historical approval
+   to bypass them.
 2. **Continue from the integration branches.** Exoboot development belongs on
    `integration/b130-shared-ui-20261217` or an isolated branch descending from
    its reviewed tip. The paired Skrillex branch is
@@ -183,9 +447,9 @@ the other 112 inputs and the nine compiled PEs are unchanged; do not rebuild or
 repeat successful native/GUI suites merely because the aggregate gate digest
 changed.
 
-## Physical blockers and resolved decoder issue
+## Direct-path physical blockers and resolved decoder issue
 
-The unresolved physical work is independent ownership of the intended RAM,
+The unresolved direct bare-metal work is independent ownership of the intended RAM,
 exclusion of active display/inherited SMMU and other DMA users, and qualified
 CPU/reset handoff. **A local pin is not ownership.** The high local pin and
 bank geometry do not establish those conditions. Preserve the independent
@@ -199,7 +463,9 @@ Skrillex `888f553cfa680d09b8a1fca7ab97e96ff59d22af`, with existing
 `verify_diagnostic_group_coexistence` coverage. Do not reapply the fix, call it
 an unresolved current defect or rerun a long cold replay for that old finding.
 The preserved Ubuntu `/init` witness resumes a trusted checkpoint; full cold
-boot, installation, a persistent installed rootfs and physical Switch Lite
-execution remain separate milestones. New independent evidence is needed to
-resolve the actual ownership/DMA/reset blockers; unchanged historical trials
-are not progress toward that evidence.
+boot, installation, and a persistent installed rootfs remain separate
+milestones. The new physical ARM64 RAM-host and bounded Skrillex execution
+above do not establish guest `/init` or interactive guest input. New
+independent evidence is still needed to resolve the direct-path
+ownership/DMA/reset blockers; unchanged historical trials are not progress
+toward that evidence.

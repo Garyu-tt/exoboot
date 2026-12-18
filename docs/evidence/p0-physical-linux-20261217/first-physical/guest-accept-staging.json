@@ -1,0 +1,14 @@
+{
+  "schema": "p0-acceptance-helper-staging-v1",
+  "physical_file": "/run/p0/guest-accept-once95a3.sh",
+  "bytes": 8173,
+  "sha256": "57cd56b39feeeb44c2ace9c0f7fa659a2739f1f68a6b8e7ccb35fe6087119f62",
+  "executed": false,
+  "guest_input_sent": false,
+  "transport_commands": "9311-accept-helper-part0.txt through 9317-accept-helper-verify.txt",
+  "serial_slice": {
+    "total_bytes": 583255,
+    "offset": 582465,
+    "text": "if [ ! -e /run/p0/guest-accept-once95a3.sh ]; then /p0/busybox ba\r\r\nse64 -d /run/p0/guest-accept-once95a3.b64 | /p0/busybox gzip -dc > /run/p0/guest\r\r\n-accept-once95a3.tmp; printf '57cd56b39feeeb44c2ace9c0f7fa659a2739f1f68a6b8e7ccb\r\r\n35fe6087119f62  /run/p0/guest-accept-once95a3.tmp\\n' | /p0/busybox sha256sum -c \r\r\n- && /p0/busybox chmod 700 /run/p0/guest-accept-once95a3.tmp && /p0/busybox mv /\r\r\nrun/p0/guest-accept-once95a3.tmp /run/p0/guest-accept-once95a3.sh; fi; printf '\\\r\r\nn__P0_ACCEPT_HELPER_STAGED_NOT_EXECUTED__\\n'; /p0/busybox sha256sum /run/p0/gues\r\r\nt-accept-once95a3.sh\r\n/run/p0/guest-accept-once95a3.tmp: OK\r\n\r\n__P0_ACCEPT_HELPER_STAGED_NOT_EXECUTED__\r\n57cd56b39feeeb44c2ace9c0f7fa659a2739f1f68a6b8e7ccb35fe6087119f62  /run/p0/guest-accept-once95a3.sh\r\nHOST-ARM64-p0# \u001b[6n"
+  }
+}

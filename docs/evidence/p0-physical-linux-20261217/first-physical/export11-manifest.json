@@ -1,0 +1,32 @@
+[
+  {
+    "name": "sample-14.tgz",
+    "bytes": 10223,
+    "sha256": "3a16aafd462991be7100e1f9bc96cf4c3c2248b81091d27cbed59f74dc141753"
+  },
+  {
+    "name": "first-physical-sample-14.serial",
+    "bytes": 209186,
+    "sha256": "e28383fdf63e402792261e9d170762bfde454eca04deb3639a43cf212e4f72a1"
+  },
+  {
+    "name": "pfdiag-transfer-manifest.json",
+    "bytes": 575,
+    "sha256": "4f7cd9cc8fe268123a934b45f9e35456fe169cb28a147035138e6966f06fdc57"
+  },
+  {
+    "name": "pfdiag-build-receipt.json",
+    "bytes": 1408,
+    "sha256": "c7a3a7e928822c27497740329f77a6402e5ad4a86cc695b0403df51b1583fd72"
+  },
+  {
+    "name": "pfdiag-build.log",
+    "bytes": 1168,
+    "sha256": "edd3750848c35985976476ce66b2f91f22ad4cd7d6acf4f6cf59a28776adefbe"
+  },
+  {
+    "name": "pfdiag-readelf.txt",
+    "bytes": 2519,
+    "sha256": "a5987714dc1d31f5f21daf9eef7063325d1fe006f07172e3ec130e4cbcb5dc26"
+  }
+]

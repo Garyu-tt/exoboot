@@ -1,0 +1,10 @@
+{
+  "started_utc": "2026-12-17T22:37:23.667648+00:00",
+  "action": "ab-status",
+  "args": [],
+  "outcome": "completed",
+  "device": "Exoboot USB1209:0001",
+  "exit_code": 0,
+  "log_sha256": "737e2245350529c2bd4be41fedef91ee2dd1881b5834361875aa007bdc30b80b",
+  "output": "{\"attempts_remaining\": 0, \"confirmed_slot\": \"A\", \"record_index\": 1, \"running_slot\": \"A\", \"sequence\": 132, \"slots\": {\"A\": {\"matches_journal\": true, \"sha256\": \"956fe9629aa7c740d185679f5ce0b97aa7dbe92d1de3e3f89310ccf9701ed762\"}, \"B\": {\"matches_journal\": false, \"sha256\": \"4e93f3e7cceb37ad9bc63091c60c8722de4983513f82f2e53a8a21080d8b6263\"}}, \"trial_slot\": null}\r\n"
+}

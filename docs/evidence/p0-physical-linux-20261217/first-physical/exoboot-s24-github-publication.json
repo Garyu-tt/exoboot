@@ -1,0 +1,351 @@
+{
+  "schema": "p0-github-exact-tree-publication-v1",
+  "repository": "Garyu-tt/exoboot",
+  "local_sha": "3f2904ff686b56a408fad91ee26a33ee91e96a9d",
+  "remote_sha": "f21e45a54e30390a072841bec655b9a17753321c",
+  "tree": "8b34ec95a223ecf254109c2ba440279967b1270a",
+  "local_parent": "cf9f6eb6e339a459ef2bc1d317cbcf9c8c13adc0",
+  "remote_parent": "90cb83ed76d85842042cebe6f5776eb5c4de2e9d",
+  "parent_tree": "43ae47f98510fa3ae308e83ccffe3dee3c6064fd",
+  "local_author": {
+    "name": "Codex",
+    "date": "2026-12-18T04:37:53+02:00"
+  },
+  "local_committer": {
+    "name": "Codex",
+    "date": "2026-12-18T04:37:53+02:00"
+  },
+  "local_message": "docs(p0): preserve physical S24 operands and staged acceptance helper",
+  "remote_author": {
+    "name": "Garyu-tt",
+    "date": "2026-12-18T02:42:34Z"
+  },
+  "remote_committer": {
+    "name": "Garyu-tt",
+    "date": "2026-12-18T02:42:34Z"
+  },
+  "remote_message": "docs(p0): preserve physical S24 operands and staged acceptance helper\n\nExact-tree API publication of independently reviewed local checkpoint 3f2904ff686b56a408fad91ee26a33ee91e96a9d.\nLocal parent cf9f6eb6e339a459ef2bc1d317cbcf9c8c13adc0 maps to remote parent 90cb83ed76d85842042cebe6f5776eb5c4de2e9d; parent trees are identical.\nComplete source/evidence tree: 8b34ec95a223ecf254109c2ba440279967b1270a.\nAPI-generated commit metadata differs from the original local commit. Build/runtime provenance remains on the original source commits recorded in the evidence. S24 physical records, auxiliary x86_64-host references, and staged-only acceptance-helper checks remain separate. The helper has not been executed; no guest input, init-body, guest-shell, uname success, new framebuffer capture, complete-machine equivalence or same-hardware performance claim.",
+  "metadata_variation": "GitHub API generated author/committer metadata and mapped parent cause a different commit SHA; all source/evidence tree bytes are identical.",
+  "verification": {
+    "blob_count": 36,
+    "all_blobs_match_git_sha": true,
+    "complete_tree_matches": true,
+    "local_and_remote_parent_trees_match": true,
+    "remote_commit_tree_and_parent_readback_match": true,
+    "review": {
+      "physical_artifacts_verified": 237,
+      "previous_samples_unchanged": 23,
+      "previous_artifacts_unchanged": 217,
+      "archive_identical_root": true,
+      "archive_index_verified": true,
+      "raw_prefix_exact": true,
+      "source_runtime_chain_verified": true,
+      "all16_gprs_and_both64_byte_reads_parsed_equal": true,
+      "raw_status": 3,
+      "retired": 121404351,
+      "calls": 29288,
+      "native_syncs": 13450835,
+      "elapsed_seconds": 165.41,
+      "stop_rip": "0x4ba8f4",
+      "reference_artifacts_verified": 42,
+      "previous_reference_artifacts_unchanged": 32,
+      "new_reference_comparison": {
+        "source": "abc756f",
+        "physical_sample": 24,
+        "exact_stop_gprs_bytes_reads_uart": true,
+        "elapsed_seconds": 111.8686
+      },
+      "reference_physical_separation_correct": true,
+      "helper_archive_and_reviewed_source_equal": true,
+      "helper_staging_and_host_check_raw_slices_equal": true,
+      "helper_not_executed_and_no_input_claim_preserved": true,
+      "screen_capture_for_s24": false,
+      "init_body_shell_uname_claim": false,
+      "scope": "Immutable S24 physical checkpoint with actual bounded operand bytes, separate hosted reference diagnostics and staged-only helper evidence."
+    }
+  },
+  "files": [
+    {
+      "path": "CONTINUITY.md",
+      "sha": "c4c5bbdf47ec9a1847a1a4f0f35d49be057a4d24",
+      "bytes": 30533,
+      "sha256": "690645a72f36700ef02eb597d819dc404607b34f503edb26c540483bf8216a4f",
+      "verified": true
+    },
+    {
+      "path": "docs/P0-PHYSICAL-LINUX-20261217.md",
+      "sha": "e3baa531125c08a2fd808819c5d490d161ad6e16",
+      "bytes": 91588,
+      "sha256": "b324c256fd7ad93f092b66c7e3ef2482e8baf3913c5c89cdebdc2e30cf5537f4",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/.gitattributes",
+      "sha": "2b200a3d667b3e1a47afe3bccfd273a264c6f1d0",
+      "bytes": 2832,
+      "sha256": "e76f3340344cd18461753fd58c50a402492fdde0208174cf721b72f071ecbf44",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/exoboot-s23-github-publication.json",
+      "sha": "0e8f55a22e4ef04aade3c24227bf7f2669077f40",
+      "bytes": 12189,
+      "sha256": "40fbf75a1a215accb97caab75a9c133352368dc61f68341ed554e706541d91ff",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-24.serial",
+      "sha": "a57035d37ab29311367f50d9f2c7b94ca7de8937",
+      "bytes": 611030,
+      "sha256": "42f2a7f06b7ec014e4ecc19a9f750d4695bba63bf5a2bec85e6c92003dac89b4",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/guest-accept-busybox-check.json",
+      "sha": "f9c4bf34db18c5f292c921a4c8fdeed0ce344881",
+      "bytes": 882,
+      "sha256": "7c6e2f03c5e8ae291290081df2ffec21eb367bc19513601fd19f52337a05fa48",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/guest-accept-cut-check.json",
+      "sha": "729d7c42b601a1285b6aa45f097f43b3d536008c",
+      "bytes": 725,
+      "sha256": "c068d0d4f591e2a99513c5d0cbc237074718ef0ba995ea3af07bb44cd42cd5d1",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/guest-accept-local-validation.json",
+      "sha": "5a5046d74b3e6f28a22aae3712054e7a74b8b363",
+      "bytes": 1287,
+      "sha256": "4e64a1e9cdab7d880ac7280c6ae555b0681a5c0dae5b36fc9837f4d8bc3e624f",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/guest-accept-observe.py",
+      "sha": "3007a082d564d2cb7d0cfefe08f51e15a81e0ea3",
+      "bytes": 2818,
+      "sha256": "ea1b87fdfcaeb66039316a505e1d417cf5f6821dd77754b546d89cbd82069095",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/guest-accept-once.sh",
+      "sha": "7b24e477ac17d6a34699969b2354ff52d6f5c3c7",
+      "bytes": 8173,
+      "sha256": "57cd56b39feeeb44c2ace9c0f7fa659a2739f1f68a6b8e7ccb35fe6087119f62",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/guest-accept-staging.json",
+      "sha": "5fc328fd306e56014ec7c30f1abf4a100d27cde8",
+      "bytes": 1264,
+      "sha256": "19033775ea4246360fcef56504599a9aa80a5d9877667bf3e3356d6391c5f33b",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/guest-acceptance-helper.md",
+      "sha": "f47f4f24d0c030e36e9d8564d1851a95d2779a22",
+      "bytes": 3804,
+      "sha256": "21255dbda7b1e89e1f7dfa20e3dc602b9a786e32fa06e61763aded0f7c8396c4",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/launch24.sh",
+      "sha": "198e79be8e24efc82fa694b83f64b1a2ca15460c",
+      "bytes": 1537,
+      "sha256": "08b26106c7f0d14e7819720c1491dfe5ab5f31708efc24dae1d9fcf60791c88e",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/movlpd24-build-receipt.json",
+      "sha": "9841f006608bce87cea2be6d1d3e6fc01bd0ab17",
+      "bytes": 1412,
+      "sha256": "b1cf0663987b7b0f06e91d8d15750f6790609b91cf21d2b2316e158ed6abfe06",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/movlpd24-build.log",
+      "sha": "850703052b448a6fc4876bf8a0a0f54f0432cdf9",
+      "bytes": 1168,
+      "sha256": "edd3750848c35985976476ce66b2f91f22ad4cd7d6acf4f6cf59a28776adefbe",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/movlpd24-github-ci.json",
+      "sha": "34e952069467b4be0769b936c2ad786870610616",
+      "bytes": 2096,
+      "sha256": "c329e9ff91d88f1d478446e965ec12cf8928f89486b4d1c7f8d50a98824811aa",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/movlpd24-github-publication.json",
+      "sha": "9d73f715c1affd29f46d00fde588f6943d486ee5",
+      "bytes": 9428,
+      "sha256": "1f4a811e01b902fef2425550295dc94e76f09a9f5ad55299b017e8a1ee2a8e95",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/movlpd24-readelf.txt",
+      "sha": "c837dc00afc4f6dc228aa533d2820ba524cf62c4",
+      "bytes": 2519,
+      "sha256": "8fbb47cc1bbde2c0e39cd3453040f7db997223a49642801eafbe3843ad205366",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/movlpd24-transfer-manifest.json",
+      "sha": "c8b786380ccc9a562590ea71a51c68d74dfb8faa",
+      "bytes": 572,
+      "sha256": "065faad2398872f0df958bcbad925610372b2907899574d0541fcb297b411252",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/operands24-local-validation.json",
+      "sha": "da5ba63a0d873edba1a4abf06a8c66b3f8dab22d",
+      "bytes": 1001,
+      "sha256": "00c455e37ed0d4e7f3665926a1ba91267aa34e3766896b006d54af7c1d3969b2",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/physical-observation.json",
+      "sha": "af1a8e34b1487aed42faed899de53f50d27fd076",
+      "bytes": 230882,
+      "sha256": "a71f2c5e12056ecf6313846ade9807f6dcd7e87d50a902f946e077c986c4d9f4",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/sample-24-index.json",
+      "sha": "3ebeb8c0cc3774d450a389ddfb4b80bb93eb339f",
+      "bytes": 2693,
+      "sha256": "af1bb52fac674b7c51f9ea6d3b58beaaa5dc38d46d526cacf0f10e80a2ef6dde",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/sample-24.tgz",
+      "sha": "98a19621641333024173a698a0624bf71737a1db",
+      "bytes": 12487,
+      "sha256": "5c479f35c0737ab9dbe3033024e6ce395faded1ec7ae66b64f6769d56fb8b747",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/test-guest-accept-local.py",
+      "sha": "9052e2693c3f36e64125718992c2c4f00b3750db",
+      "bytes": 6175,
+      "sha256": "0e53c48dadf8baea03745d264e90e24246c99b6334507a63c8e14e31f141b4cf",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/README.md",
+      "sha": "fa12a98312857d679a2e81ee1645d0587f0de2e3",
+      "bytes": 6340,
+      "sha256": "d7a01aa5e22e4ddbdfa2f8c0252146470ccc65a4edfb96800b95743cd541c458",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/abc756f/build-receipt.json",
+      "sha": "e1f4297fa71cc3afe1d9cd010d2d412b0989aacb",
+      "bytes": 1292,
+      "sha256": "3bbc977ce20a5989ddc2ab717e508ad8daaf3a20bd33104bbb1b484a035a230d",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/abc756f/build.log",
+      "sha": "6e639a61cabefcf5ef2baf4d0b47f8fe0aa36637",
+      "bytes": 996,
+      "sha256": "aba793904e6a9aaac3ddb17a4bf22c24f21bfff7e2bba7151165b35d5873b6d5",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/abc756f/comparison-to-physical-s24.json",
+      "sha": "493a4e39619010822308e974b779293ebec61bd5",
+      "bytes": 929,
+      "sha256": "131612b690d1e19c0ea4ef73d24101f2d57e228bc3386c46ed6e4514ed6d2d86",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/abc756f/launch.json",
+      "sha": "b78d57a557aa25ff7be827736e825dfc63045fbd",
+      "bytes": 266,
+      "sha256": "f4dba70998a62a690f61bd60af3d22ea0e52f5c81fbda0671b6757c790160efe",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/abc756f/run-01/result.json",
+      "sha": "3b069c2f9b8922b016c3b866a8ed26c1ec685041",
+      "bytes": 2328,
+      "sha256": "662e023e3afb3de2ded9c325fea0e06e4afe7b4fc7deebd66af5e1025628fc72",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/abc756f/run-01/runner.log",
+      "sha": "3af439e571a318b9792d66446335905887d540a4",
+      "bytes": 2738,
+      "sha256": "1baaabbbeec5d9082fbd847c4dd32b1a49c866106d1f7fdea782562918d44248",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/abc756f/run-01/serial.log",
+      "sha": "7d7a5fc4dd030a21eacc3a5d6f091a28167eac97",
+      "bytes": 5269,
+      "sha256": "dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/abc756f/run-01/started.json",
+      "sha": "8f1f73935290402602a2e56aba59b7769fc23be2",
+      "bytes": 1604,
+      "sha256": "270aa66e9eb987ce770945cb26f52d9fd0cc64431870f8c3756791abd2c220fb",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/abc756f/run_reference.py",
+      "sha": "3cacd7d97fd0ab17a3e210af2382f47602e33461",
+      "bytes": 4905,
+      "sha256": "ffe462e31a71aa8c13531e5756c53160bbe5ea8edb79d6ed4e133316764c8bde",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/abc756f/source-import.log",
+      "sha": "a99c8be424ea137e6d99ba386afec7e4e1e0fe29",
+      "bytes": 630,
+      "sha256": "8e27df1aa38bb186f8ad641bcecc69e767cb83c95d0fb103b4b50931b9ffcb50",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/manifest.json",
+      "sha": "1e54ba6a422c087a62ba7d44f70e2e0659fa0d97",
+      "bytes": 6892,
+      "sha256": "13cda9342eb815d160d5177b664fad0b57b2dc2a74f0cc86b857ce32a69337f8",
+      "verified": true
+    }
+  ],
+  "ref_update": {
+    "branch": "p0/physical-linux-20261217",
+    "expected_sha": "90cb83ed76d85842042cebe6f5776eb5c4de2e9d",
+    "lease_observed_at": "2026-12-18T02:42:39.433Z",
+    "force": false,
+    "requested_sha": "f21e45a54e30390a072841bec655b9a17753321c",
+    "result": {
+      "success": true
+    },
+    "updated_at": "2026-12-18T02:42:43.919Z"
+  },
+  "readback": {
+    "observed_at": "2026-12-18T02:42:49.919Z",
+    "ref": "refs/heads/p0/physical-linux-20261217",
+    "ref_sha": "f21e45a54e30390a072841bec655b9a17753321c",
+    "pull_request": {
+      "number": 284,
+      "url": "https://github.com/Garyu-tt/exoboot/pull/284",
+      "head_sha": "f21e45a54e30390a072841bec655b9a17753321c",
+      "head_ref": "p0/physical-linux-20261217",
+      "draft": true,
+      "state": "open"
+    }
+  },
+  "ci": {
+    "polled": false,
+    "reason": "No broad Exoboot workflow polling requested; previous immutable CI snapshots remain historical."
+  },
+  "scope": "Only authorized P0 branch advanced without force. No PR comments, default-branch changes, worktree edits or physical hardware actions."
+}
+

@@ -1,0 +1,53 @@
+{
+  "archive": "sample-14.tgz",
+  "archive_bytes": 10223,
+  "archive_sha256": "3a16aafd462991be7100e1f9bc96cf4c3c2248b81091d27cbed59f74dc141753",
+  "members": [
+    {
+      "name": "sample-14/command.txt",
+      "bytes": 325,
+      "sha256": "1768c42046acf924315d5c104a85fbe42dfad292dcc71c17cfb922ddbe193b44"
+    },
+    {
+      "name": "sample-14/start",
+      "bytes": 17,
+      "sha256": "ecfba96bdbad5e4223305a494f60be1ddf4ad7b028198ccf6ad12aae20288890"
+    },
+    {
+      "name": "sample-14/end",
+      "bytes": 17,
+      "sha256": "12e163a4c1aa5dc401716e329d84027b77fba0218462f814af8c1e146cb30595"
+    },
+    {
+      "name": "sample-14/raw-status",
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    {
+      "name": "sample-14/runner-pid",
+      "bytes": 4,
+      "sha256": "5fecafa3c13f9e0463a381511b375fe4cae213406e5918a45a41bde88d05ef8f"
+    },
+    {
+      "name": "sample-14/runner.log",
+      "bytes": 50023,
+      "sha256": "92737a1fc89c090a2600eef4cd7ca8ee97251dac6c41c4cb4db6f34f5c21b2c5"
+    },
+    {
+      "name": "sample-14/serial.log",
+      "bytes": 5269,
+      "sha256": "dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d"
+    },
+    {
+      "name": "launch14.sh",
+      "bytes": 1525,
+      "sha256": "58f77710017ddf664d599add994d7182b05c2c8493c19a7ccc3f75918983405b"
+    },
+    {
+      "name": "xfer-cab492-pfd-v1/dd.log",
+      "bytes": 41,
+      "sha256": "5f65735700b22f8a191eff9849c070150b3fe5b4e256808d4c93745eea72df3d"
+    }
+  ],
+  "validation": "regular unique relative members only; <=1MiB each; actual decoded sizes checked; no extraction performed"
+}

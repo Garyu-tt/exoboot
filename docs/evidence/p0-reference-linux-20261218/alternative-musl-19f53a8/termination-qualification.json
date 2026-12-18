@@ -1,0 +1,41 @@
+{
+  "schema": "exoboot.p0.reference-termination-qualification.v1",
+  "physical_execution": false,
+  "exit_code": 124,
+  "elapsed_seconds": 600.008843,
+  "termination": "Configured GNU timeout wall limit (TERM at 600 seconds, KILL grace 5 seconds)",
+  "guest_interactive_challenge_verified_before_termination": true,
+  "challenge_receipt": "challenge-01/receipt.json",
+  "final_uart_unchanged_from_successful_response": true,
+  "guest_input_write_calls": 1,
+  "last_printed_progress": {
+    "retired": 468148602,
+    "calls": 315075,
+    "rip": "0xffffffff8113d0f3"
+  },
+  "progress_qualification": "Last printed progress only; no final totals or unsupported/page-fault stop was emitted. Timeout did not retract the earlier observed command response.",
+  "input_history_qualification": "input-history-qualification.json",
+  "raw_result_qualification": "Preserve raw result.json unchanged. Its static no-input fields describe the launch plan; the later authorized challenge receipt records actual input history.",
+  "artifacts": {
+    "run-01/result.json": {
+      "bytes": 2433,
+      "sha256": "4c9a5427fc31730d76997f680b62c2fccec646bd040f07cc3ddcd78e404572b7"
+    },
+    "run-01/runner.log": {
+      "bytes": 7106,
+      "sha256": "9d8e5b7d77fe8372a17c1ad25d55747410fa7d92321261ef81ac14c692df05bd"
+    },
+    "run-01/serial.log": {
+      "bytes": 5643,
+      "sha256": "d4cfd3dccca8c746b4a496a83ec9bbd6ed0c7ee7afdc5e195bf41e23a2b67869"
+    },
+    "challenge-01/receipt.json": {
+      "bytes": 2364,
+      "sha256": "5b509d3dd5683754e1b0a3a14885e7ec7e22cabd72c9bd5ebb493c168858876b"
+    },
+    "input-history-qualification.json": {
+      "bytes": 723,
+      "sha256": "ab89747928b8b18e76477a48bc959ba002efb0ffffa96ccb8427e9c2cb032d31"
+    }
+  }
+}

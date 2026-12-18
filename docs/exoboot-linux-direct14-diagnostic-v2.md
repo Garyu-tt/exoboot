@@ -1,8 +1,36 @@
 # Profile 14 diagnostic v2
 
-## Current integration build receipts
+## P0 source build receipts
 
-The current CI Nyx pins come from source
+The current CI firmware pins reflect the shared trial-policy source change
+`0bc476334cb1cb2ce09554523d420c6a3e4775f0`. The
+[P0 receipt correction](evidence/p0-physical-linux-20261217/nyx-ci-receipts/README.md)
+preserves the earlier failed comparison and its skipped steps. Standard
+Profile14 is reused from two completed CI jobs at the same source/tree and
+container digest. Diagnostic v2 is measured at
+`47862dbe3d097b8d97ebcf8e74e0f42cfa801fab`, whose later changes are documents
+only, using the existing pinned devkitARM GCC 16.1.0 toolchain.
+
+| Configuration | Nyx bytes | SHA-256 |
+| --- | ---: | --- |
+| Standard profile 14, legacy trial policy | 824093 | `db7bd5247d5640fa7db76dfad9814c69cff21f122e0db981157441e3da55d0d3` |
+| Profile 14 diagnostic v2, legacy trial policy | 824845 | `b745d7eaa312d16a0ea8a19ea349f358aec664510e117cc0d2a708f755dc06de` |
+
+The two CI Profile14 BIN identities match. The two fresh diagnostic builds
+match for both BIN and ELF; their existing 23 warnings per build are retained.
+The historical B130 rows remain below with their original source identity.
+
+These are build-only identities for the existing CI configurations with
+`EXO_R228_PROFILE14_TRIAL_B` omitted. No firmware deployment or new physical
+qualification belongs to this correction. The optional protected-A/trial-B
+configuration has separate admission and build evidence. Working slot A and
+the common IPL must remain unchanged; the historical trial-A directions below
+do not override that requirement. Runtime pins, thermal limits, checked
+CPU/cache cleanup, and non-confirming trial hold are unchanged.
+
+## Historical B130 integration build receipts
+
+The B130 integration CI Nyx pins came from source
 `8ecee23e1cfec7d658bda75b9b80017c62e6e3f6`, built with devkitARM GCC 16.1.0.
 The [final build ledger](evidence/b130-takeover-20261217/nyx-final-builds.json)
 records the exact arguments, tool hashes, artifacts and warnings.

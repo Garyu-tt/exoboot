@@ -1,0 +1,46 @@
+{
+  "scope": "Synthetic local FIFO/process tests, using host POSIX shell and GNU applets through a multiplexer. No BusyBox binary was available locally; no physical commands or guest execution occurred.",
+  "cases": [
+    {
+      "case": "delivery",
+      "exit": 0,
+      "elapsed_seconds": 0.182,
+      "result": "PASS"
+    },
+    {
+      "case": "wrong_hash",
+      "exit": 3,
+      "elapsed_seconds": 0.048,
+      "result": "PASS"
+    },
+    {
+      "case": "missing_prompt",
+      "exit": 3,
+      "elapsed_seconds": 0.073,
+      "result": "PASS"
+    },
+    {
+      "case": "finished",
+      "exit": 2,
+      "elapsed_seconds": 0.005,
+      "result": "PASS"
+    },
+    {
+      "case": "old_nonce",
+      "exit": 3,
+      "elapsed_seconds": 0.091,
+      "result": "PASS"
+    },
+    {
+      "case": "blocked_open",
+      "exit": 1,
+      "elapsed_seconds": 3.127,
+      "result": "PASS"
+    }
+  ],
+  "response_parser": "Valid complete block accepted as pattern only; echo-only, wrong arch/kernel/arithmetic/nonce, missing subsequent prompt and changed prefix rejected.",
+  "files": {
+    "guest-accept-once.sh": "57cd56b39feeeb44c2ace9c0f7fa659a2739f1f68a6b8e7ccb35fe6087119f62",
+    "guest-accept-observe.py": "ea1b87fdfcaeb66039316a505e1d417cf5f6821dd77754b546d89cbd82069095"
+  }
+}

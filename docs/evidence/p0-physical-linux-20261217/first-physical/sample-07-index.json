@@ -1,0 +1,59 @@
+{
+  "schema": "exoboot.p0.sample-archive-index.v1",
+  "archive": {
+    "bytes": 1151,
+    "sha256": "d427974409ba7e2b69e9ead51b2ec89a2b7f1483662a5a7b71da611ce2a6332d"
+  },
+  "gzip_crc_validated": true,
+  "directories": [
+    "sample-07"
+  ],
+  "regular_members": [
+    {
+      "name": "sample-07/command.txt",
+      "bytes": 314,
+      "sha256": "90c0aec8372bb2c8b115c43533f87d40a1db94db9d6c36a3b4bdde91b11a60c3"
+    },
+    {
+      "name": "sample-07/start",
+      "bytes": 16,
+      "sha256": "607cc710ff3650beb6a8b0793e9a27afde84fc69d6181b7bc14cd9487a24ce52"
+    },
+    {
+      "name": "sample-07/end",
+      "bytes": 16,
+      "sha256": "95440c0ec792ff065e23220df38b0ada6cf0bc796096e8a736d6da814efb2f20"
+    },
+    {
+      "name": "sample-07/raw-status",
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    {
+      "name": "sample-07/runner-pid",
+      "bytes": 4,
+      "sha256": "8d9bcdac558e606c913189b6ce8db44c6eca9ccaab11f00b8226fc660a119b1e"
+    },
+    {
+      "name": "sample-07/runner.log",
+      "bytes": 527,
+      "sha256": "67acbf2ffff8ef051281f2666266b1dc5cc36f78637970d9dea7bbe1d15ec175"
+    },
+    {
+      "name": "sample-07/serial.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "launch07.sh",
+      "bytes": 1406,
+      "sha256": "c84ceb3d3d7839e84d1134f6c64bcb4ed24721a81e480b4f83ebbf1b04699a0e"
+    },
+    {
+      "name": "xfer-cab492-tiny612-v1/dd.log",
+      "bytes": 43,
+      "sha256": "16524577c048e1028c84a6011c97402890d07a7c13d880092b50bba38f60e34a"
+    }
+  ],
+  "qualification": "Complete physical sample07 command/logs/status/uptime, exact launch script and kernel transfer dd log; all nine members are regular files with expected relative paths."
+}

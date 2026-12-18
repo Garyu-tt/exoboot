@@ -1,0 +1,11 @@
+{
+  "physical_execution": false,
+  "guest_commands_supplied_after_launch": true,
+  "actual_input_events": [
+    "challenge-01/receipt.json"
+  ],
+  "write_calls": 1,
+  "qualification": "The original wrapper/started record was created for a no-input run. Root later explicitly authorized one bounded challenge; that later event is recorded separately. Any static guest_input_commands_sent=[] or No guest commands are supplied text in the unchanged wrapper/result refers to its initial plan and is not the final input history. The exact raw receipts are preserved; the challenge receipt governs actual input history.",
+  "guest_interactive_command_response_verified_hosted_only": true,
+  "physical_switch_acceptance": false
+}

@@ -1,0 +1,1637 @@
+
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nexport TERM=dumb; printf '\n__P0_HOST_EVIDENCE_01__\n'; uname -a;
+ cat /run/p0/dt-model.txt /run/p0/dt-compatible.txt /run/p0/boot_id.txt /run/p0/
+cmdline.txt; printf '\n__INPUTS__\n'; cat /run/p0/input-verification.log; printf
+ '\n__SAMPLE_STATUS__\n'; cat /run/p0/sample-status.txt /run/p0/sample-raw-statu
+s.txt /run/p0/sample-start-uptime.txt /run/p0/sample-end-uptime.txt; printf '\n_
+_RUNNER__\n'; cat /run/p0/runner.log; printf '\n__GUEST_SERIAL__\n'; cat /run/p0
+/serial.log; printf '\n__P0_HOST_EVIDENCE_END_01__\n'
+
+__P0_HOST_EVIDENCE_01__
+Linux (none) 4.9.140-l4t #139 SMP PREEMPT Mon May 4 22:31:12 EDT 2026 aarch64 GNU/Linux
+Nintendo Switch Lite
+nvidia,vali
+nintendo,hoag
+nintendo,nx
+nvidia,tegra210b01
+6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
+usb_logging loglevel=8 rdinit=/init fbcon=rotate:3 panic=0 auto_rootdev_disable latency_allowance.ptsa_rework root=/dev/ram0 rootfstype=ramfs rw   firmware_class.path=/lib/firmware/ access=m2   rootlabel=P0SKR1 rootlabel_retries=1   boot_m=1 boot_p=1 swr_dir=/switchroot/p0-skrillex-20261217-v1/   pmc_r2p.enabled=1 pmc_r2p.action=bootloader   pmc_r2p.param1=1 pmc_r2p.param2=1   fbcon=map:0 consoleblank=0   nvdec_enabled=0 tegra_fbmem=0x400000@0xf5a00000 systemd.unified_cgroup_hierarchy=0 systemd.legacy_systemd_cgroup_controller=1 splash 
+
+__INPUTS__
+/guest/bzImage: OK
+/guest/initramfs.gz: OK
+/lib/firmware/tegra210b01_xusb_firmware: OK
+/lib/firmware/tegra21x_xusb_firmware: OK
+/p0/busybox: OK
+/p0/ld16-fixed-replay: OK
+
+__SAMPLE_STATUS__
+EXITED_RAW_STATUS_3
+3
+2.38 6.02
+2.50 6.38
+
+__RUNNER__
+profile=16 ram-mib=1536 kernel=15128968 initrd=1063719
+stop=guest instruction budget exhausted rip=00000000010002aa retired=1453 opcode=0 memory=0000000000000000 port=0000 calls=64 rcx=00000000001bd201
+runner-call limit reached
+native replay total syncs=83
+
+__GUEST_SERIAL__
+
+__P0_HOST_EVIDENCE_END_01__
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nmkdir /run/p0/sample-02 && (cat /proc/uptime > /run/p0/sample-02/
+start; /p0/busybox timeout -s TERM -k 5 30 /p0/ld16-fixed-replay /guest/bzImage 
+/guest/initramfs.gz 1536 8000000 native --profile16 --max-calls=440000 --progres
+s=65536 < /dev/null > /run/p0/sample-02/serial.log 2> /run/p0/sample-02/runner.l
+og; r=$?; printf '%s\n' "$r" > /run/p0/sample-02/raw-status; cat /proc/uptime > 
+/run/p0/sample-02/end; printf 'SAMPLE02_COMPLETE status=%s\n' "$r") &
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nSAMPLE02_COMPLETE status=3
+printf '\n__P0_SAMPLE02__\n'; if [ -f /run/p0/sample-02/raw-statu
+s ]; then cat /run/p0/sample-02/raw-status /run/p0/sample-02/start /run/p0/sampl
+e-02/end; else printf 'STILL_RUNNING\n'; fi; tail -n 12 /run/p0/sample-02/runner
+.log; printf '\n__GUEST_SERIAL02__\n'; tail -n 35 /run/p0/sample-02/serial.log; 
+printf '\n__P0_SAMPLE02_END__\n'
+
+__P0_SAMPLE02__
+3
+157.61 626.20
+166.51 652.90
+native syncs=120000 last_size=592
+progress retired=7800250 calls=2830 rip=0000000005012743
+native syncs=130000 last_size=612
+progress retired=7865786 calls=2838 rip=000000000501283d
+native syncs=140000 last_size=464
+native syncs=150000 last_size=224
+progress retired=7931322 calls=2846 rip=00000000050134f6
+native syncs=160000 last_size=256
+native syncs=170000 last_size=256
+progress retired=7996858 calls=2854 rip=00000000050127f0
+stop=guest instruction budget exhausted rip=0000000005012711 retired=8000000 opcode=0 memory=0000000005033c38 port=0000 calls=2855 rcx=0000000000000032
+native replay total syncs=170788
+
+__GUEST_SERIAL02__
+
+
+KASLR disabled: 'nokaslr' on cmdline.
+
+
+__P0_SAMPLE02_END__
+[1]+  Done                       mkdir /run/p0/sample-02 && (cat /proc/uptime 1>/run/p0/sample-02/start; /p0/busybox timeout -s TERM -k 5 30 /p0/ld16-fixed-replay /guest/bzImage /guest/initramfs.gz 1536 8000000 native --profile16 --max-calls=440000 --progress=65536 0</dev/null 1>/run/p0/sample-02/serial.log 2>/run/p0/sample-02/runner.log; ; printf "%s\n" "${r}" 1>/run/p0/sample-02/raw-status; cat /proc/uptime 1>/run/p0/sample-02/end; printf "SAMPLE02_COMPLETE status=%s\n" "${r}")
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nmkdir /run/p0/sample-03 && (cat /proc/uptime > /run/p0/sample-03/
+start; /p0/busybox timeout -s TERM -k 5 600 /p0/ld16-fixed-replay /guest/bzImage
+ /guest/initramfs.gz 1536 3200000000 native --profile16 --max-calls=440000 --pro
+gress=8000000 < /dev/null > /run/p0/sample-03/serial.log 2> /run/p0/sample-03/ru
+nner.log; r=$?; printf '%s\n' "$r" > /run/p0/sample-03/raw-status; cat /proc/upt
+ime > /run/p0/sample-03/end; printf 'SAMPLE03_COMPLETE status=%s\n' "$r") &
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '\n__P0_SAMPLE03_CHECK01__\n'; if [ -f /run/p0/sample-03/r
+aw-status ]; then cat /run/p0/sample-03/raw-status /run/p0/sample-03/start /run/
+p0/sample-03/end; else printf 'STILL_RUNNING\n'; cat /proc/uptime; fi; tail -n 8
+ /run/p0/sample-03/runner.log; printf '\n__GUEST_SERIAL03__\n'; tail -n 25 /run/
+p0/sample-03/serial.log; printf '\n__P0_SAMPLE03_CHECK01_END__\n'
+
+__P0_SAMPLE03_CHECK01__
+STILL_RUNNING
+257.72 988.88
+native syncs=3020000 last_size=232
+native syncs=3030000 last_size=584
+native syncs=3040000 last_size=224
+native syncs=3050000 last_size=256
+native syncs=3060000 last_size=176
+native syncs=3070000 last_size=464
+native syncs=3080000 last_size=256
+native syncs=3090000 last_size=200
+
+__GUEST_SERIAL03__
+
+
+KASLR disabled: 'nokaslr' on cmdline.
+
+
+__P0_SAMPLE03_CHECK01_END__
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '\n__P0_SAMPLE03_CHECK02__\n'; if [ -f /run/p0/sample-03/r
+aw-status ]; then cat /run/p0/sample-03/raw-status /run/p0/sample-03/start /run/
+p0/sample-03/end; else printf 'STILL_RUNNING\n'; cat /proc/uptime; fi; grep 'pro
+gress retired=' /run/p0/sample-03/runner.log | tail -n 3; tail -n 5 /run/p0/samp
+le-03/runner.log; printf '\n__GUEST_SERIAL03__\n'; tail -n 30 /run/p0/sample-03/
+serial.log; printf '\n__P0_SAMPLE03_CHECK02_END__\n'
+
+__P0_SAMPLE03_CHECK02__
+STILL_RUNNING
+337.52 1228.18
+progress retired=56026554 calls=8717 rip=000000000501275a
+progress retired=64030138 calls=9694 rip=0000000005005bbc
+progress retired=72033722 calls=10671 rip=000000000501276e
+native syncs=15040000 last_size=448
+native syncs=15050000 last_size=640
+native syncs=15060000 last_size=232
+native syncs=15070000 last_size=480
+native syncs=15080000 last_size=480
+
+__GUEST_SERIAL03__
+
+
+KASLR disabled: 'nokaslr' on cmdline.
+
+
+__P0_SAMPLE03_CHECK02_END__
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nSAMPLE03_COMPLETE status=143
+printf '\n__P0_SAMPLE03_CHECK03__\n'; if [ -f /run/p0/sample-03/r
+aw-status ]; then cat /run/p0/sample-03/raw-status /run/p0/sample-03/start /run/
+p0/sample-03/end; else printf 'STILL_RUNNING\n'; cat /proc/uptime; fi; grep 'pro
+gress retired=' /run/p0/sample-03/runner.log | tail -n 3; tail -n 8 /run/p0/samp
+le-03/runner.log; tail -n 35 /run/p0/sample-03/serial.log; printf '\n__P0_SAMPLE
+03_CHECK03_END__\n'
+
+__P0_SAMPLE03_CHECK03__
+143
+229.18 903.30
+829.21 2702.64
+progress retired=336151994 calls=42912 rip=000000000500cbe4
+progress retired=344155578 calls=43889 rip=0000000005000f05
+progress retired=352159162 calls=44866 rip=0000000005000da5
+native syncs=90110000 last_size=280
+native syncs=90120000 last_size=1336
+native syncs=90130000 last_size=224
+native syncs=90140000 last_size=724
+native syncs=90150000 last_size=480
+native syncs=90160000 last_size=144
+native syncs=90170000 last_size=464
+Terminated
+
+
+KASLR disabled: 'nokaslr' on cmdline.
+
+
+__P0_SAMPLE03_CHECK03_END__
+[1]+  Done                       mkdir /run/p0/sample-03 && (cat /proc/uptime 1>/run/p0/sample-03/start; /p0/busybox timeout -s TERM -k 5 600 /p0/ld16-fixed-replay /guest/bzImage /guest/initramfs.gz 1536 3200000000 native --profile16 --max-calls=440000 --progress=8000000 0</dev/null 1>/run/p0/sample-03/serial.log 2>/run/p0/sample-03/runner.log; ; printf "%s\n" "${r}" 1>/run/p0/sample-03/raw-status; cat /proc/uptime 1>/run/p0/sample-03/end; printf "SAMPLE03_COMPLETE status=%s\n" "${r}")
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n/p0/busybox tar -czf /run/p0/samples-01-03.tgz -C /run/p0 runner.
+log serial.log sample-command.txt sample-start-uptime.txt sample-end-uptime.txt 
+sample-raw-status.txt sample-status.txt sample-02 sample-03; printf '\n__P0_EXPO
+RT_0103_BEGIN__\n'; /p0/busybox base64 /run/p0/samples-01-03.tgz; printf '\n__P0
+_EXPORT_0103_END__\n'; /p0/busybox sha256sum /run/p0/samples-01-03.tgz; /p0/busy
+box wc -c /run/p0/samples-01-03.tgz
+tar: can't execute 'gzip': No such file or directory
+
+__P0_EXPORT_0103_BEGIN__
+
+__P0_EXPORT_0103_END__
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /run/p0/samples-01-03.tgz
+0 /run/p0/samples-01-03.tgz
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n/p0/busybox tar -cf - -C /run/p0 runner.log serial.log sample-com
+mand.txt sample-start-uptime.txt sample-end-uptime.txt sample-raw-status.txt sam
+ple-status.txt sample-02 sample-03 | /p0/busybox gzip -c > /run/p0/samples-01-03
+-v2.tgz; printf '\n__P0_EXPORT_0103V2_BEGIN__\n'; /p0/busybox base64 /run/p0/sam
+ples-01-03-v2.tgz; printf '\n__P0_EXPORT_0103V2_END__\n'; /p0/busybox sha256sum 
+/run/p0/samples-01-03-v2.tgz; /p0/busybox wc -c /run/p0/samples-01-03-v2.tgz
+
+__P0_EXPORT_0103V2_BEGIN__
+H4sIAAAAAAAAA+29Ta8lR3KmWesC9B9ypxWp49/uDdRCwGjR6J6NpEHPTkhmJqsJ8aNAsmYk/fqx
+y3uShxmP8b7vqIusGTCvFiqVLONEWLib+xOvmfm3f/7663fffvrlN3/83S/2d4u/2fsP/zv+rv/7
+1m/ld7dV5rz10vv83a3cSm2/e3X75W7p8ffn775//e2rV79TP/ar3Myv//enb7/5/Isv3/2hzFff
+vv7qk6+++OwPZbT56l/fffv1uy/jP5e6z9yvvvj6i++/ffuHcpttlfP7777/5k9/+OOf3333ffx/
+vvv+2z+/+f6Lb75+9dmf3/7x3fev3v3b/3wdfn339tW3X/zpD+9fc7zW262+fv3q23fff/Htu7hY
+H+3VN396883bd3+4vfrq3VfffPvvD+v736s/ffPt9z/8t6/evP7yy+/+MPurb9/820/symdv6638
+/tsfRvInT0avvvziqy++j995/eZ/vnv7+69ff//F//Uu/s8/ffn63199/833r7989d2/f/3muz/s
+9vu/9gv4K/999+7bL15/+ded/z/85w/nf9h/nP+/xt93r7/605fvPnnzzVdfvf767aff/9v3f/nf
+UO+/lnl5/2WM8vH9/xp/33/x1btv/vz9q0++e/XP//CP//urT/711XjVbq/+7k+3v/vybZmffP7F
+v717+8k9dv7dDyH/7z77j//61es/vnv/f/6wNrz+6vPvPv3jf7z6YfVodcWacY+7n3xyX2Rijfnk
+k69e/9snPwbyH/5ff/z23XcRisupv/Vg/Ff4u8//p0nw/Sd//tPTcPiLBwEZ/0u9zP865sf936/y
+Vz9t+9X89PZx7v02/+7z/93Xb3+p2f+fmv9lfdz//Sp/9dNxi/nf9sf5/5v8u8//b1//3097gO//
+/N1fY/7fMP9rmx/n/6/x95v/APIb/3vs/3+Zuf/0J+d/7Vf+7+Pj/v9X+fuH//O//vM//G//8o9/
+/z/+5Z/++e//+f/4p3/5GBF+S3/3+X+rf/fL/cbTFF9jWN9/1xML3NYst9+9Gr/cLT3+fuPz//H+
+AwF/od/Q/Dc/fP/lVtfH/d+v8hde/3SUV3PUT8/tY+T/zf095v8DAf/Sv/H/hv+e53+ZbXyc/7/G
+38fd3m/77yfz/xfLBHp5/seUv13X/5j/H/XfX+XvP5n/8162/TGXZ66I4vcMnbL3/DDzZ8QW7/PP
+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
+9mm7fZzgH/8+/n38+/j3m/n7fwAka1mQAGIFAA==
+
+__P0_EXPORT_0103V2_END__
+c771c413677cfce97d66146b4806610370ed90420880d3f505b22ee246ee0c14  /run/p0/samples-01-03-v2.tgz
+37648 /run/p0/samples-01-03-v2.tgz
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nif [ ! -e /run/p0/xfer-cab492-ref366-v2 ]; then ( if mkdir /run/p
+0/xfer-cab492-ref366-v2 && p0_saved_tty=$(/p0/busybox stty -g) && /p0/busybox st
+ty raw -echo; then trap '/p0/busybox stty "$p0_saved_tty"' EXIT; trap 'exit 129'
+ HUP; trap 'exit 130' INT; trap 'exit 143' TERM; printf '\n__P0_REF_READY_%s__\n
+' 'cab492-ref366-v2'; /p0/busybox timeout -s TERM -k 2 120 /p0/busybox dd bs=1 c
+ount=574169 of=/run/p0/xfer-cab492-ref366-v2/wire.b64 2>/run/p0/xfer-cab492-ref3
+66-v2/dd.log; p0_transfer_rc=$?; /p0/busybox stty "$p0_saved_tty"; printf '\n__P
+0_REF_DONE_%s__ raw=%s\n' 'cab492-ref366-v2' "$p0_transfer_rc"; /p0/busybox wc -
+c /run/p0/xfer-cab492-ref366-v2/wire.b64; /p0/busybox sha256sum /run/p0/xfer-cab
+492-ref366-v2/wire.b64; else printf 'RECEIVER_SETUP_FAILED\n'; fi ); else printf
+ 'REFUSED_EXISTING_TRANSFER\n'; fi
+
+__P0_REF_READY_cab492-ref366-v2__
+
+__P0_REF_DONE_cab492-ref366-v2__ raw=0
+574169 /run/p0/xfer-cab492-ref366-v2/wire.b64
+20f1ae6b4eeff87774324898cbfa21739cf80b022b62538066eb6967f7be4da9  /run/p0/xfer-cab492-ref366-v2/wire.b64
+HOST-ARM64-p0# [6nif [ ! -e /run/p0/ld16-reference ] && [ ! -e /run/p0/ld16-referen
+ce.part ]; then /p0/busybox base64 -d /run/p0/xfer-cab492-ref366-v2/wire.b64 | /
+p0/busybox gzip -d > /run/p0/ld16-reference.part; p0_decode_rc=$?; printf '\n__P
+0_REF_DECODE__ raw=%s\n' "$p0_decode_rc"; /p0/busybox wc -c /run/p0/ld16-referen
+ce.part; /p0/busybox sha256sum /run/p0/ld16-reference.part; else printf 'REFUSED
+_EXISTING_REFERENCE\n'; fi
+
+__P0_REF_DECODE__ raw=0
+925680 /run/p0/ld16-reference.part
+e3ff307516f6a92096b52b30984fd40ff96d099b1ecda40ab58c1cc0b8850d79  /run/p0/ld16-reference.part
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf 'e3ff307516f6a92096b52b30984fd40ff96d099b1ecda40ab58c1cc0b
+8850d79  /run/p0/ld16-reference.part\n' | /p0/busybox sha256sum -c - && /p0/busy
+box mv /run/p0/ld16-reference.part /run/p0/ld16-reference && /p0/busybox chmod 7
+00 /run/p0/ld16-reference && mkdir /run/p0/sample-04 && (cat /proc/uptime > /run
+/p0/sample-04/start; /p0/busybox timeout -s TERM -k 5 30 /run/p0/ld16-reference 
+/guest/bzImage /guest/initramfs.gz 1536 8000000 reference --profile16 --max-call
+s=440000 --progress=65536 < /dev/null > /run/p0/sample-04/serial.log 2> /run/p0/
+sample-04/runner.log; r=$?; printf '%s\n' "$r" > /run/p0/sample-04/raw-status; c
+at /proc/uptime > /run/p0/sample-04/end; printf 'SAMPLE04_COMPLETE status=%s\n' 
+"$r") &
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n/run/p0/ld16-reference.part: OK
+SAMPLE04_COMPLETE status=3
+printf '\n__P0_SAMPLE04_RESULT__\n'; if [ -f /run/p0/sample-04/ra
+w-status ]; then cat /run/p0/sample-04/raw-status /run/p0/sample-04/start /run/p
+0/sample-04/end; else printf 'STILL_RUNNING\n'; cat /proc/uptime; fi; tail -n 8 
+/run/p0/sample-04/runner.log; cat /run/p0/sample-04/serial.log; printf '\n__P0_S
+AMPLE04_RESULT_END__\n'
+
+__P0_SAMPLE04_RESULT__
+3
+1187.13 4131.01
+1197.90 4163.29
+progress retired=7603642 calls=2806 rip=0000000005005c5a
+progress retired=7669178 calls=2814 rip=0000000004ffbf64
+progress retired=7734714 calls=2822 rip=00000000050127dc
+progress retired=7800250 calls=2830 rip=0000000005012743
+progress retired=7865786 calls=2838 rip=000000000501283d
+progress retired=7931322 calls=2846 rip=00000000050134f6
+progress retired=7996858 calls=2854 rip=00000000050127f0
+stop=guest instruction budget exhausted rip=0000000005012711 retired=8000000 opcode=0 memory=0000000005033c38 port=0000 calls=2855 rcx=0000000000000032
+
+
+KASLR disabled: 'nokaslr' on cmdline.
+
+
+__P0_SAMPLE04_RESULT_END__
+[1]+  Done                       printf "e3ff307516f6a92096b52b30984fd40ff96d099b1ecda40ab58c1cc0b8850d79  /run/p0/ld16-reference.part\n" | /p0/busybox sha256sum -c - && /p0/busybox mv /run/p0/ld16-reference.part /run/p0/ld16-reference && /p0/busybox chmod 700 /run/p0/ld16-reference && mkdir /run/p0/sample-04 && (cat /proc/uptime 1>/run/p0/sample-04/start; /p0/busybox timeout -s TERM -k 5 30 /run/p0/ld16-reference /guest/bzImage /guest/initramfs.gz 1536 8000000 reference --profile16 --max-calls=440000 --progress=65536 0</dev/null 1>/run/p0/sample-04/serial.log 2>/run/p0/sample-04/runner.log; ; printf "%s\n" "${r}" 1>/run/p0/sample-04/raw-status; cat /proc/uptime 1>/run/p0/sample-04/end; printf "SAMPLE04_COMPLETE status=%s\n" "${r}")
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nmkdir /run/p0/sample-05 && (cat /proc/uptime > /run/p0/sample-05/
+start; /p0/busybox timeout -s TERM -k 5 30 /run/p0/ld16-reference /guest/bzImage
+ /guest/initramfs.gz 1536 8000000 native --profile16 --max-calls=440000 --progre
+ss=65536 < /dev/null > /run/p0/sample-05/serial.log 2> /run/p0/sample-05/runner.
+log; r=$?; printf '%s\n' "$r" > /run/p0/sample-05/raw-status; cat /proc/uptime >
+ /run/p0/sample-05/end; printf 'SAMPLE05_COMPLETE status=%s\n' "$r") &
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nSAMPLE05_COMPLETE status=3
+printf '\n__P0_SAMPLE05_RESULT__\n'; if [ -f /run/p0/sample-05/ra
+w-status ]; then cat /run/p0/sample-05/raw-status /run/p0/sample-05/start /run/p
+0/sample-05/end; else printf 'STILL_RUNNING\n'; cat /proc/uptime; fi; tail -n 8 
+/run/p0/sample-05/runner.log; cat /run/p0/sample-05/serial.log; printf '\n__P0_S
+AMPLE05_RESULT_END__\n'
+
+__P0_SAMPLE05_RESULT__
+3
+1207.09 4199.91
+1223.42 4248.90
+progress retired=7603642 calls=2806 rip=0000000005005c5a
+progress retired=7669178 calls=2814 rip=0000000004ffbf64
+progress retired=7734714 calls=2822 rip=00000000050127dc
+progress retired=7800250 calls=2830 rip=0000000005012743
+progress retired=7865786 calls=2838 rip=000000000501283d
+progress retired=7931322 calls=2846 rip=00000000050134f6
+progress retired=7996858 calls=2854 rip=00000000050127f0
+stop=guest instruction budget exhausted rip=0000000005012711 retired=8000000 opcode=0 memory=0000000005033c38 port=0000 calls=2855 rcx=0000000000000032
+
+
+KASLR disabled: 'nokaslr' on cmdline.
+
+
+__P0_SAMPLE05_RESULT_END__
+[1]+  Done                       mkdir /run/p0/sample-05 && (cat /proc/uptime 1>/run/p0/sample-05/start; /p0/busybox timeout -s TERM -k 5 30 /run/p0/ld16-reference /guest/bzImage /guest/initramfs.gz 1536 8000000 native --profile16 --max-calls=440000 --progress=65536 0</dev/null 1>/run/p0/sample-05/serial.log 2>/run/p0/sample-05/runner.log; ; printf "%s\n" "${r}" 1>/run/p0/sample-05/raw-status; cat /proc/uptime 1>/run/p0/sample-05/end; printf "SAMPLE05_COMPLETE status=%s\n" "${r}")
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '\n__P0_HOST_HEALTH__\n'; cat /proc/meminfo | head -n 8; f
+or p in /sys/class/power_supply/*; do printf '%s\n' "$p"; for f in type status c
+apacity voltage_now current_now temp; do [ ! -f "$p/$f" ] || { printf '%s=' "$f"
+; cat "$p/$f"; }; done; done; for p in /sys/class/thermal/thermal_zone*; do cat 
+"$p/type" "$p/temp"; done; printf '\n__P0_HOST_HEALTH_END__\n'
+
+__P0_HOST_HEALTH__
+MemTotal:        4087612 kB
+MemFree:         4018856 kB
+MemAvailable:    3956932 kB
+Buffers:               0 kB
+Cached:            21116 kB
+SwapCached:            0 kB
+Active:            20436 kB
+Inactive:            876 kB
+/sys/class/power_supply/battery
+type=Battery
+status=Charging
+capacity=97
+voltage_now=4321562
+current_now=17316
+temp=297
+/sys/class/power_supply/usb
+type=USB
+AO-therm
+30000
+CPU-therm
+35000
+GPU-therm
+37500
+PLL-therm
+35000
+Tboard_tegra
+28000
+Tdiode_tegra
+28000
+PMIC-Die
+50000
+Charger-Die
+55000
+battery
+29700
+thermal-fan-est
+37123
+
+__P0_HOST_HEALTH_END__
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nif [ ! -e /run/p0/xfer-cab492-2way366-v1 ]; then ( if mkdir /run/
+p0/xfer-cab492-2way366-v1 && p0_saved_tty=$(/p0/busybox stty -g) && /p0/busybox 
+stty raw -echo; then trap '/p0/busybox stty "$p0_saved_tty"' EXIT; trap 'exit 12
+9' HUP; trap 'exit 130' INT; trap 'exit 143' TERM; printf '\n__P0_REF_READY_%s__
+\n' 'cab492-2way366-v1'; /p0/busybox timeout -s TERM -k 2 120 /p0/busybox dd bs=
+1 count=553128 of=/run/p0/xfer-cab492-2way366-v1/wire.b64 2>/run/p0/xfer-cab492-
+2way366-v1/dd.log; p0_transfer_rc=$?; /p0/busybox stty "$p0_saved_tty"; printf '
+\n__P0_REF_DONE_%s__ raw=%s\n' 'cab492-2way366-v1' "$p0_transfer_rc"; /p0/busybo
+x wc -c /run/p0/xfer-cab492-2way366-v1/wire.b64; /p0/busybox sha256sum /run/p0/x
+fer-cab492-2way366-v1/wire.b64; else printf 'RECEIVER_SETUP_FAILED\n'; fi ); els
+e printf 'REFUSED_EXISTING_TRANSFER\n'; fi
+
+__P0_REF_READY_cab492-2way366-v1__
+
+__P0_REF_DONE_cab492-2way366-v1__ raw=0
+553128 /run/p0/xfer-cab492-2way366-v1/wire.b64
+3ebeb4b1f5a667286ab824bc5d55f3408ba179b1d947cf52b3eb9472457b102e  /run/p0/xfer-cab492-2way366-v1/wire.b64
+HOST-ARM64-p0# [6nif [ ! -e /run/p0/ld16-fixed2way ] && [ ! -e /run/p0/ld16-fixed2w
+ay.part ]; then /p0/busybox base64 -d /run/p0/xfer-cab492-2way366-v1/wire.b64 | 
+/p0/busybox gzip -d > /run/p0/ld16-fixed2way.part; p0_decode_rc=$?; printf '\n__
+P0_2WAY_DECODE__ raw=%s\n' "$p0_decode_rc"; /p0/busybox wc -c /run/p0/ld16-fixed
+2way.part; /p0/busybox sha256sum /run/p0/ld16-fixed2way.part; else printf 'REFUS
+ED_EXISTING_2WAY\n'; fi
+
+__P0_2WAY_DECODE__ raw=0
+926216 /run/p0/ld16-fixed2way.part
+61c619eabd072ed05564fb7e10476e4317d9e8de61f74ed893d890cc70792a35  /run/p0/ld16-fixed2way.part
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '61c619eabd072ed05564fb7e10476e4317d9e8de61f74ed893d890cc7
+0792a35  /run/p0/ld16-fixed2way.part\n' | /p0/busybox sha256sum -c - && /p0/busy
+box mv /run/p0/ld16-fixed2way.part /run/p0/ld16-fixed2way && /p0/busybox chmod 7
+00 /run/p0/ld16-fixed2way && mkdir /run/p0/sample-06 && (cat /proc/uptime > /run
+/p0/sample-06/start; /p0/busybox timeout -s TERM -k 5 30 /run/p0/ld16-fixed2way 
+/guest/bzImage /guest/initramfs.gz 1536 8000000 native --profile16 --max-calls=4
+40000 --progress=65536 < /dev/null > /run/p0/sample-06/serial.log 2> /run/p0/sam
+ple-06/runner.log; r=$?; printf '%s\n' "$r" > /run/p0/sample-06/raw-status; cat 
+/proc/uptime > /run/p0/sample-06/end; printf 'SAMPLE06_COMPLETE status=%s\n' "$r
+") &
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n/run/p0/ld16-fixed2way.part: OK
+SAMPLE06_COMPLETE status=3
+printf '\n__P0_SAMPLE06_RESULT__\n'; if [ -f /run/p0/sample-06/ra
+w-status ]; then cat /run/p0/sample-06/raw-status /run/p0/sample-06/start /run/p
+0/sample-06/end; else printf 'STILL_RUNNING\n'; cat /proc/uptime; fi; tail -n 8 
+/run/p0/sample-06/runner.log; cat /run/p0/sample-06/serial.log; printf '\n__P0_S
+AMPLE06_RESULT_END__\n'
+
+__P0_SAMPLE06_RESULT__
+3
+1378.65 4867.19
+1387.57 4893.93
+progress retired=7865786 calls=2838 rip=000000000501283d
+native syncs=120000 last_size=200
+native syncs=130000 last_size=232
+progress retired=7931322 calls=2846 rip=00000000050134f6
+native syncs=140000 last_size=196
+progress retired=7996858 calls=2854 rip=00000000050127f0
+stop=guest instruction budget exhausted rip=0000000005012711 retired=8000000 opcode=0 memory=0000000005033c38 port=0000 calls=2855 rcx=0000000000000032
+native replay total syncs=143746
+
+
+KASLR disabled: 'nokaslr' on cmdline.
+
+
+__P0_SAMPLE06_RESULT_END__
+[1]+  Done                       printf "61c619eabd072ed05564fb7e10476e4317d9e8de61f74ed893d890cc70792a35  /run/p0/ld16-fixed2way.part\n" | /p0/busybox sha256sum -c - && /p0/busybox mv /run/p0/ld16-fixed2way.part /run/p0/ld16-fixed2way && /p0/busybox chmod 700 /run/p0/ld16-fixed2way && mkdir /run/p0/sample-06 && (cat /proc/uptime 1>/run/p0/sample-06/start; /p0/busybox timeout -s TERM -k 5 30 /run/p0/ld16-fixed2way /guest/bzImage /guest/initramfs.gz 1536 8000000 native --profile16 --max-calls=440000 --progress=65536 0</dev/null 1>/run/p0/sample-06/serial.log 2>/run/p0/sample-06/runner.log; ; printf "%s\n" "${r}" 1>/run/p0/sample-06/raw-status; cat /proc/uptime 1>/run/p0/sample-06/end; printf "SAMPLE06_COMPLETE status=%s\n" "${r}")
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n/p0/busybox tar -cf - -C /run/p0 sample-04 sample-05 sample-06 xf
+er-cab492-ref366-v2/dd.log xfer-cab492-2way366-v1/dd.log | /p0/busybox gzip -c >
+ /run/p0/samples-04-06.tgz; printf '\n__P0_EXPORT_0406_BEGIN__\n'; /p0/busybox b
+ase64 /run/p0/samples-04-06.tgz; printf '\n__P0_EXPORT_0406_END__\n'; /p0/busybo
+x sha256sum /run/p0/samples-04-06.tgz; /p0/busybox wc -c /run/p0/samples-04-06.t
+gz
+
+__P0_EXPORT_0406_BEGIN__
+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
+X/3/6v9X/7/6/9X/r/5/9f+r////zv8Pl+L/9/Hp+1+j/v9JQv3/1x0v+v8y/P/eq/9/wrDOxJnJ
+TbA5z7L6/68tvvY/Xob/Pzgbn3//f1T//xTB5/8i/P/P53/w/yv/JwnrU5xBbOgG3s+yuoGvLbj/
+L8L//6X/7bC49v8EoR1/3fGi/7+V/x+fnvmc9D9Y7f8pQv3/6v9X/7/6/9X/r/5/9f+r/1/9/+r/
+V/+/+v/V/6/+f/X/q///VXHU/6/+f/X/q/9f/f/q/1f/v/r/vw///25+2PzWNv3n3bK/s8P/abbz
+/vDvfvPflqYsyQNf+YLA0ZrdyZptPFnAFwsE6al45TsGR6sOp6tO6XgBOFmArnt//S2FozWjIOjR
+AvF037yTJH/vFx2O9imd7BOgOV4gV+lV+apEWYCvr7ryZYrjVZ8W95lV171ucbzq0+qmv58scVre
+zkvfFVW+snG86qK883f4UseXQ+7ah+38c3PYH+bb8fjp7h9fN3fw9/8X8f5HcNY+//sP+vt/Jwl9
+/+O640X/X8L7H8F9+fcfUN//miQGf8YMoQkJ48xmbfEri0/rtrtdzhchu9uuXXvE29/cT6vVW84B
+r1//+ff/Ig7vfzmakbX/pwiIwWL+G90qtMt9t+ppvr0pPts/HhQM32e87H/3+/zzEwDs2wLgT/Q/
+FR4M/U8lqP0/RQB4unU/6f/Tz7T/NTQ0NL67+B+xUBMlAJ4AAA==
+
+__P0_EXPORT_0406_END__
+5a4bf1bce4f6d47d07044cc466af89ca24af9db55ec4cfcf40109bbbbf546cd1  /run/p0/samples-04-06.tgz
+2374 /run/p0/samples-04-06.tgz
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nif [ ! -e /run/p0/xfer-cab492-tiny612-v1 ]; then ( if mkdir /run/
+p0/xfer-cab492-tiny612-v1 && p0_saved_tty=$(/p0/busybox stty -g) && /p0/busybox 
+stty raw -echo; then trap '/p0/busybox stty "$p0_saved_tty"' EXIT; trap 'exit 12
+9' HUP; trap 'exit 130' INT; trap 'exit 143' TERM; printf '\n__P0_REF_READY_%s__
+\n' 'cab492-tiny612-v1'; /p0/busybox timeout -s TERM -k 2 120 /p0/busybox dd bs=
+1 count=1381202 of=/run/p0/xfer-cab492-tiny612-v1/wire.b64 2>/run/p0/xfer-cab492
+-tiny612-v1/dd.log; p0_transfer_rc=$?; /p0/busybox stty "$p0_saved_tty"; printf 
+'\n__P0_REF_DONE_%s__ raw=%s\n' 'cab492-tiny612-v1' "$p0_transfer_rc"; /p0/busyb
+ox wc -c /run/p0/xfer-cab492-tiny612-v1/wire.b64; /p0/busybox sha256sum /run/p0/
+xfer-cab492-tiny612-v1/wire.b64; else printf 'RECEIVER_SETUP_FAILED\n'; fi ); el
+se printf 'REFUSED_EXISTING_TRANSFER\n'; fi
+
+__P0_REF_READY_cab492-tiny612-v1__
+
+__P0_REF_DONE_cab492-tiny612-v1__ raw=0
+1381202 /run/p0/xfer-cab492-tiny612-v1/wire.b64
+b4e6c48a740ce0a7e946066f651494931df29b0d9c38f53412bef90d2bcfb346  /run/p0/xfer-cab492-tiny612-v1/wire.b64
+HOST-ARM64-p0# [6nif [ ! -e /run/p0/bzImage-minimal612 ] && [ ! -e /run/p0/bzImage-
+minimal612.part ]; then /p0/busybox base64 -d /run/p0/xfer-cab492-tiny612-v1/wir
+e.b64 | /p0/busybox gzip -d > /run/p0/bzImage-minimal612.part; p0_decode_rc=$?; 
+printf '\n__P0_TINY612_DECODE__ raw=%s\n' "$p0_decode_rc"; /p0/busybox wc -c /ru
+n/p0/bzImage-minimal612.part; /p0/busybox sha256sum /run/p0/bzImage-minimal612.p
+art; else printf 'REFUSED_EXISTING_TINY612\n'; fi
+
+__P0_TINY612_DECODE__ raw=0
+1168384 /run/p0/bzImage-minimal612.part
+5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7  /run/p0/bzImage-minimal612.part
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac
+85e7db7  /run/p0/bzImage-minimal612.part\n' | /p0/busybox sha256sum -c - && /p0/
+busybox mv /run/p0/bzImage-minimal612.part /run/p0/bzImage-minimal612 && mkdir /
+run/p0/sample-07 && /p0/busybox mkfifo /run/p0/sample-07/input && (exec 8<>/run/
+p0/sample-07/input || exit 1; printf '%s\n' '/p0/busybox timeout -s TERM -k 5 60
+0 /p0/ld16-fixed-replay /run/p0/bzImage-minimal612 /guest/initramfs.gz 128 32000
+00000 native --max-calls=440000 --progress=4000000 --serial-stdin --cmdline='"'"
+'console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/
+init nolapic noapic acpi=off hpet=disable'"'"'' > /run/p0/sample-07/command.txt;
+ cat /proc/uptime > /run/p0/sample-07/start; /p0/busybox timeout -s TERM -k 5 60
+0 /p0/ld16-fixed-replay /run/p0/bzImage-minimal612 /guest/initramfs.gz 128 32000
+00000 native --max-calls=440000 --progress=4000000 --serial-stdin --cmdline='con
+sole=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/i
+> 
+> [6n^C
+> 
+> 
+> [6nprintf '\n__P0_S07_PREFLIGHT_STATE__\n'; /p0/busybox ls -ld /run/p0/sample-07 
+/run/p0/bzImage-minimal612 /run/p0/bzImage-minimal612.part; printf '\n__P0_S07_P
+REFLIGHT_STATE_END__\n'
+> 
+> [6nsh: syntax error: unterminated quoted string
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '\n__P0_S07_PREFLIGHT_STATE__\n'; /p0/busybox ls -ld /run/
+p0/sample-07 /run/p0/bzImage-minimal612 /run/p0/bzImage-minimal612.part; printf 
+'\n__P0_S07_PREFLIGHT_STATE_END__\n'
+
+__P0_S07_PREFLIGHT_STATE__
+ls: /run/p0/sample-07: No such file or directory
+ls: /run/p0/bzImage-minimal612: No such file or directory
+-rw-r--r--    1 0        0          1168384 Oct  2 08:49 /run/p0/bzImage-minimal612.part
+
+__P0_S07_PREFLIGHT_STATE_END__
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n[ ! -e /run/p0/launch07.b64 ] && printf '%s' 'IyEvcDAvYnVzeWJveCB
+zaApCPS9wMC9idXN5Ym94CkQ9L3J1bi9wMC9zYW1wbGUtMDcKcHJpbnRmICc1ZTQzZjM0ZjczNjQ4MzZ
+lODYyNjdiNTUxMDAwMDE4OGM5ODlkOTExN2IwOGFjZjMyNWRiMmY1YWM4NWU3ZGI3ICAvcnVuL3AwL2J
+6SW1hZ2UtbWluaW1hbDYxMi5wYXJ0XG4nIHwgIiRCIiBzaGEyNTZzdW0gLWMgLSB8fCBleGl0IDIKIiR
+CIiBtdiAvcnVuL3AwL2J6SW1hZ2UtbWluaW1hbDYxMi5wYXJ0IC9ydW4vcDAvYnpJbWFnZS1taW5pbWF
+sNjEyIHx8IGV4aXQgMgoiJEIiIG1rZGlyICIkRCIgfHwgZXhpdCAyCiIkQiIgbWtmaWZvICIkRC9pbnB
+1dCIgfHwgZXhpdCAyCmV4ZWMgODw+IiREL2lucHV0IiB8fCBleGl0IDIKcHJpbnRmICclc1xuJyAnL3A
+wL2J1c3lib3ggdGltZW91dCAtcyBURVJNIC1rIDUgNjAwIC9wMC9sZDE2LWZpeGVkLXJlcGxheSAvcnV
+uL3AwL2J6SW1hZ2UtbWlu' > /run/p0/launch07.b64
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '%s' 'aW1hbDYxMiAvZ3Vlc3QvaW5pdHJhbWZzLmd6IDEyOCAzMjAwMDAw
+MDAwIG5hdGl2ZSAtLW1heC1jYWxscz00NDAwMDAgLS1wcm9ncmVzcz00MDAwMDAwIC0tc2VyaWFsLXN0
+ZGluIC0tY21kbGluZT0iY29uc29sZT10dHlTMCwxMTUyMDAgZWFybHlwcmludGs9c2VyaWFsLHR0eVMw
+LDExNTIwMCBub2thc2xyIG1heGNwdXM9MSByZGluaXQ9L2luaXQgbm9sYXBpYyBub2FwaWMgYWNwaT1v
+ZmYgaHBldD1kaXNhYmxlIicgPiAiJEQvY29tbWFuZC50eHQiCiIkQiIgY2F0IC9wcm9jL3VwdGltZSA+
+ICIkRC9zdGFydCIKIiRCIiB0aW1lb3V0IC1zIFRFUk0gLWsgNSA2MDAgL3AwL2xkMTYtZml4ZWQtcmVw
+bGF5IC9ydW4vcDAvYnpJbWFnZS1taW5pbWFsNjEyIC9ndWVzdC9pbml0cmFtZnMuZ3ogMTI4IDMyMDAw
+MDAwMDAgbmF0aXZlIC0tbWF4LWNhbGxzPTQ0MDAwMCAtLXByb2dyZXNzPTQwMDAwMDAg' >> /run/p0
+/launch07.b64
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '%s' 'LS1zZXJpYWwtc3RkaW4gLS1jbWRsaW5lPSdjb25zb2xlPXR0eVMw
+LDExNTIwMCBlYXJseXByaW50az1zZXJpYWwsdHR5UzAsMTE1MjAwIG5va2FzbHIgbWF4Y3B1cz0xIHJk
+aW5pdD0vaW5pdCBub2xhcGljIG5vYXBpYyBhY3BpPW9mZiBocGV0PWRpc2FibGUnIDwgIiREL2lucHV0
+IiA4PiYtID4gIiREL3NlcmlhbC5sb2ciIDI+ICIkRC9ydW5uZXIubG9nIiAmCnAwX3J1bm5lcl9waWQ9
+JCEKcHJpbnRmICclc1xuJyAiJHAwX3J1bm5lcl9waWQiID4gIiREL3J1bm5lci1waWQiCndhaXQgIiRw
+MF9ydW5uZXJfcGlkIgpwMF9yYXdfc3RhdHVzPSQ/CiIkQiIgY2F0IC9wcm9jL3VwdGltZSA+ICIkRC9l
+bmQiCnByaW50ZiAnJXNcbicgIiRwMF9yYXdfc3RhdHVzIiA+ICIkRC9yYXctc3RhdHVzLnRtcCIKIiRC
+IiBtdiAiJEQvcmF3LXN0YXR1cy50bXAiICIkRC9yYXctc3RhdHVzIgpleGVjIDg+Ji0K' >> /run/p0
+/launch07.b64
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '%s' 'cHJpbnRmICdTQU1QTEUwN19DT01QTEVURSBzdGF0dXM9JXNcbicg
+IiRwMF9yYXdfc3RhdHVzIgo=' >> /run/p0/launch07.b64
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n[ ! -e /run/p0/launch07.sh ] && /p0/busybox base64 -d /run/p0/lau
+nch07.b64 > /run/p0/launch07.sh; printf '\n__P0_LAUNCH07_SCRIPT__\n'; /p0/busybo
+x wc -c /run/p0/launch07.sh; /p0/busybox sha256sum /run/p0/launch07.sh; /p0/busy
+box sh -n /run/p0/launch07.sh; printf 'shell_syntax_raw=%s\n' "$?"
+
+__P0_LAUNCH07_SCRIPT__
+1406 /run/p0/launch07.sh
+c84ceb3d3d7839e84d1134f6c64bcb4ed24721a81e480b4f83ebbf1b04699a0e  /run/p0/launch07.sh
+shell_syntax_raw=0
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n/p0/busybox sh /run/p0/launch07.sh &
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n/run/p0/bzImage-minimal612.part: OK
+SAMPLE07_COMPLETE status=3
+printf '\n__P0_SAMPLE07_CHECK01__\n'; if [ -f /run/p0/sample-07/r
+aw-status ]; then cat /run/p0/sample-07/raw-status /run/p0/sample-07/start /run/
+p0/sample-07/end; else printf 'STILL_RUNNING\n'; cat /proc/uptime /run/p0/sample
+-07/runner-pid; fi; tail -n 8 /run/p0/sample-07/runner.log; tail -n 45 /run/p0/s
+ample-07/serial.log; printf '\n__P0_SAMPLE07_CHECK01_END__\n'
+
+__P0_SAMPLE07_CHECK01__
+3
+2449.70 9134.52
+2460.23 9166.12
+native syncs=20000 last_size=520
+progress retired=8011856 calls=1130 rip=00000000019659e7
+native syncs=30000 last_size=268
+native syncs=40000 last_size=872
+progress retired=12017744 calls=1619 rip=00000000019658b9
+stop=unsupported guest instruction rip=ffffffff8104e8b2 retired=12500315 opcode=fe memory=ffffffff81603da0 port=0000 calls=3268 rcx=0000000000000001
+guest-bytes=fe4d0048837c2410007401fb4881c4
+native replay total syncs=48162
+
+__P0_SAMPLE07_CHECK01_END__
+[1]+  Done                       /p0/busybox sh /run/p0/launch07.sh
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n/p0/busybox tar -cf - -C /run/p0 sample-07/command.txt sample-07/
+start sample-07/end sample-07/raw-status sample-07/runner-pid sample-07/runner.l
+og sample-07/serial.log launch07.sh xfer-cab492-tiny612-v1/dd.log | /p0/busybox 
+gzip -c > /run/p0/sample-07.tgz; printf '\n__P0_EXPORT_07_BEGIN__\n'; /p0/busybo
+x base64 /run/p0/sample-07.tgz; printf '\n__P0_EXPORT_07_END__\n'; /p0/busybox s
+ha256sum /run/p0/sample-07.tgz; /p0/busybox wc -c /run/p0/sample-07.tgz
+
+__P0_EXPORT_07_BEGIN__
+H4sIAAAAAAAAA+1aS2/jNhDOWb+Cq6brQ1c2SVGUDKxSdLs5FOiiRXePBQKKohIieoGkEjvIjy8l
+y45fiNvC62wbfRc6fMyMOPzI4TCaFXUuPBhOeFUUrEzHZmbOjgtoQQnpSovtEpIQn8EQUQoJxZSe
+QYQhgmcAHtmOvWi0YQqAs0PKTmLM6TGp4SRp9DypZsDIQlSNAZ4GXy7/+AS8WxAACiFoO+Upol4m
+ZyL1lKhzNgcT1ZTd8IdfCnYtvEKWsmA5RRhMrhuhzcRWGMWKTI+vHwDCEfDx0uegZEbeCeB5BZt5
+nOW5jgnpWjyvVtW1EtrW9J09TwslWe5pk8rS/smLNJeliF1elbrKRWzM/DN8h1BgNQDBVD6vlSzN
+bbwY+G6jvaxumc4VsKp53egYAZW2tsadxbY5Z7XktuwKxmsZV1kGbmph4lRqluTCdV7ac8eBXvG/
+5cGxmb/AIf5DDLf4D2lIB/6fApiQ6TiEYIp8Mg7w/2RVD/i7eOK/KNOvpOOf8N9v6xHEIRn4fwpg
+QuEY+5b/lI7RwP/Xhif+K3ZvwytmGn1sHQf5D/EW/xElQ/x/EvgD41811vjflKVQXi2PHgYc5j/Z
+iv+RLQf+nwIkIMMO8Iqxzf9xXl0fW8cB/iOIwp3zf+D/adCn4fS85DpGXbItZ9pcafkgYkwjZ5mL
+A0oYqUTa5uSCKY3AImdHCQJK1vFqK0dTGkQCORuC8ZbgAMNdwZH1exTQXjBCPtyVPBXhpmR/j8kb
+HchWhyjEu6rbhHMYErLUTdF0z1clU0ebqo6bUjd1XSkjUtAlOoEstVENN7Iqu3FZjwhBIqIErykK
+IPRRAKqaV6mIMwEKUVRqvjaEQj9lELQKOgN6o3z7aUDx2ZNRvWlOZ4OXzI3QViBJ7XkaRX7IMWkd
+GhKIssTWIE6WU9NncE1lWL6cJ6t4uP69Oqzlf7tE+Qvs/4vfm/FfMOR/T4OcNSW/geFY33w1HQf8
+j1tnP/m/y/8hiAf/nwLfvVl/AdQ3zod4rcL5GC9f+VYbhdM9rGVgFAjiZz7JQp+SyKciss4LkyDo
+oggURXwaTdMpQmECI8YzHwdpgrOA8SgQYZqE4JkXxHHNlPmzHIFH4J5/cK1hDAdUNwXwOPDA4yMQ
+M2kAdrrW4u6QqOceK7eF3aZSWa0f3d2WTGZV2zSRZd2Y9Q5iJjiI3l/sbVzO2Pe6/aTR8Ob6L99c
+R+Cim/21f1VwF67hzLrYfgKfNHU7pX3H7k2z7/IfnOnRS830CLxfX+bRxVtvOaOrKMEFeFH1dHF0
+wVunhleLiqtapvH5m63F755vdHDBuow2+eQ698xaud2vk8vurxYZ6vj8x2f9Lsp2xB7FKwkrxaus
+99gUtbvaT/a0bdW5Peft3KxUff7p0++/XsLw6uff2h9fLkFv734bvoFwe5bZaecsIVPsGVnO7fr2
+7tAkTY8YCB6M/wJ/ef7bUKA9/+1B4g/n/ymA/MhefvEP9q4teKVSbe+yzm6l3Ti/gcU6YMCAAQOO
+hr8AZLuu8AAsAAA=
+
+__P0_EXPORT_07_END__
+d427974409ba7e2b69e9ead51b2ec89a2b7f1483662a5a7b71da611ce2a6332d  /run/p0/sample-07.tgz
+1151 /run/p0/sample-07.tgz
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nif [ ! -e /run/p0/xfer-cab492-fe889-v1 ]; then ( if mkdir /run/p0
+/xfer-cab492-fe889-v1 && p0_saved_tty=$(/p0/busybox stty -g) && /p0/busybox stty
+ raw -echo; then trap '/p0/busybox stty "$p0_saved_tty"' EXIT; trap 'exit 129' H
+UP; trap 'exit 130' INT; trap 'exit 143' TERM; printf '\n__P0_REF_READY_%s__\n' 
+'cab492-fe889-v1'; /p0/busybox timeout -s TERM -k 2 120 /p0/busybox dd bs=1 coun
+t=553112 of=/run/p0/xfer-cab492-fe889-v1/wire.b64 2>/run/p0/xfer-cab492-fe889-v1
+/dd.log; p0_transfer_rc=$?; /p0/busybox stty "$p0_saved_tty"; printf '\n__P0_REF
+_DONE_%s__ raw=%s\n' 'cab492-fe889-v1' "$p0_transfer_rc"; /p0/busybox wc -c /run
+/p0/xfer-cab492-fe889-v1/wire.b64; /p0/busybox sha256sum /run/p0/xfer-cab492-fe8
+89-v1/wire.b64; else printf 'RECEIVER_SETUP_FAILED\n'; fi ); else printf 'REFUSE
+D_EXISTING_TRANSFER\n'; fi
+
+__P0_REF_READY_cab492-fe889-v1__
+
+__P0_REF_DONE_cab492-fe889-v1__ raw=0
+553112 /run/p0/xfer-cab492-fe889-v1/wire.b64
+867f7a397ce9282207fec2ccadd5f103719d2e777e29d5ab9fbaff2d775954e5  /run/p0/xfer-cab492-fe889-v1/wire.b64
+HOST-ARM64-p0# [6nif [ ! -e /run/p0/ld16-f889 ] && [ ! -e /run/p0/ld16-f889.part ];
+ then /p0/busybox base64 -d /run/p0/xfer-cab492-fe889-v1/wire.b64 | /p0/busybox 
+gzip -d > /run/p0/ld16-f889.part; printf '\n__P0_F889_DECODE__ raw=%s\n' "$?"; /
+p0/busybox wc -c /run/p0/ld16-f889.part; /p0/busybox sha256sum /run/p0/ld16-f889
+.part; else printf 'REFUSED_EXISTING_RUNTIME\n'; fi
+
+__P0_F889_DECODE__ raw=0
+926152 /run/p0/ld16-f889.part
+0f17ba97b20660586e00c3c26c243eb843a8e10f98505a7ac81987f504b1c1e0  /run/p0/ld16-f889.part
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '0f17ba97b20660586e00c3c26c243eb843a8e10f98505a7ac81987f50
+4b1c1e0  /run/p0/ld16-f889.part\n' | /p0/busybox sha256sum -c - && /p0/busybox m
+v /run/p0/ld16-f889.part /run/p0/ld16-f889 && /p0/busybox chmod 700 /run/p0/ld16
+-f889
+/run/p0/ld16-f889.part: OK
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n[ ! -e /run/p0/launch08.b64 ] && printf '%s' 'IyEvcDAvYnVzeWJveCB
+zaApCPS9wMC9idXN5Ym94CkQ9L3J1bi9wMC9zYW1wbGUtMDgKcHJpbnRmICc1ZTQzZjM0ZjczNjQ4MzZ
+lODYyNjdiNTUxMDAwMDE4OGM5ODlkOTExN2IwOGFjZjMyNWRiMmY1YWM4NWU3ZGI3ICAvcnVuL3AwL2J
+6SW1hZ2UtbWluaW1hbDYxMlxuMGYxN2JhOTdiMjA2NjA1ODZlMDBjM2MyNmMyNDNlYjg0M2E4ZTEwZjk
+4NTA1YTdhYzgxOTg3ZjUwNGIxYzFlMCAgL3J1bi9wMC9sZDE2LWY4ODlcbmY3MDUwN2E5Y2UxZjAwYmF
+hYzJiN2I0YzZiMDg3MjIxMTU0ZWRhZGUwN2RhYmQzNTA5ZTVlMjMxNTE1YjM1NWMgIC9ndWVzdC9pbml
+0cmFtZnMuZ3pcbicgfCAiJEIiIHNoYTI1NnN1bSAtYyAtIHx8IGV4aXQgMgoiJEIiIG1rZGlyICIkRCI
+gfHwgZXhpdCAyCiIkQiIgbWtmaWZvICIkRC9pbnB1dCIgfHwgZXhpdCAyCmV4ZWMgODw+IiREL2lucHV
+0IiB8fCBleGl0IDIKcHJp' > /run/p0/launch08.b64
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '%s' 'bnRmICclc1xuJyAnL3AwL2J1c3lib3ggdGltZW91dCAtcyBURVJN
+IC1rIDUgNjAwIC9ydW4vcDAvbGQxNi1mODg5IC9ydW4vcDAvYnpJbWFnZS1taW5pbWFsNjEyIC9ndWVz
+dC9pbml0cmFtZnMuZ3ogMTI4IDMyMDAwMDAwMDAgbmF0aXZlIC0tbWF4LWNhbGxzPTQ0MDAwMCAtLXBy
+b2dyZXNzPTQwMDAwMDAgLS1zZXJpYWwtc3RkaW4gLS1jbWRsaW5lPSJjb25zb2xlPXR0eVMwLDExNTIw
+MCBlYXJseXByaW50az1zZXJpYWwsdHR5UzAsMTE1MjAwIG5va2FzbHIgbWF4Y3B1cz0xIHJkaW5pdD0v
+aW5pdCBub2xhcGljIG5vYXBpYyBhY3BpPW9mZiBocGV0PWRpc2FibGUiJyA+ICIkRC9jb21tYW5kLnR4
+dCIKIiRCIiBjYXQgL3Byb2MvdXB0aW1lID4gIiREL3N0YXJ0IgoiJEIiIHRpbWVvdXQgLXMgVEVSTSAt
+ayA1IDYwMCAvcnVuL3AwL2xkMTYtZjg4OSAvcnVuL3AwL2J6SW1hZ2UtbWluaW1hbDYx' >> /run/p0
+/launch08.b64
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '%s' 'MiAvZ3Vlc3QvaW5pdHJhbWZzLmd6IDEyOCAzMjAwMDAwMDAwIG5h
+dGl2ZSAtLW1heC1jYWxscz00NDAwMDAgLS1wcm9ncmVzcz00MDAwMDAwIC0tc2VyaWFsLXN0ZGluIC0t
+Y21kbGluZT0nY29uc29sZT10dHlTMCwxMTUyMDAgZWFybHlwcmludGs9c2VyaWFsLHR0eVMwLDExNTIw
+MCBub2thc2xyIG1heGNwdXM9MSByZGluaXQ9L2luaXQgbm9sYXBpYyBub2FwaWMgYWNwaT1vZmYgaHBl
+dD1kaXNhYmxlJyA8ICIkRC9pbnB1dCIgOD4mLSA+ICIkRC9zZXJpYWwubG9nIiAyPiAiJEQvcnVubmVy
+LmxvZyIgJgpwMF9ydW5uZXJfcGlkPSQhCnByaW50ZiAnJXNcbicgIiRwMF9ydW5uZXJfcGlkIiA+ICIk
+RC9ydW5uZXItcGlkIgp3YWl0ICIkcDBfcnVubmVyX3BpZCIKcDBfcmF3X3N0YXR1cz0kPwoiJEIiIGNh
+dCAvcHJvYy91cHRpbWUgPiAiJEQvZW5kIgpwcmludGYgJyVzXG4nICIkcDBfcmF3X3N0' >> /run/p0
+/launch08.b64
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '%s' 'YXR1cyIgPiAiJEQvcmF3LXN0YXR1cy50bXAiCiIkQiIgbXYgIiRE
+L3Jhdy1zdGF0dXMudG1wIiAiJEQvcmF3LXN0YXR1cyIKZXhlYyA4PiYtCnByaW50ZiAnU0FNUExFMDhf
+Q09NUExFVEUgc3RhdHVzPSVzXG4nICIkcDBfcmF3X3N0YXR1cyIK' >> /run/p0/launch08.b64
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n[ ! -e /run/p0/launch08.sh ] && /p0/busybox base64 -d /run/p0/lau
+nch08.b64 > /run/p0/launch08.sh; printf '\n__P0_LAUNCH08_SCRIPT__\n'; /p0/busybo
+x wc -c /run/p0/launch08.sh; /p0/busybox sha256sum /run/p0/launch08.sh; /p0/busy
+box sh -n /run/p0/launch08.sh; printf 'shell_syntax_raw=%s\n' "$?"
+
+__P0_LAUNCH08_SCRIPT__
+1488 /run/p0/launch08.sh
+c1aa9a5e05f4c325727c98cbe8c7beae312f24a0bd1b9e53cc2f66a33ab5fa01  /run/p0/launch08.sh
+shell_syntax_raw=0
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n/p0/busybox sh /run/p0/launch08.sh &
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n/run/p0/bzImage-minimal612: OK
+/run/p0/ld16-f889: OK
+/guest/initramfs.gz: OK
+SAMPLE08_COMPLETE status=3
+printf '\n__P0_SAMPLE08_CHECK01__\n'; if [ -f /run/p0/sample-08/r
+aw-status ]; then cat /run/p0/sample-08/raw-status /run/p0/sample-08/start /run/
+p0/sample-08/end; else printf 'STILL_RUNNING\n'; cat /proc/uptime /run/p0/sample
+-08/runner-pid; fi; tail -n 8 /run/p0/sample-08/runner.log; tail -n 60 /run/p0/s
+ample-08/serial.log; printf '\n__P0_SAMPLE08_CHECK01_END__\n'
+
+__P0_SAMPLE08_CHECK01__
+3
+3095.21 11701.91
+3105.96 11734.15
+native syncs=30000 last_size=268
+native syncs=40000 last_size=872
+progress retired=12017744 calls=1619 rip=00000000019658b9
+native syncs=50000 last_size=108
+native syncs=60000 last_size=228
+stop=unsupported guest instruction rip=ffffffff8105864e retired=12698078 opcode=66 memory=ffffffff816ad9e0 port=03f8 calls=3294 rcx=ffffffff81603cf8
+guest-bytes=66ffc8751b8a470584c0741466f705
+native replay total syncs=66653
+Linux version 6.12.117-skrillex-p0 (exoboot@p0) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Jan 1 00:00:00 UTC 1970
+
+__P0_SAMPLE08_CHECK01_END__
+[1]+  Done                       /p0/busybox sh /run/p0/launch08.sh
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n/p0/busybox tar -cf - -C /run/p0 sample-08/command.txt sample-08/
+start sample-08/end sample-08/raw-status sample-08/runner-pid sample-08/runner.l
+og sample-08/serial.log launch08.sh xfer-cab492-fe889-v1/dd.log | /p0/busybox gz
+ip -c > /run/p0/sample-08.tgz; printf '\n__P0_EXPORT_08_BEGIN__\n'; /p0/busybox 
+base64 /run/p0/sample-08.tgz; printf '\n__P0_EXPORT_08_END__\n'; /p0/busybox sha
+256sum /run/p0/sample-08.tgz; /p0/busybox wc -c /run/p0/sample-08.tgz
+
+__P0_EXPORT_08_BEGIN__
+H4sIAAAAAAAAA+1abW/bNhDOZwP7D1c3axKsskmKpKihare+YNjQbsOafisQUBSVCNEbRCm1i/74
+UfJLHNuo18F10VYPDMgmj3cnkg99upORWZlqB4mxKrJM5tGontRH+wWy4JR2V4v1K6KcHyEPc46o
+Rz33CGGCMDsCtGc/tqIxtawAjnYZO4gzh8e4ROOwMdOwmECdZLpoanAMnL/45xU418CAIwTjqslb
+wTTC3ImF8Jct4fvfM3mpnSzJk0ymHBMYXzba1GPbUFcyi83o8j1gIsAli/WGXNbJjQbHyeTEUTJN
+TUBp1+M4ZVVcVtrYlrmw4xhdJTJ1TB0luf2psihNch0MVZGbItVBXU9fo4cYM2sBtKzSaVkleX0d
+zAY+vNOfF9fSpBVY06psTIChilpfg85j253KMlH22l2kKpOgiGO4KnUdRImRYaqHgy+9avuDWfK/
+5cG+mT/DLv4jgtf4jzyEe/4fAi7y2YhgwNhO+cjH39DW7vEfcMt/nUefycan8J8h3vLfRV7P/0PA
+xYiNfN7y36UjzHr+f1+45X8l39kQS9aN2beNnfxHZI3/mDPS8/8QcHvCf9dY4X+T57pyymTvYcBu
+/tO1+B9zF/X8PwQYRv0J8B1jnf+jtLjct40d/Md4I/63/Kc9/w+BeSrOTHNlAtwl3FJp6guTvNcB
+4WKwyMdBpeuk0lGbl2M+FzDL23GKoUrKYHmUY58zofHgjmKyppgRtKlY2HUXjM8VY+yiTc2+9u5q
+dre4fEeArgkIj2yabhPOnkfpwjbH/pa7Cv27qtmaaozWbPN154gYmLoogyY3TVkWVa0j6NKlkOSm
+rhpVJ0XeWY7nEPb5THCqV1zlvkCegKJURaQDziHTWVFNV4ZwGfkaQWsgQG68WCuX+BQqNVmVRK6K
+xaDzwQmntbZO8zhWwmM4FJJ61jpVyKOY2nb7a3GDlS5TOYW6qGW6uFvOWR9OfmVYyf92yfIvcP4j
+QryN8x/38d9B8DLJmwnc6Mq0Jw8fYTLC2HPMdZWkqZ44JYJTPSnCoqh/KdEZnF4qBafPdZjIHDAd
+kRFysH82//oQfvvzDaQRnLbXp1Z3naQG4qKC2ZAzICNKz+A+hvOrBv5olQBCP3cfeHP+DLDvoR/6
+U+RQSGWTqyskRubqs9nYwX/iEXT7/MdZm//FqM//HAT3761WgM3V4Gmw0jB4Hiwqvcs/ikFXXI3h
+hGnqxi6NPZdT4XItOOFeyFgXRWIhlC/8yLenSYiEVLFLWBSSmEklmPai0IOPVJHf5ii2A6XvhQTZ
+jWFjII2QchXhilBXh4K60oaZKPYFQ0x6Viv2hRczREOssI1+NqvWb/M2gkGe9JXGMUKhlIqEXkgV
+ty56hGDMqI5kpJEXyTByGfI108TFDLPQZUzBtur22/wEPsDw+OnQzp8kjJsmA0eBAx8+gJ4kNZBB
+15tdR0llBZ8PN3viJC7aLqu5bOpVAT3RCsSjx1s7F2vxo2m9OOmr+f+jmn8Cj7uZX3kBZjhbFiVr
+GNtbUOOmbKdzLthVyuciX9ksn3ypWT6BR6vbWzx+4Cxmcxl3DoHMmm5TEUN4MCjRxazhokyi4Pje
+2qYfHt8RGMKqjjadORy8k9bLdblOr3x3Mat5BMdPPrrmOm9HbDG81LA0vKyjjOqsnG+T7GZb31rb
+cM51OzdLU69/ffX3yxdIXDz7q/1y/gLm/m734ZMDp0lsJ0nJkPrEibXdps4NHkfRXh8DdsX/iK28
+/4Fx+/6Xi93+//8QYMzFmPyE7AO9KqrIQJIPNtrsAddH5D169OjxbeFfCStO3wAuAAA=
+
+__P0_EXPORT_08_END__
+896a7a419cdc3ae37afd3395b93569828e45676ea60a9aefb2f77809474d51a4  /run/p0/sample-08.tgz
+1361 /run/p0/sample-08.tgz
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nif [ ! -e /run/p0/xfer-cab492-word-v1 ]; then ( if mkdir /run/p0/
+xfer-cab492-word-v1 && p0_saved_tty=$(/p0/busybox stty -g) && /p0/busybox stty r
+aw -echo; then trap '/p0/busybox stty "$p0_saved_tty"' EXIT; trap 'exit 129' HUP
+; trap 'exit 130' INT; trap 'exit 143' TERM; printf '\n__P0_REF_READY_%s__\n' 'c
+ab492-word-v1'; /p0/busybox timeout -s TERM -k 2 120 /p0/busybox dd bs=1 count=5
+53023 of=/run/p0/xfer-cab492-word-v1/wire.b64 2>/run/p0/xfer-cab492-word-v1/dd.l
+og; p0_transfer_rc=$?; /p0/busybox stty "$p0_saved_tty"; printf '\n__P0_REF_DONE
+_%s__ raw=%s\n' 'cab492-word-v1' "$p0_transfer_rc"; /p0/busybox wc -c /run/p0/xf
+er-cab492-word-v1/wire.b64; /p0/busybox sha256sum /run/p0/xfer-cab492-word-v1/wi
+re.b64; else printf 'RECEIVER_SETUP_FAILED\n'; fi ); else printf 'REFUSED_EXISTI
+NG_TRANSFER\n'; fi
+
+__P0_REF_READY_cab492-word-v1__
+
+__P0_REF_DONE_cab492-word-v1__ raw=143
+0 /run/p0/xfer-cab492-word-v1/wire.b64
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /run/p0/xfer-cab492-word-v1/wire.b64
+HOST-ARM64-p0# [6nif [ ! -e /run/p0/xfer-cab492-word-v2 ]; then ( if mkdir /run/p0/
+xfer-cab492-word-v2 && p0_saved_tty=$(/p0/busybox stty -g) && /p0/busybox stty r
+aw -echo; then trap '/p0/busybox stty "$p0_saved_tty"' EXIT; trap 'exit 129' HUP
+; trap 'exit 130' INT; trap 'exit 143' TERM; printf '\n__P0_REF_READY_%s__\n' 'c
+ab492-word-v2'; /p0/busybox timeout -s TERM -k 2 120 /p0/busybox dd bs=1 count=5
+53023 of=/run/p0/xfer-cab492-word-v2/wire.b64 2>/run/p0/xfer-cab492-word-v2/dd.l
+og; p0_transfer_rc=$?; /p0/busybox stty "$p0_saved_tty"; printf '\n__P0_REF_DONE
+_%s__ raw=%s\n' 'cab492-word-v2' "$p0_transfer_rc"; /p0/busybox wc -c /run/p0/xf
+er-cab492-word-v2/wire.b64; /p0/busybox sha256sum /run/p0/xfer-cab492-word-v2/wi
+re.b64; else printf 'RECEIVER_SETUP_FAILED\n'; fi ); else printf 'REFUSED_EXISTI
+NG_TRANSFER\n'; fi
+
+__P0_REF_READY_cab492-word-v2__
+
+__P0_REF_DONE_cab492-word-v2__ raw=0
+553023 /run/p0/xfer-cab492-word-v2/wire.b64
+5dba7b7545439e967b211dfa1b7505aee3f5c106de56527fa0ab997ef379fe24  /run/p0/xfer-cab492-word-v2/wire.b64
+HOST-ARM64-p0# [6ntest ! -e /run/p0/ld16-word2b44.part && /p0/busybox base64 -d /ru
+n/p0/xfer-cab492-word-v2/wire.b64 | /p0/busybox gzip -d > /run/p0/ld16-word2b44.
+part; /p0/busybox wc -c /run/p0/ld16-word2b44.part; /p0/busybox sha256sum /run/p
+0/ld16-word2b44.part
+926152 /run/p0/ld16-word2b44.part
+bbfa52805805e558e8ca84ead3ae4dfd3acbfb129a858e80b0aa966030f3fa52  /run/p0/ld16-word2b44.part
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6ntest ! -e /run/p0/ld16-word2b44 && printf 'bbfa52805805e558e8ca84
+ead3ae4dfd3acbfb129a858e80b0aa966030f3fa52  /run/p0/ld16-word2b44.part\n' | /p0/
+busybox sha256sum -c - && /p0/busybox mv /run/p0/ld16-word2b44.part /run/p0/ld16
+-word2b44 && /p0/busybox chmod 700 /run/p0/ld16-word2b44
+/run/p0/ld16-word2b44.part: OK
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '%s' 'IyEvcDAvYnVzeWJveCBzaApCPS9wMC9idXN5Ym94CkQ9L3J1bi9w
+MC9zYW1wbGUtMDkKcHJpbnRmICc1ZTQzZjM0ZjczNjQ4MzZlODYyNjdiNTUxMDAwMDE4OGM5ODlkOTEx
+N2IwOGFjZjMyNWRiMmY1YWM4NWU3ZGI3ICAvcnVuL3AwL2J6SW1hZ2UtbWluaW1hbDYxMlxuYmJmYTUy
+ODA1ODA1ZTU1OGU4Y2E4NGVhZDNhZTRkZmQzYWNiZmIxMjlhODU4ZTgwYjBhYTk2NjAzMGYzZmE1MiAg
+L3J1bi9wMC9sZDE2LXdvcmQyYjQ0XG5mNzA1MDdhOWNlMWYwMGJhYWMyYjdiNGM2YjA4NzIyMTE1NGVk
+YWRlMDdkYWJkMzUwOWU1ZTIzMTUxNWIzNTVjICAvZ3Vlc3QvaW5pdHJhbWZzLmd6XG4nIHwgIiRCIiBz
+aGEyNTZzdW0gLWMgLSB8fCBleGl0IDIKIiRCIiBta2RpciAiJEQiIHx8IGV4aXQgMgoiJEIiIG1rZmlm
+byAiJEQvaW5wdXQiIHx8IGV4aXQgMgpleGVjIDg8PiIkRC9pbnB1dCIgfHwgZXhpdCAy'  > /run/p0
+/launch09.b64
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '%s' 'CnByaW50ZiAnJXNcbicgJy9wMC9idXN5Ym94IHRpbWVvdXQgLXMg
+VEVSTSAtayA1IDYwMCAvcnVuL3AwL2xkMTYtd29yZDJiNDQgL3J1bi9wMC9iekltYWdlLW1pbmltYWw2
+MTIgL2d1ZXN0L2luaXRyYW1mcy5neiAxMjggMzIwMDAwMDAwMCBuYXRpdmUgLS1tYXgtY2FsbHM9NDQw
+MDAwIC0tcHJvZ3Jlc3M9NDAwMDAwMCAtLXNlcmlhbC1zdGRpbiAtLWNtZGxpbmU9ImNvbnNvbGU9dHR5
+UzAsMTE1MjAwIGVhcmx5cHJpbnRrPXNlcmlhbCx0dHlTMCwxMTUyMDAgbm9rYXNsciBtYXhjcHVzPTEg
+cmRpbml0PS9pbml0IG5vbGFwaWMgbm9hcGljIGFjcGk9b2ZmIGhwZXQ9ZGlzYWJsZSInID4gIiREL2Nv
+bW1hbmQudHh0IgoiJEIiIGNhdCAvcHJvYy91cHRpbWUgPiAiJEQvc3RhcnQiCiIkQiIgdGltZW91dCAt
+cyBURVJNIC1rIDUgNjAwIC9ydW4vcDAvbGQxNi13b3JkMmI0NCAvcnVuL3AwL2J6SW1h'  >> /run/p
+0/launch09.b64
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '%s' 'Z2UtbWluaW1hbDYxMiAvZ3Vlc3QvaW5pdHJhbWZzLmd6IDEyOCAz
+MjAwMDAwMDAwIG5hdGl2ZSAtLW1heC1jYWxscz00NDAwMDAgLS1wcm9ncmVzcz00MDAwMDAwIC0tc2Vy
+aWFsLXN0ZGluIC0tY21kbGluZT0nY29uc29sZT10dHlTMCwxMTUyMDAgZWFybHlwcmludGs9c2VyaWFs
+LHR0eVMwLDExNTIwMCBub2thc2xyIG1heGNwdXM9MSByZGluaXQ9L2luaXQgbm9sYXBpYyBub2FwaWMg
+YWNwaT1vZmYgaHBldD1kaXNhYmxlJyA8ICIkRC9pbnB1dCIgOD4mLSA+ICIkRC9zZXJpYWwubG9nIiAy
+PiAiJEQvcnVubmVyLmxvZyIgJgpwMF9ydW5uZXJfcGlkPSQhCnByaW50ZiAnJXNcbicgIiRwMF9ydW5u
+ZXJfcGlkIiA+ICIkRC9ydW5uZXItcGlkIgp3YWl0ICIkcDBfcnVubmVyX3BpZCIKcDBfcmF3X3N0YXR1
+cz0kPwoiJEIiIGNhdCAvcHJvYy91cHRpbWUgPiAiJEQvZW5kIgpwcmludGYgJyVzXG4n'  >> /run/p
+0/launch09.b64
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf '%s' 'ICIkcDBfcmF3X3N0YXR1cyIgPiAiJEQvcmF3LXN0YXR1cy50bXAi
+CiIkQiIgbXYgIiREL3Jhdy1zdGF0dXMudG1wIiAiJEQvcmF3LXN0YXR1cyIKZXhlYyA4PiYtCnByaW50
+ZiAnU0FNUExFMDlfQ09NUExFVEUgc3RhdHVzPSVzXG4nICIkcDBfcmF3X3N0YXR1cyIKCg=='  >> /r
+un/p0/launch09.b64
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n/p0/busybox base64 -d /run/p0/launch09.b64 > /run/p0/launch09.sh;
+ /p0/busybox wc -c /run/p0/launch09.sh; /p0/busybox sha256sum /run/p0/launch09.s
+h; /p0/busybox sh -n /run/p0/launch09.sh; printf 'SCRIPT09_SYNTAX=%s\n' "$?"
+1501 /run/p0/launch09.sh
+d12551fe0ec86bed954b0f3c9d3d5a6b6b591f521b40460820414b6dfa77372a  /run/p0/launch09.sh
+SCRIPT09_SYNTAX=0
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nprintf 'd12551fe0ec86bed954b0f3c9d3d5a6b6b591f521b40460820414b6df
+a77372a  /run/p0/launch09.sh\n' | /p0/busybox sha256sum -c - && /p0/busybox sh /
+run/p0/launch09.sh &
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n/run/p0/launch09.sh: OK
+/run/p0/bzImage-minimal612: OK
+/run/p0/ld16-word2b44: OK
+/guest/initramfs.gz: OK
+printf '\n__SAMPLE09_READ__\n'; /p0/busybox cat /run/p0/sample-09
+/start /run/p0/sample-09/end /run/p0/sample-09/raw-status; /p0/busybox tail -n 1
+6 /run/p0/sample-09/runner.log; /p0/busybox tail -n 50 /run/p0/sample-09/serial.
+log
+
+__SAMPLE09_READ__
+3757.58 14336.36
+cat: can't open '/run/p0/sample-09/end': No such file or directory
+cat: can't open '/run/p0/sample-09/raw-status': No such file or directory
+native syncs=10000 last_size=268
+progress retired=4005968 calls=641 rip=00000000019658e1
+native syncs=20000 last_size=520
+progress retired=8011856 calls=1130 rip=00000000019659e7
+native syncs=30000 last_size=268
+native syncs=40000 last_size=872
+progress retired=12017744 calls=1619 rip=00000000019658b9
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6nSAMPLE09_COMPLETE status=3
+printf '\n__SAMPLE09_FINAL__\n'; /p0/busybox cat /run/p0/sample-0
+9/start /run/p0/sample-09/end /run/p0/sample-09/raw-status; /p0/busybox tail -n 
+16 /run/p0/sample-09/runner.log; /p0/busybox cat /run/p0/sample-09/serial.log
+
+__SAMPLE09_FINAL__
+3757.58 14336.36
+3768.71 14369.73
+3
+native syncs=10000 last_size=268
+progress retired=4005968 calls=641 rip=00000000019658e1
+native syncs=20000 last_size=520
+progress retired=8011856 calls=1130 rip=00000000019659e7
+native syncs=30000 last_size=268
+native syncs=40000 last_size=872
+progress retired=12017744 calls=1619 rip=00000000019658b9
+native syncs=50000 last_size=108
+native syncs=60000 last_size=228
+native syncs=70000 last_size=504
+native syncs=80000 last_size=80
+native syncs=90000 last_size=232
+stop=guest system call or MSR fault rip=ffffffff816cca95 retired=12876659 opcode=f memory=ffffffff81603eb8 port=03f8 calls=3315 rcx=000000000000001b
+native replay total syncs=91093
+Linux version 6.12.117-skrillex-p0 (exoboot@p0) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Jan 1 00:00:00 UTC 1970
+Command line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable
+CPU: vendor_id 'SkrillexCPU!' unknown, using generic init.
+CPU: Your system may be unstable.
+BIOS-provided physical RAM map:
+BIOS-e820: [mem 0x0000000000000000-0x00000000000fffff] reserved
+BIOS-e820: [mem 0x0000000000100000-0x0000000007ffffff] usable
+printk: legacy bootconsole [earlyser0] enabled
+NX (Execute Disable) protection: active
+APIC: Static calls initialized
+last_pfn = 0x8000 max_arch_pfn = 0x400000000
+x86/PAT: PAT support disabled because CONFIG_X86_PAT is disabled in the kernel.
+x86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  
+[1]+  Done                       printf "d12551fe0ec86bed954b0f3c9d3d5a6b6b591f521b40460820414b6dfa77372a  /run/p0/launch09.sh\n" | /p0/busybox sha256sum -c - && /p0/busybox sh /run/p0/launch09.sh
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n/p0/busybox tar -cf - -C /run/p0 sample-09/command.txt sample-09/
+start sample-09/end sample-09/raw-status sample-09/runner-pid sample-09/runner.l
+og sample-09/serial.log launch09.sh xfer-cab492-word-v2/dd.log | /p0/busybox gzi
+p -c > /run/p0/sample-09.tgz; printf '\n__P0_S09_ARCHIVE_BEGIN__\n'; /p0/busybox
+ base64 /run/p0/sample-09.tgz; printf '__P0_S09_ARCHIVE_END__\n'; /p0/busybox sh
+a256sum /run/p0/sample-09.tgz; /p0/busybox wc -c /run/p0/sample-09.tgz
+
+__P0_S09_ARCHIVE_BEGIN__
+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
+Kry3VqcC24+zou3QoUOHDt+CfwCT+W8+ADAAAA==
+__P0_S09_ARCHIVE_END__
+05a59bce842ee9d6b45f4f8e299f5c1451eb44b9f06491ea996d6b6fcf6be28c  /run/p0/sample-09.tgz
+1681 /run/p0/sample-09.tgz
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n

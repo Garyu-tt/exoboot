@@ -1,0 +1,108 @@
+{
+  "schema": "exoboot.p0.regular-archive-index.v1",
+  "archive": "musl-repro-evidence.tgz",
+  "archive_identity": {
+    "bytes": 103643,
+    "sha256": "0b1580c776641f4f31cc1bb9f8857b0e89a450fc1a2770ef65a2fcc106ed1cfa"
+  },
+  "regular_members": {
+    "applet_tables.h": {
+      "bytes": 1025,
+      "sha256": "a7161ac39c765135643cd5b5affb6b200b970a69080feaa9b201e3bb9127f1e3"
+    },
+    "bin/bzip2": {
+      "bytes": 140,
+      "sha256": "68aba57a6e7f29ca838cda8034f28f113ab87f50638bf221001ef696b1f6d158"
+    },
+    "bin/musl-cc-uapi": {
+      "bytes": 236,
+      "sha256": "c762bc3199c900b1378ac16c2540086880afd62b7d1b74cc8588aeb7a00a4785"
+    },
+    "build-minimal-musl-shell.py": {
+      "bytes": 13357,
+      "sha256": "34500dc67f79caa52dd6afbf626108c1acf8bd37ab37880f45b2ca730723a4be"
+    },
+    "build-result.json": {
+      "bytes": 10472,
+      "sha256": "0ef04a4ffd12ab68bb1619061f5c44476a130171989c2197ad6c8cf2e73c27d8"
+    },
+    "busybox-allnoconfig.log": {
+      "bytes": 49461,
+      "sha256": "0d99a2bf069847b8a1cd5a83f55f40542702e2c838398138632765b234273fa7"
+    },
+    "busybox-build.log": {
+      "bytes": 175,
+      "sha256": "83345cccaff7d4757be6439329b7a44279bb6c24db431b7becf939a78edbb58a"
+    },
+    "busybox-host-smoke.log": {
+      "bytes": 27,
+      "sha256": "bd098243fbd7e9de5201f77df52815848d09e82b9b4e1275d70618940b3132aa"
+    },
+    "busybox-miniconfig": {
+      "bytes": 700,
+      "sha256": "07e7225413532236ddee6051d95486fe4c143ef407c18d949a6ae8f993a8286f"
+    },
+    "busybox-oldconfig.log": {
+      "bytes": 23822,
+      "sha256": "12e1449bb74f846ca2489a12c6cd99e41a0c250e8abbb3934915f7310de2e20e"
+    },
+    "busybox-readelf.log": {
+      "bytes": 2238,
+      "sha256": "d4a898cc3d2dca7518e520f0f58b828a61ae79b5cb0ffe9e8475840f08d45799"
+    },
+    "busybox.config": {
+      "bytes": 38207,
+      "sha256": "38b0180ddb8e2fde8df202f3403fde19630ddeb7f62412c9f8277c7aa1d41a31"
+    },
+    "evidence-files.json": {
+      "bytes": 2914,
+      "sha256": "5c9e6f586dc45b42cfd399e571a6d821e9655c901897341d5f84e84a2b070ee1"
+    },
+    "image-build.log": {
+      "bytes": 190,
+      "sha256": "de7dfd591916d517e8a41ddff5fb373600a3fdf6277287ef1dff45862b88b4ec"
+    },
+    "initramfs/manifest.json": {
+      "bytes": 6826,
+      "sha256": "df04866608ad42c67f5381b60cd2d0416a556efd6db882dbc2504df8d2b1d428"
+    },
+    "kernel-uapi-manifest.json": {
+      "bytes": 82424,
+      "sha256": "4734fdb9f3607e046737e62fbf63ca7ac5fbcef21a25837c5bb8913b1e0b3321"
+    },
+    "launch.json": {
+      "bytes": 2485,
+      "sha256": "7edcd717ade1444eaddd57de38583849f8f0ee74dfd9d3b63b3c589aab81a944"
+    },
+    "musl-build.log": {
+      "bytes": 1388558,
+      "sha256": "e3dec8a6751f3c0cde1ab702309eac4f9c1d78c758f3472024b813966261c818"
+    },
+    "musl-configure.log": {
+      "bytes": 3821,
+      "sha256": "6e2376a1def1b14e53edf456eaaffcb097340d2f9965b7c4608844f529fd5031"
+    },
+    "musl-stage.log": {
+      "bytes": 38232,
+      "sha256": "a1459e142431ad1e69dfb050d03f306d109b1a2ae831a3bc3c0a9e30d89d1d61"
+    },
+    "musl.config.mak": {
+      "bytes": 2298,
+      "sha256": "7007376a447a7aecfd58d89152106f47f6f0738a939b3875508b249f0cd452cb"
+    },
+    "original-inputs-unchanged.json": {
+      "bytes": 2000,
+      "sha256": "86a1458997be268b4d642178a16daebfa93d37d22b349b1019f3ba8cc398d07f"
+    },
+    "original/host-validation-and-image.json": {
+      "bytes": 2135,
+      "sha256": "d5cc0d45b572cbd9e0b38958c6af1be0d214109b71d1e5bf48725f56b074054b"
+    }
+  },
+  "member_count": 23,
+  "all_member_bytes_equal_author_extracted_copy": true,
+  "all_22_author_manifest_entries_verified": true,
+  "all_nine_build_steps_zero_and_log_hashes_verified": true,
+  "special_files_extracted": false,
+  "qualification": "Complete logs remain in the exact archive; selected small receipts are duplicated under receipts/ for reading. No program from this evidence archive was executed during import."
+}

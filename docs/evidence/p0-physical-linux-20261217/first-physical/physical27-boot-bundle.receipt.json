@@ -1,0 +1,23 @@
+{
+  "schema": "physical27-boot-bundle-receipt-v1",
+  "created_utc": "2026-12-18T03:21:03.237541+00:00",
+  "archive": "physical27-boot-bundle.tar.gz",
+  "bytes": 3196330,
+  "sha256": "5a2b8d07659cde1343fe5a417397d5fd90c48b3c8db702dcbf18337748568eb1",
+  "tar_bytes": 4055040,
+  "tar_sha256": "a95d43f9589e8fb3ff9f5b941aa5f858dbb79c2c098f6ab0f767c344eb9d5e34",
+  "manifest_sha256": "b9fe108e80f84c7c95ecd87c32f6880930160cf27bd750ae14e3471b6a79a2df",
+  "file_count": 39,
+  "files_total_bytes": 4021867,
+  "payload_total_bytes": 2213535,
+  "source_commit": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+  "source_tree": "3503f5a647ef346e73b9ddd15f6d0115e3b50fb0",
+  "full_source_included": true,
+  "same_content_two_packings_equal": true,
+  "all_archive_file_bytes_equal_directory": true,
+  "sha256sums_all_pass": true,
+  "physical_actions_performed": false,
+  "physical_acceptance_status": "ROOT_OBSERVED_PROOF_REVIEW_PENDING",
+  "cross_toolchain_byte_identity_claimed": false,
+  "independent_bundle_review": "pending"
+}

@@ -1,0 +1,10 @@
+/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/variant-abc756f/source.bundle is okay
+The bundle contains this ref:
+abc756f2642b9b17833f42e026b79b2e00593091 HEAD
+The bundle requires this ref:
+1cebe8407e3f1204cdeeb6f814ac36cb652c5bdc 
+The bundle uses this hash algorithm: sha1
+From /srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/variant-abc756f/source.bundle
+ * branch            HEAD       -> FETCH_HEAD
+Preparing worktree (detached HEAD abc756f)
+HEAD is now at abc756f diag: report bounded RAM operands after unsupported stop

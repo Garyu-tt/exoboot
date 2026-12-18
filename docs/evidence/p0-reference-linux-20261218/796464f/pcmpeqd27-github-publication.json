@@ -1,0 +1,206 @@
+{
+  "schema": "p0-github-exact-tree-publication-v1",
+  "repository": "Garyu-tt/skrillex",
+  "local_sha": "796464fae024c06d781b269788fbcca54792622e",
+  "remote_sha": "4bc036c889938c3a5ec9628d3bb9ba8c9d6b86c7",
+  "tree": "d873f62d6b95d0ba05a62407930daf08f9f1c338",
+  "local_parent": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+  "remote_parent": "e1bda71c0515d03f6f1f3f421e4a15189058e3b3",
+  "parent_tree": "3503f5a647ef346e73b9ddd15f6d0115e3b50fb0",
+  "local_author": {
+    "name": "Codex",
+    "date": "2026-12-18T05:01:18+02:00"
+  },
+  "local_committer": {
+    "name": "Codex",
+    "date": "2026-12-18T05:01:18+02:00"
+  },
+  "local_message": "x64: support observed PCMPEQD initialization and MOVHPS sort",
+  "remote_author": {
+    "name": "Garyu-tt",
+    "date": "2026-12-18T03:02:00Z"
+  },
+  "remote_committer": {
+    "name": "Garyu-tt",
+    "date": "2026-12-18T03:02:00Z"
+  },
+  "remote_message": "x64: support observed PCMPEQD initialization and MOVHPS sort\n\nExact-tree API publication of independently reviewed local source 796464fae024c06d781b269788fbcca54792622e.\nLocal parent 19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8 maps to remote parent e1bda71c0515d03f6f1f3f421e4a15189058e3b3; parent trees are identical.\nComplete source/evidence tree: d873f62d6b95d0ba05a62407930daf08f9f1c338.\nGitHub-generated commit metadata differs from the original local commit. The reviewed source adds diagnostic register PCMPEQD and memory MOVHPS for the pinned startup initializer/sort path. Host-positive and unchanged-baseline-negative results are retained; physical predecessor S26 is distinguished from the pending candidate Switch run. No init-body, guest-shell or uname success is asserted.",
+  "metadata_variation": "GitHub API generated author/committer metadata and mapped parent cause a different commit SHA; all source/evidence tree bytes are identical.",
+  "verification": {
+    "blob_count": 15,
+    "all_blobs_match_git_sha": true,
+    "complete_tree_matches": true,
+    "local_and_remote_parent_trees_match": true,
+    "remote_commit_tree_and_parent_readback_match": true,
+    "review": {
+      "approved": true,
+      "baseline": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+      "physical_predecessor": {
+        "sample": 26,
+        "archive_sha256": "293dee4a37047d5151d039071fe983e97d22cd7ed577f0e00bf5344ba546a367",
+        "runner_sha256": "69803138e52e2562a5a7d50f210f59f8cec3c6a9bac2e9c9cdd79d1a32c6007b",
+        "rip": "0x45b2ba",
+        "retired": 121426998
+      },
+      "scope": "Only diagnostic register PCMPEQD and memory MOVHPS m64 directly reachable in pinned PT_LOAD sorting path.",
+      "independent_checks": {
+        "dword_equality_full_lane_result_and_alias": true,
+        "movhps_exact8_byte_read_preserve_low64": true,
+        "prefix_default_systemless_guards": true,
+        "control_fault_precedence": true,
+        "noncanonical_fail_closed_preserved": true,
+        "full_source_stage_before_xmm_commit": true,
+        "all_captured_physical_state_matches": true,
+        "synthetic_state_qualified": true,
+        "positive_binaries_rerun": 2,
+        "unchanged_baseline_files": 81,
+        "old_negative_compiled": true,
+        "old_negative_status": 5,
+        "old_negative_retired": 0,
+        "old_negative_rip": "0x45b2ba",
+        "pinned_program_headers_decoded": 11,
+        "derived_pt_load_records_verified": 4,
+        "gnu_eh_frame_absent": true,
+        "full_sort_fixture_matches_pinned_code": true
+      },
+      "test_sha256": "dd7765fb71a35baf6855ce21184cb775558ac0c799f4fc26356a0ce8f3708829",
+      "fixture_header_sha256": "088fb65040441940d05dfea629a8e4df676eeb81d2dcbfdb8aaf65c107b6d5fb",
+      "exact_continuation_instructions": 3,
+      "complete_sort_calls": 72,
+      "sort_fixture_bytes": 157,
+      "host_tests_do_not_claim_candidate_physical_success": true
+    }
+  },
+  "files": [
+    {
+      "path": "Makefile",
+      "sha": "c1a36b644671c7935fdb22a6c24d45629b67d24a",
+      "bytes": 65501,
+      "sha256": "57a0cac7decbbd8154c61bb97b39b0f407db4a3647d05b2ac24e218b4a524d2c",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s26-pcmpeqd/README.md",
+      "sha": "3a9bf0a245f140c3455778eeec76638dc8916e0c",
+      "bytes": 6948,
+      "sha256": "1dc707a9653cad41f7cbbab0a26afaf8064c0c06e6811454dbba15c3ca2b42eb",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s26-pcmpeqd/candidate.json",
+      "sha": "9598fe7242a632c95774692107053a08d0234e28",
+      "bytes": 1263,
+      "sha256": "ef144fc12c82a15ba4daed2bb5ed5ff55b382debb38914a139c202e10d587714",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s26-pcmpeqd/candidate.log",
+      "sha": "58eb00bc453650740198e91c2583bf501c843049",
+      "bytes": 1169,
+      "sha256": "c302732e1cbb860aac46e357facf3608942ad1f7ae957adbbec31029ac97bc8d",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s26-pcmpeqd/captured-inputs.json",
+      "sha": "b9ddaf9a245cace1d1ee7ed644cb7b6f48ec14c1",
+      "bytes": 3765,
+      "sha256": "2acf0b01711aa194f958a37290f36cfaef69a1d2fd8ad4e2354749bd9fe3f86f",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s26-pcmpeqd/old-negative.json",
+      "sha": "12d1669421ad067d52938d1d7f8471bcc1501276",
+      "bytes": 2750,
+      "sha256": "0092c2d713961a5570168c606d5f4d83361b387562f677549b6a7bbae1e67482",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s26-pcmpeqd/old-negative.log",
+      "sha": "6e6b19378698026ce94f47f72b3bb42bd4bfd4a8",
+      "bytes": 281,
+      "sha256": "bed98a9093f9af747edc7b9ed51ba7a4a7c11b31fdd12efa258f7e1251155259",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s26-pcmpeqd/physical-stop.log",
+      "sha": "17891611af905fd5b8acecd4ddf9abe4423d6967",
+      "bytes": 1698,
+      "sha256": "c85cac3b352eb8b8e50fed13d87d4ec8ddc34188473417269b3ebb3dfa556115",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s26-pcmpeqd/pinned-helpers.txt",
+      "sha": "b3794bdf094e52f464cd2359335929d28cb11cf6",
+      "bytes": 9603,
+      "sha256": "67ae7ee14b26d1eae50f8c9f9fc2ab492468c8e4598011489d8362ea146c98a9",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s26-pcmpeqd/pinned-initializer.txt",
+      "sha": "808e26766b77423d839cc468dc9a0fdfe245e632",
+      "bytes": 5068,
+      "sha256": "1ee12dadf6c5710bbe827a04aae97f8351380844f3e4c969e8dc7502e4eb34dd",
+      "verified": true
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s26-pcmpeqd/pinned-program-headers.json",
+      "sha": "388235dc70c36512702b35a22090817f28fbdc66",
+      "bytes": 4240,
+      "sha256": "835fb708216449c0a4f6de3f1fab63a453559a3981786df2f8c1ad55c56a5d9c",
+      "verified": true
+    },
+    {
+      "path": "source/x64_lift.c",
+      "sha": "fa80c7d19813dd17b2570804013b006c8dc7802a",
+      "bytes": 129929,
+      "sha256": "1879c110390e29b9405dc779d440efd1e5500a805bae9c6321dc6c74d0d27cc4",
+      "verified": true
+    },
+    {
+      "path": "source/x64_lift_internal.h",
+      "sha": "95a52889f1e1215ff75bff3ad2747cb895bc8b4c",
+      "bytes": 5302,
+      "sha256": "dea9592fd16d89652ba72e021eb69a130c999683e8dfdb205a7f85d8b818f68a",
+      "verified": true
+    },
+    {
+      "path": "source/x64_run.c",
+      "sha": "c81ba792de3b170b808350721a30308ddd38c0eb",
+      "bytes": 158654,
+      "sha256": "836f38eec479389331ed637bb32dd592c098bce035c2e78bdcd9e39aa96c1a7c",
+      "verified": true
+    },
+    {
+      "path": "tests/x64_system_sse_move_regression.c",
+      "sha": "610ba94e283be904755bf71bc48fd8e7f9eb1926",
+      "bytes": 116059,
+      "sha256": "dd7765fb71a35baf6855ce21184cb775558ac0c799f4fc26356a0ce8f3708829",
+      "verified": true
+    }
+  ],
+  "ref_update": {
+    "branch": "p0/physical-linux-shell-20261217",
+    "expected_sha": "e1bda71c0515d03f6f1f3f421e4a15189058e3b3",
+    "lease_observed_at": "2026-12-18T03:02:05.736Z",
+    "force": false,
+    "requested_sha": "4bc036c889938c3a5ec9628d3bb9ba8c9d6b86c7",
+    "result": {
+      "success": true
+    },
+    "updated_at": "2026-12-18T03:02:07.144Z"
+  },
+  "readback": {
+    "observed_at": "2026-12-18T03:02:15.178Z",
+    "ref": "refs/heads/p0/physical-linux-shell-20261217",
+    "ref_sha": "4bc036c889938c3a5ec9628d3bb9ba8c9d6b86c7",
+    "pull_request": {
+      "number": 1668,
+      "url": "https://github.com/Garyu-tt/skrillex/pull/1668",
+      "head_sha": "4bc036c889938c3a5ec9628d3bb9ba8c9d6b86c7",
+      "head_ref": "p0/physical-linux-shell-20261217",
+      "draft": true,
+      "state": "open"
+    }
+  },
+  "scope": "Only authorized P0 branch advanced without force. No PR comments, default-branch changes, worktree edits or physical hardware actions. Candidate host checks do not claim new physical acceptance."
+}

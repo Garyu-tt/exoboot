@@ -1,0 +1,29 @@
+{
+  "schema": "p0-framebuffer-capture-verification-v1",
+  "sample": 27,
+  "archive_bytes": 46141,
+  "archive_sha256": "162c8b499677aab66af4fd65d9afec36cd9f5f0dc33dbf91203d95ba304cb25f",
+  "pixels_bytes": 3686400,
+  "pixels_sha256": "aa698eb97a2480b029daa8df50045f888da500595d872a2d609e196b4e9b7171",
+  "landscape_png_sha256": "0a590887e3825106a8eab57442bfb9a60a7a5282e972b68f4e64c6a107306677",
+  "transform": "Lossless BGRA to RGB and rotate270 degrees; no text synthesis, overlays or cropping.",
+  "chunks": 6,
+  "chunk_max_bytes": 8192,
+  "observed_text": [
+    "Run /init as init process",
+    "Skrillex P0 RAM shell; type commands after the prompt.",
+    "P0-BEGIN:9614b411172563a1d28168120ea2464b",
+    "x86_64",
+    "6.12.117-skrillex-p0",
+    "P0-ARITH:346",
+    "P0-END:9614b411172563a1d28168120ea2464b",
+    "skrillex-p0# "
+  ],
+  "host_display_state": {
+    "fb0_state": 0,
+    "active_vt": "tty1",
+    "actual_brightness": 150,
+    "bl_power": 0
+  },
+  "qualification": "Read-only framebuffer capture on physical Switch, with active display state and backlight readbacks. No optical photograph was obtained. Guest serial was relayed unchanged through the ARM host fbcon; trailing fbmem ioctl diagnostics originate from the host capture."
+}

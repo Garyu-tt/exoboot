@@ -47,10 +47,11 @@ int main(void)
     assert(!linux_direct14_asset_by_id(4));
     for (uint32_t good = 0; good <= 1; ++good)
         for (uint32_t trial = 0; trial <= 2; ++trial)
-            for (uint32_t marker = 0xa0; marker <= 0xa1; ++marker)
-                assert(linux_direct14_asset_trial_allowed(good, trial,
-                    marker) ==
+            for (uint32_t marker = 0xa0; marker <= 0xa1; ++marker) {
+                const struct ab_state handoff = {.good = good, .trial = trial};
+                assert(linux_direct14_asset_trial_allowed(&handoff, marker) ==
                     (good == 1 && trial == 0 && marker == 0xa0));
+            }
 
     struct linux_direct14_asset_session s;
     linux_direct14_asset_session_init(&s);

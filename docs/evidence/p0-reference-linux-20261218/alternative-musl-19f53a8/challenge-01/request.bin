@@ -1,0 +1,1 @@
+printf '\n__P0_ALT_BEGIN_%s__\n' 'a819fa154b1adb52'; uname -m; uname -r; printf 'ARITH=%s\n' "$((173+173))"; printf '__P0_ALT_END_%s__\n' 'a819fa154b1adb52'

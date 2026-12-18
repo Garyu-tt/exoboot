@@ -1,0 +1,6 @@
+# Preserve exact hosted-reference receipts and guest UART CRLF bytes.
+*.json -text
+*.log -text -whitespace
+*.py -text
+*.serial -text -whitespace
+*.bin binary

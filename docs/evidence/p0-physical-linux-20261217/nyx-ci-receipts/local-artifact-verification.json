@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "ledger": {
+    "bytes": 35950,
+    "sha256": "d93d5e576f322ff13081b15c721d0878fecff27242cf2a7f15fac22145e081aa"
+  },
+  "checks": [
+    {
+      "config": "profile14-diagnostic",
+      "run": 1,
+      "log_bytes_and_sha_match": true,
+      "warnings": 23,
+      "same_historical_warning_set_after_line_and_output_path_normalization": true,
+      "errors": 0,
+      "raw_CR_count": 1,
+      "normalized_text_sha256": "ff3ffa103c4d4343c3224f1018012a3e16b0d0bbbbac81ddbdb70e4a41fc9a52"
+    },
+    {
+      "config": "profile14-diagnostic",
+      "run": 2,
+      "log_bytes_and_sha_match": true,
+      "warnings": 23,
+      "same_historical_warning_set_after_line_and_output_path_normalization": true,
+      "errors": 0,
+      "raw_CR_count": 1,
+      "normalized_text_sha256": "63f7c04ea97fc732e617e2baec8d61d1ca85d337c5d49a21756078231122b309"
+    },
+    {
+      "config": "profile14-cache-v3",
+      "run": 1,
+      "log_bytes_and_sha_match": true,
+      "warnings": 23,
+      "same_historical_warning_set_after_line_and_output_path_normalization": true,
+      "errors": 0,
+      "raw_CR_count": 1,
+      "normalized_text_sha256": "64f364f8e4956e3dda55d4a124718571515f960fe76ef498e4967952bad8e4a6"
+    },
+    {
+      "config": "profile14-cache-v3",
+      "run": 2,
+      "log_bytes_and_sha_match": true,
+      "warnings": 23,
+      "same_historical_warning_set_after_line_and_output_path_normalization": true,
+      "errors": 0,
+      "raw_CR_count": 1,
+      "normalized_text_sha256": "4bdb36d6f9794121fdcc39a1f01f366c9667f4523c124453a51e89eda1196bb9"
+    }
+  ],
+  "transport_note": "Initial text-mode log import normalized compiler progress CR bytes and failed SHA checks before tests/commit; exact raw logs were then transferred by base64 and verified against server ledger. This is a receipt transport correction, not a build retry.",
+  "hardware": "not-run",
+  "deployment": "not-run"
+}

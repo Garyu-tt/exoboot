@@ -1,0 +1,101 @@
+{
+  "schema": "exoboot.p0.sample-archive-index.v1",
+  "archive": {
+    "bytes": 2374,
+    "sha256": "5a4bf1bce4f6d47d07044cc466af89ca24af9db55ec4cfcf40109bbbbf546cd1"
+  },
+  "gzip_crc_validated": true,
+  "directories": [
+    "sample-04",
+    "sample-05",
+    "sample-06"
+  ],
+  "regular_members": [
+    {
+      "name": "sample-04/end",
+      "bytes": 16,
+      "sha256": "bd11c228ad1a38e766b112b239991a91b15c54c5d66baac1da314c2cdce2398d"
+    },
+    {
+      "name": "sample-04/raw-status",
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    {
+      "name": "sample-04/runner.log",
+      "bytes": 7145,
+      "sha256": "7f36ae8be14f857ef53b7df74593b8b97003b292469c688f511ddc6c8dbd1dcd"
+    },
+    {
+      "name": "sample-04/serial.log",
+      "bytes": 45,
+      "sha256": "cfa9cadb286d9685f2b9112e22ece9ac3c275a99ff994b01e3cb1e30875b6e39"
+    },
+    {
+      "name": "sample-04/start",
+      "bytes": 16,
+      "sha256": "4c8a45b362c29ce74fc51f944baf55c3f0261c26eebb1fc439b45b6ed62e0f2e"
+    },
+    {
+      "name": "sample-05/end",
+      "bytes": 16,
+      "sha256": "e6d117d730a7a1977931507b17bfc7cb5e233e701871a9bf1c287ef440cf0386"
+    },
+    {
+      "name": "sample-05/raw-status",
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    {
+      "name": "sample-05/runner.log",
+      "bytes": 7145,
+      "sha256": "7f36ae8be14f857ef53b7df74593b8b97003b292469c688f511ddc6c8dbd1dcd"
+    },
+    {
+      "name": "sample-05/serial.log",
+      "bytes": 45,
+      "sha256": "cfa9cadb286d9685f2b9112e22ece9ac3c275a99ff994b01e3cb1e30875b6e39"
+    },
+    {
+      "name": "sample-05/start",
+      "bytes": 16,
+      "sha256": "c577d387eb7e0a1d7406e2fd58707e912dac4ff7a429b4b21c339286987eb70b"
+    },
+    {
+      "name": "sample-06/end",
+      "bytes": 16,
+      "sha256": "507470c11f629ab160bc1c1e8e18e54e726f1546ef4076b148c60e511f0368ec"
+    },
+    {
+      "name": "sample-06/raw-status",
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    {
+      "name": "sample-06/runner.log",
+      "bytes": 7647,
+      "sha256": "fa5418797b67769c4c965e5e47afaf00998f02fa5e042fd4bf96afc2c3bc3cbb"
+    },
+    {
+      "name": "sample-06/serial.log",
+      "bytes": 45,
+      "sha256": "cfa9cadb286d9685f2b9112e22ece9ac3c275a99ff994b01e3cb1e30875b6e39"
+    },
+    {
+      "name": "sample-06/start",
+      "bytes": 16,
+      "sha256": "e8baa5dc1cfa07b97ce38cf5612aa3445185a06865b498dc76e4e13ea434b4ad"
+    },
+    {
+      "name": "xfer-cab492-ref366-v2/dd.log",
+      "bytes": 41,
+      "sha256": "8cb5be00ec56f4019c7d71c700a24d51331985e90f6af4cd18faf77bb96995cf"
+    },
+    {
+      "name": "xfer-cab492-2way366-v1/dd.log",
+      "bytes": 41,
+      "sha256": "a10e5caf7b719324c2a0c7b6992148762e179e9a6579c8c057caff7374e0bea8"
+    }
+  ],
+  "qualification": "Full physical runtime logs, status and two dd transfer logs; no symlink or unsafe-path members."
+}

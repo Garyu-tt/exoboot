@@ -35,6 +35,7 @@ on:
       - 'tests/test_linux_direct14_diagnostic_source.py'
       - 'tests/test_meapi_linux_direct14_cache_v3.py'
       - 'tests/test_linux_direct14_cache_v3_source.py'
+      - 'tests/test_linux_direct14_trial.py'
       - 'tools/exoboot/meapi_admin.py'
   pull_request:
     paths:
@@ -71,6 +72,7 @@ on:
       - 'tests/test_linux_direct14_diagnostic_source.py'
       - 'tests/test_meapi_linux_direct14_cache_v3.py'
       - 'tests/test_linux_direct14_cache_v3_source.py'
+      - 'tests/test_linux_direct14_trial.py'
       - 'tools/exoboot/meapi_admin.py'
 permissions:
   contents: read
@@ -111,6 +113,7 @@ jobs:
             tests.test_linux_direct14_diagnostic_source \
             tests.test_meapi_linux_direct14_cache_v3 \
             tests.test_linux_direct14_cache_v3_source -v
+          python3 -B -m unittest tests.test_linux_direct14_trial -v
       - name: GCC and Clang sanitizers
         shell: bash
         run: |
@@ -168,7 +171,7 @@ jobs:
           test -s build/r228-profile14-receipt/PROFILE14_LINK.txt
           sha256sum output/nyx.bin
           test "$(sha256sum output/nyx.bin | cut -d' ' -f1)" = \
-            8373cfa4c8c93473b12749841b4ad5928230bbec4b82ced6b476b4db6138f486
+            db7bd5247d5640fa7db76dfad9814c69cff21f122e0db981157441e3da55d0d3
       - name: Link isolated profile14 diagnostic v2 image
         shell: bash
         run: |
@@ -188,7 +191,7 @@ jobs:
             printf 'management_version=2\ntimeout_ms=600000\nfan_duty=235\nthermal_limit_c=70\n'
           } > build/r228-profile14-receipt/PROFILE14_DIAGNOSTIC_LINK.txt
           test "$(sha256sum output/nyx.bin | cut -d' ' -f1)" = \
-            fec4de15beeae105c16459db2f1152e05bf614128a0474f17bbcebeeea626a78
+            b745d7eaa312d16a0ea8a19ea349f358aec664510e117cc0d2a708f755dc06de
       - name: Link isolated profile14 cache MMU v3 image
         shell: bash
         run: |
@@ -207,9 +210,9 @@ jobs:
             grep -E 'R_ARM_CALL[[:space:]]+tmp451_get_soc_temp_checked$'
           nyx_bytes="$(stat -c %s output/nyx.bin)"
           nyx_sha="$(sha256sum output/nyx.bin | cut -d' ' -f1)"
-          test "$nyx_bytes" = 824957
+          test "$nyx_bytes" = 824965
           test "$nyx_sha" = \
-            6fe356936f1dc18f9ab0fb2dc14309854d370a0a6f7b231d9ef2db1c62f702c2
+            9a77de0020653ae16886865e36d6758a723576443de5b25d4541a61b9393aca8
           {
             printf 'management_version=3\n'
             printf 'runtime_path=skrillex/linux-direct-elf4-cache-v31.bin\n'

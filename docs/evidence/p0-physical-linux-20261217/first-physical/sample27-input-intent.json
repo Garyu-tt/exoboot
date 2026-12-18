@@ -1,0 +1,10 @@
+{
+  "sample": 27,
+  "nonce": "9614b411172563a1d28168120ea2464b",
+  "observed_prompt_bytes": 5337,
+  "generated_utc": "2026-12-18T03:14:30.715590+00:00",
+  "source": "physical COM3 sample27 actual init banner and prompt observed",
+  "runtime_source": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+  "runtime_sha256": "7b60e42f90de5e1383891d59a32bc30f8c9f8ce1da7525da353ad88228f9117d",
+  "initrd_sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08"
+}

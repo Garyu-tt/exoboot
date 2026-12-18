@@ -1,0 +1,10 @@
+/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/variant-84663f7/source.bundle is okay
+The bundle contains this ref:
+84663f7f7035756de939ad434261ad41e9c4d1b2 HEAD
+The bundle requires this ref:
+e4d1e19e37df77f501d615cb795ee9dd4d0c847a 
+The bundle uses this hash algorithm: sha1
+From /srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/variant-84663f7/source.bundle
+ * branch            HEAD       -> FETCH_HEAD
+Preparing worktree (detached HEAD 84663f7)
+HEAD is now at 84663f7 diag: handle observed MOVUPS load in 64-byte copy

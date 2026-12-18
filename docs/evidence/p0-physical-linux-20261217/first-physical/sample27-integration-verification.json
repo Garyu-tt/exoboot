@@ -1,0 +1,45 @@
+{
+  "schema": "exoboot.p0.physical-live-integration.v1",
+  "physical_sample": "27",
+  "source_commit": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+  "runtime_sha256": "7b60e42f90de5e1383891d59a32bc30f8c9f8ce1da7525da353ad88228f9117d",
+  "launch_script_sha256": "5b53dcda4b1bd1bb92f22520e5539c217649cc6012b4cf57c8ca7da587c72043",
+  "launcher_matches_archive_and_all_three_driver_hash_gates_pass": true,
+  "live_cumulative_capture": {
+    "bytes": 795841,
+    "sha256": "53751055e0f9b5299de38ece1a1f6ad5072539b17426859c7b93ffadc485887f"
+  },
+  "previous_cumulative_bytes": 661971,
+  "previous_prefix_unchanged": true,
+  "framebuffer_six_chunks_and_live_archive_three_chunks_reconstructed_from_actual_raw": true,
+  "actual_helper_identity_hash_and_syntax_pass_in_raw": true,
+  "exact_single_helper_status_zero_result_in_raw": true,
+  "response_parser_matches_root_receipt": true,
+  "command_bytes": 181,
+  "response": {
+    "bytes": 5662,
+    "sha256": "cc22e940e450bf28ae9cb718fec291181a6110d392b3cd065c7bb27732a7cad6"
+  },
+  "display_relay_command_observed": "timeout -s TERM -k 2 605 tail -n +1 -f sample-27/serial.log > /dev/tty0",
+  "framebuffer_pixels": {
+    "bytes": 3686400,
+    "sha256": "aa698eb97a2480b029daa8df50045f888da500595d872a2d609e196b4e9b7171"
+  },
+  "nonzero_pixel_bytes": 185814,
+  "decoded_png_pixel_and_file_byte_equivalence_verified": true,
+  "framebuffer_capture_interval_uptime": [
+    "16503.353030995",
+    "16503.367342349"
+  ],
+  "live_export_snapshot_uptime": 16624.01,
+  "capture_precedes_live_export_snapshot": true,
+  "actual_display_state": {
+    "fb0_state": 0,
+    "active_vt": "tty1",
+    "brightness": 150,
+    "bl_power": 0
+  },
+  "independent_optical_panel_observation": false,
+  "final_raw_status_in_live_archive": false,
+  "qualification": "Verified raw physical host/runtime identity, init body, one echo-distinct interactive response and real active framebuffer content. The later export snapshot is not the first response time. Captured pixel memory/readbacks are not an optical photograph; final bounded termination is recorded separately."
+}

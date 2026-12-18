@@ -1,0 +1,118 @@
+{
+  "schema": "skrillex.p0.github-publication.v1",
+  "purpose": "Publish independently reviewed MOVQ/PAND continuation after physical sample S16.",
+  "repository": "Garyu-tt/skrillex",
+  "branch": "p0/physical-linux-shell-20261217",
+  "pull_request": "https://github.com/Garyu-tt/skrillex/pull/1668",
+  "local_reviewed_commit": "c0dad320588feb8ad0da7548874ec7b2ea5f3cca",
+  "remote_commit": "db80144d491ccd9e03de6dd836409e915a1eed57",
+  "remote_commit_url": "https://github.com/Garyu-tt/skrillex/commit/db80144d491ccd9e03de6dd836409e915a1eed57",
+  "tree": "9071a4318d97073df7cc5f7f1f66112b4de4f7fe",
+  "expected_tree": "9071a4318d97073df7cc5f7f1f66112b4de4f7fe",
+  "parent_commits": [
+    "e67a790f87ec889e8b3ef2ed926f8e681944cfe7"
+  ],
+  "parent_equivalence": {
+    "local_parent": "b968aae95737ee6e4b2eea0c8d3a826513d2e1b6",
+    "remote_parent": "e67a790f87ec889e8b3ef2ed926f8e681944cfe7",
+    "identical_tree": "4644dd3d7d134a43effe4034482dbf9cc95439ee"
+  },
+  "local_author": {
+    "name": "Codex",
+    "git_timestamp": 1797555891,
+    "git_timezone": "+0200"
+  },
+  "remote_author": {
+    "name": "Garyu-tt",
+    "date": "2026-12-18T01:05:46Z"
+  },
+  "remote_committer": {
+    "name": "Garyu-tt",
+    "date": "2026-12-18T01:05:46Z"
+  },
+  "method": "GitHub plugin create_blob -> create_tree -> create_commit -> update_ref; no TLS verification was disabled.",
+  "metadata_note": "GitHub create_commit does not expose author/committer/date inputs. The remote commit differs in metadata/message and parent commit ID, but the complete tree is identical and the mapped parent trees are identical. The remote message records original local build provenance.",
+  "blob_count_verified": 10,
+  "blobs": [
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s16-movq/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e5cf33583d15eb2fc50ccb03dfaf595add92b299"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s16-movq/candidate.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "541b1f0e35708cd9d1691670f43bf29f0b14440b"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s16-movq/candidate.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b287dcf18bb7ab9a4a4f857b2dcfbadb6c35b380"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s16-movq/old-negative.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "54e5145479a557814fcdaf5187a8cf66e00c7626"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s16-movq/old-negative.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "11661cf097c07c7866d95259cd9ada498a31c361"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-shell-20261217/s16-movq/pinned-busybox-neighbors.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "efc702e9bf1f25c7745f545e8256f792da40e580"
+    },
+    {
+      "path": "source/x64_lift.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed073c90192237d28b62519b9be5a9c303f55356"
+    },
+    {
+      "path": "source/x64_lift_internal.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6e1b24caa0fe383adceee55a5f33b41f85da444c"
+    },
+    {
+      "path": "source/x64_run.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "42720bcfd39ff4d8c38bfc2a141a1d61918d8523"
+    },
+    {
+      "path": "tests/x64_system_sse_move_regression.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "35966568327f115c8e1f39b3f478ed5e064032d2"
+    }
+  ],
+  "lease": {
+    "expected_sha": "e67a790f87ec889e8b3ef2ed926f8e681944cfe7",
+    "force": false,
+    "branch_name": "p0/physical-linux-shell-20261217",
+    "requested_sha": "db80144d491ccd9e03de6dd836409e915a1eed57",
+    "response": {
+      "success": true
+    }
+  },
+  "readback": {
+    "pr_head": "db80144d491ccd9e03de6dd836409e915a1eed57",
+    "pr_commits": 15,
+    "tree_matches": true,
+    "parent_matches": true
+  },
+  "physical_execution_claim": false,
+  "sources": [
+    "https://api.github.com/repos/Garyu-tt/skrillex/git/commits/db80144d491ccd9e03de6dd836409e915a1eed57",
+    "https://github.com/Garyu-tt/skrillex/pull/1668"
+  ]
+}

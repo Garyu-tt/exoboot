@@ -1,0 +1,3 @@
+# Preserve captured compiler progress carriage returns and exact receipt bytes.
+*.log -text -whitespace
+*.json -text

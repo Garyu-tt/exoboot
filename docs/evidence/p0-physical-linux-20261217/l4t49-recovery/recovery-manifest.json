@@ -1,0 +1,254 @@
+{
+  "schema": "exoboot.l4t-individual-recovery.v1",
+  "recorded_utc": "2026-12-17T22:22:30.801642+00:00",
+  "status": "RECOVERED_COMPLETE_INDIVIDUAL_MEMBERS_ONLY",
+  "archive": {
+    "path": "/srv/mirbi/memory/projects/default-workspace/projects/x1steamos-kernel-port/switch-fat-full-20261107.INCOMPLETE.tar.zst",
+    "bytes": 86171648,
+    "sha256": "365450080ec460af58d0c7f91cf3eea118e8167f62a73130cfd2c015ed4585ad",
+    "whole_archive_complete": false,
+    "known_listing_exit": 2,
+    "known_listing_error": "zstd premature end; tar Unexpected EOF in archive"
+  },
+  "physical_claim": "No current physical attempt. Historical Rescue 4.9 lineage; individual archive members and format CRCs verified here.",
+  "stock_init_warning": "Do not boot stock init for RAM-only scope: it performs fsck -y, resize2fs and rootfs updates. Use separate reviewed RAM init.",
+  "recovery_directory": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/ram-host-recovery-20261217-0bc47633",
+  "members": {
+    "./bootloader/ini/00-Rescue-4.9.ini": {
+      "bytes": 332,
+      "sha256": "c90b88df9e90f2aaa33db683d3a69452a6f3a4a2cf1762138a8f3241c67ac57a",
+      "tar_offset": 165888,
+      "tar_data_offset": 166400,
+      "tar_mtime": 1790691618,
+      "complete_regular_member": true,
+      "output_relative": "00-Rescue-4.9.ini"
+    },
+    "./bootloader/sys/l4t/bpmpfw.bin": {
+      "bytes": 101780,
+      "sha256": "943463950880ae7892a1eb8d3a280b3f86083bca0164c663bf4126210be73ecb",
+      "tar_offset": 10552832,
+      "tar_data_offset": 10553344,
+      "tar_mtime": 1752230496,
+      "complete_regular_member": true,
+      "output_relative": "stock-l4t-firmware/bpmpfw.bin"
+    },
+    "./bootloader/sys/l4t/bpmpfw_b01.bin": {
+      "bytes": 198692,
+      "sha256": "19e907f80a8760da39d6a97fae825955daacccc6c1a382e22df52169e39ac09b",
+      "tar_offset": 10655232,
+      "tar_data_offset": 10655744,
+      "tar_mtime": 1752230496,
+      "complete_regular_member": true,
+      "output_relative": "stock-l4t-firmware/bpmpfw_b01.bin"
+    },
+    "./bootloader/sys/l4t/mtc_tbl_b01.bin": {
+      "bytes": 141904,
+      "sha256": "12e49e9770b61539d072c6145700659977917076325540aeba9022ff51672822",
+      "tar_offset": 10854912,
+      "tar_data_offset": 10855424,
+      "tar_mtime": 1752230496,
+      "complete_regular_member": true,
+      "output_relative": "stock-l4t-firmware/mtc_tbl_b01.bin"
+    },
+    "./bootloader/sys/l4t/sc7entry.bin": {
+      "bytes": 1764,
+      "sha256": "676aedce279d0912bb30c1e06c28b6cbfbaee24f7b21cb8e1f7da422b34b28cf",
+      "tar_offset": 10997760,
+      "tar_data_offset": 10998272,
+      "tar_mtime": 1752230496,
+      "complete_regular_member": true,
+      "output_relative": "stock-l4t-firmware/sc7entry.bin"
+    },
+    "./bootloader/sys/l4t/sc7exit.bin": {
+      "bytes": 2420,
+      "sha256": "5e9ce4dd187145c096043509aa8e5a576668bdf8c6781d7bc70bece2aaca79a3",
+      "tar_offset": 11000320,
+      "tar_data_offset": 11000832,
+      "tar_mtime": 1752230496,
+      "complete_regular_member": true,
+      "output_relative": "stock-l4t-firmware/sc7exit.bin"
+    },
+    "./bootloader/sys/l4t/sc7exit_b01.bin": {
+      "bytes": 3624,
+      "sha256": "2d3b3ed34af6fcdcf386220d25c7690243b9acf92cbcd5e8b8facd1a9f86963c",
+      "tar_offset": 11003392,
+      "tar_data_offset": 11003904,
+      "tar_mtime": 1752230496,
+      "complete_regular_member": true,
+      "output_relative": "stock-l4t-firmware/sc7exit_b01.bin"
+    },
+    "./switchroot/x1steamos/bl31.bin": {
+      "bytes": 45655,
+      "sha256": "dea0ecd406cd110b8d475641900ed23223d24d32dd5cef4d8a9ea2459c34e2b4",
+      "tar_offset": 16949248,
+      "tar_data_offset": 16949760,
+      "tar_mtime": 1778729318,
+      "complete_regular_member": true,
+      "output_relative": "stock-x1steamos/bl31.bin"
+    },
+    "./switchroot/x1steamos/bl33.bin": {
+      "bytes": 390884,
+      "sha256": "b492a4017580ca11c9cd49075a899a65f62069d3750615217fc10308954c9faa",
+      "tar_offset": 16995840,
+      "tar_data_offset": 16996352,
+      "tar_mtime": 1778729318,
+      "complete_regular_member": true,
+      "output_relative": "stock-x1steamos/bl33.bin"
+    },
+    "./switchroot/x1steamos/boot.scr": {
+      "bytes": 16578,
+      "sha256": "888ddb0918f73a63a7069479357cd072c428228719030ad923ea71201c974bcd",
+      "tar_offset": 17387520,
+      "tar_data_offset": 17388032,
+      "tar_mtime": 1778729318,
+      "complete_regular_member": true,
+      "output_relative": "stock-x1steamos/boot.scr"
+    },
+    "./switchroot/x1steamos/initramfs": {
+      "bytes": 13599788,
+      "sha256": "9af310cb9eccfaeadebe697f4cba393e398d0638e8b3d2a4afe670e820cc4b79",
+      "tar_offset": 21240832,
+      "tar_data_offset": 21241344,
+      "tar_mtime": 1778729318,
+      "complete_regular_member": true,
+      "output_relative": "stock-x1steamos/initramfs"
+    },
+    "./switchroot/x1steamos/nx-plat.dtimg": {
+      "bytes": 668726,
+      "sha256": "e928da0b79efade1571dde5db855b1a6d84b1ce4ca249db4fff7c42a102420df",
+      "tar_offset": 34841600,
+      "tar_data_offset": 34842112,
+      "tar_mtime": 1778729318,
+      "complete_regular_member": true,
+      "output_relative": "stock-x1steamos/nx-plat.dtimg"
+    },
+    "./switchroot/x1steamos/README_CONFIG.txt": {
+      "bytes": 10324,
+      "sha256": "49a75445a52bd0d9af4891c14f9327b8bf35112489af95dbf973343482c94a8c",
+      "tar_offset": 35511296,
+      "tar_data_offset": 35511808,
+      "tar_mtime": 1778729318,
+      "complete_regular_member": true,
+      "output_relative": "stock-x1steamos/README_CONFIG.txt"
+    },
+    "./switchroot/x1steamos/uImage": {
+      "bytes": 10359243,
+      "sha256": "db359bbdc26eb593a9ec44a8d02413c62b0801c851c4e609a3c54b7d789cebba",
+      "tar_offset": 35522560,
+      "tar_data_offset": 35523072,
+      "tar_mtime": 1778729318,
+      "complete_regular_member": true,
+      "output_relative": "stock-x1steamos/uImage"
+    }
+  },
+  "format_checks": {
+    "boot.scr": {
+      "legacy_header_crc": true,
+      "legacy_payload_crc": true,
+      "exact_payload_size": true,
+      "type": 6,
+      "arch": 2,
+      "compression": 0,
+      "load": "0x0",
+      "entry": "0x0"
+    },
+    "uImage": {
+      "legacy_header_crc": true,
+      "legacy_payload_crc": true,
+      "exact_payload_size": true,
+      "type": 2,
+      "arch": 22,
+      "compression": 1,
+      "load": "0x80200000",
+      "entry": "0x80200000"
+    },
+    "initramfs": {
+      "legacy_header_crc": true,
+      "legacy_payload_crc": true,
+      "exact_payload_size": true,
+      "type": 3,
+      "arch": 22,
+      "compression": 1,
+      "load": "0x0",
+      "entry": "0x0"
+    },
+    "dtimg": {
+      "header_and_all_entry_bounds": true,
+      "four_fdt_lengths": true,
+      "sku2_vali_lite": true,
+      "entries": [
+        {
+          "index": 0,
+          "bytes": 168190,
+          "sha256": "e6b1b64543f9980d2ce38c4848ec0eb2a702048282002beee6924560fd6f1c84",
+          "id": 1329875278,
+          "rev": 0
+        },
+        {
+          "index": 1,
+          "bytes": 167097,
+          "sha256": "c8bee1cc9019f992a8b099fb43b3bf5c7ecdb5f0e1f3b4551459df68ccb9a92f",
+          "id": 1329875278,
+          "rev": 2817
+        },
+        {
+          "index": 2,
+          "bytes": 166285,
+          "sha256": "23bb2a5e198ac41f2efbaf441be3f15469b2bffc4c478eb15f1009821ffd8c00",
+          "id": 1447119945,
+          "rev": 0
+        },
+        {
+          "index": 3,
+          "bytes": 166994,
+          "sha256": "331308da9e88278b682ed3d696d79f42af56e77e0dc72586b263958dcd94fa0b",
+          "id": 1179797831,
+          "rev": 0
+        }
+      ]
+    }
+  },
+  "derived": {
+    "kernel.config": {
+      "bytes": 151890,
+      "sha256": "cd645d598245c45d6d60273442d2f75fe769d8dbfd47dfaa1c46bd82fdd7178a"
+    },
+    "boot-script.txt": {
+      "bytes": 16506,
+      "sha256": "73d4ca572d0e8af580c38ae1ece58419d5a40dde26d8d05fb35b3239f573caa9"
+    },
+    "stock-init.sh": {
+      "bytes": 32451,
+      "sha256": "fb0d0600cab3bdf4264f691cfee2acc7588c5f1ac6920d27fabdc9b6fa9ab3c6"
+    },
+    "usb-serial-mode-start": {
+      "bytes": 1995,
+      "sha256": "57415d50041c09c04dda9d7fb2e2ddd35b9d5c18688691822adbf8a497ba8078"
+    },
+    "stock-initramfs.cpio": {
+      "bytes": 31051776,
+      "sha256": "b93330885757dab5b44272bcd64212de6637dfd94ab6091a96456f7f0331b6a7"
+    },
+    "sku2-vali.dtb": {
+      "bytes": 166285,
+      "sha256": "23bb2a5e198ac41f2efbaf441be3f15469b2bffc4c478eb15f1009821ffd8c00"
+    },
+    "initramfs-cpio-index.json": {
+      "bytes": 33152,
+      "sha256": "6553a1522072797b5050e944503210bdd2244e3d98745c4dbfec24438178da54"
+    }
+  },
+  "kernel": {
+    "banner": "Linux version 4.9.140-l4t (theofficialgman@buildbot) (gcc version 7.5.0 (Linaro GCC 7.5-2019.12) ) #139 SMP PREEMPT Mon May 4 22:31:12 EDT 2026",
+    "raw_bytes": 26560520,
+    "raw_sha256": "7e66ff0e3d6897823f0bd895a116c70a3ae23cf030b5aa705d2c98af7a6116fa"
+  },
+  "boot_contract": {
+    "prefix": "boot_prefixes points to private new directory",
+    "kernel": "uImage",
+    "initrd": "initramfs (legacy uImage ramdisk, AArch64 gzip cpio)",
+    "dt": "nx-plat.dtimg (SKU 2 VALI)",
+    "return": "r2p_action=bootloader",
+    "usb": "uart_port=4 only adds usb_logging; custom init must start ACM/getty"
+  }
+}

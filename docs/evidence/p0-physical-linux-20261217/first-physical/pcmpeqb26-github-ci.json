@@ -1,0 +1,49 @@
+{
+  "schema": "p0-github-exact-head-ci-v1",
+  "repository": "Garyu-tt/skrillex",
+  "head_sha": "e1bda71c0515d03f6f1f3f421e4a15189058e3b3",
+  "local_source_sha": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+  "tree": "3503f5a647ef346e73b9ddd15f6d0115e3b50fb0",
+  "observed_at": "2026-12-18T02:51:57.470Z",
+  "source_url": "https://api.github.com/repos/Garyu-tt/skrillex/actions/runs?head_sha=e1bda71c0515d03f6f1f3f421e4a15189058e3b3&per_page=20",
+  "total_count": 3,
+  "returned_count": 3,
+  "complete_collection": true,
+  "workflow_runs": [
+    {
+      "id": 50212616929,
+      "name": "Skrillex factory evidence intake",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "e1bda71c0515d03f6f1f3f421e4a15189058e3b3",
+      "html_url": "https://github.com/Garyu-tt/skrillex/actions/runs/50212616929",
+      "created_at": "2026-12-18T02:51:15Z",
+      "updated_at": "2026-12-18T02:51:23Z"
+    },
+    {
+      "id": 50212616934,
+      "name": "P0 Linux input packaging",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "e1bda71c0515d03f6f1f3f421e4a15189058e3b3",
+      "html_url": "https://github.com/Garyu-tt/skrillex/actions/runs/50212616934",
+      "created_at": "2026-12-18T02:51:15Z",
+      "updated_at": "2026-12-18T02:51:29Z"
+    },
+    {
+      "id": 50212609671,
+      "name": "Skrillex factory evidence intake",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "e1bda71c0515d03f6f1f3f421e4a15189058e3b3",
+      "html_url": "https://github.com/Garyu-tt/skrillex/actions/runs/50212609671",
+      "created_at": "2026-12-18T02:51:11Z",
+      "updated_at": "2026-12-18T02:51:24Z"
+    }
+  ],
+  "all_observed_success": true,
+  "qualification": "GitHub workflow outcomes for the exact published source head. These do not establish candidate physical boot, init-script body, shell or uname acceptance."
+}

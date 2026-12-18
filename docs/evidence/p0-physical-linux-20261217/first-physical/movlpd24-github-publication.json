@@ -1,0 +1,217 @@
+{
+  "schema": "skrillex-p0-ordered-exact-tree-github-publication-v1",
+  "repository": "Garyu-tt/skrillex",
+  "branch": "p0/physical-linux-shell-20261217",
+  "pull_request": "https://github.com/Garyu-tt/skrillex/pull/1668",
+  "observed_utc": "2026-12-18T02:29:14.729Z",
+  "local_tip": "abc756f2642b9b17833f42e026b79b2e00593091",
+  "remote_tip": "ccc5b70a72f4d97e9da946ffca156584ee4ceb39",
+  "tip_tree": "0d8051859c6d4eace60b63ff3eb587da2338bd78",
+  "publication_base_local": "1cebe8407e3f1204cdeeb6f814ac36cb652c5bdc",
+  "publication_base_remote": "f0ddc9721c5a92a1ce94bb94e894414b0d53b878",
+  "commits": [
+    {
+      "local_sha": "54d14328fc8418d5bae21853d9d8c017c742ea25",
+      "remote_sha": "52a554003120978a2f559b084b7ddc420cebbd5e",
+      "tree": "6db0beb1ac020663aefa83e33456b0b2637a9f35",
+      "local_parent": "1cebe8407e3f1204cdeeb6f814ac36cb652c5bdc",
+      "remote_parent": "f0ddc9721c5a92a1ce94bb94e894414b0d53b878",
+      "parent_tree": "d81c4ca799a0e8ee8f57cfabebccc126f4b9ec89",
+      "local_author": {
+        "name": "Codex",
+        "date": "2026-12-18T04:28:05+02:00"
+      },
+      "local_committer": {
+        "name": "Codex",
+        "date": "2026-12-18T04:28:05+02:00"
+      },
+      "remote_author": {
+        "name": "Garyu-tt",
+        "date": "2026-12-18T02:28:50Z"
+      },
+      "remote_committer": {
+        "name": "Garyu-tt",
+        "date": "2026-12-18T02:28:50Z"
+      },
+      "files": [
+        {
+          "path": "docs/evidence/p0-physical-linux-shell-20261217/s23-strcmp/README.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9b68c60162a5ce8275a918770c404a1ef8550324",
+          "bytes": 5901,
+          "sha256": "52c461305fd41fae2304b9a5c774084a914828e8efd31279384cfa828e8d1ccc"
+        },
+        {
+          "path": "docs/evidence/p0-physical-linux-shell-20261217/s23-strcmp/candidate.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a112e11adffbab9c8d47e3a3a4bc475f9e3f0615",
+          "bytes": 1134,
+          "sha256": "690d9252162ad2d7518f10f2caf7ba6f6ab35e18a7a07299f25a19c2a5c03a6b"
+        },
+        {
+          "path": "docs/evidence/p0-physical-linux-shell-20261217/s23-strcmp/candidate.log",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d6b35c229768d9e8f1bb9cf4d8fcdf0b0ed1977c",
+          "bytes": 302,
+          "sha256": "480594183a2d4b0296d789d82554febb7fa539c4f0fc8b054bdac9fa52b0702c"
+        },
+        {
+          "path": "docs/evidence/p0-physical-linux-shell-20261217/s23-strcmp/old-negative.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "853a645d51bfeed0c160bced9cecb9271209eda3",
+          "bytes": 2652,
+          "sha256": "ee891000f0b2e0a2528e16604e8a079eeca76bb3e7da87d3b5ec252328cde7eb"
+        },
+        {
+          "path": "docs/evidence/p0-physical-linux-shell-20261217/s23-strcmp/old-negative.log",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "4f900c339ee86509a70db9f8df39b0cd4f264c9a",
+          "bytes": 278,
+          "sha256": "f01ed6c92aa842129a4a249e499e293ba03a1c666cdc8ea10ae98b3268d150ab"
+        },
+        {
+          "path": "docs/evidence/p0-physical-linux-shell-20261217/s23-strcmp/pinned-busybox-routine.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "7a3ed619165f60cb749b0a101517b8037e614fc1",
+          "bytes": 57560,
+          "sha256": "eb201dc0593edbbda93893fb75e0177f161fd989c5444ba7462a8c8940ee68a9"
+        },
+        {
+          "path": "docs/evidence/p0-physical-linux-shell-20261217/s23-strcmp/pinned-inputs.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "907de46cd467c250e61d9bb5404945f63fabef5c",
+          "bytes": 2872,
+          "sha256": "be92dd0ca44195347c04ca44c639cf0b759f53738d8be0b1331aa0218c09eb57"
+        },
+        {
+          "path": "source/x64_lift.c",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "4ab5a81d266993e1bf2c7c360281a214c61506ab",
+          "bytes": 129036,
+          "sha256": "6a69633b0ddd801f89fb8ab551a93693384bf9ff6a0f5a162d83bd7c10574f39"
+        },
+        {
+          "path": "source/x64_lift_internal.h",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9a368939357c4c56b5f6efb47ec58fdb54580e21",
+          "bytes": 5083,
+          "sha256": "7c7a2320f6a9833ea906467f33cf216ed65a99d0be84bb435156c5cdfa7abf52"
+        },
+        {
+          "path": "source/x64_run.c",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "18f084a6fc08941675c4d3564c3e44ba91d5dd63",
+          "bytes": 156563,
+          "sha256": "537bee2d4bfe0cec86dd42183e4b890a549afcc8fc09631bf16d924e7d61e91d"
+        },
+        {
+          "path": "tests/x64_system_sse_move_regression.c",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a1c5c07c98d9cfa6ca0e7032942a5c39b1a7b26e",
+          "bytes": 84120,
+          "sha256": "ffda1569ea11eca49be26ca04114a589d43a40b3bdceffa52672ef36c68c68ac"
+        }
+      ],
+      "all_blob_shas_equal": true,
+      "full_tree_equal": true,
+      "parent_tree_equal": true,
+      "sole_remote_parent_verified": true
+    },
+    {
+      "local_sha": "abc756f2642b9b17833f42e026b79b2e00593091",
+      "remote_sha": "ccc5b70a72f4d97e9da946ffca156584ee4ceb39",
+      "tree": "0d8051859c6d4eace60b63ff3eb587da2338bd78",
+      "local_parent": "54d14328fc8418d5bae21853d9d8c017c742ea25",
+      "remote_parent": "52a554003120978a2f559b084b7ddc420cebbd5e",
+      "parent_tree": "6db0beb1ac020663aefa83e33456b0b2637a9f35",
+      "local_author": {
+        "name": "Codex",
+        "date": "2026-12-18T04:21:40+02:00"
+      },
+      "local_committer": {
+        "name": "Codex",
+        "date": "2026-12-18T04:28:05+02:00"
+      },
+      "remote_author": {
+        "name": "Garyu-tt",
+        "date": "2026-12-18T02:28:52Z"
+      },
+      "remote_committer": {
+        "name": "Garyu-tt",
+        "date": "2026-12-18T02:28:52Z"
+      },
+      "files": [
+        {
+          "path": "tools/linux/replay.c",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "48b7f0b64a4a62288176a156e06d29ad7582cbd5",
+          "bytes": 19239,
+          "sha256": "cc7d148eed171c03805227bf9a4d59d143c5c81c6a9057eadeb0e7ace31b5883"
+        }
+      ],
+      "all_blob_shas_equal": true,
+      "full_tree_equal": true,
+      "parent_tree_equal": true,
+      "sole_remote_parent_verified": true
+    }
+  ],
+  "publication_method": "Git data API; all immutable reviewed blobs uploaded as base64 and each returned Git blob SHA verified; both complete trees and ordered single-parent commits verified before one no-force branch update.",
+  "metadata_note": "GitHub API generated author/committer metadata. Exact local source and test content is preserved in each ordered commit; build provenance remains on combined local abc756f2642b9b17833f42e026b79b2e00593091.",
+  "verification": {
+    "ordered_commits": 2,
+    "uploaded_unique_blobs": 12,
+    "all_blob_shas_equal": true,
+    "all_full_trees_equal": true,
+    "all_parent_trees_equal": true
+  },
+  "ref_update": {
+    "expected_sha": "f0ddc9721c5a92a1ce94bb94e894414b0d53b878",
+    "force": false,
+    "success": true,
+    "fresh_ref_before_update": "f0ddc9721c5a92a1ce94bb94e894414b0d53b878",
+    "direct_ref_readback": "ccc5b70a72f4d97e9da946ffca156584ee4ceb39",
+    "pr_head_readback": "ccc5b70a72f4d97e9da946ffca156584ee4ceb39",
+    "pr_draft": true,
+    "pr_state": "open"
+  },
+  "independent_review": {
+    "status": "approved",
+    "core_scope": "Diagnostic-only MOVLPD/MOVHPD memory loads, PSUBB and PSLLDQ registers",
+    "half_load_width_preservation_transaction_controls": true,
+    "psubb_alias_and_modulo_semantics": true,
+    "pslldq_16_destinations_256_counts": true,
+    "exact_code_fragments_and_signed_jump_slot": true,
+    "physical_all16_gprs_matched": true,
+    "static_vdso_fixture_bytes_verified": true,
+    "dynamic_operand_mapping_qualified_as_inference": true,
+    "focused_diagnostic_and_default_rerun": "PASS",
+    "baseline_source_header_files_verified": 81,
+    "same_test_old_negative": "Unchanged1cebe840 builds successfully then unsupported5 at0x4b9fe6 with zero retirement",
+    "test_sha256": "ffda1569ea11eca49be26ca04114a589d43a40b3bdceffa52672ef36c68c68ac",
+    "telemetry_original_reviewed_commit": "6412cfb6b727a1695248b856bf1c0274a26ebe5e",
+    "telemetry_blob_identical_to_reviewed": true,
+    "telemetry_scope": "Post-stop bounded<=64 bytes each RSI/RDI through final MMU/CPL nonmutating RAM-only probes; no execution changes",
+    "physical_success_claim": false
+  },
+  "physical_execution_claim": false,
+  "qualification": "Publication preserves independently reviewed S24 core plus separately reviewed post-stop operand telemetry. Subsequent native build, physical execution and acceptance remain separate. No init-script body, guest interactive shell, uname output, new screen observation or captured dynamic operand bytes are claimed by publication.",
+  "ci_receipt": "movlpd24-github-ci.json",
+  "sources": [
+    "https://api.github.com/repos/Garyu-tt/skrillex/git/commits/52a554003120978a2f559b084b7ddc420cebbd5e",
+    "https://api.github.com/repos/Garyu-tt/skrillex/git/commits/ccc5b70a72f4d97e9da946ffca156584ee4ceb39",
+    "https://api.github.com/repos/Garyu-tt/skrillex/git/ref/heads/p0/physical-linux-shell-20261217",
+    "https://api.github.com/repos/Garyu-tt/skrillex/pulls/1668"
+  ]
+}
