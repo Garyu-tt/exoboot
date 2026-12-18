@@ -1,0 +1,1 @@
+{"utc": "2026-12-18T15:40:59.511742+00:00", "file": "runtime-rdssp-addon.tgz", "bytes": 4423652, "expected_sha256": "c920d716bbc41fbc16ab30a0f3e76a622e5919f0458fe07ab533475d504b70ae", "elapsed_seconds": 0.12218549900012476, "scope": "sender bytes; receiver must independently verify SHA256"}

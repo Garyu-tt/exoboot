@@ -1,0 +1,1 @@
+B=/p0/busybox; printf '__S31_CURRENT_HOST__\n'; $B ls -l /run/p0/p1-a6a743/s30-stage-v1 /run/p0/p1-a6a743/s30; $B cat /proc/meminfo | $B grep -E '^(MemFree|MemAvailable|Cached|CmaFree|SwapTotal):'; $B ps w; printf '__S31_CURRENT_HOST_END__\n'

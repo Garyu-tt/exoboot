@@ -1,0 +1,72 @@
+{
+  "scope": "Independent verification of exported physical serial prefix and sender files; reviewer executed no physical operation",
+  "snapshot_utc": "2026-12-18T15:36:41.201727+00:00",
+  "capture_prefix_bytes": 15927,
+  "capture_prefix_sha256": "901973b2e78771624e4714413324f3070ac296278526e31ecda1d201877d902f",
+  "live_capture_continues": true,
+  "exported_artifacts_verified": 30,
+  "sent_once_command_hashes_verified": 12,
+  "target_busybox_gate_raw_status": 0,
+  "target_busybox_version": "1.37.0",
+  "prestage_remaining_unreserved_bytes": 4386816,
+  "page_size": 4096,
+  "base": {
+    "path": "/run/p0/p1-proshka-s31-01/base/ubuntu-desktop.skrz",
+    "bytes": 682305938,
+    "sha256": "91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f",
+    "blocks_512": 1332632,
+    "resident_bytes": 682307584,
+    "device": 19,
+    "inode": 37783,
+    "mode": "0444",
+    "links": 1,
+    "tmpfs_mib": 704,
+    "mount_read_only": true,
+    "device_transfer_start_utc": "2026-12-18T15:23:35Z",
+    "device_transfer_end_utc": "2026-12-18T15:23:58Z",
+    "sender_elapsed_monotonic_seconds": 23.144307636000008,
+    "clock_scope": "Device UTC timestamps and sender monotonic duration are separate observations; no cross-clock subtraction"
+  },
+  "kernel": {
+    "reused_existing_s30_file": true,
+    "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+  },
+  "transfers": [
+    {
+      "utc": "2026-12-18T15:21:00.788296+00:00",
+      "file": "native-memory-admission.awk",
+      "bytes": 4628,
+      "expected_sha256": "c297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1a449",
+      "elapsed_seconds": 0.004885870000066461,
+      "scope": "sender bytes; receiver must independently verify SHA256"
+    },
+    {
+      "utc": "2026-12-18T15:24:03.133467+00:00",
+      "file": "ubuntu-desktop.skrz",
+      "bytes": 682305938,
+      "expected_sha256": "91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f",
+      "elapsed_seconds": 23.144307636000008,
+      "scope": "sender bytes; receiver must independently verify SHA256"
+    },
+    {
+      "utc": "2026-12-18T15:25:37.278040+00:00",
+      "file": "initrd.img",
+      "bytes": 19657493,
+      "expected_sha256": "6877e6f862d7812c061b192add26ac849f6bd8ed00d15eececda9ba590d35863",
+      "elapsed_seconds": 0.6068070730000272,
+      "scope": "sender bytes; receiver must independently verify SHA256"
+    },
+    {
+      "utc": "2026-12-18T15:26:22.048005+00:00",
+      "file": "integrated-runtime-arm64-addon.tar.gz",
+      "bytes": 4374137,
+      "expected_sha256": "04701500a199ebd7a7f7ff798f54b968b1b6bde1bc69fc87b1905cda5d19e465",
+      "elapsed_seconds": 0.1248199259998728,
+      "scope": "sender bytes; receiver must independently verify SHA256"
+    }
+  ],
+  "runtime_scope": "Transferred addon047015... is frozen0b1b6496. Next RDSSP runtime f393 builds separately; no substitution or final launch claim.",
+  "guest_launch_observed": false,
+  "poststage_launch_admission_observed": false,
+  "kde_accepted": false
+}

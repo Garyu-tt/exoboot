@@ -6,3 +6,9 @@ docs/evidence/p1-native-ncm-physical-20261218/usbipd-attempts-01-02/raw/** -text
 docs/evidence/p1-native-ncm-physical-20261218/**/received.bin binary
 docs/evidence/p1-native-ncm-physical-20261218/**/transmitted.bin binary
 docs/evidence/p1-native-ncm-physical-20261218/**/serial-proof.bin binary
+# S31 packets preserve target UART, process maps and exact copied records.
+docs/evidence/p1-stock-compressed-s31-20261218/**/raw/** -text -whitespace
+docs/evidence/p1-stock-compressed-s31-20261218/start-01/snapshot/** -text -whitespace
+docs/evidence/p1-stock-compressed-s31-20261218/preflight-01/runner-from-serial-cat.log -text -whitespace
+docs/evidence/p1-stock-compressed-s31-20261218/**/received-prefix-*.bin binary
+docs/evidence/p1-stock-compressed-s31-20261218/preflight-01/stdout-from-serial-hex.bin binary

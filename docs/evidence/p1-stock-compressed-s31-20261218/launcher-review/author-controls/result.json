@@ -1,0 +1,185 @@
+{
+  "schema": "p1-s31-launcher-host-controls-v1",
+  "source": "/workspace/scratch/36b210e80f6e/exoboot/tools/p1/launch_stock_compressed_s31.sh",
+  "source_sha256": "a384454b7d1da2406e05117ebdeb02a113f14e12bdaa13c1036c5317df121420",
+  "fixture_functions_sha256": "1ac6aea475e1512812892e8d731d904dadd162d27aa7c89937ea9dcd962fe272",
+  "gate_sha256": "c297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1a449",
+  "scope": "Host POSIX/GNU controls; real /proc session and process probes; no target BusyBox, mount, GPU, guest, USB or network actions",
+  "physical_execution": false,
+  "cases": 14,
+  "passed": 14,
+  "records": [
+    {
+      "name": "syntax",
+      "argv": [
+        "sh",
+        "-n",
+        "/workspace/scratch/36b210e80f6e/exoboot/tools/p1/launch_stock_compressed_s31.sh"
+      ],
+      "exit_code": 0,
+      "expected": 0,
+      "elapsed_seconds": 0.0016003700002329424,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "plan",
+      "argv": [
+        "sh",
+        "/workspace/scratch/36b210e80f6e/exoboot/tools/p1/launch_stock_compressed_s31.sh",
+        "plan"
+      ],
+      "exit_code": 0,
+      "expected": 0,
+      "elapsed_seconds": 0.0021102580003571347,
+      "stdout_sha256": "367a0fe7340b1c7d35bda54f4a65830e92ee6c66edea7f8a103b3d13cdb77d96",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "quiescent-pass",
+      "argv": [
+        "sh",
+        "/workspace/scratch/36b210e80f6e/s31-launcher-validation/fixture/quiescent-pass.sh"
+      ],
+      "exit_code": 0,
+      "expected": 0,
+      "elapsed_seconds": 0.012090088999684667,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "missing-old-status-refused",
+      "argv": [
+        "sh",
+        "/workspace/scratch/36b210e80f6e/s31-launcher-validation/fixture/missing-old-status-refused.sh"
+      ],
+      "exit_code": 1,
+      "expected": 1,
+      "elapsed_seconds": 0.003805139999712992,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "live-recorded-pid-refused",
+      "argv": [
+        "sh",
+        "/workspace/scratch/36b210e80f6e/s31-launcher-validation/fixture/live-recorded-pid-refused.sh"
+      ],
+      "exit_code": 1,
+      "expected": 1,
+      "elapsed_seconds": 0.010852991999854567,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "unrecorded-real-runtime-name-refused",
+      "argv": [
+        "sh",
+        "/workspace/scratch/36b210e80f6e/s31-launcher-validation/fixture/unrecorded-real-runtime-name-refused.sh"
+      ],
+      "exit_code": 1,
+      "expected": 1,
+      "elapsed_seconds": 0.015542021000328532,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "quiescent-after-owned-exit-pass",
+      "argv": [
+        "sh",
+        "/workspace/scratch/36b210e80f6e/s31-launcher-validation/fixture/quiescent-after-owned-exit-pass.sh"
+      ],
+      "exit_code": 0,
+      "expected": 0,
+      "elapsed_seconds": 0.013365740000153892,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "capacity-valid-gate-pass",
+      "argv": [
+        "sh",
+        "/workspace/scratch/36b210e80f6e/s31-launcher-validation/fixture/capacity-valid-gate-pass.sh"
+      ],
+      "exit_code": 0,
+      "expected": 0,
+      "elapsed_seconds": 0.021837987000253634,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "capacity-insufficient-refused",
+      "argv": [
+        "sh",
+        "/workspace/scratch/36b210e80f6e/s31-launcher-validation/fixture/capacity-insufficient-refused.sh"
+      ],
+      "exit_code": 3,
+      "expected": 3,
+      "elapsed_seconds": 0.020159884999884525,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "gate-changed-before-capacity-refused",
+      "argv": [
+        "sh",
+        "/workspace/scratch/36b210e80f6e/s31-launcher-validation/fixture/gate-changed-before-capacity-refused.sh"
+      ],
+      "exit_code": 2,
+      "expected": 2,
+      "elapsed_seconds": 0.007294527999874845,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "gate-changed-after-entry-refused",
+      "argv": [
+        "sh",
+        "/workspace/scratch/36b210e80f6e/s31-launcher-validation/fixture/gate-changed-after-entry-refused.sh"
+      ],
+      "exit_code": 2,
+      "expected": 2,
+      "elapsed_seconds": 0.01899087999936455,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "attached-session-refused",
+      "argv": [
+        "sh",
+        "/workspace/scratch/36b210e80f6e/s31-launcher-validation/fixture/attached-session-refused.sh"
+      ],
+      "exit_code": 2,
+      "expected": 2,
+      "elapsed_seconds": 0.006166529999973136,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "198574f788d0b4efee11e3349d145e205d15d2a5ed2a5a65487db5ecbfd2db6f"
+    },
+    {
+      "name": "detached-null-stdin-pass",
+      "argv": [
+        "setsid",
+        "sh",
+        "/workspace/scratch/36b210e80f6e/s31-launcher-validation/fixture/detached-null-stdin-pass.sh"
+      ],
+      "exit_code": 0,
+      "expected": 0,
+      "elapsed_seconds": 0.012299353999878804,
+      "stdout_sha256": "19a738047f0dc638cbe5175e9062042b937982263e92be507fac2b469045d748",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "detached-pipe-stdin-refused",
+      "argv": [
+        "setsid",
+        "sh",
+        "/workspace/scratch/36b210e80f6e/s31-launcher-validation/fixture/detached-pipe-stdin-refused.sh"
+      ],
+      "exit_code": 2,
+      "expected": 2,
+      "elapsed_seconds": 0.012211907999699179,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "198574f788d0b4efee11e3349d145e205d15d2a5ed2a5a65487db5ecbfd2db6f"
+    }
+  ]
+}

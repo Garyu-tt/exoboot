@@ -1,0 +1,1 @@
+B=/p0/busybox; D=/run/p0/p1-proshka-s31-01; H=$D/start-export-02; if [ ! -e "$H" ] && $B mkdir -m 700 "$H"; then $B tar -cf "$H/snapshot.tar" -C "$D/start-snapshot-01" . && $B gzip -c "$H/snapshot.tar" >"$H/snapshot.tgz" && $B sha256sum "$H/snapshot.tgz" && $B stat -c '%s' "$H/snapshot.tgz"; printf '__S31_START_ARCHIVE02__ raw=%s\n' $?; fi

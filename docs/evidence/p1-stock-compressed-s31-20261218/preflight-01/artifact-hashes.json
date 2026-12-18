@@ -1,0 +1,88 @@
+{
+  "snapshot_utc": "2026-12-18T15:45:53.504155+00:00",
+  "live_capture_continues": true,
+  "capture_prefix_bytes": 28541,
+  "files": [
+    {
+      "path": "serial11/received-prefix-28541.bin",
+      "bytes": 28541,
+      "sha256": "8f05e62beb2b43b9311c7d43b3866b14dc0f6e1b818c2b85322f0796406ae068"
+    },
+    {
+      "path": "serial11/commands/0013-s31-dependency-probe.sent.json",
+      "bytes": 225,
+      "sha256": "1ca5e8ba661c2fea05080ee645f445c61eb70d959d93940827112c1775a378ff"
+    },
+    {
+      "path": "serial11/commands/0013-s31-dependency-probe.txt",
+      "bytes": 465,
+      "sha256": "47a56a2b46fa17b05ef837d04d90979ab5c1b5f917178c77f8145da85f4682a3"
+    },
+    {
+      "path": "serial11/commands/0014-s31-rdssp-runtime-delivery.sent.json",
+      "bytes": 225,
+      "sha256": "1b1cdb863edf3bf186c607c21d5cdeeb1e7f639301df9eff6a8a486a6ce45852"
+    },
+    {
+      "path": "serial11/commands/0014-s31-rdssp-runtime-delivery.txt",
+      "bytes": 594,
+      "sha256": "349b1ce1b895c4c0798c816e03aee04bdf9ef420d3c5093e877dee52eb05bd8b"
+    },
+    {
+      "path": "serial11/commands/0015-s31-runtime-unpack.sent.json",
+      "bytes": 225,
+      "sha256": "e90d604945638df6890085f93ee4bac0cbea6b0352365fead891751218623ecf"
+    },
+    {
+      "path": "serial11/commands/0015-s31-runtime-unpack.txt",
+      "bytes": 462,
+      "sha256": "9c88ac4bb746a2d3a2ce39a1ab4f3fbe013d6034496de6c01363d1b4a2f84b20"
+    },
+    {
+      "path": "serial11/commands/0016-s31-native-rdssp-preflight.sent.json",
+      "bytes": 225,
+      "sha256": "79eae93d4fc383dae0ef2d2958e322bce5479def8fc5e73ae62a217dedf71fd8"
+    },
+    {
+      "path": "serial11/commands/0016-s31-native-rdssp-preflight.txt",
+      "bytes": 722,
+      "sha256": "9fb29fd3ebbae5bfaaa28343daba04ec8fd6ab8fbfa0bb64e23d27941fa001a2"
+    },
+    {
+      "path": "serial11/commands/0017-s31-native-preflight-evidence.sent.json",
+      "bytes": 225,
+      "sha256": "5ef12ce028b9128d386225325308ad098fe03d86b84908a442861d990414d048"
+    },
+    {
+      "path": "serial11/commands/0017-s31-native-preflight-evidence.txt",
+      "bytes": 364,
+      "sha256": "8113a2286ffffce9ad4627d8ee36bd77ed89e9265a921de7e7ef26a46829f383"
+    },
+    {
+      "path": "runtime-server-02/plan.json",
+      "bytes": 574,
+      "sha256": "38744b7bb262489bcd1e2740fd1dbd28d86cf2d37500fb0a436bca6d316d49ff"
+    },
+    {
+      "path": "runtime-server-02/ready.json",
+      "bytes": 319,
+      "sha256": "b507f3acf7652ee53bac9743bac8beddf9b67d15407ea8a8c54f90ce9f7d800e"
+    },
+    {
+      "path": "runtime-server-02/launch.json",
+      "bytes": 150,
+      "sha256": "043e649b460c021f9cf233d0358aed742c77ac602500098b1351289935044b22"
+    },
+    {
+      "path": "runtime-server-02/requests.log",
+      "bytes": 123,
+      "sha256": "d12b2ab9d2048d43cb89ea00119623e43afbfdd07cdb55e832658f9445453ef9"
+    },
+    {
+      "path": "runtime-server-02/transfers.jsonl",
+      "bytes": 292,
+      "sha256": "c50b94dba09e4e2027c40e6d15f6a328ad9ad040f2ae010ee4e9b762a440ce97"
+    }
+  ],
+  "scope": "Read-only snapshot of saved laptop evidence. Live capture continues; no USB/COM/network commands executed by this export."
+}

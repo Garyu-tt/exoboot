@@ -1,0 +1,27 @@
+{
+  "schema": "p1-s31-launcher-independent-review-v1",
+  "verdict": "PASS for the concrete owned host; final physical gates still required",
+  "source_path": "tools/p1/launch_stock_compressed_s31.sh",
+  "source_sha256": "a384454b7d1da2406e05117ebdeb02a113f14e12bdaa13c1036c5317df121420",
+  "author_result_sha256": "5f3a3179aa07d504168186f7d8da0feb92436ae58b3a0eb3ad9e299de9331597",
+  "author_validator_sha256": "efd3ab1ff27b6aceef091eee7e01810d4f908a67c3731c684c23a32e3d2d80ad",
+  "author_cases_verified": 14,
+  "author_output_hashes_verified": 28,
+  "fixture_hash_verified": true,
+  "independent_review": "Entire final source and test harness read; command, input pins, quiescence, memory accounting, fresh gate seal, detached ownership, COW creation ordering and bounded runner reviewed. No blocking source defect found for this owned host.",
+  "review_change": "Added a gate SHA check at capacity entry and immediately before awk after the snapshots. Both substitution positions have actual-function negative controls.",
+  "controls_scope": "Host GNU/POSIX tools, real /proc. Not target BusyBox, mount, GPU or physical guest execution.",
+  "reviewer_physical_operations": false,
+  "remaining_physical_gates": [
+    "Target BusyBox syntax and plan checks",
+    "Fresh poststage MemFree/CmaFree admission in parent and detached supervisor",
+    "Exact host boot, original readonly base, v3 runtime and dependency pins",
+    "Observe actual guest outcome; no KDE acceptance inferred"
+  ],
+  "limits": [
+    "Policy allowances are not a measured bound on proprietary NVIDIA allocations",
+    "No physical speedup inferred from component/QEMU controls",
+    "Finite runner limit 7200 seconds plus 5 seconds TERM grace; 8000000000 retired instructions and 1100000 calls",
+    "Read-only observer may outlive runner by at most one 30-second tick; final raw result is preserved before waiting"
+  ]
+}

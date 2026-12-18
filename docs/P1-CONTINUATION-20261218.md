@@ -24,15 +24,23 @@ real ConfigFS filesystem, and adds a separately sealed recovery for the failed
 legacy attempt. The physical recovery and subsequent fresh NCM retention are
 now independently checked from saved evidence. The read-only memory admission
 tool is incorporated as local `ca1a382`; it has 26 offline controls, with target
-BusyBox execution still a distinct preflight.
+BusyBox prestage now recorded separately below. Exoboot continuation
+[PR #290](https://github.com/Garyu-tt/exoboot/pull/290) publishes the complete
+preceding packet as `aa8fd8d1f97f6427dee7ccda79ad61b28df6982b`, exact local
+`4c99fd21ca356a40485fff0207adf904e5f227c1`, tree
+`f8e76e4a988da76b15e0e282b9cb046ab02d951a`. Later staging/launcher work is a
+separate revision; it is not retroactively included in that frozen packet.
 
 Skrillex continuation is [PR #1704](https://github.com/Garyu-tt/skrillex/pull/1704).
 The recovered native v2, connected software frame receiver, latest input work,
 SHUFPD compatibility, cache prefix revalidation, opt-in executable fingerprint,
-verified compressed block base/COW and early input-buffer release are integrated.
-Published head `ca50e42cce43be5c353cd2c5b7d26c8f42e0abfc` matches local
-`1dc6acf859f45975dc6e5e7205c22db920eedcbb`, tree
-`bc814da3ccf892b46fa3b0ec1f425bf96f076f81`. The complete ARM64 runtime freezes
+verified compressed block base/COW, early input-buffer release and disabled-CET
+RDSSPD/Q compatibility are integrated. Published head
+`6dba7266aadb782a97ff2f71030f100a8fd7b156` matches local
+`f393c2468a791dbaf3c8d740eebcc2539623e246`, tree
+`a3a37993b2203f63f440b75341591e6fed73adf5`.
+
+The preceding complete ARM64 runtime freezes
 source `0b1b649646da9191bdf2c2de7f8fe2d292a6abc6`; the later published change
 records the completed hosted result. Its
 [build/qualification packet](evidence/p1-integrated-native-runtime-compressed-proshka-20261218/)
@@ -41,10 +49,20 @@ pins the 523,488-byte binary to SHA256
 and the 4,374,137-byte complete addon to
 `04701500a199ebd7a7f7ff798f54b968b1b6bde1bc69fc87b1905cda5d19e465`.
 All 196 exported text-record hashes and the runtime manifest hash were checked
-locally. The packet qualifies the ARM64 build/components, not physical guest
-execution; target preflight and S31 still need separate receipts.
-GitHub API commits have different
-metadata from local commits; exact tree equality establishes publication identity.
+locally. That preceding package remains preserved.
+
+The updated `f393c246...` full native build completed separately at
+15:38:50.695 UTC, exit 0 after 202.829 seconds. Its
+[v3 build packet](evidence/p1-integrated-native-runtime-rdssp-proshka-20261218/)
+preserves 156 exact records and 69 command output pairs, all checked by the
+coordinator. The new 523,488-byte executable has SHA256
+`1c4a1519a73cda93bf999d1f8debde4b51918b46579f44e81492257423a1a3f9`;
+its 4,423,652-byte addon has SHA256
+`c920d716bbc41fbc16ab30a0f3e76a622e5919f0458fe07ab533475d504b70ae`.
+The cloned source is clean and its v2 donor unchanged. This qualifies the
+build/components; the later physical mini-preflight is recorded separately
+below. GitHub API commits have different metadata from local commits; exact
+tree equality establishes publication identity.
 
 ## Physical S30 final result
 
@@ -91,13 +109,29 @@ instructions and 2,370.946 seconds. Its unsupported opcode is `f3` at
 fences and frames; the serial log ends at initrd-memory release. Original and
 writable rootfs copies both retain the original digest. This is a new observed
 stop, not proof of SHUFPD's live attribution or a KDE milestone. The frozen
-runner predates executable fingerprints, so the exact live F3 instruction is
-not yet attributed. See the
+runner predates executable fingerprints, so the exact live F3 instruction
+was not attributed by that run. See the
 [complete hosted result](https://github.com/Garyu-tt/skrillex/blob/ca50e42cce43be5c353cd2c5b7d26c8f42e0abfc/docs/evidence/p1-stock-software-capture-20261218/README.md).
-The next original-image run must use the opt-in fingerprint and fresh writable
-state; compare the stopped code digest with original ELF bytes before assigning
-the fault. Do not relaunch the completed directory
+Do not relaunch the completed directory
 `/srv/mirbi/memory/projects/p1-proshka-20261218/stock-desktop-capture-01`.
+
+A fresh fingerprint-enabled run of source `669e879...` then stopped naturally
+at 15:44:57 UTC, exit 3 after 1,862,758,333 instructions and 2,395.413 seconds,
+RIP `0x79336cf8b053`. Its complete 15-byte executable fingerprint is
+`6b142b614537986bd4f20fe9315d35d817164d36a554d806c9cfb9cd31d4b358`.
+The exact hash matches original initrd `ld-linux-x86-64.so.2` at offset
+`0x26053`, beginning with `RDSSPQ RAX`. This is the unique match among 2,241
+candidate executable windows in 45 original initrd ELF files at the matching
+page offset. The inferred load bias is page-aligned. This establishes the
+stopped-window attribution within that scanned scope; process mapping and
+whole-rootfs uniqueness were not independently inspected. Source and mutable
+rootfs digests remain the original value, with zero GPU commands and frames.
+The [compact result and attribution](evidence/p1-stock-ubuntu-hosted-20261218/fingerprint-final-01/)
+preserve the exact receipts; full raw evidence remains in Skrillex.
+
+The stock worker started a fresh hosted run of the qualified RDSSP source
+`f393c246...` at 15:47:02 UTC, using fresh writable state and the same original
+guest inputs. It is an in-progress observation, not an accepted boot result.
 
 ## Physical transport: failures, recovery and accepted workaround
 
@@ -154,7 +188,7 @@ sole operator. See [attempts01/02](evidence/p1-native-ncm-physical-20261218/usbi
 and [independent review/readback](evidence/p1-native-ncm-physical-20261218/usbipd-review/).
 Only the coordinator operates USB, network configuration or the sole console.
 Current ownership is an observed checkpoint, not permission to reuse a PID
-without checking its identity. The physical S31 guest has not launched.
+without checking its identity. The later physical S31 start is recorded below.
 
 ## S31 storage and memory admission
 
@@ -187,10 +221,84 @@ release after RNG setup removes 101,479,085 bytes of duplicated kernel/initrd/
 native ELF inputs before steady execution, producing only 48,062,464 bytes of
 arithmetic headroom on that old sample. This is a necessary capacity check,
 not a measured native NVIDIA allocation bound or launch authorization from a
-stale sample. Root is preparing delivery through the retained transport; the
-stock-input transfer has not yet been recorded as complete. Measure fresh
-MemFree/CmaFree, actual staged residency, runtime hash and target preflight
-immediately before S31. Keep the existing ramfs evidence and rollback bundle.
+stale sample.
+
+The [actual staging packet](evidence/p1-stock-compressed-s31-20261218/staging-01/)
+now preserves a 15,927-byte immutable prefix of active serial11, its first
+12 sent-once command receipts and the pinned sender's files. All 30 exported
+artifact identities and 12 command hashes were checked. It records the actual
+BusyBox prestage gate: raw0, MemFree 3,562,938,368 bytes, all 527,433,728 bytes
+of free CMA preserved, 168-MiB host/staging allowance and **4,386,816 bytes**
+remaining beyond the explicit reservations. This is a necessary capacity
+result for that sample, not the later poststage admission or a GPU bound.
+
+The full compressed base arrived in a separate 704-MiB tmpfs at
+`/run/p0/p1-proshka-s31-01/base`. Device SHA checking returned raw0 before the
+mount became read-only. The observed file is device 19/inode 37783, mode 0444,
+one link, 682,305,938 bytes and 1,332,632 allocated 512-byte blocks, or
+682,307,584 resident bytes. Auxv reports the actual 4096-byte host page size.
+Original initrd and the preceding runtime addon `04701500...` also passed
+device SHA checks with raw0. The original 15,128,968-byte S30 kernel is reused,
+with digest `fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be`.
+
+The base transfer's device UTC timestamps are 15:23:35 to 15:23:58. The sender
+separately records a 23.144307636-second monotonic transfer interval. These are
+distinct clock observations; no cross-clock duration is inferred. This is one
+verified artifact delivery, not a sustained throughput benchmark.
+
+The [next immutable prefix](evidence/p1-stock-compressed-s31-20261218/preflight-01/)
+contains 28,541 bytes and preserves the earlier prefix unchanged. All 16 new
+exported artifact identities, five sent-once commands, 71 original dependency
+checks and 23 final-runtime checksum entries were independently checked.
+The exact new RDSSP addon was delivered and unpacked with raw0. Its executable,
+manifest and checksum-list hashes match the qualified v3 build.
+
+The packaged synthetic native preflight ran at device UTC 15:41:58–15:41:59,
+raw3 at expected HLT after eight instructions and one call. NVIDIA OpenGL
+4.6.0/32.3.1 on Tegra X1 rev B created and destroyed three contexts with zero
+backend failures. Its stdout is 129 bytes: 127 host-diagnostic bytes followed
+by `cI`. The single presenter frame has resource0 and zero guest GPU commands,
+fences or guest-copy activity: it is cleanup blank output, not guest rendering.
+MemFree afterward was 2,776,584 KiB, with CmaFree 515,072 KiB and no swap.
+
+The [final launcher review](evidence/p1-stock-compressed-s31-20261218/launcher-review/REVIEW.md)
+accepts source SHA256
+`a384454b7d1da2406e05117ebdeb02a113f14e12bdaa13c1036c5317df121420`
+for the concrete owned host; all 14 host controls and 28 output hashes are
+verified. These controls are GNU/POSIX; target BusyBox behavior and actual
+poststage admission have separate physical evidence. S31 had not launched
+within either preparation snapshot above.
+
+**S31 started on the Switch at 15:49:57 UTC (17:49:57 Kyiv)**. The
+[immutable start packet](evidence/p1-stock-compressed-s31-20261218/start-01/)
+now verifies the actual launch: 40,138-byte archive, SHA256
+`7c7edc7395f1a945277bfcf9082d7c895e01ad6aa1ebd5839e76f42a04ed962f`,
+all 35 regular members, 21 exported artifact identities and nine sent-once
+command receipts. Target BusyBox syntax/plan/launch returned raw 0. Archived
+launcher and runtime manifest match their qualified pins; the 27 arguments
+match both the reviewed plan and actual runner cmdline.
+
+Supervisor PID 14097 and runner PID 14550, start time 6181371, belong to the
+unchanged host boot. The runner's PID/start time remains identical before
+and after BusyBox exec'd the ARM64 loader. The final poststage gate accepted
+with **8,552,448 bytes** beyond all stated reserves, and replaying its saved
+input reproduces every field. The new COW mount appears after that decision;
+its logical file size 268,382,208 bytes is within the complete 256-MiB cap.
+
+The immutable device capture spans 15:53:16–15:53:44 UTC. It preserves runner,
+serial and memory prefixes of 106,530, 8,865 and 558 bytes. Last printed
+progress is 176,239,246 instructions / 21,518 calls, with no final stop or
+frame in the prefix. All eight memory samples preserve free CMA 515,072 KiB;
+VmHWM reaches 221,536 KiB. These early observations are not a final memory
+peak or guest result. The original kernel reaches FXSAVE selection; KDE and
+guest rendering remain unaccepted.
+
+The first archive export failed when BusyBox tar tried to find external gzip,
+leaving a separately preserved zero-byte file. A fresh export using explicit
+BusyBox applets produced the verified archive; the error and correction remain
+in the serial evidence. The run was not replaced or given guest input during
+export. Preserve the existing ramfs evidence, previous runtime and rollback
+bundle. The active serial capture continues beyond the saved prefixes.
 
 ## Scope and rollback
 

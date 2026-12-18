@@ -1,0 +1,1 @@
+B=/p0/busybox; D=/run/p0/p1-proshka-s31-01; N=$D/preflight-rdssp-01; printf '__S31_NATIVE_PREFLIGHT_EVIDENCE__\n'; $B cat "$N/start" "$N/end" "$N/raw-status"; $B wc -c "$N/serial.log" "$N/runner.log"; $B od -An -tx1 "$N/serial.log"; $B cat "$N/runner.log"; $B grep -E '^(MemFree|CmaFree|SwapTotal):' /proc/meminfo; printf '__S31_NATIVE_PREFLIGHT_EVIDENCE_END__\n'

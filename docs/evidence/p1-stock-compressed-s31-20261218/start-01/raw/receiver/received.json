@@ -1,0 +1,7 @@
+{
+  "utc": "2026-12-18T15:57:30.765538+00:00",
+  "bytes": 40138,
+  "sha256": "7c7edc7395f1a945277bfcf9082d7c895e01ad6aa1ebd5839e76f42a04ed962f",
+  "source": "physical Switch S31 start-export-02",
+  "scope": "immutable startup records and bounded live log prefixes, not a final guest result"
+}
