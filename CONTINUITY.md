@@ -11,16 +11,17 @@ scope; it does not convert an old build or diagnostic into physical evidence.
 
 ## Current P0 direction
 
-**Latest physical checkpoint: S25, 18 December.** The same Switch Lite RAM host
-remains in use. Reviewed combined local Skrillex `80cf9032` (published metadata
-variant `d4904512`, identical tree `f4ab0624`) passes S24's register/shift path
-and stops at memory PCMPEQB, RIP `0x4ba06c`, bytes `660f740f`. The actual static
-runner is 926,936 bytes, SHA256 `a29b3b55511b78c38062a121c91e36f18bf0321d62a7a0832064c1a333b86d94`.
-S25 returns raw 3 after 121,404,804 retirements / 29,288 calls, 162.57 seconds.
+**Latest physical checkpoint: S26, 18 December.** The same Switch Lite RAM host
+remains in use. Reviewed local Skrillex `19f53a8` (published metadata variant
+`e1bda71c`, identical tree `3503f5a6`) passes S25's memory PCMPEQB path and
+stops at register PCMPEQD, RIP `0x45b2ba`, bytes `660f76c0`. The actual static
+runner is 926,936 bytes, SHA256 `7b60e42f90de5e1383891d59a32bc30f8c9f8ce1da7525da353ad88228f9117d`.
+S26 returns raw 3 after 121,426,998 retirements / 29,291 calls, 163.61 seconds.
 All 16 final GPRs, flags/defined mask, FX status/MXCSR, all 16 XMM byte arrays,
-and 64-byte probes at each final RSI/RDI are captured in runner.log.
-Core `6faefc00` and flags/XMM telemetry origin `1e250483` are distinct from the
-combined runtime source. The sixteen-byte staging
+and bounded RSI/RDI probes are captured in runner.log. The RSI probe returns
+zero bytes; RDI returns 64. Preserve that distinction without inferring an
+empty memory buffer or a probe-failure cause. Existing telemetry is unchanged.
+The sixteen-byte staging
 capacity correction from S19 is retained; descriptor transfers stay ten bytes.
 Prior sample traces remain unchanged observations, not proof of full SSE correctness.
 Guest serial remains identical through `Run /init as init process`; init-body,
@@ -32,15 +33,16 @@ contains readable guest kernel text through `Run /init as init process`, with
 the first corrupted serial export is preserved as a failed transfer. This is
 S17 output captured before S18, not a new guest boot or init-body result.
 The guarded VT helper has source approval and was not needed for this action.
-Continue from the observed memory PCMPEQB continuation on the current
+Continue from the observed register PCMPEQD continuation on the current
 RAM host, without rerunning
 earlier samples or deploying the pending v2 host image merely for transport.
 Exact evidence and commit mapping are in the [P0 report](docs/P0-PHYSICAL-LINUX-20261217.md).
 
 An isolated [hosted x86_64 reference runner](docs/evidence/p0-reference-linux-20261218/README.md)
-now reproduces the observed physical S21–S25 stop lines, all 16 GPRs,
+now reproduces the observed physical S21–S26 stop lines, all 16 GPRs,
 instruction windows and exact UART logs. It also matches S24/S25 operand
-windows and every new S25 flags/FX/XMM field. It uses the same diagnostic gates
+windows and S25/S26 flags/FX/XMM fields, including S26's empty RSI probe.
+It uses the same diagnostic gates
 and pinned inputs, with separate receipts and no physical-acceptance claim.
 For each newly approved source commit, start this bounded auxiliary run
 promptly while the physical build/transfer/boot proceeds, then update prose.

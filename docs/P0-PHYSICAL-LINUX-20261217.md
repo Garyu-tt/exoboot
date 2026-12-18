@@ -5,9 +5,9 @@
 The physical Nintendo Switch Lite has booted the recovered **ARM64 Linux
 4.9.140-l4t** RAM host through the existing Exoboot/L4T launch path. Its USB ACM
 host shell answered commands, verified the packaged inputs, and ran the actual
-Skrillex on AArch64 against an x86-64 Linux guest. Twenty-five bounded physical samples
+Skrillex on AArch64 against an x86-64 Linux guest. Twenty-six bounded physical samples
 are preserved, including a preconfigured 600-second native timeout, three
-supported-runner comparisons, and nineteen minimal-kernel diagnostics. The
+supported-runner comparisons, and twenty minimal-kernel diagnostics. The
 second reached 8,000,000 retired guest
 instructions and emitted the guest kernel message
 `KASLR disabled: 'nokaslr' on cmdline.`
@@ -19,7 +19,7 @@ x86-64 guest shell remain unverified.**
 separate bare-metal receiver or clear its memory, DMA, CPU/reset, and launch
 admission requirements.
 
-Latest sample 25 passes the register MOVDQA/shift continuation and stops at memory PCMPEQB in
+Latest sample 26 passes the memory PCMPEQB continuation and stops at register PCMPEQD in
 BusyBox startup. A separate hosted reference run reproduces the captured
 stop fields, GPRs and UART output. Separately, resuming the
 physical host's
@@ -158,7 +158,7 @@ to reduce diagnostic cold-start cost; sample 07 records its distinct result belo
 The Ubuntu kernel identified by `fc6f2a37...` remains the unchanged primary
 compatibility target and has not completed boot.
 
-## Minimal-kernel diagnostics, samples 07–25
+## Minimal-kernel diagnostics, samples 07–26
 
 Sample 07 uses a separately built **Debian Linux 6.12.117-1** diagnostic kernel,
 1,168,384 bytes, SHA256
@@ -1192,22 +1192,74 @@ preserve one physical attempt, with FIFO metadata unextracted. The cumulative
 raw transcript exactly extends S24. Continue from the memory PCMPEQB boundary
 using the captured state and the existing RAM host.
 
+### Sample 26: memory PCMPEQB passed, then register PCMPEQD
+
+This run uses reviewed source
+`19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8`, tree
+`3503f5a647ef346e73b9ddd15f6d0115e3b50fb0`, adding the observed PCMPEQB
+memory operand. Full post-stop telemetry is inherited unchanged. The
+[build receipt](evidence/p0-physical-linux-20261217/first-physical/pcmpeqb26-build-receipt.json)
+identifies the 926,936-byte static AArch64 ELF, SHA256
+`7b60e42f90de5e1383891d59a32bc30f8c9f8ce1da7525da353ad88228f9117d`.
+The [transfer manifest](evidence/p0-physical-linux-20261217/first-physical/pcmpeqb26-transfer-manifest.json),
+launcher digest and actual driver hash checks bind that executable to S26.
+It retains the original pinned BusyBox/initramfs, kernel, profile16, FIFO and
+execution limits.
+
+The [publication receipt](evidence/p0-physical-linux-20261217/first-physical/pcmpeqb26-github-publication.json)
+maps the local build source to
+[`e1bda71c0515d03f6f1f3f421e4a15189058e3b3`](https://github.com/Garyu-tt/skrillex/commit/e1bda71c0515d03f6f1f3f421e4a15189058e3b3),
+with identical complete trees and equivalent parent trees. The
+[CI receipt](evidence/p0-physical-linux-20261217/first-physical/pcmpeqb26-github-ci.json)
+records three successful workflow runs on that published head. Actual build
+and execution retain the local source identity.
+
+| Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
+|---|---:|---:|---:|---|---|
+| 26, PCMPEQB memory continuation | 121,426,998 | 29,291 | 13,458,761 | 15214.59 → 15378.20 s (163.61 s) | Raw `3`; unsupported register PCMPEQD at RIP `0x45b2ba` |
+
+S26 advances 22,194 retirements, three calls and 7,773 native syncs beyond S25.
+The captured bytes `660f76c00f29055b111900e8e6faff` begin with
+`PCMPEQD xmm0,xmm0`; the adjacent MOVAPS store is context, not a retirement
+claim. The runner memory field `0x5ee4d6` is separate from this register
+instruction. All 16 GPRs are retained, including RSP `0x7ffe16955ed0`,
+RSI `0x1540` and RDI `0x5ee180`. RFLAGS is `0x246`, the printed defined mask
+is `0x7b`, FX is initialized and MXCSR is `0x1f80`. All 16 XMM arrays are
+preserved; XMM0 is all zero at the stopping instruction.
+
+The RSI probe returns **zero bytes**, while the RDI probe returns 64 bytes.
+The empty probe is not a captured zero-filled buffer, and the log does not
+establish its failure cause. The matching primary reference run reproduces
+every captured stop/guest-state line, including this empty probe, and the
+exact 5,269-byte guest UART. Neither execution shows an init-body marker,
+guest prompt, guest input/response or `uname -m` response with this initramfs.
+There is no new framebuffer capture or acceptance-helper execution in S26.
+
+The [complete archive](evidence/p0-physical-linux-20261217/first-physical/sample-26.tgz),
+[member index](evidence/p0-physical-linux-20261217/first-physical/sample-26-index.json)
+and [launcher](evidence/p0-physical-linux-20261217/first-physical/launch26.sh)
+preserve one physical attempt, with FIFO metadata unextracted. The cumulative
+raw transcript exactly extends S25. Any alternative musl initramfs has a
+different identity and must have separate execution evidence; its result
+cannot be substituted for this primary-input sample.
+
 #### Separate hosted reference comparison
 
 The auxiliary [reference evidence set](evidence/p0-reference-linux-20261218/README.md)
-preserves five x86_64-host runs with the same pinned inputs, diagnostic gates,
+preserves six primary-input x86_64-host runs with the same pinned inputs, diagnostic gates,
 profile16, budgets and command line. At source `e4d1e19`, the reference run
 reproduces physical S21; at `84663f7`, it reproduces physical S22; and at
 `1cebe840`, it reproduces physical S23; at `abc756f2`, physical S24; and at
-`80cf9032`, physical S25. Mechanical
+`80cf9032`, physical S25; and at `19f53a8`, physical S26. Mechanical
 comparison confirms identical stop lines, all 16 captured GPRs, instruction
 windows and complete UART logs. S24 and S25 also match both 64-byte operand
-probes; S25 additionally matches flags, FX status/MXCSR and all 16 XMM arrays.
+probes; S25 and S26 additionally match flags, FX status/MXCSR and all 16 XMM
+arrays. S26 matches its empty RSI probe and 64-byte RDI probe distinctly.
 Other uncaptured machine state is not asserted
 to be identical, and native replay sync counts are not reference counters.
 
 The reference elapsed times are 111.719039, 111.423989, 110.903962, 111.868600
-and 112.192817 seconds. These
+112.192817 and 112.721790 seconds. These
 come from different host hardware and help schedule diagnostics alongside
 the physical cycle; they are not a same-hardware emulator benchmark or
 additional Switch samples. Physical acceptance flags remain based on the
@@ -1265,12 +1317,14 @@ bounded wrappers and exact logs are retained separately.
 | [sample-24.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-24.tgz) | 12,487 | `5c479f35c0737ab9dbe3033024e6ce395faded1ec7ae66b64f6769d56fb8b747` |
 | [first-physical-sample-25.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-25.serial) | 636,659 | `cc10d7abb9605374c1c4f424b327939547a8e55c097c0eaa94c5e08a25c04849` |
 | [sample-25.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-25.tgz) | 10,206 | `44e68c5b63b505b8e1630d888f296f98839c30582274d50ec8f3ead66393c35a` |
+| [first-physical-sample-26.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-26.serial) | 661,971 | `5c805ce89570f89182c1cb726989cf0fc82201a91b99850db7d92d57428352c4` |
+| [sample-26.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-26.tgz) | 10,110 | `293dee4a37047d5151d039071fe983e97d22cd7ed577f0e00bf5344ba546a367` |
 
 Captures are cumulative: 02 starts with the exact bytes of 01, and 06 starts
 with the exact bytes of 03; 07 starts with 06, 08 with 07, 09 with 08, 10
 with 09, 11 with 10, 12 with 11, 13 with 12, 14 with 13, 15 with 14, 16 with 15,
 17 with 16, 18 with 17, 19 with 18, 20 with 19, 21 with 20, 22 with 21,
-23 with 22, 24 with 23, and 25 with 24. The archives
+23 with 22, 24 with 23, 25 with 24, and 26 with 25. The archives
 preserve individual sample files.
 Do not count earlier samples twice. Original CRLF and terminal control bytes
 are preserved; scoped Git attributes prevent newline conversion. The
@@ -1389,7 +1443,14 @@ with identical tree `8b34ec95a223ecf254109c2ba440279967b1270a`, equivalent
 parent trees and an expected-`90cb83ed` no-force update. Direct-ref and PR
 readbacks agree. It adds no new CI completion or helper-execution claim.
 
-This report includes evidence through sample 25. Subsequent fixes or physical
+The [S25 publication receipt](evidence/p0-physical-linux-20261217/first-physical/exoboot-s25-github-publication.json)
+maps local `ea39ccd4a0f57e323ba4289b83ddabe59962604e` to published
+[`7e7a67bd9961ccbd0487dff6f23f976ccdeac1d0`](https://github.com/Garyu-tt/exoboot/commit/7e7a67bd9961ccbd0487dff6f23f976ccdeac1d0),
+with identical tree `91f748e7b6513eeed090a97ff34fd7fd4e451533`, equivalent
+parent trees and an expected-`f21e45a5` no-force update. Direct-ref and PR
+readbacks agree. It adds no new CI completion claim.
+
+This report includes evidence through sample 26. Subsequent fixes or physical
 results extend it in a separate commit; they must
 not replace these Ubuntu-input observations or promote pending guest-boot
 criteria to success.

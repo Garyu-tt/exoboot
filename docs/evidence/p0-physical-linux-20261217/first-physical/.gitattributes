@@ -77,3 +77,6 @@ launch25.sh -text -whitespace
 strcmp25-*.log -text -whitespace
 strcmp25-*.txt -text -whitespace
 exoboot-s24-github-publication.json -text -whitespace
+launch26.sh -text -whitespace
+pcmpeqb26-*.log -text -whitespace
+pcmpeqb26-*.txt -text -whitespace

@@ -1,0 +1,27 @@
+{
+  "source_commit": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+  "tree": "3503f5a647ef346e73b9ddd15f6d0115e3b50fb0",
+  "bundle_sha256": "63d13b766e52799fda909d06cda1eb2e00ef0beefe199e0f51cb80d20bef6f94",
+  "bundle_bytes": 21316,
+  "command": [
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/tools/usr/bin/make",
+    "-j2",
+    "CC=/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/bin/cc",
+    "LDFLAGS=-static",
+    "build/ld16-reference"
+  ],
+  "build_rc": 0,
+  "elapsed_seconds": 11.632,
+  "physical_execution": false,
+  "system_install": false,
+  "compiler_version": "gcc (Debian 14.2.0-19) 14.2.0",
+  "compiler_wrapper_sha256": "b52e2ec908f9cc64e0412b2ce0da3d5501d2244c8c30886b5a2ba30c711d1b2f",
+  "gcc_sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+  "build_log_sha256": "aba793904e6a9aaac3ddb17a4bf22c24f21bfff7e2bba7151165b35d5873b6d5",
+  "previous_sources_and_binaries_preserved": true,
+  "binary": {
+    "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/variant-19f53a8/source/build/ld16-reference",
+    "bytes": 1060112,
+    "sha256": "4b611f3706ddb9a9771aca85f238e5be6b45fdc6c6e4d56c1ffe2a000eb8bb97"
+  }
+}

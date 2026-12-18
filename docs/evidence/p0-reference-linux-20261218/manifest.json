@@ -22,9 +22,53 @@
     "80cf903": {
       "bytes": 10978,
       "sha256": "f2c211d8ef015400d5b7063559e7b6a9049aec4a17e62eb836c42dba40857fb1"
+    },
+    "19f53a8": {
+      "bytes": 21316,
+      "sha256": "63d13b766e52799fda909d06cda1eb2e00ef0beefe199e0f51cb80d20bef6f94"
     }
   },
   "artifacts": {
+    "19f53a8/build-receipt.json": {
+      "bytes": 1293,
+      "sha256": "1dc9502f98d3bcfba528eb34a6e53d9f3109e163c498da9a320a9e7f4f290eb2"
+    },
+    "19f53a8/build.log": {
+      "bytes": 996,
+      "sha256": "aba793904e6a9aaac3ddb17a4bf22c24f21bfff7e2bba7151165b35d5873b6d5"
+    },
+    "19f53a8/comparison-to-physical-s26.json": {
+      "bytes": 1172,
+      "sha256": "84e318877aa3d9e3f599d16b9cebc07c77d59abc98b1856d18176b3f7d71bb8d"
+    },
+    "19f53a8/launch.json": {
+      "bytes": 267,
+      "sha256": "b3de446bb33fcee27f68723a622a613391841dfaf3dcf96ce7b3ecafa9913bc9"
+    },
+    "19f53a8/run-01/result.json": {
+      "bytes": 2330,
+      "sha256": "27d9af08197b624e6ae16ff87b0d3ebb3faae0e39c82b58ab23ed3464551a527"
+    },
+    "19f53a8/run-01/runner.log": {
+      "bytes": 3514,
+      "sha256": "b70ca0634fe9015922660fa3b38256c49523f4b736d651fa79ad5bb3ae68e877"
+    },
+    "19f53a8/run-01/serial.log": {
+      "bytes": 5269,
+      "sha256": "dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d"
+    },
+    "19f53a8/run-01/started.json": {
+      "bytes": 1605,
+      "sha256": "85734a112165e6c0b3f2e6184ff096bd87e6c785ea99d3165340a782ee4e5856"
+    },
+    "19f53a8/run_reference.py": {
+      "bytes": 4905,
+      "sha256": "aed0fe919e1d45d7756568e00114592e1a40f52cac3049ac68d7589693544e6f"
+    },
+    "19f53a8/source-import.log": {
+      "bytes": 626,
+      "sha256": "00602865f83c0d1ec3b046afdacc53b1c56b78d8f2ac88a855821ff71f982fba"
+    },
     "1cebe84/build-receipt.json": {
       "bytes": 1292,
       "sha256": "3bdee8ac2c796fff123be59e11c993be62b576d81ac8bee99f618fb47c9e03ff"
