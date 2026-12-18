@@ -1,0 +1,17 @@
+{
+  "schema": "s34-observation-loop-offline-syntax-v1",
+  "source_sha256": "32c384c56b839afb5009507734edf2906db58bf827b5e24d3b28cd0a25d2e61f",
+  "source_bytes": 6346,
+  "source_lines": 120,
+  "ast_parse": "PASS",
+  "compile_source_only": "PASS",
+  "helper_modes_executed": [],
+  "observer_executed": false,
+  "network_or_hardware_action": false,
+  "independent_read_only_review": {
+    "reviewer": "repo_state",
+    "source_sha256": "32c384c56b839afb5009507734edf2906db58bf827b5e24d3b28cd0a25d2e61f",
+    "code_level_blockers": [],
+    "execution_performed": false
+  }
+}
