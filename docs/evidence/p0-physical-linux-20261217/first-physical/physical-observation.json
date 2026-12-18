@@ -234,9 +234,93 @@
     "physical-s8-decode.json": {
       "bytes": 3603,
       "sha256": "879da09a3fb978a5e7e611c3b51a9680bcdeb20e640f78ef439fbc8a3f988e96"
+    },
+    "apic-import-preflight-failed.json": {
+      "bytes": 433,
+      "sha256": "7ab7c6a5c3ba902159ac3d5bb7138512d5da2aa3b65f49dd520a116aea80c63e"
+    },
+    "sample-10.tgz": {
+      "bytes": 2600,
+      "sha256": "2e1bc82ed99c5ddec1466e51e57648afa62b3bbb344dd67cd663326a236f29ef"
+    },
+    "first-physical-sample-10.serial": {
+      "bytes": 119837,
+      "sha256": "7859f2c1bc987cbadb7a9d40ef7176302c045dc40491eeea72a9baad7cf122a2"
+    },
+    "apic-transfer-manifest.json": {
+      "bytes": 576,
+      "sha256": "cb06ff0ae38564876cebcd13afa50d0e53f1f9d8111b688814fe870da6e71acc"
+    },
+    "apic-build-receipt.json": {
+      "bytes": 1411,
+      "sha256": "367d96924935442cd958e69fabc66c37978e2461581263a4303acd7523f5b58c"
+    },
+    "apic-build.log": {
+      "bytes": 1168,
+      "sha256": "edd3750848c35985976476ce66b2f91f22ad4cd7d6acf4f6cf59a28776adefbe"
+    },
+    "apic-readelf.txt": {
+      "bytes": 2519,
+      "sha256": "b30697195891fa25918281ca0736321c154f606193f87976666a1670b989a330"
+    },
+    "export07-manifest.json": {
+      "bytes": 866,
+      "sha256": "554cc70dc5fe941813d7dd6cb2320ef0d79a6833aa3b26a7f8723033cfa7b9bf"
+    },
+    "launch10.sh": {
+      "bytes": 1499,
+      "sha256": "82004d2553d4a94c62e63707c780a25276f7ddd25311d381a47ec4249e7a77d7"
+    },
+    "sample-10-index.json": {
+      "bytes": 1828,
+      "sha256": "b45da1794c8434e88f6d696779c45d16cebcc87dc2ca760fc4d854a384a7a9c9"
+    },
+    "physical-s9-decode.json": {
+      "bytes": 4978,
+      "sha256": "2f168fa38cd2ffe74f02be283169c7ade7ba02aa42e4262f5c46afa47eaba097"
+    },
+    "physical-s10-decode.json": {
+      "bytes": 2576,
+      "sha256": "5672c6f9eb4e2ab994ebdfe34707b1f158d726dd3f4d87d3397370c7ebcc04d0"
+    },
+    "sample-11.tgz": {
+      "bytes": 6545,
+      "sha256": "f29a1aa37678df6163e4eca7f966edf44a4f670ac0f174811031e51f57fa42a4"
+    },
+    "first-physical-sample-11.serial": {
+      "bytes": 138889,
+      "sha256": "05decf726d4d0cc477d8c27361e04e1b5b34ab9198f13dfd584230f6d60288bf"
+    },
+    "neg-transfer-manifest.json": {
+      "bytes": 575,
+      "sha256": "ffb0c9b325964d42d214a92639768be17d0f4ff6f8a8d408682756c630997767"
+    },
+    "neg-build-receipt.json": {
+      "bytes": 1408,
+      "sha256": "10bf905baa3a8a01943b3b59f7150852b4ae5d9bd9c7b3e44457cb9a347f16ff"
+    },
+    "neg-build.log": {
+      "bytes": 1168,
+      "sha256": "edd3750848c35985976476ce66b2f91f22ad4cd7d6acf4f6cf59a28776adefbe"
+    },
+    "neg-readelf.txt": {
+      "bytes": 2519,
+      "sha256": "fc8c1f55fb3f920f34cf7aef613e9be98ec4d2205c813e18a6eb6fc4b5a6d4d2"
+    },
+    "export08-manifest.json": {
+      "bytes": 729,
+      "sha256": "170c8a29e4661974240e37075a2367a6424ca4cd9041cd3ab9137f17772e085d"
+    },
+    "launch11.sh": {
+      "bytes": 1503,
+      "sha256": "e396570c02f5b334cc4a1aa8aff49f32bc55fea906c9f513732a493c2e2dee9f"
+    },
+    "sample-11-index.json": {
+      "bytes": 2001,
+      "sha256": "bdc11f8831aa72d70ff1ca404e2eb83638853d2ea6d7920467ab22016258e7aa"
     }
   },
-  "capture_relationship": "sample-02 is prefixed by sample-01; sample-06 by sample-03; sample-07 by sample-06; sample-08 by sample-07; sample-09 by sample-08. Captures are cumulative. Archives contain each actual sample log/status once; do not double count earlier samples.",
+  "capture_relationship": "sample-02 is prefixed by sample-01; sample-06 by sample-03; sample-07 by sample-06; sample-08 by sample-07; sample-09 by sample-08. Captures are cumulative. Archives contain each actual sample log/status once; do not double count earlier samples. sample-10 is also prefixed by sample-09. sample-11 is also prefixed by sample-10.",
   "physical_path": "Existing Exoboot/L4T launch -> recovered ARM64 Linux RAM host -> native AArch64 Skrillex runner -> x86-64 guest instructions",
   "host": {
     "model": "Nintendo Switch Lite",
@@ -705,6 +789,125 @@
       "transfer_manifest": "word-transfer-manifest.json",
       "guest_opcode": "0x0f",
       "progress_witness": "Linux banner, guest cmdline and E820 RAM map, legacy early console, NX, APIC static-call and PAT messages after the DEC AX fix."
+    },
+    {
+      "id": "10",
+      "state": "completed_unsupported_instruction",
+      "automatic": false,
+      "engine": "fixed-native",
+      "binary_sha256": "161c6495b655e98ba56b01036d3ccd7cbcbcee05dbd4fc3cea61445d9b4c140c",
+      "binary_bytes": 926768,
+      "runner_source_commit": "c2c98e2b7d0ba53b1006cce78bd037617da3ca23",
+      "kernel": {
+        "description": "Minimal diagnostic Debian Linux 6.12.117-1; not the primary Ubuntu kernel",
+        "bytes": 1168384,
+        "sha256": "5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7",
+        "build_evidence_commit": "8a90763ed174fca36645e8dc039864b35d9c76ca"
+      },
+      "initramfs_sha256": "f70507a9ce1f00baac2b7b4c6b087221154edade07dabd3509e5e231515b355c",
+      "guest_ram_mib": 128,
+      "profile16": false,
+      "memory_layout": "legacy128",
+      "guest_disks": [],
+      "guest_stdin": "sample-10/input FIFO with --serial-stdin; no guest input/response established",
+      "guest_cmdline": "console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable",
+      "retired_limit": 3200000000,
+      "max_calls": 440000,
+      "progress_interval": 4000000,
+      "timeout_term_seconds": 600,
+      "timeout_kill_after_seconds": 5,
+      "raw_status": 3,
+      "boundary": "unsupported NEG R12B, bytes 41f6dc",
+      "retired": 20384135,
+      "runner_calls": 4519,
+      "native_syncs": 602239,
+      "guest_rip": "0xffffffff8103e63b",
+      "guest_memory_field": "0xffff88800014d100",
+      "guest_rcx": "0x0000000000000000",
+      "start_host_uptime_seconds": 4461.58,
+      "end_host_uptime_seconds": 4479.57,
+      "elapsed_uptime_seconds": 17.99,
+      "guest_serial_bytes": 2373,
+      "guest_serial_sha256": "5ee3f848e279b511d4bd639b4f0c9afab8a8ad389c0cd94f2d65f29a640cf300",
+      "guest_serial": "Linux version 6.12.117-skrillex-p0 (exoboot@p0) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Jan 1 00:00:00 UTC 1970\r\nCommand line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable\r\nCPU: vendor_id 'SkrillexCPU!' unknown, using generic init.\r\nCPU: Your system may be unstable.\r\nBIOS-provided physical RAM map:\r\nBIOS-e820: [mem 0x0000000000000000-0x00000000000fffff] reserved\r\nBIOS-e820: [mem 0x0000000000100000-0x0000000007ffffff] usable\r\nprintk: legacy bootconsole [earlyser0] enabled\r\nNX (Execute Disable) protection: active\r\nAPIC: Static calls initialized\r\nlast_pfn = 0x8000 max_arch_pfn = 0x400000000\r\nx86/PAT: PAT support disabled because CONFIG_X86_PAT is disabled in the kernel.\r\nx86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  \r\nNo sub-1M memory is available for the trampoline\r\nRAMDISK: [mem 0x07efc000-0x07ffffff]\r\nZone ranges:\r\n  DMA32    [mem 0x0000000000100000-0x0000000007ffffff]\r\n  Normal   empty\r\nMovable zone start for each node\r\nEarly memory node ranges\r\n  node   0: [mem 0x0000000000100000-0x0000000007ffffff]\r\nInitmem setup node 0 [mem 0x0000000000100000-0x0000000007ffffff]\r\nOn node 0, zone DMA32: 256 pages in unavailable ranges\r\nNo local APIC present\r\nAPIC: disable apic facility\r\nAPIC: Switched APIC routing to: noop\r\nCPU topo: Max. logical packages:   1\r\nCPU topo: Max. logical dies:       1\r\nCPU topo: Max. dies per package:   1\r\nCPU topo: Max. threads per core:   1\r\nCPU topo: Num. cores per package:     1\r\nCPU topo: Num. threads per package:   1\r\nCPU topo: Allowing 1 present CPUs plus 0 hotplug CPUs\r\n[mem 0x08000000-0xffffffff] available for PCI devices\r\nclocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\r\nKernel command line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable\r\nUnknown kernel command line parameters \"maxcpus=1 acpi=off\", will be passed to user space.\r\nDentry cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\r\nInode-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)\r\nBuilt 1 zonelists, mobility grouping on.  Total pages: 32512\r\nmem auto-init: stack:all(zero), heap alloc:off, heap free:off\r\nSLUB: HWalign=32, Order=0-1, MinObjects=0, CPUs=1, Nodes=1\r\n",
+      "raw_archive": "sample-10.tgz",
+      "raw_serial_capture": "first-physical-sample-10.serial",
+      "launch_script": "launch10.sh",
+      "actual_guest_launches": 1,
+      "guest_init_verified": false,
+      "guest_interactive_shell_verified": false,
+      "provenance": "Complete physical logs/status/uptime and cumulative console transcript; exact pinned-vmlinux NEG attribution is a separate decode receipt.",
+      "guest_operand_address_verified": false,
+      "guest_memory_field_qualification": "Last runner memory field; not a captured operand-address proof for this stop.",
+      "build_receipt": "apic-build-receipt.json",
+      "transfer_manifest": "apic-transfer-manifest.json",
+      "guest_opcode": "0x41",
+      "progress_witness": "Passes the prior IA32_APIC_BASE stop; guest serial reaches RAMDISK/memory zones, APIC disable/noop routing, topology, refined-jiffies and SLUB initialization.",
+      "guest_bytes": "41f6dc488b3d1b827000bec00c0000",
+      "decode_receipt": "physical-s10-decode.json",
+      "r12b_value_recorded": false
+    },
+    {
+      "id": "11",
+      "state": "guest_panic_operator_terminated",
+      "automatic": false,
+      "engine": "fixed-native",
+      "binary_sha256": "328c926a13557e0dd34a31673ab1d095b4f1d265dbb52d439101930053a57417",
+      "binary_bytes": 926768,
+      "runner_source_commit": "cfae3186a2768109fdb0f4cf3ca0873b4926c2ce",
+      "kernel": {
+        "description": "Minimal diagnostic Debian Linux 6.12.117-1; not the primary Ubuntu kernel",
+        "bytes": 1168384,
+        "sha256": "5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7",
+        "build_evidence_commit": "8a90763ed174fca36645e8dc039864b35d9c76ca"
+      },
+      "initramfs_sha256": "f70507a9ce1f00baac2b7b4c6b087221154edade07dabd3509e5e231515b355c",
+      "guest_ram_mib": 128,
+      "profile16": false,
+      "memory_layout": "legacy128",
+      "guest_disks": [],
+      "guest_stdin": "sample-11/input FIFO with --serial-stdin; no guest input/response established",
+      "guest_cmdline": "console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable",
+      "retired_limit": 3200000000,
+      "max_calls": 440000,
+      "progress_interval": 4000000,
+      "timeout_term_seconds": 600,
+      "timeout_kill_after_seconds": 5,
+      "raw_status": 143,
+      "boundary": "Guest kernel panic: Real mode trampoline was not allocated; operator issued targeted TERM after confirming the runner identity.",
+      "retired_last_reported": 116162062,
+      "runner_calls_last_reported": 16288,
+      "native_syncs_last_reported": 7040000,
+      "guest_rip_last_reported": "0xffffffff81135b00",
+      "counter_qualification": "Last printed progress values, not exact totals at operator termination.",
+      "start_host_uptime_seconds": 4921.24,
+      "end_host_uptime_seconds": 5016.08,
+      "elapsed_uptime_seconds": 94.84,
+      "guest_serial_bytes": 3589,
+      "guest_serial_sha256": "0b4a94548f49d28b8e20719362ba8f27aba1dc393f040aedc6a7e99cfd453224",
+      "guest_serial": "Linux version 6.12.117-skrillex-p0 (exoboot@p0) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Jan 1 00:00:00 UTC 1970\r\nCommand line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable\r\nCPU: vendor_id 'SkrillexCPU!' unknown, using generic init.\r\nCPU: Your system may be unstable.\r\nBIOS-provided physical RAM map:\r\nBIOS-e820: [mem 0x0000000000000000-0x00000000000fffff] reserved\r\nBIOS-e820: [mem 0x0000000000100000-0x0000000007ffffff] usable\r\nprintk: legacy bootconsole [earlyser0] enabled\r\nNX (Execute Disable) protection: active\r\nAPIC: Static calls initialized\r\nlast_pfn = 0x8000 max_arch_pfn = 0x400000000\r\nx86/PAT: PAT support disabled because CONFIG_X86_PAT is disabled in the kernel.\r\nx86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  \r\nNo sub-1M memory is available for the trampoline\r\nRAMDISK: [mem 0x07efc000-0x07ffffff]\r\nZone ranges:\r\n  DMA32    [mem 0x0000000000100000-0x0000000007ffffff]\r\n  Normal   empty\r\nMovable zone start for each node\r\nEarly memory node ranges\r\n  node   0: [mem 0x0000000000100000-0x0000000007ffffff]\r\nInitmem setup node 0 [mem 0x0000000000100000-0x0000000007ffffff]\r\nOn node 0, zone DMA32: 256 pages in unavailable ranges\r\nNo local APIC present\r\nAPIC: disable apic facility\r\nAPIC: Switched APIC routing to: noop\r\nCPU topo: Max. logical packages:   1\r\nCPU topo: Max. logical dies:       1\r\nCPU topo: Max. dies per package:   1\r\nCPU topo: Max. threads per core:   1\r\nCPU topo: Num. cores per package:     1\r\nCPU topo: Num. threads per package:   1\r\nCPU topo: Allowing 1 present CPUs plus 0 hotplug CPUs\r\n[mem 0x08000000-0xffffffff] available for PCI devices\r\nclocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\r\nKernel command line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable\r\nUnknown kernel command line parameters \"maxcpus=1 acpi=off\", will be passed to user space.\r\nDentry cache hash table entries: 16384 (order: 5, 131072 bytes, linear)\r\nInode-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)\r\nBuilt 1 zonelists, mobility grouping on.  Total pages: 32512\r\nmem auto-init: stack:all(zero), heap alloc:off, heap free:off\r\nSLUB: HWalign=32, Order=0-1, MinObjects=0, CPUs=1, Nodes=1\r\nNR_IRQS: 4352, nr_irqs: 24, preallocated irqs: 16\r\nclocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\r\nprintk: legacy console [ttyS0] enabled\r\nprintk: legacy console [ttyS0] enabled\r\nprintk: legacy bootconsole [earlyser0] disabled\r\nprintk: legacy bootconsole [earlyser0] disabled\r\nAPIC disabled via kernel command line\r\nAPIC: Keep in PIC mode(8259)\r\ntsc: Unable to calibrate against PIT\r\ntsc: No reference (HPET/PMTIMER) available\r\ntsc: Marking TSC unstable due to could not calculate TSC khz\r\nCalibrating delay loop... 0.69 BogoMIPS (lpj=3488)\r\nLast level iTLB entries: 4KB 0, 2MB 0, 4MB 0\r\nLast level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0\r\nCPU: SkrillexCPU! 06/00 (family: 0x6, model: 0x0, stepping: 0x0)\r\nSpeculative Store Bypass: Vulnerable\r\nx86/fpu: x87 FPU will use FXSAVE\r\npid_max: default: 32768 minimum: 301\r\nMount-cache hash table entries: 512 (order: 0, 4096 bytes, linear)\r\nMountpoint-cache hash table entries: 512 (order: 0, 4096 bytes, linear)\r\nPerformance Events: no PMU driver, software events only.\r\nKernel panic - not syncing: Real mode trampoline was not allocated\r\n---[ end Kernel panic - not syncing: Real mode trampoline was not allocated ]---\r\n",
+      "raw_archive": "sample-11.tgz",
+      "raw_serial_capture": "first-physical-sample-11.serial",
+      "launch_script": "launch11.sh",
+      "actual_guest_launches": 1,
+      "guest_init_verified": false,
+      "guest_interactive_shell_verified": false,
+      "build_receipt": "neg-build-receipt.json",
+      "transfer_manifest": "neg-transfer-manifest.json",
+      "progress_witness": "Passes the prior NEG R12B boundary; guest initializes legacy ttyS0, IRQ/PIC handling, delay-loop calibration, CPU/FPU, PID and mount caches before a kernel trampoline-allocation panic.",
+      "low_memory_e820": "0x00000000..0x000fffff reserved; usable RAM begins at 0x00100000.",
+      "guest_panic": "Real mode trampoline was not allocated",
+      "operator_stop": {
+        "signal": "TERM",
+        "runner_pid": 694,
+        "proc_starttime_ticks": 492124,
+        "proc_exe": "/run/p0/ld16-neg-cfae",
+        "identity_and_panic_checked_before_signal": true,
+        "raw_receipt_member": "sample-11/operator-stop.txt",
+        "preconfigured_timeout_expired": false,
+        "automatic_retry": false
+      },
+      "provenance": "Complete physical logs/status/uptime and cumulative console transcript; operator stop is distinct from the guest panic and from the preconfigured timeout."
     }
   ],
   "qualification": {
@@ -797,7 +1000,7 @@
     "skrillex_parent_pr": "https://github.com/Garyu-tt/skrillex/pull/1656",
     "state_observed": "Both open, draft, unmerged through the Primary GitHub connector before this progress commit."
   },
-  "next_step": "Resolve the focused sample09 system-call/MSR stop under independent review, then use a new bounded physical receipt. Minimal diagnostic kernel banner is proven; guest /init and interactive x86-64 shell remain unverified. Ubuntu FC6 remains unchanged primary compatibility target.",
+  "next_step": "Root has started a bounded profile16 / 1536 MiB attempt with the same NEG-fixed runtime, diagnostic kernel, initramfs and command-line/call/instruction/time budgets. Its completed raw receipt is pending; do not infer guest /init or shell success. Ubuntu FC6 remains unchanged primary compatibility target.",
   "latest_default_ref_check": {
     "observed_utc": "2026-12-17T23:05:00Z",
     "time_precision": "minute",
@@ -854,7 +1057,7 @@
     "scope": "Transport/parser recovery; no extra guest boot or decoder retry."
   },
   "minimal_kernel_diagnostic": {
-    "status": "sample09_system_call_or_msr_fault",
+    "status": "sample11_guest_trampoline_panic_legacy128",
     "primary_ubuntu_kernel_unchanged": true,
     "primary_ubuntu_boot_complete": false,
     "kernel_source": "Debian Linux6.12.117-1",
@@ -868,7 +1071,13 @@
     "word_incdec_fix_source": "2b44e5f0109c14d5348c80a2428ae5fc019dde7c",
     "guest_banner_verified": true,
     "guest_init_verified": false,
-    "guest_interactive_shell_verified": false
+    "guest_interactive_shell_verified": false,
+    "apic_base_fix_source": "c2c98e2b7d0ba53b1006cce78bd037617da3ca23",
+    "apic_base_attribution_receipt": "physical-s9-decode.json",
+    "next_reviewed_neg_source": "cfae3186a2768109fdb0f4cf3ca0873b4926c2ce",
+    "byte_register_neg_fix_source": "cfae3186a2768109fdb0f4cf3ca0873b4926c2ce",
+    "byte_register_neg_passed_physical": true,
+    "next_layout_attempt": "Existing supported profile16 / 1536 MiB with usable sub-1MiB pool; physical outcome pending separate receipt."
   },
   "sample09_transport_timeout": {
     "counts_as_guest_launch": false,
@@ -882,5 +1091,23 @@
     "successful_wire_bytes": 553023,
     "successful_wire_sha256": "5dba7b7545439e967b211dfa1b7505aee3f5c106de56527fa0ab997ef379fe24",
     "qualification": "New transfer tag/paths, then one real sample09 launch. Transport timeout is not a guest execution failure."
+  },
+  "sample09_later_attribution": {
+    "decode_receipt": "physical-s9-decode.json",
+    "symbol": "check_x2apic+0x5",
+    "instruction": "0f32",
+    "operation": "RDMSR IA32_APIC_BASE, ECX=0x1b",
+    "scope": "New exact kernel/source attribution; the original sample09 runner fields remain unchanged."
+  },
+  "sample10_import_preflight_failure": {
+    "receipt": "apic-import-preflight-failed.json",
+    "source": "c2c98e2b7d0ba53b1006cce78bd037617da3ca23",
+    "raw_git_status": 128,
+    "stage": "source object presence check before compilation",
+    "physical_execution": false,
+    "counts_as_guest_launch": false,
+    "root_reported_cause": "First bundle import requested a branch ref, but the incremental bundle exposed only HEAD.",
+    "root_reported_correction": "Import the exposed HEAD, then use a fresh runtime build directory; successful build is separately recorded.",
+    "qualification": "Operator/source-import preflight failure; not compiler failure and not an additional guest run."
   }
 }

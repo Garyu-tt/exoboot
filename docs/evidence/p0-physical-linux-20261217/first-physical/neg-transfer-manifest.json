@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-18T00:01:08.001645+00:00",
+  "binary_sha256": "328c926a13557e0dd34a31673ab1d095b4f1d265dbb52d439101930053a57417",
+  "binary_bytes": 926768,
+  "gzip_sha256": "6af798bcdc95210204928ffcc1a14f1f30d207cfe2bbb89d0b39d1f64ae7f01e",
+  "gzip_bytes": 415496,
+  "wire_sha256": "798bc25ba5a7ef67aaa25de49c4434cbd0fbebc6378e2c3de46c44f510362b32",
+  "wire_bytes": 554132,
+  "chunks": 136,
+  "header_sha256": "5c27763cd5101152f0ded0f1b3bd5323ac4c7cf06168048a1d7e1a9c29218980",
+  "receiver_timeout_seconds": 120,
+  "physical_execution": false,
+  "tag": "cab492-neg-v1"
+}

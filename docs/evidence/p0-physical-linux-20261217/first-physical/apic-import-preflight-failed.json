@@ -1,0 +1,8 @@
+{
+  "source": "c2c98e2b7d0ba53b1006cce78bd037617da3ca23",
+  "physical_execution": false,
+  "started_utc": "2026-12-17T23:52:26.299945+00:00",
+  "result": "FAIL",
+  "error": "Command '['git', '-C', '/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/skrillex', 'cat-file', '-t', 'c2c98e2b7d0ba53b1006cce78bd037617da3ca23']' returned non-zero exit status 128.",
+  "ended_utc": "2026-12-17T23:52:26.376620+00:00"
+}

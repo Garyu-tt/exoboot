@@ -5,9 +5,9 @@
 The physical Nintendo Switch Lite has booted the recovered **ARM64 Linux
 4.9.140-l4t** RAM host through the existing Exoboot/L4T launch path. Its USB ACM
 host shell answered commands, verified the packaged inputs, and ran the actual
-Skrillex on AArch64 against an x86-64 Linux guest. Nine bounded physical samples
+Skrillex on AArch64 against an x86-64 Linux guest. Eleven bounded physical samples
 are preserved, including a preconfigured 600-second native timeout, three
-supported-runner comparisons, and three minimal-kernel diagnostics. The
+supported-runner comparisons, and five minimal-kernel diagnostics. The
 second reached 8,000,000 retired guest
 instructions and emitted the guest kernel message
 `KASLR disabled: 'nokaslr' on cmdline.`
@@ -148,7 +148,7 @@ to reduce diagnostic cold-start cost; sample 07 records its distinct result belo
 The Ubuntu kernel identified by `fc6f2a37...` remains the unchanged primary
 compatibility target and has not completed boot.
 
-## Minimal-kernel diagnostics, samples 07–09
+## Minimal-kernel diagnostics, samples 07–11
 
 Sample 07 uses a separately built **Debian Linux 6.12.117-1** diagnostic kernel,
 1,168,384 bytes, SHA256
@@ -252,11 +252,12 @@ Its 855 bytes of guest serial now include the Linux version, actual guest
 command line, E820 RAM map, legacy early console, NX protection, APIC static
 calls and PAT configuration messages. The complete log also retains the
 unknown CPU vendor warning. This advances beyond the sample-08 `DEC AX` stop.
-The new boundary is reported exactly as
+The sample-09 boundary is reported exactly as
 `stop=guest system call or MSR fault`, RIP `ffffffff816cca95`, opcode `0x0f`,
 RCX `0x1b`. The runner record alone does not establish additional instruction
-bytes or the underlying MSR fault cause. These are the next focused source
-investigation; they are not classified as successful guest `/init` or a shell.
+bytes or the underlying MSR fault cause. Subsequent exact attribution and
+the next physical iteration are recorded below; this result is not classified
+as successful guest `/init` or a shell.
 The [sample 09 archive](evidence/p0-physical-linux-20261217/first-physical/sample-09.tgz),
 [index](evidence/p0-physical-linux-20261217/first-physical/sample-09-index.json)
 and exact [launch09.sh](evidence/p0-physical-linux-20261217/first-physical/launch09.sh)
@@ -278,6 +279,95 @@ in their original receipts; physical results are recorded separately here.
 instruction boundaries. Guest `/init`, bidirectional guest-shell interaction,
 Ubuntu cold-boot completion and direct bare-metal admission remain unverified.**
 
+### Sample 10: APIC MSR progress, then byte-register NEG
+
+The subsequent [sample-09 decode receipt](evidence/p0-physical-linux-20261217/first-physical/physical-s9-decode.json)
+matches its RIP against the same pinned `vmlinux`: `check_x2apic+0x5`, bytes
+`0f 32`, `RDMSR IA32_APIC_BASE` with ECX `0x1b`. This is additional source
+attribution; it does not change the original sample-09 runtime record.
+
+Sample 10 uses the reviewed APIC-base implementation from Skrillex
+`c2c98e2b7d0ba53b1006cce78bd037617da3ca23`. Its
+[build receipt](evidence/p0-physical-linux-20261217/first-physical/apic-build-receipt.json)
+records a static AArch64 ELF of 926,768 bytes, SHA256
+`161c6495b655e98ba56b01036d3ccd7cbcbcee05dbd4fc3cea61445d9b4c140c`.
+The [transfer manifest](evidence/p0-physical-linux-20261217/first-physical/apic-transfer-manifest.json)
+matches the wire and decoded ELF identities printed by the physical host.
+The minimal kernel, guest initramfs, legacy 128 MiB memory, FIFO and existing
+600-second / 3.2-billion-instruction / 440,000-call limits stay the same.
+
+| Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
+|---|---:|---:|---:|---|---|
+| 10, APIC-base fix | 20,384,135 | 4,519 | 602,239 | 4461.58 → 4479.57 s (17.99 s) | Raw `3`; unsupported `NEG R12B` |
+
+This run passes the former MSR boundary. Its 2,373-byte guest serial reaches
+RAMDISK placement, memory zones, the guest APIC disable/noop-routing messages,
+CPU topology, `refined-jiffies`, dentry/inode cache and SLUB initialization.
+The exact new stop is RIP `ffffffff8103e63b`, opcode `0x41`,
+`guest-bytes=41f6dc488b3d1b827000bec00c0000`. The
+[pinned decode receipt](evidence/p0-physical-linux-20261217/first-physical/physical-s10-decode.json)
+identifies `alloc_workqueue+0x29b`, `41 f6 dc`, `NEG R12B`. The value of R12B
+was not captured. The [complete sample archive](evidence/p0-physical-linux-20261217/first-physical/sample-10.tgz),
+[member index](evidence/p0-physical-linux-20261217/first-physical/sample-10-index.json)
+and [launch10.sh](evidence/p0-physical-linux-20261217/first-physical/launch10.sh)
+preserve the actual command, full logs, counters, raw status and uptime.
+Guest `/init` and an interactive guest shell remain unverified. The next
+reviewed source fix is `cfae3186a2768109fdb0f4cf3ca0873b4926c2ce`;
+its distinct physical outcome is recorded in sample 11 below.
+
+The [failed import preflight](evidence/p0-physical-linux-20261217/first-physical/apic-import-preflight-failed.json)
+is retained separately. It records Git `cat-file -t` failing with status 128
+for the intended source object before compilation. Root traced the preceding
+import to a requested branch ref when the bundle exposed only `HEAD`, then
+imported that `HEAD` and used a fresh build directory. The successful compiler
+run and subsequent single physical sample have their own receipts above.
+The preflight is neither a compiler failure nor an additional guest run.
+No new SD write, common firmware replacement, or working-slot change belongs
+to this iteration.
+
+### Sample 11: NEG fixed, then a guest trampoline panic
+
+Sample 11 runs the reviewed byte-register NEG fix from Skrillex
+`cfae3186a2768109fdb0f4cf3ca0873b4926c2ce`. Its
+[build receipt](evidence/p0-physical-linux-20261217/first-physical/neg-build-receipt.json)
+records a static AArch64 ELF of 926,768 bytes, SHA256
+`328c926a13557e0dd34a31673ab1d095b4f1d265dbb52d439101930053a57417`.
+The [transfer manifest](evidence/p0-physical-linux-20261217/first-physical/neg-transfer-manifest.json)
+matches the wire and decoded ELF hashes printed by the physical host. The
+minimal kernel, guest initramfs, legacy 128 MiB memory, FIFO input, command
+line and execution budgets remain unchanged. The exact
+[launch11.sh](evidence/p0-physical-linux-20261217/first-physical/launch11.sh)
+is retained with the [complete sample archive](evidence/p0-physical-linux-20261217/first-physical/sample-11.tgz)
+and [member index](evidence/p0-physical-linux-20261217/first-physical/sample-11-index.json).
+
+| Sample | Last printed retired | Last printed calls | Last printed native syncs | Host uptime interval | Actual outcome |
+|---|---:|---:|---:|---|---|
+| 11, byte-register NEG fix | 116,162,062 | 16,288 | 7,040,000 | 4921.24 → 5016.08 s (94.84 s) | Guest trampoline panic; targeted operator TERM, raw `143` |
+
+The guest passes the earlier `NEG R12B` boundary. Its 3,589-byte serial log
+advances through IRQ/PIC setup, legacy `ttyS0` registration, delay-loop
+calibration, CPU/FPU setup, PID and mount caches. It then prints
+`Kernel panic - not syncing: Real mode trampoline was not allocated`.
+The same log reserves the entire first MiB in E820 and earlier prints
+`No sub-1M memory is available for the trampoline`. This is a guest-kernel
+panic in the legacy layout; it is not another unsupported-instruction stop.
+
+After observing the panic, root confirmed PID 694, its executable
+`/run/p0/ld16-neg-cfae`, and `/proc` start time 492124 before sending TERM to
+that process. The archive's `sample-11/operator-stop.txt` records the reason
+and uptime. The runner returned raw status 143 before the 600-second timeout.
+The last reported RIP is `ffffffff81135b00`; the table contains last printed
+counters, not exact totals at termination. No automatic retry belongs to this
+sample. Guest `/init` and an interactive guest shell remain unverified.
+
+Root's source review identified the existing supported profile16 layout as
+providing usable low RAM. A subsequent bounded 1,536 MiB/profile16 attempt
+uses the same runner, kernel, initramfs and command-line/call/instruction/time
+budgets. Its completed raw receipt is pending here. Do not select the
+legacy128 layout silently for a future image after this observed panic, or
+promote partial output from the later attempt to guest-shell success. No new
+SD write, slot change or common-firmware replacement belongs to sample 11.
+
 ## Evidence and retained boundaries
 
 | Raw record | Bytes | SHA256 |
@@ -294,9 +384,14 @@ Ubuntu cold-boot completion and direct bare-metal admission remain unverified.**
 | [sample-08.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-08.tgz) | 1,361 | `896a7a419cdc3ae37afd3395b93569828e45676ea60a9aefb2f77809474d51a4` |
 | [first-physical-sample-09.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-09.serial) | 107,197 | `7f8f13603ab8643cf0ab9d9fd3a372b4101b99fb828c249cc0dce9806412b55c` |
 | [sample-09.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-09.tgz) | 1,681 | `05a59bce842ee9d6b45f4f8e299f5c1451eb44b9f06491ea996d6b6fcf6be28c` |
+| [first-physical-sample-10.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-10.serial) | 119,837 | `7859f2c1bc987cbadb7a9d40ef7176302c045dc40491eeea72a9baad7cf122a2` |
+| [sample-10.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-10.tgz) | 2,600 | `2e1bc82ed99c5ddec1466e51e57648afa62b3bbb344dd67cd663326a236f29ef` |
+| [first-physical-sample-11.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-11.serial) | 138,889 | `05decf726d4d0cc477d8c27361e04e1b5b34ab9198f13dfd584230f6d60288bf` |
+| [sample-11.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-11.tgz) | 6,545 | `f29a1aa37678df6163e4eca7f966edf44a4f670ac0f174811031e51f57fa42a4` |
 
 Captures are cumulative: 02 starts with the exact bytes of 01, and 06 starts
-with the exact bytes of 03; 07 starts with 06, 08 with 07, and 09 with 08. The archives
+with the exact bytes of 03; 07 starts with 06, 08 with 07, 09 with 08, 10
+with 09, and 11 with 10. The archives
 preserve individual sample files.
 Do not count earlier samples twice. Original CRLF and terminal control bytes
 are preserved; scoped Git attributes prevent newline conversion. The
@@ -356,7 +451,7 @@ PRs, unmerged at this observation:
   `p0/physical-linux-shell-20261217` → `integration/b130-ubuntu-20261217`,
   stacked on [#1656](https://github.com/Garyu-tt/skrillex/pull/1656).
 
-This report includes evidence through sample 09. Subsequent fixes or physical
+This report includes evidence through sample 11. Subsequent fixes or physical
 results extend it in a separate commit; they must
 not replace these Ubuntu-input observations or promote pending guest-boot
 criteria to success.

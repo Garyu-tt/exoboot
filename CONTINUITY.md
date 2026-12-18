@@ -112,10 +112,40 @@ The zero-byte first word-runner transfer timeout is recorded separately from
 the successful fresh transfer and one S9 guest launch. Complete sample 08/09
 archives, cumulative captures, build/transfer receipts and scripts are retained.
 
+The later pinned attribution identifies S9 as `RDMSR IA32_APIC_BASE`,
+`check_x2apic+0x5`. S10 executes APIC-base source `c2c98e2b` (static ELF
+926,768 bytes, SHA `161c6495...`) and passes that boundary. It reaches
+20,384,135 retired / 4,519 calls / 602,239 syncs in 17.99 seconds, raw 3,
+with 2,373 bytes of guest serial through RAMDISK/memory zones, APIC disable,
+topology, clocksource and SLUB setup. It stops at `alloc_workqueue+0x29b`,
+RIP `ffffffff8103e63b`, `41 f6 dc` / `NEG R12B`; the actual R12B value is
+not recorded. Guest `/init` and interactive guest shell remain unverified.
+The next reviewed NEG fix is `cfae3186`; S11 records its separate physical
+outcome below. The failed source-import preflight before S10 is preserved as an
+operator/source-object availability failure, separately from the successful
+build and one actual guest run. No new SD operation belongs to this iteration.
+
+S11 executes that NEG fix (static ELF 926,768 bytes, SHA `328c926a...`),
+passes the prior instruction boundary and reaches a guest-kernel panic:
+`Real mode trampoline was not allocated`. Its 3,589-byte serial log reserves
+the first MiB and reports no sub-1M memory available for the trampoline in
+legacy128. After confirming PID 694, executable and `/proc` start time 492124,
+root sent targeted TERM; raw status 143 is an operator stop after the panic,
+not expiration of the 600-second limit. Host uptime is 4921.24 to 5016.08
+(94.84 seconds). Last printed counters are 116,162,062 retired / 16,288 calls /
+7,040,000 syncs, RIP `ffffffff81135b00`; do not present them as exact totals.
+The complete archive preserves `operator-stop.txt` with the logs/status.
+Root has started a bounded existing profile16 / 1,536 MiB attempt with the same
+runner, minimal kernel, initramfs and budgets; its completed receipt remains
+pending here. Future image packaging must select the layout explicitly rather
+than silently repeat the known legacy128 trampoline failure. Guest `/init`
+and interactive x86-64 shell remain unverified; working A/common IPL and the
+primary Ubuntu input stay unchanged.
+
 Current P0 review branches are Draft [Exoboot #284](https://github.com/Garyu-tt/exoboot/pull/284)
 stacked on #283 and Draft [Skrillex #1668](https://github.com/Garyu-tt/skrillex/pull/1668)
 stacked on #1656. Both remain unmerged at this observation. This progress
-record covers samples 01–09; extend it with later receipts rather than
+record covers samples 01–11; extend it with later receipts rather than
 rewriting the original observations.
 
 Preserve the exact raw captures and historical build manifest. Its original

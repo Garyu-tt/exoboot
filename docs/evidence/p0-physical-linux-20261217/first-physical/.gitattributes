@@ -22,3 +22,9 @@ f889-*.log -text -whitespace
 f889-*.txt -text -whitespace
 word-*.log -text -whitespace
 word-*.txt -text -whitespace
+launch10.sh -text -whitespace
+apic-*.log -text -whitespace
+apic-*.txt -text -whitespace
+launch11.sh -text -whitespace
+neg-*.log -text -whitespace
+neg-*.txt -text -whitespace
