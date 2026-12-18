@@ -1,0 +1,154 @@
+{
+  "schema": "p0-physical-s27-framebuffer-independent-pixels-review-v1",
+  "reviewer": "github_audit",
+  "result": "PIXEL_CHAIN_VERIFIED",
+  "physical_control_by_reviewer": false,
+  "archive": {
+    "path": "fb27-shell.tgz",
+    "bytes": 46141,
+    "sha256": "162c8b499677aab66af4fd65d9afec36cd9f5f0dc33dbf91203d95ba304cb25f"
+  },
+  "export_parts": {
+    "path": "fb27-export-parts.json",
+    "sha256": "f2344d9aaa83cb8c400308bb5bff4eb56bd57ba75593141093e2293fdae62147",
+    "count": 6,
+    "decoded_chunks": [
+      {
+        "index": 0,
+        "capture_rx_offset": 696208,
+        "bytes": 8192,
+        "sha256": "d58d71177cf868fce150133cb1076d91c37c54ef99bba1bfd8e566cac0b92b51"
+      },
+      {
+        "index": 1,
+        "capture_rx_offset": 707681,
+        "bytes": 8192,
+        "sha256": "746374adb57deb5c24fcdda47c955e553d8118520e15f2d053255c235a43efaf"
+      },
+      {
+        "index": 2,
+        "capture_rx_offset": 719154,
+        "bytes": 8192,
+        "sha256": "4f1aadec04d337b5e2f2e51dff7f89cfb64821c133b9afe8af81944293c61a2c"
+      },
+      {
+        "index": 3,
+        "capture_rx_offset": 730627,
+        "bytes": 8192,
+        "sha256": "f695d15410bb23ba4495e4baa873e579cdf5bccf43f7520ee7770bb47b21156d"
+      },
+      {
+        "index": 4,
+        "capture_rx_offset": 742100,
+        "bytes": 8192,
+        "sha256": "d112bbf1bfb27f3da270f9a6bb7a561d803707160d9e977b7814839b48a1cefe"
+      },
+      {
+        "index": 5,
+        "capture_rx_offset": 753573,
+        "bytes": 5181,
+        "sha256": "5e61ced4926ede4a35fca3ec89f625826fba525cad9bdc920bfe80d30c80c917"
+      }
+    ],
+    "exact_concatenation_equals_archive": true
+  },
+  "members": {
+    "fb27-shell.state": {
+      "bytes": 197,
+      "sha256": "ec3637daae7273f3cf9cd1868aa960041c066548076206f285af94a69ad5dd50"
+    },
+    "fb27-shell.json": {
+      "bytes": 1644,
+      "sha256": "2da62d2e27f05f1d75b2589e4dd430b9f95130264cef03e068371a28ae6aceb6"
+    },
+    "fb27-shell.pixels.raw": {
+      "bytes": 3686400,
+      "sha256": "aa698eb97a2480b029daa8df50045f888da500595d872a2d609e196b4e9b7171"
+    }
+  },
+  "pixel_layout": {
+    "id": "tegra_fb",
+    "type": 0,
+    "visual": 2,
+    "smem_len": 4194304,
+    "line_length": 2880,
+    "xres": 720,
+    "yres": 1280,
+    "xres_virtual": 720,
+    "yres_virtual": 1280,
+    "xoffset": 0,
+    "yoffset": 0,
+    "bits_per_pixel": 32,
+    "grayscale": 0,
+    "nonstd": 0,
+    "rotate": 0,
+    "vmode": 0,
+    "red": {
+      "offset": 16,
+      "length": 8,
+      "msb_right": 0
+    },
+    "green": {
+      "offset": 8,
+      "length": 8,
+      "msb_right": 0
+    },
+    "blue": {
+      "offset": 0,
+      "length": 8,
+      "msb_right": 0
+    },
+    "transp": {
+      "offset": 24,
+      "length": 8,
+      "msb_right": 0
+    }
+  },
+  "mmap_read_only": true,
+  "layout_before_after_identical": true,
+  "monotonic_begin": "16503.353030995",
+  "monotonic_end": "16503.367342349",
+  "nonzero_raw_bytes": 185814,
+  "nonblack_rgb_pixels": 61938,
+  "png": {
+    "scanout": {
+      "path": "fb27-shell-scanout.png",
+      "sha256": "8ad5ac5c304bf3101013ca50b7220358bcac06e58523d8a70ced768cd376db73",
+      "dimensions": [
+        720,
+        1280
+      ],
+      "pixel_conversion": "BGRA/raw BGRX to RGB; byte-identical visible color channels"
+    },
+    "landscape": {
+      "path": "fb27-shell-landscape.png",
+      "sha256": "0a590887e3825106a8eab57442bfb9a60a7a5282e972b68f4e64c6a107306677",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "pixel_conversion": "Exact clockwise 90-degree rotation of the verified RGB scanout; no crop, resize, text insertion or retouching"
+    }
+  },
+  "saved_state": {
+    "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+    "fb0_state": "0",
+    "active_tty": "tty1",
+    "backlight_actual_brightness": 150,
+    "backlight_bl_power": 0,
+    "guest_uart_path": "/run/p0/sample-27/serial.log",
+    "guest_uart_bytes": 5662,
+    "guest_uart_sha256": "cc22e940e450bf28ae9cb718fec291181a6110d392b3cd065c7bb27732a7cad6"
+  },
+  "independent_visual_inspection": {
+    "init_body_banner_visible": true,
+    "nonce": "9614b411172563a1d28168120ea2464b",
+    "fresh_nonce_begin_and_end_visible": true,
+    "standalone_x86_64_visible": true,
+    "kernel_release_visible": "6.12.117-skrillex-p0",
+    "arithmetic_result_visible": 346,
+    "returned_guest_prompt_visible": true,
+    "host_fbmem_diagnostics_separated": true
+  },
+  "qualification": "Exact exported physical fb0 memory pixels and PNG rendering verified. Saved state reports active framebuffer/tty/backlight settings. This is not an optical camera photograph or an atomic scanout and does not independently prove emitted panel light. Guest UART was mirrored to the host console. Full cumulative host capture is reviewed separately."
+}

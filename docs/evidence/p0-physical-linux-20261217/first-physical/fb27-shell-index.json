@@ -1,0 +1,27 @@
+{
+  "archive": "fb27-shell.tgz",
+  "bytes": 46141,
+  "sha256": "162c8b499677aab66af4fd65d9afec36cd9f5f0dc33dbf91203d95ba304cb25f",
+  "members": [
+    {
+      "name": "fb27-shell.state",
+      "type": "regular",
+      "bytes": 197,
+      "sha256": "ec3637daae7273f3cf9cd1868aa960041c066548076206f285af94a69ad5dd50"
+    },
+    {
+      "name": "fb27-shell.json",
+      "type": "regular",
+      "bytes": 1644,
+      "sha256": "2da62d2e27f05f1d75b2589e4dd430b9f95130264cef03e068371a28ae6aceb6"
+    },
+    {
+      "name": "fb27-shell.pixels.raw",
+      "type": "regular",
+      "bytes": 3686400,
+      "sha256": "aa698eb97a2480b029daa8df50045f888da500595d872a2d609e196b4e9b7171"
+    }
+  ],
+  "special_files_extracted": false,
+  "qualification": "Read-only framebuffer payload with state/layout records; no optical image."
+}

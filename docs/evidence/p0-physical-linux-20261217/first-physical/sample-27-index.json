@@ -1,0 +1,175 @@
+{
+  "archive": "sample-27.tgz",
+  "bytes": 71550,
+  "sha256": "461308e674527e4045c2140e26a28a76d2e0e8e0bff156072bde88535aee1bbc",
+  "members": [
+    {
+      "name": "sample-27",
+      "type": "directory",
+      "bytes": 0
+    },
+    {
+      "name": "sample-27/raw-status",
+      "type": "regular",
+      "bytes": 4,
+      "sha256": "9d9b18720961e9b4689fd763b85e7b6f36160ccd3a8a1c9ddc5103bb0f66c396"
+    },
+    {
+      "name": "sample-27/end",
+      "type": "regular",
+      "bytes": 18,
+      "sha256": "f85d40af38ff9e7f0a6ab44064bf273942086e300a3ec86ed8a428bdd72e5f69"
+    },
+    {
+      "name": "sample-27/accept-snapshot.uptime",
+      "type": "regular",
+      "bytes": 18,
+      "sha256": "0a5741aa43906db3c22bb87b18d674d2a7316adf34d41f2e724ea7ee7c4b11c2"
+    },
+    {
+      "name": "sample-27/runner-at-accept.log",
+      "type": "regular",
+      "bytes": 164927,
+      "sha256": "ea6c6e76da1ecc80e1545cde0f279f350ff2cc80b5eb1865791787f340589c3a"
+    },
+    {
+      "name": "sample-27/response.serial",
+      "type": "regular",
+      "bytes": 5662,
+      "sha256": "cc22e940e450bf28ae9cb718fec291181a6110d392b3cd065c7bb27732a7cad6"
+    },
+    {
+      "name": "sample-27/acceptance-once",
+      "type": "directory",
+      "bytes": 0
+    },
+    {
+      "name": "sample-27/acceptance-once/end.uptime",
+      "type": "regular",
+      "bytes": 18,
+      "sha256": "da29a8bab98cfa8afe379db30c745ba7b3c05dcc938dced01b6e0c4035320c0d"
+    },
+    {
+      "name": "sample-27/acceptance-once/start.uptime",
+      "type": "regular",
+      "bytes": 18,
+      "sha256": "f906f367036fb25eb2508b6d14a0bc5ae8fc24171d9e3f26e1adb9718d609fbc"
+    },
+    {
+      "name": "sample-27/acceptance-once/delivery.json",
+      "type": "regular",
+      "bytes": 1525,
+      "sha256": "1b90615e5f15b7b7f1f4b6d76269fc0d960a3737f710266c6ccbf96a1a1a3d72"
+    },
+    {
+      "name": "sample-27/acceptance-once/after.serial",
+      "type": "regular",
+      "bytes": 5338,
+      "sha256": "c0beb9ac179443ee8d6a8e1c80853df03082d250df777d23801c823bb455f865"
+    },
+    {
+      "name": "sample-27/acceptance-once/prewrite.validated",
+      "type": "regular",
+      "bytes": 70,
+      "sha256": "ea38768750614344a0cca7ca0d7697dcf944c3766c5055f30ba4b0f8a1a1fd61"
+    },
+    {
+      "name": "sample-27/acceptance-once/prewrite.serial",
+      "type": "regular",
+      "bytes": 5337,
+      "sha256": "073073599ad42cec98b803f62a84063b68a2e9539b3c10d647319c6bfec9c648"
+    },
+    {
+      "name": "sample-27/acceptance-once/writer.stderr",
+      "type": "regular",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sample-27/acceptance-once/writer.stdout",
+      "type": "regular",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sample-27/acceptance-once/command.txt",
+      "type": "regular",
+      "bytes": 181,
+      "sha256": "74f76ba0434a2ff6f56d207d302074d5121ded147ce63f9de7d4207527a62e84"
+    },
+    {
+      "name": "sample-27/acceptance-once/before.serial",
+      "type": "regular",
+      "bytes": 5337,
+      "sha256": "073073599ad42cec98b803f62a84063b68a2e9539b3c10d647319c6bfec9c648"
+    },
+    {
+      "name": "sample-27/display.log",
+      "type": "regular",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sample-27/runner.log",
+      "type": "regular",
+      "bytes": 352930,
+      "sha256": "ff995b465faa93d1ab6479cf25961cd7f277968da036fd4d7969c731a6b99320"
+    },
+    {
+      "name": "sample-27/serial.log",
+      "type": "regular",
+      "bytes": 5686,
+      "sha256": "d3bf58927f45110dbd9eb9b8a30588b3da2a9575cf1dec0d11b0d74b45321fd7"
+    },
+    {
+      "name": "sample-27/runner-pid",
+      "type": "regular",
+      "bytes": 5,
+      "sha256": "797507ec24e28df8a406410a7a29e5ccf15e833f515342cafdc6113fd80c68d7"
+    },
+    {
+      "name": "sample-27/start",
+      "type": "regular",
+      "bytes": 18,
+      "sha256": "969a77bc05cbdaedc24804a2b549c6ffc3fa34e9f72acd0eb1bfd3ad195dfc2c"
+    },
+    {
+      "name": "sample-27/command.txt",
+      "type": "regular",
+      "bytes": 335,
+      "sha256": "973a9b378abe6be573c9868483dfc3af12b20f3a8d36c92da8123ff329015297"
+    },
+    {
+      "name": "sample-27/input",
+      "type": "fifo",
+      "bytes": 0,
+      "extracted": false
+    },
+    {
+      "name": "launch27-95a3.sh",
+      "type": "regular",
+      "bytes": 1555,
+      "sha256": "5b53dcda4b1bd1bb92f22520e5539c217649cc6012b4cf57c8ca7da587c72043"
+    },
+    {
+      "name": "xfer-95a3-img27/dd.log",
+      "type": "regular",
+      "bytes": 41,
+      "sha256": "c34d791ecc8bd3678507a2ce2b18402f4c4ec8d6131ce7ca679e075783f7cd89"
+    },
+    {
+      "name": "driver27.log",
+      "type": "regular",
+      "bytes": 129,
+      "sha256": "5b3650e78d1a12bcb7fbcb3d0d5e1b327c21f1f6ec72366e84c03c3e49e1e8e0"
+    },
+    {
+      "name": "guest-accept-once-v2-95a3.sh",
+      "type": "regular",
+      "bytes": 11293,
+      "sha256": "7533b025ffcc4eae034c221ef325a39a009621427324733c07b835548acdcde4"
+    }
+  ],
+  "fifo_extracted": false,
+  "qualification": "Exact final archive, including FIFO metadata only. Regular members read for verification; the input FIFO was never materialized."
+}

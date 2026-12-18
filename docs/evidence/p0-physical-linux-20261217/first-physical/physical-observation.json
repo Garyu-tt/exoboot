@@ -1070,9 +1070,149 @@
     "test-guest-accept-v2-local.py": {
       "bytes": 8442,
       "sha256": "6cd5ecb8b19ba567dd4bbd8a19931b5f2b66eee733545ae9b5b471b9535f0ad8"
+    },
+    "fb27-export-parts.json": {
+      "bytes": 61764,
+      "sha256": "f2344d9aaa83cb8c400308bb5bff4eb56bd57ba75593141093e2293fdae62147"
+    },
+    "fb27-independent-pixels-review.json": {
+      "bytes": 4774,
+      "sha256": "38faa73d36fda5d40990d9e04cc76d29da4ade6cb4ccc205121bbb0e3919d1bc"
+    },
+    "fb27-shell-index.json": {
+      "bytes": 818,
+      "sha256": "6ca8ea7da908e2587168984cc0287ac3a61c79cea65ba3ebbbf7d596a777da81"
+    },
+    "fb27-shell-landscape.png": {
+      "bytes": 32871,
+      "sha256": "0a590887e3825106a8eab57442bfb9a60a7a5282e972b68f4e64c6a107306677"
+    },
+    "fb27-shell-layout.json": {
+      "bytes": 1644,
+      "sha256": "2da62d2e27f05f1d75b2589e4dd430b9f95130264cef03e068371a28ae6aceb6"
+    },
+    "fb27-shell-state.txt": {
+      "bytes": 197,
+      "sha256": "ec3637daae7273f3cf9cd1868aa960041c066548076206f285af94a69ad5dd50"
+    },
+    "fb27-shell.tgz": {
+      "bytes": 46141,
+      "sha256": "162c8b499677aab66af4fd65d9afec36cd9f5f0dc33dbf91203d95ba304cb25f"
+    },
+    "fb27-verification.json": {
+      "bytes": 1251,
+      "sha256": "4800cc4d94656131046d96265e5069f3919bb6298e41a665867f4e1cd291b2f9"
+    },
+    "first-physical-sample-27-live.serial": {
+      "bytes": 795841,
+      "sha256": "53751055e0f9b5299de38ece1a1f6ad5072539b17426859c7b93ffadc485887f"
+    },
+    "first-physical-sample-27.serial": {
+      "bytes": 899595,
+      "sha256": "f1c7c2778bdf5e6f5801dedc1625681661475ce03a8f3ffa298cda67706d9be1"
+    },
+    "launch27.sh": {
+      "bytes": 1555,
+      "sha256": "5b53dcda4b1bd1bb92f22520e5539c217649cc6012b4cf57c8ca7da587c72043"
+    },
+    "musl27-transfer-manifest.json": {
+      "bytes": 608,
+      "sha256": "856310f83dcb4163edca98f1ae75d88b8b9a2971b61f59751b8a89f559a3c448"
+    },
+    "physical27-boot-bundle-README.md": {
+      "bytes": 7890,
+      "sha256": "0c639800c7bba032d6620023c9b3130b45dcbb3fe4ad7fcf548a1513928e6aff"
+    },
+    "physical27-boot-bundle-independent-review.json": {
+      "bytes": 2552,
+      "sha256": "37bd82bac2d52b0768c7e52ce21aca213fcc5b8d40e7a2d8f0917e56cda10045"
+    },
+    "physical27-boot-bundle-manifest.json": {
+      "bytes": 8654,
+      "sha256": "b9fe108e80f84c7c95ecd87c32f6880930160cf27bd750ae14e3471b6a79a2df"
+    },
+    "physical27-boot-bundle.receipt.json": {
+      "bytes": 1015,
+      "sha256": "f9bc445041309e9956f5ab58b2ca4ea70747ece967ded7311ff0e62a353b4c43"
+    },
+    "sample-27-delivery.json": {
+      "bytes": 1525,
+      "sha256": "1b90615e5f15b7b7f1f4b6d76269fc0d960a3737f710266c6ccbf96a1a1a3d72"
+    },
+    "sample-27-final-guest.serial": {
+      "bytes": 5686,
+      "sha256": "d3bf58927f45110dbd9eb9b8a30588b3da2a9575cf1dec0d11b0d74b45321fd7"
+    },
+    "sample-27-index.json": {
+      "bytes": 5301,
+      "sha256": "1dc5d87e87ecd940e19a08a9707bb1b0b1419e9e03cdcbe60afe49fbeaad714d"
+    },
+    "sample-27-input-command.txt": {
+      "bytes": 181,
+      "sha256": "74f76ba0434a2ff6f56d207d302074d5121ded147ce63f9de7d4207527a62e84"
+    },
+    "sample-27-live-index.json": {
+      "bytes": 4048,
+      "sha256": "5c96c7e21ee5eaf7dd9105dc32019f4ca64985824092dee7d7ac0b482e95b0f5"
+    },
+    "sample-27-live.tgz": {
+      "bytes": 24272,
+      "sha256": "2d79737d4af5957dd2598d385a1a6b9c1d7614858a9acfb483b069e914e636cb"
+    },
+    "sample-27-response.serial": {
+      "bytes": 5662,
+      "sha256": "cc22e940e450bf28ae9cb718fec291181a6110d392b3cd065c7bb27732a7cad6"
+    },
+    "sample-27.tgz": {
+      "bytes": 71550,
+      "sha256": "461308e674527e4045c2140e26a28a76d2e0e8e0bff156072bde88535aee1bbc"
+    },
+    "sample27-final-export-parts.json": {
+      "bytes": 95765,
+      "sha256": "ce800e12486468ca2f1bb37d90ff4afbf0adc7277480b6c5e30729d225e20fd6"
+    },
+    "sample27-final-verification.json": {
+      "bytes": 2047,
+      "sha256": "17ae5621e1b68d8cd4130cde821a75a69ba96521d83d17861de7bfc02db48ba8"
+    },
+    "sample27-independent-cumulative-live-review.json": {
+      "bytes": 5367,
+      "sha256": "34998446c52686586857db30f05d42ed375c19179fd5a50a15126a847421a4bf"
+    },
+    "sample27-independent-live-review.json": {
+      "bytes": 7716,
+      "sha256": "de5d4a7a78fd674cebfb0cb716e35807161577588ac0126f6d3dcf0055abcbdd"
+    },
+    "sample27-input-intent.json": {
+      "bytes": 470,
+      "sha256": "d33b82f30f4217516d2a271d07f6dd89945018b6c09be597a9133a8e3de46b64"
+    },
+    "sample27-integration-verification.json": {
+      "bytes": 2089,
+      "sha256": "6fe1919d0b0c16abfe8b2f567e219de863aa92024a6f201d80021737925c1f07"
+    },
+    "sample27-live-export-parts.json": {
+      "bytes": 32487,
+      "sha256": "b0f68da303900d07bc87f8772ddfa66414ecf43d6fdc4cecac65c90cb1f8fa09"
+    },
+    "sample27-response-observation.json": {
+      "bytes": 885,
+      "sha256": "1f5308d6841794f6afcfde86e7faeda4aa4894dcb6ffdda57c5f3dcf46b2c405"
+    },
+    "physical27-boot-bundle.tar.gz": {
+      "bytes": 3196330,
+      "sha256": "5a2b8d07659cde1343fe5a417397d5fd90c48b3c8db702dcbf18337748568eb1"
+    },
+    "exoboot-musl-github-publication.json": {
+      "bytes": 18582,
+      "sha256": "b8c083ae5685db54889f4c4cb6a8d4cdc332ee949c097844bc6de16602d555f3"
+    },
+    "sample27-final-independent-review.json": {
+      "bytes": 9722,
+      "sha256": "4733f09f68e68bd4344d9aaa5d1a072e0f26eca0be1a4c4b6adee8f02d0cf15b"
     }
   },
-  "capture_relationship": "sample-02 is prefixed by sample-01; sample-06 by sample-03; sample-07 by sample-06; sample-08 by sample-07; sample-09 by sample-08. Captures are cumulative. Archives contain each actual sample log/status once; do not double count earlier samples. sample-10 is also prefixed by sample-09. sample-11 is also prefixed by sample-10. sample-12 is also prefixed by sample-11. sample-13 is also prefixed by sample-12. sample-14 is prefixed by sample-13; sample-15 by sample-14; sample-16 by sample-15 (all checked). sample-17 is prefixed by sample-16 (checked). sample-18 is prefixed by sample-17 (checked); it also retains the framebuffer resume command and both export paths. sample-19 is prefixed by sample-18 (checked). sample-20 is prefixed by sample-19 (checked). sample-21 is prefixed by sample-20 (checked). sample-22 is prefixed by sample-21 (checked). sample-23 is prefixed by sample-22 (checked). sample-24 is prefixed by immutable sample-23 (578667 bytes), retaining the acceptance-helper staging and read-only BusyBox checks before the guest run. sample-25 is prefixed by immutable sample-24 (611030 bytes), checked exactly. sample-26 is prefixed by immutable sample-25 (636659 bytes), checked exactly.",
+  "capture_relationship": "sample-02 is prefixed by sample-01; sample-06 by sample-03; sample-07 by sample-06; sample-08 by sample-07; sample-09 by sample-08. Captures are cumulative. Archives contain each actual sample log/status once; do not double count earlier samples. sample-10 is also prefixed by sample-09. sample-11 is also prefixed by sample-10. sample-12 is also prefixed by sample-11. sample-13 is also prefixed by sample-12. sample-14 is prefixed by sample-13; sample-15 by sample-14; sample-16 by sample-15 (all checked). sample-17 is prefixed by sample-16 (checked). sample-18 is prefixed by sample-17 (checked); it also retains the framebuffer resume command and both export paths. sample-19 is prefixed by sample-18 (checked). sample-20 is prefixed by sample-19 (checked). sample-21 is prefixed by sample-20 (checked). sample-22 is prefixed by sample-21 (checked). sample-23 is prefixed by sample-22 (checked). sample-24 is prefixed by immutable sample-23 (578667 bytes), retaining the acceptance-helper staging and read-only BusyBox checks before the guest run. sample-25 is prefixed by immutable sample-24 (611030 bytes), checked exactly. sample-26 is prefixed by immutable sample-25 (636659 bytes), checked exactly. Sample27 live capture is prefixed by immutable sample26 (661971 bytes); final sample27 is prefixed by live (795841 bytes), all checked. Live snapshots and final archive are the same single physical run, not extra samples.",
   "physical_path": "Existing Exoboot/L4T launch -> recovered ARM64 Linux RAM host -> native AArch64 Skrillex runner -> x86-64 guest instructions",
   "host": {
     "model": "Nintendo Switch Lite",
@@ -3265,14 +3405,116 @@
       "guest_serial_identical_to_sample25": true,
       "prior_pcmpeqb_memory_boundary_passed": true,
       "retired_increase_from_sample25": 22194
+    },
+    {
+      "automatic": false,
+      "engine": "fixed-native",
+      "kernel": {
+        "description": "Minimal diagnostic Debian Linux 6.12.117-1; not the primary Ubuntu kernel",
+        "bytes": 1168384,
+        "sha256": "5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7",
+        "build_evidence_commit": "8a90763ed174fca36645e8dc039864b35d9c76ca"
+      },
+      "guest_ram_mib": 1536,
+      "profile16": true,
+      "memory_layout": "profile16",
+      "guest_disks": [],
+      "guest_cmdline": "console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable",
+      "retired_limit": 3200000000,
+      "max_calls": 440000,
+      "progress_interval": 4000000,
+      "timeout_term_seconds": 600,
+      "timeout_kill_after_seconds": 5,
+      "binary_sha256": "7b60e42f90de5e1383891d59a32bc30f8c9f8ce1da7525da353ad88228f9117d",
+      "binary_bytes": 926936,
+      "runner_source_commit": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+      "published_equivalent_source_commit": "e1bda71c0515d03f6f1f3f421e4a15189058e3b3",
+      "runner_source_tree": "3503f5a647ef346e73b9ddd15f6d0115e3b50fb0",
+      "publication_receipt": "pcmpeqb26-github-publication.json",
+      "github_ci_receipt": "pcmpeqb26-github-ci.json",
+      "build_receipt": "pcmpeqb26-build-receipt.json",
+      "id": "27",
+      "state": "guest_shell_uname_and_active_framebuffer_verified_then_bounded_timeout",
+      "initramfs_sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08",
+      "initramfs_bytes": 118215,
+      "guest_busybox": {
+        "bytes": 214824,
+        "sha256": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333",
+        "elf_entry": "0x417f87",
+        "description": "Unmodified upstream BusyBox1.37.0 built static against musl1.2.5 with pinned configuration; unchanged /init and image generator."
+      },
+      "kernel_init_exec_reported": true,
+      "guest_userspace_entry_verified": true,
+      "guest_init_verified": true,
+      "guest_init_script_body_marker_verified": true,
+      "guest_interactive_shell_verified": true,
+      "guest_uname_x86_64_verified": true,
+      "guest_stdin": "sample-27/input FIFO with --serial-stdin; one bounded verified v2 delivery and later echo-distinct response.",
+      "guest_input_commands_sent": [
+        "printf '\\nP0-BEGIN:%s\\n' '9614b411172563a1d28168120ea2464b'; uname -m; uname -r; printf 'P0-ARITH:%s\\n' \"$((17 * 19 + 23))\"; printf 'P0-END:%s\\n' '9614b411172563a1d28168120ea2464b'"
+      ],
+      "guest_input_write_count": 1,
+      "guest_input_delivery": "sample-27-delivery.json",
+      "guest_input_nonce": "9614b411172563a1d28168120ea2464b",
+      "guest_response_observation": "sample27-response-observation.json",
+      "guest_response_snapshot": "sample-27-response.serial",
+      "guest_response_snapshot_identity": {
+        "bytes": 5662,
+        "sha256": "cc22e940e450bf28ae9cb718fec291181a6110d392b3cd065c7bb27732a7cad6"
+      },
+      "guest_uname_m": "x86_64",
+      "guest_uname_r": "6.12.117-skrillex-p0",
+      "guest_arithmetic_result": 346,
+      "guest_prompt_after_response_verified": true,
+      "guest_text_in_framebuffer_verified": true,
+      "guest_uname_in_active_physical_framebuffer_verified": true,
+      "independent_optical_panel_observation": false,
+      "raw_status": 143,
+      "boundary": "Original 600-second external TERM deadline after successful guest init, one interactive command and framebuffer capture.",
+      "start_host_uptime_seconds": 16314.12,
+      "end_host_uptime_seconds": 16914.16,
+      "elapsed_uptime_seconds": 600.04,
+      "last_reported_retired": 264112079,
+      "last_reported_runner_calls": 158245,
+      "last_reported_native_syncs": 97520000,
+      "last_reported_guest_rip": "0xffffffff8113d0f3",
+      "counter_qualification": "Last printed progress only, not exact final totals. No unsupported or guest-page-fault stop was emitted.",
+      "guest_serial_bytes": 5686,
+      "guest_serial_sha256": "d3bf58927f45110dbd9eb9b8a30588b3da2a9575cf1dec0d11b0d74b45321fd7",
+      "guest_serial": "Linux version 6.12.117-skrillex-p0 (exoboot@p0) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Jan 1 00:00:00 UTC 1970\r\nCommand line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable\r\nCPU: vendor_id 'SkrillexCPU!' unknown, using generic init.\r\nCPU: Your system may be unstable.\r\nBIOS-provided physical RAM map:\r\nBIOS-e820: [mem 0x0000000000000000-0x000000000009ffff] usable\r\nBIOS-e820: [mem 0x00000000000a0000-0x00000000000fffff] reserved\r\nBIOS-e820: [mem 0x0000000000100000-0x000000001fffffff] usable\r\nBIOS-e820: [mem 0x0000000020000000-0x00000000201fffff] reserved\r\nBIOS-e820: [mem 0x0000000020200000-0x00000000401fffff] usable\r\nBIOS-e820: [mem 0x0000000040200000-0x00000000403fffff] reserved\r\nBIOS-e820: [mem 0x0000000040400000-0x00000000603fffff] usable\r\nprintk: legacy bootconsole [earlyser0] enabled\r\nNX (Execute Disable) protection: active\r\nAPIC: Static calls initialized\r\ntsc: Fast TSC calibration using PIT\r\ntsc: Detected 9.545 MHz processor\r\nlast_pfn = 0x60400 max_arch_pfn = 0x400000000\r\nx86/PAT: PAT support disabled because CONFIG_X86_PAT is disabled in the kernel.\r\nx86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  \r\nRAMDISK: [mem 0x603e3000-0x603fffff]\r\nZone ranges:\r\n  DMA32    [mem 0x0000000000001000-0x00000000603fffff]\r\n  Normal   empty\r\nMovable zone start for each node\r\nEarly memory node ranges\r\n  node   0: [mem 0x0000000000001000-0x000000000009ffff]\r\n  node   0: [mem 0x0000000000100000-0x000000001fffffff]\r\n  node   0: [mem 0x0000000020200000-0x00000000401fffff]\r\n  node   0: [mem 0x0000000040400000-0x00000000603fffff]\r\nInitmem setup node 0 [mem 0x0000000000001000-0x00000000603fffff]\r\nOn node 0, zone DMA32: 1 pages in unavailable ranges\r\nOn node 0, zone DMA32: 96 pages in unavailable ranges\r\nOn node 0, zone DMA32: 512 pages in unavailable ranges\r\nOn node 0, zone DMA32: 512 pages in unavailable ranges\r\nOn node 0, zone DMA32: 31744 pages in unavailable ranges\r\nNo local APIC present\r\nAPIC: disable apic facility\r\nAPIC: Switched APIC routing to: noop\r\nCPU topo: Max. logical packages:   1\r\nCPU topo: Max. logical dies:       1\r\nCPU topo: Max. dies per package:   1\r\nCPU topo: Max. threads per core:   1\r\nCPU topo: Num. cores per package:     1\r\nCPU topo: Num. threads per package:   1\r\nCPU topo: Allowing 1 present CPUs plus 0 hotplug CPUs\r\n[mem 0x60400000-0xffffffff] available for PCI devices\r\nclocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\r\nKernel command line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable\r\nUnknown kernel command line parameters \"maxcpus=1 acpi=off\", will be passed to user space.\r\nDentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)\r\nInode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)\r\nBuilt 1 zonelists, mobility grouping on.  Total pages: 393119\r\nmem auto-init: stack:all(zero), heap alloc:off, heap free:off\r\nSLUB: HWalign=32, Order=0-1, MinObjects=0, CPUs=1, Nodes=1\r\nNR_IRQS: 4352, nr_irqs: 24, preallocated irqs: 16\r\nclocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\r\nprintk: legacy console [ttyS0] enabled\r\nprintk: legacy console [ttyS0] enabled\r\nprintk: legacy bootconsole [earlyser0] disabled\r\nprintk: legacy bootconsole [earlyser0] disabled\r\nAPIC disabled via kernel command line\r\nAPIC: Keep in PIC mode(8259)\r\nclocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x2338cf168, max_idle_ns: 440795202385 ns\r\nCalibrating delay loop (skipped), value calculated using timer frequency.. 19.09 BogoMIPS (lpj=95450)\r\nLast level iTLB entries: 4KB 0, 2MB 0, 4MB 0\r\nLast level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0\r\nCPU: SkrillexCPU! 06/00 (family: 0x6, model: 0x0, stepping: 0x0)\r\nSpeculative Store Bypass: Vulnerable\r\nx86/fpu: x87 FPU will use FXSAVE\r\npid_max: default: 32768 minimum: 301\r\nMount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)\r\nMountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)\r\nPerformance Events: no PMU driver, software events only.\r\nsignal: max sigframe size: 1040\r\nMemory: 1532408K/1572476K available (4096K kernel code, 749K rwdata, 308K rodata, 500K init, 792K bss, 38736K reserved, 0K cma-reserved)\r\ndevtmpfs: initialized\r\nfutex hash table entries: 256 (order: 1, 6144 bytes, linear)\r\nclocksource: Switched to clocksource tsc-early\r\nplatform rtc_cmos: registered platform RTC device (no PNP device found)\r\nUnpacking initramfs...\r\nworkingset: timestamp_bits=62 max_order=19 bucket_order=0\r\nclocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x2338cf168, max_idle_ns: 440795202385 ns\r\nclocksource: Switched to clocksource tsc\r\nFreeing initrd memory: 116K\r\nSerial: 8250/16550 driver, 1 ports, IRQ sharing disabled\r\nserial8250: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A\r\nmicrocode: no support for this CPU vendor\r\nsched_clock: Marking stable (6973552645, 10665584)->(6990209533, -5991304)\r\nFreeing unused kernel image (initmem) memory: 500K\r\nWrite protecting the kernel read-only data: 6144k\r\nFreeing unused kernel image (rodata/data gap) memory: 1740K\r\nRun /init as init process\r\nSkrillex P0 RAM shell; type commands after the prompt.\r\nskrillex-p0# printf '\\nP0-BEGIN:%s\\n' '9614b411172563a1d28168120ea2464b'; uname -m; uname -r; printf 'P0-ARITH:%s\\n' \"$((17 * 19 + 23))\"; printf 'P0-END:%s\\n' '9614b411172563a1d28168120ea2464b'\r\n\r\nP0-BEGIN:9614b411172563a1d28168120ea2464b\r\nx86_64\r\n6.12.117-skrillex-p0\r\nP0-ARITH:346\r\nP0-END:9614b411172563a1d28168120ea2464b\r\nskrillex-p0# random: crng init done\r\n",
+      "guest_serial_after_accepted_response": "random: crng init done\r\n",
+      "raw_archive": "sample-27.tgz",
+      "live_archive": "sample-27-live.tgz",
+      "raw_serial_capture": "first-physical-sample-27.serial",
+      "live_raw_serial_capture": "first-physical-sample-27-live.serial",
+      "launch_script": "launch27.sh",
+      "actual_guest_launches": 1,
+      "runtime_reused_unchanged_from_sample": "26",
+      "runtime_transfer_manifest": "pcmpeqb26-transfer-manifest.json",
+      "initramfs_transfer_manifest": "musl27-transfer-manifest.json",
+      "actual_command": "/p0/busybox timeout -s TERM -k 5 600 /run/p0/ld16-pcm2695a3 /run/p0/bzImage-minimal612 /run/p0/initrd-musl95a3.gz 1536 3200000000 native --profile16 --max-calls=440000 --progress=4000000 --serial-stdin --cmdline=\"console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable\"",
+      "framebuffer_archive": "fb27-shell.tgz",
+      "framebuffer_image": "fb27-shell-landscape.png",
+      "integration_verification": "sample27-integration-verification.json",
+      "final_verification": "sample27-final-verification.json",
+      "independent_reviews": [
+        "sample27-independent-live-review.json",
+        "sample27-independent-cumulative-live-review.json",
+        "fb27-independent-pixels-review.json",
+        "sample27-final-independent-review.json"
+      ],
+      "build_reproduction": "../../p0-musl-shell-20261218/manifest.json",
+      "boot_bundle_receipt": "physical27-boot-bundle.receipt.json",
+      "boot_bundle_review": "physical27-boot-bundle-independent-review.json",
+      "provenance": "Actual physical Switch reuses the already built/transferred19f53a8 runtime, with all three launcher hash gates passing. Only guest BusyBox/initramfs changes. Published e1bda71c has the same complete source tree. Candidate796464f and all hosted runs remain separate; no same-input counter-equivalence claim is made for the alternative image."
     }
   ],
   "qualification": {
     "physical_arm64_linux_host_verified": true,
     "physical_skrillex_guest_execution_verified": true,
     "host_command_response_shell_verified": true,
-    "guest_init_verified": false,
-    "guest_interactive_shell_verified": false,
+    "guest_init_verified": true,
+    "guest_interactive_shell_verified": true,
     "persistent_rootfs_installation_verified": false,
     "baremetal_receiver_verified": false,
     "memory_ownership_verified": false,
@@ -3283,15 +3525,18 @@
     "stage_protected_hash_receipts_attached": true,
     "post_launch_protected_hash_verification_claimed": false,
     "historical_manifest_flags_preserved": true,
-    "note": "Physical hosted execution and x86-64 user ELF entry are established. The guest init script body, bidirectional guest shell and independent direct-path ownership remain unverified.",
+    "note": "Physical S27 verifies the guest init body, one bidirectional nonce command, uname x86_64 and the result in the active Switch framebuffer. No optical photograph, persistent installation or independent direct-path ownership is claimed.",
     "kernel_init_exec_reported": true,
     "guest_userspace_entry_verified": true,
-    "guest_init_script_body_marker_verified": false,
+    "guest_init_script_body_marker_verified": true,
     "guest_init_criterion": "guest_init_verified requires evidence of the guest init script body; kernel exec message plus interpreter ELF entry is recorded separately.",
-    "guest_uname_x86_64_verified": false,
+    "guest_uname_x86_64_verified": true,
     "guest_output_visible_on_panel_verified": false,
     "host_framebuffer_memory_capture_verified": true,
-    "guest_text_in_framebuffer_verified": true
+    "guest_text_in_framebuffer_verified": true,
+    "guest_uname_in_active_physical_framebuffer_verified": true,
+    "independent_optical_panel_observation": false,
+    "guest_output_visible_on_panel_field_scope": "The retained false field denotes independent optical observation. Actual physical framebuffer rendering and active console/backlight readbacks are recorded separately and verified for S27."
   },
   "runner_source_commit": "366337e59c799df2ec7b2c2d0fc3b1fbcde3dc68",
   "runner_build_receipt": "hosted-366337e5-build-receipt.json",
@@ -3365,7 +3610,7 @@
     "skrillex_parent_pr": "https://github.com/Garyu-tt/skrillex/pull/1656",
     "state_observed": "Both open, draft, unmerged through the Primary GitHub connector before this progress commit."
   },
-  "next_step": "Prioritize the separately labelled physical musl-image attempt using existing native source 19f53a8. Preserve all original-input S01-S26 records. Hosted musl challenge and clean reproduction are recorded separately and do not establish a Switch result. Approved candidate796464f has only a hosted original-input page-fault observation in this checkpoint.",
+  "next_step": "Preserve the accepted S27 runtime/image/boot bundle and all raw evidence. The bounded guest has ended; existing RAM host and display state remain. Future primary-image page-fault work and performance architecture are separate next stages; do not overwrite working boot slots or rerun prior samples merely to restate acceptance.",
   "latest_default_ref_check": {
     "observed_utc": "2026-12-17T23:05:00Z",
     "time_precision": "minute",
@@ -3422,7 +3667,7 @@
     "scope": "Transport/parser recovery; no extra guest boot or decoder retry."
   },
   "minimal_kernel_diagnostic": {
-    "status": "sample26_unsupported_pcmpeqd_register",
+    "status": "sample27_musl_guest_shell_and_framebuffer_verified",
     "primary_ubuntu_kernel_unchanged": true,
     "primary_ubuntu_boot_complete": false,
     "kernel_source": "Debian Linux6.12.117-1",
@@ -3435,8 +3680,8 @@
     "fe_byte_fix_source": "f889b46384cd33f9f322f8ef181c463de71b3bb5",
     "word_incdec_fix_source": "2b44e5f0109c14d5348c80a2428ae5fc019dde7c",
     "guest_banner_verified": true,
-    "guest_init_verified": false,
-    "guest_interactive_shell_verified": false,
+    "guest_init_verified": true,
+    "guest_interactive_shell_verified": true,
     "apic_base_fix_source": "c2c98e2b7d0ba53b1006cce78bd037617da3ca23",
     "apic_base_attribution_receipt": "physical-s9-decode.json",
     "next_reviewed_neg_source": "cfae3186a2768109fdb0f4cf3ca0873b4926c2ce",
@@ -3445,11 +3690,11 @@
     "next_layout_attempt": "Sample12 completed under profile16; passed the prior trampoline panic and reached user ELF entry. Exact trampoline address was not observed.",
     "guest_userspace_entry_verified": true,
     "kernel_init_exec_reported": true,
-    "guest_init_script_body_marker_verified": false,
+    "guest_init_script_body_marker_verified": true,
     "addr32_call_fix_source": "a0a10b5bf6bcd3138bc64c3500aa3c5b2ca826be",
     "addr32_call_passed_physical": true,
     "guest_page_fault_root_cause_confirmed": false,
-    "latest_sample_id": "26",
+    "latest_sample_id": "27",
     "diagnostic_sse_data_movement_source": "b968aae95737ee6e4b2eea0c8d3a826513d2e1b6",
     "movd_memory_boundary_passed_physical": true,
     "f3_movq_pand_source": "c0dad320588feb8ad0da7548874ec7b2ea5f3cca",
@@ -3474,7 +3719,10 @@
     "flags_xmm_telemetry_combined_source": "80cf9032055c64d01812c80779bdc965bb6eb9c0",
     "movdqa_register_boundary_passed_physical": true,
     "pcmpeqb_memory_source": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
-    "pcmpeqb_memory_boundary_passed_physical": true
+    "pcmpeqb_memory_boundary_passed_physical": true,
+    "guest_uname_x86_64_verified": true,
+    "latest_initramfs_sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08",
+    "latest_input_qualification": "Separate musl BusyBox image; original glibc image and Ubuntu compatibility target remain unchanged."
   },
   "sample09_transport_timeout": {
     "counts_as_guest_launch": false,
@@ -3554,6 +3802,39 @@
       "raw_serial_capture": "first-physical-sample-18.serial",
       "resume_result_marker": "__P0_FB_RESUME_BEGIN__ followed by state1, state0 and completed read-only capture",
       "independent_evidence_review": "fb18-resume-evidence-review.json"
+    },
+    {
+      "id": "fb27-shell",
+      "source_sample": "27",
+      "raw_archive": "fb27-shell.tgz",
+      "index": "fb27-shell-index.json",
+      "raw_serial_capture": "first-physical-sample-27.serial",
+      "source_uart_sha256": "cc22e940e450bf28ae9cb718fec291181a6110d392b3cd065c7bb27732a7cad6",
+      "source_uart_bytes": 5662,
+      "host_operation": "Existing bounded host tail -f relay sends actual guest UART log to /dev/tty0; already resumed fb0 is read through the reviewed read-only mmap helper.",
+      "fb0_state": 0,
+      "active_vt": "tty1",
+      "brightness": 150,
+      "bl_power": 0,
+      "capture_interval_uptime": [
+        "16503.353030995",
+        "16503.367342349"
+      ],
+      "pixel_bytes": 3686400,
+      "pixel_sha256": "aa698eb97a2480b029daa8df50045f888da500595d872a2d609e196b4e9b7171",
+      "nonzero_pixel_bytes": 185814,
+      "derived_image": "fb27-shell-landscape.png",
+      "verification_receipts": [
+        "fb27-verification.json",
+        "fb27-independent-pixels-review.json",
+        "sample27-integration-verification.json"
+      ],
+      "guest_init_script_body_marker_verified": true,
+      "guest_interactive_shell_verified": true,
+      "guest_uname_x86_64_verified": true,
+      "guest_uname_in_active_physical_framebuffer_verified": true,
+      "independent_optical_panel_observation": false,
+      "qualification": "Actual physical framebuffer rows contain the init banner, fresh nonce response, x86_64, expected release, arithmetic346 and prompt. PNG is lossless decode/rotation only. Kernel ioctl diagnostics at the bottom are host text; no optical photograph or atomic scanout claim."
     }
   ],
   "exoboot_evidence_publications": [
@@ -3661,6 +3942,15 @@
       "tip_tree": "2d995e6fabddf96f10fdacd5bac02f4fd042ece9",
       "ci_snapshot_available": false,
       "qualification": "Exact S26 tree published using fresh expected 7e7a67bd no-force update; direct-ref and PR readback verified. No new CI completion assertion."
+    },
+    {
+      "receipt": "exoboot-musl-github-publication.json",
+      "checkpoint_scope": "Separate hosted-musl interactive response, original-input candidate796 page fault, clean musl recipe/image and source-only v2 helper validation",
+      "local_tip": "c27879f26044d2b1c4a4fc644e1d44df4a6ad27a",
+      "remote_tip": "c92d0749e512878a5a850f35fa519c7cb4652fc5",
+      "tip_tree": "3a486e15ab29601060c0367ded0084f8e2eeac99",
+      "ci_snapshot_available": false,
+      "qualification": "Exact59-blob tree published through fresh expected835e261d no-force update; direct-ref/PR readbacks agree. Historical checkpoint does not contain physicalS27 acceptance; later physical records stay separate."
     }
   ],
   "guest_acceptance_preparation": {
@@ -3692,8 +3982,36 @@
     "local_validation": "guest-accept-v2-local-validation.json",
     "test_source": "test-guest-accept-v2-local.py",
     "description": "guest-accept-v2.md",
-    "physical_delivery_evidence_in_this_checkpoint": false,
-    "guest_acknowledgement_claim": false,
-    "qualification": "V2 source and synthetic transport review only; permits bounded append-only kernel text after an observed prompt. Preserve v1 and its shared one-shot reservation. Any target checks or actual delivery require separate physical receipts."
+    "physical_delivery_evidence_in_this_checkpoint": true,
+    "guest_acknowledgement_claim": true,
+    "qualification": "The earlier source/local validation receipts remain unchanged. Actual later one-shot execution is bound to the S27 live runner; full guest acknowledgement is established separately from the write return by the saved response and source/display chain.",
+    "physical_delivery_sample": "27",
+    "physical_delivery_receipt": "sample-27-delivery.json",
+    "guest_response_receipt": "sample27-response-observation.json"
+  },
+  "accepted_physical_checkpoint": {
+    "sample": "27",
+    "handoff": "docs/P0-PHYSICAL-SHELL-20261218-HANDOFF.md",
+    "criteria": {
+      "guest_kernel": true,
+      "init_body": true,
+      "interactive_shell": true,
+      "uname_m_x86_64": true,
+      "active_physical_framebuffer_rendering": true,
+      "reproducible_build_and_logs_preserved": true
+    },
+    "display_evidence_scope": "Real Switch framebuffer and active display/backlight state; no independent optical photograph.",
+    "current_guest_session": "Ended at its original600-second TERM bound after successful acceptance.",
+    "boot_bundle": {
+      "filename": "physical27-boot-bundle.tar.gz",
+      "bytes": 3196330,
+      "sha256": "5a2b8d07659cde1343fe5a417397d5fd90c48b3c8db702dcbf18337748568eb1",
+      "retained_local_path": "/workspace/scratch/95a313b70492/p0-transfer/physical27-boot-bundle.tar.gz",
+      "manifest": "physical27-boot-bundle-manifest.json",
+      "review": "physical27-boot-bundle-independent-review.json",
+      "qualification": "Exact boot outputs and complete runtime source; referenced pinned external toolchains/source archives required for rebuild. Raw packaging pending-review fields are historical; separate final review approves the unchanged archive.",
+      "repository_artifact": "physical27-boot-bundle.tar.gz"
+    },
+    "final_independent_review": "sample27-final-independent-review.json"
   }
 }

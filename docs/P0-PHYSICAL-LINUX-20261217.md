@@ -2,42 +2,45 @@
 
 ## Confirmed milestone
 
-The physical Nintendo Switch Lite has booted the recovered **ARM64 Linux
-4.9.140-l4t** RAM host through the existing Exoboot/L4T launch path. Its USB ACM
-host shell answered commands, verified the packaged inputs, and ran the actual
-Skrillex on AArch64 against an x86-64 Linux guest. Twenty-six bounded physical samples
-are preserved, including a preconfigured 600-second native timeout, three
-supported-runner comparisons, and twenty minimal-kernel diagnostics. The
-second reached 8,000,000 retired guest
-instructions and emitted the guest kernel message
-`KASLR disabled: 'nokaslr' on cmdline.`
+**Physical sample 27 executes the x86-64 guest `/init`, provides an interactive
+shell, returns `uname -m` = `x86_64`, and renders the actual response in the
+active Nintendo Switch framebuffer.** The concise current
+[handoff and exact working inputs](P0-PHYSICAL-SHELL-20261218-HANDOFF.md)
+identify the accepted build and retained reproduction bundle.
 
-Sample 12 reports `Run /init as init process` and then executes the pinned
-x86-64 BusyBox ELF entry. **The guest init script body and an interactive
-x86-64 guest shell remain unverified.**
-`HOST-ARM64-p0#` is the host shell. These observations do not qualify the
-separate bare-metal receiver or clear its memory, DMA, CPU/reset, and launch
-admission requirements.
+The Switch Lite remains on the existing Exoboot/L4T ARM64 Linux
+`4.9.140-l4t #139` RAM host. Native Skrillex source `19f53a8` executes the
+diagnostic Linux `6.12.117-skrillex-p0` guest with the separate musl BusyBox
+image `76702db1`. A single verified FIFO command returns a fresh nonce block,
+standalone architecture/kernel results, computed arithmetic `346`, and a later
+`skrillex-p0# ` prompt. This is the guest's command response; the host prompt is
+`HOST-ARM64-p0#`.
 
-Latest sample 26 passes the memory PCMPEQB continuation and stops at register PCMPEQD in
-BusyBox startup. A separate hosted reference run reproduces the captured
-stop fields, GPRs and UART output. Separately, resuming the
-physical host's
-framebuffer produces readable pixels containing actual S17 guest kernel text
-through `Run /init as init process`. These are distinct advances; neither
-establishes execution of the init-script body or a guest command/response.
+Twenty-seven physical samples are preserved: six original Ubuntu-input runs,
+twenty minimal-kernel runs with the original glibc image, and the successful
+musl-image sample 27. S12–S26 reached `Run /init as init process` and the BusyBox
+ELF startup without an init-body witness. Their exact observations are unchanged.
+S27's actual init body and shell response use a separately pinned image and are
+not substituted into those earlier records. The Ubuntu compatibility target and
+independent direct bare-metal receiver admission remain separate future work.
 
-Separately, a reproducible musl BusyBox initramfs has reached `/init`, a prompt
-and one echo-distinct `uname`/arithmetic challenge in the hosted x86_64 reference
-engine. Its [exact image and clean-build evidence](evidence/p0-musl-shell-20261218/README.md)
-and [hosted-only receipts](evidence/p0-reference-linux-20261218/README.md#alternative-musl-input--hosted-only)
-are preserved independently. They do not change the physical S01–S26 claims.
-The next physical musl attempt reuses native source `19f53a8`; the separately
-approved newer `796464f` has only an original-input hosted page fault in this
-checkpoint. S26's evidence publication is recorded in
-[exoboot-s26-github-publication.json](evidence/p0-physical-linux-20261217/first-physical/exoboot-s26-github-publication.json):
-local `e6297270` maps to remote `835e261d`, identical tree `2d995e6f`, through a
-fresh expected-head no-force update. This receipt adds no CI-completion claim.
+The real `/dev/fb0` pixel capture contains the init banner, command echo and
+fresh response block. Display readbacks identify `tegra_fb`, fb0/state `0`,
+active `tty1`, brightness `150`, and bl_power `0`. The retained PNG is an exact
+pixel decode and rotation, with no synthesized text. This verifies rendering
+on the active physical display path; no optical photograph was obtained.
+
+After the successful challenge and screen capture, S27 ended at its original
+600-second TERM deadline: raw status `143`, host uptime `16314.12` → `16914.16`
+(600.04 s). The final UART retains the full accepted response followed only by
+`random: crng init done`. There was no second input or unsupported/page-fault
+stop. This is a completed bounded acceptance run, not a persistent guest service.
+
+The [clean musl build evidence](evidence/p0-musl-shell-20261218/README.md),
+[separate hosted diagnostic](evidence/p0-reference-linux-20261218/README.md)
+and [preserved boot bundle](evidence/p0-physical-linux-20261217/first-physical/physical27-boot-bundle.tar.gz)
+retain their distinct execution/build scopes. Newer source `796464f` has only an
+original-input hosted page-fault observation and was not used for physical S27.
 
 The [Launch action receipt](evidence/p0-physical-linux-20261217/first-physical/47-launch-p0-v1.json)
 records Exoboot Launch at **2026-12-17 22:39:39.625847 UTC**. Root observed
@@ -170,7 +173,7 @@ to reduce diagnostic cold-start cost; sample 07 records its distinct result belo
 The Ubuntu kernel identified by `fc6f2a37...` remains the unchanged primary
 compatibility target and has not completed boot.
 
-## Minimal-kernel diagnostics, samples 07–26
+## Minimal-kernel diagnostics, samples 07–27
 
 Sample 07 uses a separately built **Debian Linux 6.12.117-1** diagnostic kernel,
 1,168,384 bytes, SHA256
@@ -1278,6 +1281,105 @@ additional Switch samples. Physical acceptance flags remain based on the
 Switch records above. The isolated source worktrees, compiler/build receipts,
 bounded wrappers and exact logs are retained separately.
 
+### Sample 27: musl image reaches init, interactive uname and the framebuffer
+
+S27 reuses the already built and RAM-transferred static AArch64 `19f53a8`
+runner from S26: 926,936 bytes, SHA256
+`7b60e42f90de5e1383891d59a32bc30f8c9f8ce1da7525da353ad88228f9117d`.
+Published metadata variant `e1bda71c` has identical complete tree `3503f5a6`.
+The diagnostic kernel, profile16, 1,536 MiB RAM, no-disk configuration,
+3.2-billion-instruction/440,000-call limits and 600-second TERM bound stay fixed.
+Only the guest initramfs changes to the 118,215-byte musl image, SHA256
+`76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08`.
+The [image review](evidence/p0-musl-shell-20261218/musl-image-independent-review.json)
+confirms that only the BusyBox cpio payload changed; all 23 other entries,
+including `/init`, are unchanged. Standard upstream `uname` still performs the
+guest syscall. Compiler vectorization options are not a general no-SIMD claim.
+
+The [exact launcher](evidence/p0-physical-linux-20261217/first-physical/launch27.sh)
+and archived driver bind all three verified input hashes to the single physical
+run. Start uptime is `16314.12`; runner PID/starttime is `1832` / `1631412` on
+the unchanged host boot ID. The guest prints its actual init-script body and a
+prompt. The reviewed v2 helper is hash-verified and syntax-checked on the
+physical BusyBox host before its sole invocation. Its identity checks and
+three-second bounded writer are retained in the final archive.
+
+The 181-byte command uses nonce `9614b411172563a1d28168120ea2464b`; its before
+and prewrite snapshots are the same 5,337-byte prompt-ending prefix. Writer
+status `0` with stable identity records delivery. Its immediate 5,338-byte after
+snapshot is not treated as acknowledgement. The later exact 5,662-byte
+[response](evidence/p0-physical-linux-20261217/first-physical/sample-27-response.serial)
+contains this contiguous block and a new prompt:
+
+```text
+P0-BEGIN:9614b411172563a1d28168120ea2464b
+x86_64
+6.12.117-skrillex-p0
+P0-ARITH:346
+P0-END:9614b411172563a1d28168120ea2464b
+skrillex-p0#
+```
+
+The command computes `17 * 19 + 23`; none of the expected architecture,
+kernel-release or arithmetic-result lines is present literally in the input.
+The unchanged [observer receipt](evidence/p0-physical-linux-20261217/first-physical/sample27-response-observation.json)
+requires complete anchored response lines and a subsequent prompt. Source,
+process and physical-host identity are verified separately; the parser's raw
+`guest_acceptance_claimed=false` scope is preserved. The
+[live](evidence/p0-physical-linux-20261217/first-physical/sample27-independent-live-review.json)
+and [cumulative](evidence/p0-physical-linux-20261217/first-physical/sample27-independent-cumulative-live-review.json)
+independent reviews confirm the single actual invocation and complete raw chain.
+
+The ARM host relays actual guest UART through bounded `tail -f` to tty0. At
+uptime `16503.353030995`–`16503.367342349`, the reviewed read-only mmap helper
+captures actual `tegra_fb` rows. The [archive](evidence/p0-physical-linux-20261217/first-physical/fb27-shell.tgz)
+contains the raw 3,686,400 pixel bytes, unchanged before/after layout and
+state records. All six bounded exports reconstruct that archive exactly.
+The [derived image](evidence/p0-physical-linux-20261217/first-physical/fb27-shell-landscape.png)
+shows the init banner, command and complete response, including `x86_64` and
+new prompt. The source framebuffer is 720×1280, 32 bpp, stride 2,880; the PNG
+is a byte-verified BGRA-to-RGB decode and 270-degree rotation only. Active VT1,
+fb0 running state and backlight readbacks accompany the capture. The two bottom
+fbmem diagnostics are host ioctl messages. This is physical framebuffer
+rendering evidence with active display state, without an optical photograph.
+The later live-export snapshot at `16624.01` is not a first-response timestamp.
+
+The [final archive](evidence/p0-physical-linux-20261217/first-physical/sample-27.tgz)
+and [verification](evidence/p0-physical-linux-20261217/first-physical/sample27-final-verification.json)
+record raw `143`, `Terminated` and `SAMPLE27_COMPLETE status=143` at the
+preconfigured 600-second deadline. Host uptime is `16314.12` → `16914.16`,
+600.04 s. Every earlier live regular member except the growing driver remains
+identical. Final UART is 5,686 bytes, SHA256
+`d3bf58927f45110dbd9eb9b8a30588b3da2a9575cf1dec0d11b0d74b45321fd7`:
+the saved successful response plus exactly the 24-byte kernel RNG message.
+The response parser remains tied to the earlier accepted snapshot; the final
+log is not required to end in a prompt after asynchronous kernel text.
+No additional input or unsupported/page-fault stop occurred. Last printed
+progress is 264,112,079 retirements / 158,245 calls / RIP `ffffffff8113d0f3`,
+and last printed native syncs are 97,520,000; these are not exact final totals.
+The same host boot and active display/backlight state are read back after
+termination at uptime `16959.21`. The guest and bounded display relay have ended.
+
+The [boot bundle](evidence/p0-physical-linux-20261217/first-physical/physical27-boot-bundle.tar.gz),
+3,196,330 bytes, SHA256
+`5a2b8d07659cde1343fe5a417397d5fd90c48b3c8db702dcbf18337748568eb1`,
+is retained in Git with the exact three working payloads, complete runtime
+source snapshot, original launcher, build recipes/configurations and receipts.
+Its [manifest](evidence/p0-physical-linux-20261217/first-physical/physical27-boot-bundle-manifest.json)
+and [final independent review](evidence/p0-physical-linux-20261217/first-physical/physical27-boot-bundle-independent-review.json)
+verify all 39 files and exact original source tar. Packaging records' pending
+review fields remain historical; the separate final review approves the
+unchanged archive. Clean musl reproduction matches seven outputs, while the
+prior independent kernel reproduction is retained. The runtime has its exact
+original output/source/toolchain receipts; no new second AArch64 build or
+cross-toolchain byte identity is claimed. Pinned external source archives and
+toolchain binaries are recorded dependencies, not embedded copies.
+
+The [current handoff](P0-PHYSICAL-SHELL-20261218-HANDOFF.md) records the working
+combination, reproduction path, accepted evidence and preserved rollback scope.
+Original Ubuntu/glibc compatibility work and candidate `796464f`'s hosted page
+fault remain separate from this successful minimal-shell result.
+
 ## Evidence and retained boundaries
 
 | Raw record | Bytes | SHA256 |
@@ -1331,12 +1433,23 @@ bounded wrappers and exact logs are retained separately.
 | [sample-25.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-25.tgz) | 10,206 | `44e68c5b63b505b8e1630d888f296f98839c30582274d50ec8f3ead66393c35a` |
 | [first-physical-sample-26.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-26.serial) | 661,971 | `5c805ce89570f89182c1cb726989cf0fc82201a91b99850db7d92d57428352c4` |
 | [sample-26.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-26.tgz) | 10,110 | `293dee4a37047d5151d039071fe983e97d22cd7ed577f0e00bf5344ba546a367` |
+| [first-physical-sample-27-live.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-27-live.serial) | 795,841 | `53751055e0f9b5299de38ece1a1f6ad5072539b17426859c7b93ffadc485887f` |
+| [sample-27-live.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-27-live.tgz) | 24,272 | `2d79737d4af5957dd2598d385a1a6b9c1d7614858a9acfb483b069e914e636cb` |
+| [first-physical-sample-27.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-27.serial) | 899,595 | `f1c7c2778bdf5e6f5801dedc1625681661475ce03a8f3ffa298cda67706d9be1` |
+| [sample-27.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-27.tgz) | 71,550 | `461308e674527e4045c2140e26a28a76d2e0e8e0bff156072bde88535aee1bbc` |
+| [sample-27-response.serial](evidence/p0-physical-linux-20261217/first-physical/sample-27-response.serial) | 5,662 | `cc22e940e450bf28ae9cb718fec291181a6110d392b3cd065c7bb27732a7cad6` |
+| [sample-27-final-guest.serial](evidence/p0-physical-linux-20261217/first-physical/sample-27-final-guest.serial) | 5,686 | `d3bf58927f45110dbd9eb9b8a30588b3da2a9575cf1dec0d11b0d74b45321fd7` |
+| [fb27-shell.tgz](evidence/p0-physical-linux-20261217/first-physical/fb27-shell.tgz) | 46,141 | `162c8b499677aab66af4fd65d9afec36cd9f5f0dc33dbf91203d95ba304cb25f` |
+| [fb27-shell-landscape.png](evidence/p0-physical-linux-20261217/first-physical/fb27-shell-landscape.png) | 32,871 | `0a590887e3825106a8eab57442bfb9a60a7a5282e972b68f4e64c6a107306677` |
+| [physical27-boot-bundle.tar.gz](evidence/p0-physical-linux-20261217/first-physical/physical27-boot-bundle.tar.gz) | 3,196,330 | `5a2b8d07659cde1343fe5a417397d5fd90c48b3c8db702dcbf18337748568eb1` |
 
 Captures are cumulative: 02 starts with the exact bytes of 01, and 06 starts
 with the exact bytes of 03; 07 starts with 06, 08 with 07, 09 with 08, 10
 with 09, 11 with 10, 12 with 11, 13 with 12, 14 with 13, 15 with 14, 16 with 15,
 17 with 16, 18 with 17, 19 with 18, 20 with 19, 21 with 20, 22 with 21,
-23 with 22, 24 with 23, 25 with 24, and 26 with 25. The archives
+23 with 22, 24 with 23, 25 with 24, and 26 with 25. S27 live extends the exact
+661,971-byte S26 capture; S27 final extends the exact 795,841-byte live capture.
+The two S27 archives are snapshots of one run, not separate boots. The archives
 preserve individual sample files.
 Do not count earlier samples twice. Original CRLF and terminal control bytes
 are preserved; scoped Git attributes prevent newline conversion. The
@@ -1376,9 +1489,10 @@ records derived CRLF variants without claiming that local LF and executed
 Windows script hashes are identical. Historical transfer/build
 `physical_execution=false` fields are preserved at their original scope.
 
-The unverified milestones are execution of the guest `/init` script body, bidirectional
-guest console input with a verifiable command/response, persistent installation,
-and the separate direct bare-metal path. Preserve
+S27 verifies the guest init body, bidirectional command/response, `uname` and
+active physical framebuffer rendering. Persistent installation, the original
+Ubuntu compatibility target, independent optical observation and the separate
+direct bare-metal path remain outside this result. Preserve
 `memory_ownership_verified=false`, `all_dma_verified=false`,
 `cpu_stop_verified=false`, and `launch_authorized=false` for that direct path.
 Native Linux managing this hosted process does not satisfy those independent

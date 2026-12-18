@@ -1,0 +1,53 @@
+{
+  "schema": "physical27-boot-bundle-independent-review-v1",
+  "reviewer": "github_audit",
+  "result": "APPROVED",
+  "archive": {
+    "path": "physical27-boot-bundle.tar.gz",
+    "bytes": 3196330,
+    "sha256": "5a2b8d07659cde1343fe5a417397d5fd90c48b3c8db702dcbf18337748568eb1"
+  },
+  "manifest_sha256": "b9fe108e80f84c7c95ecd87c32f6880930160cf27bd750ae14e3471b6a79a2df",
+  "file_count": 39,
+  "all38_checksum_entries_verified": true,
+  "all37_manifest_entries_verified": true,
+  "all39_archive_members_match_directory": true,
+  "archive_sorted_fixed_metadata_and_gzip_mtime_verified": true,
+  "archive_directory_prefix": "physical27-boot-bundle/",
+  "complete_runtime_source": {
+    "local_commit": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+    "tree": "3503f5a647ef346e73b9ddd15f6d0115e3b50fb0",
+    "tar_bytes": 6809600,
+    "tar_sha256": "a80166f40c3788ede72caf0d0b37efbab9f586f89e2b6cc9f2eb6d1ac43e7881",
+    "byte_identical_fresh_git_archive_of_exact_commit": true
+  },
+  "payloads": {
+    "boot/ld16-pcm2695a3": {
+      "bytes": 926936,
+      "sha256": "7b60e42f90de5e1383891d59a32bc30f8c9f8ce1da7525da353ad88228f9117d"
+    },
+    "boot/bzImage-minimal612": {
+      "bytes": 1168384,
+      "sha256": "5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7"
+    },
+    "boot/initrd-musl95a3.gz": {
+      "bytes": 118215,
+      "sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08"
+    },
+    "launch27.sh": {
+      "bytes": 1555,
+      "sha256": "5b53dcda4b1bd1bb92f22520e5539c217649cc6012b4cf57c8ca7da587c72043"
+    }
+  },
+  "runtime_static_aarch64_elf_verified": true,
+  "unchanged_init_and_reviewed_musl_recipe_verified": true,
+  "readme_review": {
+    "actual19f_runtime_distinguished_from_candidate796": true,
+    "600_second_deadline_and_exclusive_historical_sample_directory_explained": true,
+    "uart_to_host_console_mirror_distinguished_from_guest_graphics": true,
+    "external_build_dependencies_and_original_path_recipe_limitations_explicit": true,
+    "kernel_prior_clean_build_and_musl_fresh_rebuild_scope_explicit": true,
+    "physical_acceptance_delegated_to_separate_evidence_checkpoint": true
+  },
+  "qualification": "Pinned build and launch bundle verified independently. No execution or hardware operation was performed. Full Skrillex runtime source is included; kernel/musl/BusyBox source archives and toolchains remain external pinned inputs. Physical acceptance and final timeout evidence are maintained separately. No optical photograph or cross-toolchain byte identity is claimed."
+}

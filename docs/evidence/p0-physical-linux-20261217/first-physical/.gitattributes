@@ -85,3 +85,12 @@ pcmpeqb26-*.txt -text -whitespace
 guest-accept-once-v2.sh -text -whitespace
 test-guest-accept-v2-local.py -text -whitespace
 guest-accept-v2.md -text
+
+# S27 exact successful live response and framebuffer evidence.
+launch27.sh -text -whitespace
+sample-27-input-command.txt -text -whitespace
+fb27-shell-state.txt -text -whitespace
+physical27-boot-bundle.tar.gz binary
+physical27-boot-bundle-README.md -text
+sample-27-response.serial -text -whitespace
+sample-27-final-guest.serial -text -whitespace

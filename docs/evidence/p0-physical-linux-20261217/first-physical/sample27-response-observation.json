@@ -1,0 +1,19 @@
+{
+  "schema": "p0-guest-response-observation-v1",
+  "nonce": "9614b411172563a1d28168120ea2464b",
+  "serial_sha256": "cc22e940e450bf28ae9cb718fec291181a6110d392b3cd065c7bb27732a7cad6",
+  "serial_bytes": 5662,
+  "observed_tail_bytes": 325,
+  "fresh_begin_line": true,
+  "standalone_x86_64": true,
+  "standalone_expected_kernel": true,
+  "computed_arithmetic_line": true,
+  "fresh_end_line": true,
+  "ordered_contiguous_response_block": true,
+  "subsequent_standalone_prompt": true,
+  "complete_expected_response_pattern": true,
+  "delivery_writer_status": 0,
+  "delivery_identity_after_valid": true,
+  "guest_acceptance_claimed": false,
+  "qualification": "Pattern observation only. Echoed command text cannot satisfy these complete anchored lines. Confirm the physical source, runner identity and screen separately; this does not assert uncaptured machine state or panel visibility."
+}

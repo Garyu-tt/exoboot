@@ -1,0 +1,271 @@
+{
+  "schema": "p0-physical-s27-final-independent-review-v1",
+  "reviewer": "github_audit",
+  "result": "PHYSICAL_S27_ACCEPTANCE_AND_BOUNDED_COMPLETION_VERIFIED",
+  "archive": {
+    "path": "sample-27.tgz",
+    "bytes": 71550,
+    "sha256": "461308e674527e4045c2140e26a28a76d2e0e8e0bff156072bde88535aee1bbc"
+  },
+  "archive_members": [
+    {
+      "name": "sample-27",
+      "type": "directory",
+      "bytes": 0,
+      "extracted": false
+    },
+    {
+      "name": "sample-27/raw-status",
+      "type": "regular",
+      "bytes": 4,
+      "extracted": false,
+      "sha256": "9d9b18720961e9b4689fd763b85e7b6f36160ccd3a8a1c9ddc5103bb0f66c396"
+    },
+    {
+      "name": "sample-27/end",
+      "type": "regular",
+      "bytes": 18,
+      "extracted": false,
+      "sha256": "f85d40af38ff9e7f0a6ab44064bf273942086e300a3ec86ed8a428bdd72e5f69"
+    },
+    {
+      "name": "sample-27/accept-snapshot.uptime",
+      "type": "regular",
+      "bytes": 18,
+      "extracted": false,
+      "sha256": "0a5741aa43906db3c22bb87b18d674d2a7316adf34d41f2e724ea7ee7c4b11c2"
+    },
+    {
+      "name": "sample-27/runner-at-accept.log",
+      "type": "regular",
+      "bytes": 164927,
+      "extracted": false,
+      "sha256": "ea6c6e76da1ecc80e1545cde0f279f350ff2cc80b5eb1865791787f340589c3a"
+    },
+    {
+      "name": "sample-27/response.serial",
+      "type": "regular",
+      "bytes": 5662,
+      "extracted": false,
+      "sha256": "cc22e940e450bf28ae9cb718fec291181a6110d392b3cd065c7bb27732a7cad6"
+    },
+    {
+      "name": "sample-27/acceptance-once",
+      "type": "directory",
+      "bytes": 0,
+      "extracted": false
+    },
+    {
+      "name": "sample-27/acceptance-once/end.uptime",
+      "type": "regular",
+      "bytes": 18,
+      "extracted": false,
+      "sha256": "da29a8bab98cfa8afe379db30c745ba7b3c05dcc938dced01b6e0c4035320c0d"
+    },
+    {
+      "name": "sample-27/acceptance-once/start.uptime",
+      "type": "regular",
+      "bytes": 18,
+      "extracted": false,
+      "sha256": "f906f367036fb25eb2508b6d14a0bc5ae8fc24171d9e3f26e1adb9718d609fbc"
+    },
+    {
+      "name": "sample-27/acceptance-once/delivery.json",
+      "type": "regular",
+      "bytes": 1525,
+      "extracted": false,
+      "sha256": "1b90615e5f15b7b7f1f4b6d76269fc0d960a3737f710266c6ccbf96a1a1a3d72"
+    },
+    {
+      "name": "sample-27/acceptance-once/after.serial",
+      "type": "regular",
+      "bytes": 5338,
+      "extracted": false,
+      "sha256": "c0beb9ac179443ee8d6a8e1c80853df03082d250df777d23801c823bb455f865"
+    },
+    {
+      "name": "sample-27/acceptance-once/prewrite.validated",
+      "type": "regular",
+      "bytes": 70,
+      "extracted": false,
+      "sha256": "ea38768750614344a0cca7ca0d7697dcf944c3766c5055f30ba4b0f8a1a1fd61"
+    },
+    {
+      "name": "sample-27/acceptance-once/prewrite.serial",
+      "type": "regular",
+      "bytes": 5337,
+      "extracted": false,
+      "sha256": "073073599ad42cec98b803f62a84063b68a2e9539b3c10d647319c6bfec9c648"
+    },
+    {
+      "name": "sample-27/acceptance-once/writer.stderr",
+      "type": "regular",
+      "bytes": 0,
+      "extracted": false,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sample-27/acceptance-once/writer.stdout",
+      "type": "regular",
+      "bytes": 0,
+      "extracted": false,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sample-27/acceptance-once/command.txt",
+      "type": "regular",
+      "bytes": 181,
+      "extracted": false,
+      "sha256": "74f76ba0434a2ff6f56d207d302074d5121ded147ce63f9de7d4207527a62e84"
+    },
+    {
+      "name": "sample-27/acceptance-once/before.serial",
+      "type": "regular",
+      "bytes": 5337,
+      "extracted": false,
+      "sha256": "073073599ad42cec98b803f62a84063b68a2e9539b3c10d647319c6bfec9c648"
+    },
+    {
+      "name": "sample-27/display.log",
+      "type": "regular",
+      "bytes": 0,
+      "extracted": false,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sample-27/runner.log",
+      "type": "regular",
+      "bytes": 352930,
+      "extracted": false,
+      "sha256": "ff995b465faa93d1ab6479cf25961cd7f277968da036fd4d7969c731a6b99320"
+    },
+    {
+      "name": "sample-27/serial.log",
+      "type": "regular",
+      "bytes": 5686,
+      "extracted": false,
+      "sha256": "d3bf58927f45110dbd9eb9b8a30588b3da2a9575cf1dec0d11b0d74b45321fd7"
+    },
+    {
+      "name": "sample-27/runner-pid",
+      "type": "regular",
+      "bytes": 5,
+      "extracted": false,
+      "sha256": "797507ec24e28df8a406410a7a29e5ccf15e833f515342cafdc6113fd80c68d7"
+    },
+    {
+      "name": "sample-27/start",
+      "type": "regular",
+      "bytes": 18,
+      "extracted": false,
+      "sha256": "969a77bc05cbdaedc24804a2b549c6ffc3fa34e9f72acd0eb1bfd3ad195dfc2c"
+    },
+    {
+      "name": "sample-27/command.txt",
+      "type": "regular",
+      "bytes": 335,
+      "extracted": false,
+      "sha256": "973a9b378abe6be573c9868483dfc3af12b20f3a8d36c92da8123ff329015297"
+    },
+    {
+      "name": "sample-27/input",
+      "type": "fifo",
+      "bytes": 0,
+      "extracted": false
+    },
+    {
+      "name": "launch27-95a3.sh",
+      "type": "regular",
+      "bytes": 1555,
+      "extracted": false,
+      "sha256": "5b53dcda4b1bd1bb92f22520e5539c217649cc6012b4cf57c8ca7da587c72043"
+    },
+    {
+      "name": "xfer-95a3-img27/dd.log",
+      "type": "regular",
+      "bytes": 41,
+      "extracted": false,
+      "sha256": "c34d791ecc8bd3678507a2ce2b18402f4c4ec8d6131ce7ca679e075783f7cd89"
+    },
+    {
+      "name": "driver27.log",
+      "type": "regular",
+      "bytes": 129,
+      "extracted": false,
+      "sha256": "5b3650e78d1a12bcb7fbcb3d0d5e1b327c21f1f6ec72366e84c03c3e49e1e8e0"
+    },
+    {
+      "name": "guest-accept-once-v2-95a3.sh",
+      "type": "regular",
+      "bytes": 11293,
+      "extracted": false,
+      "sha256": "7533b025ffcc4eae034c221ef325a39a009621427324733c07b835548acdcde4"
+    }
+  ],
+  "all_prior_live_regular_members_unchanged_except_append_only_driver": true,
+  "helper_bytes_equal_final_reviewed_v2": true,
+  "exactly_one_physical_helper_invocation_in_complete_capture": true,
+  "complete_cumulative_capture": {
+    "path": "first-physical-sample-27.serial",
+    "bytes": 899595,
+    "sha256": "f1c7c2778bdf5e6f5801dedc1625681661475ce03a8f3ffa298cda67706d9be1",
+    "exact_live_prefix_bytes": 795841,
+    "serial_export_chunks_verified": 2,
+    "final_archive_export_chunks_verified": 9,
+    "original_crlf_control_bytes_preserved": true
+  },
+  "termination": {
+    "raw_status": 143,
+    "host_start_uptime": 16314.12,
+    "host_end_uptime": 16914.16,
+    "elapsed_seconds": 600.04,
+    "configured_timeout_term_seconds": 600,
+    "configured_kill_grace_seconds": 5,
+    "driver_term_and_complete_lines_present": true,
+    "interpretation": "Observed143 and Terminated at600.04s are consistent with the preserved BusyBox600-second TERM deadline; no earlier unsupported-instruction or page-fault stop was emitted.",
+    "last_printed_progress": "progress retired=264112079 calls=158245 rip=ffffffff8113d0f3",
+    "last_printed_native_sync": "native syncs=97520000 last_size=648",
+    "counts_are_last_printed_not_final_totals": true
+  },
+  "uart": {
+    "successful_prompt_ending_response_bytes": 5662,
+    "successful_response_sha256": "cc22e940e450bf28ae9cb718fec291181a6110d392b3cd065c7bb27732a7cad6",
+    "final_bytes": 5686,
+    "final_sha256": "d3bf58927f45110dbd9eb9b8a30588b3da2a9575cf1dec0d11b0d74b45321fd7",
+    "appended_only": "random: crng init done\r\n",
+    "appended_bytes": 24,
+    "qualification": "Acceptance uses the earlier immutable prompt-ending response. Final UART is that exact prefix plus a later asynchronous kernel line; no input retry or weakened parser was used."
+  },
+  "post_termination_state": {
+    "host_uptime": 16959.21,
+    "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+    "fb0_state": 0,
+    "active_tty": "tty1",
+    "backlight_actual_brightness": 150,
+    "backlight_bl_power": 0
+  },
+  "evidence_links": {
+    "live_acceptance": "sample27-independent-live-review.json",
+    "cumulative_live_chain": "sample27-independent-cumulative-live-review.json",
+    "framebuffer_pixels": "fb27-independent-pixels-review.json",
+    "build_bundle": "physical27-boot-bundle-independent-review.json",
+    "image_provenance": "musl-image-independent-review.json",
+    "clean_reproduction": "musl-reproduction-independent-review.json"
+  },
+  "runtime_source_local": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+  "runtime_source_remote": "e1bda71c0515d03f6f1f3f421e4a15189058e3b3",
+  "runtime_tree": "3503f5a647ef346e73b9ddd15f6d0115e3b50fb0",
+  "runtime_binary_sha256": "7b60e42f90de5e1383891d59a32bc30f8c9f8ce1da7525da353ad88228f9117d",
+  "initramfs_sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08",
+  "physical_acceptance": {
+    "x86_64_kernel_launched": true,
+    "init_script_body_executed": true,
+    "interactive_fresh_nonce_challenge_completed": true,
+    "uname_m_x86_64_and_uname_r_expected_kernel": true,
+    "arithmetic_346_and_subsequent_prompt": true,
+    "response_present_in_physical_fb0_pixels": true,
+    "pinned_builds_and_logs_preserved": true
+  },
+  "reviewer_hardware_operations_or_guest_inputs": 0,
+  "qualification": "This is independent review of actual physical Switch artifacts and their source/build chain, separate from hosted reference output and candidate796464fa. Framebuffer memory and active display-state readbacks were verified; no optical photograph or proof of emitted panel light is claimed. The configured bounded run has ended; it is not a currently live persistent guest service."
+}

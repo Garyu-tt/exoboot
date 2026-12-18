@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-18T03:07:32.404593+00:00",
+  "binary_sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08",
+  "binary_bytes": 118215,
+  "gzip_sha256": "12c422035ac949a51b105417ffa676269c3ee97bcad56f242b11e6bb0ed00792",
+  "gzip_bytes": 118273,
+  "wire_sha256": "7ac11a37e530e36d789d84a0cb4a9e8d22478634c9d9c2ee3e318e98925b0689",
+  "wire_bytes": 157739,
+  "chunks": 39,
+  "header_sha256": "ed17f9a1654bb40629e4c1a3a37ea400590de41bc1adbe76bb28c006f72ce1e0",
+  "receiver_timeout_seconds": 120,
+  "payload_kind": "initramfs image",
+  "physical_execution": false,
+  "tag": "95a3-img27"
+}

@@ -11,78 +11,54 @@ scope; it does not convert an old build or diagnostic into physical evidence.
 
 ## Current P0 direction
 
-**Latest physical checkpoint: S26, 18 December.** The same Switch Lite RAM host
-remains in use. Reviewed local Skrillex `19f53a8` (published metadata variant
-`e1bda71c`, identical tree `3503f5a6`) passes S25's memory PCMPEQB path and
-stops at register PCMPEQD, RIP `0x45b2ba`, bytes `660f76c0`. The actual static
-runner is 926,936 bytes, SHA256 `7b60e42f90de5e1383891d59a32bc30f8c9f8ce1da7525da353ad88228f9117d`.
-S26 returns raw 3 after 121,426,998 retirements / 29,291 calls, 163.61 seconds.
-All 16 final GPRs, flags/defined mask, FX status/MXCSR, all 16 XMM byte arrays,
-and bounded RSI/RDI probes are captured in runner.log. The RSI probe returns
-zero bytes; RDI returns 64. Preserve that distinction without inferring an
-empty memory buffer or a probe-failure cause. Existing telemetry is unchanged.
-The sixteen-byte staging
-capacity correction from S19 is retained; descriptor transfers stay ten bytes.
-Prior sample traces remain unchanged observations, not proof of full SSE correctness.
-Guest serial remains identical through `Run /init as init process`; init-body,
-guest input/response and displayed `uname` remain unverified. After an initial
-all-zero framebuffer capture, root changed fb0/state from `1` to `0` and
-relayed the unchanged S17 guest serial to tty0. The next 3,686,400-byte capture
-contains readable guest kernel text through `Run /init as init process`, with
-193,518 nonzero bytes. The exact accepted export and derived image are retained;
-the first corrupted serial export is preserved as a failed transfer. This is
-S17 output captured before S18, not a new guest boot or init-body result.
-The guarded VT helper has source approval and was not needed for this action.
-The subsequently approved `796464f` continuation has only a hosted original-input
-page-fault observation at `0x4e18ce`; it is not the runtime chosen for the
-separate musl physical attempt below. Do not rerun earlier samples or deploy
-the pending v2 host image merely for transport.
-Exact evidence and commit mapping are in the [P0 report](docs/P0-PHYSICAL-LINUX-20261217.md).
+**Accepted physical checkpoint: S27, 18 December.** Start with the concise
+[current handoff](docs/P0-PHYSICAL-SHELL-20261218-HANDOFF.md). The real Switch
+Lite, on its preserved ARM64 Exoboot/L4T RAM host, executes the x86-64 Linux
+6.12.117 guest through Skrillex, runs the actual `/init` body, accepts one
+verified nonce command and returns standalone `x86_64`, expected kernel release,
+arithmetic 346 and a subsequent guest prompt. A read-only capture of actual
+active `tegra_fb` pixels contains that response; VT1, running fb0 and backlight
+readbacks accompany it. No optical photograph was obtained.
 
-An isolated [hosted x86_64 reference runner](docs/evidence/p0-reference-linux-20261218/README.md)
-now reproduces the observed physical S21–S26 stop lines, all 16 GPRs,
-instruction windows and exact UART logs. It also matches S24/S25 operand
-windows and S25/S26 flags/FX/XMM fields, including S26's empty RSI probe.
-It uses the same diagnostic gates
-and pinned inputs, with separate receipts and no physical-acceptance claim.
-For each newly approved source commit, start this bounded auxiliary run
-promptly while the physical build/transfer/boot proceeds, then update prose.
-Preserve physical raw receipts immediately and keep the two execution sources
-distinct; the reference timing is not a hardware performance ranking.
+The working runtime is local `19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8`,
+published metadata variant `e1bda71c0515d03f6f1f3f421e4a15189058e3b3`, identical
+tree `3503f5a647ef346e73b9ddd15f6d0115e3b50fb0`. Its reused RAM executable is
+`/run/p0/ld16-pcm2695a3`, SHA256
+`7b60e42f90de5e1383891d59a32bc30f8c9f8ce1da7525da353ad88228f9117d`.
+The accepted initramfs is the separate musl image, 118,215 bytes, SHA256
+`76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08`.
+The kernel remains `5e43f34f…`, profile16 / 1536 MiB, no disks. Preserve this
+combination and its exact [boot bundle](docs/evidence/p0-physical-linux-20261217/first-physical/physical27-boot-bundle.tar.gz),
+complete runtime source, recipe/configuration/build receipts and successful logs.
+The independent fresh musl build reproduces BusyBox/image byte for byte;
+prior clean kernel reproduction and original AArch64 build identity are retained.
 
-The reviewed acceptance helper is hash-verified in Switch RAM at
-`/run/p0/guest-accept-once95a3.sh`, but has not been executed. Actual BusyBox
-syntax/applet/cut checks and synthetic local FIFO/parser tests have separate
-receipts; no guest commands or acceptance result came from preparation.
+The sole physical input uses nonce `9614b411172563a1d28168120ea2464b`; its saved
+5,662-byte response is separate from the writer's earlier partial snapshot.
+The final log adds only a 24-byte kernel RNG message after the prompt. S27 ends
+at the original 600-second TERM boundary, raw 143, uptime 16314.12 → 16914.16
+(600.04 s). The earlier successful response/display observation remains valid.
+The guest and 605-second display relay have ended; the existing RAM host and
+active display state remain. Last printed 264,112,079 retirements / 158,245 calls
+and 97,520,000 syncs are not exact totals. Do not retry the same reserved sample
+or describe it as a persistent guest service.
 
-### Separate musl input and next physical attempt
+All 26 prior physical sample records and original input identities remain
+unchanged. The original Ubuntu target remains incomplete. Newer approved
+source `796464f` (published `4bc036c8`, tree `d873f62d`) was tested only in the
+hosted original-initramfs reference and reports a guest page fault at
+`0x4e18ce`, linear `0x7ffe16955758`. It was not the S27 runtime. Its complete
+trace is retained for later work, without rerunning it for this milestone.
+The [separate hosted musl challenge](docs/evidence/p0-reference-linux-20261218/README.md)
+uses another nonce and raw GNU-timeout 124; it is not substituted for physical proof.
 
-A fresh private musl 1.2.5 / BusyBox 1.37.0 build produces a smaller alternative
-initramfs without changing `/init` or its generator. Independent clean
-reproduction returns all nine steps successfully in 52.159 seconds and
-reproduces the BusyBox and image byte for byte. The saved image is 118,215 bytes,
-SHA256 `76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08`.
-The [recipe, image and complete build evidence](docs/evidence/p0-musl-shell-20261218/README.md)
-are preserved separately from the original guest input.
-
-One isolated hosted reference run using source `19f53a8` and this image reaches
-the actual `/init` body and guest prompt. Its single explicitly authorized nonce
-challenge returns standalone `x86_64`, `6.12.117-skrillex-p0`, arithmetic `346`,
-the matching end marker and a later prompt. Raw prefix/request/response and
-process/FIFO identity receipts are retained. The final raw124 is the configured
-600-second GNU timeout after the successful response. Static no-input-plan
-fields in the original result are explicitly qualified by the later one-write
-receipt; preserve both unchanged. This hosted result does not qualify the Switch.
-
-Root's next physical sample uses the already transferred native `19f53a8`
-runner (`/run/p0/ld16-pcm2695a3`, SHA256 `7b60e42f90de5e1383891d59a32bc30f8c9f8ce1da7525da353ad88228f9117d`)
-with musl image `76702db1`, the same kernel and existing RAM host. Its source is
-distinct from candidate `796464f`, despite the latter's `pcmpeqd27` receipt
-filenames. Await and bind its own launch, command-response, framebuffer and
-raw status evidence before changing the physical acceptance fields. The v2
-one-shot helper source and synthetic transport review are retained; they permit
-bounded kernel output after an observed prompt but are not delivery evidence.
-All 26 earlier physical sample records remain unchanged in this checkpoint.
+Preserve working slot A / common IPL and the established rollback path. S27 used
+RAM-only transfers and the existing Companion/MEAPI transport; no reboot,
+firmware/SD update, pending v2 host deployment or persistent rootfs installation
+was needed. No new post-launch protected-SD hash readback is asserted. Existing
+uncommitted source work and other agents' build directories remain intact.
+Future JIT/AOT/PGO, caches, performance comparisons and OS switching are separate
+stages; the current request's concrete init/shell/uname/display evidence is saved.
 
 The owner now explicitly requests physical x86-64 Linux execution on the Switch,
 with launch, captured logs and focused fixes continuing toward an interactive
