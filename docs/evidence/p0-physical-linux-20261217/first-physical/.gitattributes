@@ -28,3 +28,7 @@ apic-*.txt -text -whitespace
 launch11.sh -text -whitespace
 neg-*.log -text -whitespace
 neg-*.txt -text -whitespace
+launch12.sh -text -whitespace
+launch13.sh -text -whitespace
+call67-*.log -text -whitespace
+call67-*.txt -text -whitespace

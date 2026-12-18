@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-18T00:15:32.029326+00:00",
+  "binary_sha256": "35eab09496a4b22ccc19cf4c3cf5492be28ea27ecc1342aa8260f0f2eba69087",
+  "binary_bytes": 926768,
+  "gzip_sha256": "60daaef6d17e1074dc796022f374e688f3a33ceea258eb7145651158d2a349d4",
+  "gzip_bytes": 415464,
+  "wire_sha256": "c61ebeb92019f9c06fc1a63b26bd5fad7307019d50825f1f91f27e2fa46f36b2",
+  "wire_bytes": 554088,
+  "chunks": 136,
+  "header_sha256": "24669ebc3c1261aff935759c77fb0b50e91e5562d1041d0f595b4b8bdbe4018e",
+  "receiver_timeout_seconds": 120,
+  "physical_execution": false,
+  "tag": "cab492-call-v1"
+}

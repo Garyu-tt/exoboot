@@ -1,0 +1,52 @@
+{
+  "schema": "exoboot.p0.sample-archive-index.v1",
+  "archive": {
+    "bytes": 9842,
+    "sha256": "0def15f6b19605b2e517ea27a49445d7bb85aa1fc717ca0987a28a296eae6f68"
+  },
+  "gzip_crc_validated": true,
+  "directories": [],
+  "regular_members": [
+    {
+      "name": "sample-12/command.txt",
+      "bytes": 327,
+      "sha256": "4d15494e69ec66619f1fb6f190a89ec248f3c6ddfd134bd468e85dd99ae4d666"
+    },
+    {
+      "name": "sample-12/start",
+      "bytes": 17,
+      "sha256": "302734d42f5e2ed9f3dda71a60c151cd24af5668b5d3932063a349c28dbf607a"
+    },
+    {
+      "name": "sample-12/end",
+      "bytes": 17,
+      "sha256": "a487a0cf7d046ca84e0c3534e46dc35f9020226e116939b1a51256f1e7c78a0b"
+    },
+    {
+      "name": "sample-12/raw-status",
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    {
+      "name": "sample-12/runner-pid",
+      "bytes": 4,
+      "sha256": "8b43e07955cc3a9e17d74b960abf019bca14a764c87faa83fca03c00020683ee"
+    },
+    {
+      "name": "sample-12/runner.log",
+      "bytes": 49148,
+      "sha256": "2856ce7ec52d10bb81f7c5521b1dbcccd1b3f00371298450ad0ba3ec825d2463"
+    },
+    {
+      "name": "sample-12/serial.log",
+      "bytes": 5269,
+      "sha256": "dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d"
+    },
+    {
+      "name": "launch12.sh",
+      "bytes": 1530,
+      "sha256": "17094a1042757b315737ed9a4311d7b496be5e1498a565942c74cff10ca7bc39"
+    }
+  ],
+  "qualification": "Complete physical runtime command, status, uptime, runner/serial logs and exact launch script; only expected regular relative-path members."
+}

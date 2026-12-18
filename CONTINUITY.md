@@ -136,16 +136,47 @@ not expiration of the 600-second limit. Host uptime is 4921.24 to 5016.08
 7,040,000 syncs, RIP `ffffffff81135b00`; do not present them as exact totals.
 The complete archive preserves `operator-stop.txt` with the logs/status.
 Root has started a bounded existing profile16 / 1,536 MiB attempt with the same
-runner, minimal kernel, initramfs and budgets; its completed receipt remains
-pending here. Future image packaging must select the layout explicitly rather
+runner, minimal kernel, initramfs and budgets; S12 records its completed result
+below. Future image packaging must select the layout explicitly rather
 than silently repeat the known legacy128 trampoline failure. Guest `/init`
 and interactive x86-64 shell remain unverified; working A/common IPL and the
 primary Ubuntu input stay unchanged.
 
+S12 changes to the existing profile16 / 1,536 MiB mode with the same cfae3186
+runner, kernel, initramfs and execution budgets. Profile16 also selects its
+8:1 CPU/device clock, canonical-pair execution and boot-state/banked-memory
+layout; do not describe this as a RAM-size-only comparison. The guest passes
+the trampoline panic and reports `Run /init as init process`, then stops at
+the pinned x86-64 BusyBox ELF entry + `0x1b`, RIP `0x004a659b`, bytes
+`67 e8 bf 2a 00 00` (address-size-prefixed relative CALL). Exact target is
+`0x4a9060`, return `0x4a65a1`; symbols are stripped. The raw result is 3,
+121,284,085 retired / 29,264 calls / 13,407,424 native syncs, host uptime
+5133.79 to 5293.50 (159.71 seconds). Its 5,269-byte guest serial and complete
+archive are preserved. Kernel init-exec and actual user ELF entry are new
+verified milestones. Guest init-script body and bidirectional shell remain
+false; do not relabel the ARM64 host shell as that guest result. No actual
+trampoline address was observed. The focused CALL fix and later physical
+result belong to separate evidence below, and no new SD write belongs to S12.
+
+S13 runs the reviewed CALL fix `a0a10b5b` (static ELF 926,768 bytes,
+SHA `35eab094...`) under the same profile16 setup. It passes the CALL and
+records 121,284,100 retired / 29,264 calls / 13,407,432 syncs in 161.38 seconds
+(host uptime 5788.15 to 5949.53), raw 3. The next stop is guest page fault at
+RIP `0x4a9089`, memory field `0x5f5f48`. Pinned BusyBox disassembly identifies
+an eight-byte `MOV [RIP+0x14ceb8],RDI` into its ELF read/write `.bss`, outside
+RELRO. Live guest page-table and fault-delivery state are not yet captured;
+do not promote a suspected stale latch or other explanation to a proven cause.
+The full archive and exact decode are attached. Its 5,269-byte guest serial
+equals S12 byte-for-byte; the init-script body and guest shell remain false.
+An outer-base64 evidence-export parsing correction is recorded separately,
+with every raw artifact hash verified; it is not an extra guest launch.
+Continue with focused fault-state diagnostics, preserving the existing guards
+and bounded runtime. No new SD operation belongs to S13.
+
 Current P0 review branches are Draft [Exoboot #284](https://github.com/Garyu-tt/exoboot/pull/284)
 stacked on #283 and Draft [Skrillex #1668](https://github.com/Garyu-tt/skrillex/pull/1668)
 stacked on #1656. Both remain unmerged at this observation. This progress
-record covers samples 01–11; extend it with later receipts rather than
+record covers samples 01–13; extend it with later receipts rather than
 rewriting the original observations.
 
 Preserve the exact raw captures and historical build manifest. Its original
@@ -158,7 +189,7 @@ A/B receipt confirms running/confirmed A, sequence 132, no trial and zero
 attempts. B does not match its journal; keep it inactive until a separately
 supported and authorized staging operation establishes a valid state. Do not
 infer post-launch file hashes from a serial log. Cosmetic work stays deferred
-while the guest `/init` and bidirectional guest-shell milestones are unresolved.
+while the guest init-script body and bidirectional guest-shell milestones are unresolved.
 
 ## Required working boundaries
 

@@ -1,0 +1,57 @@
+{
+  "schema": "exoboot.p0.sample-archive-index.v1",
+  "archive": {
+    "bytes": 9869,
+    "sha256": "cb460917b39cff406c7409b23b724929058c7776e017f64d59f3c97fc13ad36d"
+  },
+  "gzip_crc_validated": true,
+  "directories": [],
+  "regular_members": [
+    {
+      "name": "sample-13/command.txt",
+      "bytes": 326,
+      "sha256": "0066e8cd964197311d663685444dbb5f20febd75e1a9557d9ee48ba892e3dbb8"
+    },
+    {
+      "name": "sample-13/start",
+      "bytes": 17,
+      "sha256": "fa9d245b8923a63b663192fd34eb33faf436797f6954e20454507e79fceb61d7"
+    },
+    {
+      "name": "sample-13/end",
+      "bytes": 17,
+      "sha256": "f588ae5c58de19d8738e7a9b5afbd6f316b080b8a58f8a3aa957e094861f1399"
+    },
+    {
+      "name": "sample-13/raw-status",
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    {
+      "name": "sample-13/runner-pid",
+      "bytes": 4,
+      "sha256": "79331a73ff64b08024cdd0421b58d083067a10b9406944e060701eac615d5e17"
+    },
+    {
+      "name": "sample-13/runner.log",
+      "bytes": 49092,
+      "sha256": "b8de99663510983863545bd93bb834d12bd8d221ed7ba0346394eee5cfbf8de8"
+    },
+    {
+      "name": "sample-13/serial.log",
+      "bytes": 5269,
+      "sha256": "dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d"
+    },
+    {
+      "name": "launch13.sh",
+      "bytes": 1528,
+      "sha256": "a8022c728cd3d37e3665983534c3ac2975e3fcf9c08aeb27330667efb36e01b8"
+    },
+    {
+      "name": "xfer-cab492-call-v1/dd.log",
+      "bytes": 41,
+      "sha256": "25c5e92f241ca6746676ffe92ef5f41a98d7e1280a3fdaa1b7f71275813d3be2"
+    }
+  ],
+  "qualification": "Complete physical runtime command, status, uptime, runner/serial logs, exact launch script and successful transfer dd log; only expected regular relative-path members."
+}

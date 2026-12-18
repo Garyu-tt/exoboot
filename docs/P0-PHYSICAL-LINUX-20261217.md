@@ -5,14 +5,16 @@
 The physical Nintendo Switch Lite has booted the recovered **ARM64 Linux
 4.9.140-l4t** RAM host through the existing Exoboot/L4T launch path. Its USB ACM
 host shell answered commands, verified the packaged inputs, and ran the actual
-Skrillex on AArch64 against an x86-64 Linux guest. Eleven bounded physical samples
+Skrillex on AArch64 against an x86-64 Linux guest. Thirteen bounded physical samples
 are preserved, including a preconfigured 600-second native timeout, three
-supported-runner comparisons, and five minimal-kernel diagnostics. The
+supported-runner comparisons, and seven minimal-kernel diagnostics. The
 second reached 8,000,000 retired guest
 instructions and emitted the guest kernel message
 `KASLR disabled: 'nokaslr' on cmdline.`
 
-**Guest `/init` and an interactive x86-64 guest shell remain unverified.**
+Sample 12 reports `Run /init as init process` and then executes the pinned
+x86-64 BusyBox ELF entry. **The guest init script body and an interactive
+x86-64 guest shell remain unverified.**
 `HOST-ARM64-p0#` is the host shell. These observations do not qualify the
 separate bare-metal receiver or clear its memory, DMA, CPU/reset, and launch
 admission requirements.
@@ -148,7 +150,7 @@ to reduce diagnostic cold-start cost; sample 07 records its distinct result belo
 The Ubuntu kernel identified by `fc6f2a37...` remains the unchanged primary
 compatibility target and has not completed boot.
 
-## Minimal-kernel diagnostics, samples 07–11
+## Minimal-kernel diagnostics, samples 07–13
 
 Sample 07 uses a separately built **Debian Linux 6.12.117-1** diagnostic kernel,
 1,168,384 bytes, SHA256
@@ -363,10 +365,102 @@ sample. Guest `/init` and an interactive guest shell remain unverified.
 Root's source review identified the existing supported profile16 layout as
 providing usable low RAM. A subsequent bounded 1,536 MiB/profile16 attempt
 uses the same runner, kernel, initramfs and command-line/call/instruction/time
-budgets. Its completed raw receipt is pending here. Do not select the
+budgets. Its completed result is recorded in sample 12 below. Do not select the
 legacy128 layout silently for a future image after this observed panic, or
 promote partial output from the later attempt to guest-shell success. No new
 SD write, slot change or common-firmware replacement belongs to sample 11.
+
+### Sample 12: profile16 reaches the user ELF entry
+
+Sample 12 retains source `cfae3186`, runner SHA `328c926a...`, the minimal
+kernel and guest initramfs from sample 11. Its exact
+[launch12.sh](evidence/p0-physical-linux-20261217/first-physical/launch12.sh)
+selects 1,536 MiB and `--profile16`. The guest command line, FIFO input,
+600-second TERM/five-second kill budgets, 3.2-billion-instruction limit and
+440,000-call limit remain unchanged. The [complete archive](evidence/p0-physical-linux-20261217/first-physical/sample-12.tgz)
+and [member index](evidence/p0-physical-linux-20261217/first-physical/sample-12-index.json)
+preserve the actual command, full logs, uptime, PID and raw result.
+
+This changes more than RAM size. The existing profile16 code uses three
+512 MiB banks, its low-RAM/boot-state layout, the 8:1 CPU-to-device clock and
+canonical-pair execution. The pinned source paths are
+[`replay_profile16.c`](https://github.com/Garyu-tt/skrillex/blob/cfae3186a2768109fdb0f4cf3ca0873b4926c2ce/tools/linux/replay_profile16.c),
+[`replay_system.c`](https://github.com/Garyu-tt/skrillex/blob/cfae3186a2768109fdb0f4cf3ca0873b4926c2ce/tools/linux/replay_system.c)
+and [`replay_clock.h`](https://github.com/Garyu-tt/skrillex/blob/cfae3186a2768109fdb0f4cf3ca0873b4926c2ce/tools/linux/replay_clock.h).
+The guest's E820 output makes `0x0..0x9ffff` usable; its early memory-node
+range begins at `0x1000`. It passes the earlier trampoline panic, although
+the actual trampoline allocation address was not captured.
+
+| Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
+|---|---:|---:|---:|---|---|
+| 12, same NEG-fixed runtime / profile16 | 121,284,085 | 29,264 | 13,407,424 | 5133.79 → 5293.50 s (159.71 s) | Raw `3`; unsupported `67 e8 bf 2a 00 00` at user ELF entry |
+
+The 5,269-byte guest serial reports 1,531,484K/1,572,476K available memory,
+devtmpfs, futex and RTC setup, initramfs unpacking, `ttyS0` registration,
+freeing of init memory, and `Run /init as init process`. The runner then
+stops at user RIP `0x004a659b`, with
+`guest-bytes=67e8bf2a0000f4662e0f1f84000000`.
+
+The [exact decode receipt](evidence/p0-physical-linux-20261217/first-physical/physical-s12-decode.json)
+verifies the separate x86-64 BusyBox: 2,024,544 bytes, SHA256
+`7ae95c260622412ceba6eb9f45d68f616cdc091a1d71d6c0a08b5875bb2c31dd`.
+Its ELF entry is `0x4a6580`; the stop is entry + `0x1b`, an
+address-size-prefixed relative CALL to `0x4a9060`, with return address
+`0x4a65a1`. The executable is stripped. No libc routine name or linker origin
+is inferred from that instruction.
+
+These observations establish the kernel's init-exec message and execution
+of the user ELF interpreter entry. They do not yet establish a marker from
+the `/init` script body or an interactive guest command/response. The
+machine-readable `guest_init_verified` and guest-shell fields remain false,
+with separate true fields for the kernel message and user entry. The next
+focused decoder fix has its own sample-13 receipts below.
+This sample uses only existing RAM inputs; no new SD staging, working-slot
+change or common-firmware replacement belongs to it.
+
+### Sample 13: CALL passed, then a guest page fault in ELF BSS
+
+Sample 13 runs the reviewed address-size-prefixed CALL fix from Skrillex
+`a0a10b5bf6bcd3138bc64c3500aa3c5b2ca826be`. Its
+[build receipt](evidence/p0-physical-linux-20261217/first-physical/call67-build-receipt.json)
+records a static AArch64 ELF of 926,768 bytes, SHA256
+`35eab09496a4b22ccc19cf4c3cf5492be28ea27ecc1342aa8260f0f2eba69087`.
+The [transfer manifest](evidence/p0-physical-linux-20261217/first-physical/call67-transfer-manifest.json)
+matches the wire and decoded ELF hashes printed by the physical host. The
+diagnostic kernel, guest initramfs, profile16/1,536 MiB mode, FIFO, command
+line and budgets stay unchanged.
+
+| Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
+|---|---:|---:|---:|---|---|
+| 13, address-size CALL fix / profile16 | 121,284,100 | 29,264 | 13,407,432 | 5788.15 → 5949.53 s (161.38 s) | Raw `3`; guest page fault at RIP `0x4a9089`, memory `0x5f5f48` |
+
+The CALL boundary is passed. The recorded retired count is 15 higher than
+sample 12, and RIP has advanced into BusyBox startup. The guest serial is
+byte-identical to sample 12: 5,269 bytes, ending with the kernel's init-exec
+message. No init-script-body marker or guest command/response is present.
+
+The [pinned BusyBox decode receipt](evidence/p0-physical-linux-20261217/first-physical/physical-s13-decode.json)
+identifies `48 89 3d b8 ce 14 00`, an eight-byte
+`MOV [RIP+0x14ceb8],RDI` with effective address `0x5f5f48`. This address is
+inside ELF `.bss` (`0x5eeda0..0x5f61c8`, exclusive end), in a read/write
+load segment, and outside GNU RELRO. Those are ELF metadata and instruction
+facts; they do not prove the live guest page-table state. The cause of the
+stopped fault and its delivery state require the next focused diagnostic.
+A possible cause in that receipt remains a hypothesis, not a confirmed fix.
+
+The [complete archive](evidence/p0-physical-linux-20261217/first-physical/sample-13.tgz),
+[member index](evidence/p0-physical-linux-20261217/first-physical/sample-13-index.json)
+and [launch13.sh](evidence/p0-physical-linux-20261217/first-physical/launch13.sh)
+preserve the actual command, full logs, counters, uptime and status. Root
+also reported a client-side evidence-export parser error before any artifact
+was written: a trailing LF in outer base64 transport text was rejected.
+Trimming only that transport text allowed decoding, after which all raw file
+sizes and hashes matched the export manifest. The archived bytes were not
+normalized. This was neither a guest failure nor another guest launch.
+
+No new SD write, common firmware change or working-slot operation belongs to
+sample 13. Guest init-script body, interactive x86-64 shell, primary Ubuntu
+boot completion and the separate direct bare-metal path remain unverified.
 
 ## Evidence and retained boundaries
 
@@ -388,10 +482,14 @@ SD write, slot change or common-firmware replacement belongs to sample 11.
 | [sample-10.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-10.tgz) | 2,600 | `2e1bc82ed99c5ddec1466e51e57648afa62b3bbb344dd67cd663326a236f29ef` |
 | [first-physical-sample-11.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-11.serial) | 138,889 | `05decf726d4d0cc477d8c27361e04e1b5b34ab9198f13dfd584230f6d60288bf` |
 | [sample-11.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-11.tgz) | 6,545 | `f29a1aa37678df6163e4eca7f966edf44a4f670ac0f174811031e51f57fa42a4` |
+| [first-physical-sample-12.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-12.serial) | 160,903 | `8af523f28d3ecba9c6b5a3bcc27db3f19554cf1e952620c300d17f602e6a1482` |
+| [sample-12.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-12.tgz) | 9,842 | `0def15f6b19605b2e517ea27a49445d7bb85aa1fc717ca0987a28a296eae6f68` |
+| [first-physical-sample-13.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-13.serial) | 184,683 | `0a115f720d8954af7a10c6738c5dfb2bce1881ab1f57b046b26ac09f9befa4a0` |
+| [sample-13.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-13.tgz) | 9,869 | `cb460917b39cff406c7409b23b724929058c7776e017f64d59f3c97fc13ad36d` |
 
 Captures are cumulative: 02 starts with the exact bytes of 01, and 06 starts
 with the exact bytes of 03; 07 starts with 06, 08 with 07, 09 with 08, 10
-with 09, and 11 with 10. The archives
+with 09, 11 with 10, 12 with 11, and 13 with 12. The archives
 preserve individual sample files.
 Do not count earlier samples twice. Original CRLF and terminal control bytes
 are preserved; scoped Git attributes prevent newline conversion. The
@@ -431,7 +529,7 @@ records derived CRLF variants without claiming that local LF and executed
 Windows script hashes are identical. Historical transfer/build
 `physical_execution=false` fields are preserved at their original scope.
 
-The unverified milestones are guest cold boot through `/init`, bidirectional
+The unverified milestones are execution of the guest `/init` script body, bidirectional
 guest console input with a verifiable command/response, persistent installation,
 and the separate direct bare-metal path. Preserve
 `memory_ownership_verified=false`, `all_dma_verified=false`,
@@ -451,7 +549,7 @@ PRs, unmerged at this observation:
   `p0/physical-linux-shell-20261217` → `integration/b130-ubuntu-20261217`,
   stacked on [#1656](https://github.com/Garyu-tt/skrillex/pull/1656).
 
-This report includes evidence through sample 11. Subsequent fixes or physical
+This report includes evidence through sample 13. Subsequent fixes or physical
 results extend it in a separate commit; they must
 not replace these Ubuntu-input observations or promote pending guest-boot
 criteria to success.
