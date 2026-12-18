@@ -1,0 +1,256 @@
+{
+  "schema": "p1-existing-console-archive-export-v1",
+  "remote": "/run/p0/p1-a6a743/virgl-physical-01.tgz",
+  "expected_bytes": 123862,
+  "expected_sha256": "6b4c06e82c27af9f55e93ccaabb9b655fe2d9371e7ffbf68148438a2484c4177",
+  "opened_serial_port": false,
+  "rx_before_bytes": 330553,
+  "rx_before_sha256": "c9d7b38e73802da83afab274985b92372333ae5248c6dfbb6252fa7ba0470802",
+  "started_utc": "2026-12-18T04:34:09.918259+00:00",
+  "result": "EXACT_ARCHIVE_EXPORTED",
+  "parts": [
+    {
+      "part": 0,
+      "queue_file": "7600-p1-export-a6-virgl01.txt",
+      "rx_offset": 330553,
+      "bytes": 8192,
+      "sha256": "e701700b559fcbdb699ad50ecea8bb37aa2c2f41fb751984f797b33b205c530f",
+      "command_sha256": "cb006e246931348f16ecb5a0541122c5ada6e2df23756d7b52586cf42dec6152",
+      "sent_receipt": {
+        "utc": "2026-12-18T04:34:10.273071+00:00",
+        "sha256": "cb006e246931348f16ecb5a0541122c5ada6e2df23756d7b52586cf42dec6152",
+        "bytes": 196,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T04:34:10.274645+00:00"
+      }
+    },
+    {
+      "part": 1,
+      "queue_file": "7601-p1-export-a6-virgl01.txt",
+      "rx_offset": 342047,
+      "bytes": 8192,
+      "sha256": "cd8d64bcd4576411b8254171f9c86e655a4b21d718fc03f901bb5e07cfb15b52",
+      "command_sha256": "24dfe5b06fd8c2ec21c4442fec2d6d1e48c8a11a6d5a0ef2aa26a0ac3e4c6bd7",
+      "sent_receipt": {
+        "utc": "2026-12-18T04:34:10.940740+00:00",
+        "sha256": "24dfe5b06fd8c2ec21c4442fec2d6d1e48c8a11a6d5a0ef2aa26a0ac3e4c6bd7",
+        "bytes": 196,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T04:34:10.941523+00:00"
+      }
+    },
+    {
+      "part": 2,
+      "queue_file": "7602-p1-export-a6-virgl01.txt",
+      "rx_offset": 353541,
+      "bytes": 8192,
+      "sha256": "a9172885cf97ad27ec6c3ae1ca6069ec141d25856660af1f66f714184f4bf5d6",
+      "command_sha256": "f2d0ecbe9419337b572cb60d45d32d444f34f74e78af78d837aacbe23bedecaa",
+      "sent_receipt": {
+        "utc": "2026-12-18T04:34:11.555257+00:00",
+        "sha256": "f2d0ecbe9419337b572cb60d45d32d444f34f74e78af78d837aacbe23bedecaa",
+        "bytes": 196,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T04:34:11.557114+00:00"
+      }
+    },
+    {
+      "part": 3,
+      "queue_file": "7603-p1-export-a6-virgl01.txt",
+      "rx_offset": 365035,
+      "bytes": 8192,
+      "sha256": "717ef5b9ceb493e785d2e843a43a22de4e2965c275151d96b0987ab4ef6b8b9a",
+      "command_sha256": "b57eb038ec7d8d817985ead96f952f50fdf57ff662d6a0c9ac23b0cabae15257",
+      "sent_receipt": {
+        "utc": "2026-12-18T04:34:12.411912+00:00",
+        "sha256": "b57eb038ec7d8d817985ead96f952f50fdf57ff662d6a0c9ac23b0cabae15257",
+        "bytes": 196,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T04:34:12.412847+00:00"
+      }
+    },
+    {
+      "part": 4,
+      "queue_file": "7604-p1-export-a6-virgl01.txt",
+      "rx_offset": 376529,
+      "bytes": 8192,
+      "sha256": "65f1832afccb8908777a72f123ff5c52d65aeebd68e61d9aac6d3c2ba031de5c",
+      "command_sha256": "0158dcff626563546f06aab26434195e4e49560e6a1de0669bb42dcf7e6df07d",
+      "sent_receipt": {
+        "utc": "2026-12-18T04:34:13.132777+00:00",
+        "sha256": "0158dcff626563546f06aab26434195e4e49560e6a1de0669bb42dcf7e6df07d",
+        "bytes": 196,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T04:34:13.134097+00:00"
+      }
+    },
+    {
+      "part": 5,
+      "queue_file": "7605-p1-export-a6-virgl01.txt",
+      "rx_offset": 388023,
+      "bytes": 8192,
+      "sha256": "2ddd1661dc6a1dfc24f07e308cca92c667460960e1d57dacd1dda8c062d1966e",
+      "command_sha256": "3d622d5c392ca6c6c7abaaca9fd97e87eaeb0751694c609c52e5ece95fbe4d63",
+      "sent_receipt": {
+        "utc": "2026-12-18T04:34:13.954141+00:00",
+        "sha256": "3d622d5c392ca6c6c7abaaca9fd97e87eaeb0751694c609c52e5ece95fbe4d63",
+        "bytes": 196,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T04:34:13.955456+00:00"
+      }
+    },
+    {
+      "part": 6,
+      "queue_file": "7606-p1-export-a6-virgl01.txt",
+      "rx_offset": 399517,
+      "bytes": 8192,
+      "sha256": "67ffd23bcdc0a0b4e2331bf57677a711d812d893d22ba0752c565d5d6b7ba0d5",
+      "command_sha256": "0976ff78e323e56f660e3db2a3fa1649a426b837e180370df686130c9441a30a",
+      "sent_receipt": {
+        "utc": "2026-12-18T04:34:14.825774+00:00",
+        "sha256": "0976ff78e323e56f660e3db2a3fa1649a426b837e180370df686130c9441a30a",
+        "bytes": 196,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T04:34:14.826682+00:00"
+      }
+    },
+    {
+      "part": 7,
+      "queue_file": "7607-p1-export-a6-virgl01.txt",
+      "rx_offset": 411011,
+      "bytes": 8192,
+      "sha256": "bab0ef07f59b636452bc3fd4419b49dec9f92478786dd45c9d0851149ba0ccaf",
+      "command_sha256": "8ef518d57c8bbb761609727dda7a51832c8cae9c9cc6b6ec166837c5e06eddf0",
+      "sent_receipt": {
+        "utc": "2026-12-18T04:34:15.547509+00:00",
+        "sha256": "8ef518d57c8bbb761609727dda7a51832c8cae9c9cc6b6ec166837c5e06eddf0",
+        "bytes": 196,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T04:34:15.549142+00:00"
+      }
+    },
+    {
+      "part": 8,
+      "queue_file": "7608-p1-export-a6-virgl01.txt",
+      "rx_offset": 422505,
+      "bytes": 8192,
+      "sha256": "248ef31d498d98d49a794d52f5a57d0ddec610e78ea4c0017f3cc8b8971f9202",
+      "command_sha256": "97eaeba899ee0e53b30e647fb08b56836c3cd5ac631a34d4ca1537820d617381",
+      "sent_receipt": {
+        "utc": "2026-12-18T04:34:16.287925+00:00",
+        "sha256": "97eaeba899ee0e53b30e647fb08b56836c3cd5ac631a34d4ca1537820d617381",
+        "bytes": 196,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T04:34:16.289002+00:00"
+      }
+    },
+    {
+      "part": 9,
+      "queue_file": "7609-p1-export-a6-virgl01.txt",
+      "rx_offset": 433999,
+      "bytes": 8192,
+      "sha256": "85f80015a7c00b6a668580c1f515e560a26ca2369da5d1a974990163985bf657",
+      "command_sha256": "bbc93b940f7bb09719b188aecf7b1d3f3e6995331bce7c260215064491977375",
+      "sent_receipt": {
+        "utc": "2026-12-18T04:34:16.995780+00:00",
+        "sha256": "bbc93b940f7bb09719b188aecf7b1d3f3e6995331bce7c260215064491977375",
+        "bytes": 196,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T04:34:16.996711+00:00"
+      }
+    },
+    {
+      "part": 10,
+      "queue_file": "7610-p1-export-a6-virgl01.txt",
+      "rx_offset": 445493,
+      "bytes": 8192,
+      "sha256": "f44ccef0d9e832369c3fa68bf223cb0c6275b583975a1966a1bf9f8b82f7a5ad",
+      "command_sha256": "4cfebf215cc15777e36c262589f3ca0a17c3cd0ea3d97e8811a2ae3f50afebe8",
+      "sent_receipt": {
+        "utc": "2026-12-18T04:34:17.751460+00:00",
+        "sha256": "4cfebf215cc15777e36c262589f3ca0a17c3cd0ea3d97e8811a2ae3f50afebe8",
+        "bytes": 199,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T04:34:17.752486+00:00"
+      }
+    },
+    {
+      "part": 11,
+      "queue_file": "7611-p1-export-a6-virgl01.txt",
+      "rx_offset": 456992,
+      "bytes": 8192,
+      "sha256": "34b33b3abf7d745cf7f9f99afbbcd26a56e990615260b70e2194faee1a5c4c99",
+      "command_sha256": "377a9208970755985f49fed4597e37be5789cba297a9cfb4842ca6fbb6dab0fd",
+      "sent_receipt": {
+        "utc": "2026-12-18T04:34:18.526576+00:00",
+        "sha256": "377a9208970755985f49fed4597e37be5789cba297a9cfb4842ca6fbb6dab0fd",
+        "bytes": 199,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T04:34:18.527724+00:00"
+      }
+    },
+    {
+      "part": 12,
+      "queue_file": "7612-p1-export-a6-virgl01.txt",
+      "rx_offset": 468491,
+      "bytes": 8192,
+      "sha256": "d1fb6d2127f46198bec6cfe345d14f031062f49a54b0af4928a6abda1f15750f",
+      "command_sha256": "b91ff2fe76bb508d8b34ed3009ad9daaf6d5efab6a031e200194b448f53ccd99",
+      "sent_receipt": {
+        "utc": "2026-12-18T04:34:19.463237+00:00",
+        "sha256": "b91ff2fe76bb508d8b34ed3009ad9daaf6d5efab6a031e200194b448f53ccd99",
+        "bytes": 199,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T04:34:19.465350+00:00"
+      }
+    },
+    {
+      "part": 13,
+      "queue_file": "7613-p1-export-a6-virgl01.txt",
+      "rx_offset": 479990,
+      "bytes": 8192,
+      "sha256": "ea6f74726bfa92138cbb42b932115b6a919bfdaf80ed6089f7aff8d212b11844",
+      "command_sha256": "6a7fa10e57973e77276651de056e65bf46116d4b2a90dcbea3f1719dc1705eee",
+      "sent_receipt": {
+        "utc": "2026-12-18T04:34:20.253267+00:00",
+        "sha256": "6a7fa10e57973e77276651de056e65bf46116d4b2a90dcbea3f1719dc1705eee",
+        "bytes": 199,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T04:34:20.254522+00:00"
+      }
+    },
+    {
+      "part": 14,
+      "queue_file": "7614-p1-export-a6-virgl01.txt",
+      "rx_offset": 491489,
+      "bytes": 8192,
+      "sha256": "c74e47bce74c9e20c297bb6cad18e0d8046a107c7d4dad316d948c6042356d8c",
+      "command_sha256": "bb3f86c68600d977ee15d229af25fb501162a3774c50d1f23510771420a0364e",
+      "sent_receipt": {
+        "utc": "2026-12-18T04:34:21.063026+00:00",
+        "sha256": "bb3f86c68600d977ee15d229af25fb501162a3774c50d1f23510771420a0364e",
+        "bytes": 199,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T04:34:21.063966+00:00"
+      }
+    },
+    {
+      "part": 15,
+      "queue_file": "7615-p1-export-a6-virgl01.txt",
+      "rx_offset": 502988,
+      "bytes": 982,
+      "sha256": "2ae09aaf8a86036ccbbaf5fcfbe89490dc93dd3ac3ea466c1e81968a3c9a9cc8",
+      "command_sha256": "c51bc92c4214fa98c07dc2f09b74bd14df849831f60c782bb4b157f2c1b70d7e",
+      "sent_receipt": {
+        "utc": "2026-12-18T04:34:21.878582+00:00",
+        "sha256": "c51bc92c4214fa98c07dc2f09b74bd14df849831f60c782bb4b157f2c1b70d7e",
+        "bytes": 199,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T04:34:21.880082+00:00"
+      }
+    }
+  ],
+  "rx_after_bytes": 504623,
+  "rx_after_sha256": "d80ec3c13871cc32590e91335015eadce21f5ee0f17c91d74e81a6fb26a26f25",
+  "finished_utc": "2026-12-18T04:34:22.137916+00:00"
+}

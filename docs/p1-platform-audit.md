@@ -6,7 +6,7 @@ Audit date: 2026-12-18; updated after native physical GPU qualification and the 
 
 The original host GPU blocker has been resolved on the existing boot. The recovered BSP's `uImage` and `nx-plat.dtimg` match the accepted S27 host byte for byte. Its exact `nvgpu.ko`, matched firmware and private NVIDIA 32.3.1 userspace produced a real native EGL shader/readback pass. See the [physical GPU packet](evidence/p1-userspace-20261218/platform/gpu-physical/README.md), including the preserved initial failure and independent review.
 
-The proposed first accelerated guest path remains standard guest virtio-gpu/Mesa VirGL, an ARM64 upstream virglrenderer backend, and the host's NVIDIA EGL/OpenGL driver. Native EGL has passed; guest integration and accelerated guest presentation have not. The [mandatory architecture contract](P1-ARCHITECTURE-CONTRACT.md) requires the original distribution kernel and stock guest packages, and pauses new Switch Wi-Fi-stack development. Minimal kernels remain diagnostic tools. The guest uses virtual Ethernet backed by existing native host networking.
+The proposed first accelerated guest path remains standard guest virtio-gpu/Mesa VirGL, an ARM64 upstream virglrenderer backend, and the host's NVIDIA EGL/OpenGL driver. Native EGL and subsequent real upstream VirGL command execution have passed through both GLES 3.2 and desktop GL 4.6; see the [native VirGL packet](evidence/p1-userspace-20261218/platform/virgl-physical/README.md). Guest integration and accelerated guest presentation have not. The [mandatory architecture contract](P1-ARCHITECTURE-CONTRACT.md) requires the original distribution kernel and stock guest packages, and pauses new Switch Wi-Fi-stack development. Minimal kernels remain diagnostic tools. The guest uses virtual Ethernet backed by existing native host networking.
 
 ## Accepted state and repository synchronization
 
@@ -120,7 +120,7 @@ The portable guest boundary is virtual Ethernet. A host backend may use userspac
 
 The exact next steps are:
 
-1. Preserve the completed native GPU packet and qualify upstream VirGL command execution through the same driver. Avoid replacing an already working physical driver.
+1. Preserve the completed native EGL and VirGL packets and integrate the standard guest GPU transport against that verified renderer. Avoid replacing an already working physical driver.
 2. Complete standard virtual Ethernet against an existing native host backend. Test DHCP, DNS, HTTPS and a real repository package download end to end when the host uplink is available; do not resume the paused physical Wi-Fi workstream.
 3. Add an original distribution-kernel/image boot gate alongside diagnostic kernels. Correct translator or virtual-platform failures without modifying the guest's kernel or packages.
 4. Implement standard guest GPU transport against the qualified renderer, then exercise a stock guest graphics application, display and input before Plasma. Collect frame presentation, CPU/GPU usage and memory data; reject llvmpipe/softpipe/lavapipe as evidence of hardware rendering.

@@ -1,0 +1,122 @@
+{
+  "virgl-gles-01": {
+    "result": {
+      "event": "result",
+      "pass": true,
+      "scope": "native_host_virgl",
+      "hardware_candidate": true,
+      "software_test": false,
+      "virgl_submissions": 8,
+      "guest_gpu_tested": false,
+      "presentation_tested": false
+    },
+    "identity": [
+      {
+        "event": "gl_vendor",
+        "value": "NVIDIA Corporation"
+      },
+      {
+        "event": "gl_renderer",
+        "value": "NVIDIA Tegra X1 (rev B) (nvgpu)/integrated"
+      },
+      {
+        "event": "gl_version",
+        "value": "OpenGL ES 3.2 NVIDIA 32.3.1"
+      },
+      {
+        "event": "context_lifetime",
+        "created": 3,
+        "destroyed": 3,
+        "callback_error": false
+      }
+    ],
+    "caps": [
+      {
+        "event": "virgl_caps",
+        "id": 1,
+        "version": 1,
+        "bytes": 308,
+        "fnv1a64": "3366e64fa4dce11b",
+        "glsl_level": 430,
+        "max_render_targets": 8,
+        "max_samples": 8
+      },
+      {
+        "event": "virgl_caps",
+        "id": 2,
+        "version": 2,
+        "bytes": 1408,
+        "fnv1a64": "f970e3b249f9dc0e",
+        "glsl_level": 430,
+        "max_render_targets": 8,
+        "max_samples": 8,
+        "max_texture_2d_size": 16384,
+        "capability_bits": 1597957087,
+        "capability_bits_v2": 66257
+      }
+    ],
+    "seconds": 0.31999999999970896,
+    "pixel_checks": 8,
+    "stderr_bytes": 0
+  },
+  "virgl-gl-01": {
+    "result": {
+      "event": "result",
+      "pass": true,
+      "scope": "native_host_virgl",
+      "hardware_candidate": true,
+      "software_test": false,
+      "virgl_submissions": 8,
+      "guest_gpu_tested": false,
+      "presentation_tested": false
+    },
+    "identity": [
+      {
+        "event": "gl_vendor",
+        "value": "NVIDIA Corporation"
+      },
+      {
+        "event": "gl_renderer",
+        "value": "NVIDIA Tegra X1 (rev B) (nvgpu)/integrated"
+      },
+      {
+        "event": "gl_version",
+        "value": "4.6.0 NVIDIA 32.3.1"
+      },
+      {
+        "event": "context_lifetime",
+        "created": 3,
+        "destroyed": 3,
+        "callback_error": false
+      }
+    ],
+    "caps": [
+      {
+        "event": "virgl_caps",
+        "id": 1,
+        "version": 1,
+        "bytes": 308,
+        "fnv1a64": "8dc30ac9765be378",
+        "glsl_level": 460,
+        "max_render_targets": 8,
+        "max_samples": 8
+      },
+      {
+        "event": "virgl_caps",
+        "id": 2,
+        "version": 2,
+        "bytes": 1408,
+        "fnv1a64": "da9b649bdd040c10",
+        "glsl_level": 460,
+        "max_render_targets": 8,
+        "max_samples": 8,
+        "max_texture_2d_size": 16384,
+        "capability_bits": 1610087423,
+        "capability_bits_v2": 260753
+      }
+    ],
+    "seconds": 0.2800000000024738,
+    "pixel_checks": 8,
+    "stderr_bytes": 0
+  }
+}

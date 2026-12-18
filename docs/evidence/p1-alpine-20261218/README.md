@@ -142,3 +142,37 @@ The paired block-image replay again completes ext4 read/write/remount before
 the same REP RET stop; see its independent final-disk verification in the
 adjacent VirtIO-blk packet. Both bounded processes ended naturally with their
 recorded unsupported-instruction status and were not restarted on recovery.
+
+## APK commands pass after REP RET support
+
+Exact runtime `80f7f74a66e60e5d82e129195f9e188bc940597c`, tree
+`37ec5d123e6132574a85ab265f0514eec7c24e3e`, executable SHA256
+`0e85e3572d6e9a32cec674ac9a808ef9845314f648d84df826668bf34479e458`,
+passes both original APK commands on the unchanged image 03. The guest prints
+`apk-tools 3.0.12-r0, compiled for x86_64.` and lists all 16 installed packages.
+Both commands return zero and `/init` prints `P1:ALPINE local-userspace PASS`.
+The expected missing-cache warnings concern the offline package database test;
+this run does not establish DNS, HTTPS or package download.
+
+The subsequent exec of the distribution's dynamic shell reaches an unsupported
+RIP-relative MOVAPS memory load before its prompt: bytes `0f 28 05 cc 41 05 00`,
+RIP `0x5572771fdf2d`, retirement 297,745,869. The bounded reference run exits 3
+after 264.094822 seconds; no completion-triggered termination fired. This is a
+later translation boundary, so complete interactive-shell acceptance remains
+pending. The custom P1 kernel still makes this a diagnostic userspace result,
+not acceptance of a stock full distribution or execution on the Switch.
+
+The exact context uniquely matches `/bin/busybox` offset `0x4cf2d`; its 812800
+original bytes have SHA256
+`3ea1250fe9c1b8f11a9e5ca133d0c1b7820d0247566787d6c91ec02a8c19c21b`.
+The readonly constant at ELF address/file offset `0xa1100` contains sixteen
+`02` bytes. PT_LOAD mappings imply runtime address `0x557277252100`, aligned to
+16 bytes. The original archive member is byte-for-byte identical; guest memory
+maps and CR0/CR4 were not separately captured. The following MOVUPS store is
+shown in the disassembly but was not yet executed.
+
+Complete logs, the launcher, source/input checks and explicit witness
+qualification are in `rep-ret-fixed-apk-pass-movaps-stop/`. Its original archive
+is 9078 bytes, SHA256
+`4d2b3b767000cfa3d004db0489d30f6f69a0b5e941305f5990bdf304a0815b2b`.
+The already completed block test was not repeated for this runtime.

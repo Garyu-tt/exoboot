@@ -1,0 +1,549 @@
+{
+  "schema": "p1-host-virgl-software-controls-v1",
+  "source_sha256": "7a791c75cba06085c728a99e67701edd943f19556da279a5154cfa6d8fd890c3",
+  "native_binary_sha256": "4b643ba6bca2fb6922d1a572472251915efd5083b1fe12a4a39d51bff169ab4a",
+  "virglrenderer_commit": "ca50e008863837e094747a69974dde3ae148aeaa",
+  "virglrenderer_archive_sha256": "a52334a12e2994c88f4a693e0ab6c334ffc054e11da308be2c5bd3a2c30eb21f",
+  "native_virgl_library_sha256": "4f04de4a5ea194d99ad1f2031ad0088931cc29fc3be991e0890757fe0edd5ac3",
+  "unmodified_upstream_encoder_sha256": "e0f0ca545a82c0b5fa86f2fdeef1da3bb390c28e405eae291dd82dc31b174058",
+  "positive_runs": [
+    {
+      "api": "gles",
+      "observed_exit_code": 0,
+      "result": {
+        "event": "result",
+        "pass": true,
+        "scope": "native_host_virgl",
+        "hardware_candidate": false,
+        "software_test": true,
+        "virgl_submissions": 8,
+        "guest_gpu_tested": false,
+        "presentation_tested": false
+      },
+      "context_lifetime": {
+        "event": "context_lifetime",
+        "created": 3,
+        "destroyed": 3,
+        "callback_error": false
+      },
+      "capsets": [
+        {
+          "event": "virgl_caps",
+          "id": 1,
+          "version": 1,
+          "bytes": 308,
+          "fnv1a64": "0034c1bbb2554bfe",
+          "glsl_level": 430,
+          "max_render_targets": 8,
+          "max_samples": 4
+        },
+        {
+          "event": "virgl_caps",
+          "id": 2,
+          "version": 2,
+          "bytes": 1408,
+          "fnv1a64": "81dd46c155639036",
+          "glsl_level": 430,
+          "max_render_targets": 8,
+          "max_samples": 4,
+          "max_texture_2d_size": 16384,
+          "capability_bits": 3745441759,
+          "capability_bits_v2": 67217
+        }
+      ],
+      "pixels": [
+        {
+          "event": "virgl_pixels",
+          "frame": 0,
+          "stage": "clear",
+          "foreground": "red",
+          "background_pixels": 4096,
+          "foreground_pixels": 0,
+          "unknown_pixels": 0,
+          "patch_mismatches": 0,
+          "fnv1a64": "d2bfb75560f4c325",
+          "pass": true
+        },
+        {
+          "event": "virgl_pixels",
+          "frame": 0,
+          "stage": "draw",
+          "foreground": "red",
+          "background_pixels": 2944,
+          "foreground_pixels": 1152,
+          "unknown_pixels": 0,
+          "patch_mismatches": 0,
+          "fnv1a64": "a5974c516a3c7525",
+          "pass": true
+        },
+        {
+          "event": "virgl_pixels",
+          "frame": 1,
+          "stage": "clear",
+          "foreground": "green",
+          "background_pixels": 4096,
+          "foreground_pixels": 0,
+          "unknown_pixels": 0,
+          "patch_mismatches": 0,
+          "fnv1a64": "d2bfb75560f4c325",
+          "pass": true
+        },
+        {
+          "event": "virgl_pixels",
+          "frame": 1,
+          "stage": "draw",
+          "foreground": "green",
+          "background_pixels": 2944,
+          "foreground_pixels": 1152,
+          "unknown_pixels": 0,
+          "patch_mismatches": 0,
+          "fnv1a64": "fd935965e7a08e25",
+          "pass": true
+        },
+        {
+          "event": "virgl_pixels",
+          "frame": 2,
+          "stage": "clear",
+          "foreground": "red",
+          "background_pixels": 4096,
+          "foreground_pixels": 0,
+          "unknown_pixels": 0,
+          "patch_mismatches": 0,
+          "fnv1a64": "d2bfb75560f4c325",
+          "pass": true
+        },
+        {
+          "event": "virgl_pixels",
+          "frame": 2,
+          "stage": "draw",
+          "foreground": "red",
+          "background_pixels": 2944,
+          "foreground_pixels": 1152,
+          "unknown_pixels": 0,
+          "patch_mismatches": 0,
+          "fnv1a64": "a5974c516a3c7525",
+          "pass": true
+        },
+        {
+          "event": "virgl_pixels",
+          "frame": 3,
+          "stage": "clear",
+          "foreground": "green",
+          "background_pixels": 4096,
+          "foreground_pixels": 0,
+          "unknown_pixels": 0,
+          "patch_mismatches": 0,
+          "fnv1a64": "d2bfb75560f4c325",
+          "pass": true
+        },
+        {
+          "event": "virgl_pixels",
+          "frame": 3,
+          "stage": "draw",
+          "foreground": "green",
+          "background_pixels": 2944,
+          "foreground_pixels": 1152,
+          "unknown_pixels": 0,
+          "patch_mismatches": 0,
+          "fnv1a64": "fd935965e7a08e25",
+          "pass": true
+        }
+      ],
+      "log_sha256": "89876b6e878f686fe3845ebd7e1da594f076d17562516929da2c8a6f6f3c7004",
+      "stderr_bytes": 0
+    },
+    {
+      "api": "gl",
+      "observed_exit_code": 0,
+      "result": {
+        "event": "result",
+        "pass": true,
+        "scope": "native_host_virgl",
+        "hardware_candidate": false,
+        "software_test": true,
+        "virgl_submissions": 8,
+        "guest_gpu_tested": false,
+        "presentation_tested": false
+      },
+      "context_lifetime": {
+        "event": "context_lifetime",
+        "created": 3,
+        "destroyed": 3,
+        "callback_error": false
+      },
+      "capsets": [
+        {
+          "event": "virgl_caps",
+          "id": 1,
+          "version": 1,
+          "bytes": 308,
+          "fnv1a64": "de456f16384d862d",
+          "glsl_level": 450,
+          "max_render_targets": 8,
+          "max_samples": 4
+        },
+        {
+          "event": "virgl_caps",
+          "id": 2,
+          "version": 2,
+          "bytes": 1408,
+          "fnv1a64": "22b4541ecd39fbd6",
+          "glsl_level": 450,
+          "max_render_targets": 8,
+          "max_samples": 4,
+          "max_texture_2d_size": 16384,
+          "capability_bits": 3757572095,
+          "capability_bits_v2": 245405
+        }
+      ],
+      "pixels": [
+        {
+          "event": "virgl_pixels",
+          "frame": 0,
+          "stage": "clear",
+          "foreground": "red",
+          "background_pixels": 4096,
+          "foreground_pixels": 0,
+          "unknown_pixels": 0,
+          "patch_mismatches": 0,
+          "fnv1a64": "d2bfb75560f4c325",
+          "pass": true
+        },
+        {
+          "event": "virgl_pixels",
+          "frame": 0,
+          "stage": "draw",
+          "foreground": "red",
+          "background_pixels": 2944,
+          "foreground_pixels": 1152,
+          "unknown_pixels": 0,
+          "patch_mismatches": 0,
+          "fnv1a64": "a5974c516a3c7525",
+          "pass": true
+        },
+        {
+          "event": "virgl_pixels",
+          "frame": 1,
+          "stage": "clear",
+          "foreground": "green",
+          "background_pixels": 4096,
+          "foreground_pixels": 0,
+          "unknown_pixels": 0,
+          "patch_mismatches": 0,
+          "fnv1a64": "d2bfb75560f4c325",
+          "pass": true
+        },
+        {
+          "event": "virgl_pixels",
+          "frame": 1,
+          "stage": "draw",
+          "foreground": "green",
+          "background_pixels": 2944,
+          "foreground_pixels": 1152,
+          "unknown_pixels": 0,
+          "patch_mismatches": 0,
+          "fnv1a64": "fd935965e7a08e25",
+          "pass": true
+        },
+        {
+          "event": "virgl_pixels",
+          "frame": 2,
+          "stage": "clear",
+          "foreground": "red",
+          "background_pixels": 4096,
+          "foreground_pixels": 0,
+          "unknown_pixels": 0,
+          "patch_mismatches": 0,
+          "fnv1a64": "d2bfb75560f4c325",
+          "pass": true
+        },
+        {
+          "event": "virgl_pixels",
+          "frame": 2,
+          "stage": "draw",
+          "foreground": "red",
+          "background_pixels": 2944,
+          "foreground_pixels": 1152,
+          "unknown_pixels": 0,
+          "patch_mismatches": 0,
+          "fnv1a64": "a5974c516a3c7525",
+          "pass": true
+        },
+        {
+          "event": "virgl_pixels",
+          "frame": 3,
+          "stage": "clear",
+          "foreground": "green",
+          "background_pixels": 4096,
+          "foreground_pixels": 0,
+          "unknown_pixels": 0,
+          "patch_mismatches": 0,
+          "fnv1a64": "d2bfb75560f4c325",
+          "pass": true
+        },
+        {
+          "event": "virgl_pixels",
+          "frame": 3,
+          "stage": "draw",
+          "foreground": "green",
+          "background_pixels": 2944,
+          "foreground_pixels": 1152,
+          "unknown_pixels": 0,
+          "patch_mismatches": 0,
+          "fnv1a64": "fd935965e7a08e25",
+          "pass": true
+        }
+      ],
+      "log_sha256": "5298cd9974236cbc8c399e6a9008a84080102bbaff9cf789970deb58288b6f44",
+      "stderr_bytes": 0
+    }
+  ],
+  "negative_control": {
+    "observed_exit_code": 1,
+    "log_sha256": "2318f6016058c01872118bc648ecaeebac8b8d9ccebf47d82753b19bcd0df862",
+    "final_result": {
+      "event": "result",
+      "pass": false,
+      "scope": "native_host_virgl",
+      "hardware_candidate": false,
+      "software_test": false,
+      "virgl_submissions": 0,
+      "guest_gpu_tested": false,
+      "presentation_tested": false
+    }
+  },
+  "scope": "Software validation of real VirGL commands and verification; no hardware acceleration, guest GPU or presentation claimed",
+  "physical_test_performed": false,
+  "files": [
+    {
+      "path": "native-build.log",
+      "bytes": 4695,
+      "sha256": "f2e8e972a0efe35628f5a437ea9b52d7783259788fa2da2a0cb2f8adf5dd690b"
+    },
+    {
+      "path": "native-configure.log",
+      "bytes": 4816,
+      "sha256": "c9b50d42d25b4757f7841fff3a70f17395e8b947436b8c09681f6cc835873ac5"
+    },
+    {
+      "path": "native-gl-v2-artifacts/caps-1.bin",
+      "bytes": 308,
+      "sha256": "5c15807100c290b5f5f4f2c7daf60fd284d4131b4efcf296633471eeafc88c8b"
+    },
+    {
+      "path": "native-gl-v2-artifacts/caps-2.bin",
+      "bytes": 1408,
+      "sha256": "36bf6dc17cce229530242a5297a94aa9ab867074d31ce2a7cba3c63d98cf6656"
+    },
+    {
+      "path": "native-gl-v2-artifacts/clear-000.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "native-gl-v2-artifacts/clear-001.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "native-gl-v2-artifacts/clear-002.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "native-gl-v2-artifacts/clear-003.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "native-gl-v2-artifacts/commands-000.bin",
+      "bytes": 604,
+      "sha256": "c14c7ca5bca3e552bacc283252b3424ead99abd60a9c46bf2912f70078259115"
+    },
+    {
+      "path": "native-gl-v2-artifacts/commands-001.bin",
+      "bytes": 196,
+      "sha256": "2fc6ee0c90c1f2ef50666c664a60f2a34d9010db717096f0a87a5e23e3d29aa4"
+    },
+    {
+      "path": "native-gl-v2-artifacts/commands-002.bin",
+      "bytes": 36,
+      "sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c"
+    },
+    {
+      "path": "native-gl-v2-artifacts/commands-003.bin",
+      "bytes": 196,
+      "sha256": "a6af42ab0b2d2be186912d9710ecf24cd602a7a32e1aab8116d3de64aec67e64"
+    },
+    {
+      "path": "native-gl-v2-artifacts/commands-004.bin",
+      "bytes": 36,
+      "sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c"
+    },
+    {
+      "path": "native-gl-v2-artifacts/commands-005.bin",
+      "bytes": 196,
+      "sha256": "2fc6ee0c90c1f2ef50666c664a60f2a34d9010db717096f0a87a5e23e3d29aa4"
+    },
+    {
+      "path": "native-gl-v2-artifacts/commands-006.bin",
+      "bytes": 36,
+      "sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c"
+    },
+    {
+      "path": "native-gl-v2-artifacts/commands-007.bin",
+      "bytes": 196,
+      "sha256": "a6af42ab0b2d2be186912d9710ecf24cd602a7a32e1aab8116d3de64aec67e64"
+    },
+    {
+      "path": "native-gl-v2-artifacts/draw-000.rgba",
+      "bytes": 16384,
+      "sha256": "c8a7e867c5f35b0f2c288ea14145d27b3bf869539ac90f85c524d043f6bf7930"
+    },
+    {
+      "path": "native-gl-v2-artifacts/draw-001.rgba",
+      "bytes": 16384,
+      "sha256": "1e303de1bd11f71904104f8bfaa0c42352c3e63e00db6850a156e84870eb4791"
+    },
+    {
+      "path": "native-gl-v2-artifacts/draw-002.rgba",
+      "bytes": 16384,
+      "sha256": "c8a7e867c5f35b0f2c288ea14145d27b3bf869539ac90f85c524d043f6bf7930"
+    },
+    {
+      "path": "native-gl-v2-artifacts/draw-003.rgba",
+      "bytes": 16384,
+      "sha256": "1e303de1bd11f71904104f8bfaa0c42352c3e63e00db6850a156e84870eb4791"
+    },
+    {
+      "path": "native-gl-v2.jsonl",
+      "bytes": 9470,
+      "sha256": "5298cd9974236cbc8c399e6a9008a84080102bbaff9cf789970deb58288b6f44"
+    },
+    {
+      "path": "native-gl-v2.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-gles-v2-artifacts/caps-1.bin",
+      "bytes": 308,
+      "sha256": "d730d22040398c362dcb353ca3fc2ef4fccf1623b0ac9d4400dfb4723c291a27"
+    },
+    {
+      "path": "native-gles-v2-artifacts/caps-2.bin",
+      "bytes": 1408,
+      "sha256": "c7383a80ca2a42d5794b63ff81efe90c4d5b376bd2d9a2f4a390652f0afa71ee"
+    },
+    {
+      "path": "native-gles-v2-artifacts/clear-000.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "native-gles-v2-artifacts/clear-001.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "native-gles-v2-artifacts/clear-002.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "native-gles-v2-artifacts/clear-003.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "native-gles-v2-artifacts/commands-000.bin",
+      "bytes": 604,
+      "sha256": "c14c7ca5bca3e552bacc283252b3424ead99abd60a9c46bf2912f70078259115"
+    },
+    {
+      "path": "native-gles-v2-artifacts/commands-001.bin",
+      "bytes": 196,
+      "sha256": "2fc6ee0c90c1f2ef50666c664a60f2a34d9010db717096f0a87a5e23e3d29aa4"
+    },
+    {
+      "path": "native-gles-v2-artifacts/commands-002.bin",
+      "bytes": 36,
+      "sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c"
+    },
+    {
+      "path": "native-gles-v2-artifacts/commands-003.bin",
+      "bytes": 196,
+      "sha256": "a6af42ab0b2d2be186912d9710ecf24cd602a7a32e1aab8116d3de64aec67e64"
+    },
+    {
+      "path": "native-gles-v2-artifacts/commands-004.bin",
+      "bytes": 36,
+      "sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c"
+    },
+    {
+      "path": "native-gles-v2-artifacts/commands-005.bin",
+      "bytes": 196,
+      "sha256": "2fc6ee0c90c1f2ef50666c664a60f2a34d9010db717096f0a87a5e23e3d29aa4"
+    },
+    {
+      "path": "native-gles-v2-artifacts/commands-006.bin",
+      "bytes": 36,
+      "sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c"
+    },
+    {
+      "path": "native-gles-v2-artifacts/commands-007.bin",
+      "bytes": 196,
+      "sha256": "a6af42ab0b2d2be186912d9710ecf24cd602a7a32e1aab8116d3de64aec67e64"
+    },
+    {
+      "path": "native-gles-v2-artifacts/draw-000.rgba",
+      "bytes": 16384,
+      "sha256": "c8a7e867c5f35b0f2c288ea14145d27b3bf869539ac90f85c524d043f6bf7930"
+    },
+    {
+      "path": "native-gles-v2-artifacts/draw-001.rgba",
+      "bytes": 16384,
+      "sha256": "1e303de1bd11f71904104f8bfaa0c42352c3e63e00db6850a156e84870eb4791"
+    },
+    {
+      "path": "native-gles-v2-artifacts/draw-002.rgba",
+      "bytes": 16384,
+      "sha256": "c8a7e867c5f35b0f2c288ea14145d27b3bf869539ac90f85c524d043f6bf7930"
+    },
+    {
+      "path": "native-gles-v2-artifacts/draw-003.rgba",
+      "bytes": 16384,
+      "sha256": "1e303de1bd11f71904104f8bfaa0c42352c3e63e00db6850a156e84870eb4791"
+    },
+    {
+      "path": "native-gles-v2.jsonl",
+      "bytes": 10061,
+      "sha256": "89876b6e878f686fe3845ebd7e1da594f076d17562516929da2c8a6f6f3c7004"
+    },
+    {
+      "path": "native-gles-v2.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-reject-v2.jsonl",
+      "bytes": 4449,
+      "sha256": "2318f6016058c01872118bc648ecaeebac8b8d9ccebf47d82753b19bcd0df862"
+    },
+    {
+      "path": "native-reject-v2.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "probe-native-compile-v2.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "archive": {
+    "filename": "software-controls.tar.gz",
+    "bytes": 10007,
+    "sha256": "7f38fab094e992d4d5157f8a4c3a2473374bac214f5bd4700811fa0138e1725b"
+  }
+}

@@ -92,4 +92,5 @@ test directories; preserve other agents' changes and failed attempts.
 | Hosted unchanged Alpine userspace | Stock release files, BusyBox, musl and apk preserved; translation failures and continuations retained under `docs/evidence/p1-alpine-20261218/`. This uses a diagnostic kernel. |
 | Hosted VirtIO block | Standard Linux driver, real image read/write/sync/unmount/remount verified; [packet](evidence/p1-virtio-blk-20261218/). Physical block acceptance remains pending. |
 | Native physical GPU | NVIDIA EGL shader execution and readback passed on the ARM64 host; [packet](evidence/p1-userspace-20261218/platform/gpu-physical/README.md). Guest GPU and presentation remain pending. |
+| Native physical VirGL | Unmodified upstream renderer executes real command streams through NVIDIA GLES 3.2 and desktop GL 4.6; [packet](evidence/p1-userspace-20261218/platform/virgl-physical/README.md). Standard guest GPU transport remains a separate gate. |
 | P1 completion | Not yet achieved: stock distribution-kernel boot, guest networking, guest graphics/input, KDE, performance/memory measurements and physical video remain outstanding. |
