@@ -1,0 +1,901 @@
+{
+  "schema": "p1-network09-progress-attribution-v1",
+  "selected_base_inferences": [
+    {
+      "path": "usr/lib/libcrypto.so.3",
+      "base": "0x7f3241116000",
+      "matched_distinct_rips": 16,
+      "bases_covering_this_complete_selected_cluster": [
+        "0x7f3241116000"
+      ],
+      "qualification": "Inferred, not captured guest maps. Every selected cluster RIP matches an executable instruction boundary in the original ELF at this single page-aligned base. Cluster-to-library assignment is an assumption.",
+      "manifest": {
+        "path": "usr/lib/libcrypto.so.3",
+        "bytes": 4997904,
+        "sha256": "562391bace1db9f892b4c99fbba2d682b0035eb0374fe7e90e073c7189297c19",
+        "loads": [
+          {
+            "flags": 4,
+            "offset": 0,
+            "va": 0,
+            "filesz": 327768,
+            "memsz": 327768,
+            "align": 4096
+          },
+          {
+            "flags": 5,
+            "offset": 331776,
+            "va": 331776,
+            "filesz": 2949518,
+            "memsz": 2949518,
+            "align": 4096
+          },
+          {
+            "flags": 4,
+            "offset": 3284992,
+            "va": 3284992,
+            "filesz": 1201940,
+            "memsz": 1201940,
+            "align": 4096
+          },
+          {
+            "flags": 6,
+            "offset": 4488496,
+            "va": 4492592,
+            "filesz": 507528,
+            "memsz": 520312,
+            "align": 4096
+          }
+        ],
+        "decoded_instruction_count": 697670,
+        "nonzero_size_dynamic_text_symbols": 5802,
+        "objdump_sha256": "acc36b0dd9bcc45d367ac5673aa0b678a4e45793b8731391ceb4b1aad3579a94",
+        "dynsym_sha256": "b481812f0a36787333abf748a74d9fb626aea5c6adb139d8d377b9c9e8f9d403"
+      }
+    },
+    {
+      "path": "lib/ld-musl-x86_64.so.1",
+      "base": "0x7f3241719000",
+      "matched_distinct_rips": 6,
+      "bases_covering_this_complete_selected_cluster": [
+        "0x7f3241719000"
+      ],
+      "qualification": "Inferred, not captured guest maps. Every selected cluster RIP matches an executable instruction boundary in the original ELF at this single page-aligned base. Cluster-to-library assignment is an assumption.",
+      "manifest": {
+        "path": "lib/ld-musl-x86_64.so.1",
+        "bytes": 670312,
+        "sha256": "cc3e02006173e4d7c11c5d37deded8749cfe7786f71a70a5c87fa6f509714647",
+        "loads": [
+          {
+            "flags": 4,
+            "offset": 0,
+            "va": 0,
+            "filesz": 79608,
+            "memsz": 79608,
+            "align": 4096
+          },
+          {
+            "flags": 5,
+            "offset": 81920,
+            "va": 81920,
+            "filesz": 361891,
+            "memsz": 361891,
+            "align": 4096
+          },
+          {
+            "flags": 4,
+            "offset": 446464,
+            "va": 446464,
+            "filesz": 219580,
+            "memsz": 219580,
+            "align": 4096
+          },
+          {
+            "flags": 6,
+            "offset": 666272,
+            "va": 670368,
+            "filesz": 2404,
+            "memsz": 13800,
+            "align": 4096
+          }
+        ],
+        "decoded_instruction_count": 92350,
+        "nonzero_size_dynamic_text_symbols": 1587,
+        "objdump_sha256": "856de47d943fd311f71e4e374ef18df8895ab841a26b6391f9f63251d3d04c67",
+        "dynsym_sha256": "e59625157319f32ad8cd1807d37d93b286ced4b7efc8537079837882ec416759"
+      }
+    }
+  ],
+  "nonoverlapping_inferred_load_spans": [
+    [
+      "0x7f3241116000",
+      "0x7f32415de000"
+    ],
+    [
+      "0x7f3241719000",
+      "0x7f32417c1000"
+    ]
+  ],
+  "kernel_sha256": "3a845ec188afe6bf5a759a1a97b9609039552ec242bd41c355175db021dbaca7",
+  "system_map_sha256": "718257c5bed77d2f7c9543a5b1766ce2d83b6b733d2be6609212262b6d45ff0f",
+  "timed_samples": [
+    {
+      "retired": 372387106,
+      "calls": 83893,
+      "rip": "0x00007f3241754143",
+      "visibility_us": 1797580462197382,
+      "visibility_kind": "observed_append",
+      "offset": 5713,
+      "connection": 1,
+      "since_connect_us": 46448683,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "lib/ld-musl-x86_64.so.1",
+        "inferred_base": "0x7f3241719000",
+        "elf_va": "0x3b143",
+        "instruction_from_original_ELF": "neg    %edx",
+        "covering_dynamic_symbols": [],
+        "function_claim": [
+          "unknown: no nonzero-size exported function contains this address"
+        ]
+      }
+    },
+    {
+      "retired": 376393239,
+      "calls": 84446,
+      "rip": "0x00007f324125dd07",
+      "visibility_us": 1797580467523417,
+      "visibility_kind": "observed_append",
+      "offset": 5773,
+      "connection": 1,
+      "since_connect_us": 51774718,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0x147d07",
+        "instruction_from_original_ELF": "jne    147d12 <EVP_DecodeUpdate@@OPENSSL_3.0.0+0xb6>",
+        "covering_dynamic_symbols": [
+          {
+            "va": 1342556,
+            "size": 440,
+            "name": "EVP_DecodeUpdate",
+            "offset": 171
+          }
+        ],
+        "function_claim": [
+          "EVP_DecodeUpdate"
+        ]
+      }
+    },
+    {
+      "retired": 380396770,
+      "calls": 84990,
+      "rip": "0x00007f324175fa40",
+      "visibility_us": 1797580473052442,
+      "visibility_kind": "observed_append",
+      "offset": 5833,
+      "connection": 1,
+      "since_connect_us": 57303743,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "lib/ld-musl-x86_64.so.1",
+        "inferred_base": "0x7f3241719000",
+        "elf_va": "0x46a40",
+        "instruction_from_original_ELF": "je     46bda <aligned_alloc+0x6fc>",
+        "covering_dynamic_symbols": [],
+        "function_claim": [
+          "unknown: no nonzero-size exported function contains this address"
+        ]
+      }
+    },
+    {
+      "retired": 384402844,
+      "calls": 85528,
+      "rip": "0x00007f32411853c8",
+      "visibility_us": 1797580478478095,
+      "visibility_kind": "observed_append",
+      "offset": 5893,
+      "connection": 1,
+      "since_connect_us": 62729396,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0x6f3c8",
+        "instruction_from_original_ELF": "jne    6f3d8 <ASN1_ENUMERATED_to_BN@@OPENSSL_3.0.0+0x351>",
+        "covering_dynamic_symbols": [],
+        "function_claim": [
+          "unknown: no nonzero-size exported function contains this address"
+        ]
+      }
+    },
+    {
+      "retired": 388402917,
+      "calls": 86068,
+      "rip": "0x00007f3241195377",
+      "visibility_us": 1797580483903273,
+      "visibility_kind": "observed_append",
+      "offset": 5953,
+      "connection": 1,
+      "since_connect_us": 68154574,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0x7f377",
+        "instruction_from_original_ELF": "sub    $0x68,%rsp",
+        "covering_dynamic_symbols": [],
+        "function_claim": [
+          "unknown: no nonzero-size exported function contains this address"
+        ]
+      }
+    },
+    {
+      "retired": 392408025,
+      "calls": 86617,
+      "rip": "0x00007f324125dd2c",
+      "visibility_us": 1797580489128799,
+      "visibility_kind": "observed_append",
+      "offset": 6013,
+      "connection": 1,
+      "since_connect_us": 73380100,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0x147d2c",
+        "instruction_from_original_ELF": "je     147d3c <EVP_DecodeUpdate@@OPENSSL_3.0.0+0xe0>",
+        "covering_dynamic_symbols": [
+          {
+            "va": 1342556,
+            "size": 440,
+            "name": "EVP_DecodeUpdate",
+            "offset": 208
+          }
+        ],
+        "function_claim": [
+          "EVP_DecodeUpdate"
+        ]
+      }
+    },
+    {
+      "retired": 396410528,
+      "calls": 87162,
+      "rip": "0x00007f32411943d7",
+      "visibility_us": 1797580494555293,
+      "visibility_kind": "observed_append",
+      "offset": 6073,
+      "connection": 1,
+      "since_connect_us": 78806594,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0x7e3d7",
+        "instruction_from_original_ELF": "add    $0x88,%rsp",
+        "covering_dynamic_symbols": [],
+        "function_claim": [
+          "unknown: no nonzero-size exported function contains this address"
+        ]
+      }
+    },
+    {
+      "retired": 400414414,
+      "calls": 87701,
+      "rip": "0x00007f32411961ce",
+      "visibility_us": 1797580499981403,
+      "visibility_kind": "observed_append",
+      "offset": 6133,
+      "connection": 1,
+      "since_connect_us": 84232704,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0x801ce",
+        "instruction_from_original_ELF": "jne    801e1 <ASN1_item_ex_free@@OPENSSL_3.0.0+0x556>",
+        "covering_dynamic_symbols": [],
+        "function_claim": [
+          "unknown: no nonzero-size exported function contains this address"
+        ]
+      }
+    },
+    {
+      "retired": 404421928,
+      "calls": 88236,
+      "rip": "0x00007f32411853cf",
+      "visibility_us": 1797580505507395,
+      "visibility_kind": "observed_append",
+      "offset": 6193,
+      "connection": 1,
+      "since_connect_us": 89758696,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0x6f3cf",
+        "instruction_from_original_ELF": "inc    %rbx",
+        "covering_dynamic_symbols": [],
+        "function_claim": [
+          "unknown: no nonzero-size exported function contains this address"
+        ]
+      }
+    },
+    {
+      "retired": 408423701,
+      "calls": 88781,
+      "rip": "0x00007f3241287380",
+      "visibility_us": 1797580511035170,
+      "visibility_kind": "observed_append",
+      "offset": 6253,
+      "connection": 1,
+      "since_connect_us": 95286471,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0x171380",
+        "instruction_from_original_ELF": "mov    %rbx,%rcx",
+        "covering_dynamic_symbols": [
+          {
+            "va": 1512297,
+            "size": 33,
+            "name": "CRYPTO_zalloc",
+            "offset": 23
+          }
+        ],
+        "function_claim": [
+          "CRYPTO_zalloc"
+        ]
+      }
+    },
+    {
+      "retired": 412427488,
+      "calls": 89336,
+      "rip": "0x00007f3241781e0c",
+      "visibility_us": 1797580516359904,
+      "visibility_kind": "observed_append",
+      "offset": 6313,
+      "connection": 1,
+      "since_connect_us": 100611205,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "lib/ld-musl-x86_64.so.1",
+        "inferred_base": "0x7f3241719000",
+        "elf_va": "0x68e0c",
+        "instruction_from_original_ELF": "mov    %ecx,%edx",
+        "covering_dynamic_symbols": [
+          {
+            "va": 429556,
+            "size": 112,
+            "name": "pthread_rwlock_unlock",
+            "offset": 24
+          }
+        ],
+        "function_claim": [
+          "pthread_rwlock_unlock"
+        ]
+      }
+    },
+    {
+      "retired": 416431836,
+      "calls": 89901,
+      "rip": "0x00007f324129d5bb",
+      "visibility_us": 1797580521986596,
+      "visibility_kind": "observed_append",
+      "offset": 6373,
+      "connection": 1,
+      "since_connect_us": 106237897,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0x1875bb",
+        "instruction_from_original_ELF": "mov    %edx,%eax",
+        "covering_dynamic_symbols": [],
+        "function_claim": [
+          "unknown: no nonzero-size exported function contains this address"
+        ]
+      }
+    },
+    {
+      "retired": 424441802,
+      "calls": 90937,
+      "rip": "0x00007f32413ac441",
+      "visibility_us": 1797580533639808,
+      "visibility_kind": "observed_append",
+      "offset": 6541,
+      "connection": 2,
+      "since_connect_us": 3645736,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0x296441",
+        "instruction_from_original_ELF": "test   %rax,%rax",
+        "covering_dynamic_symbols": [],
+        "function_claim": [
+          "unknown: no nonzero-size exported function contains this address"
+        ]
+      }
+    },
+    {
+      "retired": 428446992,
+      "calls": 91478,
+      "rip": "0x00007f32411a86e2",
+      "visibility_us": 1797580539472758,
+      "visibility_kind": "observed_append",
+      "offset": 6601,
+      "connection": 2,
+      "since_connect_us": 9478686,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0x926e2",
+        "instruction_from_original_ELF": "jne    926d0 <BIO_sock_should_retry@@OPENSSL_3.0.0+0x75b>",
+        "covering_dynamic_symbols": [],
+        "function_claim": [
+          "unknown: no nonzero-size exported function contains this address"
+        ]
+      }
+    },
+    {
+      "retired": 432451536,
+      "calls": 92028,
+      "rip": "0xffffffff812cb40a",
+      "visibility_us": 1797580544800490,
+      "visibility_kind": "observed_append",
+      "offset": 6661,
+      "connection": 2,
+      "since_connect_us": 14806418,
+      "attribution": {
+        "kind": "direct_nokaslr_sized_vmlinux_symbol",
+        "path": "kernel-01/build/vmlinux",
+        "elf_va": "0xffffffff812cb40a",
+        "functions": [
+          {
+            "name": "mas_wr_end_piv",
+            "va": 18446744071581774832,
+            "size": 50,
+            "offset": 26
+          }
+        ]
+      }
+    },
+    {
+      "retired": 436458104,
+      "calls": 92573,
+      "rip": "0x00007f3241194d91",
+      "visibility_us": 1797580550027699,
+      "visibility_kind": "observed_append",
+      "offset": 6721,
+      "connection": 2,
+      "since_connect_us": 20033627,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0x7ed91",
+        "instruction_from_original_ELF": "cmp    $0xffffffff,%r10d",
+        "covering_dynamic_symbols": [],
+        "function_claim": [
+          "unknown: no nonzero-size exported function contains this address"
+        ]
+      }
+    },
+    {
+      "retired": 440463981,
+      "calls": 93109,
+      "rip": "0x00007f32411af689",
+      "visibility_us": 1797580555453067,
+      "visibility_kind": "observed_append",
+      "offset": 6781,
+      "connection": 2,
+      "since_connect_us": 25458995,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0x99689",
+        "instruction_from_original_ELF": "mov    %rsi,%rbp",
+        "covering_dynamic_symbols": [
+          {
+            "va": 628355,
+            "size": 134,
+            "name": "BN_copy",
+            "offset": 6
+          }
+        ],
+        "function_claim": [
+          "BN_copy"
+        ]
+      }
+    },
+    {
+      "retired": 444465976,
+      "calls": 93647,
+      "rip": "0x00007f32412874e5",
+      "visibility_us": 1797580560678305,
+      "visibility_kind": "observed_append",
+      "offset": 6841,
+      "connection": 2,
+      "since_connect_us": 30684233,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0x1714e5",
+        "instruction_from_original_ELF": "rep movsb %ds:(%rsi),%es:(%rdi)",
+        "covering_dynamic_symbols": [
+          {
+            "va": 1512520,
+            "size": 186,
+            "name": "CRYPTO_clear_realloc",
+            "offset": 157
+          }
+        ],
+        "function_claim": [
+          "CRYPTO_clear_realloc"
+        ]
+      }
+    },
+    {
+      "retired": 448473222,
+      "calls": 94199,
+      "rip": "0x00007f32411af985",
+      "visibility_us": 1797580565903239,
+      "visibility_kind": "observed_append",
+      "offset": 6901,
+      "connection": 2,
+      "since_connect_us": 35909167,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0x99985",
+        "instruction_from_original_ELF": "xor    %r15d,%esi",
+        "covering_dynamic_symbols": [],
+        "function_claim": [
+          "unknown: no nonzero-size exported function contains this address"
+        ]
+      }
+    },
+    {
+      "retired": 452475437,
+      "calls": 94743,
+      "rip": "0x00007f32412874e5",
+      "visibility_us": 1797580571430426,
+      "visibility_kind": "observed_append",
+      "offset": 6961,
+      "connection": 2,
+      "since_connect_us": 41436354,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0x1714e5",
+        "instruction_from_original_ELF": "rep movsb %ds:(%rsi),%es:(%rdi)",
+        "covering_dynamic_symbols": [
+          {
+            "va": 1512520,
+            "size": 186,
+            "name": "CRYPTO_clear_realloc",
+            "offset": 157
+          }
+        ],
+        "function_claim": [
+          "CRYPTO_clear_realloc"
+        ]
+      }
+    },
+    {
+      "retired": 456477562,
+      "calls": 95273,
+      "rip": "0x00007f324173c962",
+      "visibility_us": 1797580577158163,
+      "visibility_kind": "observed_append",
+      "offset": 7021,
+      "connection": 2,
+      "since_connect_us": 47164091,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "lib/ld-musl-x86_64.so.1",
+        "inferred_base": "0x7f3241719000",
+        "elf_va": "0x23962",
+        "instruction_from_original_ELF": "cmp    %esi,%eax",
+        "covering_dynamic_symbols": [
+          {
+            "va": 145728,
+            "size": 248,
+            "name": "memchr",
+            "offset": 34
+          }
+        ],
+        "function_claim": [
+          "memchr"
+        ]
+      }
+    },
+    {
+      "retired": 460480177,
+      "calls": 95810,
+      "rip": "0x00007f324174402a",
+      "visibility_us": 1797580582786910,
+      "visibility_kind": "observed_append",
+      "offset": 7081,
+      "connection": 2,
+      "since_connect_us": 52792838,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "lib/ld-musl-x86_64.so.1",
+        "inferred_base": "0x7f3241719000",
+        "elf_va": "0x2b02a",
+        "instruction_from_original_ELF": "pop    %r13",
+        "covering_dynamic_symbols": [],
+        "function_claim": [
+          "unknown: no nonzero-size exported function contains this address"
+        ]
+      }
+    },
+    {
+      "retired": 464481250,
+      "calls": 96359,
+      "rip": "0x00007f32417541cd",
+      "visibility_us": 1797580588516700,
+      "visibility_kind": "observed_append",
+      "offset": 7141,
+      "connection": 2,
+      "since_connect_us": 58522628,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "lib/ld-musl-x86_64.so.1",
+        "inferred_base": "0x7f3241719000",
+        "elf_va": "0x3b1cd",
+        "instruction_from_original_ELF": "mov    %rdx,%rax",
+        "covering_dynamic_symbols": [],
+        "function_claim": [
+          "unknown: no nonzero-size exported function contains this address"
+        ]
+      }
+    },
+    {
+      "retired": 468481681,
+      "calls": 96906,
+      "rip": "0x00007f32411c9736",
+      "visibility_us": 1797580594244812,
+      "visibility_kind": "observed_append",
+      "offset": 7201,
+      "connection": 2,
+      "since_connect_us": 64250740,
+      "attribution": {
+        "kind": "page_aligned_ELF_base_inference",
+        "path": "usr/lib/libcrypto.so.3",
+        "inferred_base": "0x7f3241116000",
+        "elf_va": "0xb3736",
+        "instruction_from_original_ELF": "rep stos %al,%es:(%rdi)",
+        "covering_dynamic_symbols": [
+          {
+            "va": 734789,
+            "size": 255,
+            "name": "BUF_MEM_grow_clean",
+            "offset": 241
+          }
+        ],
+        "function_claim": [
+          "BUF_MEM_grow_clean"
+        ]
+      }
+    }
+  ],
+  "all_late_kernel_samples": [
+    {
+      "retired": 332331314,
+      "calls": 78943,
+      "rip": "0xffffffff8119b88e",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5113,
+      "functions": [
+        {
+          "name": "chacha_permute",
+          "va": 18446744071580530320,
+          "size": 549,
+          "offset": 510
+        }
+      ],
+      "time_qualification": "historical prefix only: instruction time is earlier than or equal to visibility snapshot, not positioned relative to TCP1 connect"
+    },
+    {
+      "retired": 336337202,
+      "calls": 79432,
+      "rip": "0xffffffff8119b7b9",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5173,
+      "functions": [
+        {
+          "name": "chacha_permute",
+          "va": 18446744071580530320,
+          "size": 549,
+          "offset": 297
+        }
+      ],
+      "time_qualification": "historical prefix only: instruction time is earlier than or equal to visibility snapshot, not positioned relative to TCP1 connect"
+    },
+    {
+      "retired": 344345971,
+      "calls": 80416,
+      "rip": "0xffffffff8119bb8e",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5293,
+      "functions": [
+        {
+          "name": "blake2s_compress",
+          "va": 18446744071580531344,
+          "size": 4246,
+          "offset": 254
+        },
+        {
+          "name": "blake2s_compress_generic",
+          "va": 18446744071580531344,
+          "size": 4246,
+          "offset": 254
+        }
+      ],
+      "time_qualification": "historical prefix only: instruction time is earlier than or equal to visibility snapshot, not positioned relative to TCP1 connect"
+    },
+    {
+      "retired": 348351859,
+      "calls": 80905,
+      "rip": "0xffffffff8119bc8c",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5353,
+      "functions": [
+        {
+          "name": "blake2s_compress",
+          "va": 18446744071580531344,
+          "size": 4246,
+          "offset": 508
+        },
+        {
+          "name": "blake2s_compress_generic",
+          "va": 18446744071580531344,
+          "size": 4246,
+          "offset": 508
+        }
+      ],
+      "time_qualification": "historical prefix only: instruction time is earlier than or equal to visibility snapshot, not positioned relative to TCP1 connect"
+    },
+    {
+      "retired": 352357747,
+      "calls": 81394,
+      "rip": "0xffffffff8119bc6d",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5413,
+      "functions": [
+        {
+          "name": "blake2s_compress",
+          "va": 18446744071580531344,
+          "size": 4246,
+          "offset": 477
+        },
+        {
+          "name": "blake2s_compress_generic",
+          "va": 18446744071580531344,
+          "size": 4246,
+          "offset": 477
+        }
+      ],
+      "time_qualification": "historical prefix only: instruction time is earlier than or equal to visibility snapshot, not positioned relative to TCP1 connect"
+    },
+    {
+      "retired": 356363635,
+      "calls": 81883,
+      "rip": "0xffffffff81046c55",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5473,
+      "functions": [
+        {
+          "name": "update_deadline",
+          "va": 18446744071579134992,
+          "size": 70,
+          "offset": 69
+        }
+      ],
+      "time_qualification": "historical prefix only: instruction time is earlier than or equal to visibility snapshot, not positioned relative to TCP1 connect"
+    },
+    {
+      "retired": 360369523,
+      "calls": 82372,
+      "rip": "0xffffffff812e54c9",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5533,
+      "functions": [
+        {
+          "name": "native_sched_clock",
+          "va": 18446744071581881456,
+          "size": 115,
+          "offset": 89
+        },
+        {
+          "name": "sched_clock_noinstr",
+          "va": 18446744071581881456,
+          "size": 115,
+          "offset": 89
+        }
+      ],
+      "time_qualification": "historical prefix only: instruction time is earlier than or equal to visibility snapshot, not positioned relative to TCP1 connect"
+    },
+    {
+      "retired": 364375411,
+      "calls": 82861,
+      "rip": "0xffffffff812e7cde",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5593,
+      "functions": [
+        {
+          "name": "__schedule",
+          "va": 18446744071581891168,
+          "size": 882,
+          "offset": 638
+        }
+      ],
+      "time_qualification": "historical prefix only: instruction time is earlier than or equal to visibility snapshot, not positioned relative to TCP1 connect"
+    },
+    {
+      "retired": 420437029,
+      "calls": 90411,
+      "rip": "0xffffffff812e54a9",
+      "visibility_us": 1797580528215241,
+      "visibility_kind": "observed_append",
+      "offset": 6481,
+      "functions": [
+        {
+          "name": "native_sched_clock",
+          "va": 18446744071581881456,
+          "size": 115,
+          "offset": 57
+        },
+        {
+          "name": "sched_clock_noinstr",
+          "va": 18446744071581881456,
+          "size": 115,
+          "offset": 57
+        }
+      ],
+      "time_qualification": "file visibility timestamp, not exact instruction time"
+    },
+    {
+      "retired": 432451536,
+      "calls": 92028,
+      "rip": "0xffffffff812cb40a",
+      "visibility_us": 1797580544800490,
+      "visibility_kind": "observed_append",
+      "offset": 6661,
+      "functions": [
+        {
+          "name": "mas_wr_end_piv",
+          "va": 18446744071581774832,
+          "size": 50,
+          "offset": 26
+        }
+      ],
+      "time_qualification": "file visibility timestamp, not exact instruction time"
+    }
+  ],
+  "conclusions": {
+    "tcp1_timed_samples": "12 user-range points; inferred original libcrypto and musl operations, including exported EVP_DecodeUpdate and CRYPTO_zalloc. Earlier entropy/scheduler samples are only bounded by the later observer snapshot.",
+    "tcp2_timed_samples": "11 user-range points and one exact kernel mas_wr_end_piv point. Inferred exported user functions include BN_copy, CRYPTO_clear_realloc twice, memchr, and BUF_MEM_grow_clean. Other sampled offsets fall in stripped internal text and are left unnamed.",
+    "ca_loading": "Base64 decoding, allocation and memory-copy samples are compatible with certificate/material preparation before ClientHello, but no guest file-open trace or stack was captured. They do not prove CA-file parsing or its time share.",
+    "entropy": "CRNG message predates TCP2 connect. No entropy-function point appears in the 12 observed TCP2 samples; sparse sampling does not exclude unsampled entropy work.",
+    "boundaries": "Sampling is every approximately4M retired instructions, not uniform wall-time profiling. No percentage-of-time, call-stack, guest ASLR maps, runtime opcode bytes, or certificate error cause is claimed."
+  }
+}

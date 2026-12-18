@@ -1,0 +1,27 @@
+564604204000-564604207000 r--p 00000000 08:00 10297419                   /srv/mirbi/memory/projects/p1-a6a743/stock-desktop-hosted-01/runtime/bin/ld16-reference-net-gpu-zstd
+564604207000-564604249000 r-xp 00003000 08:00 10297419                   /srv/mirbi/memory/projects/p1-a6a743/stock-desktop-hosted-01/runtime/bin/ld16-reference-net-gpu-zstd
+564604249000-564604254000 r--p 00045000 08:00 10297419                   /srv/mirbi/memory/projects/p1-a6a743/stock-desktop-hosted-01/runtime/bin/ld16-reference-net-gpu-zstd
+564604254000-564604256000 rw-p 0004f000 08:00 10297419                   /srv/mirbi/memory/projects/p1-a6a743/stock-desktop-hosted-01/runtime/bin/ld16-reference-net-gpu-zstd
+7f94af08b000-7f94af0ea000 r--p 00000000 08:11 15719                      /usr/lib/x86_64-linux-gnu/libepoxy.so.0.0.0
+7f94af0ea000-7f94af14f000 r-xp 0005f000 08:11 15719                      /usr/lib/x86_64-linux-gnu/libepoxy.so.0.0.0
+7f94af14f000-7f94af1ac000 r--p 000c4000 08:11 15719                      /usr/lib/x86_64-linux-gnu/libepoxy.so.0.0.0
+7f94af1ac000-7f94af1bb000 rw-p 00121000 08:11 15719                      /usr/lib/x86_64-linux-gnu/libepoxy.so.0.0.0
+7f94af1bb000-7f94af1c1000 r--p 00000000 08:11 22261                      /etc/ld.so.cache
+7f94af1c1000-7f94af1d4000 r--p 00000000 08:00 10297422                   /srv/mirbi/memory/projects/p1-a6a743/stock-desktop-hosted-01/runtime/lib/libvirglrenderer.so.1
+7f94af1d4000-7f94af22e000 r-xp 00013000 08:00 10297422                   /srv/mirbi/memory/projects/p1-a6a743/stock-desktop-hosted-01/runtime/lib/libvirglrenderer.so.1
+7f94af22e000-7f94af24b000 r--p 0006d000 08:00 10297422                   /srv/mirbi/memory/projects/p1-a6a743/stock-desktop-hosted-01/runtime/lib/libvirglrenderer.so.1
+7f94af24b000-7f94af25c000 rw-p 0008a000 08:00 10297422                   /srv/mirbi/memory/projects/p1-a6a743/stock-desktop-hosted-01/runtime/lib/libvirglrenderer.so.1
+7f94af25c000-7f94af263000 rw-p 00000000 00:00 0 
+7f94af263000-7f94af267000 r--p 00000000 08:00 10766127                   /srv/mirbi/memory/homes/mirbi/projects/noosphere-novm-r02/runtime/usr/lib/x86_64-linux-gnu/libslirp.so.0.4.0
+7f94af267000-7f94af27e000 r-xp 00004000 08:00 10766127                   /srv/mirbi/memory/homes/mirbi/projects/noosphere-novm-r02/runtime/usr/lib/x86_64-linux-gnu/libslirp.so.0.4.0
+7f94af27e000-7f94af284000 r--p 0001b000 08:00 10766127                   /srv/mirbi/memory/homes/mirbi/projects/noosphere-novm-r02/runtime/usr/lib/x86_64-linux-gnu/libslirp.so.0.4.0
+7f94af284000-7f94af287000 rw-p 00021000 08:00 10766127                   /srv/mirbi/memory/homes/mirbi/projects/noosphere-novm-r02/runtime/usr/lib/x86_64-linux-gnu/libslirp.so.0.4.0
+7f94af287000-7f94af28a000 rw-p 00000000 00:00 0 
+7f94af28a000-7f94af28e000 r--p 00000000 00:00 0                          [vvar]
+7f94af28e000-7f94af290000 r-xp 00000000 00:00 0                          [vdso]
+7f94af290000-7f94af291000 r--p 00000000 08:11 7888                       /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f94af291000-7f94af2b9000 r-xp 00001000 08:11 7888                       /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f94af2b9000-7f94af2c4000 r--p 00029000 08:11 7888                       /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f94af2c4000-7f94af2c7000 rw-p 00034000 08:11 7888                       /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f94af2c7000-7f94af2c8000 rw-p 00000000 00:00 0 
+7ffca616d000-7ffca618e000 rw-p 00000000 00:00 0                          [stack]

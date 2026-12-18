@@ -1,0 +1,12 @@
+{
+  "archive": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/build-v1/integrated-runtime-arm64-addon.tar.gz",
+  "bytes": 1268188,
+  "sha256": "58c28f3654199e72ff13830f5cf093c4bd93de5b274f4b58cf2c78aa210e572f",
+  "binary_bytes": 521976,
+  "binary_sha256": "1e89f9111fbb85d3a82d1e597e6f6cab75471fdb16af7145c0b5781248ea5478",
+  "manifest_sha256": "e9127abc07c984fbe33938b92093ade3afca236bbee4630dc65c5c841006a442",
+  "skrillex_commit": "a578f58150ab0d2fff54311e8d6b8ac68328def0",
+  "skrillex_tree": "974931d498cceb6ca1e21275ff99f9cd7b9570e4",
+  "exoboot_commit": "9d8d0e68abaf08244226405255348e5a50bc61e0",
+  "physical_execution": false
+}

@@ -1,0 +1,1531 @@
+{
+  "schema": "p1-native-tls-timing-v1",
+  "source_commit": "f622be1e1c89537b8a08f1fcc94c8267614a3a28",
+  "source_tree": "a9e34ad3a587793ce4225610f36fb2ee45f51f6b",
+  "binary_sha256": "dda94bd12c6ffd93f703b9ae2439dcbaca5ccd75691d7879bea7036abbbc4abf",
+  "run_elapsed_seconds": 579.273109,
+  "raw_exit_code": -15,
+  "guest_probe_failed_at_prompt": true,
+  "physical_execution": false,
+  "trace_sha256": "4f9ab8e0ef9399e2b510501d25849b3144d7ddd4559f91d37a2388f0094f6a9f",
+  "trace_bytes": 15560934,
+  "trace_clock": "strace -ttt absolute epoch wall timestamps; -T syscall durations",
+  "observer_sha256": "847b8423fb4733366c1177510f3e8ee702ace5be383d6521f7c7bf9eee4f5af7",
+  "observer_reconstructs_serial_and_runner_exactly": true,
+  "observer_wall_minus_monotonic_range_ns": 25551,
+  "observer_limit": "Observed file visibility at100ms polling, not exact guest instruction timestamps. Historical prefix timestamps are upper bounds only.",
+  "connections": [
+    {
+      "index": 1,
+      "pid": 367002,
+      "fd": 3,
+      "peer": "151.101.194.132:443",
+      "connect_us": 1797580415748699,
+      "events": [
+        {
+          "time_us": 1797580415748699,
+          "line": 159308,
+          "call": "connect",
+          "returned": -1,
+          "duration_us": 95,
+          "raw": "367002 1797580415.748699 connect(3, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"\\x31\\x35\\x31\\x2e\\x31\\x30\\x31\\x2e\\x31\\x39\\x34\\x2e\\x31\\x33\\x32\")}, 16) = -1 EINPROGRESS (Operation now in progress) <0.000095>",
+          "since_connect_us": 0
+        },
+        {
+          "time_us": 1797580415753745,
+          "line": 159309,
+          "call": "poll",
+          "returned": 1,
+          "raw": "367002 1797580415.753745 poll([{fd=3, events=POLLOUT|POLLERR}], 1, 0) = 1 ([{fd=3, revents=POLLOUT}]) <0.000037>",
+          "since_connect_us": 5046
+        },
+        {
+          "time_us": 1797580415753883,
+          "line": 159310,
+          "call": "sendto",
+          "returned": 0,
+          "duration_us": 39,
+          "raw": "367002 1797580415.753883 sendto(3, \"\", 0, 0, NULL, 0) = 0 <0.000039>",
+          "requested_bytes": 0,
+          "captured_prefix_hex": "",
+          "since_connect_us": 5184
+        },
+        {
+          "time_us": 1797580476790394,
+          "line": 170762,
+          "call": "poll",
+          "returned": 1,
+          "raw": "367002 1797580476.790394 poll([{fd=3, events=POLLIN|POLLPRI|POLLERR|POLLHUP}], 1, 0) = 1 ([{fd=3, revents=POLLIN}]) <0.000042>",
+          "since_connect_us": 61041695
+        },
+        {
+          "time_us": 1797580476790577,
+          "line": 170763,
+          "call": "recvfrom",
+          "returned": 0,
+          "duration_us": 48,
+          "raw": "367002 1797580476.790577 recvfrom(3, \"\", 131040, 0, NULL, NULL) = 0 <0.000048>",
+          "since_connect_us": 61041878
+        },
+        {
+          "time_us": 1797580476790858,
+          "line": 170765,
+          "call": "getsockopt",
+          "returned": 0,
+          "duration_us": 35,
+          "raw": "367002 1797580476.790858 getsockopt(3, SOL_SOCKET, SO_ERROR, [0], [4]) = 0 <0.000035>",
+          "since_connect_us": 61042159
+        },
+        {
+          "time_us": 1797580476790960,
+          "line": 170766,
+          "call": "shutdown",
+          "returned": 0,
+          "duration_us": 37,
+          "raw": "367002 1797580476.790960 shutdown(3, SHUT_RD) = 0 <0.000037>",
+          "since_connect_us": 61042261
+        },
+        {
+          "time_us": 1797580524414415,
+          "line": 180260,
+          "call": "sendto",
+          "returned": 1460,
+          "duration_us": 110,
+          "raw": "367002 1797580524.414415 sendto(3, \"\\x16\\x03\\x01\\x06\\x0b\\x01\\x00\\x06\\x07\\x03\\x03\\x72\\xe1\\x44\\xa0\\xd7\\xf9\\x11\\x02\\xee\\xb0\\x51\\x9b\\xf8\\x69\\xf5\\x9e\\x53\\xe8\\xa8\\x44\\xdb\\x69\\x08\\x32\\x08\\x5f\\x7e\\x54\\xb2\\x5c\\x14\\x69\\x20\\xef\\x87\\xa1\\x7f\\xd0\\x54\\x2d\\x9b\\x30\\xcb\\x0a\\x7a\\x53\\x5a\\x11\\x76\\x45\\x08\\x23\\x18\\x20\\x19\\xc1\\xea\\x48\\x0e\\x8f\\x14\\x8a\\x19\\x3d\\x9c\\x00\\x3c\\x13\\x02\\x13\\x03\\x13\\x01\\xc0\\x2c\\xc0\\x30\\x00\\x9f\\xcc\\xa9\\xcc\\xa8\\xcc\\xaa\"..., 1460, 0, NULL, 0) = 1460 <0.000110>",
+          "requested_bytes": 1460,
+          "captured_prefix_hex": "160301060b01000607030372e144a0d7f91102eeb0519bf869f59e53e8a844db690832085f7e54b25c146920ef87a17fd0542d9b30cb0a7a535a1176450823182019c1ea480e8f148a193d9c003c130213031301c02cc030009fcca9cca8ccaa",
+          "since_connect_us": 108665716
+        },
+        {
+          "time_us": 1797580524416866,
+          "line": 180263,
+          "call": "sendto",
+          "returned": -1,
+          "duration_us": 35,
+          "raw": "367002 1797580524.416866 sendto(3, \"\\xcc\\x03\\x8d\\x4c\\x84\\x35\\x32\\x8e\\x32\\x07\\x34\\xeb\\x49\\xbf\\x0f\\xa2\\x6f\\xd7\\xbf\\x94\\x73\\x0b\\xf0\\x82\\x7a\\x44\\xac\\xb4\\x01\\x4f\\x1e\\x64\\x4a\\x9a\\x7d\\xf7\\xd1\\x7b\\x02\\x54\\xd4\\x52\\xfb\\xcb\\x6b\\xcb\\x1e\\xe8\\x1e\\x36\\x3c\\x8f\\xf4\\xff\\x33\\x34\\x00\\x1d\\x00\\x20\\x63\\x0f\\x51\\x5e\\xf2\\xe9\\xeb\\xfd\\x9e\\xef\\x18\\xb0\\x30\\x02\\xd6\\xef\\x74\\x41\\xe4\\xf7\\xf2\\xf5\\xd8\\x67\\x2d\\xc3\\xca\\x8c\\xce\\x32\\x8a\\x02\", 92, 0, NULL, 0) = -1 EPIPE (Broken pipe) <0.000035>",
+          "requested_bytes": 92,
+          "captured_prefix_hex": "cc038d4c8435328e320734eb49bf0fa26fd7bf94730bf0827a44acb4014f1e644a9a7df7d17b0254d452fbcb6bcb1ee81e363c8ff4ff3334001d0020630f515ef2e9ebfd9eef18b03002d6ef7441e4f7f2f5d8672dc3ca8cce328a02",
+          "since_connect_us": 108668167
+        },
+        {
+          "time_us": 1797580524427676,
+          "line": 180264,
+          "call": "poll",
+          "returned": 1,
+          "raw": "367002 1797580524.427676 poll([{fd=3, events=POLLOUT|POLLERR}], 1, 0) = 1 ([{fd=3, revents=POLLOUT|POLLHUP}]) <0.000029>",
+          "since_connect_us": 108678977
+        },
+        {
+          "time_us": 1797580524427796,
+          "line": 180265,
+          "call": "recvfrom",
+          "returned": 0,
+          "duration_us": 28,
+          "raw": "367002 1797580524.427796 recvfrom(3, \"\", 131040, 0, NULL, NULL) = 0 <0.000028>",
+          "since_connect_us": 108679097
+        },
+        {
+          "time_us": 1797580524428000,
+          "line": 180267,
+          "call": "shutdown",
+          "returned": -1,
+          "duration_us": 39,
+          "raw": "367002 1797580524.428000 shutdown(3, SHUT_RD) = -1 ENOTCONN (Transport endpoint is not connected) <0.000039>",
+          "since_connect_us": 108679301
+        },
+        {
+          "time_us": 1797580524428109,
+          "line": 180268,
+          "call": "close",
+          "returned": 0,
+          "duration_us": 43,
+          "raw": "367002 1797580524.428109 close(3)       = 0 <0.000043>",
+          "since_connect_us": 108679410
+        }
+      ],
+      "first_receive_eof_us": 1797580476790577,
+      "first_payload_attempt_us": 1797580524414415,
+      "first_payload_prefix_hex": "160301060b010006070303",
+      "first_payload_clienthello_prefix": true,
+      "first_positive_send_us": 1797580524414415,
+      "first_epipe_us": 1797580524416866,
+      "close_us": 1797580524428109,
+      "peer_eof_before_first_payload_attempt": true,
+      "connect_to_eof_us": 61041878,
+      "connect_to_first_payload_attempt_us": 108665716,
+      "eof_to_first_payload_attempt_us": 47623838,
+      "no_positive_receive_observed": true,
+      "connect_utc": "2026-12-18T07:53:35.748699+00:00",
+      "polls_before_eof": {
+        "count": 5726,
+        "max_consecutive_entry_gap_us": 35518,
+        "max_gap_from_line": 159309,
+        "max_gap_to_line": 159314,
+        "max_poll_call_duration_us": 470
+      },
+      "observed_progress_until_first_payload": [
+        {
+          "retired": 372387106,
+          "calls": 83893,
+          "rip": "0x00007f3241754143",
+          "visibility_us": 1797580462197382,
+          "visibility_kind": "observed_append",
+          "offset": 5713
+        },
+        {
+          "retired": 376393239,
+          "calls": 84446,
+          "rip": "0x00007f324125dd07",
+          "visibility_us": 1797580467523417,
+          "visibility_kind": "observed_append",
+          "offset": 5773
+        },
+        {
+          "retired": 380396770,
+          "calls": 84990,
+          "rip": "0x00007f324175fa40",
+          "visibility_us": 1797580473052442,
+          "visibility_kind": "observed_append",
+          "offset": 5833
+        },
+        {
+          "retired": 384402844,
+          "calls": 85528,
+          "rip": "0x00007f32411853c8",
+          "visibility_us": 1797580478478095,
+          "visibility_kind": "observed_append",
+          "offset": 5893
+        },
+        {
+          "retired": 388402917,
+          "calls": 86068,
+          "rip": "0x00007f3241195377",
+          "visibility_us": 1797580483903273,
+          "visibility_kind": "observed_append",
+          "offset": 5953
+        },
+        {
+          "retired": 392408025,
+          "calls": 86617,
+          "rip": "0x00007f324125dd2c",
+          "visibility_us": 1797580489128799,
+          "visibility_kind": "observed_append",
+          "offset": 6013
+        },
+        {
+          "retired": 396410528,
+          "calls": 87162,
+          "rip": "0x00007f32411943d7",
+          "visibility_us": 1797580494555293,
+          "visibility_kind": "observed_append",
+          "offset": 6073
+        },
+        {
+          "retired": 400414414,
+          "calls": 87701,
+          "rip": "0x00007f32411961ce",
+          "visibility_us": 1797580499981403,
+          "visibility_kind": "observed_append",
+          "offset": 6133
+        },
+        {
+          "retired": 404421928,
+          "calls": 88236,
+          "rip": "0x00007f32411853cf",
+          "visibility_us": 1797580505507395,
+          "visibility_kind": "observed_append",
+          "offset": 6193
+        },
+        {
+          "retired": 408423701,
+          "calls": 88781,
+          "rip": "0x00007f3241287380",
+          "visibility_us": 1797580511035170,
+          "visibility_kind": "observed_append",
+          "offset": 6253
+        },
+        {
+          "retired": 412427488,
+          "calls": 89336,
+          "rip": "0x00007f3241781e0c",
+          "visibility_us": 1797580516359904,
+          "visibility_kind": "observed_append",
+          "offset": 6313
+        },
+        {
+          "retired": 416431836,
+          "calls": 89901,
+          "rip": "0x00007f324129d5bb",
+          "visibility_us": 1797580521986596,
+          "visibility_kind": "observed_append",
+          "offset": 6373
+        }
+      ],
+      "observed_progress_count": 12,
+      "kernel_range_sample_count": 0
+    },
+    {
+      "index": 2,
+      "pid": 367002,
+      "fd": 4,
+      "peer": "151.101.194.132:443",
+      "connect_us": 1797580529994072,
+      "events": [
+        {
+          "time_us": 1797580529994072,
+          "line": 181202,
+          "call": "connect",
+          "returned": -1,
+          "duration_us": 102,
+          "raw": "367002 1797580529.994072 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"\\x31\\x35\\x31\\x2e\\x31\\x30\\x31\\x2e\\x31\\x39\\x34\\x2e\\x31\\x33\\x32\")}, 16) = -1 EINPROGRESS (Operation now in progress) <0.000102>",
+          "since_connect_us": 0
+        },
+        {
+          "time_us": 1797580529998025,
+          "line": 181203,
+          "call": "poll",
+          "returned": 1,
+          "raw": "367002 1797580529.998025 poll([{fd=4, events=POLLOUT|POLLERR}, {fd=3, events=POLLIN|POLLERR|POLLHUP}], 2, 0) = 1 ([{fd=4, revents=POLLOUT}]) <0.000037>",
+          "since_connect_us": 3953
+        },
+        {
+          "time_us": 1797580529998147,
+          "line": 181204,
+          "call": "sendto",
+          "returned": 0,
+          "duration_us": 37,
+          "raw": "367002 1797580529.998147 sendto(4, \"\", 0, 0, NULL, 0) = 0 <0.000037>",
+          "requested_bytes": 0,
+          "captured_prefix_hex": "",
+          "since_connect_us": 4075
+        },
+        {
+          "time_us": 1797580591015766,
+          "line": 193287,
+          "call": "poll",
+          "returned": 1,
+          "raw": "367002 1797580591.015766 poll([{fd=4, events=POLLIN|POLLPRI|POLLERR|POLLHUP}], 1, 0) = 1 ([{fd=4, revents=POLLIN}]) <0.000032>",
+          "since_connect_us": 61021694
+        },
+        {
+          "time_us": 1797580591015949,
+          "line": 193288,
+          "call": "recvfrom",
+          "returned": 0,
+          "duration_us": 45,
+          "raw": "367002 1797580591.015949 recvfrom(4, \"\", 131040, 0, NULL, NULL) = 0 <0.000045>",
+          "since_connect_us": 61021877
+        },
+        {
+          "time_us": 1797580591016203,
+          "line": 193290,
+          "call": "getsockopt",
+          "returned": 0,
+          "duration_us": 28,
+          "raw": "367002 1797580591.016203 getsockopt(4, SOL_SOCKET, SO_ERROR, [0], [4]) = 0 <0.000028>",
+          "since_connect_us": 61022131
+        },
+        {
+          "time_us": 1797580591016315,
+          "line": 193291,
+          "call": "shutdown",
+          "returned": 0,
+          "duration_us": 31,
+          "raw": "367002 1797580591.016315 shutdown(4, SHUT_RD) = 0 <0.000031>",
+          "since_connect_us": 61022243
+        },
+        {
+          "time_us": 1797580599831093,
+          "line": 194921,
+          "call": "sendto",
+          "returned": 1460,
+          "duration_us": 100,
+          "raw": "367002 1797580599.831093 sendto(4, \"\\x16\\x03\\x01\\x06\\x0b\\x01\\x00\\x06\\x07\\x03\\x03\\xb7\\xb1\\xa8\\xf5\\x2a\\x77\\x2f\\xa5\\xab\\x83\\x59\\x61\\x70\\xa9\\x04\\x1c\\x0a\\x51\\xca\\x7b\\xd4\\xe0\\xb6\\x67\\xb8\\x7b\\x6a\\x9d\\x72\\x67\\x8a\\x82\\x20\\xac\\x16\\x00\\x99\\x72\\x7e\\x50\\xc7\\x63\\xa7\\xfd\\xdd\\x84\\x0f\\xfb\\x19\\x30\\xbf\\x29\\x35\\x8e\\x67\\xcb\\xa3\\x78\\x15\\x03\\xf3\\x36\\xe8\\x56\\x4e\\x00\\x3c\\x13\\x02\\x13\\x03\\x13\\x01\\xc0\\x2c\\xc0\\x30\\x00\\x9f\\xcc\\xa9\\xcc\\xa8\\xcc\\xaa\"..., 1460, 0, NULL, 0) = 1460 <0.000100>",
+          "requested_bytes": 1460,
+          "captured_prefix_hex": "160301060b010006070303b7b1a8f52a772fa5ab83596170a9041c0a51ca7bd4e0b667b87b6a9d72678a8220ac160099727e50c763a7fddd840ffb1930bf29358e67cba3781503f336e8564e003c130213031301c02cc030009fcca9cca8ccaa",
+          "since_connect_us": 69837021
+        },
+        {
+          "time_us": 1797580599831641,
+          "line": 194922,
+          "call": "sendto",
+          "returned": 92,
+          "duration_us": 59,
+          "raw": "367002 1797580599.831641 sendto(4, \"\\x1f\\xf9\\x52\\xd1\\xb8\\x7a\\x0d\\xdf\\xef\\x9a\\x8a\\x98\\x53\\xfa\\xc0\\x18\\xa0\\xae\\xf0\\x3b\\x45\\x6d\\x48\\xc4\\x03\\x68\\x22\\xae\\x62\\x48\\xc3\\x3b\\xa5\\x35\\xff\\x63\\xf7\\x28\\x48\\x88\\x19\\x44\\x4e\\x0a\\x5b\\xd3\\xb7\\xc5\\x2f\\xae\\xb1\\xa5\\x40\\x14\\x9c\\x3d\\x00\\x1d\\x00\\x20\\x04\\xeb\\xa7\\x5c\\x0c\\x9f\\x60\\x19\\xbd\\xee\\x50\\x16\\xaa\\x6d\\xda\\xd1\\x66\\xe9\\xe5\\x76\\xdd\\x13\\x40\\x10\\xe7\\xc9\\x17\\x01\\x36\\x75\\x28\\x32\", 92, 0, NULL, 0) = 92 <0.000059>",
+          "requested_bytes": 92,
+          "captured_prefix_hex": "1ff952d1b87a0ddfef9a8a9853fac018a0aef03b456d48c4036822ae6248c33ba535ff63f728488819444e0a5bd3b7c52faeb1a540149c3d001d002004eba75c0c9f6019bdee5016aa6ddad166e9e576dd134010e7c9170136752832",
+          "since_connect_us": 69837569
+        },
+        {
+          "time_us": 1797580599884925,
+          "line": 194933,
+          "call": "sendto",
+          "returned": -1,
+          "duration_us": 66,
+          "raw": "367002 1797580599.884925 sendto(4, \"\\x15\\x03\\x01\\x00\\x02\\x02\\x32\", 7, 0, NULL, 0) = -1 EPIPE (Broken pipe) <0.000066>",
+          "requested_bytes": 7,
+          "captured_prefix_hex": "15030100020232",
+          "since_connect_us": 69890853
+        },
+        {
+          "time_us": 1797580599893269,
+          "line": 194934,
+          "call": "poll",
+          "returned": 1,
+          "raw": "367002 1797580599.893269 poll([{fd=4, events=POLLOUT|POLLERR}], 1, 0) = 1 ([{fd=4, revents=POLLOUT|POLLHUP}]) <0.000032>",
+          "since_connect_us": 69899197
+        },
+        {
+          "time_us": 1797580599893444,
+          "line": 194935,
+          "call": "recvfrom",
+          "returned": 0,
+          "duration_us": 44,
+          "raw": "367002 1797580599.893444 recvfrom(4, \"\", 131040, 0, NULL, NULL) = 0 <0.000044>",
+          "since_connect_us": 69899372
+        },
+        {
+          "time_us": 1797580599893677,
+          "line": 194937,
+          "call": "shutdown",
+          "returned": -1,
+          "duration_us": 27,
+          "raw": "367002 1797580599.893677 shutdown(4, SHUT_RD) = -1 ENOTCONN (Transport endpoint is not connected) <0.000027>",
+          "since_connect_us": 69899605
+        },
+        {
+          "time_us": 1797580599893781,
+          "line": 194938,
+          "call": "close",
+          "returned": 0,
+          "duration_us": 60,
+          "raw": "367002 1797580599.893781 close(4)       = 0 <0.000060>",
+          "since_connect_us": 69899709
+        }
+      ],
+      "first_receive_eof_us": 1797580591015949,
+      "first_payload_attempt_us": 1797580599831093,
+      "first_payload_prefix_hex": "160301060b010006070303",
+      "first_payload_clienthello_prefix": true,
+      "first_positive_send_us": 1797580599831093,
+      "first_epipe_us": 1797580599884925,
+      "close_us": 1797580599893781,
+      "peer_eof_before_first_payload_attempt": true,
+      "connect_to_eof_us": 61021877,
+      "connect_to_first_payload_attempt_us": 69837021,
+      "eof_to_first_payload_attempt_us": 8815144,
+      "no_positive_receive_observed": true,
+      "connect_utc": "2026-12-18T07:55:29.994072+00:00",
+      "polls_before_eof": {
+        "count": 6041,
+        "max_consecutive_entry_gap_us": 124865,
+        "max_gap_from_line": 182590,
+        "max_gap_to_line": 182592,
+        "max_poll_call_duration_us": 1193
+      },
+      "observed_progress_until_first_payload": [
+        {
+          "retired": 424441802,
+          "calls": 90937,
+          "rip": "0x00007f32413ac441",
+          "visibility_us": 1797580533639808,
+          "visibility_kind": "observed_append",
+          "offset": 6541
+        },
+        {
+          "retired": 428446992,
+          "calls": 91478,
+          "rip": "0x00007f32411a86e2",
+          "visibility_us": 1797580539472758,
+          "visibility_kind": "observed_append",
+          "offset": 6601
+        },
+        {
+          "retired": 432451536,
+          "calls": 92028,
+          "rip": "0xffffffff812cb40a",
+          "visibility_us": 1797580544800490,
+          "visibility_kind": "observed_append",
+          "offset": 6661
+        },
+        {
+          "retired": 436458104,
+          "calls": 92573,
+          "rip": "0x00007f3241194d91",
+          "visibility_us": 1797580550027699,
+          "visibility_kind": "observed_append",
+          "offset": 6721
+        },
+        {
+          "retired": 440463981,
+          "calls": 93109,
+          "rip": "0x00007f32411af689",
+          "visibility_us": 1797580555453067,
+          "visibility_kind": "observed_append",
+          "offset": 6781
+        },
+        {
+          "retired": 444465976,
+          "calls": 93647,
+          "rip": "0x00007f32412874e5",
+          "visibility_us": 1797580560678305,
+          "visibility_kind": "observed_append",
+          "offset": 6841
+        },
+        {
+          "retired": 448473222,
+          "calls": 94199,
+          "rip": "0x00007f32411af985",
+          "visibility_us": 1797580565903239,
+          "visibility_kind": "observed_append",
+          "offset": 6901
+        },
+        {
+          "retired": 452475437,
+          "calls": 94743,
+          "rip": "0x00007f32412874e5",
+          "visibility_us": 1797580571430426,
+          "visibility_kind": "observed_append",
+          "offset": 6961
+        },
+        {
+          "retired": 456477562,
+          "calls": 95273,
+          "rip": "0x00007f324173c962",
+          "visibility_us": 1797580577158163,
+          "visibility_kind": "observed_append",
+          "offset": 7021
+        },
+        {
+          "retired": 460480177,
+          "calls": 95810,
+          "rip": "0x00007f324174402a",
+          "visibility_us": 1797580582786910,
+          "visibility_kind": "observed_append",
+          "offset": 7081
+        },
+        {
+          "retired": 464481250,
+          "calls": 96359,
+          "rip": "0x00007f32417541cd",
+          "visibility_us": 1797580588516700,
+          "visibility_kind": "observed_append",
+          "offset": 7141
+        },
+        {
+          "retired": 468481681,
+          "calls": 96906,
+          "rip": "0x00007f32411c9736",
+          "visibility_us": 1797580594244812,
+          "visibility_kind": "observed_append",
+          "offset": 7201
+        }
+      ],
+      "observed_progress_count": 12,
+      "kernel_range_sample_count": 1
+    }
+  ],
+  "serial_markers": [
+    {
+      "text": "random: crng init done",
+      "offset": 8819,
+      "visible_by_us": 1797580457070741,
+      "visibility_kind": "historical_snapshot"
+    },
+    {
+      "text": "TLS: unspecified error",
+      "offset": 8942,
+      "visible_by_us": 1797580529520904,
+      "visibility_kind": "observed_append"
+    },
+    {
+      "text": "TLS: unspecified error",
+      "offset": 9120,
+      "visible_by_us": 1797580605602104,
+      "visibility_kind": "observed_append"
+    },
+    {
+      "text": "P1NET-FAIL:052a81192a30cbed09a439a9ffb2c2a1 stage=verified-repository-index",
+      "offset": 9200,
+      "visible_by_us": 1797580612035481,
+      "visibility_kind": "observed_append"
+    },
+    {
+      "text": "P1:ALPINE network-exit=1",
+      "offset": 9277,
+      "visible_by_us": 1797580612136268,
+      "visibility_kind": "observed_append"
+    }
+  ],
+  "progress": [
+    {
+      "retired": 4005968,
+      "calls": 793,
+      "rip": "0x0000000001b7e897",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 233
+    },
+    {
+      "retired": 8011856,
+      "calls": 1282,
+      "rip": "0x0000000001b7e89d",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 289
+    },
+    {
+      "retired": 12017744,
+      "calls": 1771,
+      "rip": "0x0000000001b7e856",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 346
+    },
+    {
+      "retired": 16023632,
+      "calls": 2260,
+      "rip": "0x0000000001b7e860",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 404
+    },
+    {
+      "retired": 20026381,
+      "calls": 4544,
+      "rip": "0xffffffff81023360",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 462
+    },
+    {
+      "retired": 24028255,
+      "calls": 5055,
+      "rip": "0xffffffff810139ff",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 520
+    },
+    {
+      "retired": 28032185,
+      "calls": 5563,
+      "rip": "0xffffffff818e4946",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 578
+    },
+    {
+      "retired": 32038073,
+      "calls": 6052,
+      "rip": "0xffffffff818e4721",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 636
+    },
+    {
+      "retired": 36043961,
+      "calls": 6541,
+      "rip": "0xffffffff818e48f5",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 694
+    },
+    {
+      "retired": 40049849,
+      "calls": 7030,
+      "rip": "0xffffffff818e4961",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 752
+    },
+    {
+      "retired": 44055737,
+      "calls": 7519,
+      "rip": "0xffffffff810ab1e8",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 810
+    },
+    {
+      "retired": 48061625,
+      "calls": 8008,
+      "rip": "0xffffffff818e494f",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 868
+    },
+    {
+      "retired": 52067513,
+      "calls": 8497,
+      "rip": "0xffffffff818e479f",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 926
+    },
+    {
+      "retired": 56070102,
+      "calls": 12105,
+      "rip": "0xffffffff818e6dd2",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 984
+    },
+    {
+      "retired": 60075990,
+      "calls": 12594,
+      "rip": "0xffffffff818e6dcc",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1043
+    },
+    {
+      "retired": 64079576,
+      "calls": 13235,
+      "rip": "0xffffffff810af142",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1102
+    },
+    {
+      "retired": 68081108,
+      "calls": 13896,
+      "rip": "0xffffffff8119b875",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1161
+    },
+    {
+      "retired": 72086500,
+      "calls": 14601,
+      "rip": "0xffffffff8119e280",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1220
+    },
+    {
+      "retired": 76092819,
+      "calls": 15446,
+      "rip": "0xffffffff8119e514",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1279
+    },
+    {
+      "retired": 80095717,
+      "calls": 16290,
+      "rip": "0xffffffff8119e289",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1338
+    },
+    {
+      "retired": 84097876,
+      "calls": 17145,
+      "rip": "0xffffffff8119e2e4",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1397
+    },
+    {
+      "retired": 88100495,
+      "calls": 17993,
+      "rip": "0xffffffff8119e2c7",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1456
+    },
+    {
+      "retired": 92103934,
+      "calls": 18842,
+      "rip": "0xffffffff8119e650",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1515
+    },
+    {
+      "retired": 96110258,
+      "calls": 19695,
+      "rip": "0xffffffff8119e2b6",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1574
+    },
+    {
+      "retired": 100115018,
+      "calls": 20533,
+      "rip": "0xffffffff8119e2c0",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1633
+    },
+    {
+      "retired": 104117440,
+      "calls": 21425,
+      "rip": "0xffffffff810af142",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1693
+    },
+    {
+      "retired": 108120617,
+      "calls": 22211,
+      "rip": "0xffffffff810c5894",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1753
+    },
+    {
+      "retired": 112124725,
+      "calls": 23070,
+      "rip": "0xffffffff810ce27a",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1813
+    },
+    {
+      "retired": 116131172,
+      "calls": 23919,
+      "rip": "0xffffffff8119e289",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1873
+    },
+    {
+      "retired": 120131480,
+      "calls": 24933,
+      "rip": "0xffffffff8119e2cd",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1933
+    },
+    {
+      "retired": 124138670,
+      "calls": 25754,
+      "rip": "0xffffffff8119f9c8",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 1993
+    },
+    {
+      "retired": 128143241,
+      "calls": 26557,
+      "rip": "0xffffffff8119e55a",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 2053
+    },
+    {
+      "retired": 132149218,
+      "calls": 27422,
+      "rip": "0xffffffff8119e290",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 2113
+    },
+    {
+      "retired": 136153390,
+      "calls": 28163,
+      "rip": "0xffffffff8119e289",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 2173
+    },
+    {
+      "retired": 140160654,
+      "calls": 28904,
+      "rip": "0xffffffff8119e657",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 2233
+    },
+    {
+      "retired": 144164424,
+      "calls": 29775,
+      "rip": "0xffffffff8119e564",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 2293
+    },
+    {
+      "retired": 148166520,
+      "calls": 30439,
+      "rip": "0xffffffff8119b7b3",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 2353
+    },
+    {
+      "retired": 152170409,
+      "calls": 31186,
+      "rip": "0xffffffff8119c8f0",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 2413
+    },
+    {
+      "retired": 156174077,
+      "calls": 32016,
+      "rip": "0xffffffff8119e2a5",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 2473
+    },
+    {
+      "retired": 160176316,
+      "calls": 32819,
+      "rip": "0xffffffff8119e321",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 2533
+    },
+    {
+      "retired": 164181341,
+      "calls": 33695,
+      "rip": "0xffffffff8119e315",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 2593
+    },
+    {
+      "retired": 168185281,
+      "calls": 34778,
+      "rip": "0xffffffff8119e31e",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 2653
+    },
+    {
+      "retired": 172186736,
+      "calls": 35595,
+      "rip": "0xffffffff8119e569",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 2713
+    },
+    {
+      "retired": 176191373,
+      "calls": 36479,
+      "rip": "0xffffffff8119e285",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 2773
+    },
+    {
+      "retired": 180195447,
+      "calls": 37362,
+      "rip": "0xffffffff8119e2c7",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 2833
+    },
+    {
+      "retired": 184196101,
+      "calls": 38244,
+      "rip": "0xffffffff8119e5a6",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 2893
+    },
+    {
+      "retired": 188203242,
+      "calls": 39061,
+      "rip": "0xffffffff8119e299",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 2953
+    },
+    {
+      "retired": 192206525,
+      "calls": 39945,
+      "rip": "0xffffffff8119e2a5",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3013
+    },
+    {
+      "retired": 196208048,
+      "calls": 41220,
+      "rip": "0xffffffff8119e4fb",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3073
+    },
+    {
+      "retired": 200213815,
+      "calls": 42564,
+      "rip": "0xffffffff8119e34d",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3133
+    },
+    {
+      "retired": 204220984,
+      "calls": 43383,
+      "rip": "0xffffffff8119e3c4",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3193
+    },
+    {
+      "retired": 208221070,
+      "calls": 44332,
+      "rip": "0xffffffff8119e2cf",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3253
+    },
+    {
+      "retired": 212222520,
+      "calls": 45200,
+      "rip": "0xffffffff81193ec3",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3313
+    },
+    {
+      "retired": 216222800,
+      "calls": 46094,
+      "rip": "0xffffffff81088b80",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3373
+    },
+    {
+      "retired": 220223280,
+      "calls": 46913,
+      "rip": "0xffffffff8119e64b",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3433
+    },
+    {
+      "retired": 224228325,
+      "calls": 47862,
+      "rip": "0xffffffff8119e2b2",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3493
+    },
+    {
+      "retired": 228235074,
+      "calls": 49157,
+      "rip": "0xffffffff8119e3c4",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3553
+    },
+    {
+      "retired": 232241003,
+      "calls": 49975,
+      "rip": "0xffffffff8119e35a",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3613
+    },
+    {
+      "retired": 236241212,
+      "calls": 50923,
+      "rip": "0xffffffff8119ef6a",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3673
+    },
+    {
+      "retired": 240246275,
+      "calls": 52069,
+      "rip": "0xffffffff8119f8e7",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3733
+    },
+    {
+      "retired": 244252709,
+      "calls": 53413,
+      "rip": "0xffffffff8119e3d3",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3793
+    },
+    {
+      "retired": 248260446,
+      "calls": 54275,
+      "rip": "0xffffffff8119e2d2",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3853
+    },
+    {
+      "retired": 252264496,
+      "calls": 55073,
+      "rip": "0xffffffff8119e56f",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3913
+    },
+    {
+      "retired": 256268349,
+      "calls": 55873,
+      "rip": "0xffffffff8119e650",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 3973
+    },
+    {
+      "retired": 260274275,
+      "calls": 56797,
+      "rip": "0xffffffff8119e2ad",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4033
+    },
+    {
+      "retired": 264275833,
+      "calls": 57731,
+      "rip": "0xffffffff8119e33e",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4093
+    },
+    {
+      "retired": 268280855,
+      "calls": 58453,
+      "rip": "0xffffffff8119c5a4",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4153
+    },
+    {
+      "retired": 272283512,
+      "calls": 64767,
+      "rip": "0xffffffff8102b1fe",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4213
+    },
+    {
+      "retired": 276284650,
+      "calls": 65525,
+      "rip": "0xffffffff812dae9e",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4273
+    },
+    {
+      "retired": 280285857,
+      "calls": 66469,
+      "rip": "0x00007f5336e53795",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4333
+    },
+    {
+      "retired": 284291316,
+      "calls": 66971,
+      "rip": "0xffffffff812d14a9",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4393
+    },
+    {
+      "retired": 288296295,
+      "calls": 68040,
+      "rip": "0x00007fe8fd5e0917",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4453
+    },
+    {
+      "retired": 292300470,
+      "calls": 68535,
+      "rip": "0x00007fe8fd547dc8",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4513
+    },
+    {
+      "retired": 296305043,
+      "calls": 70965,
+      "rip": "0xffffffff812cc35c",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4573
+    },
+    {
+      "retired": 300305665,
+      "calls": 71555,
+      "rip": "0x000000000041b1ef",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4633
+    },
+    {
+      "retired": 304308754,
+      "calls": 72264,
+      "rip": "0x00007f3afd1e514b",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4693
+    },
+    {
+      "retired": 308313705,
+      "calls": 72877,
+      "rip": "0xffffffff8126d706",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4753
+    },
+    {
+      "retired": 312317272,
+      "calls": 73601,
+      "rip": "0xffffffff810aca9d",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4813
+    },
+    {
+      "retired": 316317325,
+      "calls": 74313,
+      "rip": "0xffffffff812dae9e",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4873
+    },
+    {
+      "retired": 320319845,
+      "calls": 75018,
+      "rip": "0x00007f324175018f",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4933
+    },
+    {
+      "retired": 324325092,
+      "calls": 76005,
+      "rip": "0x00007f3241753e90",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 4993
+    },
+    {
+      "retired": 328326334,
+      "calls": 77718,
+      "rip": "0x00007f32416dd94d",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5053
+    },
+    {
+      "retired": 332331314,
+      "calls": 78943,
+      "rip": "0xffffffff8119b88e",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5113
+    },
+    {
+      "retired": 336337202,
+      "calls": 79432,
+      "rip": "0xffffffff8119b7b9",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5173
+    },
+    {
+      "retired": 340345213,
+      "calls": 79923,
+      "rip": "0x00007f3241279c5a",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5233
+    },
+    {
+      "retired": 344345971,
+      "calls": 80416,
+      "rip": "0xffffffff8119bb8e",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5293
+    },
+    {
+      "retired": 348351859,
+      "calls": 80905,
+      "rip": "0xffffffff8119bc8c",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5353
+    },
+    {
+      "retired": 352357747,
+      "calls": 81394,
+      "rip": "0xffffffff8119bc6d",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5413
+    },
+    {
+      "retired": 356363635,
+      "calls": 81883,
+      "rip": "0xffffffff81046c55",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5473
+    },
+    {
+      "retired": 360369523,
+      "calls": 82372,
+      "rip": "0xffffffff812e54c9",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5533
+    },
+    {
+      "retired": 364375411,
+      "calls": 82861,
+      "rip": "0xffffffff812e7cde",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5593
+    },
+    {
+      "retired": 368382675,
+      "calls": 83363,
+      "rip": "0x00007f32411af98b",
+      "visibility_us": 1797580457071055,
+      "visibility_kind": "historical_snapshot",
+      "offset": 5653
+    },
+    {
+      "retired": 372387106,
+      "calls": 83893,
+      "rip": "0x00007f3241754143",
+      "visibility_us": 1797580462197382,
+      "visibility_kind": "observed_append",
+      "offset": 5713
+    },
+    {
+      "retired": 376393239,
+      "calls": 84446,
+      "rip": "0x00007f324125dd07",
+      "visibility_us": 1797580467523417,
+      "visibility_kind": "observed_append",
+      "offset": 5773
+    },
+    {
+      "retired": 380396770,
+      "calls": 84990,
+      "rip": "0x00007f324175fa40",
+      "visibility_us": 1797580473052442,
+      "visibility_kind": "observed_append",
+      "offset": 5833
+    },
+    {
+      "retired": 384402844,
+      "calls": 85528,
+      "rip": "0x00007f32411853c8",
+      "visibility_us": 1797580478478095,
+      "visibility_kind": "observed_append",
+      "offset": 5893
+    },
+    {
+      "retired": 388402917,
+      "calls": 86068,
+      "rip": "0x00007f3241195377",
+      "visibility_us": 1797580483903273,
+      "visibility_kind": "observed_append",
+      "offset": 5953
+    },
+    {
+      "retired": 392408025,
+      "calls": 86617,
+      "rip": "0x00007f324125dd2c",
+      "visibility_us": 1797580489128799,
+      "visibility_kind": "observed_append",
+      "offset": 6013
+    },
+    {
+      "retired": 396410528,
+      "calls": 87162,
+      "rip": "0x00007f32411943d7",
+      "visibility_us": 1797580494555293,
+      "visibility_kind": "observed_append",
+      "offset": 6073
+    },
+    {
+      "retired": 400414414,
+      "calls": 87701,
+      "rip": "0x00007f32411961ce",
+      "visibility_us": 1797580499981403,
+      "visibility_kind": "observed_append",
+      "offset": 6133
+    },
+    {
+      "retired": 404421928,
+      "calls": 88236,
+      "rip": "0x00007f32411853cf",
+      "visibility_us": 1797580505507395,
+      "visibility_kind": "observed_append",
+      "offset": 6193
+    },
+    {
+      "retired": 408423701,
+      "calls": 88781,
+      "rip": "0x00007f3241287380",
+      "visibility_us": 1797580511035170,
+      "visibility_kind": "observed_append",
+      "offset": 6253
+    },
+    {
+      "retired": 412427488,
+      "calls": 89336,
+      "rip": "0x00007f3241781e0c",
+      "visibility_us": 1797580516359904,
+      "visibility_kind": "observed_append",
+      "offset": 6313
+    },
+    {
+      "retired": 416431836,
+      "calls": 89901,
+      "rip": "0x00007f324129d5bb",
+      "visibility_us": 1797580521986596,
+      "visibility_kind": "observed_append",
+      "offset": 6373
+    },
+    {
+      "retired": 420437029,
+      "calls": 90411,
+      "rip": "0xffffffff812e54a9",
+      "visibility_us": 1797580528215241,
+      "visibility_kind": "observed_append",
+      "offset": 6481
+    },
+    {
+      "retired": 424441802,
+      "calls": 90937,
+      "rip": "0x00007f32413ac441",
+      "visibility_us": 1797580533639808,
+      "visibility_kind": "observed_append",
+      "offset": 6541
+    },
+    {
+      "retired": 428446992,
+      "calls": 91478,
+      "rip": "0x00007f32411a86e2",
+      "visibility_us": 1797580539472758,
+      "visibility_kind": "observed_append",
+      "offset": 6601
+    },
+    {
+      "retired": 432451536,
+      "calls": 92028,
+      "rip": "0xffffffff812cb40a",
+      "visibility_us": 1797580544800490,
+      "visibility_kind": "observed_append",
+      "offset": 6661
+    },
+    {
+      "retired": 436458104,
+      "calls": 92573,
+      "rip": "0x00007f3241194d91",
+      "visibility_us": 1797580550027699,
+      "visibility_kind": "observed_append",
+      "offset": 6721
+    },
+    {
+      "retired": 440463981,
+      "calls": 93109,
+      "rip": "0x00007f32411af689",
+      "visibility_us": 1797580555453067,
+      "visibility_kind": "observed_append",
+      "offset": 6781
+    },
+    {
+      "retired": 444465976,
+      "calls": 93647,
+      "rip": "0x00007f32412874e5",
+      "visibility_us": 1797580560678305,
+      "visibility_kind": "observed_append",
+      "offset": 6841
+    },
+    {
+      "retired": 448473222,
+      "calls": 94199,
+      "rip": "0x00007f32411af985",
+      "visibility_us": 1797580565903239,
+      "visibility_kind": "observed_append",
+      "offset": 6901
+    },
+    {
+      "retired": 452475437,
+      "calls": 94743,
+      "rip": "0x00007f32412874e5",
+      "visibility_us": 1797580571430426,
+      "visibility_kind": "observed_append",
+      "offset": 6961
+    },
+    {
+      "retired": 456477562,
+      "calls": 95273,
+      "rip": "0x00007f324173c962",
+      "visibility_us": 1797580577158163,
+      "visibility_kind": "observed_append",
+      "offset": 7021
+    },
+    {
+      "retired": 460480177,
+      "calls": 95810,
+      "rip": "0x00007f324174402a",
+      "visibility_us": 1797580582786910,
+      "visibility_kind": "observed_append",
+      "offset": 7081
+    },
+    {
+      "retired": 464481250,
+      "calls": 96359,
+      "rip": "0x00007f32417541cd",
+      "visibility_us": 1797580588516700,
+      "visibility_kind": "observed_append",
+      "offset": 7141
+    },
+    {
+      "retired": 468481681,
+      "calls": 96906,
+      "rip": "0x00007f32411c9736",
+      "visibility_us": 1797580594244812,
+      "visibility_kind": "observed_append",
+      "offset": 7201
+    },
+    {
+      "retired": 472486265,
+      "calls": 97468,
+      "rip": "0x00007f3241197350",
+      "visibility_us": 1797580600374830,
+      "visibility_kind": "observed_append",
+      "offset": 7261
+    },
+    {
+      "retired": 476491513,
+      "calls": 97966,
+      "rip": "0x00007f324128274a",
+      "visibility_us": 1797580607110217,
+      "visibility_kind": "observed_append",
+      "offset": 7321
+    },
+    {
+      "retired": 480492465,
+      "calls": 98520,
+      "rip": "0x00007fd4328be640",
+      "visibility_us": 1797580613443941,
+      "visibility_kind": "observed_append",
+      "offset": 7381
+    }
+  ],
+  "unparsed_relevant_syscalls": [],
+  "interpretation": "For both connections, receive EOF precedes the first observed positive-length send attempt containing a ClientHello prefix. Native polling remains frequent. A remote idle deadline is consistent with this order, not independently established server policy.",
+  "limits": [
+    "No TLS server certificate or response bytes were received on these connections.",
+    "The tracer can add overhead; the earlier untraced run also failed, but the timing difference is not a controlled performance benchmark.",
+    "RNG initialization alone is not proven to remove the delay: the second connect follows visibility of crng initialization yet first payload remains later than receive EOF.",
+    "Guest ASLR maps/instruction bytes were not captured by this run. Any later DSO attribution is explicitly an inference.",
+    "No guest binaries, TLS verification, clock settings, network payloads or runtime sources were changed."
+  ]
+}

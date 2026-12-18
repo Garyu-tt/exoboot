@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/srv/mirbi/memory/projects/p1-a6a743/stock-desktop-hosted-01/prepare_vm.py", line 194, in <module>
+    assert out == b'\x02\x01\x10\x09\x20'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

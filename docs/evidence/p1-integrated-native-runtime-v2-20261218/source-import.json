@@ -1,0 +1,46 @@
+[
+  {
+    "argv": [
+      "git",
+      "clone",
+      "--no-hardlinks",
+      "--no-checkout",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/source"
+    ],
+    "output": "Cloning into '/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/source'...\ndone."
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/source",
+      "bundle",
+      "verify",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/source.bundle"
+    ],
+    "output": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/source.bundle is okay\nThe bundle contains this ref:\na578f58150ab0d2fff54311e8d6b8ac68328def0 refs/heads/p1/native-runtime-v2-a6a743\nThe bundle requires this ref:\nd664a40d456fafca979ea6f6ea6b8cac2b570455 \nThe bundle uses this hash algorithm: sha1"
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/source",
+      "fetch",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/source.bundle",
+      "a578f58150ab0d2fff54311e8d6b8ac68328def0"
+    ],
+    "output": "From /mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/source.bundle\n * branch            a578f58150ab0d2fff54311e8d6b8ac68328def0 -> FETCH_HEAD"
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/source",
+      "checkout",
+      "--detach",
+      "a578f58150ab0d2fff54311e8d6b8ac68328def0"
+    ],
+    "output": "Previous HEAD position was d664a40 Contain native libslirp SIGPIPE without changing caller signal dispositions\nHEAD is now at a578f58 test: keep host entropy fixture terminated for GCC 15"
+  }
+]

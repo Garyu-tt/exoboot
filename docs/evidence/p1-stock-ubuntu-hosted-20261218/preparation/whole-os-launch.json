@@ -1,0 +1,15 @@
+{
+  "schema": "p1-first-full-stock-hosted-launch-v1",
+  "utc": "2026-12-18T08:33:32Z",
+  "pid": 484581,
+  "starttime": "177667344",
+  "argv": [
+    "/usr/bin/python3",
+    "/srv/mirbi/memory/projects/p1-a6a743/stock-desktop-hosted-01/run_stock_desktop.py",
+    "--approved-plan-sha256",
+    "0c210a2d64ce89b8cb7ef12e580dbe4151c05d29f3636795a90d86bdafe4bdca"
+  ],
+  "plan_sha256": "0c210a2d64ce89b8cb7ef12e580dbe4151c05d29f3636795a90d86bdafe4bdca",
+  "authorization": "Parent /root explicit GO for exact plan SHA; no guest input; no automatic restart",
+  "run_directory": "/srv/mirbi/memory/projects/p1-a6a743/stock-desktop-hosted-01/run-01"
+}

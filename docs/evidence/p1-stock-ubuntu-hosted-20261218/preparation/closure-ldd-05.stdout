@@ -1,0 +1,7 @@
+	linux-vdso.so.1 (0x00007f84f0c62000)
+	libgbm.so.1 => /srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu/libgbm.so.1 (0x00007f84f0c3b000)
+	libm.so.6 => /srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu/libm.so.6 (0x00007f84f0b4b000)
+	libc.so.6 => /srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu/libc.so.6 (0x00007f84f0957000)
+	libdrm.so.2 => /srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu/libdrm.so.2 (0x00007f84f093e000)
+	libexpat.so.1 => /srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu/libexpat.so.1 (0x00007f84f0910000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f84f0c64000)

@@ -1,0 +1,1 @@
+Replay evdev: two native capability snapshots, independent MMIO queues/IRQ10+11, bounded poll, reset resync, failures and owned-fd cleanup PASS

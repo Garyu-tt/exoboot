@@ -1,0 +1,574 @@
+CONNECTION 1 RETIRED 372387106 RIP 0x00007f3241754143 ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/lib/ld-musl-x86_64.so.1 VA 0x3b143
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/lib/ld-musl-x86_64.so.1:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000003b143 <__nl_langinfo_l+0x743>:
+   3b143:	f7 da                	neg    %edx
+   3b145:	21 ca                	and    %ecx,%edx
+   3b147:	0f 84 83 fe ff ff    	je     3afd0 <__nl_langinfo_l+0x5d0>
+   3b14d:	89 d0                	mov    %edx,%eax
+   3b14f:	29 d1                	sub    %edx,%ecx
+   3b151:	8b 1d 75 99 06 00    	mov    0x69975(%rip),%ebx        # a4acc <optind+0x6f0>
+   3b157:	f7 d8                	neg    %eax
+   3b159:	89 4d 18             	mov    %ecx,0x18(%rbp)
+   3b15c:	21 d0                	and    %edx,%eax
+   3b15e:	48 8d 15 7b d6 05 00 	lea    0x5d67b(%rip),%rdx        # 987e0 <dl_iterate_phdr+0x2c300>
+   3b165:	69 c0 29 e6 6b 07    	imul   $0x76be629,%eax,%eax
+
+CONNECTION 1 RETIRED 376393239 RIP 0x00007f324125dd07 ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0x147d07
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000147d07 <EVP_DecodeUpdate@@OPENSSL_3.0.0+0xab>:
+  147d07:	75 09                	jne    147d12 <EVP_DecodeUpdate@@OPENSSL_3.0.0+0xb6>
+  147d09:	ff c3                	inc    %ebx
+  147d0b:	83 fb 03             	cmp    $0x3,%ebx
+  147d0e:	75 0f                	jne    147d1f <EVP_DecodeUpdate@@OPENSSL_3.0.0+0xc3>
+  147d10:	eb 77                	jmp    147d89 <EVP_DecodeUpdate@@OPENSSL_3.0.0+0x12d>
+  147d12:	85 db                	test   %ebx,%ebx
+  147d14:	74 09                	je     147d1f <EVP_DecodeUpdate@@OPENSSL_3.0.0+0xc3>
+  147d16:	83 c8 13             	or     $0x13,%eax
+  147d19:	3c f3                	cmp    $0xf3,%al
+  147d1b:	74 77                	je     147d94 <EVP_DecodeUpdate@@OPENSSL_3.0.0+0x138>
+  147d1d:	eb 6a                	jmp    147d89 <EVP_DecodeUpdate@@OPENSSL_3.0.0+0x12d>
+  147d1f:	81 ff f2 00 00 00    	cmp    $0xf2,%edi
+  147d25:	74 75                	je     147d9c <EVP_DecodeUpdate@@OPENSSL_3.0.0+0x140>
+  147d27:	83 c8 13             	or     $0x13,%eax
+  147d2a:	3c f3                	cmp    $0xf3,%al
+  147d2c:	74 0e                	je     147d3c <EVP_DecodeUpdate@@OPENSSL_3.0.0+0xe0>
+  147d2e:	83                   	.byte 0x83
+
+CONNECTION 1 RETIRED 380396770 RIP 0x00007f324175fa40 ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/lib/ld-musl-x86_64.so.1 VA 0x46a40
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/lib/ld-musl-x86_64.so.1:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000046a40 <aligned_alloc+0x562>:
+   46a40:	0f 84 94 01 00 00    	je     46bda <aligned_alloc+0x6fc>
+   46a46:	41 56                	push   %r14
+   46a48:	49 89 f9             	mov    %rdi,%r9
+   46a4b:	53                   	push   %rbx
+   46a4c:	48 83 ec 18          	sub    $0x18,%rsp
+   46a50:	e8 ef fe ff ff       	call   46944 <aligned_alloc+0x466>
+   46a55:	45 0f b6 41 fd       	movzbl -0x3(%r9),%r8d
+   46a5a:	48 89 c2             	mov    %rax,%rdx
+   46a5d:	44 89 c1             	mov    %r8d,%ecx
+   46a60:	44 89 c6             	mov    %r8d,%esi
+   46a63:	83 e1 1f             	and    $0x1f,%ecx
+   46a66:	83                   	.byte 0x83
+   46a67:	e6                   	.byte 0xe6
+
+CONNECTION 1 RETIRED 384402844 RIP 0x00007f32411853c8 ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0x6f3c8
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000006f3c8 <ASN1_ENUMERATED_to_BN@@OPENSSL_3.0.0+0x341>:
+   6f3c8:	75 0e                	jne    6f3d8 <ASN1_ENUMERATED_to_BN@@OPENSSL_3.0.0+0x351>
+   6f3ca:	0f b6 03             	movzbl (%rbx),%eax
+   6f3cd:	ff cd                	dec    %ebp
+   6f3cf:	48 ff c3             	inc    %rbx
+   6f3d2:	48 89 04 24          	mov    %rax,(%rsp)
+   6f3d6:	eb 53                	jmp    6f42b <ASN1_ENUMERATED_to_BN@@OPENSSL_3.0.0+0x3a4>
+   6f3d8:	41 81 fc 02 10 00 00 	cmp    $0x1002,%r12d
+   6f3df:	75 15                	jne    6f3f6 <ASN1_ENUMERATED_to_BN@@OPENSSL_3.0.0+0x36f>
+   6f3e1:	66 8b 03             	mov    (%rbx),%ax
+   6f3e4:	83 ed 02             	sub    $0x2,%ebp
+   6f3e7:	48 83 c3 02          	add    $0x2,%rbx
+   6f3eb:	86 e0                	xchg   %ah,%al
+   6f3ed:	0f b7 c0             	movzwl %ax,%eax
+
+CONNECTION 1 RETIRED 388402917 RIP 0x00007f3241195377 ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0x7f377
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000007f377 <ASN1_item_i2d@@OPENSSL_3.0.0+0x1a>:
+   7f377:	48 83 ec 68          	sub    $0x68,%rsp
+   7f37b:	44 8b 0a             	mov    (%rdx),%r9d
+   7f37e:	64 4c 8b 24 25 28 00 	mov    %fs:0x28,%r12
+   7f385:	00 00 
+   7f387:	4c 89 64 24 58       	mov    %r12,0x58(%rsp)
+   7f38c:	41 89 cc             	mov    %ecx,%r12d
+   7f38f:	41 0f ba e1 0c       	bt     $0xc,%r9d
+   7f394:	73 0a                	jae    7f3a0 <ASN1_item_i2d@@OPENSSL_3.0.0+0x43>
+   7f396:	48 89 7c 24 38       	mov    %rdi,0x38(%rsp)
+   7f39b:	48                   	rex.W
+   7f39c:	8d                   	.byte 0x8d
+   7f39d:	6c                   	insb   (%dx),%es:(%rdi)
+   7f39e:	24                   	.byte 0x24
+
+CONNECTION 1 RETIRED 392408025 RIP 0x00007f324125dd2c ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0x147d2c
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000147d2c <EVP_DecodeUpdate@@OPENSSL_3.0.0+0xd0>:
+  147d2c:	74 0e                	je     147d3c <EVP_DecodeUpdate@@OPENSSL_3.0.0+0xe0>
+  147d2e:	83 f9 3f             	cmp    $0x3f,%ecx
+  147d31:	7f 56                	jg     147d89 <EVP_DecodeUpdate@@OPENSSL_3.0.0+0x12d>
+  147d33:	48 63 c1             	movslq %ecx,%rax
+  147d36:	ff c1                	inc    %ecx
+  147d38:	40 88 34 02          	mov    %sil,(%rdx,%rax,1)
+  147d3c:	83 f9 40             	cmp    $0x40,%ecx
+  147d3f:	75 3c                	jne    147d7d <EVP_DecodeUpdate@@OPENSSL_3.0.0+0x121>
+  147d41:	41 89 d8             	mov    %ebx,%r8d
+  147d44:	4c 89 ee             	mov    %r13,%rsi
+  147d47:	4c 89 e7             	mov    %r12,%rdi
+  147d4a:	44 89 5c 24 1c       	mov    %r11d,0x1c(%rsp)
+  147d4f:	48 89 54 24 10       	mov    %rdx,0x10(%rsp)
+
+CONNECTION 1 RETIRED 396410528 RIP 0x00007f32411943d7 ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0x7e3d7
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000007e3d7 <ASN1_tag2bit@@OPENSSL_3.0.0+0xa11>:
+   7e3d7:	48 81 c4 88 00 00 00 	add    $0x88,%rsp
+   7e3de:	5b                   	pop    %rbx
+   7e3df:	5d                   	pop    %rbp
+   7e3e0:	41 5c                	pop    %r12
+   7e3e2:	41 5d                	pop    %r13
+   7e3e4:	41 5e                	pop    %r14
+   7e3e6:	41 5f                	pop    %r15
+   7e3e8:	c3                   	ret
+   7e3e9:	41 54                	push   %r12
+   7e3eb:	55                   	push   %rbp
+   7e3ec:	53                   	push   %rbx
+   7e3ed:	48 85 ff             	test   %rdi,%rdi
+   7e3f0:	74 08                	je     7e3fa <ASN1_tag2bit@@OPENSSL_3.0.0+0xa34>
+   7e3f2:	49 89 cc             	mov    %rcx,%r12
+   7e3f5:	48 85 c9             	test   %rcx,%rcx
+   7e3f8:	75 37                	jne    7e431 <ASN1_tag2bit@@OPENSSL_3.0.0+0xa6b>
+   7e3fa:	67                   	addr32
+   7e3fb:	e8                   	.byte 0xe8
+   7e3fc:	46                   	rex.RX
+   7e3fd:	15                   	.byte 0x15
+   7e3fe:	0b                   	.byte 0xb
+
+CONNECTION 1 RETIRED 400414414 RIP 0x00007f32411961ce ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0x801ce
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000000801ce <ASN1_item_ex_free@@OPENSSL_3.0.0+0x543>:
+   801ce:	75 11                	jne    801e1 <ASN1_item_ex_free@@OPENSSL_3.0.0+0x556>
+   801d0:	44 89 e2             	mov    %r12d,%edx
+   801d3:	48 89 ee             	mov    %rbp,%rsi
+   801d6:	48 89 df             	mov    %rbx,%rdi
+   801d9:	67 e8 54 f8 ff ff    	addr32 call 7fa33 <ASN1_item_i2d@@OPENSSL_3.0.0+0x6d6>
+   801df:	eb 37                	jmp    80218 <ASN1_item_ex_free@@OPENSSL_3.0.0+0x58d>
+   801e1:	49 ff c0             	inc    %r8
+   801e4:	49 83 c7 28          	add    $0x28,%r15
+   801e8:	eb b4                	jmp    8019e <ASN1_item_ex_free@@OPENSSL_3.0.0+0x513>
+   801ea:	4d 85 ed             	test   %r13,%r13
+   801ed:	0f 84 85 00 00 00    	je     80278 <ASN1_item_ex_free@@OPENSSL_3.0.0+0x5ed>
+   801f3:	31 c9                	xor    %ecx,%ecx
+   801f5:	48                   	rex.W
+
+CONNECTION 1 RETIRED 404421928 RIP 0x00007f32411853cf ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0x6f3cf
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000006f3cf <ASN1_ENUMERATED_to_BN@@OPENSSL_3.0.0+0x348>:
+   6f3cf:	48 ff c3             	inc    %rbx
+   6f3d2:	48 89 04 24          	mov    %rax,(%rsp)
+   6f3d6:	eb 53                	jmp    6f42b <ASN1_ENUMERATED_to_BN@@OPENSSL_3.0.0+0x3a4>
+   6f3d8:	41 81 fc 02 10 00 00 	cmp    $0x1002,%r12d
+   6f3df:	75 15                	jne    6f3f6 <ASN1_ENUMERATED_to_BN@@OPENSSL_3.0.0+0x36f>
+   6f3e1:	66 8b 03             	mov    (%rbx),%ax
+   6f3e4:	83 ed 02             	sub    $0x2,%ebp
+   6f3e7:	48 83 c3 02          	add    $0x2,%rbx
+   6f3eb:	86 e0                	xchg   %ah,%al
+   6f3ed:	0f b7 c0             	movzwl %ax,%eax
+   6f3f0:	48 89 04 24          	mov    %rax,(%rsp)
+   6f3f4:	eb 35                	jmp    6f42b <ASN1_ENUMERATED_to_BN@@OPENSSL_3.0.0+0x3a4>
+   6f3f6:	41                   	rex.B
+
+CONNECTION 1 RETIRED 408423701 RIP 0x00007f3241287380 ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0x171380
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000171380 <CRYPTO_zalloc@@OPENSSL_3.0.0+0x17>:
+  171380:	48 89 d9             	mov    %rbx,%rcx
+  171383:	f3 aa                	rep stos %al,%es:(%rdi)
+  171385:	48 89 d0             	mov    %rdx,%rax
+  171388:	5b                   	pop    %rbx
+  171389:	c3                   	ret
+
+000000000017138a <CRYPTO_aligned_alloc@@OPENSSL_3.4.0>:
+  17138a:	55                   	push   %rbp
+  17138b:	31 c0                	xor    %eax,%eax
+  17138d:	53                   	push   %rbx
+  17138e:	48 89 f3             	mov    %rsi,%rbx
+  171391:	48 83 ec 18          	sub    $0x18,%rsp
+  171395:	64 48 8b 2c 25 28 00 	mov    %fs:0x28,%rbp
+  17139c:	00 00 
+  17139e:	48 89 6c 24 08       	mov    %rbp,0x8(%rsp)
+  1713a3:	48 89 d5             	mov    %rdx,%rbp
+  1713a6:	48                   	rex.W
+  1713a7:	89                   	.byte 0x89
+
+CONNECTION 1 RETIRED 412427488 RIP 0x00007f3241781e0c ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/lib/ld-musl-x86_64.so.1 VA 0x68e0c
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/lib/ld-musl-x86_64.so.1:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000068e0c <pthread_rwlock_unlock+0x18>:
+   68e0c:	89 ca                	mov    %ecx,%edx
+   68e0e:	81 e2 ff ff ff 7f    	and    $0x7fffffff,%edx
+   68e14:	81 fa ff ff ff 7f    	cmp    $0x7fffffff,%edx
+   68e1a:	74 de                	je     68dfa <pthread_rwlock_unlock+0x6>
+   68e1c:	8d 71 ff             	lea    -0x1(%rcx),%esi
+   68e1f:	83 fa 01             	cmp    $0x1,%edx
+   68e22:	75 d8                	jne    68dfc <pthread_rwlock_unlock+0x8>
+   68e24:	eb d4                	jmp    68dfa <pthread_rwlock_unlock+0x6>
+   68e26:	85 f6                	test   %esi,%esi
+   68e28:	75 09                	jne    68e33 <pthread_rwlock_unlock+0x3f>
+   68e2a:	45 85 c0             	test   %r8d,%r8d
+   68e2d:	75 07                	jne    68e36 <pthread_rwlock_unlock+0x42>
+   68e2f:	85 c9                	test   %ecx,%ecx
+   68e31:	78 03                	js     68e36 <pthread_rwlock_unlock+0x42>
+   68e33:	31                   	.byte 0x31
+
+CONNECTION 1 RETIRED 416431836 RIP 0x00007f324129d5bb ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0x1875bb
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000001875bb <MD5@@OPENSSL_3.0.0+0x4ad0>:
+  1875bb:	89 d0                	mov    %edx,%eax
+  1875bd:	31 d7                	xor    %edx,%edi
+  1875bf:	66 c1 f8 0f          	sar    $0xf,%ax
+  1875c3:	21 f8                	and    %edi,%eax
+  1875c5:	31 d0                	xor    %edx,%eax
+  1875c7:	c3                   	ret
+  1875c8:	89 f8                	mov    %edi,%eax
+  1875ca:	48 69 c0 af 13 00 00 	imul   $0x13af,%rax,%rax
+  1875d1:	48 c1 e8 18          	shr    $0x18,%rax
+  1875d5:	69 c0 01 0d 00 00    	imul   $0xd01,%eax,%eax
+  1875db:	29 c7                	sub    %eax,%edi
+  1875dd:	0f b7 ff             	movzwl %di,%edi
+  1875e0:	eb d3                	jmp    1875b5 <MD5@@OPENSSL_3.0.0+0x4aca>
+  1875e2:	41                   	rex.B
+
+CONNECTION 2 RETIRED 424441802 RIP 0x00007f32413ac441 ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0x296441
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000296441 <SRP_create_verifier_BN@@OPENSSL_3.0.0+0x235>:
+  296441:	48 85 c0             	test   %rax,%rax
+  296444:	0f 85 88 01 00 00    	jne    2965d2 <SRP_create_verifier_BN@@OPENSSL_3.0.0+0x3c6>
+  29644a:	31 c0                	xor    %eax,%eax
+  29644c:	e9 86 01 00 00       	jmp    2965d7 <SRP_create_verifier_BN@@OPENSSL_3.0.0+0x3cb>
+  296451:	8b 7f 14             	mov    0x14(%rdi),%edi
+  296454:	85 d2                	test   %edx,%edx
+  296456:	0f 85 42 01 00 00    	jne    29659e <SRP_create_verifier_BN@@OPENSSL_3.0.0+0x392>
+  29645c:	41 bb 05 00 00 00    	mov    $0x5,%r11d
+  296462:	39 fb                	cmp    %edi,%ebx
+  296464:	0f                   	.byte 0xf
+  296465:	8e 38                	mov    (%rax),%?
+  296467:	01 00                	add    %eax,(%rax)
+
+CONNECTION 2 RETIRED 428446992 RIP 0x00007f32411a86e2 ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0x926e2
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000000926e2 <BIO_sock_should_retry@@OPENSSL_3.0.0+0x76d>:
+   926e2:	75 ec                	jne    926d0 <BIO_sock_should_retry@@OPENSSL_3.0.0+0x75b>
+   926e4:	48 19 c0             	sbb    %rax,%rax
+   926e7:	83 e0 01             	and    $0x1,%eax
+   926ea:	c3                   	ret
+   926eb:	45 31 c9             	xor    %r9d,%r9d
+   926ee:	49 89 f8             	mov    %rdi,%r8
+   926f1:	48 89 f7             	mov    %rsi,%rdi
+   926f4:	48 89 d6             	mov    %rdx,%rsi
+   926f7:	48 8b 07             	mov    (%rdi),%rax
+   926fa:	4d 89 ca             	mov    %r9,%r10
+   926fd:	4d 89 cb             	mov    %r9,%r11
+   92700:	4c 89 c9             	mov    %r9,%rcx
+   92703:	48 f7 22             	mulq   (%rdx)
+   92706:	49 01 c2             	add    %rax,%r10
+   92709:	49                   	rex.WB
+
+CONNECTION 2 RETIRED 432451536 RIP 0xffffffff812cb40a ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/kernel-01/build/vmlinux VA 0xffffffff812cb40a
+
+/srv/mirbi/memory/projects/p1-a6a743/kernel-01/build/vmlinux:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+ffffffff812cb40a <mas_wr_end_piv+0x1a>:
+ffffffff812cb40a:	73 07                	jae    ffffffff812cb413 <mas_wr_end_piv+0x23>
+ffffffff812cb40c:	ff c0                	inc    %eax
+ffffffff812cb40e:	88 47 24             	mov    %al,0x24(%rdi)
+ffffffff812cb411:	eb e0                	jmp    ffffffff812cb3f3 <mas_wr_end_piv+0x3>
+ffffffff812cb413:	48 8b 04 f1          	mov    (%rcx,%rsi,8),%rax
+ffffffff812cb417:	eb 04                	jmp    ffffffff812cb41d <mas_wr_end_piv+0x2d>
+ffffffff812cb419:	48 8b 42 28          	mov    0x28(%rdx),%rax
+ffffffff812cb41d:	48 89 47 30          	mov    %rax,0x30(%rdi)
+ffffffff812cb421:	c3                   	ret
+ffffffff812cb422:	66 66 2e 0f 1f 84 00 	data16 cs nopw 0x0(%rax,%rax,1)
+ffffffff812cb429:	00 00 00 00 
+ffffffff812cb42d:	0f 1f 00             	nopl   (%rax)
+
+ffffffff812cb430 <mas_wr_new_end>:
+ffffffff812cb430:	48                   	rex.W
+ffffffff812cb431:	8b                   	.byte 0x8b
+
+CONNECTION 2 RETIRED 436458104 RIP 0x00007f3241194d91 ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0x7ed91
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000007ed91 <ASN1_item_d2i@@OPENSSL_3.0.0+0x895>:
+   7ed91:	41 83 fa ff          	cmp    $0xffffffff,%r10d
+   7ed95:	41 0f 45 da          	cmovne %r10d,%ebx
+   7ed99:	48 85 ed             	test   %rbp,%rbp
+   7ed9c:	74 45                	je     7ede3 <ASN1_item_d2i@@OPENSSL_3.0.0+0x8e7>
+   7ed9e:	44 89 e0             	mov    %r12d,%eax
+   7eda1:	34 01                	xor    $0x1,%al
+   7eda3:	74 11                	je     7edb6 <ASN1_item_d2i@@OPENSSL_3.0.0+0x8ba>
+   7eda5:	89 d9                	mov    %ebx,%ecx
+   7eda7:	44 89 fa             	mov    %r15d,%edx
+   7edaa:	44 89 ee             	mov    %r13d,%esi
+   7edad:	48 89 ef             	mov    %rbp,%rdi
+   7edb0:	67 e8 34 69 ff ff    	addr32 call 756ea <ASN1_put_object@@OPENSSL_3.0.0>
+   7edb6:	48                   	rex.W
+   7edb7:	8b                   	.byte 0x8b
+   7edb8:	54                   	push   %rsp
+
+CONNECTION 2 RETIRED 440463981 RIP 0x00007f32411af689 ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0x99689
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000099689 <BN_copy@@OPENSSL_3.0.0+0x6>:
+   99689:	48 89 f5             	mov    %rsi,%rbp
+   9968c:	be 04 00 00 00       	mov    $0x4,%esi
+   99691:	53                   	push   %rbx
+   99692:	48 89 ef             	mov    %rbp,%rdi
+   99695:	67 e8 c1 fb ff ff    	addr32 call 9925c <BN_get_flags@@OPENSSL_3.0.0>
+   9969b:	8b 5d 0c             	mov    0xc(%rbp),%ebx
+   9969e:	85 c0                	test   %eax,%eax
+   996a0:	0f 44 5d 08          	cmove  0x8(%rbp),%ebx
+   996a4:	4c 39 e5             	cmp    %r12,%rbp
+   996a7:	74 58                	je     99701 <BN_copy@@OPENSSL_3.0.0+0x7e>
+   996a9:	89 de                	mov    %ebx,%esi
+   996ab:	4c 89 e7             	mov    %r12,%rdi
+   996ae:	67                   	addr32
+   996af:	e8                   	.byte 0xe8
+   996b0:	c0                   	.byte 0xc0
+
+CONNECTION 2 RETIRED 444465976 RIP 0x00007f32412874e5 ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0x1714e5
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000001714e5 <CRYPTO_clear_realloc@@OPENSSL_3.0.0+0x9d>:
+  1714e5:	f3 a4                	rep movsb %ds:(%rsi),%es:(%rdi)
+  1714e7:	44 89 f1             	mov    %r14d,%ecx
+  1714ea:	48 89 ee             	mov    %rbp,%rsi
+  1714ed:	48 89 df             	mov    %rbx,%rdi
+  1714f0:	67 e8 21 ff ff ff    	addr32 call 171417 <CRYPTO_clear_free@@OPENSSL_3.0.0>
+  1714f6:	5b                   	pop    %rbx
+  1714f7:	4c 89 e0             	mov    %r12,%rax
+  1714fa:	5d                   	pop    %rbp
+  1714fb:	41 5c                	pop    %r12
+  1714fd:	41 5d                	pop    %r13
+  1714ff:	41 5e                	pop    %r14
+  171501:	c3                   	ret
+  171502:	48 89 f8             	mov    %rdi,%rax
+  171505:	41 89 f0             	mov    %esi,%r8d
+  171508:	48                   	rex.W
+  171509:	8b                   	.byte 0x8b
+  17150a:	3d                   	.byte 0x3d
+  17150b:	01                   	.byte 0x1
+  17150c:	40                   	rex
+
+CONNECTION 2 RETIRED 448473222 RIP 0x00007f32411af985 ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0x99985
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000099985 <BN_set_bit@@OPENSSL_3.0.0+0x229>:
+   99985:	44 31 fe             	xor    %r15d,%esi
+   99988:	41 01 f5             	add    %esi,%r13d
+   9998b:	44 38 ee             	cmp    %r13b,%sil
+   9998e:	45 0f b6 cd          	movzbl %r13b,%r9d
+   99992:	41 0f 97 c5          	seta   %r13b
+   99996:	49 d3 e1             	shl    %cl,%r9
+   99999:	ff cd                	dec    %ebp
+   9999b:	49 01 d6             	add    %rdx,%r14
+   9999e:	45 0f b6 ed          	movzbl %r13b,%r13d
+   999a2:	4c 09 cf             	or     %r9,%rdi
+   999a5:	83 c1 08             	add    $0x8,%ecx
+   999a8:	eb ce                	jmp    99978 <BN_set_bit@@OPENSSL_3.0.0+0x21c>
+   999aa:	48 8b 0b             	mov    (%rbx),%rcx
+
+CONNECTION 2 RETIRED 452475437 RIP 0x00007f32412874e5 ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0x1714e5
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000001714e5 <CRYPTO_clear_realloc@@OPENSSL_3.0.0+0x9d>:
+  1714e5:	f3 a4                	rep movsb %ds:(%rsi),%es:(%rdi)
+  1714e7:	44 89 f1             	mov    %r14d,%ecx
+  1714ea:	48 89 ee             	mov    %rbp,%rsi
+  1714ed:	48 89 df             	mov    %rbx,%rdi
+  1714f0:	67 e8 21 ff ff ff    	addr32 call 171417 <CRYPTO_clear_free@@OPENSSL_3.0.0>
+  1714f6:	5b                   	pop    %rbx
+  1714f7:	4c 89 e0             	mov    %r12,%rax
+  1714fa:	5d                   	pop    %rbp
+  1714fb:	41 5c                	pop    %r12
+  1714fd:	41 5d                	pop    %r13
+  1714ff:	41 5e                	pop    %r14
+  171501:	c3                   	ret
+  171502:	48 89 f8             	mov    %rdi,%rax
+  171505:	41 89 f0             	mov    %esi,%r8d
+  171508:	48                   	rex.W
+  171509:	8b                   	.byte 0x8b
+  17150a:	3d                   	.byte 0x3d
+  17150b:	01                   	.byte 0x1
+  17150c:	40                   	rex
+
+CONNECTION 2 RETIRED 456477562 RIP 0x00007f324173c962 ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/lib/ld-musl-x86_64.so.1 VA 0x23962
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/lib/ld-musl-x86_64.so.1:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000023962 <memchr+0x22>:
+   23962:	39 f0                	cmp    %esi,%eax
+   23964:	75 e3                	jne    23949 <memchr+0x9>
+   23966:	0f b6 01             	movzbl (%rcx),%eax
+   23969:	39 f0                	cmp    %esi,%eax
+   2396b:	74 3e                	je     239ab <memchr+0x6b>
+   2396d:	48 b8 01 01 01 01 01 	movabs $0x101010101010101,%rax
+   23974:	01 01 01 
+   23977:	4c 63 ce             	movslq %esi,%r9
+   2397a:	53                   	push   %rbx
+   2397b:	4c 8d 14 11          	lea    (%rcx,%rdx,1),%r10
+   2397f:	48 bb ff fe fe fe fe 	movabs $0xfefefefefefefeff,%rbx
+   23986:	fe fe fe 
+   23989:	4c                   	rex.WR
+
+CONNECTION 2 RETIRED 460480177 RIP 0x00007f324174402a ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/lib/ld-musl-x86_64.so.1 VA 0x2b02a
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/lib/ld-musl-x86_64.so.1:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000002b02a <iconv+0x1c8a>:
+   2b02a:	41 5d                	pop    %r13
+   2b02c:	41 5e                	pop    %r14
+   2b02e:	41 5f                	pop    %r15
+   2b030:	c3                   	ret
+   2b031:	89 ea                	mov    %ebp,%edx
+   2b033:	48 8d 0d 8f 78 07 00 	lea    0x7788f(%rip),%rcx        # a28c9 <in6addr_loopback+0x33f9>
+   2b03a:	83 e2 03             	and    $0x3,%edx
+   2b03d:	44 0f b6 14 11       	movzbl (%rcx,%rdx,1),%r10d
+   2b042:	eb 1f                	jmp    2b063 <iconv+0x1cc3>
+   2b044:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+   2b04a:	66                   	data16
+   2b04b:	66                   	data16
+   2b04c:	2e                   	cs
+   2b04d:	0f                   	.byte 0xf
+   2b04e:	1f                   	(bad)
+   2b04f:	84 00                	test   %al,(%rax)
+	...
+
+CONNECTION 2 RETIRED 464481250 RIP 0x00007f32417541cd ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/lib/ld-musl-x86_64.so.1 VA 0x3b1cd
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/lib/ld-musl-x86_64.so.1:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000003b1cd <__nl_langinfo_l+0x7cd>:
+   3b1cd:	48 89 d0             	mov    %rdx,%rax
+   3b1d0:	4c 0f af fa          	imul   %rdx,%r15
+   3b1d4:	4c 29 e8             	sub    %r13,%rax
+   3b1d7:	48 8d 48 fc          	lea    -0x4(%rax),%rcx
+   3b1db:	48 8b 45 10          	mov    0x10(%rbp),%rax
+   3b1df:	48 89 cf             	mov    %rcx,%rdi
+   3b1e2:	4a 8d 44 38 10       	lea    0x10(%rax,%r15,1),%rax
+   3b1e7:	48 c1 ef 04          	shr    $0x4,%rdi
+   3b1eb:	48 8d 74 10 fc       	lea    -0x4(%rax,%rdx,1),%rsi
+   3b1f0:	0f b6 d3             	movzbl %bl,%edx
+   3b1f3:	80                   	.byte 0x80
+   3b1f4:	78                   	.byte 0x78
+
+CONNECTION 2 RETIRED 468481681 RIP 0x00007f32411c9736 ORIGINAL_ELF /srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3 VA 0xb3736
+
+/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02/usr/lib/libcrypto.so.3:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000000b3736 <BUF_MEM_grow_clean@@OPENSSL_3.0.0+0xf1>:
+   b3736:	f3 aa                	rep stos %al,%es:(%rdi)
+   b3738:	48 89 5d 00          	mov    %rbx,0x0(%rbp)
+   b373c:	48 89 d8             	mov    %rbx,%rax
+   b373f:	5b                   	pop    %rbx
+   b3740:	5d                   	pop    %rbp
+   b3741:	41 5c                	pop    %r12
+   b3743:	c3                   	ret
+
+00000000000b3744 <BUF_reverse@@OPENSSL_3.0.0>:
+   b3744:	48 8d 4c 17 ff       	lea    -0x1(%rdi,%rdx,1),%rcx
+   b3749:	31 c0                	xor    %eax,%eax
+   b374b:	48 85 f6             	test   %rsi,%rsi
+   b374e:	74 19                	je     b3769 <BUF_reverse@@OPENSSL_3.0.0+0x25>
+   b3750:	48 39 d0             	cmp    %rdx,%rax
+   b3753:	74 13                	je     b3768 <BUF_reverse@@OPENSSL_3.0.0+0x24>
+   b3755:	44 8a 04 06          	mov    (%rsi,%rax,1),%r8b
+   b3759:	48 89 c7             	mov    %rax,%rdi
+   b375c:	48                   	rex.W
+   b375d:	ff                   	.byte 0xff

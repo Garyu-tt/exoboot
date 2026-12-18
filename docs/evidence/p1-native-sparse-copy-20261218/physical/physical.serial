@@ -1,0 +1,164 @@
+if [ ! -e /run/p0/xfer-a6a743-sparse1 ]; then ( if mkdir /run/p0/
+xfer-a6a743-sparse1 && p0_saved_tty=$(/p0/busybox stty -g) && /p0/busybox stty r
+aw -echo; then trap '/p0/busybox stty "$p0_saved_tty"' EXIT; trap 'exit 129' HUP
+; trap 'exit 130' INT; trap 'exit 143' TERM; printf '\n__P0_REF_READY_%s__\n' 'a
+6a743-sparse1'; /p0/busybox timeout -s TERM -k 2 120 /p0/busybox head -c 49002 >
+/run/p0/xfer-a6a743-sparse1/wire.b64 2>/run/p0/xfer-a6a743-sparse1/receiver.log;
+ p0_transfer_rc=$?; /p0/busybox stty "$p0_saved_tty"; printf '\n__P0_REF_DONE_%s
+__ raw=%s\n' 'a6a743-sparse1' "$p0_transfer_rc"; /p0/busybox wc -c /run/p0/xfer-
+a6a743-sparse1/wire.b64; /p0/busybox sha256sum /run/p0/xfer-a6a743-sparse1/wire.
+b64; else printf 'RECEIVER_SETUP_FAILED\n'; fi ); else printf 'REFUSED_EXISTING_
+TRANSFER\n'; fi
+
+__P0_REF_READY_a6a743-sparse1__
+
+__P0_REF_DONE_a6a743-sparse1__ raw=0
+49002 /run/p0/xfer-a6a743-sparse1/wire.b64
+0a2f22091c380efa114760139e8f51c6022871f962311b8248564f1e5d08b8d7  /run/p0/xfer-a6a743-sparse1/wire.b64
+HOST-ARM64-p0# [6nB=/p0/busybox; X=/run/p0/xfer-a6a743-sparse1; D=/run/p0/p1-a6a743
+/sparse-copy01; ( [ ! -e $D ] && printf '%s  %s\n' 0a2f22091c380efa114760139e8f5
+1c6022871f962311b8248564f1e5d08b8d7 $X/wire.b64 | $B sha256sum -c - && $B base64
+ -d $X/wire.b64 | $B gzip -dc >$X/bundle.tgz && printf '%s  %s\n' e37a44029c2983
+e9db67f82c006a60af4aab202d40a92f0f4268af9cca03450a $X/bundle.tgz | $B sha256sum 
+-c - && $B mkdir $D && $B tar -xzf $X/bundle.tgz -C $D && printf '__P1_NATIVE_SP
+ARSE_STAGED__\n' )
+/run/p0/xfer-a6a743-sparse1/wire.b64: OK
+/run/p0/xfer-a6a743-sparse1/bundle.tgz: OK
+__P1_NATIVE_SPARSE_STAGED__
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-a6a743/sparse-copy01; N=/run/p0/p1-a6
+a743/native-network; printf '%s  %s\n' 1b0282f89c5e8f4fb766c92b30a5acb01f0782a33
+c95bd29fc2373061b236993 $D/bin/dd 0e2d1bd98e02dd5969b39cc5f725318f45e82065da753c
+5fd3850e24b91ba9b2 $N/lib/ld-linux-aarch64.so.1 9376c1e594549705c8ed879deb4d5ec2
+e5c53f2e724f7b63b6f8be3aa2a980fb $N/lib/libc.so.6 >$D/expected.sha256; $B sha256
+sum -c $D/expected.sha256 && $N/lib/ld-linux-aarch64.so.1 --inhibit-cache --libr
+ary-path $N/lib $D/bin/dd --version >$D/version.stdout 2>$D/version.stderr && $B
+ cat $D/version.stdout; printf '__P1_NATIVE_SPARSE_VERSION_DONE__\n'
+/run/p0/p1-a6a743/sparse-copy01/bin/dd: OK
+/run/p0/p1-a6a743/native-network/lib/ld-linux-aarch64.so.1: OK
+/run/p0/p1-a6a743/native-network/lib/libc.so.6: OK
+dd (coreutils) 8.32
+Copyright (C) 2020 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+
+Written by Paul Rubin, David MacKenzie, and Stuart Kemp.
+__P1_NATIVE_SPARSE_VERSION_DONE__
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-a6a743/sparse-copy01; N=/run/p0/p1-a6
+a743/native-network; ( $B mkdir $D/test01 && { $B head -c 65536 /dev/zero; print
+f '%s' unchanged-guest-image-v1; $B head -c 1048576 /dev/zero; } >$D/test01/inpu
+t.raw && $B timeout -s TERM -k 2 20 $N/lib/ld-linux-aarch64.so.1 --inhibit-cache
+ --library-path $N/lib $D/bin/dd if=$D/test01/input.raw of=$D/test01/output.raw 
+bs=65536 iflag=fullblock conv=sparse status=none && $B cmp $D/test01/input.raw $
+D/test01/output.raw && $B sha256sum $D/test01/*.raw && $B wc -c $D/test01/*.raw 
+&& $B du -k $D/test01/*.raw ) >$D/control.stdout 2>$D/control.stderr; printf '%s
+\n' $? >$D/control.rc; $B cat $D/control.rc $D/control.stdout $D/control.stderr
+0
+c4bd47a113dde4c67f6bc4a9256bb283a5ac447b925728ff0a18f0545c6baecb  /run/p0/p1-a6a743/sparse-copy01/test01/input.raw
+c4bd47a113dde4c67f6bc4a9256bb283a5ac447b925728ff0a18f0545c6baecb  /run/p0/p1-a6a743/sparse-copy01/test01/output.raw
+  1114136 /run/p0/p1-a6a743/sparse-copy01/test01/input.raw
+  1114136 /run/p0/p1-a6a743/sparse-copy01/test01/output.raw
+  2228272 total
+1092	/run/p0/p1-a6a743/sparse-copy01/test01/input.raw
+1092	/run/p0/p1-a6a743/sparse-copy01/test01/output.raw
+HOST-ARM64-p0# [6nB=/p0/busybox; printf '\n__P1_SPARSE_FILESYSTEM_AUDIT_BEGIN__\n';
+ $B cat /proc/mounts /proc/filesystems; $B stat -f /run/p0/p1-a6a743/sparse-copy
+01; $B stat -c '%n size=%s blocks=%b' /run/p0/p1-a6a743/sparse-copy01/test01/*.r
+aw; $B grep '^progress' /run/p0/sample-30/runner.log | $B tail -n 2; $B tail -n 
+8 /run/p0/sample-30/serial.log; printf '\n__P1_SPARSE_FILESYSTEM_AUDIT_END__\n'
+
+__P1_SPARSE_FILESYSTEM_AUDIT_BEGIN__
+rootfs / rootfs rw 0 0
+proc /proc proc rw,relatime 0 0
+sysfs /sys sysfs rw,relatime 0 0
+devtmpfs /dev devtmpfs rw,relatime,size=1771116k,nr_inodes=442779,mode=755 0 0
+configfs /sys/kernel/config configfs rw,relatime 0 0
+nodev	sysfs
+nodev	rootfs
+nodev	ramfs
+nodev	bdev
+nodev	proc
+nodev	cpuset
+nodev	cgroup
+nodev	cgroup2
+nodev	tmpfs
+nodev	devtmpfs
+nodev	binfmt_misc
+nodev	configfs
+nodev	debugfs
+nodev	sockfs
+nodev	pipefs
+nodev	hugetlbfs
+nodev	rpc_pipefs
+nodev	devpts
+	ext3
+	ext4
+	ext2
+	squashfs
+	vfat
+	exfat
+nodev	nfs
+nodev	nfsd
+nodev	cifs
+	ntfs
+nodev	autofs
+	fuseblk
+nodev	fuse
+nodev	fusectl
+nodev	overlay
+	f2fs
+nodev	pstore
+nodev	mqueue
+	btrfs
+  File: "/run/p0/p1-a6a743/sparse-copy01"
+    ID: 0        Namelen: 255     Type: ramfs
+Block size: 4096      
+Blocks: Total: 0          Free: 0          Available: 0
+Inodes: Total: 0          Free: 0
+/run/p0/p1-a6a743/sparse-copy01/test01/input.raw size=1114136 blocks=2184
+/run/p0/p1-a6a743/sparse-copy01/test01/output.raw size=1114136 blocks=2184
+progress retired=1926803299 calls=236507 rip=ffffffff810e602a
+progress retired=1930809187 calls=236996 rip=ffffffff810e6018
+[  179.048489] evm: HMAC attrs: 0x1
+[  179.192690] PM:   Magic number: 6:161:572
+[  183.695491] RAS: Correctable Errors collector initialized.
+[  183.731931] clk: Disabling unused clocks
+[  186.373637] Freeing unused decrypted memory: 2028K
+[  186.790851] Freeing unused kernel image (initmem) memory: 4948K
+[  186.853140] Write protecting the kernel read-only data: 38912k
+[  188.017519] Freeing unused kernel image (rodata/data gap) memory: 1912K
+
+__P1_SPARSE_FILESYSTEM_AUDIT_END__
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-a6a743/sparse-copy01; N=/run/p0/p1-a6
+a743/native-network; ( $B mkdir $D/tmpfs02 && $B mount -t tmpfs -o size=8m,nosui
+d,nodev,noexec,mode=700 p1-sparse-control $D/tmpfs02 && $B timeout -s TERM -k 2 
+20 $N/lib/ld-linux-aarch64.so.1 --inhibit-cache --library-path $N/lib $D/bin/dd 
+if=$D/test01/input.raw of=$D/tmpfs02/output.raw bs=65536 iflag=fullblock conv=sp
+arse status=none && $B sha256sum $D/tmpfs02/output.raw && $B cmp $D/test01/input
+.raw $D/tmpfs02/output.raw && $B stat -c '%n size=%s blocks=%b' $D/tmpfs02/outpu
+t.raw && $B stat -f $D/tmpfs02 ) >$D/tmpfs-control.stdout 2>$D/tmpfs-control.std
+err; printf '%s\n' $? >$D/tmpfs-control.rc; $B cat $D/tmpfs-control.rc $D/tmpfs-
+control.stdout $D/tmpfs-control.stderr
+0
+c4bd47a113dde4c67f6bc4a9256bb283a5ac447b925728ff0a18f0545c6baecb  /run/p0/p1-a6a743/sparse-copy01/tmpfs02/output.raw
+/run/p0/p1-a6a743/sparse-copy01/tmpfs02/output.raw size=1114136 blocks=128
+  File: "/run/p0/p1-a6a743/sparse-copy01/tmpfs02"
+    ID: 0        Namelen: 255     Type: tmpfs
+Block size: 4096      
+Blocks: Total: 2048       Free: 2032       Available: 2032
+Inodes: Total: 510951     Free: 510949
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-a6a743/sparse-copy01; A=/run/p0/nativ
+e-sparse-copy01.tgz; ( [ ! -e $A ] && $B cat /proc/sys/kernel/random/boot_id >$D
+/host-boot-id && $B uname -a >$D/host-uname && $B cat /proc/mounts >$D/host-moun
+ts && $B tar -czf $A -C /run/p0/p1-a6a743 sparse-copy01 && $B wc -c $A && $B sha
+256sum $A ); printf '__P1_NATIVE_SPARSE_ARCHIVE__\n'
+tar: can't execute 'gzip': No such file or directory
+__P1_NATIVE_SPARSE_ARCHIVE__
+HOST-ARM64-p0# [6nB=/p0/busybox; A=/run/p0/native-sparse-copy02.tgz; ( set -o pipef
+ail; [ ! -e $A ] && $B tar -cf - -C /run/p0/p1-a6a743 sparse-copy01 | $B gzip -c
+ >$A && $B wc -c $A && $B sha256sum $A ); printf '__P1_NATIVE_SPARSE_ARCHIVE02__
+\n'
+45086 /run/p0/native-sparse-copy02.tgz
+d5b080e025c6b96abeaabcbf2bdea81e3c305c01d2d3e1a5610c7f9f0b0fb987  /run/p0/native-sparse-copy02.tgz
+__P1_NATIVE_SPARSE_ARCHIVE02__
+HOST-ARM64-p0# [6n

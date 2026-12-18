@@ -1,0 +1,40 @@
+{
+  "archive": "/workspace/scratch/a6a743c60dfe/stock-desktop-hosted-preparation/hosted-runtime.tgz",
+  "bytes": 500908,
+  "sha256": "7be221142a456ffbe05e0098121d03f07f0bcc7c58fbee4a80c4baa3dd45b1b7",
+  "base64_chars": 667880,
+  "chunks": [
+    {
+      "name": "upload-000.b64",
+      "chars": 120000,
+      "sha256": "93a03a718ca1fe6d4e5e94e872cc497b2083546183d5ea27953cb686f8df14d0"
+    },
+    {
+      "name": "upload-001.b64",
+      "chars": 120000,
+      "sha256": "07824ec2fa788fcc260fc1d68c7595c068cd25168728a84b60a71adf569bade8"
+    },
+    {
+      "name": "upload-002.b64",
+      "chars": 120000,
+      "sha256": "48acdee5b349da1da9eef97f61a9b9c982aae6edd655aec0d6db6f34572d230a"
+    },
+    {
+      "name": "upload-003.b64",
+      "chars": 120000,
+      "sha256": "4649d9c74e50d2ae853da25ef9b7d76152c99aa22d9696f02fe71d56ddc52af3"
+    },
+    {
+      "name": "upload-004.b64",
+      "chars": 120000,
+      "sha256": "c4dee8d127fa5976cdf4b78ad6530eda790b2b207324fa17292e7915d3fc3881"
+    },
+    {
+      "name": "upload-005.b64",
+      "chars": 67880,
+      "sha256": "c4f55cf3f7a7ae2af7cbeaa8f419b9e54fa929be804917f78e1b7a9eff85a1de"
+    }
+  ],
+  "source_commit": "082cee6e39620f35600506287057b1b79be8e5d4",
+  "source_tree": "364f953f1d0b2be7875b9ca1e2e1fd062a3ffb3c"
+}

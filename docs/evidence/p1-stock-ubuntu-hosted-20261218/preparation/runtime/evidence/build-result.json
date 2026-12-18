@@ -1,0 +1,54 @@
+{
+  "source_commit": "082cee6e39620f35600506287057b1b79be8e5d4",
+  "source_tree": "364f953f1d0b2be7875b9ca1e2e1fd062a3ffb3c",
+  "argv": [
+    "make",
+    "-j2",
+    "-f",
+    "Makefile",
+    "-f",
+    "/workspace/scratch/a6a743c60dfe/stock-desktop-hosted-preparation/hosted.mk",
+    "build/ld16-reference-net-gpu-zstd",
+    "build/replay-gpu",
+    "CC=/usr/bin/cc",
+    "CFLAGS=-O2",
+    "VIRGL_CPPFLAGS=-I/workspace/scratch/a6a743c60dfe/virgl-probe/native-deps/usr/include -I/workspace/scratch/a6a743c60dfe/egl-probe-validation/include -I/workspace/scratch/a6a743c60dfe/virgl-probe/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src -I/workspace/scratch/a6a743c60dfe/virgl-probe/build-native/src",
+    "VIRGL_LDLIBS=/workspace/scratch/a6a743c60dfe/virgl-probe/build-native/src/libvirglrenderer.so.1 -l:libepoxy.so.0",
+    "SLIRP_CFLAGS=-I/workspace/scratch/a6a743c60dfe/skrillex-net-user-p1/build/net-user-deps/include/slirp",
+    "SLIRP_LIBS=/workspace/scratch/a6a743c60dfe/skrillex-net-user-p1/build/net-user-deps/lib/libslirp.so.0",
+    "ZSTD_CFLAGS=-I/usr/include",
+    "ZSTD_LIBS=-l:libzstd.so.1"
+  ],
+  "cwd": "/workspace/scratch/a6a743c60dfe/skrillex-stock-desktop-hosted-p1",
+  "physical_operations": false,
+  "whole_guest_started": false,
+  "source_changes": [],
+  "start_utc": "2026-12-18T08:17:38Z",
+  "compiler_version": "cc (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "compiler_sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+  "recipe_sha256": "f42b7fe83ddfaa8f0efd5c3fe43aaa5086796b1000c5804536d54a2a6a3dc8d2",
+  "make_fragment_sha256": "feedcaf25b0b7aa8578ddf70c30a9fa218b43cee82e717ca26a3b2a4475bc395",
+  "exit_code": 0,
+  "elapsed_seconds": 8.504593246994773,
+  "outputs": {
+    "ld16-reference-net-gpu-zstd": {
+      "bytes": 356824,
+      "sha256": "0e156054a126b72f4a3bd0347dc7b18b7d73020b6273749512def3401a234948"
+    },
+    "replay-gpu": {
+      "bytes": 86168,
+      "sha256": "8a71367e36351547a714887e115ce8e521244d228fabc634a8c93da663921d3f"
+    }
+  },
+  "logs": {
+    "build.stdout": {
+      "bytes": 2663,
+      "sha256": "e377cc752e866e90ed2002c6a86874acf95ec51d13d5b9e75c91d0ea6eb45ebb"
+    },
+    "build.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "source_clean_after": true
+}

@@ -1,0 +1,81 @@
+{
+  "files": {
+    "MANIFEST.json": {
+      "bytes": 8546,
+      "sha256": "22e4f29e9a1058f09909c199c8a7a472e976565a220d6291395cdc9bd7809d24"
+    },
+    "README.md": {
+      "bytes": 9208,
+      "sha256": "7e56bb92fcd8c7c98aa267a4e436734ca5ec5eacb81cf705f345dd0aadf4198c"
+    },
+    "analysis/analyze-network09.py": {
+      "bytes": 10974,
+      "sha256": "3e8961ce7f0d4b008d5000dc364380f908487528934792125a88bf1b3d16bfa8"
+    },
+    "analysis/attribute-progress.py": {
+      "bytes": 6975,
+      "sha256": "f9879ac472ab07447753abc5e2836b1008e6b8d481ea0e1a83dc4044e1ea2c9c"
+    },
+    "analysis/map-rip-candidates.py": {
+      "bytes": 4374,
+      "sha256": "3b5ec66f08601769f6cbc3b9d06394060bd96ed6abdafde01937a9ec9b015e55"
+    },
+    "analysis/progress-mapping.json": {
+      "bytes": 28382,
+      "sha256": "53010bd9be756a32e6a280a03b9d184be47c64048ce48047171c0bf0ffb61a62"
+    },
+    "analysis/sampled-original-elf-disassembly.txt": {
+      "bytes": 27188,
+      "sha256": "830165cab93c2c9d356340a73102319e05894408c15a9d336558f1bfecfa46b6"
+    },
+    "analysis/timeline.json": {
+      "bytes": 47479,
+      "sha256": "abadb39a09236c8d6494bb905438884ff16fd5e77a9ceaa235d8b211e0ad5746"
+    },
+    "network09-native-tls-evidence.tgz": {
+      "bytes": 3918295,
+      "sha256": "e708301f5916f52f64d48e7b9f2a369b8284db0eb3b8be93a1eeb208be55a057"
+    },
+    "private-strace/package-stanza.txt": {
+      "bytes": 834,
+      "sha256": "13ed13bba0fddae75a8d6095c185b247dc059ffbf8eec96cdead58caefb4f29b"
+    },
+    "private-strace/result.json": {
+      "bytes": 6809,
+      "sha256": "d8a0e6b708a044aa9c45b0143d78aac5feff23e7de2676868ffe5a4b1712e514"
+    },
+    "private-strace/verify-inrelease.stderr": {
+      "bytes": 221,
+      "sha256": "8753834b44f2184b8ffdef5422f717ba46f2be9fa2d1212192f7c786b0fa8e38"
+    },
+    "private-strace/verify-inrelease.stdout": {
+      "bytes": 386,
+      "sha256": "73db0d929dde548f3fd75c73151d10bdc3cb6aab6bd37a330915510218874858"
+    },
+    "run/result.json": {
+      "bytes": 5622,
+      "sha256": "abe8fdd88ccc5cc07a08286f0b1b5a9fdede90f257a4d906d3cf3a257e36c3de"
+    },
+    "run/runner.log": {
+      "bytes": 7441,
+      "sha256": "ac04918c4b5b8660b37eb6540d57a601a008956e73b192b905a99821e7eaf834"
+    },
+    "run/serial.log": {
+      "bytes": 9389,
+      "sha256": "5584a4bad9fe5fe2cbc5fc03490b9e7aa006b50cb284c44ee9dc5b6701ae1aa7"
+    },
+    "run/started.json": {
+      "bytes": 4235,
+      "sha256": "a558c1dde6b203ccc899d9bbae515851e15aea8e839ab692195b1319b20692f6"
+    },
+    "scripts/observe-network09-output.py": {
+      "bytes": 1988,
+      "sha256": "7ad34d97daf5fdc3c1225a70e95a80d8f99de7a2c17c02670308761f6e3369ba"
+    },
+    "scripts/run-reference-f622be1-network-09-strace.py": {
+      "bytes": 8858,
+      "sha256": "2a7db4784c81d701f4bc96a8d42f714ef1ca4f041dbf330af8a0713ccf56cdb3"
+    }
+  },
+  "independent_local_timeline_recompute_byte_equal": true
+}

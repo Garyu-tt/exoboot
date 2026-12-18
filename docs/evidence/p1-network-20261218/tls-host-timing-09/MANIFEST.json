@@ -1,0 +1,223 @@
+{
+  "schema": "p1-network09-immutable-packet-v1",
+  "physical_execution": false,
+  "stock_kernel": false,
+  "source_commit": "f622be1e1c89537b8a08f1fcc94c8267614a3a28",
+  "guest_changed": false,
+  "new_guest_run_by_packet_builder": false,
+  "excluded_regenerable_outputs": "Full .objdump.txt files remain in analysis directory; exact original ELF SHA256 and each full output SHA256 are in elf-candidates.json. The exact sampled original bytes/disassembly and complete dynamic symbols are included.",
+  "files": {
+    "analysis/analyze-network09.py": {
+      "bytes": 10974,
+      "sha256": "3e8961ce7f0d4b008d5000dc364380f908487528934792125a88bf1b3d16bfa8"
+    },
+    "analysis/analyzer.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "analysis/analyzer.stdout": {
+      "bytes": 47479,
+      "sha256": "abadb39a09236c8d6494bb905438884ff16fd5e77a9ceaa235d8b211e0ad5746"
+    },
+    "analysis/apk.dynsym.txt": {
+      "bytes": 20394,
+      "sha256": "b8462b3c906bfbe557fb1302260f0eb2f3586ab1dc464adca78cdb0cbec0ccaa"
+    },
+    "analysis/attribute-progress.py": {
+      "bytes": 6975,
+      "sha256": "f9879ac472ab07447753abc5e2836b1008e6b8d481ea0e1a83dc4044e1ea2c9c"
+    },
+    "analysis/attribution.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "analysis/attribution.stdout": {
+      "bytes": 27961,
+      "sha256": "4df7b7da2fcc55ad10b69c82df9eddd9d06e8887c8decfe7437ea85f34a74e40"
+    },
+    "analysis/candidates.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "analysis/candidates.stdout": {
+      "bytes": 31587,
+      "sha256": "a81c0b471258eda1146448fc62e479c77e629a9bc07cb5c11113be50522912fa"
+    },
+    "analysis/elf-candidates.json": {
+      "bytes": 880872,
+      "sha256": "11b823cf708045623bc406284d7968aeabd2133e3a1bca4e5307ca3203dde08d"
+    },
+    "analysis/ld-musl-x86_64.so.1.dynsym.txt": {
+      "bytes": 96647,
+      "sha256": "e59625157319f32ad8cd1807d37d93b286ced4b7efc8537079837882ec416759"
+    },
+    "analysis/libapk.so.3.0.0.dynsym.txt": {
+      "bytes": 52123,
+      "sha256": "c9393cf22834a796ee0ad6a08c365cb2ca9cf8980b0fc9a4553efc51b1ecfb51"
+    },
+    "analysis/libcrypto.so.3.dynsym.txt": {
+      "bytes": 500504,
+      "sha256": "b481812f0a36787333abf748a74d9fb626aea5c6adb139d8d377b9c9e8f9d403"
+    },
+    "analysis/libssl.so.3.dynsym.txt": {
+      "bytes": 100526,
+      "sha256": "daa11e61516e67ee06f051ec1fb72a207af3fb1f8f4bbff9337b586e0e592a94"
+    },
+    "analysis/libz.so.1.4.dynsym.txt": {
+      "bytes": 9943,
+      "sha256": "2bb016f2a19f58e3ddfc139059fa3fac626ff4746d15ece4d8f4eb946932771d"
+    },
+    "analysis/map-rip-candidates.py": {
+      "bytes": 4374,
+      "sha256": "3b5ec66f08601769f6cbc3b9d06394060bd96ed6abdafde01937a9ec9b015e55"
+    },
+    "analysis/progress-mapping.json": {
+      "bytes": 28382,
+      "sha256": "53010bd9be756a32e6a280a03b9d184be47c64048ce48047171c0bf0ffb61a62"
+    },
+    "analysis/sampled-original-elf-disassembly.txt": {
+      "bytes": 27188,
+      "sha256": "830165cab93c2c9d356340a73102319e05894408c15a9d336558f1bfecfa46b6"
+    },
+    "analysis/timeline.json": {
+      "bytes": 47479,
+      "sha256": "abadb39a09236c8d6494bb905438884ff16fd5e77a9ceaa235d8b211e0ad5746"
+    },
+    "build/build.json": {
+      "bytes": 6744,
+      "sha256": "6b5c7c7f6ec86118d98586c8d377c53acfeb5b8c7f742dfd7d34ea3c6df08a1a"
+    },
+    "build/build.py": {
+      "bytes": 5263,
+      "sha256": "92a43f59697284eaa97701005015cca11733024a19f4463703544d95289b9916"
+    },
+    "private-strace/dependencies.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-strace/dependencies.stdout": {
+      "bytes": 487,
+      "sha256": "b92afe598546dc8a0dc6cb0928268e6935875bead0e872e302b30d9d1fa8b6b4"
+    },
+    "private-strace/extract.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-strace/extract.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-strace/noble-main-amd64-Packages": {
+      "bytes": 7165069,
+      "sha256": "8f6f71ae839c8cba390a7643fcbbdacddb0bc7d12c1583a2dd80a1f8443a30e5"
+    },
+    "private-strace/noble.InRelease": {
+      "bytes": 255850,
+      "sha256": "cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0"
+    },
+    "private-strace/owned-child-control.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-strace/owned-child-control.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-strace/owned-child-control.trace": {
+      "bytes": 2579,
+      "sha256": "add79b6ab014e88f66cb0c65af66d9c3173bdef9c7e860e6a88dceffde86c73a"
+    },
+    "private-strace/package-stanza.txt": {
+      "bytes": 834,
+      "sha256": "13ed13bba0fddae75a8d6095c185b247dc059ffbf8eec96cdead58caefb4f29b"
+    },
+    "private-strace/prepare.py": {
+      "bytes": 6020,
+      "sha256": "3a529b667fdd6b17e975b1810b240a878f3f04966df59d9e335f0c98804e9fd4"
+    },
+    "private-strace/result.json": {
+      "bytes": 6809,
+      "sha256": "d8a0e6b708a044aa9c45b0143d78aac5feff23e7de2676868ffe5a4b1712e514"
+    },
+    "private-strace/runner-load-control.json": {
+      "bytes": 1039,
+      "sha256": "52757853dddf40bc345886c038d41aa0baa3a56075092e29b0b407a137a29c72"
+    },
+    "private-strace/runner-load-control.stderr": {
+      "bytes": 348,
+      "sha256": "39f32fce4eaf96ee9e5cf4a91e1da83c4a8cdcde05e6f358ca11c48cb511e9c4"
+    },
+    "private-strace/runner-load-control.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-strace/runner-load-control.trace": {
+      "bytes": 330,
+      "sha256": "d6c4acded944b45a79b5fb2d86a32629b52321b0c384c3ff3d56ac120441ee33"
+    },
+    "private-strace/strace_6.8-0ubuntu2_amd64.deb": {
+      "bytes": 584172,
+      "sha256": "d588810ae26b06fee6678dc81e5b54f6efcde8e718e4589adb4d11d254b9820b"
+    },
+    "private-strace/ubuntu-archive-keyring.gpg": {
+      "bytes": 3607,
+      "sha256": "80a36b0a6de2f69f49d2df75ef473ccde121e9e190b9ea01d20a4f63778d5c31"
+    },
+    "private-strace/verify-inrelease.stderr": {
+      "bytes": 221,
+      "sha256": "8753834b44f2184b8ffdef5422f717ba46f2be9fa2d1212192f7c786b0fa8e38"
+    },
+    "private-strace/verify-inrelease.stdout": {
+      "bytes": 386,
+      "sha256": "73db0d929dde548f3fd75c73151d10bdc3cb6aab6bd37a330915510218874858"
+    },
+    "private-strace/version.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private-strace/version.stdout": {
+      "bytes": 326,
+      "sha256": "9cbcd41c9492f2188db6a3fae935c7211b826b655fed03b41259cfdd22725da4"
+    },
+    "run/native-network.strace": {
+      "bytes": 15560934,
+      "sha256": "4f9ab8e0ef9399e2b510501d25849b3144d7ddd4559f91d37a2388f0094f6a9f"
+    },
+    "run/observer-supervisor.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "run/observer-supervisor.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "run/output-observation.jsonl": {
+      "bytes": 31592,
+      "sha256": "847b8423fb4733366c1177510f3e8ee702ace5be383d6521f7c7bf9eee4f5af7"
+    },
+    "run/result.json": {
+      "bytes": 5622,
+      "sha256": "abe8fdd88ccc5cc07a08286f0b1b5a9fdede90f257a4d906d3cf3a257e36c3de"
+    },
+    "run/runner.log": {
+      "bytes": 7441,
+      "sha256": "ac04918c4b5b8660b37eb6540d57a601a008956e73b192b905a99821e7eaf834"
+    },
+    "run/serial.log": {
+      "bytes": 9389,
+      "sha256": "5584a4bad9fe5fe2cbc5fc03490b9e7aa006b50cb284c44ee9dc5b6701ae1aa7"
+    },
+    "run/started.json": {
+      "bytes": 4235,
+      "sha256": "a558c1dde6b203ccc899d9bbae515851e15aea8e839ab692195b1319b20692f6"
+    },
+    "scripts/observe-network09-output.py": {
+      "bytes": 1988,
+      "sha256": "7ad34d97daf5fdc3c1225a70e95a80d8f99de7a2c17c02670308761f6e3369ba"
+    },
+    "scripts/run-reference-f622be1-network-09-strace.py": {
+      "bytes": 8858,
+      "sha256": "2a7db4784c81d701f4bc96a8d42f714ef1ca4f041dbf330af8a0713ccf56cdb3"
+    }
+  }
+}
