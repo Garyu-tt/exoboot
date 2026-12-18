@@ -5,9 +5,9 @@
 The physical Nintendo Switch Lite has booted the recovered **ARM64 Linux
 4.9.140-l4t** RAM host through the existing Exoboot/L4T launch path. Its USB ACM
 host shell answered commands, verified the packaged inputs, and ran the actual
-Skrillex on AArch64 against an x86-64 Linux guest. Twenty-four bounded physical samples
+Skrillex on AArch64 against an x86-64 Linux guest. Twenty-five bounded physical samples
 are preserved, including a preconfigured 600-second native timeout, three
-supported-runner comparisons, and eighteen minimal-kernel diagnostics. The
+supported-runner comparisons, and nineteen minimal-kernel diagnostics. The
 second reached 8,000,000 retired guest
 instructions and emitted the guest kernel message
 `KASLR disabled: 'nokaslr' on cmdline.`
@@ -19,7 +19,7 @@ x86-64 guest shell remain unverified.**
 separate bare-metal receiver or clear its memory, DMA, CPU/reset, and launch
 admission requirements.
 
-Latest sample 24 passes the prior MOVLPD comparison path and stops at register MOVDQA in
+Latest sample 25 passes the register MOVDQA/shift continuation and stops at memory PCMPEQB in
 BusyBox startup. A separate hosted reference run reproduces the captured
 stop fields, GPRs and UART output. Separately, resuming the
 physical host's
@@ -158,7 +158,7 @@ to reduce diagnostic cold-start cost; sample 07 records its distinct result belo
 The Ubuntu kernel identified by `fc6f2a37...` remains the unchanged primary
 compatibility target and has not completed boot.
 
-## Minimal-kernel diagnostics, samples 07–24
+## Minimal-kernel diagnostics, samples 07–25
 
 Sample 07 uses a separately built **Debian Linux 6.12.117-1** diagnostic kernel,
 1,168,384 bytes, SHA256
@@ -1128,19 +1128,86 @@ are retained. Local FIFO/process/parser checks use the host shell and GNU
 applets; they are not physical BusyBox delivery tests. **No helper execution,
 guest commands or acceptance result belongs to this preparation.**
 
+### Sample 25: register/shift continuation passed, then memory PCMPEQB
+
+This run uses combined reviewed source
+`80cf9032055c64d01812c80779bdc965bb6eb9c0`, tree
+`f4ab0624e280f06ce96175021de6d8821d08f126`. Core `6faefc00` adds the observed
+register MOVDQA, immediate PSRLDQ and register POR forms. The combined source
+also includes the independently reviewed flags/FX/XMM telemetry originally
+authored at `1e250483`. Its `tools/linux/replay.c` is byte-identical to that
+reviewed file, SHA256
+`c3635fd81b857464fdde7b451766a8ac7969b9dea6ed14c5d258c05445b495c8`.
+The [local validation receipt](evidence/p0-physical-linux-20261217/first-physical/simd25-local-validation.json)
+retains that original scope. These observations are emitted after stopping
+and do not add guest commands or change the guest state.
+
+The [build receipt](evidence/p0-physical-linux-20261217/first-physical/strcmp25-build-receipt.json)
+identifies the 926,936-byte static AArch64 ELF, SHA256
+`a29b3b55511b78c38062a121c91e36f18bf0321d62a7a0832064c1a333b86d94`.
+The [transfer manifest](evidence/p0-physical-linux-20261217/first-physical/strcmp25-transfer-manifest.json),
+launcher digest and actual driver hash checks bind that executable to S25.
+Kernel, initramfs, profile16, FIFO and runtime limits remain unchanged.
+
+The [publication receipt](evidence/p0-physical-linux-20261217/first-physical/strcmp25-github-publication.json)
+retains both ordered source mappings:
+
+| Local source | Published metadata variant | Identical tree |
+|---|---|---|
+| `6faefc00` core | [`de681213`](https://github.com/Garyu-tt/skrillex/commit/de681213134db32df144c83997cafcd603b62641) | `a411e7f3f22dad140935849f7a2c231e51adf064` |
+| `80cf9032` combined runtime | [`d4904512`](https://github.com/Garyu-tt/skrillex/commit/d4904512876e22409da63cbbddfc520ff4e725c4) | `f4ab0624e280f06ce96175021de6d8821d08f126` |
+
+The complete trees and ordered parents were verified. The
+[CI receipt](evidence/p0-physical-linux-20261217/first-physical/strcmp25-github-ci.json)
+records three successful workflow runs on the combined published head;
+the actual runtime source remains local `80cf9032`.
+
+| Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
+|---|---:|---:|---:|---|---|
+| 25, register/shift continuation plus flags/XMM telemetry | 121,404,804 | 29,288 | 13,450,988 | 14436.49 → 14599.06 s (162.57 s) | Raw `3`; unsupported memory PCMPEQB at RIP `0x4ba06c` |
+
+The run advances 453 retired instructions and 153 native syncs beyond S24,
+with unchanged calls. Captured bytes `660f740f660ff8c866440fd7c9d3ea` begin
+with `PCMPEQB xmm1,XMMWORD PTR [rdi]`. Final RDI is `0x7f2cb8e88360`; the
+runner memory field `0x5be970` is retained separately and is not that effective
+operand address. Final RCX is `0xa`, RDX is `0xffff`, and RSI is `0x5be970`.
+The adjacent bytes identify instruction context without asserting execution.
+
+All 16 GPRs, both 64-byte operand probes and the new flags/FX/XMM observations
+are preserved. RFLAGS is `0x246`, the printed defined mask is `0x7f`, FX is
+initialized, and MXCSR is `0x1f80`. All 16 XMM byte arrays are retained in
+runner.log and the machine-readable observation without lane reinterpretation.
+The separate reference run matches every captured line exactly, including
+these new fields. This is a comparison of the reported state subset, not
+complete guest RAM or machine-state equivalence.
+
+Guest UART remains the same 5,269 bytes through `Run /init as init process`.
+There is still no init-body marker, guest prompt, guest input/response or
+`uname -m` response. The acceptance helper remains staged only, and no new
+framebuffer capture belongs to this run. The
+[complete archive](evidence/p0-physical-linux-20261217/first-physical/sample-25.tgz),
+[member index](evidence/p0-physical-linux-20261217/first-physical/sample-25-index.json)
+and [launcher](evidence/p0-physical-linux-20261217/first-physical/launch25.sh)
+preserve one physical attempt, with FIFO metadata unextracted. The cumulative
+raw transcript exactly extends S24. Continue from the memory PCMPEQB boundary
+using the captured state and the existing RAM host.
+
 #### Separate hosted reference comparison
 
 The auxiliary [reference evidence set](evidence/p0-reference-linux-20261218/README.md)
-preserves four x86_64-host runs with the same pinned inputs, diagnostic gates,
+preserves five x86_64-host runs with the same pinned inputs, diagnostic gates,
 profile16, budgets and command line. At source `e4d1e19`, the reference run
 reproduces physical S21; at `84663f7`, it reproduces physical S22; and at
-`1cebe840`, it reproduces physical S23; and at `abc756f2`, physical S24. Mechanical
+`1cebe840`, it reproduces physical S23; at `abc756f2`, physical S24; and at
+`80cf9032`, physical S25. Mechanical
 comparison confirms identical stop lines, all 16 captured GPRs, instruction
-windows and complete UART logs. S24 also matches both 64-byte operand probes.
+windows and complete UART logs. S24 and S25 also match both 64-byte operand
+probes; S25 additionally matches flags, FX status/MXCSR and all 16 XMM arrays.
 Other uncaptured machine state is not asserted
 to be identical, and native replay sync counts are not reference counters.
 
-The reference elapsed times are 111.719039, 111.423989, 110.903962 and 111.868600 seconds. These
+The reference elapsed times are 111.719039, 111.423989, 110.903962, 111.868600
+and 112.192817 seconds. These
 come from different host hardware and help schedule diagnostics alongside
 the physical cycle; they are not a same-hardware emulator benchmark or
 additional Switch samples. Physical acceptance flags remain based on the
@@ -1196,12 +1263,14 @@ bounded wrappers and exact logs are retained separately.
 | [sample-23.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-23.tgz) | 9,950 | `2a53b62b0bc5734f6144dd5b0c9baa231ff27f68366a59b25aba730089bf07f1` |
 | [first-physical-sample-24.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-24.serial) | 611,030 | `42f2a7f06b7ec014e4ecc19a9f750d4695bba63bf5a2bec85e6c92003dac89b4` |
 | [sample-24.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-24.tgz) | 12,487 | `5c479f35c0737ab9dbe3033024e6ce395faded1ec7ae66b64f6769d56fb8b747` |
+| [first-physical-sample-25.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-25.serial) | 636,659 | `cc10d7abb9605374c1c4f424b327939547a8e55c097c0eaa94c5e08a25c04849` |
+| [sample-25.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-25.tgz) | 10,206 | `44e68c5b63b505b8e1630d888f296f98839c30582274d50ec8f3ead66393c35a` |
 
 Captures are cumulative: 02 starts with the exact bytes of 01, and 06 starts
 with the exact bytes of 03; 07 starts with 06, 08 with 07, 09 with 08, 10
 with 09, 11 with 10, 12 with 11, 13 with 12, 14 with 13, 15 with 14, 16 with 15,
 17 with 16, 18 with 17, 19 with 18, 20 with 19, 21 with 20, 22 with 21,
-23 with 22, and 24 with 23. The archives
+23 with 22, 24 with 23, and 25 with 24. The archives
 preserve individual sample files.
 Do not count earlier samples twice. Original CRLF and terminal control bytes
 are preserved; scoped Git attributes prevent newline conversion. The
@@ -1313,7 +1382,14 @@ with identical tree `43ae47f98510fa3ae308e83ccffe3dee3c6064fd`, equivalent
 parent trees and an expected-`ba8abfcb` no-force update. Direct-ref and PR
 readbacks agree. No CI completion is inferred from this publication.
 
-This report includes evidence through sample 24. Subsequent fixes or physical
+The [S24 publication receipt](evidence/p0-physical-linux-20261217/first-physical/exoboot-s24-github-publication.json)
+maps local `3f2904ff686b56a408fad91ee26a33ee91e96a9d` to published
+[`f21e45a54e30390a072841bec655b9a17753321c`](https://github.com/Garyu-tt/exoboot/commit/f21e45a54e30390a072841bec655b9a17753321c),
+with identical tree `8b34ec95a223ecf254109c2ba440279967b1270a`, equivalent
+parent trees and an expected-`90cb83ed` no-force update. Direct-ref and PR
+readbacks agree. It adds no new CI completion or helper-execution claim.
+
+This report includes evidence through sample 25. Subsequent fixes or physical
 results extend it in a separate commit; they must
 not replace these Ubuntu-input observations or promote pending guest-boot
 criteria to success.

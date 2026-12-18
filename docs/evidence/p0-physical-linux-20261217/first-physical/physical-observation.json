@@ -954,9 +954,57 @@
     "guest-accept-observe.py": {
       "bytes": 2818,
       "sha256": "ea1b87fdfcaeb66039316a505e1d417cf5f6821dd77754b546d89cbd82069095"
+    },
+    "sample-25.tgz": {
+      "bytes": 10206,
+      "sha256": "44e68c5b63b505b8e1630d888f296f98839c30582274d50ec8f3ead66393c35a"
+    },
+    "sample-25-index.json": {
+      "bytes": 2509,
+      "sha256": "ec85c18cc53dfb7c19167df782ae45186442353089d99e0a1e3f987d13b2bccd"
+    },
+    "first-physical-sample-25.serial": {
+      "bytes": 636659,
+      "sha256": "cc10d7abb9605374c1c4f424b327939547a8e55c097c0eaa94c5e08a25c04849"
+    },
+    "launch25.sh": {
+      "bytes": 1534,
+      "sha256": "42346656458a75c7d3ad21e7c154aff1abd8016e774f8f6e1b1e6779bf70ba41"
+    },
+    "exoboot-s24-github-publication.json": {
+      "bytes": 14950,
+      "sha256": "606dbde0a2eee265f5ca4e7ee064745c8f41b6d76b3cf5fe512e6b02c98de3d4"
+    },
+    "simd25-local-validation.json": {
+      "bytes": 1114,
+      "sha256": "f43c57e5954b6d65ee2b917f79822a262b30bf852d829a499840a61409fc9d3d"
+    },
+    "strcmp25-github-publication.json": {
+      "bytes": 9461,
+      "sha256": "956751732040839d535788c72211498eefaf70d9bd8b2c9df514880e329d5517"
+    },
+    "strcmp25-build.log": {
+      "bytes": 1168,
+      "sha256": "edd3750848c35985976476ce66b2f91f22ad4cd7d6acf4f6cf59a28776adefbe"
+    },
+    "strcmp25-github-ci.json": {
+      "bytes": 2091,
+      "sha256": "3f4f04470311d9b56874909fd542e2c8877f04d7d49c155e2473746ce4d0bbca"
+    },
+    "strcmp25-readelf.txt": {
+      "bytes": 2519,
+      "sha256": "6525ba0dd1ba1d081ff71866440507509caa2b2a3db8e87d9b3eddf21f35a462"
+    },
+    "strcmp25-build-receipt.json": {
+      "bytes": 1411,
+      "sha256": "c1814473a1508c8ec60ffef67a57cbdcf8c5fe16b1838599ead977e8cf0e95be"
+    },
+    "strcmp25-transfer-manifest.json": {
+      "bytes": 572,
+      "sha256": "e94fc87f3c0951be1bebd45e6acd5a1b52263cade8f39398a08006279f8f9303"
     }
   },
-  "capture_relationship": "sample-02 is prefixed by sample-01; sample-06 by sample-03; sample-07 by sample-06; sample-08 by sample-07; sample-09 by sample-08. Captures are cumulative. Archives contain each actual sample log/status once; do not double count earlier samples. sample-10 is also prefixed by sample-09. sample-11 is also prefixed by sample-10. sample-12 is also prefixed by sample-11. sample-13 is also prefixed by sample-12. sample-14 is prefixed by sample-13; sample-15 by sample-14; sample-16 by sample-15 (all checked). sample-17 is prefixed by sample-16 (checked). sample-18 is prefixed by sample-17 (checked); it also retains the framebuffer resume command and both export paths. sample-19 is prefixed by sample-18 (checked). sample-20 is prefixed by sample-19 (checked). sample-21 is prefixed by sample-20 (checked). sample-22 is prefixed by sample-21 (checked). sample-23 is prefixed by sample-22 (checked). sample-24 is prefixed by immutable sample-23 (578667 bytes), retaining the acceptance-helper staging and read-only BusyBox checks before the guest run.",
+  "capture_relationship": "sample-02 is prefixed by sample-01; sample-06 by sample-03; sample-07 by sample-06; sample-08 by sample-07; sample-09 by sample-08. Captures are cumulative. Archives contain each actual sample log/status once; do not double count earlier samples. sample-10 is also prefixed by sample-09. sample-11 is also prefixed by sample-10. sample-12 is also prefixed by sample-11. sample-13 is also prefixed by sample-12. sample-14 is prefixed by sample-13; sample-15 by sample-14; sample-16 by sample-15 (all checked). sample-17 is prefixed by sample-16 (checked). sample-18 is prefixed by sample-17 (checked); it also retains the framebuffer resume command and both export paths. sample-19 is prefixed by sample-18 (checked). sample-20 is prefixed by sample-19 (checked). sample-21 is prefixed by sample-20 (checked). sample-22 is prefixed by sample-21 (checked). sample-23 is prefixed by sample-22 (checked). sample-24 is prefixed by immutable sample-23 (578667 bytes), retaining the acceptance-helper staging and read-only BusyBox checks before the guest run. sample-25 is prefixed by immutable sample-24 (611030 bytes), checked exactly.",
   "physical_path": "Existing Exoboot/L4T launch -> recovered ARM64 Linux RAM host -> native AArch64 Skrillex runner -> x86-64 guest instructions",
   "host": {
     "model": "Nintendo Switch Lite",
@@ -2831,6 +2879,170 @@
       "guest_serial_identical_to_sample23": true,
       "prior_movlpd_load_boundary_passed": true,
       "retired_increase_from_sample23": 1041
+    },
+    {
+      "automatic": false,
+      "engine": "fixed-native",
+      "kernel": {
+        "description": "Minimal diagnostic Debian Linux 6.12.117-1; not the primary Ubuntu kernel",
+        "bytes": 1168384,
+        "sha256": "5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7",
+        "build_evidence_commit": "8a90763ed174fca36645e8dc039864b35d9c76ca"
+      },
+      "initramfs_sha256": "f70507a9ce1f00baac2b7b4c6b087221154edade07dabd3509e5e231515b355c",
+      "guest_ram_mib": 1536,
+      "profile16": true,
+      "memory_layout": "profile16",
+      "guest_disks": [],
+      "guest_cmdline": "console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable",
+      "retired_limit": 3200000000,
+      "max_calls": 440000,
+      "progress_interval": 4000000,
+      "timeout_term_seconds": 600,
+      "timeout_kill_after_seconds": 5,
+      "kernel_init_exec_reported": true,
+      "guest_userspace_entry_verified": true,
+      "guest_init_verified": false,
+      "guest_init_script_body_marker_verified": false,
+      "guest_interactive_shell_verified": false,
+      "trampoline_panic_passed": true,
+      "trampoline_address_observed": false,
+      "guest_busybox": {
+        "bytes": 2024544,
+        "sha256": "7ae95c260622412ceba6eb9f45d68f616cdc091a1d71d6c0a08b5875bb2c31dd",
+        "elf_entry": "0x4a6580",
+        "symbol_table": "stripped; no libc target symbol claimed"
+      },
+      "id": "25",
+      "state": "unsupported_pcmpeqb_memory",
+      "binary_sha256": "a29b3b55511b78c38062a121c91e36f18bf0321d62a7a0832064c1a333b86d94",
+      "binary_bytes": 926936,
+      "runner_source_commit": "80cf9032055c64d01812c80779bdc965bb6eb9c0",
+      "published_equivalent_source_commit": "d4904512876e22409da63cbbddfc520ff4e725c4",
+      "runner_source_tree": "f4ab0624e280f06ce96175021de6d8821d08f126",
+      "publication_receipt": "strcmp25-github-publication.json",
+      "github_ci_receipt": "strcmp25-github-ci.json",
+      "guest_stdin": "sample-25/input FIFO with --serial-stdin; no guest input/response established",
+      "raw_status": 3,
+      "boundary": "Previous MOVDQA register/shift continuation passed; unsupported PCMPEQB memory operand later in BusyBox startup.",
+      "retired": 121404804,
+      "runner_calls": 29288,
+      "native_syncs": 13450988,
+      "guest_rip": "0x00000000004ba06c",
+      "guest_opcode": "0x66",
+      "guest_memory_field": "0x00000000005be970",
+      "guest_rcx": "0x000000000000000a",
+      "start_host_uptime_seconds": 14436.49,
+      "end_host_uptime_seconds": 14599.06,
+      "elapsed_uptime_seconds": 162.57,
+      "guest_serial_bytes": 5269,
+      "guest_serial_sha256": "dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d",
+      "guest_serial": "Linux version 6.12.117-skrillex-p0 (exoboot@p0) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Jan 1 00:00:00 UTC 1970\r\nCommand line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable\r\nCPU: vendor_id 'SkrillexCPU!' unknown, using generic init.\r\nCPU: Your system may be unstable.\r\nBIOS-provided physical RAM map:\r\nBIOS-e820: [mem 0x0000000000000000-0x000000000009ffff] usable\r\nBIOS-e820: [mem 0x00000000000a0000-0x00000000000fffff] reserved\r\nBIOS-e820: [mem 0x0000000000100000-0x000000001fffffff] usable\r\nBIOS-e820: [mem 0x0000000020000000-0x00000000201fffff] reserved\r\nBIOS-e820: [mem 0x0000000020200000-0x00000000401fffff] usable\r\nBIOS-e820: [mem 0x0000000040200000-0x00000000403fffff] reserved\r\nBIOS-e820: [mem 0x0000000040400000-0x00000000603fffff] usable\r\nprintk: legacy bootconsole [earlyser0] enabled\r\nNX (Execute Disable) protection: active\r\nAPIC: Static calls initialized\r\ntsc: Fast TSC calibration using PIT\r\ntsc: Detected 9.545 MHz processor\r\nlast_pfn = 0x60400 max_arch_pfn = 0x400000000\r\nx86/PAT: PAT support disabled because CONFIG_X86_PAT is disabled in the kernel.\r\nx86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  \r\nRAMDISK: [mem 0x602fc000-0x603fffff]\r\nZone ranges:\r\n  DMA32    [mem 0x0000000000001000-0x00000000603fffff]\r\n  Normal   empty\r\nMovable zone start for each node\r\nEarly memory node ranges\r\n  node   0: [mem 0x0000000000001000-0x000000000009ffff]\r\n  node   0: [mem 0x0000000000100000-0x000000001fffffff]\r\n  node   0: [mem 0x0000000020200000-0x00000000401fffff]\r\n  node   0: [mem 0x0000000040400000-0x00000000603fffff]\r\nInitmem setup node 0 [mem 0x0000000000001000-0x00000000603fffff]\r\nOn node 0, zone DMA32: 1 pages in unavailable ranges\r\nOn node 0, zone DMA32: 96 pages in unavailable ranges\r\nOn node 0, zone DMA32: 512 pages in unavailable ranges\r\nOn node 0, zone DMA32: 512 pages in unavailable ranges\r\nOn node 0, zone DMA32: 31744 pages in unavailable ranges\r\nNo local APIC present\r\nAPIC: disable apic facility\r\nAPIC: Switched APIC routing to: noop\r\nCPU topo: Max. logical packages:   1\r\nCPU topo: Max. logical dies:       1\r\nCPU topo: Max. dies per package:   1\r\nCPU topo: Max. threads per core:   1\r\nCPU topo: Num. cores per package:     1\r\nCPU topo: Num. threads per package:   1\r\nCPU topo: Allowing 1 present CPUs plus 0 hotplug CPUs\r\n[mem 0x60400000-0xffffffff] available for PCI devices\r\nclocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\r\nKernel command line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable\r\nUnknown kernel command line parameters \"maxcpus=1 acpi=off\", will be passed to user space.\r\nDentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)\r\nInode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)\r\nBuilt 1 zonelists, mobility grouping on.  Total pages: 393119\r\nmem auto-init: stack:all(zero), heap alloc:off, heap free:off\r\nSLUB: HWalign=32, Order=0-1, MinObjects=0, CPUs=1, Nodes=1\r\nNR_IRQS: 4352, nr_irqs: 24, preallocated irqs: 16\r\nclocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\r\nprintk: legacy console [ttyS0] enabled\r\nprintk: legacy console [ttyS0] enabled\r\nprintk: legacy bootconsole [earlyser0] disabled\r\nprintk: legacy bootconsole [earlyser0] disabled\r\nAPIC disabled via kernel command line\r\nAPIC: Keep in PIC mode(8259)\r\nclocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x2338cf168, max_idle_ns: 440795202385 ns\r\nCalibrating delay loop (skipped), value calculated using timer frequency.. 19.09 BogoMIPS (lpj=95450)\r\nLast level iTLB entries: 4KB 0, 2MB 0, 4MB 0\r\nLast level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0\r\nCPU: SkrillexCPU! 06/00 (family: 0x6, model: 0x0, stepping: 0x0)\r\nSpeculative Store Bypass: Vulnerable\r\nx86/fpu: x87 FPU will use FXSAVE\r\npid_max: default: 32768 minimum: 301\r\nMount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)\r\nMountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)\r\nPerformance Events: no PMU driver, software events only.\r\nsignal: max sigframe size: 1040\r\nMemory: 1531484K/1572476K available (4096K kernel code, 749K rwdata, 308K rodata, 500K init, 792K bss, 39660K reserved, 0K cma-reserved)\r\ndevtmpfs: initialized\r\nfutex hash table entries: 256 (order: 1, 6144 bytes, linear)\r\nclocksource: Switched to clocksource tsc-early\r\nplatform rtc_cmos: registered platform RTC device (no PNP device found)\r\nUnpacking initramfs...\r\nworkingset: timestamp_bits=62 max_order=19 bucket_order=0\r\nclocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x2338cf168, max_idle_ns: 440795202385 ns\r\nclocksource: Switched to clocksource tsc\r\nSerial: 8250/16550 driver, 1 ports, IRQ sharing disabled\r\nserial8250: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A\r\nmicrocode: no support for this CPU vendor\r\nsched_clock: Marking stable (9134582609, 10665584)->(9151239287, -5991094)\r\nFreeing initrd memory: 1040K\r\nFreeing unused kernel image (initmem) memory: 500K\r\nWrite protecting the kernel read-only data: 6144k\r\nFreeing unused kernel image (rodata/data gap) memory: 1740K\r\nRun /init as init process\r\n",
+      "raw_archive": "sample-25.tgz",
+      "raw_serial_capture": "first-physical-sample-25.serial",
+      "launch_script": "launch25.sh",
+      "actual_guest_launches": 1,
+      "build_receipt": "strcmp25-build-receipt.json",
+      "transfer_manifest": "strcmp25-transfer-manifest.json",
+      "provenance": "Raw archive and cumulative capture byte-verified against parent-observed physical export. Actual runtime built from combined local80cf903; publishedd4904512 has identical complete tree and equivalent parent tree. Core6faefc00 and reviewed flags/XMM telemetry origin1e250483 are distinct from the combined runtime source. Build receipts are unchanged.",
+      "actual_command": "/p0/busybox timeout -s TERM -k 5 600 /run/p0/ld16-cmp2595a3 /run/p0/bzImage-minimal612 /guest/initramfs.gz 1536 3200000000 native --profile16 --max-calls=440000 --progress=4000000 --serial-stdin --cmdline=\"console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable\"",
+      "guest_bytes": "660f740f660ff8c866440fd7c9d3ea",
+      "pinned_instruction": {
+        "bytes": "660f740f",
+        "mnemonic": "PCMPEQB xmm1,XMMWORD PTR [rdi]",
+        "width_bytes": 16,
+        "actual_rdi": "0x00007f2cb8e88360",
+        "qualification": "Decoded from captured instruction bytes and final RDI. The runner memory field0x5be970 is retained separately and is not this effective operand address. Following complete instructions are adjacent context, not retirement claims."
+      },
+      "progress_witness": "453 more retirements and153 more native syncs than S24, with unchanged call count; guest serial still identical.",
+      "guest_input_commands_sent": [],
+      "guest_port_field": "0x0000",
+      "source_change_scope": {
+        "core_commit": "6faefc00dddb2e23533aab85020f3e73fd2aeec4",
+        "core_forms_added": [
+          "MOVDQA register",
+          "PSRLDQ immediate",
+          "POR register"
+        ],
+        "flags_xmm_telemetry_original_commit": "1e2504833573ea5b62ff1ab2a9ae270db9a88432",
+        "telemetry_file": "tools/linux/replay.c",
+        "telemetry_file_sha256": "c3635fd81b857464fdde7b451766a8ac7969b9dea6ed14c5d258c05445b495c8",
+        "telemetry_local_validation": "simd25-local-validation.json",
+        "combined_source_commit": "80cf9032055c64d01812c80779bdc965bb6eb9c0",
+        "operand_telemetry_inherited": true,
+        "final_register_telemetry_inherited": true,
+        "staging_capacity_bytes_inherited": 16
+      },
+      "guest_registers": {
+        "rax": "0x000000000000000a",
+        "rcx": "0x000000000000000a",
+        "rdx": "0x000000000000ffff",
+        "rbx": "0x00007f2cb8e882d8",
+        "rsp": "0x00007ffe16955ca8",
+        "rbp": "0x0000000000000000",
+        "rsi": "0x00000000005be970",
+        "rdi": "0x00007f2cb8e88360",
+        "r8": "0x0000000000000000",
+        "r9": "0x00007f2cb8e882d8",
+        "r10": "0x00000000005be97a",
+        "r11": "0x0000000038662020",
+        "r12": "0x0000000038662020",
+        "r13": "0x00000000005e8140",
+        "r14": "0x00007f2cb8e88198",
+        "r15": "0x00007f2cb8e88320"
+      },
+      "guest_registers_source": "Four guest-gpr lines in sample-25/runner.log, retaining the reviewed final-state telemetry.",
+      "auxiliary_reference_comparison": {
+        "receipt": "../../p0-reference-linux-20261218/80cf903/comparison-to-physical-s25.json",
+        "host_execution_counts_as_physical_sample": false,
+        "all_captured_stop_gpr_flags_fx_xmm_operand_and_uart_fields_match": true,
+        "qualification": "Separate hosted x86_64 reference run reproduces every reported field at this physical boundary. Comparison is limited to the captured subset and does not imply complete-machine equivalence or a hardware performance ranking."
+      },
+      "guest_operand_reads": [
+        {
+          "register": "rsi",
+          "guest_virtual_address": "0x00000000005be970",
+          "bytes_hex": "7664736f5f74696d65005f5f7664736f5f676574637075005f5f7664736f5f636c6f636b5f676574726573005f5f7664736f5f67657472616e646f6d004c445f",
+          "length_bytes": 64
+        },
+        {
+          "register": "rdi",
+          "guest_virtual_address": "0x00007f2cb8e88360",
+          "bytes_hex": "636b5f676574726573005f5f7664736f5f676574637075005f5f7664736f5f67657472616e646f6d006c696e75782d7664736f2e736f2e31004c494e55585f32",
+          "length_bytes": 64
+        }
+      ],
+      "guest_operand_reads_source": "Two bounded guest-read lines in sample-25/runner.log;64 bytes each from final RSI/RDI. This is post-stop diagnostic data, not guest UART or complete memory-state equivalence.",
+      "guest_flags": {
+        "rflags": "0x0000000000000246",
+        "defined": "0x000000000000007f"
+      },
+      "guest_fx": {
+        "initialized": 1,
+        "mxcsr": "0x00001f80"
+      },
+      "guest_xmm_bytes": {
+        "xmm0": "000000000000000000ff000000000000",
+        "xmm1": "7664736f5f74696d65005f5f7664736f",
+        "xmm2": "7664736f5f74696d65005f5f7664736f",
+        "xmm3": "7664736f5f74696d6500000000000000",
+        "xmm4": "005f5f7664736f5f636c6f636b5f6765",
+        "xmm5": "00000000000000000000000000000000",
+        "xmm6": "00000000000000000000000000000000",
+        "xmm7": "00000000000000000000000000000000",
+        "xmm8": "00000000000000000000000000000000",
+        "xmm9": "00000000000000000000000000000000",
+        "xmm10": "00000000000000000000000000000000",
+        "xmm11": "00000000000000000000000000000000",
+        "xmm12": "00000000000000000000000000000000",
+        "xmm13": "00000000000000000000000000000000",
+        "xmm14": "00000000000000000000000000000000",
+        "xmm15": "00000000000000000000000000000000"
+      },
+      "guest_simd_observation_source": "guest-flags, guest-fx and all16 guest-xmm byte-array lines in sample-25/runner.log. Byte order is retained exactly as printed, without lane reinterpretation.",
+      "guest_serial_identical_to_sample24": true,
+      "prior_movdqa_register_boundary_passed": true,
+      "retired_increase_from_sample24": 453
     }
   ],
   "qualification": {
@@ -2931,7 +3143,7 @@
     "skrillex_parent_pr": "https://github.com/Garyu-tt/skrillex/pull/1656",
     "state_observed": "Both open, draft, unmerged through the Primary GitHub connector before this progress commit."
   },
-  "next_step": "Complete the observed MOVDQA register/shift continuation with the captured operand windows, start the next approved combined source in the separate hosted reference runner promptly, and confirm the result on the physical Switch. S24 still has no init-body marker, guest prompt, input/response or uname. The acceptance helper is staged only and must not be presented as executed.",
+  "next_step": "Complete the observed PCMPEQB memory-operand continuation using the captured flags/FX/all-XMM/operand state, start the next approved source in the separate hosted reference runner promptly, and confirm the result on Switch. S25 still has no init-body marker, guest prompt, input/response or uname. The acceptance helper remains staged only.",
   "latest_default_ref_check": {
     "observed_utc": "2026-12-17T23:05:00Z",
     "time_precision": "minute",
@@ -2988,7 +3200,7 @@
     "scope": "Transport/parser recovery; no extra guest boot or decoder retry."
   },
   "minimal_kernel_diagnostic": {
-    "status": "sample24_unsupported_movdqa_register",
+    "status": "sample25_unsupported_pcmpeqb_memory",
     "primary_ubuntu_kernel_unchanged": true,
     "primary_ubuntu_boot_complete": false,
     "kernel_source": "Debian Linux6.12.117-1",
@@ -3015,7 +3227,7 @@
     "addr32_call_fix_source": "a0a10b5bf6bcd3138bc64c3500aa3c5b2ca826be",
     "addr32_call_passed_physical": true,
     "guest_page_fault_root_cause_confirmed": false,
-    "latest_sample_id": "24",
+    "latest_sample_id": "25",
     "diagnostic_sse_data_movement_source": "b968aae95737ee6e4b2eea0c8d3a826513d2e1b6",
     "movd_memory_boundary_passed_physical": true,
     "f3_movq_pand_source": "c0dad320588feb8ad0da7548874ec7b2ea5f3cca",
@@ -3035,7 +3247,10 @@
     "pxor_boundary_passed_physical": true,
     "initial_strcmp_core_source": "54d14328fc8418d5bae21853d9d8c017c742ea25",
     "bounded_operand_telemetry_combined_source": "abc756f2642b9b17833f42e026b79b2e00593091",
-    "movlpd_memory_load_boundary_passed_physical": true
+    "movlpd_memory_load_boundary_passed_physical": true,
+    "strcmp_shift_core_source": "6faefc00dddb2e23533aab85020f3e73fd2aeec4",
+    "flags_xmm_telemetry_combined_source": "80cf9032055c64d01812c80779bdc965bb6eb9c0",
+    "movdqa_register_boundary_passed_physical": true
   },
   "sample09_transport_timeout": {
     "counts_as_guest_launch": false,
@@ -3195,6 +3410,15 @@
       "tip_tree": "43ae47f98510fa3ae308e83ccffe3dee3c6064fd",
       "ci_snapshot_available": false,
       "qualification": "Exact S23 checkpoint tree published using expected ba8abfcb no-force update; direct-ref and PR readback verified. No new CI completion assertion."
+    },
+    {
+      "receipt": "exoboot-s24-github-publication.json",
+      "checkpoint_scope": "S24 physical/hosted operand observations and staged-only acceptance helper receipts",
+      "local_tip": "3f2904ff686b56a408fad91ee26a33ee91e96a9d",
+      "remote_tip": "f21e45a54e30390a072841bec655b9a17753321c",
+      "tip_tree": "8b34ec95a223ecf254109c2ba440279967b1270a",
+      "ci_snapshot_available": false,
+      "qualification": "Exact S24 checkpoint tree published using expected90cb83ed no-force update; direct-ref and PR readback verified. No new CI completion assertion."
     }
   ],
   "guest_acceptance_preparation": {

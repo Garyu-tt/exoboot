@@ -1,0 +1,10 @@
+/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/variant-80cf903/source.bundle is okay
+The bundle contains this ref:
+80cf9032055c64d01812c80779bdc965bb6eb9c0 HEAD
+The bundle requires this ref:
+abc756f2642b9b17833f42e026b79b2e00593091 
+The bundle uses this hash algorithm: sha1
+From /srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/variant-80cf903/source.bundle
+ * branch            HEAD       -> FETCH_HEAD
+Preparing worktree (detached HEAD 80cf903)
+HEAD is now at 80cf903 diag: preserve flags and initialized XMM state at unsupported stop

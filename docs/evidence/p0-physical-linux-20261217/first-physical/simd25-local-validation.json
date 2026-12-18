@@ -1,0 +1,30 @@
+{
+  "purpose": "Post-stop flags and initialized XMM register observation",
+  "source_commit": "1e2504833573ea5b62ff1ab2a9ae270db9a88432",
+  "source_tree": "1b286a508bff787f019c410547cfd67618cb977a",
+  "source_file_sha256": "c3635fd81b857464fdde7b451766a8ac7969b9dea6ed14c5d258c05445b495c8",
+  "validation": [
+    {
+      "command": "cc -Iinclude -O2 -std=c11 -Wall -Wextra -Werror -Wpedantic -DSKR_X64_SYSTEM_CANONICAL_PAIR -DSKR_DIAGNOSTIC_TRACK_OS_XMM -DSKR_DIAGNOSTIC_ADVERTISE_PARTIAL_X87 -fsyntax-only tools/linux/replay.c",
+      "exit_code": 0
+    },
+    {
+      "command": "cc -Iinclude -O2 -std=c11 -Wall -Wextra -Werror -Wpedantic -fsyntax-only tools/linux/replay.c",
+      "exit_code": 0
+    },
+    {
+      "command": "make -j2 build/ld16-reference",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -B tests/linux_replay_cli.py build/ld16-reference",
+      "exit_code": 0,
+      "stdout": "Direct bzImage entry, boot_params, initrd, COM1, PIT, CMOS, HLT and rejection: PASS\n"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "physical_execution": false
+}

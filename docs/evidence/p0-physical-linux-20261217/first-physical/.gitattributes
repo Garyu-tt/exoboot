@@ -73,3 +73,7 @@ guest-accept-once.sh -text -whitespace
 guest-accept-observe.py -text
 test-guest-accept-local.py -text
 guest-acceptance-helper.md -text -whitespace
+launch25.sh -text -whitespace
+strcmp25-*.log -text -whitespace
+strcmp25-*.txt -text -whitespace
+exoboot-s24-github-publication.json -text -whitespace
