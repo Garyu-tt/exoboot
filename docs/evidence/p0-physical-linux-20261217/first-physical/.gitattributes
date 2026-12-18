@@ -39,3 +39,6 @@ pfdiag-*.txt -text -whitespace
 pfreturn-*.log -text -whitespace
 pfreturn-*.txt -text -whitespace
 physical-s14-fault.log -text -whitespace
+launch16.sh -text -whitespace
+sse16-*.log -text -whitespace
+sse16-*.txt -text -whitespace

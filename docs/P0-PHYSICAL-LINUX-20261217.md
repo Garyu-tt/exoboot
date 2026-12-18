@@ -5,9 +5,9 @@
 The physical Nintendo Switch Lite has booted the recovered **ARM64 Linux
 4.9.140-l4t** RAM host through the existing Exoboot/L4T launch path. Its USB ACM
 host shell answered commands, verified the packaged inputs, and ran the actual
-Skrillex on AArch64 against an x86-64 Linux guest. Fifteen bounded physical samples
+Skrillex on AArch64 against an x86-64 Linux guest. Sixteen bounded physical samples
 are preserved, including a preconfigured 600-second native timeout, three
-supported-runner comparisons, and nine minimal-kernel diagnostics. The
+supported-runner comparisons, and ten minimal-kernel diagnostics. The
 second reached 8,000,000 retired guest
 instructions and emitted the guest kernel message
 `KASLR disabled: 'nokaslr' on cmdline.`
@@ -531,6 +531,82 @@ no new SD write, common firmware change or working-slot operation belongs to
 samples 14–15. Ubuntu-input cold boot and the independent bare-metal path
 remain separate, unfinished milestones.
 
+### Sample 16: MOVD passed, then unsupported F3 MOVQ load
+
+The continuation on 18 December reuses the same physical RAM host. Its boot ID
+still matches `6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6`; the captured mount list
+contains rootfs, proc, sysfs, devtmpfs and configfs. No reboot, SD mount, v2 host
+image deployment or slot update is part of this sample.
+
+The [build receipt](evidence/p0-physical-linux-20261217/first-physical/sse16-build-receipt.json)
+binds the actual runtime to local reviewed source
+`b968aae95737ee6e4b2eea0c8d3a826513d2e1b6`, tree
+`4644dd3d7d134a43effe4034482dbf9cc95439ee`: a static AArch64 ELF of 926,464 bytes,
+SHA256 `a2f64b26fbcd22a49be45b2332ce6faf6afc955c349354bd66cd573fb452c611`.
+The [transfer manifest](evidence/p0-physical-linux-20261217/first-physical/sse16-transfer-manifest.json)
+matches the wire hash and decoded-runtime hash printed by the Switch. The
+guest kernel, initramfs, profile16 layout, command line, and execution limits
+are unchanged from sample 15.
+
+The [publication receipt](evidence/p0-physical-linux-20261217/first-physical/sse16-github-publication.json)
+records GitHub commit
+[`e67a790f87ec889e8b3ef2ed926f8e681944cfe7`](https://github.com/Garyu-tt/skrillex/commit/e67a790f87ec889e8b3ef2ed926f8e681944cfe7).
+Its complete tree and sole parent match the local reviewed commit; author,
+committer and message metadata differ because the GitHub connector cannot set
+all original metadata. The runtime build receipt remains on `b968aae`; it is
+not relabelled as a new build from the published commit. The connector was used
+after a stalled Git push was stopped. Three exact-head Actions succeeded,
+as recorded in [the CI receipt](evidence/p0-physical-linux-20261217/first-physical/sse16-github-ci.json);
+those jobs are separate from physical execution.
+
+| Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
+|---|---:|---:|---:|---|---|
+| 16, diagnostic SSE data moves | 121,310,389 | 29,274 | 13,416,798 | 8341.65 → 8502.47 s (160.82 s) | Raw `3`; unsupported F3 MOVQ load at RIP `0x4a8585` |
+
+The sample passes the captured memory-MOVD boundary, then retires 2,308 more
+guest instructions than sample 15. The next bytes are
+`f30f7e059bc4140031d2f30f7e0dc9`; the initial eight bytes encode
+`MOVQ xmm0,qword [RIP+0x14c49b]`. The saved runner memory field
+`0x5f4a64` is kept separately; it is not asserted to be this operand address.
+The new stop drives the next focused source change, not a claim that the
+remainder of SSE or BusyBox startup is complete.
+
+Guest serial is still 5,269 bytes and exactly matches sample 15, ending with
+`Run /init as init process`. There is no init-body marker, guest prompt,
+guest `uname` response or interactive-shell acceptance. The
+[complete sample archive](evidence/p0-physical-linux-20261217/first-physical/sample-16.tgz),
+[member index](evidence/p0-physical-linux-20261217/first-physical/sample-16-index.json),
+and [launcher](evidence/p0-physical-linux-20261217/first-physical/launch16.sh)
+preserve the actual attempt. The archive includes a directory and the input
+FIFO metadata; validation reads only regular members and never extracts or
+opens the FIFO.
+
+#### Display transport and failed capture are distinct evidence
+
+The host reports a 720×1280 `tegra_fb`, 32 bits per pixel, 2,880-byte stride,
+active `tty1`, bound framebuffer console and backlight brightness 150.
+A bounded host follower relays the actual guest serial log to `/dev/tty0`;
+its captured stderr is empty. These facts alone do not prove the panel's
+visible pixels. A `dd` attempt to read `/dev/fb0` returns `Operation not permitted`.
+The subsequent gzip is a 20-byte empty stream, not a screenshot. The exact
+`fb16-dd.log` is retained in the archive and the commands/results remain in
+the cumulative serial capture.
+
+The first archive command also fails because `tar -czf` cannot find `gzip`
+in the restricted host PATH. The valid export uses an explicit BusyBox
+tar-to-gzip pipeline and a fresh `sample-16-export1.tgz` path; the failed attempt
+is retained, not counted as another guest boot. The valid 9,922-byte archive
+has SHA256 `e1062d6104baa9d31b8101de1c94b29bbfce9a00f1da3f1e6eafa2cdf2591fd4`.
+
+A separate [read-only fbdev helper](../tools/p0/fbdev_read.c) queries the mode
+and attempts `mmap(PROT_READ, MAP_SHARED)` through `/dev/fb0`, with exclusive
+output files, bounded visible rows, page-aligned framebuffer admission, and
+layout rechecking. Its [source approval](evidence/p0-physical-linux-20261217/first-physical/fbdev-read-source-review.json)
+is independent of its future physical
+capture result. It changes no device permissions, framebuffer state or VT,
+and does not use `/dev/mem`. Neither helper preparation nor a memory capture
+alone proves panel illumination or a guest shell.
+
 ## Evidence and retained boundaries
 
 | Raw record | Bytes | SHA256 |
@@ -559,10 +635,12 @@ remain separate, unfinished milestones.
 | [sample-14.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-14.tgz) | 10,223 | `3a16aafd462991be7100e1f9bc96cf4c3c2248b81091d27cbed59f74dc141753` |
 | [first-physical-sample-15.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-15.serial) | 233,094 | `c8876dd888a1894ddf397c0a64ff456e64d1d90b19084a4b7976f1143dc150c2` |
 | [sample-15.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-15.tgz) | 9,906 | `c2a93e4ad035bf352057922e417df951082fc1d6c45e81567ed4f5dbbcb27ec9` |
+| [first-physical-sample-16.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-16.serial) | 266,288 | `78ac1c49f63bbb2c3adb2ff6244afe6844d61865c84b6f1d552cab30864e5604` |
+| [sample-16.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-16.tgz) | 9,922 | `e1062d6104baa9d31b8101de1c94b29bbfce9a00f1da3f1e6eafa2cdf2591fd4` |
 
 Captures are cumulative: 02 starts with the exact bytes of 01, and 06 starts
 with the exact bytes of 03; 07 starts with 06, 08 with 07, 09 with 08, 10
-with 09, 11 with 10, 12 with 11, 13 with 12, 14 with 13, and 15 with 14. The archives
+with 09, 11 with 10, 12 with 11, 13 with 12, 14 with 13, 15 with 14, and 16 with 15. The archives
 preserve individual sample files.
 Do not count earlier samples twice. Original CRLF and terminal control bytes
 are preserved; scoped Git attributes prevent newline conversion. The
@@ -622,7 +700,7 @@ PRs, unmerged at this observation:
   `p0/physical-linux-shell-20261217` → `integration/b130-ubuntu-20261217`,
   stacked on [#1656](https://github.com/Garyu-tt/skrillex/pull/1656).
 
-This report includes evidence through sample 15. Subsequent fixes or physical
+This report includes evidence through sample 16. Subsequent fixes or physical
 results extend it in a separate commit; they must
 not replace these Ubuntu-input observations or promote pending guest-boot
 criteria to success.

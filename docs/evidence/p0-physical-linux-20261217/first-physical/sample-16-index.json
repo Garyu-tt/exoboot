@@ -1,0 +1,99 @@
+{
+  "archive": "sample-16.tgz",
+  "archive_bytes": 9922,
+  "archive_sha256": "e1062d6104baa9d31b8101de1c94b29bbfce9a00f1da3f1e6eafa2cdf2591fd4",
+  "members": [
+    {
+      "name": "sample-16",
+      "type": "directory",
+      "bytes": 0,
+      "extracted": false
+    },
+    {
+      "name": "sample-16/raw-status",
+      "type": "regular",
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    {
+      "name": "sample-16/end",
+      "type": "regular",
+      "bytes": 17,
+      "sha256": "1f14da0e7383f8d147771c5fb2ed6ba459237cf5a045862a9bedeff9823e7fff"
+    },
+    {
+      "name": "sample-16/display-errors.log",
+      "type": "regular",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sample-16/display-pid",
+      "type": "regular",
+      "bytes": 5,
+      "sha256": "e9a663f3cb7de47d1544f49afd938ffb0a29ff6c96b2276c8de5ac57d33a79ad"
+    },
+    {
+      "name": "sample-16/runner.log",
+      "type": "regular",
+      "bytes": 49183,
+      "sha256": "d4649b1010291aefb9e7e11e0cc5ef0e1ed226631d0ef867b9e0291a8b3aa7e7"
+    },
+    {
+      "name": "sample-16/serial.log",
+      "type": "regular",
+      "bytes": 5269,
+      "sha256": "dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d"
+    },
+    {
+      "name": "sample-16/runner-pid",
+      "type": "regular",
+      "bytes": 5,
+      "sha256": "856254a0c26cb47c1120a29309de1798efffd28379a1dbe5f74bd6013c0b374b"
+    },
+    {
+      "name": "sample-16/start",
+      "type": "regular",
+      "bytes": 17,
+      "sha256": "066302065070b31a190dcdd077928906865fa03d77f89483ad4f75319a709464"
+    },
+    {
+      "name": "sample-16/command.txt",
+      "type": "regular",
+      "bytes": 326,
+      "sha256": "6bd9c2158e3a069f8737472f8b08822688d899e018036c807fee2b86c762b219"
+    },
+    {
+      "name": "sample-16/input",
+      "type": "fifo",
+      "bytes": 0,
+      "extracted": false,
+      "qualification": "Metadata retained; never opened or extracted during validation."
+    },
+    {
+      "name": "launch16-95a3.sh",
+      "type": "regular",
+      "bytes": 1528,
+      "sha256": "f7a165e7f104693a6126d1952c7264e9cd5f10beed98af1f044f9fa5faf073e3"
+    },
+    {
+      "name": "xfer-95a3-sse16/dd.log",
+      "type": "regular",
+      "bytes": 41,
+      "sha256": "65c97d1955bb43350eb46a93f17c31f6c7634aa980e73f47ccfaaf0aa4a2d8f7"
+    },
+    {
+      "name": "driver16.log",
+      "type": "regular",
+      "bytes": 107,
+      "sha256": "ebe27611f083acc6bcf99d5f5c6d8d574a1fbb813e51a3c175c5318609422b67"
+    },
+    {
+      "name": "fb16-dd.log",
+      "type": "regular",
+      "bytes": 38,
+      "sha256": "e924a631c073733f9d8dd99070d3685eeda28a22737490774c0577e23fc2abd9"
+    }
+  ],
+  "validation": "Unique relative members; regular files <=1MiB; directory and exactly one expected zero-byte FIFO metadata accepted. Regular bytes hashed in memory. No member extracted."
+}
