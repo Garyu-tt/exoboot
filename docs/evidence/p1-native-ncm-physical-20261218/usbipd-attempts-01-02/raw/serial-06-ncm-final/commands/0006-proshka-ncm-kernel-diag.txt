@@ -1,0 +1,1 @@
+B=/p0/busybox; printf '__NCM_KERNEL_DIAG__\n'; $B dmesg | $B tail -n 60; $B cat /sys/kernel/config/usb_gadget/exoboot-p0/functions/ncm.p1/qmult /sys/class/net/usb0/carrier /sys/class/net/usb0/operstate; $B ip neigh show dev usb0; printf '__NCM_KERNEL_DIAG_END__\n'

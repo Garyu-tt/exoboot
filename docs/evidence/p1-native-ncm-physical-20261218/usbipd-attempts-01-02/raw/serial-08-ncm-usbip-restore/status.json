@@ -1,0 +1,19 @@
+{
+  "started_utc": "2026-12-18T15:06:23.541307+00:00",
+  "phase": "stopped",
+  "received_bytes": 234,
+  "sent_bytes": 116,
+  "commands_sent": [
+    "0001-usbip-restore-proof.txt"
+  ],
+  "purpose": "physical ARM host USB console",
+  "connected_utc": "2026-12-18T15:06:23.554777+00:00",
+  "port": "COM3",
+  "vid": 2389,
+  "pid": 28704,
+  "serial_number": "NXV-2889FE3E-2FFA0E",
+  "location": "1-3:x.0",
+  "description": "\u0423\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432\u043e \u0441 \u043f\u043e\u0441\u043b\u0435\u0434\u043e\u0432\u0430\u0442\u0435\u043b\u044c\u043d\u044b\u043c \u0438\u043d\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u043e\u043c USB (COM3)",
+  "updated_utc": "2026-12-18T15:08:35.837202+00:00",
+  "ended_utc": "2026-12-18T15:08:35.947030+00:00"
+}

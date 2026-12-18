@@ -1,0 +1,19 @@
+{
+  "utc": "2026-12-18T15:09:01.454895+00:00",
+  "pid": 6944,
+  "argv": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "-u",
+    "root",
+    "--",
+    "python3",
+    "-B",
+    "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/serial_capture_guarded.py",
+    "--capture",
+    "07-ncm-wsl"
+  ],
+  "action": "capture",
+  "script_sha256": "d791831758d60043aa90f780cfeb816beee93dd1e2cb894458c30cab50ad0f87"
+}

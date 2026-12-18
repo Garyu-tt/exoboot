@@ -4,11 +4,13 @@ on:
     paths:
       - 'tools/p1/native-usb-ncm.sh'
       - 'tools/p1/test-native-usb-ncm.py'
+      - 'docs/evidence/p1-native-usb-ncm-configfs-20261218/offline-controls.tar.gz'
       - '.github/workflows/exoboot-native-usb-ncm.yml'
   pull_request:
     paths:
       - 'tools/p1/native-usb-ncm.sh'
       - 'tools/p1/test-native-usb-ncm.py'
+      - 'docs/evidence/p1-native-usb-ncm-configfs-20261218/offline-controls.tar.gz'
       - '.github/workflows/exoboot-native-usb-ncm.yml'
 permissions:
   contents: read

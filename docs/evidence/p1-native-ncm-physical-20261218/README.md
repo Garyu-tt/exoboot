@@ -1,5 +1,22 @@
 # Physical NCM enumeration and guard failure — 18 December 2026
 
+This file preserves the initial failed transaction below. Subsequent outcomes
+are separate immutable packets:
+
+- [Legacy recovery and fresh native NCM retention](recovery-retention-01/):
+  actual ACM-only restoration, original seal/inventory checks, then a fresh
+  serial challenge and Windows enumeration receipt.
+- [USBIP attempts01/02](usbipd-attempts-01-02/): the direct Windows data path
+  failed; the first alternate attachment failed a WSL lifetime precondition;
+  the second carried real traffic but rejected an empty acceptance receipt.
+  Both scoped USBIP attempts restored the original Windows USB/ACM state.
+- [Retained USBIP attempt03](usbipd-attempt-03/): actual host serial challenge,
+  matching network bytes and final owned-GUID/inventory acceptance.
+- [Independent review and verification](usbipd-review/): reviewed source
+  snapshots, offline controls and reproducible checks of the exported raw files.
+
+## Original failed transaction
+
 This is actual Switch/Windows evidence. It is not a successful completed NCM
 transaction or data transfer.
 

@@ -1,0 +1,5 @@
+printf '__USBIP_ACM_RESTORED_c40ff93aee6142d09e1d961dd49a4550__\n
+'; /p0/busybox cat /proc/sys/kernel/random/boot_id
+__USBIP_ACM_RESTORED_c40ff93aee6142d09e1d961dd49a4550__
+6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
+HOST-ARM64-p0# [6n

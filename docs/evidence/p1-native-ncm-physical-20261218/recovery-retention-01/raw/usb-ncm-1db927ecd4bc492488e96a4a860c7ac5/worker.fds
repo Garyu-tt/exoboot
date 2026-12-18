@@ -1,0 +1,6 @@
+total 0
+lr-x------    1 0        0               64 Dec 18 14:22 0 -> /dev/null
+l-wx------    1 0        0               64 Dec 18 14:22 1 -> /run/p0/usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/worker.fds
+lr-x------    1 0        0               64 Dec 18 14:22 10 -> /run/p0/usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/guard.sh
+l-wx------    1 0        0               64 Dec 18 14:22 11 -> /run/p0/usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/worker.log
+l-wx------    1 0        0               64 Dec 18 14:22 2 -> /run/p0/usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/worker.log

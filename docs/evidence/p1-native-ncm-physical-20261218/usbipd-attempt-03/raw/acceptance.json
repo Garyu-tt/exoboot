@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-18T15:15:57.067460+00:00",
+  "instance_id": "USB\\VID_0955&PID_7020\\NXV-2889FE3E-2FFA0E",
+  "nonce": "711267fac0fe43958a09317ec03d96b6",
+  "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+  "acm_verified": true,
+  "data_verified": true,
+  "serial_port": "/dev/ttyACM0",
+  "capture": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\serial-11-ncm-wsl",
+  "transport": "standard Linux cdc_ncm via WSL USBIP",
+  "transfer_bytes": 59283,
+  "transfer_sha256": "c55751e20d4328b0555efb19f3640ebf3e27c4fc0f64cf03d2dfdae00d4a87ab",
+  "serial_sha256": "372502373541f3887b61b5e4c8dcd78a45fb61e0d37e90a9d510eeea2a102de5"
+}

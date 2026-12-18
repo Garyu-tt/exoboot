@@ -1,0 +1,192 @@
+{
+  "schema": "p1-independent-ncm-physical-verification-v1",
+  "archive_bytes": 59283,
+  "archive_sha256": "c55751e20d4328b0555efb19f3640ebf3e27c4fc0f64cf03d2dfdae00d4a87ab",
+  "seal_checks": 34,
+  "checks": [
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/recovery-v1/recovery.manifest",
+      "file": "recovery.sh",
+      "sha256": "62e59a14422efbbd8363968dfca4a9091d60121976359ebe5bbf4a78be56898b"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/recovery-v1/recovery.manifest",
+      "file": "expected.snapshot",
+      "sha256": "83214471a47310645f0d091982e0d6b4cd6cb8be0bacbf4fc335072590b93feb"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/recovery-v1/recovery.manifest",
+      "file": "link.inode",
+      "sha256": "19a069202c34ba9c43125efe35f458dc3ce5d0417949f0eb13abeb573e925e55"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/recovery-v1/recovery.manifest",
+      "file": "link.target",
+      "sha256": "289ca6a9e6dd8776efe9cfb4769bbcf726688592b0719ae4c5ca71cc4e47989d"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/recovery-v1/recovery.manifest",
+      "file": "old.function.inode",
+      "sha256": "62c4dabbc2eec998f9f69385df2f8ec820bf67636b421faf7fd00bfed3ed9a8e"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/recovery-v1/recovery.manifest",
+      "file": "old.interface",
+      "sha256": "42f6660a6ac998870951788486aa16b0a73115cf103fb77d3919905724a6b67d"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/recovery-v1/recovery.manifest",
+      "file": "old.request.dev-mac",
+      "sha256": "d8a3ab460ac29b3ed54bb6c3d34b7eeb0a5c60319032053909fc0764ccee1331"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/recovery-v1/recovery.manifest",
+      "file": "old.request.host-mac",
+      "sha256": "0085748cde09c7b1b293cc1f776e0353a247315242bb5a988a2003c85f230e35"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/recovery-v1/recovery.manifest",
+      "file": "old.request.sha",
+      "sha256": "83214471a47310645f0d091982e0d6b4cd6cb8be0bacbf4fc335072590b93feb"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/recovery-v1/recovery.manifest",
+      "file": "old.state",
+      "sha256": "66353425bff55d3e6b7cd6b2a96d88d73db93b62bad30cdfe8d7ec936481d970"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/recovery-v1/recovery.manifest",
+      "file": "old.worker.end.uptime",
+      "sha256": "4aeccfd52b7edb9cfd1c98ade921c9a18157baa2a825ad914159260e3dc9e62c"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/recovery-v1/recovery.manifest",
+      "file": "old.worker.pid",
+      "sha256": "3680137ea3c2d9e72749a8fcb1fe082bcbb482052b027ce40d59be1eb9ec5a2a"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/recovery-v1/recovery.manifest",
+      "file": "old.worker.result-reason",
+      "sha256": "1938b931fbe1d3d395ea6cb302101025c42faa868da69c1af12cd2a132a62752"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/recovery-v1/recovery.manifest",
+      "file": "old.worker.stat",
+      "sha256": "99d8da6cfd5832ca0fffbfe8ecc74a8421f99e45096138bef1fd837882034277"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/snapshot.manifest",
+      "file": "guard.sh",
+      "sha256": "c92702945feedde7967b80dd49d3fa28c97e716848afe980689df0b71ac49a36"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/snapshot.manifest",
+      "file": "owner.boot",
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/snapshot.manifest",
+      "file": "owner.pid",
+      "sha256": "f4d4460d773329b1b0b63a971f67b178730d23a402f012a1e6c4eb119e023d7a"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/snapshot.manifest",
+      "file": "owner.start",
+      "sha256": "81da65fb45fd49276c06c812669789fdb809ae35f310a05573637a02223d2044"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/snapshot.manifest",
+      "file": "owner.stat",
+      "sha256": "17db92314852faa45996d6a07befae573667b6bf6a815c5059af817e2d0b5be1"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/snapshot.manifest",
+      "file": "captured.uptime",
+      "sha256": "078f86d8aaf9db105735f89b6f6ccc3e9b42d07a122239648a835205f8eed2a9"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/snapshot.manifest",
+      "file": "gadget.before.tsv",
+      "sha256": "939fda51b62851da617aede0fca68580a7f7eae60f6167d2997c9506f517ce86"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/snapshot.manifest",
+      "file": "before.udc",
+      "sha256": "ca52de33e8f6a11618a34d5082ca60315c7575fdb2647abea9eff5e7e1f6a953"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/snapshot.manifest",
+      "file": "sample-status.sha",
+      "sha256": "cfe8efbd9fe78b9133eb9074105e212ac9fe727a87acaaa9ab730283ae538ede"
+    },
+    {
+      "manifest": "usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/snapshot.manifest",
+      "file": "sample-argv.sha",
+      "sha256": "c8fd8585bbb28e47cdc37a1673acc87c9338688ff697a3e4344d186913ff9384"
+    },
+    {
+      "manifest": "usb-ncm-d5f8bdd5dd7943a8b7e65b6c1df7424e/snapshot.manifest",
+      "file": "guard.sh",
+      "sha256": "62e59a14422efbbd8363968dfca4a9091d60121976359ebe5bbf4a78be56898b"
+    },
+    {
+      "manifest": "usb-ncm-d5f8bdd5dd7943a8b7e65b6c1df7424e/snapshot.manifest",
+      "file": "owner.boot",
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    {
+      "manifest": "usb-ncm-d5f8bdd5dd7943a8b7e65b6c1df7424e/snapshot.manifest",
+      "file": "owner.pid",
+      "sha256": "f4d4460d773329b1b0b63a971f67b178730d23a402f012a1e6c4eb119e023d7a"
+    },
+    {
+      "manifest": "usb-ncm-d5f8bdd5dd7943a8b7e65b6c1df7424e/snapshot.manifest",
+      "file": "owner.start",
+      "sha256": "81da65fb45fd49276c06c812669789fdb809ae35f310a05573637a02223d2044"
+    },
+    {
+      "manifest": "usb-ncm-d5f8bdd5dd7943a8b7e65b6c1df7424e/snapshot.manifest",
+      "file": "owner.stat",
+      "sha256": "17db92314852faa45996d6a07befae573667b6bf6a815c5059af817e2d0b5be1"
+    },
+    {
+      "manifest": "usb-ncm-d5f8bdd5dd7943a8b7e65b6c1df7424e/snapshot.manifest",
+      "file": "captured.uptime",
+      "sha256": "18c66dbcfe0195105098df8b0be5da0f0b75d0c82b2e6ba0ad3c7476aefaebd5"
+    },
+    {
+      "manifest": "usb-ncm-d5f8bdd5dd7943a8b7e65b6c1df7424e/snapshot.manifest",
+      "file": "gadget.before.tsv",
+      "sha256": "939fda51b62851da617aede0fca68580a7f7eae60f6167d2997c9506f517ce86"
+    },
+    {
+      "manifest": "usb-ncm-d5f8bdd5dd7943a8b7e65b6c1df7424e/snapshot.manifest",
+      "file": "before.udc",
+      "sha256": "ca52de33e8f6a11618a34d5082ca60315c7575fdb2647abea9eff5e7e1f6a953"
+    },
+    {
+      "manifest": "usb-ncm-d5f8bdd5dd7943a8b7e65b6c1df7424e/snapshot.manifest",
+      "file": "sample-status.sha",
+      "sha256": "cfe8efbd9fe78b9133eb9074105e212ac9fe727a87acaaa9ab730283ae538ede"
+    },
+    {
+      "manifest": "usb-ncm-d5f8bdd5dd7943a8b7e65b6c1df7424e/snapshot.manifest",
+      "file": "sample-argv.sha",
+      "sha256": "c8fd8585bbb28e47cdc37a1673acc87c9338688ff697a3e4344d186913ff9384"
+    }
+  ],
+  "legacy_snapshot_sha256": "f9cea0601b5b4a2b5ee957c1497498362aeca2a0f96af8212747dd26feacd3ce",
+  "legacy_state": "rolled-back",
+  "legacy_recovery_result": "verified-acm-only",
+  "legacy_original_inventory_restored": true,
+  "fresh_state": "retained",
+  "fresh_original_inventory_unchanged": true,
+  "fresh_helper_sha256": "62e59a14422efbbd8363968dfca4a9091d60121976359ebe5bbf4a78be56898b",
+  "fresh_confirmation_tty": "/dev/ttyGS0",
+  "fresh_nonce": "9401597c13a84e3eab5475630e1d9455",
+  "windows_receipt_bytes": 6496,
+  "windows_receipt_sha256": "4f3b67999dcb1beb4decd68b174be8d11adb2ada027b203bd8f2591ecafcb83b",
+  "link_target": "../../../../usb_gadget/exoboot-p0/functions/ncm.p1",
+  "link_identity": "15:36184",
+  "data_path_success_not_inferred": true
+}

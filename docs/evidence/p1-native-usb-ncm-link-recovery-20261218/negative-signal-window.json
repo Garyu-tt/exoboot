@@ -1,0 +1,7 @@
+{
+  "helper_sha256": "7214798186b286647993b11da9855ab1a312b0dc2aa4c699acd52c6122e1fc2c",
+  "case": "term-between-link-create-and-identity-record",
+  "returncode": 1,
+  "elapsed_seconds": 4.4826711650002835,
+  "expected_failure": true
+}

@@ -1,0 +1,10 @@
+{
+  "path": "serial-06-ncm-final/received.bin",
+  "bytes": 97202,
+  "sha256": "e8e994e262974977c5ad8c8ec7603d097e4cf0884ac1add1873ad52683920856",
+  "read_only_chunk_offsets": [
+    0,
+    40000,
+    80000
+  ]
+}

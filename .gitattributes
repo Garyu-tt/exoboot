@@ -1,0 +1,8 @@
+# Preserve authenticated physical receipts, including UART CR/LF and kernel whitespace.
+docs/evidence/p1-native-ncm-physical-20261218/recovery-retention-01/raw/** -text -whitespace
+docs/evidence/p1-native-ncm-physical-20261218/recovery-retention-01/windows-enumeration.json -text -whitespace
+docs/evidence/p1-native-ncm-physical-20261218/usbipd-attempt-03/raw/** -text -whitespace
+docs/evidence/p1-native-ncm-physical-20261218/usbipd-attempts-01-02/raw/** -text -whitespace
+docs/evidence/p1-native-ncm-physical-20261218/**/received.bin binary
+docs/evidence/p1-native-ncm-physical-20261218/**/transmitted.bin binary
+docs/evidence/p1-native-ncm-physical-20261218/**/serial-proof.bin binary

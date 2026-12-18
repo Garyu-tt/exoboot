@@ -1,0 +1,241 @@
+{
+  "source": "Saved laptop evidence only; read via ReadAllBytes, no USB/COM/WSL/network action. serial06 received.bin exported separately in bounded chunks.",
+  "device_id": "dev_whuCadpo5GPcDxNy",
+  "files": [
+    {
+      "path": "serial-06-ncm-final/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "serial-06-ncm-final/launch.json",
+      "bytes": 112,
+      "sha256": "4854f8ad9cec969083bee16dbc9b7d2a6b03a3cce18a9dc2c84dadc95b911a24"
+    },
+    {
+      "path": "serial-06-ncm-final/purpose.txt",
+      "bytes": 73,
+      "sha256": "83d106ff467128a3662ca0967cc56cd1e9f2a9b5f65ebe3064e7ce3fcb4a9c08"
+    },
+    {
+      "path": "serial-06-ncm-final/status.json",
+      "bytes": 1199,
+      "sha256": "79c5ab302740b49f20a73d37b2091b8246f33b7822dbb366d2a343032ba712bc"
+    },
+    {
+      "path": "serial-06-ncm-final/stop",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "serial-06-ncm-final/transmitted.bin",
+      "bytes": 3309,
+      "sha256": "51692683fa3678d79152222f0bc5c699dd5148d43894a87bde6f0956b1f92a8b"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0001-proshka-ncm-final-state.sent.json",
+      "bytes": 232,
+      "sha256": "f82098c8e5d2989544cb3d168d512bba925267088d6c4a36c9d97bfa2fc89172"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0001-proshka-ncm-final-state.txt",
+      "bytes": 257,
+      "sha256": "347f6f01ce69dbf0a94e9cf03ee80fe42e698b84ad7ca2996997e8ded953e516"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0002-proshka-ncm-final-confirm.sent.json",
+      "bytes": 232,
+      "sha256": "5c915608447db5a6f42ef62b123cbbeb4e23140444bd6a6c7dc1c54dd15fc54c"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0002-proshka-ncm-final-confirm.txt",
+      "bytes": 251,
+      "sha256": "a593c721e40cc2bfb00135132d50fdb579b81c3f50948f37a288c9832b96f1a9"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0003-proshka-ncm-final-verify.sent.json",
+      "bytes": 232,
+      "sha256": "84674203874848512bd7854444b8e8cb976859081e4d37e6168fcda62ddda242"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0003-proshka-ncm-final-verify.txt",
+      "bytes": 344,
+      "sha256": "7f9e1c4066230443392649549da9f57f4ccd95bfe306089a52180499eb5f9899"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0004-proshka-ncm-ipv4.sent.json",
+      "bytes": 232,
+      "sha256": "3b371c3364759cac49b26ca369a637ade1d2a22414ab7283536844807eb04901"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0004-proshka-ncm-ipv4.txt",
+      "bytes": 320,
+      "sha256": "2f643ea77759fdddcb6af8eee61db015a502270c4206ee1825a627ee78443a43"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0005-proshka-ncm-link-diag.sent.json",
+      "bytes": 232,
+      "sha256": "7d407083bfba86d61017e21e692da02d327370972724f2f01035aa96922089c5"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0005-proshka-ncm-link-diag.txt",
+      "bytes": 331,
+      "sha256": "6882c66fa5865c6cd43d5c15933a353524b688b08c87daedfe5b74955c7a5372"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0006-proshka-ncm-kernel-diag.sent.json",
+      "bytes": 232,
+      "sha256": "de8bef09bb7be8e545abf791e377b9101257b59dcaa0aca2db6db8045d3ec3e6"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0006-proshka-ncm-kernel-diag.txt",
+      "bytes": 265,
+      "sha256": "564dfc0a5207cd69186a2a6ccfe4da277d9e0bccc4ee8e2e88087ddacd8c4d8f"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0007-proshka-ncm-caps.sent.json",
+      "bytes": 232,
+      "sha256": "cc265da1a3f35be258be0f24bb9f788188153ded305b316460b8b324e48f2824"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0007-proshka-ncm-caps.txt",
+      "bytes": 228,
+      "sha256": "b650388f12e293e4d9c3f41cc411b052ad46337a233292ad36128001e8f04723"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0008-proshka-ncm-evidence.sent.json",
+      "bytes": 232,
+      "sha256": "72d2f8b27abf316444a47a3eea98ecd44cd2bc6f3898390880e5bde2e2c8996b"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0008-proshka-ncm-evidence.txt",
+      "bytes": 446,
+      "sha256": "e24fb9d4c87907cceb574cee81ee151e2f09c7d058913f61d3204e5329e0c8e9"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0009-proshka-ncm-evidence-finish.sent.json",
+      "bytes": 232,
+      "sha256": "1242d99aee5c2c0d4bc12bbf66c34a36484bdd0ec022f7888eea7ca50612ca10"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0009-proshka-ncm-evidence-finish.txt",
+      "bytes": 532,
+      "sha256": "cd7aec1d5b2d9725c20813822cf644177a981635f7a0f563928ddf73e940d808"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0010-proshka-ncm-archive-export.sent.json",
+      "bytes": 232,
+      "sha256": "9869cbb4101be6d58bbc633e6dca83c8f4b689f8ad9f2c49b1f8de7d02bd1059"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0010-proshka-ncm-archive-export.txt",
+      "bytes": 138,
+      "sha256": "92c6ab31bc64af63cabd1b8cee7ee2cf541d92b9474c538e7d2f698883ebdc72"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0011-proshka-s31-prestage-files.sent.json",
+      "bytes": 232,
+      "sha256": "098738f022379890b87340da8acb0abdbafc5f550f1f1864d4fd3d1495a859fc"
+    },
+    {
+      "path": "serial-06-ncm-final/commands/0011-proshka-s31-prestage-files.txt",
+      "bytes": 197,
+      "sha256": "5efbc74135ec8a734df8954c4aeabc23e3922c753bd50b97074d776b8fa53bd6"
+    },
+    {
+      "path": "serial-08-ncm-usbip-restore/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "serial-08-ncm-usbip-restore/launch.json",
+      "bytes": 155,
+      "sha256": "3cfafd2e2a97e2c3a1987128f2ddcb0905e289663b10a9e96a7abd670cf9bdef"
+    },
+    {
+      "path": "serial-08-ncm-usbip-restore/received.bin",
+      "bytes": 234,
+      "sha256": "28d03c7c6a0063201e19cdbbce3d6e1995424fece813c8ef241228ea00a9d2ad"
+    },
+    {
+      "path": "serial-08-ncm-usbip-restore/status.json",
+      "bytes": 788,
+      "sha256": "eff18dc51e7a81dd2fe542a1e899390094ddce108caedfc66ce0a4254fe682f7"
+    },
+    {
+      "path": "serial-08-ncm-usbip-restore/stop",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "serial-08-ncm-usbip-restore/transmitted.bin",
+      "bytes": 116,
+      "sha256": "29d74bba6d614f3cd139d3097bedae052850b1ed8d5e8affdb2c0a5e9ca23ce7"
+    },
+    {
+      "path": "serial-08-ncm-usbip-restore/commands/0001-usbip-restore-proof.sent.json",
+      "bytes": 232,
+      "sha256": "2986971c7485a4194584e0a85e9057bbd7e09ecb576d1c05da838dec2f6daaed"
+    },
+    {
+      "path": "serial-08-ncm-usbip-restore/commands/0001-usbip-restore-proof.txt",
+      "bytes": 116,
+      "sha256": "29d74bba6d614f3cd139d3097bedae052850b1ed8d5e8affdb2c0a5e9ca23ce7"
+    },
+    {
+      "path": "serial-07-ncm-wsl/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "serial-07-ncm-wsl/launch.json",
+      "bytes": 447,
+      "sha256": "08bee263dce672aabc2d51e867f7c69746a312f47d31c74b4299d7ea56183670"
+    },
+    {
+      "path": "serial-07-ncm-wsl/received.bin",
+      "bytes": 2300,
+      "sha256": "4eb8d5a86b4d33380d55e0a2a64fa00eb7a190d06c1c690195bb74809aaf4b9b"
+    },
+    {
+      "path": "serial-07-ncm-wsl/status.json",
+      "bytes": 824,
+      "sha256": "12527ba2b3cf48cf48695a56dd1a0cf78ee02bc3358e4ba77aecd931c88dec98"
+    },
+    {
+      "path": "serial-07-ncm-wsl/transmitted.bin",
+      "bytes": 662,
+      "sha256": "a6f379d32fcffa36cce60107f80d968167169ca67ce7f55f23e9b32c2233c28c"
+    },
+    {
+      "path": "serial-07-ncm-wsl/commands/0001-proshka-wsl-network-proof.sent.json",
+      "bytes": 225,
+      "sha256": "9cedda605b0cc71bab514a4f433a6598b439cb97969adb28856661abf9405601"
+    },
+    {
+      "path": "serial-07-ncm-wsl/commands/0001-proshka-wsl-network-proof.txt",
+      "bytes": 316,
+      "sha256": "15b2f59a00d306c1a5cfb0fa5ebcf5e0e4a519770a156a51c6b05f137751f0d9"
+    },
+    {
+      "path": "serial-07-ncm-wsl/commands/0002-proshka-httpd-cap.sent.json",
+      "bytes": 224,
+      "sha256": "3fd3ee7188c818c182cb630629fd53de4e529d77d29558b382851a0cc408afc2"
+    },
+    {
+      "path": "serial-07-ncm-wsl/commands/0002-proshka-httpd-cap.txt",
+      "bytes": 89,
+      "sha256": "a63bd1fd8a2670d2a41f490c5268690a51c3e54a3b082fb2a95a6e163edd1603"
+    },
+    {
+      "path": "serial-07-ncm-wsl/commands/0003-proshka-network-file-proof.sent.json",
+      "bytes": 225,
+      "sha256": "9f7b9bfe1d002a0af2459c01517772141f2c3453f456627f41453031037c5787"
+    },
+    {
+      "path": "serial-07-ncm-wsl/commands/0003-proshka-network-file-proof.txt",
+      "bytes": 257,
+      "sha256": "1af70ea2340c6a8068203accfc3dd75a8497aa79ac634bb1f5cb2b22b85e60fd"
+    }
+  ]
+}

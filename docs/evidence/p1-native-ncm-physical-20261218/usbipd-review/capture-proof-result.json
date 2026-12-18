@@ -1,0 +1,49 @@
+{
+  "schema": "p1-usbipd-capture-proof-controls-v1",
+  "helper_sha256": "3b935a7b7ab7bb106616d48d1d70ff26ef9461b2c7a05140f92fbad7a21c1491",
+  "capture_sha256": "ef420c50a3ab976d079f577e66008a8dc9d5e8a9e34c59fcfe6ff9a9b08b4316",
+  "subprocesses_invoked": false,
+  "serial_or_usb_opened": false,
+  "cases": [
+    {
+      "case": "real-shaped-response",
+      "passed": true,
+      "accepted": true,
+      "error": null,
+      "fake_spawns": 1,
+      "virtual_elapsed": 0.0
+    },
+    {
+      "case": "echo-only",
+      "passed": true,
+      "accepted": false,
+      "error": "ACM restoration live challenge deadline expired",
+      "fake_spawns": 1,
+      "virtual_elapsed": 130.0
+    },
+    {
+      "case": "wrong-boot",
+      "passed": true,
+      "accepted": false,
+      "error": "ACM restoration live challenge deadline expired",
+      "fake_spawns": 1,
+      "virtual_elapsed": 130.0
+    },
+    {
+      "case": "wrong-serial",
+      "passed": true,
+      "accepted": false,
+      "error": "Recovered ACM physical identity mismatch",
+      "fake_spawns": 1,
+      "virtual_elapsed": 0.0
+    },
+    {
+      "case": "changed-script",
+      "passed": true,
+      "accepted": false,
+      "error": "ACM recovery script identity changed",
+      "fake_spawns": 0,
+      "virtual_elapsed": 0.0
+    }
+  ]
+}

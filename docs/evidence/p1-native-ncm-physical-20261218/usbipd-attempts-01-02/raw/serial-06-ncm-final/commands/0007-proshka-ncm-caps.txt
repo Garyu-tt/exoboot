@@ -1,0 +1,1 @@
+B=/p0/busybox; printf '__NCM_CAPS__\n'; $B uname -a; $B zcat /proc/config.gz | $B grep -E '^CONFIG_USB_(CONFIGFS|F_|NET_CDC)|^CONFIG_PPP'; $B ls -l /sys/kernel/config/usb_gadget/exoboot-p0/functions; printf '__NCM_CAPS_END__\n'

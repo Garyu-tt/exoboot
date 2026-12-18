@@ -1,0 +1,8 @@
+total 0
+lrwxrwxrwx    1 0        0                0 Oct  2  2000 bond0 -> ../../devices/virtual/net/bond0
+-rw-r--r--    1 0        0             4096 Oct  2  2000 bonding_masters
+lrwxrwxrwx    1 0        0                0 Oct  2  2000 dummy0 -> ../../devices/virtual/net/dummy0
+lrwxrwxrwx    1 0        0                0 Oct  2  2000 lo -> ../../devices/virtual/net/lo
+lrwxrwxrwx    1 0        0                0 Oct  2  2000 sit0 -> ../../devices/virtual/net/sit0
+lrwxrwxrwx    1 0        0                0 Oct  2  2000 tunl0 -> ../../devices/virtual/net/tunl0
+lrwxrwxrwx    1 0        0                0 Dec 18 06:41 wlan0 -> ../../devices/1003000.pcie/pci0000:00/0000:00:02.0/0000:01:00.0/net/wlan0

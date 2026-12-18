@@ -1,0 +1,154 @@
+{
+  "source": "accept_usbipd_transport_reviewed.py",
+  "source_sha256": "3195dfa20b4b4018cc7d25702f9f6bc211de267c546399edcc4d4a486735bb67",
+  "hardware_invocations": 0,
+  "tests": 25,
+  "passed": 25,
+  "cases": [
+    {
+      "case": "positive-crlf-exact-proof",
+      "passed": true,
+      "acceptance_sha256": "69809bfcde6089bffeadb4e323f6c3583e82cfc163378ad40e7103f95d4ad7fa"
+    },
+    {
+      "case": "wrong-guard-phase",
+      "passed": true,
+      "error": "ValueError('USBIP guard is not waiting for this proof')",
+      "retain_exists": false
+    },
+    {
+      "case": "wrong-guard-nonce",
+      "passed": true,
+      "error": "ValueError('USBIP guard is not waiting for this proof')",
+      "retain_exists": false
+    },
+    {
+      "case": "wrong-capture-phase",
+      "passed": true,
+      "error": "ValueError('Expected live WSL ACM owner not present')",
+      "retain_exists": false
+    },
+    {
+      "case": "wrong-capture-serial_number",
+      "passed": true,
+      "error": "ValueError('Expected live WSL ACM owner not present')",
+      "retain_exists": false
+    },
+    {
+      "case": "wrong-capture-port",
+      "passed": true,
+      "error": "ValueError('Expected live WSL ACM owner not present')",
+      "retain_exists": false
+    },
+    {
+      "case": "stale-capture",
+      "passed": true,
+      "error": "ValueError('Expected live WSL ACM owner not present')",
+      "retain_exists": false
+    },
+    {
+      "case": "future-capture",
+      "passed": true,
+      "error": "ValueError('Expected live WSL ACM owner not present')",
+      "retain_exists": false
+    },
+    {
+      "case": "command-echo-only",
+      "passed": true,
+      "error": "ValueError('Missing actual serial challenge and original boot ID')",
+      "retain_exists": false
+    },
+    {
+      "case": "wrong-proof-nonce",
+      "passed": true,
+      "error": "ValueError('Missing actual serial challenge and original boot ID')",
+      "retain_exists": false
+    },
+    {
+      "case": "wrong-proof-boot",
+      "passed": true,
+      "error": "ValueError('Missing actual serial challenge and original boot ID')",
+      "retain_exists": false
+    },
+    {
+      "case": "same-length-network-corruption",
+      "passed": true,
+      "error": "ValueError('Network byte count or expected digest differs')",
+      "retain_exists": false
+    },
+    {
+      "case": "short-network",
+      "passed": true,
+      "error": "ValueError('Network byte count or expected digest differs')",
+      "retain_exists": false
+    },
+    {
+      "case": "malformed-status-json",
+      "passed": true,
+      "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')",
+      "retain_exists": false
+    },
+    {
+      "case": "missing-received-file",
+      "passed": true,
+      "error": "FileNotFoundError(2, 'No such file or directory')",
+      "retain_exists": false
+    },
+    {
+      "case": "prior-serial-proof.bin",
+      "passed": true,
+      "error": "ValueError('Acceptance files already exist; do not reuse attempt')",
+      "retain_exists": false
+    },
+    {
+      "case": "prior-acceptance.json",
+      "passed": true,
+      "error": "ValueError('Acceptance files already exist; do not reuse attempt')",
+      "retain_exists": false
+    },
+    {
+      "case": "prior-retain-preserved",
+      "passed": true
+    },
+    {
+      "case": "fsync-failure-publication-1",
+      "passed": true,
+      "error": "OSError('injected I/O refusal')",
+      "retain_exists": false
+    },
+    {
+      "case": "fsync-failure-publication-2",
+      "passed": true,
+      "error": "OSError('injected I/O refusal')",
+      "retain_exists": false
+    },
+    {
+      "case": "fsync-failure-publication-3",
+      "passed": true,
+      "error": "OSError('injected I/O refusal')",
+      "retain_exists": false
+    },
+    {
+      "case": "link-failure-publication-1",
+      "passed": true,
+      "error": "OSError('injected I/O refusal')",
+      "retain_exists": false
+    },
+    {
+      "case": "link-failure-publication-2",
+      "passed": true,
+      "error": "OSError('injected I/O refusal')",
+      "retain_exists": false
+    },
+    {
+      "case": "link-failure-publication-3",
+      "passed": true,
+      "error": "OSError('injected I/O refusal')",
+      "retain_exists": false
+    },
+    {
+      "case": "publish-no-clobber-race",
+      "passed": true
+    }
+  ]
+}

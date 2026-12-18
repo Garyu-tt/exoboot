@@ -1,0 +1,9 @@
+{
+  "schema": "p1-ncm-normalized-link-negative-v1",
+  "old_helper_sha256": "c92702945feedde7967b80dd49d3fa28c97e716848afe980689df0b71ac49a36",
+  "case": "timeout-exact-restore",
+  "returncode": 1,
+  "elapsed_seconds": 3.831994223000038,
+  "expected_failure": true,
+  "physical_usb_exercised": false
+}

@@ -1,0 +1,94 @@
+{
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2302,
+      "sha256": "d404614f5569731433505130ffad7a74a42c055c3907345fd6b2ed3ea73853f9"
+    },
+    {
+      "path": "REVIEW.md",
+      "bytes": 4766,
+      "sha256": "556bab220cc47bab40a2bc0fbc552e54898ed9172acec76305648c2393aca99f"
+    },
+    {
+      "path": "acceptance/README.md",
+      "bytes": 1942,
+      "sha256": "9bfe18a8576e0bcd0b56b6408b10d6766f621dfe1859602d3f8c63257eec957a"
+    },
+    {
+      "path": "acceptance/accept_usbipd_transport_reviewed.py",
+      "bytes": 3530,
+      "sha256": "3195dfa20b4b4018cc7d25702f9f6bc211de267c546399edcc4d4a486735bb67"
+    },
+    {
+      "path": "acceptance/acceptance-control-result.json",
+      "bytes": 4341,
+      "sha256": "0cbf0808d0c3224c5862d60bf4473179554fa4aa19797ab0d7e0f2e9b2f21500"
+    },
+    {
+      "path": "acceptance/acceptance_controls.py",
+      "bytes": 8151,
+      "sha256": "41c5395305c18a3e9382865efbcd25d4f26930dd349fcaffdef69dbc9479498a"
+    },
+    {
+      "path": "artifact-hashes.json",
+      "bytes": 1652,
+      "sha256": "d85b68ac2806945774fe129883e11e4f9cec63f3f87884e33ae3c6ea321575d2"
+    },
+    {
+      "path": "capture-proof-result.json",
+      "bytes": 1302,
+      "sha256": "50bafc90168110142ee14402633deefcaad6f3df56e96b1c15c0158f264e305f"
+    },
+    {
+      "path": "capture_proof_controls.py",
+      "bytes": 3648,
+      "sha256": "b2a1d16fb3e404c069318ea8306fc204ae41fabfbd313f1f1bfbcb75f74252fb"
+    },
+    {
+      "path": "final-review-result.json",
+      "bytes": 2752,
+      "sha256": "9fae30d5f5b210a3d5c5d783cd3b74df1609b05bc4561f0b1aca4614f4055d5b"
+    },
+    {
+      "path": "guarded_usbipd_before.py",
+      "bytes": 15534,
+      "sha256": "2ac883d96b00a51ceb7c9b945a1d031721881cb35a058d73babafdd229f98b0b"
+    },
+    {
+      "path": "guarded_usbipd_final.py",
+      "bytes": 16055,
+      "sha256": "3b935a7b7ab7bb106616d48d1d70ff26ef9461b2c7a05140f92fbad7a21c1491"
+    },
+    {
+      "path": "ncm-physical-verification.json",
+      "bytes": 8201,
+      "sha256": "25430dcd17be9820e9553cf0bc6f6535c446c5e46758c1f5bd53f27f1b194905"
+    },
+    {
+      "path": "physical-transport-verification.json",
+      "bytes": 20718,
+      "sha256": "dd5beb55e3b0db2ff6cb732fb42359db373b645a312428f680bb91ee6eb25462"
+    },
+    {
+      "path": "review_controls.py",
+      "bytes": 7508,
+      "sha256": "3a3422b53652a4c861f252536e43324626644449d5ea395401d76eab20c7e9f1"
+    },
+    {
+      "path": "revised-review-result.json",
+      "bytes": 2632,
+      "sha256": "f134a8ed47a01012a6338fc7ca86aa94ea2e233d7dc72231b4f0a20a274a4d20"
+    },
+    {
+      "path": "serial_capture_final.py",
+      "bytes": 5979,
+      "sha256": "ef420c50a3ab976d079f577e66008a8dc9d5e8a9e34c59fcfe6ff9a9b08b4316"
+    },
+    {
+      "path": "verify_saved_evidence.py",
+      "bytes": 7987,
+      "sha256": "cba5d7509982aac90d5c596031b90a01a65e90ac42e93ab500a680d3a9aaf6c1"
+    }
+  ]
+}

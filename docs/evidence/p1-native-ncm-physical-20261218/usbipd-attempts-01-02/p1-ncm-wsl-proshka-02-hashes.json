@@ -1,0 +1,76 @@
+{
+  "source": "Saved laptop evidence only; read via ReadAllBytes, no USB/COM/WSL/network action. Network archive bytes deduplicated against independently matching laptop length and digest.",
+  "device_id": "dev_whuCadpo5GPcDxNy",
+  "files": [
+    {
+      "path": "p1-ncm-wsl-proshka-02/acceptance.json",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-02/acm-restored.json",
+      "bytes": 348,
+      "sha256": "50993deee05b362947bf7361c30ccf6c4dbf6aed51aca62757e506e2e654577c"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-02/attached.json",
+      "bytes": 2082,
+      "sha256": "5c58efec21687959bbc048c1c7faf35323fbaadc6718998d69e01ecdd7fe344a"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-02/before.json",
+      "bytes": 1822,
+      "sha256": "917b04f7532ae68e81053f7623b3413011066fa367bf12aa7fa2ae5e68240142"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-02/bound.json",
+      "bytes": 2087,
+      "sha256": "f7d37494aa951dc5ef27ce878971913648eed61a5b46c24f854ec5f0e2d3a436"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-02/commands.jsonl",
+      "bytes": 16486,
+      "sha256": "467c57c75b4a0d9d27c7fdf92389eda17f593f7e721fb58e031beaf69f451f72"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-02/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-02/network-proof.tgz",
+      "bytes": 59283,
+      "sha256": "c55751e20d4328b0555efb19f3640ebf3e27c4fc0f64cf03d2dfdae00d4a87ab"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-02/plan.json",
+      "bytes": 1785,
+      "sha256": "60999fa7d139c9a29a10518dfac588fb8fa0c51b613d7238c5115ed6856c25ae"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-02/restored.json",
+      "bytes": 1997,
+      "sha256": "b540600291b69d7f55ef742104e71e316ef1636818d0b5cf2bac4da1010dd089"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-02/retain.json",
+      "bytes": 144,
+      "sha256": "d33f43b424f8c3363bbf9ae9d21c4c21d9e43e3692fc3b420b51a2fcafd57df9"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-02/single-use",
+      "bytes": 32,
+      "sha256": "19c0c1b5fc29ddc60236c1db8f9da9ff7b3322d6cc4ac360bc2690faa3c82841"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-02/status.json",
+      "bytes": 281,
+      "sha256": "6823426cfdf19a838385dc413e0146fc14fb3787221af489b6669d2cb702379f"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-02/supervisor.json",
+      "bytes": 75,
+      "sha256": "918ea3eea15e964f6187b14e3ceed4e1fb05488cab65557974f39d128e6c98b5"
+    }
+  ]
+}

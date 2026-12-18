@@ -1,0 +1,1 @@
+B=/p0/busybox; printf '__WSL_NCM_SERIAL_PROOF_0cc2c3c63f2246af8912e28cbdd532d5__\n'; $B cat /proc/sys/kernel/random/boot_id; $B ip -4 addr show dev usb0; $B cat /sys/class/net/usb0/statistics/rx_packets /sys/class/net/usb0/statistics/tx_packets; $B ping -c 3 -W 1 172.31.0.1; printf '__WSL_NCM_SERIAL_PROOF_END__\n'

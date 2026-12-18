@@ -1,0 +1,52 @@
+{
+  "schema": "p1-native-memory-sources-v1",
+  "sources": [
+    {
+      "repository": "Garyu-tt/skrillex",
+      "commit": "37c66b9c6fd4dbb337d325592789675758e9b64f",
+      "path": "tools/linux/replay.c",
+      "sha256": "a765a55fb023972f2f2fb93afb7b46cfb5709e4fb32d110e8c28dc04274737bd"
+    },
+    {
+      "repository": "Garyu-tt/skrillex",
+      "commit": "37c66b9c6fd4dbb337d325592789675758e9b64f",
+      "path": "tools/linux/replay_profile16.c",
+      "sha256": "3582e0917d102533ba17ab1c6c70f07557b508d2f1d3351f40704892694f60c6"
+    },
+    {
+      "repository": "Garyu-tt/skrillex",
+      "commit": "37c66b9c6fd4dbb337d325592789675758e9b64f",
+      "path": "tools/linux/replay_kernel_zstd.c",
+      "sha256": "1ac213502890e8d4cf87907ae1ba9b47579ceef1ddcffdf3d255197880c62430"
+    },
+    {
+      "repository": "Garyu-tt/skrillex",
+      "commit": "37c66b9c6fd4dbb337d325592789675758e9b64f",
+      "path": "source/virtio_gpu.c",
+      "sha256": "cfacf38d95db8f211651d4a6e5df9a1fc601073685563f913e3240f5c8ab273c"
+    },
+    {
+      "repository": "Garyu-tt/skrillex",
+      "commit": "37c66b9c6fd4dbb337d325592789675758e9b64f",
+      "path": "source/linux_direct16_abi.c",
+      "sha256": "974553f5366cd2513c132d2fd360e27e8ca7a7446af1403200e9aaf93d28e1ea"
+    },
+    {
+      "repository": "Garyu-tt/skrillex",
+      "commit": "37c66b9c6fd4dbb337d325592789675758e9b64f",
+      "path": "source/linux_direct16_layout.c",
+      "sha256": "fef39c62b8e5e78c4a59196053c1c126a9f3afadedb9722ef3b643c53f0224dc"
+    },
+    {
+      "repository": "Garyu-tt/skrillex",
+      "commit": "37c66b9c6fd4dbb337d325592789675758e9b64f",
+      "path": "include/skrillex/linux_direct16.h",
+      "sha256": "be1328ea06b33b6ed55ed05c2eebefa79a451bf03058fd69a04a81c5c3cd2215"
+    },
+    {
+      "repository": "Garyu-tt/exoboot",
+      "path": "docs/evidence/p0-physical-linux-20261217/l4t49-recovery/kernel.config",
+      "sha256": "cd645d598245c45d6d60273442d2f75fe769d8dbfd47dfaa1c46bd82fdd7178a"
+    }
+  ]
+}

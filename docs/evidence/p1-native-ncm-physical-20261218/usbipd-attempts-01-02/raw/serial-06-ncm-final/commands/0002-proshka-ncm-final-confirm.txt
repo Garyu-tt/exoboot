@@ -1,0 +1,1 @@
+/p0/busybox sh /run/p0/native-usb-ncm-proshka-v3.sh confirm /run/p0/usb-ncm-d5f8bdd5dd7943a8b7e65b6c1df7424e 9401597c13a84e3eab5475630e1d9455 4f3b67999dcb1beb4decd68b174be8d11adb2ada027b203bd8f2591ecafcb83b; printf '__NCM_FINAL_CONFIRM__ raw=%s\n' $?

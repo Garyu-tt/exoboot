@@ -1,0 +1,22 @@
+{
+  "started_utc": "2026-12-18T15:09:01.776883+00:00",
+  "phase": "disconnected-or-error",
+  "received_bytes": 2300,
+  "sent_bytes": 662,
+  "commands_sent": [
+    "0001-proshka-wsl-network-proof.txt",
+    "0002-proshka-httpd-cap.txt",
+    "0003-proshka-network-file-proof.txt"
+  ],
+  "purpose": "physical ARM host USB console",
+  "connected_utc": "2026-12-18T15:09:01.785741+00:00",
+  "port": "/dev/ttyACM0",
+  "vid": 2389,
+  "pid": 28704,
+  "serial_number": "NXV-2889FE3E-2FFA0E",
+  "location": "1-1:2.0",
+  "description": "Exoboot P0 RAM host - CDC Abstract Control Model (ACM)",
+  "updated_utc": "2026-12-18T15:12:00.532963+00:00",
+  "error": "SerialException('device reports readiness to read but returned no data (device disconnected or multiple access on port?)')",
+  "ended_utc": "2026-12-18T15:12:01.943366+00:00"
+}

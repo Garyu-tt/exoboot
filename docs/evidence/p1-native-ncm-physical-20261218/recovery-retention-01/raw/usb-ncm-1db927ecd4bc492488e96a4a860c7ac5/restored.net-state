@@ -1,0 +1,14 @@
+ifindex
+cat: can't open '/sys/class/net/usb0/ifindex': No such file or directory
+address
+cat: can't open '/sys/class/net/usb0/address': No such file or directory
+operstate
+cat: can't open '/sys/class/net/usb0/operstate': No such file or directory
+carrier
+cat: can't open '/sys/class/net/usb0/carrier': No such file or directory
+flags
+cat: can't open '/sys/class/net/usb0/flags': No such file or directory
+statistics/rx_packets
+cat: can't open '/sys/class/net/usb0/statistics/rx_packets': No such file or directory
+statistics/tx_packets
+cat: can't open '/sys/class/net/usb0/statistics/tx_packets': No such file or directory
