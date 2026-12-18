@@ -1,0 +1,21 @@
+{
+  "purpose": "Separately labelled alternative-initramfs diagnostic",
+  "physical_execution": false,
+  "guest_input_commands_sent": [],
+  "source_commit": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+  "source_tree": "3503f5a647ef346e73b9ddd15f6d0115e3b50fb0",
+  "binary_reused_from": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/variant-19f53a8/source/build/ld16-reference",
+  "binary_bytes": 1060112,
+  "binary_sha256": "4b611f3706ddb9a9771aca85f238e5be6b45fdc6c6e4d56c1ffe2a000eb8bb97",
+  "primary_build_receipt_sha256": "1dc9502f98d3bcfba528eb34a6e53d9f3109e163c498da9a320a9e7f4f290eb2",
+  "initramfs": {
+    "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492/initramfs/initramfs-shell.cpio.gz",
+    "bytes": 118215,
+    "sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08"
+  },
+  "busybox_sha256": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333",
+  "host_validation_sha256": "d5cc0d45b572cbd9e0b38958c6af1be0d214109b71d1e5bf48725f56b074054b",
+  "script_sha256": "82e2e7e662500cea65aabc48b88e14e0437f955d8572d1b9a3458119a680b663",
+  "primary_guest_and_previous_runs_unchanged": true,
+  "qualification": "Only initramfs path/hash changes. Same kernel/profile/budgets/resource guards. Root-owned musl directory read-only; no new build or guest input. No counter/state-equality comparison with the primary initramfs."
+}

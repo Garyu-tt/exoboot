@@ -1,0 +1,34 @@
+{
+  "schema": "exoboot.p0.hosted-alternative-observation.v1",
+  "physical_execution": false,
+  "source_commit": "19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8",
+  "source_tree": "3503f5a647ef346e73b9ddd15f6d0115e3b50fb0",
+  "runtime": {
+    "bytes": 1060112,
+    "sha256": "4b611f3706ddb9a9771aca85f238e5be6b45fdc6c6e4d56c1ffe2a000eb8bb97",
+    "build_receipt": "../19f53a8/build-receipt.json"
+  },
+  "kernel_sha256": "5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7",
+  "initramfs": {
+    "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492/initramfs/initramfs-shell.cpio.gz",
+    "bytes": 118215,
+    "sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08"
+  },
+  "observations": {
+    "init_body_marker": true,
+    "guest_prompt": true,
+    "single_authorized_input_write": true,
+    "nonce_response_distinct_from_echo": true,
+    "uname_m": "x86_64",
+    "uname_r": "6.12.117-skrillex-p0",
+    "shell_arithmetic_result": 346,
+    "subsequent_guest_prompt": true
+  },
+  "input_history": "input-history-qualification.json",
+  "challenge_receipt": "challenge-01/receipt.json",
+  "termination": "termination-qualification.json",
+  "comparison_to_primary_initramfs_state_or_counters": false,
+  "physical_sample_number": null,
+  "physical_display_acceptance": false,
+  "qualification": "One hosted reference run with one later authorized challenge. Raw launch/result static no-input fields describe its initial plan; the separate challenge and qualification preserve actual history. This does not satisfy Switch execution or panel acceptance."
+}

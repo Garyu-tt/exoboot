@@ -33,9 +33,10 @@ contains readable guest kernel text through `Run /init as init process`, with
 the first corrupted serial export is preserved as a failed transfer. This is
 S17 output captured before S18, not a new guest boot or init-body result.
 The guarded VT helper has source approval and was not needed for this action.
-Continue from the observed register PCMPEQD continuation on the current
-RAM host, without rerunning
-earlier samples or deploying the pending v2 host image merely for transport.
+The subsequently approved `796464f` continuation has only a hosted original-input
+page-fault observation at `0x4e18ce`; it is not the runtime chosen for the
+separate musl physical attempt below. Do not rerun earlier samples or deploy
+the pending v2 host image merely for transport.
 Exact evidence and commit mapping are in the [P0 report](docs/P0-PHYSICAL-LINUX-20261217.md).
 
 An isolated [hosted x86_64 reference runner](docs/evidence/p0-reference-linux-20261218/README.md)
@@ -53,6 +54,35 @@ The reviewed acceptance helper is hash-verified in Switch RAM at
 `/run/p0/guest-accept-once95a3.sh`, but has not been executed. Actual BusyBox
 syntax/applet/cut checks and synthetic local FIFO/parser tests have separate
 receipts; no guest commands or acceptance result came from preparation.
+
+### Separate musl input and next physical attempt
+
+A fresh private musl 1.2.5 / BusyBox 1.37.0 build produces a smaller alternative
+initramfs without changing `/init` or its generator. Independent clean
+reproduction returns all nine steps successfully in 52.159 seconds and
+reproduces the BusyBox and image byte for byte. The saved image is 118,215 bytes,
+SHA256 `76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08`.
+The [recipe, image and complete build evidence](docs/evidence/p0-musl-shell-20261218/README.md)
+are preserved separately from the original guest input.
+
+One isolated hosted reference run using source `19f53a8` and this image reaches
+the actual `/init` body and guest prompt. Its single explicitly authorized nonce
+challenge returns standalone `x86_64`, `6.12.117-skrillex-p0`, arithmetic `346`,
+the matching end marker and a later prompt. Raw prefix/request/response and
+process/FIFO identity receipts are retained. The final raw124 is the configured
+600-second GNU timeout after the successful response. Static no-input-plan
+fields in the original result are explicitly qualified by the later one-write
+receipt; preserve both unchanged. This hosted result does not qualify the Switch.
+
+Root's next physical sample uses the already transferred native `19f53a8`
+runner (`/run/p0/ld16-pcm2695a3`, SHA256 `7b60e42f90de5e1383891d59a32bc30f8c9f8ce1da7525da353ad88228f9117d`)
+with musl image `76702db1`, the same kernel and existing RAM host. Its source is
+distinct from candidate `796464f`, despite the latter's `pcmpeqd27` receipt
+filenames. Await and bind its own launch, command-response, framebuffer and
+raw status evidence before changing the physical acceptance fields. The v2
+one-shot helper source and synthetic transport review are retained; they permit
+bounded kernel output after an observed prompt but are not delivery evidence.
+All 26 earlier physical sample records remain unchanged in this checkpoint.
 
 The owner now explicitly requests physical x86-64 Linux execution on the Switch,
 with launch, captured logs and focused fixes continuing toward an interactive

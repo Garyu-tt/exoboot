@@ -1046,6 +1046,30 @@
     "pcmpeqb26-build-receipt.json": {
       "bytes": 1411,
       "sha256": "30451a23a59c3cb656d971ba4ab403e3afd8afbec7e03e8d334aa878578e8b50"
+    },
+    "exoboot-s26-github-publication.json": {
+      "bytes": 10023,
+      "sha256": "8a35d32eb50d52ec1f4e69dbae3f4d4088d75246fd80d01cc3e20906def37014"
+    },
+    "guest-accept-once-v2.sh": {
+      "bytes": 11293,
+      "sha256": "7533b025ffcc4eae034c221ef325a39a009621427324733c07b835548acdcde4"
+    },
+    "guest-accept-v2-local-validation.json": {
+      "bytes": 2443,
+      "sha256": "da586b7464175880b6f09a5848244964a09abf54f30f63bf1116401e147e7e2a"
+    },
+    "guest-accept-v2-review.json": {
+      "bytes": 2040,
+      "sha256": "e0ee7058069b332089f0b37c5165acf1848fd3e223aa8d89c61d5c4d3ef3b585"
+    },
+    "guest-accept-v2.md": {
+      "bytes": 2458,
+      "sha256": "e38309b032247c8a63e797fbfeb7f765d6cb49442334a1f2db28b74072cdb899"
+    },
+    "test-guest-accept-v2-local.py": {
+      "bytes": 8442,
+      "sha256": "6cd5ecb8b19ba567dd4bbd8a19931b5f2b66eee733545ae9b5b471b9535f0ad8"
     }
   },
   "capture_relationship": "sample-02 is prefixed by sample-01; sample-06 by sample-03; sample-07 by sample-06; sample-08 by sample-07; sample-09 by sample-08. Captures are cumulative. Archives contain each actual sample log/status once; do not double count earlier samples. sample-10 is also prefixed by sample-09. sample-11 is also prefixed by sample-10. sample-12 is also prefixed by sample-11. sample-13 is also prefixed by sample-12. sample-14 is prefixed by sample-13; sample-15 by sample-14; sample-16 by sample-15 (all checked). sample-17 is prefixed by sample-16 (checked). sample-18 is prefixed by sample-17 (checked); it also retains the framebuffer resume command and both export paths. sample-19 is prefixed by sample-18 (checked). sample-20 is prefixed by sample-19 (checked). sample-21 is prefixed by sample-20 (checked). sample-22 is prefixed by sample-21 (checked). sample-23 is prefixed by sample-22 (checked). sample-24 is prefixed by immutable sample-23 (578667 bytes), retaining the acceptance-helper staging and read-only BusyBox checks before the guest run. sample-25 is prefixed by immutable sample-24 (611030 bytes), checked exactly. sample-26 is prefixed by immutable sample-25 (636659 bytes), checked exactly.",
@@ -3341,7 +3365,7 @@
     "skrillex_parent_pr": "https://github.com/Garyu-tt/skrillex/pull/1656",
     "state_observed": "Both open, draft, unmerged through the Primary GitHub connector before this progress commit."
   },
-  "next_step": "Complete the observed PCMPEQD register continuation from the captured state. Keep the primary pinned guest distinct from the separate musl-initramfs hosted diagnostic, and confirm any next claimed result on Switch. S26 still has no init-body marker, guest prompt, input/response or uname; acceptance helper remains staged only.",
+  "next_step": "Prioritize the separately labelled physical musl-image attempt using existing native source 19f53a8. Preserve all original-input S01-S26 records. Hosted musl challenge and clean reproduction are recorded separately and do not establish a Switch result. Approved candidate796464f has only a hosted original-input page-fault observation in this checkpoint.",
   "latest_default_ref_check": {
     "observed_utc": "2026-12-17T23:05:00Z",
     "time_precision": "minute",
@@ -3628,6 +3652,15 @@
       "tip_tree": "91f748e7b6513eeed090a97ff34fd7fd4e451533",
       "ci_snapshot_available": false,
       "qualification": "Exact S25 checkpoint tree published using expected f21e45a5 no-force update; direct-ref and PR readback verified. No new CI completion assertion."
+    },
+    {
+      "receipt": "exoboot-s26-github-publication.json",
+      "checkpoint_scope": "S26 original-input physical and separate hosted full-state observations",
+      "local_tip": "e62972704ed9a5d03a443243bfb8ea7b22faa7c6",
+      "remote_tip": "835e261d19794ea29701af61b207ed07a5bbe185",
+      "tip_tree": "2d995e6fabddf96f10fdacd5bac02f4fd042ece9",
+      "ci_snapshot_available": false,
+      "qualification": "Exact S26 tree published using fresh expected 7e7a67bd no-force update; direct-ref and PR readback verified. No new CI completion assertion."
     }
   ],
   "guest_acceptance_preparation": {
@@ -3651,5 +3684,16 @@
     "staging_and_host_check_raw_capture": "first-physical-sample-24.serial",
     "exact_serial_slices_verified": true,
     "qualification": "Helper staged and hash-verified in existing RAM host. Physical BusyBox shell parsing, required applet presence and synthetic cut behavior checked; helper delivery logic not run on Switch. Local FIFO/process/parser validation is synthetic. No guest commands or acceptance result."
+  },
+  "guest_acceptance_preparation_v2": {
+    "helper_file": "guest-accept-once-v2.sh",
+    "helper_sha256": "7533b025ffcc4eae034c221ef325a39a009621427324733c07b835548acdcde4",
+    "review": "guest-accept-v2-review.json",
+    "local_validation": "guest-accept-v2-local-validation.json",
+    "test_source": "test-guest-accept-v2-local.py",
+    "description": "guest-accept-v2.md",
+    "physical_delivery_evidence_in_this_checkpoint": false,
+    "guest_acknowledgement_claim": false,
+    "qualification": "V2 source and synthetic transport review only; permits bounded append-only kernel text after an observed prompt. Preserve v1 and its shared one-shot reservation. Any target checks or actual delivery require separate physical receipts."
   }
 }

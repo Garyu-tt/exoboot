@@ -1,0 +1,77 @@
+{
+  "schema": "exoboot.p0.musl-reproduction-evidence.v1",
+  "physical_execution": false,
+  "build_recipe": {
+    "repository_path": "tools/p0/build-minimal-musl-shell.py",
+    "bytes": 13357,
+    "sha256": "34500dc67f79caa52dd6afbf626108c1acf8bd37ab37880f45b2ca730723a4be"
+  },
+  "image": {
+    "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-repro-95a3/initramfs/initramfs-shell.cpio.gz",
+    "bytes": 118215,
+    "sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08"
+  },
+  "busybox": {
+    "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-repro-95a3/busybox-x86_64-musl",
+    "bytes": 214824,
+    "sha256": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333"
+  },
+  "clean_build": {
+    "receipt": "receipts/build-result.json",
+    "elapsed_seconds": 52.159,
+    "step_count": 9,
+    "result": "PASS"
+  },
+  "hosted_reference": "../p0-reference-linux-20261218/alternative-musl-19f53a8/hosted-observation.json",
+  "artifacts": {
+    "MUSL_REPRODUCTION.md": {
+      "bytes": 4855,
+      "sha256": "5ab48cbd3e5eb6ff27edfefbdb8ef873dcfa9fae212eeb80eca4d054bfa5e023"
+    },
+    "archive-index.json": {
+      "bytes": 3904,
+      "sha256": "dabbea63c1afd210fdc28f10667884aed2b76c7915232eb5228a8e4df3157689"
+    },
+    "initramfs-musl95a3.cpio.gz": {
+      "bytes": 118215,
+      "sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08"
+    },
+    "musl-image-independent-review.json": {
+      "bytes": 14967,
+      "sha256": "3eeb52ae329b13b6532e4628b0c0613d478d25730cef95911ff7ee8a8654a45a"
+    },
+    "musl-repro-evidence.tgz": {
+      "bytes": 103643,
+      "sha256": "0b1580c776641f4f31cc1bb9f8857b0e89a450fc1a2770ef65a2fcc106ed1cfa"
+    },
+    "musl-reproduction-independent-review.json": {
+      "bytes": 7782,
+      "sha256": "2c50865cf726e84639391436b845ea185e20cf092e6186da0ee38be8616965f6"
+    },
+    "receipts/build-result.json": {
+      "bytes": 10472,
+      "sha256": "0ef04a4ffd12ab68bb1619061f5c44476a130171989c2197ad6c8cf2e73c27d8"
+    },
+    "receipts/evidence-files.json": {
+      "bytes": 2914,
+      "sha256": "5c9e6f586dc45b42cfd399e571a6d821e9655c901897341d5f84e84a2b070ee1"
+    },
+    "receipts/initramfs/manifest.json": {
+      "bytes": 6826,
+      "sha256": "df04866608ad42c67f5381b60cd2d0416a556efd6db882dbc2504df8d2b1d428"
+    },
+    "receipts/launch.json": {
+      "bytes": 2485,
+      "sha256": "7edcd717ade1444eaddd57de38583849f8f0ee74dfd9d3b63b3c589aab81a944"
+    },
+    "receipts/original/host-validation-and-image.json": {
+      "bytes": 2135,
+      "sha256": "d5cc0d45b572cbd9e0b38958c6af1be0d214109b71d1e5bf48725f56b074054b"
+    },
+    "receipts/original-inputs-unchanged.json": {
+      "bytes": 2000,
+      "sha256": "86a1458997be268b4d642178a16daebfa93d37d22b349b1019f3ba8cc398d07f"
+    }
+  },
+  "qualification": "Exact image, recipe and full build evidence. Native host smoke, hosted reference and later physical execution are distinct observations."
+}

@@ -1,0 +1,232 @@
+{
+  "schema": "p0-github-exact-tree-publication-v1",
+  "repository": "Garyu-tt/exoboot",
+  "branch": "p0/physical-linux-20261217",
+  "pull_request": 284,
+  "local_sha": "e62972704ed9a5d03a443243bfb8ea7b22faa7c6",
+  "remote_sha": "835e261d19794ea29701af61b207ed07a5bbe185",
+  "tree_sha": "2d995e6fabddf96f10fdacd5bac02f4fd042ece9",
+  "local_parent_sha": "ea39ccd4a0f57e323ba4289b83ddabe59962604e",
+  "remote_parent_sha": "7e7a67bd9961ccbd0487dff6f23f976ccdeac1d0",
+  "parent_tree_sha": "91f748e7b6513eeed090a97ff34fd7fd4e451533",
+  "local_author": {
+    "name": "Codex",
+    "date": "2026-12-18T05:08:02+02:00"
+  },
+  "remote_author": {
+    "name": "Garyu-tt",
+    "date": "2026-12-18T03:11:05Z"
+  },
+  "remote_committer": {
+    "name": "Garyu-tt",
+    "date": "2026-12-18T03:11:05Z"
+  },
+  "metadata_mapping": "GitHub API recreates commit metadata; all changed blobs and complete tree are identical to the reviewed local commit, with equivalent parent trees.",
+  "blob_verification": [
+    {
+      "path": "CONTINUITY.md",
+      "sha": "42fddfcdef36b93f890504b17dc253b6094a7221",
+      "bytes": 30719,
+      "sha256": "f775d6e9125c3d1973608cd61ac55023d25ad5a3bf1b52c44dac0738bfcdba61"
+    },
+    {
+      "path": "docs/P0-PHYSICAL-LINUX-20261217.md",
+      "sha": "59bf1ca7605aed0d37b61e5cf6473df889528dad",
+      "bytes": 101021,
+      "sha256": "ae9e7bbf1b88c86af8491a6cc7fa68a336553104347da0d15c7838308163cbdf"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/.gitattributes",
+      "sha": "9cc3dc8e32413b39ec8fb926787190df0b5c4a5f",
+      "bytes": 3080,
+      "sha256": "247de024593ea2d005f1a8e0fb71911b5da69b0fbd40600c99b06d1b5e089dda"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/exoboot-s25-github-publication.json",
+      "sha": "585493bf915e16e29e7d948aef965526dc93f6e8",
+      "bytes": 12182,
+      "sha256": "a296e23a368e60383a2216975edc423e368c7b5c488055358d3f25582792971f"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-26.serial",
+      "sha": "ad9e091c0a2ed3356c44321e61aa1af57b2b45bc",
+      "bytes": 661971,
+      "sha256": "5c805ce89570f89182c1cb726989cf0fc82201a91b99850db7d92d57428352c4"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/launch26.sh",
+      "sha": "3ca75aa6932ab79514a826ee1023d9b355e0fde2",
+      "bytes": 1534,
+      "sha256": "ff873d48155f21f0755f7956167a1cb6e0572273ccac4422bd19b3359bb9ffa8"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/pcmpeqb26-build-receipt.json",
+      "sha": "7e3c906b607c2ab7189e3e2071049de2a59135f1",
+      "bytes": 1411,
+      "sha256": "30451a23a59c3cb656d971ba4ab403e3afd8afbec7e03e8d334aa878578e8b50"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/pcmpeqb26-build.log",
+      "sha": "850703052b448a6fc4876bf8a0a0f54f0432cdf9",
+      "bytes": 1168,
+      "sha256": "edd3750848c35985976476ce66b2f91f22ad4cd7d6acf4f6cf59a28776adefbe"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/pcmpeqb26-github-ci.json",
+      "sha": "586095db8b09ce6a604bfeae10e78d00d2983b3f",
+      "bytes": 1971,
+      "sha256": "91a422c34c6b3d9352b0ccc1d9aba9275cdb0234e3007fdcf9fb0ae81278d2ca"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/pcmpeqb26-github-publication.json",
+      "sha": "420cb91598e2d4a04eb00882552fb255ea308cb8",
+      "bytes": 8332,
+      "sha256": "abad73945d260a501cd0e6e58218619114b16398d35313efb8b5fa1037fada16"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/pcmpeqb26-readelf.txt",
+      "sha": "75e3486aa56c2347924ed120bbfb0d4a0c800581",
+      "bytes": 2519,
+      "sha256": "23d186d3fd5556e179cbc4c7c02a883e2cfbea54d1e2331943e9c44254b3eec0"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/pcmpeqb26-transfer-manifest.json",
+      "sha": "da882d6a7ea01965b1b96c5a522707bb3e229895",
+      "bytes": 572,
+      "sha256": "0ab9233c46a366191e71df399faa9c4c49b59a96139d85cb47ab55e029e4b75b"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/physical-observation.json",
+      "sha": "0bca6698e86f5aeb454a4998bd806949471a863d",
+      "bytes": 263705,
+      "sha256": "f889aeca985229cf1670bef7a0b09d99c1cdc2fe43aef5f46026bb6f07474448"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/sample-26-index.json",
+      "sha": "b983f36f3ac4f19d12121dc318b7fe1ed87e4c57",
+      "bytes": 2509,
+      "sha256": "4718c562a360cdbc81f6d20169fab1387a8def37bc2ddc8cdf3c0233895391ba"
+    },
+    {
+      "path": "docs/evidence/p0-physical-linux-20261217/first-physical/sample-26.tgz",
+      "sha": "d8913d8d083c8eb8b4367e4eb7bcf1256aae7f64",
+      "bytes": 10110,
+      "sha256": "293dee4a37047d5151d039071fe983e97d22cd7ed577f0e00bf5344ba546a367"
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/19f53a8/build-receipt.json",
+      "sha": "1931bcd2133fbdabee38e42fb590de2d108b5f29",
+      "bytes": 1293,
+      "sha256": "1dc9502f98d3bcfba528eb34a6e53d9f3109e163c498da9a320a9e7f4f290eb2"
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/19f53a8/build.log",
+      "sha": "6e639a61cabefcf5ef2baf4d0b47f8fe0aa36637",
+      "bytes": 996,
+      "sha256": "aba793904e6a9aaac3ddb17a4bf22c24f21bfff7e2bba7151165b35d5873b6d5"
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/19f53a8/comparison-to-physical-s26.json",
+      "sha": "ed76d8767e71ae9a99fea546140c6faa1aebcf1b",
+      "bytes": 1172,
+      "sha256": "84e318877aa3d9e3f599d16b9cebc07c77d59abc98b1856d18176b3f7d71bb8d"
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/19f53a8/launch.json",
+      "sha": "9b0579dd3ecca15d1e3e029994d4a72aefd49bd4",
+      "bytes": 267,
+      "sha256": "b3de446bb33fcee27f68723a622a613391841dfaf3dcf96ce7b3ecafa9913bc9"
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/19f53a8/run-01/result.json",
+      "sha": "44ef61adaa4a6e2e85ec1b67abd66a16a3ae3830",
+      "bytes": 2330,
+      "sha256": "27d9af08197b624e6ae16ff87b0d3ebb3faae0e39c82b58ab23ed3464551a527"
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/19f53a8/run-01/runner.log",
+      "sha": "69a2c8055d75ad008fb44b413b235db8225494dc",
+      "bytes": 3514,
+      "sha256": "b70ca0634fe9015922660fa3b38256c49523f4b736d651fa79ad5bb3ae68e877"
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/19f53a8/run-01/serial.log",
+      "sha": "7d7a5fc4dd030a21eacc3a5d6f091a28167eac97",
+      "bytes": 5269,
+      "sha256": "dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d"
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/19f53a8/run-01/started.json",
+      "sha": "aa5d8e7e81bc6c9e1b34b55cdaa7e2f6047b963f",
+      "bytes": 1605,
+      "sha256": "85734a112165e6c0b3f2e6184ff096bd87e6c785ea99d3165340a782ee4e5856"
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/19f53a8/run_reference.py",
+      "sha": "9d0019e66130f63e28294e5e4315383bb34e3754",
+      "bytes": 4905,
+      "sha256": "aed0fe919e1d45d7756568e00114592e1a40f52cac3049ac68d7589693544e6f"
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/19f53a8/source-import.log",
+      "sha": "5dffccbbe72abd68a1b9b75a66329d469e200279",
+      "bytes": 626,
+      "sha256": "00602865f83c0d1ec3b046afdacc53b1c56b78d8f2ac88a855821ff71f982fba"
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/README.md",
+      "sha": "6213d2312e2734986cfc0f9d147452c9aae499c1",
+      "bytes": 7761,
+      "sha256": "c4760628df5d0c8048097043688a05fed84b2a9454016a887c5c6042f721319e"
+    },
+    {
+      "path": "docs/evidence/p0-reference-linux-20261218/manifest.json",
+      "sha": "d6f8ff337bdf86548d86e7b8dd44c2dac2d43c73",
+      "bytes": 10070,
+      "sha256": "10ef4853548cf7862cd930cd4e4a065cf99ccd349753ed6b11e36bb6c046e241"
+    }
+  ],
+  "review": {
+    "physical_artifacts_verified": 260,
+    "previous_samples_unchanged": 25,
+    "previous_artifacts_unchanged": 249,
+    "archive_identical_root": true,
+    "archive_index_verified": true,
+    "raw_prefix_exact": true,
+    "root_transfers_identical": 10,
+    "source_runtime_chain_verified": true,
+    "all_captured_stop_state_lines_identical": 26,
+    "all16_gprs_flags_fx_all16_xmm_and_operand_lengths_parsed_equal": true,
+    "raw_status": 3,
+    "retired": 121426998,
+    "calls": 29291,
+    "native_syncs": 13458761,
+    "elapsed_seconds": 163.61,
+    "stop_rip": "0x000000000045b2ba",
+    "reference_artifacts_verified": 62,
+    "previous_reference_artifacts_unchanged": 52,
+    "reference_captured_lines_and_uart_match": true,
+    "reference_physical_separation_correct": true,
+    "musl_image_result_not_substituted": true,
+    "helper_not_executed_and_no_input_claim_preserved": true,
+    "screen_capture_for_s26": false,
+    "init_body_shell_uname_claim": false
+  },
+  "ref_update": {
+    "expected_sha": "7e7a67bd9961ccbd0487dff6f23f976ccdeac1d0",
+    "new_sha": "835e261d19794ea29701af61b207ed07a5bbe185",
+    "force": false,
+    "success": true,
+    "fresh_lease_sha": "7e7a67bd9961ccbd0487dff6f23f976ccdeac1d0",
+    "direct_ref_readback": "835e261d19794ea29701af61b207ed07a5bbe185",
+    "pull_request_head_readback": "835e261d19794ea29701af61b207ed07a5bbe185"
+  },
+  "commit_url": "https://github.com/Garyu-tt/exoboot/commit/835e261d19794ea29701af61b207ed07a5bbe185",
+  "pull_request_url": "https://github.com/Garyu-tt/exoboot/pull/284",
+  "ci_poll_performed": false,
+  "qualifications": [
+    "Physical S26 retains the primary initramfs and stops at PCMPEQD; no init-body, interactive shell, uname response or new screen result is claimed.",
+    "The alternative musl image and source candidate 796464fa retain separate identities and evidence.",
+    "No force push, default branch update, merge, PR comment or hardware operation was performed."
+  ]
+}

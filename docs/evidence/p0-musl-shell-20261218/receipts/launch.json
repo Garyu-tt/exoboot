@@ -1,0 +1,37 @@
+{
+  "pid": 998369,
+  "command": [
+    "/usr/bin/python3",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/build-minimal-musl-shell-95a3.py",
+    "--output",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-repro-95a3",
+    "--musl-archive",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492/sources/musl-1.2.5.tar.gz",
+    "--busybox-archive",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-host-busybox-arm64-0614b9b/source/busybox_1.37.0.orig.tar.bz2",
+    "--cc",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/bin/cc",
+    "--make",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/tools/usr/bin/make",
+    "--host-deps",
+    "/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps",
+    "--host-busybox",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-shell-input-0614b9b/extracted/usr/bin/busybox",
+    "--image-builder",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/variant-19f53a8/source/tools/linux/make_shell_initramfs.py",
+    "--jobs",
+    "2"
+  ],
+  "started_utc": "2026-12-18T03:09:57Z",
+  "recipe_sha256": "34500dc67f79caa52dd6afbf626108c1acf8bd37ab37880f45b2ca730723a4be",
+  "original_snapshot": {
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492/busybox-x86_64-musl": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492/busybox.config": "38b0180ddb8e2fde8df202f3403fde19630ddeb7f62412c9f8277c7aa1d41a31",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492/musl-prefix/lib/libc.a": "63b58d54623e8c927dcc3c1704c8048ecb35fb87f273579ed4a226a6cc90e77d",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492/initramfs/initramfs-shell.cpio.gz": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492/initramfs/manifest.json": "df04866608ad42c67f5381b60cd2d0416a556efd6db882dbc2504df8d2b1d428"
+  },
+  "physical_execution": false,
+  "system_install": false,
+  "network_downloads": false
+}

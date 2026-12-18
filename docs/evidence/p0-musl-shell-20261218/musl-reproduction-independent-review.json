@@ -1,0 +1,193 @@
+{
+  "schema": "p0-musl-reproduction-independent-review-v1",
+  "result": "APPROVED",
+  "reviewer": "github_audit",
+  "recipe": {
+    "path": "/workspace/scratch/95a313b70492/p0-transfer/build-minimal-musl-shell.py",
+    "bytes": 13357,
+    "sha256": "34500dc67f79caa52dd6afbf626108c1acf8bd37ab37880f45b2ca730723a4be",
+    "syntax_pass": true
+  },
+  "build_receipt": {
+    "path": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-repro-95a3/build-result.json",
+    "sha256": "0ef04a4ffd12ab68bb1619061f5c44476a130171989c2197ad6c8cf2e73c27d8",
+    "bytes": 10472,
+    "result": "PASS",
+    "elapsed_seconds": 52.159
+  },
+  "independent_checks": {
+    "read_only": true,
+    "physical_execution": false,
+    "receipt_bytes": 10472,
+    "receipt_sha256": "0ef04a4ffd12ab68bb1619061f5c44476a130171989c2197ad6c8cf2e73c27d8",
+    "steps_verified": [
+      {
+        "name": "musl-configure",
+        "bytes": 3821,
+        "sha256": "6e2376a1def1b14e53edf456eaaffcb097340d2f9965b7c4608844f529fd5031",
+        "exit_code": 0
+      },
+      {
+        "name": "musl-build",
+        "bytes": 1388558,
+        "sha256": "e3dec8a6751f3c0cde1ab702309eac4f9c1d78c758f3472024b813966261c818",
+        "exit_code": 0
+      },
+      {
+        "name": "musl-stage",
+        "bytes": 38232,
+        "sha256": "a1459e142431ad1e69dfb050d03f306d109b1a2ae831a3bc3c0a9e30d89d1d61",
+        "exit_code": 0
+      },
+      {
+        "name": "busybox-allnoconfig",
+        "bytes": 49461,
+        "sha256": "0d99a2bf069847b8a1cd5a83f55f40542702e2c838398138632765b234273fa7",
+        "exit_code": 0
+      },
+      {
+        "name": "busybox-oldconfig",
+        "bytes": 23822,
+        "sha256": "12e1449bb74f846ca2489a12c6cd99e41a0c250e8abbb3934915f7310de2e20e",
+        "exit_code": 0
+      },
+      {
+        "name": "busybox-build",
+        "bytes": 175,
+        "sha256": "83345cccaff7d4757be6439329b7a44279bb6c24db431b7becf939a78edbb58a",
+        "exit_code": 0
+      },
+      {
+        "name": "busybox-readelf",
+        "bytes": 2238,
+        "sha256": "d4a898cc3d2dca7518e520f0f58b828a61ae79b5cb0ffe9e8475840f08d45799",
+        "exit_code": 0
+      },
+      {
+        "name": "busybox-host-smoke",
+        "bytes": 27,
+        "sha256": "bd098243fbd7e9de5201f77df52815848d09e82b9b4e1275d70618940b3132aa",
+        "exit_code": 0
+      },
+      {
+        "name": "image-build",
+        "bytes": 190,
+        "sha256": "de7dfd591916d517e8a41ddff5fb373600a3fdf6277287ef1dff45862b88b4ec",
+        "exit_code": 0
+      }
+    ],
+    "outputs_compared": [
+      {
+        "path": "busybox-x86_64-musl",
+        "bytes": 214824,
+        "sha256": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333",
+        "byte_identical_original": true
+      },
+      {
+        "path": "initramfs/initramfs-shell.cpio.gz",
+        "bytes": 118215,
+        "sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08",
+        "byte_identical_original": true
+      },
+      {
+        "path": "initramfs/manifest.json",
+        "bytes": 6826,
+        "sha256": "df04866608ad42c67f5381b60cd2d0416a556efd6db882dbc2504df8d2b1d428",
+        "byte_identical_original": true
+      },
+      {
+        "path": "busybox.config",
+        "bytes": 38207,
+        "sha256": "38b0180ddb8e2fde8df202f3403fde19630ddeb7f62412c9f8277c7aa1d41a31",
+        "byte_identical_original": true
+      },
+      {
+        "path": "musl-prefix/lib/libc.a",
+        "bytes": 2582250,
+        "sha256": "63b58d54623e8c927dcc3c1704c8048ecb35fb87f273579ed4a226a6cc90e77d",
+        "byte_identical_original": true
+      },
+      {
+        "path": "kernel-uapi-manifest.json",
+        "bytes": 82424,
+        "sha256": "4734fdb9f3607e046737e62fbf63ca7ac5fbcef21a25837c5bb8913b1e0b3321",
+        "byte_identical_original": true
+      },
+      {
+        "path": "sources/busybox-1.37.0/include/applet_tables.h",
+        "bytes": 1025,
+        "sha256": "a7161ac39c765135643cd5b5affb6b200b970a69080feaa9b201e3bb9127f1e3",
+        "byte_identical_original": true
+      }
+    ],
+    "inputs_verified": [
+      {
+        "key": "musl_archive",
+        "sha256": "a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4",
+        "bytes": 1080786
+      },
+      {
+        "key": "busybox_archive",
+        "sha256": "3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4",
+        "bytes": 2565764
+      },
+      {
+        "key": "cc",
+        "sha256": "b52e2ec908f9cc64e0412b2ce0da3d5501d2244c8c30886b5a2ba30c711d1b2f",
+        "bytes": 302
+      },
+      {
+        "key": "make",
+        "sha256": "8a229baf64671988cfb5af43ba3070c6ce7214cf32bcf96155115559d1466fa7",
+        "bytes": 278448
+      },
+      {
+        "key": "host_busybox",
+        "sha256": "7ae95c260622412ceba6eb9f45d68f616cdc091a1d71d6c0a08b5875bb2c31dd",
+        "bytes": 2024544
+      },
+      {
+        "key": "image_builder",
+        "sha256": "4efcce8f7537cbcc6ba0a375ca78a491787f18dd7f4f374395f82509af28801b",
+        "bytes": 10817
+      },
+      {
+        "key": "gcc",
+        "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+        "bytes": 1162264
+      }
+    ],
+    "source_checks": [
+      {
+        "archive": "musl-1.2.5.tar.gz",
+        "archive_sha256": "a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4",
+        "regular_source_files_compared": 2697,
+        "changed_or_missing_archive_members": []
+      },
+      {
+        "archive": "busybox-1.37.0.tar.bz2",
+        "archive_sha256": "3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4",
+        "regular_source_files_compared": 2880,
+        "changed_or_missing_archive_members": []
+      }
+    ],
+    "compiler_wrapper": "#!/bin/sh\nexec /srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/bin/gcc --sysroot=/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps -B/srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/bin/ \"$@\"\n",
+    "original_receipts": {
+      "build-result.json": "ec396d70532301b7215f18e2e00ee06410a5829b01ad92d7c89569ecc8721973",
+      "build-result-v2.json": "0a10063cc341536484ba7bcf3ae4caefaa29a61217d15a52880a822bcf8990b6",
+      "build-result-v3.json": "49dfa224483ad45ed60273dfbe36a0b9696e1c2a8015d4fc383efbfd854fc285",
+      "host-validation-and-image.json": "d5cc0d45b572cbd9e0b38958c6af1be0d214109b71d1e5bf48725f56b074054b"
+    }
+  },
+  "review_findings": [
+    "Exclusive fresh output directory and fresh archive extraction; original source/build directory used only as retained inputs and for read-only comparisons.",
+    "Pinned archives, actual compiler wrapper/GCC/make, fixed epoch and explicit minimal Kconfig are recorded. The unchanged INIT generator is pinned by SHA256.",
+    "No network download or system installation; musl install prefix is inside the fresh output directory.",
+    "Generated applet table is checked directly because CONFIG_BUSYBOX=n omits --list. Hosted smoke evidence is explicitly labeled.",
+    "All nine recorded build/validation log hashes and zero exit codes were independently verified.",
+    "Fresh BusyBox, image, image manifest, final config, musl static library, UAPI manifest and applet table match the original byte-for-byte.",
+    "All 2,697 musl and 2,880 BusyBox regular archive members remain byte-identical after the fresh build.",
+    "Original partial-failure and host-validation receipts retain the exact hashes from the earlier independent audit."
+  ],
+  "qualification": "This establishes one clean reproduction with the recorded existing toolchain and inputs, not portability across arbitrary toolchains or physical guest acceptance. No physical commands or guest input were sent by this reviewer."
+}

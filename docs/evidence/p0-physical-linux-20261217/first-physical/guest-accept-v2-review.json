@@ -1,0 +1,28 @@
+{
+  "schema": "p0-guest-accept-v2-independent-review-v1",
+  "result": "APPROVED",
+  "author": "github_audit",
+  "independent_reviewer": "sse_continuation",
+  "sender": "guest-accept-once-v2.sh",
+  "sender_sha256": "7533b025ffcc4eae034c221ef325a39a009621427324733c07b835548acdcde4",
+  "validation": "guest-accept-v2-local-validation.json",
+  "validation_sha256": "da586b7464175880b6f09a5848244964a09abf54f30f63bf1116401e147e7e2a",
+  "test_source": "test-guest-accept-v2-local.py",
+  "test_source_sha256": "6cd5ecb8b19ba567dd4bbd8a19931b5f2b66eee733545ae9b5b471b9535f0ad8",
+  "v1_preserved_sha256": "57cd56b39feeeb44c2ace9c0f7fa659a2739f1f68a6b8e7ccb35fe6087119f62",
+  "unchanged_observer_sha256": "ea1b87fdfcaeb66039316a505e1d417cf5f6821dd77754b546d89cbd82069095",
+  "review_scope": [
+    "Full sender source and diff from v1, exact sender SHA256 and sh -n",
+    "Thirteen local synthetic FIFO/process case assertions and receipts",
+    "Original observed prompt-ending prefix retained byte-exact in before.serial",
+    "Bounded append-only UART allowed after that prefix; full prewrite.serial snapshot and hash inside timed child",
+    "PID/starttime/executable/digest/FIFO/serial identity checks and timeout-enclosed FIFO open",
+    "Shared acceptance-once reservation blocks a retry through either sender version",
+    "Unchanged observer rejects echoed command text and requires nonce, standalone architecture/kernel, arithmetic and subsequent prompt"
+  ],
+  "requested_changes": [],
+  "physical_action_performed_by_author_or_reviewer": false,
+  "guest_input_sent_by_author_or_reviewer": false,
+  "guest_acknowledgement_claimed": false,
+  "qualification": "Source review and local synthetic transport validation only. Run only after root observes the actual guest prompt in the explicit sample and supplies that exact prefix length. A successful FIFO write is delivery evidence, not guest acknowledgement; preserve every receipt and never retry an uncertain attempt. Target BusyBox syntax/runtime validation is a separate host check."
+}

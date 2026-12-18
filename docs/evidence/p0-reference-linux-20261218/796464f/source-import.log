@@ -1,0 +1,10 @@
+/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/variant-796464f/source.bundle is okay
+The bundle contains this ref:
+796464fae024c06d781b269788fbcca54792622e HEAD
+The bundle requires this ref:
+19f53a8d2926f6ae1d70a9bd503b45d6a2170ce8 
+The bundle uses this hash algorithm: sha1
+From /srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/variant-796464f/source.bundle
+ * branch            HEAD       -> FETCH_HEAD
+Preparing worktree (detached HEAD 796464f)
+HEAD is now at 796464f x64: support observed PCMPEQD initialization and MOVHPS sort

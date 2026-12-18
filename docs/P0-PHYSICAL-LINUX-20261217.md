@@ -27,6 +27,18 @@ framebuffer produces readable pixels containing actual S17 guest kernel text
 through `Run /init as init process`. These are distinct advances; neither
 establishes execution of the init-script body or a guest command/response.
 
+Separately, a reproducible musl BusyBox initramfs has reached `/init`, a prompt
+and one echo-distinct `uname`/arithmetic challenge in the hosted x86_64 reference
+engine. Its [exact image and clean-build evidence](evidence/p0-musl-shell-20261218/README.md)
+and [hosted-only receipts](evidence/p0-reference-linux-20261218/README.md#alternative-musl-input--hosted-only)
+are preserved independently. They do not change the physical S01–S26 claims.
+The next physical musl attempt reuses native source `19f53a8`; the separately
+approved newer `796464f` has only an original-input hosted page fault in this
+checkpoint. S26's evidence publication is recorded in
+[exoboot-s26-github-publication.json](evidence/p0-physical-linux-20261217/first-physical/exoboot-s26-github-publication.json):
+local `e6297270` maps to remote `835e261d`, identical tree `2d995e6f`, through a
+fresh expected-head no-force update. This receipt adds no CI-completion claim.
+
 The [Launch action receipt](evidence/p0-physical-linux-20261217/first-physical/47-launch-p0-v1.json)
 records Exoboot Launch at **2026-12-17 22:39:39.625847 UTC**. Root observed
 USB ACM COM3 at **22:39:50 UTC**. The raw serial captures below independently

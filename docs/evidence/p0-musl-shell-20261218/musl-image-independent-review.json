@@ -1,0 +1,427 @@
+{
+  "schema": "p0-musl-image-independent-review-v1",
+  "reviewer": "github_audit",
+  "result": "APPROVE_FOR_SEPARATE_PHYSICAL_TEST",
+  "scope": "Read-only independent archive/content/source/build-receipt review. This receipt does not assert physical execution, guest command acknowledgement or panel visibility.",
+  "image_content": {
+    "image_path": "/workspace/scratch/95a313b70492/p0-transfer/initramfs-musl95a3.cpio.gz",
+    "image_bytes": 118215,
+    "image_sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08",
+    "newc_bytes": 218624,
+    "newc_sha256": "d322df5123546e0e3d754b4e7c1d1acf28155d0ea0edd5ed6488c59fc83d4fdd",
+    "entries": [
+      {
+        "name": "bin",
+        "mode": "040755",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "bin/busybox",
+        "mode": "100755",
+        "bytes": 214824,
+        "sha256": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "bin/cat",
+        "mode": "120777",
+        "bytes": 7,
+        "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "bin/cttyhack",
+        "mode": "120777",
+        "bytes": 7,
+        "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "bin/echo",
+        "mode": "120777",
+        "bytes": 7,
+        "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "bin/ls",
+        "mode": "120777",
+        "bytes": 7,
+        "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "bin/mkdir",
+        "mode": "120777",
+        "bytes": 7,
+        "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "bin/mount",
+        "mode": "120777",
+        "bytes": 7,
+        "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "bin/printf",
+        "mode": "120777",
+        "bytes": 7,
+        "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "bin/pwd",
+        "mode": "120777",
+        "bytes": 7,
+        "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "bin/setsid",
+        "mode": "120777",
+        "bytes": 7,
+        "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "bin/sh",
+        "mode": "120777",
+        "bytes": 7,
+        "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "bin/sleep",
+        "mode": "120777",
+        "bytes": 7,
+        "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "bin/uname",
+        "mode": "120777",
+        "bytes": 7,
+        "sha256": "9d75f0d7c398df565d7ac04c6819b62d6d8f9560f5eb4672596ecd8f7e96ae91",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "dev",
+        "mode": "040755",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "dev/console",
+        "mode": "020600",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "device_major": 5,
+        "device_minor": 1
+      },
+      {
+        "name": "dev/null",
+        "mode": "020666",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "device_major": 1,
+        "device_minor": 3
+      },
+      {
+        "name": "dev/tty",
+        "mode": "020666",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "device_major": 5,
+        "device_minor": 0
+      },
+      {
+        "name": "dev/ttyS0",
+        "mode": "020600",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "device_major": 4,
+        "device_minor": 64
+      },
+      {
+        "name": "init",
+        "mode": "100755",
+        "bytes": 586,
+        "sha256": "e882b8b18daa0ab48bdfec7d9ee7b93c5f3d42f045925c3fb3796c16087cfab9",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "proc",
+        "mode": "040755",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "root",
+        "mode": "040700",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "sys",
+        "mode": "040755",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "device_major": 0,
+        "device_minor": 0
+      },
+      {
+        "name": "tmp",
+        "mode": "041777",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "device_major": 0,
+        "device_minor": 0
+      }
+    ],
+    "unchanged_nonbusybox_entries": 23,
+    "init_identical_original_manifest_and_generator": true,
+    "init_bytes": 586,
+    "init_sha256": "e882b8b18daa0ab48bdfec7d9ee7b93c5f3d42f045925c3fb3796c16087cfab9",
+    "generator_sha256": "4efcce8f7537cbcc6ba0a375ca78a491787f18dd7f4f374395f82509af28801b",
+    "original_manifest_sha256": "1f8c7170e605535ece1c82919190b8ed7d0e217537fc69bcf0dc9db4da8e0216",
+    "original_initramfs_sha256": "f70507a9ce1f00baac2b7b4c6b087221154edade07dabd3509e5e231515b355c",
+    "busybox": {
+      "bytes": 214824,
+      "sha256": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333",
+      "elf64_x86_64": true,
+      "et_exec": true,
+      "entry": "0x417f87",
+      "pt_interp": false,
+      "pt_dynamic": false,
+      "load_segments": 4
+    },
+    "physical_execution": false,
+    "hosted_guest_execution": false,
+    "build_provenance_receipts_pending": false
+  },
+  "source_provenance": {
+    "remote_isolated_root": "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492",
+    "source_checks": {
+      "musl-1.2.5": {
+        "archive_sha256": "a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4",
+        "regular_source_files_compared": 2697,
+        "changed_or_missing_archive_members": []
+      },
+      "busybox-1.37.0": {
+        "archive_sha256": "3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4",
+        "regular_source_files_compared": 2880,
+        "changed_or_missing_archive_members": []
+      }
+    },
+    "files": {
+      "build-result.json": {
+        "bytes": 3895,
+        "sha256": "ec396d70532301b7215f18e2e00ee06410a5829b01ad92d7c89569ecc8721973"
+      },
+      "build-result-v2.json": {
+        "bytes": 2714,
+        "sha256": "0a10063cc341536484ba7bcf3ae4caefaa29a61217d15a52880a822bcf8990b6"
+      },
+      "build-result-v3.json": {
+        "bytes": 3398,
+        "sha256": "49dfa224483ad45ed60273dfbe36a0b9696e1c2a8015d4fc383efbfd854fc285"
+      },
+      "host-validation-and-image.json": {
+        "bytes": 2135,
+        "sha256": "d5cc0d45b572cbd9e0b38958c6af1be0d214109b71d1e5bf48725f56b074054b"
+      },
+      "busybox.config": {
+        "bytes": 38207,
+        "sha256": "38b0180ddb8e2fde8df202f3403fde19630ddeb7f62412c9f8277c7aa1d41a31"
+      },
+      "busybox-x86_64-musl": {
+        "bytes": 214824,
+        "sha256": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333"
+      },
+      "sources/busybox-1.37.0/busybox": {
+        "bytes": 214824,
+        "sha256": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333"
+      },
+      "musl-prefix/lib/libc.a": {
+        "bytes": 2582250,
+        "sha256": "63b58d54623e8c927dcc3c1704c8048ecb35fb87f273579ed4a226a6cc90e77d"
+      },
+      "sources/busybox-1.37.0/include/applet_tables.h": {
+        "bytes": 1025,
+        "sha256": "a7161ac39c765135643cd5b5affb6b200b970a69080feaa9b201e3bb9127f1e3"
+      },
+      "sources/busybox-1.37.0/coreutils/uname.c": {
+        "bytes": 6777,
+        "sha256": "44b7735f4429881cb7574ea866b599b19b90856c010a45a6dad2d11387807365"
+      },
+      "sources/musl-1.2.5/src/misc/uname.c": {
+        "bytes": 115,
+        "sha256": "e6847951267ce12c2a873fa5d8ee00d7fe54f5c76d67ae20bd4ec285fc7baf0b"
+      },
+      "sources/musl-1.2.5/arch/x86_64/syscall_arch.h": {
+        "bytes": 2019,
+        "sha256": "11982f6196c27975d0ab0c55e0810eaf8ff7abcf4d4166fc06917b30d025f306"
+      },
+      "sources/musl-1.2.5/arch/x86_64/bits/syscall.h.in": {
+        "bytes": 10574,
+        "sha256": "c29e9cb15ff393eda50c320a6d96bb1132191251f8e079148a0646165bb8cabd"
+      },
+      "bin/musl-cc-uapi": {
+        "bytes": 252,
+        "sha256": "1e72a1b777197ab891623a348e5327831ede92beb5509cbe24f1208ae2219ae5"
+      },
+      "bin/bzip2": {
+        "bytes": 140,
+        "sha256": "68aba57a6e7f29ca838cda8034f28f113ab87f50638bf221001ef696b1f6d158"
+      },
+      "kernel-uapi-manifest.json": {
+        "bytes": 82424,
+        "sha256": "4734fdb9f3607e046737e62fbf63ca7ac5fbcef21a25837c5bb8913b1e0b3321"
+      },
+      "initramfs/manifest.json": {
+        "bytes": 6826,
+        "sha256": "df04866608ad42c67f5381b60cd2d0416a556efd6db882dbc2504df8d2b1d428"
+      },
+      "initramfs/initramfs-shell.cpio.gz": {
+        "bytes": 118215,
+        "sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08"
+      }
+    },
+    "receipt_steps_verified": [
+      {
+        "receipt": "build-result.json",
+        "result": "FAIL",
+        "error": "AssertionError('STATIC missing')",
+        "steps": [
+          {
+            "name": "musl-configure",
+            "exit_code": 0,
+            "log_sha256": "6e2376a1def1b14e53edf456eaaffcb097340d2f9965b7c4608844f529fd5031"
+          },
+          {
+            "name": "musl-build",
+            "exit_code": 0,
+            "log_sha256": "62023765eca6f9a3d0a2a71edd8b1b677091d0daff14bff77791999785127084"
+          },
+          {
+            "name": "musl-stage",
+            "exit_code": 0,
+            "log_sha256": "96d0497a4fcb305dfad9409c2cc3434160082397c6a4283d95d129ce81296124"
+          },
+          {
+            "name": "busybox-configure",
+            "exit_code": 0,
+            "log_sha256": "4c7d436e64862d8ce67e76edabf83a86552635dc9ff44666c3abbd214bfdd5db"
+          }
+        ]
+      },
+      {
+        "receipt": "build-result-v2.json",
+        "result": "FAIL",
+        "error": "RuntimeError('busybox-build-v2 failed: 2')",
+        "steps": [
+          {
+            "name": "busybox-oldconfig-v2",
+            "exit_code": 0,
+            "log_sha256": "4074b71b2700d1b37e2e71c31a394d559c0b5460e0aad623687aeedc9f9e850f"
+          },
+          {
+            "name": "busybox-build-v2",
+            "exit_code": 2,
+            "log_sha256": "83a0d22f2d0bf94a13ea92945fbacdbb5d92cdc5eed6dbc2bb7dceee99096016"
+          }
+        ]
+      },
+      {
+        "receipt": "build-result-v3.json",
+        "result": "FAIL",
+        "error": "RuntimeError('busybox-applets-v3 failed: 127')",
+        "steps": [
+          {
+            "name": "busybox-build-v3",
+            "exit_code": 0,
+            "log_sha256": "83345cccaff7d4757be6439329b7a44279bb6c24db431b7becf939a78edbb58a"
+          },
+          {
+            "name": "busybox-readelf-v3",
+            "exit_code": 0,
+            "log_sha256": "d4a898cc3d2dca7518e520f0f58b828a61ae79b5cb0ffe9e8475840f08d45799"
+          },
+          {
+            "name": "busybox-applets-v3",
+            "exit_code": 127,
+            "log_sha256": "233097339dc6f2d1577612374b15fd4bb0db2189c3b418dff292201c409d7eb8"
+          }
+        ]
+      }
+    ],
+    "selected_config": [
+      "# CONFIG_BUSYBOX is not set",
+      "CONFIG_STATIC=y",
+      "CONFIG_EXTRA_CFLAGS=\"-O2 -fno-tree-vectorize -fno-tree-slp-vectorize\"",
+      "CONFIG_EXTRA_LDFLAGS=\"-static\"",
+      "CONFIG_UNAME=y",
+      "CONFIG_UNAME_OSNAME=\"\"",
+      "CONFIG_SH_IS_ASH=y",
+      "CONFIG_ASH=y",
+      "CONFIG_FEATURE_SH_MATH=y",
+      "CONFIG_FEATURE_SH_MATH_64=y"
+    ],
+    "unchanged_archive_source_members": true,
+    "source_signature_verification_performed": false
+  },
+  "uname_path": {
+    "busybox_source": "sources/busybox-1.37.0/coreutils/uname.c",
+    "busybox_behavior": "uname_main calls uname(&uname_info.name); -m selects utsname.machine and -r selects utsname.release through the upstream offset table.",
+    "libc_source": "sources/musl-1.2.5/src/misc/uname.c",
+    "libc_function": "#include <sys/utsname.h>\n#include \"syscall.h\"\n\nint uname(struct utsname *uts)\n{\n\treturn syscall(SYS_uname, uts);\n}\n",
+    "x86_64_syscall_number_lines": [
+      "#define __NR_uname\t\t\t\t63"
+    ],
+    "x86_64_arch_mechanism": "Unchanged musl arch/x86_64/syscall_arch.h uses the syscall instruction with the ABI argument registers.",
+    "fabricated_uname_output_found": false
+  },
+  "build_qualification": {
+    "initial_failures_preserved": true,
+    "build_v3_compile_exit": 0,
+    "build_v3_readelf_exit": 0,
+    "build_v3_applet_list_exit": 127,
+    "list_failure_explanation": "CONFIG_BUSYBOX is disabled, so the upstream general help/--list dispatcher is unavailable. The preserved follow-up host-validation-and-image.json verifies direct applet dispatch and shell arithmetic; the earlier FAIL receipt was not relabeled.",
+    "staged_binary_matches_actual_source_build_binary": true,
+    "only_busybox_cpio_entry_changed": true,
+    "init_and_generator_identical": true,
+    "clean_rebuild_independently_performed": false
+  },
+  "execution_claims": {
+    "this_review_executed_guest": false,
+    "this_review_controlled_hardware": false,
+    "physical_acceptance_claimed": false,
+    "hosted_reference_prompt_reported_separately_by_root": true,
+    "source_candidate_796464fa_and_musl_19f53a8_runtime_are_separate": true
+  }
+}

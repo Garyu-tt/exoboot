@@ -2,3 +2,5 @@
 *.json -text
 *.log -text -whitespace
 *.py -text
+*.serial -text -whitespace
+*.bin binary

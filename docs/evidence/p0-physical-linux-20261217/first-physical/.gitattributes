@@ -80,3 +80,8 @@ exoboot-s24-github-publication.json -text -whitespace
 launch26.sh -text -whitespace
 pcmpeqb26-*.log -text -whitespace
 pcmpeqb26-*.txt -text -whitespace
+
+# Exact separately reviewed v2 acceptance preparation.
+guest-accept-once-v2.sh -text -whitespace
+test-guest-accept-v2-local.py -text -whitespace
+guest-accept-v2.md -text

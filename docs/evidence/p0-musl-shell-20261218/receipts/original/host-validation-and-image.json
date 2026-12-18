@@ -1,0 +1,66 @@
+{
+  "purpose": "Hosted validation and image preparation only",
+  "physical_execution": false,
+  "guest_execution": false,
+  "binary_bytes": 214824,
+  "binary_sha256": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333",
+  "static_elf_checked_in": "busybox-readelf-v3.log",
+  "required_applets": [
+    "cat",
+    "cttyhack",
+    "echo",
+    "ls",
+    "mkdir",
+    "mount",
+    "printf",
+    "pwd",
+    "setsid",
+    "sh",
+    "sleep",
+    "uname"
+  ],
+  "generated_applet_table_names": [
+    "ash",
+    "cat",
+    "cttyhack",
+    "echo",
+    "false",
+    "ls",
+    "mkdir",
+    "mount",
+    "printf",
+    "pwd",
+    "setsid",
+    "sh",
+    "sleep",
+    "test",
+    "true",
+    "uname"
+  ],
+  "generated_applet_table_sha256": "a7161ac39c765135643cd5b5affb6b200b970a69080feaa9b201e3bb9127f1e3",
+  "busybox_applet_and_list_disabled": true,
+  "list_failure_explanation": "CONFIG_BUSYBOX=n omits general help/list; direct busybox APPLET dispatch remains enabled per pinned Config.in. No rebuild or feature expansion required.",
+  "host_shell_smoke": {
+    "rc": 0,
+    "stdout": "HOSTED-ONLY musl smoke 346\n"
+  },
+  "image_command": [
+    "python3",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/variant-19f53a8/source/tools/linux/make_shell_initramfs.py",
+    "--busybox",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492/busybox-x86_64-musl",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-musl-shell-95a313b70492/initramfs"
+  ],
+  "image_stdout": "initramfs-shell.cpio.gz: 118215 bytes, SHA256 76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08\nImage only: CPU/applet compatibility and physical execution remain unverified.\n",
+  "image": {
+    "bytes": 118215,
+    "compression": "gzip",
+    "filename": "",
+    "level": 9,
+    "mtime": 0,
+    "name": "initramfs-shell.cpio.gz",
+    "sha256": "76702db13b3abcbac341b2cc5998bf0cc092649409f316500b76d45d5128eb08"
+  },
+  "builder_sha256": "4efcce8f7537cbcc6ba0a375ca78a491787f18dd7f4f374395f82509af28801b",
+  "result": "PASS"
+}
