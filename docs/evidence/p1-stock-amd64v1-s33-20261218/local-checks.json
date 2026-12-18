@@ -1,0 +1,26 @@
+{
+  "schema": "p1-s33-local-preparation-v1",
+  "launcher_sha256": "c38fd4a2193ae7628da78cd37011fb400762feca4bfef827d2adad57724e1f49",
+  "runtime_pins": {
+    "RUNTIME_SHA": "__PIN_S33_RUNTIME_SHA256__",
+    "MANIFEST_SHA": "__PIN_S33_MANIFEST_SHA256__",
+    "SUMS_SHA": "__PIN_S33_SUMS_SHA256__"
+  },
+  "old_scripts_and_gate_unchanged": {
+    "tools/p1/launch_stock_compressed_s31.sh": "a384454b7d1da2406e05117ebdeb02a113f14e12bdaa13c1036c5317df121420",
+    "tools/p1/launch_stock_compressed_s32.sh": "4596eef013471bccb364683d69c7b77abc6ea1f34b86cdb7a03836907952eafa",
+    "tools/p1/native-memory-admission.awk": "c297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1a449"
+  },
+  "shell_syntax": [
+    "sh",
+    "bash"
+  ],
+  "plan_checked": true,
+  "predecessor_controls": 10,
+  "retired_limit": 8000000000,
+  "max_calls": 1100000,
+  "wall_seconds": 7200,
+  "memory_admission_executed": false,
+  "runtime_qualified": false,
+  "physical_execution": false
+}

@@ -28,10 +28,85 @@ or a missing marker stops the build. New commands and raw stdout/stderr are
 included in the builder's existing records. No old receipt qualifies the next
 CPU freeze. The exact final CPU/source bundle and runtime pins remain root-owned.
 
+## Mandatory experimental MSR recovery gate
+
+Before general controls or packaging, the experimental branch also builds and
+runs `aarch64/x64-system-syscall` from Skrillex `a4efcf2`. Its compile receives
+the same five diagnostic CPU flags and `-UNDEBUG`, and its link receives both
+already-built AArch64 numerical libraries. The existing target retains its
+canonical-pair flag and static link. The default initializer witness above is
+unchanged. Build/run limits are 360/120 seconds.
+
+The fixture executes MSR 0x8b clear/CPUID/read, unsupported 0x3a/0x140 and other
+probes, unchanged-state faults, CPL0/CPL3 exception frames, IRET recovery and
+bounded nesting. The builder requires exit zero, the exact new 84-refusal /
+7-recovery success marker twice (reference and native), and the final AArch64
+execution marker. Missing, old or reference-only output fails explicitly.
+Fresh commands and raw results join the existing build receipts. Local builder
+syntax is checked; actual execution remains mandatory in the next AArch64 build.
+
 ## Local preparation status
 
 Builder Python syntax passes. This workspace has no AArch64 compiler or
 `qemu-aarch64`; the newly mandatory execution gates must pass in the actual
-next builder run. S31, S32 and the existing memory admission AWK remain byte
-identical. Launcher details and local predecessor controls follow in the
-separate launcher preparation commit.
+next builder run. The gate commit is `8c871331d04619a79ce9334a0c924df6d14e4e2f`.
+S31, S32 and the existing memory admission AWK remain byte identical.
+
+## S33 launcher
+
+`tools/p1/launch_stock_compressed_s33.sh` uses the new root
+`/run/p0/p1-stock-amd64v1-s33-01` and `sample-33`. It keeps the original kernel,
+immutable S31 base, accepted EGL/VirGL/loader chain and boot ID. The expanded
+initrd is reused at `/run/p0/p1-stock-amd64v1-s32-01/initrd.img`; every launch
+still checks its exact 38,792,704-byte length and SHA256
+`fa8616079b7f71ac7bbe011c8a169395a29a215497d177f749bb4de404a05874`.
+S32 runtime, logs and images remain in place. The original A slot is untouched.
+
+Before prestage, launch and detached supervision, the script requires the
+private S32 sample directory, the same boot ID, `raw-status=143`,
+`end.utc=2026-12-18T20:53:18Z`, recorded runner PID `18197`, and absence of
+`/proc/18197`. These values were supplied by root from the completed physical
+attempt; this lane did not read the console. S32's status represents an owner
+stop after the original glibc path was reproduced on the hosted runner, not an
+automatic classification of guest success or failure. Existing all-sample PID
+and active guest command checks remain in force.
+
+The runner retains the actual existing hard limits: 8,000,000,000 retired
+instructions, 1,100,000 calls, 7,200 seconds plus a 5-second kill grace. It uses
+the observed touchscreen at event3 and Switch Lite Gamepad at event6, with
+device-name checks. COW is new and private under S33, capped at 128 MiB including
+metadata; tmpfs size and the 32,768-page mount identity check agree. Atomic
+sample/supervisor-once guards, detached session/TTY/FIFO handling and the
+starttime-bound memory observer are retained.
+
+## Memory and remaining pins
+
+No live admission is claimed. Both modes retain the existing poststage model
+because the immutable base is already resident. The current MemFree reading
+already accounts for retained S32 files; no old allocation is credited as free.
+The guest/COW/backend reservations remain 1536/128/8 MiB, startup runtime
+280 MiB, steady core 24 MiB, GPU shadows 256 MiB, and host reserve 128 MiB.
+Prestage retains another 80 MiB for all simultaneously resident new transfers
+and extracted files, giving a 208 MiB reserve. Reusing the initrd avoids a second
+38,792,704-byte allocation. Root must measure the actual remaining files and
+run fresh live admission before staging and launch.
+
+The three runtime pins are deliberately invalid placeholders:
+`__PIN_S33_RUNTIME_SHA256__`, `__PIN_S33_MANIFEST_SHA256__`, and
+`__PIN_S33_SUMS_SHA256__`. `inputs_ready` rejects them. Fill the first two from
+the successful future bundle receipt (`binary_sha256`, `manifest_sha256`) and
+the third from the exact packaged `runtime/SHA256SUMS`. Recompute the final
+launcher seal after pinning. This preparation does not substitute old runtime
+hashes or fabricate a new build receipt.
+
+## Bounded local controls
+
+`sh -n`, `bash -n` and the read-only plan mode pass; `plan.txt` retains the full
+argument list. Ten isolated predecessor controls pass, covering the exact
+accepted record and rejection of wrong/missing status, wrong end time, wrong
+PID, wrong boot, live PID, linked status/sample, and missing sample. The test
+executes only the new record predicate with a temporary proc directory; it
+does not qualify root ownership, mounts or live hardware. `local-checks.json`
+records unchanged older script/gate hashes, the unpinned template hash and
+the retained limits. No prestage, launch, transfer, USB, network or SD action
+was executed by this lane.

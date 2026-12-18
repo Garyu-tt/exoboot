@@ -1,0 +1,59 @@
+{
+  "cases": 10,
+  "passed": 10,
+  "records": [
+    {
+      "case": "exact-owner-stop",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "case": "wrong-status",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "case": "missing-status",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "case": "wrong-end-time",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "case": "wrong-runner",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "case": "wrong-boot",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "case": "runner-still-present",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "case": "linked-status",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "case": "linked-sample",
+      "exit_code": 1,
+      "passed": true
+    },
+    {
+      "case": "missing-sample",
+      "exit_code": 1,
+      "passed": true
+    }
+  ],
+  "scope": "Isolated predecessor-record predicate; no host ownership/mount admission",
+  "launcher_executed": false,
+  "physical_execution": false
+}

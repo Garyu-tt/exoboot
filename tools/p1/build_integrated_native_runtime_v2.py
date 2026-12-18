@@ -165,6 +165,16 @@ if args.cpu_profile=='experimental-amd64-v1':
   actual=run('original-stock-cpu-init-'+suffix,['qemu-aarch64','-cpu','cortex-a57',M/'aarch64'/binary_name],timeout=60)
   if b'Original loader vendor/raw/active/ISA path: PASS' not in actual.stdout.splitlines():
    raise RuntimeError('original stock loader CPU initializer gate did not pass: '+suffix)
+ # Intel vendor dispatch reaches kernel MSR probes. Qualify rejected MSRs as
+ # guest #GP(0), including recovery, with the exact experimental struct flags.
+ msr_control=M/'aarch64/x64-system-syscall'
+ run('build-experimental-msr-gp',common+['CPPFLAGS=-Iinclude -UNDEBUG '+' '.join(cpu_flags),
+  'LDFLAGS='+' '.join(str(p) for p in cpu_libraries),msr_control],timeout=360)
+ actual=run('experimental-msr-gp',['qemu-aarch64','-cpu','cortex-a57',msr_control],timeout=120)
+ lines=actual.stdout.splitlines()
+ msr_marker=b'MSR #GP(0): 84 atomic refusals, 7 CPL0/CPL3 frame/IRET recoveries, widths and bounded nesting: PASS'
+ if lines.count(msr_marker)!=2 or b'AMD64 system -> AArch64 -> guest WRMSR, SYSCALL and SYSRETQ: PASS' not in lines:
+  raise RuntimeError('experimental MSR gate must pass both reference and AArch64 execution')
 # Fresh controls on this exact source. No old source's test result is relabeled.
 controls=['x64-system-sse-move','x64-system-sse-move-default','x64-cet-disabled','replay-input',
           'linux-kernel-elf','virtio-mmio-endpoint','virtio-input','virtio-gpu',
@@ -395,7 +405,7 @@ manifest={'schema':'p1-integrated-native-runtime-v2','skrillex_commit':COMMIT,'s
  'base_egl_manifest_sha256':sha((E/'runtime/MANIFEST.json').read_bytes()),'base_virgl_manifest_sha256':sha((V/'runtime/MANIFEST.json').read_bytes()),
  'host_net_compile_scope':'original replay_net.c is compiled separately from CPU fixed-cache forced includes; no source patch or suppressed warning',
  'features_compiled':['virtio-net/libslirp','virtio-gpu/VirGL','native-output-owner','virtio-input/libevdev','native-Zstd/ELF-loader','Linux-SETUP_RNG_SEED','optional-host-runtime-statistics','indexed-Zstd-block-base','bounded-COW-overlay','early-host-input-release','optional-code-only-fingerprint','native-cache-prefix-revalidation'],
- 'native_source_cpu_gate':'named SSE startup/default-profile and disabled-CET RDSSP controls plus selected-cache prefix/A-bit-alias and code-fingerprint units under qemu-aarch64; experimental profile also requires the original loader CPU initializer default/probe gates; not complete ISA qualification',
+ 'native_source_cpu_gate':'named SSE startup/default-profile and disabled-CET RDSSP controls plus selected-cache prefix/A-bit-alias and code-fingerprint units under qemu-aarch64; experimental profile also requires original loader CPU initializer default/probe gates and MSR exception recovery; not complete ISA qualification',
  'controls_scope':'fresh ARM64 CPU/MMIO/input/net/GPU/loader/seed/block units, independent malformed-container/I/O fixtures and synthetic CLI/Zstd/COW/fingerprint records; no whole-guest boot or device execution',
  'compressed_artifact_verification':artifact_verification,
  'seed_or_seed_digest_logged':False,'core_dumps':False,
