@@ -3,7 +3,7 @@
 No device access or whole-guest boot. Supply an already frozen source checkout.
 """
 from pathlib import Path, PurePosixPath
-import argparse,base64,gzip,hashlib,io,json,os,resource,shutil,struct,subprocess,sys,tarfile,tempfile
+import argparse,base64,gzip,hashlib,io,json,os,resource,shlex,shutil,struct,subprocess,sys,tarfile,tempfile
 resource.setrlimit(resource.RLIMIT_CORE,(0,0))
 sys.dont_write_bytecode=True
 from native_source_archive import unpack_native_source
@@ -86,6 +86,21 @@ def run(name,args,expected=0,cwd=S,timeout=180,env=None):
  save('commands.json',commands);print(json.dumps({'name':name,'exit_code':r.returncode}),flush=True)
  if r.returncode!=expected:raise RuntimeError(name+' unexpected status '+str(r.returncode)+': '+r.stderr[-1500:].decode(errors='replace'))
  return r
+def qualify_full_profile_gate(name,binary_name,markers):
+ binary=M/'aarch64'/binary_name
+ run('build-experimental-'+name,common+['CPPFLAGS=-Iinclude -UNDEBUG '+' '.join(cpu_flags),
+  'LDFLAGS='+' '.join(str(p) for p in cpu_libraries),binary],timeout=360)
+ actual=run('experimental-'+name,['qemu-aarch64','-cpu','cortex-a57',binary],timeout=120)
+ lines=actual.stdout.splitlines()
+ if any(lines.count(marker)!=1 for marker in markers):
+  raise RuntimeError('experimental '+name+' must pass every exact reference/native marker once')
+ return {'name':name,'binary':str(binary),'binary_sha256':file_sha(binary),
+  'required_markers':[marker.decode('ascii') for marker in markers],
+  'cpu_flags':cpu_flags,'numeric_libraries':[str(p) for p in cpu_libraries]}
+def write_qemu_wrapper(path,argv):
+ path.write_text('#!/bin/sh\nexec '+shlex.join([str(part) for part in argv])+' "$@"\n')
+ path.chmod(0o700)
+ return path
 for folder,digest in [(E/'runtime','291a18b933acdbf02c42d598e1116c8f2f7517a5ea991c2b887efe6048850c9d'),(V/'runtime','b3a19ac28524ccdde20dd3fbfa3cc38fdc159139179967923ae0306074ba1f87'),(N/'runtime','4a36afbdaf83a83a0b36783b3e626707eaf26a63aa6e5770f8824a5be01e9057')]:
  m=folder/'MANIFEST.json';assert sha(m.read_bytes())==digest
  for item in json.loads(m.read_text())['files']:assert sha((folder/item['path']).read_bytes())==item['sha256']
@@ -142,7 +157,7 @@ common=['make','-j2','BUILD_DIR='+str(M),'CROSS_CC='+str(CC),'CROSS_CXX='+str(CX
  'ZSTD_CFLAGS=-I'+str(Z/'include'),'ZSTD_LIBS='+str(Z/'lib/libzstd.a')]
 run('compiler-identity',[CC,'--version'])
 run('cxx-compiler-identity',[CXX,'--version'])
-cpu_flags=[];cpu_libraries=[]
+cpu_flags=[];cpu_libraries=[];continuation_gates=[]
 cache_flags=['-DSKR_X64_FIXED_CACHE_2WAY=1'] if args.native_cache=='two-way' else []
 cache_identity={'profile':args.native_cache,'flags':cache_flags,'slots':128,
  'arena_bytes':8*1024*1024,'slot_bytes':64*1024}
@@ -184,10 +199,35 @@ if args.cpu_profile=='experimental-amd64-v1':
  actual=run('experimental-sse-reciprocal',['qemu-aarch64','-cpu','cortex-a57',reciprocal_control],timeout=120)
  if b'Legacy RCP/RSQRT: hardware=0 API=59160 guest=23664 faults=72 PASS' not in actual.stdout.splitlines():
   raise RuntimeError('experimental reciprocal gate must pass both reference and AArch64 execution')
+ # The public run-state ABI and exception/clock paths changed together. Build
+ # every new control from this checkout with the full profile and fresh libs;
+ # never reuse a default-layout or before-fix witness binary as qualification.
+ for name,binary_name,markers in [
+  ('pf-continuation','x64-pf-continuation',[
+   b'Page-fault continuation reference: recovery and precise retry guards PASS',
+   b'Page-fault continuation native: recovery and precise retry guards PASS']),
+  ('sse-address','x64-sse-address',[
+   b'SSE address faults: native=0 atomic=2800 recovery=120 priority=160 PASS']),
+  ('tsc-clock','x64-tsc-clock',[
+   b'TSC clock reference: deterministic partition/wrap and precise provider controls PASS',
+   b'TSC clock native: deterministic partition/wrap and precise provider controls PASS']),
+  ('replay-host-clock','replay-host-clock',[
+   b'Host monotonic replay reference: 5 guest HLT/provider controls PASS',
+   b'Host monotonic replay native: 5 guest HLT/provider controls PASS',
+   b'Host monotonic replay: coherent clocks, TSC offset, bounded HLT, exact retirement, explicit failures: PASS']),
+  ('fault-report','linux-replay-fault-report',[
+   b'Captured replay fault state, independent delivery record and status filtering: PASS']),
+  ('code-fingerprint','linux-replay-code-fingerprint',[
+   b'Code fingerprint: original ELF bytes, bounded executable window, no MMIO/A-D/state changes PASS'])]:
+  continuation_gates.append(qualify_full_profile_gate(name,binary_name,markers))
+ clock_fixture=M/'aarch64/linux-replay-host-clock-test'
+ run('build-experimental-host-clock-cli',common+['CPPFLAGS=-Iinclude -UNDEBUG '+' '.join(cpu_flags),
+  'LDFLAGS='+' '.join(str(p) for p in cpu_libraries),clock_fixture],timeout=360)
 # Fresh controls on this exact source. No old source's test result is relabeled.
 controls=['x64-system-sse-move','x64-system-sse-move-default','x64-cet-disabled','replay-input',
           'linux-kernel-elf','virtio-mmio-endpoint','virtio-input','virtio-gpu',
-          'replay-rng-seed','replay-stats','linux-replay-code-fingerprint']
+          'replay-rng-seed','replay-stats']
+if args.cpu_profile!='experimental-amd64-v1':controls.append('linux-replay-code-fingerprint')
 run('build-native-controls',common+[M/'aarch64'/name for name in controls],timeout=360)
 for name in controls:
  run('native-'+name,['qemu-aarch64','-cpu','cortex-a57',M/'aarch64'/name],timeout=120)
@@ -276,6 +316,23 @@ qemu=['qemu-aarch64','-cpu','cortex-a57',E/'runtime/lib/ld-linux-aarch64.so.1','
 run('runtime-elf',['aarch64-linux-gnu-readelf','-h','-d',binary])
 run('runtime-loader-list',qemu+['--list',binary])
 run('runtime-cli-help',qemu+[binary,'--invalid-option'],2)
+if args.cpu_profile=='experimental-amd64-v1':
+ # Exercise the linked runtime's actual optional CLI plus injected failures.
+ # These private wrappers only prefix the real ELF with qemu; no guest output
+ # or timing is supplied by a wrapper. The normal runtime remains opt-in.
+ clock_wrappers=[]
+ for label,prefix_argv in [('runtime',qemu+[binary]),
+  ('fixture',['qemu-aarch64','-cpu','cortex-a57',clock_fixture])]:
+  clock_wrappers.append(write_qemu_wrapper(O/('host-clock-'+label+'.sh'),prefix_argv))
+ actual=run('experimental-host-clock-cli',[sys.executable,'-B',S/'tests/linux_replay_host_clock_cli.py',
+  *clock_wrappers,'native'],timeout=180)
+ clock_cli_markers=[b'Host monotonic CLI: opt-in/default, real guest I/O, bounded HLT, EINTR, timestamp/wait failures: PASS',
+  b'Host monotonic CLI runner mode=native: PASS']
+ if any(actual.stdout.splitlines().count(marker)!=1 for marker in clock_cli_markers):
+  raise RuntimeError('integrated host-clock CLI controls did not pass exact native markers')
+ continuation_gates.append({'name':'host-clock-cli','runner_mode':'native',
+  'fixture_binary':str(clock_fixture),'fixture_binary_sha256':file_sha(clock_fixture),
+  'runtime_binary_sha256':file_sha(binary),'required_markers':[m.decode('ascii') for m in clock_cli_markers]})
 run('native-runtime-stats-cli',['python3','-B',S/'tests/linux_replay_stats_cli.py','native']+qemu+[binary],timeout=180)
 sys.path.insert(0,str(S/'tests'))
 import linux_replay_cli as ordinary
@@ -355,6 +412,29 @@ for selected in [False,True]:
   assert b'window=15 length=15 complete=1 sha256='+sha(fingerprint_window).encode() in r.stderr
  else:assert b'guest-code-fingerprint' not in r.stderr
 cli('native-refuse-duplicate-fingerprint',kernel,['--code-fingerprint','--code-fingerprint'],expected=2)
+if args.cpu_profile=='experimental-amd64-v1':
+ # Actual translated stores fault with host seed enabled. Explicit diagnostics
+ # must remain bounded and opt-in in both guest RAM layouts; seed GPRs stay private.
+ faulting=seed_capability(ordinary.image())
+ fault_code=seed_code[:-1]+bytes.fromhex('48 8b 4f 10 48 8b 47 18 48 bb 00 00 00 00 00 40 00 00 48 89 0b')
+ faulting[3072:3072+len(fault_code)]=fault_code;kernel.write_bytes(faulting)
+ fault_prefixes=[b'fault-cpu ',b'fault-controls ',b'fault-access ',b'fault-tables ',
+  b'fault-raw-last-interrupt ',b'fault-final-slice ']
+ for suffix,ram,extra in [('normal','64',[]),('profile16','1536',['--profile16'])]:
+  for selected in [False,True]:
+   r=cli('native-final-fault-'+suffix+'-'+str(int(selected)),kernel,
+    ['--rng-seed-host']+extra+(['--code-fingerprint'] if selected else []),ram=ram)
+   if r.stdout!=b'\x09\x20' or b'stop=guest interrupt or segment fault' not in r.stderr:
+    raise RuntimeError('integrated diagnostic fixture did not reach its real guest store fault')
+   if any(sum(line.startswith(prefix) for line in r.stderr.splitlines())!=int(selected) for prefix in fault_prefixes):
+    raise RuntimeError('integrated final fault diagnostics must be explicit and bounded')
+   if any(word in r.stderr for word in [b'guest-gpr',b'guest-xmm',b'guest-read',b'guest-bytes=',b' rcx=']):
+    raise RuntimeError('host-seeded final fault must not expose general register or operand dumps')
+   if selected and b'fault-controls cr2=0000400000000000' not in r.stderr:
+    raise RuntimeError('integrated final fault must retain the captured CR2 address')
+ continuation_gates.append({'name':'integrated-final-fault','runner_mode':'native',
+  'ram_mib':[64,1536],'host_seed_enabled':True,'explicit_diagnostics':[False,True],
+  'runtime_binary_sha256':file_sha(binary),'fault_record_prefixes':[p.decode('ascii') for p in fault_prefixes]})
 kernel.write_bytes(seed_capability(ordinary.image()))
 for suffix,options in [('default',[]),('host-seed',['--rng-seed-host'])]:
  r=cli('native-package-preflight-'+suffix,kernel,options)
@@ -364,6 +444,7 @@ if not args.package:
   'compiler_sha256':sha(CC.read_bytes()),'cxx_compiler_sha256':sha(CXX.read_bytes()),'binary':str(binary),'binary_sha256':sha(binary.read_bytes()),
   'commands':commands,'pass':True,'qualification_scope':'build and named unit controls only',
   'cpu_profile':args.cpu_profile,'cpu_profile_flags':cpu_flags,'native_cache':cache_identity,'cpu_baseline_release_qualified':False,'package_created':False,'whole_guest_boot':False,'physical_execution':False,
+  'continuation_gates':continuation_gates,
   'compressed_artifact_verification':artifact_verification,
   'native_source_mode':native_source_mode,'native_source_archive_sha256':native_digest,
   'seed_or_seed_digest_logged':False,'core_dumps':False})
@@ -410,11 +491,12 @@ for path in sorted(runtime.rglob('*')):
 manifest={'schema':'p1-integrated-native-runtime-v2','skrillex_commit':COMMIT,'skrillex_tree':TREE,'exoboot_source':xmanifest,
  'native_source_mode':native_source_mode,'native_source_archive_sha256':native_digest,
  'cpu_profile':args.cpu_profile,'cpu_profile_flags':cpu_flags,'native_cache':cache_identity,'cpu_baseline_release_qualified':False,
+ 'continuation_gates':continuation_gates,
  'source_bundle_sha256':sha(SOURCE_BUNDLE.read_bytes()),'compiler_sha256':sha(CC.read_bytes()),'cxx_compiler_sha256':sha(CXX.read_bytes()),
  'base_egl_manifest_sha256':sha((E/'runtime/MANIFEST.json').read_bytes()),'base_virgl_manifest_sha256':sha((V/'runtime/MANIFEST.json').read_bytes()),
  'host_net_compile_scope':'original replay_net.c is compiled separately from CPU fixed-cache forced includes; no source patch or suppressed warning',
- 'features_compiled':['virtio-net/libslirp','virtio-gpu/VirGL','native-output-owner','virtio-input/libevdev','native-Zstd/ELF-loader','Linux-SETUP_RNG_SEED','optional-host-runtime-statistics','indexed-Zstd-block-base','bounded-COW-overlay','early-host-input-release','optional-code-only-fingerprint','native-cache-prefix-revalidation'],
- 'native_source_cpu_gate':'named SSE startup/default-profile and disabled-CET RDSSP controls plus selected-cache prefix/A-bit-alias and code-fingerprint units under qemu-aarch64; experimental profile also requires original loader CPU initializer default/probe gates, MSR exception recovery and reciprocal reference/native controls; not complete ISA qualification',
+ 'features_compiled':['virtio-net/libslirp','virtio-gpu/VirGL','native-output-owner','virtio-input/libevdev','native-Zstd/ELF-loader','Linux-SETUP_RNG_SEED','optional-host-runtime-statistics','indexed-Zstd-block-base','bounded-COW-overlay','early-host-input-release','optional-code-only-fingerprint','native-cache-prefix-revalidation','optional-host-monotonic-clock','bounded-final-fault-diagnostics'],
+ 'native_source_cpu_gate':'named SSE startup/default-profile and disabled-CET RDSSP controls plus selected-cache prefix/A-bit-alias and code-fingerprint units under qemu-aarch64; experimental profile also requires original loader CPU initializer default/probe gates, MSR recovery, reciprocal, SSE address, page-fault continuation, TSC/replay-clock reference/native, integrated native clock CLI and bounded final-fault controls; not complete ISA qualification',
  'controls_scope':'fresh ARM64 CPU/MMIO/input/net/GPU/loader/seed/block units, independent malformed-container/I/O fixtures and synthetic CLI/Zstd/COW/fingerprint records; no whole-guest boot or device execution',
  'compressed_artifact_verification':artifact_verification,
  'seed_or_seed_digest_logged':False,'core_dumps':False,

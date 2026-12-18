@@ -1,0 +1,34 @@
+{
+  "schema": "exoboot-s33-archive-verification-v1",
+  "verified": true,
+  "source_outcome": {
+    "raw_status": 3,
+    "end_utc": "2026-12-18T22:41:42Z",
+    "runner_pid": 20200,
+    "runner_starttime": 8209942
+  },
+  "extracted_directory": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s33-stage-bbd0941-01/s33-final-verified-handoff-02",
+  "cow_bytes": 134164480,
+  "cow_sha256": "4135eac2e9507f8182d97c1de485bbb38e4a081755f21d794e58de2e6a47b8f7",
+  "guest_acceptance_claimed": false,
+  "kde_claimed": false,
+  "archive": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s33-stage-bbd0941-01/s33-final-02.tar.gz",
+  "archive_bytes": 489296,
+  "archive_sha256": "aee3c6f1136a23df89db0f1b0cd5c3f9c31b32fcf423fd89f4ea3f5dab911aec",
+  "archive_identity": [
+    69,
+    20547673301204624,
+    489296,
+    1797635211017799000,
+    1797635211025685800
+  ],
+  "archive_unchanged": true,
+  "archive_file_fsync": true,
+  "gzip_crc_verified": true,
+  "uncompressed_tar_bytes": 137024512,
+  "uncompressed_tar_sha256": "663b315cfaf085a40ec081fd7b7c2eea492792ef8aee765476f9aad435833bb1",
+  "regular_member_count": 56,
+  "member_total_bytes": 136976884,
+  "all_files_fsync_and_readback_verified": true,
+  "directory_power_loss_durability_claimed": false
+}

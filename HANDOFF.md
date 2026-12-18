@@ -263,3 +263,27 @@ known unresolved failure. Complete its separate physical reciprocal control,
 then qualify the causal correction before choosing the next full-runtime pin.
 S34 launcher remains deliberately unresolved; do not merely fill its predecessor
 pins and launch the known affected candidate. No guest patch is authorized.
+
+## Native05 physical CPU gate and native06 preparation
+
+The physical reciprocal control02 passed22:56:04Z, raw0 and exact
+API59160/guest23664/faults72 marker, verified nice19. Its isolated reference and
+generated-native paths ran on Switch; this is not full Linux/graphics acceptance.
+Attempt01 remains immutable: missing nice applet, raw127, CPU never executed.
+All AS32MiB/stack1MiB/CPU30s/wall60s/host128+control40MiB bounds stayed fixed.
+
+Full S33 archive02 is now downloaded, file-fsynced, extracted and independently
+rehashed on the laptop:56 files,136976884B including complete134164480B COW.
+Archive489296B SHAaee3c6f1136a23df89db0f1b0cd5c3f9c31b32fcf423fd89f4ea3f5dab911aec;
+COWSHA4135eac2e9507f8182d97c1de485bbb38e4a081755f21d794e58de2e6a47b8f7.
+See S33 final-archive-02.json and laptop p1-s33-stage-bbd0941-01/
+s33-final-verified-handoff-02. Failed export01 is retained: tar materialized the
+sparse COW blocks400->262040 without any content/time/inode change. Export02
+kept strict before/after checks and reserved432MiB including read allocation.
+
+Next integrated builder SHA6ae5f2ff0acf353bd5a5b9d9f2d447c9776997d0fae802a125645e83821077be
+requires fresh full-profile PF continuation/SSE address/clock/final-diagnostic
+ARM gates plus actual linked CLI controls. Native capture archivec4e33f0a is
+unchanged. CPU correction f9bd549 and its source-specific ARM evidence are in
+Skrillex; source/builder must be frozen together before native06. No cache
+observer or live replacement of previous runtimes is part of that candidate.

@@ -8,7 +8,7 @@ import argparse, gzip, hashlib, json, os, re, tarfile
 from pathlib import Path, PurePosixPath
 
 MIB=1024*1024
-META={'export-final-01/'+n for n in ('files.txt','source.sha256','source.sizes','source.identity')}
+META={'export-final-02/'+n for n in ('files.txt','source.sha256','source.sizes','source.identity')}
 BOOT='6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6'
 END='2026-12-18T22:41:42Z'
 MANIFEST_SHA='3ee082c444808e1d6fffb5268fc7efe98c37ca9258ba30f418f2c77a8ae86d83'
@@ -81,14 +81,14 @@ def extract_verified(archive,expected_bytes,expected_sha,out):
 def validate_s33(out,receipt):
     files=receipt['files'];need(META<=files.keys(),'missing source receipts')
     read=lambda name:(out/name).read_text(encoding='ascii')
-    source_names=read('export-final-01/files.txt').splitlines()
+    source_names=read('export-final-02/files.txt').splitlines()
     need(40<=len(source_names)<=256 and len(set(source_names))==len(source_names),'source inventory count')
     for name in source_names:safe_name(name)
     need(set(source_names)==files.keys()-META,'source inventory mismatch')
-    expected=hashes(read('export-final-01/source.sha256'))
+    expected=hashes(read('export-final-02/source.sha256'))
     need(set(expected)==set(source_names),'source hash inventory')
     sizes={}
-    for line in read('export-final-01/source.sizes').splitlines():
+    for line in read('export-final-02/source.sizes').splitlines():
         match=re.fullmatch(r'(\S+) ([0-9]+)',line);need(match is not None,'source size line')
         name,size=match.groups();need(name not in sizes,'duplicate size');sizes[name]=int(size)
     need(set(sizes)==set(source_names),'source size inventory')

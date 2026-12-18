@@ -6,7 +6,7 @@ umask 077
 B=/p0/busybox
 D=/run/p0/p1-stock-amd64v1-s33-01
 S=$D/sample-33
-E=$D/export-final-01
+E=$D/export-final-02
 BOOT=6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
 END=2026-12-18T22:41:42Z
 fail() { printf 'S33_EXPORT_REFUSED %s\n' "$1" >&2; exit 2; }
@@ -41,7 +41,7 @@ source_identities() {
 }
 [ "$#" -eq 1 ] || fail arguments
 case "$1" in
-plan) printf 'S33 closed raw3 end%s; archive=%s/s33-final-01.tar.gz; no server/deletion\n' "$END" "$E"; exit 0;;
+plan) printf 'S33 closed raw3 end%s; archive=%s/s33-final-02.tar.gz; no server/deletion\n' "$END" "$E"; exit 0;;
 archive) ;; *) fail mode;;
 esac
 closed || fail predecessor_not_closed
@@ -52,7 +52,7 @@ done
 [ ! -e "$E" ] && [ ! -L "$E" ] && "$B" mkdir "$E" || fail export_reuse
 "$B" cat /proc/meminfo > "$E/memory.before" || fail memory_snapshot
 "$B" awk '$1=="MemFree:" {f=$2;nf++} $1=="CmaFree:" {c=$2;nc++} $1=="SwapTotal:" {s=$2;ns++}
-    END {exit(nf!=1 || nc!=1 || ns!=1 || s!=0 || f<c || f-c<304*1024)}' "$E/memory.before" || fail memory
+    END {exit(nf!=1 || nc!=1 || ns!=1 || s!=0 || f<c || f-c<432*1024)}' "$E/memory.before" || fail memory
 links=$("$B" find "$S" -type l) && [ -z "$links" ] || fail source_link
 (cd "$D" && "$B" find sample-33 -type f) > "$E/files.unsorted" || fail source_inventory
 "$B" sort "$E/files.unsorted" > "$E/files.txt" || fail source_inventory
@@ -73,19 +73,19 @@ closed || fail changed_predecessor
     set -f
     cd "$D" || exit 2
     "$B" tar -cf - $("$B" cat "$E/files.txt") \
-        export-final-01/files.txt export-final-01/source.sha256 \
-        export-final-01/source.sizes export-final-01/source.identity
+        export-final-02/files.txt export-final-02/source.sha256 \
+        export-final-02/source.sizes export-final-02/source.identity
     printf '%s\n' "$?" > "$E/tar.status"
-) | "$B" gzip > "$E/s33-final-01.tar.gz.partial"
+) | "$B" gzip > "$E/s33-final-02.tar.gz.partial"
 gzip_status=$?
 printf '%s\n' "$gzip_status" > "$E/gzip.status"
 [ "$gzip_status" = 0 ] && [ "$(value "$E/tar.status")" = 0 ] || fail archive_command
-"$B" gzip -t "$E/s33-final-01.tar.gz.partial" || fail archive_crc
+"$B" gzip -t "$E/s33-final-02.tar.gz.partial" || fail archive_crc
 source_seals > "$E/source.after.sha256" && source_identities > "$E/source.after.identity" || fail after_seal
 "$B" cmp -s "$E/source.sha256" "$E/source.after.sha256" &&
     "$B" cmp -s "$E/source.identity" "$E/source.after.identity" && closed || fail source_changed
-"$B" mv "$E/s33-final-01.tar.gz.partial" "$E/s33-final-01.tar.gz" || fail archive_publish
-"$B" sha256sum "$E/s33-final-01.tar.gz" > "$E/archive.sha256" || fail archive_hash
-"$B" stat -c %s "$E/s33-final-01.tar.gz" > "$E/archive.bytes" || fail archive_size
+"$B" mv "$E/s33-final-02.tar.gz.partial" "$E/s33-final-02.tar.gz" || fail archive_publish
+"$B" sha256sum "$E/s33-final-02.tar.gz" > "$E/archive.sha256" || fail archive_hash
+"$B" stat -c %s "$E/s33-final-02.tar.gz" > "$E/archive.bytes" || fail archive_size
 "$B" cat /proc/meminfo > "$E/memory.after" || fail memory_snapshot
 printf 'S33_ARCHIVE_READY\n'; "$B" cat "$E/archive.sha256" "$E/archive.bytes"

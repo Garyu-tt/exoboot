@@ -1,0 +1,34 @@
+{
+  "schema": "p1-native05-physical-cpu-control-v1",
+  "physical": true,
+  "guest_boot_qualified": false,
+  "kde_qualified": false,
+  "device_serial": "NXV-2889FE3E-2FFA0E",
+  "boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+  "source_commit": "c6e936090dc7676cd1d82a3ee2c4057ddb241b93",
+  "binary_sha256": "ea5758523a8c942fd31b82abb18785b2baa715347fc1cfb1ceee85f81b16a9bc",
+  "script_sha256": "8540291f12d31c78977ebd62f09f8466e5e04ee940c35feb5e744e773b94a81c",
+  "record": "/run/p0/p1-native05-cpu-control-02/run-attempt-22975",
+  "start_utc": "2026-12-18T22:56:04Z",
+  "end_utc": "2026-12-18T22:56:04Z",
+  "raw_status": 0,
+  "expected_marker": "Legacy RCP/RSQRT: hardware=0 API=59160 guest=23664 faults=72 PASS",
+  "hardware_zero_meaning": "Actual AMD64 oracle excluded on ARM; both reference and emitted-native ARM paths ran.",
+  "nice": 19,
+  "limits": {
+    "address_space_mib": 32,
+    "stack_mib": 1,
+    "cpu_seconds": 30,
+    "wall_seconds": 60,
+    "grace_seconds": 2,
+    "host_reserve_mib": 128,
+    "control_reserve_mib": 40
+  },
+  "prior_attempt": {
+    "record": "/run/p0/p1-native05-cpu-control-01/run-attempt-21557",
+    "raw_status": 127,
+    "reason": "nice: applet not found",
+    "cpu_executed": false
+  },
+  "full_evidence_export_pending": true
+}

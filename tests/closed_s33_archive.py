@@ -44,10 +44,10 @@ source['sample-33/launcher.sha256']=(sha(source['sample-33/launcher.sh'])+'\n').
 for i in range(40-len(source)):source[f'sample-33/final-admission/fixture-{i}.txt']=b'fixture\n'
 def sealed_files(source):
     files=dict(source)
-    files['export-final-01/files.txt']=(''.join(name+'\n' for name in source)).encode()
-    files['export-final-01/source.sha256']=''.join(f'{sha(data)}  {name}\n' for name,data in source.items()).encode()
-    files['export-final-01/source.sizes']=''.join(f'{name} {len(data)}\n' for name,data in source.items()).encode()
-    files['export-final-01/source.identity']=''.join(f'{name} 1:{i+1}:{len(data)}:8:1:1:1\n' for i,(name,data) in enumerate(source.items())).encode()
+    files['export-final-02/files.txt']=(''.join(name+'\n' for name in source)).encode()
+    files['export-final-02/source.sha256']=''.join(f'{sha(data)}  {name}\n' for name,data in source.items()).encode()
+    files['export-final-02/source.sizes']=''.join(f'{name} {len(data)}\n' for name,data in source.items()).encode()
+    files['export-final-02/source.identity']=''.join(f'{name} 1:{i+1}:{len(data)}:8:1:1:1\n' for i,(name,data) in enumerate(source.items())).encode()
     return files
 with tempfile.TemporaryDirectory(prefix='s33-archive-offline-') as temporary:
     root=Path(temporary)
@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory(prefix='s33-archive-offline-') as temporary:
     text=SCRIPT.read_text()
     pipeline=re.search(r'^\(\n    set -f\n.*?^\[ "\$gzip_status" = 0 \].*?$',text,re.M|re.S).group()
     for failure in ('none','tar','gzip'):
-        case=root/('pipeline-'+failure);case.mkdir();export=case/'export-final-01';export.mkdir()
+        case=root/('pipeline-'+failure);case.mkdir();export=case/'export-final-02';export.mkdir()
         files=sealed_files(source)
         for name,data in files.items():
             path=case/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory(prefix='s33-archive-offline-') as temporary:
         tar_status=int((export/'tar.status').read_text());gzip_status=int((export/'gzip.status').read_text())
         if failure=='none':
             assert tar_status==gzip_status==0
-            with tarfile.open(export/'s33-final-01.tar.gz.partial','r:gz') as stream:assert set(stream.getnames())==set(files)
+            with tarfile.open(export/'s33-final-02.tar.gz.partial','r:gz') as stream:assert set(stream.getnames())==set(files)
         elif failure=='tar':assert tar_status==23 and gzip_status==0
         else:assert gzip_status==23
         passed('actual-writer-pipeline-'+failure)

@@ -36,11 +36,11 @@ reuse the invalid `-T` form or infer success from gzip's exit alone.
 ## Target archive candidate
 
 Source: `tools/p1/export_closed_s33.sh`, SHA256
-`7e1ad8fa8faf8c76f0e9cc6394e6143c50508a080b394576069bdef0c5c96dc8`.
+`5ff3f50a172c6e9c2c4985efae19992b371d537d722f3f4ef7f270bc47f103d5`.
 
 `plan` is read-only. Only an explicit root invocation of `archive` creates:
 
-`/run/p0/p1-stock-amd64v1-s33-01/export-final-01`
+`/run/p0/p1-stock-amd64v1-s33-01/export-final-02`
 
 It requires that directory to be absent, then retains every attempt artifact.
 It archives all regular files below `sample-33` recursively, including
@@ -52,15 +52,16 @@ these closed source paths exclusively owned for the duration.
 
 All source names must be bounded safe relative paths, with no symlinks or
 unexpected hardlinks. The list is limited to256 files, source total160MiB and
-COW128MiB. The target requires at least304MiB `MemFree - CmaFree` and zero swap,
-covering128MiB host reserve plus176MiB archive/work envelope. It does not credit
+COW128MiB. The target requires at least432MiB `MemFree - CmaFree` and zero swap,
+covering 128 MiB host reserve, 176 MiB archive/work envelope and the entire
+128 MiB COW read-allocation envelope. It does not credit
 guest anonymous memory or expected compression. Failure retains the private
 export directory and refuses a same-directory retry.
 
 The target emits `S33_ARCHIVE_READY` only after checked source before/after seals,
 successful tar/gzip completion and gzip CRC. Final files include:
 
-- `s33-final-01.tar.gz`, plus its `archive.sha256` and `archive.bytes`.
+- `s33-final-02.tar.gz`, plus its `archive.sha256` and `archive.bytes`.
 - Exact source filenames, sizes, SHA256 and inode/block identities.
 - Before/after source seals and memory snapshots; command return statuses.
 
@@ -71,7 +72,7 @@ needed; no port, listener or serial operation is started by this script.
 ## Laptop verification after the owner transfers the archive
 
 Source: `tools/p1/verify_closed_s33_archive.py`, SHA256
-`9569b8d97da6c48ea90b4a693495a80dbb819b973b13b1679dee75aea519b775`.
+`7b87aa70155533e2d10c04c527fc52e6e003f58fd16c44325bba6d5acade4154`.
 
 Call it with the local archive, **the independently observed target byte count
 and SHA256**, and a fresh destination such as:
@@ -114,3 +115,28 @@ with a real temporary tar/gzip pipeline: successful exact status filename and
 member inventory, independent tar failure, and independent gzip failure. The
 original 17 reader/plan controls did not cover that writer path. The fixed
 exporter remains unexecuted on equipment.
+
+
+## Owner-observed first export and exact recovery
+
+Root ran the corrected first exporter once as command0090. Tar, gzip and CRC
+passed, then the strict source identity comparison refused. Command0091 found
+all source before/after SHA256 values identical. The only identity difference
+was COW `st_blocks`:400 to262040 (204800 to134164480 allocated bytes).
+Device21, inode54864, logical size134164480, mtime/ctime1797629285 and nlink1
+were unchanged. All four recorded PIDs were absent and S33's completed outcome
+was unchanged.
+
+Reading the sparse tmpfs COW materialized its pages. This is a measured storage
+allocation change, not a guest restart or a data change. Root preserves the
+entire failed `export-final-01` directory and partial archive with both seals.
+The owner observed actual free memory above 2 GiB, so that attempt
+remained within available memory; its304MiB constant nevertheless omitted the
+possible128MiB COW read allocation.
+
+The explicit recovery changes only the new export/archive prefix to02, the
+verifier's matching META02 paths, and the conservative guard to432MiB. All
+hash, inode/block/time/link-count equality checks remain strict. No exception
+for changed allocation is added, and no archive01 result is relabelled accepted.
+The same20 local controls pass against these exact02 sources. Root alone may
+stage the fresh script and perform the single proposed02 export.
