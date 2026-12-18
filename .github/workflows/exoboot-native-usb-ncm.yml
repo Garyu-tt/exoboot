@@ -1,0 +1,34 @@
+name: Exoboot native USB NCM guard
+on:
+  push:
+    paths:
+      - 'tools/p1/native-usb-ncm.sh'
+      - 'tools/p1/test-native-usb-ncm.py'
+      - 'docs/evidence/p1-native-usb-ncm-configfs-20261218/offline-controls.tar.gz'
+      - '.github/workflows/exoboot-native-usb-ncm.yml'
+  pull_request:
+    paths:
+      - 'tools/p1/native-usb-ncm.sh'
+      - 'tools/p1/test-native-usb-ncm.py'
+      - 'docs/evidence/p1-native-usb-ncm-configfs-20261218/offline-controls.tar.gz'
+      - '.github/workflows/exoboot-native-usb-ncm.yml'
+permissions:
+  contents: read
+jobs:
+  offline-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check shell syntax and run ordinary-file fixtures
+        run: |
+          sh -n tools/p1/native-usb-ncm.sh
+          python3 tools/p1/test-native-usb-ncm.py --output "$RUNNER_TEMP/ncm-offline"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-usb-ncm-offline-evidence
+          path: ${{ runner.temp }}/ncm-offline
+          if-no-files-found: warn

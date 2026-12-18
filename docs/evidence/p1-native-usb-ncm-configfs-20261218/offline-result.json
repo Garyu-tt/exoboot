@@ -1,0 +1,123 @@
+{
+  "schema": "p1-usb-ncm-offline-v1",
+  "script_sha256": "c92702945feedde7967b80dd49d3fa28c97e716848afe980689df0b71ac49a36",
+  "test_sha256": "bf2a1c9a12c5cddaabf0334cd81f9e765deaf9549f9a48bcc13977db04455259",
+  "cases": [
+    {
+      "name": "missing-s30-raw-status",
+      "passed": true
+    },
+    {
+      "name": "live-s30-despite-status",
+      "passed": true
+    },
+    {
+      "name": "wrong-host-boot",
+      "passed": true
+    },
+    {
+      "name": "extra-function",
+      "passed": true
+    },
+    {
+      "name": "changed-acm-target",
+      "passed": true
+    },
+    {
+      "name": "historical-starttime-mismatch",
+      "passed": true
+    },
+    {
+      "name": "fixture-namespace-escape-denied",
+      "passed": true
+    },
+    {
+      "name": "descriptor-recheck",
+      "passed": true
+    },
+    {
+      "name": "attribute-inode-churn-start-and-rollback",
+      "passed": true
+    },
+    {
+      "name": "replaced-acm-directory-before-start",
+      "passed": true
+    },
+    {
+      "name": "replaced-acm-directory-before-rollback",
+      "passed": true
+    },
+    {
+      "name": "replaced-acm-link-before-start",
+      "passed": true
+    },
+    {
+      "name": "replaced-acm-link-before-rollback",
+      "passed": true
+    },
+    {
+      "name": "attribute-symlink-refused",
+      "passed": true
+    },
+    {
+      "name": "invalid-start-parameters",
+      "passed": true
+    },
+    {
+      "name": "timeout-exact-restore",
+      "passed": true
+    },
+    {
+      "name": "child-critical-revalidation",
+      "passed": true
+    },
+    {
+      "name": "ncm-capability-failure",
+      "passed": true
+    },
+    {
+      "name": "ncm-bind-failure",
+      "passed": true
+    },
+    {
+      "name": "ncm-mac-failure",
+      "passed": true
+    },
+    {
+      "name": "detached-hup-survival",
+      "passed": true
+    },
+    {
+      "name": "term-cleanup",
+      "passed": true
+    },
+    {
+      "name": "repeated-term-during-rollback",
+      "passed": true
+    },
+    {
+      "name": "changed-inventory-before-rollback",
+      "passed": true
+    },
+    {
+      "name": "replaced-function-before-rollback",
+      "passed": true
+    },
+    {
+      "name": "explicit-tty-confirm-and-later-restore",
+      "passed": true
+    },
+    {
+      "name": "bounded-configfs-write",
+      "passed": true
+    },
+    {
+      "name": "failed-restore-never-claims-success",
+      "passed": true
+    }
+  ],
+  "selected_cases": [],
+  "physical_usb_exercised": false,
+  "windows_binding_exercised": false,
+  "network_configuration_performed": false
+}

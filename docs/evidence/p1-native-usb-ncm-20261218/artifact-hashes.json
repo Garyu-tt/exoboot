@@ -1,0 +1,14 @@
+{
+  "offline-result.json": {
+    "bytes": 2032,
+    "sha256": "14b279853eddb873e7840ac3f3c4c4d0057ab6e873bcd4c5a2e76f9d7b92b824"
+  },
+  "negative-controls.json": {
+    "bytes": 1507,
+    "sha256": "eb5e0ce8752f23e6d035278073a6eaca4a4e00a7c41b1d9c32b8f072b08fbbc1"
+  },
+  "offline-controls.tar.gz": {
+    "bytes": 259841,
+    "sha256": "cb28a823a5c2d2b2d3cd21bcc2b58d1b2ede56264fc713806bf34e1dd243c089"
+  }
+}

@@ -1,0 +1,25 @@
+B=/p0/busybox; D=/run/p0/usb-ncm-1db927ecd4bc492488e96a4a860c7ac5
+; printf '__NCM_RECOVERED_V3__\n'; $B cat /proc/sys/kernel/random/boot_id "$D/st
+ate" "$D/challenge" "$D/interface" "$D/deadline.uptime"; $B cat /sys/kernel/conf
+ig/usb_gadget/exoboot-p0/UDC
+__NCM_RECOVERED_V3__
+6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
+rollback-failed
+cat: can't open '/run/p0/usb-ncm-1db927ecd4bc492488e96a4a860c7ac5/challenge': No such file or directory
+usb0
+57183
+700d0000.xudc
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/usb-ncm-1db927ecd4bc492488e96a4a860c7ac5
+; $B cat "$D/worker.log" "$D/worker.result-reason" "$D/events.log"; $B diff -u "
+$D/gadget.before.tsv" "$D/gadget.rollback-preflight.tsv"; $B cat /sys/class/udc/
+700d0000.xudc/state; printf '__NCM_FAIL_DIAG__\n'
+apply-failed
+56565 captured
+56583 preflight
+56584 detaching
+56585 rebinding
+56585 rolling-back
+56585 rollback-failed
+configured
+__NCM_FAIL_DIAG__
+HOST-ARM64-p0# [6n

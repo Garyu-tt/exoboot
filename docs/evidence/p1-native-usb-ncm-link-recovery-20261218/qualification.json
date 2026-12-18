@@ -1,0 +1,31 @@
+{
+  "schema": "p1-ncm-link-recovery-qualification-v1",
+  "final_helper_sha256": "62e59a14422efbbd8363968dfca4a9091d60121976359ebe5bbf4a78be56898b",
+  "final_test_sha256": "d38beb0bbb766e9cdf5a2430ffb172157529d967b4261f098d199d2729f52f28",
+  "full_suite": {
+    "result": "offline-full-45.json",
+    "cases_passed": 45,
+    "helper_sha256": "7214798186b286647993b11da9855ab1a312b0dc2aa4c699acd52c6122e1fc2c",
+    "scope": "Normalized link ownership and legacy recovery before the final link-record signal critical section."
+  },
+  "final_targeted": {
+    "result": "offline-final-targeted.json",
+    "cases_passed": 7,
+    "helper_sha256": "62e59a14422efbbd8363968dfca4a9091d60121976359ebe5bbf4a78be56898b",
+    "scope": "Final exact source: targeted signal window and metadata-I/O failure plus ordinary TERM/repeated TERM/timeout/confirm-restore and legacy recovery."
+  },
+  "negative_controls": [
+    {
+      "result": "negative-legacy-link.json",
+      "expected_failure": "Exact legacy c927 fails restoration for normalized ConfigFS link."
+    },
+    {
+      "result": "negative-signal-window.json",
+      "expected_failure": "Pre-final 721 helper fails on TERM between ln completion and ownership record."
+    }
+  ],
+  "physical_usb_exercised_by_tests": false,
+  "physical_recovery_executed_by_this_agent": false,
+  "performance_claim": null,
+  "raw_archive": "offline-controls.tar.gz"
+}

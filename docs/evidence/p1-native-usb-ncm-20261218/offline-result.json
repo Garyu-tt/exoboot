@@ -1,0 +1,99 @@
+{
+  "schema": "p1-usb-ncm-offline-v1",
+  "script_sha256": "cac67ac31012bc0c7b82951c6947f1859ea2d7659026c80136bcd4a408a65e5a",
+  "test_sha256": "f8122468e7989bebbd648f5476624ac8e97e579cd7db6d1d2653381e16ad05a4",
+  "cases": [
+    {
+      "name": "missing-s30-raw-status",
+      "passed": true
+    },
+    {
+      "name": "live-s30-despite-status",
+      "passed": true
+    },
+    {
+      "name": "wrong-host-boot",
+      "passed": true
+    },
+    {
+      "name": "extra-function",
+      "passed": true
+    },
+    {
+      "name": "changed-acm-target",
+      "passed": true
+    },
+    {
+      "name": "historical-starttime-mismatch",
+      "passed": true
+    },
+    {
+      "name": "fixture-namespace-escape-denied",
+      "passed": true
+    },
+    {
+      "name": "descriptor-recheck",
+      "passed": true
+    },
+    {
+      "name": "invalid-start-parameters",
+      "passed": true
+    },
+    {
+      "name": "timeout-exact-restore",
+      "passed": true
+    },
+    {
+      "name": "child-critical-revalidation",
+      "passed": true
+    },
+    {
+      "name": "ncm-capability-failure",
+      "passed": true
+    },
+    {
+      "name": "ncm-bind-failure",
+      "passed": true
+    },
+    {
+      "name": "ncm-mac-failure",
+      "passed": true
+    },
+    {
+      "name": "detached-hup-survival",
+      "passed": true
+    },
+    {
+      "name": "term-cleanup",
+      "passed": true
+    },
+    {
+      "name": "repeated-term-during-rollback",
+      "passed": true
+    },
+    {
+      "name": "changed-inventory-before-rollback",
+      "passed": true
+    },
+    {
+      "name": "replaced-function-before-rollback",
+      "passed": true
+    },
+    {
+      "name": "explicit-tty-confirm-and-later-restore",
+      "passed": true
+    },
+    {
+      "name": "bounded-configfs-write",
+      "passed": true
+    },
+    {
+      "name": "failed-restore-never-claims-success",
+      "passed": true
+    }
+  ],
+  "selected_cases": [],
+  "physical_usb_exercised": false,
+  "windows_binding_exercised": false,
+  "network_configuration_performed": false
+}

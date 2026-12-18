@@ -1,0 +1,28 @@
+{
+  "schema": "p1-ncm-configfs-primary-sources-v1",
+  "purpose": "Corroborating upstream implementation; not a claim that the running vendor kernel is this exact upstream tree.",
+  "retrieval": "GitHub fetch_file at explicit v4.9 tag, 2026-12-18",
+  "sources": [
+    {
+      "repository": "torvalds/linux",
+      "ref": "v4.9",
+      "url": "https://github.com/torvalds/linux/blob/v4.9/fs/configfs/dir.c",
+      "blob_sha": "56fb26127fef2544c52838674b2e8b84ae873807",
+      "role": "configfs_lookup identifies unpinned attributes and attaches them through configfs_attach_attr/configfs_create."
+    },
+    {
+      "repository": "torvalds/linux",
+      "ref": "v4.9",
+      "url": "https://github.com/torvalds/linux/blob/v4.9/fs/configfs/inode.c",
+      "blob_sha": "ad718e5e37bb6415e3a8de5f5d7c98e31c90a425",
+      "role": "configfs_create calls configfs_new_inode; inode numbers come from get_next_ino. Directory and link dentries are pinned, while attributes take the lookup path."
+    },
+    {
+      "repository": "torvalds/linux",
+      "ref": "v4.9",
+      "url": "https://github.com/torvalds/linux/blob/v4.9/fs/configfs/configfs_internal.h",
+      "blob_sha": "ccc31fa6f1a7e13cbcb6f9b0af501fbe52bd971f",
+      "role": "CONFIGFS_NOT_PINNED consists of ordinary and binary item attributes, excluding directory and link object types."
+    }
+  ]
+}
