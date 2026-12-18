@@ -13,11 +13,13 @@ A private shared clone imported the exact `e4d1e19` continuation from a
 `6556e6cee72fa3df68166019a9202c42242799a89e23c89454846068dfb6609d`.
 A second private worktree imported `84663f7` from an 8,850-byte delta,
 SHA256 `cc7f6b53bf726b79250c9ab2e2d7ba647a8cec2e34fbeb065db2a134e5b787a9`.
+A third worktree imports approved `1cebe84` from a 9,523-byte delta,
+SHA256 `1c98930c07a3220f3ac495ab1ae02bb67860850412eaf42d2bca5d0d20d1eb50`.
 The original checkout, baseline reference source and baseline binary remain
 unchanged. No package or toolchain installation occurred.
 
 The existing extracted GCC is Debian 14.2.0-19, with the existing sysroot and
-GNU Make 4.4.1. Both builds use the existing `build/ld16-reference` target and
+GNU Make 4.4.1. All builds use the existing `build/ld16-reference` target and
 `LDFLAGS=-static`. That target shares `LD16_DIAGNOSTIC_FLAGS` with
 `build/aarch64/ld16-fixed-replay`, including diagnostic OS XMM and partial
 x87 gates. The expanded compile flags are retained in each `build.log`;
@@ -33,7 +35,7 @@ particular stops; this does not change the guest RAM configuration.
 
 ## Common inputs and bounds
 
-Both runs use the exact physical diagnostic inputs:
+All runs use the exact physical diagnostic inputs:
 
 - Kernel: 1,168,384 bytes, SHA256 `5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7`.
 - Initramfs: 1,063,719 bytes, SHA256 `f70507a9ce1f00baac2b7b4c6b087221154edade07dabd3509e5e231515b355c`.
@@ -43,7 +45,7 @@ Both runs use the exact physical diagnostic inputs:
 
 The input FIFO remains open without supplying guest commands. GNU `timeout`
 applies a 600-second TERM boundary and five-second KILL grace. Its timeout
-exit convention differs from BusyBox on the physical host; neither observed
+exit convention differs from BusyBox on the physical host; no observed
 run reaches that limit. The wrapper, actual command, source identities,
 start/end timing, result and logs are retained separately for each run.
 
@@ -53,8 +55,10 @@ start/end timing, result and logs are retained separately for each run.
 |---|---|---:|---|---|
 | `e4d1e19` / `7b8b79fccba415ee0175eaa6ccc8718739d3b374` | `991ffae02c638d006daa244d7b3e61dc370f8cd2ba4b0840b1de45a60d621b57` | 111.719039 s | Raw 3; MOVUPS at `0x41619d`, retired 121,362,601, calls 29,283 | S21, 163.60 s |
 | `84663f7` / `36fea7728180f42bd7913725c7e890fb2a60b83c` | `95022e83eae37dc3738c6962b10af448c45896d08188d0c2b8104a61f1bc48ea` | 111.423989 s | Raw 3; PXOR at `0x4bd2b0`, retired 121,391,020, calls 29,287 | S22, 166.31 s |
+| `1cebe84` / `d81c4ca799a0e8ee8f57cfabebccc126f4b9ec89` | `a0e2ba66cc7007b4b317551f21ecccd283cd3f29efd950abd313ae0b7d8c0d4d` | 110.903962 s | Raw 3; MOVLPD at `0x4b9fe6`, retired 121,403,310, calls 29,288 | S23, 166.73 s |
 
-Both reference ELFs are 1,055,912 bytes. For each matching source, comparison
+The first two reference ELFs are 1,055,912 bytes; `1cebe84` is 1,060,008 bytes.
+For each completed matching physical source, comparison
 against the exact physical archive confirms identical final stop lines,
 all 16 captured GPRs, the captured instruction window, and the complete guest
 UART log. Native replay sync counts are specific to the physical runner and
@@ -64,7 +68,7 @@ state.
 
 The shared guest UART log is 5,269 bytes, SHA256
 `dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d`, ending with
-`Run /init as init process`. Neither run shows the init-script body, a guest
+`Run /init as init process`. No run shows the init-script body, a guest
 prompt or a command/response. There is no host-reference display acceptance.
 
 Elapsed times come from different hardware and execution backends. They are
@@ -73,10 +77,11 @@ they are not a same-hardware emulator benchmark or a performance ranking.
 Physical confirmation remains required for every claimed Switch result.
 
 The exact file identities are in [manifest.json](manifest.json). Mechanical
-comparison receipts are [e4d1e19/comparison-to-physical-s21.json](e4d1e19/comparison-to-physical-s21.json)
-and [84663f7/comparison-to-physical-s22.json](84663f7/comparison-to-physical-s22.json).
+comparison receipts are [e4d1e19/comparison-to-physical-s21.json](e4d1e19/comparison-to-physical-s21.json),
+[84663f7/comparison-to-physical-s22.json](84663f7/comparison-to-physical-s22.json)
+and [1cebe84/comparison-to-physical-s23.json](1cebe84/comparison-to-physical-s23.json).
 The isolated runtime workspace is
 `/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/`;
-the second worktree is its `variant-84663f7/` directory. The source bundles
+the later worktrees are its `variant-84663f7/` and `variant-1cebe84/` directories. The source bundles
 also remain in `/workspace/scratch/95a313b70492/reference-probe/` and the
 isolated Yoda workspace. No FIFO or binary was copied into this evidence set.

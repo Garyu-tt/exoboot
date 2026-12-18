@@ -1,0 +1,52 @@
+{
+  "schema": "skrillex-p0-exact-head-ci-observation-v1",
+  "repository": "Garyu-tt/skrillex",
+  "branch": "p0/physical-linux-shell-20261217",
+  "local_sha": "1cebe8407e3f1204cdeeb6f814ac36cb652c5bdc",
+  "head_sha": "f0ddc9721c5a92a1ce94bb94e894414b0d53b878",
+  "tree": "d81c4ca799a0e8ee8f57cfabebccc126f4b9ec89",
+  "observed_utc": "2026-12-18T02:17:01.085Z",
+  "source_url": "https://api.github.com/repos/Garyu-tt/skrillex/actions/runs?head_sha=f0ddc9721c5a92a1ce94bb94e894414b0d53b878&per_page=20",
+  "total_count": 3,
+  "all_returned_runs_match_head": true,
+  "all_observed_success": true,
+  "workflow_runs": [
+    {
+      "id": 50208046065,
+      "name": "P0 Linux input packaging",
+      "event": "pull_request",
+      "head_sha": "f0ddc9721c5a92a1ce94bb94e894414b0d53b878",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-12-18T02:16:31Z",
+      "updated_at": "2026-12-18T02:16:42Z",
+      "html_url": "https://github.com/Garyu-tt/skrillex/actions/runs/50208046065"
+    },
+    {
+      "id": 50208046103,
+      "name": "Skrillex factory evidence intake",
+      "event": "pull_request",
+      "head_sha": "f0ddc9721c5a92a1ce94bb94e894414b0d53b878",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-12-18T02:16:31Z",
+      "updated_at": "2026-12-18T02:16:39Z",
+      "html_url": "https://github.com/Garyu-tt/skrillex/actions/runs/50208046103"
+    },
+    {
+      "id": 50208039821,
+      "name": "Skrillex factory evidence intake",
+      "event": "push",
+      "head_sha": "f0ddc9721c5a92a1ce94bb94e894414b0d53b878",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-12-18T02:16:28Z",
+      "updated_at": "2026-12-18T02:16:37Z",
+      "html_url": "https://github.com/Garyu-tt/skrillex/actions/runs/50208039821"
+    }
+  ],
+  "qualification": "Exact published head workflow observation only; CI is not evidence of physical guest init-body, interactive shell, uname or screen success."
+}

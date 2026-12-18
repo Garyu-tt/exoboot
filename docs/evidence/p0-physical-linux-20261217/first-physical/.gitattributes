@@ -63,3 +63,6 @@ movdqa21-*.txt -text -whitespace
 launch22.sh -text -whitespace
 movups22-*.log -text -whitespace
 movups22-*.txt -text -whitespace
+launch23.sh -text -whitespace
+strlen23-*.log -text -whitespace
+strlen23-*.txt -text -whitespace

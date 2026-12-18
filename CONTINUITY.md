@@ -11,12 +11,12 @@ scope; it does not convert an old build or diagnostic into physical evidence.
 
 ## Current P0 direction
 
-**Latest physical checkpoint: S22, 18 December.** The same Switch Lite RAM host
-remains in use. Reviewed local Skrillex `84663f7` (published metadata variant
-`3e7d2452`, identical tree `36fea772`) passes S21's MOVUPS copy path and stops
-at PXOR, RIP `0x4bd2b0`, bytes `660fefc0`. The actual static runner is 926,640
-bytes, SHA256 `f3362340bf9be64ffd5fe11ee5022e4297b22cfd03f112dc2884d24b04b253f6`.
-S22 returns raw 3 after 121,391,020 retirements / 29,287 calls, 166.31 seconds.
+**Latest physical checkpoint: S23, 18 December.** The same Switch Lite RAM host
+remains in use. Reviewed local Skrillex `1cebe840` (published metadata variant
+`f0ddc972`, identical tree `d81c4ca7`) passes S22's first-block strlen path and
+stops at MOVLPD, RIP `0x4b9fe6`, bytes `660f120f`. The actual static runner is
+926,728 bytes, SHA256 `6363852dd9f377b5f6864920c4c2744f2c8b8e99108b274ea47ce6ba68aeb475`.
+S23 returns raw 3 after 121,403,310 retirements / 29,288 calls, 166.73 seconds.
 All 16 final GPRs are captured in runner.log. The sixteen-byte staging
 capacity correction from S19 is retained; descriptor transfers stay ten bytes.
 Prior sample traces remain unchanged observations, not proof of full SSE correctness.
@@ -29,13 +29,13 @@ contains readable guest kernel text through `Run /init as init process`, with
 the first corrupted serial export is preserved as a failed transfer. This is
 S17 output captured before S18, not a new guest boot or init-body result.
 The guarded VT helper has source approval and was not needed for this action.
-Continue from the observed PXOR and pinned string-length path on the current
+Continue from the observed MOVLPD load and pinned reachable path on the current
 RAM host, without rerunning
 earlier samples or deploying the pending v2 host image merely for transport.
 Exact evidence and commit mapping are in the [P0 report](docs/P0-PHYSICAL-LINUX-20261217.md).
 
 An isolated [hosted x86_64 reference runner](docs/evidence/p0-reference-linux-20261218/README.md)
-now reproduces the observed physical S21 and S22 stop lines, all 16 GPRs,
+now reproduces the observed physical S21–S23 stop lines, all 16 GPRs,
 instruction windows and exact UART logs. It uses the same diagnostic gates
 and pinned inputs, with separate receipts and no physical-acceptance claim.
 For each newly approved source commit, start this bounded auxiliary run
