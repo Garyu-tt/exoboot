@@ -1,0 +1,24 @@
+software-control renderer=llvmpipe (LLVM 19.1.7, 256 bits) physical=false
+control=zero_guest_commands_cleanup_clear
+native-presenter frame=1 producer=1 consumer=1 resource=0 cursor=0 readback=1 kind=clear cause=reset resource_frames=0 cursor_frames=0 clear_frames=1
+native-presenter close frames=1 success=1 resource_frames=0 cursor_frames=0 clear_frames=1
+software-control renderer=llvmpipe (LLVM 19.1.7, 256 bits) physical=false
+control=resource_cursor_disable_reset_and_invalid_calls
+native-presenter import resource=7 texture=1 size=8x6 format=67 flags=0
+native-presenter frame=1 producer=1 consumer=1 resource=7 cursor=0 readback=1 kind=resource cause=scanout resource_frames=1 cursor_frames=0 clear_frames=0
+native-presenter frame=2 producer=2 consumer=2 resource=7 cursor=0 readback=1 kind=resource cause=flush resource_frames=2 cursor_frames=0 clear_frames=0
+native-presenter import resource=9 texture=2 size=64x64 format=67 flags=0
+native-presenter frame=3 producer=3 consumer=3 resource=7 cursor=9 readback=1 kind=cursor cause=cursor resource_frames=2 cursor_frames=1 clear_frames=0
+native-presenter frame=4 producer=4 consumer=4 resource=7 cursor=0 readback=1 kind=cursor cause=cursor resource_frames=2 cursor_frames=2 clear_frames=0
+native-presenter frame=5 producer=5 consumer=5 resource=0 cursor=0 readback=1 kind=clear cause=disable resource_frames=2 cursor_frames=2 clear_frames=1
+native-presenter frame=6 producer=6 consumer=6 resource=0 cursor=0 readback=1 kind=clear cause=reset resource_frames=2 cursor_frames=2 clear_frames=2
+native-presenter close frames=6 success=1 resource_frames=2 cursor_frames=2 clear_frames=2
+software-control renderer=llvmpipe (LLVM 19.1.7, 256 bits) physical=false
+control=failed_swap_no_frame
+native-presenter error stage=swap egl=0x3000 gl=0x0 errno=2
+native-presenter close frames=0 success=0 resource_frames=0 cursor_frames=0 clear_frames=0
+software-control renderer=llvmpipe (LLVM 19.1.7, 256 bits) physical=false
+control=failed_consumer_query_no_frame
+native-presenter error stage=consumer_counter egl=0x3000 gl=0x0 errno=2
+native-presenter close frames=0 success=0 resource_frames=0 cursor_frames=0 clear_frames=0
+native presenter counters: PASS (software control, no physical presentation claim)

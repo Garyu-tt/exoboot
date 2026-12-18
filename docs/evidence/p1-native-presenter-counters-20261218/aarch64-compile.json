@@ -1,0 +1,101 @@
+{
+  "schema": "p1-native-presenter-counters-aarch64-compile-v1",
+  "physical_execution": false,
+  "scope": "Two fresh AArch64 production objects only; no runtime relink or GPU execution",
+  "prior_manifest_sha256": "e57614660f7a26f4e74c00a8002a6e10abd5d6c2bac56724497bdf401a48d6cb",
+  "prior_source_unchanged": true,
+  "source_sha256": "522cfdcf70b4490c26b2389653ad9d3b9501d5cec09a2dcdf1d0967fbf035398",
+  "header_sha256": "a36aa2b10924fe6f28cafb82479796f8c90cc12267d6b6b455683497481ba43a",
+  "records": [
+    {
+      "name": "compile-native-virgl-presenter",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v3/build-v1/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v3/build-v1/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v3/build-v1/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v3/build-v1/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v3/source/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v3/source/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v3/source/tools/linux",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-presenter-counters-proshka-20261218-v1/source/tools/p1",
+        "-Werror",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-presenter-counters-proshka-20261218-v1/source/tools/p1/native-virgl-presenter.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-presenter-counters-proshka-20261218-v1/objects/native-virgl-presenter.o"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.4310850030001347,
+      "stdout": "",
+      "stderr": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-replay-native-output",
+      "argv": [
+        "/usr/bin/aarch64-linux-gnu-gcc",
+        "-std=gnu11",
+        "-O2",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-Wall",
+        "-Wextra",
+        "-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1",
+        "-DGL_GLEXT_PROTOTYPES=1",
+        "-DEGL_EGLEXT_PROTOTYPES=1",
+        "-DNVGLDEMO_HAS_DEVICE=1",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v3/build-v1/gles-headers",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v3/build-v1/drm-headers/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v3/build-v1/drm-headers/include/libdrm",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v3/build-v1/nvgldemo",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v3/source/include",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v3/source/tools/virgl",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v3/source/tools/linux",
+        "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-presenter-counters-proshka-20261218-v1/source/tools/p1",
+        "-Werror",
+        "-c",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-presenter-counters-proshka-20261218-v1/source/tools/p1/replay-native-output.c",
+        "-o",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-presenter-counters-proshka-20261218-v1/objects/replay-native-output.o"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.9750043190001634,
+      "stdout": "",
+      "stderr": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "objects": {
+    "native-virgl-presenter.o": {
+      "bytes": 23232,
+      "sha256": "e0da98a489e5958ce530b1663a3f4e5ef53b42ad8a02b2ee0326181eb9e03fe3"
+    },
+    "replay-native-output.o": {
+      "bytes": 2048,
+      "sha256": "5dc1c0314042c7da5c65eaff2868397620a69225d60ac1527ffc279c6762202c"
+    }
+  }
+}

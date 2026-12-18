@@ -1,0 +1,48 @@
+{
+  "schema": "p1-native-presenter-frame-kinds-independent-review-v1",
+  "verdict": "PASS",
+  "reviewed_source_sha256": {
+    "/workspace/scratch/36b210e80f6e/exoboot-presenter-frame-kinds/tests/native_presenter_counters.c": {
+      "bytes": 12564,
+      "sha256": "81cb2ccccba6a806e1738dc1797b621596999192edce43f48317a144a4d91be5"
+    },
+    "/workspace/scratch/36b210e80f6e/exoboot-presenter-frame-kinds/tools/p1/native-presenter-geometry.c": {
+      "bytes": 2285,
+      "sha256": "c321a904f7df5f2b483acf6aed464e7f043bbf28efc23b783356446313c29976"
+    },
+    "/workspace/scratch/36b210e80f6e/skrillex/source/virtio_gpu.c": {
+      "bytes": 32385,
+      "sha256": "cfacf38d95db8f211651d4a6e5df9a1fc601073685563f913e3240f5c8ab273c"
+    },
+    "/workspace/scratch/36b210e80f6e/exoboot-presenter-frame-kinds/tools/p1/native-virgl-presenter.c": {
+      "bytes": 21286,
+      "sha256": "522cfdcf70b4490c26b2389653ad9d3b9501d5cec09a2dcdf1d0967fbf035398"
+    },
+    "/workspace/scratch/36b210e80f6e/exoboot-presenter-frame-kinds/tools/p1/native-virgl-presenter.h": {
+      "bytes": 1634,
+      "sha256": "a36aa2b10924fe6f28cafb82479796f8c90cc12267d6b6b455683497481ba43a"
+    }
+  },
+  "qualification_result_sha256": "de2daa908338085a605e0013c3743021142802d51ed2c6046d802f8bfa784035",
+  "verified_output_hashes": 14,
+  "baseline_expected_exit": -6,
+  "candidate_exit": 0,
+  "asan_ubsan_exit": 0,
+  "leak_check_claimed": false,
+  "reviewer_reran_tests": false,
+  "physical_operations": false,
+  "findings": [
+    "Every static present call is assigned its actual callback cause; validated import rejects zero resource IDs.",
+    "Reset and disable remove scanout before clear; cursor redraw/hide remains cursor even while an unchanged scanout is recomposed.",
+    "New counters and legacy totals publish only after successful swap and producer/consumer validation; invalid cause returns before any count update.",
+    "Zero initialization/open, close totals and existing legacy fields remain consistent.",
+    "Test uses actual portable GPU cleanup with no guest commands and checks opaque black pixels before the classification assertion.",
+    "Negative control preserves real old frame1/resource0 and fails precisely on missing classification; optimized and sanitized after logs match."
+  ],
+  "limits": [
+    "Counters classify successful callback-requested presentations, not proof of guest rendering, changed content, a visible desktop or KDE.",
+    "Mesa pbuffer software control replaces native device and EGLStream counter; no physical NVIDIA claim.",
+    "This review does not qualify a full native relink or a live runtime replacement.",
+    "Running S31 retains its frozen original presenter/runtime."
+  ]
+}

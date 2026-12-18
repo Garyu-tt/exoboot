@@ -1,0 +1,86 @@
+{
+  "aarch64-compile.json": {
+    "bytes": 6995,
+    "sha256": "491488a301252984b93f1bf9a884e0f31e310e71049bbea623cb5c9678b82150"
+  },
+  "after-control.stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "after-control.stdout": {
+    "bytes": 2251,
+    "sha256": "efd7e66c27f263d30abc93af1e5b1dd05dd5d4cf8b13d59a78c9f95a50aa6b5e"
+  },
+  "before-control.stderr": {
+    "bytes": 255,
+    "sha256": "3bb2379a69ef0bbd2d75b6a0a3940f241bd1de205510666034acc0335a1c36fe"
+  },
+  "before-control.stdout": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "build-after.stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "build-after.stdout": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "build-before.stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "build-before.stdout": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "build-sanitized.stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "build-sanitized.stdout": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "commands.json": {
+    "bytes": 6869,
+    "sha256": "54e05cf47da324f45bc35e609401564d30529a6c479e48aecfa90e37db190160"
+  },
+  "compile_arm.py": {
+    "bytes": 2564,
+    "sha256": "77d43da891902a586af1edbe158424c03afce0ede014739fb3580160939a78ce"
+  },
+  "compiler.stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "compiler.stdout": {
+    "bytes": 231,
+    "sha256": "78fc11ae2c3ff7c235eb18ed90989d18f6cc864fb27027f839368cd0888deebc"
+  },
+  "independent-REVIEW.md": {
+    "bytes": 2046,
+    "sha256": "43a71b8d9a60ebe6fba55be4ffbfb2422dc6386ed6088b8349d2e908139445bf"
+  },
+  "independent-review.json": {
+    "bytes": 2712,
+    "sha256": "fc9bdf73657236cd15172e13b0db4c66ff76daa95b3813356e365a98e182e824"
+  },
+  "provenance.json": {
+    "bytes": 1322,
+    "sha256": "e991d248881fc1a7d2888c3b5656c38746e931f3e22f679aab103e6befd99114"
+  },
+  "result.json": {
+    "bytes": 9076,
+    "sha256": "de2daa908338085a605e0013c3743021142802d51ed2c6046d802f8bfa784035"
+  },
+  "sanitized-control.stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "sanitized-control.stdout": {
+    "bytes": 2251,
+    "sha256": "efd7e66c27f263d30abc93af1e5b1dd05dd5d4cf8b13d59a78c9f95a50aa6b5e"
+  }
+}
