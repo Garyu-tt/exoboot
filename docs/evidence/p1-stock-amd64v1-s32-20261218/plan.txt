@@ -1,0 +1,27 @@
+/run/p0/p1-a6a743/egl/lib/ld-linux-aarch64.so.1
+--inhibit-cache
+--library-path
+/run/p0/p1-stock-amd64v1-s32-01/runtime/lib:/run/p0/p1-a6a743/virgl/lib:/run/p0/p1-a6a743/egl/lib
+/run/p0/p1-stock-amd64v1-s32-01/runtime/bin/linux_direct16
+/run/p0/p1-a6a743/s30/vmlinuz-6.8.0-151-generic
+/run/p0/p1-stock-amd64v1-s32-01/initrd.img
+1536
+8000000000
+native
+--extended-boot-budget
+--max-calls=1100000
+--progress=4000000
+--profile16
+--serial-stdin
+--rtc-host
+--native-kernel-zstd
+--rng-seed-host
+--runtime-stats
+--code-fingerprint
+--net-user
+--disk-zstd=/run/p0/p1-proshka-s31-01/base/ubuntu-desktop.skrz
+--disk-cow=/run/p0/p1-stock-amd64v1-s32-01/cow/tmpfs/root.cow
+--disk-cow-limit-mib=128
+--gpu-virgl=gl
+--gpu-output=720x1280:90
+--cmdline=console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 root=UUID=8f40a6a7-43c6-40df-8fe1-000000000002 ro rootwait systemd.unit=graphical.target nolapic noapic acpi=off hpet=disable

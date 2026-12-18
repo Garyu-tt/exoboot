@@ -70,3 +70,13 @@ not release CPUID promotion. All receipt forms record this limitation. The
 conservative default is unchanged. The new profile must preserve the original
 guest and use a fresh bounded COW. Recompute target memory admission from live
 MemFree minus CMA; do not copy S31's earlier capacity result.
+
+S32 launcher prepared in tools/p1/launch_stock_compressed_s32.sh, with runtime
+pins explicitly unset until the full native build completes. It reuses the
+resident immutable S31 base, fresh128MiB COW and expanded original CPIO.
+Prestage now reserves208MiB total host/staging (128+80), not168: measure the
+actual new archive+extracted runtime and38792704-byte initrd within80MiB.
+Final CPU source remote9ace70f9b95ead2a92737a22553479ff3855102e equals local
+202587a/tree489fbd9debc4ce680751f55ba5e2df3a1c1bd89a. Cross-build is owned by
+repo_state on laptop only; physical operations remain root. Hosted olderac46
+stock probe was launched independently at20:08:51UTC on Yoda Linux.
