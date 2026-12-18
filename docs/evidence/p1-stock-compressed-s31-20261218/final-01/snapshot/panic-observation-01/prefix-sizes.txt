@@ -1,0 +1,4 @@
+  3195259 /run/p0/p1-proshka-s31-01/sample-31/runner.log
+    28108 /run/p0/p1-proshka-s31-01/sample-31/serial.log
+    11538 /run/p0/p1-proshka-s31-01/sample-31/memory-samples.tsv
+  3234905 total

@@ -1,0 +1,1520 @@
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# HOST ARM64 r
+sh: HOST: not found
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n
+HOST-ARM64-p0# printf '__WSL_NCM_SERIAL_PROOF_711267fac0fe43958a09317ec03d96b6__
+\n'; /p0/busybox cat /proc/sys/kernel/random/boot_id; /p0/busybox ping -c 3 -W 1
+ 172.31.0.1; printf '__WSL_NCM_SERIAL_PROOF_END__\n'
+__WSL_NCM_SERIAL_PROOF_711267fac0fe43958a09317ec03d96b6__
+6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
+PING 172.31.0.1 (172.31.0.1): 56 data bytes
+64 bytes from 172.31.0.1: seq=0 ttl=64 time=2.724 ms
+64 bytes from 172.31.0.1: seq=1 ttl=64 time=2.367 ms
+64 bytes from 172.31.0.1: seq=2 ttl=64 time=3.606 ms
+
+--- 172.31.0.1 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 2.367/2.899/3.606 ms
+__WSL_NCM_SERIAL_PROOF_END__
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/ncm-network-proof-proshka-03; [ ! -e "$D
+" ] && $B mkdir "$D" && $B cp /run/p0/ncm-recovery-retained-proshka-01.tgz "$D/p
+roof-711267fac0fe43958a09317ec03d96b6.tgz" && $B setsid $B timeout 120 $B httpd 
+-f -p 172.31.0.2:26320 -h "$D" </dev/null >"$D/httpd.log" 2>&1 &
+HOST-ARM64-p0# [6nB=/p0/busybox; printf '__S31_CURRENT_HOST__\n'; $B ls -l /run/p0/
+p1-a6a743/s30-stage-v1 /run/p0/p1-a6a743/s30; $B cat /proc/meminfo | $B grep -E 
+'^(MemFree|MemAvailable|Cached|CmaFree|SwapTotal):'; $B ps w; printf '__S31_CURR
+ENT_HOST_END__\n'
+__S31_CURRENT_HOST__
+/run/p0/p1-a6a743/s30:
+total 18784
+-rw-r--r--    1 0        0           144830 Jan  1  1970 gpu-runner-arm64-addon.tar.gz
+-rw-------    1 0        0            16854 Dec 18 07:33 guest-accept-once.sh
+-rw-r--r--    1 0        0          3896968 Jan  1  1970 initramfs-p1-stock-gpu-6.8.0-151.cpio.gz
+-rw-r--r--    1 0        0             2174 Jan  1  1970 inputs.json
+-rw-------    1 0        0             3868 Dec 18 07:33 launch30.sh
+-rw-------    1 0        0               11 Dec 18 09:34 launch30.stderr
+-rw-------    1 0        0             4248 Dec 18 09:34 launch30.stdout
+-rw-------    1 0        0                5 Dec 18 07:34 launcher.pid
+-rw-------    1 0        0             8279 Dec 18 07:33 native-runtime-v1-inputs.sha256
+drwxr-xr-x    2 0        0                0 Oct  2  2000 runner-v3
+drwxr-xr-x    2 0        0                0 Oct  2  2000 runner-v4
+-rw-r--r--    1 0        0         15128968 Jan  1  1970 vmlinuz-6.8.0-151-generic
+
+/run/p0/p1-a6a743/s30-stage-v1:
+total 1380
+-rw-r--r--    1 0        0            16854 Jan  1  1970 guest-accept-once.sh
+-rw-r--r--    1 0        0          1371264 Jan  1  1970 integrated-runtime-arm64-addon.tar.gz
+-rw-r--r--    1 0        0             3868 Jan  1  1970 launch30.sh
+-rw-r--r--    1 0        0             8279 Jan  1  1970 native-runtime-v1-inputs.sha256
+-rw-r--r--    1 0        0             1027 Jan  1  1970 staging.json
+MemFree:         3479392 kB
+MemAvailable:    3890444 kB
+Cached:           517856 kB
+SwapTotal:             0 kB
+CmaFree:          515072 kB
+PID   USER     COMMAND
+    1 0        {init} /p0/busybox sh /init auto_rootdev_disable splash
+    2 0        [kthreadd]
+    3 0        [ksoftirqd/0]
+    5 0        [kworker/0:0H]
+    7 0        [rcu_preempt]
+    8 0        [rcu_sched]
+    9 0        [rcu_bh]
+   10 0        [migration/0]
+   11 0        [lru-add-drain]
+   12 0        [watchdog/0]
+   13 0        [cpuhp/0]
+   14 0        [cpuhp/1]
+   15 0        [watchdog/1]
+   16 0        [migration/1]
+   17 0        [ksoftirqd/1]
+   19 0        [kworker/1:0H]
+   20 0        [cpuhp/2]
+   21 0        [watchdog/2]
+   22 0        [migration/2]
+   23 0        [ksoftirqd/2]
+   25 0        [kworker/2:0H]
+   26 0        [cpuhp/3]
+   27 0        [watchdog/3]
+   28 0        [migration/3]
+   29 0        [ksoftirqd/3]
+   31 0        [kworker/3:0H]
+   32 0        [kdevtmpfs]
+   33 0        [netns]
+   34 0        [irq/18-mc_statu]
+   35 0        [khungtaskd]
+   36 0        [oom_reaper]
+   37 0        [writeback]
+   38 0        [kcompactd0]
+   39 0        [ksmd]
+   40 0        [khugepaged]
+   41 0        [crypto]
+   42 0        [kintegrityd]
+   43 0        [bioset]
+   44 0        [kblockd]
+   46 0        [irq/347-max7762]
+   48 0        [irq/291-0-006b]
+   50 0        [devfreq_wq]
+   52 0        [cfg80211]
+   53 0        [bm92t-event-que]
+   55 0        [watchdogd]
+   56 0        [nvmap-bz]
+   57 0        [rpciod]
+   58 0        [xprtiod]
+   59 0        [irq/283-battery]
+   61 0        [host_low_prio_w]
+   62 0        [irq/65-host_syn]
+   63 0        [irq/66-host_sta]
+   86 0        [kswapd0]
+   87 0        [vmstat]
+   88 0        [kworker/u9:0]
+   89 0        [nfsiod]
+   90 0        [cifsiod]
+   91 0        [cifsoplockd]
+  129 0        [tegradc.0/a]
+  130 0        [tegradc.0/b]
+  131 0        [tegradc.0/c]
+  132 0        [tegradc.0/d]
+  133 0        [tegradc.0/e]
+  134 0        [tegradc.0/sl]
+  135 0        [irq/67-tegradc.]
+  136 0        [bioset]
+  137 0        [bioset]
+  138 0        [bioset]
+  139 0        [bioset]
+  140 0        [bioset]
+  141 0        [bioset]
+  142 0        [bioset]
+  143 0        [bioset]
+  144 0        [bioset]
+  145 0        [bioset]
+  146 0        [bioset]
+  147 0        [bioset]
+  148 0        [bioset]
+  149 0        [bond0]
+  152 0        [irq/60-70090000]
+  153 0        [irq/62-70090000]
+  154 0        [irq/70-tegra_dp]
+  155 0        [nvhdcp1]
+  157 0        [cec-stdp2550_ce]
+  158 0        [tegradc.1/a]
+  159 0        [tegradc.1/b]
+  160 0        [tegradc.1/c]
+  161 0        [tegradc.1/d]
+  162 0        [tegradc.1/e]
+  163 0        [tegradc.1/sl]
+  164 0        [irq/68-tegradc.]
+  165 0        [tmp451]
+  166 0        [irq/19-tegra_rt]
+  167 0        [irq/86-700e2000]
+  168 0        [irq/87-soctherm]
+  169 0        [irq/242-pwm-fan]
+  170 0        [cfinteractive]
+  171 0        [irq/83-mmc0]
+  196 0        [elousb]
+  197 0        [irq/13-6000c800]
+  198 0        [irq/292-sdhci-t]
+  199 0        [irq/276-fts_tou]
+  200 0        [kworker/u9:1]
+  201 0        [ipv6_addrconf]
+  202 0        [krfcommd]
+  203 0        [bioset]
+  205 0        [sugov:0]
+  227 0        {init} /p0/busybox sh /init auto_rootdev_disable splash
+  235 0        [bioset]
+  236 0        [mmcqd/0]
+ 2422 0        [irq/71-gk20a_st]
+ 2468 0        [nvgpu_channel_p]
+ 3105 0        [joycon-serdev-r]
+ 3106 0        [joycon-serdev-d]
+ 3107 0        [joycon-serdev-i]
+ 3544 0        [irq/407-brcmf_p]
+ 3545 0        [msgbuf_txflow]
+ 3747 0        [kworker/3:3]
+ 3748 0        /run/p0/p1-a6a743/native-network/lib/ld-linux-aarch64.so.1 --inh
+ 4155 0        [kworker/1:2]
+ 4427 0        [kworker/1:0]
+ 4660 0        [kworker/2:1]
+ 4725 0        [kworker/2:3]
+ 4814 0        [kworker/2:2]
+ 8154 0        [kworker/u8:0]
+ 9789 0        [kworker/0:1H]
+ 9790 0        [kworker/2:1H]
+ 9791 0        [kworker/3:1H]
+ 9792 0        [kworker/1:1H]
+13401 0        [kworker/3:1]
+13434 0        [kworker/0:1]
+13467 0        [kworker/u8:2]
+13471 0        [kworker/0:2]
+13477 0        [kworker/0:4]
+13478 0        [kworker/0:5]
+13496 0        [kworker/u8:1]
+13504 0        /p0/busybox sh -i
+13505 0        [kworker/0:0]
+13506 0        [kworker/0:3]
+13512 0        /p0/busybox httpd -f -p 172.31.0.2:26320 -h /run/p0/ncm-network-
+13514 0        /p0/busybox timeout 120 /p0/busybox httpd -f -p 172.31.0.2:26320
+13515 0        /p0/busybox sleep 60
+13520 0        /p0/busybox ps w
+__S31_CURRENT_HOST_END__
+[1]+  Done                       [ ! -e "${D}" ] && ${B} mkdir "${D}" && ${B} cp /run/p0/ncm-recovery-retained-proshka-01.tgz "${D}/proof-711267fac0fe43958a09317ec03d96b6.tgz" && ${B} setsid ${B} timeout 120 ${B} httpd -f -p 172.31.0.2:26320 -h "${D}" 0</dev/null 1>"${D}/httpd.log" 2>&1
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; [ ! -e "$D" ] && $B m
+kdir -m 700 "$D" && $B timeout 30 $B wget -q -O "$D/admission.awk.part" 'http://
+172.31.0.1:26321/cd1b9050602647b2b23e698555b7ce48/native-memory-admission.awk' &
+& printf '%s  %s\n' c297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1
+a449 "$D/admission.awk.part" | $B sha256sum -c - && $B mv "$D/admission.awk.part
+" "$D/admission.awk"; printf '__S31_GATE_DELIVERY__ raw=%s\n' $?; $B stat -f -c 
+'%T' "$D"; $B sha256sum /run/p0/p1-a6a743/s30/vmlinuz-6.8.0-151-generic
+/run/p0/p1-proshka-s31-01/admission.awk.part: OK
+__S31_GATE_DELIVERY__ raw=0
+ramfs
+fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be  /run/p0/p1-a6a743/s30/vmlinuz-6.8.0-151-generic
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; $B cat /proc/meminfo 
+>"$D/prestage.meminfo"; $B awk -v phase=prestage -v base_bytes=682305938 -v base
+_resident_bytes=0 -v guest_mib=1536 -v cow_cap_mib=256 -v backend_mib=8 -v start
+up_runtime_bytes=252474029 -v steady_runtime_bytes=16777216 -v gpu_shadow_mib=25
+6 -v host_reserve_mib=168 -f "$D/admission.awk" "$D/prestage.meminfo" >"$D/prest
+age.json"; R=$?; $B cat "$D/prestage.json"; printf '__S31_PRESTAGE_GATE__ raw=%s
+\n' "$R"
+{
+  "schema": "p1-native-memory-admission-v1",
+  "status": "fits",
+  "reason": "explicit_reserves_fit",
+  "phase": "prestage",
+  "scope": "necessary_memory_capacity_only",
+  "mem_free_bytes": 3562938368,
+  "cma_free_preserved_bytes": 527433728,
+  "general_free_bytes": 3035504640,
+  "cached_or_mem_available_credit_bytes": 0,
+  "base_bytes": 682305938,
+  "base_page_rounded_bytes": 682307584,
+  "base_already_resident_bytes": 0,
+  "base_additional_bytes": 682307584,
+  "guest_bytes": 1610612736,
+  "cow_full_cap_including_metadata_bytes": 268435456,
+  "backend_reserve_bytes": 8388608,
+  "host_reserve_bytes": 176160768,
+  "startup_runtime_bytes": 252474029,
+  "steady_runtime_bytes": 16777216,
+  "gpu_shadow_bytes": 268435456,
+  "startup_additional_required_bytes": 2998379181,
+  "steady_additional_required_bytes": 3031117824,
+  "peak_additional_required_bytes": 3031117824,
+  "remaining_unreserved_bytes": 4386816
+}
+__S31_PRESTAGE_GATE__ raw=0
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; [ ! -e "$D/base" ] &&
+ $B mkdir -m 700 "$D/base" && $B mount -t tmpfs -o size=738197504,mode=0700,nosu
+id,nodev,noexec tmpfs "$D/base"; printf '__S31_BASE_TMPFS__ raw=%s\n' $?; $B sta
+t -f -c '%T' "$D/base"; $B grep 'p1-proshka-s31-01/base' /proc/mounts
+__S31_BASE_TMPFS__ raw=0
+tmpfs
+tmpfs /run/p0/p1-proshka-s31-01/base tmpfs rw,nosuid,nodev,noexec,relatime,size=720896k,mode=700 0 0
+HOST-ARM64-p0# [6n/p0/busybox setsid /p0/busybox sh -c 'B=/p0/busybox; D=/run/p0/p1
+-proshka-s31-01; echo $$ >$D/base-transfer.pid; $B cat /proc/$$/stat >$D/base-tr
+ansfer.stat; $B date -u >$D/base-transfer.start; $B timeout 900 $B wget -q -O $D
+/base/ubuntu-desktop.skrz.part http://172.31.0.1:26321/cd1b9050602647b2b23e69855
+5b7ce48/ubuntu-desktop.skrz; R=$?; printf "%s\n" "$R" >$D/base-transfer.raw-stat
+us; $B date -u >$D/base-transfer.end' </dev/null >/run/p0/p1-proshka-s31-01/base
+-transfer.log 2>&1 &
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; printf '__S31_BASE_PR
+OGRESS__\n'; $B stat -c '%s %b %Y' "$D/base/ubuntu-desktop.skrz.part"; [ ! -f "$
+D/base-transfer.raw-status" ] || $B cat "$D/base-transfer.raw-status" "$D/base-t
+ransfer.start" "$D/base-transfer.end"; $B cat /proc/meminfo | $B grep -E '^(MemF
+ree|CmaFree):'; printf '__S31_BASE_PROGRESS_END__\n'
+__S31_BASE_PROGRESS__
+682305938 1332632 1797607438
+0
+Fri Dec 18 15:23:35 UTC 2026
+Fri Dec 18 15:23:58 UTC 2026
+MemFree:         2811564 kB
+CmaFree:          515072 kB
+__S31_BASE_PROGRESS_END__
+[1]+  Done                       /p0/busybox setsid /p0/busybox sh -c "B=/p0/busybox; D=/run/p0/p1-proshka-s31-01; echo \$\$ >\$D/base-transfer.pid; \$B cat /proc/\$\$/stat >\$D/base-transfer.stat; \$B date -u >\$D/base-transfer.start; \$B timeout 900 \$B wget -q -O \$D/base/ubuntu-desktop.skrz.part http://172.31.0.1:26321/cd1b9050602647b2b23e698555b7ce48/ubuntu-desktop.skrz; R=\$?; printf \"%s\n\" \"\$R\" >\$D/base-transfer.raw-status; \$B date -u >\$D/base-transfer.end" 0</dev/null 1>/run/p0/p1-proshka-s31-01/base-transfer.log 2>&1
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; [ "$($B cat "$D/base-
+transfer.raw-status")" = 0 ] && [ "$($B stat -c %s "$D/base/ubuntu-desktop.skrz.
+part")" = 682305938 ] && [ ! -e "$D/base/ubuntu-desktop.skrz" ] && printf '%s  %
+s\n' 91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f "$D/base/u
+buntu-desktop.skrz.part" | $B sha256sum -c - >"$D/base-verify.log" && $B mv "$D/
+base/ubuntu-desktop.skrz.part" "$D/base/ubuntu-desktop.skrz" && $B chmod 444 "$D
+/base/ubuntu-desktop.skrz" && $B mount -o remount,ro "$D/base"; R=$?; $B cat "$D
+/base-verify.log"; $B grep 'p1-proshka-s31-01/base' /proc/mounts; printf '__S31_
+BASE_VERIFIED__ raw=%s\n' "$R"
+/run/p0/p1-proshka-s31-01/base/ubuntu-desktop.skrz.part: OK
+tmpfs /run/p0/p1-proshka-s31-01/base tmpfs ro,nosuid,nodev,noexec,relatime,size=720896k,mode=700 0 0
+__S31_BASE_VERIFIED__ raw=0
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; [ ! -e "$D/initrd.img
+" ] && [ ! -e "$D/initrd.part" ] && $B timeout 60 $B wget -q -O "$D/initrd.part"
+ 'http://172.31.0.1:26321/cd1b9050602647b2b23e698555b7ce48/initrd.img' && printf
+ '%s  %s\n' 6877e6f862d7812c061b192add26ac849f6bd8ed00d15eececda9ba590d35863 "$D
+/initrd.part" | $B sha256sum -c - >"$D/initrd-verify.log" && $B mv "$D/initrd.pa
+rt" "$D/initrd.img" && $B chmod 444 "$D/initrd.img"; R=$?; $B cat "$D/initrd-ver
+ify.log"; printf '__S31_INITRD_DELIVERY__ raw=%s\n' "$R"
+/run/p0/p1-proshka-s31-01/initrd.part: OK
+__S31_INITRD_DELIVERY__ raw=0
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; [ ! -e "$D/runtime-ad
+don.tgz" ] && [ ! -e "$D/runtime-addon.part" ] && $B timeout 60 $B wget -q -O "$
+D/runtime-addon.part" 'http://172.31.0.1:26321/cd1b9050602647b2b23e698555b7ce48/
+integrated-runtime-arm64-addon.tar.gz' && printf '%s  %s\n' 04701500a199ebd7a7f7
+ff798f54b968b1b6bde1bc69fc87b1905cda5d19e465 "$D/runtime-addon.part" | $B sha256
+sum -c - >"$D/runtime-archive-verify.log" && $B mv "$D/runtime-addon.part" "$D/r
+untime-addon.tgz"; R=$?; $B cat "$D/runtime-archive-verify.log"; printf '__S31_R
+UNTIME_DELIVERY__ raw=%s\n' "$R"
+/run/p0/p1-proshka-s31-01/runtime-addon.part: OK
+__S31_RUNTIME_DELIVERY__ raw=0
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; printf '__S31_HOST_PR
+EFLIGHT__\n'; $B od -An -w16 -tu8 /proc/self/auxv | $B awk '$1==6 {print "AT_PAG
+ESZ=" $2; found++} END {exit(found!=1)}'; $B stat -f -c 'magic=%t block=%s block
+s=%b' "$D/base"; $B stat -c 'uid=%u mode=%a dev=%d ino=%i bytes=%s blocks512=%b 
+links=%h' "$D/base/ubuntu-desktop.skrz"; $B awk -v d="$D/base" '$2==d {print}' /
+proc/mounts; $B timeout --help 2>&1 | $B head -n 8; $B setsid --help 2>&1 | $B h
+ead -n 8; printf '__S31_HOST_PREFLIGHT_END__\n'
+__S31_HOST_PREFLIGHT__
+AT_PAGESZ=4096
+magic=1021994 block=4096 blocks=180224
+uid=0 mode=444 dev=19 ino=37783 bytes=682305938 blocks512=1332632 links=1
+tmpfs /run/p0/p1-proshka-s31-01/base tmpfs ro,nosuid,nodev,noexec,relatime,size=720896k,mode=700 0 0
+BusyBox v1.37.0 (Debian 1:1.37.0-6+b9) multi-call binary.
+
+Usage: timeout [-s SIG] [-k KILL_SECS] SECS PROG ARGS
+
+Run PROG. Send SIG to it if it is not gone in SECS seconds.
+Default SIG: TERM.If it still exists in KILL_SECS seconds, send KILL.
+
+BusyBox v1.37.0 (Debian 1:1.37.0-6+b9) multi-call binary.
+
+Usage: setsid [-c] PROG ARGS
+
+Run PROG in a new session. PROG will have no controlling terminal
+and will not be affected by keyboard signals (^C etc).
+
+	-c	Set controlling terminal to stdin
+__S31_HOST_PREFLIGHT_END__
+HOST-ARM64-p0# [6nB=/p0/busybox; P=/run/p0/p1-a6a743; D=/run/p0/p1-proshka-s31-01; 
+printf '__S31_DEPENDENCY_PROBE__\n'; $B cat /run/p0/sample-30/host-boot-id /run/
+p0/sample-30/raw-status; $B sha256sum "$P/s30/native-runtime-v1-inputs.sha256" "
+$P/egl/lib/ld-linux-aarch64.so.1"; $B sha256sum -c "$P/s30/native-runtime-v1-inp
+uts.sha256"; $B ls -ld "$D" "$P/egl" "$P/virgl"; $B grep -E '^(MemFree|MemAvaila
+ble|CmaFree|SwapTotal):' /proc/meminfo; printf '__S31_DEPENDENCY_PROBE_END__\n'
+__S31_DEPENDENCY_PROBE__
+6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
+143
+177cace0eceaf49f29114d45ca43c2d816605c34db642da5e31c24f236cff539  /run/p0/p1-a6a743/s30/native-runtime-v1-inputs.sha256
+de9354274cf75ec36e280d3a1a072c4c5736bfb77299b1dba8a10c9ea6efbd3b  /run/p0/p1-a6a743/egl/lib/ld-linux-aarch64.so.1
+/run/p0/p1-a6a743/egl/MANIFEST.json: OK
+/run/p0/p1-a6a743/egl/lib/ld-linux-aarch64.so.1: OK
+/run/p0/p1-a6a743/egl/lib/libEGL.so.1: OK
+/run/p0/p1-a6a743/egl/lib/libEGL_nvidia.so.0: OK
+/run/p0/p1-a6a743/egl/lib/libGLESv2.so.2: OK
+/run/p0/p1-a6a743/egl/lib/libGLESv2_nvidia.so.2: OK
+/run/p0/p1-a6a743/egl/lib/libGLdispatch.so.0: OK
+/run/p0/p1-a6a743/egl/lib/libc.so.6: OK
+/run/p0/p1-a6a743/egl/lib/libdl.so.2: OK
+/run/p0/p1-a6a743/egl/lib/libdrm.so.2: OK
+/run/p0/p1-a6a743/egl/lib/libgcc_s.so.1: OK
+/run/p0/p1-a6a743/egl/lib/libm.so.6: OK
+/run/p0/p1-a6a743/egl/lib/libnvdc.so: OK
+/run/p0/p1-a6a743/egl/lib/libnvidia-eglcore.so.32.3.1: OK
+/run/p0/p1-a6a743/egl/lib/libnvidia-glsi.so.32.3.1: OK
+/run/p0/p1-a6a743/egl/lib/libnvidia-glvkspirv.so.32.3.1: OK
+/run/p0/p1-a6a743/egl/lib/libnvidia-rmapi-tegra.so.32.3.1: OK
+/run/p0/p1-a6a743/egl/lib/libnvidia-tls.so.32.3.1: OK
+/run/p0/p1-a6a743/egl/lib/libnvimp.so: OK
+/run/p0/p1-a6a743/egl/lib/libnvll.so: OK
+/run/p0/p1-a6a743/egl/lib/libnvos.so: OK
+/run/p0/p1-a6a743/egl/lib/libnvrm.so: OK
+/run/p0/p1-a6a743/egl/lib/libnvrm_gpu.so: OK
+/run/p0/p1-a6a743/egl/lib/libnvrm_graphics.so: OK
+/run/p0/p1-a6a743/egl/lib/libnvwinsys.so: OK
+/run/p0/p1-a6a743/egl/lib/libpthread.so.0: OK
+/run/p0/p1-a6a743/egl/lib/librt.so.1: OK
+/run/p0/p1-a6a743/egl/lib/libstdc++.so.6: OK
+/run/p0/p1-a6a743/egl/nvidia.json: OK
+/run/p0/p1-a6a743/native-runtime-v1/MANIFEST.json: OK
+/run/p0/p1-a6a743/native-runtime-v1/SHA256SUMS: OK
+/run/p0/p1-a6a743/native-runtime-v1/atomic-copyright-provenance.json: OK
+/run/p0/p1-a6a743/native-runtime-v1/atomic-dependency.json: OK
+/run/p0/p1-a6a743/native-runtime-v1/bin/linux_direct16: OK
+/run/p0/p1-a6a743/native-runtime-v1/build_integrated_runtime.py: OK
+/run/p0/p1-a6a743/native-runtime-v1/dependencies.json: OK
+/run/p0/p1-a6a743/native-runtime-v1/finish_integrated_runtime.py: OK
+/run/p0/p1-a6a743/native-runtime-v1/integrated.mk: OK
+/run/p0/p1-a6a743/native-runtime-v1/lib/libatomic.so.1: OK
+/run/p0/p1-a6a743/native-runtime-v1/lib/libatomic.so.1.2.0: OK
+/run/p0/p1-a6a743/native-runtime-v1/lib/libglib-2.0.so.0: OK
+/run/p0/p1-a6a743/native-runtime-v1/lib/libglib-2.0.so.0.8400.4: OK
+/run/p0/p1-a6a743/native-runtime-v1/lib/libpcre2-8.so.0: OK
+/run/p0/p1-a6a743/native-runtime-v1/lib/libpcre2-8.so.0.14.0: OK
+/run/p0/p1-a6a743/native-runtime-v1/lib/libslirp.so.0: OK
+/run/p0/p1-a6a743/native-runtime-v1/lib/libslirp.so.0.4.0: OK
+/run/p0/p1-a6a743/native-runtime-v1/licenses/libatomic1.copyright: OK
+/run/p0/p1-a6a743/native-runtime-v1/licenses/libevdev.COPYING: OK
+/run/p0/p1-a6a743/native-runtime-v1/licenses/libglib2.0-0t64.copyright: OK
+/run/p0/p1-a6a743/native-runtime-v1/licenses/libpcre2-8-0.copyright: OK
+/run/p0/p1-a6a743/native-runtime-v1/licenses/libslirp0.copyright: OK
+/run/p0/p1-a6a743/native-runtime-v1/licenses/zstd.COPYING: OK
+/run/p0/p1-a6a743/native-runtime-v1/licenses/zstd.LICENSE: OK
+/run/p0/p1-a6a743/native-runtime-v1/native-controls-reused.json: OK
+/run/p0/p1-a6a743/native-runtime-v1/native-net-controls-reused.json: OK
+/run/p0/p1-a6a743/native-runtime-v1/native-source.tgz: OK
+/run/p0/p1-a6a743/native-runtime-v1/original-build-v3.py: OK
+/run/p0/p1-a6a743/native-runtime-v1/preflight-bzImage: OK
+/run/p0/p1-a6a743/native-runtime-v1/preflight-initrd: OK
+/run/p0/p1-a6a743/native-runtime-v1/prior-build-qualification.json: OK
+/run/p0/p1-a6a743/native-runtime-v1/run-linux-direct16.sh: OK
+/run/p0/p1-a6a743/native-runtime-v1/source.bundle: OK
+/run/p0/p1-a6a743/native-runtime-v1/zstd-dependency.json: OK
+/run/p0/p1-a6a743/s30/guest-accept-once.sh: OK
+/run/p0/p1-a6a743/s30/initramfs-p1-stock-gpu-6.8.0-151.cpio.gz: OK
+/run/p0/p1-a6a743/s30/launch30.sh: OK
+/run/p0/p1-a6a743/s30/vmlinuz-6.8.0-151-generic: OK
+/run/p0/p1-a6a743/virgl/MANIFEST.json: OK
+/run/p0/p1-a6a743/virgl/lib/libOpenGL.so.0: OK
+/run/p0/p1-a6a743/virgl/lib/libepoxy.so.0: OK
+/run/p0/p1-a6a743/virgl/lib/libvirglrenderer.so.1: OK
+drwxr-xr-x    6 0        0                0 Oct  2  2000 /run/p0/p1-a6a743/egl
+drwxr-xr-x    6 0        0                0 Oct  2  2000 /run/p0/p1-a6a743/virgl
+drwx------    3 0        0                0 Dec 18 15:26 /run/p0/p1-proshka-s31-01
+MemFree:         2787840 kB
+MemAvailable:    3223212 kB
+SwapTotal:             0 kB
+CmaFree:          515072 kB
+__S31_DEPENDENCY_PROBE_END__
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; [ ! -e "$D/runtime-rd
+ssp-addon.tgz" ] && [ ! -e "$D/runtime-rdssp.part" ] && $B timeout 60 $B wget -q
+ -O "$D/runtime-rdssp.part" 'http://172.31.0.1:26322/e66a019d9be537e0205ab6fe8eb
+bf4f9/runtime-rdssp-addon.tgz' && printf '%s  %s\n' c920d716bbc41fbc16ab30a0f3e7
+6a622e5919f0458fe07ab533475d504b70ae "$D/runtime-rdssp.part" | $B sha256sum -c -
+ >"$D/runtime-rdssp-archive-verify.log" && $B mv "$D/runtime-rdssp.part" "$D/run
+time-rdssp-addon.tgz"; R=$?; $B cat "$D/runtime-rdssp-archive-verify.log"; print
+f '__S31_RDSSP_RUNTIME_DELIVERY__ raw=%s\n' "$R"
+/run/p0/p1-proshka-s31-01/runtime-rdssp.part: OK
+__S31_RDSSP_RUNTIME_DELIVERY__ raw=0
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; G=$D/runtime; [ ! -e 
+"$G" ] && [ ! -L "$G" ] && $B mkdir -m 700 "$G" && $B tar -xzf "$D/runtime-rdssp
+-addon.tgz" -C "$G" >"$D/runtime-unpack.log" 2>&1 && (cd "$G" && $B sha256sum -c
+ SHA256SUMS) >"$D/runtime-files-verify.log" 2>&1; R=$?; $B cat "$D/runtime-unpac
+k.log" "$D/runtime-files-verify.log"; $B sha256sum "$G/bin/linux_direct16" "$G/M
+ANIFEST.json" "$G/SHA256SUMS"; printf '__S31_RUNTIME_UNPACK__ raw=%s\n' "$R"
+MANIFEST.json: OK
+atomic-dependency.json: OK
+bin/linux_direct16: OK
+build_integrated_runtime.py: OK
+dependencies.json: OK
+integrated.mk: OK
+lib/libatomic.so.1.2.0: OK
+lib/libglib-2.0.so.0.8400.4: OK
+lib/libpcre2-8.so.0.14.0: OK
+lib/libslirp.so.0.4.0: OK
+licenses/libatomic1.copyright: OK
+licenses/libevdev.COPYING: OK
+licenses/libglib2.0-0t64.copyright: OK
+licenses/libpcre2-8-0.copyright: OK
+licenses/libslirp0.copyright: OK
+licenses/zstd.COPYING: OK
+licenses/zstd.LICENSE: OK
+native-source.tgz: OK
+preflight-bzImage: OK
+preflight-initrd: OK
+run-linux-direct16.sh: OK
+source.bundle: OK
+zstd-dependency.json: OK
+1c4a1519a73cda93bf999d1f8debde4b51918b46579f44e81492257423a1a3f9  /run/p0/p1-proshka-s31-01/runtime/bin/linux_direct16
+e57614660f7a26f4e74c00a8002a6e10abd5d6c2bac56724497bdf401a48d6cb  /run/p0/p1-proshka-s31-01/runtime/MANIFEST.json
+2b12886c17a0ae35f8c4a2a2c5d2d78969b4f313deaaed72d7b6fd4d55a40344  /run/p0/p1-proshka-s31-01/runtime/SHA256SUMS
+__S31_RUNTIME_UNPACK__ raw=0
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; G=$D/runtime; N=$D/pr
+eflight-rdssp-01; E=/run/p0/p1-a6a743/egl; V=/run/p0/p1-a6a743/virgl; if [ ! -e 
+"$N" ] && $B mkdir -m 700 "$N"; then $B date -u >"$N/start"; (ulimit -c 0; $B en
+v -i __EGL_VENDOR_LIBRARY_FILENAMES="$E/nvidia.json" $B timeout -k 5 30 "$E/lib/
+ld-linux-aarch64.so.1" --inhibit-cache --library-path "$G/lib:$V/lib:$E/lib" "$G
+/bin/linux_direct16" "$G/preflight-bzImage" "$G/preflight-initrd" 64 200 native 
+--rng-seed-host --code-fingerprint --runtime-stats --gpu-virgl=gl --gpu-output=7
+20x1280:90) < /dev/null >"$N/serial.log" 2>"$N/runner.log"; R=$?; printf '%s\n' 
+"$R" >"$N/raw-status"; $B date -u >"$N/end"; printf '__S31_NATIVE_PREFLIGHT__ ra
+w=%s\n' "$R"; fi
+__S31_NATIVE_PREFLIGHT__ raw=3
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; N=$D/preflight-rdssp-
+01; printf '__S31_NATIVE_PREFLIGHT_EVIDENCE__\n'; $B cat "$N/start" "$N/end" "$N
+/raw-status"; $B wc -c "$N/serial.log" "$N/runner.log"; $B od -An -tx1 "$N/seria
+l.log"; $B cat "$N/runner.log"; $B grep -E '^(MemFree|CmaFree|SwapTotal):' /proc
+/meminfo; printf '__S31_NATIVE_PREFLIGHT_EVIDENCE_END__\n'
+__S31_NATIVE_PREFLIGHT_EVIDENCE__
+Fri Dec 18 15:41:58 UTC 2026
+Fri Dec 18 15:41:59 UTC 2026
+3
+      129 /run/p0/p1-proshka-s31-01/preflight-rdssp-01/serial.log
+     3240 /run/p0/p1-proshka-s31-01/preflight-rdssp-01/runner.log
+     3369 total
+ 41 6c 70 68 61 20 76 61 6c 75 65 20 73 70 65 63
+ 69 66 69 65 64 20 66 6f 72 20 63 6f 6e 73 74 61
+ 6e 74 20 62 6c 65 6e 64 69 6e 67 20 69 73 20 6e
+ 6f 74 20 69 6e 20 72 61 6e 67 65 20 5b 30 2c 20
+ 31 5d 2e 20 55 73 69 6e 67 20 61 6c 70 68 61 20
+ 31 2e 30 2e 0a 44 65 6d 6f 20 4d 6f 64 65 3a 20
+ 37 32 30 20 78 20 31 32 38 30 20 40 20 36 30 0a
+ 41 74 6f 6d 69 63 5f 72 65 71 75 65 73 74 0a 63
+ 49
+native-presenter open native=720x1280 guest=1280x720 rotation=90 vendor=NVIDIA Corporation renderer=NVIDIA Tegra X1 (rev B) (nvgpu)/integrated cpu_upload=0 readback=0
+{"host_gpu":"borrowed_egl_version","value":"1.5"}
+{"host_gpu":"borrowed_egl_device_extensions","value":"EGL_NV_device_cuda EGL_EXT_device_drm"}
+{"host_gpu":"egl_vendor","value":"NVIDIA"}
+{"host_gpu":"egl_display_extensions","value":"EGL_EXT_buffer_age EGL_EXT_client_sync EGL_EXT_create_context_robustness EGL_EXT_image_dma_buf_import EGL_EXT_image_dma_buf_import_modifiers EGL_EXT_output_base EGL_EXT_output_drm EGL_EXT_stream_consumer_egloutput EGL_EXT_stream_acquire_mode EGL_EXT_sync_reuse EGL_IMG_context_priority EGL_KHR_config_attribs EGL_KHR_create_context_no_error EGL_KHR_context_flush_control EGL_KHR_create_context EGL_KHR_display_reference EGL_KHR_fence_sync EGL_KHR_get_all_proc_addresses EGL_KHR_partial_update EGL_KHR_swap_buffers_with_damage EGL_KHR_no_config_context EGL_KHR_gl_colorspace EGL_KHR_gl_renderbuffer_image EGL_KHR_gl_texture_2D_image EGL_KHR_gl_texture_3D_image EGL_KHR_gl_texture_cubemap_image EGL_KHR_image EGL_KHR_image_base EGL_KHR_reusable_sync EGL_KHR_stream EGL_KHR_stream_attrib EGL_KHR_stream_consumer_gltexture EGL_KHR_stream_cross_process_fd EGL_KHR_stream_fifo EGL_KHR_stream_producer_eglsurface EGL_KHR_surfaceless_context EGL_KHR_wait_sync EGL_NV_cuda_event EGL_NV_nvrm_fence_sync EGL_NV_stream_cross_display EGL_NV_stream_cross_object EGL_NV_stream_cross_process EGL_NV_stream_flush EGL_NV_stream_metadata EGL_NV_stream_remote EGL_NV_stream_reset EGL_NV_stream_socket EGL_NV_stream_socket_unix EGL_NV_stream_sync EGL_NV_stream_fifo_next EGL_NV_stream_consumer_gltexture_yuv EGL_NV_stream_attrib EGL_NV_system_time EGL_NV_output_drm_flip_event"}
+{"host_gpu":"gl_vendor","value":"NVIDIA Corporation"}
+{"host_gpu":"gl_renderer","value":"NVIDIA Tegra X1 (rev B) (nvgpu)/integrated"}
+{"host_gpu":"gl_version","value":"4.6.0 NVIDIA 32.3.1"}
+{"host_gpu":"glsl_version","value":"4.60 NVIDIA"}
+{"host_gpu":"context_create","major":4,"minor":6,"shared":false,"compat":false,"success":true,"egl_error":12288}
+{"host_gpu":"context_create","major":4,"minor":6,"shared":false,"compat":false,"success":true,"egl_error":12288}
+gpu-virgl api=gl egl-device=0 software-test=0 software-renderer=0 borrowed-display=1 connected-scanouts=1 capsets=2 virtio_mmio.device=512@0xf0003000:9
+rng-seed-host setup-type=9 bytes=32 source=getrandom guest-consumption=unverified sensitive-diagnostics=omitted
+runtime-stats final=1 mode=native elapsed-ns=240313 clock-valid=1 retired=8 calls=1 rip=0000000001000218 results=1 native-blocks=5 cache-hits=0 counter-overflow=0 status=12 accounting-fault=0
+stop=guest halted until an eligible interrupt rip=0000000001000218 retired=8 opcode=0 memory=0000000003fff000 port=03f8 calls=1
+native-presenter frame=1 producer=1 consumer=1 resource=0 cursor=0 readback=0
+{"host_gpu":"context_create","major":4,"minor":6,"shared":false,"compat":false,"success":true,"egl_error":12288}
+gpu-virgl close-ok=1 contexts-created=3 contexts-destroyed=3 fences=0 commands=0 rejected=0 backend-failures=0 fence-waits=0 polls=1 copied-from-guest=0 copied-to-guest=0
+native-presenter close frames=1 success=1
+native replay total syncs=5
+MemFree:         2776584 kB
+SwapTotal:             0 kB
+CmaFree:          515072 kB
+__S31_NATIVE_PREFLIGHT_EVIDENCE_END__
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; F=$D/launch_stock_com
+pressed_s31.sh; [ ! -e "$F" ] && $B timeout 30 $B wget -q -O "$F.part" 'http://1
+72.31.0.1:26323/d8fc44fb33378c75ab863b8433d05bd0/launch_stock_compressed_s31.sh'
+ && printf '%s  %s\n' a384454b7d1da2406e05117ebdeb02a113f14e12bdaa13c1036c5317df
+121420 "$F.part" | $B sha256sum -c - >"$D/launcher-verify.log" && $B mv "$F.part
+" "$F" && $B chmod 700 "$F" && $B sh -n "$F" && $B sh "$F" plan >"$D/launch-argv
+-review.txt"; R=$?; $B cat "$D/launcher-verify.log" "$D/launch-argv-review.txt";
+ printf '__S31_LAUNCHER_DELIVERY__ raw=%s\n' "$R"
+/run/p0/p1-proshka-s31-01/launch_stock_compressed_s31.sh.part: OK
+/run/p0/p1-a6a743/egl/lib/ld-linux-aarch64.so.1
+--inhibit-cache
+--library-path
+/run/p0/p1-proshka-s31-01/runtime/lib:/run/p0/p1-a6a743/virgl/lib:/run/p0/p1-a6a743/egl/lib
+/run/p0/p1-proshka-s31-01/runtime/bin/linux_direct16
+/run/p0/p1-a6a743/s30/vmlinuz-6.8.0-151-generic
+/run/p0/p1-proshka-s31-01/initrd.img
+1536
+8000000000
+native
+--extended-boot-budget
+--max-calls=1100000
+--progress=4000000
+--profile16
+--serial-stdin
+--rtc-host
+--native-kernel-zstd
+--rng-seed-host
+--runtime-stats
+--code-fingerprint
+--net-user
+--disk-zstd=/run/p0/p1-proshka-s31-01/base/ubuntu-desktop.skrz
+--disk-cow=/run/p0/p1-proshka-s31-01/cow/tmpfs/root.cow
+--disk-cow-limit-mib=256
+--gpu-virgl=gl
+--gpu-output=720x1280:90
+--cmdline=console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 root=UUID=8f40a6a7-43c6-40df-8fe1-000000000002 ro rootwait systemd.unit=graphical.target nolapic noapic acpi=off hpet=disable
+__S31_LAUNCHER_DELIVERY__ raw=0
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; if [ ! -e "$D/launch-
+attempt.log" ] && [ ! -e "$D/launch-attempt.raw-status" ]; then $B sh "$D/launch
+_stock_compressed_s31.sh" launch >"$D/launch-attempt.log" 2>&1; R=$?; printf '%s
+\n' "$R" >"$D/launch-attempt.raw-status"; $B tail -n 8 "$D/launch-attempt.log"; 
+printf '__S31_LAUNCH_REQUEST__ raw=%s\n' "$R"; else printf '__S31_LAUNCH_REUSE_R
+EFUSED__\n'; fi
+/run/p0/p1-a6a743/s30/initramfs-p1-stock-gpu-6.8.0-151.cpio.gz: OK
+/run/p0/p1-a6a743/s30/launch30.sh: OK
+/run/p0/p1-a6a743/s30/vmlinuz-6.8.0-151-generic: OK
+/run/p0/p1-a6a743/virgl/MANIFEST.json: OK
+/run/p0/p1-a6a743/virgl/lib/libOpenGL.so.0: OK
+/run/p0/p1-a6a743/virgl/lib/libepoxy.so.0: OK
+/run/p0/p1-a6a743/virgl/lib/libvirglrenderer.so.1: OK
+S31_DETACHED launcher_pid=14097 sample=/run/p0/p1-proshka-s31-01/sample-31 guest_acceptance_claimed=false
+__S31_LAUNCH_REQUEST__ raw=0
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; S=$D/sample-31; print
+f '__S31_STARTED_PROBE__\n'; $B cat "$S/supervisor-pid" "$S/runner-pid" "$S/star
+t.utc" "$S/final-admission/memory.json"; P=$($B cat "$S/runner-pid"); $B cat "/p
+roc/$P/stat"; $B grep -E '^(Name|State|VmRSS|VmHWM):' "/proc/$P/status"; $B tail
+ -n 12 "$S/runner.log"; $B tail -n 10 "$S/serial.log"; [ ! -f "$S/raw-status" ] 
+|| $B cat "$S/raw-status"; $B tail -n 3 "$S/memory-samples.tsv"; printf '__S31_S
+TARTED_PROBE_END__\n'
+__S31_STARTED_PROBE__
+14097
+14550
+2026-12-18T15:49:57Z
+{
+  "schema": "p1-native-memory-admission-v1",
+  "status": "fits",
+  "reason": "explicit_reserves_fit",
+  "phase": "poststage",
+  "scope": "necessary_memory_capacity_only",
+  "mem_free_bytes": 2842853376,
+  "cma_free_preserved_bytes": 527433728,
+  "general_free_bytes": 2315419648,
+  "cached_or_mem_available_credit_bytes": 0,
+  "base_bytes": 682305938,
+  "base_page_rounded_bytes": 682307584,
+  "base_already_resident_bytes": 682307584,
+  "base_additional_bytes": 0,
+  "guest_bytes": 1610612736,
+  "cow_full_cap_including_metadata_bytes": 268435456,
+  "backend_reserve_bytes": 8388608,
+  "host_reserve_bytes": 134217728,
+  "startup_runtime_bytes": 252474029,
+  "steady_runtime_bytes": 16777216,
+  "gpu_shadow_bytes": 268435456,
+  "startup_additional_required_bytes": 2274128557,
+  "steady_additional_required_bytes": 2306867200,
+  "peak_additional_required_bytes": 2306867200,
+  "remaining_unreserved_bytes": 8552448
+}
+14550 (ld-linux-aarch6) R 14097 14097 14097 0 -1 4210944 4426 2 0 0 4339 23 0 0 20 0 6 0 6181371 1721913344 32557 18446744073709551615 547895980032 547896153200 548701686656 0 0 0 0 7 0 0 0 0 17 3 0 0 0 0 0 547896237352 547896244452 547896250368 548701690676 548701691582 548701691582 548701691848 0
+Name:	ld-linux-aarch6
+State:	R (running)
+VmHWM:	  221536 kB
+VmRSS:	  130228 kB
+native syncs=2890000 last_size=596
+native syncs=2900000 last_size=276
+native syncs=2910000 last_size=276
+native syncs=2920000 last_size=596
+native syncs=2930000 last_size=596
+native syncs=2940000 last_size=596
+native syncs=2950000 last_size=648
+native syncs=2960000 last_size=596
+native syncs=2970000 last_size=264
+native syncs=2980000 last_size=596
+native syncs=2990000 last_size=944
+native syncs=3000000 last_size=276
+[    0.000000] reserve setup_data: [mem 0x0000000020200000-0x00000000401fffff] usable
+[    0.000000] reserve setup_data: [mem 0x0000000040200000-0x00000000403fffff] reserved
+[    0.000000] reserve setup_data: [mem 0x0000000040400000-0x00000000603fffff] usable
+[    0.000000] DMI not present or invalid.
+[    0.000000] tsc: Fast TSC calibration using PIT
+[    0.000000] tsc: Detected 9.545 MHz processor
+[    0.006631] last_pfn = 0x60400 max_arch_pfn = 0x400000000
+[    0.008010] MTRRs disabled (not available)
+[    0.009119] x86/PAT: PAT not supported by the CPU.
+[    0.010391] x86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  
+uptime_seconds	pid	starttime	MemFree_KiB	CmaFree_KiB	VmRSS_KiB	VmHWM_KiB	VmSize_KiB
+61813.71	14550	6181371	2773496	515072	5876	5876	26448
+61843.72	14550	6181371	2663672	515072	128180	221536	1681556
+__S31_STARTED_PROBE_END__
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; S=$D/sample-31; X=$D/
+start-snapshot-01; if [ ! -e "$X" ] && $B mkdir -m 700 "$X"; then $B date -u >"$
+X/capture-start.utc"; for F in host-boot-id launcher.sh launcher.sha256 supervis
+or-pid supervisor.stat supervisor.fds runner-pid runner-start.stat runner.cmdlin
+e runner.maps runner.status argv.nul argv.txt environment.txt limits.txt start.u
+tc start.uptime start.meminfo start.mounts runtime-manifest.json cow-mount.inode
+ cow-mounted.mounts; do $B cp "$S/$F" "$X/$F" || break; done; $B cp -r "$S/final
+-admission" "$X/final-admission"; printf '__S31_START_SNAPSHOT_CREATED__\n'; fi
+__S31_START_SNAPSHOT_CREATED__
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; S=$D/sample-31; X=$D/
+start-snapshot-01; for F in runner.log serial.log memory-samples.tsv; do N=$($B 
+stat -c %s "$S/$F"); T=$N; [ "$T" -le 1048576 ] || T=1048576; $B head -c "$T" "$
+S/$F" >"$X/$F.prefix"; printf '%s %s %s\n' "$F" "$N" "$T" >>"$X/log-prefix-sizes
+.txt"; done; $B cat /proc/14550/stat >"$X/runner-live.stat"; $B cat /proc/meminf
+o >"$X/live.meminfo"; $B stat -c '%d %i %s %b' "$D/cow/tmpfs/root.cow" >"$X/cow.
+stat"; $B date -u >"$X/capture-end.utc"; printf '__S31_START_SNAPSHOT_PREFIXES__
+\n'; $B cat "$X/log-prefix-sizes.txt" "$X/runner-live.stat"
+__S31_START_SNAPSHOT_PREFIXES__
+runner.log 106530 106530
+serial.log 8865 8865
+memory-samples.tsv 558 558
+14550 (ld-linux-aarch6) R 14097 14097 14097 0 -1 4210944 4443 2 0 0 22384 31 0 0 20 0 6 0 6181371 1721913344 40749 18446744073709551615 547895980032 547896153200 548701686656 0 0 0 0 7 0 0 0 0 17 3 0 0 0 0 0 547896237352 547896244452 547896250368 548701690676 548701691582 548701691582 548701691848 0
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; H=$D/start-export-01;
+ if [ ! -e "$H" ] && $B mkdir -m 700 "$H"; then $B tar -czf "$H/snapshot.tgz" -C
+ "$D/start-snapshot-01" . && $B sha256sum "$H/snapshot.tgz" && $B stat -c '%s' "
+$H/snapshot.tgz"; $B setsid $B timeout -k 5 120 $B httpd -f -p 172.31.0.2:26324 
+-h "$H" </dev/null >"$H/httpd.log" 2>&1 & P=$!; printf '%s\n' "$P" >"$H/server.p
+id"; $B cat "/proc/$P/stat" >"$H/server.stat"; printf '__S31_START_EXPORT_READY_
+_ pid=%s\n' "$P"; fi
+tar: can't execute 'gzip': No such file or directory
+__S31_START_EXPORT_READY__ pid=14674
+[1]+  Done                       ${B} setsid ${B} timeout -k 5 120 ${B} httpd -f -p 172.31.0.2:26324 -h "${H}" 0</dev/null 1>"${H}/httpd.log" 2>&1
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; printf '__S31_EXPORT0
+1_DIAG__\n'; $B ls -l "$D/start-export-01"; $B cat "$D/start-export-01/httpd.log
+"; $B ip -4 addr show dev usb0; printf '__S31_EXPORT01_DIAG_END__\n'
+__S31_EXPORT01_DIAG__
+total 8
+-rw-r--r--    1 0        0                0 Dec 18 15:54 httpd.log
+-rw-r--r--    1 0        0                6 Dec 18 15:54 server.pid
+-rw-r--r--    1 0        0              170 Dec 18 15:54 server.stat
+-rw-r--r--    1 0        0                0 Dec 18 15:54 snapshot.tgz
+8: usb0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast qlen 1000
+    inet 172.31.0.2/24 scope global usb0
+       valid_lft forever preferred_lft forever
+__S31_EXPORT01_DIAG_END__
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; H=$D/start-export-02;
+ if [ ! -e "$H" ] && $B mkdir -m 700 "$H"; then $B tar -cf "$H/snapshot.tar" -C 
+"$D/start-snapshot-01" . && $B gzip -c "$H/snapshot.tar" >"$H/snapshot.tgz" && $
+B sha256sum "$H/snapshot.tgz" && $B stat -c '%s' "$H/snapshot.tgz"; printf '__S3
+1_START_ARCHIVE02__ raw=%s\n' $?; fi
+7c7edc7395f1a945277bfcf9082d7c895e01ad6aa1ebd5839e76f42a04ed962f  /run/p0/p1-proshka-s31-01/start-export-02/snapshot.tgz
+40138
+__S31_START_ARCHIVE02__ raw=0
+HOST-ARM64-p0# [6n/p0/busybox setsid /p0/busybox sh -c 'B=/p0/busybox; H=/run/p0/p1
+-proshka-s31-01/start-export-02; echo $$ >$H/server.pid; $B cat /proc/$$/stat >$
+H/server.stat; exec $B timeout -k 5 120 $B httpd -f -p 172.31.0.2:26325 -h $H' <
+/dev/null >/run/p0/p1-proshka-s31-01/start-export-02/httpd.log 2>&1 &
+HOST-ARM64-p0# [6nB=/p0/busybox; S=/run/p0/p1-proshka-s31-01/sample-31; printf '__S
+31_PROGRESS_01__\n'; $B date -u; $B cat /proc/14550/stat; $B grep -E '^(runtime-
+stats|progress|stop=|virtio-blk|virtio-gpu|native-presenter)' "$S/runner.log" | 
+$B tail -n 10; $B tail -n 12 "$S/serial.log"; $B tail -n 3 "$S/memory-samples.ts
+v"; [ ! -f "$S/raw-status" ] || $B cat "$S/raw-status"; printf '__S31_PROGRESS_0
+1_END__\n'
+__S31_PROGRESS_01__
+Fri Dec 18 15:59:45 UTC 2026
+14550 (ld-linux-aarch6) R 14097 14097 14097 0 -1 4210944 4445 2 0 0 58148 40 0 0 20 0 6 0 6181371 1721913344 41261 18446744073709551615 547895980032 547896153200 548701686656 0 0 0 0 7 0 0 0 0 17 3 0 0 0 0 0 547896237352 547896244452 547896250368 548701690676 548701691582 548701691582 548701691848 0
+progress retired=312428822 calls=38150 rip=ffffffff821e9444
+runtime-stats final=0 mode=native elapsed-ns=556077176767 clock-valid=1 retired=312428822 calls=38150 rip=ffffffff821e9444 results=38150 native-blocks=147955617 cache-hits=69169898 counter-overflow=0 status=6 accounting-fault=0
+progress retired=316434516 calls=38639 rip=ffffffff812351c0
+runtime-stats final=0 mode=native elapsed-ns=563282705358 clock-valid=1 retired=316434516 calls=38639 rip=ffffffff812351c0 results=38639 native-blocks=149919746 cache-hits=70157341 counter-overflow=0 status=6 accounting-fault=0
+progress retired=320440404 calls=39128 rip=ffffffff81233ef8
+runtime-stats final=0 mode=native elapsed-ns=569001379470 clock-valid=1 retired=320440404 calls=39128 rip=ffffffff81233ef8 results=39128 native-blocks=151598239 cache-hits=71072984 counter-overflow=0 status=6 accounting-fault=0
+progress retired=324446292 calls=39617 rip=ffffffff81233e6b
+runtime-stats final=0 mode=native elapsed-ns=574680538270 clock-valid=1 retired=324446292 calls=39617 rip=ffffffff81233e6b results=39617 native-blocks=153261608 cache-hits=71977283 counter-overflow=0 status=6 accounting-fault=0
+progress retired=328452180 calls=40106 rip=ffffffff81233eea
+runtime-stats final=0 mode=native elapsed-ns=580345024466 clock-valid=1 retired=328452180 calls=40106 rip=ffffffff81233eea results=40106 native-blocks=154920630 cache-hits=72877144 counter-overflow=0 status=6 accounting-fault=0
+[   29.538517] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[   29.543826] audit: initializing netlink subsys (disabled)
+[   29.560083] audit: type=2000 audit(1797609031.057:1): state=initialized audit_enabled=0 res=1
+[   29.631422] thermal_sys: Registered thermal governor 'fair_share'
+[   29.631563] thermal_sys: Registered thermal governor 'bang_bang'
+[   29.634914] thermal_sys: Registered thermal governor 'step_wise'
+[   29.637913] thermal_sys: Registered thermal governor 'user_space'
+[   29.638918] thermal_sys: Registered thermal governor 'power_allocator'
+[   29.643285] cpuidle: using governor ladder
+[   29.647774] cpuidle: using governor menu
+[   29.754965] PCI: Fatal: No config space access function found
+[   29.871288] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+62323.79	14550	6181371	2627492	515072	162996	221536	1681556
+62353.79	14550	6181371	2627492	515072	162996	221536	1681556
+62383.80	14550	6181371	2625444	515072	165044	221536	1681556
+__S31_PROGRESS_01_END__
+[1]+  Done                       /p0/busybox setsid /p0/busybox sh -c "B=/p0/busybox; H=/run/p0/p1-proshka-s31-01/start-export-02; echo \$\$ >\$H/server.pid; \$B cat /proc/\$\$/stat >\$H/server.stat; exec \$B timeout -k 5 120 \$B httpd -f -p 172.31.0.2:26325 -h \$H" 0</dev/null 1>/run/p0/p1-proshka-s31-01/start-export-02/httpd.log 2>&1
+HOST-ARM64-p0# [6nB=/p0/busybox; S=/run/p0/p1-proshka-s31-01/sample-31; printf '__S
+31_PROGRESS_02__\n'; $B date -u; $B cat /proc/14550/stat; $B grep -E '^(runtime-
+stats|progress|stop=|virtio-blk|virtio-gpu|native-presenter)' "$S/runner.log" | 
+$B tail -n 8; $B tail -n 12 "$S/serial.log"; $B tail -n 2 "$S/memory-samples.tsv
+"; [ ! -f "$S/raw-status" ] || $B cat "$S/raw-status"; printf '__S31_PROGRESS_02
+_END__\n'
+__S31_PROGRESS_02__
+Fri Dec 18 16:10:30 UTC 2026
+14550 (ld-linux-aarch6) R 14097 14097 14097 0 -1 4210944 4449 2 0 0 121985 63 0 0 20 0 6 0 6181371 1721913344 43309 18446744073709551615 547895980032 547896153200 548701686656 0 0 0 0 7 0 0 0 0 17 3 0 0 0 0 0 547896237352 547896244452 547896250368 548701690676 548701691582 548701691582 548701691848 0
+progress retired=717016241 calls=87540 rip=ffffffff81373738
+runtime-stats final=0 mode=native elapsed-ns=1207580521779 clock-valid=1 retired=717016241 calls=87540 rip=ffffffff81373738 results=87540 native-blocks=341979488 cache-hits=175544795 counter-overflow=0 status=6 accounting-fault=0
+progress retired=721022129 calls=88029 rip=ffffffff821e1f3e
+runtime-stats final=0 mode=native elapsed-ns=1213060250371 clock-valid=1 retired=721022129 calls=88029 rip=ffffffff821e1f3e results=88029 native-blocks=343968434 cache-hits=176864890 counter-overflow=0 status=6 accounting-fault=0
+progress retired=725028017 calls=88518 rip=ffffffff81379f51
+runtime-stats final=0 mode=native elapsed-ns=1218721096566 clock-valid=1 retired=725028017 calls=88518 rip=ffffffff81379f51 results=88518 native-blocks=346015504 cache-hits=178223553 counter-overflow=0 status=6 accounting-fault=0
+progress retired=729033905 calls=89007 rip=ffffffff811ddad8
+runtime-stats final=0 mode=native elapsed-ns=1226775998438 clock-valid=1 retired=729033905 calls=89007 rip=ffffffff811ddad8 results=89007 native-blocks=348191808 cache-hits=179276702 counter-overflow=0 status=6 accounting-fault=0
+[   72.961238] TCP: Hash tables configured (established 16384 bind 16384)
+[   72.984337] MPTCP token hash table entries: 2048 (order: 4, 49152 bytes, linear)
+[   72.995040] UDP hash table entries: 1024 (order: 3, 32768 bytes, linear)
+[   73.003686] UDP-Lite hash table entries: 1024 (order: 3, 32768 bytes, linear)
+[   73.026465] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[   73.030969] NET: Registered PF_XDP protocol family
+[   73.033093] PCI: CLS 0 bytes, default 64
+[   73.067340] virtio-mmio: Registering device virtio-mmio.0 at 0xf0000000-0xf00001ff, IRQ 5.
+[   73.089408] Trying to unpack rootfs image as initramfs...
+[   73.113567] virtio-mmio: Registering device virtio-mmio.1 at 0xf0002000-0xf00021ff, IRQ 7.
+[   73.166891] virtio-mmio: Registering device virtio-mmio.2 at 0xf0003000-0xf00031ff, IRQ 9.
+[   73.372146] platform rtc_cmos: registered platform RTC device (no PNP device found)
+63013.90	14550	6181371	2617036	515072	173236	221536	1681556
+63043.90	14550	6181371	2617036	515072	173236	221536	1681556
+__S31_PROGRESS_02_END__
+HOST-ARM64-p0# [6nD=/run/p0/p1-proshka-s31-01; S=$D/sample-31; /p0/busybox date -u;
+ /p0/busybox cat /proc/14550/stat; /p0/busybox awk '/VmRSS|VmHWM|State:/ {print}
+' /proc/14550/status; /p0/busybox tail -n 2 $S/runner.log; /p0/busybox tail -c 3
+500 $S/serial.log; /p0/busybox tail -n 3 $S/memory-samples.tsv; if [ -f $S/raw-s
+tatus ]; then /p0/busybox cat $S/raw-status $S/completion.json; fi; /p0/busybox 
+wc -c $S/runner.log $S/serial.log
+Fri Dec 18 16:23:25 UTC 2026
+14550 (ld-linux-aarch6) R 14097 14097 14097 0 -1 4210944 4465 2 0 0 198614 80 0 0 20 0 6 0 6181371 1721913344 46893 18446744073709551615 547895980032 547896153200 548701686656 0 0 0 0 7 0 0 0 0 17 3 0 0 0 0 0 547896237352 547896244452 547896250368 548701690676 548701691582 548701691582 548701691848 0
+State:	R (running)
+VmHWM:	  221536 kB
+VmRSS:	  187572 kB
+native syncs=286230000 last_size=680
+native syncs=286240000 last_size=240
+timization is enabled. All kprobes are optimized if possible.
+[   54.549895] ACPI: Interpreter disabled.
+[   54.609563] iommu: Default domain type: Translated
+[   54.611881] iommu: DMA domain TLB invalidation policy: lazy mode
+[   54.911961] SCSI subsystem initialized
+[   55.003563] usbcore: registered new interface driver usbfs
+[   55.018228] usbcore: registered new interface driver hub
+[   55.035527] usbcore: registered new device driver usb
+[   55.062870] pps_core: LinuxPPS API ver. 1 registered
+[   55.063881] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[   55.079400] PTP clock support registered
+[   55.141878] EDAC MC: Ver: 3.0.0
+[   55.682778] NetLabel: Initializing
+[   55.684863] NetLabel:  domain hash size = 128
+[   55.685880] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[   55.701563] NetLabel:  unlabeled traffic allowed by default
+[   55.719563] mctp: management component transport protocol core
+[   55.721886] NET: Registered PF_MCTP protocol family
+[   55.727018] PCI: System does not support PCI
+[   55.826165] vgaarb: loaded
+[   55.999136] clocksource: Switched to clocksource tsc-early
+[   59.531458] VFS: Disk quotas dquot_6.6.0
+[   59.554542] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[   59.588687] hugetlbfs: disabling because there are no supported hugepage sizes
+[   59.646548] AppArmor: AppArmor Filesystem Enabled
+[   59.653927] pnp: PnP ACPI: disabled
+[   60.539827] NET: Registered PF_INET protocol family
+[   60.556419] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[   72.859903] tcp_listen_portaddr_hash hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[   72.873650] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[   72.884479] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[   72.922089] TCP bind hash table entries: 16384 (order: 7, 524288 bytes, linear)
+[   72.961238] TCP: Hash tables configured (established 16384 bind 16384)
+[   72.984337] MPTCP token hash table entries: 2048 (order: 4, 49152 bytes, linear)
+[   72.995040] UDP hash table entries: 1024 (order: 3, 32768 bytes, linear)
+[   73.003686] UDP-Lite hash table entries: 1024 (order: 3, 32768 bytes, linear)
+[   73.026465] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[   73.030969] NET: Registered PF_XDP protocol family
+[   73.033093] PCI: CLS 0 bytes, default 64
+[   73.067340] virtio-mmio: Registering device virtio-mmio.0 at 0xf0000000-0xf00001ff, IRQ 5.
+[   73.089408] Trying to unpack rootfs image as initramfs...
+[   73.113567] virtio-mmio: Registering device virtio-mmio.1 at 0xf0002000-0xf00021ff, IRQ 7.
+[   73.166891] virtio-mmio: Registering device virtio-mmio.2 at 0xf0003000-0xf00031ff, IRQ 9.
+[   73.372146] platform rtc_cmos: registered platform RTC device (no PNP device found)
+[   73.849000] Initialise system trusted keyrings
+[   73.872693] Key type blacklist registered
+[   73.921951] workingset: timestamp_bits=36 max_order=19 bucket_order=0
+[   73.930622] zbud: loaded
+[   74.357643] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x2338cf168, max_idle_ns: 440795202385 ns
+[   74.373409] clocksource: Switched to clocksource tsc
+[   74.385038] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[   74.558179] fuse: init (API version 7.39)
+[   74.695249] integrity: Platform Keyring initialized
+[   74.707188] integrity: Machine keyring initialized
+63734.00	14550	6181371	2602048	515072	187572	221536	1681556
+63764.00	14550	6181371	2602080	515072	187572	221536	1681556
+63794.01	14550	6181371	2602080	515072	187572	221536	1681556
+  1126590 /run/p0/p1-proshka-s31-01/sample-31/runner.log
+    14861 /run/p0/p1-proshka-s31-01/sample-31/serial.log
+  1141451 total
+HOST-ARM64-p0# [6nS=/run/p0/p1-proshka-s31-01/sample-31; /p0/busybox date -u; /p0/b
+usybox grep runtime-stats $S/runner.log | /p0/busybox tail -n 3; /p0/busybox awk
+ '/MemFree|MemAvailable|CmaFree|SwapFree/ {print}' /proc/meminfo; /p0/busybox du
+ -k /run/p0/p1-proshka-s31-01/cow/tmpfs/root.cow
+Fri Dec 18 16:24:16 UTC 2026
+runtime-stats final=0 mode=native elapsed-ns=2038490639326 clock-valid=1 retired=1097573631 calls=133995 rip=ffffffff818ab31c results=133995 native-blocks=536685874 cache-hits=245703444 counter-overflow=0 status=6 accounting-fault=0
+runtime-stats final=0 mode=native elapsed-ns=2046536298021 clock-valid=1 retired=1101577197 calls=134484 rip=ffffffff818a8792 results=134484 native-blocks=538626486 cache-hits=246464062 counter-overflow=0 status=6 accounting-fault=0
+runtime-stats final=0 mode=native elapsed-ns=2054723482654 clock-valid=1 retired=1105583085 calls=134973 rip=ffffffff818ab34d results=134973 native-blocks=540562858 cache-hits=247166899 counter-overflow=0 status=6 accounting-fault=0
+MemFree:         2595284 kB
+MemAvailable:    3028612 kB
+SwapFree:              0 kB
+NvMapMemFree:       6016 kB
+CmaFree:          515072 kB
+200	/run/p0/p1-proshka-s31-01/cow/tmpfs/root.cow
+HOST-ARM64-p0# [6nS=/run/p0/p1-proshka-s31-01/sample-31; /p0/busybox date -u; /p0/b
+usybox cat /proc/14550/stat; /p0/busybox grep runtime-stats $S/runner.log | /p0/
+busybox tail -n 1; /p0/busybox tail -c 1800 $S/serial.log; /p0/busybox tail -n 1
+ $S/memory-samples.tsv; if [ -f $S/raw-status ]; then /p0/busybox cat $S/raw-sta
+tus $S/completion.json; fi
+Fri Dec 18 16:33:00 UTC 2026
+14550 (ld-linux-aarch6) R 14097 14097 14097 0 -1 4210944 4670 2 0 0 255578 97 0 0 20 0 6 0 6181371 1788207104 50581 18446744073709551615 547895980032 547896153200 548701686656 0 0 0 0 7 0 0 0 0 17 3 0 0 0 0 0 547896237352 547896244452 547896250368 548701690676 548701691582 548701691582 548701691848 0
+runtime-stats final=0 mode=native elapsed-ns=2574950268809 clock-valid=1 retired=1385995245 calls=169203 rip=ffffffff813c9fcf results=169203 native-blocks=678692563 cache-hits=310334388 counter-overflow=0 status=6 accounting-fault=0
+d
+[  111.470175] Key type asymmetric registered
+[  111.472192] Asymmetric key parser 'x509' registered
+[  111.479994] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 243)
+[  111.504687] io scheduler mq-deadline registered
+[  111.712241] shpchp: Standard Hot Plug PCI Controller Driver version: 0.4
+[  112.051126] Serial: 8250/16550 driver, 32 ports, IRQ sharing enabled
+[  112.185187] serial8250: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[  116.756198] Linux agpgart interface v0.103
+[  118.723041] loop: module loaded
+[  118.727338] virtio_blk virtio0: 1/0/0 default/read/poll queues
+[  118.762089] virtio_blk virtio0: [vda] 6291456 512-byte logical blocks (3.22 GB/3.00 GiB)
+[  119.567082] tun: Universal TUN/TAP device driver, 1.6
+[  119.813093] PPP generic driver version 2.4.2
+[  119.961699] i8042: PNP: No PS/2 controller found.
+[  119.964543] i8042: Probing ports directly.
+[  119.968438] i8042: No controller found
+[  120.005271] mousedev: PS/2 mouse device common for all mice
+[  120.138246] rtc_cmos rtc_cmos: registered as rtc0
+[  120.214084] rtc_cmos rtc_cmos: setting system clock to 2026-12-18T15:52:02 UTC (1797609122)
+[  120.227196] rtc_cmos rtc_cmos: alarms up to one day, 114 bytes nvram
+[  120.234072] i2c_dev: i2c /dev entries driver
+[  120.249165] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+[  120.258943] device-mapper: uevent: version 1.0.3
+[  120.295490] device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@redhat.com
+[  120.374453] ledtrig-cpu: registered to indicate activity on CPUs
+[  120.393197] drop_monitor: Initializing network drop monitor service
+[  120.525793] NET: Registered PF_INET6 protocol family
+64394.09	14550	6181371	2586876	515072	202324	221536	1746296
+HOST-ARM64-p0# [6nS=/run/p0/p1-proshka-s31-01/sample-31; /p0/busybox date -u; if [ 
+-r /proc/14550/stat ]; then /p0/busybox cat /proc/14550/stat; fi; /p0/busybox gr
+ep runtime-stats $S/runner.log | /p0/busybox tail -n 1; /p0/busybox tail -c 2600
+ $S/serial.log; /p0/busybox tail -n 1 $S/memory-samples.tsv; if [ -f $S/raw-stat
+us ]; then /p0/busybox cat $S/raw-status $S/completion.json; fi
+Fri Dec 18 16:45:27 UTC 2026
+14550 (ld-linux-aarch6) R 14097 14097 14097 0 -1 4210944 4675 2 0 0 329469 114 0 0 20 0 6 0 6181371 1788207104 53141 18446744073709551615 547895980032 547896153200 548701686656 0 0 0 0 7 0 0 0 0 17 3 0 0 0 0 0 547896237352 547896244452 547896250368 548701690676 548701691582 548701691582 548701691848 0
+runtime-stats final=0 mode=native elapsed-ns=3323702360399 clock-valid=1 retired=1810616632 calls=221037 rip=ffffffff818a8880 results=221037 native-blocks=887052483 cache-hits=412381022 counter-overflow=0 status=6 accounting-fault=0
+02000-0xf00021ff, IRQ 7.
+[   73.166891] virtio-mmio: Registering device virtio-mmio.2 at 0xf0003000-0xf00031ff, IRQ 9.
+[   73.372146] platform rtc_cmos: registered platform RTC device (no PNP device found)
+[   73.849000] Initialise system trusted keyrings
+[   73.872693] Key type blacklist registered
+[   73.921951] workingset: timestamp_bits=36 max_order=19 bucket_order=0
+[   73.930622] zbud: loaded
+[   74.357643] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x2338cf168, max_idle_ns: 440795202385 ns
+[   74.373409] clocksource: Switched to clocksource tsc
+[   74.385038] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[   74.558179] fuse: init (API version 7.39)
+[   74.695249] integrity: Platform Keyring initialized
+[   74.707188] integrity: Machine keyring initialized
+[  111.470175] Key type asymmetric registered
+[  111.472192] Asymmetric key parser 'x509' registered
+[  111.479994] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 243)
+[  111.504687] io scheduler mq-deadline registered
+[  111.712241] shpchp: Standard Hot Plug PCI Controller Driver version: 0.4
+[  112.051126] Serial: 8250/16550 driver, 32 ports, IRQ sharing enabled
+[  112.185187] serial8250: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[  116.756198] Linux agpgart interface v0.103
+[  118.723041] loop: module loaded
+[  118.727338] virtio_blk virtio0: 1/0/0 default/read/poll queues
+[  118.762089] virtio_blk virtio0: [vda] 6291456 512-byte logical blocks (3.22 GB/3.00 GiB)
+[  119.567082] tun: Universal TUN/TAP device driver, 1.6
+[  119.813093] PPP generic driver version 2.4.2
+[  119.961699] i8042: PNP: No PS/2 controller found.
+[  119.964543] i8042: Probing ports directly.
+[  119.968438] i8042: No controller found
+[  120.005271] mousedev: PS/2 mouse device common for all mice
+[  120.138246] rtc_cmos rtc_cmos: registered as rtc0
+[  120.214084] rtc_cmos rtc_cmos: setting system clock to 2026-12-18T15:52:02 UTC (1797609122)
+[  120.227196] rtc_cmos rtc_cmos: alarms up to one day, 114 bytes nvram
+[  120.234072] i2c_dev: i2c /dev entries driver
+[  120.249165] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+[  120.258943] device-mapper: uevent: version 1.0.3
+[  120.295490] device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@redhat.com
+[  120.374453] ledtrig-cpu: registered to indicate activity on CPUs
+[  120.393197] drop_monitor: Initializing network drop monitor service
+[  120.525793] NET: Registered PF_INET6 protocol family
+65114.20	14550	6181371	2576172	515072	212564	221536	1746296
+HOST-ARM64-p0# [6nS=/run/p0/p1-proshka-s31-01/sample-31; /p0/busybox date -u; if [ 
+-r /proc/14550/stat ]; then /p0/busybox cat /proc/14550/stat; fi; /p0/busybox gr
+ep runtime-stats $S/runner.log | /p0/busybox tail -n 1; /p0/busybox tail -c 2600
+ $S/serial.log; /p0/busybox tail -n 1 $S/memory-samples.tsv; if [ -f $S/raw-stat
+us ]; then /p0/busybox cat $S/raw-status $S/completion.json; fi
+Fri Dec 18 16:48:29 UTC 2026
+14550 (ld-linux-aarch6) R 14097 14097 14097 0 -1 4210944 4678 2 0 0 347513 120 0 0 20 0 6 0 6181371 1788207104 54677 18446744073709551615 547895980032 547896153200 548701686656 0 0 0 0 7 0 0 0 0 17 3 0 0 0 0 0 547896237352 547896244452 547896250368 548701690676 548701691582 548701691582 548701691848 0
+runtime-stats final=0 mode=native elapsed-ns=3507654347620 clock-valid=1 retired=1894732275 calls=233222 rip=ffffffff8118a019 results=233222 native-blocks=927513384 cache-hits=425193160 counter-overflow=0 status=6 accounting-fault=0
+aded
+[   74.357643] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x2338cf168, max_idle_ns: 440795202385 ns
+[   74.373409] clocksource: Switched to clocksource tsc
+[   74.385038] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[   74.558179] fuse: init (API version 7.39)
+[   74.695249] integrity: Platform Keyring initialized
+[   74.707188] integrity: Machine keyring initialized
+[  111.470175] Key type asymmetric registered
+[  111.472192] Asymmetric key parser 'x509' registered
+[  111.479994] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 243)
+[  111.504687] io scheduler mq-deadline registered
+[  111.712241] shpchp: Standard Hot Plug PCI Controller Driver version: 0.4
+[  112.051126] Serial: 8250/16550 driver, 32 ports, IRQ sharing enabled
+[  112.185187] serial8250: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[  116.756198] Linux agpgart interface v0.103
+[  118.723041] loop: module loaded
+[  118.727338] virtio_blk virtio0: 1/0/0 default/read/poll queues
+[  118.762089] virtio_blk virtio0: [vda] 6291456 512-byte logical blocks (3.22 GB/3.00 GiB)
+[  119.567082] tun: Universal TUN/TAP device driver, 1.6
+[  119.813093] PPP generic driver version 2.4.2
+[  119.961699] i8042: PNP: No PS/2 controller found.
+[  119.964543] i8042: Probing ports directly.
+[  119.968438] i8042: No controller found
+[  120.005271] mousedev: PS/2 mouse device common for all mice
+[  120.138246] rtc_cmos rtc_cmos: registered as rtc0
+[  120.214084] rtc_cmos rtc_cmos: setting system clock to 2026-12-18T15:52:02 UTC (1797609122)
+[  120.227196] rtc_cmos rtc_cmos: alarms up to one day, 114 bytes nvram
+[  120.234072] i2c_dev: i2c /dev entries driver
+[  120.249165] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+[  120.258943] device-mapper: uevent: version 1.0.3
+[  120.295490] device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@redhat.com
+[  120.374453] ledtrig-cpu: registered to indicate activity on CPUs
+[  120.393197] drop_monitor: Initializing network drop monitor service
+[  120.525793] NET: Registered PF_INET6 protocol family
+[  192.453914] Freeing initrd memory: 19200K
+[  193.708526] Segment Routing with IPv6
+[  193.721160] In-situ OAM (IOAM) with IPv6
+[  193.738974] NET: Registered PF_PACKET protocol family
+[  193.751338] Key type dns_resolver registered
+[  193.758158] mce: Unable to init MCE device (rc: -5)
+[  193.850122] microcode: no support for this CPU vendor
+[  193.855132] IPI shorthand broadcast: enabled
+65324.23	14550	6181371	2569656	515072	218708	221536	1746296
+HOST-ARM64-p0# [6nS=/run/p0/p1-proshka-s31-01/sample-31; /p0/busybox date -u; if [ 
+-r /proc/14550/stat ]; then /p0/busybox cat /proc/14550/stat; fi; /p0/busybox gr
+ep runtime-stats $S/runner.log | /p0/busybox tail -n 1; /p0/busybox tail -c 3600
+ $S/serial.log; /p0/busybox tail -n 1 $S/memory-samples.tsv; if [ -f $S/raw-stat
+us ]; then /p0/busybox cat $S/raw-status $S/completion.json; fi
+Fri Dec 18 17:04:10 UTC 2026
+14550 (ld-linux-aarch6) R 14097 14097 14097 0 -1 4210944 4687 2 0 0 440661 152 0 0 20 0 6 0 6181371 1788207104 55189 18446744073709551615 547895980032 547896153200 548701686656 0 0 0 0 7 0 0 0 0 17 1 0 0 0 0 0 547896237352 547896244452 547896250368 548701690676 548701691582 548701691582 548701691848 0
+runtime-stats final=0 mode=native elapsed-ns=4447747112782 clock-valid=1 retired=2395458152 calls=295242 rip=ffffffff810e6023 results=295242 native-blocks=1135417683 cache-hits=499338999 counter-overflow=0 status=6 accounting-fault=0
+[  208.191182] Loading compiled-in module X.509 certificates
+[  208.995786] Loaded X.509 cert 'Build time autogenerated kernel key: 84a2d0b9b5ee13977b0e67a2a066614423e05b9a'
+[  209.000430] ima: Allocated hash algorithm: sha256
+[  209.011635] ima: No architecture policies found
+[  209.018463] evm: Initialising EVM extended attributes:
+[  209.021587] evm: security.selinux
+[  209.023593] evm: security.SMACK64
+[  209.025757] evm: security.SMACK64EXEC
+[  209.027560] evm: security.SMACK64TRANSMUTE
+[  209.029708] evm: security.SMACK64MMAP
+[  209.031944] evm: security.apparmor
+[  209.033694] evm: security.ima
+[  209.035613] evm: security.capability
+[  209.037829] evm: HMAC attrs: 0x1
+[  209.180833] PM:   Magic number: 6:768:841
+[  213.652193] RAS: Correctable Errors collector initialized.
+[  213.694059] clk: Disabling unused clocks
+[  216.305997] Freeing unused decrypted memory: 2028K
+[  216.737907] Freeing unused kernel image (initmem) memory: 4948K
+[  216.798639] Write protecting the kernel read-only data: 38912k
+[  217.960913] Freeing unused kernel image (rodata/data gap) memory: 1912K
+[  244.486066] watchdog: BUG: soft lockup - CPU#0 stuck for 26s! [swapper/0:1]
+[  244.487508] Modules linked in:
+[  244.488612] CPU: 0 PID: 1 Comm: swapper/0 Not tainted 6.8.0-151-generic #151-Ubuntu
+[  244.490339] RIP: 0010:note_page+0x29/0x590
+[  244.492098] Code: 90 0f 1f 44 00 00 55 49 89 f1 41 89 d2 48 89 e5 41 57 49 89 cf 41 56 41 55 41 54 53 48 89 fb 48 83 ec 20 4c 8b 35 6f b3 c7 01 <4c> 8b 9f a8 00 00 00 49 81 e6 00 f0 ff ff 49 f7 d6 49 21 ce 48 85
+[  244.494497] RSP: 0018:ffffc9000000bb08 EFLAGS: 00000282
+[  244.496081] RAX: 0000000000000000 RBX: ffffc9000000bde8 RCX: 0000000000000000
+[  244.497554] RDX: 0000000000000004 RSI: ffffff0463a7e000 RDI: ffffc9000000bde8
+[  244.499088] RBP: ffffc9000000bb50 R08: ffffc9000000bde8 R09: ffffff0463a7e000
+[  244.500683] R10: 0000000000000004 R11: 0000000000000000 R12: ffffc9000000bde8
+[  244.502157] R13: ffffff0463a7e000 R14: 000fffffffffffff R15: 0000000000000000
+[  244.503690] FS:  0000000000000000(0000) GS:ffff88805d000000(0000) knlGS:0000000000000000
+[  244.505396] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[  244.506820] CR2: 0000714498989080 CR3: 000000000363c000 CR4: 00000000000006b0
+[  244.508331] Call Trace:
+[  244.509159]  <TASK>
+[  244.510346]  note_page_pte+0x2b/0x50
+[  244.512092]  ptdump_pte_entry+0x4e/0x70
+[  244.513937]  walk_pte_range+0x128/0x280
+[  244.515791]  walk_pmd_range.isra.0+0x18b/0x2a0
+[  244.517673]  walk_pud_range.isra.0+0x197/0x230
+[  244.519559]  walk_p4d_range+0xda/0x150
+[  244.521379]  walk_pgd_range+0x15a/0x1e0
+[  244.522895]  ? lookup_address_in_pgd_attr+0x99/0x320
+[  244.525155]  walk_page_range_debug+0x57/0x90
+[  244.527029]  ptdump_walk_pgd+0x86/0x1c0
+[  244.528961]  ptdump_walk_pgd_level_core+0x148/0x1b0
+[  244.531151]  ? __pfx_note_page_pte+0x10/0x10
+[  244.532929]  ? __pfx_note_page_pmd+0x10/0x10
+[  244.534705]  ? __pfx_note_page_pud+0x10/0x10
+[  244.536478]  ? __pfx_note_page_p4d+0x10/0x10
+[  244.538248]  ? __pfx_note_page_pgd+0x10/0x10
+[  244.540009]  ? __pfx_note_page_flush+0x10/0x10
+[  244.541795]  ? __pfx_effective_prot+0x10/0x10
+[  244.544225]  ? 0xffffffff81000000
+[  244.545572]  ptdump_walk_pgd_level_checkwx+0x26/0x40
+[  244.547538]  mark_rodata_ro+0xcc/0xe0
+[  244.549290]  ? __pfx_kernel_init+0x10/0x10
+[  244.550892]  kernel_init+0x68/0x200
+[  244.552447]  ret_from_fork+0x47/0x70
+[  244.554119]  ? __pfx_kernel_init+0x10/0x10
+[  244.555757]  ret_from_fork_asm+0x1b/0x30
+[  244.558031]  </TASK>
+66254.36	14550	6181371	2567360	515072	220756	221536	1746296
+HOST-ARM64-p0# [6nS=/run/p0/p1-proshka-s31-01/sample-31; /p0/busybox date -u; if [ 
+-r /proc/14550/stat ]; then /p0/busybox cat /proc/14550/stat; fi; /p0/busybox gr
+ep runtime-stats $S/runner.log | /p0/busybox tail -n 1; /p0/busybox tail -c 4600
+ $S/serial.log; /p0/busybox tail -n 1 $S/memory-samples.tsv; if [ -f $S/raw-stat
+us ]; then /p0/busybox cat $S/raw-status $S/completion.json; fi
+Fri Dec 18 17:16:44 UTC 2026
+14550 (ld-linux-aarch6) R 14097 14097 14097 0 -1 4210944 4687 2 0 0 515215 176 0 0 20 0 6 0 6181371 1788207104 55189 18446744073709551615 547895980032 547896153200 548701686656 0 0 0 0 7 0 0 0 0 17 3 0 0 0 0 0 547896237352 547896244452 547896250368 548701690676 548701691582 548701691582 548701691848 0
+runtime-stats final=0 mode=native elapsed-ns=5201892247443 clock-valid=1 retired=2820082280 calls=347076 rip=ffffffff810e53d5 results=347076 native-blocks=1296299434 cache-hits=555240403 counter-overflow=0 status=6 accounting-fault=0
+ cert 'Canonical Ltd. Secure Boot Signing (2019): c0746fd6c5da3ae827864651ad66ae47fe24b3e8'
+[  201.412794] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v1): a8d54bbb3825cfb94fa13c9f8a594a195c107b8d'
+[  201.432659] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v2): 4cf046892d6fd3c9a5b03f98d845f90851dc6a8c'
+[  201.456546] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v3): 100437bb6de6e469b581e61cd66bce3ef4ed53af'
+[  201.481827] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (Ubuntu Core 2019): c1d57b8f6b743f23ee41f4f7ee292f06eecadfb9'
+[  205.068144] Key type .fscrypt registered
+[  205.070675] Key type fscrypt-provisioning registered
+[  208.165415] Key type encrypted registered
+[  208.174216] AppArmor: AppArmor sha256 policy hashing enabled
+[  208.188017] ima: No TPM chip found, activating TPM-bypass!
+[  208.191182] Loading compiled-in module X.509 certificates
+[  208.995786] Loaded X.509 cert 'Build time autogenerated kernel key: 84a2d0b9b5ee13977b0e67a2a066614423e05b9a'
+[  209.000430] ima: Allocated hash algorithm: sha256
+[  209.011635] ima: No architecture policies found
+[  209.018463] evm: Initialising EVM extended attributes:
+[  209.021587] evm: security.selinux
+[  209.023593] evm: security.SMACK64
+[  209.025757] evm: security.SMACK64EXEC
+[  209.027560] evm: security.SMACK64TRANSMUTE
+[  209.029708] evm: security.SMACK64MMAP
+[  209.031944] evm: security.apparmor
+[  209.033694] evm: security.ima
+[  209.035613] evm: security.capability
+[  209.037829] evm: HMAC attrs: 0x1
+[  209.180833] PM:   Magic number: 6:768:841
+[  213.652193] RAS: Correctable Errors collector initialized.
+[  213.694059] clk: Disabling unused clocks
+[  216.305997] Freeing unused decrypted memory: 2028K
+[  216.737907] Freeing unused kernel image (initmem) memory: 4948K
+[  216.798639] Write protecting the kernel read-only data: 38912k
+[  217.960913] Freeing unused kernel image (rodata/data gap) memory: 1912K
+[  244.486066] watchdog: BUG: soft lockup - CPU#0 stuck for 26s! [swapper/0:1]
+[  244.487508] Modules linked in:
+[  244.488612] CPU: 0 PID: 1 Comm: swapper/0 Not tainted 6.8.0-151-generic #151-Ubuntu
+[  244.490339] RIP: 0010:note_page+0x29/0x590
+[  244.492098] Code: 90 0f 1f 44 00 00 55 49 89 f1 41 89 d2 48 89 e5 41 57 49 89 cf 41 56 41 55 41 54 53 48 89 fb 48 83 ec 20 4c 8b 35 6f b3 c7 01 <4c> 8b 9f a8 00 00 00 49 81 e6 00 f0 ff ff 49 f7 d6 49 21 ce 48 85
+[  244.494497] RSP: 0018:ffffc9000000bb08 EFLAGS: 00000282
+[  244.496081] RAX: 0000000000000000 RBX: ffffc9000000bde8 RCX: 0000000000000000
+[  244.497554] RDX: 0000000000000004 RSI: ffffff0463a7e000 RDI: ffffc9000000bde8
+[  244.499088] RBP: ffffc9000000bb50 R08: ffffc9000000bde8 R09: ffffff0463a7e000
+[  244.500683] R10: 0000000000000004 R11: 0000000000000000 R12: ffffc9000000bde8
+[  244.502157] R13: ffffff0463a7e000 R14: 000fffffffffffff R15: 0000000000000000
+[  244.503690] FS:  0000000000000000(0000) GS:ffff88805d000000(0000) knlGS:0000000000000000
+[  244.505396] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[  244.506820] CR2: 0000714498989080 CR3: 000000000363c000 CR4: 00000000000006b0
+[  244.508331] Call Trace:
+[  244.509159]  <TASK>
+[  244.510346]  note_page_pte+0x2b/0x50
+[  244.512092]  ptdump_pte_entry+0x4e/0x70
+[  244.513937]  walk_pte_range+0x128/0x280
+[  244.515791]  walk_pmd_range.isra.0+0x18b/0x2a0
+[  244.517673]  walk_pud_range.isra.0+0x197/0x230
+[  244.519559]  walk_p4d_range+0xda/0x150
+[  244.521379]  walk_pgd_range+0x15a/0x1e0
+[  244.522895]  ? lookup_address_in_pgd_attr+0x99/0x320
+[  244.525155]  walk_page_range_debug+0x57/0x90
+[  244.527029]  ptdump_walk_pgd+0x86/0x1c0
+[  244.528961]  ptdump_walk_pgd_level_core+0x148/0x1b0
+[  244.531151]  ? __pfx_note_page_pte+0x10/0x10
+[  244.532929]  ? __pfx_note_page_pmd+0x10/0x10
+[  244.534705]  ? __pfx_note_page_pud+0x10/0x10
+[  244.536478]  ? __pfx_note_page_p4d+0x10/0x10
+[  244.538248]  ? __pfx_note_page_pgd+0x10/0x10
+[  244.540009]  ? __pfx_note_page_flush+0x10/0x10
+[  244.541795]  ? __pfx_effective_prot+0x10/0x10
+[  244.544225]  ? 0xffffffff81000000
+[  244.545572]  ptdump_walk_pgd_level_checkwx+0x26/0x40
+[  244.547538]  mark_rodata_ro+0xcc/0xe0
+[  244.549290]  ? __pfx_kernel_init+0x10/0x10
+[  244.550892]  kernel_init+0x68/0x200
+[  244.552447]  ret_from_fork+0x47/0x70
+[  244.554119]  ? __pfx_kernel_init+0x10/0x10
+[  244.555757]  ret_from_fork_asm+0x1b/0x30
+[  244.558031]  </TASK>
+[  264.982925] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[  265.490695] x86/mm: Checking user space page tables
+67004.47	14550	6181371	2567360	515072	220756	221536	1746296
+HOST-ARM64-p0# [6nS=/run/p0/p1-proshka-s31-01/sample-31; /p0/busybox date -u; if [ 
+-r /proc/14550/stat ]; then /p0/busybox cat /proc/14550/stat; fi; /p0/busybox gr
+ep runtime-stats $S/runner.log | /p0/busybox tail -n 1; /p0/busybox tail -c 5200
+ $S/serial.log; /p0/busybox tail -n 1 $S/memory-samples.tsv; if [ -f $S/raw-stat
+us ]; then /p0/busybox cat $S/raw-status $S/completion.json; fi
+Fri Dec 18 17:23:54 UTC 2026
+14550 (ld-linux-aarch6) R 14097 14097 14097 0 -1 4210944 4687 2 0 0 557776 188 0 0 20 0 6 0 6181371 1788207104 55189 18446744073709551615 547895980032 547896153200 548701686656 0 0 0 0 7 0 0 0 0 17 3 0 0 0 0 0 547896237352 547896244452 547896250368 548701690676 548701691582 548701691582 548701691848 0
+runtime-stats final=0 mode=native elapsed-ns=5631164069206 clock-valid=1 retired=3096488552 calls=380817 rip=ffffffff821efcc3 results=380817 native-blocks=1423321123 cache-hits=626683893 counter-overflow=0 status=6 accounting-fault=0
+[  292.485758] watchdog: BUG: soft lockup - CPU#0 stuck for 26s! [swapper/0:1]
+[  292.487201] Modules linked in:
+[  292.488329] CPU: 0 PID: 1 Comm: swapper/0 Tainted: G             L     6.8.0-151-generic #151-Ubuntu
+[  292.490191] RIP: 0010:walk_pte_range+0x114/0x280
+[  292.491805] Code: 4d 89 e6 48 89 45 b8 eb 14 48 8b 75 b8 49 39 f6 73 30 4c 8b 4d c0 49 83 c7 08 4d 89 ee 4d 8d ae 00 10 00 00 48 89 d9 4c 89 f6 <4c> 89 ff 4c 89 4d c0 4d 8b 41 20 4c 89 ea 2e e8 c8 57 e3 00 85 c0
+[  292.494204] RSP: 0018:ffffc9000000bba8 EFLAGS: 00000286
+[  292.495788] RAX: 0000000000000000 RBX: ffffc9000000bd30 RCX: ffffc9000000bd30
+[  292.497322] RDX: 0000000000000000 RSI: ffffff04cfcc9000 RDI: 0000000000000000
+[  292.498796] RBP: ffffc9000000bbf0 R08: 0000000000000000 R09: ffffffff82649360
+[  292.500330] R10: 0000000000000000 R11: 0000000000000000 R12: ffffff04cfc00000
+[  292.501804] R13: ffffff04cfcca000 R14: ffffff04cfcc9000 R15: ffff888004871648
+[  292.503408] FS:  0000000000000000(0000) GS:ffff88805d000000(0000) knlGS:0000000000000000
+[  292.505115] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[  292.506539] CR2: 0000714498989080 CR3: 000000000363c000 CR4: 00000000000006b0
+[  292.508049] Call Trace:
+[  292.508878]  <TASK>
+[  292.510065]  walk_pmd_range.isra.0+0x18b/0x2a0
+[  292.511947]  walk_pud_range.isra.0+0x197/0x230
+[  292.513833]  walk_p4d_range+0xda/0x150
+[  292.515653]  walk_pgd_range+0x15a/0x1e0
+[  292.517492]  walk_page_range_debug+0x57/0x90
+[  292.519365]  ptdump_walk_pgd+0x86/0x1c0
+[  292.521298]  ptdump_walk_pgd_level_core+0x148/0x1b0
+[  292.523164]  ? prb_read_valid+0x1c/0x30
+[  292.525236]  ? __pfx_kernel_init+0x10/0x10
+[  292.526767]  ? __pfx_note_page_pte+0x10/0x10
+[  292.528545]  ? __pfx_note_page_pmd+0x10/0x10
+[  292.530322]  ? __pfx_note_page_pud+0x10/0x10
+[  292.532094]  ? __pfx_note_page_p4d+0x10/0x10
+[  292.533863]  ? __pfx_note_page_pgd+0x10/0x10
+[  292.535626]  ? __pfx_note_page_flush+0x10/0x10
+[  292.537411]  ? __pfx_effective_prot+0x10/0x10
+[  292.539734]  ? __pfx_kernel_init+0x10/0x10
+[  292.541266]  ? 0xffffffff81000000
+[  292.542506]  ? __pfx_kernel_init+0x10/0x10
+[  292.544180]  ptdump_walk_user_pgd_level_checkwx+0x5f/0x80
+[  292.546195]  pti_finalize+0xb4/0xe0
+[  292.547705]  kernel_init+0x6d/0x200
+[  292.549260]  ret_from_fork+0x47/0x70
+[  292.550932]  ? __pfx_kernel_init+0x10/0x10
+[  292.552570]  ret_from_fork_asm+0x1b/0x30
+[  292.554844]  </TASK>
+[  292.556139] hrtimer: interrupt took 70734311 ns
+[  298.826649] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[  298.837773] Run /init as init process
+/lib/x86_64-linux-gnu/libc.so.6: CPU ISA level is lower than required
+[  298.982005] Kernel panic - not syncing: Attempted to kill init! exitcode=0x00007f00
+[  298.983401] CPU: 0 PID: 1 Comm: init Tainted: G             L     6.8.0-151-generic #151-Ubuntu
+[  298.985275] Call Trace:
+[  298.986186]  <TASK>
+[  298.987101]  dump_stack_lvl+0x27/0xa0
+[  298.989065]  dump_stack+0x10/0x20
+[  298.990919]  panic+0x366/0x3c0
+[  298.993087]  do_exit+0x513/0x530
+[  298.995048]  do_group_exit+0x35/0x90
+[  298.996932]  __x64_sys_exit_group+0x18/0x20
+[  298.998761]  x64_sys_call+0x259b/0x25a0
+[  299.000396]  do_syscall_64+0x87/0x180
+[  299.002249]  ? do_syscall_64+0x94/0x180
+[  299.004101]  ? syscall_exit_to_user_mode+0x43/0x1e0
+[  299.006209]  ? do_syscall_64+0x94/0x180
+[  299.008237]  ? __mod_memcg_lruvec_state+0xd6/0x1a0
+[  299.010481]  ? __mod_lruvec_state+0x36/0x50
+[  299.012511]  ? __lruvec_stat_mod_folio+0x70/0xc0
+[  299.014613]  ? set_ptes.isra.0+0x21/0xa0
+[  299.016618]  ? do_anonymous_page+0x1a3/0x430
+[  299.018633]  ? rseq_get_rseq_cs+0x22/0x280
+[  299.020206]  ? handle_pte_fault+0x1cb/0x1d0
+[  299.022098]  ? rseq_ip_fixup+0x90/0x170
+[  299.023815]  ? do_syscall_64+0x94/0x180
+[  299.025949]  ? arch_exit_to_user_mode_prepare.isra.0+0x1a/0xe0
+[  299.027949]  ? syscall_exit_to_user_mode+0x43/0x1e0
+[  299.030059]  ? do_syscall_64+0x94/0x180
+[  299.032018]  ? arch_exit_to_user_mode_prepare.isra.0+0x1a/0xe0
+[  299.034018]  ? irqentry_exit_to_user_mode+0x38/0x1e0
+[  299.036148]  ? irqentry_exit+0x43/0x50
+[  299.038011]  ? exc_page_fault+0x94/0x1b0
+[  299.039993]  entry_SYSCALL_64_after_hwframe+0x78/0x80
+[  299.041727] RIP: 0033:0x7fdbe7101fa5
+[  299.043065] Code: ba 01 00 00 00 b8 ca 00 00 00 0f 05 c3 0f 1f 84 00 00 00 00 00 f3 0f 1e fa ba e7 00 00 00 eb 06 0f 1f 44 00 00 f4 89 d0 0f 05 <48> 3d 00 f0 ff ff 76 f3 f7 d8 89 05 eb 32 01 00 eb e9 66 0f 1f 84
+[  299.045512] RSP: 002b:00007ffd90643958 EFLAGS: 00000206 ORIG_RAX: 00000000000000e7
+[  299.047455] RAX: ffffffffffffffda RBX: 00007ffd90643ad0 RCX: 00007fdbe7101fa5
+[  299.049068] RDX: 00000000000000e7 RSI: 00007ffd90643020 RDI: 000000000000007f
+[  299.050591] RBP: 00007ffd90643a30 R08: 0000000000000020 R09: 0000000000000027
+[  299.052113] R10: 0000000053053053 R11: 0000000000000206 R12: 0000000000000001
+[  299.053616] R13: 0000000000000000 R14: 0000000000000000 R15: 0000000000000000
+[  299.055812]  </TASK>
+[  299.056734] Kernel Offset: disabled
+[  299.057743] ---[ end Kernel panic - not syncing: Attempted to kill init! exitcode=0x00007f00 ]---
+67424.53	14550	6181371	2567004	515072	220756	221536	1746296
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; S=$D/sample-31; O=$D/
+panic-observation-01; $B mkdir $O && $B date -u >$O/observed.utc && $B cat /proc
+/sys/kernel/random/boot_id >$O/host-boot-id && $B cat /proc/14550/stat >$O/runne
+r.stat && $B cat /proc/14550/cmdline >$O/runner.cmdline && $B wc -c $S/runner.lo
+g $S/serial.log $S/memory-samples.tsv >$O/prefix-sizes.txt && for f in runner.lo
+g serial.log memory-samples.tsv; do n=$($B awk -v p=$S/$f '$2==p {print $1}' $O/
+prefix-sizes.txt); $B head -c $n $S/$f >$O/$f; done; $B sha256sum $O/*; $B cat $
+O/observed.utc $O/prefix-sizes.txt
+0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679  /run/p0/p1-proshka-s31-01/panic-observation-01/host-boot-id
+1d79cc0e10a27f8a6c7277fcb29c9e3901399fd851a5880a28f95a8bafd43ad3  /run/p0/p1-proshka-s31-01/panic-observation-01/memory-samples.tsv
+935d628e3381f78c3c00a851f4824426a1fd796106c61e1ce6ea97a4dadf7086  /run/p0/p1-proshka-s31-01/panic-observation-01/observed.utc
+37243fb76853e1553b8dac51c23130dc614b4d8356831e5fdfb13650f8fb625b  /run/p0/p1-proshka-s31-01/panic-observation-01/prefix-sizes.txt
+37a22e9cc36f83f207b6202c257c10273509253049fd3e032ac30f1ea04e0da3  /run/p0/p1-proshka-s31-01/panic-observation-01/runner.cmdline
+93473e5f07214acd3f996a7066a96fdb68c6fa9ab8cdb63ed317ef625f4cb62f  /run/p0/p1-proshka-s31-01/panic-observation-01/runner.log
+24afef528c4c56e6375a4c7fa6905ad25c49d02ee9d8e302ee5e1cd8fccaecd3  /run/p0/p1-proshka-s31-01/panic-observation-01/runner.stat
+ae4dae743e3eb4931537b40850532d5158edf2e5b24a87f4f5ef44a882b8bc20  /run/p0/p1-proshka-s31-01/panic-observation-01/serial.log
+Fri Dec 18 17:25:04 UTC 2026
+  3195259 /run/p0/p1-proshka-s31-01/sample-31/runner.log
+    28108 /run/p0/p1-proshka-s31-01/sample-31/serial.log
+    11538 /run/p0/p1-proshka-s31-01/sample-31/memory-samples.tsv
+  3234905 total
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; S=$D/sample-31; O=$D/
+panic-observation-01; [ "$($B cat /proc/sys/kernel/random/boot_id)" = 6c5e1d11-b
+4f9-4e8d-8a87-6da2f8c8ebe6 ] && [ "$($B sed 's/.*) //' /proc/14550/stat | $B awk
+ '{print $20}')" = 6181371 ] && $B cmp -s /proc/14550/cmdline $S/runner.cmdline 
+&& $B grep -Fq 'Attempted to kill init! exitcode=0x00007f00' $O/serial.log && [ 
+! -e $O/stop-request.utc ] && $B cat /proc/14550/task/14550/children >$O/runner.
+children && $B cat /proc/14550/stat >$O/pre-signal.stat && $B date -u >$O/stop-r
+equest.utc && $B kill -TERM 14550 && printf 'OWNED_S31_SIGTERM_SENT pid=14550 st
+arttime=6181371\n'
+cat: can't open '/proc/14550/task/14550/children': No such file or directory
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; S=$D/sample-31; O=$D/
+panic-observation-01; [ "$($B cat /proc/sys/kernel/random/boot_id)" = 6c5e1d11-b
+4f9-4e8d-8a87-6da2f8c8ebe6 ] && [ "$($B sed 's/.*) //' /proc/14550/stat | $B awk
+ '{print $20}')" = 6181371 ] && $B cmp -s /proc/14550/cmdline $S/runner.cmdline 
+&& $B grep -Fq 'Attempted to kill init! exitcode=0x00007f00' $O/serial.log && [ 
+! -e $O/stop-request.utc ] && $B ps >$O/ps.before-signal && $B cat /proc/14550/s
+tat >$O/pre-signal.stat && $B date -u >$O/stop-request.utc && $B kill -TERM 1455
+0 && printf 'OWNED_S31_SIGTERM_SENT pid=14550 starttime=6181371\n'
+OWNED_S31_SIGTERM_SENT pid=14550 starttime=6181371
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; S=$D/sample-31; print
+f '\nS31_FINAL_CHECK_0040\n'; $B date -u; $B cat /proc/sys/kernel/random/boot_id
+; for f in $D/panic-observation-01/stop-request.utc $S/raw-status $S/completion.
+json $S/final-inputs.sha256; do printf '\nFILE %s\n' "$f"; $B cat "$f"; done; fo
+r p in 14550 14097; do if [ -e /proc/$p/stat ]; then $B cat /proc/$p/stat; $B tr
+ '\000' ' ' </proc/$p/cmdline; else printf '\nPID %s absent\n' "$p"; fi; done; $
+B tail -n 12 $S/runner.log; printf '\nS31_FINAL_CHECK_END_0040\n'
+
+S31_FINAL_CHECK_0040
+Fri Dec 18 17:33:20 UTC 2026
+6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
+
+FILE /run/p0/p1-proshka-s31-01/panic-observation-01/stop-request.utc
+Fri Dec 18 17:27:07 UTC 2026
+
+FILE /run/p0/p1-proshka-s31-01/sample-31/raw-status
+143
+
+FILE /run/p0/p1-proshka-s31-01/sample-31/completion.json
+{"schema":"p1-s31-completion-v1","runner_raw_status":143,"guest_acceptance_claimed":false,"kde_claimed":false,"frame_evidence":"raw native-presenter producer/consumer lines in runner.log"}
+
+FILE /run/p0/p1-proshka-s31-01/sample-31/final-inputs.sha256
+1c4a1519a73cda93bf999d1f8debde4b51918b46579f44e81492257423a1a3f9  /run/p0/p1-proshka-s31-01/runtime/bin/linux_direct16
+de9354274cf75ec36e280d3a1a072c4c5736bfb77299b1dba8a10c9ea6efbd3b  /run/p0/p1-a6a743/egl/lib/ld-linux-aarch64.so.1
+fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be  /run/p0/p1-a6a743/s30/vmlinuz-6.8.0-151-generic
+6877e6f862d7812c061b192add26ac849f6bd8ed00d15eececda9ba590d35863  /run/p0/p1-proshka-s31-01/initrd.img
+91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f  /run/p0/p1-proshka-s31-01/base/ubuntu-desktop.skrz
+
+PID 14550 absent
+
+PID 14097 absent
+native syncs=821290000 last_size=488
+native syncs=821300000 last_size=636
+native syncs=821310000 last_size=380
+native syncs=821320000 last_size=264
+native syncs=821330000 last_size=96
+native syncs=821340000 last_size=472
+native syncs=821350000 last_size=80
+native syncs=821360000 last_size=668
+native syncs=821370000 last_size=80
+native syncs=821380000 last_size=648
+native syncs=821390000 last_size=84
+native syncs=821400000 last_size=876
+
+S31_FINAL_CHECK_END_0040
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; printf '\nS31_EXPORT_
+INVENTORY_0041\n'; $B find $D/sample-31 $D/panic-observation-01 -type f -exec $B
+ stat -c '%s %n' '{}' ';'; $B ls -l $D; $B ps | $B grep -E 's31|14550|14097|memo
+ry_observer'; $B cat /proc/meminfo; printf '\nS31_EXPORT_INVENTORY_END_0041\n'
+
+S31_EXPORT_INVENTORY_0041
+189 /run/p0/p1-proshka-s31-01/sample-31/completion.json
+567 /run/p0/p1-proshka-s31-01/sample-31/final-inputs.sha256
+237008 /run/p0/p1-proshka-s31-01/sample-31/frame-counters.log
+4 /run/p0/p1-proshka-s31-01/sample-31/raw-status
+552 /run/p0/p1-proshka-s31-01/sample-31/end.mounts
+1417 /run/p0/p1-proshka-s31-01/sample-31/end.meminfo
+21 /run/p0/p1-proshka-s31-01/sample-31/end.utc
+19 /run/p0/p1-proshka-s31-01/sample-31/end.uptime
+1005 /run/p0/p1-proshka-s31-01/sample-31/runner.status
+6893 /run/p0/p1-proshka-s31-01/sample-31/runner.maps
+906 /run/p0/p1-proshka-s31-01/sample-31/runner.cmdline
+0 /run/p0/p1-proshka-s31-01/sample-31/memory-observer.stderr
+11778 /run/p0/p1-proshka-s31-01/sample-31/memory-samples.tsv
+6 /run/p0/p1-proshka-s31-01/sample-31/memory-observer.pid
+3258594 /run/p0/p1-proshka-s31-01/sample-31/runner.log
+28108 /run/p0/p1-proshka-s31-01/sample-31/serial.log
+254 /run/p0/p1-proshka-s31-01/sample-31/runner-start.stat
+6 /run/p0/p1-proshka-s31-01/sample-31/runner-pid
+552 /run/p0/p1-proshka-s31-01/sample-31/start.mounts
+1417 /run/p0/p1-proshka-s31-01/sample-31/start.meminfo
+21 /run/p0/p1-proshka-s31-01/sample-31/start.utc
+19 /run/p0/p1-proshka-s31-01/sample-31/start.uptime
+130 /run/p0/p1-proshka-s31-01/sample-31/limits.txt
+65 /run/p0/p1-proshka-s31-01/sample-31/environment.txt
+906 /run/p0/p1-proshka-s31-01/sample-31/argv.txt
+906 /run/p0/p1-proshka-s31-01/sample-31/argv.nul
+552 /run/p0/p1-proshka-s31-01/sample-31/cow-mounted.mounts
+9 /run/p0/p1-proshka-s31-01/sample-31/cow-mount.inode
+2 /run/p0/p1-proshka-s31-01/sample-31/final-admission/memory.status
+920 /run/p0/p1-proshka-s31-01/sample-31/final-admission/memory.json
+441 /run/p0/p1-proshka-s31-01/sample-31/final-admission/mounts
+1417 /run/p0/p1-proshka-s31-01/sample-31/final-admission/meminfo
+537 /run/p0/p1-proshka-s31-01/sample-31/supervisor.fds
+262 /run/p0/p1-proshka-s31-01/sample-31/supervisor.stat
+6 /run/p0/p1-proshka-s31-01/sample-31/supervisor-pid
+246 /run/p0/p1-proshka-s31-01/sample-31/supervisor.stat-tail
+11 /run/p0/p1-proshka-s31-01/sample-31/supervisor.stderr
+4517 /run/p0/p1-proshka-s31-01/sample-31/supervisor.stdout
+6 /run/p0/p1-proshka-s31-01/sample-31/launcher-pid
+42 /run/p0/p1-proshka-s31-01/sample-31/parent-admission-record
+4628 /run/p0/p1-proshka-s31-01/sample-31/memory-admission.awk
+145335 /run/p0/p1-proshka-s31-01/sample-31/runtime-manifest.json
+37 /run/p0/p1-proshka-s31-01/sample-31/host-boot-id
+65 /run/p0/p1-proshka-s31-01/sample-31/launcher.sha256
+14586 /run/p0/p1-proshka-s31-01/sample-31/launcher.sh
+29 /run/p0/p1-proshka-s31-01/panic-observation-01/stop-request.utc
+303 /run/p0/p1-proshka-s31-01/panic-observation-01/pre-signal.stat
+6498 /run/p0/p1-proshka-s31-01/panic-observation-01/ps.before-signal
+0 /run/p0/p1-proshka-s31-01/panic-observation-01/runner.children
+11538 /run/p0/p1-proshka-s31-01/panic-observation-01/memory-samples.tsv
+28108 /run/p0/p1-proshka-s31-01/panic-observation-01/serial.log
+3195259 /run/p0/p1-proshka-s31-01/panic-observation-01/runner.log
+195 /run/p0/p1-proshka-s31-01/panic-observation-01/prefix-sizes.txt
+906 /run/p0/p1-proshka-s31-01/panic-observation-01/runner.cmdline
+303 /run/p0/p1-proshka-s31-01/panic-observation-01/runner.stat
+37 /run/p0/p1-proshka-s31-01/panic-observation-01/host-boot-id
+29 /run/p0/p1-proshka-s31-01/panic-observation-01/observed.utc
+total 27888
+-rw-r--r--    1 0        0             4628 Dec 18 15:20 admission.awk
+drwx------    2 0        0               60 Dec 18 15:25 base
+-rw-r--r--    1 0        0               29 Dec 18 15:23 base-transfer.end
+-rw-r--r--    1 0        0                0 Dec 18 15:23 base-transfer.log
+-rw-r--r--    1 0        0                6 Dec 18 15:23 base-transfer.pid
+-rw-r--r--    1 0        0                2 Dec 18 15:23 base-transfer.raw-status
+-rw-r--r--    1 0        0               29 Dec 18 15:23 base-transfer.start
+-rw-r--r--    1 0        0              254 Dec 18 15:23 base-transfer.stat
+-rw-r--r--    1 0        0               60 Dec 18 15:25 base-verify.log
+drwx------    3 0        0                0 Dec 18 15:49 cow
+-rw-r--r--    1 0        0               42 Dec 18 15:25 initrd-verify.log
+-r--r--r--    1 0        0         19657493 Dec 18 15:25 initrd.img
+-rw-r--r--    1 0        0              906 Dec 18 15:48 launch-argv-review.txt
+-rw-r--r--    1 0        0             4595 Dec 18 15:49 launch-attempt.log
+-rw-r--r--    1 0        0                2 Dec 18 15:49 launch-attempt.raw-status
+-rwx------    1 0        0            14586 Dec 18 15:48 launch_stock_compressed_s31.sh
+-rw-r--r--    1 0        0               66 Dec 18 15:48 launcher-verify.log
+drwxr-xr-x    2 0        0                0 Dec 18 17:27 panic-observation-01
+drwx------    2 0        0                0 Dec 18 15:49 poststage-13671
+drwx------    2 0        0                0 Dec 18 15:41 preflight-rdssp-01
+-rw-r--r--    1 0        0              919 Dec 18 15:22 prestage.json
+-rw-r--r--    1 0        0             1417 Dec 18 15:22 prestage.meminfo
+drwx------    5 0        0                0 Dec 18 15:41 runtime
+-rw-r--r--    1 0        0          4374137 Dec 18 15:26 runtime-addon.tgz
+-rw-r--r--    1 0        0               49 Dec 18 15:26 runtime-archive-verify.log
+-rw-r--r--    1 0        0              612 Dec 18 15:41 runtime-files-verify.log
+-rw-r--r--    1 0        0          4423652 Dec 18 15:40 runtime-rdssp-addon.tgz
+-rw-r--r--    1 0        0               49 Dec 18 15:40 runtime-rdssp-archive-verify.log
+-rw-r--r--    1 0        0                0 Dec 18 15:41 runtime-unpack.log
+drwx------    4 0        0                0 Dec 18 17:27 sample-31
+drwx------    2 0        0                0 Dec 18 15:54 start-export-01
+drwx------    2 0        0                0 Dec 18 15:56 start-export-02
+drwx------    3 0        0                0 Dec 18 15:53 start-snapshot-01
+16113 0        /p0/busybox grep -E s31|14550|14097|memory_observer
+MemTotal:        4087612 kB
+MemFree:         2768408 kB
+MemAvailable:    3222496 kB
+Buffers:               0 kB
+Cached:          1226500 kB
+SwapCached:            0 kB
+Active:          1021728 kB
+Inactive:         206600 kB
+Active(anon):     668268 kB
+Inactive(anon):     1168 kB
+Active(file):     353460 kB
+Inactive(file):   205432 kB
+Unevictable:           0 kB
+Mlocked:               0 kB
+SwapTotal:             0 kB
+SwapFree:              0 kB
+Dirty:                 0 kB
+Writeback:             0 kB
+AnonPages:          1888 kB
+Mapped:             3976 kB
+Shmem:            667608 kB
+Slab:              28768 kB
+SReclaimable:      11460 kB
+SUnreclaim:        17308 kB
+KernelStack:        2272 kB
+PageTables:           84 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:     2043804 kB
+Committed_AS:     670492 kB
+VmallocTotal:   263061440 kB
+VmallocUsed:           0 kB
+VmallocChunk:          0 kB
+AnonHugePages:         0 kB
+ShmemHugePages:        0 kB
+ShmemPmdMapped:        0 kB
+NvMapCIramUsed:        0 kB
+NvMapCVprUsed:         0 kB
+NvMapCVidMUsed:        0 kB
+NvMapCGenUsed:         0 kB
+NvMapCrvTotal:         0 kB
+NvMapMemFree:      21248 kB
+NvMapMemUsed:          0 kB
+CmaTotal:         524288 kB
+CmaFree:          515072 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+
+S31_EXPORT_INVENTORY_END_0041
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; O=$D/final-observatio
+n-01; [ "$($B cat /proc/sys/kernel/random/boot_id)" = 6c5e1d11-b4f9-4e8d-8a87-6d
+a2f8c8ebe6 ] && [ ! -e /proc/14550 ] && [ ! -e /proc/14097 ] && [ -f $D/sample-3
+1/completion.json ] && $B mkdir -m 700 $O && { $B date -u >$O/export.utc; $B cat
+ /proc/sys/kernel/random/boot_id >$O/host-boot-id; $B ps >$O/ps; $B cat /proc/me
+minfo >$O/meminfo; $B cat /proc/mounts >$O/mounts; $B stat -c '%d %i %s %b %a %h
+' $D/cow/tmpfs/root.cow >$O/cow.stat; $B sha256sum $D/cow/tmpfs/root.cow >$O/cow
+.sha256; cd $D && $B find sample-31 panic-observation-01 -type f -exec $B sha256
+sum '{}' ';' >$O/files.sha256; }; printf '\nS31_FINAL_SEAL_0042 raw=%s\n' $?
+
+S31_FINAL_SEAL_0042 raw=0
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; H=$D/final-export-01;
+ [ ! -e /proc/14550 ] && [ ! -e /proc/14097 ] && $B mkdir -m 700 $H && cd $D && 
+$B sha256sum -c final-observation-01/files.sha256 >$H/verified.log && $B tar -cf
+ $H/snapshot.tar sample-31 panic-observation-01 final-observation-01 && $B gzip 
+-c $H/snapshot.tar >$H/snapshot.tgz && $B sha256sum $H/snapshot.tgz && $B stat -
+c '%s' $H/snapshot.tgz; printf '\nS31_FINAL_ARCHIVE_0043 raw=%s\n' $?
+7ca30673f3d60e1773d30c61cc84b40814c7fd41c238520ab25f54e083e047c7  /run/p0/p1-proshka-s31-01/final-export-01/snapshot.tgz
+866786
+
+S31_FINAL_ARCHIVE_0043 raw=0
+HOST-ARM64-p0# [6nB=/p0/busybox; H=/run/p0/p1-proshka-s31-01/final-export-01; [ -f 
+$H/snapshot.tgz ] && [ ! -e $H/server.pid ] && $B setsid $B sh -c 'B=/p0/busybox
+; H=/run/p0/p1-proshka-s31-01/final-export-01; echo $$ >$H/server.pid; $B cat /p
+roc/$$/stat >$H/server.stat; exec $B timeout -k 5 120 $B httpd -f -p 172.31.0.2:
+26331 -h $H' </dev/null >$H/httpd.log 2>&1 &
+HOST-ARM64-p0# [6n

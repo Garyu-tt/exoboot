@@ -1,0 +1,5 @@
+1c4a1519a73cda93bf999d1f8debde4b51918b46579f44e81492257423a1a3f9  /run/p0/p1-proshka-s31-01/runtime/bin/linux_direct16
+de9354274cf75ec36e280d3a1a072c4c5736bfb77299b1dba8a10c9ea6efbd3b  /run/p0/p1-a6a743/egl/lib/ld-linux-aarch64.so.1
+fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be  /run/p0/p1-a6a743/s30/vmlinuz-6.8.0-151-generic
+6877e6f862d7812c061b192add26ac849f6bd8ed00d15eececda9ba590d35863  /run/p0/p1-proshka-s31-01/initrd.img
+91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f  /run/p0/p1-proshka-s31-01/base/ubuntu-desktop.skrz

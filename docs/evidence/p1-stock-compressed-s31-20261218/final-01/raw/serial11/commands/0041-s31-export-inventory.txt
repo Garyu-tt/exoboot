@@ -1,0 +1,1 @@
+B=/p0/busybox; D=/run/p0/p1-proshka-s31-01; printf '\nS31_EXPORT_INVENTORY_0041\n'; $B find $D/sample-31 $D/panic-observation-01 -type f -exec $B stat -c '%s %n' '{}' ';'; $B ls -l $D; $B ps | $B grep -E 's31|14550|14097|memory_observer'; $B cat /proc/meminfo; printf '\nS31_EXPORT_INVENTORY_END_0041\n'

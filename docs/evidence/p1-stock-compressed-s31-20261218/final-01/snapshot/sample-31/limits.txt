@@ -1,0 +1,1 @@
+wall_seconds=7200 kill_grace_seconds=5 ram_mib=1536 retired_limit=8000000000 max_calls=1100000 cow_cap_including_metadata_mib=256

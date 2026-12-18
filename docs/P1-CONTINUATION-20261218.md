@@ -6,19 +6,28 @@ and distribution packages. Hardware adaptation belongs in Skrillex, Exoboot
 and their native backends. Continue Windows/other guest compatibility under
 the same rule. The accepted `/init` and shell results are milestones.
 
-## Latest checkpoint: three bounded guest runs
+## Latest checkpoint: three completed bounded guest runs
 
-**Physical S31 remains active on its frozen f393/v3 runtime.** The last saved
-probe at 16:48:29 UTC (18:48:29 Kyiv) observes PID 14550/starttime 6181371, with
-1,894,732,275 retired instructions and 233,222 calls. Standard `virtio_blk`
-registered `/dev/vda` with 6,291,456 sectors, matching the original 3 GiB disk.
-The [five later progress slices](evidence/p1-stock-compressed-s31-20261218/progress-01/)
-preserve continuous UART offsets 38496..54025. The [next two slices](evidence/p1-stock-compressed-s31-20261218/progress-02/) extend through 61367 and
-observe the original kernel freeing its 19,200 KiB initrd. All reported
-accounting/overflow flags are zero. The existing sole capture is `serial-11-ncm-wsl`; the latest command
-in this packet is `0033-s31-progress-07.txt`. Inspect newer sent receipts before
-issuing another command. No final result, root mount, KDE or guest GPU frame
-is established by this checkpoint.
+**Physical S31 reached the original `/init`, then the guest panicked because
+stock libc rejected the CPU ISA level.** The unchanged f393/v3 runner was
+subsequently stopped with an identity-checked SIGTERM. Device end time is
+17:27:07 UTC (19:27:07 Kyiv), and the supervisor recorded raw status 143. The
+[final physical packet](evidence/p1-stock-compressed-s31-20261218/final-01/README.md)
+keeps that host termination separate from the earlier guest fatal result.
+The final process snapshot lacks runner 14550, supervisor 14097 and memory
+observer 14557. The last periodic record is 3,228,682,856 instructions /
+396,954 calls; there is no final=1 runtime record and no exact panic retirement
+count. The only presenter frame is resource-zero cleanup. KDE, guest
+rendering and guest acceleration remain unaccepted.
+
+The final 93,304-byte serial prefix preserves the complete 38,172-byte start
+prefix and all 18 new sent-once commands, numbered 27 through 44. Earlier
+[progress-01](evidence/p1-stock-compressed-s31-20261218/progress-01/) and
+[progress-02](evidence/p1-stock-compressed-s31-20261218/progress-02/) remain
+historical observations of the same runner, ordinary 3-GiB virtio-block disk
+registration and original initrd release. They are superseded only for the
+run's final state, not rewritten. Inspect newer receipts before using the
+sole `serial-11-ncm-wsl` capture; only the coordinator owns physical transport.
 
 The original gzip-initrd hosted f393 run reached **Run /init as init process**
 at guest timestamp 299.168508. Stock libc then printed `CPU ISA level is lower
@@ -28,9 +37,11 @@ coordinator independently read the 28,077-byte UART log, SHA256
 Both kernel and user-PTI W+X walks completed PASS before /init; their earlier
 soft-lockup warnings did not represent an infinite checkwx loop in this run.
 This is a guest fatal result, not an unsupported-instruction trap or desktop
-success. The next blocker is the exact guest ISA requirement versus the
-implemented/advertised virtual CPU contract. Do not mask the check or modify
-stock libc; preserve the eventual host termination status separately.
+success. Its separately sealed host termination was an external SIGTERM at
+16:52:34 UTC (18:52:34 Kyiv), raw status -15; the hosted result SHA256 is
+`46d6396339a25750b74a8d40214cf1152e37bc981bff85db4330eefddc118c1c`.
+The next blocker is the exact guest ISA requirement versus the implemented
+and advertised virtual CPU contract. Preserve the guest's original check.
 
 A separate hosted run started **16:40:54 UTC / 18:40:54 Kyiv** in
 `/srv/mirbi/memory/projects/p1-proshka-20261218/stock-desktop-expanded-01`.
@@ -39,7 +50,15 @@ Its source/binary remain f393 and
 The plan is `ed369fbe699e61a3622130560ca3afe0b68cffe63ec4146d13f4ff7d878fc007`;
 supervisor PID 1510072/starttime 180587873, runner PID 1514449/starttime
 180591574. It has a fresh mutable disk and the usual 8e9 instruction / 1.1m
-call / 7200-second bounds. The original gzip run continues independently.
+call / 7200-second bounds. This run ended naturally at **17:09:29 UTC /
+19:09:29 Kyiv**, exit 3, with 1,258,106,569 instructions / 157,377 calls.
+Its executable fingerprint identifies original `ld-linux` bytes
+`66 0f da 40 50`, PMINUB xmm0,[rax+0x50], at file/VA offset `0x28c05`.
+Frozen f393 did not implement that instruction. No `/init` marker or guest
+frame was recorded in this separate run. The complete fingerprint and
+qualification are in the [Skrillex #1704 hosted packets](https://github.com/Garyu-tt/skrillex/pull/1704),
+including `p1-stock-expanded-pminub-20261218`; later CPU fixes do not alter
+either frozen run's original result.
 
 [Skrillex #1707](https://github.com/Garyu-tt/skrillex/pull/1707) prepares its
 38,792,704-byte initrd, SHA256
@@ -357,7 +376,55 @@ leaving a separately preserved zero-byte file. A fresh export using explicit
 BusyBox applets produced the verified archive; the error and correction remain
 in the serial evidence. The run was not replaced or given guest input during
 export. Preserve the existing ramfs evidence, previous runtime and rollback
-bundle. The active serial capture continues beyond the saved prefixes.
+bundle. At that historical checkpoint, the serial capture continued beyond
+the saved prefixes; its final outcome is sealed below.
+
+## Physical S31 final result
+
+The [final packet](evidence/p1-stock-compressed-s31-20261218/final-01/README.md)
+preserves the original device archive, SHA256
+`7ca30673f3d60e1773d30c61cc84b40814c7fd41c238520ab25f54e083e047c7`, and all
+57 device file checksums. Its 71 tar entries are 65 regular files, one FIFO
+and five directories. The 66 nondirectory payload records in
+`archive-members.json` include the FIFO, which is intentionally not
+materialized. The 40-file transport archive and 39 exporter seals also
+match. The verifier checks 18 once-only receipts and exact continuity with
+the original start packet, without executing any saved command.
+
+The final 28,108-byte UART, SHA256
+`ae4dae743e3eb4931537b40850532d5158edf2e5b24a87f4f5ef44a882b8bc20`, matches
+the pre-stop panic capture. It records `/init` at guest time 298.837773,
+the original libc ISA rejection, and PID 1's exit 127 followed by kernel
+panic at 298.982005. Both W+X checks passed. This physical result corroborates
+the original gzip-initrd hosted ISA failure; it is separate from the
+expanded-initrd hosted PMINUB stop.
+
+Command 0038's first stop attempt failed before sending a signal because the
+host lacked the requested `/proc/.../children` file. Its empty output file is
+not evidence of no children. Command 0039 then guarded the unchanged host
+boot, PID/start time, cmdline, preserved panic and unused stop-request record
+before sending TERM. The actual device marker occurs once. The device
+records stop/end at 17:27:07 UTC; Windows records the command receipt at
+17:27:12.224282 UTC. These are distinct clocks, so no cross-clock duration or
+causal inversion is inferred. The final process snapshot confirms all three
+owned run processes absent, and the supervisor preserves raw 143 separately
+from the guest panic.
+
+All 195 memory samples preserve runner PID/start time. Maximum sampled VmHWM
+is 221,536 KiB, maximum VmRSS 220,756 KiB, minimum MemFree 2,563,748 KiB and
+every CmaFree sample is 515,072 KiB. These observations do not replace a fresh
+admission gate for a new runtime or larger initrd. The last periodic
+3,228,682,856 retired / 396,954 calls is not an exact terminal or panic count;
+no final=1 accounting record was emitted. All saved fault/overflow flags are
+zero. The sole producer/consumer frame has resource 0 and establishes only
+the cleanup clear path, not a guest desktop or accelerated rendering.
+
+The final COW record is 268,382,208 logical bytes, 400 allocated 512-byte
+blocks, SHA256
+`e0ff972dfd638fd0085bfb92a4f8dc8230a3a8a3643cab2f3aa49e5206361a71`.
+Its metadata and checksum are in the immutable device snapshot; a separate
+overlay export preserves the contents without rewriting that snapshot.
+Preserve the device copy, original base and previous rollback configuration.
 
 ## Scope and rollback
 

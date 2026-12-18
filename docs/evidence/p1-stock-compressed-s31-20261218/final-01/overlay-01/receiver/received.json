@@ -1,0 +1,12 @@
+{
+  "schema": "p1-s31-overlay-receiver-v1",
+  "started_utc": "2026-12-18T17:46:35.109962+00:00",
+  "finished_utc": "2026-12-18T17:46:35.527895+00:00",
+  "compressed_bytes": 260729,
+  "compressed_sha256": "904156cf7481ec5cb3fab0413ba732468a3228305459355c9c33c846bbb5fe9d",
+  "logical_bytes": 268382208,
+  "logical_sha256": "e0ff972dfd638fd0085bfb92a4f8dc8230a3a8a3643cab2f3aa49e5206361a71",
+  "source": "http://172.31.0.2:26332/root.cow.gz",
+  "result": "EXACT_OVERLAY_EXPORTED",
+  "original_device_overlay_preserved": true
+}

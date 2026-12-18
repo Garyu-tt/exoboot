@@ -1,0 +1,4 @@
+# Preserve raw physical evidence bytes, including CR/LF and terminal whitespace.
+snapshot/** -text -whitespace
+raw/** -text -whitespace
+overlay-01/** -text -whitespace

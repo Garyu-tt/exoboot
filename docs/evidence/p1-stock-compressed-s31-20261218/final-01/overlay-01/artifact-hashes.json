@@ -1,0 +1,40 @@
+{
+  "captured_utc": "2026-12-18T17:46:57.479791+00:00",
+  "files": [
+    {
+      "path": "serial11/received-prefix-94715.bin",
+      "bytes": 94715,
+      "sha256": "429ba43be07d4dd880def0166bc0ba48fba31c285ec5c48deb1ce9705f4526ff"
+    },
+    {
+      "path": "serial11/commands/0045-s31-final-cow-archive.sent.json",
+      "bytes": 225,
+      "sha256": "156e23c372ae29b1e9a40320f2afdbfbfeed9c1bf3adc5952ef778632f4dc6a5"
+    },
+    {
+      "path": "serial11/commands/0045-s31-final-cow-archive.txt",
+      "bytes": 426,
+      "sha256": "ba366851d100c41d17064a8245ed1472a6637fb99434fd85bed8d22cc0fb6dec"
+    },
+    {
+      "path": "serial11/commands/0046-s31-final-cow-server.sent.json",
+      "bytes": 225,
+      "sha256": "19eaf4999523ce80aaead02f6199da3aec6e1445999987d1f95eada138ba9856"
+    },
+    {
+      "path": "serial11/commands/0046-s31-final-cow-server.txt",
+      "bytes": 365,
+      "sha256": "327e502694eba39011a7e46fec926c6055ea2a545961c8992ece72fa9fa135c9"
+    },
+    {
+      "path": "receiver/root.cow.gz",
+      "bytes": 260729,
+      "sha256": "904156cf7481ec5cb3fab0413ba732468a3228305459355c9c33c846bbb5fe9d"
+    },
+    {
+      "path": "receiver/received.json",
+      "bytes": 525,
+      "sha256": "9b619713055985c6d358f055ad3f3ac5156b7c1566522c0d735ecf067451749f"
+    }
+  ]
+}
