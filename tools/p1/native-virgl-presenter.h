@@ -12,6 +12,11 @@ typedef struct P1NativePresenter {
     unsigned native_width, native_height, rotation;
     uint64_t frames, producer_frame, consumer_frame;
     int failed;
+    /* Successful native swaps, partitioned by the callback that requested
+     * them. frames retains the total for existing consumers. A resource
+     * presentation is not by itself proof of guest rendering or a desktop;
+     * cursor redraws and reset/disable clears never increase resource_frames. */
+    uint64_t resource_frames, cursor_frames, clear_frames;
 } P1NativePresenter;
 
 /* Explicit native producer geometry, clockwise rotation. Format W x H : R,

@@ -1,0 +1,160 @@
+[
+  {
+    "name": "compiler",
+    "argv": [
+      "cc",
+      "--version"
+    ],
+    "cwd": "/workspace/scratch/bbd0941aa1fa/exoboot-presenter-integration",
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "elapsed_seconds": 0.0037470829993253574,
+    "stdout_sha256": "78fc11ae2c3ff7c235eb18ed90989d18f6cc864fb27027f839368cd0888deebc",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "build-before",
+    "argv": [
+      "cc",
+      "-std=c11",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-Wpedantic",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-I/workspace/scratch/a6a743c60dfe/virgl-probe/native-deps/usr/include",
+      "-I/workspace/scratch/a6a743c60dfe/egl-probe-validation/include",
+      "-I/workspace/scratch/a6a743c60dfe/virgl-probe/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+      "-I/workspace/scratch/36b210e80f6e/skrillex/include",
+      "-I/workspace/scratch/36b210e80f6e/skrillex/tools/virgl",
+      "-I/workspace/scratch/bbd0941aa1fa/exoboot-presenter-integration/tools/p1",
+      "-O2",
+      "-DP1_PRESENTER_SOURCE=\"/workspace/scratch/bbd0941aa1fa/native-presenter-integration-validation/counters/baseline-source/native-virgl-presenter.c\"",
+      "/workspace/scratch/bbd0941aa1fa/exoboot-presenter-integration/tests/native_presenter_counters.c",
+      "/workspace/scratch/bbd0941aa1fa/exoboot-presenter-integration/tools/p1/native-presenter-geometry.c",
+      "/workspace/scratch/36b210e80f6e/skrillex/source/virtio_gpu.c",
+      "-Wl,--gc-sections",
+      "-l:libepoxy.so.0",
+      "-l:libEGL.so.1",
+      "-lm",
+      "-o",
+      "/workspace/scratch/bbd0941aa1fa/native-presenter-integration-validation/counters/baseline-counters"
+    ],
+    "cwd": "/workspace/scratch/bbd0941aa1fa/exoboot-presenter-integration",
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "elapsed_seconds": 1.154515939000703,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "before-control",
+    "argv": [
+      "/workspace/scratch/bbd0941aa1fa/native-presenter-integration-validation/counters/baseline-counters"
+    ],
+    "cwd": "/workspace/scratch/bbd0941aa1fa/exoboot-presenter-integration",
+    "exit_code": -6,
+    "expected_exit_code": -6,
+    "elapsed_seconds": 0.13684720400124206,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "3bb2379a69ef0bbd2d75b6a0a3940f241bd1de205510666034acc0335a1c36fe"
+  },
+  {
+    "name": "build-after",
+    "argv": [
+      "cc",
+      "-std=c11",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-Wpedantic",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-I/workspace/scratch/a6a743c60dfe/virgl-probe/native-deps/usr/include",
+      "-I/workspace/scratch/a6a743c60dfe/egl-probe-validation/include",
+      "-I/workspace/scratch/a6a743c60dfe/virgl-probe/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+      "-I/workspace/scratch/36b210e80f6e/skrillex/include",
+      "-I/workspace/scratch/36b210e80f6e/skrillex/tools/virgl",
+      "-I/workspace/scratch/bbd0941aa1fa/exoboot-presenter-integration/tools/p1",
+      "-O2",
+      "/workspace/scratch/bbd0941aa1fa/exoboot-presenter-integration/tests/native_presenter_counters.c",
+      "/workspace/scratch/bbd0941aa1fa/exoboot-presenter-integration/tools/p1/native-presenter-geometry.c",
+      "/workspace/scratch/36b210e80f6e/skrillex/source/virtio_gpu.c",
+      "-Wl,--gc-sections",
+      "-l:libepoxy.so.0",
+      "-l:libEGL.so.1",
+      "-lm",
+      "-o",
+      "/workspace/scratch/bbd0941aa1fa/native-presenter-integration-validation/counters/counters"
+    ],
+    "cwd": "/workspace/scratch/bbd0941aa1fa/exoboot-presenter-integration",
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "elapsed_seconds": 1.17832841299969,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "after-control",
+    "argv": [
+      "/workspace/scratch/bbd0941aa1fa/native-presenter-integration-validation/counters/counters"
+    ],
+    "cwd": "/workspace/scratch/bbd0941aa1fa/exoboot-presenter-integration",
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "elapsed_seconds": 0.25438919400039595,
+    "stdout_sha256": "efd7e66c27f263d30abc93af1e5b1dd05dd5d4cf8b13d59a78c9f95a50aa6b5e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "build-sanitized",
+    "argv": [
+      "cc",
+      "-std=c11",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-Wpedantic",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-I/workspace/scratch/a6a743c60dfe/virgl-probe/native-deps/usr/include",
+      "-I/workspace/scratch/a6a743c60dfe/egl-probe-validation/include",
+      "-I/workspace/scratch/a6a743c60dfe/virgl-probe/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src",
+      "-I/workspace/scratch/36b210e80f6e/skrillex/include",
+      "-I/workspace/scratch/36b210e80f6e/skrillex/tools/virgl",
+      "-I/workspace/scratch/bbd0941aa1fa/exoboot-presenter-integration/tools/p1",
+      "-O1",
+      "-g",
+      "-fsanitize=address,undefined",
+      "-fno-omit-frame-pointer",
+      "/workspace/scratch/bbd0941aa1fa/exoboot-presenter-integration/tests/native_presenter_counters.c",
+      "/workspace/scratch/bbd0941aa1fa/exoboot-presenter-integration/tools/p1/native-presenter-geometry.c",
+      "/workspace/scratch/36b210e80f6e/skrillex/source/virtio_gpu.c",
+      "-Wl,--gc-sections",
+      "-l:libepoxy.so.0",
+      "-l:libEGL.so.1",
+      "-lm",
+      "-o",
+      "/workspace/scratch/bbd0941aa1fa/native-presenter-integration-validation/counters/counters-sanitized"
+    ],
+    "cwd": "/workspace/scratch/bbd0941aa1fa/exoboot-presenter-integration",
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "elapsed_seconds": 1.802418117000343,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "sanitized-control",
+    "argv": [
+      "/workspace/scratch/bbd0941aa1fa/native-presenter-integration-validation/counters/counters-sanitized"
+    ],
+    "cwd": "/workspace/scratch/bbd0941aa1fa/exoboot-presenter-integration",
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "elapsed_seconds": 0.7521329840019462,
+    "stdout_sha256": "efd7e66c27f263d30abc93af1e5b1dd05dd5d4cf8b13d59a78c9f95a50aa6b5e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

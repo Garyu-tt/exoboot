@@ -36,6 +36,9 @@ typedef struct NativeState {
     unsigned char *readback;
     size_t readback_bytes;
 } NativeState;
+typedef enum PresentCause {
+    PRESENT_SCANOUT, PRESENT_FLUSH, PRESENT_CURSOR, PRESENT_DISABLE, PRESENT_RESET
+} PresentCause;
 
 static SkrVirtioGpuResult failure(NativeState *s, const char *where) {
     s->owner->failed = 1;
@@ -161,7 +164,7 @@ static void draw_image(NativeState *s, const ImportedImage *image,
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 0, texcoords);
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
-static SkrVirtioGpuResult present(NativeState *s) {
+static SkrVirtioGpuResult present(NativeState *s, PresentCause cause) {
     if (!current(s)) return failure(s, "present_context");
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glDisable(GL_BLEND); glDisable(GL_DITHER); glDisable(GL_DEPTH_TEST);
@@ -220,13 +223,31 @@ static SkrVirtioGpuResult present(NativeState *s) {
     }
     if (!produced || produced <= s->owner->producer_frame || consumed < produced)
         return failure(s, "consumer_timeout");
+    const char *kind, *reason;
+    switch (cause) {
+    case PRESENT_SCANOUT: case PRESENT_FLUSH:
+        ++s->owner->resource_frames; kind = "resource";
+        reason = cause == PRESENT_SCANOUT ? "scanout" : "flush";
+        break;
+    case PRESENT_CURSOR:
+        ++s->owner->cursor_frames; kind = "cursor"; reason = "cursor";
+        break;
+    case PRESENT_DISABLE: case PRESENT_RESET:
+        ++s->owner->clear_frames; kind = "clear";
+        reason = cause == PRESENT_DISABLE ? "disable" : "reset";
+        break;
+    default: return failure(s, "present_cause");
+    }
     ++s->owner->frames;
     s->owner->producer_frame = produced;
     s->owner->consumer_frame = consumed;
     fprintf(s->log, "native-presenter frame=%" PRIu64 " producer=%" PRIu64
-        " consumer=%" PRIu64 " resource=%u cursor=%u readback=%d\n", s->owner->frames,
+        " consumer=%" PRIu64 " resource=%u cursor=%u readback=%d"
+        " kind=%s cause=%s resource_frames=%" PRIu64 " cursor_frames=%" PRIu64
+        " clear_frames=%" PRIu64 "\n", s->owner->frames,
         s->owner->producer_frame, s->owner->consumer_frame, s->scanout.source.resource_id,
-        s->cursor.source.resource_id, s->readback != NULL);
+        s->cursor.source.resource_id, s->readback != NULL, kind, reason,
+        s->owner->resource_frames, s->owner->cursor_frames, s->owner->clear_frames);
     return SKR_VIRTIO_GPU_OK;
 }
 
@@ -244,7 +265,7 @@ static SkrVirtioGpuResult sink_scanout(void *cookie, uint32_t index,
         discard(s, &s->scanout, 1);
         s->crop = (SkrVirtioGpuRect){0};
     }
-    return present(s);
+    return present(s, image ? PRESENT_SCANOUT : PRESENT_DISABLE);
 }
 static SkrVirtioGpuResult sink_present(void *cookie, uint32_t index,
     const SkrVirglTexture *image, SkrVirtioGpuRect crop, SkrVirtioGpuRect damage) {
@@ -253,7 +274,7 @@ static SkrVirtioGpuResult sink_present(void *cookie, uint32_t index,
         s->scanout.source.resource_id != image->resource_id || !valid_rect(image, damage) ||
         memcmp(&crop, &s->crop, sizeof crop)) return SKR_VIRTIO_GPU_INVALID;
     SkrVirtioGpuResult r = import_image(s, &s->scanout, image);
-    return r == SKR_VIRTIO_GPU_OK ? present(s) : r;
+    return r == SKR_VIRTIO_GPU_OK ? present(s, PRESENT_FLUSH) : r;
 }
 static SkrVirtioGpuResult sink_cursor(void *cookie, const SkrVirtioGpuCursor *pointer,
                                      const SkrVirglTexture *image) {
@@ -269,7 +290,7 @@ static SkrVirtioGpuResult sink_cursor(void *cookie, const SkrVirtioGpuCursor *po
         discard(s, &s->cursor, 1);
     }
     s->pointer = *pointer;
-    return s->scanout.texture ? present(s) : SKR_VIRTIO_GPU_OK;
+    return s->scanout.texture ? present(s, PRESENT_CURSOR) : SKR_VIRTIO_GPU_OK;
 }
 static SkrVirtioGpuResult sink_release(void *cookie, uint32_t id) {
     NativeState *s = cookie;
@@ -285,7 +306,7 @@ static void sink_reset(void *cookie) {
     int usable = current(s);
     discard(s, &s->scanout, usable); discard(s, &s->cursor, usable);
     s->crop = (SkrVirtioGpuRect){0}; s->pointer = (SkrVirtioGpuCursor){0};
-    if (!usable || present(s) != SKR_VIRTIO_GPU_OK) s->owner->failed = 1;
+    if (!usable || present(s, PRESENT_RESET) != SKR_VIRTIO_GPU_OK) s->owner->failed = 1;
 }
 
 static GLuint compile_shader(GLenum kind, const char *source, FILE *log) {
@@ -389,7 +410,9 @@ int p1_native_presenter_close(P1NativePresenter *out) {
     discard(s, &s->scanout, usable); discard(s, &s->cursor, usable);
     if (s->program && usable) glDeleteProgram(s->program);
     if (s->native.ready && (!usable || glGetError() != GL_NO_ERROR)) ok = 0;
-    fprintf(s->log, "native-presenter close frames=%" PRIu64 " success=%d\n", out->frames, ok);
+    fprintf(s->log, "native-presenter close frames=%" PRIu64 " success=%d"
+        " resource_frames=%" PRIu64 " cursor_frames=%" PRIu64 " clear_frames=%" PRIu64 "\n",
+        out->frames, ok, out->resource_frames, out->cursor_frames, out->clear_frames);
     p1_native_output_device_close(&s->native);
     free(s);
     out->state = NULL; out->display = NULL; out->sink = (SkrVirglPresenter){0};

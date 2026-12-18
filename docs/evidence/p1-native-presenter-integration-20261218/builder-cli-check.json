@@ -1,0 +1,16 @@
+{
+  "syntax_files": [
+    "tools/p1/build_integrated_native_runtime_v2.py",
+    "tools/p1/native_source_archive.py",
+    "tools/p1/export_integrated_native_sources.py",
+    "tests/native_source_archive.py"
+  ],
+  "cli_defaults": {
+    "cpu_profile": "conservative",
+    "native_cache": "direct",
+    "native_source_archive": null
+  },
+  "combined_explicit_options_accepted": true,
+  "build_dependencies_accessed": false,
+  "physical_execution": false
+}

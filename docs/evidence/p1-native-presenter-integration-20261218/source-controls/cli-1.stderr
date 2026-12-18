@@ -1,0 +1,14 @@
+usage: build_integrated_native_runtime_v2.py [-h] --source SOURCE --commit
+                                             COMMIT --tree TREE
+                                             --source-bundle SOURCE_BUNDLE
+                                             --source-bundle-sha256
+                                             SOURCE_BUNDLE_SHA256
+                                             [--native-source-archive NATIVE_SOURCE_ARCHIVE]
+                                             [--native-source-sha256 NATIVE_SOURCE_SHA256]
+                                             --output-dir OUTPUT_DIR
+                                             [--compressed-base COMPRESSED_BASE]
+                                             [--compressed-original-sha256 COMPRESSED_ORIGINAL_SHA256]
+                                             [--package]
+                                             [--cpu-profile {conservative,experimental-amd64-v1}]
+                                             [--native-cache {direct,two-way}]
+build_integrated_native_runtime_v2.py: error: --native-source-archive and --native-source-sha256 must be supplied together

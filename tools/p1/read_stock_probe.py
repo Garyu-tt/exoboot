@@ -2,11 +2,13 @@
 """Bounded read-only tails from the existing USB link, preserving each snapshot."""
 import argparse,datetime,hashlib,json,re,urllib.request
 from pathlib import Path
-p=argparse.ArgumentParser();p.add_argument('--output-root',type=Path,required=True);a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--output-root',type=Path,required=True)
+p.add_argument('--port',type=int,default=26366);a=p.parse_args()
+if not 1024 <= a.port <= 65535:p.error('--port must be an unprivileged TCP port')
 now=datetime.datetime.now(datetime.timezone.utc);out=a.output_root/now.strftime('%Y%m%dT%H%M%S.%fZ');out.mkdir(parents=True,exist_ok=False)
 opener=urllib.request.build_opener(urllib.request.ProxyHandler({}));meta={};texts={}
 for name,limit in [('runner.log',65536),('serial.log',16384),('memory-samples.tsv',4096),('start.utc',256),('admission.json',4096)]:
- url='http://172.31.0.2:26366/'+name
+ url='http://172.31.0.2:'+str(a.port)+'/'+name
  with opener.open(urllib.request.Request(url,method='HEAD'),timeout=10) as h:length=int(h.headers['Content-Length'])
  if not 0 < length <= 67108864:raise ValueError('unexpected source length '+name)
  req=urllib.request.Request(url,headers={'Range':'bytes='+str(max(0,length-limit))+'-'+str(length-1)})

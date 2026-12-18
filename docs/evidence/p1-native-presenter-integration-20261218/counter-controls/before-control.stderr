@@ -1,0 +1,4 @@
+missing diagnostic: resource=0 cursor=0 readback=1 kind=clear cause=reset resource_frames=0 cursor_frames=0 clear_frames=1
+actual log:
+native-presenter frame=1 producer=1 consumer=1 resource=0 cursor=0 readback=1
+native-presenter close frames=1 success=1
