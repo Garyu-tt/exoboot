@@ -91,3 +91,25 @@ Root reviews and transfers the launcher/gate, runs live prestage, then stages
 the measured remaining inputs. Runtime hashes are filled before launch. The
 script itself performs no transfer and changes no host USB/network settings.
 No desktop or successful guest boot is claimed by this preparation.
+
+## Observed input devices
+
+Read-only physical command0057 showed touchscreen at event3 and Nintendo
+Switch Lite Gamepad at event6. The actual S32 launch candidate passes both
+through the existing native evdev/VirtIO-input implementation, with explicit
+sysfs name and character-device checks before launch. This is connection
+preparation, not evidence that KDE input has worked. The earlier unpinned
+prestage launcher remains preserved unchanged on the console.
+
+## Frozen runtime candidate
+
+The full ARM64 runtime completed with72 recorded build/unit actions. Source
+9ace70f9b95ead2a92737a22553479ff3855102e, tree489fbd9debc4ce680751f55ba5e2df3a1c1bd89a.
+Actual receipt and exact runtime/manifest/sums pins are committed alongside.
+The profile is explicitly experimental-amd64-v1, release qualification false.
+
+Measured archive6553039 bytes plus24 extracted regular files8682952 bytes
+(including source.bundle5335579) totals15235991 bytes. Expanded initrd38792704
+plus these files totals54028695 bytes, below83886080-byte staging allowance
+by29857385 bytes before small launcher/receipt/metadata additions. The final
+live memory gate remains mandatory; no current guest-boot result is implied.

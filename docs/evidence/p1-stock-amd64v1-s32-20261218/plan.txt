@@ -24,4 +24,8 @@ native
 --disk-cow-limit-mib=128
 --gpu-virgl=gl
 --gpu-output=720x1280:90
+--input-evdev
+/dev/input/event3
+--input-evdev
+/dev/input/event6
 --cmdline=console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 root=UUID=8f40a6a7-43c6-40df-8fe1-000000000002 ro rootwait systemd.unit=graphical.target nolapic noapic acpi=off hpet=disable

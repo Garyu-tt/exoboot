@@ -27,9 +27,9 @@ LEGACY_INPUTS=$P/s30/native-runtime-v1-inputs.sha256
 BOOT=6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
 # Root replaces these three explicit placeholders from the exact qualified
 # experimental runtime bundle. inputs_ready refuses them until then.
-RUNTIME_SHA=__PIN_S32_RUNTIME_SHA256__
-MANIFEST_SHA=__PIN_S32_MANIFEST_SHA256__
-SUMS_SHA=__PIN_S32_SUMS_SHA256__
+RUNTIME_SHA=559fc83d9e4d0aeb64856e11311853e2cb752e97f4e71f282307b48d61f2b8a6
+MANIFEST_SHA=717f174e4f3e65ebba9bd5464e780e9a7132ed3967aba3bc9521585c254fd352
+SUMS_SHA=d4c1d05cb27b0c5706e7f07d0d54e00192ca6b5ed80e4841e556991e0c64b3e2
 GATE_SHA=c297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1a449
 BASE_SHA=91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f
 INITRD_SHA=fa8616079b7f71ac7bbe011c8a169395a29a215497d177f749bb4de404a05874
@@ -93,6 +93,11 @@ base_ready() {
     [ "$((0$file_mode & 0222))" -eq 0 ]
 }
 inputs_ready() {
+    # Observed physical Switch Lite inputs. Refuse renumbering rather than
+    # silently binding a power key, audio switch or unrelated device.
+    [ -c /dev/input/event3 ] && [ -c /dev/input/event6 ] &&
+        [ "$(value /sys/class/input/event3/device/name)" = touchscreen ] &&
+        [ "$(value /sys/class/input/event6/device/name)" = 'Nintendo Switch Lite Gamepad' ] || return 1
     for seal in "$RUNTIME_SHA" "$MANIFEST_SHA" "$SUMS_SHA"; do hex64 "$seal" || return 1; done
     canonical "$G" && canonical "$G/bin" && canonical "$G/lib" || return 1
     regular "$R" && [ -x "$R" ] && [ "$(sha "$R")" = "$RUNTIME_SHA" ] || return 1
@@ -169,6 +174,7 @@ runner() {
         --rng-seed-host --runtime-stats --code-fingerprint --net-user \
         "--disk-zstd=$BASE" "--disk-cow=$COW" --disk-cow-limit-mib=128 \
         --gpu-virgl=gl --gpu-output=720x1280:90 \
+        --input-evdev /dev/input/event3 --input-evdev /dev/input/event6 \
         --cmdline='console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 root=UUID=8f40a6a7-43c6-40df-8fe1-000000000002 ro rootwait systemd.unit=graphical.target nolapic noapic acpi=off hpet=disable'
     if [ "$mode" = plan ]; then printf '%s\n' "$@"; return; fi
     printf '%s\0' "$@" > "$S/argv.nul"
