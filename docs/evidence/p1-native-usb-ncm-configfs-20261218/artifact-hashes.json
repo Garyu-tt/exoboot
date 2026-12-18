@@ -1,0 +1,33 @@
+{
+  "schema": "p1-ncm-configfs-artifacts-v1",
+  "files": {
+    "README.md": {
+      "bytes": 5230,
+      "sha256": "43f7e22965cd4237835523b7ee4b4d7c8269f4e16f45c45086abec37da777cf2"
+    },
+    "negative-control.json": {
+      "bytes": 1007,
+      "sha256": "0277abb2c9c0c56cd01344da70860998a2eb15fb5f73a46a516c6a55841135af"
+    },
+    "offline-controls.tar.gz": {
+      "bytes": 279615,
+      "sha256": "0ee8c5126d0e765433fac4e9e274fd76a5715e4b903c49a573d26ff4c489a148"
+    },
+    "offline-result.json": {
+      "bytes": 2545,
+      "sha256": "d5fb95c28e490e634422fcc58194e521c67492f029639393a33363e45fe3bd99"
+    },
+    "physical-inventory-analysis.json": {
+      "bytes": 4416,
+      "sha256": "534e3fefc479b9c28c8a9260f17e545c540945ed937bcf05f0f792d4f8611d50"
+    },
+    "physical-refusal.txt": {
+      "bytes": 4788,
+      "sha256": "8502e51c357e6fb2f3c7085a01ce5e6cfb8e6a1b96d6003a8ba4a2614147fdd6"
+    },
+    "primary-sources.json": {
+      "bytes": 1350,
+      "sha256": "d51303087a57316b13095327d23c6a1baebd12d291e81bc928d6972bdb0a9af4"
+    }
+  }
+}

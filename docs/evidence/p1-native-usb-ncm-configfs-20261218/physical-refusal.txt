@@ -1,0 +1,98 @@
+/p0/busybox sh /run/p0/native-usb-ncm-proshka.sh start /run/p0/us
+b-ncm-06ddae05fa6e40598f9ba3a2aa059534 1a5988ef97e26142d0fafe907727c515051347f62
+181c76ef701ecd236773843 02:31:12:18:00:02 02:31:12:18:00:01 600; printf '__NCM_S
+TART_V2__ raw=%s\n' $?
+NCM refused: changed_snapshot_or_sample
+__NCM_START_V2__ raw=2
+HOST-ARM64-p0# [6nB=/p0/busybox; $B cat /run/p0/usb-ncm-06ddae05fa6e40598f9ba3a2aa0
+59534/seal-check.log; $B ls -l /run/p0/usb-ncm-06ddae05fa6e40598f9ba3a2aa059534;
+ printf '__NCM_REFUSAL_DIAG__\n'
+guard.sh: OK
+owner.boot: OK
+owner.pid: OK
+owner.start: OK
+owner.stat: OK
+captured.uptime: OK
+gadget.before.tsv: OK
+before.udc: OK
+sample-status.sha: OK
+sample-argv.sha: OK
+total 108
+-rw-------    1 0        0              340 Dec 18 14:11 before.mounts
+-rw-------    1 0        0              705 Dec 18 14:11 before.net-list
+-rw-------    1 0        0               14 Dec 18 14:11 before.udc
+-rw-------    1 0        0               11 Dec 18 14:11 before.udc-state
+-rw-------    1 0        0               19 Dec 18 14:11 before.uptime
+-rw-------    1 0        0                6 Dec 18 14:11 captured.uptime
+-rw-------    1 0        0               15 Dec 18 14:11 events.log
+-rw-------    1 0        0             1177 Dec 18 14:11 gadget.before.tsv
+-rw-------    1 0        0             1177 Dec 18 14:11 gadget.check.tsv
+-rw-------    1 0        0            21215 Dec 18 14:11 guard.sh
+-rw-------    1 0        0               37 Dec 18 14:11 owner.boot
+-rw-------    1 0        0                5 Dec 18 14:11 owner.pid
+-rw-------    1 0        0                8 Dec 18 14:11 owner.start
+-rw-------    1 0        0              302 Dec 18 14:11 owner.stat
+-rw-------    1 0        0               65 Dec 18 14:11 sample-argv.sha
+-rw-------    1 0        0               65 Dec 18 14:11 sample-status.sha
+-rw-------    1 0        0              172 Dec 18 14:11 seal-check.log
+-rw-------    1 0        0              792 Dec 18 14:11 snapshot.manifest
+-rw-------    1 0        0                9 Dec 18 14:11 state
+-rw-------    1 0        0             1673 Dec 18 14:11 tree.tmp
+-rw-------    1 0        0                5 Dec 18 14:11 value.5266
+-rw-------    1 0        0               20 Dec 18 14:11 value.5630
+__NCM_REFUSAL_DIAG__
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/usb-ncm-06ddae05fa6e40598f9ba3a2aa059534
+; $B diff -u "$D/gadget.before.tsv" "$D/gadget.check.tsv"; printf '__NCM_DIFF__ 
+raw=%s\n' $?; $B cat /sys/kernel/config/usb_gadget/exoboot-p0/UDC
+--- /run/p0/usb-ncm-06ddae05fa6e40598f9ba3a2aa059534/gadget.before.tsv
++++ /run/p0/usb-ncm-06ddae05fa6e40598f9ba3a2aa059534/gadget.check.tsv
+@@ -1,28 +1,28 @@
+-file	bDeviceClass	15:19102	307865660a
+-file	bDeviceProtocol	15:19757	307830310a
+-file	bDeviceSubClass	15:20526	307830320a
+-file	bMaxPacketSize0	15:19768	307834300a
+-file	bcdDevice	15:19774	3078303030320a
+-file	bcdUSB	15:20537	3078303231300a
++file	bDeviceClass	15:19357	307865660a
++file	bDeviceProtocol	15:19365	307830310a
++file	bDeviceSubClass	15:19372	307830320a
++file	bMaxPacketSize0	15:20739	307834300a
++file	bcdDevice	15:20745	3078303030320a
++file	bcdUSB	15:21530	3078303231300a
+ dir	configs	15:9913
+ dir	configs/c.2	15:9920
+-file	configs/c.2/MaxPower	15:18241	3530300a
++file	configs/c.2/MaxPower	15:20764	3530300a
+ link	configs/c.2/acm.GS0	15:1358	../../../../usb_gadget/exoboot-p0/functions/acm.GS0
+-file	configs/c.2/bmAttributes	15:20551	307838300a
++file	configs/c.2/bmAttributes	15:19395	307838300a
+ dir	configs/c.2/strings	15:9921
+ dir	configs/c.2/strings/0x409	15:9926
+-file	configs/c.2/strings/0x409/configuration	15:19797	41434d0a
++file	configs/c.2/strings/0x409/configuration	15:21550	41434d0a
+ dir	functions	15:9912
+ dir	functions/acm.GS0	15:9923
+-file	functions/acm.GS0/port_num	15:18261	300a
+-file	idProduct	15:19158	3078373032300a
+-file	idVendor	15:18270	3078303935350a
++file	functions/acm.GS0/port_num	15:21559	300a
++file	idProduct	15:19412	3078373032300a
++file	idVendor	15:19421	3078303935350a
+ dir	os_desc	15:9915
+-file	os_desc/b_vendor_code	15:19173	30
+-file	os_desc/qw_sign	15:19823	0000000000000000000000000000
+-file	os_desc/use	15:19182	30
++file	os_desc/b_vendor_code	15:19432	30
++file	os_desc/qw_sign	15:20808	0000000000000000000000000000
++file	os_desc/use	15:21583	30
+ dir	strings	15:9914
+ dir	strings/0x409	15:3250
+-file	strings/0x409/manufacturer	15:20596	45786f626f6f740a
+-file	strings/0x409/product	15:19195	45786f626f6f742050302052414d20686f73740a
+-file	strings/0x409/serialnumber	15:19199	4e58562d32383839464533452d3246464130450a
++file	strings/0x409/manufacturer	15:19444	45786f626f6f740a
++file	strings/0x409/product	15:19452	45786f626f6f742050302052414d20686f73740a
++file	strings/0x409/serialnumber	15:20046	4e58562d32383839464533452d3246464130450a
+__NCM_DIFF__ raw=1
+700d0000.xudc
+HOST-ARM64-p0# [6n

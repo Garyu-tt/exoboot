@@ -217,8 +217,8 @@ class Fixture:
             data[str(p.relative_to(self.g))] = [info.st_dev, info.st_ino, *value]
         return data
 
-    def restored(self):
-        assert self.tree() == self.original, (self.name, "original config or identity changed")
+    def restored(self, expected=None):
+        assert self.tree() == (self.original if expected is None else expected), (self.name, "original config or identity changed")
         assert not (self.r / "run/p0/usb-ncm-active").exists()
         for mutation in self.mutation_log():
             assert mutation["path"] in {"UDC", "functions/ncm.p1", "functions/ncm.p1/dev_addr", "functions/ncm.p1/host_addr", "configs/c.2/ncm.p1"}, mutation
@@ -314,6 +314,88 @@ def main():
         assert f.run("start", f.d, f.digest, DEV, HOST, 4).returncode != 0
         assert not f.mutation_log()
     case("descriptor-recheck", changed_descriptor)
+
+    def churn_attributes(f, generation):
+        before = f.tree()
+        retired = f.r / f"retired-attributes-{generation}"
+        names = [name for name, row in f.original.items()
+                 if row[2] == "file" and name != "UDC"]
+        assert len(names) == 18
+        for name in names:
+            path = f.g / name
+            data = path.read_bytes()
+            old = retired / name
+            old.parent.mkdir(parents=True, exist_ok=True)
+            # Keep the old inode allocated, so replacement cannot reuse it.
+            path.rename(old)
+            path.write_bytes(data)
+        after = f.tree()
+        for name, row in before.items():
+            if name in names:
+                assert after[name][0] == row[0] and after[name][1] != row[1]
+                assert after[name][2:] == row[2:]
+            else:
+                assert after[name] == row
+
+    def attribute_inode_churn(f):
+        f.capture()
+        churn_attributes(f, "before-start")
+        f.start_guard(12)
+        f.wait({"waiting-for-host"})
+        churn_attributes(f, "before-rollback")
+        current = f.tree()
+        expected = {name: current[name] for name in f.original}
+        os.kill(int((f.d / "worker.pid").read_text()), signal.SIGTERM)
+        assert f.wait({"rolled-back", "rollback-failed"}) == "rolled-back"
+        f.restored(expected)
+    case("attribute-inode-churn-start-and-rollback", attribute_inode_churn)
+
+    def replace_owned_identity(f, kind):
+        if kind == "directory":
+            path = f.g / "functions/acm.GS0"
+            old = f.r / "retired-acm"
+            path.rename(old)
+            path.mkdir()
+            (path / "port_num").write_bytes((old / "port_num").read_bytes())
+        else:
+            path = f.g / "configs/c.2/acm.GS0"
+            target = path.readlink()
+            path.rename(f.r / "retired-acm-link")
+            path.symlink_to(target)
+        assert path.lstat().st_ino != f.original[str(path.relative_to(f.g))][1]
+
+    for kind in ("directory", "link"):
+        def replaced_before_start(f, kind=kind):
+            f.capture()
+            replace_owned_identity(f, kind)
+            before = f.tree()
+            cp = f.run("start", f.d, f.digest, DEV, HOST, 4)
+            assert cp.returncode != 0 and b"changed_snapshot_or_sample" in cp.stderr
+            assert not f.mutation_log() and f.tree() == before
+        case(f"replaced-acm-{kind}-before-start", replaced_before_start)
+
+        def replaced_before_restore(f, kind=kind):
+            f.capture(); f.start_guard(12); f.wait({"waiting-for-host"})
+            replace_owned_identity(f, kind)
+            before, mutations = f.tree(), f.mutation_log()
+            os.kill(int((f.d / "worker.pid").read_text()), signal.SIGTERM)
+            assert f.wait({"rolled-back", "rollback-failed"}) == "rollback-failed"
+            assert f.tree() == before and f.mutation_log() == mutations
+            assert (f.g / "UDC").read_text() == "700d0000.xudc\n"
+            assert (f.r / "run/p0/usb-ncm-active").is_dir()
+        case(f"replaced-acm-{kind}-before-rollback", replaced_before_restore)
+
+    def attribute_symlink(f):
+        f.capture()
+        path = f.g / "bcdDevice"
+        old = f.r / "retired-attribute"
+        path.rename(old)
+        path.symlink_to(old)
+        assert path.read_bytes() == old.read_bytes()
+        cp = f.run("start", f.d, f.digest, DEV, HOST, 4)
+        assert cp.returncode != 0 and b"changed_snapshot_or_sample" in cp.stderr
+        assert not f.mutation_log()
+    case("attribute-symlink-refused", attribute_symlink)
 
     def invalid_requests(f):
         f.capture()

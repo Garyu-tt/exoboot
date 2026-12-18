@@ -22,7 +22,7 @@ The helper is deliberately specific to the accepted RAM host and S30 receipt:
 | Completed guest | `sample-30/raw-status` is a regular bounded decimal status file; `runner-pid` agrees; that PID and every other recorded sample PID are absent from `/proc`. A nonzero final status is allowed and is not relabelled as a pass. |
 | Historical identity | Supply the exact original `/proc/PID/stat` captured while S30 ran, its SHA256 and original starttime. A currently running unrelated process is never used to reconstruct it. |
 | Existing gadget | Exactly `exoboot-p0`, bound to `700d0000.xudc`, with the original ACM function and link in `configs/c.2`; NVIDIA `0955:7020`, original composite descriptors, configuration and strings. Unknown or absent nodes are rejected. |
-| Inventory | Every original directory/file inode, file value and literal ACM symlink target is recorded and rechecked. Only the new `functions/ncm.p1` and `configs/c.2/ncm.p1` are admitted. |
+| Inventory | Original directories and the ACM symlink retain their device/inode identity and the link retains its literal target. Each ConfigFS attribute retains its regular-file type, path, device and exact bytes; its unpinned inode may change on lookup. Only the new `functions/ncm.p1` and `configs/c.2/ncm.p1` are admitted. |
 | Fresh operation | New 32-hex-nonce attempt directory, SHA-sealed snapshot at most 300 seconds old, no active guard, single-use start. |
 | Addresses and deadline | Two different locally administered unicast MACs, lower-case colon notation; deadline 15–600 seconds. |
 
@@ -180,6 +180,20 @@ All three fail against the transferred earlier helper and pass with this
 revision. `docs/evidence/p1-native-usb-ncm-20261218/` records the exact source
 hashes, results and negative-control evidence. CI executes only these offline
 controls, never a physical USB or network action.
+
+The first physical preflight was refused before USB mutation because ConfigFS
+recreated attribute inodes between capture and start. All 18 inventoried
+attributes kept their exact bytes and device; all nine directories and the ACM
+link kept their identity. The corrected inventory compares attributes by
+type/path/device/value and keeps directory and link ownership strict. New
+controls exercise attribute inode churn before start and rollback, same-value
+ACM directory/link replacement at both gates, and attribute symlink refusal.
+The physical refusal and revision evidence are recorded in
+`docs/evidence/p1-native-usb-ncm-configfs-20261218/`.
+
+Use a new RAM helper path and a fresh capture for this revision. An earlier
+attempt's sealed `guard.sh` and inventory remain immutable evidence and cannot
+be upgraded in place.
 
 ## Upstream interfaces
 

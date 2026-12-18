@@ -1,0 +1,195 @@
+{
+  "schema": "p1-ncm-physical-inventory-analysis-v1",
+  "source": "physical-refusal.txt",
+  "source_sha256": "8502e51c357e6fb2f3c7085a01ce5e6cfb8e6a1b96d6003a8ba4a2614147fdd6",
+  "observed_start_exit": 2,
+  "reason": "changed_snapshot_or_sample",
+  "seal_ok_count": 10,
+  "attribute_changes": [
+    {
+      "path": "bDeviceClass",
+      "device": "15",
+      "before_inode": "19102",
+      "after_inode": "19357",
+      "value_hex": "307865660a"
+    },
+    {
+      "path": "bDeviceProtocol",
+      "device": "15",
+      "before_inode": "19757",
+      "after_inode": "19365",
+      "value_hex": "307830310a"
+    },
+    {
+      "path": "bDeviceSubClass",
+      "device": "15",
+      "before_inode": "20526",
+      "after_inode": "19372",
+      "value_hex": "307830320a"
+    },
+    {
+      "path": "bMaxPacketSize0",
+      "device": "15",
+      "before_inode": "19768",
+      "after_inode": "20739",
+      "value_hex": "307834300a"
+    },
+    {
+      "path": "bcdDevice",
+      "device": "15",
+      "before_inode": "19774",
+      "after_inode": "20745",
+      "value_hex": "3078303030320a"
+    },
+    {
+      "path": "bcdUSB",
+      "device": "15",
+      "before_inode": "20537",
+      "after_inode": "21530",
+      "value_hex": "3078303231300a"
+    },
+    {
+      "path": "configs/c.2/MaxPower",
+      "device": "15",
+      "before_inode": "18241",
+      "after_inode": "20764",
+      "value_hex": "3530300a"
+    },
+    {
+      "path": "configs/c.2/bmAttributes",
+      "device": "15",
+      "before_inode": "20551",
+      "after_inode": "19395",
+      "value_hex": "307838300a"
+    },
+    {
+      "path": "configs/c.2/strings/0x409/configuration",
+      "device": "15",
+      "before_inode": "19797",
+      "after_inode": "21550",
+      "value_hex": "41434d0a"
+    },
+    {
+      "path": "functions/acm.GS0/port_num",
+      "device": "15",
+      "before_inode": "18261",
+      "after_inode": "21559",
+      "value_hex": "300a"
+    },
+    {
+      "path": "idProduct",
+      "device": "15",
+      "before_inode": "19158",
+      "after_inode": "19412",
+      "value_hex": "3078373032300a"
+    },
+    {
+      "path": "idVendor",
+      "device": "15",
+      "before_inode": "18270",
+      "after_inode": "19421",
+      "value_hex": "3078303935350a"
+    },
+    {
+      "path": "os_desc/b_vendor_code",
+      "device": "15",
+      "before_inode": "19173",
+      "after_inode": "19432",
+      "value_hex": "30"
+    },
+    {
+      "path": "os_desc/qw_sign",
+      "device": "15",
+      "before_inode": "19823",
+      "after_inode": "20808",
+      "value_hex": "0000000000000000000000000000"
+    },
+    {
+      "path": "os_desc/use",
+      "device": "15",
+      "before_inode": "19182",
+      "after_inode": "21583",
+      "value_hex": "30"
+    },
+    {
+      "path": "strings/0x409/manufacturer",
+      "device": "15",
+      "before_inode": "20596",
+      "after_inode": "19444",
+      "value_hex": "45786f626f6f740a"
+    },
+    {
+      "path": "strings/0x409/product",
+      "device": "15",
+      "before_inode": "19195",
+      "after_inode": "19452",
+      "value_hex": "45786f626f6f742050302052414d20686f73740a"
+    },
+    {
+      "path": "strings/0x409/serialnumber",
+      "device": "15",
+      "before_inode": "19199",
+      "after_inode": "20046",
+      "value_hex": "4e58562d32383839464533452d3246464130450a"
+    }
+  ],
+  "unchanged_directories": [
+    [
+      "dir",
+      "configs",
+      "15:9913"
+    ],
+    [
+      "dir",
+      "configs/c.2",
+      "15:9920"
+    ],
+    [
+      "dir",
+      "configs/c.2/strings",
+      "15:9921"
+    ],
+    [
+      "dir",
+      "configs/c.2/strings/0x409",
+      "15:9926"
+    ],
+    [
+      "dir",
+      "functions",
+      "15:9912"
+    ],
+    [
+      "dir",
+      "functions/acm.GS0",
+      "15:9923"
+    ],
+    [
+      "dir",
+      "os_desc",
+      "15:9915"
+    ],
+    [
+      "dir",
+      "strings",
+      "15:9914"
+    ],
+    [
+      "dir",
+      "strings/0x409",
+      "15:3250"
+    ]
+  ],
+  "unchanged_links": [
+    [
+      "link",
+      "configs/c.2/acm.GS0",
+      "15:1358",
+      "../../../../usb_gadget/exoboot-p0/functions/acm.GS0"
+    ]
+  ],
+  "udc_after_refusal": "700d0000.xudc",
+  "udc_inventory_policy": "Excluded from 28-row inventory; value checked separately because UDC is intentionally written by apply/rollback.",
+  "usb_mutation_observed": false,
+  "qualification": "This is a before-mutation physical refusal; no NCM enumeration or network claim."
+}

@@ -77,8 +77,10 @@ directory() {
     [ ! -L "$D" ] || die symlink_attempt
 }
 
-# All initial objects are preserved, including directory/file identities and
-# literal ACM-link text. UDC is checked separately because it is the sole old
+# ConfigFS attribute inodes are unpinned and can change on lookup while their
+# parent object and value remain unchanged. Preserve attribute type/path/device
+# and exact bytes; directories and the ACM link still require device:inode and
+# literal link text. UDC is checked separately because it is the sole old
 # attribute deliberately written. Unknown nodes/functions/configurations fail.
 inventory() {
     out=$1
@@ -100,7 +102,7 @@ inventory() {
             idVendor|idProduct|bcdDevice|bcdUSB|bMaxPacketSize0|bDeviceClass|bDeviceSubClass|bDeviceProtocol|os_desc/use|os_desc/qw_sign|os_desc/b_vendor_code|configs/c.2/MaxPower|configs/c.2/bmAttributes|configs/c.2/strings/0x409/configuration|strings/0x409/serialnumber|strings/0x409/manufacturer|strings/0x409/product|functions/acm.GS0/port_num)
                 value "$path" > /dev/null || return 1
                 bytes=$("$B" od -An -v -tx1 "$D/value.$$" | "$B" tr -d ' \n') || return 1
-                printf 'file\t%s\t%s\t%s\n' "$rel" "$("$B" stat -c %d:%i "$path")" "$bytes" >> "$out";;
+                printf 'file\t%s\t%s\t%s\n' "$rel" "$("$B" stat -c %d "$path")" "$bytes" >> "$out";;
             *) printf 'Unexpected configfs node: %s\n' "$rel" >&2; return 1;;
         esac
     done < "$D/tree.tmp"

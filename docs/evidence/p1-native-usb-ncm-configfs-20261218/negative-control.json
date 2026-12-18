@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "tools/p1/test-native-usb-ncm.py",
+    "--script",
+    "/workspace/scratch/36b210e80f6e/ncm-configfs-attribute-evidence/previous-helper.sh",
+    "--output",
+    "/workspace/scratch/36b210e80f6e/ncm-configfs-attribute-evidence/previous-negative",
+    "--case",
+    "attribute-inode-churn-start-and-rollback"
+  ],
+  "exit_code": 1,
+  "seconds": 0.8664811920000375,
+  "expected": "previous helper refuses unchanged ConfigFS attributes before start",
+  "output": "/workspace/scratch/36b210e80f6e/ncm-configfs-attribute-evidence/previous-negative",
+  "previous_script_sha256": "cac67ac31012bc0c7b82951c6947f1859ea2d7659026c80136bcd4a408a65e5a",
+  "test_sha256": "bf2a1c9a12c5cddaabf0334cd81f9e765deaf9549f9a48bcc13977db04455259",
+  "mutation_count": 0,
+  "assertion": "start_guard expected success after unchanged attribute values; previous helper returned raw2 changed_snapshot_or_sample",
+  "stderr_sha256": "746893a40b76c67313e5582b0bce0ddb0dbf65f5c6691055da6646df0558e716"
+}
