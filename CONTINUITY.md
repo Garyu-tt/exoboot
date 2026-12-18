@@ -11,14 +11,14 @@ scope; it does not convert an old build or diagnostic into physical evidence.
 
 ## Current P0 direction
 
-**Latest physical checkpoint: S20, 18 December.** The same Switch Lite RAM host
-remains in use. Reviewed combined local Skrillex `a11e65a` (published metadata
-variant `88b11671`, identical tree `3a55fd4b`) contains core `e7623b6` plus final
-GPR telemetry. It passes S19's byte-broadcast boundary and stops at MOVDQA,
-RIP `0x47b99f`, bytes `660f6f05096f1200`. The actual static runner is 926,640
-bytes, SHA256 `8eabe7ded1f9225c45d5507dc7e9efcc8540ec4a436484730e6509f161d5b094`.
-S20 returns raw 3 after 121,356,773 retirements / 29,283 calls, 164.23 seconds.
-All 16 final GPRs are now captured in runner.log. The sixteen-byte staging
+**Latest physical checkpoint: S21, 18 December.** The same Switch Lite RAM host
+remains in use. Reviewed local Skrillex `e4d1e19` (published metadata variant
+`be6c5cb8`, identical tree `7b8b79fc`) passes S20's MOVDQA load and stops at
+MOVUPS load, RIP `0x41619d`, bytes `0f1006`. The actual static runner is 926,640
+bytes, SHA256 `df83d119a90cac73fef6417ce0e3ecbafb776ef55dc25616c3d92cd17a2ed661`.
+S21 returns raw 3 after 121,362,601 retirements / 29,283 calls, 163.60 seconds.
+All 16 final GPRs are captured in runner.log; actual RDX is 64 and RSI is
+`0x5e5660`. The sixteen-byte staging
 capacity correction from S19 is retained; descriptor transfers stay ten bytes.
 Prior sample traces remain unchanged observations, not proof of full SSE correctness.
 Guest serial remains identical through `Run /init as init process`; init-body,
@@ -30,8 +30,8 @@ contains readable guest kernel text through `Run /init as init process`, with
 the first corrupted serial export is preserved as a failed transfer. This is
 S17 output captured before S18, not a new guest boot or init-body result.
 The guarded VT helper has source approval and was not needed for this action.
-Continue from the observed aligned MOVDQA memory load and current RAM
-host, without rerunning
+Continue from the observed MOVUPS memory load and copy path with RDX equal to
+64 on the current RAM host, without rerunning
 earlier samples or deploying the pending v2 host image merely for transport.
 Exact evidence and commit mapping are in the [P0 report](docs/P0-PHYSICAL-LINUX-20261217.md).
 

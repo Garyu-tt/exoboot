@@ -57,3 +57,6 @@ movdqu19-*.txt -text -whitespace
 launch20.sh -text -whitespace
 memset20-*.log -text -whitespace
 memset20-*.txt -text -whitespace
+launch21.sh -text -whitespace
+movdqa21-*.log -text -whitespace
+movdqa21-*.txt -text -whitespace

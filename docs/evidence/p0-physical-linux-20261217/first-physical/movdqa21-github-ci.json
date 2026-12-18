@@ -1,0 +1,48 @@
+{
+  "schema": "skrillex.p0.github-ci.v1",
+  "repository": "Garyu-tt/skrillex",
+  "head_sha": "be6c5cb8d427d962721b772f6e8e3d75f9307afe",
+  "local_source_sha": "e4d1e19e37df77f501d615cb795ee9dd4d0c847a",
+  "tree": "7b8b79fccba415ee0175eaa6ccc8718739d3b374",
+  "api_total_count": 3,
+  "observed_run_count": 3,
+  "complete_collection": true,
+  "all_success": true,
+  "physical_execution_claim": false,
+  "qualification": "Exact published head workflow runs; host CI is distinct from physical Switch S21. Native build provenance remains the reviewed local commit.",
+  "runs": [
+    {
+      "id": 50204582755,
+      "name": "P0 Linux input packaging",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "be6c5cb8d427d962721b772f6e8e3d75f9307afe",
+      "created_at": "2026-12-18T01:51:11Z",
+      "updated_at": "2026-12-18T01:51:26Z",
+      "url": "https://github.com/Garyu-tt/skrillex/actions/runs/50204582755"
+    },
+    {
+      "id": 50204582783,
+      "name": "Skrillex factory evidence intake",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "be6c5cb8d427d962721b772f6e8e3d75f9307afe",
+      "created_at": "2026-12-18T01:51:11Z",
+      "updated_at": "2026-12-18T01:51:18Z",
+      "url": "https://github.com/Garyu-tt/skrillex/actions/runs/50204582783"
+    },
+    {
+      "id": 50204576874,
+      "name": "Skrillex factory evidence intake",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "be6c5cb8d427d962721b772f6e8e3d75f9307afe",
+      "created_at": "2026-12-18T01:51:08Z",
+      "updated_at": "2026-12-18T01:51:17Z",
+      "url": "https://github.com/Garyu-tt/skrillex/actions/runs/50204576874"
+    }
+  ]
+}

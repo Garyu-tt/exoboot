@@ -5,9 +5,9 @@
 The physical Nintendo Switch Lite has booted the recovered **ARM64 Linux
 4.9.140-l4t** RAM host through the existing Exoboot/L4T launch path. Its USB ACM
 host shell answered commands, verified the packaged inputs, and ran the actual
-Skrillex on AArch64 against an x86-64 Linux guest. Twenty bounded physical samples
+Skrillex on AArch64 against an x86-64 Linux guest. Twenty-one bounded physical samples
 are preserved, including a preconfigured 600-second native timeout, three
-supported-runner comparisons, and fourteen minimal-kernel diagnostics. The
+supported-runner comparisons, and fifteen minimal-kernel diagnostics. The
 second reached 8,000,000 retired guest
 instructions and emitted the guest kernel message
 `KASLR disabled: 'nokaslr' on cmdline.`
@@ -19,8 +19,8 @@ x86-64 guest shell remain unverified.**
 separate bare-metal receiver or clear its memory, DMA, CPU/reset, and launch
 admission requirements.
 
-Latest sample 20 passes the prior byte-broadcast sequence and stops at a
-MOVDQA memory load in BusyBox startup. Separately, resuming the
+Latest sample 21 passes the prior MOVDQA load and stops at a MOVUPS memory
+load in BusyBox startup, with actual RDX `64` captured. Separately, resuming the
 physical host's
 framebuffer produces readable pixels containing actual S17 guest kernel text
 through `Run /init as init process`. These are distinct advances; neither
@@ -157,7 +157,7 @@ to reduce diagnostic cold-start cost; sample 07 records its distinct result belo
 The Ubuntu kernel identified by `fc6f2a37...` remains the unchanged primary
 compatibility target and has not completed boot.
 
-## Minimal-kernel diagnostics, samples 07–20
+## Minimal-kernel diagnostics, samples 07–21
 
 Sample 07 uses a separately built **Debian Linux 6.12.117-1** diagnostic kernel,
 1,168,384 bytes, SHA256
@@ -910,6 +910,53 @@ preserve the actual run; the FIFO remains metadata only. The cumulative
 capture extends S19 byte for byte. Continue with the aligned MOVDQA-load
 boundary on the same physical RAM host.
 
+### Sample 21: MOVDQA passed, then MOVUPS load with actual RDX 64
+
+This run uses reviewed local source
+`e4d1e19e37df77f501d615cb795ee9dd4d0c847a`, tree
+`7b8b79fccba415ee0175eaa6ccc8718739d3b374`, adding the observed aligned
+MOVDQA memory load and retaining the final-register telemetry. The
+[build receipt](evidence/p0-physical-linux-20261217/first-physical/movdqa21-build-receipt.json)
+identifies a 926,640-byte static AArch64 ELF, SHA256
+`df83d119a90cac73fef6417ce0e3ecbafb776ef55dc25616c3d92cd17a2ed661`.
+The [transfer manifest](evidence/p0-physical-linux-20261217/first-physical/movdqa21-transfer-manifest.json),
+exact launcher and physical driver hash checks bind that executable to S21.
+
+The [publication receipt](evidence/p0-physical-linux-20261217/first-physical/movdqa21-github-publication.json)
+maps local `e4d1e19` to published
+[`be6c5cb8d427d962721b772f6e8e3d75f9307afe`](https://github.com/Garyu-tt/skrillex/commit/be6c5cb8d427d962721b772f6e8e3d75f9307afe),
+with identical complete trees and equivalent parent trees. Build provenance
+remains on the original local commit. The [CI receipt](evidence/p0-physical-linux-20261217/first-physical/movdqa21-github-ci.json)
+records three successful workflow runs on the published head.
+
+| Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
+|---|---:|---:|---:|---|---|
+| 21, aligned MOVDQA-load continuation | 121,362,601 | 29,283 | 13,436,233 | 11503.56 → 11667.16 s (163.60 s) | Raw `3`; unsupported MOVUPS load at RIP `0x41619d` |
+
+The run passes the preceding MOVDQA boundary and advances 5,828 retired
+instructions and 2,121 native syncs, with the same call count as S20. The next
+captured bytes are `0f10064883fa200f87e30000000f10`; the first three encode
+`MOVUPS xmm0,xmmword [RSI]`. Final-register telemetry now supplies actual
+RSI `0x5e5660`, RDI `0x38661378` and RDX `0x40` (64), rather than requiring
+another physical run to recover the argument. All 16 GPRs are retained in the
+raw log and machine-readable summary. The saved runner memory field
+`0x5ecf08` is distinct from the captured RSI operand address.
+
+The guest kernel, initramfs, profile16, FIFO and limits remain unchanged,
+and no guest commands have been sent. The UART log is still exactly 5,269
+bytes, SHA256 `dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d`,
+ending with `Run /init as init process`. No init-body marker, guest prompt,
+interactive input/response or `uname -m` response has appeared. There is no
+new framebuffer capture attributed to this run.
+
+The [complete archive](evidence/p0-physical-linux-20261217/first-physical/sample-21.tgz),
+[member index](evidence/p0-physical-linux-20261217/first-physical/sample-21-index.json)
+and [launcher](evidence/p0-physical-linux-20261217/first-physical/launch21.sh)
+retain the single physical attempt. Validation reads regular members only;
+the recorded input FIFO is never extracted or opened. The cumulative
+transcript exactly extends S20. The next focused decoder task is this MOVUPS
+load and the pinned copy path selected by the actual register state.
+
 ## Evidence and retained boundaries
 
 | Raw record | Bytes | SHA256 |
@@ -951,11 +998,13 @@ boundary on the same physical RAM host.
 | [sample-19.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-19.tgz) | 9,846 | `480dc987a77d5f41e1b302a9914304c66ad755b626e4db0524f83d5de91475c4` |
 | [first-physical-sample-20.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-20.serial) | 506,007 | `3311b48659ca0465bb6970dd7ed5c07cb920f34cb0d1ecbc593327652444f1e4` |
 | [sample-20.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-20.tgz) | 9,937 | `f1567006fac20ef0bd4cc9ce35bf5f918e9b1f73fc4727b6b417438b6b92844b` |
+| [first-physical-sample-21.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-21.serial) | 529,846 | `8b495ff19cf65c1a00271c955c95ff5b5803827001da4ec6cdc42055acaa6dc2` |
+| [sample-21.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-21.tgz) | 9,954 | `b7f9ec67a8e50ecf7b6cb4f3dbf06ea2e65a3c956c86d363707044ce70684847` |
 
 Captures are cumulative: 02 starts with the exact bytes of 01, and 06 starts
 with the exact bytes of 03; 07 starts with 06, 08 with 07, 09 with 08, 10
 with 09, 11 with 10, 12 with 11, 13 with 12, 14 with 13, 15 with 14, 16 with 15,
-17 with 16, 18 with 17, 19 with 18, and 20 with 19. The archives
+17 with 16, 18 with 17, 19 with 18, 20 with 19, and 21 with 20. The archives
 preserve individual sample files.
 Do not count earlier samples twice. Original CRLF and terminal control bytes
 are preserved; scoped Git attributes prevent newline conversion. The
@@ -1040,8 +1089,14 @@ with identical tree `73ebbf96aa9aff2472b843323bb2451051ec63f0` and equivalent
 parent trees. It records a fresh expected-`644cce27` no-force update and
 direct-ref/PR readbacks. No new CI completion snapshot is asserted for that
 head; the 140-run observation above stays attached to `644cce27`.
+The subsequent [S20 publication receipt](evidence/p0-physical-linux-20261217/first-physical/exoboot-s20-github-publication.json)
+maps local `d75638c81cd3084c2b19412af96db196f6731b24` to published
+[`e466f07fcd8c4adfd0136bdd91c85da9fd2239b9`](https://github.com/Garyu-tt/exoboot/commit/e466f07fcd8c4adfd0136bdd91c85da9fd2239b9),
+with identical tree `d1185ff89be04796fe74e5c0b305c7e7de980a90`, equivalent
+parent trees and an expected-`0169a68f` no-force update. Direct-ref and PR
+readbacks agree. It adds no new CI completion claim.
 
-This report includes evidence through sample 20. Subsequent fixes or physical
+This report includes evidence through sample 21. Subsequent fixes or physical
 results extend it in a separate commit; they must
 not replace these Ubuntu-input observations or promote pending guest-boot
 criteria to success.
