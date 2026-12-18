@@ -5,7 +5,7 @@
     {
       "case": "production-native06-pin-gate",
       "passed": true,
-      "unresolved": true
+      "unresolved": false
     },
     {
       "case": "refuse-unresolved-RUNTIME_SHA",
@@ -164,11 +164,11 @@
       "remaining_bytes": -1024
     }
   ],
-  "launcher_sha256": "8e6fdd9cfcb2b61399a2911612fdb3948294f5c42fbf1fb726b87247bc5e39b3",
+  "launcher_sha256": "9f10bcbfba2a20988021ea5c466e804a3a2b7f707ccb27c360879b0f275a405a",
   "test_sha256": "3ecbdc7647c7abcbe08dab59d73f9b329bacd5e80110ee6233e821ad943f2e34",
   "production_predecessor_pins_unresolved": false,
   "physical_execution": false,
-  "production_native06_runtime_pins_unresolved": true,
+  "production_native06_runtime_pins_unresolved": false,
   "synthetic_runtime_allocation_bytes": 25165824,
   "launch_modes_executed": [
     "plan"

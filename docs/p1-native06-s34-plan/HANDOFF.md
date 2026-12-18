@@ -6,20 +6,22 @@ Base Exoboot commit: `668059b`. Candidate script:
 ## Current state
 
 This is an offline prepared candidate. No equipment command, transfer, mount,
-launch, input event or capture signal was issued in this lane. All native06
-runtime seals remain explicitly unresolved:
+launch, input event or capture signal was issued in this lane. The four native06
+pins now bind the build owner's completed `audit-v3`:
 
-- `RUNTIME_SHA=REQUIRES_AUDITED_NATIVE06_RUNTIME_SHA256`
-- `MANIFEST_SHA=REQUIRES_AUDITED_NATIVE06_MANIFEST_SHA256`
-- `SUMS_SHA=REQUIRES_AUDITED_NATIVE06_SUMS_SHA256`
-- `TRANSFER_ALLOCATION_BYTES=REQUIRES_AUDITED_NATIVE06_ALLOCATION_BYTES`
+- `RUNTIME_SHA=4c65312c115d0bdb65d4b6386d306d445dd9a66af54786e7682488037737476d`
+- `MANIFEST_SHA=9bd016b62b760df8e7e7a035e48e91888d6c933617f0c26070929844c80d1437`
+- `SUMS_SHA=6b5f7cff9587d20fe76fdc5e2c52cc5e79652cd899431445c146330424b1a098`
+- `TRANSFER_ALLOCATION_BYTES=20217856`
 
 A shared pure pin check rejects unresolved/malformed digests and nonpositive
 or above-32-MiB transfer allocations. Every mode except `plan` invokes it before
-host access; input and final capacity checks repeat it. Root must fill all four
-from the completed native06 build/archive/manifest/allocation audit. The transfer
-allocation includes the archive, extracted member page allocations and existing
-4 MiB control/work allowance; its 32 MiB ceiling was not raised.
+host access; input and final capacity checks repeat it. `native06-pins.json`
+records the artifact/source seals and links the build and physical CPU receipts.
+The transfer allocation is 6,877,184 archive bytes rounded to pages + 9,146,368
+rounded extracted regular-member bytes + the existing 4,194,304-byte control/work
+allowance. It leaves 13,336,576 bytes within the unchanged 32 MiB envelope.
+`RUNTIME_SHA` is the 602,536-byte runner's digest, not the archive digest.
 
 ## Observed predecessor and retained inputs
 
@@ -90,9 +92,18 @@ is in `native04-native05-pf-source.json`. Native05 therefore does not include
 the PF continuation repair; another full native05 boot was not selected.
 Native06 is the next candidate with that repair and bounded final-fault context.
 
+Root's archived native06 PF control passed physically at
+**2026-12-18T23:23:19Z**, raw status 0, both reference/native markers exactly
+once, empty stderr and nice19. The receipt is
+[`physical-evidence-01.json`](../p1-native06-physical-control/physical-evidence-01.json)
+from root Exoboot `7913a93`; its exact hash and preserved archive seal are in
+`native06-pins.json`. Its binary hash agrees with the full build audit. This is
+the targeted continuation control, not a stock userspace or KDE result.
+
 ## Offline validation and next ownership
 
-`python3 -B tests/stock_s34_plan.py` passed **38 controls**. They exercise the
+`python3 -B tests/stock_s34_plan.py` passed **38 controls** again with the resolved
+production pins; the test source is unchanged. They exercise the
 actual extracted pin/predecessor/capacity functions on synthetic records:
 all unresolved pins, digest/allocation boundaries, exact observed predecessor
 and mismatch/live-PID refusals, both capture choices, exact/one-KiB-below
@@ -102,5 +113,29 @@ mount, actual available-memory or new runtime qualification is claimed.
 
 `offline-controls.json` seals the launcher and test. The synthetic 24 MiB
 transfer amount is explicitly test input; it is not an estimate or pin for the
-unbuilt native06 package. Root owns filling audited pins and every eventual
-physical action.
+native06 package. Root owns physical prestage admission and every eventual
+physical action. No available-memory figure or offload credit is assumed here.
+
+## Independent review
+
+The SSE lane independently reviewed the launcher delta `668059b..ee27ef0`
+and found no concrete blocker: early unresolved-pin refusal, exact predecessor,
+retired clock, finite limits and capture/admission behavior remain consistent.
+It did not rerun a control or access equipment.
+
+This lane read the native05 archive verifier and compact receipt introduced in
+root Exoboot `e2f7a15`, without extracting the archive again. The verifier source
+SHA256 is `143c5972da7890f5031cadb554f04c0c5bf9eec15908330563299499ddced7c5`;
+the receipt SHA256 is
+`97d430742b87d76690e8edc52dd28219b9496066bd89f41bce5bb52861cef329`.
+No concrete defect was found in its sealed archive, bounded ordinary-member,
+complete source-inventory, fsync/readback, closed-S33 and outcome checks. This is
+a source/receipt review, not a second archive verification. Its recorded
+49 regular files / 2,319,833 payload bytes establish the preserved CPU-control
+evidence scope; it makes no guest-boot or KDE qualification claim.
+
+The separate native06 PF-control pin delta `d55749e..34af953` was also reviewed:
+only the introductory comment, binary size 992,336 and SHA256
+`18fa595cb78b014183ad7f7c635a12f7f2ef60bd5a9b541a9aa8172b65ce0a35`
+changed. No guard or execution logic changed. That single CPU-test binary does
+not supply any of the four full-runtime S34 pins.

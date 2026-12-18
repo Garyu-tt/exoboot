@@ -39,13 +39,13 @@ CAPTURE_RESERVE_MIB=8
 GATE=$D/admission.awk
 LEGACY_INPUTS=$P/s30/native-runtime-v1-inputs.sha256
 BOOT=6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
-# Native06 includes PF continuation and final-fault diagnostics. Root fills all
-# four pins only after the full build/manifest/allocation audit. Until then,
-# every mode except plan refuses before any host access or staging.
-RUNTIME_SHA=REQUIRES_AUDITED_NATIVE06_RUNTIME_SHA256
-MANIFEST_SHA=REQUIRES_AUDITED_NATIVE06_MANIFEST_SHA256
-SUMS_SHA=REQUIRES_AUDITED_NATIVE06_SUMS_SHA256
-TRANSFER_ALLOCATION_BYTES=REQUIRES_AUDITED_NATIVE06_ALLOCATION_BYTES
+# Native06 includes PF continuation and final-fault diagnostics. These four
+# pins bind the completed native06 audit-v3; allocation includes the archive,
+# rounded extracted regular members and the unchanged 4 MiB work allowance.
+RUNTIME_SHA=4c65312c115d0bdb65d4b6386d306d445dd9a66af54786e7682488037737476d
+MANIFEST_SHA=9bd016b62b760df8e7e7a035e48e91888d6c933617f0c26070929844c80d1437
+SUMS_SHA=6b5f7cff9587d20fe76fdc5e2c52cc5e79652cd899431445c146330424b1a098
+TRANSFER_ALLOCATION_BYTES=20217856
 GATE_SHA=c297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1a449
 BASE_SHA=91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f
 INITRD_SHA=fa8616079b7f71ac7bbe011c8a169395a29a215497d177f749bb4de404a05874
