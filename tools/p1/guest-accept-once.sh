@@ -4,9 +4,12 @@
 # The shared acceptance-once directory prevents retries through either helper version.
 # Usage: sh guest-accept-once-v2.sh SAMPLE_DIR RUNTIME EXPECTED_SHA256 NONCE_HEX32 OBSERVED_BYTES
 # P0_ACCEPT_BUSYBOX may name a local BusyBox for synthetic transport tests.
+# P0_ACCEPT_PROMPT selects the observed diagnostic or original Alpine shell prompt.
 set -fu
 umask 077
 B=${P0_ACCEPT_BUSYBOX:-/p0/busybox}
+p0_prompt=${P0_ACCEPT_PROMPT:-'skrillex-p1# '}
+case "$p0_prompt" in 'skrillex-p1# '|'skrillex-alpine# ') ;; *) exit 2;; esac
 [ "$#" -eq 5 ] || { printf '%s\n' 'usage: SAMPLE_DIR RUNTIME EXPECTED_SHA256 NONCE_HEX32 OBSERVED_BYTES' >&2; exit 2; }
 p0_sample=$1 p0_runtime=$2 p0_sha=$3 p0_nonce=$4 p0_seen=$5
 case "$p0_sample:$p0_runtime" in *[!A-Za-z0-9_./:-]*) exit 2;; esac
@@ -73,7 +76,7 @@ if ! p0_identity || [ -z "$p0_start" ] || [ -z "$p0_inode" ] || [ -z "$p0_serial
 fi
 "$B" head -c "$p0_seen" "$p0_sample/serial.log" > "$p0_attempt/before.serial"
 if [ "$("$B" stat -c '%s' "$p0_attempt/before.serial")" != "$p0_seen" ] ||
-   [ "$("$B" tail -n 1 "$p0_attempt/before.serial" | "$B" tr -d '\r')" != 'skrillex-p1# ' ]; then
+   [ "$("$B" tail -n 1 "$p0_attempt/before.serial" | "$B" tr -d '\r')" != "$p0_prompt" ]; then
     p0_reason=observed_prompt_mismatch; p0_receipt; exit 3
 fi
 p0_before_sha=$("$B" sha256sum "$p0_attempt/before.serial" | "$B" awk '{print $1}')

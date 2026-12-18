@@ -4,7 +4,8 @@
 
 Preserves every distribution file, symlink, permission and owner from the source
 archive. Adds a static diagnostic /init, S27 rescue BusyBox and console nodes.
-No network access, package install, host mounts or physical-device operations.
+The builder performs no network access, package install, host mount or physical
+operation. The explicit network probe option adds guest DHCP/repository checks.
 """
 import argparse
 import gzip
@@ -97,6 +98,34 @@ printf 'P1BLK-END:@NONCE@\\n'
 """
 
 
+NETWORK_PROBE = b"""#!/p1/busybox sh
+fail() { printf 'P1NET-FAIL:@NONCE@ stage=%s\\n' "$1"; exit 1; }
+printf 'P1NET-BEGIN:@NONCE@\\n'
+[ -e /sys/class/net/eth0/address ] || fail missing-eth0
+/bin/busybox cat /sys/class/net/eth0/address || fail mac
+/bin/date -u '+P1NET-UTC:%Y-%m-%dT%H:%M:%SZ' || fail date
+/sbin/ip link set eth0 up || fail link-up
+/sbin/udhcpc -f -q -n -t 3 -T 3 -i eth0 -s /usr/share/udhcpc/default.script || fail dhcp
+/sbin/ip -4 addr show dev eth0 || fail address
+/sbin/ip -4 route show || fail routes
+/bin/busybox cat /etc/resolv.conf || fail resolver-config
+printf 'P1NET-DHCP:@NONCE@\\n'
+/usr/bin/nslookup cdn.alpinelinux.org || fail dns
+printf 'P1NET-DNS:@NONCE@\\n'
+/bin/busybox cat /etc/apk/repositories || fail repositories
+# Original APK defaults retain HTTPS certificate and signed repository checks.
+/sbin/apk update || fail verified-repository-index
+printf 'P1NET-HTTPS-INDEX:@NONCE@\\n'
+/bin/busybox mkdir -p /run/p1-packages || fail download-directory
+/sbin/apk fetch --output /run/p1-packages ca-certificates || fail package-fetch
+set -- /run/p1-packages/ca-certificates-*.apk
+[ "$#" = 1 ] && [ -s "$1" ] || fail missing-package
+/bin/busybox sha256sum "$1" || fail package-hash
+printf 'P1NET-PACKAGE:@NONCE@\\n'
+printf 'P1NET-END:@NONCE@\\n'
+"""
+
+
 def require(value, message):
     if not value:
         raise ValueError(message)
@@ -178,8 +207,9 @@ def entry(name, inode, e):
     return pad(header + encoded, 4) + pad(e["data"], 4)
 
 
-def build(rootfs, rescue, output, block_nonce=None):
+def build(rootfs, rescue, output, block_nonce=None, network_nonce=None):
     require(block_nonce is None or re.fullmatch(r"[0-9a-f]{32}", block_nonce), "block nonce must be 32 lowercase hex characters")
+    require(network_nonce is None or re.fullmatch(r"[0-9a-f]{32}", network_nonce), "network nonce must be 32 lowercase hex characters")
     archive, busybox = rootfs.read_bytes(), rescue.read_bytes()
     require(sha(archive) == ALPINE_SHA, "official Alpine source checksum mismatch")
     require(sha(busybox) == BUSYBOX_SHA, "static rescue BusyBox differs from S27")
@@ -194,6 +224,12 @@ def build(rootfs, rescue, output, block_nonce=None):
         add(tree, "p1/block-test.sh", 0o100755, BLOCK_PROBE.replace(b"@NONCE@", block_nonce.encode("ascii")))
         anchor = b"printf 'P1:ALPINE begin unmodified distribution userspace"
         init = init.replace(anchor, b'/p1/busybox sh /p1/block-test.sh\nprintf "P1:ALPINE block-exit=%s\\n" "$?"\n' + anchor)
+    if network_nonce is not None:
+        add(tree, "p1/network-test.sh", 0o100755, NETWORK_PROBE.replace(b"@NONCE@", network_nonce.encode("ascii")))
+        anchor = b"printf 'P1:ALPINE network package-download graphics GPU remain unqualified\\n'"
+        require(init.count(anchor) == 1, "network init insertion anchor missing")
+        init = init.replace(anchor, b'/p1/busybox sh /p1/network-test.sh\nprintf "P1:ALPINE network-exit=%s\\n" "$?"\n'
+                            b"printf 'P1:ALPINE stock-kernel physical graphics GPU remain unqualified\\n'")
     add(tree, "init", 0o100755, init)
     if "dev/pts" not in tree:
         add(tree, "dev/pts", 0o40755)
@@ -215,6 +251,7 @@ def build(rootfs, rescue, output, block_nonce=None):
         "guest_execution": False, "physical_execution": False,
         "package_manager_execution": False, "network_download_in_guest": False,
         "block_probe_nonce": block_nonce, "block_device": "/dev/vda" if block_nonce else None,
+        "network_probe_nonce": network_nonce, "guest_network_probe_enabled": network_nonce is not None,
         "image": {"file": IMAGE_NAME, "bytes": len(image), "sha256": sha(image)},
         "cpio": {"bytes": len(cpio), "sha256": sha(cpio)},
         "entries": [{"name": name, **{k: v for k, v in e.items() if k != "data"},
@@ -233,8 +270,9 @@ def main():
     parser.add_argument("--rescue-busybox", required=True, type=Path)
     parser.add_argument("output", type=Path, help="new output directory")
     parser.add_argument("--block-probe-nonce", help="opt-in guest I/O on the isolated fixture; 32 lowercase hex")
+    parser.add_argument("--network-probe-nonce", help="opt-in guest DHCP, DNS and verified APK repository download; 32 lowercase hex")
     args = parser.parse_args()
-    build(args.rootfs, args.rescue_busybox, args.output, args.block_probe_nonce)
+    build(args.rootfs, args.rescue_busybox, args.output, args.block_probe_nonce, args.network_probe_nonce)
 
 
 if __name__ == "__main__":

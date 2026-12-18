@@ -1,0 +1,22 @@
+Package: libdrm-dev
+Source: libdrm
+Priority: optional
+Section: libdevel
+Installed-Size: 1389
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.4.125-1ubuntu0.1~24.04.2
+Depends: libdrm2 (= 2.4.125-1ubuntu0.1~24.04.2), libdrm-intel1 (= 2.4.125-1ubuntu0.1~24.04.2), libdrm-radeon1 (= 2.4.125-1ubuntu0.1~24.04.2), libdrm-nouveau2 (= 2.4.125-1ubuntu0.1~24.04.2), libdrm-amdgpu1 (= 2.4.125-1ubuntu0.1~24.04.2), libpciaccess-dev
+Filename: pool/main/libd/libdrm/libdrm-dev_2.4.125-1ubuntu0.1~24.04.2_amd64.deb
+Size: 314338
+MD5sum: 36b26478352866508fedeb7cef4edbbf
+SHA1: 3a65abc747ef6d97b2f70ce6b7749c25246b6529
+SHA256: ffc5f987e5361a1acd7337b9b4e32e3993901453e179f275ce9a338c8004f1a8
+SHA512: 498bf7f5ddaf9c5330c67fbf7e0848cfbdf8068d6301d91be23fd57afc8276af796c25e965f998110eff4fe0ec5ac04a28a9d7f943c2ee0ef96eb029e38e541a
+Homepage: https://gitlab.freedesktop.org/mesa/drm/
+Description: Userspace interface to kernel DRM services -- development files
+Description-md5: 26367cfc3b23b21ad8b59e1f0974ff45
+Multi-Arch: same
+Original-Maintainer: Debian X Strike Force <debian-x@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug

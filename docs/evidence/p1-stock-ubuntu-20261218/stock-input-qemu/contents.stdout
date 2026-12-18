@@ -1,0 +1,9 @@
+drwxr-xr-x root/root         0 2026-11-11 00:43 ./
+drwxr-xr-x root/root         0 2026-11-11 00:43 ./boot/
+-rw------- root/root  15128968 2026-11-11 00:43 ./boot/vmlinuz-6.8.0-151-generic
+drwxr-xr-x root/root         0 2026-11-11 00:43 ./usr/
+drwxr-xr-x root/root         0 2026-11-11 00:43 ./usr/share/
+drwxr-xr-x root/root         0 2026-11-11 00:43 ./usr/share/doc/
+drwxr-xr-x root/root         0 2026-11-11 00:43 ./usr/share/doc/linux-image-6.8.0-151-generic/
+-rw-r--r-- root/root      9300 2026-11-11 00:43 ./usr/share/doc/linux-image-6.8.0-151-generic/changelog.Debian.gz
+-rw-r--r-- root/root      1456 2026-10-22 07:34 ./usr/share/doc/linux-image-6.8.0-151-generic/copyright

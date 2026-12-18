@@ -133,3 +133,54 @@ independent host debugfs readback and a clean filesystem check after guest exit.
 A missing disk fails explicitly without attempting a write. The ordinary image
 runs no block probe. This optional gate does not hide an independent APK
 translation failure or imply successful package downloads.
+
+## Standard guest network qualification
+
+`--network-probe-nonce` opts into a separate DHCP/DNS/repository probe after the
+local userspace checks. The nonce is 32 fresh lowercase hexadecimal characters.
+It adds only `/p1/network-test.sh` and its call from the diagnostic init; all
+original distribution programs and configuration bytes are preserved in the
+initial image. The default image still performs no network request.
+
+The probe uses the original `ip`, `udhcpc`, its unchanged distribution hook,
+`nslookup`, and APK. The ordinary DHCP hook configures the address, routes and
+resolver. `apk update` retains the stock HTTPS certificate and signed repository
+checks, then `apk fetch` downloads the ordinary `ca-certificates` package from
+the unchanged repository configuration into guest RAM. It does not install a
+package or disable trust checks. The serial log records the selected UTC, MAC,
+lease/address/routes, DNS reply, repository output, package hash and separate
+DHCP/DNS/HTTPS/PACKAGE/END markers. The independent network exit must be zero;
+the local userspace PASS alone is insufficient.
+
+For Skrillex use its optional native host libslirp adapter (`--net-user`) and
+explicit recorded host UTC (`--rtc-host`), with an already working native host
+uplink. The standard guest VirtIO-net driver remains unchanged. First use an
+ordinary QEMU VirtIO-net control to check the guest probe, then an exact-source
+Skrillex run. This diagnostic Alpine/custom-kernel gate does not replace the
+main stock Ubuntu kernel and stock userspace acceptance requirement.
+
+## Original matching Ubuntu Base
+
+`make-ubuntu-rootfs.py` packages official Ubuntu Base 24.04.5 amd64, source SHA256
+`e77b6f10c2590cef872b33ee9f635a0e3fd1f57fb074c0e52b5c7f56147a0c86`.
+It preserves all 3416 original members, including usrmerge symlinks and the two
+hardlink groups for Perl and gunzip. Hardlinks share an actual newc inode and
+link count; their content is stored once. The builder rejects cyclic/missing
+hardlink targets, symlink parents and unsupported extended attributes rather
+than silently dropping their semantics. It never extracts supplied paths on
+the host or replaces an original distribution file.
+
+```sh
+python3 tools/p1/make-ubuntu-rootfs.py \
+  --rootfs /path/ubuntu-base-24.04.5-base-amd64.tar.gz \
+  --rescue-busybox /path/busybox-x86_64-musl \
+  /path/new-ubuntu-image
+```
+
+The separate diagnostic init runs the original `cat`, `uname`, `getconf`, APT,
+dpkg-query and interactive Bash. It is intended for an original distribution
+kernel; it does not install systemd, KDE or custom guest libraries. Ubuntu Base
+does not contain those desktop/init packages initially. Add them through the
+ordinary signed distribution repositories in a separate package preparation
+step. `tests/test_p1_ubuntu_rootfs.py` checks the hardlink wire representation,
+usrmerge preservation and malformed archive rejection.

@@ -1,0 +1,14 @@
+{
+  "timestamp_utc": "2026-12-18T05:38:54.915707+00:00",
+  "rootfs": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-rootfs-01/rootfs",
+  "dpkg_audit_empty": true,
+  "dpkg_verify_lines": 22415,
+  "dpkg_verify_lines_outside_missing_usr_share": [],
+  "qualification": "dpkg verification reports missing documentation/translations from original Ubuntu Base dpkg exclude configuration; no content checksum mismatch is reported",
+  "original_dpkg_excludes_sha256": "61159013263411a7c7a4157a6ddcd4eca3329ee698e508850070af11338098db",
+  "installed_dpkg_excludes_sha256": "61159013263411a7c7a4157a6ddcd4eca3329ee698e508850070af11338098db",
+  "service_policy_exists": false,
+  "live_process_roots_inside_image": [],
+  "pending_cold_inputs_modified": false,
+  "physical_operations": false
+}

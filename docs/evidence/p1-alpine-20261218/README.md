@@ -176,3 +176,35 @@ qualification are in `rep-ret-fixed-apk-pass-movaps-stop/`. Its original archive
 is 9078 bytes, SHA256
 `4d2b3b767000cfa3d004db0489d30f6f69a0b5e941305f5990bdf304a0815b2b`.
 The already completed block test was not repeated for this runtime.
+
+## Full local userspace gate after MOVAPS support
+
+Exact runtime `12c7a275390532962ce67cfb9d9f23323a147872`, tree
+`29ffce86a9e858b3d9eb9bb30f0de04233fb0e30`, hosted executable SHA256
+`3c4b575409fa6b5c1c1085a3fa89c3b1080678830a6a76263079ecdbe4c950a0`,
+reaches every ordered acceptance marker on the unchanged image 03 and custom
+P1 kernel. The original distribution `cat`, `uname`, `apk --version` and
+`apk --no-network info` all return zero. The original dynamic BusyBox shell then
+prints `skrillex-alpine#`. No guest command input was sent during this test;
+command/echo interactivity on physical hardware is a separate gate.
+
+The supervisor observes completion at `2026-12-18T04:47:21Z` and sends SIGTERM
+only to its owned timeout process. Its recorded status is `-15`, elapsed
+265.107428 seconds. This is an intentional completion stop, not an unsupported
+instruction, a timeout failure or a physical exit status. The previous
+instruction boundary is passed; no new stop is observed before the prompt.
+The last periodic progress record is 296,312,668 retirements; a final retirement
+count was not emitted after the supervisor stopped the process.
+
+The original UART contains 7145 bytes, SHA256
+`83b0cec96ed450b01944a7d44d67cddcafdb2afe8a365ef350267ad15b25fef2`;
+the 4454-byte runner log has SHA256
+`b5d673d0d99b8007fc20eddbee62b998c325de12b943a70afeafdfbb82a8d1e9`.
+The receipt, strict source/input checks and launcher are in
+`movaps-fixed-local-userspace-pass/`. Its original archive is 7524 bytes,
+SHA256 `b5b177c72554d74bcb83b670929c03a55c9ab956e4953369a3e4c524272880c2`.
+
+This completes the hosted local-userspace diagnostic gate. It does not claim
+a stock distribution kernel, matching Ubuntu userspace, networking, graphics,
+KDE, physical execution or hardware acceleration. Original Ubuntu kernel cold
+boot is tracked independently in `../p1-stock-ubuntu-20261218/`.

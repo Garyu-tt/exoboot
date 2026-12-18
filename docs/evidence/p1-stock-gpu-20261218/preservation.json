@@ -1,0 +1,38 @@
+{
+  "schema": "p1-stock-gpu-cpio-preservation-v1",
+  "builder_imported": false,
+  "image_bytes": 3896968,
+  "image_sha256": "59db46916350196baffae6510a08729935d31a92ac48a980bfb4c41894df7550",
+  "cpio_sha256": "85f563fcb97a1bbb1d412dad8fcd474f11509fc546088a1dbfa1d0a11ad909bc",
+  "original_distribution_entries": 520,
+  "byte_mode_owner_mtime_checks_pass": true,
+  "modules": [
+    {
+      "name": "virtio_dma_buf.ko",
+      "bytes": 9185,
+      "sha256": "3f40e2d987a37e239a680bf74b075882b4fa0a061749648dc97a089c6c333cc1",
+      "cpio_matches_original_signed_elf": true
+    },
+    {
+      "name": "virtio-gpu.ko",
+      "bytes": 224009,
+      "sha256": "629242529fd5e8ae630ca6a07c99e81c0aeb5de06f1ce677efdbe007f3879ef5",
+      "cpio_matches_original_signed_elf": true
+    }
+  ],
+  "additions": [
+    "dev/console",
+    "dev/null",
+    "dev/pts",
+    "dev/tty",
+    "dev/ttyS0",
+    "init",
+    "p1",
+    "p1/busybox",
+    "p1/gpu-modules",
+    "p1/gpu-modules.sha256",
+    "p1/gpu-modules/virtio-gpu.ko",
+    "p1/gpu-modules/virtio_dma_buf.ko"
+  ],
+  "scope": "Archive byte inspection only. No execution, kernel rebuild, package patch or host device action."
+}

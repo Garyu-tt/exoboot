@@ -1,0 +1,103 @@
+{
+  "schema": "p1-stock-ubuntu-initramfs-completion-v1",
+  "start_utc": "2026-12-18T05:32:05.930205+00:00",
+  "recipe_sha256": "1729c9b3ffb5cffe76e859dd1580912a4203177852da7370d168ad50ede16c3e",
+  "rootfs": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-rootfs-01/rootfs",
+  "previous_receipt": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-rootfs-01/result.json",
+  "previous_receipt_sha256": "f9b639a524a25dd6281f75d60f3f5e3ac192355644d1685a0196b3b4b308f316",
+  "native_host_architecture": "x86_64",
+  "guest_execution": false,
+  "skrillex_execution": false,
+  "physical_execution": false,
+  "host_mounts": [],
+  "requested_packages": [
+    "initramfs-tools"
+  ],
+  "steps": [
+    {
+      "argv": [
+        "/usr/sbin/update-initramfs",
+        "-c",
+        "-k",
+        "6.8.0-151-generic"
+      ],
+      "pid": 3494686,
+      "exit_code": 0,
+      "timeout": false,
+      "elapsed_seconds": 4.226460036821663,
+      "stdout": "step-00.stdout",
+      "stderr": "step-00.stderr",
+      "stdout_sha256": "d1c412c49155f646763763c3bc72ecae3e7492d214080d8bacd3164088ca0a91",
+      "stderr_sha256": "a61392e92a47e2844693e51f7c894c31340cfab2b8fb23844e29e8da56ba41ed"
+    },
+    {
+      "argv": [
+        "/usr/bin/dpkg",
+        "--audit"
+      ],
+      "pid": 3497733,
+      "exit_code": 0,
+      "timeout": false,
+      "elapsed_seconds": 0.03420591098256409,
+      "stdout": "step-01.stdout",
+      "stderr": "step-01.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/bin/dpkg-query",
+        "--show",
+        "--showformat=${binary:Package}\t${Version}\t${db:Status-Abbrev}\n"
+      ],
+      "pid": 3497761,
+      "exit_code": 0,
+      "timeout": false,
+      "elapsed_seconds": 0.017721918877214193,
+      "stdout": "step-02.stdout",
+      "stderr": "step-02.stderr",
+      "stdout_sha256": "53a8da17f645d85d0063d6d78c535b72622de7f23c0528c7b120021c65ad1c17",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/bin/dpkg",
+        "--verify"
+      ],
+      "pid": 3497762,
+      "exit_code": 0,
+      "timeout": false,
+      "elapsed_seconds": 4.376650596037507,
+      "stdout": "step-03.stdout",
+      "stderr": "step-03.stderr",
+      "stdout_sha256": "49ea917846bff32c902dbcddd81905dc982e911d88df613da4fddd5bdc111bd9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/usr/bin/lsinitramfs",
+        "/boot/initrd.img-6.8.0-151-generic"
+      ],
+      "pid": 3499659,
+      "exit_code": 0,
+      "timeout": false,
+      "elapsed_seconds": 2.7724757820833474,
+      "stdout": "step-04.stdout",
+      "stderr": "step-04.stderr",
+      "stdout_sha256": "adae0a328b4158e9d56b896ff90abd134f6c8098c5706f588df45424412cf0cb",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "installed_tools_receipt": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-initramfs-01/result.json",
+  "installed_tools_receipt_sha256": "71baa72daedf2a9c28a0284f58952385a46a916706884db527ea6bd5e536931b",
+  "temporary_service_policy_sha256": "0c98150b4908c98a07229cfe3b8444f4fbeb6f28b409b3f08a25eba73c53d713",
+  "installed_kernel_sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+  "stock_tools_generated_initrd": {
+    "bytes": 19656699,
+    "sha256": "3d1ebb82e45ceb06731806a31c7046e56b3566e22e38b125c8eeb5caf4fad38c"
+  },
+  "installed_dpkg_status_sha256": "5b5f95960902eac1f2610e394086fe4286804b24ff3fe999c2fad6fa1c06d5a2",
+  "status": "STOCK_DESKTOP_ROOTFS_INSTALLED",
+  "temporary_service_policy_removed": true,
+  "end_utc": "2026-12-18T05:32:17.598581+00:00"
+}
