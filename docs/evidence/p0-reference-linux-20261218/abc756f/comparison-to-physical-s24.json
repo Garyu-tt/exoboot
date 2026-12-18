@@ -1,0 +1,17 @@
+{
+  "source_commit": "abc756f2642b9b17833f42e026b79b2e00593091",
+  "source_tree": "0d8051859c6d4eace60b63ff3eb587da2338bd78",
+  "host_elapsed_seconds": 111.8686,
+  "physical_s24_elapsed_seconds": 165.41,
+  "physical_archive_sha256": "5c479f35c0737ab9dbe3033024e6ce395faded1ec7ae66b64f6769d56fb8b747",
+  "stop_line_identical": true,
+  "all16_gprs_identical": true,
+  "guest_bytes_window_identical": true,
+  "guest_operand_read_lines_identical": true,
+  "operand_windows": 2,
+  "operand_window_bytes_each": 64,
+  "guest_serial_byte_identical": true,
+  "exit_code": 3,
+  "qualification": "Hosted reference diagnostic matches this physical S24 captured boundary including both bounded operand windows. Different host hardware; no full-state equivalence, same-hardware emulator-performance or physical-acceptance claim.",
+  "physical_archive_repository_path": "docs/evidence/p0-physical-linux-20261217/first-physical/sample-24.tgz"
+}

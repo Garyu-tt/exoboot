@@ -66,3 +66,10 @@ movups22-*.txt -text -whitespace
 launch23.sh -text -whitespace
 strlen23-*.log -text -whitespace
 strlen23-*.txt -text -whitespace
+launch24.sh -text -whitespace
+movlpd24-*.log -text -whitespace
+movlpd24-*.txt -text -whitespace
+guest-accept-once.sh -text -whitespace
+guest-accept-observe.py -text
+test-guest-accept-local.py -text
+guest-acceptance-helper.md -text -whitespace

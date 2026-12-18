@@ -5,9 +5,9 @@
 The physical Nintendo Switch Lite has booted the recovered **ARM64 Linux
 4.9.140-l4t** RAM host through the existing Exoboot/L4T launch path. Its USB ACM
 host shell answered commands, verified the packaged inputs, and ran the actual
-Skrillex on AArch64 against an x86-64 Linux guest. Twenty-three bounded physical samples
+Skrillex on AArch64 against an x86-64 Linux guest. Twenty-four bounded physical samples
 are preserved, including a preconfigured 600-second native timeout, three
-supported-runner comparisons, and seventeen minimal-kernel diagnostics. The
+supported-runner comparisons, and eighteen minimal-kernel diagnostics. The
 second reached 8,000,000 retired guest
 instructions and emitted the guest kernel message
 `KASLR disabled: 'nokaslr' on cmdline.`
@@ -19,7 +19,7 @@ x86-64 guest shell remain unverified.**
 separate bare-metal receiver or clear its memory, DMA, CPU/reset, and launch
 admission requirements.
 
-Latest sample 23 passes the prior first-block strlen path and stops at MOVLPD in
+Latest sample 24 passes the prior MOVLPD comparison path and stops at register MOVDQA in
 BusyBox startup. A separate hosted reference run reproduces the captured
 stop fields, GPRs and UART output. Separately, resuming the
 physical host's
@@ -158,7 +158,7 @@ to reduce diagnostic cold-start cost; sample 07 records its distinct result belo
 The Ubuntu kernel identified by `fc6f2a37...` remains the unchanged primary
 compatibility target and has not completed boot.
 
-## Minimal-kernel diagnostics, samples 07–22
+## Minimal-kernel diagnostics, samples 07–24
 
 Sample 07 uses a separately built **Debian Linux 6.12.117-1** diagnostic kernel,
 1,168,384 bytes, SHA256
@@ -1048,18 +1048,99 @@ retain one physical attempt; the FIFO remains metadata only. The cumulative
 raw transcript exactly extends S22. Continue from the observed MOVLPD load
 and the pinned reachable path while retaining the current RAM host.
 
+### Sample 24: MOVLPD continuation passed, then register MOVDQA
+
+This run uses combined reviewed source
+`abc756f2642b9b17833f42e026b79b2e00593091`, tree
+`0d8051859c6d4eace60b63ff3eb587da2338bd78`. Core commit `54d14328` adds
+the observed MOVLPD/MOVHPD loads, register PSUBB and immediate PSLLDQ forms.
+The combined commit also preserves the independently reviewed operand
+telemetry originally authored at `6412cfb6`. Its `tools/linux/replay.c` is
+byte-identical to that reviewed source, SHA256
+`cc7d148eed171c03805227bf9a4d59d143c5c81c6a9057eadeb0e7ace31b5883`;
+the [local validation receipt](evidence/p0-physical-linux-20261217/first-physical/operands24-local-validation.json)
+retains the original source scope. This telemetry reports bounded data after
+a stop; it is separate from guest UART.
+
+The [build receipt](evidence/p0-physical-linux-20261217/first-physical/movlpd24-build-receipt.json)
+identifies the 926,936-byte static AArch64 ELF, SHA256
+`b41205a5cddc27ec701c6d7894bfb0625c84474b66572090c4b74996d68c1d4c`.
+The [transfer manifest](evidence/p0-physical-linux-20261217/first-physical/movlpd24-transfer-manifest.json),
+launcher digest and actual driver hash checks bind that executable to S24.
+The pinned guest inputs, profile16, FIFO and runtime bounds remain unchanged.
+
+The [publication receipt](evidence/p0-physical-linux-20261217/first-physical/movlpd24-github-publication.json)
+retains the ordered core and combined commit mappings:
+
+| Local source | Published metadata variant | Identical tree |
+|---|---|---|
+| `54d14328` core | [`52a55400`](https://github.com/Garyu-tt/skrillex/commit/52a554003120978a2f559b084b7ddc420cebbd5e) | `6db0beb1ac020663aefa83e33456b0b2637a9f35` |
+| `abc756f2` combined runtime | [`ccc5b70a`](https://github.com/Garyu-tt/skrillex/commit/ccc5b70a72f4d97e9da946ffca156584ee4ceb39) | `0d8051859c6d4eace60b63ff3eb587da2338bd78` |
+
+Both complete trees and their ordered parent relationships were verified.
+The [CI receipt](evidence/p0-physical-linux-20261217/first-physical/movlpd24-github-ci.json)
+records three successful workflow runs on the combined published head;
+runtime attribution stays with local `abc756f2`.
+
+| Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
+|---|---:|---:|---:|---|---|
+| 24, initial strcmp continuation plus operand telemetry | 121,404,351 | 29,288 | 13,450,835 | 13908.39 → 14073.80 s (165.41 s) | Raw `3`; unsupported register MOVDQA at RIP `0x4ba8f4` |
+
+The run advances 1,041 retirements and 327 native syncs beyond S23, with the
+same call count. Captured bytes `660f6fe2660f73db07660f73fa0966` begin with
+`MOVDQA xmm4,xmm2`; the neighboring PSRLDQ/PSLLDQ encodings are context,
+not execution claims. The runner memory field `0x7f2cb8e88340` is separate
+from this register instruction. Final RCX is `0x10`, RDX is zero, RSI is
+`0x5be960` and RDI is `0x7f2cb8e88330`. All 16 GPRs are preserved.
+
+The new post-stop telemetry captures 64 bytes at each final RSI/RDI address.
+Those exact windows contain portions of vDSO symbol-name strings and are
+retained in runner.log and the machine-readable observation. They enable
+the next focused path analysis without assuming contents of dynamic memory.
+The separate reference run matches both windows byte-for-byte, as well as
+the stop, GPRs, instruction window and unchanged 5,269-byte guest UART.
+No init-body marker, guest prompt, guest input/response or `uname -m` response
+appears. No new framebuffer capture belongs to this run.
+
+The [complete archive](evidence/p0-physical-linux-20261217/first-physical/sample-24.tgz),
+[member index](evidence/p0-physical-linux-20261217/first-physical/sample-24-index.json)
+and [launcher](evidence/p0-physical-linux-20261217/first-physical/launch24.sh)
+preserve one physical attempt. The FIFO remains metadata only. The cumulative
+raw transcript extends all 578,667 bytes of S23, including the intervening
+helper preparation described below.
+
+#### Acceptance helper prepared, not executed
+
+The reviewed [bounded acceptance helper](evidence/p0-physical-linux-20261217/first-physical/guest-accept-once.sh)
+was staged only at `/run/p0/guest-accept-once95a3.sh`, 8,173 bytes, SHA256
+`57cd56b39feeeb44c2ace9c0f7fa659a2739f1f68a6b8e7ccb35fe6087119f62`.
+Its archive member is byte-identical to the reviewed file. The
+[staging receipt](evidence/p0-physical-linux-20261217/first-physical/guest-accept-staging.json),
+[BusyBox check](evidence/p0-physical-linux-20261217/first-physical/guest-accept-busybox-check.json)
+and [cut check](evidence/p0-physical-linux-20261217/first-physical/guest-accept-cut-check.json)
+have exact matching slices in the cumulative S24 raw serial. Actual host
+checks confirm shell parsing, required applet presence and the narrow `cut`
+behavior. They do not execute the helper's delivery path.
+
+The [helper description](evidence/p0-physical-linux-20261217/first-physical/guest-acceptance-helper.md),
+observer, synthetic test source and [local validation](evidence/p0-physical-linux-20261217/first-physical/guest-accept-local-validation.json)
+are retained. Local FIFO/process/parser checks use the host shell and GNU
+applets; they are not physical BusyBox delivery tests. **No helper execution,
+guest commands or acceptance result belongs to this preparation.**
+
 #### Separate hosted reference comparison
 
 The auxiliary [reference evidence set](evidence/p0-reference-linux-20261218/README.md)
-preserves three x86_64-host runs with the same pinned inputs, diagnostic gates,
+preserves four x86_64-host runs with the same pinned inputs, diagnostic gates,
 profile16, budgets and command line. At source `e4d1e19`, the reference run
 reproduces physical S21; at `84663f7`, it reproduces physical S22; and at
-`1cebe840`, it reproduces physical S23. Mechanical
+`1cebe840`, it reproduces physical S23; and at `abc756f2`, physical S24. Mechanical
 comparison confirms identical stop lines, all 16 captured GPRs, instruction
-windows and complete UART logs. Other uncaptured machine state is not asserted
+windows and complete UART logs. S24 also matches both 64-byte operand probes.
+Other uncaptured machine state is not asserted
 to be identical, and native replay sync counts are not reference counters.
 
-The reference elapsed times are 111.719039, 111.423989 and 110.903962 seconds. These
+The reference elapsed times are 111.719039, 111.423989, 110.903962 and 111.868600 seconds. These
 come from different host hardware and help schedule diagnostics alongside
 the physical cycle; they are not a same-hardware emulator benchmark or
 additional Switch samples. Physical acceptance flags remain based on the
@@ -1113,11 +1194,14 @@ bounded wrappers and exact logs are retained separately.
 | [sample-22.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-22.tgz) | 9,927 | `2f2fbf03c35083d3e660c083bd7c76126e03431fb30cbab35a53df59cbbfb953` |
 | [first-physical-sample-23.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-23.serial) | 578,667 | `ae16dd368d123b998da7fc379c6f97bd30337ae02d305910c36e0ba27ac2dd54` |
 | [sample-23.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-23.tgz) | 9,950 | `2a53b62b0bc5734f6144dd5b0c9baa231ff27f68366a59b25aba730089bf07f1` |
+| [first-physical-sample-24.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-24.serial) | 611,030 | `42f2a7f06b7ec014e4ecc19a9f750d4695bba63bf5a2bec85e6c92003dac89b4` |
+| [sample-24.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-24.tgz) | 12,487 | `5c479f35c0737ab9dbe3033024e6ce395faded1ec7ae66b64f6769d56fb8b747` |
 
 Captures are cumulative: 02 starts with the exact bytes of 01, and 06 starts
 with the exact bytes of 03; 07 starts with 06, 08 with 07, 09 with 08, 10
 with 09, 11 with 10, 12 with 11, 13 with 12, 14 with 13, 15 with 14, 16 with 15,
-17 with 16, 18 with 17, 19 with 18, 20 with 19, 21 with 20, 22 with 21, and 23 with 22. The archives
+17 with 16, 18 with 17, 19 with 18, 20 with 19, 21 with 20, 22 with 21,
+23 with 22, and 24 with 23. The archives
 preserve individual sample files.
 Do not count earlier samples twice. Original CRLF and terminal control bytes
 are preserved; scoped Git attributes prevent newline conversion. The
@@ -1222,7 +1306,14 @@ parent trees and an expected-`2a24dd2d` no-force update. Direct-ref and PR
 readbacks agree. Its physical and separate reference observations retain
 their original scopes; publication adds no CI completion claim.
 
-This report includes evidence through sample 23. Subsequent fixes or physical
+The [S23 publication receipt](evidence/p0-physical-linux-20261217/first-physical/exoboot-s23-github-publication.json)
+maps local `cf9f6eb6e339a459ef2bc1d317cbcf9c8c13adc0` to published
+[`90cb83ed76d85842042cebe6f5776eb5c4de2e9d`](https://github.com/Garyu-tt/exoboot/commit/90cb83ed76d85842042cebe6f5776eb5c4de2e9d),
+with identical tree `43ae47f98510fa3ae308e83ccffe3dee3c6064fd`, equivalent
+parent trees and an expected-`ba8abfcb` no-force update. Direct-ref and PR
+readbacks agree. No CI completion is inferred from this publication.
+
+This report includes evidence through sample 24. Subsequent fixes or physical
 results extend it in a separate commit; they must
 not replace these Ubuntu-input observations or promote pending guest-boot
 criteria to success.

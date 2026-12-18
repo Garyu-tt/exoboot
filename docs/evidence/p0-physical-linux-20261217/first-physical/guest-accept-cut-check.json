@@ -1,0 +1,16 @@
+{
+  "schema": "p0-acceptance-helper-busybox-cut-check-v1",
+  "executed_helper": false,
+  "guest_input_sent": false,
+  "command": {
+    "queued": "9319-accept-cut-check.txt",
+    "bytes": 217,
+    "sha256": "493045ce3620a3e0d1f971df76dff88cb2638ee19564afcf7644d20856f0c04f",
+    "rx_offset": 583682
+  },
+  "serial_slice": {
+    "total_bytes": 583985,
+    "offset": 583682,
+    "text": "printf '\\n__P0_ACCEPT_BUSYBOX_CUT_CHECK__\\n'; /p0/busybox --list \r\r\n| /p0/busybox grep -x cut; p0_cut=$(/p0/busybox printf 'a b c\\n' | /p0/busybox c\r\r\nut -d ' ' -f 2); [ \"$p0_cut\" = b ]; printf 'cut_semantics_rc=%s\\n' \"$?\"\r\n\r\n__P0_ACCEPT_BUSYBOX_CUT_CHECK__\r\ncut\r\ncut_semantics_rc=0\r\nHOST-ARM64-p0# \u001b[6n"
+  }
+}

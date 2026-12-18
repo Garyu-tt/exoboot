@@ -1,0 +1,16 @@
+{
+  "schema": "p0-acceptance-helper-busybox-readonly-check-v1",
+  "executed_helper": false,
+  "guest_input_sent": false,
+  "command": {
+    "queued": "9318-accept-busybox-check.txt",
+    "bytes": 256,
+    "sha256": "a49ae04ee04d37838441494dee1bb76588a88f9b04b214e71bcf5454119ecf86",
+    "rx_offset": 583255
+  },
+  "serial_slice": {
+    "total_bytes": 583682,
+    "offset": 583255,
+    "text": "printf '\\n__P0_ACCEPT_BUSYBOX_READONLY_CHECK__\\n'; /p0/busybox sh\r\r\n -n /run/p0/guest-accept-once95a3.sh; printf 'shell_parse_rc=%s\\n' \"$?\"; /p0/bus\r\r\nybox --list | /p0/busybox grep -E '^(awk|cat|grep|head|mkdir|readlink|sed|sha256\r\r\nsum|sh|stat|tail|timeout|tr)$'\r\n\r\n__P0_ACCEPT_BUSYBOX_READONLY_CHECK__\r\nshell_parse_rc=0\r\nawk\r\ncat\r\ngrep\r\nhead\r\nmkdir\r\nreadlink\r\nsed\r\nsh\r\nsha256sum\r\nstat\r\ntail\r\ntimeout\r\ntr\r\nHOST-ARM64-p0# \u001b[6n"
+  }
+}

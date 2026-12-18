@@ -11,13 +11,15 @@ scope; it does not convert an old build or diagnostic into physical evidence.
 
 ## Current P0 direction
 
-**Latest physical checkpoint: S23, 18 December.** The same Switch Lite RAM host
-remains in use. Reviewed local Skrillex `1cebe840` (published metadata variant
-`f0ddc972`, identical tree `d81c4ca7`) passes S22's first-block strlen path and
-stops at MOVLPD, RIP `0x4b9fe6`, bytes `660f120f`. The actual static runner is
-926,728 bytes, SHA256 `6363852dd9f377b5f6864920c4c2744f2c8b8e99108b274ea47ce6ba68aeb475`.
-S23 returns raw 3 after 121,403,310 retirements / 29,288 calls, 166.73 seconds.
-All 16 final GPRs are captured in runner.log. The sixteen-byte staging
+**Latest physical checkpoint: S24, 18 December.** The same Switch Lite RAM host
+remains in use. Reviewed combined local Skrillex `abc756f2` (published metadata
+variant `ccc5b70a`, identical tree `0d805185`) passes S23's MOVLPD path and stops
+at register MOVDQA, RIP `0x4ba8f4`, bytes `660f6fe2`. The actual static runner is
+926,936 bytes, SHA256 `b41205a5cddc27ec701c6d7894bfb0625c84474b66572090c4b74996d68c1d4c`.
+S24 returns raw 3 after 121,404,351 retirements / 29,288 calls, 165.41 seconds.
+All 16 final GPRs and new 64-byte probes at each final RSI/RDI are captured in
+runner.log. Core `54d14328` and operand telemetry origin `6412cfb6` are distinct
+from the combined runtime source. The sixteen-byte staging
 capacity correction from S19 is retained; descriptor transfers stay ten bytes.
 Prior sample traces remain unchanged observations, not proof of full SSE correctness.
 Guest serial remains identical through `Run /init as init process`; init-body,
@@ -29,19 +31,24 @@ contains readable guest kernel text through `Run /init as init process`, with
 the first corrupted serial export is preserved as a failed transfer. This is
 S17 output captured before S18, not a new guest boot or init-body result.
 The guarded VT helper has source approval and was not needed for this action.
-Continue from the observed MOVLPD load and pinned reachable path on the current
+Continue from the observed register MOVDQA/shift continuation on the current
 RAM host, without rerunning
 earlier samples or deploying the pending v2 host image merely for transport.
 Exact evidence and commit mapping are in the [P0 report](docs/P0-PHYSICAL-LINUX-20261217.md).
 
 An isolated [hosted x86_64 reference runner](docs/evidence/p0-reference-linux-20261218/README.md)
-now reproduces the observed physical S21–S23 stop lines, all 16 GPRs,
-instruction windows and exact UART logs. It uses the same diagnostic gates
+now reproduces the observed physical S21–S24 stop lines, all 16 GPRs,
+instruction windows and exact UART logs, plus both S24 operand windows. It uses the same diagnostic gates
 and pinned inputs, with separate receipts and no physical-acceptance claim.
 For each newly approved source commit, start this bounded auxiliary run
 promptly while the physical build/transfer/boot proceeds, then update prose.
 Preserve physical raw receipts immediately and keep the two execution sources
 distinct; the reference timing is not a hardware performance ranking.
+
+The reviewed acceptance helper is hash-verified in Switch RAM at
+`/run/p0/guest-accept-once95a3.sh`, but has not been executed. Actual BusyBox
+syntax/applet/cut checks and synthetic local FIFO/parser tests have separate
+receipts; no guest commands or acceptance result came from preparation.
 
 The owner now explicitly requests physical x86-64 Linux execution on the Switch,
 with launch, captured logs and focused fixes continuing toward an interactive
