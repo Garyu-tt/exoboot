@@ -1,0 +1,262 @@
+{
+  "schema": "p1-native03-independent-backup-v1",
+  "verified": true,
+  "source_archive": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-03/build-01/integrated-runtime-arm64-addon.tar.gz",
+  "backup_archive": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native03-backup-bbd0941-01/native03-integrated-runtime-arm64-addon.tar.gz",
+  "archive_bytes": 6553039,
+  "archive_sha256": "6b7e741a63a2bfa91b647a97516f668cbd575e9bc411f9dc28f468ca4714620e",
+  "source_identity_before_after": [
+    69,
+    17732923533682288,
+    6553039,
+    1797624904829570200,
+    1797624904829570200
+  ],
+  "source_preserved": true,
+  "file_fsync": true,
+  "backup_reread_verified": true,
+  "directory_power_loss_durability_claimed": false,
+  "actual_regular_files": 24,
+  "actual_symlinks": 4,
+  "expected_count_correction": "Requested25 regular; actual sealed03 archive has24. native_source_archive.py was added in04/05.",
+  "regular_file_bytes": 8682952,
+  "archive_plus_regular_bytes": 15235991,
+  "allocation": {
+    "page_bytes": 4096,
+    "archive_rounded": 6553600,
+    "runtime_regular_rounded": 8736768,
+    "control_work_allowance": 4194304,
+    "archive_plus_runtime_regular": 15290368,
+    "with_control_work_allowance": 19484672
+  },
+  "inventory": {
+    "MANIFEST.json": {
+      "type": "regular",
+      "bytes": 150618,
+      "sha256": "717f174e4f3e65ebba9bd5464e780e9a7132ed3967aba3bc9521585c254fd352",
+      "mode": 493,
+      "page_allocation_bytes": 151552
+    },
+    "SHA256SUMS": {
+      "type": "regular",
+      "bytes": 2038,
+      "sha256": "d4c1d05cb27b0c5706e7f07d0d54e00192ca6b5ed80e4841e556991e0c64b3e2",
+      "mode": 493,
+      "page_allocation_bytes": 4096
+    },
+    "atomic-dependency.json": {
+      "type": "regular",
+      "bytes": 720,
+      "sha256": "ec2e4b11cc14e518620d105189242b2f46f715bb7b2e7018b8eb1d8ba72580b5",
+      "mode": 493,
+      "page_allocation_bytes": 4096
+    },
+    "bin/linux_direct16": {
+      "type": "regular",
+      "bytes": 600856,
+      "sha256": "559fc83d9e4d0aeb64856e11311853e2cb752e97f4e71f282307b48d61f2b8a6",
+      "mode": 493,
+      "page_allocation_bytes": 602112
+    },
+    "build_integrated_runtime.py": {
+      "type": "regular",
+      "bytes": 28996,
+      "sha256": "5265b092f439898b22b36867894d9d4ad0715449955ac0bd42efdfc477d9f089",
+      "mode": 493,
+      "page_allocation_bytes": 32768
+    },
+    "dependencies.json": {
+      "type": "regular",
+      "bytes": 10024,
+      "sha256": "0bff294aec78a57e51efbf7267285dd9159ad14a9385a08c1725d9f8c271f89b",
+      "mode": 493,
+      "page_allocation_bytes": 12288
+    },
+    "integrated.mk": {
+      "type": "regular",
+      "bytes": 794,
+      "sha256": "4a66e91fa00b1d0011e8427c086a77d5a117b903f16656f1b5b23a5fdf6c9efd",
+      "mode": 493,
+      "page_allocation_bytes": 4096
+    },
+    "lib/libatomic.so.1": {
+      "type": "symlink",
+      "target": "libatomic.so.1.2.0",
+      "mode": 511
+    },
+    "lib/libatomic.so.1.2.0": {
+      "type": "regular",
+      "bytes": 67800,
+      "sha256": "6465c95aef505776652e9caf582d54c67b8e6314ae5a26973bd188b8f5d56c8e",
+      "mode": 493,
+      "page_allocation_bytes": 69632
+    },
+    "lib/libglib-2.0.so.0": {
+      "type": "symlink",
+      "target": "libglib-2.0.so.0.8400.4",
+      "mode": 511
+    },
+    "lib/libglib-2.0.so.0.8400.4": {
+      "type": "regular",
+      "bytes": 1511048,
+      "sha256": "a8458849feaa22469c20baf36917c3538bf75d52da710097b5829b6d4a95a6d1",
+      "mode": 493,
+      "page_allocation_bytes": 1511424
+    },
+    "lib/libpcre2-8.so.0": {
+      "type": "symlink",
+      "target": "libpcre2-8.so.0.14.0",
+      "mode": 511
+    },
+    "lib/libpcre2-8.so.0.14.0": {
+      "type": "regular",
+      "bytes": 657952,
+      "sha256": "4b3eb9a1c37310c689a156a7c0431ec0148a375b9bbe40725a4af7378a6bc1d5",
+      "mode": 493,
+      "page_allocation_bytes": 659456
+    },
+    "lib/libslirp.so.0": {
+      "type": "symlink",
+      "target": "libslirp.so.0.4.0",
+      "mode": 511
+    },
+    "lib/libslirp.so.0.4.0": {
+      "type": "regular",
+      "bytes": 141312,
+      "sha256": "ffe556f1ce4bf3470de7650fa0028dca636cad14ef8643696c62a4fdfe08d0e0",
+      "mode": 493,
+      "page_allocation_bytes": 143360
+    },
+    "licenses/libatomic1.copyright": {
+      "type": "regular",
+      "bytes": 69004,
+      "sha256": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+      "mode": 493,
+      "page_allocation_bytes": 69632
+    },
+    "licenses/libevdev.COPYING": {
+      "type": "regular",
+      "bytes": 1499,
+      "sha256": "6f13de7ce28e4948ba95170e0723ee1254c1978ce1f127af82aeca597b567cb9",
+      "mode": 493,
+      "page_allocation_bytes": 4096
+    },
+    "licenses/libglib2.0-0t64.copyright": {
+      "type": "regular",
+      "bytes": 55072,
+      "sha256": "b9fe78c8a0720c051c9ac8e8c6f25663b54f228e501d24fc0ba89c66cec7f7c1",
+      "mode": 493,
+      "page_allocation_bytes": 57344
+    },
+    "licenses/libpcre2-8-0.copyright": {
+      "type": "regular",
+      "bytes": 6627,
+      "sha256": "e915cde4251f96ec6af107ecd2e194440a4e69440893b0c982802f8a1e4ae40a",
+      "mode": 493,
+      "page_allocation_bytes": 8192
+    },
+    "licenses/libslirp0.copyright": {
+      "type": "regular",
+      "bytes": 4694,
+      "sha256": "cf36041c93e4288fe77d84b4580040d21baef1deb5f065f4ce4c93601db9cb6d",
+      "mode": 493,
+      "page_allocation_bytes": 8192
+    },
+    "licenses/zstd.COPYING": {
+      "type": "regular",
+      "bytes": 18091,
+      "sha256": "f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505",
+      "mode": 493,
+      "page_allocation_bytes": 20480
+    },
+    "licenses/zstd.LICENSE": {
+      "type": "regular",
+      "bytes": 1549,
+      "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
+      "mode": 493,
+      "page_allocation_bytes": 4096
+    },
+    "native-source.tgz": {
+      "type": "regular",
+      "bytes": 9406,
+      "sha256": "670a78a4eb07ffb3c861e49c3364bff4a3752eeaa5f5c99e0f426efdabed9b19",
+      "mode": 493,
+      "page_allocation_bytes": 12288
+    },
+    "preflight-bzImage": {
+      "type": "regular",
+      "bytes": 4096,
+      "sha256": "ce9149c00b179bbff813c0f33dbd2e255b4da5239ad41a64e3226130e16c4818",
+      "mode": 493,
+      "page_allocation_bytes": 4096
+    },
+    "preflight-initrd": {
+      "type": "regular",
+      "bytes": 1,
+      "sha256": "a83dd0ccbffe39d071cc317ddf6e97f5c6b1c87af91919271f9fa140b0508c6c",
+      "mode": 493,
+      "page_allocation_bytes": 4096
+    },
+    "run-linux-direct16.sh": {
+      "type": "regular",
+      "bytes": 426,
+      "sha256": "176a615f675a2ae4f1709b36272bd7e95b72625cb8ec01419c24d691c345c582",
+      "mode": 493,
+      "page_allocation_bytes": 4096
+    },
+    "source.bundle": {
+      "type": "regular",
+      "bytes": 5335579,
+      "sha256": "5a791f29f841d729dd1d8a50a5716de1b25b6a7198ea9307c3963213a8edbb7a",
+      "mode": 493,
+      "page_allocation_bytes": 5337088
+    },
+    "zstd-dependency.json": {
+      "type": "regular",
+      "bytes": 4750,
+      "sha256": "4d51774d962119913a762c4e5452caff4f80fb1edaf308356b87ae5c9c0a0439",
+      "mode": 493,
+      "page_allocation_bytes": 8192
+    }
+  },
+  "symlinks": {
+    "lib/libatomic.so.1": {
+      "target": "libatomic.so.1.2.0",
+      "resolved_member": "lib/libatomic.so.1.2.0"
+    },
+    "lib/libglib-2.0.so.0": {
+      "target": "libglib-2.0.so.0.8400.4",
+      "resolved_member": "lib/libglib-2.0.so.0.8400.4"
+    },
+    "lib/libpcre2-8.so.0": {
+      "target": "libpcre2-8.so.0.14.0",
+      "resolved_member": "lib/libpcre2-8.so.0.14.0"
+    },
+    "lib/libslirp.so.0": {
+      "target": "libslirp.so.0.4.0",
+      "resolved_member": "lib/libslirp.so.0.4.0"
+    }
+  },
+  "receipt": {
+    "cpu_profile": "experimental-amd64-v1",
+    "cpu_baseline_release_qualified": false,
+    "qualification_scope": "build and named unit controls only",
+    "archive": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-03/build-01/integrated-runtime-arm64-addon.tar.gz",
+    "bytes": 6553039,
+    "sha256": "6b7e741a63a2bfa91b647a97516f668cbd575e9bc411f9dc28f468ca4714620e",
+    "binary_bytes": 600856,
+    "binary_sha256": "559fc83d9e4d0aeb64856e11311853e2cb752e97f4e71f282307b48d61f2b8a6",
+    "manifest_sha256": "717f174e4f3e65ebba9bd5464e780e9a7132ed3967aba3bc9521585c254fd352",
+    "skrillex_commit": "9ace70f9b95ead2a92737a22553479ff3855102e",
+    "skrillex_tree": "489fbd9debc4ce680751f55ba5e2df3a1c1bd89a",
+    "exoboot_commit": "9d8d0e68abaf08244226405255348e5a50bc61e0",
+    "physical_execution": false
+  },
+  "receipt_sha256": "47ae0adb4ae19209811997dc99416d4115c8d8f47a774500c84fd20e2fc31199",
+  "runtime_matches_backup_members": true,
+  "qualification_rerun": false,
+  "physical_execution": false,
+  "source_modified": false,
+  "target_offload_performed": false,
+  "completed_utc": "2026-12-18T22:22:38Z"
+}

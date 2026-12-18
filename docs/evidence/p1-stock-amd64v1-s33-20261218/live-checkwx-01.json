@@ -1,0 +1,26 @@
+{
+  "schema": "p1-s33-continued-progress-v1",
+  "snapshot": {
+    "observed_utc": "2026-12-18T22:34:38.415666+00:00",
+    "snapshot_dir": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s33-stage-bbd0941-01/observations/20261218T223438.415666Z",
+    "start": "2026-12-18T21:28:03Z",
+    "stats": [
+      "runtime-stats final=0 mode=native elapsed-ns=3983123919001 clock-valid=1 retired=1974650078 calls=248140 rip=ffffffff810e53de results=248140 native-blocks=899537828 cache-hits=350514185 counter-overflow=0 status=6 accounting-fault=0"
+    ],
+    "frames": [],
+    "stop": [],
+    "serial_tail": [
+      "[  172.578962]  ret_from_fork_asm+0x1b/0x30",
+      "[  172.581237]  </TASK>",
+      "[  194.317269] x86/mm: Checked W+X mappings: passed, no W+X pages found.",
+      "[  194.824138] x86/mm: Checking user space page tables"
+    ],
+    "memory_tail": [
+      "86060.01\t20200\t8209942\t2459460\t515072\t235168\t258612\t1746324"
+    ]
+  },
+  "hardware_mutation": false,
+  "init_observed": false,
+  "kde_observed": false,
+  "interpretation": "The original kernel completed the kernel W+X page-table check after a finite ESPFIX walk and is now checking user-space page tables. The watchdog report alone did not establish a permanent hang."
+}

@@ -1,0 +1,81 @@
+{
+  "schema": "p1-native05-reciprocal-physical-plan-v1",
+  "source_commit": "c6e936090dc7676cd1d82a3ee2c4057ddb241b93",
+  "source_tree": "b2d7cef0308d80d9006dae30a287694100a0ca99",
+  "binary": {
+    "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-05/build-01/make/aarch64/x64-sse-approx",
+    "bytes": 1130608,
+    "sha256": "ea5758523a8c942fd31b82abb18785b2baa715347fc1cfb1ceee85f81b16a9bc",
+    "elf_type": 2,
+    "elf_machine": 183,
+    "has_interpreter": false,
+    "has_dynamic_segment": false,
+    "load_segments": [
+      {
+        "vaddr": 4194304,
+        "filesz": 918328,
+        "memsz": 918328,
+        "flags": 5,
+        "align": 65536
+      },
+      {
+        "vaddr": 5226888,
+        "filesz": 22332,
+        "memsz": 44144,
+        "flags": 6,
+        "align": 65536
+      }
+    ]
+  },
+  "source_seals": {
+    "tests/x64_sse_approx_regression.c": {
+      "bytes": 21823,
+      "sha256": "b3848cbe1c84a8e81cb8ed15d58582bf2b1dbb1e7ba5f211b022c6c32ae961f8"
+    },
+    "tests/x64_system_sse_move_regression.c": {
+      "bytes": 190321,
+      "sha256": "06f8c6ed170cea49a95fac6bbd2092f47f0f0bbb0bb68e8ea230f581e35d5d67"
+    },
+    "tools/build/x86_sse_approx.mk": {
+      "bytes": 2319,
+      "sha256": "4c445d8b02ca2e895b2f0a60bf1805ef4c55bf9d494707693b90d2e91069032b"
+    },
+    "source/x64_run.c": {
+      "bytes": 227197,
+      "sha256": "9c3f6aa0dbda9d31b767af827ebe1fe15814e4873ddc9ec9a44350985d4b67cc"
+    },
+    "source/block_cache.c": {
+      "bytes": 11958,
+      "sha256": "2f9e823552b54b34ca628c5be29ceea20fd66352bbb6b82a65adad7858a6cc26"
+    },
+    "source/native_code.c": {
+      "bytes": 16049,
+      "sha256": "36886fca486f88e96c417398407bf6320d472e475e28ed795fd0177f13e2a7ff"
+    }
+  },
+  "prior_qemu_stdout": "Legacy RCP/RSQRT: hardware=0 API=59160 guest=23664 faults=72 PASS\nRelative-error maxima native=0 backend=8.94069631663e-08; architectural bound=0.0003662109375\n",
+  "load_page_bytes": 966656,
+  "image_address_span_bytes": 1077248,
+  "file_page_bytes": 1134592,
+  "planned_limits": {
+    "address_space_bytes": 33554432,
+    "stack_bytes": 1048576,
+    "extra_admission_bytes": 41943040,
+    "wall_seconds": 120,
+    "kill_grace_seconds": 2,
+    "nice_increment": 19
+  },
+  "fixture_bounds": {
+    "ram_arrays_bytes": 40960,
+    "corpus_bytes": 16384,
+    "owned_cache_bytes_including_executable_mappings": 524288,
+    "transient_executable_mapping_bytes": 65536,
+    "emission_scratch_bytes": 65536,
+    "single_instruction_budget": 1,
+    "fixed_8mib_arena": false,
+    "single_thread": true
+  },
+  "scope": "Offline static inspection and existing frozen QEMU result only. Enforced limits are a conservative plan, not measured physical RSS or timing.",
+  "physical_execution": false,
+  "new_execution": false
+}

@@ -205,3 +205,38 @@ cb0e1ec88bc927570bccd0fc583a67e0f6c9b055010f4a8097d6f18264c6c9c4.
 This is qualification of the named instructions, not full baseline/physical
 acceptance. The shared float noncanonical-address refusal remains documented.
 The currently executing S33/native04 bundle is immutable and unchanged.
+
+## 2026-12-19 recovery: technical cancellations, active S33, qualified05
+
+Owner explicitly confirmed that cancelled tool calls were a technical fault,
+not a stop request. Recover autonomously through available channels; only
+irreversible risk, equipment danger or a required physical action needs owner
+intervention. Root laptop read access recovered2026-12-18T22:11:45Z.
+
+S33 was NOT restarted: runner20200/start8209942, same start21:28:03Z/host boot.
+Latest recovered snapshot:1261666775 retired /2612.292522337s, no stop/frame;
+original kernel loaded certificates and registered fscrypt. All515072KiB CMA
+remain free. Last USB0080 is only a fresh identity/argv/binary-hash read.
+Original native04/b3a033 binary and S33 sample remain immutable. Continue
+existing HTTP26372 bounded observations; don't infer completion from an old
+tail or send SIGUSR2 to S33 (its binary has no capture handler).
+
+Native05 completed once22:06:08Z; independent audit-v3 PASS,80 commands and160
+log hashes. See docs/evidence/p1-native05-qualification-20261219. Archive
+6782811B SHAaf40494b016a53263ca8bc76d1a9739879b12ad0ab5ffc854e31a7ad17513e3c;
+binary602072B SHA801b089f31d9577c189ceae8c89c4b3fc68ddc50445df8d5ec942f4ac7c490b7;
+manifestSHA66997d560f4a40c6052648622ace94f1f5f516b80854cc6c77c928e71e943cf8;
+sumsSHA7f459f1a521a214f1d24484078cecc198998f816315cdc10ce13ff851d0352b7.
+Page-rounded archive/members +4MiB allocation is19968000B (<32MiB). No
+physical05 run or capture is yet claimed. All files remain in laptop
+p0/p1-runtime-probe-bbd0941-05/build-01; driver18633/builder18729 exited.
+
+Offline S34 preparation must reserve an additional8MiB if capture is enabled;
+predecessor S33 outcome/end must come from actual completion, not a guess.
+Only root operates USB/physical lifecycle. Agent prepares a bounded CPU-only
+physical control and S34 template; no competing full guest may be started.
+
+Future CPU fixes are separate from frozen05: SSE address#GP/#SS2666ed4 in
+skrillex-sse-address-faults; host-clock6322383,5ac2a4d,ce3d34e in
+skrillex-host-clock. SSE agent qualifies their isolated combination onARM.
+KDE, graphics/input acceptance and hardware performance remain outstanding.
