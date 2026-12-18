@@ -1,0 +1,44 @@
+{
+  "purpose": "Auxiliary hosted x86_64 reference diagnostic",
+  "physical_execution": false,
+  "guest_input_commands_sent": [],
+  "source_commit": "84663f7f7035756de939ad434261ad41e9c4d1b2",
+  "source_tree": "36fea7728180f42bd7913725c7e890fb2a60b83c",
+  "binary_sha256": "95022e83eae37dc3738c6962b10af448c45896d08188d0c2b8104a61f1bc48ea",
+  "command": [
+    "/usr/bin/timeout",
+    "-s",
+    "TERM",
+    "-k",
+    "5",
+    "600",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-reference-e4d1e19-95a313b70492/variant-84663f7/source/build/ld16-reference",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/build-1/arch/x86/boot/bzImage",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-shell-input-0614b9b/shell-input/initramfs-shell.cpio.gz",
+    "1536",
+    "3200000000",
+    "reference",
+    "--profile16",
+    "--max-calls=440000",
+    "--progress=4000000",
+    "--serial-stdin",
+    "--cmdline=console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable"
+  ],
+  "mem_available_bytes_before": 13832548352,
+  "cgroup_before": {
+    "system.slice/mirbi-infra.service": {
+      "memory_max": "max",
+      "memory_current": 11806294016
+    },
+    "system.slice": {
+      "memory_max": "max",
+      "memory_current": 14005006336
+    }
+  },
+  "rlimit_as_bytes": 4294967296,
+  "nice_increment": 10,
+  "start_utc": "2026-12-18T02:04:01Z",
+  "start_host_uptime": "1753302.15 54407092.30",
+  "timeout_pid": 4144677,
+  "timeout_proc_starttime": "175330215"
+}

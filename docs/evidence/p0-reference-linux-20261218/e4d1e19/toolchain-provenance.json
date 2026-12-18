@@ -1,0 +1,9 @@
+{
+  "elf_class": 64,
+  "elf_machine": 62,
+  "has_interpreter": false,
+  "compiler_version_observed": "gcc (Debian 14.2.0-19) 14.2.0",
+  "shared_diagnostic_gates": "Makefile LD16_DIAGNOSTIC_FLAGS used by both ld16-reference and aarch64/ld16-fixed-replay; exact expanded flags in build.log",
+  "system_install": false,
+  "physical_execution": false
+}

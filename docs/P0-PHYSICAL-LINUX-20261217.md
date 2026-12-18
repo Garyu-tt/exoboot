@@ -5,9 +5,9 @@
 The physical Nintendo Switch Lite has booted the recovered **ARM64 Linux
 4.9.140-l4t** RAM host through the existing Exoboot/L4T launch path. Its USB ACM
 host shell answered commands, verified the packaged inputs, and ran the actual
-Skrillex on AArch64 against an x86-64 Linux guest. Twenty-one bounded physical samples
+Skrillex on AArch64 against an x86-64 Linux guest. Twenty-two bounded physical samples
 are preserved, including a preconfigured 600-second native timeout, three
-supported-runner comparisons, and fifteen minimal-kernel diagnostics. The
+supported-runner comparisons, and sixteen minimal-kernel diagnostics. The
 second reached 8,000,000 retired guest
 instructions and emitted the guest kernel message
 `KASLR disabled: 'nokaslr' on cmdline.`
@@ -19,8 +19,9 @@ x86-64 guest shell remain unverified.**
 separate bare-metal receiver or clear its memory, DMA, CPU/reset, and launch
 admission requirements.
 
-Latest sample 21 passes the prior MOVDQA load and stops at a MOVUPS memory
-load in BusyBox startup, with actual RDX `64` captured. Separately, resuming the
+Latest sample 22 passes the prior MOVUPS copy path and stops at PXOR in
+BusyBox startup. A separate hosted reference run reproduces the captured
+stop fields, GPRs and UART output. Separately, resuming the
 physical host's
 framebuffer produces readable pixels containing actual S17 guest kernel text
 through `Run /init as init process`. These are distinct advances; neither
@@ -157,7 +158,7 @@ to reduce diagnostic cold-start cost; sample 07 records its distinct result belo
 The Ubuntu kernel identified by `fc6f2a37...` remains the unchanged primary
 compatibility target and has not completed boot.
 
-## Minimal-kernel diagnostics, samples 07–21
+## Minimal-kernel diagnostics, samples 07–22
 
 Sample 07 uses a separately built **Debian Linux 6.12.117-1** diagnostic kernel,
 1,168,384 bytes, SHA256
@@ -957,6 +958,69 @@ the recorded input FIFO is never extracted or opened. The cumulative
 transcript exactly extends S20. The next focused decoder task is this MOVUPS
 load and the pinned copy path selected by the actual register state.
 
+### Sample 22: MOVUPS copy passed, then PXOR
+
+This run uses reviewed local source
+`84663f7f7035756de939ad434261ad41e9c4d1b2`, tree
+`36fea7728180f42bd7913725c7e890fb2a60b83c`. The
+[build receipt](evidence/p0-physical-linux-20261217/first-physical/movups22-build-receipt.json)
+identifies the 926,640-byte static AArch64 ELF, SHA256
+`f3362340bf9be64ffd5fe11ee5022e4297b22cfd03f112dc2884d24b04b253f6`.
+The [transfer manifest](evidence/p0-physical-linux-20261217/first-physical/movups22-transfer-manifest.json),
+launcher digest and physical driver hash checks bind that executable to S22.
+The guest inputs, profile16, FIFO and bounds remain unchanged.
+
+The [publication receipt](evidence/p0-physical-linux-20261217/first-physical/movups22-github-publication.json)
+maps the local build source to
+[`3e7d245202519301f52ce7afd84c448d8d6208e6`](https://github.com/Garyu-tt/skrillex/commit/3e7d245202519301f52ce7afd84c448d8d6208e6),
+with identical complete trees and equivalent parent trees. The
+[CI receipt](evidence/p0-physical-linux-20261217/first-physical/movups22-github-ci.json)
+records three successful workflow runs on that published head. Neither
+publication nor CI changes the local runtime source attribution.
+
+| Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
+|---|---:|---:|---:|---|---|
+| 22, MOVUPS-load and pinned copy continuation | 121,391,020 | 29,287 | 13,446,911 | 12189.57 → 12355.88 s (166.31 s) | Raw `3`; unsupported PXOR at RIP `0x4bd2b0` |
+
+The run passes the preceding MOVUPS load and actual 64-byte copy path,
+advancing 28,419 retired instructions, four calls and 10,678 native syncs.
+The captured bytes `660fefc0660fefc9660fefd2660fef` begin with
+`PXOR xmm0,xmm0`; the following complete encodings zero XMM1 and XMM2.
+Those neighboring bytes are source context, not a claim that the instructions
+retired. The runner memory field `0x5ecf00` is a separate diagnostic value,
+not an operand of the stopping register instruction.
+
+All 16 final GPRs remain captured, including RAX `0xb`, RCX `0`, RDX `1`,
+RSI/RDI/R14 `0x5bd759` and RSP `0x7ffe16955e88`. Guest UART remains exactly
+5,269 bytes, SHA256 `dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d`,
+ending with `Run /init as init process`. No init-body marker, guest prompt,
+guest input/response or `uname -m` response has appeared. There is no new
+framebuffer capture attributed to this run.
+
+The [complete archive](evidence/p0-physical-linux-20261217/first-physical/sample-22.tgz),
+[member index](evidence/p0-physical-linux-20261217/first-physical/sample-22-index.json)
+and [launcher](evidence/p0-physical-linux-20261217/first-physical/launch22.sh)
+retain one physical attempt. The FIFO is metadata only; the cumulative raw
+transcript exactly extends S21. The next focused task is the observed PXOR
+and pinned string-length path.
+
+#### Separate hosted reference comparison
+
+The auxiliary [reference evidence set](evidence/p0-reference-linux-20261218/README.md)
+preserves two x86_64-host runs with the same pinned inputs, diagnostic gates,
+profile16, budgets and command line. At source `e4d1e19`, the reference run
+reproduces physical S21; at `84663f7`, it reproduces physical S22. Mechanical
+comparison confirms identical stop lines, all 16 captured GPRs, instruction
+windows and complete UART logs. Other uncaptured machine state is not asserted
+to be identical, and native replay sync counts are not reference counters.
+
+The reference elapsed times are 111.719039 and 111.423989 seconds. These
+come from different host hardware and help schedule diagnostics alongside
+the physical cycle; they are not a same-hardware emulator benchmark or
+additional Switch samples. Physical acceptance flags remain based on the
+Switch records above. The isolated source worktrees, compiler/build receipts,
+bounded wrappers and exact logs are retained separately.
+
 ## Evidence and retained boundaries
 
 | Raw record | Bytes | SHA256 |
@@ -1000,11 +1064,13 @@ load and the pinned copy path selected by the actual register state.
 | [sample-20.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-20.tgz) | 9,937 | `f1567006fac20ef0bd4cc9ce35bf5f918e9b1f73fc4727b6b417438b6b92844b` |
 | [first-physical-sample-21.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-21.serial) | 529,846 | `8b495ff19cf65c1a00271c955c95ff5b5803827001da4ec6cdc42055acaa6dc2` |
 | [sample-21.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-21.tgz) | 9,954 | `b7f9ec67a8e50ecf7b6cb4f3dbf06ea2e65a3c956c86d363707044ce70684847` |
+| [first-physical-sample-22.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-22.serial) | 553,658 | `fc55ee7daaa9764f3056bfffba2edf4dacd9c6b21818775f477c1d47ce0f46e5` |
+| [sample-22.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-22.tgz) | 9,927 | `2f2fbf03c35083d3e660c083bd7c76126e03431fb30cbab35a53df59cbbfb953` |
 
 Captures are cumulative: 02 starts with the exact bytes of 01, and 06 starts
 with the exact bytes of 03; 07 starts with 06, 08 with 07, 09 with 08, 10
 with 09, 11 with 10, 12 with 11, 13 with 12, 14 with 13, 15 with 14, 16 with 15,
-17 with 16, 18 with 17, 19 with 18, 20 with 19, and 21 with 20. The archives
+17 with 16, 18 with 17, 19 with 18, 20 with 19, 21 with 20, and 22 with 21. The archives
 preserve individual sample files.
 Do not count earlier samples twice. Original CRLF and terminal control bytes
 are preserved; scoped Git attributes prevent newline conversion. The
@@ -1095,8 +1161,14 @@ maps local `d75638c81cd3084c2b19412af96db196f6731b24` to published
 with identical tree `d1185ff89be04796fe74e5c0b305c7e7de980a90`, equivalent
 parent trees and an expected-`0169a68f` no-force update. Direct-ref and PR
 readbacks agree. It adds no new CI completion claim.
+The [S21 publication receipt](evidence/p0-physical-linux-20261217/first-physical/exoboot-s21-github-publication.json)
+maps local `3edf88b02aff0b5d5252e61dee97c20a61585ae1` to published
+[`2a24dd2ddc69daee2cf7d1d6deb2412ff0ddbe6d`](https://github.com/Garyu-tt/exoboot/commit/2a24dd2ddc69daee2cf7d1d6deb2412ff0ddbe6d),
+with identical tree `eb00c260cadefa2f430c2493ff9401e790e85fc9`, equivalent
+parent trees and an expected-`e466f07f` no-force update. Direct-ref and PR
+readbacks agree; no CI completion is inferred from that publication.
 
-This report includes evidence through sample 21. Subsequent fixes or physical
+This report includes evidence through sample 22. Subsequent fixes or physical
 results extend it in a separate commit; they must
 not replace these Ubuntu-input observations or promote pending guest-boot
 criteria to success.

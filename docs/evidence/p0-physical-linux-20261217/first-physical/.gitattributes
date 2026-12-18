@@ -60,3 +60,6 @@ memset20-*.txt -text -whitespace
 launch21.sh -text -whitespace
 movdqa21-*.log -text -whitespace
 movdqa21-*.txt -text -whitespace
+launch22.sh -text -whitespace
+movups22-*.log -text -whitespace
+movups22-*.txt -text -whitespace
