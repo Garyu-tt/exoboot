@@ -34,7 +34,11 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--baseline-ref', help='Optional older immutable Exoboot Git ref; must reproduce the missing clear classification')
     parser.add_argument('--sanitizers', action='store_true')
+    parser.add_argument('--capture-once', action='store_true',
+                        help='Run optional live-signal capture controls using the same Mesa fixture')
     args = parser.parse_args()
+    if args.capture_once and args.baseline_ref:
+        parser.error('--capture-once does not relabel the historical counter baseline')
     root = Path(__file__).resolve().parents[1]
     skr = args.skrillex.resolve()
     output = args.output.resolve()
@@ -61,13 +65,18 @@ def main():
 
     run('compiler', [args.cc, '--version'])
     includes = [args.epoxy_include.resolve(), args.egl_include.resolve(),
-                args.virgl_include.resolve(), skr / 'include', skr / 'tools/virgl', root / 'tools/p1']
+                args.virgl_include.resolve(), skr / 'include', skr / 'tools/virgl',
+                skr / 'tools/linux', root / 'tools/p1']
     common = [args.cc, '-std=c11', '-Wall', '-Wextra', '-Werror', '-Wpedantic',
               '-ffunction-sections', '-fdata-sections'] + ['-I' + str(p) for p in includes]
-    sources = [root / 'tests/native_presenter_counters.c', root / 'tools/p1/native-presenter-geometry.c',
+    fixture = 'native_presenter_capture.c' if args.capture_once else 'native_presenter_counters.c'
+    marker = b'native presenter capture: PASS' if args.capture_once else b'native presenter counters: PASS'
+    sources = [root / 'tests' / fixture, root / 'tools/p1/native-presenter-geometry.c',
                skr / 'source/virtio_gpu.c']
     link = ['-Wl,--gc-sections', '-l:libepoxy.so.0', '-l:libEGL.so.1', '-lm']
     checked = sources + [root / 'tools/p1/native-virgl-presenter.c', root / 'tools/p1/native-virgl-presenter.h']
+    if args.capture_once:
+        checked += [root / 'tests/native_presenter_counters.c', root / 'tools/p1/replay-native-output.c']
     source_seals = {str(p): dict(bytes=p.stat().st_size, sha256=sha(p.read_bytes())) for p in checked}
     baseline = None
     if args.baseline_ref:
@@ -86,19 +95,20 @@ def main():
     binary = output / 'counters'
     run('build-after', common + ['-O2'] + sources + link + ['-o', binary])
     result = run('after-control', [binary])
-    assert b'native presenter counters: PASS' in result.stdout
+    assert marker in result.stdout
     if args.sanitizers:
         binary = output / 'counters-sanitized'
         run('build-sanitized', common + ['-O1', '-g', '-fsanitize=address,undefined', '-fno-omit-frame-pointer'] + sources + link + ['-o', binary])
         sanitizer_env = dict(env, ASAN_OPTIONS='detect_leaks=0:halt_on_error=1', UBSAN_OPTIONS='halt_on_error=1')
         result = run('sanitized-control', [binary], child_env=sanitizer_env)
-        assert b'native presenter counters: PASS' in result.stdout
+        assert marker in result.stdout
     for path, seal in source_seals.items():
         assert sha(Path(path).read_bytes()) == seal['sha256']
     receipt = dict(schema='p1-native-presenter-counter-controls-v1', physical_execution=False,
                    scope='Actual presenter callbacks and portable GPU cleanup with Mesa pbuffer; native device and EGLStream counters replaced',
                    environment=explicit_env, source_seals=source_seals, baseline=baseline,
                    optimized_pass=True, asan_ubsan_pass=args.sanitizers,
+                   capture_once_control=args.capture_once,
                    leak_check_claimed=False, records=records)
     (output / 'result.json').write_text(json.dumps(receipt, indent=2) + '\n')
     print(json.dumps(dict(commands=len(records), optimized_pass=True, asan_ubsan_pass=args.sanitizers,

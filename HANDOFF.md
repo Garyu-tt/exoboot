@@ -173,3 +173,35 @@ Hosted b3a033 candidate is prepared but UNLAUNCHED: VM available3.3GiB fails
 its unchanged4GiB guard. Leave unrelated services alone. Physical S33 is the
 primary next experiment. See graphics acceptance handoff for exact existing
 root serial autologin, Plasma session and framebuffer evidence limitations.
+
+## ACTIVE physical S33 — do not relaunch
+
+Actual start 2026-12-18T21:28:03Z, Switch boot6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6.
+Supervisor19728; native runner20200, proc starttime8209942. Source b3a033fa,
+tree bb04096c; binary81d08ef4; launcher9c1b6b2e (Exoboot ac049319).
+USB0075 prestage passed with19468288 bytes unreserved, USB0076 transferred
+and verified the sealed archive/members; USB0077 launched exactly once.
+USB0078 exposes only selected live logs on172.31.0.2:26372 for7200 seconds,
+with peer ACL172.31.0.1. No USB/network reconfiguration or new ACM owner.
+
+At21:28:53UTC the native guest has60082515 retired in41.415s; no stop or
+resource frame yet. Original kernel reached RAMDISK initialization. Native
+presenter opened NVIDIA Tegra X1 (rev B),720x1280 rotated90, cpu_upload0,
+readback0. The memory observer recorded all515072KiB CMA free. This confirms
+execution/presenter initialization only; /init, Plasma and input still pending.
+Full logs remain on Switch; bounded retained snapshots on laptop
+p1-s33-stage-bbd0941-01/observations. Read with existing S32 read_stock_probe_v3.py
+plus --port26372 and the S33 observation root. Do not mix S32/S33 logs.
+
+
+## Future runtime gate: legacy reciprocal instructions
+
+The next experimental build requires the exact full-profile RCP/RSQRT gate
+under AArch64 QEMU before packaging. The marker requires API59160, guest23664
+and faults72: both reference and generated-native passes must run. Source
+c6e936090dc7676cd1d82a3ee2c4057ddb241b93 already passed this gate independently
+in the isolated laptop p1-sse-approx-bbd0941-01 build, binarySHA
+cb0e1ec88bc927570bccd0fc583a67e0f6c9b055010f4a8097d6f18264c6c9c4.
+This is qualification of the named instructions, not full baseline/physical
+acceptance. The shared float noncanonical-address refusal remains documented.
+The currently executing S33/native04 bundle is immutable and unchanged.

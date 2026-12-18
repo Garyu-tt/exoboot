@@ -1,0 +1,17 @@
+software-control renderer=llvmpipe (LLVM 19.1.7, 256 bits) physical=false
+live signal: early/cursor exclusion, GPU pixels+cursor, PPM orientation, metadata, once and restoration PASS
+software-control renderer=llvmpipe (LLVM 19.1.7, 256 bits) physical=false
+clear/reset exclusion and rotated composed resource PASS
+software-control renderer=llvmpipe (LLVM 19.1.7, 256 bits) physical=false
+capture failure=0: no accepted JSON, presentation semantics preserved PASS
+software-control renderer=llvmpipe (LLVM 19.1.7, 256 bits) physical=false
+capture failure=1: no accepted JSON, presentation semantics preserved PASS
+software-control renderer=llvmpipe (LLVM 19.1.7, 256 bits) physical=false
+capture failure=2: no accepted JSON, presentation semantics preserved PASS
+software-control renderer=llvmpipe (LLVM 19.1.7, 256 bits) physical=false
+capture failure=3: no accepted JSON, presentation semantics preserved PASS
+software-control renderer=llvmpipe (LLVM 19.1.7, 256 bits) physical=false
+capture failure=4: no accepted JSON, presentation semantics preserved PASS
+software-control renderer=llvmpipe (LLVM 19.1.7, 256 bits) physical=false
+private directory, signal ownership/mask, size, symlink, readback exclusivity and cancellation PASS
+native presenter capture: PASS (Mesa composed pixels; no physical/guest/performance claim)
