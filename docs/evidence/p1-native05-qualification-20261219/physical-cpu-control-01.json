@@ -30,5 +30,6 @@
     "reason": "nice: applet not found",
     "cpu_executed": false
   },
-  "full_evidence_export_pending": true
+  "full_evidence_export_pending": false,
+  "full_evidence_receipt": "physical-evidence-archive-01.json"
 }

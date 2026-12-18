@@ -25,9 +25,9 @@ I=/run/p0/p1-stock-amd64v1-s32-01/initrd.img
 PREVIOUS=/run/p0/p1-stock-amd64v1-s33-01/sample-33
 PREVIOUS_RUNNER=20200
 PREVIOUS_STARTTIME=8209942
-# Root replaces these only after observing S33 completion; never guess.
-PREVIOUS_STATUS=REQUIRES_OBSERVED_S33_RAW_STATUS
-PREVIOUS_END=REQUIRES_OBSERVED_S33_END_UTC
+# Observed S33 native04 terminal result, preserved before this candidate.
+PREVIOUS_STATUS=3
+PREVIOUS_END=2026-12-18T22:41:42Z
 # Reuse the verified, resident read-only S31 base; never stage another copy.
 BASE_MOUNT=/run/p0/p1-proshka-s31-01/base
 BASE=$BASE_MOUNT/ubuntu-desktop.skrz
@@ -39,12 +39,13 @@ CAPTURE_RESERVE_MIB=8
 GATE=$D/admission.awk
 LEGACY_INPUTS=$P/s30/native-runtime-v1-inputs.sha256
 BOOT=6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
-# Native05 qualified runtime, original loader/MSR/RCP gates, and independently
-# audited page-rounded allocation (archive + extracted members + 4 MiB).
-RUNTIME_SHA=801b089f31d9577c189ceae8c89c4b3fc68ddc50445df8d5ec942f4ac7c490b7
-MANIFEST_SHA=66997d560f4a40c6052648622ace94f1f5f516b80854cc6c77c928e71e943cf8
-SUMS_SHA=7f459f1a521a214f1d24484078cecc198998f816315cdc10ce13ff851d0352b7
-TRANSFER_ALLOCATION_BYTES=19968000
+# Native06 includes PF continuation and final-fault diagnostics. Root fills all
+# four pins only after the full build/manifest/allocation audit. Until then,
+# every mode except plan refuses before any host access or staging.
+RUNTIME_SHA=REQUIRES_AUDITED_NATIVE06_RUNTIME_SHA256
+MANIFEST_SHA=REQUIRES_AUDITED_NATIVE06_MANIFEST_SHA256
+SUMS_SHA=REQUIRES_AUDITED_NATIVE06_SUMS_SHA256
+TRANSFER_ALLOCATION_BYTES=REQUIRES_AUDITED_NATIVE06_ALLOCATION_BYTES
 GATE_SHA=c297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1a449
 BASE_SHA=91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f
 INITRD_SHA=fa8616079b7f71ac7bbe011c8a169395a29a215497d177f749bb4de404a05874
@@ -54,6 +55,11 @@ LOADER_SHA=de9354274cf75ec36e280d3a1a072c4c5736bfb77299b1dba8a10c9ea6efbd3b
 die() { printf 'S34_REFUSED %s\n' "$1" >&2; exit "${2:-2}"; }
 decimal() { case "$1" in ''|*[!0-9]*) return 1;; esac; }
 hex64() { [ "${#1}" -eq 64 ] && case "$1" in *[!0-9a-f]*) false;; *) true;; esac; }
+runtime_pins_resolved() {
+    for seal in "$RUNTIME_SHA" "$MANIFEST_SHA" "$SUMS_SHA"; do hex64 "$seal" || return 1; done
+    decimal "$TRANSFER_ALLOCATION_BYTES" && [ "$TRANSFER_ALLOCATION_BYTES" -gt 0 ] &&
+        [ "$TRANSFER_ALLOCATION_BYTES" -le 33554432 ]
+}
 value() { [ -f "$1" ] && [ ! -L "$1" ] && "$B" cat "$1"; }
 sha() { "$B" sha256sum "$1" | "$B" awk 'NF==2 {print $1; seen++} END {exit(seen!=1)}'; }
 canonical() { [ "$("$B" readlink -f "$1")" = "$1" ]; }
@@ -129,7 +135,7 @@ inputs_ready() {
     [ -c /dev/input/event3 ] && [ -c /dev/input/event6 ] &&
         [ "$(value /sys/class/input/event3/device/name)" = touchscreen ] &&
         [ "$(value /sys/class/input/event6/device/name)" = 'Nintendo Switch Lite Gamepad' ] || return 1
-    for seal in "$RUNTIME_SHA" "$MANIFEST_SHA" "$SUMS_SHA"; do hex64 "$seal" || return 1; done
+    runtime_pins_resolved || return 1
     canonical "$G" && canonical "$G/bin" && canonical "$G/lib" || return 1
     regular "$R" && [ -x "$R" ] && [ "$(sha "$R")" = "$RUNTIME_SHA" ] || return 1
     regular "$G/MANIFEST.json" && [ "$(sha "$G/MANIFEST.json")" = "$MANIFEST_SHA" ] || return 1
@@ -151,8 +157,7 @@ capacity() {
     # Revalidate immediately before admission, including the detached child's
     # final check; input hashing can take time after host_identity().
     regular "$GATE" && [ "$(sha "$GATE")" = "$GATE_SHA" ] || return 2
-    decimal "$TRANSFER_ALLOCATION_BYTES" && [ "$TRANSFER_ALLOCATION_BYTES" -gt 0 ] &&
-        [ "$TRANSFER_ALLOCATION_BYTES" -le 33554432 ] || return 2
+    runtime_pins_resolved || return 2
     [ "$CAPTURE_RESERVE_MIB" -eq 8 ] || return 2
     case "$phase" in
         prestage) reserve=$((128 + CAPTURE_RESERVE_MIB + 32));;
@@ -212,6 +217,8 @@ memory_observer() {
     done
 }
 runner() {
+    # First PF-fix comparison retains the retired-instruction clock. The
+    # available host-monotonic option is deliberately absent from this argv.
     set -- "$L" --inhibit-cache --library-path "$G/lib:$V/lib:$E/lib" "$R" \
         "$K" "$I" 1536 8000000000 native \
         --extended-boot-budget --max-calls=1100000 --progress=4000000 \
@@ -224,8 +231,10 @@ runner() {
     if [ "$mode" = plan ]; then
         planned_capture=unset
         [ "$capture_requested" -eq 0 ] || planned_capture=$CAPTURE_DIR
-        printf 'S34_PLAN capture=%s capture_reserve_mib=8 transfer_allocation_bytes=%s predecessor_status=%s predecessor_end=%s\n' \
-            "$planned_capture" "$TRANSFER_ALLOCATION_BYTES" "$PREVIOUS_STATUS" "$PREVIOUS_END" >&2
+        planned_pins=unresolved
+        if runtime_pins_resolved; then planned_pins=resolved; fi
+        printf 'S34_PLAN runtime=native06 pins=%s clock_mode=retired wall_seconds=14400 capture=%s capture_reserve_mib=8 transfer_allocation_bytes=%s predecessor_status=%s predecessor_end=%s\n' \
+            "$planned_pins" "$planned_capture" "$TRANSFER_ALLOCATION_BYTES" "$PREVIOUS_STATUS" "$PREVIOUS_END" >&2
         printf '%s\n' "$@"; return
     fi
     printf '%s\0' "$@" > "$S/argv.nul"
@@ -238,12 +247,12 @@ runner() {
     export __EGL_VENDOR_LIBRARY_FILENAMES="$E/nvidia.json"
     printf '__EGL_VENDOR_LIBRARY_FILENAMES=%s\n' "$__EGL_VENDOR_LIBRARY_FILENAMES" > "$S/environment.txt"
     printf 'EXO_NATIVE_CAPTURE_DIR=%s\n' "${EXO_NATIVE_CAPTURE_DIR-unset}" >> "$S/environment.txt"
-    printf '%s\n' 'wall_seconds=7200 kill_grace_seconds=5 ram_mib=1536 retired_limit=8000000000 max_calls=1100000 cow_cap_including_metadata_mib=128' > "$S/limits.txt"
+    printf '%s\n' 'wall_seconds=14400 kill_grace_seconds=5 ram_mib=1536 retired_limit=8000000000 max_calls=1100000 cow_cap_including_metadata_mib=128 clock_mode=retired' > "$S/limits.txt"
     ulimit -c 0
     "$B" mkfifo "$S/input" || die fifo
     exec 8<>"$S/input" || die fifo_open
     snapshot start
-    "$B" timeout -s TERM -k 5 7200 "$@" < "$S/input" 8>&- > "$S/serial.log" 2> "$S/runner.log" &
+    "$B" timeout -s TERM -k 5 14400 "$@" < "$S/input" 8>&- > "$S/serial.log" 2> "$S/runner.log" &
     runner_pid=$!
     printf '%s\n' "$runner_pid" > "$S/runner-pid"
     monitor_pid=''
@@ -285,6 +294,7 @@ case "$#" in
 esac
 mode=$1
 case "$mode" in plan) runner; exit;; prestage|launch|_supervise) ;; *) die mode;; esac
+runtime_pins_resolved || die native06_pins_unresolved
 host_identity || die host_identity
 quiescent || die guest_not_quiescent
 case "$mode" in

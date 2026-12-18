@@ -1,4 +1,45 @@
-## Current physical state — S32 STOPPED, S33 preparation
+# Latest checkpoint — 2026-12-19 01:19 Europe/Kyiv
+
+**No guest is currently running. Do not restart S33.** Root alone owns the
+physical USB queue; commands0096–0099 completed. Last command0099, next0100.
+Same physical boot6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6 and serial
+NXV-2889FE3E-2FFA0E; laptop serial-11-ncm-wsl capture remains connected.
+
+S33 ended itself22:41:42Z/raw3 at2,211,316,985 retired, after both original
+checkwx walks completed and the kernel announced Run /init. Actual userspace
+execution is still unproven. Stop is the supported __put_user_8 store at
+ffffffff821f2f9d; retained PF-active guard is corrected in the next candidate.
+No resource frame, KDE or input acceptance. Original guest images are unchanged.
+
+Complete S33 sample/COW archive02 is verified on laptop; COW tmpfs was normally
+unmounted23:12:07Z/USB0097. Its full134164480B content is preserved in that
+archive. Unused native03 runtime/archive alone were offloaded by the reviewed
+exact-inventory script0098, record offload-attempt-25923. S32 initrd, S33 sample
+and native04 runtime, A slot and IPL are retained. See offload-checkpoint-01.json.
+
+Native05 physical reciprocal control02 PASS:59,160 API/23,664 guest/72 faults,
+nice19, raw0, empty stderr. Complete49-file export is fsynced and rehashed on
+laptop p1-native05-evidence-bbd0941-01/verified-01. Archive1018847B,
+SHAb971e720ba833b4e002d6fd0b096515d737dbbafd18c1951e7374e42796c89e3.
+Attempt01 remains documented as missing nice applet/raw127/no CPU execution.
+See docs/evidence/p1-native05-qualification-20261219/physical-evidence-archive-01.json.
+
+**Native06 is building once**, laptop p1-runtime-probe-bbd0941-06, driver24767,
+builder24861 at23:16Z. Source remote7ab2dba946c5c89ef3e161faefe6e0fb8d29e134 /
+tree e1fb77286f669dc231e791ead0aaff059b0da1b8; builder remote
+668d9dead2fadbdea3a206fd9b15a5b18c15f70d / SHA6ae5f2ff0acf353bd5a5b9d9f2d447c9776997d0fae802a125645e83821077be.
+It includes qualified PF continuation, precise SSE addresses, optional host
+clock and bounded final fault context. Default clock remains unchanged.
+No cache observer. Repo_state owns build recovery/audit; never relaunch blindly.
+
+S34 preparation and physical native06 PF control are integrated but require
+their independently audited artifact pins. Root will run the small physical
+PF gate first, then S34 with fresh COW, capture reserve8MiB, wall14400s and
+unchanged8B-instruction/1.1M-call bounds. S34 keeps retired-instruction clock.
+
+## Historical checkpoints below (superseded by the latest checkpoint)
+
+## Earlier physical state — S32 STOPPED, S33 preparation
 
 S32 ended2026-12-18T20:53:18Z, raw143, after identity-checked SIGTERM of
 runner18197/start7821507. This was an intentional stop before /init because

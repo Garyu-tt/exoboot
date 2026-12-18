@@ -1,0 +1,19 @@
+{
+  "schema": "exoboot-native05-controls-archive-verification-v1",
+  "verified": true,
+  "archive": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native05-evidence-bbd0941-01/native05-controls.tar.gz",
+  "archive_bytes": 1018847,
+  "archive_sha256": "b971e720ba833b4e002d6fd0b096515d737dbbafd18c1951e7374e42796c89e3",
+  "extracted_directory": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native05-evidence-bbd0941-01/verified-01",
+  "regular_member_count": 49,
+  "member_total_bytes": 2319833,
+  "uncompressed_tar_bytes": 2364928,
+  "all_source_hashes_verified": true,
+  "all_files_fsync_and_readback_verified": true,
+  "directory_power_loss_durability_claimed": false,
+  "first_attempt_cpu_executed": false,
+  "second_attempt_physical_cpu_pass": true,
+  "physical_cpu_marker": "Legacy RCP/RSQRT: hardware=0 API=59160 guest=23664 faults=72 PASS",
+  "guest_boot_qualified": false,
+  "kde_qualified": false
+}

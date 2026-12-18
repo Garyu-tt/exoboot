@@ -22,6 +22,30 @@ def run(shell,env,expected):
     return p
 results=[]
 subprocess.run(['sh','-n',SCRIPT],check=True)
+runtime_names=('RUNTIME_SHA','MANIFEST_SHA','SUMS_SHA','TRANSFER_ALLOCATION_BYTES')
+runtime_pins={name:pin(name) for name in runtime_names}
+runtime_unresolved=not(all(re.fullmatch('[0-9a-f]{64}',runtime_pins[name]) for name in runtime_names[:3]) and
+    runtime_pins['TRANSFER_ALLOCATION_BYTES'].isdigit() and 0<int(runtime_pins['TRANSFER_ALLOCATION_BYTES'])<=32*1024*1024)
+runtime_fixture={name:str(index)*64 for index,name in enumerate(runtime_names[:3],1)}|{'TRANSFER_ALLOCATION_BYTES':str(24*1024*1024)}
+runtime_check='\n'.join([line('decimal'),line('hex64'),function('runtime_pins_resolved'),'runtime_pins_resolved'])
+run(runtime_check,runtime_pins,1 if runtime_unresolved else 0)
+results.append({'case':'production-native06-pin-gate','passed':True,'unresolved':runtime_unresolved})
+assert source.index('runtime_pins_resolved || die native06_pins_unresolved') < source.index('host_identity || die host_identity')
+for name in runtime_names:
+    run(runtime_check,runtime_fixture|{name:'REQUIRES_AUDITED_NATIVE06_'+name},1)
+    results.append({'case':'refuse-unresolved-'+name,'passed':True})
+for label,changed,expected in [
+    ('resolved-synthetic-pins',{},0),('bad-hash',{'RUNTIME_SHA':'g'*64},1),
+    ('short-hash',{'SUMS_SHA':'1'*63},1),('zero-allocation',{'TRANSFER_ALLOCATION_BYTES':'0'},1),
+    ('allocation-ceiling',{'TRANSFER_ALLOCATION_BYTES':str(32*1024*1024)},0),
+    ('allocation-over-ceiling',{'TRANSFER_ALLOCATION_BYTES':str(32*1024*1024+1)},1),
+]:
+    run(runtime_check,runtime_fixture|changed,expected)
+    results.append({'case':label,'passed':True})
+assert pin('PREVIOUS_STATUS')=='3' and pin('PREVIOUS_END')=='2026-12-18T22:41:42Z'
+assert pin('PREVIOUS_RUNNER')=='20200' and pin('PREVIOUS_STARTTIME')=='8209942'
+assert 'timeout -s TERM -k 5 14400 "$@"' in source and 'wall_seconds=14400 kill_grace_seconds=5' in source
+assert '7200' not in source
 for capture in (False,True):
     p=subprocess.run(['sh',SCRIPT,'plan']+(['--capture-once'] if capture else []),
         capture_output=True,text=True,timeout=5,env=dict(os.environ,EXO_NATIVE_CAPTURE_DIR='/inherited/untrusted'))
@@ -29,7 +53,14 @@ for capture in (False,True):
     assert 'capture='+('/run/p0/p1-stock-amd64v1-s34-01/sample-34/capture-01' if capture else 'unset') in p.stderr
     assert '/run/p0/p1-stock-amd64v1-s32-01/initrd.img' in p.stdout.splitlines()
     assert '--disk-cow=/run/p0/p1-stock-amd64v1-s34-01/cow/tmpfs/root.cow' in p.stdout.splitlines()
-    assert 'capture_reserve_mib=8 transfer_allocation_bytes=19968000' in p.stderr
+    assert 'capture_reserve_mib=8 transfer_allocation_bytes='+runtime_pins['TRANSFER_ALLOCATION_BYTES'] in p.stderr
+    assert 'runtime=native06 pins='+('unresolved' if runtime_unresolved else 'resolved') in p.stderr
+    assert 'clock_mode=retired wall_seconds=14400' in p.stderr
+    args=p.stdout.splitlines()
+    assert '--clock-host-monotonic' not in args and '--rtc-host' in args
+    assert args[args.index('/run/p0/p1-stock-amd64v1-s32-01/initrd.img')+1:][:3]==['1536','8000000000','native']
+    assert '--max-calls=1100000' in args and '--disk-cow-limit-mib=128' in args
+    assert '--gpu-output=720x1280:90' in args and args.count('--input-evdev')==2
     results.append({'case':'plan-capture-'+str(int(capture)),'passed':True})
 for arguments in (['plan','--capture-dir=/bad'],['plan','--capture-once','extra']):
     p=subprocess.run(['sh',SCRIPT,*arguments],capture_output=True,timeout=5)
@@ -41,15 +72,15 @@ assert previous.count('"/proc/$PREVIOUS_RUNNER"')==1
 previous=previous.replace('"/proc/$PREVIOUS_RUNNER"','"$PROC/$PREVIOUS_RUNNER"')
 base_pins={name:pin(name) for name in ('BOOT','PREVIOUS_RUNNER','PREVIOUS_STARTTIME','PREVIOUS_STATUS','PREVIOUS_END')}
 production_unresolved=base_pins['PREVIOUS_STATUS'].startswith('REQUIRES_OBSERVED_') or base_pins['PREVIOUS_END'].startswith('REQUIRES_OBSERVED_')
-# Only synthetic records below substitute a finished outcome; production pins stay unresolved.
-resolved=base_pins|{'PREVIOUS_STATUS':'0','PREVIOUS_END':'2026-12-18T23:01:00Z'}
+# The record fixture binds the observed predecessor; it never inspects /proc on the host.
+resolved=dict(base_pins)
 fixture_functions='\n'.join([
     'private_dir() { [ -d "$1" ] && [ ! -L "$1" ]; }',
     'regular() { [ -f "$1" ] && [ ! -L "$1" ]; }',line('decimal'),line('value')])
 with tempfile.TemporaryDirectory(prefix='s34-offline-') as tmp:
     root=Path(tmp)
     for label,changed,value,expected in [
-        ('exact-synthetic-completion',None,None,0),
+        ('exact-observed-predecessor-fixture',None,None,0),
         ('unresolved-status','PIN_STATUS','REQUIRES_OBSERVED_S33_RAW_STATUS',1),
         ('unresolved-end','PIN_END','REQUIRES_OBSERVED_S33_END_UTC',1),
         ('status-out-of-range','PIN_STATUS','256',1),
@@ -66,7 +97,7 @@ with tempfile.TemporaryDirectory(prefix='s34-offline-') as tmp:
         ('linked-sample',None,None,1),
     ]:
         case=root/label;case.mkdir();prev=case/'sample';prev.mkdir();proc=case/'proc';proc.mkdir()
-        values={'host-boot-id':resolved['BOOT'],'raw-status':'0','end.utc':resolved['PREVIOUS_END'],
+        values={'host-boot-id':resolved['BOOT'],'raw-status':resolved['PREVIOUS_STATUS'],'end.utc':resolved['PREVIOUS_END'],
             'runner-pid':resolved['PREVIOUS_RUNNER']}
         stat_pid=value if changed=='STAT_PID' else resolved['PREVIOUS_RUNNER']
         stat_start=value if changed=='STAT_START' else resolved['PREVIOUS_STARTTIME']
@@ -101,9 +132,10 @@ with tempfile.TemporaryDirectory(prefix='s34-offline-') as tmp:
                 case=root/('memory-'+str(capture)+'-'+phase+'-'+str(below));case.mkdir()
                 mem=case/'input.meminfo';mem.write_text('MemFree: '+str((cma+required-below)//1024)+' kB\nCmaFree: '+str(cma//1024)+' kB\nSwapTotal: 0 kB\n')
                 mounts=case/'input.mounts';mounts.write_text('fixture only\n')
-                shell='\n'.join([fixture_functions,line('sha'),'base_identity() { printf "fixture-identity\\n"; }',capacity,'capacity "$PHASE" "$RECORD"'])
+                shell='\n'.join([fixture_functions,line('hex64'),function('runtime_pins_resolved'),line('sha'),
+                    'base_identity() { printf "fixture-identity\\n"; }',capacity,'capacity "$PHASE" "$RECORD"'])
                 env={'B':str(busy),'GATE':str(gate),'GATE_SHA':pin('GATE_SHA'),'BASE':str(case/'base'),
-                    'TRANSFER_ALLOCATION_BYTES':pin('TRANSFER_ALLOCATION_BYTES'),'CAPTURE_RESERVE_MIB':pin('CAPTURE_RESERVE_MIB'),
+                    **runtime_fixture,'CAPTURE_RESERVE_MIB':pin('CAPTURE_RESERVE_MIB'),
                     'capture_requested':str(capture),'MEMINFO':str(mem),'MOUNTS':str(mounts),'PHASE':phase,'RECORD':str(case)}
                 run(shell,env,3 if below else 0)
                 data=json.loads((case/'memory.json').read_text())
@@ -116,4 +148,5 @@ with tempfile.TemporaryDirectory(prefix='s34-offline-') as tmp:
 print(json.dumps({'schema':'p1-s34-offline-controls-v1','passed':len(results),'records':results,
     'launcher_sha256':hashlib.sha256(SCRIPT.read_bytes()).hexdigest(),'test_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
     'production_predecessor_pins_unresolved':production_unresolved,'physical_execution':False,
+    'production_native06_runtime_pins_unresolved':runtime_unresolved,'synthetic_runtime_allocation_bytes':24*1024*1024,
     'launch_modes_executed':['plan'],'scope':'Synthetic records/admission and explicit capture options; not physical host/mount qualification'},indent=2))

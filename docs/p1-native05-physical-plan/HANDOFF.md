@@ -1,5 +1,11 @@
 # Native05 physical qualification inputs and S34 plan
 
+The S34 section below records the initial native05 plan. The current candidate
+uses native06 with the PF continuation repair; see
+[`../p1-native06-s34-plan/HANDOFF.md`](../p1-native06-s34-plan/HANDOFF.md).
+Native05's CPU-control evidence and preserved backup inventories remain valid
+within their stated scope.
+
 Owner: `/root/repo_state`; branch from Exoboot
 `9f3b42caefdaa6d5a5336fa8f2376e1854c983dd`.
 No Switch, USB, serial, guest launch, stop, deployment or rebuild occurred.
