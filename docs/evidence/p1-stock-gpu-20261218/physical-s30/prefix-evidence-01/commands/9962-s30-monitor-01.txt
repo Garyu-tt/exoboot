@@ -1,0 +1,1 @@
+B=/p0/busybox; F=/run/p0/p1-a6a743/s30; D=/run/p0/sample-30; $B tail -n 4 "$F/launch30.stdout"; $B cat "$F/launch30.stderr"; if [ -d "$D" ]; then $B cat "$D/start.utc" "$D/start" "$D/runner-pid"; $B tail -n 14 "$D/serial.log"; $B tail -n 8 "$D/runner.log"; [ ! -e "$D/raw-status" ] || $B cat "$D/raw-status"; fi; printf '\nS30_MONITOR_01_DONE\n'

@@ -1,0 +1,10 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"id\": 1340,\n  \"sha256\": \"71ca5ef767ac860397a64f79a2f053956a06d08e9f9edbc6d243f218b8e65074\",\n  \"deduplicated\": false,\n  \"visibility\": \"owner\",\n  \"graph\": \"/home/mirbi/.cache/servitor-lab/state/noosphere/knowledge.sqlite3\",\n  \"embedding_pending\": true\n}"
+    }
+  ],
+  "structuredContent": null,
+  "isError": false
+}

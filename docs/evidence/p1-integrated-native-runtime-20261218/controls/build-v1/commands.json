@@ -1,0 +1,133 @@
+[
+  {
+    "name": "compiler-identity",
+    "argv": [
+      "/usr/bin/aarch64-linux-gnu-gcc",
+      "--version"
+    ],
+    "cwd": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source",
+    "exit_code": 0,
+    "stdout_sha256": "0958916a79285b07a23628cc3097ec28bdb27f93c67704e33617e97c0f96f7e3",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "build-native-controls",
+    "argv": [
+      "make",
+      "-j2",
+      "CROSS_CC=/usr/bin/aarch64-linux-gnu-gcc",
+      "CC=/usr/bin/aarch64-linux-gnu-gcc",
+      "CFLAGS=-O2 -mcpu=cortex-a57 -mno-outline-atomics",
+      "VIRGL_CPPFLAGS=-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include -I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include -I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src -I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src -I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source/include -I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source/tools/virgl -I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source/tools/linux -I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/build-v1/native-source",
+      "VIRGL_LDLIBS=/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib/libvirglrenderer.so.1 /mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib/libepoxy.so.0 /mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/libEGL.so.1 /mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/libGLESv2.so.2 -Wl,-rpath-link,/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-deps-20261218-v2/net-lib -Wl,-rpath-link,/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib -Wl,-rpath-link,/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib -ldl -lm",
+      "SLIRP_CFLAGS=-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-deps-20261218-v2/root/usr/include/slirp",
+      "SLIRP_LIBS=/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-deps-20261218-v2/net-lib/libslirp.so.0 -Wl,-rpath-link,/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-deps-20261218-v2/net-lib -Wl,-rpath-link,/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib -Wl,-rpath-link,/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib",
+      "LIBEVDEV_CFLAGS=-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-deps-20261218-v2/source/libevdev-1.13.7",
+      "LIBEVDEV_LIBS=/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-deps-20261218-v2/source/libevdev-1.13.7/libevdev/.libs/libevdev.a -lm",
+      "ZSTD_CFLAGS=-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-zstd-20261218-v1/build-v2/include",
+      "ZSTD_LIBS=/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-zstd-20261218-v1/build-v2/lib/libzstd.a",
+      "build/aarch64/x64-system-sse-move",
+      "build/aarch64/x64-system-sse-move-default",
+      "build/aarch64/replay-input",
+      "build/aarch64/linux-kernel-elf"
+    ],
+    "cwd": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source",
+    "exit_code": 0,
+    "stdout_sha256": "e0927da3b989ac494b05f78fba73d7e206339ae0dbb13d4dc2a2c7459edac626",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "native-x64-system-sse-move",
+    "argv": [
+      "qemu-aarch64",
+      "-cpu",
+      "cortex-a57",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source/build/aarch64/x64-system-sse-move"
+    ],
+    "cwd": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source",
+    "exit_code": 0,
+    "stdout_sha256": "a1a206f88ccb9fb72a9d6f5e9bab96286838fa3e70173616200a06d7b75c2a7c",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "native-x64-system-sse-move-default",
+    "argv": [
+      "qemu-aarch64",
+      "-cpu",
+      "cortex-a57",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source/build/aarch64/x64-system-sse-move-default"
+    ],
+    "cwd": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source",
+    "exit_code": 0,
+    "stdout_sha256": "2dd7bba304f69ab758a847268286850777dd588a9538aa65d84279d5c2d50758",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "native-replay-input",
+    "argv": [
+      "qemu-aarch64",
+      "-cpu",
+      "cortex-a57",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source/build/aarch64/replay-input"
+    ],
+    "cwd": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source",
+    "exit_code": 0,
+    "stdout_sha256": "8402f152d54d9a90d0ba29e2024639e5860360d0ba4dd9b6fbb87d82fac05617",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "native-linux-kernel-elf",
+    "argv": [
+      "qemu-aarch64",
+      "-cpu",
+      "cortex-a57",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source/build/aarch64/linux-kernel-elf"
+    ],
+    "cwd": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source",
+    "exit_code": 0,
+    "stdout_sha256": "e64d920b3ebae45b3b5b266517fb18654526e64706db3cb03408396e78294d81",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "build-native-net-controls",
+    "argv": [
+      "make",
+      "-j2",
+      "CROSS_CC=/usr/bin/aarch64-linux-gnu-gcc",
+      "CC=/usr/bin/aarch64-linux-gnu-gcc",
+      "CFLAGS=-O2 -mcpu=cortex-a57 -mno-outline-atomics",
+      "VIRGL_CPPFLAGS=-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/dependencies/usr/include -I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/include -I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/source/virglrenderer-ca50e008863837e094747a69974dde3ae148aeaa-ca50e008863837e094747a69974dde3ae148aeaa/src -I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/build/src -I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source/include -I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source/tools/virgl -I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source/tools/linux -I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/build-v1/native-source",
+      "VIRGL_LDLIBS=/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib/libvirglrenderer.so.1 /mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib/libepoxy.so.0 /mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/libEGL.so.1 /mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/libGLESv2.so.2 -Wl,-rpath-link,/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-deps-20261218-v2/net-lib -Wl,-rpath-link,/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib -Wl,-rpath-link,/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib -ldl -lm",
+      "SLIRP_CFLAGS=-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-deps-20261218-v2/root/usr/include/slirp",
+      "SLIRP_LIBS=/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-deps-20261218-v2/net-lib/libslirp.so.0 -Wl,-rpath-link,/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-deps-20261218-v2/net-lib -Wl,-rpath-link,/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib -Wl,-rpath-link,/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib",
+      "LIBEVDEV_CFLAGS=-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-deps-20261218-v2/source/libevdev-1.13.7",
+      "LIBEVDEV_LIBS=/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-deps-20261218-v2/source/libevdev-1.13.7/libevdev/.libs/libevdev.a -lm",
+      "ZSTD_CFLAGS=-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-zstd-20261218-v1/build-v2/include",
+      "ZSTD_LIBS=/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-zstd-20261218-v1/build-v2/lib/libzstd.a",
+      "BUILD_DIR=build/arm64-net-controls",
+      "build/arm64-net-controls/replay-net",
+      "build/arm64-net-controls/replay-net-sigpipe"
+    ],
+    "cwd": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source",
+    "exit_code": 0,
+    "stdout_sha256": "d87f62ec35dc8858a9c2f0feb926ec2a28efbf72bcf6af608487922624ab1883",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "native-replay-net",
+    "argv": [
+      "qemu-aarch64",
+      "-cpu",
+      "cortex-a57",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/ld-linux-aarch64.so.1",
+      "--inhibit-cache",
+      "--library-path",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-deps-20261218-v2/net-lib:/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-virgl-probe-20261218-v1/build-v1/runtime/lib:/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source/build/arm64-net-controls/replay-net"
+    ],
+    "cwd": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v1/source",
+    "exit_code": 127,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "491433adbba188c5556943c92c981b92052fcf0574daab8385e785193ed59135"
+  }
+]

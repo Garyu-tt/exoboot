@@ -1,0 +1,203 @@
+{
+  "schema": "p1-s30-inflight-prefix-evidence-v1",
+  "physical_sample": "/run/p0/sample-30",
+  "result": "RUNNING_PREFIX_ONLY_NOT_ACCEPTANCE",
+  "assembled_utc": "2026-12-18T07:57:13.585652+00:00",
+  "rx_ranges": [
+    [
+      2100000,
+      2143743
+    ],
+    [
+      2236373,
+      2238088
+    ]
+  ],
+  "files": [
+    {
+      "path": "commands/9958-s30-runtime-decode.sent.json",
+      "bytes": 232,
+      "sha256": "3813e6809d525a8e164dd9b27162ad0d01406d2a3c4e64c928da67d87b27b982"
+    },
+    {
+      "path": "commands/9958-s30-runtime-decode.txt",
+      "bytes": 455,
+      "sha256": "8977b7a609174574a669e4278ee127446eeb840139305d58cbbc418d75b5ca9b"
+    },
+    {
+      "path": "commands/9959-s30-runtime-extract.sent.json",
+      "bytes": 232,
+      "sha256": "f2a57274821576705968130e5fa0e11687c6c2622aa0662e6cb88a1c04048b6c"
+    },
+    {
+      "path": "commands/9959-s30-runtime-extract.txt",
+      "bytes": 527,
+      "sha256": "15eb76379b348073252b4b0856129a9cc86204371646eb90a6726f14e2945e40"
+    },
+    {
+      "path": "commands/9960-s30-controls-stage.sent.json",
+      "bytes": 232,
+      "sha256": "72ca1feaaa633430f19fc76a757aaa1428d64f57ada727f670bfd14108e85f5b"
+    },
+    {
+      "path": "commands/9960-s30-controls-stage.txt",
+      "bytes": 414,
+      "sha256": "699335d7d82544f8ee2918198f98762db27de0548580880ac09fc9df14823f34"
+    },
+    {
+      "path": "commands/9961-s30-launch-once.sent.json",
+      "bytes": 232,
+      "sha256": "50b61821eea86091b40384c8777f958b3fd65e56409815dfad4fa058a756494f"
+    },
+    {
+      "path": "commands/9961-s30-launch-once.txt",
+      "bytes": 640,
+      "sha256": "3d250aad6aee1b1a1d8d909536167cb589eb7a2810677e1a4f8354f89c940877"
+    },
+    {
+      "path": "commands/9962-s30-monitor-01.sent.json",
+      "bytes": 232,
+      "sha256": "ac90a1434b605efd701304ead10a8aa268d44651108e3a9daf1ecda44262cab6"
+    },
+    {
+      "path": "commands/9962-s30-monitor-01.txt",
+      "bytes": 346,
+      "sha256": "91aa77ad53424c791ca122bd889768256c2704fbc63ab985a37bd8b55c97472d"
+    },
+    {
+      "path": "commands/9963-s30-monitor-02.sent.json",
+      "bytes": 232,
+      "sha256": "7aa8af9ea60aa98ec346c3f4127dbb4b98aeeffa7c6e52c5c8d3e2b8ff225b9d"
+    },
+    {
+      "path": "commands/9963-s30-monitor-02.txt",
+      "bytes": 340,
+      "sha256": "6460590b2cfb5ad88ea8205ef04c54683bfe96d0f8e8d657a03249228b4c8f63"
+    },
+    {
+      "path": "commands/9964-s30-monitor-03.sent.json",
+      "bytes": 232,
+      "sha256": "4b8d02138f0722f57c097721e6f63fb2717fc1ae397a52a41d5baa7a67b99877"
+    },
+    {
+      "path": "commands/9964-s30-monitor-03.txt",
+      "bytes": 310,
+      "sha256": "ed94f187e199c8b3e7da031ce44af2931893bf243dfa4c06c04dca8d543596e7"
+    },
+    {
+      "path": "commands/9965-s30-monitor-04.sent.json",
+      "bytes": 232,
+      "sha256": "353f61395dc180728ec684bd9fae9180af81e4125f1554b499b1d91aac4e472a"
+    },
+    {
+      "path": "commands/9965-s30-monitor-04.txt",
+      "bytes": 310,
+      "sha256": "260654d0c0d0ecbd8ebafaef076e9f6c84c670e309b0d45e4451307f1004832a"
+    },
+    {
+      "path": "commands/9966-s30-snapshot-01.sent.json",
+      "bytes": 232,
+      "sha256": "338ed396537318b20f8c40097438b293c480c79b109bed8f8ff8383ba11c755b"
+    },
+    {
+      "path": "commands/9966-s30-snapshot-01.txt",
+      "bytes": 599,
+      "sha256": "8abb89e41203876bb276c64e4f9f397b58b99965cab1e480eb00f0de55df9728"
+    },
+    {
+      "path": "commands/9967-p1-s30-monitor05.sent.json",
+      "bytes": 232,
+      "sha256": "972522256d37d0903ebb3e0df7c56f0d43b155a6ca404d9cdddffc25b61ac0e7"
+    },
+    {
+      "path": "commands/9967-p1-s30-monitor05.txt",
+      "bytes": 317,
+      "sha256": "2fae54d8d440d181bc4b1eac23a301e0150214108bedc34582058c3e6e9fb0dd"
+    },
+    {
+      "path": "p1-s30-runtime-transfer-a6a743-v1/data-intent.json",
+      "bytes": 99,
+      "sha256": "db03775e2fa2cd66a25dd122d152b9a0166516fe1982a53dc78516b064ab1292",
+      "original_archive_member": "p1-s30-runtime-transfer-a6a743-v1\\data-intent.json"
+    },
+    {
+      "path": "p1-s30-runtime-transfer-a6a743-v1/data-queued.json",
+      "bytes": 8256,
+      "sha256": "458bd1bfc5638d1174ad68bec5b0ce0a8d289e54d03ff3772eb822e52a6fe533",
+      "original_archive_member": "p1-s30-runtime-transfer-a6a743-v1\\data-queued.json"
+    },
+    {
+      "path": "p1-s30-runtime-transfer-a6a743-v1/header-queue.json",
+      "bytes": 162,
+      "sha256": "4c31272b723c99c23ba3fca125330e3f89415d6a8a746ed02876fcdc5ede5b72",
+      "original_archive_member": "p1-s30-runtime-transfer-a6a743-v1\\header-queue.json"
+    },
+    {
+      "path": "p1-s30-runtime-transfer-a6a743-v1/header.txt",
+      "bytes": 795,
+      "sha256": "8f9e6f7f4194961132f44b54e0bb83ea0e079b0c00fb00e550eceeab8455f0ba",
+      "original_archive_member": "p1-s30-runtime-transfer-a6a743-v1\\header.txt"
+    },
+    {
+      "path": "p1-s30-runtime-transfer-a6a743-v1/manifest.json",
+      "bytes": 702,
+      "sha256": "8fd66747688ee7d220a29ef44679e742d6827e33650ead734537eb830f9868db",
+      "original_archive_member": "p1-s30-runtime-transfer-a6a743-v1\\manifest.json"
+    },
+    {
+      "path": "p1-s30-snapshot-export-a6a743-v1/export.serial",
+      "bytes": 92630,
+      "sha256": "6d8f513901837b2a09cb8e33a6b5fdbd02ca54ac5180a9c08aa23da4594f94e2",
+      "original_archive_member": "p1-s30-snapshot-export-a6a743-v1\\export.serial"
+    },
+    {
+      "path": "p1-s30-snapshot-export-a6a743-v1/intent.json",
+      "bytes": 475,
+      "sha256": "13b74c687c5301df896272b2c56af930a537ca554bb004e2782ef79812ca82da",
+      "original_archive_member": "p1-s30-snapshot-export-a6a743-v1\\intent.json"
+    },
+    {
+      "path": "p1-s30-snapshot-export-a6a743-v1/result.json",
+      "bytes": 6148,
+      "sha256": "719667eb230dccc2f8f7094ce24520834da67dc8f8c93cb85a9449587757f6c0",
+      "original_archive_member": "p1-s30-snapshot-export-a6a743-v1\\result.json"
+    },
+    {
+      "path": "p1-s30-snapshot-export-a6a743-v1/sample-30-snapshot-01.tgz",
+      "bytes": 65784,
+      "sha256": "33fc9b048a4b3fc5b9a4c6467d039bbbd469f4c5cbd102c2f928e4fc3b8d2ffe",
+      "original_archive_member": "p1-s30-snapshot-export-a6a743-v1\\sample-30-snapshot-01.tgz"
+    },
+    {
+      "path": "p1-s30-staging-a6a743-v1/receipt.json",
+      "bytes": 1195,
+      "sha256": "07e4a0c0d1fd82b300131827e31d596bc0879023f34fd90bf702d0a228ba7e44",
+      "original_archive_member": "p1-s30-staging-a6a743-v1\\receipt.json"
+    },
+    {
+      "path": "p1-stock-gpu-controls-a6a743-v1.json",
+      "bytes": 33688,
+      "sha256": "b5385eb26acfa55386b7ed54acd8087fdeb55d6763963b766222ec0df1a2c4b5"
+    },
+    {
+      "path": "p1_prepare_s30_staging_a6a743_v1.py",
+      "bytes": 3468,
+      "sha256": "8b3bcd03282b9d51d8568587751f2dfb5ebc8e4c67075a8ef5f0ce867dc07473"
+    },
+    {
+      "path": "p1_send_s30_runtime_a6a743_v1.py",
+      "bytes": 6335,
+      "sha256": "b9052f315db69a6cede2b93ccdc55c07482fd5ad6b5e517622ba441adb7bab6e"
+    },
+    {
+      "path": "serial-ranges/rx-2100000-2143743.bin",
+      "bytes": 43743,
+      "sha256": "0297528da9016a7f34dd22247e2043cbf9ab1365355805ac059d6e6d41e026c6"
+    },
+    {
+      "path": "serial-ranges/rx-2236373-2238088.bin",
+      "bytes": 1715,
+      "sha256": "097a6575445143f44c666881b71f52c80437e236985d3cf5ef2229628d86f4b6"
+    }
+  ]
+}

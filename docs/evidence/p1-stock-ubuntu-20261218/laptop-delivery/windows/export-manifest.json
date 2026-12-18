@@ -1,0 +1,78 @@
+{
+  "delivery-receipt.json": {
+    "bytes": 3842,
+    "sha256": "58b00d906525a0a3997edefba524e42f7e4dfcc74b014b67532c07f3356a82f8"
+  },
+  "README.md": {
+    "bytes": 1515,
+    "sha256": "6d4a12ca6ef7029479cb85bc98cd5995b36f3c45eb683157ac95af4b8fd24fcb"
+  },
+  "receive_windows.py": {
+    "bytes": 7874,
+    "sha256": "a8a41a6002ebe373dfc421d11c0118476d104de316ff259cbc4bfabeeb40c5c9"
+  },
+  "receiver-launch.json": {
+    "bytes": 1049,
+    "sha256": "77e3ed736fbeb157a18b7db71793204c0f600d9454a158318fa784417b16b68d"
+  },
+  "receiver-started.json": {
+    "bytes": 664,
+    "sha256": "4c070642287b5548787874b9c505a1f51baeb9cbcfc4c31965a0800df3155b2a"
+  },
+  "receiver-supervisor-result.json": {
+    "bytes": 795,
+    "sha256": "b241b69442d78c15f15ef92dfe20cc989543c3c7a51d11b83afbbbd7da26daf1"
+  },
+  "receiver.stdout": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "receiver.stderr": {
+    "bytes": 1073,
+    "sha256": "5412bde3e255a7ca88b400496c5d899a2b650eccebf9b0d8e84a467a1f9bf160"
+  },
+  "receiver-bootstrap.stdout": {
+    "bytes": 736,
+    "sha256": "41916793b7e5859236f58d281196090fcdadc56e450196d12bde3e5c122e6c28"
+  },
+  "receiver-bootstrap.stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "receiver-v2-launch.json": {
+    "bytes": 1064,
+    "sha256": "474f0b2c65a2594ccc0c2a1e5278cf1de9b29cee2cec44a9f2016d4962166a56"
+  },
+  "receiver-v2-started.json": {
+    "bytes": 678,
+    "sha256": "a4d7fa276fdca7e414a642671a150224b353f71219eed9ddc1fc144e96120fa5"
+  },
+  "receiver-v2-result.json": {
+    "bytes": 5016,
+    "sha256": "f48ba60f9ce4f0d7cac42711dc200292aa44c27df528fdc458e467ee78ee6383"
+  },
+  "receiver-v2-supervisor-result.json": {
+    "bytes": 805,
+    "sha256": "5eccd7496bb2cf6d451aeecd27d387428ee62e7e2eea8570e9f41281305bac5d"
+  },
+  "receiver-v2.stdout": {
+    "bytes": 4339,
+    "sha256": "88728ad9d7f75114b88f5f39f0b3a3dbdc4c0f496d722b666ffcc5290584a18e"
+  },
+  "receiver-v2.stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "receiver-v2-bootstrap.stdout": {
+    "bytes": 746,
+    "sha256": "8cd49b87b63f4dfe73a60cd2e8c78e3a096a849076e8770742ca0e3a3779100a"
+  },
+  "receiver-v2-bootstrap.stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "receiver-v2/receive_windows_v2.py": {
+    "bytes": 8971,
+    "sha256": "8dde73a4a46d4facf991cbfdb706b0ecebcb2e6d1f6374e8f8358e36cac63671"
+  }
+}

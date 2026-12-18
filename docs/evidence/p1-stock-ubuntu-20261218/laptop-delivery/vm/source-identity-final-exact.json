@@ -1,0 +1,65 @@
+{
+  "observed_utc": "2026-12-18T07:54:35.217372+00:00",
+  "sources": {
+    "image": {
+      "source": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/ubuntu-desktop.ext4",
+      "before": {
+        "st_dev": 2048,
+        "st_ino": 8068964,
+        "st_mode": 33152,
+        "st_size": 3221225472,
+        "st_mtime_ns": 1797575020996721555,
+        "st_ctime_ns": 1797575020996721555
+      },
+      "after": {
+        "st_dev": 2048,
+        "st_ino": 8068964,
+        "st_mode": 33152,
+        "st_size": 3221225472,
+        "st_mtime_ns": 1797575020996721555,
+        "st_ctime_ns": 1797575020996721555
+      },
+      "matches": true
+    },
+    "kernel": {
+      "source": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/rootfs/boot/vmlinuz-6.8.0-151-generic",
+      "before": {
+        "st_dev": 2048,
+        "st_ino": 8068836,
+        "st_mode": 33152,
+        "st_size": 15128968,
+        "st_mtime_ns": 1794357836000000000,
+        "st_ctime_ns": 1797574857272465908
+      },
+      "after": {
+        "st_dev": 2048,
+        "st_ino": 8068836,
+        "st_mode": 33152,
+        "st_size": 15128968,
+        "st_mtime_ns": 1794357836000000000,
+        "st_ctime_ns": 1797574857272465908
+      },
+      "matches": true
+    },
+    "initrd": {
+      "source": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/rootfs/boot/initrd.img-6.8.0-151-generic",
+      "before": {
+        "st_dev": 2048,
+        "st_ino": 8068841,
+        "st_mode": 33188,
+        "st_size": 19657493,
+        "st_mtime_ns": 1797574724956289193,
+        "st_ctime_ns": 1797574857296465943
+      },
+      "after": {
+        "st_dev": 2048,
+        "st_ino": 8068841,
+        "st_mode": 33188,
+        "st_size": 19657493,
+        "st_mtime_ns": 1797574724956289193,
+        "st_ctime_ns": 1797574857296465943
+      },
+      "matches": true
+    }
+  }
+}

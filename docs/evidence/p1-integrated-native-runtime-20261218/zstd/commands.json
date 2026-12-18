@@ -1,0 +1,79 @@
+[
+  {
+    "name": "compiler-identity",
+    "argv": [
+      "/usr/bin/aarch64-linux-gnu-gcc",
+      "--version"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "0958916a79285b07a23628cc3097ec28bdb27f93c67704e33617e97c0f96f7e3",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "build-decoder",
+    "argv": [
+      "make",
+      "-C",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-zstd-20261218-v1/build-v2/source/zstd-1.5.7/lib",
+      "-j2",
+      "libzstd.a",
+      "CC=/usr/bin/aarch64-linux-gnu-gcc",
+      "AR=aarch64-linux-gnu-ar",
+      "CFLAGS=-O2 -mcpu=cortex-a57 -mno-outline-atomics -fPIC",
+      "ZSTD_LIB_COMPRESSION=0",
+      "ZSTD_LIB_DICTBUILDER=0",
+      "ZSTD_LIB_DEPRECATED=0",
+      "ZSTD_LIB_DECOMPRESSION=1",
+      "ZSTD_LEGACY_SUPPORT=0",
+      "BUILD_DIR=/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-zstd-20261218-v1/build-v2/objects"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "0188e7cee509af59e4acd4c979ce95e09290e83b5964ff85faaf968960434531",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "compile-api-control",
+    "argv": [
+      "/usr/bin/aarch64-linux-gnu-gcc",
+      "-std=c11",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-mcpu=cortex-a57",
+      "-mno-outline-atomics",
+      "-static",
+      "-I/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-zstd-20261218-v1/build-v2/include",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-zstd-20261218-v1/build-v2/host-zstd-probe.c",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-zstd-20261218-v1/build-v2/lib/libzstd.a",
+      "-o",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-zstd-20261218-v1/build-v2/host-zstd-probe"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "arm64-api-control",
+    "argv": [
+      "qemu-aarch64",
+      "-cpu",
+      "cortex-a57",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-zstd-20261218-v1/build-v2/host-zstd-probe"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "b2e5799a016110aebbffc163f617c2c4d1c478a8a228da6d396bb681052ade06",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "archive-members",
+    "argv": [
+      "aarch64-linux-gnu-ar",
+      "t",
+      "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-zstd-20261218-v1/build-v2/lib/libzstd.a"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "6044a3e25bbaeb9a42ff2f453ca73a0ca46dab1b0a5609effc3d42ad18be4dbc",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

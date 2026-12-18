@@ -1,0 +1,1 @@
+B=/p0/busybox; D=/run/p0/sample-30; P=$($B cat "$D/runner-pid"); $B cat /proc/uptime; $B grep '^progress' "$D/runner.log" | $B tail -n 3; $B tail -n 10 "$D/serial.log"; $B grep -E '^(State|VmRSS|Threads):' "/proc/$P/status"; [ ! -e "$D/raw-status" ] || $B cat "$D/raw-status"; printf '\nS30_MONITOR_04_DONE\n'

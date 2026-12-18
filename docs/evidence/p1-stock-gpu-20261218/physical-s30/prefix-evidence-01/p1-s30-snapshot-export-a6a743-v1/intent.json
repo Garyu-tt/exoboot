@@ -1,0 +1,12 @@
+{
+  "schema": "p1-existing-console-archive-export-v1",
+  "remote": "/run/p0/sample-30-snapshot-01.tgz",
+  "expected_bytes": 65784,
+  "expected_sha256": "33fc9b048a4b3fc5b9a4c6467d039bbbd469f4c5cbd102c2f928e4fc3b8d2ffe",
+  "opened_serial_port": false,
+  "rx_before_bytes": 2143743,
+  "rx_before_sha256": "6c7452f5074a2d0689ce0f41403ebd4f3f44c54bbadb4a47bbc55b77ac073639",
+  "started_utc": "2026-12-18T07:50:00.740380+00:00",
+  "result": "RUNNING",
+  "parts": []
+}
