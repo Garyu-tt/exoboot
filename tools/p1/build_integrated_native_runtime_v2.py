@@ -118,7 +118,7 @@ common=['make','-j2','BUILD_DIR='+str(M),'CROSS_CC='+str(CC),'CC='+str(CC),'CFLA
  'ZSTD_CFLAGS=-I'+str(Z/'include'),'ZSTD_LIBS='+str(Z/'lib/libzstd.a')]
 run('compiler-identity',[CC,'--version'])
 # Fresh controls on this exact source. No old source's test result is relabeled.
-controls=['x64-system-sse-move','x64-system-sse-move-default','replay-input',
+controls=['x64-system-sse-move','x64-system-sse-move-default','x64-cet-disabled','replay-input',
           'linux-kernel-elf','virtio-mmio-endpoint','virtio-input','virtio-gpu',
           'replay-rng-seed','replay-stats','linux-replay-code-fingerprint']
 run('build-native-controls',common+[M/'aarch64'/name for name in controls],timeout=360)
@@ -340,7 +340,7 @@ manifest={'schema':'p1-integrated-native-runtime-v2','skrillex_commit':COMMIT,'s
  'base_egl_manifest_sha256':sha((E/'runtime/MANIFEST.json').read_bytes()),'base_virgl_manifest_sha256':sha((V/'runtime/MANIFEST.json').read_bytes()),
  'host_net_compile_scope':'original replay_net.c is compiled separately from CPU fixed-cache forced includes; no source patch or suppressed warning',
  'features_compiled':['virtio-net/libslirp','virtio-gpu/VirGL','native-output-owner','virtio-input/libevdev','native-Zstd/ELF-loader','Linux-SETUP_RNG_SEED','optional-host-runtime-statistics','indexed-Zstd-block-base','bounded-COW-overlay','early-host-input-release','optional-code-only-fingerprint','native-cache-prefix-revalidation'],
- 'native_source_cpu_gate':'complete current SIMD and default-profile suites plus direct-cache prefix/A-bit-alias and code-fingerprint units under qemu-aarch64',
+ 'native_source_cpu_gate':'complete current SIMD, default-profile and disabled-CET RDSSP suites plus direct-cache prefix/A-bit-alias and code-fingerprint units under qemu-aarch64',
  'controls_scope':'fresh ARM64 CPU/MMIO/input/net/GPU/loader/seed/block units, independent malformed-container/I/O fixtures and synthetic CLI/Zstd/COW/fingerprint records; no whole-guest boot or device execution',
  'compressed_artifact_verification':artifact_verification,
  'seed_or_seed_digest_logged':False,'core_dumps':False,

@@ -1,0 +1,31 @@
+{
+  "utc": "2026-12-18T15:20:48.778183+00:00",
+  "pid": 2427,
+  "nonce": "cd1b9050602647b2b23e698555b7ce48",
+  "bind": [
+    "172.31.0.1",
+    26321
+  ],
+  "files": {
+    "ubuntu-desktop.skrz": {
+      "bytes": 682305938,
+      "sha256": "91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f"
+    },
+    "initrd.img": {
+      "bytes": 19657493,
+      "sha256": "6877e6f862d7812c061b192add26ac849f6bd8ed00d15eececda9ba590d35863"
+    },
+    "vmlinuz": {
+      "bytes": 15128968,
+      "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+    },
+    "native-memory-admission.awk": {
+      "bytes": 4628,
+      "sha256": "c297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1a449"
+    },
+    "integrated-runtime-arm64-addon.tar.gz": {
+      "bytes": 4374137,
+      "sha256": "04701500a199ebd7a7f7ff798f54b968b1b6bde1bc69fc87b1905cda5d19e465"
+    }
+  }
+}

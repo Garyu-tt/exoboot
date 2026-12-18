@@ -1,0 +1,158 @@
+{
+  "snapshot_utc": "2026-12-18T15:36:41.201727+00:00",
+  "live_capture_continues": true,
+  "capture_prefix_bytes": 15927,
+  "files": [
+    {
+      "path": "serial11/received-prefix-15927.bin",
+      "bytes": 15927,
+      "sha256": "901973b2e78771624e4714413324f3070ac296278526e31ecda1d201877d902f"
+    },
+    {
+      "path": "serial11/commands/0001-proshka-wsl-network-proof.sent.json",
+      "bytes": 225,
+      "sha256": "1b89792fab0586f93ad4e17e9ccb6e0334731d9111ae5607c9afa23dd7fd60bb"
+    },
+    {
+      "path": "serial11/commands/0001-proshka-wsl-network-proof.txt",
+      "bytes": 199,
+      "sha256": "01f9ae76e2991ce121b6c48aa29b308c727a8823b932caa838c3d08ad5ff5472"
+    },
+    {
+      "path": "serial11/commands/0002-proshka-network-file-proof.sent.json",
+      "bytes": 225,
+      "sha256": "b056333343e0c7475baa7cd962f784f5707ecf2694be91e944fb033a8b37fac7"
+    },
+    {
+      "path": "serial11/commands/0002-proshka-network-file-proof.txt",
+      "bytes": 290,
+      "sha256": "c910e29d9cab226c88beb274e16c8b0f6af9d9facce3df142fa1925dc437ad78"
+    },
+    {
+      "path": "serial11/commands/0003-proshka-s31-host-state.sent.json",
+      "bytes": 225,
+      "sha256": "03437f5b45c55c632832d87a30482ffce7d8e1dbe1fa4f55f2f5db5402940e83"
+    },
+    {
+      "path": "serial11/commands/0003-proshka-s31-host-state.txt",
+      "bytes": 243,
+      "sha256": "99dcd6a80a62ec62e54ffb5fa6f1e92cf0b809769eefb3979367bd0bca039a3c"
+    },
+    {
+      "path": "serial11/commands/0004-proshka-s31-gate-delivery.sent.json",
+      "bytes": 225,
+      "sha256": "6125bad0f72d697424caca73d63fb17f3911066d23d5c939ffa012d8907f8dd9"
+    },
+    {
+      "path": "serial11/commands/0004-proshka-s31-gate-delivery.txt",
+      "bytes": 537,
+      "sha256": "a3516930e70d415880cecb6ab2b1455f4592ccdb974d9ce7ac0edbdf7e18e0c6"
+    },
+    {
+      "path": "serial11/commands/0005-proshka-s31-prestage-gate.sent.json",
+      "bytes": 225,
+      "sha256": "d6187f6b8dcb4b057a910a0f391815d5fe28785d8b8e3f54c5f88af5bdbe0152"
+    },
+    {
+      "path": "serial11/commands/0005-proshka-s31-prestage-gate.txt",
+      "bytes": 474,
+      "sha256": "7889a20da8efcf1f1d3ade8e8eee0a5ec6eadcba9904ae23125ff96c481fef53"
+    },
+    {
+      "path": "serial11/commands/0006-proshka-s31-base-tmpfs.sent.json",
+      "bytes": 225,
+      "sha256": "2cdd5df681d67891f866f287ea506f9db4e6cbe135b281fd7b6b941244ea9ce8"
+    },
+    {
+      "path": "serial11/commands/0006-proshka-s31-base-tmpfs.txt",
+      "bytes": 295,
+      "sha256": "b87b3ca9c5d477965e63294e86585b4159c671e44b7ca4a1c191e63c92ec6e68"
+    },
+    {
+      "path": "serial11/commands/0007-proshka-s31-base-transfer.sent.json",
+      "bytes": 225,
+      "sha256": "131fd1f92c3a4fcc352e25998842717af48852f801da2355a233508168ae53a9"
+    },
+    {
+      "path": "serial11/commands/0007-proshka-s31-base-transfer.txt",
+      "bytes": 486,
+      "sha256": "8307ad073ed260c35dbcbb89415036d47293715b7169e29309e8971fe65964c6"
+    },
+    {
+      "path": "serial11/commands/0008-proshka-s31-base-progress.sent.json",
+      "bytes": 225,
+      "sha256": "984eba5fff589af3e06b04281cf178c9b57a65fd0dea785362bcd7011e89c6e5"
+    },
+    {
+      "path": "serial11/commands/0008-proshka-s31-base-progress.txt",
+      "bytes": 358,
+      "sha256": "d011607988320de7f04f6a4c9afa68ab1470e7c89b6edffa5341645f5ef2419b"
+    },
+    {
+      "path": "serial11/commands/0009-proshka-s31-base-verify.sent.json",
+      "bytes": 225,
+      "sha256": "c69279e7f342d6d80fc2f474e7daf621ebf015bd7c1c646d7e671640520b46f0"
+    },
+    {
+      "path": "serial11/commands/0009-proshka-s31-base-verify.txt",
+      "bytes": 656,
+      "sha256": "19cb5aeb307c8e73eecff7a01cf8dad6a5e978165945b27b61e5e1f1f80e849b"
+    },
+    {
+      "path": "serial11/commands/0010-proshka-s31-initrd-delivery.sent.json",
+      "bytes": 225,
+      "sha256": "88f3109dc2fadd0e6956ce7be8a15f3b79db1e7ceca1cf0958572dbf82781814"
+    },
+    {
+      "path": "serial11/commands/0010-proshka-s31-initrd-delivery.txt",
+      "bytes": 522,
+      "sha256": "7879c8b5b4ae1c264db04ff65dd56aa3fa1e93a1a69faab8a1523f7e467f49ae"
+    },
+    {
+      "path": "serial11/commands/0011-proshka-s31-runtime-delivery.sent.json",
+      "bytes": 225,
+      "sha256": "788c31e7162938eabb310056c942af2334a3c8315bf2ff71f9938fa2b2bcbf09"
+    },
+    {
+      "path": "serial11/commands/0011-proshka-s31-runtime-delivery.txt",
+      "bytes": 578,
+      "sha256": "2d88eb7b042668c840e868e4ff6a9078c6f9fcd469df0aa1147f92cdcf2d03af"
+    },
+    {
+      "path": "serial11/commands/0012-s31-host-preflight.sent.json",
+      "bytes": 225,
+      "sha256": "a12ad04b5fb5100119f462002060e8e1ca710c20dd486c24bfdc60c15f41514c"
+    },
+    {
+      "path": "serial11/commands/0012-s31-host-preflight.txt",
+      "bytes": 513,
+      "sha256": "9fed376a40a8e5e8932140b6950a2fac5a97eff7b67a27458c25b1f44424ff44"
+    },
+    {
+      "path": "input-server-01/plan.json",
+      "bytes": 1736,
+      "sha256": "fceed68f72093c118dbfdb2409c2821e3d197caf8d215c82d71e4b6ff3319817"
+    },
+    {
+      "path": "input-server-01/ready.json",
+      "bytes": 893,
+      "sha256": "29af5dca250e7c959ea1b314278b2a75490e8013ee9bac6aac169c6be9fc9617"
+    },
+    {
+      "path": "input-server-01/launch.json",
+      "bytes": 150,
+      "sha256": "c246eb17fce57fbdfc3b3bdd548b0f9fe5176afefa491e92fc12efae0a5c4026"
+    },
+    {
+      "path": "input-server-01/requests.log",
+      "bytes": 493,
+      "sha256": "e5f9ac4295d6172d606a8e3d0ae81030536df3217e7cf9480389c99ae01eb840"
+    },
+    {
+      "path": "input-server-01/transfers.jsonl",
+      "bytes": 1167,
+      "sha256": "c1f5bff0606b4f8804fd39a505ade352a21b7884562354ec7429fa38b3007110"
+    }
+  ],
+  "scope": "Read-only snapshot of saved laptop evidence. Live capture continues; no USB/COM/network commands executed by this export."
+}

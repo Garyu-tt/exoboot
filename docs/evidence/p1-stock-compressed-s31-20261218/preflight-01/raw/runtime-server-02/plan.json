@@ -1,0 +1,17 @@
+{
+  "interface": "enx023112180001",
+  "mac": "02:31:12:18:00:01",
+  "serial": "NXV-2889FE3E-2FFA0E",
+  "bind": "172.31.0.1",
+  "peer": "172.31.0.2",
+  "port": 26322,
+  "ttl": 1800,
+  "nonce": "e66a019d9be537e0205ab6fe8ebbf4f9",
+  "files": {
+    "runtime-rdssp-addon.tgz": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v3/build-v1/integrated-runtime-arm64-addon.tar.gz",
+      "bytes": 4423652,
+      "sha256": "c920d716bbc41fbc16ab30a0f3e76a622e5919f0458fe07ab533475d504b70ae"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "snapshot_utc": "2026-12-18T15:58:52.482599+00:00",
+  "files": [
+    {
+      "path": "receiver/snapshot.tgz",
+      "bytes": 40138,
+      "sha256": "7c7edc7395f1a945277bfcf9082d7c895e01ad6aa1ebd5839e76f42a04ed962f"
+    },
+    {
+      "path": "receiver/received.json",
+      "bytes": 292,
+      "sha256": "68a403b8c9cf8966b5cd55a1b0691af4f78b411570f15066658a91a4600f9304"
+    }
+  ]
+}

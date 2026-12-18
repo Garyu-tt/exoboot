@@ -1,0 +1,31 @@
+{
+  "schema": "p1-fingerprint-cross-repository-checkpoint-v1",
+  "source_repository": "Garyu-tt/skrillex",
+  "local_evidence_commit": "7fece8d2693fcaa5bb33b7eeb6f72401d6803a0c",
+  "files": [
+    {
+      "source": "run-01/result.json",
+      "saved_as": "result.json",
+      "bytes": 5590,
+      "sha256": "5354295575d755d0e8f546737fb4fcda2c5c01bc6415edfdfc8b477dbe1f99ce"
+    },
+    {
+      "source": "analysis/fingerprint-attribution-20261218.json",
+      "saved_as": "fingerprint-attribution-20261218.json",
+      "bytes": 2551,
+      "sha256": "b1a2e9002a63a0de1a64768330e24cfcb6ee0187641985542ebaf3181990278b"
+    },
+    {
+      "source": "analysis/actual-fingerprint-matches-01.json",
+      "saved_as": "actual-fingerprint-matches-01.json",
+      "bytes": 9628,
+      "sha256": "a7eced034dfc7ef37f32eaff03dd1144055e7a8def916a1c22b1c006b6808361"
+    }
+  ],
+  "runner_log_hash_and_both_actual_lines_verified_in_source_packet": true,
+  "runner_log_duplicated": false,
+  "original_initrd_elf_count": 45,
+  "candidate_windows_compared": 2241,
+  "unique_matches_within_scanned_scope": 1,
+  "scope": "Compact copied result/attribution receipts; full raw source packet remains in Skrillex. No whole-rootfs uniqueness claim."
+}

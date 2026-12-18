@@ -1,0 +1,2 @@
+
+printf '__WSL_NCM_SERIAL_PROOF_711267fac0fe43958a09317ec03d96b6__\n'; /p0/busybox cat /proc/sys/kernel/random/boot_id; /p0/busybox ping -c 3 -W 1 172.31.0.1; printf '__WSL_NCM_SERIAL_PROOF_END__\n'

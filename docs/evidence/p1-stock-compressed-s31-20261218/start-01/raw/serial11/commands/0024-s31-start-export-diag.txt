@@ -1,0 +1,1 @@
+B=/p0/busybox; D=/run/p0/p1-proshka-s31-01; printf '__S31_EXPORT01_DIAG__\n'; $B ls -l "$D/start-export-01"; $B cat "$D/start-export-01/httpd.log"; $B ip -4 addr show dev usb0; printf '__S31_EXPORT01_DIAG_END__\n'

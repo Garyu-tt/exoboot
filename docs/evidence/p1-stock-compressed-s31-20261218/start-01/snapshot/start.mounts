@@ -1,0 +1,8 @@
+rootfs / rootfs rw 0 0
+proc /proc proc rw,relatime 0 0
+sysfs /sys sysfs rw,relatime 0 0
+devtmpfs /dev devtmpfs rw,relatime,size=1771116k,nr_inodes=442779,mode=755 0 0
+configfs /sys/kernel/config configfs rw,relatime 0 0
+p1-sparse-control /run/p0/p1-a6a743/sparse-copy01/tmpfs02 tmpfs rw,nosuid,nodev,noexec,relatime,size=8192k,mode=700 0 0
+tmpfs /run/p0/p1-proshka-s31-01/base tmpfs ro,nosuid,nodev,noexec,relatime,size=720896k,mode=700 0 0
+p1-s31-cow /run/p0/p1-proshka-s31-01/cow/tmpfs tmpfs rw,nosuid,nodev,noexec,relatime,size=262144k,mode=700 0 0

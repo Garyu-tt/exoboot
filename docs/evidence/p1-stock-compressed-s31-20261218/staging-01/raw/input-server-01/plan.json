@@ -1,0 +1,37 @@
+{
+  "interface": "enx023112180001",
+  "mac": "02:31:12:18:00:01",
+  "serial": "NXV-2889FE3E-2FFA0E",
+  "bind": "172.31.0.1",
+  "peer": "172.31.0.2",
+  "port": 26321,
+  "ttl": 1800,
+  "nonce": "cd1b9050602647b2b23e698555b7ce48",
+  "files": {
+    "ubuntu-desktop.skrz": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-compressed-rootfs-proshka-20261218-v1/ubuntu-desktop.skrz",
+      "bytes": 682305938,
+      "sha256": "91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f"
+    },
+    "initrd.img": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-stock-ubuntu-desktop-a6a743-v1/initrd.img-6.8.0-151-generic",
+      "bytes": 19657493,
+      "sha256": "6877e6f862d7812c061b192add26ac849f6bd8ed00d15eececda9ba590d35863"
+    },
+    "vmlinuz": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-stock-ubuntu-desktop-a6a743-v1/vmlinuz-6.8.0-151-generic",
+      "bytes": 15128968,
+      "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+    },
+    "native-memory-admission.awk": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/native-memory-admission-proshka.awk",
+      "bytes": 4628,
+      "sha256": "c297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1a449"
+    },
+    "integrated-runtime-arm64-addon.tar.gz": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v2/build-v2/integrated-runtime-arm64-addon.tar.gz",
+      "bytes": 4374137,
+      "sha256": "04701500a199ebd7a7f7ff798f54b968b1b6bde1bc69fc87b1905cda5d19e465"
+    }
+  }
+}
