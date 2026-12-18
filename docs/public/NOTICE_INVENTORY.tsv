@@ -1,0 +1,512 @@
+# Source notice scan at fbf9cde4ddf26039fd1df3af3aa38d9f5fca9781; original files retain complete license texts.
+path	line	verbatim_notice
+bdk/bdk.h	2	* Copyright (c) 2022 CTCaer
+bdk/display/di.c	2	* Copyright (c) 2018 naehrwert
+bdk/display/di.c	3	* Copyright (c) 2018-2025 CTCaer
+bdk/display/di.h	2	* Copyright (c) 2018 naehrwert
+bdk/display/di.h	3	* Copyright (c) 2018-2025 CTCaer
+bdk/display/di.inl	2	* Copyright (c) 2018 naehrwert
+bdk/display/di.inl	3	* Copyright (c) 2018-2025 CTCaer
+bdk/display/vic.c	4	* Copyright (c) 2018-2024 CTCaer
+bdk/display/vic.h	4	* Copyright (c) 2018-2019 CTCaer
+bdk/exception_handlers.S	2	* Copyright (c) 2019 CTCaer
+bdk/exo_ui_theme.h	1	/* SPDX-License-Identifier: GPL-2.0-only
+bdk/fatfs_cfg.h	2	* Copyright (c) 2020 CTCaer
+bdk/gfx_utils.h	2	* Copyright (c) 2020 CTCaer
+bdk/ianos/elfload/elf.h	3	* Copyright (c) 1995, 1996 Erik Theisen.  All rights reserved.
+bdk/ianos/elfload/elfarch.h	2	* Copyright © 2014, Owen Shepherd
+bdk/ianos/elfload/elfload.c	2	* Copyright © 2018, M4xw
+bdk/ianos/elfload/elfload.c	3	* Copyright © 2014, Owen Shepherd
+bdk/ianos/elfload/elfload.h	2	* Copyright © 2018, M4xw
+bdk/ianos/elfload/elfload.h	3	* Copyright © 2014, Owen Shepherd
+bdk/ianos/elfload/elfreloc_aarch64.c	2	* Copyright © 2014, Owen Shepherd
+bdk/ianos/ianos.c	2	* Copyright (c) 2018 M4xw
+bdk/ianos/ianos.c	3	* Copyright (c) 2018-2026 CTCaer
+bdk/ianos/ianos.h	2	* Copyright (c) 2018 M4xw
+bdk/ianos/ianos.h	3	* Copyright (c) 2018-2026 CTCaer
+bdk/input/als.c	4	* Copyright (c) 2018 CTCaer
+bdk/input/als.h	4	* Copyright (c) 2018 CTCaer
+bdk/input/joycon.c	4	* Copyright (c) 2019-2026 CTCaer
+bdk/input/joycon.h	4	* Copyright (c) 2018-2025 CTCaer
+bdk/input/touch.c	4	* Copyright (c) 2018 langerhans
+bdk/input/touch.c	5	* Copyright (c) 2018-2026 CTCaer
+bdk/input/touch.h	4	* Copyright (c) 2018 langerhans
+bdk/input/touch.h	5	* Copyright (c) 2018-2026 CTCaer
+bdk/libs/compr/blz.c	2	* Copyright (c) 2018 rajkosto
+bdk/libs/compr/blz.c	3	* Copyright (c) 2018 SciresM
+bdk/libs/compr/blz.h	2	* Copyright (c) 2018 rajkosto
+bdk/libs/compr/lz.c	55	* Copyright (c) 2003-2006 Marcus Geelnard
+bdk/libs/compr/lz.h	7	* Copyright (c) 2003-2006 Marcus Geelnard
+bdk/libs/compr/lz4.c	3	Copyright (C) 2011-2017, Yann Collet.
+bdk/libs/compr/lz4.h	4	*  Copyright (C) 2011-2017, Yann Collet.
+bdk/libs/fatfs/ff.c	2	* Copyright (c) 2018 naehrwert
+bdk/libs/fatfs/ff.c	3	* Copyright (c) 2018-2025 CTCaer
+bdk/libs/fatfs/ff.c	22	/ Copyright (C) 2018, ChaN, all right reserved.
+bdk/libs/fatfs/ff.h	5	/ Copyright (C) 2018, ChaN, all right reserved.
+bdk/libs/fatfs/ffunicode.c	10	/ Copyright (C) 2018, ChaN, all right reserved.
+bdk/libs/lv_conf.h	2	* Copyright (c) 2018 CTCaer
+bdk/libs/lvgl/licence.txt	2	Copyright (c) 2016 Gábor Kiss-Vámosi
+bdk/libs/lvgl/lv_core/lv_style.c	2	* Copyright (c) 2018 CTCaer
+bdk/libs/lvgl/lv_fonts/hekate_symbol_120.c	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_fonts/hekate_symbol_20.c	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_fonts/hekate_symbol_30.c	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_fonts/interui_20.c	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_fonts/interui_30.c	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_fonts/lv_font_builtin.c	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_fonts/lv_font_builtin.h	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_fonts/ubuntu_mono.c	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_misc/lv_color.c	2	* Copyright (c) 2019-2020 CTCaer
+bdk/libs/lvgl/lv_misc/lv_color.h	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_misc/lv_mem.c	2	* Copyright (c) 2019-2020 CTCaer
+bdk/libs/lvgl/lv_misc/lv_symbol_def.h	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_objx/lv_ddlist.c	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_objx/lv_ddlist.h	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_objx/lv_kb.c	2	* Copyright (c) 2019-2020 CTCaer
+bdk/libs/lvgl/lv_objx/lv_kb.h	2	* Copyright (c) 2019-2020 CTCaer
+bdk/libs/lvgl/lv_objx/lv_line.c	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_objx/lv_list.c	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_objx/lv_mbox.c	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_objx/lv_mbox.h	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_objx/lv_page.c	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_objx/lv_page.h	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_objx/lv_slider.c	2	* Copyright (c) 2026 CTCaer
+bdk/libs/lvgl/lv_objx/lv_tabview.c	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_objx/lv_win.c	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_objx/lv_win.h	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_themes/lv_theme.h	2	* Copyright (c) 2019 CTCaer
+bdk/libs/lvgl/lv_themes/lv_theme_hekate.c	2	* Copyright (c) 2018-2026 CTCaer
+bdk/libs/lvgl/lv_themes/lv_theme_hekate.h	2	* Copyright (c) 2018-2026 CTCaer
+bdk/mem/emc_t210.h	2	* Copyright (c) 2019-2025 CTCaer
+bdk/mem/heap.c	2	* Copyright (c) 2018 naehrwert
+bdk/mem/heap.c	3	* Copyright (c) 2018-2026 CTCaer
+bdk/mem/heap.h	2	* Copyright (c) 2018 naehrwert
+bdk/mem/heap.h	3	* Copyright (c) 2018-2024 CTCaer
+bdk/mem/mc.c	2	* Copyright (c) 2018 naehrwert
+bdk/mem/mc.c	3	* Copyright (c) 2018-2025 CTCaer
+bdk/mem/mc.h	2	* Copyright (c) 2018 naehrwert
+bdk/mem/mc_t210.h	2	* Copyright (c) 2018-2025 CTCaer
+bdk/mem/minerva.c	2	* Copyright (c) 2019-2026 CTCaer
+bdk/mem/minerva.h	2	* Copyright (c) 2019-2025 CTCaer
+bdk/mem/mtc_table.h	5	* Copyright (c) 2018 CTCaer  <ctcaer@gmail.com>
+bdk/mem/sdram.c	2	* Copyright (c) 2018 naehrwert
+bdk/mem/sdram.c	3	* Copyright (c) 2018 balika011
+bdk/mem/sdram.c	4	* Copyright (c) 2019-2025 CTCaer
+bdk/mem/sdram.h	2	* Copyright (c) 2018 naehrwert
+bdk/mem/sdram.h	3	* Copyright (c) 2020-2024 CTCaer
+bdk/mem/sdram_config.inl	2	* Copyright (c) 2018 naehrwert
+bdk/mem/sdram_config.inl	3	* Copyright (c) 2020-2026 CTCaer
+bdk/mem/sdram_config_t210b01.inl	2	* Copyright (c) 2020-2026 CTCaer
+bdk/mem/sdram_param_t210.h	2	* Copyright (c) 2015, NVIDIA CORPORATION.  All rights reserved.
+bdk/mem/sdram_param_t210b01.h	2	* Copyright (c) 2020 CTCaer
+bdk/mem/smmu.c	2	* Copyright (c) 2018 naehrwert
+bdk/mem/smmu.c	3	* Copyright (c) 2018 balika011
+bdk/mem/smmu.c	4	* Copyright (c) 2018-2025 CTCaer
+bdk/mem/smmu.h	2	* Copyright (c) 2018 naehrwert
+bdk/mem/smmu.h	3	* Copyright (c) 2018-2024 CTCaer
+bdk/memory_map.h	2	* Copyright (c) 2019-2026 CTCaer
+bdk/module.h	3	* Copyright (c) 2018 M4xw
+bdk/module.h	4	* Copyright (c) 2018-2026 CTCaer
+bdk/net/meapi_fullmac.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_fullmac.c	123	* and brcmutil/d11.c (ISC; Copyright (c) 2010, 2013 Broadcom Corporation).
+bdk/net/meapi_fullmac.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_fullmac_event.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_fw_bundle.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_fw_bundle.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_fw_manifest.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_fw_manifest.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_msgbuf_replay.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_nvram.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_nvram.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie_afi.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie_afi.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie_bdk.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie_config.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie_config.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie_handoff.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie_handoff.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie_phy.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie_phy.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie_power.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie_power.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie_power_bdk.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie_power_bdk.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie_resource.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie_resource.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_pcie_supply.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_uphy_b01.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_uphy_b01.c	4	* Copyright (c) 2014-2019 NVIDIA CORPORATION.
+bdk/net/meapi_uphy_b01.c	5	* Copyright (C) 2015 Google, Inc.
+bdk/net/meapi_uphy_b01.c	6	* Copyright (C) 2022-2023 CTCaer.
+bdk/net/meapi_uphy_b01.c	133	* Copyright (c) 2012-2019 NVIDIA CORPORATION.
+bdk/net/meapi_uphy_b01.c	134	* Copyright (c) 2021-2023 CTCaer.
+bdk/net/meapi_uphy_b01.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_uphy_b01.h	4	* Copyright (c) 2014-2019 NVIDIA CORPORATION.
+bdk/net/meapi_uphy_b01.h	5	* Copyright (C) 2015 Google, Inc.
+bdk/net/meapi_uphy_b01.h	6	* Copyright (C) 2022-2023 CTCaer.
+bdk/net/meapi_uphy_bdk.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_uphy_bdk.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_uphy_clock.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_uphy_prepare.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_uphy_prepare_bdk.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_wlan.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_wlan.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_wlan_capture.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_wlan_capture.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_wlan_platform.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/net/meapi_wlan_platform.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/power/bm92t36.c	4	* Copyright (c) 2020-2026 CTCaer
+bdk/power/bm92t36.h	4	* Copyright (c) 2020 CTCaer
+bdk/power/bq24193.c	4	* Copyright (c) 2018-2025 CTCaer
+bdk/power/bq24193.h	4	* Copyright (c) 2018 CTCaer
+bdk/power/max17050.c	4	* Copyright (c) 2011 Samsung Electronics
+bdk/power/max17050.c	6	* Copyright (c) 2018-2025 CTCaer
+bdk/power/max17050.h	4	* Copyright (c) 2011 Samsung Electronics
+bdk/power/max17050.h	6	* Copyright (c) 2018-2020 CTCaer
+bdk/power/max77620.h	4	* Copyright (c) 2019-2020 CTCaer
+bdk/power/max7762x.c	2	* Copyright (c) 2018 naehrwert
+bdk/power/max7762x.c	3	* Copyright (c) 2019-2020 CTCaer
+bdk/power/max7762x.h	2	* Copyright (c) 2018 naehrwert
+bdk/power/max7762x.h	3	* Copyright (c) 2019-2020 CTCaer
+bdk/power/max7762x_p0_observe.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/power/max77812.h	2	* Copyright (c) 2020 CTCaer
+bdk/power/regulator_5v.c	2	* Copyright (c) 2019-2023 CTCaer
+bdk/power/regulator_5v.h	2	* Copyright (c) 2019 CTCaer
+bdk/rtc/max77620-rtc.c	4	* Copyright (c) 2018-2025 CTCaer
+bdk/rtc/max77620-rtc.c	5	* Copyright (c) 2019 shchmue
+bdk/rtc/max77620-rtc.h	4	* Copyright (c) 2018-2022 CTCaer
+bdk/sec/se.c	2	* Copyright (c) 2018 naehrwert
+bdk/sec/se.c	3	* Copyright (c) 2018-2026 CTCaer
+bdk/sec/se.h	2	* Copyright (c) 2018 naehrwert
+bdk/sec/se.h	3	* Copyright (c) 2019-2026 CTCaer
+bdk/sec/se_t210.h	2	* Copyright (c) 2018 naehrwert
+bdk/sec/se_t210.h	3	* Copyright (c) 2018-2026 CTCaer
+bdk/sec/tsec.c	2	* Copyright (c) 2018 naehrwert
+bdk/sec/tsec.c	3	* Copyright (c) 2018-2024 CTCaer
+bdk/sec/tsec.c	4	* Copyright (c) 2018 balika011
+bdk/sec/tsec.h	2	* Copyright (c) 2018 naehrwert
+bdk/sec/tsec.h	3	* Copyright (c) 2018-2024 CTCaer
+bdk/sec/tsec_t210.h	2	* Copyright (c) 2018-2023 CTCaer
+bdk/soc/actmon.c	4	* Copyright (c) 2021 CTCaer
+bdk/soc/actmon.h	4	* Copyright (c) 2021 CTCaer
+bdk/soc/bpmp.c	4	* Copyright (c) 2019-2025 CTCaer
+bdk/soc/bpmp.h	4	* Copyright (c) 2019-2025 CTCaer
+bdk/soc/bpmp_p0_observe.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/soc/ccplex.c	2	* Copyright (c) 2018 naehrwert
+bdk/soc/ccplex.c	3	* Copyright (c) 2018-2024 CTCaer
+bdk/soc/ccplex.h	2	* Copyright (c) 2018 naehrwert
+bdk/soc/ccplex_p0_observe.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/soc/clock.c	2	* Copyright (c) 2018 naehrwert
+bdk/soc/clock.c	3	* Copyright (c) 2018-2026 CTCaer
+bdk/soc/clock.h	2	* Copyright (c) 2018 naehrwert
+bdk/soc/clock.h	3	* Copyright (c) 2018-2025 CTCaer
+bdk/soc/fuse.c	2	* Copyright (c) 2018 naehrwert
+bdk/soc/fuse.c	3	* Copyright (c) 2018 shuffle2
+bdk/soc/fuse.c	4	* Copyright (c) 2018 balika011
+bdk/soc/fuse.c	5	* Copyright (c) 2019-2025 CTCaer
+bdk/soc/fuse.h	2	* Copyright (c) 2018 naehrwert
+bdk/soc/fuse.h	3	* Copyright (c) 2018 shuffle2
+bdk/soc/fuse.h	4	* Copyright (c) 2018 balika011
+bdk/soc/fuse.h	5	* Copyright (c) 2019-2025 CTCaer
+bdk/soc/gpio.c	2	* Copyright (c) 2018 naehrwert
+bdk/soc/gpio.c	3	* Copyright (c) 2019-2023 CTCaer
+bdk/soc/gpio.h	2	* Copyright (c) 2018 naehrwert
+bdk/soc/gpio.h	3	* Copyright (c) 2019-2023 CTCaer
+bdk/soc/hw_init.c	2	* Copyright (c) 2018 naehrwert
+bdk/soc/hw_init.c	3	* Copyright (c) 2018-2026 CTCaer
+bdk/soc/hw_init.h	2	* Copyright (c) 2018 naehrwert
+bdk/soc/hw_init.h	3	* Copyright (c) 2018-2026 CTCaer
+bdk/soc/i2c.c	2	* Copyright (c) 2018 naehrwert
+bdk/soc/i2c.c	3	* Copyright (c) 2018-2026 CTCaer
+bdk/soc/i2c.h	2	* Copyright (c) 2018 naehrwert
+bdk/soc/i2c.h	3	* Copyright (c) 2020-2026 CTCaer
+bdk/soc/i2c_p0_observe.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/soc/irq.c	4	* Copyright (c) 2019-2024 CTCaer
+bdk/soc/irq.h	4	* Copyright (c) 2019 CTCaer
+bdk/soc/kfuse.c	2	* Copyright (c) 2018 naehrwert
+bdk/soc/kfuse.h	2	* Copyright (c) 2018 naehrwert
+bdk/soc/meapi_wdt_evidence.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/soc/pinmux.c	2	* Copyright (c) 2018 naehrwert
+bdk/soc/pinmux.c	3	* Copyright (c) 2018-2026 CTCaer
+bdk/soc/pinmux.h	2	* Copyright (c) 2018 naehrwert
+bdk/soc/pinmux.h	3	* Copyright (c) 2018-2024 CTCaer
+bdk/soc/pmc.c	2	* Copyright (c) 2020-2026 CTCaer
+bdk/soc/pmc.h	2	* Copyright (c) 2018 naehrwert
+bdk/soc/pmc.h	3	* Copyright (c) 2018 st4rk
+bdk/soc/pmc.h	4	* Copyright (c) 2018-2026 CTCaer
+bdk/soc/pmc_t210.h	2	* Copyright (c) 2018-2026 CTCaer
+bdk/soc/t210.h	2	* Copyright (c) 2018 naehrwert
+bdk/soc/t210.h	3	* Copyright (c) 2018-2023 CTCaer
+bdk/soc/timer.c	4	* Copyright (c) 2019 CTCaer
+bdk/soc/timer.h	4	* Copyright (c) 2019 CTCaer
+bdk/soc/uart.c	2	* Copyright (c) 2018 naehrwert
+bdk/soc/uart.c	3	* Copyright (c) 2019-2022 CTCaer
+bdk/soc/uart.h	2	* Copyright (c) 2018 naehrwert
+bdk/soc/uart.h	3	* Copyright (c) 2019-2020 CTCaer
+bdk/storage/config_commit.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/storage/emmc.c	2	* Copyright (c) 2018 naehrwert
+bdk/storage/emmc.c	3	* Copyright (c) 2019-2024 CTCaer
+bdk/storage/emmc.h	2	* Copyright (c) 2018 naehrwert
+bdk/storage/emmc.h	3	* Copyright (c) 2019-2022 CTCaer
+bdk/storage/fs_session.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/storage/mbr_gpt.h	2	* Copyright (c) 2018 naehrwert
+bdk/storage/mbr_gpt.h	3	* Copyright (c) 2019 CTCaer
+bdk/storage/mmc_def.h	4	* Copyright 2002 Hewlett-Packard Company
+bdk/storage/mmc_def.h	5	* Copyright 2018-2026 CTCaer
+bdk/storage/nx_emmc_bis.c	4	* Copyright (c) 2019-2020 shchmue
+bdk/storage/nx_emmc_bis.c	5	* Copyright (c) 2019-2022 CTCaer
+bdk/storage/nx_emmc_bis.h	2	* Copyright (c) 2019 shchmue
+bdk/storage/nx_emmc_bis.h	3	* Copyright (c) 2019 CTCaer
+bdk/storage/ramdisk.c	4	* Copyright (c) 2019-2021 CTCaer
+bdk/storage/ramdisk.h	4	* Copyright (c) 2019-2021 CTCaer
+bdk/storage/sd.c	2	* Copyright (c) 2018 naehrwert
+bdk/storage/sd.c	3	* Copyright (c) 2018-2023 CTCaer
+bdk/storage/sd.h	2	* Copyright (c) 2018 naehrwert
+bdk/storage/sd.h	3	* Copyright (c) 2018-2023 CTCaer
+bdk/storage/sd_def.h	2	*  Copyright (c) 2005-2007 Pierre Ossman, All Rights Reserved.
+bdk/storage/sd_def.h	3	*  Copyright (c) 2018-2026 CTCaer
+bdk/storage/sd_identity.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/storage/sd_owner.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/storage/sd_ready.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/storage/sd_strict_io.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/storage/sdmmc.c	2	* Copyright (c) 2018 naehrwert
+bdk/storage/sdmmc.c	3	* Copyright (c) 2018-2026 CTCaer
+bdk/storage/sdmmc.h	2	* Copyright (c) 2018 naehrwert
+bdk/storage/sdmmc.h	3	* Copyright (c) 2018-2025 CTCaer
+bdk/storage/sdmmc_driver.c	2	* Copyright (c) 2018 naehrwert
+bdk/storage/sdmmc_driver.c	3	* Copyright (c) 2018-2025 CTCaer
+bdk/storage/sdmmc_driver.h	2	* Copyright (c) 2018 naehrwert
+bdk/storage/sdmmc_driver.h	3	* Copyright (c) 2018-2025 CTCaer
+bdk/storage/sdmmc_end_policy.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/storage/sdmmc_t210.h	2	* Copyright (c) 2018 naehrwert
+bdk/storage/sdmmc_t210.h	3	* Copyright (c) 2018-2025 CTCaer
+bdk/storage/storage_owner.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/thermal/fan.c	4	* Copyright (c) 2018-2024 CTCaer
+bdk/thermal/fan.h	4	* Copyright (c) 2018-2024 CTCaer
+bdk/thermal/tmp451.c	4	* Copyright (c) 2018-2020 CTCaer
+bdk/thermal/tmp451.h	4	* Copyright (c) 2018 CTCaer
+bdk/usb/meapi_linux_direct14_assets.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/usb/meapi_linux_direct14_assets.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/usb/usb_descriptor_types.h	4	* Copyright (c) 2019-2020 CTCaer
+bdk/usb/usb_descriptors.c	4	* Copyright (c) 2019-2025 CTCaer
+bdk/usb/usb_gadget_exr.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/usb/usb_gadget_hid.c	4	* Copyright (c) 2019-2026 CTCaer
+bdk/usb/usb_gadget_ums.c	4	* Copyright (c) 2003-2008 Alan Stern
+bdk/usb/usb_gadget_ums.c	5	* Copyright (c) 2009 Samsung Electronics
+bdk/usb/usb_gadget_ums.c	7	* Copyright (c) 2019-2024 CTCaer
+bdk/usb/usb_ownership.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/usb/usb_session.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bdk/usb/usb_t210.h	4	* Copyright (c) 2019-2021 CTCaer
+bdk/usb/usbd.c	4	* Copyright (c) 2019-2025 CTCaer
+bdk/usb/usbd.h	4	* Copyright (c) 2019-2025 CTCaer
+bdk/usb/xusbd.c	4	* Copyright (c) 2020-2025 CTCaer
+bdk/utils/aarch64_util.h	2	* Copyright (c) 2018 naehrwert
+bdk/utils/aarch64_util.h	3	* Copyright (c) 2019 CTCaer
+bdk/utils/btn.c	2	* Copyright (c) 2018 naehrwert
+bdk/utils/btn.c	3	* Copyright (c) 2018-2022 CTCaer
+bdk/utils/btn.h	2	* Copyright (c) 2018 naehrwert
+bdk/utils/btn.h	3	* Copyright (c) 2018-2022 CTCaer
+bdk/utils/dirlist.c	2	* Copyright (c) 2018-2025 CTCaer
+bdk/utils/dirlist.h	2	* Copyright (c) 2018-2025 CTCaer
+bdk/utils/ini.c	2	* Copyright (c) 2018 naehrwert
+bdk/utils/ini.c	3	* Copyright (c) 2018-2024 CTCaer
+bdk/utils/ini.h	2	* Copyright (c) 2018 naehrwert
+bdk/utils/ini.h	3	* Copyright (c) 2018 CTCaer
+bdk/utils/list.h	2	* Copyright (c) 2018 naehrwert
+bdk/utils/list.h	3	* Copyright (c) 2020 CTCaer
+bdk/utils/sprintf.c	2	* Copyright (c) 2018 naehrwert
+bdk/utils/sprintf.c	3	* Copyright (c) 2019-2024 CTCaer
+bdk/utils/sprintf.h	2	* Copyright (c) 2019 CTCaer
+bdk/utils/tegra_bct.h	2	* Copyright (c) 2018-2022 CTCaer
+bdk/utils/tegra_bit.h	2	* Copyright (c) 2018-2022 CTCaer
+bdk/utils/types.h	2	* Copyright (c) 2018 naehrwert
+bdk/utils/types.h	3	* Copyright (c) 2018-2025 CTCaer
+bdk/utils/util.c	2	* Copyright (c) 2018 naehrwert
+bdk/utils/util.c	3	* Copyright (c) 2018-2025 CTCaer
+bdk/utils/util.c	115	* Copyright (c) 1990 The Regents of the University of California.
+bdk/utils/util.h	2	* Copyright (c) 2018 naehrwert
+bdk/utils/util.h	3	* Copyright (c) 2018-2025 CTCaer
+bootloader/config.c	2	* Copyright (c) 2018-2025 CTCaer
+bootloader/config.h	2	* Copyright (c) 2018-2025 CTCaer
+bootloader/frontend/fe_info.c	2	* Copyright (c) 2018 naehrwert
+bootloader/frontend/fe_info.c	3	* Copyright (c) 2018-2025 CTCaer
+bootloader/frontend/fe_info.h	2	* Copyright (c) 2018 naehrwert
+bootloader/frontend/fe_info.h	3	* Copyright (c) 2018-2022 CTCaer
+bootloader/frontend/fe_tools.c	2	* Copyright (c) 2018 naehrwert
+bootloader/frontend/fe_tools.c	3	* Copyright (c) 2018-2024 CTCaer
+bootloader/frontend/fe_tools.c	4	* Copyright (c) 2018 Reisyukaku
+bootloader/frontend/fe_tools.h	2	* Copyright (c) 2018 naehrwert
+bootloader/frontend/fe_tools.h	3	* Copyright (c) 2018-2024 CTCaer
+bootloader/gfx/gfx.c	2	* Copyright (c) 2018 naehrwert
+bootloader/gfx/gfx.c	3	* Copyright (c) 2018-2022 CTCaer
+bootloader/gfx/gfx.h	2	* Copyright (c) 2018 naehrwert
+bootloader/gfx/gfx.h	3	* Copyright (c) 2018-2021 CTCaer
+bootloader/gfx/gfx.h	4	* Copyright (c) 2018 M4xw
+bootloader/gfx/logos.c	2	* Copyright (c) 2018-2022 CTCaer
+bootloader/gfx/logos.h	2	* Copyright (c) 2018-2022 CTCaer
+bootloader/gfx/tui.c	2	* Copyright (c) 2018 naehrwert
+bootloader/gfx/tui.c	3	* Copyright (c) 2018 CTCaer
+bootloader/gfx/tui.h	2	* Copyright (c) 2018 naehrwert
+bootloader/gfx/tui.h	3	* Copyright (c) 2018 CTCaer
+bootloader/hos/hos.c	2	* Copyright (c) 2018 naehrwert
+bootloader/hos/hos.c	3	* Copyright (c) 2018 st4rk
+bootloader/hos/hos.c	4	* Copyright (c) 2018 Ced2911
+bootloader/hos/hos.c	5	* Copyright (c) 2018-2026 CTCaer
+bootloader/hos/hos.c	6	* Copyright (c) 2018 balika011
+bootloader/hos/hos.h	2	* Copyright (c) 2018 naehrwert
+bootloader/hos/hos.h	3	* Copyright (c) 2018-2026 CTCaer
+bootloader/hos/hos_config.c	2	* Copyright (c) 2018 naehrwert
+bootloader/hos/hos_config.c	3	* Copyright (c) 2018-2026 CTCaer
+bootloader/hos/hos_config.h	2	* Copyright (c) 2018 naehrwert
+bootloader/hos/pkg1.c	2	* Copyright (c) 2018 naehrwert
+bootloader/hos/pkg1.c	3	* Copyright (c) 2018 st4rk
+bootloader/hos/pkg1.c	4	* Copyright (c) 2018-2026 CTCaer
+bootloader/hos/pkg1.c	5	* Copyright (c) 2018 balika011
+bootloader/hos/pkg1.h	2	* Copyright (c) 2018 naehrwert
+bootloader/hos/pkg1.h	3	* Copyright (c) 2022-2025 CTCaer
+bootloader/hos/pkg2.c	2	* Copyright (c) 2018 naehrwert
+bootloader/hos/pkg2.c	3	* Copyright (c) 2018-2026 CTCaer
+bootloader/hos/pkg2.h	2	* Copyright (c) 2018 naehrwert
+bootloader/hos/pkg2.h	3	* Copyright (c) 2018-2026 CTCaer
+bootloader/hos/pkg2_ini_kippatch.c	2	* Copyright (c) 2019-2024 CTCaer
+bootloader/hos/pkg2_ini_kippatch.h	2	* Copyright (c) 2019 CTCaer
+bootloader/hos/pkg2_patches.inl	2	* Copyright (c) 2018-2026 CTCaer
+bootloader/hos/pkg2_patches.inl	3	* Copyright (c) 2018 Atmosphère-NX
+bootloader/hos/pkg3.c	4	* Copyright (c) 2019-2025 CTCaer
+bootloader/hos/pkg3.h	2	* Copyright (c) 2019-2021 CTCaer
+bootloader/hos/secmon_exo.c	2	* Copyright (c) 2018-2026 CTCaer
+bootloader/hos/secmon_exo.c	3	* Copyright (c) 2019 Atmosphère-NX
+bootloader/hos/secmon_exo.h	2	* Copyright (c) 2018-2021 CTCaer
+bootloader/l4t/l4t.c	4	* Copyright (c) 2020-2026 CTCaer
+bootloader/l4t/l4t.h	4	* Copyright (c) 2020-2022 CTCaer
+bootloader/l4t/l4t_config.inl	4	* Copyright (c) 2020-2022 CTCaer
+bootloader/main.c	2	* Copyright (c) 2018 naehrwert
+bootloader/main.c	4	* Copyright (c) 2018-2026 CTCaer
+bootloader/skrillex_handoff.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bootloader/skrillex_r228_profile13_layout.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bootloader/skrillex_r228_profile13_live_layout.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bootloader/skrillex_r228_profile13_platform_ownership.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bootloader/skrillex_route.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+bootloader/start.S	2	* Copyright (c) 2018 naehrwert
+bootloader/storage/emummc.c	2	* Copyright (c) 2019-2022 CTCaer
+bootloader/storage/emummc.h	2	* Copyright (c) 2019-2021 CTCaer
+loader/loader.c	2	* Copyright (c) 2019-2024 CTCaer
+loader/start.S	2	* Copyright (c) 2018 naehrwert
+modules/hekate_libsys_lp0/pmc_t210.h	2	* Copyright (c) 2018-2026 CTCaer
+modules/hekate_libsys_lp0/sdram_lp0_param_t210.h	2	* Copyright (c) 2013-2015, NVIDIA CORPORATION.  All rights reserved.
+modules/hekate_libsys_lp0/sdram_lp0_param_t210.h	3	* Copyright 2014 Google Inc.
+modules/hekate_libsys_lp0/sdram_lp0_param_t210.h	4	* Copyright (c) 2018 CTCaer
+modules/hekate_libsys_lp0/sdram_lp0_param_t210b01.h	2	* Copyright (c) 2020 CTCaer
+modules/hekate_libsys_lp0/sys_sdramlp0.c	2	* Copyright (c) 2013, NVIDIA CORPORATION.  All rights reserved.
+modules/hekate_libsys_lp0/sys_sdramlp0.c	3	* Copyright 2014 Google Inc.
+modules/hekate_libsys_lp0/sys_sdramlp0.c	4	* Copyright (c) 2018 naehrwert
+modules/hekate_libsys_lp0/sys_sdramlp0.c	5	* Copyright (c) 2018-2026 CTCaer
+modules/hekate_libsys_lp0/t210.h	2	* Copyright (c) 2018 naehrwert
+modules/hekate_libsys_lp0/types.h	2	* Copyright (c) 2018 naehrwert
+modules/hekate_libsys_minerva/mtc.h	5	* Copyright (c) 2018-2025 CTCaer  <ctcaer@gmail.com>
+modules/hekate_libsys_minerva/mtc_mc_emc_regs.h	5	* Copyright (c) 2018-2025 CTCaer  <ctcaer@gmail.com>
+modules/hekate_libsys_minerva/mtc_switch_tables.h	5	* Copyright (c) 2018-2025 CTCaer  <ctcaer@gmail.com>
+modules/hekate_libsys_minerva/mtc_table.h	5	* Copyright (c) 2018 CTCaer  <ctcaer@gmail.com>
+modules/hekate_libsys_minerva/sys_sdrammtc.c	5	* Copyright (c) 2018-2025 CTCaer  <ctcaer@gmail.com>
+modules/hekate_libsys_minerva/types.h	2	* Copyright (c) 2018 naehrwert
+modules/simple_sample/gfx/gfx.c	2	* Copyright (c) 2018 naehrwert
+modules/simple_sample/gfx/gfx.c	3	* Copyright (c) 2018-2020 CTCaer
+modules/simple_sample/gfx/gfx.h	2	* Copyright (c) 2018 naehrwert
+modules/simple_sample/gfx/gfx.h	3	* Copyright (c) 2018-2020 CTCaer
+modules/simple_sample/gfx/gfx.h	4	* Copyright (c) 2018 M4xw
+nyx/nyx_gui/config.c	2	* Copyright (c) 2018-2025 CTCaer
+nyx/nyx_gui/config.h	2	* Copyright (c) 2018-2025 CTCaer
+nyx/nyx_gui/frontend/fe_emmc_tools.c	2	* Copyright (c) 2018 naehrwert
+nyx/nyx_gui/frontend/fe_emmc_tools.c	3	* Copyright (c) 2018 Rajko Stojadinovic
+nyx/nyx_gui/frontend/fe_emmc_tools.c	4	* Copyright (c) 2018-2026 CTCaer
+nyx/nyx_gui/frontend/fe_emmc_tools.h	2	* Copyright (c) 2018 Rajko Stojadinovic
+nyx/nyx_gui/frontend/fe_emmc_tools.h	3	* Copyright (c) 2018 CTCaer
+nyx/nyx_gui/frontend/fe_emummc_tools.c	2	* Copyright (c) 2018 naehrwert
+nyx/nyx_gui/frontend/fe_emummc_tools.c	3	* Copyright (c) 2018 Rajko Stojadinovic
+nyx/nyx_gui/frontend/fe_emummc_tools.c	4	* Copyright (c) 2018-2026 CTCaer
+nyx/nyx_gui/frontend/fe_emummc_tools.h	2	* Copyright (c) 2018 Rajko Stojadinovic
+nyx/nyx_gui/frontend/fe_emummc_tools.h	3	* Copyright (c) 2018 CTCaer
+nyx/nyx_gui/frontend/gui.c	2	* Copyright (c) 2018-2026 CTCaer
+nyx/nyx_gui/frontend/gui.c	1928	"   Copyright (c) 2016-2018, Gabor Kiss-Vamosi\n\n"
+nyx/nyx_gui/frontend/gui.c	1930	"   Copyright (c) 2006-2018, ChaN\n"
+nyx/nyx_gui/frontend/gui.c	1931	"   Copyright (c) 2018-2022, CTCaer\n\n"
+nyx/nyx_gui/frontend/gui.c	1933	"   Copyright (c) 2003-2006, Marcus Geelnard\n\n"
+nyx/nyx_gui/frontend/gui.c	1935	"   Copyright (c) 2018, SciresM\n\n"
+nyx/nyx_gui/frontend/gui.c	1937	"   Copyright (c) 2014, Owen Shepherd\n"
+nyx/nyx_gui/frontend/gui.c	1938	"   Copyright (c) 2018, M4xw"
+nyx/nyx_gui/frontend/gui.h	2	* Copyright (c) 2018-2026 CTCaer
+nyx/nyx_gui/frontend/gui_emmc_tools.c	2	* Copyright (c) 2018-2026 CTCaer
+nyx/nyx_gui/frontend/gui_emmc_tools.h	2	* Copyright (c) 2018-2019 CTCaer
+nyx/nyx_gui/frontend/gui_emummc_tools.c	2	* Copyright (c) 2019-2026 CTCaer
+nyx/nyx_gui/frontend/gui_emummc_tools.h	2	* Copyright (c) 2019 CTCaer
+nyx/nyx_gui/frontend/gui_info.c	2	* Copyright (c) 2018 naehrwert
+nyx/nyx_gui/frontend/gui_info.c	3	* Copyright (c) 2018-2026 CTCaer
+nyx/nyx_gui/frontend/gui_info.c	4	* Copyright (c) 2018 balika011
+nyx/nyx_gui/frontend/gui_info.h	2	* Copyright (c) 2018-2021 CTCaer
+nyx/nyx_gui/frontend/gui_options.c	2	* Copyright (c) 2018-2026 CTCaer
+nyx/nyx_gui/frontend/gui_options.h	2	* Copyright (c) 2018-2019 CTCaer
+nyx/nyx_gui/frontend/gui_tools.c	2	* Copyright (c) 2018 naehrwert
+nyx/nyx_gui/frontend/gui_tools.c	3	* Copyright (c) 2018-2026 CTCaer
+nyx/nyx_gui/frontend/gui_tools.h	2	* Copyright (c) 2018-2021 CTCaer
+nyx/nyx_gui/frontend/gui_tools_partition_manager.c	2	* Copyright (c) 2019-2026 CTCaer
+nyx/nyx_gui/frontend/gui_tools_partition_manager.h	2	* Copyright (c) 2019-2025 CTCaer
+nyx/nyx_gui/frontend/linux_direct14_lab_job.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/overlays/exo_modal.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/overlays/file_picker.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/overlays/modal.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/overlays/wizard.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/credential_entry.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/credential_isolation.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/exo_operation.c	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/input_origin.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/ipmi_mbedtls.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/ipmi_record.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/ipmi_settings.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/ipmi_store.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/ipmi_verifier.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/progress.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/select.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/slider.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/status.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/tabs.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/toggle.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/wlan_draft.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/wlan_draft_add.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/wlan_draft_diff.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/wlan_draft_save.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/wlan_draft_scan.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/wlan_keyboard.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/wlan_profiles.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/wlan_profiles_store.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/frontend/widgets/wlan_sd_save.h	1	/* SPDX-License-Identifier: GPL-2.0-only */
+nyx/nyx_gui/gfx/gfx.c	2	* Copyright (c) 2018 naehrwert
+nyx/nyx_gui/gfx/gfx.c	3	* Copyright (c) 2018-2022 CTCaer
+nyx/nyx_gui/gfx/gfx.h	2	* Copyright (c) 2018 naehrwert
+nyx/nyx_gui/gfx/gfx.h	3	* Copyright (c) 2018-2021 CTCaer
+nyx/nyx_gui/gfx/gfx.h	4	* Copyright (c) 2018 M4xw
+nyx/nyx_gui/gfx/logos-gui.h	2	* Copyright (c) 2018-2024 CTCaer
+nyx/nyx_gui/hos/hos.c	2	* Copyright (c) 2018 naehrwert
+nyx/nyx_gui/hos/hos.c	3	* Copyright (c) 2018 st4rk
+nyx/nyx_gui/hos/hos.c	4	* Copyright (c) 2018 Ced2911
+nyx/nyx_gui/hos/hos.c	5	* Copyright (c) 2018-2026 CTCaer
+nyx/nyx_gui/hos/hos.c	6	* Copyright (c) 2018 balika011
+nyx/nyx_gui/hos/hos.h	2	* Copyright (c) 2018 naehrwert
+nyx/nyx_gui/hos/hos.h	3	* Copyright (c) 2018-2026 CTCaer
+nyx/nyx_gui/hos/pkg1.c	2	* Copyright (c) 2018 naehrwert
+nyx/nyx_gui/hos/pkg1.c	3	* Copyright (c) 2018 st4rk
+nyx/nyx_gui/hos/pkg1.c	4	* Copyright (c) 2018-2026 CTCaer
+nyx/nyx_gui/hos/pkg1.c	5	* Copyright (c) 2018 balika011
+nyx/nyx_gui/hos/pkg1.h	2	* Copyright (c) 2018 naehrwert
+nyx/nyx_gui/hos/pkg1.h	3	* Copyright (c) 2022-2025 CTCaer
+nyx/nyx_gui/hos/pkg2.c	2	* Copyright (c) 2018 naehrwert
+nyx/nyx_gui/hos/pkg2.c	3	* Copyright (c) 2018-2026 CTCaer
+nyx/nyx_gui/hos/pkg2.h	2	* Copyright (c) 2018 naehrwert
+nyx/nyx_gui/hos/pkg2.h	3	* Copyright (c) 2018-2026 CTCaer
+nyx/nyx_gui/nyx.c	2	* Copyright (c) 2018 naehrwert
+nyx/nyx_gui/nyx.c	4	* Copyright (c) 2018-2026 CTCaer
+nyx/nyx_gui/start.S	2	* Copyright (c) 2018 naehrwert
+tools/lz/lz.c	56	// Copyright (c) 2003-2006 Marcus Geelnard
+tools/lz/lz.h	8	// Copyright (c) 2003-2006 Marcus Geelnard
+tools/lz/lz77.c	2	* Copyright (c) 2019 CTCaer
+tools/test_usb_session.c	1	/* SPDX-License-Identifier: GPL-2.0-only */

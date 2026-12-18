@@ -1,0 +1,23 @@
+{
+  "repository": "Garyu-tt/exoboot",
+  "description": "Experimental Nintendo Switch boot and recovery platform, built on Hekate/Nyx. Companion tooling and x86-64 Linux research with Skrillex.",
+  "homepage": "https://github.com/Garyu-tt/skrillex",
+  "topics": [
+    "nintendo-switch",
+    "bootloader",
+    "hekate",
+    "nyx",
+    "recovery",
+    "arm64",
+    "systems-programming",
+    "exoboot",
+    "skrillex",
+    "exoui"
+  ],
+  "social_preview": "docs/assets/brand/exoboot-social.png",
+  "application_status": "applied; verified in GitHub",
+  "verified_on": "2026-12-19",
+  "verified_timezone": "Europe/Kyiv",
+  "social_preview_saved_url": "https://repository-images.githubusercontent.com/1473660712/7e6c1b5f-c17c-487b-a77e-9aa97f90f0d5",
+  "social_preview_source_sha256": "6aa53c5e04ad2c92f32dba030efb68a13fbbba7a95b349ef5f23f45457ec16ba"
+}

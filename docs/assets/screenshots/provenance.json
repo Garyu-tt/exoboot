@@ -1,0 +1,61 @@
+{
+  "schema": "public-media-provenance/v1",
+  "audit_date": "2026-12-18",
+  "files": [
+    {
+      "file": "companion-home.png",
+      "source_repository": "Garyu-tt/exoboot",
+      "source_commit": "711f21f972383b73df945f0c9f72648e64b15332",
+      "source_path": "docs/evidence/b130-takeover-20261217/windows-gui/home-restored.png",
+      "sha256": "aec8862cba762df8aa2b1956c6ff6a65ec6a9306aea263a77a3eb9cbcad7876a",
+      "bytes": 49773,
+      "kind": "Native Windows screenshot",
+      "conditions": "B130, offline mode; no device telemetry",
+      "source_url": "https://github.com/Garyu-tt/exoboot/blob/711f21f972383b73df945f0c9f72648e64b15332/docs/evidence/b130-takeover-20261217/windows-gui/home-restored.png"
+    },
+    {
+      "file": "companion-zephyr.png",
+      "source_repository": "Garyu-tt/exoboot",
+      "source_commit": "711f21f972383b73df945f0c9f72648e64b15332",
+      "source_path": "docs/evidence/b130-takeover-20261217/windows-gui/shade-on-home-confirmed.png",
+      "sha256": "9f4777daff93e3aa5a72b88f00474c446bb06295bbc3e90ef95560ab6a36411d",
+      "bytes": 54781,
+      "kind": "Native Windows screenshot",
+      "conditions": "B130, four-section Zephyr drawer; offline mode",
+      "source_url": "https://github.com/Garyu-tt/exoboot/blob/711f21f972383b73df945f0c9f72648e64b15332/docs/evidence/b130-takeover-20261217/windows-gui/shade-on-home-confirmed.png"
+    },
+    {
+      "file": "companion-settings-light.png",
+      "source_repository": "Garyu-tt/exoboot",
+      "source_commit": "711f21f972383b73df945f0c9f72648e64b15332",
+      "source_path": "tools/exoboot/companion/review/windows-r02/r02-public-settings-light.png",
+      "sha256": "6be523809ff978a26666f3d5d6a04d0bc202d9f5146c55c0fd0cea91dbdc3f3e",
+      "bytes": 62534,
+      "kind": "Native Windows screenshot",
+      "conditions": "R02, light-theme settings; offline mode, 120 DPI",
+      "source_url": "https://github.com/Garyu-tt/exoboot/blob/711f21f972383b73df945f0c9f72648e64b15332/tools/exoboot/companion/review/windows-r02/r02-public-settings-light.png"
+    },
+    {
+      "file": "exoboot-web-telemetry.png",
+      "source_repository": "Garyu-tt/exoboot",
+      "source_commit": "711f21f972383b73df945f0c9f72648e64b15332",
+      "source_path": "design/exoboot-ui-r03/review/web/browser/web-telemetry-shared-theme-1280.png",
+      "sha256": "3f7f7ea988548c5932db7cea9834003ac216e2964b3d1e734f9615e369fdc249",
+      "bytes": 89033,
+      "kind": "Real Chromium screenshot",
+      "conditions": "R03 Web UI; all displayed telemetry is synthetic",
+      "source_url": "https://github.com/Garyu-tt/exoboot/blob/711f21f972383b73df945f0c9f72648e64b15332/design/exoboot-ui-r03/review/web/browser/web-telemetry-shared-theme-1280.png"
+    },
+    {
+      "file": "switch-linux-s27.png",
+      "source_repository": "Garyu-tt/exoboot",
+      "source_commit": "711f21f972383b73df945f0c9f72648e64b15332",
+      "source_path": "docs/evidence/p0-physical-linux-20261217/first-physical/fb27-shell-landscape.png",
+      "sha256": "0a590887e3825106a8eab57442bfb9a60a7a5282e972b68f4e64c6a107306677",
+      "bytes": 32871,
+      "kind": "Physical framebuffer capture",
+      "conditions": "S27 guest UART mirrored to the ARM64 host console; not guest GPU output",
+      "source_url": "https://github.com/Garyu-tt/exoboot/blob/711f21f972383b73df945f0c9f72648e64b15332/docs/evidence/p0-physical-linux-20261217/first-physical/fb27-shell-landscape.png"
+    }
+  ]
+}
