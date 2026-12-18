@@ -1,0 +1,166 @@
+{
+  "schema": "p1-existing-console-archive-export-v1",
+  "remote": "/run/p0/p1-a6a743/nativeio-physical-01.tgz",
+  "expected_bytes": 79154,
+  "expected_sha256": "c1ac3c3ee3eb3112d9218cdce23d8e3a66b0839b8e90420a9e2f5ff16d444926",
+  "opened_serial_port": false,
+  "rx_before_bytes": 768000,
+  "rx_before_sha256": "bd183622ac0c00c5d95b80c0c56e816621918064c86ef8450c6ad9370f2d77f2",
+  "started_utc": "2026-12-18T05:28:25.915375+00:00",
+  "result": "EXACT_ARCHIVE_EXPORTED",
+  "parts": [
+    {
+      "part": 0,
+      "queue_file": "9800-p1-export-a6-nativeio-01.txt",
+      "rx_offset": 768000,
+      "bytes": 8192,
+      "sha256": "a3e83e02872862e16c2d2ba45c5e644c13b644ca84fd93d8f072ad37bb16cd42",
+      "command_sha256": "3e998d3eddbfeb8516eb0b422a26131e3d956c0dbbac3ae3b7a566c5ba0220c5",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:28:26.582675+00:00",
+        "sha256": "3e998d3eddbfeb8516eb0b422a26131e3d956c0dbbac3ae3b7a566c5ba0220c5",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:28:26.583489+00:00"
+      }
+    },
+    {
+      "part": 1,
+      "queue_file": "9801-p1-export-a6-nativeio-01.txt",
+      "rx_offset": 779513,
+      "bytes": 8192,
+      "sha256": "c2386988221e962a057b741dabd39e6be809e5b042927aada7117492303dd25d",
+      "command_sha256": "421da9e04895e68e0289737472f8cd375adf1f9ab22c31b580c8b829109a34fd",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:28:27.512590+00:00",
+        "sha256": "421da9e04895e68e0289737472f8cd375adf1f9ab22c31b580c8b829109a34fd",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:28:27.513383+00:00"
+      }
+    },
+    {
+      "part": 2,
+      "queue_file": "9802-p1-export-a6-nativeio-01.txt",
+      "rx_offset": 791026,
+      "bytes": 8192,
+      "sha256": "62b9554ebc4b54926a5cd8ae7144982436b5a82d7154f32abffcf0b94fafe45a",
+      "command_sha256": "50edf8a291a14daeb51ce07dbfd3dd36774260dd44cf5dcca9a02e4306dd1012",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:28:28.440449+00:00",
+        "sha256": "50edf8a291a14daeb51ce07dbfd3dd36774260dd44cf5dcca9a02e4306dd1012",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:28:28.442079+00:00"
+      }
+    },
+    {
+      "part": 3,
+      "queue_file": "9803-p1-export-a6-nativeio-01.txt",
+      "rx_offset": 802539,
+      "bytes": 8192,
+      "sha256": "862e514372d0e5f88bb95e607d1018d79590cfc9b5bd8c09fdfa1021b3336690",
+      "command_sha256": "ace4bb1f4e1a721640926712e25e0b81d00fb1873db3fc4e1c5970373fbccca5",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:28:29.573737+00:00",
+        "sha256": "ace4bb1f4e1a721640926712e25e0b81d00fb1873db3fc4e1c5970373fbccca5",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:28:29.574786+00:00"
+      }
+    },
+    {
+      "part": 4,
+      "queue_file": "9804-p1-export-a6-nativeio-01.txt",
+      "rx_offset": 814052,
+      "bytes": 8192,
+      "sha256": "8c1b96d9e2036df040d387cc79b1eb6669c30994ccf8d288dfbf454b8d88c873",
+      "command_sha256": "a304972e4e65c6daf844e8aa30ad9c9736563da4e2753c9203d5edda8196f0d9",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:28:30.567516+00:00",
+        "sha256": "a304972e4e65c6daf844e8aa30ad9c9736563da4e2753c9203d5edda8196f0d9",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:28:30.568679+00:00"
+      }
+    },
+    {
+      "part": 5,
+      "queue_file": "9805-p1-export-a6-nativeio-01.txt",
+      "rx_offset": 825565,
+      "bytes": 8192,
+      "sha256": "a827a7c187139645cb1f7227e2851c7d775c3cb757b8d5a7c5489e2b5824fd3b",
+      "command_sha256": "cbdf8ae871341251d6ff66f036803eef9ffda506a695d060e8984f5b883f24ef",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:28:31.680220+00:00",
+        "sha256": "cbdf8ae871341251d6ff66f036803eef9ffda506a695d060e8984f5b883f24ef",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:28:31.681359+00:00"
+      }
+    },
+    {
+      "part": 6,
+      "queue_file": "9806-p1-export-a6-nativeio-01.txt",
+      "rx_offset": 837078,
+      "bytes": 8192,
+      "sha256": "aa5ad259ab3b77a723136e92fc2c5e1152a1b6be3db2cae9587abd9e743b1198",
+      "command_sha256": "c16be627d23f1a63c4caf8c7ae59fd614d42c20b4fa8b2d3f00f1edc78a3981d",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:28:32.743237+00:00",
+        "sha256": "c16be627d23f1a63c4caf8c7ae59fd614d42c20b4fa8b2d3f00f1edc78a3981d",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:28:32.744731+00:00"
+      }
+    },
+    {
+      "part": 7,
+      "queue_file": "9807-p1-export-a6-nativeio-01.txt",
+      "rx_offset": 848591,
+      "bytes": 8192,
+      "sha256": "28f59f7c0a04f3ca0e19fd1461ea9a4831b8417110f559851009eefdf18bd10d",
+      "command_sha256": "e080b289713f8bf5e86aa29863a00fddeb01c0e3effe7d24774fb3c291d17eff",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:28:33.714951+00:00",
+        "sha256": "e080b289713f8bf5e86aa29863a00fddeb01c0e3effe7d24774fb3c291d17eff",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:28:33.716434+00:00"
+      }
+    },
+    {
+      "part": 8,
+      "queue_file": "9808-p1-export-a6-nativeio-01.txt",
+      "rx_offset": 860104,
+      "bytes": 8192,
+      "sha256": "22662398fb3ba2085778f1f58c721a19bb1dd6106644a6dcf90f5dcc40a48846",
+      "command_sha256": "a8df5512ce0260720613f75da0e1cc467ebd33f8b2efc390f2245ac8a5aebd9e",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:28:34.896646+00:00",
+        "sha256": "a8df5512ce0260720613f75da0e1cc467ebd33f8b2efc390f2245ac8a5aebd9e",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:28:34.897902+00:00"
+      }
+    },
+    {
+      "part": 9,
+      "queue_file": "9809-p1-export-a6-nativeio-01.txt",
+      "rx_offset": 871617,
+      "bytes": 5426,
+      "sha256": "6c1117bdfad194af113d7afdcdbdcc02b73d9df01c50115803c967c16ccce6a5",
+      "command_sha256": "aa4307c5ff0fe9e04a2e6f7a94b9d1e04da9745e581e937ccc13a3ca4ab64949",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:28:35.925413+00:00",
+        "sha256": "aa4307c5ff0fe9e04a2e6f7a94b9d1e04da9745e581e937ccc13a3ca4ab64949",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:28:35.926425+00:00"
+      }
+    }
+  ],
+  "rx_after_bytes": 879346,
+  "rx_after_sha256": "b3466e979fdd86a1179fa58919a0d48061d00f08f1af343b3117a30431f60cdc",
+  "finished_utc": "2026-12-18T05:28:36.271185+00:00"
+}

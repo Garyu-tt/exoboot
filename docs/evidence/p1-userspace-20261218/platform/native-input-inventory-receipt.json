@@ -1,0 +1,10 @@
+{
+  "capture_source": "serial-03-p1-a6a743/received.bin",
+  "offset": 513144,
+  "bytes": 4876,
+  "sha256": "5e3000035f7c39c8feb1935d866a403a271cdbe6bb29057bd483041f14c7255f",
+  "source_bytes_at_read": 518020,
+  "source_sha256_at_read": "2fae24fd9932dce66d4a99af089d1a4754417ae4ceb1f681247d3eae908a4e9b",
+  "read_only": true,
+  "event_devices_opened": false
+}

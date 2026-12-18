@@ -11,6 +11,9 @@
 #include <epoxy/egl.h>
 #include <epoxy/gl.h>
 #include <virglrenderer.h>
+#ifdef P1_NATIVE_OUTPUT
+#include "native-egloutput.h"
+#endif
 #include "virgl_hw.h"
 #include "virgl_protocol.h"
 #include "testvirgl_encode.h"
@@ -53,6 +56,11 @@ struct vertex { float position[4]; float color[4]; };
 static const char *output_dir;
 static unsigned submission_count;
 static int submission_error;
+static int native_output_enabled;
+static unsigned native_presentations;
+#ifdef P1_NATIVE_OUTPUT
+static P1NativeOutput native_output;
+#endif
 
 static void json_string(const char *s)
 {
@@ -184,7 +192,8 @@ static int make_current(void *cookie, int scanout, virgl_renderer_gl_context con
     struct backend *b = cookie;
     if (scanout) { b->callback_error = 1; return -EINVAL; }
     EGLSurface surface = context ? b->surface : EGL_NO_SURFACE;
-    if (!eglMakeCurrent(b->display, surface, surface, (EGLContext)context)) {
+    if (!eglBindAPI(b->gles ? EGL_OPENGL_ES_API : EGL_OPENGL_API) ||
+        !eglMakeCurrent(b->display, surface, surface, (EGLContext)context)) {
         b->callback_error = 1; fail("callback_make_current", eglGetError()); return -EIO;
     }
     return 0;
@@ -216,6 +225,15 @@ static int init_egl(struct backend *b, unsigned device_index, const char *expect
     b->display = eglGetPlatformDisplayEXT(EGL_PLATFORM_DEVICE_EXT, devices[device_index], NULL);
     if (b->display == EGL_NO_DISPLAY) return fail("eglGetPlatformDisplayEXT", eglGetError());
     EGLint major = 0, minor = 0;
+#ifdef P1_NATIVE_OUTPUT
+    if (native_output_enabled) {
+        if (b->display != (EGLDisplay)native_output.display)
+            return fail("native_output_display_identity", EXDEV);
+        const char *version = eglQueryString(b->display, EGL_VERSION);
+        if (!version || sscanf(version, "%d.%d", &major, &minor) != 2)
+            return fail("borrowed_egl_version", EIO);
+    } else
+#endif
     if (!eglInitialize(b->display, &major, &minor)) return fail("eglInitialize", eglGetError());
     printf("{\"event\":\"egl_version\",\"major\":%d,\"minor\":%d}\n", major, minor);
     string_event("egl_vendor", eglQueryString(b->display, EGL_VENDOR));
@@ -341,6 +359,48 @@ static int pixel_is(const unsigned char *p, const unsigned char expected[4])
     return 1;
 }
 
+#ifdef P1_NATIVE_OUTPUT
+static int present_resource(struct virgl_resource *res, const unsigned char *expected,
+                            unsigned frame, int drawn)
+{
+    struct virgl_renderer_resource_info info = {0};
+    int rc = virgl_renderer_resource_get_info((int)res->handle, &info);
+    if (rc || !info.tex_id || info.width != WIDTH || info.height != HEIGHT)
+        return fail("present_resource_info", rc ? rc : EINVAL);
+    virgl_renderer_force_ctx_0();
+    EGLDisplay display = eglGetCurrentDisplay();
+    EGLContext context = eglGetCurrentContext();
+    if (display != (EGLDisplay)native_output.display || context == EGL_NO_CONTEXT)
+        return fail("present_resource_context", EXDEV);
+    const EGLint attrs[] = {EGL_GL_TEXTURE_LEVEL_KHR, 0,
+                            EGL_IMAGE_PRESERVED_KHR, EGL_TRUE, EGL_NONE};
+    EGLImageKHR image = eglCreateImageKHR(display, context, EGL_GL_TEXTURE_2D_KHR,
+                                         (EGLClientBuffer)(uintptr_t)info.tex_id, attrs);
+    if (image == EGL_NO_IMAGE_KHR) return fail("present_egl_image", eglGetError());
+    P1NativeOutputFrame result;
+    int pass = p1_native_output_present(&native_output, (uintptr_t)image,
+                                       expected, WIDTH, HEIGHT, &result);
+    if (!eglDestroyImageKHR(display, image)) pass = 0;
+    /* Native presentation changed the actual current context outside VirGL.
+     * This upstream API clears both cached contexts and forces make_current. */
+    virgl_renderer_force_ctx_0();
+    char name[80];
+    snprintf(name, sizeof(name), "output-%s-%03u.rgba", drawn ? "draw" : "clear", frame);
+    int saved = result.pixels && result.bytes && save_bytes(name, result.pixels, result.bytes);
+    printf("{\"event\":\"native_output\",\"frame\":%u,\"drawn\":%s,"
+           "\"width\":%u,\"height\":%u,\"mismatched_pixels\":%u,\"swapped\":%s,"
+           "\"producer_frame\":%" PRIu64 ",\"consumer_frame\":%" PRIu64 ","
+           "\"counters_valid\":%s,\"fnv1a64\":\"%016" PRIx64 "\",\"pass\":%s}\n",
+           frame, drawn ? "true" : "false", native_output.width, native_output.height,
+           result.mismatched_pixels, result.swapped ? "true" : "false",
+           result.producer_frame, result.consumer_frame, result.counters_valid ? "true" : "false",
+           result.pixels ? hash_bytes(result.pixels, result.bytes) : 0,
+           pass && saved ? "true" : "false");
+    if (pass && saved) ++native_presentations;
+    return pass && saved;
+}
+#endif
+
 static int readback(struct virgl_context *ctx, struct virgl_resource *res,
                     unsigned char *pixels, unsigned frame, int drawn, int green)
 {
@@ -373,7 +433,12 @@ static int readback(struct virgl_context *ctx, struct virgl_resource *res,
            frame, drawn ? "draw" : "clear", green ? "green" : "red", background_count,
            foreground_count, unknown, patch_mismatches, hash_bytes(pixels, FRAME_BYTES), pass ? "true" : "false");
     char name[64]; snprintf(name, sizeof(name), "%s-%03u.rgba", drawn ? "draw" : "clear", frame);
-    return save_bytes(name, pixels, FRAME_BYTES) && pass;
+    int saved = save_bytes(name, pixels, FRAME_BYTES);
+#ifdef P1_NATIVE_OUTPUT
+    if (native_output_enabled && saved && pass)
+        return present_resource(res, pixels, frame, drawn);
+#endif
+    return saved && pass;
 }
 
 static int run_commands(struct backend *b, unsigned frames)
@@ -497,8 +562,19 @@ int main(int argc, char **argv)
     for (int i = 1; i < argc; ++i) {
         if (!strcmp(argv[i], "--help")) {
             puts("host-virgl-probe [--api gles|gl] [--device N] [--frames 1..64] [--timeout 1..300]"
-                 " [--expect-vendor TEXT] [--output NEW_ABSOLUTE_DIRECTORY] [--allow-software-for-testing]");
+                 " [--expect-vendor TEXT] [--output NEW_ABSOLUTE_DIRECTORY] [--allow-software-for-testing]"
+#ifdef P1_NATIVE_OUTPUT
+                 " [--present-egloutput]"
+#endif
+                 );
             return 0;
+        } else if (!strcmp(argv[i], "--present-egloutput")) {
+#ifdef P1_NATIVE_OUTPUT
+            if (native_output_enabled) return 2;
+            native_output_enabled = 1;
+#else
+            return 2;
+#endif
         } else if (!strcmp(argv[i], "--allow-software-for-testing")) allow_software = 1;
         else if (!strcmp(argv[i], "--api") && i + 1 < argc) {
             const char *api = argv[++i];
@@ -515,7 +591,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--output") && i + 1 < argc) output_dir = argv[++i];
         else return 2;
     }
-    if (!*vendor) return 2;
+    if (!*vendor || (native_output_enabled && (device || allow_software || frames > 8))) return 2;
     if (output_dir && (*output_dir != '/' || mkdir(output_dir, 0700))) {
         fail("new_output_directory", errno ? errno : EINVAL); return 2;
     }
@@ -529,6 +605,9 @@ int main(int argc, char **argv)
     printf("{\"event\":\"configuration\",\"frames\":%u,\"timeout_seconds\":%u,\"allow_software_for_testing\":%s}\n",
            frames, timeout, allow_software ? "true" : "false");
     int initialized = 0, success = 0;
+#ifdef P1_NATIVE_OUTPUT
+    if (native_output_enabled && !p1_native_output_open(&native_output)) goto cleanup;
+#endif
     if (!init_egl(&b, device, vendor, allow_software)) goto cleanup;
     struct virgl_renderer_callbacks callbacks = { .version = VIRGL_RENDERER_CALLBACKS_VERSION,
         .write_fence = write_fence, .create_gl_context = create_gl_context,
@@ -549,13 +628,18 @@ cleanup:
         if (!eglMakeCurrent(b.display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT)) success = 0;
         if (b.anchor != EGL_NO_CONTEXT && !eglDestroyContext(b.display, b.anchor)) success = 0;
         if (b.surface != EGL_NO_SURFACE && !eglDestroySurface(b.display, b.surface)) success = 0;
-        if (!eglTerminate(b.display)) success = 0;
+        if (!native_output_enabled && !eglTerminate(b.display)) success = 0;
     }
+#ifdef P1_NATIVE_OUTPUT
+    if (native_output_enabled && !p1_native_output_close(&native_output)) success = 0;
+#endif
     alarm(0);
     printf("{\"event\":\"result\",\"pass\":%s,\"scope\":\"native_host_virgl\","
            "\"hardware_candidate\":%s,\"software_test\":%s,\"virgl_submissions\":%u,"
-           "\"guest_gpu_tested\":false,\"presentation_tested\":false}\n", success ? "true" : "false",
+           "\"guest_gpu_tested\":false,\"presentation_tested\":%s,"
+           "\"native_presentations\":%u,\"optical_confirmation\":false}\n", success ? "true" : "false",
            success && !b.software && !allow_software ? "true" : "false",
-           allow_software ? "true" : "false", submission_count);
+           allow_software ? "true" : "false", submission_count,
+           native_output_enabled ? "true" : "false", native_presentations);
     return success ? 0 : 1;
 }

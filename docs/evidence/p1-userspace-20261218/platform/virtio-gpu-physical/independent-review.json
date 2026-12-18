@@ -1,0 +1,763 @@
+{
+  "schema": "p1-independent-physical-virtio-gpu-review-v1",
+  "reviewer": "skrillex_audit",
+  "review_date": "2026-12-18",
+  "result": "PASS: native physical VirtIO-GPU transport harness, offscreen GLES 3.2 and OpenGL 4.6",
+  "physical_rerun_performed_by_reviewer": false,
+  "archive": {
+    "name": "gpu-mmio-physical-01.tgz",
+    "bytes": 86794,
+    "sha256": "f95e298b202946ea79f41ad949de92cb1b59cfd3a3b6603cd3d6c315bac5fb75",
+    "regular_members": 43,
+    "all_extracted_members_byte_identical": true
+  },
+  "files": [
+    {
+      "path": "gpu-mmio-physical-01/mounts",
+      "bytes": 220,
+      "sha256": "06ff1f4c98fc0ac74627e0056e073c9fe5ecaeeca5ddda21da1c558ae957e788"
+    },
+    {
+      "path": "gpu-mmio-physical-01/modules",
+      "bytes": 42,
+      "sha256": "7e72958085fa05bdbfc4eec9d0037167a0e3b0ead3209de07043b22c00921d8f"
+    },
+    {
+      "path": "gpu-mmio-physical-01/virgl-manifest.json",
+      "bytes": 22298,
+      "sha256": "b3a19ac28524ccdde20dd3fbfa3cc38fdc159139179967923ae0306074ba1f87"
+    },
+    {
+      "path": "gpu-mmio-physical-01/egl-manifest.json",
+      "bytes": 17432,
+      "sha256": "291a18b933acdbf02c42d598e1116c8f2f7517a5ea991c2b887efe6048850c9d"
+    },
+    {
+      "path": "gpu-mmio-physical-01/probe-manifest.json",
+      "bytes": 8272,
+      "sha256": "f9418510a4140659521b32e7431cf86d387b17c0756f602dac2ee64c23bccda0"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/dmesg.after",
+      "bytes": 74693,
+      "sha256": "6bdb0a2a81c88356d3a304290a390916760cbbd84447eebc19a1d320db9f3dc9"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/end",
+      "bytes": 18,
+      "sha256": "0ee0d7608ee450cd82bf09a16c5f0d4ca80003aeb620ee216af1e74d8f11f6bc"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/raw-status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/artifacts/virtio-partial-2d.rgba",
+      "bytes": 128,
+      "sha256": "ebd9b49bbdd245fef6560793020b0100b564b85e07b688c0e10692073fc7d730"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/artifacts/virtio-pixels-1-draw.rgba",
+      "bytes": 16384,
+      "sha256": "1e303de1bd11f71904104f8bfaa0c42352c3e63e00db6850a156e84870eb4791"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/artifacts/virtio-submit-3.bin",
+      "bytes": 228,
+      "sha256": "91a18015525b9b2c22096a4d61fa4cb044e3a2e15e8f740c23ab9566008e5c4b"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/artifacts/virtio-pixels-1-clear.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/artifacts/virtio-submit-2.bin",
+      "bytes": 68,
+      "sha256": "ca9022196602262da509b5755530afa106080f1f6e2efdd11edae8de25dc82b7"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/artifacts/virtio-pixels-0-draw.rgba",
+      "bytes": 16384,
+      "sha256": "c8a7e867c5f35b0f2c288ea14145d27b3bf869539ac90f85c524d043f6bf7930"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/artifacts/virtio-submit-1.bin",
+      "bytes": 228,
+      "sha256": "ec20b869b18c75817f83d01cf493b7815bdaf440bb942b310c672489de461895"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/artifacts/virtio-pixels-0-clear.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/artifacts/virtio-submit-0.bin",
+      "bytes": 636,
+      "sha256": "890191aa225f512c7699f74e307e46ab1157996ad24a72957afd4c8ae8399c19"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/artifacts/virtio-capset-2-v2.bin",
+      "bytes": 1408,
+      "sha256": "b9856df41c9f44fe4316d17589c5d60d65df04641aa743887d24f313b79ef1ce"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/artifacts/virtio-capset-1-v1.bin",
+      "bytes": 308,
+      "sha256": "9e3d026acf0bac0e49cfbd9800c1f72f4268870d59c7fba9fd536a09d3b6fff2"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/stdout",
+      "bytes": 4534,
+      "sha256": "93582ca8cff52445b6056d70d7e72c7d79d2b77ea0ca14ede18fb2e815e21c5c"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/start",
+      "bytes": 18,
+      "sha256": "a539156e78e236cfa71b65f84cd970c943d859bade912d9330de054f08da0e43"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gl/dmesg.before",
+      "bytes": 71265,
+      "sha256": "d2f3a31fb55948048e9ef796f19092baa368c53618a5305376153f93833f34e8"
+    },
+    {
+      "path": "gpu-mmio-physical-01/inputs.sha256",
+      "bytes": 328,
+      "sha256": "69fc5fff79b94d90574ed5b36ff4467102ac3ff5358cde45d6ecfe4bc8356a1a"
+    },
+    {
+      "path": "gpu-mmio-physical-01/boot-id",
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/dmesg.after",
+      "bytes": 71265,
+      "sha256": "d2f3a31fb55948048e9ef796f19092baa368c53618a5305376153f93833f34e8"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/end",
+      "bytes": 18,
+      "sha256": "9478f8dedbb7eaec7ab5e393da74ac6fca55f338a1a4765f347e460cd0f46cc0"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/raw-status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/artifacts/virtio-partial-2d.rgba",
+      "bytes": 128,
+      "sha256": "ebd9b49bbdd245fef6560793020b0100b564b85e07b688c0e10692073fc7d730"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/artifacts/virtio-pixels-1-draw.rgba",
+      "bytes": 16384,
+      "sha256": "1e303de1bd11f71904104f8bfaa0c42352c3e63e00db6850a156e84870eb4791"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/artifacts/virtio-submit-3.bin",
+      "bytes": 228,
+      "sha256": "91a18015525b9b2c22096a4d61fa4cb044e3a2e15e8f740c23ab9566008e5c4b"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/artifacts/virtio-pixels-1-clear.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/artifacts/virtio-submit-2.bin",
+      "bytes": 68,
+      "sha256": "ca9022196602262da509b5755530afa106080f1f6e2efdd11edae8de25dc82b7"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/artifacts/virtio-pixels-0-draw.rgba",
+      "bytes": 16384,
+      "sha256": "c8a7e867c5f35b0f2c288ea14145d27b3bf869539ac90f85c524d043f6bf7930"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/artifacts/virtio-submit-1.bin",
+      "bytes": 228,
+      "sha256": "ec20b869b18c75817f83d01cf493b7815bdaf440bb942b310c672489de461895"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/artifacts/virtio-pixels-0-clear.rgba",
+      "bytes": 16384,
+      "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/artifacts/virtio-submit-0.bin",
+      "bytes": 636,
+      "sha256": "890191aa225f512c7699f74e307e46ab1157996ad24a72957afd4c8ae8399c19"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/artifacts/virtio-capset-2-v2.bin",
+      "bytes": 1408,
+      "sha256": "cfe7198b1aafadde7158f75adbe28ff3cbe2e73ddf8c2a0228e1ba38a0357e92"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/artifacts/virtio-capset-1-v1.bin",
+      "bytes": 308,
+      "sha256": "3ac820e3dad77c3c676b60babe3c58418672d929f8ea2c85672351638a9ceb0c"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/stdout",
+      "bytes": 5441,
+      "sha256": "094e301f9fb7aa37412b19dbf801e233edeffb667db6e2f5f1cf32f05d1d906d"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/start",
+      "bytes": 18,
+      "sha256": "a568fd5c26330f5548bbcb61a0a21020f9de419e7489a6af36803579a6482bc3"
+    },
+    {
+      "path": "gpu-mmio-physical-01/gles/dmesg.before",
+      "bytes": 67837,
+      "sha256": "89baadbdbfcb77d01f99723b6124d777b8dcd9ee90ab13edf23c60d34ad8e43a"
+    }
+  ],
+  "source_chain": {
+    "commit": "a9dc6010c4b004cd0b54e7ebb866e027fa121c0a",
+    "source_archive_sha256": "01660bfd57c80e00fcfe7c5258e49302efbbb0fda1b6400b0773cce86fc251e8",
+    "source_files_verified": {
+      "include/skrillex/virtio_gpu.h": "5a1b372a033ae6cfc241117c9b6e70815fe737c1f6a84ea84280198cb35035c8",
+      "include/skrillex/virtio_mmio.h": "db72036a77f907c25e3a95414c54d09da65f00400f0a64d51f7e60b8403b0d0e",
+      "include/skrillex/virtio_split.h": "1d28725ce14ca3546a283a19277c7b80c01cb9b3769074022d6c32adcaf1263a",
+      "include/skrillex/virtio_block.h": "b7b2fcdb941356b75dd56dec69ea9b5d5cf6256abab6abce83d6ea6a928ab424",
+      "include/skrillex/machine.h": "07cd6facb3754729ca7f9ccaaa460deb33eac3638e52e60f91b8f89a61460766",
+      "source/virtio_gpu.c": "cfacf38d95db8f211651d4a6e5df9a1fc601073685563f913e3240f5c8ab273c",
+      "source/virtio_mmio.c": "8cd2ebcc322fbbb4640e4f2ea9a154433a192e06c018eee8b4cb8e99464135ba",
+      "source/virtio_split.c": "766d64dd1296e4af598b5b52b17970641a5830e6390666764f82e50565a58ede",
+      "source/virtio_block.c": "9aa0f186822d6a29619e18d54cf6c829d32390a0eefffd47c0e9ad0032930bb1",
+      "source/machine.c": "96bde11f8e40f28602bde025bc0ab64c269c183e215e42a3b318d81812e0b58f",
+      "tools/virgl/virtio_gpu_virgl.c": "c5c85a3e321f73d83f4d94185c7c6c92a44cd1ba3e7c1420f2b4ac73c8d1a58b",
+      "tools/virgl/virtio_gpu_virgl.h": "a512f87cc0442df7051df36c8b5242bc895991bb4390ff0294e423974ae580ea",
+      "tests/virtio_gpu_virgl_smoke.c": "ab1690445c3c2d1e176546860da80d8e00fad3947486e5f74147b4be44906630",
+      "tests/virtio_gpu_regression.c": "2a66aa3b564ab26f0237f3a841f3f775e3ddf63da9579ab1936a800cbb5fa9dc",
+      "tests/virtio_gpu_fixture.h": "e5483a4cc609ff81ec5b8d5de9f3ea9d20698e419b620803f072dd6ecbb49b37",
+      "tests/virtio_gpu_egl_fixture.h": "7c60ea7f924598b7189d425540429bd2b7b0b0d1d9dec54ce3317a7aaa19bb23",
+      "tests/fixtures/virgl_p1_commands.h": "1a3c15268a0edf6369f69fab14688dbe74859fbd2a397d8021a656618b997d56"
+    },
+    "all_17_source_archive_members_match_manifest_and_commit": true,
+    "probe_manifest_sha256": "f9418510a4140659521b32e7431cf86d387b17c0756f602dac2ee64c23bccda0",
+    "base_egl_manifest_sha256": "291a18b933acdbf02c42d598e1116c8f2f7517a5ea991c2b887efe6048850c9d",
+    "base_virgl_manifest_sha256": "b3a19ac28524ccdde20dd3fbfa3cc38fdc159139179967923ae0306074ba1f87",
+    "laptop_files_independently_hashed": [
+      {
+        "name": "SOURCE.tar.gz",
+        "bytes": 35028,
+        "sha256": "01660bfd57c80e00fcfe7c5258e49302efbbb0fda1b6400b0773cce86fc251e8"
+      },
+      {
+        "name": "build_transport_arm64_v2.py",
+        "bytes": 6749,
+        "sha256": "89a1e1e35251f432b88e9f35666627965df1cf7f80751e13b8c699bda9b1aaca"
+      },
+      {
+        "name": "run-virtio-gpu-smoke.sh",
+        "bytes": 536,
+        "sha256": "104d785fc656c088e2279194e54f3c2fc1a37ae57d7ab4225dea365f9ecea78a"
+      },
+      {
+        "name": "virtio-gpu-virgl-smoke",
+        "bytes": 79168,
+        "sha256": "abc47f6c8e3727248dff590da96525c530654845eb5a418e514d014727cd8210"
+      },
+      {
+        "name": "MANIFEST.json",
+        "bytes": 8272,
+        "sha256": "f9418510a4140659521b32e7431cf86d387b17c0756f602dac2ee64c23bccda0"
+      }
+    ],
+    "binary_bytes_present_in_physical_packet": false,
+    "independent_rebuild": false,
+    "launch_script": "#!/bin/sh\nset -eu\ntest \"$#\" -ge 2\nprobe_dir=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\negl_dir=$1\nvirgl_dir=$2\nshift 2\ncase \"$egl_dir:$virgl_dir\" in /*:/*) ;; *) echo \"Both qualified runtime paths must be absolute\" >&2; exit 2 ;; esac\ntest -r \"$egl_dir/MANIFEST.json\"\ntest -r \"$virgl_dir/MANIFEST.json\"\nunset LD_PRELOAD LD_AUDIT\nexport __EGL_VENDOR_LIBRARY_FILENAMES=\"$egl_dir/nvidia.json\"\nexec \"$egl_dir/lib/ld-linux-aarch64.so.1\" --inhibit-cache --library-path \"$virgl_dir/lib:$egl_dir/lib\" \"$probe_dir/virtio-gpu-virgl-smoke\" \"$@\"\n"
+  },
+  "runs": {
+    "gles": {
+      "raw_exit_status": 0,
+      "stderr_bytes": 0,
+      "renderer": {
+        "egl_client_extensions": "EGL_EXT_platform_base EGL_EXT_device_base EGL_KHR_client_get_all_proc_addresses EGL_EXT_client_extensions EGL_KHR_debug EGL_KHR_platform_x11 EGL_EXT_platform_x11 EGL_EXT_platform_device",
+        "egl_device_extensions": "EGL_NV_device_cuda EGL_EXT_device_drm",
+        "egl_vendor": "NVIDIA",
+        "egl_display_extensions": "EGL_EXT_buffer_age EGL_EXT_client_sync EGL_EXT_create_context_robustness EGL_EXT_image_dma_buf_import EGL_EXT_image_dma_buf_import_modifiers EGL_EXT_output_base EGL_EXT_output_drm EGL_EXT_stream_consumer_egloutput EGL_EXT_stream_acquire_mode EGL_EXT_sync_reuse EGL_IMG_context_priority EGL_KHR_config_attribs EGL_KHR_create_context_no_error EGL_KHR_context_flush_control EGL_KHR_create_context EGL_KHR_display_reference EGL_KHR_fence_sync EGL_KHR_get_all_proc_addresses EGL_KHR_partial_update EGL_KHR_swap_buffers_with_damage EGL_KHR_no_config_context EGL_KHR_gl_colorspace EGL_KHR_gl_renderbuffer_image EGL_KHR_gl_texture_2D_image EGL_KHR_gl_texture_3D_image EGL_KHR_gl_texture_cubemap_image EGL_KHR_image EGL_KHR_image_base EGL_KHR_reusable_sync EGL_KHR_stream EGL_KHR_stream_attrib EGL_KHR_stream_consumer_gltexture EGL_KHR_stream_cross_process_fd EGL_KHR_stream_fifo EGL_KHR_stream_producer_eglsurface EGL_KHR_surfaceless_context EGL_KHR_wait_sync EGL_NV_cuda_event EGL_NV_nvrm_fence_sync EGL_NV_stream_cross_display EGL_NV_stream_cross_object EGL_NV_stream_cross_process EGL_NV_stream_flush EGL_NV_stream_metadata EGL_NV_stream_remote EGL_NV_stream_reset EGL_NV_stream_socket EGL_NV_stream_socket_unix EGL_NV_stream_sync EGL_NV_stream_fifo_next EGL_NV_stream_consumer_gltexture_yuv EGL_NV_stream_attrib EGL_NV_system_time EGL_NV_output_drm_flip_event",
+        "gl_vendor": "NVIDIA Corporation",
+        "gl_renderer": "NVIDIA Tegra X1 (rev B) (nvgpu)/integrated",
+        "gl_version": "OpenGL ES 3.2 NVIDIA 32.3.1",
+        "glsl_version": "OpenGL ES GLSL ES 3.20"
+      },
+      "successful_contexts": 5,
+      "destroyed_contexts": 5,
+      "expected_high_version_negotiation_failures": [
+        {
+          "event": "context_create",
+          "major": 4,
+          "minor": 6,
+          "shared": false,
+          "compat": false,
+          "success": false,
+          "egl_error": 12297
+        },
+        {
+          "event": "context_create",
+          "major": 4,
+          "minor": 5,
+          "shared": false,
+          "compat": false,
+          "success": false,
+          "egl_error": 12297
+        },
+        {
+          "event": "context_create",
+          "major": 4,
+          "minor": 4,
+          "shared": false,
+          "compat": false,
+          "success": false,
+          "egl_error": 12297
+        },
+        {
+          "event": "context_create",
+          "major": 4,
+          "minor": 3,
+          "shared": false,
+          "compat": false,
+          "success": false,
+          "egl_error": 12297
+        },
+        {
+          "event": "context_create",
+          "major": 4,
+          "minor": 2,
+          "shared": false,
+          "compat": false,
+          "success": false,
+          "egl_error": 12297
+        },
+        {
+          "event": "context_create",
+          "major": 4,
+          "minor": 1,
+          "shared": false,
+          "compat": false,
+          "success": false,
+          "egl_error": 12297
+        },
+        {
+          "event": "context_create",
+          "major": 4,
+          "minor": 0,
+          "shared": false,
+          "compat": false,
+          "success": false,
+          "egl_error": 12297
+        },
+        {
+          "event": "context_create",
+          "major": 3,
+          "minor": 3,
+          "shared": false,
+          "compat": false,
+          "success": false,
+          "egl_error": 12297
+        }
+      ],
+      "fences": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "readback_after_fence": [
+        8,
+        10,
+        12,
+        14
+      ],
+      "transport_stats": {
+        "event": "transport_stats",
+        "commands": 29,
+        "fence_waits": 25,
+        "copied_from_guest": 279168,
+        "copied_to_guest": 279168
+      },
+      "pixels": [
+        {
+          "path": "virtio-pixels-0-clear.rgba",
+          "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd",
+          "fnv1a64": "d2bfb75560f4c325",
+          "pixels_verified": 4096,
+          "blue": 4096,
+          "foreground": 0,
+          "unexpected_pixels": 0
+        },
+        {
+          "path": "virtio-pixels-0-draw.rgba",
+          "sha256": "c8a7e867c5f35b0f2c288ea14145d27b3bf869539ac90f85c524d043f6bf7930",
+          "fnv1a64": "a5974c516a3c7525",
+          "pixels_verified": 4096,
+          "blue": 2944,
+          "foreground": 1152,
+          "unexpected_pixels": 0
+        },
+        {
+          "path": "virtio-pixels-1-clear.rgba",
+          "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd",
+          "fnv1a64": "d2bfb75560f4c325",
+          "pixels_verified": 4096,
+          "blue": 4096,
+          "foreground": 0,
+          "unexpected_pixels": 0
+        },
+        {
+          "path": "virtio-pixels-1-draw.rgba",
+          "sha256": "1e303de1bd11f71904104f8bfaa0c42352c3e63e00db6850a156e84870eb4791",
+          "fnv1a64": "fd935965e7a08e25",
+          "pixels_verified": 4096,
+          "blue": 2944,
+          "foreground": 1152,
+          "unexpected_pixels": 0
+        }
+      ],
+      "wire_submissions": [
+        {
+          "index": 0,
+          "bytes": 636,
+          "sha256": "890191aa225f512c7699f74e307e46ab1157996ad24a72957afd4c8ae8399c19",
+          "guest_fence": "fedcba9800000000",
+          "payload_bytes": 604,
+          "payload_sha256": "c14c7ca5bca3e552bacc283252b3424ead99abd60a9c46bf2912f70078259115",
+          "matches_prior_native_upstream_encoder_output": true
+        },
+        {
+          "index": 1,
+          "bytes": 228,
+          "sha256": "ec20b869b18c75817f83d01cf493b7815bdaf440bb942b310c672489de461895",
+          "guest_fence": "fedcba9800000001",
+          "payload_bytes": 196,
+          "payload_sha256": "2fc6ee0c90c1f2ef50666c664a60f2a34d9010db717096f0a87a5e23e3d29aa4",
+          "matches_prior_native_upstream_encoder_output": true
+        },
+        {
+          "index": 2,
+          "bytes": 68,
+          "sha256": "ca9022196602262da509b5755530afa106080f1f6e2efdd11edae8de25dc82b7",
+          "guest_fence": "fedcba9800000002",
+          "payload_bytes": 36,
+          "payload_sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c",
+          "matches_prior_native_upstream_encoder_output": true
+        },
+        {
+          "index": 3,
+          "bytes": 228,
+          "sha256": "91a18015525b9b2c22096a4d61fa4cb044e3a2e15e8f740c23ab9566008e5c4b",
+          "guest_fence": "fedcba9800000003",
+          "payload_bytes": 196,
+          "payload_sha256": "a6af42ab0b2d2be186912d9710ecf24cd602a7a32e1aab8116d3de64aec67e64",
+          "matches_prior_native_upstream_encoder_output": true
+        }
+      ],
+      "capsets": [
+        {
+          "id": 1,
+          "version": 1,
+          "bytes": 308,
+          "sha256": "3ac820e3dad77c3c676b60babe3c58418672d929f8ea2c85672351638a9ceb0c",
+          "matches_prior_native_capset": true
+        },
+        {
+          "id": 2,
+          "version": 2,
+          "bytes": 1408,
+          "sha256": "cfe7198b1aafadde7158f75adbe28ff3cbe2e73ddf8c2a0228e1ba38a0357e92",
+          "matches_prior_native_capset": true
+        }
+      ],
+      "partial_2d": {
+        "bytes": 128,
+        "sha256": "ebd9b49bbdd245fef6560793020b0100b564b85e07b688c0e10692073fc7d730",
+        "fnv1a64": "efade6555e8da3be",
+        "resource_dimensions": [
+          8,
+          4
+        ],
+        "row_stride_bytes": 32,
+        "rectangle": [
+          2,
+          1,
+          3,
+          2
+        ],
+        "source_offset_bytes": 40,
+        "pixels_verified": 32,
+        "six_colored_pixels_match_coordinates": true,
+        "remaining_26_pixels_all_zero": true
+      },
+      "uptime_start_seconds": 23298.18,
+      "uptime_end_seconds": 23298.37,
+      "coarse_elapsed_seconds": 0.19,
+      "dmesg_new_bytes": 3428,
+      "dmesg_new_lines": 30,
+      "dmesg_new_content": "Native tegradc/fbmem GET and mode queries only; no new error pattern",
+      "final": {
+        "event": "final",
+        "pass": true,
+        "scope": "virtio_gpu_transport_harness",
+        "software_test": false,
+        "hardware_candidate": true,
+        "guest_os": false,
+        "presentation": false,
+        "contexts_created": 5,
+        "contexts_destroyed": 5
+      }
+    },
+    "gl": {
+      "raw_exit_status": 0,
+      "stderr_bytes": 0,
+      "renderer": {
+        "egl_client_extensions": "EGL_EXT_platform_base EGL_EXT_device_base EGL_KHR_client_get_all_proc_addresses EGL_EXT_client_extensions EGL_KHR_debug EGL_KHR_platform_x11 EGL_EXT_platform_x11 EGL_EXT_platform_device",
+        "egl_device_extensions": "EGL_NV_device_cuda EGL_EXT_device_drm",
+        "egl_vendor": "NVIDIA",
+        "egl_display_extensions": "EGL_EXT_buffer_age EGL_EXT_client_sync EGL_EXT_create_context_robustness EGL_EXT_image_dma_buf_import EGL_EXT_image_dma_buf_import_modifiers EGL_EXT_output_base EGL_EXT_output_drm EGL_EXT_stream_consumer_egloutput EGL_EXT_stream_acquire_mode EGL_EXT_sync_reuse EGL_IMG_context_priority EGL_KHR_config_attribs EGL_KHR_create_context_no_error EGL_KHR_context_flush_control EGL_KHR_create_context EGL_KHR_display_reference EGL_KHR_fence_sync EGL_KHR_get_all_proc_addresses EGL_KHR_partial_update EGL_KHR_swap_buffers_with_damage EGL_KHR_no_config_context EGL_KHR_gl_colorspace EGL_KHR_gl_renderbuffer_image EGL_KHR_gl_texture_2D_image EGL_KHR_gl_texture_3D_image EGL_KHR_gl_texture_cubemap_image EGL_KHR_image EGL_KHR_image_base EGL_KHR_reusable_sync EGL_KHR_stream EGL_KHR_stream_attrib EGL_KHR_stream_consumer_gltexture EGL_KHR_stream_cross_process_fd EGL_KHR_stream_fifo EGL_KHR_stream_producer_eglsurface EGL_KHR_surfaceless_context EGL_KHR_wait_sync EGL_NV_cuda_event EGL_NV_nvrm_fence_sync EGL_NV_stream_cross_display EGL_NV_stream_cross_object EGL_NV_stream_cross_process EGL_NV_stream_flush EGL_NV_stream_metadata EGL_NV_stream_remote EGL_NV_stream_reset EGL_NV_stream_socket EGL_NV_stream_socket_unix EGL_NV_stream_sync EGL_NV_stream_fifo_next EGL_NV_stream_consumer_gltexture_yuv EGL_NV_stream_attrib EGL_NV_system_time EGL_NV_output_drm_flip_event",
+        "gl_vendor": "NVIDIA Corporation",
+        "gl_renderer": "NVIDIA Tegra X1 (rev B) (nvgpu)/integrated",
+        "gl_version": "4.6.0 NVIDIA 32.3.1",
+        "glsl_version": "4.60 NVIDIA"
+      },
+      "successful_contexts": 5,
+      "destroyed_contexts": 5,
+      "expected_high_version_negotiation_failures": [],
+      "fences": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "readback_after_fence": [
+        8,
+        10,
+        12,
+        14
+      ],
+      "transport_stats": {
+        "event": "transport_stats",
+        "commands": 29,
+        "fence_waits": 25,
+        "copied_from_guest": 279168,
+        "copied_to_guest": 279168
+      },
+      "pixels": [
+        {
+          "path": "virtio-pixels-0-clear.rgba",
+          "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd",
+          "fnv1a64": "d2bfb75560f4c325",
+          "pixels_verified": 4096,
+          "blue": 4096,
+          "foreground": 0,
+          "unexpected_pixels": 0
+        },
+        {
+          "path": "virtio-pixels-0-draw.rgba",
+          "sha256": "c8a7e867c5f35b0f2c288ea14145d27b3bf869539ac90f85c524d043f6bf7930",
+          "fnv1a64": "a5974c516a3c7525",
+          "pixels_verified": 4096,
+          "blue": 2944,
+          "foreground": 1152,
+          "unexpected_pixels": 0
+        },
+        {
+          "path": "virtio-pixels-1-clear.rgba",
+          "sha256": "c34fb4331b2d031d7c644860b54a678424c66ef12352fc165a91dc09840d98fd",
+          "fnv1a64": "d2bfb75560f4c325",
+          "pixels_verified": 4096,
+          "blue": 4096,
+          "foreground": 0,
+          "unexpected_pixels": 0
+        },
+        {
+          "path": "virtio-pixels-1-draw.rgba",
+          "sha256": "1e303de1bd11f71904104f8bfaa0c42352c3e63e00db6850a156e84870eb4791",
+          "fnv1a64": "fd935965e7a08e25",
+          "pixels_verified": 4096,
+          "blue": 2944,
+          "foreground": 1152,
+          "unexpected_pixels": 0
+        }
+      ],
+      "wire_submissions": [
+        {
+          "index": 0,
+          "bytes": 636,
+          "sha256": "890191aa225f512c7699f74e307e46ab1157996ad24a72957afd4c8ae8399c19",
+          "guest_fence": "fedcba9800000000",
+          "payload_bytes": 604,
+          "payload_sha256": "c14c7ca5bca3e552bacc283252b3424ead99abd60a9c46bf2912f70078259115",
+          "matches_prior_native_upstream_encoder_output": true
+        },
+        {
+          "index": 1,
+          "bytes": 228,
+          "sha256": "ec20b869b18c75817f83d01cf493b7815bdaf440bb942b310c672489de461895",
+          "guest_fence": "fedcba9800000001",
+          "payload_bytes": 196,
+          "payload_sha256": "2fc6ee0c90c1f2ef50666c664a60f2a34d9010db717096f0a87a5e23e3d29aa4",
+          "matches_prior_native_upstream_encoder_output": true
+        },
+        {
+          "index": 2,
+          "bytes": 68,
+          "sha256": "ca9022196602262da509b5755530afa106080f1f6e2efdd11edae8de25dc82b7",
+          "guest_fence": "fedcba9800000002",
+          "payload_bytes": 36,
+          "payload_sha256": "001f0847b5249ad3113383901ef4b6969b527af8b3753102f857f0ef7e3f969c",
+          "matches_prior_native_upstream_encoder_output": true
+        },
+        {
+          "index": 3,
+          "bytes": 228,
+          "sha256": "91a18015525b9b2c22096a4d61fa4cb044e3a2e15e8f740c23ab9566008e5c4b",
+          "guest_fence": "fedcba9800000003",
+          "payload_bytes": 196,
+          "payload_sha256": "a6af42ab0b2d2be186912d9710ecf24cd602a7a32e1aab8116d3de64aec67e64",
+          "matches_prior_native_upstream_encoder_output": true
+        }
+      ],
+      "capsets": [
+        {
+          "id": 1,
+          "version": 1,
+          "bytes": 308,
+          "sha256": "9e3d026acf0bac0e49cfbd9800c1f72f4268870d59c7fba9fd536a09d3b6fff2",
+          "matches_prior_native_capset": true
+        },
+        {
+          "id": 2,
+          "version": 2,
+          "bytes": 1408,
+          "sha256": "b9856df41c9f44fe4316d17589c5d60d65df04641aa743887d24f313b79ef1ce",
+          "matches_prior_native_capset": true
+        }
+      ],
+      "partial_2d": {
+        "bytes": 128,
+        "sha256": "ebd9b49bbdd245fef6560793020b0100b564b85e07b688c0e10692073fc7d730",
+        "fnv1a64": "efade6555e8da3be",
+        "resource_dimensions": [
+          8,
+          4
+        ],
+        "row_stride_bytes": 32,
+        "rectangle": [
+          2,
+          1,
+          3,
+          2
+        ],
+        "source_offset_bytes": 40,
+        "pixels_verified": 32,
+        "six_colored_pixels_match_coordinates": true,
+        "remaining_26_pixels_all_zero": true
+      },
+      "uptime_start_seconds": 23334.01,
+      "uptime_end_seconds": 23334.17,
+      "coarse_elapsed_seconds": 0.16,
+      "dmesg_new_bytes": 3428,
+      "dmesg_new_lines": 30,
+      "dmesg_new_content": "Native tegradc/fbmem GET and mode queries only; no new error pattern",
+      "final": {
+        "event": "final",
+        "pass": true,
+        "scope": "virtio_gpu_transport_harness",
+        "software_test": false,
+        "hardware_candidate": true,
+        "guest_os": false,
+        "presentation": false,
+        "contexts_created": 5,
+        "contexts_destroyed": 5
+      }
+    }
+  },
+  "identity": {
+    "boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+    "same_boot_as_prior_native_virgl_packet": true,
+    "modules": "nvgpu 1546033 0 - Live 0xffffff8000fa0000\n",
+    "mounts": "rootfs / rootfs rw 0 0\nproc /proc proc rw,relatime 0 0\nsysfs /sys sysfs rw,relatime 0 0\ndevtmpfs /dev devtmpfs rw,relatime,size=1771116k,nr_inodes=442779,mode=755 0 0\nconfigfs /sys/kernel/config configfs rw,relatime 0 0\n",
+    "dmesg_contiguous_between_runs": true
+  },
+  "reviewed_control_flow": [
+    "MMIO negotiation selects VIRTIO_F_VERSION_1 and VIRTIO_GPU_F_VIRGL with both queues ready. Fixture submits through direct split-ring descriptors, split request/response buffers and driver notifications. It does not call renderer submit directly for the tested requests.",
+    "Each successful mutating command uses backend.finish before guest-memory copyback and used-ring completion. 25 matching virgl_renderer fence callbacks occur in order; capset queries account for the other four of 29 commands.",
+    "Four saved SUBMIT_3D commands preserve the 64-bit guest fence token and context 1. Their raw payloads are byte-identical to the already archived upstream encoder output. Guest fence tokens and renderer internal sequence 1..25 are distinct, both checked by the harness.",
+    "Backing is staged in owned host memory; the main resource is read back into two 8192-byte discontiguous guest mappings. Source checks full-buffer reconstruction; independent review validates every returned RGBA pixel.",
+    "The partial 2D command derives full-resource stride 32 and layer_stride 128 from dimensions 8x4, transfers rectangle 3x2 at 2,1 with source offset 40, then reads all 128 bytes back. Independent bytes show precisely six colored pixels and 26 zero pixels.",
+    "Cleanup destroys/clears all resources and contexts before renderer/EGL shutdown. Runtime successful context creation and destruction counters are both 5. NULL optional helper contexts are ignored without incrementing destruction.",
+    "The immutable launcher selects the qualified native loader and private virgl/NVIDIA library paths with loader cache inhibited; it unsets LD_PRELOAD/LD_AUDIT. The code rejects named software renderers unless the explicit software-test flag is used. Physical final records have software_test=false and NVIDIA renderer strings."
+  ],
+  "scope": {
+    "native_tegra_gpu_via_virtio_transport_harness": true,
+    "guest_operating_system_executed": false,
+    "guest_mesa_driver_executed": false,
+    "guest_virtio_gpu_kernel_driver_executed": false,
+    "display_scanout_or_presentation": false,
+    "kde_or_kwin": false,
+    "fps_or_power_or_memory_benchmark": false,
+    "timing_caveat": "Recorded /proc/uptime spans are coarse smoke durations, not frame-rate measurements.",
+    "hardware_attribution": "Physical operator packet, same boot ID as qualified Tegra host, nvgpu module, native NVIDIA EGL/OpenGL strings, pinned private runtime manifests and byte-checked hardware outputs. No GPU utilization counters were captured in this packet.",
+    "file_limitations": "Executable and library bytes are not embedded in this raw physical archive. Executable/build-source/launcher hashes were independently read from preserved laptop outputs; all 17 source tar members match immutable commit and archived manifest. Previously reviewed native VirGL/EGL manifests provide library provenance; no independent rebuild or new hardware execution occurred."
+  }
+}

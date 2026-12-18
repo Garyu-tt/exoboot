@@ -77,14 +77,44 @@ metadata and QEMU control logs. Its extracted copy is `stock-input-qemu/`.
 `e5705996fc15966ecb2594a3a652f1e0d1d6c6150253f9795833f772b5bc57ae`.
 It includes the original cold launcher and every raw/result file.
 
-A separate extended cold run is launched on the now-qualified MOVAPS runtime
+A separate extended cold run used the now-qualified MOVAPS runtime
 `12c7a275390532962ce67cfb9d9f23323a147872`, with a 5400-second wall bound and
 unchanged 3.2-billion-retirement/call/memory limits. This duration is justified
 by the measured roughly 0.65 million retirements per second and the earlier
 project stock-kernel cold path of roughly 3.1 billion retirements. Both the
 longer bound and changed runtime are explicit; it is not a continuation or a
-claimed result of the first process. Its separate receipt is pending.
+claimed result of the first process.
 
-Matching official Ubuntu Base userspace and stock package installation are the
-next target. The mixed Ubuntu-kernel/Alpine diagnostic fixture does not replace
-that full-distribution gate.
+## Extended cold run: instruction bound reached before init
+
+The extended run completed after 3762.478043 wall seconds with status 3 at
+exactly 3200000000 retired instructions and 400990 calls. It did not reach its
+5400-second wall limit. Its final RIP is `0xffffffff810e538d` in the kernel's
+page-table permission audit. The original decompressor, Linux banner, memory
+setup, SMP initialization, devices, initrd unpacking and kernel init-memory
+release were observed. No unsupported instruction or runner platform fault
+was reported. `/init` and userspace acceptance were not reached.
+
+The raw serial also contains a real guest watchdog report at guest time
+215.299259: a 26-second soft lockup while PID 1 executes
+`effective_prot` → page-table walkers → `ptdump_walk_pgd_level_checkwx` →
+`mark_rodata_ro`. The runner continued retiring instructions afterward until
+the explicit budget stopped it. This packet preserves the complete trace;
+it does not relabel the warning as a pass or establish whether the unusually
+slow audit is caused solely by execution cost. A longer independent bound or
+a separately qualified loader optimization must supply the next evidence.
+
+`stock-cold-3.2b-bound.tgz` is 24741 bytes, SHA-256
+`d1bec13868a8ed382b1735558ada4ef5cec0711c77d807bb1d49f21f707cd491`.
+It contains the exact launcher, started/result receipts and raw logs. Serial
+is 20913 bytes, SHA-256
+`fdb2f2be925bb1b40e990156036cf6ecb016c363c7a52e11611136a56df6a3b8`;
+runner is 49571 bytes, SHA-256
+`c5d1d6a9ed01629de0062976fe97dbd977bc09452062dd007247a7abd4d58688`.
+Both bounded cold processes have ended and neither was restarted unchanged.
+
+Matching official Ubuntu Base, signed stock package installation and a normal
+systemd boot in an independent QEMU control are now recorded in
+[DESKTOP_ROOTFS.md](DESKTOP_ROOTFS.md) and [DESKTOP_CONTROL.md](DESKTOP_CONTROL.md).
+The mixed Ubuntu-kernel/Alpine diagnostic fixture does not replace that
+full-distribution gate or imply Skrillex has booted the complete desktop.

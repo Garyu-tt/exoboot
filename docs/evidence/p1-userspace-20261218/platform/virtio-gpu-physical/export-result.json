@@ -1,0 +1,181 @@
+{
+  "schema": "p1-existing-console-archive-export-v1",
+  "remote": "/run/p0/p1-a6a743/gpu-mmio-physical-01.tgz",
+  "expected_bytes": 86794,
+  "expected_sha256": "f95e298b202946ea79f41ad949de92cb1b59cfd3a3b6603cd3d6c315bac5fb75",
+  "opened_serial_port": false,
+  "rx_before_bytes": 635829,
+  "rx_before_sha256": "acc3bafcb8daf71af35faf8a84bb5b1e85eb5daf11c6aef54618557a36301d97",
+  "started_utc": "2026-12-18T05:10:08.810682+00:00",
+  "result": "EXACT_ARCHIVE_EXPORTED",
+  "parts": [
+    {
+      "part": 0,
+      "queue_file": "9800-p1-export-a6-gpu-mmio-01.txt",
+      "rx_offset": 635829,
+      "bytes": 8192,
+      "sha256": "fe28d7f16f194bd13329c688c14f78a1a0cca6ce10f840e84b71d2a569ced9ad",
+      "command_sha256": "3940edf778007900bbc8ec68f3b289303ae70df4b07eee60f2a8701ca458d0fe",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:10:09.339912+00:00",
+        "sha256": "3940edf778007900bbc8ec68f3b289303ae70df4b07eee60f2a8701ca458d0fe",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:10:09.340815+00:00"
+      }
+    },
+    {
+      "part": 1,
+      "queue_file": "9801-p1-export-a6-gpu-mmio-01.txt",
+      "rx_offset": 647342,
+      "bytes": 8192,
+      "sha256": "5e9774934f05d6f434b39f9ac17236ac734644462a3a5de45bf5ecf312b1a80f",
+      "command_sha256": "c5cc76e43b277c95490dbe23a722d730b883d09ecc8bb1d87ad35f6994bae9cc",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:10:10.201564+00:00",
+        "sha256": "c5cc76e43b277c95490dbe23a722d730b883d09ecc8bb1d87ad35f6994bae9cc",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:10:10.203004+00:00"
+      }
+    },
+    {
+      "part": 2,
+      "queue_file": "9802-p1-export-a6-gpu-mmio-01.txt",
+      "rx_offset": 658855,
+      "bytes": 8192,
+      "sha256": "a35bd0c74520eaf7fe16fe0af55398451481761c8fc0215da9dd155d42c3d03d",
+      "command_sha256": "a2a8a39fb76403d9873207e055d2ffb3bdba97ea69f7805d7ac5fe32b9b90a85",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:10:11.260736+00:00",
+        "sha256": "a2a8a39fb76403d9873207e055d2ffb3bdba97ea69f7805d7ac5fe32b9b90a85",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:10:11.262233+00:00"
+      }
+    },
+    {
+      "part": 3,
+      "queue_file": "9803-p1-export-a6-gpu-mmio-01.txt",
+      "rx_offset": 670368,
+      "bytes": 8192,
+      "sha256": "66432983a810203296cf6635cb18db84e3b6c2b3a785a90f9f60cb8ee74a8641",
+      "command_sha256": "4ca33bfb41ae5595457245303ab8d53e381bddbf1b6fb927bed36c1bddcdb18a",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:10:12.551019+00:00",
+        "sha256": "4ca33bfb41ae5595457245303ab8d53e381bddbf1b6fb927bed36c1bddcdb18a",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:10:12.551862+00:00"
+      }
+    },
+    {
+      "part": 4,
+      "queue_file": "9804-p1-export-a6-gpu-mmio-01.txt",
+      "rx_offset": 681881,
+      "bytes": 8192,
+      "sha256": "1cea77f6ba98e99e38810812967044cd9f9cf232108ca7517c7150f847bbefee",
+      "command_sha256": "a33d7fc35fb4c43e5bb62334cf1ed6424ef172849b5603149afd63f4e075b0f5",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:10:13.789339+00:00",
+        "sha256": "a33d7fc35fb4c43e5bb62334cf1ed6424ef172849b5603149afd63f4e075b0f5",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:10:13.790936+00:00"
+      }
+    },
+    {
+      "part": 5,
+      "queue_file": "9805-p1-export-a6-gpu-mmio-01.txt",
+      "rx_offset": 693394,
+      "bytes": 8192,
+      "sha256": "9176c636ed4a0fd4a9f3385e88f0bb10f7787adbb1045404854522064813542d",
+      "command_sha256": "6456e8cc0657348e7dd2e4f69105965982879b4f92ed3b6d15500d302e25a9a5",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:10:14.941664+00:00",
+        "sha256": "6456e8cc0657348e7dd2e4f69105965982879b4f92ed3b6d15500d302e25a9a5",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:10:14.943059+00:00"
+      }
+    },
+    {
+      "part": 6,
+      "queue_file": "9806-p1-export-a6-gpu-mmio-01.txt",
+      "rx_offset": 704907,
+      "bytes": 8192,
+      "sha256": "80caab90ad41c025a7be6d9b94ce926d7ac4fcd9655828d1d08e55805a681de3",
+      "command_sha256": "987edd138d1a608c70c4dd506be9c39ddd1bf87dff8f7b31b70df902af000574",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:10:15.961912+00:00",
+        "sha256": "987edd138d1a608c70c4dd506be9c39ddd1bf87dff8f7b31b70df902af000574",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:10:15.962687+00:00"
+      }
+    },
+    {
+      "part": 7,
+      "queue_file": "9807-p1-export-a6-gpu-mmio-01.txt",
+      "rx_offset": 716420,
+      "bytes": 8192,
+      "sha256": "18543009f6dcfaefdd9215f4df3e46839d79a9e94002618c3fe898debd605a2a",
+      "command_sha256": "dc3a9d784e383702ef2c4804d66b07c9999b59d46fd1d5e3e27486b5049ccfdb",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:10:16.915262+00:00",
+        "sha256": "dc3a9d784e383702ef2c4804d66b07c9999b59d46fd1d5e3e27486b5049ccfdb",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:10:16.916395+00:00"
+      }
+    },
+    {
+      "part": 8,
+      "queue_file": "9808-p1-export-a6-gpu-mmio-01.txt",
+      "rx_offset": 727933,
+      "bytes": 8192,
+      "sha256": "556fa5b6816db1bea9f72f61baf720797310387a7b5319d0f6068eec8a91cfb8",
+      "command_sha256": "d0f8ade7dd64d298e29dfcf1cea8e657bb90eab7bfae5b7af7332803250032a4",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:10:18.005436+00:00",
+        "sha256": "d0f8ade7dd64d298e29dfcf1cea8e657bb90eab7bfae5b7af7332803250032a4",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:10:18.006656+00:00"
+      }
+    },
+    {
+      "part": 9,
+      "queue_file": "9809-p1-export-a6-gpu-mmio-01.txt",
+      "rx_offset": 739446,
+      "bytes": 8192,
+      "sha256": "668c18aad7b5f23a418376d7ce1055b0e14397270a79e646d6bc02c688ed1b4d",
+      "command_sha256": "6c79822b4225c4911c5a8bada7ef962a2b70f7c79a28b0e7dc9ac032396252be",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:10:19.170324+00:00",
+        "sha256": "6c79822b4225c4911c5a8bada7ef962a2b70f7c79a28b0e7dc9ac032396252be",
+        "bytes": 207,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:10:19.171263+00:00"
+      }
+    },
+    {
+      "part": 10,
+      "queue_file": "9810-p1-export-a6-gpu-mmio-01.txt",
+      "rx_offset": 750959,
+      "bytes": 4874,
+      "sha256": "ad2e452d427e48118ccc5d98a64a29b54daa3ded238a7c3ad69d022d01befdc1",
+      "command_sha256": "5b460e7a9aa79e6b2f84ce3ccf400cb96968fb04ea5042014f96871a8bb0c6b1",
+      "sent_receipt": {
+        "utc": "2026-12-18T05:10:20.307701+00:00",
+        "sha256": "5b460e7a9aa79e6b2f84ce3ccf400cb96968fb04ea5042014f96871a8bb0c6b1",
+        "bytes": 210,
+        "outcome": "sent-once",
+        "completed_utc": "2026-12-18T05:10:20.308707+00:00"
+      }
+    }
+  ],
+  "rx_after_bytes": 757937,
+  "rx_after_sha256": "02fc7be9405f7900c3a8156a83dbb4af98974eb69cd1aa4583fea2c7b1528ba9",
+  "finished_utc": "2026-12-18T05:10:20.754298+00:00"
+}

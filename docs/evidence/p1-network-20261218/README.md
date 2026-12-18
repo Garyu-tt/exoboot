@@ -5,7 +5,9 @@ repository hostname through Skrillex's standard VirtIO-net device and the
 existing native host libslirp backend. The first run stopped at CLC in the
 diagnostic kernel's checksum-copy routine. After that CPU instruction was
 implemented, the unchanged guest passed DNS and began HTTPS, then stopped at
-XORPS in its original libcrypto. HTTPS and repository downloads are not yet
+XORPS in its original libcrypto. The next unchanged-input run passed that
+instruction and stopped at a MOVAPS register form in the same original library.
+HTTPS and repository downloads are not yet
 qualified through Skrillex by this packet.
 
 An independent QEMU control completed the same guest probe through DHCP, DNS,
@@ -103,6 +105,41 @@ Serial: 8843 bytes, SHA-256
 Runner: 7658 bytes, SHA-256
 `47d370771bd7cade30400a6163ee6cad361648d1307ab8f68a13a171ae0bbec6`.
 
+## XORPS fixed: next original MOVAPS register boundary
+
+`movaps-register-stop` preserves the third actual network execution, with the
+CPU agent's XORPS fix integrated as source
+`0dbfcf2f0c9475414dfc48cfeec2b74e3ca37b65`, tree
+`b3ef23239a077be05d33d4e5aaab23616cac87ac`. The 301384-byte hosted executable
+has SHA-256 `0960475dc2f6e5af0d0d8f3cb5e671ba02228835f2d6d3bcf2eaff1404b4dca4`.
+The original kernel, image06, nonce, repository settings and trust verification
+remain unchanged. The run started at 2026-12-18 05:47:24 UTC and ended after
+410.158869 seconds, exit 3, before its 900-second wall bound.
+
+DHCP and DNS complete again. APK begins its ordinary HTTPS fetch, then the CPU
+stops at `0x7f572d105eee` after 414068191 retired instructions and 89561 calls.
+Bytes `0f 28 d8` encode `movaps xmm3,xmm0`. The complete 14-byte witness occurs
+once in the original libcrypto above, at file offset and ELF address `0x9ceee`.
+The inferred runtime base is `0x7f572d069000`; no function name is inferred from
+the stripped symbol table. Complete registers, XMM state and flags are in the
+raw runner. Adjacent ORPS bytes in the saved disassembly are static inspection,
+not evidence that execution reached another unsupported instruction.
+
+The adapter records 18 transmitted frames and 10 received frames, with zero
+drops and guest errors. HTTPS completion, repository refresh and package fetch
+remain unconfirmed through Skrillex. The original guest library was not changed.
+
+The first launch attempt named `network-03` had a stale predecessor tree in its
+strict identity assertion and was rejected before creating the run directory
+or executing the guest. Its exact script and traceback are retained. The corrected
+`network-04` uses a new output directory; it is the only actual run of this CPU
+candidate, not a duplicate replay.
+
+Serial: 8843 bytes, SHA-256
+`9df119063d4bb2abc4e0fd141bdc81a4f76c3fce4e1edb17d5adfc4f3fd0e556`.
+Runner: 8250 bytes, SHA-256
+`51b22f83828eb6401ddb698fc8d6453ac5ee1c105da1108f75cf3bd8b315c1af`.
+
 ## Independent QEMU control
 
 `build-qemu/qemu-network-01` uses the original QEMU TCG executable and standard
@@ -143,6 +180,7 @@ run were not modified.
 | `network-build-qemu-evidence.tgz` | 22756 | `af5d3e1745e103252ca6e4a1473de616480b884eb619c99bb6970faee8698bc1` |
 | `reference-dhcp-clc-stop.tgz` | 14258 | `eb301d54ca44c36381164a65cb50c9a6ae7144fc59e974cc19f762316bbd1477` |
 | `reference-dns-xorps-stop.tgz` | 12210 | `6f6584e635d19a8a68db5d457998409d8b6ada0940594441df964b020350f616` |
+| `network-movaps-register-evidence.tgz` | 13408 | `579995ca64f10bc2843769f992d3dac1e48a0815da85ca6ae544e527dab55c21` |
 
-The running original Ubuntu kernel cold-boot gate is independent. The custom
+The original Ubuntu kernel cold-boot gate is independent. The custom
 kernel here only localizes the translation and virtual-network behavior.
