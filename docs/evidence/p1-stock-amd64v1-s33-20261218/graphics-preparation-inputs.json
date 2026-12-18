@@ -1,0 +1,122 @@
+{
+  "schema": "p1-s33-graphics-preparation-inputs-v1",
+  "immutable_rootfs_sha256": "32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202",
+  "original_dpkg_status_sha256": "132a585766cecc7da6ed0590fcd8bc28208d9145dcbe9f63d381103451e695b2",
+  "packages": {
+    "coreutils": {
+      "Status": "install ok installed",
+      "Version": "9.4-3ubuntu6.3",
+      "Architecture": "amd64"
+    },
+    "kwin-common": {
+      "Status": "install ok installed",
+      "Version": "4:5.27.11-0ubuntu3",
+      "Architecture": "amd64"
+    },
+    "kwin-wayland": {
+      "Status": "install ok installed",
+      "Version": "4:5.27.11-0ubuntu3",
+      "Architecture": "amd64"
+    },
+    "plasma-workspace": {
+      "Status": "install ok installed",
+      "Version": "4:5.27.12-0ubuntu0.1",
+      "Architecture": "amd64"
+    },
+    "qdbus-qt5": {
+      "Status": "install ok installed",
+      "Version": "5.15.13-1",
+      "Architecture": "amd64"
+    },
+    "util-linux": {
+      "Status": "install ok installed",
+      "Version": "2.39.3-9ubuntu6.7",
+      "Architecture": "amd64"
+    }
+  },
+  "not_in_retained_package_status": [
+    "evtest",
+    "kde-spectacle",
+    "libinput-tools",
+    "spectacle",
+    "xdg-desktop-portal",
+    "xdg-desktop-portal-kde"
+  ],
+  "source_files": [
+    {
+      "repository": "Garyu-tt/skrillex",
+      "path": "docs/evidence/p1-stock-graphics-readiness-20261218/README.md",
+      "bytes": 10377,
+      "sha256": "109e1e99739ef16b11050cb1ea1a6974773cfef1f5e18ac093a38590d0ff76f2",
+      "git_blob": "317c5f81c29d7168bc57e24724f3d8009a405c63"
+    },
+    {
+      "repository": "Garyu-tt/skrillex",
+      "path": "docs/evidence/p1-stock-graphics-readiness-20261218/summary.json",
+      "bytes": 8132,
+      "sha256": "f97a61371fc1ebf6ac97681d5540238d389aa80286f60688dd79d4c5b0a5e90b",
+      "git_blob": "f5c688791a43bc6f35a4eb9940bff35d0b791147"
+    },
+    {
+      "repository": "Garyu-tt/skrillex",
+      "path": "docs/evidence/p1-stock-graphics-readiness-20261218/raw/dpkg-status.gz",
+      "bytes": 179164,
+      "sha256": "19bd70cb803f0d108b7522fbf2a9bba27b5f28b7f1d178f6fd930a6288dfbf3d",
+      "git_blob": "b4a0a10cfb69d399a5180c4bc32b102fd32537fd"
+    },
+    {
+      "repository": "Garyu-tt/exoboot",
+      "path": "docs/evidence/p1-stock-ubuntu-20261218/desktop-disk-build/result.json",
+      "bytes": 5170,
+      "sha256": "7ca57f9cd223ef87674711bd3d3ebc33d68b9584c44b943d231af53706f32a96",
+      "git_blob": "c8321d818aa5708e6de3e46b748fd5800f24067b"
+    },
+    {
+      "repository": "Garyu-tt/exoboot",
+      "path": "docs/evidence/p1-stock-ubuntu-20261218/PLASMA_SOFTWARE_CONTROL.md",
+      "bytes": 8693,
+      "sha256": "df9b43ce9f0e3840f527dd9fbfdddc3ea6df0211a3484ec01fc800825c4602fc",
+      "git_blob": "ed7e22309821fa512fe44e5e450015ed76410b9b"
+    },
+    {
+      "repository": "Garyu-tt/exoboot",
+      "path": "docs/evidence/p1-stock-ubuntu-20261218/qemu-plasma-control-03/qemu-stock-plasma-03/result.json",
+      "bytes": 6027,
+      "sha256": "c5fd889749195a05dfd78ec6a9d2b685fdd701cb35c75a3bf269bdd2563d2bc7",
+      "git_blob": "7f4ddccd6a78f5d7d7020723ad25aa674f593805"
+    },
+    {
+      "repository": "Garyu-tt/exoboot",
+      "path": "docs/evidence/p1-stock-ubuntu-20261218/qemu-plasma-control-03/qemu-stock-plasma-03/serial.log",
+      "bytes": 83100,
+      "sha256": "a293995b4f867d48dbf70262c0a939b4b519d7fd63e2c5b5e1045f5ec7697313",
+      "git_blob": "71730ca70a15958b1d4ce4579597a20424c55522"
+    }
+  ],
+  "upstream_api_sources": [
+    {
+      "repository": "KDE/kwin",
+      "ref": "v5.27.11",
+      "path": "src/effects/screenshot/screenshotdbusinterface1.cpp",
+      "git_blob": "251b43f870605a54fe64a82cd21ef2483acb8b4f",
+      "url": "https://github.com/KDE/kwin/blob/v5.27.11/src/effects/screenshot/screenshotdbusinterface1.cpp",
+      "retrieved_via": "github_fetch_file",
+      "scope": "Corresponding upstream source; installed Ubuntu plugin not newly extracted or executed"
+    },
+    {
+      "repository": "KDE/kwin",
+      "ref": "v5.27.11",
+      "path": "src/effects/screenshot/screenshotdbusinterface2.cpp",
+      "git_blob": "435f67234efa5d5a9db9653b97734d541984620a",
+      "url": "https://github.com/KDE/kwin/blob/v5.27.11/src/effects/screenshot/screenshotdbusinterface2.cpp",
+      "retrieved_via": "github_fetch_file",
+      "scope": "Corresponding upstream source; installed Ubuntu plugin not newly extracted or executed"
+    }
+  ],
+  "credential_files_read": false,
+  "vm_or_image_access": false,
+  "guest_commands_executed": false,
+  "hardware_access": false,
+  "screenshot_created": false,
+  "new_capture_implementation": false
+}

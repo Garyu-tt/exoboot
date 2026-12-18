@@ -29,11 +29,12 @@ COW=$COW_MOUNT/root.cow
 GATE=$D/admission.awk
 LEGACY_INPUTS=$P/s30/native-runtime-v1-inputs.sha256
 BOOT=6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
-# Root replaces these three explicit placeholders from the exact qualified
-# experimental runtime bundle. inputs_ready refuses them until then.
-RUNTIME_SHA=__PIN_S33_RUNTIME_SHA256__
-MANIFEST_SHA=__PIN_S33_MANIFEST_SHA256__
-SUMS_SHA=__PIN_S33_SUMS_SHA256__
+# Native04 qualified runtime, original loader/MSR gates, and independently
+# audited page-rounded allocation (archive + extracted members + 4 MiB).
+RUNTIME_SHA=81d08ef45a43aba9d2c20e71626cb4060091c4a6a5186d9759ac7615e1a3a25d
+MANIFEST_SHA=3ee082c444808e1d6fffb5268fc7efe98c37ca9258ba30f418f2c77a8ae86d83
+SUMS_SHA=58137c22954420c6ac417497abde5e7a3038c11c58ca0b7d941da2c3a7ea6799
+TRANSFER_ALLOCATION_BYTES=19898368
 GATE_SHA=c297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1a449
 BASE_SHA=91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f
 INITRD_SHA=fa8616079b7f71ac7bbe011c8a169395a29a215497d177f749bb4de404a05874
@@ -136,15 +137,21 @@ capacity() {
     # Revalidate immediately before admission, including the detached child's
     # final check; input hashing can take time after host_identity().
     regular "$GATE" && [ "$(sha "$GATE")" = "$GATE_SHA" ] || return 2
-    case "$phase" in prestage) reserve=208;; poststage) reserve=128;; *) return 2;; esac
+    decimal "$TRANSFER_ALLOCATION_BYTES" && [ "$TRANSFER_ALLOCATION_BYTES" -gt 0 ] &&
+        [ "$TRANSFER_ALLOCATION_BYTES" -le 33554432 ] || return 2
+    case "$phase" in prestage) reserve=160;; poststage) reserve=128;; *) return 2;; esac
     # S33 prestage concerns only the remaining transfer. The base is already
     # charged to MemFree, so both modes use the gate's poststage residency model.
-    # Prestage retains an additional 80 MiB above the 128 MiB host reserve.
+    # The original expanded initrd is reused in place. The only new transfer
+    # is the pinned runtime archive, its extracted files and control records.
+    # Verified page-rounded bytes plus 4 MiB working/control allowance must
+    # fit 32 MiB; retain that whole bound above the unchanged 128 MiB reserve.
     before=$(base_identity) || return 2
     blocks=$("$B" stat -c %b "$BASE") || return 2
     decimal "$blocks" || return 2
     resident=$((blocks * 512))
     printf '%s\n' "$phase" > "$record_dir/requested-phase" || return 2
+    printf '%s\n' "$TRANSFER_ALLOCATION_BYTES" > "$record_dir/transfer-allocation.bytes" || return 2
     printf '%s\n' "$before" > "$record_dir/base-identity.before" || return 2
     "$B" cat /proc/meminfo > "$record_dir/meminfo" || return 2
     "$B" cat /proc/mounts > "$record_dir/mounts" || return 2

@@ -1,0 +1,2 @@
+Fri Dec 18 20:53:18 UTC 2026
+owned runner18197 start7821507: stop after identical hosted CPUID vendor/glibc refusal, not guest failure

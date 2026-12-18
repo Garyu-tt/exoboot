@@ -1,0 +1,240 @@
+{
+  "schema": "exoboot-s32-archive-verification-v1",
+  "archive": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s32-stage-bbd0941-01/s32-final-02.tar.gz",
+  "archive_bytes": 285537,
+  "archive_sha256": "6ff8bc2dd6e50e684a4f7e64c94146b5ac22e8801ff99728df23f1b0aaf02eb6",
+  "archive_unchanged": true,
+  "archive_identity": {
+    "st_dev": 69,
+    "st_ino": 36591746973647610,
+    "st_size": 285537,
+    "st_mtime_ns": 1797627825646871700,
+    "st_ctime_ns": 1797627825646871700
+  },
+  "gzip_crc_verified": true,
+  "uncompressed_tar_bytes": 135394816,
+  "uncompressed_tar_sha256": "cbdc4369fba8d871f9f0620ab4c6ad7a574132ab7cd529b2fe2950743ec3ec97",
+  "regular_member_count": 43,
+  "member_total_bytes": 135358287,
+  "extracted_directory": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s32-stage-bbd0941-01/s32-final-verified-handoff-01",
+  "all_files_readback_verified": true,
+  "cow_bytes": 134164480,
+  "cow_sha256": "4135eac2e9507f8182d97c1de485bbb38e4a081755f21d794e58de2e6a47b8f7",
+  "files": [
+    {
+      "path": "sample-32/completion.json",
+      "bytes": 189,
+      "sha256": "bba5879f7843bf351ebd4e28a6422dbead110ed91a8ba5884f1de49b071ad5c3"
+    },
+    {
+      "path": "sample-32/final-inputs.sha256",
+      "bytes": 579,
+      "sha256": "749a8f7f94f5eb240e3196a9f8324fce50fc0610eb3aabc91b54f348d6fa9087"
+    },
+    {
+      "path": "sample-32/frame-counters.log",
+      "bytes": 65011,
+      "sha256": "07fd72323b1ef3eb931302f001c4c54c955535c9d6129b4456433adfd10a9b6d"
+    },
+    {
+      "path": "sample-32/raw-status",
+      "bytes": 4,
+      "sha256": "9d9b18720961e9b4689fd763b85e7b6f36160ccd3a8a1c9ddc5103bb0f66c396"
+    },
+    {
+      "path": "sample-32/end.mounts",
+      "bytes": 669,
+      "sha256": "a016edef0dac8ebff864a8be90764c2598889cae1581f416471ea8fe1ed57400"
+    },
+    {
+      "path": "sample-32/end.meminfo",
+      "bytes": 1417,
+      "sha256": "c11895489a852344f7b15a94d43a0fd083b3153185e8640889cd0febe089ee3e"
+    },
+    {
+      "path": "sample-32/end.utc",
+      "bytes": 21,
+      "sha256": "dc7d4a6165d83b9fa7bd693250b508a9dbd7838e5ef94000b1c35349141bab2e"
+    },
+    {
+      "path": "sample-32/end.uptime",
+      "bytes": 19,
+      "sha256": "63ef4940cc704c3a0fb28a818a1ac221a5931d7a8f7216f19f686ebb167e637e"
+    },
+    {
+      "path": "sample-32/stop-request-0068.txt",
+      "bytes": 135,
+      "sha256": "ec7a4c88e9175ef83b02da6f4dae9224aaa562c944a9a29a46776855c016eea9"
+    },
+    {
+      "path": "sample-32/runner.status",
+      "bytes": 1006,
+      "sha256": "39e52487d5a0d03302715c55d6174744a7e6d53784b48eeb0402448e8297f003"
+    },
+    {
+      "path": "sample-32/runner.maps",
+      "bytes": 7013,
+      "sha256": "09d78cb04e6d0841a0b10db396418d993db60cb75296529176f67e70bfee0ccf"
+    },
+    {
+      "path": "sample-32/runner.cmdline",
+      "bytes": 994,
+      "sha256": "d03c76ec40f605440b83f7b1497d6e3c8751c239388157582f5d99a028a4c290"
+    },
+    {
+      "path": "sample-32/memory-observer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "sample-32/memory-samples.tsv",
+      "bytes": 3678,
+      "sha256": "bfe2a2dc95e55fb8895d3573f3e9b7c800b4073b873cbfee3accfe6ed3b5b2f2"
+    },
+    {
+      "path": "sample-32/memory-observer.pid",
+      "bytes": 6,
+      "sha256": "c8d6265288261270ce1eab7cee06d5a792e68813c37410e13054a5d249a95cf1"
+    },
+    {
+      "path": "sample-32/runner.log",
+      "bytes": 915898,
+      "sha256": "6363c544cb9ef4871023e620287cb9c794593a1484b54da392cc89a5ff9bf396"
+    },
+    {
+      "path": "sample-32/serial.log",
+      "bytes": 15197,
+      "sha256": "f6f14ae521c644362528a0e7055b49505a694d737dd31e7f66e91129942f1ac3"
+    },
+    {
+      "path": "sample-32/runner-start.stat",
+      "bytes": 254,
+      "sha256": "4e78160ff7cc7df9460ce64cd9497328efd686b111f678e317ebd0a3b1bdae03"
+    },
+    {
+      "path": "sample-32/runner-pid",
+      "bytes": 6,
+      "sha256": "51d5fa3ecd69e1f96d25894de3fa9ef02812b765c87a532c260f1fd794c07ca6"
+    },
+    {
+      "path": "sample-32/start.mounts",
+      "bytes": 669,
+      "sha256": "a016edef0dac8ebff864a8be90764c2598889cae1581f416471ea8fe1ed57400"
+    },
+    {
+      "path": "sample-32/start.meminfo",
+      "bytes": 1417,
+      "sha256": "0bbc838b35976d75bbc905f690585f6d910c8524f55ea371640617fe071fd479"
+    },
+    {
+      "path": "sample-32/start.utc",
+      "bytes": 21,
+      "sha256": "a8fabf8e24bf2df8a8281eef249047dcf44e99e18f2d80800a13bce41ea33d4f"
+    },
+    {
+      "path": "sample-32/start.uptime",
+      "bytes": 19,
+      "sha256": "6560113cf64e217ef98977d69e620900bdffd1924ed4cf9af67edc9fd33b42ad"
+    },
+    {
+      "path": "sample-32/limits.txt",
+      "bytes": 130,
+      "sha256": "b270316a6568a369a4ae3463e2cfd68fd76b7523bc5adfbe2f40e7d1b440194a"
+    },
+    {
+      "path": "sample-32/environment.txt",
+      "bytes": 65,
+      "sha256": "5f5c6c150e46fa73eefdc8a2ea795833bed65421c78505dba252d7a9775744a5"
+    },
+    {
+      "path": "sample-32/argv.txt",
+      "bytes": 994,
+      "sha256": "6c4c9babd6fd64ee46260e09f9b6f86fba55782fc738a5cd0545e1b1380da43e"
+    },
+    {
+      "path": "sample-32/argv.nul",
+      "bytes": 994,
+      "sha256": "d03c76ec40f605440b83f7b1497d6e3c8751c239388157582f5d99a028a4c290"
+    },
+    {
+      "path": "sample-32/cow-mounted.mounts",
+      "bytes": 669,
+      "sha256": "a016edef0dac8ebff864a8be90764c2598889cae1581f416471ea8fe1ed57400"
+    },
+    {
+      "path": "sample-32/cow-mount.inode",
+      "bytes": 9,
+      "sha256": "fadf15b64ab29b537e03405f9d455c23621f1abfc0182ddb58f5684860a2302a"
+    },
+    {
+      "path": "sample-32/supervisor.fds",
+      "bytes": 561,
+      "sha256": "caa33c0d781834fe88b0895fcdaa8ec03f3ff4c63940df10eedfece43afdee50"
+    },
+    {
+      "path": "sample-32/supervisor.stat",
+      "bytes": 262,
+      "sha256": "0c7ade79eb27c3229ecc459300bdca28014b8d41786be7a479498385137b3b8a"
+    },
+    {
+      "path": "sample-32/supervisor-pid",
+      "bytes": 6,
+      "sha256": "9e681767e771329645add50c5a664a9039c56b04bfbb0832878c389d21a24320"
+    },
+    {
+      "path": "sample-32/supervisor.stat-tail",
+      "bytes": 246,
+      "sha256": "2ac7bff1f580efafe8d2bb46cdebdfe5bfcd8d20001244c49b1903008d1e6c27"
+    },
+    {
+      "path": "sample-32/supervisor.stderr",
+      "bytes": 11,
+      "sha256": "b4a6c06672677cf0e25ec72bec83beae33305cee4b8087f168962014373b02bb"
+    },
+    {
+      "path": "sample-32/supervisor.stdout",
+      "bytes": 4517,
+      "sha256": "863da9dba207cf359761a64f346352e8c38c3d83bfa39bcd78c28e72e6300710"
+    },
+    {
+      "path": "sample-32/launcher-pid",
+      "bytes": 6,
+      "sha256": "9e681767e771329645add50c5a664a9039c56b04bfbb0832878c389d21a24320"
+    },
+    {
+      "path": "sample-32/parent-admission-record",
+      "bytes": 48,
+      "sha256": "7d1967df08080f71a821335d9ae957092466a35634c067b6fe375c390f1e6120"
+    },
+    {
+      "path": "sample-32/memory-admission.awk",
+      "bytes": 4628,
+      "sha256": "c297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1a449"
+    },
+    {
+      "path": "sample-32/runtime-manifest.json",
+      "bytes": 150618,
+      "sha256": "717f174e4f3e65ebba9bd5464e780e9a7132ed3967aba3bc9521585c254fd352"
+    },
+    {
+      "path": "sample-32/host-boot-id",
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    {
+      "path": "sample-32/launcher.sha256",
+      "bytes": 65,
+      "sha256": "68cb00b6264388c7d395d226a8eb1dab7ae5457321cbd58a75e6af3fa1839679"
+    },
+    {
+      "path": "sample-32/launcher.sh",
+      "bytes": 15719,
+      "sha256": "4596eef013471bccb364683d69c7b77abc6ea1f34b86cdb7a03836907952eafa"
+    },
+    {
+      "path": "cow/tmpfs/root.cow",
+      "bytes": 134164480,
+      "sha256": "4135eac2e9507f8182d97c1de485bbb38e4a081755f21d794e58de2e6a47b8f7"
+    }
+  ]
+}

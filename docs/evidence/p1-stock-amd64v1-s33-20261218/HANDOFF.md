@@ -110,3 +110,23 @@ does not qualify root ownership, mounts or live hardware. `local-checks.json`
 records unchanged older script/gate hashes, the unpinned template hash and
 the retained limits. No prestage, launch, transfer, USB, network or SD action
 was executed by this lane.
+
+## Live capacity and initrd reuse — root continuation
+
+The live preliminary S33 check with the old80MiB transfer allowance refused:
+general-free2100973568 bytes versus2264924160 required, short163950592.
+The closed S32 COW has a complete verified archive plus a separately written,
+fsynced and reread laptop copy. Root rechecked its SHA4135eac2...b8f7 and the
+owned tmpfs mount, then normally unmounted onlythat S32 COW at command0073.
+The archive02, S32 sample, runtime and reused initrd remain ontheSwitch.
+
+S33 now accounts for the different staging workload: the37MiB expandedinitrd
+is already resident and is not transferred. Before any admission, a fourth
+pin must declare page-rounded runtimearchive plus every extractedregularfile,
+plus4MiB for control records/working buffers, and be positive and<=32MiB.
+Prestage reserves the entire32MiB bound above the unchanged128MiB hostreserve.
+The fullguest1536, fullnewCOW128, backend8, startup280, steadycore24,
+GPUshadows256 and allCmaFree preservation remain unchanged. The actual new
+bundle must prove the transfer sum; no admission is claimed by this edit.
+Poststage is still128MiB and must pass on live MemFree after actual transfers.
+The new fourth placeholder is __PIN_S33_TRANSFER_ALLOCATION_BYTES__.
