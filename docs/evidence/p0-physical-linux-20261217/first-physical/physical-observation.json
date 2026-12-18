@@ -506,9 +506,77 @@
     "fbdev-read-source-review.json": {
       "bytes": 1533,
       "sha256": "04cf04fe6a18de705f7fb0874abdfbdbe77bd1d38bf4a3dab8ccac5db65021eb"
+    },
+    "sample-17.tgz": {
+      "bytes": 9873,
+      "sha256": "5d31b0e98cd9c346a334d907262990c38a09af3c0091d1b3f50b36de89fa10da"
+    },
+    "first-physical-sample-17.serial": {
+      "bytes": 305188,
+      "sha256": "84a556871dbb1cc6a7affadd67adc84ea27ff6fcb7bac98abf2ce9231b9a7c11"
+    },
+    "launch17.sh": {
+      "bytes": 1531,
+      "sha256": "dcd7a06b6e6ab3c829d20d1734eeeb76c3d7c28cd46ba995557604aeb9ed072a"
+    },
+    "movq17-build-receipt.json": {
+      "bytes": 1410,
+      "sha256": "ce8a468c4a87f20ffdfd248884985bd12445eba961fc8242617b8fac6d36eb47"
+    },
+    "movq17-build.log": {
+      "bytes": 1168,
+      "sha256": "edd3750848c35985976476ce66b2f91f22ad4cd7d6acf4f6cf59a28776adefbe"
+    },
+    "movq17-readelf.txt": {
+      "bytes": 2519,
+      "sha256": "6ed9615be365ac49b93713b7321a0f3326570aace75d39f4bf0285827618e82e"
+    },
+    "movq17-transfer-manifest.json": {
+      "bytes": 573,
+      "sha256": "90fa8aca4df2753317054dc66e385a43640d4b0a551ab83bf1159d990623c301"
+    },
+    "movq17-github-publication.json": {
+      "bytes": 4206,
+      "sha256": "82f440f39ecc2529ff704420d5a3b698ba610f8d4998246ef2d4a6c1ac5058c1"
+    },
+    "movq17-github-ci.json": {
+      "bytes": 1637,
+      "sha256": "b54cdcc7b204bd21111d13b7d172a6abc479c921c51a70d9c93b92def9fcbb5c"
+    },
+    "fbdev-build-receipt.json": {
+      "bytes": 302,
+      "sha256": "1967fe5767b459ffada1e631f40c41cb57a9a2d62d0daefdb8943758745a106b"
+    },
+    "fbdev-build-command.json": {
+      "bytes": 777,
+      "sha256": "a33eb31788c5dd19c2d596cf1cdd90b3cafec42d092eb1164df8b18a6feb52a0"
+    },
+    "fbdev-transfer-manifest.json": {
+      "bytes": 572,
+      "sha256": "01d5eba3170f01274fca210a01136ae39d8d9d360225fc05a7395e6b42a92384"
+    },
+    "fb17-progress.tgz": {
+      "bytes": 4410,
+      "sha256": "b8aeaff270b35633383c172749080b62ae3533019d674ba27dc5c750061d7cc6"
+    },
+    "fb17-progress-export.serial": {
+      "bytes": 6641,
+      "sha256": "546bef1c127ec470ef958b0eae52368dacffc44abbfbb96110c13666755ab1c6"
+    },
+    "sample-17-index.json": {
+      "bytes": 2651,
+      "sha256": "22599b5dba9117122872811b733e5a3ffa0f869c1dd90177fe7ef00f2eda4a6a"
+    },
+    "fb17-progress-index.json": {
+      "bytes": 3646,
+      "sha256": "6fba18943dc25f26d4ffc7a2b63eb4d154ed62e6b08c1131ee3a967b619eae8c"
+    },
+    "vt-state-source-review.json": {
+      "bytes": 1337,
+      "sha256": "16f899701d0e2d008df4bc37c5a9a8cde98162ac02069c601e580527ab0d645e"
     }
   },
-  "capture_relationship": "sample-02 is prefixed by sample-01; sample-06 by sample-03; sample-07 by sample-06; sample-08 by sample-07; sample-09 by sample-08. Captures are cumulative. Archives contain each actual sample log/status once; do not double count earlier samples. sample-10 is also prefixed by sample-09. sample-11 is also prefixed by sample-10. sample-12 is also prefixed by sample-11. sample-13 is also prefixed by sample-12. sample-14 is prefixed by sample-13; sample-15 by sample-14; sample-16 by sample-15 (all checked).",
+  "capture_relationship": "sample-02 is prefixed by sample-01; sample-06 by sample-03; sample-07 by sample-06; sample-08 by sample-07; sample-09 by sample-08. Captures are cumulative. Archives contain each actual sample log/status once; do not double count earlier samples. sample-10 is also prefixed by sample-09. sample-11 is also prefixed by sample-10. sample-12 is also prefixed by sample-11. sample-13 is also prefixed by sample-12. sample-14 is prefixed by sample-13; sample-15 by sample-14; sample-16 by sample-15 (all checked). sample-17 is prefixed by sample-16 (checked).",
   "physical_path": "Existing Exoboot/L4T launch -> recovered ARM64 Linux RAM host -> native AArch64 Skrillex runner -> x86-64 guest instructions",
   "host": {
     "model": "Nintendo Switch Lite",
@@ -1539,6 +1607,97 @@
         "empty_gzip_sha256": "59869db34853933b239f1e2219cf7d431da006aa919635478511fabbfc8849d2",
         "qualification": "Bound fbcon, active VT, nonzero backlight and empty follower stderr do not independently prove displayed pixels; framebuffer mmap capture remained pending at this observation."
       }
+    },
+    {
+      "automatic": false,
+      "engine": "fixed-native",
+      "kernel": {
+        "description": "Minimal diagnostic Debian Linux 6.12.117-1; not the primary Ubuntu kernel",
+        "bytes": 1168384,
+        "sha256": "5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7",
+        "build_evidence_commit": "8a90763ed174fca36645e8dc039864b35d9c76ca"
+      },
+      "initramfs_sha256": "f70507a9ce1f00baac2b7b4c6b087221154edade07dabd3509e5e231515b355c",
+      "guest_ram_mib": 1536,
+      "profile16": true,
+      "memory_layout": "profile16",
+      "guest_disks": [],
+      "guest_cmdline": "console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable",
+      "retired_limit": 3200000000,
+      "max_calls": 440000,
+      "progress_interval": 4000000,
+      "timeout_term_seconds": 600,
+      "timeout_kill_after_seconds": 5,
+      "kernel_init_exec_reported": true,
+      "guest_userspace_entry_verified": true,
+      "guest_init_verified": false,
+      "guest_init_script_body_marker_verified": false,
+      "guest_interactive_shell_verified": false,
+      "trampoline_panic_passed": true,
+      "trampoline_address_observed": false,
+      "guest_busybox": {
+        "bytes": 2024544,
+        "sha256": "7ae95c260622412ceba6eb9f45d68f616cdc091a1d71d6c0a08b5875bb2c31dd",
+        "elf_entry": "0x4a6580",
+        "symbol_table": "stripped; no libc target symbol claimed"
+      },
+      "id": "17",
+      "state": "unsupported_rex_w_movq_from_gpr",
+      "binary_sha256": "8aafd31a9c3c6a25aeea39449609f8c0cb6f6cc63760df25b2e603dee6e5f206",
+      "binary_bytes": 926464,
+      "runner_source_commit": "c0dad320588feb8ad0da7548874ec7b2ea5f3cca",
+      "published_equivalent_source_commit": "db80144d491ccd9e03de6dd836409e915a1eed57",
+      "runner_source_tree": "9071a4318d97073df7cc5f7f1f66112b4de4f7fe",
+      "publication_receipt": "movq17-github-publication.json",
+      "github_ci_receipt": "movq17-github-ci.json",
+      "guest_stdin": "sample-17/input FIFO with --serial-stdin; no guest input/response established",
+      "raw_status": 3,
+      "boundary": "Previous F3 MOVQ-memory load passed; unsupported REX.W MOVQ from GPR in pinned BusyBox startup.",
+      "retired": 121342117,
+      "runner_calls": 29277,
+      "native_syncs": 13428394,
+      "guest_rip": "0x00000000004d9897",
+      "guest_opcode": "0x66",
+      "guest_memory_field": "0x00007ffe16955f68",
+      "guest_rcx": "0x0000000000000128",
+      "start_host_uptime_seconds": 8851.97,
+      "end_host_uptime_seconds": 9013.06,
+      "elapsed_uptime_seconds": 161.09,
+      "guest_serial_bytes": 5269,
+      "guest_serial_sha256": "dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d",
+      "guest_serial": "Linux version 6.12.117-skrillex-p0 (exoboot@p0) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 Thu Jan 1 00:00:00 UTC 1970\r\nCommand line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable\r\nCPU: vendor_id 'SkrillexCPU!' unknown, using generic init.\r\nCPU: Your system may be unstable.\r\nBIOS-provided physical RAM map:\r\nBIOS-e820: [mem 0x0000000000000000-0x000000000009ffff] usable\r\nBIOS-e820: [mem 0x00000000000a0000-0x00000000000fffff] reserved\r\nBIOS-e820: [mem 0x0000000000100000-0x000000001fffffff] usable\r\nBIOS-e820: [mem 0x0000000020000000-0x00000000201fffff] reserved\r\nBIOS-e820: [mem 0x0000000020200000-0x00000000401fffff] usable\r\nBIOS-e820: [mem 0x0000000040200000-0x00000000403fffff] reserved\r\nBIOS-e820: [mem 0x0000000040400000-0x00000000603fffff] usable\r\nprintk: legacy bootconsole [earlyser0] enabled\r\nNX (Execute Disable) protection: active\r\nAPIC: Static calls initialized\r\ntsc: Fast TSC calibration using PIT\r\ntsc: Detected 9.545 MHz processor\r\nlast_pfn = 0x60400 max_arch_pfn = 0x400000000\r\nx86/PAT: PAT support disabled because CONFIG_X86_PAT is disabled in the kernel.\r\nx86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  \r\nRAMDISK: [mem 0x602fc000-0x603fffff]\r\nZone ranges:\r\n  DMA32    [mem 0x0000000000001000-0x00000000603fffff]\r\n  Normal   empty\r\nMovable zone start for each node\r\nEarly memory node ranges\r\n  node   0: [mem 0x0000000000001000-0x000000000009ffff]\r\n  node   0: [mem 0x0000000000100000-0x000000001fffffff]\r\n  node   0: [mem 0x0000000020200000-0x00000000401fffff]\r\n  node   0: [mem 0x0000000040400000-0x00000000603fffff]\r\nInitmem setup node 0 [mem 0x0000000000001000-0x00000000603fffff]\r\nOn node 0, zone DMA32: 1 pages in unavailable ranges\r\nOn node 0, zone DMA32: 96 pages in unavailable ranges\r\nOn node 0, zone DMA32: 512 pages in unavailable ranges\r\nOn node 0, zone DMA32: 512 pages in unavailable ranges\r\nOn node 0, zone DMA32: 31744 pages in unavailable ranges\r\nNo local APIC present\r\nAPIC: disable apic facility\r\nAPIC: Switched APIC routing to: noop\r\nCPU topo: Max. logical packages:   1\r\nCPU topo: Max. logical dies:       1\r\nCPU topo: Max. dies per package:   1\r\nCPU topo: Max. threads per core:   1\r\nCPU topo: Num. cores per package:     1\r\nCPU topo: Num. threads per package:   1\r\nCPU topo: Allowing 1 present CPUs plus 0 hotplug CPUs\r\n[mem 0x60400000-0xffffffff] available for PCI devices\r\nclocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\r\nKernel command line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable\r\nUnknown kernel command line parameters \"maxcpus=1 acpi=off\", will be passed to user space.\r\nDentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)\r\nInode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)\r\nBuilt 1 zonelists, mobility grouping on.  Total pages: 393119\r\nmem auto-init: stack:all(zero), heap alloc:off, heap free:off\r\nSLUB: HWalign=32, Order=0-1, MinObjects=0, CPUs=1, Nodes=1\r\nNR_IRQS: 4352, nr_irqs: 24, preallocated irqs: 16\r\nclocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns\r\nprintk: legacy console [ttyS0] enabled\r\nprintk: legacy console [ttyS0] enabled\r\nprintk: legacy bootconsole [earlyser0] disabled\r\nprintk: legacy bootconsole [earlyser0] disabled\r\nAPIC disabled via kernel command line\r\nAPIC: Keep in PIC mode(8259)\r\nclocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x2338cf168, max_idle_ns: 440795202385 ns\r\nCalibrating delay loop (skipped), value calculated using timer frequency.. 19.09 BogoMIPS (lpj=95450)\r\nLast level iTLB entries: 4KB 0, 2MB 0, 4MB 0\r\nLast level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0\r\nCPU: SkrillexCPU! 06/00 (family: 0x6, model: 0x0, stepping: 0x0)\r\nSpeculative Store Bypass: Vulnerable\r\nx86/fpu: x87 FPU will use FXSAVE\r\npid_max: default: 32768 minimum: 301\r\nMount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)\r\nMountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)\r\nPerformance Events: no PMU driver, software events only.\r\nsignal: max sigframe size: 1040\r\nMemory: 1531484K/1572476K available (4096K kernel code, 749K rwdata, 308K rodata, 500K init, 792K bss, 39660K reserved, 0K cma-reserved)\r\ndevtmpfs: initialized\r\nfutex hash table entries: 256 (order: 1, 6144 bytes, linear)\r\nclocksource: Switched to clocksource tsc-early\r\nplatform rtc_cmos: registered platform RTC device (no PNP device found)\r\nUnpacking initramfs...\r\nworkingset: timestamp_bits=62 max_order=19 bucket_order=0\r\nclocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x2338cf168, max_idle_ns: 440795202385 ns\r\nclocksource: Switched to clocksource tsc\r\nSerial: 8250/16550 driver, 1 ports, IRQ sharing disabled\r\nserial8250: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A\r\nmicrocode: no support for this CPU vendor\r\nsched_clock: Marking stable (9134582609, 10665584)->(9151239287, -5991094)\r\nFreeing initrd memory: 1040K\r\nFreeing unused kernel image (initmem) memory: 500K\r\nWrite protecting the kernel read-only data: 6144k\r\nFreeing unused kernel image (rodata/data gap) memory: 1740K\r\nRun /init as init process\r\n",
+      "raw_archive": "sample-17.tgz",
+      "raw_serial_capture": "first-physical-sample-17.serial",
+      "launch_script": "launch17.sh",
+      "actual_guest_launches": 1,
+      "build_receipt": "movq17-build-receipt.json",
+      "transfer_manifest": "movq17-transfer-manifest.json",
+      "provenance": "Raw archive and cumulative capture byte-verified against parent-observed physical export. Actual runtime built from local c0dad32; published db80144 has identical tree and a mapped equivalent-tree parent. Build receipts are unchanged.",
+      "guest_serial_identical_to_sample16": true,
+      "actual_command": "/p0/busybox timeout -s TERM -k 5 600 /run/p0/ld16-movq95a3 /run/p0/bzImage-minimal612 /guest/initramfs.gz 1536 3200000000 native --profile16 --max-calls=440000 --progress=4000000 --serial-stdin --cmdline=\"console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable\"",
+      "guest_bytes": "66480f6ec0488d05adb01100660f6c",
+      "pinned_instruction": {
+        "bytes": "66480f6ec0",
+        "mnemonic": "MOVQ xmm0,rax",
+        "width_bytes": 8,
+        "qualification": "Decoded from captured bytes; runner memory field is retained separately, not an operand of this register instruction."
+      },
+      "prior_f3_movq_boundary_passed": true,
+      "retired_increase_from_sample16": 31728,
+      "progress_witness": "31728 more retirements, three more replay calls and 11596 more native syncs than S16; guest serial still identical.",
+      "display_attempt": {
+        "capture": "fb17-progress.tgz",
+        "index": "fb17-progress-index.json",
+        "captured_during_guest_sample": true,
+        "capture_host_monotonic_start": "8959.177137727",
+        "capture_host_monotonic_end": "8959.185450748",
+        "pixel_bytes": 3686400,
+        "pixel_sha256": "0c660f2bd3eff3150dd0040789abe2291613b9af319df870203d4f77a4913a5f",
+        "all_pixel_bytes_zero": true,
+        "guest_text_in_captured_framebuffer_verified": false,
+        "guest_output_visible_on_panel_verified": false,
+        "later_host_diagnostic": "Cumulative serial reports guest text in /dev/vcs1 and fb0/state=1, fb1/state=1; this records terminal text/state, not display pixels."
+      }
     }
   ],
   "qualification": {
@@ -1563,7 +1722,9 @@
     "guest_init_script_body_marker_verified": false,
     "guest_init_criterion": "guest_init_verified requires evidence of the guest init script body; kernel exec message plus interpreter ELF entry is recorded separately.",
     "guest_uname_x86_64_verified": false,
-    "guest_output_visible_on_panel_verified": false
+    "guest_output_visible_on_panel_verified": false,
+    "host_framebuffer_memory_capture_verified": true,
+    "guest_text_in_framebuffer_verified": false
   },
   "runner_source_commit": "366337e59c799df2ec7b2c2d0fc3b1fbcde3dc68",
   "runner_build_receipt": "hosted-366337e5-build-receipt.json",
@@ -1637,7 +1798,7 @@
     "skrillex_parent_pr": "https://github.com/Garyu-tt/skrillex/pull/1656",
     "state_observed": "Both open, draft, unmerged through the Primary GitHub connector before this progress commit."
   },
-  "next_step": "Complete focused F3 0F 7E MOVQ-memory compatibility and observe next bounded physical result. S16 passes MOVD; init body, bidirectional guest shell and displayed uname remain unverified. Keep Ubuntu FC6 unchanged.",
+  "next_step": "Complete focused REX.W MOVQ compatibility and observe next bounded physical result. S17 passes F3 MOVQ; init body and bidirectional guest shell remain unverified. First actual framebuffer mmap capture is all-zero despite VCS text; continue narrow display-state diagnosis.",
   "latest_default_ref_check": {
     "observed_utc": "2026-12-17T23:05:00Z",
     "time_precision": "minute",
@@ -1694,7 +1855,7 @@
     "scope": "Transport/parser recovery; no extra guest boot or decoder retry."
   },
   "minimal_kernel_diagnostic": {
-    "status": "sample16_unsupported_f3_movq_memory_load",
+    "status": "sample17_unsupported_rex_w_movq",
     "primary_ubuntu_kernel_unchanged": true,
     "primary_ubuntu_boot_complete": false,
     "kernel_source": "Debian Linux6.12.117-1",
@@ -1721,9 +1882,11 @@
     "addr32_call_fix_source": "a0a10b5bf6bcd3138bc64c3500aa3c5b2ca826be",
     "addr32_call_passed_physical": true,
     "guest_page_fault_root_cause_confirmed": false,
-    "latest_sample_id": "16",
+    "latest_sample_id": "17",
     "diagnostic_sse_data_movement_source": "b968aae95737ee6e4b2eea0c8d3a826513d2e1b6",
-    "movd_memory_boundary_passed_physical": true
+    "movd_memory_boundary_passed_physical": true,
+    "f3_movq_pand_source": "c0dad320588feb8ad0da7548874ec7b2ea5f3cca",
+    "f3_movq_boundary_passed_physical": true
   },
   "sample09_transport_timeout": {
     "counts_as_guest_launch": false,

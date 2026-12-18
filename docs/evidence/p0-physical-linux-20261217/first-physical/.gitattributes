@@ -42,3 +42,8 @@ physical-s14-fault.log -text -whitespace
 launch16.sh -text -whitespace
 sse16-*.log -text -whitespace
 sse16-*.txt -text -whitespace
+launch17.sh -text -whitespace
+movq17-*.log -text -whitespace
+movq17-*.txt -text -whitespace
+fb17-*.serial -text -whitespace
+fbdev-build-receipt.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

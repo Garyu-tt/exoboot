@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-18T01:06:36.205606+00:00",
+  "binary_sha256": "8aafd31a9c3c6a25aeea39449609f8c0cb6f6cc63760df25b2e603dee6e5f206",
+  "binary_bytes": 926464,
+  "gzip_sha256": "f038d14f4d55fc50ab22ebdabd1af42627f844b42251b696c69518a5995a4277",
+  "gzip_bytes": 416709,
+  "wire_sha256": "98b5371aa6e650a188130ab8bea1935f751c23711648c003988e4f12baa22c04",
+  "wire_bytes": 555748,
+  "chunks": 136,
+  "header_sha256": "0680176353ee1f5a05ae5ed1fe5f1ace796a99593316c0b0ce85701bf38c7538",
+  "receiver_timeout_seconds": 120,
+  "physical_execution": false,
+  "tag": "95a3-movq17"
+}

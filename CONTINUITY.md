@@ -11,17 +11,21 @@ scope; it does not convert an old build or diagnostic into physical evidence.
 
 ## Current P0 direction
 
-**Latest physical checkpoint: S16, 18 December.** The same Switch Lite RAM host
-remains in use. Reviewed local Skrillex `b968aae` (published metadata variant
-`e67a790`, identical tree `4644dd3d`) passes S15's memory MOVD and stops at
-F3 MOVQ load, RIP `0x4a8585`, bytes `f30f7e059bc41400`. The actual static runner
-is 926,464 bytes, SHA256 `a2f64b26fbcd22a49be45b2332ce6faf6afc955c349354bd66cd573fb452c611`.
-S16 returns raw 3 after 121,310,389 retirements / 29,274 calls, 160.82 seconds.
+**Latest physical checkpoint: S17, 18 December.** The same Switch Lite RAM host
+remains in use. Reviewed local Skrillex `c0dad32` (published metadata variant
+`db80144`, identical tree `9071a431`) passes S16's F3 MOVQ load and stops at
+REX.W MOVQ from a register, RIP `0x4d9897`, bytes `66480f6ec0`. The actual
+static runner is 926,464 bytes, SHA256
+`8aafd31a9c3c6a25aeea39449609f8c0cb6f6cc63760df25b2e603dee6e5f206`.
+S17 returns raw 3 after 121,342,117 retirements / 29,277 calls, 161.09 seconds.
 Guest serial remains identical through `Run /init as init process`; init-body,
-guest input/response and displayed `uname` remain unverified. A host fbcon relay
-has been set up, but a failed `dd` framebuffer read is not display evidence.
-The new read-only mmap capture helper has separate source review. Continue
-from the focused F3 MOVQ source fix and current RAM host, without rerunning
+guest input/response and displayed `uname` remain unverified. The reviewed
+read-only mmap helper successfully captured 3,686,400 framebuffer bytes, all
+zero. Actual guest text exists in `/dev/vcs1`, while both fb0/state and fb1/state
+report `1`; these terminal/state observations are separate from display pixels.
+The guarded VT helper has source approval but no physical result in this
+checkpoint. Continue from the focused REX.W MOVQ fix and current RAM host,
+and diagnose the current display state from its own actual results, without rerunning
 earlier samples or deploying the pending v2 host image merely for transport.
 Exact evidence and commit mapping are in the [P0 report](docs/P0-PHYSICAL-LINUX-20261217.md).
 

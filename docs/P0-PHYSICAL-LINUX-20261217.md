@@ -5,9 +5,9 @@
 The physical Nintendo Switch Lite has booted the recovered **ARM64 Linux
 4.9.140-l4t** RAM host through the existing Exoboot/L4T launch path. Its USB ACM
 host shell answered commands, verified the packaged inputs, and ran the actual
-Skrillex on AArch64 against an x86-64 Linux guest. Sixteen bounded physical samples
+Skrillex on AArch64 against an x86-64 Linux guest. Seventeen bounded physical samples
 are preserved, including a preconfigured 600-second native timeout, three
-supported-runner comparisons, and ten minimal-kernel diagnostics. The
+supported-runner comparisons, and eleven minimal-kernel diagnostics. The
 second reached 8,000,000 retired guest
 instructions and emitted the guest kernel message
 `KASLR disabled: 'nokaslr' on cmdline.`
@@ -150,7 +150,7 @@ to reduce diagnostic cold-start cost; sample 07 records its distinct result belo
 The Ubuntu kernel identified by `fc6f2a37...` remains the unchanged primary
 compatibility target and has not completed boot.
 
-## Minimal-kernel diagnostics, samples 07–15
+## Minimal-kernel diagnostics, samples 07–17
 
 Sample 07 uses a separately built **Debian Linux 6.12.117-1** diagnostic kernel,
 1,168,384 bytes, SHA256
@@ -602,10 +602,88 @@ A separate [read-only fbdev helper](../tools/p0/fbdev_read.c) queries the mode
 and attempts `mmap(PROT_READ, MAP_SHARED)` through `/dev/fb0`, with exclusive
 output files, bounded visible rows, page-aligned framebuffer admission, and
 layout rechecking. Its [source approval](evidence/p0-physical-linux-20261217/first-physical/fbdev-read-source-review.json)
-is independent of its future physical
-capture result. It changes no device permissions, framebuffer state or VT,
+is separate from the physical capture reported below. It changes no device
+permissions, framebuffer state or VT,
 and does not use `/dev/mem`. Neither helper preparation nor a memory capture
 alone proves panel illumination or a guest shell.
+
+### Sample 17: F3 MOVQ passed, then REX.W MOVQ from a register
+
+The next reviewed runtime comes from local source
+`c0dad320588feb8ad0da7548874ec7b2ea5f3cca`, tree
+`9071a4318d97073df7cc5f7f1f66112b4de4f7fe`. Its
+[build receipt](evidence/p0-physical-linux-20261217/first-physical/movq17-build-receipt.json)
+and [transfer manifest](evidence/p0-physical-linux-20261217/first-physical/movq17-transfer-manifest.json)
+identify the actual static AArch64 ELF: 926,464 bytes, SHA256
+`8aafd31a9c3c6a25aeea39449609f8c0cb6f6cc63760df25b2e603dee6e5f206`.
+It uses the same guest kernel, initramfs, profile16, FIFO stdin and execution
+limits on the existing RAM host.
+
+The [publication receipt](evidence/p0-physical-linux-20261217/first-physical/movq17-github-publication.json)
+maps that local commit to
+[`db80144d491ccd9e03de6dd836409e915a1eed57`](https://github.com/Garyu-tt/skrillex/commit/db80144d491ccd9e03de6dd836409e915a1eed57),
+with the exact same complete tree. The local parent `b968aae` and remote
+parent `e67a790` also share their complete tree; the commit IDs and metadata
+remain distinct. All ten changed blob identities and the expected-head
+update/readback are recorded. The unchanged local build receipt is the source
+identity for this physical runtime. The [CI receipt](evidence/p0-physical-linux-20261217/first-physical/movq17-github-ci.json)
+records three successful jobs on the published head, without claiming physical
+success from those jobs.
+
+| Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
+|---|---:|---:|---:|---|---|
+| 17, F3 MOVQ/PAND continuation | 121,342,117 | 29,277 | 13,428,394 | 8851.97 → 9013.06 s (161.09 s) | Raw `3`; unsupported REX.W MOVQ at RIP `0x4d9897` |
+
+The run passes the prior F3 MOVQ-memory load and advances by 31,728 retired
+instructions, three calls and 11,596 native syncs. Its next captured bytes are
+`66480f6ec0488d05adb01100660f6c`; the first five encode `MOVQ xmm0,rax`.
+The runner memory field `0x7ffe16955f68` is retained as a diagnostic field,
+not an operand of this register instruction. This new boundary is the next
+focused decoder task.
+
+Guest serial is again exactly 5,269 bytes, SHA256
+`dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d`,
+identical to sample 16 and ending with `Run /init as init process`.
+The init-body marker, guest prompt, interactive command/response and guest
+`uname -m` are still absent. The [archive](evidence/p0-physical-linux-20261217/first-physical/sample-17.tgz),
+[member index](evidence/p0-physical-linux-20261217/first-physical/sample-17-index.json)
+and [launcher](evidence/p0-physical-linux-20261217/first-physical/launch17.sh)
+preserve this single attempt. The input FIFO is indexed as metadata only and
+has not been extracted or opened during evidence validation.
+
+#### First successful framebuffer memory read: all pixels zero
+
+The reviewed fbdev helper was built and transferred separately. Its
+[build receipt](evidence/p0-physical-linux-20261217/first-physical/fbdev-build-receipt.json)
+and [command record](evidence/p0-physical-linux-20261217/first-physical/fbdev-build-command.json)
+bind source SHA256 `4ea0f1352c6cbadb2dec6925b566694da5504ef03dab7c88d96b46109cc58ed2`
+to the 710,608-byte static executable, SHA256
+`21d4270ba0ad2f9013f6aa2fe6b13228d3d1f14549cd35f1d414386e1c542fa8`.
+The [transfer receipt](evidence/p0-physical-linux-20261217/first-physical/fbdev-transfer-manifest.json)
+and cumulative host transcript retain the transferred and decoded identities.
+Historical `physical_execution=false` fields in build and transfer receipts
+keep their original scope; the capture is separate physical evidence.
+
+During sample 17, the helper successfully mapped `/dev/fb0` read-only and
+copied 3,686,400 visible pixel bytes at host monotonic time
+8959.177137727–8959.185450748. Before/after layout matched: 720×1280,
+32 bits per pixel, 2,880-byte stride, zero offsets, and a 4,194,304-byte
+allocation. The [raw capture archive](evidence/p0-physical-linux-20261217/first-physical/fb17-progress.tgz)
+and [index with metadata](evidence/p0-physical-linux-20261217/first-physical/fb17-progress-index.json)
+show that **every pixel byte is zero**, with pixel SHA256
+`0c660f2bd3eff3150dd0040789abe2291613b9af319df870203d4f77a4913a5f`.
+This establishes a working read-only framebuffer capture path, but contains
+no guest text and is not successful display acceptance.
+
+The later host transcript contains guest text read from `/dev/vcs1` and
+reports both `/sys/class/graphics/fb0/state` and `fb1/state` as `1`.
+Terminal text, framebuffer bytes and actual panel illumination are separate
+observations. The state interpretation and any supported resume/unblank
+attempt require their own later result; no such action is asserted here.
+The [VT diagnostic helper](../tools/p0/vt_state.c) has separate
+[source approval](evidence/p0-physical-linux-20261217/first-physical/vt-state-source-review.json)
+and defaults to GET-only queries. Its guarded `--unblank-text` operation is an
+explicit optional action, not part of this sample or capture.
 
 ## Evidence and retained boundaries
 
@@ -637,10 +715,14 @@ alone proves panel illumination or a guest shell.
 | [sample-15.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-15.tgz) | 9,906 | `c2a93e4ad035bf352057922e417df951082fc1d6c45e81567ed4f5dbbcb27ec9` |
 | [first-physical-sample-16.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-16.serial) | 266,288 | `78ac1c49f63bbb2c3adb2ff6244afe6844d61865c84b6f1d552cab30864e5604` |
 | [sample-16.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-16.tgz) | 9,922 | `e1062d6104baa9d31b8101de1c94b29bbfce9a00f1da3f1e6eafa2cdf2591fd4` |
+| [first-physical-sample-17.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-17.serial) | 305,188 | `84a556871dbb1cc6a7affadd67adc84ea27ff6fcb7bac98abf2ce9231b9a7c11` |
+| [sample-17.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-17.tgz) | 9,873 | `5d31b0e98cd9c346a334d907262990c38a09af3c0091d1b3f50b36de89fa10da` |
+| [fb17-progress.tgz](evidence/p0-physical-linux-20261217/first-physical/fb17-progress.tgz) | 4,410 | `b8aeaff270b35633383c172749080b62ae3533019d674ba27dc5c750061d7cc6` |
 
 Captures are cumulative: 02 starts with the exact bytes of 01, and 06 starts
 with the exact bytes of 03; 07 starts with 06, 08 with 07, 09 with 08, 10
-with 09, 11 with 10, 12 with 11, 13 with 12, 14 with 13, 15 with 14, and 16 with 15. The archives
+with 09, 11 with 10, 12 with 11, 13 with 12, 14 with 13, 15 with 14, 16 with 15,
+and 17 with 16. The archives
 preserve individual sample files.
 Do not count earlier samples twice. Original CRLF and terminal control bytes
 are preserved; scoped Git attributes prevent newline conversion. The
@@ -700,7 +782,7 @@ PRs, unmerged at this observation:
   `p0/physical-linux-shell-20261217` → `integration/b130-ubuntu-20261217`,
   stacked on [#1656](https://github.com/Garyu-tt/skrillex/pull/1656).
 
-This report includes evidence through sample 16. Subsequent fixes or physical
+This report includes evidence through sample 17. Subsequent fixes or physical
 results extend it in a separate commit; they must
 not replace these Ubuntu-input observations or promote pending guest-boot
 criteria to success.

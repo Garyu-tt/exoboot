@@ -1,0 +1,25 @@
+{
+  "schema": "exoboot.p0.vt-state-source-review.v1",
+  "source_path": "tools/p0/vt_state.c",
+  "source_bytes": 6478,
+  "source_sha256": "c73b1ed4351df6fedd39491c52b6eae5163016d430966fcd6460a044d47bc371",
+  "reviewer": "sse_continuation independent agent",
+  "scope": "Source review and local syntax compilation only; no physical operation or unblank action performed by this review.",
+  "final_review": "APPROVE_SOURCE_ONLY for exact final hash; no requested changes.",
+  "reviewed_properties": [
+    "GET-only default with O_RDONLY",
+    "Fixed character devices tty1 4:1 and fb0 29:0, O_NOFOLLOW and O_NOCTTY",
+    "Explicit --unblank-text option gates KD_TEXT, TIOCLINUX subcode4 and FBIOBLANK0",
+    "Active VT1 and framebuffer0 mapping rechecked before each action",
+    "Before/after state and attempted-action rc/errno recorded",
+    "Partial action retention and non-atomic sequence stated",
+    "No VT switch, raw device-memory write, permission change or reboot",
+    "Successful ioctls do not prove visible panel pixels"
+  ],
+  "validation": {
+    "command": "cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -fsyntax-only tools/p0/vt_state.c",
+    "exit_code": 0,
+    "physical_execution": false
+  },
+  "source_of_review": "Independent agent source review and final hash approval delivered to root and artifact_recovery."
+}

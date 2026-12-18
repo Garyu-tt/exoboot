@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-18T01:08:23.811501+00:00",
+  "binary_sha256": "21d4270ba0ad2f9013f6aa2fe6b13228d3d1f14549cd35f1d414386e1c542fa8",
+  "binary_bytes": 710608,
+  "gzip_sha256": "455fc1c07f925b78d787d5c2007f2dc5c997d7c1bea6d53fd1d3e4ae92fa9758",
+  "gzip_bytes": 313218,
+  "wire_sha256": "2b6413d93a10438b3e906d4df0928051ffa95a9d94c7d03ac6a571b23341d3ee",
+  "wire_bytes": 417726,
+  "chunks": 102,
+  "header_sha256": "8bdce93f97ecca5c52f7cb1db138032b7df020fe074b0c722a37c1a3c6452914",
+  "receiver_timeout_seconds": 120,
+  "physical_execution": false,
+  "tag": "95a3-fbdev"
+}

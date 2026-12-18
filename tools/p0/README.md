@@ -40,3 +40,31 @@ layout. Pixels can change during the copy. A framebuffer memory capture is
 not an atomic scanout observation or proof of panel illumination. Guest output
 must be tied independently to its captured serial log; host output is not
 evidence of a guest shell or guest `uname` response.
+
+## Fixed tty1/fb0 state query
+
+`vt_state.c` reports `KDGETMODE`, `VT_GETSTATE`, `TIOCGWINSZ` and
+`FBIOGET_CON2FBMAP` as JSON. With no arguments it opens the fixed `/dev/tty1`
+and `/dev/fb0` read-only and performs GET queries only. It checks character
+device identities 4:1 and 29:0, does not follow final symlinks, and does not
+acquire a controlling terminal. Build with the same cross compiler and record
+the source/binary identity as for the capture helper.
+
+```sh
+/run/p0/vt-state
+```
+
+The separate `--unblank-text` option opens those devices read/write and requests
+`KDSETMODE(KD_TEXT)`, `TIOCLINUX` subcode 4, then `FBIOBLANK(0)`. It requires
+successful queries, active VT1, console1 mapped to framebuffer0, and a known
+text/graphics mode. It repeats the checks before each action, requires text
+mode after the first action, and stops on a failed check or ioctl. Before and
+after state, attempted actions, return codes and errno are recorded. The
+checks and changes are sequential, not atomic; successful earlier actions are
+retained if a later one fails.
+
+Read the default query result before deciding whether the explicit option
+fits the observed display problem. The helper does not switch VTs, change
+permissions, map/write framebuffer memory or reboot. Successful query or
+unblank ioctls are not proof of guest execution or visible panel output; use
+separate serial and pixel evidence for those claims.

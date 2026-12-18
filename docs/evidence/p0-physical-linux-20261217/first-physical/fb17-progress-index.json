@@ -1,0 +1,127 @@
+{
+  "archive": "fb17-progress.tgz",
+  "archive_bytes": 4410,
+  "archive_sha256": "b8aeaff270b35633383c172749080b62ae3533019d674ba27dc5c750061d7cc6",
+  "members": [
+    {
+      "name": "fb17-progress.json",
+      "type": "regular",
+      "bytes": 1645,
+      "sha256": "83a8a180dc44d1f0f6e0c0866376b4443404fc558d239c8ac3e6b306048eff96"
+    },
+    {
+      "name": "fb17-progress.pixels.raw",
+      "type": "regular",
+      "bytes": 3686400,
+      "sha256": "0c660f2bd3eff3150dd0040789abe2291613b9af319df870203d4f77a4913a5f"
+    }
+  ],
+  "validation": "Unique relative members; sizes bounded before regular-file reads; no member extracted and no special member opened.",
+  "analysis": {
+    "metadata": {
+      "schema": "exoboot.p0.fbdev-read.v1",
+      "device": "/dev/fb0",
+      "pixels_file": "/run/p0/fb17-progress.pixels.raw",
+      "success": true,
+      "stage": "complete",
+      "errno": 0,
+      "error": "",
+      "fixed_query_ok": true,
+      "variable_query_ok": true,
+      "mmap_read_only_succeeded": true,
+      "layout_rechecked": true,
+      "host_page_size": 4096,
+      "visible_origin_offset": 0,
+      "visible_end_offset": 3686400,
+      "packed_row_bytes": 2880,
+      "expected_pixel_bytes": 3686400,
+      "written_pixel_bytes": 3686400,
+      "monotonic_clock_ok": true,
+      "begin_monotonic": "8959.177137727",
+      "end_monotonic": "8959.185450748",
+      "layout_before": {
+        "id": "tegra_fb",
+        "type": 0,
+        "visual": 2,
+        "smem_len": 4194304,
+        "line_length": 2880,
+        "xres": 720,
+        "yres": 1280,
+        "xres_virtual": 720,
+        "yres_virtual": 1280,
+        "xoffset": 0,
+        "yoffset": 0,
+        "bits_per_pixel": 32,
+        "grayscale": 0,
+        "nonstd": 0,
+        "rotate": 0,
+        "vmode": 0,
+        "red": {
+          "offset": 16,
+          "length": 8,
+          "msb_right": 0
+        },
+        "green": {
+          "offset": 8,
+          "length": 8,
+          "msb_right": 0
+        },
+        "blue": {
+          "offset": 0,
+          "length": 8,
+          "msb_right": 0
+        },
+        "transp": {
+          "offset": 24,
+          "length": 8,
+          "msb_right": 0
+        }
+      },
+      "layout_after": {
+        "id": "tegra_fb",
+        "type": 0,
+        "visual": 2,
+        "smem_len": 4194304,
+        "line_length": 2880,
+        "xres": 720,
+        "yres": 1280,
+        "xres_virtual": 720,
+        "yres_virtual": 1280,
+        "xoffset": 0,
+        "yoffset": 0,
+        "bits_per_pixel": 32,
+        "grayscale": 0,
+        "nonstd": 0,
+        "rotate": 0,
+        "vmode": 0,
+        "red": {
+          "offset": 16,
+          "length": 8,
+          "msb_right": 0
+        },
+        "green": {
+          "offset": 8,
+          "length": 8,
+          "msb_right": 0
+        },
+        "blue": {
+          "offset": 0,
+          "length": 8,
+          "msb_right": 0
+        },
+        "transp": {
+          "offset": 24,
+          "length": 8,
+          "msb_right": 0
+        }
+      },
+      "qualification": "Visible rows copied in memory order without row padding or rotation. Pixels may change during copying; this is not an atomic scanout or proof of panel illumination. No device write, VT change or permission change is performed."
+    },
+    "all_pixel_bytes_zero": true,
+    "nonzero_pixel_bytes": 0,
+    "host_framebuffer_memory_capture_verified": true,
+    "guest_text_in_captured_framebuffer_verified": false,
+    "visible_panel_result_verified": false,
+    "qualification": "Raw memory is entirely zero; host VCS text and serial output are separate evidence, not pixels in this capture."
+  }
+}
