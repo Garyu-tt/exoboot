@@ -11,16 +11,16 @@ scope; it does not convert an old build or diagnostic into physical evidence.
 
 ## Current P0 direction
 
-**Latest physical checkpoint: S19, 18 December.** The same Switch Lite RAM host
-remains in use. Reviewed local Skrillex `5055308` (published metadata variant
-`d882085`, identical tree `38173813`) passes S18's MOVDQU and stops at
-PUNPCKLBW, RIP `0x4189a7`, bytes `660f60c0`. The actual static runner
-is 926,440 bytes, SHA256
-`87513d4499841ec3ca9f8ab84b6f45be55893201bd83924e542a81773fdec1fd`.
-S19 returns raw 3 after 121,354,899 retirements / 29,279 calls, 165.16 seconds.
-It also corrects the discovered C staging-array capacity from ten to sixteen
-bytes for full XMM operands, retaining ten-byte descriptor transfers. Prior
-sample traces remain unchanged observations, not proof of full SSE correctness.
+**Latest physical checkpoint: S20, 18 December.** The same Switch Lite RAM host
+remains in use. Reviewed combined local Skrillex `a11e65a` (published metadata
+variant `88b11671`, identical tree `3a55fd4b`) contains core `e7623b6` plus final
+GPR telemetry. It passes S19's byte-broadcast boundary and stops at MOVDQA,
+RIP `0x47b99f`, bytes `660f6f05096f1200`. The actual static runner is 926,640
+bytes, SHA256 `8eabe7ded1f9225c45d5507dc7e9efcc8540ec4a436484730e6509f161d5b094`.
+S20 returns raw 3 after 121,356,773 retirements / 29,283 calls, 164.23 seconds.
+All 16 final GPRs are now captured in runner.log. The sixteen-byte staging
+capacity correction from S19 is retained; descriptor transfers stay ten bytes.
+Prior sample traces remain unchanged observations, not proof of full SSE correctness.
 Guest serial remains identical through `Run /init as init process`; init-body,
 guest input/response and displayed `uname` remain unverified. After an initial
 all-zero framebuffer capture, root changed fb0/state from `1` to `0` and
@@ -30,7 +30,7 @@ contains readable guest kernel text through `Run /init as init process`, with
 the first corrupted serial export is preserved as a failed transfer. This is
 S17 output captured before S18, not a new guest boot or init-body result.
 The guarded VT helper has source approval and was not needed for this action.
-Continue from the observed PUNPCKLBW/PUNPCKLWD/PSHUFD sequence and current RAM
+Continue from the observed aligned MOVDQA memory load and current RAM
 host, without rerunning
 earlier samples or deploying the pending v2 host image merely for transport.
 Exact evidence and commit mapping are in the [P0 report](docs/P0-PHYSICAL-LINUX-20261217.md).

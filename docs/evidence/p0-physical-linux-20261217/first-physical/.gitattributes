@@ -54,3 +54,6 @@ pointer18-*.txt -text -whitespace
 launch19.sh -text -whitespace
 movdqu19-*.log -text -whitespace
 movdqu19-*.txt -text -whitespace
+launch20.sh -text -whitespace
+memset20-*.log -text -whitespace
+memset20-*.txt -text -whitespace

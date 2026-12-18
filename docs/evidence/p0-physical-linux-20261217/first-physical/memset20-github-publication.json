@@ -1,0 +1,206 @@
+{
+  "schema": "skrillex.p0.github-publication.v1",
+  "repository": "Garyu-tt/skrillex",
+  "branch": "p0/physical-linux-shell-20261217",
+  "pull_request": "https://github.com/Garyu-tt/skrillex/pull/1668",
+  "local_sha": "a11e65a796d6bb9cdf03314fb021ef196047ebff",
+  "remote_sha": "88b11671c3a8325f2c3090adef32970ba4ecf385",
+  "tree": "3a55fd4b63dd731daa59743aa969929bb1d3b68f",
+  "publication_method": "GitHub Git Data API; exact blob and full-tree verification; core then telemetry commits preserved in order",
+  "local_commits": [
+    {
+      "local_sha": "e7623b604602bcb67b2d10eb7779ef5e998bdc6a",
+      "remote_sha": "9cc20b20a062056dcccde6d4183994cb49cd0173",
+      "tree": "b0794faf44f6355c5a70f8957d5f3bd852a28442",
+      "local_parent": "50553085575da5f8faff2bdaec6d87030d1ad785",
+      "remote_parent": "d882085821e269f95e8960560a6faedeacc951d4",
+      "parent_tree": "38173813966b4590f5e66698d4a90f65278c751b",
+      "local_author": {
+        "name": "Codex",
+        "unix_seconds": 1797557893,
+        "utc_offset": "+0200"
+      },
+      "local_committer": {
+        "name": "Codex",
+        "unix_seconds": 1797557893,
+        "utc_offset": "+0200"
+      },
+      "remote_author": {
+        "name": "Garyu-tt",
+        "date": "2026-12-18T01:39:46Z"
+      },
+      "remote_committer": {
+        "name": "Garyu-tt",
+        "date": "2026-12-18T01:39:46Z"
+      },
+      "commit_url": "https://github.com/Garyu-tt/skrillex/commit/9cc20b20a062056dcccde6d4183994cb49cd0173",
+      "exact_tree_verified": true,
+      "parent_tree_equivalence_verified": true,
+      "files": [
+        {
+          "path": "docs/evidence/p0-physical-linux-shell-20261217/s19-memset/README.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "39a80b7a39dce6b94ea26c9701f4db24c2406788",
+          "bytes": 5125,
+          "sha256": "6f0b6d6fe9c039ab91d2a196b1fbd4454c0e62da6b7b539de81a5c5e07c582f1"
+        },
+        {
+          "path": "docs/evidence/p0-physical-linux-shell-20261217/s19-memset/candidate.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0c93b0bb0579e70f14bb8a6469f70d470fb95f6c",
+          "bytes": 1131,
+          "sha256": "16861dbcbb257ce4079668482ff9b0e9d3b3f2b7e5d91f882f27f02215256d5a"
+        },
+        {
+          "path": "docs/evidence/p0-physical-linux-shell-20261217/s19-memset/candidate.log",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "4fd2208a9de314a9be2a30b568b49eae5bb247a8",
+          "bytes": 299,
+          "sha256": "3a2f52b4254d5aae35c7b97366b8ca56d12443daa311cc3fdf18ebc1e3b5aeb3"
+        },
+        {
+          "path": "docs/evidence/p0-physical-linux-shell-20261217/s19-memset/old-negative.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "f43c86de37e447b6700be5f161a37ddab6117cb0",
+          "bytes": 2636,
+          "sha256": "b717a8bd4d06a7e64245b1db99cb9d4688061c222c35102ab1f4c20f5270e598"
+        },
+        {
+          "path": "docs/evidence/p0-physical-linux-shell-20261217/s19-memset/old-negative.log",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "320762d12c9c776f89890a7110d7c0073a354a27",
+          "bytes": 262,
+          "sha256": "71cbbe15e23da01c01a4d9175369ae6494d207eeac6ca9886f1566d476eca043"
+        },
+        {
+          "path": "docs/evidence/p0-physical-linux-shell-20261217/s19-memset/pinned-busybox-neighbors.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "c6196f82e21fb07bc2508cb9ff2cb0d6ad3f57f5",
+          "bytes": 5954,
+          "sha256": "dab4d318eb6f5f920195691993a1b807ff2958128fcafe34f26ee6c41a7a53cd"
+        },
+        {
+          "path": "include/skrillex/x64_interrupt.h",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "dbe6335c0fbf34f812216540930bf859abb17204",
+          "bytes": 13161,
+          "sha256": "9c9af326fc0b9d65ae4715d26aabcc7e0bf2069f6af99eac86246c187c4c5165"
+        },
+        {
+          "path": "source/x64_interrupt.c",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a93e3d89505cefb0bb4987a20129ca7b13ed0bb8",
+          "bytes": 35554,
+          "sha256": "16cfef1fd1cb3d40232fefff9e5bc624a670461148914c6498b9e23e5dafbe43"
+        },
+        {
+          "path": "source/x64_lift.c",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d8d4234191fceb8df61250245dbaf1ec07f516f2",
+          "bytes": 127556,
+          "sha256": "ac346338bb75f538a03df6ee9fe169aee53e36650a837e0647caf692f6d54f41"
+        },
+        {
+          "path": "source/x64_lift_internal.h",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "aac49d3612f879e0b7c93a23773bb1221e43bf3a",
+          "bytes": 4751,
+          "sha256": "142d63f47d10fcf1139be69e9af519b756cf82dbb012894df11f4a19d87e0fb3"
+        },
+        {
+          "path": "source/x64_run.c",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3345d31e07793b622e3c21bf59205f85319e8ae4",
+          "bytes": 153856,
+          "sha256": "639583cb0e34d0311cc47a8fa68f638f7cd33abe314d25930f80fab6bc0a15b6"
+        },
+        {
+          "path": "tests/x64_system_sse_move_regression.c",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "f6e5f1e0f86391a89efef581a07f8fa4708cdb41",
+          "bytes": 48324,
+          "sha256": "847352d23337ef6a3a3a8f8bfe18e3a0677347b1efaf25245d323a07351f3fb0"
+        }
+      ]
+    },
+    {
+      "local_sha": "a11e65a796d6bb9cdf03314fb021ef196047ebff",
+      "remote_sha": "88b11671c3a8325f2c3090adef32970ba4ecf385",
+      "tree": "3a55fd4b63dd731daa59743aa969929bb1d3b68f",
+      "local_parent": "e7623b604602bcb67b2d10eb7779ef5e998bdc6a",
+      "remote_parent": "9cc20b20a062056dcccde6d4183994cb49cd0173",
+      "parent_tree": "b0794faf44f6355c5a70f8957d5f3bd852a28442",
+      "local_author": {
+        "name": "Codex",
+        "unix_seconds": 1797557571,
+        "utc_offset": "+0200"
+      },
+      "local_committer": {
+        "name": "Codex",
+        "unix_seconds": 1797557916,
+        "utc_offset": "+0200"
+      },
+      "remote_author": {
+        "name": "Garyu-tt",
+        "date": "2026-12-18T01:39:57Z"
+      },
+      "remote_committer": {
+        "name": "Garyu-tt",
+        "date": "2026-12-18T01:39:57Z"
+      },
+      "commit_url": "https://github.com/Garyu-tt/skrillex/commit/88b11671c3a8325f2c3090adef32970ba4ecf385",
+      "exact_tree_verified": true,
+      "parent_tree_equivalence_verified": true,
+      "files": [
+        {
+          "path": "tools/linux/replay.c",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b0d128ec9d4cac12119ec6711c5f777087b9671a",
+          "bytes": 17980,
+          "sha256": "a7e9dd747b41338ce5a0cefc4a5aee6371e39aa10ec3cd15245f16a5c73e8568"
+        }
+      ]
+    }
+  ],
+  "metadata_qualification": "Connector does not expose original author/committer timestamps. Remote commit metadata and parent commit IDs differ; every local checkpoint tree and blob is identical. Local worktrees and commits were not rewritten. The combined local source remains the native runtime build provenance.",
+  "ref_update": {
+    "expected_sha": "d882085821e269f95e8960560a6faedeacc951d4",
+    "force": false,
+    "new_sha": "88b11671c3a8325f2c3090adef32970ba4ecf385",
+    "result": {
+      "success": true
+    },
+    "readback_ref": "refs/heads/p0/physical-linux-shell-20261217",
+    "readback_ref_sha": "88b11671c3a8325f2c3090adef32970ba4ecf385",
+    "readback_pr_head_sha": "88b11671c3a8325f2c3090adef32970ba4ecf385",
+    "readback_pr_commits": 19
+  },
+  "unique_uploaded_blob_count": 13,
+  "physical_execution_claim": false,
+  "review": {
+    "core_approved": true,
+    "focused_test_sha256": "847352d23337ef6a3a3a8f8bfe18e3a0677347b1efaf25245d323a07351f3fb0",
+    "old_baseline_sha": "50553085575da5f8faff2bdaec6d87030d1ad785",
+    "old_negative_status": "unsupported guest instruction at 0x4189a7 before retirement",
+    "baseline_source_header_files_verified": 81,
+    "exact_pinned_routine_bytes": 345,
+    "memset_test_cases": 324,
+    "diagnostic_and_default_host_binaries_passed": true,
+    "telemetry_approved_source": "7228ca0d3c14ebb43fe1c85c8076b2758266a2df",
+    "telemetry_file_byte_identity_verified": true
+  },
+  "other_branches_modified": false
+}

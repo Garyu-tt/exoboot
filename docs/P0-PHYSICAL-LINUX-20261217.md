@@ -5,9 +5,9 @@
 The physical Nintendo Switch Lite has booted the recovered **ARM64 Linux
 4.9.140-l4t** RAM host through the existing Exoboot/L4T launch path. Its USB ACM
 host shell answered commands, verified the packaged inputs, and ran the actual
-Skrillex on AArch64 against an x86-64 Linux guest. Nineteen bounded physical samples
+Skrillex on AArch64 against an x86-64 Linux guest. Twenty bounded physical samples
 are preserved, including a preconfigured 600-second native timeout, three
-supported-runner comparisons, and thirteen minimal-kernel diagnostics. The
+supported-runner comparisons, and fourteen minimal-kernel diagnostics. The
 second reached 8,000,000 retired guest
 instructions and emitted the guest kernel message
 `KASLR disabled: 'nokaslr' on cmdline.`
@@ -19,8 +19,8 @@ x86-64 guest shell remain unverified.**
 separate bare-metal receiver or clear its memory, DMA, CPU/reset, and launch
 admission requirements.
 
-Latest sample 19 passes the prior MOVDQU boundary with corrected staging
-capacity and stops at PUNPCKLBW in BusyBox startup. Separately, resuming the
+Latest sample 20 passes the prior byte-broadcast sequence and stops at a
+MOVDQA memory load in BusyBox startup. Separately, resuming the
 physical host's
 framebuffer produces readable pixels containing actual S17 guest kernel text
 through `Run /init as init process`. These are distinct advances; neither
@@ -157,7 +157,7 @@ to reduce diagnostic cold-start cost; sample 07 records its distinct result belo
 The Ubuntu kernel identified by `fc6f2a37...` remains the unchanged primary
 compatibility target and has not completed boot.
 
-## Minimal-kernel diagnostics, samples 07–19
+## Minimal-kernel diagnostics, samples 07–20
 
 Sample 07 uses a separately built **Debian Linux 6.12.117-1** diagnostic kernel,
 1,168,384 bytes, SHA256
@@ -855,6 +855,61 @@ extracting the recorded directory or input FIFO. The cumulative capture is
 an exact extension of S18. The next focused task is the observed byte-broadcast
 sequence, followed by another bounded physical attempt on the same RAM host.
 
+### Sample 20: byte broadcast passed, then MOVDQA, with final registers
+
+Two reviewed source changes precede this physical run. The core change
+`e7623b604602bcb67b2d10eb7779ef5e998bdc6a` adds the observed byte/word unpack
+and dword shuffle, plus neighboring reverse MOVQ-to-GPR and aligned MOVAPS
+store paths in the pinned routine. The following telemetry commit
+`a11e65a796d6bb9cdf03314fb021ef196047ebff` adds all 16 final architectural
+registers to diagnostic stderr when the stop is not a runner accounting fault.
+It changes `tools/linux/replay.c`; the dump belongs to `runner.log`.
+
+The [publication receipt](evidence/p0-physical-linux-20261217/first-physical/memset20-github-publication.json)
+keeps both source steps and their complete trees distinct:
+
+| Source step | Local commit | Published metadata variant | Identical tree |
+|---|---|---|---|
+| Core instruction support | `e7623b60` | [`9cc20b20`](https://github.com/Garyu-tt/skrillex/commit/9cc20b20a062056dcccde6d4183994cb49cd0173) | `b0794faf44f6355c5a70f8957d5f3bd852a28442` |
+| Combined core and telemetry | `a11e65a7` | [`88b11671`](https://github.com/Garyu-tt/skrillex/commit/88b11671c3a8325f2c3090adef32970ba4ecf385) | `3a55fd4b63dd731daa59743aa969929bb1d3b68f` |
+
+The actual [build receipt](evidence/p0-physical-linux-20261217/first-physical/memset20-build-receipt.json)
+is for the combined local commit `a11e65a7`, not the core commit alone. Its
+static AArch64 executable is 926,640 bytes, SHA256
+`8eabe7ded1f9225c45d5507dc7e9efcc8540ec4a436484730e6509f161d5b094`.
+The [transfer manifest](evidence/p0-physical-linux-20261217/first-physical/memset20-transfer-manifest.json),
+launcher digest and physical driver hash checks bind that executable to S20.
+The [CI receipt](evidence/p0-physical-linux-20261217/first-physical/memset20-github-ci.json)
+records three successful workflow runs on the published combined head.
+
+| Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
+|---|---:|---:|---:|---|---|
+| 20, byte broadcast plus final-register telemetry | 121,356,773 | 29,283 | 13,434,112 | 10829.24 → 10993.47 s (164.23 s) | Raw `3`; unsupported MOVDQA at RIP `0x47b99f` |
+
+The run passes the preceding boundary and advances 1,874 retired instructions,
+four calls and 803 native syncs beyond S19. The captured bytes
+`660f6f05096f12004889d048c1e004` begin with the eight-byte
+`MOVDQA xmm0,xmmword [RIP+0x126f09]`. The saved runner memory field
+`0x5ee608` is separate and is not asserted to be this operand address.
+Four `guest-gpr` lines record all 16 registers, including RAX `0`,
+RCX `0x5eee70`, RDI `0x5edfe0` and RSP `0x7ffe16955f00`; the complete
+values are retained in the raw log and machine-readable summary.
+
+The kernel, initramfs, profile16, FIFO and limits remain unchanged. The guest
+UART log remains the same 5,269 bytes and SHA256
+`dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d`,
+ending at `Run /init as init process`. Final-register telemetry is diagnostic
+output, not additional guest serial text or proof of the init-script body.
+There is still no init-body marker, guest prompt, interactive command/response
+or `uname -m` response, and no new framebuffer image is attributed to S20.
+
+The [sample archive](evidence/p0-physical-linux-20261217/first-physical/sample-20.tgz),
+[member index](evidence/p0-physical-linux-20261217/first-physical/sample-20-index.json)
+and [launcher](evidence/p0-physical-linux-20261217/first-physical/launch20.sh)
+preserve the actual run; the FIFO remains metadata only. The cumulative
+capture extends S19 byte for byte. Continue with the aligned MOVDQA-load
+boundary on the same physical RAM host.
+
 ## Evidence and retained boundaries
 
 | Raw record | Bytes | SHA256 |
@@ -894,11 +949,13 @@ sequence, followed by another bounded physical attempt on the same RAM host.
 | [sample-18.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-18.tgz) | 9,835 | `4e4db5375c8861400293430d4a0aadd1ef51e6510c2202b78b5d1bdb24860c36` |
 | [first-physical-sample-19.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-19.serial) | 481,328 | `c681139074d9f485d5ff243c9be34697c68ba29a99b89c054bc500bb1dffc6ca` |
 | [sample-19.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-19.tgz) | 9,846 | `480dc987a77d5f41e1b302a9914304c66ad755b626e4db0524f83d5de91475c4` |
+| [first-physical-sample-20.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-20.serial) | 506,007 | `3311b48659ca0465bb6970dd7ed5c07cb920f34cb0d1ecbc593327652444f1e4` |
+| [sample-20.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-20.tgz) | 9,937 | `f1567006fac20ef0bd4cc9ce35bf5f918e9b1f73fc4727b6b417438b6b92844b` |
 
 Captures are cumulative: 02 starts with the exact bytes of 01, and 06 starts
 with the exact bytes of 03; 07 starts with 06, 08 with 07, 09 with 08, 10
 with 09, 11 with 10, 12 with 11, 13 with 12, 14 with 13, 15 with 14, 16 with 15,
-17 with 16, 18 with 17, and 19 with 18. The archives
+17 with 16, 18 with 17, 19 with 18, and 20 with 19. The archives
 preserve individual sample files.
 Do not count earlier samples twice. Original CRLF and terminal control bytes
 are preserved; scoped Git attributes prevent newline conversion. The
@@ -976,7 +1033,15 @@ queued. `complete_collection` describes the inventory coverage, not completion
 of all workflows; `all_success` is false. This is a fixed observation of that
 published head and does not qualify a new firmware deployment or guest boot.
 
-This report includes evidence through sample 19. Subsequent fixes or physical
+The later [S19 publication receipt](evidence/p0-physical-linux-20261217/first-physical/exoboot-s19-github-publication.json)
+maps local Exoboot `d84523df915d174f24bd1ce4aab9633929f5dc65` to published
+[`0169a68f3649881db77208a4a2fa7387caffb499`](https://github.com/Garyu-tt/exoboot/commit/0169a68f3649881db77208a4a2fa7387caffb499),
+with identical tree `73ebbf96aa9aff2472b843323bb2451051ec63f0` and equivalent
+parent trees. It records a fresh expected-`644cce27` no-force update and
+direct-ref/PR readbacks. No new CI completion snapshot is asserted for that
+head; the 140-run observation above stays attached to `644cce27`.
+
+This report includes evidence through sample 20. Subsequent fixes or physical
 results extend it in a separate commit; they must
 not replace these Ubuntu-input observations or promote pending guest-boot
 criteria to success.
