@@ -1,0 +1,6 @@
+Prefix: 2-byte hits, tail independence, A-bit reset, code mutation, PTE remap and NX PASS
+Prefix: warm executable PTE alias revalidates ADD-to-AND A-bit mutation PASS
+Prefix: consumed versus speculative cross-page NX/non-present faults PASS
+Prefix: MEMORY_BOUNDARY, UNSUPPORTED and INPUT_END keep complete-window revalidation PASS
+Prefix: reduced instruction budget and interrupt shadow match Reference PASS
+Fixed native cache prefix revalidation PASS

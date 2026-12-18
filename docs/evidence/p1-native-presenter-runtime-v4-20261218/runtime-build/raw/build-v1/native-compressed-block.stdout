@@ -1,0 +1,2 @@
+AMD64 -> USIR -> indexed Zstd/COW virtio-blk, split ranges, RO, FLUSH, reopen and PIC: PASS
+AMD64 -> AArch64 -> indexed Zstd/COW virtio-blk, split ranges, RO, FLUSH, reopen and PIC: PASS

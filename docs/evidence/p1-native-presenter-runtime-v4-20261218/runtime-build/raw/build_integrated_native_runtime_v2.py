@@ -1,0 +1,386 @@
+#!/usr/bin/env python3
+"""Private ARM64 v2 builder. Qualification is default; packaging is explicit.
+No device access or whole-guest boot. Supply an already frozen source checkout.
+"""
+from pathlib import Path, PurePosixPath
+import argparse,base64,gzip,hashlib,io,json,os,resource,shutil,struct,subprocess,sys,tarfile,tempfile
+resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+sys.dont_write_bytecode=True
+from native_source_archive import unpack_native_source
+for variable in ['QEMU_LOG','QEMU_STRACE','LD_PRELOAD','LD_AUDIT']:
+ os.environ.pop(variable,None)
+B=Path('/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0')
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--source',required=True,type=Path)
+parser.add_argument('--commit',required=True)
+parser.add_argument('--tree',required=True)
+parser.add_argument('--source-bundle',required=True,type=Path)
+parser.add_argument('--source-bundle-sha256',required=True)
+parser.add_argument('--native-source-archive',type=Path,
+ help='explicit immutable Exoboot native-source export; otherwise retain the original sealed archive')
+parser.add_argument('--native-source-sha256',
+ help='required with --native-source-archive; pin all exported native source bytes')
+parser.add_argument('--output-dir',required=True,type=Path)
+parser.add_argument('--compressed-base',type=Path,
+ help='optional pinned immutable image for full host-reader byte verification')
+parser.add_argument('--compressed-original-sha256',
+ help='independently known original guest-image digest; required with --compressed-base')
+parser.add_argument('--package',action='store_true',help='create final addon only after all gates pass')
+args=parser.parse_args()
+if bool(args.native_source_archive)!=bool(args.native_source_sha256):
+ parser.error('--native-source-archive and --native-source-sha256 must be supplied together')
+if args.native_source_sha256 and (len(args.native_source_sha256)!=64 or
+ any(c not in '0123456789abcdef' for c in args.native_source_sha256)):
+ parser.error('the native-source digest must be 64 lowercase hexadecimal characters')
+if bool(args.compressed_base)!=bool(args.compressed_original_sha256):
+ parser.error('--compressed-base and --compressed-original-sha256 must be supplied together')
+if args.compressed_original_sha256 and (len(args.compressed_original_sha256)!=64 or
+ any(c not in '0123456789abcdef' for c in args.compressed_original_sha256)):
+ parser.error('the original digest must be 64 lowercase hexadecimal characters')
+S=args.source.resolve();O=args.output_dir.resolve();O.mkdir(exist_ok=False)
+M=O/'make'
+SOURCE_BUNDLE=args.source_bundle.resolve()
+NATIVE_SOURCE_B64=B/'p1-integrated-runtime-20261218-v1/native-source.b64'
+COMMIT=args.commit;TREE=args.tree
+assert len(COMMIT)==40 and len(TREE)==40
+assert (S/'tools/linux/replay_rng_seed.c').is_file()
+assert 'REPLAY_RNG_SEED' in (S/'Makefile').read_text()
+assert (S/'tools/linux/replay_compressed_disk.c').is_file()
+assert (S/'tools/linux/replay_code_fingerprint.h').is_file()
+assert 'REPLAY_COMPRESSED_BLOCK' in (S/'Makefile').read_text()
+E=B/'p1-host-egl-probe-20261218-v1/build-v2'
+V=B/'p1-host-virgl-probe-20261218-v1/build-v1'
+N=B/'p1-native-egloutput-probe-20261218-v5'
+D=B/'p1-integrated-deps-20261218-v2'
+Z=B/'p1-host-zstd-20261218-v1/build-v2'
+A=B/'p1-integrated-atomic-20261218-v1'
+CC=Path('/usr/bin/aarch64-linux-gnu-gcc')
+def sha(b):return hashlib.sha256(b).hexdigest()
+def file_sha(path):
+ digest=hashlib.sha256()
+ with path.open('rb') as stream:
+  for block in iter(lambda:stream.read(1024*1024),b''):digest.update(block)
+ return digest.hexdigest()
+def git(repo,*args):return subprocess.check_output(['git','-C',str(repo),*args],text=True).strip()
+def save(name,data): (O/name).write_text(json.dumps(data,indent=2)+'\n')
+assert git(S,'rev-parse','HEAD')==COMMIT and git(S,'rev-parse','HEAD^{tree}')==TREE
+assert not git(S,'status','--porcelain')
+assert sha(CC.read_bytes())=='50d0961827e521a7c06d7794d4b15282559a117d365a149aaca5726917ab1603'
+donor=B/'p1-integrated-runtime-20261218-v1/source'
+assert S!=donor.resolve()
+assert sha(SOURCE_BUNDLE.read_bytes())==args.source_bundle_sha256
+assert any(line.split()[0]==COMMIT for line in subprocess.check_output(['git','bundle','list-heads',str(SOURCE_BUNDLE)],text=True).splitlines())
+donor_before=[git(donor,'rev-parse','HEAD'),git(donor,'status','--porcelain')]
+commands=[]
+def run(name,args,expected=0,cwd=S,timeout=180,env=None):
+ argv=[str(a) for a in args]
+ r=subprocess.run(argv,cwd=cwd,env=env,capture_output=True,timeout=timeout)
+ (O/(name+'.stdout')).write_bytes(r.stdout);(O/(name+'.stderr')).write_bytes(r.stderr)
+ commands.append({'name':name,'argv':argv,'cwd':str(cwd),'exit_code':r.returncode,'stdout_sha256':sha(r.stdout),'stderr_sha256':sha(r.stderr)})
+ save('commands.json',commands);print(json.dumps({'name':name,'exit_code':r.returncode}),flush=True)
+ if r.returncode!=expected:raise RuntimeError(name+' unexpected status '+str(r.returncode)+': '+r.stderr[-1500:].decode(errors='replace'))
+ return r
+for folder,digest in [(E/'runtime','291a18b933acdbf02c42d598e1116c8f2f7517a5ea991c2b887efe6048850c9d'),(V/'runtime','b3a19ac28524ccdde20dd3fbfa3cc38fdc159139179967923ae0306074ba1f87'),(N/'runtime','4a36afbdaf83a83a0b36783b3e626707eaf26a63aa6e5770f8824a5be01e9057')]:
+ m=folder/'MANIFEST.json';assert sha(m.read_bytes())==digest
+ for item in json.loads(m.read_text())['files']:assert sha((folder/item['path']).read_bytes())==item['sha256']
+deps=json.loads((D/'receipt.json').read_text())
+atomic=json.loads((A/'receipt.json').read_text())
+deps['net_libraries'].append(atomic['library'])
+for item in deps['net_libraries']:assert sha(Path(item['path']).read_bytes())==item['sha256']
+evdev=Path(deps['libevdev']['archive']);assert sha(evdev.read_bytes())==deps['libevdev']['sha256']
+assert sha((Z/'lib/libzstd.a').read_bytes())=='64ee462b5101d7aa1f74b4061316c8771989f4a9d5ce0181942ad762ef9bef6f'
+def unpack(data,digest,directory):
+ assert sha(data)==digest;directory.mkdir()
+ with tarfile.open(fileobj=io.BytesIO(data),mode='r:gz') as t:
+  for m in t:
+   p=PurePosixPath(m.name)
+   assert m.isfile() and not p.is_absolute() and '..' not in p.parts
+   q=directory/Path(*p.parts);q.parent.mkdir(parents=True,exist_ok=True);q.open('xb').write(t.extractfile(m).read())
+if args.native_source_archive:
+ native_data=args.native_source_archive.read_bytes();native_digest=args.native_source_sha256
+ native_source_mode='explicit-archive'
+else:
+ native_data=base64.b64decode(NATIVE_SOURCE_B64.read_bytes())
+ native_digest='670a78a4eb07ffb3c861e49c3364bff4a3752eeaa5f5c99e0f426efdabed9b19'
+ native_source_mode='legacy-default'
+X=O/'native-source'
+xmanifest=unpack_native_source(native_data,native_digest,X,allow_legacy=not args.native_source_archive)
+if not args.native_source_archive:
+ assert xmanifest['commit']=='9d8d0e68abaf08244226405255348e5a50bc61e0'
+save('native-source-selection.json',{'mode':native_source_mode,'archive_sha256':native_digest,
+ 'commit':xmanifest['commit'],'tree':xmanifest['tree'],'files':xmanifest['files']})
+nv=O/'nvgldemo';drm=O/'drm-headers'
+unpack((N/'runtime/nvgldemo-mit-sources-v1.tgz').read_bytes(),'81c82e4d4ccdbeb6fbe83cf0a4450dfcca7517e09205746a6c3004abc5b13746',nv)
+unpack((N/'runtime/libdrm-headers-only-v1.tgz').read_bytes(),'81be549120f3b470e7a46a91065387c746f9f726c3647e8fdf6eb82fd36a3fff',drm)
+pkg=E.parent/'packages/libgles-dev_1.4.0-1_arm64.deb'
+assert sha(pkg.read_bytes())=='eff08d1b443dd36d30b908d0122c8085319445d190040db1ff50eb244a28fb3a'
+gles=O/'gles-headers';gles.mkdir()
+proc=subprocess.Popen(['dpkg-deb','--fsys-tarfile',str(pkg)],stdout=subprocess.PIPE)
+with tarfile.open(fileobj=proc.stdout,mode='r|') as t:
+ for m in t:
+  n=m.name.removeprefix('./')
+  if m.isfile() and n.startswith(('usr/include/GLES2/','usr/include/GLES3/')) and n.endswith('.h'):
+   q=gles/Path(n).relative_to('usr/include');q.parent.mkdir(parents=True,exist_ok=True);q.write_bytes(t.extractfile(m).read())
+assert proc.wait()==0
+U=next((V/'source').glob('virglrenderer-*'))
+includes=[V/'dependencies/usr/include',E/'include',U/'src',V/'build/src',S/'include',S/'tools/virgl',S/'tools/linux',X]
+netlib=D/'net-lib'
+libpaths=[netlib,Path(atomic['library']['path']).parent,V/'runtime/lib',E/'runtime/lib']
+linkpaths=['-Wl,-rpath-link,'+str(p) for p in libpaths]
+virgllibs=[V/'runtime/lib/libvirglrenderer.so.1',V/'runtime/lib/libepoxy.so.0',E/'runtime/lib/libEGL.so.1',E/'runtime/lib/libGLESv2.so.2']+linkpaths+['-ldl','-lm']
+slirplibs=[netlib/'libslirp.so.0']+linkpaths
+common=['make','-j2','BUILD_DIR='+str(M),'CROSS_CC='+str(CC),'CC='+str(CC),'CFLAGS=-O2 -mcpu=cortex-a57 -mno-outline-atomics',
+ 'VIRGL_CPPFLAGS='+' '.join('-I'+str(p) for p in includes),'VIRGL_LDLIBS='+' '.join(str(p) for p in virgllibs),
+ 'SLIRP_CFLAGS=-I'+deps['slirp_headers'],'SLIRP_LIBS='+' '.join(str(p) for p in slirplibs),
+ 'LIBEVDEV_CFLAGS=-I'+deps['libevdev']['root'],'LIBEVDEV_LIBS='+str(evdev)+' -lm',
+ 'ZSTD_CFLAGS=-I'+str(Z/'include'),'ZSTD_LIBS='+str(Z/'lib/libzstd.a')]
+run('compiler-identity',[CC,'--version'])
+# Fresh controls on this exact source. No old source's test result is relabeled.
+controls=['x64-system-sse-move','x64-system-sse-move-default','x64-cet-disabled','replay-input',
+          'linux-kernel-elf','virtio-mmio-endpoint','virtio-input','virtio-gpu',
+          'replay-rng-seed','replay-stats','linux-replay-code-fingerprint']
+run('build-native-controls',common+[M/'aarch64'/name for name in controls],timeout=360)
+for name in controls:
+ run('native-'+name,['qemu-aarch64','-cpu','cortex-a57',M/'aarch64'/name],timeout=120)
+# Qualify the exact direct-cache prefix/A-bit-alias path used by this runtime.
+# No two-way define is added: the preserved v2 build is direct-mapped.
+prefix=M/'native-cache-prefix'
+prefix_sources=['source/usir.c','source/block_cache.c','source/x64_lift.c','source/x64_run.c',
+ 'source/machine.c','source/x64_mmu.c','source/x64_lapic.c','source/x64_interrupt.c',
+ 'source/x64_syscall.c','source/x64_cpuid.c','source/aarch64_emit.c','source/native_code.c']
+run('build-native-cache-prefix',[CC,'-Iinclude','-Isource','-O2','-std=c11',
+ '-Wall','-Wextra','-Werror','-Wpedantic','-mcpu=cortex-a57','-mno-outline-atomics',
+ '-mgeneral-regs-only','-mstrict-align','-D_GNU_SOURCE','-include',
+ 'tests/x64_native_fixed_cache_config.h','-ffreestanding','-fno-builtin',
+ '-ffunction-sections','-fdata-sections','-static','-pthread','-Wl,--gc-sections',
+ '-Wl,--wrap=skr_machine_ram_span','tests/x64_native_fixed_cache_prefix.c',
+ 'tests/x64_native_fixed_cache_arena.c']+prefix_sources+['-o',prefix],timeout=180)
+run('native-cache-prefix',['qemu-aarch64','-cpu','cortex-a57',prefix],timeout=60)
+block_controls=O/'block-controls'
+run('build-native-compressed-block',common+['BUILD_DIR='+str(block_controls),'LDFLAGS=-static',
+ block_controls/'replay-compressed-disk'],timeout=180)
+run('native-compressed-block',['python3','-B',S/'tests/replay_compressed_disk.py',
+ '--','qemu-aarch64','-cpu','cortex-a57',block_controls/'replay-compressed-disk'],timeout=120)
+# The independently encoded malformed frames and injected I/O controls consume
+# the final source through its public C API; the runtime gets no test hooks.
+host_controls=O/'host-controls'
+run('build-host-compressed-controls',['make','-j2','BUILD_DIR='+str(host_controls),
+ host_controls/'libcompressed-independent.so',host_controls/'verify-compressed-disk'],timeout=120)
+# These fixtures create FIFOs and Unix symlinks. Use the Linux filesystem even
+# when the durable build output lives on WSL's /mnt/c (which cannot create FIFOs).
+negative_root=Path(tempfile.mkdtemp(prefix='skr-compressed-negative-',dir='/tmp'))
+negative_cases=negative_root/'cases'
+save('compressed-negative-location.json',{'artifacts':str(negative_cases),'filesystem':'Linux /tmp'})
+run('host-compressed-independent',['python3','-B',S/'tests/replay_compressed_disk_independent.py',
+ '--library',host_controls/'libcompressed-independent.so','--artifacts',negative_cases,
+ '--source-root',S],timeout=120)
+shutil.copyfile(negative_cases/'result.json',O/'compressed-negative-result.json')
+shutil.rmtree(negative_root)  # Only this newly created, successful test's files.
+artifact_verification=None
+if args.compressed_base:
+ base=args.compressed_base.resolve()
+ identity=lambda value:(value.st_dev,value.st_ino,value.st_size,value.st_mtime_ns,value.st_ctime_ns)
+ base_before=identity(base.stat())
+ checked=run('host-compressed-original-byte-digest',[host_controls/'verify-compressed-disk',
+  base,args.compressed_original_sha256],timeout=180)
+ artifact_verification=json.loads(checked.stdout)
+ assert artifact_verification['all_guest_bytes_verified'] is True
+ artifact_verification['container_sha256']=file_sha(base)
+ assert identity(base.stat())==base_before
+net_controls=M/'net-controls'
+run('build-native-net-controls',common+['BUILD_DIR='+str(net_controls),net_controls/'replay-net',net_controls/'replay-net-sigpipe'],timeout=240)
+qemu=['qemu-aarch64','-cpu','cortex-a57',E/'runtime/lib/ld-linux-aarch64.so.1','--inhibit-cache','--library-path',':'.join(str(p) for p in libpaths)]
+for name in ['replay-net','replay-net-sigpipe']:
+ run('native-'+name,qemu+[net_controls/name],timeout=120)
+obj=O/'objects';obj.mkdir()
+compat=O/'native-drm-headers-compat.h';compat.write_text('#include <xf86drmMode.h>\n#undef bool\n#undef true\n#undef false\n')
+flags=[CC,'-std=gnu11','-O2','-mcpu=cortex-a57','-mno-outline-atomics','-Wall','-Wextra','-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1','-DGL_GLEXT_PROTOTYPES=1','-DEGL_EGLEXT_PROTOTYPES=1','-DNVGLDEMO_HAS_DEVICE=1']
+flags+=['-I'+str(p) for p in [gles,E/'include',drm/'include',drm/'include/libdrm',nv]+includes]
+objects=[]
+for name in ['nvgldemo_main','nvgldemo_parse','nvgldemo_shader','nvgldemo_math','nvgldemo_texture','nvgldemo_socket','nvgldemo_os_posix','nvgldemo_preswap','nvgldemo_cqueue','nvgldemo_win_egldevice']:
+ output=obj/(name+'.o');prefix=['-include',compat] if name=='nvgldemo_win_egldevice' else []
+ run('compile-'+name,flags+prefix+['-c',nv/(name+'.c'),'-o',output]);objects.append(output)
+for name in ['native-output-device','native-virgl-presenter','native-presenter-geometry','replay-native-output']:
+ output=obj/(name+'.o');run('compile-'+name,flags+['-Werror','-c',X/(name+'.c'),'-o',output]);objects.append(output)
+# This native host adapter uses its own POSIX feature scope. CPU cache forced
+# includes are unrelated to ReplayNet/Machine types and pre-load glibc feature
+# macros before this original source defines POSIX. Compile its unchanged bytes
+# separately, as in the passing native net controls; never suppress diagnostics.
+host_net=obj/'replay_net.o'
+run('compile-host-net-scope',[CC,'-std=c11','-O2','-Wall','-Wextra','-Werror','-Wpedantic',
+ '-mcpu=cortex-a57','-mno-outline-atomics','-I'+str(S/'include'),'-I'+deps['slirp_headers'],
+ '-c',S/'tools/linux/replay_net.c','-o',host_net])
+objects.append(host_net)
+makefile=O/'integrated.mk'
+makefile.write_text('''$(BUILD_DIR)/aarch64/linux_direct16: tools/linux/replay.c tools/linux/replay_budget.h tools/linux/replay_clock.h tools/linux/replay_fault_report.h $(REPLAY_PLATFORM) $(REPLAY_NET) $(REPLAY_GPU) $(REPLAY_INPUT) $(REPLAY_KERNEL_ZSTD) $(REPLAY_COMPRESSED_BLOCK) $(X64_TEST) $(LD16_FIXED) $(HEADERS) | $(BUILD_DIR)/aarch64
+\t$(CROSS_CC) $(CPPFLAGS) $(SLIRP_CFLAGS) $(VIRGL_CPPFLAGS) $(LIBEVDEV_CFLAGS) $(ZSTD_CFLAGS) $(CFLAGS) $(PEDANTIC) $(LD16_NATIVE_FLAGS) -DSKR_REPLAY_NET_USER -DSKR_REPLAY_GPU_VIRGL -DSKR_REPLAY_INPUT_EVDEV -DSKR_REPLAY_KERNEL_ZSTD -DSKR_REPLAY_HOST_OUTPUT $(filter-out tools/linux/replay_net.c,$(filter %.c,$^)) $(NATIVE_OBJECTS) $(LDFLAGS) -pthread -Wl,--gc-sections $(SLIRP_LIBS) $(VIRGL_LDLIBS) $(LIBEVDEV_LIBS) $(ZSTD_LIBS) -o "$@"
+''')
+run('build-integrated-runtime',common+['-f','Makefile','-f',makefile,'NATIVE_OBJECTS='+' '.join(str(p) for p in objects),M/'aarch64/linux_direct16'],timeout=360)
+runtime=O/'runtime';(runtime/'bin').mkdir(parents=True);(runtime/'lib').mkdir()
+binary=runtime/'bin/linux_direct16';shutil.copyfile(M/'aarch64/linux_direct16',binary);binary.chmod(0o755)
+for item in deps['net_libraries']:
+ original=Path(item['path']);target=runtime/'lib'/original.name;shutil.copyfile(original,target)
+ (runtime/'lib'/item['soname']).symlink_to(target.name)
+qemu=['qemu-aarch64','-cpu','cortex-a57',E/'runtime/lib/ld-linux-aarch64.so.1','--inhibit-cache','--library-path',str(runtime/'lib')+':'+str(V/'runtime/lib')+':'+str(E/'runtime/lib')]
+run('runtime-elf',['aarch64-linux-gnu-readelf','-h','-d',binary])
+run('runtime-loader-list',qemu+['--list',binary])
+run('runtime-cli-help',qemu+[binary,'--invalid-option'],2)
+run('native-runtime-stats-cli',['python3','-B',S/'tests/linux_replay_stats_cli.py','native']+qemu+[binary],timeout=180)
+sys.path.insert(0,str(S/'tests'))
+import linux_replay_cli as ordinary
+import linux_kernel_zstd_cli as fixtures
+kernel=O/'synthetic-bzImage';initrd=O/'synthetic-initrd';kernel.write_bytes(ordinary.image());initrd.write_bytes(b'I')
+def cli(name,kernel_path,options,budget='200',ram='64',expected=3):
+ return run(name,qemu+[binary,kernel_path,initrd,ram,budget,'native']+options,expected,timeout=60)
+r=cli('native-default-serial',kernel,[]);assert r.stdout==b'cI' and b'native-kernel-zstd library=' not in r.stderr
+# Native CLI attachment complements the actual VirtIO writes/FLUSH/reopen test.
+sys.path.insert(0,str(S/'tools/linux'))
+import pack_compressed_disk
+block_cli=O/'compressed-cli';block_cli.mkdir()
+raw=block_cli/'original.raw';base=block_cli/'base.skrz';cow=block_cli/'overlay.cow'
+raw_bytes=bytes(65536)+bytes(range(256))*256+b'T'*512
+raw.write_bytes(raw_bytes)
+packed=pack_compressed_disk.pack(raw,base,expected=sha(raw_bytes))
+base_hash=sha(base.read_bytes())
+for suffix,options in [('ro',[]),('cow',['--disk-cow='+str(cow),'--disk-cow-limit-mib=1'])]:
+ r=cli('native-compressed-'+suffix,kernel,['--disk-zstd='+str(base)]+options)
+ assert r.stdout==b'cI' and b'backend=zstd' in r.stderr
+ assert (b'virtio-blk mode=ro' if suffix=='ro' else b'virtio-blk mode=rw') in r.stderr
+ assert packed['original_sha256'].encode() in r.stderr
+cow_before=cow.read_bytes()
+for index,options in enumerate([
+ ['--disk-zstd='+str(base),'--disk-rw='+str(raw)],
+ ['--disk-zstd='+str(base),'--disk-cow='+str(cow)],
+ ['--disk-zstd='+str(base),'--disk-cow-limit-mib=1'],
+ ['--disk-zstd='+str(base),'--disk-cow='+str(cow),'--disk-cow-limit-mib=0'],
+ ['--disk-zstd='+str(base),'--disk-cow='+str(cow),'--disk-cow-limit-mib=1025'],
+ ['--disk-zstd='+str(base),'--disk-zstd='+str(base)],
+]):
+ r=cli('native-compressed-refusal-'+str(index),kernel,options,expected=2)
+ assert not r.stdout and cow.read_bytes()==cow_before
+assert raw.read_bytes()==raw_bytes and sha(base.read_bytes())==base_hash
+r=cli('native-extended-budget',kernel,['--extended-boot-budget','--max-calls=1100000'],budget='8000000000');assert r.stdout==b'cI'
+cli('native-refuse-implicit-budget',kernel,[],budget='8000000000',expected=2)
+cli('native-refuse-unbound-output',kernel,['--gpu-output=720x1280:90'],expected=2)
+r=cli('native-invalid-output-cleanup',kernel,['--gpu-virgl=gl','--gpu-output=invalid'],expected=2);assert not r.stdout and b'Cannot open explicitly selected native GPU output' in r.stderr
+elf=fixtures.elf_fixture();frame=fixtures.compressor()(elf);payload=frame+struct.pack('<I',len(elf));encoded=fixtures.bz_fixture(payload)
+kernel.write_bytes(encoded)
+for suffix,ram,extra in [('normal','64',[]),('profile16','1536',['--profile16'])]:
+ r=cli('native-zstd-elf-'+suffix,kernel,['--native-kernel-zstd','--cmdline=ZSTD nokaslr']+extra,ram=ram)
+ assert r.stdout==b'EZIBCD\0'
+ for label,blob in [(b'bzimage',encoded),(b'payload',payload),(b'elf',elf)]:assert label+b'-sha256='+sha(blob).encode() in r.stderr
+ assert r.stderr.count(b'native-kernel-zstd load=')==4
+cli('native-refuse-missing-nokaslr',kernel,['--native-kernel-zstd','--cmdline=console=ttyS0'],expected=2)
+kernel.write_bytes(fixtures.bz_fixture(frame[:-1]+struct.pack('<I',len(elf))))
+cli('native-refuse-truncated-zstd',kernel,['--native-kernel-zstd','--cmdline=nokaslr'],expected=2)
+# Fresh native host entropy: metadata only, no original-kernel execution.
+seed_code=bytes.fromhex('48 8b be 50 02 00 00 ba f8 03 00 00 8b 47 08 ee 8b 47 0c ee f4')
+def seed_capability(data):
+ value=bytearray(data);struct.pack_into('<I',value,0x268,0x100)
+ struct.pack_into('<4sIII',value,2816,b'LToP',16,16,0x80000009)
+ return value
+seeded=seed_capability(ordinary.image());seeded[3072:3072+len(seed_code)]=seed_code
+kernel.write_bytes(seeded)
+for suffix,ram,extra in [('normal','64',[]),('profile16','1536',['--profile16'])]:
+ r=cli('native-seed-record-'+suffix,kernel,['--rng-seed-host']+extra,ram=ram)
+ assert r.stdout==b'\x09\x20' and b'guest-gpr' not in r.stderr and b' rcx=' not in r.stderr
+seeded_elf=fixtures.elf_fixture();offset=2*fixtures.MIB+0x90
+seeded_elf[offset:offset+len(seed_code)]=seed_code
+seed_frame=fixtures.compressor()(seeded_elf)
+kernel.write_bytes(seed_capability(fixtures.bz_fixture(seed_frame+struct.pack('<I',len(seeded_elf)))))
+for suffix,ram,extra in [('normal','64',[]),('profile16','1536',['--profile16'])]:
+ r=cli('native-zstd-seed-record-'+suffix,kernel,['--native-kernel-zstd','--rng-seed-host','--cmdline=nokaslr']+extra,ram=ram)
+ assert r.stdout==b'\x09\x20' and b'guest-gpr' not in r.stderr and b' rcx=' not in r.stderr
+fingerprint_window=bytes.fromhex('49 0f 0b')+bytes(12)
+fingerprinted=seed_capability(ordinary.image())
+fingerprinted[3072:3072+len(fingerprint_window)]=fingerprint_window
+kernel.write_bytes(fingerprinted)
+for selected in [False,True]:
+ options=['--rng-seed-host']+(['--code-fingerprint'] if selected else [])
+ r=cli('native-code-fingerprint-'+str(int(selected)),kernel,options)
+ assert not r.stdout
+ assert all(word not in r.stderr for word in [b'guest-gpr',b'guest-xmm',b'guest-read',b'guest-bytes=',b' rcx='])
+ if selected:
+  assert b'window=15 length=15 complete=1 sha256='+sha(fingerprint_window).encode() in r.stderr
+ else:assert b'guest-code-fingerprint' not in r.stderr
+cli('native-refuse-duplicate-fingerprint',kernel,['--code-fingerprint','--code-fingerprint'],expected=2)
+kernel.write_bytes(seed_capability(ordinary.image()))
+for suffix,options in [('default',[]),('host-seed',['--rng-seed-host'])]:
+ r=cli('native-package-preflight-'+suffix,kernel,options)
+ assert r.stdout==b'cI'
+if not args.package:
+ save('qualification-receipt.json',{'source_commit':COMMIT,'source_tree':TREE,'exoboot_source':xmanifest,
+  'compiler_sha256':sha(CC.read_bytes()),'binary':str(binary),'binary_sha256':sha(binary.read_bytes()),
+  'commands':commands,'pass':True,'package_created':False,'whole_guest_boot':False,'physical_execution':False,
+  'compressed_artifact_verification':artifact_verification,
+  'native_source_mode':native_source_mode,'native_source_archive_sha256':native_digest,
+  'seed_or_seed_digest_logged':False,'core_dumps':False})
+ assert git(S,'rev-parse','HEAD')==COMMIT and not git(S,'status','--porcelain')
+ assert [git(donor,'rev-parse','HEAD'),git(donor,'status','--porcelain')]==donor_before
+ print(json.dumps({'qualified':True,'package_created':False,'receipt':str(O/'qualification-receipt.json')}),flush=True)
+ raise SystemExit(0)
+launcher='''#!/bin/sh
+set -eu
+test "$#" -ge 2
+runtime_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+egl_dir=$1
+virgl_dir=$2
+shift 2
+case "$egl_dir:$virgl_dir" in /*:/*) ;; *) exit 2;; esac
+unset LD_PRELOAD LD_AUDIT
+export __EGL_VENDOR_LIBRARY_FILENAMES="$egl_dir/nvidia.json"
+exec "$egl_dir/lib/ld-linux-aarch64.so.1" --inhibit-cache --library-path "$runtime_dir/lib:$virgl_dir/lib:$egl_dir/lib" "$runtime_dir/bin/linux_direct16" "$@"
+'''
+(runtime/'preflight-bzImage').write_bytes(seed_capability(ordinary.image()))
+(runtime/'preflight-initrd').write_bytes(b'I')
+(runtime/'run-linux-direct16.sh').write_text(launcher);(runtime/'run-linux-direct16.sh').chmod(0o755)
+(runtime/'source.bundle').write_bytes(SOURCE_BUNDLE.read_bytes())
+(runtime/'native-source.tgz').write_bytes(native_data)
+(runtime/'build_integrated_runtime.py').write_bytes(Path(__file__).read_bytes())
+(runtime/'native_source_archive.py').write_bytes(Path(__file__).with_name('native_source_archive.py').read_bytes())
+(runtime/'integrated.mk').write_bytes(makefile.read_bytes())
+(runtime/'dependencies.json').write_bytes((D/'receipt.json').read_bytes())
+(runtime/'atomic-dependency.json').write_bytes((A/'receipt.json').read_bytes())
+(runtime/'zstd-dependency.json').write_bytes((Z/'receipt.json').read_bytes())
+licenses=runtime/'licenses';licenses.mkdir()
+shutil.copyfile(A/'COPYRIGHT',licenses/'libatomic1.copyright')
+for name in ['libslirp0','libglib2.0-0t64','libpcre2-8-0']:
+ original=D/'root/usr/share/doc'/name/'copyright';assert original.is_file();shutil.copyfile(original,licenses/(name+'.copyright'))
+for name,original in [('zstd.LICENSE',Z/'LICENSE'),('zstd.COPYING',Z/'COPYING'),('libevdev.COPYING',Path(deps['libevdev']['root'])/'COPYING')]:shutil.copyfile(original,licenses/name)
+assert git(S,'rev-parse','HEAD')==COMMIT and not git(S,'status','--porcelain')
+assert [git(donor,'rev-parse','HEAD'),git(donor,'status','--porcelain')]==donor_before
+files=[]
+for path in sorted(runtime.rglob('*')):
+ if path.is_file():
+  item={'path':path.relative_to(runtime).as_posix(),'bytes':path.stat().st_size,'sha256':sha(path.read_bytes())}
+  if path.is_symlink():item['symlink_target']=os.readlink(path)
+  files.append(item)
+manifest={'schema':'p1-integrated-native-runtime-v2','skrillex_commit':COMMIT,'skrillex_tree':TREE,'exoboot_source':xmanifest,
+ 'native_source_mode':native_source_mode,'native_source_archive_sha256':native_digest,
+ 'source_bundle_sha256':sha(SOURCE_BUNDLE.read_bytes()),'compiler_sha256':sha(CC.read_bytes()),
+ 'base_egl_manifest_sha256':sha((E/'runtime/MANIFEST.json').read_bytes()),'base_virgl_manifest_sha256':sha((V/'runtime/MANIFEST.json').read_bytes()),
+ 'host_net_compile_scope':'original replay_net.c is compiled separately from CPU fixed-cache forced includes; no source patch or suppressed warning',
+ 'features_compiled':['virtio-net/libslirp','virtio-gpu/VirGL','native-output-owner','virtio-input/libevdev','native-Zstd/ELF-loader','Linux-SETUP_RNG_SEED','optional-host-runtime-statistics','indexed-Zstd-block-base','bounded-COW-overlay','early-host-input-release','optional-code-only-fingerprint','native-cache-prefix-revalidation'],
+ 'native_source_cpu_gate':'complete current SIMD, default-profile and disabled-CET RDSSP suites plus direct-cache prefix/A-bit-alias and code-fingerprint units under qemu-aarch64',
+ 'controls_scope':'fresh ARM64 CPU/MMIO/input/net/GPU/loader/seed/block units, independent malformed-container/I/O fixtures and synthetic CLI/Zstd/COW/fingerprint records; no whole-guest boot or device execution',
+ 'compressed_artifact_verification':artifact_verification,
+ 'seed_or_seed_digest_logged':False,'core_dumps':False,
+ 'original_kernel_unchanged':True,'guest_modified':False,'physical_execution':False,'donor_unchanged':True,'commands':commands,'files':files,
+ 'build_arguments':vars(args)|{'source':str(args.source),'source_bundle':str(args.source_bundle),'output_dir':str(args.output_dir),
+  'native_source_archive':str(args.native_source_archive) if args.native_source_archive else None,
+  'compressed_base':str(args.compressed_base) if args.compressed_base else None}}
+(runtime/'MANIFEST.json').write_text(json.dumps(manifest,indent=2)+'\n')
+(runtime/'SHA256SUMS').write_text(''.join(sha(p.read_bytes())+'  '+p.relative_to(runtime).as_posix()+'\n' for p in sorted(runtime.rglob('*')) if p.is_file() and not p.is_symlink()))
+stream=io.BytesIO()
+with tarfile.open(fileobj=stream,mode='w',format=tarfile.USTAR_FORMAT) as t:
+ for path in sorted(runtime.rglob('*')):
+  if path.is_dir():continue
+  entry=tarfile.TarInfo(path.relative_to(runtime).as_posix());entry.mtime=0
+  if path.is_symlink():entry.type=tarfile.SYMTYPE;entry.linkname=os.readlink(path);entry.mode=0o777;t.addfile(entry)
+  else:
+   data=path.read_bytes();entry.size=len(data);entry.mode=0o755 if os.access(path,os.X_OK) else 0o644;t.addfile(entry,io.BytesIO(data))
+data=gzip.compress(stream.getvalue(),9,mtime=0);archive=O/'integrated-runtime-arm64-addon.tar.gz';archive.write_bytes(data)
+receipt={'archive':str(archive),'bytes':len(data),'sha256':sha(data),'binary_bytes':binary.stat().st_size,'binary_sha256':sha(binary.read_bytes()),
+ 'manifest_sha256':sha((runtime/'MANIFEST.json').read_bytes()),'skrillex_commit':COMMIT,'skrillex_tree':TREE,'exoboot_commit':xmanifest['commit'],
+ 'exoboot_tree':xmanifest['tree'],'native_source_archive_sha256':native_digest,'native_source_mode':native_source_mode,'physical_execution':False}
+save('bundle-receipt.json',receipt);print(json.dumps(receipt),flush=True)
