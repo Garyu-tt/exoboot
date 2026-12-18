@@ -1,5 +1,9 @@
 # Closed-S33 CPU control and exact native03 offload candidate
 
+This records the original attempt01 candidate. Execution recovery now uses the
+fresh directory02 and verified self-renice described in `CONTROL-02-HANDOFF.md`.
+The original target directory, refusal logs and once-only guard remain immutable.
+
 This is an offline future control. Nothing here was deployed, deleted or run on
 the Switch, and the reciprocal binary was not executed again. Native03, native04,
 native05 and the running S33 source/package remain immutable.

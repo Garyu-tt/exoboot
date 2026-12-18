@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "passed": 43,
+  "passed": 45,
   "results": [
     {
       "case": "arguments-['plan']",
@@ -173,12 +173,20 @@
     {
       "case": "references-broken-fd",
       "passed": true
+    },
+    {
+      "case": "actual-owner-renice-and-child-inheritance",
+      "passed": true
+    },
+    {
+      "case": "renice-failure-refuses-before-child",
+      "passed": true
     }
   ],
   "physical_execution": false,
   "cpu_execution": false,
   "deletion_execution": false,
-  "script_sha256": "ac30ea1f3d982ee104f754791559cfe04448cea5dffe729ba8d6f2089d1a73ff",
-  "test_sha256": "d5ef082875215283fa762c807fb4ac8c2b557e3110674772e40d492278349b10",
+  "script_sha256": "8540291f12d31c78977ebd62f09f8466e5e04ee940c35feb5e744e773b94a81c",
+  "test_sha256": "5051eeac0535887e02a53aae8dcaec0c3051a84bc4c4c76eb9dd9d9b3781a60b",
   "scope": "Synthetic read-only predicates and plan only; real proc/mount/ownership and mutation are not qualified."
 }

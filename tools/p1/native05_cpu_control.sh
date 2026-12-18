@@ -4,7 +4,7 @@
 set -u
 umask 077
 B=/p0/busybox
-D=/run/p0/p1-native05-cpu-control-01
+D=/run/p0/p1-native05-cpu-control-02
 OLD=/run/p0/p1-stock-amd64v1-s32-01/runtime
 ARCHIVE=/run/p0/p1-stock-amd64v1-s32-01/runtime-addon.tar.gz
 S33=/run/p0/p1-stock-amd64v1-s33-01/sample-33
@@ -198,6 +198,19 @@ snapshot() {
         "$B" cat /proc/mounts > "$record/$1.mounts" &&
         "$B" date -u '+%Y-%m-%dT%H:%M:%SZ' > "$record/$1.utc"
 }
+prepare_priority() {
+    # This file is invoked as a dedicated sh process, never sourced. Renice
+    # this still-running owner before fork; the child then inherits nice 19.
+    "$B" cat "/proc/$$/stat" > "$record/priority-owner.before.stat" || return 1
+    owner_start=$(starttime "$record/priority-owner.before.stat") || return 1
+    printf '%s %s\n' "$$" "$owner_start" > "$record/priority-owner"
+    "$B" renice 19 -p "$$" > "$record/priority.stdout" 2> "$record/priority.stderr" || return 1
+    "$B" cat "/proc/$$/stat" > "$record/priority-owner.after.stat" || return 1
+    [ "$(starttime "$record/priority-owner.after.stat")" = "$owner_start" ] || return 1
+    "$B" sed 's/.*) //' "$record/priority-owner.after.stat" |
+        "$B" awk 'NF>=17 {if($17==19) good++; else bad=1} END {exit(good!=1 || bad)}' || return 1
+    printf 'requested_nice=19 verified_owner_nice=19 method=self-renice-before-fork\n' > "$record/priority-policy"
+}
 
 [ "$#" -eq 1 ] || die arguments
 mode=$1
@@ -205,7 +218,7 @@ case "$mode" in
 plan)
     printf 'native05 CPU plan: offload only %s and %s\n' "$OLD" "$ARCHIVE"
     printf 'run requires closed S33, no guest process, host128MiB + control40MiB above CMA; no live-anon credit\n'
-    printf 'CPU=%s sha256=%s AS=32MiB stack=1MiB cpu=30s wall=60s grace=2s nice=19\n' "$CPU" "$CPU_SHA"
+    printf 'CPU=%s sha256=%s AS=32MiB stack=1MiB cpu=30s wall=60s grace=2s nice=19 method=verified-self-renice\n' "$CPU" "$CPU_SHA"
     exit 0;;
 offload|run) ;; *) die mode;;
 esac
@@ -255,11 +268,13 @@ run)
     snapshot before || die snapshot
     control_capacity "$record/before.meminfo" > "$record/admission.json" || die memory_admission 3
     [ "$(s33_state)" = "$state_before" ] && no_guest_process && host_identity || die changed_host
+    prepare_priority || die priority_setup
     "$B" mkdir "$D/run-once" || die run_reuse
     (
         unset EXO_NATIVE_CAPTURE_DIR LD_PRELOAD LD_AUDIT LD_LIBRARY_PATH QEMU_LOG QEMU_STRACE
         ulimit -c 0 && ulimit -s 1024 && ulimit -v 32768 && ulimit -t 30 || exit 2
-        exec "$B" nice -n 19 "$B" timeout -s TERM -k 2 60 "$CPU"
+        # Inherit the verified owner's nice 19; target has no nice applet.
+        exec "$B" timeout -s TERM -k 2 60 "$CPU"
     ) < /dev/null > "$record/stdout" 2> "$record/stderr" &
     control_pid=$!
     printf '%s\n' "$control_pid" > "$record/control-pid"

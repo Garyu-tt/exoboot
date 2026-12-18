@@ -63,11 +63,13 @@
     "extra_admission_bytes": 41943040,
     "wall_seconds": 60,
     "kill_grace_seconds": 2,
-    "nice_increment": 19,
     "cpu_seconds": 30,
     "host_reserve_bytes": 134217728,
     "requires_closed_s33": true,
-    "active_guest_credit_bytes": 0
+    "active_guest_credit_bytes": 0,
+    "priority_policy": "verified dedicated owner self-renice before fork",
+    "control_directory": "/run/p0/p1-native05-cpu-control-02",
+    "requested_nice_absolute": 19
   },
   "fixture_bounds": {
     "ram_arrays_bytes": 40960,

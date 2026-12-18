@@ -132,6 +132,24 @@ with tempfile.TemporaryDirectory(prefix='native05-offline-') as tmp:
             (process/'cmdline').unlink();(process/'cmdline').mkdir()
             run(quiet+'\nno_guest_process',env,1);passed('quiescence-unreadable')
 
+    # Actual self-renice in a short dedicated shell; its Python child must
+    # inherit 19, while this test coordinator's priority remains unchanged.
+    coordinator_nice=os.getpriority(os.PRIO_PROCESS,0)
+    priority_record=root/'priority-owner';priority_record.mkdir()
+    shell=line('starttime')+'\n'+function('prepare_priority')+'\nprepare_priority || exit 1\n'+\
+        '''python3 -c 'import os;print(os.getpriority(os.PRIO_PROCESS,0))' '''
+    p=run(shell,{'record':str(priority_record)},0)
+    assert p.stdout.strip()=='19' and os.getpriority(os.PRIO_PROCESS,0)==coordinator_nice
+    assert 'verified_owner_nice=19' in (priority_record/'priority-policy').read_text()
+    passed('actual-owner-renice-and-child-inheritance')
+    fail_record=root/'priority-refusal';fail_record.mkdir();busy=root/'busybox-priority-failure'
+    busy.write_text('#!/bin/sh\nif [ "$1" = renice ]; then exit 23; fi\nexec "$@"\n');busy.chmod(0o700)
+    # Override the local shim only inside this extracted function fixture.
+    run('B="$BUSY"\n'+line('starttime')+'\n'+function('prepare_priority')+'\nprepare_priority',
+        {'record':str(fail_record),'BUSY':str(busy)},1)
+    assert not (fail_record/'priority-policy').exists()
+    passed('renice-failure-refuses-before-child')
+
 report={'schema':1,'passed':len(results),'results':results,'physical_execution':False,
     'cpu_execution':False,'deletion_execution':False,'script_sha256':hashlib.sha256(SCRIPT.read_bytes()).hexdigest(),
     'test_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
