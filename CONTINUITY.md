@@ -173,10 +173,28 @@ with every raw artifact hash verified; it is not an extra guest launch.
 Continue with focused fault-state diagnostics, preserving the existing guards
 and bounded runtime. No new SD operation belongs to S13.
 
+S14 runs diagnostics-only `5128110f` and reproduces the same BSS/PF stop,
+121,284,100 retired / 29,264 calls / 13,407,432 syncs, in 163.75 seconds.
+It captures CPL3 (`CS=0x33`, `SS=0x2b`) with `pf-active=1`, saved old frame
+`0xfffffe0000002fd8`, one final-slice IRET, and error 6 for the user write to
+non-present `0x5f5f48`; WP and NX remain enabled. Reviewed source analysis
+identified the relocated outer-IRET frame leaving a stale internal PF latch.
+S15 executes the narrow fix `8ccef3e3` (static ELF 926,768 bytes,
+SHA `0aa70095...`) and passes that boundary: 121,308,081 retired / 29,270 calls /
+13,415,840 syncs in 162.30 seconds, raw 3. The next unsupported instruction is
+at user RIP `0x4a8045`, bytes `66 0f 6e 44 24 64`, memory MOVD. Its separate
+focused compatibility fix and next physical result remain pending. The 5,269
+guest serial bytes remain identical to S12–S14, ending in the kernel init-exec
+message. Init script body and interactive guest shell remain unverified.
+Exact archives, cumulative captures, build/transfer receipts, launch scripts
+and the S14 fault-state record are retained. Both iterations use the same
+profile16, kernel, initramfs and limits, with RAM-only transfers and no new
+SD, working-A, common-IPL or common-firmware write.
+
 Current P0 review branches are Draft [Exoboot #284](https://github.com/Garyu-tt/exoboot/pull/284)
 stacked on #283 and Draft [Skrillex #1668](https://github.com/Garyu-tt/skrillex/pull/1668)
 stacked on #1656. Both remain unmerged at this observation. This progress
-record covers samples 01–13; extend it with later receipts rather than
+record covers samples 01–15; extend it with later receipts rather than
 rewriting the original observations.
 
 Preserve the exact raw captures and historical build manifest. Its original

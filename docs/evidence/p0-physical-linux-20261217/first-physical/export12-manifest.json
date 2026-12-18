@@ -1,0 +1,32 @@
+[
+  {
+    "name": "sample-15.tgz",
+    "bytes": 9906,
+    "sha256": "c2a93e4ad035bf352057922e417df951082fc1d6c45e81567ed4f5dbbcb27ec9"
+  },
+  {
+    "name": "first-physical-sample-15.serial",
+    "bytes": 233094,
+    "sha256": "c8876dd888a1894ddf397c0a64ff456e64d1d90b19084a4b7976f1143dc150c2"
+  },
+  {
+    "name": "pfreturn-transfer-manifest.json",
+    "bytes": 575,
+    "sha256": "d5a77126f86d66bf721afa08f059831fed39c1e5d23331c0dab56d2f815619ca"
+  },
+  {
+    "name": "pfreturn-build-receipt.json",
+    "bytes": 1407,
+    "sha256": "2aa9880cfe1d0321cc9985dfc1a39560e1dd520f1a931f65fd5a434d7fc62f12"
+  },
+  {
+    "name": "pfreturn-build.log",
+    "bytes": 1168,
+    "sha256": "edd3750848c35985976476ce66b2f91f22ad4cd7d6acf4f6cf59a28776adefbe"
+  },
+  {
+    "name": "pfreturn-readelf.txt",
+    "bytes": 2519,
+    "sha256": "a5987714dc1d31f5f21daf9eef7063325d1fe006f07172e3ec130e4cbcb5dc26"
+  }
+]

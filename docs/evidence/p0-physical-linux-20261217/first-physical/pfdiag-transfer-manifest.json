@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-18T00:27:55.975159+00:00",
+  "binary_sha256": "da4c26ab0969e169c57b18bfcce5705596e8882885d1480679f8dc40581aa8b8",
+  "binary_bytes": 926768,
+  "gzip_sha256": "7095170010282d7544b89b5c725487719625c3e2aedcbf1dba1940f15f64abb9",
+  "gzip_bytes": 416433,
+  "wire_sha256": "748caab54ac4e01fb9c4a4faf62eebb1b3c5953f26cf7147854e8e49c572db73",
+  "wire_bytes": 555380,
+  "chunks": 136,
+  "header_sha256": "4e2deb5c43cdb80d907d5bff395c79cbeedfe7fac6bdb88f2886e194e4d13adf",
+  "receiver_timeout_seconds": 120,
+  "physical_execution": false,
+  "tag": "cab492-pfd-v1"
+}

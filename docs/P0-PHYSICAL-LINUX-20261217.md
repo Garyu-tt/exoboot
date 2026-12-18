@@ -5,9 +5,9 @@
 The physical Nintendo Switch Lite has booted the recovered **ARM64 Linux
 4.9.140-l4t** RAM host through the existing Exoboot/L4T launch path. Its USB ACM
 host shell answered commands, verified the packaged inputs, and ran the actual
-Skrillex on AArch64 against an x86-64 Linux guest. Thirteen bounded physical samples
+Skrillex on AArch64 against an x86-64 Linux guest. Fifteen bounded physical samples
 are preserved, including a preconfigured 600-second native timeout, three
-supported-runner comparisons, and seven minimal-kernel diagnostics. The
+supported-runner comparisons, and nine minimal-kernel diagnostics. The
 second reached 8,000,000 retired guest
 instructions and emitted the guest kernel message
 `KASLR disabled: 'nokaslr' on cmdline.`
@@ -150,7 +150,7 @@ to reduce diagnostic cold-start cost; sample 07 records its distinct result belo
 The Ubuntu kernel identified by `fc6f2a37...` remains the unchanged primary
 compatibility target and has not completed boot.
 
-## Minimal-kernel diagnostics, samples 07–13
+## Minimal-kernel diagnostics, samples 07–15
 
 Sample 07 uses a separately built **Debian Linux 6.12.117-1** diagnostic kernel,
 1,168,384 bytes, SHA256
@@ -462,6 +462,75 @@ No new SD write, common firmware change or working-slot operation belongs to
 sample 13. Guest init-script body, interactive x86-64 shell, primary Ubuntu
 boot completion and the separate direct bare-metal path remain unverified.
 
+### Sample 14: capture the stale page-fault handler state
+
+Sample 14 uses diagnostics-only Skrillex source
+`5128110fb3f3d89f1292a52490ea6da342bff2ef`. The
+[static AArch64 build receipt](evidence/p0-physical-linux-20261217/first-physical/pfdiag-build-receipt.json)
+records 926,768 bytes, SHA256
+`da4c26ab0969e169c57b18bfcce5705596e8882885d1480679f8dc40581aa8b8`.
+The same minimal kernel, initramfs, profile16/1,536 MiB, FIFO and fixed budgets
+remain in place. This run reproduces sample 13's RIP, counters and guest serial
+without introducing a compatibility fix.
+
+| Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
+|---|---:|---:|---:|---|---|
+| 14, fault-state diagnostics | 121,284,100 | 29,264 | 13,407,432 | 6543.13 → 6706.88 s (163.75 s) | Raw `3`; user-write page fault at `0x4a9089` / `0x5f5f48` |
+
+The [captured fault state](evidence/p0-physical-linux-20261217/first-physical/physical-s14-fault-state.json)
+and [exact runner excerpt](evidence/p0-physical-linux-20261217/first-physical/physical-s14-fault.log)
+record `CS=0x33`, `SS=0x2b`, `pf-active=1`, and the saved entry-stack frame
+`0xfffffe0000002fd8`. The final slice reports one IRET. The access has valid
+page-fault error `6`: a user write to a non-present page. WP and NX stay enabled.
+This gives the previously missing delivery-state evidence; an ELF writable
+segment alone was insufficient to diagnose sample 13.
+
+The subsequent reviewed source analysis identified a stale internal PF-handler
+latch: Linux had copied its return frame to the task stack, and a valid outer
+IRET returned to CPL3 without matching the saved entry-stack frame address.
+The fix is separately identified by source `8ccef3e3` and sample 15 below.
+The earlier sample-13 hypothesis and diagnostic-only build receipt remain
+unchanged. The [complete archive](evidence/p0-physical-linux-20261217/first-physical/sample-14.tgz)
+and [member index](evidence/p0-physical-linux-20261217/first-physical/sample-14-index.json)
+preserve the underlying bytes and actual command.
+
+### Sample 15: page-fault return fixed, then unsupported memory MOVD
+
+Sample 15 executes reviewed source
+`8ccef3e385d06526ba4d58b7fbf09d33cea7a596`. Its
+[static AArch64 build receipt](evidence/p0-physical-linux-20261217/first-physical/pfreturn-build-receipt.json)
+records 926,768 bytes, SHA256
+`0aa70095c23a9ad7e3b0ad3b7a705005a3e119740a791bd3b509c8184ca70d27`.
+The guest inputs, profile16, command line and limits are unchanged. The source
+change retires the internal PF latch only after the existing successful
+outer-return checks; it does not make the guest data page writable or disable
+fault delivery, WP or NX.
+
+| Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
+|---|---:|---:|---:|---|---|
+| 15, relocated outer-IRET fix | 121,308,081 | 29,270 | 13,415,840 | 6911.83 → 7074.13 s (162.30 s) | Raw `3`; unsupported memory MOVD at RIP `0x4a8045` |
+
+The physical run passes the old BSS/PF boundary and retires 23,981 additional
+guest instructions. The new capture reports
+`guest-bytes=660f6e442464448b2dd6c914008b0d`; its first six bytes encode
+`MOVD xmm0,dword [rsp+0x64]`. The saved runner memory field is retained as
+`0x00007ffe16955ea0`; without a current RSP snapshot it is not asserted to
+be this instruction's operand address. The focused MOVD compatibility work
+is the next source task, not a result of this sample.
+
+Guest serial remains exactly 5,269 bytes, SHA256
+`dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d`,
+identical to samples 12–14 and ending with `Run /init as init process`.
+The init interpreter is running, but there is still no init-script-body marker
+or bidirectional guest-shell command/response. The
+[complete archive](evidence/p0-physical-linux-20261217/first-physical/sample-15.tgz),
+[member index](evidence/p0-physical-linux-20261217/first-physical/sample-15-index.json),
+and [launch script](evidence/p0-physical-linux-20261217/first-physical/launch15.sh)
+record the actual single bounded attempt. Both runtime transfers were RAM-only;
+no new SD write, common firmware change or working-slot operation belongs to
+samples 14–15. Ubuntu-input cold boot and the independent bare-metal path
+remain separate, unfinished milestones.
+
 ## Evidence and retained boundaries
 
 | Raw record | Bytes | SHA256 |
@@ -486,10 +555,14 @@ boot completion and the separate direct bare-metal path remain unverified.
 | [sample-12.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-12.tgz) | 9,842 | `0def15f6b19605b2e517ea27a49445d7bb85aa1fc717ca0987a28a296eae6f68` |
 | [first-physical-sample-13.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-13.serial) | 184,683 | `0a115f720d8954af7a10c6738c5dfb2bce1881ab1f57b046b26ac09f9befa4a0` |
 | [sample-13.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-13.tgz) | 9,869 | `cb460917b39cff406c7409b23b724929058c7776e017f64d59f3c97fc13ad36d` |
+| [first-physical-sample-14.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-14.serial) | 209,186 | `e28383fdf63e402792261e9d170762bfde454eca04deb3639a43cf212e4f72a1` |
+| [sample-14.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-14.tgz) | 10,223 | `3a16aafd462991be7100e1f9bc96cf4c3c2248b81091d27cbed59f74dc141753` |
+| [first-physical-sample-15.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-15.serial) | 233,094 | `c8876dd888a1894ddf397c0a64ff456e64d1d90b19084a4b7976f1143dc150c2` |
+| [sample-15.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-15.tgz) | 9,906 | `c2a93e4ad035bf352057922e417df951082fc1d6c45e81567ed4f5dbbcb27ec9` |
 
 Captures are cumulative: 02 starts with the exact bytes of 01, and 06 starts
 with the exact bytes of 03; 07 starts with 06, 08 with 07, 09 with 08, 10
-with 09, 11 with 10, 12 with 11, and 13 with 12. The archives
+with 09, 11 with 10, 12 with 11, 13 with 12, 14 with 13, and 15 with 14. The archives
 preserve individual sample files.
 Do not count earlier samples twice. Original CRLF and terminal control bytes
 are preserved; scoped Git attributes prevent newline conversion. The
@@ -549,7 +622,7 @@ PRs, unmerged at this observation:
   `p0/physical-linux-shell-20261217` → `integration/b130-ubuntu-20261217`,
   stacked on [#1656](https://github.com/Garyu-tt/skrillex/pull/1656).
 
-This report includes evidence through sample 13. Subsequent fixes or physical
+This report includes evidence through sample 15. Subsequent fixes or physical
 results extend it in a separate commit; they must
 not replace these Ubuntu-input observations or promote pending guest-boot
 criteria to success.

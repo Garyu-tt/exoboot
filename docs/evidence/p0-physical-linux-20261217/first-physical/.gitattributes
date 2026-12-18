@@ -32,3 +32,10 @@ launch12.sh -text -whitespace
 launch13.sh -text -whitespace
 call67-*.log -text -whitespace
 call67-*.txt -text -whitespace
+launch14.sh -text -whitespace
+launch15.sh -text -whitespace
+pfdiag-*.log -text -whitespace
+pfdiag-*.txt -text -whitespace
+pfreturn-*.log -text -whitespace
+pfreturn-*.txt -text -whitespace
+physical-s14-fault.log -text -whitespace
