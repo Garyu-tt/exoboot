@@ -23,6 +23,8 @@ parser.add_argument('--compressed-original-sha256',
 parser.add_argument('--package',action='store_true',help='create final addon only after all gates pass')
 parser.add_argument('--cpu-profile',choices=('conservative','experimental-amd64-v1'),default='conservative',
  help='explicit incomplete-ISA fault-finding profile; never a release capability claim')
+parser.add_argument('--native-cache',choices=('direct','two-way'),default='direct',
+ help='fixed 128-slot/8 MiB translation arena; selected path is freshly qualified')
 args=parser.parse_args()
 if bool(args.compressed_base)!=bool(args.compressed_original_sha256):
  parser.error('--compressed-base and --compressed-original-sha256 must be supplied together')
@@ -123,6 +125,9 @@ common=['make','-j2','BUILD_DIR='+str(M),'CROSS_CC='+str(CC),'CROSS_CXX='+str(CX
 run('compiler-identity',[CC,'--version'])
 run('cxx-compiler-identity',[CXX,'--version'])
 cpu_flags=[];cpu_libraries=[]
+cache_flags=['-DSKR_X64_FIXED_CACHE_2WAY=1'] if args.native_cache=='two-way' else []
+cache_identity={'profile':args.native_cache,'flags':cache_flags,'slots':128,
+ 'arena_bytes':8*1024*1024,'slot_bytes':64*1024}
 if args.cpu_profile=='experimental-amd64-v1':
  cpu_flags=['-DSKR_DIAGNOSTIC_TRACK_OS_XMM','-DSKR_DIAGNOSTIC_X87_SOFTFLOAT',
   '-DSKR_DIAGNOSTIC_SSE_SOFTFLOAT','-DSKR_DIAGNOSTIC_SSE_UNMASKED','-DSKR_DIAGNOSTIC_PROBE_AMD64_V1']
@@ -139,8 +144,8 @@ controls=['x64-system-sse-move','x64-system-sse-move-default','x64-cet-disabled'
 run('build-native-controls',common+[M/'aarch64'/name for name in controls],timeout=360)
 for name in controls:
  run('native-'+name,['qemu-aarch64','-cpu','cortex-a57',M/'aarch64'/name],timeout=120)
-# Qualify the exact direct-cache prefix/A-bit-alias path used by this runtime.
-# No two-way define is added: the preserved v2 build is direct-mapped.
+# Qualify the selected cache prefix/A-bit-alias path used by this runtime.
+# The default remains the preserved direct-mapped build; two-way is explicit.
 prefix=M/'native-cache-prefix'
 prefix_sources=['source/usir.c','source/block_cache.c','source/x64_lift.c','source/x64_run.c',
  'source/machine.c','source/x64_mmu.c','source/x64_lapic.c','source/x64_interrupt.c',
@@ -151,7 +156,7 @@ run('build-native-cache-prefix',[CC,'-Iinclude','-Isource','-O2','-std=c11',
  'tests/x64_native_fixed_cache_config.h','-ffreestanding','-fno-builtin',
  '-ffunction-sections','-fdata-sections','-static','-pthread','-Wl,--gc-sections',
  '-Wl,--wrap=skr_machine_ram_span','tests/x64_native_fixed_cache_prefix.c',
- 'tests/x64_native_fixed_cache_arena.c']+prefix_sources+['-o',prefix],timeout=180)
+ 'tests/x64_native_fixed_cache_arena.c']+cache_flags+prefix_sources+['-o',prefix],timeout=180)
 run('native-cache-prefix',['qemu-aarch64','-cpu','cortex-a57',prefix],timeout=60)
 block_controls=O/'block-controls'
 run('build-native-compressed-block',common+['BUILD_DIR='+str(block_controls),'LDFLAGS=-static',
@@ -213,7 +218,7 @@ makefile.write_text('''$(BUILD_DIR)/aarch64/linux_direct16: tools/linux/replay.c
 \t$(CROSS_CC) $(CPPFLAGS) $(REPLAY_CPU_FLAGS) $(SLIRP_CFLAGS) $(VIRGL_CPPFLAGS) $(LIBEVDEV_CFLAGS) $(ZSTD_CFLAGS) $(CFLAGS) $(PEDANTIC) $(LD16_NATIVE_FLAGS) -DSKR_REPLAY_NET_USER -DSKR_REPLAY_GPU_VIRGL -DSKR_REPLAY_INPUT_EVDEV -DSKR_REPLAY_KERNEL_ZSTD -DSKR_REPLAY_HOST_OUTPUT $(filter-out tools/linux/replay_net.c,$(filter %.c,$^)) $(NATIVE_OBJECTS) $(REPLAY_CPU_LIBS) $(LDFLAGS) -pthread -Wl,--gc-sections $(SLIRP_LIBS) $(VIRGL_LDLIBS) $(LIBEVDEV_LIBS) $(ZSTD_LIBS) -o "$@"
 ''')
 run('build-integrated-runtime',common+['-f','Makefile','-f',makefile,
- 'REPLAY_CPU_FLAGS='+' '.join(cpu_flags),'REPLAY_CPU_LIBS='+' '.join(str(p) for p in cpu_libraries),
+ 'REPLAY_CPU_FLAGS='+' '.join(cpu_flags+cache_flags),'REPLAY_CPU_LIBS='+' '.join(str(p) for p in cpu_libraries),
  'NATIVE_OBJECTS='+' '.join(str(p) for p in objects),M/'aarch64/linux_direct16'],timeout=360)
 runtime=O/'runtime';(runtime/'bin').mkdir(parents=True);(runtime/'lib').mkdir()
 binary=runtime/'bin/linux_direct16';shutil.copyfile(M/'aarch64/linux_direct16',binary);binary.chmod(0o755)
@@ -311,12 +316,12 @@ if not args.package:
  save('qualification-receipt.json',{'source_commit':COMMIT,'source_tree':TREE,'exoboot_source':xmanifest,
   'compiler_sha256':sha(CC.read_bytes()),'cxx_compiler_sha256':sha(CXX.read_bytes()),'binary':str(binary),'binary_sha256':sha(binary.read_bytes()),
   'commands':commands,'pass':True,'qualification_scope':'build and named unit controls only',
-  'cpu_profile':args.cpu_profile,'cpu_profile_flags':cpu_flags,'cpu_baseline_release_qualified':False,'package_created':False,'whole_guest_boot':False,'physical_execution':False,
+  'cpu_profile':args.cpu_profile,'cpu_profile_flags':cpu_flags,'native_cache':cache_identity,'cpu_baseline_release_qualified':False,'package_created':False,'whole_guest_boot':False,'physical_execution':False,
   'compressed_artifact_verification':artifact_verification,
   'seed_or_seed_digest_logged':False,'core_dumps':False})
  assert git(S,'rev-parse','HEAD')==COMMIT and not git(S,'status','--porcelain')
  assert [git(donor,'rev-parse','HEAD'),git(donor,'status','--porcelain')]==donor_before
- print(json.dumps({'build_and_unit_controls_passed':True,'cpu_profile':args.cpu_profile,'cpu_baseline_release_qualified':False,'package_created':False,'receipt':str(O/'qualification-receipt.json')}),flush=True)
+ print(json.dumps({'build_and_unit_controls_passed':True,'cpu_profile':args.cpu_profile,'native_cache':cache_identity,'cpu_baseline_release_qualified':False,'package_created':False,'receipt':str(O/'qualification-receipt.json')}),flush=True)
  raise SystemExit(0)
 launcher='''#!/bin/sh
 set -eu
@@ -354,12 +359,12 @@ for path in sorted(runtime.rglob('*')):
   if path.is_symlink():item['symlink_target']=os.readlink(path)
   files.append(item)
 manifest={'schema':'p1-integrated-native-runtime-v2','skrillex_commit':COMMIT,'skrillex_tree':TREE,'exoboot_source':xmanifest,
- 'cpu_profile':args.cpu_profile,'cpu_profile_flags':cpu_flags,'cpu_baseline_release_qualified':False,
+ 'cpu_profile':args.cpu_profile,'cpu_profile_flags':cpu_flags,'native_cache':cache_identity,'cpu_baseline_release_qualified':False,
  'source_bundle_sha256':sha(SOURCE_BUNDLE.read_bytes()),'compiler_sha256':sha(CC.read_bytes()),'cxx_compiler_sha256':sha(CXX.read_bytes()),
  'base_egl_manifest_sha256':sha((E/'runtime/MANIFEST.json').read_bytes()),'base_virgl_manifest_sha256':sha((V/'runtime/MANIFEST.json').read_bytes()),
  'host_net_compile_scope':'original replay_net.c is compiled separately from CPU fixed-cache forced includes; no source patch or suppressed warning',
  'features_compiled':['virtio-net/libslirp','virtio-gpu/VirGL','native-output-owner','virtio-input/libevdev','native-Zstd/ELF-loader','Linux-SETUP_RNG_SEED','optional-host-runtime-statistics','indexed-Zstd-block-base','bounded-COW-overlay','early-host-input-release','optional-code-only-fingerprint','native-cache-prefix-revalidation'],
- 'native_source_cpu_gate':'named SSE startup/default-profile and disabled-CET RDSSP controls plus direct-cache prefix/A-bit-alias and code-fingerprint units under qemu-aarch64; not complete ISA qualification',
+ 'native_source_cpu_gate':'named SSE startup/default-profile and disabled-CET RDSSP controls plus selected-cache prefix/A-bit-alias and code-fingerprint units under qemu-aarch64; not complete ISA qualification',
  'controls_scope':'fresh ARM64 CPU/MMIO/input/net/GPU/loader/seed/block units, independent malformed-container/I/O fixtures and synthetic CLI/Zstd/COW/fingerprint records; no whole-guest boot or device execution',
  'compressed_artifact_verification':artifact_verification,
  'seed_or_seed_digest_logged':False,'core_dumps':False,
@@ -377,6 +382,6 @@ with tarfile.open(fileobj=stream,mode='w',format=tarfile.USTAR_FORMAT) as t:
   else:
    data=path.read_bytes();entry.size=len(data);entry.mode=0o755 if os.access(path,os.X_OK) else 0o644;t.addfile(entry,io.BytesIO(data))
 data=gzip.compress(stream.getvalue(),9,mtime=0);archive=O/'integrated-runtime-arm64-addon.tar.gz';archive.write_bytes(data)
-receipt={'cpu_profile':args.cpu_profile,'cpu_baseline_release_qualified':False,'qualification_scope':'build and named unit controls only','archive':str(archive),'bytes':len(data),'sha256':sha(data),'binary_bytes':binary.stat().st_size,'binary_sha256':sha(binary.read_bytes()),
+receipt={'cpu_profile':args.cpu_profile,'native_cache':cache_identity,'cpu_baseline_release_qualified':False,'qualification_scope':'build and named unit controls only','archive':str(archive),'bytes':len(data),'sha256':sha(data),'binary_bytes':binary.stat().st_size,'binary_sha256':sha(binary.read_bytes()),
  'manifest_sha256':sha((runtime/'MANIFEST.json').read_bytes()),'skrillex_commit':COMMIT,'skrillex_tree':TREE,'exoboot_commit':xmanifest['commit'],'physical_execution':False}
 save('bundle-receipt.json',receipt);print(json.dumps(receipt),flush=True)

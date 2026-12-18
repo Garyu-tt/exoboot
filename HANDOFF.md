@@ -1,3 +1,15 @@
+## Next runtime cache selection — 2026-12-18
+
+The runtime builder now accepts explicit `--native-cache direct|two-way`.
+Default remains direct. Both use the same128 slots,64KiB slot stride and8MiB
+fixed executable arena. The selected flag is applied to both the fresh cache
+prefix/alias qualification binary and the integrated runtime; every output
+manifest/receipt records the geometry and selection. Two-way is a candidate
+for a subsequent physical trial, not a change to active S32. No performance
+claim follows from option availability. An independent exact-source AArch64
+comparison is running in isolated laptop directoryp1-cache-two-way-bbd0941-01.
+Syntax/CLI validation passed; a complete pinned runtime build remains required.
+
 # Skrillex × Exoboot continuation
 
 Updated 2026-12-18 (Europe/Kyiv). Coordinator: Proshka, sole physical USB operator.
