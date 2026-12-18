@@ -1,0 +1,30 @@
+{
+  "schema": "p1-usb-ncm-negative-controls-v1",
+  "scope": "Actual process/signal tests with ordinary-file ConfigFS fixture; no physical action",
+  "cases": [
+    {
+      "case": "repeated-term-during-rollback",
+      "script_sha256": "43d32a330436f89ab62519ca57c672f6fd35420580dccb8d7d841999d9b99ff5",
+      "observed_test_exit": 1,
+      "observed_state": "rolling-back",
+      "observation": "Original cleanup died after the second TERM, leaving state rolling-back and UDC unbound.",
+      "artifact_prefix": "negative/ncm-negative-repeat-term/repeated-term-during-rollback"
+    },
+    {
+      "case": "changed-inventory-before-rollback",
+      "script_sha256": "43d32a330436f89ab62519ca57c672f6fd35420580dccb8d7d841999d9b99ff5",
+      "observed_test_exit": 1,
+      "observed_state": "rollback-failed",
+      "observation": "Original rollback detached UDC before noticing an externally changed descriptor, then failed exact restoration.",
+      "artifact_prefix": "negative/ncm-negative-inventory/changed-inventory-before-rollback"
+    },
+    {
+      "case": "replaced-function-before-rollback",
+      "script_sha256": "43d32a330436f89ab62519ca57c672f6fd35420580dccb8d7d841999d9b99ff5",
+      "observed_test_exit": 1,
+      "observed_state": "rolled-back",
+      "observation": "Original rollback missed a dangling replacement function and reported rolled-back despite the leftover unowned path.",
+      "artifact_prefix": "negative/ncm-negative-function/replaced-function-before-rollback"
+    }
+  ]
+}
