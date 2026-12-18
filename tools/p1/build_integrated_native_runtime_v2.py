@@ -6,6 +6,7 @@ from pathlib import Path, PurePosixPath
 import argparse,base64,gzip,hashlib,io,json,os,resource,shutil,struct,subprocess,sys,tarfile,tempfile
 resource.setrlimit(resource.RLIMIT_CORE,(0,0))
 sys.dont_write_bytecode=True
+from native_source_archive import unpack_native_source
 for variable in ['QEMU_LOG','QEMU_STRACE','LD_PRELOAD','LD_AUDIT']:
  os.environ.pop(variable,None)
 B=Path('/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0')
@@ -15,6 +16,10 @@ parser.add_argument('--commit',required=True)
 parser.add_argument('--tree',required=True)
 parser.add_argument('--source-bundle',required=True,type=Path)
 parser.add_argument('--source-bundle-sha256',required=True)
+parser.add_argument('--native-source-archive',type=Path,
+ help='explicit immutable Exoboot native-source export; otherwise retain the original sealed archive')
+parser.add_argument('--native-source-sha256',
+ help='required with --native-source-archive; pin all exported native source bytes')
 parser.add_argument('--output-dir',required=True,type=Path)
 parser.add_argument('--compressed-base',type=Path,
  help='optional pinned immutable image for full host-reader byte verification')
@@ -22,6 +27,11 @@ parser.add_argument('--compressed-original-sha256',
  help='independently known original guest-image digest; required with --compressed-base')
 parser.add_argument('--package',action='store_true',help='create final addon only after all gates pass')
 args=parser.parse_args()
+if bool(args.native_source_archive)!=bool(args.native_source_sha256):
+ parser.error('--native-source-archive and --native-source-sha256 must be supplied together')
+if args.native_source_sha256 and (len(args.native_source_sha256)!=64 or
+ any(c not in '0123456789abcdef' for c in args.native_source_sha256)):
+ parser.error('the native-source digest must be 64 lowercase hexadecimal characters')
 if bool(args.compressed_base)!=bool(args.compressed_original_sha256):
  parser.error('--compressed-base and --compressed-original-sha256 must be supplied together')
 if args.compressed_original_sha256 and (len(args.compressed_original_sha256)!=64 or
@@ -86,11 +96,19 @@ def unpack(data,digest,directory):
    p=PurePosixPath(m.name)
    assert m.isfile() and not p.is_absolute() and '..' not in p.parts
    q=directory/Path(*p.parts);q.parent.mkdir(parents=True,exist_ok=True);q.open('xb').write(t.extractfile(m).read())
-native_data=base64.b64decode(NATIVE_SOURCE_B64.read_bytes())
-X=O/'native-source';unpack(native_data,'670a78a4eb07ffb3c861e49c3364bff4a3752eeaa5f5c99e0f426efdabed9b19',X)
-xmanifest=json.loads((X/'source-manifest.json').read_text())
-assert xmanifest['commit']=='9d8d0e68abaf08244226405255348e5a50bc61e0'
-for item in xmanifest['files']:assert sha((X/item['path']).read_bytes())==item['sha256']
+if args.native_source_archive:
+ native_data=args.native_source_archive.read_bytes();native_digest=args.native_source_sha256
+ native_source_mode='explicit-archive'
+else:
+ native_data=base64.b64decode(NATIVE_SOURCE_B64.read_bytes())
+ native_digest='670a78a4eb07ffb3c861e49c3364bff4a3752eeaa5f5c99e0f426efdabed9b19'
+ native_source_mode='legacy-default'
+X=O/'native-source'
+xmanifest=unpack_native_source(native_data,native_digest,X,allow_legacy=not args.native_source_archive)
+if not args.native_source_archive:
+ assert xmanifest['commit']=='9d8d0e68abaf08244226405255348e5a50bc61e0'
+save('native-source-selection.json',{'mode':native_source_mode,'archive_sha256':native_digest,
+ 'commit':xmanifest['commit'],'tree':xmanifest['tree'],'files':xmanifest['files']})
 nv=O/'nvgldemo';drm=O/'drm-headers'
 unpack((N/'runtime/nvgldemo-mit-sources-v1.tgz').read_bytes(),'81c82e4d4ccdbeb6fbe83cf0a4450dfcca7517e09205746a6c3004abc5b13746',nv)
 unpack((N/'runtime/libdrm-headers-only-v1.tgz').read_bytes(),'81be549120f3b470e7a46a91065387c746f9f726c3647e8fdf6eb82fd36a3fff',drm)
@@ -295,6 +313,7 @@ if not args.package:
   'compiler_sha256':sha(CC.read_bytes()),'binary':str(binary),'binary_sha256':sha(binary.read_bytes()),
   'commands':commands,'pass':True,'package_created':False,'whole_guest_boot':False,'physical_execution':False,
   'compressed_artifact_verification':artifact_verification,
+  'native_source_mode':native_source_mode,'native_source_archive_sha256':native_digest,
   'seed_or_seed_digest_logged':False,'core_dumps':False})
  assert git(S,'rev-parse','HEAD')==COMMIT and not git(S,'status','--porcelain')
  assert [git(donor,'rev-parse','HEAD'),git(donor,'status','--porcelain')]==donor_before
@@ -318,6 +337,7 @@ exec "$egl_dir/lib/ld-linux-aarch64.so.1" --inhibit-cache --library-path "$runti
 (runtime/'source.bundle').write_bytes(SOURCE_BUNDLE.read_bytes())
 (runtime/'native-source.tgz').write_bytes(native_data)
 (runtime/'build_integrated_runtime.py').write_bytes(Path(__file__).read_bytes())
+(runtime/'native_source_archive.py').write_bytes(Path(__file__).with_name('native_source_archive.py').read_bytes())
 (runtime/'integrated.mk').write_bytes(makefile.read_bytes())
 (runtime/'dependencies.json').write_bytes((D/'receipt.json').read_bytes())
 (runtime/'atomic-dependency.json').write_bytes((A/'receipt.json').read_bytes())
@@ -336,6 +356,7 @@ for path in sorted(runtime.rglob('*')):
   if path.is_symlink():item['symlink_target']=os.readlink(path)
   files.append(item)
 manifest={'schema':'p1-integrated-native-runtime-v2','skrillex_commit':COMMIT,'skrillex_tree':TREE,'exoboot_source':xmanifest,
+ 'native_source_mode':native_source_mode,'native_source_archive_sha256':native_digest,
  'source_bundle_sha256':sha(SOURCE_BUNDLE.read_bytes()),'compiler_sha256':sha(CC.read_bytes()),
  'base_egl_manifest_sha256':sha((E/'runtime/MANIFEST.json').read_bytes()),'base_virgl_manifest_sha256':sha((V/'runtime/MANIFEST.json').read_bytes()),
  'host_net_compile_scope':'original replay_net.c is compiled separately from CPU fixed-cache forced includes; no source patch or suppressed warning',
@@ -346,6 +367,7 @@ manifest={'schema':'p1-integrated-native-runtime-v2','skrillex_commit':COMMIT,'s
  'seed_or_seed_digest_logged':False,'core_dumps':False,
  'original_kernel_unchanged':True,'guest_modified':False,'physical_execution':False,'donor_unchanged':True,'commands':commands,'files':files,
  'build_arguments':vars(args)|{'source':str(args.source),'source_bundle':str(args.source_bundle),'output_dir':str(args.output_dir),
+  'native_source_archive':str(args.native_source_archive) if args.native_source_archive else None,
   'compressed_base':str(args.compressed_base) if args.compressed_base else None}}
 (runtime/'MANIFEST.json').write_text(json.dumps(manifest,indent=2)+'\n')
 (runtime/'SHA256SUMS').write_text(''.join(sha(p.read_bytes())+'  '+p.relative_to(runtime).as_posix()+'\n' for p in sorted(runtime.rglob('*')) if p.is_file() and not p.is_symlink()))
@@ -359,5 +381,6 @@ with tarfile.open(fileobj=stream,mode='w',format=tarfile.USTAR_FORMAT) as t:
    data=path.read_bytes();entry.size=len(data);entry.mode=0o755 if os.access(path,os.X_OK) else 0o644;t.addfile(entry,io.BytesIO(data))
 data=gzip.compress(stream.getvalue(),9,mtime=0);archive=O/'integrated-runtime-arm64-addon.tar.gz';archive.write_bytes(data)
 receipt={'archive':str(archive),'bytes':len(data),'sha256':sha(data),'binary_bytes':binary.stat().st_size,'binary_sha256':sha(binary.read_bytes()),
- 'manifest_sha256':sha((runtime/'MANIFEST.json').read_bytes()),'skrillex_commit':COMMIT,'skrillex_tree':TREE,'exoboot_commit':xmanifest['commit'],'physical_execution':False}
+ 'manifest_sha256':sha((runtime/'MANIFEST.json').read_bytes()),'skrillex_commit':COMMIT,'skrillex_tree':TREE,'exoboot_commit':xmanifest['commit'],
+ 'exoboot_tree':xmanifest['tree'],'native_source_archive_sha256':native_digest,'native_source_mode':native_source_mode,'physical_execution':False}
 save('bundle-receipt.json',receipt);print(json.dumps(receipt),flush=True)

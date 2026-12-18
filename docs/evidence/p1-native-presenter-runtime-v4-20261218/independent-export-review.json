@@ -1,0 +1,38 @@
+{
+  "schema": "native-source-independent-review-v1",
+  "verdict": "PASS for reviewed frozen export/builder path",
+  "scope": "Read full validator/exporter, scoped builder diff and 34 author control result; independently verified 4 source hashes and all 7 archive payloads against exact immutable Git commit/tree. No new build/test/device action.",
+  "sources": [
+    {
+      "path": "tools/p1/native_source_archive.py",
+      "bytes": 4428,
+      "sha256": "54185802ea7cb699ef1e7b36f3ff4956eb1fd4f201169d537011ad6afa2dea8a"
+    },
+    {
+      "path": "tools/p1/export_integrated_native_sources.py",
+      "bytes": 3257,
+      "sha256": "a5bd0b318c340f86fa6d2f051dbcee9ac2f0c1a62ef9ef55742346cdbc3b1bf4"
+    },
+    {
+      "path": "tools/p1/build_integrated_native_runtime_v2.py",
+      "bytes": 28611,
+      "sha256": "2d4a5e9776a6cabdea1c794799898940dde4bc21920ec74ffe5d9180d10e111f"
+    },
+    {
+      "path": "tests/native_source_archive.py",
+      "bytes": 10465,
+      "sha256": "6149ea652c84505c2f9c38e2defa61bd175482561a3a8c5bd8f264fb73cce16d"
+    }
+  ],
+  "archive_sha256": "3f1f7c7be93e6b8184e54e07655869568c89de43a0a239cb29a64b5749243a97",
+  "archive_bytes": 9921,
+  "commit": "e7a5e13b837786bcb0367b7455aad346ea7a8446",
+  "tree": "40b63e449af5b82355b9acc52681a5f860f4c268",
+  "payloads_verified": 7,
+  "author_receipt_sha256": "2c7747e9689069c6d100e4c7f121fe7ccb83291822647e63e539cc20c8cd4d35",
+  "author_controls": {
+    "passed": 34,
+    "cases": 34
+  },
+  "caveat": "Archive validation binds pinned SHA and internal manifest/blob identities. It does not independently prove a claimed commit belongs to an external Git repository; trusted immutable exporter plus this Git comparison supplies that link. Stage and pin the new sibling native_source_archive.py as part of the build inputs."
+}

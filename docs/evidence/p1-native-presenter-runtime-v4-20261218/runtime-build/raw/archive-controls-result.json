@@ -1,0 +1,379 @@
+{
+  "schema": "p1-native-source-archive-controls-v1",
+  "cases": 34,
+  "passed": 34,
+  "legacy_archive_sha256": "670a78a4eb07ffb3c861e49c3364bff4a3752eeaa5f5c99e0f426efdabed9b19",
+  "candidate_archive_sha256": "3f1f7c7be93e6b8184e54e07655869568c89de43a0a239cb29a64b5749243a97",
+  "source_files": {
+    "tools/p1/native_source_archive.py": "54185802ea7cb699ef1e7b36f3ff4956eb1fd4f201169d537011ad6afa2dea8a",
+    "tools/p1/export_integrated_native_sources.py": "a5bd0b318c340f86fa6d2f051dbcee9ac2f0c1a62ef9ef55742346cdbc3b1bf4",
+    "tools/p1/build_integrated_native_runtime_v2.py": "2d4a5e9776a6cabdea1c794799898940dde4bc21920ec74ffe5d9180d10e111f",
+    "tests/native_source_archive.py": "6149ea652c84505c2f9c38e2defa61bd175482561a3a8c5bd8f264fb73cce16d"
+  },
+  "records": [
+    {
+      "name": "original-default-sealed-archive",
+      "passed": true,
+      "details": {
+        "sha256": "670a78a4eb07ffb3c861e49c3364bff4a3752eeaa5f5c99e0f426efdabed9b19",
+        "files": 7
+      }
+    },
+    {
+      "name": "explicit-export-seven-files",
+      "passed": true,
+      "details": {
+        "sha256": "3f1f7c7be93e6b8184e54e07655869568c89de43a0a239cb29a64b5749243a97",
+        "commit": "e7a5e13b837786bcb0367b7455aad346ea7a8446",
+        "tree": "40b63e449af5b82355b9acc52681a5f860f4c268"
+      }
+    },
+    {
+      "name": "wrong-archive-sha",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "truncated-gzip",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "compressed-size-bound",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "expanded-size-bound",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "explicit-legacy-without-new-export",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "duplicate-member",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "missing-member",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "extra-member",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "traversal-member",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "absolute-member",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "symlink-member",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "hardlink-member",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "source-bytes-changed",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "manifest-not-object",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "duplicate-json-key",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "unrecorded-tree",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "unrecorded-commit",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "false-immutable-claim",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "wrong-schema",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "missing-manifest-entry",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "duplicate-manifest-entry",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "wrong-source-size",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "wrong-source-sha",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "wrong-source-git-blob",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "wrong-source-git-path",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "output_created": false
+      }
+    },
+    {
+      "name": "immutable-all-seven-export",
+      "passed": true,
+      "details": {
+        "files": 7,
+        "deterministic": true,
+        "dirty_checkout_ignored": true,
+        "cr_nul_bytes_preserved": true
+      }
+    },
+    {
+      "name": "wrong-freeze-tree",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "existing_output_unchanged": true
+      }
+    },
+    {
+      "name": "existing-output-preserved",
+      "passed": true,
+      "details": {
+        "refused": true,
+        "existing_output_unchanged": true
+      }
+    },
+    {
+      "name": "paired-cli-refusal-0",
+      "passed": true,
+      "details": {
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "/workspace/scratch/36b210e80f6e/exoboot-presenter-frame-kinds/tools/p1/build_integrated_native_runtime_v2.py",
+          "--source",
+          "/workspace/scratch/36b210e80f6e/native-runtime-presenter-v4/archive-controls-v1/absent-source",
+          "--commit",
+          "0000000000000000000000000000000000000000",
+          "--tree",
+          "0000000000000000000000000000000000000000",
+          "--source-bundle",
+          "/workspace/scratch/36b210e80f6e/native-runtime-presenter-v4/archive-controls-v1/absent-bundle",
+          "--source-bundle-sha256",
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "--output-dir",
+          "/workspace/scratch/36b210e80f6e/native-runtime-presenter-v4/archive-controls-v1/must-not-create-0",
+          "--native-source-archive",
+          "/workspace/scratch/36b210e80f6e/native-runtime-presenter-v4/native-source.tgz"
+        ],
+        "exit_code": 2,
+        "output_created": false,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "8baa8c62638c5a78fa6cbac9900a8744bd2574db6a268a28e56f53c0de8a7a3d"
+      }
+    },
+    {
+      "name": "paired-cli-refusal-1",
+      "passed": true,
+      "details": {
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "/workspace/scratch/36b210e80f6e/exoboot-presenter-frame-kinds/tools/p1/build_integrated_native_runtime_v2.py",
+          "--source",
+          "/workspace/scratch/36b210e80f6e/native-runtime-presenter-v4/archive-controls-v1/absent-source",
+          "--commit",
+          "0000000000000000000000000000000000000000",
+          "--tree",
+          "0000000000000000000000000000000000000000",
+          "--source-bundle",
+          "/workspace/scratch/36b210e80f6e/native-runtime-presenter-v4/archive-controls-v1/absent-bundle",
+          "--source-bundle-sha256",
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "--output-dir",
+          "/workspace/scratch/36b210e80f6e/native-runtime-presenter-v4/archive-controls-v1/must-not-create-1",
+          "--native-source-sha256",
+          "3f1f7c7be93e6b8184e54e07655869568c89de43a0a239cb29a64b5749243a97"
+        ],
+        "exit_code": 2,
+        "output_created": false,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "8baa8c62638c5a78fa6cbac9900a8744bd2574db6a268a28e56f53c0de8a7a3d"
+      }
+    },
+    {
+      "name": "paired-cli-refusal-2",
+      "passed": true,
+      "details": {
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "/workspace/scratch/36b210e80f6e/exoboot-presenter-frame-kinds/tools/p1/build_integrated_native_runtime_v2.py",
+          "--source",
+          "/workspace/scratch/36b210e80f6e/native-runtime-presenter-v4/archive-controls-v1/absent-source",
+          "--commit",
+          "0000000000000000000000000000000000000000",
+          "--tree",
+          "0000000000000000000000000000000000000000",
+          "--source-bundle",
+          "/workspace/scratch/36b210e80f6e/native-runtime-presenter-v4/archive-controls-v1/absent-bundle",
+          "--source-bundle-sha256",
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "--output-dir",
+          "/workspace/scratch/36b210e80f6e/native-runtime-presenter-v4/archive-controls-v1/must-not-create-2",
+          "--native-source-archive",
+          "/workspace/scratch/36b210e80f6e/native-runtime-presenter-v4/native-source.tgz",
+          "--native-source-sha256",
+          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+        ],
+        "exit_code": 2,
+        "output_created": false,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "2f95d01778cdc7968fcfbaf88a6d55c867938a1bac8889b7cf26bc16a2f852e6"
+      }
+    },
+    {
+      "name": "paired-cli-refusal-3",
+      "passed": true,
+      "details": {
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "/workspace/scratch/36b210e80f6e/exoboot-presenter-frame-kinds/tools/p1/build_integrated_native_runtime_v2.py",
+          "--source",
+          "/workspace/scratch/36b210e80f6e/native-runtime-presenter-v4/archive-controls-v1/absent-source",
+          "--commit",
+          "0000000000000000000000000000000000000000",
+          "--tree",
+          "0000000000000000000000000000000000000000",
+          "--source-bundle",
+          "/workspace/scratch/36b210e80f6e/native-runtime-presenter-v4/archive-controls-v1/absent-bundle",
+          "--source-bundle-sha256",
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "--output-dir",
+          "/workspace/scratch/36b210e80f6e/native-runtime-presenter-v4/archive-controls-v1/must-not-create-3",
+          "--native-source-archive",
+          "/workspace/scratch/36b210e80f6e/native-runtime-presenter-v4/native-source.tgz",
+          "--native-source-sha256",
+          "000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "exit_code": 2,
+        "output_created": false,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "2f95d01778cdc7968fcfbaf88a6d55c867938a1bac8889b7cf26bc16a2f852e6"
+      }
+    }
+  ],
+  "physical_execution": false
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "p1-v4-local-evidence-verification-v1",
+  "qualification_sha256": "c3c5ffa235b8ddb7e19bc9b1b38f31e7d7c069ad477043d139aa390f2287476a",
+  "raw_records_verified": 165,
+  "archive_payloads_verified_against_git": 7,
+  "control_source_seals_verified": 4,
+  "presenter_production_and_regressions_unchanged_from": "e7a5e13b837786bcb0367b7455aad346ea7a8446",
+  "physical_execution": false
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "p1-v4-transfer-byte-control-v1",
+  "event": "Windows text transfer converted the preparation script LF to CRLF; pre-execution SHA guard refused it.",
+  "received_bytes": 4559,
+  "received_sha256": "ac233f69a7922d0661d87209e233b150855df82d51c60bf6ebfb0259de2cf85d",
+  "original_bytes": 4471,
+  "original_sha256": "7784957a0b3d4ca6aaea6214f98d55b80d72c6009f40cde88cd306ac906de5ab",
+  "recovery": "Preserved prepare_v4.transfer-crlf.py; transferred original raw bytes as base64, decoded exclusively and verified exact SHA before execution. All production source, driver and archive transfers were already gzip/base64 and matched their original byte hashes.",
+  "source_or_evidence_normalized": false,
+  "failed_script_executed": false,
+  "physical_execution": false
+}

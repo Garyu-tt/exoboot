@@ -1,0 +1,55 @@
+{
+  "commit": "f393c2468a791dbaf3c8d740eebcc2539623e246",
+  "tree": "a3a37993b2203f63f440b75341591e6fed73adf5",
+  "source_clean": true,
+  "donor_unchanged": true,
+  "donor": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v3",
+  "donor_identity": [
+    "f393c2468a791dbaf3c8d740eebcc2539623e246",
+    "a3a37993b2203f63f440b75341591e6fed73adf5",
+    ""
+  ],
+  "donor_files": {
+    "source-full.bundle": "13f9f3548dd88dda22dde712fc6c2a3c7f355ba68fb05d77887c4053d60efcae",
+    "build-v1/runtime/bin/linux_direct16": "1c4a1519a73cda93bf999d1f8debde4b51918b46579f44e81492257423a1a3f9",
+    "build-v1/runtime/MANIFEST.json": "e57614660f7a26f4e74c00a8002a6e10abd5d6c2bac56724497bdf401a48d6cb",
+    "build-v1/integrated-runtime-arm64-addon.tar.gz": "c920d716bbc41fbc16ab30a0f3e76a622e5919f0458fe07ab533475d504b70ae"
+  },
+  "full_bundle_bytes": 3255794,
+  "full_bundle_sha256": "13f9f3548dd88dda22dde712fc6c2a3c7f355ba68fb05d77887c4053d60efcae",
+  "native_archive_sha256": "3f1f7c7be93e6b8184e54e07655869568c89de43a0a239cb29a64b5749243a97",
+  "native_commit": "e7a5e13b837786bcb0367b7455aad346ea7a8446",
+  "native_tree": "40b63e449af5b82355b9acc52681a5f860f4c268",
+  "transferred_files": {
+    "build_integrated_native_runtime_v2.py": {
+      "bytes": 28611,
+      "sha256": "2d4a5e9776a6cabdea1c794799898940dde4bc21920ec74ffe5d9180d10e111f"
+    },
+    "native_source_archive.py": {
+      "bytes": 4428,
+      "sha256": "54185802ea7cb699ef1e7b36f3ff4956eb1fd4f201169d537011ad6afa2dea8a"
+    },
+    "export_integrated_native_sources.py": {
+      "bytes": 3257,
+      "sha256": "a5bd0b318c340f86fa6d2f051dbcee9ac2f0c1a62ef9ef55742346cdbc3b1bf4"
+    },
+    "native-source.tgz": {
+      "bytes": 9921,
+      "sha256": "3f1f7c7be93e6b8184e54e07655869568c89de43a0a239cb29a64b5749243a97"
+    },
+    "native-source-export.json": {
+      "bytes": 2340,
+      "sha256": "2eb361084e3ca06209b7f9150a880f6f9ccc629664f5d31cbb4d092f52e2e903"
+    },
+    "driver.py": {
+      "bytes": 3070,
+      "sha256": "b1d552e5b06000a58d37e5e89749f1dc106a682a973ece0f6f6a6b28b9bbc170"
+    },
+    "archive-controls-result.json": {
+      "bytes": 11556,
+      "sha256": "2c7747e9689069c6d100e4c7f121fe7ccb83291822647e63e539cc20c8cd4d35"
+    }
+  },
+  "physical_execution": false,
+  "network_configuration_changes": false
+}

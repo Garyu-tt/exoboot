@@ -1,0 +1,10 @@
+native-kernel-zstd library=1.5.7 bzimage-bytes=4096 bzimage-sha256=c12177bd030ede6c9722fe0cf1d819f99a73ce9fefc8b2d5fe678857c8f7b1aa
+native-kernel-zstd payload-offset=3584 payload-bytes=502 payload-sha256=bea7470d27d4ff2a6ac3c5364e2369e05a2792f9b4b480cd5e4717551a42093c frame-bytes=498 trailer-bytes=4
+native-kernel-zstd elf-bytes=8388864 elf-sha256=002f6fe741614b4719fc6adf0baa55f2ceb42e79b82229f4f53249ce7bd11276 fixed-base=0000000001000000 entry=0000000001000090 loads=4
+native-kernel-zstd load=0 file-offset=2097152 physical=0000000001000000 file-bytes=256 memory-bytes=288 flags=5
+native-kernel-zstd load=1 file-offset=4194304 physical=0000000001200000 file-bytes=256 memory-bytes=288 flags=6
+native-kernel-zstd load=2 file-offset=6291456 physical=0000000001401000 file-bytes=256 memory-bytes=288 flags=6
+native-kernel-zstd load=3 file-offset=8388608 physical=0000000001600000 file-bytes=256 memory-bytes=288 flags=7
+rng-seed-host setup-type=9 bytes=32 source=getrandom guest-consumption=unverified sensitive-diagnostics=omitted
+stop=guest halted until an eligible interrupt rip=00000000010000a5 retired=7 opcode=0 memory=000000000009200c port=03f8 calls=1
+native replay total syncs=4

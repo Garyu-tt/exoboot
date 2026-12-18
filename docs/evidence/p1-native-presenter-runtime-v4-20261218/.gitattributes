@@ -1,0 +1,6 @@
+# Preserve raw compiler/runtime records and exact pinned receipt bytes.
+runtime-build/raw/** -text -whitespace
+archive-controls/*.stdout -text -whitespace
+archive-controls/*.stderr -text -whitespace
+*.json -text -whitespace
+*.tgz binary
