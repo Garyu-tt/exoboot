@@ -5,9 +5,9 @@
 The physical Nintendo Switch Lite has booted the recovered **ARM64 Linux
 4.9.140-l4t** RAM host through the existing Exoboot/L4T launch path. Its USB ACM
 host shell answered commands, verified the packaged inputs, and ran the actual
-Skrillex on AArch64 against an x86-64 Linux guest. Seventeen bounded physical samples
+Skrillex on AArch64 against an x86-64 Linux guest. Eighteen bounded physical samples
 are preserved, including a preconfigured 600-second native timeout, three
-supported-runner comparisons, and eleven minimal-kernel diagnostics. The
+supported-runner comparisons, and twelve minimal-kernel diagnostics. The
 second reached 8,000,000 retired guest
 instructions and emitted the guest kernel message
 `KASLR disabled: 'nokaslr' on cmdline.`
@@ -18,6 +18,12 @@ x86-64 guest shell remain unverified.**
 `HOST-ARM64-p0#` is the host shell. These observations do not qualify the
 separate bare-metal receiver or clear its memory, DMA, CPU/reset, and launch
 admission requirements.
+
+Latest sample 18 passes the prior REX.W MOVQ boundary and stops at a MOVDQU
+memory load in BusyBox startup. Separately, resuming the physical host's
+framebuffer produces readable pixels containing actual S17 guest kernel text
+through `Run /init as init process`. These are distinct advances; neither
+establishes execution of the init-script body or a guest command/response.
 
 The [Launch action receipt](evidence/p0-physical-linux-20261217/first-physical/47-launch-p0-v1.json)
 records Exoboot Launch at **2026-12-17 22:39:39.625847 UTC**. Root observed
@@ -150,7 +156,7 @@ to reduce diagnostic cold-start cost; sample 07 records its distinct result belo
 The Ubuntu kernel identified by `fc6f2a37...` remains the unchanged primary
 compatibility target and has not completed boot.
 
-## Minimal-kernel diagnostics, samples 07–17
+## Minimal-kernel diagnostics, samples 07–18
 
 Sample 07 uses a separately built **Debian Linux 6.12.117-1** diagnostic kernel,
 1,168,384 bytes, SHA256
@@ -555,9 +561,9 @@ Its complete tree and sole parent match the local reviewed commit; author,
 committer and message metadata differ because the GitHub connector cannot set
 all original metadata. The runtime build receipt remains on `b968aae`; it is
 not relabelled as a new build from the published commit. The connector was used
-after a stalled Git push was stopped. Three exact-head Actions succeeded,
+after a stalled Git push was stopped. Three workflow runs on the published head succeeded,
 as recorded in [the CI receipt](evidence/p0-physical-linux-20261217/first-physical/sse16-github-ci.json);
-those jobs are separate from physical execution.
+those workflow runs are separate from physical execution.
 
 | Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
 |---|---:|---:|---:|---|---|
@@ -627,8 +633,8 @@ parent `e67a790` also share their complete tree; the commit IDs and metadata
 remain distinct. All ten changed blob identities and the expected-head
 update/readback are recorded. The unchanged local build receipt is the source
 identity for this physical runtime. The [CI receipt](evidence/p0-physical-linux-20261217/first-physical/movq17-github-ci.json)
-records three successful jobs on the published head, without claiming physical
-success from those jobs.
+records three successful workflow runs on the published head, without claiming
+physical success from those workflow runs.
 
 | Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
 |---|---:|---:|---:|---|---|
@@ -685,6 +691,108 @@ The [VT diagnostic helper](../tools/p0/vt_state.c) has separate
 and defaults to GET-only queries. Its guarded `--unblank-text` operation is an
 explicit optional action, not part of this sample or capture.
 
+### Display follow-up after S17: resumed framebuffer contains guest text
+
+After the all-zero capture, root used the existing framebuffer state interface
+to change only `/sys/class/graphics/fb0/state` from the observed `1` to `0`,
+verified the new state, and relayed the unchanged `sample-17/serial.log` to
+`/dev/tty0`. The VT helper was not executed. This happened before sample 18;
+the `fb18-resume` filename prefix does not make the captured text an S18 result.
+The exact command and returned state `1`, then `0`, appear under
+`__P0_FB_RESUME_BEGIN__` in the later
+[cumulative S18 transcript](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-18.serial).
+
+The independent [primary-source review](evidence/p0-physical-linux-20261217/first-physical/fb18-resume-source-review.json)
+identified `1` as suspended and `0` as running in the public Switch L4T 4.9
+implementation, with the sysfs store calling `fb_set_suspend()` and the resume
+event repainting the current console. Those retrieved public source hashes
+are recorded with the explicit limit that they do not reconstruct the exact
+live `#139` binary.
+
+The same reviewed read-only helper then captured the same 720×1280 layout at
+host monotonic time 9366.344732780–9366.391068509. Of the 3,686,400 pixel bytes,
+193,518 are nonzero. The exact pixel SHA256 is
+`fcc146fba14ffb9314b19a87688334c957cff13b90f1bca929280f06e693a5de`.
+The [accepted archive](evidence/p0-physical-linux-20261217/first-physical/fb18-resume-exact.tgz),
+[member index and capture metadata](evidence/p0-physical-linux-20261217/first-physical/fb18-resume-index.json)
+and [verification receipt](evidence/p0-physical-linux-20261217/first-physical/fb18-resume-verification.json)
+bind that memory read to the exported bytes.
+
+The derived image below interprets the raw BGRA channels as RGB and rotates
+270 degrees for readable orientation. It contains actual S17 guest kernel
+output through `Run /init as init process`. Its final two `fbmem` lines are
+ARM host diagnostics emitted by the framebuffer query, not guest output.
+
+![Switch framebuffer capture containing S17 guest kernel text](evidence/p0-physical-linux-20261217/first-physical/fb18-resume-landscape.png)
+
+This verifies the guest serial-to-host-fbcon route into readable Switch
+framebuffer pixels. It does not show the init-script body, a guest prompt or
+an x86-64 `uname` response. The memory capture also does not independently
+measure panel illumination or constitute an optical observation of the device.
+
+The first whole-archive serial export lost 500 base64 characters. Its decoded
+45,577-byte [corrupt archive](evidence/p0-physical-linux-20261217/first-physical/fb18-resume-corrupt-singlepass.tgz)
+failed the source SHA and gzip CRC checks; the original
+[single-pass transcript](evidence/p0-physical-linux-20261217/first-physical/fb18-resume-export.serial)
+is retained. It is not accepted image evidence. Re-exporting the same source
+archive in six bounded chunks produced the exact 45,952 bytes and SHA256
+`7b666618948b7bdd32745e1e1b0ef8a1921fdb0398f6117311d3b8fab9740e3a`;
+the [chunk transcript](evidence/p0-physical-linux-20261217/first-physical/fb18-resume-parts.serial)
+is preserved separately. There was one source capture, not two framebuffer
+or guest execution results.
+An [independent evidence review](evidence/p0-physical-linux-20261217/first-physical/fb18-resume-evidence-review.json)
+reconstructed all six chunks, checked the archive/member hashes and exact PNG
+conversion, confirmed the corrupt export's deletion and CRC failure, and
+matched the resume command/result to the cumulative S18 transcript.
+
+### Sample 18: REX.W MOVQ passed, then MOVDQU memory load
+
+This run uses reviewed local source
+`eba785875afb57064d783cdf68e71c665fe5fabc`, tree
+`eb8f9178edea807581c9ddcd3029dbe142b275ea`. The
+[build receipt](evidence/p0-physical-linux-20261217/first-physical/pointer18-build-receipt.json)
+identifies a 926,440-byte static AArch64 runner, SHA256
+`d1ba9f0f19965642b1efa8aa4b6f9170007626094a98acb5198cd7c93c9fc49b`.
+The [transfer manifest](evidence/p0-physical-linux-20261217/first-physical/pointer18-transfer-manifest.json)
+and raw host hash checks bind that executable to this single physical launch.
+The kernel, initramfs, profile16 layout, FIFO and execution limits are unchanged.
+
+Its [GitHub publication receipt](evidence/p0-physical-linux-20261217/first-physical/pointer18-github-publication.json)
+records metadata variant
+[`749d920c4bfa0e31d753690c4d018bd2707f7feb`](https://github.com/Garyu-tt/skrillex/commit/749d920c4bfa0e31d753690c4d018bd2707f7feb),
+whose complete tree matches the reviewed local source. Its parent `db80144`
+maps to local parent `c0dad32`, with identical parent trees. The build remains
+attributed to `eba7858`; the publication mapping does not relabel the runtime.
+The [CI receipt](evidence/p0-physical-linux-20261217/first-physical/pointer18-github-ci.json)
+records three successful workflow runs on that published head.
+
+| Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
+|---|---:|---:|---:|---|---|
+| 18, pointer-list SSE continuation | 121,342,174 | 29,277 | 13,428,403 | 9486.92 → 9651.81 s (164.89 s) | Raw `3`; unsupported MOVDQU at RIP `0x4a9292` |
+
+The physical run advances 57 guest instructions and nine native syncs past
+S17, with the same call count. The captured bytes
+`f30f6f4020488b403048031348891d` start with the five-byte instruction
+`MOVDQU xmm0,xmmword [RAX+0x20]`. The saved runner memory field is `0x4001d8`
+and RCX is `0xb`; RAX was not captured, so the memory field is not presented
+as the effective address of this load.
+
+The complete 5,269-byte guest serial log remains byte-identical to S17, with
+SHA256 `dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d`.
+It ends with the kernel's `Run /init as init process` message. The init-body
+marker, guest prompt, interactive command/response and `uname -m` response
+have not appeared. Preserve this distinction when extending the decoder.
+
+The [sample archive](evidence/p0-physical-linux-20261217/first-physical/sample-18.tgz),
+[member index](evidence/p0-physical-linux-20261217/first-physical/sample-18-index.json)
+and [launcher](evidence/p0-physical-linux-20261217/first-physical/launch18.sh)
+retain the result and regular-file hashes; the input FIFO is metadata only.
+The cumulative transcript also records the same host boot ID, framebuffer
+state `0`, backlight `actual_brightness=150` and `bl_power=0` at host uptime
+9637.23. These are state readings during S18, while the image above remains
+a capture of S17 output before S18. No reboot, SD write or slot change is
+part of this continuation.
+
 ## Evidence and retained boundaries
 
 | Raw record | Bytes | SHA256 |
@@ -718,11 +826,15 @@ explicit optional action, not part of this sample or capture.
 | [first-physical-sample-17.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-17.serial) | 305,188 | `84a556871dbb1cc6a7affadd67adc84ea27ff6fcb7bac98abf2ce9231b9a7c11` |
 | [sample-17.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-17.tgz) | 9,873 | `5d31b0e98cd9c346a334d907262990c38a09af3c0091d1b3f50b36de89fa10da` |
 | [fb17-progress.tgz](evidence/p0-physical-linux-20261217/first-physical/fb17-progress.tgz) | 4,410 | `b8aeaff270b35633383c172749080b62ae3533019d674ba27dc5c750061d7cc6` |
+| [fb18-resume-exact.tgz](evidence/p0-physical-linux-20261217/first-physical/fb18-resume-exact.tgz) | 45,952 | `7b666618948b7bdd32745e1e1b0ef8a1921fdb0398f6117311d3b8fab9740e3a` |
+| [fb18-resume-landscape.png](evidence/p0-physical-linux-20261217/first-physical/fb18-resume-landscape.png) | 33,943 | `e56ef27b9476a8ecddc28de4c047071ab83df7918a8d43ec3adfdb6fe4ab5660` |
+| [first-physical-sample-18.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-18.serial) | 459,096 | `e5a08ff4a37eadee14f1ca9511b733cb4a56fa90ee855c037609986a03eabfad` |
+| [sample-18.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-18.tgz) | 9,835 | `4e4db5375c8861400293430d4a0aadd1ef51e6510c2202b78b5d1bdb24860c36` |
 
 Captures are cumulative: 02 starts with the exact bytes of 01, and 06 starts
 with the exact bytes of 03; 07 starts with 06, 08 with 07, 09 with 08, 10
 with 09, 11 with 10, 12 with 11, 13 with 12, 14 with 13, 15 with 14, 16 with 15,
-and 17 with 16. The archives
+17 with 16, and 18 with 17. The archives
 preserve individual sample files.
 Do not count earlier samples twice. Original CRLF and terminal control bytes
 are preserved; scoped Git attributes prevent newline conversion. The
@@ -782,7 +894,7 @@ PRs, unmerged at this observation:
   `p0/physical-linux-shell-20261217` → `integration/b130-ubuntu-20261217`,
   stacked on [#1656](https://github.com/Garyu-tt/skrillex/pull/1656).
 
-This report includes evidence through sample 17. Subsequent fixes or physical
+This report includes evidence through sample 18. Subsequent fixes or physical
 results extend it in a separate commit; they must
 not replace these Ubuntu-input observations or promote pending guest-boot
 criteria to success.

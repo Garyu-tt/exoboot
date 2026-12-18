@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-18T01:16:48.880877+00:00",
+  "binary_sha256": "d1ba9f0f19965642b1efa8aa4b6f9170007626094a98acb5198cd7c93c9fc49b",
+  "binary_bytes": 926440,
+  "gzip_sha256": "eb6af55986556e970bc9ae4ce7c551e4788324d183bf6e155de68fb0af3321f3",
+  "gzip_bytes": 417079,
+  "wire_sha256": "4d74b53ae5ae3bf80d9ece5ae82f42b522f6dd1dc43e607a4d8ce01b7649ecad",
+  "wire_bytes": 556244,
+  "chunks": 136,
+  "header_sha256": "715d907d8e282ec5cb50718a944c46e676bb3b1e9cd6c84fd4c9a599d634f698",
+  "receiver_timeout_seconds": 120,
+  "physical_execution": false,
+  "tag": "95a3-ptr18"
+}

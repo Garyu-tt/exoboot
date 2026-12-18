@@ -1,0 +1,147 @@
+{
+  "archive": "fb18-resume-exact.tgz",
+  "archive_bytes": 45952,
+  "archive_sha256": "7b666618948b7bdd32745e1e1b0ef8a1921fdb0398f6117311d3b8fab9740e3a",
+  "members": [
+    {
+      "name": "fb18-resume.json",
+      "type": "regular",
+      "bytes": 1643,
+      "sha256": "3afb9fefaf4a3b39906d1977aafbad6ccd3cefe46f2d8db770247cf31dff57ba"
+    },
+    {
+      "name": "fb18-resume.pixels.raw",
+      "type": "regular",
+      "bytes": 3686400,
+      "sha256": "fcc146fba14ffb9314b19a87688334c957cff13b90f1bca929280f06e693a5de"
+    }
+  ],
+  "validation": "Unique bounded relative regular members read in memory; no extraction.",
+  "analysis": {
+    "metadata": {
+      "schema": "exoboot.p0.fbdev-read.v1",
+      "device": "/dev/fb0",
+      "pixels_file": "/run/p0/fb18-resume.pixels.raw",
+      "success": true,
+      "stage": "complete",
+      "errno": 0,
+      "error": "",
+      "fixed_query_ok": true,
+      "variable_query_ok": true,
+      "mmap_read_only_succeeded": true,
+      "layout_rechecked": true,
+      "host_page_size": 4096,
+      "visible_origin_offset": 0,
+      "visible_end_offset": 3686400,
+      "packed_row_bytes": 2880,
+      "expected_pixel_bytes": 3686400,
+      "written_pixel_bytes": 3686400,
+      "monotonic_clock_ok": true,
+      "begin_monotonic": "9366.344732780",
+      "end_monotonic": "9366.391068509",
+      "layout_before": {
+        "id": "tegra_fb",
+        "type": 0,
+        "visual": 2,
+        "smem_len": 4194304,
+        "line_length": 2880,
+        "xres": 720,
+        "yres": 1280,
+        "xres_virtual": 720,
+        "yres_virtual": 1280,
+        "xoffset": 0,
+        "yoffset": 0,
+        "bits_per_pixel": 32,
+        "grayscale": 0,
+        "nonstd": 0,
+        "rotate": 0,
+        "vmode": 0,
+        "red": {
+          "offset": 16,
+          "length": 8,
+          "msb_right": 0
+        },
+        "green": {
+          "offset": 8,
+          "length": 8,
+          "msb_right": 0
+        },
+        "blue": {
+          "offset": 0,
+          "length": 8,
+          "msb_right": 0
+        },
+        "transp": {
+          "offset": 24,
+          "length": 8,
+          "msb_right": 0
+        }
+      },
+      "layout_after": {
+        "id": "tegra_fb",
+        "type": 0,
+        "visual": 2,
+        "smem_len": 4194304,
+        "line_length": 2880,
+        "xres": 720,
+        "yres": 1280,
+        "xres_virtual": 720,
+        "yres_virtual": 1280,
+        "xoffset": 0,
+        "yoffset": 0,
+        "bits_per_pixel": 32,
+        "grayscale": 0,
+        "nonstd": 0,
+        "rotate": 0,
+        "vmode": 0,
+        "red": {
+          "offset": 16,
+          "length": 8,
+          "msb_right": 0
+        },
+        "green": {
+          "offset": 8,
+          "length": 8,
+          "msb_right": 0
+        },
+        "blue": {
+          "offset": 0,
+          "length": 8,
+          "msb_right": 0
+        },
+        "transp": {
+          "offset": 24,
+          "length": 8,
+          "msb_right": 0
+        }
+      },
+      "qualification": "Visible rows copied in memory order without row padding or rotation. Pixels may change during copying; this is not an atomic scanout or proof of panel illumination. No device write, VT change or permission change is performed."
+    },
+    "nonzero_pixel_bytes": 193518,
+    "host_framebuffer_memory_capture_verified": true,
+    "guest_text_in_captured_framebuffer_verified": true,
+    "guest_init_script_body_marker_verified": false,
+    "guest_interactive_shell_verified": false,
+    "guest_uname_x86_64_verified": false,
+    "capture_source": "Existing sample-17 serial.log, relayed to tty0 after framebuffer resume, before S18 launch. fb18 is a filename prefix, not sample attribution.",
+    "derived_image": "fb18-resume-landscape.png",
+    "derived_image_transform": "Raw BGRA interpreted as RGB and rotated 270 degrees; physical pixel bytes remain unchanged in archive.",
+    "visual_inspection": "Guest kernel lines through Run /init as init process are readable. The final two fbmem FBIOGET query messages are ARM host diagnostics from the capture helper, not guest output.",
+    "panel_illumination_verified": false,
+    "qualification": "This is a Switch framebuffer memory read with matching guest serial provenance; no independent optical/panel observation is claimed."
+  },
+  "export_attempts": [
+    {
+      "accepted": false,
+      "archive": "fb18-resume-corrupt-singlepass.tgz",
+      "transport": "fb18-resume-export.serial",
+      "reason": "Single-pass export lost 500 base64 characters; failed printed SHA and gzip CRC, per root verification receipt. Preserved but not used for pixels."
+    },
+    {
+      "accepted": true,
+      "archive": "fb18-resume-exact.tgz",
+      "transport": "fb18-resume-parts.serial",
+      "reason": "Six bounded chunks matched source exact 45,952 bytes and SHA. See fb18-resume-verification.json."
+    }
+  ]
+}

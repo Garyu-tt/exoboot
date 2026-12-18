@@ -47,3 +47,7 @@ movq17-*.log -text -whitespace
 movq17-*.txt -text -whitespace
 fb17-*.serial -text -whitespace
 fbdev-build-receipt.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+fb18-*.serial -text -whitespace
+launch18.sh -text -whitespace
+pointer18-*.log -text -whitespace
+pointer18-*.txt -text -whitespace
