@@ -1,0 +1,35 @@
+{
+  "schema": "p1-native-host-network-control-v1",
+  "physical_kernel": "4.9.140-l4t",
+  "native_wlan0": true,
+  "original_brcmfmac": true,
+  "original_wpa_supplicant": true,
+  "wpa_nl80211_control": true,
+  "associated": false,
+  "dhcp": false,
+  "dns": false,
+  "https": false,
+  "guest_network_acceptance": false,
+  "credentials_handled": false,
+  "guest_code_changed": false,
+  "driver_development": false,
+  "package_installation": false,
+  "canonical_manifest_sha256": "3f0d8753e1f0414bc144b6e05405e6fcca2b9d625e8d04fed3dcf526b8834212",
+  "physical_archive": {
+    "bytes": 529253,
+    "sha256": "9c48443184d93dde8e28dfa9b4dc2cc7fe6a9131ccb3e57d788e6aa4d63fb176",
+    "stored_in": "native-network-laptop-evidence-02.tgz"
+  },
+  "input_archives": [
+    {
+      "file": "native-network-preparation-evidence-01.tgz",
+      "bytes": 621402,
+      "sha256": "8b0f898c805deb61962d61e1c35a00905487eae39b15ae872a4df7ff299e2258"
+    },
+    {
+      "file": "native-network-laptop-evidence-02.tgz",
+      "bytes": 1122285,
+      "sha256": "e5b1f982fa43f3719fa55f6b48e97a0b98744c8447ab054c0546fe9d14826c9b"
+    }
+  ]
+}

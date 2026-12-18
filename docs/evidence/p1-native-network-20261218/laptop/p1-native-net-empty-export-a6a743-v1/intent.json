@@ -1,0 +1,12 @@
+{
+  "schema": "p1-existing-console-archive-export-v1",
+  "remote": "/run/p0/p1-a6a743/native-net-empty-control-01.tgz",
+  "expected_bytes": 529253,
+  "expected_sha256": "9c48443184d93dde8e28dfa9b4dc2cc7fe6a9131ccb3e57d788e6aa4d63fb176",
+  "opened_serial_port": false,
+  "rx_before_bytes": 1383180,
+  "rx_before_sha256": "b71968c5398eda6edf59718daf68f76e02ce8cec4e9105da3ac14cc92c6940e9",
+  "started_utc": "2026-12-18T07:14:56.386957+00:00",
+  "result": "RUNNING",
+  "parts": []
+}

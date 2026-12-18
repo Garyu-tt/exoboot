@@ -1,0 +1,8 @@
+[
+  "wsl.exe",
+  "-d",
+  "Ubuntu",
+  "--",
+  "python3",
+  "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1_prepare_native_network_a6a743_v2.py"
+]

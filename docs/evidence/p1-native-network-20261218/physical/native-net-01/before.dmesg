@@ -1,0 +1,1223 @@
+[    0.000000] Booting Linux on physical CPU 0x0
+[    0.000000] Linux version 4.9.140-l4t (theofficialgman@buildbot) (gcc version 7.5.0 (Linaro GCC 7.5-2019.12) ) #139 SMP PREEMPT Mon May 4 22:31:12 EDT 2026
+[    0.000000] Boot CPU: AArch64 Processor [411fd071]
+[    0.000000] OF: fdt:memory scan node memory@80000000, reg size 48,
+[    0.000000] OF: fdt: - 80000000 ,  7fd00000
+[    0.000000] OF: fdt: - 100000000 ,  80000000
+[    0.000000] Found tegra_fbmem: 00400000@f5a00000
+[    0.000000] OF: fdt:Reserved memory: failed to reserve memory for node 'fb0_carveout': base 0x0000000000000000, size 0 MiB
+[    0.000000] OF: fdt:Reserved memory: failed to reserve memory for node 'fb0_carveout': base 0x0000000000000000, size 0 MiB
+[    0.000000] OF: fdt:Reserved memory: failed to reserve memory for node 'fb1_carveout': base 0x0000000000000000, size 0 MiB
+[    0.000000] OF: fdt:Reserved memory: failed to reserve memory for node 'fb1_carveout': base 0x0000000000000000, size 0 MiB
+[    0.000000] OF: reserved mem: initialized node ramoops_carveout, compatible id nvidia,ramoops
+[    0.000000] cma: Reserved 512 MiB at 0x00000000d5800000
+[    0.000000] On node 0 totalpages: 1047296
+[    0.000000]   DMA zone: 8192 pages used for memmap
+[    0.000000]   DMA zone: 0 pages reserved
+[    0.000000]   DMA zone: 523008 pages, LIFO batch:31
+[    0.000000]   Normal zone: 8192 pages used for memmap
+[    0.000000]   Normal zone: 524288 pages, LIFO batch:31
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: MIGRATE_INFO_TYPE not supported.
+[    0.000000] psci: SMC Calling Convention v1.0
+[    0.000000] percpu: Embedded 24 pages/cpu @ffffffc0ffdb9000 s58008 r8192 d32104 u98304
+[    0.000000] pcpu-alloc: s58008 r8192 d32104 u98304 alloc=24*4096
+[    0.000000] pcpu-alloc: [0] 0 [0] 1 [0] 2 [0] 3 
+[    0.000000] CPU features: enabling workaround for ARM erratum 832075
+[    0.000000] Built 1 zonelists in Zone order, mobility grouping on.  Total pages: 1030912
+[    0.000000] Kernel command line: usb_logging loglevel=8 rdinit=/init fbcon=rotate:3 panic=0 auto_rootdev_disable latency_allowance.ptsa_rework root=/dev/ram0 rootfstype=ramfs rw   firmware_class.path=/lib/firmware/ access=m2   rootlabel=P0SKR1 rootlabel_retries=1   boot_m=1 boot_p=1 swr_dir=/switchroot/p0-skrillex-20261217-v1/   pmc_r2p.enabled=1 pmc_r2p.action=bootloader   pmc_r2p.param1=1 pmc_r2p.param2=1   fbcon=map:0 consoleblank=0   nvdec_enabled=0 tegra_fbmem=0x400000@0xf5a00000 systemd.unified_cgroup_hierarchy=0 systemd.legacy_systemd_cgroup_controller=1 splash 
+[    0.000000] PID hash table entries: 4096 (order: 3, 32768 bytes)
+[    0.000000] Dentry cache hash table entries: 524288 (order: 10, 4194304 bytes)
+[    0.000000] Inode-cache hash table entries: 262144 (order: 9, 2097152 bytes)
+[    0.000000] Memory: 3542236K/4189184K available (13950K kernel code, 1938K rwdata, 6016K rodata, 3968K init, 1131K bss, 122660K reserved, 524288K cma-reserved)
+[    0.000000] Virtual kernel memory layout:
+[    0.000000]     modules : 0xffffff8000000000 - 0xffffff8008000000   (   128 MB)
+[    0.000000]     vmalloc : 0xffffff8008000000 - 0xffffffbebfff0000   (   250 GB)
+[    0.000000]       .text : 0xffffff8008200000 - 0xffffff8008fa0000   ( 13952 KB)
+[    0.000000]     .rodata : 0xffffff8008fa0000 - 0xffffff8009590000   (  6080 KB)
+[    0.000000]       .init : 0xffffff8009590000 - 0xffffff8009970000   (  3968 KB)
+[    0.000000]       .data : 0xffffff8009970000 - 0xffffff8009b54808   (  1939 KB)
+[    0.000000]        .bss : 0xffffff8009b54808 - 0xffffff8009c6f664   (  1132 KB)
+[    0.000000]     fixed   : 0xffffffbefe7fd000 - 0xffffffbefec00000   (  4108 KB)
+[    0.000000]     PCI I/O : 0xffffffbefee00000 - 0xffffffbeffe00000   (    16 MB)
+[    0.000000]     vmemmap : 0xffffffbf00000000 - 0xffffffc000000000   (     4 GB maximum)
+[    0.000000]               0xffffffbf00000000 - 0xffffffbf04000000   (    64 MB actual)
+[    0.000000]     memory  : 0xffffffc000000000 - 0xffffffc100000000   (  4096 MB)
+[    0.000000] kmemleak: Kernel memory leak detector disabled
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+[    0.000000] Preemptible hierarchical RCU implementation.
+[    0.000000] 	Build-time adjustment of leaf fanout to 64.
+[    0.000000] 	RCU restricting CPUs from NR_CPUS=64 to nr_cpu_ids=4.
+[    0.000000] RCU: Adjusting geometry for rcu_fanout_leaf=64, nr_cpu_ids=4
+[    0.000000] NR_IRQS:64 nr_irqs:64 0
+[    0.000000] /interrupt-controller@60004000: 192 interrupts forwarded to /interrupt-controller
+[    0.000000] t210b01 clock and reset probe
+[    0.000000] tegra210b01_enable_utmipll: hw OFF, lock 0, use_pllre NO
+[    0.000000] tegra-pmc: get_secure_pmc_setting: done secure_pmc=0
+[    0.000000] clk_cbus_recalc_rate: no gbus parent
+[    0.000000] clk_cbus_recalc_rate: no gbus parent
+[    0.000000] clk_cbus_recalc_rate: no gbus parent
+[    0.000000] clk_cbus_recalc_rate: no gbus parent
+[    0.000000] clk_cbus_recalc_rate: no gbus parent
+[    0.000000] arm_arch_timer: Architected cp15 timer(s) running at 19.20MHz (phys).
+[    0.000000] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x46d987e47, max_idle_ns: 440795202767 ns
+[    0.000006] sched_clock: 56 bits at 19MHz, resolution 52ns, wraps every 4398046511078ns
+[    0.001273] Console: colour dummy device 80x25
+[    0.002055] console [tty0] enabled
+[    0.002091] Calibrating delay loop (skipped), value calculated using timer frequency.. 38.40 BogoMIPS (lpj=19200)
+[    0.002120] pid_max: default: 32768 minimum: 301
+[    0.002355] Security Framework initialized
+[    0.002462] Mount-cache hash table entries: 8192 (order: 4, 65536 bytes)
+[    0.002479] Mountpoint-cache hash table entries: 8192 (order: 4, 65536 bytes)
+[    0.003957] sched-energy: CPU device node has no sched-energy-costs
+[    0.004009] ASID allocator initialised with 65536 entries
+[    0.015450] tegra-id: chipid=12127.
+[    0.015481] tegra-id: opt_subrevision=0.
+[    0.015506] Tegra Speedo/IDDQ fuse revision 1
+[    0.015521] Tegra: CPU Speedo ID 0, SoC Speedo ID 0, GPU Speedo ID 1
+[    0.015536] Tegra: CPU Process ID 1, SoC Process ID 1, GPU Process ID 1
+[    0.015552] Tegra: CPU Speedo Value 1665, SoC Speedo Value 1678, GPU Speedo Value 1664
+[    0.015572] Tegra: CPU IDDQ Value 436, SoC IDDQ Value 412, GPU IDDQ Value 670
+[    0.015600] Tegra Revision: A01 SKU: 0x83 CPU Process: 1 SoC Process: 1
+[    0.015627] DTS File Name: arch/arm64/boot/dts/../../../../../hardware/nvidia/platform/t210/nx/kernel-dts/tegra210b01-vali.dts
+[    0.015654] DTB Build time: May  4 2026 22:25:47
+[    0.029462] CPU1: Booted secondary processor [411fd071]
+[    0.037365] CPU2: Booted secondary processor [411fd071]
+[    0.045357] CPU3: Booted secondary processor [411fd071]
+[    0.045437] Brought up 4 CPUs
+[    0.045496] SMP: Total of 4 processors activated.
+[    0.045514] CPU features: detected feature: 32-bit EL0 Support
+[    0.045623] CPU: All CPU(s) started at EL2
+[    0.045660] alternatives: patching kernel code
+[    0.049764] devtmpfs: initialized
+[    0.082621] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.082684] futex hash table entries: 1024 (order: 4, 65536 bytes)
+[    0.082841] cma: strict cma policy: off
+[    0.094793] xor: measuring software checksum speed
+[    0.104164]    8regs     :  4212.000 MB/sec
+[    0.110358] random: fast init done
+[    0.114159]    8regs_prefetch:  3684.000 MB/sec
+[    0.124160]    32regs    :  4524.000 MB/sec
+[    0.134159]    32regs_prefetch:  4124.000 MB/sec
+[    0.134174] xor: using function: 32regs (4524.000 MB/sec)
+[    0.134199] pinctrl core: initialized pinctrl subsystem
+[    0.134914] regulator-dummy: no parameters
+[    0.135350] thermal thermal_zone0: Registering thermal zone thermal_zone0 for type AO-therm
+[    0.135465] thermal thermal_zone1: Registering thermal zone thermal_zone1 for type CPU-therm
+[    0.135576] thermal thermal_zone2: Registering thermal zone thermal_zone2 for type GPU-therm
+[    0.136576] thermal thermal_zone3: Registering thermal zone thermal_zone3 for type PLL-therm
+[    0.136878] thermal thermal_zone4: Registering thermal zone thermal_zone4 for type Tboard_tegra
+[    0.137740] thermal thermal_zone5: Registering thermal zone thermal_zone5 for type Tdiode_tegra
+[    0.137936] thermal thermal_zone6: Registering thermal zone thermal_zone6 for type PMIC-Die
+[    0.138119] thermal thermal_zone7: Registering thermal zone thermal_zone7 for type Charger-Die
+[    0.138185] Initializing plugin-manager
+[    0.138274] Plugin module not found
+[    0.138321] Plugin-manager not available
+[    0.140658] NET: Registered protocol family 16
+[    0.141431] schedtune: init normalization constants...
+[    0.141453] schedtune: no energy model data
+[    0.141466] schedtune: disabled!
+[    0.141978] pstore: using zlib compression
+[    0.142759] console [pstore-1] enabled
+[    0.142776] pstore: Registered ramoops as persistent store backend
+[    0.142794] ramoops: attached 0x200000@0xb0000000, ecc: 0/0
+[    0.146166] cpuidle: using governor menu
+[    0.146500] bpmp: mail init ok
+[    0.148788] tegra_smmu 70019000.iommu: Loaded Tegra IOMMU driver
+[    0.149901] vdso: 2 pages (1 code @ ffffff8008fa7000, 1 data @ ffffff8009974000)
+[    0.149945] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.163087] atomic_pool_init():622: DMA: preallocated 1024 KiB pool for atomic allocations
+[    0.164306] Registering BPMP clocks...
+[    0.164376] tegra_bpmp_clk_init: clock init ok (1 clks)
+[    0.165981] tegra_powergate_init: DONE
+[    0.166017] DTS File Name: arch/arm64/boot/dts/../../../../../hardware/nvidia/platform/t210/nx/kernel-dts/tegra210b01-vali.dts
+[    0.166044] DTB Build time: May  4 2026 22:25:47
+[    0.167544] tegra_debug_uart_syscore_init: stdout-path property missing
+[    0.167565] Tegra reboot handler registered.
+[    0.171291] iommu: Adding device tegra-carveouts to group 0
+[    0.171421] platform tegra-carveouts: domain=ffffffc0fa884f18 allocates as[0]=ffffffc0fa8e00a8
+[    0.171783] iommu: Adding device smmu_test to group 1
+[    0.171860] platform smmu_test: domain=ffffffc0fa890198 allocates as[0]=ffffffc0fa8e0110
+[    0.172319] iommu: Adding device 70016000.bpmp to group 2
+[    0.172399] platform 70016000.bpmp: domain=ffffffc0fa890498 allocates as[0]=ffffffc0fa8e0178
+[    0.174050] bpmp: ping status is 0
+[    0.174201] bpmp 70016000.bpmp: firmware tag is 
+[    0.174432] bpmp 70016000.bpmp: probe ok
+[    0.174918] mc: mapped MMIO address: 0xffffff8008085000 -> 0x70019000
+[    0.174994] mc: mapped MMIO address: 0xffffff80080ab000 -> 0x7001c000
+[    0.175064] mc: mapped MMIO address: 0xffffff80080e3000 -> 0x7001d000
+[    0.175085] nv-tegra-mc 70019000.mc: No mssnvlink node
+[    0.175114] mc-err: mcerr ops are set to t21x
+[    0.186078] iommu: Adding device 70090000.xusb to group 3
+[    0.186405] iommu: Adding device 70006200.serial to group 4
+[    0.186475] platform 70006200.serial: domain=ffffffc0fa89ccd8 allocates as[0]=ffffffc0fa8e01e0
+[    0.186900] iommu: Adding device 70006300.serial to group 5
+[    0.187099] iommu: Adding device sound to group 6
+[    0.187194] platform sound: domain=ffffffc0fa96f0d8 allocates as[0]=ffffffc0fa8e0248
+[    0.187806] iommu: Adding device 50000000.host1x to group 7
+[    0.188244] iommu: Adding device tegradc.0 to group 8
+[    0.188320] platform tegradc.0: domain=ffffffc0fa96f6d8 allocates as[0]=ffffffc0fa8e02b0
+[    0.192360] platform tegradc.0: IOVA linear map 0x00000000f5a00000(400000)
+[    0.192720] iommu: Adding device tegradc.1 to group 9
+[    0.192797] platform tegradc.1: domain=ffffffc0fa96f918 allocates as[0]=ffffffc0fa8e0318
+[    0.196839] platform tegradc.1: IOVA linear map 0x00000000f5a00000(400000)
+[    0.197242] iommu: Adding device 54340000.vic to group 10
+[    0.197426] iommu: Adding device 544c0000.nvenc to group 11
+[    0.197606] iommu: Adding device 54500000.tsec to group 12
+[    0.197787] iommu: Adding device 54100000.tsecb to group 13
+[    0.197971] iommu: Adding device 54480000.nvdec to group 14
+[    0.198147] iommu: Adding device 54380000.nvjpg to group 15
+[    0.198844] iommu: Adding device 57000000.gpu to group 16
+[    0.198937] platform 57000000.gpu: domain=ffffffc0fa9a46d8 allocates as[0]=ffffffc0fa8e0380
+[    0.198997] platform 57000000.gpu: domain=ffffffc0fa9a46d8 allocates as[1]=ffffffc0fa8e03e8
+[    0.199062] platform 57000000.gpu: domain=ffffffc0fa9a46d8 allocates as[2]=ffffffc0fa8e0450
+[    0.199125] platform 57000000.gpu: domain=ffffffc0fa9a46d8 allocates as[3]=ffffffc0fa8e04b8
+[    0.199973] tegra-pmc 7000e400.pmc: i2c-thermtrip node not found, emergency thermal reset disabled.
+[    0.200009] tegra-pmc 7000e400.pmc: scratch reg offset dts data not present
+[    0.200032] tegra-pmc: ### PMC reset source: TEGRA_POWER_ON_RESET
+[    0.200050] tegra-pmc: ### PMC reset level: TEGRA_RESET_LEVEL_WARM
+[    0.200066] tegra-pmc: ### PMC reset status reg: 0x0
+[    0.213312] padctrl padctrl.0: Pad control driver tegra-pmc-padctrl registered
+[    0.213349] tegra-pmc 7000e400.pmc: IO padctrl driver initialized
+[    0.213637] tegra-pmc 7000e400.pmc: PMC: Successfully configure bootrom reset commands
+[    0.213939] iommu: Adding device 70012000.se to group 17
+[    0.214466] iommu: Adding device 1003000.pcie to group 18
+[    0.214541] platform 1003000.pcie: domain=ffffffc0fa9a4f18 allocates as[0]=ffffffc0fa8e0520
+[    0.214980] iommu: Adding device 7000c000.i2c to group 19
+[    0.215254] iommu: Adding device 7000c400.i2c to group 20
+[    0.215507] iommu: Adding device 7000c500.i2c to group 21
+[    0.215751] iommu: Adding device 7000c700.i2c to group 22
+[    0.216017] iommu: Adding device 7000d000.i2c to group 23
+[    0.216267] iommu: Adding device 7000d100.i2c to group 24
+[    0.216550] iommu: Adding device sdhci-tegra.0 to group 25
+[    0.216625] platform sdhci-tegra.0: domain=ffffffc0fa9b3a98 allocates as[0]=ffffffc0fa8e0588
+[    0.217383] iommu: Adding device 700d0000.xudc to group 26
+[    0.219113] iommu: Adding device 70412000.se to group 27
+[    0.219277] platform bpmp-clocks: No iommus property found in DT node, got swgids from fixup(2)
+[    0.219318] iommu: Adding device bpmp-clocks to group 28
+[    0.219461] platform bpmp-emc: No iommus property found in DT node, got swgids from fixup(2)
+[    0.219500] iommu: Adding device bpmp-emc to group 29
+[    0.222024] vdd-ac-bat: 4800 mV 
+[    0.236813] HugeTLB registered 2 MB page size, pre-allocated 0 pages
+[    0.254263] raid6: int64x1  gen()   539 MB/s
+[    0.271154] raid6: int64x1  xor()   570 MB/s
+[    0.288225] raid6: int64x2  gen()   746 MB/s
+[    0.305167] raid6: int64x2  xor()   814 MB/s
+[    0.322181] raid6: int64x4  gen()  1031 MB/s
+[    0.339164] raid6: int64x4  xor()   867 MB/s
+[    0.356191] raid6: int64x8  gen()  1171 MB/s
+[    0.373174] raid6: int64x8  xor()   740 MB/s
+[    0.390178] raid6: neonx1   gen()  1113 MB/s
+[    0.407186] raid6: neonx1   xor()   837 MB/s
+[    0.424164] raid6: neonx2   gen()  1433 MB/s
+[    0.441158] raid6: neonx2   xor()  1214 MB/s
+[    0.458161] raid6: neonx4   gen()  1867 MB/s
+[    0.475154] raid6: neonx4   xor()  1435 MB/s
+[    0.492180] raid6: neonx8   gen()  2261 MB/s
+[    0.509166] raid6: neonx8   xor()  1632 MB/s
+[    0.509182] raid6: using algorithm neonx8 gen() 2261 MB/s
+[    0.509199] raid6: .... xor() 1632 MB/s, rmw enabled
+[    0.509215] raid6: using intx1 recovery algorithm
+[    0.510111] GPIO line 38 (boot-default-input) hogged as input
+[    0.510154] GPIO line 62 (boot-default-input) hogged as input
+[    0.510188] GPIO line 189 (boot-default-input) hogged as input
+[    0.510219] GPIO line 193 (boot-default-input) hogged as input
+[    0.510249] GPIO line 145 (boot-default-input) hogged as input
+[    0.510277] GPIO line 147 (boot-default-input) hogged as input
+[    0.510309] GPIO line 203 (boot-default-input) hogged as input
+[    0.510339] GPIO line 58 (boot-default-input) hogged as input
+[    0.510391] GPIO line 61 (boot-default-input) hogged as input
+[    0.510423] GPIO line 80 (boot-default-input) hogged as input
+[    0.510452] GPIO line 81 (boot-default-input) hogged as input
+[    0.510482] GPIO line 82 (boot-default-input) hogged as input
+[    0.510511] GPIO line 39 (boot-default-input) hogged as input
+[    0.510538] GPIO line 76 (boot-default-input) hogged as input
+[    0.510565] GPIO line 21 (boot-default-input) hogged as input
+[    0.510591] GPIO line 22 (boot-default-input) hogged as input
+[    0.510617] GPIO line 23 (boot-default-input) hogged as input
+[    0.510644] GPIO line 24 (boot-default-input) hogged as input
+[    0.510671] GPIO line 32 (boot-default-input) hogged as input
+[    0.510697] GPIO line 33 (boot-default-input) hogged as input
+[    0.510723] GPIO line 34 (boot-default-input) hogged as input
+[    0.510749] GPIO line 35 (boot-default-input) hogged as input
+[    0.510788] GPIO line 219 (boot-default-output-low) hogged as output/low
+[    0.510819] GPIO line 173 (boot-default-output-low) hogged as output/low
+[    0.510849] GPIO line 77 (boot-default-output-low) hogged as output/low
+[    0.510880] GPIO line 88 (boot-default-output-low) hogged as output/low
+[    0.510911] GPIO line 56 (boot-default-output-low) hogged as output/low
+[    0.510939] GPIO line 63 (boot-default-output-low) hogged as output/low
+[    0.510968] GPIO line 228 (boot-default-output-low) hogged as output/low
+[    0.510998] GPIO line 152 (boot-default-output-low) hogged as output/low
+[    0.511027] GPIO line 78 (boot-default-output-low) hogged as output/low
+[    0.511057] GPIO line 87 (boot-default-output-low) hogged as output/low
+[    0.511090] GPIO line 57 (boot-default-output-high) hogged as output/high
+[    0.511458] gpiochip_setup_dev: registered GPIOs 0 to 255 on device: gpiochip0 (tegra-gpio)
+[    0.518466] SCSI subsystem initialized
+[    0.518701] usbcore: registered new interface driver usbfs
+[    0.518752] usbcore: registered new interface driver hub
+[    0.518873] usbcore: registered new device driver usb
+[    0.524026] max77620 4-003c: PMIC Version OTP:0x53 and ES:0x8
+[    0.526755] max77620 4-003c: Backup battery charging support disabled
+[    0.528350] vdd-core: 625 <--> 1400 mV at 1050 mV 
+[    0.530543] vdd-ddr: 1050 <--> 1175 mV at 1100 mV 
+[    0.532377] vdd-pre-reg: 1325 mV 
+[    0.534374] vdd-1v8: 1800 mV 
+[    0.536375] avdd-sys: 1200 mV 
+[    0.537307] vdd-pex: Bringing 1050000uV into 1000000-1000000uV
+[    0.537475] vdd-pex: 1000 mV 
+[    0.538291] vddio-sdmmc1: 1800 <--> 3300 mV at 3300 mV 
+[    0.539271] vdd-gc-3v1: 3100 mV 
+[    0.541376] vdd-rtc: 800 mV 
+[    0.542349] vdd-gc-1v8: Bringing 3100000uV into 1800000-1800000uV
+[    0.542537] vdd-gc-1v8: 1800 mV 
+[    0.544376] vdd-tp-2v9: 2900 mV 
+[    0.545359] vdd-gen-pll-edp: 1000 mV 
+[    0.547379] vdd-i2c1: 1000 <--> 2800 mV at 2800 mV 
+[    0.550199] gpiochip_setup_dev: registered GPIOs 504 to 511 on device: gpiochip1 (max77620-gpio)
+[    0.552462] input: max77620_onoff as /devices/7000d000.i2c/i2c-4/4-003c/max77620-onoff/input/input0
+[    0.552508] max77620 4-003c: max77620 probe successful
+[    0.554014] media: Linux media interface: v0.10
+[    0.554069] Linux video capture interface: v2.00
+[    0.555061] pps_core: LinuxPPS API ver. 1 registered
+[    0.555084] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.555117] PTP clock support registered
+[    0.555936] bq2419x 0-006b: chip type BQ2419X/3 detected
+[    0.560919] bq2419x 0-006b: Charging SAFETY timer disabled
+[    0.561414] bq2419x 0-006b: Charging WATCHDOG timer disabled
+[    0.561451] batt_regulator: Operation of current configuration missing
+[    0.561482] batt_regulator: normal standby
+[    0.561797] bq2419x 0-006b: Registering battery charger driver
+[    0.563043] vbus_regulator: normal standby
+[    0.563281] bq2419x 0-006b: Charging enabled
+[    0.564250] bq2419x 0-006b: Charging enabled
+[    0.566657] bq2419x 0-006b: Thermal Zone registration success
+[    0.566895] Linux cec interface: v0.10
+[    0.568951] tegra210-emc 7001b000.external-memory-controller: T210B01 EMC pm ops are registered
+[    0.569230] Advanced Linux Sound Architecture Driver Initialized.
+[    0.569824] Bluetooth: Core ver 2.22
+[    0.569882] NET: Registered protocol family 31
+[    0.569899] Bluetooth: HCI device and connection manager initialized
+[    0.569926] Bluetooth: HCI socket layer initialized
+[    0.569947] Bluetooth: L2CAP socket layer initialized
+[    0.569987] Bluetooth: SCO socket layer initialized
+[    0.573853] tegra210_dvfs: no clock found for extern1
+[    0.573897] tegra210_dvfs: no clock found for extern2
+[    0.573925] tegra210_dvfs: no clock found for extern3
+[    0.575525] tegra_dvfs: Unable to get vdd-cpu rail for step info, deferring probe
+[    0.578382] vdd-3v3: 3300 mV 
+[    0.578881] lcd-bl-en: 1800 mV 
+[    0.579397] en-vdd-sd: supplied by vdd-3v3
+[    0.579445] en-vdd-sd: 3300 mV 
+[    0.580384] v_pavdd_5v0: 1800 mV 
+[    0.581381] v_navdd_5v0: 1800 mV 
+[    0.581736] v_vdd50_a: 5300 mV 
+[    0.582135] v_vdd5v3: 5300 mV 
+[    0.582589] bm92t 0-0018: bm92t_probe
+[    0.582903] bm92t 0-0018: DP handling disabled
+[    0.584377] bm92t 0-0018: fw_type: 0x603, fw_rev: 0xD7C
+[    0.585110] bm92t 0-0018: bm92t_debug_init
+[    0.587389] bm92t 0-0018: Alert= 0x120C Status1= 0x4D80 Status2= 0x0000 DP= 0x4000 State= INIT_STATE
+[    0.595380] bm92t 0-0018: init done
+[    0.596030] camchar: rtcpu character device driver loaded
+[    0.597255] clocksource: Switched to clocksource arch_sys_counter
+[    0.597557] VFS: Disk quotas dquot_6.6.0
+[    0.597664] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.597790] FS-Cache: Loaded
+[    0.598006] nvmap_heap_init: nvmap_heap_init: created heap block cache
+[    0.598176] nvmap: nvmap_select_cache_ops() nvmap cache ops set to set/ways
+[    0.598204] nvmap_page_pool_init: Total RAM pages: 1016631
+[    0.598223] nvmap_page_pool_init: nvmap page pool size: 127078 pages (496 MB)
+[    0.598368] nvmap_background_zero_thread: PP zeroing thread starting.
+[    0.604728] pre_t19x_iso_plat_init(): iso emc max clk=1866000KHz
+[    0.604760] pre_t19x_iso_plat_init(): max_iso_bw=13435200KB
+[    0.605158] NET: Registered protocol family 2
+[    0.605959] TCP established hash table entries: 32768 (order: 6, 262144 bytes)
+[    0.606313] TCP bind hash table entries: 32768 (order: 7, 524288 bytes)
+[    0.606865] TCP: Hash tables configured (established 32768 bind 32768)
+[    0.607090] UDP hash table entries: 2048 (order: 4, 65536 bytes)
+[    0.607196] UDP-Lite hash table entries: 2048 (order: 4, 65536 bytes)
+[    0.607614] NET: Registered protocol family 1
+[    0.608274] RPC: Registered named UNIX socket transport module.
+[    0.608301] RPC: Registered udp transport module.
+[    0.608318] RPC: Registered tcp transport module.
+[    0.608334] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.608362] PCI: CLS 0 bytes, default 64
+[    0.609402] thermal thermal_zone8: Registering thermal zone thermal_zone8 for type battery
+[    0.613502] max17042 0-0036: Registering battery gauge driver
+[    0.613864] Trying to unpack rootfs image as initramfs...
+[    0.702114] bm92t 0-0018: extcon cable is set to init state
+[    0.779583] Freeing initrd memory: 17120K
+[    0.788303] host1x 50000000.host1x: initialized
+[    0.789977] hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 counters available
+[    0.792917] audit: initializing netlink subsys (disabled)
+[    0.793036] audit: type=2000 audit(0.788:1): initialized
+[    0.793689] workingset: timestamp_bits=46 max_order=20 bucket_order=0
+[    0.797866] zbud: loaded
+[    0.799950] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.800148] exFAT: file-system version 5.8-2arter97
+[    0.800978] Installing knfsd (copyright (C) 1996 okir@monad.swb.de).
+[    0.802450] Key type cifs.idmap registered
+[    0.802497] ntfs: driver 2.1.32 [Flags: R/W].
+[    0.802980] fuse init (API version 7.26)
+[    0.807219] NET: Registered protocol family 38
+[    0.807464] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 241)
+[    0.807495] io scheduler noop registered
+[    0.807514] io scheduler deadline registered (default)
+[    0.807630] io scheduler cfq registered
+[    0.809729] gic 702f9000.agic: GIC IRQ controller registered
+[    0.812713] bm92t 0-0018: Alert= 0x0000 Status1= 0x4D80 Status2= 0x0000 DP= 0x4000 State= INIT_STATE
+[    0.812772] iommu: Adding device 702ef000.adsp to group 30
+[    0.815891] bm92t 0-0018: Power Negotiation not supported
+[    0.819771] tegra-aconnect aconnect@702c0000: Tegra ACONNECT bus registered
+[    0.820260] tegra-xusb-padctl 7009f000.xusb_padctl: TEGRA_FUSE_SKU_CALIB_0 = 0x9a49893
+[    0.820290] tegra-xusb-padctl 7009f000.xusb_padctl: TEGRA_FUSE_USB_CALIB_EXT_0 = 0x222a
+[    0.821740] tegra-xusb-padctl 7009f000.xusb_padctl: dev = phy-usb2.0, lane = usb2-0, function = xusb, hs_curr_level_offset = 6
+[    0.821966] tegra-xusb-padctl 7009f000.xusb_padctl: dev = phy-pcie.1, lane = pcie-0, function = pcie-x1
+[    0.822060] tegra-xusb-padctl 7009f000.xusb_padctl: dev = phy-pcie.2, lane = pcie-1, function = xusb
+[    0.822155] tegra-xusb-padctl 7009f000.xusb_padctl: dev = phy-pcie.3, lane = pcie-2, function = pcie-x4
+[    0.822284] tegra-xusb-padctl 7009f000.xusb_padctl: dev = phy-pcie.4, lane = pcie-3, function = pcie-x4
+[    0.822375] tegra-xusb-padctl 7009f000.xusb_padctl: dev = phy-pcie.5, lane = pcie-4, function = xusb
+[    0.822484] tegra-xusb-padctl 7009f000.xusb_padctl: dev = phy-pcie.6, lane = pcie-5, function = xusb
+[    0.828679] tegra-pwm 7000a000.pwm: PWM clk can sleep in ops
+[    0.830971] tegra-pcie 1003000.pcie: wrong configuration updated in DT, switching to default 4x1, 1x1 configuration
+[    0.832320] tegra-pcie 1003000.pcie: PCIE: Enable power rails
+[    0.832520] tegra-pcie 1003000.pcie: probing port 1, using 1 lanes
+[    0.833944] Adding domain tsec-pd to PM domain host1x-pd
+[    0.836818] tsec 54500000.tsec: initialized
+[    0.837984] tsec 54100000.tsecb: initialized
+[    0.838597] Adding domain nvdec-pd to PM domain host1x-pd
+[    0.841200] nvdec 54480000.nvdec: initialized
+[    0.842084] Adding domain vic03-pd to PM domain host1x-pd
+[    0.842272] Adding domain msenc-pd to PM domain host1x-pd
+[    0.842440] Adding domain nvjpg-pd to PM domain host1x-pd
+[    0.845841] falcon 54340000.vic: initialized
+[    0.846871] falcon 544c0000.nvenc: initialized
+[    0.847919] falcon 54380000.nvjpg: initialized
+[    0.850370] tegradc tegradc.0: disp0 connected to head0->/host1x/dsi
+[    0.850476] Node path /chosen/display-board not found
+[    0.850495] display board info: id 0x0, fab 0x0
+[    0.850744] tegradc tegradc.0: No hpd-gpio in DT
+[    0.850824] tegradc tegradc.0: DT parsed successfully
+[    0.850882] tegradc tegradc.0: Display dc.ffffff800a440000 registered with id=0
+[    0.851754] tegradc tegradc.0: dsi: dpd lookup fail:-19
+[    0.852328] tegradc tegradc.0: Could not read EDID blob from DT, size:128
+[    0.853192] tegra124-dfll 70110000.clock: couldn't get vdd_cpu regulator
+[    0.853395] tegradc tegradc.0: probed
+[    0.859528] tegradc tegradc.0: [tegra-fb] set_par from 'kworker/u8:3': xres=720 yres=1280 bpp=32 pixclock=12820
+[    0.859591] tegradc tegradc.0: [tegra-fb] registering fb: xres=720 yres=1280 bpp=32 pixclock=12820 rotation=90
+[    0.859591] [tegra-fb]   var: left=72 right=136 hsync=72 upper=9 lower=10 vsync=1
+[    0.859591] [tegra-fb]   DC mode: h_active=720 v_active=1280 (FBIOGET_VSCREENINFO will return these)
+[    0.859964] mode:   tegra_fb
+[    0.859965] visual: 2
+[    0.859968] res:    720x1280-32
+[    0.860134] tegra-pcie 1003000.pcie: PCI host bridge to bus 0000:00
+[    0.860143] pci_bus 0000:00: root bus resource [io  0x0000-0xffff]
+[    0.860147] pci_bus 0000:00: root bus resource [mem 0x13000000-0x1fffffff]
+[    0.860152] pci_bus 0000:00: root bus resource [mem 0x20000000-0x3fffffff pref]
+[    0.860159] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.860175] tegradc tegradc.0: [tegra-fb] set_par from 'kworker/u8:3': xres=720 yres=1280 bpp=32 pixclock=12820
+[    0.860198] pci 0000:00:02.0: [10de:0faf] type 01 class 0x060400
+[    0.860326] pci 0000:00:02.0: PME# supported from D0 D1 D2 D3hot D3cold
+[    0.860539] iommu: Adding device 0000:00:02.0 to group 31
+[    0.860628] Console: switching to colour frame buffer device 160x45
+[    0.860634] pci 0000:00:02.0: bridge configuration invalid ([bus 00-00]), reconfiguring
+[    0.860761] pci 0000:01:00.0: [14e4:43ec] type 00 class 0x028000
+[    0.860797] pci 0000:01:00.0: reg 0x10: [mem 0x00000000-0x00007fff 64bit]
+[    0.860820] pci 0000:01:00.0: reg 0x18: [mem 0x00000000-0x003fffff 64bit]
+[    0.860858] tegradc tegradc.0: fb registered
+[    0.861011] pci 0000:01:00.0: supports D1 D2
+[    0.861030] pci 0000:01:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+[    0.861581] iommu: Adding device 0000:01:00.0 to group 32
+[    0.861651] pci_bus 0000:01: busn_res: [bus 01-ff] end is updated to 01
+[    0.861706] pci 0000:00:02.0: BAR 14: assigned [mem 0x13000000-0x135fffff]
+[    0.861729] pci 0000:01:00.0: BAR 2: assigned [mem 0x13000000-0x133fffff 64bit]
+[    0.861761] pci 0000:01:00.0: BAR 0: assigned [mem 0x13400000-0x13407fff 64bit]
+[    0.861792] pci 0000:00:02.0: PCI bridge to [bus 01]
+[    0.861809] pci 0000:00:02.0:   bridge window [mem 0x13000000-0x135fffff]
+[    0.863090] tegra-apbdma 60020000.dma: Tegra20 APB DMA driver register 32 channels
+[    0.867934] tegra-adma 702e2000.adma: Tegra210 ADMA driver registered 22 channels
+[    0.868408] tegra-fuse-burn 7000f800.efuse:efuse-burn: Fuse burn driver initialized
+[    0.868648] kfuse 7000fc00.kfuse: initialized
+[    0.870079] tegra-pmc-iopower pmc-iopower: NO_IOPOWER setting 0x0
+[    0.871517] max77812 4-0033: MAX77812 Version OTP:0x05
+[    0.872877] vdd-gpu: applied init 800000uV constraint
+[    0.873037] vdd-gpu: 250 <--> 1520 mV at 800 mV 
+[    0.879442] vddio-ddr: 550 <--> 650 mV at 600 mV 
+[    0.881392] vdd-cpu: applied init 1000000uV constraint
+[    0.886798] vdd-cpu: 250 <--> 1520 mV at 1000 mV 
+[    0.890459] Serial: 8250/16550 driver, 4 ports, IRQ sharing disabled
+[    0.890560] No Device Node present for smmu client: serial8250 !!
+[    0.890582] platform serial8250: No iommus property found in DT node, got swgids from fixup(101004000)
+[    0.890631] iommu: Adding device serial8250 to group 33
+[    0.892795] 70006200.serial: ttyTHS2 at MMIO 0x70006200 (irq = 63, base_baud = 0) is a TEGRA_UART
+[    0.892952] serial serial0: tty port ttyTHS2 registered
+[    0.893339] serial-tegra 70006300.serial: RX in PIO mode
+[    0.893466] 70006300.serial: ttyTHS3 at MMIO 0x70006300 (irq = 64, base_baud = 0) is a TEGRA_UART
+[    0.893608] serial serial1: tty port ttyTHS3 registered
+[    0.894376] [drm] Initialized
+[    0.898029] brd: module loaded
+[    0.903220] loop: module loaded
+[    0.903808] zram: Added device: zram0
+[    0.903842] tegra_profiler: version: 1.139, samples/io: 47/27
+[    0.903957] tegra_profiler: auth: init
+[    0.904550] nct1008_nct72 0-004c: starting parse dt
+[    0.904702] nct1008_nct72 0-004c: success parsing dt
+[    0.905060] nct1008_nct72 0-004c: success in enabling tmp451 VDD rail
+[    0.905302] THERMAL TSKIN EST: found 2 subdevs
+[    0.905325] THERMAL TSKIN EST num_resources: 0
+[    0.905341] [THERMAL TSKIN EST subdev 0]
+[    0.905361] [THERMAL TSKIN EST subdev 1]
+[    0.905393] THERMAL TSKIN EST: Found 3 profiles, default profile is Console
+[    0.905475] continuous_therm_gov: Can't init iir parameters
+[    0.905756] continuous_therm_gov: DTB IIR params used
+[    0.905772] GOV gov_bind tz:thermal-fan-est
+[    0.905893] thermal thermal_zone9: Registering thermal zone thermal_zone9 for type thermal-fan-est
+[    0.905911] THERMAL TSKIN EST: thz register success.
+[    0.905972] THERMAL TSKIN EST: end of probe, return err: 0
+[    0.906442] SCSI Media Changer driver v0.25 
+[    0.907601] Ethernet Channel Bonding Driver: v3.7.1 (April 27, 2011)
+[    0.909580] tegradc tegradc.0: DC initialized, skipping tegra_dc_program_mode.
+[    0.909874] libphy: Fixed MDIO Bus: probed
+[    0.909915] tun: Universal TUN/TAP device driver, 1.6
+[    0.909928] tun: (C) 1999-2004 Max Krasnyansky <maxk@qualcomm.com>
+[    0.910131] PPP generic driver version 2.4.2
+[    0.910145] tegradc tegradc.0: DSI: HS clock rate is 234000
+[    0.910310] PPP BSD Compression module registered
+[    0.910327] PPP Deflate Compression module registered
+[    0.910380] PPP MPPE Compression module registered
+[    0.910396] NET: Registered protocol family 24
+[    0.910543] usbcore: registered new interface driver catc
+[    0.910584] usbcore: registered new interface driver kaweth
+[    0.910599] pegasus: v0.9.3 (2013/04/25), Pegasus/Pegasus II USB Ethernet driver
+[    0.910638] usbcore: registered new interface driver pegasus
+[    0.910677] usbcore: registered new interface driver rtl8150
+[    0.910731] usbcore: registered new interface driver r8152
+[    0.910745] hso: drivers/net/usb/hso.c: Option Wireless
+[    0.910811] usbcore: registered new interface driver hso
+[    0.910849] usbcore: registered new interface driver lan78xx
+[    0.910891] usbcore: registered new interface driver asix
+[    0.910932] usbcore: registered new interface driver ax88179_178a
+[    0.910969] usbcore: registered new interface driver cdc_ether
+[    0.911007] usbcore: registered new interface driver cdc_eem
+[    0.911044] usbcore: registered new interface driver dm9601
+[    0.911079] usbcore: registered new interface driver sr9700
+[    0.911126] usbcore: registered new interface driver CoreChips
+[    0.911171] usbcore: registered new interface driver smsc75xx
+[    0.911215] usbcore: registered new interface driver smsc95xx
+[    0.911268] usbcore: registered new interface driver gl620a
+[    0.911311] usbcore: registered new interface driver net1080
+[    0.911352] usbcore: registered new interface driver plusb
+[    0.911390] usbcore: registered new interface driver rndis_host
+[    0.911426] usbcore: registered new interface driver cdc_subset
+[    0.911462] usbcore: registered new interface driver zaurus
+[    0.911500] usbcore: registered new interface driver MOSCHIP usb-ethernet driver
+[    0.911540] usbcore: registered new interface driver int51x1
+[    0.911581] usbcore: registered new interface driver kalmia
+[    0.911617] usbcore: registered new interface driver ipheth
+[    0.911656] usbcore: registered new interface driver sierra_net
+[    0.911692] usbcore: registered new interface driver cx82310_eth
+[    0.911739] usbcore: registered new interface driver cdc_ncm
+[    0.911781] usbcore: registered new interface driver huawei_cdc_ncm
+[    0.911821] usbcore: registered new interface driver lg-vl600
+[    0.911857] usbcore: registered new interface driver qmi_wwan
+[    0.911893] usbcore: registered new interface driver cdc_mbim
+[    0.911930] usbcore: registered new interface driver ch9200
+[    0.913726] tegra-xusb 70090000.xusb: USB2 port 0 has OTG_CAP
+[    0.914005] tegra-xusb-padctl 7009f000.xusb_padctl: enabled OTG on UTMI pad 0
+[    0.916528] usbcore: registered new interface driver cdc_acm
+[    0.916554] cdc_acm: USB Abstract Control Model driver for USB modems and ISDN adapters
+[    0.916623] usbcore: registered new interface driver usblp
+[    0.916664] usbcore: registered new interface driver cdc_wdm
+[    0.916704] usbcore: registered new interface driver uas
+[    0.916765] usbcore: registered new interface driver usb-storage
+[    0.916802] usbcore: registered new interface driver ums-alauda
+[    0.916837] usbcore: registered new interface driver ums-cypress
+[    0.916877] usbcore: registered new interface driver ums-datafab
+[    0.916913] usbcore: registered new interface driver ums_eneub6250
+[    0.916948] usbcore: registered new interface driver ums-freecom
+[    0.916981] usbcore: registered new interface driver ums-isd200
+[    0.917017] usbcore: registered new interface driver ums-jumpshot
+[    0.917052] usbcore: registered new interface driver ums-karma
+[    0.917087] usbcore: registered new interface driver ums-onetouch
+[    0.917131] usbcore: registered new interface driver ums-realtek
+[    0.917170] usbcore: registered new interface driver ums-sddr09
+[    0.917207] usbcore: registered new interface driver ums-sddr55
+[    0.917262] usbcore: registered new interface driver ums-usbat
+[    0.917271] tegra-xusb 70090000.xusb: Firmware timestamp: 2019-10-17 16:01:14 UTC, Version: 51.06 release
+[    0.917307] tegra-xusb 70090000.xusb: xHCI Host Controller
+[    0.917328] usbcore: registered new interface driver microtekX6
+[    0.917348] tegra-xusb 70090000.xusb: new USB bus registered, assigned bus number 1
+[    0.917460] usbcore: registered new interface driver usbserial
+[    0.918165] tegra-xusb 70090000.xusb: hcc params 0x0184f525 hci version 0x100 quirks 0x00050010
+[    0.918266] tegra-xusb 70090000.xusb: irq 61, io mem 0x70090000
+[    0.918463] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002
+[    0.918482] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    0.918497] usb usb1: Product: xHCI Host Controller
+[    0.918511] usb usb1: Manufacturer: Linux 4.9.140-l4t xhci-hcd
+[    0.918524] usb usb1: SerialNumber: 70090000.xusb
+[    0.918538] tegra-usb-cd usb_cd: USB charging enabled
+[    0.919072] hub 1-0:1.0: USB hub found
+[    0.919124] hub 1-0:1.0: 5 ports detected
+[    0.919673] tegra-xusb 70090000.xusb: xHCI Host Controller
+[    0.919703] tegra-xusb 70090000.xusb: new USB bus registered, assigned bus number 2
+[    0.919784] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[    0.919873] usb usb2: New USB device found, idVendor=1d6b, idProduct=0003
+[    0.919889] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    0.919904] usb usb2: Product: xHCI Host Controller
+[    0.919918] usb usb2: Manufacturer: Linux 4.9.140-l4t xhci-hcd
+[    0.919925] tegra-xudc-new 700d0000.xudc: PMQOS CPU boost enabled
+[    0.919941] usb usb2: SerialNumber: 70090000.xusb
+[    0.920272] tegra-xudc-new 700d0000.xudc: device count: 1
+[    0.920407] hub 2-0:1.0: USB hub found
+[    0.920447] hub 2-0:1.0: 4 ports detected
+[    0.921765] tegra-xusb 70090000.xusb: Upgrade port 0 to USB3.0
+[    0.921806] tegra-xusb 70090000.xusb: Upgrade port 1 to USB3.0
+[    0.921944] tegra-xusb 70090000.xusb: extcon 0: ffffffc0fa47b878 id
+[    0.922334] tegra-xudc-new 700d0000.xudc: vbus state: 0
+[    0.922355] tegra-xudc-new 700d0000.xudc: Initialize boost_cpufreq work
+[    0.922400] tegra-xudc-new 700d0000.xudc: entering ELPG
+[    0.922691] tegra-xudc-new 700d0000.xudc: entering ELPG done
+[    0.923410] mousedev: PS/2 mouse device common for all mice
+[    0.924126] fts_touch 2-0049: fts_power_ctrl: on
+[    0.924169] tegradc tegradc.1: disp1 connected to head1->/host1x/sor1
+[    0.924360] tegradc tegradc.1: No hpd-gpio in DT
+[    0.924405] tegradc tegradc.1: DT parsed successfully
+[    0.924464] tegradc tegradc.1: Display dc.ffffff800a940000 registered with id=1
+[    0.924755] tegradc tegradc.1: dc_dp_out_hotplug_init: couldn't get regulator vdd_hdmi_5v0
+[    1.431616] bm92t 0-0018: extcon cable (01: USB) attached
+[    1.431632] Host read timeout at address 540400c4
+[    1.431897] tegra-xudc-new 700d0000.xudc: vbus state: 1
+[    1.431934] tegra-xusb-padctl 7009f000.xusb_padctl: power on UTMI pads 0
+[    1.431990] nct1008_nct72 0-004c: LOC shutdown limit 120
+[    1.432066] tegradc tegradc.0: dsi clock div corrected
+[    1.432088] tegradc tegradc.0: nominal-pclk:3333000 parent:234000000 div:3.0 pclk:78000000 3299670~3632970
+[    1.432130] usb usb2: usb_suspend_both: status 0
+[    1.432271] usb usb1: usb_suspend_both: status 0
+[    1.432409] Registered IR keymap rc-cec
+[    1.432714] input: RC for stdp2550_cec as /devices/50000000.host1x/tegradc.1/rc/rc0/input2
+[    1.432894] rc rc0: RC for stdp2550_cec as /devices/50000000.host1x/tegradc.1/rc/rc0
+[    1.433020] tegradc tegradc.1: Branch device registered
+[    1.433479] nct1008_nct72 0-004c: EXT shutdown limit 99
+[    1.434131] tegradc tegradc.1: probed
+[    1.434375] tegradc tegradc.1: [tegra-fb] set_par from 'kworker/u8:3': xres=640 yres=480 bpp=32 pixclock=39682
+[    1.434406] tegradc tegradc.1: [tegra-fb] registering fb: xres=640 yres=480 bpp=32 pixclock=39682 rotation=0
+[    1.434406] [tegra-fb]   var: left=48 right=16 hsync=96 upper=33 lower=10 vsync=2
+[    1.434406] [tegra-fb]   DC mode: h_active=640 v_active=480 (FBIOGET_VSCREENINFO will return these)
+[    1.434640] tegradc tegradc.1: fb registered
+[    1.437830] hpd: state 7 (Takeover from bootloader), hpd 0, pending_hpd_evt 1
+[    1.437849] hpd: switching from state 7 (Takeover from bootloader) to state 0 (Reset)
+[    1.437867] hpd: state 0 (Reset), hpd 0, pending_hpd_evt 0
+[    1.437888] tegradc tegradc.1: blank - powerdown
+[    1.437975] extcon-disp-state extcon:disp-state: cable 44 state 0 already set.
+[    1.437990] Extcon DP: HPD disabled
+[    1.438003] hpd: hpd_switch 0
+[    1.438016] hpd: switching from state 0 (Reset) to state 1 (Check Plug)
+[    1.438033] hpd: state 1 (Check Plug), hpd 0, pending_hpd_evt 0
+[    1.438049] hpd: switching from state 1 (Check Plug) to state 3 (Disabled)
+[    1.453266] fts_touch 2-0049: FTS SystemReset
+[    1.464284] fts_touch 2-0049: FTS B60004 =  36 70 01 00 81 06
+[    1.464305] fts_touch 2-0049: FTS Chip ID : 36 70
+[    1.467620] nct1008_nct72 0-004c: initial LOC temp: 25000 
+[    1.468525] nct1008_nct72 0-004c: initial EXT temp: 25250 
+[    1.470314] nct1008_nct72 0-004c: hi_b:243, lo_b:128
+[    1.471547] nct1008_nct72 0-004c: nct1008_probe: initialized
+[    1.530269] tegra-xusb-padctl 7009f000.xusb_padctl: power down UTMI pad 0
+[    1.530345] tegra-usb-cd usb_cd: notification status (0x0, 0x7)
+[    1.530362] tegra-usb-cd usb_cd: connected to CDP
+[    1.530377] tegra-usb-cd usb_cd: set current 1200 ma
+[    1.530399] bq2419x 0-006b: Setting charging current 1200 mA
+[    1.530414] bq2419x 0-006b: Charging enabled
+[    1.531770] bq2419x 0-006b: Connected to known safe VBUS source 0x64
+[    1.533845] rtc rtc0: invalid alarm value: 2099-2-30 23:59:59
+[    1.534040] max77686-rtc max77620-rtc: rtc core: registered max77620-rtc as rtc0
+[    1.536555] rtc rtc1: alarm rtc device
+[    1.536587] tegra_rtc 7000e000.rtc: rtc core: registered 7000e000.rtc as rtc1
+[    1.536631] tegra_rtc 7000e000.rtc: Tegra internal Real Time Clock
+[    1.537106] i2c /dev entries driver
+[    1.538496] tegra-xudc-new 700d0000.xudc: exiting ELPG
+[    1.538907] max77620-power max77620-power: Event recorder REG_NVERC : 0x4
+[    1.539917] tegra-xudc-new 700d0000.xudc: exiting ELPG done
+[    1.539942] tegra-xudc-new 700d0000.xudc: device mode on: 0
+[    1.539963] tegra-xusb-padctl 7009f000.xusb_padctl: power on UTMI pads 0
+[    1.539992] tegra-xudc-new 700d0000.xudc: active: 0 => 1
+[    1.541820] tegra_soctherm 700e2000.soctherm: pllx_offset tz:0 max:0, min:0
+[    1.541840] tegra_soctherm 700e2000.soctherm: pllx_offset tz:2 max:0, min:0
+[    1.542283] tegra_soctherm 700e2000.soctherm: soctherm: trip temperature -2147483647 forced to -127000
+[    1.542303] tegra_soctherm 700e2000.soctherm: soctherm: trip temperature 2147483647 forced to 127000
+[    1.542323] tegra_soctherm 700e2000.soctherm: thermtrip: will shut down when cpu reaches 127000 mC
+[    1.542340] tegra_soctherm 700e2000.soctherm: throttrip: cpu: missing hot temperature
+[    1.542491] tegra_soctherm 700e2000.soctherm: soctherm: trip temperature -2147483647 forced to -127000
+[    1.542508] tegra_soctherm 700e2000.soctherm: soctherm: trip temperature 2147483647 forced to 127000
+[    1.542527] tegra_soctherm 700e2000.soctherm: thermtrip: will shut down when gpu reaches 127000 mC
+[    1.542542] tegra_soctherm 700e2000.soctherm: throttrip: gpu: missing hot temperature
+[    1.542759] tegra_soctherm 700e2000.soctherm: soctherm: trip temperature -2147483647 forced to -127000
+[    1.542783] tegra_soctherm 700e2000.soctherm: thermtrip: will shut down when pll reaches 96000 mC
+[    1.542802] tegra_soctherm 700e2000.soctherm: throttrip: will throttle when pll reaches 94500 mC
+[    1.543605] tegra_aotag tegra-aotag: Registering sensor 0
+[    1.543683] tegra_aotag tegra-aotag: Invalid temp readout
+[    1.543704] tegra_aotag tegra-aotag: Bound to TZ : ID 0
+[    1.543719] tegra_aotag tegra-aotag: Probe done [SUCCESS]:0
+[    1.544803] parse_throttle_dt_data: Num cap clks = 6
+[    1.544823] parse_throttle_dt_data: clk=cclk_g type=2
+[    1.544847] parse_throttle_dt_data: clk=gpu type=4
+[    1.544882] parse_throttle_dt_data: clk=cap.throttle.c2bus type=0
+[    1.544913] parse_throttle_dt_data: clk=cap.throttle.c3bus type=0
+[    1.544945] parse_throttle_dt_data: clk=cap.throttle.sclk type=0
+[    1.544958] parse_throttle_dt_data: clk=emc type=3
+[    1.550089] tegra_soctherm 700e2000.soctherm: soctherm: trip temperature -2147483647 forced to -127000
+[    1.552187] tegra_throttle_probe: probe successful. #cdevs=4
+[    1.552917] FAN dev name: pwm-fan
+[    1.553001] FAN:gpio request success.
+[    1.553059] pwm_fan_driver pwm-fan: Found 3 profiles, default profile is Console
+[    1.553119] pwm_fan_driver pwm-fan: cap state:6, cap pwm:255
+[    1.553438] pwm_fan_driver pwm-fan: got pwm for fan. polarity is inversed
+[    1.553622] pwm_fan_driver pwm-fan: fan tach request irq success
+[    1.553645] pwm_fan_driver pwm-fan: tach period: 1000
+[    1.554790] device-mapper: uevent: version 1.0.3
+[    1.555156] device-mapper: ioctl: 4.35.0-ioctl (2016-06-23) initialised: dm-devel@redhat.com
+[    1.556007] tegra210-cpufreq cpufreq: probe()...err:-517
+[    1.556730] sdhci: Secure Digital Host Controller Interface driver
+[    1.556746] sdhci: Copyright(c) Pierre Ossman
+[    1.556759] sdhci-pltfm: SDHCI platform and OF driver helper
+[    1.557622] sdhci-tegra sdhci-tegra.0: Got CD GPIO
+[    1.558346] sdhci-tegra sdhci-tegra.0: Client registration for eMC Successful
+[    1.560312] sdhci-tegra sdhci-tegra.0: wakeup init done, cdirq 292
+[    1.565459] tegra-se 70012000.se: tegra_se_probe: complete
+[    1.566634] tegra-se 70412000.se: tegra_se_probe: complete
+[    1.567768] tegra-se-elp 70420000.se_elp: tegra_se_elp_probe: complete
+[    1.568040] hidraw: raw HID events driver (C) Jiri Kosina
+[    1.570180] usbcore: registered new interface driver usbhid
+[    1.570196] usbhid: USB HID core driver
+[    1.570811] tegra21x_actmon 6000c800.actmon: in actmon_register()...
+[    1.571396] tegra21x_actmon 6000c800.actmon: initialization Completed for the device mc_all
+[    1.573533] nvpmodel: initialized successfully
+[    1.574460] usbcore: registered new interface driver snd-usb-audio
+[    1.574545] No Device Node present for smmu client: snd-soc-dummy !!
+[    1.574562] platform snd-soc-dummy: No iommus property found in DT node, got swgids from fixup(101004000)
+[    1.574595] iommu: Adding device snd-soc-dummy to group 34
+[    1.584492] input: tegra-hda HDMI/DP,pcm=3 as /devices/70030000.hda/sound/card0/input3
+[    1.593379] mmc0: SDHCI controller on sdhci-tegra.0 [sdhci-tegra.0] using ADMA 64-bit with 64 bit addr
+[    2.001945] fts_touch 2-0049: FTS Channel Sense: 32, Force: 18
+[    2.002335] fts_touch 2-0049: FTS Initialized
+[    2.002633] input: touchscreen as /devices/7000c500.i2c/i2c-2/2-0049/input/input1
+[    2.003398] fts_touch 2-0049: fts_debug_msg_event_handler: 16 05 01 23 00 00 00 00
+[    2.019582] OPE platform probe
+[    2.019724] OPE platform probe successful
+[    2.020008] OPE platform probe
+[    2.020117] OPE platform probe successful
+[    2.057710] tegra-asoc: sound: ADMAIF1 <-> ADMAIF1 mapping ok
+[    2.057897] tegra-asoc: sound: ADMAIF2 <-> ADMAIF2 mapping ok
+[    2.058074] tegra-asoc: sound: ADMAIF3 <-> ADMAIF3 mapping ok
+[    2.058262] tegra-asoc: sound: ADMAIF4 <-> ADMAIF4 mapping ok
+[    2.058441] tegra-asoc: sound: ADMAIF5 <-> ADMAIF5 mapping ok
+[    2.058641] tegra-asoc: sound: ADMAIF6 <-> ADMAIF6 mapping ok
+[    2.058811] tegra-asoc: sound: ADMAIF7 <-> ADMAIF7 mapping ok
+[    2.059006] tegra-asoc: sound: ADMAIF8 <-> ADMAIF8 mapping ok
+[    2.059175] tegra-asoc: sound: ADMAIF9 <-> ADMAIF9 mapping ok
+[    2.059362] tegra-asoc: sound: ADMAIF10 <-> ADMAIF10 mapping ok
+[    2.084978] input: tegra-snd-t210ref-mobile-rt565x Headphone Jack as /devices/sound/sound/card1/input4
+[    2.085745] u32 classifier
+[    2.085759]     Actions configured
+[    2.085773] Netfilter messages via NETLINK v0.30.
+[    2.085789] nfnl_acct: registering with nfnetlink.
+[    2.086016] nf_conntrack version 0.5.0 (16384 buckets, 65536 max)
+[    2.086128] ctnetlink v0.93: registering with nfnetlink.
+[    2.086308] nf_tables: (c) 2007-2009 Patrick McHardy <kaber@trash.net>
+[    2.086328] nf_tables_compat: (c) 2012 Pablo Neira Ayuso <pablo@netfilter.org>
+[    2.086637] xt_time: kernel timezone is -0000
+[    2.086738] ipip: IPv4 and MPLS over IPv4 tunneling driver
+[    2.087181] ip_tables: (C) 2000-2006 Netfilter Core Team
+[    2.087386] ipt_CLUSTERIP: ClusterIP Version 0.8 loaded successfully
+[    2.087414] arp_tables: arp_tables: (C) 2002 David S. Miller
+[    2.087456] Initializing XFRM netlink socket
+[    2.087980] NET: Registered protocol family 10
+[    2.088749] ip6_tables: (C) 2000-2006 Netfilter Core Team
+[    2.089050] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    2.089446] NET: Registered protocol family 17
+[    2.089469] NET: Registered protocol family 15
+[    2.089544] Bridge firewalling registered
+[    2.089559] Ebtables v2.0 registered
+[    2.089708] Bluetooth: RFCOMM TTY layer initialized
+[    2.089725] Bluetooth: RFCOMM socket layer initialized
+[    2.089746] Bluetooth: RFCOMM ver 1.11
+[    2.089760] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[    2.089776] Bluetooth: BNEP socket layer initialized
+[    2.089786] Bluetooth: HIDP (Human Interface Emulation) ver 1.2
+[    2.089801] Bluetooth: HIDP socket layer initialized
+[    2.089859] Key type dns_resolver registered
+[    2.090691] Registered cp15_barrier emulation handler
+[    2.090720] Registered setend emulation handler
+[    2.091959] registered taskstats version 1
+[    2.092061] zswap: loaded using pool lzo/zbud
+[    2.093738] Btrfs loaded, crc32c=crc32c-generic
+[    2.093963] tegra_powergate_partition: ve2 is in powergate skip list
+[    2.094082] Adding domain ve2-pd to PM domain host1x-pd
+[    2.094373] Adding domain ve-pd to PM domain host1x-pd
+[    2.107914] last reset is due to pmic watchdog timeout
+[    2.107934] KERNEL: PMC reset status reg: 0x5
+[    2.112765] tegra_soctherm 700e2000.soctherm: soctherm: trip temperature -2147483647 forced to -127000
+[    2.112800] tegra_dfll_action dfll-cdev-cap: Tegra DFLL 'cap cooling device' registered
+[    2.114021] tegra_dfll_action dfll-cdev-floor: Tegra DFLL 'floor cooling device' registered
+[    2.115582] tegra210-cpufreq cpufreq: probe()...completed
+[    2.116763] tegra dvfs: vdd-cpu: nominal 1235mV, offset 250000uV, step 5000uV, scaling enabled
+[    2.116772] tegra dvfs: vdd-core: nominal 1025mV, offset 625000uV, step 12500uV, scaling enabled
+[    2.116779] tegra dvfs: vdd-gpu: nominal 800mV, offset 250000uV, step 5000uV, scaling enabled
+[    2.124225] tegra_dvfs: vdd-gpu-vts: registered
+[    2.125355] tegra_core_action core_dvfs_cdev_floor: Tegra CORE DVFS 'floor cooling device' registered
+[    2.126924] tegra_core_action core_dvfs_cdev_cap: Tegra CORE DVFS 'cap cooling device' registered
+[    2.127296] input: gpio-keys as /devices/gpio-keys/input/input5
+[    2.147147] tegra_rtc 7000e000.rtc: setting system clock to 2000-10-02 08:11:18 UTC (970474278)
+[    2.147949] Disable partitions left on by BL
+[    2.147959]   disb
+[    2.148002] bwmgr: missing cdev-type property
+[    2.148359] vdd-gc-3v1: disabling
+[    2.148486] vdd-gc-1v8: disabling
+[    2.148594] vdd-gen-pll-edp: disabling
+[    2.148712] batt_regulator: disabling
+[    2.149174] v_vdd50_a: disabling
+[    2.149315] ALSA device list:
+[    2.149321]   #0: tegra-hda at 0x70038000 irq 74
+[    2.149326]   #1: tegra-snd-t210ref-mobile-rt565x
+[    2.150746] Freeing unused kernel memory: 3968K
+[    2.166922] tegra-xudc-new 700d0000.xudc: ep 0 (type: 0, dir: out) enabled
+[    2.253770] mmc0: host does not support reading read-only switch, assuming write-enable
+[    2.391078] mmc0: hw tuning done...
+[    2.391152] mmc0: new ultra high speed SDR104 SDXC card at address 59b4
+[    2.392692] mmcblk0: mmc0:59b4 USDU1 118 GiB 
+[    2.393602]  mmcblk0: p1
+[    2.419388] android_work: did not send uevent (0 0           (null))
+[    2.452110] android_work: sent uevent USB_STATE=CONNECTED
+[    2.617269] configfs-gadget gadget: high-speed config #2: c
+[    2.617411] tegra-xudc-new 700d0000.xudc: ep 5 (type: 3, dir: in) enabled
+[    2.617500] tegra-xudc-new 700d0000.xudc: ep 3 (type: 2, dir: in) enabled
+[    2.617579] tegra-xudc-new 700d0000.xudc: ep 2 (type: 2, dir: out) enabled
+[    2.618744] tegra-usb-cd usb_cd: connected to CDP
+[    2.618770] tegra-usb-cd usb_cd: set current 1200 ma
+[    2.618792] bq2419x 0-006b: Setting charging current 1200 mA
+[    2.618811] bq2419x 0-006b: Charging enabled
+[    2.618882] android_work: sent uevent USB_STATE=CONFIGURED
+[    2.620217] bq2419x 0-006b: Connected to known safe VBUS source 0x64
+[    2.922541] tegra-xusb 70090000.xusb: entering ELPG
+[    2.923176] tegra-xusb 70090000.xusb: entering ELPG done
+[   21.987253] bq2419x 0-006b: Battery temp 26
+[   53.346437] random: crng init done
+[  247.266795] bq2419x 0-006b: Battery temp 27
+[  554.466799] bq2419x 0-006b: Battery temp 28
+[  800.226799] bq2419x 0-006b: Battery temp 29
+[ 8009.187253] bq2419x 0-006b: Battery temp 28
+[ 8480.226822] bq2419x 0-006b: Battery temp 29
+[ 8959.180416] [fbmem] FBIOGET_FSCREENINFO from 'fbdev-read95a3' on fb0: id='tegra_fb' line_length=2880 smem_len=4194304
+[ 8959.180434] [fbmem] FBIOGET_VSCREENINFO from 'fbdev-read95a3' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[ 8959.188690] [fbmem] FBIOGET_FSCREENINFO from 'fbdev-read95a3' on fb0: id='tegra_fb' line_length=2880 smem_len=4194304
+[ 8959.188707] [fbmem] FBIOGET_VSCREENINFO from 'fbdev-read95a3' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[ 9366.348011] [fbmem] FBIOGET_FSCREENINFO from 'fbdev-read95a3' on fb0: id='tegra_fb' line_length=2880 smem_len=4194304
+[ 9366.370316] [fbmem] FBIOGET_VSCREENINFO from 'fbdev-read95a3' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[ 9366.389267] [fbmem] FBIOGET_FSCREENINFO from 'fbdev-read95a3' on fb0: id='tegra_fb' line_length=2880 smem_len=4194304
+[ 9366.392059] [fbmem] FBIOGET_VSCREENINFO from 'fbdev-read95a3' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[ 9565.667021] bq2419x 0-006b: Battery temp 28
+[ 9627.106831] bq2419x 0-006b: Battery temp 29
+[12453.347287] bq2419x 0-006b: Battery temp 30
+[12473.827266] bq2419x 0-006b: Battery temp 29
+[12514.787249] bq2419x 0-006b: Battery temp 30
+[12535.267205] bq2419x 0-006b: Battery temp 29
+[13293.027270] bq2419x 0-006b: Battery temp 30
+[13333.987304] bq2419x 0-006b: Battery temp 29
+[13354.467258] bq2419x 0-006b: Battery temp 30
+[13497.827248] bq2419x 0-006b: Battery temp 29
+[13518.307257] bq2419x 0-006b: Battery temp 30
+[13559.267319] bq2419x 0-006b: Battery temp 29
+[13579.747283] bq2419x 0-006b: Battery temp 30
+[13641.187279] bq2419x 0-006b: Battery temp 29
+[13661.667278] bq2419x 0-006b: Battery temp 30
+[13784.547413] bq2419x 0-006b: Battery temp 29
+[14009.826843] bq2419x 0-006b: Battery temp 30
+[16503.356335] [fbmem] FBIOGET_FSCREENINFO from 'fbdev-read95a3' on fb0: id='tegra_fb' line_length=2880 smem_len=4194304
+[16503.357786] [fbmem] FBIOGET_VSCREENINFO from 'fbdev-read95a3' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[16503.367607] [fbmem] FBIOGET_FSCREENINFO from 'fbdev-read95a3' on fb0: id='tegra_fb' line_length=2880 smem_len=4194304
+[16503.369134] [fbmem] FBIOGET_VSCREENINFO from 'fbdev-read95a3' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[16651.746852] bq2419x 0-006b: Battery temp 31
+[17819.107234] bq2419x 0-006b: Battery temp 30
+[18515.427290] bq2419x 0-006b: Battery temp 29
+[19112.604055] [fbmem] FBIOGET_FSCREENINFO from 'fbdev-read95a3' on fb0: id='tegra_fb' line_length=2880 smem_len=4194304
+[19112.605407] [fbmem] FBIOGET_VSCREENINFO from 'fbdev-read95a3' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[19112.615127] [fbmem] FBIOGET_FSCREENINFO from 'fbdev-read95a3' on fb0: id='tegra_fb' line_length=2880 smem_len=4194304
+[19112.616545] [fbmem] FBIOGET_VSCREENINFO from 'fbdev-read95a3' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[19150.306859] bq2419x 0-006b: Battery temp 30
+[19762.731159] nvgpu: 57000000.gpu           gm20b_init_clk_setup_sw:1268 [INFO]  GPCPLL initial settings: NA mode, M=1, N=34, P=3 (id = 2)
+[19893.617905] gk20a 57000000.gpu: Direct firmware load for gm20b/NETB_img.bin failed with error -2
+[19893.620156] gk20a 57000000.gpu: Falling back to user helper
+[19923.599922] gk20a 57000000.gpu: Direct firmware load for tegra21x/NETB_img.bin failed with error -2
+[19923.627654] gk20a 57000000.gpu: Falling back to user helper
+[19923.656057] nvgpu: 57000000.gpu         gr_gk20a_init_ctx_vars_fw:120  [WRN]  failed to load netlist NETB_img.bin
+[19923.682485] nvgpu: 57000000.gpu         gr_gk20a_init_ctx_vars_fw:474  [ERR]  failed to load netlist image!!
+[19923.703040] nvgpu: 57000000.gpu             gk20a_init_gr_prepare:4730 [ERR]  fail to load gr init ctx
+[19923.727046] nvgpu: 57000000.gpu            gk20a_finalize_poweron:298  [ERR]  failed to enable gr
+[20001.244998] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[20001.246449] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x80044409 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[20001.247834] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[20001.249211] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x80044409 from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[20001.250591] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[20001.251958] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[20001.253330] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[20001.254675] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[20001.255993] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[20001.257279] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[20001.258550] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[20001.259800] [fbmem] FBIOGET_FSCREENINFO from 'ld-linux-aarch6' on fb0: id='tegra_fb' line_length=2880 smem_len=4194304
+[20001.261068] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[20001.262362] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[20001.263627] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[20001.264885] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[20001.266119] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[20001.267331] [fbmem] FBIOGET_FSCREENINFO from 'ld-linux-aarch6' on fb1: id='tegra_fb' line_length=2560 smem_len=0
+[20001.268742] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[20001.270007] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[20001.271294] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[20001.272565] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[20001.273831] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[20001.275076] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[20001.276153] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[20001.277347] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[20001.278557] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[20001.279786] tegradc tegradc.1: [tegra-fb] modedb[0]: 640x480@60 pixclock=39682
+[20001.281030] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[20001.282324] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb1: xres=640 yres=480 bpp=32 pixclock=39682
+[20379.107265] bq2419x 0-006b: Battery temp 29
+[21165.598864] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[21165.600138] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x80044409 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[21165.601404] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[21165.602651] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x80044409 from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[21165.603878] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[21165.604966] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[21165.605961] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[21165.607104] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[21165.608159] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[21165.609176] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[21165.610151] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[21165.611120] [fbmem] FBIOGET_FSCREENINFO from 'ld-linux-aarch6' on fb0: id='tegra_fb' line_length=2880 smem_len=4194304
+[21165.612108] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[21165.613128] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[21165.614099] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[21165.615063] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[21165.616021] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[21165.616974] [fbmem] FBIOGET_FSCREENINFO from 'ld-linux-aarch6' on fb1: id='tegra_fb' line_length=2560 smem_len=0
+[21165.618137] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[21165.619172] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[21165.620223] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[21165.621291] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[21165.622394] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[21165.623607] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[21165.624755] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[21165.625884] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[21165.626989] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[21165.628123] tegradc tegradc.1: [tegra-fb] modedb[0]: 640x480@60 pixclock=39682
+[21165.629278] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[21165.630493] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb1: xres=640 yres=480 bpp=32 pixclock=39682
+[21223.974061] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[21223.975928] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x80044409 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[21223.977401] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[21223.978850] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x80044409 from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[21223.980294] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[21223.981502] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[21223.982565] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[21223.983612] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[21223.984669] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[21223.985698] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[21223.986698] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[21223.987674] [fbmem] FBIOGET_FSCREENINFO from 'ld-linux-aarch6' on fb0: id='tegra_fb' line_length=2880 smem_len=4194304
+[21223.988649] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[21223.989662] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[21223.990627] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[21223.991542] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[21223.992456] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[21223.993360] [fbmem] FBIOGET_FSCREENINFO from 'ld-linux-aarch6' on fb1: id='tegra_fb' line_length=2560 smem_len=0
+[21223.994500] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[21223.995498] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[21223.996510] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[21223.997528] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[21223.998583] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[21223.999668] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[21224.000765] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[21224.001896] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[21224.002995] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[21224.004083] tegradc tegradc.1: [tegra-fb] modedb[0]: 640x480@60 pixclock=39682
+[21224.005194] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[21224.006360] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb1: xres=640 yres=480 bpp=32 pixclock=39682
+[22590.946873] bq2419x 0-006b: Battery temp 30
+[22980.066874] bq2419x 0-006b: Battery temp 31
+[23298.215578] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23298.221343] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x80044409 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23298.222535] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23298.223615] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x80044409 from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23298.224736] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23298.225833] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23298.226911] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23298.227978] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23298.229015] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23298.230021] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23298.230995] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23298.231928] [fbmem] FBIOGET_FSCREENINFO from 'ld-linux-aarch6' on fb0: id='tegra_fb' line_length=2880 smem_len=4194304
+[23298.232893] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23298.233856] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23298.234816] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23298.235769] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23298.236721] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23298.237666] [fbmem] FBIOGET_FSCREENINFO from 'ld-linux-aarch6' on fb1: id='tegra_fb' line_length=2560 smem_len=0
+[23298.238829] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23298.239858] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[23298.240907] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23298.241971] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[23298.243073] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[23298.244206] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23298.245300] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[23298.246378] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23298.247472] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[23298.248601] tegradc tegradc.1: [tegra-fb] modedb[0]: 640x480@60 pixclock=39682
+[23298.249755] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[23298.250963] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb1: xres=640 yres=480 bpp=32 pixclock=39682
+[23334.027057] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23334.028339] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x80044409 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23334.029436] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23334.030560] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x80044409 from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23334.031701] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23334.032801] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23334.033805] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23334.034895] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23334.035827] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23334.036805] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23334.037779] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23334.038713] [fbmem] FBIOGET_FSCREENINFO from 'ld-linux-aarch6' on fb0: id='tegra_fb' line_length=2880 smem_len=4194304
+[23334.039673] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23334.040705] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23334.041672] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23334.042587] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23334.043498] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23334.044402] [fbmem] FBIOGET_FSCREENINFO from 'ld-linux-aarch6' on fb1: id='tegra_fb' line_length=2560 smem_len=0
+[23334.045529] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23334.046530] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[23334.047543] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23334.048565] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[23334.049617] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[23334.050704] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23334.051800] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[23334.052930] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23334.054026] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[23334.055109] tegradc tegradc.1: [tegra-fb] modedb[0]: 640x480@60 pixclock=39682
+[23334.056215] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[23334.057438] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb1: xres=640 yres=480 bpp=32 pixclock=39682
+[23677.283937] joycon-serdev: init
+[23677.285523] joycon_serdev serial0-0: joycon_serdev_probe
+[23677.287011] joycon_serdev serial0-0: Continuing without charger regulator
+[23677.291564] joycon_serdev serial0-0: Polling based detection
+[23677.292698] joycon_serdev serial0-0: Probe complete
+[23677.395581] joycon_serdev serial0-0: Completed handshake - Sio
+[23677.406829] input: Nintendo Switch Lite Gamepad as /devices/70006200.serial/serial0/serial0-0/input/input6
+[23677.419420] input: Nintendo Switch Lite Gamepad IMU as /devices/70006200.serial/serial0/serial0-0/input/input7
+[23677.437732] joycon_serdev serial0-0: Post detect - success
+[23696.867297] bq2419x 0-006b: Battery temp 30
+[23728.482471] [drm] Initialized tegra-udrm 0.0.0 20182809 on minor 0
+[23812.431033] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23812.437115] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x80044409 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23812.438971] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23812.440876] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x80044409 from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23812.442832] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23812.444624] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23812.446384] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23812.448417] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23812.450164] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23812.451901] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23812.453369] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23812.454849] [fbmem] FBIOGET_FSCREENINFO from 'ld-linux-aarch6' on fb0: id='tegra_fb' line_length=2880 smem_len=4194304
+[23812.456224] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23812.462658] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23812.464815] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23812.469576] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23812.471738] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[23812.473688] [fbmem] FBIOGET_FSCREENINFO from 'ld-linux-aarch6' on fb1: id='tegra_fb' line_length=2560 smem_len=0
+[23812.479178] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23812.480464] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[23812.481693] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23812.483098] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[23812.484350] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[23812.485738] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23812.487031] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[23812.488179] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23812.489192] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[23812.490375] tegradc tegradc.1: [tegra-fb] modedb[0]: 640x480@60 pixclock=39682
+[23812.491522] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[23812.492624] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb1: xres=640 yres=480 bpp=32 pixclock=39682
+[23812.498518] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23812.499706] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[23812.500860] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23812.502019] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[23812.503166] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[23812.504335] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23812.505618] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[23812.507153] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23812.508296] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[23812.509553] tegradc tegradc.1: [tegra-fb] modedb[0]: 640x480@60 pixclock=39682
+[23812.511255] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23812.512452] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[23812.513577] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23812.514692] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[23812.515862] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[23812.516936] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23812.518132] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[23812.519208] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[23812.520394] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[23812.521627] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[23812.522876] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[23812.524237] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x80104409 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23812.525596] tegradc tegradc.0: blank - powerdown
+[23812.757299] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[23812.764927] tegradc tegradc.0: [tegra-fb] check_var from 'ld-linux-aarch6': xres=720 yres=1280 bpp=32 pixclock=12820 rotation=90
+[23812.764937] tegradc tegradc.0: [tegra-fb] set_par from 'ld-linux-aarch6': xres=720 yres=1280 bpp=32 pixclock=12820
+[23812.819564] tegradc tegradc.0: unblank
+[23812.874916] tegradc tegradc.0: nominal-pclk:78000000 parent:234000000 div:3.0 pclk:78000000 77220000~85020000
+[23812.876500] tegradc tegradc.0: DSI: HS clock rate is 234000
+[23813.053756] tegradc tegradc.0: sync windows ret = 982
+[23813.061221] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[23813.063218] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[23813.076173] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x40044401 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23813.085799] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[23813.115300] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x40044401 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[23813.285861] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x40044401 from 'EglStrmAcq*0041' on DC0 (enabled=1 mode=720x1280)
+[24905.187307] bq2419x 0-006b: Battery temp 29
+[25601.507259] bq2419x 0-006b: Battery temp 28
+[25877.160690] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25877.163353] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x80044409 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25877.165721] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[25877.169628] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x80044409 from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[25877.172420] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25877.174639] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[25877.177236] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25877.179452] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25877.184127] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25877.186614] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25877.188805] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25877.197520] [fbmem] FBIOGET_FSCREENINFO from 'ld-linux-aarch6' on fb0: id='tegra_fb' line_length=2880 smem_len=4194304
+[25877.208024] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[25877.211176] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[25877.214093] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[25877.216961] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[25877.219512] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[25877.222262] [fbmem] FBIOGET_FSCREENINFO from 'ld-linux-aarch6' on fb1: id='tegra_fb' line_length=2560 smem_len=0
+[25877.224834] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25877.226941] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[25877.229052] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25877.230666] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[25877.232033] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[25877.233369] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25877.234690] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[25877.235966] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25877.237147] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[25877.238433] tegradc tegradc.1: [tegra-fb] modedb[0]: 640x480@60 pixclock=39682
+[25877.239634] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[25877.240800] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb1: xres=640 yres=480 bpp=32 pixclock=39682
+[25877.246759] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25877.248083] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[25877.249526] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25877.250701] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[25877.251870] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[25877.253076] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25877.254284] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[25877.255407] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25877.256504] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[25877.257686] tegradc tegradc.1: [tegra-fb] modedb[0]: 640x480@60 pixclock=39682
+[25877.258928] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25877.260073] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[25877.261242] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25877.262396] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[25877.263988] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[25877.265122] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25877.266242] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[25877.267420] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25877.268620] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[25877.269847] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[25877.271096] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[25877.272393] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x80104409 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25877.273744] tegradc tegradc.0: blank - powerdown
+[25877.493649] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[25877.496751] tegradc tegradc.0: [tegra-fb] check_var from 'ld-linux-aarch6': xres=720 yres=1280 bpp=32 pixclock=12820 rotation=90
+[25877.496759] tegradc tegradc.0: [tegra-fb] set_par from 'ld-linux-aarch6': xres=720 yres=1280 bpp=32 pixclock=12820
+[25877.517534] tegradc tegradc.0: unblank
+[25877.569088] tegradc tegradc.0: nominal-pclk:78000000 parent:234000000 div:3.0 pclk:78000000 77220000~85020000
+[25877.570036] tegradc tegradc.0: DSI: HS clock rate is 234000
+[25877.742742] tegradc tegradc.0: sync windows ret = 983
+[25877.750216] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[25877.782938] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[25877.786215] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x40044401 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25877.789218] joycon_serdev serial0-0: Packet length too large; ignoring
+[25877.806820] joycon_serdev serial0-0: Packet length too large; ignoring
+[25877.810639] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[25877.818222] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x40044401 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25878.079542] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x40044401 from 'EglStrmAcq*C361' on DC0 (enabled=1 mode=720x1280)
+[25923.639051] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25923.640823] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x80044409 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25923.644776] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[25923.646895] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x80044409 from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[25923.648706] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25923.650317] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[25923.651964] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25923.653308] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25923.654810] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25923.656223] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25923.657417] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25923.658732] [fbmem] FBIOGET_FSCREENINFO from 'ld-linux-aarch6' on fb0: id='tegra_fb' line_length=2880 smem_len=4194304
+[25923.660002] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[25923.661216] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[25923.662547] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[25923.663829] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[25923.665079] tegradc tegradc.1: [tegra-dc-ext] GET ioctl 0x8004441e from 'ld-linux-aarch6' on DC1 (enabled=0 mode=640x480)
+[25923.666307] [fbmem] FBIOGET_FSCREENINFO from 'ld-linux-aarch6' on fb1: id='tegra_fb' line_length=2560 smem_len=0
+[25923.670096] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25923.671455] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[25923.672818] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25923.674122] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[25923.675423] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[25923.676577] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25923.677828] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[25923.679092] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25923.680345] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[25923.681623] tegradc tegradc.1: [tegra-fb] modedb[0]: 640x480@60 pixclock=39682
+[25923.682849] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[25923.684085] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb1: xres=640 yres=480 bpp=32 pixclock=39682
+[25923.690099] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25923.691384] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[25923.693305] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25923.695263] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[25923.697280] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[25923.698484] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25923.699693] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[25923.700885] tegradc tegradc.1: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25923.702020] tegradc tegradc.1: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[25923.703173] tegradc tegradc.1: [tegra-fb] modedb[0]: 640x480@60 pixclock=39682
+[25923.704389] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25923.705543] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[25923.706681] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25923.707821] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[25923.708958] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[25923.710106] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25923.711267] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=0
+[25923.712508] tegradc tegradc.0: [tegra-fb] ioctl from 'ld-linux-aarch6': cmd=0xc0104642
+[25923.716491] tegradc tegradc.0: [tegra-fb] FBIO_TEGRA_GET_MODEDB from 'ld-linux-aarch6': requested_len=1
+[25923.720706] tegradc tegradc.0: [tegra-fb] modedb[0]: 1280x720@60 pixclock=12820
+[25923.721999] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[25923.723316] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x80104409 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25923.724712] tegradc tegradc.0: blank - powerdown
+[25923.953786] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[25923.957365] tegradc tegradc.0: [tegra-fb] check_var from 'ld-linux-aarch6': xres=720 yres=1280 bpp=32 pixclock=12820 rotation=90
+[25923.957372] tegradc tegradc.0: [tegra-fb] set_par from 'ld-linux-aarch6': xres=720 yres=1280 bpp=32 pixclock=12820
+[25923.970116] tegradc tegradc.0: unblank
+[25924.021095] tegradc tegradc.0: nominal-pclk:78000000 parent:234000000 div:3.0 pclk:78000000 77220000~85020000
+[25924.022577] tegradc tegradc.0: DSI: HS clock rate is 234000
+[25924.199088] tegradc tegradc.0: sync windows ret = 982
+[25924.205667] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[25924.207296] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[25924.208852] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x40044401 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25924.212762] [fbmem] FBIOGET_VSCREENINFO from 'ld-linux-aarch6' on fb0: xres=720 yres=1280 bpp=32 pixclock=12820
+[25924.214348] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x40044401 from 'ld-linux-aarch6' on DC0 (enabled=1 mode=720x1280)
+[25924.363511] tegradc tegradc.0: [tegra-dc-ext] GET ioctl 0x40044401 from 'EglStrmAcq*50F1' on DC0 (enabled=1 mode=720x1280)
+[26666.467265] bq2419x 0-006b: Battery temp 27

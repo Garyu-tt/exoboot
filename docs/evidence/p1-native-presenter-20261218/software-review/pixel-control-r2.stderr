@@ -1,0 +1,2 @@
+native-presenter frame=1 producer=1 consumer=1 resource=1 cursor=2 readback=1
+native-presenter frame=1 producer=2 consumer=2 resource=1 cursor=2 readback=1

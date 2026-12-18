@@ -45,10 +45,13 @@ networking. Radio firmware, association and physical driver development are
 not the P1 workstream. Userspace networking or a TAP backend can reuse the
 host network stack without adding an x86 physical Wi-Fi driver.
 
-The exact stock wireless module/firmware candidates already staged in the
-RAM host are preserved as data. They were not loaded during the P1 GPU and
-S28 work. At that checkpoint no working host uplink was demonstrated; DHCP,
-DNS, HTTPS and repository downloads remain acceptance items.
+The preserved original wireless modules/firmware have now been reused on
+the RAM host: `wlan0` exists and original ARM64 wpa_supplicant answers through
+its standard nl80211 control interface. The empty-profile control remains
+disconnected; no credentials were handled. See the
+[native host network packet](evidence/p1-native-network-20261218/README.md).
+Association, host uplink and physical guest DHCP/DNS/HTTPS/repository downloads
+remain acceptance items.
 
 ## Graphics direction
 
@@ -90,7 +93,9 @@ test directories; preserve other agents' changes and failed attempts.
 | Physical S27 | Accepted diagnostic x86_64 Linux shell; see [handoff](P0-PHYSICAL-SHELL-20261218-HANDOFF.md). |
 | Physical S28 | Dynamic musl ELF, files, memory protection, fork/exec/wait, threads/TLS and futex exercised on Switch; [packet](evidence/p1-userspace-20261218/physical-s28/README.md). |
 | Hosted unchanged Alpine userspace | Stock release files, BusyBox, musl and apk preserved; translation failures and continuations retained under `docs/evidence/p1-alpine-20261218/`. This uses a diagnostic kernel. |
-| Hosted VirtIO block | Standard Linux driver, real image read/write/sync/unmount/remount verified; [packet](evidence/p1-virtio-blk-20261218/). Physical block acceptance remains pending. |
-| Native physical GPU | NVIDIA EGL shader execution and readback passed on the ARM64 host; [packet](evidence/p1-userspace-20261218/platform/gpu-physical/README.md). Guest GPU and presentation remain pending. |
+| Physical S29 | Original Alpine dynamic shell/APK database and standard VirtIO block read/write/sync/remount pass on Switch; [packet](evidence/p1-userspace-20261218/physical-s29/). The kernel remains a diagnostic instrument. |
+| Original distribution kernel | Original Ubuntu 6.8.0-151 reaches `/init`, original Alpine APK and dynamic shell through Skrillex in the hosted reference; both W+X audits pass. [Packet](evidence/p1-stock-ubuntu-20261218/NATIVE_LOADER_STOCK_INIT.md). Physical stock-kernel/full-Ubuntu acceptance remains separate. |
+| Stock KDE software control | Original Ubuntu packages run Plasma Wayland, visible Konsole/Dolphin and a real virtual-keyboard nonce in QEMU; [packet](evidence/p1-stock-ubuntu-20261218/PLASMA_SOFTWARE_CONTROL.md). Renderer is llvmpipe; no physical acceleration is claimed. |
+| Native physical GPU presentation | Production EGLImage/GPU composition/EGLStream path passes 16 physical 720×1280 frame controls and an independent exact 14,745,600-pixel oracle; [packet](evidence/p1-native-presenter-20261218/README.md). Guest rendering and optical observation remain separate. |
 | Native physical VirGL | Unmodified upstream renderer executes real command streams through NVIDIA GLES 3.2 and desktop GL 4.6; [packet](evidence/p1-userspace-20261218/platform/virgl-physical/README.md). Standard guest GPU transport remains a separate gate. |
-| P1 completion | Not yet achieved: stock distribution-kernel boot, guest networking, guest graphics/input, KDE, performance/memory measurements and physical video remain outstanding. |
+| P1 completion | Not yet achieved: physical stock distribution boot, guest networking, guest graphics/input, KDE, performance/memory measurements and actual-device video remain outstanding. |

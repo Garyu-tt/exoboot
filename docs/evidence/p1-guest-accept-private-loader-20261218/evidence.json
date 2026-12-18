@@ -1,0 +1,59 @@
+{
+  "schema": "p1-guest-accept-private-loader-evidence-v1",
+  "source_commit": "2d8871c6ab2a62471a064a504538959ff45010a7",
+  "source_tree": "e8f890d9e3f74ab88ac7cfc13dbf58c1a4ad3d3c",
+  "helper_sha256": "a3b308a7ea62bc41a45f4510197c1a68f12b14499ab4b4c8529ac1cc6f48ed3e",
+  "test_sha256": "1439aa8c6fe88f2c5ec773ea9e66344e8a4dadbfe4de8b3e0534c2547b1599fe",
+  "source_seal": "Host and BusyBox tests ran on the identical helper/test file bytes later committed as2d8871c6; only usage documentation was then added. No production change occurred between those runs.",
+  "host_compiler": {
+    "path": "/usr/bin/x86_64-linux-gnu-gcc-14",
+    "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "version": "cc (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n"
+  },
+  "host_cases": 40,
+  "busybox_cases": 40,
+  "all_cases_pass": true,
+  "physical_operations": false,
+  "guest_command_interpretation": false,
+  "archives": "All regular raw evidence files up to1MiB are retained. Executable ELF fixtures/loaders and the intentional16MiB+1 serial bound fixture are excluded from archives but their full byte lengths and SHA256 appear in archive-manifest.json. Original complete controls remain in their task-owned directories.",
+  "files": {
+    "host-evidence.tgz": {
+      "bytes": 185155,
+      "sha256": "b9a362e223c410bd08411aa709cefe5b2981f44563de8833e1a038ee3c4ea6f4"
+    },
+    "busybox-evidence.tgz": {
+      "bytes": 196697,
+      "sha256": "ee7aa719f977441a50d69bc12f03788bab1264174ebf29c419e94ba2467fdddc"
+    },
+    "host-validation.json": {
+      "bytes": 7178,
+      "sha256": "e1f552ae5ce4a6717ccde6cf4a09e33af0ae0aa2fe86ac5d8c9830c9084438e2"
+    },
+    "busybox-validation.json": {
+      "bytes": 7232,
+      "sha256": "b90d221f284ec546691bd2b6b33c27e24e7dca575ef05be7793e7db7450110e3"
+    },
+    "busybox-run.json": {
+      "bytes": 2001,
+      "sha256": "09329ed357c6d24f83720321545014eac371792e2e8accf91490b0c7bf47d1ef"
+    },
+    "busybox-run.py": {
+      "bytes": 1598,
+      "sha256": "075fad98fc8c21f3cfcb5b318e9d04c8c72b45925b6acc6640a0acda3754c40e"
+    },
+    "busybox-run.stdout": {
+      "bytes": 7232,
+      "sha256": "b90d221f284ec546691bd2b6b33c27e24e7dca575ef05be7793e7db7450110e3"
+    },
+    "busybox-run.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "root_review": {
+    "source": "root agent read-only review message in this task",
+    "reviewed_helper_sha256": "a3b308a7ea62bc41a45f4510197c1a68f12b14499ab4b4c8529ac1cc6f48ed3e",
+    "blocking_findings": false,
+    "scope": "Default direct mode; canonical loader/runtime hash+inode; bounded argv/maps; serial-stdin after runtime; same identity checks before/after FIFO open and prewrite; command hash; timeout; Linux dev_t conversion and decimal inode string comparison."
+  }
+}

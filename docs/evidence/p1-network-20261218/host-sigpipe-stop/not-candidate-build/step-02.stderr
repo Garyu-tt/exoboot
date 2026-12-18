@@ -1,0 +1,2 @@
+Previous HEAD position was 4466f28 x64: execute OpenSSL MOVAPS and packed qword shift loop
+HEAD is now at 0661590 x64: execute transactional memory NOT used by original OpenSSL

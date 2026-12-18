@@ -1,0 +1,3542 @@
+{
+  "schema": "p1-original-native-network-runtime-v1",
+  "created_utc": "2026-12-18T06:48:24.203428+00:00",
+  "recipe_sha256": "bc65e1785dfcb79915158219566a7b47259969c8199f97cd923480643019f0df",
+  "keyring_sha256": "80a36b0a6de2f69f49d2df75ef473ccde121e9e190b9ea01d20a4f63778d5c31",
+  "verification": {
+    "root": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-rootfs-01/rootfs",
+    "gpgv_sha256": "af794e478e1ed93cdcbbc2cb664093ff9c607d8a4f498f581dcc6558bc1f2c25",
+    "loader_sha256": "cd4df4f3c7b83673d61189bf2eaebd33ca4f2853ab9772b8a25e025ef99b1e81"
+  },
+  "source": "https://ports.ubuntu.com/ubuntu-ports/",
+  "indices": [
+    {
+      "pocket": "jammy",
+      "inrelease_sha256": "c14060cd8c6d625874dfcb9523a35a395bf4865c28b6b6a82569ef326fe92dc6",
+      "index_sha256": "b80d1f097198f4a2d80f84db0252263d902051a695040acbc085f033048bc9bb",
+      "index_bytes": 1368524,
+      "signature_exit_code": 0
+    },
+    {
+      "pocket": "jammy-updates",
+      "inrelease_sha256": "f27cffdba42f312e09f7b0ae78b649f034296312ec41a300a6193785d205dfe4",
+      "index_sha256": "212b4c6e6334692d9157ddc047915517701ee3ca14e1d9d7bdf78d23863cef1e",
+      "index_bytes": 3944772,
+      "signature_exit_code": 0
+    },
+    {
+      "pocket": "jammy-security",
+      "inrelease_sha256": "6a73de173934edfbc052ddea56051d8eaba89b963a437549bbaf25ed21f764e1",
+      "index_sha256": "2c18bbb793eb2ff635f7e6c7707bca378e63cf3299ce40ceeaa1a9266ebc0b7f",
+      "index_bytes": 3701012,
+      "signature_exit_code": 0
+    }
+  ],
+  "packages": [
+    {
+      "Package": "wpasupplicant",
+      "Version": "2:2.10-6ubuntu2.4",
+      "Architecture": "arm64",
+      "Filename": "pool/main/w/wpa/wpasupplicant_2.10-6ubuntu2.4_arm64.deb",
+      "SHA256": "b3f5014f8cb10b0333fa8f9ded7c7cc9993da1660694e4e9258166fba2b6dd67",
+      "Size": "1450508",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libc6",
+      "Version": "2.35-0ubuntu3.19",
+      "Architecture": "arm64",
+      "Filename": "pool/main/g/glibc/libc6_2.35-0ubuntu3.19_arm64.deb",
+      "SHA256": "60928731631c2ee84b7768c6ab09c6d1c6fc80d3bb92633f3c32e8b22c65fa4d",
+      "Size": "2709748",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libgcc-s1",
+      "Version": "12.3.0-1ubuntu1~22.04.5",
+      "Architecture": "arm64",
+      "Filename": "pool/main/g/gcc-12/libgcc-s1_12.3.0-1ubuntu1~22.04.5_arm64.deb",
+      "SHA256": "9cdefb2e2bce06a41cc7a0daa3e61cef289d45218d8b0a95e4dded4a7f33a1cf",
+      "Size": "39700",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libcrypt1",
+      "Version": "1:4.4.27-1",
+      "Architecture": "arm64",
+      "Filename": "pool/main/libx/libxcrypt/libcrypt1_4.4.27-1_arm64.deb",
+      "SHA256": "fb5f8d59de95bbb118a635e83e2a92077e13c6d297980dae3119df057bf88111",
+      "Size": "86850",
+      "pocket": "jammy"
+    },
+    {
+      "Package": "libdbus-1-3",
+      "Version": "1.12.20-2ubuntu4.3",
+      "Architecture": "arm64",
+      "Filename": "pool/main/d/dbus/libdbus-1-3_1.12.20-2ubuntu4.3_arm64.deb",
+      "SHA256": "323523ddb7974386e50fd786d0d2fa654416fa1454518afb80ca96fcd0dd7f27",
+      "Size": "188374",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libnl-3-200",
+      "Version": "3.5.0-0.1",
+      "Architecture": "arm64",
+      "Filename": "pool/main/libn/libnl3/libnl-3-200_3.5.0-0.1_arm64.deb",
+      "SHA256": "49dd99f14ff5b318346621704a0bf678ad2b6b776561bc450717c264fb4d9cc2",
+      "Size": "58062",
+      "pocket": "jammy"
+    },
+    {
+      "Package": "libnl-genl-3-200",
+      "Version": "3.5.0-0.1",
+      "Architecture": "arm64",
+      "Filename": "pool/main/libn/libnl3/libnl-genl-3-200_3.5.0-0.1_arm64.deb",
+      "SHA256": "e588621bcc54064be3bead0cac2632fcc2242eea0f4802e59d39311a5d3d681b",
+      "Size": "12052",
+      "pocket": "jammy"
+    },
+    {
+      "Package": "libnl-route-3-200",
+      "Version": "3.5.0-0.1",
+      "Architecture": "arm64",
+      "Filename": "pool/main/libn/libnl3/libnl-route-3-200_3.5.0-0.1_arm64.deb",
+      "SHA256": "ade640c9bec7c8dc338bc8ea1a95bea362ca57ecf2d566deecd6bc271dc3894f",
+      "Size": "173064",
+      "pocket": "jammy"
+    },
+    {
+      "Package": "libpcsclite1",
+      "Version": "1.9.5-3ubuntu1",
+      "Architecture": "arm64",
+      "Filename": "pool/main/p/pcsc-lite/libpcsclite1_1.9.5-3ubuntu1_arm64.deb",
+      "SHA256": "0ff4343838ed52c6e68aea7f8110dd28d7a268be9ab49c348d92eb06c3d243e3",
+      "Size": "19986",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libreadline8",
+      "Version": "8.1.2-1",
+      "Architecture": "arm64",
+      "Filename": "pool/main/r/readline/libreadline8_8.1.2-1_arm64.deb",
+      "SHA256": "54291f2dd185d3a759227b31b7de4269e495a084fdad89e24a9cc4d0d20888a7",
+      "Size": "153336",
+      "pocket": "jammy"
+    },
+    {
+      "Package": "libssl3",
+      "Version": "3.0.2-0ubuntu1.31",
+      "Architecture": "arm64",
+      "Filename": "pool/main/o/openssl/libssl3_3.0.2-0ubuntu1.31_arm64.deb",
+      "SHA256": "2d22fbeab7d42b8d1b380359d861f0fb5041978e1756c6fe3a2345c2b1c34b51",
+      "Size": "1810002",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libtinfo6",
+      "Version": "6.3-2ubuntu0.4",
+      "Architecture": "arm64",
+      "Filename": "pool/main/n/ncurses/libtinfo6_6.3-2ubuntu0.4_arm64.deb",
+      "SHA256": "c185acb1646c7252e169dcac213fd52f3418f079e6c56ad8f1d36a5fcbe4d786",
+      "Size": "103650",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libsystemd0",
+      "Version": "249.11-0ubuntu3.23",
+      "Architecture": "arm64",
+      "Filename": "pool/main/s/systemd/libsystemd0_249.11-0ubuntu3.23_arm64.deb",
+      "SHA256": "a50379fcab4a6b974c5ee983ab2abd4341768a857715f2e8b855d3610dd73389",
+      "Size": "312454",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libcap2",
+      "Version": "1:2.44-1ubuntu0.22.04.3",
+      "Architecture": "arm64",
+      "Filename": "pool/main/libc/libcap2/libcap2_2.44-1ubuntu0.22.04.3_arm64.deb",
+      "SHA256": "7a8eb6549355a16f327ede574f12e6ebed983b52ab38ce4a618e6e9274b9d4f5",
+      "Size": "18544",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libgcrypt20",
+      "Version": "1.9.4-3ubuntu3.3",
+      "Architecture": "arm64",
+      "Filename": "pool/main/libg/libgcrypt20/libgcrypt20_1.9.4-3ubuntu3.3_arm64.deb",
+      "SHA256": "bd98a709641e7e61c8798bb84030886a96fd56424b053a6e9996a8391ce20597",
+      "Size": "464378",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libgpg-error0",
+      "Version": "1.43-3",
+      "Architecture": "arm64",
+      "Filename": "pool/main/libg/libgpg-error/libgpg-error0_1.43-3_arm64.deb",
+      "SHA256": "ffa9029cdeb2786e0db1f614f3d2205f75f466a66b25e22aa89ecdf814491875",
+      "Size": "69370",
+      "pocket": "jammy"
+    },
+    {
+      "Package": "liblz4-1",
+      "Version": "1.9.3-2build2",
+      "Architecture": "arm64",
+      "Filename": "pool/main/l/lz4/liblz4-1_1.9.3-2build2_arm64.deb",
+      "SHA256": "3e2274893e0963c758f0d18ba80d033736909373247a7deb211e9ff590a09133",
+      "Size": "57640",
+      "pocket": "jammy"
+    },
+    {
+      "Package": "liblzma5",
+      "Version": "5.2.5-2ubuntu1.2",
+      "Architecture": "arm64",
+      "Filename": "pool/main/x/xz-utils/liblzma5_5.2.5-2ubuntu1.2_arm64.deb",
+      "SHA256": "e98ef4ff8c23c34fd2fd13a341d69fd1240a0af790682c3afb93dac6c87d995a",
+      "Size": "98546",
+      "pocket": "jammy-updates"
+    },
+    {
+      "Package": "libzstd1",
+      "Version": "1.4.8+dfsg-3build1",
+      "Architecture": "arm64",
+      "Filename": "pool/main/libz/libzstd/libzstd1_1.4.8+dfsg-3build1_arm64.deb",
+      "SHA256": "0102eb80384c2432c4be819663341a1c4e511d05f13ec1467643696531ec6491",
+      "Size": "311026",
+      "pocket": "jammy"
+    }
+  ],
+  "files": [
+    {
+      "path": "bin/wpa_cli",
+      "bytes": 147848,
+      "sha256": "8872a5e3b9060c1a4896c08e9b8f094848950c85b1041d99acddfc2fc9a57d38",
+      "package": "wpasupplicant",
+      "package_member": "sbin/wpa_cli",
+      "needed": [
+        "libreadline.so.8",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "bin/wpa_passphrase",
+      "bytes": 10336,
+      "sha256": "6cd661c6439128a0460c126f2772b38b3d8d7195230a88967bfdecb4571e46a2",
+      "package": "wpasupplicant",
+      "package_member": "usr/bin/wpa_passphrase",
+      "needed": [
+        "libcrypto.so.3",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "bin/wpa_supplicant",
+      "bytes": 3196144,
+      "sha256": "553dd475495159b82da3503ba28cc5995d487b7a74a11df54a1dcb7eef04331d",
+      "package": "wpasupplicant",
+      "package_member": "sbin/wpa_supplicant",
+      "needed": [
+        "libnl-3.so.200",
+        "libnl-genl-3.so.200",
+        "libnl-route-3.so.200",
+        "libm.so.6",
+        "libpcsclite.so.1",
+        "libssl.so.3",
+        "libcrypto.so.3",
+        "libdbus-1.so.3",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ANSI_X3.110.so",
+      "bytes": 22568,
+      "sha256": "6e3c300694acfa8d7aede584c28a014b4b7586adc6853892ba3a96d03f399675",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ANSI_X3.110.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ARMSCII-8.so",
+      "bytes": 10280,
+      "sha256": "69ec17cde626c9e15de827c2a1b609e879654feea632775521fa163364f52841",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ARMSCII-8.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ASMO_449.so",
+      "bytes": 14376,
+      "sha256": "669a107701c40128e5b0462c81c4d83d2d8d3d5a4314c3a1bdb34795a1c61461",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ASMO_449.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/BIG5.so",
+      "bytes": 88104,
+      "sha256": "51f9e0fd6a0b2c47f8dc2153cd139d229ab0bfd795fb70e184cb4adfe9faa944",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/BIG5.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/BIG5HKSCS.so",
+      "bytes": 235560,
+      "sha256": "dcc0fa2fe2063b7c6072c940bd84bd870e87ea0b5451b27d620b8af7f6378a1a",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/BIG5HKSCS.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/BRF.so",
+      "bytes": 14376,
+      "sha256": "a4b31a9760bac5afbffe75ad51e3ebed9eef37ef30db0b9031b9292a841690fa",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/BRF.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP10007.so",
+      "bytes": 14376,
+      "sha256": "60e400ebc87d1015e42ef940f2d2831925a436c3dfb1e5a09668f1033f906396",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP10007.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP1125.so",
+      "bytes": 14376,
+      "sha256": "5e16175461c68746044153f09f73df6880e1106e35c2129d341304fbcbd6f611",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP1125.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP1250.so",
+      "bytes": 14376,
+      "sha256": "b311fbe4dfb281f544da204ae22cf9921823467f54ac8524494f6c19c8ef2b3f",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP1250.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP1251.so",
+      "bytes": 14376,
+      "sha256": "87de51352bf583b9fccd9aa4b65adb43a77afa38ba7f3fe6d9e3cd85b344ed92",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP1251.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP1252.so",
+      "bytes": 14376,
+      "sha256": "dad7d268e4b39d8a385ec1ab2bfb91e74c2a76f7666bb965fa9c0324a2d867a5",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP1252.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP1253.so",
+      "bytes": 14376,
+      "sha256": "23dcd42171f7338696dba7e4d4dd89daf316b513bc4bddf7a4f002d7fe5750d4",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP1253.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP1254.so",
+      "bytes": 14376,
+      "sha256": "21c1d7d38544bf60bc49ac4f9d1648186ab6064654a624a2a27fea1c8382d0c9",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP1254.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP1255.so",
+      "bytes": 14376,
+      "sha256": "06b95114e47cb2db00a9f1ea9fde3cfd383d0fcf11e3e9ae7271c8908ec2d837",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP1255.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP1256.so",
+      "bytes": 14376,
+      "sha256": "1b21b34b90736f77a74a827c81b19d38c83b42f0863de5dcc4ada1178eeb02c3",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP1256.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP1257.so",
+      "bytes": 14376,
+      "sha256": "3c9df4dd444193453503bccd9edcc7621941c7c36a3263777145169e773fb348",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP1257.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP1258.so",
+      "bytes": 14384,
+      "sha256": "35322438813bae8cf3ce0d1e43b680055f712418f7b55adafa646052d8282410",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP1258.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP737.so",
+      "bytes": 14376,
+      "sha256": "b79593b2b0874b4b3ff0f894b5c9df9da0d05ba3fa7b62033acbac5107cf9946",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP737.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP770.so",
+      "bytes": 14376,
+      "sha256": "1a0c043805574c681337f282938b55107745f67c368cc9ec5212a2c3efcee67e",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP770.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP771.so",
+      "bytes": 14376,
+      "sha256": "a46dec2f16dd453fa2084cf463324ea09290affb590b0a13ff23af0061277543",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP771.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP772.so",
+      "bytes": 14376,
+      "sha256": "5431037c36b17f5e172d8665086c929c3198cb9c98a3e886218f5221a0eb77ff",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP772.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP773.so",
+      "bytes": 14376,
+      "sha256": "ed380b43ac02ec848f26cab088ef468db2b1c5a7c2736a2b7d1bec9b254babd8",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP773.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP774.so",
+      "bytes": 14376,
+      "sha256": "d3d0d79505df42e1ce7e9982ef0d1dc453abcbe2bd33d989b355993ed18cd4b6",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP774.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP775.so",
+      "bytes": 14376,
+      "sha256": "50b3f16b3d0d9bdaac5655717abe427443b8f028da4938d036834ea6c4f4a885",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP775.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CP932.so",
+      "bytes": 96296,
+      "sha256": "eb9b1ab54afc7d67e5d7bc0056b417c8f0d1d272efd4d391fdc13a3437ace4ae",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CP932.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CSN_369103.so",
+      "bytes": 14376,
+      "sha256": "fd750894492832ff0e15eea872cefcd2fa47ae6a2b6777b6eb909ec90aaa482e",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CSN_369103.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/CWI.so",
+      "bytes": 14376,
+      "sha256": "14f034d26124de55c9dad42d57be947073a6d90d5083479f163ec783955808ca",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/CWI.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/DEC-MCS.so",
+      "bytes": 14376,
+      "sha256": "bbaf9499d78636a78d475c7e38a95d3e7fde13a6545ba0c28ae1e49a4dcf5578",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/DEC-MCS.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EBCDIC-AT-DE-A.so",
+      "bytes": 14376,
+      "sha256": "86266c657f3d0333974f4fdb2512b50a167111d2c95fd890bf6ad6dfb0239615",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EBCDIC-AT-DE-A.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EBCDIC-AT-DE.so",
+      "bytes": 14376,
+      "sha256": "ccfd756bd47feae0f9b5f8b6dcea9e167f22fa18e9297ec2d0b5c53147c42785",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EBCDIC-AT-DE.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EBCDIC-CA-FR.so",
+      "bytes": 14376,
+      "sha256": "6b9ccc8bc89db366bccb9e4ba2d9be2c9355b1a1dcadb3c0fab5dbb9701ec9e9",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EBCDIC-CA-FR.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EBCDIC-DK-NO-A.so",
+      "bytes": 14376,
+      "sha256": "67fd6566509c58c34e3ca792b69b43ec621aa1eec229e5eef646dcfffd8ddcc1",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EBCDIC-DK-NO-A.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EBCDIC-DK-NO.so",
+      "bytes": 14376,
+      "sha256": "374524bce3d700abc7faf7b734ea50d09c18874453a78e4b68e30b6073146670",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EBCDIC-DK-NO.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EBCDIC-ES-A.so",
+      "bytes": 14376,
+      "sha256": "568d6bf88b480a9c95d3383d62b7f04a9ab893880c571c277a5ce42201488451",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EBCDIC-ES-A.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EBCDIC-ES-S.so",
+      "bytes": 14376,
+      "sha256": "f32ed6270ab553f64bea599a473a487994e01e1857aa1325f70ec697503e80ac",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EBCDIC-ES-S.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EBCDIC-ES.so",
+      "bytes": 14376,
+      "sha256": "142194843ca759f0805d1634cb6a07a32d603be8dd51726983562efbc76d72dd",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EBCDIC-ES.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EBCDIC-FI-SE-A.so",
+      "bytes": 14376,
+      "sha256": "4e4e8805228bd12d972f4e500e9971cf2d9d753668777ef84e3a035ae9eae2cb",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EBCDIC-FI-SE-A.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EBCDIC-FI-SE.so",
+      "bytes": 14376,
+      "sha256": "87808473008c8f7b1142167500abcc540468ae63b25f93f5e70f5bf70cce9e92",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EBCDIC-FI-SE.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EBCDIC-FR.so",
+      "bytes": 14376,
+      "sha256": "4ea29860f8916b70f709d3f376ea022c20540bfe3c1dd3cbb8f975a050a21486",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EBCDIC-FR.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EBCDIC-IS-FRISS.so",
+      "bytes": 14376,
+      "sha256": "c2582454f65e034dfa0985e2e863282506c9df364bb268451f601fa742bfe888",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EBCDIC-IS-FRISS.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EBCDIC-IT.so",
+      "bytes": 14376,
+      "sha256": "3dd13b9b2d624fc70ce963d333d40a201fbad04549946932fd22b0f11681e12f",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EBCDIC-IT.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EBCDIC-PT.so",
+      "bytes": 14376,
+      "sha256": "2b7d456c68394e39870713428634419bf89ea8946057d11634a5464c53b9917e",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EBCDIC-PT.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EBCDIC-UK.so",
+      "bytes": 14376,
+      "sha256": "e2c20ada8fc8beecb24b0a8a1dc39b5d541d9909c4da01eb53191f5c785c043e",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EBCDIC-UK.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EBCDIC-US.so",
+      "bytes": 14376,
+      "sha256": "d47f874990cd3c3803b59dbc7853786a7132c9da8d218ab96666ad7222ee97ac",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EBCDIC-US.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ECMA-CYRILLIC.so",
+      "bytes": 14376,
+      "sha256": "97091edb80c26ca55c8e6d23d3a30ccaefd25a42d189d920c1a6da605ecb7760",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ECMA-CYRILLIC.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EUC-CN.so",
+      "bytes": 18472,
+      "sha256": "71ce44f026d41db863a8707d42a156c42d510d5583215a2439a5c39a3aa4a7f1",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EUC-CN.so",
+      "needed": [
+        "libGB.so",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EUC-JISX0213.so",
+      "bytes": 14384,
+      "sha256": "0ec9c5c948ba122d00f014bb672f1c92ba3579e95ebfc461083b7e48157b523b",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EUC-JISX0213.so",
+      "needed": [
+        "libJISX0213.so",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EUC-JP-MS.so",
+      "bytes": 88112,
+      "sha256": "8b790c12049f323f4265bd5e3f206719c97d16801f4f1d81ddea5d531b2f9c83",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EUC-JP-MS.so",
+      "needed": [
+        "libJIS.so",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EUC-JP.so",
+      "bytes": 14384,
+      "sha256": "6caa44ace40e701efc8cd92edc256b9d9204a7beaf7159ac9851bbbfcf9d6e16",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EUC-JP.so",
+      "needed": [
+        "libJIS.so",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EUC-KR.so",
+      "bytes": 14376,
+      "sha256": "ac48ee380234fd667b258aadb3a761138ec7c0cec0f9f5312f8425c4c950bc0d",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EUC-KR.so",
+      "needed": [
+        "libKSC.so",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/EUC-TW.so",
+      "bytes": 22576,
+      "sha256": "0e76e34fb53a1be24ea13db43b377bc9871e396ef17fcae6f6e36b6ae4781585",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/EUC-TW.so",
+      "needed": [
+        "libCNS.so",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/GB18030.so",
+      "bytes": 178224,
+      "sha256": "9593bf814676a8ceb92d852a76e43603d073c9a69b586b29a284a8d725701655",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/GB18030.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/GBBIG5.so",
+      "bytes": 55328,
+      "sha256": "be6e502d9fa20d8ff5138f874b3b125a3c1f5b01193ab0e78cf059d451ea3bd4",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/GBBIG5.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/GBGBK.so",
+      "bytes": 10280,
+      "sha256": "b1a0ec65ff0bc8a4c1048212bd4856eecebad20f4ae42d9d47b1821245b08a6f",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/GBGBK.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/GBK.so",
+      "bytes": 116776,
+      "sha256": "018fe521e9d30fab40854279971058d54615ac6cc961981d9521d37ee5bd97f8",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/GBK.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/GEORGIAN-ACADEMY.so",
+      "bytes": 14376,
+      "sha256": "0c4330c07fb41104451b34146d10e85b9ab696181c43d1d1d4a46eaefd621dc5",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/GEORGIAN-ACADEMY.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/GEORGIAN-PS.so",
+      "bytes": 14376,
+      "sha256": "e3227b6b09902260c87727fda06d0b4ff0fd03eac2afa5d6a1b0858a9bc26ee4",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/GEORGIAN-PS.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/GOST_19768-74.so",
+      "bytes": 14376,
+      "sha256": "993549c7d2223affe82ee264c34b15fa49b7a1400c88967e0b2fa58b86abe84e",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/GOST_19768-74.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/GREEK-CCITT.so",
+      "bytes": 14376,
+      "sha256": "3fa1d5c5f20af671b38bafa15e0c906745292f58aebf32e95851c69413df18d3",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/GREEK-CCITT.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/GREEK7-OLD.so",
+      "bytes": 14376,
+      "sha256": "cd6e709191e21fecaad712f0e5b203e2754afde37ab9519754071a51f34bc0b8",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/GREEK7-OLD.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/GREEK7.so",
+      "bytes": 14376,
+      "sha256": "1c72c78e1c664b67ee4d3105ab88aa09bf58965b15e7cbf7101aa1c0341933d2",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/GREEK7.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/HP-GREEK8.so",
+      "bytes": 14376,
+      "sha256": "bbd1c0df7d4dd127e6b561d33b005ea9d13876b89d2c461b3b750c568878453d",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/HP-GREEK8.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/HP-ROMAN8.so",
+      "bytes": 14376,
+      "sha256": "dad0cb005e7526ed109341192c6fb964ce8e2a06e0886a3d7c82ef4be92f59b6",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/HP-ROMAN8.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/HP-ROMAN9.so",
+      "bytes": 14376,
+      "sha256": "fe79c2a8b33f86559247a5871e72173dcc009f0d0f26ad6255eb1691c1efaead",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/HP-ROMAN9.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/HP-THAI8.so",
+      "bytes": 14376,
+      "sha256": "8b5e07ad2f4e62c272fdc87da6a0830527a47ddfb31d77ab3fefff2f833cfcf6",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/HP-THAI8.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/HP-TURKISH8.so",
+      "bytes": 14376,
+      "sha256": "b18dafaebd75710291f1dde7723e76e99d391c340021a8e6d74eb535e3013ce0",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/HP-TURKISH8.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM037.so",
+      "bytes": 14376,
+      "sha256": "cfdd7a36805a74a3adede198d06d65f31cdf525f63a8898e52fe3f4796c3ebb0",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM037.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM038.so",
+      "bytes": 14376,
+      "sha256": "86b7b2790ae0b9a74c9e43a71c051c1a07ca5b0993434511064479c09fc6a5a5",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM038.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1004.so",
+      "bytes": 14376,
+      "sha256": "59c64a0fe2fa4f57d4fea09080a845248a1683e56c5d9e80292eba41a0918bc3",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1004.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1008.so",
+      "bytes": 14376,
+      "sha256": "cfa78fad7065d207b84a86bbad4350a9b1d00777891dce569ccffa6b5fe1a7b2",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1008.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1008_420.so",
+      "bytes": 10272,
+      "sha256": "97e464aae47854c7e7070f132a1132d4344f9bd0c8693666e1bf0504453af745",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1008_420.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1025.so",
+      "bytes": 14376,
+      "sha256": "8438a1b2bbaf08c5d58af48946b4471472a54340531b08494d03c3de74cd2707",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1025.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1026.so",
+      "bytes": 14376,
+      "sha256": "0d76b8b071b5af5b4744ea61b6cc0d7af124f234a080aa9cd7ff047b04b9d2e9",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1026.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1046.so",
+      "bytes": 14376,
+      "sha256": "811b01f1e2e1f0b76af3a58e5dfddbe42c4efce1264a2336eadbeaf687946054",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1046.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1047.so",
+      "bytes": 14376,
+      "sha256": "2551c295b9f601da70271783492d606b8a7aa131fe266dfba3fee63ea924b267",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1047.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1097.so",
+      "bytes": 14376,
+      "sha256": "df93f366b004b6535761b9579056e4617f21e7c5197c317aa3be3d91227a5658",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1097.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1112.so",
+      "bytes": 14376,
+      "sha256": "c6ba1fdd92fdfcc3bc875909d31f4ea4b89ec2fce99d830aa5391ab5c38b5a29",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1112.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1122.so",
+      "bytes": 14376,
+      "sha256": "2127705897bf17f2bcc8c7258009c34c9b4fbcf0118dcd670991743a14a2ce98",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1122.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1123.so",
+      "bytes": 14376,
+      "sha256": "17cfccbb4b314168f85c559a97ce6d4714514cb55e40d71bd7532fa8c9ad7359",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1123.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1124.so",
+      "bytes": 14376,
+      "sha256": "c934f6b1073d1fba48ebf9d79a446646a7a5d2743de2f35c55d70e25c4249a75",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1124.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1129.so",
+      "bytes": 14376,
+      "sha256": "a873bea05b56e906903a45da83df4e8b1f456319a07cd96d6462dcc0f361b1b9",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1129.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1130.so",
+      "bytes": 14376,
+      "sha256": "2a2c218dfc5d7a6128bd2dd7c1713e9cbfd788d1e5c90a6bc8edd4e82add111a",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1130.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1132.so",
+      "bytes": 14376,
+      "sha256": "d5a9a20a26be33b870c7491dfce5dec6e65c3d78c90805fd65ba3de24a3f4946",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1132.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1133.so",
+      "bytes": 14376,
+      "sha256": "6d76db64044a9ddc4269392c87cf825e2463a22071e8958af980f0c20cde1edb",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1133.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1137.so",
+      "bytes": 14376,
+      "sha256": "7b5b5a3c30b34d1cf17b2670721cbe04fd82537a9f4179062bc462b642ea3246",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1137.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1140.so",
+      "bytes": 14376,
+      "sha256": "75c1564b8c32e0f5f2cc1e8b86ab226c00b90e9fe166d6b9739ab78c42dc6d7f",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1140.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1141.so",
+      "bytes": 14376,
+      "sha256": "aa14a6fb9184175d3d6e413904f4cb3fe4e29c20d980e862ef9b20d582a248fb",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1141.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1142.so",
+      "bytes": 14376,
+      "sha256": "3c672ce691fe4592ae8f1891780f3aa1ad0f9ea1cf0d950d0acb90828f4cf0b8",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1142.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1143.so",
+      "bytes": 14376,
+      "sha256": "8490daf065d960d851e28a78a0af94b19eccd7c808369f63fb1003d941b7999d",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1143.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1144.so",
+      "bytes": 14376,
+      "sha256": "5cbfc36b2927dba22ebda7c7ea433438bcf2bc6814422cf9e5f3dde9731b3d09",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1144.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1145.so",
+      "bytes": 14376,
+      "sha256": "3c9f98c3ac8e0c066561ceb043812ac6f25145eb24e9b16f2ff5e21e554f894c",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1145.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1146.so",
+      "bytes": 14376,
+      "sha256": "4e1c2dbc37b3859ba166031e18c778a9ed8d7c1ccae3032f147b3efe0b846f1b",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1146.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1147.so",
+      "bytes": 14376,
+      "sha256": "9f9ad21a1bfe0cc86ad8747fd0309db5cf3b15174372c2ac04977126f9e6bca0",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1147.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1148.so",
+      "bytes": 14376,
+      "sha256": "28006d60a08f7ebd5d1affc9c798791d360c9b7d7c58f6e8d2a50d311f7f3c97",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1148.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1149.so",
+      "bytes": 14376,
+      "sha256": "760f7cd0293572b97dd4a355705dda3def01fd1127e0b67f6da3cf5cf080ed0b",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1149.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1153.so",
+      "bytes": 14376,
+      "sha256": "33e8674f19ca0f456bdd166955ec549c78a5a236f2d7085c9b9967172ef15e57",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1153.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1154.so",
+      "bytes": 14376,
+      "sha256": "25c4b17d26f498e3aedd8e17f01c8fe84b494212c1a20ca6616646c343f671a2",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1154.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1155.so",
+      "bytes": 14376,
+      "sha256": "961763482477b527b57591cc5cd28dcb6a0213d6f03af1c2b8bf5f5eca8bffce",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1155.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1156.so",
+      "bytes": 14376,
+      "sha256": "97da62ef0dec9058605ec58697cc54474295bffc12b62ee4bd87209970cf8dfe",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1156.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1157.so",
+      "bytes": 14376,
+      "sha256": "f0268c873c5322a35c1de90395319cf2139914fdbd016cf11751e3f6d66b5cfb",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1157.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1158.so",
+      "bytes": 14376,
+      "sha256": "942cdda8d0205fd0c75cfed493d8d31c9dbb8d5cc8590f2d3fe45a53a0350fc9",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1158.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1160.so",
+      "bytes": 14376,
+      "sha256": "78bc236a6c47272eb761ee04ae362936e95ce06903418c05130657acbd272f52",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1160.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1161.so",
+      "bytes": 14376,
+      "sha256": "6aec2481fdf1e43ca329c81babdf5016778f5db5b3f65e229004a3e0a0c10b97",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1161.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1162.so",
+      "bytes": 14376,
+      "sha256": "239b64b2cb25ee5f6e8c4580cff9cf09b3b8ea721588f1179023c415fc802eaa",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1162.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1163.so",
+      "bytes": 14376,
+      "sha256": "bf492db587af07f7c9c29f482f06304c310a2d6ba9117dd02612e88aa0811166",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1163.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1164.so",
+      "bytes": 14376,
+      "sha256": "4a55f96c3c4dfc13c7b7ce1bade34886c97fb13bfa224fd43262c567a45e8249",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1164.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1166.so",
+      "bytes": 14376,
+      "sha256": "0c5d26792316b5c28d572f15d3c9a7fa2295275f39a7dcc9c4ba06eb32d137a7",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1166.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1167.so",
+      "bytes": 14376,
+      "sha256": "ac2f4e0fee4d28da5795dad723bd4cd55c836c5117eccddb60599a3f1778cd02",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1167.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM12712.so",
+      "bytes": 14376,
+      "sha256": "0417c0c7e9453bc4faca5ed03af93b25a349d84980cb2e24010c6f3085e13af0",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM12712.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1364.so",
+      "bytes": 149544,
+      "sha256": "caf51a8f311b80ed16241e5ec52098c7adcaf4ade55fc8d9a18dab587d2df03a",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1364.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1371.so",
+      "bytes": 129064,
+      "sha256": "b222dd2e4ecdda19312ddcbceb8f845b7f499270ca013a3758510865ae1a9920",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1371.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1388.so",
+      "bytes": 174120,
+      "sha256": "2f17ec286cb6df5799cc74035172c1a5f449bf8c31906b3655f454e904fa7392",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1388.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1390.so",
+      "bytes": 231464,
+      "sha256": "c3f424180fe201d0cbb3ce58efb933eb4d2c45edda20e75ea856cdae3ce6408d",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1390.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM1399.so",
+      "bytes": 231464,
+      "sha256": "adad5ca5a114cec2899c032494ed8211ab8a71956e36952a77435fba6c42b2db",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM1399.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM16804.so",
+      "bytes": 14376,
+      "sha256": "257d8d1b58cb984af6033e994b8e0542a4b06b580acba55e41c305fcb3e1f382",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM16804.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM256.so",
+      "bytes": 14376,
+      "sha256": "c0418a47e2a19db04b57e1351d1eb4c712cb7f171403f8f9b73707c612068326",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM256.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM273.so",
+      "bytes": 14376,
+      "sha256": "324db5104a0de356d2a2d15d8fe1c87ecf4e7f6c18122d95a8a1a36f2d16beb9",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM273.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM274.so",
+      "bytes": 14376,
+      "sha256": "d4760996bad423a34beec42faf71cd0c07f47d71f173bac4eee7437d41cab137",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM274.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM275.so",
+      "bytes": 14376,
+      "sha256": "4d82a7bc95c99ee66d965ed25fd5b7b378a70dd257e9d4fa0d6d9924b69841fd",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM275.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM277.so",
+      "bytes": 14376,
+      "sha256": "1c4e5167dbf3f0b46778514806dca2a6da29c3bd803c34171d39ea70a9215e93",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM277.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM278.so",
+      "bytes": 14376,
+      "sha256": "2e1ffb0991e7c0710c9647fe2e58376cae9fb66e972b5ce2be54b6b8ebfff394",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM278.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM280.so",
+      "bytes": 14376,
+      "sha256": "c13d98ddf8fe205cc155e20531e84ac14f7c2a451c12c78c7e0ce9a5dee82724",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM280.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM281.so",
+      "bytes": 14376,
+      "sha256": "91cc3f237fb96fffc09715e6f0f5796ee65f0a58f30ba75624c83aec3d6a44ea",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM281.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM284.so",
+      "bytes": 14376,
+      "sha256": "b422a03ad94663f6b47a270724a0f5a7466b505b122c36ffa4500f457be5b97f",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM284.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM285.so",
+      "bytes": 14376,
+      "sha256": "3a7bd1f2b73cce3c8618db319e6d95518a770720930a52ae9b2a956e3836676b",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM285.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM290.so",
+      "bytes": 14376,
+      "sha256": "ed6671f8a247a6eb334e285be271208da102e7d9c0271dafc73d6b147c80c1ec",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM290.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM297.so",
+      "bytes": 14376,
+      "sha256": "e24b1cb7da9a2ab7aad1491f1854b6c859ebd73f6b0b2d46d8488f145d9b61e5",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM297.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM420.so",
+      "bytes": 14376,
+      "sha256": "c5fa28783b9d1709e1148b25b9d4940a31a6581b3ce13136d9492551eedef011",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM420.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM423.so",
+      "bytes": 14376,
+      "sha256": "5e17753ef38fc6b194153345d0fb7628dbb7638f9eed679c1dbe1b16db2dbba0",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM423.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM424.so",
+      "bytes": 14376,
+      "sha256": "61763031a70f711b6564ce52eb3de2e95826ae4f1948b905d71621de6432b276",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM424.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM437.so",
+      "bytes": 14376,
+      "sha256": "de4ef2b834b8b9779ba876d0ef36b2289186bdbc7938a77295dac9f7c8b09227",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM437.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM4517.so",
+      "bytes": 14376,
+      "sha256": "23cc7d3ee771fc91ffece6b596853892e294edc28ea077bcf3083c5418987d06",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM4517.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM4899.so",
+      "bytes": 14376,
+      "sha256": "3edf6aa400bf1e99f20282b552c523768bc043c7232bed47524f74777189094e",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM4899.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM4909.so",
+      "bytes": 14376,
+      "sha256": "693951f86d26549c7689a59473a23f0fff84f480b6c0b1cad38130d5bf60f7a0",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM4909.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM4971.so",
+      "bytes": 14376,
+      "sha256": "a7f9970606379adabd0ab02c169182073e0b9eef464e379c2e2fbca85eaa79b8",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM4971.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM500.so",
+      "bytes": 14376,
+      "sha256": "927699100bece72138d0ccd7ef4381676e87baf63c869214175009c764bf4a7b",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM500.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM5347.so",
+      "bytes": 14376,
+      "sha256": "93864321ef933a7a3d2ff01d7fc0712983021b02e3cfcf9dd89db7eaeaa1baa1",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM5347.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM803.so",
+      "bytes": 14376,
+      "sha256": "12b63aae35145885e34351b4a570f33f5bc88f57f11f347cf30d375c0a5cd742",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM803.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM850.so",
+      "bytes": 14376,
+      "sha256": "c6447b7bcba7402d2e8aeda3e3a7d2004b57539cde4eb6c3e721cdbae5dbf503",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM850.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM851.so",
+      "bytes": 14376,
+      "sha256": "5ed50f6c39e22e522d88c0a06739ec52afe2a2bf2a383326ad8281e0cb9591eb",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM851.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM852.so",
+      "bytes": 14376,
+      "sha256": "0be40c47dba7b71bb9f8d6916993e2f020af62e3cfab2a21b9c0a0c8bced1d0b",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM852.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM855.so",
+      "bytes": 14376,
+      "sha256": "1f888dcb8f1e15a91419bf531542639e9e7050a623f9c7a05500fae201f21d7e",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM855.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM856.so",
+      "bytes": 14376,
+      "sha256": "fb1651a657b1e3b1939b5e08470e83e2afd275f2255e4165b824a7cdcb83e0fa",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM856.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM857.so",
+      "bytes": 14376,
+      "sha256": "ac3f434f05341f806947297132881927f3debe595ef8b2b6badd400429079d55",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM857.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM858.so",
+      "bytes": 14376,
+      "sha256": "f46c6bc8f6779c93a787595558368fbe6b68296904d9f7ad6c7271af9bf4e8e6",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM858.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM860.so",
+      "bytes": 14376,
+      "sha256": "e043a23f090f6c436db4d6c0251e1a5f6ee4bd2827d873cc1f4295460be1ff7c",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM860.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM861.so",
+      "bytes": 14376,
+      "sha256": "3cfe3fb0f322deb6f8d1b21207020a2646d80423b68ad6b842aefffd9bb9c1ad",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM861.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM862.so",
+      "bytes": 14376,
+      "sha256": "6fde7c2f46395608ede40e3100567b071d7e82ab9c71eccc909f85b35c61e531",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM862.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM863.so",
+      "bytes": 14376,
+      "sha256": "49f5db3671635353f2d40e1dea3137725d240791f902f80a6a83c3a906a50b4b",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM863.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM864.so",
+      "bytes": 14376,
+      "sha256": "6769f6ba8a1256bb179f04335917604b3a75a6c6ae33ebba098cc5bf0c4fca08",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM864.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM865.so",
+      "bytes": 14376,
+      "sha256": "98aada5ae300166b9be47ea1548ce580d9c4e50b7993a251958bf39374b387b7",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM865.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM866.so",
+      "bytes": 14376,
+      "sha256": "a6ee0e3cad7cb592d441cb53571c30b771c68767705454835fbfc515f19a4638",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM866.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM866NAV.so",
+      "bytes": 14376,
+      "sha256": "beda85a1acb523fd7f1fcff4445f1cd7376254523d61dd29097d0e81ef8daa8c",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM866NAV.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM868.so",
+      "bytes": 14376,
+      "sha256": "b3835dd9c1968eb5ed7ab2f1c1a362fda28ab96a0483f7279d34f0cf7debba69",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM868.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM869.so",
+      "bytes": 14376,
+      "sha256": "42726ae54724a40c8eb4ae785f9866922a00829e14f3ea076466529202d270c9",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM869.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM870.so",
+      "bytes": 14376,
+      "sha256": "f318118dc1a9a85563a6dee711d5edca3208dbc34857641dced0813948b377eb",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM870.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM871.so",
+      "bytes": 14376,
+      "sha256": "64aa81dec7ad89c9a2eead0b77ed6818089e3cb1da5fe471dfefb25430da48c0",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM871.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM874.so",
+      "bytes": 14376,
+      "sha256": "ce6509d0f875806067b6b7ca312f1465d5cabe81348a565f2209be0613b46b8f",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM874.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM875.so",
+      "bytes": 14376,
+      "sha256": "d9651b5bab1caa2c474f0d93b5de039fe25d5cae79fc8d3da95d728b327b8064",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM875.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM880.so",
+      "bytes": 14376,
+      "sha256": "6fbadbb9ca1aa0da95e24c03b4f8d29e606f865fe0900e5031cd50facaef7b1a",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM880.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM891.so",
+      "bytes": 14376,
+      "sha256": "d68403eba01d254d7d55e0cd247519192578f1f10e100817e9b51fb8847577d8",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM891.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM901.so",
+      "bytes": 14376,
+      "sha256": "a059f5e709246f4cd102d17d5a4a834ede4d7d102039ad51635e712cd135de22",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM901.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM902.so",
+      "bytes": 14376,
+      "sha256": "f075e212c0d27fd1b999a09dda26a7a6e7d1e167c420d8d54b44d4d2760ca3a0",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM902.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM903.so",
+      "bytes": 14376,
+      "sha256": "457884296fb04ae300afb456f046f772fcb3ca57ef35fdcd237d84f583194269",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM903.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM9030.so",
+      "bytes": 14376,
+      "sha256": "26c7708e19db0e0414c1c6b3977fb252eb5ba3bfcb8d6284e51ad9327cebe72e",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM9030.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM904.so",
+      "bytes": 14376,
+      "sha256": "8c0edc320155b517513cf4c864892f4164ae44797a032cde61080aa2e771725b",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM904.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM905.so",
+      "bytes": 14376,
+      "sha256": "d2132975fc82ecb801832a7ccbeb4b2b2bdc88659c994c11c69c27019c41d600",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM905.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM9066.so",
+      "bytes": 14376,
+      "sha256": "2f91e9c7ef0a6a4baaa4ff20e646a33c48af13685cd576ffadb4161657885cd4",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM9066.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM918.so",
+      "bytes": 14376,
+      "sha256": "bfbd6571a879d1ea35bb0e88c2430a575d9aaafb1514bb1d059b99e3f4309bc0",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM918.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM921.so",
+      "bytes": 14376,
+      "sha256": "0b872782a4913a504498c39fd88262055dd6c86cc09969fa2d08cd53307ddc76",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM921.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM922.so",
+      "bytes": 14376,
+      "sha256": "104d6645e01a74c446b88363cdbc53ebcd36368d9f08478af94eb778398d0080",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM922.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM930.so",
+      "bytes": 96296,
+      "sha256": "3b27719b23bb8d750f8e2fa1e84a4f18a65bf6e875be8889ebdefc1254bad1ce",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM930.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM932.so",
+      "bytes": 71720,
+      "sha256": "932fc457f608d146c8f41d20e4424796156014c47fe0e025aec5c756b3ec32d9",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM932.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM933.so",
+      "bytes": 116776,
+      "sha256": "f5cfb1273e898687f1c6d07e8f23dc307c63de8358b397b0c06950686328c74b",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM933.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM935.so",
+      "bytes": 84008,
+      "sha256": "c5cbe937e88cd654e66aba95216d7d3e7eb1c47a242001c210cf3c6cc3c077f0",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM935.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM937.so",
+      "bytes": 112680,
+      "sha256": "1bd0c9a070e509831fb28fb679ade2d18d1cc3f3e519b193a40e88eb5a46fe7c",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM937.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM939.so",
+      "bytes": 96296,
+      "sha256": "6541393f8d71d8bdda3ce0e09447195f3f68b756009004321cad452e32e77eb9",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM939.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM943.so",
+      "bytes": 71720,
+      "sha256": "0835be5f76b7bfd9f256dbf6bf96aa217e14904d7c533045214a903c46413afa",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM943.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IBM9448.so",
+      "bytes": 14376,
+      "sha256": "92cd1329c75fb5be424c07d211a6c964c59f1526683c687e098633e42ca348e6",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IBM9448.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/IEC_P27-1.so",
+      "bytes": 14376,
+      "sha256": "c6a37a2dd6079be73e9f491ff229939b7d20445cc667fb7318d6ac20053c139c",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/IEC_P27-1.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/INIS-8.so",
+      "bytes": 14376,
+      "sha256": "d89b2053482c4bf6a2aef10b2dbc469cf8445b851de8a4350db2dabff6a67580",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/INIS-8.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/INIS-CYRILLIC.so",
+      "bytes": 14376,
+      "sha256": "98ddd24fef4202d952c03625aabdaa7597253ffb41708702eeacd47dc3081025",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/INIS-CYRILLIC.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/INIS.so",
+      "bytes": 14376,
+      "sha256": "f89319f51066b069d376018a5c8123dc1ac49f98c43b380162f1b2095e9fc242",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/INIS.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISIRI-3342.so",
+      "bytes": 14376,
+      "sha256": "a1f37bd830e9ee7ccc2b7366097743347b92de2f33f16e3c966e707cfde43a5b",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISIRI-3342.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO-2022-CN-EXT.so",
+      "bytes": 38968,
+      "sha256": "59ed1f6f225f939fbac9275240b1755ad1e93c89f3edb11be34d31230a8a1eb4",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO-2022-CN-EXT.so",
+      "needed": [
+        "libGB.so",
+        "libCNS.so",
+        "libISOIR165.so",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO-2022-CN.so",
+      "bytes": 30768,
+      "sha256": "a0aa8f7500bf3e2386fbc9ee5e8e9f6e88a7628abf30dd625ff7787ded346949",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO-2022-CN.so",
+      "needed": [
+        "libGB.so",
+        "libCNS.so",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO-2022-JP-3.so",
+      "bytes": 22576,
+      "sha256": "3406fe8b651f1fe1e0c24122b42aefb27af142fe36b7ad646705b708393f03b8",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO-2022-JP-3.so",
+      "needed": [
+        "libJIS.so",
+        "libJISX0213.so",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO-2022-JP.so",
+      "bytes": 38984,
+      "sha256": "e1e00dde42884eeea2ae55f7264d841c21bfccabf553aeb2d4b7391019124758",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO-2022-JP.so",
+      "needed": [
+        "libJIS.so",
+        "libGB.so",
+        "libKSC.so",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO-2022-KR.so",
+      "bytes": 14384,
+      "sha256": "e9d5ab3b2acd3f2724a9d418f9126ede4cc9dedf7e5aaea27388aa0bc6ec0d71",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO-2022-KR.so",
+      "needed": [
+        "libKSC.so",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO-IR-197.so",
+      "bytes": 14376,
+      "sha256": "c72490df9de4602e6a6f513c83483e315fef86d6fed4ebc7728c9722b2aa60cf",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO-IR-197.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO-IR-209.so",
+      "bytes": 14376,
+      "sha256": "763d8ef3bd8cd73ac0a3f4efabc5c4004548252fb31b5e6fabfe4b08584a8bd4",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO-IR-209.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO646.so",
+      "bytes": 26688,
+      "sha256": "a8ae07775941374fd6d715f44cd92dd77be8d86650dd52c38af2dce68b3936bd",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO646.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO8859-1.so",
+      "bytes": 10280,
+      "sha256": "30fcfe0ed753de239ed4bf8c8effcbf09b2998f3438b29fcafde5b5c5a5a7759",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO8859-1.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO8859-10.so",
+      "bytes": 14376,
+      "sha256": "592a5df77537c99ed5b97a75ab8970e976bfb5c8eca0f10e6eb8a4d748b69ec2",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO8859-10.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO8859-11.so",
+      "bytes": 14376,
+      "sha256": "d3a100b566a3a054175e7a4da11bbbbe8867a4292bfcc557d459106e375909e7",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO8859-11.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO8859-13.so",
+      "bytes": 14376,
+      "sha256": "b8ee4ecc230d3db2d3c9aca6bdede812ffb892fdb4a2a08f650c65e48d22bb99",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO8859-13.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO8859-14.so",
+      "bytes": 14376,
+      "sha256": "7f221b2475263d9329038b2fc719f0f7460794822f14d24eb67986917a4af426",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO8859-14.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO8859-15.so",
+      "bytes": 14376,
+      "sha256": "ed43745a56ea41e1a9a951865080096165570f345cf21411772f1e5297767243",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO8859-15.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO8859-16.so",
+      "bytes": 14376,
+      "sha256": "787e64c10b8ac0c915db7c04c214bb0d938302738eee32cf2693bd238aa88109",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO8859-16.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO8859-2.so",
+      "bytes": 14376,
+      "sha256": "be50b9add676f2e396d429b1042f4d19056260d7042f298de7f9a209c48fabfd",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO8859-2.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO8859-3.so",
+      "bytes": 14376,
+      "sha256": "87820eb850c12c07777d2964ee05fbd17300a1adf10b8e5bbce44d9f2f7afcff",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO8859-3.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO8859-4.so",
+      "bytes": 14376,
+      "sha256": "6aa806062d5b208080ea651cc475441e67d68c5399b26fcd0f90a5991670f50a",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO8859-4.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO8859-5.so",
+      "bytes": 14376,
+      "sha256": "8e236f3a5a959432f49e2339d8e364f032647a5153aebbcea51cc1b7076cd3ac",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO8859-5.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO8859-6.so",
+      "bytes": 14376,
+      "sha256": "6cd72ee32450dd38ba0a2f760674350d7846c83295637e6bef6cfc5248b05b66",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO8859-6.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO8859-7.so",
+      "bytes": 14376,
+      "sha256": "02ac2db4896fc7705edf994041bdd8abda03c8f11cdaa0a8a20208c489c65619",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO8859-7.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO8859-8.so",
+      "bytes": 14376,
+      "sha256": "05a541c392290444ae5caf705c488d29814ed1e83933b29feec121f1212d6662",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO8859-8.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO8859-9.so",
+      "bytes": 14376,
+      "sha256": "8b2011b6b9d1237e35e7327cfcfde555b53652ad18a138d052511ded7cc478fd",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO8859-9.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO8859-9E.so",
+      "bytes": 14376,
+      "sha256": "8de2cbcd35501e3ecae2695c8c5adf8ab767e008543751e3c249ef82c83edeaa",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO8859-9E.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO_10367-BOX.so",
+      "bytes": 14376,
+      "sha256": "e23e22afe673a38a433ce542486d4544a65f13a6f476fd79bc409d6cd92d85ad",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO_10367-BOX.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO_11548-1.so",
+      "bytes": 10280,
+      "sha256": "4a61fbe9e45b1a665cc792ba135d2bc545176205f3fb21dc7fa41fae793fb2a3",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO_11548-1.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO_2033.so",
+      "bytes": 14376,
+      "sha256": "3bcc77b171903e7b81a1a24848d173a70e5d417aabcb8ecca7add2ca6ee91cd2",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO_2033.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO_5427-EXT.so",
+      "bytes": 14376,
+      "sha256": "6ec3154592429ac1a29b63bfa7c7129338d411d709ea82e26a90428577142b11",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO_5427-EXT.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO_5427.so",
+      "bytes": 14376,
+      "sha256": "5ecc6c7e333dd6eb2eebe7303da03a5cc79dbb039e0473440f71c00a2a0c4007",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO_5427.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO_5428.so",
+      "bytes": 14376,
+      "sha256": "6e0f22fa0f2eb5cfe0564c41ed3e713dc995780ab533bb1ea2ab1c397f14878b",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO_5428.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO_6937-2.so",
+      "bytes": 22568,
+      "sha256": "4a7d1e7153bd983123020876086ba509251b832a9155000c63538db350108510",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO_6937-2.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ISO_6937.so",
+      "bytes": 22568,
+      "sha256": "b2f38bc22476b020583e23cb6858f6d4b645070431b16c26897561e11ed5ceef",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/ISO_6937.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/JOHAB.so",
+      "bytes": 18472,
+      "sha256": "93337f230a73024b24dfbb6bb5a458346cdd8b3881b72b26a268dcf7770417e0",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/JOHAB.so",
+      "needed": [
+        "libKSC.so",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/KOI-8.so",
+      "bytes": 14376,
+      "sha256": "c6334e623babc4854703679e130aff59991e84f7b0bf2577925d8acc13afed99",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/KOI-8.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/KOI8-R.so",
+      "bytes": 14376,
+      "sha256": "9eab993cb210e00ee3f643063a955d68d9a5813deda03ca06a289f9d4bbb23be",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/KOI8-R.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/KOI8-RU.so",
+      "bytes": 14376,
+      "sha256": "10126dfeb4e5f2cb60a4b61cefd9310f921b2bc467cc983380dbd12f78dee3d6",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/KOI8-RU.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/KOI8-T.so",
+      "bytes": 14376,
+      "sha256": "1b773b79ad752b1128f23280f0c5f6fa5c0f1ccff219043442b1d021bd936c4a",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/KOI8-T.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/KOI8-U.so",
+      "bytes": 14376,
+      "sha256": "52df9aea06886f01c2fcba9d8309faa1bb88a58fef38c8747e2d7e61f86f0367",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/KOI8-U.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/LATIN-GREEK-1.so",
+      "bytes": 14376,
+      "sha256": "f0e7aa5dc92d7c6ebf2ac20af459b282c242bcceefa57f5e91a1acd0dc769814",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/LATIN-GREEK-1.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/LATIN-GREEK.so",
+      "bytes": 14376,
+      "sha256": "89c6b8e3c1a21bba7cdb28c7a8def9d716dafc63dd83b7cda8d2786c072be20e",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/LATIN-GREEK.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/MAC-CENTRALEUROPE.so",
+      "bytes": 14376,
+      "sha256": "b6434d8e8c73cea9d970d3f3209d06977a6804b55955511aaa47657548c4721f",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/MAC-CENTRALEUROPE.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/MAC-IS.so",
+      "bytes": 14376,
+      "sha256": "437012a69e353e1ce0444eb09afe2c7bc2000098eec048f67b9cd5ac9bbe914e",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/MAC-IS.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/MAC-SAMI.so",
+      "bytes": 14376,
+      "sha256": "ceca83d26362b858affa73a3c4637f899aea1538bd4efa3f01264daf8583e09a",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/MAC-SAMI.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/MAC-UK.so",
+      "bytes": 14376,
+      "sha256": "41aa8a92426424e69651af64b13fa1be0745ca619f52fe7fa01ead1d31972333",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/MAC-UK.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/MACINTOSH.so",
+      "bytes": 14376,
+      "sha256": "34d1d5b584ae4da7cbebb829c5e2735605ff6f3051a0a3c41b8cd28a8c63f47b",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/MACINTOSH.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/MIK.so",
+      "bytes": 14376,
+      "sha256": "a9df651518d70dfc84114053b418aaaa9141b3dc7b523b6d891f31ad7899767a",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/MIK.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/NATS-DANO.so",
+      "bytes": 14376,
+      "sha256": "17c7cee7d96e36462c1cbb774a26d1f5fc446caeff4f93a58ba5523acfe3d8f4",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/NATS-DANO.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/NATS-SEFI.so",
+      "bytes": 14376,
+      "sha256": "bd3bed5a3a2d5894c474b9ea75fc06568c215f07134e2651a8bb69d4d80630ea",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/NATS-SEFI.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/PT154.so",
+      "bytes": 14376,
+      "sha256": "4289f1b9491c6a0374ccb8555c58776ddc3af674abed705cb405e819867e366c",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/PT154.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/RK1048.so",
+      "bytes": 14376,
+      "sha256": "8f90ea4b3c9edff69be2797cf27c51653d0b48885ff6f081bd45fc3a7c646578",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/RK1048.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/SAMI-WS2.so",
+      "bytes": 14376,
+      "sha256": "e6e3d277caf7ac71131aeb09127c4232cb3769b9a7f8da75c8553b6e869f68c1",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/SAMI-WS2.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/SHIFT_JISX0213.so",
+      "bytes": 14376,
+      "sha256": "29f30171103c1b0e3b9e2167508d50dea28b637a7cf48273d5dd71cb4e159b27",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/SHIFT_JISX0213.so",
+      "needed": [
+        "libJISX0213.so",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/SJIS.so",
+      "bytes": 96296,
+      "sha256": "4ca4279fbba177dea2c686874aa713428b2d6e3b99a26e11a79de0dffc01b7cc",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/SJIS.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/T.61.so",
+      "bytes": 18472,
+      "sha256": "52f00b57bb6cc58fd2d74095153e5a24e7733c679a6eace08d148cca9b5aedf6",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/T.61.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/TCVN5712-1.so",
+      "bytes": 14384,
+      "sha256": "757eafbb0c35d0f84e36204e35a850909f7b64c8e5530a44e2a4f6769e998f7c",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/TCVN5712-1.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/TIS-620.so",
+      "bytes": 14376,
+      "sha256": "da45ea8c34afd38a8fe445fb6b06acccdeec8222ba307c1987cb2c290acda144",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/TIS-620.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/TSCII.so",
+      "bytes": 18472,
+      "sha256": "341afec8d858d9133db29c104c7c928645c9cfea245ffba924e245e8bf2de9e0",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/TSCII.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/UHC.so",
+      "bytes": 71720,
+      "sha256": "baf665cb6aabcb641220612e57ee63d5ba328d276e286b486e6620a7b18360dd",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/UHC.so",
+      "needed": [
+        "libKSC.so",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/UNICODE.so",
+      "bytes": 10296,
+      "sha256": "ab19150b7bf52e6a05d516b6c842c452b17310e1f6c65b2f95355210406cbd6a",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/UNICODE.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/UTF-16.so",
+      "bytes": 14400,
+      "sha256": "c10eeecb422a45d9bc5de7c32a0818b668fa47e5fdbdb4308fbb285197c29a27",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/UTF-16.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/UTF-32.so",
+      "bytes": 14400,
+      "sha256": "2e3b7599aca5621473da89175a8769d3874fd8d109d6c44830fc84a27c4a8ffc",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/UTF-32.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/UTF-7.so",
+      "bytes": 22584,
+      "sha256": "a6684442048e0a140b6d43d61b9025c5f5a0f6c89a3e91aed5b705c0a580a711",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/UTF-7.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/VISCII.so",
+      "bytes": 14376,
+      "sha256": "9268b4b0953fa23f7e0acb15315680535eef72c823397d56e32a6361183381b5",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/VISCII.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/afalg.so",
+      "bytes": 18624,
+      "sha256": "a75e8b0e745000475fedf3712d73eb9c7473fca6f2cc5244b9aeeb14deac96bc",
+      "package": "libssl3",
+      "package_member": "usr/lib/aarch64-linux-gnu/engines-3/afalg.so",
+      "needed": [
+        "libcrypto.so.3",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/ld-linux-aarch64.so.1",
+      "bytes": 187776,
+      "sha256": "0e2d1bd98e02dd5969b39cc5f725318f45e82065da753c5fd3850e24b91ba9b2",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/ld-linux-aarch64.so.1",
+      "needed": []
+    },
+    {
+      "path": "lib/legacy.so",
+      "bytes": 96256,
+      "sha256": "a7fab6f6f3f78a2e93e9ffe502a91233349c48b6cb923d835b882646945e7de6",
+      "package": "libssl3",
+      "package_member": "usr/lib/aarch64-linux-gnu/ossl-modules/legacy.so",
+      "needed": [
+        "libcrypto.so.3",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libBrokenLocale.so.1",
+      "bytes": 6240,
+      "sha256": "6341a021fce4e2bb1011e613efd5e030bb041d090753fcd4323051823e7d7f59",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libBrokenLocale.so.1",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libCNS.so",
+      "bytes": 468992,
+      "sha256": "66f8ccfbbb4e39902c508082d01890bf31082c27b8b9be866ceae24e1a6146c8",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/libCNS.so",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libGB.so",
+      "bytes": 67584,
+      "sha256": "92e77f2b467a823257034dba37489e151bd9b195d232aae877a64e94e3d3f2db",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/libGB.so",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libISOIR165.so",
+      "bytes": 59392,
+      "sha256": "9fb26125938acd49b68edb7fe38aec1b7e246b97f2acf9ded7e76ba145e920d0",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/libISOIR165.so",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libJIS.so",
+      "bytes": 100352,
+      "sha256": "ec028f04e5618afd0c5327f48d8d0e9cc0d24c682522552e9fb86a5d81511e3a",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/libJIS.so",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libJISX0213.so",
+      "bytes": 120832,
+      "sha256": "23fc1cd8f74bb384bd2da0d49595b11d176c5bbd1cc8285b1ae32bb9cff0f4de",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/libJISX0213.so",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libKSC.so",
+      "bytes": 47104,
+      "sha256": "39ad5667e3c523ad14d19fa149c9262c1cbb89c99eee5860c4938eb8d653a0e6",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/gconv/libKSC.so",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libanl.so.1",
+      "bytes": 6152,
+      "sha256": "21c4d0e8c3eeaa9d9e35ba761be20a45be63ce6ef687ee0fde65bcc64ec65b31",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libanl.so.1",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libc.so.6",
+      "bytes": 1661968,
+      "sha256": "9376c1e594549705c8ed879deb4d5ec2e5c53f2e724f7b63b6f8be3aa2a980fb",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libc.so.6",
+      "needed": [
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libc_malloc_debug.so.0",
+      "bytes": 52144,
+      "sha256": "b28fa8c078c939d672e49a5380a444c119b375a2f0010c6a96fb3bd17ba99b65",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libc_malloc_debug.so.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libcap.so.2",
+      "bytes": 34712,
+      "sha256": "8511f469ce6a8fbe33fe9df4e425b13e965c1e1b6c3b73a984941dd367e8db6a",
+      "package": "libcap2",
+      "package_member": "lib/aarch64-linux-gnu/libcap.so.2.44",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libcrypt.so.1",
+      "bytes": 186296,
+      "sha256": "1b789587cd2e60b5dd04be7fa048080fed5bca09d1ffa79c55126a3d3bb5e81f",
+      "package": "libcrypt1",
+      "package_member": "lib/aarch64-linux-gnu/libcrypt.so.1.1.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libcrypto.so.3",
+      "bytes": 4135064,
+      "sha256": "20a0e4ac67694b5c75daecb99fa4fe8779b36eb3a5add42784c45bccddfac2cf",
+      "package": "libssl3",
+      "package_member": "usr/lib/aarch64-linux-gnu/libcrypto.so.3",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libdbus-1.so.3",
+      "bytes": 313416,
+      "sha256": "6664d82f8d874ad2007ca2ae951a36d82da4ec69be655205ff2eb49cb0a2c22c",
+      "package": "libdbus-1-3",
+      "package_member": "lib/aarch64-linux-gnu/libdbus-1.so.3.19.13",
+      "needed": [
+        "libsystemd.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libdl.so.2",
+      "bytes": 6152,
+      "sha256": "f32274ed31c15f2747b6a948a3032472a531e6595da528a848a78e1e90bacef0",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libdl.so.2",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libgcc_s.so.1",
+      "bytes": 84296,
+      "sha256": "9d5cbf1236f205449959f4400b3786f0cadc50929b8fbf8b1a5be6e8d2f7d396",
+      "package": "libgcc-s1",
+      "package_member": "lib/aarch64-linux-gnu/libgcc_s.so.1",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libgcrypt.so.20",
+      "bytes": 913840,
+      "sha256": "9007b17d837ca48565070b64f3e5236714617a9d7e89223774a39fdac06b134d",
+      "package": "libgcrypt20",
+      "package_member": "usr/lib/aarch64-linux-gnu/libgcrypt.so.20.3.4",
+      "needed": [
+        "libgpg-error.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libgpg-error.so.0",
+      "bytes": 141304,
+      "sha256": "06777d614f3789db885c7081d41fe6efa5ad4864fda3d5b44b627b7a6df67413",
+      "package": "libgpg-error0",
+      "package_member": "lib/aarch64-linux-gnu/libgpg-error.so.0.32.1",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libhistory.so.8",
+      "bytes": 43224,
+      "sha256": "876aa64cdadee0d5e082cf0d71a528d82b8ee5fec7f33aa01bffe2bc15685112",
+      "package": "libreadline8",
+      "package_member": "lib/aarch64-linux-gnu/libhistory.so.8.1",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/liblz4.so.1",
+      "bytes": 112632,
+      "sha256": "72a50edc3a3b9b5879b50d708ab36bc0d29e17522f7f50ff0e5328386509587c",
+      "package": "liblz4-1",
+      "package_member": "usr/lib/aarch64-linux-gnu/liblz4.so.1.9.3",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/liblzma.so.5",
+      "bytes": 157936,
+      "sha256": "56469ac7786588ebdb34f803472b8d2eb8193c6a8da6f494ec8c2d5cddf34efb",
+      "package": "liblzma5",
+      "package_member": "lib/aarch64-linux-gnu/liblzma.so.5.2.5",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libm.so.6",
+      "bytes": 551064,
+      "sha256": "f64a272ea751efbd5625ca3d321976025456b84392ab822d1110b369ef646c41",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libm.so.6",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libmemusage.so",
+      "bytes": 18688,
+      "sha256": "3c1a213d15df5de161d8f0edce34d18aef469b8879e93fbf7bbbb7286000210d",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libmemusage.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libnl-3.so.200",
+      "bytes": 137776,
+      "sha256": "4d90b397e7d559bf2afee9fd7e95aa169abfcf4c19db14fcf27b4c5c656764f4",
+      "package": "libnl-3-200",
+      "package_member": "lib/aarch64-linux-gnu/libnl-3.so.200.26.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libnl-genl-3.so.200",
+      "bytes": 23544,
+      "sha256": "a3434a2c5d1e3ff1967ead1f47b870e5f7d501d82d71efb0524a7f04672624c0",
+      "package": "libnl-genl-3-200",
+      "package_member": "lib/aarch64-linux-gnu/libnl-genl-3.so.200.26.0",
+      "needed": [
+        "libnl-3.so.200",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libnl-route-3.so.200",
+      "bytes": 513424,
+      "sha256": "077eda34d5d2b7a4bd4ab988a651b7ffb258d48a0477a3f5e41bf24fb6f2b58f",
+      "package": "libnl-route-3-200",
+      "package_member": "usr/lib/aarch64-linux-gnu/libnl-route-3.so.200.26.0",
+      "needed": [
+        "libnl-3.so.200",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libnsl.so.1",
+      "bytes": 93064,
+      "sha256": "767c02e38437827e20940e2be75f206a15a7c4629edf9ea7c42f259baa182728",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libnsl.so.1",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libnss_compat.so.2",
+      "bytes": 39640,
+      "sha256": "9ffbda03a699756e77714a68dc40f8726cd7cb0aad987db40d11633470127538",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libnss_compat.so.2",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libnss_dns.so.2",
+      "bytes": 6152,
+      "sha256": "c169d11746d43ea9756c084ce382ff0ea9119247b0a404d7497c8e03957891d2",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libnss_dns.so.2",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libnss_files.so.2",
+      "bytes": 6152,
+      "sha256": "697b6e6c3d3afa53cd049a4563059cdbe2264afa5146083410765b7fe7d29c78",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libnss_files.so.2",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libnss_hesiod.so.2",
+      "bytes": 18728,
+      "sha256": "68a9ecdabaf951d29bb81655b4035642d616bc21233e82918eeaee3909e56df6",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libnss_hesiod.so.2",
+      "needed": [
+        "libresolv.so.2",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libpcprofile.so",
+      "bytes": 6192,
+      "sha256": "9e1f9929fc7b3e88be673a219c486c5a1eb935ca04b843b6bf5e356322ee90e4",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libpcprofile.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libpcsclite.so.1",
+      "bytes": 34712,
+      "sha256": "486b56c9bec9fea2bf220257e5926b3ab593acdfb0c02cf2f0dc5d98c96e2818",
+      "package": "libpcsclite1",
+      "package_member": "usr/lib/aarch64-linux-gnu/libpcsclite.so.1.0.0",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libpthread.so.0",
+      "bytes": 13752,
+      "sha256": "63c2e3d0d288006a9be6781c22e1e810a41b26a29963513dec7cdec10ee16cc8",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libpthread.so.0",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libreadline.so.8",
+      "bytes": 339640,
+      "sha256": "d32d5a8a75d7169309ddaa2b6fe7c7037780ce0b7153267dba44547fe45c51fb",
+      "package": "libreadline8",
+      "package_member": "lib/aarch64-linux-gnu/libreadline.so.8.1",
+      "needed": [
+        "libtinfo.so.6",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libresolv.so.2",
+      "bytes": 60104,
+      "sha256": "3066df2acf44de78e87b39214ee47e4e6a58c20c311b24955ad0fce052cbcb6e",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libresolv.so.2",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/librt.so.1",
+      "bytes": 6240,
+      "sha256": "be0d1ece2c8114933fb4b02f48e04bdb04efef07287826a2bbfe4e5c9361a662",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/librt.so.1",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libssl.so.3",
+      "bytes": 630720,
+      "sha256": "43b6131578d83c703210579ecf82f95071d7034b759e593ed76f21287095a9d8",
+      "package": "libssl3",
+      "package_member": "usr/lib/aarch64-linux-gnu/libssl.so.3",
+      "needed": [
+        "libcrypto.so.3",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libsystemd.so.0",
+      "bytes": 817008,
+      "sha256": "9a211ae57cf2e40753c89a472b244f7eb12f342a7f3e15782068384d96ef0155",
+      "package": "libsystemd0",
+      "package_member": "usr/lib/aarch64-linux-gnu/libsystemd.so.0.32.0",
+      "needed": [
+        "liblzma.so.5",
+        "libzstd.so.1",
+        "liblz4.so.1",
+        "libcap.so.2",
+        "libgcrypt.so.20",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libthread_db.so.1",
+      "bytes": 35608,
+      "sha256": "d68185968e0ff3a48918769ac9d9ae6bdd35930f13bb9ef477a584c78b68e1f6",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libthread_db.so.1",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libtic.so.6",
+      "bytes": 63552,
+      "sha256": "8f696768c869d8f4fec0235bd202cf08d8d21620da9a1ea75f60aaca076a0e11",
+      "package": "libtinfo6",
+      "package_member": "usr/lib/aarch64-linux-gnu/libtic.so.6.3",
+      "needed": [
+        "libtinfo.so.6",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libtinfo.so.6",
+      "bytes": 195784,
+      "sha256": "f40733d5d1d86eb60eb51fea3089fb189286b6f24fcd8a94d943b35486d811c5",
+      "package": "libtinfo6",
+      "package_member": "lib/aarch64-linux-gnu/libtinfo.so.6.3",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/libutil.so.1",
+      "bytes": 6152,
+      "sha256": "0763563ac0f4bc5970de45d85d7e67b2323bacc47ba036abe87bc0188772bdf5",
+      "package": "libc6",
+      "package_member": "lib/aarch64-linux-gnu/libutil.so.1",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    {
+      "path": "lib/libzstd.so.1",
+      "bytes": 730992,
+      "sha256": "a1561916ef6f9bfdcf3246b4cb1eab98771a9f689422cae645d89e3cc589035d",
+      "package": "libzstd1",
+      "package_member": "usr/lib/aarch64-linux-gnu/libzstd.so.1.4.8",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/loader_attic.so",
+      "bytes": 39384,
+      "sha256": "63ddca2f65f3461a20af61004cbde3da0e4c2c6ab65eda26b4045ee5e8f4eb48",
+      "package": "libssl3",
+      "package_member": "usr/lib/aarch64-linux-gnu/engines-3/loader_attic.so",
+      "needed": [
+        "libcrypto.so.3",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    {
+      "path": "lib/padlock.so",
+      "bytes": 5840,
+      "sha256": "259ec8dd51b92e0fb84c6c625bbacf1377eace86e6e3a8179362129bbbb5fbed",
+      "package": "libssl3",
+      "package_member": "usr/lib/aarch64-linux-gnu/engines-3/padlock.so",
+      "needed": []
+    },
+    {
+      "path": "lib/sotruss-lib.so",
+      "bytes": 10384,
+      "sha256": "e67cc823579873970d312d2df9859eec5a3678dc6954f75bfed3c8c8efc5fdbb",
+      "package": "libc6",
+      "package_member": "usr/lib/aarch64-linux-gnu/audit/sotruss-lib.so",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    }
+  ],
+  "package_installation": false,
+  "driver_development": false,
+  "credentials_handled": false,
+  "physical_execution": false,
+  "qemu_scope": "original loader and version only",
+  "controls": []
+}

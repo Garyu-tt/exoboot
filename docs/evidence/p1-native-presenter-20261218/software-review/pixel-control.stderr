@@ -1,0 +1,9 @@
+native-presenter frame=1 producer=1 consumer=1 resource=1 cursor=2 readback=1
+native-presenter frame=1 producer=2 consumer=2 resource=1 cursor=0 readback=1
+native-presenter frame=1 producer=3 consumer=3 resource=1 cursor=0 readback=1
+native-presenter frame=1 producer=4 consumer=4 resource=1 cursor=0 readback=1
+native-presenter frame=1 producer=5 consumer=5 resource=1 cursor=0 readback=1
+native-presenter frame=1 producer=6 consumer=6 resource=1 cursor=0 readback=1
+native-presenter frame=1 producer=7 consumer=7 resource=1 cursor=0 readback=1
+native-presenter frame=1 producer=8 consumer=8 resource=1 cursor=0 readback=1
+native-presenter frame=1 producer=9 consumer=9 resource=1 cursor=0 readback=1

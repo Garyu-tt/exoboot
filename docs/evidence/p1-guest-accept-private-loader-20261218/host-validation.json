@@ -1,0 +1,305 @@
+{
+  "scope": "Actual local synthetic host processes and FIFOs only; no command interpretation, guest or physical device execution.",
+  "applets": "host shell and GNU applets",
+  "cases": [
+    {
+      "case": "direct_static",
+      "exit": 0,
+      "elapsed_seconds": 0.458182,
+      "result": "PASS",
+      "writer_status": 0
+    },
+    {
+      "case": "direct_dynamic",
+      "exit": 0,
+      "elapsed_seconds": 0.408194,
+      "result": "PASS",
+      "writer_status": 0
+    },
+    {
+      "case": "private",
+      "exit": 0,
+      "elapsed_seconds": 0.49993,
+      "result": "PASS",
+      "writer_status": 0
+    },
+    {
+      "case": "private_reordered_options",
+      "exit": 0,
+      "elapsed_seconds": 0.467662,
+      "result": "PASS",
+      "writer_status": 0
+    },
+    {
+      "case": "private_minimal",
+      "exit": 0,
+      "elapsed_seconds": 0.495634,
+      "result": "PASS",
+      "writer_status": 0
+    },
+    {
+      "case": "private_kernel_tail",
+      "exit": 0,
+      "elapsed_seconds": 0.524657,
+      "result": "PASS",
+      "writer_status": 0
+    },
+    {
+      "case": "private_append_after_open",
+      "exit": 0,
+      "elapsed_seconds": 0.500194,
+      "result": "PASS",
+      "writer_status": 0
+    },
+    {
+      "case": "private_alpine_prompt",
+      "exit": 0,
+      "elapsed_seconds": 0.446943,
+      "result": "PASS",
+      "writer_status": 0
+    },
+    {
+      "case": "default_rejects_loader",
+      "exit": 3,
+      "elapsed_seconds": 0.03487,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "wrong_runtime_hash",
+      "exit": 3,
+      "elapsed_seconds": 0.051537,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "wrong_loader_hash",
+      "exit": 3,
+      "elapsed_seconds": 0.07977,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "wrong_loader_path",
+      "exit": 3,
+      "elapsed_seconds": 0.049589,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "runtime_not_selected",
+      "exit": 3,
+      "elapsed_seconds": 0.089722,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "runtime_inode_replaced",
+      "exit": 3,
+      "elapsed_seconds": 0.083395,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "unexpected_loader_option",
+      "exit": 3,
+      "elapsed_seconds": 0.074047,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "missing_serial_flag",
+      "exit": 3,
+      "elapsed_seconds": 0.076268,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "duplicate_serial_flag",
+      "exit": 3,
+      "elapsed_seconds": 0.081644,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "oversized_cmdline",
+      "exit": 3,
+      "elapsed_seconds": 0.071262,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "newline_argv",
+      "exit": 3,
+      "elapsed_seconds": 0.075883,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "missing_prompt",
+      "exit": 3,
+      "elapsed_seconds": 0.10039,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "unknown_prompt",
+      "exit": 2,
+      "elapsed_seconds": 0.001212,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "finished",
+      "exit": 2,
+      "elapsed_seconds": 0.007822,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "old_nonce",
+      "exit": 3,
+      "elapsed_seconds": 0.113258,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "nonce_in_tail",
+      "exit": 1,
+      "elapsed_seconds": 0.440437,
+      "result": "PASS",
+      "writer_status": 85
+    },
+    {
+      "case": "short_serial",
+      "exit": 3,
+      "elapsed_seconds": 0.093523,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "oversized_serial",
+      "exit": 3,
+      "elapsed_seconds": 0.090895,
+      "result": "PASS",
+      "writer_status": null
+    },
+    {
+      "case": "prefix_before_child",
+      "exit": 1,
+      "elapsed_seconds": 0.427096,
+      "result": "PASS",
+      "writer_status": 83
+    },
+    {
+      "case": "argv_before_child",
+      "exit": 1,
+      "elapsed_seconds": 0.338261,
+      "result": "PASS",
+      "writer_status": 71
+    },
+    {
+      "case": "argv_after_open",
+      "exit": 1,
+      "elapsed_seconds": 0.40266,
+      "result": "PASS",
+      "writer_status": 76
+    },
+    {
+      "case": "mapping_after_open",
+      "exit": 1,
+      "elapsed_seconds": 0.541329,
+      "result": "PASS",
+      "writer_status": 76
+    },
+    {
+      "case": "runtime_hash_after_open",
+      "exit": 1,
+      "elapsed_seconds": 0.332971,
+      "result": "PASS",
+      "writer_status": 76
+    },
+    {
+      "case": "runtime_inode_after_open",
+      "exit": 1,
+      "elapsed_seconds": 0.300185,
+      "result": "PASS",
+      "writer_status": 76
+    },
+    {
+      "case": "loader_inode_after_open",
+      "exit": 1,
+      "elapsed_seconds": 0.289054,
+      "result": "PASS",
+      "writer_status": 76
+    },
+    {
+      "case": "stdin_after_open",
+      "exit": 1,
+      "elapsed_seconds": 0.292696,
+      "result": "PASS",
+      "writer_status": 76
+    },
+    {
+      "case": "stdout_after_open",
+      "exit": 1,
+      "elapsed_seconds": 0.316471,
+      "result": "PASS",
+      "writer_status": 76
+    },
+    {
+      "case": "status_after_open",
+      "exit": 1,
+      "elapsed_seconds": 0.279327,
+      "result": "PASS",
+      "writer_status": 76
+    },
+    {
+      "case": "runner_pid_after_open",
+      "exit": 1,
+      "elapsed_seconds": 0.361156,
+      "result": "PASS",
+      "writer_status": 76
+    },
+    {
+      "case": "serial_inode_after_open",
+      "exit": 1,
+      "elapsed_seconds": 0.360597,
+      "result": "PASS",
+      "writer_status": 76
+    },
+    {
+      "case": "blocked_open",
+      "exit": 1,
+      "elapsed_seconds": 3.215572,
+      "result": "PASS",
+      "writer_status": 124
+    },
+    {
+      "case": "blocked_write",
+      "exit": 1,
+      "elapsed_seconds": 3.26046,
+      "result": "PASS",
+      "writer_status": 124
+    }
+  ],
+  "status": "PASS",
+  "helper_sha256": "a3b308a7ea62bc41a45f4510197c1a68f12b14499ab4b4c8529ac1cc6f48ed3e",
+  "test_sha256": "1439aa8c6fe88f2c5ec773ea9e66344e8a4dadbfe4de8b3e0534c2547b1599fe",
+  "fixture_source_sha256": "72353c4f376e4c42f4b653208ad0b64036777238e94181671fc1850be648b2e0",
+  "fixture_binaries": {
+    "dynamic": {
+      "bytes": 16664,
+      "sha256": "95d853458c13ceedf9b07183f96904b17e37dd6ea429177196a52b6f4f9c5b3b"
+    },
+    "static": {
+      "bytes": 758888,
+      "sha256": "5ec0b027ba8d91fae93c4dee1f5b10750e7593df72ae456bb4221a9af56ca85a"
+    }
+  },
+  "loader_source": {
+    "path": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+    "sha256": "b2df024c2ba0a5885e975534a53531a4af5294a1427deb5518ceea2280e8fdd5"
+  },
+  "mutation_qualification": "Test multiplexer only schedules real changes after actual stat of the open writer fd. All identity data still comes from real /proc/files; no fake inode/hash/argv/map evidence."
+}

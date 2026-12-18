@@ -1,0 +1,2 @@
+Previous HEAD position was 0dbfcf2 x64: execute legacy XORPS register and aligned memory forms
+HEAD is now at 02e03f7 Add optional native Zstd loader for original fixed-address Linux ELF64

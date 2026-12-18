@@ -1,0 +1,56 @@
+{
+  "schema": "p1-stock-plasma-independent-evidence-review-v1",
+  "review_scope": "offline independent inspection of byte-preserved QEMU software control; no new run",
+  "run": "qemu-stock-plasma-03",
+  "passed": true,
+  "nonce": "3bc132a46768e489175f8c2e5893b22b",
+  "validated_artifacts": [
+    "plasma-desktop.png",
+    "guest-input.txt",
+    "started.json",
+    "plasma-after-input.png",
+    "plasma-before-input.png",
+    "qmp-keyboard-input.txt",
+    "qmp.jsonl",
+    "runner.log",
+    "serial.log",
+    "guest-final-input.txt"
+  ],
+  "serial_prefix_bytes": 40638,
+  "nonce_absent_before_input": true,
+  "exact_complete_line_marker_positions_after_prefix": {
+    "P1-PLASMA-BEGIN:3bc132a46768e489175f8c2e5893b22b": 2,
+    "P1-PLASMA-PID1:3bc132a46768e489175f8c2e5893b22b:systemd": 3,
+    "P1-PLASMA-KERNEL:3bc132a46768e489175f8c2e5893b22b:6.8.0-151-generic": 4,
+    "P1-PLASMA-SESSION:3bc132a46768e489175f8c2e5893b22b:0": 5,
+    "P1-PLASMA-SUPPORT:3bc132a46768e489175f8c2e5893b22b:0": 6,
+    "P1-PLASMA-READY:3bc132a46768e489175f8c2e5893b22b": 289,
+    "P1-PLASMA-APPS:3bc132a46768e489175f8c2e5893b22b:0": 291,
+    "P1-PLASMA-KEYBOARD:3bc132a46768e489175f8c2e5893b22b:0": 292,
+    "P1-PLASMA-END:3bc132a46768e489175f8c2e5893b22b": 632
+  },
+  "qmp_shortcut": [
+    "ctrl",
+    "alt",
+    "t"
+  ],
+  "qmp_keyboard_text": "touch /tmp/p1-keyboard-3bc132a46768e489175f8c2e5893b22b\n",
+  "all_qmp_requests_successfully_acknowledged": true,
+  "keyboard_file_created_only_by_graphical_keyboard_command": true,
+  "file_uid": 1000,
+  "observed_input_device": "QEMU Virtio Keyboard",
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "manual_png_review": {
+    "file": "plasma-after-input.png",
+    "sha256": "bfab19cc7b676fe2ee8f2ac882679c01b5624fb7d64eff7b0bcfeede72187160",
+    "observed": "Plasma wallpaper/panel; Dolphin behind foreground Konsole; exact fresh touch command and next p1 prompt visible."
+  },
+  "limitations": [
+    "QEMU KVM CPU, standard 2D VirtIO GPU, software Mesa rendering.",
+    "No Skrillex execution, physical display/input or GPU acceleration acceptance.",
+    "No sustained stability, FPS, power or utilization benchmark.",
+    "Retained journals contain optional widget dependency warnings and transient startup errors."
+  ],
+  "source_disk_unchanged": true,
+  "completion_triggered_owned_qemu_stop": true
+}

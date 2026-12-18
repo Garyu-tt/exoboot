@@ -1,0 +1,396 @@
+[    0.000000] Linux version 6.8.0-151-generic (buildd@lcy02-amd64-009) (x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 (Ubuntu 6.8.0-151.151-generic 6.8.12)
+[    0.000000] Command line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable
+[    0.000000] KERNEL supported cpus:
+[    0.000000]   Intel GenuineIntel
+[    0.000000]   AMD AuthenticAMD
+[    0.000000]   Hygon HygonGenuine
+[    0.000000]   Centaur CentaurHauls
+[    0.000000]   zhaoxin   Shanghai  
+[    0.000000] CPU: vendor_id 'SkrillexCPU!' unknown, using generic init.
+[    0.000000] CPU: Your system may be unstable.
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009ffff] usable
+[    0.000000] BIOS-e820: [mem 0x00000000000a0000-0x00000000000fffff] reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000001fffffff] usable
+[    0.000000] BIOS-e820: [mem 0x0000000020000000-0x00000000201fffff] reserved
+[    0.000000] BIOS-e820: [mem 0x0000000020200000-0x00000000401fffff] usable
+[    0.000000] BIOS-e820: [mem 0x0000000040200000-0x00000000403fffff] reserved
+[    0.000000] BIOS-e820: [mem 0x0000000040400000-0x00000000603fffff] usable
+[    0.000000] printk: legacy bootconsole [earlyser0] enabled
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] DMI not present or invalid.
+[    0.000000] tsc: Fast TSC calibration using PIT
+[    0.000000] tsc: Detected 9.545 MHz processor
+[    0.006329] last_pfn = 0x60400 max_arch_pfn = 0x400000000
+[    0.007709] MTRRs disabled (not available)
+[    0.008818] x86/PAT: PAT not supported by the CPU.
+[    0.010090] x86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  
+[    3.224605] RAMDISK: [mem 0x60057000-0x603fffff]
+[    3.340124] No NUMA configuration found
+[    3.341212] Faking a node at [mem 0x0000000000000000-0x00000000603fffff]
+[    3.349003] NODE_DATA(0) allocated [mem 0x6002c000-0x60056fff]
+[    3.955664] Zone ranges:
+[    3.956553]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    3.958410]   DMA32    [mem 0x0000000001000000-0x00000000603fffff]
+[    3.960288]   Normal   empty
+[    3.961624]   Device   empty
+[    3.962959] Movable zone start for each node
+[    3.965213] Early memory node ranges
+[    3.966218]   node   0: [mem 0x0000000000001000-0x000000000009ffff]
+[    3.967775]   node   0: [mem 0x0000000000100000-0x000000001fffffff]
+[    3.969382]   node   0: [mem 0x0000000020200000-0x00000000401fffff]
+[    3.971007]   node   0: [mem 0x0000000040400000-0x00000000603fffff]
+[    3.972699] Initmem setup node 0 [mem 0x0000000000001000-0x00000000603fffff]
+[    3.975309] On node 0, zone DMA: 1 pages in unavailable ranges
+[    3.988360] On node 0, zone DMA: 96 pages in unavailable ranges
+[    4.728563] On node 0, zone DMA32: 512 pages in unavailable ranges
+[    5.107008] On node 0, zone DMA32: 512 pages in unavailable ranges
+[    5.324677] On node 0, zone DMA32: 31744 pages in unavailable ranges
+[    5.326621] No local APIC present
+[    5.327590] APIC: disable apic facility
+[    5.344041] APIC: Switched APIC routing to: noop
+[    5.345210] smpboot: Allowing 1 CPUs, 0 hotplug CPUs
+[    5.348924] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    5.350849] PM: hibernation: Registered nosave memory: [mem 0x000a0000-0x000fffff]
+[    5.352824] PM: hibernation: Registered nosave memory: [mem 0x20000000-0x201fffff]
+[    5.354844] PM: hibernation: Registered nosave memory: [mem 0x40200000-0x403fffff]
+[    5.356642] [mem 0x60400000-0xffffffff] available for PCI devices
+[    5.358120] Booting paravirtualized kernel on bare hardware
+[    5.359435] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    5.363262] setup_percpu: NR_CPUS:8192 nr_cpumask_bits:1 nr_cpu_ids:1 nr_node_ids:1
+[    5.414834] percpu: Embedded 86 pages/cpu s229376 r8192 d114688 u2097152
+[    5.429223] Kernel command line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable
+[    5.531169] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    5.552630] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    5.558151] Fallback order for Node 0: 0 
+[    5.559012] Built 1 zonelists, mobility grouping on.  Total pages: 386800
+[    5.561136] Policy zone: DMA32
+[    5.563034] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    7.343771] Memory: 1481184K/1572476K available (22528K kernel code, 4444K rwdata, 14472K rodata, 4948K init, 4756K bss, 91036K reserved, 0K cma-reserved)
+[   34.113523] SLUB: HWalign=32, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[   34.191826] Kernel/User page tables isolation: enabled
+Poking KASLR using RDTSC...
+[   37.120742] ftrace: allocating 57897 entries in 228 pages
+[   37.122012] ftrace: allocated 228 pages with 4 groups
+[   37.318212] Dynamic Preempt: voluntary
+[   37.419879] rcu: Preemptible hierarchical RCU implementation.
+[   37.421009] rcu: 	RCU restricting CPUs from NR_CPUS=8192 to nr_cpu_ids=1.
+[   37.422412] 	Trampoline variant of Tasks RCU enabled.
+[   37.423469] 	Rude variant of Tasks RCU enabled.
+[   37.424475] 	Tracing variant of Tasks RCU enabled.
+[   37.425515] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[   37.426929] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+[   37.433492] RCU Tasks: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[   37.435322] RCU Tasks Rude: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[   37.437198] RCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[   39.833090] NR_IRQS: 524544, nr_irqs: 32, preallocated irqs: 16
+[   39.870396] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[   39.926985] Console: colour dummy device 80x25
+[   39.929466] printk: legacy console [ttyS0] enabled
+[   39.929466] printk: legacy console [ttyS0] enabled
+[   39.931918] printk: legacy bootconsole [earlyser0] disabled
+[   39.931918] printk: legacy bootconsole [earlyser0] disabled
+[   40.063791] APIC disabled via kernel command line
+[   40.065629] APIC: Keep in PIC mode(8259)
+[   40.067533] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x2338cf168, max_idle_ns: 440795202385 ns
+[   40.072427] Calibrating delay loop (skipped), value calculated using timer frequency.. 19.09 BogoMIPS (lpj=9545)
+[   40.077121] Last level iTLB entries: 4KB 0, 2MB 0, 4MB 0
+[   40.080483] Last level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0
+[   40.082722] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[   40.085638] Spectre V2 : Mitigation: Retpolines
+[   40.088483] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[   40.090495] Speculative Store Bypass: Vulnerable
+[   40.092471] MDS: Vulnerable: Clear CPU buffers attempted, no microcode
+[   40.094436] MMIO Stale Data: Unknown: No mitigations
+[   40.097658] x86/fpu: x87 FPU will use FXSAVE
+[   54.457422] Freeing SMP alternatives memory: 48K
+[   54.459582] pid_max: default: 32768 minimum: 301
+[   54.594534] LSM: initializing lsm=lockdown,capability,landlock,yama,apparmor,integrity
+[   54.646121] landlock: Up and running.
+[   54.648406] Yama: becoming mindful.
+[   54.674719] AppArmor: AppArmor initialized
+[   54.727541] Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[   54.732121] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[   54.941121] smpboot: SMP disabled
+[   55.072121] Performance Events: no PMU driver, software events only.
+[   55.079121] signal: max sigframe size: 1440
+[   55.100417] rcu: Hierarchical SRCU implementation.
+[   55.102521] rcu: 	Max phase no-delay instances is 400.
+[   55.293629] NMI watchdog: Perf NMI watchdog permanently disabled
+[   55.312331] smp: Bringing up secondary CPUs ...
+[   55.317806] smp: Brought up 1 node, 1 CPU
+[   55.318442] smpboot: Max logical packages: 1
+[   55.319452] smpboot: Total of 1 processors activated (19.09 BogoMIPS)
+[   55.411834] devtmpfs: initialized
+[   55.433744] x86/mm: Memory block size: 128MB
+[   55.767076] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[   55.770723] futex hash table entries: 256 (order: 2, 16384 bytes, linear)
+[   55.872417] pinctrl core: initialized pinctrl subsystem
+[   55.925444] PM: RTC time: 00:00:59, date: 2024-01-01
+[   56.280575] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[   56.377121] DMA: preallocated 256 KiB GFP_KERNEL pool for atomic allocations
+[   56.388121] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[   56.399073] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[   56.404121] audit: initializing netlink subsys (disabled)
+[   56.418593] audit: type=2000 audit(1704067258.349:1): state=initialized audit_enabled=0 res=1
+[   56.493511] thermal_sys: Registered thermal governor 'fair_share'
+[   56.493947] thermal_sys: Registered thermal governor 'bang_bang'
+[   56.495456] thermal_sys: Registered thermal governor 'step_wise'
+[   56.496471] thermal_sys: Registered thermal governor 'user_space'
+[   56.499476] thermal_sys: Registered thermal governor 'power_allocator'
+[   56.504354] cpuidle: using governor ladder
+[   56.508121] cpuidle: using governor menu
+[   56.618523] PCI: Fatal: No config space access function found
+[   56.716401] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[   57.110806] random: crng init done
+[   85.308603] ACPI: Interpreter disabled.
+[   85.365786] iommu: Default domain type: Translated
+[   85.366440] iommu: DMA domain TLB invalidation policy: lazy mode
+[   85.504864] SCSI subsystem initialized
+[   85.541392] usbcore: registered new interface driver usbfs
+[   85.545121] usbcore: registered new interface driver hub
+[   85.551121] usbcore: registered new device driver usb
+[   85.565121] pps_core: LinuxPPS API ver. 1 registered
+[   85.567434] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[   85.571446] PTP clock support registered
+[   85.598121] EDAC MC: Ver: 3.0.0
+[   85.794405] NetLabel: Initializing
+[   85.797457] NetLabel:  domain hash size = 128
+[   85.798438] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[   85.810774] NetLabel:  unlabeled traffic allowed by default
+[   85.829121] mctp: management component transport protocol core
+[   85.830440] NET: Registered PF_MCTP protocol family
+[   85.833351] PCI: System does not support PCI
+[   85.845703] vgaarb: loaded
+[   85.904121] clocksource: Switched to clocksource tsc-early
+[   86.436059] VFS: Disk quotas dquot_6.6.0
+[   86.445566] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[   86.467862] hugetlbfs: disabling because there are no supported hugepage sizes
+[   86.526382] AppArmor: AppArmor Filesystem Enabled
+[   86.543965] pnp: PnP ACPI: disabled
+[   87.452843] NET: Registered PF_INET protocol family
+[   87.471136] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[   99.824902] tcp_listen_portaddr_hash hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[   99.838695] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[   99.855795] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[   99.894081] TCP bind hash table entries: 16384 (order: 7, 524288 bytes, linear)
+[   99.932744] TCP: Hash tables configured (established 16384 bind 16384)
+[   99.953085] MPTCP token hash table entries: 2048 (order: 4, 49152 bytes, linear)
+[   99.965100] UDP hash table entries: 1024 (order: 3, 32768 bytes, linear)
+[   99.973143] UDP-Lite hash table entries: 1024 (order: 3, 32768 bytes, linear)
+[   99.996494] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[  100.000643] NET: Registered PF_XDP protocol family
+[  100.002768] PCI: CLS 0 bytes, default 64
+[  100.070974] Trying to unpack rootfs image as initramfs...
+[  100.178855] platform rtc_cmos: registered platform RTC device (no PNP device found)
+[  100.554827] Initialise system trusted keyrings
+[  100.560163] Key type blacklist registered
+[  100.579938] workingset: timestamp_bits=36 max_order=19 bucket_order=0
+[  100.584920] zbud: loaded
+[  101.088065] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[  101.158264] fuse: init (API version 7.39)
+[  101.321222] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x2338cf168, max_idle_ns: 440795202385 ns
+[  101.331832] clocksource: Switched to clocksource tsc
+[  101.383365] integrity: Platform Keyring initialized
+[  101.386748] integrity: Machine keyring initialized
+[  138.081280] Key type asymmetric registered
+[  138.084036] Asymmetric key parser 'x509' registered
+[  138.100128] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 243)
+[  138.271381] io scheduler mq-deadline registered
+[  138.479232] shpchp: Standard Hot Plug PCI Controller Driver version: 0.4
+[  138.756409] Serial: 8250/16550 driver, 32 ports, IRQ sharing enabled
+[  138.973053] serial8250: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[  143.981699] Linux agpgart interface v0.103
+[  146.213550] loop: module loaded
+[  146.573604] tun: Universal TUN/TAP device driver, 1.6
+[  146.597639] PPP generic driver version 2.4.2
+[  146.875034] i8042: PNP: No PS/2 controller found.
+[  146.876989] i8042: Probing ports directly.
+[  146.880805] i8042: No controller found
+[  146.916530] mousedev: PS/2 mouse device common for all mice
+[  147.075756] rtc_cmos rtc_cmos: registered as rtc0
+[  147.202187] rtc_cmos rtc_cmos: setting system clock to 2024-01-01T00:02:30 UTC (1704067350)
+[  147.215346] rtc_cmos rtc_cmos: alarms up to one day, 114 bytes nvram
+[  147.221583] i2c_dev: i2c /dev entries driver
+[  147.238329] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+[  147.245549] device-mapper: uevent: version 1.0.3
+[  147.275629] device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@redhat.com
+[  147.284975] ledtrig-cpu: registered to indicate activity on CPUs
+[  147.481396] drop_monitor: Initializing network drop monitor service
+[  147.534335] NET: Registered PF_INET6 protocol family
+[  161.621344] Freeing initrd memory: 3748K
+[  162.581607] Segment Routing with IPv6
+[  162.593520] In-situ OAM (IOAM) with IPv6
+[  162.605139] NET: Registered PF_PACKET protocol family
+[  162.617678] Key type dns_resolver registered
+[  162.623641] mce: Unable to init MCE device (rc: -5)
+[  162.689193] microcode: no support for this CPU vendor
+[  162.695952] IPI shorthand broadcast: enabled
+[  165.975292] sched_clock: Marking stable (165778560726, 196351074)->(166025197370, -50285570)
+[  166.016499] registered taskstats version 1
+[  166.065196] Loading compiled-in X.509 certificates
+[  166.878082] Loaded X.509 cert 'Build time autogenerated kernel key: 84a2d0b9b5ee13977b0e67a2a066614423e05b9a'
+[  167.666653] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing 2025 Kmod: d541cef61dc7e793b7eb7e899970a2eef0b5dc8c'
+[  168.458287] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing: 14df34d1a87cf37625abec039ef2bf521249b969'
+[  169.252003] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing 2025 Kmod: 4627603d2357a2a3f81006370894c221175893e9'
+[  170.043378] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing: 88f752e560a1e0737e31163a466ad7b70a850c19'
+[  170.046994] blacklist: Loading compiled-in revocation X.509 certificates
+[  170.067290] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing: 61482aa2830d0ab2ad5af10b7250da9033ddcef0'
+[  170.093018] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2017): 242ade75ac4a15e50d50c84b0d45ff3eae707a03'
+[  170.114617] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (ESM 2018): 365188c1d374d6b07c3c8f240f8ef722433d6a8b'
+[  170.144412] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2019): c0746fd6c5da3ae827864651ad66ae47fe24b3e8'
+[  170.165117] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v1): a8d54bbb3825cfb94fa13c9f8a594a195c107b8d'
+[  170.191187] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v2): 4cf046892d6fd3c9a5b03f98d845f90851dc6a8c'
+[  170.213913] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v3): 100437bb6de6e469b581e61cd66bce3ef4ed53af'
+[  170.238252] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (Ubuntu Core 2019): c1d57b8f6b743f23ee41f4f7ee292f06eecadfb9'
+[  173.789310] Key type .fscrypt registered
+[  173.791838] Key type fscrypt-provisioning registered
+[  176.080187] Key type encrypted registered
+[  176.086642] AppArmor: AppArmor sha256 policy hashing enabled
+[  176.092848] ima: No TPM chip found, activating TPM-bypass!
+[  176.101531] Loading compiled-in module X.509 certificates
+[  176.885392] Loaded X.509 cert 'Build time autogenerated kernel key: 84a2d0b9b5ee13977b0e67a2a066614423e05b9a'
+[  176.892096] ima: Allocated hash algorithm: sha256
+[  176.898099] ima: No architecture policies found
+[  176.905041] evm: Initialising EVM extended attributes:
+[  176.907046] evm: security.selinux
+[  176.909214] evm: security.SMACK64
+[  176.910947] evm: security.SMACK64EXEC
+[  176.913024] evm: security.SMACK64TRANSMUTE
+[  176.915350] evm: security.SMACK64MMAP
+[  176.917154] evm: security.apparmor
+[  176.918905] evm: security.ima
+[  176.920824] evm: security.capability
+[  176.922866] evm: HMAC attrs: 0x1
+[  177.066536] PM:   Magic number: 8:1:0
+[  181.459074] RAS: Correctable Errors collector initialized.
+[  181.496457] clk: Disabling unused clocks
+[  184.079271] Freeing unused decrypted memory: 2028K
+[  184.499341] Freeing unused kernel image (initmem) memory: 4948K
+[  184.559223] Write protecting the kernel read-only data: 38912k
+[  185.706896] Freeing unused kernel image (rodata/data gap) memory: 1912K
+[  211.298697] watchdog: BUG: soft lockup - CPU#0 stuck for 26s! [swapper/0:1]
+[  211.300139] Modules linked in:
+[  211.301243] CPU: 0 PID: 1 Comm: swapper/0 Not tainted 6.8.0-151-generic #151-Ubuntu
+[  211.302970] RIP: 0010:__x86_indirect_thunk_array+0x6/0x20
+[  211.305054] Code: 90 90 90 90 0f 1f 44 00 00 55 31 ff 48 89 e5 e8 70 14 e9 fe 5d 31 ff c3 cc cc cc cc cc cc cc cc cc cc cc cc e8 01 00 00 00 cc <48> 89 04 24 c3 cc cc cc cc 90 66 66 2e 0f 1f 84 00 00 00 00 00 0f
+[  211.307453] RSP: 0018:ffffc9000000bb60 EFLAGS: 00000246
+[  211.309037] RAX: ffffffff810e6470 RBX: 8000000004872121 RCX: ffffc9000000bd20
+[  211.310632] RDX: 8000000004872121 RSI: ffffff175f880000 RDI: ffffc9000000bde8
+[  211.312228] RBP: ffffc9000000bb88 R08: ffffffff810e5380 R09: ffffffff82649360
+[  211.313823] R10: 0000000000000000 R11: 0000000000000000 R12: ffffc9000000bde8
+[  211.315296] R13: ffffff175f880000 R14: ffffff175f880000 R15: ffff888004871400
+[  211.316901] FS:  0000000000000000(0000) GS:ffff88805e000000(0000) knlGS:0000000000000000
+[  211.318607] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[  211.320031] CR2: 0000570202358512 CR3: 000000000363c000 CR4: 00000000000006b0
+[  211.321542] Call Trace:
+[  211.322371]  <TASK>
+[  211.323202]  ? __x86_indirect_thunk_array+0x5/0x20
+[  211.325178]  ? ptdump_pte_entry+0x4e/0x70
+[  211.327021]  walk_pte_range+0x128/0x280
+[  211.328876]  walk_pmd_range.isra.0+0x18b/0x2a0
+[  211.330758]  walk_pud_range.isra.0+0x197/0x230
+[  211.332643]  walk_p4d_range+0xda/0x150
+[  211.334463]  walk_pgd_range+0x15a/0x1e0
+[  211.336302]  walk_page_range_debug+0x57/0x90
+[  211.338175]  ptdump_walk_pgd+0x86/0x1c0
+[  211.340108]  ptdump_walk_pgd_level_core+0x148/0x1b0
+[  211.342298]  ? __pfx_note_page_pte+0x10/0x10
+[  211.344076]  ? __pfx_note_page_pmd+0x10/0x10
+[  211.345852]  ? __pfx_note_page_pud+0x10/0x10
+[  211.347625]  ? __pfx_note_page_p4d+0x10/0x10
+[  211.349394]  ? __pfx_note_page_pgd+0x10/0x10
+[  211.351156]  ? __pfx_note_page_flush+0x10/0x10
+[  211.352941]  ? __pfx_effective_prot+0x10/0x10
+[  211.355371]  ? 0xffffffff81000000
+[  211.356719]  ptdump_walk_pgd_level_checkwx+0x26/0x40
+[  211.358685]  mark_rodata_ro+0xcc/0xe0
+[  211.360436]  ? __pfx_kernel_init+0x10/0x10
+[  211.362039]  kernel_init+0x68/0x200
+[  211.363594]  ret_from_fork+0x47/0x70
+[  211.365265]  ? __pfx_kernel_init+0x10/0x10
+[  211.366904]  ret_from_fork_asm+0x1b/0x30
+[  211.369178]  </TASK>
+[  231.998675] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[  232.496286] x86/mm: Checking user space page tables
+[  259.298925] watchdog: BUG: soft lockup - CPU#0 stuck for 25s! [swapper/0:1]
+[  259.300367] Modules linked in:
+[  259.301496] CPU: 0 PID: 1 Comm: swapper/0 Tainted: G             L     6.8.0-151-generic #151-Ubuntu
+[  259.303357] RIP: 0010:note_page+0x315/0x590
+[  259.305130] Code: 45 00 44 8b 55 c8 4c 8b 4d d0 4c 89 8b 80 00 00 00 4c 89 73 48 4c 89 7b 50 44 89 53 40 48 83 c4 20 5b 41 5c 41 5d 41 5e 41 5f <5d> 31 c0 31 d2 31 c9 31 f6 31 ff 45 31 c0 45 31 c9 45 31 d2 45 31
+[  259.307528] RSP: 0018:ffffc9000000bb60 EFLAGS: 00000282
+[  259.309112] RAX: ffffffff8366b908 RBX: 0000000000000000 RCX: 0000000000000000
+[  259.310586] RDX: 0000000000000000 RSI: ffffff17d1ac9000 RDI: ffffc9000000bdf8
+[  259.312120] RBP: ffffc9000000bb60 R08: ffffc9000000bdf8 R09: ffffff17d1ac9000
+[  259.313715] R10: 0000000000000004 R11: 0000000000000000 R12: ffffc9000000bdf8
+[  259.315188] R13: ffffff17d1ac9000 R14: ffffff17d1ac9000 R15: ffff888004871648
+[  259.316793] FS:  0000000000000000(0000) GS:ffff88805e000000(0000) knlGS:0000000000000000
+[  259.318500] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[  259.319923] CR2: 0000570202358512 CR3: 000000000363c000 CR4: 00000000000006b0
+[  259.321434] Call Trace:
+[  259.322263]  <TASK>
+[  259.323129]  note_page_pte+0x2b/0x50
+[  259.324875]  ptdump_pte_entry+0x4e/0x70
+[  259.326720]  walk_pte_range+0x128/0x280
+[  259.328574]  walk_pmd_range.isra.0+0x18b/0x2a0
+[  259.330456]  walk_pud_range.isra.0+0x197/0x230
+[  259.332342]  walk_p4d_range+0xda/0x150
+[  259.334162]  walk_pgd_range+0x15a/0x1e0
+[  259.336001]  walk_page_range_debug+0x57/0x90
+[  259.337874]  ptdump_walk_pgd+0x86/0x1c0
+[  259.339806]  ptdump_walk_pgd_level_core+0x148/0x1b0
+[  259.341674]  ? prb_read_valid+0x1c/0x30
+[  259.343745]  ? __pfx_kernel_init+0x10/0x10
+[  259.345277]  ? __pfx_note_page_pte+0x10/0x10
+[  259.347054]  ? __pfx_note_page_pmd+0x10/0x10
+[  259.348830]  ? __pfx_note_page_pud+0x10/0x10
+[  259.350603]  ? __pfx_note_page_p4d+0x10/0x10
+[  259.352373]  ? __pfx_note_page_pgd+0x10/0x10
+[  259.354135]  ? __pfx_note_page_flush+0x10/0x10
+[  259.355920]  ? __pfx_effective_prot+0x10/0x10
+[  259.358243]  ? __pfx_kernel_init+0x10/0x10
+[  259.359775]  ? 0xffffffff81000000
+[  259.361015]  ? __pfx_kernel_init+0x10/0x10
+[  259.362689]  ptdump_walk_user_pgd_level_checkwx+0x5f/0x80
+[  259.364704]  pti_finalize+0xb4/0xe0
+[  259.366214]  kernel_init+0x6d/0x200
+[  259.367769]  ret_from_fork+0x47/0x70
+[  259.369441]  ? __pfx_kernel_init+0x10/0x10
+[  259.371079]  ret_from_fork_asm+0x1b/0x30
+[  259.373353]  </TASK>
+[  265.320449] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[  265.329320] Run /init as init process
+P1:ALPINE begin unmodified distribution userspace
+P1:ALPINE release-begin
+3.25.1
+P1:ALPINE release-exit=0
+P1:ALPINE uname-begin
+x86_64
+P1:ALPINE uname-exit=0
+P1:ALPINE apk-version-begin
+apk-tools 3.0.12-r0, compiled for x86_64.
+P1:ALPINE apk-version-exit=0
+P1:ALPINE installed-packages-begin
+WARNING: opening from cache https://cdn.alpinelinux.org/v3.25/main/x86_64/APKINDEX.tar.gz: No such file or directory
+WARNING: opening from cache https://cdn.alpinelinux.org/v3.25/community/x86_64/APKINDEX.tar.gz: No such file or directory
+alpine-baselayout
+alpine-baselayout-data
+alpine-keys
+alpine-release
+apk-tools
+busybox
+busybox-binsh
+ca-certificates-bundle
+libapk
+libcrypto3
+libssl3
+musl
+musl-utils
+scanelf
+ssl_client
+zlib
+P1:ALPINE installed-packages-exit=0
+P1:ALPINE local-userspace PASS
+P1:ALPINE network package-download graphics GPU remain unqualified
+skrillex-alpine# [6n

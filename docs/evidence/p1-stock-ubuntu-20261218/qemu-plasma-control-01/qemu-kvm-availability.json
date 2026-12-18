@@ -1,0 +1,8 @@
+{
+  "utc": "2026-12-18T06:33:52.278690+00:00",
+  "purpose": "Read-only availability check of existing KVM for independent stock userspace control",
+  "physical_switch_operations": false,
+  "api_version": 12,
+  "irqchip": 1,
+  "userspace_memory": 1
+}

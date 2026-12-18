@@ -1,0 +1,4 @@
+{"event":"software_control","renderer":"llvmpipe (LLVM 19.1.7, 256 bits)","physical":false}
+{"event":"fractional_scissor","logical_width":7,"logical_height":12,"expected_red":24,"actual_red":24,"actual_blue":0,"actual_black":24,"mismatched_pixels":0}
+{"event":"software_control","renderer":"llvmpipe (LLVM 19.1.7, 256 bits)","physical":false}
+{"event":"fractional_scissor","logical_width":3,"logical_height":6,"expected_red":18,"actual_red":18,"actual_blue":0,"actual_black":30,"mismatched_pixels":0}

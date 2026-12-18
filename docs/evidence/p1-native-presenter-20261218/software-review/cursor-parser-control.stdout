@@ -1,0 +1,7 @@
+{"event":"bounded_parser","valid":36,"rejected":29}
+{"event":"software_control","renderer":"llvmpipe (LLVM 19.1.7, 256 bits)","physical":false}
+{"event":"negative_hotspot_premultiplied_cursor","rotation":0,"pixels":4800,"expected_blended":3600,"mismatched_pixels":0}
+{"event":"int32_min_cursor_clipped","rotation":0,"pixels":4800,"mismatched_pixels":0}
+{"event":"software_control","renderer":"llvmpipe (LLVM 19.1.7, 256 bits)","physical":false}
+{"event":"negative_hotspot_premultiplied_cursor","rotation":90,"pixels":4800,"expected_blended":3600,"mismatched_pixels":0}
+{"event":"int32_min_cursor_clipped","rotation":90,"pixels":4800,"mismatched_pixels":0}

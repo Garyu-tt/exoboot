@@ -1,0 +1,166 @@
+{
+  "purpose": "Independent QEMU control input: native decompression of original distribution kernel, no guest source or ELF bytes edited",
+  "host_arch": "x86_64",
+  "kernel": {
+    "path": "/srv/mirbi/memory/projects/p1-a6a743/stock-ubuntu-6.8.0-151/package-root/boot/vmlinuz-6.8.0-151-generic",
+    "bytes": 15128968,
+    "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+  },
+  "payload_offset": 21196,
+  "payload_bytes": 14891027,
+  "payload_sha256": "2796fd00258cb50d4c5c29dcec6d74f5a856fa76e81be9bbfef51d182e3fc350",
+  "zstd_frame_bytes": 14891023,
+  "trailer": "10a6f903",
+  "decompression_seconds": 0.16084728599525988,
+  "elf": {
+    "path": "/srv/mirbi/memory/projects/p1-a6a743/stock-elf64-loader-01/vmlinux.original.elf",
+    "bytes": 66692624,
+    "sha256": "f883f62f6ac4bc06f4e295f74f16fccf10eece84c249aee772b4297a70ddf390",
+    "entry": "0x1000090"
+  },
+  "program_headers": [
+    {
+      "type": 1,
+      "flags": 5,
+      "offset": 2097152,
+      "vaddr": 18446744071578845184,
+      "paddr": 16777216,
+      "filesz": 37885304,
+      "memsz": 37885304,
+      "align": 2097152
+    },
+    {
+      "type": 1,
+      "flags": 6,
+      "offset": 41943040,
+      "vaddr": 18446744071618691072,
+      "paddr": 56623104,
+      "filesz": 4689920,
+      "memsz": 4689920,
+      "align": 2097152
+    },
+    {
+      "type": 1,
+      "flags": 6,
+      "offset": 48234496,
+      "vaddr": 0,
+      "paddr": 61313024,
+      "filesz": 229376,
+      "memsz": 229376,
+      "align": 2097152
+    },
+    {
+      "type": 1,
+      "flags": 7,
+      "offset": 48959488,
+      "vaddr": 18446744071623610368,
+      "paddr": 61542400,
+      "filesz": 16052224,
+      "memsz": 16052224,
+      "align": 2097152
+    },
+    {
+      "type": 4,
+      "flags": 0,
+      "offset": 33859472,
+      "vaddr": 18446744071610607504,
+      "paddr": 48539536,
+      "filesz": 448,
+      "memsz": 448,
+      "align": 4
+    }
+  ],
+  "notes": [
+    {
+      "name_hex": "474e5500",
+      "type": 3,
+      "descriptor_hex": "e2eb7ee063871adf552a8f795fb338f6db29daeb"
+    },
+    {
+      "name_hex": "4c696e757800",
+      "type": 257,
+      "descriptor_hex": "00000000"
+    },
+    {
+      "name_hex": "4c696e757800",
+      "type": 256,
+      "descriptor_hex": "00"
+    },
+    {
+      "name_hex": "58656e00",
+      "type": 18,
+      "descriptor_hex": "0000000100000000"
+    },
+    {
+      "name_hex": "58656e00",
+      "type": 6,
+      "descriptor_hex": "6c696e757800"
+    },
+    {
+      "name_hex": "58656e00",
+      "type": 7,
+      "descriptor_hex": "322e3600"
+    },
+    {
+      "name_hex": "58656e00",
+      "type": 5,
+      "descriptor_hex": "78656e2d332e3000"
+    },
+    {
+      "name_hex": "58656e00",
+      "type": 3,
+      "descriptor_hex": "00000080ffffffff"
+    },
+    {
+      "name_hex": "58656e00",
+      "type": 15,
+      "descriptor_hex": "0000000080000000"
+    },
+    {
+      "name_hex": "58656e00",
+      "type": 1,
+      "descriptor_hex": "e06dac83ffffffff"
+    },
+    {
+      "name_hex": "58656e00",
+      "type": 10,
+      "descriptor_hex": "217772697461626c655f706167655f7461626c6573"
+    },
+    {
+      "name_hex": "58656e00",
+      "type": 9,
+      "descriptor_hex": "79657300"
+    },
+    {
+      "name_hex": "58656e00",
+      "type": 13,
+      "descriptor_hex": "01000000000000000100000000000000"
+    },
+    {
+      "name_hex": "58656e00",
+      "type": 16,
+      "descriptor_hex": "01000000"
+    },
+    {
+      "name_hex": "58656e00",
+      "type": 4,
+      "descriptor_hex": "0000000000000000"
+    },
+    {
+      "name_hex": "58656e00",
+      "type": 17,
+      "descriptor_hex": "01880000"
+    },
+    {
+      "name_hex": "58656e00",
+      "type": 8,
+      "descriptor_hex": "67656e6572696300"
+    },
+    {
+      "name_hex": "58656e00",
+      "type": 14,
+      "descriptor_hex": "01000000"
+    }
+  ],
+  "qemu_scope": "QEMU raw ELF boot uses its standard PVH ELF note; this is not the Skrillex direct64 entry."
+}

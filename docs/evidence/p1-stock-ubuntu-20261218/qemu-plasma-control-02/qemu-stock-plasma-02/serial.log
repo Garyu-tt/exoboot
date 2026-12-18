@@ -1,0 +1,1138 @@
+
+
+KASLR disabled: 'nokaslr' on cmdline.
+
+[    0.000000] Linux version 6.8.0-151-generic (buildd@lcy02-amd64-009) (x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 (Ubuntu 6.8.0-151.151-generic 6.8.12)
+[    0.000000] Command line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 root=UUID=8f40a6a7-43c6-40df-8fe1-000000000002 ro rootwait systemd.unit=graphical.target nolapic noapic acpi=off hpet=disable virtio_mmio.device=512@0xfeb00e00:12 virtio_mmio.device=512@0xfeb00c00:11 virtio_mmio.device=512@0xfeb00a00:10 virtio_mmio.device=512@0xfeb00800:9
+[    0.000000] KERNEL supported cpus:
+[    0.000000]   Intel GenuineIntel
+[    0.000000]   AMD AuthenticAMD
+[    0.000000]   Hygon HygonGenuine
+[    0.000000]   Centaur CentaurHauls
+[    0.000000]   zhaoxin   Shanghai  
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff] reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000007fffffff] usable
+[    0.000000] BIOS-e820: [mem 0x00000000feffc000-0x00000000feffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved
+[    0.000000] printk: legacy bootconsole [earlyser0] enabled
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] SMBIOS 2.4 present.
+[    0.000000] DMI: Bochs Bochs, BIOS Bochs 01/01/2011
+[    0.000000] Hypervisor detected: KVM
+[    0.000000] kvm-clock: Using msrs 4b564d01 and 4b564d00
+[    0.000003] kvm-clock: using sched offset of 1403970335 cycles
+[    0.006902] clocksource: kvm-clock: mask: 0xffffffffffffffff max_cycles: 0x1cd42e4dffb, max_idle_ns: 881590591483 ns
+[    0.028629] tsc: Detected 1999.997 MHz processor
+[    0.034966] last_pfn = 0x80000 max_arch_pfn = 0x400000000
+[    0.042755] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.053874] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.072607] found SMP MP-table at [mem 0x000f43b0-0x000f43bf]
+[    0.080334] Using GB pages for direct mapping
+[    0.086486] RAMDISK: [mem 0x7ed40000-0x7fffffff]
+[    0.101078] No NUMA configuration found
+[    0.106247] Faking a node at [mem 0x0000000000000000-0x000000007fffffff]
+[    0.115154] NODE_DATA(0) allocated [mem 0x7ed15000-0x7ed3ffff]
+[    0.124918] Zone ranges:
+[    0.128322]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.136655]   DMA32    [mem 0x0000000001000000-0x000000007fffffff]
+[    0.144890]   Normal   empty
+[    0.148698]   Device   empty
+[    0.152516] Movable zone start for each node
+[    0.158184] Early memory node ranges
+[    0.162842]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.171107]   node   0: [mem 0x0000000000100000-0x000000007fffffff]
+[    0.179325] Initmem setup node 0 [mem 0x0000000000001000-0x000000007fffffff]
+[    0.190489] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.200392] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.604078] Intel MultiProcessor Specification v1.4
+[    0.610749] MPTABLE: OEM ID: BOCHSCPU
+[    0.615610] MPTABLE: Product ID: 0.1         
+[    0.621314] MPTABLE: APIC at: 0xFEE00000
+[    0.626361] Processor #0 (Bootup-CPU)
+[    0.631941] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.641051] Processors: 1
+[    0.644424] TSC deadline timer available
+[    0.649542] smpboot: Allowing 1 CPUs, 0 hotplug CPUs
+[    0.656397] kvm-guest: APIC: eoi() replaced with kvm_guest_apic_eoi_write()
+[    0.666017] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.675987] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.685877] [mem 0x80000000-0xfeffbfff] available for PCI devices
+[    0.694665] Booting paravirtualized kernel on KVM
+[    0.701979] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.718180] setup_percpu: NR_CPUS:8192 nr_cpumask_bits:1 nr_cpu_ids:1 nr_node_ids:1
+[    0.754207] percpu: Embedded 86 pages/cpu s229376 r8192 d114688 u2097152
+[    0.765002] kvm-guest: PV spinlocks disabled, single CPU
+[    0.772859] Kernel command line: console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 root=UUID=8f40a6a7-43c6-40df-8fe1-000000000002 ro rootwait systemd.unit=graphical.target nolapic noapic acpi=off hpet=disable virtio_mmio.device=512@0xfeb00e00:12 virtio_mmio.device=512@0xfeb00c00:11 virtio_mmio.device=512@0xfeb00a00:10 virtio_mmio.device=512@0xfeb00800:9
+[    0.830991] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.846483] random: crng init done
+[    0.871285] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.891490] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.902906] Fallback order for Node 0: 0 
+[    0.902950] Built 1 zonelists, mobility grouping on.  Total pages: 515840
+[    0.915818] Policy zone: DMA32
+[    0.919523] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    0.935820] Memory: 1986940K/2096760K available (22528K kernel code, 4444K rwdata, 14472K rodata, 4948K init, 4756K bss, 109564K reserved, 0K cma-reserved)
+[    0.953970] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[    0.961946] Kernel/User page tables isolation: enabled
+Poking KASLR using RDRAND RDTSC...
+[    0.999530] ftrace: allocating 57897 entries in 228 pages
+[    1.006337] ftrace: allocated 228 pages with 4 groups
+[    1.014684] Dynamic Preempt: voluntary
+[    1.020256] rcu: Preemptible hierarchical RCU implementation.
+[    1.027350] rcu: 	RCU restricting CPUs from NR_CPUS=8192 to nr_cpu_ids=1.
+[    1.035344] 	Trampoline variant of Tasks RCU enabled.
+[    1.041297] 	Rude variant of Tasks RCU enabled.
+[    1.046667] 	Tracing variant of Tasks RCU enabled.
+[    1.052673] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    1.063730] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+[    1.072983] RCU Tasks: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[    1.085031] RCU Tasks Rude: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[    1.097625] RCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[    1.120782] NR_IRQS: 524544, nr_irqs: 256, preallocated irqs: 16
+[    1.130118] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    1.140889] Console: colour *CGA 80x25
+[    1.146435] printk: legacy console [ttyS0] enabled
+[    1.146435] printk: legacy console [ttyS0] enabled
+[    1.158845] printk: legacy bootconsole [earlyser0] disabled
+[    1.158845] printk: legacy bootconsole [earlyser0] disabled
+[    1.174515] APIC disabled via kernel command line
+[    1.181736] APIC: Keep in PIC mode(8259)
+[    1.188778] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x39a856ed927, max_idle_ns: 881590446804 ns
+[    1.207014] Calibrating delay loop (skipped) preset value.. 3999.99 BogoMIPS (lpj=1999997)
+[    1.212116] x86/cpu: User Mode Instruction Prevention (UMIP) activated
+[    1.214526] Last level iTLB entries: 4KB 0, 2MB 0, 4MB 0
+[    1.215062] Last level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0
+[    1.216130] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    1.217066] Spectre V2 : Mitigation: Retpolines
+[    1.219062] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[    1.220062] Spectre V2 : Enabling Restricted Speculation for firmware calls
+[    1.221067] Spectre V2 : mitigation: Enabling conditional Indirect Branch Prediction Barrier
+[    1.222064] Speculative Store Bypass: Mitigation: Speculative Store Bypass disabled via prctl
+[    1.223071] MDS: Mitigation: Clear CPU buffers
+[    1.224062] TAA: Mitigation: Clear CPU buffers
+[    1.225062] MMIO Stale Data: Mitigation: Clear CPU buffers
+[    1.226063] active return thunk: its_return_thunk
+[    1.228062] ITS: Mitigation: Aligned branch/return thunks
+[    1.229217] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+[    1.231062] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+[    1.232092] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+[    1.233062] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+[    1.234062] x86/fpu: Enabled xstate features 0x7, context size is 832 bytes, using 'standard' format.
+[    1.295373] Freeing SMP alternatives memory: 48K
+[    1.297064] pid_max: default: 32768 minimum: 301
+[    1.298161] LSM: initializing lsm=lockdown,capability,landlock,yama,apparmor,integrity
+[    1.299093] landlock: Up and running.
+[    1.300080] Yama: becoming mindful.
+[    1.302163] AppArmor: AppArmor initialized
+[    1.303287] Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    1.304072] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    1.306675] smpboot: SMP disabled
+[    1.309133] Performance Events: Broadwell events, full-width counters, 
+[    1.309332] no APIC, boot with the "lapic" boot parameter to force-enable it.
+[    1.311063] no hardware sampling interrupt available.
+[    1.313187] Intel PMU driver.
+[    1.314063] ... version:                2
+[    1.315062] ... bit width:              48
+[    1.317062] ... generic registers:      4
+[    1.318104] ... value mask:             0000ffffffffffff
+[    1.320063] ... max period:             00007fffffffffff
+[    1.321062] ... fixed-purpose events:   3
+[    1.322062] ... event mask:             000000070000000f
+[    1.326535] signal: max sigframe size: 1776
+[    1.327179] rcu: Hierarchical SRCU implementation.
+[    1.328063] rcu: 	Max phase no-delay instances is 400.
+[    1.335488] smp: Bringing up secondary CPUs ...
+[    1.337086] smp: Brought up 1 node, 1 CPU
+[    1.339068] smpboot: Max logical packages: 1
+[    1.340063] smpboot: Total of 1 processors activated (3999.99 BogoMIPS)
+[    1.343132] devtmpfs: initialized
+[    1.345207] x86/mm: Memory block size: 128MB
+[    1.347418] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    1.348081] futex hash table entries: 256 (order: 2, 16384 bytes, linear)
+[    1.350125] pinctrl core: initialized pinctrl subsystem
+[    1.353061] PM: RTC time: 06:36:51, date: 2026-12-18
+[    1.382419] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    1.387287] DMA: preallocated 256 KiB GFP_KERNEL pool for atomic allocations
+[    1.389225] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    1.393721] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    1.395103] audit: initializing netlink subsys (disabled)
+[    1.397232] audit: type=2000 audit(1797575810.995:1): state=initialized audit_enabled=0 res=1
+[    1.400270] thermal_sys: Registered thermal governor 'fair_share'
+[    1.400273] thermal_sys: Registered thermal governor 'bang_bang'
+[    1.401064] thermal_sys: Registered thermal governor 'step_wise'
+[    1.402073] thermal_sys: Registered thermal governor 'user_space'
+[    1.403062] thermal_sys: Registered thermal governor 'power_allocator'
+[    1.404126] cpuidle: using governor ladder
+[    1.406078] cpuidle: using governor menu
+[    1.409063] PCI: Fatal: No config space access function found
+[    1.410373] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    1.486385] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    1.487063] HugeTLB: 16380 KiB vmemmap can be freed for a 1.00 GiB page
+[    1.488064] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    1.489063] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    1.497183] ACPI: Interpreter disabled.
+[    1.499082] iommu: Default domain type: Translated
+[    1.500063] iommu: DMA domain TLB invalidation policy: lazy mode
+[    1.503234] SCSI subsystem initialized
+[    1.505283] usbcore: registered new interface driver usbfs
+[    1.507123] usbcore: registered new interface driver hub
+[    1.508109] usbcore: registered new device driver usb
+[    1.509170] pps_core: LinuxPPS API ver. 1 registered
+[    1.510062] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    1.511081] PTP clock support registered
+[    1.514237] EDAC MC: Ver: 3.0.0
+[    1.519115] NetLabel: Initializing
+[    1.521061] NetLabel:  domain hash size = 128
+[    1.522062] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    1.524088] NetLabel:  unlabeled traffic allowed by default
+[    1.526123] mctp: management component transport protocol core
+[    1.527063] NET: Registered PF_MCTP protocol family
+[    1.529070] PCI: System does not support PCI
+[    1.531230] vgaarb: loaded
+[    1.532471] clocksource: Switched to clocksource kvm-clock
+[    1.547133] VFS: Disk quotas dquot_6.6.0
+[    1.552576] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    1.562992] AppArmor: AppArmor Filesystem Enabled
+[    1.569835] pnp: PnP ACPI: disabled
+[    1.587051] NET: Registered PF_INET protocol family
+[    1.597176] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    1.810760] tcp_listen_portaddr_hash hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    1.821803] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    1.832296] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    1.842666] TCP bind hash table entries: 16384 (order: 7, 524288 bytes, linear)
+[    1.852237] TCP: Hash tables configured (established 16384 bind 16384)
+[    1.862044] MPTCP token hash table entries: 2048 (order: 4, 49152 bytes, linear)
+[    1.872068] UDP hash table entries: 1024 (order: 3, 32768 bytes, linear)
+[    1.881183] UDP-Lite hash table entries: 1024 (order: 3, 32768 bytes, linear)
+[    1.890667] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    1.898269] NET: Registered PF_XDP protocol family
+[    1.904696] PCI: CLS 0 bytes, default 64
+[    1.912077] virtio-mmio: Registering device virtio-mmio.0 at 0xfeb00e00-0xfeb00fff, IRQ 12.
+[    1.922927] Trying to unpack rootfs image as initramfs...
+[    1.933823] virtio-mmio: Registering device virtio-mmio.1 at 0xfeb00c00-0xfeb00dff, IRQ 11.
+[    1.955783] virtio-mmio: Registering device virtio-mmio.2 at 0xfeb00a00-0xfeb00bff, IRQ 10.
+[    1.977752] virtio-mmio: Registering device virtio-mmio.3 at 0xfeb00800-0xfeb009ff, IRQ 9.
+[    1.998970] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x39a856ed927, max_idle_ns: 881590446804 ns
+[    2.025822] platform rtc_cmos: registered platform RTC device (no PNP device found)
+[    2.053991] Initialise system trusted keyrings
+[    2.066895] Key type blacklist registered
+[    2.079011] workingset: timestamp_bits=36 max_order=19 bucket_order=0
+[    2.095786] zbud: loaded
+[    2.104993] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    2.122215] fuse: init (API version 7.39)
+[    2.134334] integrity: Platform Keyring initialized
+[    2.149713] integrity: Machine keyring initialized
+[    2.216715] Key type asymmetric registered
+[    2.227694] Asymmetric key parser 'x509' registered
+[    2.241817] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 243)
+[    2.262056] io scheduler mq-deadline registered
+[    2.275143] shpchp: Standard Hot Plug PCI Controller Driver version: 0.4
+[    2.303723] Serial: 8250/16550 driver, 32 ports, IRQ sharing enabled
+[    2.409999] serial8250: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    2.460872] Linux agpgart interface v0.103
+[    2.505174] loop: module loaded
+[    2.516812] virtio_blk virtio0: 1/0/0 default/read/poll queues
+[    2.556226] virtio_blk virtio0: [vda] 6291456 512-byte logical blocks (3.22 GB/3.00 GiB)
+[    2.597280] tun: Universal TUN/TAP device driver, 1.6
+[    2.630824] PPP generic driver version 2.4.2
+[    2.645230] i8042: PNP: No PS/2 controller found.
+[    2.651714] i8042: Probing ports directly.
+[    2.660364] i8042: No controller found
+[    2.686718] mousedev: PS/2 mouse device common for all mice
+[    2.716829] rtc_cmos rtc_cmos: registered as rtc0
+[    2.731963] rtc_cmos rtc_cmos: setting system clock to 2026-12-18T06:36:52 UTC (1797575812)
+[    2.754799] rtc_cmos rtc_cmos: alarms up to one day, 114 bytes nvram
+[    2.771742] i2c_dev: i2c /dev entries driver
+[    2.784802] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+[    2.816717] device-mapper: uevent: version 1.0.3
+[    2.829725] device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@redhat.com
+[    2.841026] intel_pstate: CPU model not supported
+[    2.865706] ledtrig-cpu: registered to indicate activity on CPUs
+[    2.880804] drop_monitor: Initializing network drop monitor service
+[    2.899786] NET: Registered PF_INET6 protocol family
+[    3.620851] Freeing initrd memory: 19200K
+[    3.653258] Segment Routing with IPv6
+[    3.659203] In-situ OAM (IOAM) with IPv6
+[    3.664795] NET: Registered PF_PACKET protocol family
+[    3.672526] Key type dns_resolver registered
+[    3.681132] No MBM correction factor available
+[    3.688269] IPI shorthand broadcast: enabled
+[    3.703980] registered taskstats version 1
+[    3.709702] Loading compiled-in X.509 certificates
+[    3.719310] Loaded X.509 cert 'Build time autogenerated kernel key: 84a2d0b9b5ee13977b0e67a2a066614423e05b9a'
+[    3.733158] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing 2025 Kmod: d541cef61dc7e793b7eb7e899970a2eef0b5dc8c'
+[    3.748127] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing: 14df34d1a87cf37625abec039ef2bf521249b969'
+[    3.761868] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing 2025 Kmod: 4627603d2357a2a3f81006370894c221175893e9'
+[    3.776116] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing: 88f752e560a1e0737e31163a466ad7b70a850c19'
+[    3.788697] blacklist: Loading compiled-in revocation X.509 certificates
+[    3.797710] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing: 61482aa2830d0ab2ad5af10b7250da9033ddcef0'
+[    3.810177] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2017): 242ade75ac4a15e50d50c84b0d45ff3eae707a03'
+[    3.823308] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (ESM 2018): 365188c1d374d6b07c3c8f240f8ef722433d6a8b'
+[    3.836880] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2019): c0746fd6c5da3ae827864651ad66ae47fe24b3e8'
+[    3.850573] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v1): a8d54bbb3825cfb94fa13c9f8a594a195c107b8d'
+[    3.864926] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v2): 4cf046892d6fd3c9a5b03f98d845f90851dc6a8c'
+[    3.879030] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v3): 100437bb6de6e469b581e61cd66bce3ef4ed53af'
+[    3.892532] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (Ubuntu Core 2019): c1d57b8f6b743f23ee41f4f7ee292f06eecadfb9'
+[    3.953286] Key type .fscrypt registered
+[    3.959585] Key type fscrypt-provisioning registered
+[    4.021179] Key type encrypted registered
+[    4.026726] AppArmor: AppArmor sha256 policy hashing enabled
+[    4.034236] ima: No TPM chip found, activating TPM-bypass!
+[    4.041406] Loading compiled-in module X.509 certificates
+[    4.049187] Loaded X.509 cert 'Build time autogenerated kernel key: 84a2d0b9b5ee13977b0e67a2a066614423e05b9a'
+[    4.061804] ima: Allocated hash algorithm: sha256
+[    4.068150] ima: No architecture policies found
+[    4.074272] evm: Initialising EVM extended attributes:
+[    4.081078] evm: security.selinux
+[    4.085672] evm: security.SMACK64
+[    4.090214] evm: security.SMACK64EXEC
+[    4.095224] evm: security.SMACK64TRANSMUTE
+[    4.100718] evm: security.SMACK64MMAP
+[    4.105685] evm: security.apparmor
+[    4.110679] evm: security.ima
+[    4.114753] evm: security.capability
+[    4.119596] evm: HMAC attrs: 0x1
+[    4.124890] PM:   Magic number: 6:605:620
+[    4.143283] RAS: Correctable Errors collector initialized.
+[    4.150688] Unstable clock detected, switching default tracing clock to "global"
+[    4.150688] If you want to keep using the local clock, then add:
+[    4.150688]   "trace_clock=local"
+[    4.150688] on the kernel command line
+[    4.176450] clk: Disabling unused clocks
+[    4.194693] Freeing unused decrypted memory: 2028K
+[    4.212240] Freeing unused kernel image (initmem) memory: 4948K
+[    4.217744] Write protecting the kernel read-only data: 38912k
+[    4.229277] Freeing unused kernel image (rodata/data gap) memory: 1912K
+[    4.357142] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    4.362180] x86/mm: Checking user space page tables
+[    4.471040] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    4.476125] Run /init as init process
+Loading, please wait...
+Starting systemd-udevd version 255.4-1ubuntu8.19
+Begin: Loading essential drivers ... done.
+Begin: Running /scripts/init-premount ... done.
+Begin: Mounting root file system ... Begin: Running /scripts/local-top ... done.
+Begin: Running /scripts/local-premount ... done.
+Warning: fsck not present, so skipping root file system
+[    5.466323] EXT4-fs (vda): mounted filesystem 8f40a6a7-43c6-40df-8fe1-000000000002 ro with ordered data mode. Quota mode: none.
+done.
+Begin: Running /scripts/local-bottom ... done.
+Begin: Running /scripts/init-bottom ... done.
+[    5.850967] systemd[1]: Inserted module 'autofs4'
+[    5.903177] systemd[1]: systemd 255.4-1ubuntu8.19 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified)
+[    5.926801] systemd[1]: Detected virtualization kvm.
+[    5.931103] systemd[1]: Detected architecture x86-64.
+
+Welcome to [1mUbuntu 24.04.5 LTS[0m!
+
+[    5.950715] systemd[1]: Hostname set to <skrillex-ubuntu>.
+[    5.965878] systemd[1]: Initializing machine ID from D-Bus machine ID.
+[    5.971489] systemd[1]: Installed transient /etc/machine-id file.
+[    6.537297] systemd[1]: Queued start job for default target graphical.target.
+[    6.561164] systemd[1]: Created slice system-getty.slice - Slice /system/getty.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-getty.slice[0m - Slice /system/getty.
+[    6.578809] systemd[1]: Created slice system-modprobe.slice - Slice /system/modprobe.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-modprobe.slice[0m - Slice /system/modprobe.
+[    6.597043] systemd[1]: Created slice system-serial\x2dgetty.slice - Slice /system/serial-getty.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-serial\x2dget…slice[0m - Slice /system/serial-getty.
+[    6.616300] systemd[1]: Created slice user.slice - User and Session Slice.
+[[0;32m  OK  [0m] Created slice [0;1;39muser.slice[0m - User and Session Slice.
+[    6.630804] systemd[1]: Started systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-ask-password-conso…[0mequests to Console Directory Watch.
+[    6.649762] systemd[1]: Started systemd-ask-password-wall.path - Forward Password Requests to Wall Directory Watch.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-ask-password-wall.…[0md Requests to Wall Directory Watch.
+[    6.667973] systemd[1]: Set up automount proc-sys-fs-binfmt_misc.automount - Arbitrary Executable File Formats File System Automount Point.
+[[0;32m  OK  [0m] Set up automount [0;1;39mproc-sys-fs-binfm…[0mormats File System Automount Point.
+[    6.687178] systemd[1]: Expecting device dev-ttyS0.device - /dev/ttyS0...
+         Expecting device [0;1;39mdev-ttyS0.device[0m - /dev/ttyS0...
+[    6.700138] systemd[1]: Reached target cryptsetup.target - Local Encrypted Volumes.
+[[0;32m  OK  [0m] Reached target [0;1;39mcryptsetup.target[0m - Local Encrypted Volumes.
+[    6.715114] systemd[1]: Reached target integritysetup.target - Local Integrity Protected Volumes.
+[[0;32m  OK  [0m] Reached target [0;1;39mintegritysetup.targ…[0m Local Integrity Protected Volumes.
+[    6.732031] systemd[1]: Reached target nss-user-lookup.target - User and Group Name Lookups.
+[[0;32m  OK  [0m] Reached target [0;1;39mnss-user-lookup.target[0m - User and Group Name Lookups.
+[    6.748870] systemd[1]: Reached target paths.target - Path Units.
+[[0;32m  OK  [0m] Reached target [0;1;39mpaths.target[0m - Path Units.
+[    6.761931] systemd[1]: Reached target remote-fs.target - Remote File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39mremote-fs.target[0m - Remote File Systems.
+[    6.776240] systemd[1]: Reached target slices.target - Slice Units.
+[[0;32m  OK  [0m] Reached target [0;1;39mslices.target[0m - Slice Units.
+[    6.789103] systemd[1]: Reached target swap.target - Swaps.
+[[0;32m  OK  [0m] Reached target [0;1;39mswap.target[0m - Swaps.
+[    6.801024] systemd[1]: Reached target veritysetup.target - Local Verity Protected Volumes.
+[[0;32m  OK  [0m] Reached target [0;1;39mveritysetup.target[0m - Local Verity Protected Volumes.
+[    6.818048] systemd[1]: Listening on systemd-fsckd.socket - fsck to fsckd communication Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-fsckd.socket[0m …fsck to fsckd communication Socket.
+[    6.834301] systemd[1]: Listening on systemd-initctl.socket - initctl Compatibility Named Pipe.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-initctl.socke…[0m- initctl Compatibility Named Pipe.
+[    6.851735] systemd[1]: Listening on systemd-journald-dev-log.socket - Journal Socket (/dev/log).
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-journald-dev-…socket[0m - Journal Socket (/dev/log).
+[    6.869056] systemd[1]: Listening on systemd-journald.socket - Journal Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-journald.socket[0m - Journal Socket.
+[    6.884264] systemd[1]: Listening on systemd-networkd.socket - Network Service Netlink Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-networkd.socket[0m - Network Service Netlink Socket.
+[    6.900221] systemd[1]: systemd-pcrextend.socket - TPM2 PCR Extension (Varlink) was skipped because of an unmet condition check (ConditionSecurity=measured-uki).
+[    6.911030] systemd[1]: Listening on systemd-udevd-control.socket - udev Control Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-control.socket[0m - udev Control Socket.
+[    6.926830] systemd[1]: Listening on systemd-udevd-kernel.socket - udev Kernel Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-kernel.socket[0m - udev Kernel Socket.
+[    6.951851] systemd[1]: Mounting dev-hugepages.mount - Huge Pages File System...
+         Mounting [0;1;39mdev-hugepages.mount[0m - Huge Pages File System...
+[    6.982816] systemd[1]: Mounting dev-mqueue.mount - POSIX Message Queue File System...
+         Mounting [0;1;39mdev-mqueue.mount[0m - POSIX Message Queue File System...
+[    7.041819] systemd[1]: Mounting sys-kernel-debug.mount - Kernel Debug File System...
+         Mounting [0;1;39msys-kernel-debug.mount[0m - Kernel Debug File System...
+[    7.075796] systemd[1]: Mounting sys-kernel-tracing.mount - Kernel Trace File System...
+         Mounting [0;1;39msys-kernel-tracing.mount[0m - Kernel Trace File System...
+[    7.112895] systemd[1]: Starting systemd-journald.service - Journal Service...
+         Starting [0;1;39msystemd-journald.service[0m - Journal Service...
+[    7.148878] systemd[1]: Starting kmod-static-nodes.service - Create List of Static Device Nodes...
+         Starting [0;1;39mkmod-static-nodes.service[0m…eate List of Static Device Nodes...
+[    7.200884] systemd[1]: Starting modprobe@configfs.service - Load Kernel Module configfs...
+[    7.221833] systemd-journald[163]: Collecting audit messages is disabled.
+         Starting [0;1;39mmodprobe@configfs.service[0m - Load Kernel Module configfs...
+[    7.262945] systemd[1]: Starting modprobe@dm_mod.service - Load Kernel Module dm_mod...
+         Starting [0;1;39mmodprobe@dm_mod.service[0m - Load Kernel Module dm_mod...
+[    7.310900] systemd[1]: Starting modprobe@drm.service - Load Kernel Module drm...
+         Starting [0;1;39mmodprobe@drm.service[0m - Load Kernel Module drm...
+[    7.345988] systemd[1]: Starting modprobe@efi_pstore.service - Load Kernel Module efi_pstore...
+         Starting [0;1;39mmodprobe@efi_pstore.servi…[0m - Load Kernel Module efi_pstore...
+[    7.389910] systemd[1]: Starting modprobe@fuse.service - Load Kernel Module fuse...
+         Starting [0;1;39mmodprobe@fuse.service[0m - Load Kernel Module fuse...
+[    7.434034] systemd[1]: Starting modprobe@loop.service - Load Kernel Module loop...
+         Starting [0;1;39mmodprobe@loop.service[0m - Load Kernel Module loop...
+[    7.472895] systemd[1]: Starting systemd-fsck-root.service - File System Check on Root Device...
+         Starting [0;1;39msystemd-fsck-root.service[0m…File System Check on Root Device...
+[    7.508842] systemd[1]: Starting systemd-modules-load.service - Load Kernel Modules...
+         Starting [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules...
+[    7.556820] systemd[1]: systemd-pcrmachine.service - TPM2 PCR Machine ID Measurement was skipped because of an unmet condition check (ConditionSecurity=measured-uki).
+[    7.590168] systemd[1]: systemd-tpm2-setup-early.service - TPM2 SRK Setup (Early) was skipped because of an unmet condition check (ConditionSecurity=measured-uki).
+[    7.632931] systemd[1]: Starting systemd-udev-trigger.service - Coldplug All udev Devices...
+         Starting [0;1;39msystemd-udev-trigger.service[0m - Coldplug All udev Devices...
+[    7.691070] systemd[1]: Started systemd-journald.service - Journal Service.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-journald.service[0m - Journal Service.
+[[0;32m  OK  [0m] Mounted [0;1;39mdev-hugepages.mount[0m - Huge Pages File System.
+[[0;32m  OK  [0m] Mounted [0;1;39mdev-mqueue.mount[0m - POSIX Message Queue File System.
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-debug.mount[0m - Kernel Debug File System.
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-tracing.mount[0m - Kernel Trace File System.
+[[0;32m  OK  [0m] Finished [0;1;39mkmod-static-nodes.service[0m…Create List of Static Device Nodes.
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@configfs.service[0m - Load Kernel Module configfs.
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@dm_mod.service[0m - Load Kernel Module dm_mod.
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@drm.service[0m - Load Kernel Module drm.
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@efi_pstore.service[0m - Load Kernel Module efi_pstore.
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@fuse.service[0m - Load Kernel Module fuse.
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@loop.service[0m - Load Kernel Module loop.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-fsck-root.service[0m - File System Check on Root Device.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules.
+         Mounting [0;1;39msys-fs-fuse-connections.mount[0m - FUSE Control File System...
+         Mounting [0;1;39msys-kernel-config.mount[0m - Kernel Configuration File System...
+[[0;32m  OK  [0m] Started [0;1;39msystemd-fsckd.service[0m - Fi…stem Check Daemon to report status.
+         Starting [0;1;39msystemd-remount-fs.servic…[0munt Root and Kernel File Systems...
+         Starting [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables...
+[    8.276812] EXT4-fs (vda): re-mounted 8f40a6a7-43c6-40df-8fe1-000000000002 r/w.
+         Starting [0;1;39msystemd-tmpfiles-setup-de…[0m Device Nodes in /dev gracefully...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-udev-trigger.service[0m - Coldplug All udev Devices.
+[[0;32m  OK  [0m] Mounted [0;1;39msys-fs-fuse-connections.mount[0m - FUSE Control File System.
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-config.mount[0m - Kernel Configuration File System.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-remount-fs.servic…[0mmount Root and Kernel File Systems.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup-de…[0mic Device Nodes in /dev gracefully.
+         Starting [0;1;39msystemd-journal-flush.ser…[0msh Journal to Persistent Storage...
+         Starting [0;1;39msystemd-random-seed.service[0m - Load/Save OS Random Seed...
+         Starting [0;1;39msystemd-sysusers.service[0m - Create System Users...
+         Starting [0;1;39msystemd-udev-settle.servi…[0mo Complete Device Initialization...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-journal-flush.ser…[0mlush Journal to Persistent Storage.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-random-seed.service[0m - Load/Save OS Random Seed.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-sysusers.service[0m - Create System Users.
+         Starting [0;1;39msystemd-tmpfiles-setup-de…[0meate Static Device Nodes in /dev...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup-de…[0mCreate Static Device Nodes in /dev.
+[[0;32m  OK  [0m] Reached target [0;1;39mlocal-fs-pre.target[0m…Preparation for Local File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39mlocal-fs.target[0m - Local File Systems.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-sysext.socket[0m…tension Image Management (Varlink).
+[[0;32m  OK  [0m] Reached target [0;1;39msockets.target[0m - Socket Units.
+         Starting [0;1;39mldconfig.service[0m - Rebuild Dynamic Linker Cache...
+         Starting [0;1;39msystemd-binfmt.service[0m - Set Up Additional Binary Formats...
+         Starting [0;1;39msystemd-tmpfiles-setup.se…[0me Volatile Files and Directories...
+         Starting [0;1;39msystemd-udevd.service[0m - R…ager for Device Events and Files...
+         Mounting [0;1;39mproc-sys-fs-binfmt_misc.m…[0mcutable File Formats File System...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup.se…[0mate Volatile Files and Directories.
+         Starting [0;1;39msystemd-journal-catalog-u…ervice[0m - Rebuild Journal Catalog...
+         Starting [0;1;39msystemd-machine-id-commit…[0mt a transient machine-id on disk...
+         Starting [0;1;39msystemd-update-utmp.servi…[0mord System Boot/Shutdown in UTMP...
+[[0;32m  OK  [0m] Started [0;1;39msystemd-udevd.service[0m - Ru…anager for Device Events and Files.
+[[0;32m  OK  [0m] Mounted [0;1;39mproc-sys-fs-binfmt_misc.mo…[0mxecutable File Formats File System.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-journal-catalog-u….service[0m - Rebuild Journal Catalog.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-binfmt.service[0m - Set Up Additional Binary Formats.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-machine-id-commit…[0mmit a transient machine-id on disk.
+         Starting [0;1;39msystemd-networkd.service[0m - Network Configuration...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-update-utmp.servi…[0mecord System Boot/Shutdown in UTMP.
+[[0;32m  OK  [0m] Found device [0;1;39mdev-ttyS0.device[0m - /dev/ttyS0.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-networkd.service[0m - Network Configuration.
+[[0;32m  OK  [0m] Reached target [0;1;39mnetwork.target[0m - Network.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-rfkill.socket[0m…ll Switch Status /dev/rfkill Watch.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-udev-settle.servi…[0m To Complete Device Initialization.
+[[0;32m  OK  [0m] Finished [0;1;39mldconfig.service[0m - Rebuild Dynamic Linker Cache.
+         Starting [0;1;39msystemd-update-done.service[0m - Update is Completed...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-update-done.service[0m - Update is Completed.
+[[0;32m  OK  [0m] Reached target [0;1;39msysinit.target[0m - System Initialization.
+[[0;32m  OK  [0m] Started [0;1;39mapt-daily.timer[0m - Daily apt download activities.
+[[0;32m  OK  [0m] Started [0;1;39mapt-daily-upgrade.timer[0m - …y apt upgrade and clean activities.
+[[0;32m  OK  [0m] Started [0;1;39mdpkg-db-backup.timer[0m - Daily dpkg database backup timer.
+[[0;32m  OK  [0m] Started [0;1;39me2scrub_all.timer[0m - Period…Metadata Check for All Filesystems.
+[[0;32m  OK  [0m] Started [0;1;39mfstrim.timer[0m - Discard unused filesystem blocks once a week.
+[[0;32m  OK  [0m] Started [0;1;39mmotd-news.timer[0m - Message of the Day.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-tmpfiles-clean.tim…[0my Cleanup of Temporary Directories.
+[[0;32m  OK  [0m] Reached target [0;1;39mtimers.target[0m - Timer Units.
+[[0;32m  OK  [0m] Listening on [0;1;39mdbus.socket[0m - D-Bus System Message Bus Socket.
+[[0;32m  OK  [0m] Reached target [0;1;39mbasic.target[0m - Basic System.
+         Starting [0;1;39maccounts-daemon.service[0m - Accounts Service...
+         Starting [0;1;39mdbus.service[0m - D-Bus System Message Bus...
+         Starting [0;1;39me2scrub_reap.service[0m - Re…ne ext4 Metadata Check Snapshots...
+         Starting [0;1;39msystemd-logind.service[0m - User Login Management...
+         Starting [0;1;39msystemd-user-sessions.service[0m - Permit User Sessions...
+         Starting [0;1;39mudisks2.service[0m - Disk Manager...
+[[0;32m  OK  [0m] Started [0;1;39mdbus.service[0m - D-Bus System Message Bus.
+[[0;32m  OK  [0m] Finished [0;1;39me2scrub_reap.service[0m - Re…line ext4 Metadata Check Snapshots.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-user-sessions.service[0m - Permit User Sessions.
+[[0;32m  OK  [0m] Started [0;1;39mserial-getty@ttyS0.service[0m - Serial Getty on ttyS0.
+[[0;32m  OK  [0m] Reached target [0;1;39mgetty.target[0m - Login Prompts.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-logind.service[0m - User Login Management.
+[[0;32m  OK  [0m] Reached target [0;1;39mmulti-user.target[0m - Multi-User System.
+         Starting [0;1;39mpolkit.service[0m - Authorization Manager...
+         Starting [0;1;39msddm.service[0m - Simple Desktop Display Manager...
+[[0;32m  OK  [0m] Started [0;1;39msddm.service[0m - Simple Desktop Display Manager.
+[[0;32m  OK  [0m] Started [0;1;39mpolkit.service[0m - Authorization Manager.
+[[0;32m  OK  [0m] Started [0;1;39maccounts-daemon.service[0m - Accounts Service.
+[[0;32m  OK  [0m] Started [0;1;39mudisks2.service[0m - Disk Manager.
+[[0;32m  OK  [0m] Reached target [0;1;39mgraphical.target[0m - Graphical Interface.
+         Starting [0;1;39msystemd-update-utmp-runle…[0m- Record Runlevel Change in UTMP...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-update-utmp-runle…e[0m - Record Runlevel Change in UTMP.
+
+Ubuntu 24.04.5 LTS skrillex-ubuntu ttyS0
+
+skrillex-ubuntu login: root (automatic login)
+
+Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 6.8.0-151-generic x86_64)
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+This system has been minimized by removing packages and content that are
+not required on a system that users do not log into.
+
+To restore this content, you can run the 'unminimize' command.
+
+The programs included with the Ubuntu system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Ubuntu comes with ABSOLUTELY NO WARRANTY, to the extent permitted by
+applicable law.
+
+[?2004hroot@skrillex-ubuntu:~# stty -echo; printf '\nP1-PLASMA-BEGIN:%s\n' 'b5af3808a4c0ac07ccbd6fcb6bc8522b'; printf 'P1-PLASMA-PID1:%s:%s\n' 'b5af3808a4c0ac07ccbd6fcb6bc8522b' "$(cat /proc/1/comm)"; printf 'P1-PLASMA-KERNEL:%s:%s\n' 'b5af3808a4c0ac07ccbd6fcb6bc8522b' "$(uname -r)"; for n in $(seq 1 180); do if pgrep -u 1000 -x kwin_wayland >/dev/null && pgrep -u 1000 -x plasmashell >/dev/null && [ -S /run/user/1000/wayland-0 ] && /usr/sbin/runuser -u p1 -- env XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus systemctl --user is-active --quiet plasma-workspace-wayland.target; then break; fi; sleep 1; done; pgrep -u 1000 -x kwin_wayland >/dev/null && pgrep -u 1000 -x plasmashell >/dev/null && [ -S /run/user/1000/wayland-0 ] && systemctl is-active --quiet sddm; printf 'P1-PLASMA-SESSION:%s:%s\n' 'b5af3808a4c0ac07ccbd6fcb6bc8522b' "$?"; /usr/sbin/runuser -u p1 -- env XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus /usr/lib/qt5/bin/qdbus org.kde.KWin /KWin supportInformation > /tmp/p1-kwin-support.txt 2>&1; printf 'P1-PLASMA-SUPPORT:%s:%s\n' 'b5af3808a4c0ac07ccbd6fcb6bc8522b' "$?"; cat /tmp/p1-kwin-support.txt; /usr/sbin/runuser -u p1 -- env XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus systemctl --user show-environment | grep -E '^(DISPLAY|WAYLAND_DISPLAY|XDG_SESSION_TYPE|QT_QPA_PLATFORM)='; /usr/sbin/runuser -u p1 -- env XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus systemd-run --user --collect --unit=p1-dolphin /usr/bin/dolphin --new-window /home/p1; sleep 3; /usr/sbin/runuser -u p1 -- env XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus systemd-run --user --collect --unit=p1-konsole /usr/bin/konsole --nofork -e /bin/bash -c 'printf "P1-KONSOLE-LIVE:%s\n" "b5af3808a4c0ac07ccbd6fcb6bc8522b"; exec /bin/bash'; for n in $(seq 1 30); do if pgrep -u 1000 -x konsole >/dev/null && pgrep -u 1000 -x dolphin >/dev/null; then break; fi; sleep 1; done; sleep 8; pgrep -u 1000 -x konsole >/dev/null && pgrep -u 1000 -x dolphin >/dev/null; printf 'P1-PLASMA-APPS:%s:%s\n' 'b5af3808a4c0ac07ccbd6fcb6bc8522b' "$?"; printf 'P1-PLASMA-READY:%s\n' 'b5af3808a4c0ac07ccbd6fcb6bc8522b'
+[?2004l
+P1-PLASMA-BEGIN:b5af3808a4c0ac07ccbd6fcb6bc8522b
+P1-PLASMA-PID1:b5af3808a4c0ac07ccbd6fcb6bc8522b:systemd
+P1-PLASMA-KERNEL:b5af3808a4c0ac07ccbd6fcb6bc8522b:6.8.0-151-generic
+P1-PLASMA-SESSION:b5af3808a4c0ac07ccbd6fcb6bc8522b:0
+P1-PLASMA-SUPPORT:b5af3808a4c0ac07ccbd6fcb6bc8522b:0
+KWin Support Information:
+The following information should be used when requesting support on e.g. https://forum.kde.org.
+It provides information about the currently running instance, which options are used,
+what OpenGL driver and which effects are running.
+Please post the information provided underneath this introductory text to a paste bin service
+like https://paste.kde.org instead of pasting into support threads.
+
+==========================
+
+Version
+=======
+KWin version: 5.27.11
+Qt Version: 5.15.13
+Qt compile version: 5.15.13
+XCB compile version: 1.15
+
+Operation Mode: Xwayland
+
+Build Options
+=============
+KWIN_BUILD_DECORATIONS: yes
+KWIN_BUILD_TABBOX: yes
+KWIN_BUILD_ACTIVITIES: yes
+HAVE_X11_XCB: yes
+HAVE_EPOXY_GLX: yes
+
+X11
+===
+Vendor: The X.Org Foundation
+Vendor Release: 12302006
+Protocol Version/Revision: 11/0
+SHAPE: yes; Version: 0x11
+RANDR: yes; Version: 0x14
+DAMAGE: yes; Version: 0x11
+Composite: yes; Version: 0x4
+RENDER: yes; Version: 0xb
+XFIXES: yes; Version: 0x50
+SYNC: yes; Version: 0x31
+GLX: yes; Version: 0x0
+
+Decoration
+==========
+Plugin: org.kde.breeze
+Theme: 
+Plugin recommends border size: None
+onAllDesktopsAvailable: false
+alphaChannelSupported: true
+closeOnDoubleClickOnMenu: false
+decorationButtonsLeft: 0, 2
+decorationButtonsRight: 6, 3, 4, 5
+borderSize: 0
+gridUnit: 10
+font: Noto Sans,10,-1,0,50,0,0,0,0,0
+smallSpacing: 2
+largeSpacing: 10
+
+Output backend
+==============
+Name: DRM
+Active: true
+Atomic Mode Setting on GPU 0: false
+
+Cursor
+======
+themeName: breeze_cursors
+themeSize: 24
+
+Options
+=======
+focusPolicy: 0
+xwaylandCrashPolicy: 
+xwaylandMaxCrashCount: 3
+nextFocusPrefersMouse: false
+clickRaise: true
+autoRaise: false
+autoRaiseInterval: 0
+delayFocusInterval: 0
+shadeHover: false
+shadeHoverInterval: 250
+separateScreenFocus: false
+activeMouseScreen: true
+placement: 
+activationDesktopPolicy: 0
+focusPolicyIsReasonable: true
+borderSnapZone: 10
+windowSnapZone: 10
+centerSnapZone: 0
+snapOnlyWhenOverlapping: false
+rollOverDesktops: false
+focusStealingPreventionLevel: 1
+operationTitlebarDblClick: 5000
+operationMaxButtonLeftClick: 5000
+operationMaxButtonMiddleClick: 5015
+operationMaxButtonRightClick: 5014
+commandActiveTitlebar1: 0
+commandActiveTitlebar2: 28
+commandActiveTitlebar3: 2
+commandInactiveTitlebar1: 4
+commandInactiveTitlebar2: 28
+commandInactiveTitlebar3: 2
+commandWindow1: 7
+commandWindow2: 8
+commandWindow3: 8
+commandWindowWheel: 28
+commandAll1: 10
+commandAll2: 3
+commandAll3: 14
+keyCmdAllModKey: 16777250
+condensedTitle: false
+electricBorderMaximize: true
+electricBorderTiling: true
+electricBorderCornerRatio: 0.25
+borderlessMaximizedWindows: false
+killPingTimeout: 5000
+hideUtilityWindowsForInactive: true
+compositingMode: 1
+useCompositing: true
+hiddenPreviews: 1
+glSmoothScale: 2
+glStrictBinding: false
+glStrictBindingFollowsDriver: true
+glPreferBufferSwap: 101
+glPlatformInterface: 2
+windowsBlockCompositing: true
+latencyPolicy: 
+renderTimeEstimator: 
+allowTearing: true
+
+Screen Edges
+============
+desktopSwitching: false
+desktopSwitchingMovingClients: false
+cursorPushBackDistance: 1x1
+timeThreshold: 150
+reActivateThreshold: 350
+actionTopLeft: 0
+actionTop: 0
+actionTopRight: 0
+actionRight: 0
+actionBottomRight: 0
+actionBottom: 0
+actionBottomLeft: 0
+actionLeft: 0
+
+Screens
+=======
+Active screen follows mouse:  yes
+Number of Screens: 1
+
+Screen 0:
+---------
+Name: Virtual-1
+Enabled: 1
+Geometry: 0,0,1280x720
+Scale: 1
+Refresh Rate: 59974
+Adaptive Sync: incapable
+
+Compositing
+===========
+Compositing is active
+Compositing Type: OpenGL
+OpenGL vendor string: Mesa
+OpenGL renderer string: llvmpipe (LLVM 20.1.2, 256 bits)
+OpenGL version string: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+OpenGL platform interface: EGL
+OpenGL shading language version string: 4.50
+Driver: LLVMpipe
+GPU class: Unknown
+OpenGL version: 4.5
+GLSL version: 4.50
+Mesa version: 25.2.8
+Linux kernel version: 6.8
+Direct rendering: Requires strict binding: no
+GLSL shaders:  yes
+Texture NPOT support:  yes
+Virtual Machine:  no
+OpenGL 2 Shaders are used
+
+Loaded Effects:
+---------------
+colorpicker
+outputlocator
+screenshot
+screenedge
+zoom
+desktopgrid
+highlightwindow
+overview
+tileseditor
+windowview
+startupfeedback
+kscreen
+
+Currently Active Effects:
+-------------------------
+
+Effect Settings:
+----------------
+colorpicker:
+
+outputlocator:
+
+screenshot:
+
+screenedge:
+
+zoom:
+zoomFactor: 1.2
+mousePointer: 0
+mouseTracking: 0
+focusTrackingEnabled: false
+textCaretTrackingEnabled: false
+focusDelay: 350
+moveFactor: 20
+targetZoom: 1
+
+desktopgrid:
+activeView: 
+gridRows: 1
+gridColumns: 1
+animationDuration: 300
+layout: 1
+partialActivationFactor: 0
+gestureInProgress: false
+showAddRemove: true
+desktopNameAlignment: 0
+desktopLayoutMode: 0
+customLayoutRows: 2
+
+highlightwindow:
+
+overview:
+activeView: 
+animationDuration: 300
+layout: 1
+ignoreMinimized: false
+blurBackground: true
+partialActivationFactor: 0
+gestureInProgress: false
+searchText: 
+
+tileseditor:
+activeView: 
+animationDuration: 200
+
+windowview:
+activeView: 
+animationDuration: 300
+layout: 1
+ignoreMinimized: false
+mode: 70975519
+partialActivationFactor: 0
+gestureInProgress: false
+searchText: 
+
+startupfeedback:
+type: 1
+
+kscreen:
+
+
+Loaded Plugins:
+---------------
+kwin5_plugin_buttonrebinds
+kwin5_plugin_colord
+kwin5_plugin_krunner
+kwin5_plugin_nightcolor
+kwin5_plugin_screencast
+
+Available Plugins:
+------------------
+kwin5_plugin_buttonrebinds
+kwin5_plugin_colord
+kwin5_plugin_krunner
+kwin5_plugin_nightcolor
+kwin5_plugin_screencast
+
+[01;31m[KDISPLAY=[m[K:1
+[01;31m[KWAYLAND_DISPLAY=[m[Kwayland-0
+[01;31m[KXDG_SESSION_TYPE=[m[Kwayland
+Running as unit: p1-dolphin.service; invocation ID: 70fd698fb9d247bf941e98bedbd7499a
+Running as unit: p1-konsole.service; invocation ID: 53e551c32d3e446f9ad2aee9f3a097e1
+P1-PLASMA-APPS:b5af3808a4c0ac07ccbd6fcb6bc8522b:0
+P1-PLASMA-READY:b5af3808a4c0ac07ccbd6fcb6bc8522b
+[?2004hroot@skrillex-ubuntu:~# [?2004l
+P1-PLASMA-KEYBOARD:b5af3808a4c0ac07ccbd6fcb6bc8522b:1
+stat: cannot statx '/tmp/p1-keyboard-b5af3808a4c0ac07ccbd6fcb6bc8522b': No such file or directory
+total 0
+drwxr-xr-x  2 root root         80 Dec 18 06:37 by-path
+crw-rw----+ 1 root video  226,   0 Dec 18 06:37 card0
+crw-rw----+ 1 root render 226, 128 Dec 18 06:37 renderD128
+[0;4mSESSION[0m[0;4m [0m[0;4m UID[0m[0;4m [0m[0;4mUSER[0m[0;4m [0m[0;4mSEAT [0m[0;4m [0m[0;4mTTY  [0m[0;4m [0m[0;4mSTATE [0m[0;4m [0m[0;4mIDLE[0m[0;4m [0m[0;4mSINCE[0m
+      1    0 root [0;38;5;245m-    [0m ttyS0 active no   [0;38;5;245m-    [0m
+      3 1000 p1   seat0 tty1  active no   [0;38;5;245m-    [0m
+
+2 sessions listed.
+    PID COMMAND         COMMAND
+    384 systemd         /usr/lib/systemd/systemd --user
+    385 (sd-pam)        (sd-pam)
+    396 startplasma-way /usr/bin/startplasma-wayland
+    409 dbus-daemon     /usr/bin/dbus-daemon --session --address=systemd: --nofo
+    419 kwin_wayland_wr /usr/bin/kwin_wayland_wrapper --xwayland
+    421 kwin_wayland    /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 
+    449 Xwayland        /usr/bin/Xwayland :1 -auth /run/user/1000/xauth_CuCaxm -
+    470 kded5           /usr/bin/kded5
+    471 ksmserver       /usr/bin/ksmserver
+    489 plasmashell     /usr/bin/plasmashell --no-respawn
+    534 kactivitymanage /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd
+    536 gmenudbusmenupr /usr/bin/gmenudbusmenuproxy
+    538 xembedsniproxy  /usr/bin/xembedsniproxy
+    606 kaccess         /usr/bin/kaccess
+    630 dolphin         /usr/bin/dolphin --new-window /home/p1
+    646 konsole         /usr/bin/konsole --nofork -e /bin/bash -c printf "P1-KON
+    671 kioslave5       /lib/x86_64-linux-gnu/libexec/kf5/kioslave5 /usr/lib/x86
+    676 kioslave5       /lib/x86_64-linux-gnu/libexec/kf5/kioslave5 /usr/lib/x86
+    691 kioslave5       /lib/x86_64-linux-gnu/libexec/kf5/kioslave5 /usr/lib/x86
+    693 kioslave5       /lib/x86_64-linux-gnu/libexec/kf5/kioslave5 /usr/lib/x86
+    697 bash            /bin/bash
+    707 polkit-kde-auth /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authenticat
+    716 krunner         /usr/bin/krunner
+Module                  Size  Used by
+kvm_intel             487424  0
+kvm                  1404928  1 kvm_intel
+irqbypass              12288  1 kvm
+crct10dif_pclmul       12288  1
+crc32_pclmul           12288  0
+polyval_clmulni        12288  0
+polyval_generic        12288  1 polyval_clmulni
+ghash_clmulni_intel    16384  0
+sha256_ssse3           32768  0
+input_leds             12288  0
+sha1_ssse3             32768  0
+aesni_intel           356352  0
+virtio_gpu            102400  3
+crypto_simd            16384  1 aesni_intel
+virtio_input           16384  0
+virtio_dma_buf         12288  1 virtio_gpu
+cryptd                 24576  2 crypto_simd,ghash_clmulni_intel
+binfmt_misc            24576  1
+sch_fq_codel           24576  2
+efi_pstore             12288  0
+nfnetlink              20480  2
+dmi_sysfs              24576  0
+ip_tables              32768  0
+x_tables               65536  1 ip_tables
+autofs4                57344  2
+               total        used        free      shared  buff/cache   available
+Mem:            1968         746         979          43         424        1221
+Swap:              0           0           0
+[0;4mUNIT[0m[0;4m [0m[0;4mLOAD[0m[0;4m [0m[0;4mACTIVE[0m[0;4m [0m[0;4mSUB[0m[0;4m [0m[0;4mDESCRIPTION[0m
+
+0 loaded units listed.
+Dec 18 06:37:05 skrillex-ubuntu systemd[1]: Starting sddm.service - Simple Desktop Display Manager...
+Dec 18 06:37:05 skrillex-ubuntu systemd[1]: Started sddm.service - Simple Desktop Display Manager.
+Dec 18 06:37:06 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mInitializing...[0m
+Dec 18 06:37:06 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mStarting...[0m
+Dec 18 06:37:06 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mLogind interface found[0m
+Dec 18 06:37:06 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mAdding new display...[0m
+Dec 18 06:37:06 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mLoaded empty theme configuration[0m
+Dec 18 06:37:06 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mXauthority path: "/run/sddm/xauth_pvMVjt"[0m
+Dec 18 06:37:06 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mUsing VT 2[0m
+Dec 18 06:37:06 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mDisplay server starting...[0m
+Dec 18 06:37:06 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mWriting cookie to "/run/sddm/xauth_pvMVjt"[0m
+Dec 18 06:37:06 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mRunning: /usr/bin/X -nolisten tcp -background none -seat seat0 vt2 -auth /run/sddm/xauth_pvMVjt -noreset -displayfd 16[0m
+Dec 18 06:37:11 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mSetting default cursor[0m
+Dec 18 06:37:11 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mRunning display setup script  "/usr/share/sddm/scripts/Xsetup"[0m
+Dec 18 06:37:11 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mDisplay server started.[0m
+Dec 18 06:37:11 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mReading from "/usr/local/share/wayland-sessions/plasmawayland.desktop"[0m
+Dec 18 06:37:11 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mReading from "/usr/share/wayland-sessions/plasmawayland.desktop"[0m
+Dec 18 06:37:11 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mSession "/usr/share/wayland-sessions/plasmawayland.desktop" selected, command: "/usr/lib/x86_64-linux-gnu/libexec/plasma-dbus-run-session-if-needed /usr/bin/startplasma-wayland" for VT 1[0m
+Dec 18 06:37:11 skrillex-ubuntu sddm-helper[379]: [0;38;5;245m[0;1;31m[0;38;5;245m[PAM] Starting...[0m
+Dec 18 06:37:11 skrillex-ubuntu sddm-helper[379]: [0;38;5;245m[0;1;31m[0;38;5;245m[PAM] Authenticating...[0m
+Dec 18 06:37:11 skrillex-ubuntu sddm-helper[379]: [0;38;5;245m[0;1;31m[0;38;5;245m[PAM] returning.[0m
+Dec 18 06:37:11 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mAuthentication for user  "p1"  successful[0m
+Dec 18 06:37:11 skrillex-ubuntu sddm-helper[379]: pam_unix(sddm-autologin:session): session opened for user p1(uid=1000) by p1(uid=0)
+Dec 18 06:37:12 skrillex-ubuntu sddm-helper[379]: Starting Wayland user session: "/etc/sddm/wayland-session" "/usr/lib/x86_64-linux-gnu/libexec/plasma-dbus-run-session-if-needed /usr/bin/startplasma-wayland"
+Dec 18 06:37:12 skrillex-ubuntu sddm[291]: [0;38;5;245m[0;1;31m[0;38;5;245mSession started true[0m
+Dec 18 06:37:19 skrillex-ubuntu kwin_wayland_wrapper[449]: XWAYLAND: Disabling GLAMOR support
+Dec 18 06:37:19 skrillex-ubuntu kwin_wayland_wrapper[449]: EGL setup failed, disabling glamor
+Dec 18 06:37:19 skrillex-ubuntu kwin_wayland_wrapper[449]: Failed to initialize glamor, falling back to sw
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: The XKEYBOARD keymap compiler (xkbcomp) reports:
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86CameraAccessEnable
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86CameraAccessDisable
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86CameraAccessToggle
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86NextElement
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86PreviousElement
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86AutopilotEngageToggle
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86MarkWaypoint
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86Sos
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86NavChart
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86FishingChart
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86SingleRangeRadar
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86DualRangeRadar
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86RadarOverlay
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86TraditionalSonar
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86ClearvuSonar
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86SidevuSonar
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: > Warning:          Could not resolve keysym XF86NavInfo
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[457]: Errors from xkbcomp are not fatal to the X server
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: The XKEYBOARD keymap compiler (xkbcomp) reports:
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Unsupported maximum keycode 708, clipping.
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: >                   X11 cannot support keycodes above 255.
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86CameraAccessEnable
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86CameraAccessDisable
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86CameraAccessToggle
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86NextElement
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86PreviousElement
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86AutopilotEngageToggle
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86MarkWaypoint
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86Sos
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86NavChart
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86FishingChart
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86SingleRangeRadar
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86DualRangeRadar
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86RadarOverlay
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86TraditionalSonar
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86ClearvuSonar
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86SidevuSonar
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: > Warning:          Could not resolve keysym XF86NavInfo
+Dec 18 06:37:20 skrillex-ubuntu kwin_wayland_wrapper[459]: Errors from xkbcomp are not fatal to the X server
+Dec 18 06:37:20 skrillex-ubuntu ksplashqml[424]: libEGL warning: egl: failed to create dri2 screen
+Dec 18 06:37:20 skrillex-ubuntu ksplashqml[424]: libEGL warning: egl: failed to create dri2 screen
+Dec 18 06:37:20 skrillex-ubuntu kcminit_startup[425]: Initializing  "/usr/lib/x86_64-linux-gnu/qt5/plugins/plasma/kcms/systemsettings/kcm_mouse.so"
+Dec 18 06:37:20 skrillex-ubuntu kcminit_startup[425]: Initializing  "/usr/lib/x86_64-linux-gnu/qt5/plugins/plasma/kcms/systemsettings/kcm_fonts.so"
+Dec 18 06:37:20 skrillex-ubuntu systemd[384]: Started plasma-kcminit.service - KDE Config Module Initialization.
+Dec 18 06:37:20 skrillex-ubuntu systemd[384]: Starting plasma-kded.service - KDE Daemon...
+Dec 18 06:37:20 skrillex-ubuntu systemd[384]: Starting plasma-ksmserver.service - KDE Session Management Server...
+Dec 18 06:37:22 skrillex-ubuntu kded5[470]: libEGL warning: egl: failed to create dri2 screen
+Dec 18 06:37:22 skrillex-ubuntu dbus-daemon[409]: [session uid=1000 pid=409] Successfully activated service 'org.kde.KSplash'
+Dec 18 06:37:22 skrillex-ubuntu kded5[470]: libEGL warning: egl: failed to create dri2 screen
+Dec 18 06:37:23 skrillex-ubuntu ksmserver[471]: Qt: Session management error: networkIdsList argument is NULL
+Dec 18 06:37:23 skrillex-ubuntu systemd[384]: Started plasma-ksmserver.service - KDE Session Management Server.
+Dec 18 06:37:23 skrillex-ubuntu systemd[384]: Starting plasma-plasmashell.service - KDE Plasma Workspace...
+Dec 18 06:37:23 skrillex-ubuntu systemd[384]: Started plasma-kded.service - KDE Daemon.
+Dec 18 06:37:23 skrillex-ubuntu systemd[384]: Starting plasma-kcminit-phase1.service - KDE Configuration Module Initialization (Phase 1)...
+Dec 18 06:37:24 skrillex-ubuntu kcminit_startup[425]: Initializing  "/usr/lib/x86_64-linux-gnu/qt5/plugins/plasma/kcms/systemsettings/kcm_touchpad.so"
+Dec 18 06:37:24 skrillex-ubuntu systemd[384]: Finished plasma-kcminit-phase1.service - KDE Configuration Module Initialization (Phase 1).
+Dec 18 06:37:24 skrillex-ubuntu kded5[470]: System timezone has been changed, new timezone is "Etc/UTC"
+Dec 18 06:37:25 skrillex-ubuntu plasmashell[489]: libEGL warning: egl: failed to create dri2 screen
+Dec 18 06:37:25 skrillex-ubuntu plasmashell[489]: libEGL warning: egl: failed to create dri2 screen
+Dec 18 06:37:27 skrillex-ubuntu dbus-daemon[409]: [session uid=1000 pid=409] Activating via systemd: service name='org.kde.ActivityManager' unit='plasma-kactivitymanagerd.service' requested by ':1.10' (uid=1000 pid=489 comm="/usr/bin/plasmashell --no-respawn" label="unconfined")
+Dec 18 06:37:27 skrillex-ubuntu systemd[384]: Starting plasma-kactivitymanagerd.service - KActivityManager Activity manager Service...
+Dec 18 06:37:27 skrillex-ubuntu plasmashell[489]: Checking screens: available: (QScreen(0x649eaac22a90, name="Virtual-1")) redundant: QHash() fake: QSet() all: (QScreen(0x649eaac22a90, name="Virtual-1"))
+Dec 18 06:37:27 skrillex-ubuntu systemd[384]: Started plasma-plasmashell.service - KDE Plasma Workspace.
+Dec 18 06:37:27 skrillex-ubuntu systemd[384]: Reached target plasma-core.target - KDE Plasma Workspace Core.
+Dec 18 06:37:27 skrillex-ubuntu systemd[384]: Started plasma-gmenudbusmenuproxy.service - Proxies GTK DBus menus to a Plasma readable format.
+Dec 18 06:37:27 skrillex-ubuntu systemd[384]: Starting plasma-polkit-agent.service - KDE PolicyKit Authentication Agent...
+Dec 18 06:37:27 skrillex-ubuntu systemd[384]: Started plasma-xembedsniproxy.service - Handle legacy xembed system tray icons.
+Dec 18 06:37:28 skrillex-ubuntu plasmashell[489]: Aborting shell load: The activity manager daemon (kactivitymanagerd) is not running.
+Dec 18 06:37:28 skrillex-ubuntu plasmashell[489]: If this Plasma has been installed into a custom prefix, verify that its D-Bus services dir is known to the system for the daemon to be activatable.
+Dec 18 06:37:29 skrillex-ubuntu dbus-daemon[409]: [session uid=1000 pid=409] Successfully activated service 'org.kde.ActivityManager'
+Dec 18 06:37:29 skrillex-ubuntu plasmashell[489]: Aborting shell load: The activity manager daemon (kactivitymanagerd) is not running.
+Dec 18 06:37:29 skrillex-ubuntu plasmashell[489]: If this Plasma has been installed into a custom prefix, verify that its D-Bus services dir is known to the system for the daemon to be activatable.
+Dec 18 06:37:29 skrillex-ubuntu systemd[384]: Started plasma-kactivitymanagerd.service - KActivityManager Activity manager Service.
+Dec 18 06:37:31 skrillex-ubuntu plasmashell[489]: kf.plasma.quick: Applet preload policy set to 1
+Dec 18 06:37:32 skrillex-ubuntu systemd[384]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185mplasma-polkit-agent.service: start operation timed out. Terminating.[0m
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185mplasma-polkit-agent.service: Failed with result 'timeout'.[0m
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: [0;1;31m[0;1;39m[0;1;31mFailed to start plasma-polkit-agent.service - KDE PolicyKit Authentication Agent.[0m
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: Reached target plasma-workspace.target - KDE Plasma Workspace.
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: Reached target graphical-session.target - Current graphical user session.
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: Reached target plasma-workspace-wayland.target.
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: Starting app-kaccess@autostart.service - Accessibility...
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: Starting app-klipper@autostart.service - Klipper...
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: Starting app-xdg\x2duser\x2ddirs@autostart.service - User folders update...
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: Starting plasma-ksplash-ready.service - KSplash "ready" Stage...
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: Starting plasma-restoresession.service - KDE Session Restoration...
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: plasma-polkit-agent.service: Scheduled restart job, restart counter is at 1.
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: Starting plasma-polkit-agent.service - KDE PolicyKit Authentication Agent...
+Dec 18 06:37:33 skrillex-ubuntu kwin_wayland_wrapper[421]: QMetaProperty::read: Unable to handle unregistered datatype 'XwaylandCrashPolicy' for property 'KWin::Options::xwaylandCrashPolicy'
+Dec 18 06:37:33 skrillex-ubuntu kwin_wayland_wrapper[421]: QMetaProperty::read: Unable to handle unregistered datatype 'PlacementPolicy' for property 'KWin::Options::placement'
+Dec 18 06:37:33 skrillex-ubuntu kwin_wayland_wrapper[421]: QMetaProperty::read: Unable to handle unregistered datatype 'LatencyPolicy' for property 'KWin::Options::latencyPolicy'
+Dec 18 06:37:33 skrillex-ubuntu kwin_wayland_wrapper[421]: QMetaProperty::read: Unable to handle unregistered datatype 'RenderTimeEstimator' for property 'KWin::Options::renderTimeEstimator'
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: Started app-kaccess@autostart.service - Accessibility.
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: Started app-xdg\x2duser\x2ddirs@autostart.service - User folders update.
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: app-klipper@autostart.service: Skipped due to 'exec-condition'.
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: Condition check resulted in app-klipper@autostart.service - Klipper being skipped.
+Dec 18 06:37:33 skrillex-ubuntu systemd[384]: Reached target xdg-desktop-autostart.target - Startup of XDG autostart applications.
+Dec 18 06:37:34 skrillex-ubuntu systemd[384]: Finished plasma-restoresession.service - KDE Session Restoration.
+Dec 18 06:37:34 skrillex-ubuntu kaccess[606]: Xlib XKB extension major= 1  minor= 0
+Dec 18 06:37:36 skrillex-ubuntu systemd[384]: Started p1-dolphin.service - /usr/bin/dolphin --new-window /home/p1.
+Dec 18 06:37:37 skrillex-ubuntu kaccess[606]: X server XKB extension major= 1  minor= 0
+Dec 18 06:37:38 skrillex-ubuntu plasmashell[489]: kf.service.services: KServiceTypeTrader: serviceType "ThumbCreator" not found
+Dec 18 06:37:38 skrillex-ubuntu systemd[384]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185mplasma-polkit-agent.service: start operation timed out. Terminating.[0m
+Dec 18 06:37:38 skrillex-ubuntu kded5[470]: QDBusAbstractAdaptor: Cannot relay signal KDEDModule::moduleDeleted(KDEDModule*): Pointers are not supported: KDEDModule*
+Dec 18 06:37:38 skrillex-ubuntu kded5[470]: QDBusAbstractAdaptor: Cannot relay signal KDEDModule::moduleDeleted(KDEDModule*): Pointers are not supported: KDEDModule*
+Dec 18 06:37:38 skrillex-ubuntu systemd[384]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185mplasma-polkit-agent.service: Failed with result 'timeout'.[0m
+Dec 18 06:37:38 skrillex-ubuntu systemd[384]: [0;1;31m[0;1;39m[0;1;31mFailed to start plasma-polkit-agent.service - KDE PolicyKit Authentication Agent.[0m
+Dec 18 06:37:38 skrillex-ubuntu dolphin[630]: libEGL warning: egl: failed to create dri2 screen
+Dec 18 06:37:38 skrillex-ubuntu plasmashell[489]: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/kirigami.2/templates/InlineMessage.qml:265:13: QML SelectableLabel: Binding loop detected for property "implicitWidth"
+Dec 18 06:37:38 skrillex-ubuntu dolphin[630]: libEGL warning: egl: failed to create dri2 screen
+Dec 18 06:37:38 skrillex-ubuntu systemd[384]: plasma-polkit-agent.service: Scheduled restart job, restart counter is at 2.
+Dec 18 06:37:38 skrillex-ubuntu systemd[384]: Starting plasma-polkit-agent.service - KDE PolicyKit Authentication Agent...
+Dec 18 06:37:38 skrillex-ubuntu plasmashell[489]: qt.qpa.wayland: Wayland does not support QWindow::requestActivate()
+Dec 18 06:37:38 skrillex-ubuntu plasmashell[489]: qt.qpa.wayland: Wayland does not support QWindow::requestActivate()
+Dec 18 06:37:39 skrillex-ubuntu plasmashell[489]: qt.qpa.wayland: Wayland does not support QWindow::requestActivate()
+Dec 18 06:37:39 skrillex-ubuntu plasmashell[489]: qt.qpa.wayland: Wayland does not support QWindow::requestActivate()
+Dec 18 06:37:39 skrillex-ubuntu plasmashell[489]: qt.qpa.wayland: Wayland does not support QWindow::requestActivate()
+Dec 18 06:37:39 skrillex-ubuntu systemd[384]: Started p1-konsole.service - /usr/bin/konsole --nofork -e /bin/bash -c "printf \"P1-KONSOLE-LIVE:%s\\n\" \"b5af3808a4c0ac07ccbd6fcb6bc8522b\"; exec /bin/bash".
+Dec 18 06:37:41 skrillex-ubuntu plasmashell[489]: Trying to use rootObject before initialization is completed, whilst using setInitializationDelayed. Forcing completion
+Dec 18 06:37:41 skrillex-ubuntu plasmashell[489]: org.kde.plasma.kicker: Entry is not valid "org.kde.discover.desktop" QSharedPointer(0x649eaef26180)
+Dec 18 06:37:41 skrillex-ubuntu plasmashell[489]: org.kde.plasma.kicker: Entry is not valid "systemsettings.desktop" QSharedPointer(0x649eaef26c30)
+Dec 18 06:37:41 skrillex-ubuntu plasmashell[489]: org.kde.plasma.kicker: Entry is not valid "org.kde.plasma-systemmonitor.desktop" QSharedPointer(0x649eaef26e60)
+Dec 18 06:37:41 skrillex-ubuntu plasmashell[489]: org.kde.plasma.kicker: Entry is not valid "org.kde.kontact.desktop" QSharedPointer(0x649eaef263b0)
+Dec 18 06:37:42 skrillex-ubuntu dolphin[630]: kf.service.services: KServiceTypeTrader: serviceType "ThumbCreator" not found
+Dec 18 06:37:42 skrillex-ubuntu dolphin[630]: QDBusConnection: name 'org.freedesktop.UPower' had owner '' but we thought it was ':1.20'
+Dec 18 06:37:43 skrillex-ubuntu konsole[646]: libEGL warning: egl: failed to create dri2 screen
+Dec 18 06:37:43 skrillex-ubuntu konsole[646]: libEGL warning: egl: failed to create dri2 screen
+Dec 18 06:37:43 skrillex-ubuntu systemd[384]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185mplasma-polkit-agent.service: start operation timed out. Terminating.[0m
+Dec 18 06:37:43 skrillex-ubuntu systemd[384]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185mplasma-polkit-agent.service: Failed with result 'timeout'.[0m
+Dec 18 06:37:43 skrillex-ubuntu systemd[384]: [0;1;31m[0;1;39m[0;1;31mFailed to start plasma-polkit-agent.service - KDE PolicyKit Authentication Agent.[0m
+Dec 18 06:37:44 skrillex-ubuntu systemd[384]: plasma-polkit-agent.service: Scheduled restart job, restart counter is at 3.
+Dec 18 06:37:44 skrillex-ubuntu systemd[384]: Starting plasma-polkit-agent.service - KDE PolicyKit Authentication Agent...
+Dec 18 06:37:44 skrillex-ubuntu plasmashell[489]: kde.plasmashell: Activity added twice "779611cf-be02-48ae-823f-ad9ba540d2b4"
+Dec 18 06:37:45 skrillex-ubuntu plasmashell[489]: qt.qpa.wayland: Wayland does not support QWindow::requestActivate()
+Dec 18 06:37:45 skrillex-ubuntu systemd[384]: Finished plasma-ksplash-ready.service - KSplash "ready" Stage.
+Dec 18 06:37:46 skrillex-ubuntu plasmashell[489]: org.kde.plasma.kicker: Entry is not valid "org.kde.discover.desktop" QSharedPointer(0x649eaef4e670)
+Dec 18 06:37:46 skrillex-ubuntu plasmashell[489]: org.kde.plasma.kicker: Entry is not valid "systemsettings.desktop" QSharedPointer(0x649eaef4e5d0)
+Dec 18 06:37:46 skrillex-ubuntu plasmashell[489]: org.kde.plasma.kicker: Entry is not valid "org.kde.plasma-systemmonitor.desktop" QSharedPointer(0x649eaef4e620)
+Dec 18 06:37:46 skrillex-ubuntu plasmashell[489]: org.kde.plasma.kicker: Entry is not valid "org.kde.kontact.desktop" QSharedPointer(0x649eaebb9070)
+Dec 18 06:37:46 skrillex-ubuntu plasmashell[489]: org.kde.plasma.kicker: Entry is not valid "org.kde.discover.desktop" QSharedPointer(0x649eaf255460)
+Dec 18 06:37:46 skrillex-ubuntu plasmashell[489]: org.kde.plasma.kicker: Entry is not valid "systemsettings.desktop" QSharedPointer(0x649eaec00fc0)
+Dec 18 06:37:46 skrillex-ubuntu plasmashell[489]: org.kde.plasma.kicker: Entry is not valid "org.kde.plasma-systemmonitor.desktop" QSharedPointer(0x649eaec01040)
+Dec 18 06:37:46 skrillex-ubuntu plasmashell[489]: org.kde.plasma.kicker: Entry is not valid "org.kde.kontact.desktop" QSharedPointer(0x649eaf3d05a0)
+Dec 18 06:37:48 skrillex-ubuntu systemd[384]: Finished plasma-ksplash.service - Splash screen shown during boot.
+Dec 18 06:37:48 skrillex-ubuntu systemd[384]: plasma-ksplash.service: Consumed 3.460s CPU time.
+Dec 18 06:37:48 skrillex-ubuntu plasmashell[489]: org.kde.klipper: Failed to load history resource. Clipboard history cannot be read. :  History file does not exist
+Dec 18 06:37:48 skrillex-ubuntu polkit-kde-authentication-agent-1[681]: libEGL warning: egl: failed to create dri2 screen
+Dec 18 06:37:49 skrillex-ubuntu systemd[384]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185mplasma-polkit-agent.service: start operation timed out. Terminating.[0m
+Dec 18 06:37:49 skrillex-ubuntu systemd[384]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185mplasma-polkit-agent.service: Failed with result 'timeout'.[0m
+Dec 18 06:37:49 skrillex-ubuntu systemd[384]: [0;1;31m[0;1;39m[0;1;31mFailed to start plasma-polkit-agent.service - KDE PolicyKit Authentication Agent.[0m
+Dec 18 06:37:49 skrillex-ubuntu systemd[384]: plasma-polkit-agent.service: Scheduled restart job, restart counter is at 4.
+Dec 18 06:37:49 skrillex-ubuntu systemd[384]: Starting plasma-polkit-agent.service - KDE PolicyKit Authentication Agent...
+Dec 18 06:37:49 skrillex-ubuntu plasmashell[489]: Cyclic dependency detected between "file:///usr/share/plasma/plasmoids/org.kde.plasma.notifications/contents/ui/global/Globals.qml" and "file:///usr/share/plasma/plasmoids/org.kde.plasma.notifications/contents/ui/NotificationHeader.qml"
+Dec 18 06:37:49 skrillex-ubuntu plasmashell[489]: Cyclic dependency detected between "file:///usr/share/plasma/plasmoids/org.kde.plasma.notifications/contents/ui/global/Globals.qml" and "file:///usr/share/plasma/plasmoids/org.kde.plasma.notifications/contents/ui/ThumbnailStrip.qml"
+Dec 18 06:37:50 skrillex-ubuntu plasmashell[489]: file:///usr/share/plasma/plasmoids/org.kde.plasma.notifications/contents/ui/global/PulseAudio.qml:9:1: module "org.kde.plasma.private.volume" is not installed
+Dec 18 06:37:50 skrillex-ubuntu plasmashell[489]: kf.plasma.quick: QJsonValue(string, "Keyboard Layout")
+Dec 18 06:37:50 skrillex-ubuntu plasmashell[489]: kf.plasma.quick: QJsonValue(array, QJsonArray(["file:///usr/share/plasma/plasmoids/org.kde.plasma.keyboardlayout/contents/ui/main.qml:7:1: module \"Qt.labs.platform\" is not installed"]))
+Dec 18 06:37:50 skrillex-ubuntu plasmashell[489]: Qt Quick Layouts: Detected recursive rearrange. Aborting after two iterations.
+Dec 18 06:37:50 skrillex-ubuntu polkit-kde-authentication-agent-1[707]: libEGL warning: egl: failed to create dri2 screen
+Dec 18 06:37:50 skrillex-ubuntu polkit-kde-authentication-agent-1[707]: libEGL warning: egl: failed to create dri2 screen
+Dec 18 06:37:51 skrillex-ubuntu systemd[384]: Started plasma-polkit-agent.service - KDE PolicyKit Authentication Agent.
+Dec 18 06:37:51 skrillex-ubuntu polkit-kde-authentication-agent-1[707]: KXMessages used on non-X11 platform! This is an application bug.
+Dec 18 06:37:51 skrillex-ubuntu polkit-kde-authentication-agent-1[707]: New PolkitAgentListener  0x5d30954b4290
+Dec 18 06:37:51 skrillex-ubuntu polkit-kde-authentication-agent-1[707]: Adding new listener  PolkitQt1::Agent::Listener(0x5d30954b2b60) for  0x5d30954b4290
+Dec 18 06:37:51 skrillex-ubuntu polkit-kde-authentication-agent-1[707]: Listener online
+Dec 18 06:37:51 skrillex-ubuntu polkit-kde-authentication-agent-1[707]: Authentication agent result: true
+Dec 18 06:37:53 skrillex-ubuntu dbus-daemon[409]: [session uid=1000 pid=409] Activating via systemd: service name='org.kde.krunner' unit='plasma-krunner.service' requested by ':1.10' (uid=1000 pid=489 comm="/usr/bin/plasmashell --no-respawn" label="unconfined")
+Dec 18 06:37:53 skrillex-ubuntu systemd[384]: Starting plasma-krunner.service - KRunner...
+Dec 18 06:37:53 skrillex-ubuntu plasmashell[691]: QObject::connect: No such slot DesktopProtocol::_k_slotRedirection(KIO::Job *, QUrl)
+Dec 18 06:37:55 skrillex-ubuntu krunner[716]: libEGL warning: egl: failed to create dri2 screen
+Dec 18 06:37:55 skrillex-ubuntu krunner[716]: libEGL warning: egl: failed to create dri2 screen
+Dec 18 06:37:55 skrillex-ubuntu dbus-daemon[409]: [session uid=1000 pid=409] Successfully activated service 'org.kde.krunner'
+Dec 18 06:37:55 skrillex-ubuntu systemd[384]: Started plasma-krunner.service - KRunner.
+Dec 18 06:37:55 skrillex-ubuntu plasmashell[489]: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+Dec 18 06:37:55 skrillex-ubuntu plasmashell[489]: kf5idletime_wayland: This plugin does not support polling idle time
+Dec 18 06:37:55 skrillex-ubuntu plasmashell[489]: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+Dec 18 06:37:56 skrillex-ubuntu plasmashell[489]: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+[0;1;32m●[0m p1-konsole.service - /usr/bin/konsole --nofork -e /bin/bash -c "printf \"P1-KONSOLE-LIVE:%s\\n\" \"b5af3808a4c0ac07ccbd6fcb6bc8522b\"; exec /bin/bash"
+     Loaded: loaded (]8;;file://skrillex-ubuntu/run/user/1000/systemd/transient/p1-konsole.service/run/user/1000/systemd/transient/p1-konsole.service]8;;; transient[0;1;32m[0m)
+  Transient: yes
+     Active: [0;1;32mactive (running)[0m since Fri 2026-12-18 06:37:39 UTC; 22s ago
+   Main PID: 646 (konsole)
+      Tasks: 6 (limit: 2328)
+     Memory: 28.2M (peak: 35.7M)
+        CPU: 1.729s
+     CGroup: /user.slice/user-1000.slice/user@1000.service/app.slice/p1-konsole.service
+             ├─[0;38;5;245m646 /usr/bin/konsole --nofork -e /bin/bash -c "printf \"P1-KONSO…[0m
+             └─[0;38;5;245m697 /bin/bash[0m
+
+Dec 18 06:37:39 skrillex-ubuntu systemd[384]: Started p1-konsole.service - /…h".
+Dec 18 06:37:43 skrillex-ubuntu konsole[646]: libEGL warning: egl: failed to…een
+Dec 18 06:37:43 skrillex-ubuntu konsole[646]: libEGL warning: egl: failed to…een
+
+[0;1;32m●[0m p1-dolphin.service - /usr/bin/dolphin --new-window /home/p1
+     Loaded: loaded (]8;;file://skrillex-ubuntu/run/user/1000/systemd/transient/p1-dolphin.service/run/user/1000/systemd/transient/p1-dolphin.service]8;;; transient[0;1;32m[0m)
+  Transient: yes
+     Active: [0;1;32mactive (running)[0m since Fri 2026-12-18 06:37:36 UTC; 26s ago
+   Main PID: 630 (dolphin)
+      Tasks: 14 (limit: 2328)
+     Memory: 54.1M (peak: 54.4M)
+        CPU: 2.586s
+     CGroup: /user.slice/user-1000.slice/user@1000.service/app.slice/p1-dolphin.service
+             ├─[0;38;5;245m630 /usr/bin/dolphin --new-window /home/p1[0m
+             ├─[0;38;5;245m671 /lib/x86_64-linux-gnu/libexec/kf5/kioslave5 /usr/lib/x86_64-…[0m
+             └─[0;38;5;245m676 /lib/x86_64-linux-gnu/libexec/kf5/kioslave5 /usr/lib/x86_64-…[0m
+
+Dec 18 06:37:36 skrillex-ubuntu systemd[384]: Started p1-dolphin.service - /…p1.
+Dec 18 06:37:38 skrillex-ubuntu dolphin[630]: libEGL warning: egl: failed to…een
+Dec 18 06:37:38 skrillex-ubuntu dolphin[630]: libEGL warning: egl: failed to…een
+Dec 18 06:37:42 skrillex-ubuntu dolphin[630]: kf.service.services: KServiceT…und
+Dec 18 06:37:42 skrillex-ubuntu dolphin[630]: QDBusConnection: name 'org.fre…20'
+Hint: Some lines were ellipsized, use -l to show in full.
+P1-PLASMA-END:b5af3808a4c0ac07ccbd6fcb6bc8522b
+[?2004hroot@skrillex-ubuntu:~# 

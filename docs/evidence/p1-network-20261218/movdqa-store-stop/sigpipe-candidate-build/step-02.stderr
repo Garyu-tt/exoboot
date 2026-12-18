@@ -1,0 +1,2 @@
+Previous HEAD position was 0661590 x64: execute transactional memory NOT used by original OpenSSL
+HEAD is now at 76261bf Contain native libslirp SIGPIPE without changing caller signal dispositions

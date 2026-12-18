@@ -1,0 +1,125 @@
+{"utc": "2026-12-18T06:50:32.420642+00:00", "received": {"QMP": {"version": {"qemu": {"micro": 13, "minor": 0, "major": 10}, "package": "Debian 1:10.0.13+ds-0+deb13u1"}, "capabilities": ["oob"]}}}
+{"utc": "2026-12-18T06:50:32.420749+00:00", "sent": {"execute": "qmp_capabilities", "id": 1}}
+{"utc": "2026-12-18T06:50:32.421408+00:00", "received": {"return": {}, "id": 1}}
+{"utc": "2026-12-18T06:50:32.421440+00:00", "sent": {"execute": "query-status", "id": 2}}
+{"utc": "2026-12-18T06:50:32.422050+00:00", "received": {"return": {"status": "running", "running": true}, "id": 2}}
+{"utc": "2026-12-18T06:50:32.422141+00:00", "sent": {"execute": "screendump", "id": 3, "arguments": {"filename": "/srv/mirbi/memory/projects/p1-a6a743/qemu-stock-plasma-03/plasma-desktop.png", "format": "png"}}}
+{"utc": "2026-12-18T06:50:32.472255+00:00", "received": {"return": {}, "id": 3}}
+{"utc": "2026-12-18T06:50:32.472302+00:00", "sent": {"execute": "send-key", "id": 4, "arguments": {"keys": [{"type": "qcode", "data": "ctrl"}, {"type": "qcode", "data": "alt"}, {"type": "qcode", "data": "t"}], "hold-time": 100}}}
+{"utc": "2026-12-18T06:50:32.473904+00:00", "received": {"return": {}, "id": 4}}
+{"utc": "2026-12-18T06:50:44.474176+00:00", "sent": {"execute": "screendump", "id": 5, "arguments": {"filename": "/srv/mirbi/memory/projects/p1-a6a743/qemu-stock-plasma-03/plasma-before-input.png", "format": "png"}}}
+{"utc": "2026-12-18T06:50:44.633724+00:00", "received": {"return": {}, "id": 5}}
+{"utc": "2026-12-18T06:50:44.634105+00:00", "sent": {"execute": "send-key", "id": 6, "arguments": {"keys": [{"type": "qcode", "data": "t"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:44.635337+00:00", "received": {"return": {}, "id": 6}}
+{"utc": "2026-12-18T06:50:44.695494+00:00", "sent": {"execute": "send-key", "id": 7, "arguments": {"keys": [{"type": "qcode", "data": "o"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:44.696849+00:00", "received": {"return": {}, "id": 7}}
+{"utc": "2026-12-18T06:50:44.757006+00:00", "sent": {"execute": "send-key", "id": 8, "arguments": {"keys": [{"type": "qcode", "data": "u"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:44.758237+00:00", "received": {"return": {}, "id": 8}}
+{"utc": "2026-12-18T06:50:44.818412+00:00", "sent": {"execute": "send-key", "id": 9, "arguments": {"keys": [{"type": "qcode", "data": "c"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:44.819750+00:00", "received": {"return": {}, "id": 9}}
+{"utc": "2026-12-18T06:50:44.879911+00:00", "sent": {"execute": "send-key", "id": 10, "arguments": {"keys": [{"type": "qcode", "data": "h"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:44.881141+00:00", "received": {"return": {}, "id": 10}}
+{"utc": "2026-12-18T06:50:44.941314+00:00", "sent": {"execute": "send-key", "id": 11, "arguments": {"keys": [{"type": "qcode", "data": "spc"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:44.943015+00:00", "received": {"return": {}, "id": 11}}
+{"utc": "2026-12-18T06:50:45.003205+00:00", "sent": {"execute": "send-key", "id": 12, "arguments": {"keys": [{"type": "qcode", "data": "slash"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.004468+00:00", "received": {"return": {}, "id": 12}}
+{"utc": "2026-12-18T06:50:45.064626+00:00", "sent": {"execute": "send-key", "id": 13, "arguments": {"keys": [{"type": "qcode", "data": "t"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.066004+00:00", "received": {"return": {}, "id": 13}}
+{"utc": "2026-12-18T06:50:45.126191+00:00", "sent": {"execute": "send-key", "id": 14, "arguments": {"keys": [{"type": "qcode", "data": "m"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.127544+00:00", "received": {"return": {}, "id": 14}}
+{"utc": "2026-12-18T06:50:45.187717+00:00", "sent": {"execute": "send-key", "id": 15, "arguments": {"keys": [{"type": "qcode", "data": "p"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.189028+00:00", "received": {"return": {}, "id": 15}}
+{"utc": "2026-12-18T06:50:45.249229+00:00", "sent": {"execute": "send-key", "id": 16, "arguments": {"keys": [{"type": "qcode", "data": "slash"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.250749+00:00", "received": {"return": {}, "id": 16}}
+{"utc": "2026-12-18T06:50:45.310960+00:00", "sent": {"execute": "send-key", "id": 17, "arguments": {"keys": [{"type": "qcode", "data": "p"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.312290+00:00", "received": {"return": {}, "id": 17}}
+{"utc": "2026-12-18T06:50:45.372464+00:00", "sent": {"execute": "send-key", "id": 18, "arguments": {"keys": [{"type": "qcode", "data": "1"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.374627+00:00", "received": {"return": {}, "id": 18}}
+{"utc": "2026-12-18T06:50:45.434780+00:00", "sent": {"execute": "send-key", "id": 19, "arguments": {"keys": [{"type": "qcode", "data": "minus"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.436070+00:00", "received": {"return": {}, "id": 19}}
+{"utc": "2026-12-18T06:50:45.496250+00:00", "sent": {"execute": "send-key", "id": 20, "arguments": {"keys": [{"type": "qcode", "data": "k"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.497482+00:00", "received": {"return": {}, "id": 20}}
+{"utc": "2026-12-18T06:50:45.557637+00:00", "sent": {"execute": "send-key", "id": 21, "arguments": {"keys": [{"type": "qcode", "data": "e"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.559020+00:00", "received": {"return": {}, "id": 21}}
+{"utc": "2026-12-18T06:50:45.619173+00:00", "sent": {"execute": "send-key", "id": 22, "arguments": {"keys": [{"type": "qcode", "data": "y"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.620368+00:00", "received": {"return": {}, "id": 22}}
+{"utc": "2026-12-18T06:50:45.680507+00:00", "sent": {"execute": "send-key", "id": 23, "arguments": {"keys": [{"type": "qcode", "data": "b"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.681630+00:00", "received": {"return": {}, "id": 23}}
+{"utc": "2026-12-18T06:50:45.741759+00:00", "sent": {"execute": "send-key", "id": 24, "arguments": {"keys": [{"type": "qcode", "data": "o"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.742900+00:00", "received": {"return": {}, "id": 24}}
+{"utc": "2026-12-18T06:50:45.803047+00:00", "sent": {"execute": "send-key", "id": 25, "arguments": {"keys": [{"type": "qcode", "data": "a"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.804215+00:00", "received": {"return": {}, "id": 25}}
+{"utc": "2026-12-18T06:50:45.864361+00:00", "sent": {"execute": "send-key", "id": 26, "arguments": {"keys": [{"type": "qcode", "data": "r"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.865547+00:00", "received": {"return": {}, "id": 26}}
+{"utc": "2026-12-18T06:50:45.925692+00:00", "sent": {"execute": "send-key", "id": 27, "arguments": {"keys": [{"type": "qcode", "data": "d"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.926873+00:00", "received": {"return": {}, "id": 27}}
+{"utc": "2026-12-18T06:50:45.987017+00:00", "sent": {"execute": "send-key", "id": 28, "arguments": {"keys": [{"type": "qcode", "data": "minus"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:45.988752+00:00", "received": {"return": {}, "id": 28}}
+{"utc": "2026-12-18T06:50:46.048892+00:00", "sent": {"execute": "send-key", "id": 29, "arguments": {"keys": [{"type": "qcode", "data": "3"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:46.050092+00:00", "received": {"return": {}, "id": 29}}
+{"utc": "2026-12-18T06:50:46.110216+00:00", "sent": {"execute": "send-key", "id": 30, "arguments": {"keys": [{"type": "qcode", "data": "b"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:46.111386+00:00", "received": {"return": {}, "id": 30}}
+{"utc": "2026-12-18T06:50:46.171518+00:00", "sent": {"execute": "send-key", "id": 31, "arguments": {"keys": [{"type": "qcode", "data": "c"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:46.173125+00:00", "received": {"return": {}, "id": 31}}
+{"utc": "2026-12-18T06:50:46.233298+00:00", "sent": {"execute": "send-key", "id": 32, "arguments": {"keys": [{"type": "qcode", "data": "1"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:46.234589+00:00", "received": {"return": {}, "id": 32}}
+{"utc": "2026-12-18T06:50:46.294743+00:00", "sent": {"execute": "send-key", "id": 33, "arguments": {"keys": [{"type": "qcode", "data": "3"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:46.296010+00:00", "received": {"return": {}, "id": 33}}
+{"utc": "2026-12-18T06:50:46.356163+00:00", "sent": {"execute": "send-key", "id": 34, "arguments": {"keys": [{"type": "qcode", "data": "2"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:46.357398+00:00", "received": {"return": {}, "id": 34}}
+{"utc": "2026-12-18T06:50:46.417564+00:00", "sent": {"execute": "send-key", "id": 35, "arguments": {"keys": [{"type": "qcode", "data": "a"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:46.418810+00:00", "received": {"return": {}, "id": 35}}
+{"utc": "2026-12-18T06:50:46.478967+00:00", "sent": {"execute": "send-key", "id": 36, "arguments": {"keys": [{"type": "qcode", "data": "4"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:46.480230+00:00", "received": {"return": {}, "id": 36}}
+{"utc": "2026-12-18T06:50:46.540384+00:00", "sent": {"execute": "send-key", "id": 37, "arguments": {"keys": [{"type": "qcode", "data": "6"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:46.541608+00:00", "received": {"return": {}, "id": 37}}
+{"utc": "2026-12-18T06:50:46.601774+00:00", "sent": {"execute": "send-key", "id": 38, "arguments": {"keys": [{"type": "qcode", "data": "7"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:46.603098+00:00", "received": {"return": {}, "id": 38}}
+{"utc": "2026-12-18T06:50:46.663246+00:00", "sent": {"execute": "send-key", "id": 39, "arguments": {"keys": [{"type": "qcode", "data": "6"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:46.664478+00:00", "received": {"return": {}, "id": 39}}
+{"utc": "2026-12-18T06:50:46.724637+00:00", "sent": {"execute": "send-key", "id": 40, "arguments": {"keys": [{"type": "qcode", "data": "8"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:46.725847+00:00", "received": {"return": {}, "id": 40}}
+{"utc": "2026-12-18T06:50:46.785986+00:00", "sent": {"execute": "send-key", "id": 41, "arguments": {"keys": [{"type": "qcode", "data": "e"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:46.787185+00:00", "received": {"return": {}, "id": 41}}
+{"utc": "2026-12-18T06:50:46.847341+00:00", "sent": {"execute": "send-key", "id": 42, "arguments": {"keys": [{"type": "qcode", "data": "4"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:46.848490+00:00", "received": {"return": {}, "id": 42}}
+{"utc": "2026-12-18T06:50:46.908685+00:00", "sent": {"execute": "send-key", "id": 43, "arguments": {"keys": [{"type": "qcode", "data": "8"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:46.909995+00:00", "received": {"return": {}, "id": 43}}
+{"utc": "2026-12-18T06:50:46.970198+00:00", "sent": {"execute": "send-key", "id": 44, "arguments": {"keys": [{"type": "qcode", "data": "9"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:46.971409+00:00", "received": {"return": {}, "id": 44}}
+{"utc": "2026-12-18T06:50:47.031567+00:00", "sent": {"execute": "send-key", "id": 45, "arguments": {"keys": [{"type": "qcode", "data": "1"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:47.032704+00:00", "received": {"return": {}, "id": 45}}
+{"utc": "2026-12-18T06:50:47.092839+00:00", "sent": {"execute": "send-key", "id": 46, "arguments": {"keys": [{"type": "qcode", "data": "7"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:47.093984+00:00", "received": {"return": {}, "id": 46}}
+{"utc": "2026-12-18T06:50:47.154144+00:00", "sent": {"execute": "send-key", "id": 47, "arguments": {"keys": [{"type": "qcode", "data": "5"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:47.155264+00:00", "received": {"return": {}, "id": 47}}
+{"utc": "2026-12-18T06:50:47.215421+00:00", "sent": {"execute": "send-key", "id": 48, "arguments": {"keys": [{"type": "qcode", "data": "f"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:47.216646+00:00", "received": {"return": {}, "id": 48}}
+{"utc": "2026-12-18T06:50:47.276774+00:00", "sent": {"execute": "send-key", "id": 49, "arguments": {"keys": [{"type": "qcode", "data": "8"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:47.277888+00:00", "received": {"return": {}, "id": 49}}
+{"utc": "2026-12-18T06:50:47.338029+00:00", "sent": {"execute": "send-key", "id": 50, "arguments": {"keys": [{"type": "qcode", "data": "c"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:47.339218+00:00", "received": {"return": {}, "id": 50}}
+{"utc": "2026-12-18T06:50:47.399358+00:00", "sent": {"execute": "send-key", "id": 51, "arguments": {"keys": [{"type": "qcode", "data": "2"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:47.400480+00:00", "received": {"return": {}, "id": 51}}
+{"utc": "2026-12-18T06:50:47.460622+00:00", "sent": {"execute": "send-key", "id": 52, "arguments": {"keys": [{"type": "qcode", "data": "e"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:47.461759+00:00", "received": {"return": {}, "id": 52}}
+{"utc": "2026-12-18T06:50:47.521903+00:00", "sent": {"execute": "send-key", "id": 53, "arguments": {"keys": [{"type": "qcode", "data": "5"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:47.523388+00:00", "received": {"return": {}, "id": 53}}
+{"utc": "2026-12-18T06:50:47.583541+00:00", "sent": {"execute": "send-key", "id": 54, "arguments": {"keys": [{"type": "qcode", "data": "8"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:47.584656+00:00", "received": {"return": {}, "id": 54}}
+{"utc": "2026-12-18T06:50:47.644817+00:00", "sent": {"execute": "send-key", "id": 55, "arguments": {"keys": [{"type": "qcode", "data": "9"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:47.646005+00:00", "received": {"return": {}, "id": 55}}
+{"utc": "2026-12-18T06:50:47.706167+00:00", "sent": {"execute": "send-key", "id": 56, "arguments": {"keys": [{"type": "qcode", "data": "3"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:47.707428+00:00", "received": {"return": {}, "id": 56}}
+{"utc": "2026-12-18T06:50:47.767615+00:00", "sent": {"execute": "send-key", "id": 57, "arguments": {"keys": [{"type": "qcode", "data": "b"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:47.768772+00:00", "received": {"return": {}, "id": 57}}
+{"utc": "2026-12-18T06:50:47.828932+00:00", "sent": {"execute": "send-key", "id": 58, "arguments": {"keys": [{"type": "qcode", "data": "2"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:47.830130+00:00", "received": {"return": {}, "id": 58}}
+{"utc": "2026-12-18T06:50:47.890286+00:00", "sent": {"execute": "send-key", "id": 59, "arguments": {"keys": [{"type": "qcode", "data": "2"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:47.891493+00:00", "received": {"return": {}, "id": 59}}
+{"utc": "2026-12-18T06:50:47.951658+00:00", "sent": {"execute": "send-key", "id": 60, "arguments": {"keys": [{"type": "qcode", "data": "b"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:47.952904+00:00", "received": {"return": {}, "id": 60}}
+{"utc": "2026-12-18T06:50:48.013076+00:00", "sent": {"execute": "send-key", "id": 61, "arguments": {"keys": [{"type": "qcode", "data": "ret"}], "hold-time": 40}}}
+{"utc": "2026-12-18T06:50:48.014522+00:00", "received": {"return": {}, "id": 61}}
+{"utc": "2026-12-18T06:50:51.074945+00:00", "sent": {"execute": "screendump", "id": 62, "arguments": {"filename": "/srv/mirbi/memory/projects/p1-a6a743/qemu-stock-plasma-03/plasma-after-input.png", "format": "png"}}}
+{"utc": "2026-12-18T06:50:51.255346+00:00", "received": {"return": {}, "id": 62}}

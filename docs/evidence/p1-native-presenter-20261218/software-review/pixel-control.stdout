@@ -1,0 +1,18 @@
+{"event":"software_control","renderer":"llvmpipe (LLVM 19.1.7, 256 bits)","physical":false}
+{"event":"fractional_scissor","expected_red":24,"actual_red":18,"actual_blue":6,"actual_black":24,"mismatched_pixels":6}
+{"event":"software_control","renderer":"llvmpipe (LLVM 19.1.7, 256 bits)","physical":false}
+{"event":"crop_rotation","rotation":0,"flags":0,"pixels":48,"mismatched_pixels":0}
+{"event":"software_control","renderer":"llvmpipe (LLVM 19.1.7, 256 bits)","physical":false}
+{"event":"crop_rotation","rotation":0,"flags":1,"pixels":48,"mismatched_pixels":0}
+{"event":"software_control","renderer":"llvmpipe (LLVM 19.1.7, 256 bits)","physical":false}
+{"event":"crop_rotation","rotation":90,"flags":0,"pixels":48,"mismatched_pixels":0}
+{"event":"software_control","renderer":"llvmpipe (LLVM 19.1.7, 256 bits)","physical":false}
+{"event":"crop_rotation","rotation":90,"flags":1,"pixels":48,"mismatched_pixels":0}
+{"event":"software_control","renderer":"llvmpipe (LLVM 19.1.7, 256 bits)","physical":false}
+{"event":"crop_rotation","rotation":180,"flags":0,"pixels":48,"mismatched_pixels":0}
+{"event":"software_control","renderer":"llvmpipe (LLVM 19.1.7, 256 bits)","physical":false}
+{"event":"crop_rotation","rotation":180,"flags":1,"pixels":48,"mismatched_pixels":0}
+{"event":"software_control","renderer":"llvmpipe (LLVM 19.1.7, 256 bits)","physical":false}
+{"event":"crop_rotation","rotation":270,"flags":0,"pixels":48,"mismatched_pixels":0}
+{"event":"software_control","renderer":"llvmpipe (LLVM 19.1.7, 256 bits)","physical":false}
+{"event":"crop_rotation","rotation":270,"flags":1,"pixels":48,"mismatched_pixels":0}

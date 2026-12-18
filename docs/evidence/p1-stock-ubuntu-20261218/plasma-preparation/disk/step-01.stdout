@@ -1,0 +1,12 @@
+Discarding device blocks:      0/786432             done                            
+Creating filesystem with 786432 4k blocks and 196608 inodes
+Filesystem UUID: 8f40a6a7-43c6-40df-8fe1-000000000002
+Superblock backups stored on blocks: 
+	32768, 98304, 163840, 229376, 294912
+
+Allocating group tables:  0/24     done                            
+Writing inode tables:  0/24     done                            
+Creating journal (16384 blocks): done
+Copying files into the device: done
+Writing superblocks and filesystem accounting information:  0/24     done
+

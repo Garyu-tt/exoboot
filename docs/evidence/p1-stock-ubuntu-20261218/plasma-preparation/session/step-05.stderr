@@ -1,0 +1,4 @@
+/proc/ is not mounted. This is not a supported mode of operation. Please fix
+your invocation environment to mount /proc/ and /sys/ properly. Proceeding anyway.
+Your mileage may vary.
+Created symlink /etc/systemd/system/default.target -> /usr/lib/systemd/system/graphical.target.

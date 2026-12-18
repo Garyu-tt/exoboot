@@ -7,7 +7,8 @@ diagnostic kernel's checksum-copy routine. After that CPU instruction was
 implemented, the unchanged guest passed DNS and began HTTPS, then stopped at
 XORPS in its original libcrypto. The next unchanged-input run passed that
 instruction and stopped at a MOVAPS register form in the same original library.
-HTTPS and repository downloads are not yet
+After implementing that register/packed-shift loop, the next actual stop is a
+memory NOT instruction in original libcrypto. HTTPS and repository downloads are not yet
 qualified through Skrillex by this packet.
 
 An independent QEMU control completed the same guest probe through DHCP, DNS,
@@ -140,6 +141,39 @@ Serial: 8843 bytes, SHA-256
 Runner: 8250 bytes, SHA-256
 `51b22f83828eb6401ddb698fc8d6453ac5ee1c105da1108f75cf3bd8b315c1af`.
 
+## MOVAPS loop fixed: original memory NOT boundary
+
+`not-memory-stop` preserves the next unchanged-input run, integrating the CPU
+agent's source `fe7b17784ab7b5a730230a6062f3c696c8a9fd31` as network runtime
+`4466f281a25d554a53d3c187ac4c45a4cb357edd`, tree
+`02e95d60b9b6f7a55120380b8651198b8d9ba94b`. The exact 301376-byte binary has
+SHA-256 `0166534eb4469536dfc1cff33e9ea87100193bd46baeb3617e6dd2eb2b7f5456`.
+It started at 2026-12-18 06:07:04 UTC and ended after 411.167564 seconds with
+exit 3. DHCP and DNS passed; APK's HTTPS request remained incomplete.
+
+At `0x7f1a3591ccdd`, bytes `48 f7 57 a4` encode a 64-bit NOT of memory at
+`RDI-0x5c`. The actual RDI is `0x7f1a353b0844`, so the effective address is
+`0x7f1a353b07e8`. This address precedes the captured forward RDI memory read;
+its operand bytes were not captured. The zero-filled forward region must not
+be substituted for the unknown operand in a regression.
+
+The captured 14-byte sequence has four occurrences in the same pinned original
+libcrypto. Only ELF/file address `0x26dcdd` yields a page-aligned load base,
+`0x7f1a356af000`, from the observed RIP. The packet records all four candidates,
+the alignment calculation and adjacent disassembly. This is a qualified
+alignment inference, not a unique-byte match or a claimed exact function name.
+
+The stop occurs at 416268834 retired instructions and 89878 calls, with RFLAGS
+`0x202` and defined-flags mask `0x7f`. Full actual GP/XMM state and the available
+memory reads are retained. The host counted 18 transmitted frames and 10
+received frames, with no drops or guest errors. Guest files, keys, certificate
+verification, kernel, image and nonce remain unchanged.
+
+Serial: 8843 bytes, SHA-256
+`aac42dc4c06129cbdede88b0762f9c7a842ce1c2f1b9120e945197e2ca8729c8`.
+Runner: 8380 bytes, SHA-256
+`7dd7d14b7650d29883959a310059c833b92db57c301ee55c95da84ae40e4c8d8`.
+
 ## Independent QEMU control
 
 `build-qemu/qemu-network-01` uses the original QEMU TCG executable and standard
@@ -181,6 +215,7 @@ run were not modified.
 | `reference-dhcp-clc-stop.tgz` | 14258 | `eb301d54ca44c36381164a65cb50c9a6ae7144fc59e974cc19f762316bbd1477` |
 | `reference-dns-xorps-stop.tgz` | 12210 | `6f6584e635d19a8a68db5d457998409d8b6ada0940594441df964b020350f616` |
 | `network-movaps-register-evidence.tgz` | 13408 | `579995ca64f10bc2843769f992d3dac1e48a0815da85ca6ae544e527dab55c21` |
+| `network-not-memory-evidence.tgz` | 13165 | `1a53ab5c7c0e6d592e2ae5e9c5bad38977bf78c085077e055414c1b0a0f42155` |
 
 The original Ubuntu kernel cold-boot gate is independent. The custom
 kernel here only localizes the translation and virtual-network behavior.
