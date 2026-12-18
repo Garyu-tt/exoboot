@@ -1,0 +1,369 @@
+if [ ! -e /run/p0/xfer-a6a743-p1 ]; then ( if mkdir /run/p0/xfer-
+a6a743-p1 && p0_saved_tty=$(/p0/busybox stty -g) && /p0/busybox stty raw -echo; 
+then trap '/p0/busybox stty "$p0_saved_tty"' EXIT; trap 'exit 129' HUP; trap 'ex
+it 130' INT; trap 'exit 143' TERM; printf '\n__P0_REF_READY_%s__\n' 'a6a743-p1';
+ /p0/busybox timeout -s TERM -k 2 120 /p0/busybox dd bs=1 count=1340056 of=/run/
+p0/xfer-a6a743-p1/wire.b64 2>/run/p0/xfer-a6a743-p1/dd.log; p0_transfer_rc=$?; /
+p0/busybox stty "$p0_saved_tty"; printf '\n__P0_REF_DONE_%s__ raw=%s\n' 'a6a743-
+p1' "$p0_transfer_rc"; /p0/busybox wc -c /run/p0/xfer-a6a743-p1/wire.b64; /p0/bu
+sybox sha256sum /run/p0/xfer-a6a743-p1/wire.b64; else printf 'RECEIVER_SETUP_FAI
+LED\n'; fi ); else printf 'REFUSED_EXISTING_TRANSFER\n'; fi
+
+__P0_REF_READY_a6a743-p1__
+
+__P0_REF_DONE_a6a743-p1__ raw=0
+1340056 /run/p0/xfer-a6a743-p1/wire.b64
+a553af892dfcc544a6f7b72c774415a441b1ec644202d6c0b1d26204eed12dda  /run/p0/xfer-a6a743-p1/wire.b64
+HOST-ARM64-p0# [6n(
+> set -e
+> B=/p0/busybox
+> D=/run/p0/p1-a6a743
+> "$B" mkdir "$D"
+> printf 'a553af892dfcc544a6f7b72c774415a441b1ec644202d6c0b1d26204eed12dda  /run
+/p0/xfer-a6a743-p1/wire.b64\n' | "$B" sha256sum -c -
+> "$B" base64 -d /run/p0/xfer-a6a743-p1/wire.b64 | "$B" gzip -d > "$D/payloads.t
+gz"
+> printf '16a8141e702e2588681b17634dbd082c9de4c298df48c20162b880a8c81abc09  /run
+/p0/p1-a6a743/payloads.tgz\n' | "$B" sha256sum -c -
+> "$B" tar xzf "$D/payloads.tgz" -C "$D"
+> "$B" sha256sum "$D/ld16-e190f7f" "$D/initrd-p1-userspace.gz"
+> printf 'P1_PAYLOADS_VERIFIED\n'
+> )
+/run/p0/xfer-a6a743-p1/wire.b64: OK
+/run/p0/p1-a6a743/payloads.tgz: OK
+54395c0f5c77aab58a79b5ce78469c0a36fa1105f54ec58b58a757a480690c23  /run/p0/p1-a6a743/ld16-e190f7f
+c508233d6ca2400c98e4a61b8cae39463b35d4a9a6b1ff3ae8e39ea99c517940  /run/p0/p1-a6a743/initrd-p1-userspace.gz
+P1_PAYLOADS_VERIFIED
+HOST-ARM64-p0# [6nprintf '%s' 'IyEvcDAvYnVzeWJveCBzaAojIFBoeXNpY2FsIFAxIGR5bmFtaWMg
+dXNlcnNwYWNlIHRyaWFsOyBhY2NlcHRlZCBTMjcgcGF0aHMgc3RheSB1bmNoYW5nZWQuCkI9L3AwL2J1
+c3lib3gKRD0vcnVuL3AwL3NhbXBsZS0yOApSPS9ydW4vcDAvcDEtYTZhNzQzL2xkMTYtZTE5MGY3ZgpL
+PS9ydW4vcDAvYnpJbWFnZS1taW5pbWFsNjEyCkk9L3J1bi9wMC9wMS1hNmE3NDMvaW5pdHJkLXAxLXVz
+ZXJzcGFjZS5negpbICIkKCIkQiIgY2F0IC9wcm9jL3N5cy9rZXJuZWwvcmFuZG9tL2Jvb3RfaWQpIiA9
+ICc2YzVlMWQxMS1iNGY5LTRlOGQtOGE4Ny02ZGEyZjhjOGViZTYnIF0gfHwgZXhpdCAyClsgIiQoIiRC
+IiBhd2sgJy9eTWVtQXZhaWxhYmxlOi97cHJpbnQgJDJ9JyAv'  > /run/p0/p1-a6a743/launch28.
+b64
+HOST-ARM64-p0# [6nprintf '%s' 'cHJvYy9tZW1pbmZvKSIgLWdlIDI1MDAwMDAgXSB8fCBleGl0IDIK
+cHJpbnRmICc1NDM5NWMwZjVjNzdhYWI1OGE3OWI1Y2U3ODQ2OWMwYTM2ZmExMTA1ZjU0ZWM1OGI1OGE3
+NTdhNDgwNjkwYzIzICAlc1xuNWU0M2YzNGY3MzY0ODM2ZTg2MjY3YjU1MTAwMDAxODhjOTg5ZDkxMTdi
+MDhhY2YzMjVkYjJmNWFjODVlN2RiNyAgJXNcbmM1MDgyMzNkNmNhMjQwMGM5OGU0YTYxYjhjYWUzOTQ2
+M2IzNWQ0YTlhNmIxZmYzYWU4ZTM5ZWE5OWM1MTc5NDAgICVzXG4nICIkUiIgIiRLIiAiJEkiIHwgIiRC
+IiBzaGEyNTZzdW0gLWMgLSB8fCBleGl0IDIKIiRCIiBta2RpciAiJEQiIHx8IGV4aXQgMgoiJEIiIG1r
+ZmlmbyAiJEQvaW5wdXQiIHx8IGV4aXQgMgpleGVjIDg8PiIk'  >> /run/p0/p1-a6a743/launch28
+.b64
+HOST-ARM64-p0# [6nprintf '%s' 'RC9pbnB1dCIgfHwgZXhpdCAyCiIkQiIgY2F0IC9wcm9jL3N5cy9r
+ZXJuZWwvcmFuZG9tL2Jvb3RfaWQgPiAiJEQvaG9zdC1ib290LWlkIgoiJEIiIGNhdCAvcHJvYy9tZW1p
+bmZvID4gIiREL2hvc3QtbWVtaW5mby1iZWZvcmUiCiIkQiIgY2F0IC9wcm9jL3VwdGltZSA+ICIkRC9z
+dGFydCIKcHJpbnRmICclc1xuJyAnL3AwL2J1c3lib3ggdGltZW91dCAtcyBURVJNIC1rIDUgNjAwIC9y
+dW4vcDAvcDEtYTZhNzQzL2xkMTYtZTE5MGY3ZiAvcnVuL3AwL2J6SW1hZ2UtbWluaW1hbDYxMiAvcnVu
+L3AwL3AxLWE2YTc0My9pbml0cmQtcDEtdXNlcnNwYWNlLmd6IDE1MzYgMzIwMDAwMDAwMCBuYXRpdmUg
+LS1wcm9maWxlMTYgLS1tYXgtY2FsbHM9NDQwMDAwIC0tcHJv'  >> /run/p0/p1-a6a743/launch28
+.b64
+HOST-ARM64-p0# [6nprintf '%s' 'Z3Jlc3M9NDAwMDAwMCAtLXNlcmlhbC1zdGRpbiAtLWNtZGxpbmU9
+ImNvbnNvbGU9dHR5UzAsMTE1MjAwIGVhcmx5cHJpbnRrPXNlcmlhbCx0dHlTMCwxMTUyMDAgbm9rYXNs
+ciBtYXhjcHVzPTEgcmRpbml0PS9pbml0IG5vbGFwaWMgbm9hcGljIGFjcGk9b2ZmIGhwZXQ9ZGlzYWJs
+ZSInID4gIiREL2NvbW1hbmQudHh0IgoiJEIiIHRpbWVvdXQgLXMgVEVSTSAtayA1IDYwMCAiJFIiICIk
+SyIgIiRJIiAxNTM2IDMyMDAwMDAwMDAgbmF0aXZlIC0tcHJvZmlsZTE2IC0tbWF4LWNhbGxzPTQ0MDAw
+MCAtLXByb2dyZXNzPTQwMDAwMDAgLS1zZXJpYWwtc3RkaW4gLS1jbWRsaW5lPSdjb25zb2xlPXR0eVMw
+LDExNTIwMCBlYXJseXByaW50az1zZXJpYWwsdHR5UzAsMTE1'  >> /run/p0/p1-a6a743/launch28
+.b64
+HOST-ARM64-p0# [6nprintf '%s' 'MjAwIG5va2FzbHIgbWF4Y3B1cz0xIHJkaW5pdD0vaW5pdCBub2xh
+cGljIG5vYXBpYyBhY3BpPW9mZiBocGV0PWRpc2FibGUnIDwgIiREL2lucHV0IiA4PiYtID4gIiREL3Nl
+cmlhbC5sb2ciIDI+ICIkRC9ydW5uZXIubG9nIiAmCnAxX3J1bm5lcl9waWQ9JCEKcHJpbnRmICclc1xu
+JyAiJHAxX3J1bm5lcl9waWQiID4gIiREL3J1bm5lci1waWQiCndhaXQgIiRwMV9ydW5uZXJfcGlkIgpw
+MV9yYXdfc3RhdHVzPSQ/CiIkQiIgY2F0IC9wcm9jL3VwdGltZSA+ICIkRC9lbmQiCnByaW50ZiAnJXNc
+bicgIiRwMV9yYXdfc3RhdHVzIiA+ICIkRC9yYXctc3RhdHVzLnRtcCIKIiRCIiBtdiAiJEQvcmF3LXN0
+YXR1cy50bXAiICIkRC9yYXctc3RhdHVzIgpleGVjIDg+Ji0K'  >> /run/p0/p1-a6a743/launch28
+.b64
+HOST-ARM64-p0# [6nprintf '%s' 'cHJpbnRmICdTQU1QTEUyOF9DT01QTEVURSBzdGF0dXM9JXNcbicg
+IiRwMV9yYXdfc3RhdHVzIgo='  >> /run/p0/p1-a6a743/launch28.b64
+HOST-ARM64-p0# [6n(
+> set -e
+> B=/p0/busybox
+> D=/run/p0/p1-a6a743
+> [ ! -e "$D/launch28.sh" ]
+> "$B" base64 -d "$D/launch28.b64" > "$D/launch28.sh"
+> printf 'e29486c4d492fb37720370731b480adb2a1b3f30382fddca3fa2182725c7c954  /run
+/p0/p1-a6a743/launch28.sh\n' | "$B" sha256sum -c -
+> "$B" sh "$D/launch28.sh" > "$D/driver28.log" 2>&1 < /dev/null &
+> printf 'P1_S28_LAUNCHED supervisor=%s\n' "$!"
+> )
+/run/p0/p1-a6a743/launch28.sh: OK
+P1_S28_LAUNCHED supervisor=2158
+HOST-ARM64-p0# [6nprintf '\n__P1_S28_POLL1__\n'
+
+__P1_S28_POLL1__
+HOST-ARM64-p0# /p0/busybox cat /proc/uptime /run/p0/sample-28/runner-pid /run/p0
+/sample-28/start /run/p0/p1-a6a743/driver28.log
+18908.55 71228.92
+2168
+18831.13 70999.85
+/run/p0/p1-a6a743/ld16-e190f7f: OK
+/run/p0/bzImage-minimal612: OK
+/run/p0/p1-a6a743/initrd-p1-userspace.gz: OK
+HOST-ARM64-p0# /p0/busybox tail -n 8 /run/p0/sample-28/serial.log /run/p0/sample
+-28/runner.log
+==> /run/p0/sample-28/serial.log <==
+devtmpfs: initialized
+futex hash table entries: 256 (order: 1, 6144 bytes, linear)
+clocksource: Switched to clocksource tsc-early
+platform rtc_cmos: registered platform RTC device (no PNP device found)
+Unpacking initramfs...
+workingset: timestamp_bits=62 max_order=19 bucket_order=0
+clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x2338cf168, max_idle_ns: 440795202385 ns
+clocksource: Switched to clocksource tsc
+
+==> /run/p0/sample-28/runner.log <==
+native syncs=4890000 last_size=92
+native syncs=4900000 last_size=64
+native syncs=4910000 last_size=228
+native syncs=4920000 last_size=2364
+native syncs=4930000 last_size=204
+native syncs=4940000 last_size=220
+native syncs=4950000 last_size=440
+native syncs=4960000 last_size=240
+HOST-ARM64-p0# printf '\n__P1_S28_POLL1_END__\n'
+
+__P1_S28_POLL1_END__
+HOST-ARM64-p0# [6nprintf '\n__P1_S28_POLL2__\n'
+
+__P1_S28_POLL2__
+HOST-ARM64-p0# /p0/busybox cat /proc/uptime
+19040.94 71620.64
+HOST-ARM64-p0# /p0/busybox tail -n 25 /run/p0/sample-28/serial.log
+platform rtc_cmos: registered platform RTC device (no PNP device found)
+Unpacking initramfs...
+workingset: timestamp_bits=62 max_order=19 bucket_order=0
+clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x2338cf168, max_idle_ns: 440795202385 ns
+clocksource: Switched to clocksource tsc
+Serial: 8250/16550 driver, 1 ports, IRQ sharing disabled
+serial8250: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+Freeing initrd memory: 576K
+microcode: no support for this CPU vendor
+sched_clock: Marking stable (8994025144, 10665584)->(9010673965, -5983237)
+Freeing unused kernel image (initmem) memory: 500K
+Write protecting the kernel read-only data: 6144k
+Freeing unused kernel image (rodata/data gap) memory: 1740K
+Run /init as init process
+P1:init static rescue shell ready; launching dynamic probe.
+P1:dynamic-enter machine=x86_64 kernel=6.12.117-skrillex-p0 pid=19
+P1:file-io PASS
+P1:mmap-mprotect PASS
+P1:fork-exec-wait PASS child_exit=37 child_value=526
+P1:pthread-tls PASS workers=2 tls=71,23,41 values=76,130
+P1:futex-wait-wake PASS awakened=1 returned=43
+P1:SUITE PASS
+P1:init probe-exit=0
+P1:init tmpfs/package-manager/network/graphics are separate unqualified gates.
+skrillex-p1# HOST-ARM64-p0# /p0/busybox tail -n 3 /run/p0/sample-28/runner.log
+native syncs=24360000 last_size=436
+native syncs=24370000 last_size=80
+native syncs=24380000 last_size=80
+HOST-ARM64-p0# /p0/busybox wc -c /run/p0/sample-28/serial.log
+5727 /run/p0/sample-28/serial.log
+HOST-ARM64-p0# printf '\n__P1_S28_POLL2_END__\n'
+
+__P1_S28_POLL2_END__
+HOST-ARM64-p0# [6n(
+> set -e
+> B=/p0/busybox
+> S=/run/p0/guest-accept-once-v2-95a3.sh
+> D=/run/p0/p1-a6a743/guest-accept-once.sh
+> [ ! -e "$D" ]
+> printf '7533b025ffcc4eae034c221ef325a39a009621427324733c07b835548acdcde4  %s\n
+' "$S" | "$B" sha256sum -c -
+> "$B" sed -e 's/skrillex-p0#/skrillex-p1#/g' -e 's/P0-BEGIN/P1-BEGIN/g' -e 's/P
+0-END/P1-END/g' -e 's/P0-ARITH/P1-ARITH/g' "$S" > "$D"
+> printf '25c090524f6c6debab93167ec1697aae180aa9a9ee6de708e1cde7e21dbdb225  %s\n
+' "$D" | "$B" sha256sum -c -
+> )
+/run/p0/guest-accept-once-v2-95a3.sh: OK
+/run/p0/p1-a6a743/guest-accept-once.sh: OK
+HOST-ARM64-p0# [6n/p0/busybox sh /run/p0/p1-a6a743/guest-accept-once.sh /run/p0/sam
+ple-28 /run/p0/p1-a6a743/ld16-e190f7f 54395c0f5c77aab58a79b5ce78469c0a36fa1105f5
+4ec58b58a757a480690c23 8c151882bb674ebf9959d198323a023d 5727
+HOST-ARM64-p0# printf 'P1_S28_DELIVERY_STATUS=%s\n' "$?"
+P1_S28_DELIVERY_STATUS=0
+HOST-ARM64-p0# /p0/busybox cat /run/p0/sample-28/acceptance-once/delivery.json
+{
+  "schema":"p0-guest-input-delivery-v2",
+  "sample_dir":"/run/p0/sample-28",
+  "runtime":"/run/p0/p1-a6a743/ld16-e190f7f",
+  "runtime_sha256":"54395c0f5c77aab58a79b5ce78469c0a36fa1105f54ec58b58a757a480690c23",
+  "runner_pid":2168,
+  "runner_starttime":"1883113",
+  "host_boot_id":"6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+  "fifo_device_inode":"1:11087",
+  "serial_device_inode":"1:12585",
+  "nonce":"8c151882bb674ebf9959d198323a023d",
+  "observed_prompt_bytes":5727,
+  "serial_before_sha256":"33fcd56f313268192be925ab583714419a5b2b47cdafe39d81d28c0fc90b17b1",
+  "serial_prewrite_bytes":5751,
+  "serial_prewrite_sha256":"0ac91395fe005c05350716be5595044afc1a6b7ab0406bafaaba13bec8684a59",
+  "serial_prewrite_validated":true,
+  "command_sha256":"ff45e03da9647cb8910d348627417250f7c8fd10f822f09a05e076cb97080e4b",
+  "write_attempted":true,
+  "writer_status":0,
+  "writer_timeout_seconds":3,
+  "identity_after_valid":true,
+  "serial_after_bytes":5752,
+  "serial_after_sha256":"dca441567291f3a0ff03ad58b2977f5ceb1d6abce55be6f70f4627093deef866",
+  "result":"writer_completed_identity_stable",
+  "guest_acknowledgement_claimed":false,
+  "qualification":"FIFO writer success is delivery evidence only. before.serial pins the operator-observed prompt prefix; prewrite.serial pins the full bounded UART prefix captured inside the timed child before writing. Later UART append is permitted. A complete later nonce/architecture/kernel/arithmetic/prompt response must be assessed separately; never retry this sample after an uncertain attempt."
+}
+HOST-ARM64-p0# [6nprintf '\n__P1_S28_RESPONSE__\n'
+
+__P1_S28_RESPONSE__
+HOST-ARM64-p0# /p0/busybox tail -n 18 /run/p0/sample-28/serial.log
+P1:dynamic-enter machine=x86_64 kernel=6.12.117-skrillex-p0 pid=19
+P1:file-io PASS
+P1:mmap-mprotect PASS
+P1:fork-exec-wait PASS child_exit=37 child_value=526
+P1:pthread-tls PASS workers=2 tls=71,23,41 values=76,130
+P1:futex-wait-wake PASS awakened=1 returned=43
+P1:SUITE PASS
+P1:init probe-exit=0
+P1:init tmpfs/package-manager/network/graphics are separate unqualified gates.
+skrillex-p1# random: crng init done
+printf '\nP1-BEGIN:%s\n' '8c151882bb674ebf9959d198323a023d'; uname -m; uname -r; printf 'P1-ARITH:%s\n' "$((17 * 19 + 23))"; printf 'P1-END:%s\n' '8c151882bb674ebf9959d198323a023d'
+
+P1-BEGIN:8c151882bb674ebf9959d198323a023d
+x86_64
+6.12.117-skrillex-p0
+P1-ARITH:346
+P1-END:8c151882bb674ebf9959d198323a023d
+skrillex-p1# HOST-ARM64-p0# /p0/busybox cat /proc/uptime
+19084.77 71749.99
+HOST-ARM64-p0# /p0/busybox ls -l /run/p0/fbdev-read95a3
+-rwx------    1 0        0           710608 Oct  2 10:40 /run/p0/fbdev-read95a3
+HOST-ARM64-p0# /p0/busybox cat /sys/class/graphics/fb0/state
+0
+HOST-ARM64-p0# printf '\n__P1_S28_RESPONSE_END__\n'
+
+__P1_S28_RESPONSE_END__
+HOST-ARM64-p0# [6n(
+> set -e
+> B=/p0/busybox
+> D=/run/p0/sample-28
+> [ ! -e "$D/response.serial" ]
+> "$B" cp "$D/serial.log" "$D/response.serial"
+> "$B" sha256sum "$D/response.serial"
+> "$B" timeout -s TERM -k 1 5 "$B" sh -c '"$1" tail -n 24 "$2" > /dev/tty0' p1 "
+$B" "$D/response.serial"
+> "$B" cat /proc/uptime /sys/class/graphics/fb0/state > "$D/fb28.state"
+> /run/p0/fbdev-read95a3 /dev/fb0 /run/p0/sample-28/fb28
+> "$B" cat "$D/fb28.json"
+> )
+067552b1e8261f9b3d1ca00ddb65389fec9a1392171b8c7956482bb01da90cdc  /run/p0/sample-28/response.serial
+fbdev capture: complete, stage=complete, errno=0, bytes=3686400
+{
+"schema":"exoboot.p0.fbdev-read.v1",
+"device":"/dev/fb0",
+"pixels_file":"/run/p0/sample-28/fb28.pixels.raw",
+"success":true,
+"stage":"complete",
+"errno":0,
+"error":"",
+"fixed_query_ok":true,
+"variable_query_ok":true,
+"mmap_read_only_succeeded":true,
+"layout_rechecked":true,
+"host_page_size":4096,
+"visible_origin_offset":0,
+"visible_end_offset":3686400,
+"packed_row_bytes":2880,
+"expected_pixel_bytes":3686400,
+"written_pixel_bytes":3686400,
+"monotonic_clock_ok":true,
+"begin_monotonic":"19112.600743281",
+"end_monotonic":"19112.614638333",
+"layout_before":{"id":"tegra_fb","type":0,"visual":2,"smem_len":4194304,"line_length":2880,"xres":720,"yres":1280,"xres_virtual":720,"yres_virtual":1280,"xoffset":0,"yoffset":0,"bits_per_pixel":32,"grayscale":0,"nonstd":0,"rotate":0,"vmode":0,"red":{"offset":16,"length":8,"msb_right":0},"green":{"offset":8,"length":8,"msb_right":0},"blue":{"offset":0,"length":8,"msb_right":0},"transp":{"offset":24,"length":8,"msb_right":0}},
+"layout_after":{"id":"tegra_fb","type":0,"visual":2,"smem_len":4194304,"line_length":2880,"xres":720,"yres":1280,"xres_virtual":720,"yres_virtual":1280,"xoffset":0,"yoffset":0,"bits_per_pixel":32,"grayscale":0,"nonstd":0,"rotate":0,"vmode":0,"red":{"offset":16,"length":8,"msb_right":0},"green":{"offset":8,"length":8,"msb_right":0},"blue":{"offset":0,"length":8,"msb_right":0},"transp":{"offset":24,"length":8,"msb_right":0}},
+"qualification":"Visible rows copied in memory order without row padding or rotation. Pixels may change during copying; this is not an atomic scanout or proof of panel illumination. No device write, VT change or permission change is performed."
+}
+HOST-ARM64-p0# [6nprintf '\n__P1_S28_FINAL_STATUS__\n'
+
+__P1_S28_FINAL_STATUS__
+HOST-ARM64-p0# /p0/busybox cat /proc/uptime /run/p0/sample-28/start /run/p0/samp
+le-28/end /run/p0/sample-28/raw-status
+19207.80 72116.07
+18831.13 70999.85
+cat: can't open '/run/p0/sample-28/end': No such file or directory
+cat: can't open '/run/p0/sample-28/raw-status': No such file or directory
+HOST-ARM64-p0# /p0/busybox tail -n 2 /run/p0/sample-28/serial.log
+P1-END:8c151882bb674ebf9959d198323a023d
+skrillex-p1# HOST-ARM64-p0# printf '\n__P1_S28_FINAL_STATUS_END__\n'
+
+__P1_S28_FINAL_STATUS_END__
+HOST-ARM64-p0# [6nif [ ! -e /run/p0/xfer-a6a743-gpu ]; then ( if mkdir /run/p0/xfer
+-a6a743-gpu && p0_saved_tty=$(/p0/busybox stty -g) && /p0/busybox stty raw -echo
+; then trap '/p0/busybox stty "$p0_saved_tty"' EXIT; trap 'exit 129' HUP; trap '
+exit 130' INT; trap 'exit 143' TERM; printf '\n__P0_REF_READY_%s__\n' 'a6a743-gp
+u'; /p0/busybox timeout -s TERM -k 2 120 /p0/busybox dd bs=1 count=993083 of=/ru
+n/p0/xfer-a6a743-gpu/wire.b64 2>/run/p0/xfer-a6a743-gpu/dd.log; p0_transfer_rc=$
+?; /p0/busybox stty "$p0_saved_tty"; printf '\n__P0_REF_DONE_%s__ raw=%s\n' 'a6a
+743-gpu' "$p0_transfer_rc"; /p0/busybox wc -c /run/p0/xfer-a6a743-gpu/wire.b64; 
+/p0/busybox sha256sum /run/p0/xfer-a6a743-gpu/wire.b64; else printf 'RECEIVER_SE
+TUP_FAILED\n'; fi ); else printf 'REFUSED_EXISTING_TRANSFER\n'; fi
+
+__P0_REF_READY_a6a743-gpu__
+
+__P0_REF_DONE_a6a743-gpu__ raw=0
+993083 /run/p0/xfer-a6a743-gpu/wire.b64
+b28316f1614fa1346fc4899adec8290f961f881cd84fffc9ab8eff206672a465  /run/p0/xfer-a6a743-gpu/wire.b64
+HOST-ARM64-p0# [6n(
+> set -e
+> B=/p0/busybox
+> D=/run/p0/p1-a6a743/gpu
+> "$B" mkdir "$D"
+> printf 'b28316f1614fa1346fc4899adec8290f961f881cd84fffc9ab8eff206672a465  /run
+/p0/xfer-a6a743-gpu/wire.b64\n' | "$B" sha256sum -c -
+> "$B" base64 -d /run/p0/xfer-a6a743-gpu/wire.b64 | "$B" gzip -d > "$D/modules.t
+gz"
+> printf '54d7c3f6eb662297d0f0e7abe51414c413155490374b06f1fc1eb7fe1baa1516  %s\n
+' "$D/modules.tgz" | "$B" sha256sum -c -
+> "$B" tar xzf "$D/modules.tgz" -C "$D"
+> "$B" sha256sum "$D/modules/nvgpu.ko"
+> printf 'P1_GPU_STAGED_ONLY\n'
+> )
+/run/p0/xfer-a6a743-gpu/wire.b64: OK
+/run/p0/p1-a6a743/gpu/modules.tgz: OK
+8ec7311330cfa843205d9184b15d2c1c3a3c09adb9c1105273300a54ffc20356  /run/p0/p1-a6a743/gpu/modules/nvgpu.ko
+P1_GPU_STAGED_ONLY
+HOST-ARM64-p0# [6nprintf '\n__P1_S28_FINISH_CHECK__\n'
+
+__P1_S28_FINISH_CHECK__
+HOST-ARM64-p0# /p0/busybox cat /proc/uptime /run/p0/sample-28/start /run/p0/samp
+le-28/end /run/p0/sample-28/raw-status
+19346.18 72527.88
+18831.13 70999.85
+cat: can't open '/run/p0/sample-28/end': No such file or directory
+cat: can't open '/run/p0/sample-28/raw-status': No such file or directory
+HOST-ARM64-p0# /p0/busybox tail -n 2 /run/p0/p1-a6a743/driver28.log
+/run/p0/bzImage-minimal612: OK
+/run/p0/p1-a6a743/initrd-p1-userspace.gz: OK
+HOST-ARM64-p0# printf '\n__P1_S28_FINISH_CHECK_END__\n'
+
+__P1_S28_FINISH_CHECK_END__
+HOST-ARM64-p0# [6n(
+> set -e
+> B=/p0/busybox
+> D=/run/p0/sample-28
+> [ -f "$D/raw-status" ] || { printf 'S28_NOT_ENDED\n'; exit 2; }
+> [ ! -e /run/p0/sample-28-final.tgz ]
+> "$B" tar -cf - -C /run/p0 sample-28/serial.log sample-28/runner.log sample-28/
+response.serial sample-28/command.txt sample-28/start sample-28/end sample-28/ra
+w-status sample-28/runner-pid sample-28/host-boot-id sample-28/host-meminfo-befo
+re sample-28/acceptance-once sample-28/fb28.state sample-28/fb28.json sample-28/
+fb28.pixels.raw p1-a6a743/driver28.log p1-a6a743/launch28.sh | "$B" gzip -c > /r
+un/p0/sample-28-final.tgz
+> "$B" sha256sum /run/p0/sample-28-final.tgz
+> "$B" wc -c /run/p0/sample-28-final.tgz
+> "$B" cat "$D/start" "$D/end" "$D/raw-status"
+> )
+ff621b93fdc5ba9ebe9903afe42013fc9de1c7406b79a4a95b7a468ed61abc72  /run/p0/sample-28-final.tgz
+95284 /run/p0/sample-28-final.tgz
+18831.13 70999.85
+19431.16 72782.82
+143
+HOST-ARM64-p0# [6n

@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-18T03:50:53.311453+00:00",
+  "binary_sha256": "16a8141e702e2588681b17634dbd082c9de4c298df48c20162b880a8c81abc09",
+  "binary_bytes": 1006067,
+  "gzip_sha256": "efb930297dc6c85acff96604a1136673d53c5a95febd02f934f86c56e9f4957c",
+  "gzip_bytes": 1004796,
+  "wire_sha256": "a553af892dfcc544a6f7b72c774415a441b1ec644202d6c0b1d26204eed12dda",
+  "wire_bytes": 1340056,
+  "chunks": 328,
+  "header_sha256": "fa754b7a700cf0a3faeb266e34a7e4c8bd5db799f2cbaae79bb87646dc27d3f5",
+  "receiver_timeout_seconds": 120,
+  "payload_kind": "verified P1 runtime and userspace archive",
+  "physical_execution": false,
+  "tag": "a6a743-p1"
+}

@@ -1,0 +1,119 @@
+{
+  "schema": "p1-ext4-fixture-v1",
+  "physical_execution": false,
+  "guest_execution": false,
+  "uuid": "8f40a6a7-43c6-40df-8fe1-000000000001",
+  "epoch": 1735689600,
+  "tools": {
+    "mke2fs": {
+      "path": "/usr/sbin/mke2fs",
+      "bytes": 146000,
+      "sha256": "14d64b707e37214aff4568470bb4d908232370684c7eff05465d78116c2c9c67"
+    },
+    "e2fsck": {
+      "path": "/usr/sbin/e2fsck",
+      "bytes": 360880,
+      "sha256": "be1f2c99e0dc73640cffb549da5f3f4b15da0f89e7334c6730feb69eff784571"
+    },
+    "debugfs": {
+      "path": "/usr/sbin/debugfs",
+      "bytes": 255824,
+      "sha256": "deb37b9515718738f369dfe0546a50a74fdd7d5837046adac272ef6a3381ccee"
+    }
+  },
+  "steps": [
+    {
+      "name": "mkfs",
+      "command": [
+        "/usr/sbin/mke2fs",
+        "-t",
+        "ext4",
+        "-F",
+        "-q",
+        "-b",
+        "4096",
+        "-I",
+        "256",
+        "-L",
+        "P1BLOCK",
+        "-U",
+        "8f40a6a7-43c6-40df-8fe1-000000000001",
+        "-E",
+        "lazy_itable_init=0,lazy_journal_init=0",
+        "-d",
+        "/srv/mirbi/memory/projects/p1-a6a743/block-fixture-01/contents",
+        "/srv/mirbi/memory/projects/p1-a6a743/block-fixture-01/virtio-block.ext4"
+      ],
+      "exit_code": 0,
+      "seconds": 0.013,
+      "stdout": {
+        "path": "/srv/mirbi/memory/projects/p1-a6a743/block-fixture-01/mkfs.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "/srv/mirbi/memory/projects/p1-a6a743/block-fixture-01/mkfs.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "fsck-before",
+      "command": [
+        "/usr/sbin/e2fsck",
+        "-f",
+        "-n",
+        "/srv/mirbi/memory/projects/p1-a6a743/block-fixture-01/virtio-block.ext4"
+      ],
+      "exit_code": 0,
+      "seconds": 0.004,
+      "stdout": {
+        "path": "/srv/mirbi/memory/projects/p1-a6a743/block-fixture-01/fsck-before.stdout",
+        "bytes": 260,
+        "sha256": "4bedd3bc542362104e3e67aeb3f4891aeae1ead7979a1c31b055d56f52accddf"
+      },
+      "stderr": {
+        "path": "/srv/mirbi/memory/projects/p1-a6a743/block-fixture-01/fsck-before.stderr",
+        "bytes": 27,
+        "sha256": "96fac6afa97813cc34940ffdb2c15ab0880c3e7f858ba3c9c10648baa097b948"
+      }
+    },
+    {
+      "name": "read-before",
+      "command": [
+        "/usr/sbin/debugfs",
+        "-R",
+        "cat /input.txt",
+        "/srv/mirbi/memory/projects/p1-a6a743/block-fixture-01/virtio-block.ext4"
+      ],
+      "exit_code": 0,
+      "seconds": 0.004,
+      "stdout": {
+        "path": "/srv/mirbi/memory/projects/p1-a6a743/block-fixture-01/read-before.stdout",
+        "bytes": 4,
+        "sha256": "46b9d3a6b593718297df7eb071f0725bcf72fe988f1a5cfe099ea20ceeb016bd"
+      },
+      "stderr": {
+        "path": "/srv/mirbi/memory/projects/p1-a6a743/block-fixture-01/read-before.stderr",
+        "bytes": 28,
+        "sha256": "d1f395f3b25e168ae41957e6d34052c014f7ea951493daefffd1b986039396c8"
+      }
+    }
+  ],
+  "input": {
+    "path": "/srv/mirbi/memory/projects/p1-a6a743/block-fixture-01/contents/input.txt",
+    "bytes": 4,
+    "sha256": "46b9d3a6b593718297df7eb071f0725bcf72fe988f1a5cfe099ea20ceeb016bd"
+  },
+  "expected_guest_result": {
+    "expression": "input * 3 + 19",
+    "bytes": "610\n",
+    "sha256": "f914a3811284ffbf907a3ecc99897e430c8f401b200c67643561f3cff73e50ea"
+  },
+  "image_before_guest": {
+    "path": "/srv/mirbi/memory/projects/p1-a6a743/block-fixture-01/virtio-block.ext4",
+    "bytes": 16777216,
+    "sha256": "aa09d16805e6f39f58965c0af3e2cb3020889d4eb0e27cbc72c20ae1fd30d44c"
+  },
+  "result": "BUILD_ONLY_PASS"
+}

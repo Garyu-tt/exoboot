@@ -1,0 +1,2 @@
+P1 isolated ext4 fixture
+UUID=8f40a6a7-43c6-40df-8fe1-000000000001

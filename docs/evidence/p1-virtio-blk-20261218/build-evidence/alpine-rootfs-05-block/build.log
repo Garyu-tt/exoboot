@@ -1,0 +1,30 @@
+{
+  "schema": "p1-alpine-rootfs-image-v1",
+  "distribution": "Alpine Linux 3.25.1 x86_64",
+  "source": {
+    "file": "alpine-minirootfs-3.25.1-x86_64.tar.gz",
+    "bytes": 3722961,
+    "sha256": "b1382140c8e6c1b83d2aa7a1e2f1ea96d049110e9e75f79ea64af63ec0fa5a53",
+    "checksum_checked": true,
+    "signature_verified": false
+  },
+  "rescue_busybox_sha256": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333",
+  "recipe_sha256": "ada9f5a9fdaacd57c78e2f3e3bd5e17c1c8d374845727611baead2c51b8db136",
+  "distribution_members_preserved": 520,
+  "distribution_bytes_changed": false,
+  "guest_execution": false,
+  "physical_execution": false,
+  "package_manager_execution": false,
+  "network_download_in_guest": false,
+  "block_probe_nonce": "257a604bd141a8620188ca8c9b4e96f5",
+  "block_device": "/dev/vda",
+  "image": {
+    "file": "initramfs-p1-alpine-3.25.1-x86_64.cpio.gz",
+    "bytes": 3834349,
+    "sha256": "52e334f772f384a4e24788145b75d37636f248da0d7cc761cbaec48f999c84bd"
+  },
+  "cpio": {
+    "bytes": 8752128,
+    "sha256": "992b44aa90b4333b5e6f2d00515df1f56d34d5f5d7fbebf5711c34d93b75ba91"
+  }
+}

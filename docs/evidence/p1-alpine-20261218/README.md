@@ -66,3 +66,27 @@ Full register/XMM state, UART, launcher, exact source/kernel/image identities an
 surrounding disassembly are preserved under `reference-stop/`; its archive is
 `reference-stop.tgz`. This is a translation blocker, not package-manager
 acceptance. The distribution binary was not patched to avoid it.
+
+## Replay after MOVHLPS support
+
+The unchanged image 03 and P1 kernel were rerun with exact clean runtime commit
+`8eb31b3225ed82584c4122ce172e235292c6742a`, tree
+`98c1403896f2e8619b2e928aff144ec75ef5d135`. The hosted executable is SHA256
+`bd2a1d7a80b3b6ee431cf6f1c5157764da490ad07be946e6b20a5c299882745f`.
+That candidate implements MOVHLPS/MOVLPS but deliberately does not implement
+the following PADDQ instruction.
+
+The real guest passes the original MOVHLPS instruction and advances five
+instructions before the next unsupported opcode, `66 0f d4 c8`, PADDQ, at RIP
+`0x7f52013a42ec`. It ends with status 3 after 240.573182 seconds and 272,759,992
+retirements. At that stop, XMM2 contains the copied low 64 bits and preserved
+upper 64 bits: `080000000000000030b1c40e67550000`. The serial log is unchanged
+because both stops precede the APK version output. APK acceptance is still
+pending the next translation correction.
+
+The exact launcher, input/source checks, process identity, serial, runner trace
+and result are in `movhlps-fixed-paddq-stop/`. Their original transport archive
+is `movhlps-fixed-paddq-stop.tgz`, 7199 bytes, SHA256
+`c3f75698123d67e7a22fb3a449a963fb33f21ba1455edf5cafdfc4be9a3cae0e`.
+This preserves the observed predecessor and successor boundaries for the CPU
+regression work without changing the official distribution binaries.

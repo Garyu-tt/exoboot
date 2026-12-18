@@ -11,6 +11,7 @@ import gzip
 import hashlib
 import io
 import json
+import re
 from pathlib import Path, PurePosixPath
 import stat
 import tarfile
@@ -22,6 +23,12 @@ INIT = b"""#!/p1/busybox sh
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export HOME=/root TERM=vt100 LC_ALL=C PS1='skrillex-alpine# '
 exec </dev/console >/dev/console 2>&1
+if /p1/busybox mount -t devtmpfs devtmpfs /dev; then
+    printf 'P1:ALPINE devtmpfs-mounted\\n'
+else
+    printf 'P1:ALPINE devtmpfs-mount FAIL\\n'
+fi
+/p1/busybox mkdir -p /dev/pts || echo 'P1:ALPINE devpts-directory FAIL'
 /p1/busybox mount -t proc proc /proc || echo 'P1:ALPINE proc-mount FAIL'
 /p1/busybox mount -t sysfs sysfs /sys || echo 'P1:ALPINE sysfs-mount FAIL'
 /p1/busybox mount -t devpts devpts /dev/pts || echo 'P1:ALPINE devpts-mount FAIL'
@@ -60,6 +67,33 @@ while :; do
     /p1/busybox setsid /p1/busybox cttyhack /p1/busybox sh -i
     /p1/busybox sleep 1
 done
+"""
+
+
+BLOCK_PROBE = b"""#!/p1/busybox sh
+fail() { printf 'P1BLK-FAIL:@NONCE@ stage=%s\\n' "$1"; exit 1; }
+printf 'P1BLK-BEGIN:@NONCE@\\n'
+[ -b /dev/vda ] || fail missing-vda
+/bin/busybox mkdir -p /mnt/p1 || fail mkdir
+/bin/busybox mount -t ext4 -o ro,noload /dev/vda /mnt/p1 || fail mount-initial-ro
+expected="$(/p1/busybox printf 'P1 isolated ext4 fixture\\nUUID=8f40a6a7-43c6-40df-8fe1-000000000001\\n')"
+actual="$(/bin/busybox cat /mnt/p1/identity.txt)" || fail read-identity
+[ "$actual" = "$expected" ] || fail wrong-fixture
+read value < /mnt/p1/input.txt || fail read-input
+[ "$value" = 197 ] || fail wrong-input
+printf 'P1BLK-INPUT:@NONCE@ value=%s\\n' "$value"
+/bin/busybox umount /mnt/p1 || fail unmount-initial
+/bin/busybox mount -t ext4 -o rw /dev/vda /mnt/p1 || fail mount-rw
+[ ! -e /mnt/p1/result-@NONCE@.txt ] || fail result-already-exists
+printf '%s\\n' "$((value * 3 + 19))" > /mnt/p1/result-@NONCE@.txt || fail write
+/bin/busybox sync || fail sync
+/bin/busybox umount /mnt/p1 || fail unmount-write
+/bin/busybox mount -t ext4 -o ro,noload /dev/vda /mnt/p1 || fail remount-ro
+printf 'P1BLK-READBACK:@NONCE@\\n'
+/bin/busybox cat /mnt/p1/result-@NONCE@.txt || fail readback
+/bin/busybox sha256sum /mnt/p1/result-@NONCE@.txt || fail readback-hash
+/bin/busybox umount /mnt/p1 || fail unmount-readback
+printf 'P1BLK-END:@NONCE@\\n'
 """
 
 
@@ -144,7 +178,8 @@ def entry(name, inode, e):
     return pad(header + encoded, 4) + pad(e["data"], 4)
 
 
-def build(rootfs, rescue, output):
+def build(rootfs, rescue, output, block_nonce=None):
+    require(block_nonce is None or re.fullmatch(r"[0-9a-f]{32}", block_nonce), "block nonce must be 32 lowercase hex characters")
     archive, busybox = rootfs.read_bytes(), rescue.read_bytes()
     require(sha(archive) == ALPINE_SHA, "official Alpine source checksum mismatch")
     require(sha(busybox) == BUSYBOX_SHA, "static rescue BusyBox differs from S27")
@@ -154,7 +189,12 @@ def build(rootfs, rescue, output):
     require("init" not in tree and "p1" not in tree, "overlay path collision")
     add(tree, "p1", 0o40755)
     add(tree, "p1/busybox", 0o100755, busybox)
-    add(tree, "init", 0o100755, INIT)
+    init = INIT
+    if block_nonce is not None:
+        add(tree, "p1/block-test.sh", 0o100755, BLOCK_PROBE.replace(b"@NONCE@", block_nonce.encode("ascii")))
+        anchor = b"printf 'P1:ALPINE begin unmodified distribution userspace"
+        init = init.replace(anchor, b'/p1/busybox sh /p1/block-test.sh\nprintf "P1:ALPINE block-exit=%s\\n" "$?"\n' + anchor)
+    add(tree, "init", 0o100755, init)
     if "dev/pts" not in tree:
         add(tree, "dev/pts", 0o40755)
     for name, mode, major, minor in (("console", 0o20600, 5, 1), ("null", 0o20666, 1, 3),
@@ -174,6 +214,7 @@ def build(rootfs, rescue, output):
         "distribution_members_preserved": distribution_count, "distribution_bytes_changed": False,
         "guest_execution": False, "physical_execution": False,
         "package_manager_execution": False, "network_download_in_guest": False,
+        "block_probe_nonce": block_nonce, "block_device": "/dev/vda" if block_nonce else None,
         "image": {"file": IMAGE_NAME, "bytes": len(image), "sha256": sha(image)},
         "cpio": {"bytes": len(cpio), "sha256": sha(cpio)},
         "entries": [{"name": name, **{k: v for k, v in e.items() if k != "data"},
@@ -191,8 +232,9 @@ def main():
     parser.add_argument("--rootfs", required=True, type=Path)
     parser.add_argument("--rescue-busybox", required=True, type=Path)
     parser.add_argument("output", type=Path, help="new output directory")
+    parser.add_argument("--block-probe-nonce", help="opt-in guest I/O on the isolated fixture; 32 lowercase hex")
     args = parser.parse_args()
-    build(args.rootfs, args.rescue_busybox, args.output)
+    build(args.rootfs, args.rescue_busybox, args.output, args.block_probe_nonce)
 
 
 if __name__ == "__main__":

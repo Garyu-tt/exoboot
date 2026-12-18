@@ -1,0 +1,167 @@
+{
+  "schema": "p1-physical-s28-independent-review-v1",
+  "reviewer": "exoboot_audit",
+  "decision": "PASS: bounded physical S28 dynamic-userspace and interactive-shell milestone",
+  "review_method": "Independent archive/hash checks, newc and ELF parsing, source-path examination, UART response verification, lossless framebuffer decode and visual inspection. No physical commands performed by reviewer.",
+  "inputs": {
+    "archive": {
+      "name": "sample-28-final.tgz",
+      "bytes": 95284,
+      "sha256": "ff621b93fdc5ba9ebe9903afe42013fc9de1c7406b79a4a95b7a468ed61abc72"
+    },
+    "regular_members": 25,
+    "all_extracted_files_match_archive": true,
+    "all_archive_index_entries_match": true,
+    "build_evidence_sha256": "a744e997b4ca43f2177aa8a40e00c98efe92a8e26692d8fdc0045aa36893381a",
+    "probe_source_sha256": "db5afcac1fdf5274def773c81af0b8dc243cddb360c4944522e494ed40151a30"
+  },
+  "dynamic_execution": {
+    "image_sha256": "c508233d6ca2400c98e4a61b8cae39463b35d4a9a6b1ff3ae8e39ea99c517940",
+    "image_matches_physical_launch_hash": true,
+    "probe_sha256": "e3ea380e8ec6cef54ca4eb43456fc3b53cbb72faf6e99f2d851ac7f0934b186a",
+    "probe_bytes": 17064,
+    "elf_type": "ET_DYN",
+    "elf_machine": "EM_X86_64",
+    "pt_interp": "/lib/ld-musl-x86_64.so.1",
+    "dt_needed": [
+      "libc.so"
+    ],
+    "loader_symlink_target": "libc.so",
+    "libc_sha256": "b3cd9ba94264832655f7a9001dbedb016066b757049b4220f40d16103b64bc23",
+    "init_executes_dynamic_probe": true,
+    "physical_dynamic_entry": "machine=x86_64 kernel=6.12.117-skrillex-p0 pid=19",
+    "markers": [
+      "P1:file-io PASS",
+      "P1:mmap-mprotect PASS",
+      "P1:fork-exec-wait PASS child_exit=37 child_value=526",
+      "P1:pthread-tls PASS workers=2 tls=71,23,41 values=76,130",
+      "P1:futex-wait-wake PASS awakened=1 returned=43"
+    ],
+    "suite_pass": true,
+    "probe_exit": 0,
+    "actual_checks": {
+      "file_io": "O_EXCL create, write/seek/read, byte comparison, fstat size, close/unlink. RAM filesystem only.",
+      "mmap_mprotect": "Three anonymous pages filled, changed to PROT_READ, verified and unmapped. No intentional protection-fault test.",
+      "fork_exec_wait": "Pipe/fork/dup2/execl of the dynamic ELF, exact child output, waitpid and exit 37.",
+      "pthread_tls": "Two pthread workers, three-party barrier, distinct thread-local values and errno, joins and computed return values 76/130. Single-vCPU guest; no SMP claim.",
+      "futex_wait_wake": "Actual FUTEX_WAIT_PRIVATE waiter and FUTEX_WAKE_PRIVATE count 1; joined waiter returned 43."
+    },
+    "rescue_shell_is_static_busybox": true,
+    "full_distribution_claimed": false
+  },
+  "interactive_challenge": {
+    "nonce": "8c151882bb674ebf9959d198323a023d",
+    "nonce_absent_from_observed_and_prewrite_prefixes": true,
+    "command_sha256": "ff45e03da9647cb8910d348627417250f7c8fd10f822f09a05e076cb97080e4b",
+    "prefixes": {
+      "before.serial": {
+        "bytes": 5727,
+        "sha256": "33fcd56f313268192be925ab583714419a5b2b47cdafe39d81d28c0fc90b17b1",
+        "hash_size_and_final_prefix_match": true
+      },
+      "prewrite.serial": {
+        "bytes": 5751,
+        "sha256": "0ac91395fe005c05350716be5595044afc1a6b7ab0406bafaaba13bec8684a59",
+        "hash_size_and_final_prefix_match": true
+      },
+      "after.serial": {
+        "bytes": 5752,
+        "sha256": "dca441567291f3a0ff03ad58b2977f5ceb1d6abce55be6f70f4627093deef866",
+        "hash_size_and_final_prefix_match": true
+      }
+    },
+    "prewrite_validation_record_matches": true,
+    "runner_pid": 2168,
+    "runner_starttime_ticks_recorded": "1883113",
+    "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+    "runtime": "/run/p0/p1-a6a743/ld16-e190f7f",
+    "runtime_sha256": "54395c0f5c77aab58a79b5ce78469c0a36fa1105f54ec58b58a757a480690c23",
+    "runtime_hash_matches_launch_checksum_check": true,
+    "fifo_device_inode_recorded": "1:11087",
+    "serial_device_inode_recorded": "1:12585",
+    "writer_status": 0,
+    "identity_after_valid_recorded": true,
+    "writer_receipt_does_not_claim_acknowledgement": true,
+    "complete_later_response_verified": true,
+    "expected_arithmetic": 346,
+    "response_architecture": "x86_64",
+    "response_kernel": "6.12.117-skrillex-p0",
+    "returned_prompt": "skrillex-p1# ",
+    "response_occurrences": 1,
+    "qualification": "PID/starttime/inode stability is asserted by the archived live delivery receipt; independent review verifies hash, PID, boot and launch consistency and the separate complete later UART response. It does not re-attest a past live process."
+  },
+  "termination": {
+    "start_uptime_seconds": "18831.13",
+    "end_uptime_seconds": "19431.16",
+    "elapsed_seconds": "600.03",
+    "raw_status": 143,
+    "launch_timeout_seconds": 600,
+    "launch_signal": "TERM",
+    "launch_kill_after_seconds": 5,
+    "bounded_timeout_consistent": true,
+    "guest_clean_shutdown_claimed": false,
+    "qualification": "143 is consistent with host timeout termination after 600.03 s, not a successful guest poweroff. Runner log ends in progress output."
+  },
+  "framebuffer": {
+    "source_raw_sha256": "53ea4587c252079ae458e5ecbcab5a86f2ef96ce7765ffa23024c73c84d0830a",
+    "source_raw_bytes": 3686400,
+    "layout_sha256": "cdc2e4351fc6d95ea9367e07ec5ac91a34e865694c1e10672525e2388aad42ef",
+    "layout_stable": true,
+    "source_device": "/dev/fb0",
+    "source_id": "tegra_fb",
+    "native_width": 720,
+    "native_height": 1280,
+    "bits_per_pixel": 32,
+    "packed_row_bytes": 2880,
+    "channel_offsets": {
+      "red": 16,
+      "green": 8,
+      "blue": 0,
+      "alpha": 24
+    },
+    "all_alpha_bytes_zero": true,
+    "png_files": {
+      "fb28-independent-native-rgba.png": {
+        "bytes": 40516,
+        "sha256": "8364660247d8cb3873ee80ad5d99e7bc4b612081189775a0063ee2e5f1c3e461",
+        "size": [
+          720,
+          1280
+        ],
+        "mode": "RGBA"
+      },
+      "fb28-independent-rgb.png": {
+        "bytes": 30811,
+        "sha256": "6ab88c3e40d75718f163c11e66556907736360ad670582d77bf1b4a532dc2c6f",
+        "size": [
+          1280,
+          720
+        ],
+        "mode": "RGB"
+      }
+    },
+    "native_rgba_roundtrip_bit_exact": true,
+    "rgb_view_rotation": "90 degrees clockwise from raw memory order",
+    "rgb_view_ignores_zero_alpha_for_visibility": true,
+    "rgb_view_plus_recorded_zero_alpha_roundtrip_bit_exact": true,
+    "independent_visual_inspection": {
+      "all_five_pass_lines_visible": true,
+      "suite_pass_and_probe_exit_zero_visible": true,
+      "matching_p1_nonce_begin_and_end_visible": true,
+      "x86_64_kernel_and_arithmetic346_visible": true,
+      "returned_p1_prompt_visible": true,
+      "prior_p0_console_content_also_visible": true
+    },
+    "qualification": "Read-only host framebuffer pixels and a lossless decoded view of fbcon mirroring guest serial. Not an optical photo, not proof of panel illumination, not an atomic scanout, not a guest DRM framebuffer or GPU-rendering test."
+  },
+  "not_claimed": {
+    "optical_photo_or_video": true,
+    "gpu_acceleration": true,
+    "guest_drm_or_wayland": true,
+    "network_dhcp_dns_https": true,
+    "package_manager": true,
+    "persistent_block_rootfs": true,
+    "kde_plasma": true,
+    "p1_completion": true
+  }
+}

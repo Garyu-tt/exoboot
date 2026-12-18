@@ -102,3 +102,34 @@ then opens the distribution shell, retaining a static rescue shell if that shell
 exits. Successful local package database queries do not establish DHCP, DNS,
 HTTPS or downloads from package repositories. No network request is performed
 by this image's automatic smoke checks.
+
+## Guest device nodes and isolated block qualification
+
+The next image revision mounts the guest's standard devtmpfs on `/dev`, then
+creates `/dev/pts` before mounting devpts. This makes kernel-created virtual
+device nodes visible without porting physical platform drivers. The inherited
+console file descriptors remain open across the devtmpfs mount.
+
+`make-block-fixture.py NEW_DIRECTORY` creates a fresh 16 MiB ext4 regular file,
+using existing e2fsprogs, and verifies its initial contents with read-only fsck
+and debugfs. It never mounts a host filesystem or opens a physical block device.
+The default diagnostic UUID is `8f40a6a7-43c6-40df-8fe1-000000000001`.
+Commands, tool hashes, input payload and initial image hash are recorded.
+This fixture binds its actual bytes; no claim of byte identity across arbitrary
+e2fsprogs builds or filesystem hash seeds is made.
+
+Pass `--block-probe-nonce` with 32 fresh lowercase hexadecimal characters to the
+Alpine packer to opt into an additional test before the APK stage. Attach only
+a fresh copy of the recorded default-UUID fixture with the hosted runner's
+`--disk-rw` option. The replay backend advertises the standard VirtIO MMIO block
+device; the Linux guest uses its existing virtio-blk driver.
+
+The opt-in script first mounts `/dev/vda` read-only with journal replay disabled,
+checks its fixture identity and reads the initial value. It then unmounts, mounts
+read/write, computes `input * 3 + 19` into a fresh nonce-named file, synchronizes,
+unmounts, remounts read-only and prints the actual file and SHA256. A complete
+BEGIN/INPUT/READBACK/END sequence and zero block exit must be followed by
+independent host debugfs readback and a clean filesystem check after guest exit.
+A missing disk fails explicitly without attempting a write. The ordinary image
+runs no block probe. This optional gate does not hide an independent APK
+translation failure or imply successful package downloads.
