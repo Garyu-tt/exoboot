@@ -1,0 +1,95 @@
+# P1 architecture contract: standard guests and native host backends
+
+Owner requirements recorded on 2026-12-18. This contract governs the ongoing
+Skrillex × Exoboot P1 implementation and supersedes earlier suggestions to
+develop a Switch Wi-Fi stack or make a diagnostic guest configuration a
+required production environment.
+
+## Acceptance target
+
+A physical Nintendo Switch Lite must boot a standard x86_64 Linux
+distribution, run KDE Plasma with working network and interactive input, and
+demonstrate hardware rendering on the Tegra X1 GPU. Acceptance needs the
+original distribution kernel, normal distribution packages, reproducible
+instructions, raw test records and an actual-device video. Host or emulator
+tests alone do not meet this target.
+
+The guest must not depend on a Skrillex Linux fork or patched libc, systemd,
+Mesa, KDE or applications. When an unchanged guest fails, repair the CPU
+translation, virtual hardware or host backend responsible for the failure.
+Ordinary supported installation/configuration, stock initramfs generation and
+standard drivers are permitted; changes to guest source code to accommodate
+the implementation are not part of the operating contract. The same principle
+applies to future Windows and other guests.
+
+## Boundaries
+
+| Layer | Responsibility |
+| --- | --- |
+| Skrillex CPU translation | Correct architectural execution and architectural exceptions, independent of the guest OS and physical board. |
+| Virtual platform | Standard device discovery, memory/DMA access, queues, interrupts and device protocols. The guest uses existing standard drivers. |
+| Exoboot and host adapters | Boot, recovery, backend selection and platform integration. Switch details stay here or in the existing host hardware drivers. |
+| Existing native backend | Perform networking, storage, input, audio, power and graphics operations through existing host facilities where available. |
+| Guest distribution | Original kernel and standard packages; no special application or library build is required to hide an implementation defect. |
+
+The initial device choices are standard VirtIO interfaces where practical:
+Ethernet, block, input and GPU. These interfaces are not specific to Switch
+or Linux. Backend availability and actual capabilities must be established
+individually; a configured interface is not a passed end-to-end test.
+
+## Network direction
+
+Development of a new Nintendo Switch Wi-Fi stack is paused. The guest sees
+a standard virtual Ethernet interface backed by existing native ARM64 host
+networking. Radio firmware, association and physical driver development are
+not the P1 workstream. Userspace networking or a TAP backend can reuse the
+host network stack without adding an x86 physical Wi-Fi driver.
+
+The exact stock wireless module/firmware candidates already staged in the
+RAM host are preserved as data. They were not loaded during the P1 GPU and
+S28 work. At that checkpoint no working host uplink was demonstrated; DHCP,
+DNS, HTTPS and repository downloads remain acceptance items.
+
+## Graphics direction
+
+Reuse an existing native hardware driver and an established virtual GPU
+protocol. The first qualified native backend is NVIDIA 32.3.1 EGL/OpenGL on
+the current ARM64 L4T host. The next integration candidate is upstream
+virglrenderer behind standard virtio-gpu and the guest's stock Mesa driver.
+See [the source comparison](p1-mesa-switch-backend-assessment.md) for the
+Horizon/libnx and Windows WDDM Mesa projects requested by the owner.
+
+Do not introduce a guest Mesa fork or emulate the physical Tegra GPU for
+this path. Rendering, completion/fences and display presentation are separate
+contracts. A CPU scanout copy, if temporarily used, must be disclosed and
+measured separately from GPU rendering. llvmpipe, softpipe and lavapipe are
+software controls, never hardware-acceleration evidence.
+
+## Diagnostics and evidence
+
+The small `6.12.117-skrillex-p0` and `6.12.117-skrillex-p1` kernels and custom
+probe initramfs are diagnostic instruments. Their successful runs establish
+only the behavior actually exercised. They do not satisfy the original
+distribution-kernel requirement. Preserve them for fault localization and
+recovery while adding a stock-kernel/image boot gate.
+
+Temporary diagnostic changes may isolate failures, but must not become
+production prerequisites. Record the original failing instruction/state,
+fix the responsible implementation, add a focused regression, and replay
+the unchanged guest artifact. Record hashes and source identities for both
+the failure and successful continuation.
+
+Accepted S27, the A slot and the existing SD configuration remain the
+recovery baseline. Use isolated branches, build directories and RAM-host
+test directories; preserve other agents' changes and failed attempts.
+
+## Confirmed checkpoint and open work
+
+| Checkpoint | Evidence and scope |
+| --- | --- |
+| Physical S27 | Accepted diagnostic x86_64 Linux shell; see [handoff](P0-PHYSICAL-SHELL-20261218-HANDOFF.md). |
+| Physical S28 | Dynamic musl ELF, files, memory protection, fork/exec/wait, threads/TLS and futex exercised on Switch; [packet](evidence/p1-userspace-20261218/physical-s28/README.md). |
+| Hosted unchanged Alpine userspace | Stock release files, BusyBox, musl and apk preserved; translation failures and continuations retained under `docs/evidence/p1-alpine-20261218/`. This uses a diagnostic kernel. |
+| Hosted VirtIO block | Standard Linux driver, real image read/write/sync/unmount/remount verified; [packet](evidence/p1-virtio-blk-20261218/). Physical block acceptance remains pending. |
+| Native physical GPU | NVIDIA EGL shader execution and readback passed on the ARM64 host; [packet](evidence/p1-userspace-20261218/platform/gpu-physical/README.md). Guest GPU and presentation remain pending. |
+| P1 completion | Not yet achieved: stock distribution-kernel boot, guest networking, guest graphics/input, KDE, performance/memory measurements and physical video remain outstanding. |

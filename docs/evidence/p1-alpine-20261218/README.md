@@ -1,5 +1,11 @@
 # P1 Alpine base userspace image — 18 December 2026
 
+**Qualification:** these historical runs use the custom diagnostic P1 kernel.
+They isolate translator/userspace failures; they are not acceptance of an
+unchanged distribution kernel or the complete target guest OS. P1 acceptance
+requires a stock distribution kernel and stock userspace, without guest source
+changes or workaround packages.
+
 A complete official Alpine Linux 3.25.1 x86-64 **base** rootfs is packaged for a
 separate RAM guest. Its existing dynamic BusyBox, musl, apk package manager,
 installed database, CA bundle and repositories remain unmodified. It is not KDE
@@ -90,3 +96,49 @@ is `movhlps-fixed-paddq-stop.tgz`, 7199 bytes, SHA256
 `c3f75698123d67e7a22fb3a449a963fb33f21ba1455edf5cafdfc4be9a3cae0e`.
 This preserves the observed predecessor and successor boundaries for the CPU
 regression work without changing the official distribution binaries.
+
+## Replay after vector fixes
+
+Exact runtime `a6b32be83755ba734ef5290e33118e7c690c81bb`, tree
+`4459438e18bf97fa43a972690c65eb48c73bd863`, passes MOVHLPS, PADDQ and the
+observed SHUFPS copy path. Its reference executable has SHA256
+`69fe1a9c13cff301ba90879b3b6370eb73de08d9844081961b580a47c787f3b4`.
+The unchanged image 03 advances to 274,703,925 retirements and then stops at
+`66 0f 7e c0`, MOVD from XMM0 to EAX, RIP `0x7f5200ee941d`, during APK startup.
+The actual exit is 3 after 233.097405 seconds; no completion-triggered stop fired.
+
+That diagnostic byte context appears in the official `usr/lib/libcrypto.so.3`
+at file/vaddr `0x18141d` and in `usr/lib/ossl-modules/legacy.so` at `0x257d`.
+The first ELF has SHA256
+`562391bace1db9f892b4c99fbba2d682b0035eb0374fe7e90e073c7189297c19`.
+Its disassembly identifies the OpenSSL CPU-capability initialization path,
+including another MOVD from XMM1 to EAX nearby. Attribution to libcrypto is an
+inference from dependency startup and the matching capability-array address;
+the byte sequence alone is not a unique ELF identification. No guest memory-map
+snapshot was captured. The complete raw evidence and disassembly are retained
+under `vector-fixed-movd-stop/` and its 8993-byte archive, SHA256
+`4651be143c1fb0732b004922d461f9de41abeab154028811b381dd38308277a9`.
+
+The independent block image 05 passes its complete ext4 read/write/remount gate
+under this same runtime before reaching the same APK MOVD boundary. See the
+adjacent `p1-virtio-blk-20261218` packet. APK version/listing on Skrillex remains
+unqualified until that next CPU correction and replay.
+
+## Replay after MOVD support
+
+Exact runtime `dd695d8ac60fc93ca94a46e33f37c0f932e13420`, tree
+`3c2b0529cac1fe59c143c6001c822b3bfd472ecb`, executable SHA256
+`f83ec7cb3386fd5a8c0edb2225ce1d6f843f48a11c19cf5e0d58c08250403271`,
+passes both observed MOVD register transfers. The unchanged image 03 advances
+21 instructions to `f3 c3`, REP RET, at RIP `0x7f5200ee94c2`, retirement
+274,703,946. It exits 3 after 234.094987 seconds. The context matches the return
+from the same unmodified OpenSSL capability initializer at inferred libcrypto
+offset `0x1814c2`. No guest workaround was applied. APK output is still pending.
+
+Raw logs, exact source/input checks and disassembly are in
+`movd-fixed-rep-ret-stop/`. Its original archive is 8840 bytes, SHA256
+`e0a262b09b232ab911d7995387242f4902aa03310f8e41c73c9a4f5fdfdf6dba`.
+The paired block-image replay again completes ext4 read/write/remount before
+the same REP RET stop; see its independent final-disk verification in the
+adjacent VirtIO-blk packet. Both bounded processes ended naturally with their
+recorded unsupported-instruction status and were not restarted on recovery.

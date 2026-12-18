@@ -1,0 +1,4 @@
+{"event":"host","sysname":"Linux","release":"4.9.140-l4t","machine":"aarch64"}
+{"event":"probe","schema":1,"device":0,"frames":4,"timeout_seconds":30,"expected_vendor":"NVIDIA"}
+{"event":"egl_vendor_library_filenames","value":"/run/p0/p1-a6a743/egl/nvidia.json"}
+{"event":"result","pass":false,"reason":"timeout"}

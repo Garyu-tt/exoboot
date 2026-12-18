@@ -6,6 +6,9 @@ and answered a fresh interactive shell challenge. S27 and the SD/boot slots were
 not replaced. This result is not full P1, distribution/package-manager, network,
 guest display or hardware-GPU acceptance.
 
+The retained S27 kernel is diagnostic. Final P1 acceptance requires the original
+distribution kernel and stock packages; see the [architecture contract](../../../P1-ARCHITECTURE-CONTRACT.md).
+
 ## Exact inputs
 
 | Input | SHA-256 |

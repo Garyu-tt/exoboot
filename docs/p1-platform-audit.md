@@ -1,12 +1,12 @@
 # P1 platform audit: S27 host, network and GPU prerequisites
 
-Audit date: 2026-12-18. This is the initial P1 platform inventory and source recovery, not an acceptance record for P1. The accepted [S27 handoff](P0-PHYSICAL-SHELL-20261218-HANDOFF.md), A slot and SD configuration remain the recovery baseline. This audit used repository inspection, archived evidence, public upstream sources and a read-only live inventory collected by the physical-device operator. The audit agent did not control the physical device.
+Audit date: 2026-12-18; updated after native physical GPU qualification and the owner's architecture clarifications. This records the initial platform inventory, source recovery and subsequent bounded tests, not acceptance of P1. The accepted [S27 handoff](P0-PHYSICAL-SHELL-20261218-HANDOFF.md), A slot and SD configuration remain the recovery baseline. The designated root operator performed physical tests; audit/review agents inspected their saved evidence.
 
 ## Result
 
-The immediate host GPU blocker is recoverable: the RAM host lacks its loadable `nvgpu.ko`, firmware and userspace libraries. The exact Switch BSP package has now been recovered from its publisher's Git history. Its `uImage` and `nx-plat.dtimg` match the accepted S27 host artifacts byte for byte, and it contains the matching GPU and wireless modules. Downloading and inspecting those files does not establish that the GPU has initialized on this boot.
+The original host GPU blocker has been resolved on the existing boot. The recovered BSP's `uImage` and `nx-plat.dtimg` match the accepted S27 host byte for byte. Its exact `nvgpu.ko`, matched firmware and private NVIDIA 32.3.1 userspace produced a real native EGL shader/readback pass. See the [physical GPU packet](evidence/p1-userspace-20261218/platform/gpu-physical/README.md), including the preserved initial failure and independent review.
 
-The proposed first accelerated guest path is standard guest virtio-gpu/Mesa VirGL, an ARM64 virglrenderer backend, and the host's NVIDIA EGL/OpenGL driver. This is an architectural recommendation. No virglrenderer integration or accelerated guest framebuffer was found in the accepted Exoboot tree. A native host GPU probe is the next qualification step after module recovery; it must precede claims about virtual GPU support.
+The proposed first accelerated guest path remains standard guest virtio-gpu/Mesa VirGL, an ARM64 upstream virglrenderer backend, and the host's NVIDIA EGL/OpenGL driver. Native EGL has passed; guest integration and accelerated guest presentation have not. The [mandatory architecture contract](P1-ARCHITECTURE-CONTRACT.md) requires the original distribution kernel and stock guest packages, and pauses new Switch Wi-Fi-stack development. Minimal kernels remain diagnostic tools. The guest uses virtual Ethernet backed by existing native host networking.
 
 ## Accepted state and repository synchronization
 
@@ -14,7 +14,7 @@ Exoboot PR [284](https://github.com/Garyu-tt/exoboot/pull/284) records accepted 
 
 S27 proves the physical execution of the x86_64 diagnostic Linux kernel and static musl shell through Skrillex. Its visible console is a host fbcon mirror of guest serial output. It does not prove a guest DRM display, a complete dynamic userspace, a network uplink, or GPU rendering. The original guest kernel deliberately disabled block, network, PCI, VirtIO, DRM, input, sound and several general userspace facilities. Those guest changes are a separate P1 workstream.
 
-## Current physical RAM host
+## Initial physical RAM-host inventory
 
 Primary evidence is [host-inventory.serial](evidence/p1-userspace-20261218/platform/host-inventory.serial), with [host-inventory-receipt.json](evidence/p1-userspace-20261218/platform/host-inventory-receipt.json). The serial slice is 22,561 bytes, SHA-256 `c56738fbdfdd428241117e7be32d0b4489bc4b109eab916a54da7fe0d2a26929`. It is from the existing S27 host boot `6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6`.
 
@@ -46,7 +46,7 @@ The archived [kernel.config](evidence/p0-physical-linux-20261217/l4t49-recovery/
 | Possible Linux network backend support | `CONFIG_TUN=y`, `CONFIG_BRIDGE=y`, `CONFIG_NETFILTER=y` |
 | Possible USB network functions | configfs ECM/RNDIS/NCM enabled |
 
-`CONFIG_TEGRA_GK20A=y` is a subordinate feature, not proof that the driver is built in. The controlling `CONFIG_GK20A=m` explains why the module must be recovered. USB network support is not permission to reconfigure the serial transport; the physical-device operator must preserve that recovery channel.
+`CONFIG_TEGRA_GK20A=y` is a subordinate feature, not proof that the driver is built in. The controlling `CONFIG_GK20A=m` explained the missing driver. The initial inventory above predates the successful native GPU qualification. USB network support does not justify disrupting the active serial recovery transport.
 
 ## Exact kernel module recovery
 
@@ -79,15 +79,15 @@ Files were saved on the existing Linux VM in:
   driver-candidates/lib/firmware/{gm20b,tegra21x}/
 ```
 
-The candidate directories contain extracted data only. No package maintainer script was run, no package was installed and no module was loaded by this audit. Preserve the existing bootstack: the recovered package is a source archive, not an installation instruction.
+The recovery stage extracted package data without running maintainer scripts or installing packages. The physical operator subsequently loaded only the matching `nvgpu.ko` from a separate verified RAM directory. The wireless candidates remain staged data and were not loaded. Preserve the existing bootstack: the recovered package is a source archive, not an installation instruction.
 
 ### Firmware and host graphics userspace
 
-The historical `nvidia-bsp-32-3` metapackage selects NVIDIA 32.3.1. Its [firmware package](https://github.com/theofficialgman/l4t-debs/blob/7fa2fcc4b560a814bf70279f24a637e52425c158/pool/main/n/nvidia-l4t-firmware/nvidia-l4t-firmware_32.3.1-20191209225816_arm64.deb) is 980,154 bytes, SHA-256 `95d021027cee9ffdb4b65053fe508e0e06a87f261890dfcd1927cfc423bf13ad`. Its eleven `gm20b` firmware symlinks resolve into `tegra21x`, including `acr_ucode.bin`, PMU, FECS/GPCCS and `NETB_img.bin`. Both names have been materialized with identical target bytes inside the isolated candidate directory; the receipt records this explicitly. Firmware initialization is still untested on the current boot.
+The historical `nvidia-bsp-32-3` metapackage selects NVIDIA 32.3.1. Its [firmware package](https://github.com/theofficialgman/l4t-debs/blob/7fa2fcc4b560a814bf70279f24a637e52425c158/pool/main/n/nvidia-l4t-firmware/nvidia-l4t-firmware_32.3.1-20191209225816_arm64.deb) is 980,154 bytes, SHA-256 `95d021027cee9ffdb4b65053fe508e0e06a87f261890dfcd1927cfc423bf13ad`. Its eleven `gm20b` firmware symlinks resolve into `tegra21x`, including `acr_ucode.bin`, PMU, FECS/GPCCS and `NETB_img.bin`. Both names were materialized with identical target bytes inside the isolated candidate directory; the receipt records this explicitly. Firmware initialization and actual native rendering subsequently passed after correcting the newline in the firmware search-path parameter; see the physical packet.
 
 The same package contains generic Broadcom `fw_bcmdhd.bin` and `nvram.txt`. They were not selected for the network candidate. A matching `brcmfmac.ko` does not qualify board-specific firmware/NVRAM or establish an uplink.
 
-A coherent NVIDIA 32.3.1 EGL userspace is available from the same historical index: `nvidia-l4t-core_32.3.1-20191209225816_arm64.deb` (945,368 bytes, SHA-256 `7ce24920c1bf37eea5752967480e68bef637efafd425691ab69ef5b91e208855`) and `nvidia-l4t-3d-core_32.3.1-20191209225816_arm64.deb` (26,860,026 bytes, SHA-256 `9c49573477bde578e9f06a52f3fa230f2a7a2ad42b592abf9e43e9d04387641f`). These two packages were identified but not downloaded in this audit. A private native EGL probe needs the full library dependency closure and a compatible ARM64 libc/loader; finding a single `libEGL` file is insufficient.
+A coherent NVIDIA 32.3.1 EGL userspace is available from the same historical index: `nvidia-l4t-core_32.3.1-20191209225816_arm64.deb` (945,368 bytes, SHA-256 `7ce24920c1bf37eea5752967480e68bef637efafd425691ab69ef5b91e208855`) and `nvidia-l4t-3d-core_32.3.1-20191209225816_arm64.deb` (26,860,026 bytes, SHA-256 `9c49573477bde578e9f06a52f3fa230f2a7a2ad42b592abf9e43e9d04387641f`). Both packages were subsequently downloaded, verified and used in the prepared [native EGL probe](../tools/p1/host-egl-probe.md). That build supplies private GLVND dispatch and a matched ARM64 loader/libc runtime and checks the library dependency closure. Physical rendering remains a separate qualification; finding a single `libEGL` file is insufficient.
 
 A separately preserved NVIDIA 32.7.2 source archive already exists at `/srv/mirbi/memory/projects/default-workspace/projects/x1steamos-kernel-port/driver-stage-r26/Jetson-210_Linux_R32.7.2_aarch64.tbz2` (277,097,655 bytes, freshly checked SHA-256 `3165351568f2b6677aceeb7c789bf986d8feb95fdec63eb3989f1c715b1fa795`). Its `packages/nvidia_drivers.tbz2`, 3D-core DEB and Vulkan loader DEB are also retained. They are useful for a separate driver qualification, not evidence that mixed versions will work in the S27 RAM host. [NVIDIA's 32.7.2 release](https://developer.nvidia.com/embedded/linux-tegra-r3272) covers the Tegra210 family, kernel 4.9 and Vulkan 1.2.
 
@@ -114,15 +114,15 @@ Venus is a research path, not the initial assumption. [Mesa's Venus requirements
 
 Historical physical reports are retained under `/srv/mirbi/memory/projects/default-workspace/projects/x1steamos-kernel-port/`: R25/R27/R28/R30/R31/R34 recorded native NVIDIA rendering, offscreen compute/graphics and selected translated-application experiments in November. R30 also recorded rejected imports of all six advertised tiled DMA-BUF modifiers; R27 recorded a mixed-version Wayland WSI failure. These are useful prior observations. They neither qualify current S27 library compatibility nor prove accelerated rendering in a complete Skrillex x86_64 guest. Do not repeat those experiments without using their logs to choose the missing qualification.
 
-## Network architecture and next actionable tests
+## Network architecture and remaining tests
 
-The portable guest boundary is virtual Ethernet. A host backend may use userspace NAT or TAP/bridge after a real host uplink works; [QEMU's network documentation](https://www.qemu.org/docs/master/system/devices/net.html) provides an existing model for standard guest NICs with userspace or TAP backends. Exoboot need not transplant the physical Switch Wi-Fi driver into x86 Linux. Userspace NAT also avoids requiring the wireless device to act as an Ethernet bridge.
+The portable guest boundary is virtual Ethernet. A host backend may use userspace NAT or TAP/bridge with an existing host uplink; [QEMU's network documentation](https://www.qemu.org/docs/master/system/devices/net.html) provides an existing model for standard guest NICs with userspace or TAP backends. The owner has explicitly paused development of a new Switch Wi-Fi stack. Reuse native ARM64 networking and do not transplant a physical Switch Wi-Fi driver into x86 Linux. Userspace NAT also avoids requiring the wireless device to act as an Ethernet bridge. A working uplink has not yet been demonstrated in this RAM-host session.
 
 The exact next steps are:
 
-1. The sole physical-device operator stages only hash-verified GPU module/firmware candidates in a new RAM directory, preserves the existing boot and serial access, and records the module-load result, bound driver, device nodes and new dmesg. Do not replace the kernel or install the BSP DEB to obtain these files.
-2. Qualify a coherent private native ARM64 EGL userspace and a deterministic offscreen draw/readback. Record vendor/renderer, pixels, timing and GPU activity. Driver initialization alone does not meet the acceleration criterion.
-3. Qualify the host wireless device, exact board firmware/NVRAM and an existing authorized network connection, or a separately approved host Ethernet backend. Only then attach the standard guest virtual NIC and test DHCP, DNS, HTTPS and a real package download.
-4. Implement the standard guest GPU transport against a tested host renderer, then test a minimal guest application and display/input before Plasma. Collect frame presentation, CPU/GPU usage and memory data; reject llvmpipe/softpipe/lavapipe as evidence of hardware rendering.
+1. Preserve the completed native GPU packet and qualify upstream VirGL command execution through the same driver. Avoid replacing an already working physical driver.
+2. Complete standard virtual Ethernet against an existing native host backend. Test DHCP, DNS, HTTPS and a real repository package download end to end when the host uplink is available; do not resume the paused physical Wi-Fi workstream.
+3. Add an original distribution-kernel/image boot gate alongside diagnostic kernels. Correct translator or virtual-platform failures without modifying the guest's kernel or packages.
+4. Implement standard guest GPU transport against the qualified renderer, then exercise a stock guest graphics application, display and input before Plasma. Collect frame presentation, CPU/GPU usage and memory data; reject llvmpipe/softpipe/lavapipe as evidence of hardware rendering.
 
-At this checkpoint, package recovery and source identity are verified. Physical module initialization, host networking, native GPU rendering on this boot, accelerated guest graphics and KDE Plasma remain unverified. The operator's subsequent evidence should update those states without rewriting the accepted S27 baseline.
+At this checkpoint, package identity, physical GPU-module initialization and native hardware EGL rendering are verified. Physical S28 also confirms the separately recorded dynamic userspace probes. Stock distribution-kernel boot, end-to-end guest networking, accelerated guest graphics and KDE Plasma remain unverified. Keep these acceptance scopes distinct and preserve the accepted S27 baseline.

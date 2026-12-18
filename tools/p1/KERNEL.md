@@ -1,4 +1,9 @@
-# Separate P1 userspace kernel
+# Diagnostic P1 userspace kernel
+
+This reduced kernel is a fault-localization tool. It is not the final P1
+operating environment. The [architecture contract](../../docs/P1-ARCHITECTURE-CONTRACT.md)
+requires the selected distribution's original kernel and standard packages;
+successful runs here must be followed by that stock-kernel acceptance gate.
 
 `build-userspace-kernel.py` starts from the preserved S27 Linux 6.12.117
 configuration and applies `linux-userspace.config` in a fresh output directory.

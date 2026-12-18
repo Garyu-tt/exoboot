@@ -1,12 +1,48 @@
-# P1 VirtIO-blk: first real guest filesystem read
+# P1 VirtIO-blk: real guest ext4 read/write/remount
 
-**The standard Linux virtio-blk driver discovers the virtual disk and successfully
-mounts and reads ext4 through Skrillex's existing VirtIO MMIO backend.** The full
-write/sync/remount check remains incomplete because a subsequent dynamic `umount`
-hits an unsupported SHUFPS instruction. These are hosted software results; no
-physical Switch operation was performed by this test.
+**Qualification:** the P1 kernel in these runs is a custom diagnostic kernel.
+This evidence establishes the translator/device/filesystem path under that
+kernel; it does not qualify a stock distribution kernel or complete guest OS.
+Final P1 acceptance requires the original distribution kernel and packages.
 
-## Observed chain
+**The standard Linux virtio-blk driver completes actual ext4 read, write, sync,
+unmount, read-only remount and readback through Skrillex's existing VirtIO MMIO
+backend.** This gate passes with CPU candidate `a6b32be`; the original SHUFPS
+failure is preserved below. These are hosted software results; no physical
+Switch operation was performed by this test. APK startup has a separate MOVD
+translation blocker after the completed block gate.
+
+## Complete hosted gate after CPU correction
+
+The unchanged image 05 and P1 kernel were executed by exact clean runtime
+`a6b32be83755ba734ef5290e33118e7c690c81bb`, tree
+`4459438e18bf97fa43a972690c65eb48c73bd863`, reference executable SHA256
+`69fe1a9c13cff301ba90879b3b6370eb73de08d9844081961b580a47c787f3b4`.
+Its disk was a new hash-checked copy of the untouched original fixture.
+All ordered block markers appeared with nonce `257a604bd141a8620188ca8c9b4e96f5`:
+input `197`, computed result `610`, exact result SHA256, final unmount, END and
+`block-exit=0`. The backend recorded 474112 bytes read, 81920 bytes written and
+9 guest flushes. The unmodified Alpine commands then ran until the independent
+APK MOVD stop. The runner exited 3 after 251.105840 seconds; that later failure
+does not erase the separately completed filesystem result.
+
+After the guest ended, independent host `debugfs` read exactly `610\n` from its
+nonce-bound result file and the original `197\n` input. Read-only `e2fsck -f -n`
+exited zero. The final guest disk SHA256 is
+`542942e2cc9bc29dca814f71f75bb2ef5cafa05c0f1a4438158d401bedd97def`;
+the original disk still has SHA256 `aa09d16805e6f39f58965c0af3e2cb3020889d4eb0e27cbc72c20ae1fd30d44c`.
+The result was computed in the guest from the disk input, and no host write was
+used to create or alter that result.
+
+`reference-block-pass-a6b32be/` retains the exact launcher, strict input/source
+checks, serial, runner, result and post-guest verification logs. The original
+archive `reference-block-pass-a6b32be.tgz` additionally retains the full final
+disk: 28919 bytes compressed, SHA256
+`593a2000827ed9b2ba4ab68e139e2604e8c90e191c5c1c177dbb7da1784c00a4`.
+The serial SHA256 is `b8411a534aeba3e9746780ce365741276913e97a8e57fe495700e75986b6c8a5`;
+the runner SHA256 is `9982704637e849fe6a92a8f12b3936443255463aee89a491bb3c02b7ae45f663`.
+
+## Preserved predecessor: first read and SHUFPS stop
 
 The P1 kernel registers `virtio-mmio.0` at `0xf0000000` with IRQ 5. Its ordinary
 `virtio_blk` driver exposes `/dev/vda` with 32768 512-byte sectors. Guest devtmpfs
@@ -87,3 +123,22 @@ and tool hashes, logs and results. Its 29004-byte transport archive
 `qemu-block-control.tgz` has SHA256
 `7393f1adcf36ccf810ce8d51a54c1a8e4816e5a40c21ec2bbc7bbbb5c073faa3`
 and additionally contains the full final disk for independent readback.
+
+## MOVD-fixed replay preserves the completed block gate
+
+Exact runtime `dd695d8ac60fc93ca94a46e33f37c0f932e13420` reran unchanged image 05
+with another fresh copy of the original fixture. All ordered block markers
+passed again. After the later APK REP RET stop, independent host `debugfs` read
+exactly `610\n` and original input `197\n`; read-only `e2fsck -f -n` exited zero.
+The final disk was byte-identical to the previous successful block run, SHA256
+`542942e2cc9bc29dca814f71f75bb2ef5cafa05c0f1a4438158d401bedd97def`.
+The original fixture remained unchanged. Backend counters were again
+474112 bytes read, 81920 bytes written and 9 guest flushes.
+
+The runner ended naturally with status 3 after 253.097445 seconds at
+`f3 c3`, RIP `0x7ff4fa0c14c2`, retirement 290,387,120. That is the next
+unmodified userspace translation blocker, separate from the completed block
+gate. The original source/input checks, UART, runner, post-exit checks and
+full final disk are retained in `reference-block-pass-dd695d8.tgz`, 28906 bytes,
+SHA256 `f18069041305e44d8f179747533b5da38b26dc8c034ba38aaa30ada60d380b41`.
+Extracted metadata lives in `reference-block-pass-dd695d8/`.

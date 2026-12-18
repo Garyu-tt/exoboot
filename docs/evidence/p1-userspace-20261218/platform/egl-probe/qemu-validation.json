@@ -1,0 +1,14 @@
+[
+  {
+    "name": "help",
+    "returncode": 0,
+    "stdout": "host-egl-probe [--device N] [--frames 1..120] [--timeout 1..120] [--expect-vendor TEXT]\n",
+    "stderr": ""
+  },
+  {
+    "name": "no-device",
+    "returncode": 1,
+    "stdout": "{\"event\":\"host\",\"sysname\":\"Linux\",\"release\":\"6.18.33.2-microsoft-standard-WSL2\",\"machine\":\"aarch64\"}\n{\"event\":\"probe\",\"schema\":1,\"device\":0,\"frames\":4,\"timeout_seconds\":15,\"expected_vendor\":\"NVIDIA\"}\n{\"event\":\"egl_vendor_library_filenames\",\"value\":\"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/nvidia.json\"}\n{\"event\":\"egl_client_extensions\",\"value\":\"\"}\n{\"event\":\"error\",\"step\":\"EGLDevice\",\"message\":\"required device/platform extensions absent\"}\n{\"event\":\"loaded_object\",\"value\":\"linux-vdso.so.1\"}\n{\"event\":\"loaded_object\",\"value\":\"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/libc.so.6\"}\n{\"event\":\"loaded_object\",\"value\":\"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/ld-linux-aarch64.so.1\"}\n{\"event\":\"loaded_object\",\"value\":\"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/libEGL.so.1\"}\n{\"event\":\"loaded_object\",\"value\":\"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/libGLdispatch.so.0\"}\n{\"event\":\"loaded_object\",\"value\":\"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-host-egl-probe-20261218-v1/build-v2/runtime/lib/librt.so.1\"}\n{\"event\":\"result\",\"pass\":false,\"scope\":\"native_host_offscreen_GLES2\",\"guest_gpu_tested\":false,\"presentation_tested\":false}\n",
+    "stderr": "NvRmPrivGetChipIdLimited: Could not read Tegra chip id/rev \r\nExpected on kernels without fuse support, using Tegra K1\nNvRmPrivGetChipPlatform: Could not read platform information \r\nExpected on kernels without fuse support, using silicon\nlibnvrm_gpu.so: NvRmGpuLibOpen failed\n"
+  }
+]

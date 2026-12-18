@@ -1,0 +1,429 @@
+{
+  "schema": "p1-native-egl-independent-review-v1",
+  "review_date": "2026-12-18",
+  "reviewer": "/root/skrillex_audit",
+  "method": "Read-only review of the captured physical packet, exact extracted bytes and probe source; no physical operation or test rerun by reviewer.",
+  "verdict": "PASS_WITH_EXPLICIT_SCOPE",
+  "scope": "Native AArch64 host offscreen EGLDevice/GLES shader rendering and pixel readback on the recorded Tegra X1 GPU backend.",
+  "packet": {
+    "path": "gpu-physical-01.tgz",
+    "bytes": 115642,
+    "sha256": "84d98ae4a9946d48c96feb4024554fddf10088cea68316a472295a2000139f0c",
+    "regular_members": 39,
+    "all_extracted_members_byte_identical": true,
+    "repository_selected_copies_byte_identical": [
+      "egl-test-01/stdout.jsonl",
+      "egl-test-01/host-boot-id",
+      "egl-test-01/end",
+      "egl-test-01/stderr",
+      "egl-test-01/start",
+      "egl-test-01/status",
+      "gpu-path-fix-01/before",
+      "gpu-path-fix-01/after",
+      "egl-test-02/executable-sha256",
+      "egl-test-02/stdout.jsonl",
+      "egl-test-02/host-boot-id",
+      "egl-test-02/end",
+      "egl-test-02/stderr",
+      "egl-test-02/start",
+      "egl-test-02/status"
+    ]
+  },
+  "identity": {
+    "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+    "same_boot_for_module_load_and_both_tests": true,
+    "host_architecture": "aarch64",
+    "host_kernel": "4.9.140-l4t",
+    "probe_source_bytes": 21477,
+    "probe_source_sha256": "0b59318cc25e1fe4ae95390864ef1a1b96c821e0cc13a8824c18b5fa34204680",
+    "source_matches_manifest_and_repository": true,
+    "probe_binary_manifest_bytes": 74760,
+    "probe_binary_manifest_sha256": "9252bebee20b729aebf79aab47350867ddd79920fb6a728ce5ec7c23543f3d8d",
+    "physical_executable_sha256_record_matches_manifest": true,
+    "nvidia_userspace_version": "32.3.1-20191209225816",
+    "manifest_physical_test_performed_false_is_build_time_state": "The MANIFEST predates execution. Actual execution is separately recorded in egl-test-01 and egl-test-02."
+  },
+  "module_and_firmware": {
+    "insmod_exit": 0,
+    "nvgpu_absent_before_present_after": true,
+    "original_firmware_path_capture": "/lib/firmware/\n",
+    "load_script_used_newline_terminated_printf": true,
+    "incorrect_path_capture": "/run/p0/p1-a6a743/gpu/lib/firmware\n\n",
+    "corrected_path_capture": "/run/p0/p1-a6a743/gpu/lib/firmware\n",
+    "interpretation": "The before/after captures show removal of the extra LF from the firmware path. Test01 logged ENOENT for gm20b/NETB_img.bin and tegra21x/NETB_img.bin; test02 passed after correction on the same host boot. This supports the recorded firmware-path diagnosis.",
+    "firmware_files_have_recorded_sha256_list": true
+  },
+  "test01": {
+    "exit_code": 124,
+    "result": {
+      "event": "result",
+      "pass": false,
+      "reason": "timeout"
+    },
+    "frames_reported": 0,
+    "dmesg_records_firmware_enoent_and_gr_initialization_failure": true,
+    "failure_preserved": true
+  },
+  "test02": {
+    "exit_code": 0,
+    "stderr_empty": true,
+    "egl_vendor": "NVIDIA",
+    "egl_version": "1.5",
+    "gl_vendor": "NVIDIA Corporation",
+    "gl_renderer": "NVIDIA Tegra X1 (rev B) (nvgpu)/integrated",
+    "gl_version": "OpenGL ES 3.2 NVIDIA 32.3.1",
+    "requested_client_api": "OpenGL ES 2",
+    "surface": "64x64 RGBA8 pbuffer, samples=0",
+    "frames": [
+      {
+        "event": "frame",
+        "frame": 0,
+        "clear_pixels_verified": 4096,
+        "triangle_pixels": 1152,
+        "background_pixels": 2944,
+        "unknown_pixels": 0,
+        "patch_mismatches": 0,
+        "center_rgba": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "corner_rgba": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "expected_triangle_rgba": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "framebuffer_fnv1a64": "a5974c516a3c7525",
+        "elapsed_ns": 4424584,
+        "pass": true
+      },
+      {
+        "event": "frame",
+        "frame": 1,
+        "clear_pixels_verified": 4096,
+        "triangle_pixels": 1152,
+        "background_pixels": 2944,
+        "unknown_pixels": 0,
+        "patch_mismatches": 0,
+        "center_rgba": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "corner_rgba": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "expected_triangle_rgba": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "framebuffer_fnv1a64": "fd935965e7a08e25",
+        "elapsed_ns": 986823,
+        "pass": true
+      },
+      {
+        "event": "frame",
+        "frame": 2,
+        "clear_pixels_verified": 4096,
+        "triangle_pixels": 1152,
+        "background_pixels": 2944,
+        "unknown_pixels": 0,
+        "patch_mismatches": 0,
+        "center_rgba": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "corner_rgba": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "expected_triangle_rgba": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "framebuffer_fnv1a64": "a5974c516a3c7525",
+        "elapsed_ns": 947604,
+        "pass": true
+      },
+      {
+        "event": "frame",
+        "frame": 3,
+        "clear_pixels_verified": 4096,
+        "triangle_pixels": 1152,
+        "background_pixels": 2944,
+        "unknown_pixels": 0,
+        "patch_mismatches": 0,
+        "center_rgba": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "corner_rgba": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "expected_triangle_rgba": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "framebuffer_fnv1a64": "fd935965e7a08e25",
+        "elapsed_ns": 941094,
+        "pass": true
+      }
+    ],
+    "result": {
+      "event": "result",
+      "pass": true,
+      "scope": "native_host_offscreen_GLES2",
+      "guest_gpu_tested": false,
+      "presentation_tested": false
+    },
+    "new_dmesg_bytes": 3428,
+    "new_dmesg_contains_no_firmware_failure": true,
+    "loaded_objects_include_private_nvidia_eglcore_and_nvrm_gpu": true,
+    "loaded_objects_report_no_llvmpipe_softpipe_or_mesa": true
+  },
+  "source_review": {
+    "shader_compilation_and_link_status_checked": true,
+    "actual_glDrawArrays_and_glReadPixels_calls": true,
+    "readback_buffers_filled_with_sentinel_before_each_read": true,
+    "all_4096_clear_pixels_checked": true,
+    "triangle_and_background_pixel_counts_checked": true,
+    "interior_and_exterior_8x8_patches_checked": true,
+    "alternating_red_green_draw_on_blue_background": true,
+    "software_renderer_and_wrong_vendor_rejected": true,
+    "timeout_returns_124_and_failure_json": true,
+    "private_loader_and_vendor_json_selected_by_launcher": true,
+    "gl_and_egl_errors_checked_on_material_setup_readback_and_teardown": true
+  },
+  "limitations": [
+    "This is a native host GPU gate, not a guest virtual GPU, DRM/KMS, Wayland, X11, KWin or Plasma result.",
+    "No display presentation or modeset is claimed. Driver enumeration issues display GET ioctls, while the probe renders to an offscreen pbuffer.",
+    "The small evidence archive contains source and manifests but not the complete runtime binary/library/module/firmware payload. Executable identity is checked against the captured physical sha256 record; the binary itself cannot be rehashed from this archive.",
+    "The archive has per-frame counts, samples and hashes, but no raw 64x64 pixel dump. Pixel verification was performed by the source-reviewed probe, not recomputed from archived pixel bytes.",
+    "Four small offscreen frames establish the bounded rendering gate. They do not measure desktop FPS, sustained stability, CPU/GPU utilization, power, or memory usage.",
+    "The reviewer did not independently repeat execution or observe the device directly."
+  ],
+  "archive_files": [
+    {
+      "path": "gpu-load-01/end",
+      "bytes": 18,
+      "sha256": "423eb021daddf3e64109f3c475f01df19d05d1a280a59a14953267f95b918119"
+    },
+    {
+      "path": "gpu-load-01/dmesg.after",
+      "bytes": 56647,
+      "sha256": "b6d0d756b0fab55f7f12d4f5896cd111871b5816ce8fac6d0c67e24e0ea35c86"
+    },
+    {
+      "path": "gpu-load-01/nodes.after",
+      "bytes": 1286,
+      "sha256": "4e72690c1c295e4d11a9a38c9e731d066f2c9f36107c6d28d2d4314e4efdfd0a"
+    },
+    {
+      "path": "gpu-load-01/driver.after",
+      "bytes": 33,
+      "sha256": "87f7245f19341fae3d3a53d72f595f58d1f4a9be6b2f124d885a3996c3f87ca3"
+    },
+    {
+      "path": "gpu-load-01/modules.after",
+      "bytes": 42,
+      "sha256": "7e72958085fa05bdbfc4eec9d0037167a0e3b0ead3209de07043b22c00921d8f"
+    },
+    {
+      "path": "gpu-load-01/firmware-path.after",
+      "bytes": 36,
+      "sha256": "28cf394d14633d5957172107195241361cb3ef933f4dc4bfd85c6914815d3edc"
+    },
+    {
+      "path": "gpu-load-01/insmod.status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "gpu-load-01/insmod.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "gpu-load-01/insmod.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "gpu-load-01/firmware-sha256",
+      "bytes": 2687,
+      "sha256": "d60c971b581d34d321ee9fa6f4609a73fad1ec1c58a859975c690f0c0ddbd265"
+    },
+    {
+      "path": "gpu-load-01/modules.before",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "gpu-load-01/dmesg.before",
+      "bytes": 56507,
+      "sha256": "836ea14cded757be6233771dfe0aef978b8b29582585b197411a2533aa7cf1ae"
+    },
+    {
+      "path": "gpu-load-01/uname",
+      "bytes": 88,
+      "sha256": "895abc191e5c6609fa339ba1395f01e088b605307bcba65c40609379bc8b6630"
+    },
+    {
+      "path": "gpu-load-01/host-boot-id",
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    {
+      "path": "gpu-load-01/start",
+      "bytes": 18,
+      "sha256": "49d8a9f32ebe5af36afa505031389570824ff7e7faafb0ef7b652e03b880d710"
+    },
+    {
+      "path": "gpu-load-01/firmware-path.before",
+      "bytes": 15,
+      "sha256": "61c1205a11eff19cf1690093c6eb0fac15936c00b0b5f09e65cb29105758bf9a"
+    },
+    {
+      "path": "gpu-path-fix-01/after",
+      "bytes": 35,
+      "sha256": "f8b0c14bcac1ae24a5a3d81eb11822cb438dea8996745106df1a81d6ecb0ae2e"
+    },
+    {
+      "path": "gpu-path-fix-01/before",
+      "bytes": 36,
+      "sha256": "28cf394d14633d5957172107195241361cb3ef933f4dc4bfd85c6914815d3edc"
+    },
+    {
+      "path": "egl-test-01/dmesg.after",
+      "bytes": 57412,
+      "sha256": "76cf393808844e849426ad5659fcc2bf5a763014907307bbe33241a7654fdc2d"
+    },
+    {
+      "path": "egl-test-01/end",
+      "bytes": 18,
+      "sha256": "d49e13935961bff2f4421664a17ee0e86ef357adb7992ca2a871d769addadfab"
+    },
+    {
+      "path": "egl-test-01/status",
+      "bytes": 4,
+      "sha256": "ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff"
+    },
+    {
+      "path": "egl-test-01/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "egl-test-01/stdout.jsonl",
+      "bytes": 314,
+      "sha256": "1f43bd60012c124bd2829e18850439acd8204c89031e92f1ee1f7b9934ea8835"
+    },
+    {
+      "path": "egl-test-01/dmesg.before",
+      "bytes": 56647,
+      "sha256": "b6d0d756b0fab55f7f12d4f5896cd111871b5816ce8fac6d0c67e24e0ea35c86"
+    },
+    {
+      "path": "egl-test-01/host-boot-id",
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    {
+      "path": "egl-test-01/start",
+      "bytes": 18,
+      "sha256": "2b4ac3b4212a95419b5e3f3469ee2e29ed0c9156270e09edcc847fd7b4b02986"
+    },
+    {
+      "path": "egl-test-02/executable-sha256",
+      "bytes": 107,
+      "sha256": "4db3159f72509885006875c9a9612e85ef38d24fd4048e108d333d37c6b58e34"
+    },
+    {
+      "path": "egl-test-02/dmesg.after",
+      "bytes": 60840,
+      "sha256": "ecd4e420104ca7d56d4045d0ae3a2001d6497f170d7f569c19417d0db2a6ce7a"
+    },
+    {
+      "path": "egl-test-02/end",
+      "bytes": 18,
+      "sha256": "471322c295d6861d9f5cc3585aeb2f2addaeed7862f82a39e22ddfe540b7542a"
+    },
+    {
+      "path": "egl-test-02/status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "egl-test-02/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "egl-test-02/stdout.jsonl",
+      "bytes": 5837,
+      "sha256": "bb95426e06e77c3cb8650b097eeba7e382481b1b72ff49b548584fcf357a6b23"
+    },
+    {
+      "path": "egl-test-02/dmesg.before",
+      "bytes": 57412,
+      "sha256": "76cf393808844e849426ad5659fcc2bf5a763014907307bbe33241a7654fdc2d"
+    },
+    {
+      "path": "egl-test-02/host-boot-id",
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    {
+      "path": "egl-test-02/start",
+      "bytes": 18,
+      "sha256": "9138dcc69ef06f5f84056e148befda59635b46ef93a5fcc80a5f573a291095b6"
+    },
+    {
+      "path": "load-gpu-module.sh",
+      "bytes": 1759,
+      "sha256": "1b53e482cd70d2de216a38562af607abb106920119816e6991f5092905cccab4"
+    },
+    {
+      "path": "egl/MANIFEST.json",
+      "bytes": 17432,
+      "sha256": "291a18b933acdbf02c42d598e1116c8f2f7517a5ea991c2b887efe6048850c9d"
+    },
+    {
+      "path": "egl/run-host-egl-probe.sh",
+      "bytes": 291,
+      "sha256": "647bc75739e4e12aa36755cf3ad3b4120679f023f214a8e0185e560d3a858c41"
+    },
+    {
+      "path": "egl/src/host-egl-probe.c",
+      "bytes": 21477,
+      "sha256": "0b59318cc25e1fe4ae95390864ef1a1b96c821e0cc13a8824c18b5fa34204680"
+    }
+  ]
+}

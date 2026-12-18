@@ -1,0 +1,9 @@
+{
+  "path": "/srv/mirbi/memory/projects/exoboot-skrillex-p1-20261218/platform-source-audit/gpu-driver-candidates-s27.tar.gz",
+  "bytes": 762425,
+  "sha256": "54d7c3f6eb662297d0f0e7abe51414c413155490374b06f1fc1eb7fe1baa1516",
+  "uncompressed_tar_bytes": 2600960,
+  "file_count": 24,
+  "module_count": 1,
+  "firmware_files": 22
+}
