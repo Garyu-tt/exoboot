@@ -5,9 +5,9 @@
 The physical Nintendo Switch Lite has booted the recovered **ARM64 Linux
 4.9.140-l4t** RAM host through the existing Exoboot/L4T launch path. Its USB ACM
 host shell answered commands, verified the packaged inputs, and ran the actual
-Skrillex on AArch64 against an x86-64 Linux guest. Eighteen bounded physical samples
+Skrillex on AArch64 against an x86-64 Linux guest. Nineteen bounded physical samples
 are preserved, including a preconfigured 600-second native timeout, three
-supported-runner comparisons, and twelve minimal-kernel diagnostics. The
+supported-runner comparisons, and thirteen minimal-kernel diagnostics. The
 second reached 8,000,000 retired guest
 instructions and emitted the guest kernel message
 `KASLR disabled: 'nokaslr' on cmdline.`
@@ -19,8 +19,9 @@ x86-64 guest shell remain unverified.**
 separate bare-metal receiver or clear its memory, DMA, CPU/reset, and launch
 admission requirements.
 
-Latest sample 18 passes the prior REX.W MOVQ boundary and stops at a MOVDQU
-memory load in BusyBox startup. Separately, resuming the physical host's
+Latest sample 19 passes the prior MOVDQU boundary with corrected staging
+capacity and stops at PUNPCKLBW in BusyBox startup. Separately, resuming the
+physical host's
 framebuffer produces readable pixels containing actual S17 guest kernel text
 through `Run /init as init process`. These are distinct advances; neither
 establishes execution of the init-script body or a guest command/response.
@@ -156,7 +157,7 @@ to reduce diagnostic cold-start cost; sample 07 records its distinct result belo
 The Ubuntu kernel identified by `fc6f2a37...` remains the unchanged primary
 compatibility target and has not completed boot.
 
-## Minimal-kernel diagnostics, samples 07–18
+## Minimal-kernel diagnostics, samples 07–19
 
 Sample 07 uses a separately built **Debian Linux 6.12.117-1** diagnostic kernel,
 1,168,384 bytes, SHA256
@@ -793,6 +794,67 @@ state `0`, backlight `actual_brightness=150` and `bl_power=0` at host uptime
 a capture of S17 output before S18. No reboot, SD write or slot change is
 part of this continuation.
 
+### Sample 19: MOVDQU passed with corrected staging, then PUNPCKLBW
+
+This runtime is built from reviewed local source
+`50553085575da5f8faff2bdaec6d87030d1ad785`, tree
+`38173813966b4590f5e66698d4a90f65278c751b`. Its
+[build receipt](evidence/p0-physical-linux-20261217/first-physical/movdqu19-build-receipt.json)
+identifies the 926,440-byte static AArch64 ELF, SHA256
+`87513d4499841ec3ca9f8ab84b6f45be55893201bd83924e542a81773fdec1fd`.
+The [transfer manifest](evidence/p0-physical-linux-20261217/first-physical/movdqu19-transfer-manifest.json),
+exact launcher and physical driver hash checks bind that executable to S19.
+Guest inputs, profile16, FIFO and limits are unchanged; no guest commands
+have been sent.
+
+The [source note](https://github.com/Garyu-tt/skrillex/blob/d882085821e269f95e8960560a6faedeacc951d4/docs/evidence/p0-physical-linux-shell-20261217/s18-movdqu/README.md)
+records both the exact MOVDQU memory-load support and a bounds defect found
+during independent review. `DataStage.bytes` previously held only ten bytes,
+while 128-bit SSE transfers require sixteen. Structure padding did not make
+access beyond the C array valid. The new runtime uses a separate 16-byte
+scratch capacity, compile-time descriptor/XMM capacity assertions, and copy
+width derived from the XMM object size. Descriptor transfers remain exactly
+ten bytes. The earlier physical logs are retained unchanged as observations
+of actual execution; they do not prove complete SSE correctness or erase this
+newly identified defect in the predecessor staging path.
+
+The [publication receipt](evidence/p0-physical-linux-20261217/first-physical/movdqu19-github-publication.json)
+maps local `5055308` to
+[`d882085821e269f95e8960560a6faedeacc951d4`](https://github.com/Garyu-tt/skrillex/commit/d882085821e269f95e8960560a6faedeacc951d4),
+with identical complete trees and equivalent parent trees (`eba7858` locally,
+`749d920` remotely). Build provenance remains on the original local commit.
+The [CI receipt](evidence/p0-physical-linux-20261217/first-physical/movdqu19-github-ci.json)
+records three successful workflow runs on the published head, separately
+from this physical result.
+
+| Sample | Retired | Calls | Native syncs | Host uptime interval | Actual stop |
+|---|---:|---:|---:|---|---|
+| 19, MOVDQU and staging-capacity correction | 121,354,899 | 29,279 | 13,433,309 | 10024.20 → 10189.36 s (165.16 s) | Raw `3`; unsupported PUNPCKLBW at RIP `0x4189a7` |
+
+The run passes the preceding MOVDQU load and advances 12,725 retirements,
+two calls and 4,906 native syncs beyond S18. The captured bytes
+`660f60c0660f61c0660f70c0004883` start with `PUNPCKLBW xmm0,xmm0`.
+The following complete encodings are `PUNPCKLWD xmm0,xmm0` and
+`PSHUFD xmm0,xmm0,0`; their presence in the captured byte window does not
+mean they executed. The runner memory field `0x7ffe16955f38`, port field
+`0x21` and RCX `0x5ea920` remain diagnostic fields, not operands of the
+stopping register instruction.
+
+Guest serial remains the same 5,269 bytes and SHA256
+`dc71335f4043c155fe9bfb6d902a8e6de197f337fe85059c9f2c76c03c6b6e1d`,
+ending with `Run /init as init process`. No init-body marker, guest prompt,
+interactive input/response or `uname -m` response has appeared. There is no
+new framebuffer capture attributed to S19; the verified image above remains
+S17 output captured before S18.
+
+The [complete archive](evidence/p0-physical-linux-20261217/first-physical/sample-19.tgz),
+[member index](evidence/p0-physical-linux-20261217/first-physical/sample-19-index.json)
+and [launcher](evidence/p0-physical-linux-20261217/first-physical/launch19.sh)
+preserve the single actual run. Regular members were read and hashed without
+extracting the recorded directory or input FIFO. The cumulative capture is
+an exact extension of S18. The next focused task is the observed byte-broadcast
+sequence, followed by another bounded physical attempt on the same RAM host.
+
 ## Evidence and retained boundaries
 
 | Raw record | Bytes | SHA256 |
@@ -830,11 +892,13 @@ part of this continuation.
 | [fb18-resume-landscape.png](evidence/p0-physical-linux-20261217/first-physical/fb18-resume-landscape.png) | 33,943 | `e56ef27b9476a8ecddc28de4c047071ab83df7918a8d43ec3adfdb6fe4ab5660` |
 | [first-physical-sample-18.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-18.serial) | 459,096 | `e5a08ff4a37eadee14f1ca9511b733cb4a56fa90ee855c037609986a03eabfad` |
 | [sample-18.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-18.tgz) | 9,835 | `4e4db5375c8861400293430d4a0aadd1ef51e6510c2202b78b5d1bdb24860c36` |
+| [first-physical-sample-19.serial](evidence/p0-physical-linux-20261217/first-physical/first-physical-sample-19.serial) | 481,328 | `c681139074d9f485d5ff243c9be34697c68ba29a99b89c054bc500bb1dffc6ca` |
+| [sample-19.tgz](evidence/p0-physical-linux-20261217/first-physical/sample-19.tgz) | 9,846 | `480dc987a77d5f41e1b302a9914304c66ad755b626e4db0524f83d5de91475c4` |
 
 Captures are cumulative: 02 starts with the exact bytes of 01, and 06 starts
 with the exact bytes of 03; 07 starts with 06, 08 with 07, 09 with 08, 10
 with 09, 11 with 10, 12 with 11, 13 with 12, 14 with 13, 15 with 14, 16 with 15,
-17 with 16, and 18 with 17. The archives
+17 with 16, 18 with 17, and 19 with 18. The archives
 preserve individual sample files.
 Do not count earlier samples twice. Original CRLF and terminal control bytes
 are preserved; scoped Git attributes prevent newline conversion. The
@@ -894,7 +958,25 @@ PRs, unmerged at this observation:
   `p0/physical-linux-shell-20261217` → `integration/b130-ubuntu-20261217`,
   stacked on [#1656](https://github.com/Garyu-tt/skrillex/pull/1656).
 
-This report includes evidence through sample 18. Subsequent fixes or physical
+The [S16–S18 Exoboot publication receipt](evidence/p0-physical-linux-20261217/first-physical/exoboot-s18-github-publication.json)
+preserves three separately reviewed checkpoint trees:
+
+| Local checkpoint | Published metadata variant | Identical tree |
+|---|---|---|
+| `68eee8b0` | [`c9704b89`](https://github.com/Garyu-tt/exoboot/commit/c9704b89300e34e5ec903ff923c7059f9b52890c) | `dcc85712905baa476cdcb7bcdca493ba5d1bac24` |
+| `ca87d505` | [`6b74f674`](https://github.com/Garyu-tt/exoboot/commit/6b74f67499921759861997421e0be193f1a24e9c) | `17b60ffb4ad57369706083d7c63b1ae247a5b1cd` |
+| `c13943ab` | [`644cce27`](https://github.com/Garyu-tt/exoboot/commit/644cce2717775009ae2af18a1a2127e6ea24cf32) | `d465a6fcb778c607fdd6686bf3935e4c08ce24d5` |
+
+Publication uses one no-force update with expected head `7aac17f`; Git-ref and
+PR readback agree on the new tip. Metadata and mapped parent commit IDs differ,
+while each complete tree and blob identity is preserved. The local checkpoint
+commits are unchanged. The retained [Exoboot CI snapshot](evidence/p0-physical-linux-20261217/first-physical/exoboot-s18-github-ci.json)
+contains all 140 observed workflow runs: 92 successful, 15 in progress and 33
+queued. `complete_collection` describes the inventory coverage, not completion
+of all workflows; `all_success` is false. This is a fixed observation of that
+published head and does not qualify a new firmware deployment or guest boot.
+
+This report includes evidence through sample 19. Subsequent fixes or physical
 results extend it in a separate commit; they must
 not replace these Ubuntu-input observations or promote pending guest-boot
 criteria to success.

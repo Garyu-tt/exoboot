@@ -51,3 +51,6 @@ fb18-*.serial -text -whitespace
 launch18.sh -text -whitespace
 pointer18-*.log -text -whitespace
 pointer18-*.txt -text -whitespace
+launch19.sh -text -whitespace
+movdqu19-*.log -text -whitespace
+movdqu19-*.txt -text -whitespace

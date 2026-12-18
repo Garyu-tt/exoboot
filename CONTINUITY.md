@@ -11,13 +11,16 @@ scope; it does not convert an old build or diagnostic into physical evidence.
 
 ## Current P0 direction
 
-**Latest physical checkpoint: S18, 18 December.** The same Switch Lite RAM host
-remains in use. Reviewed local Skrillex `eba7858` (published metadata variant
-`749d920`, identical tree `eb8f9178`) passes S17's REX.W MOVQ and stops at
-MOVDQU memory load, RIP `0x4a9292`, bytes `f30f6f4020`. The actual static runner
+**Latest physical checkpoint: S19, 18 December.** The same Switch Lite RAM host
+remains in use. Reviewed local Skrillex `5055308` (published metadata variant
+`d882085`, identical tree `38173813`) passes S18's MOVDQU and stops at
+PUNPCKLBW, RIP `0x4189a7`, bytes `660f60c0`. The actual static runner
 is 926,440 bytes, SHA256
-`d1ba9f0f19965642b1efa8aa4b6f9170007626094a98acb5198cd7c93c9fc49b`.
-S18 returns raw 3 after 121,342,174 retirements / 29,277 calls, 164.89 seconds.
+`87513d4499841ec3ca9f8ab84b6f45be55893201bd83924e542a81773fdec1fd`.
+S19 returns raw 3 after 121,354,899 retirements / 29,279 calls, 165.16 seconds.
+It also corrects the discovered C staging-array capacity from ten to sixteen
+bytes for full XMM operands, retaining ten-byte descriptor transfers. Prior
+sample traces remain unchanged observations, not proof of full SSE correctness.
 Guest serial remains identical through `Run /init as init process`; init-body,
 guest input/response and displayed `uname` remain unverified. After an initial
 all-zero framebuffer capture, root changed fb0/state from `1` to `0` and
@@ -27,7 +30,8 @@ contains readable guest kernel text through `Run /init as init process`, with
 the first corrupted serial export is preserved as a failed transfer. This is
 S17 output captured before S18, not a new guest boot or init-body result.
 The guarded VT helper has source approval and was not needed for this action.
-Continue from the focused MOVDQU fix and current RAM host, without rerunning
+Continue from the observed PUNPCKLBW/PUNPCKLWD/PSHUFD sequence and current RAM
+host, without rerunning
 earlier samples or deploying the pending v2 host image merely for transport.
 Exact evidence and commit mapping are in the [P0 report](docs/P0-PHYSICAL-LINUX-20261217.md).
 
