@@ -1,0 +1,33 @@
+{
+  "schema": "p1-native06-physical-control-evidence-v1",
+  "verified": true,
+  "physical_cpu_pass": true,
+  "guest_boot_qualified": false,
+  "kde_qualified": false,
+  "archive": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-native06-evidence-bbd0941-01/native06-pf-control.tar.gz",
+  "archive_bytes": 445026,
+  "archive_sha256": "771d803a4230fc45fdc9417808f095d94c0a9061c29297784048e0acc6edefa1",
+  "archive_fsync_and_readback": true,
+  "all_member_source_hashes_verified": true,
+  "regular_member_count": 26,
+  "member_total_bytes": 1009988,
+  "start_utc": "2026-12-18T23:23:19Z",
+  "end_utc": "2026-12-18T23:23:19Z",
+  "raw_status": 0,
+  "markers": [
+    "Page-fault continuation reference: recovery and precise retry guards PASS",
+    "Page-fault continuation native: recovery and precise retry guards PASS"
+  ],
+  "binary_sha256": "18fa595cb78b014183ad7f7c635a12f7f2ef60bd5a9b541a9aa8172b65ce0a35",
+  "control_sha256": "80a8bc0a5b9f32c58ff6dd8cef923719436c10b1b12b2bedc80f7f738ac91698",
+  "source_commit": "7ab2dba946c5c89ef3e161faefe6e0fb8d29e134",
+  "record": "/run/p0/p1-native06-cpu-control-01/run-attempt-28379",
+  "nice": 19,
+  "admission": {
+    "host_reserve_bytes": 134217728,
+    "control_envelope_bytes": 41943040,
+    "remaining_bytes": 2048270336,
+    "active_guest_credit_bytes": 0
+  },
+  "directory_power_loss_durability_claimed": false
+}

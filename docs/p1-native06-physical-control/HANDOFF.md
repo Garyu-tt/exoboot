@@ -1,4 +1,20 @@
-# Native06 physical PF control: gate artifact pinned
+# Native06 physical PF control: PASS on Switch
+
+The pinned binary ran on the physical Switch at2026-12-18T23:23:19Z through
+root USB0101. Both exact reference/native continuation markers occurred once,
+raw0, empty stderr, verified nice19. Record:
+`/run/p0/p1-native06-cpu-control-01/run-attempt-28379`.
+The before/after S33 closed identity was unchanged. This qualifies the small
+PF control; it does not qualify a complete Linux boot, graphics or KDE.
+
+Full26-file export was downloaded, file-fsynced, reread and all member source
+hashes verified on the laptop. Archive445026B,
+SHA771d803a4230fc45fdc9417808f095d94c0a9061c29297784048e0acc6edefa1;
+uncompressed regular payload1009988B. See `physical-evidence-01.json` and the
+retained archive verifier. No directory/power-loss durability claim is made.
+The full integrated native06 runtime remains subject to its independent audit.
+
+## Original preparation and source binding
 
 This is an offline preparation from Exoboot `668059b`. The new launcher is
 `tools/p1/native06_pf_control.sh`; its dedicated target directory is
