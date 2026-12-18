@@ -1,4 +1,14 @@
-# Native06 builder preparation — no runtime build started
+# Native06 builder and artifact handoff
+
+The pinned build completed successfully on 2026-12-18. Its independent audit
+accepted all mandatory gates and the exact payload, with page-rounded transfer
+allocation 20,217,856 bytes. See the
+[final artifact handoff](../evidence/p1-native06-build-20261218/HANDOFF.md)
+and adjacent accepted report and auditor. Root supplied the frozen published
+pins before the build. No Switch/deployment action belongs to this lane.
+The preparation record below is historical, not the final build status.
+
+## Historical builder preparation
 
 Isolated worktree: `/workspace/scratch/bbd0941aa1fa/exoboot-native06-builder`,
 branch `feat/native06-continuation-gates`, base Exoboot984e094. The native05
