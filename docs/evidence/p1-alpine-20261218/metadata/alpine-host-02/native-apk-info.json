@@ -1,0 +1,11 @@
+{
+  "exit_code": 0,
+  "scope": "native-host only; no-network requested",
+  "command": [
+    "/usr/sbin/chroot",
+    "/srv/mirbi/memory/projects/p1-a6a743/alpine-host-02",
+    "/sbin/apk",
+    "--no-network",
+    "info"
+  ]
+}

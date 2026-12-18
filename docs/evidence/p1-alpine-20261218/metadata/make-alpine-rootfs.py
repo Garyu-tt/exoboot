@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Package the pinned official x86-64 Alpine minirootfs as a RAM boot input.
+
+Preserves every distribution file, symlink, permission and owner from the source
+archive. Adds a static diagnostic /init, S27 rescue BusyBox and console nodes.
+No network access, package install, host mounts or physical-device operations.
+"""
+import argparse
+import gzip
+import hashlib
+import io
+import json
+from pathlib import Path, PurePosixPath
+import stat
+import tarfile
+
+ALPINE_SHA = "b1382140c8e6c1b83d2aa7a1e2f1ea96d049110e9e75f79ea64af63ec0fa5a53"
+BUSYBOX_SHA = "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333"
+IMAGE_NAME = "initramfs-p1-alpine-3.25.1-x86_64.cpio.gz"
+INIT = b"""#!/p1/rescue-busybox sh
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export HOME=/root TERM=vt100 LC_ALL=C PS1='skrillex-alpine# '
+exec </dev/console >/dev/console 2>&1
+/p1/rescue-busybox mount -t proc proc /proc || echo 'P1:ALPINE proc-mount FAIL'
+/p1/rescue-busybox mount -t sysfs sysfs /sys || echo 'P1:ALPINE sysfs-mount FAIL'
+/p1/rescue-busybox mount -t devpts devpts /dev/pts || echo 'P1:ALPINE devpts-mount FAIL'
+printf 'P1:ALPINE begin unmodified distribution userspace\\n'
+failed=0
+printf 'P1:ALPINE release-begin\\n'
+/bin/cat /etc/alpine-release
+status=$?
+printf 'P1:ALPINE release-exit=%s\\n' "$status"
+[ "$status" = 0 ] || failed=1
+printf 'P1:ALPINE uname-begin\\n'
+/bin/busybox uname -m
+status=$?
+printf 'P1:ALPINE uname-exit=%s\\n' "$status"
+[ "$status" = 0 ] || failed=1
+printf 'P1:ALPINE apk-version-begin\\n'
+/sbin/apk --version
+status=$?
+printf 'P1:ALPINE apk-version-exit=%s\\n' "$status"
+[ "$status" = 0 ] || failed=1
+printf 'P1:ALPINE installed-packages-begin\\n'
+/sbin/apk info
+status=$?
+printf 'P1:ALPINE installed-packages-exit=%s\\n' "$status"
+[ "$status" = 0 ] || failed=1
+if [ "$failed" = 0 ]; then
+    printf 'P1:ALPINE local-userspace PASS\\n'
+else
+    printf 'P1:ALPINE local-userspace FAIL\\n'
+fi
+printf 'P1:ALPINE network package-download graphics GPU remain unqualified\\n'
+cd /root || cd /
+while :; do
+    /p1/rescue-busybox setsid /p1/rescue-busybox cttyhack /bin/sh -i
+    printf 'P1:ALPINE distribution shell exited; entering static rescue\\n'
+    /p1/rescue-busybox setsid /p1/rescue-busybox cttyhack /p1/rescue-busybox sh -i
+    /p1/rescue-busybox sleep 1
+done
+"""
+
+
+def require(value, message):
+    if not value:
+        raise ValueError(message)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def canonical(name):
+    require("\0" not in name, "NUL in archive path")
+    path = PurePosixPath(name)
+    require(not path.is_absolute() and ".." not in path.parts, "unsafe archive path")
+    result = str(path)
+    require(len(result.encode("utf-8")) <= 4096, "excessive archive path")
+    return result
+
+
+def read_distribution(archive):
+    """Inspect bytes without extracting any supplied archive path on the host."""
+    tree = {}
+    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tar:
+        require(len(tar.getmembers()) <= 50000, "excessive archive member count")
+        total = 0
+        for member in tar:
+            name = canonical(member.name)
+            if name == ".":
+                require(member.isdir(), "invalid archive root")
+                continue
+            require(name not in tree, "duplicate archive path: " + name)
+            require(member.uid >= 0 and member.gid >= 0 and
+                    member.uid < 1 << 32 and member.gid < 1 << 32, "invalid owner")
+            mode = member.mode & 0o7777
+            if member.isdir():
+                mode |= stat.S_IFDIR
+                data = b""
+            elif member.issym():
+                mode |= stat.S_IFLNK
+                require("\0" not in member.linkname, "NUL in symlink")
+                data = member.linkname.encode("utf-8")
+            elif member.isfile():
+                mode |= stat.S_IFREG
+                require(0 <= member.size <= 64 * 1024**2, "excessive member size")
+                data = tar.extractfile(member).read()
+                require(len(data) == member.size, "truncated archive member")
+            else:
+                raise ValueError("unsupported archive member type: " + name)
+            total += len(data)
+            require(total <= 512 * 1024**2, "archive content exceeds RAM-input bound")
+            tree[name] = {"mode": mode, "uid": member.uid, "gid": member.gid,
+                          "mtime": int(member.mtime), "data": data, "major": 0, "minor": 0,
+                          "origin": "official-alpine-minirootfs"}
+    # No member can traverse a non-directory when the kernel unpacks it.
+    for name in tree:
+        for parent in PurePosixPath(name).parents:
+            if str(parent) == ".":
+                continue
+            require(str(parent) in tree and stat.S_ISDIR(tree[str(parent)]["mode"]),
+                    "archive parent is missing or not a directory: " + str(parent))
+    return tree
+
+
+def add(tree, name, mode, data=b"", major=0, minor=0):
+    require(name not in tree, "refusing to replace distribution path: " + name)
+    tree[name] = {"mode": mode, "uid": 0, "gid": 0, "mtime": 0, "data": data,
+                  "major": major, "minor": minor, "origin": "p1-diagnostic-overlay"}
+
+
+def pad(data, alignment):
+    return data + bytes(-len(data) % alignment)
+
+
+def entry(name, inode, e):
+    encoded = name.encode("utf-8") + b"\0"
+    fields = (inode, e["mode"], e["uid"], e["gid"], 2 if stat.S_ISDIR(e["mode"]) else 1,
+              e["mtime"], len(e["data"]), 0, 0, e["major"], e["minor"], len(encoded), 0)
+    require(all(0 <= x < 1 << 32 for x in fields), "cpio field outside newc range")
+    header = b"070701" + b"".join(f"{x:08x}".encode() for x in fields)
+    return pad(header + encoded, 4) + pad(e["data"], 4)
+
+
+def build(rootfs, rescue, output):
+    archive, busybox = rootfs.read_bytes(), rescue.read_bytes()
+    require(sha(archive) == ALPINE_SHA, "official Alpine source checksum mismatch")
+    require(sha(busybox) == BUSYBOX_SHA, "static rescue BusyBox differs from S27")
+    tree = read_distribution(archive)
+    distribution_count = len(tree)
+    require(tree["etc/alpine-release"]["data"] == b"3.25.1\n", "unexpected distribution version")
+    require("init" not in tree and "p1" not in tree, "overlay path collision")
+    add(tree, "p1", 0o40755)
+    add(tree, "p1/rescue-busybox", 0o100755, busybox)
+    add(tree, "init", 0o100755, INIT)
+    if "dev/pts" not in tree:
+        add(tree, "dev/pts", 0o40755)
+    for name, mode, major, minor in (("console", 0o20600, 5, 1), ("null", 0o20666, 1, 3),
+                                    ("tty", 0o20666, 5, 0), ("ttyS0", 0o20600, 4, 64)):
+        add(tree, "dev/" + name, mode, major=major, minor=minor)
+    cpio = b"".join(entry(name, i, e) for i, (name, e) in enumerate(sorted(tree.items()), 1))
+    trailer = {"mode": 0, "uid": 0, "gid": 0, "mtime": 0, "data": b"", "major": 0, "minor": 0}
+    cpio = pad(cpio + entry("TRAILER!!!", 0, trailer), 512)
+    buffer = io.BytesIO()
+    with gzip.GzipFile(filename="", fileobj=buffer, mode="wb", mtime=0, compresslevel=9) as f:
+        f.write(cpio)
+    image = buffer.getvalue()
+    manifest = {"schema": "p1-alpine-rootfs-image-v1", "distribution": "Alpine Linux 3.25.1 x86_64",
+        "source": {"file": rootfs.name, "bytes": len(archive), "sha256": sha(archive),
+                   "checksum_checked": True, "signature_verified": False},
+        "rescue_busybox_sha256": sha(busybox), "recipe_sha256": sha(Path(__file__).read_bytes()),
+        "distribution_members_preserved": distribution_count, "distribution_bytes_changed": False,
+        "guest_execution": False, "physical_execution": False,
+        "package_manager_execution": False, "network_download_in_guest": False,
+        "image": {"file": IMAGE_NAME, "bytes": len(image), "sha256": sha(image)},
+        "cpio": {"bytes": len(cpio), "sha256": sha(cpio)},
+        "entries": [{"name": name, **{k: v for k, v in e.items() if k != "data"},
+                     "bytes": len(e["data"]), "sha256": sha(e["data"])}
+                    for name, e in sorted(tree.items())]}
+    output.mkdir()
+    (output / IMAGE_NAME).write_bytes(image)
+    (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print(json.dumps({k: v for k, v in manifest.items() if k != "entries"}, indent=2))
+    return manifest
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rootfs", required=True, type=Path)
+    parser.add_argument("--rescue-busybox", required=True, type=Path)
+    parser.add_argument("output", type=Path, help="new output directory")
+    args = parser.parse_args()
+    build(args.rootfs, args.rescue_busybox, args.output)
+
+
+if __name__ == "__main__":
+    main()

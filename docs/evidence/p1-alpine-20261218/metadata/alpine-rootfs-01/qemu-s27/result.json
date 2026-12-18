@@ -1,0 +1,70 @@
+{
+  "schema": "p1-qemu-kernel-userspace-v1",
+  "backend": "QEMU TCG software emulation",
+  "skrillex_execution": false,
+  "physical_execution": false,
+  "guest_network": false,
+  "command": [
+    "/usr/bin/timeout",
+    "-s",
+    "TERM",
+    "-k",
+    "5",
+    "60",
+    "/home/mirbi/projects/noosphere-novm-r02/runtime/usr/bin/qemu-system-x86_64",
+    "-L",
+    "/home/mirbi/projects/noosphere-novm-r02/runtime/usr/share/qemu",
+    "-bios",
+    "/home/mirbi/projects/noosphere-novm-r02/runtime/usr/share/seabios/bios-256k.bin",
+    "-machine",
+    "pc,accel=tcg",
+    "-cpu",
+    "qemu64",
+    "-smp",
+    "1",
+    "-m",
+    "1536",
+    "-kernel",
+    "/srv/mirbi/memory/projects/exoboot-skrillex-b130-20261217-cab492/p0-tiny-linux-6.12.117/build-1/arch/x86/boot/bzImage",
+    "-initrd",
+    "/srv/mirbi/memory/projects/p1-a6a743/alpine-rootfs-01/initramfs-p1-alpine-3.25.1-x86_64.cpio.gz",
+    "-append",
+    "console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable",
+    "-nodefaults",
+    "-display",
+    "none",
+    "-serial",
+    "file:/srv/mirbi/memory/projects/p1-a6a743/alpine-rootfs-01/qemu-s27/serial.log",
+    "-monitor",
+    "none",
+    "-net",
+    "none",
+    "-no-reboot"
+  ],
+  "qemu_sha256": "d3c1a558ad220e77a4412048c8d96b44f8c2b41c7ad2a4ecfe522a4b122fe067",
+  "kernel_sha256": "5e43f34f7364836e86267b5510000188c989d9117b08acf325db2f5ac85e7db7",
+  "initrd_sha256": "3c93bbcb44d64f0e5d0b18bbfa2be6972a55977ab982ebcd7e881b7087aff856",
+  "ld_library_path": "/home/mirbi/projects/noosphere-novm-r02/runtime/usr/lib/x86_64-linux-gnu:/home/mirbi/projects/noosphere-novm-r02/compat",
+  "start_utc": "2026-12-18T03:49:26Z",
+  "exit_code": 124,
+  "elapsed_seconds": 60.017,
+  "markers": {
+    "P1:ALPINE release-exit=0": false,
+    "P1:ALPINE uname-exit=0": false,
+    "P1:ALPINE apk-version-exit=0": false,
+    "P1:ALPINE installed-packages-exit=0": false,
+    "P1:ALPINE local-userspace PASS": false,
+    "skrillex-alpine#": false
+  },
+  "all_probe_markers": false,
+  "artifacts": {
+    "serial.log": {
+      "bytes": 5460,
+      "sha256": "40512211976b28aefafb048b00bbd4290f04fc468fab91dbe1c21dac2686d8a3"
+    },
+    "runner.log": {
+      "bytes": 81,
+      "sha256": "51981eb0983245e4faecc839f9fa562e734d26963672d985aec0136a3bd7b726"
+    }
+  }
+}

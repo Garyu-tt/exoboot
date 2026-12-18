@@ -1,0 +1,8 @@
+{
+  "name": "serial-01-p0-v1/received.bin",
+  "total_bytes": 922156,
+  "sha256": "f53f53b49c019fdd958b16464090008cd8ba2e4f3c9d9809a729e92e76a96223",
+  "offset": 899595,
+  "slice_bytes": 22561,
+  "slice_sha256": "c56738fbdfdd428241117e7be32d0b4489bc4b109eab916a54da7fe0d2a26929"
+}
