@@ -6,6 +6,65 @@ and distribution packages. Hardware adaptation belongs in Skrillex, Exoboot
 and their native backends. Continue Windows/other guest compatibility under
 the same rule. The accepted `/init` and shell results are milestones.
 
+## Latest checkpoint: three bounded guest runs
+
+**Physical S31 remains active on its frozen f393/v3 runtime.** The last saved
+probe at 16:48:29 UTC (18:48:29 Kyiv) observes PID 14550/starttime 6181371, with
+1,894,732,275 retired instructions and 233,222 calls. Standard `virtio_blk`
+registered `/dev/vda` with 6,291,456 sectors, matching the original 3 GiB disk.
+The [five later progress slices](evidence/p1-stock-compressed-s31-20261218/progress-01/)
+preserve continuous UART offsets 38496..54025. The [next two slices](evidence/p1-stock-compressed-s31-20261218/progress-02/) extend through 61367 and
+observe the original kernel freeing its 19,200 KiB initrd. All reported
+accounting/overflow flags are zero. The existing sole capture is `serial-11-ncm-wsl`; the latest command
+in this packet is `0033-s31-progress-07.txt`. Inspect newer sent receipts before
+issuing another command. No final result, root mount, KDE or guest GPU frame
+is established by this checkpoint.
+
+The original gzip-initrd hosted f393 run reached **Run /init as init process**
+at guest timestamp 299.168508. Stock libc then printed `CPU ISA level is lower
+than required`; init exited with status 127 and the kernel panicked. The
+coordinator independently read the 28,077-byte UART log, SHA256
+`52faa8e69c99b159263b807733e75eacee5399ed24679d6d9b921259acc2c478`.
+Both kernel and user-PTI W+X walks completed PASS before /init; their earlier
+soft-lockup warnings did not represent an infinite checkwx loop in this run.
+This is a guest fatal result, not an unsupported-instruction trap or desktop
+success. The next blocker is the exact guest ISA requirement versus the
+implemented/advertised virtual CPU contract. Do not mask the check or modify
+stock libc; preserve the eventual host termination status separately.
+
+A separate hosted run started **16:40:54 UTC / 18:40:54 Kyiv** in
+`/srv/mirbi/memory/projects/p1-proshka-20261218/stock-desktop-expanded-01`.
+Its source/binary remain f393 and
+`189588fae7a70306c105f5ec7202c60f575c502c223721259de92b939c9bab85`.
+The plan is `ed369fbe699e61a3622130560ca3afe0b68cffe63ec4146d13f4ff7d878fc007`;
+supervisor PID 1510072/starttime 180587873, runner PID 1514449/starttime
+180591574. It has a fresh mutable disk and the usual 8e9 instruction / 1.1m
+call / 7200-second bounds. The original gzip run continues independently.
+
+[Skrillex #1707](https://github.com/Garyu-tt/skrillex/pull/1707) prepares its
+38,792,704-byte initrd, SHA256
+`fa8616079b7f71ac7bbe011c8a169395a29a215497d177f749bb4de404a05874`, by expanding
+gzip on the host. Both CPIO archives are preserved byte-for-byte, including
+metadata/order/trailers. The source initrd remains unchanged. Independent GNU
+gzip equality, 31 local packaging controls and packaging/factory CI pass. A
+reviewed FIFO-open defect was reproduced and corrected. The derived buffer is
+a standard Linux loader input, not a guest package/kernel modification; a new
+physical memory gate is required before using its larger file/staging sizes.
+
+[Exoboot #291](https://github.com/Garyu-tt/exoboot/pull/291) now contains the
+fully qualified v4 presenter runtime: 69 command gates, 165 raw records and
+independent exact-source/qualification review. Its binary SHA256 is
+`c8ecd6e95fe585739d89d53c323d72c1d34e430887064899f9a119706c5d29af`;
+addon SHA256 is
+`669e55ad6aa478813fd8f5a193d55989389d4e302444750b97d144f5096cdb46`.
+The new counters distinguish resource, cursor and clear presentations.
+It has not replaced the physical v3. A separate opt-in cache diagnostic branch
+has passed direct/2way and on/off ARM controls; its publication and subsequent
+controlled pilots belong to their own evidence packets.
+
+The historical recovery and frozen source records below remain valid. Read the
+[current queue](P1-TASK-QUEUE.md) and live process identities before continuing.
+
 ## Recovered development state
 
 Exoboot PR #287, commit `383b570d87ad35225b56b9809fd72fb9a4130d69`, was the
