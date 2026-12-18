@@ -240,3 +240,26 @@ Future CPU fixes are separate from frozen05: SSE address#GP/#SS2666ed4 in
 skrillex-sse-address-faults; host-clock6322383,5ac2a4d,ce3d34e in
 skrillex-host-clock. SSE agent qualifies their isolated combination onARM.
 KDE, graphics/input acceptance and hardware performance remain outstanding.
+
+## S33 terminal result: original init invocation, uaccess page fault
+
+S33 completed on its own at2026-12-18T22:41:42Z, raw status3; it was not stopped
+or restarted by root. Both original W+X page-table checks passed. Kernel serial
+announced Run /init as init process atguest228.088268s, then the runner stopped
+with PAGE_FAULT/status10 atffffffff821f2f9d (__put_user_8+0xd, MOV [RCX],RAX),
+address000071c5c4d7a068. Final2211316985 retired,277037 calls,4416.775373679s;
+accounting-fault0. Initial original userspace execution is not yet demonstrated.
+See terminal-observation-01.json in the S33 evidence directory.
+
+Only two clear frames, no resource frame; virtio block read12288B, written0.
+At22:41:26Z CPU46C/GPU45.5C/maximumreported55C, battery97% charging, frequency
+1963500kHz unchanged. Full sample/COW backup is the immediate next operation.
+USB0082 was only this health read; next queue0083. Native04 files are preserved.
+
+The exact uaccess instruction is supported. Agents are checking a retained
+page_fault_active latch and supervisor IRET-frame relocation. This path is the
+same in native04/native05, so a full unchanged native05 reboot would repeat a
+known unresolved failure. Complete its separate physical reciprocal control,
+then qualify the causal correction before choosing the next full-runtime pin.
+S34 launcher remains deliberately unresolved; do not merely fill its predecessor
+pins and launch the known affected candidate. No guest patch is authorized.

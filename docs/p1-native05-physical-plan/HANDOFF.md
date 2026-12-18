@@ -32,20 +32,20 @@ thread creation, guest disk, GPU, input or networking backend. ARM compilation
 excludes the x86 hardware signal-oracle branch.
 
 A conservative future plan is a **32 MiB RLIMIT_AS**, **1 MiB stack**, zero core
-limit, low priority (`nice +19`) and a private **120-second wall watchdog with
+limit, **30-second CPU limit**, low priority (`nice +19`) and a private **60-second wall watchdog with
 2-second grace**, affecting only this control process. Reserve **40 MiB extra**
-for its capped address space, staged file, records and host overhead above all
-S33 commitments and CMA. These are proposed enforced bounds, not measured RSS
+for its capped address space, staged file, records and host overhead above the
+unchanged 128 MiB host reserve and CMA, after S33 closes. These are proposed enforced bounds, not measured RSS
 or a proof that an arbitrary libc/kernel will fit. Unsupported resource-limit
 operations must refuse; do not silently relax caps to obtain a pass.
 
-Root reported that the original S33 unreserved margin may be only about 37 MiB.
-Therefore the control is not admitted on that old snapshot. The extra space
-must first be established by a fresh root-owned check, potentially after the
-independently verified redundant native03 offload described below. Do not shave
-any existing reserve or assume cached memory is free. Record the unchanged S33
-PID 20200/starttime 8209942 and boot identity before and after any later control.
-Never stop or signal S33 to run this CPU-only check.
+The active-S33 credit proposal was withdrawn: RssAnon alone does not prove a
+stable private mapping covered by the reservation. The prepared control refuses
+while S33 remains active. After its recorded completion, require a fresh
+`MemFree - CmaFree >= 168 MiB` snapshot, zero swap and no known guest runtime.
+There is no RssAnon, page-cache, file, COW or theoretical offload credit. Record
+the original PID 20200/starttime 8209942, boot and runtime identity before and
+after any later control. Never stop or signal S33 to run this CPU-only check.
 
 Success requires exit zero and this exact line, including both runner modes:
 

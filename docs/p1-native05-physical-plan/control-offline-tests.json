@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "passed": 43,
+  "results": [
+    {
+      "case": "arguments-['plan']",
+      "passed": true
+    },
+    {
+      "case": "arguments-[]",
+      "passed": true
+    },
+    {
+      "case": "arguments-['run', 'extra']",
+      "passed": true
+    },
+    {
+      "case": "arguments-['unknown']",
+      "passed": true
+    },
+    {
+      "case": "exact-durable-backup-inventory",
+      "passed": true
+    },
+    {
+      "case": "capacity-exact-threshold",
+      "passed": true
+    },
+    {
+      "case": "capacity-one-kib-below",
+      "passed": true
+    },
+    {
+      "case": "capacity-one-kib-above",
+      "passed": true
+    },
+    {
+      "case": "capacity-duplicate",
+      "passed": true
+    },
+    {
+      "case": "capacity-missing",
+      "passed": true
+    },
+    {
+      "case": "capacity-units",
+      "passed": true
+    },
+    {
+      "case": "capacity-swap",
+      "passed": true
+    },
+    {
+      "case": "capacity-cma-exceeds-free",
+      "passed": true
+    },
+    {
+      "case": "capacity-negative",
+      "passed": true
+    },
+    {
+      "case": "capacity-large",
+      "passed": true
+    },
+    {
+      "case": "capacity-no-anon-credit",
+      "passed": true
+    },
+    {
+      "case": "predecessor-closed",
+      "passed": true
+    },
+    {
+      "case": "predecessor-missing-status",
+      "passed": true
+    },
+    {
+      "case": "predecessor-missing-end",
+      "passed": true
+    },
+    {
+      "case": "predecessor-wrong-boot",
+      "passed": true
+    },
+    {
+      "case": "predecessor-wrong-pid",
+      "passed": true
+    },
+    {
+      "case": "predecessor-status-range",
+      "passed": true
+    },
+    {
+      "case": "predecessor-end-format",
+      "passed": true
+    },
+    {
+      "case": "predecessor-wrong-start",
+      "passed": true
+    },
+    {
+      "case": "predecessor-linked-status",
+      "passed": true
+    },
+    {
+      "case": "predecessor-pid-present-wrong-start",
+      "passed": true
+    },
+    {
+      "case": "predecessor-binary-change",
+      "passed": true
+    },
+    {
+      "case": "predecessor-active-exact-runner",
+      "passed": true
+    },
+    {
+      "case": "run-guard-active",
+      "passed": true
+    },
+    {
+      "case": "run-guard-closed",
+      "passed": true
+    },
+    {
+      "case": "references-unused",
+      "passed": true
+    },
+    {
+      "case": "quiescence-host",
+      "passed": true
+    },
+    {
+      "case": "quiescence-runtime",
+      "passed": true
+    },
+    {
+      "case": "quiescence-replay",
+      "passed": true
+    },
+    {
+      "case": "quiescence-unreadable",
+      "passed": true
+    },
+    {
+      "case": "references-mapped-path",
+      "passed": true
+    },
+    {
+      "case": "references-mapped-alias-inode",
+      "passed": true
+    },
+    {
+      "case": "references-other-device",
+      "passed": true
+    },
+    {
+      "case": "references-fd-path",
+      "passed": true
+    },
+    {
+      "case": "references-fd-alias-inode",
+      "passed": true
+    },
+    {
+      "case": "references-cwd-path",
+      "passed": true
+    },
+    {
+      "case": "references-maps-unreadable",
+      "passed": true
+    },
+    {
+      "case": "references-broken-fd",
+      "passed": true
+    }
+  ],
+  "physical_execution": false,
+  "cpu_execution": false,
+  "deletion_execution": false,
+  "script_sha256": "ac30ea1f3d982ee104f754791559cfe04448cea5dffe729ba8d6f2089d1a73ff",
+  "test_sha256": "d5ef082875215283fa762c807fb4ac8c2b557e3110674772e40d492278349b10",
+  "scope": "Synthetic read-only predicates and plan only; real proc/mount/ownership and mutation are not qualified."
+}

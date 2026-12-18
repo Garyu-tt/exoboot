@@ -1,0 +1,44 @@
+{
+  "schema": "p1-s33-terminal-observation-v1",
+  "snapshot": {
+    "observed_utc": "2026-12-18T22:42:28.377129+00:00",
+    "snapshot_dir": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s33-stage-bbd0941-01/observations/20261218T224228.377129Z",
+    "start": "2026-12-18T21:28:03Z",
+    "stats": [
+      "runtime-stats final=1 mode=native elapsed-ns=4416775373679 clock-valid=1 retired=2211316985 calls=277037 rip=ffffffff821f2f9d results=277037 native-blocks=989239127 cache-hits=383549309 counter-overflow=0 status=10 accounting-fault=0"
+    ],
+    "frames": [
+      "native-presenter frame=2 producer=2 consumer=2 resource=0 cursor=0 readback=0 kind=clear cause=reset resource_frames=0 cursor_frames=0 clear_frames=2",
+      "native-presenter close frames=2 success=1 resource_frames=0 cursor_frames=0 clear_frames=2"
+    ],
+    "stop": [
+      "stop=guest page fault rip=ffffffff821f2f9d retired=2211316985 opcode=48 memory=000071c5c4d7a068 port=0021 calls=277037"
+    ],
+    "serial_tail": [
+      "[  220.581788]  ret_from_fork_asm+0x1b/0x30",
+      "[  220.584063]  </TASK>",
+      "[  228.077959] x86/mm: Checked W+X mappings: passed, no W+X pages found.",
+      "[  228.088268] Run /init as init process"
+    ],
+    "memory_tail": [
+      "86510.08\t20200\t8209942\t2459276\t515072\t235168\t258612\t1746324"
+    ]
+  },
+  "raw_status": 3,
+  "end_utc": "2026-12-18T22:41:42Z",
+  "original_init_announcement": "[  228.088268] Run /init as init process",
+  "original_init_execution_proved": false,
+  "kde_proved": false,
+  "resource_frames": 0,
+  "guest_block_read_bytes": 12288,
+  "guest_block_written_bytes": 0,
+  "fault_instruction": {
+    "rip": "ffffffff821f2f9d",
+    "symbol": "__put_user_8+0xd",
+    "bytes": "48 89 01",
+    "memory": "000071c5c4d7a068"
+  },
+  "interpretation": "Exact original kernel MOV uaccess fault. CPU exception-latch/IRET relocation investigation is ongoing; no patch or complete causality is claimed in this observation.",
+  "full_logs": "Physical sample-33; preservation/export pending. Snapshot retained on laptop.",
+  "latest_usb": 82
+}
