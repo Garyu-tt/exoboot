@@ -1,0 +1,47 @@
+{
+  "schema": "p1-usb-ncm-offline-v1",
+  "script_sha256": "62e59a14422efbbd8363968dfca4a9091d60121976359ebe5bbf4a78be56898b",
+  "test_sha256": "d38beb0bbb766e9cdf5a2430ffb172157529d967b4261f098d199d2729f52f28",
+  "cases": [
+    {
+      "name": "timeout-exact-restore",
+      "passed": true
+    },
+    {
+      "name": "term-cleanup",
+      "passed": true
+    },
+    {
+      "name": "repeated-term-during-rollback",
+      "passed": true
+    },
+    {
+      "name": "term-between-link-create-and-identity-record",
+      "passed": true
+    },
+    {
+      "name": "link-identity-io-failure-keeps-ownership-lock",
+      "passed": true
+    },
+    {
+      "name": "explicit-tty-confirm-and-later-restore",
+      "passed": true
+    },
+    {
+      "name": "legacy-normalized-link-sealed-recovery",
+      "passed": true
+    }
+  ],
+  "selected_cases": [
+    "term-between-link-create-and-identity-record",
+    "link-identity-io-failure-keeps-ownership-lock",
+    "term-cleanup",
+    "repeated-term-during-rollback",
+    "timeout-exact-restore",
+    "explicit-tty-confirm-and-later-restore",
+    "legacy-normalized-link-sealed-recovery"
+  ],
+  "physical_usb_exercised": false,
+  "windows_binding_exercised": false,
+  "network_configuration_performed": false
+}

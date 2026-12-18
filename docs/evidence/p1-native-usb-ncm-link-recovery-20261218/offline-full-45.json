@@ -1,0 +1,191 @@
+{
+  "schema": "p1-usb-ncm-offline-v1",
+  "script_sha256": "7214798186b286647993b11da9855ab1a312b0dc2aa4c699acd52c6122e1fc2c",
+  "test_sha256": "9ee998d6955a9a5c731fad05ff5e8272c4ef1e3bf29041d0c6de1d5833bca85f",
+  "cases": [
+    {
+      "name": "missing-s30-raw-status",
+      "passed": true
+    },
+    {
+      "name": "live-s30-despite-status",
+      "passed": true
+    },
+    {
+      "name": "wrong-host-boot",
+      "passed": true
+    },
+    {
+      "name": "extra-function",
+      "passed": true
+    },
+    {
+      "name": "changed-acm-target",
+      "passed": true
+    },
+    {
+      "name": "historical-starttime-mismatch",
+      "passed": true
+    },
+    {
+      "name": "fixture-namespace-escape-denied",
+      "passed": true
+    },
+    {
+      "name": "descriptor-recheck",
+      "passed": true
+    },
+    {
+      "name": "attribute-inode-churn-start-and-rollback",
+      "passed": true
+    },
+    {
+      "name": "replaced-acm-directory-before-start",
+      "passed": true
+    },
+    {
+      "name": "replaced-acm-directory-before-rollback",
+      "passed": true
+    },
+    {
+      "name": "replaced-acm-link-before-start",
+      "passed": true
+    },
+    {
+      "name": "replaced-acm-link-before-rollback",
+      "passed": true
+    },
+    {
+      "name": "attribute-symlink-refused",
+      "passed": true
+    },
+    {
+      "name": "invalid-start-parameters",
+      "passed": true
+    },
+    {
+      "name": "timeout-exact-restore",
+      "passed": true
+    },
+    {
+      "name": "child-critical-revalidation",
+      "passed": true
+    },
+    {
+      "name": "ncm-capability-failure",
+      "passed": true
+    },
+    {
+      "name": "ncm-bind-failure",
+      "passed": true
+    },
+    {
+      "name": "ncm-mac-failure",
+      "passed": true
+    },
+    {
+      "name": "detached-hup-survival",
+      "passed": true
+    },
+    {
+      "name": "term-cleanup",
+      "passed": true
+    },
+    {
+      "name": "repeated-term-during-rollback",
+      "passed": true
+    },
+    {
+      "name": "changed-inventory-before-rollback",
+      "passed": true
+    },
+    {
+      "name": "replaced-function-before-rollback",
+      "passed": true
+    },
+    {
+      "name": "ncm-link-same-target-replaced-before-candidate",
+      "passed": true
+    },
+    {
+      "name": "ncm-link-wrong-target-before-candidate",
+      "passed": true
+    },
+    {
+      "name": "ncm-link-same-target-replaced-before-rollback",
+      "passed": true
+    },
+    {
+      "name": "ncm-link-wrong-target-before-rollback",
+      "passed": true
+    },
+    {
+      "name": "explicit-tty-confirm-and-later-restore",
+      "passed": true
+    },
+    {
+      "name": "legacy-normalized-link-sealed-recovery",
+      "passed": true
+    },
+    {
+      "name": "legacy-recovery-child-rechecks-link-before-detach",
+      "passed": true
+    },
+    {
+      "name": "legacy-recovery-repeated-term-during-rollback",
+      "passed": true
+    },
+    {
+      "name": "legacy-recovery-failed-bind-keeps-lock",
+      "passed": true
+    },
+    {
+      "name": "legacy-recovery-refuses-wrong-seal",
+      "passed": true
+    },
+    {
+      "name": "legacy-recovery-refuses-live-worker",
+      "passed": true
+    },
+    {
+      "name": "legacy-recovery-refuses-live-guest",
+      "passed": true
+    },
+    {
+      "name": "legacy-recovery-refuses-changed-original",
+      "passed": true
+    },
+    {
+      "name": "legacy-recovery-refuses-changed-function",
+      "passed": true
+    },
+    {
+      "name": "legacy-recovery-refuses-changed-link",
+      "passed": true
+    },
+    {
+      "name": "legacy-recovery-refuses-wrong-link-target",
+      "passed": true
+    },
+    {
+      "name": "legacy-recovery-refuses-changed-old-helper",
+      "passed": true
+    },
+    {
+      "name": "legacy-recovery-refuses-wrong-lock",
+      "passed": true
+    },
+    {
+      "name": "bounded-configfs-write",
+      "passed": true
+    },
+    {
+      "name": "failed-restore-never-claims-success",
+      "passed": true
+    }
+  ],
+  "selected_cases": [],
+  "physical_usb_exercised": false,
+  "windows_binding_exercised": false,
+  "network_configuration_performed": false
+}

@@ -184,6 +184,25 @@ release_lock() {
     [ "$(value "$R/usb-ncm-active/owner")" = "$D" ] || return 1
     "$B" rm "$R/usb-ncm-active/owner" && "$B" rmdir "$R/usb-ncm-active"
 }
+function_owned() {
+    [ -d "$F" ] && [ ! -L "$F" ] &&
+    [ "$("$B" stat -c %d:%i "$F")" = "$(value "$D/function.inode")" ]
+}
+link_identity() {
+    [ -L "$L" ] && [ "$("$B" readlink -f "$L")" = "$F" ] &&
+    [ "$("$B" stat -c %d:%i "$L")" = "$1" ] &&
+    [ "$("$B" readlink "$L")" = "$2" ]
+}
+link_owned() {
+    link_identity "$(value "${link_records:-$D}/link.inode")" "$(value "${link_records:-$D}/link.target")"
+}
+record_link() {
+    # ConfigFS synthesizes a relative target from the linked config_item; it
+    # need not echo the absolute path passed to ln. Pin the actual link too.
+    function_owned && [ -L "$L" ] && [ "$("$B" readlink -f "$L")" = "$F" ] || return 1
+    "$B" stat -c %d:%i "$L" > "$D/link.inode" &&
+    "$B" readlink "$L" > "$D/link.target" && link_owned
+}
 rollback() {
     set_state rolling-back || return 1
     # Never overwrite a different binding or remove an unowned link/function.
@@ -201,11 +220,10 @@ rollback() {
         return
     fi
     if [ -e "$F" ] || [ -L "$F" ]; then
-        [ -d "$F" ] && [ ! -L "$F" ] && [ -f "$D/function.inode" ] &&
-        [ "$("$B" stat -c %d:%i "$F")" = "$(value "$D/function.inode")" ] || return 1
+        function_owned || return 1
     fi
     if [ -e "$L" ] || [ -L "$L" ]; then
-        [ -L "$L" ] && [ "$("$B" readlink "$L")" = "$F" ] || return 1
+        link_owned || return 1
     fi
     [ -z "$current" ] || attribute "$G/UDC" '' || return 1
     if [ -L "$L" ]; then bounded rm "$L" || return 1; fi
@@ -235,16 +253,114 @@ cleanup() {
 }
 candidate() {
     unchanged && [ "$(value "$G/UDC")" = "$UDC" ] || return 1
-    [ -L "$L" ] && [ "$("$B" readlink "$L")" = "$F" ] || return 1
-    [ "$("$B" stat -c %d:%i "$F")" = "$(value "$D/function.inode")" ] || return 1
+    function_owned && link_owned || return 1
     [ "$(value "$F/dev_addr")" = "$dev_mac" ] && [ "$(value "$F/host_addr")" = "$host_mac" ] || return 1
     [ "$(value "$F/ifname")" = "$ifname" ] && [ "$(value "$N/$ifname/address")" = "$dev_mac" ] || return 1
 }
 
-[ "$#" -ge 2 ] || die 'capture|start|confirm|rollback ATTEMPT ...'
+# Only this reviewed legacy version had the proven normalized-link failure.
+# Its sealed helper is never modified or executed by the recovery path.
+LEGACY_GUARD_SHA=c92702945feedde7967b80dd49d3fa28c97e716848afe980689df0b71ac49a36
+legacy_records='function.inode interface request.sha request.dev-mac request.host-mac worker.pid worker.stat worker.end.uptime worker.result-reason state'
+legacy_preflight() {
+    hex "$expected" 64 && [ "$(sha "$D/guard.sh")" = "$LEGACY_GUARD_SHA" ] && sealed && unchanged || return 1
+    [ "$(value "$D/request.sha")" = "$expected" ] &&
+    [ "$(value "$D/state")" = rollback-failed ] &&
+    [ "$(value "$D/worker.result-reason")" = apply-failed ] || return 1
+    for absent in challenge confirm.request confirmation-once restore-once restore.pid; do
+        [ ! -e "$D/$absent" ] && [ ! -L "$D/$absent" ] || return 1
+    done
+    # Any live or reused PID refuses. Do not signal a process or assume that a
+    # completed result file alone proves its detached worker has exited.
+    value "$D/worker.stat" > /dev/null || return 1
+    old_pid=$(value "$D/worker.pid") || return 1
+    decimal "$old_pid" && [ "$old_pid" -gt 1 ] && [ ! -e "/proc/$old_pid" ] && [ ! -e "$P/$old_pid" ] || return 1
+    [ "$("$B" awk '{print $1}' "$D/worker.stat")" = "$old_pid" ] || return 1
+    old_start=$("$B" sed 's/.*) //' "$D/worker.stat" | "$B" awk '{print $20}')
+    decimal "$old_start" && [ "$old_start" -gt 0 ] || return 1
+    value "$D/worker.end.uptime" > /dev/null || return 1
+    [ -d "$R/usb-ncm-active" ] && [ ! -L "$R/usb-ncm-active" ] &&
+    [ "$(value "$R/usb-ncm-active/owner")" = "$D" ] || return 1
+    [ "$(value "$G/UDC")" = "$UDC" ] && function_owned || return 1
+    link_identity "$observed_inode" "$observed_target" || return 1
+    dev_mac=$(value "$D/request.dev-mac"); host_mac=$(value "$D/request.host-mac"); ifname=$(value "$D/interface")
+    mac "$dev_mac" && mac "$host_mac" && [ "$dev_mac" != "$host_mac" ] || return 1
+    case "$ifname" in usb*) n=${ifname#usb}; decimal "$n" || return 1;; *) return 1;; esac
+    [ "$(value "$F/dev_addr")" = "$dev_mac" ] && [ "$(value "$F/host_addr")" = "$host_mac" ] &&
+    [ "$(value "$F/ifname")" = "$ifname" ] && [ "$(value "$N/$ifname/address")" = "$dev_mac" ]
+}
+recovery_finish() {
+    trap - EXIT
+    trap '' HUP INT TERM
+    printf '%s\n' "$recovery_result" > "$E/result"
+    "$B" cat "$P/uptime" > "$E/end.uptime"
+}
+
+[ "$#" -ge 2 ] || die 'capture|start|confirm|rollback|recover-check|recover-failed ATTEMPT ...'
 mode=$1; shift; directory "$1"; shift
 ram_check || die ram_or_configfs_check
 case "$mode" in
+recover-check|recover-failed)
+    [ "$#" -eq 3 ] || die 'recover-check|recover-failed ATTEMPT OLD_SNAPSHOT_SHA OBSERVED_LINK_DEV:INODE OBSERVED_LINK_LITERAL'
+    expected=$1 observed_inode=$2 observed_target=$3
+    [ "${#observed_inode}" -le 64 ] && printf '%s\n' "$observed_inode" | "$B" grep -Eq '^[0-9]+:[0-9]+$' || die bad_observed_link_inode
+    [ -n "$observed_target" ] && [ "${#observed_target}" -le 512 ] || die bad_observed_link_target
+    case "$observed_target" in *[!A-Za-z0-9_./-]*) die bad_observed_link_target;; esac
+    legacy_preflight || die legacy_recovery_preflight
+    if [ "$mode" = recover-check ]; then
+        printf 'Legacy recovery preflight passed; no ConfigFS mutation.\n'
+        exit 0
+    fi
+    E=$D/recovery-v1
+    "$B" mkdir "$E" || die recovery_already_attempted
+    "$B" cp "$SELF" "$E/recovery.sh" || die recovery_copy
+    printf '%s\n' "$expected" > "$E/expected.snapshot"
+    printf '%s\n' "$observed_inode" > "$E/link.inode"
+    printf '%s\n' "$observed_target" > "$E/link.target"
+    for item in $legacy_records; do
+        value "$D/$item" > /dev/null && "$B" cp "$D/$item" "$E/old.$item" || die recovery_record
+    done
+    (cd "$E" && "$B" sha256sum recovery.sh expected.snapshot link.inode link.target old.*) > "$E/recovery.manifest" || die recovery_seal
+    recovery_sha=$(sha "$E/recovery.manifest")
+    (trap '' HUP; exec "$B" setsid "$B" sh "$E/recovery.sh" _recover "$D" "$recovery_sha") < /dev/null >> "$E/worker.log" 2>&1 &
+    printf 'Legacy recovery requested; inspect %s and original state.\n' "$E"
+    ;;
+_recover)
+    [ "$#" -eq 1 ] && hex "$1" 64 || die recovery_worker_args
+    E=$D/recovery-v1 link_records=$D/recovery-v1
+    [ -d "$E" ] && [ ! -L "$E" ] && [ "$("$B" readlink -f "$E")" = "$E" ] || die recovery_directory
+    [ -f "$E/recovery.manifest" ] && [ ! -L "$E/recovery.manifest" ] &&
+    [ "$(sha "$E/recovery.manifest")" = "$1" ] || die recovery_bad_seal
+    (cd "$E" && "$B" sha256sum -c recovery.manifest) > "$E/seal-check.log" 2>&1 || die recovery_changed_seal
+    [ "$(sha "$SELF")" = "$(sha "$E/recovery.sh")" ] || die recovery_wrong_helper
+    "$B" mkdir "$E/worker-once" || die recovery_worker_already_attempted
+    recovery_result=refused-before-mutation
+    trap recovery_finish EXIT
+    trap '' HUP
+    trap 'exit 3' INT TERM
+    "$B" cat "/proc/$$/stat" > "$E/worker.stat"
+    "$B" sed 's/.*) //' "$E/worker.stat" > "$E/worker.stat-tail"
+    [ "$("$B" awk '{print $4}' "$E/worker.stat-tail")" = "$$" ] &&
+    [ "$("$B" awk '{print $5}' "$E/worker.stat-tail")" = 0 ] &&
+    [ "$("$B" readlink "/proc/$$/fd/0")" = /dev/null ] || die recovery_attached_worker
+    printf '%s\n' "$$" > "$E/worker.pid"
+    "$B" cat "/proc/$$/status" > "$E/worker.status"
+    "$B" ls -l "/proc/$$/fd" > "$E/worker.fds"
+    expected=$(value "$E/expected.snapshot"); observed_inode=$(value "$E/link.inode"); observed_target=$(value "$E/link.target")
+    for item in $legacy_records; do
+        "$B" cmp -s "$D/$item" "$E/old.$item" || die recovery_changed_record
+    done
+    # Revalidate after detaching from ACM and immediately before rollback.
+    legacy_preflight && bounded true || die recovery_worker_preflight
+    trap '' HUP INT TERM
+    if rollback; then
+        recovery_result=verified-acm-only
+    else
+        set_state rollback-failed
+        recovery_result=rollback-failed
+        exit 3
+    fi
+    ;;
 capture)
     [ "$#" -eq 5 ] || die 'capture ATTEMPT BOOT_ID S30_PID S30_STARTTIME ORIGINAL_PROCESS_STAT ORIGINAL_STAT_SHA256'
     [ ! -e "$D" ] || die attempt_already_exists
@@ -330,7 +446,13 @@ _worker|_restore)
     bounded mkdir "$F" || exit 3
     "$B" stat -c %d:%i "$F" > "$D/function.inode" || exit 3
     attribute "$F/dev_addr" "$dev_mac" && attribute "$F/host_addr" "$host_mac" || exit 3
+    # Do not let a parent TERM/INT enter cleanup after ln created the link but
+    # before its ownership record exists. Both operations remain bounded by
+    # their existing I/O limits; a record failure still refuses ownership.
+    trap '' INT TERM
     bounded ln -s "$F" "$L" || exit 3
+    record_link || exit 3
+    trap 'reason=worker-signal; exit 3' INT TERM
     inventory "$D/gadget.added.tsv" && "$B" cmp -s "$D/gadget.before.tsv" "$D/gadget.added.tsv" || exit 3
     set_state rebinding
     attribute "$G/UDC" "$UDC" || exit 3

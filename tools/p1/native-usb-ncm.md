@@ -80,6 +80,13 @@ number, descriptors and strings intact. A successfully re-enumerated candidate
 must also expose a `usbN` interface with the expected device MAC. The selected
 name is recorded in `interface`; do not assume it is `usb0`.
 
+ConfigFS returns a synthesized relative target for its new link even when
+`ln -s` received an absolute function path. Immediately after creation, the
+helper verifies that the resolved target is exactly its owned NCM function,
+then records the actual literal target and link device/inode. Candidate and
+rollback checks require all three to remain unchanged. A replacement link to
+the same function is refused before a further UDC detach.
+
 ## Confirmation through the recovered serial connection
 
 Allow the existing connection manager to reacquire the composite device and
@@ -161,6 +168,70 @@ failures remain `rollback-failed`, preserve the lock and raw evidence, and
 require the established device recovery path. Never remove the lock or repeat
 a mutation merely because the acknowledgement or serial connection was lost.
 
+## Explicit recovery of the sealed legacy normalized-link failure
+
+The physical attempt on 2026-12-18 proved NCM enumeration with Windows'
+`UsbNcm` driver and recovery of ACM, but the old helper refused its own
+normalized link before producing a confirmation challenge. Its state remained
+`rollback-failed`, with both functions still bound. This was an apply/rollback
+failure, not successful guarded retention or a network-throughputput result.
+
+The new helper has a separate recovery entry point for exactly the previous
+helper SHA256
+`c92702945feedde7967b80dd49d3fa28c97e716848afe980689df0b71ac49a36`.
+It does not replace or execute the old sealed `guard.sh`, change its manifest,
+invent a challenge, or remove the ownership lock manually. Use a new reviewed
+RAM path for the new helper and retain the complete old attempt as evidence.
+
+Before requesting recovery, the sole operator must independently observe the
+current NCM link device/inode, literal `readlink` text, resolved `readlink -f`
+target, owned function identity and the completed old worker. The new helper
+requires the original snapshot digest supplied by the operator. Do not copy a
+historical inode into a command without observing that it still matches.
+
+```sh
+"$B" sh "$NEW_SCRIPT" recover-check "$FAILED_ATTEMPT" \
+  <original-snapshot-sha256> <observed-link-device:inode> \
+  '<observed-literal-link-target>'
+```
+
+This checks without a ConfigFS mutation. It verifies all ten original sealed
+files and the known old helper, unchanged sample and original gadget inventory,
+the existing lock owner, `rollback-failed`/`apply-failed` with no challenge or
+restore attempt, absence of the old worker PID, absence of guest runners,
+the still-bound UDC, owned NCM function, supplied link identity and resolved
+target, and the original MAC/interface records. Any live or reused old PID is
+refused; the helper never kills it. Read-only diagnostics and evidence files
+may be written within the RAM attempt directory.
+
+After that check, request the explicit restoration using the same freshly
+observed values:
+
+```sh
+"$B" sh "$NEW_SCRIPT" recover-failed "$FAILED_ATTEMPT" \
+  <original-snapshot-sha256> <observed-link-device:inode> \
+  '<observed-literal-link-target>'
+```
+
+The helper exclusively creates `recovery-v1/`, copies and seals the new helper,
+the supplied link identity and the old mutable transaction records there, and
+starts a detached single-use worker. That worker validates the new seal,
+compares the old records again, repeats the full legacy preflight and enters
+the existing bounded rollback. It ignores repeated HUP/INT/TERM during the
+restore operations. Only verified original ACM-only inventory and UDC binding
+allow the existing lock to be released. The original sealed files stay byte
+identical; current state and new recovery evidence record the outcome.
+
+Read `recovery-v1/result`, `recovery-v1/worker.log`, `state` and `restored.*`
+after serial re-enumeration. `verified-acm-only` plus `rolled-back` is the
+helper's verified ConfigFS outcome; independently confirm the recovered ACM
+connection and a real host response through the same serial owner. A refused
+worker reports `refused-before-mutation`; a failed restore reports
+`rollback-failed` and keeps the lock. Neither result authorizes a blind retry.
+
+This legacy recovery path restores ACM only. A later NCM attempt requires a
+fresh capture with the new helper after physical ACM recovery is established.
+
 ## Offline verification
 
 ```sh
@@ -195,8 +266,18 @@ Use a new RAM helper path and a fresh capture for this revision. An earlier
 attempt's sealed `guard.sh` and inventory remain immutable evidence and cannot
 be upgraded in place.
 
+The normalized-link fixtures model the relative target synthesized by Linux
+4.9 ConfigFS. Controls cover replacement links before candidate validation
+and rollback, exact-old-helper failure followed by sealed recovery, late
+worker revalidation, repeated TERM, failed rebind, and refusals for a changed
+seal, old helper, original gadget, NCM function/link, lock owner or live
+worker/guest. These ordinary-file controls do not emulate the USB controller
+or count as a successful physical recovery. Revision evidence is in
+`docs/evidence/p1-native-usb-ncm-link-recovery-20261218/`.
+
 ## Upstream interfaces
 
 - [Linux USB ConfigFS gadget](https://docs.kernel.org/usb/gadget_configfs.html)
+- [Linux 4.9 ConfigFS target-path construction](https://github.com/torvalds/linux/blob/v4.9/fs/configfs/symlink.c)
 - [Microsoft supported USB classes](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/supported-usb-classes)
 - [Existing project native-network contract](../../docs/P1-ARCHITECTURE-CONTRACT.md)

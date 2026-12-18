@@ -1,0 +1,16 @@
+{
+  "schema": "p1-ncm-configfs-symlink-primary-v1",
+  "repository": "torvalds/linux",
+  "ref": "v4.9",
+  "path": "fs/configfs/symlink.c",
+  "blob_sha": "db6d692896088ebc9745d9c05c85309280885b38",
+  "url": "https://github.com/torvalds/linux/blob/v4.9/fs/configfs/symlink.c",
+  "functions": [
+    "get_target",
+    "create_link",
+    "configfs_get_target_path",
+    "configfs_getlink"
+  ],
+  "finding": "The link stores a config_item target; readlink reconstructs ../ segments and the target's configfs item path. It does not preserve the spelling passed to ln.",
+  "scope": "Primary upstream semantics, matched to actual recorded relative target; does not by itself prove device behavior."
+}

@@ -1,0 +1,119 @@
+{
+    "utc":  "2026-12-18T14:23:46.1667744Z",
+    "attempt":  "1db927ecd4bc492488e96a4a860c7ac5",
+    "devices":  [
+                    {
+                        "Status":  "OK",
+                        "Class":  "Net",
+                        "Name":  "UsbNcm Host Device",
+                        "InstanceId":  "USB\\VID_0955\u0026PID_7020\u0026MI_02\\6\u002678AA2A2\u00260\u00260002",
+                        "Properties":  [
+                                           {
+                                               "KeyName":  "DEVPKEY_Device_Service",
+                                               "Data":  "UsbNcm"
+                                           },
+                                           {
+                                               "KeyName":  "DEVPKEY_Device_ProblemCode",
+                                               "Data":  0
+                                           },
+                                           {
+                                               "KeyName":  "DEVPKEY_Device_Parent",
+                                               "Data":  "USB\\VID_0955\u0026PID_7020\\NXV-2889FE3E-2FFA0E"
+                                           },
+                                           {
+                                               "KeyName":  "DEVPKEY_Device_DriverVersion",
+                                               "Data":  "10.0.26100.10248"
+                                           },
+                                           {
+                                               "KeyName":  "DEVPKEY_Device_DriverInfPath",
+                                               "Data":  "usbncm.inf"
+                                           }
+                                       ]
+                    },
+                    {
+                        "Status":  "OK",
+                        "Class":  "Ports",
+                        "Name":  "Устройство с последовательным интерфейсом USB (COM3)",
+                        "InstanceId":  "USB\\VID_0955\u0026PID_7020\u0026MI_00\\6\u002678AA2A2\u00260\u00260000",
+                        "Properties":  [
+                                           {
+                                               "KeyName":  "DEVPKEY_Device_Service",
+                                               "Data":  "usbser"
+                                           },
+                                           {
+                                               "KeyName":  "DEVPKEY_Device_ProblemCode",
+                                               "Data":  0
+                                           },
+                                           {
+                                               "KeyName":  "DEVPKEY_Device_Parent",
+                                               "Data":  "USB\\VID_0955\u0026PID_7020\\NXV-2889FE3E-2FFA0E"
+                                           },
+                                           {
+                                               "KeyName":  "DEVPKEY_Device_DriverVersion",
+                                               "Data":  "10.0.26100.10248"
+                                           },
+                                           {
+                                               "KeyName":  "DEVPKEY_Device_DriverInfPath",
+                                               "Data":  "usbser.inf"
+                                           }
+                                       ]
+                    },
+                    {
+                        "Status":  "OK",
+                        "Class":  "USB",
+                        "Name":  "USB Composite Device",
+                        "InstanceId":  "USB\\VID_0955\u0026PID_7020\\NXV-2889FE3E-2FFA0E",
+                        "Properties":  [
+                                           {
+                                               "KeyName":  "DEVPKEY_Device_Service",
+                                               "Data":  "usbccgp"
+                                           },
+                                           {
+                                               "KeyName":  "DEVPKEY_Device_ProblemCode",
+                                               "Data":  0
+                                           },
+                                           {
+                                               "KeyName":  "DEVPKEY_Device_Parent",
+                                               "Data":  "USB\\ROOT_HUB30\\4\u002622224d6e\u00260\u00260"
+                                           },
+                                           {
+                                               "KeyName":  "DEVPKEY_Device_DriverVersion",
+                                               "Data":  "10.0.26100.10248"
+                                           },
+                                           {
+                                               "KeyName":  "DEVPKEY_Device_DriverInfPath",
+                                               "Data":  "usb.inf"
+                                           }
+                                       ]
+                    }
+                ],
+    "adapter":  {
+                    "Name":  "Ethernet 2",
+                    "InterfaceDescription":  "UsbNcm Host Device",
+                    "ifIndex":  79,
+                    "MacAddress":  "02-31-12-18-00-01",
+                    "Status":  "Disconnected",
+                    "LinkSpeed":  "0 bps",
+                    "InterfaceGuid":  "{FF097391-EE8A-4937-905B-098230218449}"
+                },
+    "serial_session":  "04-ncm-proshka",
+    "serial_status":  {
+                          "started_utc":  "2026-12-18T14:23:10.619393+00:00",
+                          "phase":  "connected",
+                          "received_bytes":  493,
+                          "sent_bytes":  254,
+                          "commands_sent":  [
+                                                "0001-proshka-ncm-state.txt"
+                                            ],
+                          "purpose":  "physical ARM host USB console",
+                          "connected_utc":  "2026-12-18T14:23:10.626895+00:00",
+                          "port":  "COM3",
+                          "vid":  2389,
+                          "pid":  28704,
+                          "serial_number":  "NXV-2889FE3E-2FFA0E",
+                          "location":  "1-3:x.0",
+                          "description":  "Устройство с последовательным интерфейсом USB (COM3)",
+                          "updated_utc":  "2026-12-18T14:23:45.749605+00:00"
+                      },
+    "serial_rx_sha256":  null
+}
