@@ -1,0 +1,1 @@
+[ "$(/bin/busybox uname -m)" = x86_64 ] && [ "$(/bin/busybox cat /sys/class/tty/tty0/active)" = tty1 ] && printf '\033[10;1Hcapture ready 35d32ade3c254a2f29d608ff6499a0e7\n' > /dev/tty1 && printf '\nG01-REFRESH:%s\n' '35d32ade3c254a2f29d608ff6499a0e7'

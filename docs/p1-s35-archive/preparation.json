@@ -1,0 +1,30 @@
+{
+  "schema": "p1-s35-export-preparation-v1",
+  "base_commit": "6e80f9a24184393bf3df810d493c8bcc596e2323",
+  "files": {
+    "tools/p1/export_closed_s35.sh": {
+      "bytes": 8719,
+      "sha256": "948bbd9fad4fb7e9ddd2a4926d16c987a979019fc28d911c03aac8f00eb72e36"
+    },
+    "tools/p1/export_closed_s34.sh": {
+      "bytes": 5773,
+      "sha256": "e2565137121c68ee488cea629254fe6a750ba579a215d8dddb287167194d56f6"
+    },
+    "tests/closed_s35_export.py": {
+      "bytes": 8868,
+      "sha256": "bf94174be8a68688a9d85eb7b7e40150a7e22a64d4b771b1c662f0271ff07c98"
+    }
+  },
+  "original_s34_exporter_unchanged": true,
+  "raw_status": null,
+  "end_utc": null,
+  "closure_observed": false,
+  "target_export_execution": false,
+  "remote_operations": false,
+  "independent_review": {
+    "agent": "/root/recover_native09_build",
+    "result": "PASS",
+    "exporter_sha256": "948bbd9fad4fb7e9ddd2a4926d16c987a979019fc28d911c03aac8f00eb72e36",
+    "scope": "Source review only of exact S35 closure/provenance/COW guards, BusyBox command forms and unchanged tar/gzip/status/CRC/source-seal tail; no tests or target execution by reviewer."
+  }
+}

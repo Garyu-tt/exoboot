@@ -1,0 +1,8 @@
+{
+  "utc": "2026-12-19T17:36:16.824249+00:00",
+  "phase": "connected",
+  "last": "0181-g01-child-ready-read.txt",
+  "offset": 307296,
+  "next": 308630,
+  "text": "D=/run/p0/p1-stock-gpu-g01-01/sample-g01; echo G01_CHILD_READY_BE\r\r\nGIN; /p0/busybox cat /proc/uptime /proc/1944/stat; /p0/busybox wc -c \"$D/serial.\r\r\nlog\"; /p0/busybox sha256sum \"$D/serial.log\"; /p0/busybox tail -c 500 \"$D/serial.\r\r\nlog\"; echo G01_CHILD_READY_END\r\nG01_CHILD_READY_BEGIN\r\n154585.53 553087.69\r\n1944 (ld-linux-aarch6) R 643 643 643 0 -1 4210944 8482 2 2 0 459597 591 0 0 20 0 6 0 14991244 1808539648 48803 18446744073709551615 547764314112 547764487280 549649054960 0 0 0 0 7 2048 0 0 0 17 0 0 0 0 0 0 547764571432 547764578532 547764584448 549649058661 549649059401 549649059401 549649059784 0\r\n57511 /run/p0/p1-stock-gpu-g01-01/sample-g01/serial.log\r\nb2a884bd028e1506d9c5095488d0ed6db574f6dbb024692b071634c0220633f4  /run/p0/p1-stock-gpu-g01-01/sample-g01/serial.log\r\nN nonce=35d32ade3c254a2f29d608ff6499a0e7 phase=A active=tty1 frame_claimed=false physical_panel_claimed=false\r\r\nskrillex-stock-gpu# \u001b[6nif [ -c /dev/ttyS0 ] && [ -c /dev/tty1 ] && [ \"$(/bin/busybo\r\r\r\nx cat /sys/class/tty/tty0/active)\" = tty1 ]; then\r\r\n> PS1='G01-VT-SERIAL# ' ENV= HISTFILE= /bin/busybox sh -iv </dev/ttyS0 2>&1 | /b\r\r\r\nin/busybox tee /dev/tty1\r\r\n> printf 'G01_VT_SHELL_RETURNED pipeline_status=%s\\n' \"$?\"\r\r\n> else\r\r\n> printf 'G01_VT_SHELL_REFUSED tty_not_ready\\n'\r\r\n> fi\r\r\nG01-VT-SERIAL# \u001b[6nG01_CHILD_READY_END\r\nHOST-ARM64-p0# \u001b[6n"
+}

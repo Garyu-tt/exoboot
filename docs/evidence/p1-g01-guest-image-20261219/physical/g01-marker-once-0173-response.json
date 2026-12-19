@@ -1,0 +1,8 @@
+{
+  "utc": "2026-12-19T17:18:58.932378+00:00",
+  "phase": "connected",
+  "last": "0173-g01-marker-once.txt",
+  "offset": 298394,
+  "next": 298794,
+  "text": "/p0/busybox sh /run/p0/p1-stock-gpu-g01-01/guest-input-01/g01-sen\r\r\nd-once.sh marker 53858 c784af16216b4318b8be65780778b9bb794d577f66e9e3035678a6955\r\r\n987fcd9 153537 ROOT_OBSERVED_EMPTY_EXCLUSIVE\r\nG01_INPUT_DELIVERY mode=marker status=0 result=writer_completed_identity_stable record=/run/p0/p1-stock-gpu-g01-01/sample-g01/marker-delivery-once guest_acknowledgement_claimed=false\r\nHOST-ARM64-p0# \u001b[6n"
+}

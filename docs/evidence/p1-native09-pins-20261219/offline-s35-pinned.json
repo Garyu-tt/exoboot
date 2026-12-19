@@ -1,0 +1,372 @@
+{
+  "schema": "p1-s35-offline-controls-v1",
+  "passed": 82,
+  "records": [
+    {
+      "case": "production-native09-pin-gate",
+      "passed": true,
+      "unresolved": false
+    },
+    {
+      "case": "refuse-unresolved-SOURCE",
+      "passed": true
+    },
+    {
+      "case": "refuse-unresolved-SOURCE_TREE",
+      "passed": true
+    },
+    {
+      "case": "refuse-unresolved-RUNTIME_SHA",
+      "passed": true
+    },
+    {
+      "case": "refuse-unresolved-MANIFEST_SHA",
+      "passed": true
+    },
+    {
+      "case": "refuse-unresolved-SUMS_SHA",
+      "passed": true
+    },
+    {
+      "case": "refuse-unresolved-PACKAGE_SHA",
+      "passed": true
+    },
+    {
+      "case": "refuse-unresolved-TRANSFER_ALLOCATION_BYTES",
+      "passed": true
+    },
+    {
+      "case": "resolved-synthetic-pins",
+      "passed": true
+    },
+    {
+      "case": "bad-hash",
+      "passed": true
+    },
+    {
+      "case": "short-hash",
+      "passed": true
+    },
+    {
+      "case": "zero-allocation",
+      "passed": true
+    },
+    {
+      "case": "short-source",
+      "passed": true
+    },
+    {
+      "case": "allocation-ceiling",
+      "passed": true
+    },
+    {
+      "case": "allocation-over-ceiling",
+      "passed": true
+    },
+    {
+      "case": "plan-capture-0",
+      "passed": true
+    },
+    {
+      "case": "plan-capture-1",
+      "passed": true
+    },
+    {
+      "case": "refuse-options---capture-dir=/bad",
+      "passed": true
+    },
+    {
+      "case": "refuse-options-extra",
+      "passed": true
+    },
+    {
+      "case": "native09-unresolved-prestage-0",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "native09-unresolved-prestage-1",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "native09-unresolved-launch-0",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "native09-unresolved-launch-1",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "native09-unresolved-_supervise-0",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "native09-unresolved-_supervise-1",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_STATUS-prestage-0",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_STATUS-prestage-1",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_STATUS-launch-0",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_STATUS-launch-1",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_STATUS-_supervise-0",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_STATUS-_supervise-1",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_END-prestage-0",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_END-prestage-1",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_END-launch-0",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_END-launch-1",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_END-_supervise-0",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_END-_supervise-1",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "exact-completion-predecessor-fixture",
+      "passed": true
+    },
+    {
+      "case": "unresolved-status",
+      "passed": true
+    },
+    {
+      "case": "unresolved-end",
+      "passed": true
+    },
+    {
+      "case": "status-out-of-range",
+      "passed": true
+    },
+    {
+      "case": "oversized-status",
+      "passed": true
+    },
+    {
+      "case": "malformed-end",
+      "passed": true
+    },
+    {
+      "case": "wrong-status",
+      "passed": true
+    },
+    {
+      "case": "missing-status",
+      "passed": true
+    },
+    {
+      "case": "wrong-end",
+      "passed": true
+    },
+    {
+      "case": "wrong-start-utc",
+      "passed": true
+    },
+    {
+      "case": "missing-start-utc",
+      "passed": true
+    },
+    {
+      "case": "wrong-runner",
+      "passed": true
+    },
+    {
+      "case": "wrong-boot",
+      "passed": true
+    },
+    {
+      "case": "wrong-starttime",
+      "passed": true
+    },
+    {
+      "case": "wrong-stat-pid",
+      "passed": true
+    },
+    {
+      "case": "missing-stat",
+      "passed": true
+    },
+    {
+      "case": "missing-completion",
+      "passed": true
+    },
+    {
+      "case": "contradictory-completion-status",
+      "passed": true
+    },
+    {
+      "case": "wrong-completion-schema",
+      "passed": true
+    },
+    {
+      "case": "contradictory-acceptance",
+      "passed": true
+    },
+    {
+      "case": "contradictory-kde",
+      "passed": true
+    },
+    {
+      "case": "wrong-frame-evidence",
+      "passed": true
+    },
+    {
+      "case": "missing-complete-marker",
+      "passed": true
+    },
+    {
+      "case": "wrong-complete-marker",
+      "passed": true
+    },
+    {
+      "case": "wrong-complete-prefix",
+      "passed": true
+    },
+    {
+      "case": "linked-status",
+      "passed": true
+    },
+    {
+      "case": "linked-sample",
+      "passed": true
+    },
+    {
+      "case": "owner-present-runner-pid",
+      "passed": true
+    },
+    {
+      "case": "owner-present-supervisor-pid",
+      "passed": true
+    },
+    {
+      "case": "owner-present-memory-observer.pid",
+      "passed": true
+    },
+    {
+      "case": "owner-present-launcher-pid",
+      "passed": true
+    },
+    {
+      "case": "owner-missing-supervisor-pid",
+      "passed": true
+    },
+    {
+      "case": "owner-missing-memory-observer.pid",
+      "passed": true
+    },
+    {
+      "case": "owner-missing-launcher-pid",
+      "passed": true
+    },
+    {
+      "case": "owner-invalid-supervisor-pid",
+      "passed": true
+    },
+    {
+      "case": "owner-invalid-memory-observer.pid",
+      "passed": true
+    },
+    {
+      "case": "owner-invalid-launcher-pid",
+      "passed": true
+    },
+    {
+      "case": "memory-0-prestage-0",
+      "passed": true,
+      "remaining_bytes": 0
+    },
+    {
+      "case": "memory-0-prestage-1024",
+      "passed": true,
+      "remaining_bytes": -1024
+    },
+    {
+      "case": "memory-0-poststage-0",
+      "passed": true,
+      "remaining_bytes": 0
+    },
+    {
+      "case": "memory-0-poststage-1024",
+      "passed": true,
+      "remaining_bytes": -1024
+    },
+    {
+      "case": "memory-1-prestage-0",
+      "passed": true,
+      "remaining_bytes": 0
+    },
+    {
+      "case": "memory-1-prestage-1024",
+      "passed": true,
+      "remaining_bytes": -1024
+    },
+    {
+      "case": "memory-1-poststage-0",
+      "passed": true,
+      "remaining_bytes": 0
+    },
+    {
+      "case": "memory-1-poststage-1024",
+      "passed": true,
+      "remaining_bytes": -1024
+    }
+  ],
+  "launcher_sha256": "811043cfe91449e8c4eea65c2b2be1dcc3d86b822282222a033946882be19583",
+  "test_sha256": "1db4ff34f785a086f8f0e9b0038c0d1c60470b1e293848976aef0ac21b197295",
+  "production_predecessor_pins_unresolved": false,
+  "physical_execution": false,
+  "production_native09_runtime_pins_unresolved": false,
+  "synthetic_runtime_allocation_bytes": 25165824,
+  "launch_modes_executed": [
+    "plan",
+    "unresolved-refusal-only"
+  ],
+  "scope": "Synthetic records/admission, unresolved refusal and unchanged argv; no resolved launch or physical host/mount qualification"
+}

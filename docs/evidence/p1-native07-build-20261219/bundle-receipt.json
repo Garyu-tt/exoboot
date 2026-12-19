@@ -1,0 +1,238 @@
+{
+  "cpu_profile": "experimental-amd64-v1",
+  "native_cache": {
+    "profile": "dense-two-way",
+    "flags": [
+      "-DSKR_X64_FIXED_CACHE_2WAY=1",
+      "-DSKR_X64_FIXED_CACHE_DENSE=1"
+    ],
+    "slots": 1536,
+    "arena_bytes": 8388608,
+    "slot_bytes": 4096,
+    "sets": 768,
+    "code_bytes": 6291456,
+    "overflow_offset": 6291456,
+    "overflow_bytes": 65536,
+    "overflow_cached": false,
+    "metadata_offset": 6356992,
+    "metadata_entry_bytes": 1096,
+    "metadata_bytes": 1683456,
+    "victim_offset": 8040448,
+    "victim_bytes": 768,
+    "total_bytes": 8041216,
+    "unused_bytes": 347392,
+    "qualification": {
+      "scope": "fresh AArch64 generated-code and layout controls under qemu-aarch64",
+      "source_commit": "073ebcd63f26f1c82c0cc2b7b69019a3310ed28d",
+      "source_tree": "a30ee877a1260f856f3a20c6cfbe0572084a8fba",
+      "cpu_flags": [
+        "-DSKR_DIAGNOSTIC_TRACK_OS_XMM",
+        "-DSKR_DIAGNOSTIC_X87_SOFTFLOAT",
+        "-DSKR_DIAGNOSTIC_SSE_SOFTFLOAT",
+        "-DSKR_DIAGNOSTIC_SSE_UNMASKED",
+        "-DSKR_DIAGNOSTIC_PROBE_AMD64_V1"
+      ],
+      "arm_flags": [
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics",
+        "-mgeneral-regs-only",
+        "-mstrict-align",
+        "-ffreestanding",
+        "-fno-builtin"
+      ],
+      "layout_identity": {
+        "source_sha256": "cc4709e70465ab6042dadb077c718592a028ec974d10ec6b734315df8b277e6d",
+        "object_sha256": "794993b9c12e09da1732b3034efc4a73f2dfcd240b12e42e32cd44f6416aeeb5",
+        "checked_fields": [
+          "arena_bytes",
+          "slots",
+          "slot_bytes",
+          "sets",
+          "code_bytes",
+          "overflow_offset",
+          "overflow_bytes",
+          "metadata_offset",
+          "metadata_entry_bytes",
+          "metadata_bytes",
+          "victim_offset",
+          "victim_bytes",
+          "total_bytes",
+          "unused_bytes"
+        ]
+      },
+      "numeric_libraries": [
+        {
+          "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-07/build-01/dense-cache-controls/make/aarch64/libskrillex-x87-softfloat.a",
+          "sha256": "a88232293b49d520c67c84e78f583df80e2e7bbb437e61b50f169798e00bb4b1"
+        },
+        {
+          "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-07/build-01/dense-cache-controls/make/aarch64/libskrillex-softfloat.a",
+          "sha256": "05d596ce35c22ba9f7d98feb802e6f8e11c29666e31598bd09341e8d259a4433"
+        }
+      ],
+      "controls": [
+        {
+          "name": "density-layout-wide",
+          "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-07/build-01/dense-cache-controls/make/aarch64/cache-density-layout-wide",
+          "binary_sha256": "1d4c079a12461fd04c9c78e407de38322d93616d3e385137956e104b97f2e65c",
+          "required_markers": [
+            "Fixed cache wide layout: 128 x 65536, unchanged 8 MiB: PASS",
+            "Fixed cache density host model wide: emitted-byte identity and capacity: PASS"
+          ]
+        },
+        {
+          "name": "density-layout-dense",
+          "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-07/build-01/dense-cache-controls/make/aarch64/cache-density-layout-dense",
+          "binary_sha256": "bd13056151e7f6cb2e567a30979e030c74ad7c2c9d8f9702fdd04b543e38ed34",
+          "required_markers": [
+            "Fixed cache dense layout: 8041216 bytes total, 1536 x 4096, 65536 overflow, disjoint bounds: PASS",
+            "Fixed cache density host model dense: emitted-byte identity and capacity: PASS"
+          ]
+        },
+        {
+          "name": "density-wide",
+          "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-07/build-01/dense-cache-controls/make/aarch64/cache-density-wide",
+          "binary_sha256": "c773305b32e03742415a08d6d021f7ce80821d58d99c39cb72e7413add6ac49d",
+          "required_markers": [
+            "Fixed cache density session wide: ownership, invalid bases, reset, caller field mutation: PASS",
+            "Fixed cache density native wide: capacity, overflow, sessions, reference equivalence: PASS"
+          ],
+          "native_records": {
+            "native_all_slots": {
+              "native_all_slots": "wide",
+              "slots": 128,
+              "hits": 256,
+              "emitter_calls": 128,
+              "syncs": 128
+            },
+            "native_overflow": {
+              "native_overflow": "wide",
+              "retired": 113,
+              "blocks": 8,
+              "hits": 7,
+              "emitter_calls": 1,
+              "syncs": 1,
+              "code_bytes": 5448
+            }
+          }
+        },
+        {
+          "name": "density-dense",
+          "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-07/build-01/dense-cache-controls/make/aarch64/cache-density-dense",
+          "binary_sha256": "923d37f02f1c77e6dcc2038b771d4d98aa140c82f5a71d8bd3b7271660f81045",
+          "required_markers": [
+            "Fixed cache density session dense: ownership, invalid bases, reset, caller field mutation: PASS",
+            "Fixed cache density native dense: capacity, overflow, sessions, reference equivalence: PASS"
+          ],
+          "native_records": {
+            "native_all_slots": {
+              "native_all_slots": "dense",
+              "slots": 1536,
+              "hits": 3072,
+              "emitter_calls": 1536,
+              "syncs": 1536
+            },
+            "native_overflow": {
+              "native_overflow": "dense",
+              "retired": 113,
+              "blocks": 8,
+              "hits": 0,
+              "emitter_calls": 16,
+              "syncs": 8,
+              "code_bytes": 5448
+            }
+          }
+        },
+        {
+          "name": "density-wide-regression",
+          "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-07/build-01/dense-cache-controls/density-wide-regression",
+          "binary_sha256": "68b2756e82415cf6b6da94007ce0b470b6d13d6ae119afaf2fc0982b7be75df6",
+          "required_markers": [
+            "self-modifying immediate PASS"
+          ]
+        },
+        {
+          "name": "density-wide-prefix",
+          "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-07/build-01/dense-cache-controls/density-wide-prefix",
+          "binary_sha256": "85b251e42ef6fd7783cc3735b606f2ab2e7a9e12b46138779be34c4474e7baad",
+          "required_markers": [
+            "Fixed native cache prefix revalidation PASS",
+            "Prefix: warm executable PTE alias revalidates ADD-to-AND A-bit mutation PASS"
+          ]
+        },
+        {
+          "name": "density-wide-concurrent",
+          "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-07/build-01/dense-cache-controls/density-wide-concurrent",
+          "binary_sha256": "fb231f31c7410a618c6b18556b97819bbc3e903b40548136adbaebb1122ec756",
+          "required_markers": [
+            "256 concurrent Native refusals + 256 Reference runs + lease reacquire PASS"
+          ]
+        },
+        {
+          "name": "density-wide-bounds",
+          "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-07/build-01/dense-cache-controls/density-wide-bounds",
+          "binary_sha256": "4e26a4598f7f96403a96c97e26f1896a4af4376dde98ab70d8d3b78691b48255",
+          "required_markers": [
+            "null, misaligned and 2 overflowing arena bases rejected before code execution",
+            "valid run after all rejections PASS",
+            "32 cached hits without sync, simulated PE mismatch forces sync, 4 invalid hit requests refused"
+          ]
+        },
+        {
+          "name": "density-dense-regression",
+          "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-07/build-01/dense-cache-controls/density-dense-regression",
+          "binary_sha256": "ad10ea5bd0ff6968f690a76aca688b3c40620757cf1fc691c3fe2fb08b263cd8",
+          "required_markers": [
+            "self-modifying immediate PASS"
+          ]
+        },
+        {
+          "name": "density-dense-prefix",
+          "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-07/build-01/dense-cache-controls/density-dense-prefix",
+          "binary_sha256": "4b800ad2e2139c5a38a909dfbc75a66d4754936579f6d79db2de684578f1ed51",
+          "required_markers": [
+            "Fixed native cache prefix revalidation PASS",
+            "Prefix: warm executable PTE alias revalidates ADD-to-AND A-bit mutation PASS"
+          ]
+        },
+        {
+          "name": "density-dense-concurrent",
+          "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-07/build-01/dense-cache-controls/density-dense-concurrent",
+          "binary_sha256": "583d33e2de6a30fda7eb895c8207e7bbd688cd693d491be77a32df443062abc9",
+          "required_markers": [
+            "256 concurrent Native refusals + 256 Reference runs + lease reacquire PASS"
+          ]
+        },
+        {
+          "name": "density-dense-bounds",
+          "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-07/build-01/dense-cache-controls/density-dense-bounds",
+          "binary_sha256": "d63d7b261a7a3f169fdf745c8c86580f1bc510e69f963bbb28cd6f8c11a64114",
+          "required_markers": [
+            "null, misaligned and 2 overflowing arena bases rejected before code execution",
+            "valid run after all rejections PASS",
+            "32 cached hits without sync, simulated PE mismatch forces sync, 4 invalid hit requests refused"
+          ]
+        }
+      ],
+      "physical_execution": false,
+      "linux_boot": false,
+      "performance_claim": false,
+      "default_object_comparison_performed": false
+    }
+  },
+  "cpu_baseline_release_qualified": false,
+  "qualification_scope": "build and named unit controls only",
+  "archive": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-07/build-01/integrated-runtime-arm64-addon.tar.gz",
+  "bytes": 6930204,
+  "sha256": "2c5f56626a4e72546fa68a52ef80add1c6257a48c49a4065f481f3378cc7f36f",
+  "binary_bytes": 602472,
+  "binary_sha256": "ede41b244161d6a98899a4f50af86596c3e03d0306ac6cdead81f9be43ee4cf4",
+  "manifest_sha256": "22bfb00442b2c9f23e60c73e326b66405af2f45b60ee05815ad927e84acb03eb",
+  "skrillex_commit": "073ebcd63f26f1c82c0cc2b7b69019a3310ed28d",
+  "skrillex_tree": "a30ee877a1260f856f3a20c6cfbe0572084a8fba",
+  "exoboot_commit": "88fe317ce0ca18b24fd23c41d4ed6b6f826d2ad3",
+  "exoboot_tree": "de68f4ddf1d247732fe8788ccc8982fd61defae8",
+  "native_source_archive_sha256": "c4e33f0a47824302d2964f69342825d50c8d4ec5356a8b9d5f1c0c7ac2e97ff0",
+  "native_source_mode": "explicit-archive",
+  "physical_execution": false
+}

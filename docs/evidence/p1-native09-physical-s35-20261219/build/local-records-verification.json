@@ -1,0 +1,66 @@
+{
+  "verified": true,
+  "archive_bytes": 158929,
+  "archive_sha256": "cc827f7e05ce1ec9f64b6d899f27822be3f0700fc910306eaf9d8b22ad2a65e5",
+  "member_count": 312,
+  "command_count": 136,
+  "stream_hashes_verified": 272,
+  "preserved_native08_commands": 132,
+  "new_native09_commands": [
+    "build-experimental-amd64-lea-oracle",
+    "build-experimental-lea-address",
+    "experimental-amd64-lea-oracle",
+    "experimental-lea-address"
+  ],
+  "intentional_nonzero_controls": 31,
+  "standalone_controls": {
+    "pf-continuation": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-09/build-01/make/aarch64/x64-pf-continuation",
+      "bytes": 992376,
+      "sha256": "bfea35235d9708160afea4bf848c9fac016f6cf97baaa2158cc21b4cb55d1cd1"
+    },
+    "user-general-protection": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-09/build-01/make/aarch64/x64-user-gp",
+      "bytes": 992648,
+      "sha256": "2b2b1e7e4b628be67b0321f125aa660d02799f76af341bc4d899f0547cbe6b99"
+    },
+    "privileged-general-protection": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-09/build-01/make/aarch64/x64-privileged-gp",
+      "bytes": 992920,
+      "sha256": "ce3f1a7cae9589bfeb711a54faa9f105b78eadabf6e968c88ad01ea7b18752b9"
+    },
+    "user-port-general-protection": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-09/build-01/make/aarch64/x64-user-io",
+      "bytes": 993544,
+      "sha256": "7ca9798ccca5a9c21054e8531b8026e6b63f94923125c54b1e1889580ca4fc97"
+    },
+    "divide-fault": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-09/build-01/make/aarch64/x64-divide-fault",
+      "bytes": 992912,
+      "sha256": "5719875e9e64480780746216506a435b41208e3a8f986115add61cace9fe1dff"
+    },
+    "lea-address": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-09/build-01/make/aarch64/x64-lea-address",
+      "bytes": 1264064,
+      "sha256": "91c6fefbfc2fc255bb0f9c9f52967745a71efa39668ab722e534ec25e4f93c99"
+    },
+    "rep-movs-page": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-09/build-01/make/aarch64/x64-movs-page",
+      "bytes": 1129552,
+      "sha256": "4b535f3cfadbd1131262cf4958095068382fdf8b5b1c35602ab5732283db9838"
+    },
+    "cache-density-dense": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-643a-09/build-01/dense-cache-controls/make/aarch64/cache-density-dense",
+      "bytes": 926288,
+      "sha256": "daecd65a38e4acdcdb7de659ac3e7ed409daf3a4478f0ed498a85885b21afca8"
+    }
+  },
+  "source_pair": {
+    "skrillex_commit": "df4adc4b074d9fbe96ec29cff298e11bec175c58",
+    "skrillex_tree": "c96942e46fef49eeeed87a64275fe843457df393",
+    "builder_commit": "e9e456beee1d167c19909f8da9726dae9f64bbc1",
+    "builder_tree": "a9949e03b333b7437e86527e5e508ffd2e97d098",
+    "builder_sha256": "a60fc1559eab7ac4c9f4c74074bb2ba12a14a38bdb6f03400dbd4ff96cc37630"
+  },
+  "physical_execution": false
+}

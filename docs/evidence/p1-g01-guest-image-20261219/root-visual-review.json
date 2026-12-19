@@ -1,0 +1,23 @@
+{
+  "schema": "g01-root-visual-review-v1",
+  "reviewed_by": "root assistant using view_image",
+  "observed_by_utc": "2026-12-19T17:32:55Z",
+  "guest_image_content_confirmed": true,
+  "physical_panel_observed": false,
+  "photo_available": false,
+  "scope": "Genuine guest image captured on the physical Switch native output path; no optical panel claim",
+  "header": "G01  ORIGINAL X86 LINUX GUEST",
+  "nonce": "35d32ade3c254a2f29d608ff6499a0e7",
+  "phase": "A",
+  "kernel_and_driver_text": "Ubuntu 6.8.0-151-generic / virtio_gpu / fbcon",
+  "raw_width": 720,
+  "raw_height": 1280,
+  "rotation": 90,
+  "pixel_preserving_png": true,
+  "raw_ppm_sha256": "7677f26fb783deb4dac9247f684a0b6612751255e5d941892d826f23dcbe7a80",
+  "png_sha256": "7eea5a521e18e7008d97cbcee0855dfcaa198cde8b23695b387089a1767d2eb0",
+  "captured_frame": 291,
+  "resource": 2,
+  "producer": 291,
+  "consumer": 291
+}

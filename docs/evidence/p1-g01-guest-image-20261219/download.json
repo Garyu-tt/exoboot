@@ -1,0 +1,68 @@
+{
+  "schema": "p1-g01-capture-download-v1",
+  "download_verified": true,
+  "identity": {
+    "runner_pid": 1944,
+    "runner_starttime": 14991244,
+    "start_utc": "2026-12-19T16:18:16Z",
+    "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6"
+  },
+  "files": {
+    "frame.json": {
+      "bytes": 601,
+      "sha256": "26dc3cffb63ef81547722b086e43e3fc53d39d739cb429d80705608f97e00ded"
+    },
+    "frame.ppm": {
+      "bytes": 2764816,
+      "sha256": "7677f26fb783deb4dac9247f684a0b6612751255e5d941892d826f23dcbe7a80"
+    },
+    "host-boot-id.after": {
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    "host-boot-id.before": {
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    "memory-samples.tsv": {
+      "bytes": 9106,
+      "sha256": "999f2bfbcb26d30d699ac5330f40c0d6c0f82c4b8d8135a3aab0b14447cb18cf"
+    },
+    "runner-pid.after": {
+      "bytes": 5,
+      "sha256": "4f27d707fbcf173ae2bb4076d778477eaa5209862a39964331a62741aec40b67"
+    },
+    "runner-pid.before": {
+      "bytes": 5,
+      "sha256": "4f27d707fbcf173ae2bb4076d778477eaa5209862a39964331a62741aec40b67"
+    },
+    "runner-start.stat.after": {
+      "bytes": 251,
+      "sha256": "e09a46d4f86b58eb982d7b628c227b39de9789f38f08cb1b32d59491adf0d904"
+    },
+    "runner-start.stat.before": {
+      "bytes": 251,
+      "sha256": "e09a46d4f86b58eb982d7b628c227b39de9789f38f08cb1b32d59491adf0d904"
+    },
+    "runner.log": {
+      "bytes": 1748918,
+      "sha256": "f7dc98da842363de5a22c160377afbb911f154a81d96b644e13718d397369bfb"
+    },
+    "serial.log": {
+      "bytes": 57146,
+      "sha256": "97e7bffca392ee968faacfa4eab20b8210f0cf78073205cf0e00914289ff7537"
+    },
+    "start.utc.after": {
+      "bytes": 21,
+      "sha256": "c56922474678705dbc52a2aef9d7f57c5315afc8f9fcd74e9103ed4ee7fed54f"
+    },
+    "start.utc.before": {
+      "bytes": 21,
+      "sha256": "c56922474678705dbc52a2aef9d7f57c5315afc8f9fcd74e9103ed4ee7fed54f"
+    }
+  },
+  "log_snapshot_atomic": false,
+  "live_owner_checked_here": false,
+  "guest_content_reviewed": false,
+  "physical_panel_observed": false
+}

@@ -1,0 +1,18 @@
+test_actual_parser_and_early_refusals (__main__.BuilderTests.test_actual_parser_and_early_refusals) ... ok
+test_default_expanded_command_guard (__main__.BuilderTests.test_default_expanded_command_guard) ... ok
+test_flags_match_existing_builder_and_stay_out_of_common (__main__.BuilderTests.test_flags_match_existing_builder_and_stay_out_of_common) ... ok
+test_complete_recorded_audit (__main__.FullAuditTests.test_complete_recorded_audit) ... ok
+test_hidden_linker_and_forced_header_inputs_refused_before_cli (__main__.FullAuditTests.test_hidden_linker_and_forced_header_inputs_refused_before_cli) ... ok
+test_manifest_and_record_provenance_fail_closed (__main__.FullAuditTests.test_manifest_and_record_provenance_fail_closed) ... ok
+test_mutated_input_bytes_fail_closed (__main__.FullAuditTests.test_mutated_input_bytes_fail_closed) ... ok
+test_pre_execution_copy_and_checkout_identity (__main__.FullAuditTests.test_pre_execution_copy_and_checkout_identity) ... ok
+test_counter_schema_numeric_and_partition_refusals (__main__.ProtocolTests.test_counter_schema_numeric_and_partition_refusals) ... ok
+test_exact_native_markers_and_off_on_parity (__main__.ProtocolTests.test_exact_native_markers_and_off_on_parity) ... ok
+test_original_cli_assertions_and_v2 (__main__.ProtocolTests.test_original_cli_assertions_and_v2) ... ok
+test_original_cli_regressions_are_not_hidden (__main__.ProtocolTests.test_original_cli_regressions_are_not_hidden) ... ok
+test_uniform_compiler_macro_sources_and_opaque_inputs (__main__.ProtocolTests.test_uniform_compiler_macro_sources_and_opaque_inputs) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.690s
+
+OK

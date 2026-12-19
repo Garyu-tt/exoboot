@@ -1,0 +1,106 @@
+--- tools/p1/launch_stock_compressed_s34.sh
++++ tools/p1/launch_stock_compressed_s35.sh
+@@ -14 +14 @@
+-D=/run/p0/p1-stock-amd64v1-s34-01
++D=/run/p0/p1-stock-amd64v1-s35-01
+@@ -16 +16 @@
+-S=$D/sample-34
++S=$D/sample-35
+@@ -25,6 +25,8 @@
+-PREVIOUS=/run/p0/p1-stock-amd64v1-s33-01/sample-33
+-PREVIOUS_RUNNER=20200
+-PREVIOUS_STARTTIME=8209942
+-# Observed S33 native04 terminal result, preserved before this candidate.
+-PREVIOUS_STATUS=3
+-PREVIOUS_END=2026-12-18T22:41:42Z
++PREVIOUS=/run/p0/p1-stock-amd64v1-s34-01/sample-34
++PREVIOUS_RUNNER=31202
++PREVIOUS_STARTTIME=8978916
++PREVIOUS_START_UTC=2026-12-18T23:36:13Z
++# S34 is still active. Only the coordinator may pin its observed natural
++# closure after preserving the sample and COW; no guessed outcome is valid.
++PREVIOUS_STATUS=REQUIRES_OBSERVED_S34_RAW_STATUS
++PREVIOUS_END=REQUIRES_OBSERVED_S34_END_UTC
+@@ -42,2 +44,3 @@
+-# Native06 includes PF continuation and final-fault diagnostics. These four
+-# pins bind the completed native06 audit-v3; allocation includes the archive,
++# Native07 adds precise user GP, REP MOVS and the qualified dense two-way
++# cache within the unchanged 8 MiB backend budget. These four pins bind the
++# completed native07 artifact audit; allocation includes the archive,
+@@ -45,4 +48,4 @@
+-RUNTIME_SHA=4c65312c115d0bdb65d4b6386d306d445dd9a66af54786e7682488037737476d
+-MANIFEST_SHA=9bd016b62b760df8e7e7a035e48e91888d6c933617f0c26070929844c80d1437
+-SUMS_SHA=6b5f7cff9587d20fe76fdc5e2c52cc5e79652cd899431445c146330424b1a098
+-TRANSFER_ALLOCATION_BYTES=20217856
++RUNTIME_SHA=ede41b244161d6a98899a4f50af86596c3e03d0306ac6cdead81f9be43ee4cf4
++MANIFEST_SHA=22bfb00442b2c9f23e60c73e326b66405af2f45b60ee05815ad927e84acb03eb
++SUMS_SHA=16d01bb3ef6c40025b6c9f2b18a955f9ca944b3e8215144ab448289639d71578
++TRANSFER_ALLOCATION_BYTES=20377600
+@@ -55 +58 @@
+-die() { printf 'S34_REFUSED %s\n' "$1" >&2; exit "${2:-2}"; }
++die() { printf 'S35_REFUSED %s\n' "$1" >&2; exit "${2:-2}"; }
+@@ -61,0 +65,9 @@
++}
++previous_pins_resolved() {
++    decimal "$PREVIOUS_STATUS" && [ "${#PREVIOUS_STATUS}" -le 3 ] &&
++        [ "$PREVIOUS_STATUS" -le 255 ] &&
++        decimal "$PREVIOUS_STARTTIME" && [ "$PREVIOUS_STARTTIME" -gt 0 ] || return 1
++    case "$PREVIOUS_END" in
++        20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z) ;;
++        *) return 1;;
++    esac
+@@ -94,4 +106,3 @@
+-    # The observed S33 outcome is a required pin, not an assumed owner stop.
+-    decimal "$PREVIOUS_STATUS" && [ "$PREVIOUS_STATUS" -le 255 ] &&
+-        decimal "$PREVIOUS_STARTTIME" && [ "$PREVIOUS_STARTTIME" -gt 0 ] || return 1
+-    case "$PREVIOUS_END" in ????-??-??T??:??:??Z) ;; *) return 1;; esac
++    # The observed S34 outcome and all closed owners are required before any
++    # admission record, sample, COW or detached supervisor may be created.
++    previous_pins_resolved || return 1
+@@ -99,0 +111 @@
++        [ "$(value "$PREVIOUS/start.utc")" = "$PREVIOUS_START_UTC" ] &&
+@@ -106 +118,7 @@
+-        [ ! -e "/proc/$PREVIOUS_RUNNER" ]
++        regular "$PREVIOUS/completion.json" && regular "$PREVIOUS/supervisor.stdout" &&
++        "$B" grep -Fx "S34_COMPLETE raw_status=$PREVIOUS_STATUS" "$PREVIOUS/supervisor.stdout" >/dev/null || return 1
++    for name in runner-pid supervisor-pid memory-observer.pid launcher-pid; do
++        owner=$(value "$PREVIOUS/$name") || return 1
++        decimal "$owner" && [ "${#owner}" -le 10 ] && [ "$owner" -gt 1 ] &&
++            [ ! -e "/proc/$owner" ] || return 1
++    done
+@@ -167 +185 @@
+-    # S34 prestage concerns only the remaining transfer. The base is already
++    # S35 prestage concerns only the remaining transfer. The base is already
+@@ -220,2 +238,2 @@
+-    # First PF-fix comparison retains the retired-instruction clock. The
+-    # available host-monotonic option is deliberately absent from this argv.
++    # Retain S34's retired-instruction clock and original guest argv so the
++    # native07 comparison changes only the qualified runtime and new COW.
+@@ -236,2 +254,4 @@
+-        printf 'S34_PLAN runtime=native06 pins=%s clock_mode=retired wall_seconds=14400 capture=%s capture_reserve_mib=8 transfer_allocation_bytes=%s predecessor_status=%s predecessor_end=%s\n' \
+-            "$planned_pins" "$planned_capture" "$TRANSFER_ALLOCATION_BYTES" "$PREVIOUS_STATUS" "$PREVIOUS_END" >&2
++        planned_predecessor=unresolved
++        if previous_pins_resolved; then planned_predecessor=resolved; fi
++        printf 'S35_PLAN runtime=native07 pins=%s clock_mode=retired wall_seconds=14400 capture=%s capture_reserve_mib=8 transfer_allocation_bytes=%s predecessor_pins=%s predecessor_status=%s predecessor_end=%s\n' \
++            "$planned_pins" "$planned_capture" "$TRANSFER_ALLOCATION_BYTES" "$planned_predecessor" "$PREVIOUS_STATUS" "$PREVIOUS_END" >&2
+@@ -282 +302 @@
+-    printf '{"schema":"p1-s34-completion-v1","runner_raw_status":%s,"guest_acceptance_claimed":false,"kde_claimed":false,"frame_evidence":"raw native-presenter producer/consumer lines in runner.log"}\n' "$raw_status" > "$S/completion.json"
++    printf '{"schema":"p1-s35-completion-v1","runner_raw_status":%s,"guest_acceptance_claimed":false,"kde_claimed":false,"frame_evidence":"raw native-presenter producer/consumer lines in runner.log"}\n' "$raw_status" > "$S/completion.json"
+@@ -286 +306 @@
+-    printf 'S34_COMPLETE raw_status=%s\n' "$raw_status"
++    printf 'S35_COMPLETE raw_status=%s\n' "$raw_status"
+@@ -297 +317,2 @@
+-runtime_pins_resolved || die native06_pins_unresolved
++runtime_pins_resolved || die native07_pins_unresolved
++previous_pins_resolved || die s34_outcome_unresolved
+@@ -324,2 +345,2 @@
+-    printf 'raw_status=%s end_utc=%s runner_pid=%s runner_starttime=%s disposition=observed_closed_predecessor\n' \
+-        "$PREVIOUS_STATUS" "$PREVIOUS_END" "$PREVIOUS_RUNNER" "$PREVIOUS_STARTTIME" > "$S/previous-sample-admission"
++    printf 'raw_status=%s end_utc=%s runner_pid=%s runner_starttime=%s start_utc=%s disposition=observed_closed_predecessor\n' \
++        "$PREVIOUS_STATUS" "$PREVIOUS_END" "$PREVIOUS_RUNNER" "$PREVIOUS_STARTTIME" "$PREVIOUS_START_UTC" > "$S/previous-sample-admission"
+@@ -335 +356 @@
+-    printf 'S34_DETACHED launcher_pid=%s sample=%s guest_acceptance_claimed=false\n' "$(value "$S/launcher-pid")" "$S"
++    printf 'S35_DETACHED launcher_pid=%s sample=%s guest_acceptance_claimed=false\n' "$(value "$S/launcher-pid")" "$S"
+@@ -355 +376 @@
+-    "$B" mount -t tmpfs -o size=128m,mode=0700,nodev,nosuid,noexec p1-s34-cow "$COW_MOUNT" || die cow_mount
++    "$B" mount -t tmpfs -o size=128m,mode=0700,nodev,nosuid,noexec p1-s35-cow "$COW_MOUNT" || die cow_mount

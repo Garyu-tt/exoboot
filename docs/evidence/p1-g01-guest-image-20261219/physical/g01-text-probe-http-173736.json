@@ -1,0 +1,6 @@
+{
+  "utc": "2026-12-19T17:37:36.138987+00:00",
+  "bytes": 57719,
+  "sha256": "a33078126819d5231b991aab992ce63c91d7de5ded6d4fbf20ab127a09e27996",
+  "tail": "/p1/gpu-modules/virtio-gpu.ko: OK\r\nG01_GUEST_MARKER_BEGIN nonce=35d32ade3c254a2f29d608ff6499a0e7 phase=A\r\nG01_GUEST_FRAMEBUFFER virtual_size=1280,720 bits_per_pixel=32\r\nG01_GUEST_MARKER_WRITTEN nonce=35d32ade3c254a2f29d608ff6499a0e7 phase=A active=tty1 frame_claimed=false physical_panel_claimed=false\r\nskrillex-stock-gpu# \u001b[6nif [ -c /dev/ttyS0 ] && [ -c /dev/tty1 ] && [ \"$(/bin/busybo\r\r\nx cat /sys/class/tty/tty0/active)\" = tty1 ]; then\r\n> PS1='G01-VT-SERIAL# ' ENV= HISTFILE= /bin/busybox sh -iv </dev/ttyS0 2>&1 | /b\r\r\nin/busybox tee /dev/tty1\r\n> printf 'G01_VT_SHELL_RETURNED pipeline_status=%s\\n' \"$?\"\r\n> else\r\n> printf 'G01_VT_SHELL_REFUSED tty_not_ready\\n'\r\n> fi\r\nG01-VT-SERIAL# \u001b[6n/bin/busybox uname -srm; /bin/busybox id; /bin/busybox tty\r\n/bin/busybox uname -srm; /bin/busybox id; /bin/busybox tty\r\nLinux 6.8.0-151-generic x86_64\r\nuid=0(root) gid=0(root)\r\n/dev/ttyS0\r\nG01-VT-SERIAL# \u001b[6n"
+}

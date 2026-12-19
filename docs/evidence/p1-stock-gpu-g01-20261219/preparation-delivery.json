@@ -1,0 +1,85 @@
+{
+  "schema": "p1-g01-preparation-delivery-v1",
+  "status": "PREPARED_REVIEWED_NOT_EXECUTED_BY_AUTHOR",
+  "files": {
+    "launch_stock_gpu_g01.sh": {
+      "bytes": 19621,
+      "sha256": "83c808b93a75a8ebe2cdd9ae1ce86b764c16a6ff9da4aad9774adbc13bd9f5cb"
+    },
+    "s35-preservation.json": {
+      "bytes": 11800,
+      "sha256": "cafd381af17645208a441e55c3a54db846bb988d1c6c49420f2d5797d279c16a"
+    },
+    "focused-checks.json": {
+      "bytes": 3370,
+      "sha256": "233e86f4251c480fcd3b43ff0c3616dca5e448eccee658c2cefd15ab05f6351b"
+    },
+    "check_g01_preparation.py": {
+      "bytes": 6118,
+      "sha256": "c515290050f1d49c6aa6c5a22f8f20af394cf73ef96f34d18f55bfe246a8cd57"
+    },
+    "independent-review.json": {
+      "bytes": 7319,
+      "sha256": "e4a35fa602c5012d3b4633ad3e0e4b68e97d42529f9566db0fb1e4231d86189d"
+    },
+    "independent-offline-checks.json": {
+      "bytes": 733,
+      "sha256": "becca7b23ef39de80b74f99e4f3330070cee24ef0dbe2751f33c6deb98ec1ac9"
+    },
+    "existing-artifact-verification.json": {
+      "bytes": 7636,
+      "sha256": "7700a7f5423e3eea069549b9d8bfff028391748cc4b6c3efb690d9a7faa8fe10"
+    },
+    "guest-tty1-marker.sh": {
+      "bytes": 2523,
+      "sha256": "227d19ea4c6a1c912fc4ac3efa66986344da945fd12ed0c19588028e36ba89da"
+    },
+    "FIRST-PIXEL-PLAN.md": {
+      "bytes": 8326,
+      "sha256": "7a984bb7a6b22428b3b1b21135491582a87cec034755b1df1f0f328151f337d0"
+    }
+  },
+  "focused_checks": 47,
+  "independent_launcher_review": "PASS_PREPARATION_REVIEW",
+  "original_initramfs_entries_verified": 532,
+  "guest_marker": {
+    "syntax": "PASS",
+    "source_pins_against_original_image": "PASS",
+    "invalid_nonce_phase_before_commands": 3,
+    "positive_body_executed": false,
+    "external_preconditions": [
+      "Fresh root-observed exact live G01 owner/boot/starttime",
+      "New G01 P1GPU-END and actual serial prompt",
+      "Empty pending serial input queue"
+    ],
+    "destination": "guest /dev/tty1",
+    "stock_action": "chvt 1, verify active VT, printf ANSI nonce/banner",
+    "persistent_guest_files_written": false,
+    "phase_A": "green",
+    "phase_B": "blue",
+    "nonce": "caller-supplied fresh32 lowercase hex, preserve exact injection bytes"
+  },
+  "graphical_successor": "Assigned by root to recover_s35_plan; concrete original kernel/config/package/QEMU paths and no-autoload-overclaim caveat handed over. No G01 launcher change.",
+  "claims": {
+    "physical_execution_by_author": false,
+    "remote_calls_by_author": false,
+    "guest_execution_by_author": false,
+    "g01_started_claimed_here": false,
+    "first_pixel_accepted": false,
+    "physical_panel_accepted": false,
+    "kde_accepted": false,
+    "guest_3d_acceleration_accepted": false
+  },
+  "acceptance": [
+    "Actual same-run guest DRM/fbcon and nonce/phase receipt",
+    "Nonzero resource, advancing resource frames and corresponding producer/consumer presentation",
+    "Original one-shot PPM/JSON plus hashes/frame/resource/actual-content review",
+    "Independent real physical panel photo/observation matching guest content"
+  ],
+  "limitations": [
+    "Readiness/marker prepared only; the launcher alone does not inject guest input or signal capture.",
+    "Records reserve is accounting, not an enforced log size; root should observe actual frame/log growth during bounded run.",
+    "Only root owns physical execution/closure/inspection.",
+    "Full Ubuntu graphical-session successor is distinct from existing Alpine driver fixture."
+  ]
+}

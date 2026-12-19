@@ -1,0 +1,16 @@
+{
+  "schema": "p1-s35-verifier-preparation-v1",
+  "verifier_bytes": 13200,
+  "verifier_sha256": "841e8c162571923a5e0579a9915ddc06fabdf2f828c90929bc5a2f2e8874bd19",
+  "original_s34_verifier_unchanged": true,
+  "raw_status": null,
+  "end_utc": null,
+  "closure_observed": false,
+  "target_archive_execution": false,
+  "network_used": false,
+  "independent_review": {
+    "agent": "/root/recover_native09_build",
+    "result": "PASS",
+    "scope": "Local source review of exact verifier vs launcher/exporter, owner stat/session indices, native09 seals and recorded COW guards; bounded extractor AST unchanged from S34. No test execution or remote operations by reviewer."
+  }
+}

@@ -28,9 +28,16 @@ parser.add_argument('--compressed-original-sha256',
 parser.add_argument('--package',action='store_true',help='create final addon only after all gates pass')
 parser.add_argument('--cpu-profile',choices=('conservative','experimental-amd64-v1'),default='conservative',
  help='explicit incomplete-ISA fault-finding profile; never a release capability claim')
-parser.add_argument('--native-cache',choices=('direct','two-way'),default='direct',
- help='fixed 128-slot/8 MiB translation arena; selected path is freshly qualified')
+parser.add_argument('--native-cache',choices=('direct','two-way','dense-two-way'),default='direct',
+ help='explicit cache profile in the same 8 MiB arena; dense-two-way requires fresh density controls')
+parser.add_argument('--fixed-cache-diagnostics',action='store_true',
+ help='opt-in version 2 dense-cache counters; requires experimental-amd64-v1 and dense-two-way')
 args=parser.parse_args()
+if args.fixed_cache_diagnostics and (args.cpu_profile!='experimental-amd64-v1' or args.native_cache!='dense-two-way'):
+ parser.error('--fixed-cache-diagnostics requires experimental-amd64-v1 and dense-two-way')
+diagnostics=None
+if args.fixed_cache_diagnostics:
+ import fixed_cache_diagnostics as fixed_diagnostics
 if bool(args.native_source_archive)!=bool(args.native_source_sha256):
  parser.error('--native-source-archive and --native-source-sha256 must be supplied together')
 if args.native_source_sha256 and (len(args.native_source_sha256)!=64 or
@@ -97,10 +104,188 @@ def qualify_full_profile_gate(name,binary_name,markers):
  return {'name':name,'binary':str(binary),'binary_sha256':file_sha(binary),
   'required_markers':[marker.decode('ascii') for marker in markers],
   'cpu_flags':cpu_flags,'numeric_libraries':[str(p) for p in cpu_libraries]}
+def qualify_amd64_divide_oracle():
+ # This is a real host ISA oracle, separate from translated AArch64 execution.
+ # Require fresh host libraries; the ARM archives cannot satisfy this gate.
+ if os.uname().machine!='x86_64':
+  raise RuntimeError('experimental divide oracle requires a native AMD64 host')
+ host=O/'host-divide-controls';host.mkdir(exist_ok=False)
+ libraries=[host/'libskrillex-x87-softfloat.a',host/'libskrillex-softfloat.a']
+ binary=host/'x64-divide-fault'
+ host_common=['make','-j2','BUILD_DIR='+str(host),'CC=/usr/bin/cc','CXX=/usr/bin/c++',
+  'AR=/usr/bin/ar','CFLAGS=-O2','CXXFLAGS=-O2','CPPFLAGS=-Iinclude -UNDEBUG '+' '.join(cpu_flags)]
+ run('build-experimental-amd64-divide-libraries',host_common+libraries,timeout=360)
+ run('build-experimental-amd64-divide-oracle',host_common+[
+  'LDFLAGS='+' '.join(str(p) for p in libraries),binary],timeout=360)
+ actual=run('experimental-amd64-divide-oracle',[binary],timeout=120)
+ markers=[b'Native AMD64 DIV/IDIV oracle: cases=80 faults=56 vector=0 error=0 preserved operands PASS',
+  b'DIV/IDIV #DE mode=0 cases=552: CPL0/CPL3 TSS IRET, precise frame, unchanged operands, PF priority PASS']
+ if any(actual.stdout.splitlines().count(marker)!=1 for marker in markers):
+  raise RuntimeError('experimental divide gate must pass the exact native AMD64 oracle and reference markers once')
+ return {'name':'amd64-divide-oracle','runner_mode':'host-amd64-oracle-and-reference',
+  'binary':str(binary),'binary_sha256':file_sha(binary),
+  'required_markers':[marker.decode('ascii') for marker in markers],
+  'cpu_flags':cpu_flags,'numeric_libraries':[str(p) for p in libraries]}
+def qualify_amd64_lea_oracle(divide_gate):
+ # Reuse only the fresh native libraries just qualified by the host divide gate.
+ host=O/'host-divide-controls'
+ libraries=[host/'libskrillex-x87-softfloat.a',host/'libskrillex-softfloat.a']
+ if (os.uname().machine!='x86_64' or divide_gate.get('name')!='amd64-divide-oracle' or
+     divide_gate.get('cpu_flags')!=cpu_flags or
+     divide_gate.get('numeric_libraries')!=[str(p) for p in libraries]):
+  raise RuntimeError('LEA oracle requires the matching fresh native AMD64 library gate')
+ binary=host/'x64-lea-address'
+ if binary.exists():raise RuntimeError('LEA host control already exists')
+ library_hashes={str(p):file_sha(p) for p in libraries}
+ run('build-experimental-amd64-lea-oracle',['make','-j2','BUILD_DIR='+str(host),
+  'CC=/usr/bin/cc','CXX=/usr/bin/c++','AR=/usr/bin/ar','CFLAGS=-O2','CXXFLAGS=-O2',
+  'CPPFLAGS=-Iinclude -UNDEBUG '+' '.join(cpu_flags),
+  'LDFLAGS='+' '.join(str(p) for p in libraries),binary],timeout=360)
+ actual=run('experimental-amd64-lea-oracle',[binary],timeout=120)
+ markers=[b'LEA address32/64 mode=0 cases=2361 fetch=45: widths16/32/64, aliases, REX/SIB/EIP, ignored segments, no memory effects PASS',
+  b'LEA native AMD64 oracle cases=2361 refusal/length controls=7 PASS']
+ if any(actual.stdout.splitlines().count(marker)!=1 for marker in markers):
+  raise RuntimeError('LEA gate must pass the exact native AMD64 oracle and reference markers once')
+ if library_hashes!={str(p):file_sha(p) for p in libraries}:
+  raise RuntimeError('LEA host libraries changed during qualification')
+ return {'name':'amd64-lea-oracle','runner_mode':'host-amd64-oracle-and-reference',
+  'binary':str(binary),'binary_sha256':file_sha(binary),
+  'required_markers':[marker.decode('ascii') for marker in markers],
+  'cpu_flags':cpu_flags,'numeric_libraries':[str(p) for p in libraries],
+  'numeric_library_sha256':library_hashes}
+def native_cache_profile(profile):
+ if profile not in ('direct','two-way','dense-two-way'):
+  raise ValueError('unknown native cache profile: '+profile)
+ identity={'profile':profile,'flags':[] if profile=='direct' else ['-DSKR_X64_FIXED_CACHE_2WAY=1'],
+  'slots':128,'arena_bytes':8*1024*1024,'slot_bytes':64*1024}
+ if profile=='dense-two-way':
+  identity.update(flags=identity['flags']+['-DSKR_X64_FIXED_CACHE_DENSE=1'],
+   slots=1536,slot_bytes=4096,sets=768,code_bytes=6291456,
+   overflow_offset=6291456,overflow_bytes=65536,overflow_cached=False,
+   metadata_offset=6356992,metadata_entry_bytes=1096,metadata_bytes=1683456,
+   victim_offset=8040448,victim_bytes=768,total_bytes=8041216,unused_bytes=347392)
+ return identity
+def require_cache_markers(name,stdout,markers):
+ lines=stdout.splitlines()
+ if any(lines.count(marker)!=1 for marker in markers):
+  raise RuntimeError(name+' must pass every exact cache marker once')
+def require_density_records(geometry,stdout):
+ records=[json.loads(line) for line in stdout.splitlines() if line.startswith(b'{')]
+ selected={}
+ for key in ('native_all_slots','native_overflow'):
+  matches=[record for record in records if key in record]
+  if len(matches)!=1 or matches[0][key]!=geometry:
+   raise RuntimeError('density '+geometry+' missing or duplicated '+key)
+  selected[key]=matches[0]
+ slots=1536 if geometry=='dense' else 128
+ expected={'slots':slots,'hits':2*slots,'emitter_calls':slots,'syncs':slots}
+ if any(selected['native_all_slots'].get(key)!=value for key,value in expected.items()):
+  raise RuntimeError('density '+geometry+' did not execute all native slots')
+ expected={'retired':113,'blocks':8,'hits':0 if geometry=='dense' else 7,
+  'emitter_calls':16 if geometry=='dense' else 1,'syncs':8 if geometry=='dense' else 1}
+ overflow=selected['native_overflow']
+ if (any(overflow.get(key)!=value for key,value in expected.items()) or
+     type(overflow.get('code_bytes')) is not int or not 4096<overflow['code_bytes']<=65536):
+  raise RuntimeError('density '+geometry+' did not qualify native overflow')
+ return selected
+def qualify_dense_cache(identity):
+ if identity!=native_cache_profile('dense-two-way'):
+  raise ValueError('dense qualification requires the exact selected geometry')
+ # A fresh output subtree and source-owned targets prevent reuse of old gates.
+ # The separate source qualification owns comparison with a before-change
+ # checkout; comparing this source with itself would not prove that property.
+ directory=O/'dense-cache-controls';directory.mkdir(exist_ok=False)
+ build=directory/'make';arm=build/'aarch64'
+ profile_flags=cpu_flags or ['-DSKR_DIAGNOSTIC_TRACK_OS_XMM']
+ arm_flags=['-mcpu=cortex-a57','-mno-outline-atomics','-mgeneral-regs-only',
+  '-mstrict-align','-ffreestanding','-fno-builtin']
+ flags=['-Iinclude','-Isource','-O2','-std=c11','-Wall','-Wextra','-Werror','-Wpedantic',
+  '-D_GNU_SOURCE','-include','tests/x64_native_fixed_cache_config.h',
+  '-DSKR_X64_FIXED_CACHE_2WAY=1','-DSKR_X64_SYSTEM_CANONICAL_PAIR','-UNDEBUG',
+  '-ffunction-sections','-fdata-sections',*arm_flags,*profile_flags,'-static','-pthread','-Wl,--gc-sections']
+ # Check every recorded offset/size against this checkout's actual C layout,
+ # including sizeof(entry); the human-readable layout marker alone gives only
+ # a total and cannot establish the location of metadata or replacement bytes.
+ checks={'arena_bytes':'SKR_NATIVE_CODE_BARE_METAL_BYTES','slots':'SKR_X64_FIXED_CACHE_SLOTS',
+  'slot_bytes':'SKR_X64_FIXED_CACHE_SLOT_BYTES','sets':'SKR_X64_FIXED_CACHE_SETS',
+  'code_bytes':'SKR_X64_DENSE_CODE_BYTES','overflow_offset':'SKR_X64_DENSE_OVERFLOW_OFFSET',
+  'overflow_bytes':'SKR_X64_DENSE_OVERFLOW_BYTES','metadata_offset':'SKR_X64_DENSE_METADATA_OFFSET',
+  'metadata_entry_bytes':'sizeof(SkrX64FixedCacheEntry)','metadata_bytes':'SKR_X64_DENSE_METADATA_BYTES',
+  'victim_offset':'SKR_X64_DENSE_VICTIM_OFFSET','victim_bytes':'SKR_X64_FIXED_CACHE_SETS',
+  'total_bytes':'SKR_X64_DENSE_TOTAL_BYTES',
+  'unused_bytes':'SKR_NATIVE_CODE_BARE_METAL_BYTES - SKR_X64_DENSE_TOTAL_BYTES'}
+ layout=directory/'layout-identity.c';layout_object=directory/'layout-identity.o'
+ layout.write_text('#include "x64_native_fixed_cache_dense.h"\n'+''.join(
+  '_Static_assert(('+expression+') == '+str(identity[key])+', "'+key+'");\n'
+  for key,expression in checks.items()))
+ run('build-native-cache-density-identity',[CC,*flags,'-DSKR_X64_FIXED_CACHE_DENSE=1',
+  '-c',layout,'-o',layout_object],timeout=60)
+ binaries=[arm/('cache-density-'+suffix) for suffix in
+  ('layout-wide','layout-dense','wide','dense')]
+ run('build-native-cache-density',common+['BUILD_DIR='+str(build),
+  'CPPFLAGS=-Iinclude -UNDEBUG','CFLAGS=-O2 '+' '.join(arm_flags),
+  'STOCK_CPU_INIT_PROBE_FLAGS='+' '.join(profile_flags),*binaries],timeout=360)
+ controls=[]
+ def execute(name,binary,markers,geometry=None):
+  actual=run('native-cache-'+name,['qemu-aarch64','-cpu','cortex-a57',binary],timeout=60)
+  require_cache_markers(name,actual.stdout,markers)
+  item={'name':name,'binary':str(binary),'binary_sha256':file_sha(binary),
+   'required_markers':[marker.decode('ascii') for marker in markers]}
+  if geometry:item['native_records']=require_density_records(geometry,actual.stdout)
+  controls.append(item)
+ execute('density-layout-wide',binaries[0],[b'Fixed cache wide layout: 128 x 65536, unchanged 8 MiB: PASS',
+  b'Fixed cache density host model wide: emitted-byte identity and capacity: PASS'])
+ execute('density-layout-dense',binaries[1],
+  [('Fixed cache dense layout: %d bytes total, %d x %d, %d overflow, disjoint bounds: PASS'%
+   (identity['total_bytes'],identity['slots'],identity['slot_bytes'],identity['overflow_bytes'])).encode('ascii'),
+   b'Fixed cache density host model dense: emitted-byte identity and capacity: PASS'])
+ for geometry,binary in zip(('wide','dense'),binaries[2:]):
+  execute('density-'+geometry,binary,[
+   ('Fixed cache density session '+geometry+': ownership, invalid bases, reset, caller field mutation: PASS').encode('ascii'),
+   ('Fixed cache density native '+geometry+': capacity, overflow, sessions, reference equivalence: PASS').encode('ascii')],geometry)
+ libraries=[arm/'libskrillex-x87-softfloat.a',arm/'libskrillex-softfloat.a']
+ legacy=[('regression',[b'self-modifying immediate PASS']),
+  ('prefix',[b'Fixed native cache prefix revalidation PASS',
+   b'Prefix: warm executable PTE alias revalidates ADD-to-AND A-bit mutation PASS']),
+  ('concurrent',[b'256 concurrent Native refusals + 256 Reference runs + lease reacquire PASS']),
+  ('bounds',[b'null, misaligned and 2 overflowing arena bases rejected before code execution',
+   b'valid run after all rejections PASS',
+   b'32 cached hits without sync, simulated PE mismatch forces sync, 4 invalid hit requests refused'])]
+ for geometry in ('wide','dense'):
+  define=['-DSKR_X64_FIXED_CACHE_DENSE=1'] if geometry=='dense' else []
+  for case,markers in legacy:
+   name='density-'+geometry+'-'+case;binary=directory/name
+   extra=[] if case=='bounds' else ['tests/x64_native_fixed_cache_arena.c']
+   if case=='prefix':extra.append('-Wl,--wrap=skr_machine_ram_span')
+   run('build-native-cache-'+name,[CC,*flags,*define,
+    'tests/x64_native_fixed_cache_'+case+'.c',*extra,*prefix_sources,*libraries,'-o',binary],timeout=180)
+   execute(name,binary,markers)
+ return {'scope':'fresh AArch64 generated-code and layout controls under qemu-aarch64',
+  'source_commit':COMMIT,'source_tree':TREE,'cpu_flags':profile_flags,'arm_flags':arm_flags,
+  'layout_identity':{'source_sha256':file_sha(layout),'object_sha256':file_sha(layout_object),
+   'checked_fields':list(checks)},
+  'numeric_libraries':[{'path':str(path),'sha256':file_sha(path)} for path in libraries],
+  'controls':controls,'physical_execution':False,'linux_boot':False,'performance_claim':False,
+  'default_object_comparison_performed':False}
 def write_qemu_wrapper(path,argv):
  path.write_text('#!/bin/sh\nexec '+shlex.join([str(part) for part in argv])+' "$@"\n')
  path.chmod(0o700)
  return path
+def guard_default_fixed_cache(stdout):
+ # A false option must also reject externally injected #ifdef definitions,
+ # response/preprocessed inputs and unknown forced headers in the real recipe.
+ seen=0
+ for line in stdout.decode('utf-8').replace('\\\n',' ').splitlines():
+  words=shlex.split(line)
+  if not words or words[0]!=str(CC):continue
+  seen+=1
+  if any('SKR_DIAGNOSTIC_FIXED_CACHE' in word or word.startswith(('@','-Wp,','-imacros','-specs','--specs')) or
+         word.endswith(('.i','.ii','.gch')) for word in words):
+   raise RuntimeError('default runtime must not acquire the diagnostic ABI through compiler inputs')
+  for index,word in enumerate(words):
+   if word.startswith('-include') and (word!='-include' or index+1==len(words) or words[index+1]!='tests/x64_native_fixed_cache_config.h'):
+    raise RuntimeError('default runtime received an unknown forced include')
+ if seen!=1:raise RuntimeError('default runtime requires one fresh expanded compiler command')
 for folder,digest in [(E/'runtime','291a18b933acdbf02c42d598e1116c8f2f7517a5ea991c2b887efe6048850c9d'),(V/'runtime','b3a19ac28524ccdde20dd3fbfa3cc38fdc159139179967923ae0306074ba1f87'),(N/'runtime','4a36afbdaf83a83a0b36783b3e626707eaf26a63aa6e5770f8824a5be01e9057')]:
  m=folder/'MANIFEST.json';assert sha(m.read_bytes())==digest
  for item in json.loads(m.read_text())['files']:assert sha((folder/item['path']).read_bytes())==item['sha256']
@@ -158,9 +343,8 @@ common=['make','-j2','BUILD_DIR='+str(M),'CROSS_CC='+str(CC),'CROSS_CXX='+str(CX
 run('compiler-identity',[CC,'--version'])
 run('cxx-compiler-identity',[CXX,'--version'])
 cpu_flags=[];cpu_libraries=[];continuation_gates=[]
-cache_flags=['-DSKR_X64_FIXED_CACHE_2WAY=1'] if args.native_cache=='two-way' else []
-cache_identity={'profile':args.native_cache,'flags':cache_flags,'slots':128,
- 'arena_bytes':8*1024*1024,'slot_bytes':64*1024}
+cache_identity=native_cache_profile(args.native_cache)
+cache_flags=cache_identity['flags']
 if args.cpu_profile=='experimental-amd64-v1':
  run('verify-original-stock-cpu-init',[sys.executable,'-B',S/'docs/evidence/p1-stock-loader-cpu-init-20261218/verify_fixture.py'],timeout=30)
  cpu_flags=['-DSKR_DIAGNOSTIC_TRACK_OS_XMM','-DSKR_DIAGNOSTIC_X87_SOFTFLOAT',
@@ -206,6 +390,25 @@ if args.cpu_profile=='experimental-amd64-v1':
   ('pf-continuation','x64-pf-continuation',[
    b'Page-fault continuation reference: recovery and precise retry guards PASS',
    b'Page-fault continuation native: recovery and precise retry guards PASS']),
+  ('user-general-protection','x64-user-gp',[
+   b'CPL3 CLI/STI/HLT reference: precise #GP recovery, atomic refusal, fetch priority PASS',
+   b'CPL3 CLI/STI/HLT native: precise #GP recovery, atomic refusal, fetch priority PASS']),
+  ('privileged-general-protection','x64-privileged-gp',[
+   b'CPL3 privileged reference: MOV CR/INVLPG #GP recovery, MSR controls, atomic refusal, fetch priority PASS',
+   b'CPL3 privileged native: MOV CR/INVLPG #GP recovery, MSR controls, atomic refusal, fetch priority PASS']),
+  ('user-port-general-protection','x64-user-io',[
+   b'IN/OUT diagnostic absent-map #GP mode=0 cases=228: precise IRET, no user port effects, present-map refusal, fetch priority, CPL0 PASS',
+   b'IN/OUT diagnostic absent-map #GP mode=1 cases=228: precise IRET, no user port effects, present-map refusal, fetch priority, CPL0 PASS']),
+  ('divide-fault','x64-divide-fault',[
+   b'DIV/IDIV #DE mode=0 cases=552: CPL0/CPL3 TSS IRET, precise frame, unchanged operands, PF priority PASS',
+   b'DIV/IDIV #DE mode=1 cases=552: CPL0/CPL3 TSS IRET, precise frame, unchanged operands, PF priority PASS']),
+  ('lea-address','x64-lea-address',[
+   b'LEA address32/64 mode=0 cases=2361 fetch=45: widths16/32/64, aliases, REX/SIB/EIP, ignored segments, no memory effects PASS',
+   b'LEA address32/64 mode=1 cases=2361 fetch=45: widths16/32/64, aliases, REX/SIB/EIP, ignored segments, no memory effects PASS',
+   b'LEA refusal/length controls=7 PASS; native AMD64 oracle unavailable on this host']),
+  ('rep-movs-page','x64-movs-page',[
+   b'MOVS page semantics: mode=0 checkpoints=1082 native=0 digest=ab80888ce08fb07c PASS',
+   b'MOVS page semantics: mode=1 checkpoints=1082 native=0 digest=ab80888ce08fb07c PASS']),
   ('sse-address','x64-sse-address',[
    b'SSE address faults: native=0 atomic=2800 recovery=120 priority=160 PASS']),
   ('tsc-clock','x64-tsc-clock',[
@@ -220,6 +423,9 @@ if args.cpu_profile=='experimental-amd64-v1':
   ('code-fingerprint','linux-replay-code-fingerprint',[
    b'Code fingerprint: original ELF bytes, bounded executable window, no MMIO/A-D/state changes PASS'])]:
   continuation_gates.append(qualify_full_profile_gate(name,binary_name,markers))
+ divide_gate=qualify_amd64_divide_oracle()
+ continuation_gates.append(divide_gate)
+ continuation_gates.append(qualify_amd64_lea_oracle(divide_gate))
  clock_fixture=M/'aarch64/linux-replay-host-clock-test'
  run('build-experimental-host-clock-cli',common+['CPPFLAGS=-Iinclude -UNDEBUG '+' '.join(cpu_flags),
   'LDFLAGS='+' '.join(str(p) for p in cpu_libraries),clock_fixture],timeout=360)
@@ -237,6 +443,10 @@ prefix=M/'native-cache-prefix'
 prefix_sources=['source/usir.c','source/block_cache.c','source/x64_lift.c','source/x64_run.c',
  'source/machine.c','source/x64_mmu.c','source/x64_lapic.c','source/x64_interrupt.c',
  'source/x64_syscall.c','source/x64_cpuid.c','source/aarch64_emit.c','source/native_code.c']
+if args.native_cache=='dense-two-way':
+ cache_identity['qualification']=qualify_dense_cache(cache_identity)
+if args.fixed_cache_diagnostics:
+ diagnostics=fixed_diagnostics.build_controls(run,O,S,CC,cpu_flags,cpu_libraries,prefix_sources)
 run('build-native-cache-prefix',[CC,'-Iinclude','-Isource','-O2','-std=c11',
  '-Wall','-Wextra','-Werror','-Wpedantic','-mcpu=cortex-a57','-mno-outline-atomics',
  '-mgeneral-regs-only','-mstrict-align','-D_GNU_SOURCE','-include',
@@ -304,15 +514,25 @@ makefile=O/'integrated.mk'
 makefile.write_text('''$(BUILD_DIR)/aarch64/linux_direct16: tools/linux/replay.c tools/linux/replay_budget.h tools/linux/replay_clock.h tools/linux/replay_fault_report.h $(REPLAY_PLATFORM) $(REPLAY_NET) $(REPLAY_GPU) $(REPLAY_INPUT) $(REPLAY_KERNEL_ZSTD) $(REPLAY_COMPRESSED_BLOCK) $(X64_TEST) $(LD16_FIXED) $(HEADERS) | $(BUILD_DIR)/aarch64
 \t$(CROSS_CC) $(CPPFLAGS) $(REPLAY_CPU_FLAGS) $(SLIRP_CFLAGS) $(VIRGL_CPPFLAGS) $(LIBEVDEV_CFLAGS) $(ZSTD_CFLAGS) $(CFLAGS) $(PEDANTIC) $(LD16_NATIVE_FLAGS) -DSKR_REPLAY_NET_USER -DSKR_REPLAY_GPU_VIRGL -DSKR_REPLAY_INPUT_EVDEV -DSKR_REPLAY_KERNEL_ZSTD -DSKR_REPLAY_HOST_OUTPUT $(filter-out tools/linux/replay_net.c,$(filter %.c,$^)) $(NATIVE_OBJECTS) $(REPLAY_CPU_LIBS) $(LDFLAGS) -pthread -Wl,--gc-sections $(SLIRP_LIBS) $(VIRGL_LDLIBS) $(LIBEVDEV_LIBS) $(ZSTD_LIBS) -o "$@"
 ''')
-run('build-integrated-runtime',common+['-f','Makefile','-f',makefile,
- 'REPLAY_CPU_FLAGS='+' '.join(cpu_flags+cache_flags),'REPLAY_CPU_LIBS='+' '.join(str(p) for p in cpu_libraries),
+diagnostic_flags=[fixed_diagnostics.FLAG] if args.fixed_cache_diagnostics else []
+integrated_compile=run('build-integrated-runtime',common+['-f','Makefile','-f',makefile,
+ 'REPLAY_CPU_FLAGS='+' '.join(cpu_flags+cache_flags+diagnostic_flags),'REPLAY_CPU_LIBS='+' '.join(str(p) for p in cpu_libraries),
  'NATIVE_OBJECTS='+' '.join(str(p) for p in objects),M/'aarch64/linux_direct16'],timeout=360)
+if args.fixed_cache_diagnostics:
+ fixed_diagnostics.compile_abi(fixed_diagnostics.expanded_compile(integrated_compile.stdout,CC,M/'aarch64/linux_direct16'),
+  True,fixed_diagnostics.ABI_SOURCES,S)
+else:guard_default_fixed_cache(integrated_compile.stdout)
 runtime=O/'runtime';(runtime/'bin').mkdir(parents=True);(runtime/'lib').mkdir()
 binary=runtime/'bin/linux_direct16';shutil.copyfile(M/'aarch64/linux_direct16',binary);binary.chmod(0o755)
 for item in deps['net_libraries']:
  original=Path(item['path']);target=runtime/'lib'/original.name;shutil.copyfile(original,target)
  (runtime/'lib'/item['soname']).symlink_to(target.name)
 qemu=['qemu-aarch64','-cpu','cortex-a57',E/'runtime/lib/ld-linux-aarch64.so.1','--inhibit-cache','--library-path',str(runtime/'lib')+':'+str(V/'runtime/lib')+':'+str(E/'runtime/lib')]
+if args.fixed_cache_diagnostics:
+ diagnostics['provenance']=fixed_diagnostics.provenance(O,S,CC,commands,binary,
+  cpu_libraries+[netlib/'libslirp.so.0',*virgllibs[:4],evdev,Z/'lib/libzstd.a'],
+  objects,xmanifest,native_digest,libpaths)
+ fixed_diagnostics.audit_compile_inputs(O,S,diagnostics,commands)
 run('runtime-elf',['aarch64-linux-gnu-readelf','-h','-d',binary])
 run('runtime-loader-list',qemu+['--list',binary])
 run('runtime-cli-help',qemu+[binary,'--invalid-option'],2)
@@ -333,7 +553,8 @@ if args.cpu_profile=='experimental-amd64-v1':
  continuation_gates.append({'name':'host-clock-cli','runner_mode':'native',
   'fixture_binary':str(clock_fixture),'fixture_binary_sha256':file_sha(clock_fixture),
   'runtime_binary_sha256':file_sha(binary),'required_markers':[m.decode('ascii') for m in clock_cli_markers]})
-run('native-runtime-stats-cli',['python3','-B',S/'tests/linux_replay_stats_cli.py','native']+qemu+[binary],timeout=180)
+if not args.fixed_cache_diagnostics:
+ run('native-runtime-stats-cli',['python3','-B',S/'tests/linux_replay_stats_cli.py','native']+qemu+[binary],timeout=180)
 sys.path.insert(0,str(S/'tests'))
 import linux_replay_cli as ordinary
 import linux_kernel_zstd_cli as fixtures
@@ -439,6 +660,15 @@ kernel.write_bytes(seed_capability(ordinary.image()))
 for suffix,options in [('default',[]),('host-seed',['--rng-seed-host'])]:
  r=cli('native-package-preflight-'+suffix,kernel,options)
  assert r.stdout==b'cI'
+diagnostic_manifest={}
+if args.fixed_cache_diagnostics:
+ # Preserve every ordinary stats CLI assertion, while checking its additional
+ # adjacent v2 records instead of deleting output to reuse the legacy marker.
+ diagnostics.update(fixed_diagnostics.runtime_controls(run,O,qemu,binary,ordinary.image))
+ diagnostics['audit']=fixed_diagnostics.audit(O,S,COMMIT,TREE,diagnostics,commands)
+ save('fixed-cache-diagnostics.json',diagnostics)
+ save('fixed-cache-diagnostics-audit.json',diagnostics['audit'])
+ diagnostic_manifest={'fixed_cache_diagnostics':diagnostics}
 if not args.package:
  save('qualification-receipt.json',{'source_commit':COMMIT,'source_tree':TREE,'exoboot_source':xmanifest,
   'compiler_sha256':sha(CC.read_bytes()),'cxx_compiler_sha256':sha(CXX.read_bytes()),'binary':str(binary),'binary_sha256':sha(binary.read_bytes()),
@@ -447,7 +677,7 @@ if not args.package:
   'continuation_gates':continuation_gates,
   'compressed_artifact_verification':artifact_verification,
   'native_source_mode':native_source_mode,'native_source_archive_sha256':native_digest,
-  'seed_or_seed_digest_logged':False,'core_dumps':False})
+  'seed_or_seed_digest_logged':False,'core_dumps':False,**diagnostic_manifest})
  assert git(S,'rev-parse','HEAD')==COMMIT and not git(S,'status','--porcelain')
  assert [git(donor,'rev-parse','HEAD'),git(donor,'status','--porcelain')]==donor_before
  print(json.dumps({'build_and_unit_controls_passed':True,'cpu_profile':args.cpu_profile,'native_cache':cache_identity,'cpu_baseline_release_qualified':False,'package_created':False,'receipt':str(O/'qualification-receipt.json')}),flush=True)
@@ -471,6 +701,9 @@ exec "$egl_dir/lib/ld-linux-aarch64.so.1" --inhibit-cache --library-path "$runti
 (runtime/'native-source.tgz').write_bytes(native_data)
 (runtime/'build_integrated_runtime.py').write_bytes(Path(__file__).read_bytes())
 (runtime/'native_source_archive.py').write_bytes(Path(__file__).with_name('native_source_archive.py').read_bytes())
+if args.fixed_cache_diagnostics:
+ (runtime/'fixed_cache_diagnostics.py').write_bytes(Path(__file__).with_name('fixed_cache_diagnostics.py').read_bytes())
+ (runtime/'fixed-cache-diagnostics-audit.json').write_bytes((O/'fixed-cache-diagnostics-audit.json').read_bytes())
 (runtime/'integrated.mk').write_bytes(makefile.read_bytes())
 (runtime/'dependencies.json').write_bytes((D/'receipt.json').read_bytes())
 (runtime/'atomic-dependency.json').write_bytes((A/'receipt.json').read_bytes())
@@ -496,14 +729,19 @@ manifest={'schema':'p1-integrated-native-runtime-v2','skrillex_commit':COMMIT,'s
  'base_egl_manifest_sha256':sha((E/'runtime/MANIFEST.json').read_bytes()),'base_virgl_manifest_sha256':sha((V/'runtime/MANIFEST.json').read_bytes()),
  'host_net_compile_scope':'original replay_net.c is compiled separately from CPU fixed-cache forced includes; no source patch or suppressed warning',
  'features_compiled':['virtio-net/libslirp','virtio-gpu/VirGL','native-output-owner','virtio-input/libevdev','native-Zstd/ELF-loader','Linux-SETUP_RNG_SEED','optional-host-runtime-statistics','indexed-Zstd-block-base','bounded-COW-overlay','early-host-input-release','optional-code-only-fingerprint','native-cache-prefix-revalidation','optional-host-monotonic-clock','bounded-final-fault-diagnostics'],
- 'native_source_cpu_gate':'named SSE startup/default-profile and disabled-CET RDSSP controls plus selected-cache prefix/A-bit-alias and code-fingerprint units under qemu-aarch64; experimental profile also requires original loader CPU initializer default/probe gates, MSR recovery, reciprocal, SSE address, page-fault continuation, TSC/replay-clock reference/native, integrated native clock CLI and bounded final-fault controls; not complete ISA qualification',
+ 'native_source_cpu_gate':'named SSE startup/default-profile and disabled-CET RDSSP controls plus selected-cache prefix/A-bit-alias and code-fingerprint units under qemu-aarch64; experimental profile also requires original loader CPU initializer default/probe gates, MSR recovery, privileged MOV CR/INVLPG #GP, DIV/IDIV #DE with a native AMD64 oracle, reciprocal, SSE address, page-fault continuation, TSC/replay-clock reference/native, integrated native clock CLI and bounded final-fault controls; not complete ISA qualification',
  'controls_scope':'fresh ARM64 CPU/MMIO/input/net/GPU/loader/seed/block units, independent malformed-container/I/O fixtures and synthetic CLI/Zstd/COW/fingerprint records; no whole-guest boot or device execution',
- 'compressed_artifact_verification':artifact_verification,
+ 'compressed_artifact_verification':artifact_verification,**diagnostic_manifest,
  'seed_or_seed_digest_logged':False,'core_dumps':False,
  'original_kernel_unchanged':True,'guest_modified':False,'physical_execution':False,'donor_unchanged':True,'commands':commands,'files':files,
  'build_arguments':vars(args)|{'source':str(args.source),'source_bundle':str(args.source_bundle),'output_dir':str(args.output_dir),
   'native_source_archive':str(args.native_source_archive) if args.native_source_archive else None,
   'compressed_base':str(args.compressed_base) if args.compressed_base else None}}
+if args.fixed_cache_diagnostics:
+ manifest['features_compiled'].append('optional-fixed-cache-diagnostics-v2')
+else:
+ # Keep the absent-feature manifest shape; the option is recorded only on.
+ manifest['build_arguments'].pop('fixed_cache_diagnostics')
 (runtime/'MANIFEST.json').write_text(json.dumps(manifest,indent=2)+'\n')
 (runtime/'SHA256SUMS').write_text(''.join(sha(p.read_bytes())+'  '+p.relative_to(runtime).as_posix()+'\n' for p in sorted(runtime.rglob('*')) if p.is_file() and not p.is_symlink()))
 stream=io.BytesIO()
@@ -517,5 +755,6 @@ with tarfile.open(fileobj=stream,mode='w',format=tarfile.USTAR_FORMAT) as t:
 data=gzip.compress(stream.getvalue(),9,mtime=0);archive=O/'integrated-runtime-arm64-addon.tar.gz';archive.write_bytes(data)
 receipt={'cpu_profile':args.cpu_profile,'native_cache':cache_identity,'cpu_baseline_release_qualified':False,'qualification_scope':'build and named unit controls only','archive':str(archive),'bytes':len(data),'sha256':sha(data),'binary_bytes':binary.stat().st_size,'binary_sha256':sha(binary.read_bytes()),
  'manifest_sha256':sha((runtime/'MANIFEST.json').read_bytes()),'skrillex_commit':COMMIT,'skrillex_tree':TREE,'exoboot_commit':xmanifest['commit'],
- 'exoboot_tree':xmanifest['tree'],'native_source_archive_sha256':native_digest,'native_source_mode':native_source_mode,'physical_execution':False}
+ 'exoboot_tree':xmanifest['tree'],'native_source_archive_sha256':native_digest,'native_source_mode':native_source_mode,'physical_execution':False,
+ **({'fixed_cache_diagnostics_version':fixed_diagnostics.VERSION} if args.fixed_cache_diagnostics else {})}
 save('bundle-receipt.json',receipt);print(json.dumps(receipt),flush=True)

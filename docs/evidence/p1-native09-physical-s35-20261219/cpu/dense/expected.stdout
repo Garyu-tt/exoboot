@@ -1,0 +1,5 @@
+Fixed cache density session dense: ownership, invalid bases, reset, caller field mutation: PASS
+{"native_all_slots":"dense","slots":1536,"hits":3072,"emitter_calls":1536,"syncs":1536}
+{"case":"384-block-capacity-dense","ways":2,"distinct_pcs":384,"iterations":64,"retired":49153,"native_blocks":24576,"hits":24192,"emissions":384,"sync_calls":384,"sync_bytes":178264,"largest_emission":552,"rax":24512}
+{"native_overflow":"dense","retired":113,"blocks":8,"hits":0,"emitter_calls":16,"syncs":8,"code_bytes":5448}
+Fixed cache density native dense: capacity, overflow, sessions, reference equivalence: PASS

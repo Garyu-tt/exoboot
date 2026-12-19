@@ -1,0 +1,5 @@
+{
+  "code": 0,
+  "stdout": "{\"total_bytes\": 183110, \"offset\": 182447, \"text\": \"B=/p0/busybox; T=/run/p0/p1-s34-final-tools-643a-01\\r\\nHOST-ARM64-p0# if [ \\\"$($B cat \\\"$T/export.status\\\")\\\" = 127 ] && [ ! -e /run/p0/p1-\\r\\r\\nstock-amd64v1-s34-01/export-final-01 ] && [ ! -e \\\"$T/export02.stdout\\\" ]; then $B\\r\\r\\n sh \\\"$T/export.sh\\\" archive 3 2026-12-19T02:08:47Z >\\\"$T/export02.stdout\\\" 2>\\\"$T/ex\\r\\r\\nport02.stderr\\\"; printf '%s\\\\n' \\\"$?\\\" >\\\"$T/export02.status\\\"; $B cat \\\"$T/export02.st\\r\\r\\natus\\\" \\\"$T/export02.stdout\\\" \\\"$T/export02.stderr\\\"; else printf 'S34_EXPORT02_REFUS\\r\\r\\nED\\\\n'; fi\\r\\n0\\r\\nS34_ARCHIVE_READY\\r\\nd8cec24cebd0c9ac2fa114cc35d7856cd183700eae03d8d07a4f966378285ba8  /run/p0/p1-stock-amd64v1-s34-01/export-final-01/s34-final-01.tar.gz\\r\\n842301\\r\\nHOST-ARM64-p0# \\u001b[6n\"}\r\n",
+  "stderr": ""
+}

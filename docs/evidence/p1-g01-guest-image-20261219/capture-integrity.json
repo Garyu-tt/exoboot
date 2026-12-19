@@ -1,0 +1,62 @@
+{
+  "schema": "native09-exported-capture-integrity-v1",
+  "integrity": "PASS",
+  "expected_pid_supplied_by_operator": 1944,
+  "live_identity_checked_by_this_tool": false,
+  "metadata": {
+    "schema": "p1-composed-resource-capture-v1",
+    "kind": "resource",
+    "cause": "flush",
+    "native_width": 720,
+    "native_height": 1280,
+    "rotation": 90,
+    "resource_id": 2,
+    "texture_id": 1,
+    "cursor_resource_id": 0,
+    "crop": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "frame": 291,
+    "resource_frame": 289,
+    "producer": 291,
+    "consumer": 291,
+    "requested_after_frame": 290,
+    "request_seen_monotonic": [
+      154253,
+      480893603
+    ],
+    "confirmed_monotonic": [
+      154253,
+      502116416
+    ],
+    "pixel_bytes": 2764800,
+    "format": "P6 RGB8 top-left",
+    "capture_source": "composed-back-buffer",
+    "capture_uploaded_pixels": false,
+    "physical_panel_observed": false,
+    "performance_measurement": false,
+    "presentation_confirmed": true
+  },
+  "files": {
+    "frame.json": {
+      "bytes": 601,
+      "sha256": "26dc3cffb63ef81547722b086e43e3fc53d39d739cb429d80705608f97e00ded"
+    },
+    "frame.ppm": {
+      "bytes": 2764816,
+      "sha256": "7677f26fb783deb4dac9247f684a0b6612751255e5d941892d826f23dcbe7a80"
+    },
+    "runner.log": {
+      "bytes": 1748918,
+      "sha256": "f7dc98da842363de5a22c160377afbb911f154a81d96b644e13718d397369bfb"
+    }
+  },
+  "pixels_nonblack": 921600,
+  "spatial_variation": true,
+  "guest_image_claimed": false,
+  "physical_panel_observed": false,
+  "next_evidence": "Inspect original PPM for actual guest content; correlate same-run serial and independent panel observation."
+}

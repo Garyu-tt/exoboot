@@ -1,0 +1,4 @@
+* -text
+# Transmitted command records retain their original terminal blank line.
+s35/commands/*.sh whitespace=-blank-at-eof
+ram-offload/*.sh whitespace=-blank-at-eof

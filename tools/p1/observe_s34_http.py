@@ -189,11 +189,13 @@ def identity(reader, suffix):
 
 
 def complete_lines(raw, offset):
-    lines = raw.splitlines(keepends=True)
+    # Only LF completes a captured record. Serial output can contain CRCRLF;
+    # splitlines() would detach its text at the first CR and discard it below.
+    lines = raw.split(b'\n')[:-1]  # discard the trailing incomplete fragment
     if offset and lines:
         lines = lines[1:]  # conservatively discard a possible leading fragment
-    return [line[:-1].decode('utf-8', errors='backslashreplace').rstrip('\r')
-            for line in lines if line.endswith(b'\n')]
+    return [line.decode('utf-8', errors='backslashreplace').rstrip('\r')
+            for line in lines]
 
 
 def clipped(line, limit=768):

@@ -1,0 +1,123 @@
+{
+  "schema": "g02-original-xorg-attribution-v1",
+  "utc": "2026-12-19T19:26:43.194581+00:00",
+  "source_identity_before": {
+    "size": 3221225472,
+    "mtime_ns": 1797580339269179600,
+    "ino": 5629499535220375
+  },
+  "source_identity_after": {
+    "size": 3221225472,
+    "mtime_ns": 1797580339269179600,
+    "ino": 5629499535220375
+  },
+  "source_readonly_debugfs": true,
+  "full_source_rehash_this_step": false,
+  "guest_execution": false,
+  "artifacts": [
+    {
+      "source": "/usr/lib/xorg/Xorg",
+      "bytes": 2535552,
+      "sha256": "f90b527b655f1cd38311e42360e3131d6b034ddac14129427063a9f1c1c6a705",
+      "elf": "ELF64 AMD64",
+      "pinned_digest_matched": true,
+      "dependencies": [
+        "0x0000000000000001 (NEEDED)             Shared library: [libdbus-1.so.3]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libudev.so.1]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libselinux.so.1]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libgcrypt.so.20]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libunwind.so.8]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libxcvt.so.0]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libpciaccess.so.0]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libdrm.so.2]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libpixman-1.so.0]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libXfont2.so.2]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libXau.so.6]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libsystemd.so.0]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libxshmfence.so.1]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libXdmcp.so.6]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libaudit.so.1]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]",
+        "Build ID: 7699689c099fb94e2d2d3950d142e87a2c8454ab"
+      ]
+    },
+    {
+      "source": "/usr/lib/xorg/modules/drivers/modesetting_drv.so",
+      "bytes": 123752,
+      "sha256": "134469c79c4db6fac706906878f9ee6da3404cf3d4e3fc68bf9d25cb0a7ebde7",
+      "elf": "ELF64 AMD64",
+      "pinned_digest_matched": true,
+      "dependencies": [
+        "0x0000000000000001 (NEEDED)             Shared library: [libudev.so.1]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]",
+        "Build ID: e123a7a8bf05b74843aaa41eb53e1a1fe6196a11"
+      ]
+    },
+    {
+      "source": "/usr/lib/xorg/modules/libglamoregl.so",
+      "bytes": 221600,
+      "sha256": "404127fbf1c686b60f8218177b873fba8d110b284c7d84fd8fed5e4a1e276f39",
+      "elf": "ELF64 AMD64",
+      "pinned_digest_matched": true,
+      "dependencies": [
+        "0x0000000000000001 (NEEDED)             Shared library: [libgbm.so.1]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libepoxy.so.0]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]",
+        "Build ID: ee4c02da8f0d7732fcac066128735be774599c3c"
+      ]
+    },
+    {
+      "source": "/usr/bin/xauth",
+      "bytes": 56280,
+      "sha256": "ffcb5f569bf9fce94cbf37f5d61790d463508c6122511a5f4c6e280d3633086e",
+      "elf": "ELF64 AMD64",
+      "pinned_digest_matched": false,
+      "dependencies": [
+        "0x0000000000000001 (NEEDED)             Shared library: [libX11.so.6]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libXau.so.6]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libXext.so.6]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libXmuu.so.1]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]",
+        "Build ID: b6feab9eb19efde7f783a73d8bd2f32d2c9aa511"
+      ]
+    },
+    {
+      "source": "/usr/bin/xdpyinfo",
+      "bytes": 39992,
+      "sha256": "0d6934a0a06afe4dce863fc5f5990c4455ba8cfcb7f84359ce1c34777884a3b1",
+      "elf": "ELF64 AMD64",
+      "pinned_digest_matched": false,
+      "dependencies": [
+        "0x0000000000000001 (NEEDED)             Shared library: [libXext.so.6]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libXtst.so.6]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libX11-xcb.so.1]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libX11.so.6]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libxcb.so.1]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libXxf86vm.so.1]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libXxf86dga.so.1]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libXi.so.6]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libXrender.so.1]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libXcomposite.so.1]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libXinerama.so.1]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]",
+        "Build ID: 490e2ae0c4466a7931195d72d352acf944717f29"
+      ]
+    },
+    {
+      "source": "/usr/bin/xmessage",
+      "bytes": 23744,
+      "sha256": "ca83b8076654a9022a76a598bdbb23d30f6a02963b62cddf051aefe5d4a11bc4",
+      "elf": "ELF64 AMD64",
+      "pinned_digest_matched": false,
+      "dependencies": [
+        "0x0000000000000001 (NEEDED)             Shared library: [libXaw.so.7]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libXt.so.6]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libX11.so.6]",
+        "0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]",
+        "Build ID: b848dd7cbba976ff38db8f1ecc02072e970e2e83"
+      ]
+    }
+  ]
+}

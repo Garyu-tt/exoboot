@@ -1,0 +1,48 @@
+{
+  "archive_bytes": 223680,
+  "archive_sha256": "3d848a515c64e87656cd2ab0724c555c9b237b410d84256dea269ccae057db45",
+  "chunks": [
+    {
+      "name": "part-000.b64",
+      "offset": 0,
+      "bytes": 32768,
+      "sha256": "245f4953403903c3c915cca6fa2639a78d68fd4af9fe30fefc7b639ecefcca14"
+    },
+    {
+      "name": "part-001.b64",
+      "offset": 32768,
+      "bytes": 32768,
+      "sha256": "4240477ebbb9db88fb912439b63a81c17d3e4c207bb34569570ea53e69393985"
+    },
+    {
+      "name": "part-002.b64",
+      "offset": 65536,
+      "bytes": 32768,
+      "sha256": "c2b060d391d2aeeb3fd09ae90c912561cea2642edbe4192746587cc61bc55a50"
+    },
+    {
+      "name": "part-003.b64",
+      "offset": 98304,
+      "bytes": 32768,
+      "sha256": "51584cca533f4393dd658fd7779fcc61b1cd302dfe35260360499539ed36f42c"
+    },
+    {
+      "name": "part-004.b64",
+      "offset": 131072,
+      "bytes": 32768,
+      "sha256": "a287b720086aa4945e9fb969faf0379afc45bf8867cec0e25aae91b0365a554a"
+    },
+    {
+      "name": "part-005.b64",
+      "offset": 163840,
+      "bytes": 32768,
+      "sha256": "0e8a40cf7e77df7ab823254e25058ea4edf38b2e71299ed550576cef0ebb98df"
+    },
+    {
+      "name": "part-006.b64",
+      "offset": 196608,
+      "bytes": 27072,
+      "sha256": "318cf73f4ec20df372e94604dddc97444f8e1771b87ec3ae9e686dfe0f4419aa"
+    }
+  ]
+}

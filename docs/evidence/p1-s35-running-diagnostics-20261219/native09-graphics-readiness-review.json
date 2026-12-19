@@ -1,0 +1,503 @@
+{
+  "schema": "p1-native09-graphics-readiness-local-review-v1",
+  "observed_utc": "2026-12-19 13:57:28 UTC",
+  "source_commit": "df4adc4b074d9fbe96ec29cff298e11bec175c58",
+  "source_tree": "c96942e46fef49eeeed87a64275fe843457df393",
+  "builder_commit": "e9e456beee1d167c19909f8da9726dae9f64bbc1",
+  "image_sha256": "32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202",
+  "compressed_base_sha256": "91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f",
+  "conclusion": "No static missing-component or PCI-dependency blocker established. Guest DRM/module, actual VirGL negotiation, SDDM/KWin/Plasma, resource presentation and input delivery remain live gates.",
+  "pci_fatal_is_gpu_blocker": false,
+  "pci_basis": [
+    "Frozen source uses empty PCI configuration mechanism 1 and independent explicit VirtIO-MMIO mappings.",
+    "Closed S34 raw serial continues after the PCI message through all five MMIO registrations, vda and rootfs systemd.",
+    "The same stock image/kernel's successful QEMU Plasma control03 contains the identical PCI message before session and keyboard PASS."
+  ],
+  "devices": [
+    {
+      "name": "disk",
+      "device_id": 2,
+      "base": "0xf0000000",
+      "bytes": 512,
+      "irq": 5
+    },
+    {
+      "name": "network",
+      "device_id": 1,
+      "base": "0xf0002000",
+      "bytes": 512,
+      "irq": 7
+    },
+    {
+      "name": "gpu",
+      "device_id": 16,
+      "base": "0xf0003000",
+      "bytes": 512,
+      "irq": 9
+    },
+    {
+      "name": "touchscreen",
+      "device_id": 18,
+      "base": "0xf0004000",
+      "bytes": 4096,
+      "irq": 10
+    },
+    {
+      "name": "gamepad",
+      "device_id": 18,
+      "base": "0xf0005000",
+      "bytes": 4096,
+      "irq": 11
+    }
+  ],
+  "static_saved_evidence_verification": {
+    "exit": 0,
+    "passed": true,
+    "artifacts": 37,
+    "debugfs_commands": 1027,
+    "selected_elf_objects": 236,
+    "needed_edges_primary": 1251,
+    "selected_package_closure": 802,
+    "dependency_groups": 4580,
+    "version_comparisons": 761,
+    "installed_metadata_md5_matches": 45,
+    "no_guest_image_opened": true
+  },
+  "limits": [
+    "The successful same-image QEMU desktop control used 2048 MiB and non-3D VirtIO GPU/llvmpipe; S35 uses 1536 MiB and actual VirGL. It is not proof of S35 graphics.",
+    "GPU advertises legacy VIRGL, not EDID/UUID/blob/CONTEXT_INIT/Venus; actual current Mesa negotiation remains unobserved here.",
+    "COW cap is 128 MiB including metadata; exhausting available 64 KiB dirty slots rejects further new-chunk writes with ENOSPC.",
+    "GPU synchronous/quota/alias contracts are bounded; no evidence establishes a current violation.",
+    "Input endpoints preserve native touchscreen/gamepad capabilities and values; they do not synthesize desktop keyboard/mouse mappings.",
+    "Host presenter open or resource-zero/clear frames do not establish guest-rendered graphics."
+  ],
+  "actions_performed": {
+    "local_source_reads": true,
+    "saved_evidence_verifier": true,
+    "github_ci_read": true,
+    "hardware": false,
+    "laptop": false,
+    "server": false,
+    "guest_execution": false,
+    "guest_changes": false,
+    "repo_changes": false,
+    "source_changes": false,
+    "cache_analysis": false
+  },
+  "ci": {
+    "repository": "Garyu-tt/exoboot",
+    "head": "95526515b87367bc22bad181808f0289776cb245",
+    "total": 68,
+    "success": 68,
+    "runs": [
+      {
+        "id": 50495193885,
+        "name": "Exoboot Skrillex guest AHCI bridge",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495193739,
+        "name": "Exoboot QCOW2 read-only",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495193801,
+        "name": "Exoboot USB host snapshot",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192589,
+        "name": "Exoboot dual-port AHCI",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192716,
+        "name": "Exoboot EFI utility services",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192731,
+        "name": "Exoboot El Torito catalog",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192748,
+        "name": "Exoboot embedded EFI image",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192321,
+        "name": "Exoboot framebuffer packets",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192601,
+        "name": "Exoboot EFI virtual keyboard",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192402,
+        "name": "Exoboot EFI Block I/O",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192314,
+        "name": "Exoboot partition inspection",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192500,
+        "name": "Exoboot EFI protocol method routing",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192750,
+        "name": "Exoboot dual AHCI runtime adapter",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192793,
+        "name": "Exoboot EFI text console",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192505,
+        "name": "Exoboot EFI AMD64 call marshalling",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192547,
+        "name": "Exoboot installer media lifecycle",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495193703,
+        "name": "Exoboot trace host interoperability",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192347,
+        "name": "Exoboot Skrillex interactive execution",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192796,
+        "name": "Exoboot optical SCSI commands",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192738,
+        "name": "Exoboot USB descriptor prototype",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192401,
+        "name": "Exoboot EFI PE staging",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192312,
+        "name": "Exoboot virtual media service",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192620,
+        "name": "Exoboot EFI guest memory calls",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192795,
+        "name": "Exoboot EFI GOP BLT operations",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192784,
+        "name": "Exoboot disk format interoperability",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192774,
+        "name": "Exoboot Skrillex guest media execution",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192349,
+        "name": "Exoboot EXR control requests",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192768,
+        "name": "Exoboot AHCI MMIO controller prototype",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192665,
+        "name": "Exoboot portable foundation",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192373,
+        "name": "Exoboot virtual platform contract",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192705,
+        "name": "Exoboot trace and framing contracts",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192595,
+        "name": "Exoboot AHCI ATAPI command",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192345,
+        "name": "Exoboot EFI ten-argument GOP routing",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192353,
+        "name": "Exoboot EDCI snapshot lifecycle",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192316,
+        "name": "Exoboot FAT boot reader",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192845,
+        "name": "Exoboot x86 PCI configuration ports",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192679,
+        "name": "Exoboot EFI PE32+ inspection",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192657,
+        "name": "Exoboot EFI reference CPU execution",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192593,
+        "name": "Exoboot PCI configuration function",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192675,
+        "name": "Exoboot EFI memory map model",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192826,
+        "name": "Exoboot EFI 64-bit table layout",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192711,
+        "name": "Exoboot EFI Loaded Image and Device Path",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192633,
+        "name": "Exoboot USB class regression",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192827,
+        "name": "Exoboot frame host interoperability",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192448,
+        "name": "Exoboot EFI pool and protocol services",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192604,
+        "name": "Skrillex entry routing",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192410,
+        "name": "Exoboot AHCI runtime adapter",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192775,
+        "name": "Exoboot AHCI real media integration",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192870,
+        "name": "Exoboot SATA register FIS",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192616,
+        "name": "Exoboot EFI read-only boot file protocol",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192408,
+        "name": "R228 resource ownership and layout contracts",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192924,
+        "name": "Exoboot EFI call chain integration",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192701,
+        "name": "Exoboot ISO inspection",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192653,
+        "name": "Exoboot EFI fixed-mode GOP",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192609,
+        "name": "Exoboot RAW creation",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192558,
+        "name": "Exoboot EFI unified boot context",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192734,
+        "name": "Exoboot image contracts",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192697,
+        "name": "Exoboot AHCI command and PRDT",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192712,
+        "name": "Exoboot frame export sink",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192695,
+        "name": "Exoboot guest RAM mapping",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192755,
+        "name": "Exoboot BDK USB sink",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192599,
+        "name": "Exoboot ATA media commands",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192699,
+        "name": "Exoboot EFI real media chain",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192713,
+        "name": "Exoboot Skrillex composed execution",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192807,
+        "name": "Exoboot FatFs RAW adapter",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192637,
+        "name": "Exoboot Skrillex filesystem execution",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192787,
+        "name": "Exoboot Skrillex EFI execution",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50495192852,
+        "name": "Exoboot Linux EFI compatibility probe",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  }
+}

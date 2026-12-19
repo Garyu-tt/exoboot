@@ -1,0 +1,60 @@
+{
+  "schema": "native10-read-only-monitor-receipt-v1",
+  "complete_utc": "2026-12-19T16:14:46Z",
+  "observed_complete_utc": "2026-12-19T16:15:19Z",
+  "verified_audit_observed": true,
+  "command_count": 147,
+  "stream_count": 294,
+  "expected_nonzero_count": 37,
+  "runtime": {
+    "bytes": 602544,
+    "sha256": "cd32e97080de35df18d316bea0800e2728193ddac596a7fdf4a6c557a1eadce0"
+  },
+  "archive": {
+    "bytes": 7582615,
+    "sha256": "2b36d04ef397eedebb3bcee8a2a2488eb69d4d33b874fae6c6214275411fb8d1"
+  },
+  "manifest_sha256": "bccea18e514aee0e2d14c66effd78c54b07e531e5b52f380e032f399288f698c",
+  "files": [
+    {
+      "file": "artifact-audit-native10-v1.json",
+      "bytes": 165474,
+      "sha256": "19ef98c2619b47b78bbd85b4af2c3c9128700858032f38d50ed27233815240eb"
+    },
+    {
+      "file": "commands.json",
+      "bytes": 289449,
+      "sha256": "c09f10cb05fcafa86950f6aabcf85e957e6e202fb86e2c2d9022ba057bd87ac5"
+    },
+    {
+      "file": "bundle-receipt.json",
+      "bytes": 11260,
+      "sha256": "794831f7f12868e9e8c7241d821bad1ac7c9d0c15ff055b5149197acead780d2"
+    },
+    {
+      "file": "status.json",
+      "bytes": 97,
+      "sha256": "425ac95c555ff086f89213a1dd38c8d87a2519dca143787292934e105fa0f6bc"
+    },
+    {
+      "file": "started.json",
+      "bytes": 825,
+      "sha256": "56e8e0a91d085d4a31d898a998f6bb0781ce4841beadc9daa4365d0eb7cb9cc6"
+    },
+    {
+      "file": "audit-01.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    }
+  ],
+  "owner": {
+    "pid": 62791,
+    "start_ticks": "8873651",
+    "boot_id": "099d7ab4-fe97-48db-b7f3-46d2128d2af7",
+    "start_utc": "2026-12-19T15:47:15Z"
+  },
+  "live_owner_absence_independently_checked": false,
+  "remote_binary_bytes_downloaded": false,
+  "remote_operations": "read_file only; no export or launch",
+  "local_receipt_check_note": "An initial raw-file comparison to the helper sorted-JSON digest was corrected after reading the canonical helper. Exact helper serialization now matches; raw command file digest is separately sealed."
+}

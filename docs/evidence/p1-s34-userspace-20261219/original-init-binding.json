@@ -1,0 +1,28 @@
+{
+  "schema": "p1-s34-original-cpio-init-binding-v1",
+  "input_path": "/srv/mirbi/memory/projects/p1-proshka-20261218/stock-desktop-expanded-01/inputs/initrd.expanded.cpio",
+  "input_bytes": 38792704,
+  "input_sha256": "fa8616079b7f71ac7bbe011c8a169395a29a215497d177f749bb4de404a05874",
+  "cpio_archives": 2,
+  "entries_including_trailers": 528,
+  "matching_members": 1,
+  "member": {
+    "name": "init",
+    "archive_index_zero_based": 1,
+    "header_offset": 11572944,
+    "data_offset": 11573060,
+    "mode_octal": "0100755",
+    "uid": 0,
+    "gid": 0,
+    "nlink": 1,
+    "regular": true,
+    "bytes": 7682,
+    "sha256": "26f5f5a706dd766158c01c7a9f4c75814a77519e9a4f7489a3cf8cf6312e8aef",
+    "echo_line": 34,
+    "echo_source": "\techo \"Loading, please wait...\"",
+    "echo_matches_in_member": 1
+  },
+  "input_identity_unchanged": true,
+  "filesystem_extraction_performed": false,
+  "read_only": true
+}

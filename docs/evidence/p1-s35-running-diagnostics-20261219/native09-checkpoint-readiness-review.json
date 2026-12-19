@@ -1,0 +1,447 @@
+{
+  "schema": "p1-native09-checkpoint-readiness-review-v1",
+  "reviewed_at_utc": "2026-12-19T14:04:04Z",
+  "scope": {
+    "local_source_and_public_github_read_only": true,
+    "hardware_access": false,
+    "laptop_or_server_access": false,
+    "guest_execution": false,
+    "checkpoint_implementation_or_tests_run": false,
+    "root_repo_mutation": false
+  },
+  "source": {
+    "public_commit": "df4adc4b074d9fbe96ec29cff298e11bec175c58",
+    "tree": "c96942e46fef49eeeed87a64275fe843457df393",
+    "local_equivalent_commit": "121876038e85f651c1a943c30b6073a2d5aba3a6",
+    "object_store": "/workspace/scratch/643a1bdca0ea/skrillex-integration",
+    "public_commit_object_present_locally": false,
+    "native09_runtime_sha256": "fb8a4596ec982a44f02a414ac8a626ac1b82ce351cbeb80284e4d49d4681306b",
+    "exoboot_local_head_read": "23d26eb6d0b01aca7e9646d2d3506891e5a02d76"
+  },
+  "verdict": {
+    "whole_machine_persistent_resume_ready_for_native09": false,
+    "historical_real_cpu_ram_snapshot_donor_exists": true,
+    "low_level_same_process_cpu_continuation_exists": true,
+    "serial_or_cow_archive_is_machine_checkpoint": false,
+    "archived_closed_run_reconstruction_possible_from_known_artifacts": false,
+    "scope_limit": "No target RAM was read. Current live S35 progress or closure is not inferred from source files."
+  },
+  "current_runner": [
+    {
+      "path": "tools/linux/replay_system.h",
+      "lines": "23-60",
+      "finding": "ReplayExecution exposes the final state as an output report. ReplayConfig has initial entry, budgets and callbacks, but no saved-machine import or checkpoint export contract."
+    },
+    {
+      "path": "tools/linux/replay_system.c",
+      "lines": "115-190,238-270",
+      "finding": "Each replay_execute creates fresh CPU state, local device clock/host clock, idle/accounting/progress and a fresh fixed cache session. It ends that session and copies only output state/statistics."
+    },
+    {
+      "path": "tools/linux/replay.c",
+      "lines": "461-480,783-788,905-955",
+      "finding": "The current CLI has no save-local/resume-local options. Runtime cleanup destroys native inputs/GPU/network, closes disks and frees guest RAM."
+    },
+    {
+      "path": "include/skrillex/x64_run.h",
+      "lines": "141-189,292-356",
+      "finding": "Caller-owned SkrX64SystemState enables CPU continuation across bounded calls in one existing machine. This does not persist/reconstruct devices, RAM, clock phase or a replacement executable."
+    },
+    {
+      "path": "tools/p1/launch_stock_compressed_s35.sh",
+      "repo": "exoboot",
+      "lines": "226-230,249-287,335-346",
+      "finding": "S35 selects a new 1536-MiB cold runtime with a new COW. snapshot() records uptime/UTC/meminfo, not guest RAM. It sets ulimit -c 0. No preexisting COW or sample is accepted."
+    },
+    {
+      "path": "tools/p1/export_closed_s35.sh",
+      "repo": "exoboot",
+      "lines": "115-151",
+      "finding": "Closed export inventories sample files plus root.cow, with maximum total160MiB and COW128MiB. It does not export guest memory/CPU/devices."
+    }
+  ],
+  "historical_donor": {
+    "pr": "https://github.com/Garyu-tt/skrillex/pull/1431",
+    "pr_head": "960b0d103d497f8ee797968ed5957a1d43396cae",
+    "pr_state": "open draft unmerged, mergeable=false",
+    "commit": "aa5d3d7818b006df47593e1ffb6346739e8af259",
+    "tree": "0e39539e08746a62bc9b7a84b21e9880b6181100",
+    "source_url": "https://github.com/Garyu-tt/skrillex/blob/aa5d3d7818b006df47593e1ffb6346739e8af259/tools/linux/replay.c",
+    "source_blob": "d16927fde63d3a9995502da03f8b6c0b65e5039a",
+    "source_available_in_frozen_archive": "experiments/ubuntu-init-witness/ubuntu-init-witness.bundle",
+    "historical_checkpoint_name": "near-execinit.state",
+    "historical_checkpoint_sha256": "24ca696835a053b47493fb5726af581d9d099c4fbce51f79803f27b511fe9020",
+    "local_artifact_lookup": "No filename matching *near-execinit*, *checkpoint*.state or *.checkpoint found under /workspace/scratch with rg --files --hidden. No remote artifact stores searched.",
+    "mechanism": "--save-local=FILE --after=N and --resume-local=FILE. Metadata + raw CPU struct + raw old ReplayDevices + LAPIC + all RAM + total/calls/transitions. Mappings and host pointers rebuilt. Snapshot at a bounded CPU-call boundary.",
+    "locations": {
+      "state_format": "tools/linux/replay.c:196-273",
+      "cli": "tools/linux/replay.c:276-305",
+      "save_restore_boundary": "tools/linux/replay.c:410-450",
+      "old_device_set": "tools/linux/replay.c:1-2,51-57",
+      "parity_test": "tests/check_local_resume.py",
+      "claim_limits": "REPRODUCE.md"
+    },
+    "checks": "Magic, RAM size, kernel/initrd IDs, struct sizes, mode, bounded totals/calls/transitions, canonical RIP, LAPIC mapping and exact EOF; internal64-bit FNV payload hash. External witness wrapper uses SHA256-pinned inputs/checkpoint.",
+    "historical_evidence_not_rerun": "Documented two AMD64 and one Cortex-A57/QEMU reference-backend continuations of the same late pre-init checkpoint, terminal3101022432instructions/388163calls. Synthetic source test compares terminal state/serial suffix and six invalid requests.",
+    "limitations": [
+      "Standalone diagnostic source uses trusted same-ABI raw structs; no versioned portable whole-machine format or CPU-fix compatibility policy.",
+      "The actual late checkpoint and guest binaries are explicitly absent from the published witness.",
+      "Direct boot experiment has no disk/virtio. Old ReplayDevices is COM1 register bytes/divisors, PCI address latch, RTC index, PIC and PIT; LAPIC saved separately.",
+      "Documented qualification used reference backend, 512MiB and special x87/XMM/trampoline/UART/late-PIT diagnostic macros. Native CLI exists but full production JIT and physical Tegra resume were not claimed.",
+      "No COW, block/network/GPU/input virtio transport, libslirp/evdev state or VirGL renderer restoration.",
+      "A fixed pre-init witness does not recreate an arbitrary later S34/S35 CPU fault."
+    ]
+  },
+  "gaps": [
+    {
+      "component": "CPU and RAM format",
+      "paths": [
+        "include/skrillex/x64_run.h:141-189",
+        "include/skrillex/machine.h:44-62"
+      ],
+      "required": "Versioned architectural state and all mapped RAM with region permissions, CPU profile/feature and input identity; rebind host callbacks and regenerate native translations. Historical struct size is not a compatibility contract for new CPU code."
+    },
+    {
+      "component": "Clock and interrupt phase",
+      "paths": [
+        "tools/linux/replay_system.c:125-141",
+        "tools/linux/replay_clock.h:19-41",
+        "include/skrillex/x64_pic8259.h",
+        "include/skrillex/x64_pit8254.h",
+        "include/skrillex/x64_rtc.h",
+        "include/skrillex/x64_uart16550.h"
+      ],
+      "required": "PIC/LAPIC/PIT/RTC/UART full state and LD16 fractional phase; explicit host-clock reanchor/downtime rule if selected, plus idle/accounting provenance. They are not all in ReplayExecution."
+    },
+    {
+      "component": "Virtio transport and queues",
+      "paths": [
+        "include/skrillex/virtio_mmio.h:38-73",
+        "include/skrillex/virtio_split.h:59-89"
+      ],
+      "required": "Features, status/selectors, IRQ/config generation, queue ready/layout/completed and matching RAM rings, captured at serialized CPU/service boundary. Ordinary split init resets used header to zero, so init is not restore."
+    },
+    {
+      "component": "Disk and COW",
+      "paths": [
+        "tools/linux/replay_compressed_disk.c:344-375",
+        "tools/linux/replay_compressed_disk.h"
+      ],
+      "required": "Flush dirty in-memory maps and bind a durable COW generation/base identity to the same CPU/RAM/device point; distinct writable branch on resumed attempt. Existing generation flush/reopen is only a disk component."
+    },
+    {
+      "component": "GPU and renderer",
+      "paths": [
+        "include/skrillex/virtio_gpu.h:48-129",
+        "source/virtio_gpu.c:22-36,143-176,224-264"
+      ],
+      "required": "GPU resources/backing, contexts, scanout/cursor/events and backend renderer state. finish provides serialized completion, not serialization/import. A restricted empty-GPU checkpoint would still require exact proof and transport/config restoration."
+    },
+    {
+      "component": "Network and input host state",
+      "paths": [
+        "tools/linux/replay_net.h:12-30",
+        "tools/linux/replay_input.h:15-38"
+      ],
+      "required": "Rebind fds/callbacks, libslirp socket/network state and evdev resync/input state with explicit semantics; current APIs attach/service/close only."
+    },
+    {
+      "component": "Entropy and boot setup",
+      "paths": [
+        "tools/linux/replay_rng_seed.c",
+        "tools/linux/replay_profile16.c",
+        "tools/p1/launch_stock_compressed_s35.sh:249-258"
+      ],
+      "required": "Preserve existing guest entropy and initialized boot/RAM, do not install a new host RNG seed into resumed state or repopulate fresh boot tables."
+    },
+    {
+      "component": "Atomicity and storage qualification",
+      "paths": [
+        "tools/p1/launch_stock_compressed_s35.sh:282-287",
+        "tools/p1/export_closed_s35.sh:115-151"
+      ],
+      "required": "All components must share one quiescent, committed state and a tested cross-process restore. Uncompressed S35 RAM alone1536MiB exceeds existing160MiB archive cap; own storage and memory admission is needed. Verify unchanged cold-vs-restored terminal/state/device behavior, and label resumed evidence separately from cold boot."
+    }
+  ],
+  "other_snapshot_names": [
+    {
+      "kind": "LD16 ABI2 snapshot",
+      "path": "include/skrillex/linux_direct16.h:32,268-269,319-326",
+      "meaning": "1476-byte telemetry/report encoding, not guest memory import."
+    },
+    {
+      "kind": "COW map_snapshot",
+      "path": "tools/linux/replay_compressed_disk.c:357-367",
+      "meaning": "Disk metadata generation only."
+    },
+    {
+      "kind": "Exoboot launcher snapshot/memory.before",
+      "path": "tools/p1/launch_stock_compressed_s35.sh:226-230",
+      "meaning": "Host admission/identity observations, not CPU/RAM."
+    },
+    {
+      "kind": "EXR / native presenter snapshots",
+      "meaning": "Image/frame export, not machine save/restore."
+    }
+  ],
+  "existing_fast_diagnostic_path": {
+    "available": [
+      "tools/linux/replay_code_fingerprint.h",
+      "tools/linux/replay_fault_report.h",
+      "tests/x64_stock_cpu_init_regression.c",
+      "tests/fixtures/p1_ubuntu_cpu_init.h",
+      "tools/build/stock_cpu_init.mk",
+      "docs/evidence/p1-stock-loader-cpu-init-20261218/"
+    ],
+    "use": "Use the observed fault fingerprint and unchanged guest instruction bytes with a bounded instruction/function fixture and required operand state, then run fixed CPU controls before the next full-boot qualification. No claim that such a fixture reproduces arbitrary device/history state.",
+    "diagnostic_limit": "S35 selects rng-seed-host; current fault reporting intentionally suppresses portions of raw register/code context under that flag. Existing code-fingerprint and allowed logs are not a memory dump."
+  },
+  "search_scope": {
+    "local": "Prior32-file checkpoint feasibility audit revalidated against exact native09 source tree;28files byte-identical,4 changed files read at current API/CLI/diagnostic boundaries. Also inspected Exoboot S35 launcher/export and historical witness source remotely.",
+    "github_titles": {
+      "skrillex_checkpoint": 50,
+      "skrillex_resume": 1,
+      "skrillex_snapshot": 8,
+      "exoboot_checkpoint": 3,
+      "exoboot_resume": 0,
+      "exoboot_snapshot": 4,
+      "all_pages_returned": true,
+      "search_incomplete": false
+    },
+    "finding": "Recent checkpoint-title PRs concern preserved Ubuntu witness pathname/checksum harnesses, not a new full-machine persistent restore. Other snapshot hits are tooling/ABI/frame evidence. This is a bounded source/API and title search, not a proof about every unpublished branch.",
+    "old_audit": {
+      "commit": "759b8317eb3dcc845eb45fab706a96aee5e33773",
+      "tree": "8832079d20500e49c1aaabac3c8bff2b7ada729d",
+      "path": "docs/evidence/p1-checkpoint-feasibility-20261218/source-audit.json"
+    }
+  },
+  "reaudit": {
+    "file_count": 32,
+    "unchanged_count": 28,
+    "files": [
+      {
+        "path": "include/skrillex/machine.h",
+        "bytes": 3992,
+        "sha256": "07cd6facb3754729ca7f9ccaaa460deb33eac3638e52e60f91b8f89a61460766",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "include/skrillex/x64_run.h",
+        "bytes": 17153,
+        "sha256": "d02b123907bda1e4fe2336c4c2bf8f9de57ff3c40d33238dd10a2dece1bf4b28",
+        "same_as_prior_audit": false
+      },
+      {
+        "path": "include/skrillex/virtio_mmio.h",
+        "bytes": 4817,
+        "sha256": "c1452db16a47d0f2197b1c5b56c164ea0b42960e0876bfaa7df80ecaeeeace55",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "include/skrillex/virtio_split.h",
+        "bytes": 3221,
+        "sha256": "1d28725ce14ca3546a283a19277c7b80c01cb9b3769074022d6c32adcaf1263a",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "include/skrillex/virtio_gpu.h",
+        "bytes": 5529,
+        "sha256": "5a1b372a033ae6cfc241117c9b6e70815fe737c1f6a84ea84280198cb35035c8",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "include/skrillex/x64_pic8259.h",
+        "bytes": 2270,
+        "sha256": "7c44fa59afd44b514d400e0fa25f9617fc3b0643089fdf1f729de91b82f03953",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "include/skrillex/x64_pit8254.h",
+        "bytes": 2776,
+        "sha256": "0fdf986918c04d291557296014bea1acdf93bba2a96ec2e03b11f7ce1cbdca11",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "include/skrillex/x64_rtc.h",
+        "bytes": 1036,
+        "sha256": "269699937a182598a9cc01a52a628c99cb767c0c57f006c0b69132a775b9a84b",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "include/skrillex/x64_uart16550.h",
+        "bytes": 3039,
+        "sha256": "e096a69d175d31426a608e7200a5feca6c5b0fafda411e982ca76bcc74482280",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "tools/linux/replay_system.c",
+        "bytes": 12853,
+        "sha256": "65c6a2ba44281ef15f72bbaf1df067359c2f902d7511a8045c0c93940bf6edda",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "tools/linux/replay_system.h",
+        "bytes": 2309,
+        "sha256": "a79b18736a7a384eac872c8c405abfd3a77b976f3ed51fbf98959b2d5a0b4378",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "tools/linux/replay.c",
+        "bytes": 42497,
+        "sha256": "b1026451cef3546f45a7d3bed7e29b4248e14cf23f66d9891b2e69b2be320ed4",
+        "same_as_prior_audit": false
+      },
+      {
+        "path": "tools/linux/replay_profile16.c",
+        "bytes": 6068,
+        "sha256": "3582e0917d102533ba17ab1c6c70f07557b508d2f1d3351f40704892694f60c6",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "tools/linux/replay_clock.h",
+        "bytes": 5843,
+        "sha256": "0b73a50c5d4a812f1e1258f452ac73c4d672d0808a14af120e5a1ec1d61a1ab2",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "tools/linux/replay_compressed_disk.c",
+        "bytes": 17426,
+        "sha256": "e28534ed107f3f9a451fcb6ac390b902b26ddfda4046c3e294cd1fbf536eb5ae",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "tools/linux/replay_compressed_disk.h",
+        "bytes": 1852,
+        "sha256": "a66a054662e46efe7e254d30c0ca9e730b2bfc5bf26c1b616c947a77b4176885",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "tools/linux/replay_rng_seed.h",
+        "bytes": 2589,
+        "sha256": "1458641e3d69e70a7ca85479cc139b56fe1ac752edef3cecdf6deaf63425b53e",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "tools/linux/replay_rng_seed.c",
+        "bytes": 9397,
+        "sha256": "23a421973503ae671b5cd748727b3633d44b5f1d91787e0a56f2bd1961abc70d",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "tools/linux/replay_input.h",
+        "bytes": 1700,
+        "sha256": "3eb61a06e2ecd17331ee04a7c612c8cac287cd348fb67c53fe69467c3d84e481",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "tools/linux/replay_net.h",
+        "bytes": 1330,
+        "sha256": "9e6b7c63c3d843af866b6029895865a7042feb695272027dbd3fa33bfb511099",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "source/virtio_gpu.c",
+        "bytes": 32385,
+        "sha256": "cfacf38d95db8f211651d4a6e5df9a1fc601073685563f913e3240f5c8ab273c",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "tools/exoboot/linux_direct16_session.h",
+        "bytes": 2749,
+        "sha256": "1e84e4f18343cd8e1def3e341562069507b4a6756b59b8fbea8ecbd9f6707429",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "tools/exoboot/linux_direct16_session.c",
+        "bytes": 8269,
+        "sha256": "633afb986151143fdbd2265f5d1a3366c8e06de86a0e89374936d207b27009a9",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "include/skrillex/linux_direct16.h",
+        "bytes": 15141,
+        "sha256": "be1328ea06b33b6ed55ed05c2eebefa79a451bf03058fd69a04a81c5c3cd2215",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "tests/x64_stock_cpu_init_regression.c",
+        "bytes": 11329,
+        "sha256": "9020613d2e4993b06dd6ebf7daac79c9e31659444815d989106909f1e14a00ee",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "tests/fixtures/p1_ubuntu_cpu_init.h",
+        "bytes": 17057,
+        "sha256": "20837cd1eabcb76b72b34fef1e4a5c83a4abdd29660e5cfcffd0f605138e0c47",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "tools/build/stock_cpu_init.mk",
+        "bytes": 1645,
+        "sha256": "81ac3a7e52248c556646028026d17597789f87260da0eba6568bda3900dcef09",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "tools/linux/replay_code_fingerprint.h",
+        "bytes": 3086,
+        "sha256": "94a72b677bd59734e6292b3a0cdeb0ab20f600586ca1feabb06f9335df8aa412",
+        "same_as_prior_audit": false
+      },
+      {
+        "path": "tools/linux/replay_fault_report.h",
+        "bytes": 3994,
+        "sha256": "47bde66491f67372bef36f6df21e6eeb35f0ddce61403da59a5c6a5e5c8df559",
+        "same_as_prior_audit": false
+      },
+      {
+        "path": "docs/B130-TAKEOVER-20261217.md",
+        "bytes": 8916,
+        "sha256": "afbbbd23340f56ee22b2600bef590139e8f24d7bdb9d513c0448164dadbd89a6",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "docs/physical-linux-shell.md",
+        "bytes": 9280,
+        "sha256": "6fe4308c1f67619c7a6bd4d14132418cf1705a595a24454a5a9e481251c21b41",
+        "same_as_prior_audit": true
+      },
+      {
+        "path": "docs/linux-direct16-a57.md",
+        "bytes": 17959,
+        "sha256": "0fa7fd0a6b77c4235de30c177c3318f70b191b50d6f94a114caa75c565b6da1d",
+        "same_as_prior_audit": true
+      }
+    ]
+  },
+  "cache_coordination": {
+    "recipient": "/root/recover_s35_plan",
+    "pr1708": {
+      "url": "https://github.com/Garyu-tt/skrillex/pull/1708",
+      "head": "18739fc8e9c2cd0acc86c1a1a177d2d647727bc5",
+      "tree": "ebab344958f34b7d10a5e95933355022b70e8ec9",
+      "parent": "816bd03750cb8c126737359fa2050b06d4fc95e2",
+      "state": "open/draft/unmerged/mergeable",
+      "scope": "25 opt-in saturating fixed-cache counters, donor rather than duplicate",
+      "reviews": "five COMMENTED; no APPROVED",
+      "inline_comments": 0
+    },
+    "numeric_donors": [
+      "11e8e5deec04fda8acabb24da36ac1d343b32e11",
+      "fa00e7a1a6879a16797b9e9e40780ccf810d6e37"
+    ],
+    "verifier_donors": [
+      "f531134b81e4214d6ed3b6395d8ded0088765288",
+      "69ebf366f0c64011ecba83d748003f8e6b2c1d0e",
+      "ab2f513ef2413bd45614f1fa72883eaf7cec43d6"
+    ],
+    "verifier_limit": "Original assert-based saved verifier is not fail-closed under python-O; exact22-command identity checks and full25-field numeric coverage have separate donors.",
+    "older_pr1272": {
+      "url": "https://github.com/Garyu-tt/skrillex/pull/1272",
+      "head": "cbfe8f60ac61ceca4e5b5d46719b510973e8c3c1",
+      "state": "open/draft/unmerged/nonmergeable",
+      "updated": "2026-12-14T12:20:24Z",
+      "scope": "Fixed128 per-run cache hit/miss, emission bytes/replacement/sync/occupancy instrumentation, no claim of new dense-overflow reasons"
+    },
+    "reservation_search": "All34 open cache PR search hits and latest30 repository issue-comments checked. No fresh duplicate dense-overflow reservation found. Bounded search, no external reservation/comment posted. Agent confirmed it will adapt existing observer donor and add only missing dense counters."
+  }
+}

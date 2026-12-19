@@ -1,0 +1,8 @@
+{
+  "utc": "2026-12-19T17:18:48.779573+00:00",
+  "phase": "connected",
+  "last": "0172-g01-ready-owner-read.txt",
+  "offset": 297156,
+  "next": 298394,
+  "text": "D=/run/p0/p1-stock-gpu-g01-01/sample-g01; echo G01_READY_BEGIN; /\r\r\np0/busybox cat /proc/uptime /proc/1944/stat; /p0/busybox wc -c \"$D/serial.log\"; \r\r\n/p0/busybox sha256sum \"$D/serial.log\"; /p0/busybox tail -c 430 \"$D/serial.log\"; \r\r\necho G01_READY_END\r\nG01_READY_BEGIN\r\n153537.08 549980.55\r\n1944 (ld-linux-aarch6) R 643 643 643 0 -1 4210944 7326 2 2 0 357693 194 0 0 20 0 6 0 14991244 1807491072 47681 18446744073709551615 547764314112 547764487280 549649054960 0 0 0 0 7 2048 0 0 0 17 3 0 0 0 0 0 547764571432 547764578532 547764584448 549649058661 549649059401 549649059401 549649059784 0\r\n53858 /run/p0/p1-stock-gpu-g01-01/sample-g01/serial.log\r\nc784af16216b4318b8be65780778b9bb794d577f66e9e3035678a6955987fcd9  /run/p0/p1-stock-gpu-g01-01/sample-g01/serial.log\r\ntio-mmio.0 on minor 0\r\r\n[  254.395753] Console: switching to colour frame buffer device 160x45\r\r\n[  256.084575] virtio-mmio virtio-mmio.0: [drm] fb0: virtio_gpudrmfb frame buffer device\r\r\nP1GPU-DMESG-END:fefe3f0326dd25d039414c1ab922d3ee\r\r\nP1GPU-DRIVER-PASS:fefe3f0326dd25d039414c1ab922d3ee\r\r\nP1GPU-SCOPE:driver-load-only guest-rendering-and-presentation-unqualified\r\r\nP1GPU-END:fefe3f0326dd25d039414c1ab922d3ee\r\r\nskrillex-stock-gpu# \u001b[6nG01_READY_END\r\nHOST-ARM64-p0# \u001b[6n"
+}

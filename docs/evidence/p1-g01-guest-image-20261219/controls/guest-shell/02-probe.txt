@@ -1,0 +1,1 @@
+/bin/busybox uname -srm; /bin/busybox id; /bin/busybox tty

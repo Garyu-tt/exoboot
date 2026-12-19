@@ -1,0 +1,61 @@
+{
+  "schema": "exoboot-s35-archive-verification-v1",
+  "verified": true,
+  "source_outcome": {
+    "raw_status": 143,
+    "end_utc": "2026-12-19T16:04:13Z",
+    "runner_pid": 24167,
+    "runner_starttime": 14055166,
+    "start_utc": "2026-12-19T13:42:15Z",
+    "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6"
+  },
+  "source_contract": {
+    "skrillex_commit": "df4adc4b074d9fbe96ec29cff298e11bec175c58",
+    "skrillex_tree": "c96942e46fef49eeeed87a64275fe843457df393",
+    "package_sha256": "278c65edcb655ac17908334469bb48de0625dbfa62116edc37cc10dce8516093",
+    "runtime_manifest_sha256": "a615eb14384ad9b7face6bab530c71b162cd7ecb8d73121952c82be7dc684900",
+    "launcher_sha256": "811043cfe91449e8c4eea65c2b2be1dcc3d86b822282222a033946882be19583"
+  },
+  "owner_records": {
+    "runner-pid": 24167,
+    "supervisor-pid": 23656,
+    "memory-observer.pid": 24174,
+    "launcher-pid": 23656
+  },
+  "supervisor_starttime": 14054178,
+  "owner_records_consistent": true,
+  "live_owner_absence_independently_verified": false,
+  "owner_absence_scope": "The exporter requires all four owners absent on target; this local verifier checks archived records only.",
+  "extracted_directory": "/workspace/scratch/2645b378ad15/s35-final-records/verified",
+  "cow_bytes": 134164480,
+  "cow_sha256": "4135eac2e9507f8182d97c1de485bbb38e4a081755f21d794e58de2e6a47b8f7",
+  "cow_mount_record_device": 21,
+  "cow_mount_record_inode": 136201,
+  "cow_mount_record_consistency_verified": true,
+  "source_identity_inventory_verified": true,
+  "source_allocation_inventory_verified": true,
+  "guest_acceptance_claimed": false,
+  "kde_claimed": false,
+  "archive": "/workspace/scratch/2645b378ad15/s35-final-records/s35-final-01.tar.gz",
+  "archive_bytes": 700814,
+  "archive_sha256": "701d6f3956e24da4f293846a84de9fba7121cc08c6f676a9c3c9f5419f7f49f8",
+  "archive_identity": [
+    65040,
+    721492,
+    700814,
+    1797696563529226989,
+    1797696563529226989
+  ],
+  "archive_unchanged": true,
+  "archive_file_fsync": true,
+  "gzip_crc_verified": true,
+  "uncompressed_tar_bytes": 138739712,
+  "uncompressed_tar_sha256": "ac71bd2c516b9ce7f1f3c6409ac3f3f306280fcaea19805cc42a34afc7ef6487",
+  "regular_member_count": 64,
+  "member_total_bytes": 138685723,
+  "all_files_fsync_and_readback_verified": true,
+  "directory_power_loss_durability_claimed": false,
+  "private_payloads_in_git": false,
+  "live_owner_absence_evidence": "s35-close-0151-response.json",
+  "closure_disposition": "operator TERM for user-requested first-guest-pixel diagnostic pivot"
+}

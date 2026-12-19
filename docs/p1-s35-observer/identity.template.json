@@ -1,0 +1,7 @@
+{
+  "schema": "p1-s35-http-identity-v1",
+  "runner_pid": "REQUIRED_OBSERVED_S35_RUNNER_PID",
+  "runner_starttime": "REQUIRED_OBSERVED_S35_RUNNER_STARTTIME",
+  "start_utc": "REQUIRED_OBSERVED_S35_START_UTC",
+  "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6"
+}

@@ -1,0 +1,54 @@
+{
+  "state": "running",
+  "observations": 4,
+  "started_utc": "2026-12-19T16:26:24.294353+00:00",
+  "stdout": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-g01-prep-2645-01/observation-loop-01/004.stdout",
+  "stderr": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-g01-prep-2645-01/observation-loop-01/004.stderr",
+  "owner": {
+    "pid": 68487,
+    "pgid": 68487,
+    "started_utc": "2026-12-19T16:23:24.264053+00:00",
+    "starttime": "9090507",
+    "boot_id": "099d7ab4-fe97-48db-b7f3-46d2128d2af7"
+  },
+  "returncode": 0,
+  "observation": {
+    "observed_utc": "2026-12-19T16:26:24.624410+00:00",
+    "observation_dir": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-g01-prep-2645-01/observation-loop-01/observations/20261219T162624.624410Z-5beb4d01",
+    "validated": true,
+    "snapshot_atomic": false,
+    "expected_identity": {
+      "runner_pid": 1944,
+      "runner_starttime": 14991244,
+      "start_utc": "2026-12-19T16:18:16Z",
+      "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6"
+    },
+    "last_progress": "progress retired=464662004 calls=57199 rip=ffffffff81233e5d",
+    "runtime_stats": "runtime-stats final=0 mode=native elapsed-ns=481109639972 clock-valid=1 retired=464662004 calls=57199 rip=ffffffff81233e5d results=57199 native-blocks=211226054 cache-hits=180018827 counter-overflow=0 status=6 accounting-fault=0",
+    "terminal_fault_lines": [],
+    "serial_tail": [
+      "[   29.522316] audit: type=2000 audit(1797697129.932:1): state=initialized audit_enabled=0 res=1",
+      "[   29.592654] thermal_sys: Registered thermal governor 'fair_share'",
+      "[   29.593136] thermal_sys: Registered thermal governor 'bang_bang'",
+      "[   29.597132] thermal_sys: Registered thermal governor 'step_wise'",
+      "[   29.599131] thermal_sys: Registered thermal governor 'user_space'",
+      "[   29.602136] thermal_sys: Registered thermal governor 'power_allocator'",
+      "[   29.610461] cpuidle: using governor ladder",
+      "[   29.618259] cpuidle: using governor menu",
+      "[   29.718134] PCI: Fatal: No config space access function found",
+      "[   29.820461] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible."
+    ],
+    "memory_tail": [
+      "150362.52\t1944\t14991244\t2418864\t515072\t147132\t186912\t1681388",
+      "150392.52\t1944\t14991244\t2418864\t515072\t147132\t186912\t1681388"
+    ],
+    "terminal_records": {
+      "raw_status": null,
+      "end_utc": null,
+      "both_observed": false
+    },
+    "complete_lines_only": true
+  },
+  "finished_utc": "2026-12-19T16:26:25.763090+00:00",
+  "elapsed_seconds": 181.51827906399558
+}

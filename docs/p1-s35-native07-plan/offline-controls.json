@@ -1,0 +1,323 @@
+{
+  "schema": "p1-s35-offline-controls-v1",
+  "passed": 71,
+  "records": [
+    {
+      "case": "exact-audited-native07-pins-and-dense-budget",
+      "passed": true
+    },
+    {
+      "case": "production-native07-pin-gate",
+      "passed": true,
+      "unresolved": false
+    },
+    {
+      "case": "refuse-unresolved-RUNTIME_SHA",
+      "passed": true
+    },
+    {
+      "case": "refuse-unresolved-MANIFEST_SHA",
+      "passed": true
+    },
+    {
+      "case": "refuse-unresolved-SUMS_SHA",
+      "passed": true
+    },
+    {
+      "case": "refuse-unresolved-TRANSFER_ALLOCATION_BYTES",
+      "passed": true
+    },
+    {
+      "case": "resolved-synthetic-pins",
+      "passed": true
+    },
+    {
+      "case": "bad-hash",
+      "passed": true
+    },
+    {
+      "case": "short-hash",
+      "passed": true
+    },
+    {
+      "case": "zero-allocation",
+      "passed": true
+    },
+    {
+      "case": "allocation-ceiling",
+      "passed": true
+    },
+    {
+      "case": "allocation-over-ceiling",
+      "passed": true
+    },
+    {
+      "case": "plan-capture-0",
+      "passed": true
+    },
+    {
+      "case": "plan-capture-1",
+      "passed": true
+    },
+    {
+      "case": "refuse-options---capture-dir=/bad",
+      "passed": true
+    },
+    {
+      "case": "refuse-options-extra",
+      "passed": true
+    },
+    {
+      "case": "unresolved-PREVIOUS_STATUS-prestage-0",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_STATUS-prestage-1",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_STATUS-launch-0",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_STATUS-launch-1",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_STATUS-_supervise-0",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_STATUS-_supervise-1",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_END-prestage-0",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_END-prestage-1",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_END-launch-0",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_END-launch-1",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_END-_supervise-0",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "unresolved-PREVIOUS_END-_supervise-1",
+      "passed": true,
+      "busybox_calls": 0
+    },
+    {
+      "case": "production-unresolved-prestage",
+      "passed": true
+    },
+    {
+      "case": "production-unresolved-launch",
+      "passed": true
+    },
+    {
+      "case": "production-unresolved-_supervise",
+      "passed": true
+    },
+    {
+      "case": "synthetic-closed-predecessor-fixture",
+      "passed": true
+    },
+    {
+      "case": "unresolved-status",
+      "passed": true
+    },
+    {
+      "case": "unresolved-end",
+      "passed": true
+    },
+    {
+      "case": "status-out-of-range",
+      "passed": true
+    },
+    {
+      "case": "oversized-status",
+      "passed": true
+    },
+    {
+      "case": "malformed-end",
+      "passed": true
+    },
+    {
+      "case": "wrong-status",
+      "passed": true
+    },
+    {
+      "case": "missing-status",
+      "passed": true
+    },
+    {
+      "case": "wrong-end",
+      "passed": true
+    },
+    {
+      "case": "wrong-start-utc",
+      "passed": true
+    },
+    {
+      "case": "missing-start-utc",
+      "passed": true
+    },
+    {
+      "case": "wrong-runner",
+      "passed": true
+    },
+    {
+      "case": "wrong-boot",
+      "passed": true
+    },
+    {
+      "case": "wrong-starttime",
+      "passed": true
+    },
+    {
+      "case": "wrong-stat-pid",
+      "passed": true
+    },
+    {
+      "case": "missing-stat",
+      "passed": true
+    },
+    {
+      "case": "missing-completion",
+      "passed": true
+    },
+    {
+      "case": "missing-complete-marker",
+      "passed": true
+    },
+    {
+      "case": "wrong-complete-marker",
+      "passed": true
+    },
+    {
+      "case": "wrong-complete-prefix",
+      "passed": true
+    },
+    {
+      "case": "linked-status",
+      "passed": true
+    },
+    {
+      "case": "linked-sample",
+      "passed": true
+    },
+    {
+      "case": "owner-present-runner-pid",
+      "passed": true
+    },
+    {
+      "case": "owner-present-supervisor-pid",
+      "passed": true
+    },
+    {
+      "case": "owner-present-memory-observer.pid",
+      "passed": true
+    },
+    {
+      "case": "owner-present-launcher-pid",
+      "passed": true
+    },
+    {
+      "case": "owner-missing-supervisor-pid",
+      "passed": true
+    },
+    {
+      "case": "owner-missing-memory-observer.pid",
+      "passed": true
+    },
+    {
+      "case": "owner-missing-launcher-pid",
+      "passed": true
+    },
+    {
+      "case": "owner-invalid-supervisor-pid",
+      "passed": true
+    },
+    {
+      "case": "owner-invalid-memory-observer.pid",
+      "passed": true
+    },
+    {
+      "case": "owner-invalid-launcher-pid",
+      "passed": true
+    },
+    {
+      "case": "memory-0-prestage-0",
+      "passed": true,
+      "remaining_bytes": 0
+    },
+    {
+      "case": "memory-0-prestage-1024",
+      "passed": true,
+      "remaining_bytes": -1024
+    },
+    {
+      "case": "memory-0-poststage-0",
+      "passed": true,
+      "remaining_bytes": 0
+    },
+    {
+      "case": "memory-0-poststage-1024",
+      "passed": true,
+      "remaining_bytes": -1024
+    },
+    {
+      "case": "memory-1-prestage-0",
+      "passed": true,
+      "remaining_bytes": 0
+    },
+    {
+      "case": "memory-1-prestage-1024",
+      "passed": true,
+      "remaining_bytes": -1024
+    },
+    {
+      "case": "memory-1-poststage-0",
+      "passed": true,
+      "remaining_bytes": 0
+    },
+    {
+      "case": "memory-1-poststage-1024",
+      "passed": true,
+      "remaining_bytes": -1024
+    }
+  ],
+  "launcher_sha256": "afc240bad3d60c1488da00f0a2de2f415920e01cc92b0326ed455763dc16fec7",
+  "test_sha256": "7ddec162c10522ee897c132f980fb09bf9094e67401947cd8be05014e7179910",
+  "production_predecessor_pins_unresolved": true,
+  "physical_execution": false,
+  "production_native07_runtime_pins_unresolved": false,
+  "synthetic_runtime_allocation_bytes": 25165824,
+  "launch_modes_executed": [
+    "plan",
+    "unresolved-refusal-only"
+  ],
+  "audit_sha256": "5da93847b8d9b2f3dc622e0a612e5957e6fa2558c28b50834a34f47a0eea4fa4",
+  "scope": "Synthetic records/admission, unresolved refusal and unchanged argv; no resolved launch or physical host/mount qualification"
+}

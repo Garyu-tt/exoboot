@@ -1,0 +1,8 @@
+{
+  "utc": "2026-12-19T16:34:14.897465+00:00",
+  "phase": "connected",
+  "last": "0161-g01-input-prestage.txt",
+  "offset": 260585,
+  "next": 261333,
+  "text": "(B=/p0/busybox; D=/run/p0/p1-stock-gpu-g01-01/guest-input-01; U=h\r\r\nttp://172.31.0.1:26392/g01-guest-input-2645-01; [ \"$($B sed 's/.*) //' /proc/194\r\r\n4/stat | $B awk '{print $20}')\" = 14991244 ] && $B mkdir -m 700 \"$D\" && $B wget \r\r\n-q -O \"$D/g01-marker-A.txt\" \"$U/g01-marker-A.txt\" && $B wget -q -O \"$D/g01-refre\r\r\nsh.txt\" \"$U/g01-refresh.txt\" && $B chmod 600 \"$D/\"*.txt && $B sha256sum \"$D/\"*.t\r\r\nxt; printf 'G01_INPUT_STAGE_0161 rc=%s\\n' \"$?\")\r\n6f050d05a69acb629ed68146441893377af25ec1791dc12e4e1a8b1a3dafc4f9  /run/p0/p1-stock-gpu-g01-01/guest-input-01/g01-marker-A.txt\r\n2592de12c9f6a1b88a8d030b12fed8984e6b81804ec6f5664b3ccb0797224995  /run/p0/p1-stock-gpu-g01-01/guest-input-01/g01-refresh.txt\r\nG01_INPUT_STAGE_0161 rc=0\r\nHOST-ARM64-p0# \u001b[6n"
+}

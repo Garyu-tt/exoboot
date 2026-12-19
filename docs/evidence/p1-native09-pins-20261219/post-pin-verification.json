@@ -1,0 +1,41 @@
+{
+  "schema": "p1-native09-pins-verification-v1",
+  "checks": [
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "tests/native09_cpu_control_plan.py"
+      ],
+      "exit": 0,
+      "stderr_bytes": 0,
+      "passed": 130,
+      "receipt": "offline-native09-pinned.json",
+      "receipt_sha256": "de133a7cd0e1676eeee6cf7f9e16b047f5e77c3f558e71f702dbc80ccb880981"
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "tests/stock_s35_plan.py"
+      ],
+      "exit": 0,
+      "stderr_bytes": 0,
+      "passed": 82,
+      "receipt": "offline-s35-pinned.json",
+      "receipt_sha256": "7da195b712f75205c989540c03ce6bc06677b768d5c1ba796dfd7aef40b3d6a9"
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    }
+  ],
+  "physical_execution": false,
+  "note": "S35 count82 excludes its three production-unresolved whole-script checks after pins became resolved. The unresolved-fixture refusal tests remain exercised."
+}
