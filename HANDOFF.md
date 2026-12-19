@@ -4,8 +4,9 @@
 Started2026-12-18T23:36:13Z; supervisor30715; actual runner31202,
 starttime8978916; unchanged boot6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6,
 serialNXV-2889FE3E-2FFA0E. Root alone owns USB and guest lifecycle.
-Last queued command0111 started a bounded read-only HTTP log server;
-next0112. ACM capture remains laptop serial-11-ncm-wsl.
+Last queued command0114 read thermal labels; next0115. Command0112 added the
+host-boot-id HTTP link;0113 confirmed the same actual runner and healthy host.
+ACM capture remains laptop serial-11-ncm-wsl.
 
 Physical sample: /run/p0/p1-stock-amd64v1-s34-01/sample-34. Both parent and
 child admission preserved guest1536MiB, COW128MiB, startup280/steady24,
@@ -25,8 +26,16 @@ revalidate PID/start/boot/argv/runtime, then one capture; never signal S33.
 HTTP26380 exposes selected sample files only, ACL172.31.0.1,TTL16200s.
 HEAD Content-Length and positive Range bytes=start-end work (206 with exact
 Content-Range); suffix ranges are ignored (200), so never use suffix tails.
-Root owns all HTTP reads. Repo_state prepares a bounded local observer; full
-journals stay on equipment and bounded fetched chunks stay on the laptop.
+Root owns all HTTP reads. A pinned bounded observer now runs independently on
+the laptop: p1-s34-stage-bbd0941-01/observation-loop-01, ownerPID27323,
+starttime3176399, WSLboot099d7ab4-fe97-48db-b7f3-46d2128d2af7. Its actual
+process identity was checked after the launching tool returned. Started
+23:57:42Z;60s interval,120 observations/7200s maximum, stops on first error or
+raw-status without controlling the guest. Read latest.json and owner.json;
+never restart an uncertain loop blindly. Full chunks/logs are in that directory.
+At23:57:42Z S34 had736,985,369 retired/91736calls and registered VirtIO-MMIO.
+No terminal fault/status. Earlier manual observations remain in sibling
+observations/. Full source journals stay on equipment. See observer-loop-launch-01.json.
 
 Native06 built once and audit-v3 PASS:97 commands/194 log hashes, exact source,
 all mandatory gates and transfer allocation20217856B (<32MiB) verified.
