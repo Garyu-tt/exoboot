@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "passed": 31,
+  "failed": 7,
+  "results": [
+    {
+      "case": "archive-plan-only",
+      "passed": true
+    },
+    {
+      "case": "real-launcher-and-five-input-pins",
+      "passed": true
+    },
+    {
+      "case": "real-native06-manifest-pin-binding",
+      "passed": true
+    },
+    {
+      "case": "closure-valid",
+      "passed": true,
+      "rejected": false
+    },
+    {
+      "case": "closure-wrong-stat-pid",
+      "passed": false,
+      "rejected": false
+    },
+    {
+      "case": "closure-linked-stat",
+      "passed": false,
+      "rejected": false
+    },
+    {
+      "case": "closure-wrong-starttime",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "closure-wrong-raw",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "closure-wrong-end",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "closure-missing-completion",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "closure-wrong-completion",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "closure-runner-pid",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "closure-supervisor-pid",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "closure-memory-observer.pid",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "closure-launcher-pid",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "actual-writer-pipeline-none",
+      "passed": true
+    },
+    {
+      "case": "actual-writer-pipeline-tar",
+      "passed": true
+    },
+    {
+      "case": "actual-writer-pipeline-gzip",
+      "passed": true
+    },
+    {
+      "case": "valid",
+      "passed": true,
+      "rejected": false
+    },
+    {
+      "case": "bad-status",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "bad-start",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "bad-input",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "bad-source-hash",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "empty-identities",
+      "passed": false,
+      "rejected": false
+    },
+    {
+      "case": "wrong-identity-size",
+      "passed": false,
+      "rejected": false
+    },
+    {
+      "case": "linked-identity",
+      "passed": false,
+      "rejected": false
+    },
+    {
+      "case": "empty-allocations",
+      "passed": false,
+      "rejected": false
+    },
+    {
+      "case": "malformed-allocation",
+      "passed": false,
+      "rejected": false
+    },
+    {
+      "case": "missing-source",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "duplicate-member",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "symlink",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "hardlink",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "traversal",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "absolute",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "gzip-crc",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "wrong-archive-size",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "wrong-archive-sha",
+      "passed": true,
+      "rejected": true
+    },
+    {
+      "case": "existing-output",
+      "passed": true,
+      "rejected": true
+    }
+  ],
+  "physical_execution": false,
+  "source_archive_execution": false,
+  "target_export_execution": false,
+  "exporter_sha256": "b14d7da492d2cf337ce99d06e0f2ca6532becdd365d06cb1daff7a9a0093c361",
+  "verifier_sha256": "85f97078a7fe71168f3142093f2ef59fa627b3571301910c30fb595e887e1210",
+  "test_sha256": "c3f1cb13a1a3fe0ace8d9e81b14f71876c41095f7442c940c4dec45e5bba4b67",
+  "scope": "Synthetic tiny archives and plan; physical export remains unexecuted."
+}

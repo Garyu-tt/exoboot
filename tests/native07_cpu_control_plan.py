@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Bounded offline admission, identity, output and batch dispatch controls."""
+import hashlib,json,os,re,shlex,subprocess,tempfile
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+SCRIPT=ROOT/'tools/p1/native07_cpu_controls.sh'
+source=SCRIPT.read_text(); cases=[]
+def fn(name):
+    m=re.search(r'^'+name+r'\(\) \{.*\}$',source,re.M) or re.search(r'^'+name+r'\(\) \{\n.*?^\}',source,re.M|re.S)
+    assert m,name
+    return m.group()
+def pin(name):return shlex.split(re.search(r'^'+name+'=(.*)$',source,re.M).group(1))[0]
+def run(text,env={},status=0):
+    p=subprocess.run(['sh','-c',text],env=dict(os.environ,B='/usr/bin/env',**env),capture_output=True,text=True,timeout=10)
+    assert p.returncode==status,(p.returncode,status,p.stdout,p.stderr)
+    return p
+def done(name):cases.append(name)
+golden={
+'pf':['Page-fault continuation reference: recovery and precise retry guards PASS','Page-fault continuation native: recovery and precise retry guards PASS'],
+'gp':['CPL3 CLI/STI/HLT reference: precise #GP recovery, atomic refusal, fetch priority PASS','CPL3 CLI/STI/HLT native: precise #GP recovery, atomic refusal, fetch priority PASS'],
+'movs':['MOVS page semantics: mode=0 checkpoints=1082 native=0 digest=ab80888ce08fb07c PASS','MOVS page semantics: mode=1 checkpoints=1082 native=0 digest=ab80888ce08fb07c PASS'],
+'dense':['Fixed cache density session dense: ownership, invalid bases, reset, caller field mutation: PASS',
+'{"native_all_slots":"dense","slots":1536,"hits":3072,"emitter_calls":1536,"syncs":1536}',
+'{"case":"384-block-capacity-dense","ways":2,"distinct_pcs":384,"iterations":64,"retired":49153,"native_blocks":24576,"hits":24192,"emissions":384,"sync_calls":384,"sync_bytes":178264,"largest_emission":552,"rax":24512}',
+'{"native_overflow":"dense","retired":113,"blocks":8,"hits":0,"emitter_calls":16,"syncs":8,"code_bytes":5448}',
+'Fixed cache density native dense: capacity, overflow, sessions, reference equivalence: PASS']}
+subprocess.run(['sh','-n',SCRIPT],check=True)
+for args,rc in [(['plan'],0),([],2),(['run'],2),(['run','3'],2),(['offload'],2),(['plan','extra'],2)]:
+    p=subprocess.run(['sh',SCRIPT,*args],capture_output=True,text=True,timeout=5)
+    assert p.returncode==rc,(args,p.stderr)
+    if rc==0:assert 'host128MiB + control88MiB' in p.stdout
+    done('argument-'+repr(args))
+with tempfile.TemporaryDirectory(prefix='native07-controls-') as tmp:
+    root=Path(tmp)
+    unsealed=source
+    for key in ('PF','GP','MOVS','DENSE'):
+        unsealed=re.sub('^'+key+'_BYTES=.*$',key+'_BYTES=REQUIRED_NATIVE07_'+key+'_BYTES',unsealed,flags=re.M)
+        unsealed=re.sub('^'+key+'_SHA=.*$',key+'_SHA=REQUIRED_NATIVE07_'+key+'_SHA256',unsealed,flags=re.M)
+    p=root/'unsealed.sh';p.write_text(unsealed)
+    r=subprocess.run(['sh',p,'run','3','2026-12-19T01:00:00Z'],capture_output=True,text=True,timeout=5)
+    assert r.returncode==2 and r.stderr=='NATIVE07_CONTROL_REFUSED unresolved_or_invalid_cpu_pins\n'
+    done('unsealed-whole-script-before-hardware-access')
+    validator='\n'.join(fn(n) for n in ('decimal','hex64','validate_cpu_pins'))+'\nvalidate_cpu_pins'
+    for size,digest,rc in [('1','0'*64,0),('4194304','a'*64,0),('4194305','a'*64,1),('0','a'*64,1),('99999999999999999999','a'*64,1),('1','a'*63,1),('1','g'*64,1)]:
+        run(validator,{'CPU_BYTES':size,'CPU_SHA':digest},rc);done('artifact-bound-'+size+'-'+digest[:2])
+    mem=root/'meminfo';threshold=(512+128+88)*1024
+    good=f'MemFree: {threshold} kB\nCmaFree: 524288 kB\nSwapTotal: 0 kB\n'
+    for name,data,rc in [('exact',good,0),('below',good.replace(str(threshold),str(threshold-1)),3),('rss-no-credit',good.replace(str(threshold),str(threshold-1))+'RssAnon: 999999999 kB\n',3),('swap',good.replace('SwapTotal: 0','SwapTotal: 1'),2),('duplicate',good+'MemFree: 999999 kB\n',2),('missing',good.replace('CmaFree: 524288 kB\n',''),2)]:
+        mem.write_text(data);r=run(fn('control_capacity')+'\ncontrol_capacity "$MEM"',{'MEM':str(mem)},rc)
+        if rc in (0,3):
+            d=json.loads(r.stdout);assert d['active_guest_credit_bytes']==0 and d['control_envelope_bytes']==88*1024**2
+        done('capacity-'+name)
+    record=root/'result';record.mkdir()
+    for control,lines in golden.items():
+        complete='\n'.join(lines)+'\n'
+        variants=[('exact',complete,'','0',0),('missing',complete.split('\n',1)[1],'','0',1),('duplicate',complete+lines[0]+'\n','','0',1),('substring','prefix '+complete,'','0',1),('extra',complete+'unexpected\n','','0',1),('status',complete,'','124',1),('stderr',complete,'failure\n','0',1)]
+        if control=='dense':variants += [('overflow-published',complete.replace('"hits":0','"hits":1'),'','0',1),('missed-slot',complete.replace('"slots":1536','"slots":1535'),'','0',1)]
+        for name,out,err,status,rc in variants:
+            (record/'stdout').write_text(out);(record/'stderr').write_text(err)
+            run(fn('control_success')+'\ncontrol_success',{'control':control,'record':str(record),'status':status},rc)
+            done('result-'+control+'-'+name)
+    # Run the actual identity predicate against synthetic files. Only owner/mount
+    # checks and /proc location are replaced; no equipment is accessed.
+    helper='\n'.join(fn(n) for n in ('decimal','value','sha','starttime'))+'\nprivate_dir() { [ -d "$1" ] && [ ! -L "$1" ]; }\nregular() { [ -f "$1" ] && [ ! -L "$1" ]; }'
+    closure=fn('closed_s34').replace('"/proc/$owner"','"$PROC/$owner"')
+    for mode in ['closed','wrong-pid-stat','linked-stat','wrong-start','wrong-raw','wrong-end','missing-completion','wrong-marker','live-runner-pid','live-supervisor-pid','live-memory-observer.pid','live-launcher-pid']:
+        d=root/mode;d.mkdir();s=d/'sample';s.mkdir();proc=d/'proc';proc.mkdir();binary=d/'binary';binary.write_bytes(b'original')
+        vals={'host-boot-id':pin('BOOT'),'start.utc':'2026-12-18T23:36:13Z','runner-pid':pin('PID'),'supervisor-pid':'30715','memory-observer.pid':'31000','launcher-pid':'30600','raw-status':'3','end.utc':'2026-12-19T01:00:00Z','completion.json':'{}','supervisor.stdout':'S34_COMPLETE raw_status=3','runner-start.stat':pin('PID')+' (fixture) '+' '.join(['S']+['0']*18+[pin('START')]+['0']*3)}
+        for k,v in vals.items():(s/k).write_text(v+'\n')
+        if mode=='wrong-pid-stat':(s/'runner-start.stat').write_text(vals['runner-start.stat'].replace(pin('PID'),'123',1)+'\n')
+        elif mode=='linked-stat':(s/'runner-start.stat').unlink();(s/'runner-start.stat').symlink_to(binary)
+        elif mode=='wrong-start':(s/'runner-start.stat').write_text(vals['runner-start.stat'].replace(pin('START'),'999')+'\n')
+        elif mode=='wrong-raw':(s/'raw-status').write_text('0\n')
+        elif mode=='wrong-end':(s/'end.utc').write_text('2026-12-19T01:00:01Z\n')
+        elif mode=='missing-completion':(s/'completion.json').unlink()
+        elif mode=='wrong-marker':(s/'supervisor.stdout').write_text('S34_COMPLETE raw_status=0\n')
+        elif mode.startswith('live-'):(proc/vals[mode[5:]]).mkdir()
+        env={n:pin(n) for n in ('PID','START','BOOT')};env.update(S34=str(s),S34_BINARY=str(binary),S34_SHA=hashlib.sha256(binary.read_bytes()).hexdigest(),S34_RAW='3',S34_END=vals['end.utc'],PROC=str(proc))
+        run(helper+'\n'+closure+'\nclosed_s34',env,0 if mode=='closed' else 1);done('closure-'+mode)
+    # Whole batch dispatch uses sealed shell fixtures and synthetic admission.
+    # Actual target CPU, mounts and closure are NOT claimed by these controls.
+    for scenario in ['complete','gp-fails','reused-once']:
+        d=root/('batch-'+scenario);d.mkdir();text=source.replace('B=/p0/busybox','B=/usr/bin/env').replace('D=/run/p0/p1-native07-cpu-control-01','D='+shlex.quote(str(d)))
+        replacements={
+            'host_identity':'host_identity() { return 0; }',
+            'no_guest_process':'no_guest_process() { return 0; }',
+            'closed_s34':"closed_s34() { printf 'closed synthetic\\n'; }",
+            'regular':'regular() { [ -f "$1" ] && [ ! -L "$1" ]; }',
+            'snapshot':'''snapshot() { printf 'MemFree: 1048576 kB\\nCmaFree: 524288 kB\\nSwapTotal: 0 kB\\n' > "$record/$1.meminfo"; }''',
+        }
+        for n,replacement in replacements.items():text=text.replace(fn(n),replacement)
+        for control,name in [('pf','x64-pf-continuation'),('gp','x64-user-gp'),('movs','x64-movs-page'),('dense','cache-density-dense')]:
+            output='\n'.join(golden[control])+'\n';f=d/name
+            body='#!/bin/sh\nprintf \'%s\' '+shlex.quote(output)+'\n'
+            if scenario=='gp-fails' and control=='gp':body+='exit 9\n'
+            f.write_text(body);f.chmod(0o700);key=control.upper()
+            text=re.sub('^'+key+'_BYTES=.*$',key+'_BYTES='+str(f.stat().st_size),text,flags=re.M)
+            text=re.sub('^'+key+'_SHA=.*$',key+'_SHA='+hashlib.sha256(f.read_bytes()).hexdigest(),text,flags=re.M)
+        if scenario=='reused-once':(d/'run-once').mkdir()
+        script=d/'run.sh';script.write_text(text)
+        result=subprocess.run(['sh',script,'run','3','2026-12-19T01:00:00Z'],capture_output=True,text=True,timeout=15)
+        expected={'complete':0,'gp-fails':3,'reused-once':2}[scenario]
+        assert result.returncode==expected,(scenario,result.stdout,result.stderr)
+        if scenario=='complete':assert result.stdout.count('NATIVE07_CPU_CONTROL_PASS ')==4 and result.stdout.count('NATIVE07_ALL_CPU_CONTROLS_PASS ')==1
+        elif scenario=='gp-fails':assert 'gp_control_failed' in result.stderr and 'NATIVE07_CPU_CONTROL_PASS movs' not in result.stdout
+        else:assert 'run_reuse' in result.stderr and 'NATIVE07_CPU_CONTROL_PASS' not in result.stdout
+        done('whole-batch-'+scenario)
+print(json.dumps({'schema':1,'passed':len(cases),'cases':cases,'script_sha256':hashlib.sha256(SCRIPT.read_bytes()).hexdigest(),'test_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'physical_execution':False,'cpu_execution':False,'scope':'Actual shell predicates and batch dispatch with synthetic closure/admission and sealed shell fixtures; no device, target CPU, mount or physical identity qualification.'},indent=2))
