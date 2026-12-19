@@ -1,0 +1,4 @@
+native-presenter open native=720x1280 guest=1280x720 rotation=90 vendor=NVIDIA Corporation renderer=NVIDIA Tegra X1 (rev B) (nvgpu)/integrated cpu_upload=0 readback=0
+native-presenter capture=configured trigger=SIGUSR2 pid=24167 rgba_bytes=3686400 physical_panel_observed=false performance_measurement=false
+gpu-virgl api=gl egl-device=0 software-test=0 software-renderer=0 borrowed-display=1 connected-scanouts=1 capsets=2 virtio_mmio.device=512@0xf0003000:9
+native-presenter frame=1 producer=1 consumer=1 resource=0 cursor=0 readback=0 kind=clear cause=reset resource_frames=0 cursor_frames=0 clear_frames=1

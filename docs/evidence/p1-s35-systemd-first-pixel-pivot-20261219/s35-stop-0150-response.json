@@ -1,0 +1,8 @@
+{
+  "utc": "2026-12-19T16:04:23.752175+00:00",
+  "phase": "connected",
+  "last": "0150-s35-owned-stop.txt",
+  "offset": 238250,
+  "next": 239049,
+  "text": "B=/p0/busybox; S=/run/p0/p1-stock-amd64v1-s35-01/sample-35; p=241\r\r\n67\r\nHOST-ARM64-p0# printf 'S35_STOP0150_BEGIN\\n'\r\nS35_STOP0150_BEGIN\r\nHOST-ARM64-p0# if [ \"$($B cat /proc/sys/kernel/random/boot_id)\" = 6c5e1d11-b4f9-\r\r\n4e8d-8a87-6da2f8c8ebe6 ] && [ ! -e \"$S/raw-status\" ] && [ \"$($B sed 's/.*) //' /\r\r\nproc/$p/stat | $B awk '{print $20}')\" = 14055166 ] && $B cmp -s /proc/$p/cmdline\r\r\n \"$S/runner.cmdline\"; then (set -C; { printf 'reason=user_priority_guest_pixel\\n\r\r\noperator=root\\nsignal=TERM\\n'; $B date -u; $B cat /proc/$p/stat; } > \"$S/operato\r\r\nr-stop-0150\") && { $B kill -TERM \"$p\"; printf 'S35_OPERATOR_TERM status=%s\\n' \"$\r\r\n?\"; }; else printf 'S35_OPERATOR_STOP_REFUSED\\n'; fi\r\nS35_OPERATOR_TERM status=0\r\nHOST-ARM64-p0# printf 'S35_STOP0150_END\\n'\r\nS35_STOP0150_END\r\nHOST-ARM64-p0# \u001b[6n"
+}
