@@ -26,6 +26,13 @@ U32 = (1 << 32) - 1
 FIXTURE = 'fefe3f0326dd25d039414c1ab922d3ee'
 GUEST_ROOT = '/run/p1-g02-original-xorg-01'
 X11 = GUEST_ROOT + '/root/run/g02-x11-01'
+# Exact serial bytes through the idle prompt following the card probe.
+# This includes the original refusal and the verified transport/child links.
+CARD_PREFIX_BYTES = 56635
+CARD_PREFIX_SHA = 'ced4f255c8dc236b23747d1fdb0d04cdd209c6717e89ac4df286bab87b6d1f48'
+CARD_REFUSAL = 'G02_GUEST_READINESS_REFUSED reason=card_device records=' + GUEST_ROOT
+CARD_SEQUENCE = ('G03_CARD_BEGIN', 'G03_CARD_END', 'G03_CARD_RESUME', 'G03_CARD_RC=0',
+                 'G03_XORG_PREPARED', 'G03_XORG_SEALED')
 STATIC_CAPTURE = {
     'frame.json': 4096,
     'frame.ppm': len(HEADER) + PIXELS,
@@ -202,7 +209,7 @@ def validate_presenter(rows, m, baseline):
 
 
 def guest_evidence(serial):
-    """Accept LF-terminated records from the immutable G02 payload only."""
+    """Validate a clean run or the single pinned G03 card_device continuation."""
     rows = lines(serial)
 
     def unique(prefix, expected=None):
@@ -229,12 +236,33 @@ def guest_evidence(serial):
                    'original_root_writable=false')
     start = unique('G02_XORG_START_DISPATCHED', f'G02_XORG_START_DISPATCHED nonce={NONCE} '
                    f'records={X11} ready=false frame_claimed=false')
+    display = unique('G02_STATUS_READY', f'G02_STATUS_READY nonce={NONCE}')
     client = unique('G02_XORG_CLIENT_DISPATCHED')
-    require(observed < passed < end < begin < xorg < help_status < ready < start < client,
-            'guest record order')
-    require(not any(row.startswith(('G02_GUEST_READINESS_REFUSED', 'G02_XORG_REFUSED',
-                                    'G02_XORG_EXIT', 'G02_XMESSAGE_EXIT')) for row in rows[:client]),
-            'guest refusal or premature exit')
+    refused = [i for i, row in enumerate(rows) if re.match(r'G0[23]_[A-Z0-9_]*REFUSED', row)]
+    card = [i for i, row in enumerate(rows) if row.startswith(('G03_CARD_', 'G03_XORG_'))]
+    recovery = None
+    order = [observed, passed, end, begin]
+    if refused or card:
+        # A partial recovery must never fall back to the clean path. Check
+        # bytes before normalizing terminal CRs. Never export the raw probe.
+        require(len(serial) >= CARD_PREFIX_BYTES and
+                digest(serial[:CARD_PREFIX_BYTES]) == CARD_PREFIX_SHA, 'card probe prefix')
+        require(len(refused) == 1 and rows[refused[0]] == CARD_REFUSAL,
+                'unexpected guest refusal')
+        require(tuple(rows[i] for i in card) == CARD_SEQUENCE, 'card recovery markers')
+        probe_begin, probe_end, resumed, rc, prepared, sealed = card
+        card_path = GUEST_ROOT + '/resume-01/card.sh:'
+        seal = unique(card_path, card_path + ' OK')
+        order += [refused[0], probe_begin, probe_end, seal, resumed, xorg, help_status, ready,
+                  rc, prepared, sealed]
+        recovery = {'reason': 'card_device', 'prefix_bytes': CARD_PREFIX_BYTES,
+                    'prefix_sha256': CARD_PREFIX_SHA}
+    else:
+        order += [xorg, help_status, ready]
+    order += [start, display, client]
+    require(order == sorted(order), 'guest record order')
+    require(not any(row.startswith(('G02_XORG_EXIT', 'G02_XMESSAGE_EXIT'))
+                    for row in rows[:client]), 'premature guest exit')
     # The echoed status command contains fragments of the marker. Only accept
     # a real, complete status block. Earlier not-ready polls are permitted.
     status = [row for row in rows if row.startswith('G02_STATUS_')]
@@ -256,9 +284,7 @@ def guest_evidence(serial):
     return {'display': int(match[1]), 'vt': int(match[2]), 'xdpyinfo_status': 0,
             'xorg_help_status': 0, 'xmessage_supervisor_dispatched': True,
             'xmessage_execution_verified': False,
-            'markers': [rows[i] for i in (observed, passed, end, begin, xorg, help_status,
-                                           ready, start)] + [f'G02_STATUS_READY nonce={NONCE}',
-                                                            rows[client]]}
+            'recovery': recovery, 'markers': [rows[i] for i in order]}
 
 
 def validate_g03(meta_raw, ppm, runner, serial, request, status, baseline_raw):

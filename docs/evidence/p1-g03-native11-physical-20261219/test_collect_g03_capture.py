@@ -21,6 +21,7 @@ if not READER.is_file():
                    if (p / 'tools/p1/observe_s34_http.py').is_file()), READER)
 G01 = os.environ.get('G01_SAMPLE')
 G02 = os.environ.get('G02_SAMPLE')
+CARD_PREFIX = os.environ.get('G03_CARD_PREFIX')
 
 # Synthetic stream following the pinned presenter and immutable guest scripts.
 # The two-colour byte pattern has no visual meaning.
@@ -72,6 +73,92 @@ REQUEST = f'nonce={c.NONCE}\npid=24731\nstarttime=16894479\nsignal=SIGUSR2\n'.en
 def fixture():
     return dict(meta_raw=json.dumps(META).encode(), ppm=PPM, runner=RUNNER, serial=SERIAL,
                 request=REQUEST, status=b'0\n', baseline_raw=b'3\n')
+
+
+def resumed_suffix():
+    # The probe prefix ends in a prompt without an LF. First finish its
+    # echoed command line, then append only synthetic post-probe output.
+    tail = SERIAL[SERIAL.index(b'file=/usr/lib/xorg/Xorg '):]
+    return (b'echo G03_CARD_RC=$?)\r\r\n' + c.GUEST_ROOT.encode() +
+            b'/resume-01/card.sh: OK\r\nG03_CARD_RESUME\r\n' +
+            tail.replace(b'G02_XORG_START_DISPATCHED',
+                         b'G03_CARD_RC=0\r\nG03_XORG_PREPARED\r\nG03_XORG_SEALED\r\n'
+                         b'G02_XORG_START_DISPATCHED'))
+
+
+class CardRecovery(unittest.TestCase):
+    def setUp(self):
+        prefix = (SERIAL[:SERIAL.index(b'file=/usr/lib/xorg/Xorg ')] +
+                  b'G02_GUEST_READINESS_REFUSED reason=card_device records=' +
+                  c.GUEST_ROOT.encode() + b'\r\nG03_CARD_BEGIN\r\nG03_CARD_END\r\n'
+                  b'skrillex-stock-gpu# \x1b[6n')
+        self.prefix = prefix.rjust(c.CARD_PREFIX_BYTES, b'\n')
+        self.tail = resumed_suffix()
+
+    def synthetic(self, data):
+        # Substitute only the digest of the synthetic fixture. The real pin
+        # is independently exercised by the optional private prefix test.
+        with patch.object(c, 'CARD_PREFIX_SHA', c.digest(self.prefix)):
+            return c.guest_evidence(data)
+
+    def test_scoped_recovery(self):
+        self.assertIsNone(c.guest_evidence(SERIAL)['recovery'])
+        proof = self.synthetic(self.prefix + self.tail)
+        self.assertEqual(proof['recovery'], {'reason': 'card_device', 'prefix_bytes': 56635,
+                                            'prefix_sha256': c.digest(self.prefix)})
+        self.assertEqual(proof['markers'].count(c.CARD_REFUSAL), 1)
+        self.assertEqual([x for x in proof['markers'] if x.startswith('G03_')],
+                         list(c.CARD_SEQUENCE))
+        self.assertFalse(proof['xmessage_execution_verified'])
+
+    def test_unpinned_prefix_and_partial_recovery(self):
+        with self.assertRaisesRegex(ValueError, 'card probe prefix'):
+            c.guest_evidence(self.prefix + self.tail)
+        for data in (b' ' + self.prefix[1:] + self.tail, self.prefix[:-1] + self.tail,
+                     self.prefix + self.tail[:-1], self.prefix + SERIAL,
+                     SERIAL + b'G03_CARD_RC=0\n', SERIAL + b'G02_XORG_REFUSED\n'):
+            with self.assertRaises(ValueError):
+                self.synthetic(data)
+
+    def test_incomplete_echo_duplicate_and_changed_markers(self):
+        for prefix in (b'/run/', b'G03_CARD_RESUME', b'file=/usr/lib/xorg/Xorg ', b'G02_XORG_HELP_STATUS',
+                       b'G02_GUEST_READINESS_COMPLETE', b'G03_CARD_RC=', b'G03_XORG_PREPARED',
+                       b'G03_XORG_SEALED', b'G02_XORG_START_DISPATCHED', b'G02_STATUS_READY',
+                       b'G02_XORG_CLIENT_DISPATCHED'):
+            line, = [x for x in self.tail.split(b'\n') if x.startswith(prefix)]
+            for change in (b'', b'echo ' + line, line + b'\n' + line, line.rstrip(b'\r') + b'!'):
+                with self.subTest(prefix=prefix, change=change), self.assertRaises(ValueError):
+                    self.synthetic(self.prefix + self.tail.replace(line + b'\n', change + b'\n'))
+
+    def test_failed_or_reordered_continuation(self):
+        for extra in (c.CARD_REFUSAL.encode(), b'G02_GUEST_READINESS_REFUSED reason=other',
+                      b'G02_XORG_REFUSED phase=start', b'G03_CARD_REFUSED', b'G02_GUEST_MARKER_REFUSED'):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                self.synthetic(self.prefix + self.tail + extra + b'\n')
+        with self.assertRaises(ValueError):
+            self.synthetic(self.prefix + self.tail.replace(b'G03_CARD_RC=0', b'G03_CARD_RC=1'))
+        rows = self.tail.split(b'\n')
+        milestones = [i for i, row in enumerate(rows)
+                      if row.startswith((b'/run/', b'G03_', b'file=', b'G02_XORG_', b'G02_GUEST_',
+                                         b'G02_STATUS_READY'))]
+        self.assertEqual(len(milestones), 11)
+        for a, b in zip(milestones, milestones[1:]):
+            mutated = rows.copy()
+            mutated[a], mutated[b] = mutated[b], mutated[a]
+            with self.subTest(a=a, b=b), self.assertRaises(ValueError):
+                self.synthetic(self.prefix + b'\n'.join(mutated))
+
+    @unittest.skipUnless(CARD_PREFIX, 'optional private G03 serial prefix through card probe')
+    def test_private_prefix_synthetic_suffix(self):
+        prefix = Path(CARD_PREFIX).read_bytes()
+        self.assertEqual(len(prefix), 56635)
+        self.assertEqual(c.digest(prefix),
+                         'ced4f255c8dc236b23747d1fdb0d04cdd209c6717e89ac4df286bab87b6d1f48')
+        result = c.validate_g03(**{**fixture(), 'serial': prefix + self.tail})
+        self.assertEqual(result['guest']['recovery']['prefix_sha256'], c.digest(prefix))
+        self.assertFalse(result['physical_panel_observed'])
+        with self.assertRaisesRegex(ValueError, 'card probe prefix'):
+            c.guest_evidence(prefix[:-1] + b' ' + self.tail)
 
 
 class Validation(unittest.TestCase):
