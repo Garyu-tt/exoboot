@@ -1,4 +1,71 @@
-# Latest checkpoint — 2026-12-19 15:44:24 Europe/Kyiv
+# Latest checkpoint — 2026-12-19 16:09:12 Europe/Kyiv
+
+**S35 is RUNNING at the retained observation. Do not relaunch or replace it.**
+At 14:09:12 UTC / 16:09:12 Kyiv, validated observation 026 recorded
+**1,149,564,884 retired instructions / 146,193 calls / 1,608.352813501 seconds**,
+`final=0`, `accounting-fault=0`, no terminal fault and no raw-status/end record.
+HTTP observations validate identity before and after reads but are not atomic.
+
+This is the single launch from 13:42:15Z: actual runner PID 24167,
+start 14055166, supervisor 23656, Switch boot
+`6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6`, sample
+`/run/p0/p1-stock-amd64v1-s35-01/sample-35`. Command 0144 independently checked
+actual `ld-linux-aarch6` process state R and the same start tick at 13:55:50Z.
+Observation 013 at 13:56:12Z retained all five VirtIO-MMIO registrations,
+including the GPU at `0xf0003000` / IRQ 9. Registration does not establish DRM,
+a display manager or guest-rendered output.
+
+The frozen native09 source/runtime/package pins and all eight physical CPU
+passes below remain in force. Source `df4adc4b074d9fbe96ec29cff298e11bec175c58`,
+tree `c96942e46fef49eeeed87a64275fe843457df393`, runtime SHA256
+`fb8a4596ec982a44f02a414ac8a626ac1b82ce351cbeb80284e4d49d4681306b`.
+No rebuild or runtime replacement is part of this observation. The original
+Ubuntu, slot A, shared IPL and SD are unchanged. KDE, guest-rendered frames,
+full AMD64-v1 qualification and S35 passage beyond S34's final LEA are not yet
+established. No capture signal is recorded in this checkpoint.
+
+Root remains the sole hardware/USB/serial/guest operator. The retained serial
+boundary is **0144 / cursor 229770**. **Read the live queue before choosing any
+next number**; later commands may exist. The detached observer belongs to
+WSL PID 57626 / start 8135294 / boot 099d7ab4-fe97-48db-b7f3-46d2128d2af7,
+`p0/p1-s35-2645-01/observation-loop-01`. It keeps the earlier 60 s interval,
+240-observation/4h bounds and stop-on-first-error/status rule. Read owner/latest,
+actual process identity and terminal records before acting. Never restart an
+uncertain observer, relaunch S35 or unmount its active COW blindly.
+
+Future closure handling is prepared, not executed: exporter
+`tools/p1/export_closed_s35.sh` and local verifier
+`tools/p1/verify_closed_s35_archive.py` require actual observed raw status/end
+UTC and exact native09/sample provenance. The exporter has 26 offline controls;
+the verifier has 47 synthetic-archive controls; both have independent source
+reviews. Their outcome constants remain unknown. The exporter first requires
+absence of all four registered owners and guarded COW identity. A successful
+local verification establishes archive-record consistency; it cannot observe
+physical process absence. See [closure preparation](docs/p1-s35-archive/HANDOFF.md).
+No final S35 archive, closure or guest acceptance is claimed here.
+
+The original-guest diagnostic corpus is ready for later fault attribution.
+Host-only extraction preserved the 3-GiB image's exact hash/identity before and
+after and completed 21 commands successfully. Seven artifacts include systemd,
+its two libraries, libc, loader, System.map and kernel. The exact result SHA256
+is `e025987d4247c58614816e9c7b502813e5514a4c8aa7a01020db1f5136350573`.
+Original kernel extraction yielded ELF SHA256
+`f883f62f6ac4bc06f4e295f74f16fccf10eece84c249aee772b4297a70ddf390`.
+These are preparation records; no guest code fixture bytes are published.
+
+Read-only maps cover actual MMIO/graphics configuration and checkpoint APIs.
+The PCI-probe message alone is not a GPU blocker; full machine save/restore
+is not available in native09, and a COW/serial archive is not a CPU/RAM
+checkpoint. Exoboot Actions at the previous public head 95526515 completed
+68/68 successfully. CI for any later publication must be checked separately.
+
+Raw observations, exact corpus metadata, source reviews and that CI snapshot:
+[docs/evidence/p1-s35-running-diagnostics-20261219](docs/evidence/p1-s35-running-diagnostics-20261219/HANDOFF.md).
+The full earlier physical/build/S35-launch evidence remains in
+[docs/evidence/p1-native09-physical-s35-20261219](docs/evidence/p1-native09-physical-s35-20261219/HANDOFF.md).
+All checkpoints below are historical and superseded where they disagree.
+
+# Historical checkpoint — 2026-12-19 15:44:24 Europe/Kyiv
 
 **S35 is RUNNING as observed. Do not relaunch or replace it.** It started
 once at `2026-12-19T13:42:15Z` (15:42:15 Kyiv). Actual runner PID `24167`,
