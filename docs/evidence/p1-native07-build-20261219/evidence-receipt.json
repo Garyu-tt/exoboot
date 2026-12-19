@@ -1,0 +1,69 @@
+{
+  "schema": "p1-native07-build-evidence-v1",
+  "qualification_records": {
+    "path": "qualification-records-01.tar.gz",
+    "bytes": 145410,
+    "sha256": "a3ebcbb2bb88742564ba50de4d392709a8380083e0ea464c0f89825f5e2b6dce",
+    "regular_files": 285,
+    "contains_binaries": false
+  },
+  "accepted_audit": {
+    "repository_path": "docs/p1-native07-physical-controls/native07-artifact-audit.json",
+    "archive_member": "artifact-audit.json",
+    "bytes": 102498,
+    "sha256": "5da93847b8d9b2f3dc622e0a612e5957e6fa2558c28b50834a34f47a0eea4fa4",
+    "exit_code": 0,
+    "stderr_bytes": 0
+  },
+  "driver": {
+    "pid": 30204,
+    "start_ticks": "3456555",
+    "boot_id": "099d7ab4-fe97-48db-b7f3-46d2128d2af7",
+    "start_utc": "2026-12-19T00:44:24Z",
+    "complete_utc": "2026-12-19T00:58:38Z",
+    "nice": 19,
+    "make_jobs": 2
+  },
+  "command_count": 123,
+  "stdout_stderr_hashes": 246,
+  "physical_execution": false,
+  "whole_guest_boot": false,
+  "performance_claim": false,
+  "files": [
+    {
+      "path": "audit-01.py",
+      "bytes": 34158,
+      "sha256": "1ab7d8ed9499867ba2dcadc7282fdf246bde7e48149cba0886e708d106879fbb"
+    },
+    {
+      "path": "audit-launch-01.py",
+      "bytes": 472,
+      "sha256": "4c979beaeccecbaa9ffcace3dc6de019dd3b0625d9cea4c5c41975b3ac6ff752"
+    },
+    {
+      "path": "build_driver.py",
+      "bytes": 10568,
+      "sha256": "ce34a10ba1d72d28acb3e72a959318eb26c36fb29b3074db9b771e85fded7155"
+    },
+    {
+      "path": "bundle-receipt.json",
+      "bytes": 11220,
+      "sha256": "888e26338ddc28c7cdf211756bdbfe0ba654aac772f994ca4ebe0ecac4b906c5"
+    },
+    {
+      "path": "launch.py",
+      "bytes": 259,
+      "sha256": "1c58733c16744200cc802d319d6662e1cbe16d049b147eb99c6854642fa4a615"
+    },
+    {
+      "path": "qualification-records-01.tar.gz",
+      "bytes": 145410,
+      "sha256": "a3ebcbb2bb88742564ba50de4d392709a8380083e0ea464c0f89825f5e2b6dce"
+    },
+    {
+      "path": "source-pins.json",
+      "bytes": 847,
+      "sha256": "6893c39d3ee72850267ee7fcac223cd6db8010651d7b071fef8b43a97ac4992c"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "source_branch": "p1/native07-20261219-proshka",
+  "source_commit": "073ebcd63f26f1c82c0cc2b7b69019a3310ed28d",
+  "source_tree": "a30ee877a1260f856f3a20c6cfbe0572084a8fba",
+  "builder_commit": "4b5f7e9a59209e3c45c6eeb233474ebcb5ad8462",
+  "builder_tree": "9fe2db53bf6564f86347ccb4f4d735b06c74deba",
+  "builder_sha256": "d5130abe429cf73a78d1cffeec4d0bc1c77da55e92b5da874050e5725bae996d",
+  "helper_sha256": "54185802ea7cb699ef1e7b36f3ff4956eb1fd4f201169d537011ad6afa2dea8a",
+  "native_source_sha256": "c4e33f0a47824302d2964f69342825d50c8d4ec5356a8b9d5f1c0c7ac2e97ff0",
+  "native_source_bytes": 13454,
+  "native_seal_commit": "88fe317ce0ca18b24fd23c41d4ed6b6f826d2ad3",
+  "native_seal_tree": "de68f4ddf1d247732fe8788ccc8982fd61defae8",
+  "native_cache": "dense-two-way",
+  "cpu_profile": "experimental-amd64-v1",
+  "physical_execution": false
+}

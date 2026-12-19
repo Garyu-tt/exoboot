@@ -3,7 +3,7 @@
 import argparse, datetime as dt, hashlib, json, os, subprocess, sys, time, uuid
 from pathlib import Path
 
-OBSERVER_SHA = '29a984aa6eb2d468c1f0662710ca9fe53e0eed07e6b8180e201288902ee88262'
+OBSERVER_SHA = '3b650637d067dd8368decd64138cc674b8adfdf6eff653cb0a4d0cca5424d6b6'
 INTERVAL, MAX_CALLS, WALL, CHILD_TIMEOUT = 60, 120, 7200, 65
 def utc():
     return dt.datetime.now(dt.timezone.utc).isoformat()

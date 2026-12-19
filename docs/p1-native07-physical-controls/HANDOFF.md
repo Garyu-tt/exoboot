@@ -1,9 +1,9 @@
 # Native07 sequential physical CPU controls
 
-Prepared for the root coordinator. No target transfer or execution is claimed.
-All four artifact pins deliberately remain unresolved until the complete
-native07 build and independent audit finish. `run` refuses before hardware
-reads or record creation while any pin is unresolved.
+All four artifacts are now pinned from the completed native07 build and its
+verified audit. No target transfer or execution is claimed. The script still
+refuses before hardware reads or record creation if any pin is unresolved or
+invalid; the offline suite tests a deliberately unsealed copy as well.
 
 The source is Skrillex `073ebcd63f26f1c82c0cc2b7b69019a3310ed28d`, tree
 `a30ee877a1260f856f3a20c6cfbe0572084a8fba`, paired with Exoboot builder
@@ -47,8 +47,27 @@ matches the retained AArch64 qualification. Review and offline controls refer
 to script SHA256
 `226d80d8f938ceafc24d48c7e0264afb88b6471123d11b7b4f0786f1bcc4470f`.
 
-Root must bind all four sizes/hashes to the final assertion-enabled, full
-five-flag compile records, fresh numerical archives and static ELF identities
-before staging. Source/flag strings alone do not prove a binary's origin.
+## Completed build and pin-only update
+
+The build completed at 2026-12-19T00:58:38Z with all 123 command outcomes
+matching their contracts. The auditor verified 246 stdout/stderr hashes,
+fresh numerical archives, actual five-flag compiler argv, all required gates,
+package/ELF identities and the transfer allocation. Its exact complete report
+is `native07-artifact-audit.json`, SHA256
+`5da93847b8d9b2f3dc622e0a612e5957e6fa2558c28b50834a34f47a0eea4fa4`.
+
+| Static AArch64 control | Bytes | SHA256 |
+| --- | ---: | --- |
+| Page-fault continuation | 992328 | `3a534787d0352e440977c3442d3d15b1d95599d35682c2cb986a0739844307c1` |
+| User general protection | 992608 | `05d423a6ffce1bf725b8e115d37499fcd533b3533f752e68ebd7650714fac023` |
+| REP MOVS | 1129504 | `eb4c4d02c9a7dfaf162042d0347e075a77b1d4378a6b6cfc0f335c26b5c034cc` |
+| Dense cache | 926224 | `923d37f02f1c77e6dcc2038b771d4d98aa140c82f5a71d8bd3b7271660f81045` |
+
+Only these eight size/hash assignments changed in the reviewed launcher.
+All 65 offline controls pass again; `pinned-offline-controls.json` records the
+current script/test identities. The complete audit retains actual stdout,
+compile argv and static ELF64LE ET_EXEC/AArch64 headers, with no interpreter
+or dynamic segment. Source/flag strings alone are not treated as origin proof.
+
 No Linux boot, KDE, graphics result or physical performance is established
-by this preparation or by the eventual component controls.
+by these build controls or by the future component qualification.
