@@ -22,6 +22,7 @@ if not READER.is_file():
 G01 = os.environ.get('G01_SAMPLE')
 G02 = os.environ.get('G02_SAMPLE')
 CARD_PREFIX = os.environ.get('G03_CARD_PREFIX')
+HELP_PREFIX = os.environ.get('G03_HELP_PREFIX')
 
 # Synthetic stream following the pinned presenter and immutable guest scripts.
 # The two-colour byte pattern has no visual meaning.
@@ -87,6 +88,18 @@ def resumed_suffix():
 
 
 class CardRecovery(unittest.TestCase):
+    @unittest.skipUnless(HELP_PREFIX, 'optional physical Xorg -help prefix')
+    def test_guest_help_readback(self):
+        serial = Path(HELP_PREFIX).read_bytes()
+        self.assertEqual(c.verified_help(serial + b'echo later\n')['stderr_bytes'], 6666)
+        changed = serial.replace(b'-showDefaultModulePath', b'-showDefaultModuleXath', 1)
+        for bad in (serial[:-1], changed, serial[1:]):
+            with self.assertRaisesRegex(ValueError, 'physical Xorg help prefix'):
+                c.verified_help(bad)
+        with patch.object(c, 'HELP_PREFIX_SHA', c.digest(changed)):
+            with self.assertRaisesRegex(ValueError, 'Xorg help readback'):
+                c.verified_help(changed)
+
     def setUp(self):
         prefix = (SERIAL[:SERIAL.index(b'file=/usr/lib/xorg/Xorg ')] +
                   b'G02_GUEST_READINESS_REFUSED reason=card_device records=' +

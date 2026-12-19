@@ -30,6 +30,9 @@ X11 = GUEST_ROOT + '/root/run/g02-x11-01'
 # This includes the original refusal and the verified transport/child links.
 CARD_PREFIX_BYTES = 56635
 CARD_PREFIX_SHA = 'ced4f255c8dc236b23747d1fdb0d04cdd209c6717e89ac4df286bab87b6d1f48'
+HELP_PREFIX_BYTES = 68635
+HELP_PREFIX_SHA = 'ede0b9ccb46b941585cd6d4b7d82380965371c11143c127c1aa97bcea138e2f8'
+HELP_STDERR = '0efe03b4ce1d1a9c30cee92d07b8c86426b88d3fcb52abeb7ad75423f8a8997b'
 CARD_REFUSAL = 'G02_GUEST_READINESS_REFUSED reason=card_device records=' + GUEST_ROOT
 CARD_SEQUENCE = ('G03_CARD_BEGIN', 'G03_CARD_END', 'G03_CARD_RESUME', 'G03_CARD_RC=0',
                  'G03_XORG_PREPARED', 'G03_XORG_SEALED')
@@ -208,6 +211,25 @@ def validate_presenter(rows, m, baseline):
     return proof
 
 
+def verified_help(serial):
+    """Reproduce the guest file hash from the serial bytes through 0025."""
+    data = serial[:HELP_PREFIX_BYTES]
+    require(len(data) == HELP_PREFIX_BYTES and digest(data) == HELP_PREFIX_SHA,
+            'physical Xorg help prefix')
+    stream = data.replace(b'\r\n', b'\n')
+    for name, length, seal in [('stdout', 0, digest(b'')), ('stderr', 6666, HELP_STDERR)]:
+        begin = (f'G02_XORG_HELP_STREAM stream={name} bytes={length}\n'
+                 f'{seal}  {GUEST_ROOT}/Xorg-help.{name}\n').encode()
+        end = f'\nG02_XORG_HELP_STREAM_END stream={name}\n'.encode()
+        require(stream.count(begin) == stream.count(end) == 1, 'Xorg help framing')
+        body, marker, stream = stream.split(begin)[1].partition(end)
+        require(marker and len(body) == length and digest(body) == seal, 'Xorg help readback')
+    require(stream.startswith(b'G02_XORG_HELP_STATUS status=0 timeout_guest_seconds=60\n')
+            and stream.endswith(b'G03_CARD_RC=0\nskrillex-stock-gpu# \x1b[6n'), 'help return')
+    return {'prefix_bytes': len(data), 'prefix_sha256': digest(data),
+            'stdout_bytes': 0, 'stderr_bytes': 6666, 'stderr_sha256': HELP_STDERR}
+
+
 def guest_evidence(serial):
     """Validate a clean run or the single pinned G03 card_device continuation."""
     rows = lines(serial)
@@ -367,6 +389,8 @@ def collect_once(mod, out):
         result = validate_g03(data['frame.json'], data['frame.ppm'], data['runner.log'],
                               data['serial.log'], data['capture-request.txt'],
                               data['capture-status.txt'], data['preclient-producer.txt'])
+        if result['guest']['recovery']:
+            result['guest']['help_readback'] = verified_help(data['serial.log'])
     finally:
         mod.save(out/'requests.json', mod.encoded(r.requests))
 
