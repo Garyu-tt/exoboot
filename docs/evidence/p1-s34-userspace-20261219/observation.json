@@ -1,0 +1,1114 @@
+{
+  "schema": "s34-bounded-http-observation-v1",
+  "base_url": "http://172.31.0.2:26380",
+  "requests": [
+    {
+      "name": "runner-pid",
+      "method": "HEAD",
+      "requested_range": null,
+      "requested_utc": "2026-12-19T00:50:43.082508+00:00",
+      "timeout_seconds": 5.0,
+      "status": 200,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Fri, 18 Dec 2026 23:36:13 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25c36d-6\""
+        ],
+        [
+          "Content-Length",
+          "6"
+        ]
+      ]
+    },
+    {
+      "name": "runner-pid",
+      "method": "GET",
+      "requested_range": [
+        0,
+        5
+      ],
+      "requested_utc": "2026-12-19T00:50:43.091572+00:00",
+      "timeout_seconds": 5.0,
+      "status": 206,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Content-type",
+          "text/html"
+        ],
+        [
+          "Content-Range",
+          "bytes 0-5/6"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Fri, 18 Dec 2026 23:36:13 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25c36d-6\""
+        ],
+        [
+          "Content-Length",
+          "6"
+        ]
+      ],
+      "body": {
+        "source": "runner-pid",
+        "head_length": 6,
+        "offset": 0,
+        "requested_bytes": 6,
+        "limit": 32,
+        "kind": "static",
+        "snapshot_atomic": false,
+        "content_range": "bytes 0-5/6",
+        "complete": true,
+        "file": "runner-pid.before",
+        "bytes": 6,
+        "sha256": "bc559e1de8e6a79f368b199625ec47e41a9cb8bb96b1c026e1f5735eab2654ae"
+      }
+    },
+    {
+      "name": "runner-start.stat",
+      "method": "HEAD",
+      "requested_range": null,
+      "requested_utc": "2026-12-19T00:50:43.105574+00:00",
+      "timeout_seconds": 5.0,
+      "status": 200,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Fri, 18 Dec 2026 23:36:13 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25c36d-101\""
+        ],
+        [
+          "Content-Length",
+          "257"
+        ]
+      ]
+    },
+    {
+      "name": "runner-start.stat",
+      "method": "GET",
+      "requested_range": [
+        0,
+        256
+      ],
+      "requested_utc": "2026-12-19T00:50:43.112584+00:00",
+      "timeout_seconds": 5.0,
+      "status": 206,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Content-type",
+          "text/html"
+        ],
+        [
+          "Content-Range",
+          "bytes 0-256/257"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Fri, 18 Dec 2026 23:36:13 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25c36d-101\""
+        ],
+        [
+          "Content-Length",
+          "257"
+        ]
+      ],
+      "body": {
+        "source": "runner-start.stat",
+        "head_length": 257,
+        "offset": 0,
+        "requested_bytes": 257,
+        "limit": 4096,
+        "kind": "static",
+        "snapshot_atomic": false,
+        "content_range": "bytes 0-256/257",
+        "complete": true,
+        "file": "runner-start.stat.before",
+        "bytes": 257,
+        "sha256": "83992a3f8761066938f2958c0e867f87af1e4436c97a03b4642b38c6a03a6fa8"
+      }
+    },
+    {
+      "name": "start.utc",
+      "method": "HEAD",
+      "requested_range": null,
+      "requested_utc": "2026-12-19T00:50:43.125809+00:00",
+      "timeout_seconds": 5.0,
+      "status": 200,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Fri, 18 Dec 2026 23:36:13 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25c36d-15\""
+        ],
+        [
+          "Content-Length",
+          "21"
+        ]
+      ]
+    },
+    {
+      "name": "start.utc",
+      "method": "GET",
+      "requested_range": [
+        0,
+        20
+      ],
+      "requested_utc": "2026-12-19T00:50:43.133034+00:00",
+      "timeout_seconds": 5.0,
+      "status": 206,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Content-type",
+          "text/html"
+        ],
+        [
+          "Content-Range",
+          "bytes 0-20/21"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Fri, 18 Dec 2026 23:36:13 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25c36d-15\""
+        ],
+        [
+          "Content-Length",
+          "21"
+        ]
+      ],
+      "body": {
+        "source": "start.utc",
+        "head_length": 21,
+        "offset": 0,
+        "requested_bytes": 21,
+        "limit": 64,
+        "kind": "static",
+        "snapshot_atomic": false,
+        "content_range": "bytes 0-20/21",
+        "complete": true,
+        "file": "start.utc.before",
+        "bytes": 21,
+        "sha256": "e35a48777faf1606b3d02407268a44f90761d94f77432ac4e75e79fb2f67bba6"
+      }
+    },
+    {
+      "name": "host-boot-id",
+      "method": "HEAD",
+      "requested_range": null,
+      "requested_utc": "2026-12-19T00:50:43.145671+00:00",
+      "timeout_seconds": 5.0,
+      "status": 200,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Fri, 18 Dec 2026 23:36:03 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25c363-25\""
+        ],
+        [
+          "Content-Length",
+          "37"
+        ]
+      ]
+    },
+    {
+      "name": "host-boot-id",
+      "method": "GET",
+      "requested_range": [
+        0,
+        36
+      ],
+      "requested_utc": "2026-12-19T00:50:43.152146+00:00",
+      "timeout_seconds": 5.0,
+      "status": 206,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Content-type",
+          "text/html"
+        ],
+        [
+          "Content-Range",
+          "bytes 0-36/37"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Fri, 18 Dec 2026 23:36:03 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25c363-25\""
+        ],
+        [
+          "Content-Length",
+          "37"
+        ]
+      ],
+      "body": {
+        "source": "host-boot-id",
+        "head_length": 37,
+        "offset": 0,
+        "requested_bytes": 37,
+        "limit": 64,
+        "kind": "static",
+        "snapshot_atomic": false,
+        "content_range": "bytes 0-36/37",
+        "complete": true,
+        "file": "host-boot-id.before",
+        "bytes": 37,
+        "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+      }
+    },
+    {
+      "name": "runner.log",
+      "method": "HEAD",
+      "requested_range": null,
+      "requested_utc": "2026-12-19T00:50:43.167496+00:00",
+      "timeout_seconds": 5.0,
+      "status": 200,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25d4de-24d920\""
+        ],
+        [
+          "Content-Length",
+          "2414880"
+        ]
+      ]
+    },
+    {
+      "name": "runner.log",
+      "method": "GET",
+      "requested_range": [
+        2390304,
+        2414879
+      ],
+      "requested_utc": "2026-12-19T00:50:43.174018+00:00",
+      "timeout_seconds": 5.0,
+      "status": 206,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Content-type",
+          "text/html"
+        ],
+        [
+          "Content-Range",
+          "bytes 2390304-2414879/2414880"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25d4de-24d920\""
+        ],
+        [
+          "Content-Length",
+          "24576"
+        ]
+      ],
+      "body": {
+        "source": "runner.log",
+        "head_length": 2414880,
+        "offset": 2390304,
+        "requested_bytes": 24576,
+        "limit": 24576,
+        "kind": "tail",
+        "snapshot_atomic": false,
+        "content_range": "bytes 2390304-2414879/2414880",
+        "complete": true,
+        "file": "runner.tail.bin",
+        "bytes": 24576,
+        "sha256": "66fe6e48a76c6f2e87b75499168d9c66072292b335d684889e6322e7c5d13941"
+      }
+    },
+    {
+      "name": "serial.log",
+      "method": "HEAD",
+      "requested_range": null,
+      "requested_utc": "2026-12-19T00:50:43.190306+00:00",
+      "timeout_seconds": 5.0,
+      "status": 200,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Sat, 19 Dec 2026 00:50:27 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25d4d3-65a1\""
+        ],
+        [
+          "Content-Length",
+          "26017"
+        ]
+      ]
+    },
+    {
+      "name": "serial.log",
+      "method": "GET",
+      "requested_range": [
+        0,
+        26016
+      ],
+      "requested_utc": "2026-12-19T00:50:43.197010+00:00",
+      "timeout_seconds": 5.0,
+      "status": 206,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Content-type",
+          "text/html"
+        ],
+        [
+          "Content-Range",
+          "bytes 0-26016/26017"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Sat, 19 Dec 2026 00:50:27 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25d4d3-65a1\""
+        ],
+        [
+          "Content-Length",
+          "26017"
+        ]
+      ],
+      "body": {
+        "source": "serial.log",
+        "head_length": 26017,
+        "offset": 0,
+        "requested_bytes": 26017,
+        "limit": 32768,
+        "kind": "tail",
+        "snapshot_atomic": false,
+        "content_range": "bytes 0-26016/26017",
+        "complete": true,
+        "file": "serial.tail.bin",
+        "bytes": 26017,
+        "sha256": "a4104a7cadcee0d7d0740d9e3941d22151a7687a796c20996441c5580c568778"
+      }
+    },
+    {
+      "name": "memory-samples.tsv",
+      "method": "HEAD",
+      "requested_range": null,
+      "requested_utc": "2026-12-19T00:50:43.212822+00:00",
+      "timeout_seconds": 5.0,
+      "status": 200,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Sat, 19 Dec 2026 00:50:14 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25d4c6-233a\""
+        ],
+        [
+          "Content-Length",
+          "9018"
+        ]
+      ]
+    },
+    {
+      "name": "memory-samples.tsv",
+      "method": "GET",
+      "requested_range": [
+        4922,
+        9017
+      ],
+      "requested_utc": "2026-12-19T00:50:43.219054+00:00",
+      "timeout_seconds": 5.0,
+      "status": 206,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Content-type",
+          "text/html"
+        ],
+        [
+          "Content-Range",
+          "bytes 4922-9017/9018"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Sat, 19 Dec 2026 00:50:14 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25d4c6-233a\""
+        ],
+        [
+          "Content-Length",
+          "4096"
+        ]
+      ],
+      "body": {
+        "source": "memory-samples.tsv",
+        "head_length": 9018,
+        "offset": 4922,
+        "requested_bytes": 4096,
+        "limit": 4096,
+        "kind": "tail",
+        "snapshot_atomic": false,
+        "content_range": "bytes 4922-9017/9018",
+        "complete": true,
+        "file": "memory.tail.bin",
+        "bytes": 4096,
+        "sha256": "b8997cf2785266eb5ef6b73f7951dfe6b5df2f70cb75c612e251a70e5cb762d1"
+      }
+    },
+    {
+      "name": "raw-status",
+      "method": "HEAD",
+      "requested_range": null,
+      "requested_utc": "2026-12-19T00:50:43.241410+00:00",
+      "timeout_seconds": 5.0,
+      "status": 404,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Content-type",
+          "text/html"
+        ]
+      ],
+      "optional_missing": true
+    },
+    {
+      "name": "end.utc",
+      "method": "HEAD",
+      "requested_range": null,
+      "requested_utc": "2026-12-19T00:50:43.257287+00:00",
+      "timeout_seconds": 5.0,
+      "status": 404,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Content-type",
+          "text/html"
+        ]
+      ],
+      "optional_missing": true
+    },
+    {
+      "name": "runner-pid",
+      "method": "HEAD",
+      "requested_range": null,
+      "requested_utc": "2026-12-19T00:50:43.279314+00:00",
+      "timeout_seconds": 5.0,
+      "status": 200,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Fri, 18 Dec 2026 23:36:13 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25c36d-6\""
+        ],
+        [
+          "Content-Length",
+          "6"
+        ]
+      ]
+    },
+    {
+      "name": "runner-pid",
+      "method": "GET",
+      "requested_range": [
+        0,
+        5
+      ],
+      "requested_utc": "2026-12-19T00:50:43.291014+00:00",
+      "timeout_seconds": 5.0,
+      "status": 206,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Content-type",
+          "text/html"
+        ],
+        [
+          "Content-Range",
+          "bytes 0-5/6"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Fri, 18 Dec 2026 23:36:13 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25c36d-6\""
+        ],
+        [
+          "Content-Length",
+          "6"
+        ]
+      ],
+      "body": {
+        "source": "runner-pid",
+        "head_length": 6,
+        "offset": 0,
+        "requested_bytes": 6,
+        "limit": 32,
+        "kind": "static",
+        "snapshot_atomic": false,
+        "content_range": "bytes 0-5/6",
+        "complete": true,
+        "file": "runner-pid.after",
+        "bytes": 6,
+        "sha256": "bc559e1de8e6a79f368b199625ec47e41a9cb8bb96b1c026e1f5735eab2654ae"
+      }
+    },
+    {
+      "name": "runner-start.stat",
+      "method": "HEAD",
+      "requested_range": null,
+      "requested_utc": "2026-12-19T00:50:43.307663+00:00",
+      "timeout_seconds": 5.0,
+      "status": 200,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Fri, 18 Dec 2026 23:36:13 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25c36d-101\""
+        ],
+        [
+          "Content-Length",
+          "257"
+        ]
+      ]
+    },
+    {
+      "name": "runner-start.stat",
+      "method": "GET",
+      "requested_range": [
+        0,
+        256
+      ],
+      "requested_utc": "2026-12-19T00:50:43.315522+00:00",
+      "timeout_seconds": 5.0,
+      "status": 206,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Content-type",
+          "text/html"
+        ],
+        [
+          "Content-Range",
+          "bytes 0-256/257"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Fri, 18 Dec 2026 23:36:13 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25c36d-101\""
+        ],
+        [
+          "Content-Length",
+          "257"
+        ]
+      ],
+      "body": {
+        "source": "runner-start.stat",
+        "head_length": 257,
+        "offset": 0,
+        "requested_bytes": 257,
+        "limit": 4096,
+        "kind": "static",
+        "snapshot_atomic": false,
+        "content_range": "bytes 0-256/257",
+        "complete": true,
+        "file": "runner-start.stat.after",
+        "bytes": 257,
+        "sha256": "83992a3f8761066938f2958c0e867f87af1e4436c97a03b4642b38c6a03a6fa8"
+      }
+    },
+    {
+      "name": "start.utc",
+      "method": "HEAD",
+      "requested_range": null,
+      "requested_utc": "2026-12-19T00:50:43.334960+00:00",
+      "timeout_seconds": 5.0,
+      "status": 200,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Fri, 18 Dec 2026 23:36:13 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25c36d-15\""
+        ],
+        [
+          "Content-Length",
+          "21"
+        ]
+      ]
+    },
+    {
+      "name": "start.utc",
+      "method": "GET",
+      "requested_range": [
+        0,
+        20
+      ],
+      "requested_utc": "2026-12-19T00:50:43.343000+00:00",
+      "timeout_seconds": 5.0,
+      "status": 206,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Content-type",
+          "text/html"
+        ],
+        [
+          "Content-Range",
+          "bytes 0-20/21"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Fri, 18 Dec 2026 23:36:13 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25c36d-15\""
+        ],
+        [
+          "Content-Length",
+          "21"
+        ]
+      ],
+      "body": {
+        "source": "start.utc",
+        "head_length": 21,
+        "offset": 0,
+        "requested_bytes": 21,
+        "limit": 64,
+        "kind": "static",
+        "snapshot_atomic": false,
+        "content_range": "bytes 0-20/21",
+        "complete": true,
+        "file": "start.utc.after",
+        "bytes": 21,
+        "sha256": "e35a48777faf1606b3d02407268a44f90761d94f77432ac4e75e79fb2f67bba6"
+      }
+    },
+    {
+      "name": "host-boot-id",
+      "method": "HEAD",
+      "requested_range": null,
+      "requested_utc": "2026-12-19T00:50:43.355800+00:00",
+      "timeout_seconds": 5.0,
+      "status": 200,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Fri, 18 Dec 2026 23:36:03 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25c363-25\""
+        ],
+        [
+          "Content-Length",
+          "37"
+        ]
+      ]
+    },
+    {
+      "name": "host-boot-id",
+      "method": "GET",
+      "requested_range": [
+        0,
+        36
+      ],
+      "requested_utc": "2026-12-19T00:50:43.366815+00:00",
+      "timeout_seconds": 5.0,
+      "status": 206,
+      "headers": [
+        [
+          "Date",
+          "Sat, 19 Dec 2026 00:50:38 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Content-type",
+          "text/html"
+        ],
+        [
+          "Content-Range",
+          "bytes 0-36/37"
+        ],
+        [
+          "Accept-Ranges",
+          "bytes"
+        ],
+        [
+          "Last-Modified",
+          "Fri, 18 Dec 2026 23:36:03 GMT"
+        ],
+        [
+          "ETag",
+          "\"6b25c363-25\""
+        ],
+        [
+          "Content-Length",
+          "37"
+        ]
+      ],
+      "body": {
+        "source": "host-boot-id",
+        "head_length": 37,
+        "offset": 0,
+        "requested_bytes": 37,
+        "limit": 64,
+        "kind": "static",
+        "snapshot_atomic": false,
+        "content_range": "bytes 0-36/37",
+        "complete": true,
+        "file": "host-boot-id.after",
+        "bytes": 37,
+        "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+      }
+    }
+  ],
+  "result": {
+    "observed_utc": "2026-12-19T00:50:43.068075+00:00",
+    "observation_dir": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s34-stage-bbd0941-01/observation-loop-01/observations/20261219T005043.068075Z-46aec5c2",
+    "validated": true,
+    "snapshot_atomic": false,
+    "expected_identity": {
+      "runner_pid": 31202,
+      "runner_starttime": 8978916,
+      "start_utc": "2026-12-18T23:36:13Z",
+      "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6"
+    },
+    "last_progress": "progress retired=2226972931 calls=278925 rip=000072f8b6d3a437",
+    "runtime_stats": "runtime-stats final=0 mode=native elapsed-ns=4459024007987 clock-valid=1 retired=2226972931 calls=278925 rip=000072f8b6d3a437 results=278925 native-blocks=996437556 cache-hits=384853552 counter-overflow=0 status=6 accounting-fault=0",
+    "terminal_fault_lines": [],
+    "serial_tail": [
+      "[  220.571066]  pti_finalize+0xb4/0xe0",
+      "[  220.572576]  kernel_init+0x6d/0x200",
+      "[  220.574131]  ret_from_fork+0x47/0x70",
+      "[  220.575803]  ? __pfx_kernel_init+0x10/0x10",
+      "[  220.577442]  ret_from_fork_asm+0x1b/0x30",
+      "[  220.579716]  </TASK>",
+      "[  220.581011] hrtimer: interrupt took 77870704 ns",
+      "[  227.777928] x86/mm: Checked W+X mappings: passed, no W+X pages found.",
+      "[  227.789198] Run /init as init process",
+      "Loading, please wait..."
+    ],
+    "memory_tail": [
+      "94199.84\t31202\t8978916\t2445808\t515072\t237332\t258796\t1751268",
+      "94229.84\t31202\t8978916\t2445824\t515072\t237332\t258796\t1751268"
+    ],
+    "terminal_records": {
+      "raw_status": null,
+      "end_utc": null,
+      "both_observed": false
+    },
+    "complete_lines_only": true
+  },
+  "process_liveness_claimed": false,
+  "physical_frame_claimed": false
+}
