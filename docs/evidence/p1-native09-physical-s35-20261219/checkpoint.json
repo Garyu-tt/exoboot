@@ -1,0 +1,129 @@
+{
+  "schema": "p1-native09-physical-s35-checkpoint-v1",
+  "checkpoint_utc": "2026-12-19T13:44:24.516458+00:00",
+  "status": "S35_RUNNING_AS_OBSERVED",
+  "source_pair": {
+    "skrillex_commit": "df4adc4b074d9fbe96ec29cff298e11bec175c58",
+    "skrillex_tree": "c96942e46fef49eeeed87a64275fe843457df393",
+    "builder_commit": "e9e456beee1d167c19909f8da9726dae9f64bbc1",
+    "builder_tree": "a9949e03b333b7437e86527e5e508ffd2e97d098",
+    "builder_sha256": "a60fc1559eab7ac4c9f4c74074bb2ba12a14a38bdb6f03400dbd4ff96cc37630"
+  },
+  "runtime": {
+    "runtime_sha256": "fb8a4596ec982a44f02a414ac8a626ac1b82ce351cbeb80284e4d49d4681306b",
+    "runtime_bytes": 602544,
+    "package_sha256": "278c65edcb655ac17908334469bb48de0625dbfa62116edc37cc10dce8516093",
+    "package_bytes": 7488079,
+    "manifest_sha256": "a615eb14384ad9b7face6bab530c71b162cd7ecb8d73121952c82be7dc684900",
+    "sums_sha256": "016f220abd48b3f026d11079b8fe3791c7ed098532052d7ace81523dc487e0e1",
+    "transfer_allocation": 21536768
+  },
+  "dispatcher_sha256": "72f55b0de59bba8280c33b003c6ba68e0ce18bf50a7ad42e218a658fcc762db0",
+  "launcher_sha256": "811043cfe91449e8c4eea65c2b2be1dcc3d86b822282222a033946882be19583",
+  "memory_gate_sha256": "c297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1a449",
+  "identity": {
+    "start_utc": "2026-12-19T13:42:15Z",
+    "runner_starttime": 14055166,
+    "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+    "runner_pid": 24167
+  },
+  "supervisor_pid": 23656,
+  "actual_runner_stat": "24167 (ld-linux-aarch6) R 23656 23656 23656 0 -1 4210944 4608 2 0 0 779 22 0 0 20 0 6 0 14055166 1725181952 36753 18446744073709551615 547881984000 547882157168 549732283600 0 0 0 0 7 2048 0 0 0 17 3 0 0 0 0 0 547882241320 547882248420 547882254336 549732285028 549732286022 549732286022 549732286408 0",
+  "actual_runner_cmdline_display": "/run/p0/p1-a6a743/egl/lib/ld-linux-aarch64.so.1 --inhibit-cache --library-path /run/p0/p1-stock-amd64v1-s35-01/runtime/lib:/run/p0/p1-a6a743/virgl/lib:/run/p0/p1-a6a743/egl/lib /run/p0/p1-stock-amd64v1-s35-01/runtime/bin/linux_direct16 /run/p0/p1-a6a743/s30/vmlinuz-6.8.0-151-generic /run/p0/p1-stock-amd64v1-s32-01/initrd.img 1536 8000000000 native --extended-boot-budget --max-calls=1100000 --progress=4000000 --profile16 --serial-stdin --rtc-host --native-kernel-zstd --rng-seed-host --runtime-stats --code-fingerprint --net-user --disk-zstd=/run/p0/p1-proshka-s31-01/base/ubuntu-desktop.skrz --disk-cow=/run/p0/p1-stock-amd64v1-s35-01/cow/tmpfs/root.cow --disk-cow-limit-mib=128 --gpu-virgl=gl --gpu-output=720x1280:90 --input-evdev /dev/input/event3 --input-evdev /dev/input/event6 --cmdline=console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 root=UUID=8f40a6a7-43c6-40df-8fe1-000000000002 ro rootwait systemd.unit=graphical.target nolapic noapic acpi=off hpet=disable",
+  "launch_count": 1,
+  "launch_record": "serial/0139-launch-response.json",
+  "identity_record": "serial/0140-identity-response.json",
+  "final_admission": {
+    "schema": "p1-native-memory-admission-v1",
+    "status": "fits",
+    "reason": "explicit_reserves_fit",
+    "phase": "poststage",
+    "scope": "necessary_memory_capacity_only",
+    "mem_free_bytes": 2751664128,
+    "cma_free_preserved_bytes": 527433728,
+    "general_free_bytes": 2224230400,
+    "cached_or_mem_available_credit_bytes": 0,
+    "base_bytes": 682305938,
+    "base_page_rounded_bytes": 682307584,
+    "base_already_resident_bytes": 682307584,
+    "base_additional_bytes": 0,
+    "guest_bytes": 1610612736,
+    "cow_full_cap_including_metadata_bytes": 134217728,
+    "backend_reserve_bytes": 8388608,
+    "host_reserve_bytes": 142606336,
+    "startup_runtime_bytes": 293601280,
+    "steady_runtime_bytes": 25165824,
+    "gpu_shadow_bytes": 268435456,
+    "startup_additional_required_bytes": 2189426688,
+    "steady_additional_required_bytes": 2189426688,
+    "peak_additional_required_bytes": 2189426688,
+    "remaining_unreserved_bytes": 34803712
+  },
+  "latest_observation": {
+    "observed_utc": "2026-12-19T13:44:11.993704+00:00",
+    "observation_dir": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s35-2645-01/observation-loop-01/observations/20261219T134411.993704Z-394013a8",
+    "validated": true,
+    "snapshot_atomic": false,
+    "expected_identity": {
+      "start_utc": "2026-12-19T13:42:15Z",
+      "runner_starttime": 14055166,
+      "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+      "runner_pid": 24167
+    },
+    "last_progress": "progress retired=168242666 calls=20542 rip=ffffffff821f22b5",
+    "runtime_stats": "runtime-stats final=0 mode=native elapsed-ns=104477472929 clock-valid=1 retired=168242666 calls=20542 rip=ffffffff821f22b5 results=20542 native-blocks=78005361 cache-hits=76524970 counter-overflow=0 status=6 accounting-fault=0",
+    "terminal_fault_lines": [],
+    "serial_tail": [
+      "[   13.560978] Calibrating delay loop (skipped), value calculated using timer frequency.. 19.08 BogoMIPS (lpj=9544)",
+      "[   13.566567] Last level iTLB entries: 4KB 0, 2MB 0, 4MB 0",
+      "[   13.570034] Last level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0",
+      "[   13.573321] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization",
+      "[   13.577601] Spectre V2 : Mitigation: Retpolines",
+      "[   13.579034] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT",
+      "[   13.581046] Speculative Store Bypass: Vulnerable",
+      "[   13.583025] MDS: Vulnerable: Clear CPU buffers attempted, no microcode",
+      "[   13.584986] MMIO Stale Data: Unknown: No mitigations",
+      "[   13.588209] x86/fpu: x87 FPU will use FXSAVE"
+    ],
+    "memory_tail": [
+      "140611.67\t24167\t14055166\t2521116\t515072\t181828\t257732\t1684748",
+      "140641.67\t24167\t14055166\t2520868\t515072\t181828\t257732\t1684748"
+    ],
+    "terminal_records": {
+      "raw_status": null,
+      "end_utc": null,
+      "both_observed": false
+    },
+    "complete_lines_only": true
+  },
+  "observer": {
+    "pid": 57626,
+    "pgid": 57626,
+    "started_utc": "2026-12-19T13:44:11.859841+00:00",
+    "starttime": "8135294",
+    "boot_id": "099d7ab4-fe97-48db-b7f3-46d2128d2af7"
+  },
+  "observer_verified_live": true,
+  "observer_contract": {
+    "url": "http://172.31.0.2:26388",
+    "acl": "172.31.0.1",
+    "http_ttl_seconds": 16200,
+    "interval_seconds": 60,
+    "max_observations": 240,
+    "max_seconds": 14400,
+    "stops_on_first_error_or_raw_status": true
+  },
+  "snapshot_atomic": false,
+  "capture_configured": true,
+  "capture_signal_sent_by_this_work": false,
+  "kde_claimed": false,
+  "guest_rendered_frame_claimed": false,
+  "s35_passed_s34_terminal_site_claimed": false,
+  "current_queue_required_before_next_command": true,
+  "limitations": [
+    "This is the retained checkpoint at the stated time, not a claim about later live state.",
+    "HTTP observations validate identity before/after reads but are not atomic snapshots.",
+    "Native presenter initialization does not establish guest resource submission or a guest-rendered frame.",
+    "Passing isolated CPU controls does not establish complete guest boot or complete AMD64-v1 qualification."
+  ]
+}

@@ -1,0 +1,965 @@
+{
+  "verdict": "PASS_PHYSICAL_NATIVE09_EIGHT_CPU_CONTROLS",
+  "blocks_s35_cpu_gate": false,
+  "scope": "Independent review of retained physical AArch64 CPU-control evidence; no execution by reviewer.",
+  "archive_bytes": 12663,
+  "archive_sha256": "691698ec49707f14b34eae2a80cdedf283b27d0b4cc61fb8313132dc98ee3eb6",
+  "archive_members": 147,
+  "regular_files": 138,
+  "dispatcher_sha256": "72f55b0de59bba8280c33b003c6ba68e0ce18bf50a7ad42e218a658fcc762db0",
+  "artifact_audit_sha256": "fcaa70312e55b69e3c57b71c7fea55cc59b32193f5908fcb48a59d8d59b3810c",
+  "source_pair": {
+    "skrillex_commit": "df4adc4b074d9fbe96ec29cff298e11bec175c58",
+    "skrillex_tree": "c96942e46fef49eeeed87a64275fe843457df393",
+    "builder_commit": "e9e456beee1d167c19909f8da9726dae9f64bbc1",
+    "builder_tree": "a9949e03b333b7437e86527e5e508ffd2e97d098",
+    "builder_sha256": "a60fc1559eab7ac4c9f4c74074bb2ba12a14a38bdb6f03400dbd4ff96cc37630"
+  },
+  "start_utc": "2026-12-19T13:32:45+00:00",
+  "end_utc": "2026-12-19T13:32:51+00:00",
+  "host_boot_id_guard": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+  "s34_before_and_all_after": "closed status=3 end=2026-12-19T02:08:47Z",
+  "s34_checks": 9,
+  "mount_snapshots_all_equal": true,
+  "cma_free_bytes_every_snapshot": 527433728,
+  "swap_total_bytes_every_snapshot": 0,
+  "minimum_remaining_non_cma_bytes": 1806143488,
+  "batch_owner_before": {
+    "pid": 5312,
+    "comm": "busybox",
+    "state": "S",
+    "ppid": 13504,
+    "priority": 20,
+    "nice": 0,
+    "start_ticks": 13998158
+  },
+  "batch_owner_after": {
+    "pid": 5312,
+    "comm": "busybox",
+    "state": "S",
+    "ppid": 13504,
+    "priority": 39,
+    "nice": 19,
+    "start_ticks": 13998158
+  },
+  "limits_enforced_by_sealed_dispatcher": {
+    "address_space_bytes": 67108864,
+    "stack_bytes": 2097152,
+    "cpu_seconds": 30,
+    "wall_seconds": 60,
+    "term_to_kill_seconds": 2,
+    "core_bytes": 0,
+    "file_limit_shell_units": 256
+  },
+  "controls": {
+    "pf": {
+      "audit_control": "pf-continuation",
+      "raw_status": 0,
+      "stderr_bytes": 0,
+      "stdout_bytes": 145,
+      "stdout_sha256": "af8afc9d883ab1d202b800087f375dcb701e2fd70853f81173cedfd1686e38f3",
+      "binary_bytes": 992376,
+      "binary_sha256": "bfea35235d9708160afea4bf848c9fac016f6cf97baaa2158cc21b4cb55d1cd1",
+      "before_utc": "2026-12-19T13:32:46+00:00",
+      "after_utc": "2026-12-19T13:32:46+00:00",
+      "launch_control_proc": {
+        "pid": 6826,
+        "comm": "busybox",
+        "state": "R",
+        "ppid": 5312,
+        "priority": 39,
+        "nice": 19,
+        "start_ticks": 13998249
+      },
+      "admission": {
+        "host_reserve_bytes": 134217728,
+        "control_envelope_bytes": 109051904,
+        "remaining_bytes": 1806962688,
+        "active_guest_credit_bytes": 0
+      }
+    },
+    "gp": {
+      "audit_control": "user-general-protection",
+      "raw_status": 0,
+      "stderr_bytes": 0,
+      "stdout_bytes": 169,
+      "stdout_sha256": "d7f384df30684c931b282827847c30ce014b89ecd58d178a1b1c40759ddaedfc",
+      "binary_bytes": 992648,
+      "binary_sha256": "2b2b1e7e4b628be67b0321f125aa660d02799f76af341bc4d899f0547cbe6b99",
+      "before_utc": "2026-12-19T13:32:47+00:00",
+      "after_utc": "2026-12-19T13:32:47+00:00",
+      "launch_control_proc": {
+        "pid": 7807,
+        "comm": "busybox",
+        "state": "R",
+        "ppid": 5312,
+        "priority": 39,
+        "nice": 19,
+        "start_ticks": 13998301
+      },
+      "admission": {
+        "host_reserve_bytes": 134217728,
+        "control_envelope_bytes": 109051904,
+        "remaining_bytes": 1806979072,
+        "active_guest_credit_bytes": 0
+      }
+    },
+    "movs": {
+      "audit_control": "rep-movs-page",
+      "raw_status": 0,
+      "stderr_bytes": 0,
+      "stdout_bytes": 166,
+      "stdout_sha256": "fc61ecfa71778e4d5a5d1a16a026d928c2daa83eff0f83a736ddb883e5d93f0b",
+      "binary_bytes": 1129552,
+      "binary_sha256": "4b535f3cfadbd1131262cf4958095068382fdf8b5b1c35602ab5732283db9838",
+      "before_utc": "2026-12-19T13:32:47+00:00",
+      "after_utc": "2026-12-19T13:32:48+00:00",
+      "launch_control_proc": {
+        "pid": 8791,
+        "comm": "busybox",
+        "state": "D",
+        "ppid": 5312,
+        "priority": 39,
+        "nice": 19,
+        "start_ticks": 13998353
+      },
+      "admission": {
+        "host_reserve_bytes": 134217728,
+        "control_envelope_bytes": 109051904,
+        "remaining_bytes": 1807089664,
+        "active_guest_credit_bytes": 0
+      }
+    },
+    "dense": {
+      "audit_control": "cache-density-dense",
+      "raw_status": 0,
+      "stderr_bytes": 0,
+      "stdout_bytes": 604,
+      "stdout_sha256": "ab13b4c020a65a4c2db55d8b1a46078d0a6423169122b27f75789a155d22ee0c",
+      "binary_bytes": 926288,
+      "binary_sha256": "daecd65a38e4acdcdb7de659ac3e7ed409daf3a4478f0ed498a85885b21afca8",
+      "before_utc": "2026-12-19T13:32:48+00:00",
+      "after_utc": "2026-12-19T13:32:48+00:00",
+      "launch_control_proc": {
+        "pid": 9772,
+        "comm": "busybox",
+        "state": "D",
+        "ppid": 5312,
+        "priority": 39,
+        "nice": 19,
+        "start_ticks": 13998447
+      },
+      "admission": {
+        "host_reserve_bytes": 134217728,
+        "control_envelope_bytes": 109051904,
+        "remaining_bytes": 1806467072,
+        "active_guest_credit_bytes": 0
+      }
+    },
+    "privileged_gp": {
+      "audit_control": "privileged-general-protection",
+      "raw_status": 0,
+      "stderr_bytes": 0,
+      "stdout_bytes": 207,
+      "stdout_sha256": "fc561516f0a2a99ece31b58390e96eb7a4f227ffa7275c8e10b56ccd77de05b7",
+      "binary_bytes": 992920,
+      "binary_sha256": "ce3f1a7cae9589bfeb711a54faa9f105b78eadabf6e968c88ad01ea7b18752b9",
+      "before_utc": "2026-12-19T13:32:49+00:00",
+      "after_utc": "2026-12-19T13:32:49+00:00",
+      "launch_control_proc": {
+        "pid": 10757,
+        "comm": "busybox",
+        "state": "R",
+        "ppid": 5312,
+        "priority": 39,
+        "nice": 19,
+        "start_ticks": 13998512
+      },
+      "admission": {
+        "host_reserve_bytes": 134217728,
+        "control_envelope_bytes": 109051904,
+        "remaining_bytes": 1806548992,
+        "active_guest_credit_bytes": 0
+      }
+    },
+    "divide_fault": {
+      "audit_control": "divide-fault",
+      "raw_status": 0,
+      "stderr_bytes": 0,
+      "stdout_bytes": 206,
+      "stdout_sha256": "54bc2d04016c72c90bc07f6cdbfc508ebe6b17da309da1a7fe5044751e4f4b80",
+      "binary_bytes": 992912,
+      "binary_sha256": "5719875e9e64480780746216506a435b41208e3a8f986115add61cace9fe1dff",
+      "before_utc": "2026-12-19T13:32:49+00:00",
+      "after_utc": "2026-12-19T13:32:49+00:00",
+      "launch_control_proc": {
+        "pid": 11741,
+        "comm": "busybox",
+        "state": "R",
+        "ppid": 5312,
+        "priority": 39,
+        "nice": 19,
+        "start_ticks": 13998564
+      },
+      "admission": {
+        "host_reserve_bytes": 134217728,
+        "control_envelope_bytes": 109051904,
+        "remaining_bytes": 1806770176,
+        "active_guest_credit_bytes": 0
+      }
+    },
+    "user_io": {
+      "audit_control": "user-port-general-protection",
+      "raw_status": 0,
+      "stderr_bytes": 0,
+      "stdout_bytes": 268,
+      "stdout_sha256": "a69bd3e69eb019588848120000ab2a129f4bda19852bf5d0742dd9ef36e82102",
+      "binary_bytes": 993544,
+      "binary_sha256": "7ca9798ccca5a9c21054e8531b8026e6b63f94923125c54b1e1889580ca4fc97",
+      "before_utc": "2026-12-19T13:32:50+00:00",
+      "after_utc": "2026-12-19T13:32:50+00:00",
+      "launch_control_proc": {
+        "pid": 12728,
+        "comm": "busybox",
+        "state": "R",
+        "ppid": 5312,
+        "priority": 39,
+        "nice": 19,
+        "start_ticks": 13998619
+      },
+      "admission": {
+        "host_reserve_bytes": 134217728,
+        "control_envelope_bytes": 109051904,
+        "remaining_bytes": 1806143488,
+        "active_guest_credit_bytes": 0
+      }
+    },
+    "lea": {
+      "audit_control": "lea-address",
+      "raw_status": 0,
+      "stderr_bytes": 0,
+      "stdout_bytes": 329,
+      "stdout_sha256": "2c0ca51a037f70e73d97aad7c1290f1c139a5cf1be81478b8cc1022506b1ea75",
+      "binary_bytes": 1264064,
+      "binary_sha256": "91c6fefbfc2fc255bb0f9c9f52967745a71efa39668ab722e534ec25e4f93c99",
+      "before_utc": "2026-12-19T13:32:50+00:00",
+      "after_utc": "2026-12-19T13:32:51+00:00",
+      "launch_control_proc": {
+        "pid": 13716,
+        "comm": "busybox",
+        "state": "R",
+        "ppid": 5312,
+        "priority": 39,
+        "nice": 19,
+        "start_ticks": 13998673
+      },
+      "admission": {
+        "host_reserve_bytes": 134217728,
+        "control_envelope_bytes": 109051904,
+        "remaining_bytes": 1806499840,
+        "active_guest_credit_bytes": 0
+      }
+    }
+  },
+  "checks": 525,
+  "limitations": [
+    "Proc stat snapshots show the busybox control-launch/timeout process before the final CPU exec; its actual nice19 is observed and inherited.",
+    "No per-process /proc/limits snapshot is in this packet. Limits are evidenced by the exact sealed dispatcher fail-closed ulimit chain and all zero statuses.",
+    "Raw boot-id and all predecessor owner records are not repeated in this export; the sealed dispatcher checks them before and after each control and refuses mismatch.",
+    "CPU gate passes. S35 still performs its own fresh memory, runtime, predecessor and single-launch guards. No S35/KDE/graphics result is claimed."
+  ],
+  "executed_cpu_by_reviewer": false,
+  "remote_actions_by_reviewer": false,
+  "inventory": [
+    {
+      "path": "native09_cpu_controls.sh",
+      "bytes": 14773,
+      "sha256": "72f55b0de59bba8280c33b003c6ba68e0ce18bf50a7ad42e218a658fcc762db0"
+    },
+    {
+      "path": "start.utc",
+      "bytes": 21,
+      "sha256": "4e8b3062addbf6233f97c83f873360fb208190e8ac008313fbb54438304d31ce"
+    },
+    {
+      "path": "end.utc",
+      "bytes": 21,
+      "sha256": "c5c4dc7497e6fbd3e5ec64aacfe5b4b373a486007deb3f8cba7c6c29c561b4ce"
+    },
+    {
+      "path": "run.stdout",
+      "bytes": 900,
+      "sha256": "2033d663c6b63ecf2431d1fc750d13110133a826841497eb1cd8c79b9053dea9"
+    },
+    {
+      "path": "run.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "run.status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "run-attempt-5312/lea/expected.stdout",
+      "bytes": 329,
+      "sha256": "2c0ca51a037f70e73d97aad7c1290f1c139a5cf1be81478b8cc1022506b1ea75"
+    },
+    {
+      "path": "run-attempt-5312/lea/s34.after",
+      "bytes": 41,
+      "sha256": "cae0e85acdbe252333f7a5cf0b40166cb92c2a9c2ba202616f6cc5b0924ba588"
+    },
+    {
+      "path": "run-attempt-5312/lea/after.utc",
+      "bytes": 21,
+      "sha256": "c5c4dc7497e6fbd3e5ec64aacfe5b4b373a486007deb3f8cba7c6c29c561b4ce"
+    },
+    {
+      "path": "run-attempt-5312/lea/after.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/lea/after.meminfo",
+      "bytes": 1417,
+      "sha256": "d49fc60dccdbb6a6b7af62ccc121f8004048a36fe6468f1e6af84636910a52a8"
+    },
+    {
+      "path": "run-attempt-5312/lea/raw-status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "run-attempt-5312/lea/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "run-attempt-5312/lea/stdout",
+      "bytes": 329,
+      "sha256": "2c0ca51a037f70e73d97aad7c1290f1c139a5cf1be81478b8cc1022506b1ea75"
+    },
+    {
+      "path": "run-attempt-5312/lea/control-start.stat",
+      "bytes": 260,
+      "sha256": "e42a5ff088d7d5ad8f707407170dcba1d4be44afebc3b2b4cc4213c9d054637c"
+    },
+    {
+      "path": "run-attempt-5312/lea/control-pid",
+      "bytes": 6,
+      "sha256": "ccf277db5dcdf4c99cde89a839b5e9e203b2739d2d24eb6be15bf5d740510a29"
+    },
+    {
+      "path": "run-attempt-5312/lea/cpu-seal",
+      "bytes": 124,
+      "sha256": "a9ede9270a7c95df405c41769f794e8814fff47fdb5303d9d0e2a827e72484c7"
+    },
+    {
+      "path": "run-attempt-5312/lea/admission.json",
+      "bytes": 127,
+      "sha256": "18b57e8ea51804f1fef8e1cdfb3182cacb7aced91b074959d5875bf0e3df2c64"
+    },
+    {
+      "path": "run-attempt-5312/lea/before.utc",
+      "bytes": 21,
+      "sha256": "9ce53c77d7226e5306de1fa90901ffed9264352e35bf079e332b303ab0eb4b71"
+    },
+    {
+      "path": "run-attempt-5312/lea/before.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/lea/before.meminfo",
+      "bytes": 1417,
+      "sha256": "47477dd9520458d529ad10cbc7113719d086445fb9a69944139871d41ab96886"
+    },
+    {
+      "path": "run-attempt-5312/user_io/expected.stdout",
+      "bytes": 268,
+      "sha256": "a69bd3e69eb019588848120000ab2a129f4bda19852bf5d0742dd9ef36e82102"
+    },
+    {
+      "path": "run-attempt-5312/user_io/s34.after",
+      "bytes": 41,
+      "sha256": "cae0e85acdbe252333f7a5cf0b40166cb92c2a9c2ba202616f6cc5b0924ba588"
+    },
+    {
+      "path": "run-attempt-5312/user_io/after.utc",
+      "bytes": 21,
+      "sha256": "9ce53c77d7226e5306de1fa90901ffed9264352e35bf079e332b303ab0eb4b71"
+    },
+    {
+      "path": "run-attempt-5312/user_io/after.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/user_io/after.meminfo",
+      "bytes": 1417,
+      "sha256": "9779ad8a773e26fbc4ec875ca24ab4b3ec2032c25f0e9aa95072fb9b420c5b27"
+    },
+    {
+      "path": "run-attempt-5312/user_io/raw-status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "run-attempt-5312/user_io/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "run-attempt-5312/user_io/stdout",
+      "bytes": 268,
+      "sha256": "a69bd3e69eb019588848120000ab2a129f4bda19852bf5d0742dd9ef36e82102"
+    },
+    {
+      "path": "run-attempt-5312/user_io/control-start.stat",
+      "bytes": 260,
+      "sha256": "fa2fdd1c6df0ab5357f5347f3120e0c939454b290491409de06db89b0f27965f"
+    },
+    {
+      "path": "run-attempt-5312/user_io/control-pid",
+      "bytes": 6,
+      "sha256": "a1e717950397d862d8792a425f7dec62f1c462f5fe2919d259ad8cd7fe74f797"
+    },
+    {
+      "path": "run-attempt-5312/user_io/cpu-seal",
+      "bytes": 119,
+      "sha256": "52b9a70bc0e842b2e821ab81a9e56f0fd1f83de030999be6bf2619c426dbdede"
+    },
+    {
+      "path": "run-attempt-5312/user_io/admission.json",
+      "bytes": 127,
+      "sha256": "d17ee95fb2762a9c9a85f577f735d0924d64b860de87b6fc50fb948ee46a609c"
+    },
+    {
+      "path": "run-attempt-5312/user_io/before.utc",
+      "bytes": 21,
+      "sha256": "9ce53c77d7226e5306de1fa90901ffed9264352e35bf079e332b303ab0eb4b71"
+    },
+    {
+      "path": "run-attempt-5312/user_io/before.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/user_io/before.meminfo",
+      "bytes": 1417,
+      "sha256": "5c83023b6ef87917eb7015e1743ed49fa63b6c42716ac28239eae63a095907f3"
+    },
+    {
+      "path": "run-attempt-5312/divide_fault/expected.stdout",
+      "bytes": 206,
+      "sha256": "54bc2d04016c72c90bc07f6cdbfc508ebe6b17da309da1a7fe5044751e4f4b80"
+    },
+    {
+      "path": "run-attempt-5312/divide_fault/s34.after",
+      "bytes": 41,
+      "sha256": "cae0e85acdbe252333f7a5cf0b40166cb92c2a9c2ba202616f6cc5b0924ba588"
+    },
+    {
+      "path": "run-attempt-5312/divide_fault/after.utc",
+      "bytes": 21,
+      "sha256": "72981e75a1a9c78dbaf739497782dd97054e830076deb83f630b1aa2bb23e27a"
+    },
+    {
+      "path": "run-attempt-5312/divide_fault/after.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/divide_fault/after.meminfo",
+      "bytes": 1417,
+      "sha256": "e134d440709f40e2d66c5e231eac3d2c3a3d08458972c4e93f5e58a763af9c4b"
+    },
+    {
+      "path": "run-attempt-5312/divide_fault/raw-status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "run-attempt-5312/divide_fault/control-start.stat",
+      "bytes": 263,
+      "sha256": "631e1ea960df27cffafa34e1e74a7d97d04de65481bb25b3ce3ef4144e804b66"
+    },
+    {
+      "path": "run-attempt-5312/divide_fault/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "run-attempt-5312/divide_fault/stdout",
+      "bytes": 206,
+      "sha256": "54bc2d04016c72c90bc07f6cdbfc508ebe6b17da309da1a7fe5044751e4f4b80"
+    },
+    {
+      "path": "run-attempt-5312/divide_fault/control-pid",
+      "bytes": 6,
+      "sha256": "be20ed5e4cf26d45e40e78c99ebe624bbc0fe84b4b0ba8ad279e8441ad531804"
+    },
+    {
+      "path": "run-attempt-5312/divide_fault/cpu-seal",
+      "bytes": 124,
+      "sha256": "e7c300eec843f55fa0ef50c4342e7b52b5402f9bd4b445662af529001340c0bf"
+    },
+    {
+      "path": "run-attempt-5312/divide_fault/admission.json",
+      "bytes": 127,
+      "sha256": "428743fce062f4267647f28b35b7ec4421cffc287cee9a9a59a4ae9bb818cb11"
+    },
+    {
+      "path": "run-attempt-5312/divide_fault/before.utc",
+      "bytes": 21,
+      "sha256": "72981e75a1a9c78dbaf739497782dd97054e830076deb83f630b1aa2bb23e27a"
+    },
+    {
+      "path": "run-attempt-5312/divide_fault/before.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/divide_fault/before.meminfo",
+      "bytes": 1417,
+      "sha256": "b7fc859370a76a719a22dce8d31fc99ac8522bcf3f685885a62302bf2e7463b4"
+    },
+    {
+      "path": "run-attempt-5312/privileged_gp/expected.stdout",
+      "bytes": 207,
+      "sha256": "fc561516f0a2a99ece31b58390e96eb7a4f227ffa7275c8e10b56ccd77de05b7"
+    },
+    {
+      "path": "run-attempt-5312/privileged_gp/s34.after",
+      "bytes": 41,
+      "sha256": "cae0e85acdbe252333f7a5cf0b40166cb92c2a9c2ba202616f6cc5b0924ba588"
+    },
+    {
+      "path": "run-attempt-5312/privileged_gp/after.utc",
+      "bytes": 21,
+      "sha256": "72981e75a1a9c78dbaf739497782dd97054e830076deb83f630b1aa2bb23e27a"
+    },
+    {
+      "path": "run-attempt-5312/privileged_gp/after.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/privileged_gp/after.meminfo",
+      "bytes": 1417,
+      "sha256": "271479d74ce32521971f1a1ba0ea3cc6d3a591580d37f3ca0443c2d46fafbdf5"
+    },
+    {
+      "path": "run-attempt-5312/privileged_gp/raw-status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "run-attempt-5312/privileged_gp/control-start.stat",
+      "bytes": 263,
+      "sha256": "c834a37f91c344222a334cfc806c65efa18b447bccbd000fc2b23b82e1680621"
+    },
+    {
+      "path": "run-attempt-5312/privileged_gp/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "run-attempt-5312/privileged_gp/stdout",
+      "bytes": 207,
+      "sha256": "fc561516f0a2a99ece31b58390e96eb7a4f227ffa7275c8e10b56ccd77de05b7"
+    },
+    {
+      "path": "run-attempt-5312/privileged_gp/control-pid",
+      "bytes": 6,
+      "sha256": "b9768f825c2a1d3c97c4702e79d909272611e7579afe39626eedc8a96c11e405"
+    },
+    {
+      "path": "run-attempt-5312/privileged_gp/cpu-seal",
+      "bytes": 125,
+      "sha256": "02f27eb65db4aaafd7d463166b55bc56ffa1aa473a9b7b6613afe248b82cc059"
+    },
+    {
+      "path": "run-attempt-5312/privileged_gp/admission.json",
+      "bytes": 127,
+      "sha256": "78f4c5c1444c7a3b3487c83c19894fa5379844ce4b1e27ad501881ecf9286960"
+    },
+    {
+      "path": "run-attempt-5312/privileged_gp/before.utc",
+      "bytes": 21,
+      "sha256": "72981e75a1a9c78dbaf739497782dd97054e830076deb83f630b1aa2bb23e27a"
+    },
+    {
+      "path": "run-attempt-5312/privileged_gp/before.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/privileged_gp/before.meminfo",
+      "bytes": 1417,
+      "sha256": "9e661e3d8498b9442519892db2c02aa59b9153ed2b2d7a7f57a0f0fdcf2840d4"
+    },
+    {
+      "path": "run-attempt-5312/dense/expected.stdout",
+      "bytes": 604,
+      "sha256": "ab13b4c020a65a4c2db55d8b1a46078d0a6423169122b27f75789a155d22ee0c"
+    },
+    {
+      "path": "run-attempt-5312/dense/s34.after",
+      "bytes": 41,
+      "sha256": "cae0e85acdbe252333f7a5cf0b40166cb92c2a9c2ba202616f6cc5b0924ba588"
+    },
+    {
+      "path": "run-attempt-5312/dense/after.utc",
+      "bytes": 21,
+      "sha256": "861732444173ee0ef520aeb2635a3fc4b577f255d77cd1e049ed86a21698db9e"
+    },
+    {
+      "path": "run-attempt-5312/dense/after.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/dense/after.meminfo",
+      "bytes": 1417,
+      "sha256": "d423a44221c799b98bb4444b628c815001489bb6cc48005805716657b2cdcb20"
+    },
+    {
+      "path": "run-attempt-5312/dense/raw-status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "run-attempt-5312/dense/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "run-attempt-5312/dense/control-start.stat",
+      "bytes": 262,
+      "sha256": "22b797fb5de442692f343e0310bf1d71801b3aea37c3028c2946b7d24fbbcb9d"
+    },
+    {
+      "path": "run-attempt-5312/dense/stdout",
+      "bytes": 604,
+      "sha256": "ab13b4c020a65a4c2db55d8b1a46078d0a6423169122b27f75789a155d22ee0c"
+    },
+    {
+      "path": "run-attempt-5312/dense/control-pid",
+      "bytes": 5,
+      "sha256": "ac20f02bf1eaea5fb2706e83097762d046e88e8450305c6385270deb472070bb"
+    },
+    {
+      "path": "run-attempt-5312/dense/cpu-seal",
+      "bytes": 127,
+      "sha256": "3d8949ce91a752c99ccceb3fa354f93cd7a30fc427e18c8cdbb070f5cdacb6f3"
+    },
+    {
+      "path": "run-attempt-5312/dense/admission.json",
+      "bytes": 127,
+      "sha256": "8227b52c19c5b31852f08aad2a34d1acc1713c4ea516bb32e473d1714751ea58"
+    },
+    {
+      "path": "run-attempt-5312/dense/before.utc",
+      "bytes": 21,
+      "sha256": "861732444173ee0ef520aeb2635a3fc4b577f255d77cd1e049ed86a21698db9e"
+    },
+    {
+      "path": "run-attempt-5312/dense/before.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/dense/before.meminfo",
+      "bytes": 1417,
+      "sha256": "9cec3802a5b953179519c8bc676b4b13acd284ab3ed93f8865e0a201602e7583"
+    },
+    {
+      "path": "run-attempt-5312/movs/expected.stdout",
+      "bytes": 166,
+      "sha256": "fc61ecfa71778e4d5a5d1a16a026d928c2daa83eff0f83a736ddb883e5d93f0b"
+    },
+    {
+      "path": "run-attempt-5312/movs/s34.after",
+      "bytes": 41,
+      "sha256": "cae0e85acdbe252333f7a5cf0b40166cb92c2a9c2ba202616f6cc5b0924ba588"
+    },
+    {
+      "path": "run-attempt-5312/movs/after.utc",
+      "bytes": 21,
+      "sha256": "861732444173ee0ef520aeb2635a3fc4b577f255d77cd1e049ed86a21698db9e"
+    },
+    {
+      "path": "run-attempt-5312/movs/after.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/movs/after.meminfo",
+      "bytes": 1417,
+      "sha256": "a0aeb25151c807dfd1e8086b100f37ffecaa82a6f5402c34716cb73f9668c0af"
+    },
+    {
+      "path": "run-attempt-5312/movs/raw-status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "run-attempt-5312/movs/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "run-attempt-5312/movs/control-start.stat",
+      "bytes": 262,
+      "sha256": "1814503d6114be8001be5df3a96a47a2e4193933e31aefb24a40c2c13ff2e226"
+    },
+    {
+      "path": "run-attempt-5312/movs/stdout",
+      "bytes": 166,
+      "sha256": "fc61ecfa71778e4d5a5d1a16a026d928c2daa83eff0f83a736ddb883e5d93f0b"
+    },
+    {
+      "path": "run-attempt-5312/movs/control-pid",
+      "bytes": 5,
+      "sha256": "b34df4769f755fdf3b625fe050192d77fd0e1982a054e2dd0f557f2d73073a57"
+    },
+    {
+      "path": "run-attempt-5312/movs/cpu-seal",
+      "bytes": 122,
+      "sha256": "5dc48702d637460625bee072bcc98661cae3829faecd6a00998c1fd01c1c690e"
+    },
+    {
+      "path": "run-attempt-5312/movs/admission.json",
+      "bytes": 127,
+      "sha256": "3b1eb3d9d76f136a7677a15060523e06d3b93043ca8d3e75ffb7ed0033c3b34a"
+    },
+    {
+      "path": "run-attempt-5312/movs/before.utc",
+      "bytes": 21,
+      "sha256": "feb7b3f1133bc18063cbb43535c1bd1d42ea1c455e8d4b47b18fabc95096e68d"
+    },
+    {
+      "path": "run-attempt-5312/movs/before.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/movs/before.meminfo",
+      "bytes": 1417,
+      "sha256": "85c1da56780978deb7cde7d20320be9f087ef10e9dbdad3aa8a5743c0a65412f"
+    },
+    {
+      "path": "run-attempt-5312/gp/expected.stdout",
+      "bytes": 169,
+      "sha256": "d7f384df30684c931b282827847c30ce014b89ecd58d178a1b1c40759ddaedfc"
+    },
+    {
+      "path": "run-attempt-5312/gp/s34.after",
+      "bytes": 41,
+      "sha256": "cae0e85acdbe252333f7a5cf0b40166cb92c2a9c2ba202616f6cc5b0924ba588"
+    },
+    {
+      "path": "run-attempt-5312/gp/after.utc",
+      "bytes": 21,
+      "sha256": "feb7b3f1133bc18063cbb43535c1bd1d42ea1c455e8d4b47b18fabc95096e68d"
+    },
+    {
+      "path": "run-attempt-5312/gp/after.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/gp/after.meminfo",
+      "bytes": 1417,
+      "sha256": "7f0408e759c2265a49c4607633d5a56d87c43d5c371d95da55b62480370ea4c3"
+    },
+    {
+      "path": "run-attempt-5312/gp/raw-status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "run-attempt-5312/gp/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "run-attempt-5312/gp/stdout",
+      "bytes": 169,
+      "sha256": "d7f384df30684c931b282827847c30ce014b89ecd58d178a1b1c40759ddaedfc"
+    },
+    {
+      "path": "run-attempt-5312/gp/control-start.stat",
+      "bytes": 259,
+      "sha256": "ef101665de4a4d1aa3c577cf4b07af1f401b985f80aa2ee7a40b2bb6deeacdcf"
+    },
+    {
+      "path": "run-attempt-5312/gp/control-pid",
+      "bytes": 5,
+      "sha256": "224b9a5cab5bce4d9ea55fa2f692bbf58190b23d0708b3cc80768af58a67a915"
+    },
+    {
+      "path": "run-attempt-5312/gp/cpu-seal",
+      "bytes": 119,
+      "sha256": "0e7180f5882006fe28d2e47c19b5adb867bc860f5094bb8d27dbbc64098de261"
+    },
+    {
+      "path": "run-attempt-5312/gp/admission.json",
+      "bytes": 127,
+      "sha256": "83b82e91e5da7726cf4313deafe4c4ed9ce837cd5fef5ceb074184c58e4c2a06"
+    },
+    {
+      "path": "run-attempt-5312/gp/before.utc",
+      "bytes": 21,
+      "sha256": "feb7b3f1133bc18063cbb43535c1bd1d42ea1c455e8d4b47b18fabc95096e68d"
+    },
+    {
+      "path": "run-attempt-5312/gp/before.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/gp/before.meminfo",
+      "bytes": 1417,
+      "sha256": "a415cb3e4c8bbd9c2395713832eb8dbbe423d8e637a5929c23f24de1cbd7f423"
+    },
+    {
+      "path": "run-attempt-5312/pf/expected.stdout",
+      "bytes": 145,
+      "sha256": "af8afc9d883ab1d202b800087f375dcb701e2fd70853f81173cedfd1686e38f3"
+    },
+    {
+      "path": "run-attempt-5312/pf/s34.after",
+      "bytes": 41,
+      "sha256": "cae0e85acdbe252333f7a5cf0b40166cb92c2a9c2ba202616f6cc5b0924ba588"
+    },
+    {
+      "path": "run-attempt-5312/pf/after.utc",
+      "bytes": 21,
+      "sha256": "d8108defa0f84844813ab96732ce017355c854bedba4a8cdef02b41595b9efe9"
+    },
+    {
+      "path": "run-attempt-5312/pf/after.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/pf/after.meminfo",
+      "bytes": 1417,
+      "sha256": "dc0c1b9542fed8c122e0c2e6823abe11d41fc71c4027461c21e5e4221aec0b28"
+    },
+    {
+      "path": "run-attempt-5312/pf/raw-status",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "run-attempt-5312/pf/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "run-attempt-5312/pf/stdout",
+      "bytes": 145,
+      "sha256": "af8afc9d883ab1d202b800087f375dcb701e2fd70853f81173cedfd1686e38f3"
+    },
+    {
+      "path": "run-attempt-5312/pf/control-start.stat",
+      "bytes": 259,
+      "sha256": "be67b72db4a4604f7b8e9e6c5af757da606cb01dfe4eee4271fab14506d440ca"
+    },
+    {
+      "path": "run-attempt-5312/pf/control-pid",
+      "bytes": 5,
+      "sha256": "f5aa7bdb673c76f472afb26589d5170e64d64fff5ce745dbf60d11deaa9ef8d6"
+    },
+    {
+      "path": "run-attempt-5312/pf/cpu-seal",
+      "bytes": 127,
+      "sha256": "e302d0fd39ee29eb9317a8a63444f6b2847cf54d2f67286c1e3a51b272fdf1da"
+    },
+    {
+      "path": "run-attempt-5312/pf/admission.json",
+      "bytes": 127,
+      "sha256": "2d36432f041edd58f46e4377b1b185d9aecdcdb9ca6567bd16cda719bf924aed"
+    },
+    {
+      "path": "run-attempt-5312/pf/before.utc",
+      "bytes": 21,
+      "sha256": "d8108defa0f84844813ab96732ce017355c854bedba4a8cdef02b41595b9efe9"
+    },
+    {
+      "path": "run-attempt-5312/pf/before.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/pf/before.meminfo",
+      "bytes": 1417,
+      "sha256": "15e705a6245a628f11ba8b7bf67d448d8ae1dbbc568d85d27d8a27bf459ff9d6"
+    },
+    {
+      "path": "run-attempt-5312/priority-policy",
+      "bytes": 72,
+      "sha256": "5afe905830a61ea6a1200b32326724f4df9db30723a3fb70020d41da1393992e"
+    },
+    {
+      "path": "run-attempt-5312/priority-owner.after.stat",
+      "bytes": 273,
+      "sha256": "42379ba0c57b3c05b630f525fa4db9d4608987433b9c791eeb9458a7b638c1c4"
+    },
+    {
+      "path": "run-attempt-5312/priority.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "run-attempt-5312/priority.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "run-attempt-5312/priority-owner",
+      "bytes": 14,
+      "sha256": "ed15f651416fef49c2d3650a03e3b92be3e2dd2b60719cd95c60159da1da3f25"
+    },
+    {
+      "path": "run-attempt-5312/priority-owner.before.stat",
+      "bytes": 272,
+      "sha256": "6fdc6b70bc4f46a1a1d8ff07b97d475452bd7a49f46176b53789d9d23d861828"
+    },
+    {
+      "path": "run-attempt-5312/admission.json",
+      "bytes": 127,
+      "sha256": "2f1bc6631c5df1d1e13b9031703d02231761edd0525c813ce37b249e6c5f2926"
+    },
+    {
+      "path": "run-attempt-5312/before.utc",
+      "bytes": 21,
+      "sha256": "d8108defa0f84844813ab96732ce017355c854bedba4a8cdef02b41595b9efe9"
+    },
+    {
+      "path": "run-attempt-5312/before.mounts",
+      "bytes": 669,
+      "sha256": "08ed2304b8a272e2aa4b5ea098205a49bd852b73658f6fd833fb47b21a4beeb7"
+    },
+    {
+      "path": "run-attempt-5312/before.meminfo",
+      "bytes": 1417,
+      "sha256": "1315a70495ee60350c74ebce96a663eadf4cc7bdfc492716735af689d71b81c2"
+    },
+    {
+      "path": "run-attempt-5312/build-contract",
+      "bytes": 439,
+      "sha256": "0cdc36830c1cc1e339cc2ed08d8d1ec0a4faaaa2bdcde4572a4222ce8938abfe"
+    },
+    {
+      "path": "run-attempt-5312/s34.before",
+      "bytes": 41,
+      "sha256": "cae0e85acdbe252333f7a5cf0b40166cb92c2a9c2ba202616f6cc5b0924ba588"
+    }
+  ]
+}

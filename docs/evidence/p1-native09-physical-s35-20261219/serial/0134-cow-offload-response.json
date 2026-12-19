@@ -1,0 +1,8 @@
+{
+  "utc": "2026-12-19T13:40:00.019919+00:00",
+  "phase": "connected",
+  "last": "0134-s34-cow-offload.txt",
+  "offset": 209015,
+  "next": 209982,
+  "text": "B=/p0/busybox; T=/run/p0/p1-offload-2645-01\r\nHOST-ARM64-p0# if [ ! -e \"$T/cow-unmount.status\" ] && printf '8492a7366d6bd1eb1c\r\r\ned13b55e96f6f4657b6a4eb8a6521ce5fdb91cb9da494c  %s/s34-cow-offload.sh\\n' \"$T\" | \r\r\n$B sha256sum -c -; then $B sh \"$T/s34-cow-offload.sh\" unmount d35a5d09299333bb95\r\r\ncb399e023849becae80569956b76894251c400c2b74c2d > \"$T/cow-unmount.stdout\" 2> \"$T/\r\r\ncow-unmount.stderr\"; printf '%s\\n' \"$?\" > \"$T/cow-unmount.status\"; $B cat \"$T/co\r\r\nw-unmount.status\" \"$T/cow-unmount.stdout\" \"$T/cow-unmount.stderr\"; fi\r\n/run/p0/p1-offload-2645-01/s34-cow-offload.sh: OK\r\n0\r\nunreserved_bytes=2049339392\r\nS34_COW_OFFLOAD_CHECKED cow_bytes=134164480 cow_blocks=262040 backup_receipt_sha256=d35a5d09299333bb95cb399e023849becae80569956b76894251c400c2b74c2d\r\nS34_COW_OFFLOADED_NORMAL_UMOUNT record=/run/p0/p1-stock-amd64v1-s34-01/cow-offload-01\r\nunreserved_bytes=2184003584\r\nHOST-ARM64-p0# printf 'COW_OFFLOAD0134_END\\n'\r\nCOW_OFFLOAD0134_END\r\nHOST-ARM64-p0# \u001b[6n"
+}

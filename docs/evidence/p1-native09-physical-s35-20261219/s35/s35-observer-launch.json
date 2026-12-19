@@ -1,0 +1,5 @@
+{
+  "code": 0,
+  "stdout": "{\"pid\": 57626, \"output_root\": \"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s35-2645-01/observation-loop-01\", \"command\": [\"/usr/bin/python3\", \"-I\", \"-B\", \"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s35-2645-01/observation-loop-01/observer.py\", \"_run\", \"--output-root\", \"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s35-2645-01/observation-loop-01\"], \"created_utc\": \"2026-12-19T13:44:11.709966+00:00\", \"identity\": {\"runner_pid\": 24167, \"start_utc\": \"2026-12-19T13:42:15Z\", \"runner_starttime\": 14055166, \"host_boot_id\": \"6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6\"}}\n",
+  "stderr": ""
+}

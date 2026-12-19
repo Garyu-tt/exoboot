@@ -1,0 +1,9 @@
+NATIVE09_CPU_CONTROL_PASS pf record=/run/p0/p1-native09-cpu-control-01/run-attempt-5312/pf
+NATIVE09_CPU_CONTROL_PASS gp record=/run/p0/p1-native09-cpu-control-01/run-attempt-5312/gp
+NATIVE09_CPU_CONTROL_PASS movs record=/run/p0/p1-native09-cpu-control-01/run-attempt-5312/movs
+NATIVE09_CPU_CONTROL_PASS dense record=/run/p0/p1-native09-cpu-control-01/run-attempt-5312/dense
+NATIVE09_CPU_CONTROL_PASS privileged_gp record=/run/p0/p1-native09-cpu-control-01/run-attempt-5312/privileged_gp
+NATIVE09_CPU_CONTROL_PASS divide_fault record=/run/p0/p1-native09-cpu-control-01/run-attempt-5312/divide_fault
+NATIVE09_CPU_CONTROL_PASS user_io record=/run/p0/p1-native09-cpu-control-01/run-attempt-5312/user_io
+NATIVE09_CPU_CONTROL_PASS lea record=/run/p0/p1-native09-cpu-control-01/run-attempt-5312/lea
+NATIVE09_ALL_CPU_CONTROLS_PASS record=/run/p0/p1-native09-cpu-control-01/run-attempt-5312 kde_claimed=false

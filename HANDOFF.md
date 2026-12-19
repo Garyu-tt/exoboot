@@ -1,4 +1,77 @@
-# Latest checkpoint — 2026-12-19 01:40 Europe/Kyiv
+# Latest checkpoint — 2026-12-19 15:44:24 Europe/Kyiv
+
+**S35 is RUNNING as observed. Do not relaunch or replace it.** It started
+once at `2026-12-19T13:42:15Z` (15:42:15 Kyiv). Actual runner PID `24167`,
+start tick `14055166`, supervisor `23656`; unchanged Switch boot
+`6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6`. Command 0140 checked actual
+`ld-linux-aarch6` `/proc` identity and the correct native09 runtime argv.
+At the subsequent 13:44:11Z bounded observation, raw status/end time were
+absent, no terminal fault was seen, and progress was **168,242,666 retired /
+20,542 calls / 104.477472929 seconds**, accounting-fault zero.
+
+Sample: `/run/p0/p1-stock-amd64v1-s35-01/sample-35`. Original kernel, initrd
+and compressed Ubuntu root are unchanged. The exact pinned launcher keeps
+guest 1536 MiB, fresh COW cap 128 MiB, startup 280 / steady 24 MiB,
+GPU shadow 256 MiB, host 128 + capture 8 MiB, no CMA/cache credit, and the
+existing 8B retired / 1.1M calls / 14,400s bounds. Final admission retained
+34,803,712 unreserved bytes. A slot, common IPL and SD remain unchanged.
+
+Native presenter opened NVIDIA Tegra X1 (rev B) (nvgpu)/integrated with
+`cpu_upload=0` / `readback=0`; capture is configured for actual PID 24167.
+No SIGUSR2 has been sent in this checkpoint. KDE, guest-rendered frames and
+S35 execution beyond S34's terminal LEA site are not yet established.
+
+The actual detached WSL observer is PID `57626`, start tick `8135294`, boot
+`099d7ab4-fe97-48db-b7f3-46d2128d2af7`, checked at 13:44:24Z. It lives at
+`p0/p1-s35-2645-01/observation-loop-01` in the laptop continuation workspace.
+Its first observation passed identity checks; 60s interval, 240 observations /
+14,400s maximum, stop on first error or raw status. HTTP port 26388, ACL
+172.31.0.1, TTL 16,200s; positive ranges only. The observer does not control
+the guest. See `docs/p1-s35-observer` for the sealed wrapper and offline review.
+
+Root alone owns USB, serial and guest lifecycle. **Read the live queue before
+choosing the next command number**, and read `owner.json` / `latest.json`
+plus actual process identity and terminal records before acting. Commands
+0139/0140 are the retained launch/identity boundary; the coordinator had
+advanced the queue to 0142 by this checkpoint. Later commands may exist.
+Never restart an uncertain loop, unmount an active COW or relaunch S35 blindly.
+
+Native09 completed once at 13:11:58Z: all 136 command outcomes and 272 output
+streams verified, including 31 expected nonzero controls. Source
+`df4adc4b074d9fbe96ec29cff298e11bec175c58`, tree
+`c96942e46fef49eeeed87a64275fe843457df393`; builder
+`e9e456beee1d167c19909f8da9726dae9f64bbc1`, tree
+`a9949e03b333b7437e86527e5e508ffd2e97d098`. Runtime SHA256
+`fb8a4596ec982a44f02a414ac8a626ac1b82ce351cbeb80284e4d49d4681306b`;
+package SHA256
+`278c65edcb655ac17908334469bb48de0625dbfa62116edc37cc10dce8516093`.
+Transfer allocation 21,536,768 bytes is within 32 MiB. Do not rebuild the
+frozen artifact to continue this sample.
+
+All eight sealed native09 CPU controls passed on the physical AArch64 from
+13:32:45 to 13:32:51Z: raw zero, empty stderr, exact audited stdout, nice 19
+launch owners, unchanged closed-S34 state and preserved CMA. The independent
+review verified the complete 138-file export. LEA passed 2,361 cases and
+45 fetch controls in modes 0 and 1, plus seven refusal controls. This CPU
+gate does not establish complete guest boot or AMD64-v1 qualification.
+
+S34 ended naturally at 02:08:47Z, raw 3, after **4,002,764,588 retired /
+497,125 calls**, with original initramfs complete, original `vda` mounted
+read-only, and rootfs systemd PID 1 inserting `autofs4`. Its terminal bytes
+`67 8d 51 ff` at original libc offset `0xc7aaf` motivated the pinned LEA fix.
+The full sample and COW remain preserved off device. After fresh backup
+verification, command 0134 normally unmounted the closed S34 COW; 0135
+removed only the redundant old presenter tar whose gzip decompression hash
+was already verified. The retained source guest inputs were unchanged.
+
+Full new evidence, physical raw outputs, original serial receipts, RAM
+offload records, independent reviews and exact identity are in
+[`docs/evidence/p1-native09-physical-s35-20261219`](docs/evidence/p1-native09-physical-s35-20261219/HANDOFF.md).
+Earlier build/pin details remain under `docs/evidence/p1-native09-pins-20261219`;
+closed S34 proof remains under `docs/evidence/p1-s34-rootfs-systemd-20261219`.
+All checkpoints below are historical and superseded where they disagree.
+
+# Historical checkpoint — 2026-12-19 01:40 Europe/Kyiv
 
 **S34 is running on the physical Switch. Do not relaunch or replace it.**
 Started2026-12-18T23:36:13Z; supervisor30715; actual runner31202,
