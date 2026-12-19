@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "command": [
+    "python3",
+    "tests/native08_cpu_control_plan.py"
+  ],
+  "started_utc": "2026-12-19T12:11:23.749730Z",
+  "finished_utc": "2026-12-19T12:11:25.069499Z",
+  "exit_status": 0,
+  "stderr_bytes": 0,
+  "passed": 106,
+  "physical_execution": false,
+  "cpu_execution": false,
+  "base_commit": "6c92fb608a4909dcde33e6fd15d9f05cd2ee6326",
+  "preexisting_uncommitted_bytes_preserved": {
+    "tools/p1/native08_cpu_controls.sh": {
+      "bytes": 13843,
+      "sha256": "b4c9a87c1444dc5206018d785dde57dc6124fd51e99fa55d013018aaa4364b68"
+    },
+    "tests/native08_cpu_control_plan.py": {
+      "bytes": 13467,
+      "sha256": "1272feeb5ff83c70eb5a28b53ddefc39ebf597893485f7c0af2c6548f988258a"
+    }
+  },
+  "native07_unchanged": true,
+  "native07_sha256": "3bf433163b9a2e6f1f64a7efc3e91546ec095d7be644cf4504b6577e210a51fa",
+  "offline_receipt_sha256": "ce359f5e1d6f8458652c60e19f7f7c43955d764ba2192003ea962c1ec5283b91",
+  "pins_resolved": false,
+  "review_status": "pending_independent_review"
+}
