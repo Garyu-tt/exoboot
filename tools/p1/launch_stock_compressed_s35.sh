@@ -15,6 +15,7 @@ D=/run/p0/p1-stock-amd64v1-s35-01
 P=/run/p0/p1-a6a743
 S=$D/sample-35
 G=$D/runtime
+PACKAGE=$D/integrated-runtime-arm64-addon.tar.gz
 E=$P/egl
 V=$P/virgl
 R=$G/bin/linux_direct16
@@ -26,10 +27,10 @@ PREVIOUS=/run/p0/p1-stock-amd64v1-s34-01/sample-34
 PREVIOUS_RUNNER=31202
 PREVIOUS_STARTTIME=8978916
 PREVIOUS_START_UTC=2026-12-18T23:36:13Z
-# S34 is still active. Only the coordinator may pin its observed natural
-# closure after preserving the sample and COW; no guessed outcome is valid.
-PREVIOUS_STATUS=REQUIRES_OBSERVED_S34_RAW_STATUS
-PREVIOUS_END=REQUIRES_OBSERVED_S34_END_UTC
+# Observed natural S34 closure. Revalidate its exact records and absence of
+# every recorded owner before any admission record or new sample is created.
+PREVIOUS_STATUS=3
+PREVIOUS_END=2026-12-19T02:08:47Z
 # Reuse the verified, resident read-only S31 base; never stage another copy.
 BASE_MOUNT=/run/p0/p1-proshka-s31-01/base
 BASE=$BASE_MOUNT/ubuntu-desktop.skrz
@@ -41,14 +42,17 @@ CAPTURE_RESERVE_MIB=8
 GATE=$D/admission.awk
 LEGACY_INPUTS=$P/s30/native-runtime-v1-inputs.sha256
 BOOT=6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
-# Native07 adds precise user GP, REP MOVS and the qualified dense two-way
-# cache within the unchanged 8 MiB backend budget. These four pins bind the
-# completed native07 artifact audit; allocation includes the archive,
-# rounded extracted regular members and the unchanged 4 MiB work allowance.
-RUNTIME_SHA=ede41b244161d6a98899a4f50af86596c3e03d0306ac6cdead81f9be43ee4cf4
-MANIFEST_SHA=22bfb00442b2c9f23e60c73e326b66405af2f45b60ee05815ad927e84acb03eb
-SUMS_SHA=16d01bb3ef6c40025b6c9f2b18a955f9ca944b3e8215144ab448289639d71578
-TRANSFER_ALLOCATION_BYTES=20377600
+# Only the coordinator may replace these after auditing the native09 build.
+# Keep the dense two-way cache/native presenter within the unchanged 8 MiB
+# backend budget. Allocation includes the retained package, page-rounded
+# extracted regular members and the unchanged 4 MiB work allowance.
+SOURCE=df4adc4b074d9fbe96ec29cff298e11bec175c58
+SOURCE_TREE=c96942e46fef49eeeed87a64275fe843457df393
+RUNTIME_SHA=fb8a4596ec982a44f02a414ac8a626ac1b82ce351cbeb80284e4d49d4681306b
+MANIFEST_SHA=a615eb14384ad9b7face6bab530c71b162cd7ecb8d73121952c82be7dc684900
+SUMS_SHA=016f220abd48b3f026d11079b8fe3791c7ed098532052d7ace81523dc487e0e1
+PACKAGE_SHA=278c65edcb655ac17908334469bb48de0625dbfa62116edc37cc10dce8516093
+TRANSFER_ALLOCATION_BYTES=21536768
 GATE_SHA=c297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1a449
 BASE_SHA=91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f
 INITRD_SHA=fa8616079b7f71ac7bbe011c8a169395a29a215497d177f749bb4de404a05874
@@ -58,8 +62,10 @@ LOADER_SHA=de9354274cf75ec36e280d3a1a072c4c5736bfb77299b1dba8a10c9ea6efbd3b
 die() { printf 'S35_REFUSED %s\n' "$1" >&2; exit "${2:-2}"; }
 decimal() { case "$1" in ''|*[!0-9]*) return 1;; esac; }
 hex64() { [ "${#1}" -eq 64 ] && case "$1" in *[!0-9a-f]*) false;; *) true;; esac; }
+hex40() { [ "${#1}" -eq 40 ] && case "$1" in *[!0-9a-f]*) false;; *) true;; esac; }
 runtime_pins_resolved() {
-    for seal in "$RUNTIME_SHA" "$MANIFEST_SHA" "$SUMS_SHA"; do hex64 "$seal" || return 1; done
+    hex40 "$SOURCE" && hex40 "$SOURCE_TREE" || return 1
+    for seal in "$RUNTIME_SHA" "$MANIFEST_SHA" "$SUMS_SHA" "$PACKAGE_SHA"; do hex64 "$seal" || return 1; done
     decimal "$TRANSFER_ALLOCATION_BYTES" && [ "$TRANSFER_ALLOCATION_BYTES" -gt 0 ] &&
         [ "$TRANSFER_ALLOCATION_BYTES" -le 33554432 ]
 }
@@ -116,6 +122,8 @@ previous_sample_complete() {
         [ "$("$B" awk '{print $1}' "$PREVIOUS/runner-start.stat")" = "$PREVIOUS_RUNNER" ] &&
         [ "$("$B" sed 's/.*) //' "$PREVIOUS/runner-start.stat" | "$B" awk '{print $20}')" = "$PREVIOUS_STARTTIME" ] &&
         regular "$PREVIOUS/completion.json" && regular "$PREVIOUS/supervisor.stdout" &&
+        printf '{"schema":"p1-s34-completion-v1","runner_raw_status":%s,"guest_acceptance_claimed":false,"kde_claimed":false,"frame_evidence":"raw native-presenter producer/consumer lines in runner.log"}\n' "$PREVIOUS_STATUS" |
+            "$B" cmp -s - "$PREVIOUS/completion.json" &&
         "$B" grep -Fx "S34_COMPLETE raw_status=$PREVIOUS_STATUS" "$PREVIOUS/supervisor.stdout" >/dev/null || return 1
     for name in runner-pid supervisor-pid memory-observer.pid launcher-pid; do
         owner=$(value "$PREVIOUS/$name") || return 1
@@ -154,9 +162,12 @@ inputs_ready() {
         [ "$(value /sys/class/input/event3/device/name)" = touchscreen ] &&
         [ "$(value /sys/class/input/event6/device/name)" = 'Nintendo Switch Lite Gamepad' ] || return 1
     runtime_pins_resolved || return 1
+    regular "$PACKAGE" && [ "$(sha "$PACKAGE")" = "$PACKAGE_SHA" ] || return 1
     canonical "$G" && canonical "$G/bin" && canonical "$G/lib" || return 1
     regular "$R" && [ -x "$R" ] && [ "$(sha "$R")" = "$RUNTIME_SHA" ] || return 1
     regular "$G/MANIFEST.json" && [ "$(sha "$G/MANIFEST.json")" = "$MANIFEST_SHA" ] || return 1
+    "$B" grep -Fx "  \"skrillex_commit\": \"$SOURCE\"," "$G/MANIFEST.json" >/dev/null &&
+        "$B" grep -Fx "  \"skrillex_tree\": \"$SOURCE_TREE\"," "$G/MANIFEST.json" >/dev/null || return 1
     regular "$G/SHA256SUMS" && [ "$(sha "$G/SHA256SUMS")" = "$SUMS_SHA" ] || return 1
     (cd "$G" && "$B" sha256sum -c SHA256SUMS) || return 1
     for pair in libatomic.so.1:libatomic.so.1.2.0 libglib-2.0.so.0:libglib-2.0.so.0.8400.4 libpcre2-8.so.0:libpcre2-8.so.0.14.0 libslirp.so.0:libslirp.so.0.4.0; do
@@ -236,7 +247,7 @@ memory_observer() {
 }
 runner() {
     # Retain S34's retired-instruction clock and original guest argv so the
-    # native07 comparison changes only the qualified runtime and new COW.
+    # native09 comparison changes only the qualified runtime and new COW.
     set -- "$L" --inhibit-cache --library-path "$G/lib:$V/lib:$E/lib" "$R" \
         "$K" "$I" 1536 8000000000 native \
         --extended-boot-budget --max-calls=1100000 --progress=4000000 \
@@ -253,8 +264,9 @@ runner() {
         if runtime_pins_resolved; then planned_pins=resolved; fi
         planned_predecessor=unresolved
         if previous_pins_resolved; then planned_predecessor=resolved; fi
-        printf 'S35_PLAN runtime=native07 pins=%s clock_mode=retired wall_seconds=14400 capture=%s capture_reserve_mib=8 transfer_allocation_bytes=%s predecessor_pins=%s predecessor_status=%s predecessor_end=%s\n' \
+        printf 'S35_PLAN runtime=native09 pins=%s clock_mode=retired wall_seconds=14400 capture=%s capture_reserve_mib=8 transfer_allocation_bytes=%s predecessor_pins=%s predecessor_status=%s predecessor_end=%s\n' \
             "$planned_pins" "$planned_capture" "$TRANSFER_ALLOCATION_BYTES" "$planned_predecessor" "$PREVIOUS_STATUS" "$PREVIOUS_END" >&2
+        printf 'S35_BUILD source=%s tree=%s package_sha256=%s\n' "$SOURCE" "$SOURCE_TREE" "$PACKAGE_SHA" >&2
         printf '%s\n' "$@"; return
     fi
     printf '%s\0' "$@" > "$S/argv.nul"
@@ -314,7 +326,7 @@ case "$#" in
 esac
 mode=$1
 case "$mode" in plan) runner; exit;; prestage|launch|_supervise) ;; *) die mode;; esac
-runtime_pins_resolved || die native07_pins_unresolved
+runtime_pins_resolved || die native09_pins_unresolved
 previous_pins_resolved || die s34_outcome_unresolved
 host_identity || die host_identity
 quiescent || die guest_not_quiescent
@@ -345,6 +357,7 @@ launch)
     printf 'raw_status=%s end_utc=%s runner_pid=%s runner_starttime=%s start_utc=%s disposition=observed_closed_predecessor\n' \
         "$PREVIOUS_STATUS" "$PREVIOUS_END" "$PREVIOUS_RUNNER" "$PREVIOUS_STARTTIME" "$PREVIOUS_START_UTC" > "$S/previous-sample-admission"
     printf '%s\n' "$capture_requested" > "$S/capture-requested"
+    printf 'source=%s\ntree=%s\npackage_sha256=%s\n' "$SOURCE" "$SOURCE_TREE" "$PACKAGE_SHA" > "$S/build-contract"
     "$B" cp "$G/MANIFEST.json" "$S/runtime-manifest.json" || die manifest_copy
     "$B" cp "$GATE" "$S/memory-admission.awk" || die gate_copy
     printf '%s\n' "$attempt" > "$S/parent-admission-record"

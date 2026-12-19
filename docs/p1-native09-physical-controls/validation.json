@@ -1,0 +1,69 @@
+{
+  "schema": "p1-native09-offline-validation-v1",
+  "completed_utc": "2026-12-19T12:59:47Z",
+  "base_commit": "8bd4f04a796803c01815cf7928b086c632d6af84",
+  "base_tree": "a9949e03b333b7437e86527e5e508ffd2e97d098",
+  "commands": [
+    {
+      "argv": [
+        "sh",
+        "-n",
+        "tools/p1/native09_cpu_controls.sh"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "tests/native09_cpu_control_plan.py"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"schema\": 1,\n  \"passed\": 130,\n  \"cases\": [\n    \"argument-['plan']\",\n    \"argument-[]\",\n    \"argument-['run']\",\n    \"argument-['run', '3']\",\n    \"argument-['offload']\",\n    \"argument-['plan', 'extra']\",\n    \"unsealed-whole-script-before-hardware-access\",\n    \"unresolved-PF_BYTES-before-external-access\",\n    \"unresolved-PF_SHA-before-external-access\",\n    \"unresolved-GP_BYTES-before-external-access\",\n    \"unresolved-GP_SHA-before-external-access\",\n    \"unresolved-MOVS_BYTES-before-external-access\",\n    \"unresolved-MOVS_SHA-before-external-access\",\n    \"unresolved-DENSE_BYTES-before-external-access\",\n    \"unresolved-DENSE_SHA-before-external-access\",\n    \"unresolved-PRIVILEGED_GP_BYTES-before-external-access\",\n    \"unresolved-PRIVILEGED_GP_SHA-before-external-access\",\n    \"unresolved-DIVIDE_FAULT_BYTES-before-external-access\",\n    \"unresolved-DIVIDE_FAULT_SHA-before-external-access\",\n    \"unresolved-USER_IO_BYTES-before-external-access\",\n    \"unresolved-USER_IO_SHA-before-external-access\",\n    \"unresolved-LEA_BYTES-before-external-access\",\n    \"unresolved-LEA_SHA-before-external-access\",\n    \"unresolved-SOURCE-before-external-access\",\n    \"unresolved-SOURCE_TREE-before-external-access\",\n    \"unresolved-BUILDER_COMMIT-before-external-access\",\n    \"unresolved-BUILDER_SHA-before-external-access\",\n    \"exact-closure-arguments-0-2026-12-19T02:08:47Z\",\n    \"exact-closure-arguments-03-2026-12-19T02:08:47Z\",\n    \"exact-closure-arguments-124-2026-12-19T02:08:47Z\",\n    \"exact-closure-arguments-3-2026-12-19T02:08:48Z\",\n    \"artifact-bound-1-00\",\n    \"artifact-bound-4194304-aa\",\n    \"artifact-bound-4194305-aa\",\n    \"artifact-bound-0-aa\",\n    \"artifact-bound-99999999999999999999-aa\",\n    \"artifact-bound-1-aa\",\n    \"artifact-bound-1-gg\",\n    \"capacity-exact\",\n    \"capacity-below\",\n    \"capacity-rss-no-credit\",\n    \"capacity-swap\",\n    \"capacity-duplicate\",\n    \"capacity-missing\",\n    \"result-pf-exact\",\n    \"result-pf-missing\",\n    \"result-pf-duplicate\",\n    \"result-pf-substring\",\n    \"result-pf-extra\",\n    \"result-pf-status\",\n    \"result-pf-stderr\",\n    \"result-gp-exact\",\n    \"result-gp-missing\",\n    \"result-gp-duplicate\",\n    \"result-gp-substring\",\n    \"result-gp-extra\",\n    \"result-gp-status\",\n    \"result-gp-stderr\",\n    \"result-movs-exact\",\n    \"result-movs-missing\",\n    \"result-movs-duplicate\",\n    \"result-movs-substring\",\n    \"result-movs-extra\",\n    \"result-movs-status\",\n    \"result-movs-stderr\",\n    \"result-dense-exact\",\n    \"result-dense-missing\",\n    \"result-dense-duplicate\",\n    \"result-dense-substring\",\n    \"result-dense-extra\",\n    \"result-dense-status\",\n    \"result-dense-stderr\",\n    \"result-dense-overflow-published\",\n    \"result-dense-missed-slot\",\n    \"result-privileged_gp-exact\",\n    \"result-privileged_gp-missing\",\n    \"result-privileged_gp-duplicate\",\n    \"result-privileged_gp-substring\",\n    \"result-privileged_gp-extra\",\n    \"result-privileged_gp-status\",\n    \"result-privileged_gp-stderr\",\n    \"result-divide_fault-exact\",\n    \"result-divide_fault-missing\",\n    \"result-divide_fault-duplicate\",\n    \"result-divide_fault-substring\",\n    \"result-divide_fault-extra\",\n    \"result-divide_fault-status\",\n    \"result-divide_fault-stderr\",\n    \"result-user_io-exact\",\n    \"result-user_io-missing\",\n    \"result-user_io-duplicate\",\n    \"result-user_io-substring\",\n    \"result-user_io-extra\",\n    \"result-user_io-status\",\n    \"result-user_io-stderr\",\n    \"result-lea-exact\",\n    \"result-lea-missing\",\n    \"result-lea-duplicate\",\n    \"result-lea-substring\",\n    \"result-lea-extra\",\n    \"result-lea-status\",\n    \"result-lea-stderr\",\n    \"result-lea-missing-native\",\n    \"result-lea-missing-refusal\",\n    \"result-lea-wrong-count\",\n    \"result-lea-wrong-fetch\",\n    \"result-lea-host-oracle\",\n    \"result-lea-duplicate-refusal\",\n    \"closure-closed\",\n    \"closure-wrong-pid-stat\",\n    \"closure-linked-stat\",\n    \"closure-wrong-start\",\n    \"closure-wrong-raw\",\n    \"closure-wrong-end\",\n    \"closure-missing-completion\",\n    \"closure-empty-completion\",\n    \"closure-malformed-completion\",\n    \"closure-contradictory-completion\",\n    \"closure-wrong-marker\",\n    \"closure-live-runner-pid\",\n    \"closure-live-supervisor-pid\",\n    \"closure-live-memory-observer.pid\",\n    \"closure-live-launcher-pid\",\n    \"whole-batch-complete\",\n    \"whole-batch-gp-fails\",\n    \"whole-batch-privileged_gp-fails\",\n    \"whole-batch-user_io-fails\",\n    \"whole-batch-lea-fails\",\n    \"whole-batch-priority-fails\",\n    \"whole-batch-reused-once\"\n  ],\n  \"script_sha256\": \"41cbf723c1178112e3c47debb47a9693b54e201ef139618d14e9faffc697a097\",\n  \"test_sha256\": \"773e8c87dfc31393ea521e98dafafe516e7e9b4f98ee89379764f625f52592e2\",\n  \"physical_execution\": false,\n  \"cpu_execution\": false,\n  \"scope\": \"Actual shell predicates and batch dispatch with synthetic closure/admission and sealed shell fixtures; no device, target CPU, mount or physical identity qualification.\"\n}\n",
+      "stderr": ""
+    }
+  ],
+  "files": {
+    "tools/p1/native09_cpu_controls.sh": {
+      "bytes": 14605,
+      "sha256": "41cbf723c1178112e3c47debb47a9693b54e201ef139618d14e9faffc697a097",
+      "mode": "0o644"
+    },
+    "tests/native09_cpu_control_plan.py": {
+      "bytes": 16933,
+      "sha256": "773e8c87dfc31393ea521e98dafafe516e7e9b4f98ee89379764f625f52592e2",
+      "mode": "0o644"
+    }
+  },
+  "unresolved_pin_count": 20,
+  "unresolved_pins": [
+    "SOURCE",
+    "SOURCE_TREE",
+    "BUILDER_COMMIT",
+    "BUILDER_SHA",
+    "PF_BYTES",
+    "PF_SHA",
+    "GP_BYTES",
+    "GP_SHA",
+    "MOVS_BYTES",
+    "MOVS_SHA",
+    "DENSE_BYTES",
+    "DENSE_SHA",
+    "PRIVILEGED_GP_BYTES",
+    "PRIVILEGED_GP_SHA",
+    "DIVIDE_FAULT_BYTES",
+    "DIVIDE_FAULT_SHA",
+    "USER_IO_BYTES",
+    "USER_IO_SHA",
+    "LEA_BYTES",
+    "LEA_SHA"
+  ],
+  "native08_unchanged_sha256": {
+    "tools/p1/native08_cpu_controls.sh": "6ace65d09f6bd2f4cd7f9fbf8f03a01a8b36f0774d9cc5cc3355e375cf068a3d",
+    "tests/native08_cpu_control_plan.py": "f011d1a4e5e484f4170a3060f65a2075b86e7ec0252ede1ced71614b59d3216d"
+  },
+  "physical_execution": false,
+  "target_cpu_execution": false,
+  "scope": "Actual shell predicates and batch dispatch with synthetic closure/admission and sealed shell fixtures; no device, target CPU, mount or physical identity qualification."
+}
