@@ -97,6 +97,28 @@ def qualify_full_profile_gate(name,binary_name,markers):
  return {'name':name,'binary':str(binary),'binary_sha256':file_sha(binary),
   'required_markers':[marker.decode('ascii') for marker in markers],
   'cpu_flags':cpu_flags,'numeric_libraries':[str(p) for p in cpu_libraries]}
+def qualify_amd64_divide_oracle():
+ # This is a real host ISA oracle, separate from translated AArch64 execution.
+ # Require fresh host libraries; the ARM archives cannot satisfy this gate.
+ if os.uname().machine!='x86_64':
+  raise RuntimeError('experimental divide oracle requires a native AMD64 host')
+ host=O/'host-divide-controls';host.mkdir(exist_ok=False)
+ libraries=[host/'libskrillex-x87-softfloat.a',host/'libskrillex-softfloat.a']
+ binary=host/'x64-divide-fault'
+ host_common=['make','-j2','BUILD_DIR='+str(host),'CC=/usr/bin/cc','CXX=/usr/bin/c++',
+  'AR=/usr/bin/ar','CFLAGS=-O2','CXXFLAGS=-O2','CPPFLAGS=-Iinclude -UNDEBUG '+' '.join(cpu_flags)]
+ run('build-experimental-amd64-divide-libraries',host_common+libraries,timeout=360)
+ run('build-experimental-amd64-divide-oracle',host_common+[
+  'LDFLAGS='+' '.join(str(p) for p in libraries),binary],timeout=360)
+ actual=run('experimental-amd64-divide-oracle',[binary],timeout=120)
+ markers=[b'Native AMD64 DIV/IDIV oracle: cases=80 faults=56 vector=0 error=0 preserved operands PASS',
+  b'DIV/IDIV #DE mode=0 cases=552: CPL0/CPL3 TSS IRET, precise frame, unchanged operands, PF priority PASS']
+ if any(actual.stdout.splitlines().count(marker)!=1 for marker in markers):
+  raise RuntimeError('experimental divide gate must pass the exact native AMD64 oracle and reference markers once')
+ return {'name':'amd64-divide-oracle','runner_mode':'host-amd64-oracle-and-reference',
+  'binary':str(binary),'binary_sha256':file_sha(binary),
+  'required_markers':[marker.decode('ascii') for marker in markers],
+  'cpu_flags':cpu_flags,'numeric_libraries':[str(p) for p in libraries]}
 def native_cache_profile(profile):
  if profile not in ('direct','two-way','dense-two-way'):
   raise ValueError('unknown native cache profile: '+profile)
@@ -322,6 +344,12 @@ if args.cpu_profile=='experimental-amd64-v1':
   ('user-general-protection','x64-user-gp',[
    b'CPL3 CLI/STI/HLT reference: precise #GP recovery, atomic refusal, fetch priority PASS',
    b'CPL3 CLI/STI/HLT native: precise #GP recovery, atomic refusal, fetch priority PASS']),
+  ('privileged-general-protection','x64-privileged-gp',[
+   b'CPL3 privileged reference: MOV CR/INVLPG #GP recovery, MSR controls, atomic refusal, fetch priority PASS',
+   b'CPL3 privileged native: MOV CR/INVLPG #GP recovery, MSR controls, atomic refusal, fetch priority PASS']),
+  ('divide-fault','x64-divide-fault',[
+   b'DIV/IDIV #DE mode=0 cases=552: CPL0/CPL3 TSS IRET, precise frame, unchanged operands, PF priority PASS',
+   b'DIV/IDIV #DE mode=1 cases=552: CPL0/CPL3 TSS IRET, precise frame, unchanged operands, PF priority PASS']),
   ('rep-movs-page','x64-movs-page',[
    b'MOVS page semantics: mode=0 checkpoints=1082 native=0 digest=ab80888ce08fb07c PASS',
    b'MOVS page semantics: mode=1 checkpoints=1082 native=0 digest=ab80888ce08fb07c PASS']),
@@ -339,6 +367,7 @@ if args.cpu_profile=='experimental-amd64-v1':
   ('code-fingerprint','linux-replay-code-fingerprint',[
    b'Code fingerprint: original ELF bytes, bounded executable window, no MMIO/A-D/state changes PASS'])]:
   continuation_gates.append(qualify_full_profile_gate(name,binary_name,markers))
+ continuation_gates.append(qualify_amd64_divide_oracle())
  clock_fixture=M/'aarch64/linux-replay-host-clock-test'
  run('build-experimental-host-clock-cli',common+['CPPFLAGS=-Iinclude -UNDEBUG '+' '.join(cpu_flags),
   'LDFLAGS='+' '.join(str(p) for p in cpu_libraries),clock_fixture],timeout=360)
@@ -617,7 +646,7 @@ manifest={'schema':'p1-integrated-native-runtime-v2','skrillex_commit':COMMIT,'s
  'base_egl_manifest_sha256':sha((E/'runtime/MANIFEST.json').read_bytes()),'base_virgl_manifest_sha256':sha((V/'runtime/MANIFEST.json').read_bytes()),
  'host_net_compile_scope':'original replay_net.c is compiled separately from CPU fixed-cache forced includes; no source patch or suppressed warning',
  'features_compiled':['virtio-net/libslirp','virtio-gpu/VirGL','native-output-owner','virtio-input/libevdev','native-Zstd/ELF-loader','Linux-SETUP_RNG_SEED','optional-host-runtime-statistics','indexed-Zstd-block-base','bounded-COW-overlay','early-host-input-release','optional-code-only-fingerprint','native-cache-prefix-revalidation','optional-host-monotonic-clock','bounded-final-fault-diagnostics'],
- 'native_source_cpu_gate':'named SSE startup/default-profile and disabled-CET RDSSP controls plus selected-cache prefix/A-bit-alias and code-fingerprint units under qemu-aarch64; experimental profile also requires original loader CPU initializer default/probe gates, MSR recovery, reciprocal, SSE address, page-fault continuation, TSC/replay-clock reference/native, integrated native clock CLI and bounded final-fault controls; not complete ISA qualification',
+ 'native_source_cpu_gate':'named SSE startup/default-profile and disabled-CET RDSSP controls plus selected-cache prefix/A-bit-alias and code-fingerprint units under qemu-aarch64; experimental profile also requires original loader CPU initializer default/probe gates, MSR recovery, privileged MOV CR/INVLPG #GP, DIV/IDIV #DE with a native AMD64 oracle, reciprocal, SSE address, page-fault continuation, TSC/replay-clock reference/native, integrated native clock CLI and bounded final-fault controls; not complete ISA qualification',
  'controls_scope':'fresh ARM64 CPU/MMIO/input/net/GPU/loader/seed/block units, independent malformed-container/I/O fixtures and synthetic CLI/Zstd/COW/fingerprint records; no whole-guest boot or device execution',
  'compressed_artifact_verification':artifact_verification,
  'seed_or_seed_digest_logged':False,'core_dumps':False,

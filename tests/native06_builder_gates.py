@@ -8,12 +8,15 @@ ROOT=Path(__file__).resolve().parents[1]
 SOURCE=ROOT/'tools/p1/build_integrated_native_runtime_v2.py'
 tree=ast.parse(SOURCE.read_text())
 functions=[node for node in tree.body if isinstance(node,ast.FunctionDef) and
-    node.name in ('file_sha','qualify_full_profile_gate','write_qemu_wrapper')]
-assert len(functions)==3
+    node.name in ('file_sha','qualify_full_profile_gate','qualify_amd64_divide_oracle','write_qemu_wrapper')]
 gate_loop=next(node for node in ast.walk(tree) if isinstance(node,ast.For) and
     isinstance(node.target,ast.Tuple) and [n.id for n in node.target.elts]==['name','binary_name','markers'])
 gates=ast.literal_eval(gate_loop.iter)
-assert {name for name,_,_ in gates}=={'pf-continuation','user-general-protection','rep-movs-page','sse-address','tsc-clock','replay-host-clock','fault-report','code-fingerprint'}
+expected_gates={'pf-continuation','user-general-protection','privileged-general-protection','divide-fault',
+    'rep-movs-page','sse-address','tsc-clock','replay-host-clock','fault-report','code-fingerprint'}
+actual_gates={name for name,_,_ in gates}
+assert actual_gates==expected_gates,{'missing':sorted(expected_gates-actual_gates),'unexpected':sorted(actual_gates-expected_gates)}
+assert len(functions)==4
 cpu_node=next(node for node in ast.walk(tree) if isinstance(node,ast.Assign) and
     isinstance(node.targets[0],ast.Name) and node.targets[0].id=='cpu_flags' and
     isinstance(node.value,ast.List) and len(node.value.elts)==5)
@@ -23,6 +26,20 @@ assert set(cpu_flags)=={'-DSKR_DIAGNOSTIC_TRACK_OS_XMM','-DSKR_DIAGNOSTIC_X87_SO
 pf=next(markers for name,_,markers in gates if name=='pf-continuation')
 assert pf==[b'Page-fault continuation reference: recovery and precise retry guards PASS',
     b'Page-fault continuation native: recovery and precise retry guards PASS']
+gp=next((binary,markers) for name,binary,markers in gates if name=='privileged-general-protection')
+assert gp==('x64-privileged-gp',[
+    b'CPL3 privileged reference: MOV CR/INVLPG #GP recovery, MSR controls, atomic refusal, fetch priority PASS',
+    b'CPL3 privileged native: MOV CR/INVLPG #GP recovery, MSR controls, atomic refusal, fetch priority PASS'])
+de=next((binary,markers) for name,binary,markers in gates if name=='divide-fault')
+assert de==('x64-divide-fault',[
+    b'DIV/IDIV #DE mode=0 cases=552: CPL0/CPL3 TSS IRET, precise frame, unchanged operands, PF priority PASS',
+    b'DIV/IDIV #DE mode=1 cases=552: CPL0/CPL3 TSS IRET, precise frame, unchanged operands, PF priority PASS'])
+experimental=next(node for node in tree.body if isinstance(node,ast.If) and
+    isinstance(node.test,ast.Compare) and isinstance(node.test.left,ast.Attribute) and
+    node.test.left.attr=='cpu_profile' and ast.literal_eval(node.test.comparators[0])=='experimental-amd64-v1')
+oracle_calls=[node for node in ast.walk(tree) if isinstance(node,ast.Call) and
+    isinstance(node.func,ast.Name) and node.func.id=='qualify_amd64_divide_oracle']
+assert len(oracle_calls)==1 and oracle_calls[0] in list(ast.walk(experimental))
 results=[]
 def passed(name):results.append({'case':name,'passed':True})
 with tempfile.TemporaryDirectory(prefix='native06-gate-') as temporary:
@@ -70,6 +87,83 @@ with tempfile.TemporaryDirectory(prefix='native06-gate-') as temporary:
     try:qualify('pf-continuation','x64-pf-continuation',pf)
     except RuntimeError:passed('before-fix-witness-is-not-qualification')
     else:raise AssertionError('old witness admitted')
+
+    # The AMD64 oracle is a separate direct host execution; ARM markers or a
+    # reference-only success cannot substitute for its real instruction oracle.
+    oracle=b'Native AMD64 DIV/IDIV oracle: cases=80 faults=56 vector=0 error=0 preserved operands PASS'
+    oracle_markers=[oracle,de[1][0]]
+    host_calls=[];host_failure=None;host_stdout=b'\n'.join(oracle_markers)+b'\n'
+    def host_run(name,args,expected=0,timeout=0):
+        host_calls.append((name,args,expected,timeout))
+        if name==host_failure:raise RuntimeError('simulated host command refusal')
+        if name.startswith('build-'):
+            for target in args:
+                if isinstance(target,Path):
+                    target.parent.mkdir(parents=True,exist_ok=True)
+                    target.write_bytes(b'synthetic-host-artifact')
+        return SimpleNamespace(stdout=host_stdout,stderr=b'',returncode=0)
+    namespace.update(run=host_run,os=SimpleNamespace(uname=lambda:SimpleNamespace(machine='x86_64')))
+    host_qualify=namespace['qualify_amd64_divide_oracle']
+    def host_case(label):
+        output=root/label;output.mkdir();namespace['O']=output;host_calls.clear()
+        return output
+    output=host_case('host-exact')
+    receipt=host_qualify()
+    host_dir=output/'host-divide-controls'
+    host_libraries=[host_dir/'libskrillex-x87-softfloat.a',host_dir/'libskrillex-softfloat.a']
+    host_binary=host_dir/'x64-divide-fault'
+    assert [c[0] for c in host_calls]==['build-experimental-amd64-divide-libraries',
+        'build-experimental-amd64-divide-oracle','experimental-amd64-divide-oracle']
+    assert [c[3] for c in host_calls]==[360,360,120]
+    for call in host_calls[:2]:
+        argv=call[1]
+        assert argv[:2]==['make','-j2'] and 'BUILD_DIR='+str(host_dir) in argv
+        assert 'CC=/usr/bin/cc' in argv and 'CXX=/usr/bin/c++' in argv and 'AR=/usr/bin/ar' in argv
+        assert 'CFLAGS=-O2' in argv and 'CXXFLAGS=-O2' in argv
+        assert 'CPPFLAGS=-Iinclude -UNDEBUG '+' '.join(cpu_flags) in argv
+        assert not any('aarch64' in str(a) or 'cortex' in str(a) or str(a).startswith('CROSS_') for a in argv)
+    assert host_calls[0][1][-2:]==host_libraries
+    assert host_calls[1][1][-2:]==['LDFLAGS='+' '.join(str(p) for p in host_libraries),host_binary]
+    assert host_calls[2][1]==[host_binary]
+    assert receipt['runner_mode']=='host-amd64-oracle-and-reference'
+    assert receipt['required_markers']==[m.decode() for m in oracle_markers]
+    assert receipt['cpu_flags']==cpu_flags and receipt['numeric_libraries']==[str(p) for p in host_libraries]
+    assert receipt['binary_sha256']==hashlib.sha256(b'synthetic-host-artifact').hexdigest()
+    passed('host-amd64-oracle-direct-execution-full-profile-and-fresh-libraries')
+    for label,markers in [
+        ('missing-oracle',[de[1][0]]),('missing-reference',[oracle]),
+        ('duplicate-oracle',oracle_markers+[oracle]),('duplicate-reference',oracle_markers+[de[1][0]]),
+        ('wrong-oracle-count',[oracle.replace(b'cases=80',b'cases=79'),de[1][0]]),
+        ('oracle-substring',[b'prefix '+oracle+b' suffix',de[1][0]]),
+        ('arm-markers-only',de[1])]:
+        host_case(label);host_stdout=b'\n'.join(markers)+b'\n'
+        try:host_qualify()
+        except RuntimeError:pass
+        else:raise AssertionError(label)
+        passed('host-refuses-'+label)
+    host_stdout=b'\n'.join(oracle_markers)+b'\n'
+    for index,name in enumerate(['build-experimental-amd64-divide-libraries',
+            'build-experimental-amd64-divide-oracle','experimental-amd64-divide-oracle']):
+        host_case('failed-'+str(index));host_failure=name
+        try:host_qualify()
+        except RuntimeError:pass
+        else:raise AssertionError(name)
+        assert len(host_calls)==index+1
+        passed(name+'-refusal-propagates')
+    host_failure=None
+    output=host_case('reused-host-output');(output/'host-divide-controls').mkdir()
+    try:host_qualify()
+    except FileExistsError:pass
+    else:raise AssertionError('stale host output admitted')
+    assert not host_calls
+    passed('host-refuses-existing-output-before-build')
+    output=host_case('wrong-host-architecture')
+    namespace['os']=SimpleNamespace(uname=lambda:SimpleNamespace(machine='aarch64'))
+    try:host_qualify()
+    except RuntimeError:pass
+    else:raise AssertionError('ARM host admitted as native AMD64 oracle')
+    assert not host_calls and not (output/'host-divide-controls').exists()
+    passed('host-refuses-non-amd64-before-build')
 
     # Real shell wrapper forwarding, with metacharacters that must stay literal.
     # The stand-in merely prints argv; no QEMU or CPU binary is invoked.
