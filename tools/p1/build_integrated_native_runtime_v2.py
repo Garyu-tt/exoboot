@@ -119,6 +119,33 @@ def qualify_amd64_divide_oracle():
   'binary':str(binary),'binary_sha256':file_sha(binary),
   'required_markers':[marker.decode('ascii') for marker in markers],
   'cpu_flags':cpu_flags,'numeric_libraries':[str(p) for p in libraries]}
+def qualify_amd64_lea_oracle(divide_gate):
+ # Reuse only the fresh native libraries just qualified by the host divide gate.
+ host=O/'host-divide-controls'
+ libraries=[host/'libskrillex-x87-softfloat.a',host/'libskrillex-softfloat.a']
+ if (os.uname().machine!='x86_64' or divide_gate.get('name')!='amd64-divide-oracle' or
+     divide_gate.get('cpu_flags')!=cpu_flags or
+     divide_gate.get('numeric_libraries')!=[str(p) for p in libraries]):
+  raise RuntimeError('LEA oracle requires the matching fresh native AMD64 library gate')
+ binary=host/'x64-lea-address'
+ if binary.exists():raise RuntimeError('LEA host control already exists')
+ library_hashes={str(p):file_sha(p) for p in libraries}
+ run('build-experimental-amd64-lea-oracle',['make','-j2','BUILD_DIR='+str(host),
+  'CC=/usr/bin/cc','CXX=/usr/bin/c++','AR=/usr/bin/ar','CFLAGS=-O2','CXXFLAGS=-O2',
+  'CPPFLAGS=-Iinclude -UNDEBUG '+' '.join(cpu_flags),
+  'LDFLAGS='+' '.join(str(p) for p in libraries),binary],timeout=360)
+ actual=run('experimental-amd64-lea-oracle',[binary],timeout=120)
+ markers=[b'LEA address32/64 mode=0 cases=2361 fetch=45: widths16/32/64, aliases, REX/SIB/EIP, ignored segments, no memory effects PASS',
+  b'LEA native AMD64 oracle cases=2361 refusal/length controls=7 PASS']
+ if any(actual.stdout.splitlines().count(marker)!=1 for marker in markers):
+  raise RuntimeError('LEA gate must pass the exact native AMD64 oracle and reference markers once')
+ if library_hashes!={str(p):file_sha(p) for p in libraries}:
+  raise RuntimeError('LEA host libraries changed during qualification')
+ return {'name':'amd64-lea-oracle','runner_mode':'host-amd64-oracle-and-reference',
+  'binary':str(binary),'binary_sha256':file_sha(binary),
+  'required_markers':[marker.decode('ascii') for marker in markers],
+  'cpu_flags':cpu_flags,'numeric_libraries':[str(p) for p in libraries],
+  'numeric_library_sha256':library_hashes}
 def native_cache_profile(profile):
  if profile not in ('direct','two-way','dense-two-way'):
   raise ValueError('unknown native cache profile: '+profile)
@@ -353,6 +380,10 @@ if args.cpu_profile=='experimental-amd64-v1':
   ('divide-fault','x64-divide-fault',[
    b'DIV/IDIV #DE mode=0 cases=552: CPL0/CPL3 TSS IRET, precise frame, unchanged operands, PF priority PASS',
    b'DIV/IDIV #DE mode=1 cases=552: CPL0/CPL3 TSS IRET, precise frame, unchanged operands, PF priority PASS']),
+  ('lea-address','x64-lea-address',[
+   b'LEA address32/64 mode=0 cases=2361 fetch=45: widths16/32/64, aliases, REX/SIB/EIP, ignored segments, no memory effects PASS',
+   b'LEA address32/64 mode=1 cases=2361 fetch=45: widths16/32/64, aliases, REX/SIB/EIP, ignored segments, no memory effects PASS',
+   b'LEA refusal/length controls=7 PASS; native AMD64 oracle unavailable on this host']),
   ('rep-movs-page','x64-movs-page',[
    b'MOVS page semantics: mode=0 checkpoints=1082 native=0 digest=ab80888ce08fb07c PASS',
    b'MOVS page semantics: mode=1 checkpoints=1082 native=0 digest=ab80888ce08fb07c PASS']),
@@ -370,7 +401,9 @@ if args.cpu_profile=='experimental-amd64-v1':
   ('code-fingerprint','linux-replay-code-fingerprint',[
    b'Code fingerprint: original ELF bytes, bounded executable window, no MMIO/A-D/state changes PASS'])]:
   continuation_gates.append(qualify_full_profile_gate(name,binary_name,markers))
- continuation_gates.append(qualify_amd64_divide_oracle())
+ divide_gate=qualify_amd64_divide_oracle()
+ continuation_gates.append(divide_gate)
+ continuation_gates.append(qualify_amd64_lea_oracle(divide_gate))
  clock_fixture=M/'aarch64/linux-replay-host-clock-test'
  run('build-experimental-host-clock-cli',common+['CPPFLAGS=-Iinclude -UNDEBUG '+' '.join(cpu_flags),
   'LDFLAGS='+' '.join(str(p) for p in cpu_libraries),clock_fixture],timeout=360)

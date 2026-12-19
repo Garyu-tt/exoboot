@@ -8,15 +8,15 @@ ROOT=Path(__file__).resolve().parents[1]
 SOURCE=ROOT/'tools/p1/build_integrated_native_runtime_v2.py'
 tree=ast.parse(SOURCE.read_text())
 functions=[node for node in tree.body if isinstance(node,ast.FunctionDef) and
-    node.name in ('file_sha','qualify_full_profile_gate','qualify_amd64_divide_oracle','write_qemu_wrapper')]
+    node.name in ('file_sha','qualify_full_profile_gate','qualify_amd64_divide_oracle','qualify_amd64_lea_oracle','write_qemu_wrapper')]
 gate_loop=next(node for node in ast.walk(tree) if isinstance(node,ast.For) and
     isinstance(node.target,ast.Tuple) and [n.id for n in node.target.elts]==['name','binary_name','markers'])
 gates=ast.literal_eval(gate_loop.iter)
 expected_gates={'pf-continuation','user-general-protection','privileged-general-protection','divide-fault',
-    'user-port-general-protection','rep-movs-page','sse-address','tsc-clock','replay-host-clock','fault-report','code-fingerprint'}
+    'user-port-general-protection','lea-address','rep-movs-page','sse-address','tsc-clock','replay-host-clock','fault-report','code-fingerprint'}
 actual_gates={name for name,_,_ in gates}
 assert actual_gates==expected_gates,{'missing':sorted(expected_gates-actual_gates),'unexpected':sorted(actual_gates-expected_gates)}
-assert len(functions)==4
+assert len(functions)==5
 cpu_node=next(node for node in ast.walk(tree) if isinstance(node,ast.Assign) and
     isinstance(node.targets[0],ast.Name) and node.targets[0].id=='cpu_flags' and
     isinstance(node.value,ast.List) and len(node.value.elts)==5)
@@ -38,6 +38,11 @@ user_io=next((binary,markers) for name,binary,markers in gates if name=='user-po
 assert user_io==('x64-user-io',[
     b'IN/OUT diagnostic absent-map #GP mode=0 cases=228: precise IRET, no user port effects, present-map refusal, fetch priority, CPL0 PASS',
     b'IN/OUT diagnostic absent-map #GP mode=1 cases=228: precise IRET, no user port effects, present-map refusal, fetch priority, CPL0 PASS'])
+lea=next((binary,markers) for name,binary,markers in gates if name=='lea-address')
+assert lea==('x64-lea-address',[
+    b'LEA address32/64 mode=0 cases=2361 fetch=45: widths16/32/64, aliases, REX/SIB/EIP, ignored segments, no memory effects PASS',
+    b'LEA address32/64 mode=1 cases=2361 fetch=45: widths16/32/64, aliases, REX/SIB/EIP, ignored segments, no memory effects PASS',
+    b'LEA refusal/length controls=7 PASS; native AMD64 oracle unavailable on this host'])
 # The separate hardware port oracle requires an explicit deny-only preflight
 # on a capable engineering host. Runtime builds execute synthetic guest I/O.
 assert 'x64-user-io-native-oracle' not in SOURCE.read_text()
@@ -47,6 +52,9 @@ experimental=next(node for node in tree.body if isinstance(node,ast.If) and
 oracle_calls=[node for node in ast.walk(tree) if isinstance(node,ast.Call) and
     isinstance(node.func,ast.Name) and node.func.id=='qualify_amd64_divide_oracle']
 assert len(oracle_calls)==1 and oracle_calls[0] in list(ast.walk(experimental))
+lea_calls=[node for node in ast.walk(tree) if isinstance(node,ast.Call) and
+    isinstance(node.func,ast.Name) and node.func.id=='qualify_amd64_lea_oracle']
+assert len(lea_calls)==1 and lea_calls[0] in list(ast.walk(experimental))
 results=[]
 def passed(name):results.append({'case':name,'passed':True})
 with tempfile.TemporaryDirectory(prefix='native06-gate-') as temporary:
@@ -171,6 +179,77 @@ with tempfile.TemporaryDirectory(prefix='native06-gate-') as temporary:
     else:raise AssertionError('ARM host admitted as native AMD64 oracle')
     assert not host_calls and not (output/'host-divide-controls').exists()
     passed('host-refuses-non-amd64-before-build')
+
+    # LEA shares only the freshly built host numeric libraries, then builds
+    # and directly executes its own control. Missing native/reference output
+    # or inconsistent precursor provenance must stop the builder.
+    namespace['os']=SimpleNamespace(uname=lambda:SimpleNamespace(machine='x86_64'))
+    lea_qualify=namespace['qualify_amd64_lea_oracle']
+    lea_host_markers=[lea[1][0],b'LEA native AMD64 oracle cases=2361 refusal/length controls=7 PASS']
+    def lea_case(label):
+        global host_stdout
+        output=host_case('lea-'+label);host_stdout=b'\n'.join(oracle_markers)+b'\n'
+        gate=host_qualify();host_calls.clear();host_stdout=b'\n'.join(lea_host_markers)+b'\n'
+        return output,gate
+    output,gate=lea_case('exact');receipt=lea_qualify(gate)
+    assert [c[0] for c in host_calls]==['build-experimental-amd64-lea-oracle','experimental-amd64-lea-oracle']
+    assert [c[3] for c in host_calls]==[360,120]
+    assert host_calls[1][1]==[output/'host-divide-controls/x64-lea-address']
+    assert receipt['required_markers']==[m.decode() for m in lea_host_markers]
+    assert receipt['numeric_libraries']==gate['numeric_libraries']
+    assert set(receipt['numeric_library_sha256'])==set(gate['numeric_libraries'])
+    assert all(v==hashlib.sha256(b'synthetic-host-artifact').hexdigest() for v in receipt['numeric_library_sha256'].values())
+    passed('lea-native-host-exact-markers-and-qualified-fresh-libraries')
+    for label,markers in [('missing-oracle',[lea_host_markers[0]]),
+        ('missing-reference',[lea_host_markers[1]]),('duplicate-oracle',lea_host_markers+[lea_host_markers[1]]),
+        ('substring',[lea_host_markers[0],b'prefix '+lea_host_markers[1]]),
+        ('wrong-count',[lea_host_markers[0],lea_host_markers[1].replace(b'2361',b'2360')]),
+        ('arm-only',lea[1])]:
+        output,gate=lea_case(label);host_stdout=b'\n'.join(markers)+b'\n'
+        try:lea_qualify(gate)
+        except RuntimeError:pass
+        else:raise AssertionError(label)
+        passed('lea-host-refuses-'+label)
+    for key,value in [('name','unqualified'),('cpu_flags',[]),('numeric_libraries',[])]:
+        output,gate=lea_case('bad-'+key);gate[key]=value
+        try:lea_qualify(gate)
+        except RuntimeError:pass
+        else:raise AssertionError(key)
+        assert not host_calls
+        passed('lea-host-refuses-precursor-'+key)
+    output,gate=lea_case('stale-binary');(output/'host-divide-controls/x64-lea-address').write_bytes(b'stale')
+    try:lea_qualify(gate)
+    except RuntimeError:pass
+    else:raise AssertionError('LEA stale binary accepted')
+    assert not host_calls;passed('lea-host-refuses-existing-binary')
+    output,gate=lea_case('missing-library');Path(gate['numeric_libraries'][0]).unlink()
+    try:lea_qualify(gate)
+    except FileNotFoundError:pass
+    else:raise AssertionError('LEA missing native library accepted')
+    assert not host_calls;passed('lea-host-refuses-missing-native-library')
+    for index,name in enumerate(['build-experimental-amd64-lea-oracle','experimental-amd64-lea-oracle']):
+        output,gate=lea_case('failure-'+str(index));host_failure=name
+        try:lea_qualify(gate)
+        except RuntimeError:pass
+        else:raise AssertionError(name)
+        assert len(host_calls)==index+1;host_failure=None
+        passed(name+'-refusal-propagates')
+    output,gate=lea_case('changed-library')
+    def changing_host_run(name,args,expected=0,timeout=0):
+        result=host_run(name,args,expected,timeout)
+        if name=='experimental-amd64-lea-oracle':Path(gate['numeric_libraries'][0]).write_bytes(b'changed')
+        return result
+    namespace['run']=changing_host_run
+    try:lea_qualify(gate)
+    except RuntimeError:pass
+    else:raise AssertionError('LEA library mutation accepted')
+    namespace['run']=host_run;passed('lea-host-refuses-library-mutation')
+    output,gate=lea_case('wrong-architecture')
+    namespace['os']=SimpleNamespace(uname=lambda:SimpleNamespace(machine='aarch64'))
+    try:lea_qualify(gate)
+    except RuntimeError:pass
+    else:raise AssertionError('LEA ARM host admitted')
+    assert not host_calls;passed('lea-host-refuses-non-amd64-before-build')
 
     # Real shell wrapper forwarding, with metacharacters that must stay literal.
     # The stand-in merely prints argv; no QEMU or CPU binary is invoked.
