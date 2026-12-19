@@ -28,8 +28,8 @@ parser.add_argument('--compressed-original-sha256',
 parser.add_argument('--package',action='store_true',help='create final addon only after all gates pass')
 parser.add_argument('--cpu-profile',choices=('conservative','experimental-amd64-v1'),default='conservative',
  help='explicit incomplete-ISA fault-finding profile; never a release capability claim')
-parser.add_argument('--native-cache',choices=('direct','two-way'),default='direct',
- help='fixed 128-slot/8 MiB translation arena; selected path is freshly qualified')
+parser.add_argument('--native-cache',choices=('direct','two-way','dense-two-way'),default='direct',
+ help='explicit cache profile in the same 8 MiB arena; dense-two-way requires fresh density controls')
 args=parser.parse_args()
 if bool(args.native_source_archive)!=bool(args.native_source_sha256):
  parser.error('--native-source-archive and --native-source-sha256 must be supplied together')
@@ -97,6 +97,120 @@ def qualify_full_profile_gate(name,binary_name,markers):
  return {'name':name,'binary':str(binary),'binary_sha256':file_sha(binary),
   'required_markers':[marker.decode('ascii') for marker in markers],
   'cpu_flags':cpu_flags,'numeric_libraries':[str(p) for p in cpu_libraries]}
+def native_cache_profile(profile):
+ if profile not in ('direct','two-way','dense-two-way'):
+  raise ValueError('unknown native cache profile: '+profile)
+ identity={'profile':profile,'flags':[] if profile=='direct' else ['-DSKR_X64_FIXED_CACHE_2WAY=1'],
+  'slots':128,'arena_bytes':8*1024*1024,'slot_bytes':64*1024}
+ if profile=='dense-two-way':
+  identity.update(flags=identity['flags']+['-DSKR_X64_FIXED_CACHE_DENSE=1'],
+   slots=1536,slot_bytes=4096,sets=768,code_bytes=6291456,
+   overflow_offset=6291456,overflow_bytes=65536,overflow_cached=False,
+   metadata_offset=6356992,metadata_entry_bytes=1096,metadata_bytes=1683456,
+   victim_offset=8040448,victim_bytes=768,total_bytes=8041216,unused_bytes=347392)
+ return identity
+def require_cache_markers(name,stdout,markers):
+ lines=stdout.splitlines()
+ if any(lines.count(marker)!=1 for marker in markers):
+  raise RuntimeError(name+' must pass every exact cache marker once')
+def require_density_records(geometry,stdout):
+ records=[json.loads(line) for line in stdout.splitlines() if line.startswith(b'{')]
+ selected={}
+ for key in ('native_all_slots','native_overflow'):
+  matches=[record for record in records if key in record]
+  if len(matches)!=1 or matches[0][key]!=geometry:
+   raise RuntimeError('density '+geometry+' missing or duplicated '+key)
+  selected[key]=matches[0]
+ slots=1536 if geometry=='dense' else 128
+ expected={'slots':slots,'hits':2*slots,'emitter_calls':slots,'syncs':slots}
+ if any(selected['native_all_slots'].get(key)!=value for key,value in expected.items()):
+  raise RuntimeError('density '+geometry+' did not execute all native slots')
+ expected={'retired':113,'blocks':8,'hits':0 if geometry=='dense' else 7,
+  'emitter_calls':16 if geometry=='dense' else 1,'syncs':8 if geometry=='dense' else 1}
+ overflow=selected['native_overflow']
+ if (any(overflow.get(key)!=value for key,value in expected.items()) or
+     type(overflow.get('code_bytes')) is not int or not 4096<overflow['code_bytes']<=65536):
+  raise RuntimeError('density '+geometry+' did not qualify native overflow')
+ return selected
+def qualify_dense_cache(identity):
+ if identity!=native_cache_profile('dense-two-way'):
+  raise ValueError('dense qualification requires the exact selected geometry')
+ # A fresh output subtree and source-owned targets prevent reuse of old gates.
+ # The separate source qualification owns comparison with a before-change
+ # checkout; comparing this source with itself would not prove that property.
+ directory=O/'dense-cache-controls';directory.mkdir(exist_ok=False)
+ build=directory/'make';arm=build/'aarch64'
+ profile_flags=cpu_flags or ['-DSKR_DIAGNOSTIC_TRACK_OS_XMM']
+ arm_flags=['-mcpu=cortex-a57','-mno-outline-atomics','-mgeneral-regs-only',
+  '-mstrict-align','-ffreestanding','-fno-builtin']
+ flags=['-Iinclude','-Isource','-O2','-std=c11','-Wall','-Wextra','-Werror','-Wpedantic',
+  '-D_GNU_SOURCE','-include','tests/x64_native_fixed_cache_config.h',
+  '-DSKR_X64_FIXED_CACHE_2WAY=1','-DSKR_X64_SYSTEM_CANONICAL_PAIR','-UNDEBUG',
+  '-ffunction-sections','-fdata-sections',*arm_flags,*profile_flags,'-static','-pthread','-Wl,--gc-sections']
+ # Check every recorded offset/size against this checkout's actual C layout,
+ # including sizeof(entry); the human-readable layout marker alone gives only
+ # a total and cannot establish the location of metadata or replacement bytes.
+ checks={'arena_bytes':'SKR_NATIVE_CODE_BARE_METAL_BYTES','slots':'SKR_X64_FIXED_CACHE_SLOTS',
+  'slot_bytes':'SKR_X64_FIXED_CACHE_SLOT_BYTES','sets':'SKR_X64_FIXED_CACHE_SETS',
+  'code_bytes':'SKR_X64_DENSE_CODE_BYTES','overflow_offset':'SKR_X64_DENSE_OVERFLOW_OFFSET',
+  'overflow_bytes':'SKR_X64_DENSE_OVERFLOW_BYTES','metadata_offset':'SKR_X64_DENSE_METADATA_OFFSET',
+  'metadata_entry_bytes':'sizeof(SkrX64FixedCacheEntry)','metadata_bytes':'SKR_X64_DENSE_METADATA_BYTES',
+  'victim_offset':'SKR_X64_DENSE_VICTIM_OFFSET','victim_bytes':'SKR_X64_FIXED_CACHE_SETS',
+  'total_bytes':'SKR_X64_DENSE_TOTAL_BYTES',
+  'unused_bytes':'SKR_NATIVE_CODE_BARE_METAL_BYTES - SKR_X64_DENSE_TOTAL_BYTES'}
+ layout=directory/'layout-identity.c';layout_object=directory/'layout-identity.o'
+ layout.write_text('#include "x64_native_fixed_cache_dense.h"\n'+''.join(
+  '_Static_assert(('+expression+') == '+str(identity[key])+', "'+key+'");\n'
+  for key,expression in checks.items()))
+ run('build-native-cache-density-identity',[CC,*flags,'-DSKR_X64_FIXED_CACHE_DENSE=1',
+  '-c',layout,'-o',layout_object],timeout=60)
+ binaries=[arm/('cache-density-'+suffix) for suffix in
+  ('layout-wide','layout-dense','wide','dense')]
+ run('build-native-cache-density',common+['BUILD_DIR='+str(build),
+  'CPPFLAGS=-Iinclude -UNDEBUG','CFLAGS=-O2 '+' '.join(arm_flags),
+  'STOCK_CPU_INIT_PROBE_FLAGS='+' '.join(profile_flags),*binaries],timeout=360)
+ controls=[]
+ def execute(name,binary,markers,geometry=None):
+  actual=run('native-cache-'+name,['qemu-aarch64','-cpu','cortex-a57',binary],timeout=60)
+  require_cache_markers(name,actual.stdout,markers)
+  item={'name':name,'binary':str(binary),'binary_sha256':file_sha(binary),
+   'required_markers':[marker.decode('ascii') for marker in markers]}
+  if geometry:item['native_records']=require_density_records(geometry,actual.stdout)
+  controls.append(item)
+ execute('density-layout-wide',binaries[0],[b'Fixed cache wide layout: 128 x 65536, unchanged 8 MiB: PASS',
+  b'Fixed cache density host model wide: emitted-byte identity and capacity: PASS'])
+ execute('density-layout-dense',binaries[1],
+  [('Fixed cache dense layout: %d bytes total, %d x %d, %d overflow, disjoint bounds: PASS'%
+   (identity['total_bytes'],identity['slots'],identity['slot_bytes'],identity['overflow_bytes'])).encode('ascii'),
+   b'Fixed cache density host model dense: emitted-byte identity and capacity: PASS'])
+ for geometry,binary in zip(('wide','dense'),binaries[2:]):
+  execute('density-'+geometry,binary,[
+   ('Fixed cache density session '+geometry+': ownership, invalid bases, reset, caller field mutation: PASS').encode('ascii'),
+   ('Fixed cache density native '+geometry+': capacity, overflow, sessions, reference equivalence: PASS').encode('ascii')],geometry)
+ libraries=[arm/'libskrillex-x87-softfloat.a',arm/'libskrillex-softfloat.a']
+ legacy=[('regression',[b'self-modifying immediate PASS']),
+  ('prefix',[b'Fixed native cache prefix revalidation PASS',
+   b'Prefix: warm executable PTE alias revalidates ADD-to-AND A-bit mutation PASS']),
+  ('concurrent',[b'256 concurrent Native refusals + 256 Reference runs + lease reacquire PASS']),
+  ('bounds',[b'null, misaligned and 2 overflowing arena bases rejected before code execution',
+   b'valid run after all rejections PASS',
+   b'32 cached hits without sync, simulated PE mismatch forces sync, 4 invalid hit requests refused'])]
+ for geometry in ('wide','dense'):
+  define=['-DSKR_X64_FIXED_CACHE_DENSE=1'] if geometry=='dense' else []
+  for case,markers in legacy:
+   name='density-'+geometry+'-'+case;binary=directory/name
+   extra=[] if case=='bounds' else ['tests/x64_native_fixed_cache_arena.c']
+   if case=='prefix':extra.append('-Wl,--wrap=skr_machine_ram_span')
+   run('build-native-cache-'+name,[CC,*flags,*define,
+    'tests/x64_native_fixed_cache_'+case+'.c',*extra,*prefix_sources,*libraries,'-o',binary],timeout=180)
+   execute(name,binary,markers)
+ return {'scope':'fresh AArch64 generated-code and layout controls under qemu-aarch64',
+  'source_commit':COMMIT,'source_tree':TREE,'cpu_flags':profile_flags,'arm_flags':arm_flags,
+  'layout_identity':{'source_sha256':file_sha(layout),'object_sha256':file_sha(layout_object),
+   'checked_fields':list(checks)},
+  'numeric_libraries':[{'path':str(path),'sha256':file_sha(path)} for path in libraries],
+  'controls':controls,'physical_execution':False,'linux_boot':False,'performance_claim':False,
+  'default_object_comparison_performed':False}
 def write_qemu_wrapper(path,argv):
  path.write_text('#!/bin/sh\nexec '+shlex.join([str(part) for part in argv])+' "$@"\n')
  path.chmod(0o700)
@@ -158,9 +272,8 @@ common=['make','-j2','BUILD_DIR='+str(M),'CROSS_CC='+str(CC),'CROSS_CXX='+str(CX
 run('compiler-identity',[CC,'--version'])
 run('cxx-compiler-identity',[CXX,'--version'])
 cpu_flags=[];cpu_libraries=[];continuation_gates=[]
-cache_flags=['-DSKR_X64_FIXED_CACHE_2WAY=1'] if args.native_cache=='two-way' else []
-cache_identity={'profile':args.native_cache,'flags':cache_flags,'slots':128,
- 'arena_bytes':8*1024*1024,'slot_bytes':64*1024}
+cache_identity=native_cache_profile(args.native_cache)
+cache_flags=cache_identity['flags']
 if args.cpu_profile=='experimental-amd64-v1':
  run('verify-original-stock-cpu-init',[sys.executable,'-B',S/'docs/evidence/p1-stock-loader-cpu-init-20261218/verify_fixture.py'],timeout=30)
  cpu_flags=['-DSKR_DIAGNOSTIC_TRACK_OS_XMM','-DSKR_DIAGNOSTIC_X87_SOFTFLOAT',
@@ -206,6 +319,12 @@ if args.cpu_profile=='experimental-amd64-v1':
   ('pf-continuation','x64-pf-continuation',[
    b'Page-fault continuation reference: recovery and precise retry guards PASS',
    b'Page-fault continuation native: recovery and precise retry guards PASS']),
+  ('user-general-protection','x64-user-gp',[
+   b'CPL3 CLI/STI/HLT reference: precise #GP recovery, atomic refusal, fetch priority PASS',
+   b'CPL3 CLI/STI/HLT native: precise #GP recovery, atomic refusal, fetch priority PASS']),
+  ('rep-movs-page','x64-movs-page',[
+   b'MOVS page semantics: mode=0 checkpoints=1082 native=0 digest=ab80888ce08fb07c PASS',
+   b'MOVS page semantics: mode=1 checkpoints=1082 native=0 digest=ab80888ce08fb07c PASS']),
   ('sse-address','x64-sse-address',[
    b'SSE address faults: native=0 atomic=2800 recovery=120 priority=160 PASS']),
   ('tsc-clock','x64-tsc-clock',[
@@ -237,6 +356,8 @@ prefix=M/'native-cache-prefix'
 prefix_sources=['source/usir.c','source/block_cache.c','source/x64_lift.c','source/x64_run.c',
  'source/machine.c','source/x64_mmu.c','source/x64_lapic.c','source/x64_interrupt.c',
  'source/x64_syscall.c','source/x64_cpuid.c','source/aarch64_emit.c','source/native_code.c']
+if args.native_cache=='dense-two-way':
+ cache_identity['qualification']=qualify_dense_cache(cache_identity)
 run('build-native-cache-prefix',[CC,'-Iinclude','-Isource','-O2','-std=c11',
  '-Wall','-Wextra','-Werror','-Wpedantic','-mcpu=cortex-a57','-mno-outline-atomics',
  '-mgeneral-regs-only','-mstrict-align','-D_GNU_SOURCE','-include',

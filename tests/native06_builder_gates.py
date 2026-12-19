@@ -13,7 +13,7 @@ assert len(functions)==3
 gate_loop=next(node for node in ast.walk(tree) if isinstance(node,ast.For) and
     isinstance(node.target,ast.Tuple) and [n.id for n in node.target.elts]==['name','binary_name','markers'])
 gates=ast.literal_eval(gate_loop.iter)
-assert {name for name,_,_ in gates}=={'pf-continuation','sse-address','tsc-clock','replay-host-clock','fault-report','code-fingerprint'}
+assert {name for name,_,_ in gates}=={'pf-continuation','user-general-protection','rep-movs-page','sse-address','tsc-clock','replay-host-clock','fault-report','code-fingerprint'}
 cpu_node=next(node for node in ast.walk(tree) if isinstance(node,ast.Assign) and
     isinstance(node.targets[0],ast.Name) and node.targets[0].id=='cpu_flags' and
     isinstance(node.value,ast.List) and len(node.value.elts)==5)
