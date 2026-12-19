@@ -1,0 +1,124 @@
+{
+  "observed_utc": "2026-12-19T22:29:19.313608+00:00",
+  "identity": {
+    "runner_pid": 24731,
+    "runner_starttime": 16894479,
+    "start_utc": "2026-12-19T21:35:29Z",
+    "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6"
+  },
+  "snapshot_atomic": false,
+  "files": {
+    "serial.log": {
+      "sha256": "a1525d6916f42f3a6e8fde3e2b233623625dee78eb33f4faafaecef4ba3121b2",
+      "size": 54006
+    },
+    "runner.log": {
+      "sha256": "cbde164f18620fceb0b7b8fcd3f061cdfba6ca2e7ff1a7c500ac3494849d6d60",
+      "size": 1566546
+    },
+    "memory-samples.tsv": {
+      "sha256": "d2f92f0d690941dd6585dd9857d1733ff1b9a3b12407d4e0e9470e4efeee0913",
+      "size": 5893
+    }
+  },
+  "finished_utc": "2026-12-19T22:29:19.652256+00:00",
+  "http_requests_sha256": "b0165cb43a6ab829ae2ccdb25973dd6be2cd1dad4e1cf233cce4f957952632ad",
+  "actual_prompt": "skrillex-stock-gpu# \u001b[6n",
+  "guest_markers": [
+    "[  174.871275] x86/mm: Checked W+X mappings: passed, no W+X pages found.",
+    "[  208.780310] x86/mm: Checked W+X mappings: passed, no W+X pages found.",
+    "[  208.794757] Run /init as init process",
+    "P1GPU-PROBE:fefe3f0326dd25d039414c1ab922d3ee stage=release begin",
+    "P1GPU-PROBE:fefe3f0326dd25d039414c1ab922d3ee stage=release exit=0",
+    "P1GPU-PROBE:fefe3f0326dd25d039414c1ab922d3ee stage=uname begin",
+    "Linux (none) 6.8.0-151-generic #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 x86_64 Linux",
+    "P1GPU-PROBE:fefe3f0326dd25d039414c1ab922d3ee stage=uname exit=0",
+    "P1GPU-PROBE:fefe3f0326dd25d039414c1ab922d3ee stage=module-hashes begin",
+    "P1GPU-PROBE:fefe3f0326dd25d039414c1ab922d3ee stage=module-hashes exit=0",
+    "P1GPU-PROBE:fefe3f0326dd25d039414c1ab922d3ee stage=dma-buf-insmod begin",
+    "P1GPU-PROBE:fefe3f0326dd25d039414c1ab922d3ee stage=dma-buf-insmod exit=0",
+    "P1GPU-PROBE:fefe3f0326dd25d039414c1ab922d3ee stage=gpu-insmod begin",
+    "[  218.563257] [drm] features: +virgl -edid -resource_blob -host_visible",
+    "[  218.563847] [drm] features: -context_init",
+    "[  218.575161] [drm] number of scanouts: 1",
+    "[  218.578763] [drm] number of cap sets: 2",
+    "[  218.595962] [drm] cap set 0: id 1, max-version 1, max-size 308",
+    "[  218.601863] [drm] cap set 1: id 2, max-version 2, max-size 1408",
+    "[  218.662306] [drm] Initialized virtio_gpu 0.1.0 0 for virtio-mmio.1 on minor 0",
+    "[  220.675682] Console: switching to colour frame buffer device 160x45",
+    "[  222.338001] virtio-mmio virtio-mmio.1: [drm] fb0: virtio_gpudrmfb frame buffer device",
+    "P1GPU-PROBE:fefe3f0326dd25d039414c1ab922d3ee stage=gpu-insmod exit=0",
+    "P1GPU-OBSERVED:fefe3f0326dd25d039414c1ab922d3ee bound=1 card=1 advertised-virgl=1 render-node=1",
+    "P1GPU-DRIVER-PASS:fefe3f0326dd25d039414c1ab922d3ee",
+    "P1GPU-END:fefe3f0326dd25d039414c1ab922d3ee"
+  ],
+  "runner_markers": [
+    "profile=16 ram-mib=1536 kernel=15128968 initrd=9015808",
+    "virtio-blk mode=ro bytes=3221225472 virtio_mmio.device=512@0xf0000000:5",
+    "virtio-blk backend=zstd compressed-bytes=682305938 overlay-file-bytes=0 overlay-cap=0 metadata-workspace-bytes=2653264 original-sha256=32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202",
+    "native-presenter open native=720x1280 guest=1280x720 rotation=90 vendor=NVIDIA Corporation renderer=NVIDIA Tegra X1 (rev B) (nvgpu)/integrated cpu_upload=0 readback=0",
+    "native-presenter capture=configured trigger=SIGUSR2 pid=24731 rgba_bytes=3686400 physical_panel_observed=false performance_measurement=false",
+    "native-presenter import resource=2 texture=1 size=1280x720 format=2 flags=1",
+    "runtime-stats final=0 mode=native elapsed-ns=3219713280907 clock-valid=1 retired=2239073146 calls=278664 rip=ffffffff81455a11 results=278664 native-blocks=993664486 cache-hits=714267729 counter-overflow=0 status=6 accounting-fault=0",
+    "native-presenter frame=129 producer=129 consumer=129 resource=2 cursor=0 readback=0 kind=resource cause=flush resource_frames=127 cursor_frames=0 clear_frames=2"
+  ],
+  "sender_receipts": {
+    "0014-g03-owner.txt": {
+      "utc": "2026-12-19T22:06:52.198359+00:00",
+      "sha256": "79d0f431dbc072bff2eb38641a83163bc7b499f95d23ad842b2f41a731f9d8d0",
+      "bytes": 638,
+      "outcome": "sent-once",
+      "completed_utc": "2026-12-19T22:06:52.203234+00:00"
+    },
+    "0015-g03-export-stage.txt": {
+      "utc": "2026-12-19T22:13:43.050936+00:00",
+      "sha256": "137583a5ca701536f6a6f79f2026065494fb3d1384979abc6ef63b26cffff486",
+      "bytes": 651,
+      "outcome": "sent-once",
+      "completed_utc": "2026-12-19T22:13:43.054546+00:00"
+    },
+    "0016-g03-read-prompt.txt": {
+      "utc": "2026-12-19T22:29:24.994732+00:00",
+      "sha256": "7fe695d47007359e7058dc436eb07cc6b8defc178387ccfb2cef81f625bd675c",
+      "bytes": 642,
+      "outcome": "sent-once",
+      "completed_utc": "2026-12-19T22:29:25.003413+00:00"
+    },
+    "0017-g03-readiness-once.txt": {
+      "utc": "2026-12-19T22:29:36.336673+00:00",
+      "sha256": "5a8dc2db34e0fa072a3949aa009718e7ff9376d48639f274985da9097d3622d3",
+      "bytes": 360,
+      "outcome": "sent-once",
+      "completed_utc": "2026-12-19T22:29:36.344454+00:00"
+    }
+  },
+  "host_confirmation": [
+    "24731 (ld-linux-aarch6) R 24200 16894479",
+    "ARGV=0",
+    "native-presenter frame=139 producer=139 consumer=139 resource=2 cursor=0 readback=0 kind=resource cause=flush resource_frames=137 cursor_frames=0 clear_frames=2",
+    "native-presenter frame=140 producer=140 consumer=140 resource=2 cursor=0 readback=0 kind=resource cause=flush resource_frames=138 cursor_frames=0 clear_frames=2",
+    "FIFO_FD /proc/24200/fd/8",
+    "FIFO_FD /proc/24731/fd/0",
+    "G03_INPUT_DELIVERY phase=readiness status=0 identity_stable=true guest_acknowledgement_claimed=false never_retry_attempt=true record=/run/p0/p1-stock-gpu-g03-01/sample-g03/readiness-delivery-once",
+    "G03_DISPATCH_STATUS=0"
+  ],
+  "serial_12_prefix": {
+    "TX": {
+      "bytes": 8948,
+      "sha256": "85abc97b46a973ff162b92bd1b18c06adbd0be034a31039f94303e382e3db6ae"
+    },
+    "RX": {
+      "bytes": 39256,
+      "sha256": "48ff2b0b0c11303803ae43c15bc80da61a198d7d862af63f5b15e56a2eedc2c4"
+    }
+  },
+  "claims": {
+    "driver_bound": true,
+    "guest_framebuffer": true,
+    "readiness_delivered": true,
+    "readiness_complete": false,
+    "xorg": false,
+    "lcd_observed": false,
+    "guest_3d": false
+  }
+}
