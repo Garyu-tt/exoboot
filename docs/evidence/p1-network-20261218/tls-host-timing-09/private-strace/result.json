@@ -1,0 +1,140 @@
+{
+  "schema": "p1-private-original-strace-v1",
+  "start_unix": 1797579857.222664,
+  "steps": [
+    {
+      "label": "verify-inrelease",
+      "argv": [
+        "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-package-cache-01/rootfs/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+        "--inhibit-cache",
+        "--library-path",
+        "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-package-cache-01/rootfs/usr/lib/x86_64-linux-gnu",
+        "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-package-cache-01/rootfs/usr/bin/gpgv",
+        "--homedir",
+        "/srv/mirbi/memory/projects/p1-a6a743/private-strace-01/gnupg",
+        "--status-fd=1",
+        "--keyring",
+        "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-package-cache-01/rootfs/usr/share/keyrings/ubuntu-archive-keyring.gpg",
+        "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-package-cache-01/rootfs/var/lib/apt/lists/archive.ubuntu.com_ubuntu_dists_noble_InRelease"
+      ],
+      "exit_code": 0,
+      "seconds": 0.02273990004323423,
+      "stdout_sha256": "73db0d929dde548f3fd75c73151d10bdc3cb6aab6bd37a330915510218874858",
+      "stderr_sha256": "8753834b44f2184b8ffdef5422f717ba46f2be9fa2d1212192f7c786b0fa8e38"
+    },
+    {
+      "label": "extract",
+      "argv": [
+        "/usr/bin/dpkg-deb",
+        "--extract",
+        "/srv/mirbi/memory/projects/p1-a6a743/private-strace-01/strace_6.8-0ubuntu2_amd64.deb",
+        "/srv/mirbi/memory/projects/p1-a6a743/private-strace-01/root"
+      ],
+      "exit_code": 0,
+      "seconds": 0.018818174954503775,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "version",
+      "argv": [
+        "/srv/mirbi/memory/projects/p1-a6a743/private-strace-01/root/usr/bin/strace",
+        "-V"
+      ],
+      "exit_code": 0,
+      "seconds": 0.00787803903222084,
+      "stdout_sha256": "9cbcd41c9492f2188db6a3fae935c7211b826b655fed03b41259cfdd22725da4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "dependencies",
+      "argv": [
+        "/lib64/ld-linux-x86-64.so.2",
+        "--list",
+        "/srv/mirbi/memory/projects/p1-a6a743/private-strace-01/root/usr/bin/strace"
+      ],
+      "exit_code": 0,
+      "seconds": 0.0017784337978810072,
+      "stdout_sha256": "b92afe598546dc8a0dc6cb0928268e6935875bead0e872e302b30d9d1fa8b6b4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "owned-child-control",
+      "argv": [
+        "/srv/mirbi/memory/projects/p1-a6a743/private-strace-01/root/usr/bin/strace",
+        "-qq",
+        "-f",
+        "-ttt",
+        "-T",
+        "-xx",
+        "-s",
+        "96",
+        "-e",
+        "trace=%network,poll,ppoll,close",
+        "-o",
+        "/srv/mirbi/memory/projects/p1-a6a743/private-strace-01/owned-child-control.trace",
+        "/usr/bin/python3",
+        "-c",
+        "import socket,select; a,b=socket.socketpair(); p=select.poll(); p.register(b,select.POLLIN); assert a.send(b\"p1-trace-control\") == 16; assert p.poll(1000); assert b.recv(16) == b\"p1-trace-control\"; a.close(); b.close()"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06719331094063818,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "system_installation": false,
+  "source_modified": false,
+  "guest_modified": false,
+  "physical_execution": false,
+  "trust_chain": {
+    "release_path": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-package-cache-01/rootfs/var/lib/apt/lists/archive.ubuntu.com_ubuntu_dists_noble_InRelease",
+    "release_sha256": "cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0",
+    "index_path": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-package-cache-01/rootfs/var/lib/apt/lists/archive.ubuntu.com_ubuntu_dists_noble_main_binary-amd64_Packages",
+    "index_bytes": 7165069,
+    "index_sha256": "8f6f71ae839c8cba390a7643fcbbdacddb0bc7d12c1583a2dd80a1f8443a30e5",
+    "keyring_path": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-package-cache-01/rootfs/usr/share/keyrings/ubuntu-archive-keyring.gpg",
+    "keyring_sha256": "80a36b0a6de2f69f49d2df75ef473ccde121e9e190b9ea01d20a4f63778d5c31",
+    "gpgv_sha256": "f14d026b9eae172c432e015bce227483293b4966f2f3fdcfa582f71d3dbb2ae8",
+    "package_url": "https://archive.ubuntu.com/ubuntu/pool/main/s/strace/strace_6.8-0ubuntu2_amd64.deb",
+    "package_sha256": "d588810ae26b06fee6678dc81e5b54f6efcde8e718e4589adb4d11d254b9820b",
+    "package_bytes": 584172,
+    "version": "6.8-0ubuntu2",
+    "architecture": "amd64"
+  },
+  "binary": {
+    "path": "/srv/mirbi/memory/projects/p1-a6a743/private-strace-01/root/usr/bin/strace",
+    "bytes": 2087432,
+    "sha256": "28f957c227012de0b18d1bd7fff2d396cb693ea60ed8013be68de071e84b5001"
+  },
+  "version": "strace -- version 6.8\nCopyright (c) 1991-2024 The strace developers <https://strace.io>.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\nOptional features enabled: stack-trace=libunwind stack-demangle m32-mpers mx32-mpers\n",
+  "host_dependencies": {
+    "/lib/x86_64-linux-gnu/libunwind-ptrace.so.0": {
+      "real_path": "/usr/lib/x86_64-linux-gnu/libunwind-ptrace.so.0.0.0",
+      "sha256": "4ee27f69f3097980f79fa22ca54f533d3dded0e8c9ca11ce8f67be241ee6dc61"
+    },
+    "/lib/x86_64-linux-gnu/libunwind-x86_64.so.8": {
+      "real_path": "/usr/lib/x86_64-linux-gnu/libunwind-x86_64.so.8.1.0",
+      "sha256": "16e5e304811046269edc71fadea00ded923d0d7c8cfac2ce4a5e1fe8447d0012"
+    },
+    "/lib/x86_64-linux-gnu/libc.so.6": {
+      "real_path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+      "sha256": "c66a84daaeb6dc9e981282f22685037ba36914860f749c45dff6ab4273f4ffde"
+    },
+    "/lib/x86_64-linux-gnu/liblzma.so.5": {
+      "real_path": "/usr/lib/x86_64-linux-gnu/liblzma.so.5.8.1",
+      "sha256": "7ca392e92ebb94b6f8ee094cbd5243185e4452377b94acc657f7ba8c8f9dda2c"
+    },
+    "/lib/x86_64-linux-gnu/libunwind.so.8": {
+      "real_path": "/usr/lib/x86_64-linux-gnu/libunwind.so.8.1.0",
+      "sha256": "2da9fe641c4824df74830606e6e6b6642ed9fb530ed7a67c4aff54afa08dfa45"
+    },
+    "/lib64/ld-linux-x86-64.so.2": {
+      "real_path": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+      "sha256": "b2df024c2ba0a5885e975534a53531a4af5294a1427deb5518ceea2280e8fdd5"
+    }
+  },
+  "owned_child_control_trace_sha256": "add79b6ab014e88f66cb0c65af66d9c3173bdef9c7e860e6a88dceffde86c73a",
+  "status": "PINNED_ORIGINAL_TOOL_AND_OWNED_CHILD_TRACE_PASS",
+  "finish_unix": 1797579860.302488
+}

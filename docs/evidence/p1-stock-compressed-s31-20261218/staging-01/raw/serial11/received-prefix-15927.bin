@@ -1,0 +1,344 @@
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# HOST ARM64 r
+sh: HOST: not found
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# [6n
+HOST-ARM64-p0# printf '__WSL_NCM_SERIAL_PROOF_711267fac0fe43958a09317ec03d96b6__
+\n'; /p0/busybox cat /proc/sys/kernel/random/boot_id; /p0/busybox ping -c 3 -W 1
+ 172.31.0.1; printf '__WSL_NCM_SERIAL_PROOF_END__\n'
+__WSL_NCM_SERIAL_PROOF_711267fac0fe43958a09317ec03d96b6__
+6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
+PING 172.31.0.1 (172.31.0.1): 56 data bytes
+64 bytes from 172.31.0.1: seq=0 ttl=64 time=2.724 ms
+64 bytes from 172.31.0.1: seq=1 ttl=64 time=2.367 ms
+64 bytes from 172.31.0.1: seq=2 ttl=64 time=3.606 ms
+
+--- 172.31.0.1 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 2.367/2.899/3.606 ms
+__WSL_NCM_SERIAL_PROOF_END__
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/ncm-network-proof-proshka-03; [ ! -e "$D
+" ] && $B mkdir "$D" && $B cp /run/p0/ncm-recovery-retained-proshka-01.tgz "$D/p
+roof-711267fac0fe43958a09317ec03d96b6.tgz" && $B setsid $B timeout 120 $B httpd 
+-f -p 172.31.0.2:26320 -h "$D" </dev/null >"$D/httpd.log" 2>&1 &
+HOST-ARM64-p0# [6nB=/p0/busybox; printf '__S31_CURRENT_HOST__\n'; $B ls -l /run/p0/
+p1-a6a743/s30-stage-v1 /run/p0/p1-a6a743/s30; $B cat /proc/meminfo | $B grep -E 
+'^(MemFree|MemAvailable|Cached|CmaFree|SwapTotal):'; $B ps w; printf '__S31_CURR
+ENT_HOST_END__\n'
+__S31_CURRENT_HOST__
+/run/p0/p1-a6a743/s30:
+total 18784
+-rw-r--r--    1 0        0           144830 Jan  1  1970 gpu-runner-arm64-addon.tar.gz
+-rw-------    1 0        0            16854 Dec 18 07:33 guest-accept-once.sh
+-rw-r--r--    1 0        0          3896968 Jan  1  1970 initramfs-p1-stock-gpu-6.8.0-151.cpio.gz
+-rw-r--r--    1 0        0             2174 Jan  1  1970 inputs.json
+-rw-------    1 0        0             3868 Dec 18 07:33 launch30.sh
+-rw-------    1 0        0               11 Dec 18 09:34 launch30.stderr
+-rw-------    1 0        0             4248 Dec 18 09:34 launch30.stdout
+-rw-------    1 0        0                5 Dec 18 07:34 launcher.pid
+-rw-------    1 0        0             8279 Dec 18 07:33 native-runtime-v1-inputs.sha256
+drwxr-xr-x    2 0        0                0 Oct  2  2000 runner-v3
+drwxr-xr-x    2 0        0                0 Oct  2  2000 runner-v4
+-rw-r--r--    1 0        0         15128968 Jan  1  1970 vmlinuz-6.8.0-151-generic
+
+/run/p0/p1-a6a743/s30-stage-v1:
+total 1380
+-rw-r--r--    1 0        0            16854 Jan  1  1970 guest-accept-once.sh
+-rw-r--r--    1 0        0          1371264 Jan  1  1970 integrated-runtime-arm64-addon.tar.gz
+-rw-r--r--    1 0        0             3868 Jan  1  1970 launch30.sh
+-rw-r--r--    1 0        0             8279 Jan  1  1970 native-runtime-v1-inputs.sha256
+-rw-r--r--    1 0        0             1027 Jan  1  1970 staging.json
+MemFree:         3479392 kB
+MemAvailable:    3890444 kB
+Cached:           517856 kB
+SwapTotal:             0 kB
+CmaFree:          515072 kB
+PID   USER     COMMAND
+    1 0        {init} /p0/busybox sh /init auto_rootdev_disable splash
+    2 0        [kthreadd]
+    3 0        [ksoftirqd/0]
+    5 0        [kworker/0:0H]
+    7 0        [rcu_preempt]
+    8 0        [rcu_sched]
+    9 0        [rcu_bh]
+   10 0        [migration/0]
+   11 0        [lru-add-drain]
+   12 0        [watchdog/0]
+   13 0        [cpuhp/0]
+   14 0        [cpuhp/1]
+   15 0        [watchdog/1]
+   16 0        [migration/1]
+   17 0        [ksoftirqd/1]
+   19 0        [kworker/1:0H]
+   20 0        [cpuhp/2]
+   21 0        [watchdog/2]
+   22 0        [migration/2]
+   23 0        [ksoftirqd/2]
+   25 0        [kworker/2:0H]
+   26 0        [cpuhp/3]
+   27 0        [watchdog/3]
+   28 0        [migration/3]
+   29 0        [ksoftirqd/3]
+   31 0        [kworker/3:0H]
+   32 0        [kdevtmpfs]
+   33 0        [netns]
+   34 0        [irq/18-mc_statu]
+   35 0        [khungtaskd]
+   36 0        [oom_reaper]
+   37 0        [writeback]
+   38 0        [kcompactd0]
+   39 0        [ksmd]
+   40 0        [khugepaged]
+   41 0        [crypto]
+   42 0        [kintegrityd]
+   43 0        [bioset]
+   44 0        [kblockd]
+   46 0        [irq/347-max7762]
+   48 0        [irq/291-0-006b]
+   50 0        [devfreq_wq]
+   52 0        [cfg80211]
+   53 0        [bm92t-event-que]
+   55 0        [watchdogd]
+   56 0        [nvmap-bz]
+   57 0        [rpciod]
+   58 0        [xprtiod]
+   59 0        [irq/283-battery]
+   61 0        [host_low_prio_w]
+   62 0        [irq/65-host_syn]
+   63 0        [irq/66-host_sta]
+   86 0        [kswapd0]
+   87 0        [vmstat]
+   88 0        [kworker/u9:0]
+   89 0        [nfsiod]
+   90 0        [cifsiod]
+   91 0        [cifsoplockd]
+  129 0        [tegradc.0/a]
+  130 0        [tegradc.0/b]
+  131 0        [tegradc.0/c]
+  132 0        [tegradc.0/d]
+  133 0        [tegradc.0/e]
+  134 0        [tegradc.0/sl]
+  135 0        [irq/67-tegradc.]
+  136 0        [bioset]
+  137 0        [bioset]
+  138 0        [bioset]
+  139 0        [bioset]
+  140 0        [bioset]
+  141 0        [bioset]
+  142 0        [bioset]
+  143 0        [bioset]
+  144 0        [bioset]
+  145 0        [bioset]
+  146 0        [bioset]
+  147 0        [bioset]
+  148 0        [bioset]
+  149 0        [bond0]
+  152 0        [irq/60-70090000]
+  153 0        [irq/62-70090000]
+  154 0        [irq/70-tegra_dp]
+  155 0        [nvhdcp1]
+  157 0        [cec-stdp2550_ce]
+  158 0        [tegradc.1/a]
+  159 0        [tegradc.1/b]
+  160 0        [tegradc.1/c]
+  161 0        [tegradc.1/d]
+  162 0        [tegradc.1/e]
+  163 0        [tegradc.1/sl]
+  164 0        [irq/68-tegradc.]
+  165 0        [tmp451]
+  166 0        [irq/19-tegra_rt]
+  167 0        [irq/86-700e2000]
+  168 0        [irq/87-soctherm]
+  169 0        [irq/242-pwm-fan]
+  170 0        [cfinteractive]
+  171 0        [irq/83-mmc0]
+  196 0        [elousb]
+  197 0        [irq/13-6000c800]
+  198 0        [irq/292-sdhci-t]
+  199 0        [irq/276-fts_tou]
+  200 0        [kworker/u9:1]
+  201 0        [ipv6_addrconf]
+  202 0        [krfcommd]
+  203 0        [bioset]
+  205 0        [sugov:0]
+  227 0        {init} /p0/busybox sh /init auto_rootdev_disable splash
+  235 0        [bioset]
+  236 0        [mmcqd/0]
+ 2422 0        [irq/71-gk20a_st]
+ 2468 0        [nvgpu_channel_p]
+ 3105 0        [joycon-serdev-r]
+ 3106 0        [joycon-serdev-d]
+ 3107 0        [joycon-serdev-i]
+ 3544 0        [irq/407-brcmf_p]
+ 3545 0        [msgbuf_txflow]
+ 3747 0        [kworker/3:3]
+ 3748 0        /run/p0/p1-a6a743/native-network/lib/ld-linux-aarch64.so.1 --inh
+ 4155 0        [kworker/1:2]
+ 4427 0        [kworker/1:0]
+ 4660 0        [kworker/2:1]
+ 4725 0        [kworker/2:3]
+ 4814 0        [kworker/2:2]
+ 8154 0        [kworker/u8:0]
+ 9789 0        [kworker/0:1H]
+ 9790 0        [kworker/2:1H]
+ 9791 0        [kworker/3:1H]
+ 9792 0        [kworker/1:1H]
+13401 0        [kworker/3:1]
+13434 0        [kworker/0:1]
+13467 0        [kworker/u8:2]
+13471 0        [kworker/0:2]
+13477 0        [kworker/0:4]
+13478 0        [kworker/0:5]
+13496 0        [kworker/u8:1]
+13504 0        /p0/busybox sh -i
+13505 0        [kworker/0:0]
+13506 0        [kworker/0:3]
+13512 0        /p0/busybox httpd -f -p 172.31.0.2:26320 -h /run/p0/ncm-network-
+13514 0        /p0/busybox timeout 120 /p0/busybox httpd -f -p 172.31.0.2:26320
+13515 0        /p0/busybox sleep 60
+13520 0        /p0/busybox ps w
+__S31_CURRENT_HOST_END__
+[1]+  Done                       [ ! -e "${D}" ] && ${B} mkdir "${D}" && ${B} cp /run/p0/ncm-recovery-retained-proshka-01.tgz "${D}/proof-711267fac0fe43958a09317ec03d96b6.tgz" && ${B} setsid ${B} timeout 120 ${B} httpd -f -p 172.31.0.2:26320 -h "${D}" 0</dev/null 1>"${D}/httpd.log" 2>&1
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; [ ! -e "$D" ] && $B m
+kdir -m 700 "$D" && $B timeout 30 $B wget -q -O "$D/admission.awk.part" 'http://
+172.31.0.1:26321/cd1b9050602647b2b23e698555b7ce48/native-memory-admission.awk' &
+& printf '%s  %s\n' c297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1
+a449 "$D/admission.awk.part" | $B sha256sum -c - && $B mv "$D/admission.awk.part
+" "$D/admission.awk"; printf '__S31_GATE_DELIVERY__ raw=%s\n' $?; $B stat -f -c 
+'%T' "$D"; $B sha256sum /run/p0/p1-a6a743/s30/vmlinuz-6.8.0-151-generic
+/run/p0/p1-proshka-s31-01/admission.awk.part: OK
+__S31_GATE_DELIVERY__ raw=0
+ramfs
+fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be  /run/p0/p1-a6a743/s30/vmlinuz-6.8.0-151-generic
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; $B cat /proc/meminfo 
+>"$D/prestage.meminfo"; $B awk -v phase=prestage -v base_bytes=682305938 -v base
+_resident_bytes=0 -v guest_mib=1536 -v cow_cap_mib=256 -v backend_mib=8 -v start
+up_runtime_bytes=252474029 -v steady_runtime_bytes=16777216 -v gpu_shadow_mib=25
+6 -v host_reserve_mib=168 -f "$D/admission.awk" "$D/prestage.meminfo" >"$D/prest
+age.json"; R=$?; $B cat "$D/prestage.json"; printf '__S31_PRESTAGE_GATE__ raw=%s
+\n' "$R"
+{
+  "schema": "p1-native-memory-admission-v1",
+  "status": "fits",
+  "reason": "explicit_reserves_fit",
+  "phase": "prestage",
+  "scope": "necessary_memory_capacity_only",
+  "mem_free_bytes": 3562938368,
+  "cma_free_preserved_bytes": 527433728,
+  "general_free_bytes": 3035504640,
+  "cached_or_mem_available_credit_bytes": 0,
+  "base_bytes": 682305938,
+  "base_page_rounded_bytes": 682307584,
+  "base_already_resident_bytes": 0,
+  "base_additional_bytes": 682307584,
+  "guest_bytes": 1610612736,
+  "cow_full_cap_including_metadata_bytes": 268435456,
+  "backend_reserve_bytes": 8388608,
+  "host_reserve_bytes": 176160768,
+  "startup_runtime_bytes": 252474029,
+  "steady_runtime_bytes": 16777216,
+  "gpu_shadow_bytes": 268435456,
+  "startup_additional_required_bytes": 2998379181,
+  "steady_additional_required_bytes": 3031117824,
+  "peak_additional_required_bytes": 3031117824,
+  "remaining_unreserved_bytes": 4386816
+}
+__S31_PRESTAGE_GATE__ raw=0
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; [ ! -e "$D/base" ] &&
+ $B mkdir -m 700 "$D/base" && $B mount -t tmpfs -o size=738197504,mode=0700,nosu
+id,nodev,noexec tmpfs "$D/base"; printf '__S31_BASE_TMPFS__ raw=%s\n' $?; $B sta
+t -f -c '%T' "$D/base"; $B grep 'p1-proshka-s31-01/base' /proc/mounts
+__S31_BASE_TMPFS__ raw=0
+tmpfs
+tmpfs /run/p0/p1-proshka-s31-01/base tmpfs rw,nosuid,nodev,noexec,relatime,size=720896k,mode=700 0 0
+HOST-ARM64-p0# [6n/p0/busybox setsid /p0/busybox sh -c 'B=/p0/busybox; D=/run/p0/p1
+-proshka-s31-01; echo $$ >$D/base-transfer.pid; $B cat /proc/$$/stat >$D/base-tr
+ansfer.stat; $B date -u >$D/base-transfer.start; $B timeout 900 $B wget -q -O $D
+/base/ubuntu-desktop.skrz.part http://172.31.0.1:26321/cd1b9050602647b2b23e69855
+5b7ce48/ubuntu-desktop.skrz; R=$?; printf "%s\n" "$R" >$D/base-transfer.raw-stat
+us; $B date -u >$D/base-transfer.end' </dev/null >/run/p0/p1-proshka-s31-01/base
+-transfer.log 2>&1 &
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; printf '__S31_BASE_PR
+OGRESS__\n'; $B stat -c '%s %b %Y' "$D/base/ubuntu-desktop.skrz.part"; [ ! -f "$
+D/base-transfer.raw-status" ] || $B cat "$D/base-transfer.raw-status" "$D/base-t
+ransfer.start" "$D/base-transfer.end"; $B cat /proc/meminfo | $B grep -E '^(MemF
+ree|CmaFree):'; printf '__S31_BASE_PROGRESS_END__\n'
+__S31_BASE_PROGRESS__
+682305938 1332632 1797607438
+0
+Fri Dec 18 15:23:35 UTC 2026
+Fri Dec 18 15:23:58 UTC 2026
+MemFree:         2811564 kB
+CmaFree:          515072 kB
+__S31_BASE_PROGRESS_END__
+[1]+  Done                       /p0/busybox setsid /p0/busybox sh -c "B=/p0/busybox; D=/run/p0/p1-proshka-s31-01; echo \$\$ >\$D/base-transfer.pid; \$B cat /proc/\$\$/stat >\$D/base-transfer.stat; \$B date -u >\$D/base-transfer.start; \$B timeout 900 \$B wget -q -O \$D/base/ubuntu-desktop.skrz.part http://172.31.0.1:26321/cd1b9050602647b2b23e698555b7ce48/ubuntu-desktop.skrz; R=\$?; printf \"%s\n\" \"\$R\" >\$D/base-transfer.raw-status; \$B date -u >\$D/base-transfer.end" 0</dev/null 1>/run/p0/p1-proshka-s31-01/base-transfer.log 2>&1
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; [ "$($B cat "$D/base-
+transfer.raw-status")" = 0 ] && [ "$($B stat -c %s "$D/base/ubuntu-desktop.skrz.
+part")" = 682305938 ] && [ ! -e "$D/base/ubuntu-desktop.skrz" ] && printf '%s  %
+s\n' 91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f "$D/base/u
+buntu-desktop.skrz.part" | $B sha256sum -c - >"$D/base-verify.log" && $B mv "$D/
+base/ubuntu-desktop.skrz.part" "$D/base/ubuntu-desktop.skrz" && $B chmod 444 "$D
+/base/ubuntu-desktop.skrz" && $B mount -o remount,ro "$D/base"; R=$?; $B cat "$D
+/base-verify.log"; $B grep 'p1-proshka-s31-01/base' /proc/mounts; printf '__S31_
+BASE_VERIFIED__ raw=%s\n' "$R"
+/run/p0/p1-proshka-s31-01/base/ubuntu-desktop.skrz.part: OK
+tmpfs /run/p0/p1-proshka-s31-01/base tmpfs ro,nosuid,nodev,noexec,relatime,size=720896k,mode=700 0 0
+__S31_BASE_VERIFIED__ raw=0
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; [ ! -e "$D/initrd.img
+" ] && [ ! -e "$D/initrd.part" ] && $B timeout 60 $B wget -q -O "$D/initrd.part"
+ 'http://172.31.0.1:26321/cd1b9050602647b2b23e698555b7ce48/initrd.img' && printf
+ '%s  %s\n' 6877e6f862d7812c061b192add26ac849f6bd8ed00d15eececda9ba590d35863 "$D
+/initrd.part" | $B sha256sum -c - >"$D/initrd-verify.log" && $B mv "$D/initrd.pa
+rt" "$D/initrd.img" && $B chmod 444 "$D/initrd.img"; R=$?; $B cat "$D/initrd-ver
+ify.log"; printf '__S31_INITRD_DELIVERY__ raw=%s\n' "$R"
+/run/p0/p1-proshka-s31-01/initrd.part: OK
+__S31_INITRD_DELIVERY__ raw=0
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; [ ! -e "$D/runtime-ad
+don.tgz" ] && [ ! -e "$D/runtime-addon.part" ] && $B timeout 60 $B wget -q -O "$
+D/runtime-addon.part" 'http://172.31.0.1:26321/cd1b9050602647b2b23e698555b7ce48/
+integrated-runtime-arm64-addon.tar.gz' && printf '%s  %s\n' 04701500a199ebd7a7f7
+ff798f54b968b1b6bde1bc69fc87b1905cda5d19e465 "$D/runtime-addon.part" | $B sha256
+sum -c - >"$D/runtime-archive-verify.log" && $B mv "$D/runtime-addon.part" "$D/r
+untime-addon.tgz"; R=$?; $B cat "$D/runtime-archive-verify.log"; printf '__S31_R
+UNTIME_DELIVERY__ raw=%s\n' "$R"
+/run/p0/p1-proshka-s31-01/runtime-addon.part: OK
+__S31_RUNTIME_DELIVERY__ raw=0
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/p1-proshka-s31-01; printf '__S31_HOST_PR
+EFLIGHT__\n'; $B od -An -w16 -tu8 /proc/self/auxv | $B awk '$1==6 {print "AT_PAG
+ESZ=" $2; found++} END {exit(found!=1)}'; $B stat -f -c 'magic=%t block=%s block
+s=%b' "$D/base"; $B stat -c 'uid=%u mode=%a dev=%d ino=%i bytes=%s blocks512=%b 
+links=%h' "$D/base/ubuntu-desktop.skrz"; $B awk -v d="$D/base" '$2==d {print}' /
+proc/mounts; $B timeout --help 2>&1 | $B head -n 8; $B setsid --help 2>&1 | $B h
+ead -n 8; printf '__S31_HOST_PREFLIGHT_END__\n'
+__S31_HOST_PREFLIGHT__
+AT_PAGESZ=4096
+magic=1021994 block=4096 blocks=180224
+uid=0 mode=444 dev=19 ino=37783 bytes=682305938 blocks512=1332632 links=1
+tmpfs /run/p0/p1-proshka-s31-01/base tmpfs ro,nosuid,nodev,noexec,relatime,size=720896k,mode=700 0 0
+BusyBox v1.37.0 (Debian 1:1.37.0-6+b9) multi-call binary.
+
+Usage: timeout [-s SIG] [-k KILL_SECS] SECS PROG ARGS
+
+Run PROG. Send SIG to it if it is not gone in SECS seconds.
+Default SIG: TERM.If it still exists in KILL_SECS seconds, send KILL.
+
+BusyBox v1.37.0 (Debian 1:1.37.0-6+b9) multi-call binary.
+
+Usage: setsid [-c] PROG ARGS
+
+Run PROG in a new session. PROG will have no controlling terminal
+and will not be affected by keyboard signals (^C etc).
+
+	-c	Set controlling terminal to stdin
+__S31_HOST_PREFLIGHT_END__
+HOST-ARM64-p0# [6n

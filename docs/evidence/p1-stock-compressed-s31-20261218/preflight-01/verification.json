@@ -1,0 +1,45 @@
+{
+  "schema": "p1-s31-native-preflight-saved-verification-v1",
+  "artifact_hashes_verified": 16,
+  "sent_once_command_hashes_verified": 5,
+  "older_prefix_bytes_unchanged": 15927,
+  "prefix_sha256": "8f05e62beb2b43b9311c7d43b3866b14dc0f6e1b818c2b85322f0796406ae068",
+  "legacy_dependency_ok_lines": 71,
+  "new_runtime_checksum_ok_lines": 23,
+  "target_runtime_pins": {
+    "bin/linux_direct16": "1c4a1519a73cda93bf999d1f8debde4b51918b46579f44e81492257423a1a3f9",
+    "MANIFEST.json": "e57614660f7a26f4e74c00a8002a6e10abd5d6c2bac56724497bdf401a48d6cb",
+    "SHA256SUMS": "2b12886c17a0ae35f8c4a2a2c5d2d78969b4f313deaaed72d7b6fd4d55a40344"
+  },
+  "runtime_archive_bytes": 4423652,
+  "runtime_archive_sha256": "c920d716bbc41fbc16ab30a0f3e76a622e5919f0458fe07ab533475d504b70ae",
+  "synthetic_preflight": {
+    "device_start_utc": "2026-12-18T15:41:58Z",
+    "device_end_utc": "2026-12-18T15:41:59Z",
+    "raw_status": 3,
+    "retired": 8,
+    "calls": 1,
+    "stdout_bytes": 129,
+    "stdout_host_diagnostics_bytes": 127,
+    "stdout_guest_suffix_hex": "6349",
+    "stdout_from_hex_sha256": "9912580cc40fceac8dcae656ae4af2731f3a27ec6759b36dd9a93194f8ae2a53",
+    "runner_log_bytes": 3240,
+    "runner_from_cat_sha256": "fcb33c1fe7a497ca0797d4b39b148fa4038d7dce0b4ea8a84482a2733c38b300",
+    "host_contexts_created": 3,
+    "host_contexts_destroyed": 3,
+    "host_backend_failures": 0,
+    "guest_gpu_commands": 0,
+    "guest_gpu_fences": 0,
+    "presenter_frames": 1,
+    "frame_resource": 0,
+    "frame_scope": "cleanup blank only; no guest rendering"
+  },
+  "postpreflight_memory_kib": {
+    "MemFree": 2776584,
+    "CmaFree": 515072,
+    "SwapTotal": 0
+  },
+  "stock_s31_guest_launched_in_snapshot": false,
+  "kde_accepted": false,
+  "scope": "Independent reads of saved artifacts; no physical action. Derived stdout is reconstructed from od; runner log is CR-normalized cat output, not a separately device-hashed file."
+}

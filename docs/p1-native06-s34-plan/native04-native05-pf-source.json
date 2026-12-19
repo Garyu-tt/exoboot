@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "method": "Exact deliver_page_fault function from the sealed local source commits corresponding to published runtime receipts. No execution.",
+  "equal": true,
+  "sources": [
+    {
+      "runtime": "native04",
+      "local_commit": "e044371",
+      "published_commit": "b3a033fa20ade974e2ad7276a0cd155670b989cc",
+      "bytes": 973,
+      "sha256": "b63544bb9f007eeac8cace9ba17b9cd847d8f96f15f47b47c44a09c40a8806b8",
+      "active_latch_refusal": true
+    },
+    {
+      "runtime": "native05",
+      "local_commit": "23217fd",
+      "published_commit": "c6e936090dc7676cd1d82a3ee2c4057ddb241b93",
+      "bytes": 973,
+      "sha256": "b63544bb9f007eeac8cace9ba17b9cd847d8f96f15f47b47c44a09c40a8806b8",
+      "active_latch_refusal": true
+    }
+  ]
+}

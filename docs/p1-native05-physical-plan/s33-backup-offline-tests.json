@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "passed": 20,
+  "results": [
+    {
+      "case": "archive-plan-only",
+      "passed": true
+    },
+    {
+      "case": "real-native04-manifest-pin-binding",
+      "passed": true
+    },
+    {
+      "case": "actual-writer-pipeline-none",
+      "passed": true
+    },
+    {
+      "case": "actual-writer-pipeline-tar",
+      "passed": true
+    },
+    {
+      "case": "actual-writer-pipeline-gzip",
+      "passed": true
+    },
+    {
+      "case": "valid",
+      "passed": true
+    },
+    {
+      "case": "bad-status",
+      "passed": true
+    },
+    {
+      "case": "bad-start",
+      "passed": true
+    },
+    {
+      "case": "bad-input",
+      "passed": true
+    },
+    {
+      "case": "bad-source-hash",
+      "passed": true
+    },
+    {
+      "case": "missing-source",
+      "passed": true
+    },
+    {
+      "case": "duplicate-member",
+      "passed": true
+    },
+    {
+      "case": "symlink",
+      "passed": true
+    },
+    {
+      "case": "hardlink",
+      "passed": true
+    },
+    {
+      "case": "traversal",
+      "passed": true
+    },
+    {
+      "case": "absolute",
+      "passed": true
+    },
+    {
+      "case": "gzip-crc",
+      "passed": true
+    },
+    {
+      "case": "wrong-archive-size",
+      "passed": true
+    },
+    {
+      "case": "wrong-archive-sha",
+      "passed": true
+    },
+    {
+      "case": "existing-output",
+      "passed": true
+    }
+  ],
+  "physical_execution": false,
+  "source_archive_execution": false,
+  "target_export_execution": false,
+  "exporter_sha256": "5ff3f50a172c6e9c2c4985efae19992b371d537d722f3f4ef7f270bc47f103d5",
+  "verifier_sha256": "7b87aa70155533e2d10c04c527fc52e6e003f58fd16c44325bba6d5acade4154",
+  "test_sha256": "789fa19920f11d29330bb305d42de767b92d432c201fec296c1ccfcc5ddf68e5",
+  "scope": "Synthetic tiny archives and plan; physical export remains unexecuted."
+}

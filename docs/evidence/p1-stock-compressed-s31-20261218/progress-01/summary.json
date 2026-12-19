@@ -1,0 +1,102 @@
+{
+  "schema": "p1-s31-progress-summary-v1",
+  "source_sha256": "17e8476e6184bd454f91a34f9b4ac908ce2c2288e8117dd7fa9ac3b9fe30edd0",
+  "completed": false,
+  "rows": [
+    {
+      "probe": 1,
+      "utc": "Fri Dec 18 15:59:45 UTC 2026",
+      "offset": 38496,
+      "end": 42152,
+      "identity_verified": true,
+      "stats": {
+        "final": "0",
+        "mode": "native",
+        "elapsed-ns": "580345024466",
+        "clock-valid": "1",
+        "retired": "328452180",
+        "calls": "40106",
+        "rip": "ffffffff81233eea",
+        "results": "40106",
+        "native-blocks": "154920630",
+        "cache-hits": "72877144",
+        "counter-overflow": "0",
+        "status": "6",
+        "accounting-fault": "0"
+      }
+    },
+    {
+      "probe": 2,
+      "utc": "Fri Dec 18 16:10:30 UTC 2026",
+      "offset": 42152,
+      "end": 45182,
+      "identity_verified": true,
+      "stats": {
+        "final": "0",
+        "mode": "native",
+        "elapsed-ns": "1226775998438",
+        "clock-valid": "1",
+        "retired": "729033905",
+        "calls": "89007",
+        "rip": "ffffffff811ddad8",
+        "results": "89007",
+        "native-blocks": "348191808",
+        "cache-hits": "179276702",
+        "counter-overflow": "0",
+        "status": "6",
+        "accounting-fault": "0"
+      }
+    },
+    {
+      "probe": 3,
+      "utc": "Fri Dec 18 16:23:25 UTC 2026",
+      "offset": 45182,
+      "end": 49975,
+      "identity_verified": true
+    },
+    {
+      "probe": 4,
+      "utc": "Fri Dec 18 16:24:16 UTC 2026",
+      "offset": 49975,
+      "end": 51205,
+      "identity_verified": false,
+      "stats": {
+        "final": "0",
+        "mode": "native",
+        "elapsed-ns": "2054723482654",
+        "clock-valid": "1",
+        "retired": "1105583085",
+        "calls": "134973",
+        "rip": "ffffffff818ab34d",
+        "results": "134973",
+        "native-blocks": "540562858",
+        "cache-hits": "247166899",
+        "counter-overflow": "0",
+        "status": "6",
+        "accounting-fault": "0"
+      }
+    },
+    {
+      "probe": 5,
+      "utc": "Fri Dec 18 16:33:00 UTC 2026",
+      "offset": 51205,
+      "end": 54025,
+      "identity_verified": true,
+      "stats": {
+        "final": "0",
+        "mode": "native",
+        "elapsed-ns": "2574950268809",
+        "clock-valid": "1",
+        "retired": "1385995245",
+        "calls": "169203",
+        "rip": "ffffffff813c9fcf",
+        "results": "169203",
+        "native-blocks": "678692563",
+        "cache-hits": "310334388",
+        "counter-overflow": "0",
+        "status": "6",
+        "accounting-fault": "0"
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+	linux-vdso.so.1 (0x00007f3d17325000)
+	libglib-2.0.so.0 => /srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu/libglib-2.0.so.0 (0x00007f3d171a1000)
+	libc.so.6 => /srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu/libc.so.6 (0x00007f3d16fad000)
+	libatomic.so.1 => /srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu/libatomic.so.1 (0x00007f3d16fa3000)
+	libm.so.6 => /srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu/libm.so.6 (0x00007f3d16eb1000)
+	libpcre2-8.so.0 => /srv/mirbi/memory/projects/exoboot-visual-20261217-3eb8805d/exodus-build/host-deps/usr/lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007f3d16e02000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f3d17327000)

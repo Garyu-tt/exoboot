@@ -1,0 +1,1 @@
+B=/p0/busybox; D=/run/p0/p1-proshka-s31-01; [ ! -e "$D/base" ] && $B mkdir -m 700 "$D/base" && $B mount -t tmpfs -o size=738197504,mode=0700,nosuid,nodev,noexec tmpfs "$D/base"; printf '__S31_BASE_TMPFS__ raw=%s\n' $?; $B stat -f -c '%T' "$D/base"; $B grep 'p1-proshka-s31-01/base' /proc/mounts

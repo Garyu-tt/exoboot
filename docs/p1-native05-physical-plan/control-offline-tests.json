@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "passed": 45,
+  "results": [
+    {
+      "case": "arguments-['plan']",
+      "passed": true
+    },
+    {
+      "case": "arguments-[]",
+      "passed": true
+    },
+    {
+      "case": "arguments-['run', 'extra']",
+      "passed": true
+    },
+    {
+      "case": "arguments-['unknown']",
+      "passed": true
+    },
+    {
+      "case": "exact-durable-backup-inventory",
+      "passed": true
+    },
+    {
+      "case": "capacity-exact-threshold",
+      "passed": true
+    },
+    {
+      "case": "capacity-one-kib-below",
+      "passed": true
+    },
+    {
+      "case": "capacity-one-kib-above",
+      "passed": true
+    },
+    {
+      "case": "capacity-duplicate",
+      "passed": true
+    },
+    {
+      "case": "capacity-missing",
+      "passed": true
+    },
+    {
+      "case": "capacity-units",
+      "passed": true
+    },
+    {
+      "case": "capacity-swap",
+      "passed": true
+    },
+    {
+      "case": "capacity-cma-exceeds-free",
+      "passed": true
+    },
+    {
+      "case": "capacity-negative",
+      "passed": true
+    },
+    {
+      "case": "capacity-large",
+      "passed": true
+    },
+    {
+      "case": "capacity-no-anon-credit",
+      "passed": true
+    },
+    {
+      "case": "predecessor-closed",
+      "passed": true
+    },
+    {
+      "case": "predecessor-missing-status",
+      "passed": true
+    },
+    {
+      "case": "predecessor-missing-end",
+      "passed": true
+    },
+    {
+      "case": "predecessor-wrong-boot",
+      "passed": true
+    },
+    {
+      "case": "predecessor-wrong-pid",
+      "passed": true
+    },
+    {
+      "case": "predecessor-status-range",
+      "passed": true
+    },
+    {
+      "case": "predecessor-end-format",
+      "passed": true
+    },
+    {
+      "case": "predecessor-wrong-start",
+      "passed": true
+    },
+    {
+      "case": "predecessor-linked-status",
+      "passed": true
+    },
+    {
+      "case": "predecessor-pid-present-wrong-start",
+      "passed": true
+    },
+    {
+      "case": "predecessor-binary-change",
+      "passed": true
+    },
+    {
+      "case": "predecessor-active-exact-runner",
+      "passed": true
+    },
+    {
+      "case": "run-guard-active",
+      "passed": true
+    },
+    {
+      "case": "run-guard-closed",
+      "passed": true
+    },
+    {
+      "case": "references-unused",
+      "passed": true
+    },
+    {
+      "case": "quiescence-host",
+      "passed": true
+    },
+    {
+      "case": "quiescence-runtime",
+      "passed": true
+    },
+    {
+      "case": "quiescence-replay",
+      "passed": true
+    },
+    {
+      "case": "quiescence-unreadable",
+      "passed": true
+    },
+    {
+      "case": "references-mapped-path",
+      "passed": true
+    },
+    {
+      "case": "references-mapped-alias-inode",
+      "passed": true
+    },
+    {
+      "case": "references-other-device",
+      "passed": true
+    },
+    {
+      "case": "references-fd-path",
+      "passed": true
+    },
+    {
+      "case": "references-fd-alias-inode",
+      "passed": true
+    },
+    {
+      "case": "references-cwd-path",
+      "passed": true
+    },
+    {
+      "case": "references-maps-unreadable",
+      "passed": true
+    },
+    {
+      "case": "references-broken-fd",
+      "passed": true
+    },
+    {
+      "case": "actual-owner-renice-and-child-inheritance",
+      "passed": true
+    },
+    {
+      "case": "renice-failure-refuses-before-child",
+      "passed": true
+    }
+  ],
+  "physical_execution": false,
+  "cpu_execution": false,
+  "deletion_execution": false,
+  "script_sha256": "8540291f12d31c78977ebd62f09f8466e5e04ee940c35feb5e744e773b94a81c",
+  "test_sha256": "5051eeac0535887e02a53aae8dcaec0c3051a84bc4c4c76eb9dd9d9b3781a60b",
+  "scope": "Synthetic read-only predicates and plan only; real proc/mount/ownership and mutation are not qualified."
+}

@@ -2,6 +2,15 @@
 
 Updated: 2026-12-18 (Europe/Kyiv).
 
+## Current P1 continuation
+
+Read [P1-CONTINUATION-20261218](docs/P1-CONTINUATION-20261218.md) and the
+[shared task queue](docs/P1-TASK-QUEUE.md) first. They restore the actual final
+S30 and hosted Ubuntu results, recover previously unpublished native v2 work,
+and continue toward unchanged x86-64 Linux and KDE on the physical Switch.
+Earlier shell milestones below remain accepted evidence and rollback points;
+their older next-step instructions are superseded by this checkpoint.
+
 This file records the owner's current constraints for the B130 continuation.
 Start with [docs/B130-TAKEOVER-20261217.md](docs/B130-TAKEOVER-20261217.md) and
 its linked receipts. Historical chats, R228 documents, review logs and old

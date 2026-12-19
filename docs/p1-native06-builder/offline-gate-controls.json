@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "passed": 40,
+  "results": [
+    {
+      "case": "pf-continuation-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "pf-continuation-0-missing",
+      "passed": true
+    },
+    {
+      "case": "pf-continuation-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "pf-continuation-0-substring",
+      "passed": true
+    },
+    {
+      "case": "pf-continuation-1-missing",
+      "passed": true
+    },
+    {
+      "case": "pf-continuation-1-duplicated",
+      "passed": true
+    },
+    {
+      "case": "pf-continuation-1-substring",
+      "passed": true
+    },
+    {
+      "case": "sse-address-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "sse-address-0-missing",
+      "passed": true
+    },
+    {
+      "case": "sse-address-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "sse-address-0-substring",
+      "passed": true
+    },
+    {
+      "case": "tsc-clock-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "tsc-clock-0-missing",
+      "passed": true
+    },
+    {
+      "case": "tsc-clock-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "tsc-clock-0-substring",
+      "passed": true
+    },
+    {
+      "case": "tsc-clock-1-missing",
+      "passed": true
+    },
+    {
+      "case": "tsc-clock-1-duplicated",
+      "passed": true
+    },
+    {
+      "case": "tsc-clock-1-substring",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-0-missing",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-0-substring",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-1-missing",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-1-duplicated",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-1-substring",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-2-missing",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-2-duplicated",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-2-substring",
+      "passed": true
+    },
+    {
+      "case": "fault-report-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "fault-report-0-missing",
+      "passed": true
+    },
+    {
+      "case": "fault-report-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "fault-report-0-substring",
+      "passed": true
+    },
+    {
+      "case": "code-fingerprint-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "code-fingerprint-0-missing",
+      "passed": true
+    },
+    {
+      "case": "code-fingerprint-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "code-fingerprint-0-substring",
+      "passed": true
+    },
+    {
+      "case": "build-failure-propagates",
+      "passed": true
+    },
+    {
+      "case": "experimental-failure-propagates",
+      "passed": true
+    },
+    {
+      "case": "before-fix-witness-is-not-qualification",
+      "passed": true
+    },
+    {
+      "case": "qemu-wrapper-exact-argv-and-private-mode",
+      "passed": true
+    }
+  ],
+  "builder_sha256": "6ae5f2ff0acf353bd5a5b9d9f2d447c9776997d0fae802a125645e83821077be",
+  "test_sha256": "803ae1cccbb61deb13cdf5c055ca4e151bd8f2714c4f7471bea63a9304667cd3",
+  "scope": "Extracted real helpers and literal gate contract; mocked make/QEMU, actual wrapper argv only.",
+  "runtime_build_performed": false,
+  "guest_or_physical_execution": false
+}

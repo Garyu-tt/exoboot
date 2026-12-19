@@ -1,0 +1,118 @@
+{
+  "guest_execution": false,
+  "leak_check_claimed": false,
+  "nvidia_qualified": false,
+  "performance_measurement": false,
+  "physical_execution": false,
+  "production_base": "1ac3dcafa325dfe5527f73e76db57774533c591e",
+  "runner_seal": {
+    "bytes": 6676,
+    "path": "tests/native_presenter_counters.py",
+    "sha256": "213888321f9dc62df9cf4719398506a1bd061396bcc17d3f3a2983af6a91edf3"
+  },
+  "runs": {
+    "capture": {
+      "asan_ubsan_pass": true,
+      "command_count": 5,
+      "environment": {
+        "EGL_PLATFORM": "surfaceless",
+        "GALLIUM_DRIVER": "llvmpipe",
+        "LIBGL_ALWAYS_SOFTWARE": "1"
+      },
+      "full_evidence_directory": "/workspace/scratch/bbd0941aa1fa/presenter-capture-controls-02",
+      "optimized_pass": true,
+      "retained_logs": {
+        "capture-after-control.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "capture-after-control.stdout": {
+          "bytes": 1324,
+          "sha256": "e1899c87f86d3e041eff0a83ea94268ec12d61e31d59da96bb2164d1b4627f0a"
+        },
+        "capture-sanitized-control.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "capture-sanitized-control.stdout": {
+          "bytes": 1324,
+          "sha256": "e1899c87f86d3e041eff0a83ea94268ec12d61e31d59da96bb2164d1b4627f0a"
+        }
+      },
+      "source_seals": {
+        "/workspace/scratch/36b210e80f6e/skrillex/source/virtio_gpu.c": {
+          "bytes": 32385,
+          "sha256": "cfacf38d95db8f211651d4a6e5df9a1fc601073685563f913e3240f5c8ab273c"
+        },
+        "tests/native_presenter_capture.c": {
+          "bytes": 14747,
+          "sha256": "c85dc77c1aa531102427eb3908c576aa8b9f1654b1051f65925de3453d710e65"
+        },
+        "tests/native_presenter_counters.c": {
+          "bytes": 12564,
+          "sha256": "81cb2ccccba6a806e1738dc1797b621596999192edce43f48317a144a4d91be5"
+        },
+        "tools/p1/native-presenter-geometry.c": {
+          "bytes": 2285,
+          "sha256": "c321a904f7df5f2b483acf6aed464e7f043bbf28efc23b783356446313c29976"
+        },
+        "tools/p1/native-virgl-presenter.c": {
+          "bytes": 32474,
+          "sha256": "97fc14cbf53c85d4408ff8f53bb396b62a2c1e7aa9422c1ef2083c6794a51bef"
+        },
+        "tools/p1/native-virgl-presenter.h": {
+          "bytes": 2919,
+          "sha256": "ce1b79ed4cddeae6d19e61f47fe6df37434cd2053f4fe007a62725b44b4d70b7"
+        },
+        "tools/p1/replay-native-output.c": {
+          "bytes": 1556,
+          "sha256": "def69022833b730754a19901771e5c3a9956fc951d21d5ea04c5196136826d62"
+        }
+      }
+    },
+    "legacy": {
+      "asan_ubsan_pass": false,
+      "command_count": 3,
+      "environment": {
+        "EGL_PLATFORM": "surfaceless",
+        "GALLIUM_DRIVER": "llvmpipe",
+        "LIBGL_ALWAYS_SOFTWARE": "1"
+      },
+      "full_evidence_directory": "/workspace/scratch/bbd0941aa1fa/presenter-capture-legacy-01",
+      "optimized_pass": true,
+      "retained_logs": {
+        "legacy-after-control.stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "legacy-after-control.stdout": {
+          "bytes": 2251,
+          "sha256": "efd7e66c27f263d30abc93af1e5b1dd05dd5d4cf8b13d59a78c9f95a50aa6b5e"
+        }
+      },
+      "source_seals": {
+        "/workspace/scratch/36b210e80f6e/skrillex/source/virtio_gpu.c": {
+          "bytes": 32385,
+          "sha256": "cfacf38d95db8f211651d4a6e5df9a1fc601073685563f913e3240f5c8ab273c"
+        },
+        "tests/native_presenter_counters.c": {
+          "bytes": 12564,
+          "sha256": "81cb2ccccba6a806e1738dc1797b621596999192edce43f48317a144a4d91be5"
+        },
+        "tools/p1/native-presenter-geometry.c": {
+          "bytes": 2285,
+          "sha256": "c321a904f7df5f2b483acf6aed464e7f043bbf28efc23b783356446313c29976"
+        },
+        "tools/p1/native-virgl-presenter.c": {
+          "bytes": 32474,
+          "sha256": "97fc14cbf53c85d4408ff8f53bb396b62a2c1e7aa9422c1ef2083c6794a51bef"
+        },
+        "tools/p1/native-virgl-presenter.h": {
+          "bytes": 2919,
+          "sha256": "ce1b79ed4cddeae6d19e61f47fe6df37434cd2053f4fe007a62725b44b4d70b7"
+        }
+      }
+    }
+  },
+  "schema": "p1-composed-resource-capture-controls-v1"
+}

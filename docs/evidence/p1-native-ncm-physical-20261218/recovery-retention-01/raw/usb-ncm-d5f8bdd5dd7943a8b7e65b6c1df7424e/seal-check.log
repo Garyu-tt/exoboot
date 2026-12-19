@@ -1,0 +1,10 @@
+guard.sh: OK
+owner.boot: OK
+owner.pid: OK
+owner.start: OK
+owner.stat: OK
+captured.uptime: OK
+gadget.before.tsv: OK
+before.udc: OK
+sample-status.sha: OK
+sample-argv.sha: OK

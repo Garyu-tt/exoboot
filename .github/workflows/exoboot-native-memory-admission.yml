@@ -1,0 +1,30 @@
+name: Exoboot native memory admission
+on:
+  push:
+    paths:
+      - 'tools/p1/native-memory-admission.awk'
+      - 'tools/p1/test-native-memory-admission.py'
+      - '.github/workflows/exoboot-native-memory-admission.yml'
+  pull_request:
+    paths:
+      - 'tools/p1/native-memory-admission.awk'
+      - 'tools/p1/test-native-memory-admission.py'
+      - '.github/workflows/exoboot-native-memory-admission.yml'
+permissions:
+  contents: read
+jobs:
+  arithmetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify memory accounting and refusal boundaries
+        run: python3 tools/p1/test-native-memory-admission.py --output "$RUNNER_TEMP/memory-admission"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-memory-admission-controls
+          path: ${{ runner.temp }}/memory-admission
+          if-no-files-found: warn

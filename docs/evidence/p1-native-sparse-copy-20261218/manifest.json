@@ -1,0 +1,220 @@
+{
+  "files": [
+    {
+      "path": "initial-dependency-refusal-01/prepare-native-sparse-copy.py",
+      "bytes": 6768,
+      "sha256": "59ecc61ab910820e69783ef34e202797631263910db881156927492b27e9fe08"
+    },
+    {
+      "path": "initial-dependency-refusal-01/stderr",
+      "bytes": 461,
+      "sha256": "316755f9c50db229dcfa877274093d754086bddfb97d214dddf7c8b52f77bf3a"
+    },
+    {
+      "path": "initial-dependency-refusal-01/stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "prepared-02/native-sparse-copy-tools.tar.gz",
+      "bytes": 36778,
+      "sha256": "e37a44029c2983e9db67f82c006a60af4aab202d40a92f0f4268af9cca03450a"
+    },
+    {
+      "path": "prepared-02/prepare-native-network-tools.py",
+      "bytes": 10889,
+      "sha256": "1ac468b7336acc02f0a1a073c8f269537ebe7a92933479bd58ed4a6e35354c76"
+    },
+    {
+      "path": "prepared-02/prepare-native-sparse-copy.py",
+      "bytes": 7305,
+      "sha256": "3b4a54dcce176f029af7c0e55d759406591f2b45da4d292bcda355827a61ad4c"
+    },
+    {
+      "path": "prepared-02/prepared/metadata/jammy-security.InRelease",
+      "bytes": 128927,
+      "sha256": "6a73de173934edfbc052ddea56051d8eaba89b963a437549bbaf25ed21f764e1"
+    },
+    {
+      "path": "prepared-02/prepared/metadata/jammy-security.signature.stderr",
+      "bytes": 221,
+      "sha256": "8a48c51b7f13342f535027f682cbc78990bf354d8ef057be36f292dc2b266e89"
+    },
+    {
+      "path": "prepared-02/prepared/metadata/jammy-security.signature.stdout",
+      "bytes": 386,
+      "sha256": "c4508824911ee46c0a589c0223a0a7cc78c3d864b91d66db6b33b60f4be4cab1"
+    },
+    {
+      "path": "prepared-02/prepared/metadata/jammy-updates.InRelease",
+      "bytes": 128049,
+      "sha256": "f27cffdba42f312e09f7b0ae78b649f034296312ec41a300a6193785d205dfe4"
+    },
+    {
+      "path": "prepared-02/prepared/metadata/jammy-updates.signature.stderr",
+      "bytes": 221,
+      "sha256": "14204596645d6281b8c2089235c04e8b13443acaee5a6b3fa7e59550bdac2975"
+    },
+    {
+      "path": "prepared-02/prepared/metadata/jammy-updates.signature.stdout",
+      "bytes": 386,
+      "sha256": "f2ae4c16e2cefd429654b32986780f60abfb976bd8d5a9dea4795c083be7fbfe"
+    },
+    {
+      "path": "prepared-02/prepared/metadata/jammy.InRelease",
+      "bytes": 270087,
+      "sha256": "c14060cd8c6d625874dfcb9523a35a395bf4865c28b6b6a82569ef326fe92dc6"
+    },
+    {
+      "path": "prepared-02/prepared/metadata/jammy.signature.stderr",
+      "bytes": 197,
+      "sha256": "61fd4b0626d2b7e735f58e2492d05704f4f2b772b32150dd0227290d8f17d8ee"
+    },
+    {
+      "path": "prepared-02/prepared/metadata/jammy.signature.stdout",
+      "bytes": 386,
+      "sha256": "a937221bad1e17b84a87185d58525c6120058699b3dafbc2b1d535ed84516ca0"
+    },
+    {
+      "path": "prepared-02/prepared/metadata/ubuntu-archive-keyring.gpg",
+      "bytes": 3607,
+      "sha256": "80a36b0a6de2f69f49d2df75ef473ccde121e9e190b9ea01d20a4f63778d5c31"
+    },
+    {
+      "path": "prepared-02/prepared/runtime/MANIFEST.json",
+      "bytes": 2208,
+      "sha256": "49426d0db6cb1b6bbabe1a7b71c8c36cd35a4bdf81509904ba19aa1ebd10cefb"
+    },
+    {
+      "path": "prepared-02/prepared/runtime/bin/dd",
+      "bytes": 67984,
+      "sha256": "1b0282f89c5e8f4fb766c92b30a5acb01f0782a33c95bd29fc2373061b236993"
+    },
+    {
+      "path": "prepared-02/prepared/runtime/coreutils.copyright",
+      "bytes": 12531,
+      "sha256": "350c1a60923248396acdf5aa3d20cdd5156e82648b3411bf9dff3a16b1ce9c7e"
+    },
+    {
+      "path": "prepared-02/qualify-native-sparse-copy.py",
+      "bytes": 4451,
+      "sha256": "d29ac463c067bbc3b0d3b9904b4818c367158a16d06cf984df9ff28d342c2faf"
+    },
+    {
+      "path": "prepared-02/sftp-qualifier.batch",
+      "bytes": 244,
+      "sha256": "1f0a98e08f308ffbd77be781e7de01c2282baac4a83d7d5b1cec964210c9dcaf"
+    },
+    {
+      "path": "prepared-02/sftp-qualifier.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "prepared-02/sftp-qualifier.stdout",
+      "bytes": 256,
+      "sha256": "7381c43190d67ede4fc608a8bf18f7e4fd33fb50c3887a160981c46d83f4ef16"
+    },
+    {
+      "path": "prepared-02/sftp-return.batch",
+      "bytes": 2680,
+      "sha256": "d1cef174a51fbac3027ba396e6a74146107ed650ae2934eddd15699afaaf507a"
+    },
+    {
+      "path": "prepared-02/sftp-return.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "prepared-02/sftp-return.stdout",
+      "bytes": 2752,
+      "sha256": "1aac797d9d9791ff9a1ab0c6edc1be8211afffe9c89628578e790b5c228cb279"
+    },
+    {
+      "path": "prepared-02/sftp.batch",
+      "bytes": 358,
+      "sha256": "fd8579452e5f90a8d11c163ce85e56d3862921cfd718ecc55a6f701b184d9e88"
+    },
+    {
+      "path": "prepared-02/sftp.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "prepared-02/sftp.stdout",
+      "bytes": 376,
+      "sha256": "a1d1ebf5663c18f9a02d78891d1902a6e5840ed7ddfb8b375e663755dddd41c0"
+    },
+    {
+      "path": "prepared-02/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "prepared-02/stdout",
+      "bytes": 1952,
+      "sha256": "6d88beb5a4b0225a534ef1f349770ceb2a83a399300d4574da485572f69a2cab"
+    },
+    {
+      "path": "prepared-02/transfer.json",
+      "bytes": 367,
+      "sha256": "8924ea34a97b75529f40baa5db7bff30a1d78ba287931c0d7a3b50dea75ace28"
+    },
+    {
+      "path": "prepared-02/windows-controls/control-01__all-zero.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "prepared-02/windows-controls/control-01__all-zero.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "prepared-02/windows-controls/control-01__mixed.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "prepared-02/windows-controls/control-01__mixed.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "prepared-02/windows-controls/control-01__result.json",
+      "bytes": 3315,
+      "sha256": "73095d35cf53d120ccb8c7fc1d9351d5fc46b11fc31dc9ae5492d14a8a859904"
+    },
+    {
+      "path": "prepared-02/windows-controls/control-01__small.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "prepared-02/windows-controls/control-01__small.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "prepared-02/windows-controls/control-01__version.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "prepared-02/windows-controls/control-01__version.stdout",
+      "bytes": 329,
+      "sha256": "69e98f654a3260a97b2855022a0047e3d1f9540792b26998418e96bf40e982a1"
+    },
+    {
+      "path": "prepared-02/windows-controls/control.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "prepared-02/windows-controls/control.stdout",
+      "bytes": 2817,
+      "sha256": "510119ccb0845a0a3f0a3d06935f18733e6be7de6849df6340dd682f4e7bc9c2"
+    }
+  ],
+  "excluded": "Original deb and large Packages.xz are pinned by signed metadata and remain on VM; no physical test."
+}

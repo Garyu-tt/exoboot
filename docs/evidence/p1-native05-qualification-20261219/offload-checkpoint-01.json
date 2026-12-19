@@ -1,0 +1,36 @@
+{
+  "schema": "p1-continuation-offload-checkpoint-v1",
+  "observed_utc": "2026-12-18T23:19:14Z",
+  "boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+  "s33_runner_absent": true,
+  "s33_cow_unmount": {
+    "queue": 97,
+    "raw_status": 0,
+    "completed_utc": "2026-12-18T23:12:07Z",
+    "backup_receipt": "../p1-stock-amd64v1-s33-20261218/final-archive-02.json"
+  },
+  "native03_offload": {
+    "queue": 98,
+    "raw_status": 0,
+    "record": "/run/p0/p1-native05-cpu-control-02/offload-attempt-25923",
+    "runtime_present": false,
+    "archive_present": false,
+    "memory_credit_assumed_bytes": 0,
+    "backup_receipt": "../../p1-native05-physical-plan/native03-backup-audit.json"
+  },
+  "host_snapshot": {
+    "queue": 99,
+    "memfree_kib": 2688004,
+    "cmafree_kib": 515072,
+    "swap_total_kib": 0
+  },
+  "unchanged_inputs": [
+    "A slot",
+    "common IPL",
+    "S32 original initrd",
+    "S33 sample",
+    "S33 native04 runtime",
+    "read-only original root base",
+    "original kernel"
+  ]
+}

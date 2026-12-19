@@ -1,0 +1,1 @@
+/p0/busybox setsid /p0/busybox sh -c 'B=/p0/busybox; H=/run/p0/p1-proshka-s31-01/start-export-02; echo $$ >$H/server.pid; $B cat /proc/$$/stat >$H/server.stat; exec $B timeout -k 5 120 $B httpd -f -p 172.31.0.2:26325 -h $H' </dev/null >/run/p0/p1-proshka-s31-01/start-export-02/httpd.log 2>&1 &

@@ -1,0 +1,1 @@
+B=/p0/busybox; D=/run/p0/usb-ncm-d5f8bdd5dd7943a8b7e65b6c1df7424e; [ "$($B cat "$D/state")" = retained ] && [ "$($B cat /sys/class/net/usb0/address)" = 02:31:12:18:00:02 ] && $B ip link set usb0 up && $B ip addr add 172.31.0.2/24 dev usb0; printf '__NCM_HOST_IP__ raw=%s\n' $?; $B ip -4 addr show dev usb0; $B nc --help

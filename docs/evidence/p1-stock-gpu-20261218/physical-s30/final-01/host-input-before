@@ -1,0 +1,93 @@
+I: Bus=0018 Vendor=0000 Product=0000 Version=0000
+N: Name="max77620_onoff"
+P: Phys=max77620_onoff/input0
+S: Sysfs=/devices/7000d000.i2c/i2c-4/4-003c/max77620-onoff/input/input0
+U: Uniq=
+E: Enabled=0
+H: Handlers=kbd event0 
+B: PROP=0
+B: EV=3
+B: KEY=4000 0 0
+
+I: Bus=001e Vendor=0000 Product=0000 Version=0001
+N: Name="RC for stdp2550_cec"
+P: Phys=stdp2550_cec/input0
+S: Sysfs=/devices/50000000.host1x/tegradc.1/rc/rc0/input2
+U: Uniq=
+E: Enabled=0
+H: Handlers=kbd event1 
+B: PROP=0
+B: EV=100013
+B: KEY=ffffc000000000 3ff 0 400000320fc200 40830c900000000 0 210300 49d2c040ec00 1e378000000000 8010000010000000
+B: MSC=10
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="tegra-hda HDMI/DP,pcm=3"
+P: Phys=ALSA
+S: Sysfs=/devices/70030000.hda/sound/card0/input3
+U: Uniq=
+E: Enabled=0
+H: Handlers=event2 
+B: PROP=0
+B: EV=21
+B: SW=140
+
+I: Bus=0018 Vendor=0000 Product=0000 Version=0000
+N: Name="touchscreen"
+P: Phys=touchscreen/input1
+S: Sysfs=/devices/7000c500.i2c/i2c-2/2-0049/input/input1
+U: Uniq=
+E: Enabled=0
+H: Handlers=event3 
+B: PROP=2
+B: EV=b
+B: KEY=400 0 0 0 0 0
+B: ABS=670800000000000
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="tegra-snd-t210ref-mobile-rt565x Headphone Jack"
+P: Phys=ALSA
+S: Sysfs=/devices/sound/sound/card1/input4
+U: Uniq=
+E: Enabled=0
+H: Handlers=kbd event4 
+B: PROP=0
+B: EV=23
+B: KEY=1000000000 0 0
+B: SW=14
+
+I: Bus=0019 Vendor=0001 Product=0001 Version=0100
+N: Name="gpio-keys"
+P: Phys=gpio-keys/input0
+S: Sysfs=/devices/gpio-keys/input/input5
+U: Uniq=
+E: Enabled=0
+H: Handlers=kbd event5 
+B: PROP=0
+B: EV=3
+B: KEY=c000000000000 0
+
+I: Bus=0006 Vendor=057e Product=f123 Version=0000
+N: Name="Nintendo Switch Lite Gamepad"
+P: Phys=
+S: Sysfs=/devices/70006200.serial/serial0/serial0-0/input/input6
+U: Uniq=98:B6:E9:53:49:4F
+E: Enabled=0
+H: Handlers=js0 event6 
+B: PROP=0
+B: EV=b
+B: KEY=f00000000 0 0 0 7ffb000000000000 0 0 0 0
+B: ABS=1b
+
+I: Bus=0006 Vendor=057e Product=f123 Version=0000
+N: Name="Nintendo Switch Lite Gamepad IMU"
+P: Phys=
+S: Sysfs=/devices/70006200.serial/serial0/serial0-0/input/input7
+U: Uniq=98:B6:E9:53:49:4F
+E: Enabled=0
+H: Handlers=js1 event7 
+B: PROP=40
+B: EV=19
+B: ABS=3f
+B: MSC=20
+

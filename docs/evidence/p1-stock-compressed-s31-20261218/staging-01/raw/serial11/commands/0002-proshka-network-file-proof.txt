@@ -1,0 +1,1 @@
+B=/p0/busybox; D=/run/p0/ncm-network-proof-proshka-03; [ ! -e "$D" ] && $B mkdir "$D" && $B cp /run/p0/ncm-recovery-retained-proshka-01.tgz "$D/proof-711267fac0fe43958a09317ec03d96b6.tgz" && $B setsid $B timeout 120 $B httpd -f -p 172.31.0.2:26320 -h "$D" </dev/null >"$D/httpd.log" 2>&1 &

@@ -1,0 +1,2 @@
+MMX memory reference PASS cases=10383; address32/segments/canonical/LOCK/fetch; CPUID unchanged
+MMX memory native PASS cases=10383

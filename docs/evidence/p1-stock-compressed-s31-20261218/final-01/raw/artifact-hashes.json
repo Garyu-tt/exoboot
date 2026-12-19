@@ -1,0 +1,200 @@
+{
+  "captured_utc": "2026-12-18T17:38:48.451601+00:00",
+  "files": [
+    {
+      "path": "serial11/received-prefix-93304.bin",
+      "bytes": 93304,
+      "sha256": "ee0c9b4997b3d4d1f265b57fab01b9bc7b2888e4197d82198f727eb46172ec21"
+    },
+    {
+      "path": "serial11/status.snapshot.json",
+      "bytes": 2168,
+      "sha256": "cb34c3e1106b2c944c67d3ab4596f5639a03483a7fbe2376baf6baf9c55c340a"
+    },
+    {
+      "path": "serial11/commands/0027-s31-progress-01.sent.json",
+      "bytes": 225,
+      "sha256": "08ed753468cd9305c7159f2efa4e3fcf0b9f08a2e02464bd337e1891fcee295f"
+    },
+    {
+      "path": "serial11/commands/0027-s31-progress-01.txt",
+      "bytes": 396,
+      "sha256": "c08814c1a099416769961c125431164ab3904e32426df9af23695951702bb82a"
+    },
+    {
+      "path": "serial11/commands/0028-s31-progress-02.sent.json",
+      "bytes": 225,
+      "sha256": "c8f82c065f0ff459d1654afa6cb68a10d126d1735c4c95a7088cbec43dc8797d"
+    },
+    {
+      "path": "serial11/commands/0028-s31-progress-02.txt",
+      "bytes": 395,
+      "sha256": "f704e9f3a8f1cc15f39c675a9a4cd570fa08052a621f7ae2a2eb55f1f586a327"
+    },
+    {
+      "path": "serial11/commands/0029-s31-progress-03.sent.json",
+      "bytes": 225,
+      "sha256": "fb315b13e08e8b644068947e8b00677feb9db91dc7571243ac14df1c319c29dc"
+    },
+    {
+      "path": "serial11/commands/0029-s31-progress-03.txt",
+      "bytes": 419,
+      "sha256": "a6a62588e03bf822fb4ec0030d0c5fdbf8ccf6320c22d94645ff6040819d3213"
+    },
+    {
+      "path": "serial11/commands/0030-s31-progress-04.sent.json",
+      "bytes": 225,
+      "sha256": "d52051adf8c29bc9689a8a83d1f3d4da9823dd2a64bc6d0d3e3bed5870c4a293"
+    },
+    {
+      "path": "serial11/commands/0030-s31-progress-04.txt",
+      "bytes": 274,
+      "sha256": "c0170b082da80d8978983c3accc79c22b1d86b37ab24da04ed2136258173696b"
+    },
+    {
+      "path": "serial11/commands/0031-s31-progress-05.sent.json",
+      "bytes": 225,
+      "sha256": "01f3dd1aee6cc360423b215f15ee78aca2e428cc1fd2d3905112b7e08f308c40"
+    },
+    {
+      "path": "serial11/commands/0031-s31-progress-05.txt",
+      "bytes": 332,
+      "sha256": "e4c8a674230c1db9008d78c7cec410f0f446151fbf6019eaf648aa185e17e3ba"
+    },
+    {
+      "path": "serial11/commands/0032-s31-progress-06.sent.json",
+      "bytes": 225,
+      "sha256": "5f37306185652b0f8687c0afbb0eac0a81cd57415f5330282d4125ea0d353022"
+    },
+    {
+      "path": "serial11/commands/0032-s31-progress-06.txt",
+      "bytes": 369,
+      "sha256": "e28cd4c554bf074d9b2708099ff25b4629e55e5e7b14746721d2be837794e812"
+    },
+    {
+      "path": "serial11/commands/0033-s31-progress-07.sent.json",
+      "bytes": 225,
+      "sha256": "09cfbfa88d629d0a881ccba264272ae8910105554514ae14f967ca064a40b82b"
+    },
+    {
+      "path": "serial11/commands/0033-s31-progress-07.txt",
+      "bytes": 369,
+      "sha256": "e28cd4c554bf074d9b2708099ff25b4629e55e5e7b14746721d2be837794e812"
+    },
+    {
+      "path": "serial11/commands/0034-s31-progress-08.sent.json",
+      "bytes": 225,
+      "sha256": "816d7ee0528c4308cb4ef4433cc2b597fec5a66b7310ec253fcc715f01b7ef5e"
+    },
+    {
+      "path": "serial11/commands/0034-s31-progress-08.txt",
+      "bytes": 369,
+      "sha256": "0bd0f8ba1f674484454f9b8c2058caab27f68a1993b58c64e0065a4ab68f06c1"
+    },
+    {
+      "path": "serial11/commands/0035-s31-progress-09.sent.json",
+      "bytes": 225,
+      "sha256": "396ceb3724ffab5119d38a45fa7b6d36d5762d9d0e0c10cc1004d0694da3206a"
+    },
+    {
+      "path": "serial11/commands/0035-s31-progress-09.txt",
+      "bytes": 369,
+      "sha256": "169162e3de97a08f328fd9e202162f08ff9c96898639d53987f73eccc3f7570e"
+    },
+    {
+      "path": "serial11/commands/0036-s31-progress-10.sent.json",
+      "bytes": 225,
+      "sha256": "4af2d5bd6904ea149c3d1e8f96b911eddc351d1f15e9c2715487463caf6fa946"
+    },
+    {
+      "path": "serial11/commands/0036-s31-progress-10.txt",
+      "bytes": 369,
+      "sha256": "edfc70dcdca7eb0d3f026c95256f1bc27a59e7107bab107ade34768f6d38fe10"
+    },
+    {
+      "path": "serial11/commands/0037-s31-panic-observation.sent.json",
+      "bytes": 225,
+      "sha256": "76db26c4b8d7b434c1278749b090a76b12406c940b868999f8e8b4b0b1f1833d"
+    },
+    {
+      "path": "serial11/commands/0037-s31-panic-observation.txt",
+      "bytes": 580,
+      "sha256": "1cca966efec0ce944c2fcc6eeb3c9346e674106354e218ac621607210f69f7b5"
+    },
+    {
+      "path": "serial11/commands/0038-s31-owned-panic-stop.sent.json",
+      "bytes": 225,
+      "sha256": "2c120f02a71ba945225a098b8239fb5def062304b3ea68358e29df1f948ec81f"
+    },
+    {
+      "path": "serial11/commands/0038-s31-owned-panic-stop.txt",
+      "bytes": 644,
+      "sha256": "b20427ac948f21cedeb94d238459871f6ca99db523c9330324e4382e9af02348"
+    },
+    {
+      "path": "serial11/commands/0039-s31-owned-panic-stop02.sent.json",
+      "bytes": 225,
+      "sha256": "f4357a7420c95ee9d63ef59607c4c4cfff12f20bfe63c394212cbeb534cebbc7"
+    },
+    {
+      "path": "serial11/commands/0039-s31-owned-panic-stop02.txt",
+      "bytes": 612,
+      "sha256": "918b21d244fac81b2869910892c0026e9befa93b76763519b36362349983e07b"
+    },
+    {
+      "path": "serial11/commands/0040-s31-final-check.sent.json",
+      "bytes": 225,
+      "sha256": "c56d326d41840130e47f51f77df9e99b1c5b010f4a1f10973e0a335d154ffbd6"
+    },
+    {
+      "path": "serial11/commands/0040-s31-final-check.txt",
+      "bytes": 531,
+      "sha256": "cc8cdcbd27d5b2aa3169826ff2a7c3fdc666bf496d10d0c2b9e658514ebe14c2"
+    },
+    {
+      "path": "serial11/commands/0041-s31-export-inventory.sent.json",
+      "bytes": 225,
+      "sha256": "543cc2d09896207a752d6fe6d56825f18afddda8b9d7016f2d488129d57017a9"
+    },
+    {
+      "path": "serial11/commands/0041-s31-export-inventory.txt",
+      "bytes": 304,
+      "sha256": "bce109225d370197263a114f737445822bddfdb83c73b33cf0f7677f231a61cc"
+    },
+    {
+      "path": "serial11/commands/0042-s31-final-seal.sent.json",
+      "bytes": 225,
+      "sha256": "24ac0b34e907567cde322a406c5f9ff59d89b57b0c8b0b6e65db42042e39e397"
+    },
+    {
+      "path": "serial11/commands/0042-s31-final-seal.txt",
+      "bytes": 702,
+      "sha256": "4db2c0017886deda9053ea2a31e4e503f5987c7712acc5f6100b145300f86c35"
+    },
+    {
+      "path": "serial11/commands/0043-s31-final-archive.sent.json",
+      "bytes": 225,
+      "sha256": "e00be500f3aea2e8c8b075b827ac936b7849ac00592ecbd19687e5c971f2f915"
+    },
+    {
+      "path": "serial11/commands/0043-s31-final-archive.txt",
+      "bytes": 455,
+      "sha256": "e4ceadfe28b16af66085d73d162d0dce88ea210097d2d237814c9137abfe9cd0"
+    },
+    {
+      "path": "serial11/commands/0044-s31-final-export-server.sent.json",
+      "bytes": 225,
+      "sha256": "5f9e95aa8b689727570fc40cfe0dcc31235b59c8de5ce18d9ec50e486ea0a7ae"
+    },
+    {
+      "path": "serial11/commands/0044-s31-final-export-server.txt",
+      "bytes": 350,
+      "sha256": "65b0a34e8ea1ae771102cd8aab043be777f2fa088bcb85b81ade446597e97410"
+    },
+    {
+      "path": "receiver/received.json",
+      "bytes": 339,
+      "sha256": "80deb0986e71126fda5d9eb10bd7064f8d945d4cffd00edf5085da60e0d54c36"
+    }
+  ]
+}

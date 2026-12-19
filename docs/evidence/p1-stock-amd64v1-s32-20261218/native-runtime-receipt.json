@@ -1,0 +1,31 @@
+{
+  "source": "9ace70f9b95ead2a92737a22553479ff3855102e",
+  "cpu_flags": [
+    "-DSKR_DIAGNOSTIC_TRACK_OS_XMM",
+    "-DSKR_DIAGNOSTIC_X87_SOFTFLOAT",
+    "-DSKR_DIAGNOSTIC_SSE_SOFTFLOAT",
+    "-DSKR_DIAGNOSTIC_SSE_UNMASKED",
+    "-DSKR_DIAGNOSTIC_PROBE_AMD64_V1"
+  ],
+  "release_qualified": false,
+  "sums_sha256": "d4c1d05cb27b0c5706e7f07d0d54e00192ca6b5ed80e4841e556991e0c64b3e2",
+  "tree": "489fbd9debc4ce680751f55ba5e2df3a1c1bd89a",
+  "unexpected_checks": [],
+  "cpu_profile": "experimental-amd64-v1",
+  "receipt": {
+    "cpu_profile": "experimental-amd64-v1",
+    "cpu_baseline_release_qualified": false,
+    "qualification_scope": "build and named unit controls only",
+    "archive": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-03/build-01/integrated-runtime-arm64-addon.tar.gz",
+    "bytes": 6553039,
+    "sha256": "6b7e741a63a2bfa91b647a97516f668cbd575e9bc411f9dc28f468ca4714620e",
+    "binary_bytes": 600856,
+    "binary_sha256": "559fc83d9e4d0aeb64856e11311853e2cb752e97f4e71f282307b48d61f2b8a6",
+    "manifest_sha256": "717f174e4f3e65ebba9bd5464e780e9a7132ed3967aba3bc9521585c254fd352",
+    "skrillex_commit": "9ace70f9b95ead2a92737a22553479ff3855102e",
+    "skrillex_tree": "489fbd9debc4ce680751f55ba5e2df3a1c1bd89a",
+    "exoboot_commit": "9d8d0e68abaf08244226405255348e5a50bc61e0",
+    "physical_execution": false
+  },
+  "checks": 72
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "s34-http-observer-offline-v1",
+  "command": [
+    "python3",
+    "tests/s34_http_observer.py"
+  ],
+  "exit_status": 0,
+  "tests_run": 20,
+  "test_names": [
+    "test_append_growth_between_head_and_get_is_allowed",
+    "test_duplicate_and_missing_headers_refused",
+    "test_empty_logs_preserved_without_range_request",
+    "test_ignored_range_200_is_not_read",
+    "test_invalid_headers_refused_before_read",
+    "test_invalid_terminal_records_rejected",
+    "test_later_observation_skips_head_and_preserves_first",
+    "test_optional_http_errors_other_than_404_are_rejected",
+    "test_partial_lines_excluded_and_stdout_bounded",
+    "test_positive_exact_ranges_chunks_and_summary",
+    "test_redirects_are_not_followed",
+    "test_repeated_explicit_head_refuses_before_transport",
+    "test_short_body_preserves_received_bytes_and_error",
+    "test_shrink_after_head_refused",
+    "test_static_identity_mismatch_stops_before_logs",
+    "test_static_identity_same_pins_but_changed_bytes_refused",
+    "test_static_oversize_and_zero_refused",
+    "test_terminal_records_complete_and_in_transition",
+    "test_timeout_preserves_prefix_and_metadata",
+    "test_wrong_range_offsets_total_and_malformed_refused"
+  ],
+  "network_calls": false,
+  "transport": "in-memory only",
+  "physical_execution": false,
+  "live_observation": false,
+  "files": {
+    "tools/p1/observe_s34_http.py": {
+      "bytes": 13319,
+      "sha256": "29a984aa6eb2d468c1f0662710ca9fe53e0eed07e6b8180e201288902ee88262"
+    },
+    "tests/s34_http_observer.py": {
+      "bytes": 16410,
+      "sha256": "ab8bb9b525f937b405fe413581c1559d8063cb4a4c17b7a87ec3e8db76cfb73f"
+    },
+    "docs/p1-s34-observer/offline.stdout": {
+      "bytes": 93,
+      "sha256": "db0cf5fa978081cbe99ec2de05eb2d79fbd30337b73360d8c383c7ae7209c380"
+    },
+    "docs/p1-s34-observer/offline.stderr": {
+      "bytes": 2425,
+      "sha256": "51a4fc5ce120af1ddc49179feb6542c64fe54edf82db2fe8f8c6f0a7efb05ae5"
+    }
+  }
+}

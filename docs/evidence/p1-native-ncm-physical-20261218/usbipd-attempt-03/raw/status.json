@@ -1,0 +1,9 @@
+{
+  "phase": "retained",
+  "utc": "2026-12-18T15:15:57.497473+00:00",
+  "pid": 29012,
+  "nonce": "711267fac0fe43958a09317ec03d96b6",
+  "deadline_seconds": 600,
+  "owned_guid": "813efda7-1d4f-4553-be2f-cebc95024105",
+  "proof_sha256": "7f0f43dfdb790fad8c74ce3ff67e26ac697ba651bb360cf7e32e4877004027bf"
+}

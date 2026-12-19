@@ -1,0 +1,60 @@
+
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# 
+HOST-ARM64-p0# HOST ARM64 r
+sh: HOST: not found
+HOST-ARM64-p0# 
+HOST-ARM64-p0# This is NOT thB=/p0/busybox; printf '__WSL_NCM_SERIAL_PROOF_0cc2c
+3c63f2246af8912e28cbdd532d5__\n'; $B cat /proc/sys/kernel/random/boot_id; $B ip 
+-4 addr show dev usb0; $B cat /sys/class/net/usb0/statistics/rx_packets /sys/cla
+ss/net/usb0/statistics/tx_packets; $B ping -c 3 -W 1 172.31.0.1; printf '__WSL_N
+CM_SERIAL_PROOF_END__\n'
+sh: This: not found
+__WSL_NCM_SERIAL_PROOF_0cc2c3c63f2246af8912e28cbdd532d5__
+6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6
+8: usb0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast qlen 1000
+    inet 172.31.0.2/24 scope global usb0
+       valid_lft forever preferred_lft forever
+10
+24
+PING 172.31.0.1 (172.31.0.1): 56 data bytes
+64 bytes from 172.31.0.1: seq=0 ttl=64 time=2.074 ms
+64 bytes from 172.31.0.1: seq=1 ttl=64 time=2.386 ms
+64 bytes from 172.31.0.1: seq=2 ttl=64 time=2.616 ms
+
+--- 172.31.0.1 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 2.074/2.358/2.616 ms
+__WSL_NCM_SERIAL_PROOF_END__
+HOST-ARM64-p0# [6nprintf '__NCM_HTTPD_CAP__\n'; /p0/busybox httpd --help; printf '_
+_NCM_HTTPD_CAP_END__\n'
+__NCM_HTTPD_CAP__
+BusyBox v1.37.0 (Debian 1:1.37.0-6+b9) multi-call binary.
+
+Usage: httpd [-ifv[v]] [-c CONFFILE] [-p [IP:]PORT] [-u USER[:GRP]] [-r REALM] [-h HOME]
+or httpd -d/-e/-m STRING
+
+Listen for incoming HTTP requests
+
+	-i		Inetd mode
+	-f		Run in foreground
+	-v[v]		Verbose
+	-p [IP:]PORT	Bind to IP:PORT (default *:80)
+	-u USER[:GRP]	Set uid/gid after binding to port
+	-r REALM	Authentication Realm for Basic Authentication
+	-h HOME		Home directory (default .)
+	-c FILE		Configuration file (default {/etc,HOME}/httpd.conf)
+	-m STRING	MD5 crypt STRING
+	-e STRING	HTML encode STRING
+	-d STRING	URL decode STRING
+__NCM_HTTPD_CAP_END__
+HOST-ARM64-p0# [6nB=/p0/busybox; D=/run/p0/ncm-network-proof-proshka-01; [ ! -e "$D
+" ] && $B mkdir "$D" && $B cp /run/p0/ncm-recovery-retained-proshka-01.tgz "$D/p
+roof.tgz" && $B setsid $B timeout 120 $B httpd -f -p 172.31.0.2:26318 -h "$D" </
+dev/null >"$D/httpd.log" 2>&1 &
+HOST-ARM64-p0# [6n

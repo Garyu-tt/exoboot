@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-18T08:38:09.982364+00:00",
+  "binary_sha256": "e37a44029c2983e9db67f82c006a60af4aab202d40a92f0f4268af9cca03450a",
+  "binary_bytes": 36778,
+  "gzip_sha256": "c83d2866855064fbf139a8d9d2daabac9c75b66f7980de323a2e201de0302f16",
+  "gzip_bytes": 36745,
+  "wire_sha256": "0a2f22091c380efa114760139e8f51c6022871f962311b8248564f1e5d08b8d7",
+  "wire_bytes": 49002,
+  "chunks": 6,
+  "header_sha256": "1908f3b64b227f08317c522cf2cb1ff6a3a451e834511e446246fc511bffbe81",
+  "receiver_timeout_seconds": 120,
+  "payload_kind": "unchanged signed Ubuntu ARM64 GNU dd, private loader and sparse tmpfs gate passed",
+  "physical_execution": false,
+  "tag": "a6a743-sparse1"
+}

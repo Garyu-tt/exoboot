@@ -1,0 +1,1 @@
+B=/p0/busybox; D=/run/p0/usb-ncm-d5f8bdd5dd7943a8b7e65b6c1df7424e; printf '__NCM_FINAL_RETENTION__\n'; $B cat "$D/state" "$D/worker.result-reason" "$D/confirmation.tty" "$D/confirm.request" "$D/confirmed.udc-state" "$D/link.inode" "$D/link.target"; $B cmp -s "$D/gadget.before.tsv" "$D/gadget.check.tsv"; printf '__NCM_INVENTORY__ raw=%s\n' $?

@@ -1,0 +1,55 @@
+{
+  "source_commit": "082cee6e39620f35600506287057b1b79be8e5d4",
+  "source_tree": "364f953f1d0b2be7875b9ca1e2e1fd062a3ffb3c",
+  "physical_operations": false,
+  "whole_guest_started": false,
+  "source_modified": false,
+  "virgl_source_commit": "ca50e008863837e094747a69974dde3ae148aeaa",
+  "files": {
+    "bin/ld16-reference-net-gpu-zstd": {
+      "original_path": "/workspace/scratch/a6a743c60dfe/skrillex-stock-desktop-hosted-p1/build/ld16-reference-net-gpu-zstd",
+      "bytes": 356824,
+      "sha256": "0e156054a126b72f4a3bd0347dc7b18b7d73020b6273749512def3401a234948"
+    },
+    "bin/replay-gpu": {
+      "original_path": "/workspace/scratch/a6a743c60dfe/skrillex-stock-desktop-hosted-p1/build/replay-gpu",
+      "bytes": 86168,
+      "sha256": "8a71367e36351547a714887e115ce8e521244d228fabc634a8c93da663921d3f"
+    },
+    "lib/libvirglrenderer.so.1": {
+      "original_path": "/workspace/scratch/a6a743c60dfe/virgl-probe/build-native/src/libvirglrenderer.so.1",
+      "bytes": 693224,
+      "sha256": "4f04de4a5ea194d99ad1f2031ad0088931cc29fc3be991e0890757fe0edd5ac3"
+    },
+    "evidence/build.py": {
+      "original_path": "/workspace/scratch/a6a743c60dfe/stock-desktop-hosted-preparation/build.py",
+      "bytes": 3183,
+      "sha256": "f42b7fe83ddfaa8f0efd5c3fe43aaa5086796b1000c5804536d54a2a6a3dc8d2"
+    },
+    "evidence/hosted.mk": {
+      "original_path": "/workspace/scratch/a6a743c60dfe/stock-desktop-hosted-preparation/hosted.mk",
+      "bytes": 496,
+      "sha256": "feedcaf25b0b7aa8578ddf70c30a9fa218b43cee82e717ca26a3b2a4475bc395"
+    },
+    "evidence/build-result.json": {
+      "original_path": "/workspace/scratch/a6a743c60dfe/stock-desktop-hosted-preparation/build-result.json",
+      "bytes": 2562,
+      "sha256": "bc271a40cf076c7ded88be27169fc6d92b6acbd4546dbee600ccebf6f9d11c36"
+    },
+    "evidence/build.stdout": {
+      "original_path": "/workspace/scratch/a6a743c60dfe/stock-desktop-hosted-preparation/build.stdout",
+      "bytes": 2663,
+      "sha256": "e377cc752e866e90ed2002c6a86874acf95ec51d13d5b9e75c91d0ea6eb45ebb"
+    },
+    "evidence/build.stderr": {
+      "original_path": "/workspace/scratch/a6a743c60dfe/stock-desktop-hosted-preparation/build.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "evidence/linux_replay_cli.py": {
+      "original_path": "/workspace/scratch/a6a743c60dfe/skrillex-stock-desktop-hosted-p1/tests/linux_replay_cli.py",
+      "bytes": 26941,
+      "sha256": "cb8e7961772d2aa12cd2f20355a44133392a0301f6ea337b2dc762f6960ca88d"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "observed_utc": "2026-12-18T21:28:53.416964+00:00",
+  "snapshot_dir": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s33-stage-bbd0941-01/observations/20261218T212853.416964Z",
+  "start": "2026-12-18T21:28:03Z",
+  "stats": [
+    "runtime-stats final=0 mode=native elapsed-ns=41415145921 clock-valid=1 retired=60082515 calls=7335 rip=ffffffff810d3f3f results=7335 native-blocks=25102392 cache-hits=23408663 counter-overflow=0 status=6 accounting-fault=0"
+  ],
+  "frames": [
+    "native-presenter open native=720x1280 guest=1280x720 rotation=90 vendor=NVIDIA Corporation renderer=NVIDIA Tegra X1 (rev B) (nvgpu)/integrated cpu_upload=0 readback=0"
+  ],
+  "stop": [],
+  "serial_tail": [
+    "[    0.008011] MTRRs disabled (not available)",
+    "[    0.009120] x86/PAT: PAT not supported by the CPU.",
+    "[    0.010392] x86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  ",
+    "[    3.256810] RAMDISK: [mem 0x5df01000-0x603fffff]"
+  ],
+  "memory_tail": [
+    "82129.42\t20200\t8209942\t2550060\t515072\t146632\t258612\t1681580"
+  ]
+}

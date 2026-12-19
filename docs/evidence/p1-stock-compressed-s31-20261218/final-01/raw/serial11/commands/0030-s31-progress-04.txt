@@ -1,0 +1,1 @@
+S=/run/p0/p1-proshka-s31-01/sample-31; /p0/busybox date -u; /p0/busybox grep runtime-stats $S/runner.log | /p0/busybox tail -n 3; /p0/busybox awk '/MemFree|MemAvailable|CmaFree|SwapFree/ {print}' /proc/meminfo; /p0/busybox du -k /run/p0/p1-proshka-s31-01/cow/tmpfs/root.cow

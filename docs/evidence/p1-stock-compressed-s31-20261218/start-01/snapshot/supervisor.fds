@@ -1,0 +1,6 @@
+total 0
+lr-x------    1 0        0               64 Dec 18 15:49 0 -> /dev/null
+l-wx------    1 0        0               64 Dec 18 15:49 1 -> /run/p0/p1-proshka-s31-01/sample-31/supervisor.fds
+lr-x------    1 0        0               64 Dec 18 15:49 10 -> /run/p0/p1-proshka-s31-01/sample-31/launcher.sh
+l-wx------    1 0        0               64 Dec 18 15:49 11 -> /run/p0/p1-proshka-s31-01/sample-31/supervisor.stdout
+l-wx------    1 0        0               64 Dec 18 15:49 2 -> /run/p0/p1-proshka-s31-01/sample-31/supervisor.stderr

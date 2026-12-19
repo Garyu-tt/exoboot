@@ -1,0 +1,139 @@
+{
+  "schema": "exoboot-s32-final-sample-summary-v1",
+  "sample": "sample-32",
+  "surface": "physical Nintendo Switch, captured sample; no hardware commands in this audit",
+  "start_utc": "2026-12-18T20:23:19Z",
+  "end_utc": "2026-12-18T20:53:18Z",
+  "wall_seconds": 1799.0,
+  "runner_pid": 18197,
+  "runner_starttime": "7821507",
+  "raw_status": 143,
+  "stop_kind": "owned SIGTERM after equivalent hosted vendor/ISA refusal; not a physical guest fault",
+  "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+  "completion": {
+    "schema": "p1-s32-completion-v1",
+    "runner_raw_status": 143,
+    "guest_acceptance_claimed": false,
+    "kde_claimed": false,
+    "frame_evidence": "raw native-presenter producer/consumer lines in runner.log"
+  },
+  "last_progress_line": "progress retired=897305703 calls=109549 rip=ffffffff817b64ea",
+  "last_runtime_stats": {
+    "final": 0,
+    "mode": "native",
+    "elapsed-ns": 1794435205513,
+    "clock-valid": 1,
+    "retired": 897305703,
+    "calls": 109549,
+    "rip": "ffffffff817b64ea",
+    "results": 109549,
+    "native-blocks": 435969373,
+    "cache-hits": 204158341,
+    "counter-overflow": 0,
+    "status": 6,
+    "accounting-fault": 0
+  },
+  "exact_final_retired_known": false,
+  "retired_per_recorded_elapsed_second": 500049.096,
+  "graphics": {
+    "native_presenter_records": [
+      "native-presenter open native=720x1280 guest=1280x720 rotation=90 vendor=NVIDIA Corporation renderer=NVIDIA Tegra X1 (rev B) (nvgpu)/integrated cpu_upload=0 readback=0"
+    ],
+    "gpu_virgl_records": [
+      "gpu-virgl api=gl egl-device=0 software-test=0 software-renderer=0 borrowed-display=1 connected-scanouts=1 capsets=2 virtio_mmio.device=512@0xf0003000:9"
+    ],
+    "presenter_open_records": 1,
+    "producer_records": 0,
+    "consumer_records": 0,
+    "resource_records": 0,
+    "final_counter_record_present": false,
+    "actual_final_frame_totals": null,
+    "acceptance": "host native output opened; no guest frame or KDE acceptance recorded"
+  },
+  "serial_tail": [
+    "[   73.272093] virtio-mmio: Registering device virtio-mmio.2 at 0xf0003000-0xf00031ff, IRQ 9.",
+    "[   73.325272] virtio-mmio: Registering device virtio-mmio.3 at 0xf0004000-0xf0004fff, IRQ 10.",
+    "[   73.375537] virtio-mmio: Registering device virtio-mmio.4 at 0xf0005000-0xf0005fff, IRQ 11.",
+    "[   73.563601] platform rtc_cmos: registered platform RTC device (no PNP device found)",
+    "[   74.039157] Initialise system trusted keyrings",
+    "[   74.054414] Key type blacklist registered",
+    "[   74.096152] workingset: timestamp_bits=36 max_order=19 bucket_order=0",
+    "[   74.110529] zbud: loaded",
+    "[   74.537938] squashfs: version 4.0 (2009/01/31) Phillip Lougher",
+    "[   74.604686] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x2338cf168, max_idle_ns: 440795202385 ns",
+    "[   74.616987] clocksource: Switched to clocksource tsc",
+    "[   74.732353] fuse: init (API version 7.39)",
+    "[   74.901124] integrity: Platform Keyring initialized",
+    "[   74.908615] integrity: Machine keyring initialized"
+  ],
+  "serial_init_marker_present": false,
+  "serial_panic_present": false,
+  "input_seals": [
+    {
+      "path": "/run/p0/p1-stock-amd64v1-s32-01/runtime/bin/linux_direct16",
+      "sha256": "559fc83d9e4d0aeb64856e11311853e2cb752e97f4e71f282307b48d61f2b8a6",
+      "matches_launcher_pin": true
+    },
+    {
+      "path": "/run/p0/p1-a6a743/egl/lib/ld-linux-aarch64.so.1",
+      "sha256": "de9354274cf75ec36e280d3a1a072c4c5736bfb77299b1dba8a10c9ea6efbd3b",
+      "matches_launcher_pin": true
+    },
+    {
+      "path": "/run/p0/p1-a6a743/s30/vmlinuz-6.8.0-151-generic",
+      "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+      "matches_launcher_pin": true
+    },
+    {
+      "path": "/run/p0/p1-stock-amd64v1-s32-01/initrd.img",
+      "sha256": "fa8616079b7f71ac7bbe011c8a169395a29a215497d177f749bb4de404a05874",
+      "matches_launcher_pin": true
+    },
+    {
+      "path": "/run/p0/p1-proshka-s31-01/base/ubuntu-desktop.skrz",
+      "sha256": "91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f",
+      "matches_launcher_pin": true
+    }
+  ],
+  "all_final_input_seals_match_launcher": true,
+  "supervisor_ok_lines": 94,
+  "supervisor_non_ok_lines": [
+    "S32_COMPLETE raw_status=143"
+  ],
+  "runtime_build_manifest": {
+    "skrillex_commit": "9ace70f9b95ead2a92737a22553479ff3855102e",
+    "skrillex_tree": "489fbd9debc4ce680751f55ba5e2df3a1c1bd89a",
+    "cpu_profile": "experimental-amd64-v1",
+    "cpu_profile_flags": [
+      "-DSKR_DIAGNOSTIC_TRACK_OS_XMM",
+      "-DSKR_DIAGNOSTIC_X87_SOFTFLOAT",
+      "-DSKR_DIAGNOSTIC_SSE_SOFTFLOAT",
+      "-DSKR_DIAGNOSTIC_SSE_UNMASKED",
+      "-DSKR_DIAGNOSTIC_PROBE_AMD64_V1"
+    ],
+    "cpu_baseline_release_qualified": false,
+    "original_kernel_unchanged": true,
+    "guest_modified": false,
+    "physical_execution": false
+  },
+  "runtime_manifest_sha256": "717f174e4f3e65ebba9bd5464e780e9a7132ed3967aba3bc9521585c254fd352",
+  "launcher_sha256": "4596eef013471bccb364683d69c7b77abc6ea1f34b86cdb7a03836907952eafa",
+  "memory_last_sample": {
+    "uptime_seconds": "79985.34",
+    "pid": "18197",
+    "starttime": "7821507",
+    "MemFree_KiB": "2519312",
+    "CmaFree_KiB": "515072",
+    "VmRSS_KiB": "193740",
+    "VmHWM_KiB": "258616",
+    "VmSize_KiB": "1681584"
+  },
+  "memory_peak_HWM_KiB": 258616,
+  "memory_min_CmaFree_KiB": 515072,
+  "cow_backup": {
+    "bytes": 134164480,
+    "sha256": "4135eac2e9507f8182d97c1de485bbb38e4a081755f21d794e58de2e6a47b8f7",
+    "full_readback_verified": true,
+    "directory": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s32-stage-bbd0941-01/s32-final-verified-handoff-01"
+  }
+}

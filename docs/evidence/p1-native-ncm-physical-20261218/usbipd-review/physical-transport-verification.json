@@ -1,0 +1,513 @@
+{
+  "scope": "Independent checks of stored physical evidence, not a new hardware trial",
+  "hardware_invocations": 0,
+  "artifact_hashes_verified": 93,
+  "artifacts": [
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-01/acm-restored.json",
+      "bytes": 347,
+      "sha256": "b7f303e7b00a974b9d84030b4f43910b949346aee2f79036b9d216adec4622db"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-01/before.json",
+      "bytes": 1822,
+      "sha256": "917b04f7532ae68e81053f7623b3413011066fa367bf12aa7fa2ae5e68240142"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-01/bound.json",
+      "bytes": 2087,
+      "sha256": "f84ea52e49cd0637fb82e5ab8efafeba75104f90d091f1b5cb9841c3512597ff"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-01/commands.jsonl",
+      "bytes": 16230,
+      "sha256": "b8b705af91fc0f3b4bc899684e18898086c4e7253bb2f58713472316e7891935"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-01/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-01/plan.json",
+      "bytes": 1777,
+      "sha256": "6b583b95be9b847970cb27c759bc263b6f6093ddba713cd7537e9750b501b17c"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-01/restored.json",
+      "bytes": 1997,
+      "sha256": "eff9b9f67575a489e4724d20500af516937d9d715c504f094bf8274070deb5a5"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-01/single-use",
+      "bytes": 32,
+      "sha256": "c1f568ca14e46fd62d5b185483d1fae1750b6a535c37d30a127fe80cb81ef7c9"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-01/status.json",
+      "bytes": 212,
+      "sha256": "5ff14e68e83a6610fc6cb2ef4ced3946c7885789ef1165050a8230b33ecd63cb"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-01/supervisor.json",
+      "bytes": 76,
+      "sha256": "45fc72a2b4e34391fcf0b409af5998017743e60c9f051f2e375045028f144fab"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-02/acceptance.json",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-02/acm-restored.json",
+      "bytes": 348,
+      "sha256": "50993deee05b362947bf7361c30ccf6c4dbf6aed51aca62757e506e2e654577c"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-02/attached.json",
+      "bytes": 2082,
+      "sha256": "5c58efec21687959bbc048c1c7faf35323fbaadc6718998d69e01ecdd7fe344a"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-02/before.json",
+      "bytes": 1822,
+      "sha256": "917b04f7532ae68e81053f7623b3413011066fa367bf12aa7fa2ae5e68240142"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-02/bound.json",
+      "bytes": 2087,
+      "sha256": "f7d37494aa951dc5ef27ce878971913648eed61a5b46c24f854ec5f0e2d3a436"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-02/commands.jsonl",
+      "bytes": 16486,
+      "sha256": "467c57c75b4a0d9d27c7fdf92389eda17f593f7e721fb58e031beaf69f451f72"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-02/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-02/network-proof.tgz",
+      "bytes": 59283,
+      "sha256": "c55751e20d4328b0555efb19f3640ebf3e27c4fc0f64cf03d2dfdae00d4a87ab"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-02/plan.json",
+      "bytes": 1785,
+      "sha256": "60999fa7d139c9a29a10518dfac588fb8fa0c51b613d7238c5115ed6856c25ae"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-02/restored.json",
+      "bytes": 1997,
+      "sha256": "b540600291b69d7f55ef742104e71e316ef1636818d0b5cf2bac4da1010dd089"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-02/retain.json",
+      "bytes": 144,
+      "sha256": "d33f43b424f8c3363bbf9ae9d21c4c21d9e43e3692fc3b420b51a2fcafd57df9"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-02/single-use",
+      "bytes": 32,
+      "sha256": "19c0c1b5fc29ddc60236c1db8f9da9ff7b3322d6cc4ac360bc2690faa3c82841"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-02/status.json",
+      "bytes": 281,
+      "sha256": "6823426cfdf19a838385dc413e0146fc14fb3787221af489b6669d2cb702379f"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/p1-ncm-wsl-proshka-02/supervisor.json",
+      "bytes": 75,
+      "sha256": "918ea3eea15e964f6187b14e3ceed4e1fb05488cab65557974f39d128e6c98b5"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/launch.json",
+      "bytes": 112,
+      "sha256": "4854f8ad9cec969083bee16dbc9b7d2a6b03a3cce18a9dc2c84dadc95b911a24"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/purpose.txt",
+      "bytes": 73,
+      "sha256": "83d106ff467128a3662ca0967cc56cd1e9f2a9b5f65ebe3064e7ce3fcb4a9c08"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/status.json",
+      "bytes": 1199,
+      "sha256": "79c5ab302740b49f20a73d37b2091b8246f33b7822dbb366d2a343032ba712bc"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/stop",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/transmitted.bin",
+      "bytes": 3309,
+      "sha256": "51692683fa3678d79152222f0bc5c699dd5148d43894a87bde6f0956b1f92a8b"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0001-proshka-ncm-final-state.sent.json",
+      "bytes": 232,
+      "sha256": "f82098c8e5d2989544cb3d168d512bba925267088d6c4a36c9d97bfa2fc89172"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0001-proshka-ncm-final-state.txt",
+      "bytes": 257,
+      "sha256": "347f6f01ce69dbf0a94e9cf03ee80fe42e698b84ad7ca2996997e8ded953e516"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0002-proshka-ncm-final-confirm.sent.json",
+      "bytes": 232,
+      "sha256": "5c915608447db5a6f42ef62b123cbbeb4e23140444bd6a6c7dc1c54dd15fc54c"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0002-proshka-ncm-final-confirm.txt",
+      "bytes": 251,
+      "sha256": "a593c721e40cc2bfb00135132d50fdb579b81c3f50948f37a288c9832b96f1a9"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0003-proshka-ncm-final-verify.sent.json",
+      "bytes": 232,
+      "sha256": "84674203874848512bd7854444b8e8cb976859081e4d37e6168fcda62ddda242"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0003-proshka-ncm-final-verify.txt",
+      "bytes": 344,
+      "sha256": "7f9e1c4066230443392649549da9f57f4ccd95bfe306089a52180499eb5f9899"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0004-proshka-ncm-ipv4.sent.json",
+      "bytes": 232,
+      "sha256": "3b371c3364759cac49b26ca369a637ade1d2a22414ab7283536844807eb04901"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0004-proshka-ncm-ipv4.txt",
+      "bytes": 320,
+      "sha256": "2f643ea77759fdddcb6af8eee61db015a502270c4206ee1825a627ee78443a43"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0005-proshka-ncm-link-diag.sent.json",
+      "bytes": 232,
+      "sha256": "7d407083bfba86d61017e21e692da02d327370972724f2f01035aa96922089c5"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0005-proshka-ncm-link-diag.txt",
+      "bytes": 331,
+      "sha256": "6882c66fa5865c6cd43d5c15933a353524b688b08c87daedfe5b74955c7a5372"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0006-proshka-ncm-kernel-diag.sent.json",
+      "bytes": 232,
+      "sha256": "de8bef09bb7be8e545abf791e377b9101257b59dcaa0aca2db6db8045d3ec3e6"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0006-proshka-ncm-kernel-diag.txt",
+      "bytes": 265,
+      "sha256": "564dfc0a5207cd69186a2a6ccfe4da277d9e0bccc4ee8e2e88087ddacd8c4d8f"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0007-proshka-ncm-caps.sent.json",
+      "bytes": 232,
+      "sha256": "cc265da1a3f35be258be0f24bb9f788188153ded305b316460b8b324e48f2824"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0007-proshka-ncm-caps.txt",
+      "bytes": 228,
+      "sha256": "b650388f12e293e4d9c3f41cc411b052ad46337a233292ad36128001e8f04723"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0008-proshka-ncm-evidence.sent.json",
+      "bytes": 232,
+      "sha256": "72d2f8b27abf316444a47a3eea98ecd44cd2bc6f3898390880e5bde2e2c8996b"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0008-proshka-ncm-evidence.txt",
+      "bytes": 446,
+      "sha256": "e24fb9d4c87907cceb574cee81ee151e2f09c7d058913f61d3204e5329e0c8e9"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0009-proshka-ncm-evidence-finish.sent.json",
+      "bytes": 232,
+      "sha256": "1242d99aee5c2c0d4bc12bbf66c34a36484bdd0ec022f7888eea7ca50612ca10"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0009-proshka-ncm-evidence-finish.txt",
+      "bytes": 532,
+      "sha256": "cd7aec1d5b2d9725c20813822cf644177a981635f7a0f563928ddf73e940d808"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0010-proshka-ncm-archive-export.sent.json",
+      "bytes": 232,
+      "sha256": "9869cbb4101be6d58bbc633e6dca83c8f4b689f8ad9f2c49b1f8de7d02bd1059"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0010-proshka-ncm-archive-export.txt",
+      "bytes": 138,
+      "sha256": "92c6ab31bc64af63cabd1b8cee7ee2cf541d92b9474c538e7d2f698883ebdc72"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0011-proshka-s31-prestage-files.sent.json",
+      "bytes": 232,
+      "sha256": "098738f022379890b87340da8acb0abdbafc5f550f1f1864d4fd3d1495a859fc"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/commands/0011-proshka-s31-prestage-files.txt",
+      "bytes": 197,
+      "sha256": "5efbc74135ec8a734df8954c4aeabc23e3922c753bd50b97074d776b8fa53bd6"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-08-ncm-usbip-restore/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-08-ncm-usbip-restore/launch.json",
+      "bytes": 155,
+      "sha256": "3cfafd2e2a97e2c3a1987128f2ddcb0905e289663b10a9e96a7abd670cf9bdef"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-08-ncm-usbip-restore/received.bin",
+      "bytes": 234,
+      "sha256": "28d03c7c6a0063201e19cdbbce3d6e1995424fece813c8ef241228ea00a9d2ad"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-08-ncm-usbip-restore/status.json",
+      "bytes": 788,
+      "sha256": "eff18dc51e7a81dd2fe542a1e899390094ddce108caedfc66ce0a4254fe682f7"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-08-ncm-usbip-restore/stop",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-08-ncm-usbip-restore/transmitted.bin",
+      "bytes": 116,
+      "sha256": "29d74bba6d614f3cd139d3097bedae052850b1ed8d5e8affdb2c0a5e9ca23ce7"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-08-ncm-usbip-restore/commands/0001-usbip-restore-proof.sent.json",
+      "bytes": 232,
+      "sha256": "2986971c7485a4194584e0a85e9057bbd7e09ecb576d1c05da838dec2f6daaed"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-08-ncm-usbip-restore/commands/0001-usbip-restore-proof.txt",
+      "bytes": 116,
+      "sha256": "29d74bba6d614f3cd139d3097bedae052850b1ed8d5e8affdb2c0a5e9ca23ce7"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-07-ncm-wsl/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-07-ncm-wsl/launch.json",
+      "bytes": 447,
+      "sha256": "08bee263dce672aabc2d51e867f7c69746a312f47d31c74b4299d7ea56183670"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-07-ncm-wsl/received.bin",
+      "bytes": 2300,
+      "sha256": "4eb8d5a86b4d33380d55e0a2a64fa00eb7a190d06c1c690195bb74809aaf4b9b"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-07-ncm-wsl/status.json",
+      "bytes": 824,
+      "sha256": "12527ba2b3cf48cf48695a56dd1a0cf78ee02bc3358e4ba77aecd931c88dec98"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-07-ncm-wsl/transmitted.bin",
+      "bytes": 662,
+      "sha256": "a6f379d32fcffa36cce60107f80d968167169ca67ce7f55f23e9b32c2233c28c"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-07-ncm-wsl/commands/0001-proshka-wsl-network-proof.sent.json",
+      "bytes": 225,
+      "sha256": "9cedda605b0cc71bab514a4f433a6598b439cb97969adb28856661abf9405601"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-07-ncm-wsl/commands/0001-proshka-wsl-network-proof.txt",
+      "bytes": 316,
+      "sha256": "15b2f59a00d306c1a5cfb0fa5ebcf5e0e4a519770a156a51c6b05f137751f0d9"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-07-ncm-wsl/commands/0002-proshka-httpd-cap.sent.json",
+      "bytes": 224,
+      "sha256": "3fd3ee7188c818c182cb630629fd53de4e529d77d29558b382851a0cc408afc2"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-07-ncm-wsl/commands/0002-proshka-httpd-cap.txt",
+      "bytes": 89,
+      "sha256": "a63bd1fd8a2670d2a41f490c5268690a51c3e54a3b082fb2a95a6e163edd1603"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-07-ncm-wsl/commands/0003-proshka-network-file-proof.sent.json",
+      "bytes": 225,
+      "sha256": "9f7b9bfe1d002a0af2459c01517772141f2c3453f456627f41453031037c5787"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-07-ncm-wsl/commands/0003-proshka-network-file-proof.txt",
+      "bytes": 257,
+      "sha256": "1af70ea2340c6a8068203accfc3dd75a8497aa79ac634bb1f5cb2b22b85e60fd"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-06-ncm-final/received.bin",
+      "bytes": 97202,
+      "sha256": "e8e994e262974977c5ad8c8ec7603d097e4cf0884ac1add1873ad52683920856"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-09-ncm-usbip-restore/commands/0001-usbip-restore-proof.sent.json",
+      "bytes": 232,
+      "sha256": "72cb663bcdf951304444d36bc52766051ca2811dbaae178a4fd8d391b8357df6"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-09-ncm-usbip-restore/commands/0001-usbip-restore-proof.txt",
+      "bytes": 116,
+      "sha256": "771b0c00e8c6f2430c86b4ccd7d6640a5f2410cd25e93ee268085f6f9dda89b1"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-09-ncm-usbip-restore/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-09-ncm-usbip-restore/launch.json",
+      "bytes": 156,
+      "sha256": "382d6cd02a3f014907fa3a9e8d0860eb453a243c517fd0e03c510e51a5639f5e"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-09-ncm-usbip-restore/received.bin",
+      "bytes": 234,
+      "sha256": "f27877c3a3a17e698f8e0d1fe8c7f71127be52c37b56541500b1baff52124c7d"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-09-ncm-usbip-restore/status.json",
+      "bytes": 788,
+      "sha256": "8a3a257db80617d97fbd02a329dd53dffd71d50526c957f7cbd8b267df873c97"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-09-ncm-usbip-restore/stop",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "usbipd-attempts-01-02/raw/serial-09-ncm-usbip-restore/transmitted.bin",
+      "bytes": 116,
+      "sha256": "771b0c00e8c6f2430c86b4ccd7d6640a5f2410cd25e93ee268085f6f9dda89b1"
+    },
+    {
+      "path": "usbipd-attempt-03/raw/acceptance.json",
+      "bytes": 669,
+      "sha256": "7f0f43dfdb790fad8c74ce3ff67e26ac697ba651bb360cf7e32e4877004027bf"
+    },
+    {
+      "path": "usbipd-attempt-03/raw/attached.json",
+      "bytes": 2082,
+      "sha256": "4e4cf80c74271c82b51a9ed09847608854577135bc9ef7cd0289cc2d3895fde1"
+    },
+    {
+      "path": "usbipd-attempt-03/raw/before.json",
+      "bytes": 1822,
+      "sha256": "917b04f7532ae68e81053f7623b3413011066fa367bf12aa7fa2ae5e68240142"
+    },
+    {
+      "path": "usbipd-attempt-03/raw/bound.json",
+      "bytes": 2087,
+      "sha256": "fe42b1852f7fb04d6357645fcf46fe7c24f76d78cb418d94ecc397c2a6522990"
+    },
+    {
+      "path": "usbipd-attempt-03/raw/commands.jsonl",
+      "bytes": 14092,
+      "sha256": "286fbba836cd4a2bb1b58bb775517ff6659f2ab62f5c1f0777059ef03e97c51c"
+    },
+    {
+      "path": "usbipd-attempt-03/raw/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "usbipd-attempt-03/../recovery-retention-01/physical-recovery-retention.tgz",
+      "bytes": 59283,
+      "sha256": "c55751e20d4328b0555efb19f3640ebf3e27c4fc0f64cf03d2dfdae00d4a87ab"
+    },
+    {
+      "path": "usbipd-attempt-03/raw/plan.json",
+      "bytes": 1785,
+      "sha256": "354c4208787b5a16827d7c12dc935df62dfc16cc44fc894e3c7458c5b402102c"
+    },
+    {
+      "path": "usbipd-attempt-03/raw/retain.json",
+      "bytes": 130,
+      "sha256": "a09b063cf76741b5ab89b4a2c88a71001b3bfbf31b09910b3c7da6249ab1dc4f"
+    },
+    {
+      "path": "usbipd-attempt-03/raw/serial-proof.bin",
+      "bytes": 1311,
+      "sha256": "372502373541f3887b61b5e4c8dcd78a45fb61e0d37e90a9d510eeea2a102de5"
+    },
+    {
+      "path": "usbipd-attempt-03/raw/single-use",
+      "bytes": 32,
+      "sha256": "a18157f59457e6b9c04e4a3139f6abc45cf157b11d4c7430320bc5d4d9619d79"
+    },
+    {
+      "path": "usbipd-attempt-03/raw/status.json",
+      "bytes": 312,
+      "sha256": "29198ac7afd701d2c0f3ecead1c2731fc06ef031096770280e9de5d038b78ec3"
+    },
+    {
+      "path": "usbipd-attempt-03/raw/supervisor.json",
+      "bytes": 76,
+      "sha256": "f9a9972c849ee6bba02ff526612784648647749c5b0c0619bd2b7895243af282"
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": "01",
+      "nonce": "c40ff93aee6142d09e1d961dd49a4550",
+      "owned_guid": "6b3ab39d-4acb-41b1-9243-eb2b1de869e6",
+      "final_phase": "restored",
+      "stop_reason": "Scoped WSL attachment failed",
+      "scoped_unbind_code": 0,
+      "original_and_other_usb_identities_restored": true,
+      "actual_acm_marker_and_boot_verified": true,
+      "restored_pid": 4660,
+      "final_utc": "2026-12-18T15:06:25.929413+00:00"
+    },
+    {
+      "attempt": "02",
+      "nonce": "0cc2c3c63f2246af8912e28cbdd532d5",
+      "owned_guid": "e83a073e-ac23-4910-b71d-33a2358fe7de",
+      "final_phase": "restored",
+      "stop_reason": "Expecting value: line 1 column 1 (char 0)",
+      "scoped_unbind_code": 0,
+      "original_and_other_usb_identities_restored": true,
+      "actual_acm_marker_and_boot_verified": true,
+      "restored_pid": 15844,
+      "final_utc": "2026-12-18T15:12:06.031747+00:00"
+    },
+    {
+      "attempt": "03",
+      "nonce": "711267fac0fe43958a09317ec03d96b6",
+      "owned_guid": "813efda7-1d4f-4553-be2f-cebc95024105",
+      "final_phase": "retained",
+      "final_utc": "2026-12-18T15:15:57.497473+00:00",
+      "acceptance_sha256": "7f0f43dfdb790fad8c74ce3ff67e26ac697ba651bb360cf7e32e4877004027bf",
+      "actual_acm_marker_and_boot_verified": true,
+      "actual_switch_to_wsl_ping": "3/3 replies, 0% loss",
+      "network_file_bytes": 59283,
+      "network_file_sha256": "c55751e20d4328b0555efb19f3640ebf3e27c4fc0f64cf03d2dfdae00d4a87ab",
+      "unchanged_other_usb_identities": true,
+      "wsl_to_switch_ping_scope": "3/3 replies reported by the root operator; terminal stdout is not in this immutable guard packet"
+    }
+  ],
+  "accepted_scope": "Guarded host USB transport and recovered sole ACM ownership. No S31 launch, guest network, KDE or rendering claim."
+}

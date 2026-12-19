@@ -1,0 +1,28 @@
+/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/build-v1/nvgldemo/nvgldemo_win_egldevice.c: In function ‘NvGlDemoWindowInit’:
+/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/build-v1/nvgldemo/nvgldemo_win_egldevice.c:1328:14: warning: unused parameter ‘argc’ [-Wunused-parameter]
+ 1328 |         int* argc, char** argv,
+      |         ~~~~~^~~~
+/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/build-v1/nvgldemo/nvgldemo_win_egldevice.c:1328:27: warning: unused parameter ‘argv’ [-Wunused-parameter]
+ 1328 |         int* argc, char** argv,
+      |                    ~~~~~~~^~~~
+/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/build-v1/nvgldemo/nvgldemo_win_egldevice.c:1329:21: warning: unused parameter ‘appName’ [-Wunused-parameter]
+ 1329 |         const char* appName)
+      |         ~~~~~~~~~~~~^~~~~~~
+/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/build-v1/nvgldemo/nvgldemo_win_egldevice.c: In function ‘NvGlDemoPixmapCreate’:
+/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/build-v1/nvgldemo/nvgldemo_win_egldevice.c:1379:22: warning: unused parameter ‘width’ [-Wunused-parameter]
+ 1379 |         unsigned int width,
+      |         ~~~~~~~~~~~~~^~~~~
+/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/build-v1/nvgldemo/nvgldemo_win_egldevice.c:1380:22: warning: unused parameter ‘height’ [-Wunused-parameter]
+ 1380 |         unsigned int height,
+      |         ~~~~~~~~~~~~~^~~~~~
+/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/build-v1/nvgldemo/nvgldemo_win_egldevice.c:1381:22: warning: unused parameter ‘depth’ [-Wunused-parameter]
+ 1381 |         unsigned int depth)
+      |         ~~~~~~~~~~~~~^~~~~
+/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/build-v1/nvgldemo/nvgldemo_win_egldevice.c: In function ‘NvGlDemoPixmapDelete’:
+/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/build-v1/nvgldemo/nvgldemo_win_egldevice.c:1388:29: warning: unused parameter ‘pixmap’ [-Wunused-parameter]
+ 1388 |         EGLNativePixmapType pixmap)
+      |         ~~~~~~~~~~~~~~~~~~~~^~~~~~
+/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/build-v1/nvgldemo/nvgldemo_win_egldevice.c: In function ‘NvGlDemoSwapInterval’:
+/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-20261218-v2/build-v1/nvgldemo/nvgldemo_win_egldevice.c:1418:44: warning: unused parameter ‘dpy’ [-Wunused-parameter]
+ 1418 | EGLBoolean NvGlDemoSwapInterval(EGLDisplay dpy, EGLint interval)
+      |                                 ~~~~~~~~~~~^~~

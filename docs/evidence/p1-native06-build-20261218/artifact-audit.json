@@ -1,0 +1,629 @@
+{
+  "verified": true,
+  "archive": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/integrated-runtime-arm64-addon.tar.gz",
+  "archive_bytes": 6874606,
+  "regular_files": 25,
+  "symlinks": 4,
+  "regular_file_bytes": 9085396,
+  "archive_sha256": "a562a712c5224cc54b87841f3d35ceedd85c5fae0179f0a1a31dbb24248af88c",
+  "binary_sha256": "4c65312c115d0bdb65d4b6386d306d445dd9a66af54786e7682488037737476d",
+  "binary_bytes": 602536,
+  "manifest_sha256": "9bd016b62b760df8e7e7a035e48e91888d6c933617f0c26070929844c80d1437",
+  "manifest_bytes": 225971,
+  "sums_sha256": "6b5f7cff9587d20fe76fdc5e2c52cc5e79652cd899431445c146330424b1a098",
+  "sums_bytes": 2129,
+  "source_bundle_sha256": "265132353a166d311434b650b942fcb5d9b6635a96428b4bda87be1fe8312a8c",
+  "source_bundle_bytes": 5641395,
+  "native_source_sha256": "c4e33f0a47824302d2964f69342825d50c8d4ec5356a8b9d5f1c0c7ac2e97ff0",
+  "required_gates": {
+    "original-stock-cpu-init-default": 0,
+    "original-stock-cpu-init-probe": 0,
+    "experimental-msr-gp": 0,
+    "experimental-sse-reciprocal": 0,
+    "native-cache-prefix": 0,
+    "experimental-pf-continuation": 0,
+    "experimental-sse-address": 0,
+    "experimental-tsc-clock": 0,
+    "experimental-replay-host-clock": 0,
+    "experimental-fault-report": 0,
+    "experimental-code-fingerprint": 0,
+    "experimental-host-clock-cli": 0,
+    "native-final-fault-normal-0": 3,
+    "native-final-fault-normal-1": 3,
+    "native-final-fault-profile16-0": 3,
+    "native-final-fault-profile16-1": 3
+  },
+  "command_count": 97,
+  "receipt": {
+    "cpu_profile": "experimental-amd64-v1",
+    "native_cache": {
+      "profile": "two-way",
+      "flags": [
+        "-DSKR_X64_FIXED_CACHE_2WAY=1"
+      ],
+      "slots": 128,
+      "arena_bytes": 8388608,
+      "slot_bytes": 65536
+    },
+    "cpu_baseline_release_qualified": false,
+    "qualification_scope": "build and named unit controls only",
+    "archive": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/integrated-runtime-arm64-addon.tar.gz",
+    "bytes": 6874606,
+    "sha256": "a562a712c5224cc54b87841f3d35ceedd85c5fae0179f0a1a31dbb24248af88c",
+    "binary_bytes": 602536,
+    "binary_sha256": "4c65312c115d0bdb65d4b6386d306d445dd9a66af54786e7682488037737476d",
+    "manifest_sha256": "9bd016b62b760df8e7e7a035e48e91888d6c933617f0c26070929844c80d1437",
+    "skrillex_commit": "7ab2dba946c5c89ef3e161faefe6e0fb8d29e134",
+    "skrillex_tree": "e1fb77286f669dc231e791ead0aaff059b0da1b8",
+    "exoboot_commit": "88fe317ce0ca18b24fd23c41d4ed6b6f826d2ad3",
+    "exoboot_tree": "de68f4ddf1d247732fe8788ccc8982fd61defae8",
+    "native_source_archive_sha256": "c4e33f0a47824302d2964f69342825d50c8d4ec5356a8b9d5f1c0c7ac2e97ff0",
+    "native_source_mode": "explicit-archive",
+    "physical_execution": false
+  },
+  "physical_execution": false,
+  "archive_plus_regular_bytes": 15960002,
+  "runtime_file_allocations": {
+    "MANIFEST.json": 229376,
+    "SHA256SUMS": 4096,
+    "atomic-dependency.json": 4096,
+    "bin/linux_direct16": 606208,
+    "build_integrated_runtime.py": 40960,
+    "dependencies.json": 12288,
+    "integrated.mk": 4096,
+    "lib/libatomic.so.1.2.0": 69632,
+    "lib/libglib-2.0.so.0.8400.4": 1511424,
+    "lib/libpcre2-8.so.0.14.0": 659456,
+    "lib/libslirp.so.0.4.0": 143360,
+    "licenses/libatomic1.copyright": 69632,
+    "licenses/libevdev.COPYING": 4096,
+    "licenses/libglib2.0-0t64.copyright": 57344,
+    "licenses/libpcre2-8-0.copyright": 8192,
+    "licenses/libslirp0.copyright": 8192,
+    "licenses/zstd.COPYING": 20480,
+    "licenses/zstd.LICENSE": 4096,
+    "native-source.tgz": 16384,
+    "native_source_archive.py": 8192,
+    "preflight-bzImage": 4096,
+    "preflight-initrd": 4096,
+    "run-linux-direct16.sh": 4096,
+    "source.bundle": 5644288,
+    "zstd-dependency.json": 8192
+  },
+  "transfer_allocation": {
+    "page_bytes": 4096,
+    "archive": 6877184,
+    "runtime_regular": 9146368,
+    "control_work_allowance": 4194304,
+    "limit": 33554432,
+    "extra_build_inputs": 0,
+    "total": 20217856,
+    "within_limit": true
+  },
+  "native_published_comparison": {
+    "published_exoboot": "668d9dead2fadbdea3a206fd9b15a5b18c15f70d",
+    "sealed_source_commit": "88fe317ce0ca18b24fd23c41d4ed6b6f826d2ad3",
+    "sealed_source_tree": "de68f4ddf1d247732fe8788ccc8982fd61defae8",
+    "files": [
+      {
+        "path": "tools/p1/native-output-device.c",
+        "bytes": 1732,
+        "sha256": "31755704c2a19267a3049e17520bdf5644f0e7b5c7748244c8149cfd003c216e",
+        "git_blob": "c47f49923d767c6a0d048b66d9f10040a017c561",
+        "matches_published": true
+      },
+      {
+        "path": "tools/p1/native-output-device.h",
+        "bytes": 774,
+        "sha256": "e94b4d981a91c8d152c5084edf4c6a165b8c5c72736ddea5f47193d6c69a5726",
+        "git_blob": "0bf1e98d59cd2b3387f9c6e462b5dcbbc0dbcdb5",
+        "matches_published": true
+      },
+      {
+        "path": "tools/p1/native-presenter-geometry.c",
+        "bytes": 2285,
+        "sha256": "c321a904f7df5f2b483acf6aed464e7f043bbf28efc23b783356446313c29976",
+        "git_blob": "f1fb94b088b1012f71382920cec8a28263377d96",
+        "matches_published": true
+      },
+      {
+        "path": "tools/p1/native-presenter-geometry.h",
+        "bytes": 1150,
+        "sha256": "170c9de19520762958f5b1ace081dd05a7d4aadd69aa959294be47eaf7ff6df2",
+        "git_blob": "2087357f18ad9722ce3b50abcbbd21634b6cd94e",
+        "matches_published": true
+      },
+      {
+        "path": "tools/p1/native-virgl-presenter.c",
+        "bytes": 32474,
+        "sha256": "97fc14cbf53c85d4408ff8f53bb396b62a2c1e7aa9422c1ef2083c6794a51bef",
+        "git_blob": "225b0b93af9a5929a6d06f2bcee23540dff937ea",
+        "matches_published": true
+      },
+      {
+        "path": "tools/p1/native-virgl-presenter.h",
+        "bytes": 2919,
+        "sha256": "ce1b79ed4cddeae6d19e61f47fe6df37434cd2053f4fe007a62725b44b4d70b7",
+        "git_blob": "44a1cb9c331325d557e4f51c5029cf45d44bfad1",
+        "matches_published": true
+      },
+      {
+        "path": "tools/p1/replay-native-output.c",
+        "bytes": 1556,
+        "sha256": "def69022833b730754a19901771e5c3a9956fc951d21d5ea04c5196136826d62",
+        "git_blob": "7a4cdad37ec9c701951db58cd8543f2f7978811f",
+        "matches_published": true
+      }
+    ],
+    "capture_enabled_during_build": false
+  },
+  "command_statuses": {
+    "compiler-identity": 0,
+    "cxx-compiler-identity": 0,
+    "verify-original-stock-cpu-init": 0,
+    "build-experimental-cpu-libraries": 0,
+    "build-experimental-stock-isa": 0,
+    "experimental-stock-isa": 0,
+    "build-original-stock-cpu-init": 0,
+    "original-stock-cpu-init-default": 0,
+    "original-stock-cpu-init-probe": 0,
+    "build-experimental-msr-gp": 0,
+    "experimental-msr-gp": 0,
+    "build-experimental-sse-reciprocal": 0,
+    "experimental-sse-reciprocal": 0,
+    "build-experimental-pf-continuation": 0,
+    "experimental-pf-continuation": 0,
+    "build-experimental-sse-address": 0,
+    "experimental-sse-address": 0,
+    "build-experimental-tsc-clock": 0,
+    "experimental-tsc-clock": 0,
+    "build-experimental-replay-host-clock": 0,
+    "experimental-replay-host-clock": 0,
+    "build-experimental-fault-report": 0,
+    "experimental-fault-report": 0,
+    "build-experimental-code-fingerprint": 0,
+    "experimental-code-fingerprint": 0,
+    "build-experimental-host-clock-cli": 0,
+    "build-native-controls": 0,
+    "native-x64-system-sse-move": 0,
+    "native-x64-system-sse-move-default": 0,
+    "native-x64-cet-disabled": 0,
+    "native-replay-input": 0,
+    "native-linux-kernel-elf": 0,
+    "native-virtio-mmio-endpoint": 0,
+    "native-virtio-input": 0,
+    "native-virtio-gpu": 0,
+    "native-replay-rng-seed": 0,
+    "native-replay-stats": 0,
+    "build-native-cache-prefix": 0,
+    "native-cache-prefix": 0,
+    "build-native-compressed-block": 0,
+    "native-compressed-block": 0,
+    "build-host-compressed-controls": 0,
+    "host-compressed-independent": 0,
+    "build-native-net-controls": 0,
+    "native-replay-net": 0,
+    "native-replay-net-sigpipe": 0,
+    "compile-nvgldemo_main": 0,
+    "compile-nvgldemo_parse": 0,
+    "compile-nvgldemo_shader": 0,
+    "compile-nvgldemo_math": 0,
+    "compile-nvgldemo_texture": 0,
+    "compile-nvgldemo_socket": 0,
+    "compile-nvgldemo_os_posix": 0,
+    "compile-nvgldemo_preswap": 0,
+    "compile-nvgldemo_cqueue": 0,
+    "compile-nvgldemo_win_egldevice": 0,
+    "compile-native-output-device": 0,
+    "compile-native-virgl-presenter": 0,
+    "compile-native-presenter-geometry": 0,
+    "compile-replay-native-output": 0,
+    "compile-host-net-scope": 0,
+    "build-integrated-runtime": 0,
+    "runtime-elf": 0,
+    "runtime-loader-list": 0,
+    "runtime-cli-help": 2,
+    "experimental-host-clock-cli": 0,
+    "native-runtime-stats-cli": 0,
+    "native-default-serial": 3,
+    "native-compressed-ro": 3,
+    "native-compressed-cow": 3,
+    "native-compressed-refusal-0": 2,
+    "native-compressed-refusal-1": 2,
+    "native-compressed-refusal-2": 2,
+    "native-compressed-refusal-3": 2,
+    "native-compressed-refusal-4": 2,
+    "native-compressed-refusal-5": 2,
+    "native-extended-budget": 3,
+    "native-refuse-implicit-budget": 2,
+    "native-refuse-unbound-output": 2,
+    "native-invalid-output-cleanup": 2,
+    "native-zstd-elf-normal": 3,
+    "native-zstd-elf-profile16": 3,
+    "native-refuse-missing-nokaslr": 2,
+    "native-refuse-truncated-zstd": 2,
+    "native-seed-record-normal": 3,
+    "native-seed-record-profile16": 3,
+    "native-zstd-seed-record-normal": 3,
+    "native-zstd-seed-record-profile16": 3,
+    "native-code-fingerprint-0": 3,
+    "native-code-fingerprint-1": 3,
+    "native-refuse-duplicate-fingerprint": 2,
+    "native-final-fault-normal-0": 3,
+    "native-final-fault-normal-1": 3,
+    "native-final-fault-profile16-0": 3,
+    "native-final-fault-profile16-1": 3,
+    "native-package-preflight-default": 3,
+    "native-package-preflight-host-seed": 3
+  },
+  "expected_nonzero_statuses": {
+    "runtime-cli-help": 2,
+    "native-default-serial": 3,
+    "native-compressed-ro": 3,
+    "native-compressed-cow": 3,
+    "native-compressed-refusal-0": 2,
+    "native-compressed-refusal-1": 2,
+    "native-compressed-refusal-2": 2,
+    "native-compressed-refusal-3": 2,
+    "native-compressed-refusal-4": 2,
+    "native-compressed-refusal-5": 2,
+    "native-extended-budget": 3,
+    "native-refuse-implicit-budget": 2,
+    "native-refuse-unbound-output": 2,
+    "native-invalid-output-cleanup": 2,
+    "native-zstd-elf-normal": 3,
+    "native-zstd-elf-profile16": 3,
+    "native-refuse-missing-nokaslr": 2,
+    "native-refuse-truncated-zstd": 2,
+    "native-seed-record-normal": 3,
+    "native-seed-record-profile16": 3,
+    "native-zstd-seed-record-normal": 3,
+    "native-zstd-seed-record-profile16": 3,
+    "native-code-fingerprint-0": 3,
+    "native-code-fingerprint-1": 3,
+    "native-refuse-duplicate-fingerprint": 2,
+    "native-final-fault-normal-0": 3,
+    "native-final-fault-normal-1": 3,
+    "native-final-fault-profile16-0": 3,
+    "native-final-fault-profile16-1": 3,
+    "native-package-preflight-default": 3,
+    "native-package-preflight-host-seed": 3
+  },
+  "symlink_targets": {
+    "lib/libatomic.so.1": "libatomic.so.1.2.0",
+    "lib/libglib-2.0.so.0": "libglib-2.0.so.0.8400.4",
+    "lib/libpcre2-8.so.0": "libpcre2-8.so.0.14.0",
+    "lib/libslirp.so.0": "libslirp.so.0.4.0"
+  },
+  "raw_tar_members": [
+    "MANIFEST.json",
+    "SHA256SUMS",
+    "atomic-dependency.json",
+    "bin/linux_direct16",
+    "build_integrated_runtime.py",
+    "dependencies.json",
+    "integrated.mk",
+    "lib/libatomic.so.1",
+    "lib/libatomic.so.1.2.0",
+    "lib/libglib-2.0.so.0",
+    "lib/libglib-2.0.so.0.8400.4",
+    "lib/libpcre2-8.so.0",
+    "lib/libpcre2-8.so.0.14.0",
+    "lib/libslirp.so.0",
+    "lib/libslirp.so.0.4.0",
+    "licenses/libatomic1.copyright",
+    "licenses/libevdev.COPYING",
+    "licenses/libglib2.0-0t64.copyright",
+    "licenses/libpcre2-8-0.copyright",
+    "licenses/libslirp0.copyright",
+    "licenses/zstd.COPYING",
+    "licenses/zstd.LICENSE",
+    "native-source.tgz",
+    "native_source_archive.py",
+    "preflight-bzImage",
+    "preflight-initrd",
+    "run-linux-direct16.sh",
+    "source.bundle",
+    "zstd-dependency.json"
+  ],
+  "capture_enabled_during_build": false,
+  "cpu_flags_verified": true,
+  "native_reference_reciprocal_gate": true,
+  "continuation_gates_verified": {
+    "pf-continuation": {
+      "name": "pf-continuation",
+      "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/x64-pf-continuation",
+      "binary_sha256": "18fa595cb78b014183ad7f7c635a12f7f2ef60bd5a9b541a9aa8172b65ce0a35",
+      "required_markers": [
+        "Page-fault continuation reference: recovery and precise retry guards PASS",
+        "Page-fault continuation native: recovery and precise retry guards PASS"
+      ],
+      "cpu_flags": [
+        "-DSKR_DIAGNOSTIC_TRACK_OS_XMM",
+        "-DSKR_DIAGNOSTIC_X87_SOFTFLOAT",
+        "-DSKR_DIAGNOSTIC_SSE_SOFTFLOAT",
+        "-DSKR_DIAGNOSTIC_SSE_UNMASKED",
+        "-DSKR_DIAGNOSTIC_PROBE_AMD64_V1"
+      ],
+      "numeric_libraries": [
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/libskrillex-x87-softfloat.a",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/libskrillex-softfloat.a"
+      ]
+    },
+    "sse-address": {
+      "name": "sse-address",
+      "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/x64-sse-address",
+      "binary_sha256": "709a58291738b3660a89a5d445bbdebf000af3df23f667987e750ca4f43e89b0",
+      "required_markers": [
+        "SSE address faults: native=0 atomic=2800 recovery=120 priority=160 PASS"
+      ],
+      "cpu_flags": [
+        "-DSKR_DIAGNOSTIC_TRACK_OS_XMM",
+        "-DSKR_DIAGNOSTIC_X87_SOFTFLOAT",
+        "-DSKR_DIAGNOSTIC_SSE_SOFTFLOAT",
+        "-DSKR_DIAGNOSTIC_SSE_UNMASKED",
+        "-DSKR_DIAGNOSTIC_PROBE_AMD64_V1"
+      ],
+      "numeric_libraries": [
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/libskrillex-x87-softfloat.a",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/libskrillex-softfloat.a"
+      ]
+    },
+    "tsc-clock": {
+      "name": "tsc-clock",
+      "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/x64-tsc-clock",
+      "binary_sha256": "c9157d7bfbea45ccde325cba1f5bfd709ec2796a20bfc3334af5584785dce45f",
+      "required_markers": [
+        "TSC clock reference: deterministic partition/wrap and precise provider controls PASS",
+        "TSC clock native: deterministic partition/wrap and precise provider controls PASS"
+      ],
+      "cpu_flags": [
+        "-DSKR_DIAGNOSTIC_TRACK_OS_XMM",
+        "-DSKR_DIAGNOSTIC_X87_SOFTFLOAT",
+        "-DSKR_DIAGNOSTIC_SSE_SOFTFLOAT",
+        "-DSKR_DIAGNOSTIC_SSE_UNMASKED",
+        "-DSKR_DIAGNOSTIC_PROBE_AMD64_V1"
+      ],
+      "numeric_libraries": [
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/libskrillex-x87-softfloat.a",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/libskrillex-softfloat.a"
+      ]
+    },
+    "replay-host-clock": {
+      "name": "replay-host-clock",
+      "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/replay-host-clock",
+      "binary_sha256": "04031c9c948046b0aac2e30d3a50b44b4ba07942b3cc2ae042442aa14ff70443",
+      "required_markers": [
+        "Host monotonic replay reference: 5 guest HLT/provider controls PASS",
+        "Host monotonic replay native: 5 guest HLT/provider controls PASS",
+        "Host monotonic replay: coherent clocks, TSC offset, bounded HLT, exact retirement, explicit failures: PASS"
+      ],
+      "cpu_flags": [
+        "-DSKR_DIAGNOSTIC_TRACK_OS_XMM",
+        "-DSKR_DIAGNOSTIC_X87_SOFTFLOAT",
+        "-DSKR_DIAGNOSTIC_SSE_SOFTFLOAT",
+        "-DSKR_DIAGNOSTIC_SSE_UNMASKED",
+        "-DSKR_DIAGNOSTIC_PROBE_AMD64_V1"
+      ],
+      "numeric_libraries": [
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/libskrillex-x87-softfloat.a",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/libskrillex-softfloat.a"
+      ]
+    },
+    "fault-report": {
+      "name": "fault-report",
+      "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/linux-replay-fault-report",
+      "binary_sha256": "2a550a94a08e8f2ab2b1c67f908c4aa991568f0bc44745737e022d1137b123b8",
+      "required_markers": [
+        "Captured replay fault state, independent delivery record and status filtering: PASS"
+      ],
+      "cpu_flags": [
+        "-DSKR_DIAGNOSTIC_TRACK_OS_XMM",
+        "-DSKR_DIAGNOSTIC_X87_SOFTFLOAT",
+        "-DSKR_DIAGNOSTIC_SSE_SOFTFLOAT",
+        "-DSKR_DIAGNOSTIC_SSE_UNMASKED",
+        "-DSKR_DIAGNOSTIC_PROBE_AMD64_V1"
+      ],
+      "numeric_libraries": [
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/libskrillex-x87-softfloat.a",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/libskrillex-softfloat.a"
+      ]
+    },
+    "code-fingerprint": {
+      "name": "code-fingerprint",
+      "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/linux-replay-code-fingerprint",
+      "binary_sha256": "0b60d6df90b7edc207106512886de88e796fc649caafec0f66490208f0263546",
+      "required_markers": [
+        "Code fingerprint: original ELF bytes, bounded executable window, no MMIO/A-D/state changes PASS"
+      ],
+      "cpu_flags": [
+        "-DSKR_DIAGNOSTIC_TRACK_OS_XMM",
+        "-DSKR_DIAGNOSTIC_X87_SOFTFLOAT",
+        "-DSKR_DIAGNOSTIC_SSE_SOFTFLOAT",
+        "-DSKR_DIAGNOSTIC_SSE_UNMASKED",
+        "-DSKR_DIAGNOSTIC_PROBE_AMD64_V1"
+      ],
+      "numeric_libraries": [
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/libskrillex-x87-softfloat.a",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/libskrillex-softfloat.a"
+      ]
+    },
+    "host-clock-cli": {
+      "name": "host-clock-cli",
+      "runner_mode": "native",
+      "fixture_binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/linux-replay-host-clock-test",
+      "fixture_binary_sha256": "9d1026ce6b7a1369d2b6ebcf75740b368f02556c8af15866575234d785ddc394",
+      "runtime_binary_sha256": "4c65312c115d0bdb65d4b6386d306d445dd9a66af54786e7682488037737476d",
+      "required_markers": [
+        "Host monotonic CLI: opt-in/default, real guest I/O, bounded HLT, EINTR, timestamp/wait failures: PASS",
+        "Host monotonic CLI runner mode=native: PASS"
+      ]
+    },
+    "integrated-final-fault": {
+      "name": "integrated-final-fault",
+      "runner_mode": "native",
+      "ram_mib": [
+        64,
+        1536
+      ],
+      "host_seed_enabled": true,
+      "explicit_diagnostics": [
+        false,
+        true
+      ],
+      "runtime_binary_sha256": "4c65312c115d0bdb65d4b6386d306d445dd9a66af54786e7682488037737476d",
+      "fault_record_prefixes": [
+        "fault-cpu ",
+        "fault-controls ",
+        "fault-access ",
+        "fault-tables ",
+        "fault-raw-last-interrupt ",
+        "fault-final-slice "
+      ]
+    }
+  },
+  "actual_compilation_flags": {
+    "build-experimental-pf-continuation": {
+      "full_profile": true,
+      "two_way": false,
+      "assertions_enabled": true,
+      "argument_count": 39,
+      "argv_sha256": "b829a54c59f1f665c6e2c42a6b4d8af6e481b1a89583212d241a5e6ebe6a792c"
+    },
+    "build-experimental-sse-address": {
+      "full_profile": true,
+      "two_way": false,
+      "assertions_enabled": true,
+      "argument_count": 44,
+      "argv_sha256": "4f09ede17832c9d067e5bf6f5da8b50f620aac41e14ce465c620445c925a3681"
+    },
+    "build-experimental-tsc-clock": {
+      "full_profile": true,
+      "two_way": false,
+      "assertions_enabled": true,
+      "argument_count": 39,
+      "argv_sha256": "c3390941a2152fd152a90a056900a9c18c5818320d3151efb5be373a1bb473bb"
+    },
+    "build-experimental-replay-host-clock": {
+      "full_profile": true,
+      "two_way": false,
+      "assertions_enabled": true,
+      "argument_count": 56,
+      "argv_sha256": "a4810f5207e715da83731bdff96ac57ecd4df524ad91f97c34c3603150b38312"
+    },
+    "build-experimental-fault-report": {
+      "full_profile": true,
+      "two_way": false,
+      "assertions_enabled": true,
+      "argument_count": 25,
+      "argv_sha256": "3a5f2dc77f114cab110c1d4d7dc041c5503d1404b0d12d8d804dfe2c47dee732"
+    },
+    "build-experimental-code-fingerprint": {
+      "full_profile": true,
+      "two_way": false,
+      "assertions_enabled": true,
+      "argument_count": 27,
+      "argv_sha256": "0d3e02e8e9b09fe7a4d92b1822e998c76c84544e379e99bb44574d6d418274a1"
+    },
+    "build-experimental-host-clock-cli": {
+      "full_profile": true,
+      "two_way": false,
+      "assertions_enabled": true,
+      "argument_count": 59,
+      "argv_sha256": "b1e8d5b0e5e67a0f7a2c528765042903e46825b91cf54507b029a8c4ac3422d1"
+    },
+    "build-integrated-runtime": {
+      "full_profile": true,
+      "two_way": true,
+      "assertions_enabled": false,
+      "argument_count": 127,
+      "argv_sha256": "1870f9bae38c449266f6e46f40394f4188e93219afba5578fa205b73dcc34ff7"
+    },
+    "build-experimental-msr-gp": {
+      "full_profile": true,
+      "two_way": false,
+      "assertions_enabled": true,
+      "argument_count": 39,
+      "argv_sha256": "c9a5944356a5ef7faf24c02a23548dce7b72778d50ef53813ea80d1b10710231"
+    },
+    "build-experimental-sse-reciprocal": {
+      "full_profile": true,
+      "two_way": false,
+      "assertions_enabled": true,
+      "argument_count": 45,
+      "argv_sha256": "95182442f87a2a77e7314667e25a80169617ab4f472ffe400c19067a0d29dd3e"
+    }
+  },
+  "numerical_libraries": [
+    {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/libskrillex-x87-softfloat.a",
+      "bytes": 141484,
+      "sha256": "a88232293b49d520c67c84e78f583df80e2e7bbb437e61b50f169798e00bb4b1"
+    },
+    {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/libskrillex-softfloat.a",
+      "bytes": 85230,
+      "sha256": "05d596ce35c22ba9f7d98feb802e6f8e11c29666e31598bd09341e8d259a4433"
+    }
+  ],
+  "standalone_pf_control": {
+    "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/make/aarch64/x64-pf-continuation",
+    "bytes": 992336,
+    "sha256": "18fa595cb78b014183ad7f7c635a12f7f2ef60bd5a9b541a9aa8172b65ce0a35",
+    "static": true,
+    "elf_type": 2,
+    "elf_machine": 183,
+    "load_segments": [
+      {
+        "flags": 5,
+        "offset": 0,
+        "vaddr": 4194304,
+        "filesz": 791132,
+        "memsz": 791132,
+        "alignment": 65536
+      },
+      {
+        "flags": 6,
+        "offset": 835976,
+        "vaddr": 5095816,
+        "filesz": 22332,
+        "memsz": 44064,
+        "alignment": 65536
+      }
+    ],
+    "load_page_bytes": 839680,
+    "image_virtual_span_bytes": 946176,
+    "file_page_bytes": 995328,
+    "source_commit": "7ab2dba946c5c89ef3e161faefe6e0fb8d29e134",
+    "source_tree": "e1fb77286f669dc231e791ead0aaff059b0da1b8",
+    "full_profile": [
+      "-DSKR_DIAGNOSTIC_TRACK_OS_XMM",
+      "-DSKR_DIAGNOSTIC_X87_SOFTFLOAT",
+      "-DSKR_DIAGNOSTIC_SSE_SOFTFLOAT",
+      "-DSKR_DIAGNOSTIC_SSE_UNMASKED",
+      "-DSKR_DIAGNOSTIC_PROBE_AMD64_V1"
+    ],
+    "required_markers": [
+      "Page-fault continuation reference: recovery and precise retry guards PASS",
+      "Page-fault continuation native: recovery and precise retry guards PASS"
+    ],
+    "physical_execution": false
+  },
+  "source_pair": {
+    "skrillex_commit": "7ab2dba946c5c89ef3e161faefe6e0fb8d29e134",
+    "skrillex_tree": "e1fb77286f669dc231e791ead0aaff059b0da1b8",
+    "builder_commit": "668d9dead2fadbdea3a206fd9b15a5b18c15f70d",
+    "builder_tree": "78221d3dd9846ef51dbfda049d25bc91a2a15d58",
+    "builder_sha256": "6ae5f2ff0acf353bd5a5b9d9f2d447c9776997d0fae802a125645e83821077be"
+  },
+  "gzip_crc_verified": true,
+  "uncompressed_tar_bytes": 9113600,
+  "uncompressed_tar_sha256": "75a19ea66496c951b5748e26bc24cef9e5b5d2657319b60829cfafc994cd66c1",
+  "cache_observer_flag_supplied": false,
+  "wrapper_posix_modes": {
+    "runtime": "0o777",
+    "fixture": "0o777"
+  },
+  "auditor_sha256": "e6df182281c8020cd8cd88ba279afe6d960d06d5af10486045ad838e228fff20",
+  "auditor_file": "audit-v3.py"
+}

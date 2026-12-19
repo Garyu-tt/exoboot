@@ -1,0 +1,1 @@
+printf '__NCM_HTTPD_CAP__\n'; /p0/busybox httpd --help; printf '__NCM_HTTPD_CAP_END__\n'

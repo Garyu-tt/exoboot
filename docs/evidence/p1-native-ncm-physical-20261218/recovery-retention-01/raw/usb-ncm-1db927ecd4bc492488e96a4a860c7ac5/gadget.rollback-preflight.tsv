@@ -1,0 +1,28 @@
+file	bDeviceClass	15	307865660a
+file	bDeviceProtocol	15	307830310a
+file	bDeviceSubClass	15	307830320a
+file	bMaxPacketSize0	15	307834300a
+file	bcdDevice	15	3078303030320a
+file	bcdUSB	15	3078303231300a
+dir	configs	15:9913
+dir	configs/c.2	15:9920
+file	configs/c.2/MaxPower	15	3530300a
+link	configs/c.2/acm.GS0	15:1358	../../../../usb_gadget/exoboot-p0/functions/acm.GS0
+file	configs/c.2/bmAttributes	15	307838300a
+dir	configs/c.2/strings	15:9921
+dir	configs/c.2/strings/0x409	15:9926
+file	configs/c.2/strings/0x409/configuration	15	41434d0a
+dir	functions	15:9912
+dir	functions/acm.GS0	15:9923
+file	functions/acm.GS0/port_num	15	300a
+file	idProduct	15	3078373032300a
+file	idVendor	15	3078303935350a
+dir	os_desc	15:9915
+file	os_desc/b_vendor_code	15	30
+file	os_desc/qw_sign	15	0000000000000000000000000000
+file	os_desc/use	15	30
+dir	strings	15:9914
+dir	strings/0x409	15:3250
+file	strings/0x409/manufacturer	15	45786f626f6f740a
+file	strings/0x409/product	15	45786f626f6f742050302052414d20686f73740a
+file	strings/0x409/serialnumber	15	4e58562d32383839464533452d3246464130450a

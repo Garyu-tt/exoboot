@@ -1,0 +1,39 @@
+{
+  "schema": "first-full-stock-running-prefix-v1",
+  "captured_utc": "2026-12-18T08:34:47Z",
+  "run_directory": "/srv/mirbi/memory/projects/p1-a6a743/stock-desktop-hosted-01/run-01",
+  "completed": false,
+  "files": [
+    {
+      "path": "started.json",
+      "prefix_bytes": 3341,
+      "sha256": "077accdb5100f5bd1bdc5e016c05223d1fb9c605ba91cdc2ef3c3cff807c72ad"
+    },
+    {
+      "path": "runner-identity.json",
+      "prefix_bytes": 161,
+      "sha256": "fb46b3bac8c10d7c97f308f2a54be05c3797af31f18516c15e4c637018f093af"
+    },
+    {
+      "path": "runner.argv.nul",
+      "prefix_bytes": 806,
+      "sha256": "fe12f1c26139df4101d0d0c5b7613f8a3f9d4ea9ce989d3bf1a16d761654537d"
+    },
+    {
+      "path": "runner.maps.initial",
+      "prefix_bytes": 3522,
+      "sha256": "37c59920ecde658dc52378c9b8eede42c43d5462fba84804383a07bd8a38ab0d"
+    },
+    {
+      "path": "serial.log",
+      "prefix_bytes": 2989,
+      "sha256": "6e8340b371ffc57870038055b167dd2d46a068f34ef63f670669a8f12094e000"
+    },
+    {
+      "path": "runner.log",
+      "prefix_bytes": 4420,
+      "sha256": "d56843ec038e5ba6e530ef8686b0edd6f40d7ecf1a7cfda07f3a28aa42e3f90b"
+    }
+  ],
+  "note": "Captured file prefixes from single running guest. Does not assert boot or KDE acceptance."
+}

@@ -1,0 +1,1 @@
+B=/p0/busybox; H=/run/p0/p1-proshka-s31-01/final-export-01; [ -f $H/root.cow.gz ] && [ ! -e $H/server-cow.pid ] && $B setsid $B sh -c 'B=/p0/busybox; H=/run/p0/p1-proshka-s31-01/final-export-01; echo $$ >$H/server-cow.pid; $B cat /proc/$$/stat >$H/server-cow.stat; exec $B timeout -k 5 120 $B httpd -f -p 172.31.0.2:26332 -h $H' </dev/null >$H/httpd-cow.log 2>&1 &

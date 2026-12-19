@@ -1,0 +1,56 @@
+{
+  "source": "Saved laptop evidence only; read via ReadAllBytes, no USB/COM/WSL/network action. Network archive bytes deduplicated against independently matching laptop length and digest.",
+  "device_id": "dev_whuCadpo5GPcDxNy",
+  "files": [
+    {
+      "path": "p1-ncm-wsl-proshka-01/acm-restored.json",
+      "bytes": 347,
+      "sha256": "b7f303e7b00a974b9d84030b4f43910b949346aee2f79036b9d216adec4622db"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-01/before.json",
+      "bytes": 1822,
+      "sha256": "917b04f7532ae68e81053f7623b3413011066fa367bf12aa7fa2ae5e68240142"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-01/bound.json",
+      "bytes": 2087,
+      "sha256": "f84ea52e49cd0637fb82e5ab8efafeba75104f90d091f1b5cb9841c3512597ff"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-01/commands.jsonl",
+      "bytes": 16230,
+      "sha256": "b8b705af91fc0f3b4bc899684e18898086c4e7253bb2f58713472316e7891935"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-01/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-01/plan.json",
+      "bytes": 1777,
+      "sha256": "6b583b95be9b847970cb27c759bc263b6f6093ddba713cd7537e9750b501b17c"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-01/restored.json",
+      "bytes": 1997,
+      "sha256": "eff9b9f67575a489e4724d20500af516937d9d715c504f094bf8274070deb5a5"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-01/single-use",
+      "bytes": 32,
+      "sha256": "c1f568ca14e46fd62d5b185483d1fae1750b6a535c37d30a127fe80cb81ef7c9"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-01/status.json",
+      "bytes": 212,
+      "sha256": "5ff14e68e83a6610fc6cb2ef4ced3946c7885789ef1165050a8230b33ecd63cb"
+    },
+    {
+      "path": "p1-ncm-wsl-proshka-01/supervisor.json",
+      "bytes": 76,
+      "sha256": "45fc72a2b4e34391fcf0b409af5998017743e60c9f051f2e375045028f144fab"
+    }
+  ]
+}

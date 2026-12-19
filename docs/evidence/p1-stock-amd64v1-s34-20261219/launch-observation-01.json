@@ -1,0 +1,26 @@
+{
+  "schema": "p1-s34-launch-observation-v1",
+  "observed_utc": "2026-12-18T23:36:43Z",
+  "start_utc": "2026-12-18T23:36:13Z",
+  "boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+  "supervisor_pid": 30715,
+  "runner_pid": 31202,
+  "runner_starttime": 8978916,
+  "raw_status": null,
+  "runtime_sha256": "4c65312c115d0bdb65d4b6386d306d445dd9a66af54786e7682488037737476d",
+  "launcher_sha256": "9f10bcbfba2a20988021ea5c466e804a3a2b7f707ccb27c360879b0f275a405a",
+  "source_commit": "7ab2dba946c5c89ef3e161faefe6e0fb8d29e134",
+  "launcher_source_commit": "4986de43018233ca804a35d74c0cd9b47ca7848a",
+  "first_progress": {
+    "retired": 40053075,
+    "calls": 4890,
+    "rip": "ffffffff83af4039",
+    "elapsed_ns": 27301778428,
+    "native_blocks": 14144388,
+    "cache_hits": 12939069,
+    "accounting_fault": 0
+  },
+  "capture_requested": true,
+  "guest_userspace_qualified": false,
+  "kde_qualified": false
+}

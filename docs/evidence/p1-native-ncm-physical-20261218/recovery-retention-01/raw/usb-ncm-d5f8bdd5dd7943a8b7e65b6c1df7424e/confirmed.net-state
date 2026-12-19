@@ -1,0 +1,14 @@
+ifindex
+8
+address
+02:31:12:18:00:02
+operstate
+down
+carrier
+cat: read error: Invalid argument
+flags
+0x1002
+statistics/rx_packets
+0
+statistics/tx_packets
+0

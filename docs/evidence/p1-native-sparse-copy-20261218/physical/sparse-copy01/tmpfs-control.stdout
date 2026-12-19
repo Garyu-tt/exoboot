@@ -1,0 +1,7 @@
+c4bd47a113dde4c67f6bc4a9256bb283a5ac447b925728ff0a18f0545c6baecb  /run/p0/p1-a6a743/sparse-copy01/tmpfs02/output.raw
+/run/p0/p1-a6a743/sparse-copy01/tmpfs02/output.raw size=1114136 blocks=128
+  File: "/run/p0/p1-a6a743/sparse-copy01/tmpfs02"
+    ID: 0        Namelen: 255     Type: tmpfs
+Block size: 4096      
+Blocks: Total: 2048       Free: 2032       Available: 2032
+Inodes: Total: 510951     Free: 510949

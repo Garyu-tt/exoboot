@@ -1,0 +1,9 @@
+{
+  "schema": "p1-s31-final-receiver-v1",
+  "started_utc": "2026-12-18T17:36:22.329725+00:00",
+  "finished_utc": "2026-12-18T17:36:22.384846+00:00",
+  "bytes": 866786,
+  "sha256": "7ca30673f3d60e1773d30c61cc84b40814c7fd41c238520ab25f54e083e047c7",
+  "source": "http://172.31.0.2:26331/snapshot.tgz",
+  "result": "EXACT_ARCHIVE_EXPORTED"
+}

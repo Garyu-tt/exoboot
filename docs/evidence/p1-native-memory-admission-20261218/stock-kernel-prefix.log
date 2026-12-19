@@ -1,0 +1,5 @@
+extended-boot-budget retired-limit=8000000000 call-limit=1100000 requested=8000000000 max-calls=1100000
+native-kernel-zstd library=1.5.7 bzimage-bytes=15128968 bzimage-sha256=fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be
+native-kernel-zstd payload-offset=21196 payload-bytes=14891027 payload-sha256=2796fd00258cb50d4c5c29dcec6d74f5a856fa76e81be9bbfef51d182e3fc350 frame-bytes=14891023 trailer-bytes=4
+native-kernel-zstd elf-bytes=66692624 elf-sha256=f883f62f6ac4bc06f4e295f74f16fccf10eece84c249aee772b4297a70ddf390 fixed-base=0000000001000000 entry=0000000001000090 loads=4
+profile=16 ram-mib=1536 kernel=15128968 initrd=19657493

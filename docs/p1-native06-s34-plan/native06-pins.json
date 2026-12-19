@@ -1,0 +1,94 @@
+{
+  "schema": "p1-s34-native06-runtime-pins-v1",
+  "runtime": "native06",
+  "candidate_base": "ee27ef0",
+  "pins": {
+    "RUNTIME_SHA": "4c65312c115d0bdb65d4b6386d306d445dd9a66af54786e7682488037737476d",
+    "MANIFEST_SHA": "9bd016b62b760df8e7e7a035e48e91888d6c933617f0c26070929844c80d1437",
+    "SUMS_SHA": "6b5f7cff9587d20fe76fdc5e2c52cc5e79652cd899431445c146330424b1a098",
+    "TRANSFER_ALLOCATION_BYTES": "20217856"
+  },
+  "source_pair": {
+    "skrillex_commit": "7ab2dba946c5c89ef3e161faefe6e0fb8d29e134",
+    "skrillex_tree": "e1fb77286f669dc231e791ead0aaff059b0da1b8",
+    "builder_commit": "668d9dead2fadbdea3a206fd9b15a5b18c15f70d",
+    "builder_tree": "78221d3dd9846ef51dbfda049d25bc91a2a15d58",
+    "builder_sha256": "6ae5f2ff0acf353bd5a5b9d9f2d447c9776997d0fae802a125645e83821077be"
+  },
+  "build_audit": {
+    "local_path": "/workspace/scratch/bbd0941aa1fa/runtime-build-06/artifact-audit.json",
+    "laptop_path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/artifact-audit.json",
+    "bytes": 25648,
+    "sha256": "d6d50330738ef1524d5f0e0e5279e55698175487c2dfe755cd53bf2a8fc1ca1c",
+    "auditor_sha256": "e6df182281c8020cd8cd88ba279afe6d960d06d5af10486045ad838e228fff20",
+    "verified": true,
+    "command_count": 97,
+    "scope": "Build owner audit-v3; no rebuild or archive extraction in this lane"
+  },
+  "archive": {
+    "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06/build-01/integrated-runtime-arm64-addon.tar.gz",
+    "bytes": 6874606,
+    "sha256": "a562a712c5224cc54b87841f3d35ceedd85c5fae0179f0a1a31dbb24248af88c",
+    "regular_files": 25,
+    "internal_symlinks": 4,
+    "extraction_destination": "/run/p0/p1-stock-amd64v1-s34-01/runtime",
+    "tar_member_prefix": "bin/... directly; no enclosing package directory"
+  },
+  "pinned_file_sizes": {
+    "bin/linux_direct16": 602536,
+    "MANIFEST.json": 225971,
+    "SHA256SUMS": 2129
+  },
+  "transfer_allocation": {
+    "page_bytes": 4096,
+    "archive": 6877184,
+    "runtime_regular": 9146368,
+    "control_work_allowance": 4194304,
+    "limit": 33554432,
+    "extra_build_inputs": 0,
+    "total": 20217856,
+    "within_limit": true,
+    "margin_bytes": 13336576
+  },
+  "physical_pf_control": {
+    "receipt": "docs/p1-native06-physical-control/physical-evidence-01.json",
+    "receipt_commit": "7913a93",
+    "receipt_sha256": "b72ca9fd06bc6663b2e78a49e6319408be74e2c515293740e377dc918beba4f2",
+    "end_utc": "2026-12-18T23:23:19Z",
+    "raw_status": 0,
+    "binary_sha256": "18fa595cb78b014183ad7f7c635a12f7f2ef60bd5a9b541a9aa8172b65ce0a35",
+    "archive_bytes": 445026,
+    "archive_sha256": "771d803a4230fc45fdc9417808f095d94c0a9061c29297784048e0acc6edefa1",
+    "required_markers": [
+      "Page-fault continuation reference: recovery and precise retry guards PASS",
+      "Page-fault continuation native: recovery and precise retry guards PASS"
+    ],
+    "physical_cpu_pass": true,
+    "guest_boot_qualified": false,
+    "kde_qualified": false
+  },
+  "pin_delta_only": true,
+  "offline_controls": {
+    "receipt": "docs/p1-native06-s34-plan/offline-controls.json",
+    "sha256": "b638f5d4a98428d1f7d4254b9e2ca7cbc6b284b270d2544ad7aafebedc0462f8",
+    "passed": 38,
+    "launcher_sha256": "9f10bcbfba2a20988021ea5c466e804a3a2b7f707ccb27c360879b0f275a405a",
+    "test_sha256": "3ecbdc7647c7abcbe08dab59d73f9b329bacd5e80110ee6233e821ad943f2e34",
+    "launch_modes_executed": [
+      "plan"
+    ]
+  },
+  "clock_mode": "retired",
+  "wall_seconds": 14400,
+  "retired_limit": 8000000000,
+  "call_limit": 1100000,
+  "memory_caps_changed": false,
+  "fresh_cow_mib": 128,
+  "capture_reserve_mib": 8,
+  "capture_triggered": false,
+  "physical_execution_in_this_lane": false,
+  "physical_prestage_admission_still_required": true,
+  "physical_offload_credit_bytes": 0,
+  "stock_userspace_qualified": false,
+  "kde_qualified": false
+}

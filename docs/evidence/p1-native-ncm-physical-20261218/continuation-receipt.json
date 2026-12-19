@@ -1,0 +1,90 @@
+{
+  "checkpoint_utc": "2026-12-18T15:15:57.497473+00:00",
+  "source": "Retained immutable USBIP attempt03, failed attempts01/02, closed serial logs and coordinator messages explicitly labelled",
+  "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+  "exoboot": {
+    "ncm_local_integration": "541d1e1",
+    "ncm_remote_commit": "c703e038a13bc08d3b1ed602b028b7635163dc88",
+    "ncm_tree": "aaa4c92022653512ea9846e7fce0d7e29572671f",
+    "memory_gate_local_integration": "ca1a382"
+  },
+  "skrillex": {
+    "published_commit": "ca50e42cce43be5c353cd2c5b7d26c8f42e0abfc",
+    "local_commit": "1dc6acf859f45975dc6e5e7205c22db920eedcbb",
+    "tree": "bc814da3ccf892b46fa3b0ec1f425bf96f076f81",
+    "native_build_source": "0b1b649646da9191bdf2c2de7f8fe2d292a6abc6",
+    "native_binary_acceptance": "Complete ARM64 build/components qualified; physical preflight and S31 not yet accepted",
+    "native_binary_bytes": 523488,
+    "native_binary_sha256": "aaea0e278d9a0051f34393722477a5fe429474f16373927cddeb060a650786c7",
+    "native_addon_sha256": "04701500a199ebd7a7f7ff798f54b968b1b6bde1bc69fc87b1905cda5d19e465",
+    "native_qualification_text_records_verified": 196
+  },
+  "native_ncm": {
+    "legacy_recovery": "verified-acm-only",
+    "fresh_guard": "retained",
+    "direct_windows_ip": "failed, Wrong NDP SIGN"
+  },
+  "usbip": {
+    "attempt01": "attach refused: WSL distribution stopped; USB and ACM restored",
+    "attempt02": "traffic observed; empty acceptance rejected; USB and ACM restored",
+    "attempt03": "retained",
+    "attempt03_nonce": "711267fac0fe43958a09317ec03d96b6",
+    "owned_guid": "813efda7-1d4f-4553-be2f-cebc95024105",
+    "acceptance_sha256": "7f0f43dfdb790fad8c74ce3ff67e26ac697ba651bb360cf7e32e4877004027bf",
+    "serial_proof_sha256": "372502373541f3887b61b5e4c8dcd78a45fb61e0d37e90a9d510eeea2a102de5",
+    "network_bytes": 59283,
+    "network_sha256": "c55751e20d4328b0555efb19f3640ebf3e27c4fc0f64cf03d2dfdae00d4a87ab",
+    "switch_to_wsl_ping": "3/3 replies directly recorded in serial-proof.bin",
+    "wsl_to_switch_ping": "3/3 replies per coordinator; terminal stdout absent from immutable guard packet",
+    "sole_capture_at_checkpoint": {
+      "session": "11-ncm-wsl",
+      "windows_pid": 12000,
+      "port": "/dev/ttyACM0",
+      "scope": "coordinator observation; reverify live identity before any later operation"
+    }
+  },
+  "independent_review": {
+    "usbip_mock_controls": 6,
+    "acm_mock_controls": 5,
+    "acceptance_mock_controls": 25,
+    "stored_artifact_hashes_verified": 93,
+    "native_ncm_seal_entries_verified": 34,
+    "reviewer_hardware_actions": 0
+  },
+  "s31": {
+    "guest_launch_accepted": false,
+    "stock_input_transfer_accepted": false,
+    "status": "Complete ARM64 runtime built; preparing delivery and target preflight. Later physical receipts supersede this checkpoint",
+    "original_disk_bytes": 3221225472,
+    "original_disk_sha256": "32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202",
+    "compressed_base_bytes": 682305938,
+    "compressed_base_sha256": "91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f",
+    "guest_mib": 1536,
+    "cow_cap_mib": 256,
+    "fresh_memory_gate_required": true,
+    "kde_accepted": false,
+    "accelerated_guest_rendering_accepted": false
+  },
+  "production_helpers": [
+    {
+      "path": "tools/p1/guarded_usbipd_transport.py",
+      "bytes": 16055,
+      "sha256": "3b935a7b7ab7bb106616d48d1d70ff26ef9461b2c7a05140f92fbad7a21c1491"
+    },
+    {
+      "path": "tools/p1/serial_capture_guarded.py",
+      "bytes": 5979,
+      "sha256": "ef420c50a3ab976d079f577e66008a8dc9d5e8a9e34c59fcfe6ff9a9b08b4316"
+    },
+    {
+      "path": "tools/p1/accept_usbipd_transport.py",
+      "bytes": 3530,
+      "sha256": "3195dfa20b4b4018cc7d25702f9f6bc211de267c546399edcc4d4a486735bb67"
+    },
+    {
+      "path": "tools/p1/native-memory-admission.awk",
+      "bytes": 4628,
+      "sha256": "c297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1a449"
+    }
+  ]
+}

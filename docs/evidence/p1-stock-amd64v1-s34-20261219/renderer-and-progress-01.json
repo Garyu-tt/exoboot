@@ -1,0 +1,31 @@
+{
+  "schema": "p1-s34-renderer-and-progress-observation-v1",
+  "physical": true,
+  "source_url": "http://172.31.0.2:26380/runner.log",
+  "runner_pid": 31202,
+  "runner_starttime": 8978916,
+  "positive_range_supported": true,
+  "suffix_range_supported": false,
+  "observations": [
+    {
+      "status": 206,
+      "length": "8192",
+      "range": "bytes 77407-85598/85599",
+      "bytes": 8192,
+      "lines": [
+        "progress retired=172245455 calls=21030 rip=ffffffff821f1d3a",
+        "runtime-stats final=0 mode=native elapsed-ns=190259716490 clock-valid=1 retired=172245455 calls=21030 rip=ffffffff821f1d3a results=21030 native-blocks=79921638 cache-hits=61492140 counter-overflow=0 status=6 accounting-fault=0"
+      ]
+    },
+    {
+      "head_range_status": 206,
+      "markers": [
+        "native-presenter open native=720x1280 guest=1280x720 rotation=90 vendor=NVIDIA Corporation renderer=NVIDIA Tegra X1 (rev B) (nvgpu)/integrated cpu_upload=0 readback=0",
+        "native-presenter capture=configured trigger=SIGUSR2 pid=31202 rgba_bytes=3686400 physical_panel_observed=false performance_measurement=false"
+      ]
+    }
+  ],
+  "guest_userspace_qualified": false,
+  "kde_qualified": false,
+  "physical_panel_observed": false
+}

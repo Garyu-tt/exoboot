@@ -1,0 +1,82 @@
+{
+  "schema": "p1-native-presenter-integration-seal-v1",
+  "exoboot_commit": "95382e157d1f5c5607501b30267266dea7004e31",
+  "exoboot_tree": "efaaef5214be3494ed54c34ef8f67ed37285e6ad",
+  "clean_source_at_export": true,
+  "archive_bytes": 9918,
+  "archive_sha256": "ecc0cd8c3ab579cfa65dfd3662200240663d98b6c9986d03b28bf6fa5d24f153",
+  "checked_without_exporter_reader": true,
+  "files": [
+    {
+      "path": "tools/p1/native-output-device.c",
+      "bytes": 1732,
+      "sha256": "31755704c2a19267a3049e17520bdf5644f0e7b5c7748244c8149cfd003c216e",
+      "git_blob": "c47f49923d767c6a0d048b66d9f10040a017c561",
+      "matches_immutable_git": true
+    },
+    {
+      "path": "tools/p1/native-output-device.h",
+      "bytes": 774,
+      "sha256": "e94b4d981a91c8d152c5084edf4c6a165b8c5c72736ddea5f47193d6c69a5726",
+      "git_blob": "0bf1e98d59cd2b3387f9c6e462b5dcbbc0dbcdb5",
+      "matches_immutable_git": true
+    },
+    {
+      "path": "tools/p1/native-presenter-geometry.c",
+      "bytes": 2285,
+      "sha256": "c321a904f7df5f2b483acf6aed464e7f043bbf28efc23b783356446313c29976",
+      "git_blob": "f1fb94b088b1012f71382920cec8a28263377d96",
+      "matches_immutable_git": true
+    },
+    {
+      "path": "tools/p1/native-presenter-geometry.h",
+      "bytes": 1150,
+      "sha256": "170c9de19520762958f5b1ace081dd05a7d4aadd69aa959294be47eaf7ff6df2",
+      "git_blob": "2087357f18ad9722ce3b50abcbbd21634b6cd94e",
+      "matches_immutable_git": true
+    },
+    {
+      "path": "tools/p1/native-virgl-presenter.c",
+      "bytes": 21286,
+      "sha256": "522cfdcf70b4490c26b2389653ad9d3b9501d5cec09a2dcdf1d0967fbf035398",
+      "git_blob": "1765a83ae52b837e62f08d25804bc367505e78d5",
+      "matches_immutable_git": true
+    },
+    {
+      "path": "tools/p1/native-virgl-presenter.h",
+      "bytes": 1634,
+      "sha256": "a36aa2b10924fe6f28cafb82479796f8c90cc12267d6b6b455683497481ba43a",
+      "git_blob": "e010be869031c45568cbe1d0f3b4a96a1c2ac050",
+      "matches_immutable_git": true
+    },
+    {
+      "path": "tools/p1/replay-native-output.c",
+      "bytes": 920,
+      "sha256": "8793fa3036e797af10af5f89437ac5ec906c2e65643899721aa137c82233a897",
+      "git_blob": "b4dc5e7a1350f8d80b6dea9a91aeee332f7ec8a9",
+      "matches_immutable_git": true
+    }
+  ],
+  "reused_files_exact": [
+    "tools/p1/native_source_archive.py",
+    "tools/p1/export_integrated_native_sources.py",
+    "tests/native_source_archive.py",
+    "tools/p1/native-virgl-presenter.c",
+    "tools/p1/native-virgl-presenter.h",
+    "tests/native_presenter_counters.c",
+    "tests/native_presenter_counters.py"
+  ],
+  "builder_sha256": "c94b28d7df1176054dcd2bf5c63f12a2d50b198ee415b06cbe58fd279df930c2",
+  "helper_sha256": "54185802ea7cb699ef1e7b36f3ff4956eb1fd4f201169d537011ad6afa2dea8a",
+  "controls": {
+    "counter_commands": 7,
+    "optimized": true,
+    "asan_ubsan": true,
+    "old_missing_classification_reproduced": true,
+    "archive_cases": 34,
+    "cli_defaults_unchanged": true
+  },
+  "arm64_runtime_build": false,
+  "whole_guest_boot": false,
+  "physical_execution": false
+}

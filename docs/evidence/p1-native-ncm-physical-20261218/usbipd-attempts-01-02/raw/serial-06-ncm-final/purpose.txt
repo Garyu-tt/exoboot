@@ -1,0 +1,1 @@
+Fresh NCM transaction; same capture, start only after sole owner05 exits.

@@ -1,0 +1,10 @@
+{
+  "source": "/srv/mirbi/memory/projects/p1-a6a743/ubuntu-desktop-session-disk-01/ubuntu-desktop.ext4",
+  "bytes": 3221225472,
+  "sha256": "32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202",
+  "source_allocated_bytes": 1946906624,
+  "nonzero_64k_blocks_rounded_to_pages": 1880293376,
+  "nonzero_4k_pages": 1879728128,
+  "elapsed_seconds": 18.307960018981248,
+  "scope": "Read-only count estimates sparse-copy data page occupancy; excludes tmpfs metadata and guest memory; not a physical stock image copy"
+}

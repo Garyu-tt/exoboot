@@ -1,0 +1,100 @@
+{
+  "schema": "p1-usbipd-independent-review-v1",
+  "source_sha256": "2ac883d96b00a51ceb7c9b945a1d031721881cb35a058d73babafdd229f98b0b",
+  "physical_usb_exercised": false,
+  "subprocesses_invoked": false,
+  "cases": [
+    {
+      "case": "owned-guid-fallback-with-null-busid",
+      "passed": true,
+      "error": null,
+      "commands": [
+        [
+          "unbind",
+          "--guid",
+          "55f2482e-cbbf-4e16-a1f1-5d29957a57ac"
+        ]
+      ]
+    },
+    {
+      "case": "late-state-result-refuses-retention-after-ttl",
+      "passed": true,
+      "elapsed": 601.0,
+      "status": {
+        "phase": "restored",
+        "utc": "2026-12-18T15:03:08.051085+00:00",
+        "pid": 2,
+        "nonce": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "deadline_seconds": 600,
+        "owned_guid": "55f2482e-cbbf-4e16-a1f1-5d29957a57ac",
+        "error": "Acceptance arrived after monotonic deadline"
+      },
+      "commands": [
+        [
+          "bind",
+          "--busid",
+          "1-3",
+          "--force"
+        ],
+        [
+          "attach",
+          "--wsl",
+          "Ubuntu",
+          "--busid",
+          "1-3"
+        ],
+        [
+          "unbind",
+          "--guid",
+          "55f2482e-cbbf-4e16-a1f1-5d29957a57ac"
+        ]
+      ]
+    },
+    {
+      "case": "prebind-failure-invokes-new-capture-recovery",
+      "passed": true,
+      "status": {
+        "phase": "restored",
+        "utc": "2026-12-18T15:03:08.051555+00:00",
+        "pid": 2,
+        "nonce": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "deadline_seconds": 600,
+        "error": "mock state query failed after capture stopped"
+      },
+      "commands": []
+    },
+    {
+      "case": "successful-bind-transient-state-failure-leaves-forced-device",
+      "recovery_gap_reproduced": true,
+      "status": {
+        "phase": "restore-failed",
+        "utc": "2026-12-18T15:03:08.052113+00:00",
+        "pid": 2,
+        "nonce": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "deadline_seconds": 600,
+        "error": "mock transient post-bind state failure",
+        "restore_error": "No proven ownership GUID; refuse to unbind another operation"
+      },
+      "commands": [
+        [
+          "bind",
+          "--busid",
+          "1-3",
+          "--force"
+        ]
+      ]
+    },
+    {
+      "case": "unknown-guid-is-never-adopted",
+      "passed": true,
+      "error": "No proven ownership GUID; refuse to unbind another operation",
+      "commands": []
+    },
+    {
+      "case": "changed-guid-refuses-mutation",
+      "passed": true,
+      "error": "Owned USBIP GUID changed; refuse unbind",
+      "commands": []
+    }
+  ]
+}

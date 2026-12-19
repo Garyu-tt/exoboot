@@ -1,0 +1,43 @@
+{
+  "owner_verified": true,
+  "owner": {
+    "pid": 27323,
+    "pgid": 27323,
+    "started_utc": "2026-12-18T23:57:42.849223+00:00",
+    "starttime": "3176399",
+    "boot_id": "099d7ab4-fe97-48db-b7f3-46d2128d2af7"
+  },
+  "state": "running",
+  "observations": 1,
+  "last_utc": "2026-12-18T23:57:42.953628+00:00",
+  "progress": "progress retired=736985369 calls=91736 rip=ffffffff821e20ff",
+  "stats": "runtime-stats final=0 mode=native elapsed-ns=1274623564202 clock-valid=1 retired=736985369 calls=91736 rip=ffffffff821e20ff results=91736 native-blocks=350820263 cache-hits=183089813 counter-overflow=0 status=6 accounting-fault=0",
+  "serial": [
+    "[   72.971784] virtio-mmio: Registering device virtio-mmio.1 at 0xf0002000-0xf00021ff, IRQ 7.",
+    "[   73.017622] virtio-mmio: Registering device virtio-mmio.2 at 0xf0003000-0xf00031ff, IRQ 9.",
+    "[   73.069594] virtio-mmio: Registering device virtio-mmio.3 at 0xf0004000-0xf0004fff, IRQ 10.",
+    "[   73.118548] virtio-mmio: Registering device virtio-mmio.4 at 0xf0005000-0xf0005fff, IRQ 11.",
+    "[   73.310335] platform rtc_cmos: registered platform RTC device (no PNP device found)",
+    "[   73.778742] Initialise system trusted keyrings",
+    "[   73.795542] Key type blacklist registered",
+    "[   73.830239] workingset: timestamp_bits=36 max_order=19 bucket_order=0",
+    "[   73.840667] zbud: loaded",
+    "[   74.274644] squashfs: version 4.0 (2009/01/31) Phillip Lougher"
+  ],
+  "faults": [],
+  "terminal": {
+    "raw_status": null,
+    "end_utc": null,
+    "both_observed": false
+  },
+  "output_root": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s34-stage-bbd0941-01/observation-loop-01",
+  "observer_sha256": "29a984aa6eb2d468c1f0662710ca9fe53e0eed07e6b8180e201288902ee88262",
+  "launcher_sha256": "32c384c56b839afb5009507734edf2906db58bf827b5e24d3b28cd0a25d2e61f",
+  "limits": {
+    "interval_seconds": 60,
+    "max_observations": 120,
+    "wall_seconds": 7200,
+    "child_timeout_seconds": 65
+  },
+  "guest_control": false
+}

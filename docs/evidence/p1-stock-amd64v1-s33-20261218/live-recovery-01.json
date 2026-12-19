@@ -1,0 +1,19 @@
+{
+  "observed_utc": "2026-12-18T22:11:45.699908+00:00",
+  "snapshot_dir": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s33-stage-bbd0941-01/observations/20261218T221145.699908Z",
+  "start": "2026-12-18T21:28:03Z",
+  "stats": [
+    "runtime-stats final=0 mode=native elapsed-ns=2612292522337 clock-valid=1 retired=1261666775 calls=159939 rip=ffffffff8142f4c5 results=159939 native-blocks=608476072 cache-hits=242281052 counter-overflow=0 status=6 accounting-fault=0"
+  ],
+  "frames": [],
+  "stop": [],
+  "serial_tail": [
+    "[  124.476334] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v3): 100437bb6de6e469b581e61cd66bce3ef4ed53af'",
+    "[  124.498432] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (Ubuntu Core 2019): c1d57b8f6b743f23ee41f4f7ee292f06eecadfb9'",
+    "[  128.042336] Key type .fscrypt registered",
+    "[  128.044866] Key type fscrypt-provisioning registered"
+  ],
+  "memory_tail": [
+    "84709.81\t20200\t8209942\t2460504\t515072\t235168\t258612\t1746324"
+  ]
+}

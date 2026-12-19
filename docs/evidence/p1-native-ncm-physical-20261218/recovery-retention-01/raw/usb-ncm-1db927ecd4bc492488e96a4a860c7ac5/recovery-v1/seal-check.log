@@ -1,0 +1,14 @@
+recovery.sh: OK
+expected.snapshot: OK
+link.inode: OK
+link.target: OK
+old.function.inode: OK
+old.interface: OK
+old.request.dev-mac: OK
+old.request.host-mac: OK
+old.request.sha: OK
+old.state: OK
+old.worker.end.uptime: OK
+old.worker.pid: OK
+old.worker.result-reason: OK
+old.worker.stat: OK

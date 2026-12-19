@@ -1,0 +1,1 @@
+B=/p0/busybox; D=/run/p0/p1-proshka-s31-01; printf '__S31_BASE_PROGRESS__\n'; $B stat -c '%s %b %Y' "$D/base/ubuntu-desktop.skrz.part"; [ ! -f "$D/base-transfer.raw-status" ] || $B cat "$D/base-transfer.raw-status" "$D/base-transfer.start" "$D/base-transfer.end"; $B cat /proc/meminfo | $B grep -E '^(MemFree|CmaFree):'; printf '__S31_BASE_PROGRESS_END__\n'

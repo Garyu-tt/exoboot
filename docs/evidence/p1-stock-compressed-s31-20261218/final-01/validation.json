@@ -1,0 +1,64 @@
+{
+  "schema": "p1-s31-final-verifier-controls-v1",
+  "scope": "local evidence verification only; no device access or saved command execution",
+  "verifier_sha256": "ea3f03ed87cbd840bbff7c890cfb900eea3d0f957e7d991d5d5667eac608fcce",
+  "control_script_sha256": "e7b387c50b7a2b89d9022729bca0bf60b95a2b19e92bdc4cdd56b3984a34dcb7",
+  "passed": true,
+  "cases": [
+    {
+      "case": "unmodified packet",
+      "returncode": 0,
+      "expected": "PASS",
+      "matched": true,
+      "stdout": "Physical S31 final evidence: PASS (123 sealed artifacts; 57 device checksums; 65 files + 1 archived FIFO + 5 directories; 18 sent-once receipts; 195 memory samples; exact decoded COW and 2 additional receipts; guest ISA panic and external host TERM kept separate)"
+    },
+    {
+      "case": "snapshot-byte-change",
+      "outer_manifest_refreshed": true,
+      "returncode": 1,
+      "expected_error": "size/hash mismatch",
+      "matched": true,
+      "stderr_last_line": "ValueError: size/hash mismatch: /tmp/s31-evidence-controls-7wmifcro/snapshot-byte-change/final-01/snapshot/sample-31/completion.json"
+    },
+    {
+      "case": "command-byte-change",
+      "outer_manifest_refreshed": true,
+      "returncode": 1,
+      "expected_error": "size/hash mismatch",
+      "matched": true,
+      "stderr_last_line": "ValueError: size/hash mismatch: /tmp/s31-evidence-controls-7wmifcro/command-byte-change/final-01/raw/serial11/commands/0039-s31-owned-panic-stop02.txt"
+    },
+    {
+      "case": "summary-overclaim",
+      "outer_manifest_refreshed": true,
+      "returncode": 1,
+      "expected_error": "summary does not match preserved evidence",
+      "matched": true,
+      "stderr_last_line": "ValueError: summary does not match preserved evidence"
+    },
+    {
+      "case": "materialized-fifo",
+      "outer_manifest_refreshed": true,
+      "returncode": 1,
+      "expected_error": "materialized symlink or special file",
+      "matched": true,
+      "stderr_last_line": "ValueError: materialized symlink or special file in final evidence"
+    },
+    {
+      "case": "earlier-prefix-change",
+      "outer_manifest_refreshed": true,
+      "returncode": 1,
+      "expected_error": "earlier serial prefix changed",
+      "matched": true,
+      "stderr_last_line": "ValueError: earlier serial prefix changed"
+    },
+    {
+      "case": "overlay-byte-change",
+      "outer_manifest_refreshed": true,
+      "returncode": 1,
+      "expected_error": "size/hash mismatch",
+      "matched": true,
+      "stderr_last_line": "ValueError: size/hash mismatch: /tmp/s31-evidence-controls-7wmifcro/overlay-byte-change/final-01/overlay-01/receiver/root.cow.gz"
+    }
+  ]
+}

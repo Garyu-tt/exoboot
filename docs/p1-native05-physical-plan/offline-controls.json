@@ -1,0 +1,130 @@
+{
+  "schema": "p1-s34-offline-controls-v1",
+  "passed": 27,
+  "records": [
+    {
+      "case": "plan-capture-0",
+      "passed": true
+    },
+    {
+      "case": "plan-capture-1",
+      "passed": true
+    },
+    {
+      "case": "refuse-options---capture-dir=/bad",
+      "passed": true
+    },
+    {
+      "case": "refuse-options-extra",
+      "passed": true
+    },
+    {
+      "case": "exact-synthetic-completion",
+      "passed": true
+    },
+    {
+      "case": "unresolved-status",
+      "passed": true
+    },
+    {
+      "case": "unresolved-end",
+      "passed": true
+    },
+    {
+      "case": "status-out-of-range",
+      "passed": true
+    },
+    {
+      "case": "wrong-status",
+      "passed": true
+    },
+    {
+      "case": "missing-status",
+      "passed": true
+    },
+    {
+      "case": "wrong-end",
+      "passed": true
+    },
+    {
+      "case": "wrong-runner",
+      "passed": true
+    },
+    {
+      "case": "wrong-boot",
+      "passed": true
+    },
+    {
+      "case": "wrong-starttime",
+      "passed": true
+    },
+    {
+      "case": "wrong-stat-pid",
+      "passed": true
+    },
+    {
+      "case": "missing-stat",
+      "passed": true
+    },
+    {
+      "case": "runner-present",
+      "passed": true
+    },
+    {
+      "case": "linked-status",
+      "passed": true
+    },
+    {
+      "case": "linked-sample",
+      "passed": true
+    },
+    {
+      "case": "memory-0-prestage-0",
+      "passed": true,
+      "remaining_bytes": 0
+    },
+    {
+      "case": "memory-0-prestage-1024",
+      "passed": true,
+      "remaining_bytes": -1024
+    },
+    {
+      "case": "memory-0-poststage-0",
+      "passed": true,
+      "remaining_bytes": 0
+    },
+    {
+      "case": "memory-0-poststage-1024",
+      "passed": true,
+      "remaining_bytes": -1024
+    },
+    {
+      "case": "memory-1-prestage-0",
+      "passed": true,
+      "remaining_bytes": 0
+    },
+    {
+      "case": "memory-1-prestage-1024",
+      "passed": true,
+      "remaining_bytes": -1024
+    },
+    {
+      "case": "memory-1-poststage-0",
+      "passed": true,
+      "remaining_bytes": 0
+    },
+    {
+      "case": "memory-1-poststage-1024",
+      "passed": true,
+      "remaining_bytes": -1024
+    }
+  ],
+  "launcher_sha256": "e5494a6f8c150b73508511f8835100327b13aea059fea5197c9bc6e4f972c0c8",
+  "test_sha256": "0578aba116fc0d73bc9afa99f57aa3bf87cc100402c067420d08c1d58a7b2598",
+  "production_predecessor_pins_unresolved": true,
+  "physical_execution": false,
+  "launch_modes_executed": [
+    "plan"
+  ],
+  "scope": "Synthetic records/admission and explicit capture options; not physical host/mount qualification"
+}

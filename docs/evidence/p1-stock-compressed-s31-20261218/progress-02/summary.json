@@ -1,0 +1,51 @@
+{
+  "schema": "p1-s31-progress-summary-v1",
+  "source_sha256": "ca557e8f4894db7af2f8b242169958832815a8cda77e85719e8ed9fd55288c2f",
+  "completed": false,
+  "rows": [
+    {
+      "probe": 6,
+      "utc": "Fri Dec 18 16:45:27 UTC 2026",
+      "offset": 54025,
+      "end": 57695,
+      "identity_verified": true,
+      "stats": {
+        "final": "0",
+        "mode": "native",
+        "elapsed-ns": "3323702360399",
+        "clock-valid": "1",
+        "retired": "1810616632",
+        "calls": "221037",
+        "rip": "ffffffff818a8880",
+        "results": "221037",
+        "native-blocks": "887052483",
+        "cache-hits": "412381022",
+        "counter-overflow": "0",
+        "status": "6",
+        "accounting-fault": "0"
+      }
+    },
+    {
+      "probe": 7,
+      "utc": "Fri Dec 18 16:48:29 UTC 2026",
+      "offset": 57695,
+      "end": 61367,
+      "identity_verified": true,
+      "stats": {
+        "final": "0",
+        "mode": "native",
+        "elapsed-ns": "3507654347620",
+        "clock-valid": "1",
+        "retired": "1894732275",
+        "calls": "233222",
+        "rip": "ffffffff8118a019",
+        "results": "233222",
+        "native-blocks": "927513384",
+        "cache-hits": "425193160",
+        "counter-overflow": "0",
+        "status": "6",
+        "accounting-fault": "0"
+      }
+    }
+  ]
+}

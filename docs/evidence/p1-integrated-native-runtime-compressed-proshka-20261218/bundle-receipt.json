@@ -1,0 +1,12 @@
+{
+  "archive": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-integrated-runtime-proshka-20261218-v2/build-v2/integrated-runtime-arm64-addon.tar.gz",
+  "bytes": 4374137,
+  "sha256": "04701500a199ebd7a7f7ff798f54b968b1b6bde1bc69fc87b1905cda5d19e465",
+  "binary_bytes": 523488,
+  "binary_sha256": "aaea0e278d9a0051f34393722477a5fe429474f16373927cddeb060a650786c7",
+  "manifest_sha256": "d6f13b29383a82311cf28ef152b71cbc96c8277c99e41f4d9e52524e62fdb372",
+  "skrillex_commit": "0b1b649646da9191bdf2c2de7f8fe2d292a6abc6",
+  "skrillex_tree": "9feb4acf8ff2d063fc7d2e67a98eb7ad43743a7b",
+  "exoboot_commit": "9d8d0e68abaf08244226405255348e5a50bc61e0",
+  "physical_execution": false
+}

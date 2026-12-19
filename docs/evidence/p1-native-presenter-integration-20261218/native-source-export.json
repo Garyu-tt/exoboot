@@ -1,0 +1,60 @@
+{
+  "schema": "p1-integrated-native-source-export-v1",
+  "path": "/workspace/scratch/bbd0941aa1fa/native-presenter-integration-validation/native-source.tgz",
+  "bytes": 9918,
+  "sha256": "ecc0cd8c3ab579cfa65dfd3662200240663d98b6c9986d03b28bf6fa5d24f153",
+  "commit": "95382e157d1f5c5607501b30267266dea7004e31",
+  "tree": "efaaef5214be3494ed54c34ef8f67ed37285e6ad",
+  "immutable_git_objects_only": true,
+  "files": [
+    {
+      "path": "native-output-device.c",
+      "git_path": "tools/p1/native-output-device.c",
+      "bytes": 1732,
+      "sha256": "31755704c2a19267a3049e17520bdf5644f0e7b5c7748244c8149cfd003c216e",
+      "git_blob": "c47f49923d767c6a0d048b66d9f10040a017c561"
+    },
+    {
+      "path": "native-output-device.h",
+      "git_path": "tools/p1/native-output-device.h",
+      "bytes": 774,
+      "sha256": "e94b4d981a91c8d152c5084edf4c6a165b8c5c72736ddea5f47193d6c69a5726",
+      "git_blob": "0bf1e98d59cd2b3387f9c6e462b5dcbbc0dbcdb5"
+    },
+    {
+      "path": "native-presenter-geometry.c",
+      "git_path": "tools/p1/native-presenter-geometry.c",
+      "bytes": 2285,
+      "sha256": "c321a904f7df5f2b483acf6aed464e7f043bbf28efc23b783356446313c29976",
+      "git_blob": "f1fb94b088b1012f71382920cec8a28263377d96"
+    },
+    {
+      "path": "native-presenter-geometry.h",
+      "git_path": "tools/p1/native-presenter-geometry.h",
+      "bytes": 1150,
+      "sha256": "170c9de19520762958f5b1ace081dd05a7d4aadd69aa959294be47eaf7ff6df2",
+      "git_blob": "2087357f18ad9722ce3b50abcbbd21634b6cd94e"
+    },
+    {
+      "path": "native-virgl-presenter.c",
+      "git_path": "tools/p1/native-virgl-presenter.c",
+      "bytes": 21286,
+      "sha256": "522cfdcf70b4490c26b2389653ad9d3b9501d5cec09a2dcdf1d0967fbf035398",
+      "git_blob": "1765a83ae52b837e62f08d25804bc367505e78d5"
+    },
+    {
+      "path": "native-virgl-presenter.h",
+      "git_path": "tools/p1/native-virgl-presenter.h",
+      "bytes": 1634,
+      "sha256": "a36aa2b10924fe6f28cafb82479796f8c90cc12267d6b6b455683497481ba43a",
+      "git_blob": "e010be869031c45568cbe1d0f3b4a96a1c2ac050"
+    },
+    {
+      "path": "replay-native-output.c",
+      "git_path": "tools/p1/replay-native-output.c",
+      "bytes": 920,
+      "sha256": "8793fa3036e797af10af5f89437ac5ec906c2e65643899721aa137c82233a897",
+      "git_blob": "b4dc5e7a1350f8d80b6dea9a91aeee332f7ec8a9"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "source": "Saved closed capture files; read-only Python Path.read_bytes. No capture/process/hardware/network operation.",
+  "device_id": "dev_whuCadpo5GPcDxNy",
+  "files": [
+    {
+      "path": "serial-09-ncm-usbip-restore/commands/0001-usbip-restore-proof.sent.json",
+      "bytes": 232,
+      "sha256": "72cb663bcdf951304444d36bc52766051ca2811dbaae178a4fd8d391b8357df6"
+    },
+    {
+      "path": "serial-09-ncm-usbip-restore/commands/0001-usbip-restore-proof.txt",
+      "bytes": 116,
+      "sha256": "771b0c00e8c6f2430c86b4ccd7d6640a5f2410cd25e93ee268085f6f9dda89b1"
+    },
+    {
+      "path": "serial-09-ncm-usbip-restore/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "serial-09-ncm-usbip-restore/launch.json",
+      "bytes": 156,
+      "sha256": "382d6cd02a3f014907fa3a9e8d0860eb453a243c517fd0e03c510e51a5639f5e"
+    },
+    {
+      "path": "serial-09-ncm-usbip-restore/received.bin",
+      "bytes": 234,
+      "sha256": "f27877c3a3a17e698f8e0d1fe8c7f71127be52c37b56541500b1baff52124c7d"
+    },
+    {
+      "path": "serial-09-ncm-usbip-restore/status.json",
+      "bytes": 788,
+      "sha256": "8a3a257db80617d97fbd02a329dd53dffd71d50526c957f7cbd8b267df873c97"
+    },
+    {
+      "path": "serial-09-ncm-usbip-restore/stop",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "serial-09-ncm-usbip-restore/transmitted.bin",
+      "bytes": 116,
+      "sha256": "771b0c00e8c6f2430c86b4ccd7d6640a5f2410cd25e93ee268085f6f9dda89b1"
+    }
+  ]
+}

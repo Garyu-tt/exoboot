@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "observation": "Build-owner record from the sole native06 build after the mandatory PF gate completed; this lane did not rerun or independently inspect the binary.",
+  "source_commit": "7ab2dba946c5c89ef3e161faefe6e0fb8d29e134",
+  "source_tree": "e1fb77286f669dc231e791ead0aaff059b0da1b8",
+  "builder_commit": "668d9dead2fadbdea3a206fd9b15a5b18c15f70d",
+  "builder_tree": "78221d3dd9846ef51dbfda049d25bc91a2a15d58",
+  "builder_sha256": "6ae5f2ff0acf353bd5a5b9d9f2d447c9776997d0fae802a125645e83821077be",
+  "laptop_directory": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-bbd0941-06",
+  "binary_relative_path": "build-01/make/aarch64/x64-pf-continuation",
+  "binary_bytes": 992336,
+  "binary_sha256": "18fa595cb78b014183ad7f7c635a12f7f2ef60bd5a9b541a9aa8172b65ce0a35",
+  "elf": {
+    "class_bits": 64,
+    "endianness": "little",
+    "machine": 183,
+    "type": 2,
+    "pt_interp": false,
+    "pt_dynamic": false,
+    "loads": [
+      {
+        "virtual_address": 4194304,
+        "file_bytes": 791132,
+        "memory_bytes": 791132,
+        "flags": "RX",
+        "alignment": 65536
+      },
+      {
+        "virtual_address": 5095816,
+        "file_bytes": 22332,
+        "memory_bytes": 44064,
+        "flags": "RW",
+        "alignment": 65536
+      }
+    ]
+  },
+  "profile_flags": [
+    "-DSKR_DIAGNOSTIC_TRACK_OS_XMM",
+    "-DSKR_DIAGNOSTIC_X87_SOFTFLOAT",
+    "-DSKR_DIAGNOSTIC_SSE_SOFTFLOAT",
+    "-DSKR_DIAGNOSTIC_SSE_UNMASKED",
+    "-DSKR_DIAGNOSTIC_PROBE_AMD64_V1"
+  ],
+  "assertions_enabled": true,
+  "numerical_libraries": "Both freshly built native06 x87 and base SoftFloat archives",
+  "build_command": "build-experimental-pf-continuation",
+  "run_command": "experimental-pf-continuation",
+  "build_exit_code": 0,
+  "run_exit_code": 0,
+  "stdout_lines": [
+    "Page-fault continuation reference: recovery and precise retry guards PASS",
+    "Page-fault continuation native: recovery and precise retry guards PASS"
+  ],
+  "retained_source_identity_records": [
+    "verified-inputs.json",
+    "published-builder-commit.json"
+  ],
+  "retained_gate_records": [
+    "build-01/commands.json",
+    "build-01/build-experimental-pf-continuation.stdout",
+    "build-01/build-experimental-pf-continuation.stderr",
+    "build-01/experimental-pf-continuation.stdout",
+    "build-01/experimental-pf-continuation.stderr"
+  ],
+  "whole_runtime_audit_at_record": "Pending; its independent audit will re-seal the unchanged PF binary and source/build/log identities.",
+  "physical_execution_by_this_lane": false,
+  "duplicate_compilation": false
+}

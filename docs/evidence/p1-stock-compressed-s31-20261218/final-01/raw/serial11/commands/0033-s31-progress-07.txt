@@ -1,0 +1,1 @@
+S=/run/p0/p1-proshka-s31-01/sample-31; /p0/busybox date -u; if [ -r /proc/14550/stat ]; then /p0/busybox cat /proc/14550/stat; fi; /p0/busybox grep runtime-stats $S/runner.log | /p0/busybox tail -n 1; /p0/busybox tail -c 2600 $S/serial.log; /p0/busybox tail -n 1 $S/memory-samples.tsv; if [ -f $S/raw-status ]; then /p0/busybox cat $S/raw-status $S/completion.json; fi

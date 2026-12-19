@@ -1,0 +1,1 @@
+B=/p0/busybox; D=/run/p0/usb-ncm-d5f8bdd5dd7943a8b7e65b6c1df7424e; printf '__NCM_FINAL_RECOVERED__\n'; $B cat /proc/sys/kernel/random/boot_id "$D/state" "$D/challenge" "$D/interface" "$D/deadline.uptime"; $B cat /sys/kernel/config/usb_gadget/exoboot-p0/UDC

@@ -1,0 +1,1 @@
+__EGL_VENDOR_LIBRARY_FILENAMES=/run/p0/p1-a6a743/egl/nvidia.json
