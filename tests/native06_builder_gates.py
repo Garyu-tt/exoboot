@@ -13,7 +13,7 @@ gate_loop=next(node for node in ast.walk(tree) if isinstance(node,ast.For) and
     isinstance(node.target,ast.Tuple) and [n.id for n in node.target.elts]==['name','binary_name','markers'])
 gates=ast.literal_eval(gate_loop.iter)
 expected_gates={'pf-continuation','user-general-protection','privileged-general-protection','divide-fault',
-    'rep-movs-page','sse-address','tsc-clock','replay-host-clock','fault-report','code-fingerprint'}
+    'user-port-general-protection','rep-movs-page','sse-address','tsc-clock','replay-host-clock','fault-report','code-fingerprint'}
 actual_gates={name for name,_,_ in gates}
 assert actual_gates==expected_gates,{'missing':sorted(expected_gates-actual_gates),'unexpected':sorted(actual_gates-expected_gates)}
 assert len(functions)==4
@@ -34,6 +34,13 @@ de=next((binary,markers) for name,binary,markers in gates if name=='divide-fault
 assert de==('x64-divide-fault',[
     b'DIV/IDIV #DE mode=0 cases=552: CPL0/CPL3 TSS IRET, precise frame, unchanged operands, PF priority PASS',
     b'DIV/IDIV #DE mode=1 cases=552: CPL0/CPL3 TSS IRET, precise frame, unchanged operands, PF priority PASS'])
+user_io=next((binary,markers) for name,binary,markers in gates if name=='user-port-general-protection')
+assert user_io==('x64-user-io',[
+    b'IN/OUT diagnostic absent-map #GP mode=0 cases=228: precise IRET, no user port effects, present-map refusal, fetch priority, CPL0 PASS',
+    b'IN/OUT diagnostic absent-map #GP mode=1 cases=228: precise IRET, no user port effects, present-map refusal, fetch priority, CPL0 PASS'])
+# The separate hardware port oracle requires an explicit deny-only preflight
+# on a capable engineering host. Runtime builds execute synthetic guest I/O.
+assert 'x64-user-io-native-oracle' not in SOURCE.read_text()
 experimental=next(node for node in tree.body if isinstance(node,ast.If) and
     isinstance(node.test,ast.Compare) and isinstance(node.test.left,ast.Attribute) and
     node.test.left.attr=='cpu_profile' and ast.literal_eval(node.test.comparators[0])=='experimental-amd64-v1')

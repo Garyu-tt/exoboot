@@ -89,3 +89,22 @@ This is a builder-contract qualification: Make, QEMU and host CPU invocations
 are recorded stand-ins. Only the existing argument-printing wrapper is actually
 executed. No runtime build, CPU oracle, guest execution, WSL operation, staging,
 network operation or physical Switch action was performed in this lane.
+
+## Subsequent absent-map user-I/O gate
+
+The next source candidate also fixes diagnostic CPL3 IN/OUT when the checked
+TSS I/O permission map is absent. The builder now requires
+`aarch64/x64-user-io` with the exact reference and native `cases=228` markers,
+using the same complete CPU profile and fresh AArch64 numeric libraries.
+Its guest cases check denied operations, precise IRET, present-map refusal,
+fetch priority and unchanged CPL0 port behavior.
+
+`with-user-io.json` records **88 focused controls PASS** against builder
+SHA256 `64b8876d84d3ab8ef5d1874b968d668c019ac9c36a85d25511fdc3b2d4f55058`;
+stderr is empty. The original 81-control receipt remains unchanged.
+
+The separate native AMD64 port oracle is deliberately absent from the builder
+and CI. It needs a successful same-process deny-only IOPL/port-permission
+preflight on a capable engineering host; its independent receipt belongs to
+the source qualification. Runtime builds here execute synthetic guest port
+controls under QEMU, without executing host IN/OUT instructions.
