@@ -1,0 +1,64 @@
+{
+  "schema": "native11-independent-package-audit-v1",
+  "utc": "2026-12-19T20:55:47.972718+00:00",
+  "pass": true,
+  "source_commit": "eb8e343d44fd297e2dee77eefabb5450288d1913",
+  "source_tree": "c55520da489697983255c5db4d6cdce1b2e32bf4",
+  "archive_sha256": "affc003db1279ad76fd64f237c6f7c1e057d35d09ae4ceac03ba59b507303989",
+  "archive_bytes": 7583132,
+  "uncompressed_tar_sha256": "130873764612a7afe8fb3f1b366181262dec3e1692c477938200e2993b72c4c1",
+  "uncompressed_tar_bytes": 9994240,
+  "regular_members": 27,
+  "symlink_members": 4,
+  "runtime_sha256": "998ab0ae0b6114ffab5d679d74b130df420ebb5697c20d87a19a94f915198ab5",
+  "manifest_sha256": "e71de66e368d229e670154255a9911f509a096a926c7ac7dde27c6268facc7b6",
+  "command_count": 147,
+  "verified_streams": 294,
+  "expected_nonzero": 37,
+  "unchanged_library_files": {
+    "lib/libatomic.so.1": "6465c95aef505776652e9caf582d54c67b8e6314ae5a26973bd188b8f5d56c8e",
+    "lib/libatomic.so.1.2.0": "6465c95aef505776652e9caf582d54c67b8e6314ae5a26973bd188b8f5d56c8e",
+    "lib/libglib-2.0.so.0": "a8458849feaa22469c20baf36917c3538bf75d52da710097b5829b6d4a95a6d1",
+    "lib/libglib-2.0.so.0.8400.4": "a8458849feaa22469c20baf36917c3538bf75d52da710097b5829b6d4a95a6d1",
+    "lib/libpcre2-8.so.0": "4b3eb9a1c37310c689a156a7c0431ec0148a375b9bbe40725a4af7378a6bc1d5",
+    "lib/libpcre2-8.so.0.14.0": "4b3eb9a1c37310c689a156a7c0431ec0148a375b9bbe40725a4af7378a6bc1d5",
+    "lib/libslirp.so.0": "ffe556f1ce4bf3470de7650fa0028dca636cad14ef8643696c62a4fdfe08d0e0",
+    "lib/libslirp.so.0.4.0": "ffe556f1ce4bf3470de7650fa0028dca636cad14ef8643696c62a4fdfe08d0e0"
+  },
+  "controls": {
+    "amd64": {
+      "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-native11-20261219-01/build-01/host-divide-controls/x64-sse-scalar-moves",
+      "sha256": "7a6ed37351033f804b6b55c6b2b3579674eeee4ef24398acfdfa3ed880877305",
+      "bytes": 506504,
+      "elf_machine": 62,
+      "stdout_sha256": "efdec569ec2beb6927b3b12f0e0651c348fb5dee6330fa8b9c16a3e2402c8339",
+      "build_stdout_sha256": "3897fb202bfb48150a57b1a13fb6be3deed4fa18a86a393be1b15609be34e7e3",
+      "libraries": {
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-native11-20261219-01/build-01/host-divide-controls/libskrillex-x87-softfloat.a": "af60c3d8df65fd49dc326f2b3e3f848bba978c5e4e5ac9be73ef32df77991e4d",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-native11-20261219-01/build-01/host-divide-controls/libskrillex-softfloat.a": "4aba180062a51b419a34ec4f981d802c0c0c46c22f633dc4ef13821661a3c355"
+      },
+      "required_markers": [
+        "Legacy scalar/packed moves USIR PASS cases=8598",
+        "G02 MOVD/MOVQ stores native AMD64 PASS cases=96"
+      ]
+    },
+    "aarch64": {
+      "binary": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-native11-20261219-01/build-01/make/aarch64/x64-sse-scalar-moves",
+      "sha256": "130c75ea318d30e46285714b51a0ef0ba8cfdba7e53f6c92823ea02f9bfd873e",
+      "bytes": 1129776,
+      "elf_machine": 183,
+      "stdout_sha256": "d5328b40edbd6c641972e38cec9059c7e0f21cce025ea2590c6f5d2bee01b3bb",
+      "build_stdout_sha256": "53fe880b8780c72ba5d6885686845c36c86d8472590501685c2020eab45d4b59",
+      "libraries": {
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-native11-20261219-01/build-01/make/aarch64/libskrillex-x87-softfloat.a": "a88232293b49d520c67c84e78f583df80e2e7bbb437e61b50f169798e00bb4b1",
+        "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-native11-20261219-01/build-01/make/aarch64/libskrillex-softfloat.a": "05d596ce35c22ba9f7d98feb802e6f8e11c29666e31598bd09341e8d259a4433"
+      },
+      "required_markers": [
+        "Legacy scalar/packed moves USIR PASS cases=8598",
+        "Legacy scalar/packed moves AArch64 PASS cases=8598"
+      ]
+    }
+  },
+  "physical_execution": false,
+  "guest_modified": false
+}
