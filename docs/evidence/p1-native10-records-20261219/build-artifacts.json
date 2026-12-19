@@ -1,0 +1,237 @@
+{
+  "schema": "native10-checkpoint-artifact-summary-v1",
+  "state": "BUILD_AND_HOST_FULL_AUDIT_COMPLETE_RECORDS_RECHECKED_PHYSICAL_PENDING",
+  "record_export": {
+    "file": "native10-qualification-records-v1.tar.gz",
+    "bytes": 343969,
+    "sha256": "4de2a0ff9a4c10f4c234af38f48c9a60b20036a9b61062664d21458b4df3122e",
+    "regular_member_count": 346,
+    "uncompressed_regular_bytes": 2292186,
+    "command_count": 147,
+    "raw_stream_count": 294,
+    "intentional_nonzero_count": 37,
+    "runtime_or_control_elf_bytes_included": false,
+    "integrated_runtime_package_bytes_included": false
+  },
+  "completion": {
+    "start_utc": "2026-12-19T15:47:15Z",
+    "complete_utc": "2026-12-19T16:14:46Z",
+    "start_kyiv": "2026-12-19T17:47:15+02:00",
+    "complete_kyiv": "2026-12-19T18:14:46+02:00",
+    "elapsed_wall_seconds": 1651,
+    "recorded_final_rc": 0,
+    "runtime_build_exit": 0,
+    "full_audit_exit": 0,
+    "owner": {
+      "pid": 62791,
+      "start_ticks": "8873651",
+      "wsl_boot_id": "099d7ab4-fe97-48db-b7f3-46d2128d2af7"
+    },
+    "owner_absence": "Root reported a fresh absent-owner check at 2026-12-19T16:24:19Z; not independently reobserved in this local preparation or established by monitor-receipt.json."
+  },
+  "canonical_source_pair": {
+    "skrillex_commit": "212fe0ea3f0a2e3991fc3c0904e645c66b532a04",
+    "skrillex_tree": "86d03b53ab6cf079ba357efd4c002509438736df",
+    "builder_commit": "c7ca0feda86b6cb86e9f4724618ed055da66d092",
+    "builder_tree": "a2e5d4ddf9deccbfec2d4370161f326cb6cc1abe",
+    "builder_sha256": "0aa0bed1bb8bc1200240575b2f2ad404f95d1a6caa436b27de83e0fedfb6813f"
+  },
+  "builder_file_origin": {
+    "verified": true,
+    "builder_commit": "c7ca0feda86b6cb86e9f4724618ed055da66d092",
+    "builder_tree": "a2e5d4ddf9deccbfec2d4370161f326cb6cc1abe",
+    "proof_sha256": "495e03178e513c3e554235fdac1b69dadfd64ef85bae0aa9f0369d705a165be4",
+    "file_count": 11,
+    "tree_object_count": 6
+  },
+  "bundle_receipt_local_checkout_metadata": {
+    "exoboot_commit": "88fe317ce0ca18b24fd23c41d4ed6b6f826d2ad3",
+    "exoboot_tree": "de68f4ddf1d247732fe8788ccc8982fd61defae8",
+    "scope": "Raw build-checkout metadata retained separately from canonical 11-file/6-tree builder-origin proof."
+  },
+  "artifact_pins_from_full_build_host_audit": {
+    "runtime": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-2645-10/build-01/runtime/bin/linux_direct16",
+      "bytes": 602544,
+      "sha256": "cd32e97080de35df18d316bea0800e2728193ddac596a7fdf4a6c557a1eadce0",
+      "bytes_in_record_export": false
+    },
+    "integrated_runtime_package": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-2645-10/build-01/integrated-runtime-arm64-addon.tar.gz",
+      "bytes": 7582615,
+      "sha256": "2b36d04ef397eedebb3bcee8a2a2488eb69d4d33b874fae6c6214275411fb8d1",
+      "bytes_in_record_export": false
+    },
+    "runtime_manifest": {
+      "archive_member": "build-01/runtime/MANIFEST.json",
+      "bytes": 397470,
+      "sha256": "bccea18e514aee0e2d14c66effd78c54b07e531e5b52f380e032f399288f698c",
+      "bytes_in_record_export": true
+    },
+    "runtime_checksums": {
+      "archive_member": "build-01/runtime/SHA256SUMS",
+      "bytes": 2323,
+      "sha256": "73c9306edc8bc880bfefb6356bf8387a525ab0339a9a376227ee804092cc62ad",
+      "bytes_in_record_export": true
+    },
+    "source_bundle": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-2645-10/build-01/runtime/source.bundle",
+      "bytes": 6308549,
+      "sha256": "00849bf7e20ea8ec2fd4d897a9cc1998a2047c9f5069b913a45bd24d3433a218",
+      "bytes_in_record_export": false
+    },
+    "build_host_full_audit": {
+      "archive_member": "artifact-audit-native10-v1.json",
+      "bytes": 165474,
+      "sha256": "19ef98c2619b47b78bbd85b4af2c3c9128700858032f38d50ed27233815240eb",
+      "bytes_in_record_export": true
+    }
+  },
+  "diagnostic_controls": {
+    "numeric": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-2645-10/build-01/fixed-cache-diagnostics/numeric",
+      "bytes": 705584,
+      "sha256": "c058016e17888d790d552c59bc7d53e082f36f7dbd99d2955846bef6501e856b",
+      "static": true,
+      "elf_type": 2,
+      "elf_machine": 183,
+      "stdout_sha256": "86ef5c79705ceb669103004c5c657766d86125ece343d5261a81243b76db6008",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "binary_bytes_in_record_export": false,
+      "physical_execution": false,
+      "raw_streams_in_record_export": {
+        "stdout": {
+          "bytes": 93,
+          "sha256": "86ef5c79705ceb669103004c5c657766d86125ece343d5261a81243b76db6008"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    "off": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-2645-10/build-01/fixed-cache-diagnostics/off",
+      "bytes": 927704,
+      "sha256": "a61557f03a8c29de1bfb7b23f4fe6ebae6d09b3935af01ac490682481b599af9",
+      "static": true,
+      "elf_type": 2,
+      "elf_machine": 183,
+      "stdout_sha256": "7688f99f0975d627047e6f28f4a3040cb46550e515839c495ee0e76dc9098516",
+      "stderr_sha256": "b7a069ddd864752ca0c122df68ecadf1c6b94b8a77e4d67888b588b698b9dca6",
+      "binary_bytes_in_record_export": false,
+      "physical_execution": false,
+      "raw_streams_in_record_export": {
+        "stdout": {
+          "bytes": 3268,
+          "sha256": "7688f99f0975d627047e6f28f4a3040cb46550e515839c495ee0e76dc9098516"
+        },
+        "stderr": {
+          "bytes": 29,
+          "sha256": "b7a069ddd864752ca0c122df68ecadf1c6b94b8a77e4d67888b588b698b9dca6"
+        }
+      }
+    },
+    "on": {
+      "path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-runtime-probe-2645-10/build-01/fixed-cache-diagnostics/on",
+      "bytes": 927888,
+      "sha256": "9a055552b7c3a1abda51b09a3fc07df3aaefdec56a2d2d748509ea245bc5f4bc",
+      "static": true,
+      "elf_type": 2,
+      "elf_machine": 183,
+      "stdout_sha256": "7688f99f0975d627047e6f28f4a3040cb46550e515839c495ee0e76dc9098516",
+      "stderr_sha256": "b7a069ddd864752ca0c122df68ecadf1c6b94b8a77e4d67888b588b698b9dca6",
+      "binary_bytes_in_record_export": false,
+      "physical_execution": false,
+      "raw_streams_in_record_export": {
+        "stdout": {
+          "bytes": 3268,
+          "sha256": "7688f99f0975d627047e6f28f4a3040cb46550e515839c495ee0e76dc9098516"
+        },
+        "stderr": {
+          "bytes": 29,
+          "sha256": "b7a069ddd864752ca0c122df68ecadf1c6b94b8a77e4d67888b588b698b9dca6"
+        }
+      }
+    }
+  },
+  "fixed_cache_diagnostics": {
+    "version": 2,
+    "fields": [
+      "lookups",
+      "hit_prefix",
+      "hit_full",
+      "misses",
+      "miss_empty",
+      "miss_pc",
+      "miss_span",
+      "miss_budget",
+      "miss_system",
+      "miss_bytes",
+      "prefix_skip_key",
+      "prefix_skip_tail",
+      "prefix_probes",
+      "prefix_matches",
+      "prefix_short",
+      "prefix_changed",
+      "full_fetches",
+      "full_fetch_short",
+      "fetch_ad_commits",
+      "fetch_ad_retries",
+      "lift_attempts",
+      "lift_failures",
+      "emit_attempts",
+      "emit_success",
+      "emit_failures",
+      "emitter_calls",
+      "overflow_retries",
+      "overflow_executions"
+    ],
+    "runtime_abi_enabled": true,
+    "expanded_compile": {
+      "expanded_argv_sha256": "7d2cdf25ca81adfe5ae400bed9bd2bb8530cce53a93e96ac547467e7e835187a",
+      "abi_sources": [
+        "source/x64_run.c",
+        "tools/linux/replay_system.c",
+        "tools/linux/replay.c"
+      ],
+      "enabled": true
+    },
+    "macro_off_on_parity": true
+  },
+  "transfer_allocation_from_host_audit": {
+    "page_bytes": 4096,
+    "archive": 7585792,
+    "runtime_regular": 10043392,
+    "control_work_allowance": 4194304,
+    "limit": 33554432,
+    "extra_build_inputs": 0,
+    "total": 21823488,
+    "within_limit": true
+  },
+  "preserved_native09": {
+    "head": "df4adc4b074d9fbe96ec29cff298e11bec175c58",
+    "tree": "c96942e46fef49eeeed87a64275fe843457df393",
+    "status": "",
+    "origin": "https://github.com/Garyu-tt/skrillex.git",
+    "artifact_audit_sha256": "fcaa70312e55b69e3c57b71c7fea55cc59b32193f5908fcb48a59d8d59b3810c",
+    "runtime_sha256": "fb8a4596ec982a44f02a414ac8a626ac1b82ce351cbeb80284e4d49d4681306b"
+  },
+  "proof_scope": {
+    "build_host_full_artifact_audit_verified": true,
+    "transferred_record_recheck_verified": true,
+    "independent_export_verdict": "PASS_TRANSFERRED_RECORDS_AND_RAW_DIAGNOSTICS",
+    "independent_record_checks_already_completed": 1547,
+    "full_binary_audit_repeated_locally": false,
+    "native10_physical_execution": false,
+    "whole_guest_boot_qualification": false,
+    "first_pixel_KDE_or_speedup_claim": false
+  },
+  "checkpoint_actions": {
+    "local_copy_and_hash_readback_only": true,
+    "new_tests_or_reexecution": false,
+    "hardware_laptop_or_network_calls": false,
+    "git_or_GitHub_operations": false,
+    "exoboot_root_worktree_edited": false
+  }
+}

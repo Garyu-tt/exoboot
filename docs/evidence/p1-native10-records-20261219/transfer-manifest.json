@@ -1,0 +1,95 @@
+{
+  "archive_sha256": "4de2a0ff9a4c10f4c234af38f48c9a60b20036a9b61062664d21458b4df3122e",
+  "archive_bytes": 343969,
+  "parts": [
+    {
+      "file": "part-000.b64",
+      "offset": 0,
+      "bytes": 24576,
+      "sha256": "bebbbc08db17653d96bef3a330a0ba7f673ff080aebf069074236973b5119cd5"
+    },
+    {
+      "file": "part-001.b64",
+      "offset": 24576,
+      "bytes": 24576,
+      "sha256": "2b72a7fa57a92c7076c69274fd1c43a80f67ac7e2cb82d7bdb22dd419fa81ad2"
+    },
+    {
+      "file": "part-002.b64",
+      "offset": 49152,
+      "bytes": 24576,
+      "sha256": "3ec76bfd46959df725bd00825d8e83833baeccd005492f2c236b077ef71085bd"
+    },
+    {
+      "file": "part-003.b64",
+      "offset": 73728,
+      "bytes": 24576,
+      "sha256": "6428b372cefeb7ae44ff26d7bca0124e92845923edf1d85083600b6259568c06"
+    },
+    {
+      "file": "part-004.b64",
+      "offset": 98304,
+      "bytes": 24576,
+      "sha256": "a9a6a5a5705472b8c66759f3bec6abbb42401b24e90b118c6ea92ffff46139dd"
+    },
+    {
+      "file": "part-005.b64",
+      "offset": 122880,
+      "bytes": 24576,
+      "sha256": "8bf62035436aecd3030b482076e5a3b26ebf7543e03f52c02ebe6af646bc9bc4"
+    },
+    {
+      "file": "part-006.b64",
+      "offset": 147456,
+      "bytes": 24576,
+      "sha256": "5737eff4164289e680a2cf5bb140df8aa2e2bfee5ce55c0a3bd9c1dd191f314d"
+    },
+    {
+      "file": "part-007.b64",
+      "offset": 172032,
+      "bytes": 24576,
+      "sha256": "f49927a4b2c9f07efed9778b2ecc90e37958596f9368d9c7fea6d9106a80a8b6"
+    },
+    {
+      "file": "part-008.b64",
+      "offset": 196608,
+      "bytes": 24576,
+      "sha256": "fe797ba93f9f24eb14651caab860fe69405dc103f82a8fbbdf14e830a2e9b614"
+    },
+    {
+      "file": "part-009.b64",
+      "offset": 221184,
+      "bytes": 24576,
+      "sha256": "45c95a2c1333b8cf2c9a109d70d26029ba574210a6e2afe038a62286847edcbf"
+    },
+    {
+      "file": "part-010.b64",
+      "offset": 245760,
+      "bytes": 24576,
+      "sha256": "38bd44ea522eacd813c0e70c26a7c03a701317db6191bd6fea9e28b1997b467c"
+    },
+    {
+      "file": "part-011.b64",
+      "offset": 270336,
+      "bytes": 24576,
+      "sha256": "1422729a28f585799247d2ce6b1c4fa93c950fa31b3b0b3080fb6ef3d4590ebd"
+    },
+    {
+      "file": "part-012.b64",
+      "offset": 294912,
+      "bytes": 24576,
+      "sha256": "36027e1059ba8a40e329680492dc599d34696320487c849b2527c25b081753d3"
+    },
+    {
+      "file": "part-013.b64",
+      "offset": 319488,
+      "bytes": 24481,
+      "sha256": "e7bc6b6951853fe4398d46c825a253c9e850514eddb121ba68d39225f40d02ac"
+    }
+  ],
+  "receipt": {
+    "file": "native10-qualification-records-v1.json",
+    "bytes": 61049,
+    "sha256": "49844dde421a29176068792705bee88c1cbc8be6dafbee56fd703e1773e737e9"
+  }
+}
