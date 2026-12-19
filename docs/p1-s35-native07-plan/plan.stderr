@@ -1,0 +1,1 @@
+S35_PLAN runtime=native07 pins=resolved clock_mode=retired wall_seconds=14400 capture=unset capture_reserve_mib=8 transfer_allocation_bytes=20377600 predecessor_pins=unresolved predecessor_status=REQUIRES_OBSERVED_S34_RAW_STATUS predecessor_end=REQUIRES_OBSERVED_S34_END_UTC

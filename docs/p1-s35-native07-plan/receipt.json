@@ -1,0 +1,63 @@
+{
+  "schema": "p1-s35-native07-prepared-launcher-v1",
+  "base_commit": "2af17454cc59812c869008c5ed52a6602bc18be2",
+  "physical_execution": false,
+  "hardware_reads": false,
+  "remote_operations": false,
+  "source_s34_modified": false,
+  "predecessor_outcome_resolved": false,
+  "guest_argv_matches_s34_except_attempt_paths": true,
+  "focused_controls_passed": 71,
+  "files": [
+    {
+      "path": "tools/p1/launch_stock_compressed_s34.sh",
+      "bytes": 20307,
+      "sha256": "9f10bcbfba2a20988021ea5c466e804a3a2b7f707ccb27c360879b0f275a405a"
+    },
+    {
+      "path": "tools/p1/launch_stock_compressed_s35.sh",
+      "bytes": 21526,
+      "sha256": "afc240bad3d60c1488da00f0a2de2f415920e01cc92b0326ed455763dc16fec7"
+    },
+    {
+      "path": "tests/stock_s35_plan.py",
+      "bytes": 14977,
+      "sha256": "7ddec162c10522ee897c132f980fb09bf9094e67401947cd8be05014e7179910"
+    },
+    {
+      "path": "docs/p1-native07-physical-controls/native07-artifact-audit.json",
+      "bytes": 102498,
+      "sha256": "5da93847b8d9b2f3dc622e0a612e5957e6fa2558c28b50834a34f47a0eea4fa4"
+    },
+    {
+      "path": "docs/p1-s35-native07-plan/changes-from-s34.patch",
+      "bytes": 6612,
+      "sha256": "5aee28706cb1f5113d10893e52ca05f86efe69ff7c1eac7f4bd714b0ac4bd5af"
+    },
+    {
+      "path": "docs/p1-s35-native07-plan/offline-controls.json",
+      "bytes": 6713,
+      "sha256": "59397df0614d52153a76dc35c6bb4477d1e918b9685aa09f2f187fac8e0f023e"
+    },
+    {
+      "path": "docs/p1-s35-native07-plan/offline-controls.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/p1-s35-native07-plan/plan.stdout",
+      "bytes": 994,
+      "sha256": "84e1e97474731774c6e3ff369e2f0e11895a54face0e811fbdb48d3cb22e9563"
+    },
+    {
+      "path": "docs/p1-s35-native07-plan/plan.stderr",
+      "bytes": 275,
+      "sha256": "4d6a80e1ef1b944459beb851a186d3729fafb5f3a45b3bedca5d806bfcf640e8"
+    },
+    {
+      "path": "docs/p1-s35-native07-plan/HANDOFF.md",
+      "bytes": 5273,
+      "sha256": "7e8b193d5408484b30d022120c6380e7eadd1ad02b45d76e5536054af9b82811"
+    }
+  ]
+}
