@@ -8,3 +8,6 @@ tools/bin2c/bin2c
 tools/bin2c/bin2c.exe
 tools/lz/lz77
 tools/lz/lz77.exe
+# Scratch space for tools/check_obsidian_visual.py C harnesses.
+.ui-scratch/
+__pycache__/

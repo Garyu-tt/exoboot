@@ -23,6 +23,7 @@
 #include "overlays/modal.h"
 #include "overlays/file_picker.h"
 #include "widgets/status.h"
+#include "theme/exo_components.h"
 #include "widgets/wlan_keyboard.h"
 #include "widgets/wlan_profiles_store.h"
 #include "widgets/wlan_draft.h"
@@ -1461,14 +1462,14 @@ lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_ac
 		win_header_style.text.color = LV_COLOR_HEX(EXO_ACCENT);
 	else
 		win_header_style.text.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
-	win_header_style.body.radius = 0;
+	win_header_style.body.radius = EXO_UI_CORNER_PANEL;
 	win_header_style.body.shadow.width = 0;
 	lv_style_copy(&win_button_style, theme->win.btn.rel);
-	win_button_style.body.radius = 0;
+	win_button_style.body.radius = EXO_UI_CORNER_PANEL;
 	win_button_style.body.shadow.width = 0;
 	win_button_style.body.opa = LV_OPA_COVER;
 	win_button_style.body.grad_color = win_button_style.body.main_color;
-	win_button_style.body.border.width = 1;
+	win_button_style.body.border.width = EXO_UI_BORDER_WIDTH;
 	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
 		win_button_style.body.border.color = LV_COLOR_HEX(EXO_BORDER);
 	else
@@ -1480,7 +1481,7 @@ lv_obj_t *nyx_create_standard_window(const char *win_title, lv_action_t close_ac
 	win_button_style.body.grad_color = win_button_style.body.main_color;
 	win_button_style.text.color = LV_COLOR_HEX(EXO_TEXT);
 	lv_style_copy(&win_pressed_style, theme->win.btn.pr);
-	win_pressed_style.body.radius = 0;
+	win_pressed_style.body.radius = EXO_UI_CORNER_PANEL;
 	win_pressed_style.body.shadow.width = 0;
 	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
 		win_pressed_style.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
@@ -1821,7 +1822,7 @@ void nyx_create_onoff_button(lv_theme_t *th, lv_obj_t *parent, lv_obj_t *btn, co
 	btn_onoff_rel_hos_style.body.shadow.width = 0;
 	btn_onoff_rel_hos_style.body.border.width = 0;
 	btn_onoff_rel_hos_style.body.padding.hor = 0;
-	btn_onoff_rel_hos_style.body.radius = 0;
+	btn_onoff_rel_hos_style.body.radius = EXO_UI_CORNER_PANEL;
 	btn_onoff_rel_hos_style.body.empty = 1;
 
 	lv_style_copy(&btn_onoff_pr_hos_style, &btn_onoff_rel_hos_style);
@@ -1870,7 +1871,7 @@ static void _create_text_button(lv_theme_t *th, lv_obj_t *parent, lv_obj_t *btn,
 	lv_style_copy(&btn_onoff_rel_hos_style, th->btn.rel);
 	btn_onoff_rel_hos_style.body.shadow.width = 0;
 	btn_onoff_rel_hos_style.body.border.width = 0;
-	btn_onoff_rel_hos_style.body.radius = 0;
+	btn_onoff_rel_hos_style.body.radius = EXO_UI_CORNER_PANEL;
 	btn_onoff_rel_hos_style.body.padding.hor = LV_DPI / 4;
 	btn_onoff_rel_hos_style.body.empty = 1;
 
@@ -2401,6 +2402,21 @@ enum { EXO_PAGE_ABOUT, EXO_PAGE_BOOT, EXO_PAGE_TOOLS, EXO_PAGE_HARDWARE,
        EXO_PAGE_MAINTENANCE, EXO_PAGE_DIAGNOSTICS, EXO_PAGE_SECURITY, EXO_PAGE_POWER, EXO_PAGE_COUNT };
 static lv_obj_t *exo_nav[EXO_PAGE_COUNT];
 
+/* Primary router sections (column 1). The registry assigns every stable page
+ * ID to exactly one of these; section order is the visual stack order. */
+enum { EXO_SECTION_BOOT, EXO_SECTION_HARDWARE, EXO_SECTION_PLATFORM,
+       EXO_SECTION_STORAGE, EXO_SECTION_SYSTEM, EXO_SECTION_COUNT };
+_Static_assert(EXO_SECTION_COUNT == EXO_UI_SECTION_COUNT, "section token mismatch");
+static lv_obj_t *exo_sections[EXO_SECTION_COUNT];
+static lv_obj_t *exo_nav_column;
+static unsigned exo_active_section = EXO_SECTION_BOOT;
+static void _exo_fill_nav_column(unsigned section);
+static void _exo_section_highlight(unsigned section);
+static void _exo_sync_section(unsigned page);
+static lv_res_t _exo_nav_back(lv_obj_t *btn);
+static lv_res_t _exo_sidebar_route(lv_obj_t *btn);
+static unsigned _exo_section_of_page(unsigned page);
+
 /* Read-only, bounded media inventory. Never auto-boot or create files.
  * Existing emuMMC tools remain a separate native workflow. */
 static lv_res_t _exo_media_inventory(int optical)
@@ -2556,6 +2572,15 @@ static lv_res_t _uefi_disks(lv_obj_t *btn)
 
 static lv_style_t exo_normal, exo_pressed, exo_heading, exo_sub, exo_disabled, exo_row_text;
 static lv_style_t exo_rule, exo_nav_label, exo_nav_selected_label;
+/* One shared component set. Every screen resolves its rows, headings, rules
+ * and glyph strokes through this struct, so a menu can no longer drift from
+ * the standard by building its own styles. */
+static exo_style_set_t exo_ui;
+
+static void _exo_ui_init(void)
+{
+	exo_components_init(&exo_ui, n_cfg.theme_bg, n_cfg.theme_color);
+}
 
 static void _exo_divider(lv_obj_t *parent, int x, int y, int width)
 {
@@ -2569,79 +2594,33 @@ static void _exo_divider(lv_obj_t *parent, int x, int y, int width)
 
 void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle)
 {
-	lv_theme_t *th = lv_theme_get_current();
 	lv_page_set_scrl_layout(parent, LV_LAYOUT_OFF);
 	lv_page_set_scrl_fit(parent, false, false);
 	lv_page_set_scrl_height(parent, 592);
-	_exo_row_palette(&exo_normal, &exo_pressed);
-	lv_style_copy(&exo_disabled, &exo_normal);
-	exo_disabled.body.opa = LV_OPA_COVER;
-	exo_disabled.body.main_color = LV_COLOR_HEX(EXO_DISABLED);
-	exo_disabled.body.grad_color = exo_disabled.body.main_color;
-	exo_disabled.text.color = LV_COLOR_HEX(EXO_DISABLED_TEXT);
-	lv_style_copy(&exo_heading, th->label.prim);
-	exo_heading.text.font = &interui_30;
-	exo_heading.text.letter_space = 1;
-	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
-		exo_heading.text.color = LV_COLOR_HEX(EXO_ACCENT);
-	else
-		exo_heading.text.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);
-	lv_style_copy(&exo_sub, &hint_small_style_white);
-	exo_sub.text.color = LV_COLOR_HEX(EXO_MUTED);
-	lv_style_copy(&exo_row_text, &exo_sub);
-	exo_row_text.text.color = LV_COLOR_HEX(EXO_TEXT);
-	exo_row_text.text.letter_space = 0;
-	lv_style_copy(&exo_rule, &lv_style_plain_color);
-	exo_rule.body.main_color = EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color) ?
-		LV_COLOR_HEX(EXO_BORDER) : th->btn.rel->body.border.color;
-	exo_rule.body.grad_color = exo_rule.body.main_color;
-	exo_rule.body.border.width = 0;
-	exo_rule.body.shadow.width = 0;
-	exo_rule.body.opa = LV_OPA_COVER;
-	lv_obj_t *heading = lv_label_create(parent, NULL);
-	lv_obj_set_style(heading, &exo_heading);
-	lv_label_set_static_text(heading, title);
-	lv_obj_set_pos(heading, 24, 12);
-	lv_obj_t *hint = lv_label_create(parent, NULL);
-	lv_obj_set_style(hint, &exo_sub);
-	lv_label_set_static_text(hint, subtitle);
-	lv_label_set_long_mode(hint, LV_LABEL_LONG_BREAK);
-	lv_obj_set_width(hint, 980);
-	lv_obj_set_pos(hint, 24, 46);
-	_exo_divider(parent, 24, 80, 980);
+	/* Shared set: one heading band, one rule position, one row rhythm on
+	 * every screen. The legacy aliases below stay in sync so components
+	 * that still reference them render identically. */
+	_exo_ui_init();
+	lv_style_copy(&exo_normal, &exo_ui.normal);
+	lv_style_copy(&exo_pressed, &exo_ui.active);
+	lv_style_copy(&exo_disabled, &exo_ui.disabled);
+	lv_style_copy(&exo_heading, &exo_ui.title);
+	lv_style_copy(&exo_sub, &exo_ui.hint);
+	lv_style_copy(&exo_row_text, &exo_ui.body);
+	lv_style_copy(&exo_rule, &exo_ui.rule);
+	exo_page_header(parent, &exo_ui, title, subtitle, 980);
 }
 
 lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
                     const char *description, lv_action_t action)
 {
-	int x = 24;
-	int y = 88 + (column * 4 + row) * 62;
-	lv_obj_t *button = lv_btn_create(parent, NULL);
-	lv_btn_set_fit(button, false, false);
-	lv_btn_set_layout(button, LV_LAYOUT_OFF);
-	lv_btn_set_style(button, LV_BTN_STYLE_REL, &exo_normal);
-	lv_btn_set_style(button, LV_BTN_STYLE_PR, &exo_pressed);
-	lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &exo_normal);
-	lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &exo_pressed);
-	lv_btn_set_style(button, LV_BTN_STYLE_INA, &exo_disabled);
-	lv_obj_set_size(button, 565, 52);
-	lv_obj_set_pos(button, x, y);
-	lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);
-	lv_obj_t *text = lv_label_create(button, NULL);
-	lv_obj_set_style(text, &exo_row_text);
-	lv_label_set_recolor(text, true);
-	lv_label_set_static_text(text, label);
-	lv_obj_align(text, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
-	if (description)
-	{
-		lv_obj_t *detail = lv_label_create(parent, NULL);
-		lv_obj_set_style(detail, &exo_sub);
-		lv_label_set_recolor(detail, true);
-		lv_label_set_static_text(detail, description);
-		lv_label_set_long_mode(detail, LV_LABEL_LONG_BREAK);
-		lv_obj_set_width(detail, 388);
-		lv_obj_set_pos(detail, 610, y + 3);
-	}
+	/* Column/row map onto one continuous slot sequence so a two-column page
+	 * and a one-column page share the same pitch. */
+	_exo_ui_init();
+	int slot = column * 4 + row;
+	lv_obj_t *button = exo_detail_row(parent, &exo_ui, slot, label, description, action);
+	lv_obj_t *text = lv_obj_get_child(button, NULL);
+	if (text) lv_label_set_recolor(text, true);
 	return button;
 }
 
@@ -4186,10 +4165,20 @@ static lv_res_t _uefi_home(lv_obj_t *btn)
 	return LV_RES_OK;
 }
 
+/* Column-2 navigation stack (defined with the router, used here). */
+static unsigned _exo_nav_depth_page(void);
+static int exo_nav_can_push(unsigned page);
+static void _exo_nav_push(unsigned page);
+
 static lv_res_t _exo_sidebar_route(lv_obj_t *btn)
 {
 	unsigned page = ((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx;
 	if(page >= EXO_PAGE_COUNT)return LV_RES_OK;
+	/* Entering a route that owns sub-entries pushes one level, so column 2
+	 * replaces the section list with that route's contents. Leaf pages keep
+	 * the flat behaviour and only change the tabview page. */
+	if (_exo_nav_depth_page() != page && exo_nav_can_push(page))
+		_exo_nav_push(page);
 	/* Close only a live migrated detail through its original callback.
 	 * A nested legacy tool/modal must be closed by its own controls. */
 	/* A single sidebar click unwinds nested details through their own
@@ -4222,14 +4211,394 @@ static void _exo_nav_highlight(unsigned page)
 	}
 }
 
-static void _exo_create_sidebar(lv_obj_t *scr)
-{
-	static const struct { unsigned page; const char *name; const char *group; } routes[] = {
-#define EXO_ROUTE(page, name, group) { page, name, group },
+/* Route registry, generated once from the single source of truth. */
+static const struct exo_route_desc { unsigned page; const char *name; unsigned section; } exo_routes[] = {
+#define EXO_ROUTE(page, name, section) { page, name, section },
 #include "registry/sidebar_routes.inc"
 #undef EXO_ROUTE
+};
+
+static const char *const exo_section_names[EXO_SECTION_COUNT] = {
+	"Boot", "Hardware", "Platform", "Storage", "System"
+};
+
+/* Section icons are individual vector glyphs stroked from static point
+ * arrays through LVGL's line primitive. No image assets and no SVG engine are
+ * involved, so the same geometry can be replayed on any host that provides
+ * line drawing. All coordinates live inside the EXO_UI_SECTION_ICON box. */
+typedef struct {
+	const lv_point_t *points;
+	uint16_t count;
+} exo_icon_stroke_t;
+
+/* Boot: a chip outline with an arrow leaving its top edge. */
+static const lv_point_t icon_boot_chip[] = {
+	{  8, 17 }, {  8, 21 }, { 18, 21 }, { 18, 17 }, {  8, 17 },
+};
+static const lv_point_t icon_boot_arrow[] = {
+	{ 13, 14 }, { 13,  6 },
+};
+static const lv_point_t icon_boot_head[] = {
+	{ 10,  9 }, { 13,  6 }, { 16,  9 },
+};
+/* Hardware: a circuit die with three pins on each side. */
+static const lv_point_t icon_hw_die[] = {
+	{  9,  8 }, { 17,  8 }, { 17, 18 }, {  9, 18 }, {  9,  8 },
+};
+static const lv_point_t icon_hw_pins[] = {
+	{  9, 11 }, {  5, 11 }, {  5, 11 }, {  9, 15 }, {  5, 15 },
+	{  5, 15 }, { 17, 11 }, { 21, 11 }, { 21, 11 }, { 17, 15 },
+	{ 21, 15 }, { 21, 15 },
+};
+/* Platform: three stacked layers joined by a vertical spine. */
+static const lv_point_t icon_plat_spine[] = {
+	{ 13,  6 }, { 13, 20 },
+};
+static const lv_point_t icon_plat_layers[] = {
+	{  6,  9 }, { 20,  9 }, { 20,  9 }, {  6, 14 }, { 20, 14 },
+	{ 20, 14 }, {  6, 19 }, { 20, 19 },
+};
+/* Storage: a drive platter with a spindle and a read head. */
+static const lv_point_t icon_store_disc[] = {
+	{ 13,  6 }, { 18,  8 }, { 20, 13 }, { 18, 19 }, { 13, 21 },
+	{  8, 19 }, {  6, 13 }, {  8,  8 }, { 13,  6 },
+};
+static const lv_point_t icon_store_spindle[] = {
+	{ 11, 13 }, { 15, 13 }, { 13, 13 }, { 13, 17 },
+};
+/* System: a gear with four teeth and a hollow hub. */
+static const lv_point_t icon_sys_ring[] = {
+	{  9,  8 }, { 17,  8 }, { 18, 11 }, { 18, 15 }, { 17, 18 },
+	{  9, 18 }, {  8, 15 }, {  8, 11 }, {  9,  8 },
+};
+static const lv_point_t icon_sys_teeth[] = {
+	{ 13,  8 }, { 13,  5 }, { 13, 18 }, { 13, 21 },
+	{  9, 13 }, {  6, 13 }, { 17, 13 }, { 20, 13 },
+};
+static const lv_point_t icon_sys_hub[] = {
+	{ 11, 13 }, { 15, 13 },
+};
+
+static const exo_icon_stroke_t exo_section_icons[EXO_SECTION_COUNT][3] = {
+	/* Boot */
+	{ { icon_boot_chip,  5 }, { icon_boot_arrow, 2 }, { icon_boot_head, 3 } },
+	/* Hardware */
+	{ { icon_hw_die,     5 }, { icon_hw_pins,   12 }, { NULL, 0 } },
+	/* Platform */
+	{ { icon_plat_spine, 2 }, { icon_plat_layers, 8 }, { NULL, 0 } },
+	/* Storage */
+	{ { icon_store_disc, 9 }, { icon_store_spindle, 4 }, { NULL, 0 } },
+	/* System */
+	{ { icon_sys_ring,   9 }, { icon_sys_teeth,  8 }, { icon_sys_hub, 2 } },
+};
+
+static void _exo_section_icon(lv_obj_t *parent, unsigned section, lv_style_t *accent)
+{
+	if (section >= EXO_SECTION_COUNT) return;
+	/* Strokes come from the button's own accent style, so an active section
+	 * icon follows the selected text colour without a second style table. */
+	static lv_style_t stroke;
+	lv_style_copy(&stroke, accent);
+	stroke.body.opa = LV_OPA_TRANSP;
+	stroke.body.border.width = 0;
+	stroke.line.width = 2;
+	stroke.line.rounded = 0;
+	stroke.line.opa = LV_OPA_COVER;
+	stroke.line.color = accent->body.main_color;
+	for (unsigned s = 0; s < 3; ++s)
+	{
+		const exo_icon_stroke_t *desc = &exo_section_icons[section][s];
+		if (!desc->points || !desc->count) continue;
+		lv_obj_t *line = lv_line_create(parent, NULL);
+		lv_line_set_auto_size(line, false);
+		lv_obj_set_size(line, EXO_UI_SECTION_ICON, EXO_UI_SECTION_ICON);
+		lv_obj_set_style(line, &stroke);
+		lv_line_set_points(line, desc->points, desc->count);
+		lv_obj_set_click(line, false);
+	}
+}
+
+/* Column 2 is a navigation stack: depth 0 lists the routes of the active
+ * section, and entering a route pushes one level whose rows replace the
+ * column. A Back row is the first entry of every level above depth 0, so the
+ * column never needs a separate toolbar and the stack depth is bounded. */
+#define EXO_NAV_STACK_MAX 4
+
+static struct {
+	unsigned page;              /* page that opened this level, EXO_PAGE_COUNT = root */
+	const char *title;
+} exo_nav_stack[EXO_NAV_STACK_MAX];
+static unsigned exo_nav_depth;   /* 0 = section root, 1.. = pushed levels */
+
+/* Each pushed level owns a list of sub-entries. The registry stays the single
+ * source of truth for top-level routes; sub-entries are declared here so a
+ * level can describe what it contains without a second global registry. */
+typedef struct {
+	unsigned page;              /* page a sub-entry navigates to (EXO_PAGE_COUNT = none) */
+	const char *label;
+	unsigned target_depth;      /* depth to restore when activated */
+} exo_nav_entry_t;
+
+static void _exo_nav_clear_stack(void)
+{
+	exo_nav_depth = 0;
+	for (unsigned i = 0; i < EXO_NAV_STACK_MAX; ++i)
+		exo_nav_stack[i].page = EXO_PAGE_COUNT;
+	exo_nav_stack[0].page = EXO_PAGE_COUNT;
+	exo_nav_stack[0].title = NULL;
+}
+
+static const exo_nav_entry_t *exo_nav_children(unsigned page, unsigned *count);
+static void _exo_nav_push(unsigned page);
+
+/* Map a page back to the section that owns it. */
+static unsigned _exo_section_of_page(unsigned page)
+{
+	for (unsigned i = 0; i < sizeof(exo_routes) / sizeof(exo_routes[0]); ++i)
+		if (exo_routes[i].page == page) return exo_routes[i].section;
+	return EXO_SECTION_BOOT;
+}
+
+/* Page of the level currently on screen; EXO_PAGE_COUNT at the section root. */
+static unsigned _exo_nav_depth_page(void)
+{
+	if (exo_nav_depth >= EXO_NAV_STACK_MAX) return EXO_PAGE_COUNT;
+	return exo_nav_stack[exo_nav_depth].page;
+}
+
+/* True when `page` owns sub-entries and there is room for another level. */
+static int exo_nav_can_push(unsigned page)
+{
+	unsigned count = 0;
+	if (exo_nav_depth + 1 >= EXO_NAV_STACK_MAX) return 0;
+	if (!exo_nav_children(page, &count) || count == 0) return 0;
+	return 1;
+}
+
+/* Push the sub-level that belongs to `page`, then redraw column 2. Returning
+ * to a depth is always through _exo_nav_back, so depth only grows here. */
+static void _exo_nav_push(unsigned page)
+{
+	if (exo_nav_depth + 1 >= EXO_NAV_STACK_MAX) return;
+	unsigned count = 0;
+	if (!exo_nav_children(page, &count) || count == 0) return;
+	exo_nav_stack[++exo_nav_depth].page = page;
+	exo_nav_stack[exo_nav_depth].title = NULL;
+	_exo_fill_nav_column(_exo_section_of_page(page));
+}
+
+/* Back row handler: pop one level and redraw. Column 1 stays on the section
+ * so the user keeps the context the level belongs to. */
+static lv_res_t _exo_nav_back(lv_obj_t *btn)
+{
+	(void)btn;
+	if (exo_nav_depth == 0) return LV_RES_OK;
+	unsigned page = exo_nav_stack[exo_nav_depth].page;
+	exo_nav_stack[exo_nav_depth].page = EXO_PAGE_COUNT;
+	exo_nav_stack[exo_nav_depth].title = NULL;
+	exo_nav_depth--;
+	_exo_fill_nav_column(page == EXO_PAGE_COUNT ? exo_active_section
+	                                            : _exo_section_of_page(page));
+	return LV_RES_OK;
+}
+
+/* The tabview can change page without a section click (boot, save reload).
+ * Keep column 1 and column 2 consistent with whatever page is active. */
+static void _exo_sync_section(unsigned page)
+{
+	unsigned section = EXO_SECTION_BOOT;
+	for (unsigned i = 0; i < sizeof(exo_routes) / sizeof(exo_routes[0]); ++i)
+		if (exo_routes[i].page == page) { section = exo_routes[i].section; break; }
+	/* A page change that did not come from a section click still invalidates
+	 * any pushed level, because the level belonged to the old page. */
+	if (exo_nav_depth > 0 && exo_nav_stack[exo_nav_depth].page != page)
+		_exo_nav_clear_stack();
+	if (section != exo_active_section)
+	{
+		exo_active_section = section;
+		_exo_fill_nav_column(section);
+	}
+	_exo_section_highlight(section);
+}
+
+/* Sub-entries of a pushed level. Kind 0 is a leaf that routes to `page`;
+ * kind 1 expands in place to `target_depth`. */
+static const exo_nav_entry_t *exo_nav_children(unsigned page, unsigned *count)
+{
+	static const exo_nav_entry_t hardware[] = {
+		{ EXO_PAGE_ABOUT,       "Overview",    0 },
+		{ EXO_PAGE_HARDWARE,    "Hardware",    0 },
+		{ EXO_PAGE_DIAGNOSTICS, "Diagnostics", 0 },
 	};
-	static lv_style_t rail_style, nav_normal, nav_press, nav_selected, group_style;
+	static const exo_nav_entry_t platform[] = {
+		{ EXO_PAGE_VIRTUAL,    "Virtual Platform",  0 },
+		{ EXO_PAGE_USB,        "Connectivity",      0 },
+		{ EXO_PAGE_MANAGEMENT, "Remote Management", 0 },
+	};
+	static const exo_nav_entry_t storage[] = {
+		{ EXO_PAGE_TOOLS,       "Storage",     0 },
+		{ EXO_PAGE_MAINTENANCE, "Maintenance", 0 },
+	};
+	static const exo_nav_entry_t system[] = {
+		{ EXO_PAGE_SETUP,    "System Setup", 0 },
+		{ EXO_PAGE_SECURITY, "Security",     0 },
+		{ EXO_PAGE_POWER,    "Power",        0 },
+	};
+	switch (page)
+	{
+	case EXO_PAGE_ABOUT:       *count = 3; return hardware;
+	case EXO_PAGE_HARDWARE:    *count = 3; return hardware;
+	case EXO_PAGE_DIAGNOSTICS: *count = 3; return hardware;
+	case EXO_PAGE_VIRTUAL:
+	case EXO_PAGE_USB:
+	case EXO_PAGE_MANAGEMENT:  *count = 3; return platform;
+	case EXO_PAGE_TOOLS:
+	case EXO_PAGE_MAINTENANCE: *count = 2; return storage;
+	case EXO_PAGE_SETUP:
+	case EXO_PAGE_SECURITY:
+	case EXO_PAGE_POWER:       *count = 3; return system;
+	default:                   *count = 0; return NULL;
+	}
+}
+
+/* Column 2 is rebuilt on every section change and every push/pop; only the
+ * rows of the current stack level are present at any time. */
+static void _exo_fill_nav_column(unsigned section)
+{
+	static lv_style_t nav_normal, nav_press, nav_selected, back_normal;
+	static bool styles_ready;
+	if (!exo_nav_column) return;
+	lv_obj_clean(exo_nav_column);
+	if (!styles_ready)
+	{
+		lv_style_copy(&nav_normal, &exo_normal);
+		nav_normal.body.opa = LV_OPA_TRANSP;
+		nav_normal.body.border.width = 0;
+		nav_normal.body.radius = EXO_UI_CORNER_PANEL;
+		lv_style_copy(&nav_press, &exo_pressed);
+		nav_press.body.radius = EXO_UI_CORNER_PANEL;
+		lv_style_copy(&nav_selected, &nav_press);
+		nav_selected.body.border.part = LV_BORDER_LEFT;
+		nav_selected.body.border.width = EXO_UI_STRIPE_WIDTH;
+		lv_style_copy(&back_normal, &nav_normal);
+		back_normal.text.color = LV_COLOR_HEX(EXO_MUTED);
+		styles_ready = true;
+	}
+	for (unsigned i = 0; i < EXO_PAGE_COUNT; ++i) exo_nav[i] = NULL;
+	if (exo_nav_depth >= EXO_NAV_STACK_MAX) exo_nav_depth = EXO_NAV_STACK_MAX - 1;
+	const unsigned level_page = exo_nav_stack[exo_nav_depth].page;
+	unsigned child_count = 0;
+	const exo_nav_entry_t *children = level_page == EXO_PAGE_COUNT ? NULL :
+		exo_nav_children(level_page, &child_count);
+	int y = 0;
+	/* Back row: only above the section root, and always the first entry. */
+	if (exo_nav_depth > 0)
+	{
+		lv_obj_t *back = lv_btn_create(exo_nav_column, NULL);
+		lv_btn_set_fit(back, false, false);
+		lv_btn_set_layout(back, LV_LAYOUT_OFF);
+		lv_btn_set_style(back, LV_BTN_STYLE_REL, &back_normal);
+		lv_btn_set_style(back, LV_BTN_STYLE_PR, &nav_press);
+		lv_obj_set_size(back, EXO_UI_NAVCOL_W - 8, EXO_UI_NAVCOL_ROW_H);
+		lv_obj_set_pos(back, 4, y);
+		y += EXO_UI_NAVCOL_ROW_STEP;
+		((lv_btn_ext_t *)lv_obj_get_ext_attr(back))->idx = EXO_PAGE_COUNT;
+		lv_btn_set_action(back, LV_BTN_ACTION_CLICK, _exo_nav_back);
+		lv_obj_t *title = lv_label_create(back, NULL);
+		lv_obj_set_style(title, &exo_nav_label);
+		lv_label_set_long_mode(title, LV_LABEL_LONG_DOT);
+		lv_obj_set_width(title, EXO_UI_NAVCOL_W - 32);
+		lv_label_set_static_text(title, "< Back");
+		lv_obj_align(title, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
+	}
+	if (children)
+	{
+		for (unsigned i = 0; i < child_count; ++i)
+		{
+			lv_obj_t *button = lv_btn_create(exo_nav_column, NULL);
+			lv_btn_set_fit(button, false, false);
+			lv_btn_set_layout(button, LV_LAYOUT_OFF);
+			lv_btn_set_style(button, LV_BTN_STYLE_REL, &nav_normal);
+			lv_btn_set_style(button, LV_BTN_STYLE_PR, &nav_press);
+			lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &nav_selected);
+			lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &nav_press);
+			lv_obj_set_size(button, EXO_UI_NAVCOL_W - 8, EXO_UI_NAVCOL_ROW_H);
+			lv_obj_set_pos(button, 4, y);
+			y += EXO_UI_NAVCOL_ROW_STEP;
+			((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx = children[i].page;
+			lv_btn_set_action(button, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
+			lv_obj_t *label = lv_label_create(button, NULL);
+			lv_obj_set_style(label, &exo_nav_label);
+			lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
+			lv_obj_set_width(label, EXO_UI_NAVCOL_W - 32);
+			lv_label_set_static_text(label, children[i].label);
+			lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
+			exo_nav[children[i].page] = button;
+		}
+		return;
+	}
+	for (unsigned i = 0; i < sizeof(exo_routes) / sizeof(exo_routes[0]); ++i)
+	{
+		if (exo_routes[i].section != section) continue;
+		lv_obj_t *button = lv_btn_create(exo_nav_column, NULL);
+		lv_btn_set_fit(button, false, false);
+		lv_btn_set_layout(button, LV_LAYOUT_OFF);
+		lv_btn_set_style(button, LV_BTN_STYLE_REL, &nav_normal);
+		lv_btn_set_style(button, LV_BTN_STYLE_PR, &nav_press);
+		lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &nav_selected);
+		lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &nav_press);
+		lv_obj_set_size(button, EXO_UI_NAVCOL_W - 8, EXO_UI_NAVCOL_ROW_H);
+		lv_obj_set_pos(button, 4, y);
+		y += EXO_UI_NAVCOL_ROW_STEP;
+		((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx = exo_routes[i].page;
+		lv_btn_set_action(button, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
+		lv_obj_t *label = lv_label_create(button, NULL);
+		lv_obj_set_style(label, &exo_nav_label);
+		lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
+		lv_obj_set_width(label, EXO_UI_NAVCOL_W - 32);
+		lv_label_set_static_text(label, exo_routes[i].name);
+		lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
+		exo_nav[exo_routes[i].page] = button;
+	}
+}
+
+/* Section buttons keep their own toggle state; exactly one is active. */
+static void _exo_section_highlight(unsigned section)
+{
+	for (unsigned s = 0; s < EXO_SECTION_COUNT; ++s)
+	{
+		if (!exo_sections[s]) continue;
+		lv_btn_set_state(exo_sections[s], s == section ? LV_BTN_STATE_TGL_REL : LV_BTN_STATE_REL);
+		lv_obj_t *label = lv_obj_get_child(exo_sections[s], NULL);
+		if (label) lv_obj_set_style(label, s == section ? &exo_nav_selected_label : &exo_nav_label);
+	}
+}
+
+/* Column 1 never changes the page by itself: it swaps column 2 and moves the
+ * tabview to the first route of the section it opens. */
+static lv_res_t _exo_section_route(lv_obj_t *btn)
+{
+	unsigned section = ((lv_btn_ext_t *)lv_obj_get_ext_attr(btn))->idx;
+	if (section >= EXO_SECTION_COUNT) return LV_RES_OK;
+	exo_active_section = section;
+	/* Opening a section always returns column 2 to its root level. */
+	_exo_nav_clear_stack();
+	_exo_fill_nav_column(section);
+	_exo_section_highlight(section);
+	for (unsigned i = 0; i < sizeof(exo_routes) / sizeof(exo_routes[0]); ++i)
+	{
+		if (exo_routes[i].section != section) continue;
+		unsigned page = exo_routes[i].page;
+		/* Reuse the router so detail windows unwind exactly as before. */
+		if (exo_nav[page]) _exo_sidebar_route(exo_nav[page]);
+		break;
+	}
+	return LV_RES_OK;
+}
+
+static void _exo_create_sidebar(lv_obj_t *scr)
+{
+	static lv_style_t rail_style, section_normal, section_press, section_selected, icon_style;
 	lv_style_copy(&rail_style, &lv_style_plain_color);
 	if (EXO_IS_DEFAULT_THEME(n_cfg.theme_bg, n_cfg.theme_color))
 		rail_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);
@@ -4247,57 +4616,64 @@ static void _exo_create_sidebar(lv_obj_t *scr)
 	exo_nav_label.text.letter_space = 0;
 	lv_style_copy(&exo_nav_selected_label, &exo_nav_label);
 	exo_nav_selected_label.text.color = exo_heading.text.color;
-	lv_style_copy(&group_style, &exo_sub);
-	group_style.text.color = exo_heading.text.color;
-	group_style.text.letter_space = 0;
-	lv_style_copy(&nav_normal, &exo_normal);
-	nav_normal.body.opa = LV_OPA_TRANSP;
-	nav_normal.body.border.width = 0;
-	nav_normal.body.radius = 0;
-	lv_style_copy(&nav_press, &exo_pressed);
-	nav_press.body.radius = 0;
-	lv_style_copy(&nav_selected, &nav_press);
-	nav_selected.body.border.part = LV_BORDER_LEFT;
-	nav_selected.body.border.width = 4;
 	lv_obj_t *edge = lv_cont_create(scr, NULL);
 	lv_cont_set_fit(edge, false, false);
 	lv_cont_set_style(edge, &exo_rule);
 	lv_obj_set_size(edge, 1, 592);
 	lv_obj_set_pos(edge, 239, 64);
 	lv_obj_set_click(edge, false);
-	int y = 72;
-	const char *group = NULL;
-	for (unsigned i = 0; i < sizeof(routes) / sizeof(routes[0]); ++i)
+	lv_style_copy(&section_normal, &exo_normal);
+	section_normal.body.opa = LV_OPA_TRANSP;
+	section_normal.body.border.width = 0;
+	section_normal.body.radius = EXO_UI_CORNER_PANEL;
+	lv_style_copy(&section_press, &exo_pressed);
+	section_press.body.radius = EXO_UI_CORNER_PANEL;
+	lv_style_copy(&section_selected, &section_press);
+	section_selected.body.border.part = LV_BORDER_LEFT;
+	section_selected.body.border.width = EXO_UI_STRIPE_WIDTH;
+	lv_style_copy(&icon_style, &lv_style_plain_color);
+	icon_style.body.main_color = exo_heading.text.color;
+	icon_style.body.grad_color = icon_style.body.main_color;
+	icon_style.body.border.width = 0;
+	icon_style.body.shadow.width = 0;
+	/* Column 2 sits to the right of the section column and is rebuilt by
+	 * _exo_fill_nav_column whenever the active section changes. */
+	exo_nav_column = lv_cont_create(scr, NULL);
+	lv_cont_set_fit(exo_nav_column, false, false);
+	lv_cont_set_style(exo_nav_column, &lv_style_transp);
+	lv_obj_set_size(exo_nav_column, EXO_UI_NAVCOL_W, 592 - EXO_UI_NAVCOL_Y);
+	lv_obj_set_pos(exo_nav_column, EXO_UI_NAVCOL_X, 64 + EXO_UI_NAVCOL_Y);
+	lv_obj_set_click(exo_nav_column, false);
+	/* Column 1: five equal sections, each an icon above its own label. */
+	const int step = (592 - EXO_UI_SECTION_Y * 2) / EXO_SECTION_COUNT;
+	for (unsigned s = 0; s < EXO_SECTION_COUNT; ++s)
 	{
-		if (!group || strcmp(group, routes[i].group))
-		{
-			group = routes[i].group;
-			lv_obj_t *heading = lv_label_create(scr, NULL);
-			lv_obj_set_style(heading, &group_style);
-			lv_label_set_static_text(heading, group);
-			lv_obj_set_pos(heading, 16, y);
-			y += 24;
-		}
 		lv_obj_t *button = lv_btn_create(scr, NULL);
 		lv_btn_set_fit(button, false, false);
 		lv_btn_set_layout(button, LV_LAYOUT_OFF);
-		lv_btn_set_style(button, LV_BTN_STYLE_REL, &nav_normal);
-		lv_btn_set_style(button, LV_BTN_STYLE_PR, &nav_press);
-		lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &nav_selected);
-		lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &nav_press);
-		lv_obj_set_size(button, 218, 38);
-		lv_obj_set_pos(button, 12, y);
-		y += 42;
-		((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx = routes[i].page;
-		lv_btn_set_action(button, LV_BTN_ACTION_CLICK, _exo_sidebar_route);
+		lv_btn_set_style(button, LV_BTN_STYLE_REL, &section_normal);
+		lv_btn_set_style(button, LV_BTN_STYLE_PR, &section_press);
+		lv_btn_set_style(button, LV_BTN_STYLE_TGL_REL, &section_selected);
+		lv_btn_set_style(button, LV_BTN_STYLE_TGL_PR, &section_press);
+		lv_obj_set_size(button, EXO_UI_SECTION_W, step - EXO_UI_SECTION_GAP);
+		lv_obj_set_pos(button, EXO_UI_SECTION_X, 64 + EXO_UI_SECTION_Y + s * step);
+		((lv_btn_ext_t *)lv_obj_get_ext_attr(button))->idx = s;
+		lv_btn_set_action(button, LV_BTN_ACTION_CLICK, _exo_section_route);
+		lv_obj_t *icon = lv_cont_create(button, NULL);
+		lv_cont_set_fit(icon, false, false);
+		lv_cont_set_style(icon, &lv_style_transp);
+		lv_obj_set_size(icon, EXO_UI_SECTION_ICON, EXO_UI_SECTION_ICON);
+		lv_obj_align(icon, NULL, LV_ALIGN_IN_TOP_MID, 0, 12);
+		lv_obj_set_click(icon, false);
+		_exo_section_icon(icon, s, &icon_style);
 		lv_obj_t *label = lv_label_create(button, NULL);
 		lv_obj_set_style(label, &exo_nav_label);
-		lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
-		lv_obj_set_width(label, 194);
-		lv_label_set_static_text(label, routes[i].name);
-		lv_obj_align(label, NULL, LV_ALIGN_IN_LEFT_MID, 12, 0);
-		exo_nav[routes[i].page] = button;
+		lv_label_set_static_text(label, exo_section_names[s]);
+		lv_obj_align(label, NULL, LV_ALIGN_IN_BOTTOM_MID, 0, -10);
+		exo_sections[s] = button;
 	}
+	_exo_fill_nav_column(EXO_SECTION_BOOT);
+	_exo_section_highlight(EXO_SECTION_BOOT);
 	_exo_nav_highlight(EXO_PAGE_BOOT);
 }
 
@@ -4431,6 +4807,7 @@ void nyx_check_ini_changes()
 static lv_res_t _show_hide_save_button(lv_obj_t *tv, uint16_t tab_idx)
 {
 	_exo_nav_highlight(tab_idx);
+	_exo_sync_section(tab_idx);
 	if (tab_idx == EXO_PAGE_SETUP) // Options.
 	{
 		lv_btn_set_action(status_bar.mid, LV_BTN_ACTION_CLICK, _save_options_action);
@@ -4658,6 +5035,10 @@ static void _nyx_main_menu(lv_theme_t * th)
 
 	// Create status bar.
 	_create_status_bar(th);
+	/* Fill every reading before the first frame: the periodic task only runs
+	 * on the next lv_task_handler tick, so placeholders would otherwise be
+	 * visible as real zeros. */
+	_update_status_bar(NULL);
 
 	// Create tasks.
 	system_tasks.task.dram_periodic_comp = lv_task_create(minerva_periodic_training, EMC_PERIODIC_TRAIN_MS, LV_TASK_PRIO_HIGHEST, NULL);
@@ -4768,7 +5149,7 @@ void nyx_load_and_run()
 	lv_style_copy(&focus_style, &lv_style_transp);
 	focus_style.body.empty = 0;
 	focus_style.body.opa = LV_OPA_TRANSP;
-	focus_style.body.radius = 0;
+	focus_style.body.radius = EXO_UI_CORNER_PANEL;
 	focus_style.body.border.width = EXO_UI_FOCUS_WIDTH;
 	focus_style.body.border.part = LV_BORDER_FULL;
 	focus_style.body.border.opa = LV_OPA_COVER;

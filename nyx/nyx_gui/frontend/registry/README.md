@@ -35,3 +35,21 @@ Validation: 31 route checks and 6 geometry/palette checks passed; Nyx ARM build 
 FilePicker styles are shared by the native payload list and file-based emuMMC selection. The exact native filename, callback and mount behavior remain intact. Empty payload directories have an explicit message. Wizard presentation is shared by partition scheme selection and partition review; all original warning text and native branch conditions remain. The pre-existing cancellation return after deleting the modal now correctly returns LV_RES_INV. No partitioning or payload execution was performed.
 
 Validation: 32 route checks and 6 geometry/palette checks passed; Nyx ARM build 532141 bytes. Hardware acceptance pending.
+
+## R10
+
+The primary router is now two columns over the existing 12 route IDs. Column 1
+is exactly five sections (`EXO_UI_SECTION_COUNT`), evenly stacked over the
+592px content band, each an icon above its own label and with no background
+plate; the glyphs are LVGL primitives, not image assets. Column 2 is a separate
+transparent container (`exo_nav_column`) rebuilt from this registry on every
+section change, so it can never list a route the table does not contain.
+
+Every `EXO_ROUTE` now carries its section instead of a text group heading. The
+page ID set is unchanged, `_exo_sidebar_route` is untouched, and switching
+happens on press only. `_exo_sync_section` re-aligns both columns when the
+tabview changes page from anywhere else. No hardware operation changed.
+
+Validation: `check_obsidian_visual.py` 27 tests OK (4 host-compiler harnesses
+skipped); Nyx ARM build 153/153 objects, link rc=0, `output/nyx.bin` 606309
+bytes. Physical display and input acceptance pending.

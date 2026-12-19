@@ -3,17 +3,71 @@
 No LVGL font rendering, physical panel rotation or hardware qualification.
 """
 from collections import Counter
+from contextlib import contextmanager
 from hashlib import sha256
 from pathlib import Path
 import itertools
 import os
 import re
+import shutil
 import subprocess
-import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONT = ROOT / "nyx/nyx_gui/frontend"
+
+# Scratch space for the C harnesses compiled by this suite.
+#
+# tempfile.TemporaryDirectory()/mkdtemp() cannot be used here: they create the
+# directory with mode 0o700, which drops the inherited sandbox-write entry a
+# confined child process needs, so the very next write into the new directory
+# fails with PermissionError. A plain mkdir inherits normal permissions instead.
+# Keeping scratch under ROOT also guarantees it stays inside the writable tree.
+SCRATCH = ROOT / ".ui-scratch"
+_scratch_serial = 0
+
+
+@contextmanager
+def scratch_dir():
+    """Provide a fresh writable directory inside the repository checkout."""
+    global _scratch_serial
+    SCRATCH.mkdir(parents=True, exist_ok=True)
+    _scratch_serial += 1
+    path = SCRATCH / ("run%d" % (_scratch_serial,))
+    # mkdir() inherits the real permissions; tempfile would not.
+    path.mkdir()
+    try:
+        yield str(path)
+    finally:
+        shutil.rmtree(path, ignore_errors=True)
+
+
+def cc_command():
+    """Return the C compiler argv[0], or None when none can actually run.
+
+    A toolchain that exists on PATH is not enough: the bundled MSYS2 gcc in
+    this checkout aborts at startup with "couldn't create signal pipe,
+    Win32 error 5" under the host sandbox. Probe it once so the C harness
+    tests report a skip with a real reason instead of a cryptic crash.
+    """
+    candidate = os.environ.get("CC", "cc")
+    try:
+        probe = subprocess.run([candidate, "--version"], capture_output=True,
+                               timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return candidate if probe.returncode == 0 else None
+
+
+CC = cc_command()
+
+
+def require_cc(test):
+    """Skip a harness test when no working C compiler is available."""
+    return unittest.skipUnless(
+        CC, "no working C compiler (%r): harness build skipped" % (
+            os.environ.get("CC", "cc"),))(test)
+
 TOKENS = {name: int(value, 0) for name, value in re.findall(
     r"^#define\s+(EXO_\w+)\s+(0x[0-9A-Fa-f]+|\d+)u?\s*$",
     (ROOT / "bdk/exo_ui_theme.h").read_text(), re.M)}
@@ -26,7 +80,21 @@ GOLDEN = {
 
 
 def function(source, name):
-    return source.split(name + "(", 1)[1].split("\n}\n", 1)[0]
+    """Return the body of the definition of `name`, not a prototype.
+
+    A forward declaration ends with ");" on the same logical line, so splitting
+    on the first occurrence of the name can land on a prototype. Prefer the
+    first occurrence whose parameter list is followed by a body.
+    """
+    index = 0
+    while True:
+        index = source.find(name + "(", index)
+        if index < 0:
+            raise AssertionError("no definition of %r" % (name,))
+        tail = source[index + len(name) + 1:]
+        if not re.match(r"[^()]*\)\s*;", tail):
+            return tail.split("\n}\n", 1)[0]
+        index += len(name)
 
 
 def tok(name):
@@ -50,14 +118,86 @@ class ObsidianGeometry(unittest.TestCase):
     def test_sidebar(self):
         body = function(GUI, "static void _exo_create_sidebar")
         entries = re.findall(r'^EXO_ROUTE\(', (FRONT / 'registry/sidebar_routes.inc').read_text(), re.M)
-        self.assertIn('#include "registry/sidebar_routes.inc"', body)
+        # The registry is the only place the page->section mapping lives.
+        self.assertIn('#include "registry/sidebar_routes.inc"', GUI)
         self.assertEqual(len(entries), 12)
-        self.assertIn("lv_obj_set_size(button, 218, 38);", body)
-        self.assertIn("lv_obj_set_pos(button, 12, y);", body)
-        self.assertLessEqual(12 + 218, 240)
-        self.assertIn("y += 24;", body)
-        self.assertIn("y += 42;", body)
-        self.assertLessEqual(72 + 3 * 24 + 11 * 42 + 38, 656)
+        # Column 1 is exactly five sections, evenly stacked, icon above label.
+        self.assertIn("for (unsigned s = 0; s < EXO_SECTION_COUNT; ++s)", body)
+        self.assertIn("const int step = (592 - EXO_UI_SECTION_Y * 2) / EXO_SECTION_COUNT;", body)
+        self.assertIn("lv_obj_set_size(button, EXO_UI_SECTION_W, step - EXO_UI_SECTION_GAP);", body)
+        self.assertIn("_exo_section_icon(icon, s, &icon_style);", body)
+        self.assertIn("lv_obj_align(label, NULL, LV_ALIGN_IN_BOTTOM_MID, 0, -10);", body)
+        self.assertEqual(tok("UI_SECTION_COUNT"), 5)
+        self.assertLessEqual(tok("UI_SECTION_X") + tok("UI_SECTION_W"), 240)
+        self.assertLessEqual(tok("UI_SECTION_Y") + 5 * ((592 - 2 * tok("UI_SECTION_Y")) // 5), 592)
+        # Column 2 is a separate container holding only the active section.
+        self.assertIn("lv_obj_set_size(exo_nav_column, EXO_UI_NAVCOL_W, 592 - EXO_UI_NAVCOL_Y);", body)
+        self.assertLessEqual(tok("UI_NAVCOL_X") + tok("UI_NAVCOL_W"), 1040)
+        navcol = function(GUI, "static void _exo_fill_nav_column")
+        self.assertIn("if (exo_routes[i].section != section) continue;", navcol)
+        self.assertIn("lv_btn_create(exo_nav_column, NULL)", navcol)
+        self.assertIn("lv_obj_set_size(button, EXO_UI_NAVCOL_W - 8, EXO_UI_NAVCOL_ROW_H);", navcol)
+
+    def test_section_icons_are_distinct_vectors(self):
+        """Each section owns its own vector glyph, not a shared placeholder."""
+        icon = function(GUI, "static void _exo_section_icon")
+        self.assertIn("lv_line_create(parent, NULL)", icon)
+        self.assertIn("lv_line_set_points(line, desc->points, desc->count)", icon)
+        self.assertIn("stroke.line.width = 2;", icon)
+        # Exactly one icon-stroke table, indexed by section.
+        self.assertIn("static const exo_icon_stroke_t exo_section_icons[EXO_SECTION_COUNT][3]", GUI)
+        # Slice out the stroke table itself (an array, so `function()` does not
+        # apply) and check the five documented section rows.
+        table_start = GUI.index("static const exo_icon_stroke_t exo_section_icons")
+        table = GUI[table_start:].split("\n};", 1)[0]
+        for section in ("Boot", "Hardware", "Platform", "Storage", "System"):
+            self.assertIn("/* %s */" % section, table)
+        rows = re.split(r"/\* (?:Boot|Hardware|Platform|Storage|System) \*/", table)[1:]
+        self.assertEqual(len(rows), 5)
+        seen = set()
+        for row in rows:
+            glyphs = set(re.findall(r"\b(icon_[a-z0-9_]+)\b", row))
+            self.assertTrue(glyphs, "a section row has no glyph")
+            # Two sections must never share a glyph: each icon is distinct.
+            self.assertFalse(glyphs & seen, "two sections reuse the same glyph")
+            seen |= glyphs
+        # Every referenced glyph is a defined point array whose coordinates all
+        # stay inside the icon box, so no stroke can be clipped at draw time.
+        limit = tok("UI_SECTION_ICON")
+        for name in sorted(seen):
+            marker = "static const lv_point_t " + name
+            self.assertIn(marker, GUI, "%s is not defined" % name)
+            body = GUI[GUI.index(marker):].split("\n};", 1)[0]
+            points = body.split("[", 1)[-1]
+            nums = [int(v) for v in re.findall(r"\b(\d+)\b", points)]
+            self.assertTrue(nums, "%s has no points" % name)
+            self.assertLessEqual(max(nums), limit, "%s escapes the icon box" % name)
+
+    def test_nav_column_is_a_bounded_stack(self):
+        """Column 2 is a depth stack with a Back row, not a flat page list."""
+        self.assertIn("#define EXO_NAV_STACK_MAX 4", GUI)
+        # Depth is bounded: push refuses at the cap, and the render clamps too.
+        push = function(GUI, "static void _exo_nav_push")
+        self.assertIn("if (exo_nav_depth + 1 >= EXO_NAV_STACK_MAX) return;", push)
+        fill = function(GUI, "static void _exo_fill_nav_column")
+        self.assertIn("if (exo_nav_depth >= EXO_NAV_STACK_MAX) exo_nav_depth = EXO_NAV_STACK_MAX - 1;", fill)
+        # The Back row exists only above the root and is always laid out first.
+        self.assertIn("if (exo_nav_depth > 0)", fill)
+        self.assertLess(fill.index("lv_label_set_static_text(title, \"< Back\");"),
+                        fill.index("for (unsigned i = 0; i < child_count; ++i)"))
+        back = function(GUI, "static lv_res_t _exo_nav_back")
+        self.assertIn("if (exo_nav_depth == 0) return LV_RES_OK;", back)
+        self.assertIn("exo_nav_depth--;", back)
+        # Opening a section from column 1 always returns column 2 to its root.
+        self.assertIn("_exo_nav_clear_stack();",
+                      function(GUI, "static lv_res_t _exo_section_route"))
+        # A side channel page change invalidates a level that belonged to the
+        # old page, so the stack can never describe a stale page.
+        self.assertIn("_exo_nav_clear_stack();", function(GUI, "static void _exo_sync_section"))
+        # Pushing only happens for levels that actually own sub-entries.
+        can_push = function(GUI, "static int exo_nav_can_push")
+        self.assertIn("exo_nav_children(page, &count)", can_push)
+        self.assertIn("count == 0", can_push)
 
     def test_r2_management_rows(self):
         body = function(GUI, "static void _create_tab_management")
@@ -70,8 +210,16 @@ class ObsidianGeometry(unittest.TestCase):
 
     def test_r2_shell_geometry(self):
         row = function(GUI, "lv_obj_t *exo_ui_row")
-        self.assertIn("int y = 88 + (column * 4 + row) * 62;",row)
-        self.assertIn("lv_obj_set_size(button, 565, 52);",row)
+        # The row box is now owned by the shared component library: the screen
+        # wrapper only maps column/row onto a slot and delegates.
+        self.assertIn("int slot = column * 4 + row;", row)
+        self.assertIn("exo_detail_row(parent, &exo_ui, slot, label, description, action);", row)
+        lib = (FRONT / "theme/exo_components.h").read_text()
+        self.assertIn("#define EXO_C_ROW_W           565", lib)
+        self.assertIn("#define EXO_C_ROW_H           52", lib)
+        self.assertIn("#define EXO_C_ROW_STEP        62", lib)
+        self.assertIn("#define EXO_C_HELP_X          610", lib)
+        self.assertIn("#define EXO_C_HELP_W          388", lib)
         self.assertLessEqual(24+565,610)
         self.assertLessEqual(610+388,1040)
         self.assertLessEqual(88+7*62+52,592)
@@ -185,13 +333,14 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("emummc_img = NULL;", function(emu, "static lv_res_t _action_win_change_emummc_close"))
         self.assertIn("if (attempt >= EXO_DETAIL_LIMIT) return LV_RES_OK;", GUI)
 
+    @require_cc
     def test_r3f_runtime_detail_lifecycle(self):
         stack = GUI.split("#define EXO_DETAIL_LIMIT", 1)[1].split("lv_obj_t *nyx_create_standard_window", 1)[0]
         source = "#define EXO_DETAIL_LIMIT" + stack
         source += "lv_obj_t *exo_create_detail_window(" + function(GUI, "lv_obj_t *exo_create_detail_window") + "\n}\n"
         source += "void exo_detail_restore_viewport(" + function(GUI, "void exo_detail_restore_viewport") + "\n}\n"
         source += "static lv_res_t _exo_sidebar_route(" + function(GUI, "static lv_res_t _exo_sidebar_route") + "\n}\n"
-        with tempfile.TemporaryDirectory() as td:
+        with scratch_dir() as td:
             folder = Path(td)
             (folder / "exo_detail_under_test.inc").write_text(source)
             binary = folder / "detail-test"
@@ -224,12 +373,15 @@ class ObsidianGeometry(unittest.TestCase):
     def test_r3_palette_is_applied(self):
         style = (FRONT / "theme/flat_rows.h").read_text()
         self.assertIn("normal->body.opa = LV_OPA_COVER;", style)
-        self.assertIn("normal->body.border.width = 1;", style)
+        # Borders and corners come from the shared tokens, never from literals.
+        self.assertIn("normal->body.border.width = EXO_UI_BORDER_WIDTH;", style)
         self.assertIn("active->body.opa = LV_OPA_COVER;", style)
         self.assertIn("active->body.border.color = LV_COLOR_HEX(EXO_ACCENT);", style)
-        self.assertIn("_exo_row_palette(&exo_normal, &exo_pressed);", GUI)
-        self.assertIn("exo_flat_row_styles(normal, active, th->btn.rel);", GUI)
-        self.assertIn("active->body.border.color = COLOR_HOS_TURQUOISE_EX(n_cfg.theme_color);", GUI)
+        # The row palette now lives once, in the shared component library.
+        lib = (FRONT / "theme/exo_components.h").read_text()
+        self.assertIn("s->active.body.border.color = LV_COLOR_HEX(EXO_ACCENT);", lib)
+        self.assertIn("s->active.body.border.color = COLOR_HOS_TURQUOISE_EX(theme_hue);", lib)
+        self.assertIn("exo_components_init(&exo_ui, n_cfg.theme_bg, n_cfg.theme_color);", GUI)
         self.assertIn("rail_style.body.main_color = LV_COLOR_HEX(EXO_CHROME);", GUI)
         self.assertIn("base_bg_style.body.main_color = LV_COLOR_HEX(EXO_BASE);", GUI)
 
@@ -239,20 +391,29 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("normal->body.border.part = LV_BORDER_FULL;", style)
         self.assertIn("normal->body.empty = 0;", style)
         nav = function(GUI, "static void _exo_create_sidebar")
-        self.assertIn("nav_normal.body.opa = LV_OPA_TRANSP;", nav)
-        self.assertIn("nav_selected.body.border.part = LV_BORDER_LEFT;", nav)
-        self.assertIn("nav_selected.body.border.width = 4;", nav)
+        # Both columns keep transparent inactive rows and a left accent stripe
+        # on the selected row; the styles are built once, in one place each.
+        self.assertIn("section_normal.body.opa = LV_OPA_TRANSP;", nav)
+        self.assertIn("section_selected.body.border.part = LV_BORDER_LEFT;", nav)
+        self.assertIn("section_selected.body.border.width = EXO_UI_STRIPE_WIDTH;", nav)
+        navcol = function(GUI, "static void _exo_fill_nav_column")
+        self.assertIn("nav_normal.body.opa = LV_OPA_TRANSP;", navcol)
+        self.assertIn("nav_selected.body.border.part = LV_BORDER_LEFT;", navcol)
+        self.assertIn("nav_selected.body.border.width = EXO_UI_STRIPE_WIDTH;", navcol)
         self.assertIn("lv_obj_set_size(edge, 1, 592);", nav)
         self.assertIn("_exo_nav_highlight(EXO_PAGE_BOOT);", nav)
         self.assertIn("_exo_nav_highlight(tab_idx);", GUI)
-        self.assertIn("exo_heading.text.font = &interui_30;", GUI)
-        self.assertIn("_exo_divider(parent, 24, 80, 980);", GUI)
+        self.assertIn("_exo_sync_section(tab_idx);", GUI)
+        # Typography and the heading rule are library-owned now.
+        lib = (FRONT / "theme/exo_components.h").read_text()
+        self.assertIn("s->title.text.font = &interui_30;", lib)
+        self.assertIn("exo_rule_create(parent, s, EXO_C_PAGE_X, EXO_C_RULE_Y, width);", lib)
+        self.assertIn("exo_page_header(parent, &exo_ui, title, subtitle, 980);", GUI)
         self.assertLess(80, 88)
         self.assertIn("lv_obj_set_size(header, 1280, 63);", GUI)
         self.assertIn("lv_obj_set_click(header, false);", GUI)
         row = function(GUI, "lv_obj_t *exo_ui_row")
-        self.assertEqual(row.count("lv_label_create(button, NULL)"), 1)
-        self.assertIn("lv_btn_set_action(button, LV_BTN_ACTION_CLICK, action);", row)
+        self.assertIn("exo_detail_row(", row)
 
     def test_r14b_contiguous_platform_rows(self):
         for page in ("_create_tab_usb", "_create_tab_virtual_platform"):
@@ -318,6 +479,7 @@ class ObsidianGeometry(unittest.TestCase):
         self.assertIn("input_origin_preview=NULL",GUI)
         self.assertIn("touch_origin.gesture.released=IO_UNKNOWN",GUI)
 
+    @require_cc
     def test_r68n25_native_release_context(self):
         core=(ROOT/"bdk/libs/lvgl/lv_core/lv_indev.c").read_text()
         # Compile the exact helper implementation with minimal LVGL types.
@@ -366,7 +528,7 @@ int main(void){
     return 0;
 }
 """
-        with tempfile.TemporaryDirectory() as td:
+        with scratch_dir() as td:
             src=Path(td)/"release.c"
             exe=Path(td)/"release"
             src.write_text(preamble+core[start:end]+harness)
@@ -433,8 +595,9 @@ int main(void){
         self.assertLessEqual(24+950,980)
         self.assertLessEqual(88+31*74+60,108+32*74)
 
+    @require_cc
     def test_r14_legacy_neutral_theme_migration(self):
-        with tempfile.TemporaryDirectory() as td:
+        with scratch_dir() as td:
             source = Path(td) / "theme.c"
             source.write_text('#include "exo_ui_theme.h"\n#include <assert.h>\nint main(void){\n'
                               'for(unsigned hue=0;hue<=360;hue++){\n'
@@ -541,8 +704,9 @@ int main(void) {
 
 
 class BootFramebuffer(unittest.TestCase):
+    @require_cc
     def test_actual_c_renderer(self):
-        with tempfile.TemporaryDirectory() as directory:
+        with scratch_dir() as directory:
             work = Path(directory)
             (work / "libs/compr").mkdir(parents=True)
             (work / "libs/compr/blz.h").write_text("")

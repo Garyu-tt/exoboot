@@ -14,13 +14,13 @@ static void init_styles(void)
     scrim.body.opa = LV_OPA_60;
     scrim.body.border.width = 0;
     scrim.body.shadow.width = 0;
-    scrim.body.radius = 0;
+    scrim.body.radius = EXO_UI_CORNER_PANEL;
     lv_style_copy(&panel, lv_theme_get_current()->mbox.bg);
     panel.body.main_color = LV_COLOR_HEX(EXO_RAISED);
     panel.body.grad_color = panel.body.main_color;
     panel.body.opa = LV_OPA_COVER;
-    panel.body.radius = 0;
-    panel.body.border.width = 1;
+    panel.body.radius = EXO_UI_CORNER_PANEL;
+    panel.body.border.width = EXO_UI_BORDER_WIDTH;
     panel.body.border.color = LV_COLOR_HEX(EXO_BORDER);
     panel.body.shadow.width = 0;
     panel.body.padding.hor = 24;
@@ -36,7 +36,7 @@ static void init_styles(void)
     normal.body.main_color = LV_COLOR_HEX(EXO_SURFACE);
     normal.body.grad_color = normal.body.main_color;
     normal.body.opa = LV_OPA_COVER;
-    normal.body.radius = 0;
+    normal.body.radius = EXO_UI_CORNER_PANEL;
     normal.body.border.width = 0;
     normal.body.shadow.width = 0;
     normal.body.padding.ver = 14;
@@ -45,7 +45,7 @@ static void init_styles(void)
     lv_style_copy(&pressed, &normal);
     pressed.body.main_color = LV_COLOR_HEX(EXO_ACTIVE);
     pressed.body.grad_color = pressed.body.main_color;
-    pressed.body.border.width = 2;
+    pressed.body.border.width = EXO_UI_BORDER_FOCUS;
     pressed.body.border.color = LV_COLOR_HEX(EXO_ACCENT);
     lv_style_copy(&inactive, &normal);
     inactive.body.main_color = LV_COLOR_HEX(EXO_DISABLED);

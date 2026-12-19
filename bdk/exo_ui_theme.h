@@ -40,7 +40,28 @@
 #define EXO_UI_DETAIL_STEP 116
 #define EXO_UI_ROW_INSET 20
 #define EXO_UI_FOCUS_WIDTH 3
-#define EXO_UI_RADIUS 0
+/* Row surfaces carry a small radius so a focused row reads as a surface
+ * instead of a bare rectangle; modal panels and rails stay square. Both
+ * values are tokens so no component hardcodes its own corner again. */
+#define EXO_UI_CORNER_ROW 3
+#define EXO_UI_CORNER_PANEL 0
+#define EXO_UI_BORDER_WIDTH 1
+#define EXO_UI_BORDER_FOCUS 2
+#define EXO_UI_STRIPE_WIDTH 4
+
+/* Primary router (column 1): fixed set of five sections, evenly stacked.
+ * Column 2 lists the routes of the active section. */
+#define EXO_UI_SECTION_COUNT 5
+#define EXO_UI_SECTION_X 12
+#define EXO_UI_SECTION_Y 8
+#define EXO_UI_SECTION_W 216
+#define EXO_UI_SECTION_ICON 26
+#define EXO_UI_SECTION_GAP 6
+#define EXO_UI_NAVCOL_X 240
+#define EXO_UI_NAVCOL_W 200
+#define EXO_UI_NAVCOL_ROW_H 44
+#define EXO_UI_NAVCOL_ROW_STEP 46
+#define EXO_UI_NAVCOL_Y 8
 #define EXO_UI_METRIC_WIDTH 304
 #define EXO_UI_METRIC_HEIGHT 100
 #define EXO_UI_METRIC_STEP 316

@@ -9,7 +9,7 @@ static inline void exo_progress_palette(lv_style_t *style, const lv_style_t *bas
     lv_style_copy(style, base);
     style->body.main_color = LV_COLOR_HEX(rgb);
     style->body.grad_color = style->body.main_color;
-    style->body.radius = 0;
+    style->body.radius = EXO_UI_CORNER_PANEL;
     style->body.border.width = 0;
     style->body.shadow.width = 0;
     style->body.opa = LV_OPA_COVER;
