@@ -1,0 +1,172 @@
+{
+  "schema": "g01-captured-guest-image-source-controls-v1",
+  "runtime": {
+    "name": "native09",
+    "target_path": "/run/p0/p1-stock-amd64v1-s35-01/runtime/bin/linux_direct16",
+    "bytes": 602544,
+    "sha256": "fb8a4596ec982a44f02a414ac8a626ac1b82ce351cbeb80284e4d49d4681306b",
+    "manifest_bytes": 318711,
+    "manifest_sha256": "a615eb14384ad9b7face6bab530c71b162cd7ecb8d73121952c82be7dc684900",
+    "source_pair": {
+      "skrillex_commit": "df4adc4b074d9fbe96ec29cff298e11bec175c58",
+      "skrillex_tree": "c96942e46fef49eeeed87a64275fe843457df393",
+      "builder_commit": "e9e456beee1d167c19909f8da9726dae9f64bbc1",
+      "builder_tree": "a9949e03b333b7437e86527e5e508ffd2e97d098",
+      "builder_sha256": "a60fc1559eab7ac4c9f4c74074bb2ba12a14a38bdb6f03400dbd4ff96cc37630"
+    },
+    "audit_sha256": "fcaa70312e55b69e3c57b71c7fea55cc59b32193f5908fcb48a59d8d59b3810c",
+    "binary_bytes_in_this_checkpoint": false
+  },
+  "guest": {
+    "kernel": {
+      "file": "vmlinuz-6.8.0-151-generic",
+      "bytes": 15128968,
+      "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+      "modified": false
+    },
+    "initramfs": {
+      "file": "initramfs-p1-stock-gpu-6.8.0-151.cpio.gz",
+      "bytes": 3896968,
+      "sha256": "59db46916350196baffae6510a08729935d31a92ac48a980bfb4c41894df7550"
+    },
+    "cpio": {
+      "bytes": 8985600,
+      "sha256": "85f563fcb97a1bbb1d412dad8fcd474f11509fc546088a1dbfa1d0a11ad909bc"
+    },
+    "cpio_entry_count": 532,
+    "userspace": "original Alpine minirootfs; actual /etc/alpine-release output in capture serial is 3.25.1",
+    "original_busybox": {
+      "name": "bin/busybox",
+      "mode": 33261,
+      "uid": 0,
+      "gid": 0,
+      "mtime": 1796118733,
+      "major": 0,
+      "minor": 0,
+      "origin": "official-alpine-minirootfs",
+      "bytes": 812800,
+      "sha256": "3ea1250fe9c1b8f11a9e5ca133d0c1b7820d0247566787d6c91ec02a8c19c21b"
+    },
+    "diagnostic_init": {
+      "name": "init",
+      "mode": 33261,
+      "uid": 0,
+      "gid": 0,
+      "mtime": 0,
+      "major": 0,
+      "minor": 0,
+      "origin": "p1-diagnostic-overlay",
+      "bytes": 3064,
+      "sha256": "79d467dc5399af090177ee0ec8ab2610e4107660188b0080edc7884aaadb67fb"
+    },
+    "modules": [
+      {
+        "package_member": "lib/modules/6.8.0-151-generic/kernel/drivers/virtio/virtio_dma_buf.ko.zst",
+        "compressed_bytes": 2506,
+        "compressed_sha256": "868b88d80b598d2f36ff8d199a3182d3e7f1d5cdc76ed4149ef946925a0fc2fe",
+        "guest_path": "/p1/gpu-modules/virtio_dma_buf.ko",
+        "elf_bytes": 9185,
+        "elf_sha256": "3f40e2d987a37e239a680bf74b075882b4fa0a061749648dc97a089c6c333cc1",
+        "modinfo": {
+          "name": "virtio_dma_buf",
+          "vermagic": "6.8.0-151-generic SMP preempt mod_unload modversions",
+          "depends": "",
+          "srcversion": "948E819AB0475A85666144F",
+          "sig_id": "PKCS#7",
+          "sig_hashalgo": "sha512"
+        },
+        "transformation": "zstd decompression only; complete signed ELF bytes retained"
+      },
+      {
+        "package_member": "lib/modules/6.8.0-151-generic/kernel/drivers/gpu/drm/virtio/virtio-gpu.ko.zst",
+        "compressed_bytes": 48967,
+        "compressed_sha256": "81f0462f73d92d08c699a9a33a33a6f08957bbd6e7576d831b4d8c4e3f83a89a",
+        "guest_path": "/p1/gpu-modules/virtio-gpu.ko",
+        "elf_bytes": 224009,
+        "elf_sha256": "629242529fd5e8ae630ca6a07c99e81c0aeb5de06f1ce677efdbe007f3879ef5",
+        "modinfo": {
+          "name": "virtio_gpu",
+          "vermagic": "6.8.0-151-generic SMP preempt mod_unload modversions",
+          "depends": "virtio_dma_buf",
+          "srcversion": "741E8CC4BCAAF2C8D05D976",
+          "sig_id": "PKCS#7",
+          "sig_hashalgo": "sha512"
+        },
+        "transformation": "zstd decompression only; complete signed ELF bytes retained"
+      }
+    ],
+    "full_ubuntu_desktop": false,
+    "kernel_or_distro_source_patches_for_G01": false,
+    "boot_arguments": "console=tty0 console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 rdinit=/init nolapic noapic acpi=off hpet=disable fbcon=nodefer",
+    "guest_ram_mib": 1536
+  },
+  "owner": {
+    "runner_pid": 1944,
+    "runner_starttime": 14991244,
+    "start_utc": "2026-12-19T16:18:16Z",
+    "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6"
+  },
+  "actual_loader_path": "/run/p0/p1-a6a743/egl/lib/ld-linux-aarch64.so.1",
+  "argv_bytes": 740,
+  "argv_sha256": "7c7b3f960646ae0d959c8f92c465cbfffece738e9a21e32b61e5819a54ad0dc5",
+  "controls": {
+    "controls/launch_stock_gpu_g01.sh": {
+      "bytes": 19621,
+      "sha256": "83c808b93a75a8ebe2cdd9ae1ce86b764c16a6ff9da4aad9774adbc13bd9f5cb"
+    },
+    "controls/g01-marker-A.txt": {
+      "bytes": 2624,
+      "sha256": "6f050d05a69acb629ed68146441893377af25ec1791dc12e4e1a8b1a3dafc4f9"
+    },
+    "controls/g01-refresh.txt": {
+      "bytes": 252,
+      "sha256": "2592de12c9f6a1b88a8d030b12fed8984e6b81804ec6f5664b3ccb0797224995"
+    },
+    "controls/g01-send-once.sh": {
+      "bytes": 14443,
+      "sha256": "1a076bac4f4b61022ccde54526d442ff2a0071ffb9f06b9d8d28aac698491564"
+    },
+    "controls/request_g01_capture_once.sh": {
+      "bytes": 4817,
+      "sha256": "571bfb00487cbacee2f563d022db52edb1edc7f69add406628a817d7a5239df3"
+    },
+    "controls/guest-shell/g01-shell-send-once.sh": {
+      "bytes": 8510,
+      "sha256": "de7678d4037f17d346627cf7ae2acbdf92a9a7d084a3b3a73e634d761ff62332"
+    },
+    "controls/guest-shell/01-start.txt": {
+      "bytes": 324,
+      "sha256": "ad60b39c73152fb6ce1d4283310f7c812da4bb509bb513482f14e2ecc00b31c3"
+    },
+    "controls/guest-shell/02-probe.txt": {
+      "bytes": 59,
+      "sha256": "2a32a8ae97cfeb4233b7daf0dd6c49905100965ae26f825a8ccab218f2fd446f"
+    },
+    "controls/guest-shell/03-exit.txt": {
+      "bytes": 5,
+      "sha256": "9577a8bfed904bd55390ba203f1a233be1981b36fa945537eb3be5b2446de031"
+    }
+  },
+  "executed_marker_payload": "controls/g01-marker-A.txt",
+  "refresh_payload_executed": false,
+  "capture_request_signal": "SIGUSR2",
+  "capture_request_count_in_preserved_runner_log": 1,
+  "capture_completed_count_in_preserved_runner_log": 1,
+  "physical_panel_observed": false,
+  "presenter_source": {
+    "published_exoboot": "e9e456beee1d167c19909f8da9726dae9f64bbc1",
+    "path": "tools/p1/native-virgl-presenter.c",
+    "bytes": 32474,
+    "sha256": "97fc14cbf53c85d4408ff8f53bb396b62a2c1e7aa9422c1ef2083c6794a51bef",
+    "git_blob": "225b0b93af9a5929a6d06f2bcee23540dff937ea",
+    "matches_published": true
+  },
+  "text_shell_stages": {
+    "start_executed": true,
+    "probe_executed": true,
+    "exit_executed": false,
+    "guest_input": "serial /dev/ttyS0",
+    "guest_output": "pipe -> guest tee -> /dev/tty1 plus serial",
+    "control_source_hashes_match_staging0174": true
+  }
+}

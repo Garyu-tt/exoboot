@@ -1,0 +1,8 @@
+{
+  "utc": "2026-12-19T17:08:09.139748+00:00",
+  "phase": "connected",
+  "last": "0167-g01-control-stage.txt",
+  "offset": 277535,
+  "next": 278699,
+  "text": "(B=/p0/busybox; D=/run/p0/p1-stock-gpu-g01-01; F=$D/guest-input-0\r\r\n1; umask 077; [ \"$($B cat /proc/sys/kernel/random/boot_id)\" = 6c5e1d11-b4f9-4e8d\r\r\n-8a87-6da2f8c8ebe6 ] && [ \"$($B sed 's/.*) //' /proc/1944/stat | $B awk '{print \r\r\n$20}')\" = 14991244 ] && $B mkdir \"$D/control-stage-01\" && { for n in g01-send-on\r\r\nce.sh request_g01_capture_once.sh export_closed_g01.sh; do [ ! -e \"$F/$n\" ] && [\r\r\n ! -L \"$F/$n\" ] || exit; $B timeout -s TERM -k 2 15 $B wget -q -O \"$F/$n\" \"http:\r\r\n//172.31.0.1:26393/g01-controls-2645-01/$n\" || exit; $B chmod 600 \"$F/$n\"; $B sh\r\r\na256sum \"$F/$n\"; $B stat -c '%s %u %a %h' \"$F/$n\"; done; }; printf 'G01_CONTROL_\r\r\nSTAGE_0167 rc=%s\\n' \"$?\")\r\n1a076bac4f4b61022ccde54526d442ff2a0071ffb9f06b9d8d28aac698491564  /run/p0/p1-stock-gpu-g01-01/guest-input-01/g01-send-once.sh\r\n14443 0 600 1\r\n571bfb00487cbacee2f563d022db52edb1edc7f69add406628a817d7a5239df3  /run/p0/p1-stock-gpu-g01-01/guest-input-01/request_g01_capture_once.sh\r\n4817 0 600 1\r\n853893691ff1f3b04c962c2fc45be831ec9fc53e749442ebe4bf260bb08212de  /run/p0/p1-stock-gpu-g01-01/guest-input-01/export_closed_g01.sh\r\n11669 0 600 1\r\nG01_CONTROL_STAGE_0167 rc=0\r\nHOST-ARM64-p0# \u001b[6n"
+}

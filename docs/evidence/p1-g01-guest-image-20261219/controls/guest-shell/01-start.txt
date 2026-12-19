@@ -1,0 +1,6 @@
+if [ -c /dev/ttyS0 ] && [ -c /dev/tty1 ] && [ "$(/bin/busybox cat /sys/class/tty/tty0/active)" = tty1 ]; then
+PS1='G01-VT-SERIAL# ' ENV= HISTFILE= /bin/busybox sh -iv </dev/ttyS0 2>&1 | /bin/busybox tee /dev/tty1
+printf 'G01_VT_SHELL_RETURNED pipeline_status=%s\n' "$?"
+else
+printf 'G01_VT_SHELL_REFUSED tty_not_ready\n'
+fi

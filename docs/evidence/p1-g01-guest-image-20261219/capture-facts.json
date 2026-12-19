@@ -1,0 +1,260 @@
+{
+  "schema": "g01-guest-image-checkpoint-facts-v1",
+  "verdict": "VERIFIED_GUEST_CONTENT_IN_CAPTURE_PHYSICAL_PANEL_PENDING",
+  "guest_image_content_confirmed_by_root": true,
+  "physical_panel_observed": false,
+  "photo_available": false,
+  "captured_frame": {
+    "schema": "p1-composed-resource-capture-v1",
+    "kind": "resource",
+    "cause": "flush",
+    "native_width": 720,
+    "native_height": 1280,
+    "rotation": 90,
+    "resource_id": 2,
+    "texture_id": 1,
+    "cursor_resource_id": 0,
+    "crop": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "frame": 291,
+    "resource_frame": 289,
+    "producer": 291,
+    "consumer": 291,
+    "requested_after_frame": 290,
+    "request_seen_monotonic": [
+      154253,
+      480893603
+    ],
+    "confirmed_monotonic": [
+      154253,
+      502116416
+    ],
+    "pixel_bytes": 2764800,
+    "format": "P6 RGB8 top-left",
+    "capture_source": "composed-back-buffer",
+    "capture_uploaded_pixels": false,
+    "physical_panel_observed": false,
+    "performance_measurement": false,
+    "presentation_confirmed": true
+  },
+  "nonce": "35d32ade3c254a2f29d608ff6499a0e7",
+  "phase": "A",
+  "raw_serial_marker_ack": "G01_GUEST_MARKER_WRITTEN nonce=35d32ade3c254a2f29d608ff6499a0e7 phase=A active=tty1 frame_claimed=false physical_panel_claimed=false",
+  "renderer_evidence": [
+    "native-presenter capture=configured trigger=SIGUSR2 pid=1944 rgba_bytes=3686400 physical_panel_observed=false performance_measurement=false",
+    "native-presenter capture=requested after_frame=290",
+    "native-presenter frame=291 producer=291 consumer=291 resource=2 cursor=0 readback=1 kind=resource cause=flush resource_frames=289 cursor_frames=0 clear_frames=2",
+    "native-presenter capture=complete frame=291 resource=2 producer=291 consumer=291 files=frame.ppm,frame.json physical_panel_observed=false performance_measurement=false"
+  ],
+  "archive": {
+    "file": "capture-evidence.tgz",
+    "bytes": 223680,
+    "sha256": "3d848a515c64e87656cd2ab0724c555c9b237b410d84256dea269ccae057db45",
+    "members": [
+      {
+        "name": "download.json",
+        "bytes": 2177,
+        "regular": true
+      },
+      {
+        "name": "frame.json",
+        "bytes": 601,
+        "regular": true
+      },
+      {
+        "name": "frame.ppm",
+        "bytes": 2764816,
+        "regular": true
+      },
+      {
+        "name": "host-boot-id.after",
+        "bytes": 37,
+        "regular": true
+      },
+      {
+        "name": "host-boot-id.before",
+        "bytes": 37,
+        "regular": true
+      },
+      {
+        "name": "memory-samples.tsv",
+        "bytes": 9106,
+        "regular": true
+      },
+      {
+        "name": "requests.json",
+        "bytes": 22836,
+        "regular": true
+      },
+      {
+        "name": "runner-pid.after",
+        "bytes": 5,
+        "regular": true
+      },
+      {
+        "name": "runner-pid.before",
+        "bytes": 5,
+        "regular": true
+      },
+      {
+        "name": "runner-start.stat.after",
+        "bytes": 251,
+        "regular": true
+      },
+      {
+        "name": "runner-start.stat.before",
+        "bytes": 251,
+        "regular": true
+      },
+      {
+        "name": "runner.log",
+        "bytes": 1748918,
+        "regular": true
+      },
+      {
+        "name": "serial.log",
+        "bytes": 57146,
+        "regular": true
+      },
+      {
+        "name": "start.utc.after",
+        "bytes": 21,
+        "regular": true
+      },
+      {
+        "name": "start.utc.before",
+        "bytes": 21,
+        "regular": true
+      }
+    ],
+    "full_final_G01_archive": false,
+    "live_log_snapshot_atomic": false
+  },
+  "raw_files": {
+    "frame.json": {
+      "bytes": 601,
+      "sha256": "26dc3cffb63ef81547722b086e43e3fc53d39d739cb429d80705608f97e00ded"
+    },
+    "frame.ppm": {
+      "bytes": 2764816,
+      "sha256": "7677f26fb783deb4dac9247f684a0b6612751255e5d941892d826f23dcbe7a80"
+    },
+    "host-boot-id.after": {
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    "host-boot-id.before": {
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    "memory-samples.tsv": {
+      "bytes": 9106,
+      "sha256": "999f2bfbcb26d30d699ac5330f40c0d6c0f82c4b8d8135a3aab0b14447cb18cf"
+    },
+    "runner-pid.after": {
+      "bytes": 5,
+      "sha256": "4f27d707fbcf173ae2bb4076d778477eaa5209862a39964331a62741aec40b67"
+    },
+    "runner-pid.before": {
+      "bytes": 5,
+      "sha256": "4f27d707fbcf173ae2bb4076d778477eaa5209862a39964331a62741aec40b67"
+    },
+    "runner-start.stat.after": {
+      "bytes": 251,
+      "sha256": "e09a46d4f86b58eb982d7b628c227b39de9789f38f08cb1b32d59491adf0d904"
+    },
+    "runner-start.stat.before": {
+      "bytes": 251,
+      "sha256": "e09a46d4f86b58eb982d7b628c227b39de9789f38f08cb1b32d59491adf0d904"
+    },
+    "runner.log": {
+      "bytes": 1748918,
+      "sha256": "f7dc98da842363de5a22c160377afbb911f154a81d96b644e13718d397369bfb"
+    },
+    "serial.log": {
+      "bytes": 57146,
+      "sha256": "97e7bffca392ee968faacfa4eab20b8210f0cf78073205cf0e00914289ff7537"
+    },
+    "start.utc.after": {
+      "bytes": 21,
+      "sha256": "c56922474678705dbc52a2aef9d7f57c5315afc8f9fcd74e9103ed4ee7fed54f"
+    },
+    "start.utc.before": {
+      "bytes": 21,
+      "sha256": "c56922474678705dbc52a2aef9d7f57c5315afc8f9fcd74e9103ed4ee7fed54f"
+    }
+  },
+  "png": {
+    "file": "Switch-G01-Guest-Framebuffer-20261219.png",
+    "bytes": 8657,
+    "sha256": "7eea5a521e18e7008d97cbcee0855dfcaa198cde8b23695b387089a1767d2eb0",
+    "pixel_preserving_per_root_visual_review": true,
+    "orientation_preserved": true,
+    "modified_here": false
+  },
+  "identity_evidence": {
+    "owner": {
+      "runner_pid": 1944,
+      "runner_starttime": 14991244,
+      "start_utc": "2026-12-19T16:18:16Z",
+      "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6"
+    },
+    "live_checks_in_serial_responses": [
+      "physical/g01-ready-owner-0172-response.json",
+      "physical/g01-0175-response.json",
+      "physical/g01-0179-response.json"
+    ],
+    "guarded_signal_receipt": "physical/g01-0176-response.json",
+    "signal_script_staging_receipt": "physical/g01-control-stage-0167-response.json",
+    "download_identity_files_are_saved_launch_records": true,
+    "fresh_live_owner_observed_by_this_local_agent": false
+  },
+  "request_receipts": {
+    "capture_once_status": 0,
+    "request_txt_from_target_copied": false,
+    "signal_status_txt_from_target_copied": false,
+    "scope": "Actual serial command0176 response/status and single raw capture=requested line preserved. No synthetic target request/status files have been manufactured."
+  },
+  "pending": {
+    "physical_panel_observation": true,
+    "complete_final_G01_archive": true,
+    "full_Ubuntu_desktop_KDE_acceleration": true,
+    "text_shell_completed_probe": false,
+    "text_shell_operator_update": "Actual probe results preserved in physical/g01-text-probe-http-173736.json at2026-12-19T17:37:36.138987Z; start/probe were once delivered; exit not sent.",
+    "text_shell_return_to_parent": true
+  },
+  "preparation_actions": {
+    "copied_and_read_local_evidence_only": true,
+    "viewed_existing_png": true,
+    "image_modified_or_generated": false,
+    "remote_hardware_laptop_calls": false,
+    "Git_GitHub_or_root_worktree_edits": false
+  },
+  "text_probe": {
+    "observed_utc": "2026-12-19T17:37:36.138987+00:00",
+    "file": "physical/g01-text-probe-http-173736.json",
+    "file_sha256": "541ad3a54e03477de6a2221a23b62ff706e7a5cb2415b40dbf7ecea03e6061c3",
+    "output_lines": [
+      "Linux 6.8.0-151-generic x86_64",
+      "uid=0(root) gid=0(root)",
+      "/dev/ttyS0"
+    ],
+    "new_child_prompt_observed": true,
+    "stdin_device": "/dev/ttyS0",
+    "output_route": "Original guest BusyBox tee to /dev/tty1 and inherited serial stdout",
+    "once_probe_delivery": "physical/g01-0182-response.json",
+    "same_live_owner_and_child_prompt_before_delivery": "physical/g01-0181-response.json",
+    "reported_full_serial_bytes": 57719,
+    "reported_full_serial_sha256": "a33078126819d5231b991aab992ce63c91d7de5ded6d4fbf20ab127a09e27996",
+    "new_full_serial_bytes_included_in_checkpoint": false,
+    "actual_response_tail_included": true,
+    "exit_sent": false,
+    "physical_panel_observed": false,
+    "image_of_text_probe_captured": false,
+    "original_captured_frame291_precedes_this_probe": true
+  }
+}

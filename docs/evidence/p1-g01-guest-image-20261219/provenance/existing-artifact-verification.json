@@ -1,0 +1,196 @@
+{
+  "schema": "p1-g01-existing-artifact-local-verification-v1",
+  "passed": true,
+  "image": {
+    "file": "initramfs-p1-stock-gpu-6.8.0-151.cpio.gz",
+    "bytes": 3896968,
+    "sha256": "59db46916350196baffae6510a08729935d31a92ac48a980bfb4c41894df7550"
+  },
+  "cpio": {
+    "bytes": 8985600,
+    "sha256": "85f563fcb97a1bbb1d412dad8fcd474f11509fc546088a1dbfa1d0a11ad909bc"
+  },
+  "all_entries_verified": 532,
+  "original_module_elf64_x86_64_verified": true,
+  "kernel_from_frozen_manifest": {
+    "file": "vmlinuz-6.8.0-151-generic",
+    "bytes": 15128968,
+    "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+    "modified": false
+  },
+  "module_load_order": [
+    {
+      "package_member": "lib/modules/6.8.0-151-generic/kernel/drivers/virtio/virtio_dma_buf.ko.zst",
+      "compressed_bytes": 2506,
+      "compressed_sha256": "868b88d80b598d2f36ff8d199a3182d3e7f1d5cdc76ed4149ef946925a0fc2fe",
+      "guest_path": "/p1/gpu-modules/virtio_dma_buf.ko",
+      "elf_bytes": 9185,
+      "elf_sha256": "3f40e2d987a37e239a680bf74b075882b4fa0a061749648dc97a089c6c333cc1",
+      "modinfo": {
+        "name": "virtio_dma_buf",
+        "vermagic": "6.8.0-151-generic SMP preempt mod_unload modversions",
+        "depends": "",
+        "srcversion": "948E819AB0475A85666144F",
+        "sig_id": "PKCS#7",
+        "sig_hashalgo": "sha512"
+      },
+      "transformation": "zstd decompression only; complete signed ELF bytes retained"
+    },
+    {
+      "package_member": "lib/modules/6.8.0-151-generic/kernel/drivers/gpu/drm/virtio/virtio-gpu.ko.zst",
+      "compressed_bytes": 48967,
+      "compressed_sha256": "81f0462f73d92d08c699a9a33a33a6f08957bbd6e7576d831b4d8c4e3f83a89a",
+      "guest_path": "/p1/gpu-modules/virtio-gpu.ko",
+      "elf_bytes": 224009,
+      "elf_sha256": "629242529fd5e8ae630ca6a07c99e81c0aeb5de06f1ce677efdbe007f3879ef5",
+      "modinfo": {
+        "name": "virtio_gpu",
+        "vermagic": "6.8.0-151-generic SMP preempt mod_unload modversions",
+        "depends": "virtio_dma_buf",
+        "srcversion": "741E8CC4BCAAF2C8D05D976",
+        "sig_id": "PKCS#7",
+        "sig_hashalgo": "sha512"
+      },
+      "transformation": "zstd decompression only; complete signed ELF bytes retained"
+    }
+  ],
+  "kernel_config": {
+    "path": "/workspace/scratch/2645b378ad15/exoboot/docs/evidence/p1-stock-ubuntu-20261218/stock-input-qemu/config-6.8.0-151-generic",
+    "sha256": "2a95703373dff24b38861577b0cd79869e2fd7470ed532dca4ec34b37a7701b4",
+    "selected": {
+      "CONFIG_VT": "CONFIG_VT=y",
+      "CONFIG_VT_CONSOLE": "CONFIG_VT_CONSOLE=y",
+      "CONFIG_DRM": "CONFIG_DRM=y",
+      "CONFIG_DRM_FBDEV_EMULATION": "CONFIG_DRM_FBDEV_EMULATION=y",
+      "CONFIG_DRM_VIRTIO_GPU": "CONFIG_DRM_VIRTIO_GPU=m",
+      "CONFIG_VIRTIO_DMA_SHARED_BUFFER": "CONFIG_VIRTIO_DMA_SHARED_BUFFER=m",
+      "CONFIG_VIRTIO_MMIO": "CONFIG_VIRTIO_MMIO=y",
+      "CONFIG_VIRTIO_MMIO_CMDLINE_DEVICES": "CONFIG_VIRTIO_MMIO_CMDLINE_DEVICES=y",
+      "CONFIG_FRAMEBUFFER_CONSOLE": "CONFIG_FRAMEBUFFER_CONSOLE=y",
+      "CONFIG_FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER": "CONFIG_FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER=y",
+      "CONFIG_DRM_SIMPLEDRM": "CONFIG_DRM_SIMPLEDRM=y",
+      "CONFIG_FB": "CONFIG_FB=y",
+      "CONFIG_LOGO": "# CONFIG_LOGO is not set"
+    }
+  },
+  "selected_guest_objects": {
+    "init": {
+      "name": "init",
+      "mode": 33261,
+      "uid": 0,
+      "gid": 0,
+      "mtime": 0,
+      "major": 0,
+      "minor": 0,
+      "origin": "p1-diagnostic-overlay",
+      "bytes": 3064,
+      "sha256": "79d467dc5399af090177ee0ec8ab2610e4107660188b0080edc7884aaadb67fb"
+    },
+    "bin/busybox": {
+      "name": "bin/busybox",
+      "mode": 33261,
+      "uid": 0,
+      "gid": 0,
+      "mtime": 1796118733,
+      "major": 0,
+      "minor": 0,
+      "origin": "official-alpine-minirootfs",
+      "bytes": 812800,
+      "sha256": "3ea1250fe9c1b8f11a9e5ca133d0c1b7820d0247566787d6c91ec02a8c19c21b"
+    },
+    "p1/busybox": {
+      "name": "p1/busybox",
+      "mode": 33261,
+      "uid": 0,
+      "gid": 0,
+      "mtime": 0,
+      "major": 0,
+      "minor": 0,
+      "origin": "p1-diagnostic-overlay",
+      "bytes": 214824,
+      "sha256": "993a417caff2c309f7cb5138a992516b2c7d45bcf808e4e00995ef7ffc49d333"
+    },
+    "usr/bin/chvt": {
+      "name": "usr/bin/chvt",
+      "mode": 41471,
+      "uid": 0,
+      "gid": 0,
+      "mtime": 1797335055,
+      "major": 0,
+      "minor": 0,
+      "origin": "official-alpine-minirootfs",
+      "bytes": 12,
+      "sha256": "720be4f35da16d0da39268d0059b7e8334a1010c212ec8f1175540669a40f61f"
+    },
+    "usr/bin/timeout": {
+      "name": "usr/bin/timeout",
+      "mode": 41471,
+      "uid": 0,
+      "gid": 0,
+      "mtime": 1797335056,
+      "major": 0,
+      "minor": 0,
+      "origin": "official-alpine-minirootfs",
+      "bytes": 12,
+      "sha256": "720be4f35da16d0da39268d0059b7e8334a1010c212ec8f1175540669a40f61f"
+    },
+    "usr/sbin/fbset": {
+      "name": "usr/sbin/fbset",
+      "mode": 41471,
+      "uid": 0,
+      "gid": 0,
+      "mtime": 1797335055,
+      "major": 0,
+      "minor": 0,
+      "origin": "official-alpine-minirootfs",
+      "bytes": 12,
+      "sha256": "720be4f35da16d0da39268d0059b7e8334a1010c212ec8f1175540669a40f61f"
+    }
+  },
+  "s30_physical": {
+    "serial_sha256": "d4fae13451487c9b766d19da24bb97b0262c97126f7486cc9af3a0c1b6e9e850",
+    "runner_sha256": "b43c9dd53620d455b004aab3e9fcd396e3bb194e1dcfc45db76615dcfe000ecf",
+    "serial_markers": [
+      "[   39.928306] Console: colour dummy device 80x25",
+      "[  278.842273] [drm] Initialized virtio_gpu 0.1.0 0 for virtio-mmio.0 on minor 0",
+      "[  280.016968] fbcon: Deferring console take-over",
+      "[  280.018759] virtio-mmio virtio-mmio.0: [drm] fb0: virtio_gpudrmfb frame buffer device",
+      "P1GPU-OBSERVED:fefe3f0326dd25d039414c1ab922d3ee bound=1 card=1 advertised-virgl=1 render-node=1",
+      "[   39.928306] Console: colour dummy device 80x25",
+      "[  278.842273] [drm] Initialized virtio_gpu 0.1.0 0 for virtio-mmio.0 on minor 0",
+      "[  280.016968] fbcon: Deferring console take-over",
+      "[  280.018759] virtio-mmio virtio-mmio.0: [drm] fb0: virtio_gpudrmfb frame buffer device",
+      "P1GPU-DRIVER-PASS:fefe3f0326dd25d039414c1ab922d3ee",
+      "skrillex-stock-gpu# \u001b[6n"
+    ],
+    "presenter_frames": [
+      "native-presenter frame=1 producer=1 consumer=1 resource=0 cursor=0 readback=0"
+    ]
+  },
+  "native09_source_tree": "c96942e46fef49eeeed87a64275fe843457df393",
+  "frozen_source_blobs": {
+    "source/linux_bzimage.c": {
+      "bytes": 9522,
+      "sha256": "9c17da440b6e8f5252bee0ecec92822f7a2ed363ee385ad77a1d76d0532406f6"
+    },
+    "source/linux_direct16_boot.c": {
+      "bytes": 4797,
+      "sha256": "76f431db439b1c5f38baf2509132b651dba1b06ad2a12de64142e03f431482a0"
+    },
+    "tools/linux/replay_profile16.c": {
+      "bytes": 6068,
+      "sha256": "3582e0917d102533ba17ab1c6c70f07557b508d2f1d3351f40704892694f60c6"
+    },
+    "tools/linux/replay_gpu.h": {
+      "bytes": 1981,
+      "sha256": "42a19114eb0db9000792d66a809df77bbb96c32fb1d80def262ad7c1661ec55d"
+    }
+  },
+  "limits": [
+    "No new initramfs built or altered. Existing original artifact bytes were read and decompressed only in local memory.",
+    "No guest/module/driver binary was executed.",
+    "S30 proves driver binding/fb0 and deferred console; its resource-zero host frame is not guest graphics.",
+    "Original kernel hash is inherited from the verified frozen artifact manifest and physical input receipts; current target bytes remain a launcher gate.",
+    "A live G01 nonzero resource/capture and physical panel observation remain necessary."
+  ]
+}
