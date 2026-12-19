@@ -1,8 +1,8 @@
 # G01 glyph audit and G03 panel comparison
 
 The archived G01 fbcon marker matches the original Ubuntu font at every white
-pixel after rotating the native capture 90 degrees counterclockwise. The actual
-LCD orientation is still open. No same-run photo was supplied to this analysis.
+pixel after rotating the native capture 90 degrees counterclockwise. The G01
+LCD orientation remains open. See [the G03 photo](G03-LCD-2238.md) for a later observation.
 No G03 Xorg, guest 3D or panel claim follows from these offline checks.
 
 ## Physical G01 capture
@@ -107,8 +107,8 @@ TL TR BR BL, in decoded raster edge coordinates. Exclude mirrored-camera shots.
 
 The tool projects logical glyph pixels into that quadrilateral, scoring both
 the entire marker and the nonce region by luminance correlation. It tests
-±1 logical pixel alignment and all four full-size portrait-to-landscape
-transforms. It reports a candidate only if the lower correlation reaches
+±1 logical pixel alignment and eight normalized axis transforms, including
+independent scaling of swapped axes. It reports a candidate only if the lower correlation reaches
 0.55 and beats the next orientation by at least 0.18. These are heuristic
 thresholds tested on synthetic arrays. A weak, tied or incomplete comparison
 returns no orientation. Review the readable text, timestamp and image content

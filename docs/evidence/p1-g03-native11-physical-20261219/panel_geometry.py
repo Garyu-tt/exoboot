@@ -17,7 +17,24 @@ G01 = ('G01  ORIGINAL X86 LINUX GUEST', '', 'nonce 35d32ade3c254a2f29d608ff6499a
 XMSG = 'G02 original Ubuntu Xorg / virtio_gpu  07bb8ffa632a4356a37262f90aea9920'
 # Native portrait -> logical landscape. Bits 0 and 1 mirror X and Y after ccw90.
 TRANSFORMS = ('ccw90', 'anti_transpose', 'transpose', 'cw90')
-PANEL = ('upright', 'mirror_left_right', 'mirror_top_bottom', 'rotate180')
+# These eight hypotheses are normalized at the physical LCD edges. Bit 2
+# swaps axes first, then bits 0/1 reflect the output X/Y coordinates. On a
+# nonsquare panel an axis swap can change the pixel aspect ratio.
+PANEL = ('upright', 'mirror_left_right', 'mirror_top_bottom', 'rotate180',
+         'transpose', 'cw90', 'ccw90', 'anti_transpose')
+
+
+def unit_map(code, u, v):
+    if code & 4:
+        u, v = v, u
+    return (1-u if code & 1 else u, 1-v if code & 2 else v)
+
+
+def compose(first, second):
+    """Apply first then second. A second swap exchanges the earlier reflections."""
+    if second & 4:
+        first = (first & 4) | ((first & 1) << 1) | ((first & 2) >> 1)
+    return first ^ second
 
 
 def require(condition, reason):
@@ -155,7 +172,7 @@ def compare(photo, corners, rows, native):
     w, h, rgb = photo
     project = projector(w, h, corners)
     scores = []
-    for flip in range(4):
+    for transform in range(len(PANEL)):
         trials = []
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
@@ -166,7 +183,7 @@ def compare(photo, corners, rows, native):
                         u = (x0+j+dx+0.5)/1280
                         if not (0 <= u <= 1 and 0 <= v <= 1):
                             continue
-                        x, z = project(1-u if flip & 1 else u, 1-v if flip & 2 else v)
+                        x, z = project(*unit_map(transform, u, v))
                         pos = 3*(int(z)*w+int(x))
                         r, g, b = rgb[pos:pos+3]
                         lum = r+2*g+b
@@ -179,12 +196,22 @@ def compare(photo, corners, rows, native):
                 a, b = correlation(*full), correlation(*nonce)
                 trials.append((min(a, b), a, b, dx, dy))
         scores.append(max(trials))
-    best, second = sorted(range(4), key=scores.__getitem__, reverse=True)[:2]
+    best, second = sorted(range(len(scores)), key=scores.__getitem__, reverse=True)[:2]
     score, text, nonce, dx, dy = scores[best]
-    clear = score >= 0.55 and score-scores[second][0] >= 0.18
+    gap = score-scores[second][0]
+    clear = score >= 0.55 and gap >= 0.18
+    # Native portrait -> logical guest -> handheld landscape -> D-pad at top.
+    # The last view is derived, independent of how the camera was held.
+    native_panel = compose(PANEL.index(TRANSFORMS[native]), best)
+    portrait = PANEL.index('cw90')
     return dict(result='candidate' if clear else 'inconclusive',
+                panel_basis='normalized_handheld_landscape',
                 guest_to_panel=PANEL[best] if clear else None,
-                native_to_panel=TRANSFORMS[best ^ native] if clear else None,
+                native_to_panel=PANEL[native_panel] if clear else None,
+                guest_to_portrait_dpad_at_top=PANEL[compose(best, portrait)] if clear else None,
+                native_to_portrait_dpad_at_top=PANEL[compose(native_panel, portrait)] if clear else None,
+                guest_axis_scales=([720/1280, 1280/720] if best & 4 else [1, 1]) if clear else None,
+                score_gap=round(gap, 5),
                 scores={k: round(v[0], 5) for k, v in zip(PANEL, scores)},
                 best_text=round(text, 5), best_nonce=round(nonce, 5), best_offset=[dx, dy])
 
@@ -195,7 +222,8 @@ def main():
     parser.add_argument('frame', type=Path)
     parser.add_argument('source', type=Path, help='G01 Ubuntu ELF or Xorg libXfont2.so.2.0.0')
     parser.add_argument('--photo', type=Path)
-    parser.add_argument('--corners', type=float, nargs=8, help='physical TL TR BR BL x y pairs')
+    parser.add_argument('--corners', type=float, nargs=8,
+                        help='LCD edges in handheld landscape TL TR BR BL order, measured in photo x y')
     args = parser.parse_args()
     require(bool(args.photo) == bool(args.corners), 'supply photo and corners together')
     frame = args.frame.read_bytes()
