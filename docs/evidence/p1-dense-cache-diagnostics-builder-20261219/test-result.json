@@ -1,0 +1,64 @@
+{
+  "schema": "fixed-cache-diagnostic-builder-contract-tests-v1",
+  "pass": true,
+  "base_commit": "fabeba0733fb14abf2f94f84e641f9dc2562c7a2",
+  "new_test_groups_normal": 13,
+  "new_test_groups_optimized": 13,
+  "existing_cache_cases": 19,
+  "existing_cpu_cases": 114,
+  "scope": "recorded compiler/Make/QEMU controls and a temporary local Git source fixture only",
+  "runtime_build_performed": false,
+  "guest_or_physical_execution": false,
+  "commands": [
+    {
+      "name": "builder-gates",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "tests/fixed_cache_diagnostic_builder_gates.py"
+      ],
+      "status": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "aea984c922cb2de482875b37166592d291c2b08b1f76b19ebc692e5bb14d684a"
+    },
+    {
+      "name": "builder-gates-optimized",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-O",
+        "-B",
+        "tests/fixed_cache_diagnostic_builder_gates.py"
+      ],
+      "status": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "8961abd908ea6dd36eed4589f128ebfbaaf193a16b914a99ec6274cfe3bd02bb"
+    },
+    {
+      "name": "existing-cache-gates",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "tests/native_cache_builder_gates.py"
+      ],
+      "status": 0,
+      "stdout_sha256": "42f43be4484cc8c60850dc2a962588b5645f6de26454a61ded58ba6b44f058a8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "existing-cpu-gates",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "tests/native06_builder_gates.py"
+      ],
+      "status": 0,
+      "stdout_sha256": "736707244a75acf778cdb8f87f08fd7e5d96b16e970512f6484d8ea711d53edb",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "files": {
+    "tools/p1/build_integrated_native_runtime_v2.py": "0aa0bed1bb8bc1200240575b2f2ad404f95d1a6caa436b27de83e0fedfb6813f",
+    "tools/p1/fixed_cache_diagnostics.py": "603a8eeab17dc9365d454d53c850fd3783d4b6f7d54cdb018e2fa96c9b0666b6",
+    "tests/fixed_cache_diagnostic_builder_gates.py": "774ceb216832d77ed91e22a73662eaeb74910be8f6305737cd8facf37db5ed27"
+  }
+}

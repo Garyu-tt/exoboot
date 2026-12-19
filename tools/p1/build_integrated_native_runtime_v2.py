@@ -30,7 +30,14 @@ parser.add_argument('--cpu-profile',choices=('conservative','experimental-amd64-
  help='explicit incomplete-ISA fault-finding profile; never a release capability claim')
 parser.add_argument('--native-cache',choices=('direct','two-way','dense-two-way'),default='direct',
  help='explicit cache profile in the same 8 MiB arena; dense-two-way requires fresh density controls')
+parser.add_argument('--fixed-cache-diagnostics',action='store_true',
+ help='opt-in version 2 dense-cache counters; requires experimental-amd64-v1 and dense-two-way')
 args=parser.parse_args()
+if args.fixed_cache_diagnostics and (args.cpu_profile!='experimental-amd64-v1' or args.native_cache!='dense-two-way'):
+ parser.error('--fixed-cache-diagnostics requires experimental-amd64-v1 and dense-two-way')
+diagnostics=None
+if args.fixed_cache_diagnostics:
+ import fixed_cache_diagnostics as fixed_diagnostics
 if bool(args.native_source_archive)!=bool(args.native_source_sha256):
  parser.error('--native-source-archive and --native-source-sha256 must be supplied together')
 if args.native_source_sha256 and (len(args.native_source_sha256)!=64 or
@@ -264,6 +271,21 @@ def write_qemu_wrapper(path,argv):
  path.write_text('#!/bin/sh\nexec '+shlex.join([str(part) for part in argv])+' "$@"\n')
  path.chmod(0o700)
  return path
+def guard_default_fixed_cache(stdout):
+ # A false option must also reject externally injected #ifdef definitions,
+ # response/preprocessed inputs and unknown forced headers in the real recipe.
+ seen=0
+ for line in stdout.decode('utf-8').replace('\\\n',' ').splitlines():
+  words=shlex.split(line)
+  if not words or words[0]!=str(CC):continue
+  seen+=1
+  if any('SKR_DIAGNOSTIC_FIXED_CACHE' in word or word.startswith(('@','-Wp,','-imacros','-specs','--specs')) or
+         word.endswith(('.i','.ii','.gch')) for word in words):
+   raise RuntimeError('default runtime must not acquire the diagnostic ABI through compiler inputs')
+  for index,word in enumerate(words):
+   if word.startswith('-include') and (word!='-include' or index+1==len(words) or words[index+1]!='tests/x64_native_fixed_cache_config.h'):
+    raise RuntimeError('default runtime received an unknown forced include')
+ if seen!=1:raise RuntimeError('default runtime requires one fresh expanded compiler command')
 for folder,digest in [(E/'runtime','291a18b933acdbf02c42d598e1116c8f2f7517a5ea991c2b887efe6048850c9d'),(V/'runtime','b3a19ac28524ccdde20dd3fbfa3cc38fdc159139179967923ae0306074ba1f87'),(N/'runtime','4a36afbdaf83a83a0b36783b3e626707eaf26a63aa6e5770f8824a5be01e9057')]:
  m=folder/'MANIFEST.json';assert sha(m.read_bytes())==digest
  for item in json.loads(m.read_text())['files']:assert sha((folder/item['path']).read_bytes())==item['sha256']
@@ -423,6 +445,8 @@ prefix_sources=['source/usir.c','source/block_cache.c','source/x64_lift.c','sour
  'source/x64_syscall.c','source/x64_cpuid.c','source/aarch64_emit.c','source/native_code.c']
 if args.native_cache=='dense-two-way':
  cache_identity['qualification']=qualify_dense_cache(cache_identity)
+if args.fixed_cache_diagnostics:
+ diagnostics=fixed_diagnostics.build_controls(run,O,S,CC,cpu_flags,cpu_libraries,prefix_sources)
 run('build-native-cache-prefix',[CC,'-Iinclude','-Isource','-O2','-std=c11',
  '-Wall','-Wextra','-Werror','-Wpedantic','-mcpu=cortex-a57','-mno-outline-atomics',
  '-mgeneral-regs-only','-mstrict-align','-D_GNU_SOURCE','-include',
@@ -490,15 +514,25 @@ makefile=O/'integrated.mk'
 makefile.write_text('''$(BUILD_DIR)/aarch64/linux_direct16: tools/linux/replay.c tools/linux/replay_budget.h tools/linux/replay_clock.h tools/linux/replay_fault_report.h $(REPLAY_PLATFORM) $(REPLAY_NET) $(REPLAY_GPU) $(REPLAY_INPUT) $(REPLAY_KERNEL_ZSTD) $(REPLAY_COMPRESSED_BLOCK) $(X64_TEST) $(LD16_FIXED) $(HEADERS) | $(BUILD_DIR)/aarch64
 \t$(CROSS_CC) $(CPPFLAGS) $(REPLAY_CPU_FLAGS) $(SLIRP_CFLAGS) $(VIRGL_CPPFLAGS) $(LIBEVDEV_CFLAGS) $(ZSTD_CFLAGS) $(CFLAGS) $(PEDANTIC) $(LD16_NATIVE_FLAGS) -DSKR_REPLAY_NET_USER -DSKR_REPLAY_GPU_VIRGL -DSKR_REPLAY_INPUT_EVDEV -DSKR_REPLAY_KERNEL_ZSTD -DSKR_REPLAY_HOST_OUTPUT $(filter-out tools/linux/replay_net.c,$(filter %.c,$^)) $(NATIVE_OBJECTS) $(REPLAY_CPU_LIBS) $(LDFLAGS) -pthread -Wl,--gc-sections $(SLIRP_LIBS) $(VIRGL_LDLIBS) $(LIBEVDEV_LIBS) $(ZSTD_LIBS) -o "$@"
 ''')
-run('build-integrated-runtime',common+['-f','Makefile','-f',makefile,
- 'REPLAY_CPU_FLAGS='+' '.join(cpu_flags+cache_flags),'REPLAY_CPU_LIBS='+' '.join(str(p) for p in cpu_libraries),
+diagnostic_flags=[fixed_diagnostics.FLAG] if args.fixed_cache_diagnostics else []
+integrated_compile=run('build-integrated-runtime',common+['-f','Makefile','-f',makefile,
+ 'REPLAY_CPU_FLAGS='+' '.join(cpu_flags+cache_flags+diagnostic_flags),'REPLAY_CPU_LIBS='+' '.join(str(p) for p in cpu_libraries),
  'NATIVE_OBJECTS='+' '.join(str(p) for p in objects),M/'aarch64/linux_direct16'],timeout=360)
+if args.fixed_cache_diagnostics:
+ fixed_diagnostics.compile_abi(fixed_diagnostics.expanded_compile(integrated_compile.stdout,CC,M/'aarch64/linux_direct16'),
+  True,fixed_diagnostics.ABI_SOURCES,S)
+else:guard_default_fixed_cache(integrated_compile.stdout)
 runtime=O/'runtime';(runtime/'bin').mkdir(parents=True);(runtime/'lib').mkdir()
 binary=runtime/'bin/linux_direct16';shutil.copyfile(M/'aarch64/linux_direct16',binary);binary.chmod(0o755)
 for item in deps['net_libraries']:
  original=Path(item['path']);target=runtime/'lib'/original.name;shutil.copyfile(original,target)
  (runtime/'lib'/item['soname']).symlink_to(target.name)
 qemu=['qemu-aarch64','-cpu','cortex-a57',E/'runtime/lib/ld-linux-aarch64.so.1','--inhibit-cache','--library-path',str(runtime/'lib')+':'+str(V/'runtime/lib')+':'+str(E/'runtime/lib')]
+if args.fixed_cache_diagnostics:
+ diagnostics['provenance']=fixed_diagnostics.provenance(O,S,CC,commands,binary,
+  cpu_libraries+[netlib/'libslirp.so.0',*virgllibs[:4],evdev,Z/'lib/libzstd.a'],
+  objects,xmanifest,native_digest,libpaths)
+ fixed_diagnostics.audit_compile_inputs(O,S,diagnostics,commands)
 run('runtime-elf',['aarch64-linux-gnu-readelf','-h','-d',binary])
 run('runtime-loader-list',qemu+['--list',binary])
 run('runtime-cli-help',qemu+[binary,'--invalid-option'],2)
@@ -519,7 +553,8 @@ if args.cpu_profile=='experimental-amd64-v1':
  continuation_gates.append({'name':'host-clock-cli','runner_mode':'native',
   'fixture_binary':str(clock_fixture),'fixture_binary_sha256':file_sha(clock_fixture),
   'runtime_binary_sha256':file_sha(binary),'required_markers':[m.decode('ascii') for m in clock_cli_markers]})
-run('native-runtime-stats-cli',['python3','-B',S/'tests/linux_replay_stats_cli.py','native']+qemu+[binary],timeout=180)
+if not args.fixed_cache_diagnostics:
+ run('native-runtime-stats-cli',['python3','-B',S/'tests/linux_replay_stats_cli.py','native']+qemu+[binary],timeout=180)
 sys.path.insert(0,str(S/'tests'))
 import linux_replay_cli as ordinary
 import linux_kernel_zstd_cli as fixtures
@@ -625,6 +660,15 @@ kernel.write_bytes(seed_capability(ordinary.image()))
 for suffix,options in [('default',[]),('host-seed',['--rng-seed-host'])]:
  r=cli('native-package-preflight-'+suffix,kernel,options)
  assert r.stdout==b'cI'
+diagnostic_manifest={}
+if args.fixed_cache_diagnostics:
+ # Preserve every ordinary stats CLI assertion, while checking its additional
+ # adjacent v2 records instead of deleting output to reuse the legacy marker.
+ diagnostics.update(fixed_diagnostics.runtime_controls(run,O,qemu,binary,ordinary.image))
+ diagnostics['audit']=fixed_diagnostics.audit(O,S,COMMIT,TREE,diagnostics,commands)
+ save('fixed-cache-diagnostics.json',diagnostics)
+ save('fixed-cache-diagnostics-audit.json',diagnostics['audit'])
+ diagnostic_manifest={'fixed_cache_diagnostics':diagnostics}
 if not args.package:
  save('qualification-receipt.json',{'source_commit':COMMIT,'source_tree':TREE,'exoboot_source':xmanifest,
   'compiler_sha256':sha(CC.read_bytes()),'cxx_compiler_sha256':sha(CXX.read_bytes()),'binary':str(binary),'binary_sha256':sha(binary.read_bytes()),
@@ -633,7 +677,7 @@ if not args.package:
   'continuation_gates':continuation_gates,
   'compressed_artifact_verification':artifact_verification,
   'native_source_mode':native_source_mode,'native_source_archive_sha256':native_digest,
-  'seed_or_seed_digest_logged':False,'core_dumps':False})
+  'seed_or_seed_digest_logged':False,'core_dumps':False,**diagnostic_manifest})
  assert git(S,'rev-parse','HEAD')==COMMIT and not git(S,'status','--porcelain')
  assert [git(donor,'rev-parse','HEAD'),git(donor,'status','--porcelain')]==donor_before
  print(json.dumps({'build_and_unit_controls_passed':True,'cpu_profile':args.cpu_profile,'native_cache':cache_identity,'cpu_baseline_release_qualified':False,'package_created':False,'receipt':str(O/'qualification-receipt.json')}),flush=True)
@@ -657,6 +701,9 @@ exec "$egl_dir/lib/ld-linux-aarch64.so.1" --inhibit-cache --library-path "$runti
 (runtime/'native-source.tgz').write_bytes(native_data)
 (runtime/'build_integrated_runtime.py').write_bytes(Path(__file__).read_bytes())
 (runtime/'native_source_archive.py').write_bytes(Path(__file__).with_name('native_source_archive.py').read_bytes())
+if args.fixed_cache_diagnostics:
+ (runtime/'fixed_cache_diagnostics.py').write_bytes(Path(__file__).with_name('fixed_cache_diagnostics.py').read_bytes())
+ (runtime/'fixed-cache-diagnostics-audit.json').write_bytes((O/'fixed-cache-diagnostics-audit.json').read_bytes())
 (runtime/'integrated.mk').write_bytes(makefile.read_bytes())
 (runtime/'dependencies.json').write_bytes((D/'receipt.json').read_bytes())
 (runtime/'atomic-dependency.json').write_bytes((A/'receipt.json').read_bytes())
@@ -684,12 +731,17 @@ manifest={'schema':'p1-integrated-native-runtime-v2','skrillex_commit':COMMIT,'s
  'features_compiled':['virtio-net/libslirp','virtio-gpu/VirGL','native-output-owner','virtio-input/libevdev','native-Zstd/ELF-loader','Linux-SETUP_RNG_SEED','optional-host-runtime-statistics','indexed-Zstd-block-base','bounded-COW-overlay','early-host-input-release','optional-code-only-fingerprint','native-cache-prefix-revalidation','optional-host-monotonic-clock','bounded-final-fault-diagnostics'],
  'native_source_cpu_gate':'named SSE startup/default-profile and disabled-CET RDSSP controls plus selected-cache prefix/A-bit-alias and code-fingerprint units under qemu-aarch64; experimental profile also requires original loader CPU initializer default/probe gates, MSR recovery, privileged MOV CR/INVLPG #GP, DIV/IDIV #DE with a native AMD64 oracle, reciprocal, SSE address, page-fault continuation, TSC/replay-clock reference/native, integrated native clock CLI and bounded final-fault controls; not complete ISA qualification',
  'controls_scope':'fresh ARM64 CPU/MMIO/input/net/GPU/loader/seed/block units, independent malformed-container/I/O fixtures and synthetic CLI/Zstd/COW/fingerprint records; no whole-guest boot or device execution',
- 'compressed_artifact_verification':artifact_verification,
+ 'compressed_artifact_verification':artifact_verification,**diagnostic_manifest,
  'seed_or_seed_digest_logged':False,'core_dumps':False,
  'original_kernel_unchanged':True,'guest_modified':False,'physical_execution':False,'donor_unchanged':True,'commands':commands,'files':files,
  'build_arguments':vars(args)|{'source':str(args.source),'source_bundle':str(args.source_bundle),'output_dir':str(args.output_dir),
   'native_source_archive':str(args.native_source_archive) if args.native_source_archive else None,
   'compressed_base':str(args.compressed_base) if args.compressed_base else None}}
+if args.fixed_cache_diagnostics:
+ manifest['features_compiled'].append('optional-fixed-cache-diagnostics-v2')
+else:
+ # Keep the absent-feature manifest shape; the option is recorded only on.
+ manifest['build_arguments'].pop('fixed_cache_diagnostics')
 (runtime/'MANIFEST.json').write_text(json.dumps(manifest,indent=2)+'\n')
 (runtime/'SHA256SUMS').write_text(''.join(sha(p.read_bytes())+'  '+p.relative_to(runtime).as_posix()+'\n' for p in sorted(runtime.rglob('*')) if p.is_file() and not p.is_symlink()))
 stream=io.BytesIO()
@@ -703,5 +755,6 @@ with tarfile.open(fileobj=stream,mode='w',format=tarfile.USTAR_FORMAT) as t:
 data=gzip.compress(stream.getvalue(),9,mtime=0);archive=O/'integrated-runtime-arm64-addon.tar.gz';archive.write_bytes(data)
 receipt={'cpu_profile':args.cpu_profile,'native_cache':cache_identity,'cpu_baseline_release_qualified':False,'qualification_scope':'build and named unit controls only','archive':str(archive),'bytes':len(data),'sha256':sha(data),'binary_bytes':binary.stat().st_size,'binary_sha256':sha(binary.read_bytes()),
  'manifest_sha256':sha((runtime/'MANIFEST.json').read_bytes()),'skrillex_commit':COMMIT,'skrillex_tree':TREE,'exoboot_commit':xmanifest['commit'],
- 'exoboot_tree':xmanifest['tree'],'native_source_archive_sha256':native_digest,'native_source_mode':native_source_mode,'physical_execution':False}
+ 'exoboot_tree':xmanifest['tree'],'native_source_archive_sha256':native_digest,'native_source_mode':native_source_mode,'physical_execution':False,
+ **({'fixed_cache_diagnostics_version':fixed_diagnostics.VERSION} if args.fixed_cache_diagnostics else {})}
 save('bundle-receipt.json',receipt);print(json.dumps(receipt),flush=True)
