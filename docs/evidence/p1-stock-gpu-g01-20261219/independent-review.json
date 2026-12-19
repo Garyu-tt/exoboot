@@ -1,0 +1,130 @@
+{
+  "schema": "p1-g01-independent-launcher-review-v1",
+  "verdict": "PASS_PREPARATION_REVIEW",
+  "blockers": [],
+  "scope": "Local independent source, provenance, syntax and pure guard/plan review. No target launch, live admission, remote access, guest execution or physical pixel acceptance.",
+  "launcher": {
+    "path": "/workspace/scratch/2645b378ad15/guest-first-pixel-investigation/launch_stock_gpu_g01.sh",
+    "bytes": 19621,
+    "sha256": "83c808b93a75a8ebe2cdd9ae1ce86b764c16a6ff9da4aad9774adbc13bd9f5cb"
+  },
+  "reviewer_changed_launcher": false,
+  "author_applied_review_finding": {
+    "finding": "Retain gpu-virgl quarantine and close counters in filtered final evidence.",
+    "resolved": true,
+    "exact_only_change_verified": true,
+    "old_sha256": "3ce72e4ef5e39961748daa6c02e9f4e9b431ac02cca3ef496c469b4bbd0177e4"
+  },
+  "qualification": {
+    "runtime": "Reuses qualified native09 unchanged; new diagnostics/native10 are not involved.",
+    "source_commit": "df4adc4b074d9fbe96ec29cff298e11bec175c58",
+    "source_tree": "c96942e46fef49eeeed87a64275fe843457df393",
+    "runtime_sha256": "fb8a4596ec982a44f02a414ac8a626ac1b82ce351cbeb80284e4d49d4681306b",
+    "runtime_bytes": 602544,
+    "manifest_sha256": "a615eb14384ad9b7face6bab530c71b162cd7ecb8d73121952c82be7dc684900",
+    "sums_sha256": "016f220abd48b3f026d11079b8fe3791c7ed098532052d7ace81523dc487e0e1",
+    "full_audit_sha256": "fcaa70312e55b69e3c57b71c7fea55cc59b32193f5908fcb48a59d8d59b3810c",
+    "kernel_sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+    "diagnostic_initramfs_sha256": "59db46916350196baffae6510a08729935d31a92ac48a980bfb4c41894df7550",
+    "kernel_initramfs_provenance": "Exact original S30 kernel and already existing small diagnostic initramfs, checked against S30 sealed input inventory and README byte sizes. Not an original full Ubuntu initramfs or KDE boot."
+  },
+  "closure_and_preservation": {
+    "raw_status": 143,
+    "end_utc": "2026-12-19T16:04:13Z",
+    "boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+    "runner_pid": 24167,
+    "runner_starttime": 14055166,
+    "runner_start_utc": "2026-12-19T13:42:15Z",
+    "supervisor_pid": 23656,
+    "actual_local_archive": {
+      "bytes": 700814,
+      "sha256": "701d6f3956e24da4f293846a84de9fba7121cc08c6f676a9c3c9f5419f7f49f8"
+    },
+    "preservation_receipt": {
+      "bytes": 11800,
+      "sha256": "cafd381af17645208a441e55c3a54db846bb988d1c6c49420f2d5797d279c16a"
+    },
+    "archived_identity_independently_compared": true,
+    "target_requirements": [
+      "exact boot, runner PID/start, supervisor PID, raw/end/start UTC",
+      "all four recorded owner PIDs absent, conservatively rejecting reused PIDs",
+      "no existing recognized guest runtime process",
+      "exact completion JSON and S35_COMPLETE marker",
+      "pinned old launcher/runtime/manifest and five final input seals",
+      "same private capped 128MiB COW mount device/inode/options",
+      "pinned preservation receipt and target archive, tar/gzip status0"
+    ],
+    "live_target_owner_absence_checked_by_reviewer": false
+  },
+  "input_and_environment_checks": [
+    "Canonical owned native09 runtime directory and exact executable size/hash; exact manifest and sums file; complete SHA256SUMS verification.",
+    "Four runtime library symlinks pinned by target and canonical resolution.",
+    "Complete prior S30 EGL/VirGL/dependency hash inventory rechecked, then exact loader/kernel/initramfs seals.",
+    "Original S35 launcher/runtime/COW/evidence are read, never altered; no disk/COW/network/evdev endpoint attached to G01.",
+    "Explicit vendor JSON; LD_PRELOAD/LD_AUDIT/LD_LIBRARY_PATH and software-GL override variables cleared."
+  ],
+  "lifecycle": {
+    "pure_pre_mutation_refusal": "Missing/unresolved/out-of-session raw/end arguments rejected before external tools or mutation.",
+    "fresh_directory": "/run/p0/p1-stock-gpu-g01-01/sample-g01",
+    "run_once": "Atomic sample mkdir never removed; detached supervisor has a separate mkdir once marker and sealed launcher hash.",
+    "detachment": "setsid, ignored HUP, inherited descriptors closed, stdin /dev/null and session/tty checks before runner.",
+    "second_gate": "Detached child rechecks inputs, previous state, absence, preservation and fresh admission before capture directory/runner.",
+    "limits": {
+      "guest_mib": 1536,
+      "retired": 8000000000,
+      "calls": 1100000,
+      "wall_seconds": 7200,
+      "kill_grace_seconds": 5,
+      "core_bytes": 0,
+      "memory_sample_interval_seconds": 30,
+      "memory_sample_limit": 242
+    },
+    "observer": "Bound derived from same wall timeout plus closure allowance; unchanged PID starttime/raw-status exit conditions.",
+    "completion": "Raw status atomically published, input FIFO FD closed, final raw graphics/stats evidence retained, four current input hashes recorded, memory observer waited; no success/pixel/KDE claim fabricated."
+  },
+  "memory": {
+    "peak_required_mib_above_free_CMA": 1968,
+    "calculation": "1536 guest +8 backend + max(280 startup,24 steady+256 GPU) +128 host +8 capture +8 new records",
+    "same_native09_envelopes": true,
+    "old_base_COW_runtime_inputs_resident_credit": 0,
+    "swap_required_bytes": 0,
+    "saved_end_snapshot_margin_bytes": 156127232,
+    "saved_snapshot_is_not_launch_admission": true,
+    "live_preflight_and_final_child_fresh_snapshots_required": true
+  },
+  "capture_and_guest_console": {
+    "console": "console=tty0 console=ttyS0,115200 ... fbcon=nodefer",
+    "capture": "Mandatory fresh private0700 capture-01 directory and explicit EXO_NATIVE_CAPTURE_DIR; no inherited capture directory accepted.",
+    "signal_or_guest_input_sent": false,
+    "capture_trigger": "Root operator must separately validate actual runner identity and configure/request the existing one-shot capture; launcher does not send SIGUSR2.",
+    "acceptance": "Nonzero-resource scanout/flush frame with real consumed producer count, useful captured pixel content and separate panel observation are separate evidence boundaries. A black early resource or reset clear is not text-console success."
+  },
+  "validation": {
+    "author_focused_cases": 47,
+    "author_focused_cases_independently_reviewed": "Case inventory/provenance and gate source reviewed; not all author cases rerun.",
+    "independent_syntax_status": 0,
+    "independent_plan_status": 0,
+    "independent_plan_with_no_external_PATH": true,
+    "independent_wrong_closure_refuses_before_external": true,
+    "final_source_plan_identical_to_reviewed_prior_source": true,
+    "no_resolved_preflight_launch_or_supervisor_execution": true
+  },
+  "evidence_files": {
+    "focused-checks.json": {
+      "bytes": 3370,
+      "sha256": "233e86f4251c480fcd3b43ff0c3616dca5e448eccee658c2cefd15ab05f6351b"
+    },
+    "independent-offline-checks.json": {
+      "bytes": 733,
+      "sha256": "becca7b23ef39de80b74f99e4f3330070cee24ef0dbe2751f33c6deb98ec1ac9"
+    },
+    "s35-preservation.json": {
+      "bytes": 11800,
+      "sha256": "cafd381af17645208a441e55c3a54db846bb988d1c6c49420f2d5797d279c16a"
+    }
+  },
+  "host_graphics_review": {
+    "path": "/workspace/scratch/2645b378ad15/guest-pixel-host-chain/review-receipt.json",
+    "sha256": "ddbff753922e97dfe03c4b653073eb1539b5884e74e2a7f56c760f1d43c6dfef"
+  }
+}
