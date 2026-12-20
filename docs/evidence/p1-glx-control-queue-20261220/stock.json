@@ -1,0 +1,30 @@
+{
+  "acceleration_confirmed": false,
+  "es2gears_wayland_has_gl_renderer_format": false,
+  "glxgears_has_gl_renderer_query_and_format": true,
+  "guest_execution": false,
+  "image_sha256": "32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202",
+  "kernel_bytes": 15128968,
+  "kernel_sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+  "module": {
+    "events": [
+      "virtio_gpu_cmd_queue",
+      "virtio_gpu_cmd_response"
+    ],
+    "kernel": "6.8.0-151-generic",
+    "sha256": "629242529fd5e8ae630ca6a07c99e81c0aeb5de06f1ce677efdbe007f3879ef5",
+    "verified_instruction_sites": 10,
+    "wire_format": "vdev=%d vq=%u name=%s type=0x%x flags=0x%x fence_id=%llu ctx_id=%u num_free=%u seqno=%u"
+  },
+  "physical_display": false,
+  "same_dri_shim_for_virtio_gpu_and_swrast": true,
+  "sha256": {
+    "/usr/bin/es2gears_wayland.x86_64-linux-gnu": "88586865f4efb9e983d49ee79f1d434d9d2f3e541da5b44ba89646d612cf353d",
+    "/usr/bin/glxgears.x86_64-linux-gnu": "00dbc7d217af1e885200b0cdcdad345cd747f102cc7549319e50593f94f9cfbb",
+    "/usr/lib/modules/6.8.0-151-generic/kernel/drivers/gpu/drm/virtio/virtio-gpu.ko.zst": "81f0462f73d92d08c699a9a33a33a6f08957bbd6e7576d831b4d8c4e3f83a89a",
+    "/usr/lib/x86_64-linux-gnu/dri/libdril_dri.so": "6eaf2c5a544f84c8479365c5fd3f09aa0452f19ba724c3718aa21b777e3266d6",
+    "/usr/lib/x86_64-linux-gnu/libGLX_mesa.so.0.0.0": "fbf54a7c8aa0805e73923c99289739317d90a63f32f791d31aa6b8d510bb673a",
+    "/usr/lib/x86_64-linux-gnu/libdrm.so.2.125.0": "ff39219aa058421e46afd36851342370cd1932d2557eb22f54e129755642bf67",
+    "/usr/lib/x86_64-linux-gnu/libgallium-25.2.8-0ubuntu0.24.04.5.so": "74a08df4f8e63b67f7500e996072a0d8f6c16359d0c04b10de765f8c6acb87dc"
+  }
+}
