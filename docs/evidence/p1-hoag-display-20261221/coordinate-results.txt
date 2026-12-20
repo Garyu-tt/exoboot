@@ -1,0 +1,12 @@
+gcc
+PASS rejected mismatch
+PASS rejected missing-stream
+PASS producer=1280x720 guest=1280x720 rotation=0 scale=1 offset=0,0 Y=0,1 scanout=1843200 marker_anchors=14 cursor=64x64 cursor_points=81920
+clang
+PASS rejected mismatch
+PASS rejected missing-stream
+PASS producer=1280x720 guest=1280x720 rotation=0 scale=1 offset=0,0 Y=0,1 scanout=1843200 marker_anchors=14 cursor=64x64 cursor_points=81920
+aarch64-linux-gnu-gcc qemu-aarch64 -cpu cortex-a57
+PASS rejected mismatch
+PASS rejected missing-stream
+PASS producer=1280x720 guest=1280x720 rotation=0 scale=1 offset=0,0 Y=0,1 scanout=1843200 marker_anchors=14 cursor=64x64 cursor_points=81920
