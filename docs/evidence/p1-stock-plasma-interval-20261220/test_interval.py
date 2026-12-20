@@ -89,7 +89,7 @@ class Joint(unittest.TestCase):
         stats = self.bundle()
         self.assertEqual(stats['pair']['delta']['nonempty'],4)
         self.assertEqual(stats['inside_receipt_time_bounds']['delta']['nonempty'],2)
-        result = c.verify(**self.seals)
+        result = c._interval(**self.seals)
         pair = result['device_submits_before_reply']
         self.assertEqual((pair['first_group'],pair['last_group'],pair['eligible_samples']),(3,4,2))
         self.assertEqual(pair['delta'],dict(nonempty=1,completed=2,resets=0,**{'payload-bytes':8}))
@@ -101,7 +101,7 @@ class Joint(unittest.TestCase):
         for text,kind in [(b'softpipe','software'),(b'virgl (Tegra X1)','virgl_candidate'),
                           (b'virgl (softpipe)','virgl_with_software_backend')]:
             self.bundle(renderer=text)
-            result = c.verify(**self.seals)
+            result = c._interval(**self.seals)
             self.assertEqual(result['kwin_renderer'],kind)
             self.assertIs(result['kwin_virgl_candidate'],kind=='virgl_candidate')
             for key in [*g.NO_CLAIMS,'hardware_acceleration_confirmed','guest_process_overlap_proved',
@@ -114,22 +114,22 @@ class Joint(unittest.TestCase):
         for reply in (102100000000,103200000000):
             self.bundle(reply=reply)
             with self.assertRaises(ValueError):
-                c.verify(**self.seals)
+                c._interval(**self.seals)
         self.bundle(reply=103200000001)
-        self.assertTrue(c.verify(**self.seals)['compatible'])
+        self.assertTrue(c._interval(**self.seals)['compatible'])
 
     def test_left_equality(self):
         self.bundle(start=100100000000)
         with self.assertRaises(ValueError):
-            c.verify(**self.seals)
+            c._interval(**self.seals)
         self.bundle(start=100099999999)
-        self.assertTrue(c.verify(**self.seals)['compatible'])
+        self.assertTrue(c._interval(**self.seals)['compatible'])
 
     def test_guest_output_cannot_precede_runtime_clock(self):
         for boot in (10*NS,97100000000):
             self.bundle(boot=boot)
             with self.assertRaises(ValueError):
-                c.verify(**self.seals)
+                c._interval(**self.seals)
 
     def test_incompatible_original_lengths(self):
         self.bundle()
@@ -157,9 +157,9 @@ class Joint(unittest.TestCase):
             with self.subTest(left=left,right=right):
                 if reject:
                     with self.assertRaises(ValueError):
-                        c.verify(**self.seals)
+                        c._interval(**self.seals)
                 else:
-                    self.assertTrue(c.verify(**self.seals)['compatible'])
+                    self.assertTrue(c._interval(**self.seals)['compatible'])
 
     def test_incomplete_third_callback(self):
         for mode in (0,1,2):
@@ -175,45 +175,48 @@ class Joint(unittest.TestCase):
                               self.seals['receipt_sha256'],backing=mode==1,backing_v2=mode==2)
             (self.folder/'submits.json').write_bytes(p.stdout(stats))
             with self.subTest(mode=mode),self.assertRaises(ValueError):
-                c.verify(**self.seals)
+                c._interval(**self.seals)
 
     def test_growth_only_after_reply(self):
         tail = test.sample(2)+test.sample(3)+test.sample(4,nonempty=3,size=24)+test.sample(5)
         stats = self.bundle(tail=tail)
         self.assertEqual(stats['inside_receipt_time_bounds']['delta']['nonempty'],2)
         with self.assertRaises(ValueError):
-            c.verify(**self.seals)
+            c._interval(**self.seals)
 
     def test_individually_valid_wrong_owner_or_plan(self):
         for update in (dict(stale='binary_sha256'),dict(stale='argv_nul_sha256'),
                        dict(collision=True),dict(other_plan=True)):
             self.bundle(**update)
             with self.subTest(**update),self.assertRaises(ValueError):
-                c.verify(**self.seals)
+                c._interval(**self.seals)
 
     def test_backing_contracts(self):
         for mode in (1,2):
             self.bundle(mode=mode)
-            self.assertEqual(c.verify(**self.seals)['backing_version'],mode)
+            self.assertEqual(c._interval(**self.seals)['backing_version'],mode)
             self.seals['backing'] = 0
             with self.assertRaises(ValueError):
-                c.verify(**self.seals)
+                c._interval(**self.seals)
 
     def test_pins_and_stdout(self):
         self.bundle()
         for key in ('link_sha256','receipt_sha256','interval_sha256','binary_sha256'):
             with self.subTest(key=key),self.assertRaises(ValueError):
-                c.verify(**dict(self.seals,**{key:p.digest(b'other')}))
+                c._interval(**dict(self.seals,**{key:p.digest(b'other')}))
         for filename in ('prefix.json','submits.json','runner.log','session.json','serial.log'):
             file = self.folder/filename
             raw = file.read_bytes()
             file.write_bytes(raw+b' ')
             with self.subTest(file=filename),self.assertRaises(ValueError):
-                c.verify(**self.seals)
+                c._interval(**self.seals)
             file.write_bytes(raw)
 
     def test_cli(self):
-        self.bundle()
+        original = installed.bundle
+        h = 'cf842a4d4f7721aa663f188078007f66d289011bffccff9f963f690be3beb938'
+        with patch.object(installed,'bundle',lambda *a,**kw:original(*a,binary=h,**kw)):
+            self.bundle()
         argv = ['local',str(self.folder)]
         for name,value in self.seals.items():
             if name.endswith('_sha256'):
@@ -221,6 +224,14 @@ class Joint(unittest.TestCase):
         with redirect_stdout(StringIO()) as success,patch.object(sys,'argv',argv):
             self.assertEqual(c.main(),0)
         self.assertTrue(json.loads(success.getvalue())['compatible'])
+        for flags in (['--backing=1','--backing','0'],
+                      ['--evidence','unused','--evidence',str(c.ROOT)],
+                      *[['--'+name+'-sha256',p.digest(b'wrong')]
+                        for name in ('binary','link','interval','receipt')]):
+            both = argv[:2] + flags + argv[2:]
+            with self.subTest(flags=flags), redirect_stdout(StringIO()) as out, patch.object(sys,'argv',both):
+                self.assertEqual(c.main(),2)
+                self.assertEqual(json.loads(out.getvalue()),{'compatible':False})
         (self.folder/'submits.json').write_bytes(b'synthetic mismatch')
         with redirect_stdout(StringIO()) as failed,patch.object(sys,'argv',argv):
             self.assertEqual(c.main(),2)

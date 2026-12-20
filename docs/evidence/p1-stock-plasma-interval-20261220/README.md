@@ -33,9 +33,13 @@ python3 -IB check_interval.py "$FOLDER" --evidence "$EVIDENCE" \
   --interval-sha256 "$INTERVAL" --binary-sha256 "$BINARY"
 ```
 
-For backing v1 or v2 add `--backing 1` or `--backing 2` to match the
-original GPU verifier. Default 0 requires the four-row format. Exit 2
-means hold. Exit 0 confirms compatibility and a positive device delta.
+The CLI and public `verify` entry point now require a pinned candidate
+report for this runner and its compiled statistics format. Exit 2 means
+the evidence did not pass. Exit 0 reports the matching candidate, report
+digest and positive device delta under `s36-probe-interval-review-v2`.
+All currently reviewed packages use the four-row format (backing 0).
+The stream parser retains the test cases for versions 1 and 2. Those
+formats require separately reviewed builds before admission.
 
 The join checks host boot, PID, start ticks, guest boot, binary and argv
 digests across the records, and distinct original serial and runner files.
@@ -118,11 +122,22 @@ python3 -OB -m unittest -q test_interval test_constraints
 ## Instrumented build and first observation
 
 Use the independently audited `package.binary_sha256` for the instrumented
-runner. The [Native15 report](../p1-stock-native15-candidate-20261220/report.json)
-and [Native16 report](../p1-stock-native16-candidate-20261220/report.json)
-also contain a separate `package.reference_sha256` for an uninstrumented
-control. The join rejects both of those controls. Other digests still
-require an independent package audit.
+runner. The [first installed1280](../p1-stock-installed1280-candidate-20261220/report.json),
+[Native15](../p1-stock-native15-candidate-20261220/report.json),
+[Native16](../p1-stock-native16-candidate-20261220/report.json) and
+[Native17](../p1-stock-native17-candidate-20261220/report.json) packages have
+distinct reviewed binaries. Each index entry binds the binary to the raw
+report SHA-256, argument profile, two local CPU controls and telemetry
+format. The report identifies the build. Independent measurements must
+still establish which binary ran on the Switch and when.
+
+The previous two explicit exclusions allowed synthetic records bearing
+the uninstrumented G09 hash `9ebe719a…` and an unpublished digest
+`81c69bb8…`. The updated tests demonstrate that both timelines still
+pass the stream checks and both fail package admission. A swapped report,
+a changed report digest and instrumentation absent at build time also
+fail. The internal `_interval` function exercises timing semantics
+independently in synthetic tests. Use `verify` or the CLI for review.
 
 The probe buffers BEGIN through END. Retain the initial LIVE observation
 without waiting for BEGIN. A measured bracket soon after probe start can

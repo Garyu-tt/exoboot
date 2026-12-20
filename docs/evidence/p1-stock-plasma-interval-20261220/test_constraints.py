@@ -63,7 +63,7 @@ class Boundaries(unittest.TestCase):
     def refused(self, **kw):
         self.both(**kw)
         with self.assertRaises(ValueError):
-            c.verify(**self.seals)
+            c._interval(**self.seals)
 
     def test_right_visible_at_left_after(self):
         self.bundle()
@@ -80,7 +80,7 @@ class Boundaries(unittest.TestCase):
 
     def test_conflict_requires_serial_and_runner(self):
         self.bundle(boot=98500000000)
-        self.assertTrue(c.verify(**self.seals)['compatible'])
+        self.assertTrue(c._interval(**self.seals)['compatible'])
         # The fifth callback must begin after 104.1, so origin >= 99.1.
         self.refused(right_before=self.runtime[3])
 
@@ -126,12 +126,12 @@ class Boundaries(unittest.TestCase):
                         self.both(left_after=self.runtime[2])
                     else:
                         self.both(right_before=self.runtime[3])
-                    self.assertTrue(c.verify(**self.seals)['compatible'])
+                    self.assertTrue(c._interval(**self.seals)['compatible'])
 
     def test_interval_mismatch_and_changed_report_bytes(self):
         self.bundle()
         self.both()
-        result = c.verify(**self.seals)
+        result = c._interval(**self.seals)
         pair = result['device_submits_before_reply']
         self.assertEqual((pair['first_group'],pair['last_group']),(3,4))
         for filename in ('prefix.json','submits.json'):
@@ -140,14 +140,14 @@ class Boundaries(unittest.TestCase):
             # Same JSON object, different bytes.
             path.write_bytes(json.dumps(json.loads(data),sort_keys=True).encode())
             with self.assertRaises(ValueError):
-                c.verify(**self.seals)
+                c._interval(**self.seals)
             path.write_bytes(data)
         for filename in ('serial.log','runner.log','argv.nul'):
             path = self.folder/filename
             data = path.read_bytes()
             path.write_bytes(b'!'+data[1:])
             with self.assertRaises(ValueError):
-                c.verify(**self.seals)
+                c._interval(**self.seals)
             path.write_bytes(data)
 
 

@@ -21,12 +21,33 @@ GPU_SHA = '7664bc65bda28a8fc617671c4d5099a693244365d1c130f81cf3f3f72525304e'
 S36 = 'fdbb834aa9efd8de741ffcfb0e60666f1116df6a17f2857148ea6fd03f0a8814'
 
 
-# The candidate reports identify these references as lacking GPU_SUBMITS.
-# Their instrumented siblings have separate externally audited binary digests.
-UNINSTRUMENTED = {
-    '507489d03991c78d26452307e45125c7698c2d9495db49ffce10e453e20383f9',  # G07
-    '5aae28fdfff8ece7a8df532ff42dfe7629805d976da552807aa1f995d9b23a51',  # G08
+# Index only independently reviewed reports. Each entry binds a runner,
+# a specific report and its compiled statistics format.
+PACKAGES = {
+    'e1a3e35e0fb2b5022ed3e56c048a6592ae02cec7a3a933ec1f2bd1e20ad513d3':
+        ('installed1280', 'ee55ea9a45696a0877871ac9227cdfd7433a31bef2b94296e4fb33c19ce81680', 0),
+    '74a22bb22cdc2f42e4bce4569fbe9b0e08c4a518468a470690ba4dd784990bd5':
+        ('native15', '54238c8564fd525ca6f548b32a31f4072c083e94a1cc371a9bcc2543dabdee5e', 0),
+    'cf842a4d4f7721aa663f188078007f66d289011bffccff9f963f690be3beb938':
+        ('native16', '6894d821f99af30fa3b224c948f8a8243cadcb0475b5cce19671fc4854224733', 0),
+    '1c6348d5547b4b0415cd146e0f88a628af53f9f1fa90b9b27fbf9a10a2589618':
+        ('native17', '9249d968e7989d17d8bf5bc2b5d1b6152326a84f489e345883fd0204c47915b0', 0),
 }
+
+
+def candidate(evidence, binary, backing):
+    need(type(binary) is str and binary in PACKAGES)
+    name, seal, version = PACKAGES[binary]
+    need(type(backing) is int and backing == version)
+    p, _ = sources(evidence)
+    path = evidence/f'p1-stock-{name}-candidate-20261220'/'report.json'
+    report = p.parse(p.read(path, 65536, seal))
+    package = report['package']
+    need(package['binary_sha256'] == binary and package.get('reference_sha256') != binary)
+    need(report['proposed_target']['sha256'] == S36 and report['cpu_controls'] == 2)
+    need((report['retired'], report['calls'], report['accounting_fault']) == (262144,32,0))
+    need(report['physical_execution'] is report['target_authorized'] is False)
+    return dict(candidate=name, candidate_report_sha256=seal)
 
 
 def need(condition):
@@ -108,7 +129,7 @@ def pre_reply(gpu, log, groups, a, meta, boot, start, reply, end, report):
                 reply_ns_after_start=reply-start, delta=pair['delta'])
 
 
-def verify(folder, link_sha256, receipt_sha256, interval_sha256, binary_sha256,
+def _interval(folder, link_sha256, receipt_sha256, interval_sha256, binary_sha256,
            evidence=ROOT, *, backing=0):
     need(type(backing) is int and backing in (0,1,2))
     p,gpu = sources(evidence)
@@ -130,7 +151,6 @@ def verify(folder, link_sha256, receipt_sha256, interval_sha256, binary_sha256,
     link = p.parse(p.read(folder/'link.json',16384,link_sha256))
     receipt = p.parse(p.read(folder/'receipt.json',8192,receipt_sha256))
     same_owner(meta,link,receipt,binary_sha256)
-    need(binary_sha256 not in UNINSTRUMENTED)
     # Re-read the pinned log to recover earlier samples if the published
     # receipt pair extended past the complete serial response.
     argv = p.read(folder/'argv.nul',16384,S36)
@@ -152,15 +172,27 @@ def verify(folder, link_sha256, receipt_sha256, interval_sha256, binary_sha256,
                 **gpu.NO_CLAIMS, **reports)
 
 
+def verify(folder, link_sha256, receipt_sha256, interval_sha256, binary_sha256,
+           evidence=ROOT, *, backing=0):
+    proof = candidate(evidence, binary_sha256, backing)
+    result = _interval(folder, link_sha256, receipt_sha256, interval_sha256,
+                       binary_sha256, evidence, backing=backing)
+    return dict(result, **proof, schema='s36-probe-interval-review-v2')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
     ap.add_argument('folder',type=Path)
     for k in ('link','receipt','interval','binary'):
-        ap.add_argument('--'+k+'-sha256',required=True)
-    ap.add_argument('--evidence',type=Path,default=ROOT)
-    ap.add_argument('--backing',type=int,choices=(0,1,2),default=0)
+        ap.add_argument('--'+k+'-sha256',required=True,action='append')
+    ap.add_argument('--evidence',type=Path,action='append')
+    ap.add_argument('--backing',type=int,choices=(0,1,2),action='append')
     try:
-        result = verify(**vars(ap.parse_args()))
+        # Never silently interpret just the last occurrence of a pin or mode.
+        args = vars(ap.parse_args())
+        folder = args.pop('folder')
+        need(all(v is None or len(v) == 1 for v in args.values()))
+        result = verify(folder, **{k:v[0] for k,v in args.items() if v is not None})
     except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,OverflowError,RecursionError):
         print('{"compatible":false}')
         return 2

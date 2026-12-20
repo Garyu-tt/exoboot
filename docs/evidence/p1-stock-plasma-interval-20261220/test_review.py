@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 REPORTS = {
     15:'54238c8564fd525ca6f548b32a31f4072c083e94a1cc371a9bcc2543dabdee5e',
     16:'6894d821f99af30fa3b224c948f8a8243cadcb0475b5cce19671fc4854224733',
+    17:'9249d968e7989d17d8bf5bc2b5d1b6152326a84f489e345883fd0204c47915b0',
 }
 p,g = examples.p,examples.g
 
@@ -45,6 +46,47 @@ class Review(unittest.TestCase):
                             c.verify(**self.f.seals)
                     else:
                         self.assertTrue(c.verify(**self.f.seals)['compatible'])
+
+    def fixture(self, binary, mode=0):
+        original = examples.installed.bundle
+        with patch.object(examples.installed,'bundle',
+                          lambda *a,**kw: original(*a,binary=binary,**kw)):
+            self.f.bundle(mode=mode)
+        # Ensure the timeline really passes on its own.
+        self.assertTrue(c._interval(**self.f.seals)['compatible'])
+
+    def test_no_unknown_executable(self):
+        for binary in ('9ebe719a70107be986e2eee91edf9c30c4ab38beaea1dabac0bc8c7b0b903a41',
+                       p.digest(b'unpublished')):
+            self.fixture(binary)
+            with self.assertRaises(ValueError):
+                c.verify(**self.f.seals)
+
+    def test_reviewed_report_identity(self):
+        for binary,(name,digest,version) in c.PACKAGES.items():
+            self.fixture(binary,version)
+            result=c.verify(**self.f.seals)
+            self.assertEqual(result['schema'],'s36-probe-interval-review-v2')
+            self.assertEqual(result['candidate'],name)
+            self.assertEqual(result['candidate_report_sha256'],digest)
+            self.assertFalse(result['hardware_acceleration_confirmed'])
+            self.assertFalse(result['physical_session_verified'])
+
+    def test_binary_cannot_announce_uncompiled_backing(self):
+        for binary,(_,_,compiled) in c.PACKAGES.items():
+            for mode in sorted({0,1,2} - {compiled}):
+                with self.subTest(binary=binary, mode=mode):
+                    self.fixture(binary,mode)
+                    with self.assertRaises(ValueError):
+                        c.verify(**self.f.seals)
+
+    def test_package_role_and_digest(self):
+        first,second = list(c.PACKAGES)[:2]
+        self.fixture(first)
+        name,seal,mode = c.PACKAGES[first]
+        for wrong in [(name,p.digest(b'other'),mode),c.PACKAGES[second]]:
+            with patch.dict(c.PACKAGES,{first:wrong}),self.assertRaises(ValueError):
+                c.verify(**self.f.seals)
 
     def test_same_probe_different_left_bracket(self):
         # Same five groups at 18-second spacing. The same true origin of
@@ -95,9 +137,9 @@ class Review(unittest.TestCase):
             if not delay:
                 # The last guaranteed sample may be as late as the reply.
                 with self.assertRaises(ValueError):
-                    c.verify(**pins)
+                    c._interval(**pins)
             else:
-                pair = c.verify(**pins)['device_submits_before_reply']
+                pair = c._interval(**pins)['device_submits_before_reply']
                 self.assertEqual((pair['first_group'],pair['last_group']),(3,4))
                 self.assertEqual(pair['reply_ns_after_start'],64800000000)
                 self.assertEqual(pair['delta']['nonempty'],1)

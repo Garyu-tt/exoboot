@@ -1,0 +1,18 @@
+{
+  "schema": "native17-stock-submit-v1",
+  "source": "c84b347c01184a3dbbba8d80ca5927938fd53df8",
+  "tree": "4d8f8d3e77996feb57293fb7e82d51b2f4163dee",
+  "builder": "d2bd6466c747e2fbc1e256562ed82cb1d83dcfba",
+  "reference_sha256": "9ebe719a70107be986e2eee91edf9c30c4ab38beaea1dabac0bc8c7b0b903a41",
+  "binary_bytes": 668536,
+  "binary_sha256": "1c6348d5547b4b0415cd146e0f88a628af53f9f1fa90b9b27fbf9a10a2589618",
+  "manifest_sha256": "ecba8a543f2502c75a66c8ebede8b64fb4e3de60bb1c04f6407bc7d316f4a0af",
+  "package_sha256": "622b7320ec1a830ea91c001dcb8d8a4f760fb087432799b06d979bb594698494",
+  "commands_sha256": "99ec5c4ac2d6ea99c6da033622578635c4c764415dbaa6c374cd2928d24a3a6b",
+  "sums_sha256": "b708fd6e43f828ce191ace9861cd9b9db4cc6eff5f60cd653b4c02ee59833c97",
+  "audit_sha256": "27e9f1741d518163ef274467a20a534c81d5c607f35f6fe4c9a66f720188a9bd",
+  "receipt_sha256": "cb508f599d5aeaefbb90d51d8a1287531eb177921fe558536ed92aec719c23b1",
+  "launch_sha256": "45752310c7711199b261de06db8eac35d4844a07ce01897cfcd761593193a09f",
+  "result_sha256": "02f008faaaf0a4163808cec788f8ebaaa8b56bae40daa67e73aab360a39b59b6",
+  "verified_sha256": "7879f58363b74e4644717667881f92a5a60a98ac8495190a52bb464870137f8f"
+}
