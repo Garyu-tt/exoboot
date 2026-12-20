@@ -1,0 +1,4 @@
+synthetic formatter only presenter_sha256=cd93b3c72289e71384d57f573ba1a045dd3d71a5d80859851edd53d88ebd33fc
+gcc cases=16 wrong_profiles=5 wrong_metadata=50 sha256=da1b6da06c91fcbabc359352b9ecc60fc5dd997df74827ede4835677ffeba9c2
+clang cases=16 wrong_profiles=5 wrong_metadata=50 sha256=da1b6da06c91fcbabc359352b9ecc60fc5dd997df74827ede4835677ffeba9c2
+aarch64-linux-gnu-gcc cases=16 wrong_profiles=5 wrong_metadata=50 sha256=da1b6da06c91fcbabc359352b9ecc60fc5dd997df74827ede4835677ffeba9c2
