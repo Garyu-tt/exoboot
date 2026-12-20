@@ -1,0 +1,3 @@
+gcc profiles=3 argc=26 limit=31 rejected=42 assembled_bytes=404 sha256=0a8f0c8e4486d8f53292fc26f83ca60c8097cdb6ddc64ad4bef90f2d16bb7314
+clang profiles=3 argc=26 limit=31 rejected=42 assembled_bytes=404 sha256=0a8f0c8e4486d8f53292fc26f83ca60c8097cdb6ddc64ad4bef90f2d16bb7314
+aarch64-linux-gnu-gcc profiles=3 argc=26 limit=31 rejected=42 assembled_bytes=404 sha256=0a8f0c8e4486d8f53292fc26f83ca60c8097cdb6ddc64ad4bef90f2d16bb7314
