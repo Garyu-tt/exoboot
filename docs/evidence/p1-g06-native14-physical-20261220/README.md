@@ -1,5 +1,8 @@
 # Native14 graphics diagnostic with the 1280 MiB layout
 
+[Physical start at 04:50 UTC](G06-START-0450.md) records the first
+verified Ubuntu boot prefix, process identity and staged controls.
+
 G05 [ended before guest start](../p1-g05-native13-physical-20261220/G05-ADMISSION.md).
 This separate admission uses the installed layout on the same Switch boot.
 The [launcher](G06-LAUNCHER.md) preserves the earlier 440 MiB of allowances
