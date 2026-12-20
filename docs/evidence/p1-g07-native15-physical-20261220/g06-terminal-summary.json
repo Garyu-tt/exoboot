@@ -1,0 +1,54 @@
+{
+  "argv_nul": {
+    "sha256": "186baaf276595883b63100c54bd0cad92c876f4c1a38c79781482626ba1241d3",
+    "size": 773
+  },
+  "end_utc": "2026-12-20T07:22:25Z",
+  "files": {
+    "completion.json": {
+      "sha256": "b2723e58d2b665e4a5991ecab000f2dd4c23fcb277235b0bef83bd4918514ae8",
+      "size": 119
+    },
+    "end.utc": {
+      "sha256": "368cfc5f2060acf3f60df823e7b0b78f3aca11dba0fed09a7bb60f1bcc162827",
+      "size": 21
+    },
+    "memory-samples.tsv": {
+      "sha256": "6922a5fe461d7a2c74fe33f6c4d21a4bbee2474a212db1c2c14a5834ec9f130d",
+      "size": 16477
+    },
+    "raw-status": {
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2",
+      "size": 2
+    },
+    "runner.log": {
+      "sha256": "6c4bacda51c3ed10a9f9be07a33a81683f12d79e0a6255b71acdbe21d4f4bb31",
+      "size": 4173931
+    },
+    "serial.log": {
+      "sha256": "7437dfce9492534113dbc1ad669437a77dfc5e1a4659f082600d5c61a16dc472",
+      "size": 71957
+    }
+  },
+  "http_pid": 20483,
+  "http_starttime": 19509218,
+  "identity": {
+    "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+    "runner_pid": 20418,
+    "runner_starttime": 19505301,
+    "start_utc": "2026-12-20T04:50:37Z"
+  },
+  "launcher": {
+    "sha256": "51e85ac407e3d12e1731f211b71b961b9683b9e5f2fa1328277a5dc714f32cb9",
+    "size": 14984
+  },
+  "memory_sampler_pid": 20425,
+  "raw_status": 3,
+  "runner_start_stat": {
+    "sha256": "de49cf8b9bf259ef48a7a151da9c3ad699a9a6a403163fb3ab2bb98c17fe2757",
+    "size": 255
+  },
+  "schema": "g06-terminal-summary-v1",
+  "snapshot_sha256": "7105253cde00488317078e77bf5ebcdb3c09abba5cfefa89fff2275ec9d810b0",
+  "supervisor_pid": 19716
+}
