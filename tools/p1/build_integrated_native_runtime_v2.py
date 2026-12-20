@@ -34,6 +34,8 @@ parser.add_argument('--fixed-cache-diagnostics',action='store_true',
  help='opt-in version 2 dense-cache counters; requires experimental-amd64-v1 and dense-two-way')
 parser.add_argument('--with-installed1280',action='store_true',
  help='compile the optional hosted 1280 MiB OS layout; the runtime still requires --installed1280')
+parser.add_argument('--with-gpu-submits',action='count',default=0,
+ help='compile successful SUBMIT_3D counters for installed1280 with dense fixed-cache diagnostics')
 args=parser.parse_args()
 if args.with_installed1280 and sys.argv[1:].count('--with-installed1280')!=1:
  parser.error('specify --with-installed1280 explicitly once')
@@ -41,6 +43,14 @@ if args.fixed_cache_diagnostics and (args.cpu_profile!='experimental-amd64-v1' o
  parser.error('--fixed-cache-diagnostics requires experimental-amd64-v1 and dense-two-way')
 if args.with_installed1280 and not __debug__:
  parser.error('the existing builder assertions must be enabled for an installed1280 build')
+if args.with_gpu_submits:
+ if (args.with_gpu_submits!=1 or not args.with_installed1280 or not args.fixed_cache_diagnostics or
+     args.cpu_profile!='experimental-amd64-v1' or args.native_cache!='dense-two-way'):
+  parser.error('--with-gpu-submits requires installed1280, experimental-amd64-v1, dense-two-way and fixed-cache diagnostics')
+ for option in ('--with-gpu-submits','--with-installed1280','--fixed-cache-diagnostics','--cpu-profile','--native-cache'):
+  selected=[word.partition('=')[0] for word in sys.argv[1:] if word.startswith('--') and option.startswith(word.partition('=')[0])]
+  if selected!=[option]:parser.error('specify '+option+' explicitly once with --with-gpu-submits')
+args.with_gpu_submits=bool(args.with_gpu_submits)
 diagnostics=None
 if args.fixed_cache_diagnostics or args.with_installed1280:
  import fixed_cache_diagnostics as fixed_diagnostics
@@ -323,7 +333,8 @@ def guard_default_fixed_cache(stdout,installed1280=False):
   seen+=1
   if not installed1280 and any('SKR_REPLAY_INSTALLED1280' in w or w.endswith('replay_installed1280.c') for w in words):
    raise RuntimeError('unexpected installed1280 build input')
-  if any('SKR_DIAGNOSTIC_FIXED_CACHE' in word or word.startswith(('@','-Wp,','-imacros','-specs','--specs')) or
+  if any('SKR_DIAGNOSTIC_FIXED_CACHE' in word or 'SKR_DIAGNOSTIC_GPU_SUBMITS' in word or
+         word.startswith(('@','-Wp,','-imacros','-specs','--specs')) or
          word.endswith(('.i','.ii','.gch')) for word in words):
    raise RuntimeError('default runtime must not acquire the diagnostic ABI through compiler inputs')
   for index,word in enumerate(words):
@@ -544,7 +555,8 @@ for name in ['nvgldemo_main','nvgldemo_parse','nvgldemo_shader','nvgldemo_math',
  output=obj/(name+'.o');prefix=['-include',compat] if name=='nvgldemo_win_egldevice' else []
  run('compile-'+name,flags+prefix+['-c',nv/(name+'.c'),'-o',output]);objects.append(output)
 for name in ['native-output-device','native-virgl-presenter','native-presenter-geometry','replay-native-output']:
- output=obj/(name+'.o');run('compile-'+name,flags+['-Werror','-c',X/(name+'.c'),'-o',output]);objects.append(output)
+ submit_adapter=[fixed_diagnostics.SUBMIT_FLAG] if args.with_gpu_submits and name in fixed_diagnostics.SUBMIT_OBJECTS else []
+ output=obj/(name+'.o');run('compile-'+name,flags+submit_adapter+['-Werror','-c',X/(name+'.c'),'-o',output]);objects.append(output)
 # This native host adapter uses its own POSIX feature scope. CPU cache forced
 # includes are unrelated to ReplayNet/Machine types and pre-load glibc feature
 # macros before this original source defines POSIX. Compile its unchanged bytes
@@ -561,12 +573,13 @@ makefile.write_text(f'''$(BUILD_DIR)/aarch64/linux_direct16: tools/linux/replay.
 ''')
 diagnostic_flags=[fixed_diagnostics.FLAG] if args.fixed_cache_diagnostics else []
 installed_flags=[fixed_diagnostics.INSTALLED_FLAG] if args.with_installed1280 else []
+submit_flags=[fixed_diagnostics.SUBMIT_FLAG] if getattr(args,'with_gpu_submits',False) else []
 integrated_compile=run('build-integrated-runtime',common+['-f','Makefile','-f',makefile,
- 'REPLAY_CPU_FLAGS='+' '.join(cpu_flags+cache_flags+diagnostic_flags+installed_flags),'REPLAY_CPU_LIBS='+' '.join(str(p) for p in cpu_libraries),
+ 'REPLAY_CPU_FLAGS='+' '.join(cpu_flags+cache_flags+diagnostic_flags+installed_flags+submit_flags),'REPLAY_CPU_LIBS='+' '.join(str(p) for p in cpu_libraries),
  'NATIVE_OBJECTS='+' '.join(str(p) for p in objects),M/'aarch64/linux_direct16'],timeout=360)
 if args.fixed_cache_diagnostics:
  fixed_diagnostics.compile_abi(fixed_diagnostics.expanded_compile(integrated_compile.stdout,CC,M/'aarch64/linux_direct16'),
-  True,fixed_diagnostics.ABI_SOURCES,S)
+  True,fixed_diagnostics.ABI_SOURCES,S,gpu_submits=args.with_gpu_submits)
 else:guard_default_fixed_cache(integrated_compile.stdout,args.with_installed1280)
 installed_manifest={}
 if args.with_installed1280:
@@ -581,9 +594,12 @@ qemu=['qemu-aarch64','-cpu','cortex-a57',E/'runtime/lib/ld-linux-aarch64.so.1','
 if args.fixed_cache_diagnostics:
  diagnostics['provenance']=fixed_diagnostics.provenance(O,S,CC,commands,binary,
   cpu_libraries+[netlib/'libslirp.so.0',*virgllibs[:4],evdev,Z/'lib/libzstd.a'],
-  objects,xmanifest,native_digest,libpaths)
+  objects,xmanifest,native_digest,libpaths,gpu_submits=args.with_gpu_submits)
+ if args.with_gpu_submits:
+  diagnostics['gpu_submits']=fixed_diagnostics.build_submit_controls(run,O,S,CC,binary,commands)
  diagnostics.update(installed_manifest)
- fixed_diagnostics.audit_compile_inputs(O,S,diagnostics,commands,installed1280=args.with_installed1280)
+ fixed_diagnostics.audit_compile_inputs(O,S,diagnostics,commands,installed1280=args.with_installed1280,
+  gpu_submits=args.with_gpu_submits)
 run('runtime-elf',['aarch64-linux-gnu-readelf','-h','-d',binary])
 run('runtime-loader-list',qemu+['--list',binary])
 usage=run('runtime-cli-help',qemu+[binary,'--invalid-option'],2)
@@ -721,7 +737,8 @@ if args.fixed_cache_diagnostics:
  # Preserve every ordinary stats CLI assertion, while checking its additional
  # adjacent v2 records instead of deleting output to reuse the legacy marker.
  diagnostics.update(fixed_diagnostics.runtime_controls(run,O,qemu,binary,ordinary.image))
- diagnostics['audit']=fixed_diagnostics.audit(O,S,COMMIT,TREE,diagnostics,commands,installed1280=args.with_installed1280)
+ diagnostics['audit']=fixed_diagnostics.audit(O,S,COMMIT,TREE,diagnostics,commands,installed1280=args.with_installed1280,
+  gpu_submits=args.with_gpu_submits)
  save('fixed-cache-diagnostics.json',diagnostics)
  save('fixed-cache-diagnostics-audit.json',diagnostics['audit'])
  diagnostic_manifest={'fixed_cache_diagnostics':diagnostics}
@@ -733,7 +750,10 @@ if not args.package:
   'continuation_gates':continuation_gates,
   'compressed_artifact_verification':artifact_verification,
   'native_source_mode':native_source_mode,'native_source_archive_sha256':native_digest,
-  'seed_or_seed_digest_logged':False,'core_dumps':False,**diagnostic_manifest,**installed_manifest})
+  'seed_or_seed_digest_logged':False,'core_dumps':False,**diagnostic_manifest,**installed_manifest,
+  **({'with_gpu_submits':True} if args.with_gpu_submits else {})})
+ if args.with_gpu_submits:
+  fixed_diagnostics.audit_submit_binding(O,diagnostics,diagnostics['audit'],package=False)
  assert git(S,'rev-parse','HEAD')==COMMIT and not git(S,'status','--porcelain')
  assert [git(donor,'rev-parse','HEAD'),git(donor,'status','--porcelain')]==donor_before
  print(json.dumps({'build_and_unit_controls_passed':True,'cpu_profile':args.cpu_profile,'native_cache':cache_identity,'cpu_baseline_release_qualified':False,'package_created':False,'receipt':str(O/'qualification-receipt.json')}),flush=True)
@@ -804,6 +824,10 @@ if args.with_installed1280:
  manifest.update(installed_manifest)
 else:
  manifest['build_arguments'].pop('with_installed1280')
+if args.with_gpu_submits:
+ manifest['features_compiled'].append(fixed_diagnostics.SUBMIT_FEATURE)
+else:
+ manifest['build_arguments'].pop('with_gpu_submits')
 (runtime/'MANIFEST.json').write_text(json.dumps(manifest,indent=2)+'\n')
 (runtime/'SHA256SUMS').write_text(''.join(sha(p.read_bytes())+'  '+p.relative_to(runtime).as_posix()+'\n' for p in sorted(runtime.rglob('*')) if p.is_file() and not p.is_symlink()))
 stream=io.BytesIO()
@@ -820,4 +844,8 @@ receipt={'cpu_profile':args.cpu_profile,'native_cache':cache_identity,'cpu_basel
  'exoboot_tree':xmanifest['tree'],'native_source_archive_sha256':native_digest,'native_source_mode':native_source_mode,'physical_execution':False,
  **({'fixed_cache_diagnostics_version':fixed_diagnostics.VERSION} if args.fixed_cache_diagnostics else {})}
 if args.with_installed1280:receipt['with_installed1280']=True
-save('bundle-receipt.json',receipt);print(json.dumps(receipt),flush=True)
+if args.with_gpu_submits:receipt['with_gpu_submits']=True
+save('bundle-receipt.json',receipt)
+if args.with_gpu_submits:
+ fixed_diagnostics.audit_submit_binding(O,diagnostics,diagnostics['audit'],package=True)
+print(json.dumps(receipt),flush=True)

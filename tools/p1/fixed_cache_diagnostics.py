@@ -84,6 +84,151 @@ def source_seals(source):
     return {path: file_sha(source / path) for path in SOURCE_PATHS}
 
 
+# The GPU extension adds a private device counter and a conditional API.
+# Both native adapters include virtio_gpu.h via native-virgl-presenter.h.
+SUBMIT_MACRO = 'SKR_DIAGNOSTIC_GPU_SUBMITS'
+SUBMIT_FLAG = '-D' + SUBMIT_MACRO + '=1'
+SUBMIT_FEATURE = 'optional-gpu-submit-stats-v1'
+SUBMIT_SOURCES = ['source/virtio_gpu.c', 'tools/linux/replay.c', 'tools/linux/replay_gpu.c',
+                  'tools/virgl/egl_device.c', 'tools/virgl/virtio_gpu_virgl.c']
+SUBMIT_OBJECTS = ('native-virgl-presenter', 'replay-native-output')
+SUBMIT_HEADERS = ['include/skrillex/virtio_gpu.h', 'tools/virgl/virtio_gpu_virgl.h']
+SUBMIT_TEST = ['tests/virtio_gpu_regression.c', 'source/virtio_gpu.c', 'source/virtio_mmio.c',
+               'source/virtio_block.c', 'source/virtio_split.c', 'source/machine.c']
+SUBMIT_FILES = sorted(set(SUBMIT_SOURCES + SUBMIT_HEADERS + SUBMIT_TEST + [
+    'tests/virtio_gpu_fixture.h', 'tools/linux/replay_gpu.h', 'tools/virgl/egl_device.h',
+    'tests/x64_native_fixed_cache_config.h']))
+SUBMIT_MARKER = b'virtio-gpu: successful SUBMIT_3D counts, bytes, reset, isolation and failure exclusion PASS\n'
+SUBMIT_END = b'virtio-gpu regression: PASS (contract double; no physical/guest rendering claim)\n'
+SUBMIT_PREFIX = b'gpu-submit-stats version=1 final='
+
+
+def submit_macro(words, enabled):
+    need(type(enabled) is bool and [w for w in words if SUBMIT_MACRO in w] ==
+         ([SUBMIT_FLAG] if enabled else []), 'noncanonical or mixed GPU submit macro')
+
+
+def submit_commands(output, compiler, binary):
+    plan = {}
+    for case in ('off', 'on'):
+        path = str(output / ('gpu-submit-' + case))
+        plan['build-gpu-submit-' + case] = [str(compiler), '-Iinclude', '-O2', '-mcpu=cortex-a57',
+            '-mno-outline-atomics', '-std=c11', '-Wall', '-Wextra', '-Werror', '-Wpedantic',
+            '-UNDEBUG', '-static', *([SUBMIT_FLAG] if case == 'on' else []), *SUBMIT_TEST, '-o', path]
+        plan['gpu-submit-' + case] = ['qemu-aarch64', '-cpu', 'cortex-a57', path]
+    plan['gpu-submit-symbols'] = ['aarch64-linux-gnu-readelf', '-Ws', str(binary)]
+    return plan
+
+
+def submit_sources(source):
+    need(all((source / name).is_file() and not (source / name).is_symlink() for name in SUBMIT_FILES),
+         'GPU submit source missing or symlinked')
+    return {name: file_sha(source / name) for name in SUBMIT_FILES}
+
+
+def submit_controls(output, source, compiler, binary, commands):
+    plan = submit_commands(output, compiler, binary)
+    records, read = record_outputs(output, commands)
+    need({k for k in records if 'gpu-submit-' in k} == set(plan), 'GPU submit control inventory')
+    results = {}
+    for name, argv in plan.items():
+        result = read(name)
+        need(result.args == argv and records[name]['cwd'] == str(source) and not result.stderr,
+             'GPU submit control command, source or stderr differs')
+        results[name] = result.stdout
+    off, on = results['gpu-submit-off'], results['gpu-submit-on']
+    need(off.endswith(SUBMIT_END) and off.count(SUBMIT_END) == 1 and SUBMIT_MARKER not in off
+         and on == SUBMIT_MARKER + off and len(off.splitlines()) == 8
+         and digest(off) == '537ef667c3c2b675b9d41f5be843eef47816653b6ff088ef6723cfe9948bc6bc'
+         and digest(on) == 'bfbffde363c2b7c35d11eb6bed930846c5f164818176f595560dc06ffb1a5b57',
+         'GPU submit control marker or off/on parity')
+    need(read('native-virtio-gpu').stdout == off, 'GPU command double differs from ordinary gate')
+    symbols = results['gpu-submit-symbols']
+    need(len(re.findall(rb'(?m)^\s*[0-9]+:\s*[0-9a-fA-F]+\s+[1-9][0-9]*\s+FUNC\s+GLOBAL\s+'
+                        rb'DEFAULT\s+[0-9]+\s+skr_virtio_gpu_submit_stats$', symbols)) == 1,
+         'runtime submit function missing or ambiguous')
+    elf = binary.read_bytes()
+    need(elf.count(SUBMIT_PREFIX) == 1 and b'skr_virtio_gpu_submit_stats\0' in elf
+         and b'gpu-backing-stats ' not in elf, 'runtime submit record missing or unrelated diagnostic')
+    hashes = {k: file_sha(output / ('gpu-submit-' + k)) for k in ('off', 'on')}
+    need(hashes['off'] != hashes['on'], 'identical GPU control binaries')
+    return {'schema': 'p1-gpu-submit-stats-v1', 'version': 1, 'enabled': True, 'macro': SUBMIT_FLAG,
+            'fields': ['final', 'retired', 'calls', 'completed', 'nonempty', 'payload-bytes', 'resets', 'overflow'],
+            'source_files': submit_sources(source), 'adapter_objects': list(SUBMIT_OBJECTS),
+            'runtime_binary_sha256': digest(elf), 'control_binaries': hashes,
+            'control_stdout_sha256': {'off': digest(off), 'on': digest(on)},
+            'control_marker': SUBMIT_MARKER.decode().rstrip(), 'control_count': len(plan),
+            'scope': 'completed SUBMIT_3D requests, no draw, process, display or acceleration attribution',
+            'physical_execution': False, 'guest_rendering_verified': False}
+
+
+def build_submit_controls(run, output, source, compiler, binary, commands):
+    before = submit_sources(source)
+    for name, argv in submit_commands(output, compiler, binary).items():
+        run(name, argv, timeout=120)
+    report = submit_controls(output, source, compiler, binary, commands)
+    need(report['source_files'] == before, 'GPU submit sources changed during controls')
+    return report
+
+
+def same_json(a, b):
+    # Reject integer/boolean substitutions and lost or invented keys.
+    return json.dumps(a, sort_keys=True, allow_nan=False) == json.dumps(b, sort_keys=True, allow_nan=False)
+
+
+def load_record(path):
+    def pairs(items):
+        need(len(dict(items)) == len(items), 'duplicate metadata key')
+        return dict(items)
+    return json.loads(path.read_bytes(), object_pairs_hook=pairs)
+
+
+def audit_submit_binding(output, metadata, report, *, package):
+    """Bind the additional ABI report to the selected final/qualification record."""
+    output = Path(output)
+    root = output / 'runtime'
+    need(type(package) is bool and (root / 'MANIFEST.json').is_file() == package and
+         (output / 'bundle-receipt.json').is_file() == package and
+         (output / 'qualification-receipt.json').is_file() != package, 'ambiguous GPU submit receipts')
+    need(same_json(metadata, load_record(output / 'fixed-cache-diagnostics.json'))
+         and same_json(report, metadata['audit'])
+         and same_json(report, load_record(output / 'fixed-cache-diagnostics-audit.json'))
+         and same_json(report['expanded_compile']['gpu_submits'], metadata['gpu_submits']),
+         'detached GPU submit audit')
+    manifest_path = root / 'MANIFEST.json' if package else output / 'qualification-receipt.json'
+    m = load_record(manifest_path)
+    need(m['cpu_profile'] == 'experimental-amd64-v1' and m['native_cache']['profile'] == 'dense-two-way'
+         and same_json(m['fixed_cache_diagnostics'], metadata)
+         and same_json(m['installed1280_sources'], metadata['installed1280_sources'])
+         and m['physical_execution'] is False
+         and digest(json.dumps(m['commands'], sort_keys=True).encode()) == report['commands_sha256'],
+         'GPU submit profile or command provenance mismatch')
+    key = 'skrillex_' if package else 'source_'
+    need(m[key+'commit'] == report['source_commit'] and m[key+'tree'] == report['source_tree'],
+         'GPU submit source identity mismatch')
+    receipt = load_record(output / 'bundle-receipt.json') if package else m
+    need(receipt['with_gpu_submits'] is True and receipt['binary_sha256'] ==
+         metadata['gpu_submits']['runtime_binary_sha256'] == report['runtime_binary_sha256'] ==
+         file_sha(root / 'bin/linux_direct16'),
+         'GPU submit runtime binding')
+    if package:
+        args = m['build_arguments']
+        need(m['schema'] == 'p1-integrated-native-runtime-v2' and receipt['with_installed1280'] is True
+             and receipt['manifest_sha256'] == file_sha(manifest_path)
+             and args['cpu_profile'] == m['cpu_profile'] and args['native_cache'] == m['native_cache']['profile']
+             and all(args[k] is True for k in ('with_gpu_submits', 'fixed_cache_diagnostics', 'with_installed1280'))
+             and all(m['features_compiled'].count(k) == 1 for k in
+                     (SUBMIT_FEATURE, 'optional-fixed-cache-diagnostics-v2', 'optional-hosted-installed1280')),
+             'GPU submit package selection or manifest digest mismatch')
+        need(same_json(load_record(root / 'fixed-cache-diagnostics-audit.json'), report),
+             'GPU submit packaged audit differs')
+        for path in ('bin/linux_direct16', 'fixed-cache-diagnostics-audit.json'):
+            need([e['sha256'] for e in m['files'] if e['path'] == path] == [file_sha(root/path)],
+                 'GPU submit packaged file identity')
+    else:
+        need(m['package_created'] is False and m['pass'] is True, 'GPU submit qualification receipt')
+
+
 def control_outputs(numeric, off, on):
     need(numeric.stdout.splitlines() == [NUMERIC_MARKER] and not numeric.stderr,
          'numeric control must report exactly three new counter units')
@@ -161,6 +306,8 @@ def aggregate_output(stderr):
 
 def cli_outputs(results):
     need(set(results) == set(CLI_OPTIONS), 'CLI control set differs')
+    need(all(b'gpu-submit-stats ' not in item.stderr for item in results.values()),
+         'GPU submit counters printed without a configured GPU')
     expected_stdout = b'Z' * 3073 + b'cI'
     for name in ('plain', 'progress', 'final', 'seeded'):
         need(results[name].returncode == 3 and results[name].stdout == expected_stdout, 'CLI guest result: ' + name)
@@ -189,9 +336,15 @@ def cli_outputs(results):
             'seeded_privacy': True, 'invalid_duplicate_refused': True}
 
 
-def compile_abi(words, enabled, required_sources, source, full_profile=True):
+def compile_abi(words, enabled, required_sources, source, full_profile=True, *, gpu_submits=False):
     """Inspect the expanded compiler argv, never merely Make variable assignments."""
     words = list(map(str, words))
+    submit_macro(words, gpu_submits)
+    if gpu_submits:
+        need(enabled is True and full_profile is True and required_sources == ABI_SOURCES,
+             'GPU submits requires the complete fixed-cache runtime')
+        need(not any('SKR_DIAGNOSTIC_GPU_BACKING' in word for word in words), 'mixed GPU diagnostics')
+        required_sources = list(dict.fromkeys([*required_sources, *SUBMIT_SOURCES]))
     need([word for word in words if MACRO in word] == ([FLAG] if enabled else []),
          'missing, conflicting or noncanonical ABI macro (even =0 enables #ifdef)')
     need(not any(word.startswith(('@', '-Wp,', '-imacros', '-specs', '--specs')) or
@@ -332,7 +485,7 @@ def input_targets(paths):
             'symlink': os.readlink(path) if Path(path).is_symlink() else None} for path in paths}
 
 
-def object_headers(name, argv, source_file, source, output):
+def object_headers(name, argv, source_file, source, output, *, gpu_submits=False):
     """Validate adapter options and seal the explicit transitive header search.
 
     External/system dependency origin remains the full artifact audit's job.
@@ -344,6 +497,10 @@ def object_headers(name, argv, source_file, source, output):
     expected = common + (['-std=c11', '-Werror', '-Wpedantic'] if name == 'replay_net' else
         ['-std=gnu11', '-DEGL_NO_PLATFORM_SPECIFIC_TYPES=1', '-DGL_GLEXT_PROTOTYPES=1',
          '-DEGL_EGLEXT_PROTOTYPES=1', '-DNVGLDEMO_HAS_DEVICE=1'])
+    reads_gpu = name in SUBMIT_OBJECTS
+    submit_macro(argv, gpu_submits and reads_gpu)
+    if gpu_submits and reads_gpu:
+        expected.append(SUBMIT_FLAG)
     if name in OBJECT_NAMES[10:14]: expected.append('-Werror')
     need(all(argv.count(flag) == 1 for flag in expected), 'adapter compiler flags differ')
     includes, forced, i = [], [], 1
@@ -383,10 +540,15 @@ def object_headers(name, argv, source_file, source, output):
             target = next((directory / literal.group(2) for directory in search
                            if (directory / literal.group(2)).is_file()), None)
             if target is not None: pending.append(target)
+    if gpu_submits:
+        for header in SUBMIT_HEADERS:
+            matches = {Path(path).resolve() for path in seals if Path(path).name == Path(header).name}
+            need(matches == ({(source/header).resolve()} if reads_gpu else set()),
+                 'GPU adapter transitive header differs: ' + name)
     return seals
 
 
-def provenance(output, source, compiler, commands, binary, libraries, objects, native_source, native_archive, rpath_links=()):
+def provenance(output, source, compiler, commands, binary, libraries, objects, native_source, native_archive, rpath_links=(), *, gpu_submits=False):
     """Capture inputs of the real command; audit re-reads every byte and record."""
     output, source = Path(output), Path(source)
     records, read = record_outputs(output, commands)
@@ -396,7 +558,7 @@ def provenance(output, source, compiler, commands, binary, libraries, objects, n
          'integrated compile checkout differs')
     target = output / 'make/aarch64/linux_direct16'
     words = expanded_compile(actual.stdout, compiler, target)
-    compile_abi(words, True, ABI_SOURCES, source)
+    compile_abi(words, True, ABI_SOURCES, source, gpu_submits=gpu_submits)
     c_sources = [source / word for word in words if word.endswith('.c')]
     object_sources, headers = {}, {}
     for name in OBJECT_NAMES:
@@ -406,7 +568,7 @@ def provenance(output, source, compiler, commands, binary, libraries, objects, n
                     output / ('nvgldemo' if name.startswith('nvgldemo_') else 'native-source') / (name + '.c'))
         need(argv.count('-c') == 1 and argv[argv.index('-c') + 1] == str(expected), 'precompiled object source changed')
         object_sources[str(output / 'objects' / (name + '.o'))] = str(expected)
-        headers.update(object_headers(name, argv, expected, source, output))
+        headers.update(object_headers(name, argv, expected, source, output, gpu_submits=gpu_submits))
     return {'compiler': str(compiler), 'compiler_sha256': file_sha(compiler),
             'runtime_target': str(target), 'runtime_binary': str(binary), 'compiled_binary_sha256': file_sha(target),
             'source_commit': subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip(),
@@ -438,7 +600,7 @@ def installed1280_inputs(words, enabled, source):
     return {'installed1280_sources': {p: file_sha(source / p) for p in paths}}
 
 
-def audit_compile_inputs(output, source, metadata, commands, *, installed1280=False):
+def audit_compile_inputs(output, source, metadata, commands, *, installed1280=False, gpu_submits=False):
     """Reject mixed/opaque compiler inputs before running the final ELF."""
     output, source = Path(output).resolve(), Path(source).resolve()
     p = metadata['provenance']
@@ -456,12 +618,22 @@ def audit_compile_inputs(output, source, metadata, commands, *, installed1280=Fa
     binary = output / 'runtime/bin/linux_direct16'
     need(p['runtime_target'] == str(target) and p['runtime_binary'] == str(binary), 'runtime path mismatch')
     words = expanded_compile(actual.stdout, p['compiler'], target)
-    proof = compile_abi(words, True, ABI_SOURCES, source)
+    proof = compile_abi(words, True, ABI_SOURCES, source, gpu_submits=gpu_submits)
     need(words == p['expanded_compile'], 'expanded compiler command changed')
     tracked = set(git('ls-files', '-z').split('\0'))
     installed = installed1280_inputs(words, installed1280, source)
     need({k: metadata[k] for k in ('installed1280_sources',) if k in metadata} == installed and
          set(installed.get('installed1280_sources', {})) <= tracked, 'installed1280 identity')
+    if gpu_submits:
+        need(installed1280 is True and set(SUBMIT_FILES) <= tracked, 'GPU submit plan or source inventory')
+        expected_flags = 'REPLAY_CPU_FLAGS=' + ' '.join(CPU_FLAGS + CACHE_FLAGS + [FLAG, INSTALLED_FLAG, SUBMIT_FLAG])
+        need([word for word in actual.args if word.startswith('REPLAY_CPU_FLAGS=')] == [expected_flags],
+             'GPU submit Make selection')
+        proof['gpu_submits'] = submit_controls(output, source, p['compiler'], binary, commands)
+        need(same_json(proof['gpu_submits'], metadata.get('gpu_submits')), 'GPU submit provenance mismatch')
+    else:
+        need('gpu_submits' not in metadata and not any('gpu-submit-' in name for name in records),
+             'unexpected GPU submit evidence')
     sources = [str((source / word).resolve()) for word in words if word.endswith('.c')]
     need(len(sources) == len(set(sources)) and set(sources) == set(p['compiled_sources']), 'compiled source set differs')
     need(all(Path(path).relative_to(source).as_posix() in tracked for path in sources), 'untracked C input')
@@ -491,6 +663,8 @@ def audit_compile_inputs(output, source, metadata, commands, *, installed1280=Fa
     allowed_options.update(flag.split('=')[0] + '=1' for flag in macros)
     if installed1280:
         allowed_options.add(INSTALLED_FLAG)
+    if gpu_submits:
+        allowed_options.add(SUBMIT_FLAG)
     for word in words[1:]:
         if not word.startswith('-'):
             need(word in allowed_values or str((source / word).resolve()) in sources,
@@ -527,7 +701,7 @@ def audit_compile_inputs(output, source, metadata, commands, *, installed1280=Fa
              argv[argv.index('-c') + 1] == str(expected_source) == p['object_sources'][obj] and
              argv[argv.index('-o') + 1] == obj and records[record_name]['cwd'] == str(source), 'object compile provenance')
         need(not any(MACRO in word for word in argv), 'ABI-independent object received diagnostic flags')
-        headers.update(object_headers(name, argv, expected_source, source, output))
+        headers.update(object_headers(name, argv, expected_source, source, output, gpu_submits=gpu_submits))
         if name in OBJECT_NAMES[10:14]:
             need(native_files.get(expected_source.name) == file_sha(expected_source), 'native source archive seal differs')
     for item in p['native_source']['files']:
@@ -537,7 +711,7 @@ def audit_compile_inputs(output, source, metadata, commands, *, installed1280=Fa
     return proof
 
 
-def audit(output, source, commit, tree, metadata, commands, *, installed1280=False):
+def audit(output, source, commit, tree, metadata, commands, *, installed1280=False, gpu_submits=False):
     """Additional audit requiring original source, build files and dependency bytes.
 
     A record-only export is insufficient: absent binaries, libraries or source
@@ -562,7 +736,8 @@ def audit(output, source, commit, tree, metadata, commands, *, installed1280=Fal
     need({name for name in records if 'fixed-cache-' in name} == expected_controls,
          'additional command set differs')
     need('native-runtime-stats-cli' not in records, 'legacy stats gate cannot qualify an enabled diagnostic ABI')
-    proof = audit_compile_inputs(output, source, metadata, commands, installed1280=installed1280)
+    proof = audit_compile_inputs(output, source, metadata, commands, installed1280=installed1280,
+                                 gpu_submits=gpu_submits)
     if installed1280:
         proof['installed1280_sources'] = metadata['installed1280_sources']
     target, binary = Path(p['runtime_target']), Path(p['runtime_binary'])
@@ -601,7 +776,8 @@ def audit(output, source, commit, tree, metadata, commands, *, installed1280=Fal
             'source_commit': commit, 'source_tree': tree, 'version': VERSION, 'fields': FIELDS,
             'expanded_compile': proof, 'runtime_binary_sha256': file_sha(binary),
             'commands_sha256': digest(json.dumps(commands, sort_keys=True).encode()),
-            'additional_command_count': len(expected_controls), 'macro_off_on_parity': True,
+            'additional_command_count': len(expected_controls) +
+            (proof['gpu_submits']['control_count'] if gpu_submits else 0), 'macro_off_on_parity': True,
             'physical_execution': False, 'whole_guest_boot': False, 'full_artifact_audit': False}
 
 
@@ -612,13 +788,22 @@ def main():
     parser.add_argument('--commit', required=True)
     parser.add_argument('--tree', required=True)
     parser.add_argument('--with-installed1280', action='store_true')
+    parser.add_argument('--with-gpu-submits', action='count', default=0)
     args = parser.parse_args()
+    if args.with_gpu_submits and (args.with_gpu_submits != 1 or not args.with_installed1280
+            or sys.argv[1:].count('--with-gpu-submits') != 1
+            or sum('--with-installed1280'.startswith(x) for x in sys.argv[1:] if x.startswith('--')) != 1):
+        parser.error('specify --with-gpu-submits and --with-installed1280 explicitly once')
     if args.with_installed1280 and sys.argv[1:].count('--with-installed1280') != 1:
         parser.error('specify --with-installed1280 explicitly once')
-    metadata = json.loads((args.output_dir / 'fixed-cache-diagnostics.json').read_text())
-    commands = json.loads((args.output_dir / 'commands.json').read_text())
-    print(json.dumps(audit(args.output_dir, args.source, args.commit, args.tree, metadata, commands,
-                           installed1280=args.with_installed1280), indent=2))
+    metadata = load_record(args.output_dir / 'fixed-cache-diagnostics.json')
+    commands = load_record(args.output_dir / 'commands.json')
+    result = audit(args.output_dir, args.source, args.commit, args.tree, metadata, commands,
+                   installed1280=args.with_installed1280, gpu_submits=bool(args.with_gpu_submits))
+    if args.with_gpu_submits:
+        audit_submit_binding(args.output_dir, metadata, result,
+                             package=(args.output_dir / 'runtime/MANIFEST.json').is_file())
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == '__main__':
