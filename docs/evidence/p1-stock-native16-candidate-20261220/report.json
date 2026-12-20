@@ -1,0 +1,64 @@
+{
+  "package": {
+    "schema": "native16-stock-submit-v1",
+    "source": "19768100914f53e569cf37faef57a68dd1af2186",
+    "tree": "01722923785318ffa17320880594a278dbf4f7df",
+    "builder": "d2bd6466c747e2fbc1e256562ed82cb1d83dcfba",
+    "reference_sha256": "5aae28fdfff8ece7a8df532ff42dfe7629805d976da552807aa1f995d9b23a51",
+    "binary_bytes": 668536,
+    "binary_sha256": "cf842a4d4f7721aa663f188078007f66d289011bffccff9f963f690be3beb938",
+    "manifest_sha256": "17057ec705eb4d8640d44044d26d8583f34e9d9c9e86627d20d3257c020e47df",
+    "package_sha256": "ef8ccc7781e87b000a732366d11d781ef5bf834b19e4ac4386b3aa702a5dda70",
+    "commands_sha256": "b483ad8c801c0a5e4daa85341cf140144fd76bef132782413e604b89e5194bcf",
+    "sums_sha256": "8ea2ef0c3f66c5baffb5de3bc1bee426bd09f247119f3b86879f5f43c49f3791",
+    "audit_sha256": "ed2e705b5b3a94cb5bc110cfa518f2b76d4e6b0b659b7336455cfe356409ebd3",
+    "receipt_sha256": "1d9a5b5b1f5bddef48c60072a20885e10e6c465145ef80c0dd48e8ec2a095cec",
+    "launch_sha256": "3469c863845be99c2d6cd005e28ce4bdf354b8733bf3cae70fb5874fb606781b",
+    "result_sha256": "72ac20714a2219a1c2f5e79f1309cae0653716e9cf02e9913a385db14aa0495f",
+    "verified_sha256": "774907592e82a0a0af3c6ec93168e8bf9b259daabb8e69b2ab467328b38a7876"
+  },
+  "pins_sha256": "bf8ee892a6252ce2d5ba1a5c9223cd9572d055e40e9c0ec4b85d8fe290a3e96f",
+  "reference_contract_sha256": "27a0dccdf66db20deb7195400f5a52a237dfb059f28dff96c6a2aa6d2ff8a63d",
+  "reference_audit_sha256": "b9d2cead9d926e5f34a07ebecd7cb3051eb527a4c1548e9ea12a62ed2d3d1b58",
+  "reference_manifest_sha256": "a38f5e3fdcb37e2377d45b842c31d1da053e138d4a15ffe962fc1397279ff352",
+  "source_export": "88fe317ce0ca18b24fd23c41d4ed6b6f826d2ad3",
+  "commands": 161,
+  "streams": 322,
+  "expected_nonzero": 46,
+  "cpu_controls": 2,
+  "physical_execution": false,
+  "target_authorized": false,
+  "guest_3d": false,
+  "original_inputs": {
+    "kernel": [
+      15128968,
+      "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+    ],
+    "initrd": [
+      38792704,
+      "fa8616079b7f71ac7bbe011c8a169395a29a215497d177f749bb4de404a05874"
+    ],
+    "base": [
+      682305938,
+      "91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f"
+    ]
+  },
+  "fresh_cow_sha256": "4135eac2e9507f8182d97c1de485bbb38e4a081755f21d794e58de2e6a47b8f7",
+  "normalized_log_sha256": "9fd2e0d6596b853bc5f94afd928e257dabfe034ec1b66aba9424886d21ebc14e",
+  "proposed_target": {
+    "bytes": 1040,
+    "sha256": "fdbb834aa9efd8de741ffcfb0e60666f1116df6a17f2857148ea6fd03f0a8814",
+    "argc_with_loader": 30,
+    "issued": false,
+    "network": false,
+    "wall_seconds_proposed": 24000
+  },
+  "retired": 262144,
+  "calls": 32,
+  "disk_read": 0,
+  "disk_written": 0,
+  "accounting_fault": 0,
+  "reference_hardware_controls": 5,
+  "reference_commands_sha256": "c13d6cfa51bba1bda019c36d75eaa84b1b684dbb4911ed71388129f5df9ec9cb",
+  "reference_launch_sha256": "dee7e5f9e3259bdf5c0bb952ebf8a82b8e878c1aef4ceb6f3faf59045e053c37"
+}
