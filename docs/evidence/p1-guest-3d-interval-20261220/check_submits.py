@@ -16,7 +16,48 @@ MAX_BYTES = 64 << 20
 LEGACY = {
     '998ab0ae0b6114ffab5d679d74b130df420ebb5697c20d87a19a94f915198ab5',  # Native11
     '25eb13ebdb1fb9d1b8c5edf0354fa2d91f90280a6c13e079b2e5b877ec9e8353',  # Native12
+    '1d906174bac7042dd616eb97834154f24b29b6a5564f5a307e214c81fab90cde',  # Native13
+    'ca2745b1bc8d5ed2547d7debea482cfcaa58040c14c1386a5e1b752652b9d1b5',  # Native14
 }
+# The installed stock contract is narrower than the runtime CLI. An argv path
+# and matching byte count cannot identify the original expanded initrd.
+INSTALLED = 'p1-submit-installed1280-v1'
+STOCK = {
+    'kernel': (15128968, 'fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be'),
+    'initrd': (38792704, 'fa8616079b7f71ac7bbe011c8a169395a29a215497d177f749bb4de404a05874'),
+    'base': (682305938, '91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f'),
+}
+COMMAND = ('console=ttyS0,115200 earlyprintk=serial,ttyS0,115200 nokaslr maxcpus=1 '
+           'root=UUID=8f40a6a7-43c6-40df-8fe1-000000000002 ro rootwait '
+           'systemd.unit=graphical.target nolapic noapic acpi=off hpet=disable')
+PROBE = ('SKRILLEX_EXPERIMENTAL_AMD64_V1: unqualified CPUID probe; '
+         'uncovered instructions may stop execution; not a release profile')
+INSTALLED_KERNEL = (
+    'native-kernel-zstd library=1.5.7 bzimage-bytes=15128968 bzimage-sha256=' + STOCK['kernel'][1],
+    'native-kernel-zstd payload-offset=21196 payload-bytes=14891027 payload-sha256='
+    '2796fd00258cb50d4c5c29dcec6d74f5a856fa76e81be9bbfef51d182e3fc350 frame-bytes=14891023 trailer-bytes=4',
+    'native-kernel-zstd elf-bytes=66692624 elf-sha256='
+    'f883f62f6ac4bc06f4e295f74f16fccf10eece84c249aee772b4297a70ddf390 '
+    'fixed-base=0000000001000000 entry=0000000001000090 loads=4',
+    'hosted-layout=installed1280 installer-capable=0 ram-mib=1280 mapped=1342177280 '
+    'e820-ram=1341784064 kernel=15128968 initrd=38792704 initrd-at=4df01000',
+    'native-kernel-zstd load=0 file-offset=2097152 physical=0000000001000000 '
+    'file-bytes=37885304 memory-bytes=37885304 flags=5',
+    'native-kernel-zstd load=1 file-offset=41943040 physical=0000000003600000 '
+    'file-bytes=4689920 memory-bytes=4689920 flags=6',
+    'native-kernel-zstd load=2 file-offset=48234496 physical=0000000003a79000 '
+    'file-bytes=229376 memory-bytes=229376 flags=6',
+    'native-kernel-zstd load=3 file-offset=48959488 physical=0000000003ab1000 '
+    'file-bytes=16052224 memory-bytes=16052224 flags=7',
+)
+INSTALLED_DISK = (
+    'virtio-blk mode=rw bytes=3221225472 virtio_mmio.device=512@0xf0000000:5',
+    'virtio-blk backend=zstd compressed-bytes=682305938 overlay-file-bytes=134164480 '
+    'overlay-cap=134217728 metadata-workspace-bytes=3050576 '
+    'original-sha256=32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202',
+)
+BUDGETS = {'graphics-boot-budget': (12000000000, 1650000),
+           'extended-boot-budget': (8000000000, 1100000)}
 FIXED = ('lookups hit_prefix hit_full misses miss_empty miss_pc miss_span miss_budget '
          'miss_system miss_bytes prefix_skip_key prefix_skip_tail prefix_probes prefix_matches '
          'prefix_short prefix_changed full_fetches full_fetch_short fetch_ad_commits fetch_ad_retries '
@@ -151,13 +192,42 @@ def live(boundary, expected, binary):
     need(boundary['before']['monotonic_ns'] < boundary['after']['monotonic_ns'], 'observation order')
 
 
+def stock_options(a, options):
+    need(options.get('--disk-cow-limit-mib') == '128', 'expected stock 128 MiB COW')
+    paths = dict(kernel=a[5], initrd=a[6], base=options['--disk-zstd'])
+    files = [*paths.values(), options['--disk-cow']]
+    need(len(set(files)) == len(files) and all(
+        re.fullmatch(r'(?:/[a-zA-Z0-9._+-]+)+', p) and not {'.', '..'} & set(p.split('/'))
+        for p in files), 'stock paths')
+    # Exact S35 command with optional documented main-system and VT probes.
+    words = options.get('--cmdline', '').split(' ')
+    tty0 = words[:1] == ['console=tty0']
+    if tty0:
+        words.pop(0)
+    if tty0 and 'fbcon=nodefer' in words:
+        words.remove('fbcon=nodefer')
+    if 'modules_load=virtio_gpu,virtio_input' in words:
+        words.remove('modules_load=virtio_gpu,virtio_input')
+    need(words == COMMAND.split(' '), 'stock guest command')
+    return paths
+
+
+def stock_inputs(measured, paths):
+    keys(measured, 'kernel initrd base')
+    for key, (size, digest) in STOCK.items():
+        record = measured[key]
+        keys(record, 'path bytes sha256')
+        integer(record['bytes'], size, size)
+        need(record['path'] == paths[key] and record['sha256'] == digest, 'stock input seal')
+
+
 def arguments(data):
     need(data.endswith(b'\0') and all(b and re.fullmatch(rb'[ -~]+', b)
          for b in data[:-1].split(b'\0')), 'argv encoding')
     a = data[:-1].decode('ascii').split('\0')
     need(len(a) > 10 and a[0].endswith('/ld-linux-aarch64.so.1') and
          a[1:3] == ['--inhibit-cache', '--library-path'] and a[4].endswith('/linux_direct16') and
-         a[7] == '1536' and a[9] == 'native', 'launcher profile')
+         a[6] != '-' and a[9] == 'native', 'launcher profile')
     budget = decimal(a[8])
     options = dict()
     inputs = []
@@ -172,8 +242,12 @@ def arguments(data):
         name, sep, value = word.partition('=')
         need(name not in options and name.startswith('--') and bool(sep) == bool(value), 'argv option')
         options[name] = value
-    expected = dict.fromkeys(('--graphics-boot-budget --profile16 --rtc-host --native-kernel-zstd '
-                              '--rng-seed-host --runtime-stats').split(), '')
+    installed = '--installed1280' in options
+    selector = '--installed1280' if installed else '--profile16'
+    need(a[7] == ('1280' if installed else '1536'), 'RAM differs from profile')
+    policy = 'extended-boot-budget' if installed and '--extended-boot-budget' in options else 'graphics-boot-budget'
+    expected = dict.fromkeys(['--'+policy, selector, '--rtc-host', '--native-kernel-zstd',
+                              '--rng-seed-host', '--runtime-stats'], '')
     expected.update({'--gpu-virgl': 'gl', '--gpu-output': '720x1280:90'})
     optional = set(('--progress --max-calls --serial-stdin --code-fingerprint --cmdline --disk-zstd '
                     '--disk-cow --disk-cow-limit-mib --net-user').split())
@@ -184,10 +258,14 @@ def arguments(data):
     need(options.get('--disk-zstd', '').startswith('/') and
          all(not options.get(k) for k in ('--serial-stdin', '--code-fingerprint', '--net-user')) and
          ('--disk-cow' in options) == ('--disk-cow-limit-mib' in options), 'disk or switch')
+    cow = 0
     if '--disk-cow' in options:
-        need(options['--disk-cow'].startswith('/') and decimal(options['--disk-cow-limit-mib']), 'overlay')
-    need(SLICE <= step < budget <= 12000000000 and 0 < calls <= 1650000, 'progress bounds')
-    return step, budget, calls, '--disk-cow' in options, '--net-user' in options, inputs
+        cow = decimal(options['--disk-cow-limit-mib'])
+        need(options['--disk-cow'].startswith('/') and 0 < cow <= 1024, 'overlay')
+    maximum, call_limit = BUDGETS[policy]
+    need(SLICE <= step < budget <= maximum and 0 < calls <= call_limit, 'progress bounds')
+    stock = stock_options(a, options) if installed else None
+    return step, budget, calls, cow, '--net-user' in options, inputs, policy, stock
 
 
 def fields(row, tag, names):
@@ -384,26 +462,39 @@ def input_records(lines, paths):
 
 
 def startup(lines, pid, config):
-    _, budget, calls, writable, network, inputs = config
-    need(lines and lines[0] == ('graphics-boot-budget retired-limit=12000000000 call-limit=1650000 '
+    _, budget, calls, cow, network, inputs, policy, stock = config
+    maximum, call_limit = BUDGETS[policy]
+    if stock is not None:
+        need(lines and lines[0] == PROBE, 'expected experimental AMD64 v1 startup')
+        lines = lines[1:]
+    need(lines and lines[0] == (f'{policy} retired-limit={maximum} call-limit={call_limit} '
          f'requested={budget} max-calls={calls}'), 'graphics budget')
-    head = [
+    kernel = [
         r'native-kernel-zstd library=[0-9.]+ bzimage-bytes=\d+ bzimage-sha256=[a-f0-9]{64}',
         r'native-kernel-zstd payload-offset=\d+ payload-bytes=\d+ payload-sha256=[a-f0-9]{64} frame-bytes=\d+ trailer-bytes=\d+',
         r'native-kernel-zstd elf-bytes=\d+ elf-sha256=[a-f0-9]{64} fixed-base=[a-f0-9]{16} entry=[a-f0-9]{16} loads=4',
         r'profile=16 ram-mib=1536 kernel=\d+ initrd=\d+',
         *(rf'native-kernel-zstd load={i} file-offset=\d+ physical=[a-f0-9]{{16}} file-bytes=\d+ memory-bytes=\d+ flags=\d+'
           for i in range(4)),
-        r'rtc-host utc=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ unix=\d+',
-        'virtio-blk mode=' + ('rw' if writable else 'ro') + r' bytes=\d+ virtio_mmio\.device=512@0xf0000000:5',
+    ]
+    disk = [
+        'virtio-blk mode=' + ('rw' if cow else 'ro') + r' bytes=\d+ virtio_mmio\.device=512@0xf0000000:5',
         r'virtio-blk backend=zstd compressed-bytes=\d+ overlay-file-bytes=\d+ overlay-cap=\d+ '
         r'metadata-workspace-bytes=\d+ original-sha256=[0-9a-f]{64}',
     ]
+    if stock is not None:
+        kernel = list(map(re.escape, INSTALLED_KERNEL))
+        disk = list(map(re.escape, INSTALLED_DISK))
+    head = [*kernel, r'rtc-host utc=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ unix=\d+', *disk]
+    disk_end = len(head)
     if network:
         head.append(r'net-user libslirp=[0-9.]+ mac=02:53:4b:52:00:02 subnet=10\.0\.2\.0/24 dhcp=10\.0\.2\.15 '
                     r'dns=10\.0\.2\.3 virtio_mmio\.device=512@0xf0002000:7')
     need(len(lines) > len(head) + 1 and all(re.fullmatch(pat, lines[i])
          for i, pat in enumerate(head, 1)), 'unsupported boot profile')
+    overlay = re.search(r' overlay-file-bytes=(\d+) overlay-cap=(\d+) ', lines[disk_end])
+    need(overlay and decimal(overlay[2]) == cow * (1 << 20) and
+         (1 if cow else 0) <= decimal(overlay[1]) <= cow * (1 << 20), 'COW and CLI differ')
     split = len(lines) - 2*len(inputs)
     backend(lines[1 + len(head):split], pid)
     input_records(lines[split:], inputs)
@@ -515,8 +606,9 @@ def plasma(groups, a, meta, receipt, lo, hi):
 
 def inspect(meta, binary, argv, log, receipt=None, *, backing=False, backing_v2=False):
     need(type(backing) is type(backing_v2) is bool and not (backing and backing_v2), 'backing mode')
-    keys(meta, 'schema identity left right runtime_fixed_sha256')
-    need(meta['schema'] == 'p1-submit-interval-v1', 'interval schema')
+    need(type(meta) is dict and meta.get('schema') in ('p1-submit-interval-v1', INSTALLED), 'interval schema')
+    installed = meta['schema'] == INSTALLED
+    keys(meta, 'schema identity left right runtime_fixed_sha256' + (' installed_inputs' if installed else ''))
     i = meta['identity']
     identity(i, binary)
     left, right = meta['left'], meta['right']
@@ -530,6 +622,10 @@ def inspect(meta, binary, argv, log, receipt=None, *, backing=False, backing_v2=
     need(len(argv) <= 16384 and sha(argv) == i['argv_nul_sha256'], 'argument identity')
     pin(meta['runtime_fixed_sha256'])
     config = arguments(argv)
+    stock = config[-1]
+    need(installed == (stock is not None), 'archive and argv profiles differ')
+    if installed:
+        stock_inputs(meta['installed_inputs'], stock)
     groups, a = scan(log, left['prefix_bytes'], i['host_pid'], config, meta['runtime_fixed_sha256'],
                      backing=backing, backing_v2=backing_v2)
     lo, hi = offsets(groups, a, meta)
@@ -539,6 +635,10 @@ def inspect(meta, binary, argv, log, receipt=None, *, backing=False, backing_v2=
                reported_virgl_software_test=0, reported_virgl_software_renderer=0,
                runtime_fixed_sha256=meta['runtime_fixed_sha256'],
                pair=result(groups, a, len(groups)-1), **NO_CLAIMS)
+    if installed:
+        out.update(schema='p1-submit-installed1280-analysis-v1', layout='installed1280',
+                   recorded_stock_input_seals_match=True, input_files_read_by_checker=False,
+                   cow_freshness_verified=False, stock_desktop_boot_proved=False)
     if receipt is not None:
         out['inside_receipt_time_bounds'] = plasma(groups, a, meta, receipt, lo, hi)
         out['runner_clock_origin_bounds_ns'] = [lo, hi]

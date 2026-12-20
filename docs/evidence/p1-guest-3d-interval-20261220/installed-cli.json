@@ -1,0 +1,39 @@
+{
+  "accepted": [
+    {
+      "argc": 27,
+      "assembled_command_bytes": 376,
+      "budget": "extended",
+      "maximum_argc": 31,
+      "optional_vt_modules": false
+    },
+    {
+      "argc": 27,
+      "assembled_command_bytes": 440,
+      "budget": "extended",
+      "maximum_argc": 31,
+      "optional_vt_modules": true
+    },
+    {
+      "argc": 27,
+      "assembled_command_bytes": 376,
+      "budget": "graphics",
+      "maximum_argc": 31,
+      "optional_vt_modules": false
+    },
+    {
+      "argc": 27,
+      "assembled_command_bytes": 440,
+      "budget": "graphics",
+      "maximum_argc": 31,
+      "optional_vt_modules": true
+    }
+  ],
+  "expected_cli_refusals": 12,
+  "guest_executed": false,
+  "input_files_opened_by_cli": false,
+  "original_s35_argv_sha256": "dad9eb0a24ff23821751570bf0c808560ff20364620b21c7cf7eea54bffcdc3b",
+  "parser_only": true,
+  "physical_evidence": false,
+  "source_sha256": "583dd05edcc57d7d305783a909101acdc1c196ce76474ea54cc0db47a2bd940c"
+}

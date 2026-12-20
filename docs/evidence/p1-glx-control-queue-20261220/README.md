@@ -44,7 +44,7 @@ python3 -B review_application.py "$ARCHIVE" \
   --interval-sha256 "$INTERVAL_PIN" --binary-sha256 "$AUDITED_BINARY_PIN"
 ```
 
-The optional host form also accepts `--backing v1` or `--backing v2` for exactly the corresponding supported fifth row. The [existing interval checker](../p1-guest-3d-interval-20261220/README.md) at the reviewed revision only accepts its 1536 MiB profile16 launch and requires GPU_SUBMITS. The current Native14 installed1280 G06 configuration cannot supply this host evidence. There is no conversion or backfill for older logs.
+The optional host form also accepts `--backing v1` or `--backing v2` for exactly the corresponding supported fifth row. The [interval checker](../p1-guest-3d-interval-20261220/README.md) accepts profile16 or a separately pinned stock installed1280 launch with its own input measurements. Both require GPU_SUBMITS. The current Native14 installed1280 G06 configuration cannot supply this host evidence. There is no conversion or backfill for older logs.
 
 ## Future archive contract
 
