@@ -1,0 +1,383 @@
+{
+  "alternatives": {
+    "128": {
+      "conditional_inclusive_backing": {
+        "margin_kib": 1400,
+        "phases_kib": {
+          "decode": 2023444,
+          "disk_attach": 2029588,
+          "execution": 2031696,
+          "install": 1957908,
+          "presenter_gpu_rng": 2029588
+        },
+        "prestage_margin_kib": -31368,
+        "required_kib": 2031696
+      },
+      "if_decoder_retained": {
+        "margin_kib": -129672,
+        "phases_kib": {
+          "decode": 2023444,
+          "disk_attach": 2160660,
+          "execution": 2162768,
+          "install": 2088980,
+          "presenter_gpu_rng": 2160660
+        },
+        "prestage_margin_kib": -162440,
+        "required_kib": 2162768
+      },
+      "if_input_pages_retained": {
+        "margin_kib": -116404,
+        "phases_kib": {
+          "decode": 2023444,
+          "disk_attach": 2029588,
+          "execution": 2149500,
+          "install": 1957908,
+          "presenter_gpu_rng": 2029588
+        },
+        "prestage_margin_kib": -149172,
+        "required_kib": 2149500
+      },
+      "if_shadow_only_and_stock_entry_arrays": {
+        "margin_kib": -260744,
+        "phases_kib": {
+          "decode": 2023444,
+          "disk_attach": 2029588,
+          "execution": 2293840,
+          "install": 1957908,
+          "presenter_gpu_rng": 2029588
+        },
+        "prestage_margin_kib": -293512,
+        "required_kib": 2293840
+      },
+      "if_staging_unmap_failed": {
+        "margin_kib": -57992,
+        "phases_kib": {
+          "decode": 2023444,
+          "disk_attach": 2088980,
+          "execution": 2091088,
+          "install": 1957908,
+          "presenter_gpu_rng": 2088980
+        },
+        "prestage_margin_kib": -90760,
+        "required_kib": 2091088
+      }
+    },
+    "256": {
+      "conditional_inclusive_backing": {
+        "margin_kib": -129672,
+        "phases_kib": {
+          "decode": 2023444,
+          "disk_attach": 2029588,
+          "execution": 2162768,
+          "install": 1957908,
+          "presenter_gpu_rng": 2029588
+        },
+        "prestage_margin_kib": -162440,
+        "required_kib": 2162768
+      },
+      "if_decoder_retained": {
+        "margin_kib": -260744,
+        "phases_kib": {
+          "decode": 2023444,
+          "disk_attach": 2160660,
+          "execution": 2293840,
+          "install": 2088980,
+          "presenter_gpu_rng": 2160660
+        },
+        "prestage_margin_kib": -293512,
+        "required_kib": 2293840
+      },
+      "if_input_pages_retained": {
+        "margin_kib": -247476,
+        "phases_kib": {
+          "decode": 2023444,
+          "disk_attach": 2029588,
+          "execution": 2280572,
+          "install": 1957908,
+          "presenter_gpu_rng": 2029588
+        },
+        "prestage_margin_kib": -280244,
+        "required_kib": 2280572
+      },
+      "if_shadow_only_and_stock_entry_arrays": {
+        "margin_kib": -391816,
+        "phases_kib": {
+          "decode": 2023444,
+          "disk_attach": 2029588,
+          "execution": 2424912,
+          "install": 1957908,
+          "presenter_gpu_rng": 2029588
+        },
+        "prestage_margin_kib": -424584,
+        "required_kib": 2424912
+      },
+      "if_staging_unmap_failed": {
+        "margin_kib": -189064,
+        "phases_kib": {
+          "decode": 2023444,
+          "disk_attach": 2088980,
+          "execution": 2222160,
+          "install": 1957908,
+          "presenter_gpu_rng": 2088980
+        },
+        "prestage_margin_kib": -221832,
+        "required_kib": 2222160
+      }
+    },
+    "96": {
+      "conditional_inclusive_backing": {
+        "margin_kib": 3508,
+        "phases_kib": {
+          "decode": 2023444,
+          "disk_attach": 2029588,
+          "execution": 1998928,
+          "install": 1957908,
+          "presenter_gpu_rng": 2029588
+        },
+        "prestage_margin_kib": -29260,
+        "required_kib": 2029588
+      },
+      "if_decoder_retained": {
+        "margin_kib": -127564,
+        "phases_kib": {
+          "decode": 2023444,
+          "disk_attach": 2160660,
+          "execution": 2130000,
+          "install": 2088980,
+          "presenter_gpu_rng": 2160660
+        },
+        "prestage_margin_kib": -160332,
+        "required_kib": 2160660
+      },
+      "if_input_pages_retained": {
+        "margin_kib": -83636,
+        "phases_kib": {
+          "decode": 2023444,
+          "disk_attach": 2029588,
+          "execution": 2116732,
+          "install": 1957908,
+          "presenter_gpu_rng": 2029588
+        },
+        "prestage_margin_kib": -116404,
+        "required_kib": 2116732
+      },
+      "if_shadow_only_and_stock_entry_arrays": {
+        "margin_kib": -227976,
+        "phases_kib": {
+          "decode": 2023444,
+          "disk_attach": 2029588,
+          "execution": 2261072,
+          "install": 1957908,
+          "presenter_gpu_rng": 2029588
+        },
+        "prestage_margin_kib": -260744,
+        "required_kib": 2261072
+      },
+      "if_staging_unmap_failed": {
+        "margin_kib": -55884,
+        "phases_kib": {
+          "decode": 2023444,
+          "disk_attach": 2088980,
+          "execution": 2058320,
+          "install": 1957908,
+          "presenter_gpu_rng": 2088980
+        },
+        "prestage_margin_kib": -88652,
+        "required_kib": 2088980
+      }
+    }
+  },
+  "cma_or_cache_credit_bytes": 0,
+  "disk": {
+    "base_page_bytes": 682307584,
+    "chunks": 49152,
+    "cow_cap": 134217728,
+    "cow_file_bytes": 134164480,
+    "data_offset": 405504,
+    "header_and_first_snapshot_pages": 204800,
+    "index": 2359296,
+    "map_in_memory": 196608,
+    "map_wire": 200704,
+    "slots": 2041
+  },
+  "extra_nonresident_kib": 0,
+  "graphics": {
+    "command_page_span": 2179072,
+    "default_entry_arrays_payload": 268435456
+  },
+  "historical_general_free_kib": 2033096,
+  "launch_authorized": false,
+  "old_artifact_credit_bytes": 0,
+  "original_g04": {
+    "margin_kib": 9672,
+    "required_kib": 2023424
+  },
+  "physical_bound_proved": false,
+  "poststage_assumes_resident_base_and_boot_artifacts": true,
+  "prestage_extra_kib": 32768,
+  "scope": "offline planning only",
+  "source_checks": {
+    "exoboot/docs/evidence/p1-g04-native12-physical-20261220/G04-START-0108.md": {
+      "checked_lines": [
+        65,
+        66,
+        66
+      ],
+      "sha256": "199f7966d6980c7477e519d0261a5a6fa88abc42f4afdf20722421cdb1b4df90"
+    },
+    "exoboot/docs/evidence/p1-g04-native12-physical-20261220/launch_stock_gpu_g04.sh": {
+      "checked_lines": [
+        100,
+        110,
+        118
+      ],
+      "sha256": "ac424a745d3c9350aa7cdfc0ecddc7bfdcb963176ecb781e15d3e113a7752ba2"
+    },
+    "exoboot/docs/evidence/p1-s35-running-diagnostics-20261219/summary.json": {
+      "checked_lines": [
+        204
+      ],
+      "sha256": "31a5ff1dad8dea7a8fb1ae3a2357d55283a3aab1d8dbe3dd9417e64399072185"
+    },
+    "exoboot/docs/evidence/p1-stock-amd64v1-s32-20261218/HANDOFF.md": {
+      "checked_lines": [
+        60
+      ],
+      "sha256": "d58ed185398f8cbf5cbdd5483cf50e7a10d4b5918943e1035498434abd1aac6e"
+    },
+    "exoboot/tools/p1/launch_stock_compressed_s35.sh": {
+      "checked_lines": [
+        182,
+        182,
+        192,
+        216,
+        217,
+        218,
+        387,
+        389
+      ],
+      "sha256": "811043cfe91449e8c4eea65c2b2be1dcc3d86b822282222a033946882be19583"
+    },
+    "exoboot/tools/p1/native-memory-admission.awk": {
+      "checked_lines": [
+        51,
+        54,
+        55
+      ],
+      "sha256": "c297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1a449"
+    },
+    "exoboot/tools/p1/native-virgl-presenter.c": {
+      "checked_lines": [
+        578
+      ],
+      "sha256": "97fc14cbf53c85d4408ff8f53bb396b62a2c1e7aa9422c1ef2083c6794a51bef"
+    },
+    "skrillex/include/skrillex/linux_direct16.h": {
+      "checked_lines": [
+        34,
+        36
+      ],
+      "sha256": "be1328ea06b33b6ed55ed05c2eebefa79a451bf03058fd69a04a81c5c3cd2215"
+    },
+    "skrillex/source/virtio_gpu.c": {
+      "checked_lines": [
+        11,
+        22,
+        240,
+        241,
+        398,
+        427,
+        429,
+        514,
+        655,
+        668
+      ],
+      "sha256": "894fa3b13534b38eb7f92bff8b5827a98243b049abfc232adf2f034f53395efd"
+    },
+    "skrillex/tools/linux/replay.c": {
+      "checked_lines": [
+        516,
+        518,
+        561,
+        569,
+        631,
+        654,
+        687,
+        697,
+        703,
+        717,
+        754,
+        787,
+        798,
+        799,
+        801,
+        809
+      ],
+      "sha256": "60469d78770038250263c9d813bbcac9708ecbbf9c415c91f8701dd733a09ee2"
+    },
+    "skrillex/tools/linux/replay_compressed_disk.c": {
+      "checked_lines": [
+        18,
+        19,
+        20,
+        150,
+        215,
+        244,
+        245,
+        246
+      ],
+      "sha256": "e28534ed107f3f9a451fcb6ac390b902b26ddfda4046c3e294cd1fbf536eb5ae"
+    },
+    "skrillex/tools/linux/replay_compressed_disk.h": {
+      "checked_lines": [
+        8
+      ],
+      "sha256": "a66a054662e46efe7e254d30c0ca9e730b2bfc5bf26c1b616c947a77b4176885"
+    },
+    "skrillex/tools/linux/replay_gpu.c": {
+      "checked_lines": [
+        53,
+        62,
+        63
+      ],
+      "sha256": "d46f573dfa7da32b2a8e5d29465c70220ed0b9d6a0b7d709b080bfcff28dbe0b"
+    },
+    "skrillex/tools/linux/replay_kernel_zstd.c": {
+      "checked_lines": [
+        72,
+        73,
+        78,
+        80,
+        81,
+        136
+      ],
+      "sha256": "1ac213502890e8d4cf87907ae1ba9b47579ceef1ddcffdf3d255197880c62430"
+    },
+    "skrillex/tools/linux/replay_profile16.c": {
+      "checked_lines": [
+        27,
+        28,
+        57,
+        114,
+        116,
+        131,
+        135
+      ],
+      "sha256": "3582e0917d102533ba17ab1c6c70f07557b508d2f1d3351f40704892694f60c6"
+    }
+  },
+  "startup": {
+    "decoder_policy": 134217728,
+    "guest_mapping_extra": 6291456,
+    "input_copy_bytes": 120614296,
+    "input_page_span": 120631296,
+    "retained_margin": 13603432,
+    "stage_mapping": 60817408,
+    "stage_payload": 58720256
+  },
+  "unchanged_gate_with_new_cow": {
+    "margin_kib": -121400,
+    "prestage_margin_kib": -154168,
+    "required_kib": 2154496
+  }
+}
