@@ -1,0 +1,119 @@
+--- a/tools/p1/native-virgl-presenter.c
++++ b/tools/p1/native-virgl-presenter.c
+@@ -56,6 +56,52 @@
+ typedef enum PresentCause {
+     PRESENT_SCANOUT, PRESENT_FLUSH, PRESENT_CURSOR, PRESENT_DISABLE, PRESENT_RESET
+ } PresentCause;
++#ifdef SKR_DIAGNOSTIC_PRESENTER_TIMING
++#if SKR_DIAGNOSTIC_PRESENTER_TIMING != 1
++#error SKR_DIAGNOSTIC_PRESENTER_TIMING must be 1 when present
++#endif
++_Static_assert(PRESENT_SCANOUT == 0 && PRESENT_FLUSH == 1 && PRESENT_CURSOR == 2 &&
++               PRESENT_DISABLE == 3 && PRESENT_RESET == 4, "timing v1 cause IDs");
++
++/* Timing diagnostics only. A clock fault invalidates the entire row without
++ * affecting presentation or the legacy capture/publication result. */
++typedef struct PresentTimes {
++    uint64_t ns[6];
++    unsigned clock_ok, readback, capture;
++} PresentTimes;
++
++static void present_stamp(PresentTimes *p, unsigned index)
++{
++    if (!p->clock_ok) return;
++    const int saved_errno = errno;
++    struct timespec t = {0};
++    const uint64_t unit = UINT64_C(1000000000);
++    if (clock_gettime(CLOCK_MONOTONIC, &t) || t.tv_sec < 0 || t.tv_nsec < 0 ||
++        t.tv_nsec >= 1000000000L ||
++        (uint64_t)t.tv_sec > (UINT64_MAX - (uint64_t)t.tv_nsec) / unit) {
++        p->clock_ok = 0;
++    } else {
++        p->ns[index] = (uint64_t)t.tv_sec * unit + (uint64_t)t.tv_nsec;
++        if (index && p->ns[index] < p->ns[index-1]) p->clock_ok = 0;
++    }
++    if (!p->clock_ok) memset(p->ns, 0, sizeof p->ns);
++    errno = saved_errno;
++}
++
++static void present_times_write(FILE *log, const PresentTimes *p, uint64_t frame,
++                                uint64_t producer, uint64_t consumer, unsigned cause)
++{
++    const int saved_errno = errno;
++    const unsigned kind = cause <= 1u ? 1u : cause == 2u ? 2u : 3u;
++    fprintf(log, "present-timing version=1 frame=%" PRIu64 " producer=%" PRIu64
++            " consumer=%" PRIu64 " kind=%u cause=%u readback=%u capture=%u clock=%u"
++            " enter_ns=%" PRIu64 " fence_begin_ns=%" PRIu64 " fence_end_ns=%" PRIu64
++            " swap_begin_ns=%" PRIu64 " swap_end_ns=%" PRIu64 " consumer_ns=%" PRIu64 "\n",
++            frame, producer, consumer, kind, cause, p->readback, p->capture, p->clock_ok,
++            p->ns[0], p->ns[1], p->ns[2], p->ns[3], p->ns[4], p->ns[5]);
++    errno = saved_errno;
++}
++#endif
+
+ static volatile sig_atomic_t capture_signal_requested;
+ static NativeState *capture_signal_owner;
+@@ -287,12 +333,21 @@
+     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+ }
+ static SkrVirtioGpuResult present(NativeState *s, PresentCause cause) {
++#ifdef SKR_DIAGNOSTIC_PRESENTER_TIMING
++    PresentTimes timing = {.clock_ok = 1};
++    present_stamp(&timing, 0);
++#endif
+     if (s->capture && s->capture->signal_request && capture_signal_requested &&
+         s->owner->capture_status == P1_CAPTURE_WAITING)
+         (void)p1_native_presenter_capture_request(s->owner);
+     int capture = s->capture && s->owner->capture_status == P1_CAPTURE_ARMED &&
+                   (cause == PRESENT_SCANOUT || cause == PRESENT_FLUSH) &&
+                   s->scanout.texture && s->scanout.source.resource_id;
++#ifdef SKR_DIAGNOSTIC_PRESENTER_TIMING
++    /* Preserve a failed GL read attempt even if capture is cleared below. */
++    timing.capture = capture != 0;
++    timing.readback = s->readback != NULL || timing.capture;
++#endif
+     if (!current(s)) return failure(s, "present_context");
+     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+     glDisable(GL_BLEND); glDisable(GL_DITHER); glDisable(GL_DEPTH_TEST);
+@@ -349,8 +404,18 @@
+             capture = 0;
+         }
+     }
++#ifdef SKR_DIAGNOSTIC_PRESENTER_TIMING
++    present_stamp(&timing, 1);
++#endif
+     if (!completed(s)) return failure(s, "compose_fence");
++#ifdef SKR_DIAGNOSTIC_PRESENTER_TIMING
++    present_stamp(&timing, 2);
++    present_stamp(&timing, 3);
++#endif
+     if (!eglSwapBuffers(s->native.display, s->native.surface)) return failure(s, "swap");
++#ifdef SKR_DIAGNOSTIC_PRESENTER_TIMING
++    present_stamp(&timing, 4);
++#endif
+     EGLuint64KHR produced = 0, consumed = 0;
+     if (!eglQueryStreamu64KHR(s->native.display, s->native.stream,
+                              EGL_PRODUCER_FRAME_KHR, &produced)) return failure(s, "producer_counter");
+@@ -363,6 +428,9 @@
+     }
+     if (!produced || produced <= s->owner->producer_frame || consumed < produced)
+         return failure(s, "consumer_timeout");
++#ifdef SKR_DIAGNOSTIC_PRESENTER_TIMING
++    present_stamp(&timing, 5);
++#endif
+     const char *kind, *reason;
+     switch (cause) {
+     case PRESENT_SCANOUT: case PRESENT_FLUSH:
+@@ -388,8 +456,12 @@
+         s->owner->producer_frame, s->owner->consumer_frame, s->scanout.source.resource_id,
+         s->cursor.source.resource_id, s->readback != NULL || capture, kind, reason,
+         s->owner->resource_frames, s->owner->cursor_frames, s->owner->clear_frames);
+     if (capture) capture_publish(s, cause);
++#ifdef SKR_DIAGNOSTIC_PRESENTER_TIMING
++    present_times_write(s->log, &timing, s->owner->frames, s->owner->producer_frame,
++                        s->owner->consumer_frame, (unsigned)cause);
++#endif
+     return SKR_VIRTIO_GPU_OK;
+ }
+
+ static SkrVirtioGpuResult sink_scanout(void *cookie, uint32_t index,
