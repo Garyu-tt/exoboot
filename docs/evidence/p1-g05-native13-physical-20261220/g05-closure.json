@@ -1,0 +1,44 @@
+{
+  "schema": "g05-admission-refused-v1",
+  "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+  "launcher_pid": 17631,
+  "supervisor_pid": 17631,
+  "observed_utc": "2026-12-20T04:25:22Z",
+  "end_reason": "G05_REFUSED final_memory",
+  "runner_started": false,
+  "controls_passed": 3,
+  "preflight_KiB": 2023428,
+  "admission_KiB": 2023520,
+  "final_admission_KiB": 2023256,
+  "required_KiB": 2023424,
+  "files": {
+    "launcher.sh": {
+      "size": 12872,
+      "sha256": "3237f285b88fe07b9211da9fad7ec4ec286036b30a67db133886d87f54eaad9a"
+    },
+    "supervisor.stat": {
+      "size": 263,
+      "sha256": "478b82dc4b727fe7f6d3b56fe8966444a3244df58f53e27a670424b69c6400b1"
+    },
+    "supervisor.stderr": {
+      "size": 25,
+      "sha256": "dbc5c2756ddd82e347944693b6cbdb8ca8bc82bc20471136aef5ccffd9427cab"
+    },
+    "admission.memory": {
+      "size": 60,
+      "sha256": "ef3248863b4b01a95aa44057294a847f70a509049af409bb0e39989a99cb03c3"
+    },
+    "final-admission.memory": {
+      "size": 62,
+      "sha256": "d731c0f4c4643b98346a73d63cef471b00562c3f0a4d72a63b0d18c784b23aa8"
+    },
+    "final-admission.meminfo": {
+      "size": 1417,
+      "sha256": "68b02c40dda7ab3c103f593b8d4000d13345e86ae31629f52a4ef5327a69ed2c"
+    },
+    "build-contract": {
+      "size": 386,
+      "sha256": "d8543c37c72d2506faa4e9d401bcf377f0735955706540e4167d2ca7373f064d"
+    }
+  }
+}

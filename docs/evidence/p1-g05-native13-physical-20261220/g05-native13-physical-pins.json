@@ -1,0 +1,64 @@
+{
+  "schema": "g05-native13-pins-v1",
+  "source": "ab142452824a8bb188074b397857ba9d6cce2f28",
+  "tree": "c6c5089389064e635e48f0e9e6a0d48fb53c2f54",
+  "builder": "c7ca0feda86b6cb86e9f4724618ed055da66d092",
+  "libraries_unchanged": true,
+  "runtime": {
+    "bytes": 668080,
+    "sha256": "1d906174bac7042dd616eb97834154f24b29b6a5564f5a307e214c81fab90cde"
+  },
+  "controls": [
+    {
+      "name": "x64-sse-scalar-moves",
+      "run": "movd-01",
+      "binary": {
+        "bytes": 1129776,
+        "sha256": "e917b07c0fec0ac5b574d29f54754b2a76676b3bc33ab237623d14219e399af5"
+      },
+      "stdout": {
+        "bytes": 99,
+        "sha256": "d5328b40edbd6c641972e38cec9059c7e0f21cce025ea2590c6f5d2bee01b3bb"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    },
+    {
+      "name": "x64-system-stack",
+      "run": "tls-call-01",
+      "binary": {
+        "bytes": 1062488,
+        "sha256": "8ef62e6be2325554ad2f6136f177a4c3a35cb082a603324f33baf52845a942c5"
+      },
+      "stdout": {
+        "bytes": 171,
+        "sha256": "5554cf0fb6ab0ce1cd9ab7b5994ab251a1b9e61a3c7b329c9a5453472df4827b"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    },
+    {
+      "name": "x64-sse-half-store",
+      "run": "half-store-01",
+      "binary": {
+        "bytes": 1129456,
+        "sha256": "dcbdd6990e3381bd2e168209ecbda9804b652effad22612308cc28237ba0070b"
+      },
+      "stdout": {
+        "bytes": 91,
+        "sha256": "98b36d17d8948ade12050ddfd49dbcc284734a67bab1851800b2521879976bf0"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    }
+  ]
+}
