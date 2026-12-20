@@ -1,0 +1,41 @@
+# Publish exactly five existing records through the existing USB ACL.
+fail() { printf 'G04_EXPORT_REFUSED %s\n' "$1" >&2; exit 2; }
+files() {
+    "$1" "$C/frame.json" frame.json 1 4096 &&
+    "$1" "$C/frame.ppm" frame.ppm 2764816 2764816 &&
+    "$1" "$A/request.txt" capture-request.txt 1 1024 &&
+    "$1" "$A/signal-status.txt" capture-status.txt 2 2 &&
+    "$1" "$A/preclient-producer.txt" preclient-producer.txt 2 11
+}
+admit() {
+    plain "$1" && [ "$("$B" stat -c %s "$1")" -ge "$3" ] &&
+    [ "$("$B" stat -c %s "$1")" -le "$4" ] && [ ! -e "$H/$2" ] && [ ! -L "$H/$2" ]
+}
+publish() {
+    admit "$@" && "$B" ln "$1" "$H/$2" &&
+    [ "$("$B" stat -c '%d:%i' "$1")" = "$("$B" stat -c '%d:%i' "$H/$2")" ] &&
+    "$B" sha256sum "$H/$2"
+}
+[ "$#" = 1 ] && [ "$1" = COMPLETED_G04_ONLY ] || fail arguments
+inputs && private "$A" || fail owner
+files admit || fail sources_or_collision
+intent | "$B" cmp -s - "$A/request.txt" || fail intent
+exact "$A/signal-status.txt" 0 || fail status
+baseline=$("$B" cat "$A/preclient-producer.txt") || fail baseline
+case "$baseline" in ''|0*|*[!0-9]*) fail baseline;; esac
+exact "$A/preclient-producer.txt" "$baseline" || fail baseline
+[ "$("$B" head -c 16 "$C/frame.ppm"; printf .)" = "$(printf 'P6\n720 1280\n255\n.')" ] || fail header
+"$B" grep -q '^{"schema":"p1-composed-resource-capture-v1","kind":"resource",' "$C/frame.json" || fail metadata
+"$B" awk -v pid="$P" '
+    /^native-presenter capture=/ {
+      ++n
+      if(n==1 && $0=="native-presenter capture=configured trigger=SIGUSR2 pid="pid" rgba_bytes=3686400 physical_panel_observed=false performance_measurement=false")next
+      if(n==2 && $0~/^native-presenter capture=requested after_frame=[0-9]+$/)next
+      if(n==3 && $0~/^native-presenter capture=complete frame=[1-9][0-9]* resource=[1-9][0-9]* producer=[1-9][0-9]* consumer=[1-9][0-9]* files=frame.ppm,frame.json physical_panel_observed=false performance_measurement=false$/)next
+      bad=1
+    }
+    END{exit(bad || n!=3)}' "$S/runner.log" || fail incomplete
+guest || fail client
+pinned && "$B" mkdir "$S/capture-export-once" || fail reservation
+files publish || fail partial_preserve
+echo G04_EXPORT_LINKED_5

@@ -85,6 +85,8 @@ class Sender(unittest.TestCase):
         section = self.script.split('case "$phase" in\n',1)[1].split('esac\nA=$S',1)[0]
         harness = 'phase=$1;NONCE=$2; fail(){ exit 2; };case "$phase" in\n'+section+'esac\nprintf "%s\\n" "$payload"'
         files = m.build(CPIO)
+        from g04_binding import PAYLOADS
+        self.assertEqual({k:m.digest(files[k+'.txt']) for k in PAYLOADS}, PAYLOADS)
         for action in ('readiness','xsetup','xorg-start','status','clients'):
             p = sp.run([LD, BB, 'sh', '-c', harness, 'test', action, N],
                        check=True, text=True, capture_output=True)

@@ -79,3 +79,5 @@ python3 -B -m unittest -v test_g04 test_launcher test_g04_sender
 The tests use temporary directories, substitute physical process and
 device facts, verify exact derived bytes and exercise negative paths.
 They never start a guest, send input to a device or expose X11 secrets.
+The [capture controls](G04-CAPTURE.md) bind the same four immutable
+payloads to the physical run and its independent publication receipt.
