@@ -1,0 +1,11 @@
+{
+  "scope":"synthetic-virtio-gpu-backing",
+  "active_bytes":64,
+  "columns":["copied_from_guest_bytes","copied_to_guest_bytes","fence_waits","rejected","backend_failures"],
+  "cases":[
+    {"idle_bytes":0,"idle_segments":0,"deltas":{"display_info":[0,0,0,0,0],"bad_width":[0,0,0,1,0],"upload16":[64,64,1,0,0],"download16":[64,64,1,0,0],"submit4":[64,64,1,0,0],"flush1x1":[64,64,1,0,0],"finish_timeout":[64,0,1,1,1],"failed_retry":[0,0,0,1,0]}},
+    {"idle_bytes":64,"idle_segments":1,"deltas":{"display_info":[0,0,0,0,0],"bad_width":[0,0,0,1,0],"upload16":[128,128,1,0,0],"download16":[128,128,1,0,0],"submit4":[128,128,1,0,0],"flush1x1":[128,128,1,0,0],"finish_timeout":[128,0,1,1,1],"failed_retry":[0,0,0,1,0]}},
+    {"idle_bytes":32768,"idle_segments":1,"deltas":{"display_info":[0,0,0,0,0],"bad_width":[0,0,0,1,0],"upload16":[32832,32832,1,0,0],"download16":[32832,32832,1,0,0],"submit4":[32832,32832,1,0,0],"flush1x1":[32832,32832,1,0,0],"finish_timeout":[32832,0,1,1,1],"failed_retry":[0,0,0,1,0]}},
+    {"idle_bytes":32768,"idle_segments":2,"deltas":{"display_info":[0,0,0,0,0],"bad_width":[0,0,0,1,0],"upload16":[32832,32832,1,0,0],"download16":[32832,32832,1,0,0],"submit4":[32832,32832,1,0,0],"flush1x1":[32832,32832,1,0,0],"finish_timeout":[32832,0,1,1,1],"failed_retry":[0,0,0,1,0]}}
+  ]
+}

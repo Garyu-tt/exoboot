@@ -1,0 +1,114 @@
+{
+  "bindings": {
+    "/sys/bus/i2c/devices/0-0018": {
+      "driver": "bm92t",
+      "of": "rohm,bm92t"
+    },
+    "/sys/bus/i2c/devices/0-001c": {
+      "driver": "rt5640",
+      "of": "realtek,rt5639"
+    },
+    "/sys/bus/i2c/devices/0-0036": {
+      "driver": "max17042",
+      "of": "maxim,max17050"
+    },
+    "/sys/bus/i2c/devices/0-004c": {
+      "driver": "nct1008_nct72",
+      "of": "ti,tmp451"
+    },
+    "/sys/bus/i2c/devices/0-006b": {
+      "driver": "bq2419x",
+      "of": "ti,bq2419x"
+    },
+    "/sys/bus/i2c/devices/2-0049": {
+      "driver": "fts_touch",
+      "of": "stm,ftm4_fts"
+    },
+    "/sys/bus/i2c/devices/4-0033": {
+      "driver": "max77812",
+      "of": "maxim,max77812-regulator"
+    },
+    "/sys/bus/i2c/devices/4-003c": {
+      "driver": "max77620",
+      "of": "maxim,max77620"
+    },
+    "/sys/bus/i2c/devices/4-0068": {
+      "driver": "dummy",
+      "of": null
+    },
+    "/sys/class/backlight/backlight/device": {
+      "driver": "pwm-backlight",
+      "of": "pwm-backlight"
+    },
+    "/sys/class/input/event3/device/device": {
+      "driver": "fts_touch",
+      "of": "stm,ftm4_fts"
+    },
+    "/sys/class/input/event6/device/device": {
+      "driver": "joycon_serdev",
+      "of": "nintendo,joycon-serdev"
+    },
+    "/sys/class/mmc_host/mmc0/device": {
+      "driver": "sdhci-tegra",
+      "of": "nvidia,tegra210-sdhci"
+    },
+    "/sys/class/power_supply/battery/device": {
+      "driver": "max17042",
+      "of": null
+    },
+    "/sys/class/power_supply/usb/device": {
+      "driver": "bq2419x",
+      "of": null
+    },
+    "/sys/class/sound/card0/device": {
+      "driver": "tegra-hda",
+      "of": "nvidia,tegra30-hda"
+    },
+    "/sys/class/sound/card1/device": {
+      "driver": "tegra-asoc:",
+      "of": "nvidia,tegra-audio-t210ref-mobile-rt5640"
+    }
+  },
+  "compatible": [
+    "nvidia,vali",
+    "nintendo,hoag",
+    "nintendo,nx",
+    "nvidia,tegra210b01"
+  ],
+  "fb0": {
+    "name": "tegra_fb",
+    "stride": "2880",
+    "virtual_size": "720,1280"
+  },
+  "host_checks": [
+    {
+      "host_utc": "2026-12-20T21:14:32Z",
+      "rx_bytes": 1285,
+      "rx_sha256": "f3a91f03545a3751e193ecf85fb234716d45163cdd41f71c89621e886266237d",
+      "serial": 168
+    },
+    {
+      "host_utc": "2026-12-20T21:20:19Z",
+      "rx_bytes": 1583,
+      "rx_sha256": "9ba07f79ebd71f875682f7940f1f87d4b6e7294942bc0a78d62ca470c5be135e",
+      "serial": 169
+    },
+    {
+      "host_utc": "2026-12-20T21:20:45Z",
+      "rx_bytes": 2242,
+      "rx_sha256": "dcf342b5f70a567cb8e6b6a3ab96f0ae383e17580bf74a5c992d3a2e0412783a",
+      "serial": 170
+    }
+  ],
+  "input_names": {
+    "event3": "touchscreen",
+    "event6": "Nintendo Switch Lite Gamepad"
+  },
+  "model": "Nintendo Switch Lite",
+  "runner": {
+    "argv_match": true,
+    "pid": 1787,
+    "start_tick": 24785661
+  },
+  "schema": "g09-hoag-linux-v1"
+}

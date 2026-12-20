@@ -1,0 +1,29 @@
+interface	source	header	named_entry_points
+Panel / scanout	display/di.c	display/di.h	display_get_decoded_panel_id:814:879 display_get_verbose_panel_id:809:878 display_set_framebuffer:917:903 display_cursor_set_pos:1032:910
+VIC composition	display/vic.c	display/vic.h	vic_set_surface_checked:420:62 vic_compose:564:65
+Touch	input/touch.c	input/touch.h	touch_poll:164:172 touch_get_panel_vendor:201:174 touch_get_chip_info:175:173 touch_get_event_count:55:176
+Wired controls	input/joycon.c	input/joycon.h	joycon_poll:1549:107
+Buttons	utils/btn.c	utils/btn.h	btn_read:25:29 btn_read_vol:38:30 btn_read_home:48:31
+Ambient light	input/als.c	input/als.h	get_als_lux:81:62
+Battery gauge	power/max17050.c	power/max17050.h	max17050_get_power_sample:63:123 max17050_get_property:87:125
+Charger	power/bq24193.c	power/bq24193.h	bq24193_get_property:40:120
+USB PD	power/bm92t36.c	power/bm92t36.h	bm92t36_get_source_info:98:40
+PMIC	power/max7762x.c	power/max7762x.h	max77620_regulator_get_status:183:165
+Shared supply	power/regulator_5v.c	power/regulator_5v.h	regulator_5v_get_dev_enabled:82:32
+Cooling	thermal/fan.c	thermal/fan.h	fan_telemetry_rpm:108:34 fan_telemetry_poll:98:33 fan_get_speed:116:27
+Fan tachometer	-	thermal/fan_telemetry.h	exo_fan_tach_poll:19 exo_fan_tach_read:41
+Temperature	thermal/tmp451.c	thermal/tmp451.h	tmp451_get_soc_temp_checked:42:45 tmp451_get_pcb_temp:50:42
+Clock	rtc/max77620-rtc.c	rtc/max77620-rtc.h	max77620_rtc_get_time:34:111 max77620_rtc_epoch_to_date:96:116 max77620_rtc_date_to_epoch:138:117
+SD	storage/sd.c	storage/sd.h	sd_get_card_removed:71:54 sd_get_mode:91:57 sd_guard_active:98:65 sd_is_quiesced:401:86
+SD/MMC storage	storage/sdmmc.c	storage/sdmmc.h	sdmmc_storage_read:599:309 sdmmc_storage_io_totals:445:307 sd_storage_get_ddr200_support:1860:334
+SD/MMC controller	storage/sdmmc_driver.c	storage/sdmmc_driver.h	sdmmc_get_bus_width:83:324 sdmmc_get_sd_inserted:1191:333
+eMMC status	storage/emmc.c	storage/emmc.h	emmc_get_mode:60:63 emmc_is_quiesced:67:69
+Storage ownership	-	storage/storage_owner.h	so_verify:25 so_drain:63 so_release:68
+USB device	usb/usbd.c	usb/usbd.h	usb_device_get_ops:1750:339 usbd_is_quiesced:491:341
+XUSB device	usb/xusbd.c	usb/usbd.h	xusb_device_get_ops:2332:340 xusbd_is_quiesced:1046:342
+HID gadget	usb/usb_gadget_hid.c	usb/usbd.h	usb_device_gadget_hid:390:345
+Storage gadget	usb/usb_gadget_ums.c	usb/usbd.h	usb_device_gadget_ums_is_active:240:346 usb_device_dma_is_quiesced:245:347
+USB DMA status	-	usb/usb_ownership.h	usb_dma_observation_is_quiesced:18
+GPIO	soc/gpio.c	soc/gpio.h	gpio_read:106:91 gpio_interrupt_status:142:93
+I2C	soc/i2c.c	soc/i2c.h	i2c_xfer_packet:281:31 i2c_recv_buf_small:413:35
+UART	soc/uart.c	soc/uart.h	uart_recv:98:108 uart_wait_xfer:71:106
