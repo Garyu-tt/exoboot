@@ -96,6 +96,8 @@ class Sender(unittest.TestCase):
                 self.assertEqual(p.stdout,files[action+'.txt'])
             else:
                 self.assertIn("printf 'G02_STATUS_%s nonce=%s\\n' READY "+N, p.stdout)
+                from verify_g04_xorg import ECHOES
+                self.assertEqual((len(p.stdout), m.digest(p.stdout)), ECHOES['status'])
             sp.run([LD, BB, 'sh', '-n'], text=True, input=p.stdout, check=True)
 
     def test_bad_owner(self):
