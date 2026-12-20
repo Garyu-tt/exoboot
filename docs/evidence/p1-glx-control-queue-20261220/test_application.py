@@ -191,6 +191,30 @@ class TestApplication(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate(a, files)
 
+    def test_plasma_pid_table(self):
+        def sample(extra, login=b'u 5\n'):
+            a, files = build()
+            raw = files['serial.log'].replace(b'490 plasmashell\n', b'490 plasmashell\n'+extra, 1)
+            files['serial.log'] = raw.replace(b'u 5\n', login, 1)
+            meta = json.loads(files['receipt.json'])
+            meta['serial_sha256'] = r.sha(files['serial.log'])
+            files['receipt.json'] = json.dumps(meta).encode()
+            a['plasma_receipt_sha256'] = r.sha(files['receipt.json'])
+            return a, files
+
+        a, files = sample(b'  72 dolphin\n73 dolphin\n 74 konsole\n75 helper\n')
+        session = r.session.future(Archive(files), a['plasma_receipt_sha256'])
+        self.assertEqual(session['app_processes'], ['dolphin', 'konsole'])
+        self.assertTrue(evaluate(a, files, full=True)['kwin_and_glx_report_virgl'])
+        for extra in (b'420 dolphin\n', b' 490\tkonsole\n', b'420 helper\n',
+                      b'75 dolphin\n75 dolphin\n', b'1 konsole\n', b' 5 dolphin\n',
+                      b'0420 helper\n', b'0 konsole\n', b'junk\n', b''):
+            a, files = sample(extra, b'u 5\n' if extra else b'u 1\n')
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                r.session.future(Archive(files), a['plasma_receipt_sha256'])
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                evaluate(a, files, full=True)
+
     def test_queue_rejections_with_resealed_trace(self):
         for n, old, new in [
             (0, 'glxgears-200', 'glxgears-420'), (0, '(  200)', '(  420)'), (6, '201 (', '202 ('),

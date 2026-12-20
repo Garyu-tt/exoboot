@@ -60,10 +60,22 @@ def interval(serial, meta):
     return rows, [data[a.end():b.start()] for a, b in zip(marks, marks[1:])]
 
 
-def user_processes(data):
+def user_processes(data, *, login1=None):
+    # Archived controls can include additional columns. The future UID 1000
+    # table must have one row per PID and cannot contain system owners.
     found = {}
-    for pid, proc in re.findall(rb'(?m)^[ \t]*([1-9]\d*)[ \t]+(kwin_wayland|plasmashell|konsole|dolphin)(?=[ \t]|$)', data):
-        found.setdefault(proc.decode(), []).append(int(pid))
+    seen = {1, login1}
+    for line in data.split(b'\n'):
+        if not line:
+            continue
+        row = re.fullmatch(rb'[ \t]*([1-9][0-9]*)[ \t]+([^ \t]+)(?:[ \t].*)?', line)
+        if login1 is not None:
+            require(row is not None)
+            pid = int(row[1])
+            require(pid not in seen)
+            seen.add(pid)
+        if row and row[2] in (b'kwin_wayland', b'plasmashell', b'konsole', b'dolphin'):
+            found.setdefault(row[2].decode(), []).append(int(row[1]))
     return found
 
 
@@ -168,12 +180,12 @@ def evidence(serial, meta):
     require(data['PID1'] == b'systemd\n' and data['SDDM'] == data['TARGET'] == b'active\n')
     require(data['SOCKET'] == b'')
     logind(data['LOGIND'])
-    pids = user_processes(data['PS'])
     owners = []
     for tag in ('LOGIN1', 'KWINBUS', 'SHELLBUS'):
         require(re.fullmatch(rb'u [1-9][0-9]*\n', data[tag]))
         owners.append(int(data[tag][2:]))
-    require(len(set(owners)) == 3)
+    require(1 not in owners and len(set(owners)) == 3)
+    pids = user_processes(data['PS'], login1=owners[0])
     require(pids.get('kwin_wayland') == owners[1:2] and pids.get('plasmashell') == owners[2:])
     environment(data['MANAGER'])
     environment(data['KWINENV'], owners[1], compositor=True)

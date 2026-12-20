@@ -59,6 +59,13 @@ Retain the original command transcript and scope privately for review.
 | EGLENV, EGLINFO | Optional pair, actual p1 client environment immediately before exec and original `eglinfo -B -p wayland` output with its own status |
 | RECHECK | Guest boot UUID again |
 
+Each nonempty row of the future UID 1000 process table must have a unique
+positive PID in decimal notation. PID 1 and the system login1 process
+cannot appear in that table. The other bus owners must match their
+respective KWin and shell rows. Two separate Dolphin processes may share
+a command name. These consistency checks do not prove executable identity,
+visibility or process continuity across observations.
+
 Use the standard busctl reply format `u <pid>` for each call to
 org.freedesktop.DBus at /org/freedesktop/DBus. The user bus is the existing
 one at /run/user/1000/bus. The desktop owners must match their guest process
