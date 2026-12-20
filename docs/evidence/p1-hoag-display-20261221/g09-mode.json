@@ -1,0 +1,38 @@
+{
+  "crtc_at_open": [
+    720,
+    1280
+  ],
+  "cursor_source": [
+    64,
+    64
+  ],
+  "direct_window_fits": false,
+  "drm_mode_sha256": "40a054a5c3fd3c62f971a7a351474f1d1a451ed52e2f701b58e04e3ef7428d0d",
+  "egl_at_open": [
+    720,
+    1280
+  ],
+  "excess_width": 560,
+  "guest": [
+    1280,
+    720
+  ],
+  "launch_authorized": false,
+  "live_changed": false,
+  "measured_plane_transform": null,
+  "mode_hz": 60,
+  "paired_panel_orientation": null,
+  "presenter_clockwise": 90,
+  "presenter_open_sha256": "823f10260793b329534f8874285215f810737e6f6ff8a8487298537d2baee32e",
+  "rejected_direct_window": [
+    1280,
+    720
+  ],
+  "schema": "hoag-g09-mode-review-v1",
+  "snapshot_sha256": "d845028866d5cf1fe32fc7465f6c188b864af06b32ce55b3b33fc27977128373",
+  "source_utc": "2026-12-20T22:31:48.334700+00:00",
+  "uncovered_height": 560,
+  "virtual_delta_clockwise": 270,
+  "virtual_target_clockwise": 0
+}
