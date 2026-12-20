@@ -13,9 +13,12 @@ import re
 import shlex
 import struct
 import subprocess
+import sys
 
 MACRO = 'SKR_DIAGNOSTIC_FIXED_CACHE'
 FLAG = '-D' + MACRO + '=1'
+INSTALLED_FLAG = '-DSKR_REPLAY_INSTALLED1280=1'
+INSTALLED_C = 'tools/linux/replay_installed1280.c'
 VERSION = 2
 FIELDS = '''lookups hit_prefix hit_full misses
 miss_empty miss_pc miss_span miss_budget miss_system miss_bytes
@@ -417,7 +420,25 @@ def provenance(output, source, compiler, commands, binary, libraries, objects, n
             'nvgldemo_archive_sha256': '81c82e4d4ccdbeb6fbe83cf0a4450dfcca7517e09205746a6c3004abc5b13746'}
 
 
-def audit_compile_inputs(output, source, metadata, commands):
+def installed1280_inputs(words, enabled, source):
+    """Validate the expanded final link, independent of the cache counters."""
+    need(type(enabled) is bool, 'installed1280 selector')
+    need([v for v in words if 'SKR_REPLAY_INSTALLED1280' in v] ==
+         ([INSTALLED_FLAG] if enabled else []), 'installed1280 macro missing or unexpected')
+    need([v for v in words if Path(v).name == 'replay_installed1280.c'] ==
+         ([INSTALLED_C] if enabled else []), 'installed1280 adapter missing or unexpected')
+    if not enabled:
+        return {}
+    for macro in ('SKR_X64_SYSTEM_CANONICAL_PAIR', 'SKR_REPLAY_KERNEL_ZSTD',
+                  'SKR_REPLAY_GPU_VIRGL', 'SKR_REPLAY_HOST_OUTPUT'):
+        need([v for v in words if macro in v] == ['-D' + macro], 'installed1280 requires ' + macro)
+    paths = [INSTALLED_C, INSTALLED_C[:-1] + 'h']
+    need(all((source / p).is_file() and not (source / p).is_symlink() for p in paths),
+         'installed1280 sources')
+    return {'installed1280_sources': {p: file_sha(source / p) for p in paths}}
+
+
+def audit_compile_inputs(output, source, metadata, commands, *, installed1280=False):
     """Reject mixed/opaque compiler inputs before running the final ELF."""
     output, source = Path(output).resolve(), Path(source).resolve()
     p = metadata['provenance']
@@ -438,6 +459,9 @@ def audit_compile_inputs(output, source, metadata, commands):
     proof = compile_abi(words, True, ABI_SOURCES, source)
     need(words == p['expanded_compile'], 'expanded compiler command changed')
     tracked = set(git('ls-files', '-z').split('\0'))
+    installed = installed1280_inputs(words, installed1280, source)
+    need({k: metadata[k] for k in ('installed1280_sources',) if k in metadata} == installed and
+         set(installed.get('installed1280_sources', {})) <= tracked, 'installed1280 identity')
     sources = [str((source / word).resolve()) for word in words if word.endswith('.c')]
     need(len(sources) == len(set(sources)) and set(sources) == set(p['compiled_sources']), 'compiled source set differs')
     need(all(Path(path).relative_to(source).as_posix() in tracked for path in sources), 'untracked C input')
@@ -465,6 +489,8 @@ def audit_compile_inputs(output, source, metadata, commands):
                        '-include', '-o', '-ldl', '-lm', '-UNDEBUG'}
     allowed_options.update(flag.split('=')[0] for flag in macros)
     allowed_options.update(flag.split('=')[0] + '=1' for flag in macros)
+    if installed1280:
+        allowed_options.add(INSTALLED_FLAG)
     for word in words[1:]:
         if not word.startswith('-'):
             need(word in allowed_values or str((source / word).resolve()) in sources,
@@ -511,7 +537,7 @@ def audit_compile_inputs(output, source, metadata, commands):
     return proof
 
 
-def audit(output, source, commit, tree, metadata, commands):
+def audit(output, source, commit, tree, metadata, commands, *, installed1280=False):
     """Additional audit requiring original source, build files and dependency bytes.
 
     A record-only export is insufficient: absent binaries, libraries or source
@@ -536,7 +562,9 @@ def audit(output, source, commit, tree, metadata, commands):
     need({name for name in records if 'fixed-cache-' in name} == expected_controls,
          'additional command set differs')
     need('native-runtime-stats-cli' not in records, 'legacy stats gate cannot qualify an enabled diagnostic ABI')
-    proof = audit_compile_inputs(output, source, metadata, commands)
+    proof = audit_compile_inputs(output, source, metadata, commands, installed1280=installed1280)
+    if installed1280:
+        proof['installed1280_sources'] = metadata['installed1280_sources']
     target, binary = Path(p['runtime_target']), Path(p['runtime_binary'])
     need(file_sha(target) == file_sha(binary) == metadata['runtime_binary_sha256'], 'final runtime binary differs')
     for name in ('numeric', 'off', 'on'):
@@ -583,10 +611,14 @@ def main():
     parser.add_argument('--source', required=True, type=Path)
     parser.add_argument('--commit', required=True)
     parser.add_argument('--tree', required=True)
+    parser.add_argument('--with-installed1280', action='store_true')
     args = parser.parse_args()
+    if args.with_installed1280 and sys.argv[1:].count('--with-installed1280') != 1:
+        parser.error('specify --with-installed1280 explicitly once')
     metadata = json.loads((args.output_dir / 'fixed-cache-diagnostics.json').read_text())
     commands = json.loads((args.output_dir / 'commands.json').read_text())
-    print(json.dumps(audit(args.output_dir, args.source, args.commit, args.tree, metadata, commands), indent=2))
+    print(json.dumps(audit(args.output_dir, args.source, args.commit, args.tree, metadata, commands,
+                           installed1280=args.with_installed1280), indent=2))
 
 
 if __name__ == '__main__':
