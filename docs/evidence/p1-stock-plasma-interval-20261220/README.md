@@ -113,3 +113,26 @@ the review are all rejected. Run both suites with the command below.
 python3 -B -m unittest -q test_interval test_constraints
 python3 -OB -m unittest -q test_interval test_constraints
 ```
+
+
+## Instrumented build and first observation
+
+Use the independently audited `package.binary_sha256` for the instrumented
+runner. The [Native15 report](../p1-stock-native15-candidate-20261220/report.json)
+and [Native16 report](../p1-stock-native16-candidate-20261220/report.json)
+also contain a separate `package.reference_sha256` for an uninstrumented
+control. The join rejects both of those controls. Other digests still
+require an independent package audit.
+
+The probe buffers BEGIN through END. Retain the initial LIVE observation
+without waiting for BEGIN. A measured bracket soon after probe start can
+bound two samples that a pre-start bracket would miss. In the 18-second
+synthetic cadence in `test_review.py`, an observation 3.6 seconds before
+start leaves only one guaranteed sample by the 64.8-second reply.
+An observation 1.8 seconds after start admits two. Keep every original
+timestamp. A quiet desktop may have no positive device delta even with a
+valid session report. Run the combined checks with the following command.
+
+```sh
+python3 -B -m unittest -q test_interval test_constraints test_review
+```

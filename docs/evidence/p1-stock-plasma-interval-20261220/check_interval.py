@@ -21,6 +21,14 @@ GPU_SHA = '7664bc65bda28a8fc617671c4d5099a693244365d1c130f81cf3f3f72525304e'
 S36 = 'fdbb834aa9efd8de741ffcfb0e60666f1116df6a17f2857148ea6fd03f0a8814'
 
 
+# The candidate reports identify these references as lacking GPU_SUBMITS.
+# Their instrumented siblings have separate externally audited binary digests.
+UNINSTRUMENTED = {
+    '507489d03991c78d26452307e45125c7698c2d9495db49ffce10e453e20383f9',  # G07
+    '5aae28fdfff8ece7a8df532ff42dfe7629805d976da552807aa1f995d9b23a51',  # G08
+}
+
+
 def need(condition):
     if not condition:
         raise ValueError('inconsistent interval')
@@ -122,6 +130,7 @@ def verify(folder, link_sha256, receipt_sha256, interval_sha256, binary_sha256,
     link = p.parse(p.read(folder/'link.json',16384,link_sha256))
     receipt = p.parse(p.read(folder/'receipt.json',8192,receipt_sha256))
     same_owner(meta,link,receipt,binary_sha256)
+    need(binary_sha256 not in UNINSTRUMENTED)
     # Re-read the pinned log to recover earlier samples if the published
     # receipt pair extended past the complete serial response.
     argv = p.read(folder/'argv.nul',16384,S36)
