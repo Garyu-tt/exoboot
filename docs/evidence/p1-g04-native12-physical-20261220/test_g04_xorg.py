@@ -74,6 +74,29 @@ class Sealed(unittest.TestCase):
             with self.assertRaises(ValueError):
                 v.transcript(self.dispatch, later)
 
+    @unittest.skipUnless(os.environ.get('G04_FIRST_STATUS'), 'private first status observation')
+    def test_server_seen_before_ready(self):
+        root = Path(os.environ['G04_FIRST_STATUS'])
+        b = (root/'serial.log').read_bytes()
+        self.assertTrue(b.startswith(self.dispatch))
+        p = v.verify(root, 'pending')
+        self.assertEqual(p['serial'], dict(size=71765, sha256=
+            '69b8146ac13a3105a8cb6a97bf4ffe86ad3eb401764a87c9761169e5173e3b2f'))
+        self.assertEqual(p['completed_polls'], 1)
+        self.assertTrue(p['supervisor_dispatched'])
+        self.assertFalse(p['ready_marker'])
+        self.assertFalse(p['authenticated_client_verified'])
+        self.assertFalse(p['frame_claimed'] or p['guest_3d_confirmed'])
+        rows = v.echo(b[len(self.dispatch):], 'status').splitlines()
+        selected = [b'[   560.854] (II) modeset(0): using drv /dev/dri/card0',
+                    b'[   560.878] (==) modeset(0): Depth 24, (==) framebuffer bpp 32',
+                    b'[   560.912] (II) Loading /usr/lib/xorg/modules/libglamoregl.so',
+                    b'[   563.740] (II) Module glamoregl: vendor="X.Org Foundation"',
+                    b'X.Org X Server 1.21.1.11']
+        self.assertEqual([x for x in rows if x in selected], selected)
+        with self.assertRaises(ValueError):
+            v.transcript(b, 'ready')
+
     def test_corruption(self):
         for pos in (0, 66491, 66593, 67332, 67358, 67412, 68030, 68195):
             with self.subTest(pos=pos), self.assertRaises(ValueError):
