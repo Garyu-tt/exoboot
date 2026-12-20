@@ -87,6 +87,25 @@ permits consistent non-backend refusals, so success makes no claim that
 every attachment succeeded or that sufficient physical RAM was available.
 Attachment completions never count as completed SUBMIT_3D commands.
 
+### Aggregate SG quota
+
+The separate `--gpu-backing-v2` mode (Python `backing_v2=True`) requires
+version 2 in every fifth row and an exact `sg-limit-bytes=33554432`.
+Use only one backing switch. The submit row remains version 1. This mode
+checks the additional rejection bucket, peak bounds and SG refusal history.
+A rejected SG list can increase the declared size without creating an
+allocation request. Its size must fit the wire command and entry count.
+The cap includes the pending SG array. Exactly reaching the cap is possible
+without a refusal.
+
+A consistent nonzero cumulative `reject-sg-limit` anywhere in the archive
+returns exit 1, an explicit diagnostic on stderr and no positive report.
+The Python API raises `SgLimitRefused`. An inconsistent record or overflow
+also fails closed. Accepted reports retain the existing schema, scope and
+limitations. No outcome grants physical memory or guest compatibility
+approval. The 96-byte control maximum lower bound still applies after a
+successful submit because its context required a valid CTX_CREATE.
+
 ## Source correspondence
 
 - Skrillex `tools/linux/replay.c`, `replay_system.c`, `replay_budget.h` and `replay_gpu.c` define ordering, limits, elapsed-time source, startup and failure records.
