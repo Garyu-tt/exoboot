@@ -2,6 +2,8 @@
 
 [Physical start at 04:50 UTC](G06-START-0450.md) records the first
 verified Ubuntu boot prefix, process identity and staged controls.
+[First prompt at 05:42 UTC](G06-DRIVER-0542.md) records the successful
+module probes, DRM connector and render node, and subsequent readiness delivery.
 
 G05 [ended before guest start](../p1-g05-native13-physical-20261220/G05-ADMISSION.md).
 This separate admission uses the installed layout on the same Switch boot.
