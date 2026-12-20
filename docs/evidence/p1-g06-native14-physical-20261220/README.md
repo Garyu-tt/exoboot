@@ -75,6 +75,8 @@ python3 -B collect_g06_capture.py --pins "$PRIVATE/bound/binding.json" \
   --reader "$G06_READER" --publication "$SIX_LINES" --output "$FRESH_PRIVATE_OUTPUT"
 ```
 
+The [source coordinate check](coordinates/README.md) tests the two possible
+texture row orders, exact visible crop and handedness through P6 readback.
 The stock font produces 972 ink pixels for the G06 Xmessage marker.
 A panel result requires a photograph of the same visible window as the
 authenticated capture. No guest renderer or acceleration inference can
