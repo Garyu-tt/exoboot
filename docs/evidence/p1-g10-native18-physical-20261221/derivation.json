@@ -1,0 +1,16 @@
+{
+  "schema": "p1-g10-derivation-v1",
+  "predecessor_sha256": "37d9f179c1bb887e1cc61c00b986ca185fef836c0eafd815e64e1af0eebaaae3",
+  "inputs_sha256": "8235653a851fcf91af9d469e3c9b986c141d13dd98a1115472e476c659e95579",
+  "payloads_bound": true,
+  "owner_bound": false,
+  "reader_sealed": false,
+  "argv_nul_bytes": 779,
+  "argv_nul_sha256": "e934119d1462ff0e4f7a541caae6317910136855302267ab070fb413770d3264",
+  "gpu_output": "720x1280:0:wide-y",
+  "virtual_sources": {
+    "hoag-virtual.h": "7990ad22bb0edc349fb1ab38034b087ed172a49e3967cfe027c15ad6d590e485",
+    "hoag-virtual.patch": "4f8248e2495e613a0b8d60d032b929400a0302ca6077906817705246885e66fd"
+  },
+  "expected_presenter_sha256": "cd93b3c72289e71384d57f573ba1a045dd3d71a5d80859851edd53d88ebd33fc"
+}
