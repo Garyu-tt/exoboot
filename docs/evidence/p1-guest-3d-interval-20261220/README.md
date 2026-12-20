@@ -62,6 +62,31 @@ The runner uses serialized, unbuffered stderr statistics callbacks. The first ne
 
 The optional join validates the probe receipt's host and guest boot identity, host PID, start ticks, timing and serial metadata fields. It does not examine a serial transcript. Independently validate the exact same receipt and transcript with Exoboot's `p1-plasma-session-20261220/check_session.py future`. Even a passing Wayland report and a positive inner delta cannot identify which process submitted a command.
 
+## Optional backing row
+
+For a separately reviewed build with both GPU diagnostics enabled, append
+`--gpu-backing-v1` once to either archive check. This mode requires a fifth
+LF-terminated row immediately after every GPU submit line, including groups
+before the left boundary. Without the switch, the original four-row parser
+rejects any extra backing row. Missing, duplicated, reordered, mixed and
+partial groups fail. Preserve the full bytes including the fifth row in
+both prefix hashes. The runtime/fixed-cache hash still covers only its
+original two lines. Keep the invocation with the evidence since both modes
+use the original receipt and result schemas. The Python entry points
+`archive` and `inspect` accept the keyword-only argument `backing=True`.
+
+The extra check targets the AArch64 layout and default quotas in Skrillex
+00040174874aad1ab498ceecae36cd39c9ca7570. It joins final, retired, calls and
+resets with the same sample, checks the attempt partition and rejection
+history, and rejects overflow, quarantine and recorded backend failures.
+Only lifetime maxima and counters must be monotonic. Live allocations can
+fall after release. Peak SG and peak shadow can occur at different times.
+The requested peak can exceed actual allocation after an allocator failure,
+and a rejected request can exceed the normal quota. The optional check
+permits consistent non-backend refusals, so success makes no claim that
+every attachment succeeded or that sufficient physical RAM was available.
+Attachment completions never count as completed SUBMIT_3D commands.
+
 ## Source correspondence
 
 - Skrillex `tools/linux/replay.c`, `replay_system.c`, `replay_budget.h` and `replay_gpu.c` define ordering, limits, elapsed-time source, startup and failure records.

@@ -27,6 +27,14 @@ RUNTIME = ('final mode elapsed-ns clock-valid retired calls rip results native-b
 PROGRESS = 'retired calls rip'.split()
 KEYS = 'version final retired calls'.split()
 GPU = 'completed nonempty payload-bytes resets'.split()
+GAUGES = 'shadow-bytes sg-bytes total-bytes'.split()
+PEAKS = ('peak-shadow-bytes peak-sg-bytes peak-total-bytes peak-requested-bytes '
+         'max-control-bytes max-attach-bytes max-shadow-request max-sg-request').split()
+REASONS = ('invalid command-limit request-oom entry-limit resource-limit total-limit '
+           'sg-oom shadow-oom backend finish quarantine').split()
+REJECTS = ['reject-' + k for k in REASONS]
+BACKING_TOTALS = PEAKS + ['attempts', 'completed', 'resets'] + REJECTS
+BACKING = KEYS + GAUGES + BACKING_TOTALS + ['last-rejection', 'quarantined', 'backend-error', 'overflow']
 RENDERER = 'NVIDIA Tegra X1 (rev B) (nvgpu)/integrated'
 OPEN = ('native-presenter open native=720x1280 guest=1280x720 rotation=90 '
         'vendor=NVIDIA Corporation renderer=' + RENDERER + ' cpu_upload=0 readback=0')
@@ -189,6 +197,9 @@ def fields(row, tag, names):
         elif name == 'mode':
             need(value == 'native', 'mode')
             result[key] = value
+        elif tag == 'gpu-backing-stats' and name == 'last-rejection':
+            need(value == 'none' or value in REASONS, 'backing rejection code')
+            result[key] = value
         else:
             result[key] = decimal(value)
     return result
@@ -215,6 +226,67 @@ def submits(d):
     n, size = d['nonempty'], d['payload-bytes']
     need(n <= d['completed'] and 4*n <= size <= ((1 << 20) - 32)*n and size % 4 == 0,
          'impossible submission delta')
+
+
+def backing_row(line, old, sample, previous):
+    """The fifth record describes allocations and ATTACH_BACKING, independently of SUBMIT_3D."""
+    b = fields(line, 'gpu-backing-stats', BACKING)
+    need(b['version'] == 1 and all(b[k] == sample[k] for k in ('final', 'retired', 'calls', 'resets')),
+         'backing identity or reset count')
+    need(not any(b[k] for k in ('overflow', 'quarantined', 'backend-error', 'reject-backend',
+                                 'reject-finish', 'reject-quarantine')), 'backing overflow or backend failure')
+    d = delta(b, old, BACKING_TOTALS)
+    rejected = sum(d[k] for k in REJECTS)
+    need(d['attempts'] == d['completed'] + rejected, 'backing partition')
+    last = b['last-rejection']
+    if rejected:
+        need(d.get('reject-' + last, 0) > 0, 'last backing rejection did not occur')
+    else:
+        need(last == old.get('last-rejection', 'none'), 'backing rejection history changed')
+    # AArch64: a BackingEntry occupies 16 bytes. One pending SG array can
+    # belong to a resource slot with no current allocation. Peaks may differ
+    # in time and a failed allocator request only raises the requested peak.
+    shadow, sg, total = (b[k] for k in GAUGES)
+    ps, pg, pt, pr, control, declared, ms, mg = (b[k] for k in PEAKS)
+    n = min(b['attempts'], 1024)
+    need(total == shadow + sg and bool(sg) == bool(shadow) and sg // 16 <= shadow and
+         sg % 16 == pg % 16 == mg % 16 == 0, 'backing gauges')
+    need(shadow <= ps <= min(n * ms, 256 << 20) and sg <= pg <= n * mg and
+         max(total, ps + 16 if ps else 0, pg) <= pt <= ps + pg and max(pt, mg, ms + 16 if ms else 0) <= pr <=
+         min(pt + max(ms, mg), (256 << 20) + n * mg), 'backing peaks')
+    need(ms <= min(declared, 64 << 20) and mg <= 16384 * 16 and (not mg or control >= 32 + mg)
+         and (not ms or pg >= 16) and (not b['completed'] or ps > 0), 'backing allocation bounds')
+    # The control maximum includes rejected input. The declaration may
+    # exceed either quota, even without any shadow allocation attempt.
+    count = min(16384, max(0, control - 32) // 16)
+    need(declared <= count * 0xffffffff and (not declared or b['attempts']) and
+         (not b['attempts'] or control >= 24) and (not control or 24 <= control <= 256 * 0xffffffff)
+         and (not b['reject-command-limit'] or control > 1 << 20)
+         and (not b['reject-entry-limit'] or control >= 32)
+         and (not b['reject-resource-limit'] or (pg and declared > 64 << 20))
+         and (not b['reject-total-limit'] or (pg and ps + min(declared, 64 << 20) > 256 << 20)),
+         'backing control or quota')
+    need((not b['reject-sg-oom'] or mg) and (not b['reject-shadow-oom'] or ms)
+         and (not d['max-sg-request'] or mg <= pg or d['reject-sg-oom'])
+         and (not d['max-shadow-request'] or ms <= ps or d['reject-shadow-oom'])
+         and (not d['peak-requested-bytes'] or pr == pt or d['reject-sg-oom'] or d['reject-shadow-oom']),
+         'allocation failure evidence')
+    if not d['attempts']:
+        need(not any(d[k] for k in PEAKS if k != 'max-control-bytes'), 'peak without attachment attempt')
+    if not d['completed']:
+        need((shadow == old.get('shadow-bytes', 0) and sg == old.get('sg-bytes', 0)) or
+             (shadow < old.get('shadow-bytes', 0) and sg < old.get('sg-bytes', 0)),
+             'live allocation without completion')
+    # Only successful attachments survive in a healthy device. After reset
+    # anything still live must have been attached since the previous sample.
+    for k, limit in [('shadow-bytes', ms), ('sg-bytes', mg)]:
+        carry = 0 if d['resets'] else old.get(k, 0)
+        need(b[k] <= carry + d['completed'] * limit, 'retained backing bound')
+    change = delta(sample, previous, GPU)
+    # A successful SUBMIT_3D requires an earlier 96-byte CTX_CREATE.
+    need((not sample['completed'] or control >= 96) and
+         change['payload-bytes'] <= change['nonempty'] * (control - 32), 'submit exceeds control maximum')
+    return b
 
 
 def group(rows, old, config):
@@ -316,7 +388,7 @@ def startup(lines, pid, config):
     input_records(lines[split:], inputs)
 
 
-def scan(log, left, pid, config, unchanged):
+def scan(log, left, pid, config, unchanged, *, backing=False):
     """Parse from byte zero through the last observed LIVE prefix, retaining no free-form text."""
     stream = io.BytesIO(log)
     runtime_fixed = hashlib.sha256()
@@ -327,6 +399,7 @@ def scan(log, left, pid, config, unchanged):
     last_sync = 0
     reset_seen = False
     old = {}
+    old_backing = {}
 
     def record():
         b = stream.readline(16385)
@@ -348,6 +421,8 @@ def scan(log, left, pid, config, unchanged):
             r, f = record(), record()
             runtime_fixed.update(log[pair_start:stream.tell()])
             v = group((row, r, f, record()), old, config[:3])
+            if backing:
+                old_backing = backing_row(record(), old_backing, v, old)
             if first is not None:
                 need(v['resets'] == old['resets'], 'GPU reset inside interval')
             if reset_seen:
@@ -415,7 +490,8 @@ def plasma(groups, a, meta, receipt, lo, hi):
     return result(groups, inside[0], inside[-1])
 
 
-def inspect(meta, binary, argv, log, receipt=None):
+def inspect(meta, binary, argv, log, receipt=None, *, backing=False):
+    need(type(backing) is bool, 'backing mode')
     keys(meta, 'schema identity left right runtime_fixed_sha256')
     need(meta['schema'] == 'p1-submit-interval-v1', 'interval schema')
     i = meta['identity']
@@ -431,7 +507,8 @@ def inspect(meta, binary, argv, log, receipt=None):
     need(len(argv) <= 16384 and sha(argv) == i['argv_nul_sha256'], 'argument identity')
     pin(meta['runtime_fixed_sha256'])
     config = arguments(argv)
-    groups, a = scan(log, left['prefix_bytes'], i['host_pid'], config, meta['runtime_fixed_sha256'])
+    groups, a = scan(log, left['prefix_bytes'], i['host_pid'], config, meta['runtime_fixed_sha256'],
+                     backing=backing)
     lo, hi = offsets(groups, a, meta)
     out = dict(schema='p1-submit-analysis-v1', live_groups_checked=len(groups),
                scope='logged device-level completed SUBMIT_3D requests between runtime samples',
@@ -445,7 +522,7 @@ def inspect(meta, binary, argv, log, receipt=None):
     return out
 
 
-def archive(folder, digest, binary, plasma_digest=None):
+def archive(folder, digest, binary, plasma_digest=None, *, backing=False):
     need(folder.is_dir() and not folder.is_symlink(), 'archive folder')
     m = parse(read(folder/'interval.json', 16384, digest))
     argv = read(folder/'argv.nul', 16384, m['identity']['argv_nul_sha256'])
@@ -454,7 +531,7 @@ def archive(folder, digest, binary, plasma_digest=None):
     if plasma_digest is not None:
         receipt = parse(read(folder/'receipt.json', 8192, plasma_digest))
         need(type(receipt) is dict, 'plasma receipt')
-    report = inspect(m, binary, argv, log, receipt)
+    report = inspect(m, binary, argv, log, receipt, backing=backing)
     return dict(report, interval_sha256=digest, binary_sha256=binary, plasma_receipt_sha256=plasma_digest)
 
 
@@ -464,9 +541,13 @@ def main():
     p.add_argument('--interval-sha256', required=True)
     p.add_argument('--binary-sha256', required=True)
     p.add_argument('--plasma-receipt-sha256')
+    p.add_argument('--gpu-backing-v1', action='count', default=0,
+                   help='require one GPU backing v1 row after every GPU submit v1 row')
     a = p.parse_args()
     try:
-        report = archive(a.folder, a.interval_sha256, a.binary_sha256, a.plasma_receipt_sha256)
+        need(a.gpu_backing_v1 == sys.argv[1:].count('--gpu-backing-v1') <= 1, 'exact backing switch')
+        report = archive(a.folder, a.interval_sha256, a.binary_sha256, a.plasma_receipt_sha256,
+                         backing=bool(a.gpu_backing_v1))
     except (OSError, ValueError, TypeError, KeyError, IndexError, RecursionError, OverflowError):
         print('Rejected. Evidence missing, inconsistent, incomplete or unsupported.', file=sys.stderr)
         return 1
