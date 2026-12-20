@@ -81,3 +81,22 @@ device facts, verify exact derived bytes and exercise negative paths.
 They never start a guest, send input to a device or expose X11 secrets.
 The [capture controls](G04-CAPTURE.md) bind the same four immutable
 payloads to the physical run and its independent publication receipt.
+
+## Physical snapshot checks
+
+The [launch record](G04-START-0108.md) identifies the first G04 sample.
+Set G04_EARLY to its private 01:09:41 directory and G03_CLOSED_SERIAL
+to the final G03 serial.log for the offline regression tests. The
+historical prompt is used only as a driver parser control. The G04
+verifier checks both identity observations, input profile, sizes and
+hashes, completed accounting samples and absence of a terminal record.
+The optional first-prompt check requires the full ordered P1GPU record,
+the connected output, advertised VirGL, render node and an empty prompt.
+This result cannot authorize guest input by itself. Live process
+identity, the queue, the FIFO and freshness need separate checks.
+
+```sh
+python3 -B -O -m unittest test_g04_prefix
+python3 -IB verify_g04_prefix.py "$SNAPSHOT"
+python3 -IB verify_g04_prefix.py "$FIRST_PROMPT" --first-prompt
+```
