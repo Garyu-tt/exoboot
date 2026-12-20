@@ -1,0 +1,39 @@
+Python 3.14.4
+593c4ff7d14807c36313f6a96817085784201f694afdd0f528f23246151d501b  check_submits.py
+82cbb2bec51f30810cd051852403a0e702a1e720e483e75e38de0fdd01fda297  test_submits.py
+test_archived_s31_backend_but_no_submissions (test_submits.LocalSources.test_archived_s31_backend_but_no_submissions) ... ok
+test_schema_source (test_submits.LocalSources.test_schema_source) ... ok
+test_archive_in_memory (test_submits.TestPair.test_archive_in_memory) ... ok
+test_argv_and_pins (test_submits.TestPair.test_argv_and_pins) ... ok
+test_calibration_and_receipt (test_submits.TestPair.test_calibration_and_receipt) ... ok
+test_delta (test_submits.TestPair.test_delta) ... ok
+test_device_only_and_nested_receipt (test_submits.TestPair.test_device_only_and_nested_receipt) ... ok
+test_gap_and_incomplete (test_submits.TestPair.test_gap_and_incomplete) ... ok
+test_join_schema_and_cache (test_submits.TestPair.test_join_schema_and_cache) ... ok
+test_legacy_desktop_input_shape (test_submits.TestPair.test_legacy_desktop_input_shape) ... ok
+test_live_and_identity (test_submits.TestPair.test_live_and_identity) ... ok
+test_ordinary_pair (test_submits.TestPair.test_ordinary_pair) ... ok
+test_terminal_backend_and_reset (test_submits.TestPair.test_terminal_backend_and_reset) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.260s
+
+OK
+test_archived_s31_backend_but_no_submissions (test_submits.LocalSources.test_archived_s31_backend_but_no_submissions) ... ok
+test_schema_source (test_submits.LocalSources.test_schema_source) ... ok
+test_archive_in_memory (test_submits.TestPair.test_archive_in_memory) ... ok
+test_argv_and_pins (test_submits.TestPair.test_argv_and_pins) ... ok
+test_calibration_and_receipt (test_submits.TestPair.test_calibration_and_receipt) ... ok
+test_delta (test_submits.TestPair.test_delta) ... ok
+test_device_only_and_nested_receipt (test_submits.TestPair.test_device_only_and_nested_receipt) ... ok
+test_gap_and_incomplete (test_submits.TestPair.test_gap_and_incomplete) ... ok
+test_join_schema_and_cache (test_submits.TestPair.test_join_schema_and_cache) ... ok
+test_legacy_desktop_input_shape (test_submits.TestPair.test_legacy_desktop_input_shape) ... ok
+test_live_and_identity (test_submits.TestPair.test_live_and_identity) ... ok
+test_ordinary_pair (test_submits.TestPair.test_ordinary_pair) ... ok
+test_terminal_backend_and_reset (test_submits.TestPair.test_terminal_backend_and_reset) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.357s
+
+OK

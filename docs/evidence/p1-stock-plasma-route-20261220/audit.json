@@ -1,0 +1,214 @@
+{
+  "archives_checked": 11,
+  "base_sha256": "32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202",
+  "checked_line_numbers": {
+    "/etc/X11/default-display-manager": [
+      1
+    ],
+    "/etc/fstab": [
+      1
+    ],
+    "/etc/sddm.conf.d/10-p1-software-control.conf": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "/usr/lib/systemd/system/getty@.service": [
+      32
+    ],
+    "/usr/lib/systemd/system/graphical.target": [
+      13,
+      14
+    ],
+    "/usr/lib/systemd/system/sddm.service": [
+      5,
+      18,
+      24
+    ],
+    "/usr/lib/systemd/system/systemd-logind.service": [
+      17,
+      21
+    ],
+    "/usr/lib/systemd/system/systemd-modules-load.service": [
+      22,
+      15
+    ],
+    "/usr/lib/systemd/system/systemd-remount-fs.service": [
+      17
+    ],
+    "/usr/lib/systemd/system/systemd-udev-trigger.service": [
+      17,
+      22
+    ],
+    "/usr/lib/systemd/user/plasma-core.target": [
+      3
+    ],
+    "/usr/lib/systemd/user/plasma-kwin_wayland.service": [
+      6
+    ],
+    "/usr/lib/systemd/user/plasma-plasmashell.service": [
+      9
+    ],
+    "/usr/lib/systemd/user/plasma-workspace-wayland.target": [
+      2,
+      3
+    ],
+    "/usr/lib/systemd/user/plasma-workspace.target": [
+      3
+    ],
+    "/usr/lib/udev/rules.d/70-uaccess.rules": [
+      44,
+      46
+    ],
+    "/usr/lib/udev/rules.d/71-seat.rules": [
+      34
+    ],
+    "/usr/lib/udev/rules.d/80-drivers.rules": [
+      5
+    ],
+    "/usr/sbin/mkinitramfs": [
+      445
+    ],
+    "/usr/share/initramfs-tools/hook-functions": [
+      653,
+      814,
+      816,
+      992
+    ],
+    "/usr/share/initramfs-tools/hooks/framebuffer": [
+      4,
+      27
+    ],
+    "/usr/share/wayland-sessions/plasmawayland.desktop": [
+      2
+    ]
+  },
+  "compressed_base_recorded_sha256": "91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f",
+  "cow_archive_bytes": 134164480,
+  "guest_vt_active_verified": false,
+  "hardware_acceleration_confirmed": false,
+  "initrd": {
+    "conf_modules_present": false,
+    "early_udev_trigger": true,
+    "entries_with_trailers": [
+      261,
+      267
+    ],
+    "expanded_bytes": 38792704,
+    "expanded_sha256": "fa8616079b7f71ac7bbe011c8a169395a29a215497d177f749bb4de404a05874",
+    "gzip_tail_bytes": 8095509,
+    "image_bytes": 19657493,
+    "image_sha256": "6877e6f862d7812c061b192add26ac849f6bd8ed00d15eececda9ba590d35863",
+    "init_sha256": "26f5f5a706dd766158c01c7a9f4c75814a77519e9a4f7489a3cf8cf6312e8aef",
+    "init_top_framebuffer_present": false,
+    "module_count": 148,
+    "uncompressed_prefix_bytes": 11561984,
+    "virtio_modules": [
+      "virtio-rng.ko.zst"
+    ]
+  },
+  "mmio_devices": [
+    {
+      "base": "0xf0000000",
+      "bytes": 512,
+      "device_id": 2,
+      "irq": 5,
+      "name": "disk"
+    },
+    {
+      "base": "0xf0002000",
+      "bytes": 512,
+      "device_id": 1,
+      "irq": 7,
+      "name": "network"
+    },
+    {
+      "base": "0xf0003000",
+      "bytes": 512,
+      "device_id": 16,
+      "irq": 9,
+      "name": "gpu"
+    },
+    {
+      "base": "0xf0004000",
+      "bytes": 4096,
+      "device_id": 18,
+      "irq": 10,
+      "name": "touchscreen"
+    },
+    {
+      "base": "0xf0005000",
+      "bytes": 4096,
+      "device_id": 18,
+      "irq": 11,
+      "name": "gamepad"
+    }
+  ],
+  "raw_status": [
+    3,
+    3,
+    143
+  ],
+  "s33_init_proved": false,
+  "s35": {
+    "guest_gpu_resource_frames": 0,
+    "kde_claimed": false,
+    "last_sampled_retired": 4561628552,
+    "main_systemd_started": true,
+    "presenter_clear_frames": 1
+  },
+  "s35_admission": {
+    "cma_free_preserved_bytes": 527433728,
+    "cow_full_cap_including_metadata_bytes": 134217728,
+    "guest_bytes": 1610612736,
+    "remaining_unreserved_bytes": 34803712
+  },
+  "session_verified": false,
+  "shared_cow_sha256": "4135eac2e9507f8182d97c1de485bbb38e4a081755f21d794e58de2e6a47b8f7",
+  "stock": {
+    "config": {
+      "DRM": "y",
+      "DRM_FBDEV_EMULATION": "y",
+      "DRM_VIRTIO_GPU": "m",
+      "DUMMY_CONSOLE": "y",
+      "FRAMEBUFFER_CONSOLE": "y",
+      "FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER": "y",
+      "INPUT_EVDEV": "y",
+      "SERIAL_8250_CONSOLE": "y",
+      "VIRTIO": "y",
+      "VIRTIO_BLK": "y",
+      "VIRTIO_INPUT": "m",
+      "VIRTIO_MMIO": "y",
+      "VIRTIO_MMIO_CMDLINE_DEVICES": "y",
+      "VIRTIO_NET": "y",
+      "VT": "y",
+      "VT_CONSOLE": "y",
+      "VT_HW_CONSOLE_BINDING": "y"
+    },
+    "kernel_release": "6.8.0-151-generic",
+    "modules": {
+      "virtio_dma_buf": {
+        "depends": null,
+        "file": "kernel/drivers/virtio/virtio_dma_buf.ko.zst",
+        "modalias": null,
+        "sha256": "868b88d80b598d2f36ff8d199a3182d3e7f1d5cdc76ed4149ef946925a0fc2fe",
+        "signature_trailer": true
+      },
+      "virtio_gpu": {
+        "depends": "virtio_dma_buf",
+        "file": "kernel/drivers/gpu/drm/virtio/virtio-gpu.ko.zst",
+        "modalias": "virtio:d00000010v*",
+        "sha256": "81f0462f73d92d08c699a9a33a33a6f08957bbd6e7576d831b4d8c4e3f83a89a",
+        "signature_trailer": true
+      },
+      "virtio_input": {
+        "depends": null,
+        "file": "kernel/drivers/virtio/virtio_input.ko.zst",
+        "modalias": "virtio:d00000012v*",
+        "sha256": "a57b2119fe911d31099e48928c33d7e564ab72eac3650630507a7e66044d77c8",
+        "signature_trailer": true
+      }
+    }
+  }
+}
