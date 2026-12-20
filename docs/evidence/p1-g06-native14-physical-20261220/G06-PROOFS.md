@@ -58,6 +58,7 @@ python3 -B verify_g06_prefix.py --config "$CFG" "$EARLY"
 python3 -B verify_g06_prefix.py --config "$CFG" "$PROMPT" --first-prompt
 python3 -B verify_g06_readiness.py --config "$CFG" "$STARTED" --started-only
 python3 -B verify_g06_readiness.py --config "$CFG" "$READINESS"
+python3 -B verify_g06_setup.py --config "$CFG" "$SETUP" setup
 python3 -B verify_g06_xorg.py --config "$CFG" "$MANIFESTS" manifests
 python3 -B verify_g06_xorg.py --config "$CFG" "$DISPATCH" dispatch
 python3 -B verify_g06_xorg.py --config "$CFG" "$PENDING" pending
@@ -78,6 +79,11 @@ six-line manifest snapshot may be absent. Leave the corresponding `started`
 or `manifests` anchor null in that case. The later transcript must still
 contain the complete startup and manifest sequences. The output lists the
 independently checked earlier snapshots in `earlier_checkpoints`.
+
+Check setup separately after its own complete echo, the single
+`G06_XORG_SEALED` line and the next prompt. Use the config through readiness.
+The six manifest responses belong to the subsequent start input. The setup
+check rejects any later input and does not create a manifest anchor.
 
 The early check requires at least one complete native runtime sample and the
 guest release line. The first prompt adds the ordered G02 driver probes and

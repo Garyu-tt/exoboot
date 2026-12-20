@@ -168,6 +168,25 @@ class Chain(unittest.TestCase):
         self.save()
         return path
 
+    def test_setup_before_start(self):
+        import verify_g06_setup as setup
+        self.anchor(1, 'prompt', b.verify, True)
+        self.anchor(2, 'readiness', r.verify)
+        seal = b'G06_XORG_SEALED\r\n'
+        data = self.manifests[:self.manifests.index(seal) + len(seal)] + b.PROMPT
+        for n, tail in enumerate((b'', v.QUERY), 3):
+            report = setup.verify(self.fixture(n, data + tail), self.config)
+            self.assertTrue(report['setup_sealed'])
+            self.assertEqual(report['earlier_checkpoints'], ['prompt', 'readiness'])
+            self.assertFalse(report['supervisor_dispatched'] or report['ready_marker'])
+            self.assertEqual(report['manifest_entries'], 0)
+        for n, bad in enumerate((self.ready, data[:-1], data.replace(seal, b''),
+                                 data.replace(seal, seal*2), data.replace(seal, b'G05_XORG_SEALED\r\n'),
+                                 data + v.QUERY*2, self.manifests, self.dispatch,
+                                 self.ready + b'X' + data[len(self.ready)+1:]), 5):
+            with self.subTest(n=n), self.assertRaises(ValueError):
+                setup.verify(self.fixture(n, bad), self.config)
+
     def test_installed_layout_and_binding(self):
         self.assertEqual(b.binding.ARGV, b.ARGV)
         self.assertEqual(b.binding.RUNTIME, '/run/p0/p1-native14-physical-01/linux_direct16')
