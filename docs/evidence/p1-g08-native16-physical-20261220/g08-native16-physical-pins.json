@@ -1,0 +1,98 @@
+{
+  "schema": "g08-native16-pins-v1",
+  "source": "19768100914f53e569cf37faef57a68dd1af2186",
+  "tree": "01722923785318ffa17320880594a278dbf4f7df",
+  "builder": "b594cfb14e521227debcc96c226199a3a5ab37c4",
+  "libraries_unchanged": true,
+  "runtime": {
+    "bytes": 668464,
+    "sha256": "5aae28fdfff8ece7a8df532ff42dfe7629805d976da552807aa1f995d9b23a51"
+  },
+  "controls": [
+    {
+      "name": "x64-sse-scalar-moves",
+      "run": "movd-01",
+      "binary": {
+        "bytes": 1129776,
+        "sha256": "b34812485f8b43ce7acd31f104c12c90dc3f91f920e5fd9346ef0130f0350ad0"
+      },
+      "stdout": {
+        "bytes": 99,
+        "sha256": "d5328b40edbd6c641972e38cec9059c7e0f21cce025ea2590c6f5d2bee01b3bb"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    },
+    {
+      "name": "x64-system-stack",
+      "run": "tls-call-01",
+      "binary": {
+        "bytes": 1062488,
+        "sha256": "794465d1473bf10baeef6899314b517735c5530fd6a1941a6a523bf3b69db827"
+      },
+      "stdout": {
+        "bytes": 171,
+        "sha256": "5554cf0fb6ab0ce1cd9ab7b5994ab251a1b9e61a3c7b329c9a5453472df4827b"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    },
+    {
+      "name": "x64-sse-half-store",
+      "run": "half-store-01",
+      "binary": {
+        "bytes": 1129456,
+        "sha256": "1026792a3fa25b9bd0170bd24b0e2d6e1a5de6c255e4c9a54e5c53a7a22c8307"
+      },
+      "stdout": {
+        "bytes": 91,
+        "sha256": "98b36d17d8948ade12050ddfd49dbcc284734a67bab1851800b2521879976bf0"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    },
+    {
+      "name": "x64-sse-movups",
+      "run": "movups-01",
+      "binary": {
+        "bytes": 1129576,
+        "sha256": "a0346a329175c280ed0fc4dff2d78969f1997f8587a913185927c648cf2f1012"
+      },
+      "stdout": {
+        "bytes": 73,
+        "sha256": "53ed86a62c9c271f495322bc42c0a3f2aab5dd620ce00046a06d196356d5bee8"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    },
+    {
+      "name": "x64_movlhps_regression",
+      "run": "movlhps-01",
+      "binary": {
+        "bytes": 1129328,
+        "sha256": "90f072ad645dd4e3b4eff4bd7356ba153cf14690b52057daf11ed8a065697f6d"
+      },
+      "stdout": {
+        "bytes": 75,
+        "sha256": "82d6de1a750328c4d0e0ac454accd5b5e81e3b56ecf1dcbeadff313736763626"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    }
+  ]
+}
