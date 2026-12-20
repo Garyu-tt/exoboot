@@ -1,0 +1,61 @@
+{
+  "package": {
+    "schema": "native15-stock-submit-v1",
+    "source": "4e985fba8565c2a4dc59bc5fed15eabe93185793",
+    "tree": "839af90ffbcf328c72bf5f238849e2574e1dc863",
+    "builder": "d2bd6466c747e2fbc1e256562ed82cb1d83dcfba",
+    "reference_sha256": "507489d03991c78d26452307e45125c7698c2d9495db49ffce10e453e20383f9",
+    "binary_bytes": 668536,
+    "binary_sha256": "74a22bb22cdc2f42e4bce4569fbe9b0e08c4a518468a470690ba4dd784990bd5",
+    "manifest_sha256": "7723728706f2512b855dcbb40d28e879552ff3c5f4fe78053bd786b1aa66a0ec",
+    "package_sha256": "72b3a8632dfcaee95a99254218a757da2391d886981c904f0b39375e250d023f",
+    "commands_sha256": "ce8c692bcd58c3a0f5da047f6ac477d65f7038f90926709db22d62d4799171a1",
+    "sums_sha256": "41a977b97f49e9960ec080d496c9e9d666a313016756b04e90d77e974a78b4a2",
+    "audit_sha256": "289ffb1f026ab915fb65628c07d39ee680e49e8bc959ca1efaae83937bac6be8",
+    "receipt_sha256": "f479c9f1060c2c188d13668cff802c653a9b81adc9267b9aa4114ab523692ed2",
+    "launch_sha256": "0deecaf004a16d39c814a55874a739e893d4c1c6c48017a518abac003d20419d",
+    "result_sha256": "1873add7a09bf9cbfcd6c77daa973540e9436224bbd97ba26ffcfeba4d7c3bf2",
+    "verified_sha256": "cec717289cc8a9cfd856951aab0f5f763c48d46ded07c100caff4ff918d015e4"
+  },
+  "pins_sha256": "8406366c6f3986aa8d6875af5c515b17459dca7cf11bc21bdad50850df3e7aa1",
+  "reference_contract_sha256": "8ac66c01f961ae09aebd594858a379dbfe90f0a270467788b1b10fbe3d33951b",
+  "reference_audit_sha256": "134de4056642e03723609a8e3e0b516f83b590b03ab5e753cd30c900fe368a27",
+  "reference_manifest_sha256": "01eb7565e09e2f831d27f97368834c9a0bb71046ec2f959c54060565debc8bff",
+  "source_export": "88fe317ce0ca18b24fd23c41d4ed6b6f826d2ad3",
+  "commands": 161,
+  "streams": 322,
+  "expected_nonzero": 46,
+  "cpu_controls": 2,
+  "physical_execution": false,
+  "target_authorized": false,
+  "guest_3d": false,
+  "original_inputs": {
+    "kernel": [
+      15128968,
+      "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+    ],
+    "initrd": [
+      38792704,
+      "fa8616079b7f71ac7bbe011c8a169395a29a215497d177f749bb4de404a05874"
+    ],
+    "base": [
+      682305938,
+      "91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f"
+    ]
+  },
+  "fresh_cow_sha256": "4135eac2e9507f8182d97c1de485bbb38e4a081755f21d794e58de2e6a47b8f7",
+  "normalized_log_sha256": "9fd2e0d6596b853bc5f94afd928e257dabfe034ec1b66aba9424886d21ebc14e",
+  "proposed_target": {
+    "bytes": 1040,
+    "sha256": "fdbb834aa9efd8de741ffcfb0e60666f1116df6a17f2857148ea6fd03f0a8814",
+    "argc_with_loader": 30,
+    "issued": false,
+    "network": false,
+    "wall_seconds_proposed": 24000
+  },
+  "retired": 262144,
+  "calls": 32,
+  "disk_read": 0,
+  "disk_written": 0,
+  "accounting_fault": 0
+}
