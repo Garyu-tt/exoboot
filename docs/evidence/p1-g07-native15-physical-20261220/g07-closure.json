@@ -1,0 +1,177 @@
+{
+  "authenticated_client_verified": false,
+  "end_utc": "2026-12-20T13:51:36Z",
+  "finished_utc": "2026-12-20T13:52:09.624215+00:00",
+  "guest_3d_verified": false,
+  "intermediate_stop": {
+    "completion_head_status": 404,
+    "end_utc": "2026-12-20T13:51:36Z",
+    "finished_utc": "2026-12-20T13:51:50.370555+00:00",
+    "logs_identical_to_terminal": true,
+    "observed_utc": "2026-12-20T13:51:49.822432+00:00",
+    "raw_status": 3,
+    "requests": 27,
+    "requests_sha256": "ba40748ebc628f5733aa1646b4fb7e47f89639ed636c02ee36fe604cb73dc138",
+    "snapshot_sha256": "0d851efff318f6108d43892b555a9a92f2090f60f8d8695b6662c05c674a300f",
+    "terminal_checkpoint": false
+  },
+  "kde_verified": false,
+  "memory": {
+    "sampled_max_VmHWM_KiB": 365752,
+    "sampled_min_MemFree_minus_CmaFree_KiB": 1658960,
+    "samples": 340
+  },
+  "metadata_chain_sha256": "077ede2a3fff87b2d235f47c913af5480f41abafe003509ecaceecb4888a5845",
+  "milestone_snapshot_sha256": {
+    "dispatch": "df8ab6f6f29510822ad5fbabff8cf3a834e868357af7414bf5ee372c3528c3e2",
+    "manifests": "5f74147d6b15c84514140756bfbf1d2a7cc12b94509d77bc3e8d73972dd8e12a",
+    "pending": "d2713b29c17524159505840f830c5c6bffcf9ff5c8fef01d2192a7a38eecbc1f",
+    "pending_1": "d0a31c069fca7aab6d3b4e64ee6787df04fe0a14377c0cdee578c7d3c0648100",
+    "pending_2": "745eafa8dc31cee5eb0870bfa099beed2d6bad5208a5bfde2543913bae41bfb7",
+    "prompt": "d2f30a96f72f052235abf7145990d1647dd4560a634ab042651a87a9987e6241",
+    "readiness": "faeb7edcdb3fd5153a4f2e020295f7d631397087686a2da63b43eb75b0285405",
+    "setup": "c82ef8b5636cef17cdba92e9ed5564dfe795740b649ecc832c41f8ac8faceb9e",
+    "started": "84da7348a64134be6a7247de2d22a076b8b8ffbf81af83ca29e48140c5365f97"
+  },
+  "observations": 64,
+  "observed_utc": "2026-12-20T13:52:09.085667+00:00",
+  "panel_verified": false,
+  "preceding_prefixes": 63,
+  "process_liveness_checked": false,
+  "ranges_observing_growth": 6,
+  "raw_status": 3,
+  "recorded_requests": 1611,
+  "runner": {
+    "capture_code": 125,
+    "capture_request_logged": false,
+    "capture_stage": "closed_without_resource",
+    "clear_frames": 3,
+    "client_attribution_verified": false,
+    "complete_runner_lines": 104555,
+    "cursor_frames": 0,
+    "disk_bytes_read": 93541376,
+    "disk_bytes_written": 0,
+    "final_fixed": {
+      "emit_attempts": 1007294290,
+      "emit_failures": 0,
+      "emit_success": 1007294290,
+      "emitter_calls": 1016950076,
+      "fetch_ad_commits": 2,
+      "fetch_ad_retries": 0,
+      "full_fetch_short": 24354,
+      "full_fetches": 2621124131,
+      "hit_full": 487475334,
+      "hit_prefix": 1091045031,
+      "lift_attempts": 1007316279,
+      "lift_failures": 13,
+      "lookups": 2585836644,
+      "miss_budget": 162210,
+      "miss_bytes": 1307,
+      "miss_empty": 9657328,
+      "miss_pc": 997495433,
+      "miss_span": 1,
+      "miss_system": 0,
+      "misses": 1007316279,
+      "overflow_executions": 9655786,
+      "overflow_retries": 9655786,
+      "prefix_changed": 155323,
+      "prefix_matches": 1091045031,
+      "prefix_probes": 1091200354,
+      "prefix_short": 0,
+      "prefix_skip_key": 5297635083,
+      "prefix_skip_tail": 487791326
+    },
+    "final_runtime": {
+      "cache-hits": 1578514291,
+      "calls": 723414,
+      "elapsed-ns": 10172811072578,
+      "native-blocks": 2585808581,
+      "retired": 5831241971,
+      "status": 5
+    },
+    "fingerprint_bytes": 15,
+    "fingerprint_sha256": "038329503c06bea54cf64b27c10670dda390c3361e384beb666d5957c7ae5219",
+    "gpu_close": {
+      "backend-failures": 0,
+      "close-ok": 1,
+      "commands": 3229,
+      "contexts-created": 7,
+      "contexts-destroyed": 7,
+      "copied-from-guest": 11980148736,
+      "copied-to-guest": 11980148736,
+      "fence-waits": 3225,
+      "fences": 3225,
+      "polls": 725723,
+      "rejected": 0
+    },
+    "gpu_submit_stats_present": false,
+    "guest_flushes": 0,
+    "imports": 1,
+    "paired_runtime_and_fixed_samples": 729,
+    "progress_samples": 728,
+    "readbacks": 0,
+    "resource_flushes": 1594,
+    "resource_frames": 1596,
+    "resource_scanouts": 2,
+    "rip": "0000741b801dfbb1",
+    "stop": "unsupported-guest-instruction",
+    "swaps": 1599,
+    "sync_markers": 100729
+  },
+  "schema": "p1-g07-closure-v1",
+  "serial": {
+    "checkpoint_serial_bytes": {
+      "dispatch": 68709,
+      "manifests": 68530,
+      "pending": 80409,
+      "pending_1": 72099,
+      "pending_2": 77118,
+      "prompt": 54698,
+      "readiness": 66826,
+      "setup": 67693,
+      "started": 58623
+    },
+    "client_dispatch_marker": false,
+    "ready_marker": false,
+    "retained_through_terminal": true,
+    "status_pending": true,
+    "status_responses": 3,
+    "supervisor_dispatch_marker": true
+  },
+  "snapshot_atomic": false,
+  "start_utc": "2026-12-20T11:02:01Z",
+  "terminal_checkpoint": true,
+  "terminal_files": {
+    "memory-samples.tsv": {
+      "sha256": "60a92c240c538ea4d025b14f4ec1f07059eacf388b135fc34e911570bd3e5e82",
+      "size": 18421
+    },
+    "runner.log": {
+      "sha256": "87f201407a42ae5820a6517338b275ecc38b86cc1297bc8f1c44430c748145da",
+      "size": 4659862
+    },
+    "serial.log": {
+      "sha256": "609a63253d8bce96ff5a440e61dfda7f951420fb032b0464baee108a36501df3",
+      "size": 80409
+    }
+  },
+  "terminal_receipts": {
+    "completion.json": {
+      "sha256": "04a4cb688b40aa62f5b9ddc0f8500db2353db5e421062df12eac5c569dcf1ebc",
+      "size": 119
+    },
+    "end.utc": {
+      "sha256": "12e08ed24944e6c80457267f549c18a9e8738168a713eb422f5509720ed5760a",
+      "size": 21
+    },
+    "raw-status": {
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2",
+      "size": 2
+    }
+  },
+  "terminal_records_reread": 3,
+  "terminal_requests_sha256": "c032010b8d1acfdb0686c0cdf915a0d42291e67412d97c8caddd6d058558d115",
+  "terminal_snapshot_sha256": "6c21b4b1a028c640317020a6df0661f84b757e604e8eb46ff4ab8ce6fac33281",
+  "wall_interval_seconds": 10175,
+  "xorg_ready_verified": false
+}
