@@ -1,0 +1,12 @@
+{
+  "schema": "p1-g11-offline-proof-v1",
+  "binding": null,
+  "supervisor_pid": null,
+  "observer_identity_sha256": null,
+  "anchors": {
+    "prompt": null,
+    "started": null,
+    "readiness": null,
+    "manifests": null
+  }
+}
