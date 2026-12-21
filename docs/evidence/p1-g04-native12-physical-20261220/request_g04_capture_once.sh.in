@@ -1,0 +1,77 @@
+# Request-only phase. The mkdir is irreversible even when a later step fails.
+fail() { printf 'G04_CAPTURE_REFUSED %s\n' "$1" >&2; exit 2; }
+same_owner() {
+    pinned || return 1
+    for f in raw-status raw-status.tmp end.utc completion.json; do
+        [ ! -e "$S/$f" ] && [ ! -L "$S/$f" ] || return 1
+    done
+    [ "$("$B" readlink "/proc/$P/exe")" = "$L" ] &&
+    tick "/proc/$P/stat" "$P" "$START" &&
+    [ "$(sha "/proc/$P/cmdline")" = "$ARGV_SHA" ] &&
+    "$B" cmp -s "/proc/$P/cmdline" "$S/argv.nul" &&
+    [ "$("$B" stat -Lc '%d:%i' "/proc/$P/exe")" = "$("$B" stat -c '%d:%i' "$L")" ] &&
+    kill -0 "$P" 2>/dev/null
+}
+handler_ready() {
+    "$B" awk '
+    function bit(s, i,n,v) {
+        if(length(s)!=16 || s~/[^0-9a-fA-F]/) return -1
+        v=0;s=tolower(s)
+        for(i=1;i<=length(s);i++) {
+            n=index("0123456789abcdef",substr(s,i,1))-1
+            v=(v*16+n)%4096
+        }
+        return (v>=2048)
+    }
+    $1=="SigCgt:" {c++;caught=bit($2)}
+    $1=="SigBlk:" {b++;blocked=bit($2)}
+    $1=="SigIgn:" {i++;ignored=bit($2)}
+    $1=="SigPnd:" {p++;pending=bit($2)}
+    $1=="ShdPnd:" {s++;shared=bit($2)}
+    END{exit !(c==1 && b==1 && i==1 && p==1 && s==1 && caught==1 &&
+               blocked==0 && ignored==0 && pending==0 && shared==0)}
+    ' "/proc/$P/status"
+}
+unused() {
+    for f in "$C/frame.json" "$C/frame.ppm"; do
+        [ ! -e "$f" ] && [ ! -L "$f" ] || return 1
+    done
+    "$B" awk -v base="$baseline" -v pid="$P" '
+    /^native-presenter capture=/ {
+        if($0!="native-presenter capture=configured trigger=SIGUSR2 pid="pid" rgba_bytes=3686400 physical_panel_observed=false performance_measurement=false")bad=1
+        configured++
+    }
+    /^(native-presenter (error |close )|stop=|fault-|guest-code-fingerprint )/ {bad=1}
+    /^native-presenter frame=/ {
+        if(NF!=12 || $2!~/^frame=[1-9][0-9]*$/ || $3!~/^producer=[1-9][0-9]*$/ ||
+           $4!~/^consumer=[1-9][0-9]*$/ || $5!~/^resource=[0-9]+$/ || $7!="readback=0")bad=1
+        split($2,t,"=");split($3,p,"=");split($4,c,"=");split($5,r,"=")
+        if(t[2]+0!=++frame || p[2]+0<=previous+0 || c[2]+0<p[2]+0 || c[2]+0<consumer+0)bad=1
+        previous=p[2];consumer=c[2]
+        if(p[2]+0==base+0)seen++
+        if(seen && p[2]+0>base+0 && $8=="kind=resource" && $9~/^cause=(scanout|flush)$/ && r[2]+0>0)found=1
+    }
+    END{exit(bad || configured!=1 || seen!=1 || !found)}' "$S/runner.log"
+}
+[ "$#" -eq 2 ] && [ "$2" = ROOT_OBSERVED_XORG_CLIENT ] || fail arguments
+baseline=$1
+case "$baseline" in ''|0*|*[!0-9]*) fail baseline;; esac
+[ "${#baseline}" -le 10 ] || fail baseline
+inputs || fail pinned_inputs
+same_owner && handler_ready && unused || fail live_capture_owner
+guest || fail guest_client_marker
+"$B" mkdir "$A" || fail request_already_reserved
+intent > "$A/request.txt" || fail request_record
+printf '%s\n' "$baseline" > "$A/preclient-producer.txt" || fail baseline_record
+"$B" date -u '+%Y-%m-%dT%H:%M:%SZ' > "$A/request.utc" || fail request_time
+"$B" cat "/proc/$P/stat" > "$A/owner.before.stat" &&
+    "$B" cat "/proc/$P/status" > "$A/owner.before.status" &&
+    "$B" cat "/proc/$P/cmdline" > "$A/owner.before.cmdline" || fail owner_record
+# Check the signal disposition and PID identity again after the log reads.
+unused && guest && same_owner && handler_ready || fail owner_changed_before_signal
+kill -USR2 "$P"
+status=$?
+printf '%s\n' "$status" > "$A/signal-status.txt" || fail signal_status_record
+"$B" date -u '+%Y-%m-%dT%H:%M:%SZ' > "$A/after.utc" || fail after_time
+printf 'G04_CAPTURE_SIGNAL_STATUS status=%s pid=%s nonce=%s capture_claimed=false panel_claimed=false\n' "$status" "$P" "$NONCE"
+exit "$status"

@@ -1,0 +1,6 @@
+PASS shared projection, texture origin and clip bounds for 16 x 4096 cursor centers
+PASS 8 normalized panel mappings for both square and asymmetric outlines
+PASS reject degenerate corners, off-panel points and collapsed tips
+unit width=64.0000 height=64.0000 ratio=1.000000 diagonal_deg=45.000
+landscape-axis-swap width=113.7778 height=36.0000 ratio=3.160494 diagonal_deg=17.558
+portrait-axis-swap width=36.0000 height=113.7778 ratio=0.316406 diagonal_deg=72.442

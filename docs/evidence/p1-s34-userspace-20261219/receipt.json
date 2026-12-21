@@ -1,0 +1,72 @@
+{
+  "schema": "p1-s34-original-init-execution-20261219-v1",
+  "source_observation": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\p1-s34-stage-bbd0941-01\\observation-loop-01\\observations\\20261219T005043.068075Z-46aec5c2",
+  "retained_archive": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\p1-s34-userspace-643a-01\\s34-userspace-observation-54.tar.gz",
+  "archive_bytes": 16116,
+  "archive_sha256": "cbe3f352320324839c4cd76e87b46c5a200db8084bdfc41cc6e411af0af7aa33",
+  "source_file_inventory": {
+    "host-boot-id.after": {
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    "host-boot-id.before": {
+      "bytes": 37,
+      "sha256": "0fb6cae3ee2863b9fd62581aa3cd9a8093cce66417c0a0c2dcf3fbffe7e44679"
+    },
+    "memory.tail.bin": {
+      "bytes": 4096,
+      "sha256": "b8997cf2785266eb5ef6b73f7951dfe6b5df2f70cb75c612e251a70e5cb762d1"
+    },
+    "observation.json": {
+      "bytes": 24271,
+      "sha256": "bfc222aecebd33f036fe6a272df0352027b6f4059f154fa7a66415c463706b61"
+    },
+    "runner-pid.after": {
+      "bytes": 6,
+      "sha256": "bc559e1de8e6a79f368b199625ec47e41a9cb8bb96b1c026e1f5735eab2654ae"
+    },
+    "runner-pid.before": {
+      "bytes": 6,
+      "sha256": "bc559e1de8e6a79f368b199625ec47e41a9cb8bb96b1c026e1f5735eab2654ae"
+    },
+    "runner-start.stat.after": {
+      "bytes": 257,
+      "sha256": "83992a3f8761066938f2958c0e867f87af1e4436c97a03b4642b38c6a03a6fa8"
+    },
+    "runner-start.stat.before": {
+      "bytes": 257,
+      "sha256": "83992a3f8761066938f2958c0e867f87af1e4436c97a03b4642b38c6a03a6fa8"
+    },
+    "runner.tail.bin": {
+      "bytes": 24576,
+      "sha256": "66fe6e48a76c6f2e87b75499168d9c66072292b335d684889e6322e7c5d13941"
+    },
+    "serial.tail.bin": {
+      "bytes": 26017,
+      "sha256": "a4104a7cadcee0d7d0740d9e3941d22151a7687a796c20996441c5580c568778"
+    },
+    "start.utc.after": {
+      "bytes": 21,
+      "sha256": "e35a48777faf1606b3d02407268a44f90761d94f77432ac4e75e79fb2f67bba6"
+    },
+    "start.utc.before": {
+      "bytes": 21,
+      "sha256": "e35a48777faf1606b3d02407268a44f90761d94f77432ac4e75e79fb2f67bba6"
+    }
+  },
+  "source_unchanged": true,
+  "observation_utc": "2026-12-19T00:50:43.453587+00:00",
+  "runner_pid": 31202,
+  "runner_starttime": 8978916,
+  "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+  "runtime_sha256": "4c65312c115d0bdb65d4b6386d306d445dd9a66af54786e7682488037737476d",
+  "last_progress": {
+    "retired": 2226972931,
+    "calls": 278925,
+    "rip": "000072f8b6d3a437"
+  },
+  "observed_init_stdout": "Loading, please wait...",
+  "guest_userspace_init_body": true,
+  "systemd_rootfs_kde_claimed": false,
+  "capture_signal_sent": false
+}

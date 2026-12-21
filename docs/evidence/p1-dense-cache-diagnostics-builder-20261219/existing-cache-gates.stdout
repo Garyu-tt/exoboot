@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "passed": 19,
+  "results": [
+    "actual-parser-default-explicit-choices-and-refusals",
+    "existing-profiles-exact-identity-and-no-density-gate",
+    "dense-complete-disjoint-8MiB-identity",
+    "experimental-fresh-four-plus-eight-native-controls-and-library-profile",
+    "conservative-fresh-four-plus-eight-native-controls-and-library-profile",
+    "no-qualification-or-directory-reuse",
+    "missing-native-refused",
+    "duplicate-native-refused",
+    "substring-native-refused",
+    "missing-all-slots-refused",
+    "duplicate-all-slots-refused",
+    "overflow-was-cached-refused",
+    "wrong-slot-count-refused",
+    "overflow-over-limit-refused",
+    "wrong-layout-marker-refused",
+    "build-native-cache-density-identity-failure-propagates",
+    "build-native-cache-density-failure-propagates",
+    "build-native-cache-density-dense-bounds-failure-propagates",
+    "native-cache-density-dense-bounds-failure-propagates"
+  ],
+  "builder_sha256": "0aa0bed1bb8bc1200240575b2f2ad404f95d1a6caa436b27de83e0fedfb6813f",
+  "scope": "Real parser/helper contract; recorded make/QEMU only, optional actual host C layout compile.",
+  "host_geometry_compile": false,
+  "runtime_build_performed": false,
+  "guest_or_physical_execution": false
+}

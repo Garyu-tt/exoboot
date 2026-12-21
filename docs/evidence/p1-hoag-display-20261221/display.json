@@ -1,0 +1,13 @@
+{
+  "schema": "hoag-native-output-v1",
+  "native_width": 1280,
+  "native_height": 720,
+  "previous_clockwise": 90,
+  "relative_clockwise": 270,
+  "rotation_clockwise": 0,
+  "guest_width": 1280,
+  "guest_height": 720,
+  "option": "--gpu-output=1280x720:0",
+  "stock_argv_bytes": 1039,
+  "stock_argv_sha256": "bed99817b57ff69f6c0f9a1b9aa503a522b2f37bd3dcc59dca11da3f7d0dae28"
+}

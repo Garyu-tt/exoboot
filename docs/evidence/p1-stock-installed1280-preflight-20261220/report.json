@@ -1,0 +1,86 @@
+{
+  "scope": "historical sensitivity only",
+  "launch_authorized": false,
+  "physical_bound_proved": false,
+  "post_G06_free_kib": null,
+  "historical_general_free_kib": {
+    "S35_final": 2172100,
+    "S35_end_before_G01": 2167700,
+    "G02_final": 2051088,
+    "G03_final": 2045792,
+    "G04_final": 2033096,
+    "G04_after_exit": 2027988,
+    "G05_refused": 2023256,
+    "G06_final": 2022556
+  },
+  "net_decline_since_S35_final_kib": 149544,
+  "credit_old_artifacts_or_cache_or_cma_kib": 0,
+  "policy_mib": {
+    "guest": 1280,
+    "backend": 8,
+    "host": 128,
+    "capture": 8,
+    "evidence": 16,
+    "mapping_margin": 16,
+    "new_cow": 128,
+    "startup": 280,
+    "steady": 24,
+    "gpu_shadows": 256,
+    "transfer": 32
+  },
+  "cow_geometry": {
+    "base_page_bytes": 682307584,
+    "chunks": 49152,
+    "cow_cap": 134217728,
+    "map_wire": 200704,
+    "data_offset": 405504,
+    "slots": 2041,
+    "cow_file_bytes": 134164480,
+    "header_and_first_snapshot_pages": 204800
+  },
+  "G06_selected_page_rounded_kib": 1308,
+  "scenarios": {
+    "historical_before_G06_execution": {
+      "prestage_required_kib": 1941504,
+      "poststage_required_kib": 1908736,
+      "prestage_margin_kib": 81052,
+      "poststage_margin_kib": 113820
+    },
+    "selected_G06_files_only": {
+      "prestage_required_kib": 1942812,
+      "poststage_required_kib": 1910044,
+      "prestage_margin_kib": 79744,
+      "poststage_margin_kib": 112512
+    },
+    "assumed_G06_24MiB": {
+      "prestage_required_kib": 1966080,
+      "poststage_required_kib": 1933312,
+      "prestage_margin_kib": 56476,
+      "poststage_margin_kib": 89244
+    },
+    "assumed_G06_24MiB_plus_initrd_copy": {
+      "prestage_required_kib": 2003964,
+      "poststage_required_kib": 1971196,
+      "prestage_margin_kib": 18592,
+      "poststage_margin_kib": 51360
+    },
+    "assumed_G06_24MiB_plus_both_boot_copies": {
+      "prestage_required_kib": 2018740,
+      "poststage_required_kib": 1985972,
+      "prestage_margin_kib": 3816,
+      "poststage_margin_kib": 36584
+    },
+    "additional_compressed_base": {
+      "prestage_required_kib": 2607820,
+      "poststage_required_kib": 2575052,
+      "prestage_margin_kib": -585264,
+      "poststage_margin_kib": -552496
+    },
+    "additional_full_sg_and_command": {
+      "prestage_required_kib": 2205776,
+      "poststage_required_kib": 2173008,
+      "prestage_margin_kib": -183220,
+      "poststage_margin_kib": -150452
+    }
+  }
+}

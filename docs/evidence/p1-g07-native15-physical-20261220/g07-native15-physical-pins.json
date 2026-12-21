@@ -1,0 +1,81 @@
+{
+  "schema": "g07-native15-pins-v1",
+  "source": "4e985fba8565c2a4dc59bc5fed15eabe93185793",
+  "tree": "839af90ffbcf328c72bf5f238849e2574e1dc863",
+  "builder": "b594cfb14e521227debcc96c226199a3a5ab37c4",
+  "libraries_unchanged": true,
+  "runtime": {
+    "bytes": 668464,
+    "sha256": "507489d03991c78d26452307e45125c7698c2d9495db49ffce10e453e20383f9"
+  },
+  "controls": [
+    {
+      "name": "x64-sse-scalar-moves",
+      "run": "movd-01",
+      "binary": {
+        "bytes": 1129776,
+        "sha256": "f57d80b33cafeda73648602fabfcb12ce2ac83c1f4ecf7968df5297caa6f4162"
+      },
+      "stdout": {
+        "bytes": 99,
+        "sha256": "d5328b40edbd6c641972e38cec9059c7e0f21cce025ea2590c6f5d2bee01b3bb"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    },
+    {
+      "name": "x64-system-stack",
+      "run": "tls-call-01",
+      "binary": {
+        "bytes": 1062488,
+        "sha256": "393bac154a2924a9d8448a9e0f7071dd5a84a8e8b662252405f6d006f06cf050"
+      },
+      "stdout": {
+        "bytes": 171,
+        "sha256": "5554cf0fb6ab0ce1cd9ab7b5994ab251a1b9e61a3c7b329c9a5453472df4827b"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    },
+    {
+      "name": "x64-sse-half-store",
+      "run": "half-store-01",
+      "binary": {
+        "bytes": 1129456,
+        "sha256": "a48cd0c86cfd0ebe0d287765899ea2b2c4ff697330f1260603d13b4384602d1a"
+      },
+      "stdout": {
+        "bytes": 91,
+        "sha256": "98b36d17d8948ade12050ddfd49dbcc284734a67bab1851800b2521879976bf0"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    },
+    {
+      "name": "x64-sse-movups",
+      "run": "movups-01",
+      "binary": {
+        "bytes": 1129576,
+        "sha256": "a61da6736edf446267436c03ac59e4d5688fc6c7325827346786b0f07defc773"
+      },
+      "stdout": {
+        "bytes": 73,
+        "sha256": "53ed86a62c9c271f495322bc42c0a3f2aab5dd620ce00046a06d196356d5bee8"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    }
+  ]
+}

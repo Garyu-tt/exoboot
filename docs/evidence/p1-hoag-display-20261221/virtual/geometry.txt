@@ -1,0 +1,17 @@
+presenter_sha256=cd93b3c72289e71384d57f573ba1a045dd3d71a5d80859851edd53d88ebd33fc
+gcc
+PASS rejected returned 1280x720 surface
+PASS mode=wide viewport=720x1280 view=1280x720 Y=0,1 crop=0,1 edges=2000 mapped=3686400 cursor=163840 inverse=921600 linear_columns=1280 nearest_columns=720
+PASS mode=wide-y viewport=720x1280 view=1280x720 Y=0,1 crop=0,1 edges=2000 mapped=3686400 cursor=163840 inverse=921600 linear_columns=1280 nearest_columns=720
+clang
+PASS rejected returned 1280x720 surface
+PASS mode=wide viewport=720x1280 view=1280x720 Y=0,1 crop=0,1 edges=2000 mapped=3686400 cursor=163840 inverse=921600 linear_columns=1280 nearest_columns=720
+PASS mode=wide-y viewport=720x1280 view=1280x720 Y=0,1 crop=0,1 edges=2000 mapped=3686400 cursor=163840 inverse=921600 linear_columns=1280 nearest_columns=720
+gcc -fsanitize=undefined -fno-sanitize-recover=all
+PASS rejected returned 1280x720 surface
+PASS mode=wide viewport=720x1280 view=1280x720 Y=0,1 crop=0,1 edges=2000 mapped=3686400 cursor=163840 inverse=921600 linear_columns=1280 nearest_columns=720
+PASS mode=wide-y viewport=720x1280 view=1280x720 Y=0,1 crop=0,1 edges=2000 mapped=3686400 cursor=163840 inverse=921600 linear_columns=1280 nearest_columns=720
+aarch64-linux-gnu-gcc -static qemu-aarch64 -cpu cortex-a57
+PASS rejected returned 1280x720 surface
+PASS mode=wide viewport=720x1280 view=1280x720 Y=0,1 crop=0,1 edges=2000 mapped=3686400 cursor=163840 inverse=921600 linear_columns=1280 nearest_columns=720
+PASS mode=wide-y viewport=720x1280 view=1280x720 Y=0,1 crop=0,1 edges=2000 mapped=3686400 cursor=163840 inverse=921600 linear_columns=1280 nearest_columns=720

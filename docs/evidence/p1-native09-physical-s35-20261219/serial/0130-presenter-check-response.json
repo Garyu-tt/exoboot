@@ -1,0 +1,8 @@
+{
+  "utc": "2026-12-19T13:36:18.107472+00:00",
+  "phase": "connected",
+  "last": "0130-presenter-archive-check.txt",
+  "offset": 204774,
+  "next": 205897,
+  "text": "B=/p0/busybox; P=/run/p0/p1-a6a743\r\nHOST-ARM64-p0# printf 'PRESENTER_ARCHIVE0130_BEGIN\\n'\r\nPRESENTER_ARCHIVE0130_BEGIN\r\nHOST-ARM64-p0# $B stat -c '%n %s %b %d:%i:%h:%u:%a' \"$P/native-presenter-physica\r\r\nl-01.tar\" \"$P/native-presenter-physical-02.tgz\"\r\n/run/p0/p1-a6a743/native-presenter-physical-01.tar 59035648 115312 1:16648:1:0:644\r\n/run/p0/p1-a6a743/native-presenter-physical-02.tgz 165202 328 1:15073:1:0:644\r\nHOST-ARM64-p0# $B sha256sum \"$P/native-presenter-physical-01.tar\" \"$P/native-pre\r\r\nsenter-physical-02.tgz\"\r\n1dec55f5b200bbc4ffa889d511f8eca857cae3f2035428b12e539af5b81c2add  /run/p0/p1-a6a743/native-presenter-physical-01.tar\r\n213cf25821d1bc02de933f999b84786bbcb798b04abcd25974f60dfac36f064f  /run/p0/p1-a6a743/native-presenter-physical-02.tgz\r\nHOST-ARM64-p0# $B gzip -t \"$P/native-presenter-physical-02.tgz\"; printf 'GZIP_ST\r\r\nATUS=%s\\n' \"$?\"\r\nGZIP_STATUS=0\r\nHOST-ARM64-p0# $B gzip -dc \"$P/native-presenter-physical-02.tgz\" | $B sha256sum\r\n1dec55f5b200bbc4ffa889d511f8eca857cae3f2035428b12e539af5b81c2add  -\r\nHOST-ARM64-p0# printf 'PRESENTER_ARCHIVE0130_END\\n'\r\nPRESENTER_ARCHIVE0130_END\r\nHOST-ARM64-p0# \u001b[6n"
+}

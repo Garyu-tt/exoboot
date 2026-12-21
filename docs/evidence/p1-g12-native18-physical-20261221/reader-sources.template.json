@@ -1,0 +1,21 @@
+{
+  "schema": "g12-offline-sources-v1",
+  "observer_sha256": null,
+  "launcher_sha256": null,
+  "argv_nul_sha256": "e934119d1462ff0e4f7a541caae6317910136855302267ab070fb413770d3264",
+  "sources": {
+    "bind_g12_reader.py": "34516bf8b8fb08186905451be1c552dc9b62119ffdb9600e74df3986907fddee",
+    "check_collection.py": "53f1570d5053fb7faab1103bdf8f68c3505c218321d0460897ce081d0b35ecae",
+    "collect_g12_capture.py": "abe4b83ac64b18064cdfb2ef8fc8ee2b86c32e8556478d4f681904d827317d7d",
+    "g12_binding.py": "c6fc4f8fbd41168bfdbbfe4454e9d07e1d9d003705f1367f4d87f0c03dc5ddf5",
+    "g12_templates.py": "c9ac871146e20ac55776c6573dc43d544c7229d734f041ffcd32e8911ba66a60",
+    "g12_timeline_02.py": "d055e0c5d2eb77a021b1c2b6e097ea56e4baf7c8149b3483fe45025ad516d173",
+    "verify_g12_client_interval.py": "ed77613929a94e9d2146ad24b29a4d4f3ad316dc6132324697cf1bab5b2836b6",
+    "verify_g12_prefix.py": "b6dc2528f345f2e19a81315d2177067c2cecb2b39c47b44e6ae222fc102e8a0d",
+    "verify_g12_readiness.py": "9539086f28ddaf22212806d9b88e0b6770a228a6d6ba424ca0a17f138c7f84bc",
+    "verify_g12_setup.py": "b1aaec329ad97c1e805734483f699c8da34b2168c312b3e244184a6262957fe4",
+    "verify_g12_xorg.py": "523e3b89b20fd0ae4e8361749f6cc35aa184c143212c06673cfd81e077a69619",
+    "verify_physical_g12.py": "dcf1a8d5d4a1e1c07179b0aeb88c7348ec639d0073edcc59430172cddea3e2e1"
+  },
+  "native18_sha256": null
+}

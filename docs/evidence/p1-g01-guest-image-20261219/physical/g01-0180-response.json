@@ -1,0 +1,8 @@
+{
+  "utc": "2026-12-19T17:34:46.452129+00:00",
+  "phase": "connected",
+  "last": "0180-g01-shell-start-once.txt",
+  "offset": 306919,
+  "next": 307296,
+  "text": "/p0/busybox sh /run/p0/p1-stock-gpu-g01-01/guest-shell-01/g01-she\r\r\nll-send-once.sh start 57146 97e7bffca392ee968faacfa4eab20b8210f0cf78073205cf0e00\r\r\n914289ff7537 154480 ROOT_OBSERVED_EMPTY_EXCLUSIVE_CAPTURE_PRESERVED\r\nG01_SHELL_INPUT stage=start result=delivered_owner_stable writer_status=0 record=/run/p0/p1-stock-gpu-g01-01/sample-g01/shell-start-once\r\nHOST-ARM64-p0# \u001b[6n"
+}

@@ -1,0 +1,28 @@
+{
+  "source_audit_sha256": "da3b7a485d6b806beda19d45c6b26c6e9b7a6996ce1a08b3463dbf9319c8b94b",
+  "pins": {
+    "SOURCE": "64c5419c45cda6601aad7460e52143e2310769e9",
+    "SOURCE_TREE": "169831b05a446f8bc4dcda310fd5ccf5e60d9c95",
+    "BUILDER_COMMIT": "4ba150e7b3da98887d35a48ec4001db51fb67ab7",
+    "BUILDER_SHA": "64b8876d84d3ab8ef5d1874b968d668c019ac9c36a85d25511fdc3b2d4f55058",
+    "PF_BYTES": "992376",
+    "PF_SHA": "9628fa0b1e164387c7464ab43e25a31f8e623c3481e9cc51b21f2a131cfa6a9a",
+    "GP_BYTES": "992648",
+    "GP_SHA": "4e7070cafa151e2e8fb5be40dbac6efb2df5a0a5c8845d1d66bd117d4d43d869",
+    "MOVS_BYTES": "1129552",
+    "MOVS_SHA": "65c50f43f3f7ab239ba82a6f328d18b0eacf05f9ae93634c332facd678e1d2b1",
+    "DENSE_BYTES": "926288",
+    "DENSE_SHA": "65529293cb445dd23ecf2c7e7feec92405cceca0d1552c4dfc210ea7fa087618",
+    "PRIVILEGED_GP_BYTES": "992920",
+    "PRIVILEGED_GP_SHA": "81f3eb2d36de29dd48a1756e43d3043156b493540664fc6ad5f48f1a7516970f",
+    "DIVIDE_FAULT_BYTES": "992912",
+    "DIVIDE_FAULT_SHA": "c73817fc0adea65f73bd059b6943ffd2294aec1d7aa00b63d199068644d07e26",
+    "USER_IO_BYTES": "993544",
+    "USER_IO_SHA": "4e9b26cdaeb4311a6eaffeb9ed9937fbf208be672217ef8f800e0666dbbc307f"
+  },
+  "pin_only": true,
+  "before_script_sha256": "6ace65d09f6bd2f4cd7f9fbf8f03a01a8b36f0774d9cc5cc3355e375cf068a3d",
+  "script_sha256": "8ceeb7adb410fb190f6cc3e8b903806a2a01a6b992550e3d609e6354175be4f0",
+  "script_bytes": 14264,
+  "physical_execution": false
+}

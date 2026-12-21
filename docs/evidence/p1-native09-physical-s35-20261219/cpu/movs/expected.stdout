@@ -1,0 +1,2 @@
+MOVS page semantics: mode=0 checkpoints=1082 native=0 digest=ab80888ce08fb07c PASS
+MOVS page semantics: mode=1 checkpoints=1082 native=0 digest=ab80888ce08fb07c PASS

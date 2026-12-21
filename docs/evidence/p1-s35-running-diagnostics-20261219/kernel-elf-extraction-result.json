@@ -1,0 +1,10 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"code\": 0,\n  \"stdout\": \"{\\\"code\\\": 0, \\\"stdout\\\": \\\"{\\\\\\\"verified\\\\\\\": true, \\\\\\\"utc\\\\\\\": \\\\\\\"2026-12-19T14:07:29.811343+00:00\\\\\\\", \\\\\\\"input_path\\\\\\\": \\\\\\\"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s35-elf-attribution-2645-02/artifacts/vmlinuz-6.8.0-151-generic\\\\\\\", \\\\\\\"input_sha256\\\\\\\": \\\\\\\"fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be\\\\\\\", \\\\\\\"payload_offset\\\\\\\": 21196, \\\\\\\"payload_sha256\\\\\\\": \\\\\\\"2796fd00258cb50d4c5c29dcec6d74f5a856fa76e81be9bbfef51d182e3fc350\\\\\\\", \\\\\\\"frame_bytes\\\\\\\": 14891023, \\\\\\\"elf_path\\\\\\\": \\\\\\\"/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s35-kernel-elf-2645-01/vmlinux.original.elf\\\\\\\", \\\\\\\"elf_bytes\\\\\\\": 66692624, \\\\\\\"elf_sha256\\\\\\\": \\\\\\\"f883f62f6ac4bc06f4e295f74f16fccf10eece84c249aee772b4297a70ddf390\\\\\\\", \\\\\\\"guest_executed\\\\\\\": false, \\\\\\\"guest_source_modified\\\\\\\": false}\\\\n\\\", \\\"stderr\\\": \\\"\\\"}\\r\\n\",\n  \"stderr\": \"\"\n}"
+    }
+  ],
+  "structuredContent": null,
+  "isError": false
+}

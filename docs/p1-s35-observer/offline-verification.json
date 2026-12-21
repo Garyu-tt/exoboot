@@ -1,0 +1,72 @@
+{
+  "schema": "p1-s35-observer-offline-verification-v1",
+  "command": [
+    "python3",
+    "-B",
+    "tests/s35_http_observer.py"
+  ],
+  "exit": 0,
+  "stdout": "",
+  "stderr": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.029s\n\nOK\n",
+  "unresolved_cli": [
+    {
+      "mode": "once",
+      "exit": 2,
+      "output_created": false,
+      "stdout": {
+        "validated": false,
+        "error": "ValueError: unresolved or invalid runner_pid"
+      },
+      "stderr": ""
+    },
+    {
+      "mode": "start",
+      "exit": 2,
+      "output_created": false,
+      "stdout": {
+        "validated": false,
+        "error": "ValueError: unresolved or invalid runner_pid"
+      },
+      "stderr": ""
+    },
+    {
+      "mode": "_run",
+      "exit": 2,
+      "output_created": false,
+      "stdout": {
+        "validated": false,
+        "error": "ValueError: unresolved or invalid runner_pid"
+      },
+      "stderr": ""
+    }
+  ],
+  "files": {
+    "tools/p1/observe_s35_http.py": {
+      "bytes": 7982,
+      "sha256": "d944318c069d20c5b05046172b53a20b28c68c7e99a55d3dbcbe3a6fd8f091cd"
+    },
+    "tools/p1/observe_s34_http.py": {
+      "bytes": 13482,
+      "sha256": "3b650637d067dd8368decd64138cc674b8adfdf6eff653cb0a4d0cca5424d6b6"
+    },
+    "tools/p1/s34_observation_loop.py": {
+      "bytes": 6346,
+      "sha256": "56c915c3a0e80d0025f5b5dd1ef992c18d548a4eb29dba190b730d78049a3c28"
+    },
+    "tests/s35_http_observer.py": {
+      "bytes": 4714,
+      "sha256": "7e1562d14cbe9dfe2ca93970de14f8a54f90a163ccc73a9180fcfe44fb3b289d"
+    }
+  },
+  "network_used": false,
+  "remote_used": false,
+  "physical_execution": false,
+  "detached_execution": false,
+  "scope": "Five focused in-memory tests and three unresolved CLI refusals; no live HTTP or detached WSL start.",
+  "independent_review": {
+    "agent": "/root/recover_native09_build",
+    "result": "PASS",
+    "wrapper_sha256": "d944318c069d20c5b05046172b53a20b28c68c7e99a55d3dbcbe3a6fd8f091cd",
+    "scope": "Read-only source review of final wrapper: identity, owned config binding, copied module pins, detached lifecycle, error path and absence of guest controls. No tests, remote or live HTTP performed by reviewer."
+  }
+}

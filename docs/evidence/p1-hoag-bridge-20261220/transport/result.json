@@ -1,0 +1,28 @@
+{
+  "scope": "static-public-source-and-profile-check",
+  "source": "c84b347c01184a3dbbba8d80ca5927938fd53df8",
+  "source_files": 28,
+  "source_digest": "d58a341affe03de574109ac4c0428821c2b2660c3ddca0cf53e0174cf3f9553b",
+  "mmio_register_window_bytes": 512,
+  "g09_diagnostic": {
+    "argv_sha256": "bac97dca6cb8c794d19de614dfc645162689d93c29bb37a74ef52d188b313d93",
+    "argv_bytes": 773,
+    "mmio_cmdline": [
+      "512@0xf0000000:5",
+      "512@0xf0003000:9"
+    ],
+    "binary": "9ebe719a70107be986e2eee91edf9c30c4ab38beaea1dabac0bc8c7b0b903a41"
+  },
+  "s36_proposed": {
+    "argv_sha256": "fdbb834aa9efd8de741ffcfb0e60666f1116df6a17f2857148ea6fd03f0a8814",
+    "argv_bytes": 1040,
+    "mmio_cmdline": [
+      "512@0xf0000000:5",
+      "512@0xf0003000:9",
+      "4K@0xf0004000:10",
+      "4K@0xf0005000:11"
+    ],
+    "binary": "1c6348d5547b4b0415cd146e0f88a628af53f9f1fa90b9b27fbf9a10a2589618",
+    "issued": false
+  }
+}

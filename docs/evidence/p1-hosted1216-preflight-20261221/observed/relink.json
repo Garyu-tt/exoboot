@@ -1,0 +1,25 @@
+{
+  "compiler_sha256": "50d0961827e521a7c06d7794d4b15282559a117d365a149aaca5726917ab1603",
+  "commands": [
+    {
+      "name": "nvgldemo_main.o",
+      "argc": 28,
+      "argv_nul_sha256": "91b0430a27a85c666fe693ee06aa2fd244daaeb209148e633e557d5d8fbbc4c2",
+      "expected_sha256": "85a1239676b1916480035f03446a5beaebfbdc3950b036f6e4628c951e41dbb9"
+    },
+    {
+      "name": "nvgldemo_win_egldevice.o",
+      "argc": 30,
+      "argv_nul_sha256": "53cde00e83b5d24bef38b164b78d34dc0dd1f244d668c7bd50a381f8b5478521",
+      "expected_sha256": "a4698e5109a641429a4809060a11a7f566de6dbc776c4f9f033128c8487f2852"
+    },
+    {
+      "name": "linux_direct16",
+      "argc": 132,
+      "argv_nul_sha256": "5a97141dd2fae889512f2d8105e9f281916a03aad4bb769ecacaa2520daf2740",
+      "expected_sha256": "d225007d927b359b80cabb928cc166e16bfd2a5f1fa36740f4edf3e56e03036d"
+    }
+  ],
+  "guest_execution": false,
+  "whole_package_reproduced": false
+}

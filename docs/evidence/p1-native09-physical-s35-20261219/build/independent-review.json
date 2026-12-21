@@ -1,0 +1,66 @@
+{
+  "verdict": "PASS_RECORDS_READY_FOR_GUARDED_PHYSICAL_CPU_QUALIFICATION",
+  "source_pair": {
+    "skrillex_commit": "df4adc4b074d9fbe96ec29cff298e11bec175c58",
+    "skrillex_tree": "c96942e46fef49eeeed87a64275fe843457df393",
+    "builder_commit": "e9e456beee1d167c19909f8da9726dae9f64bbc1",
+    "builder_tree": "a9949e03b333b7437e86527e5e508ffd2e97d098",
+    "builder_sha256": "a60fc1559eab7ac4c9f4c74074bb2ba12a14a38bdb6f03400dbd4ff96cc37630"
+  },
+  "build_completed_utc": "2026-12-19T13:11:58Z",
+  "independent_checks": 1480,
+  "command_count": 136,
+  "raw_stream_hashes": 272,
+  "expected_nonzero_controls": 31,
+  "record_members_verified": 312,
+  "artifact_audit_sha256": "fcaa70312e55b69e3c57b71c7fea55cc59b32193f5908fcb48a59d8d59b3810c",
+  "records_archive_sha256": "cc827f7e05ce1ec9f64b6d899f27822be3f0700fc910306eaf9d8b22ad2a65e5",
+  "runtime_sha256": "fb8a4596ec982a44f02a414ac8a626ac1b82ce351cbeb80284e4d49d4681306b",
+  "runtime_bytes": 602544,
+  "package_sha256": "278c65edcb655ac17908334469bb48de0625dbfa62116edc37cc10dce8516093",
+  "package_bytes": 7488079,
+  "manifest_sha256": "a615eb14384ad9b7face6bab530c71b162cd7ecb8d73121952c82be7dc684900",
+  "sums_sha256": "016f220abd48b3f026d11079b8fe3791c7ed098532052d7ace81523dc487e0e1",
+  "transfer_allocation": 21536768,
+  "controls": {
+    "pf-continuation": {
+      "bytes": 992376,
+      "sha256": "bfea35235d9708160afea4bf848c9fac016f6cf97baaa2158cc21b4cb55d1cd1"
+    },
+    "user-general-protection": {
+      "bytes": 992648,
+      "sha256": "2b2b1e7e4b628be67b0321f125aa660d02799f76af341bc4d899f0547cbe6b99"
+    },
+    "privileged-general-protection": {
+      "bytes": 992920,
+      "sha256": "ce3f1a7cae9589bfeb711a54faa9f105b78eadabf6e968c88ad01ea7b18752b9"
+    },
+    "user-port-general-protection": {
+      "bytes": 993544,
+      "sha256": "7ca9798ccca5a9c21054e8531b8026e6b63f94923125c54b1e1889580ca4fc97"
+    },
+    "divide-fault": {
+      "bytes": 992912,
+      "sha256": "5719875e9e64480780746216506a435b41208e3a8f986115add61cace9fe1dff"
+    },
+    "lea-address": {
+      "bytes": 1264064,
+      "sha256": "91c6fefbfc2fc255bb0f9c9f52967745a71efa39668ab722e534ec25e4f93c99"
+    },
+    "rep-movs-page": {
+      "bytes": 1129552,
+      "sha256": "4b535f3cfadbd1131262cf4958095068382fdf8b5b1c35602ab5732283db9838"
+    },
+    "cache-density-dense": {
+      "bytes": 926288,
+      "sha256": "daecd65a38e4acdcdb7de659ac3e7ed409daf3a4478f0ed498a85885b21afca8"
+    }
+  },
+  "boundaries": [
+    "Full runtime archive and ELF files are not in this local records packet.",
+    "Their byte hashes/static-ELF metadata are inherited from the pinned remote audit, cross-checked against independent raw records and manifests.",
+    "Physical transfer must rehash actual payloads against these pins before execution.",
+    "No build rerun, remote call, target action, guest boot or physical success is claimed."
+  ],
+  "physical_execution": false
+}

@@ -1,0 +1,148 @@
+{
+  "schema": "p1-host-scanout-v1",
+  "origin": "synthetic",
+  "native_open": [
+    720,
+    1280
+  ],
+  "guest": [
+    1280,
+    720
+  ],
+  "presenter_rotation_cw": 90,
+  "fb0": {
+    "mode": "U:720x1280p-60",
+    "virtual_size": [
+      720,
+      1280
+    ],
+    "stride": 2880,
+    "bits_per_pixel": 32,
+    "rotate": 0
+  },
+  "fbcon_rotate": 3,
+  "reads": [
+    {
+      "device": [
+        226,
+        0
+      ],
+      "surface": [
+        720,
+        1280
+      ],
+      "layer": {
+        "device": [
+          226,
+          0
+        ],
+        "crtc": 21,
+        "plane": 23
+      },
+      "connector": {
+        "id": 20,
+        "connected": true,
+        "CRTC_ID": 21
+      },
+      "crtc": {
+        "id": 21,
+        "ACTIVE": 1,
+        "mode": [
+          1280,
+          720
+        ]
+      },
+      "plane": {
+        "id": 23,
+        "CRTC_ID": 21,
+        "FB_ID": 24,
+        "SRC_X": 0,
+        "SRC_Y": 0,
+        "SRC_W": 47185920,
+        "SRC_H": 83886080,
+        "CRTC_X": 0,
+        "CRTC_Y": 0,
+        "CRTC_W": 1280,
+        "CRTC_H": 720,
+        "rotation": 1,
+        "rotation_bits": {
+          "rotate-0": 0,
+          "rotate-90": 1,
+          "rotate-180": 2,
+          "rotate-270": 3,
+          "reflect-x": 4,
+          "reflect-y": 5
+        }
+      },
+      "framebuffer": {
+        "id": 24,
+        "size": [
+          720,
+          1280
+        ],
+        "pitch0": 3072
+      }
+    },
+    {
+      "device": [
+        226,
+        0
+      ],
+      "surface": [
+        720,
+        1280
+      ],
+      "layer": {
+        "device": [
+          226,
+          0
+        ],
+        "crtc": 21,
+        "plane": 23
+      },
+      "connector": {
+        "id": 20,
+        "connected": true,
+        "CRTC_ID": 21
+      },
+      "crtc": {
+        "id": 21,
+        "ACTIVE": 1,
+        "mode": [
+          1280,
+          720
+        ]
+      },
+      "plane": {
+        "id": 23,
+        "CRTC_ID": 21,
+        "FB_ID": 24,
+        "SRC_X": 0,
+        "SRC_Y": 0,
+        "SRC_W": 47185920,
+        "SRC_H": 83886080,
+        "CRTC_X": 0,
+        "CRTC_Y": 0,
+        "CRTC_W": 1280,
+        "CRTC_H": 720,
+        "rotation": 1,
+        "rotation_bits": {
+          "rotate-0": 0,
+          "rotate-90": 1,
+          "rotate-180": 2,
+          "rotate-270": 3,
+          "reflect-x": 4,
+          "reflect-y": 5
+        }
+      },
+      "framebuffer": {
+        "id": 24,
+        "size": [
+          720,
+          1280
+        ],
+        "pitch0": 3072
+      }
+    }
+  ]
+}

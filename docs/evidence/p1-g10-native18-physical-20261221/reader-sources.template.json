@@ -1,0 +1,21 @@
+{
+  "schema": "g10-offline-sources-v1",
+  "observer_sha256": null,
+  "launcher_sha256": null,
+  "argv_nul_sha256": "e934119d1462ff0e4f7a541caae6317910136855302267ab070fb413770d3264",
+  "sources": {
+    "bind_g10_reader.py": "d4c8b4bfc61781a56794a25a44816f6535e084c6408facc6571d4db5383ba7a6",
+    "check_collection.py": "640617f6dc3ff1b996450cd54568109682fd6d30d4471e90302eb633a0b4db39",
+    "collect_g10_capture.py": "8661d6146d7d8f7139a264dd23232733edca5bd6f77b7ab2155544d8feb10b8f",
+    "g10_binding.py": "0382aa7ee311958de64010946a6f52e6dde215089f0e74b5de1c0dcacb7bb1cc",
+    "g10_templates.py": "4f7413908703ef2868c7957cc119eed5c73586178875a74a72fb998f17aa1487",
+    "g10_timeline_02.py": "1b246ae290d3284496d3ec66e271165d2f601a3f4f594a8f790eb098777d4f38",
+    "verify_g10_client_interval.py": "3afbc17ac89190f2af04cc52b79cace37d66427e8421ec30027335a4fc9a4a58",
+    "verify_g10_prefix.py": "90c0daaa8a038c28c2f019d7df9f2668bf7003a6d9eca86c47d2cd9713a7de76",
+    "verify_g10_readiness.py": "5e842d8005f58e2d66b87c028a983de722a001d04d7c4c880b97bc32b02641f9",
+    "verify_g10_setup.py": "4b88a1a9c5bd8139127ea0275501c0d0b2bccf01d3b28cb0d80abdb3c93ba05a",
+    "verify_g10_xorg.py": "4db6ad578594180cb4165a6d9ca1160c6d15ed21dfb68b3f5edeb99526da5c58",
+    "verify_physical_g10.py": "dfeb368dc9f3338f9ff55594fd6078346ab8a15ab36366ede7136d6f4a308d23"
+  },
+  "native18_sha256": null
+}

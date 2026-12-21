@@ -1,0 +1,68 @@
+{
+  "bdk_ch": {
+    "exoboot": 365,
+    "hekate": 292,
+    "identical": 236,
+    "shared": 292
+  },
+  "bindings": 17,
+  "boards": {
+    "aula": [
+      "Nintendo Switch (OLED model)",
+      [
+        "nvidia,fric",
+        "nintendo,aula",
+        "nintendo,nx",
+        "nvidia,tegra210b01"
+      ]
+    ],
+    "hoag": [
+      "Nintendo Switch Lite",
+      [
+        "nvidia,vali",
+        "nintendo,hoag",
+        "nintendo,nx",
+        "nvidia,tegra210b01"
+      ]
+    ],
+    "icosa": [
+      "Nintendo Switch (2017)",
+      [
+        "nvidia,odin",
+        "nintendo,icosa",
+        "nintendo,nx",
+        "nvidia,tegra210"
+      ]
+    ],
+    "iowa": [
+      "Nintendo Switch (2019)",
+      [
+        "nvidia,modin",
+        "nvidia,odin",
+        "nintendo,iowa",
+        "nintendo,nx",
+        "nvidia,tegra210b01"
+      ]
+    ]
+  },
+  "enigma_r20": [
+    "Nintendo Switch Lite",
+    [
+      "nvidia,vali",
+      "nintendo,hoag",
+      "nintendo,nx",
+      "nvidia,tegra210b01",
+      "nvidia,tegra210"
+    ]
+  ],
+  "host_sha256": "d561d15a01e7426a74997d479a4cde2ea87bd9c387f7e19c43884aba51fe4a73",
+  "matched_i2c_declarations": 8,
+  "negative_controls": 11,
+  "scope": "named Linux links and pinned source declarations",
+  "sources": {
+    "dt": "cf785c4c176499b301170d79fe57b77f365b73cd",
+    "enigma": "b1a2a0b5c0d1cbe6af1a5e73ceadd3a483eb5144",
+    "exoboot": "d55e77ea49607690278cf5ed10bc3d7a241ccfd0",
+    "hekate": "9bd664520bfb9a82c49924168b3120cf83678780"
+  }
+}

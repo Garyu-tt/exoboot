@@ -1,0 +1,26 @@
+{
+  "schema": "s35-graphics-pivot-v1",
+  "source": "df4adc4b074d9fbe96ec29cff298e11bec175c58",
+  "runtime_sha256": "fb8a4596ec982a44f02a414ac8a626ac1b82ce351cbeb80284e4d49d4681306b",
+  "start_utc": "2026-12-19T13:42:15Z",
+  "end_utc": "2026-12-19T16:04:13Z",
+  "raw_status": 143,
+  "last_sampled_retired": 4561628552,
+  "last_sampled_calls": 566086,
+  "exact_final_instruction_count_known": false,
+  "terminal_runtime_stats_present": false,
+  "new_cpu_fault_observed": false,
+  "main_systemd_started": true,
+  "welcome_ubuntu": "24.04.5 LTS",
+  "guest_gpu_resource_frames": 0,
+  "presenter_clear_frames": 1,
+  "guest_frame_claimed": false,
+  "physical_panel_image_claimed": false,
+  "kde_claimed": false,
+  "full_runner_log": {
+    "bytes": 3755502,
+    "sha256": "39976ef391f32400e1d0720485400d675b7cb17c9d8eda5a51371764aca4461f"
+  },
+  "next_diagnostic": "G01 planned: same qualified native09, original Ubuntu kernel/virtio modules and existing independent diagnostic initramfs; standard tty0 + serial and fbcon=nodefer; not executed by this checkpoint",
+  "original_probe_initrd_sha256": "59db46916350196baffae6510a08729935d31a92ac48a980bfb4c41894df7550"
+}

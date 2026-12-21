@@ -1,0 +1,14 @@
+{
+  "schema": "native17-cpu-only-v1",
+  "pins_sha256": "f274b380c2fab8d9f6163d9adefe599a624c3124eae55a03ecf36b518624b9f9",
+  "source": "c84b347c01184a3dbbba8d80ca5927938fd53df8",
+  "reference_sha256": "9ebe719a70107be986e2eee91edf9c30c4ab38beaea1dabac0bc8c7b0b903a41",
+  "binary_sha256": "1c6348d5547b4b0415cd146e0f88a628af53f9f1fa90b9b27fbf9a10a2589618",
+  "manifest_sha256": "ecba8a543f2502c75a66c8ebede8b64fb4e3de60bb1c04f6407bc7d316f4a0af",
+  "qemu_sha256": "c5eef910ffe832bf1ac6ef52ea4b2fa050971e10b21027d307a50ce5f87dcd1f",
+  "runner_sha256": "6aa64e47e2455e568348179150b6b5c5b3ab94d8f781e39be32c7ade8a28324c",
+  "normalized_log_sha256": "9fd2e0d6596b853bc5f94afd928e257dabfe034ec1b66aba9424886d21ebc14e",
+  "retired": 262144,
+  "calls": 32,
+  "physical_execution": false
+}

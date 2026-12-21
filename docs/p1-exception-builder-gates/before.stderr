@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/643a1bdca0ea/exoboot-exception-gates/tests/native06_builder_gates.py", line 18, in <module>
+    assert actual_gates==expected_gates,{'missing':sorted(expected_gates-actual_gates),'unexpected':sorted(actual_gates-expected_gates)}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'missing': ['divide-fault', 'privileged-general-protection'], 'unexpected': []}

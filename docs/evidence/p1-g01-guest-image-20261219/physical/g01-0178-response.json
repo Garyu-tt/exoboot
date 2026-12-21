@@ -1,0 +1,8 @@
+{
+  "utc": "2026-12-19T17:31:33.058088+00:00",
+  "phase": "connected",
+  "last": "0178-g01-capture-links.txt",
+  "offset": 304728,
+  "next": 305655,
+  "text": "(B=/p0/busybox; D=/run/p0/p1-stock-gpu-g01-01; C=$D/sample-g01/ca\r\r\npture-01; H=$D/live-http-01; [ \"$($B cat /proc/sys/kernel/random/boot_id)\" = 6c5\r\r\ne1d11-b4f9-4e8d-8a87-6da2f8c8ebe6 ] && [ \"$($B stat -c %s \"$C/frame.ppm\")\" = 276\r\r\n4816 ] && [ \"$($B stat -c %s \"$C/frame.json\")\" = 601 ] && [ \"$($B grep -c '^nati\r\r\nve-presenter capture=complete frame=291 resource=2 producer=291 consumer=291 ' \"\r\r\n$D/sample-g01/runner.log\")\" = 1 ] || exit 2; for n in frame.ppm frame.json; do [\r\r\n ! -e \"$H/$n\" ] && [ ! -L \"$H/$n\" ] && $B ln -s \"$C/$n\" \"$H/$n\" || exit 2; $B sh\r\r\na256sum \"$C/$n\"; done; echo G01_CAPTURE_LINKS_0178_PASS)\r\n7677f26fb783deb4dac9247f684a0b6612751255e5d941892d826f23dcbe7a80  /run/p0/p1-stock-gpu-g01-01/sample-g01/capture-01/frame.ppm\r\n26dc3cffb63ef81547722b086e43e3fc53d39d739cb429d80705608f97e00ded  /run/p0/p1-stock-gpu-g01-01/sample-g01/capture-01/frame.json\r\nG01_CAPTURE_LINKS_0178_PASS\r\nHOST-ARM64-p0# \u001b[6n"
+}

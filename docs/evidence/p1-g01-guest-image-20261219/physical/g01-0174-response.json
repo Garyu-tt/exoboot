@@ -1,0 +1,8 @@
+{
+  "utc": "2026-12-19T17:28:41.756215+00:00",
+  "phase": "connected",
+  "last": "0174-g01-shell-stage.txt",
+  "offset": 298794,
+  "next": 300029,
+  "text": "(B=/p0/busybox; D=/run/p0/p1-stock-gpu-g01-01; F=$D/guest-shell-0\r\r\n1; umask 077; [ \"$($B cat /proc/sys/kernel/random/boot_id)\" = 6c5e1d11-b4f9-4e8d\r\r\n-8a87-6da2f8c8ebe6 ] && [ \"$($B sed 's/.*) //' /proc/1944/stat | $B awk '{print \r\r\n$20}')\" = 14991244 ] && $B mkdir \"$F\" && { for n in g01-shell-send-once.sh 01-st\r\r\nart.txt 02-probe.txt 03-exit.txt; do $B timeout -s TERM -k 2 15 $B wget -q -O \"$\r\r\nF/$n\" \"http://172.31.0.1:26394/g01-shell-2645-01/$n\" || exit; $B chmod 600 \"$F/$\r\r\nn\"; $B sha256sum \"$F/$n\"; $B stat -c '%s %u %a %h' \"$F/$n\"; done; $B sh -n \"$F/g\r\r\n01-shell-send-once.sh\"; }; printf 'G01_SHELL_STAGE_0174 rc=%s\\n' \"$?\")\r\nde7678d4037f17d346627cf7ae2acbdf92a9a7d084a3b3a73e634d761ff62332  /run/p0/p1-stock-gpu-g01-01/guest-shell-01/g01-shell-send-once.sh\r\n8510 0 600 1\r\nad60b39c73152fb6ce1d4283310f7c812da4bb509bb513482f14e2ecc00b31c3  /run/p0/p1-stock-gpu-g01-01/guest-shell-01/01-start.txt\r\n324 0 600 1\r\n2a32a8ae97cfeb4233b7daf0dd6c49905100965ae26f825a8ccab218f2fd446f  /run/p0/p1-stock-gpu-g01-01/guest-shell-01/02-probe.txt\r\n59 0 600 1\r\n9577a8bfed904bd55390ba203f1a233be1981b36fa945537eb3be5b2446de031  /run/p0/p1-stock-gpu-g01-01/guest-shell-01/03-exit.txt\r\n5 0 600 1\r\nG01_SHELL_STAGE_0174 rc=0\r\nHOST-ARM64-p0# \u001b[6n"
+}

@@ -1,0 +1,69 @@
+{
+  "builds": [
+    {
+      "cc": "gcc",
+      "emulator": [],
+      "options": [
+        "-O2"
+      ],
+      "output_sha256": "9d25d8e3d9726751af3609a79698d27875173ddc90855cfd929149a4a97fe300"
+    },
+    {
+      "cc": "clang",
+      "emulator": [],
+      "options": [
+        "-O1",
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all"
+      ],
+      "output_sha256": "9d25d8e3d9726751af3609a79698d27875173ddc90855cfd929149a4a97fe300"
+    },
+    {
+      "cc": "aarch64-linux-gnu-gcc",
+      "emulator": [
+        "qemu-aarch64",
+        "-cpu",
+        "cortex-a57"
+      ],
+      "options": [
+        "-O2",
+        "-static",
+        "-mcpu=cortex-a57",
+        "-mno-outline-atomics"
+      ],
+      "output_sha256": "9d25d8e3d9726751af3609a79698d27875173ddc90855cfd929149a4a97fe300"
+    }
+  ],
+  "execution": "synthetic-only",
+  "exoboot": "d55e77ea49607690278cf5ed10bc3d7a241ccfd0",
+  "g08_closure_sha256": "eebd5b6c9db4eeba084c35efc8082ebbe54bc20a27f7de98e08b42230aadb9bb",
+  "measurements": {
+    "blob_opcodes": 4608,
+    "context_init_4": 4613,
+    "host_visible_shm": false,
+    "id4_only_init": false,
+    "id4_zero_max_init": false,
+    "indexed_fence": 4613,
+    "legacy": {
+      "capsets": 2,
+      "denied": 10,
+      "id4_reads": 0,
+      "legacy_submits": 1
+    },
+    "rejected_feature_masks": [
+      8,
+      16,
+      24
+    ],
+    "sentinel": {
+      "capsets": 3,
+      "denied": 9,
+      "id4_reads": 1,
+      "legacy_submits": 1
+    }
+  },
+  "previous_builder": "b594cfb14e521227debcc96c226199a3a5ab37c4",
+  "probe_sha256": "2542dfb5acce989b52fcebfcfa0dab2417f89cf5820531c24f02bb6722e50ca3",
+  "same_selected_files_as": "19768100914f53e569cf37faef57a68dd1af2186",
+  "skrillex": "c84b347c01184a3dbbba8d80ca5927938fd53df8"
+}

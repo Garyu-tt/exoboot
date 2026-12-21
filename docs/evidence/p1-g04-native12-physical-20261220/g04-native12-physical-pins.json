@@ -1,0 +1,47 @@
+{
+  "schema": "g04-native12-pins-v1",
+  "source": "b07c558d088ac2936671c63c0e446a9848264996",
+  "tree": "124d4b2ffa04a6477a35fb72b3f13507f143be2a",
+  "builder": "c7ca0feda86b6cb86e9f4724618ed055da66d092",
+  "libraries_unchanged": true,
+  "runtime": {
+    "bytes": 668080,
+    "sha256": "25eb13ebdb1fb9d1b8c5edf0354fa2d91f90280a6c13e079b2e5b877ec9e8353"
+  },
+  "controls": [
+    {
+      "name": "x64-sse-scalar-moves",
+      "run": "movd-01",
+      "binary": {
+        "bytes": 1129776,
+        "sha256": "ce61c46b4e3dfafa1413d788eb11fc2e7de43beb0a9cf9f5bcbde036a6abfed6"
+      },
+      "stdout": {
+        "bytes": 99,
+        "sha256": "d5328b40edbd6c641972e38cec9059c7e0f21cce025ea2590c6f5d2bee01b3bb"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    },
+    {
+      "name": "x64-system-stack",
+      "run": "tls-call-01",
+      "binary": {
+        "bytes": 1062488,
+        "sha256": "cfe3c922bdd21c3dbbae68ee02d86966fa6fbabf49d213811b0e1fd7f367f092"
+      },
+      "stdout": {
+        "bytes": 171,
+        "sha256": "5554cf0fb6ab0ce1cd9ab7b5994ab251a1b9e61a3c7b329c9a5453472df4827b"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    }
+  ]
+}

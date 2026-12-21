@@ -1,0 +1,743 @@
+{
+  "records": {
+    "QEMU03_before_input": {
+      "bytes": 40638,
+      "comparison": {
+        "exact_command": null,
+        "expected_mmio": [],
+        "missing_mmio": [],
+        "reference": null,
+        "registered_mmio": [
+          "other",
+          "other",
+          "other",
+          "other"
+        ]
+      },
+      "complete_lines": 536,
+      "cow_proven": false,
+      "deviations": {
+        "command_differs_from_s35_family": 69
+      },
+      "guest_3d_proven": false,
+      "input_driver_link_proven": false,
+      "input_free_proven": false,
+      "live_device_proven": false,
+      "observed": {
+        "arch_x86_64": {
+          "count": 1,
+          "first": 328
+        },
+        "autofs4_message": {
+          "count": 1,
+          "first": 325
+        },
+        "coldplug_trigger_finished": {
+          "count": 1,
+          "first": 438
+        },
+        "coldplug_trigger_start_notice": {
+          "count": 2,
+          "first": 414
+        },
+        "drm_modprobe_finished": {
+          "count": 1,
+          "first": 425
+        },
+        "graphical_target": {
+          "count": 1,
+          "first": 511
+        },
+        "graphical_target_queued": {
+          "count": 1,
+          "first": 335
+        },
+        "hostname_message": {
+          "count": 1,
+          "first": 332
+        },
+        "init_bottom_done": {
+          "count": 1,
+          "first": 324
+        },
+        "kernel_command": {
+          "count": 1,
+          "first": 69
+        },
+        "linux_6_8_151": {
+          "count": 1,
+          "first": 5
+        },
+        "logind_started": {
+          "count": 1,
+          "first": 503
+        },
+        "main_systemd_255": {
+          "count": 1,
+          "first": 326
+        },
+        "modules_load_finished": {
+          "count": 1,
+          "first": 430
+        },
+        "multi_user_target": {
+          "count": 1,
+          "first": 504
+        },
+        "root_ro": {
+          "count": 1,
+          "first": 321
+        },
+        "root_rw": {
+          "count": 1,
+          "first": 436
+        },
+        "run_init": {
+          "count": 1,
+          "first": 313
+        },
+        "sddm_started": {
+          "count": 1,
+          "first": 507
+        },
+        "serial_getty_banner": {
+          "count": 1,
+          "first": 515
+        },
+        "transient_machine_id": {
+          "count": 1,
+          "first": 334
+        },
+        "ubuntu_24_04_5": {
+          "count": 1,
+          "first": 330
+        },
+        "udevd_started": {
+          "count": 1,
+          "first": 467
+        },
+        "vda_3g": {
+          "count": 1,
+          "first": 239
+        }
+      },
+      "ordered_core": [
+        "linux_6_8_151",
+        "kernel_command",
+        "vda_3g",
+        "run_init",
+        "root_ro",
+        "init_bottom_done",
+        "main_systemd_255",
+        "arch_x86_64",
+        "ubuntu_24_04_5"
+      ],
+      "partial_tail_bytes": 32,
+      "physical_frame_proven": false,
+      "plasma_session_proven": false,
+      "render_node_proven": false,
+      "seat_or_active_vt_proven": false,
+      "sha256": "1c64e36b5b5e39dc547f0cbf77d666633e2a319e09dcedeefca06a63ac968e9d",
+      "skipped_control_rows": 5,
+      "stock_binary_identity_proven": false,
+      "stop_line": 517,
+      "unobserved": [
+        "virtio_gpu_initialized",
+        "gpu_slot_drm",
+        "touch_slot_input",
+        "gamepad_slot_input",
+        "user_1000_manager_started",
+        "mmio_block",
+        "mmio_network",
+        "mmio_gpu",
+        "mmio_touch",
+        "mmio_gamepad"
+      ]
+    },
+    "QEMU_multi_user_prefix": {
+      "bytes": 36215,
+      "comparison": {
+        "exact_command": null,
+        "expected_mmio": [],
+        "missing_mmio": [],
+        "reference": null,
+        "registered_mmio": [
+          "other",
+          "other"
+        ]
+      },
+      "complete_lines": 471,
+      "cow_proven": false,
+      "deviations": {
+        "command_differs_from_s35_family": 60
+      },
+      "guest_3d_proven": false,
+      "input_driver_link_proven": false,
+      "input_free_proven": false,
+      "live_device_proven": false,
+      "observed": {
+        "arch_x86_64": {
+          "count": 1,
+          "first": 297
+        },
+        "autofs4_message": {
+          "count": 1,
+          "first": 294
+        },
+        "coldplug_trigger_finished": {
+          "count": 1,
+          "first": 418
+        },
+        "coldplug_trigger_start_notice": {
+          "count": 2,
+          "first": 382
+        },
+        "drm_modprobe_finished": {
+          "count": 1,
+          "first": 393
+        },
+        "hostname_message": {
+          "count": 1,
+          "first": 301
+        },
+        "init_bottom_done": {
+          "count": 1,
+          "first": 293
+        },
+        "kernel_command": {
+          "count": 1,
+          "first": 60
+        },
+        "linux_6_8_151": {
+          "count": 1,
+          "first": 5
+        },
+        "logind_started": {
+          "count": 1,
+          "first": 464
+        },
+        "main_systemd_255": {
+          "count": 1,
+          "first": 295
+        },
+        "modules_load_finished": {
+          "count": 1,
+          "first": 398
+        },
+        "multi_user_target": {
+          "count": 1,
+          "first": 468
+        },
+        "root_ro": {
+          "count": 1,
+          "first": 290
+        },
+        "root_rw": {
+          "count": 1,
+          "first": 407
+        },
+        "run_init": {
+          "count": 1,
+          "first": 282
+        },
+        "serial_getty_banner": {
+          "count": 1,
+          "first": 471
+        },
+        "transient_machine_id": {
+          "count": 1,
+          "first": 303
+        },
+        "ubuntu_24_04_5": {
+          "count": 1,
+          "first": 299
+        },
+        "udevd_started": {
+          "count": 1,
+          "first": 435
+        },
+        "vda_3g": {
+          "count": 1,
+          "first": 209
+        }
+      },
+      "ordered_core": [
+        "linux_6_8_151",
+        "kernel_command",
+        "vda_3g",
+        "run_init",
+        "root_ro",
+        "init_bottom_done",
+        "main_systemd_255",
+        "arch_x86_64",
+        "ubuntu_24_04_5"
+      ],
+      "partial_tail_bytes": 0,
+      "physical_frame_proven": false,
+      "plasma_session_proven": false,
+      "render_node_proven": false,
+      "seat_or_active_vt_proven": false,
+      "sha256": "387a99d6a6e2ee5e221ffce92ba238a2024d8b5360f7650a1ab3a74ae93229b8",
+      "skipped_control_rows": 5,
+      "stock_binary_identity_proven": false,
+      "stop_line": null,
+      "unobserved": [
+        "virtio_gpu_initialized",
+        "gpu_slot_drm",
+        "touch_slot_input",
+        "gamepad_slot_input",
+        "sddm_started",
+        "user_1000_manager_started",
+        "graphical_target",
+        "mmio_block",
+        "mmio_network",
+        "mmio_gpu",
+        "mmio_touch",
+        "mmio_gamepad"
+      ]
+    },
+    "S30_diagnostic_prefix": {
+      "bytes": 25417,
+      "comparison": {
+        "exact_command": null,
+        "expected_mmio": [],
+        "missing_mmio": [],
+        "reference": null,
+        "registered_mmio": [
+          "gpu"
+        ]
+      },
+      "complete_lines": 390,
+      "cow_proven": false,
+      "deviations": {
+        "command_differs_from_s35_family": 66
+      },
+      "guest_3d_proven": false,
+      "input_driver_link_proven": false,
+      "input_free_proven": false,
+      "live_device_proven": false,
+      "observed": {
+        "diagnostic_init": {
+          "count": 1,
+          "first": 368
+        },
+        "fbcon_deferred": {
+          "count": 1,
+          "first": 389
+        },
+        "gpu_slot_drm": {
+          "count": 1,
+          "first": 388
+        },
+        "kernel_command": {
+          "count": 1,
+          "first": 66
+        },
+        "linux_6_8_151": {
+          "count": 1,
+          "first": 4
+        },
+        "mmio_gpu": {
+          "count": 1,
+          "first": 188
+        },
+        "run_init": {
+          "count": 1,
+          "first": 367
+        },
+        "virtio_gpu_fb": {
+          "count": 1,
+          "first": 390
+        },
+        "virtio_gpu_initialized": {
+          "count": 1,
+          "first": 388
+        }
+      },
+      "ordered_core": [
+        "linux_6_8_151",
+        "kernel_command"
+      ],
+      "partial_tail_bytes": 0,
+      "physical_frame_proven": false,
+      "plasma_session_proven": false,
+      "render_node_proven": false,
+      "seat_or_active_vt_proven": false,
+      "sha256": "3e7eeb8f631295c4eb8b3b3e5552cf71af1ff0aba4b0c58dd5c990c2b1954b0c",
+      "skipped_control_rows": 5,
+      "stock_binary_identity_proven": false,
+      "stop_line": null,
+      "unobserved": [
+        "vda_3g",
+        "root_ro",
+        "init_bottom_done",
+        "main_systemd_255",
+        "arch_x86_64",
+        "ubuntu_24_04_5",
+        "root_rw",
+        "coldplug_trigger_finished",
+        "udevd_started",
+        "touch_slot_input",
+        "gamepad_slot_input",
+        "logind_started",
+        "sddm_started",
+        "user_1000_manager_started",
+        "graphical_target",
+        "mmio_block",
+        "mmio_network",
+        "mmio_touch",
+        "mmio_gamepad"
+      ]
+    },
+    "S31_panic": {
+      "bytes": 28108,
+      "comparison": {
+        "exact_command": null,
+        "expected_mmio": [],
+        "missing_mmio": [],
+        "reference": null,
+        "registered_mmio": [
+          "block",
+          "network",
+          "gpu"
+        ]
+      },
+      "complete_lines": 425,
+      "cow_proven": false,
+      "deviations": {
+        "command_differs_from_s35_family": 77,
+        "panic": 383
+      },
+      "guest_3d_proven": false,
+      "input_driver_link_proven": false,
+      "input_free_proven": false,
+      "live_device_proven": false,
+      "observed": {
+        "kernel_command": {
+          "count": 1,
+          "first": 77
+        },
+        "kernel_panic": {
+          "count": 1,
+          "first": 383
+        },
+        "linux_6_8_151": {
+          "count": 1,
+          "first": 4
+        },
+        "mmio_block": {
+          "count": 1,
+          "first": 199
+        },
+        "mmio_gpu": {
+          "count": 1,
+          "first": 202
+        },
+        "mmio_network": {
+          "count": 1,
+          "first": 201
+        },
+        "run_init": {
+          "count": 1,
+          "first": 381
+        },
+        "vda_3g": {
+          "count": 1,
+          "first": 224
+        }
+      },
+      "ordered_core": [
+        "linux_6_8_151",
+        "kernel_command",
+        "vda_3g",
+        "run_init"
+      ],
+      "partial_tail_bytes": 0,
+      "physical_frame_proven": false,
+      "plasma_session_proven": false,
+      "render_node_proven": false,
+      "seat_or_active_vt_proven": false,
+      "sha256": "ae4dae743e3eb4931537b40850532d5158edf2e5b24a87f4f5ef44a882b8bc20",
+      "skipped_control_rows": 5,
+      "stock_binary_identity_proven": false,
+      "stop_line": 383,
+      "unobserved": [
+        "root_ro",
+        "init_bottom_done",
+        "main_systemd_255",
+        "arch_x86_64",
+        "ubuntu_24_04_5",
+        "root_rw",
+        "coldplug_trigger_finished",
+        "udevd_started",
+        "virtio_gpu_initialized",
+        "gpu_slot_drm",
+        "touch_slot_input",
+        "gamepad_slot_input",
+        "logind_started",
+        "sddm_started",
+        "user_1000_manager_started",
+        "graphical_target",
+        "mmio_touch",
+        "mmio_gamepad"
+      ]
+    },
+    "S34": {
+      "bytes": 26638,
+      "comparison": {
+        "command_matches": true,
+        "exact_command": "S35",
+        "expected_mmio": [
+          "block",
+          "network",
+          "gpu",
+          "touch",
+          "gamepad"
+        ],
+        "missing_mmio": [],
+        "reference": "S35",
+        "registered_mmio": [
+          "block",
+          "network",
+          "gpu",
+          "touch",
+          "gamepad"
+        ],
+        "registration_sequence_matches": true
+      },
+      "complete_lines": 398,
+      "cow_proven": false,
+      "deviations": {},
+      "guest_3d_proven": false,
+      "input_driver_link_proven": false,
+      "input_free_proven": false,
+      "live_device_proven": false,
+      "observed": {
+        "autofs4_message": {
+          "count": 1,
+          "first": 398
+        },
+        "init_bottom_done": {
+          "count": 1,
+          "first": 397
+        },
+        "kernel_command": {
+          "count": 1,
+          "first": 75
+        },
+        "linux_6_8_151": {
+          "count": 1,
+          "first": 4
+        },
+        "mmio_block": {
+          "count": 1,
+          "first": 197
+        },
+        "mmio_gamepad": {
+          "count": 1,
+          "first": 202
+        },
+        "mmio_gpu": {
+          "count": 1,
+          "first": 200
+        },
+        "mmio_network": {
+          "count": 1,
+          "first": 199
+        },
+        "mmio_touch": {
+          "count": 1,
+          "first": 201
+        },
+        "root_ro": {
+          "count": 1,
+          "first": 394
+        },
+        "run_init": {
+          "count": 1,
+          "first": 386
+        },
+        "s35_command_family": {
+          "count": 1,
+          "first": 75
+        },
+        "vda_3g": {
+          "count": 1,
+          "first": 225
+        }
+      },
+      "ordered_core": [
+        "linux_6_8_151",
+        "kernel_command",
+        "vda_3g",
+        "run_init",
+        "root_ro",
+        "init_bottom_done"
+      ],
+      "partial_tail_bytes": 0,
+      "physical_frame_proven": false,
+      "plasma_session_proven": false,
+      "render_node_proven": false,
+      "seat_or_active_vt_proven": false,
+      "sha256": "e6177578b453ef6e1d2ec7ebbd1f7114013eadf3761d2ff25771a2d8c74670f6",
+      "skipped_control_rows": 5,
+      "stock_binary_identity_proven": false,
+      "stop_line": null,
+      "unobserved": [
+        "main_systemd_255",
+        "arch_x86_64",
+        "ubuntu_24_04_5",
+        "root_rw",
+        "coldplug_trigger_finished",
+        "udevd_started",
+        "virtio_gpu_initialized",
+        "gpu_slot_drm",
+        "touch_slot_input",
+        "gamepad_slot_input",
+        "logind_started",
+        "sddm_started",
+        "user_1000_manager_started",
+        "graphical_target"
+      ]
+    },
+    "S35": {
+      "bytes": 27080,
+      "comparison": {
+        "command_matches": true,
+        "exact_command": "S35",
+        "expected_mmio": [
+          "block",
+          "network",
+          "gpu",
+          "touch",
+          "gamepad"
+        ],
+        "missing_mmio": [],
+        "reference": "S35",
+        "registered_mmio": [
+          "block",
+          "network",
+          "gpu",
+          "touch",
+          "gamepad"
+        ],
+        "registration_sequence_matches": true
+      },
+      "complete_lines": 400,
+      "cow_proven": false,
+      "deviations": {},
+      "guest_3d_proven": false,
+      "input_driver_link_proven": false,
+      "input_free_proven": false,
+      "live_device_proven": false,
+      "observed": {
+        "arch_x86_64": {
+          "count": 1,
+          "first": 394
+        },
+        "autofs4_message": {
+          "count": 1,
+          "first": 392
+        },
+        "hostname_message": {
+          "count": 1,
+          "first": 398
+        },
+        "init_bottom_done": {
+          "count": 1,
+          "first": 391
+        },
+        "kernel_command": {
+          "count": 1,
+          "first": 75
+        },
+        "linux_6_8_151": {
+          "count": 1,
+          "first": 4
+        },
+        "main_systemd_255": {
+          "count": 1,
+          "first": 393
+        },
+        "mmio_block": {
+          "count": 1,
+          "first": 197
+        },
+        "mmio_gamepad": {
+          "count": 1,
+          "first": 202
+        },
+        "mmio_gpu": {
+          "count": 1,
+          "first": 200
+        },
+        "mmio_network": {
+          "count": 1,
+          "first": 199
+        },
+        "mmio_touch": {
+          "count": 1,
+          "first": 201
+        },
+        "root_ro": {
+          "count": 1,
+          "first": 388
+        },
+        "run_init": {
+          "count": 1,
+          "first": 380
+        },
+        "s35_command_family": {
+          "count": 1,
+          "first": 75
+        },
+        "transient_machine_id": {
+          "count": 1,
+          "first": 400
+        },
+        "ubuntu_24_04_5": {
+          "count": 1,
+          "first": 396
+        },
+        "vda_3g": {
+          "count": 1,
+          "first": 225
+        }
+      },
+      "ordered_core": [
+        "linux_6_8_151",
+        "kernel_command",
+        "vda_3g",
+        "run_init",
+        "root_ro",
+        "init_bottom_done",
+        "main_systemd_255",
+        "arch_x86_64",
+        "ubuntu_24_04_5"
+      ],
+      "partial_tail_bytes": 0,
+      "physical_frame_proven": false,
+      "plasma_session_proven": false,
+      "render_node_proven": false,
+      "seat_or_active_vt_proven": false,
+      "sha256": "b514e34741bd396ddea7352985686c93f9f872f63cc896090f09b2af609f6833",
+      "skipped_control_rows": 5,
+      "stock_binary_identity_proven": false,
+      "stop_line": null,
+      "unobserved": [
+        "root_rw",
+        "coldplug_trigger_finished",
+        "udevd_started",
+        "virtio_gpu_initialized",
+        "gpu_slot_drm",
+        "touch_slot_input",
+        "gamepad_slot_input",
+        "logind_started",
+        "sddm_started",
+        "user_1000_manager_started",
+        "graphical_target"
+      ]
+    }
+  },
+  "schema": "p1-stock-boot-observations-v2"
+}

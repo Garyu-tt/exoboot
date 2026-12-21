@@ -1,0 +1,35 @@
+{
+  "app_visible_on_panel_verified": false,
+  "hardware_acceleration_confirmed": false,
+  "physical_session_verified": false,
+  "qemu_control_03": {
+    "active_p1_seat0": true,
+    "artifacts_checked": 10,
+    "explicit_dual_bus_owner_checks": null,
+    "hardware_3d": false,
+    "kwin_renderer": "software",
+    "logind_show_session_type": null,
+    "ordered_markers": 9,
+    "override_configuration_empty": true,
+    "prior_png_review_passed": true,
+    "process_override_audit": null,
+    "qemu_exit": 0,
+    "support_exit": 0,
+    "uid1000_processes": [
+      "dolphin",
+      "konsole",
+      "kwin_wayland",
+      "plasmashell"
+    ],
+    "user_session_type": "wayland",
+    "wayland_client_renderer": null
+  },
+  "s33": {
+    "handoff_present": true,
+    "kde_proved": false,
+    "original_init_execution_proved": false,
+    "raw_status": 3,
+    "resource_frames": 0
+  },
+  "submit_3d_attribution_verified": false
+}

@@ -1,0 +1,19 @@
+native syncs=1322420000 last_size=240
+native syncs=1322430000 last_size=600
+native syncs=1322440000 last_size=264
+native syncs=1322450000 last_size=652
+native syncs=1322460000 last_size=488
+runtime-stats final=1 mode=native elapsed-ns=9152084170468 clock-valid=1 retired=4002764588 calls=497125 rip=00007ae371ec7aaf results=497125 native-blocks=1833835911 cache-hits=511369296 counter-overflow=0 status=5 accounting-fault=0
+stop=unsupported guest instruction rip=00007ae371ec7aaf retired=4002764588 opcode=67 memory=00007fff4ce52810 port=0000 calls=497125
+guest-code-fingerprint version=1 rip=00007ae371ec7aaf window=15 length=15 complete=1 sha256=cd09d8be73d9611ac1ade7f1663008ca33bc5ba9a35140c7b65c9a3fc2783e3d
+hlt pending-wakes=1 pit-wakes=1 rtc-wakes=0 idle-ticks=547
+input-evdev index=0 polls=497127 reports=19 delivered=0 pending=137 resyncs=1
+input-evdev index=1 polls=497127 reports=156 delivered=0 pending=350 resyncs=1
+native-presenter frame=2 producer=2 consumer=2 resource=0 cursor=0 readback=0 kind=clear cause=reset resource_frames=0 cursor_frames=0 clear_frames=2
+{"host_gpu":"context_create","major":4,"minor":6,"shared":false,"compat":false,"success":true,"egl_error":12288}
+gpu-virgl close-ok=1 contexts-created=4 contexts-destroyed=4 fences=0 commands=0 rejected=0 backend-failures=0 fence-waits=0 polls=497127 copied-from-guest=0 copied-to-guest=0
+native-presenter capture=failed stage=closed_without_resource code=125
+native-presenter close frames=2 success=1 resource_frames=0 cursor_frames=0 clear_frames=2
+net-user tx-packets=0 tx-bytes=0 rx-packets=0 rx-bytes=0 rx-dropped=0 host-dropped=0 polls=497127 guest-errors=0
+virtio-blk read=17826816 written=0 guest-flushes=0
+native replay total syncs=1322466615

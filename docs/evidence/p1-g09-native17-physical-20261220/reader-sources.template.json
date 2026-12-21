@@ -1,0 +1,21 @@
+{
+  "schema": "g09-offline-sources-v1",
+  "observer_sha256": null,
+  "native17_sha256": null,
+  "launcher_sha256": null,
+  "argv_nul_sha256": "bac97dca6cb8c794d19de614dfc645162689d93c29bb37a74ef52d188b313d93",
+  "sources": {
+    "bind_g09_reader.py": "d11d76170a0fb73a626eaea44773b34aad48f24cfebb50908f3a86c1bb41d333",
+    "check_collection.py": "3cbd63cad926df4ea4693ec0302b0042737721ce3c80aa1507907edfa8c38e41",
+    "collect_g09_capture.py": "1d42f171717c1810da50bb5793c0a45d04e160d81a8fd1af2667824d223834fb",
+    "g09_binding.py": "446d1b4ee8953ae25248cb59f2df758cdf91c1e2beb319a49e801850f3b4ddf1",
+    "g09_templates.py": "9ed46eb19009c1419b0a91052d42f81db5b93a5149210a2cba4f4baec79fa6f8",
+    "g09_timeline_02.py": "621126a9e19ba3598a02cf3bb0e1b6bdb60a5ba5e6558124a558776bf97fa32b",
+    "verify_g09_client_interval.py": "f11610eaddd79d5019e7b2e6a94b1a94e11360c69fc3a56d6fc87736e5398d4f",
+    "verify_g09_prefix.py": "52c506855dd0221c09d5725d409f99507191bfe38e4711fc1e67ce603c49fc03",
+    "verify_g09_readiness.py": "371a56d21d507230f84f484e948912edcb44b1b86d7d8d11a65e12fadcb9dcf0",
+    "verify_g09_setup.py": "cd3578567fca1103faf94bc36be058350e528cd2f8302c4d0ef515cee31c3d49",
+    "verify_g09_xorg.py": "d6b6dd81bbf73ad60d3dbc6f24b2a57cde32eacf510e56a6bcc930fb2148225f",
+    "verify_physical_g09.py": "36753e5387ba445127522078b47fe8096071ce07e88ffd743061cb163f5c2f00"
+  }
+}

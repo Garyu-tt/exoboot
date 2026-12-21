@@ -1,0 +1,279 @@
+{
+  "schema": "p1-s35-running-diagnostic-preparation-v1",
+  "checkpoint_utc": "2026-12-19T14:09:12.034005+00:00",
+  "physical_runner_identity": {
+    "start_utc": "2026-12-19T13:42:15Z",
+    "runner_pid": 24167,
+    "runner_starttime": 14055166,
+    "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6"
+  },
+  "s35_state": "running-at-observation",
+  "retired": 1149564884,
+  "calls": 146193,
+  "elapsed_ns": 1608352813501,
+  "accounting_fault": 0,
+  "terminal_records": {
+    "raw_status": null,
+    "end_utc": null,
+    "both_observed": false
+  },
+  "http_snapshot_atomic": false,
+  "health_command": "0144-s35-health.txt",
+  "health_observed_utc": "2026-12-19T13:55:50Z",
+  "serial_cursor_after_receipt": 229770,
+  "physical_operator": "root only",
+  "live_queue_must_be_read_before_next_command": true,
+  "five_mmio_registration_observed_utc": "2026-12-19T13:56:12.063263+00:00",
+  "observer_owner": {
+    "pid": 57626,
+    "pgid": 57626,
+    "started_utc": "2026-12-19T13:44:11.859841+00:00",
+    "starttime": "8135294",
+    "boot_id": "099d7ab4-fe97-48db-b7f3-46d2128d2af7"
+  },
+  "diagnostic_corpus": {
+    "completed_utc": "2026-12-19T14:05:06.256417+00:00",
+    "result_sha256": "e025987d4247c58614816e9c7b502813e5514a4c8aa7a01020db1f5136350573",
+    "host_commands": 21,
+    "all_returncodes_zero": true,
+    "source_before": {
+      "path": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\p1-stock-ubuntu-desktop-a6a743-v1\\ubuntu-desktop.ext4",
+      "bytes": 3221225472,
+      "sha256": "32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202",
+      "identity": {
+        "st_dev": 17194852059843831605,
+        "st_ino": 5629499535220375,
+        "st_size": 3221225472,
+        "st_mtime_ns": 1797580339269179600,
+        "st_ctime_ns": 1797580302640186900,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_file_attributes": 32,
+        "st_reparse_tag": 0
+      }
+    },
+    "source_after": {
+      "path": "C:\\Users\\mIrbI\\Documents\\Exoboot-Skrillex-Continuation\\cab492c50379\\p0\\p1-stock-ubuntu-desktop-a6a743-v1\\ubuntu-desktop.ext4",
+      "bytes": 3221225472,
+      "sha256": "32cf6249beec88a14072c836c8da97bfd145e6f7ecbd71a21310e3988010b202",
+      "identity": {
+        "st_dev": 17194852059843831605,
+        "st_ino": 5629499535220375,
+        "st_size": 3221225472,
+        "st_mtime_ns": 1797580339269179600,
+        "st_ctime_ns": 1797580302640186900,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_file_attributes": 32,
+        "st_reparse_tag": 0
+      }
+    },
+    "source_content_and_identity_unchanged": true,
+    "guest_execution": false,
+    "full_dependency_closure_claimed": false,
+    "artifacts": [
+      {
+        "original_member": "/usr/lib/systemd/systemd",
+        "kind": "elf",
+        "bytes": 100816,
+        "sha256": "777eff33e143ef7d5a5ada59f5075fba24ae4be8e9f332221ec0704dbd6677a9",
+        "elf": {
+          "class": "ELF64",
+          "little_endian": true,
+          "machine": "Advanced Micro Devices X86-64",
+          "type": "DYN",
+          "gnu_build_id": "a9348b00376b924a46db71683159c0c1ff8c18d1",
+          "dt_needed": [
+            "libsystemd-core-255.so",
+            "libsystemd-shared-255.so",
+            "libc.so.6"
+          ]
+        }
+      },
+      {
+        "original_member": "/usr/lib/x86_64-linux-gnu/systemd/libsystemd-core-255.so",
+        "kind": "elf",
+        "bytes": 2144840,
+        "sha256": "00b37aa7a5abbe4ac4ba3f2f0d71037f19a4f2cdc932027053c5b7e72d86c1e4",
+        "elf": {
+          "class": "ELF64",
+          "little_endian": true,
+          "machine": "Advanced Micro Devices X86-64",
+          "type": "DYN",
+          "gnu_build_id": "881b1cde9f0d49880fc6d909831e43782add06ea",
+          "dt_needed": [
+            "libsystemd-shared-255.so",
+            "libapparmor.so.1",
+            "libaudit.so.1",
+            "libkmod.so.2",
+            "libm.so.6",
+            "libmount.so.1",
+            "libseccomp.so.2",
+            "libselinux.so.1",
+            "libc.so.6"
+          ]
+        }
+      },
+      {
+        "original_member": "/usr/lib/x86_64-linux-gnu/systemd/libsystemd-shared-255.so",
+        "kind": "elf",
+        "bytes": 3759128,
+        "sha256": "ca3e4300337aae298c8f131abd04b8de4bd79b7efef0c13580ae8ac252220eb2",
+        "elf": {
+          "class": "ELF64",
+          "little_endian": true,
+          "machine": "Advanced Micro Devices X86-64",
+          "type": "DYN",
+          "gnu_build_id": "8e5a42ed416f582722e5a2e6fd6e6293a01ba1c9",
+          "dt_needed": [
+            "libacl.so.1",
+            "libblkid.so.1",
+            "libcap.so.2",
+            "libcrypt.so.1",
+            "libgcrypt.so.20",
+            "libkmod.so.2",
+            "liblz4.so.1",
+            "libmount.so.1",
+            "libcrypto.so.3",
+            "libpam.so.0",
+            "libseccomp.so.2",
+            "libselinux.so.1",
+            "liblzma.so.5",
+            "libzstd.so.1",
+            "libm.so.6",
+            "libc.so.6",
+            "ld-linux-x86-64.so.2"
+          ]
+        }
+      },
+      {
+        "original_member": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+        "kind": "elf",
+        "bytes": 2125328,
+        "sha256": "8db37cf3f2169f59a0f07ef1fea308c35656668c64c8ff294e1860f4121eb161",
+        "elf": {
+          "class": "ELF64",
+          "little_endian": true,
+          "machine": "Advanced Micro Devices X86-64",
+          "type": "DYN",
+          "gnu_build_id": "328820b908de8ea1ef79afa8995e302e819163d7",
+          "dt_needed": [
+            "ld-linux-x86-64.so.2"
+          ]
+        }
+      },
+      {
+        "original_member": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+        "kind": "elf",
+        "bytes": 236616,
+        "sha256": "cd4df4f3c7b83673d61189bf2eaebd33ca4f2853ab9772b8a25e025ef99b1e81",
+        "elf": {
+          "class": "ELF64",
+          "little_endian": true,
+          "machine": "Advanced Micro Devices X86-64",
+          "type": "DYN",
+          "gnu_build_id": "f58808c9c8a388055b126492a1706d732761f86e",
+          "dt_needed": []
+        }
+      },
+      {
+        "original_member": "/boot/System.map-6.8.0-151-generic",
+        "kind": "symbols",
+        "bytes": 9161619,
+        "sha256": "7b739b3017a687a719ae89ad5d43974d97e5d99fedaf0ed85015faa66eb54b50",
+        "elf": null
+      },
+      {
+        "original_member": "/boot/vmlinuz-6.8.0-151-generic",
+        "kind": "kernel",
+        "bytes": 15128968,
+        "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+        "elf": null
+      }
+    ]
+  },
+  "kernel_elf_extraction": {
+    "verified": true,
+    "utc": "2026-12-19T14:07:29.811343+00:00",
+    "input_path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s35-elf-attribution-2645-02/artifacts/vmlinuz-6.8.0-151-generic",
+    "input_sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+    "payload_offset": 21196,
+    "payload_sha256": "2796fd00258cb50d4c5c29dcec6d74f5a856fa76e81be9bbfef51d182e3fc350",
+    "frame_bytes": 14891023,
+    "elf_path": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s35-kernel-elf-2645-01/vmlinux.original.elf",
+    "elf_bytes": 66692624,
+    "elf_sha256": "f883f62f6ac4bc06f4e295f74f16fccf10eece84c249aee772b4297a70ddf390",
+    "guest_executed": false,
+    "guest_source_modified": false
+  },
+  "prepared_closure_tools": {
+    "exporter": "tools/p1/export_closed_s35.sh",
+    "exporter_sha256": "948bbd9fad4fb7e9ddd2a4926d16c987a979019fc28d911c03aac8f00eb72e36",
+    "exporter_offline_controls": 26,
+    "verifier": "tools/p1/verify_closed_s35_archive.py",
+    "verifier_sha256": "841e8c162571923a5e0579a9915ddc06fabdf2f828c90929bc5a2f2e8874bd19",
+    "verifier_offline_controls": 47,
+    "actual_raw_status": null,
+    "actual_end_utc": null,
+    "closure_or_real_archive_claimed": false
+  },
+  "ci_at_previous_public_head": {
+    "head": "95526515b87367bc22bad181808f0289776cb245",
+    "total": 68,
+    "success": 68,
+    "scope": "Historical exact-head Actions snapshot in graphics readiness review; new publication head requires separate CI read."
+  },
+  "limitations": {
+    "kde_claimed": false,
+    "guest_frames_claimed": false,
+    "full_amd64_v1_claimed": false,
+    "s35_passage_of_s34_lea_site_claimed": false,
+    "original_guest_modified": false,
+    "target_checkpoint_save_restore_available": false,
+    "fixture_bytes_included": false
+  },
+  "files": [
+    {
+      "path": "0144-health-response.json",
+      "bytes": 1925,
+      "sha256": "ec89036980e5b3b16de80ed5b2978bc3cbe00a7ab3adb94ff6b13a86f122adaa",
+      "original_bytes_preserved": true
+    },
+    {
+      "path": "s35-observation-013.json",
+      "bytes": 2783,
+      "sha256": "8ecd4387a4df0e9d58fa060fb827adc6ac52c08cc866722ad72092635d92e63b",
+      "original_bytes_preserved": true
+    },
+    {
+      "path": "s35-observation-026.json",
+      "bytes": 2601,
+      "sha256": "a89af31ad76257d0c8988c5b322a53da50be9148105ae9b790e6cc4005cf9279",
+      "original_bytes_preserved": true
+    },
+    {
+      "path": "extraction-v2-result.json",
+      "bytes": 41556,
+      "sha256": "e025987d4247c58614816e9c7b502813e5514a4c8aa7a01020db1f5136350573",
+      "original_bytes_preserved": true
+    },
+    {
+      "path": "kernel-elf-extraction-result.json",
+      "bytes": 1255,
+      "sha256": "407fad9c87e87f4db58d8caf47badd229a7d8c85434d5117a295aa0cddd2f838",
+      "original_bytes_preserved": true
+    },
+    {
+      "path": "native09-graphics-readiness-review.json",
+      "bytes": 14099,
+      "sha256": "567d4cc37fd48b4ecdbc746178d5087098734e8640dcecb4e0808e2a65fec57f",
+      "original_bytes_preserved": true
+    },
+    {
+      "path": "native09-checkpoint-readiness-review.json",
+      "bytes": 20915,
+      "sha256": "8d352ee0d8c5b5c51c22fb3f4fcf67469a71124e34c1427a18448a62af883105",
+      "original_bytes_preserved": true
+    }
+  ]
+}

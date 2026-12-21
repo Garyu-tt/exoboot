@@ -1,0 +1,77 @@
+{
+  "schema": "p1-exception-builder-contract-v1",
+  "base_commit": "29d1c2ee29c332af4e8fc2a26a633fd8403da184",
+  "source_local_commit": "836da3c49af62fcd72bdb059a759f252e55ad17a",
+  "source_tree": "7d513c0cfa897af2200210c573487e21242b0da1",
+  "source_published_prefix": "dd8a8a73",
+  "before_exit": 1,
+  "before_missing_gates": [
+    "divide-fault",
+    "privileged-general-protection"
+  ],
+  "after_exit": 0,
+  "focused_controls_passed": 81,
+  "runtime_build_performed": false,
+  "host_oracle_executed": false,
+  "qemu_executed": false,
+  "wsl_or_hardware_operations": false,
+  "files": [
+    {
+      "path": "tools/p1/build_integrated_native_runtime_v2.py",
+      "bytes": 50632,
+      "sha256": "47ee4ff81238f0312f0615f1f0ce7544beb8c0d1f462186d04348d036b71afe7"
+    },
+    {
+      "path": "tests/native06_builder_gates.py",
+      "bytes": 11765,
+      "sha256": "c1cbe3341e030549bdba75b5e46de4e0dc38b969d19c617b28b702c20889f061"
+    },
+    {
+      "path": "docs/p1-exception-builder-gates/before.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/p1-exception-builder-gates/before.stderr",
+      "bytes": 428,
+      "sha256": "d87aecbe4c48ede5fa1b4656437183bb1ed3e6d877bbe3bdad5bfeab936122ce"
+    },
+    {
+      "path": "docs/p1-exception-builder-gates/after.json",
+      "bytes": 7297,
+      "sha256": "fdcf64ea8af318ce6ada394a2cd8c0a45f91c458f7963a2aa472288e0bc9469f"
+    },
+    {
+      "path": "docs/p1-exception-builder-gates/after.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/p1-exception-builder-gates/HANDOFF.md",
+      "bytes": 4620,
+      "sha256": "0eb80a83516548efb94c0f7d69b52ca70a27c8c80a4fc24dd0d8180ee3f160bd"
+    }
+  ],
+  "source_contract_files": [
+    {
+      "path": "tests/x64_privileged_gp_regression.c",
+      "bytes": 13134,
+      "sha256": "e5e7efbc3574dda8e4f1f2f6e56e7d83f869b06e599d428e4fda9a21147c2c06"
+    },
+    {
+      "path": "tests/x64_divide_fault_regression.c",
+      "bytes": 14548,
+      "sha256": "8f538890a6e5b3786f6005fc05337ce74212300cebc601f4bdaf234a41680e79"
+    },
+    {
+      "path": "tools/build/privileged_gp.mk",
+      "bytes": 1315,
+      "sha256": "cb02081bace364e76c4669a0dc212147187e54753f89f076bcd4cd20e63e23e3"
+    },
+    {
+      "path": "tools/build/divide_fault.mk",
+      "bytes": 1293,
+      "sha256": "a3a0f7110f498c760081ed2a6e13860cc1facfc97e3792543b362ecbedeebf4d"
+    }
+  ]
+}

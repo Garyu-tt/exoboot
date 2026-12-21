@@ -318,6 +318,35 @@ class Checks(unittest.TestCase):
         self.assertLessEqual(len(result['serial_tail']), 10)
         self.assertLess(len(json.dumps(result, ensure_ascii=True)), 16384)
 
+    def test_lf_delimiters_preserve_carriage_returns_until_complete(self):
+        for raw, offset, expected in [
+            (b'first\nsecond\n', 0, ['first', 'second']),
+            (b'first\r\nsecond\r\n', 0, ['first', 'second']),
+            (b'first\r\r\nsecond\r\r\n', 0, ['first', 'second']),
+            (b'first\r\r\npartial\r\r', 0, ['first']),
+            (b'fragment\r\r\nfull\r\r\npartial', 1, ['full']),
+            (b'complete\nfull\n', 1, ['full']),
+            (b'partial\r\r', 0, []),
+            (b'', 0, []),
+            (b'\n\r\r\n', 0, ['', '']),
+            (b'bad\xff\r\r\n', 0, ['bad\\xff']),
+        ]:
+            with self.subTest(raw=raw, offset=offset):
+                self.assertEqual(observer.complete_lines(raw, offset), expected)
+
+    def test_observed_udevd_crcrlf_is_present_in_summary_and_raw(self):
+        # The literal bytes were captured in S34 obs57 and persisted through
+        # obs63. This is an in-memory replay, not another physical observation.
+        message = b'Starting systemd-udevd version 255.4-1ubuntu8.19'
+        raw = b'Loading, please wait...\n' + message + b'\r\r\n'
+        files = inputs()
+        files['serial.log'] = raw
+        result, path, _, _ = self.run_observation(Transport(files))
+        self.assertTrue(result['validated'])
+        self.assertEqual(result['serial_tail'],
+                         ['Loading, please wait...', message.decode()])
+        self.assertEqual((path / 'serial.tail.bin').read_bytes(), raw)
+
 
 if __name__ == '__main__':
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(Checks)

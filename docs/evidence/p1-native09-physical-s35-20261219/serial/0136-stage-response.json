@@ -1,0 +1,8 @@
+{
+  "utc": "2026-12-19T13:40:38.417254+00:00",
+  "phase": "connected",
+  "last": "0136-s35-plan-stage.txt",
+  "offset": 210951,
+  "next": 212179,
+  "text": "B=/p0/busybox; D=/run/p0/p1-stock-amd64v1-s35-01; U=http://172.31\r\r\n.0.1:26385/native09-904c7d93a7c35be1\r\nHOST-ARM64-p0# umask 077\r\nHOST-ARM64-p0# if [ ! -e \"$D\" ] && [ ! -L \"$D\" ] && $B mkdir \"$D\"; then $B wget \r\r\n-T 20 -O \"$D/launcher.sh\" \"$U/launch_stock_compressed_s35.sh\" && $B wget -T 20 -\r\r\nO \"$D/admission.awk\" \"$U/admission.awk\" && $B chmod 700 \"$D/launcher.sh\" && $B s\r\r\nha256sum \"$D/launcher.sh\" \"$D/admission.awk\"; fi\r\nConnecting to 172.31.0.1:26385 (172.31.0.1:26385)\r\nsaving to '/run/p0/p1-stock-amd64v1-s35-01/launcher.sh'\r\n\rlauncher.sh          100% |********************************| 22650  0:00:00 ETA\r\n'/run/p0/p1-stock-amd64v1-s35-01/launcher.sh' saved\r\nConnecting to 172.31.0.1:26385 (172.31.0.1:26385)\r\nsaving to '/run/p0/p1-stock-amd64v1-s35-01/admission.awk'\r\n\radmission.awk        100% |********************************|  4628  0:00:00 ETA\r\n'/run/p0/p1-stock-amd64v1-s35-01/admission.awk' saved\r\n811043cfe91449e8c4eea65c2b2be1dcc3d86b822282222a033946882be19583  /run/p0/p1-stock-amd64v1-s35-01/launcher.sh\r\nc297e59ab24a1f58d439f27837ccaf947a7b6828dd6d698185d22d4d2dd1a449  /run/p0/p1-stock-amd64v1-s35-01/admission.awk\r\nHOST-ARM64-p0# printf 'S35_STAGE0136_END\\n'\r\nS35_STAGE0136_END\r\nHOST-ARM64-p0# \u001b[6n"
+}

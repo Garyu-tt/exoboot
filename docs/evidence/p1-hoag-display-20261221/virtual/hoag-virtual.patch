@@ -1,0 +1,118 @@
+--- native-virgl-presenter.c
++++ native-virgl-presenter.c
+@@ -8,5 +8,5 @@
+ #include "native-virgl-presenter.h"
+ #include "native-output-device.h"
+-#include "native-presenter-geometry.h"
++#include "hoag-virtual.h"
+ #include <epoxy/egl.h>
+ #include <epoxy/gl.h>
+@@ -53,4 +53,5 @@
+     size_t readback_bytes;
+     NativeCapture *capture;
++    int flip_y;
+ } NativeState;
+ typedef enum PresentCause {
+@@ -114,5 +115,5 @@
+     }
+     int m = snprintf(metadata, sizeof metadata,
+-        "{\"schema\":\"p1-composed-resource-capture-v1\",\"kind\":\"resource\","
++        "{\"schema\":\"p1-hoag-virtual-capture-v1\",\"view\":[1280,720],\"flip_y\":%d,\"kind\":\"resource\","
+         "\"cause\":\"%s\",\"native_width\":%u,\"native_height\":%u,\"rotation\":%u,"
+         "\"resource_id\":%u,\"texture_id\":%u,\"cursor_resource_id\":%u,"
+@@ -124,5 +125,5 @@
+         "\"capture_uploaded_pixels\":false,\"physical_panel_observed\":false,"
+         "\"performance_measurement\":false,\"presentation_confirmed\":true}\n",
+-        cause == PRESENT_SCANOUT ? "scanout" : "flush",
++        s->flip_y, cause == PRESENT_SCANOUT ? "scanout" : "flush",
+         s->native.width, s->native.height, s->owner->rotation,
+         s->scanout.source.resource_id, s->scanout.source.texture_id,
+@@ -271,5 +272,5 @@
+                        double x, double y, double width, double height, int opaque) {
+     float positions[8];
+-    p1_presenter_quad(geometry, x, y, width, height, positions);
++    p1_hoag_quad(geometry, s->flip_y, x, y, width, height, positions);
+     float x0 = (float)source.x / image->source.width;
+     float x1 = (float)((uint64_t)source.x + source.width) / image->source.width;
+@@ -282,4 +283,11 @@
+     const float texcoords[] = {x0,y0, x1,y0, x0,y1, x1,y1};
+     glBindTexture(GL_TEXTURE_2D, image->texture);
++    /* Do not interpolate a sample from outside a guest crop. The
++     * independent EGLImage texture has edge clamping on both axes. */
++    int filter = p1_hoag_linear(source.x, source.y, source.width, source.height,
++                                image->source.width, image->source.height) ?
++                 GL_LINEAR : GL_NEAREST;
++    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
++    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+     glUniform1f(s->opaque, opaque || image->opaque ? 1.0f : 0.0f);
+     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, positions);
+@@ -306,5 +314,5 @@
+     if (s->scanout.texture) {
+         P1PresenterGeometry geometry;
+-        if (!p1_presenter_geometry(&geometry, s->native.width, s->native.height,
++        if (!p1_hoag_view(&geometry, s->native.width, s->native.height,
+                 s->crop.width, s->crop.height, s->owner->rotation))
+             return failure(s, "scanout_geometry");
+@@ -312,13 +320,6 @@
+                    0, 0, s->crop.width, s->crop.height, 1);
+         if (s->cursor.texture) {
+-            /* Clip the rotated cursor to the logical scanout, including the
+-             * negative positions and hotspot retained by the VirtIO adapter. */
+-            /* Scissor uses integer pixel boxes, while the scaled quad can
+-             * start between pixels. Include exactly the pixel centers inside
+-             * its extent instead of rounding the continuous width twice. */
+-            int x = (int)ceil(geometry.offset_x - 0.5);
+-            int y = (int)ceil(geometry.offset_y - 0.5);
+-            int w = (int)ceil(s->native.width - geometry.offset_x - 0.5) - x;
+-            int h = (int)ceil(s->native.height - geometry.offset_y - 0.5) - y;
++            int x, y, w, h;
++            p1_hoag_clip(&geometry, s->flip_y, &x, &y, &w, &h);
+             glEnable(GL_SCISSOR_TEST);
+             glScissor(x, y, w, h);
+@@ -462,32 +463,13 @@
+     return shader;
+ }
+-static int option_number(const char **cursor, unsigned limit, unsigned *value) {
+-    const char *p = *cursor;
+-    if (*p < '0' || *p > '9' || (*p == '0' && p[1] >= '0' && p[1] <= '9')) return 0;
+-    unsigned result = 0;
+-    do {
+-        unsigned digit = (unsigned)(*p - '0');
+-        if (result > (limit - digit) / 10) return 0;
+-        result = result * 10 + digit;
+-        ++p;
+-    } while (*p >= '0' && *p <= '9');
+-    *cursor = p; *value = result;
+-    return 1;
+-}
+-static int parse_options(const char *text, unsigned *w, unsigned *h, unsigned *r) {
+-    if (!text || !*text || strlen(text) > 20) return 0;
+-    const char *p = text;
+-    if (!option_number(&p, 4096, w) || *p++ != 'x' ||
+-        !option_number(&p, 4096, h) || *p++ != ':' ||
+-        !option_number(&p, 270, r) || *p) return 0;
+-    return *w && *h && (*r == 0 || *r == 90 || *r == 180 || *r == 270);
+-}
+ int p1_native_presenter_open(P1NativePresenter *out, const char *options, FILE *log) {
+-    unsigned w = 0, h = 0, rotation = 0;
+-    if (!out || out->state || !parse_options(options, &w,&h,&rotation)) return 0;
++    unsigned w = P1_LCD_W, h = P1_LCD_H, rotation = 0;
++    int flip_y;
++    if (!out || out->state || !p1_hoag_options(options, &flip_y)) return 0;
+     NativeState *s = calloc(1, sizeof *s);
+     if (!s) return 0;
+     *out = (P1NativePresenter){.state=s, .native_width=w, .native_height=h, .rotation=rotation};
+     s->owner = out; s->log = log ? log : stderr;
++    s->flip_y = flip_y;
+     if (!p1_native_output_device_open(&s->native, w,h)) goto failed;
+     out->display = s->native.display;
+@@ -523,6 +505,7 @@
+         .set_scanout=sink_scanout, .present=sink_present, .cursor=sink_cursor,
+         .release=sink_release, .reset=sink_reset};
+-    int rotated = rotation == 90 || rotation == 270;
+-    out->sink.displays[0] = (SkrVirtioGpuRect){0,0,rotated?h:w,rotated?w:h};
++    out->sink.displays[0] = (SkrVirtioGpuRect){0,0,P1_VIEW_W,P1_VIEW_H};
++    fprintf(s->log, "native-presenter view=hoag-virtual-v1 virtual=1280x720 flip_y=%d filter=linear-full-nearest-crop\n",
++            s->flip_y);
+     fprintf(s->log, "native-presenter open native=%ux%u guest=%ux%u rotation=%u"
+         " vendor=%s renderer=%s cpu_upload=0 readback=0\n", w,h,

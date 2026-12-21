@@ -1,0 +1,54 @@
+{
+  "state": "running",
+  "observations": 13,
+  "started_utc": "2026-12-19T13:56:11.875631+00:00",
+  "stdout": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s35-2645-01/observation-loop-01/013.stdout",
+  "stderr": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s35-2645-01/observation-loop-01/013.stderr",
+  "owner": {
+    "pid": 57626,
+    "pgid": 57626,
+    "started_utc": "2026-12-19T13:44:11.859841+00:00",
+    "starttime": "8135294",
+    "boot_id": "099d7ab4-fe97-48db-b7f3-46d2128d2af7"
+  },
+  "returncode": 0,
+  "observation": {
+    "observed_utc": "2026-12-19T13:56:12.063263+00:00",
+    "observation_dir": "/mnt/c/Users/mIrbI/Documents/Exoboot-Skrillex-Continuation/cab492c50379/p0/p1-s35-2645-01/observation-loop-01/observations/20261219T135612.063263Z-7053132b",
+    "validated": true,
+    "snapshot_atomic": false,
+    "expected_identity": {
+      "runner_pid": 24167,
+      "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+      "runner_starttime": 14055166,
+      "start_utc": "2026-12-19T13:42:15Z"
+    },
+    "last_progress": "progress retired=729026261 calls=90760 rip=ffffffff8113d1df",
+    "runtime_stats": "runtime-stats final=0 mode=native elapsed-ns=821242768176 clock-valid=1 retired=729026261 calls=90760 rip=ffffffff8113d1df results=90760 native-blocks=347045646 cache-hits=286938665 counter-overflow=0 status=6 accounting-fault=0",
+    "terminal_fault_lines": [],
+    "serial_tail": [
+      "[   72.836884] NET: Registered PF_UNIX/PF_LOCAL protocol family",
+      "[   72.841602] NET: Registered PF_XDP protocol family",
+      "[   72.844102] PCI: CLS 0 bytes, default 64",
+      "[   72.887032] virtio-mmio: Registering device virtio-mmio.0 at 0xf0000000-0xf00001ff, IRQ 5.",
+      "[   72.892776] Trying to unpack rootfs image as initramfs...",
+      "[   72.931110] virtio-mmio: Registering device virtio-mmio.1 at 0xf0002000-0xf00021ff, IRQ 7.",
+      "[   72.979832] virtio-mmio: Registering device virtio-mmio.2 at 0xf0003000-0xf00031ff, IRQ 9.",
+      "[   73.022659] virtio-mmio: Registering device virtio-mmio.3 at 0xf0004000-0xf0004fff, IRQ 10.",
+      "[   73.068659] virtio-mmio: Registering device virtio-mmio.4 at 0xf0005000-0xf0005fff, IRQ 11.",
+      "[   73.252080] platform rtc_cmos: registered platform RTC device (no PNP device found)"
+    ],
+    "memory_tail": [
+      "141331.78\t24167\t14055166\t2512388\t515072\t190204\t257732\t1684748",
+      "141361.78\t24167\t14055166\t2510264\t515072\t192252\t257732\t1684748"
+    ],
+    "terminal_records": {
+      "raw_status": null,
+      "end_utc": null,
+      "both_observed": false
+    },
+    "complete_lines_only": true
+  },
+  "finished_utc": "2026-12-19T13:56:12.415007+00:00",
+  "elapsed_seconds": 720.561910466
+}

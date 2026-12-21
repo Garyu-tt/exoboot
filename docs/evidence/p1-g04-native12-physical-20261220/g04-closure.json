@@ -1,0 +1,138 @@
+{
+  "authenticated_client_verified": false,
+  "end_utc": "2026-12-20T03:45:22Z",
+  "guest_3d_verified": false,
+  "identity": {
+    "host_boot_id": "6c5e1d11-b4f9-4e8d-8a87-6da2f8c8ebe6",
+    "runner_pid": 6359,
+    "runner_starttime": 18172235,
+    "start_utc": "2026-12-20T01:08:26Z"
+  },
+  "kde_verified": false,
+  "memory": {
+    "sampled_max_VmHWM_KiB": 276348,
+    "sampled_min_MemFree_minus_CmaFree_KiB": 1777184,
+    "samples": 314
+  },
+  "metadata_chain_sha256": "d2da12c2b8f7c4fc7b1f885a1bb97c6ce28510700ee4eb933711f18dbb409ab4",
+  "observations": 53,
+  "panel_verified": false,
+  "preceding_prefixes": 52,
+  "process_liveness_checked": false,
+  "ranges_observing_growth": 8,
+  "raw_status": 3,
+  "recorded_requests": 1334,
+  "runner": {
+    "capture_code": 125,
+    "capture_request_logged": false,
+    "capture_stage": "closed_without_resource",
+    "clear_frames": 3,
+    "cursor_frames": 0,
+    "disk_bytes_read": 84005888,
+    "disk_bytes_written": 0,
+    "final_fixed": {
+      "emit_attempts": 923070272,
+      "emit_failures": 0,
+      "emit_success": 923070272,
+      "emitter_calls": 932512889,
+      "fetch_ad_commits": 2,
+      "fetch_ad_retries": 0,
+      "full_fetch_short": 23504,
+      "full_fetches": 2387806738,
+      "hit_full": 445287292,
+      "hit_prefix": 1002373837,
+      "lift_attempts": 923091624,
+      "lift_failures": 11,
+      "lookups": 2370752753,
+      "miss_budget": 145502,
+      "miss_bytes": 1272,
+      "miss_empty": 9444163,
+      "miss_pc": 913500682,
+      "miss_span": 5,
+      "miss_system": 0,
+      "misses": 923091624,
+      "overflow_executions": 9442617,
+      "overflow_retries": 9442617,
+      "prefix_changed": 65467,
+      "prefix_matches": 1002373837,
+      "prefix_probes": 1002439308,
+      "prefix_short": 4,
+      "prefix_skip_key": 4834309021,
+      "prefix_skip_tail": 445610985
+    },
+    "final_runtime": {
+      "cache-hits": 1447657717,
+      "calls": 667486,
+      "elapsed-ns": 9414149074742,
+      "native-blocks": 2370727989,
+      "retired": 5379814652,
+      "status": 5
+    },
+    "fingerprint_bytes": 15,
+    "fingerprint_sha256": "1212c1a720fc14bb521b66eaf0644b2f206c3983cf1c2961753e229880545143",
+    "gpu_close": {
+      "backend-failures": 0,
+      "close-ok": 1,
+      "commands": 3272,
+      "contexts-created": 6,
+      "contexts-destroyed": 6,
+      "copied-from-guest": 12043497472,
+      "copied-to-guest": 12043497472,
+      "fence-waits": 3268,
+      "fences": 3268,
+      "polls": 669867,
+      "rejected": 1
+    },
+    "guest_flushes": 0,
+    "paired_runtime_and_fixed_samples": 673,
+    "progress_samples": 672,
+    "readbacks": 0,
+    "resource_frames": 1629,
+    "rip": "00007a22bce1a990",
+    "stop": "unsupported-guest-instruction",
+    "swaps": 1632
+  },
+  "schema": "p1-g04-closure-v1",
+  "serial": {
+    "drm_command": "0x109",
+    "drm_command_name": "GET_CAPSET",
+    "drm_error_causality_established": false,
+    "drm_response": "0x1205",
+    "final_record_sha256": "7d3f15f6745ee5c9339b250658049028761b2850719e97a5d5260d9948770840",
+    "pending_status_prefix_sha256": "69b8146ac13a3105a8cb6a97bf4ffe86ad3eb401764a87c9761169e5173e3b2f",
+    "ready_marker": false,
+    "status_responses": 1
+  },
+  "snapshot_atomic": false,
+  "terminal_files": {
+    "memory-samples.tsv": {
+      "sha256": "d850797b43c82181067dd5628e0915295d8a3a020943f3e08cf922aebcc2d7a0",
+      "size": 16703
+    },
+    "runner.log": {
+      "sha256": "0f979b36d8c38aeac9a20c76cff81c84022e64b8ef06cc1f9a81f901cb65dba7",
+      "size": 4299540
+    },
+    "serial.log": {
+      "sha256": "05a2f3cefc594d7891c8403c725e53bda207b5daf2406469ed7347034a31728c",
+      "size": 71869
+    }
+  },
+  "terminal_receipts": {
+    "completion.json": {
+      "sha256": "77357bd46b2cc74e471c843ab8ba963b1266eb1e7835c3e3a2d1b3bf01c29842",
+      "size": 119
+    },
+    "end.utc": {
+      "sha256": "5856bb3aa620eec3424163bc44ca112d0e5c71436190a35d5eda3661dfa72068",
+      "size": 21
+    },
+    "raw-status": {
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2",
+      "size": 2
+    }
+  },
+  "terminal_requests_sha256": "2ddd1b62fd64e65aae1fe68caf67867b07494950bdeeec777dfe5cf9d3bf9c20",
+  "terminal_snapshot_sha256": "8b2bd9b698d449bf913bc3a7b31318f85eaf32b542d848eb8d8bd60acf126cc8",
+  "xorg_ready_verified": false
+}

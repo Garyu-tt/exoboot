@@ -1,0 +1,27 @@
+test_append_growth_between_head_and_get_is_allowed (__main__.Checks.test_append_growth_between_head_and_get_is_allowed) ... ok
+test_duplicate_and_missing_headers_refused (__main__.Checks.test_duplicate_and_missing_headers_refused) ... ok
+test_empty_logs_preserved_without_range_request (__main__.Checks.test_empty_logs_preserved_without_range_request) ... ok
+test_ignored_range_200_is_not_read (__main__.Checks.test_ignored_range_200_is_not_read) ... ok
+test_invalid_headers_refused_before_read (__main__.Checks.test_invalid_headers_refused_before_read) ... ok
+test_invalid_terminal_records_rejected (__main__.Checks.test_invalid_terminal_records_rejected) ... ok
+test_later_observation_skips_head_and_preserves_first (__main__.Checks.test_later_observation_skips_head_and_preserves_first) ... ok
+test_lf_delimiters_preserve_carriage_returns_until_complete (__main__.Checks.test_lf_delimiters_preserve_carriage_returns_until_complete) ... ok
+test_observed_udevd_crcrlf_is_present_in_summary_and_raw (__main__.Checks.test_observed_udevd_crcrlf_is_present_in_summary_and_raw) ... ok
+test_optional_http_errors_other_than_404_are_rejected (__main__.Checks.test_optional_http_errors_other_than_404_are_rejected) ... ok
+test_partial_lines_excluded_and_stdout_bounded (__main__.Checks.test_partial_lines_excluded_and_stdout_bounded) ... ok
+test_positive_exact_ranges_chunks_and_summary (__main__.Checks.test_positive_exact_ranges_chunks_and_summary) ... ok
+test_redirects_are_not_followed (__main__.Checks.test_redirects_are_not_followed) ... ok
+test_repeated_explicit_head_refuses_before_transport (__main__.Checks.test_repeated_explicit_head_refuses_before_transport) ... ok
+test_short_body_preserves_received_bytes_and_error (__main__.Checks.test_short_body_preserves_received_bytes_and_error) ... ok
+test_shrink_after_head_refused (__main__.Checks.test_shrink_after_head_refused) ... ok
+test_static_identity_mismatch_stops_before_logs (__main__.Checks.test_static_identity_mismatch_stops_before_logs) ... ok
+test_static_identity_same_pins_but_changed_bytes_refused (__main__.Checks.test_static_identity_same_pins_but_changed_bytes_refused) ... ok
+test_static_oversize_and_zero_refused (__main__.Checks.test_static_oversize_and_zero_refused) ... ok
+test_terminal_records_complete_and_in_transition (__main__.Checks.test_terminal_records_complete_and_in_transition) ... ok
+test_timeout_preserves_prefix_and_metadata (__main__.Checks.test_timeout_preserves_prefix_and_metadata) ... ok
+test_wrong_range_offsets_total_and_malformed_refused (__main__.Checks.test_wrong_range_offsets_total_and_malformed_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.062s
+
+OK

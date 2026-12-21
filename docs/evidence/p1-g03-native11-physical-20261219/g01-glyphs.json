@@ -1,0 +1,20 @@
+{
+  "mode": "g01",
+  "frame_sha256": "7677f26fb783deb4dac9247f684a0b6612751255e5d941892d826f23dcbe7a80",
+  "source_sha256": "f883f62f6ac4bc06f4e295f74f16fccf10eece84c249aee772b4297a70ddf390",
+  "native_to_guest": "ccw90",
+  "glyphs": {
+    "cells": 119,
+    "ink_pixels": 3317,
+    "white_pixel_mismatches": {
+      "ccw90": 0,
+      "anti_transpose": 6634,
+      "transpose": 6634,
+      "cw90": 6634
+    },
+    "cursor_pixels": 16
+  },
+  "photo": null,
+  "physical_panel_confirmed": false,
+  "guest_3d_confirmed": false
+}

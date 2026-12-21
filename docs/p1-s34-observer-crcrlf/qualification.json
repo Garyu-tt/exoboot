@@ -1,0 +1,57 @@
+{
+  "schema": "p1-s34-observer-crcrlf-controls-v1",
+  "base_commit": "b3ad8c53a789330e98324e20f7ce57270c220bee",
+  "before_exit": 1,
+  "before_failure_count": 5,
+  "after_exit": 0,
+  "tests_run": 22,
+  "new_delimiter_subtests": 10,
+  "physical_reads": false,
+  "network_calls": false,
+  "running_observer_modified": false,
+  "files": [
+    {
+      "path": "tools/p1/observe_s34_http.py",
+      "bytes": 13482,
+      "sha256": "3b650637d067dd8368decd64138cc674b8adfdf6eff653cb0a4d0cca5424d6b6"
+    },
+    {
+      "path": "tests/s34_http_observer.py",
+      "bytes": 17904,
+      "sha256": "72f5987591501c3052d03045edcf1f7625244612e036385d2a7b5da9f16c1c46"
+    },
+    {
+      "path": "docs/p1-s34-observer-crcrlf/before.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/p1-s34-observer-crcrlf/before.stderr",
+      "bytes": 7330,
+      "sha256": "28d17ae973f506f77cb180d58c95194166ba5effbdabe7e45d2466ece3813a4a"
+    },
+    {
+      "path": "docs/p1-s34-observer-crcrlf/after.stdout",
+      "bytes": 93,
+      "sha256": "8d6cb046d5184a7bf68c812952b6ba3c7c19c2f862d9c21ad94930da99e7a10b"
+    },
+    {
+      "path": "docs/p1-s34-observer-crcrlf/after.stderr",
+      "bytes": 2709,
+      "sha256": "2468a833eac5d67e75e4f843a349a3695cac5e62078d8b92f451ee7807563605"
+    },
+    {
+      "path": "tools/p1/s34_observation_loop.py",
+      "bytes": 6346,
+      "sha256": "56c915c3a0e80d0025f5b5dd1ef992c18d548a4eb29dba190b730d78049a3c28"
+    }
+  ],
+  "fresh_loop_static_pin_check": {
+    "pass": true,
+    "OBSERVER_SHA": "3b650637d067dd8368decd64138cc674b8adfdf6eff653cb0a4d0cca5424d6b6",
+    "INTERVAL": 60,
+    "MAX_CALLS": 120,
+    "WALL": 7200,
+    "CHILD_TIMEOUT": 65
+  }
+}

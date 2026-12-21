@@ -1,0 +1,25 @@
+{
+  "schema": "p1-host-scanout-v1",
+  "origin": "public-summary",
+  "native_open": [
+    720,
+    1280
+  ],
+  "guest": [
+    1280,
+    720
+  ],
+  "presenter_rotation_cw": 90,
+  "fb0": {
+    "mode": "U:720x1280p-60",
+    "virtual_size": [
+      720,
+      1280
+    ],
+    "stride": 2880,
+    "bits_per_pixel": 32,
+    "rotate": 0
+  },
+  "fbcon_rotate": 3,
+  "reads": null
+}

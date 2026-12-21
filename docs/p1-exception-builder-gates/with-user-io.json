@@ -1,0 +1,363 @@
+{
+  "schema": 1,
+  "passed": 88,
+  "results": [
+    {
+      "case": "pf-continuation-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "pf-continuation-0-missing",
+      "passed": true
+    },
+    {
+      "case": "pf-continuation-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "pf-continuation-0-substring",
+      "passed": true
+    },
+    {
+      "case": "pf-continuation-1-missing",
+      "passed": true
+    },
+    {
+      "case": "pf-continuation-1-duplicated",
+      "passed": true
+    },
+    {
+      "case": "pf-continuation-1-substring",
+      "passed": true
+    },
+    {
+      "case": "user-general-protection-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "user-general-protection-0-missing",
+      "passed": true
+    },
+    {
+      "case": "user-general-protection-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "user-general-protection-0-substring",
+      "passed": true
+    },
+    {
+      "case": "user-general-protection-1-missing",
+      "passed": true
+    },
+    {
+      "case": "user-general-protection-1-duplicated",
+      "passed": true
+    },
+    {
+      "case": "user-general-protection-1-substring",
+      "passed": true
+    },
+    {
+      "case": "privileged-general-protection-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "privileged-general-protection-0-missing",
+      "passed": true
+    },
+    {
+      "case": "privileged-general-protection-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "privileged-general-protection-0-substring",
+      "passed": true
+    },
+    {
+      "case": "privileged-general-protection-1-missing",
+      "passed": true
+    },
+    {
+      "case": "privileged-general-protection-1-duplicated",
+      "passed": true
+    },
+    {
+      "case": "privileged-general-protection-1-substring",
+      "passed": true
+    },
+    {
+      "case": "user-port-general-protection-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "user-port-general-protection-0-missing",
+      "passed": true
+    },
+    {
+      "case": "user-port-general-protection-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "user-port-general-protection-0-substring",
+      "passed": true
+    },
+    {
+      "case": "user-port-general-protection-1-missing",
+      "passed": true
+    },
+    {
+      "case": "user-port-general-protection-1-duplicated",
+      "passed": true
+    },
+    {
+      "case": "user-port-general-protection-1-substring",
+      "passed": true
+    },
+    {
+      "case": "divide-fault-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "divide-fault-0-missing",
+      "passed": true
+    },
+    {
+      "case": "divide-fault-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "divide-fault-0-substring",
+      "passed": true
+    },
+    {
+      "case": "divide-fault-1-missing",
+      "passed": true
+    },
+    {
+      "case": "divide-fault-1-duplicated",
+      "passed": true
+    },
+    {
+      "case": "divide-fault-1-substring",
+      "passed": true
+    },
+    {
+      "case": "rep-movs-page-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "rep-movs-page-0-missing",
+      "passed": true
+    },
+    {
+      "case": "rep-movs-page-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "rep-movs-page-0-substring",
+      "passed": true
+    },
+    {
+      "case": "rep-movs-page-1-missing",
+      "passed": true
+    },
+    {
+      "case": "rep-movs-page-1-duplicated",
+      "passed": true
+    },
+    {
+      "case": "rep-movs-page-1-substring",
+      "passed": true
+    },
+    {
+      "case": "sse-address-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "sse-address-0-missing",
+      "passed": true
+    },
+    {
+      "case": "sse-address-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "sse-address-0-substring",
+      "passed": true
+    },
+    {
+      "case": "tsc-clock-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "tsc-clock-0-missing",
+      "passed": true
+    },
+    {
+      "case": "tsc-clock-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "tsc-clock-0-substring",
+      "passed": true
+    },
+    {
+      "case": "tsc-clock-1-missing",
+      "passed": true
+    },
+    {
+      "case": "tsc-clock-1-duplicated",
+      "passed": true
+    },
+    {
+      "case": "tsc-clock-1-substring",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-0-missing",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-0-substring",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-1-missing",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-1-duplicated",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-1-substring",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-2-missing",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-2-duplicated",
+      "passed": true
+    },
+    {
+      "case": "replay-host-clock-2-substring",
+      "passed": true
+    },
+    {
+      "case": "fault-report-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "fault-report-0-missing",
+      "passed": true
+    },
+    {
+      "case": "fault-report-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "fault-report-0-substring",
+      "passed": true
+    },
+    {
+      "case": "code-fingerprint-exact-markers-profile-and-libraries",
+      "passed": true
+    },
+    {
+      "case": "code-fingerprint-0-missing",
+      "passed": true
+    },
+    {
+      "case": "code-fingerprint-0-duplicated",
+      "passed": true
+    },
+    {
+      "case": "code-fingerprint-0-substring",
+      "passed": true
+    },
+    {
+      "case": "build-failure-propagates",
+      "passed": true
+    },
+    {
+      "case": "experimental-failure-propagates",
+      "passed": true
+    },
+    {
+      "case": "before-fix-witness-is-not-qualification",
+      "passed": true
+    },
+    {
+      "case": "host-amd64-oracle-direct-execution-full-profile-and-fresh-libraries",
+      "passed": true
+    },
+    {
+      "case": "host-refuses-missing-oracle",
+      "passed": true
+    },
+    {
+      "case": "host-refuses-missing-reference",
+      "passed": true
+    },
+    {
+      "case": "host-refuses-duplicate-oracle",
+      "passed": true
+    },
+    {
+      "case": "host-refuses-duplicate-reference",
+      "passed": true
+    },
+    {
+      "case": "host-refuses-wrong-oracle-count",
+      "passed": true
+    },
+    {
+      "case": "host-refuses-oracle-substring",
+      "passed": true
+    },
+    {
+      "case": "host-refuses-arm-markers-only",
+      "passed": true
+    },
+    {
+      "case": "build-experimental-amd64-divide-libraries-refusal-propagates",
+      "passed": true
+    },
+    {
+      "case": "build-experimental-amd64-divide-oracle-refusal-propagates",
+      "passed": true
+    },
+    {
+      "case": "experimental-amd64-divide-oracle-refusal-propagates",
+      "passed": true
+    },
+    {
+      "case": "host-refuses-existing-output-before-build",
+      "passed": true
+    },
+    {
+      "case": "host-refuses-non-amd64-before-build",
+      "passed": true
+    },
+    {
+      "case": "qemu-wrapper-exact-argv-and-private-mode",
+      "passed": true
+    }
+  ],
+  "builder_sha256": "64b8876d84d3ab8ef5d1874b968d668c019ac9c36a85d25511fdc3b2d4f55058",
+  "test_sha256": "0c540eb1a5e15f8e71a390279b59491c78591f72e3b8ce51f4aa03b10ee210c0",
+  "scope": "Extracted real helpers and literal gate contract; mocked make/QEMU, actual wrapper argv only.",
+  "runtime_build_performed": false,
+  "guest_or_physical_execution": false
+}

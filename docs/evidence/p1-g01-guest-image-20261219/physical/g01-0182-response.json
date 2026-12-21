@@ -1,0 +1,8 @@
+{
+  "utc": "2026-12-19T17:37:34.738216+00:00",
+  "phase": "connected",
+  "last": "0182-g01-shell-probe-once.txt",
+  "offset": 308630,
+  "next": 309007,
+  "text": "/p0/busybox sh /run/p0/p1-stock-gpu-g01-01/guest-shell-01/g01-she\r\r\nll-send-once.sh probe 57511 b2a884bd028e1506d9c5095488d0ed6db574f6dbb024692b0716\r\r\n34c0220633f4 154585 ROOT_OBSERVED_EMPTY_EXCLUSIVE_CAPTURE_PRESERVED\r\nG01_SHELL_INPUT stage=probe result=delivered_owner_stable writer_status=0 record=/run/p0/p1-stock-gpu-g01-01/sample-g01/shell-probe-once\r\nHOST-ARM64-p0# \u001b[6n"
+}

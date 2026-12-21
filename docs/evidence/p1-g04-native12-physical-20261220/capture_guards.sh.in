@@ -1,0 +1,103 @@
+#!/p0/busybox sh
+# Offline template. The complete script requires a validated G04 run binding.
+set -fu
+umask 077
+B=/p0/busybox
+D=/run/p0/p1-stock-gpu-g04-01
+S=$D/sample-g04
+H=$D/live-http-01
+A=$S/capture-request-01
+C=$S/capture-01
+@BINDING@
+sha() { "$B" sha256sum "$1" | "$B" awk 'NF==2{print $1;n++} END{exit(n!=1)}'; }
+canonical() { [ ! -L "$1" ] && [ "$("$B" readlink -f "$1")" = "$1" ]; }
+private() { canonical "$1" && [ -d "$1" ] && [ "$("$B" stat -c '%u:%a' "$1")" = 0:700 ]; }
+regular() { canonical "$1" && [ -f "$1" ]; }
+plain() { regular "$1" && [ "$("$B" stat -c '%u:%h' "$1")" = 0:1 ]; }
+exact() { printf '%s\n' "$2" | "$B" cmp -s - "$1"; }
+tick() {
+    "$B" awk -v p="$2" -v t="$3" '
+     NR==1 && $1==p && sub(/^.*\) /,"") && $20==t {n++}
+     END{exit(NR!=1 || n!=1)}' "$1"
+}
+intent() {
+    printf 'nonce=%s\npid=%s\nstarttime=%s\nsignal=SIGUSR2\nbinding_sha256=%s\n' \
+        "$NONCE" "$P" "$START" "$BIND"
+}
+pinned() {
+    exact /proc/sys/kernel/random/boot_id "$BOOT" &&
+    exact "$S/host-boot-id" "$BOOT" && exact "$S/start.utc" "$UTC" &&
+    exact "$S/runner-pid" "$P" && tick "$S/runner-start.stat" "$P" "$START" &&
+    exact "$H/server.pid" "$SERVER" && tick "/proc/$SERVER/stat" "$SERVER" "$TICK" &&
+    printf 'A:172.31.0.1\nD:*\n' | "$B" cmp -s - "$H/httpd.conf"
+}
+delivery() {
+    dir=$S/$1-delivery-once
+    private "$dir" && plain "$dir/payload.txt" && [ "$(sha "$dir/payload.txt")" = "$2" ] &&
+    plain "$dir/writer.status" && exact "$dir/writer.status" 0
+}
+inputs() {
+    for f in "$D" "$S" "$H" "$C"; do private "$f" || return 1; done
+    for f in "$R" "$L" "$S/launcher.sh" "$S/argv.nul" "$S/runner.log" "$S/serial.log" \
+            "$S/host-boot-id" "$S/start.utc" "$S/runner-pid" "$S/runner-start.stat" "$H/server.pid"; do
+        regular "$f" || return 1
+    done
+    plain "$H/httpd.conf" && pinned &&
+    [ "$(sha "$R")" = "$R_SHA" ] && [ "$(sha "$L")" = "$L_SHA" ] &&
+    [ "$(sha "$S/launcher.sh")" = "$LAUNCHER_SHA" ] &&
+    [ "$(sha "$S/argv.nul")" = "$ARGV_SHA" ] || return 1
+@DELIVERIES@
+}
+guest() {
+    # Ignore echoed commands. Accept a client marker only on a complete LF record.
+    tailbyte=$("$B" tail -c 1 "$S/serial.log"; printf .)
+    lf=0; [ "$tailbyte" != "$(printf '\n.')" ] || lf=1
+    "$B" awk -v n="$NONCE" -v lf="$lf" -v d=/run/p1-g02-original-xorg-01 '
+    BEGIN{
+        x=d"/root/run/g02-x11-01"; fix="fefe3f0326dd25d039414c1ab922d3ee"
+        sum[1]="/p1/diag-g02/readiness.sh: OK";sum[2]="/p1/diag-g02/xorg.sh: OK"
+        sum[3]="/p1/diag-g02/marker.sh: OK";sum[4]="/run/g04/readiness.sh: OK"
+        sum[5]="/run/g04/xorg.sh: OK";sum[6]=sum[3]
+    }
+    function step(w,need) { if(state+0!=need || $0!=w)bad=1;state=need+1 }
+    {sub(/\r+$/,"")}
+    /^(G0[234]_[A-Z0-9_]*REFUSED|G03_|G02_XORG_EXIT|G02_XMESSAGE_EXIT)/ {bad=1}
+    /^P1GPU-OBSERVED:/ {step("P1GPU-OBSERVED:"fix" bound=1 card=1 advertised-virgl=1 render-node=1",0)}
+    /^P1GPU-DRIVER-PASS:/ {step("P1GPU-DRIVER-PASS:"fix,1)}
+    /^P1GPU-END:/ {step("P1GPU-END:"fix,2)}
+    /^skrillex-stock-gpu# / && state==3 {prompt=1}
+    /^G02_GUEST_READINESS_BEGIN/ {
+        if(!prompt)bad=1
+        step("G02_GUEST_READINESS_BEGIN nonce="n" records="d,3)
+    }
+    /^file=\/usr\/lib\/xorg\/Xorg / {
+        step("file=/usr/lib/xorg/Xorg bytes=2535552 sha256=f90b527b655f1cd38311e42360e3131d6b034ddac14129427063a9f1c1c6a705",4)
+    }
+    /^G02_XORG_HELP_STATUS/ {step("G02_XORG_HELP_STATUS status=0 timeout_guest_seconds=60",5)}
+    /^G02_GUEST_READINESS_COMPLETE/ {
+        step("G02_GUEST_READINESS_COMPLETE nonce="n" records="d" server_started=false frame_claimed=false original_root_writable=false",6)
+    }
+    /^G04_XORG_/ {step("G04_XORG_SEALED",7)}
+    /^\/(p1\/diag-g02|run\/g04)\// {
+        if(state==8){if($0!=sum[++first])bad=1}
+        else if(state==12){if($0!=sum[++second])bad=1}
+        else bad=1
+    }
+    /^G02_XORG_START_DISPATCHED/ {
+        step("G02_XORG_START_DISPATCHED nonce="n" records="x" ready=false frame_claimed=false",8)
+    }
+    /^G02_STATUS_/ {
+        if($0=="G02_STATUS_BEGIN")step("G02_STATUS_BEGIN",9)
+        else if($1=="G02_STATUS_READY")step("G02_STATUS_READY nonce="n,10)
+        else if($0=="G02_STATUS_END" && state==10)state=9
+        else step("G02_STATUS_END",11)
+    }
+    /^G02_XORG_CLIENT_DISPATCHED/ {
+        split($3,u,":");split($4,v,"=")
+        if($3!~/^display=:(0|[1-9][0-9]*)$/ || u[2]+0>65535 ||
+           $4!~/^vt=[1-9][0-9]*$/ || v[2]+0<2 || v[2]+0>63)bad=1
+        step("G02_XORG_CLIENT_DISPATCHED nonce="n" "$3" "$4" authenticated_xdpyinfo=0 records="x"/clients-01 frame_claimed=false",12)
+        last=NR
+    }
+    END{exit(bad || state!=13 || first!=6 || second!=6 || (last==NR && !lf))}' "$S/serial.log"
+}

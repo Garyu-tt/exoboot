@@ -1,0 +1,166 @@
+{
+  "schema": "p1-native09-audited-pins-v1",
+  "source_audit_sha256": "fcaa70312e55b69e3c57b71c7fea55cc59b32193f5908fcb48a59d8d59b3810c",
+  "source_audit_file": "native09-artifact-audit.json",
+  "source_pair": {
+    "skrillex_commit": "df4adc4b074d9fbe96ec29cff298e11bec175c58",
+    "skrillex_tree": "c96942e46fef49eeeed87a64275fe843457df393",
+    "builder_commit": "e9e456beee1d167c19909f8da9726dae9f64bbc1",
+    "builder_tree": "a9949e03b333b7437e86527e5e508ffd2e97d098",
+    "builder_sha256": "a60fc1559eab7ac4c9f4c74074bb2ba12a14a38bdb6f03400dbd4ff96cc37630"
+  },
+  "build_complete": {
+    "phase": "complete",
+    "state": "finished",
+    "rc": 0,
+    "pid": 53668,
+    "utc": "2026-12-19T13:11:58Z"
+  },
+  "audit_exit": 0,
+  "audit_stderr_bytes": 0,
+  "command_count": 136,
+  "verified_streams": 272,
+  "manifest_source_fields_match": true,
+  "manifest_sha256_verified": "a615eb14384ad9b7face6bab530c71b162cd7ecb8d73121952c82be7dc684900",
+  "sums_sha256_verified": "016f220abd48b3f026d11079b8fe3791c7ed098532052d7ace81523dc487e0e1",
+  "bundle_receipt_sha256": "6a233f84f56a94fd90f39fd3bea649dc1e5e1e676218810ea6996845184ed187",
+  "transfer_allocation": {
+    "page_bytes": 4096,
+    "archive": 7491584,
+    "runtime_regular": 9850880,
+    "control_work_allowance": 4194304,
+    "limit": 33554432,
+    "extra_build_inputs": 0,
+    "total": 21536768,
+    "within_limit": true
+  },
+  "controls_file_page_bytes": 8302592,
+  "changes": [
+    {
+      "path": "tools/p1/native09_cpu_controls.sh",
+      "before_sha256": "41cbf723c1178112e3c47debb47a9693b54e201ef139618d14e9faffc697a097",
+      "bytes": 14773,
+      "sha256": "72f55b0de59bba8280c33b003c6ba68e0ce18bf50a7ad42e218a658fcc762db0",
+      "pins": {
+        "SOURCE": {
+          "value": "df4adc4b074d9fbe96ec29cff298e11bec175c58",
+          "audit_field": "source_pair.skrillex_commit"
+        },
+        "SOURCE_TREE": {
+          "value": "c96942e46fef49eeeed87a64275fe843457df393",
+          "audit_field": "source_pair.skrillex_tree"
+        },
+        "BUILDER_COMMIT": {
+          "value": "e9e456beee1d167c19909f8da9726dae9f64bbc1",
+          "audit_field": "source_pair.builder_commit"
+        },
+        "BUILDER_SHA": {
+          "value": "a60fc1559eab7ac4c9f4c74074bb2ba12a14a38bdb6f03400dbd4ff96cc37630",
+          "audit_field": "source_pair.builder_sha256"
+        },
+        "PF_BYTES": {
+          "value": "992376",
+          "audit_field": "standalone_controls.pf-continuation.bytes"
+        },
+        "PF_SHA": {
+          "value": "bfea35235d9708160afea4bf848c9fac016f6cf97baaa2158cc21b4cb55d1cd1",
+          "audit_field": "standalone_controls.pf-continuation.sha256"
+        },
+        "GP_BYTES": {
+          "value": "992648",
+          "audit_field": "standalone_controls.user-general-protection.bytes"
+        },
+        "GP_SHA": {
+          "value": "2b2b1e7e4b628be67b0321f125aa660d02799f76af341bc4d899f0547cbe6b99",
+          "audit_field": "standalone_controls.user-general-protection.sha256"
+        },
+        "MOVS_BYTES": {
+          "value": "1129552",
+          "audit_field": "standalone_controls.rep-movs-page.bytes"
+        },
+        "MOVS_SHA": {
+          "value": "4b535f3cfadbd1131262cf4958095068382fdf8b5b1c35602ab5732283db9838",
+          "audit_field": "standalone_controls.rep-movs-page.sha256"
+        },
+        "DENSE_BYTES": {
+          "value": "926288",
+          "audit_field": "standalone_controls.cache-density-dense.bytes"
+        },
+        "DENSE_SHA": {
+          "value": "daecd65a38e4acdcdb7de659ac3e7ed409daf3a4478f0ed498a85885b21afca8",
+          "audit_field": "standalone_controls.cache-density-dense.sha256"
+        },
+        "PRIVILEGED_GP_BYTES": {
+          "value": "992920",
+          "audit_field": "standalone_controls.privileged-general-protection.bytes"
+        },
+        "PRIVILEGED_GP_SHA": {
+          "value": "ce3f1a7cae9589bfeb711a54faa9f105b78eadabf6e968c88ad01ea7b18752b9",
+          "audit_field": "standalone_controls.privileged-general-protection.sha256"
+        },
+        "DIVIDE_FAULT_BYTES": {
+          "value": "992912",
+          "audit_field": "standalone_controls.divide-fault.bytes"
+        },
+        "DIVIDE_FAULT_SHA": {
+          "value": "5719875e9e64480780746216506a435b41208e3a8f986115add61cace9fe1dff",
+          "audit_field": "standalone_controls.divide-fault.sha256"
+        },
+        "USER_IO_BYTES": {
+          "value": "993544",
+          "audit_field": "standalone_controls.user-port-general-protection.bytes"
+        },
+        "USER_IO_SHA": {
+          "value": "7ca9798ccca5a9c21054e8531b8026e6b63f94923125c54b1e1889580ca4fc97",
+          "audit_field": "standalone_controls.user-port-general-protection.sha256"
+        },
+        "LEA_BYTES": {
+          "value": "1264064",
+          "audit_field": "standalone_controls.lea-address.bytes"
+        },
+        "LEA_SHA": {
+          "value": "91c6fefbfc2fc255bb0f9c9f52967745a71efa39668ab722e534ec25e4f93c99",
+          "audit_field": "standalone_controls.lea-address.sha256"
+        }
+      }
+    },
+    {
+      "path": "tools/p1/launch_stock_compressed_s35.sh",
+      "before_sha256": "0b9f88d7c94ca5ad4e6eb3690c1cd43f550ed3f31cac43fe9ea6c6ee117c3724",
+      "bytes": 22650,
+      "sha256": "811043cfe91449e8c4eea65c2b2be1dcc3d86b822282222a033946882be19583",
+      "pins": {
+        "SOURCE": {
+          "value": "df4adc4b074d9fbe96ec29cff298e11bec175c58",
+          "audit_field": "source_pair.skrillex_commit"
+        },
+        "SOURCE_TREE": {
+          "value": "c96942e46fef49eeeed87a64275fe843457df393",
+          "audit_field": "source_pair.skrillex_tree"
+        },
+        "RUNTIME_SHA": {
+          "value": "fb8a4596ec982a44f02a414ac8a626ac1b82ce351cbeb80284e4d49d4681306b",
+          "audit_field": "binary_sha256"
+        },
+        "MANIFEST_SHA": {
+          "value": "a615eb14384ad9b7face6bab530c71b162cd7ecb8d73121952c82be7dc684900",
+          "audit_field": "manifest_sha256"
+        },
+        "SUMS_SHA": {
+          "value": "016f220abd48b3f026d11079b8fe3791c7ed098532052d7ace81523dc487e0e1",
+          "audit_field": "sums_sha256"
+        },
+        "PACKAGE_SHA": {
+          "value": "278c65edcb655ac17908334469bb48de0625dbfa62116edc37cc10dce8516093",
+          "audit_field": "archive_sha256"
+        },
+        "TRANSFER_ALLOCATION_BYTES": {
+          "value": "21536768",
+          "audit_field": "transfer_allocation.total"
+        }
+      }
+    }
+  ],
+  "physical_execution": false,
+  "scope": "27 constant replacements from the independently audited native09 build; original S34 closure, Ubuntu inputs and all execution/admission logic unchanged."
+}

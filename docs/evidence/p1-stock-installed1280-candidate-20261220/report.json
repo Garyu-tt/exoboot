@@ -1,0 +1,43 @@
+{
+  "package": {
+    "binary_sha256": "e1a3e35e0fb2b5022ed3e56c048a6592ae02cec7a3a933ec1f2bd1e20ad513d3",
+    "skrillex": "5cb0883777e67d136f34a49ddf9641c0df5a9669",
+    "exoboot_source": "88fe317ce0ca18b24fd23c41d4ed6b6f826d2ad3",
+    "commands": 161,
+    "streams": 322,
+    "nonzero": 46
+  },
+  "proposed_target": {
+    "bytes": 1040,
+    "sha256": "fdbb834aa9efd8de741ffcfb0e60666f1116df6a17f2857148ea6fd03f0a8814",
+    "argc_with_loader": 30,
+    "issued": false,
+    "network": false,
+    "wall_seconds_proposed": 24000
+  },
+  "original_inputs": {
+    "kernel": [
+      15128968,
+      "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+    ],
+    "initrd": [
+      38792704,
+      "fa8616079b7f71ac7bbe011c8a169395a29a215497d177f749bb4de404a05874"
+    ],
+    "base": [
+      682305938,
+      "91d4da61021610118583bac9bd1509312ca8f84ee63f12e548abfc27f8467d5f"
+    ]
+  },
+  "cpu_controls": 2,
+  "normalized_log_sha256": "9fd2e0d6596b853bc5f94afd928e257dabfe034ec1b66aba9424886d21ebc14e",
+  "fresh_cow_sha256": "4135eac2e9507f8182d97c1de485bbb38e4a081755f21d794e58de2e6a47b8f7",
+  "retired": 262144,
+  "calls": 32,
+  "disk_read": 0,
+  "disk_written": 0,
+  "accounting_fault": 0,
+  "guest_3d": false,
+  "physical_execution": false,
+  "target_authorized": false
+}

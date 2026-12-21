@@ -1,0 +1,21 @@
+{
+  "schema": "g08-offline-sources-v1",
+  "observer_sha256": "6f49ceb25258694d9b6a0c16ca84900da3b6379d6a717f442d6d6bcd8b05dab6",
+  "native16_sha256": null,
+  "launcher_sha256": null,
+  "argv_nul_sha256": "0878ff285250143f465b0769c119f86311529b3f861525aa93f35ded00e7b2a8",
+  "sources": {
+    "bind_g08_reader.py": "e25092285000c339c297f67185be1e33ea3fdd77bdc9be3ca1212181a9e488bd",
+    "check_collection.py": "3de7e7c9178691fe03d56031381092e43d820a532377332e832d12bc14e82025",
+    "collect_g08_capture.py": "195c7ce96ba159067b28cae47de86cf9bf478095c2396a126e7a4a4f9a5c91ec",
+    "g08_binding.py": "35c66be533b0a0c7c9076c907a40ae77cc5a76a1e20518b0074995e761db7dfc",
+    "g08_templates.py": "32615249ba8ba1a67b639fe4be6aac1420b73920bd9cb39fd35c07956e0ac4ab",
+    "g08_timeline_02.py": "964040eaf10c3ffcfdc2ba074647a3cfec4bc610c4cad2f65708421a335272c6",
+    "verify_g08_client_interval.py": "d229e5c0de27b0b409a09fcefa7d4bfae8872bf8c914fdb944ae90f174bdea88",
+    "verify_g08_prefix.py": "84122a302b4222ac0f2a9f53984126828afd49239078433922bfc3e685838d83",
+    "verify_g08_readiness.py": "13e8b21d04edee6522abc27aefcb8056cc186336ee1b6ee97b26600bcd19ccd6",
+    "verify_g08_setup.py": "cc168d7d5dec8c9fa1e198b446c0873eb8d363a85d8a20ef63014efc4537218f",
+    "verify_g08_xorg.py": "442fafa22d644d6da3b2499b04446fc60c90373ae37f6764d6f398fdff911d35",
+    "verify_physical_g08.py": "ae76fa43905295e6e8237bf59f21a5f82e45594ff47090c78ae4cc93858b0526"
+  }
+}

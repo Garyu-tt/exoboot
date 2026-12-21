@@ -1,0 +1,193 @@
+{
+  "authenticated_client_verified": true,
+  "binding_sha256": "203cd8a82bc4cf56bf3e9a811d9494d15a8d1743fd1e737c257219bf2d4dbacd",
+  "capture": null,
+  "capture_artifacts_verified": false,
+  "config_sha256": "2b42a3f4c1103debd004f40f3f91c61ffe18eb2a30475ea99b4d1064696e019e",
+  "end_utc": "2026-12-21T12:39:14Z",
+  "finished_utc": "2026-12-21T12:39:33.559394+00:00",
+  "guest_3d_verified": false,
+  "intermediate_receipts": [],
+  "kde_verified": false,
+  "memory": {
+    "max_gap_seconds": 30.01,
+    "min_general_kib": 1628484,
+    "peak_sampled_hwm_kib": 323856,
+    "samples": 736
+  },
+  "metadata_chain_sha256": "171bb6ab24ce8834275e171db87a23b30382258e910ce747d44f3439118fdd65",
+  "milestone_snapshot_sha256": {
+    "manifests": "b0107277ef5981581053923e9bf044e707c2e7b3d327cc559695b3236e43c23f",
+    "prompt": "d8fb772f0b1b313d74daf8b214fbd97bb0378ff28be310e663d24208cca87e58",
+    "readiness": "65ac42e365ba2c1ae7796d3732e3b1cf8b2cc79918ae3e507c7714a8ba733f8e"
+  },
+  "observations": 17,
+  "observed_utc": "2026-12-21T12:39:32.630555+00:00",
+  "panel_verified": false,
+  "process_liveness_checked": false,
+  "ranges_observing_growth": 3,
+  "raw_status": 3,
+  "recorded_requests": 434,
+  "replay_stop_verified": true,
+  "runner": {
+    "call_limit_reached": false,
+    "capture_artifacts_verified": false,
+    "capture_completion_logged": false,
+    "capture_consumer": null,
+    "capture_failure_code": 125,
+    "capture_failure_stage": "closed_without_resource",
+    "capture_frame": null,
+    "capture_outcome": "request_without_resource",
+    "capture_producer": null,
+    "capture_request_logged": true,
+    "capture_requested_after_frame": 16066,
+    "capture_resource_id": null,
+    "causes": {
+      "cursor": 1,
+      "disable": 1,
+      "flush": 16060,
+      "reset": 2,
+      "scanout": 3
+    },
+    "clear_frames": 3,
+    "client_attribution_verified": false,
+    "complete_runner_lines": 245259,
+    "cursor_frames": 1,
+    "disk_bytes_read": 97735680,
+    "disk_bytes_written": 0,
+    "final_fixed": {
+      "emit_attempts": 2246498993,
+      "emit_failures": 0,
+      "emit_success": 2246498993,
+      "emitter_calls": 2260618751,
+      "fetch_ad_commits": 2,
+      "fetch_ad_retries": 0,
+      "full_fetch_short": 60693,
+      "full_fetches": 5503034623,
+      "hit_full": 994293804,
+      "hit_prefix": 2292900380,
+      "lift_attempts": 2246581406,
+      "lift_failures": 12,
+      "lookups": 5533775590,
+      "miss_budget": 287532,
+      "miss_bytes": 1298,
+      "miss_empty": 14121308,
+      "miss_pc": 2232171244,
+      "miss_span": 24,
+      "miss_system": 0,
+      "misses": 2246581406,
+      "overflow_executions": 14119758,
+      "overflow_retries": 14119758,
+      "prefix_changed": 65690,
+      "prefix_matches": 2292900380,
+      "prefix_probes": 2292966091,
+      "prefix_short": 21,
+      "prefix_skip_key": 11158104545,
+      "prefix_skip_tail": 994631460
+    },
+    "final_runtime": {
+      "cache-hits": 3287186410,
+      "calls": 1561790,
+      "elapsed-ns": 22060097618511,
+      "native-blocks": 5533685403,
+      "retired": 12000000000,
+      "status": 6
+    },
+    "gpu_close": {
+      "backend-failures": 0,
+      "close-ok": 1,
+      "commands": 32185,
+      "contexts-created": 7,
+      "contexts-destroyed": 7,
+      "copied-from-guest": 118861053952,
+      "copied-to-guest": 118861053952,
+      "fence-waits": 32181,
+      "fences": 32181,
+      "polls": 1725968,
+      "rejected": 0
+    },
+    "gpu_rejections_or_failures": false,
+    "gpu_submit_stats_present": false,
+    "guest_flushes": 0,
+    "imports": 3,
+    "paired_runtime_and_fixed_samples": 1500,
+    "presenter": {
+      "cpu_upload": 0,
+      "flip_y": 1,
+      "guest": [
+        1280,
+        720
+      ],
+      "mode": "720x1280:0:wide-y",
+      "native": [
+        720,
+        1280
+      ],
+      "rotation": 0,
+      "view": [
+        1280,
+        720
+      ]
+    },
+    "progress_samples": 1499,
+    "readbacks": 0,
+    "resource_frames": 16063,
+    "retired_limit_reached": true,
+    "rip": "000070efc516dd04",
+    "status": 6,
+    "stop": "guest instruction budget exhausted",
+    "stop_record_sha256": "3479c1fc0e741e561321fd700252b69fa538a4fd524556b4b67e49a18e0479c3",
+    "swaps": 16067,
+    "sync_markers": 224649
+  },
+  "sampler_pid_verified": false,
+  "schema": "p1-g11-closure-v1",
+  "serial": {
+    "anchor_serial_bytes": {
+      "manifests": 68222,
+      "prompt": 54422,
+      "readiness": 66514
+    },
+    "authenticated_xdpyinfo_status": 0,
+    "client_dispatch_verified": true,
+    "completed_status_responses": 1,
+    "ready_marker_verified": true,
+    "xmessage_execution_verified": false
+  },
+  "snapshot_atomic": false,
+  "start_utc": "2026-12-21T06:31:32Z",
+  "terminal_checkpoint": true,
+  "terminal_files": {
+    "memory-samples.tsv": {
+      "sha256": "c9ef67da5663859f098956e02948067a5f5ab1cd2709a81eced2ce26896f263c",
+      "size": 39805
+    },
+    "runner.log": {
+      "sha256": "81e018a9d6fb7fc85cd3df58958af1cbc25dbcb7d4d913e9c625d329292d9cb6",
+      "size": 12512081
+    },
+    "serial.log": {
+      "sha256": "e77d27274edefbc2a46c123d24364db8c9de02a61ba2ce954df569d801cc8eac",
+      "size": 77615
+    }
+  },
+  "terminal_receipts": {
+    "completion.json": {
+      "sha256": "4e04282f7ba383db0c2c7f3b48ceb0056f50ef4c7c364755959c2120bb1b09b1",
+      "size": 119
+    },
+    "end.utc": {
+      "sha256": "f3af34620f665fa4b5fea486f938d930f20e2efbe06975c628b4c4c48f7a79e0",
+      "size": 21
+    },
+    "raw-status": {
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2",
+      "size": 2
+    }
+  },
+  "terminal_records_reread": 3,
+  "terminal_requests_sha256": "ce278418fc8a3c34c1034ef63d7548e6a41424c99e01a64610cfaa3913e08600",
+  "terminal_snapshot_sha256": "dc78869547d8aab1fe00a6628cb32180f4f19be7a396754e3f8773c9654074a2",
+  "wall_interval_seconds": 22062,
+  "xorg_ready_verified": true
+}

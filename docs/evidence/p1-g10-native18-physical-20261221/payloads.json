@@ -1,0 +1,38 @@
+{
+  "readiness.sh": {
+    "bytes": 11479,
+    "sha256": "f403bcad4d745ec897cc4effb1018dadcb907e6c083450084fe40f6a781b9e92"
+  },
+  "xorg.sh": {
+    "bytes": 15478,
+    "sha256": "fd58daf5f7d03bf85a4c3bfb330952f838a8ce9a33e977c630f613d7dd606d2b"
+  },
+  "SHA256SUMS": {
+    "bytes": 260,
+    "sha256": "a1e0bbc4615ff89b7bd9bad868ef10e1b1583d9c6b5c1f938ad568abfd53bca2"
+  },
+  "source.diff": {
+    "bytes": 6632,
+    "sha256": "e362cb2e28fe0efba0fe6cf89413de78816aa3237987f48bc3950b1a28ffa136"
+  },
+  "readiness.txt": {
+    "bytes": 785,
+    "sha256": "1c0abd22c053083439c793385570dab43426fa1771d5da59e23044f78b191e80"
+  },
+  "xsetup.txt": {
+    "bytes": 795,
+    "sha256": "2104b3cc8818d34c30206450c49a8d3aef71780760f1191e2fdb641295b269a0"
+  },
+  "status.txt": {
+    "bytes": 420,
+    "sha256": "ed94eea0d8169458ecd90477633422d6ad8516bf73a7c797af1640e48add2780"
+  },
+  "xorg-start.txt": {
+    "bytes": 650,
+    "sha256": "301abd47f07dfee4863273485ea9f065fbfb0a6a0b02264da7a6b5f50c6e75b7"
+  },
+  "clients.txt": {
+    "bytes": 576,
+    "sha256": "75efb0e990e5f37ed189d44785d0a0ae1f235548413a3cbdcae82034ae5b6183"
+  }
+}

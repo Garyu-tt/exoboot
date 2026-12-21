@@ -1,0 +1,8 @@
+{
+  "utc": "2026-12-19T17:30:45.554277+00:00",
+  "phase": "connected",
+  "last": "0176-g01-capture-once.txt",
+  "offset": 302973,
+  "next": 303208,
+  "text": "/p0/busybox sh /run/p0/p1-stock-gpu-g01-01/guest-input-01/request\r\r\n_g01_capture_once.sh\r\nG01_CAPTURE_SIGNAL_STATUS status=0 pid=1944 nonce=35d32ade3c254a2f29d608ff6499a0e7 capture_claimed=false panel_claimed=false\r\nHOST-ARM64-p0# \u001b[6n"
+}

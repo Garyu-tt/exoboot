@@ -1,0 +1,27 @@
+{
+  "schema": "native18-gpu-submit-replay-v1",
+  "commit": "8725ef5df3d32e8d699586880e7f425cba21dd72",
+  "tree": "4296242fe3615e7777b647e2127fdd730509a739",
+  "compiler_sha256": "50d0961827e521a7c06d7794d4b15282559a117d365a149aaca5726917ab1603",
+  "commands": [
+    {
+      "name": "nvgldemo_main.o",
+      "argc": 28,
+      "argv_nul_sha256": "a9d9ef741287e15dcba4b69bc24a8280047a6731c3aed7770095a62e82e162b5",
+      "expected_sha256": "0659d9c74082df82a3cd4f360bf34518f23ce010c2ebfd1752bc90df64a5bca1"
+    },
+    {
+      "name": "nvgldemo_win_egldevice.o",
+      "argc": 30,
+      "argv_nul_sha256": "3afffe6744c2a137bbcce904d19ab597a0689c666871837f534177f8f1626794",
+      "expected_sha256": "ad41a1ae28428018385ba6bb6ae3900e76656e887d1af13f09ef5636de502c6d"
+    },
+    {
+      "name": "linux_direct16",
+      "argc": 132,
+      "argv_nul_sha256": "dfa23b031828a5e942bda4a495e5e1c5dd88aecb630b35b60f6f21b594c5e76a",
+      "expected_sha256": "4f1531806a04e0a2cd56dfad93d109201e3395766741d12e496f16ca097ea057"
+    }
+  ],
+  "guest_execution": false
+}

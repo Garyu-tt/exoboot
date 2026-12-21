@@ -1,0 +1,58 @@
+{
+  "observed_utc": "2026-12-20T13:38:22.304245+00:00",
+  "snapshot_sha256": "745eafa8dc31cee5eb0870bfa099beed2d6bad5208a5bfde2543913bae41bfb7",
+  "binding_sha256": "8b872483c946ca982d7287d8e7e0d607212c948e77d1aafc6c215f65ec25be73",
+  "snapshot_atomic": false,
+  "hosted_layout": "installed1280",
+  "installer_capable": false,
+  "ram_mib": 1280,
+  "live_owner_checked": false,
+  "guest_3d_confirmed": false,
+  "frame_claimed": false,
+  "serial": {
+    "sha256": "6101b24819209b4f60d7e3f17e89299ab47db19e1046259b6d03fa098e05983e",
+    "size": 77118
+  },
+  "runner": {
+    "sha256": "42189f193a0bf70a1ccc027ddac8681bf0003a4a0bd0412f43d8eb3b03cfa432",
+    "size": 4303573
+  },
+  "runtime": {
+    "samples_checked": 675,
+    "retired": 5402625130,
+    "calls": 670804,
+    "elapsed_ns": 9361691369450
+  },
+  "earlier_checkpoints": [
+    "prompt",
+    "started",
+    "readiness",
+    "manifests"
+  ],
+  "manifest_entries": 6,
+  "supervisor_dispatched": true,
+  "completed_polls": 2,
+  "ready_marker": false,
+  "authenticated_client_verified": false,
+  "xorg_log": {
+    "modelines": 22,
+    "output": "Virtual-1",
+    "connected": true,
+    "initial_width": 1280,
+    "initial_height": 720,
+    "offset": [
+      0,
+      0
+    ],
+    "dpi": [
+      96,
+      96
+    ],
+    "fb_built_in": true,
+    "disk_shader_cache_warning": true,
+    "connected_log_ms": 600173,
+    "selected_log_ms": 600177,
+    "last_log_ms": 600194
+  },
+  "panel_observed": false
+}

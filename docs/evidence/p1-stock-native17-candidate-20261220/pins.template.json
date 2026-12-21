@@ -1,0 +1,18 @@
+{
+  "schema": "native17-stock-submit-v1",
+  "source": "c84b347c01184a3dbbba8d80ca5927938fd53df8",
+  "tree": "4d8f8d3e77996feb57293fb7e82d51b2f4163dee",
+  "builder": "d2bd6466c747e2fbc1e256562ed82cb1d83dcfba",
+  "reference_sha256": "9ebe719a70107be986e2eee91edf9c30c4ab38beaea1dabac0bc8c7b0b903a41",
+  "binary_bytes": null,
+  "binary_sha256": null,
+  "manifest_sha256": null,
+  "package_sha256": null,
+  "commands_sha256": null,
+  "sums_sha256": null,
+  "audit_sha256": null,
+  "receipt_sha256": null,
+  "launch_sha256": null,
+  "result_sha256": null,
+  "verified_sha256": null
+}
