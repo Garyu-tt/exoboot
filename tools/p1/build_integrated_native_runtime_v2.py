@@ -34,25 +34,34 @@ parser.add_argument('--fixed-cache-diagnostics',action='store_true',
  help='opt-in version 2 dense-cache counters; requires experimental-amd64-v1 and dense-two-way')
 parser.add_argument('--with-installed1280',action='store_true',
  help='compile the optional hosted 1280 MiB OS layout; the runtime still requires --installed1280')
+parser.add_argument('--with-installed1216',action='store_true',
+ help='compile the hosted 1216 MiB layout for replay with --installed1216')
 parser.add_argument('--with-gpu-submits',action='count',default=0,
- help='compile successful SUBMIT_3D counters for installed1280 with dense fixed-cache diagnostics')
+ help='compile successful SUBMIT_3D counters for one hosted layout with dense fixed-cache diagnostics')
 args=parser.parse_args()
-if args.with_installed1280 and sys.argv[1:].count('--with-installed1280')!=1:
- parser.error('specify --with-installed1280 explicitly once')
+if args.with_installed1280 and args.with_installed1216:
+ parser.error('select only one hosted layout')
+for key in ('--with-installed1280','--with-installed1216'):
+ if getattr(args,key[2:].replace('-','_')):
+  matches=[word for word in sys.argv[1:] if word.startswith('--') and key.startswith(word)]
+  if matches!=[key]:parser.error('specify '+key+' explicitly once')
 if args.fixed_cache_diagnostics and (args.cpu_profile!='experimental-amd64-v1' or args.native_cache!='dense-two-way'):
  parser.error('--fixed-cache-diagnostics requires experimental-amd64-v1 and dense-two-way')
+if args.with_installed1216 and not __debug__:
+ parser.error('the existing builder assertions must be enabled for an installed1216 build')
 if args.with_installed1280 and not __debug__:
  parser.error('the existing builder assertions must be enabled for an installed1280 build')
 if args.with_gpu_submits:
- if (args.with_gpu_submits!=1 or not args.with_installed1280 or not args.fixed_cache_diagnostics or
+ if (args.with_gpu_submits!=1 or not (args.with_installed1280 or args.with_installed1216) or not args.fixed_cache_diagnostics or
      args.cpu_profile!='experimental-amd64-v1' or args.native_cache!='dense-two-way'):
-  parser.error('--with-gpu-submits requires installed1280, experimental-amd64-v1, dense-two-way and fixed-cache diagnostics')
- for option in ('--with-gpu-submits','--with-installed1280','--fixed-cache-diagnostics','--cpu-profile','--native-cache'):
+  parser.error('--with-gpu-submits requires one hosted layout, experimental-amd64-v1, dense-two-way and fixed-cache diagnostics')
+ installed_option='--with-installed1280' if args.with_installed1280 else '--with-installed1216'
+ for option in ('--with-gpu-submits',installed_option,'--fixed-cache-diagnostics','--cpu-profile','--native-cache'):
   selected=[word.partition('=')[0] for word in sys.argv[1:] if word.startswith('--') and option.startswith(word.partition('=')[0])]
   if selected!=[option]:parser.error('specify '+option+' explicitly once with --with-gpu-submits')
 args.with_gpu_submits=bool(args.with_gpu_submits)
 diagnostics=None
-if args.fixed_cache_diagnostics or args.with_installed1280:
+if args.fixed_cache_diagnostics or args.with_installed1280 or args.with_installed1216:
  import fixed_cache_diagnostics as fixed_diagnostics
 if bool(args.native_source_archive)!=bool(args.native_source_sha256):
  parser.error('--native-source-archive and --native-source-sha256 must be supplied together')
@@ -288,6 +297,16 @@ def write_qemu_wrapper(path,argv):
  path.chmod(0o700)
  return path
 def qualify_installed1280(run,prefix,kernel,folder,base,raw,original_sha,usage):
+ return qualify_installed(run,prefix,kernel,folder,base,raw,original_sha,usage,1280)
+
+def qualify_installed1216(run,prefix,kernel,folder,base,raw,original_sha,usage):
+ return qualify_installed(run,prefix,kernel,folder,base,raw,original_sha,usage,1216)
+
+def qualify_installed(run,prefix,kernel,folder,base,raw,original_sha,usage,mib):
+ mapped,usable,at={1280:(1342177280,1341784064,'4df01000'),
+                   1216:(1275068416,1274675200,'49f01000')}[mib]
+ size=str(mib)
+ label='installed'+size
  # Match the expanded S35 initrd's extent with synthetic bytes. No guest OS,
  # host display, real disk, host input, firmware or installer is involved.
  for text in (b'[--gpu-virgl=gl|gles]',b'[--gpu-output=HOST_OPTIONS]',b'[--native-kernel-zstd]',
@@ -297,33 +316,37 @@ def qualify_installed1280(run,prefix,kernel,folder,base,raw,original_sha,usage):
  with init.open('xb') as f:
   f.write(b'I');f.truncate(38792704)
  before={p:file_sha(p) for p in (init,base,raw,kernel)}
- def trial(name,opts,ram='1280',disk=init,rc=2):
-  return run('native-installed1280-'+name,prefix+[kernel,disk,ram,'200','native']+opts,rc,timeout=60)
- select=['--installed1280']
+ def trial(name,opts,ram=size,disk=init,rc=2):
+  return run('native-'+label+'-'+name,prefix+[kernel,disk,ram,'200','native']+opts,rc,timeout=60)
+ select=['--'+label]
  io=['--disk-zstd='+str(base),'--disk-cow='+str(cow),'--disk-cow-limit-mib=128']
  common=['--graphics-boot-budget','--max-calls=1650000','--native-kernel-zstd','--cmdline=ZSTD nokaslr']
- for name,options,ram,disk in [
-  ('missing',io,'1280',init),('duplicate',select*2+io,'1280',init),
-  ('mixed',select+['--profile16']+io,'1280',init),('ram',select+io,'1536',init),
-  ('no-initrd',select+io,'1280','-'),('raw-rw',select+['--disk-rw='+str(raw)],'1280',init),
-  ('uncapped',select+io[:2],'1280',init),
-  ('unbound-output',select+io+['--gpu-output=720x1280:90'],'1280',init)]:
+ refusals=[
+  ('missing',io,size,init),('duplicate',select*2+io,size,init),
+  ('mixed',select+['--profile16']+io,size,init),('ram',select+io,'1536',init),
+  ('no-initrd',select+io,size,'-'),('raw-rw',select+['--disk-rw='+str(raw)],size,init),
+  ('uncapped',select+io[:2],size,init),
+  ('unbound-output',select+io+['--gpu-output=720x1280:90'],size,init)]
+ if mib==1216:
+  refusals.extend([('foreign-layout',['--installed1280']+io,size,init),
+                   ('foreign-ram',select+io,'1280',init)])
+ for name,options,ram,disk in refusals:
   result=trial(name,common+options,ram,disk)
   if result.stdout or result.stderr!=usage or os.path.lexists(cow):
-   raise RuntimeError('installed1280 refusal failed: '+name)
+   raise RuntimeError(label+' refusal failed: '+name)
  r=trial('zstd-cow',common+select+io,rc=3)
- layout=(b'hosted-layout=installed1280 installer-capable=0 ram-mib=1280 mapped=1342177280 '
-         b'e820-ram=1341784064 kernel='+str(kernel.stat().st_size).encode()+b' initrd=38792704 initrd-at=4df01000')
+ layout=(f'hosted-layout={label} installer-capable=0 ram-mib={size} mapped={mapped} '
+         f'e820-ram={usable} kernel={kernel.stat().st_size} initrd=38792704 initrd-at={at}').encode()
  if (r.stdout!=b'EvIBCD\0' or [line for line in r.stderr.splitlines() if line.startswith(b'hosted-layout=')]!=[layout]
      or b'profile=16 ' in r.stderr or b'virtio-blk mode=rw ' not in r.stderr
      or b'virtio-blk backend=zstd ' not in r.stderr or b' overlay-cap=134217728 ' not in r.stderr
      or b'original-sha256='+original_sha.encode() not in r.stderr or b'stop=guest halted' not in r.stderr
      or r.stderr.count(b'native-kernel-zstd load=')!=4 or not cow.is_file() or cow.is_symlink()
      or not 0<cow.stat().st_size<=128*1024*1024 or any(file_sha(p)!=v for p,v in before.items())):
-  raise RuntimeError('installed1280 synthetic kernel/initrd/overlay control failed')
+  raise RuntimeError(label+' synthetic kernel/initrd/overlay control failed')
  return {'synthetic_initrd_sha256':before[init],'layout':layout.decode(),'cow_bytes':cow.stat().st_size,
          'gpu_opened':False,'whole_guest_boot':False,'physical_execution':False}
-def guard_default_fixed_cache(stdout,installed1280=False):
+def guard_default_fixed_cache(stdout,installed1280=False,installed1216=False):
  # A false option must also reject externally injected #ifdef definitions,
  # response/preprocessed inputs and unknown forced headers in the real recipe.
  seen=0
@@ -331,8 +354,11 @@ def guard_default_fixed_cache(stdout,installed1280=False):
   words=shlex.split(line)
   if not words or words[0]!=str(CC):continue
   seen+=1
-  if not installed1280 and any('SKR_REPLAY_INSTALLED1280' in w or w.endswith('replay_installed1280.c') for w in words):
-   raise RuntimeError('unexpected installed1280 build input')
+  if installed1280 and installed1216:
+   raise RuntimeError('mixed hosted layouts')
+  if not (installed1280 or installed1216) and any(
+      'SKR_REPLAY_INSTALLED' in w or w.endswith(('replay_installed1280.c','replay_installed1216.c')) for w in words):
+   raise RuntimeError('unexpected installed build input')
   if any('SKR_DIAGNOSTIC_FIXED_CACHE' in word or 'SKR_DIAGNOSTIC_GPU_SUBMITS' in word or
          word.startswith(('@','-Wp,','-imacros','-specs','--specs')) or
          word.endswith(('.i','.ii','.gch')) for word in words):
@@ -567,12 +593,14 @@ run('compile-host-net-scope',[CC,'-std=c11','-O2','-Wall','-Wextra','-Werror','-
  '-c',S/'tools/linux/replay_net.c','-o',host_net])
 objects.append(host_net)
 makefile=O/'integrated.mk'
-installed_deps='$(INSTALLED1280) ' if args.with_installed1280 else ''
+installed_deps=('$(INSTALLED1280) ' if args.with_installed1280 else
+                '$(INSTALLED1216) ' if getattr(args,'with_installed1216',False) else '')
 makefile.write_text(f'''$(BUILD_DIR)/aarch64/linux_direct16: tools/linux/replay.c tools/linux/replay_budget.h tools/linux/replay_clock.h tools/linux/replay_fault_report.h {installed_deps}$(REPLAY_PLATFORM) $(REPLAY_NET) $(REPLAY_GPU) $(REPLAY_INPUT) $(REPLAY_KERNEL_ZSTD) $(REPLAY_COMPRESSED_BLOCK) $(X64_TEST) $(LD16_FIXED) $(HEADERS) | $(BUILD_DIR)/aarch64
 \t$(CROSS_CC) $(CPPFLAGS) $(REPLAY_CPU_FLAGS) $(SLIRP_CFLAGS) $(VIRGL_CPPFLAGS) $(LIBEVDEV_CFLAGS) $(ZSTD_CFLAGS) $(CFLAGS) $(PEDANTIC) $(LD16_NATIVE_FLAGS) -DSKR_REPLAY_NET_USER -DSKR_REPLAY_GPU_VIRGL -DSKR_REPLAY_INPUT_EVDEV -DSKR_REPLAY_KERNEL_ZSTD -DSKR_REPLAY_HOST_OUTPUT $(filter-out tools/linux/replay_net.c,$(filter %.c,$^)) $(NATIVE_OBJECTS) $(REPLAY_CPU_LIBS) $(LDFLAGS) -pthread -Wl,--gc-sections $(SLIRP_LIBS) $(VIRGL_LDLIBS) $(LIBEVDEV_LIBS) $(ZSTD_LIBS) -o "$@"
 ''')
 diagnostic_flags=[fixed_diagnostics.FLAG] if args.fixed_cache_diagnostics else []
-installed_flags=[fixed_diagnostics.INSTALLED_FLAG] if args.with_installed1280 else []
+installed_flags=([fixed_diagnostics.INSTALLED_FLAG] if args.with_installed1280 else
+                 [fixed_diagnostics.INSTALLED1216_FLAG] if getattr(args,'with_installed1216',False) else [])
 submit_flags=[fixed_diagnostics.SUBMIT_FLAG] if getattr(args,'with_gpu_submits',False) else []
 integrated_compile=run('build-integrated-runtime',common+['-f','Makefile','-f',makefile,
  'REPLAY_CPU_FLAGS='+' '.join(cpu_flags+cache_flags+diagnostic_flags+installed_flags+submit_flags),'REPLAY_CPU_LIBS='+' '.join(str(p) for p in cpu_libraries),
@@ -580,11 +608,12 @@ integrated_compile=run('build-integrated-runtime',common+['-f','Makefile','-f',m
 if args.fixed_cache_diagnostics:
  fixed_diagnostics.compile_abi(fixed_diagnostics.expanded_compile(integrated_compile.stdout,CC,M/'aarch64/linux_direct16'),
   True,fixed_diagnostics.ABI_SOURCES,S,gpu_submits=args.with_gpu_submits)
-else:guard_default_fixed_cache(integrated_compile.stdout,args.with_installed1280)
+else:guard_default_fixed_cache(integrated_compile.stdout,args.with_installed1280,args.with_installed1216)
 installed_manifest={}
-if args.with_installed1280:
- installed_manifest=fixed_diagnostics.installed1280_inputs(
-  fixed_diagnostics.expanded_compile(integrated_compile.stdout,CC,M/'aarch64/linux_direct16'),True,S)
+if args.with_installed1280 or args.with_installed1216:
+ installed_manifest=fixed_diagnostics.installed_inputs(
+  fixed_diagnostics.expanded_compile(integrated_compile.stdout,CC,M/'aarch64/linux_direct16'),
+  args.with_installed1280,args.with_installed1216,S)
 runtime=O/'runtime';(runtime/'bin').mkdir(parents=True);(runtime/'lib').mkdir()
 binary=runtime/'bin/linux_direct16';shutil.copyfile(M/'aarch64/linux_direct16',binary);binary.chmod(0o755)
 for item in deps['net_libraries']:
@@ -599,10 +628,12 @@ if args.fixed_cache_diagnostics:
   diagnostics['gpu_submits']=fixed_diagnostics.build_submit_controls(run,O,S,CC,binary,commands)
  diagnostics.update(installed_manifest)
  fixed_diagnostics.audit_compile_inputs(O,S,diagnostics,commands,installed1280=args.with_installed1280,
-  gpu_submits=args.with_gpu_submits)
+  installed1216=args.with_installed1216,gpu_submits=args.with_gpu_submits)
 run('runtime-elf',['aarch64-linux-gnu-readelf','-h','-d',binary])
 run('runtime-loader-list',qemu+['--list',binary])
 usage=run('runtime-cli-help',qemu+[binary,'--invalid-option'],2)
+if usage.stderr.count(b'[--installed1216]')!=int(args.with_installed1216):
+ raise RuntimeError('installed1216 CLI selector differs from build intent')
 if usage.stderr.count(b'[--installed1280]')!=int(args.with_installed1280):
  raise RuntimeError('installed1280 CLI selector differs from build intent')
 if args.cpu_profile=='experimental-amd64-v1':
@@ -671,6 +702,9 @@ for suffix,ram,extra in [('normal','64',[]),('profile16','1536',['--profile16'])
 if args.with_installed1280:
  installed_manifest['installed1280_control']=qualify_installed1280(
   run,qemu+[binary],kernel,block_cli,base,raw,packed['original_sha256'],usage.stderr)
+if args.with_installed1216:
+ installed_manifest['installed1216_control']=qualify_installed1216(
+  run,qemu+[binary],kernel,block_cli,base,raw,packed['original_sha256'],usage.stderr)
 cli('native-refuse-missing-nokaslr',kernel,['--native-kernel-zstd','--cmdline=console=ttyS0'],expected=2)
 kernel.write_bytes(fixtures.bz_fixture(frame[:-1]+struct.pack('<I',len(elf))))
 cli('native-refuse-truncated-zstd',kernel,['--native-kernel-zstd','--cmdline=nokaslr'],expected=2)
@@ -738,7 +772,7 @@ if args.fixed_cache_diagnostics:
  # adjacent v2 records instead of deleting output to reuse the legacy marker.
  diagnostics.update(fixed_diagnostics.runtime_controls(run,O,qemu,binary,ordinary.image))
  diagnostics['audit']=fixed_diagnostics.audit(O,S,COMMIT,TREE,diagnostics,commands,installed1280=args.with_installed1280,
-  gpu_submits=args.with_gpu_submits)
+  installed1216=args.with_installed1216,gpu_submits=args.with_gpu_submits)
  save('fixed-cache-diagnostics.json',diagnostics)
  save('fixed-cache-diagnostics-audit.json',diagnostics['audit'])
  diagnostic_manifest={'fixed_cache_diagnostics':diagnostics}
@@ -751,6 +785,7 @@ if not args.package:
   'compressed_artifact_verification':artifact_verification,
   'native_source_mode':native_source_mode,'native_source_archive_sha256':native_digest,
   'seed_or_seed_digest_logged':False,'core_dumps':False,**diagnostic_manifest,**installed_manifest,
+  **({'with_installed1216':True} if args.with_installed1216 else {}),
   **({'with_gpu_submits':True} if args.with_gpu_submits else {})})
  if args.with_gpu_submits:
   fixed_diagnostics.audit_submit_binding(O,diagnostics,diagnostics['audit'],package=False)
@@ -777,7 +812,7 @@ exec "$egl_dir/lib/ld-linux-aarch64.so.1" --inhibit-cache --library-path "$runti
 (runtime/'native-source.tgz').write_bytes(native_data)
 (runtime/'build_integrated_runtime.py').write_bytes(Path(__file__).read_bytes())
 (runtime/'native_source_archive.py').write_bytes(Path(__file__).with_name('native_source_archive.py').read_bytes())
-if args.fixed_cache_diagnostics or args.with_installed1280:
+if args.fixed_cache_diagnostics or args.with_installed1280 or args.with_installed1216:
  (runtime/'fixed_cache_diagnostics.py').write_bytes(Path(__file__).with_name('fixed_cache_diagnostics.py').read_bytes())
 if args.fixed_cache_diagnostics:
  (runtime/'fixed-cache-diagnostics-audit.json').write_bytes((O/'fixed-cache-diagnostics-audit.json').read_bytes())
@@ -824,6 +859,11 @@ if args.with_installed1280:
  manifest.update(installed_manifest)
 else:
  manifest['build_arguments'].pop('with_installed1280')
+if args.with_installed1216:
+ manifest['features_compiled'].append('optional-hosted-installed1216')
+ manifest.update(installed_manifest)
+else:
+ manifest['build_arguments'].pop('with_installed1216')
 if args.with_gpu_submits:
  manifest['features_compiled'].append(fixed_diagnostics.SUBMIT_FEATURE)
 else:
@@ -844,6 +884,7 @@ receipt={'cpu_profile':args.cpu_profile,'native_cache':cache_identity,'cpu_basel
  'exoboot_tree':xmanifest['tree'],'native_source_archive_sha256':native_digest,'native_source_mode':native_source_mode,'physical_execution':False,
  **({'fixed_cache_diagnostics_version':fixed_diagnostics.VERSION} if args.fixed_cache_diagnostics else {})}
 if args.with_installed1280:receipt['with_installed1280']=True
+if args.with_installed1216:receipt['with_installed1216']=True
 if args.with_gpu_submits:receipt['with_gpu_submits']=True
 save('bundle-receipt.json',receipt)
 if args.with_gpu_submits:

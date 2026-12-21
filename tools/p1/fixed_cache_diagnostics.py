@@ -18,6 +18,8 @@ import sys
 MACRO = 'SKR_DIAGNOSTIC_FIXED_CACHE'
 FLAG = '-D' + MACRO + '=1'
 INSTALLED_FLAG = '-DSKR_REPLAY_INSTALLED1280=1'
+INSTALLED1216_FLAG = '-DSKR_REPLAY_INSTALLED1216=1'
+INSTALLED_SHARED = 'tools/linux/replay_installed.h'
 INSTALLED_C = 'tools/linux/replay_installed1280.c'
 VERSION = 2
 FIELDS = '''lookups hit_prefix hit_full misses
@@ -183,6 +185,44 @@ def load_record(path):
     return json.loads(path.read_bytes(), object_pairs_hook=pairs)
 
 
+def installed_binding(m, metadata, report, package):
+    """Cross-check selected adapter, feature and control in a completed receipt."""
+    fields = installed_fields(metadata)
+    name, _ = installed_profile('installed1280_sources' in fields, 'installed1216_sources' in fields)
+    need(name and set(fields) == {name + '_sources'} and
+         same_json(installed_fields(report['expanded_compile']), fields), 'installed audit selection')
+    sources = fields[name + '_sources']
+    need(isinstance(sources, dict), 'installed source table')
+    legacy = name == 'installed1280' and INSTALLED_SHARED not in sources
+    expected = {INSTALLED_C, 'tools/linux/replay_' + name + '.h'}
+    if not legacy:
+        expected.add(INSTALLED_SHARED)
+    need(set(sources) == expected, 'installed source inventory')
+    selected = {'with_' + name: True}
+    if package:
+        need(same_json(installed_fields(m['build_arguments']), selected)
+             and [f for f in m['features_compiled'] if f.startswith('optional-hosted-installed')] ==
+             ['optional-hosted-' + name], 'installed package feature selection')
+    elif name == 'installed1216' or 'with_' + name in m:
+        fields.update(selected)
+    control = name + '_control'
+    if control in m or not legacy or any(c['name'].startswith('native-installed') for c in m['commands']):
+        trial = m.get(control)
+        size = int(name[-4:])
+        initrd = '49f01000' if size == 1216 else '4df01000'
+        layout = (f'hosted-layout={name} installer-capable=0 ram-mib={size} mapped={size << 20} '
+                  f'e820-ram={(size << 20) - 0x60000} kernel=[1-9][0-9]* initrd=38792704 initrd-at={initrd}')
+        need(isinstance(trial, dict) and isinstance(trial.get('layout'), str)
+             and re.fullmatch(layout, trial['layout']) and type(trial.get('cow_bytes')) is int
+             and 0 < trial['cow_bytes'] <= 128 * 1024**2
+             and trial.get('synthetic_initrd_sha256') == 'a6a4bf314d4045fccc4fae1ac17505f041918bfa6b1f53cca04c20f4fe6af351'
+             and all(trial.get(k) is False for k in ('gpu_opened', 'whole_guest_boot', 'physical_execution')),
+             'installed synthetic control')
+        fields[control] = trial
+    need(same_json(installed_fields(m), fields), 'installed receipt identity')
+    return selected
+
+
 def audit_submit_binding(output, metadata, report, *, package):
     """Bind the additional ABI report to the selected final/qualification record."""
     output = Path(output)
@@ -197,9 +237,9 @@ def audit_submit_binding(output, metadata, report, *, package):
          'detached GPU submit audit')
     manifest_path = root / 'MANIFEST.json' if package else output / 'qualification-receipt.json'
     m = load_record(manifest_path)
+    selected = installed_binding(m, metadata, report, package)
     need(m['cpu_profile'] == 'experimental-amd64-v1' and m['native_cache']['profile'] == 'dense-two-way'
          and same_json(m['fixed_cache_diagnostics'], metadata)
-         and same_json(m['installed1280_sources'], metadata['installed1280_sources'])
          and m['physical_execution'] is False
          and digest(json.dumps(m['commands'], sort_keys=True).encode()) == report['commands_sha256'],
          'GPU submit profile or command provenance mismatch')
@@ -213,12 +253,12 @@ def audit_submit_binding(output, metadata, report, *, package):
          'GPU submit runtime binding')
     if package:
         args = m['build_arguments']
-        need(m['schema'] == 'p1-integrated-native-runtime-v2' and receipt['with_installed1280'] is True
+        need(m['schema'] == 'p1-integrated-native-runtime-v2' and same_json(installed_fields(receipt), selected)
              and receipt['manifest_sha256'] == file_sha(manifest_path)
              and args['cpu_profile'] == m['cpu_profile'] and args['native_cache'] == m['native_cache']['profile']
-             and all(args[k] is True for k in ('with_gpu_submits', 'fixed_cache_diagnostics', 'with_installed1280'))
+             and all(args[k] is True for k in ('with_gpu_submits', 'fixed_cache_diagnostics'))
              and all(m['features_compiled'].count(k) == 1 for k in
-                     (SUBMIT_FEATURE, 'optional-fixed-cache-diagnostics-v2', 'optional-hosted-installed1280')),
+                     (SUBMIT_FEATURE, 'optional-fixed-cache-diagnostics-v2')),
              'GPU submit package selection or manifest digest mismatch')
         need(same_json(load_record(root / 'fixed-cache-diagnostics-audit.json'), report),
              'GPU submit packaged audit differs')
@@ -582,26 +622,52 @@ def provenance(output, source, compiler, commands, binary, libraries, objects, n
             'nvgldemo_archive_sha256': '81c82e4d4ccdbeb6fbe83cf0a4450dfcca7517e09205746a6c3004abc5b13746'}
 
 
-def installed1280_inputs(words, enabled, source):
-    """Validate the expanded final link, independent of the cache counters."""
-    need(type(enabled) is bool, 'installed1280 selector')
-    need([v for v in words if 'SKR_REPLAY_INSTALLED1280' in v] ==
-         ([INSTALLED_FLAG] if enabled else []), 'installed1280 macro missing or unexpected')
-    need([v for v in words if Path(v).name == 'replay_installed1280.c'] ==
-         ([INSTALLED_C] if enabled else []), 'installed1280 adapter missing or unexpected')
-    if not enabled:
+def installed_profile(installed1280, installed1216):
+    need(type(installed1280) is bool and type(installed1216) is bool and
+         not (installed1280 and installed1216), 'select at most one installed layout')
+    if installed1280:
+        return 'installed1280', INSTALLED_FLAG
+    if installed1216:
+        return 'installed1216', INSTALLED1216_FLAG
+    return None, None
+
+
+def installed_fields(record):
+    return {k: v for k, v in record.items() if k.startswith(('installed', 'with_installed'))}
+
+
+def installed_inputs(words, installed1280, installed1216, source):
+    """The two hosted layouts share one C unit and use distinct opt-in flags."""
+    name, flag = installed_profile(installed1280, installed1216)
+    need([v for v in words if 'REPLAY_INSTALLED' in v] == ([flag] if flag else []),
+         'installed macro missing, mixed or noncanonical')
+    need([v for v in words if Path(v).name.startswith('replay_installed') and v.endswith('.c')] ==
+         ([INSTALLED_C] if name else []), 'installed adapter missing or unexpected')
+    if not name:
         return {}
     for macro in ('SKR_X64_SYSTEM_CANONICAL_PAIR', 'SKR_REPLAY_KERNEL_ZSTD',
                   'SKR_REPLAY_GPU_VIRGL', 'SKR_REPLAY_HOST_OUTPUT'):
-        need([v for v in words if macro in v] == ['-D' + macro], 'installed1280 requires ' + macro)
-    paths = [INSTALLED_C, INSTALLED_C[:-1] + 'h']
-    need(all((source / p).is_file() and not (source / p).is_symlink() for p in paths),
-         'installed1280 sources')
-    return {'installed1280_sources': {p: file_sha(source / p) for p in paths}}
+        need([v for v in words if macro in v] == ['-D' + macro], name + ' requires ' + macro)
+    paths = [INSTALLED_C, 'tools/linux/replay_' + name + '.h']
+    # Preserve the old two-file 1280 receipts only for a pre-shared source tree.
+    source = Path(source)
+    need(all((source / p).is_file() and not (source / p).is_symlink() for p in paths), name + ' sources')
+    shared = source / INSTALLED_SHARED
+    if (installed1216 or os.path.lexists(shared) or os.path.lexists(source / 'tools/linux/replay_installed1216.h')
+            or any(b'replay_installed.h' in (source / p).read_bytes() for p in paths)):
+        need(shared.is_file() and not shared.is_symlink(), 'missing or symlinked installed common header')
+        paths.append(INSTALLED_SHARED)
+    return {name + '_sources': {p: file_sha(source / p) for p in paths}}
 
 
-def audit_compile_inputs(output, source, metadata, commands, *, installed1280=False, gpu_submits=False):
+def installed1280_inputs(words, enabled, source):
+    return installed_inputs(words, enabled, False, source)
+
+
+def audit_compile_inputs(output, source, metadata, commands, *, installed1280=False, installed1216=False, gpu_submits=False):
     """Reject mixed/opaque compiler inputs before running the final ELF."""
+    _, installed_flag = installed_profile(installed1280, installed1216)
+    need(not gpu_submits or installed_flag, 'GPU submissions require an installed layout')
     output, source = Path(output).resolve(), Path(source).resolve()
     p = metadata['provenance']
     git = lambda *args: subprocess.check_output(['git', '-C', str(source), *args], text=True).strip()
@@ -621,14 +687,18 @@ def audit_compile_inputs(output, source, metadata, commands, *, installed1280=Fa
     proof = compile_abi(words, True, ABI_SOURCES, source, gpu_submits=gpu_submits)
     need(words == p['expanded_compile'], 'expanded compiler command changed')
     tracked = set(git('ls-files', '-z').split('\0'))
-    installed = installed1280_inputs(words, installed1280, source)
-    need({k: metadata[k] for k in ('installed1280_sources',) if k in metadata} == installed and
-         set(installed.get('installed1280_sources', {})) <= tracked, 'installed1280 identity')
+    installed = installed_inputs(words, installed1280, installed1216, source)
+    need(same_json(installed_fields(metadata), installed) and
+         all(set(files) <= tracked for files in installed.values()), 'installed source identity')
+    make_flags = [arg for arg in actual.args if arg.startswith('REPLAY_CPU_FLAGS=') or 'REPLAY_INSTALLED' in arg]
+    if make_flags:
+        need(len(make_flags) == 1 and make_flags[0].startswith('REPLAY_CPU_FLAGS=') and
+             [v for v in make_flags[0].split('=', 1)[1].split() if 'REPLAY_INSTALLED' in v] ==
+             ([installed_flag] if installed_flag else []), 'installed Make selection')
     if gpu_submits:
-        need(installed1280 is True and set(SUBMIT_FILES) <= tracked, 'GPU submit plan or source inventory')
-        expected_flags = 'REPLAY_CPU_FLAGS=' + ' '.join(CPU_FLAGS + CACHE_FLAGS + [FLAG, INSTALLED_FLAG, SUBMIT_FLAG])
-        need([word for word in actual.args if word.startswith('REPLAY_CPU_FLAGS=')] == [expected_flags],
-             'GPU submit Make selection')
+        need(set(SUBMIT_FILES) <= tracked, 'GPU submit plan or source inventory')
+        expected_flags = 'REPLAY_CPU_FLAGS=' + ' '.join(CPU_FLAGS + CACHE_FLAGS + [FLAG, installed_flag, SUBMIT_FLAG])
+        need(make_flags == [expected_flags], 'GPU submit Make selection')
         proof['gpu_submits'] = submit_controls(output, source, p['compiler'], binary, commands)
         need(same_json(proof['gpu_submits'], metadata.get('gpu_submits')), 'GPU submit provenance mismatch')
     else:
@@ -661,8 +731,8 @@ def audit_compile_inputs(output, source, metadata, commands, *, installed1280=Fa
                        '-include', '-o', '-ldl', '-lm', '-UNDEBUG'}
     allowed_options.update(flag.split('=')[0] for flag in macros)
     allowed_options.update(flag.split('=')[0] + '=1' for flag in macros)
-    if installed1280:
-        allowed_options.add(INSTALLED_FLAG)
+    if installed_flag:
+        allowed_options.add(installed_flag)
     if gpu_submits:
         allowed_options.add(SUBMIT_FLAG)
     for word in words[1:]:
@@ -711,13 +781,14 @@ def audit_compile_inputs(output, source, metadata, commands, *, installed1280=Fa
     return proof
 
 
-def audit(output, source, commit, tree, metadata, commands, *, installed1280=False, gpu_submits=False):
+def audit(output, source, commit, tree, metadata, commands, *, installed1280=False, installed1216=False, gpu_submits=False):
     """Additional audit requiring original source, build files and dependency bytes.
 
     A record-only export is insufficient: absent binaries, libraries or source
     fail closed. External dependency origin remains the full artifact audit's
     responsibility; this audit binds those inputs to one uniform source ABI.
     """
+    installed_profile(installed1280, installed1216)
     output, source = Path(output).resolve(), Path(source).resolve()
     need(metadata['schema'] == 'p1-fixed-cache-diagnostics-v2' and metadata['enabled'] is True and
          metadata['version'] == VERSION and metadata['fields'] == FIELDS and metadata['macro'] == FLAG,
@@ -737,9 +808,8 @@ def audit(output, source, commit, tree, metadata, commands, *, installed1280=Fal
          'additional command set differs')
     need('native-runtime-stats-cli' not in records, 'legacy stats gate cannot qualify an enabled diagnostic ABI')
     proof = audit_compile_inputs(output, source, metadata, commands, installed1280=installed1280,
-                                 gpu_submits=gpu_submits)
-    if installed1280:
-        proof['installed1280_sources'] = metadata['installed1280_sources']
+                                 installed1216=installed1216, gpu_submits=gpu_submits)
+    proof.update(installed_fields(metadata))
     target, binary = Path(p['runtime_target']), Path(p['runtime_binary'])
     need(file_sha(target) == file_sha(binary) == metadata['runtime_binary_sha256'], 'final runtime binary differs')
     for name in ('numeric', 'off', 'on'):
@@ -782,24 +852,26 @@ def audit(output, source, commit, tree, metadata, commands, *, installed1280=Fal
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--output-dir', required=True, type=Path)
     parser.add_argument('--source', required=True, type=Path)
     parser.add_argument('--commit', required=True)
     parser.add_argument('--tree', required=True)
-    parser.add_argument('--with-installed1280', action='store_true')
+    layouts = parser.add_mutually_exclusive_group()
+    layouts.add_argument('--with-installed1280', action='store_true')
+    layouts.add_argument('--with-installed1216', action='store_true')
     parser.add_argument('--with-gpu-submits', action='count', default=0)
     args = parser.parse_args()
-    if args.with_gpu_submits and (args.with_gpu_submits != 1 or not args.with_installed1280
-            or sys.argv[1:].count('--with-gpu-submits') != 1
-            or sum('--with-installed1280'.startswith(x) for x in sys.argv[1:] if x.startswith('--')) != 1):
-        parser.error('specify --with-gpu-submits and --with-installed1280 explicitly once')
-    if args.with_installed1280 and sys.argv[1:].count('--with-installed1280') != 1:
-        parser.error('specify --with-installed1280 explicitly once')
+    name, _ = installed_profile(args.with_installed1280, args.with_installed1216)
+    if name and sys.argv[1:].count('--with-' + name) != 1:
+        parser.error('specify --with-' + name + ' explicitly once')
+    if args.with_gpu_submits and (args.with_gpu_submits != 1 or not name):
+        parser.error('specify --with-gpu-submits and exactly one installed layout explicitly once')
     metadata = load_record(args.output_dir / 'fixed-cache-diagnostics.json')
     commands = load_record(args.output_dir / 'commands.json')
     result = audit(args.output_dir, args.source, args.commit, args.tree, metadata, commands,
-                   installed1280=args.with_installed1280, gpu_submits=bool(args.with_gpu_submits))
+                   installed1280=args.with_installed1280, installed1216=args.with_installed1216,
+                   gpu_submits=bool(args.with_gpu_submits))
     if args.with_gpu_submits:
         audit_submit_binding(args.output_dir, metadata, result,
                              package=(args.output_dir / 'runtime/MANIFEST.json').is_file())

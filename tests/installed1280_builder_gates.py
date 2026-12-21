@@ -122,7 +122,7 @@ class Plans(unittest.TestCase):
                     gate.installed1280_inputs(words, True, Path('.'))
 
     def test_synthetic_control_plan(self):
-        nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'qualify_installed1280']
+        nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('qualify_installed','qualify_installed1280')]
         usage = (b'SKRILLEX_EXPERIMENTAL_AMD64_V1\nUsage: runtime [--installed1280] '
                  b'[--gpu-virgl=gl|gles] [--gpu-output=HOST_OPTIONS] [--native-kernel-zstd] '
                  b'[--disk-zstd=BASE] [--disk-cow=FILE --disk-cow-limit-mib=N]\nnative replay total syncs=0\n')
