@@ -1,0 +1,72 @@
+[
+  {
+    "phase": "prompt",
+    "observed_utc": "2026-12-21T13:46:18.703322+00:00",
+    "retired": 2184967108,
+    "calls": 271810,
+    "elapsed_ns": 3142453315051,
+    "samples_checked": 273,
+    "snapshot_sha256": "e499e95edfb1a8fb4fbdfae579d67188cfea248847d25e78bdcd93f3b7466030",
+    "serial_bytes": 54524,
+    "serial_sha256": "aa097a9d15050aed25bad3ec0438050467845ec15e98e43cbc44a413783eba09",
+    "runner_bytes": 1254033,
+    "runner_sha256": "8cdf5bd134c13f5feeeececdd94f65cdfa4dac81f2e849682a5723648a60a950",
+    "reader_output_sha256": "dd0caae539cf7be456088784a8bd610a02b3b362300af38ba9d9a9b20f2ec061"
+  },
+  {
+    "phase": "started",
+    "observed_utc": "2026-12-21T14:01:18.707710+00:00",
+    "retired": 2641208960,
+    "calls": 328259,
+    "elapsed_ns": 4032386136430,
+    "samples_checked": 330,
+    "snapshot_sha256": "3290b363cade8356e2db149863b3c1ec8b2bef4eef5d396776d0f0d280b9f92b",
+    "serial_bytes": 58453,
+    "serial_sha256": "07a2ad66a818089e812ae6a7215f58de194b4cf7429a01b657d4524ebd473c73",
+    "runner_bytes": 1703967,
+    "runner_sha256": "11f6c9787dcee87c74d5d2d63afc34871f5cf0a763fbb508740ea6d267af37a6",
+    "reader_output_sha256": "62d36a955a79ee58a1e9926c6a64f8a21d6eda24e4102fd16837a70d3a2eb3e2"
+  },
+  {
+    "phase": "readiness",
+    "observed_utc": "2026-12-21T14:25:19.187058+00:00",
+    "retired": 3417580193,
+    "calls": 423975,
+    "elapsed_ns": 5479204781920,
+    "samples_checked": 427,
+    "snapshot_sha256": "c2d739d3bf953301335705101749c4b4279539d91eec04450d70a2c3c6a54fdf",
+    "serial_bytes": 66656,
+    "serial_sha256": "0ac39b0f0e9864770159b975c158161866b0fca2c92eded6cdeb0991b37537f8",
+    "runner_bytes": 2378283,
+    "runner_sha256": "45c2f9ccca6345ebfaf207d9ee9ff3dc32bc84c7572a7e8a02cb466f16cb7ae0",
+    "reader_output_sha256": "f041f92929ac2841f80b46d1567bc28d60be74671c030554c75e71b696374589"
+  },
+  {
+    "phase": "setup",
+    "observed_utc": "2026-12-21T14:29:18.070622+00:00",
+    "retired": 3529625036,
+    "calls": 438233,
+    "elapsed_ns": 5713713856101,
+    "samples_checked": 441,
+    "snapshot_sha256": "c96501693395f2d4103e08f56e1721158f5b3e56c05135b86f6b365a94cae992",
+    "serial_bytes": 67527,
+    "serial_sha256": "56548843ae0cec079e169605e1b7a1032535018c3ea0b501a8bc513c394fac57",
+    "runner_bytes": 2519147,
+    "runner_sha256": "91a78ef59069835ac8e30182bd8d5eb8dbfd5b5f2c87faf6fe7c4c636e2e3659",
+    "reader_output_sha256": "13cf04448d1eed09c0afac89a83ed3abeb86af7a57f0d3c3d834cc2ab422dcb4"
+  },
+  {
+    "phase": "manifests",
+    "observed_utc": "2026-12-21T14:33:18.597899+00:00",
+    "retired": 3649682217,
+    "calls": 453245,
+    "elapsed_ns": 5960189609132,
+    "samples_checked": 456,
+    "snapshot_sha256": "ee44c442e4e1fcd28677357f305d135f19fa4e5691a6954907c6e10474ff921c",
+    "serial_bytes": 68364,
+    "serial_sha256": "a61bd66bd3ced18be34ab8de8b018532b05d80af1683fcfed1a2a39364c86fcc",
+    "runner_bytes": 2649408,
+    "runner_sha256": "f02ad97cc06237cce529767ca430b6255b10f8e8b565d6168475e4d5e2173ec6",
+    "reader_output_sha256": "11bf2cf57b96044735bb8b381193eacbf6e4128064f6c115cc6ccf550d7eda9d"
+  }
+]
