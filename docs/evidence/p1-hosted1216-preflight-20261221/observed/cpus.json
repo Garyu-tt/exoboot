@@ -1,0 +1,27 @@
+{
+  "accounting_fault": 0,
+  "calls": 32,
+  "cow_sha256": "4135eac2e9507f8182d97c1de485bbb38e4a081755f21d794e58de2e6a47b8f7",
+  "disk_read": 0,
+  "disk_written": 0,
+  "guest_3d": false,
+  "initrd_sha256": "fa8616079b7f71ac7bbe011c8a169395a29a215497d177f749bb4de404a05874",
+  "launch_provenance_verified": false,
+  "layout_mib": 1216,
+  "outputs": [
+    {
+      "normalized_1216_sha256": "f2035329d2a457e4e0a764e5a7cd561168da73f3f71971f92d97deb425fb59e9",
+      "runner_sha256": "70bb6b9d2e581bcb785d062ae984d199741f8478d2e914d08e45b5c6201623a7"
+    },
+    {
+      "normalized_1216_sha256": "f2035329d2a457e4e0a764e5a7cd561168da73f3f71971f92d97deb425fb59e9",
+      "runner_sha256": "c8c18fd355f46f5574f21800c6350725ccd5dcf4f656813de32c1f5bbf181e5d"
+    }
+  ],
+  "package_verified": false,
+  "physical_execution": false,
+  "projected_1280_sha256": "9fd2e0d6596b853bc5f94afd928e257dabfe034ec1b66aba9424886d21ebc14e",
+  "retired": 262144,
+  "schema": "installed1216-cpu-output-v1",
+  "target_authorized": false
+}

@@ -1,0 +1,44 @@
+{
+  "audit_sha256": "9aa212219689df38ae4e75a083a1b4025c757f271a7aae39e33929eead0cd394",
+  "budget_count": 25,
+  "budget_sha256": "d2442789eca5592af0a98750edbaab5ce8a909392bc8b06adc8535f9cd7b8c96",
+  "builder_commit": "91996a44c74344623bbd8140a4bd1fb0096dacdb",
+  "builder_sha256": "5469b234e47407f1c31d02e7556fe6fce9249aa3cab556b5054aea219fcbb201",
+  "commands": 163,
+  "cpu_output_sha256": "a8d31ee397fbb3f03f45911ddc7dc806f42fb035adda5b1bc8691133fce69ed0",
+  "derived_builder_sha256": "7b4c5cd411624e35c9d12a992571d0e01c02cccdd4fadde502ccdf1a954e1932",
+  "diagnostic_auditor_sha256": "274e92cadc3d56fdb5bb39aee4e437b4f549952f83f25f65d2f5a863774febc4",
+  "end_utc": "2026-12-21T13:46:26Z",
+  "expected_nonzero": 48,
+  "guest_3d": false,
+  "installed1216_sources": {
+    "tools/linux/replay_installed.h": "cc275be86caa20bebc298b3ce0d6b99e2a8a0eb81d8dabf27147f253132946f0",
+    "tools/linux/replay_installed1216.h": "482c668331a14f528fee62e39f4988fe561a246c6591f217a3c764cc527bf798",
+    "tools/linux/replay_installed1280.c": "5209e6c754e59ae398f76ff45cbec18bc3dadb39e0a80520a80b2e0edea73f7d"
+  },
+  "launch_permitted": false,
+  "package_entries": 31,
+  "physical_execution": false,
+  "runtime": {
+    "binary_bytes": 668504,
+    "binary_sha256": "d225007d927b359b80cabb928cc166e16bfd2a5f1fa36740f4edf3e56e03036d",
+    "bytes": 8403588,
+    "manifest_sha256": "273ab8d2d12d8098729e92dc00652245dafb5789419367ab8ddd6b4dfed18000",
+    "native_source_archive_sha256": "c4e33f0a47824302d2964f69342825d50c8d4ec5356a8b9d5f1c0c7ac2e97ff0",
+    "native_source_mode": "explicit-archive+hoag-virtual-v1",
+    "sha256": "53eb3291504de290f8600fb140a33c04bb8e6530b00badab36f200e87c89c312",
+    "skrillex_commit": "6f49ee1b1cc4541cad1db3cb0624d9dd1120a13d",
+    "skrillex_tree": "8c3718c02ed4e854317bf99bc8b965a6a755a85b"
+  },
+  "scope": "hosted1216-WSL-local",
+  "start_utc": "2026-12-21T13:35:35Z",
+  "streams": 326,
+  "synthetic_control": {
+    "cow_bytes": 134164480,
+    "gpu_opened": false,
+    "layout": "hosted-layout=installed1216 installer-capable=0 ram-mib=1216 mapped=1275068416 e820-ram=1274675200 kernel=4096 initrd=38792704 initrd-at=49f01000",
+    "physical_execution": false,
+    "synthetic_initrd_sha256": "a6a4bf314d4045fccc4fae1ac17505f041918bfa6b1f53cca04c20f4fe6af351",
+    "whole_guest_boot": false
+  }
+}
