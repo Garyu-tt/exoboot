@@ -1,0 +1,195 @@
+{
+  "authenticated_client_verified": true,
+  "binding_sha256": "e2e5459b948f55a9e9580966a9fac3fafe634d4526ad7121f93b4f740482e8cb",
+  "capture": null,
+  "capture_artifacts_verified": false,
+  "config_sha256": "10ceb669e26748f062e4e6984dfd7fba3d3f5d8d9bd7ec8f8f042f695b8e3ceb",
+  "end_utc": "2026-12-21T06:10:37Z",
+  "finished_utc": "2026-12-21T06:11:32.250291+00:00",
+  "guest_3d_verified": false,
+  "intermediate_receipts": [],
+  "kde_verified": false,
+  "memory": {
+    "max_gap_seconds": 30.01,
+    "min_general_kib": 1599088,
+    "peak_sampled_hwm_kib": 371240,
+    "samples": 703
+  },
+  "metadata_chain_sha256": "38cce548674a9e4869d7181894ca653a76f6dd21e07eb67088211dc13601229d",
+  "milestone_snapshot_sha256": {
+    "manifests": "e4b2a92f77a12f1be785b29e63559aa1fddee26f58750cf3407c8104bb61b50f",
+    "prompt": "481f5a67ec45ad113b77c89bc6bbd4a1719ab6318e8062842af1fdfea1260963",
+    "readiness": "22b44650d3d01c4627653ff4f6d20036242b9e85747a08c85c800b47baea8dc9",
+    "started": "9c51eef9e574191f89ef9338990a8264fccf677ea568a22193169002225a289a"
+  },
+  "observations": 23,
+  "observed_utc": "2026-12-21T06:11:25.817059+00:00",
+  "panel_verified": false,
+  "process_liveness_checked": false,
+  "ranges_observing_growth": 3,
+  "raw_status": 3,
+  "recorded_requests": 584,
+  "replay_stop_verified": true,
+  "runner": {
+    "call_limit_reached": true,
+    "capture_artifacts_verified": false,
+    "capture_completion_logged": false,
+    "capture_consumer": null,
+    "capture_failure_code": 125,
+    "capture_failure_stage": "closed_without_resource",
+    "capture_frame": null,
+    "capture_outcome": "request_without_resource",
+    "capture_producer": null,
+    "capture_request_logged": true,
+    "capture_requested_after_frame": 1659,
+    "capture_resource_id": null,
+    "causes": {
+      "cursor": 1,
+      "disable": 3,
+      "flush": 1651,
+      "reset": 2,
+      "scanout": 3
+    },
+    "clear_frames": 5,
+    "client_attribution_verified": false,
+    "complete_runner_lines": 227062,
+    "cursor_frames": 1,
+    "disk_bytes_read": 97735680,
+    "disk_bytes_written": 0,
+    "final_fixed": {
+      "emit_attempts": 2212122174,
+      "emit_failures": 0,
+      "emit_success": 2212122174,
+      "emitter_calls": 2226602350,
+      "fetch_ad_commits": 2,
+      "fetch_ad_retries": 0,
+      "full_fetch_short": 125934,
+      "full_fetches": 5428430165,
+      "hit_full": 912972150,
+      "hit_prefix": 1860527084,
+      "lift_attempts": 2212158456,
+      "lift_failures": 12,
+      "lookups": 4985657690,
+      "miss_budget": 258704,
+      "miss_bytes": 1299,
+      "miss_empty": 14481730,
+      "miss_pc": 2197416717,
+      "miss_span": 6,
+      "miss_system": 0,
+      "misses": 2212158456,
+      "overflow_executions": 14480176,
+      "overflow_retries": 14480176,
+      "prefix_changed": 154165,
+      "prefix_matches": 1860527084,
+      "prefix_probes": 1860681250,
+      "prefix_short": 1,
+      "prefix_skip_key": 10872840453,
+      "prefix_skip_tail": 913300263
+    },
+    "final_runtime": {
+      "cache-hits": 2773491524,
+      "calls": 1650000,
+      "elapsed-ns": 21061967319258,
+      "native-blocks": 4985613698,
+      "retired": 11060846523,
+      "status": 6
+    },
+    "gpu_close": {
+      "backend-failures": 0,
+      "close-ok": 1,
+      "commands": 3392,
+      "contexts-created": 7,
+      "contexts-destroyed": 7,
+      "copied-from-guest": 12903772160,
+      "copied-to-guest": 12903772160,
+      "fence-waits": 3388,
+      "fences": 3388,
+      "polls": 2198039,
+      "rejected": 0
+    },
+    "gpu_rejections_or_failures": false,
+    "gpu_submit_stats_present": false,
+    "guest_flushes": 0,
+    "imports": 3,
+    "paired_runtime_and_fixed_samples": 1382,
+    "presenter": {
+      "cpu_upload": 0,
+      "flip_y": 1,
+      "guest": [
+        1280,
+        720
+      ],
+      "mode": "720x1280:0:wide-y",
+      "native": [
+        720,
+        1280
+      ],
+      "rotation": 0,
+      "view": [
+        1280,
+        720
+      ]
+    },
+    "progress_samples": 1381,
+    "readbacks": 0,
+    "resource_frames": 1654,
+    "retired_limit_reached": false,
+    "rip": "ffffffff821ef355",
+    "status": 6,
+    "stop": "guest instruction budget exhausted",
+    "stop_record_sha256": "a4c4164d396cf43e12016f57411487d52b2aad2348e13084ea79753a36f4fcbe",
+    "swaps": 1660,
+    "sync_markers": 221212
+  },
+  "sampler_pid_verified": false,
+  "schema": "p1-g10-closure-v1",
+  "serial": {
+    "anchor_serial_bytes": {
+      "manifests": 68392,
+      "prompt": 54520,
+      "readiness": 66688,
+      "started": 58485
+    },
+    "authenticated_xdpyinfo_status": 0,
+    "client_dispatch_verified": true,
+    "completed_status_responses": 4,
+    "ready_marker_verified": true,
+    "xmessage_execution_verified": false
+  },
+  "snapshot_atomic": false,
+  "start_utc": "2026-12-21T00:19:34Z",
+  "terminal_checkpoint": true,
+  "terminal_files": {
+    "memory-samples.tsv": {
+      "sha256": "7b4c86ba7caf14c7c64df3b15263dfa8cfc56f71c9d9ba85ed1f7f82c035a84d",
+      "size": 38023
+    },
+    "runner.log": {
+      "sha256": "209bf80ace7873cf9d4368fa93ca249fb7ead440096df71fe5ed6373e4194d02",
+      "size": 9867600
+    },
+    "serial.log": {
+      "sha256": "60ebaf870b55fe35fd51d57022c587e509c70d904b6a379907677dc00dbfa037",
+      "size": 82321
+    }
+  },
+  "terminal_receipts": {
+    "completion.json": {
+      "sha256": "96226cca26af7aefbb0f7f4a1c24e9193f7bb14bd92a575d5c5cf4d048c2e8ec",
+      "size": 119
+    },
+    "end.utc": {
+      "sha256": "f701b47722e4fa969c30c1703eb9e22a8b1046130e05b3a9266199130f369c12",
+      "size": 21
+    },
+    "raw-status": {
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2",
+      "size": 2
+    }
+  },
+  "terminal_records_reread": 3,
+  "terminal_requests_sha256": "28e982e3b30fbd2f8ed7bf54284054949386e9d84d3a5a101692b97d12c998ed",
+  "terminal_snapshot_sha256": "085c144654115f080a033f29752598f3358ce9cd69068c5ac84bce452effacda",
+  "wall_interval_seconds": 21063,
+  "xorg_ready_verified": true
+}
