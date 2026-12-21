@@ -1,0 +1,3 @@
+PASS llvmpipe-RGBA8 id=1 pixels=4096 raw-nearest=0 raw-linear=0 forced-alpha-changes=0 vs-premul-white=0 vs-premul-blue=0
+PASS llvmpipe-RGBA8 id=2 pixels=4096 raw-nearest=0 raw-linear=0 forced-alpha-changes=2048 vs-premul-white=2048 vs-premul-blue=2048
+PASS wire-to-API full=4 moves=2 hides=2 partial=2 short=1 failed-fence=1 X8-forces-opaque=1 A8-forces-opaque=0 external-virgl=0
