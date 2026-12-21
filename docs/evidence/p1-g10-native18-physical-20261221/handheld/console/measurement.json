@@ -1,0 +1,129 @@
+{
+  "schema": "g10-console-pitch-v1",
+  "display": [
+    1280,
+    720
+  ],
+  "console": [
+    160,
+    45
+  ],
+  "assumed_cell": [
+    8,
+    16
+  ],
+  "start_guest_s": "195.954103",
+  "last_guest_s": "288.904711",
+  "columns": [
+    47,
+    47,
+    47,
+    49,
+    48,
+    45,
+    36,
+    45,
+    60,
+    38,
+    38,
+    39,
+    45,
+    43,
+    23,
+    72,
+    40,
+    72,
+    44,
+    42,
+    42,
+    65,
+    66,
+    80,
+    70,
+    88,
+    123
+  ],
+  "serial_sha256": "98536a0950ae96d7f4113a0bee3ad462e8ebbda46fc81a5587e35d4a43e2f688",
+  "ordered_rows_lf_sha256": "ebcd6c4c52871a10c7b002b1b954c856631291645e1bcc211bc81477162a1c78",
+  "selected_camera_corners": [
+    [
+      279.128,
+      1111.915
+    ],
+    [
+      1180.622,
+      1079.888
+    ],
+    [
+      1213.902,
+      1596.742
+    ],
+    [
+      216.14,
+      1594.53
+    ]
+  ],
+  "edge_samples_and_max_error_px": [
+    [
+      71,
+      1.77
+    ],
+    [
+      141,
+      1.86
+    ],
+    [
+      74,
+      1.39
+    ],
+    [
+      150,
+      1.72
+    ]
+  ],
+  "baseline": {
+    "column_pitch": 7.908907,
+    "row_pitch": 16.042271,
+    "relative_scale": 0.986008,
+    "forward_correlation": 0.999977,
+    "reverse_correlation": -0.154777,
+    "max_horizontal_residual": 2.931248,
+    "max_vertical_residual": 0.634903
+  },
+  "trials": 25,
+  "sensitivity": {
+    "column_pitch": [
+      7.900415,
+      7.928193
+    ],
+    "row_pitch": [
+      16.016717,
+      16.070827
+    ],
+    "relative_scale": [
+      0.985892,
+      0.987279
+    ],
+    "forward_correlation": [
+      0.999973,
+      0.999983
+    ],
+    "reverse_correlation": [
+      -0.155096,
+      -0.154314
+    ],
+    "max_horizontal_residual": [
+      2.578852,
+      2.951637
+    ],
+    "max_vertical_residual": [
+      0.625775,
+      0.832422
+    ]
+  },
+  "console_pitch_compatible": true,
+  "readback_paired": false,
+  "window_verified": false,
+  "desktop_verified": false,
+  "guest_acceleration_verified": false
+}
