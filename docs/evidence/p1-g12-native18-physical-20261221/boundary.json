@@ -1,0 +1,19 @@
+{
+  "binding_sha256": "203cd8a82bc4cf56bf3e9a811d9494d15a8d1743fd1e737c257219bf2d4dbacd",
+  "closure_sha256": "47a313c45b2ce77e9512d8c4874687c6637590fd9d25e4a6d0b6964a6199ddbb",
+  "g12_nonce": "ba21abafcf9c488b9c9b3a4bbe0ebf1a",
+  "http_pid": 10824,
+  "http_starttime": 28777576,
+  "metadata_chain_sha256": "171bb6ab24ce8834275e171db87a23b30382258e910ce747d44f3439118fdd65",
+  "observer_identity_sha256": "5fc35e27029efc62a6eefac88af73a7e8bc4e1910e9b6b817bbe2b2133df531f",
+  "runner_pid": 10716,
+  "runner_start_stat_bytes": 252,
+  "runner_start_stat_sha256": "5d70580eeaa8084555e14efdab7f152268210246790762e5735d535c0ea1a28f",
+  "runner_starttime": 28750835,
+  "sampler_pid": 10723,
+  "schema": "g12-observer-boundary-v1",
+  "start_utc": "2026-12-21T06:31:32Z",
+  "supervisor_pid": 9027,
+  "terminal_requests_sha256": "ce278418fc8a3c34c1034ef63d7548e6a41424c99e01a64610cfaa3913e08600",
+  "terminal_snapshot_sha256": "dc78869547d8aab1fe00a6628cb32180f4f19be7a396754e3f8773c9654074a2"
+}
