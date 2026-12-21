@@ -1,0 +1,101 @@
+{
+  "argc": 26,
+  "cow_limit_bytes": 134217728,
+  "guest_command_bytes": 404,
+  "guest_command_sha256": "0a8f0c8e4486d8f53292fc26f83ca60c8097cdb6ddc64ad4bef90f2d16bb7314",
+  "guest_started": false,
+  "header_set_sha256": "3e0fac21fc257f2a4820338ca6390ff060948129dda286407da7b56cecc6c3c3",
+  "hoag_options_sha256": "7990ad22bb0edc349fb1ab38034b087ed172a49e3967cfe027c15ad6d590e485",
+  "maximum_argc": 31,
+  "owner_source_sha256": "5209e6c754e59ae398f76ff45cbec18bc3dadb39e0a80520a80b2e0edea73f7d",
+  "parser_and_option_fixture_only": true,
+  "physical_evidence": false,
+  "replay_sha256": "5c07490d63a170fb16f580be114fd974fb73076ecdbcd014936763cf74eeeb1c",
+  "results": [
+    {
+      "cases": [
+        {
+          "argv_nul_bytes": 1046,
+          "argv_nul_sha256": "1e004bd110bed874ebba6893af9e56933fbb1ee8d59a10c3601592fda8b51807",
+          "candidate_policy_mismatches": 5,
+          "cli_rejections": 30,
+          "layout_mib": 1216,
+          "option_rejections": 5,
+          "wide_control_flip": 0,
+          "wide_y_flip": 1
+        },
+        {
+          "argv_nul_bytes": 1046,
+          "argv_nul_sha256": "5693e18403d864f8a50b65c9b91aa8793bc124a651aac06b655dff6aa0eff76f",
+          "candidate_policy_mismatches": 5,
+          "cli_rejections": 30,
+          "layout_mib": 1280,
+          "option_rejections": 5,
+          "wide_control_flip": 0,
+          "wide_y_flip": 1
+        }
+      ],
+      "cc": "gcc",
+      "emulator": [],
+      "simultaneous_layouts_rejected": true
+    },
+    {
+      "cases": [
+        {
+          "argv_nul_bytes": 1046,
+          "argv_nul_sha256": "1e004bd110bed874ebba6893af9e56933fbb1ee8d59a10c3601592fda8b51807",
+          "candidate_policy_mismatches": 5,
+          "cli_rejections": 30,
+          "layout_mib": 1216,
+          "option_rejections": 5,
+          "wide_control_flip": 0,
+          "wide_y_flip": 1
+        },
+        {
+          "argv_nul_bytes": 1046,
+          "argv_nul_sha256": "5693e18403d864f8a50b65c9b91aa8793bc124a651aac06b655dff6aa0eff76f",
+          "candidate_policy_mismatches": 5,
+          "cli_rejections": 30,
+          "layout_mib": 1280,
+          "option_rejections": 5,
+          "wide_control_flip": 0,
+          "wide_y_flip": 1
+        }
+      ],
+      "cc": "clang",
+      "emulator": [],
+      "simultaneous_layouts_rejected": true
+    },
+    {
+      "cases": [
+        {
+          "argv_nul_bytes": 1046,
+          "argv_nul_sha256": "1e004bd110bed874ebba6893af9e56933fbb1ee8d59a10c3601592fda8b51807",
+          "candidate_policy_mismatches": 5,
+          "cli_rejections": 30,
+          "layout_mib": 1216,
+          "option_rejections": 5,
+          "wide_control_flip": 0,
+          "wide_y_flip": 1
+        },
+        {
+          "argv_nul_bytes": 1046,
+          "argv_nul_sha256": "5693e18403d864f8a50b65c9b91aa8793bc124a651aac06b655dff6aa0eff76f",
+          "candidate_policy_mismatches": 5,
+          "cli_rejections": 30,
+          "layout_mib": 1280,
+          "option_rejections": 5,
+          "wide_control_flip": 0,
+          "wide_y_flip": 1
+        }
+      ],
+      "cc": "aarch64-linux-gnu-gcc",
+      "emulator": [
+        "qemu-aarch64",
+        "-cpu",
+        "cortex-a57"
+      ],
+      "simultaneous_layouts_rejected": true
+    }
+  ]
+}
