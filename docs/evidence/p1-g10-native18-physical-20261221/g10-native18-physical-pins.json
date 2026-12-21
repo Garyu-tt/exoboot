@@ -1,0 +1,133 @@
+{
+  "schema": "g10-native18-pins-v1",
+  "source": "8725ef5df3d32e8d699586880e7f425cba21dd72",
+  "tree": "4296242fe3615e7777b647e2127fdd730509a739",
+  "builder": "b594cfb14e521227debcc96c226199a3a5ab37c4",
+  "builder_sha256": "318cd1469ab930877275d7c0ba66d6e4f527538c9971a24a4d9b558322f71209",
+  "libraries_unchanged": true,
+  "runtime": {
+    "bytes": 668432,
+    "sha256": "9249d6026ca55a9f921cdcc647166d8ac8c8ef567ce50d311aea79c7d322a015"
+  },
+  "controls": [
+    {
+      "name": "x64-sse-scalar-moves",
+      "run": "movd-01",
+      "binary": {
+        "bytes": 1129776,
+        "sha256": "d989a9f2ee666bde322e9dc87505cd08e905f18498cf8e43e39ec56cecb07e38"
+      },
+      "stdout": {
+        "bytes": 99,
+        "sha256": "d5328b40edbd6c641972e38cec9059c7e0f21cce025ea2590c6f5d2bee01b3bb"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    },
+    {
+      "name": "x64-system-stack",
+      "run": "tls-call-01",
+      "binary": {
+        "bytes": 1062488,
+        "sha256": "b580eb7dac24833804ebe5a6acb35c7d60abcde7b0b1eaf1fef391e3a7fa7b04"
+      },
+      "stdout": {
+        "bytes": 171,
+        "sha256": "5554cf0fb6ab0ce1cd9ab7b5994ab251a1b9e61a3c7b329c9a5453472df4827b"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    },
+    {
+      "name": "x64-sse-half-store",
+      "run": "half-store-01",
+      "binary": {
+        "bytes": 1129456,
+        "sha256": "c825266bbc412f4e3fa16e42e4208b8eec38b1ccb2a34938bfc7ba98f33b3c90"
+      },
+      "stdout": {
+        "bytes": 91,
+        "sha256": "98b36d17d8948ade12050ddfd49dbcc284734a67bab1851800b2521879976bf0"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    },
+    {
+      "name": "x64-sse-movups",
+      "run": "movups-01",
+      "binary": {
+        "bytes": 1129576,
+        "sha256": "d711178186a77c85e4eea30e7e042a0b4851b3854ead26f915f0df2b23023d86"
+      },
+      "stdout": {
+        "bytes": 73,
+        "sha256": "53ed86a62c9c271f495322bc42c0a3f2aab5dd620ce00046a06d196356d5bee8"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    },
+    {
+      "name": "x64_movlhps_regression",
+      "run": "movlhps-01",
+      "binary": {
+        "bytes": 1129328,
+        "sha256": "e9769d4ae1707b6dfe3d56f874282878edece3c67e5fde78573691403b9e8cc1"
+      },
+      "stdout": {
+        "bytes": 75,
+        "sha256": "82d6de1a750328c4d0e0ac454accd5b5e81e3b56ecf1dcbeadff313736763626"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    },
+    {
+      "name": "x64_rotate_byte_regression",
+      "run": "rotate-byte-01",
+      "binary": {
+        "bytes": 1129304,
+        "sha256": "e900a073a8813f5171919276248fc40ceba427c25b5042c4b507f8181e468faf"
+      },
+      "stdout": {
+        "bytes": 69,
+        "sha256": "2c4b335b864584d4a44f78b771c5505e04fe5419fa6cdaf944b9c7c9657e91ec"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    },
+    {
+      "name": "x64_imul_word_regression",
+      "run": "imul-word-01",
+      "binary": {
+        "bytes": 1129184,
+        "sha256": "cf42578e75d4c1a2418af28658a140553987883d2a5e3943ead39512c99811a1"
+      },
+      "stdout": {
+        "bytes": 59,
+        "sha256": "399970fc019c40f2f8eec70c2c3e2570478cbe2477b4123e307b4d38ccc2e9cf"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": 0
+    }
+  ]
+}
