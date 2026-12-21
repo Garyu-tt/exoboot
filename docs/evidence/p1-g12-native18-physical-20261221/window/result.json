@@ -1,0 +1,130 @@
+{
+  "above_background": 0,
+  "all_channels_ge128": 0,
+  "exact_102040": 68732,
+  "frame": 1647,
+  "largest_flat_pixels": 51522,
+  "largest_flat_xyxy": [
+    35,
+    1011,
+    312,
+    1197
+  ],
+  "linear_black_neighbor_model": {
+    "integer_edge_candidates": [
+      {
+        "guest_xyxy": [
+          41,
+          41,
+          561,
+          181
+        ],
+        "max_rgb_error": 1
+      },
+      {
+        "guest_xyxy": [
+          41,
+          41,
+          562,
+          181
+        ],
+        "max_rgb_error": 25
+      },
+      {
+        "guest_xyxy": [
+          42,
+          41,
+          561,
+          181
+        ],
+        "max_rgb_error": 46
+      },
+      {
+        "guest_xyxy": [
+          42,
+          41,
+          562,
+          181
+        ],
+        "max_rgb_error": 46
+      }
+    ],
+    "perimeter_pixels": 1084
+  },
+  "metadata_sha256": "d7c33048d384ab8e046c28a68878709670f50392a5b6bc14097d0ae639728173",
+  "native_xyxy": [
+    23,
+    957,
+    316,
+    1208
+  ],
+  "pixels": 73543,
+  "ppm_sha256": "e3c0618681c213fdeb39683d43e9a73fa6454cd438f2b8965143165236ffcfe4",
+  "requested_after_frame": 1646,
+  "rgb_departures_from_rows_64_127_gt1": [
+    {
+      "pixels": 480,
+      "xyxy": [
+        0,
+        0,
+        720,
+        1
+      ]
+    },
+    {
+      "pixels": 3482,
+      "xyxy": [
+        352,
+        551,
+        388,
+        665
+      ]
+    },
+    {
+      "pixels": 74122,
+      "xyxy": [
+        22,
+        956,
+        316,
+        1210
+      ]
+    },
+    {
+      "pixels": 480,
+      "xyxy": [
+        0,
+        1279,
+        720,
+        1280
+      ]
+    }
+  ],
+  "rgb_max": [
+    16,
+    32,
+    64
+  ],
+  "rgb_min": [
+    0,
+    1,
+    2
+  ],
+  "strict_blue": 73543,
+  "support_guest_edges_xyxy": [
+    40.888889,
+    40.5,
+    561.777778,
+    181.6875
+  ],
+  "unique_rgb": 53,
+  "white": 0,
+  "whole_all_channels_ge128": 137861,
+  "whole_chromatic": 73543,
+  "whole_white": 4,
+  "whole_white_xyxy": [
+    352,
+    664,
+    361,
+    665
+  ]
+}

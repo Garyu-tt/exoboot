@@ -1,0 +1,75 @@
+{
+  "verified": true,
+  "owner_sha256": "4b8c8369ca55123033ce72c54b566444f0daab0c032c2028443bfee3ac95b90c",
+  "observations": {
+    "ready": {
+      "snapshot_sha256": "6cc8f36094ee8fd52a84c5ea7b4e118ad169f1d5d124ea6e16346d924df1d4d3",
+      "observed_utc": "2026-12-21T15:53:18.077689+00:00",
+      "frame": 1646,
+      "producer": 1646,
+      "last_resource_producer": 1646,
+      "resource_frames": 1643
+    },
+    "clients": {
+      "snapshot_sha256": "121059dcea04541151dcbbc045fcbac3130abbece7b4aa81da064c9d99449f58",
+      "observed_utc": "2026-12-21T16:37:18.451732+00:00"
+    },
+    "boundary": {
+      "snapshot_sha256": "57f63cef192982c64bce4ddc6f8c13dfb5a95767147a9d06d5103054f21fe1d8",
+      "observed_utc": "2026-12-21T16:37:20.156439+00:00",
+      "frame": 1646,
+      "producer": 1646,
+      "last_resource_producer": 1646,
+      "resource_frames": 1643
+    },
+    "resource": {
+      "snapshot_sha256": "de5df7faf539d26c13068ea829ae3aeb75598bb802764371a97ed855f98d1e1e",
+      "observed_utc": "2026-12-21T16:51:58.012037+00:00",
+      "frame": 1651,
+      "producer": 1651,
+      "last_resource_producer": 1651,
+      "resource_frames": 1648,
+      "capture_frame": 1647,
+      "capture_resource_id": 4,
+      "capture_resource_frame": 1644,
+      "capture_producer": 1647,
+      "capture_consumer": 1647,
+      "requested_after_frame": 1646
+    }
+  },
+  "display": 0,
+  "snapshot_atomic": false,
+  "live_owner_checked": false,
+  "physical_panel_observed": false,
+  "guest_3d_confirmed": false,
+  "visual_content_reviewed": false,
+  "preclient_producer": 1646,
+  "vt": 2,
+  "authenticated_xdpyinfo_status": 0,
+  "xmessage_supervisor_dispatched": true,
+  "xmessage_execution_verified": false,
+  "phase": "collected",
+  "binding_sha256": "d72f903b7baff6f1d12b5d16f811be9eef5fbcfc4a0324e7c06dca2d4ba2cecf",
+  "runner_sha256": "36a4304b59fb3b40f0d452ba17eb3c11b81854f1639ec7d6420c95e8df70b512",
+  "serial_sha256": "011e509a9ee56e85c0805595e80dff1acddb809d0e004bd1ec67f02c673db61b",
+  "validation_sha256": "8f181b717ab3589bf8a379881e3ccc5bb6f04adeef81ed5125161a19964c261a",
+  "capture_producer": 1647,
+  "ppm_sha256": "e3c0618681c213fdeb39683d43e9a73fa6454cd438f2b8965143165236ffcfe4",
+  "requested_after_frame": 1646,
+  "publication_hashes_checked": true,
+  "receipt_sha256": "e06c52edde20a0431594fcc510f11ac0098f1ddf59013c1da38a41ec95c6467a",
+  "runtime_through_capture": {
+    "samples_checked": 976,
+    "retired": 7811857001,
+    "calls": 973886,
+    "elapsed_ns": 14176873426258
+  },
+  "cache_through_capture": {
+    "pairs": 976,
+    "hlt_samples": 8,
+    "lookups": 3474163346,
+    "misses": 1429612106,
+    "miss_pc": 1416211151,
+    "emitter_calls": 1442757217
+  }
+}
