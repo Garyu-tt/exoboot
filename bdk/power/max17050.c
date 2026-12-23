@@ -60,6 +60,18 @@ static u16 max17050_get_reg(u8 reg)
 	return data;
 }
 
+int max17050_get_power_sample(int *mv, int *ua)
+{
+	u16 voltage = 0, current = 0;
+	if (!mv || !ua ||
+	    i2c_recv_buf_small((u8 *)&voltage, 2, I2C_1, MAXIM17050_I2C_ADDR, MAX17050_VCELL) ||
+	    i2c_recv_buf_small((u8 *)&current, 2, I2C_1, MAXIM17050_I2C_ADDR, MAX17050_Current))
+		return 1;
+	*mv = (voltage >> 3) * 625 / 1000;
+	*ua = (int)(s16)current * 15625 / ADJ_RSENSE_MOHM / 10;
+	return 0;
+}
+
 int max17050_get_version(u32 *value)
 {
 	u16 data = max17050_get_reg(MAX17050_DevName);

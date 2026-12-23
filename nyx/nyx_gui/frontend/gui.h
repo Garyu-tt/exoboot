@@ -110,5 +110,7 @@ lv_obj_t *exo_ui_window_row(lv_obj_t *parent, unsigned row, const char *label,
 void exo_ui_page(lv_obj_t *parent, const char *title, const char *subtitle);
 lv_obj_t *exo_ui_row(lv_obj_t *parent, int column, int row, const char *label,
                     const char *description, lv_action_t action);
+lv_obj_t *exo_ui_compact_action(lv_obj_t *parent, int x, int y, int width,
+                                int height, const char *label, lv_action_t action);
 
 #endif

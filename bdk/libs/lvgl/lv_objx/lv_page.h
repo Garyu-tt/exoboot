@@ -82,6 +82,10 @@ typedef struct
         uint8_t hor_draw :1;        /*1: horizontal scrollbar is visible now (Handled by the library)*/
         uint8_t ver_draw :1;        /*1: vertical scrollbar is visible now (Handled by the library)*/
         lv_sb_mode_t mode:3;        /*Scrollbar visibility from 'lv_page_sb_mode_t'*/
+        lv_obj_t *drag_track;       /*Optional fixed pointer target, not scrollable content.*/
+        lv_indev_t *drag_owner;
+        uint32_t drag_serial;
+        lv_coord_t grab_offset;
     } sb;
     struct {
         uint16_t state;  /*Store the current size of the edge flash effect*/
@@ -171,6 +175,9 @@ void lv_page_set_pr_action(lv_obj_t * page, lv_action_t pr_action);
  * @param sb_mode the new mode from 'lv_page_sb.mode_t' enum
  */
 void lv_page_set_sb_mode(lv_obj_t * page, lv_sb_mode_t sb_mode);
+
+/* Opt in to direct pointer dragging of the visible vertical scrollbar. */
+void lv_page_enable_sb_drag(lv_obj_t *page);
 
 /**
  * Enable/Disable scrolling with arrows if the page is in group (arrows: LV_GROUP_KEY_LEFT/RIGHT/UP/DOWN)

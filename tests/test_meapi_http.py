@@ -1,8 +1,10 @@
-import sys,struct,zlib,http.client,queue,unittest
+import sys,struct,zlib,http.client,queue,unittest,json
+from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools/exoboot"))
 from meapi_http import GatewayView,PPM_HEADER,WIDTH,HEIGHT,start_gateway,stop_gateway,ppm_to_png
 from meapi_reconnect import SessionState
+from meapi_telemetry import decode_snapshot,decode_snapshot_page,decode_history,NA
 RAW=PPM_HEADER+bytes((17,33,65))*(WIDTH*HEIGHT)
 class HTTPTests(unittest.TestCase):
     def setUp(self):
@@ -17,6 +19,76 @@ class HTTPTests(unittest.TestCase):
             c.request(method,path,headers=h);res=c.getresponse()
             return res.status,dict(res.getheaders()),res.read()
         finally:c.close()
+    def test_telemetry_cache_epoch_and_access(self):
+        self.view.reset(4);self.view.connected(4)
+        data={"version":1,"device_ms":10,"metrics":[]}
+        self.view.publish_telemetry(3,data)
+        self.assertFalse(json.loads(self.req("/api/v1/telemetry")[2])["available"])
+        self.view.publish_telemetry(4,data)
+        payload=json.loads(self.req("/api/v1/telemetry")[2])
+        self.assertEqual(payload["snapshot"],data)
+        self.assertEqual(payload["epoch"],4)
+        self.assertEqual(self.req("/api/v1/telemetry",headers={"Origin":"https://other.invalid"})[0],403)
+        self.assertEqual(self.req("/api/v1/telemetry","POST")[0],405)
+        with patch("meapi_http.time.monotonic",return_value=self.view.telemetry_at+16):
+            self.assertFalse(self.view.telemetry()["available"])
+        self.view.reset(5);self.view.connected(5)
+        self.assertIsNone(self.view.telemetry()["snapshot"])
+        self.assertEqual(self.req("/telemetry.js")[0],200)
+    def test_telemetry_decoder(self):
+        raw=struct.pack("<3I",1,9,100)+b"".join(
+            struct.pack("<IIiI",i,90,-1234 if i==2 else 0,1) for i in range(9))
+        self.assertEqual(decode_snapshot((0,1,len(raw),raw))["metrics"][2]["value"],-1.234)
+        for offset,value in ((0,2),(4,10),(12,8),(24,4),(24,3)):
+            bad=bytearray(raw);struct.pack_into("<I",bad,offset,value)
+            with self.assertRaises(ValueError):
+                decode_snapshot((0,1,len(bad),bad))
+        h=struct.pack("<4IIiI",1,2,1,100,90,NA,2)
+        self.assertEqual(decode_history((0,1,len(h),h),2,32)["samples"][0]["state"],"failed")
+        with self.assertRaises(ValueError):
+            decode_history((0,1,len(h),h),1,32)
+    def test_extended_telemetry_decoder(self):
+        raw=struct.pack("<3I",2,27,100)+b"".join(
+            struct.pack("<IIiI",i,90,i*1000,1) for i in range(27))
+        result=decode_snapshot((0,2,len(raw),raw))
+        self.assertEqual(len(result["metrics"]),27)
+        self.assertEqual(result["metrics"][24]["value"],24)
+        self.assertEqual(result["metrics"][26]["value"],26000)
+        for offset,value in ((0,1),(4,9),(428,25),(440,4)):
+            bad=bytearray(raw);struct.pack_into("<I",bad,offset,value)
+            with self.assertRaises(ValueError):
+                decode_snapshot((0,2,len(bad),bad))
+        with self.assertRaises(ValueError):
+            decode_snapshot((0,1,len(raw),raw))
+        h=struct.pack("<4IIiI",1,26,1,100,90,7,1)
+        self.assertEqual(decode_history((0,1,len(h),h),26,32)["samples"][0]["raw"],7)
+    def test_v3_telemetry_decoder(self):
+        raw=struct.pack("<3I",3,30,100)+b"".join(
+            struct.pack("<IIiI",i,90,2500 if i==29 else 0,1) for i in range(30))
+        result=decode_snapshot((0,3,len(raw),raw))
+        self.assertEqual(len(result["metrics"]),30)
+        self.assertEqual(result["metrics"][29]["value"],0.25)
+        self.assertEqual(result["metrics"][27]["unit"],"count")
+        for offset,value in ((0,2),(4,27),(476,28),(488,4)):
+            bad=bytearray(raw);struct.pack_into("<I",bad,offset,value)
+            with self.assertRaises(ValueError):
+                decode_snapshot((0,3,len(bad),bad))
+        for version in (1,2,4):
+            with self.assertRaises(ValueError):
+                decode_snapshot((0,version,len(raw),raw))
+    def test_v4_telemetry_pages(self):
+        def frame(start,count,generation):
+            raw=struct.pack("<6I",4,31,start,count,generation,100)+b"".join(
+                struct.pack("<IIiI",i,90,i,1) for i in range(start,start+count))
+            return (0,4,len(raw),raw)
+        first=decode_snapshot_page(frame(0,29,7),0)
+        last=decode_snapshot_page(frame(29,2,7),29,7)
+        self.assertEqual([r["id"] for r in first["metrics"]+last["metrics"]],list(range(31)))
+        self.assertEqual(last["metrics"][-1]["name"],"ACTMON BPMP weighted count")
+        for bad,offset,anchor in ((frame(29,2,8),29,7),(frame(29,2,7),28,7),
+                                  (frame(0,28,7),0,None),(frame(0,30,7),0,None)):
+            with self.assertRaises(ValueError):
+                decode_snapshot_page(bad,offset,anchor)
     def test_local_access_and_scope(self):
         self.assertEqual(self.server.server_address[0],"127.0.0.1")
         self.assertEqual(self.req("/api/v1/status")[0],200)

@@ -433,14 +433,47 @@ static const struct sd_strict_ops strict_ops={
 };
 #endif
 
+static sdmmc_io_totals_t io_totals[2];
+
+static int _sdmmc_io_slot(u32 controller)
+{
+    if (controller == SDMMC_1) return 0;
+    if (controller == SDMMC_4) return 1;
+    return -1;
+}
+
+int sdmmc_storage_io_totals(u32 controller, sdmmc_io_totals_t *out)
+{
+    int slot = _sdmmc_io_slot(controller);
+    if (slot < 0 || !out) return 0;
+    *out = io_totals[slot];
+    return 1;
+}
+
+static void _sdmmc_io_complete(u32 controller, u32 sectors, u32 is_write)
+{
+    int slot = _sdmmc_io_slot(controller);
+    if (slot < 0 || !sectors) return;
+    sdmmc_io_totals_t *t = &io_totals[slot];
+    if (is_write) {
+        t->write_sectors += sectors;
+        ++t->write_ops;
+    } else {
+        t->read_sectors += sectors;
+        ++t->read_ops;
+    }
+}
+
 static int _sdmmc_storage_readwrite(sdmmc_storage_t *storage, u32 sector, u32 num_sectors, void *buf, u32 is_write)
 {
 #if defined(FF_SD_MOUNT_FENCE) && FF_SD_MOUNT_FENCE
     if (storage == &sd_storage && f_volume_registered(&sd_fs,"0:")) {
         struct sd_strict_context ctx={.storage=storage};
         if (!sd_identity_snapshot(&ctx.id)) return 1;
-        return sd_strict_io(&strict_ops,&ctx,sector,num_sectors,
+        int result = sd_strict_io(&strict_ops,&ctx,sector,num_sectors,
             ctx.id.sectors,SDMMC_AMAX_BLOCKNUM,buf,is_write);
+        if (!result) _sdmmc_io_complete(SDMMC_1, num_sectors, is_write);
+        return result;
     }
 #endif
 	u8 *bbuf = (u8 *)buf;
@@ -503,6 +536,7 @@ out:
 		bbuf += SDMMC_DAT_BLOCKSIZE * blkcnt;
 	}
 
+	_sdmmc_io_complete(storage->sdmmc->id, num_sectors, is_write);
 	return 0;
 }
 

@@ -28,4 +28,9 @@ void fan_get_speed(u32 *duty, u32 *rpm);
 
 void fan_set_from_temp(u32 temp);
 
+/* Passive telemetry; RPM is valid only after an uninterrupted polling window. */
+bool fan_telemetry_duty(u32 *duty);
+void fan_telemetry_poll(bool enabled);
+bool fan_telemetry_rpm(u32 *rpm);
+
 #endif /* __FAN_H_ */
